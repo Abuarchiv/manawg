@@ -159,3 +159,31 @@ test('weights must agree with the cents of the split they sit on', () => {
 	);
 	assert.equal(splitValidationErrorCode('shares_mismatch'), 'splits_invalid');
 });
+
+test('weights accept only the cents the largest-remainder rule books, a choice only on a tie', () => {
+	const weighted = (a: number, b: number, shares: [number, number]) => [
+		{ debtorMemberId: 'a', amountCents: a, shares: shares[0] },
+		{ debtorMemberId: 'b', amountCents: b, shares: shares[1] },
+	];
+	// 10 cents at 2:1 are 6.67 / 3.33: the cent goes to the larger remainder, always 7 / 3.
+	assert.equal(validateSplits(10, weighted(7, 3, [2, 1])).ok, true);
+	assert.deepEqual(validateSplits(10, weighted(6, 4, [2, 1])), {
+		ok: false,
+		reason: 'shares_mismatch',
+	});
+	// 1:1:1 of 100 leaves one cent to three equal remainders: any single recipient is canonical.
+	const thirds = (cents: [number, number, number]) =>
+		cents.map((amountCents, index) => ({ debtorMemberId: `m${index}`, amountCents, shares: 1 }));
+	assert.equal(validateSplits(100, thirds([34, 33, 33])).ok, true);
+	assert.equal(validateSplits(100, thirds([33, 33, 34])).ok, true);
+	// 3:2:2 of 100 are 42.86 / 28.57 / 28.57: the 3-weight takes one cent, the tied pair shares the other.
+	const mixed = (cents: [number, number, number]) =>
+		cents.map((amountCents, index) => ({
+			debtorMemberId: `m${index}`,
+			amountCents,
+			shares: index === 0 ? 3 : 2,
+		}));
+	assert.equal(validateSplits(100, mixed([43, 29, 28])).ok, true);
+	assert.equal(validateSplits(100, mixed([43, 28, 29])).ok, true);
+	assert.equal(validateSplits(100, mixed([42, 29, 29])).ok, false);
+});

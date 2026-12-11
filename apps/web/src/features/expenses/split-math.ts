@@ -183,8 +183,10 @@ export function validateSplits(
 
 /**
  * Whether the weights of a weighted split agree with its cents: every share must carry a weight
- * and sit on the floor or the ceiling of its exact quota, as `distributeCentsByWeights` allocates
- * it. A template that stored cents and weights apart would show one split and book another.
+ * and the cents must be what `distributeCentsByWeights` books. Only a tie in the fractional
+ * remainders leaves a choice (the rotation decides who gets the cent), so a share may differ from
+ * the canonical one only where its remainder equals the cut-off remainder. A template that stored
+ * cents and weights apart, or rounded against the weights, would show one split and book another.
  */
 function sharesMatchAmounts(amountCents: number, splits: readonly DebtorShare[]): boolean {
 	if (splits.every((split) => split.shares === undefined)) return true;
@@ -195,10 +197,24 @@ function sharesMatchAmounts(amountCents: number, splits: readonly DebtorShare[])
 		weights.push(shares);
 	}
 	const total = weights.reduce((sum, weight) => sum + weight, 0);
+	const quotas = weights.map((weight) => ({
+		floor: Math.floor((amountCents * weight) / total),
+		remainder: (amountCents * weight) % total,
+	}));
+	const leftover = amountCents - quotas.reduce((sum, quota) => sum + quota.floor, 0);
+	// The cents beyond the floors go to the `leftover` largest remainders; `cutoff` is the smallest
+	// remainder that still gets one. Above it a cent is due, below it none, at it either is fine.
+	const cutoff =
+		leftover > 0
+			? (quotas.map((quota) => quota.remainder).sort((a, b) => b - a)[leftover - 1] ?? 0)
+			: Number.POSITIVE_INFINITY;
 	return splits.every((split, index) => {
-		const exact = amountCents * (weights[index] ?? 0);
-		const floor = Math.floor(exact / total);
-		return split.amountCents === floor || (exact % total !== 0 && split.amountCents === floor + 1);
+		const quota = quotas[index];
+		if (!quota) return false;
+		const extra = split.amountCents - quota.floor;
+		if (quota.remainder > cutoff) return extra === 1;
+		if (quota.remainder < cutoff) return extra === 0;
+		return extra === 0 || extra === 1;
 	});
 }
 
