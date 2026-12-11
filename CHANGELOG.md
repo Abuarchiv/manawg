@@ -8,6 +8,8 @@ settled.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
 ### Added
 
 - Cleaning tasks can keep their weekday or day of the month (fixed schedule) instead of moving
@@ -358,6 +360,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0
 [0.3.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.3.1
 
 [0.3.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.3.0
