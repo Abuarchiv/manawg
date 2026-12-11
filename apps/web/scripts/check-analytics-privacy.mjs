@@ -76,6 +76,7 @@ const PRODUCT_EVENTS = [
 	'invite_opened',
 	'invite_join_failed',
 	'first_expense_created',
+	'first_chore_completed',
 	'invite_card_shown',
 	'invite_card_shared',
 	'solo_invite_shared',

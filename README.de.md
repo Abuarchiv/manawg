@@ -104,7 +104,7 @@ Deutsch, Englisch und Spanisch, passend zur Sprache des Geräts.
 | Bereich | Was es kann |
 | --- | --- |
 | **Ausgaben** | Gleichmäßig oder nach Betrag teilen, in Euro (die API nimmt auch CHF, USD und GBP an, Salden laufen dann je Währung getrennt). Salden, Vorschläge zum Ausgleichen mit möglichst wenigen Überweisungen, Barzahlungen, Zahlungserinnerungen und Fixkosten wie die Miete. Jeden Monat kommt eine Abrechnung per Mail mit PDF im Anhang. |
-| **Putzplan** | Aufgaben rotieren nach Aufwand: Wer am wenigsten zu tun hat, ist als Nächstes dran, und niemand bekommt dieselbe Aufgabe zweimal hintereinander. Wer verreist ist, wird übersprungen. |
+| **Putzplan** | Aufgaben rotieren nach Aufwand und Häufigkeit: Wer am wenigsten zu tun hat, ist als Nächstes dran, und niemand bekommt dieselbe Aufgabe zweimal hintereinander. Wer verreist ist, wird übersprungen. Eine Aufgabe kann an ihrem Wochentag bleiben, eine Notiz enthalten, was als erledigt gilt, und eine Runde lässt sich überspringen. |
 | **Einkauf und Vorräte** | Eine gemeinsame Liste mit Vorschlägen und Vorräte, die einen Artikel auf die Liste setzen, sobald er knapp wird. |
 | **Kalender** | Wiederkehrende Termine, Erinnerungen und ein iCal-Feed für den Kalender auf dem Handy. |
 | **Pinnwand und Chat** | Ankündigungen mit Kommentaren und Reaktionen und ein Chat mit Antworten und @Erwähnungen. |
