@@ -41,7 +41,7 @@ services:
       - keys:/keys
 
   db:
-    image: supabase/postgres:17.12.0.005
+    image: supabase/postgres:17.12.0.006
     restart: unless-stopped
     logging: *logging
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
