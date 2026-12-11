@@ -306,7 +306,11 @@ test.describe('English cleaning rota', () => {
 		await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
 		await page.getByRole('button', { name: 'How tasks are shared out' }).click();
-		await expect(page.getByText('Lightest load first, nobody twice in a row')).toBeVisible();
+		await expect(
+			page.getByText(
+				'Lightest load first (effort and how often a task comes round count), nobody twice in a row',
+			),
+		).toBeVisible();
 		await expect(
 			page.getByText('Recalculated after each task, people who are away are skipped'),
 		).toBeVisible();
