@@ -66,6 +66,20 @@ export default {
 		thanks: 'Gracias por el tiempo compartido. Puedes crear una cuenta nueva cuando quieras.',
 		footer: 'Este es el último correo que recibirás de nosotros.',
 	},
+	moveOut: {
+		subject: 'Tu salida de {wgName}',
+		preheaderOpen: 'Tus saldos abiertos al irte.',
+		preheaderSettled: 'Todo saldado.',
+		eyebrow: 'Salida',
+		title: 'Te has mudado de {wgName}.',
+		intro:
+			'Este es tu resumen final de {wgName}. Tus entradas se quedan en el piso para que las cuentas sigan cuadrando para los demás.',
+		settled: 'No tienes saldos abiertos. Todo está saldado.',
+		row: '{direction, select, owes {A {name}} other {De {name}}}',
+		settleUp:
+			'Arregla las cuentas directamente con tus compañeros. Un administrador del piso puede reactivar tu acceso si hace falta.',
+		footer: 'Este correo llega solo una vez, cuando te mudas de un piso.',
+	},
 	statement: {
 		subject: 'El resumen de {month} está listo',
 		title: 'El resumen de {month} está listo.',
