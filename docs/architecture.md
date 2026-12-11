@@ -297,8 +297,8 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 - **PostHog** (`instrumentation-client.ts`): initialized only when `NEXT_PUBLIC_POSTHOG_HOST` is
   `https://eu.i.posthog.com`; cookieless, memory persistence, no person profiles, no autocapture
   or session recording. `before_send` allows only `$pageview` and the activation and funnel steps
-  (`signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed`,
-  `wg_created`, `wg_joined`, `first_expense_created`, `invite_card_shown`, `invite_card_shared`,
+  (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed`,
+  `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `invite_card_shown`, `invite_card_shared`,
   `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
   rebuilds the event without URL or caller
   properties; only the page path goes along, with WG codes and invite tokens replaced by `[code]` /
@@ -310,7 +310,7 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   sheet's clipboard fallback) or WhatsApp tap, and `invite_step_skipped` when the creator goes to
   the flat without one; a cancelled share sheet or failed copy sends nothing. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
   cookie that holds only the step name; `FunnelBeacon` reads it once, deletes it and sends the
-  event. Events wait for the SDK's idle-time init instead of being dropped, so the path of an event sent early can be the page the visitor has moved on to (fine for step counts, not for per-path breakdowns). `first_expense_created` means the first expense this device sees (empty list); it can repeat per device and misses expenses queued offline. Preview deployments,
+  event. Events wait for the SDK's idle-time init instead of being dropped, so the path of an event sent early can be the page the visitor has moved on to (fine for step counts, not for per-path breakdowns). `first_expense_created` means the first expense this device sees (empty list); it can repeat per device and misses expenses queued offline; `first_shopping_item_added` works the same for the shopping list. `signup_started` fires once per page session when the sign-up form is first shown. Preview deployments,
   loopback hosts and automated browsers (`navigator.webdriver`) send nothing.
   `scripts/check-analytics-privacy.mjs` enforces this in CI.
 - **Boot report**: `instrumentation.ts` runs `checkEnv` and logs `[env] MISSING REQUIRED` /

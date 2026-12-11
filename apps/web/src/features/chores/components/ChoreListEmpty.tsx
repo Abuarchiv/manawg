@@ -14,26 +14,14 @@ import { QUICK_CHORE_TEMPLATES } from '@/features/chores/components/constants';
 import type { ChoreSuggestion } from '@/features/chores/hooks/use-chore-create';
 import { useMessage } from '@/shared/i18n/message';
 
-/** Shown instead of the list: after a failed first load, or when there are no chores yet. */
+/** Shown instead of the list when there are no chores yet. */
 export function ChoreListEmpty({
-	loadFailed,
 	onQuickChore,
 }: {
-	loadFailed: boolean;
 	onQuickChore: (template: ChoreSuggestion) => void;
 }) {
 	const t = useTranslations('chores.empty');
 	const render = useMessage();
-	if (loadFailed) {
-		return (
-			<Empty>
-				<EmptyHeader>
-					<EmptyTitle>{t('notLoadedTitle')}</EmptyTitle>
-					<EmptyDescription>{t('notLoadedBody')}</EmptyDescription>
-				</EmptyHeader>
-			</Empty>
-		);
-	}
 	return (
 		<Empty>
 			<EmptyHeader>

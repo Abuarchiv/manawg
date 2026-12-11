@@ -1,6 +1,6 @@
 {
 	"name": "ManaWG",
-	"image": "mcr.microsoft.com/devcontainers/javascript-node:1-22",
+	"image": "mcr.microsoft.com/devcontainers/javascript-node:1-24",
 	"containerEnv": {
 		"COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
 		"NEXT_TELEMETRY_DISABLED": "1"

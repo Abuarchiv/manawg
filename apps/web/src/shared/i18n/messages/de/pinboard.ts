@@ -9,8 +9,6 @@ export default {
 		queued:
 			'{count, plural, one {# Offline-Aktion wartet auf Synchronisierung.} other {# Offline-Aktionen warten auf Synchronisierung.}}',
 		reload: 'Pinnwand erneut laden',
-		notLoadedTitle: 'Noch keine Beiträge geladen.',
-		notLoadedHint: 'Versuche es erneut, sobald die Verbindung wieder da ist.',
 		emptyTitle: 'Noch keine Beiträge',
 		emptyHint: 'Teile eine Info oder eine Frage mit deiner WG.',
 		nothingOpenTitle: 'Nichts Offenes',
