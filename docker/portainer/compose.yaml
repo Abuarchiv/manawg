@@ -141,7 +141,7 @@ services:
       retries: 20
 
   storage:
-    image: supabase/storage-api:v1.104.2
+    image: supabase/storage-api:v1.105.1
     restart: unless-stopped
     logging: *logging
     depends_on:
