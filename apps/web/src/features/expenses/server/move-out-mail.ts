@@ -1,6 +1,5 @@
 import 'server-only';
 import { and, eq, isNotNull } from 'drizzle-orm';
-import { loadConfirmedEmails } from '@/core/auth/auth-user-emails';
 import { db, wgMembers } from '@/core/db';
 import { logApiError } from '@/core/infra/observability';
 import { mailAvailable } from '@/core/mail/availability';
@@ -9,6 +8,7 @@ import { renderMoveOutMail } from '@/core/mail/templates';
 import { unsubscribeUrl } from '@/core/mail/unsubscribe';
 import { resolveLocale } from '@/shared/i18n/locale';
 import { loadMemberOpenBalances } from './member-open-balances';
+import { resolveMoveOutRecipient } from './move-out-recipient';
 
 /**
  * Sends the one final overview a member gets after moving out: who they owe and who owes them.
@@ -39,8 +39,7 @@ export async function sendMoveOutMail(input: {
 				),
 			);
 		if (!member?.authUserId || !member.notify) return;
-		const { emails } = await loadConfirmedEmails([member.authUserId]);
-		const to = emails.get(member.authUserId);
+		const to = await resolveMoveOutRecipient(member.authUserId);
 		if (!to) return;
 		const url = unsubscribeUrl(input.memberId);
 		await sendMailSafely({

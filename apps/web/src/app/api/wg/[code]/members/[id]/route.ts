@@ -19,11 +19,13 @@ import {
 	unauthorized,
 } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
+import { logApiError } from '@/core/infra/observability';
 import { mailAvailable } from '@/core/mail/availability';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
 import { loadMemberOpenBalances } from '@/features/expenses/server/member-open-balances';
 import { sendMoveOutMail } from '@/features/expenses/server/move-out-mail';
+import { resolveMoveOutRecipient } from '@/features/expenses/server/move-out-recipient';
 import { MAX_MEMBERS_PER_WG, MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { isUniqueMemberNameViolation } from '../unique-name-violation';
 
@@ -65,17 +67,25 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 });
 
 /**
- * Whether moving out would send the member a final overview by mail. Only the member and the
- * admin see the dialog, so nobody else learns about a flatmate's account or mail preference.
- * A leaver who already got the one-off mail (a second move-out) gets none.
+ * Whether moving out would send the member a final overview by mail, judged by the same
+ * deliverability check as the sender (confirmed address, instance allowlist). Only the member
+ * and the admin see the dialog, so the account lookup runs after that check and nobody else
+ * learns about a flatmate's account or mail preference. A leaver who already got the one-off
+ * mail (a second move-out) gets none.
  */
 async function willSendMoveOutMail(
 	wgId: string,
 	callerId: string,
 	target: { id: string; authUserId: string | null; notifyStatementEmail: boolean },
 ): Promise<boolean> {
-	if (!mailAvailable() || target.authUserId === null || !target.notifyStatementEmail) return false;
 	if (callerId !== target.id && !(await isWgAdmin(wgId, callerId))) return false;
+	if (!mailAvailable() || target.authUserId === null || !target.notifyStatementEmail) return false;
+	try {
+		if (!(await resolveMoveOutRecipient(target.authUserId))) return false;
+	} catch (err) {
+		logApiError('[mail] move-out recipient lookup failed', err);
+		return false;
+	}
 	const [sent] = await db
 		.select({ id: mailLog.id })
 		.from(mailLog)

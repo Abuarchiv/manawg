@@ -21,6 +21,12 @@ const state = {
 	releasedChores: 0,
 	audits: [] as { eventType: string }[],
 	moveOutMails: [] as { wgId: string; memberId: string }[],
+	// GET (dialog hint): the target's account columns, the caller's admin right, mail state.
+	account: { authUserId: 'auth-2' as string | null, notifyStatementEmail: true },
+	callerIsAdmin: false,
+	sentBefore: false,
+	confirmedEmail: 'mira@example.org' as string | null,
+	lookups: 0,
 };
 
 const wgMembers = {
@@ -33,6 +39,22 @@ const wgMembers = {
 const wgs = { id: 'id' };
 const pushSubscriptions = { memberId: 'memberId' };
 const mailLog = { id: 'id', dedupeKey: 'dedupeKey', status: 'status' };
+
+// GET reads the target row, then the mail ledger; both are answered by table.
+const db = {
+	select: () => ({
+		from: (table: unknown) => ({
+			where: () => ({
+				limit: async () =>
+					table === mailLog
+						? state.sentBefore
+							? [{ id: 'log' }]
+							: []
+						: [{ ...state.target, ...state.account }],
+			}),
+		}),
+	}),
+};
 
 const savepoint = {
 	update: () => ({
@@ -67,7 +89,7 @@ const tx = {
 mock.module('@/core/audit', {
 	namedExports: { recordAuditEvent: async (e: { eventType: string }) => state.audits.push(e) },
 });
-mock.module('@/core/db', { namedExports: { db: {}, mailLog, pushSubscriptions, wgMembers, wgs } });
+mock.module('@/core/db', { namedExports: { db, mailLog, pushSubscriptions, wgMembers, wgs } });
 mock.module('@/core/db/account-deletion', {
 	namedExports: {
 		lockActiveAccountMember: async () => ({ id: actorId, role: state.actorRole }),
@@ -86,7 +108,9 @@ mock.module('@/core/db/member-names', {
 		releaseMemberName: async () => true,
 	},
 });
-mock.module('@/core/guards/admin', { namedExports: { isWgAdmin: async () => false } });
+mock.module('@/core/guards/admin', {
+	namedExports: { isWgAdmin: async () => state.callerIsAdmin },
+});
 mock.module('@/core/guards/api-auth', { namedExports: { UUID_PATTERN: /^[0-9a-f-]{36}$/i } });
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
@@ -104,7 +128,18 @@ mock.module('@/core/infra/observability', {
 mock.module('@/core/rate-limit', {
 	namedExports: { checkRateLimit: async () => ({ success: true }), wgWriteLimiter: {} },
 });
-mock.module('@/core/mail/availability', { namedExports: { mailAvailable: () => true } });
+mock.module('@/core/auth/auth-user-emails', {
+	namedExports: {
+		loadConfirmedEmails: async () => {
+			state.lookups += 1;
+			return {
+				emails: new Map(state.confirmedEmail ? [['auth-2', state.confirmedEmail]] : []),
+				locales: new Map(),
+				unresolved: new Set(),
+			};
+		},
+	},
+});
 mock.module('@/features/expenses/server/member-open-balances', {
 	namedExports: { loadMemberOpenBalances: async () => [] },
 });
@@ -129,7 +164,7 @@ mock.module('drizzle-orm', {
 	},
 });
 
-const { PATCH } = await import('./route');
+const { GET, PATCH } = await import('./route');
 
 function harness({
 	actorRole = 'member',
@@ -150,6 +185,19 @@ function harness({
 	state.releasedChores = 0;
 	state.audits = [];
 	state.moveOutMails = [];
+	state.account = { authUserId: 'auth-2', notifyStatementEmail: true };
+	state.callerIsAdmin = false;
+	state.sentBefore = false;
+	state.confirmedEmail = 'mira@example.org';
+	state.lookups = 0;
+	delete process.env.STATEMENT_EMAIL_ALLOWLIST;
+	const get = async () =>
+		(await (
+			await GET(
+				new Request('https://example.invalid/x') as never,
+				{ params: Promise.resolve({ code: 'MTE8PZAT', id }) } as never,
+			)
+		).json()) as { finalMail: boolean };
 	const patch = (body: Record<string, unknown>) =>
 		PATCH(
 			new Request('https://example.invalid/x', {
@@ -158,7 +206,7 @@ function harness({
 			}) as never,
 			{ params: Promise.resolve({ code: 'MTE8PZAT', id }) } as never,
 		);
-	return { patch, state };
+	return { patch, get, state };
 }
 
 async function assertRefused(
@@ -239,4 +287,25 @@ test('a moved-out member returns while the flat has room', async () => {
 	assert.equal(state.updates[0]?.deactivatedAt, null);
 	assert.equal(state.audits[0]?.eventType, 'member.reactivated');
 	assert.equal(state.moveOutMails.length, 0);
+});
+
+test('the dialog promises the final mail only when the sender would really attempt it', async () => {
+	const { get, state } = harness({ actorRole: 'admin' });
+	state.callerIsAdmin = true;
+	assert.equal((await get()).finalMail, true);
+
+	state.confirmedEmail = null;
+	assert.equal((await get()).finalMail, false, 'no confirmed address');
+
+	state.confirmedEmail = 'mira@example.org';
+	process.env.STATEMENT_EMAIL_ALLOWLIST = 'someone-else@example.org';
+	assert.equal((await get()).finalMail, false, 'address outside the allowlist');
+	process.env.STATEMENT_EMAIL_ALLOWLIST = 'MIRA@example.org';
+	assert.equal((await get()).finalMail, true, 'allowlisted address');
+});
+
+test('the dialog hint looks up no account for a caller who is neither the member nor an admin', async () => {
+	const { get, state } = harness();
+	assert.equal((await get()).finalMail, false);
+	assert.equal(state.lookups, 0);
 });
