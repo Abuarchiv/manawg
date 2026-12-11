@@ -133,7 +133,9 @@ test('quiet hours within 0-23 and null are passed on together with the toggles',
 	reset();
 	const response = await patch({ quietStartHour: 22, quietEndHour: 7, notifyChat: false });
 	assert.equal(response.status, 200);
-	assert.deepEqual(state.updates, [{ notifyChat: false, quietStartHour: 22, quietEndHour: 7 }]);
+	assert.deepEqual(state.updates, [
+		{ notifyChat: false, notifyChatMentionsOnly: false, quietStartHour: 22, quietEndHour: 7 },
+	]);
 	reset();
 	await patch({ quietStartHour: 0, quietEndHour: null });
 	assert.deepEqual(state.updates, [{ quietStartHour: 0, quietEndHour: null }]);
@@ -152,6 +154,10 @@ test('the chat level and chore lead time are stored as columns; invalid values a
 	// The level wins over the legacy switch when both are sent.
 	reset();
 	await patch({ notifyChat: false, notifyChatLevel: 'all' });
+	assert.deepEqual(state.updates, [{ notifyChat: true, notifyChatMentionsOnly: false }]);
+	// The legacy boolean keeps its meaning: true is all messages and clears a stored "mentions" level.
+	reset();
+	await patch({ notifyChat: true });
 	assert.deepEqual(state.updates, [{ notifyChat: true, notifyChatMentionsOnly: false }]);
 	for (const body of [{ notifyChatLevel: 'everything' }, { choreReminderLeadDays: 2 }]) {
 		reset();

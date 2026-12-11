@@ -52,12 +52,16 @@ test.describe('settings notifications responsive', () => {
 		const card = page.locator('#notification-settings > .overflow-hidden');
 		const startHour = page.getByRole('combobox', { name: 'Ruhezeit von' });
 		const endHour = page.getByRole('combobox', { name: 'Ruhezeit bis' });
+		const chatLevel = page.getByRole('combobox', { name: 'Chat', exact: true });
+		const choreLead = page.getByRole('combobox', { name: 'Putzplan-Erinnerung', exact: true });
 		const quietSwitch = page
 			.locator('#notification-settings')
 			.getByRole('switch', { name: 'Ruhezeit', exact: true });
 		await expect(startHour).toBeVisible({ timeout: 30_000 });
 		await expect(endHour).toBeVisible();
 		await expect(quietSwitch).toBeVisible();
+		await expect(chatLevel).toBeVisible();
+		await expect(choreLead).toBeVisible();
 
 		const overflows: string[] = [];
 		for (const width of [320, 360, 390]) {
@@ -78,7 +82,9 @@ test.describe('settings notifications responsive', () => {
 					const startBox = await startHour.boundingBox();
 					const selectBox = await endHour.boundingBox();
 					const switchBox = await quietSwitch.boundingBox();
-					if (!cardBox || !startBox || !selectBox || !switchBox) {
+					const chatBox = await chatLevel.boundingBox();
+					const leadBox = await choreLead.boundingBox();
+					if (!cardBox || !startBox || !selectBox || !switchBox || !chatBox || !leadBox) {
 						throw new Error('Expected the quiet-time controls to have layout boxes');
 					}
 					const cardRight = cardBox.x + cardBox.width;
@@ -86,6 +92,8 @@ test.describe('settings notifications responsive', () => {
 						['Von', startBox],
 						['Bis', selectBox],
 						['Ruhezeit-Switch', switchBox],
+						['Chat-Stufe', chatBox],
+						['Putzplan-Erinnerung', leadBox],
 					] as const) {
 						if (box.x < cardBox.x - 1 || box.x + box.width > cardRight + 1) {
 							overflows.push(
@@ -100,6 +108,21 @@ test.describe('settings notifications responsive', () => {
 						overflows.push(
 							`${width}px / ${fontSize} / ${dark ? 'dark' : 'light'}: page scrolls horizontally`,
 						);
+					}
+					for (const [name, field] of [
+						['Chat-Stufe', chatLevel],
+						['Putzplan-Erinnerung', choreLead],
+					] as const) {
+						// The row label sits above the select and must keep a readable width.
+						const labelWidth = await field
+							.locator('xpath=ancestor::*[@data-slot="field"][1]//*[@data-slot="field-content"]')
+							.first()
+							.evaluate((element) => element.getBoundingClientRect().width);
+						if (labelWidth < 100) {
+							overflows.push(
+								`${width}px / ${fontSize} / ${dark ? 'dark' : 'light'}: ${name} label is ${labelWidth.toFixed(0)}px wide`,
+							);
+						}
 					}
 					for (const hour of [startHour, endHour]) {
 						const selectHeight = await hour.evaluate(

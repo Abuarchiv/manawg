@@ -159,8 +159,12 @@ function settingsUpdate(data: z.infer<typeof patchSchema>): NotificationSettings
 		const value = data[field];
 		if (typeof value === 'boolean') update[field] = value;
 	}
-	// The level wins over the legacy on/off switch when a client sends both.
+	// The level wins over the legacy on/off switch when a client sends both. A bare boolean keeps its
+	// old meaning (true = all messages, false = off), so a stored "mentions" level does not survive it.
 	if (data.notifyChatLevel) Object.assign(update, chatLevelToColumns(data.notifyChatLevel));
+	else if (typeof data.notifyChat === 'boolean') {
+		Object.assign(update, chatLevelToColumns(data.notifyChat ? 'all' : 'off'));
+	}
 	if (data.choreReminderLeadDays !== undefined) {
 		update.choreReminderLeadDays = data.choreReminderLeadDays;
 	}

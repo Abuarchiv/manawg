@@ -175,7 +175,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 									<div key={key}>
 										{index > 0 && <Separator />}
 										<Field
-											orientation="horizontal"
+											orientation={key === 'chatLevel' ? 'vertical' : 'horizontal'}
 											className="min-h-11 py-1 has-[>[data-slot=field-content]]:items-center"
 										>
 											<FieldContent>
@@ -197,7 +197,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 														if (level) void setChatLevel(level);
 													}}
 													aria-label={t(`prefs.${pref.name}`)}
-													className="min-w-0 shrink-0"
+													className="w-full min-w-0"
 												>
 													{CHAT_NOTIFY_LEVELS.map((level) => (
 														<NativeSelectOption key={level} value={level}>
@@ -218,10 +218,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 											)}
 										</Field>
 										{key === 'notifyChores' && status.notifyChores && (
-											<Field
-												orientation="horizontal"
-												className="min-h-11 py-1 has-[>[data-slot=field-content]]:items-center"
-											>
+											<Field orientation="vertical" className="min-h-11 py-1">
 												<FieldContent>
 													<FieldTitle>{t('choreLead.title')}</FieldTitle>
 												</FieldContent>
@@ -235,7 +232,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 														if (days !== undefined) void setChoreLeadDays(days);
 													}}
 													aria-label={t('choreLead.title')}
-													className="min-w-0 shrink-0"
+													className="w-full min-w-0"
 												>
 													{CHORE_REMINDER_LEAD_DAYS.map((days) => (
 														<NativeSelectOption key={days} value={days}>

@@ -253,7 +253,7 @@ export default {
 		choreLead: {
 			title: 'Putzplan-Erinnerung',
 			sameDay: 'Am Fälligkeitstag',
-			dayBefore: 'Am Vortag und am Tag',
+			dayBefore: 'Am Vortag und am Fälligkeitstag',
 		},
 		prefHints: {
 			reminders: 'Erinnerung an offene Beträge',
