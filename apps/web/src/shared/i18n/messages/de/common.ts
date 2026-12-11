@@ -23,6 +23,7 @@ export default {
 	},
 	loadError: {
 		withoutDetail: '{lead}.',
+		withDetail: '{lead}. {detail}',
 		lead: {
 			expenses: 'Ausgaben konnten nicht geladen werden',
 		},

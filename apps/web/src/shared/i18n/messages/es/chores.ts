@@ -231,8 +231,6 @@ export default {
 		removed: 'Ausencia eliminada.',
 	},
 	empty: {
-		notLoadedTitle: 'Aún no se han cargado tareas',
-		notLoadedBody: 'Inténtalo de nuevo cuando vuelva la conexión.',
 		title: 'Aún no hay tareas',
 		body: 'Empieza con una tarea típica del piso:',
 	},

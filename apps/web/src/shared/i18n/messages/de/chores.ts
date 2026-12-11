@@ -229,8 +229,6 @@ export default {
 		removed: 'Abwesenheit entfernt.',
 	},
 	empty: {
-		notLoadedTitle: 'Noch keine Aufgaben geladen',
-		notLoadedBody: 'Versuche es erneut, sobald die Verbindung wieder da ist.',
 		title: 'Noch keine Aufgaben',
 		body: 'Starte mit einer typischen WG-Aufgabe:',
 	},

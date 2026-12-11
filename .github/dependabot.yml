@@ -19,7 +19,7 @@ updates:
       npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Runtime is Node 22 (engines.node); keep its types on the same major.
+      # Runtime is Node 24 (engines.node); keep its types on the same major.
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
 
@@ -45,7 +45,9 @@ updates:
       timezone: Europe/Berlin
     labels: [dependencies]
     ignore:
-      # Node 22 is the supported runtime.
+      # Node 24 is the supported runtime. Never propose a Node major (this also keeps the odd,
+      # non-LTS releases out); the next LTS move is a deliberate change of Dockerfile, .nvmrc,
+      # engines.node, the workflow node-version values, the devcontainer and @types/node together.
       - dependency-name: node
         update-types: [version-update:semver-major]
 

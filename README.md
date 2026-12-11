@@ -55,7 +55,8 @@ a trip and nobody wants to create an account, Spliit fits better. Spot a mistake
 
 ## Status
 
-ManaWG is at version 0.2.x. The first public release, 0.1.0, came out on 5 November 2026, and the
+ManaWG is pre-1.0; the [releases page](https://github.com/Abuarchiv/manawg/releases) shows the
+latest version. The first public release, 0.1.0, came out on 5 November 2026, and the
 hosted instance at [app.manawg.com](https://app.manawg.com) is deployed from this repository; its
 deployed commit and release are shown at `/api/health`. Migrations run on start, and the
 [CHANGELOG](CHANGELOG.md) says when an update needs a manual step.
@@ -75,8 +76,8 @@ Open [localhost](http://localhost) and sign up with your name and email address;
 [localhost:8025](http://localhost:8025). The stack runs the app, PostgreSQL, sign-in, image
 storage, an HTTPS gateway and the mail catcher, and pulls the image of the latest release.
 
-To update, set `MANAWG_VERSION` in `.env` to the new release (or to `0.2` to follow its bug-fix
-releases) and run `docker compose pull && docker compose up -d`. The
+To update, set `MANAWG_VERSION` in `.env` to the new release (or to its minor tag, such as `0.3`
+for 0.3.x, to follow that line's bug-fix releases) and run `docker compose pull && docker compose up -d`. The
 [self-hosting guide](docs/self-hosting.md) covers a public domain with HTTPS, real mail, Google
 sign-in, backups and restore, and a setup on Vercel and Supabase instead of Docker.
 
@@ -129,7 +130,7 @@ something on the shopping list. It signs in with OAuth, and you can disconnect i
 ## Development
 
 Fixture mode serves sample flats from memory, so you need no database and no accounts. With
-Node 22:
+Node 24:
 
 ```sh
 corepack enable          # Node 25 and later: npm install -g corepack first
@@ -154,12 +155,14 @@ the offline queue. [Development](docs/development.md) lists all commands, tests 
 
 Bug reports, fixes, translations and documentation are welcome. Read
 [CONTRIBUTING.md](CONTRIBUTING.md) before your first pull request, and open an issue to agree on
-the approach before you build a feature. Issues labelled
-[good first issue](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue) are a good
-place to start.
+the approach before you build a feature. If there are
+issues labelled [good first issue](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue)
+or [help wanted](https://github.com/Abuarchiv/manawg/labels/help%20wanted), they are a good place
+to start; if none are open, ask in Discussions.
 
-- Feature requests are
-  [ranked by 👍 votes](https://github.com/Abuarchiv/manawg/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc).
+- Feature requests: vote with 👍 on the
+  [open requests](https://github.com/Abuarchiv/manawg/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc),
+  or open an issue if yours is missing.
 - Questions and ideas go to [Discussions](https://github.com/Abuarchiv/manawg/discussions).
 - Security problems are reported privately as described in [SECURITY.md](SECURITY.md).
 - Running ManaWG for your flat? Tell us in
@@ -173,4 +176,5 @@ the MCP server [manawg-mcp](https://github.com/Abuarchiv/manawg-mcp).
 ## License
 
 [Apache License 2.0](LICENSE). Third-party components and their licences are listed in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The licence does not grant rights to the name
+ManaWG or its logo.

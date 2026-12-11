@@ -11,6 +11,7 @@ import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/i
 import { apiFetch } from '@/core/infra/api-client';
 import { isPushOptedOut } from '@/core/notifications/push-priming';
 import {
+	currentKeySubscription,
 	type PushDeviceState,
 	persistExistingWebPushSubscription,
 	readPushDeviceState,
@@ -185,7 +186,7 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 			try {
 				const registration = await navigator.serviceWorker.getRegistration();
 				if (!registration) return;
-				const sub = await registration.pushManager.getSubscription();
+				const sub = await currentKeySubscription(registration);
 				if (cancelled) return;
 				if (!sub) return;
 				subscription = sub;

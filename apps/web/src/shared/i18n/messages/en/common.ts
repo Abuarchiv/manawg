@@ -26,6 +26,7 @@ export default {
 	},
 	loadError: {
 		withoutDetail: '{lead}.',
+		withDetail: '{lead}. {detail}',
 		lead: {
 			expenses: 'Expenses could not be loaded',
 		},

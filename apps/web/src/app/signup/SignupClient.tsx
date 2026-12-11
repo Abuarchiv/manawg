@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { markJustSignedIn, startSocialLogin } from '@/app/login/start-flow';
 import { CredentialsAuth } from '@/components/auth/CredentialsAuth';
 import { useGoogleSignIn } from '@/components/auth/google-sign-in';
@@ -12,12 +12,16 @@ import { EntryFrame } from '@/components/entry/EntryFrame';
 import { LegalLinks } from '@/components/entry/LegalLinks';
 import { FieldGroup, FieldSeparator } from '@/components/ui/field';
 import { authPageHref } from '@/core/auth/auth-intent';
+import posthog from '@/shared/lib/analytics';
 
 function intentKey(intent: URLSearchParams): 'inviteIntent' | 'createIntent' | 'defaultIntent' {
 	if (intent.get('next')?.startsWith('/invite/')) return 'inviteIntent';
 	if (intent.get('action') === 'create') return 'createIntent';
 	return 'defaultIntent';
 }
+
+/** Set once the form was counted; a module flag lasts for the page session without storing anything. */
+let signupStartedSent = false;
 
 /** Registration page: Google or e-mail/password, then back into the `/login` start flow. */
 export function SignupClient({ intentQuery }: { intentQuery: string }) {
@@ -27,6 +31,12 @@ export function SignupClient({ intentQuery }: { intentQuery: string }) {
 	const googleSignIn = useGoogleSignIn();
 	const intent = new URLSearchParams(intentQuery);
 	const afterAuthPath = authPageHref('/login', intentQuery);
+
+	useEffect(() => {
+		if (signupStartedSent) return;
+		signupStartedSent = true;
+		posthog.capture('signup_started');
+	}, []);
 
 	return (
 		<EntryFrame

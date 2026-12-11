@@ -12,8 +12,6 @@ export default {
 		queued:
 			'{count, plural, one {# acción sin conexión espera para sincronizarse.} other {# acciones sin conexión esperan para sincronizarse.}}',
 		reload: 'Recargar el tablón',
-		notLoadedTitle: 'Todavía no se ha cargado ninguna publicación.',
-		notLoadedHint: 'Inténtalo de nuevo cuando vuelva la conexión.',
 		emptyTitle: 'Aún no hay publicaciones',
 		emptyHint: 'Comparte una nota o una pregunta con tu piso.',
 		nothingOpenTitle: 'Nada pendiente',

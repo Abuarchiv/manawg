@@ -8,10 +8,30 @@ settled.
 
 ## [Unreleased]
 
+### Changed
+
+- The app runs on Node 24 LTS: Docker image, CI, devcontainer and `engines`. pnpm is 9.15.9.
+- Two property-free analytics events measure the start of the funnel: `signup_started` (the
+  sign-up form is shown, once per page session) and `first_shopping_item_added` (the first item on
+  a loaded shopping list). The cookieless, no-properties setup is unchanged.
+
 ### Fixed
 
 - Fix invitation sharing from solo lists and the welcome card on browsers that require a tap.
 - Hide email invitations when mail is unavailable and report the degraded email feature in health checks.
+- Turning push notifications on again after the server's VAPID key changed reused the old browser
+  subscription, and the push service rejected every notification. The app now renews a
+  subscription that was made with another key.
+- A failed load on the cleaning plan and the pinboard shows only the error with its retry button,
+  and load errors read as two sentences, in German, English and Spanish.
+- The "This week" list on the home page notes that its times follow Berlin time when the device is
+  in another time zone.
+
+### Self-hosting
+
+- Pull the new image and `compose.yaml` and restart. There are no new migrations. The image now
+  uses Node 24; if you build it yourself, use Node 24 and pnpm 9.15.9. Without SMTP or Resend,
+  email invitations are hidden and `/api/health` lists `email` under `degradedFeatures`.
 
 ## [0.3.1] - 2026-11-26
 
@@ -35,6 +55,11 @@ settled.
   before the link. The same holds for links that prefill the form.
 - In Safari, keyboard focus no longer drops to the page background after you complete a chore
   with the keyboard and the Undo notification goes away. It now moves to the page's main content.
+
+### Self-hosting
+
+- No manual step. Pull the `0.3.1` image and restart; there are no new database migrations and
+  `compose.yaml` is unchanged.
 
 ## [0.3.0] - 2026-11-23
 
@@ -279,6 +304,7 @@ settled.
   with the bracket instead of a page that does not exist.
 - Screen readers announce the balances and expense tables of the monthly statement once each,
   instead of twice as regions with the same name.
+
 ### Self-hosting
 
 - No manual step. Pull the `0.1.1` image and restart; there are no new database migrations.

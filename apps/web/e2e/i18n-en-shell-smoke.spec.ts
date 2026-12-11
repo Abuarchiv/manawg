@@ -48,7 +48,7 @@ test.describe('client provider', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/statement`);
 		await dismissOnboarding(page);
 		await expect(
-			page.getByText('Expenses could not be loaded: Try again in a moment.'),
+			page.getByText('Expenses could not be loaded. Try again in a moment.'),
 		).toBeVisible();
 	});
 });

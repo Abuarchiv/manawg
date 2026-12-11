@@ -12,8 +12,6 @@ export default {
 		queued:
 			'{count, plural, one {# offline action is waiting to sync.} other {# offline actions are waiting to sync.}}',
 		reload: 'Reload noticeboard',
-		notLoadedTitle: 'No posts loaded yet.',
-		notLoadedHint: 'Try again once the connection is back.',
 		emptyTitle: 'No posts yet',
 		emptyHint: 'Share a note or a question with your flat.',
 		nothingOpenTitle: 'Nothing open',

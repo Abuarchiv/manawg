@@ -6,7 +6,7 @@
 # (apps/web/scripts/selfhost/public-env.mjs). Optional browser features are baked in only when
 # their build arguments are set: build your own image to enable Web Push, Sentry or PostHog.
 
-FROM node:22.23.5-alpine3.25@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS base
+FROM node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS base
 
 FROM base AS deps
 WORKDIR /repo
@@ -44,7 +44,7 @@ RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
 # The setup step (migrations, bucket, mail templates) ships as one file with its dependencies.
 WORKDIR /repo/apps/web
 RUN "$(node -p "require.resolve('esbuild/bin/esbuild', { paths: [require('node:path').dirname(require.resolve('drizzle-kit'))] })")" \
-	scripts/selfhost/setup.mjs --bundle --platform=node --format=esm --target=node22 \
+	scripts/selfhost/setup.mjs --bundle --platform=node --format=esm --target=node24 \
 	--external:pg-native --outfile=/out/setup.mjs \
 	--banner:js="import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
 

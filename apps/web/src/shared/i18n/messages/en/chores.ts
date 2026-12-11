@@ -224,8 +224,6 @@ export default {
 		removed: 'Time away removed.',
 	},
 	empty: {
-		notLoadedTitle: 'No tasks loaded yet',
-		notLoadedBody: 'Try again once your connection is back.',
 		title: 'No tasks yet',
 		body: 'Start with a typical flat task:',
 	},

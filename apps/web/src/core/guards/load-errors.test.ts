@@ -26,7 +26,7 @@ test('wgLoadError maps each status and code to its detail', () => {
 		assert.deepEqual(
 			wgLoadError(LEAD, status, error),
 			detail
-				? { key: 'common.errors.withSubject', values: { subject: LEAD, detail: { key: detail } } }
+				? { key: 'common.loadError.withDetail', values: { lead: LEAD, detail: { key: detail } } }
 				: { key: 'common.loadError.withoutDetail', values: { lead: LEAD } },
 			`${status} ${error}`,
 		);

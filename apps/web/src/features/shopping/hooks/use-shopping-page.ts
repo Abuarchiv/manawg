@@ -111,6 +111,8 @@ export function useShoppingPage({
 		wg,
 		identity,
 		prefillName,
+		itemCount: items.length,
+		listReady: !shopping.initialLoading && !shopping.loadError,
 		commitItems: commit,
 		pending,
 		load,

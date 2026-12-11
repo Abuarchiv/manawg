@@ -189,11 +189,8 @@ export default function ChoresPage() {
 
 			{showSkeleton ? (
 				<ListSkeleton />
-			) : (loadError && items.length === 0) || (items.length === 0 && !initialLoading) ? (
-				<ChoreListEmpty
-					loadFailed={items.length === 0 && Boolean(loadError)}
-					onQuickChore={applyQuickChore}
-				/>
+			) : loadError && items.length === 0 ? null : items.length === 0 && !initialLoading ? (
+				<ChoreListEmpty onQuickChore={applyQuickChore} />
 			) : (
 				<div id="chore-list" className="flex flex-col gap-4">
 					{overdueFilter.active && (
