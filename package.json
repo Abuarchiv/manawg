@@ -32,6 +32,6 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.3",
-		"knip": "^6.48.0"
+		"knip": "^6.53.0"
 	}
 }
