@@ -32,6 +32,7 @@ const wgMembers = {
 };
 const wgs = { id: 'id' };
 const pushSubscriptions = { memberId: 'memberId' };
+const mailLog = { id: 'id', dedupeKey: 'dedupeKey', status: 'status' };
 
 const savepoint = {
 	update: () => ({
@@ -66,7 +67,7 @@ const tx = {
 mock.module('@/core/audit', {
 	namedExports: { recordAuditEvent: async (e: { eventType: string }) => state.audits.push(e) },
 });
-mock.module('@/core/db', { namedExports: { db: {}, pushSubscriptions, wgMembers, wgs } });
+mock.module('@/core/db', { namedExports: { db: {}, mailLog, pushSubscriptions, wgMembers, wgs } });
 mock.module('@/core/db/account-deletion', {
 	namedExports: {
 		lockActiveAccountMember: async () => ({ id: actorId, role: state.actorRole }),
@@ -85,6 +86,7 @@ mock.module('@/core/db/member-names', {
 		releaseMemberName: async () => true,
 	},
 });
+mock.module('@/core/guards/admin', { namedExports: { isWgAdmin: async () => false } });
 mock.module('@/core/guards/api-auth', { namedExports: { UUID_PATTERN: /^[0-9a-f-]{36}$/i } });
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {

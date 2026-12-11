@@ -2,10 +2,11 @@ import { and, count, eq, isNull } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import { db, pushSubscriptions, wgMembers } from '@/core/db';
+import { db, mailLog, pushSubscriptions, wgMembers } from '@/core/db';
 import { lockActiveAccountMember } from '@/core/db/account-deletion';
 import { releaseMemberChores } from '@/core/db/member-departure';
 import { availableMemberName, releaseMemberName } from '@/core/db/member-names';
+import { isWgAdmin } from '@/core/guards/admin';
 import { UUID_PATTERN } from '@/core/guards/api-auth';
 import { requireWgMember } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
@@ -59,10 +60,29 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 			active: target.deactivatedAt === null,
 		},
 		openBalances,
-		// Whether moving out sends the member a final overview by mail.
-		finalMail: mailAvailable() && target.authUserId !== null && target.notifyStatementEmail,
+		finalMail: await willSendMoveOutMail(wgId, auth.member.memberId, target),
 	});
 });
+
+/**
+ * Whether moving out would send the member a final overview by mail. Only the member and the
+ * admin see the dialog, so nobody else learns about a flatmate's account or mail preference.
+ * A leaver who already got the one-off mail (a second move-out) gets none.
+ */
+async function willSendMoveOutMail(
+	wgId: string,
+	callerId: string,
+	target: { id: string; authUserId: string | null; notifyStatementEmail: boolean },
+): Promise<boolean> {
+	if (!mailAvailable() || target.authUserId === null || !target.notifyStatementEmail) return false;
+	if (callerId !== target.id && !(await isWgAdmin(wgId, callerId))) return false;
+	const [sent] = await db
+		.select({ id: mailLog.id })
+		.from(mailLog)
+		.where(and(eq(mailLog.dedupeKey, `move-out:${target.id}`), eq(mailLog.status, 'sent')))
+		.limit(1);
+	return !sent;
+}
 
 const patchSchema = z
 	.object({

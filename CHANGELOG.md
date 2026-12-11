@@ -8,6 +8,12 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- A member who moves out gets one final mail with who they owe and who owes them, in German, English
+  and Spanish. It follows the statement-mail setting, goes only to a confirmed address and is sent
+  once per membership. The move-out dialog says when the mail will go out.
+
 ### Fixed
 
 - Fix invitation sharing from solo lists and the welcome card on browsers that require a tap.
