@@ -130,7 +130,7 @@ const query = (rows: unknown[]) =>
 const makeSelect = (draft?: State) => (projection?: Json) => ({
 	from: (table: unknown) => ({
 		where: (condition: unknown) => {
-			if (table === tables.chores && projection?.intervalDays) state.choreLookup = condition;
+			if (table === tables.chores && projection?.title) state.choreLookup = condition;
 			return query(rowsFor(table, projection, draft ?? state));
 		},
 	}),

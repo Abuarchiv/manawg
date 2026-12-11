@@ -47,10 +47,28 @@ const untouched = {
 	dueDay: '2026-10-05',
 	interval: 7,
 	recurrenceType: 'days' as const,
+	scheduleMode: 'floating' as const,
+	notes: '',
+	effort: 1,
 };
 
 test('an untouched edit form changes nothing', () => {
 	assert.deepEqual(diffChoreEdit(stored, untouched), {});
+});
+
+test('schedule, effort and notes are sent only when changed, an emptied note clears it', () => {
+	assert.deepEqual(
+		diffChoreEdit(stored, {
+			...untouched,
+			scheduleMode: 'fixed',
+			effort: 3,
+			notes: ' Toilet, sink ',
+		}),
+		{ scheduleMode: 'fixed', effort: 3, notes: 'Toilet, sink' },
+	);
+	const noted = { ...stored, notes: 'Toilet' };
+	assert.deepEqual(diffChoreEdit(noted, { ...untouched, notes: 'Toilet' }), {});
+	assert.deepEqual(diffChoreEdit(noted, { ...untouched, notes: '  ' }), { notes: null });
 });
 
 test('only changed fields are sent, the due day keeps the usual hour', () => {

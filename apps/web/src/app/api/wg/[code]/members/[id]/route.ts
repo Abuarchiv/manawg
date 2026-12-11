@@ -1,11 +1,12 @@
-import { and, count, eq, isNull } from 'drizzle-orm';
+import { and, count, eq, isNull, ne } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import { db, pushSubscriptions, wgMembers } from '@/core/db';
+import { db, mailLog, pushSubscriptions, wgMembers } from '@/core/db';
 import { lockActiveAccountMember } from '@/core/db/account-deletion';
 import { releaseMemberChores } from '@/core/db/member-departure';
 import { availableMemberName, releaseMemberName } from '@/core/db/member-names';
+import { isWgAdmin } from '@/core/guards/admin';
 import { UUID_PATTERN } from '@/core/guards/api-auth';
 import { requireWgMember } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
@@ -18,27 +19,15 @@ import {
 	unauthorized,
 } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
+import { logApiError } from '@/core/infra/observability';
+import { mailAvailable } from '@/core/mail/availability';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
-import { computeBalances } from '@/features/expenses/debts';
-import { loadExpensesWithSplits } from '@/features/expenses/server/expense-ledger';
-import {
-	loadCompletedExpensePayments,
-	withExpensePaymentLock,
-} from '@/features/expenses/server/expense-payments';
+import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
+import { loadMemberOpenBalances } from '@/features/expenses/server/member-open-balances';
+import { sendMoveOutMail } from '@/features/expenses/server/move-out-mail';
+import { resolveMoveOutRecipient } from '@/features/expenses/server/move-out-recipient';
 import { MAX_MEMBERS_PER_WG, MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { isUniqueMemberNameViolation } from '../unique-name-violation';
-
-/** One open debt of the member being viewed, from their own perspective. */
-interface OpenBalanceDto {
-	member_id: string;
-	/** Null when the member left the flat; clients show the shared unknown-person label. */
-	name: string | null;
-	amount_cents: number;
-	currency: string;
-	// 'owes'  → this member still owes the counterparty
-	// 'owed'  → the counterparty still owes this member
-	direction: 'owes' | 'owed';
-}
 
 /**
  * GET returns the member plus their open balances, so the "Auszug" (move-out)
@@ -56,47 +45,15 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 			id: wgMembers.id,
 			name: wgMembers.name,
 			deactivatedAt: wgMembers.deactivatedAt,
+			authUserId: wgMembers.authUserId,
+			notifyStatementEmail: wgMembers.notifyStatementEmail,
 		})
 		.from(wgMembers)
 		.where(and(eq(wgMembers.id, id), eq(wgMembers.wgId, wgId)))
 		.limit(1);
 	if (!target) return notFound('member_not_found');
 
-	const [openExpenses, payments] = await Promise.all([
-		loadExpensesWithSplits(wgId),
-		loadCompletedExpensePayments(wgId),
-	]);
-	const balances = computeBalances(openExpenses, payments);
-	const involved = balances.filter((b) => b.debtorId === id || b.creditorId === id);
-
-	let openBalances: OpenBalanceDto[] = [];
-	if (involved.length > 0) {
-		const roster = await db
-			.select({ id: wgMembers.id, name: wgMembers.name })
-			.from(wgMembers)
-			.where(eq(wgMembers.wgId, wgId));
-		const nameById = new Map(roster.map((row) => [row.id, row.name]));
-		openBalances = involved.map((pair) =>
-			pair.debtorId === id
-				? {
-						member_id: pair.creditorId,
-						name: nameById.get(pair.creditorId) ?? null,
-						amount_cents: pair.amountCents,
-						currency: pair.currency,
-						direction: 'owes' as const,
-					}
-				: {
-						member_id: pair.debtorId,
-						name: nameById.get(pair.debtorId) ?? null,
-						amount_cents: pair.amountCents,
-						currency: pair.currency,
-						direction: 'owed' as const,
-					},
-		);
-		openBalances.sort(
-			(a, b) => a.currency.localeCompare(b.currency) || b.amount_cents - a.amount_cents,
-		);
-	}
+	const openBalances = await loadMemberOpenBalances(wgId, id);
 
 	return NextResponse.json({
 		member: {
@@ -105,8 +62,38 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 			active: target.deactivatedAt === null,
 		},
 		openBalances,
+		finalMail: await willSendMoveOutMail(wgId, auth.member.memberId, target),
 	});
 });
+
+/**
+ * Whether moving out would send the member a final overview by mail, judged by the same
+ * deliverability check as the sender (confirmed address, instance allowlist). Only the member
+ * and the admin see the dialog, so the account lookup runs after that check and nobody else
+ * learns about a flatmate's account or mail preference. A leaver who already got the one-off
+ * mail (a second move-out) gets none, and so does one whose earlier attempt has no recorded
+ * outcome yet: only a failed attempt is certain to be retried.
+ */
+async function willSendMoveOutMail(
+	wgId: string,
+	callerId: string,
+	target: { id: string; authUserId: string | null; notifyStatementEmail: boolean },
+): Promise<boolean> {
+	if (callerId !== target.id && !(await isWgAdmin(wgId, callerId))) return false;
+	if (!mailAvailable() || target.authUserId === null || !target.notifyStatementEmail) return false;
+	try {
+		if (!(await resolveMoveOutRecipient(target.authUserId))) return false;
+	} catch (err) {
+		logApiError('[mail] move-out recipient lookup failed', err);
+		return false;
+	}
+	const [sent] = await db
+		.select({ id: mailLog.id })
+		.from(mailLog)
+		.where(and(eq(mailLog.dedupeKey, `move-out:${target.id}`), ne(mailLog.status, 'failed')))
+		.limit(1);
+	return !sent;
+}
 
 const patchSchema = z
 	.object({
@@ -266,6 +253,13 @@ export const PATCH = withWgRoute<{ id: string }>(
 				actorName: auth.member.name,
 				metadata: { name: result.member.name },
 			});
+			if (active === false) {
+				await sendMoveOutMail({
+					wgId,
+					wgName: auth.wg.name,
+					memberId: result.member.id,
+				});
+			}
 		}
 		if (result.renamedFrom !== null) {
 			await recordAuditEvent({

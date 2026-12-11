@@ -133,7 +133,12 @@ export function recurringAdvanceWarning(status: number, error: string): Message 
 	return msg('expenses-form.errors.advance.generic');
 }
 
-type SplitInputReason = 'invalid_share' | 'splits_empty' | 'splits_mismatch' | 'no_members';
+type SplitInputReason =
+	| 'invalid_share'
+	| 'invalid_weight'
+	| 'splits_empty'
+	| 'splits_mismatch'
+	| 'no_members';
 
 /**
  * Why a form's split rows cannot be submitted, in the wording the expense form
@@ -143,6 +148,8 @@ export function splitInputError(reason: SplitInputReason): Message {
 	switch (reason) {
 		case 'invalid_share':
 			return msg('expenses-form.errors.split.invalidShare');
+		case 'invalid_weight':
+			return msg('expenses-form.errors.split.invalidWeight');
 		case 'splits_empty':
 			return msg('expenses-form.errors.split.empty');
 		case 'splits_mismatch':

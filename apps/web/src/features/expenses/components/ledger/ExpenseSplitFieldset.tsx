@@ -25,6 +25,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { SplitMode } from '@/features/expenses/expense-form-draft';
 import {
 	type ChangedSettledShare,
+	defaultShareWeights,
 	isUnreadableShare,
 	remainderCandidates,
 } from '@/features/expenses/expense-split-input';
@@ -32,6 +33,7 @@ import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import { EqualParticipantsPicker } from './EqualParticipantsPicker';
 import { ManualSplitSummary } from './ManualSplitSummary';
 import { monoAmount } from './mono-amount';
+import { ShareWeightFields } from './ShareWeightFields';
 import { SplitReview } from './SplitReview';
 
 interface ExpenseSplitFieldsetProps {
@@ -109,7 +111,14 @@ export function ExpenseSplitFieldset({
 				onValueChange={(values) => {
 					onClearSplitsError();
 					const value = values[0];
-					if (value === 'equal' || value === 'manual') setSplitMode(value);
+					if (value !== 'equal' && value !== 'manual' && value !== 'shares') return;
+					// The per-member inputs hold weights in one mode and euro amounts in the other.
+					if (value === 'shares' && splitMode !== 'shares') {
+						setManualSplits(defaultShareWeights(members, participantIds));
+					} else if (value !== 'shares' && splitMode === 'shares') {
+						setManualSplits({});
+					}
+					setSplitMode(value);
 				}}
 				className="w-full"
 				aria-label={t('toggleAria')}
@@ -124,6 +133,15 @@ export function ExpenseSplitFieldset({
 					aria-describedby={hasLockedHistoricalShare ? historicalShareHintId : undefined}
 				>
 					{t('equal')}
+				</ToggleGroupItem>
+				<ToggleGroupItem
+					value="shares"
+					className="flex-1"
+					disabled={hasLockedHistoricalShare}
+					aria-label={t('sharesAria')}
+					aria-describedby={hasLockedHistoricalShare ? historicalShareHintId : undefined}
+				>
+					{t('shares')}
 				</ToggleGroupItem>
 				<ToggleGroupItem value="manual" className="flex-1" aria-label={t('manualAria')}>
 					{t('manual')}
@@ -202,7 +220,22 @@ export function ExpenseSplitFieldset({
 					)}
 				</FieldGroup>
 			)}
-			{splitMode !== 'manual' && (
+			{splitMode === 'shares' && (
+				<ShareWeightFields
+					members={splitCandidates}
+					weights={manualSplits}
+					onChange={(memberId, value) => {
+						setManualSplits((previous) => ({ ...previous, [memberId]: value }));
+						onClearSplitsError();
+					}}
+					idPrefix="weight"
+					hint={t('weightHint')}
+					ariaLabel={(name) => t('weightAria', { name })}
+					errorId={splitsError ? splitErrorId : undefined}
+					disabled={formSaving}
+				/>
+			)}
+			{splitMode === 'equal' && (
 				<EqualParticipantsPicker
 					candidates={splitCandidates}
 					participantIds={participantIds}

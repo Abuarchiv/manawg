@@ -53,6 +53,10 @@ export default {
 		equalAria: 'Aufteilung: Gleichmäßig',
 		manual: 'Manuell',
 		manualAria: 'Aufteilung: Manuell',
+		shares: 'Anteile',
+		sharesAria: 'Aufteilung: Nach Anteilen',
+		weightAria: 'Gewicht {name}, 1 bis 9',
+		weightHint: 'Gib jeder Person ein Gewicht von 1 bis 9. Leer lassen für keinen Anteil.',
 		lockedHint: 'Ausgezogene Anteile bleiben unverändert; nur aktive Personen übernehmen den Rest.',
 		movedOut: '(ausgezogen)',
 		shareAria: 'Anteil {name} in {currency, select, EUR {Euro} other {{currency}}}',
@@ -209,6 +213,7 @@ export default {
 		split: {
 			invalidShare:
 				'Mindestens ein Anteil ist ungültig. Gib einen gültigen Betrag ein oder lasse das Feld leer.',
+			invalidWeight: 'Gib für mindestens eine Person eine ganze Zahl von 1 bis 9 ein.',
 			empty: 'Aufteilung leer — gib mindestens einen Betrag ein.',
 			noMembers: 'Wähle mindestens eine beteiligte Person aus.',
 		},

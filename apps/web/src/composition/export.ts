@@ -98,7 +98,17 @@ const SECTION_HEADERS: Record<ExportSectionKey, string[]> = {
 		'createdAt',
 	],
 	// intervalDays counts months when recurrenceType is 'months'.
-	chores: ['id', 'title', 'assignedName', 'nextDueAt', 'intervalDays', 'recurrenceType'],
+	chores: [
+		'id',
+		'title',
+		'assignedName',
+		'nextDueAt',
+		'intervalDays',
+		'recurrenceType',
+		'scheduleMode',
+		'effort',
+		'notes',
+	],
 	choreCompletions: ['id', 'choreId', 'choreTitle', 'completedByName', 'completedAt'],
 	inventory: [
 		'id',

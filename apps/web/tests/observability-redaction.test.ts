@@ -30,6 +30,7 @@ const envelopes: Array<[unknown, Array<[{ type: string }, Record<string, unknown
 // `sdk.onInit` observes (and replaces) Sentry.init for the entrypoint tests; without it the
 // browser SDK initializes against a recording transport.
 const sdk = { onInit: null as null | ((options: Record<string, unknown>) => void) };
+const capturedTags: Record<string, string>[] = [];
 mock.module('@sentry/nextjs', {
 	namedExports: {
 		init: (options: Record<string, unknown>) => {
@@ -45,7 +46,9 @@ mock.module('@sentry/nextjs', {
 				}),
 			} as never);
 		},
-		captureException() {},
+		captureException(_error: unknown, hint?: { tags?: Record<string, string> }) {
+			capturedTags.push(hint?.tags ?? {});
+		},
 		logger: { error() {} },
 	},
 });
@@ -362,6 +365,33 @@ test('custom Error.name values are reduced to a trusted error type', () => {
 		assert.equal(calls[0]?.[1], 'Error');
 		assert.equal(calls[1]?.[1], 'TypeError');
 		assert.equal(JSON.stringify(calls).includes('privateDbPassword123'), false);
+	} finally {
+		console.error = original;
+	}
+});
+
+test('a failed web push reaches Sentry with its status and Apple reason as tags, never the endpoint', async () => {
+	const { sanitizeSentryEvent } = await import('../src/core/infra/sentry-privacy.ts');
+	const original = console.error;
+	console.error = () => {};
+	try {
+		const failure = Object.assign(new Error('Received unexpected response code'), {
+			name: 'WebPushError',
+			statusCode: 403,
+			body: '{"reason":"BadJwtToken"}',
+			endpoint: 'https://web.push.apple.com/secret-device-token',
+		});
+		capturedTags.length = 0;
+		captureException(failure);
+		assert.deepEqual(capturedTags[0], { pushStatus: '403', pushReason: 'BadJwtToken' });
+		assert.deepEqual(sanitizeSentryEvent({ tags: capturedTags[0] ?? {} }).tags, capturedTags[0]);
+
+		capturedTags.length = 0;
+		captureException(
+			Object.assign(failure, { statusCode: 99_999, body: '{"reason":"device-123"}' }),
+		);
+		captureException(new Error('plain failure'));
+		assert.deepEqual(capturedTags, [{}, {}]);
 	} finally {
 		console.error = original;
 	}

@@ -253,6 +253,12 @@ export default {
 			events: 'Calendario',
 			statementEmail: 'Resumen mensual por correo',
 		},
+		chatLevel: { all: 'Todos los mensajes', mentions: 'Solo menciones', off: 'Desactivado' },
+		choreLead: {
+			title: 'Recordatorio de tareas',
+			sameDay: 'El día del vencimiento',
+			dayBefore: 'El día antes y el mismo día',
+		},
 		prefHints: {
 			reminders: 'Aviso sobre importes pendientes',
 			inventory: 'Cuando algo se está acabando',

@@ -49,6 +49,9 @@ interface QueuedChoreInput extends QueuedIdentityInput {
 	idempotencyKey?: string;
 	title: string;
 	recurrenceType?: 'days' | 'months';
+	scheduleMode?: 'floating' | 'fixed';
+	notes?: string | null;
+	effort?: number;
 	intervalDays: number;
 	assignedMemberId: string | null;
 	/** Due date fixed at creation; a replay must not recompute it from sync time. */
@@ -221,6 +224,9 @@ export function createQueuedChore(input: QueuedChoreInput): OfflineAction {
 			title: input.title,
 			intervalDays: input.intervalDays,
 			recurrenceType: input.recurrenceType ?? 'days',
+			...(input.scheduleMode === 'fixed' && { scheduleMode: input.scheduleMode }),
+			...(input.notes && { notes: input.notes }),
+			...(input.effort && input.effort > 1 && { effort: input.effort }),
 			assignedMemberId: input.assignedMemberId,
 			...(input.nextDueAt && { nextDueAt: input.nextDueAt }),
 			...(input.anchorAt && { anchorAt: input.anchorAt }),

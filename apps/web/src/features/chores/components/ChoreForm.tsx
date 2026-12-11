@@ -18,7 +18,12 @@ import { Spinner } from '@/components/ui/spinner';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
-import type { ChoreMember, RecurrenceType } from '@/features/chores/components/chore-types';
+import { ChoreDetailFields } from '@/features/chores/components/ChoreDetailFields';
+import type {
+	ChoreMember,
+	RecurrenceType,
+	ScheduleMode,
+} from '@/features/chores/components/chore-types';
 import {
 	INTERVAL_PRESETS_DAYS,
 	INTERVAL_PRESETS_MONTHS,
@@ -38,6 +43,12 @@ interface ChoreFormProps {
 	onIntervalPresetSelect: (interval: number, unit: RecurrenceType) => void;
 	firstDueDate: string;
 	onFirstDueDateChange: (value: string) => void;
+	scheduleMode: ScheduleMode;
+	onScheduleModeChange: (mode: ScheduleMode) => void;
+	effort: number;
+	onEffortChange: (effort: number) => void;
+	notes: string;
+	onNotesChange: (notes: string) => void;
 	assignedMemberId: string;
 	onAssignedMemberIdChange: (value: string) => void;
 	members: ChoreMember[];
@@ -59,6 +70,12 @@ export function ChoreForm({
 	onIntervalPresetSelect,
 	firstDueDate,
 	onFirstDueDateChange,
+	scheduleMode,
+	onScheduleModeChange,
+	effort,
+	onEffortChange,
+	notes,
+	onNotesChange,
 	assignedMemberId,
 	onAssignedMemberIdChange,
 	members,
@@ -181,6 +198,16 @@ export function ChoreForm({
 									))}
 								</NativeSelect>
 							</Field>
+							<ChoreDetailFields
+								idPrefix="chore-new"
+								scheduleMode={scheduleMode}
+								onScheduleModeChange={onScheduleModeChange}
+								effort={effort}
+								onEffortChange={onEffortChange}
+								notes={notes}
+								onNotesChange={onNotesChange}
+								pending={pending}
+							/>
 						</FieldGroup>
 					</div>
 					{/* Outside the scroll area so the error is always in view after submitting. */}

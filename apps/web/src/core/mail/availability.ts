@@ -11,6 +11,15 @@ export function readAllowlist(
 	return entries.length > 0 ? new Set(entries) : null;
 }
 
+/** Whether `STATEMENT_EMAIL_ALLOWLIST` (when set) lets the app mail this address. */
+export function isRecipientAllowed(
+	to: string,
+	env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+	const allowlist = readAllowlist(env);
+	return !allowlist || allowlist.has(to.trim().toLowerCase());
+}
+
 /** Whether a configured transport can send, including development and fixture dry runs. */
 export function mailAvailable(
 	env: Readonly<Record<string, string | undefined>> = {

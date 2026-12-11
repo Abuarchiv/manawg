@@ -4,10 +4,19 @@ import { isRecurringDueAtInRange } from '@/core/validators/recurring-due-range';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { amountErrorReason } from '@/features/expenses/expense-constants';
 import { participantsOrAll } from '@/features/expenses/expense-form-draft';
-import { equalSplitParticipants, type SplitMode } from '@/features/expenses/expense-split-input';
+import {
+	equalSplitParticipants,
+	parseShareWeight,
+	type SplitMode,
+	templateShareInputs,
+} from '@/features/expenses/expense-split-input';
 import type { MemberOption, RecurringSplit } from '@/features/expenses/expense-types';
 import { countMissedOccurrences } from '@/features/expenses/recurring-expenses';
-import { distributeCentsEqually } from '@/features/expenses/split-math';
+import {
+	buildShareSplits,
+	distributeCentsEqually,
+	type ShareWeight,
+} from '@/features/expenses/split-math';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
@@ -26,6 +35,7 @@ export interface RecurringFormValues {
 export type RecurringSplitBuildError =
 	| 'amount_invalid'
 	| 'invalid_share'
+	| 'invalid_weight'
 	| 'no_members'
 	| 'splits_empty'
 	| 'splits_mismatch';
@@ -54,21 +64,28 @@ export function buildEqualSplits(
 	}));
 }
 
-/** The members of a saved equal split (null = everyone), or 'manual' when the shares differ. */
+/**
+ * The members of a saved equal split (null = everyone), 'shares' when the template keeps share
+ * weights, or 'manual' when the amounts are custom.
+ */
 export function initialEqualParticipants(
 	initial: RecurringFormValues | undefined,
 	members: MemberOption[],
-): string[] | null | 'manual' {
+): string[] | null | 'manual' | 'shares' {
 	if (!initial) return null;
+	if (templateShareInputs(initial.splits)) return 'shares';
 	const participants = equalSplitParticipants(initial.amountCents, initial.splits, members);
 	return participants ? participantsOrAll(participants, members) : 'manual';
 }
 
+/** The per-member inputs of the form: share weights for a weighted template, else euro amounts. */
 export function initialManualMap(
 	initial: RecurringFormValues | undefined,
 	locale: Locale = 'de',
 ): Record<string, string> {
 	if (!initial) return {};
+	const weights = templateShareInputs(initial.splits);
+	if (weights) return weights;
 	return Object.fromEntries(
 		initial.splits.map((split) => [
 			split.debtorMemberId,
@@ -111,6 +128,7 @@ export function recurringDueCheck(
 
 const SPLIT_ERROR_KEYS = {
 	invalid_share: 'expenses-recurring.form.error.invalidShare',
+	invalid_weight: 'expenses-recurring.form.error.invalidWeight',
 	splits_empty: 'expenses-recurring.form.error.splitsEmpty',
 	splits_mismatch: 'expenses-recurring.errors.splitsMismatch',
 } as const;
@@ -120,7 +138,7 @@ export function recurringSplitError(reason: keyof typeof SPLIT_ERROR_KEYS): Mess
 	return { key: SPLIT_ERROR_KEYS[reason] };
 }
 
-/** Splits for the form state: equal over active members, or the manual shares summing to the amount. */
+/** Splits for the form state: equal over active members, by share weights, or the manual amounts summing to the amount. */
 export function buildRecurringSplits(input: {
 	amountCents: number | null;
 	splitMode: SplitMode;
@@ -144,6 +162,16 @@ export function buildRecurringSplits(input: {
 		const equal = buildEqualSplits(activeMembers, parsedAmountCents, participantIds);
 		if (equal.length === 0) return 'no_members';
 		return equal;
+	}
+	if (splitMode === 'shares') {
+		const weights: ShareWeight[] = [];
+		for (const member of activeMembers) {
+			const shares = parseShareWeight(manualSplits[member.id]);
+			if (shares === null) return 'invalid_weight';
+			if (shares > 0) weights.push({ debtorMemberId: member.id, shares });
+		}
+		if (weights.length === 0) return 'invalid_weight';
+		return buildShareSplits(parsedAmountCents, weights);
 	}
 	const splits: RecurringSplit[] = [];
 	let sum = 0;

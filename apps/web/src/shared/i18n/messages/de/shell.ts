@@ -195,6 +195,8 @@ export default {
 		none: 'Keine offenen Salden.',
 		remain:
 			'Offene Salden bleiben nach {mode, select, leave {dem Verlassen} other {dem Auszug}} bestehen:',
+		finalMail:
+			'{mode, select, leave {Du bekommst eine letzte Übersicht deiner offenen Salden per E-Mail.} other {{name} bekommt eine letzte Übersicht der offenen Salden per E-Mail.}}',
 		balanceOwner: '{direction, select, owes {Schuldet {name}} other {{name} schuldet}}',
 		cancelLeaveLabel: 'Abbrechen: WG verlassen',
 		confirmLeaveLabel: 'Verlassen: WG verlassen',

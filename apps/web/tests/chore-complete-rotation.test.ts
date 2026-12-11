@@ -43,17 +43,23 @@ async function insertChore(
 	title: string,
 	assignedTo: string | null,
 	nextDueAt: Date,
+	extra: { effort?: number; scheduleMode?: 'floating' | 'fixed' } = {},
 ): Promise<string> {
 	const [row] = await rows<{ id: string }>(
-		`INSERT INTO public.chores (wg_id, title, interval_days, assigned_member_id, next_due_at, anchor_at)
-		 VALUES ($1, $2, 7, $3, $4, $4) RETURNING id`,
-		[wgId, title, assignedTo, nextDueAt],
+		`INSERT INTO public.chores
+		   (wg_id, title, interval_days, assigned_member_id, next_due_at, anchor_at, effort, schedule_mode)
+		 VALUES ($1, $2, 7, $3, $4, $4, $5, $6) RETURNING id`,
+		[wgId, title, assignedTo, nextDueAt, extra.effort ?? 1, extra.scheduleMode ?? 'floating'],
 	);
 	return row?.id ?? '';
 }
 
-// Scores count every chore of the WG, so each rotation case starts from an empty chore table.
-const clearChores = () => pool.query('DELETE FROM public.chores WHERE wg_id = $1', [ids.wgA]);
+// Scores count every chore of the WG and absences move the rotation, so each rotation case
+// starts from an empty chore and absence table.
+const clearChores = async () => {
+	await pool.query('DELETE FROM public.chores WHERE wg_id = $1', [ids.wgA]);
+	await pool.query('DELETE FROM public.member_absences WHERE wg_id = $1', [ids.wgA]);
+};
 
 function ctx(extra: Record<string, string> = {}) {
 	return { params: Promise.resolve({ code, ...extra }) } as never;
@@ -206,4 +212,97 @@ test('an absence that ends on the due day still counts on that day', { skip }, a
 		[chore],
 	);
 	assert.equal(stored?.assigned_member_id, ids.dora, 'Cem is away on the due day');
+});
+
+test('an effort-3 chore weighs more than two light ones in the rotation', { skip }, async () => {
+	const { POST } = await import('../src/app/api/wg/[code]/chores/[id]/complete/route.ts');
+	await clearChores();
+	const dueAt = inAnHour();
+	const chore = await insertChore(ids.wgA, 'Effort rotation chore', ids.anna, dueAt);
+	await insertChore(ids.wgA, 'Cem heavy', ids.cem, dueAt, { effort: 3 });
+	await insertChore(ids.wgA, 'Dora light 1', ids.dora, dueAt);
+	await insertChore(ids.wgA, 'Dora light 2', ids.dora, dueAt);
+
+	const response = await POST(complete(chore, dueAt, ids.anna), ctx({ id: chore }));
+	assert.equal(response.status, 200);
+	const [stored] = await rows<{ assigned_member_id: string }>(
+		'SELECT assigned_member_id FROM public.chores WHERE id = $1',
+		[chore],
+	);
+	assert.equal(stored?.assigned_member_id, ids.dora, 'Cem carries 6 points, Dora 4');
+});
+
+test('a fixed chore completed late stays on its weekday, whatever the completion time', {
+	skip,
+}, async () => {
+	const { POST } = await import('../src/app/api/wg/[code]/chores/[id]/complete/route.ts');
+	await clearChores();
+	const dueAt = new Date(Date.now() - 10 * 86_400_000);
+	const chore = await insertChore(ids.wgA, 'Fixed chore', ids.anna, dueAt, {
+		scheduleMode: 'fixed',
+	});
+
+	const response = await POST(complete(chore, dueAt, ids.anna), ctx({ id: chore }));
+	assert.equal(response.status, 200);
+	const [stored] = await rows<{ next_due_at: Date }>(
+		'SELECT next_due_at FROM public.chores WHERE id = $1',
+		[chore],
+	);
+	// Ten days late with a weekly rhythm: the round after the missed one, still on the old weekday.
+	const expected = computeNextDueAt(dueAt, 7, new Date(), 'days', dueAt, 'fixed');
+	assert.equal(stored?.next_due_at.getTime(), expected.getTime());
+	assert.ok(expected.getTime() > Date.now() && expected.getTime() - Date.now() <= 7 * 86_400_000);
+	assert.equal(
+		Math.round((expected.getTime() - dueAt.getTime()) / 86_400_000) % 7,
+		0,
+		'a whole number of weeks after the old due date',
+	);
+});
+
+test('skipping a round rotates the chore and writes no completion', { skip }, async () => {
+	const { POST } = await import('../src/app/api/wg/[code]/chores/[id]/skip/route.ts');
+	await clearChores();
+	const dueAt = inAnHour();
+	const chore = await insertChore(ids.wgA, 'Skip chore', ids.anna, dueAt);
+	await insertChore(ids.wgA, 'Cem skip load', ids.cem, dueAt);
+	await insertChore(ids.wgA, 'Dora skip load', ids.dora, dueAt);
+	await insertChore(ids.wgA, 'Dora skip load 2', ids.dora, dueAt);
+	const skipRequest = () =>
+		new NextRequest(`https://example.invalid/api/wg/${code}/chores/${chore}/skip`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({
+				expectedNextDueAt: dueAt.toISOString(),
+				expectedAssignedMemberId: ids.anna,
+			}),
+		}) as never;
+
+	const response = await POST(skipRequest(), ctx({ id: chore }));
+	assert.equal(response.status, 200);
+	const [stored] = await rows<{ assigned_member_id: string; next_due_at: Date }>(
+		'SELECT assigned_member_id, next_due_at FROM public.chores WHERE id = $1',
+		[chore],
+	);
+	assert.equal(stored?.assigned_member_id, ids.cem);
+	assert.equal(
+		stored?.next_due_at.getTime(),
+		computeNextDueAt(dueAt, 7, new Date(), 'days', dueAt).getTime(),
+	);
+	assert.equal(
+		(await rows('SELECT 1 FROM public.chore_completions WHERE chore_id = $1', [chore])).length,
+		0,
+		'nobody is credited with work that was not done',
+	);
+	assert.equal(
+		(
+			await rows(
+				"SELECT 1 FROM public.audit_events WHERE entity_id = $1 AND event_type = 'chore.skipped'",
+				[chore],
+			)
+		).length,
+		1,
+	);
+	// The occurrence moved on, so the same request is now a conflict and skips nothing twice.
+	const again = await POST(skipRequest(), ctx({ id: chore }));
+	assert.equal(again.status, 409);
 });

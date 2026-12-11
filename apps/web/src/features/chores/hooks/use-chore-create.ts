@@ -78,6 +78,12 @@ export function useChoreCreate(
 		setNewInterval,
 		newRecurrenceType,
 		setNewRecurrenceType,
+		newScheduleMode,
+		setNewScheduleMode,
+		newNotes,
+		setNewNotes,
+		newEffort,
+		setNewEffort,
 		newAssigned,
 		setNewAssigned,
 		newFirstDue,
@@ -115,11 +121,17 @@ export function useChoreCreate(
 				title: suggestion.title,
 				intervalDays: suggestion.intervalDays,
 				recurrenceType: suggestion.recurrenceType,
+				scheduleMode: 'floating',
+				notes: '',
+				effort: 1,
 				assignedMemberId: '',
 			});
 			setNewTitle(suggestion.title);
 			setNewInterval(suggestion.intervalDays);
 			setNewRecurrenceType(suggestion.recurrenceType);
+			setNewScheduleMode('floating');
+			setNewNotes('');
+			setNewEffort(1);
 			setNewAssigned('');
 			setNewFirstDue('');
 			setQueueEditId(null);
@@ -130,8 +142,11 @@ export function useChoreCreate(
 			assigneeTouchedRef,
 			draftKey,
 			setNewAssigned,
+			setNewEffort,
 			setNewInterval,
+			setNewNotes,
 			setNewRecurrenceType,
+			setNewScheduleMode,
 			setNewTitle,
 			setNewFirstDue,
 		],
@@ -218,6 +233,9 @@ export function useChoreCreate(
 			title,
 			intervalDays: newInterval,
 			recurrenceType: newRecurrenceType,
+			scheduleMode: newScheduleMode,
+			notes: newNotes.trim(),
+			effort: newEffort,
 			assignedMemberId: newAssigned || null,
 			nextDueAt: firstDueAt,
 		});
@@ -238,6 +256,9 @@ export function useChoreCreate(
 					title,
 					intervalDays: newInterval,
 					recurrenceType: newRecurrenceType,
+					scheduleMode: newScheduleMode,
+					effort: newEffort,
+					...(newNotes.trim() && { notes: newNotes.trim() }),
 					assignedMemberId: newAssigned || null,
 					...(firstDueAt && { nextDueAt: firstDueAt }),
 				}),
@@ -260,6 +281,9 @@ export function useChoreCreate(
 						title,
 						intervalDays: newInterval,
 						recurrenceType: newRecurrenceType,
+						scheduleMode: newScheduleMode,
+						notes: newNotes.trim() || null,
+						effort: newEffort,
 						assignedMemberId: newAssigned || null,
 						nextDueAt,
 						...(!firstDueAt && { anchorAt: now.toISOString() }),
@@ -276,6 +300,9 @@ export function useChoreCreate(
 							title,
 							intervalDays: newInterval,
 							recurrenceType: newRecurrenceType,
+							scheduleMode: newScheduleMode,
+							notes: newNotes.trim() || null,
+							effort: newEffort,
 							assignedMemberId: newAssigned || null,
 							nextDueAt,
 							lastCompletedAt: null,
@@ -346,6 +373,12 @@ export function useChoreCreate(
 		setNewTitle,
 		newInterval,
 		newRecurrenceType,
+		newScheduleMode,
+		setNewScheduleMode,
+		newNotes,
+		setNewNotes,
+		newEffort,
+		setNewEffort,
 		newAssigned,
 		newFirstDue,
 		setNewFirstDue,

@@ -35,7 +35,9 @@ let prefixDir = '';
 // out only the column 0045 adds; the rerun comparison includes it.
 const WG_ROWS = 'select to_jsonb(w) as row from public.wgs as w order by id';
 const MEMBER_ROWS = 'select to_jsonb(m) as row from public.wg_members as m order by id';
-const MEMBER_ROWS_BEFORE_0045 = `select to_jsonb(m) - 'notify_onboarding_email' as row
+// Later migrations add columns to wg_members; the comparison covers only what existed before 0045.
+const MEMBER_ROWS_BEFORE_0045 = `select to_jsonb(m)
+	- 'notify_onboarding_email' - 'notify_chat_mentions_only' - 'chore_reminder_lead_days' as row
 	from public.wg_members as m order by id`;
 
 async function snapshot() {

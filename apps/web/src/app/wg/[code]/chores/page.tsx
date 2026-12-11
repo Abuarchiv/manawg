@@ -63,6 +63,7 @@ export default function ChoresPage() {
 		handleIntervalPresetSelect,
 		handleRecurrenceUnitToggle,
 		handleRemove,
+		handleSkip,
 		handleSwapRequest,
 		handleTakeOver,
 		health,
@@ -76,9 +77,12 @@ export default function ChoresPage() {
 		memberLookup,
 		monthCompletions,
 		newAssigned,
+		newEffort,
 		newFirstDue,
 		newInterval,
+		newNotes,
 		newRecurrenceType,
+		newScheduleMode,
 		newTitle,
 		nextAssigneeByChoreId,
 		overdueFilter,
@@ -92,7 +96,10 @@ export default function ChoresPage() {
 		setAbsenceReason,
 		setAbsenceStart,
 		setConfirmSuggestion,
+		setNewEffort,
 		setNewFirstDue,
+		setNewNotes,
+		setNewScheduleMode,
 		setNewTitle,
 		setShowForm,
 		showForm,
@@ -131,6 +138,12 @@ export default function ChoresPage() {
 				onIntervalPresetSelect={handleIntervalPresetSelect}
 				firstDueDate={newFirstDue}
 				onFirstDueDateChange={setNewFirstDue}
+				scheduleMode={newScheduleMode}
+				onScheduleModeChange={setNewScheduleMode}
+				effort={newEffort}
+				onEffortChange={setNewEffort}
+				notes={newNotes}
+				onNotesChange={setNewNotes}
 				assignedMemberId={newAssigned}
 				onAssignedMemberIdChange={handleAssignedMemberIdChange}
 				members={activeMembers}
@@ -228,6 +241,7 @@ export default function ChoresPage() {
 										isPending={isPending(chore.id)}
 										isSwapPending={isPending(pendingKeys.swap(chore.id))}
 										isSwapRequested={swapRequestedIds.has(chore.id)}
+										isSkipPending={isPending(pendingKeys.skip(chore.id))}
 										isTakePending={isPending(pendingKeys.take(chore.id))}
 										isEditPending={isPending(pendingKeys.edit(chore.id))}
 										isCompleteArmed={completeConfirmId === chore.id}
@@ -235,6 +249,7 @@ export default function ChoresPage() {
 										nextAssignee={nextAssigneeByChoreId.get(chore.id) ?? null}
 										onCancelComplete={cancelComplete}
 										onComplete={handleComplete}
+										onSkip={handleSkip}
 										onSwapRequest={handleSwapRequest}
 										onTakeOver={handleTakeOver}
 										onEdit={handleEdit}

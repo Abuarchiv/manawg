@@ -155,3 +155,53 @@ test('an interval that is not a number keeps the due date', () => {
 		assert.equal(computeNextDueAt(due, interval, due).getTime(), due.getTime());
 	}
 });
+
+test('a fixed chore completed late keeps its weekday and time of day', () => {
+	const due = new Date('2026-03-10T08:00:00.000Z'); // Tue 09:00 Berlin
+	const completedAt = new Date('2026-03-13T17:30:00.000Z'); // Fri evening
+	const next = computeNextDueAt(due, 7, completedAt, 'days', due, 'fixed');
+	assert.equal(inBerlin(next), '2026-03-17 09:00');
+	// The floating mode re-anchors on the completion, as before.
+	assert.equal(inBerlin(computeNextDueAt(due, 7, completedAt, 'days', due)), '2026-03-20 18:30');
+});
+
+test('a fixed chore skips every missed interval and a completion tap time is not the anchor', () => {
+	const due = new Date('2026-03-03T08:00:00.000Z'); // Tue 09:00
+	const completedAt = new Date('2026-03-24T20:00:00.000Z'); // three weeks later, Tue evening
+	assert.equal(
+		inBerlin(computeNextDueAt(due, 7, completedAt, 'days', due, 'fixed')),
+		'2026-03-31 09:00',
+	);
+});
+
+test('an early or same-day completion of a fixed chore advances exactly one interval', () => {
+	const due = new Date('2026-03-10T08:00:00.000Z');
+	for (const completedAt of [
+		new Date('2026-03-07T10:00:00.000Z'),
+		new Date('2026-03-10T15:00:00.000Z'),
+	]) {
+		assert.equal(
+			inBerlin(computeNextDueAt(due, 7, completedAt, 'days', due, 'fixed')),
+			'2026-03-17 09:00',
+		);
+	}
+});
+
+test('a fixed monthly chore stays on its day of the month across clamps and missed months', () => {
+	const anchorAt = new Date('2026-01-31T08:00:00.000Z');
+	const due = new Date('2026-02-28T08:00:00.000Z'); // clamped first due date
+	const completedAt = new Date('2026-05-02T10:00:00.000Z'); // March and April were missed
+	assert.equal(
+		inBerlin(computeNextDueAt(due, 1, completedAt, 'months', anchorAt, 'fixed')),
+		'2026-05-31 09:00',
+	);
+});
+
+test('a fixed daily chore keeps its local time across the DST switch', () => {
+	const due = new Date('2026-03-27T07:00:00.000Z'); // 08:00 CET
+	const completedAt = new Date('2026-04-02T12:00:00.000Z');
+	assert.equal(
+		inBerlin(computeNextDueAt(due, 1, completedAt, 'days', due, 'fixed')),
+		'2026-04-03 08:00',
+	);
+});

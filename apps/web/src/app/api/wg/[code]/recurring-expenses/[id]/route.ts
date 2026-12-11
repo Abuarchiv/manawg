@@ -13,7 +13,7 @@ import { MAX_SPLITS, RECURRING_INTERVAL_MAX_MONTHS } from '@/features/expenses/e
 import {
 	expenseAmountSchema,
 	expenseDescriptionSchema,
-	expenseSplitSchema,
+	recurringSplitSchema,
 } from '@/features/expenses/expense-schemas';
 import { serializeRecurringExpense } from '@/features/expenses/recurring-expenses';
 import { expenseCategoryValueSchema } from '@/features/expenses/server/expense-category-schema';
@@ -31,7 +31,7 @@ const patchSchema = z.object({
 	paidByMemberId: z.string().uuid().optional(),
 	intervalMonths: z.number().int().min(1).max(RECURRING_INTERVAL_MAX_MONTHS).optional(),
 	nextDueAt: z.string().datetime({ offset: true }).optional(),
-	splits: z.array(expenseSplitSchema).min(1).max(MAX_SPLITS).optional(),
+	splits: z.array(recurringSplitSchema).min(1).max(MAX_SPLITS).optional(),
 	paused: z.boolean().optional(),
 	/** The due date the editor loaded; a booking since then makes the edit stale. */
 	expectedNextDueAt: z.string().datetime({ offset: true }).optional(),

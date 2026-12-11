@@ -9,6 +9,7 @@ import {
 	CHORE_INTERVAL_MAX_DAYS,
 	CHORE_INTERVAL_MAX_MONTHS,
 	CHORE_INTERVAL_MIN,
+	CHORE_NOTES_MAX,
 	CHORE_TITLE_MAX,
 	CHORE_TITLE_MIN,
 } from '@/features/chores/chore-limits';
@@ -40,6 +41,11 @@ const TITLE_INVALID: Message = {
 	values: { min: CHORE_TITLE_MIN, max: CHORE_TITLE_MAX },
 };
 
+const NOTES_INVALID: Message = {
+	key: 'chores.errors.notesInvalid',
+	values: { max: CHORE_NOTES_MAX },
+};
+
 const ABSENCE_SUBJECT: Message = { key: 'chores.errors.absenceSubject' };
 const ABSENCE_ERRORS: Record<string, Message> = {
 	date_range_invalid: withSubject(ABSENCE_SUBJECT, { key: 'chores.errors.dateRangeInvalid' }),
@@ -65,6 +71,7 @@ const CHORE_CREATE_ERRORS: Record<string, Message> = {
 	interval_invalid: withSubject(CHORE_SUBJECT, INTERVAL_INVALID),
 	title_invalid: withSubject(CHORE_SUBJECT, TITLE_INVALID),
 	due_date_invalid: withSubject(CHORE_SUBJECT, DUE_DATE_INVALID),
+	notes_invalid: withSubject(CHORE_SUBJECT, NOTES_INVALID),
 	insert_failed: withSubject(CHORE_SUBJECT, CHECK_PLAN),
 	invalid_body: withSubject(CHORE_SUBJECT, INVALID_REQUEST),
 	invalid_json: withSubject(CHORE_SUBJECT, INVALID_REQUEST),
@@ -100,6 +107,7 @@ const CHORE_EDIT_ERRORS: Record<string, Message> = {
 	title_invalid: withSubject(EDIT_SUBJECT, TITLE_INVALID),
 	interval_invalid: withSubject(EDIT_SUBJECT, INTERVAL_INVALID),
 	due_date_invalid: withSubject(EDIT_SUBJECT, DUE_DATE_INVALID),
+	notes_invalid: withSubject(EDIT_SUBJECT, NOTES_INVALID),
 	member_not_in_wg: withSubject(EDIT_SUBJECT, MEMBER_NOT_IN_FLAT),
 	chore_changed: { key: 'chores.errors.choreChangedEdit' },
 	invalid_body: withSubject(EDIT_SUBJECT, INVALID_REQUEST),

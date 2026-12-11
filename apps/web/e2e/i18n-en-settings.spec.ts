@@ -86,6 +86,8 @@ const NOTIFICATION_STATUS = {
 	notifyShopping: true,
 	notifyInventory: true,
 	notifyChat: true,
+	notifyChatLevel: 'all',
+	choreReminderLeadDays: 0,
 	notifyEvents: true,
 	notifyStatementEmail: true,
 	quietStartHour: 22,

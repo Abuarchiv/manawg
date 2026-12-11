@@ -64,6 +64,20 @@ export default {
 		thanks: 'Danke für die gemeinsame Zeit. Du kannst jederzeit ein neues Konto erstellen.',
 		footer: 'Das ist die letzte E-Mail, die du von uns bekommst.',
 	},
+	moveOut: {
+		subject: 'Dein Auszug aus {wgName}',
+		preheaderOpen: 'Deine offenen Salden zum Auszug.',
+		preheaderSettled: 'Alles beglichen.',
+		eyebrow: 'Auszug',
+		title: 'Du bist aus {wgName} ausgezogen.',
+		intro:
+			'Hier ist deine letzte Übersicht aus {wgName}. Deine Einträge bleiben für die anderen erhalten, damit die Beträge stimmen.',
+		settled: 'Du hast keine offenen Salden. Alles ist beglichen.',
+		row: '{direction, select, owes {An {name}} other {Von {name}}}',
+		settleUp:
+			'Klärt den Ausgleich direkt mit euren Mitbewohnern. Ein Admin der WG kann deinen Zugang bei Bedarf wieder aktivieren.',
+		footer: 'Diese E-Mail kommt nur einmal, wenn du aus einer WG ausziehst.',
+	},
 	statement: {
 		subject: '{month} ist abgerechnet',
 		title: '{month} ist abgerechnet.',

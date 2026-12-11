@@ -124,6 +124,19 @@ test('splits JSON drops entries whose amount is not a number', () => {
 	);
 });
 
+test('splits JSON keeps a valid share weight and drops a broken one', () => {
+	assert.deepEqual(
+		parseRecurringSplits(
+			'[{"debtorMemberId":"a","amountCents":5,"shares":2},{"debtorMemberId":"b","amountCents":5,"shares":0},{"debtorMemberId":"c","amountCents":5,"shares":"3"}]',
+		),
+		[
+			{ debtorMemberId: 'a', amountCents: 5, shares: 2 },
+			{ debtorMemberId: 'b', amountCents: 5 },
+			{ debtorMemberId: 'c', amountCents: 5 },
+		],
+	);
+});
+
 test('the preview treats an interval below 1 as monthly', () => {
 	const preview = previewNextOccurrences(
 		{ nextDueAt: '2026-01-15T12:00:00.000Z', intervalMonths: 0 },

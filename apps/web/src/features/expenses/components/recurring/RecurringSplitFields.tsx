@@ -20,6 +20,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
 import { formatEuroCents } from '@/core/utils/money';
 import { EqualParticipantsPicker } from '@/features/expenses/components/ledger/EqualParticipantsPicker';
+import { ShareWeightFields } from '@/features/expenses/components/ledger/ShareWeightFields';
 import { SplitReview } from '@/features/expenses/components/ledger/SplitReview';
 import { isUnreadableShare } from '@/features/expenses/expense-split-input';
 import type { MemberOption, RecurringSplit } from '@/features/expenses/expense-types';
@@ -95,13 +96,17 @@ export function RecurringSplitFields({
 				value={[splitMode]}
 				onValueChange={(values) => {
 					const value = values[0];
-					if (value === 'equal' || value === 'manual') onSplitModeChange(value);
+					if (value === 'equal' || value === 'manual' || value === 'shares')
+						onSplitModeChange(value);
 				}}
 				className="w-full"
 				aria-label={t('split.modeLabel')}
 			>
 				<ToggleGroupItem value="equal" className="flex-1">
 					{t('split.equal')}
+				</ToggleGroupItem>
+				<ToggleGroupItem value="shares" className="flex-1">
+					{t('split.shares')}
 				</ToggleGroupItem>
 				<ToggleGroupItem value="manual" className="flex-1">
 					{t('split.manual')}
@@ -147,12 +152,24 @@ export function RecurringSplitFields({
 					))}
 				</FieldGroup>
 			)}
+			{splitMode === 'shares' && (
+				<ShareWeightFields
+					members={splitCandidates}
+					weights={manualSplits}
+					onChange={onManualSplitChange}
+					idPrefix="recurring-weight"
+					hint={t('split.weightHint')}
+					ariaLabel={(name) => t('split.weightLabel', { name })}
+					errorId={splitError ? 'recurring-splits-error' : undefined}
+					disabled={submitting}
+				/>
+			)}
 			{splitError && (
 				<FieldError id="recurring-splits-error" className="scroll-mb-32">
 					{splitError}
 				</FieldError>
 			)}
-			{splitMode !== 'manual' && (
+			{splitMode === 'equal' && (
 				<EqualParticipantsPicker
 					candidates={splitCandidates}
 					participantIds={participantIds}
@@ -163,7 +180,7 @@ export function RecurringSplitFields({
 			)}
 			{splitMode !== 'manual' &&
 				(typeof splitPreview === 'string' ? (
-					<FieldDescription>{t('split.equalHint')}</FieldDescription>
+					splitMode === 'equal' && <FieldDescription>{t('split.equalHint')}</FieldDescription>
 				) : (
 					<SplitReview
 						members={splitCandidates}

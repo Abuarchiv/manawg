@@ -613,7 +613,7 @@ Required:
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | From your Upstash Redis database |
 | `SUPABASE_STORAGE_BUCKET` | See [Image storage](#5-image-storage) |
 
-Mail sent by the app itself (invitations, monthly statements, reminders):
+Mail sent by the app itself (invitations, monthly statements, reminders, a final overview when someone moves out):
 
 | Variable | Value |
 | --- | --- |
