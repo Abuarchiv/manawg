@@ -38,6 +38,8 @@ settled.
 - Resuming a fixed cost that a member paused no longer books every month it was paused. Only an
   automatic pause (a member moved out, or the split no longer adds up) keeps the due charge.
 - Failed web pushes report the push service status code in error reports.
+- Fixed costs are booked on their due day again. The daily run started before the stored time of
+  day, so a fixed cost due today was only booked the next morning.
 - Fix invitation sharing from solo lists and the welcome card on browsers that require a tap.
 - Hide email invitations when mail is unavailable and report the degraded email feature in health checks.
 - Turning push notifications on again after the server's VAPID key changed reused the old browser
