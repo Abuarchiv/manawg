@@ -33,6 +33,8 @@ interface UseShoppingAddOptions {
 	prefillName: string | null;
 	/** Items on the list as this device sees it; an empty list makes the next add the WG's first. */
 	itemCount: number;
+	/** The list has loaded; before that (or after a failed load) an empty list says nothing. */
+	listReady: boolean;
 	commitItems: (update: (current: ShoppingItem[]) => ShoppingItem[]) => void;
 	/** Unconfirmed rows; polls must not overwrite them. */
 	pending: PendingOverlay<ShoppingItem>;
@@ -51,6 +53,7 @@ export function useShoppingAdd({
 	identity,
 	prefillName,
 	itemCount,
+	listReady,
 	commitItems,
 	pending,
 	load,
@@ -152,7 +155,7 @@ export function useShoppingAdd({
 		setAddError(null);
 		setAddNotice(null);
 		// Read before the optimistic row joins the list: the WG's first item, as this device sees it.
-		const isFirstItem = itemCount === 0 && !firstItemSentRef.current;
+		const isFirstItem = listReady && itemCount === 0 && !firstItemSentRef.current;
 		const fingerprint = JSON.stringify({ name, quantity });
 		const idempotencyKey = resolveIdempotencyKey(addIdempotencyKeyRef.current, fingerprint);
 		if (!idempotencyKey) {
