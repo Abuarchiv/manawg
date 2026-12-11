@@ -26,7 +26,7 @@ import {
 } from '@/features/expenses/split-math';
 
 type RecurringTemplate = typeof recurringExpenses.$inferSelect;
-type Split = { debtorMemberId: string; amountCents: number };
+type Split = { debtorMemberId: string; amountCents: number; shares?: number | undefined };
 
 interface Caller {
 	wgId: string;
@@ -66,16 +66,16 @@ function hasFinancialChange(
 	splits: Split[],
 	templateSplits: Split[],
 ): boolean {
-	const existingSplitAmounts = new Map(
-		templateSplits.map(({ debtorMemberId, amountCents }) => [debtorMemberId, amountCents] as const),
+	const existingSplits = new Map(
+		templateSplits.map((split) => [split.debtorMemberId, split] as const),
 	);
 	const hasSplitChange =
 		edit.splits !== undefined &&
 		(splits.length !== templateSplits.length ||
-			splits.some(
-				({ debtorMemberId, amountCents }) =>
-					existingSplitAmounts.get(debtorMemberId) !== amountCents,
-			));
+			splits.some(({ debtorMemberId, amountCents, shares }) => {
+				const existing = existingSplits.get(debtorMemberId);
+				return existing?.amountCents !== amountCents || existing.shares !== shares;
+			}));
 	return (
 		(edit.amountCents !== undefined && edit.amountCents !== template.amountCents) ||
 		(edit.paidByMemberId !== undefined && edit.paidByMemberId !== template.paidByMemberId) ||

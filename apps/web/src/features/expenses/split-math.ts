@@ -152,7 +152,10 @@ export function resplitByShares(
  */
 type SplitValidationResult =
 	| { ok: true; splits: DebtorShare[] }
-	| { ok: false; reason: 'empty' | 'duplicate_debtor' | 'sum_mismatch' | 'invalid_amount' };
+	| {
+			ok: false;
+			reason: 'empty' | 'duplicate_debtor' | 'sum_mismatch' | 'invalid_amount' | 'shares_mismatch';
+	  };
 
 export function validateSplits(
 	amountCents: number,
@@ -174,7 +177,29 @@ export function validateSplits(
 	}
 
 	if (sum !== amountCents) return { ok: false, reason: 'sum_mismatch' };
+	if (!sharesMatchAmounts(amountCents, splits)) return { ok: false, reason: 'shares_mismatch' };
 	return { ok: true, splits: splits.map((s) => ({ ...s })) };
+}
+
+/**
+ * Whether the weights of a weighted split agree with its cents: every share must carry a weight
+ * and sit on the floor or the ceiling of its exact quota, as `distributeCentsByWeights` allocates
+ * it. A template that stored cents and weights apart would show one split and book another.
+ */
+function sharesMatchAmounts(amountCents: number, splits: readonly DebtorShare[]): boolean {
+	if (splits.every((split) => split.shares === undefined)) return true;
+	const weights: number[] = [];
+	for (const { shares } of splits) {
+		if (shares === undefined || !Number.isInteger(shares) || shares < SHARE_WEIGHT_MIN)
+			return false;
+		weights.push(shares);
+	}
+	const total = weights.reduce((sum, weight) => sum + weight, 0);
+	return splits.every((split, index) => {
+		const exact = amountCents * (weights[index] ?? 0);
+		const floor = Math.floor(exact / total);
+		return split.amountCents === floor || (exact % total !== 0 && split.amountCents === floor + 1);
+	});
 }
 
 /**
@@ -191,6 +216,7 @@ export function splitValidationErrorCode(
 			return 'splits_sum_mismatch';
 		case 'empty':
 		case 'invalid_amount':
+		case 'shares_mismatch':
 			return 'splits_invalid';
 	}
 }

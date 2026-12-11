@@ -138,3 +138,24 @@ test('a template re-splits from its weights and refuses a split without them', (
 	assert.equal(resplitByShares([{ debtorMemberId: 'a', amountCents: 100 }], 200), null);
 	assert.equal(resplitByShares([], 200), null);
 });
+
+test('weights must agree with the cents of the split they sit on', () => {
+	const weighted = (a: number, b: number, shares: [number, number] = [1, 1]) => [
+		{ debtorMemberId: 'a', amountCents: a, shares: shares[0] },
+		{ debtorMemberId: 'b', amountCents: b, shares: shares[1] },
+	];
+	assert.equal(validateSplits(100, weighted(50, 50)).ok, true);
+	assert.equal(validateSplits(101, weighted(51, 50)).ok, true);
+	assert.equal(validateSplits(101, weighted(50, 51)).ok, true);
+	assert.deepEqual(validateSplits(100, weighted(70, 30)), { ok: false, reason: 'shares_mismatch' });
+	assert.equal(validateSplits(100, weighted(67, 33, [2, 1])).ok, true);
+	assert.equal(validateSplits(100, weighted(50, 50, [2, 1])).ok, false);
+	assert.deepEqual(
+		validateSplits(100, [
+			{ debtorMemberId: 'a', amountCents: 50, shares: 1 },
+			{ debtorMemberId: 'b', amountCents: 50 },
+		]),
+		{ ok: false, reason: 'shares_mismatch' },
+	);
+	assert.equal(splitValidationErrorCode('shares_mismatch'), 'splits_invalid');
+});
