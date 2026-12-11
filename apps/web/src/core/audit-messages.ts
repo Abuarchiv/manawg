@@ -94,6 +94,7 @@ const EVENTS: Readonly<Record<string, AuditEventDef>> = {
 	'chore.deleted': TITLE,
 	'chore.completed': TITLE,
 	'chore.completion_undone': TITLE,
+	'chore.skipped': TITLE,
 	'event.created': TITLE,
 	'event.updated': {
 		...TITLE,

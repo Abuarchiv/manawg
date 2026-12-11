@@ -33,6 +33,7 @@ export default {
 	choreDeleted: { feed: same('removed {title} from the cleaning rota.') },
 	choreCompleted: { feed: same('marked {title} as done.') },
 	choreCompletionUndone: { feed: same('undid marking {title} as done.') },
+	choreSkipped: { feed: same('skipped this round of {title}.') },
 	eventCreated: { feed: same('added the event “{title}”.') },
 	eventUpdated: {
 		feed: same(
