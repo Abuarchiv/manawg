@@ -23,6 +23,7 @@ import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { shoppingAddError, shoppingDuplicateError } from '@/features/shopping/shopping-errors';
 import { TEMP_ITEM_ID_PREFIX } from '@/features/shopping/shopping-view';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import posthog from '@/shared/lib/analytics';
 
 type ShoppingCreateResponse = { item: ShoppingItem; warning: NotificationWarning };
 
@@ -30,6 +31,8 @@ interface UseShoppingAddOptions {
 	wg: { id: string; shareCode: string };
 	identity: { memberId: string };
 	prefillName: string | null;
+	/** Items on the list as this device sees it; an empty list makes the next add the WG's first. */
+	itemCount: number;
 	commitItems: (update: (current: ShoppingItem[]) => ShoppingItem[]) => void;
 	/** Unconfirmed rows; polls must not overwrite them. */
 	pending: PendingOverlay<ShoppingItem>;
@@ -47,6 +50,7 @@ export function useShoppingAdd({
 	wg,
 	identity,
 	prefillName,
+	itemCount,
 	commitItems,
 	pending,
 	load,
@@ -64,6 +68,7 @@ export function useShoppingAdd({
 	const [queueEditId, setQueueEditId] = useState<string | null>(null);
 	const [draftHydrated, setDraftHydrated] = useState(false);
 	const addingRef = useRef(false);
+	const firstItemSentRef = useRef(false);
 	const inFlightRef = useRef<Promise<void> | null>(null);
 	const inFlightTextRef = useRef<string | null>(null);
 	const addIdempotencyKeyRef = useRef<PendingIdempotentRequest | null>(null);
@@ -146,6 +151,8 @@ export function useShoppingAdd({
 		setAdding(true);
 		setAddError(null);
 		setAddNotice(null);
+		// Read before the optimistic row joins the list: the WG's first item, as this device sees it.
+		const isFirstItem = itemCount === 0 && !firstItemSentRef.current;
 		const fingerprint = JSON.stringify({ name, quantity });
 		const idempotencyKey = resolveIdempotencyKey(addIdempotencyKeyRef.current, fingerprint);
 		if (!idempotencyKey) {
@@ -246,6 +253,10 @@ export function useShoppingAdd({
 				return;
 			}
 			addIdempotencyKeyRef.current = null;
+			if (isFirstItem) {
+				firstItemSentRef.current = true;
+				posthog.capture('first_shopping_item_added');
+			}
 			settleTemp(res.data.item ?? null);
 			if (fromInput && !(await clearEditedQueueItem())) {
 				setAddError({ key: 'shopping.add.draftCleanupFailed' });

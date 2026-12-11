@@ -111,6 +111,7 @@ export function useShoppingPage({
 		wg,
 		identity,
 		prefillName,
+		itemCount: items.length,
 		commitItems: commit,
 		pending,
 		load,

@@ -20,7 +20,7 @@ The app SHALL capture successful WG creation and successful WG joining. Event pr
 - **THEN** no successful creation event is captured
 
 ### Requirement: Funnel events
-The app SHALL capture the funnel steps `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed` and `first_expense_created`, each once per occurrence. `invite_opened` also counts a dead link; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
+The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed`, `first_expense_created` and `first_shopping_item_added`, each once per occurrence. `invite_opened` also counts a dead link; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline; `first_shopping_item_added` follows the same rule for the shopping list. `signup_started` means the sign-up form was shown, counted once per page session without storing anything. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
 
 #### Scenario: Invite join is rejected
 - **WHEN** joining a WG through an invitation fails
