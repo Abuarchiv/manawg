@@ -135,8 +135,12 @@ export default {
 		swapRequestedAria: 'Tausch angefragt: {title}',
 		skip: 'Diese Runde überspringen',
 		skipAria: 'Diese Runde überspringen: {title}',
+		skipWarning:
+			'Diese Runde überspringen? Termin und Reihenfolge rücken weiter, ohne dass jemand die Aufgabe erledigt hat.',
+		skipConfirm: 'Jetzt überspringen',
+		skipConfirmAria: 'Jetzt überspringen: {title}',
 		notes: 'Gilt als erledigt',
-		fixedSchedule: 'fester Wochentag',
+		fixedSchedule: 'fester Termin',
 		removeWarning: 'Diese Aufgabe endgültig entfernen? Das lässt sich nicht rückgängig machen.',
 		remove: 'Aufgabe entfernen',
 		removeAria: 'Aufgabe entfernen: {title}',

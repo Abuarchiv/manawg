@@ -103,7 +103,10 @@ export const ChoreRow = memo(function ChoreRow({
 	const locale = useLocale() as Locale;
 	const [actionsOpen, setActionsOpen] = useState(false);
 	const [editOpen, setEditOpen] = useState(false);
+	// One armed slot per row: the remove button arms `chore.id`, the skip button `skip:<id>`, so arming one disarms the other.
 	const removeConfirm = useConfirmDelete();
+	const skipConfirmId = `skip:${chore.id}`;
+	const skipArmed = removeConfirm.confirmId === skipConfirmId;
 	const confirmedRef = useRef(false);
 	// A completion can move the chore to another section: the row remounts there and focus would fall back to body.
 	useEffect(
@@ -268,18 +271,25 @@ export const ChoreRow = memo(function ChoreRow({
 								<Pencil data-icon="inline-start" aria-hidden />
 								{t('edit')}
 							</Button>
+							{skipArmed && (
+								<Alert className="shrink-0">
+									<AlertDescription>{t('skipWarning')}</AlertDescription>
+								</Alert>
+							)}
 							<Button
 								variant="outline"
 								className="min-h-11 shrink-0 py-2"
 								disabled={busy}
-								aria-label={t('skipAria', { title: chore.title })}
+								aria-label={t(skipArmed ? 'skipConfirmAria' : 'skipAria', { title: chore.title })}
 								onClick={() => {
-									setActionsOpen(false);
-									onSkip(chore);
+									if (removeConfirm.request(skipConfirmId)) {
+										setActionsOpen(false);
+										onSkip(chore);
+									}
 								}}
 							>
 								<SkipForward data-icon="inline-start" aria-hidden />
-								{t('skip')}
+								{t(skipArmed ? 'skipConfirm' : 'skip')}
 							</Button>
 							{/* Nothing to take over for the own chore. */}
 							{!isMine && (
