@@ -12,6 +12,11 @@ settled.
 
 - Fix invitation sharing from solo lists and the welcome card on browsers that require a tap.
 - Hide email invitations when mail is unavailable and report the degraded email feature in health checks.
+- Store due and anchor dates set through the API for recurring expenses at noon of their Berlin day, so a
+  client sending Berlin midnight no longer shifts the series by a day or skips months.
+- Resuming a recurring expense that a member paused no longer books the paused months. Migration
+  `0047` adds `recurring_expenses.paused_reason` and backfills automatic pauses; it is applied
+  automatically on deploy and needs no manual step on a self-hosted instance.
 
 ## [0.3.1] - 2026-11-26
 
