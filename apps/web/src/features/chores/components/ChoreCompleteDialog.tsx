@@ -37,6 +37,7 @@ export function ChoreCompleteDialog({
 	busy,
 	error,
 	nextAssignee,
+	notes,
 	onCancel,
 	onConfirm,
 }: {
@@ -46,6 +47,8 @@ export function ChoreCompleteDialog({
 	busy: boolean;
 	error: string | null;
 	nextAssignee?: NextAssignee | null;
+	/** What counts as done, when the chore has such a note. */
+	notes?: string | null;
 	onCancel: () => void;
 	onConfirm: () => void;
 }): ReactElement {
@@ -72,6 +75,11 @@ export function ChoreCompleteDialog({
 						{t('description', { upNext, name: nextAssignee?.name ?? '' })}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
+				{notes && (
+					<p className="whitespace-pre-line break-words rounded-lg bg-muted px-3 py-2 text-sm">
+						<span className="font-medium">{t('notesLabel')}</span> {notes}
+					</p>
+				)}
 				{error && (
 					<Alert variant="destructive">
 						<AlertDescription>{error}</AlertDescription>

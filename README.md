@@ -104,7 +104,7 @@ browser and installs on Android and iPhone as a progressive web app. *WG* is sho
 | Area | What it does |
 | --- | --- |
 | **Expenses** | Split evenly or by amount, in euros (the API also accepts CHF, USD and GBP, with balances kept per currency). Balances, settle-up suggestions with as few transfers as possible, cash payments, payment reminders and recurring costs such as rent. A monthly statement arrives by mail with a PDF attached. |
-| **Cleaning rota** | Chores rotate by workload, so the person with the lightest load is next and nobody gets the same chore twice in a row. Flatmates who are away are skipped. |
+| **Cleaning rota** | Chores rotate by workload (effort and how often a chore comes round count), so the person with the lightest load is next and nobody gets the same chore twice in a row. Flatmates who are away are skipped. A chore can keep its weekday, carry a note on what counts as done, and a round can be skipped. |
 | **Shopping and supplies** | One shared list with suggestions, and household supplies that put an item on the list when it runs low. |
 | **Calendar** | Recurring dates, reminders and an iCal feed for your phone's calendar. |
 | **Noticeboard and chat** | Announcements with comments and reactions, and a chat with replies and @mentions. |

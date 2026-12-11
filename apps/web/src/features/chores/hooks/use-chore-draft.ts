@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isEmptyModuleDraft, readDraft, writeDraft } from '@/core/offline/drafts';
 import { toBerlinDayKey } from '@/core/utils/berlin-day';
-import type { RecurrenceType } from '@/features/chores/components/chore-types';
+import type { RecurrenceType, ScheduleMode } from '@/features/chores/components/chore-types';
 import type { AbsenceFormState } from './use-absences';
 
 /** Fields of the "Putzaufgabe hinzufügen" form. */
@@ -9,6 +9,9 @@ export function useChoreFormFields() {
 	const [newTitle, setNewTitle] = useState('');
 	const [newInterval, setNewInterval] = useState(7);
 	const [newRecurrenceType, setNewRecurrenceType] = useState<RecurrenceType>('days');
+	const [newScheduleMode, setNewScheduleMode] = useState<ScheduleMode>('floating');
+	const [newNotes, setNewNotes] = useState('');
+	const [newEffort, setNewEffort] = useState(1);
 	const [newAssigned, setNewAssigned] = useState<string>('');
 	// Optional day picked for the first due date; empty means "interval from today".
 	const [newFirstDue, setNewFirstDue] = useState('');
@@ -19,6 +22,9 @@ export function useChoreFormFields() {
 		setNewTitle('');
 		setNewInterval(7);
 		setNewRecurrenceType('days');
+		setNewScheduleMode('floating');
+		setNewNotes('');
+		setNewEffort(1);
 		setNewAssigned('');
 		setNewFirstDue('');
 	}
@@ -49,6 +55,12 @@ export function useChoreFormFields() {
 		setNewInterval,
 		newRecurrenceType,
 		setNewRecurrenceType,
+		newScheduleMode,
+		setNewScheduleMode,
+		newNotes,
+		setNewNotes,
+		newEffort,
+		setNewEffort,
 		newAssigned,
 		setNewAssigned,
 		newFirstDue,
@@ -67,6 +79,9 @@ type StoredChoreDraft = {
 	title?: string;
 	intervalDays?: number;
 	recurrenceType?: RecurrenceType;
+	scheduleMode?: ScheduleMode;
+	notes?: string;
+	effort?: number;
 	assignedMemberId?: string;
 	firstDueDay?: string;
 	assigneeTouched?: boolean;
@@ -109,6 +124,12 @@ export function useChoreDraftSync({
 		setNewInterval,
 		newRecurrenceType,
 		setNewRecurrenceType,
+		newScheduleMode,
+		setNewScheduleMode,
+		newNotes,
+		setNewNotes,
+		newEffort,
+		setNewEffort,
 		newAssigned,
 		setNewAssigned,
 		newFirstDue,
@@ -151,6 +172,9 @@ export function useChoreDraftSync({
 		if (draft.intervalDays) setNewInterval(draft.intervalDays);
 		if (draft.recurrenceType === 'months' || draft.recurrenceType === 'days')
 			setNewRecurrenceType(draft.recurrenceType);
+		if (draft.scheduleMode === 'fixed') setNewScheduleMode('fixed');
+		if (typeof draft.notes === 'string') setNewNotes(draft.notes);
+		if (draft.effort === 2 || draft.effort === 3) setNewEffort(draft.effort);
 		if (typeof draft.assignedMemberId === 'string') setNewAssigned(draft.assignedMemberId);
 		if (draft.firstDueDay) setNewFirstDue(draft.firstDueDay);
 		if (draft.absenceMemberId) setAbsenceMemberId(draft.absenceMemberId);
@@ -163,6 +187,9 @@ export function useChoreDraftSync({
 		draftKey,
 		memberId,
 		setNewFirstDue,
+		setNewScheduleMode,
+		setNewNotes,
+		setNewEffort,
 		setAbsenceEnd,
 		setAbsenceMemberId,
 		setAbsenceReason,
@@ -179,6 +206,9 @@ export function useChoreDraftSync({
 			title: newTitle,
 			recurrenceType: newRecurrenceType,
 			intervalDays: newInterval,
+			scheduleMode: newScheduleMode,
+			notes: newNotes,
+			effort: newEffort,
 			// Only a chosen assignee is a draft; the automatic suggestion would otherwise
 			// make the empty form pop open again on every visit.
 			assignedMemberId: assigneeTouchedRef.current ? newAssigned : '',
@@ -204,9 +234,12 @@ export function useChoreDraftSync({
 		draftKey,
 		memberId,
 		newAssigned,
+		newEffort,
 		newFirstDue,
 		newInterval,
+		newNotes,
 		newRecurrenceType,
+		newScheduleMode,
 		newTitle,
 		queueEditId,
 	]);
