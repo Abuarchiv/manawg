@@ -5,7 +5,9 @@ const state = { response: undefined as unknown };
 
 mock.module('@/core/infra/api-client', { namedExports: { apiFetch: async () => state.response } });
 
-const { subscribeWebPush, unsubscribeWebPush } = await import('./push-subscribe');
+const { currentKeySubscription, subscribeWebPush, unsubscribeWebPush } = await import(
+	'./push-subscribe'
+);
 
 async function disablePushInOneWg(
 	endpointInUse: boolean,
@@ -100,4 +102,31 @@ test('turning push off does not wait for a service worker that is not active', a
 	await withGlobals({ navigator, window: pushWindow }, () =>
 		unsubscribeWebPush('MTE8PZAT', 'member-a'),
 	);
+});
+
+async function keyCheck(subscribedKey: number[]) {
+	let unsubscribed = false;
+	const subscription = {
+		options: { applicationServerKey: new Uint8Array(subscribedKey).buffer },
+		unsubscribe: async () => {
+			unsubscribed = true;
+			return true;
+		},
+	};
+	process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'AQID'; // bytes 1, 2, 3
+	const registration = {
+		pushManager: { getSubscription: async () => subscription },
+	} as unknown as ServiceWorkerRegistration;
+	const kept = await withGlobals({ window: { atob }, atob }, () =>
+		currentKeySubscription(registration),
+	);
+	return { kept: kept !== null, unsubscribed };
+}
+
+test('a subscription made with the current VAPID key is kept', async () => {
+	assert.deepEqual(await keyCheck([1, 2, 3]), { kept: true, unsubscribed: false });
+});
+
+test('a subscription made with a rotated VAPID key is dropped so it can be renewed', async () => {
+	assert.deepEqual(await keyCheck([9, 9, 9]), { kept: false, unsubscribed: true });
 });

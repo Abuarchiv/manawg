@@ -15,6 +15,7 @@ import {
 	shouldShowPushPriming,
 } from '@/core/notifications/push-priming';
 import {
+	currentKeySubscription,
 	isPushSupported,
 	persistExistingWebPushSubscription,
 	subscribeWebPush,
@@ -91,7 +92,7 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 			try {
 				const registration = await navigator.serviceWorker.getRegistration();
 				if (cancelled) return;
-				existing = await registration?.pushManager.getSubscription();
+				existing = await currentKeySubscription(registration);
 				if (cancelled) return;
 			} catch {
 				return;

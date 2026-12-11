@@ -104,6 +104,29 @@ function urlBase64ToArrayBuffer(base64String: string): ArrayBuffer {
 	return output.buffer;
 }
 
+function sameKey(a: ArrayBuffer, b: ArrayBuffer): boolean {
+	const x = new Uint8Array(a);
+	const y = new Uint8Array(b);
+	return x.length === y.length && x.every((byte, i) => byte === y[i]);
+}
+
+/**
+ * The browser's push subscription, or null when it was made with another VAPID key.
+ * After a key rotation the push service rejects such a subscription on every send,
+ * so it is dropped here and the caller subscribes again with the current key.
+ */
+export async function currentKeySubscription(
+	registration: ServiceWorkerRegistration | undefined,
+): Promise<PushSubscription | null> {
+	const subscription = (await registration?.pushManager.getSubscription()) ?? null;
+	const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+	const subscribedKey = subscription?.options?.applicationServerKey;
+	if (!subscription || !vapidKey || !subscribedKey) return subscription;
+	if (sameKey(subscribedKey, urlBase64ToArrayBuffer(vapidKey))) return subscription;
+	await subscription.unsubscribe().catch(() => false);
+	return null;
+}
+
 export function isPushSupported(): boolean {
 	return (
 		typeof window !== 'undefined' &&
@@ -125,7 +148,7 @@ export async function readPushDeviceState(): Promise<PushDeviceState> {
 	const permission = Notification.permission;
 	try {
 		const registration = await navigator.serviceWorker.getRegistration();
-		const subscription = await registration?.pushManager.getSubscription();
+		const subscription = await currentKeySubscription(registration);
 		return { supported: true, permission, hasSubscription: !!subscription };
 	} catch {
 		return { supported: true, permission, hasSubscription: false };
@@ -172,7 +195,7 @@ export async function subscribeWebPush(code: string, memberId: string): Promise<
 	}
 
 	const registration = await waitForServiceWorker();
-	const existing = await registration.pushManager.getSubscription();
+	const existing = await currentKeySubscription(registration);
 	let createdSubscription = false;
 	let subscription = existing;
 	if (!subscription) {
