@@ -90,7 +90,7 @@ export const chores = pgTable(
 			'chores_schedule_mode_check',
 			sql`${t.scheduleMode} in ('floating', 'fixed')`,
 		),
-		effortCheck: check('chores_effort_check', sql`${t.effort} between 1 and 3`),
+		effortCheck: check('chores_effort_check', sql`${t.effort} >= 1 and ${t.effort} <= 3`),
 		notesLengthCheck: check(
 			'chores_notes_length_check',
 			sql`${t.notes} is null or char_length(${t.notes}) <= 300`,

@@ -2823,7 +2823,7 @@
         },
         "chores_effort_check": {
           "name": "chores_effort_check",
-          "value": "\"chores\".\"effort\" between 1 and 3"
+          "value": "\"chores\".\"effort\" >= 1 and \"chores\".\"effort\" <= 3"
         },
         "chores_notes_length_check": {
           "name": "chores_notes_length_check",
