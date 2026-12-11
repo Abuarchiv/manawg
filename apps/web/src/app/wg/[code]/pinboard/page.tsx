@@ -155,11 +155,7 @@ export default function PinboardPage(): React.ReactElement {
 
 			{showSkeleton ? (
 				<AnnouncementSkeleton />
-			) : loadError && items.length === 0 ? (
-				<EmptyState icon={Megaphone} hint={t('notLoadedHint')}>
-					{t('notLoadedTitle')}
-				</EmptyState>
-			) : items.length === 0 ? (
+			) : loadError && items.length === 0 ? null : items.length === 0 ? (
 				<EmptyState icon={Megaphone} hint={t('emptyHint')}>
 					{t('emptyTitle')}
 				</EmptyState>

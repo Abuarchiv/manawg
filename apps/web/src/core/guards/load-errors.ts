@@ -13,7 +13,8 @@ const LOAD_DETAIL: Record<ApiErrorKind, MessageKey> = {
 
 /**
  * `lead` is the whole clause naming what failed
- * ("Ausgaben konnten nicht geladen werden"), so no verb agreement happens here.
+ * ("Ausgaben konnten nicht geladen werden"), so no verb agreement happens here. Lead and
+ * detail are two sentences, not one glued by a colon.
  */
 export function wgLoadError(lead: Message, status: number, error: string | null): Message {
 	const kind = classifyApiError(error, status);
@@ -23,6 +24,6 @@ export function wgLoadError(lead: Message, status: number, error: string | null)
 			? 'common.errors.queryTooLong'
 			: null;
 	return detail
-		? { key: 'common.errors.withSubject', values: { subject: lead, detail: { key: detail } } }
+		? { key: 'common.loadError.withDetail', values: { lead, detail: { key: detail } } }
 		: { key: 'common.loadError.withoutDetail', values: { lead } };
 }
