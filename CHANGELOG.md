@@ -8,6 +8,22 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- Cleaning tasks can keep their weekday or day of the month (fixed schedule) instead of moving
+  with a late completion, carry a short note on what counts as done, and have an effort level
+  (1 to 3) that, together with how often a task comes round, weighs into who is next.
+- A round of a cleaning task can be skipped, for example during holidays, without faking a
+  completion. The task moves to its next date and the next person, and the activity log notes it.
+- Expenses and fixed costs can be split by shares (weights 1 to 9 per person, for example by room
+  size). Fixed costs keep the weights, so a changed amount is split again automatically.
+- Chat notifications can be set to all messages, mentions only or off, and chore reminders can
+  arrive the day before as well.
+- A member who moves out gets one final email with their open balances per person, if they have
+  an account and statement emails are on. The move-out dialog says so.
+- The property-free analytics event `first_chore_completed` counts the first completed task on a
+  plan.
+
 ### Changed
 
 - The app runs on Node 24 LTS: Docker image, CI, devcontainer and `engines`. pnpm is 9.15.9.
@@ -17,6 +33,13 @@ settled.
 
 ### Fixed
 
+- Fixed costs created or moved through the API or MCP with a local-midnight time are stored at
+  noon of their Berlin day, so the series no longer drifts off its day or skips a month.
+- Resuming a fixed cost that a member paused no longer books every month it was paused. Only an
+  automatic pause (a member moved out, or the split no longer adds up) keeps the due charge.
+- Failed web pushes report the push service status code in error reports.
+- Fixed costs are booked on their due day again. The daily run started before the stored time of
+  day, so a fixed cost due today was only booked the next morning.
 - Fix invitation sharing from solo lists and the welcome card on browsers that require a tap.
 - Hide email invitations when mail is unavailable and report the degraded email feature in health checks.
 - Turning push notifications on again after the server's VAPID key changed reused the old browser
@@ -29,9 +52,11 @@ settled.
 
 ### Self-hosting
 
-- Pull the new image and `compose.yaml` and restart. There are no new migrations. The image now
-  uses Node 24; if you build it yourself, use Node 24 and pnpm 9.15.9. Without SMTP or Resend,
-  email invitations are hidden and `/api/health` lists `email` under `degradedFeatures`.
+- Pull the new image and `compose.yaml` and restart. `setup` applies the migrations `0047`,
+  `0048` and `0049` on start (new columns with defaults only); take a backup first
+  (`./docker/backup.sh`). The image now uses Node 24; if you build it yourself, use Node 24 and
+  pnpm 9.15.9. Without SMTP or Resend, email invitations are hidden and `/api/health` lists
+  `email` under `degradedFeatures`.
 
 ## [0.3.1] - 2026-11-26
 

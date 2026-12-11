@@ -4,6 +4,7 @@ import {
 	index,
 	integer,
 	pgTable,
+	smallint,
 	text,
 	timestamp,
 	uniqueIndex,
@@ -56,6 +57,15 @@ export const chores = pgTable(
 			.$type<'days' | 'months'>()
 			.notNull()
 			.default('days'),
+		// 'floating' re-anchors a late chore on its completion; 'fixed' keeps the weekday and day of month.
+		scheduleMode: varchar('schedule_mode', { length: 10 })
+			.$type<'floating' | 'fixed'>()
+			.notNull()
+			.default('floating'),
+		// What counts as done; shown in the chore details and the complete dialog.
+		notes: text('notes'),
+		// Relative workload 1-3 that weights the chore in the fairness score.
+		effort: smallint('effort').notNull().default(1),
 		nextDueAt: timestamp('next_due_at', { withTimezone: true }).notNull().defaultNow(),
 		// Monthly-cadence anchor, see recurring_expenses.anchor_at.
 		anchorAt: timestamp('anchor_at', { withTimezone: true }).notNull(),
@@ -74,6 +84,16 @@ export const chores = pgTable(
 		recurrenceTypeCheck: check(
 			'chores_recurrence_type_check',
 			sql`${t.recurrenceType} in ('days', 'months')`,
+		),
+		// Mirrors CHORE_SCHEDULE_MODES, CHORE_EFFORT_MIN/MAX and CHORE_NOTES_MAX in chore-limits.ts.
+		scheduleModeCheck: check(
+			'chores_schedule_mode_check',
+			sql`${t.scheduleMode} in ('floating', 'fixed')`,
+		),
+		effortCheck: check('chores_effort_check', sql`${t.effort} >= 1 and ${t.effort} <= 3`),
+		notesLengthCheck: check(
+			'chores_notes_length_check',
+			sql`${t.notes} is null or char_length(${t.notes}) <= 300`,
 		),
 	}),
 );
@@ -124,3 +144,5 @@ export type Chore = typeof chores.$inferSelect;
 // type-checks — zod requires `[string, ...string[]]`.
 export const CHORE_RECURRENCE_TYPES = ['days', 'months'] as const;
 export type ChoreRecurrenceType = (typeof CHORE_RECURRENCE_TYPES)[number];
+/** Mirrored by CHORE_SCHEDULE_MODES in features/chores/chore-limits.ts, which the write routes validate against. */
+export type ChoreScheduleMode = 'floating' | 'fixed';

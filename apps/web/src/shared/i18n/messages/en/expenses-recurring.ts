@@ -113,6 +113,7 @@ export default {
 			noMembers: 'There are no members.',
 			invalidShare:
 				'At least one share is not valid. Enter a valid amount or leave the field empty.',
+			invalidWeight: 'Enter a whole number from 1 to 9 for at least one person.',
 			splitsEmpty: 'The split is empty. Enter at least one amount.',
 		},
 	},
@@ -121,6 +122,9 @@ export default {
 		modeLabel: 'Split for this fixed cost',
 		equal: 'Equally',
 		manual: 'Manually',
+		shares: 'Shares',
+		weightLabel: 'Weight of {name}, 1 to 9',
+		weightHint: 'Give each person a weight from 1 to 9. Leave empty for no share.',
 		shareLabel: 'Share of {name} in euros',
 		sharePlaceholder: '0.00',
 		sumHintNoTotal: 'The shares must add up to the total amount.',

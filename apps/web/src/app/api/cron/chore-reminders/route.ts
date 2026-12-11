@@ -13,7 +13,12 @@ import {
 import { requireCronSecret } from '@/core/infra/cron-auth';
 import { captureException, withCronLogging } from '@/core/infra/observability';
 import { dispatchNotification } from '@/core/notifications/notification-dispatch';
-import { endOfBerlinDay, prevBerlinDayStart, startOfBerlinDay } from '@/core/utils/berlin-day';
+import {
+	endOfBerlinDay,
+	nextBerlinDayStart,
+	prevBerlinDayStart,
+	startOfBerlinDay,
+} from '@/core/utils/berlin-day';
 import { DISPATCH_BATCH_SIZE } from '@/features/events/event-reminder-dispatch';
 
 // Minimum gap between reminders for one chore. The cron runs daily at 08:00; 18 h keeps a
@@ -134,9 +139,12 @@ export const GET = withCronLogging(
 		// against a day that starts 1-2 hours late for every member.
 		const startOfDay = startOfBerlinDay(now);
 		const endOfDay = endOfBerlinDay(now);
+		// Members who chose the day-before heads-up also see chores due tomorrow.
+		const endOfTomorrow = endOfBerlinDay(nextBerlinDayStart(startOfDay));
 		const throttleCutoff = new Date(now.getTime() - REMINDER_THROTTLE_MS);
-		// A chore is reminded on its due day and the day after, then the push stays silent; it
-		// remains in "For you" and in the plan. This also bounds the candidate queries.
+		// A chore is reminded on its due day and the day after (and the day before, if the assignee
+		// asked for it), then the push stays silent; it remains in "For you" and in the plan. This
+		// also bounds the candidate queries.
 		const lookbackStart = prevBerlinDayStart(startOfDay);
 
 		const due = await db
@@ -154,7 +162,10 @@ export const GET = withCronLogging(
 			.innerJoin(wgMembers, eq(chores.assignedMemberId, wgMembers.id))
 			.where(
 				and(
-					lte(chores.nextDueAt, endOfDay),
+					or(
+						lte(chores.nextDueAt, endOfDay),
+						and(gte(wgMembers.choreReminderLeadDays, 1), lte(chores.nextDueAt, endOfTomorrow)),
+					),
 					// An absence skips the chore on every run while it lasts, so the lookback
 					// also reaches back to the end of the assignee's last absence.
 					or(

@@ -6,6 +6,7 @@ import {
 	DESCRIPTION_MAX_LENGTH,
 	EXPENSE_MAX_AGE_DAYS,
 } from '@/features/expenses/expense-constants';
+import { SHARE_WEIGHT_MAX, SHARE_WEIGHT_MIN } from '@/features/expenses/share-weights';
 
 /**
  * Request-body building blocks shared by the expense and recurring-expense
@@ -19,6 +20,11 @@ export const expenseSplitSchema = z.object({
 		.number()
 		.int('amountCents must be an integer')
 		.min(0, 'amountCents must not be negative'),
+});
+
+/** A recurring template's share also keeps the weight of a "shares" split, so a new amount re-splits. */
+export const recurringSplitSchema = expenseSplitSchema.extend({
+	shares: z.number().int().min(SHARE_WEIGHT_MIN).max(SHARE_WEIGHT_MAX).optional(),
 });
 
 export const expenseAmountSchema = z

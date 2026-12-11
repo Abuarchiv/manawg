@@ -88,6 +88,9 @@ export async function fetchChoreRows(wgId: string, page: ExportPage) {
 			nextDueAt: chores.nextDueAt,
 			intervalDays: chores.intervalDays,
 			recurrenceType: chores.recurrenceType,
+			scheduleMode: chores.scheduleMode,
+			effort: chores.effort,
+			notes: chores.notes,
 		})
 		.from(chores)
 		.where(eq(chores.wgId, wgId))
@@ -106,6 +109,9 @@ export function mapChoreRows(
 		nextDueAt: chore.nextDueAt.toISOString(),
 		intervalDays: chore.intervalDays,
 		recurrenceType: chore.recurrenceType,
+		scheduleMode: chore.scheduleMode,
+		effort: chore.effort,
+		notes: chore.notes ?? '',
 	}));
 }
 

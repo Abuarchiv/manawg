@@ -1,8 +1,11 @@
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { SHARE_WEIGHT_MAX } from '@/features/expenses/share-weights';
 import {
 	buildEqualSplits,
+	buildShareSplits,
 	type DebtorShare,
 	distributeCentsEqually,
+	type ShareWeight,
 } from '@/features/expenses/split-math';
 import type { Locale } from '@/shared/i18n/locale';
 
@@ -19,11 +22,23 @@ export interface SplitMemberLike {
 	active?: boolean;
 }
 
-export type SplitMode = 'equal' | 'manual';
+/**
+ * `shares` splits by small integer weights per member. The form keeps those weights as strings in
+ * the same per-member map as the manual euro amounts, so the two modes share one draft shape.
+ */
+export type SplitMode = 'equal' | 'manual' | 'shares';
 
 export type SplitInputResult =
 	| { ok: true; splits: DebtorShare[] }
-	| { ok: false; reason: 'invalid_share' | 'splits_empty' | 'splits_mismatch' | 'no_members' };
+	| {
+			ok: false;
+			reason:
+				| 'invalid_share'
+				| 'invalid_weight'
+				| 'splits_empty'
+				| 'splits_mismatch'
+				| 'no_members';
+	  };
 
 interface BuildSplitsInput {
 	splitMode: SplitMode;
@@ -114,6 +129,12 @@ export function buildSplitsFromForm(input: BuildSplitsInput): SplitInputResult {
 		return { ok: true, splits: buildEqualSplits(amountCents, activeIds, rotationOffset) };
 	}
 
+	if (splitMode === 'shares') {
+		const weights = readShareWeights(members, manualSplits);
+		if (weights === null || weights.length === 0) return { ok: false, reason: 'invalid_weight' };
+		return { ok: true, splits: buildShareSplits(amountCents, weights, rotationOffset) };
+	}
+
 	// Manual mode reads every member, not just active ones: editing an old
 	// expense must keep the share of someone who has since moved out.
 	const splits: DebtorShare[] = [];
@@ -131,6 +152,52 @@ export function buildSplitsFromForm(input: BuildSplitsInput): SplitInputResult {
 	if (splits.length === 0) return { ok: false, reason: 'splits_empty' };
 	if (sum !== amountCents) return { ok: false, reason: 'splits_mismatch' };
 	return { ok: true, splits };
+}
+
+/**
+ * A share weight typed into the form: 1 to 9, or empty/0 for "not involved" (returned as 0).
+ * Null when the text is anything else.
+ */
+export function parseShareWeight(raw: string | undefined): number | null {
+	const value = raw?.trim() ?? '';
+	if (value.length === 0) return 0;
+	if (!/^\d+$/.test(value)) return null;
+	const weight = Number(value);
+	return weight <= SHARE_WEIGHT_MAX ? weight : null;
+}
+
+/** Starting weights when switching to a split by shares: 1 for each chosen (default every active) member. */
+export function defaultShareWeights(
+	members: readonly SplitMemberLike[],
+	participantIds?: readonly string[] | null,
+): Record<string, string> {
+	const chosen = participantIds ? new Set(participantIds) : null;
+	return Object.fromEntries(
+		members.filter((m) => m.active && (!chosen || chosen.has(m.id))).map((m) => [m.id, '1']),
+	);
+}
+
+/** The form inputs of a template saved as a split by shares; null when it has no weights. */
+export function templateShareInputs(
+	splits: ReadonlyArray<{ debtorMemberId: string; shares?: number | undefined }>,
+): Record<string, string> | null {
+	if (splits.length === 0 || splits.some((split) => split.shares === undefined)) return null;
+	return Object.fromEntries(splits.map((split) => [split.debtorMemberId, String(split.shares)]));
+}
+
+/** The weights of the active members who take part; null when one of them is unreadable. */
+function readShareWeights(
+	members: readonly SplitMemberLike[],
+	raw: Record<string, string>,
+): ShareWeight[] | null {
+	const weights: ShareWeight[] = [];
+	for (const member of members) {
+		if (!member.active) continue;
+		const shares = parseShareWeight(raw[member.id]);
+		if (shares === null) return null;
+		if (shares > 0) weights.push({ debtorMemberId: member.id, shares });
+	}
+	return weights;
 }
 
 function keepPreviousEqualSplits(
@@ -199,12 +266,12 @@ export function remainderCandidates<T extends SplitMemberLike>(members: readonly
 	return members.filter((m) => m.active);
 }
 
-/** Stable form of the manual split inputs for request fingerprints. */
+/** Stable form of the per-member split inputs (amounts or weights) for request fingerprints. */
 export function manualSplitsFingerprint(
 	splitMode: SplitMode,
 	manualSplits: Record<string, string>,
 ): Array<[string, string]> | null {
-	return splitMode === 'manual'
+	return splitMode !== 'equal'
 		? Object.entries(manualSplits).sort(([left], [right]) => left.localeCompare(right))
 		: null;
 }
@@ -215,4 +282,9 @@ export function isUnreadableShare(raw: string | undefined, locale: Locale): bool
 	if (value.length === 0) return false;
 	const parsed = parseEuroAmount(value, locale);
 	return parsed === null;
+}
+
+/** Whether a typed weight is unreadable; an empty field just means "not involved". */
+export function isUnreadableWeight(raw: string | undefined): boolean {
+	return parseShareWeight(raw) === null;
 }

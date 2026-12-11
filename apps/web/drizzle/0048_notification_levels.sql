@@ -1,0 +1,2 @@
+ALTER TABLE "wg_members" ADD COLUMN "notify_chat_mentions_only" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "wg_members" ADD COLUMN "chore_reminder_lead_days" integer DEFAULT 0 NOT NULL;

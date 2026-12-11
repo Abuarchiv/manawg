@@ -2,7 +2,7 @@ import { Agent } from 'node:https';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db, pushSubscriptions, wgMembers } from '@/core/db';
 import { captureException, logApiError } from '@/core/infra/observability';
-import { isQuietHoursActive } from '@/core/notifications/notification-preferences';
+import { chatLevelAllows, isQuietHoursActive } from '@/core/notifications/notification-preferences';
 import {
 	formatNotificationMessage,
 	type NotificationEvent,
@@ -255,6 +255,7 @@ export async function dispatchNotification(
 			notifyInventory: wgMembers.notifyInventory,
 			notifyReminders: wgMembers.notifyReminders,
 			notifyChat: wgMembers.notifyChat,
+			notifyChatMentionsOnly: wgMembers.notifyChatMentionsOnly,
 			notifyEvents: wgMembers.notifyEvents,
 			quietStartHour: wgMembers.quietStartHour,
 			quietEndHour: wgMembers.quietEndHour,
@@ -308,7 +309,7 @@ export async function dispatchNotification(
 			if (category === 'inventory') return member.notifyInventory;
 			if (category === 'events') return member.notifyEvents;
 			if (category === 'reminders') return member.notifyReminders;
-			if (category === 'chat') return member.notifyChat;
+			if (category === 'chat') return chatLevelAllows(member, input.event);
 			return member.notifyShopping;
 		});
 

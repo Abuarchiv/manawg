@@ -1,13 +1,38 @@
 import type { recurringExpenses } from '@/core/db';
+import {
+	berlinDayKey,
+	instantAtBerlinWallTime,
+	nextBerlinDayStart,
+	startOfBerlinDay,
+} from '@/core/utils/berlin-day';
 import { addMonthsFromAnchor, parseTimestamp } from '@/core/utils/time';
+import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
+import { SHARE_WEIGHT_MAX, SHARE_WEIGHT_MIN } from '@/features/expenses/share-weights';
+import { validateSplits } from '@/features/expenses/split-math';
 
 export { addMonthsFromAnchor };
 
+/**
+ * A due or anchor instant moved to noon of its Berlin calendar day, as the web form sends it.
+ * The cron steps due dates on the UTC day, so an API client's Berlin midnight (the previous UTC
+ * day) would otherwise drift off the intended day and skip a month.
+ */
+export function berlinNoonOf(value: string | Date): Date {
+	const instant = new Date(value);
+	return instantAtBerlinWallTime(berlinDayKey(instant), 720) ?? instant;
+}
+
+/**
+ * Exclusive upper bound of what a booking run at `now` books: Berlin midnight after today. Due
+ * dates sit at Berlin noon, which is later than the daily run (06:10 UTC), so comparing the due
+ * instant with `now` would leave a template due today for the next day's run.
+ */
+export function recurringBookingBound(now: Date): Date {
+	return nextBerlinDayStart(startOfBerlinDay(now));
+}
+
 /** A due date may lie at most a year back, so a monthly template catches up 13 times at most. */
 const MAX_CATCH_UP_OCCURRENCES = 13;
-
-import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
-import { validateSplits } from '@/features/expenses/split-math';
 
 interface RecurringExpenseInput {
 	id: string;
@@ -25,6 +50,8 @@ interface RecurringCreationWindowInput {
 export interface RecurringSplit {
 	debtorMemberId: string;
 	amountCents: number;
+	/** Weight of a "shares" split; absent on equal and manual splits. */
+	shares?: number | undefined;
 }
 
 /** API shape of a template row: ISO timestamps and parsed splits. */
@@ -57,7 +84,17 @@ export function parseRecurringSplits(splitsJson: string): RecurringSplit[] {
 			) {
 				return [];
 			}
-			return [{ debtorMemberId: candidate.debtorMemberId, amountCents: candidate.amountCents }];
+			const { shares } = candidate;
+			const weight =
+				typeof shares === 'number' &&
+				Number.isInteger(shares) &&
+				shares >= SHARE_WEIGHT_MIN &&
+				shares <= SHARE_WEIGHT_MAX
+					? { shares }
+					: {};
+			return [
+				{ debtorMemberId: candidate.debtorMemberId, amountCents: candidate.amountCents, ...weight },
+			];
 		});
 	} catch {
 		return [];
@@ -159,7 +196,7 @@ export function previewNextOccurrences(input: RecurringPreviewInput, count: numb
 
 /**
  * How many bookings the next daily run catches up for a template whose due date lies in the
- * past; 0 when the date is today or later.
+ * past or today (Berlin day); 0 when the date is later.
  */
 export function countMissedOccurrences(
 	nextDueAtIso: string,
@@ -171,9 +208,10 @@ export function countMissedOccurrences(
 	if (Number.isNaN(start.getTime())) return 0;
 	const months = Math.max(1, Math.floor(intervalMonths));
 	const anchorDay = new Date(anchorAt ?? nextDueAtIso).getUTCDate();
+	const bound = recurringBookingBound(now).getTime();
 	let missed = 0;
 	let due = start;
-	while (due.getTime() <= now.getTime() && missed < MAX_CATCH_UP_OCCURRENCES) {
+	while (due.getTime() < bound && missed < MAX_CATCH_UP_OCCURRENCES) {
 		missed += 1;
 		due = addMonthsFromAnchor(due, anchorDay, months);
 	}

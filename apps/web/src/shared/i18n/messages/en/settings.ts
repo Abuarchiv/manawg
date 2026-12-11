@@ -249,6 +249,12 @@ export default {
 			events: 'Calendar',
 			statementEmail: 'Monthly statement by email',
 		},
+		chatLevel: { all: 'All messages', mentions: 'Mentions only', off: 'Off' },
+		choreLead: {
+			title: 'Chore reminder',
+			sameDay: 'On the due day',
+			dayBefore: 'Day before and due day',
+		},
 		prefHints: {
 			reminders: 'Reminder about open amounts',
 			inventory: 'When something is running low',

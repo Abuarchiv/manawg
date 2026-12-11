@@ -1,12 +1,19 @@
 import type { AbsenceInput } from '@/features/chores/absence';
 
 export type RecurrenceType = 'days' | 'months';
+export type ScheduleMode = 'floating' | 'fixed';
 
 export interface Chore {
 	id: string;
 	title: string;
 	intervalDays: number;
 	recurrenceType: RecurrenceType;
+	/** `'fixed'` keeps the weekday or day of month; absent on rows from an older server. */
+	scheduleMode?: ScheduleMode;
+	/** What counts as done. */
+	notes?: string | null;
+	/** Relative workload 1-3 in the fairness score. */
+	effort?: number;
 	nextDueAt: string;
 	/** Original month-end day of a monthly cadence; the server advances due dates from it. */
 	anchorAt?: string;

@@ -15,11 +15,17 @@ const ben = { id: 'b', name: 'Ben' };
 const cem = { id: 'c', name: 'Cem' };
 const members = [anna, ben, cem];
 
-function chore(assignedMemberId: string | null, dueInDays: number, openGaps = 0) {
+function chore(
+	assignedMemberId: string | null,
+	dueInDays: number,
+	openGaps = 0,
+	weight: { effort?: number; intervalDays?: number; recurrenceType?: 'days' | 'months' } = {},
+) {
 	return {
 		assignedMemberId,
 		nextDueAt: dayOffset(dueInDays),
 		openGapCountForAssignee: openGaps,
+		...weight,
 	};
 }
 
@@ -211,4 +217,39 @@ test('share percentages add up to 100', () => {
 test('a share above zero never shows as 0%', () => {
 	assert.deepEqual(sharePercents([200, 1]), [99, 1]);
 	assert.deepEqual(sharePercents([400, 1, 1]), [98, 1, 1]);
+});
+
+test('effort and how often a chore comes round weigh the score, a weekly chore of effort 1 stays at 2', () => {
+	const fairness = buildChoreFairness({
+		members,
+		chores: [
+			chore('a', 3, 0, { effort: 1, intervalDays: 7, recurrenceType: 'days' }),
+			chore('b', 3, 0, { effort: 3, intervalDays: 7, recurrenceType: 'days' }),
+			chore('c', 3, 0, { effort: 1, intervalDays: 1, recurrenceType: 'days' }),
+			chore('c', 4, 0, { effort: 1, intervalDays: 6, recurrenceType: 'months' }),
+		],
+		now: NOW,
+	});
+	// Weekly effort 1 = 2; weekly effort 3 = 6; daily effort 1 = 3 plus a half-yearly one = 1.
+	assert.deepEqual(
+		fairness.rows.map((row) => row.score),
+		[2, 6, 4],
+	);
+	assert.equal(fairness.suggestedAssignee?.id, 'a');
+});
+
+test('a heavy chore moves the rotation to the member with the lighter load, not the fewer chores', () => {
+	const next = chooseNextAvailableMember({
+		members,
+		currentMemberId: 'a',
+		chores: [
+			chore('a', 3, 0, { effort: 1, intervalDays: 7, recurrenceType: 'days' }),
+			chore('b', 3, 0, { effort: 3, intervalDays: 7, recurrenceType: 'days' }),
+			chore('c', 3, 0, { effort: 1, intervalDays: 7, recurrenceType: 'days' }),
+			chore('c', 4, 0, { effort: 1, intervalDays: 7, recurrenceType: 'days' }),
+		],
+		now: NOW,
+	});
+	// Ben has one chore but it weighs 6; Cem has two that weigh 4 together.
+	assert.equal(next, 'c');
 });

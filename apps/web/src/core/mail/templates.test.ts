@@ -10,6 +10,7 @@ const { APP_ORIGIN } = await import('./brand-mail');
 const {
 	renderAccountDeletedMail,
 	renderInvitationMail,
+	renderMoveOutMail,
 	renderReminderMail,
 	renderSoloInviteMail,
 	renderWelcomeMail,
@@ -386,4 +387,30 @@ test('solo invite speaks the member language and carries the WG link and the uns
 		renderSoloInviteMail({ wgName: 'A', shareCode: 'B', unsubscribeUrl, locale: 'es' }).html,
 		/lang="es-ES"/,
 	);
+});
+
+test('move-out mail lists who the leaver owes and who owes them, per currency, in their language', () => {
+	const unsubscribeUrl = `${APP_ORIGIN}/api/email/unsubscribe?t=m`;
+	const mail = renderMoveOutMail({
+		wgName: 'Kastanienallee',
+		balances: [
+			{ name: 'Jonas', amount_cents: 1250, currency: 'EUR', direction: 'owes' },
+			{ name: null, amount_cents: 400, currency: 'CHF', direction: 'owed' },
+		],
+		unsubscribeUrl,
+		locale: 'en',
+	});
+	assert.equal(mail.subject, 'Your move-out from Kastanienallee');
+	assert.match(mail.text, /To Jonas\s+−/);
+	assert.ok(mail.text.includes('−'), 'a debt carries a minus sign');
+	assert.ok(mail.text.includes('From Unknown'), 'a person who left is shown as unknown');
+	assert.ok(mail.html.includes('#E7000B') && mail.html.includes('#14874E'));
+	assert.ok(mail.text.includes(unsubscribeUrl));
+	const settled = renderMoveOutMail({
+		wgName: 'Kastanienallee',
+		balances: [],
+		unsubscribeUrl,
+		locale: 'en',
+	});
+	assert.ok(settled.text.includes('You have no open balances'));
 });

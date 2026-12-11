@@ -193,7 +193,8 @@ test('PATCH rejects moving nextDueAt out of the catch-up range', async (t) => {
 
 	const moved = await patch({ nextDueAt: '2026-11-01T00:00:00.000Z' });
 	assert.equal(moved.status, 200);
-	assert.equal(state.template.nextDueAt.toISOString(), '2026-11-01T00:00:00.000Z');
+	// 00:00Z is 01:00 in Berlin: stored at Berlin noon of that day.
+	assert.equal(state.template.nextDueAt.toISOString(), '2026-11-01T11:00:00.000Z');
 });
 
 test('a template is not advanced while no expense was booked for its due date', async (t) => {

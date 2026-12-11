@@ -55,6 +55,10 @@ export default {
 		equalAria: 'Reparto: a partes iguales',
 		manual: 'Manual',
 		manualAria: 'Reparto: manual',
+		shares: 'Partes',
+		sharesAria: 'Reparto: por partes',
+		weightAria: 'Peso de {name}, de 1 a 9',
+		weightHint: 'Da a cada persona un peso de 1 a 9. Déjalo vacío si no participa.',
 		lockedHint:
 			'Las partes de quienes se han ido del piso no cambian; solo los miembros activos asumen el resto.',
 		movedOut: '(se ha ido)',
@@ -206,6 +210,7 @@ export default {
 		split: {
 			invalidShare:
 				'Al menos una parte no es válida. Introduce un importe válido o deja el campo vacío.',
+			invalidWeight: 'Introduce un número entero del 1 al 9 para al menos una persona.',
 			empty: 'El reparto está vacío. Introduce al menos un importe.',
 			noMembers: 'Elige al menos una persona implicada.',
 		},

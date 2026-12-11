@@ -21,8 +21,10 @@ export interface NotificationSettingsUpdate {
 	notifyInventory?: boolean;
 	notifyReminders?: boolean;
 	notifyChat?: boolean;
+	notifyChatMentionsOnly?: boolean;
 	notifyEvents?: boolean;
 	notifyStatementEmail?: boolean;
+	choreReminderLeadDays?: number;
 	quietStartHour?: number | null;
 	quietEndHour?: number | null;
 }
