@@ -13,6 +13,7 @@ import {
 	addMonthsFromAnchor,
 	berlinNoonOf,
 	parseRecurringSplits,
+	recurringBookingBound,
 	recurringDueDateMatchesExpected,
 	serializeRecurringExpense,
 } from '@/features/expenses/recurring-expenses';
@@ -118,9 +119,9 @@ function pauseTransition(
  * to today, with the edited shares. A member's pause, even one after the due time, never does.
  */
 function resumedDueAt(dueAt: Date, template: RecurringTemplate, intervalMonths: number): Date {
-	if (template.pausedReason === 'auto' && template.pausedAt && dueAt <= template.pausedAt) {
-		return dueAt;
-	}
+	// The cron books by Berlin day, so its 06:10 UTC run auto-pauses a charge due at noon.
+	const autoPausedWhileDue = template.pausedAt && dueAt < recurringBookingBound(template.pausedAt);
+	if (template.pausedReason === 'auto' && autoPausedWhileDue) return dueAt;
 	const anchorDay = template.anchorAt.getUTCDate();
 	const today = startOfBerlinDay(new Date());
 	let next = dueAt;

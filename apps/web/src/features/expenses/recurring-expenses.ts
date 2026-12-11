@@ -6,6 +6,9 @@ import {
 	startOfBerlinDay,
 } from '@/core/utils/berlin-day';
 import { addMonthsFromAnchor, parseTimestamp } from '@/core/utils/time';
+import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
+import { SHARE_WEIGHT_MAX, SHARE_WEIGHT_MIN } from '@/features/expenses/share-weights';
+import { validateSplits } from '@/features/expenses/split-math';
 
 export { addMonthsFromAnchor };
 
@@ -30,10 +33,6 @@ export function recurringBookingBound(now: Date): Date {
 
 /** A due date may lie at most a year back, so a monthly template catches up 13 times at most. */
 const MAX_CATCH_UP_OCCURRENCES = 13;
-
-import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
-import { SHARE_WEIGHT_MAX, SHARE_WEIGHT_MIN } from '@/features/expenses/share-weights';
-import { validateSplits } from '@/features/expenses/split-math';
 
 interface RecurringExpenseInput {
 	id: string;

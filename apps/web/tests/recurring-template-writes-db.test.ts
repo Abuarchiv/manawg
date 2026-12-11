@@ -125,6 +125,27 @@ test('resuming a template a member paused after its due time does not book the p
 	assert.ok(resumed.nextDueAt >= startOfBerlinDay(new Date()), 'the paused months are skipped');
 });
 
+test('resuming a template the cron auto-paused before its noon due time keeps that charge', {
+	skip,
+}, async () => {
+	const { editRecurringTemplate } = await writes();
+	const { berlinNoonOf } = await import('../src/features/expenses/recurring-expenses.ts');
+	const { id, caller } = await setup();
+	// Due yesterday at Berlin noon; the 06:10 UTC run that day auto-paused it before noon.
+	const due = berlinNoonOf(new Date(Date.now() - 86_400_000));
+	const pausedAt = new Date(due.getTime() - 4 * 3_600_000);
+	await q(
+		`UPDATE public.recurring_expenses
+		   SET next_due_at = $2, anchor_at = $2, paused_at = $3, paused_reason = 'auto' WHERE id = $1`,
+		[id, due, pausedAt],
+	);
+	const paused = await load(id);
+	assert.equal((await editRecurringTemplate(caller, paused, { id, paused: false })).status, 200);
+	const resumed = await load(id);
+	assert.equal(resumed.pausedAt, null);
+	assert.equal(resumed.nextDueAt.toISOString(), due.toISOString(), 'the unbooked charge stays due');
+});
+
 test('a due date moved through the API is stored at Berlin noon of its Berlin day', {
 	skip,
 }, async () => {
