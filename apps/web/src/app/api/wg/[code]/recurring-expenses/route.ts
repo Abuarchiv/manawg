@@ -23,7 +23,7 @@ import {
 	expenseSplitSchema,
 } from '@/features/expenses/expense-schemas';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
-import { serializeRecurringExpense } from '@/features/expenses/recurring-expenses';
+import { berlinNoonOf, serializeRecurringExpense } from '@/features/expenses/recurring-expenses';
 import {
 	expenseCategorySchema,
 	expenseCategoryValueSchema,
@@ -177,8 +177,8 @@ export const POST = withWgRoute('recurring-expenses POST', async (req, { code })
 						category: input.category,
 						amountCents: input.amountCents,
 						intervalMonths: input.intervalMonths,
-						nextDueAt: new Date(input.nextDueAt),
-						anchorAt: new Date(input.anchorAt ?? input.nextDueAt),
+						nextDueAt: berlinNoonOf(input.nextDueAt),
+						anchorAt: berlinNoonOf(input.anchorAt ?? input.nextDueAt),
 						splitsJson: JSON.stringify(input.splits),
 					})
 					.returning();

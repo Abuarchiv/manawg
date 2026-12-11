@@ -1,7 +1,18 @@
 import type { recurringExpenses } from '@/core/db';
+import { berlinDayKey, instantAtBerlinWallTime } from '@/core/utils/berlin-day';
 import { addMonthsFromAnchor, parseTimestamp } from '@/core/utils/time';
 
 export { addMonthsFromAnchor };
+
+/**
+ * A due or anchor instant moved to noon of its Berlin calendar day, as the web form sends it.
+ * The cron steps due dates on the UTC day, so an API client's Berlin midnight (the previous UTC
+ * day) would otherwise drift off the intended day and skip a month.
+ */
+export function berlinNoonOf(value: string | Date): Date {
+	const instant = new Date(value);
+	return instantAtBerlinWallTime(berlinDayKey(instant), 720) ?? instant;
+}
 
 /** A due date may lie at most a year back, so a monthly template catches up 13 times at most. */
 const MAX_CATCH_UP_OCCURRENCES = 13;
