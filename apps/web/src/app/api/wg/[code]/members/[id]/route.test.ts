@@ -20,6 +20,7 @@ const state = {
 	deletes: 0,
 	releasedChores: 0,
 	audits: [] as { eventType: string }[],
+	moveOutMails: [] as { wgId: string; memberId: string }[],
 };
 
 const wgMembers = {
@@ -89,7 +90,7 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId },
+			wg: { id: wgId, name: 'Kastanienallee' },
 			member: { memberId: actorId, name: 'Ada' },
 			authUserId: 'auth-1',
 		}),
@@ -101,13 +102,19 @@ mock.module('@/core/infra/observability', {
 mock.module('@/core/rate-limit', {
 	namedExports: { checkRateLimit: async () => ({ success: true }), wgWriteLimiter: {} },
 });
-mock.module('@/features/expenses/debts', { namedExports: { computeBalances: () => [] } });
-mock.module('@/features/expenses/server/expense-ledger', {
-	namedExports: { loadExpensesWithSplits: async () => [] },
+mock.module('@/core/mail/availability', { namedExports: { mailAvailable: () => true } });
+mock.module('@/features/expenses/server/member-open-balances', {
+	namedExports: { loadMemberOpenBalances: async () => [] },
+});
+mock.module('@/features/expenses/server/move-out-mail', {
+	namedExports: {
+		sendMoveOutMail: async (input: { wgId: string; memberId: string }) => {
+			state.moveOutMails.push(input);
+		},
+	},
 });
 mock.module('@/features/expenses/server/expense-payments', {
 	namedExports: {
-		loadCompletedExpensePayments: async () => [],
 		withExpensePaymentLock: async (_id: string, fn: (tx: unknown) => unknown) => fn(tx),
 	},
 });
@@ -140,6 +147,7 @@ function harness({
 	state.deletes = 0;
 	state.releasedChores = 0;
 	state.audits = [];
+	state.moveOutMails = [];
 	const patch = (body: Record<string, unknown>) =>
 		PATCH(
 			new Request('https://example.invalid/x', {
@@ -188,6 +196,7 @@ test('an admin moves a member out, which drops push subscriptions and releases c
 	assert.equal(state.deletes, 1);
 	assert.equal(state.releasedChores, 1);
 	assert.equal(state.audits[0]?.eventType, 'member.deactivated');
+	assert.deepEqual(state.moveOutMails, [{ wgId, wgName: 'Kastanienallee', memberId: targetId }]);
 });
 
 test('a member renames themselves', async () => {
@@ -227,4 +236,5 @@ test('a moved-out member returns while the flat has room', async () => {
 	assert.equal(res.status, 200);
 	assert.equal(state.updates[0]?.deactivatedAt, null);
 	assert.equal(state.audits[0]?.eventType, 'member.reactivated');
+	assert.equal(state.moveOutMails.length, 0);
 });

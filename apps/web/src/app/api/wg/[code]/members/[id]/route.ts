@@ -18,27 +18,13 @@ import {
 	unauthorized,
 } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
+import { mailAvailable } from '@/core/mail/availability';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
-import { computeBalances } from '@/features/expenses/debts';
-import { loadExpensesWithSplits } from '@/features/expenses/server/expense-ledger';
-import {
-	loadCompletedExpensePayments,
-	withExpensePaymentLock,
-} from '@/features/expenses/server/expense-payments';
+import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
+import { loadMemberOpenBalances } from '@/features/expenses/server/member-open-balances';
+import { sendMoveOutMail } from '@/features/expenses/server/move-out-mail';
 import { MAX_MEMBERS_PER_WG, MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { isUniqueMemberNameViolation } from '../unique-name-violation';
-
-/** One open debt of the member being viewed, from their own perspective. */
-interface OpenBalanceDto {
-	member_id: string;
-	/** Null when the member left the flat; clients show the shared unknown-person label. */
-	name: string | null;
-	amount_cents: number;
-	currency: string;
-	// 'owes'  → this member still owes the counterparty
-	// 'owed'  → the counterparty still owes this member
-	direction: 'owes' | 'owed';
-}
 
 /**
  * GET returns the member plus their open balances, so the "Auszug" (move-out)
@@ -56,47 +42,15 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 			id: wgMembers.id,
 			name: wgMembers.name,
 			deactivatedAt: wgMembers.deactivatedAt,
+			authUserId: wgMembers.authUserId,
+			notifyStatementEmail: wgMembers.notifyStatementEmail,
 		})
 		.from(wgMembers)
 		.where(and(eq(wgMembers.id, id), eq(wgMembers.wgId, wgId)))
 		.limit(1);
 	if (!target) return notFound('member_not_found');
 
-	const [openExpenses, payments] = await Promise.all([
-		loadExpensesWithSplits(wgId),
-		loadCompletedExpensePayments(wgId),
-	]);
-	const balances = computeBalances(openExpenses, payments);
-	const involved = balances.filter((b) => b.debtorId === id || b.creditorId === id);
-
-	let openBalances: OpenBalanceDto[] = [];
-	if (involved.length > 0) {
-		const roster = await db
-			.select({ id: wgMembers.id, name: wgMembers.name })
-			.from(wgMembers)
-			.where(eq(wgMembers.wgId, wgId));
-		const nameById = new Map(roster.map((row) => [row.id, row.name]));
-		openBalances = involved.map((pair) =>
-			pair.debtorId === id
-				? {
-						member_id: pair.creditorId,
-						name: nameById.get(pair.creditorId) ?? null,
-						amount_cents: pair.amountCents,
-						currency: pair.currency,
-						direction: 'owes' as const,
-					}
-				: {
-						member_id: pair.debtorId,
-						name: nameById.get(pair.debtorId) ?? null,
-						amount_cents: pair.amountCents,
-						currency: pair.currency,
-						direction: 'owed' as const,
-					},
-		);
-		openBalances.sort(
-			(a, b) => a.currency.localeCompare(b.currency) || b.amount_cents - a.amount_cents,
-		);
-	}
+	const openBalances = await loadMemberOpenBalances(wgId, id);
 
 	return NextResponse.json({
 		member: {
@@ -105,6 +59,8 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 			active: target.deactivatedAt === null,
 		},
 		openBalances,
+		// Whether moving out sends the member a final overview by mail.
+		finalMail: mailAvailable() && target.authUserId !== null && target.notifyStatementEmail,
 	});
 });
 
@@ -266,6 +222,13 @@ export const PATCH = withWgRoute<{ id: string }>(
 				actorName: auth.member.name,
 				metadata: { name: result.member.name },
 			});
+			if (active === false) {
+				await sendMoveOutMail({
+					wgId,
+					wgName: auth.wg.name,
+					memberId: result.member.id,
+				});
+			}
 		}
 		if (result.renamedFrom !== null) {
 			await recordAuditEvent({

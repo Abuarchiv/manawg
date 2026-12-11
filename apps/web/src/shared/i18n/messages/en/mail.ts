@@ -66,6 +66,20 @@ export default {
 		thanks: 'Thank you for the time together. You can create a new account at any time.',
 		footer: 'This is the last email you will get from us.',
 	},
+	moveOut: {
+		subject: 'Your move-out from {wgName}',
+		preheaderOpen: 'Your open balances at move-out.',
+		preheaderSettled: 'All settled.',
+		eyebrow: 'Move-out',
+		title: 'You moved out of {wgName}.',
+		intro:
+			'Here is your final overview from {wgName}. Your entries stay in the flat so the amounts still add up for everyone else.',
+		settled: 'You have no open balances. Everything is settled.',
+		row: '{direction, select, owes {To {name}} other {From {name}}}',
+		settleUp:
+			'Settle up directly with your flatmates. An admin of the flat can reactivate your access if needed.',
+		footer: 'This email comes only once, when you move out of a flat.',
+	},
 	statement: {
 		subject: 'The {month} statement is ready',
 		title: 'The {month} statement is ready.',
