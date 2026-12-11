@@ -337,3 +337,43 @@ test('a split by shares refuses unreadable or missing weights and ignores moved-
 	assert.equal(parseShareWeight(' 3 '), 3);
 	assert.equal(parseShareWeight(''), 0);
 });
+
+test('a queued recurring template keeps its shares when its draft is edited and re-saved', async () => {
+	const { buildQueueEditDraft } = await import('@/core/offline/drafts');
+	const { buildShareSplits, validateSplits } = await import('./split-math');
+	const queued = buildShareSplits(
+		3000,
+		[
+			{ debtorMemberId: 'a', shares: 2 },
+			{ debtorMemberId: 'b', shares: 1 },
+		],
+		0,
+	);
+	const draft = buildQueueEditDraft({
+		id: 'recurring:CODE:1:internet',
+		type: 'recurring.create',
+		payload: { description: 'Internet', amountCents: 3000, splits: queued },
+	} as never)?.draft;
+	assert.equal(draft?.splitMode, 'shares');
+	assert.deepEqual(draft?.manualSplits, { a: '2', b: '1' });
+
+	// Saving only the description resends the same split, the weights included.
+	for (const amountCents of [3000, 3001]) {
+		const result = buildSplitsFromForm({
+			splitMode: draft?.splitMode as 'shares',
+			members: [
+				{ id: 'a', active: true },
+				{ id: 'b', active: true },
+			],
+			manualSplits: draft?.manualSplits as Record<string, string>,
+			amountCents,
+			rotationOffset: 0,
+		});
+		assert.ok(result.ok);
+		assert.deepEqual(
+			result.splits.map((split) => split.shares),
+			[2, 1],
+		);
+		assert.equal(validateSplits(amountCents, result.splits).ok, true);
+	}
+});
