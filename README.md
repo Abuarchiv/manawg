@@ -129,7 +129,7 @@ something on the shopping list. It signs in with OAuth, and you can disconnect i
 ## Development
 
 Fixture mode serves sample flats from memory, so you need no database and no accounts. With
-Node 22:
+Node 24:
 
 ```sh
 corepack enable          # Node 25 and later: npm install -g corepack first
