@@ -147,7 +147,7 @@ export function WeekSection({
 				<p className="text-sm text-muted-foreground">{t('choresFailed')}</p>
 			)}
 
-			{showsEventTimes && <TimeZoneNotice />}
+			{showsEventTimes && <TimeZoneNotice scope="dashboard" />}
 
 			{agenda.overdue.length > 0 && (
 				<div className="flex min-w-0 flex-col gap-2">
