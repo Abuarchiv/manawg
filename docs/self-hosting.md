@@ -473,7 +473,7 @@ period of inactivity (resume them in the dashboard). Budget about an hour for th
 | An SMTP provider, e.g. [Resend](https://resend.com) | Sign-in codes and confirmation mails from Supabase Auth, mails sent by the app | yes |
 | Web Push keys, Sentry | Push notifications, error reporting | no |
 
-Locally you need Node 22, pnpm 9 (`corepack enable`) and `openssl`.
+Locally you need Node 24, pnpm 9 (`corepack enable`) and `openssl`.
 
 ### 1. Get the code
 

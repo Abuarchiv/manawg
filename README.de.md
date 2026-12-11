@@ -133,7 +133,7 @@ oder etwas auf die Einkaufsliste setzen. Er meldet sich per OAuth an, und du kan
 ## Entwicklung
 
 Im Fixture-Modus kommen Beispiel-WGs aus dem Speicher, du brauchst also weder Datenbank noch
-Konten. Mit Node 22:
+Konten. Mit Node 24:
 
 ```sh
 corepack enable          # ab Node 25 vorher: npm install -g corepack
