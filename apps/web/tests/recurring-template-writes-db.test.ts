@@ -100,6 +100,61 @@ test('a second tab pausing from the old snapshot gets the paused template, not a
 	assert.equal(await countAudit(wgId, 'recurring.resumed'), 1);
 });
 
+test('resuming a template a member paused after its due time does not book the paused months', {
+	skip,
+}, async () => {
+	const { editRecurringTemplate } = await writes();
+	const { startOfBerlinDay } = await import('../src/core/utils/berlin-day.ts');
+	const { id, caller } = await setup();
+	// Due two months ago and not yet booked: the member pauses before the cron's next run.
+	const due = new Date(Date.now() - 62 * 86_400_000);
+	await q('UPDATE public.recurring_expenses SET next_due_at = $2, anchor_at = $2 WHERE id = $1', [
+		id,
+		due,
+	]);
+	const pausedRow = await load(id);
+	assert.equal((await editRecurringTemplate(caller, pausedRow, { id, paused: true })).status, 200);
+	const paused = await load(id);
+	assert.equal(paused.pausedReason, null);
+	assert.ok(paused.pausedAt && due <= paused.pausedAt);
+
+	assert.equal((await editRecurringTemplate(caller, paused, { id, paused: false })).status, 200);
+	const resumed = await load(id);
+	assert.equal(resumed.pausedAt, null);
+	assert.ok(resumed.nextDueAt >= startOfBerlinDay(new Date()), 'the paused months are skipped');
+});
+
+test('a due date moved through the API is stored at Berlin noon of its Berlin day', {
+	skip,
+}, async () => {
+	const { editRecurringTemplate } = await writes();
+	const { berlinDayKey, instantAtBerlinWallTime } = await import('../src/core/utils/berlin-day.ts');
+	const { id, caller } = await setup();
+	const target = new Date(Date.now() + 40 * 86_400_000);
+	const day = berlinDayKey(target);
+	const midnight = instantAtBerlinWallTime(day, 0);
+	const noon = instantAtBerlinWallTime(day, 720);
+	assert.ok(midnight && noon);
+
+	const response = await editRecurringTemplate(caller, await load(id), {
+		id,
+		nextDueAt: midnight.toISOString(),
+	});
+	assert.equal(response.status, 200);
+	const row = await load(id);
+	assert.equal(row.nextDueAt.getTime(), noon.getTime());
+	assert.equal(row.anchorAt.getTime(), noon.getTime());
+
+	// Resending the stored date is no move: the anchor stays.
+	const again = await editRecurringTemplate(caller, row, {
+		id,
+		nextDueAt: row.nextDueAt.toISOString(),
+		description: 'Strom',
+	});
+	assert.equal(again.status, 200);
+	assert.equal((await load(id)).anchorAt.getTime(), noon.getTime());
+});
+
 test('an edit from a snapshot another member already changed is a conflict', {
 	skip,
 }, async () => {

@@ -11,6 +11,7 @@ import { isRecurringDueAtEditAllowed } from '@/core/validators/recurring-due-dat
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
 import {
 	addMonthsFromAnchor,
+	berlinNoonOf,
 	parseRecurringSplits,
 	recurringDueDateMatchesExpected,
 	serializeRecurringExpense,
@@ -108,12 +109,14 @@ function pauseTransition(
 /**
  * Resuming does not book the missed charges: the due date moves to the first cycle day from
  * today on (due today stays due); otherwise the cron would book every paused month. A template
- * that was already due when it was paused is the cron's auto-pause (moved-out member, broken
- * split sum): its due date keeps pointing at the charge the cron did not book, so the cron books
- * that charge, and any cycle up to today, with the edited shares.
+ * the cron auto-paused (moved-out member, broken split sum) while it was due keeps its due date:
+ * it points at the charge the cron did not book, so the cron books that charge, and any cycle up
+ * to today, with the edited shares. A member's pause, even one after the due time, never does.
  */
 function resumedDueAt(dueAt: Date, template: RecurringTemplate, intervalMonths: number): Date {
-	if (template.pausedAt && dueAt <= template.pausedAt) return dueAt;
+	if (template.pausedReason === 'auto' && template.pausedAt && dueAt <= template.pausedAt) {
+		return dueAt;
+	}
 	const anchorDay = template.anchorAt.getUTCDate();
 	const today = startOfBerlinDay(new Date());
 	let next = dueAt;
@@ -121,10 +124,15 @@ function resumedDueAt(dueAt: Date, template: RecurringTemplate, intervalMonths: 
 	return next;
 }
 
-/** A requested due date on another calendar day than the current one, else null. */
+/**
+ * A requested due date on another calendar day than the current one, else null. A moved date is
+ * stored at Berlin noon, like a new template's, so the cron's UTC-day stepping keeps the day.
+ */
 function movedDueAt(requested: string | undefined, template: RecurringTemplate): Date | null {
-	if (requested === undefined) return null;
-	const date = new Date(requested);
+	if (requested === undefined || Date.parse(requested) === template.nextDueAt.getTime()) {
+		return null;
+	}
+	const date = berlinNoonOf(requested);
 	return date.toISOString().slice(0, 10) !== template.nextDueAt.toISOString().slice(0, 10)
 		? date
 		: null;
@@ -246,8 +254,8 @@ export async function editRecurringTemplate(
 			anchorAt: moved ?? template.anchorAt,
 			splitsJson: JSON.stringify(splits),
 			updatedAt: sql`greatest(clock_timestamp(), ${recurringExpenses.updatedAt} + interval '1 millisecond')`,
-			...(transition === 'pause' ? { pausedAt: new Date() } : {}),
-			...(transition === 'resume' ? { pausedAt: null } : {}),
+			...(transition === 'pause' ? { pausedAt: new Date(), pausedReason: null } : {}),
+			...(transition === 'resume' ? { pausedAt: null, pausedReason: null } : {}),
 		})
 		.where(
 			and(
