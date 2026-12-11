@@ -59,6 +59,8 @@ export default {
 		swapPostSubject: 'Tauschanfrage konnte nicht gepostet werden',
 		takeOverSubject: 'Aufgabe konnte nicht übernommen werden',
 		removeSubject: 'Entfernen fehlgeschlagen',
+		skipSubject: 'Runde konnte nicht übersprungen werden',
+		notesInvalid: 'Die Notiz darf höchstens {max} Zeichen haben.',
 	},
 	offline: {
 		alreadySent: 'Der Eintrag wurde inzwischen schon gesendet – bitte prüfe die Liste.',
@@ -107,6 +109,7 @@ export default {
 			complete: 'Erledigt bestätigen: {title}',
 			catchUp: 'Nachholen bestätigen: {title}',
 		},
+		notesLabel: 'Gilt als erledigt:',
 	},
 	row: {
 		you: 'du',
@@ -130,6 +133,10 @@ export default {
 		swapAria: 'Tausch auf der Pinnwand anfragen: {title}',
 		swapRequested: 'Tausch angefragt',
 		swapRequestedAria: 'Tausch angefragt: {title}',
+		skip: 'Diese Runde überspringen',
+		skipAria: 'Diese Runde überspringen: {title}',
+		notes: 'Gilt als erledigt',
+		fixedSchedule: 'fester Wochentag',
 		removeWarning: 'Diese Aufgabe endgültig entfernen? Das lässt sich nicht rückgängig machen.',
 		remove: 'Aufgabe entfernen',
 		removeAria: 'Aufgabe entfernen: {title}',
@@ -158,6 +165,19 @@ export default {
 		saving: 'Speichert…',
 		cancel: 'Abbrechen',
 	},
+	details: {
+		schedule: 'Terminlogik',
+		floating: 'Flexibel',
+		fixed: 'Fest',
+		scheduleHint: {
+			floating: 'Der nächste Termin richtet sich danach, wann wirklich erledigt wurde.',
+			fixed: 'Bleibt am Wochentag oder Tag im Monat, egal wie spät erledigt wird.',
+		},
+		effort: 'Aufwand',
+		effortLevel: { light: 'Leicht', medium: 'Mittel', heavy: 'Schwer' },
+		notes: 'Was gilt als erledigt? (optional)',
+		notesPlaceholder: 'z. B. Klo, Waschbecken, Boden',
+	},
 	editDrawer: {
 		title: 'Aufgabe bearbeiten',
 		task: 'Aufgabe',
@@ -178,7 +198,7 @@ export default {
 		share: '{name}: {percent} % ({count})',
 		howTitle: 'So wird verteilt',
 		rules: {
-			leastLoad: 'Wenigste Last zuerst, niemand direkt doppelt',
+			leastLoad: 'Wenigste Last zuerst (Aufwand und Häufigkeit zählen), niemand direkt doppelt',
 			recalculated: 'Nach Erledigung neu berechnet, Abwesende übersprungen',
 		},
 		taskCount: '{count, plural, one {# Aufgabe} other {# Aufgaben}}',
@@ -273,6 +293,7 @@ export default {
 		adminRequired: 'Nur WG-Admins können diese Aufgabe endgültig entfernen.',
 		removedNamed: '„{title}“ entfernt.',
 		removed: 'Aufgabe entfernt.',
+		skipped: '„{title}“ für diese Runde übersprungen.',
 	},
 	create: {
 		firstDueInPast:

@@ -62,6 +62,8 @@ export default {
 		swapPostSubject: 'The swap request could not be posted',
 		takeOverSubject: 'The task could not be taken over',
 		removeSubject: 'The task could not be removed',
+		skipSubject: 'The round could not be skipped',
+		notesInvalid: 'The note can be at most {max} characters long.',
 	},
 	offline: {
 		alreadySent: 'The entry has already been sent. Check the list.',
@@ -104,6 +106,7 @@ export default {
 			complete: 'Confirm done: {title}',
 			catchUp: 'Confirm catch-up: {title}',
 		},
+		notesLabel: 'Counts as done:',
 	},
 	row: {
 		you: 'you',
@@ -127,6 +130,10 @@ export default {
 		swapAria: 'Ask for a swap on the noticeboard: {title}',
 		swapRequested: 'Swap requested',
 		swapRequestedAria: 'Swap requested: {title}',
+		skip: 'Skip this round',
+		skipAria: 'Skip this round: {title}',
+		notes: 'Counts as done',
+		fixedSchedule: 'fixed weekday',
 		removeWarning: 'Remove this task for good? This cannot be undone.',
 		remove: 'Remove task',
 		removeAria: 'Remove task: {title}',
@@ -155,6 +162,19 @@ export default {
 		saving: 'Saving…',
 		cancel: 'Cancel',
 	},
+	details: {
+		schedule: 'Schedule',
+		floating: 'Flexible',
+		fixed: 'Fixed',
+		scheduleHint: {
+			floating: 'Next due date follows when it was actually done.',
+			fixed: 'Keeps its weekday or day of the month, however late it is done.',
+		},
+		effort: 'Effort',
+		effortLevel: { light: 'Light', medium: 'Medium', heavy: 'Heavy' },
+		notes: 'What counts as done (optional)',
+		notesPlaceholder: 'e.g. toilet, sink, floor',
+	},
 	editDrawer: {
 		title: 'Edit task',
 		task: 'Task',
@@ -175,7 +195,8 @@ export default {
 		share: '{name}: {percent}% ({count})',
 		howTitle: 'How tasks are shared out',
 		rules: {
-			leastLoad: 'Lightest load first, nobody twice in a row',
+			leastLoad:
+				'Lightest load first (effort and how often a task comes round count), nobody twice in a row',
 			recalculated: 'Recalculated after each task, people who are away are skipped',
 		},
 		taskCount: '{count, plural, one {# task} other {# tasks}}',
@@ -267,6 +288,7 @@ export default {
 		adminRequired: 'Only flat admins can remove this task for good.',
 		removedNamed: '“{title}” removed.',
 		removed: 'Task removed.',
+		skipped: '“{title}” skipped for this round.',
 	},
 	create: {
 		firstDueInPast:

@@ -104,6 +104,9 @@ export function isEmptyModuleDraft(
 			title: '',
 			intervalDays: 7,
 			recurrenceType: 'days',
+			scheduleMode: 'floating',
+			notes: '',
+			effort: 1,
 			assignedMemberId: '',
 			firstDueDay: '',
 			queueEditId: null,
@@ -206,6 +209,10 @@ export function buildQueueEditDraft(
 					recurrenceType: action.payload.recurrenceType === 'months' ? 'months' : 'days',
 					intervalDays:
 						typeof action.payload.intervalDays === 'number' ? action.payload.intervalDays : 7,
+					scheduleMode: action.payload.scheduleMode === 'fixed' ? 'fixed' : 'floating',
+					notes: typeof action.payload.notes === 'string' ? action.payload.notes : '',
+					effort:
+						action.payload.effort === 2 || action.payload.effort === 3 ? action.payload.effort : 1,
 					assignedMemberId:
 						typeof action.payload.assignedMemberId === 'string'
 							? action.payload.assignedMemberId

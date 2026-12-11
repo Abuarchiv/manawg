@@ -30,6 +30,9 @@ const untouched = {
 	dueDay: '2026-10-05',
 	interval: 7,
 	recurrenceType: 'days' as const,
+	scheduleMode: 'floating' as const,
+	notes: '',
+	effort: 1,
 };
 
 test('untouched chore fields follow the latest version', () => {
@@ -39,6 +42,9 @@ test('untouched chore fields follow the latest version', () => {
 		dueDay: '2026-10-12',
 		interval: 14,
 		recurrenceType: 'days',
+		scheduleMode: 'floating',
+		notes: '',
+		effort: 1,
 	});
 });
 

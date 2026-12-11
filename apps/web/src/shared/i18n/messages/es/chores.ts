@@ -62,6 +62,8 @@ export default {
 		swapPostSubject: 'No se ha podido publicar la solicitud de cambio',
 		takeOverSubject: 'No se ha podido asumir la tarea',
 		removeSubject: 'No se ha podido eliminar la tarea',
+		skipSubject: 'No se ha podido omitir la ronda',
+		notesInvalid: 'La nota puede tener como máximo {max} caracteres.',
 	},
 	offline: {
 		alreadySent: 'El registro ya se ha enviado. Revisa la lista.',
@@ -111,6 +113,7 @@ export default {
 			complete: 'Confirmar tarea completada: {title}',
 			catchUp: 'Confirmar recuperación: {title}',
 		},
+		notesLabel: 'Se da por completada si:',
 	},
 	row: {
 		you: 'tú',
@@ -134,6 +137,10 @@ export default {
 		swapAria: 'Pedir un cambio en el tablón: {title}',
 		swapRequested: 'Cambio solicitado',
 		swapRequestedAria: 'Cambio solicitado: {title}',
+		skip: 'Omitir esta ronda',
+		skipAria: 'Omitir esta ronda: {title}',
+		notes: 'Se da por completada si',
+		fixedSchedule: 'día fijo',
 		removeWarning: '¿Eliminar esta tarea definitivamente? Esta acción no se puede deshacer.',
 		remove: 'Eliminar tarea',
 		removeAria: 'Eliminar tarea: {title}',
@@ -162,6 +169,19 @@ export default {
 		saving: 'Guardando…',
 		cancel: 'Cancelar',
 	},
+	details: {
+		schedule: 'Calendario',
+		floating: 'Flexible',
+		fixed: 'Fijo',
+		scheduleHint: {
+			floating: 'La próxima fecha depende de cuándo se hizo de verdad.',
+			fixed: 'Mantiene el día de la semana o del mes, por tarde que se haga.',
+		},
+		effort: 'Esfuerzo',
+		effortLevel: { light: 'Ligero', medium: 'Medio', heavy: 'Pesado' },
+		notes: 'Qué cuenta como hecho (opcional)',
+		notesPlaceholder: 'p. ej. váter, lavabo, suelo',
+	},
 	editDrawer: {
 		title: 'Editar tarea',
 		task: 'Tarea',
@@ -182,7 +202,8 @@ export default {
 		share: '{name}: {percent}% ({count})',
 		howTitle: 'Cómo se reparten las tareas',
 		rules: {
-			leastLoad: 'Primero quien menos carga tiene, sin repetir dos veces seguidas',
+			leastLoad:
+				'Primero quien menos carga tiene (cuentan el esfuerzo y la frecuencia), sin repetir dos veces seguidas',
 			recalculated: 'Se recalcula tras cada tarea y se omite a quien está ausente',
 		},
 		taskCount: '{count, plural, one {# tarea} other {# tareas}}',
@@ -276,6 +297,7 @@ export default {
 		adminRequired: 'Solo los admins del piso pueden eliminar esta tarea definitivamente.',
 		removedNamed: '“{title}” eliminada.',
 		removed: 'Tarea eliminada.',
+		skipped: '“{title}” omitida en esta ronda.',
 	},
 	create: {
 		firstDueInPast:
