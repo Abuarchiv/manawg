@@ -47,8 +47,12 @@ export const wgMembers = pgTable(
 		notifyShopping: boolean('notify_shopping').notNull().default(true),
 		notifyInventory: boolean('notify_inventory').notNull().default(true),
 		notifyReminders: boolean('notify_reminders').notNull().default(true),
+		// Chat level: off = !notifyChat, mentions = notifyChat && notifyChatMentionsOnly, else all.
 		notifyChat: boolean('notify_chat').notNull().default(true),
+		notifyChatMentionsOnly: boolean('notify_chat_mentions_only').notNull().default(false),
 		notifyEvents: boolean('notify_events').notNull().default(true),
+		// Days before the due day an assigned chore is first reminded: 0 = the due day, 1 = also the day before.
+		choreReminderLeadDays: integer('chore_reminder_lead_days').notNull().default(0),
 		notifyStatementEmail: boolean('notify_statement_email').notNull().default(true),
 		// Setup nudges by mail (the one invitation reminder to a WG that is still alone).
 		notifyOnboardingEmail: boolean('notify_onboarding_email').notNull().default(true),

@@ -249,6 +249,12 @@ export default {
 			events: 'Kalender',
 			statementEmail: 'Monatsabrechnung per E-Mail',
 		},
+		chatLevel: { all: 'Alle Nachrichten', mentions: 'Nur Erwähnungen', off: 'Aus' },
+		choreLead: {
+			title: 'Putzplan-Erinnerung',
+			sameDay: 'Am Fälligkeitstag',
+			dayBefore: 'Am Vortag und am Tag',
+		},
 		prefHints: {
 			reminders: 'Erinnerung an offene Beträge',
 			inventory: 'Wenn etwas bald leer ist',

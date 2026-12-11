@@ -13,6 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { Section } from '@/components/wg/settings/Section';
+import {
+	CHAT_NOTIFY_LEVELS,
+	CHORE_REMINDER_LEAD_DAYS,
+} from '@/core/notifications/notification-preferences';
 import { NOTIFICATION_PREFERENCES, useNotificationSettings } from './use-notification-settings';
 
 const PUSH_HINT_ID = 'notification-push-hint';
@@ -72,6 +76,8 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		loadStatus,
 		setPushEnabled,
 		togglePreference,
+		setChatLevel,
+		setChoreLeadDays,
 		saveQuietHours,
 		sendTestNotification,
 	} = useNotificationSettings({ code, memberId });
@@ -163,33 +169,85 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 						</Field>
 
 						<div className="min-w-0 max-w-full">
-							{NOTIFICATION_PREFERENCES.map((pref, index) => (
-								<div key={pref.key}>
-									{index > 0 && <Separator />}
-									<Field
-										orientation="horizontal"
-										className="min-h-11 py-1 has-[>[data-slot=field-content]]:items-center"
-									>
-										<FieldContent>
-											<FieldTitle>{t(`prefs.${pref.name}`)}</FieldTitle>
-											{pref.hint && (
-												<FieldDescription id={`notification-pref-${pref.key}-hint`}>
-													{t(`prefHints.${pref.hint}`)}
-												</FieldDescription>
+							{NOTIFICATION_PREFERENCES.map((pref, index) => {
+								const { key } = pref;
+								return (
+									<div key={key}>
+										{index > 0 && <Separator />}
+										<Field
+											orientation="horizontal"
+											className="min-h-11 py-1 has-[>[data-slot=field-content]]:items-center"
+										>
+											<FieldContent>
+												<FieldTitle>{t(`prefs.${pref.name}`)}</FieldTitle>
+												{pref.hint && (
+													<FieldDescription id={`notification-pref-${key}-hint`}>
+														{t(`prefHints.${pref.hint}`)}
+													</FieldDescription>
+												)}
+											</FieldContent>
+											{key === 'chatLevel' ? (
+												<NativeSelect
+													value={status.notifyChatLevel}
+													disabled={notificationControlsDisabled}
+													onChange={(e) => {
+														const level = CHAT_NOTIFY_LEVELS.find(
+															(value) => value === e.target.value,
+														);
+														if (level) void setChatLevel(level);
+													}}
+													aria-label={t(`prefs.${pref.name}`)}
+													className="min-w-0 shrink-0"
+												>
+													{CHAT_NOTIFY_LEVELS.map((level) => (
+														<NativeSelectOption key={level} value={level}>
+															{t(`chatLevel.${level}`)}
+														</NativeSelectOption>
+													))}
+												</NativeSelect>
+											) : (
+												<Switch
+													checked={status[key]}
+													disabled={notificationControlsDisabled}
+													aria-label={t(`prefs.${pref.name}`)}
+													{...(pref.hint
+														? { 'aria-describedby': `notification-pref-${key}-hint` }
+														: {})}
+													onCheckedChange={() => void togglePreference(key)}
+												/>
 											)}
-										</FieldContent>
-										<Switch
-											checked={status[pref.key]}
-											disabled={notificationControlsDisabled}
-											aria-label={t(`prefs.${pref.name}`)}
-											{...(pref.hint
-												? { 'aria-describedby': `notification-pref-${pref.key}-hint` }
-												: {})}
-											onCheckedChange={() => void togglePreference(pref.key)}
-										/>
-									</Field>
-								</div>
-							))}
+										</Field>
+										{key === 'notifyChores' && status.notifyChores && (
+											<Field
+												orientation="horizontal"
+												className="min-h-11 py-1 has-[>[data-slot=field-content]]:items-center"
+											>
+												<FieldContent>
+													<FieldTitle>{t('choreLead.title')}</FieldTitle>
+												</FieldContent>
+												<NativeSelect
+													value={status.choreReminderLeadDays}
+													disabled={notificationControlsDisabled}
+													onChange={(e) => {
+														const days = CHORE_REMINDER_LEAD_DAYS.find(
+															(value) => value === Number(e.target.value),
+														);
+														if (days !== undefined) void setChoreLeadDays(days);
+													}}
+													aria-label={t('choreLead.title')}
+													className="min-w-0 shrink-0"
+												>
+													{CHORE_REMINDER_LEAD_DAYS.map((days) => (
+														<NativeSelectOption key={days} value={days}>
+															{t(days === 0 ? 'choreLead.sameDay' : 'choreLead.dayBefore')}
+														</NativeSelectOption>
+													))}
+												</NativeSelect>
+											</Field>
+										)}
+									</div>
+								);
+							})}
 						</div>
 
 						<div className="border-border grid min-w-0 max-w-full grid-cols-1 gap-2 border-t pt-2">
