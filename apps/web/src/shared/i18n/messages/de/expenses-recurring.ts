@@ -113,6 +113,7 @@ export default {
 			noMembers: 'Keine Mitglieder vorhanden.',
 			invalidShare:
 				'Mindestens ein Anteil ist ungültig. Gib einen gültigen Betrag ein oder lasse das Feld leer.',
+			invalidWeight: 'Gib für mindestens eine Person eine ganze Zahl von 1 bis 9 ein.',
 			splitsEmpty: 'Aufteilung leer — gib mindestens einen Betrag ein.',
 		},
 	},
@@ -121,6 +122,9 @@ export default {
 		modeLabel: 'Fixkosten-Aufteilung',
 		equal: 'Gleichmäßig',
 		manual: 'Manuell',
+		shares: 'Anteile',
+		weightLabel: 'Gewicht {name}, 1 bis 9',
+		weightHint: 'Gib jeder Person ein Gewicht von 1 bis 9. Leer lassen für keinen Anteil.',
 		shareLabel: 'Anteil {name} in Euro',
 		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'Die Anteile müssen zusammen den Gesamtbetrag ergeben.',

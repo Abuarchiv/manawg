@@ -6,27 +6,60 @@
  * of the expense.
  */
 
+import { SHARE_WEIGHT_MIN } from '@/features/expenses/share-weights';
+
 export interface DebtorShare {
 	debtorMemberId: string;
 	amountCents: number;
+	/** Weight of a "shares" split; kept on recurring templates so a new amount re-splits. */
+	shares?: number | undefined;
 }
 
 const MIN_AMOUNT_CENTS = 0;
+
+/**
+ * Splits `amountCents` in proportion to integer `weights` by largest remainder (Hamilton): each
+ * share starts at floor(amount * weight / total), the leftover cents go one each to the largest
+ * fractional remainders, ties in input order. Sums are exact and shares stay within one cent of
+ * their exact quota. Equal weights give the equal split.
+ */
+export function distributeCentsByWeights(
+	amountCents: number,
+	weights: readonly number[],
+): number[] {
+	if (!Number.isInteger(amountCents) || amountCents < MIN_AMOUNT_CENTS) {
+		throw new Error('amountCents must be a non-negative integer');
+	}
+	if (weights.length === 0) {
+		throw new Error('debtorIds must not be empty');
+	}
+	if (weights.some((weight) => !Number.isInteger(weight) || weight < SHARE_WEIGHT_MIN)) {
+		throw new Error('weights must be positive integers');
+	}
+	const total = weights.reduce((sum, weight) => sum + weight, 0);
+	const quotas = weights.map((weight, index) => ({
+		index,
+		cents: Math.floor((amountCents * weight) / total),
+		remainder: (amountCents * weight) % total,
+	}));
+	let leftover = amountCents - quotas.reduce((sum, quota) => sum + quota.cents, 0);
+	const byRemainder = [...quotas].sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+	for (const quota of byRemainder) {
+		if (leftover <= 0) break;
+		quota.cents += 1;
+		leftover -= 1;
+	}
+	return quotas.map((quota) => quota.cents);
+}
 
 export function distributeCentsEqually(
 	amountCents: number,
 	debtorIds: readonly string[],
 ): number[] {
-	if (!Number.isInteger(amountCents) || amountCents < MIN_AMOUNT_CENTS) {
-		throw new Error('amountCents must be a non-negative integer');
-	}
-	if (debtorIds.length === 0) {
-		throw new Error('debtorIds must not be empty');
-	}
-	const n = debtorIds.length;
-	const base = Math.floor(amountCents / n);
-	const remainder = amountCents - base * n;
-	return debtorIds.map((_, idx) => base + (idx < remainder ? 1 : 0));
+	return distributeCentsByWeights(
+		amountCents,
+		debtorIds.map(() => SHARE_WEIGHT_MIN),
+	);
 }
 
 /**
@@ -59,6 +92,53 @@ export function buildEqualSplits(
 	}));
 }
 
+export interface ShareWeight {
+	debtorMemberId: string;
+	shares: number;
+}
+
+/**
+ * A weighted split: `entries` rotated by `rotationOffset` (so the leftover cent cycles like in an
+ * equal split) and allocated by `distributeCentsByWeights`. Each result keeps its weight, which
+ * lets a recurring template re-split when its amount changes.
+ */
+export function buildShareSplits(
+	amountCents: number,
+	entries: readonly ShareWeight[],
+	rotationOffset = 0,
+): DebtorShare[] {
+	const rotated = rotateDebtors(entries, rotationOffset);
+	const cents = distributeCentsByWeights(
+		amountCents,
+		rotated.map((entry) => entry.shares),
+	);
+	return rotated.map((entry, idx) => ({
+		debtorMemberId: entry.debtorMemberId,
+		// biome-ignore lint/style/noNonNullAssertion: index is in bounds by construction
+		amountCents: cents[idx]!,
+		shares: entry.shares,
+	}));
+}
+
+/** The plain cent shares: expenses persist amounts only, the weights belong to recurring templates. */
+export function withoutShares(splits: readonly DebtorShare[]): DebtorShare[] {
+	return splits.map(({ debtorMemberId, amountCents }) => ({ debtorMemberId, amountCents }));
+}
+
+/** Re-splits a template's shares for a new amount; null when any share lacks its weight. */
+export function resplitByShares(
+	splits: readonly DebtorShare[],
+	amountCents: number,
+): DebtorShare[] | null {
+	if (splits.length === 0) return null;
+	const entries: ShareWeight[] = [];
+	for (const split of splits) {
+		if (split.shares === undefined) return null;
+		entries.push({ debtorMemberId: split.debtorMemberId, shares: split.shares });
+	}
+	return buildShareSplits(amountCents, entries);
+}
+
 /**
  * Server-side validation for a client-provided splits array.
  *
@@ -72,7 +152,10 @@ export function buildEqualSplits(
  */
 type SplitValidationResult =
 	| { ok: true; splits: DebtorShare[] }
-	| { ok: false; reason: 'empty' | 'duplicate_debtor' | 'sum_mismatch' | 'invalid_amount' };
+	| {
+			ok: false;
+			reason: 'empty' | 'duplicate_debtor' | 'sum_mismatch' | 'invalid_amount' | 'shares_mismatch';
+	  };
 
 export function validateSplits(
 	amountCents: number,
@@ -94,7 +177,29 @@ export function validateSplits(
 	}
 
 	if (sum !== amountCents) return { ok: false, reason: 'sum_mismatch' };
+	if (!sharesMatchAmounts(amountCents, splits)) return { ok: false, reason: 'shares_mismatch' };
 	return { ok: true, splits: splits.map((s) => ({ ...s })) };
+}
+
+/**
+ * Whether the weights of a weighted split agree with its cents: every share must carry a weight
+ * and sit on the floor or the ceiling of its exact quota, as `distributeCentsByWeights` allocates
+ * it. A template that stored cents and weights apart would show one split and book another.
+ */
+function sharesMatchAmounts(amountCents: number, splits: readonly DebtorShare[]): boolean {
+	if (splits.every((split) => split.shares === undefined)) return true;
+	const weights: number[] = [];
+	for (const { shares } of splits) {
+		if (shares === undefined || !Number.isInteger(shares) || shares < SHARE_WEIGHT_MIN)
+			return false;
+		weights.push(shares);
+	}
+	const total = weights.reduce((sum, weight) => sum + weight, 0);
+	return splits.every((split, index) => {
+		const exact = amountCents * (weights[index] ?? 0);
+		const floor = Math.floor(exact / total);
+		return split.amountCents === floor || (exact % total !== 0 && split.amountCents === floor + 1);
+	});
 }
 
 /**
@@ -111,6 +216,7 @@ export function splitValidationErrorCode(
 			return 'splits_sum_mismatch';
 		case 'empty':
 		case 'invalid_amount':
+		case 'shares_mismatch':
 			return 'splits_invalid';
 	}
 }

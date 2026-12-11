@@ -5,6 +5,7 @@ const {
 	buildSplitsFromForm,
 	equalSplitParticipants,
 	isUnreadableShare,
+	parseShareWeight,
 	remainderCandidates,
 	settledSharesChangedByEdit,
 } = await import('./expense-split-input');
@@ -280,4 +281,59 @@ test('isUnreadableShare flags only filled shares that cannot be read', () => {
 	assert.equal(isUnreadableShare('5,00', 'de'), false);
 	assert.equal(isUnreadableShare('abc', 'de'), true);
 	assert.equal(isUnreadableShare('-1', 'de'), true);
+});
+
+test('a split by shares allocates by weight, skips empty members and rotates ties', () => {
+	const input = {
+		splitMode: 'shares' as const,
+		members,
+		manualSplits: { a: '2', b: '1', c: '' },
+		amountCents: 1000,
+		rotationOffset: 0,
+	};
+	assert.deepEqual(buildSplitsFromForm(input), {
+		ok: true,
+		splits: [
+			{ debtorMemberId: 'a', amountCents: 667, shares: 2 },
+			{ debtorMemberId: 'b', amountCents: 333, shares: 1 },
+		],
+	});
+	// Equal weights give the same cents as an equal split with the same rotation.
+	const equalWeights = { a: '1', b: '1', c: '1' };
+	for (const rotationOffset of [0, 1, 2]) {
+		const byShares = buildSplitsFromForm({ ...input, manualSplits: equalWeights, rotationOffset });
+		const equal = buildSplitsFromForm({ ...input, splitMode: 'equal', rotationOffset });
+		assert.ok(byShares.ok && equal.ok);
+		assert.deepEqual(
+			byShares.ok &&
+				byShares.splits.map(({ debtorMemberId, amountCents }) => ({ debtorMemberId, amountCents })),
+			equal.ok && equal.splits,
+		);
+	}
+});
+
+test('a split by shares refuses unreadable or missing weights and ignores moved-out members', () => {
+	const base = { splitMode: 'shares' as const, members, amountCents: 1000, rotationOffset: 0 };
+	for (const bad of ['x', '10', '1.5', '-1']) {
+		assert.deepEqual(buildSplitsFromForm({ ...base, manualSplits: { a: bad, b: '1' } }), {
+			ok: false,
+			reason: 'invalid_weight',
+		});
+	}
+	assert.deepEqual(buildSplitsFromForm({ ...base, manualSplits: { a: '0', b: '' } }), {
+		ok: false,
+		reason: 'invalid_weight',
+	});
+	const withMovedOut = [...members, { id: 'd', active: false }];
+	const result = buildSplitsFromForm({
+		...base,
+		members: withMovedOut,
+		manualSplits: { a: '1', d: '5' },
+	});
+	assert.deepEqual(result, {
+		ok: true,
+		splits: [{ debtorMemberId: 'a', amountCents: 1000, shares: 1 }],
+	});
+	assert.equal(parseShareWeight(' 3 '), 3);
+	assert.equal(parseShareWeight(''), 0);
 });

@@ -52,3 +52,28 @@ test('a quarterly template advances once per quarter', () => {
 	assert.deepEqual(quarter('2026-01-01T00:00:00Z'), quarter('2026-03-01T00:00:00Z'));
 	assert.notDeepEqual(quarter('2026-01-01T00:00:00Z'), quarter('2026-04-01T00:00:00Z'));
 });
+
+test('a weighted template re-allocates from its weights each booking and always sums', () => {
+	const weighted = [
+		{ debtorMemberId: 'a', amountCents: 3334, shares: 1 },
+		{ debtorMemberId: 'b', amountCents: 3333, shares: 1 },
+		{ debtorMemberId: 'c', amountCents: 3333, shares: 1 },
+	];
+	const booked = (dueAt: string) =>
+		rotateRemainderCents(weighted, amount, new Date(dueAt), 1).map((split) => split.amountCents);
+	assert.deepEqual(booked('2026-01-01T00:00:00Z'), [3334, 3333, 3333]);
+	assert.deepEqual(booked('2026-02-01T00:00:00Z'), [3333, 3334, 3333]);
+
+	// An unequal split that happens to look like base / base + 1 must not be rotated away.
+	const uneven = [
+		{ debtorMemberId: 'a', amountCents: 1, shares: 1 },
+		{ debtorMemberId: 'b', amountCents: 2, shares: 2 },
+	];
+	for (const month of [0, 1, 2, 3]) {
+		const result = rotateRemainderCents(uneven, 3, new Date(Date.UTC(2026, month, 1)), 1);
+		assert.deepEqual(
+			result.map((split) => split.amountCents),
+			[1, 2],
+		);
+	}
+});

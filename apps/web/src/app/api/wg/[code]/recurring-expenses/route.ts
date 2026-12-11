@@ -20,7 +20,7 @@ import { MAX_SPLITS, RECURRING_INTERVAL_MAX_MONTHS } from '@/features/expenses/e
 import {
 	expenseAmountSchema,
 	expenseDescriptionSchema,
-	expenseSplitSchema,
+	recurringSplitSchema,
 } from '@/features/expenses/expense-schemas';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
 import { berlinNoonOf, serializeRecurringExpense } from '@/features/expenses/recurring-expenses';
@@ -65,7 +65,7 @@ const createRecurringSchema = z.object({
 	nextDueAt: recurringDueAtSchema,
 	/** Unclamped start day; later due dates keep its day-of-month. */
 	anchorAt: z.string().datetime({ offset: true }).optional(),
-	splits: z.array(expenseSplitSchema).min(1).max(MAX_SPLITS),
+	splits: z.array(recurringSplitSchema).min(1).max(MAX_SPLITS),
 });
 
 const advanceSchema = z.object({
@@ -79,7 +79,7 @@ const advanceSchema = z.object({
 	nextDueAt: z.string().datetime({ offset: true }).optional(),
 	expectedNextDueAt: z.string().datetime({ offset: true }).optional(),
 	expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
-	splits: z.array(expenseSplitSchema).min(1).max(MAX_SPLITS).optional(),
+	splits: z.array(recurringSplitSchema).min(1).max(MAX_SPLITS).optional(),
 	paused: z.boolean().optional(),
 });
 

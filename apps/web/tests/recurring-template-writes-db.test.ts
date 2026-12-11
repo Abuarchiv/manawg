@@ -176,6 +176,89 @@ test('an edit from a snapshot another member already changed is a conflict', {
 	assert.equal(same.status, 200);
 });
 
+test('an amount change alone re-splits a template that keeps share weights', {
+	skip,
+}, async () => {
+	const { editRecurringTemplate } = await writes();
+	const { wgId, id, caller } = await setup();
+	const [ben] = await q<{ id: string }>(
+		'INSERT INTO public.wg_members (wg_id, name) VALUES ($1, $2) RETURNING id',
+		[wgId, 'Ben'],
+	);
+	const anna = caller.member.memberId;
+	const benId = ben?.id ?? '';
+	await q(
+		'UPDATE public.recurring_expenses SET amount_cents = 1000, splits_json = $2 WHERE id = $1',
+		[
+			id,
+			JSON.stringify([
+				{ debtorMemberId: anna, amountCents: 667, shares: 2 },
+				{ debtorMemberId: benId, amountCents: 333, shares: 1 },
+			]),
+		],
+	);
+
+	const res = await editRecurringTemplate(caller, await load(id), { id, amountCents: 1100 });
+	assert.equal(res.status, 200);
+	const { parseRecurringSplits } = await import('../src/features/expenses/recurring-expenses.ts');
+	assert.deepEqual(parseRecurringSplits((await load(id)).splitsJson), [
+		{ debtorMemberId: anna, amountCents: 733, shares: 2 },
+		{ debtorMemberId: benId, amountCents: 367, shares: 1 },
+	]);
+});
+
+test('weights that disagree with the cents are refused; a weights-only stale edit conflicts', {
+	skip,
+}, async () => {
+	const { editRecurringTemplate } = await writes();
+	const { wgId, id, caller } = await setup();
+	const [ben] = await q<{ id: string }>(
+		'INSERT INTO public.wg_members (wg_id, name) VALUES ($1, $2) RETURNING id',
+		[wgId, 'Ben'],
+	);
+	const anna = caller.member.memberId;
+	const benId = ben?.id ?? '';
+	await q(
+		'UPDATE public.recurring_expenses SET amount_cents = 1000, splits_json = $2 WHERE id = $1',
+		[
+			id,
+			JSON.stringify([
+				{ debtorMemberId: anna, amountCents: 500 },
+				{ debtorMemberId: benId, amountCents: 500 },
+			]),
+		],
+	);
+	const template = await load(id);
+
+	const mismatch = await editRecurringTemplate(caller, template, {
+		id,
+		splits: [
+			{ debtorMemberId: anna, amountCents: 700, shares: 1 },
+			{ debtorMemberId: benId, amountCents: 300, shares: 1 },
+		],
+	});
+	assert.equal(mismatch.status, 400);
+
+	const staleWeightsOnly = await editRecurringTemplate(caller, template, {
+		id,
+		expectedUpdatedAt: new Date(template.updatedAt.getTime() - 1000).toISOString(),
+		splits: [
+			{ debtorMemberId: anna, amountCents: 500, shares: 1 },
+			{ debtorMemberId: benId, amountCents: 500, shares: 1 },
+		],
+	});
+	assert.equal(staleWeightsOnly.status, 409);
+});
+
+test('an amount change without weights still needs matching splits', {
+	skip,
+}, async () => {
+	const { editRecurringTemplate } = await writes();
+	const { id, caller } = await setup();
+	const res = await editRecurringTemplate(caller, await load(id), { id, amountCents: 900 });
+	assert.equal(res.status, 400);
+});
+
 test('deleting a template removes it once; a second delete is not found', {
 	skip,
 }, async () => {

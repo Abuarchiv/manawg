@@ -28,6 +28,7 @@ import {
 	DESCRIPTION_MAX_LENGTH,
 	RECURRING_INTERVAL_OPTIONS,
 } from '@/features/expenses/expense-constants';
+import { defaultShareWeights } from '@/features/expenses/expense-split-input';
 import type { MemberOption } from '@/features/expenses/expense-types';
 import {
 	buildRecurringSplits,
@@ -102,10 +103,14 @@ export function RecurringForm({
 	const nextDueAt = pickedNextDueAt ?? today;
 	const initialParticipants = initialEqualParticipants(initial, activeMembers);
 	const [splitMode, setSplitMode] = useState<SplitMode>(
-		initialParticipants === 'manual' ? 'manual' : 'equal',
+		initialParticipants === 'manual' || initialParticipants === 'shares'
+			? initialParticipants
+			: 'equal',
 	);
 	const [participantIds, setParticipantIds] = useState<string[] | null>(
-		initialParticipants === 'manual' ? null : initialParticipants,
+		initialParticipants === 'manual' || initialParticipants === 'shares'
+			? null
+			: initialParticipants,
 	);
 	const [manualSplits, setManualSplits] = useState<Record<string, string>>(
 		initialManualMap(initial, locale),
@@ -339,6 +344,12 @@ export function RecurringForm({
 					splitMode={splitMode}
 					totalCents={parsedAmountCents}
 					onSplitModeChange={(value) => {
+						// The per-member inputs hold weights in one mode and euro amounts in the other.
+						if (value === 'shares' && splitMode !== 'shares') {
+							setManualSplits(defaultShareWeights(activeMembers, participantIds));
+						} else if (value !== 'shares' && splitMode === 'shares') {
+							setManualSplits({});
+						}
 						setSplitMode(value);
 						setSplitError(null);
 					}}

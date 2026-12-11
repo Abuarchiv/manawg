@@ -12,6 +12,7 @@ import { buildOptimisticExpense } from '@/features/expenses/optimistic-expense';
 import { withQueuedOccurredAt } from '@/features/expenses/queued-occurred-at';
 import { rotateRemainderCents } from '@/features/expenses/recurring-split-rotation';
 import { isRecurringBookingQueued } from '@/features/expenses/recurring-template-plan';
+import { withoutShares } from '@/features/expenses/split-math';
 import { useMessage } from '@/shared/i18n/message';
 import type { ExpensePageContext } from './expense-page-context';
 import type { ExpenseCreateResponse } from './use-expense-submit';
@@ -116,11 +117,13 @@ export function useRecurringBooking(ctx: ExpensePageContext) {
 		notify.error(null);
 		// The same cent rotation as the automatic booking, so a manual booking of this due date
 		// charges the extra cent to the same person.
-		const bookedSplits = rotateRemainderCents(
-			template.splits,
-			template.amountCents,
-			new Date(template.nextDueAt),
-			template.intervalMonths,
+		const bookedSplits = withoutShares(
+			rotateRemainderCents(
+				template.splits,
+				template.amountCents,
+				new Date(template.nextDueAt),
+				template.intervalMonths,
+			),
 		);
 		const requestBody = {
 			description: template.description,

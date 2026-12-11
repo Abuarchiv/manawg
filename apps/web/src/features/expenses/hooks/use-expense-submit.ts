@@ -32,7 +32,7 @@ import {
 	sortExpensesNewestFirst,
 } from '@/features/expenses/optimistic-expense';
 import { buildQueuedExpenseAction } from '@/features/expenses/queued-expense-action';
-import type { DebtorShare } from '@/features/expenses/split-math';
+import { type DebtorShare, withoutShares } from '@/features/expenses/split-math';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 import type { ExpenseFormState, ExpensePageContext } from './expense-page-context';
@@ -179,7 +179,7 @@ export function useExpenseSubmit(
 				support.setValidationErrors({ splits: splitInputError(splitResult.reason) });
 				return;
 			}
-			splits = splitResult.splits;
+			splits = withoutShares(splitResult.splits);
 		}
 
 		if (submittingRef.current) return;

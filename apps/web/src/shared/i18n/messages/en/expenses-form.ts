@@ -55,6 +55,10 @@ export default {
 		equalAria: 'Split: equally',
 		manual: 'Manually',
 		manualAria: 'Split: manually',
+		shares: 'Shares',
+		sharesAria: 'Split: by shares',
+		weightAria: 'Weight of {name}, 1 to 9',
+		weightHint: 'Give each person a weight from 1 to 9. Leave empty for no share.',
 		lockedHint:
 			'Shares of members who have moved out stay unchanged; only active members take the rest.',
 		movedOut: '(moved out)',
@@ -203,6 +207,7 @@ export default {
 		split: {
 			invalidShare:
 				'At least one share is not valid. Enter a valid amount or leave the field empty.',
+			invalidWeight: 'Enter a whole number from 1 to 9 for at least one person.',
 			empty: 'The split is empty. Enter at least one amount.',
 			noMembers: 'Choose at least one person involved.',
 		},
