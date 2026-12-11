@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lt } from 'drizzle-orm';
 import { type NextRequest, NextResponse } from 'next/server';
 import { recordAuditEvent } from '@/core/audit';
 import { db, expenseSplits, expenses, recurringExpenses, wgMembers, wgs } from '@/core/db';
@@ -12,6 +12,7 @@ import {
 	addMonthsFromAnchor,
 	parseRecurringSplits,
 	type RecurringSplit,
+	recurringBookingBound,
 	recurringSplitsMatchAmount,
 } from '@/features/expenses/recurring-expenses';
 import { rotateRemainderCents } from '@/features/expenses/recurring-split-rotation';
@@ -182,7 +183,7 @@ async function recordAutoPause(template: DueRecurring): Promise<void> {
 	});
 }
 
-async function advanceTemplate(template: DueRecurring): Promise<TemplateAdvance> {
+async function advanceTemplate(template: DueRecurring, bound: Date): Promise<TemplateAdvance> {
 	const splits = parseRecurringSplits(template.splitsJson);
 	if (!recurringSplitsMatchAmount(splits, template.amountCents)) {
 		// Same starvation as an inactive member: take the broken template out of the run window.
@@ -208,7 +209,7 @@ async function advanceTemplate(template: DueRecurring): Promise<TemplateAdvance>
 	let shouldUpdateTemplate = false;
 	let failed = false;
 
-	while (dueAt <= now) {
+	while (dueAt < bound) {
 		const followingDueAt = addMonthsFromAnchor(dueAt, anchorDay, intervalMonths);
 		const expenseId = await createExpenseForDueAt(template, splits, dueAt);
 		if (expenseId === 'failed') {
@@ -287,6 +288,9 @@ export const GET = withCronLogging(
 
 async function advanceDueTemplates(): Promise<NextResponse> {
 	const now = new Date();
+	// Due dates sit at Berlin noon, after this run's 06:10 UTC start: a template is due on its
+	// Berlin day, not from its noon instant on.
+	const bound = recurringBookingBound(now);
 	const due = (await db
 		.select({
 			id: recurringExpenses.id,
@@ -304,7 +308,7 @@ async function advanceDueTemplates(): Promise<NextResponse> {
 		})
 		.from(recurringExpenses)
 		.innerJoin(wgs, eq(recurringExpenses.wgId, wgs.id))
-		.where(and(lte(recurringExpenses.nextDueAt, now), isNull(recurringExpenses.pausedAt)))
+		.where(and(lt(recurringExpenses.nextDueAt, bound), isNull(recurringExpenses.pausedAt)))
 		.orderBy(asc(recurringExpenses.nextDueAt), asc(recurringExpenses.id))
 		.limit(TEMPLATE_LIMIT)) as DueRecurring[];
 
@@ -312,7 +316,7 @@ async function advanceDueTemplates(): Promise<NextResponse> {
 
 	// allSettled, not all: one corrupt template (DB error, constraint
 	// violation) must not block advancing every other WG's templates.
-	const settled = await settleInBatches(due, advanceTemplate);
+	const settled = await settleInBatches(due, (template) => advanceTemplate(template, bound));
 	const created: CreatedAdvance[] = [];
 	let failedTemplates = 0;
 	for (const result of settled) {
