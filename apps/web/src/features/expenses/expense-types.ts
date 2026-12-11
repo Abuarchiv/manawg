@@ -42,10 +42,11 @@ export interface RecurringExpense {
 	anchorAt?: string;
 	/** Paused templates are neither booked by the cron nor captured manually (API: recurring_paused). */
 	pausedAt: string | null;
-	splits: ExpenseSplitShare[];
+	splits: RecurringSplit[];
 }
 
-export type RecurringSplit = ExpenseSplitShare;
+/** A template's share; `shares` is the weight of a "shares" split, absent otherwise. */
+export type RecurringSplit = ExpenseSplitShare & { shares?: number | undefined };
 
 export type RecurringFilter = 'active' | 'paused' | 'all';
 

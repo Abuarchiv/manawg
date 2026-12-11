@@ -7,6 +7,7 @@ export { addMonthsFromAnchor };
 const MAX_CATCH_UP_OCCURRENCES = 13;
 
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
+import { SHARE_WEIGHT_MAX, SHARE_WEIGHT_MIN } from '@/features/expenses/share-weights';
 import { validateSplits } from '@/features/expenses/split-math';
 
 interface RecurringExpenseInput {
@@ -25,6 +26,8 @@ interface RecurringCreationWindowInput {
 export interface RecurringSplit {
 	debtorMemberId: string;
 	amountCents: number;
+	/** Weight of a "shares" split; absent on equal and manual splits. */
+	shares?: number | undefined;
 }
 
 /** API shape of a template row: ISO timestamps and parsed splits. */
@@ -57,7 +60,17 @@ export function parseRecurringSplits(splitsJson: string): RecurringSplit[] {
 			) {
 				return [];
 			}
-			return [{ debtorMemberId: candidate.debtorMemberId, amountCents: candidate.amountCents }];
+			const { shares } = candidate;
+			const weight =
+				typeof shares === 'number' &&
+				Number.isInteger(shares) &&
+				shares >= SHARE_WEIGHT_MIN &&
+				shares <= SHARE_WEIGHT_MAX
+					? { shares }
+					: {};
+			return [
+				{ debtorMemberId: candidate.debtorMemberId, amountCents: candidate.amountCents, ...weight },
+			];
 		});
 	} catch {
 		return [];

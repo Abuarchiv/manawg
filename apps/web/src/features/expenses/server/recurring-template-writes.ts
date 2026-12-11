@@ -19,7 +19,11 @@ import {
 	advanceRecurringDue,
 	recordRecurringAdvanced,
 } from '@/features/expenses/server/recurring-booking';
-import { splitValidationErrorCode, validateSplits } from '@/features/expenses/split-math';
+import {
+	resplitByShares,
+	splitValidationErrorCode,
+	validateSplits,
+} from '@/features/expenses/split-math';
 
 type RecurringTemplate = typeof recurringExpenses.$inferSelect;
 type Split = { debtorMemberId: string; amountCents: number };
@@ -191,8 +195,12 @@ export async function editRecurringTemplate(
 	}
 	const paidByMemberId = edit.paidByMemberId ?? template.paidByMemberId;
 	const templateSplits = parseRecurringSplits(template.splitsJson);
-	const splits = edit.splits ?? templateSplits;
 	const amountCents = edit.amountCents ?? template.amountCents;
+	// A weighted template follows an amount change on its own; other splits must be resent.
+	const splits =
+		edit.splits ??
+		(amountCents === template.amountCents ? null : resplitByShares(templateSplits, amountCents)) ??
+		templateSplits;
 	const intervalMonths = edit.intervalMonths ?? template.intervalMonths;
 	const splitCheck = validateSplits(amountCents, splits);
 	if (!splitCheck.ok) return badRequest(splitValidationErrorCode(splitCheck.reason));
