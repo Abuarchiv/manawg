@@ -1,4 +1,5 @@
 import type { OfflineAction } from '@/core/offline/offline-queue';
+import type { SplitMode } from '@/features/expenses/expense-split-input';
 import type { DebtorShare } from '@/features/expenses/split-math';
 
 const byDebtor = (left: DebtorShare, right: DebtorShare) =>
@@ -18,17 +19,18 @@ function isQueuedSplit(split: unknown): split is DebtorShare {
 /**
  * Equal splits rotate the leftover cent between members, so a queued equal
  * split counts as the same when it covers the same debtors, sums to the
- * amount and differs by at most one cent per share.
+ * amount and differs by at most one cent per share. Manual and share-weighted
+ * splits must match exactly.
  */
 function queuedSplitsMatch(
 	queuedSplits: DebtorShare[],
 	currentSplits: DebtorShare[],
-	splitMode: 'equal' | 'manual',
+	splitMode: SplitMode,
 	amountCents: number,
 ): boolean {
 	const queued = [...queuedSplits].sort(byDebtor);
 	const current = [...currentSplits].sort(byDebtor);
-	if (splitMode === 'manual') return JSON.stringify(queued) === JSON.stringify(current);
+	if (splitMode !== 'equal') return JSON.stringify(queued) === JSON.stringify(current);
 	const amounts = queued.map((split) => split.amountCents);
 	return (
 		JSON.stringify(queued.map((split) => split.debtorMemberId)) ===
@@ -64,7 +66,7 @@ export function findQueuedRecurringTemplate({
 	paidByMemberId: string;
 	intervalMonths: number;
 	splits: DebtorShare[];
-	splitMode: 'equal' | 'manual';
+	splitMode: SplitMode;
 	/** Epoch ms of the due date an edited queued template was queued with. */
 	queuedNextDueAt: number | null;
 }): OfflineAction | undefined {
