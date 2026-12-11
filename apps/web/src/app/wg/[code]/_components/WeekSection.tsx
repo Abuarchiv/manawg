@@ -10,6 +10,7 @@ import { useText } from '@/components/wg/use-text';
 import type { WeekAgenda, WeekAgendaItem } from '@/composition/dashboard-insights';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { MS_PER_DAY } from '@/core/utils/time';
+import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -94,6 +95,11 @@ export function WeekSection({
 	const t = useTranslations('home.week');
 	const overdueVisible = agenda.overdue.slice(0, AGENDA_VISIBLE);
 	const upcomingVisible = agenda.upcoming.slice(0, AGENDA_VISIBLE);
+	// Event times follow the device zone on the calendar but the Berlin clock here, so a device
+	// elsewhere gets the same notice as on the calendar page.
+	const showsEventTimes = [...overdueVisible, ...upcomingVisible].some(
+		(item) => item.kind === 'event',
+	);
 	return (
 		<section aria-labelledby="week-heading" className="flex min-w-0 flex-col gap-2">
 			<div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -140,6 +146,8 @@ export function WeekSection({
 			{!choresLoaded && choresFailed && (
 				<p className="text-sm text-muted-foreground">{t('choresFailed')}</p>
 			)}
+
+			{showsEventTimes && <TimeZoneNotice />}
 
 			{agenda.overdue.length > 0 && (
 				<div className="flex min-w-0 flex-col gap-2">
