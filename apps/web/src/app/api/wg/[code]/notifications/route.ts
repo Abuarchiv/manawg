@@ -31,6 +31,11 @@ import {
 	dispatchNotification,
 	NoPushSubscriptionError,
 } from '@/core/notifications/notification-dispatch';
+import {
+	CHAT_NOTIFY_LEVELS,
+	chatLevelFromColumns,
+	chatLevelToColumns,
+} from '@/core/notifications/notification-preferences';
 import { checkRateLimit, notifTestLimiter, wgWriteLimiter } from '@/core/rate-limit';
 import {
 	pushAuthKeySchema,
@@ -59,8 +64,10 @@ const patchSchema = z.object({
 	notifyInventory: z.boolean().optional(),
 	notifyReminders: z.boolean().optional(),
 	notifyChat: z.boolean().optional(),
+	notifyChatLevel: z.enum(CHAT_NOTIFY_LEVELS).optional(),
 	notifyEvents: z.boolean().optional(),
 	notifyStatementEmail: z.boolean().optional(),
+	choreReminderLeadDays: z.union([z.literal(0), z.literal(1)]).optional(),
 	quietStartHour: z.number().int().min(0).max(23).nullable().optional(),
 	quietEndHour: z.number().int().min(0).max(23).nullable().optional(),
 });
@@ -95,8 +102,10 @@ export const GET = withWgRoute('notifications GET', async (req, { code }) => {
 			notifyInventory: true,
 			notifyReminders: true,
 			notifyChat: true,
+			notifyChatMentionsOnly: true,
 			notifyEvents: true,
 			notifyStatementEmail: true,
+			choreReminderLeadDays: true,
 			quietStartHour: true,
 			quietEndHour: true,
 		},
@@ -112,8 +121,10 @@ export const GET = withWgRoute('notifications GET', async (req, { code }) => {
 		notifyInventory: member.notifyInventory,
 		notifyReminders: member.notifyReminders,
 		notifyChat: member.notifyChat,
+		notifyChatLevel: chatLevelFromColumns(member),
 		notifyEvents: member.notifyEvents,
 		notifyStatementEmail: member.notifyStatementEmail,
+		choreReminderLeadDays: member.choreReminderLeadDays,
 		quietStartHour: member.quietStartHour,
 		quietEndHour: member.quietEndHour,
 		pushConfigured: !checkEnv(runtimeEnv()).degraded.some(
@@ -147,6 +158,15 @@ function settingsUpdate(data: z.infer<typeof patchSchema>): NotificationSettings
 	] as const) {
 		const value = data[field];
 		if (typeof value === 'boolean') update[field] = value;
+	}
+	// The level wins over the legacy on/off switch when a client sends both. A bare boolean keeps its
+	// old meaning (true = all messages, false = off), so a stored "mentions" level does not survive it.
+	if (data.notifyChatLevel) Object.assign(update, chatLevelToColumns(data.notifyChatLevel));
+	else if (typeof data.notifyChat === 'boolean') {
+		Object.assign(update, chatLevelToColumns(data.notifyChat ? 'all' : 'off'));
+	}
+	if (data.choreReminderLeadDays !== undefined) {
+		update.choreReminderLeadDays = data.choreReminderLeadDays;
 	}
 	if (data.quietStartHour !== undefined) update.quietStartHour = data.quietStartHour;
 	if (data.quietEndHour !== undefined) update.quietEndHour = data.quietEndHour;

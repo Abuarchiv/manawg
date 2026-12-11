@@ -9,6 +9,10 @@ import {
 import { wgLoadError } from '@/core/guards/load-errors';
 import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
+import type {
+	ChatNotifyLevel,
+	ChoreReminderLeadDays,
+} from '@/core/notifications/notification-preferences';
 import { isPushOptedOut } from '@/core/notifications/push-priming';
 import {
 	currentKeySubscription,
@@ -33,9 +37,10 @@ export interface NotificationStatus {
 	notifyReminders: boolean;
 	notifyShopping: boolean;
 	notifyInventory: boolean;
-	notifyChat: boolean;
+	notifyChatLevel: ChatNotifyLevel;
 	notifyEvents: boolean;
 	notifyStatementEmail: boolean;
+	choreReminderLeadDays: ChoreReminderLeadDays;
 	quietStartHour: number | null;
 	quietEndHour: number | null;
 	pushConfigured: boolean;
@@ -48,13 +53,13 @@ export type NotificationPreferenceKey =
 	| 'notifyReminders'
 	| 'notifyShopping'
 	| 'notifyInventory'
-	| 'notifyChat'
 	| 'notifyEvents'
 	| 'notifyStatementEmail';
 
 /** `name` picks the label in `settings.notifications.prefs`, `hint` the line in `prefHints`. */
 export const NOTIFICATION_PREFERENCES: ReadonlyArray<{
-	key: NotificationPreferenceKey;
+	/** `chatLevel` is a three-way select, every other key a switch. */
+	key: NotificationPreferenceKey | 'chatLevel';
 	name:
 		| 'announcements'
 		| 'chores'
@@ -73,7 +78,7 @@ export const NOTIFICATION_PREFERENCES: ReadonlyArray<{
 	{ key: 'notifyReminders', name: 'reminders', hint: 'reminders' },
 	{ key: 'notifyShopping', name: 'shopping' },
 	{ key: 'notifyInventory', name: 'inventory', hint: 'inventory' },
-	{ key: 'notifyChat', name: 'chat' },
+	{ key: 'chatLevel', name: 'chat' },
 	{ key: 'notifyEvents', name: 'events' },
 	{ key: 'notifyStatementEmail', name: 'statementEmail', hint: 'statementEmail' },
 ];
@@ -298,6 +303,17 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		await patchPreferences({ [key]: !status[key] }, status, t('errors.keyPreference'));
 	}
 
+	/** One-off choices (chat level, chore lead time) share the optimistic save of the switches. */
+	async function setChoice(body: Partial<NotificationStatus>): Promise<void> {
+		if (!status || pendingRef.current) return;
+		haptic('selection');
+		await patchPreferences(body, status, t('errors.keyPreference'));
+	}
+
+	const setChatLevel = (level: ChatNotifyLevel) => setChoice({ notifyChatLevel: level });
+	const setChoreLeadDays = (days: ChoreReminderLeadDays) =>
+		setChoice({ choreReminderLeadDays: days });
+
 	async function saveQuietHours(startHour: number | null, endHour: number | null): Promise<void> {
 		if (!status || pendingRef.current) return;
 		if (startHour !== null && startHour === endHour) {
@@ -376,6 +392,8 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		loadStatus,
 		setPushEnabled,
 		togglePreference,
+		setChatLevel,
+		setChoreLeadDays,
 		saveQuietHours,
 		sendTestNotification,
 	};

@@ -314,6 +314,8 @@ test.describe('settings pending switches', () => {
 			notifyShopping: true,
 			notifyInventory: true,
 			notifyChat: true,
+			notifyChatLevel: 'all',
+			choreReminderLeadDays: 0,
 			notifyEvents: true,
 			notifyStatementEmail: true,
 			quietStartHour: null,
