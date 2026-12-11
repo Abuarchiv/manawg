@@ -344,6 +344,13 @@
       "when": 1797012816511,
       "tag": "0048_notification_levels",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797012839884,
+      "tag": "0049_chore_schedule_notes_effort",
+      "breakpoints": true
     }
   ]
 }
