@@ -192,8 +192,7 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 				const registration = await navigator.serviceWorker.getRegistration();
 				if (!registration) return;
 				const sub = await currentKeySubscription(registration);
-				if (cancelled) return;
-				if (!sub) return;
+				if (cancelled || !sub) return;
 				subscription = sub;
 			} catch {
 				return;
