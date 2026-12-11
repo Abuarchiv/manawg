@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import pg from 'pg';
 
@@ -277,4 +278,59 @@ test('deleting a template removes it once; a second delete is not found', {
 		(await q('SELECT 1 FROM public.recurring_expenses WHERE id = $1', [other.id])).length,
 		1,
 	);
+});
+
+test('the 0047 backfill classifies by the latest pause event, not any auto pause nearby', {
+	skip,
+}, async () => {
+	const { wgId, id: autoOnly } = await setup();
+	const insertEvent = (templateId: string, eventType: string, at: Date) =>
+		q(
+			`INSERT INTO public.audit_events (wg_id, event_type, entity_type, entity_id, summary, created_at)
+			 VALUES ($1, $2, 'recurring_expense', $3, '', $4)`,
+			[wgId, eventType, templateId, at],
+		);
+	const clone = async () =>
+		(
+			await q<{ id: string }>(
+				`INSERT INTO public.recurring_expenses
+				   (wg_id, created_by_member_id, paid_by_member_id, description, amount_cents,
+				    interval_months, next_due_at, anchor_at, splits_json)
+				 SELECT wg_id, created_by_member_id, paid_by_member_id, description, amount_cents,
+				    interval_months, next_due_at, anchor_at, splits_json
+				 FROM public.recurring_expenses WHERE id = $1 RETURNING id`,
+				[autoOnly],
+			)
+		)[0]?.id ?? '';
+	const manualAfterAuto = await clone();
+	const manualOnly = await clone();
+	const t0 = new Date('2026-12-01T10:00:00.000Z');
+	const at = (seconds: number) => new Date(t0.getTime() + seconds * 1000);
+	// Cron pauses at t0; a member resumes and pauses again 20 s later: the pause stands as manual.
+	await insertEvent(autoOnly, 'recurring.auto_paused', at(0.5));
+	await insertEvent(manualAfterAuto, 'recurring.auto_paused', at(0.5));
+	await insertEvent(manualAfterAuto, 'recurring.resumed', at(10));
+	await insertEvent(manualAfterAuto, 'recurring.paused', at(20.5));
+	await insertEvent(manualOnly, 'recurring.paused', at(0.5));
+	await q('UPDATE public.recurring_expenses SET paused_at = $2 WHERE id = $1', [autoOnly, at(0)]);
+	await q('UPDATE public.recurring_expenses SET paused_at = $2 WHERE id = $1', [
+		manualAfterAuto,
+		at(20),
+	]);
+	await q('UPDATE public.recurring_expenses SET paused_at = $2 WHERE id = $1', [manualOnly, at(0)]);
+
+	const statements = readFileSync(
+		new URL('../drizzle/0047_recurring_paused_reason.sql', import.meta.url),
+		'utf8',
+	).split('--> statement-breakpoint');
+	await q(statements[1] ?? '');
+
+	const reasons = await q<{ id: string; paused_reason: string | null }>(
+		'SELECT id, paused_reason FROM public.recurring_expenses WHERE id = ANY($1)',
+		[[autoOnly, manualAfterAuto, manualOnly]],
+	);
+	const reasonOf = (id: string) => reasons.find((row) => row.id === id)?.paused_reason ?? null;
+	assert.equal(reasonOf(autoOnly), 'auto');
+	assert.equal(reasonOf(manualAfterAuto), null);
+	assert.equal(reasonOf(manualOnly), null);
 });
