@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { TransactionAbort } from '@/core/db/transaction-abort';
+import { nextBerlinDayStart, startOfBerlinDay } from '@/core/utils/berlin-day';
 import { withEnv } from '../../../../../tests/support/env';
 
 const templateId = '11111111-1111-4111-8111-111111111111';
@@ -113,7 +114,7 @@ let state = freshState(originalDueAt, 1, originalDueAt);
 
 const eq = (field: unknown, value: unknown): Predicate => ({ operator: 'eq', field, value });
 const and = (...conditions: Predicate[]): Predicate => ({ operator: 'and', conditions });
-const lte = (field: unknown, value: unknown): Predicate => ({ operator: 'lte', field, value });
+const lt = (field: unknown, value: unknown): Predicate => ({ operator: 'lt', field, value });
 const isNull = (field: unknown): Predicate => ({ operator: 'isNull', field });
 const inArray = (field: unknown, values: string[]): Predicate => ({
 	operator: 'inArray',
@@ -254,11 +255,9 @@ const db = {
 				return query;
 			},
 			where(predicate: Predicate) {
-				const dueCondition = predicate.conditions?.find(
-					(condition) => condition.operator === 'lte',
-				);
+				const dueCondition = predicate.conditions?.find((condition) => condition.operator === 'lt');
 				const due =
-					state.template.nextDueAt <= (dueCondition?.value as Date) &&
+					state.template.nextDueAt < (dueCondition?.value as Date) &&
 					state.template.pausedAt === null;
 				const rows = Promise.resolve(due ? [{ ...state.template }] : []);
 				return Object.assign(rows, { orderBy: () => ({ limit: () => rows }) });
@@ -355,12 +354,13 @@ mock.module('@/features/expenses/recurring-expenses', {
 			return next;
 		},
 		parseRecurringSplits: JSON.parse,
+		recurringBookingBound: (now: Date) => nextBerlinDayStart(startOfBerlinDay(now)),
 		recurringSplitsMatchAmount: (splits: { amountCents: number }[], amount: number) =>
 			splits.reduce((sum, split) => sum + split.amountCents, 0) === amount,
 	},
 });
 mock.module('drizzle-orm', {
-	namedExports: { and, asc: (column: unknown) => column, eq, inArray, isNull, lte },
+	namedExports: { and, asc: (column: unknown) => column, eq, inArray, isNull, lt },
 });
 
 const { GET } = await import('./route');
