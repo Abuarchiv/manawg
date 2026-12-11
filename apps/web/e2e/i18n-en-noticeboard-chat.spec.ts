@@ -265,11 +265,10 @@ test.describe('English noticeboard', () => {
 		);
 		await page.reload();
 		await expect(
-			page.getByText('The noticeboard could not be loaded: Try again in a moment.'),
+			page.getByText('The noticeboard could not be loaded. Try again in a moment.'),
 		).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Reload noticeboard' })).toBeVisible();
-		await expect(page.getByText('No posts loaded yet.')).toBeVisible();
-		await expect(page.getByText('Try again once the connection is back.')).toBeVisible();
+		await expect(page.getByText('No posts yet')).toHaveCount(0);
 		await expectNoGermanChrome(page);
 	});
 

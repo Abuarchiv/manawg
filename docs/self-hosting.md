@@ -40,7 +40,7 @@ to a free port and open Mailpit there.
 Compose pulls `ghcr.io/abuarchiv/manawg:<MANAWG_VERSION>` when that tag exists, `latest` by
 default. Otherwise it builds the image from your checkout, which takes about ten minutes; the
 message that it cannot pull the image is harmless then. To get only bug-fix releases, set
-`MANAWG_VERSION=0.2` (see [Updating](#updating)).
+`MANAWG_VERSION` to a minor tag such as `0.3` (see [Updating](#updating)).
 
 To check the whole instance, run `./docker/smoke.sh`. It needs `curl` and `jq` on the host and the
 default Mailpit setup. It signs up a test account, creates a WG, uploads a picture, calls the
@@ -303,7 +303,7 @@ Every setting is in `.env`, described in [`.env.example`](../.env.example). Afte
 | `SMTP_*` | yes | Outgoing mail for sign-in codes, invitations and statements; `SMTP_ADMIN_EMAIL` is the sender address and `SMTP_SENDER_NAME` its display name |
 | Secrets (`POSTGRES_PASSWORD` … `CRON_SECRET`) | yes | Created by `setup.sh`. `ANON_KEY` and `SERVICE_ROLE_KEY` are signed with `JWT_SECRET`; change all three together |
 | `LEGAL_URL`, `SUPPORT_EMAIL` | for public instances | Your legal pages and the address for error reports, see [Legal pages and support](#legal-pages-and-support) |
-| `MANAWG_VERSION` | no | Image tag to run: `latest` (default), a version such as `0.2.0`, or `0.2` for the bug-fix releases of 0.2. Compose pulls it when it exists and builds from the checkout otherwise |
+| `MANAWG_VERSION` | no | Image tag to run: `latest` (default), a version such as `0.3.1`, or a minor tag such as `0.3` for the bug-fix releases of that minor. Compose pulls it when it exists and builds from the checkout otherwise |
 | `MANAWG_IMAGE` | no | Image repository, default `ghcr.io/abuarchiv/manawg`; for a fork or a private registry |
 | `STORAGE_BUCKET` | no | Name of the image storage bucket, default `private-images`. Do not change it after the first start |
 | `GOOGLE_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_SECRET` | no | Google sign-in with your own OAuth client; redirect URI `<APP_URL>/auth/v1/callback`. Off by default, and the app then shows no Google buttons |
@@ -331,7 +331,7 @@ say when a self-hosted instance needs a manual step. Versions follow
 and a release such as 0.2.0 adds features and may need a manual step, which its notes explain. Watch the repository with *Custom → Releases* to get a mail for each one.
 
 Take a backup first (`./docker/backup.sh`). Then, with the published image, set `MANAWG_VERSION`
-in `.env` to the new version, or to `0.2` to follow the bug-fix releases of 0.2, and run:
+in `.env` to the new version, or to a minor tag such as `0.3` to follow that minor's bug-fix releases, and run:
 
 ```sh
 docker compose pull && docker compose up -d
@@ -340,7 +340,7 @@ docker compose pull && docker compose up -d
 If Compose builds the image from your checkout, check out the release tag and rebuild:
 
 ```sh
-git fetch --tags && git checkout v0.2.0
+git fetch --tags && git checkout v<version>   # for example v0.3.1
 docker compose up -d --build
 ```
 
@@ -621,6 +621,8 @@ Mail sent by the app itself (invitations, monthly statements, reminders):
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | An SMTP account instead of Resend; the same account as in Supabase Auth works. If `SMTP_HOST` is set, it wins over `RESEND_API_KEY`. `SMTP_PORT` defaults to `587` |
 | `STATEMENT_EMAIL_FROM` | Sender, e.g. `ManaWG <noreply@example.com>`. With Resend, a domain verified in your account; with SMTP, an address your provider accepts |
 
+Without SMTP or a usable Resend configuration and sender address, email invitations are hidden and `/api/health` reports `email` as degraded. Invitation links can still be shared.
+
 Optional:
 
 | Variable | Effect when set |
@@ -713,6 +715,7 @@ For the Docker setup. On Vercel, start with [Check the deployment](#7-check-the-
 | The build stops with exit code 137 | The machine ran out of memory. Add swap, or build on a larger machine |
 | No certificate for the domain | Check that the DNS record points at the server and TCP ports 80 and 443 are reachable, then read `docker compose logs gateway` |
 | No sign-in code arrives | `docker compose logs auth` shows the SMTP error. Check the `SMTP_*` settings and the sender in `SMTP_ADMIN_EMAIL`; locally, look in Mailpit |
+| The invite step offers no email invitation, and `/api/health` lists `email` under `degradedFeatures` | The app has no usable mail setup. Set `SMTP_*` (Docker: also `SMTP_ADMIN_EMAIL`) or `RESEND_API_KEY` with `STATEMENT_EMAIL_FROM`, then restart. Invitation links can still be shared meanwhile |
 | Reminders or welcome mails never arrive | `docker compose logs app` shows `[mail] ... reason:` lines with the failure (for example `smtp_EAUTH`). The rows in `mail_log` with status `failed` carry the same text in `error` |
 | Push notifications are not delivered | Look for `web push failed status:403` or `status:401` in `docker compose logs app`, then check the VAPID keys and `VAPID_SUBJECT` |
 | A port is already in use | Set `HTTP_PORT` (see [Quick start](#quick-start)), `MAILPIT_PORT` for Mailpit, or `HTTPS_PORT` (see [Public instance with a domain](#public-instance-with-a-domain)) |
@@ -727,5 +730,3 @@ Questions go to [Discussions](https://github.com/Abuarchiv/manawg/discussions), 
 starting with `[env]`. For a Docker instance, add the output of `docker compose ps -a` and the logs
 of the failing service (`docker compose logs <service>`). Remove secrets, connection strings and
 keys first, and never post them.
-
-Without SMTP or a usable Resend configuration and sender address, email invitations are hidden and `/api/health` reports `email` as degraded. Invitation links can still be shared.

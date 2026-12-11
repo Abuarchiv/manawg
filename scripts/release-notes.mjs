@@ -1,7 +1,8 @@
 // Release notes live in CHANGELOG.md. Without arguments this checks that every release section is
 // well formed, newest first, and that the newest one matches the version in package.json. With a
 // tag (`node scripts/release-notes.mjs v1.2.3`) it also checks the tag and prints that section,
-// which the release workflow publishes as the GitHub release text.
+// which the release workflow publishes as the GitHub release text. Every release from 0.3.1 on
+// has to carry a "### Self-hosting" statement, because the changelog promises one.
 import { readFileSync } from 'node:fs';
 
 const SECTION = /^## \[(\d+)\.(\d+)\.(\d+)\] - (\d{4}-\d{2}-\d{2})$/;
@@ -49,6 +50,15 @@ for (const release of releases) {
 		)
 	) {
 		fail(`The link for [${release.version}] at the end of CHANGELOG.md is missing.`);
+	}
+}
+
+for (const [i, release] of releases.entries()) {
+	const [major, minor, patch] = release.parts;
+	if (major === 0 && (minor < 3 || (minor === 3 && patch < 1))) continue;
+	const end = releases[i + 1]?.index ?? lines.length;
+	if (!lines.slice(release.index, end).includes('### Self-hosting')) {
+		fail(`The section for ${release.version} lacks a "### Self-hosting" statement.`);
 	}
 }
 

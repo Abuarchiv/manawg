@@ -55,7 +55,8 @@ entdeckt? Dann [eröffne bitte ein Issue](https://github.com/Abuarchiv/manawg/is
 
 ## Stand
 
-ManaWG ist in Version 0.2.x. Das erste öffentliche Release, 0.1.0, erschien am 5. November 2026, und
+ManaWG ist vor 1.0; die [Release-Seite](https://github.com/Abuarchiv/manawg/releases) zeigt die
+aktuelle Version. Das erste öffentliche Release, 0.1.0, erschien am 5. November 2026, und
 die gehostete Instanz auf [app.manawg.com](https://app.manawg.com) wird aus diesem Repository
 ausgeliefert; der ausgelieferte Commit und das Release stehen unter `/api/health`. Migrationen laufen beim Start, und das
 [CHANGELOG](CHANGELOG.md) sagt, wann ein Update einen Handgriff braucht.
@@ -75,8 +76,8 @@ docker compose up -d
 [localhost:8025](http://localhost:8025). Der Stack startet die App, PostgreSQL, die Anmeldung, den
 Bildspeicher, ein HTTPS-Gateway und den Mail-Fänger und lädt das Image des neuesten Releases.
 
-Zum Aktualisieren setzt du `MANAWG_VERSION` in `.env` auf das neue Release (oder auf `0.2`, um
-dessen Fehlerbehebungen zu folgen) und führst `docker compose pull && docker compose up -d` aus.
+Zum Aktualisieren setzt du `MANAWG_VERSION` in `.env` auf das neue Release (oder auf dessen Minor-Tag, etwa `0.3`
+für 0.3.x, um den Fehlerbehebungen dieser Linie zu folgen) und führst `docker compose pull && docker compose up -d` aus.
 Die [Anleitung zum Selbst-Hosten](docs/self-hosting.md) (Englisch) erklärt eine eigene Domain mit
 HTTPS, echten Mailversand, Google-Anmeldung, Backups und Wiederherstellung sowie den Betrieb auf
 Vercel und Supabase statt Docker.
@@ -149,12 +150,14 @@ erklären den Aufbau, alle Befehle, Tests und CI-Prüfungen.
 
 Fehlerberichte, Fixes, Übersetzungen und Doku sind willkommen. Lies vor deinem ersten Pull Request
 [CONTRIBUTING.md](CONTRIBUTING.md) und stimme den Ansatz in einem Issue ab, bevor du ein Feature
-baust. Issues mit dem Label
-[good first issue](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue) eignen sich
-gut für den Einstieg.
+baust. Gibt es Issues mit dem Label
+[good first issue](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue) oder
+[help wanted](https://github.com/Abuarchiv/manawg/labels/help%20wanted), eignen sie sich gut für
+den Einstieg; sind keine offen, frag in den Discussions.
 
-- Feature-Wünsche werden
-  [nach 👍-Stimmen sortiert](https://github.com/Abuarchiv/manawg/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc).
+- Feature-Wünsche: stimme mit 👍 für die
+  [offenen Wünsche](https://github.com/Abuarchiv/manawg/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc)
+  ab oder eröffne ein Issue, falls deiner fehlt.
 - Fragen und Ideen gehören in die [Discussions](https://github.com/Abuarchiv/manawg/discussions).
 - Sicherheitsprobleme meldest du vertraulich, wie in [SECURITY.md](SECURITY.md) beschrieben.
 - Nutzt ihr ManaWG in eurer WG? Erzählt es unter
@@ -165,4 +168,5 @@ Wenn dir ManaWG hilft, hilft ein Stern anderen WGs, es zu finden.
 ## Lizenz
 
 [Apache License 2.0](LICENSE). Komponenten Dritter und ihre Lizenzen stehen in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Die Lizenz gewährt keine Rechte am Namen ManaWG
+oder an seinem Logo.

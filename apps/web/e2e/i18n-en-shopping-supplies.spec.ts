@@ -305,7 +305,7 @@ test.describe('English shopping list', () => {
 		await page.reload();
 		await dismissOnboarding(page);
 		await expect(
-			page.getByText('Shopping list could not be loaded: Try again in a moment.'),
+			page.getByText('Shopping list could not be loaded. Try again in a moment.'),
 		).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Reload list' })).toBeVisible();
 		await expectNoGermanChrome(page);
@@ -464,7 +464,7 @@ test.describe('English supplies', () => {
 		await page.reload();
 		await dismissOnboarding(page);
 		await expect(
-			page.getByText('Supplies could not be loaded: Try again in a moment.'),
+			page.getByText('Supplies could not be loaded. Try again in a moment.'),
 		).toBeVisible();
 		await expect(page.getByText('Currently unavailable')).toBeAttached();
 		await expect(page.getByRole('button', { name: 'Reload supplies' })).toBeVisible();

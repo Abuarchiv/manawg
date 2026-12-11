@@ -9,9 +9,11 @@ const WG_TIME_ZONE = 'Europe/Berlin';
 /**
  * Times are shown and entered in the device's time zone, while repeats and reminders follow
  * Berlin time. A device elsewhere sees the difference named instead of finding it in a time.
+ * The dashboard list is formatted on the Berlin clock, so it names that instead.
  */
-export function TimeZoneNotice() {
-	const t = useTranslations('events.page');
+export function TimeZoneNotice({ scope = 'calendar' }: { scope?: 'calendar' | 'dashboard' }) {
+	const tCalendar = useTranslations('events.page');
+	const tDashboard = useTranslations('home.week');
 	const [zone, setZone] = useState<string | null>(null);
 	useEffect(() => {
 		try {
@@ -24,7 +26,11 @@ export function TimeZoneNotice() {
 	if (!zone) return null;
 	return (
 		<Alert>
-			<AlertDescription>{t('timeZoneNotice', { zone })}</AlertDescription>
+			<AlertDescription>
+				{scope === 'dashboard'
+					? tDashboard('timeZoneNotice', { zone })
+					: tCalendar('timeZoneNotice', { zone })}
+			</AlertDescription>
 		</Alert>
 	);
 }

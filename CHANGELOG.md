@@ -36,6 +36,11 @@ settled.
 - In Safari, keyboard focus no longer drops to the page background after you complete a chore
   with the keyboard and the Undo notification goes away. It now moves to the page's main content.
 
+### Self-hosting
+
+- No manual step. Pull the `0.3.1` image and restart; there are no new database migrations and
+  `compose.yaml` is unchanged.
+
 ## [0.3.0] - 2026-11-23
 
 ### Added
@@ -279,6 +284,7 @@ settled.
   with the bracket instead of a page that does not exist.
 - Screen readers announce the balances and expense tables of the monthly statement once each,
   instead of twice as regions with the same name.
+
 ### Self-hosting
 
 - No manual step. Pull the `0.1.1` image and restart; there are no new database migrations.
