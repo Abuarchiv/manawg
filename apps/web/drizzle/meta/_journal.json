@@ -330,6 +330,13 @@
       "when": 1795344916377,
       "tag": "0046_wg_change_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797010928238,
+      "tag": "0049_chore_schedule_notes_effort",
+      "breakpoints": true
     }
   ]
 }
