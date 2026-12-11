@@ -24,7 +24,8 @@ const state = {
 	// GET (dialog hint): the target's account columns, the caller's admin right, mail state.
 	account: { authUserId: 'auth-2' as string | null, notifyStatementEmail: true },
 	callerIsAdmin: false,
-	sentBefore: false,
+	// Status of an earlier move-out mail in the ledger, or null when there is none.
+	ledgerStatus: null as string | null,
 	confirmedEmail: 'mira@example.org' as string | null,
 	lookups: 0,
 };
@@ -40,14 +41,23 @@ const wgs = { id: 'id' };
 const pushSubscriptions = { memberId: 'memberId' };
 const mailLog = { id: 'id', dedupeKey: 'dedupeKey', status: 'status' };
 
-// GET reads the target row, then the mail ledger; both are answered by table.
+// GET reads the target row, then the mail ledger; both are answered by table. The ledger answers
+// the query's status condition, built by the `eq`/`ne` mocks below.
+function ledgerMatches(condition: unknown): boolean {
+	const status = state.ledgerStatus;
+	if (status === null) return false;
+	const parts = (Array.isArray(condition) ? condition : [condition]) as unknown[][];
+	return parts.every(([op, column, value]) =>
+		column !== 'status' ? true : op === 'eq' ? status === value : status !== value,
+	);
+}
 const db = {
 	select: () => ({
 		from: (table: unknown) => ({
-			where: () => ({
+			where: (condition: unknown) => ({
 				limit: async () =>
 					table === mailLog
-						? state.sentBefore
+						? ledgerMatches(condition)
 							? [{ id: 'log' }]
 							: []
 						: [{ ...state.target, ...state.account }],
@@ -159,7 +169,8 @@ mock.module('drizzle-orm', {
 	namedExports: {
 		and: (...p: unknown[]) => p,
 		count: () => 'count',
-		eq: (...p: unknown[]) => p,
+		eq: (...p: unknown[]) => ['eq', ...p],
+		ne: (...p: unknown[]) => ['ne', ...p],
 		isNull: (p: unknown) => p,
 	},
 });
@@ -187,7 +198,7 @@ function harness({
 	state.moveOutMails = [];
 	state.account = { authUserId: 'auth-2', notifyStatementEmail: true };
 	state.callerIsAdmin = false;
-	state.sentBefore = false;
+	state.ledgerStatus = null;
 	state.confirmedEmail = 'mira@example.org';
 	state.lookups = 0;
 	delete process.env.STATEMENT_EMAIL_ALLOWLIST;
@@ -302,6 +313,17 @@ test('the dialog promises the final mail only when the sender would really attem
 	assert.equal((await get()).finalMail, false, 'address outside the allowlist');
 	process.env.STATEMENT_EMAIL_ALLOWLIST = 'MIRA@example.org';
 	assert.equal((await get()).finalMail, true, 'allowlisted address');
+});
+
+test('the dialog promises no final mail once one was sent or is still being sent', async () => {
+	const { get, state } = harness({ actorRole: 'admin' });
+	state.callerIsAdmin = true;
+	state.ledgerStatus = 'sent';
+	assert.equal((await get()).finalMail, false, 'already sent');
+	state.ledgerStatus = 'sending';
+	assert.equal((await get()).finalMail, false, 'outcome unknown, the sender will not retry');
+	state.ledgerStatus = 'failed';
+	assert.equal((await get()).finalMail, true, 'a failed attempt is retried');
 });
 
 test('the dialog hint looks up no account for a caller who is neither the member nor an admin', async () => {

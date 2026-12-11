@@ -1,4 +1,4 @@
-import { and, count, eq, isNull } from 'drizzle-orm';
+import { and, count, eq, isNull, ne } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
@@ -71,7 +71,8 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
  * deliverability check as the sender (confirmed address, instance allowlist). Only the member
  * and the admin see the dialog, so the account lookup runs after that check and nobody else
  * learns about a flatmate's account or mail preference. A leaver who already got the one-off
- * mail (a second move-out) gets none.
+ * mail (a second move-out) gets none, and so does one whose earlier attempt has no recorded
+ * outcome yet: only a failed attempt is certain to be retried.
  */
 async function willSendMoveOutMail(
 	wgId: string,
@@ -89,7 +90,7 @@ async function willSendMoveOutMail(
 	const [sent] = await db
 		.select({ id: mailLog.id })
 		.from(mailLog)
-		.where(and(eq(mailLog.dedupeKey, `move-out:${target.id}`), eq(mailLog.status, 'sent')))
+		.where(and(eq(mailLog.dedupeKey, `move-out:${target.id}`), ne(mailLog.status, 'failed')))
 		.limit(1);
 	return !sent;
 }
