@@ -251,6 +251,7 @@ test('resuming a template auto-paused for a departed member books the occurrence
 	const { eq } = await import('drizzle-orm');
 	const [paused] = await db.select().from(recurringExpenses).where(eq(recurringExpenses.id, id));
 	assert.ok(paused?.pausedAt, 'the cron paused the template');
+	assert.equal(paused.pausedReason, 'auto');
 	const response = await editRecurringTemplate(
 		{ wgId, member: { memberId: anna, name: 'Anna' } },
 		paused,

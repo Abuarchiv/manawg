@@ -7,6 +7,7 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 // re-anchor the cadence, or a clamped 28.02. would replace the 31st as the anchor day.
 
 const schema = await import('../src/core/db/schema.ts');
+const { berlinNoonOf } = await import('../src/features/expenses/recurring-expenses.ts');
 const dialect = new PgDialect();
 
 const MEMBER = '11111111-1111-4111-8111-111111111111';
@@ -26,6 +27,7 @@ function template(overrides: Record<string, unknown> = {}) {
 		nextDueAt: dueAt,
 		anchorAt,
 		pausedAt: null,
+		pausedReason: null,
 		lastCreatedAt: null,
 		createdAt: anchorAt,
 		splitsJson: JSON.stringify([{ debtorMemberId: MEMBER, amountCents: 1000 }]),
@@ -141,8 +143,10 @@ test('a due date moved to another day re-anchors the cadence', async () => {
 	assert.equal(response.status, 200);
 	const [set] = state.sets;
 	assert.ok(set);
-	assert.equal((set.anchorAt as Date).getTime(), moved.getTime());
-	assert.equal((set.nextDueAt as Date).getTime(), moved.getTime());
+	// Stored at Berlin noon of the moved day.
+	const noon = berlinNoonOf(moved);
+	assert.equal((set.anchorAt as Date).getTime(), noon.getTime());
+	assert.equal((set.nextDueAt as Date).getTime(), noon.getTime());
 });
 
 test('pausing alone accepts departed members; editing finances does not', async () => {
@@ -288,7 +292,7 @@ test('pause, resume and edit each write their own audit entry and guard on the p
 
 test('resuming keeps a due date that was already due when the cron paused the template', async () => {
 	const nextDueAt = new Date('2026-07-01T10:00:00Z');
-	const resumeWith = async (pausedAt: string) => {
+	const resumeWith = async (pausedAt: string, pausedReason: string | null = 'auto') => {
 		mock.timers.enable({ apis: ['Date'], now: new Date('2026-07-03T10:00:00Z') });
 		state.sets = [];
 		try {
@@ -296,6 +300,7 @@ test('resuming keeps a due date that was already due when the cron paused the te
 				caller,
 				template({
 					pausedAt: new Date(pausedAt),
+					pausedReason,
 					nextDueAt,
 					anchorAt: new Date('2026-06-01T10:00:00Z'),
 				}) as never,
@@ -314,6 +319,8 @@ test('resuming keeps a due date that was already due when the cron paused the te
 	assert.equal(await resumeWith('2026-07-01T10:00:00Z'), '2026-07-01T10:00:00.000Z');
 	// Paused before the due date on purpose: the missed cycle is skipped.
 	assert.equal(await resumeWith('2026-06-20T10:00:00Z'), '2026-08-01T10:00:00.000Z');
+	// A member's pause after the due time is no auto-pause: the missed cycle is skipped too.
+	assert.equal(await resumeWith('2026-07-02T10:00:00Z', null), '2026-08-01T10:00:00.000Z');
 });
 
 test('resuming a month-end template steps from the anchor day, not the clamped due day', async () => {

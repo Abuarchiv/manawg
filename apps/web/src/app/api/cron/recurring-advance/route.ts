@@ -118,7 +118,7 @@ async function createExpenseForDueAt(
 			if (activeMembers.length !== memberIds.length) {
 				await tx
 					.update(recurringExpenses)
-					.set({ pausedAt: new Date() })
+					.set({ pausedAt: new Date(), pausedReason: 'auto' })
 					.where(
 						and(eq(recurringExpenses.id, template.id), eq(recurringExpenses.wgId, template.wgId)),
 					);
@@ -188,7 +188,7 @@ async function advanceTemplate(template: DueRecurring): Promise<TemplateAdvance>
 		// Same starvation as an inactive member: take the broken template out of the run window.
 		await db
 			.update(recurringExpenses)
-			.set({ pausedAt: new Date() })
+			.set({ pausedAt: new Date(), pausedReason: 'auto' })
 			.where(and(eq(recurringExpenses.id, template.id), eq(recurringExpenses.wgId, template.wgId)));
 		logApiError('[cron/recurring-advance] paused template with split sum mismatch', {
 			recurringExpenseId: template.id,

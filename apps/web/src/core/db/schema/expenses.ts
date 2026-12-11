@@ -167,6 +167,9 @@ export const recurringExpenses = pgTable(
 		anchorAt: timestamp('anchor_at', { withTimezone: true }).notNull(),
 		lastCreatedAt: timestamp('last_created_at', { withTimezone: true }),
 		pausedAt: timestamp('paused_at', { withTimezone: true }),
+		// 'auto' when the cron paused the template (moved-out member, broken split sum); null for
+		// a member's pause. Only an auto-paused template keeps its stale due date on resume.
+		pausedReason: text('paused_reason'),
 		splitsJson: text('splits_json').notNull(),
 		category: text('category').notNull().default('other'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
