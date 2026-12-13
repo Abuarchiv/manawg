@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Spinner } from '@/components/ui/spinner';
 import {
 	type CreatedInvite,
+	canShareNatively,
 	createInvite,
 	inviteShareMessage,
 	shareInvite,
@@ -43,6 +44,9 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 	const [attempt, setAttempt] = useState(0);
 	const [state, setState] = useState<ShareState>('idle');
 	const [sharing, setSharing] = useState(false);
+	const [shared, setShared] = useState(false);
+	// Unknown until mounted: the first paint offers WhatsApp, a share sheet replaces it after.
+	const [nativeShare, setNativeShare] = useState(false);
 	const timerRef = useRef<number | null>(null);
 	const sharingRef = useRef(false);
 	const sharedRef = useRef(false);
@@ -68,6 +72,8 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 			active = false;
 		};
 	}, [attempt]);
+
+	useEffect(() => setNativeShare(canShareNatively()), []);
 
 	useEffect(
 		() => () => {
@@ -100,6 +106,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 	/** Only a link that left the step counts: a cancelled share sheet or a failed copy sends nothing. */
 	function reportShared(method: ShareMethod): void {
 		sharedRef.current = true;
+		setShared(true);
 		posthog.capture('invite_step_shared', { method });
 	}
 
@@ -126,10 +133,11 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 		onSkip();
 	};
 
-	const whatsappHref = invite
-		? `https://wa.me/?text=${encodeURIComponent(render(inviteShareMessage(wgName, invite.url)))}`
-		: undefined;
+	const message = invite ? render(inviteShareMessage(wgName, invite.url)) : null;
+	const whatsappHref = message ? `https://wa.me/?text=${encodeURIComponent(message)}` : undefined;
 	const ready = invite !== null && !sharing;
+	// Before a share, sending is the main action; after one, going to the flat is.
+	const sendVariant = shared ? 'outline' : 'default';
 
 	const shareLabel = sharing
 		? t('sharing')
@@ -162,9 +170,9 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 						<Check aria-hidden />
 					</div>
 					<CardTitle className="max-w-full break-words">{t('live', { wgName })}</CardTitle>
-					<CardDescription>{t('validity', { days: INVITE_VALID_DAYS })}</CardDescription>
+					<CardDescription>{t('why')}</CardDescription>
 				</CardHeader>
-				<CardContent className="flex flex-col items-center gap-3 text-center">
+				<CardContent className="flex flex-col gap-3">
 					{loadError ? (
 						<div className="flex w-full flex-col gap-2">
 							<ErrorBox>{loadError}</ErrorBox>
@@ -173,78 +181,86 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 							</Button>
 						</div>
 					) : (
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => void onCopyLink()}
-							disabled={!ready}
-							aria-label={t('copyLink')}
-							className="h-auto min-h-12 w-full justify-between gap-3 text-left"
-						>
-							<span className="min-w-0 truncate text-sm">{invite?.url ?? t('creatingLink')}</span>
-							{invite ? (
-								state === 'linkCopied' ? (
-									<Check aria-hidden />
-								) : (
-									<Copy aria-hidden />
-								)
-							) : (
-								<Spinner aria-hidden />
+						<>
+							{message && (
+								<figure className="flex flex-col gap-1">
+									<figcaption className="text-muted-foreground text-xs">
+										{t('previewLabel')}
+									</figcaption>
+									<blockquote className="whitespace-pre-line rounded-lg border bg-muted/50 p-3 text-sm [overflow-wrap:anywhere]">
+										{message}
+									</blockquote>
+								</figure>
 							)}
-						</Button>
+							{nativeShare ? (
+								<Button
+									type="button"
+									variant={sendVariant}
+									size="lg"
+									onClick={() => void onShare()}
+									disabled={!ready}
+									aria-label={shareLabel}
+									aria-describedby={liveId}
+									className="min-h-12 w-full"
+								>
+									{state === 'shared' || state === 'copied' ? (
+										<Check data-icon="inline-start" aria-hidden />
+									) : state === 'failed' ? (
+										<AlertTriangle data-icon="inline-start" aria-hidden />
+									) : (
+										<Share2 data-icon="inline-start" aria-hidden />
+									)}
+									<span aria-hidden="true">{shareLabel}</span>
+								</Button>
+							) : (
+								<a
+									href={whatsappHref}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={tCommon('opensInNewTab', { label: t('whatsapp') })}
+									aria-disabled={!ready}
+									tabIndex={ready ? undefined : -1}
+									onClick={(event) => {
+										if (ready) reportShared('whatsapp');
+										else event.preventDefault();
+									}}
+									className={cn(
+										buttonVariants({ variant: sendVariant, size: 'lg' }),
+										'min-h-12 w-full',
+										!ready && 'pointer-events-none opacity-60',
+									)}
+								>
+									<MessageCircle data-icon="inline-start" aria-hidden />
+									{t('whatsapp')}
+								</a>
+							)}
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								onClick={() => void onCopyLink()}
+								disabled={!ready}
+								aria-label={t('copyLink')}
+								className="w-full justify-between gap-3 text-left text-muted-foreground"
+							>
+								<span className="min-w-0 truncate text-xs">{invite?.url ?? t('creatingLink')}</span>
+								{invite ? (
+									state === 'linkCopied' ? (
+										<Check aria-hidden />
+									) : (
+										<Copy aria-hidden />
+									)
+								) : (
+									<Spinner aria-hidden />
+								)}
+							</Button>
+						</>
 					)}
+					<p className="text-center text-muted-foreground text-xs">
+						{t('validity', { days: INVITE_VALID_DAYS })}
+					</p>
 					<div className="flex min-h-6 items-center justify-center">
 						{state === 'linkCopied' && <Badge variant="secondary">{t('linkCopied')}</Badge>}
-					</div>
-				</CardContent>
-			</Card>
-
-			<Card>
-				<CardHeader>
-					<CardTitle>{t('sendTitle')}</CardTitle>
-					<CardDescription>{t('sendBody')}</CardDescription>
-				</CardHeader>
-				<CardContent className="flex flex-col gap-2">
-					<Button
-						type="button"
-						variant="default"
-						size="lg"
-						onClick={() => void onShare()}
-						disabled={!ready}
-						aria-label={shareLabel}
-						aria-describedby={liveId}
-						className="min-h-12 w-full"
-					>
-						{state === 'shared' || state === 'copied' ? (
-							<Check data-icon="inline-start" aria-hidden />
-						) : state === 'failed' ? (
-							<AlertTriangle data-icon="inline-start" aria-hidden />
-						) : (
-							<Share2 data-icon="inline-start" aria-hidden />
-						)}
-						<span aria-hidden="true">{shareLabel}</span>
-					</Button>
-					<a
-						href={whatsappHref}
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label={tCommon('opensInNewTab', { label: t('whatsapp') })}
-						aria-disabled={!ready}
-						tabIndex={ready ? undefined : -1}
-						onClick={(event) => {
-							if (ready) reportShared('whatsapp');
-							else event.preventDefault();
-						}}
-						className={cn(
-							buttonVariants({ variant: 'outline', size: 'lg' }),
-							'min-h-12 w-full',
-							!ready && 'pointer-events-none opacity-60',
-						)}
-					>
-						<MessageCircle data-icon="inline-start" aria-hidden />
-						{t('whatsapp')}
-					</a>
-					<div className="flex min-h-6 items-center justify-center">
 						{state === 'failed' && (
 							<Badge variant="destructive" className="h-auto whitespace-normal text-center">
 								{t('failedBadge')}
@@ -254,16 +270,29 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 				</CardContent>
 			</Card>
 
-			<Button
-				type="button"
-				variant="outline"
-				onClick={onToFlat}
-				disabled={sharing}
-				className="w-full"
-			>
-				<ArrowRight data-icon="inline-start" aria-hidden />
-				{t('toFlat')}
-			</Button>
+			{shared ? (
+				<Button
+					type="button"
+					variant="default"
+					size="lg"
+					onClick={onToFlat}
+					disabled={sharing}
+					className="min-h-12 w-full"
+				>
+					<ArrowRight data-icon="inline-start" aria-hidden />
+					{t('toFlat')}
+				</Button>
+			) : (
+				<Button
+					type="button"
+					variant="ghost"
+					onClick={onToFlat}
+					disabled={sharing}
+					className="w-full"
+				>
+					{t('inviteLater')}
+				</Button>
+			)}
 		</div>
 	);
 }
