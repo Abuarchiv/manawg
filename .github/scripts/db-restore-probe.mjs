@@ -371,22 +371,11 @@ async function restoreProbe() {
 					encoding: 'utf8',
 					maxBuffer: 64 * 1024 * 1024,
 				});
-				logs =
-					logResult.status === 0
-						? `${logResult.stdout ?? ''}\n${logResult.stderr ?? ''}`
-						: '';
+				logs = logResult.status === 0 ? `${logResult.stdout ?? ''}\n${logResult.stderr ?? ''}` : '';
 			}
 			const probe = spawnSync(
 				'docker',
-				[
-					'exec',
-					containerName,
-					'pg_isready',
-					'-U',
-					'supabase_admin',
-					'-h',
-					'/var/run/postgresql',
-				],
+				['exec', containerName, 'pg_isready', '-U', 'supabase_admin', '-h', '/var/run/postgresql'],
 				{ stdio: 'ignore' },
 			);
 			if (isFinalPostgresReady(logs, probe.status)) {
