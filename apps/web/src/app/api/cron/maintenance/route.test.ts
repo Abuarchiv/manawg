@@ -67,7 +67,7 @@ mock.module('@/core/db/private-image-deletions', {
 });
 mock.module('@/core/mail/solo-invite', {
 	namedExports: {
-		sendSoloInviteMails: async () => {
+		sendSoloInviteReminders: async () => {
 			throw new Error('solo invite mails need the Auth service role');
 		},
 	},

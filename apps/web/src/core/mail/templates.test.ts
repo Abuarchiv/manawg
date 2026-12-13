@@ -12,9 +12,20 @@ const {
 	renderInvitationMail,
 	renderMoveOutMail,
 	renderReminderMail,
+	renderSoloInviteFollowUpMail,
 	renderSoloInviteMail,
 	renderWelcomeMail,
 } = await import('./templates');
+
+const followUp = (locale: 'de' | 'en' | 'es') =>
+	renderSoloInviteFollowUpMail({
+		wgName: 'Kastanienallee',
+		shareCode: 'KST48210',
+		inviteUrl: `${APP_ORIGIN}/invite/aB3_-xYz09aB3_-xYz09kQ`,
+		inviteDays: 14,
+		unsubscribeUrl: `${APP_ORIGIN}/api/email/unsubscribe?t=f`,
+		locale,
+	});
 
 // Touchpoints rules: one thought per mail, no exclamation mark, amounts in the text, button present.
 
@@ -44,6 +55,7 @@ const ALL = [
 		shareCode: 'KST48210',
 		unsubscribeUrl: `${APP_ORIGIN}/api/email/unsubscribe?t=z`,
 	}),
+	followUp('de'),
 ];
 
 test('no mail shouts: subjects and texts carry no exclamation mark', () => {
@@ -192,6 +204,7 @@ const ALL_EN = [
 		locale: 'en',
 	}),
 	renderAccountDeletedMail('en'),
+	followUp('en'),
 ];
 
 test('English mails set lang en-GB and carry no German chrome', () => {
@@ -413,4 +426,25 @@ test('move-out mail lists who the leaver owes and who owes them, per currency, i
 		locale: 'en',
 	});
 	assert.ok(settled.text.includes('You have no open balances'));
+});
+
+test('the last solo reminder shares the invite on WhatsApp and keeps the way into the app', () => {
+	const subjects = new Set<string>();
+	for (const locale of ['de', 'en', 'es'] as const) {
+		const mail = followUp(locale);
+		subjects.add(mail.subject);
+		const hrefs = [...mail.html.matchAll(/href="([^"]+)"/g)].map((match) =>
+			(match[1] ?? '').replaceAll('&amp;', '&'),
+		);
+		const whatsapp = hrefs.find((href) => href.startsWith('https://wa.me/?text='));
+		assert.ok(whatsapp, locale);
+		const message = new URL(whatsapp).searchParams.get('text') ?? '';
+		assert.ok(message.includes(`${APP_ORIGIN}/invite/aB3_-xYz09aB3_-xYz09kQ`), locale);
+		assert.ok(message.includes('Kastanienallee') && message.includes('14'), locale);
+		assert.ok(hrefs.includes(`${APP_ORIGIN}/wg/KST48210`), `${locale}: button into the app`);
+		assert.ok(hrefs.includes(`${APP_ORIGIN}/api/email/unsubscribe?t=f`), `${locale}: unsubscribe`);
+		assert.ok(mail.text.includes(whatsapp), `${locale}: WhatsApp link in the text body`);
+		assert.ok(mail.text.includes(`${APP_ORIGIN}/wg/KST48210`), `${locale}: app link in the text`);
+	}
+	assert.equal(subjects.size, 3, 'each language has its own subject');
 });

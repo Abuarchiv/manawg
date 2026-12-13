@@ -27,6 +27,25 @@ mock.module('@/core/auth/auth-user-emails', {
 		}),
 	},
 });
+type Invite = {
+	status: string;
+	invite?: { id: string; token: string; expiresAt: Date };
+	fresh?: boolean;
+};
+let invites: Record<string, Invite> = {};
+mock.module('@/core/db/wg-invites', {
+	namedExports: {
+		currentSoloInvite: async (wgId: string) => invites[wgId] ?? { status: 'not_solo' },
+	},
+});
+const audits: Record<string, unknown>[] = [];
+mock.module('@/core/audit', {
+	namedExports: {
+		recordAuditEvent: async (input: Record<string, unknown>) => {
+			audits.push(input);
+		},
+	},
+});
 const sent: SendMailInput[] = [];
 let results: SendMailResult[] = [];
 mock.module('./send-mail', {
@@ -39,7 +58,7 @@ mock.module('./send-mail', {
 });
 const { APP_ORIGIN } = await import('./brand-mail');
 const { unsubscribeUrl } = await import('./unsubscribe');
-const { sendSoloInviteMails } = await import('./solo-invite');
+const { sendSoloInviteMails, sendSoloInviteFollowUpMails } = await import('./solo-invite');
 
 function row(n: number, locale: string | null) {
 	return {
@@ -48,6 +67,7 @@ function row(n: number, locale: string | null) {
 		shareCode: `CODE${n}`,
 		memberId: `00000000-0000-4000-8000-00000000000${n}`,
 		authUserId: `user-${n}`,
+		memberName: `Admin ${n}`,
 		locale,
 	};
 }
@@ -88,4 +108,67 @@ test('a quota stop sends nothing more and counts the rest as deferred', async ()
 	const run = await sendSoloInviteMails();
 	assert.deepEqual(run, { candidates: 4, sent: 1, skipped: 0, failed: 0, deferred: 3 });
 	assert.equal(sent.length, 2, 'no mail is attempted after the provider asked to wait');
+});
+
+const inDays = (days: number) => new Date(Date.now() + days * 86_400_000 - 60_000);
+
+test('the last reminder carries a working invite link, its WhatsApp share and its own key', async () => {
+	candidates = [row(1, 'de'), row(2, 'en'), row(3, 'es')];
+	invites = {
+		'wg-1': {
+			status: 'ok',
+			invite: { id: 'i1', token: 'tok1', expiresAt: inDays(14) },
+			fresh: true,
+		},
+		'wg-2': {
+			status: 'ok',
+			invite: { id: 'i2', token: 'tok2', expiresAt: inDays(3) },
+			fresh: false,
+		},
+		// A flatmate joined between selection and sending: nothing to invite to.
+		'wg-3': { status: 'not_solo' },
+	};
+	sent.length = 0;
+	audits.length = 0;
+	results = [];
+	const run = await sendSoloInviteFollowUpMails();
+	assert.deepEqual(run, { candidates: 3, sent: 2, skipped: 1, failed: 0, deferred: 0 });
+	assert.deepEqual(
+		sent.map((input) => [input.kind, input.dedupeKey]),
+		[
+			['solo_invite_followup', 'solo_invite_followup:wg-1'],
+			['solo_invite_followup', 'solo_invite_followup:wg-2'],
+		],
+	);
+	for (const [index, input] of sent.entries()) {
+		const candidate = candidates[index] as ReturnType<typeof row>;
+		const inviteUrl = `${APP_ORIGIN}/invite/tok${index + 1}`;
+		const unsubscribe = unsubscribeUrl(candidate.memberId, 'onboarding');
+		assert.equal(input.unsubscribeUrl, unsubscribe);
+		const whatsapp = input.mail.html.match(/href="(https:\/\/wa\.me\/\?text=[^"]+)"/)?.[1];
+		assert.ok(whatsapp, 'WhatsApp button');
+		const message = new URL(whatsapp.replaceAll('&amp;', '&')).searchParams.get('text') ?? '';
+		assert.ok(message.includes(inviteUrl), 'the prefilled text carries the invite link');
+		assert.ok(message.includes(candidate.wgName));
+		for (const body of [input.mail.text, input.mail.html]) {
+			assert.ok(body.includes(inviteUrl), 'invite link');
+			assert.ok(body.includes(`${APP_ORIGIN}/wg/${candidate.shareCode}`), 'button into the app');
+			assert.ok(body.includes(unsubscribe), 'unsubscribe link');
+		}
+	}
+	assert.ok(sent[1]?.mail.text.includes('3'), 'a reused link promises the days it has left');
+	assert.deepEqual(
+		audits.map((audit) => [audit.wgId, audit.eventType, audit.metadata]),
+		[['wg-1', 'wg.invite_created', { inviteId: 'i1' }]],
+		'only a freshly created link is logged',
+	);
+});
+
+test('a WG at its invitation limit gets no last reminder without a link', async () => {
+	candidates = [row(1, 'de')];
+	invites = { 'wg-1': { status: 'limit_reached' } };
+	sent.length = 0;
+	const run = await sendSoloInviteFollowUpMails();
+	assert.deepEqual(run, { candidates: 1, sent: 0, skipped: 1, failed: 0, deferred: 0 });
+	assert.equal(sent.length, 0);
 });

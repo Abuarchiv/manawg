@@ -168,6 +168,48 @@ export function renderSoloInviteMail(input: {
 	});
 }
 
+/**
+ * Second and last nudge for a WG still alone after three days: one tap opens WhatsApp with the
+ * invite text and a working link, the link itself is there for other messengers, and the
+ * quieter button leads into the app.
+ */
+export function renderSoloInviteFollowUpMail(input: {
+	wgName: string;
+	shareCode: string;
+	inviteUrl: string;
+	/** Days the link has left, promised in the shared text. */
+	inviteDays: number;
+	unsubscribeUrl: string;
+	locale?: Locale;
+}): RenderedMail {
+	const locale = input.locale ?? DEFAULT_LOCALE;
+	const t = serverT(locale, 'mail');
+	const wg = { wgName: input.wgName };
+	const message = serverT(locale, 'shell')('inviteShare.text', {
+		wgName: input.wgName,
+		url: input.inviteUrl,
+		days: input.inviteDays,
+	});
+	return renderBrandMail({
+		locale,
+		subject: t('soloInviteFollowUp.subject', wg),
+		preheader: t('soloInviteFollowUp.preheader'),
+		eyebrow: t('soloInvite.eyebrow'),
+		title: t('soloInviteFollowUp.title', wg),
+		blocks: [
+			{ kind: 'paragraph', text: t('soloInviteFollowUp.body') },
+			{ kind: 'paragraph', text: t('soloInviteFollowUp.link', { url: input.inviteUrl }) },
+		],
+		button: {
+			label: t('soloInviteFollowUp.button'),
+			url: `https://wa.me/?text=${encodeURIComponent(message)}`,
+		},
+		secondaryButton: { label: t('soloInviteFollowUp.openFlat'), url: WG_PATH(input.shareCode) },
+		footerNote: t('soloInviteFollowUp.footer'),
+		footerLinks: [{ label: t('shell.unsubscribe'), url: input.unsubscribeUrl }],
+	});
+}
+
 /** Farewell mail, the last one an account receives. */
 export function renderAccountDeletedMail(locale: Locale = DEFAULT_LOCALE): RenderedMail {
 	const t = serverT(locale, 'mail');
