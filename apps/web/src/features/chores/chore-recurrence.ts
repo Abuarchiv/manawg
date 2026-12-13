@@ -14,11 +14,15 @@
  * calendar months so 12 monthly cycles land on the same calendar day each
  * year. Month-end is clamped (Jan 31 + 1 month → Feb 28/29, NOT March 3).
  *
+ * A `'fixed'` chore (weekday- or day-of-month-bound) never re-anchors: it steps from the
+ * previous due date, keeping its time of day, and skips whole intervals until the result lies
+ * after the completion. When the chore was done is otherwise ignored.
+ *
  * Both branches step on the Europe/Berlin calendar, so the wall-clock time
  * (and near midnight the weekday) does not shift across DST.
  */
 
-import type { ChoreRecurrenceType } from '@/core/db/schema';
+import type { ChoreRecurrenceType, ChoreScheduleMode } from '@/core/db/schema';
 import {
 	berlinDayKey,
 	berlinWallMinutes,
@@ -30,6 +34,8 @@ const MINUTES_PER_HOUR = 60;
 /** Berlin's spring-forward gap: wall times 02:00–02:59 do not exist that night. */
 const DST_GAP_START_MINUTES = 2 * MINUTES_PER_HOUR;
 const DST_GAP_END_MINUTES = 3 * MINUTES_PER_HOUR;
+/** Bounds the catch-up of a fixed chore that was left open for years (a daily one: ~27 years). */
+const MAX_FIXED_STEPS = 10_000;
 
 interface BerlinWallTime {
 	year: number;
@@ -106,6 +112,8 @@ export function isLateCompletion(prevDueAt: Date, completedAt: Date): boolean {
  *                       day-of-month stable across clamps (31.01 → 28.02 →
  *                       31.03). Omitted for a chore
  *                       that is not stored yet — prevDueAt is the anchor then.
+ * @param scheduleMode   `'floating'` (default) re-anchors a late completion on
+ *                       `completedAt`; `'fixed'` keeps the cadence (see above)
  */
 export function computeNextDueAt(
 	prevDueAt: Date,
@@ -113,12 +121,16 @@ export function computeNextDueAt(
 	completedAt: Date,
 	recurrenceType: ChoreRecurrenceType = 'days',
 	anchorAt?: Date,
+	scheduleMode: ChoreScheduleMode = 'floating',
 ): Date {
 	if (!Number.isFinite(interval) || interval <= 0) {
 		// One-shot / non-recurring chore: do not advance the cadence. The
 		// route still rotates the assignee, so we return the existing due
 		// date unchanged (acts as a no-op for the cadence stamp).
 		return new Date(prevDueAt.getTime());
+	}
+	if (scheduleMode === 'fixed') {
+		return computeFixedNextDueAt(prevDueAt, interval, completedAt, recurrenceType, anchorAt);
 	}
 	// A LATE completion (a later Berlin day) re-anchors the cycle on
 	// completedAt (documented behavior). Early and same-day completions keep
@@ -127,10 +139,20 @@ export function computeNextDueAt(
 	const base = late
 		? toBerlinWallTime(completedAt)
 		: restoreGapShiftedTime(toBerlinWallTime(prevDueAt), anchorAt);
+	// Keep the stored anchor so a month-end clamp (31.01 → 28.02) does not
+	// chain into a permanent day-of-month drift.
+	const anchorDay = toBerlinWallTime(late ? completedAt : (anchorAt ?? prevDueAt)).day;
+	return stepOnce(base, interval, recurrenceType, anchorDay);
+}
+
+/** One cadence step from `base`; months clamp to the month length but aim for `anchorDay`. */
+function stepOnce(
+	base: BerlinWallTime,
+	interval: number,
+	recurrenceType: ChoreRecurrenceType,
+	anchorDay: number,
+): Date {
 	if (recurrenceType === 'months') {
-		// Keep the stored anchor so a month-end clamp (31.01 → 28.02) does not
-		// chain into a permanent day-of-month drift.
-		const anchorDay = toBerlinWallTime(late ? completedAt : (anchorAt ?? prevDueAt)).day;
 		const target = new Date(Date.UTC(base.year, base.month + interval, 1));
 		const year = target.getUTCFullYear();
 		const month = target.getUTCMonth();
@@ -142,4 +164,26 @@ export function computeNextDueAt(
 		});
 	}
 	return fromBerlinWallTime({ ...base, day: base.day + interval });
+}
+
+/** Steps from the previous due date until the result is after `completedAt`; at least once. */
+function computeFixedNextDueAt(
+	prevDueAt: Date,
+	interval: number,
+	completedAt: Date,
+	recurrenceType: ChoreRecurrenceType,
+	anchorAt?: Date,
+): Date {
+	const anchorDay = toBerlinWallTime(anchorAt ?? prevDueAt).day;
+	let due = prevDueAt;
+	for (let step = 0; step < MAX_FIXED_STEPS; step += 1) {
+		due = stepOnce(
+			restoreGapShiftedTime(toBerlinWallTime(due), anchorAt),
+			interval,
+			recurrenceType,
+			anchorDay,
+		);
+		if (due.getTime() > completedAt.getTime()) break;
+	}
+	return due;
 }

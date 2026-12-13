@@ -19,9 +19,10 @@ import { SAFE_TAG_VALUES, safeErrorName } from './sentry-privacy';
  * and other context can contain provider responses, SQL, or request data.
  */
 export function captureException(err: unknown, context?: Record<string, unknown>): void {
-	captureSentryException(err, safeContext(context));
+	const tags = { ...safeContext(context), ...pushFailureTags(err) };
+	captureSentryException(err, tags);
 	try {
-		console.error('[error]', describeThrown(err), safeContext(context));
+		console.error('[error]', describeThrown(err), tags);
 	} catch {
 		// Logging must never break the caller.
 	}
@@ -36,12 +37,40 @@ export function captureException(err: unknown, context?: Record<string, unknown>
  * stack contents.
  */
 export function logApiError(label: string, ...errors: unknown[]): void {
-	logSentryApiError(errors.map(describeThrown));
+	logSentryApiError(
+		errors.map(describeThrown),
+		Object.assign({}, ...errors.map(pushFailureTags)) as Record<string, string>,
+	);
 	try {
 		console.error(sanitizeLabel(label), errors.map(describeThrown).join(' | '));
 	} catch {
 		// Logging must never break the caller.
 	}
+}
+
+/**
+ * The push service's answer behind a failed web-push send. The error message is redacted before
+ * it reaches Sentry, so the status (and Apple's machine reason) travel as allowlisted tags; the
+ * endpoint, headers and free-text body never do.
+ */
+function pushFailureTags(err: unknown): Record<string, string> {
+	if (!(err instanceof Error) || err.name !== 'WebPushError') return {};
+	const { statusCode, body } = err as { statusCode?: unknown; body?: unknown };
+	const tags: Record<string, string> = {};
+	if (typeof statusCode === 'number' && SAFE_TAG_VALUES.pushStatus?.has(String(statusCode))) {
+		tags.pushStatus = String(statusCode);
+	}
+	if (typeof body === 'string' && body.length <= 512) {
+		try {
+			const reason = (JSON.parse(body) as { reason?: unknown } | null)?.reason;
+			if (typeof reason === 'string' && SAFE_TAG_VALUES.pushReason?.has(reason)) {
+				tags.pushReason = reason;
+			}
+		} catch {
+			// A body that is not JSON carries no reason.
+		}
+	}
+	return tags;
 }
 
 function describeThrown(err: unknown): string {

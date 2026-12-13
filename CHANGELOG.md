@@ -8,6 +8,88 @@ settled.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
+### Added
+
+- Cleaning tasks can keep their weekday or day of the month (fixed schedule) instead of moving
+  with a late completion, carry a short note on what counts as done, and have an effort level
+  (1 to 3) that, together with how often a task comes round, weighs into who is next.
+- A round of a cleaning task can be skipped, for example during holidays, without faking a
+  completion. The task moves to its next date and the next person, and the activity log notes it.
+- Expenses and fixed costs can be split by shares (weights 1 to 9 per person, for example by room
+  size). Fixed costs keep the weights, so a changed amount is split again automatically.
+- Chat notifications can be set to all messages, mentions only or off, and chore reminders can
+  arrive the day before as well.
+- A member who moves out gets one final email with their open balances per person, if they have
+  an account and statement emails are on. The move-out dialog says so.
+- The property-free analytics event `first_chore_completed` counts the first completed task on a
+  plan.
+
+### Changed
+
+- The app runs on Node 24 LTS: Docker image, CI, devcontainer and `engines`. pnpm is 9.15.9.
+- Two property-free analytics events measure the start of the funnel: `signup_started` (the
+  sign-up form is shown, once per page session) and `first_shopping_item_added` (the first item on
+  a loaded shopping list). The cookieless, no-properties setup is unchanged.
+
+### Fixed
+
+- Fixed costs created or moved through the API or MCP with a local-midnight time are stored at
+  noon of their Berlin day, so the series no longer drifts off its day or skips a month.
+- Resuming a fixed cost that a member paused no longer books every month it was paused. Only an
+  automatic pause (a member moved out, or the split no longer adds up) keeps the due charge.
+- Failed web pushes report the push service status code in error reports.
+- Fixed costs are booked on their due day again. The daily run started before the stored time of
+  day, so a fixed cost due today was only booked the next morning.
+- Fix invitation sharing from solo lists and the welcome card on browsers that require a tap.
+- Hide email invitations when mail is unavailable and report the degraded email feature in health checks.
+- Turning push notifications on again after the server's VAPID key changed reused the old browser
+  subscription, and the push service rejected every notification. The app now renews a
+  subscription that was made with another key.
+- A failed load on the cleaning plan and the pinboard shows only the error with its retry button,
+  and load errors read as two sentences, in German, English and Spanish.
+- The "This week" list on the home page notes that its times follow Berlin time when the device is
+  in another time zone.
+
+### Self-hosting
+
+- Pull the new image and `compose.yaml` and restart. `setup` applies the migrations `0047`,
+  `0048` and `0049` on start (new columns with defaults only); take a backup first
+  (`./docker/backup.sh`). The image now uses Node 24; if you build it yourself, use Node 24 and
+  pnpm 9.15.9. Without SMTP or Resend, email invitations are hidden and `/api/health` lists
+  `email` under `degradedFeatures`.
+
+## [0.3.1] - 2026-11-26
+
+### Changed
+
+- Opening an invitation that has expired, been revoked or been used up now tells you to ask the
+  person who invited you for a new link, in German, English and Spanish, and still shows no flat or
+  inviter details. A connection or server problem while checking the invitation keeps offering
+  "Check again" instead of calling the link invalid.
+- The **Docker** workflow checks the new-password rule against the GoTrue image in `compose.yaml`
+  as its own step, "GoTrue password contract" (`./docker/smoke.sh password-contract`). It types
+  passwords below and at the minimum, with emoji, into the reset form and fails when the form and
+  GoTrue judge their length differently, or when GoTrue is not running.
+
+### Fixed
+
+- Discarding a new expense opened from a shortcut link could bring the empty form straight back
+  on a slow phone. It now stays closed.
+- After closing a new-expense form that a shortcut link opened (`?new=1`) by saving or by
+  discarding, the system Back button no longer opens the empty form again. It goes to the page
+  before the link. The same holds for links that prefill the form.
+- In Safari, keyboard focus no longer drops to the page background after you complete a chore
+  with the keyboard and the Undo notification goes away. It now moves to the page's main content.
+
+### Self-hosting
+
+- No manual step. Pull the `0.3.1` image and restart; there are no new database migrations and
+  `compose.yaml` is unchanged.
+
+## [0.3.0] - 2026-11-23
+
 ### Added
 
 - Settings → Profile → Help links the frequently asked questions on manawg.com first, in German
@@ -86,8 +168,11 @@ settled.
   `PREVIEW_GATE` set to `database`, its Preview gate is the Preview database migration check and
   the new `PRODUCTION_DEPLOY_HOOK` secret deploys a self-hosted instance; `PREVIEW_GATE=on` keeps
   the Vercel Preview gate. The workflow checks gate and hook before it migrates anything, and
-  still tags only after `/api/health` reports the new version. See the Releases section of
-  `docs/development.md`.
+  still tags only after `/api/health` reports the new version. A misconfigured `PREVIEW_GATE`
+  stops the release with an error that names the value it found. See the Releases section of
+  `docs/development.md`, which also has the checklist, backup and rollback plan for a
+  self-hosted release. `docs/database-recovery.md` explains how to restore the encrypted
+  nightly backup.
 - A page nobody has used for five minutes stops refreshing its lists, the chat and the unread
   count, even while it stays in front. The first click, key press or scroll refreshes it at once.
   A tab left open all day no longer sends thousands of requests to the server.
@@ -122,6 +207,9 @@ settled.
 - Moving focus with Tab in Safari no longer leaves the focused button or field hidden under the
   bottom bar when the smooth scroll to it stopped part way.
 
+- The new-password form counts characters the way Supabase Auth does, so an emoji counts as one
+  character. A password of four emoji is now rejected in the form with the minimum-length hint
+  instead of being sent and refused by the server.
 - After signing up, each step of creating or joining a flat ("Your flat", "Create a new flat",
   "Flat created") shows its own tab title and is announced to screen readers, instead of
   "Sign in". Reloading the "Flat created" step shows the invite link again instead of opening
@@ -159,6 +247,12 @@ settled.
   payment in the app.
 - Failed post-commit steps when adding a shopping item, failed chore reminder dispatches and failed
   receipt scans are now reported with their cause instead of being dropped.
+
+### Self-hosting
+
+- Docker setups pull the `0.3.0` image and the new `compose.yaml` (password breach check in
+  Supabase Auth) and restart; `setup` applies the migrations `0044`, `0045` and `0046` on start.
+  Take a backup first (`./docker/backup.sh`).
 
 ## [0.2.0] - 2026-11-09
 
@@ -237,6 +331,7 @@ settled.
   with the bracket instead of a page that does not exist.
 - Screen readers announce the balances and expense tables of the monthly statement once each,
   instead of twice as regions with the same name.
+
 ### Self-hosting
 
 - No manual step. Pull the `0.1.1` image and restart; there are no new database migrations.
@@ -265,6 +360,10 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0
+[0.3.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.3.1
+
+[0.3.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.1.0

@@ -298,12 +298,14 @@ test('recurring expense PATCH rejects an inactive payer', async () => {
 test('recurring expense creation requires the caller to bear a positive share', async () => {
 	let members = [{ id: PAYER_ID }];
 	let insertCount = 0;
+	let lastInsert: Record<string, unknown> = {};
 	const tx = {
 		select: () => ({ from: () => ({ where: async () => members }) }),
 		insert: () => ({
 			values: (value: Record<string, unknown>) => ({
 				returning: async () => {
 					insertCount += 1;
+					lastInsert = value;
 					return [
 						{
 							...value,
@@ -360,6 +362,26 @@ test('recurring expense creation requires the caller to bear a positive share', 
 	]);
 	assert.equal(includedCaller.status, 200);
 	assert.equal(insertCount, 1);
+
+	// An API client's Berlin midnight is the previous UTC day; the template is stored at Berlin
+	// noon of the intended day, or the cron's UTC-day stepping would drift off that day.
+	const berlinMidnight = new Date('2036-12-01T00:00:00+01:00');
+	const midnight = await collection.POST(
+		jsonRequest('POST', {
+			description: 'Miete',
+			amountCents: 1200,
+			paidByMemberId: PAYER_ID,
+			nextDueAt: berlinMidnight.toISOString(),
+			splits: [
+				{ debtorMemberId: PAYER_ID, amountCents: 1199 },
+				{ debtorMemberId: CALLER_ID, amountCents: 1 },
+			],
+		}) as never,
+		routeContext(),
+	);
+	assert.equal(midnight.status, 200);
+	assert.equal((lastInsert.nextDueAt as Date).toISOString(), '2036-12-01T11:00:00.000Z');
+	assert.equal((lastInsert.anchorAt as Date).toISOString(), '2036-12-01T11:00:00.000Z');
 });
 
 // Pausing a template after one of its participants left.

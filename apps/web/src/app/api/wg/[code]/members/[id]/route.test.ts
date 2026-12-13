@@ -20,6 +20,14 @@ const state = {
 	deletes: 0,
 	releasedChores: 0,
 	audits: [] as { eventType: string }[],
+	moveOutMails: [] as { wgId: string; memberId: string }[],
+	// GET (dialog hint): the target's account columns, the caller's admin right, mail state.
+	account: { authUserId: 'auth-2' as string | null, notifyStatementEmail: true },
+	callerIsAdmin: false,
+	// Status of an earlier move-out mail in the ledger, or null when there is none.
+	ledgerStatus: null as string | null,
+	confirmedEmail: 'mira@example.org' as string | null,
+	lookups: 0,
 };
 
 const wgMembers = {
@@ -31,6 +39,32 @@ const wgMembers = {
 };
 const wgs = { id: 'id' };
 const pushSubscriptions = { memberId: 'memberId' };
+const mailLog = { id: 'id', dedupeKey: 'dedupeKey', status: 'status' };
+
+// GET reads the target row, then the mail ledger; both are answered by table. The ledger answers
+// the query's status condition, built by the `eq`/`ne` mocks below.
+function ledgerMatches(condition: unknown): boolean {
+	const status = state.ledgerStatus;
+	if (status === null) return false;
+	const parts = (Array.isArray(condition) ? condition : [condition]) as unknown[][];
+	return parts.every(([op, column, value]) =>
+		column !== 'status' ? true : op === 'eq' ? status === value : status !== value,
+	);
+}
+const db = {
+	select: () => ({
+		from: (table: unknown) => ({
+			where: (condition: unknown) => ({
+				limit: async () =>
+					table === mailLog
+						? ledgerMatches(condition)
+							? [{ id: 'log' }]
+							: []
+						: [{ ...state.target, ...state.account }],
+			}),
+		}),
+	}),
+};
 
 const savepoint = {
 	update: () => ({
@@ -65,7 +99,7 @@ const tx = {
 mock.module('@/core/audit', {
 	namedExports: { recordAuditEvent: async (e: { eventType: string }) => state.audits.push(e) },
 });
-mock.module('@/core/db', { namedExports: { db: {}, pushSubscriptions, wgMembers, wgs } });
+mock.module('@/core/db', { namedExports: { db, mailLog, pushSubscriptions, wgMembers, wgs } });
 mock.module('@/core/db/account-deletion', {
 	namedExports: {
 		lockActiveAccountMember: async () => ({ id: actorId, role: state.actorRole }),
@@ -84,12 +118,15 @@ mock.module('@/core/db/member-names', {
 		releaseMemberName: async () => true,
 	},
 });
+mock.module('@/core/guards/admin', {
+	namedExports: { isWgAdmin: async () => state.callerIsAdmin },
+});
 mock.module('@/core/guards/api-auth', { namedExports: { UUID_PATTERN: /^[0-9a-f-]{36}$/i } });
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId },
+			wg: { id: wgId, name: 'Kastanienallee' },
 			member: { memberId: actorId, name: 'Ada' },
 			authUserId: 'auth-1',
 		}),
@@ -101,13 +138,30 @@ mock.module('@/core/infra/observability', {
 mock.module('@/core/rate-limit', {
 	namedExports: { checkRateLimit: async () => ({ success: true }), wgWriteLimiter: {} },
 });
-mock.module('@/features/expenses/debts', { namedExports: { computeBalances: () => [] } });
-mock.module('@/features/expenses/server/expense-ledger', {
-	namedExports: { loadExpensesWithSplits: async () => [] },
+mock.module('@/core/auth/auth-user-emails', {
+	namedExports: {
+		loadConfirmedEmails: async () => {
+			state.lookups += 1;
+			return {
+				emails: new Map(state.confirmedEmail ? [['auth-2', state.confirmedEmail]] : []),
+				locales: new Map(),
+				unresolved: new Set(),
+			};
+		},
+	},
+});
+mock.module('@/features/expenses/server/member-open-balances', {
+	namedExports: { loadMemberOpenBalances: async () => [] },
+});
+mock.module('@/features/expenses/server/move-out-mail', {
+	namedExports: {
+		sendMoveOutMail: async (input: { wgId: string; memberId: string }) => {
+			state.moveOutMails.push(input);
+		},
+	},
 });
 mock.module('@/features/expenses/server/expense-payments', {
 	namedExports: {
-		loadCompletedExpensePayments: async () => [],
 		withExpensePaymentLock: async (_id: string, fn: (tx: unknown) => unknown) => fn(tx),
 	},
 });
@@ -115,12 +169,13 @@ mock.module('drizzle-orm', {
 	namedExports: {
 		and: (...p: unknown[]) => p,
 		count: () => 'count',
-		eq: (...p: unknown[]) => p,
+		eq: (...p: unknown[]) => ['eq', ...p],
+		ne: (...p: unknown[]) => ['ne', ...p],
 		isNull: (p: unknown) => p,
 	},
 });
 
-const { PATCH } = await import('./route');
+const { GET, PATCH } = await import('./route');
 
 function harness({
 	actorRole = 'member',
@@ -140,6 +195,20 @@ function harness({
 	state.deletes = 0;
 	state.releasedChores = 0;
 	state.audits = [];
+	state.moveOutMails = [];
+	state.account = { authUserId: 'auth-2', notifyStatementEmail: true };
+	state.callerIsAdmin = false;
+	state.ledgerStatus = null;
+	state.confirmedEmail = 'mira@example.org';
+	state.lookups = 0;
+	delete process.env.STATEMENT_EMAIL_ALLOWLIST;
+	const get = async () =>
+		(await (
+			await GET(
+				new Request('https://example.invalid/x') as never,
+				{ params: Promise.resolve({ code: 'MTE8PZAT', id }) } as never,
+			)
+		).json()) as { finalMail: boolean };
 	const patch = (body: Record<string, unknown>) =>
 		PATCH(
 			new Request('https://example.invalid/x', {
@@ -148,7 +217,7 @@ function harness({
 			}) as never,
 			{ params: Promise.resolve({ code: 'MTE8PZAT', id }) } as never,
 		);
-	return { patch, state };
+	return { patch, get, state };
 }
 
 async function assertRefused(
@@ -188,6 +257,7 @@ test('an admin moves a member out, which drops push subscriptions and releases c
 	assert.equal(state.deletes, 1);
 	assert.equal(state.releasedChores, 1);
 	assert.equal(state.audits[0]?.eventType, 'member.deactivated');
+	assert.deepEqual(state.moveOutMails, [{ wgId, wgName: 'Kastanienallee', memberId: targetId }]);
 });
 
 test('a member renames themselves', async () => {
@@ -227,4 +297,37 @@ test('a moved-out member returns while the flat has room', async () => {
 	assert.equal(res.status, 200);
 	assert.equal(state.updates[0]?.deactivatedAt, null);
 	assert.equal(state.audits[0]?.eventType, 'member.reactivated');
+	assert.equal(state.moveOutMails.length, 0);
+});
+
+test('the dialog promises the final mail only when the sender would really attempt it', async () => {
+	const { get, state } = harness({ actorRole: 'admin' });
+	state.callerIsAdmin = true;
+	assert.equal((await get()).finalMail, true);
+
+	state.confirmedEmail = null;
+	assert.equal((await get()).finalMail, false, 'no confirmed address');
+
+	state.confirmedEmail = 'mira@example.org';
+	process.env.STATEMENT_EMAIL_ALLOWLIST = 'someone-else@example.org';
+	assert.equal((await get()).finalMail, false, 'address outside the allowlist');
+	process.env.STATEMENT_EMAIL_ALLOWLIST = 'MIRA@example.org';
+	assert.equal((await get()).finalMail, true, 'allowlisted address');
+});
+
+test('the dialog promises no final mail once one was sent or is still being sent', async () => {
+	const { get, state } = harness({ actorRole: 'admin' });
+	state.callerIsAdmin = true;
+	state.ledgerStatus = 'sent';
+	assert.equal((await get()).finalMail, false, 'already sent');
+	state.ledgerStatus = 'sending';
+	assert.equal((await get()).finalMail, false, 'outcome unknown, the sender will not retry');
+	state.ledgerStatus = 'failed';
+	assert.equal((await get()).finalMail, true, 'a failed attempt is retried');
+});
+
+test('the dialog hint looks up no account for a caller who is neither the member nor an admin', async () => {
+	const { get, state } = harness();
+	assert.equal((await get()).finalMail, false);
+	assert.equal(state.lookups, 0);
 });

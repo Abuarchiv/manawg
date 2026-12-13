@@ -195,6 +195,8 @@ export default {
 			'Open balances could not be loaded. {mode, select, leave {You can still leave.} other {You can still move out.}}',
 		none: 'No open balances.',
 		remain: 'Open balances remain after {mode, select, leave {leaving} other {moving out}}:',
+		finalMail:
+			'{mode, select, leave {You get a final overview of your open balances by email.} other {{name} gets a final overview of the open balances by email.}}',
 		balanceOwner: '{direction, select, owes {Owes {name}} other {{name} owes}}',
 		cancelLeaveLabel: 'Cancel leaving the flat',
 		confirmLeaveLabel: 'Leave the flat',

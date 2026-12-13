@@ -5,6 +5,7 @@ const {
 	buildSplitsFromForm,
 	equalSplitParticipants,
 	isUnreadableShare,
+	parseShareWeight,
 	remainderCandidates,
 	settledSharesChangedByEdit,
 } = await import('./expense-split-input');
@@ -280,4 +281,99 @@ test('isUnreadableShare flags only filled shares that cannot be read', () => {
 	assert.equal(isUnreadableShare('5,00', 'de'), false);
 	assert.equal(isUnreadableShare('abc', 'de'), true);
 	assert.equal(isUnreadableShare('-1', 'de'), true);
+});
+
+test('a split by shares allocates by weight, skips empty members and rotates ties', () => {
+	const input = {
+		splitMode: 'shares' as const,
+		members,
+		manualSplits: { a: '2', b: '1', c: '' },
+		amountCents: 1000,
+		rotationOffset: 0,
+	};
+	assert.deepEqual(buildSplitsFromForm(input), {
+		ok: true,
+		splits: [
+			{ debtorMemberId: 'a', amountCents: 667, shares: 2 },
+			{ debtorMemberId: 'b', amountCents: 333, shares: 1 },
+		],
+	});
+	// Equal weights give the same cents as an equal split with the same rotation.
+	const equalWeights = { a: '1', b: '1', c: '1' };
+	for (const rotationOffset of [0, 1, 2]) {
+		const byShares = buildSplitsFromForm({ ...input, manualSplits: equalWeights, rotationOffset });
+		const equal = buildSplitsFromForm({ ...input, splitMode: 'equal', rotationOffset });
+		assert.ok(byShares.ok && equal.ok);
+		assert.deepEqual(
+			byShares.ok &&
+				byShares.splits.map(({ debtorMemberId, amountCents }) => ({ debtorMemberId, amountCents })),
+			equal.ok && equal.splits,
+		);
+	}
+});
+
+test('a split by shares refuses unreadable or missing weights and ignores moved-out members', () => {
+	const base = { splitMode: 'shares' as const, members, amountCents: 1000, rotationOffset: 0 };
+	for (const bad of ['x', '10', '1.5', '-1']) {
+		assert.deepEqual(buildSplitsFromForm({ ...base, manualSplits: { a: bad, b: '1' } }), {
+			ok: false,
+			reason: 'invalid_weight',
+		});
+	}
+	assert.deepEqual(buildSplitsFromForm({ ...base, manualSplits: { a: '0', b: '' } }), {
+		ok: false,
+		reason: 'invalid_weight',
+	});
+	const withMovedOut = [...members, { id: 'd', active: false }];
+	const result = buildSplitsFromForm({
+		...base,
+		members: withMovedOut,
+		manualSplits: { a: '1', d: '5' },
+	});
+	assert.deepEqual(result, {
+		ok: true,
+		splits: [{ debtorMemberId: 'a', amountCents: 1000, shares: 1 }],
+	});
+	assert.equal(parseShareWeight(' 3 '), 3);
+	assert.equal(parseShareWeight(''), 0);
+});
+
+test('a queued recurring template keeps its shares when its draft is edited and re-saved', async () => {
+	const { buildQueueEditDraft } = await import('@/core/offline/drafts');
+	const { buildShareSplits, validateSplits } = await import('./split-math');
+	const queued = buildShareSplits(
+		3000,
+		[
+			{ debtorMemberId: 'a', shares: 2 },
+			{ debtorMemberId: 'b', shares: 1 },
+		],
+		0,
+	);
+	const draft = buildQueueEditDraft({
+		id: 'recurring:CODE:1:internet',
+		type: 'recurring.create',
+		payload: { description: 'Internet', amountCents: 3000, splits: queued },
+	} as never)?.draft;
+	assert.equal(draft?.splitMode, 'shares');
+	assert.deepEqual(draft?.manualSplits, { a: '2', b: '1' });
+
+	// Saving only the description resends the same split, the weights included.
+	for (const amountCents of [3000, 3001]) {
+		const result = buildSplitsFromForm({
+			splitMode: draft?.splitMode as 'shares',
+			members: [
+				{ id: 'a', active: true },
+				{ id: 'b', active: true },
+			],
+			manualSplits: draft?.manualSplits as Record<string, string>,
+			amountCents,
+			rotationOffset: 0,
+		});
+		assert.ok(result.ok);
+		assert.deepEqual(
+			result.splits.map((split) => split.shares),
+			[2, 1],
+		);
+		assert.equal(validateSplits(amountCents, result.splits).ok, true);
+	}
 });

@@ -40,10 +40,15 @@ export function captureSentryException(error: unknown, tags: Record<string, stri
 	}
 }
 
-export function logSentryApiError(errorTypes: string[]): void {
+/** `attributes` hold only allowlisted tag values (see `SAFE_TAG_VALUES`). */
+export function logSentryApiError(
+	errorTypes: string[],
+	attributes: Record<string, string> = {},
+): void {
 	try {
 		Sentry.logger.error('api_route_error', {
 			error_types: errorTypes.join(' | '),
+			...attributes,
 		});
 	} catch {
 		// Optional telemetry must never break the caller.

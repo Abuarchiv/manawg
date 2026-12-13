@@ -20,10 +20,13 @@ import { dueDayKey } from '@/features/chores/chore-due-date';
 import {
 	type ChoreEditChanges,
 	type ChoreEditResult,
+	choreEffort,
+	choreScheduleMode,
 	diffChoreEdit,
 	rebaseChoreEdit,
 } from '@/features/chores/chore-edit';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
+import { ChoreDetailFields } from '@/features/chores/components/ChoreDetailFields';
 import type { Chore, ChoreMember } from '@/features/chores/components/chore-types';
 import {
 	INTERVAL_PRESETS_DAYS,
@@ -64,7 +67,19 @@ function EditFields({
 	const [dueDay, setDueDay] = useState(dueDayKey(base.nextDueAt));
 	const [interval, setInterval] = useState(base.intervalDays);
 	const [recurrenceType, setRecurrenceType] = useState(base.recurrenceType);
-	const changes = diffChoreEdit(base, { title, assigned, dueDay, interval, recurrenceType });
+	const [scheduleMode, setScheduleMode] = useState(choreScheduleMode(base));
+	const [notes, setNotes] = useState(base.notes ?? '');
+	const [effort, setEffort] = useState(choreEffort(base));
+	const changes = diffChoreEdit(base, {
+		title,
+		assigned,
+		dueDay,
+		interval,
+		recurrenceType,
+		scheduleMode,
+		notes,
+		effort,
+	});
 	const canSave = Object.keys(changes).length > 0 && title.trim().length > 0 && !pending;
 
 	useEffect(() => {
@@ -75,15 +90,33 @@ function EditFields({
 			dueDay,
 			interval,
 			recurrenceType,
+			scheduleMode,
+			notes,
+			effort,
 		});
 		setTitle(next.title);
 		setAssigned(next.assigned);
 		setDueDay(next.dueDay);
 		setInterval(next.interval);
 		setRecurrenceType(next.recurrenceType);
+		setScheduleMode(next.scheduleMode);
+		setNotes(next.notes);
+		setEffort(next.effort);
 		setBase(chore);
 		setAwaitingRebase(false);
-	}, [awaitingRebase, base, chore, title, assigned, dueDay, interval, recurrenceType]);
+	}, [
+		awaitingRebase,
+		base,
+		chore,
+		title,
+		assigned,
+		dueDay,
+		interval,
+		recurrenceType,
+		scheduleMode,
+		notes,
+		effort,
+	]);
 
 	return (
 		<form
@@ -165,6 +198,16 @@ function EditFields({
 							))}
 						</ToggleGroup>
 					</Field>
+					<ChoreDetailFields
+						idPrefix={`chore-edit-${chore.id}`}
+						scheduleMode={scheduleMode}
+						onScheduleModeChange={setScheduleMode}
+						effort={effort}
+						onEffortChange={setEffort}
+						notes={notes}
+						onNotesChange={setNotes}
+						pending={pending}
+					/>
 				</FieldGroup>
 			</div>
 			{error && (

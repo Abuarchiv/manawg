@@ -197,6 +197,8 @@ export default {
 		none: 'No hay saldos pendientes.',
 		remain:
 			'Los saldos pendientes se mantienen {mode, select, leave {al salir} other {tras la salida}}:',
+		finalMail:
+			'{mode, select, leave {Recibes un resumen final de tus saldos abiertos por correo.} other {{name} recibe un resumen final de los saldos abiertos por correo.}}',
 		balanceOwner: '{direction, select, owes {Debe a {name}} other {{name} debe}}',
 		cancelLeaveLabel: 'Cancelar la salida del piso',
 		confirmLeaveLabel: 'Salir del piso',

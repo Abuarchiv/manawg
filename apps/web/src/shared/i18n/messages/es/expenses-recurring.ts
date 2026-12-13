@@ -117,6 +117,7 @@ export default {
 			noMembers: 'No hay miembros.',
 			invalidShare:
 				'Al menos una parte no es válida. Introduce un importe válido o deja el campo vacío.',
+			invalidWeight: 'Introduce un número entero del 1 al 9 para al menos una persona.',
 			splitsEmpty: 'El reparto está vacío. Introduce al menos un importe.',
 		},
 	},
@@ -125,6 +126,9 @@ export default {
 		modeLabel: 'Reparto de este gasto fijo',
 		equal: 'A partes iguales',
 		manual: 'Manual',
+		shares: 'Partes',
+		weightLabel: 'Peso de {name}, de 1 a 9',
+		weightHint: 'Da a cada persona un peso de 1 a 9. Déjalo vacío si no participa.',
 		shareLabel: 'Parte de {name} en euros',
 		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'Las partes deben sumar el importe total.',

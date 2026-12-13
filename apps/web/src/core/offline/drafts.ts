@@ -104,6 +104,9 @@ export function isEmptyModuleDraft(
 			title: '',
 			intervalDays: 7,
 			recurrenceType: 'days',
+			scheduleMode: 'floating',
+			notes: '',
+			effort: 1,
 			assignedMemberId: '',
 			firstDueDay: '',
 			queueEditId: null,
@@ -131,6 +134,23 @@ export function isEmptyModuleDraft(
 	);
 }
 
+/**
+ * The weight strings of a queued template saved as a split by shares (the form keeps weights in
+ * its per-member map); null unless every split carries an integer weight.
+ */
+function queuedShareWeights(rawSplits: unknown): Record<string, string> | null {
+	if (!Array.isArray(rawSplits) || rawSplits.length === 0) return null;
+	const weights: Record<string, string> = {};
+	for (const split of rawSplits) {
+		if (!split || typeof split !== 'object') return null;
+		const debtorMemberId = Reflect.get(split, 'debtorMemberId');
+		const shares = Reflect.get(split, 'shares');
+		if (typeof debtorMemberId !== 'string' || !Number.isInteger(shares)) return null;
+		weights[debtorMemberId] = String(shares);
+	}
+	return weights;
+}
+
 export function buildQueueEditDraft(
 	action: OfflineAction,
 	locale: Locale = DEFAULT_LOCALE,
@@ -149,6 +169,8 @@ export function buildQueueEditDraft(
 					.filter((split): split is [string, string] => Boolean(split)),
 			)
 		: null;
+
+	const shareWeights = action.type === 'recurring.create' ? queuedShareWeights(rawSplits) : null;
 
 	switch (action.type) {
 		case 'shopping.create':
@@ -206,6 +228,10 @@ export function buildQueueEditDraft(
 					recurrenceType: action.payload.recurrenceType === 'months' ? 'months' : 'days',
 					intervalDays:
 						typeof action.payload.intervalDays === 'number' ? action.payload.intervalDays : 7,
+					scheduleMode: action.payload.scheduleMode === 'fixed' ? 'fixed' : 'floating',
+					notes: typeof action.payload.notes === 'string' ? action.payload.notes : '',
+					effort:
+						action.payload.effort === 2 || action.payload.effort === 3 ? action.payload.effort : 1,
 					assignedMemberId:
 						typeof action.payload.assignedMemberId === 'string'
 							? action.payload.assignedMemberId
@@ -239,7 +265,11 @@ export function buildQueueEditDraft(
 					...(action.type === 'expense.create' && typeof action.payload.occurredAt === 'string'
 						? { occurredOn: isoToInputDate(action.payload.occurredAt) }
 						: {}),
-					splitMode: manualSplits && Object.keys(manualSplits).length > 0 ? 'manual' : 'equal',
+					splitMode: shareWeights
+						? 'shares'
+						: manualSplits && Object.keys(manualSplits).length > 0
+							? 'manual'
+							: 'equal',
 					recurringIntervalMonths:
 						typeof action.payload.intervalMonths === 'number'
 							? action.payload.intervalMonths
@@ -259,7 +289,11 @@ export function buildQueueEditDraft(
 										: undefined,
 							}
 						: {}),
-					...(manualSplits && Object.keys(manualSplits).length > 0 ? { manualSplits } : {}),
+					...(shareWeights
+						? { manualSplits: shareWeights }
+						: manualSplits && Object.keys(manualSplits).length > 0
+							? { manualSplits }
+							: {}),
 				},
 			};
 		case 'chore.complete':

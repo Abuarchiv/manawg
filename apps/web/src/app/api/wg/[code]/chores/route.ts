@@ -20,12 +20,16 @@ import { MS_PER_DAY } from '@/core/utils/time';
 import { isRecurringAnchorAllowed } from '@/core/validators/recurring-due-date';
 import { computeOpenGapsByMember } from '@/features/chores/chore-fairness';
 import {
+	CHORE_EFFORT_MAX,
+	CHORE_EFFORT_MIN,
 	CHORE_INTERVAL_MAX_DAYS,
 	CHORE_INTERVAL_MAX_MONTHS,
 	CHORE_INTERVAL_MIN,
+	CHORE_SCHEDULE_MODES,
 	CHORE_TITLE_MAX,
 	CHORE_TITLE_MIN,
 } from '@/features/chores/chore-limits';
+import { choreNotesSchema } from '@/features/chores/chore-notes';
 import { computeNextDueAt } from '@/features/chores/chore-recurrence';
 import { choreDueAtSchema } from '@/features/chores/server/chore-due-at-schema';
 
@@ -48,6 +52,13 @@ const createChoreSchema = z
 			.enum([...CHORE_RECURRENCE_TYPES])
 			.optional()
 			.default('days'),
+		// z.enum requires a mutable tuple; spread the readonly schema constant.
+		scheduleMode: z
+			.enum([...CHORE_SCHEDULE_MODES])
+			.optional()
+			.default('floating'),
+		notes: choreNotesSchema.optional(),
+		effort: z.number().int().min(CHORE_EFFORT_MIN).max(CHORE_EFFORT_MAX).optional().default(1),
 		assignedMemberId: z.string().uuid().optional().nullable(),
 		nextDueAt: choreDueAtSchema.optional(),
 		/** Unclamped cadence start of a chore queued offline; sent with its fixed first due date. */
@@ -154,6 +165,7 @@ export const POST = withWgRoute('chores POST', async (req, { code }) => {
 			title: 'title_invalid',
 			intervalDays: 'interval_invalid',
 			recurrenceType: 'recurrence_type_invalid',
+			notes: 'notes_invalid',
 			assignedMemberId: 'member_id_invalid',
 			nextDueAt: 'due_date_invalid',
 			anchorAt: 'due_date_invalid',
@@ -165,6 +177,9 @@ export const POST = withWgRoute('chores POST', async (req, { code }) => {
 		title,
 		intervalDays,
 		recurrenceType,
+		scheduleMode,
+		notes = null,
+		effort,
 		assignedMemberId = null,
 		nextDueAt: nextDueAtStr,
 		anchorAt: anchorAtStr,
@@ -222,6 +237,9 @@ export const POST = withWgRoute('chores POST', async (req, { code }) => {
 						title,
 						intervalDays,
 						recurrenceType,
+						scheduleMode,
+						notes,
+						effort,
 						assignedMemberId,
 						nextDueAt,
 						anchorAt,
@@ -256,6 +274,7 @@ export const POST = withWgRoute('chores POST', async (req, { code }) => {
 			title: chore.title,
 			intervalDays: chore.intervalDays,
 			recurrenceType: chore.recurrenceType,
+			scheduleMode: chore.scheduleMode,
 			assignedMemberId: chore.assignedMemberId,
 			nextDueAt: chore.nextDueAt,
 		},

@@ -2,7 +2,7 @@ import { and, eq, type SQL, sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import type { ChoreRecurrenceType } from '@/core/db';
+import type { ChoreRecurrenceType, ChoreScheduleMode } from '@/core/db';
 import { CHORE_RECURRENCE_TYPES, chores, db } from '@/core/db';
 import { lockActiveMember } from '@/core/db/member-departure';
 import { rowHoldsPatch } from '@/core/db/row-holds-patch';
@@ -23,12 +23,16 @@ import { dispatchNotificationSafely } from '@/core/notifications/notification-di
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { MS_PER_DAY } from '@/core/utils/time';
 import {
+	CHORE_EFFORT_MAX,
+	CHORE_EFFORT_MIN,
 	CHORE_INTERVAL_MAX_DAYS,
 	CHORE_INTERVAL_MAX_MONTHS,
 	CHORE_INTERVAL_MIN,
+	CHORE_SCHEDULE_MODES,
 	CHORE_TITLE_MAX,
 	CHORE_TITLE_MIN,
 } from '@/features/chores/chore-limits';
+import { choreNotesSchema } from '@/features/chores/chore-notes';
 import { buildChorePatchUpdate } from '@/features/chores/chore-patch';
 import { choreDueAtSchema } from '@/features/chores/server/chore-due-at-schema';
 import {
@@ -44,6 +48,10 @@ const patchSchema = z
 		intervalDays: z.number().int().min(CHORE_INTERVAL_MIN).optional(),
 		// z.enum requires a mutable tuple; spread the readonly schema constant.
 		recurrenceType: z.enum([...CHORE_RECURRENCE_TYPES]).optional(),
+		scheduleMode: z.enum([...CHORE_SCHEDULE_MODES]).optional(),
+		// `null` or an empty text clears the notes.
+		notes: choreNotesSchema.optional(),
+		effort: z.number().int().min(CHORE_EFFORT_MIN).max(CHORE_EFFORT_MAX).optional(),
 		// The version the editor was opened on; a newer one means someone saved meanwhile.
 		expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
 	})
@@ -92,6 +100,7 @@ export const PATCH = withWgRoute<{ id: string }>('chores PATCH', async (req, { c
 			nextDueAt: 'due_date_invalid',
 			intervalDays: 'interval_invalid',
 			recurrenceType: 'recurrence_type_invalid',
+			notes: 'notes_invalid',
 			expectedUpdatedAt: 'expected_state_invalid',
 		},
 	});
@@ -139,6 +148,9 @@ export const PATCH = withWgRoute<{ id: string }>('chores PATCH', async (req, { c
 		anchorAt?: Date;
 		intervalDays?: number;
 		recurrenceType?: ChoreRecurrenceType;
+		scheduleMode?: ChoreScheduleMode;
+		notes?: string | null;
+		effort?: number;
 		lastReminderAt?: SQL;
 		updatedAt: SQL;
 	} = {
@@ -146,6 +158,9 @@ export const PATCH = withWgRoute<{ id: string }>('chores PATCH', async (req, { c
 	};
 	if (recurrencePatch) Object.assign(update, recurrencePatch.update);
 	if (parsed.data.title !== undefined) update.title = parsed.data.title;
+	if (parsed.data.scheduleMode !== undefined) update.scheduleMode = parsed.data.scheduleMode;
+	if (parsed.data.notes !== undefined) update.notes = parsed.data.notes;
+	if (parsed.data.effort !== undefined) update.effort = parsed.data.effort;
 	if (parsed.data.assignedMemberId !== undefined) {
 		const nextAssignee = parsed.data.assignedMemberId;
 		update.assignedMemberId = nextAssignee;
@@ -219,6 +234,9 @@ export const PATCH = withWgRoute<{ id: string }>('chores PATCH', async (req, { c
 				assignedMemberId: parsed.data.assignedMemberId,
 				intervalDays: parsed.data.intervalDays,
 				recurrenceType: parsed.data.recurrenceType,
+				scheduleMode: parsed.data.scheduleMode,
+				notes: parsed.data.notes,
+				effort: parsed.data.effort,
 				nextDueAt: parsed.data.nextDueAt ? new Date(parsed.data.nextDueAt) : undefined,
 			};
 			if (rowHoldsPatch(stored, requested)) return NextResponse.json({ chore: stored });

@@ -63,6 +63,9 @@ export default {
 	choreCompletionUndone: {
 		feed: '{self, select, yes {hast} other {hat}} {title} als erledigt zurückgenommen.',
 	},
+	choreSkipped: {
+		feed: '{self, select, yes {hast} other {hat}} {title} diese Runde übersprungen.',
+	},
 	eventCreated: {
 		feed: '{self, select, yes {hast} other {hat}} den Termin „{title}“ angelegt.',
 	},

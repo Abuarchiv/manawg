@@ -13,8 +13,10 @@ import type { Chore } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import posthog from '@/shared/lib/analytics';
 import type { ChorePageContext } from './chore-page-context';
 import { useChoreCompletion } from './use-chore-completion';
+import { useChoreSkip } from './use-chore-skip';
 
 /** Completing (a late chore after a confirm tap), swap request, taking over and removing a chore. */
 export function useChoreActions(ctx: ChorePageContext) {
@@ -54,6 +56,18 @@ export function useChoreActions(ctx: ChorePageContext) {
 		setActionNotice(t('actions.stillQueued'));
 		return true;
 	}
+
+	/** A new occurrence (or assignee) settles the open swap request, so the chore can ask again. */
+	function clearSwapRequested(choreId: string): void {
+		setSwapRequestedIds((current) => {
+			if (!current.has(choreId)) return current;
+			const rest = new Set(current);
+			rest.delete(choreId);
+			return rest;
+		});
+	}
+
+	const { handleSkip } = useChoreSkip(ctx, isStillQueued, clearSwapRequested);
 
 	function restore(previousChore: Chore): void {
 		updateChores((current) =>
@@ -102,18 +116,16 @@ export function useChoreActions(ctx: ChorePageContext) {
 		setActionError(null);
 		setActionNotice(null);
 		const previousChore = items.find((item) => item.id === chore.id) ?? chore;
+		// Nothing in the plan was ever done on this device's list: this is the first completion.
+		const isFirstCompletion = items.every((item) => !item.lastCompletedAt);
 		updateChores((current) => current.filter((item) => item.id !== chore.id));
 
 		const outcome = await completeChore(chore);
 		switch (outcome.kind) {
 			case 'completed':
+				if (isFirstCompletion) posthog.capture('first_chore_completed');
 				// Completing a chore closes the swap request; a new one is possible for the next occurrence.
-				setSwapRequestedIds((current) => {
-					if (!current.has(chore.id)) return current;
-					const rest = new Set(current);
-					rest.delete(chore.id);
-					return rest;
-				});
+				clearSwapRequested(chore.id);
 				if (outcome.next) {
 					const next = outcome.next;
 					const completed: Chore = {
@@ -292,12 +304,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 			);
 			// A new assignee settles the open swap request, so the chore can ask again later.
 			if (changes.assignedMemberId !== undefined) {
-				setSwapRequestedIds((current) => {
-					if (!current.has(chore.id)) return current;
-					const rest = new Set(current);
-					rest.delete(chore.id);
-					return rest;
-				});
+				clearSwapRequested(chore.id);
 			}
 			toast.success(notice);
 			void load(false);
@@ -362,6 +369,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 		completeConfirmId,
 		cancelComplete,
 		handleComplete,
+		handleSkip,
 		handleSwapRequest,
 		swapRequestedIds,
 		handleTakeOver,

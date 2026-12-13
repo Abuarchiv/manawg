@@ -1,5 +1,5 @@
 import { dueAtForDay, dueDayKey } from '@/features/chores/chore-due-date';
-import type { Chore } from '@/features/chores/components/chore-types';
+import type { Chore, ScheduleMode } from '@/features/chores/components/chore-types';
 
 /** The fields `PATCH /chores/<id>` accepts from the edit form; only changed ones are set. */
 export interface ChoreEditChanges {
@@ -8,6 +8,10 @@ export interface ChoreEditChanges {
 	nextDueAt?: string;
 	intervalDays?: number;
 	recurrenceType?: Chore['recurrenceType'];
+	scheduleMode?: ScheduleMode;
+	/** `null` clears the notes. */
+	notes?: string | null;
+	effort?: number;
 }
 
 /** The values the edit form holds while it is open. */
@@ -17,10 +21,17 @@ export interface ChoreEditForm {
 	dueDay: string;
 	interval: number;
 	recurrenceType: Chore['recurrenceType'];
+	scheduleMode: ScheduleMode;
+	notes: string;
+	effort: number;
 }
 
 /** How an edit save ended; a conflict means another change landed first and the list reloads. */
 export type ChoreEditResult = 'saved' | 'conflict' | 'failed';
+
+/** Rows from an older server carry neither field; they behave as the defaults. */
+export const choreScheduleMode = (chore: Chore): ScheduleMode => chore.scheduleMode ?? 'floating';
+export const choreEffort = (chore: Chore): number => chore.effort ?? 1;
 
 /** Compares the form with the stored chore; an empty result means nothing to save. */
 export function diffChoreEdit(chore: Chore, form: ChoreEditForm): ChoreEditChanges {
@@ -38,6 +49,10 @@ export function diffChoreEdit(chore: Chore, form: ChoreEditForm): ChoreEditChang
 		changes.intervalDays = form.interval;
 		changes.recurrenceType = form.recurrenceType;
 	}
+	if (form.scheduleMode !== choreScheduleMode(chore)) changes.scheduleMode = form.scheduleMode;
+	const notes = form.notes.trim();
+	if (notes !== (chore.notes ?? '')) changes.notes = notes || null;
+	if (form.effort !== choreEffort(chore)) changes.effort = form.effort;
 	return changes;
 }
 
@@ -54,5 +69,9 @@ export function rebaseChoreEdit(base: Chore, latest: Chore, form: ChoreEditForm)
 		dueDay: form.dueDay === dueDayKey(base.nextDueAt) ? dueDayKey(latest.nextDueAt) : form.dueDay,
 		interval: rhythmTouched ? form.interval : latest.intervalDays,
 		recurrenceType: rhythmTouched ? form.recurrenceType : latest.recurrenceType,
+		scheduleMode:
+			form.scheduleMode === choreScheduleMode(base) ? choreScheduleMode(latest) : form.scheduleMode,
+		notes: form.notes.trim() === (base.notes ?? '') ? (latest.notes ?? '') : form.notes,
+		effort: form.effort === choreEffort(base) ? choreEffort(latest) : form.effort,
 	};
 }

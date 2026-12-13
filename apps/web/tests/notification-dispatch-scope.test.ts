@@ -152,6 +152,28 @@ test('every category preference switches its own events off', { skip }, async ()
 	]);
 });
 
+test('mentions-only chat receives the mention push but not the general message', {
+	skip,
+}, async () => {
+	await pool.query(`UPDATE public.wg_members SET notify_chat_mentions_only = true WHERE id = $1`, [
+		m.recipient,
+	]);
+	try {
+		const target = { targetMemberIds: [m.recipient] };
+		assert.deepEqual(await dispatch({ event: 'chat.message', ...target }), []);
+		assert.deepEqual(await dispatch({ event: 'chat.mention', ...target }), ['recipient']);
+		await pool.query(`UPDATE public.wg_members SET notify_chat = false WHERE id = $1`, [
+			m.recipient,
+		]);
+		assert.deepEqual(await dispatch({ event: 'chat.mention', ...target }), []);
+	} finally {
+		await pool.query(
+			`UPDATE public.wg_members SET notify_chat = true, notify_chat_mentions_only = false WHERE id = $1`,
+			[m.recipient],
+		);
+	}
+});
+
 test('quiet hours hold normal pushes back but not urgent ones', { skip }, async () => {
 	const base = { targetMemberIds: [m.quiet] };
 	assert.deepEqual(await dispatch(base), []);

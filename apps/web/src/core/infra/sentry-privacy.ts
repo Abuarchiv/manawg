@@ -88,6 +88,18 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 		'chat.mention',
 	]),
 	method: new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD']),
+	// HTTP status a push service answered a web-push send with (`WebPushError.statusCode`).
+	pushStatus: new Set(Array.from({ length: 500 }, (_, index) => String(100 + index))),
+	// Machine reason in an Apple web-push error body (`{"reason":"BadJwtToken"}`); other bodies are dropped.
+	pushReason: new Set([
+		'BadJwtToken',
+		'ExpiredProviderToken',
+		'InvalidProviderToken',
+		'PayloadTooLarge',
+		'TooManyRequests',
+		'Unregistered',
+		'VapidPkHashMismatch',
+	]),
 	// Module whose offline queue failed to replay (`offline.page` of useSyncedCollection).
 	page: new Set(['chores', 'expenses', 'pinboard', 'shopping']),
 	// Dashboard reads that fall back to an empty value (`withFallback` labels).

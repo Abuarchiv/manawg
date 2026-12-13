@@ -184,3 +184,53 @@ export function renderAccountDeletedMail(locale: Locale = DEFAULT_LOCALE): Rende
 		footerNote: t('accountDeleted.footer'),
 	});
 }
+
+/**
+ * Final overview for a member who moved out: the open balances they leave behind, one row per
+ * person and currency. The member cannot open the flat any more, so there is no button.
+ */
+export function renderMoveOutMail(input: {
+	wgName: string;
+	balances: ReadonlyArray<{
+		name: string | null;
+		amount_cents: number;
+		currency: string;
+		direction: 'owes' | 'owed';
+	}>;
+	unsubscribeUrl: string;
+	locale?: Locale;
+}): RenderedMail {
+	const locale = input.locale ?? DEFAULT_LOCALE;
+	const t = serverT(locale, 'mail');
+	const unknown = serverT(locale, 'common')('unknownPerson');
+	const wg = { wgName: input.wgName };
+	const settled = input.balances.length === 0;
+	const blocks: MailBlock[] = [{ kind: 'paragraph', text: t('moveOut.intro', wg) }];
+	if (settled) {
+		blocks.push({ kind: 'paragraph', text: t('moveOut.settled') });
+	} else {
+		blocks.push({
+			kind: 'rows',
+			rows: input.balances.map((balance) => {
+				const money = formatEuroCents(balance.amount_cents, balance.currency, { locale });
+				const owes = balance.direction === 'owes';
+				return {
+					label: t('moveOut.row', { direction: balance.direction, name: balance.name ?? unknown }),
+					value: owes ? `−${money}` : `+${money}`,
+					tone: owes ? ('owes' as const) : ('settled' as const),
+				};
+			}),
+		});
+		blocks.push({ kind: 'paragraph', text: t('moveOut.settleUp') });
+	}
+	return renderBrandMail({
+		locale,
+		subject: t('moveOut.subject', wg),
+		preheader: t(settled ? 'moveOut.preheaderSettled' : 'moveOut.preheaderOpen'),
+		eyebrow: `${t('moveOut.eyebrow')} · ${input.wgName}`,
+		title: t('moveOut.title', wg),
+		blocks,
+		footerNote: t('moveOut.footer'),
+		footerLinks: [{ label: t('shell.unsubscribe'), url: input.unsubscribeUrl }],
+	});
+}

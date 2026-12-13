@@ -21,7 +21,10 @@ import {
 	type SplitMode,
 	splitsToManualInput,
 } from '@/features/expenses/expense-form-draft';
-import { equalSplitParticipants } from '@/features/expenses/expense-split-input';
+import {
+	equalSplitParticipants,
+	templateShareInputs,
+} from '@/features/expenses/expense-split-input';
 import type { Expense, RecurringExpense } from '@/features/expenses/expense-types';
 import { useExpenseCategory } from '@/features/expenses/hooks/use-expense-category';
 import { useExpenseFormExtras } from '@/features/expenses/hooks/use-expense-form-extras';
@@ -328,10 +331,11 @@ export function useExpenseForm({
 		setAmountStr(formatCentsInput(template.amountCents, locale));
 		setImageUrl(null);
 		setPaidByMemberId(template.paidByMemberId);
-		// A template stores explicit per-member shares, so editing it always
-		// starts in manual mode even when the shares happen to be equal.
-		setSplitMode('manual');
-		setManualSplits(splitsToManualInput(template.splits, locale));
+		// A template stores explicit per-member amounts, so editing it starts in manual mode even
+		// when they happen to be equal. Only stored share weights reopen as a split by shares.
+		const weights = templateShareInputs(template.splits);
+		setSplitMode(weights ? 'shares' : 'manual');
+		setManualSplits(weights ?? splitsToManualInput(template.splits, locale));
 		extras.reset();
 		clearQueued();
 		setRecurringIntervalMonths(template.intervalMonths);

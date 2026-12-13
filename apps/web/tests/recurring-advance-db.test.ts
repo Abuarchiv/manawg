@@ -251,6 +251,7 @@ test('resuming a template auto-paused for a departed member books the occurrence
 	const { eq } = await import('drizzle-orm');
 	const [paused] = await db.select().from(recurringExpenses).where(eq(recurringExpenses.id, id));
 	assert.ok(paused?.pausedAt, 'the cron paused the template');
+	assert.equal(paused.pausedReason, 'auto');
 	const response = await editRecurringTemplate(
 		{ wgId, member: { memberId: anna, name: 'Anna' } },
 		paused,
@@ -282,4 +283,40 @@ test('resuming a template auto-paused for a departed member books the occurrence
 		[booked[0]?.id],
 	);
 	assert.deepEqual(debtors.map((row) => row.debtor_member_id).sort(), [anna, ben, cara].sort());
+});
+
+test('a template stored at Berlin noon is booked by the 06:10 UTC run on its due day', {
+	skip,
+}, async () => {
+	const { berlinNoonOf } = await import('../src/features/expenses/recurring-expenses.ts');
+	// One winter and one summer day: Berlin noon is 11:00Z and 10:00Z, both after the 06:10Z run.
+	for (const [day = '', nextMonth = ''] of [
+		['2026-12-15', '2027-01-15'],
+		['2026-07-15', '2026-08-15'],
+	]) {
+		const { wgId, member } = await newWg();
+		const anna = await member('Anna', false);
+		const dueToday = await newTemplate(wgId, anna, [anna], berlinNoonOf(`${day}T00:00:00.000Z`));
+		const dueTomorrow = await newTemplate(
+			wgId,
+			anna,
+			[anna],
+			berlinNoonOf(`${day.slice(0, 8)}16T00:00:00.000Z`),
+		);
+		mock.timers.enable({ apis: ['Date'], now: new Date(`${day}T06:10:00.000Z`) });
+		try {
+			assert.equal((await run()).status, 200);
+			// A repeated run the same morning books nothing twice.
+			assert.equal((await run()).status, 200);
+		} finally {
+			mock.timers.reset();
+		}
+		assert.equal(await countBooked(dueToday), 1, `${day} is booked on its own day`);
+		assert.equal(await countBooked(dueTomorrow), 0, `${day} + 1 stays for the next day`);
+		const [template] = await q<{ next_due_at: Date }>(
+			'SELECT next_due_at FROM public.recurring_expenses WHERE id = $1',
+			[dueToday],
+		);
+		assert.equal(template?.next_due_at.toISOString().slice(0, 10), nextMonth);
+	}
 });

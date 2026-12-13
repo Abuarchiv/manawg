@@ -31,6 +31,7 @@ export default {
 	choreDeleted: { feed: `${v('eliminaste', 'eliminó')} {title} del plan de limpieza.` },
 	choreCompleted: { feed: `${v('completaste', 'completó')} {title}.` },
 	choreCompletionUndone: { feed: `${v('desmarcaste', 'desmarcó')} {title} como completada.` },
+	choreSkipped: { feed: `${v('omitiste', 'omitió')} esta ronda de {title}.` },
 	eventCreated: { feed: `${v('añadiste', 'añadió')} el evento “{title}”.` },
 	eventUpdated: {
 		feed: `{occurrence, select, cancel {${v('eliminaste', 'eliminó')} una fecha de la serie “{title}”.} change {${v('modificaste', 'modificó')} una fecha de la serie “{title}”.} other {${v('actualizaste', 'actualizó')} el evento “{title}”.}}`,

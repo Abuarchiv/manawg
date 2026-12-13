@@ -38,6 +38,8 @@ interface MemberDeactivateResponse {
 interface OpenBalancesResponse {
 	member: { id: string; name: string; active: boolean };
 	openBalances: OpenBalanceDto[];
+	/** The member gets a final overview by mail after moving out. */
+	finalMail: boolean;
 }
 
 interface MemberDeactivateDialogProps {
@@ -81,6 +83,7 @@ export function MemberDeactivateDialog({
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadError] = useState(false);
 	const [openBalances, setOpenBalances] = useState<OpenBalanceDto[]>([]);
+	const [finalMail, setFinalMail] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const submittingRef = useRef(false);
@@ -98,6 +101,7 @@ export function MemberDeactivateDialog({
 			if (cancelled) return;
 			if (res.ok) {
 				setOpenBalances(res.data.openBalances);
+				setFinalMail(res.data.finalMail);
 			} else {
 				setLoadError(true);
 			}
@@ -194,6 +198,12 @@ export function MemberDeactivateDialog({
 								</ul>
 							</AlertDescription>
 						</Alert>
+					)}
+
+					{!loading && !loadError && finalMail && (
+						<p className="text-muted-foreground text-meta">
+							{t('finalMail', { mode, name: member.name })}
+						</p>
 					)}
 
 					{submitError && (

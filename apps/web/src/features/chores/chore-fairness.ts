@@ -2,7 +2,7 @@ import { parseValidDate } from '@/core/utils/time';
 import { getAbsentMemberIds } from '@/features/chores/absence';
 import { computeNextDueAt } from '@/features/chores/chore-recurrence';
 import { getChoreStatus } from '@/features/chores/chore-status';
-import type { RecurrenceType } from '@/features/chores/components/chore-types';
+import type { RecurrenceType, ScheduleMode } from '@/features/chores/components/chore-types';
 
 interface MemberInput {
 	id: string;
@@ -13,6 +13,33 @@ interface ChoreInput {
 	assignedMemberId: string | null;
 	openGapCountForAssignee: number;
 	nextDueAt: string;
+	/** Relative workload 1-3; a chore without it counts as 1. */
+	effort?: number;
+	/** With `recurrenceType`, how often the chore comes round; without them it counts as weekly. */
+	intervalDays?: number;
+	recurrenceType?: string;
+}
+
+const DAYS_PER_MONTH = 30;
+const FREQUENT_CYCLE_DAYS = 3;
+const REGULAR_CYCLE_DAYS = 14;
+/** Frequency factors: a weekly chore weighs 2, so effort 1 keeps the former two points per task. */
+const FREQUENCY_FACTOR = { frequent: 3, regular: 2, rare: 1 } as const;
+
+/** How much a chore weighs in the score: its effort times how often it comes round. */
+function choreWorkload(
+	chore: Pick<ChoreInput, 'effort' | 'intervalDays' | 'recurrenceType'>,
+): number {
+	const effort = chore.effort ?? 1;
+	if (chore.intervalDays === undefined) return effort * FREQUENCY_FACTOR.regular;
+	const cycleDays = chore.intervalDays * (chore.recurrenceType === 'months' ? DAYS_PER_MONTH : 1);
+	const factor =
+		cycleDays <= FREQUENT_CYCLE_DAYS
+			? FREQUENCY_FACTOR.frequent
+			: cycleDays <= REGULAR_CYCLE_DAYS
+				? FREQUENCY_FACTOR.regular
+				: FREQUENCY_FACTOR.rare;
+	return effort * factor;
 }
 
 interface ChoreGapInput {
@@ -79,13 +106,14 @@ export function buildChoreFairness(input: {
 		const overdueCount = assigned.filter(
 			(chore) => getChoreStatus(chore.nextDueAt, now).state === 'overdue',
 		).length;
+		const workload = assigned.reduce((sum, chore) => sum + choreWorkload(chore), 0);
 		return {
 			id: member.id,
 			name: member.name,
 			assignedCount: assigned.length,
 			openGapCount,
 			overdueCount,
-			score: assigned.length * 2 + openGapCount * 3 + overdueCount * 2,
+			score: workload + openGapCount * 3 + overdueCount * 2,
 			available: !absent.has(member.id),
 		};
 	});
@@ -157,6 +185,7 @@ export function predictNextDueAt(chore: {
 	anchorAt?: string;
 	intervalDays: number;
 	recurrenceType: RecurrenceType;
+	scheduleMode?: ScheduleMode;
 }): Date | null {
 	const dueAt = chore.nextDueAt ? parseValidDate(chore.nextDueAt) : null;
 	if (!dueAt) return null;
@@ -167,6 +196,7 @@ export function predictNextDueAt(chore: {
 		new Date(),
 		chore.recurrenceType,
 		anchor ?? undefined,
+		chore.scheduleMode,
 	);
 }
 
@@ -181,6 +211,7 @@ export function predictNextAssigneeId(
 		anchorAt?: string;
 		intervalDays: number;
 		recurrenceType: RecurrenceType;
+		scheduleMode?: ScheduleMode;
 		assignedMemberId: string | null;
 	},
 	chores: ChoreInput[],

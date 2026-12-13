@@ -20,7 +20,7 @@ The app SHALL capture successful WG creation and successful WG joining. Event pr
 - **THEN** no successful creation event is captured
 
 ### Requirement: Funnel events
-The app SHALL capture the funnel steps `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed` and `first_expense_created`, each once per occurrence. `invite_opened` also counts a dead link; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
+The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed`, `first_expense_created` and `first_shopping_item_added`, each once per occurrence. `invite_opened` also counts a dead link; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline; `first_shopping_item_added` follows the same rule for the shopping list. `signup_started` means the sign-up form was shown, counted once per page session without storing anything. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
 
 #### Scenario: Invite join is rejected
 - **WHEN** joining a WG through an invitation fails
@@ -33,6 +33,17 @@ The app SHALL capture the funnel steps `signup_submitted`, `signup_confirmed`, `
 #### Scenario: Sign-in is confirmed by the server
 - **WHEN** `/auth/callback` establishes a session
 - **THEN** the page it redirects to sends `signup_confirmed` or `login_completed` exactly once and the one-shot marker cookie is deleted. The cookie `manawg_funnel` lives two minutes, holds only the step name and carries no identifier
+
+### Requirement: Invite step events
+The invite step shown right after creating a WG SHALL capture `invite_step_shown` once its invite link is ready, `invite_step_shared` for every successful hand-on of the link, and `invite_step_skipped` when the creator goes to the flat without one. The only property is the `method` of `invite_step_shared`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard) or `whatsapp` (WhatsApp link tapped); any other value is sent as `copy`.
+
+#### Scenario: The share sheet is cancelled
+- **WHEN** the creator closes the share sheet without sharing, or copying the link fails
+- **THEN** no `invite_step_shared` event is captured
+
+#### Scenario: The creator goes to the flat after sharing
+- **WHEN** the creator taps "to the flat" after a successful share in the same step
+- **THEN** `invite_step_skipped` is not captured
 
 ### Requirement: Honest disclosure
 Public metadata and a reachable privacy page SHALL accurately describe the anonymous analytics provider, region, collected data, disabled features, purpose, and blocking behavior.

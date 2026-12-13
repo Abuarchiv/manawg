@@ -20,6 +20,7 @@ const wgMembers = {
 	deactivatedAt: 'wgMembers.deactivatedAt',
 	pushOptIn: 'wgMembers.pushOptIn',
 	notifyChores: 'wgMembers.notifyChores',
+	choreReminderLeadDays: 'wgMembers.choreReminderLeadDays',
 };
 const memberAbsences = {
 	memberId: 'memberAbsences.memberId',
@@ -177,13 +178,6 @@ mock.module('@/core/notifications/notification-dispatch', {
 mock.module('@/features/events/event-reminder-dispatch', {
 	namedExports: { DISPATCH_BATCH_SIZE: 10 },
 });
-mock.module('@/core/utils/berlin-day', {
-	namedExports: {
-		startOfBerlinDay: () => new Date('2026-09-24T22:00:00.000Z'),
-		endOfBerlinDay: () => new Date('2026-09-25T21:59:59.999Z'),
-		prevBerlinDayStart: () => new Date('2026-09-23T22:00:00.000Z'),
-	},
-});
 mock.module('drizzle-orm', {
 	namedExports: {
 		and: op('and'),
@@ -278,7 +272,8 @@ test('chore reminder candidates are bounded to a recent window and capped', asyn
 	const lookback = conditions.find(
 		(condition) =>
 			condition.operator === 'or' &&
-			(condition.args as Op[]).some((inner) => inner.args[0] === 'chores.nextDueAt'),
+			(condition.args as Op[]).some((inner) => inner.operator === 'gte') &&
+			(condition.args as Op[]).some((inner) => inner.operator === 'sql'),
 	);
 	assert.ok(lookback, 'nextDueAt lookback is a top-level condition');
 	const lowerBound = (lookback.args as Op[]).find((inner) => inner.operator === 'gte');
@@ -421,10 +416,23 @@ test('chores due later today are candidates up to the end of the Berlin day', as
 
 	const conditions = (state.candidateWhere?.args ?? []) as Op[];
 	const dueCutoff = conditions.find(
-		(condition) => condition.operator === 'lte' && condition.args[0] === 'chores.nextDueAt',
+		(condition) =>
+			condition.operator === 'or' &&
+			(condition.args as Op[]).some(
+				(inner) => inner.operator === 'lte' && inner.args[0] === 'chores.nextDueAt',
+			),
 	);
 	assert.ok(dueCutoff, 'nextDueAt has an upper bound');
-	assert.equal((dueCutoff.args[1] as Date).toISOString(), '2026-09-25T21:59:59.999Z');
+	const [sameDay, withLead] = dueCutoff.args as [Op, Op];
+	assert.equal((sameDay.args[1] as Date).toISOString(), '2026-09-25T21:59:59.999Z');
+	// Only assignees who chose the day-before heads-up see tomorrow's chores.
+	assert.equal(withLead.operator, 'and');
+	const [leadChoice, tomorrowCutoff] = withLead.args as [Op, Op];
+	assert.deepEqual(
+		[leadChoice.operator, leadChoice.args],
+		['gte', ['wgMembers.choreReminderLeadDays', 1]],
+	);
+	assert.equal((tomorrowCutoff.args[1] as Date).toISOString(), '2026-09-26T21:59:59.999Z');
 });
 
 test('moved-out assignees are excluded from the candidates', async (t) => {

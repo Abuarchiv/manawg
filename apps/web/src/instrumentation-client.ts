@@ -58,20 +58,27 @@ function isTestDeployment(): boolean {
 /**
  * Everything besides page views that leaves the browser: the activation and funnel steps. They
  * carry no property except the failure code of `invite_join_failed` and the share method of
- * `invite_card_shared`.
+ * `invite_card_shared` and `invite_step_shared`.
  */
 const PRODUCT_EVENTS: readonly string[] = [
 	'wg_created',
 	'wg_joined',
+	'signup_started',
 	'signup_submitted',
 	'signup_confirmed',
 	'login_completed',
 	'invite_opened',
 	'invite_join_failed',
 	'first_expense_created',
+	'first_shopping_item_added',
+	'first_chore_completed',
 	'invite_card_shown',
 	'invite_card_shared',
+	'solo_invite_shared',
 	'invite_card_dismissed',
+	'invite_step_shown',
+	'invite_step_shared',
+	'invite_step_skipped',
 ];
 
 /** An API error code (`invite_expired`, `name_taken`, ...) is lowercase snake case; anything else is not forwarded. */
@@ -80,10 +87,10 @@ function failureCode(properties: unknown): string {
 	return typeof code === 'string' && /^[a-z0-9_]{1,40}$/.test(code) ? code : 'other';
 }
 
-/** How the invite card handed the link on: the share sheet or the clipboard. */
-function shareMethod(properties: unknown): 'share' | 'copy' {
+/** How a share event handed the link on; a method the event does not offer counts as a copy. */
+function shareMethod(properties: unknown, methods: readonly string[]): string {
 	const method = (properties as { method?: unknown } | null | undefined)?.method;
-	return method === 'share' ? 'share' : 'copy';
+	return typeof method === 'string' && methods.includes(method) ? method : 'copy';
 }
 
 function loadAnalytics(key: string, host: string): void {
@@ -128,8 +135,11 @@ function loadAnalytics(key: string, host: string): void {
 							...(event.event === 'invite_join_failed'
 								? { code: failureCode(event.properties) }
 								: {}),
-							...(event.event === 'invite_card_shared'
-								? { method: shareMethod(event.properties) }
+							...(event.event === 'invite_card_shared' || event.event === 'solo_invite_shared'
+								? { method: shareMethod(event.properties, ['share', 'copy']) }
+								: {}),
+							...(event.event === 'invite_step_shared'
+								? { method: shareMethod(event.properties, ['share', 'copy', 'whatsapp']) }
 								: {}),
 						},
 					};

@@ -37,7 +37,11 @@ session refresh against real Supabase and real PostgreSQL instead of fixtures.
     after deletion 404) and a password set before the address is confirmed (pre-registered
     directly at Supabase, then confirmed by the owner through sign-up or a code request: the old
     password must fail, a single sign-up lands on the choose-a-password page, and accounts created
-    confirmed keep their password).
+    confirmed keep their password). The choose-a-password form is filled in the browser: four emoji
+    stay in the form, a mocked `weak_password` answer shows the translated message, and 8 code
+    points with emoji are saved and accepted by GoTrue. Against the Docker stack, set
+    `GOTRUE_SMTP_MAX_FREQUENCY: 1s`, otherwise the second confirmation mail to the same address
+    is not sent.
     `signup-flows.mjs`: registration with an e-mail code (new address, wrong, reused and expired code,
     the same answer for an existing address, send frequency, an address pre-registered with a
     password by someone else, choosing a password afterwards). Start Auth with
@@ -46,6 +50,9 @@ session refresh against real Supabase and real PostgreSQL instead of fixtures.
     `signup-disabled.mjs` runs against an Auth service started with `GOTRUE_DISABLE_SIGNUP=true` and
     checks that a new and an existing address get the same answer.
     `journey.mjs` registers with the code and returns to the invitation.
+    `password-contract.mjs` runs against the Docker stack instead (`./docker/smoke.sh
+    password-contract`): new passwords below and at the minimum, with emoji, in the reset form,
+    each outcome compared with what the running GoTrue image says.
 11. Production rate limits: locally the limiter is open (`VERCEL_ENV=development`). For a run with
     real limits start an Upstash-compatible Redis
     (`docker run -d --name srh-redis redis:7-alpine` and

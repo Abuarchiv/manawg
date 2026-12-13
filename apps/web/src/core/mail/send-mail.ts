@@ -2,10 +2,17 @@ import 'server-only';
 import { eq, sql } from 'drizzle-orm';
 import { db, mailLog } from '@/core/db';
 import { logApiError } from '@/core/infra/observability';
+import { isRecipientAllowed } from './availability';
 import type { RenderedMail } from './brand-mail';
-import { createMailTransport, type MailTransport, maskEmail, readAllowlist } from './transport';
+import { createMailTransport, type MailTransport, maskEmail } from './transport';
 
-type MailKind = 'welcome' | 'invitation' | 'reminder' | 'solo_invite' | 'account_deleted';
+type MailKind =
+	| 'welcome'
+	| 'invitation'
+	| 'reminder'
+	| 'solo_invite'
+	| 'account_deleted'
+	| 'move_out';
 
 export interface SendMailInput {
 	kind: MailKind;
@@ -15,7 +22,7 @@ export interface SendMailInput {
 	mail: RenderedMail;
 	wgId?: string;
 	memberId?: string;
-	/** Present for optional mails (reminder, solo invite); drives the List-Unsubscribe header. */
+	/** Present for optional mails (reminder, solo invite, move-out); drives the List-Unsubscribe header. */
 	unsubscribeUrl?: string;
 }
 
@@ -26,7 +33,10 @@ export type SendMailResult = 'sent' | 'duplicate' | 'failed' | 'deferred' | 'unc
  * Sends one transactional mail at most once. The ledger row is claimed first
  * (`sending`), then the provider is called, then the outcome is written. A
  * `failed` row can be claimed again, and so can a `sending` row older than 15 minutes (a crashed
- * run); `sent` and recent in-flight rows are not.
+ * run); `sent` and recent in-flight rows are not. The one exception is a move-out mail over SMTP:
+ * SMTP has no idempotency key, so a stale `sending` row may well have been delivered and is
+ * never sent again (at most once matters more than delivery there). Resend takes it over with
+ * the same Idempotency-Key.
  */
 export async function sendMail(
 	input: SendMailInput,
@@ -34,8 +44,8 @@ export async function sendMail(
 ): Promise<SendMailResult> {
 	// `STATEMENT_EMAIL_ALLOWLIST` covers every mail the app sends, so a recipient outside it is
 	// refused before a ledger row exists.
-	const allowlist = readAllowlist();
-	if (allowlist && !allowlist.has(input.to.trim().toLowerCase())) return 'failed';
+	if (!isRecipientAllowed(input.to)) return 'failed';
+	const takeOverStale = !(input.kind === 'move_out' && transport.name === 'smtp');
 	const [claimed] = await db
 		.insert(mailLog)
 		.values({
@@ -57,7 +67,9 @@ export async function sendMail(
 				error: null,
 				createdAt: sql`now()`,
 			},
-			setWhere: sql`${mailLog.status} = 'failed' or (${mailLog.status} = 'sending' and ${mailLog.createdAt} < now() - interval '15 minutes')`,
+			setWhere: takeOverStale
+				? sql`${mailLog.status} = 'failed' or (${mailLog.status} = 'sending' and ${mailLog.createdAt} < now() - interval '15 minutes')`
+				: sql`${mailLog.status} = 'failed'`,
 		})
 		.returning({ id: mailLog.id, attempts: mailLog.attempts });
 	if (!claimed) return 'duplicate';

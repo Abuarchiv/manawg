@@ -41,7 +41,7 @@ services:
       - keys:/keys
 
   db:
-    image: supabase/postgres:17.12.0.002
+    image: supabase/postgres:17.12.0.006
     restart: unless-stopped
     logging: *logging
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
@@ -69,7 +69,7 @@ services:
       retries: 20
 
   auth:
-    image: supabase/gotrue:v2.198.0
+    image: supabase/gotrue:v2.199.0
     restart: unless-stopped
     logging: *logging
     depends_on:
@@ -141,7 +141,7 @@ services:
       retries: 20
 
   storage:
-    image: supabase/storage-api:v1.98.2
+    image: supabase/storage-api:v1.105.1
     restart: unless-stopped
     logging: *logging
     depends_on:
@@ -272,7 +272,7 @@ services:
   # Local mail catch-all (profile "mailpit"): every mail lands at http://localhost:${MAILPIT_PORT:-8025}
   # on the Docker host. Enable it with COMPOSE_PROFILES=mailpit and SMTP_HOST=mailpit, SMTP_PORT=1025.
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.34.1
     restart: unless-stopped
     profiles: ["mailpit"]
     logging: *logging

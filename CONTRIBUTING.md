@@ -26,7 +26,7 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Run it locally in five minutes
 
-You need Node 22 and pnpm 9 on Linux, macOS, or Windows via WSL2; the package scripts assume a
+You need Node 24 and pnpm 9 on Linux, macOS, or Windows via WSL2; the package scripts assume a
 POSIX shell. No database and no accounts: fixture mode serves sample WGs from memory.
 
 ```sh
