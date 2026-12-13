@@ -526,13 +526,19 @@ test.describe('entry and auth in English', () => {
 				await expectEnglishPage(page, width);
 				await page.getByRole('button', { name: 'Try again' }).click();
 				await expect(page.getByRole('button', { name: 'Copy invite link' })).toBeEnabled();
-				await expect(page.getByText('Send invitation')).toBeVisible();
 				await expect(
-					page.getByText('Use your phone’s share function or copy the link.'),
+					page.getByText(
+						'ManaWG only works with your flatmates: expenses and the cleaning plan need at least two.',
+					),
 				).toBeVisible();
-				await expect(page.getByRole('link', { name: 'Share via WhatsApp' })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Invite flatmates' })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Go to your flat' })).toBeVisible();
+				await expect(page.getByText('This is what your flatmates receive:')).toBeVisible();
+				// The main action is the share sheet where the browser has one, WhatsApp otherwise.
+				await expect(
+					page
+						.getByRole('link', { name: /Share via WhatsApp/ })
+						.or(page.getByRole('button', { name: 'Invite flatmates' })),
+				).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Invite later' })).toBeVisible();
 				await expectEnglishPage(page, width);
 			});
 		}

@@ -8,6 +8,13 @@ settled.
 
 ## [Unreleased]
 
+### Changed
+
+- The invite step after creating a flat leads with one button that sends the invitation: the
+  share sheet where the device has one, WhatsApp otherwise. It says why flatmates are needed and
+  previews the message they receive. Copying the link stays available below, and continuing
+  without sending is a quiet "Invite later" until the link has been shared.
+
 ## [0.4.0] - 2026-12-11
 
 ### Added

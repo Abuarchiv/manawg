@@ -748,8 +748,11 @@ test.describe('invite link copy', () => {
 			await page.keyboard.press('Enter');
 
 			await expect(page.locator('#share-status-live')).toHaveText('Einladungslink wurde kopiert.');
+			// The main send action keeps its idle label: the share sheet where there is one, WhatsApp otherwise.
 			await expect(
-				page.getByRole('button', { name: 'Mitbewohner einladen', exact: true }),
+				page
+					.getByRole('button', { name: 'Mitbewohner einladen', exact: true })
+					.or(page.getByRole('link', { name: /Per WhatsApp teilen/ })),
 			).toBeVisible();
 			await expect(page.getByText('Link kopiert', { exact: true })).toBeVisible();
 			await expect(page.getByText('Einladung kopiert', { exact: true })).toHaveCount(0);

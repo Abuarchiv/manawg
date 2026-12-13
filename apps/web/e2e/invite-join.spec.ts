@@ -120,7 +120,7 @@ test.describe('invitation link', () => {
 			'/invite/',
 			{ timeout: 30_000 },
 		);
-		await page.getByRole('button', { name: 'Zur WG', exact: true }).click();
+		await page.getByRole('button', { name: 'Später einladen', exact: true }).click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${created.wg.shareCode}$`));
 	});
 
