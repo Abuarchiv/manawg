@@ -8,6 +8,14 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- A flat that is still alone three days after it was created gets a second and last reminder
+  email (72 to 120 hours after creation, once per flat). Its button opens WhatsApp with the
+  invitation text and a working invite link (a fresh one if the newest has expired), and a second
+  button opens the flat. The same opt-out under onboarding emails applies. Nothing to do on a
+  self-hosted instance.
+
 ### Changed
 
 - The invite step after creating a flat leads with one button that sends the invitation: the

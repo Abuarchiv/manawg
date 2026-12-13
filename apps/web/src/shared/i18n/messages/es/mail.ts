@@ -57,6 +57,16 @@ export default {
 		button: 'Invitar a compañeros de piso',
 		footer: 'Este correo solo llega una vez, un día después de crear el piso.',
 	},
+	soloInviteFollowUp: {
+		subject: '{wgName} sigue esperando a tus compañeros de piso',
+		preheader: 'Un toque abre WhatsApp con la invitación lista.',
+		title: 'Sigues sin nadie más en {wgName}.',
+		body: 'ManaWG solo funciona con tus compañeros de piso: los gastos y el plan de limpieza necesitan al menos dos personas. El botón abre WhatsApp con un mensaje listo y tu enlace de invitación.',
+		link: '¿Prefieres Signal o correo? Envía este enlace: {url}',
+		button: 'Invitar por WhatsApp',
+		openFlat: 'Abrir tu piso',
+		footer: 'Este es el segundo y último recordatorio sobre este piso.',
+	},
 	accountDeleted: {
 		subject: 'Tu cuenta ha sido eliminada',
 		preheader: 'Se ha eliminado tu acceso.',

@@ -37,16 +37,19 @@ mock.module('@/core/auth/auth-user-emails', {
 // The provider answers through a stand-in: `sendsBeforeQuota` mails go out, then it reports the
 // daily quota as reached (Resend 429), which the run must stop at.
 let sendsBeforeQuota = Number.POSITIVE_INFINITY;
+const delivered: Array<{ text: string }> = [];
 const transport = await import('../src/core/mail/transport.ts');
 mock.module('../src/core/mail/transport.ts', {
 	namedExports: {
 		...transport,
 		createMailTransport: () => ({
 			name: 'dry-run',
-			sendBatch: async (mails: readonly unknown[]) =>
-				mails.map(() =>
+			sendBatch: async (mails: readonly { text: string }[]) => {
+				delivered.push(...mails);
+				return mails.map(() =>
 					sendsBeforeQuota-- > 0 ? { kind: 'sent', providerId: 'test' } : { kind: 'deferred' },
-				),
+				);
+			},
 		}),
 	},
 });
@@ -108,9 +111,9 @@ async function seed(
 	return { wgId: wg.id, adminAuth };
 }
 
-async function mailedWgs(): Promise<Set<string>> {
+async function mailedWgs(kind = 'solo_invite'): Promise<Set<string>> {
 	const rows = await core.db.execute<{ wg_id: string }>(
-		sql`select wg_id from mail_log where kind = 'solo_invite' and status = 'sent'`,
+		sql`select wg_id from mail_log where kind = ${kind} and status = 'sent'`,
 	);
 	return new Set(rows.rows.map((row) => row.wg_id).filter((id) => wgIds.includes(id)));
 }
@@ -174,4 +177,53 @@ test('a quota stop leaves the remaining WGs unsent and eligible for the next run
 	assert.equal(next.deferred, 0);
 	assert.deepEqual(await mailedOfOurs(), [...ours].sort());
 	assert.deepEqual(await eligible(), []);
+});
+
+test('the last reminder goes to WGs still alone 72 to 120 hours after creation, once, with a live link', {
+	skip,
+}, async () => {
+	const due = await seed('late due', 90);
+	const movedOut = await seed('late flatmate moved out', 100, { movedOut: 1 });
+	const tooNew = await seed('late too new', 60);
+	const tooOld = await seed('late too old', 130);
+	const flatmate = await seed('late has a flatmate', 90, { others: 1 });
+	const optedOut = await seed('late opted out', 90, { optedOut: true });
+	const deleting = await seed('late account being deleted', 90);
+	await core.db.insert(core.accountDeletions).values({ authUserId: deleting.adminAuth });
+	deletedAccounts.push(deleting.adminAuth);
+	const ours = [due, movedOut, tooNew, tooOld, flatmate, optedOut, deleting].map((wg) => wg.wgId);
+	// The newest link of the due WG has expired: the mail must carry a fresh one.
+	await core.db.execute(
+		sql`insert into wg_invites (wg_id, token, expires_at, max_uses) values (${due.wgId}, ${`dead${randomUUID().slice(0, 18)}`}, now() - interval '1 day', 10)`,
+	);
+	const mailedOfOurs = async () =>
+		[...(await mailedWgs('solo_invite_followup'))].filter((id) => ours.includes(id)).sort();
+
+	delivered.length = 0;
+	const run = await soloInvite.sendSoloInviteFollowUpMails();
+	assert.ok(run.sent >= 2);
+	assert.deepEqual(await mailedOfOurs(), [due.wgId, movedOut.wgId].sort());
+	const live = await core.db.execute<{ token: string }>(
+		sql`select token from wg_invites where wg_id = ${due.wgId} and revoked_at is null and expires_at > now() and use_count < max_uses`,
+	);
+	assert.equal(live.rows.length, 1, 'a fresh link replaces the dead one');
+	const token = live.rows[0]?.token ?? '';
+	assert.ok(
+		delivered.some((mail) => mail.text.includes(`/invite/${token}`)),
+		'the mail carries the live link',
+	);
+
+	const again = (await soloInvite.findSoloInviteFollowUpCandidates(1000)).filter((row) =>
+		ours.includes(row.wgId),
+	);
+	assert.deepEqual(again, [], 'a WG whose last reminder went out is not picked again');
+	await soloInvite.sendSoloInviteFollowUpMails();
+	assert.deepEqual(await mailedOfOurs(), [due.wgId, movedOut.wgId].sort());
+	assert.deepEqual(
+		(await soloInvite.findSoloInviteCandidates(1000))
+			.map((row) => row.wgId)
+			.filter((id) => ours.includes(id)),
+		[tooNew.wgId],
+		'the first reminder window stays 24 to 72 hours',
+	);
 });

@@ -18,7 +18,7 @@ import { logApiError, withCronLogging } from '@/core/infra/observability';
 import { removeSupabaseImages } from '@/core/infra/supabase-storage';
 import { confirmedRecipientOf, sendAccountDeletedMail } from '@/core/mail/account-deleted';
 import { purgeOldMailLog } from '@/core/mail/mail-retention';
-import { sendSoloInviteMails } from '@/core/mail/solo-invite';
+import { sendSoloInviteReminders } from '@/core/mail/solo-invite';
 import { DEFAULT_LOCALE } from '@/shared/i18n/locale';
 
 export const maxDuration = 60;
@@ -167,7 +167,7 @@ export const GET = withCronLogging(
 			cleanupPrivateImages(),
 			sweepOrphans(),
 			// Addresses come from Auth, so without the service role there is nobody to write to.
-			auth ? sendSoloInviteMails() : Promise.resolve(null),
+			auth ? sendSoloInviteReminders() : Promise.resolve(null),
 		]);
 		await purgeRetention();
 		if (orphans.status === 'rejected')

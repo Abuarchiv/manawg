@@ -11,6 +11,7 @@ type MailKind =
 	| 'invitation'
 	| 'reminder'
 	| 'solo_invite'
+	| 'solo_invite_followup'
 	| 'account_deleted'
 	| 'move_out';
 

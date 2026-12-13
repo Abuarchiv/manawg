@@ -137,7 +137,9 @@ mock.module('@/core/mail/mail-retention', {
 		},
 	},
 });
-mock.module('@/core/mail/solo-invite', { namedExports: { sendSoloInviteMails: async () => null } });
+mock.module('@/core/mail/solo-invite', {
+	namedExports: { sendSoloInviteReminders: async () => null },
+});
 mock.module('@/core/infra/cron-auth', { namedExports: { requireCronSecret: () => null } });
 mock.module('@/core/infra/sentry', {
 	namedExports: { captureSentryException() {}, logSentryApiError() {} },
