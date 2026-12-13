@@ -21,7 +21,8 @@ mock.module('@/core/db', { namedExports: { db: chain, wgMembers, wgs } });
 mock.module('@/core/auth/auth-user-emails', {
 	namedExports: {
 		loadConfirmedEmails: async (ids: readonly string[]) => ({
-			emails: new Map(ids.map((id) => [id, `${id}@example.org`])),
+			// An account without a confirmed address has no entry.
+			emails: new Map(ids.filter((id) => id !== 'user-9').map((id) => [id, `${id}@example.org`])),
 			locales: new Map(),
 			unresolved: new Set(),
 		}),
@@ -58,7 +59,9 @@ mock.module('./send-mail', {
 });
 const { APP_ORIGIN } = await import('./brand-mail');
 const { unsubscribeUrl } = await import('./unsubscribe');
-const { sendSoloInviteMails, sendSoloInviteFollowUpMails } = await import('./solo-invite');
+const { sendSoloInviteMails, sendSoloInviteFollowUpMails, sendSoloInviteReminders } = await import(
+	'./solo-invite'
+);
 
 function row(n: number, locale: string | null) {
 	return {
@@ -171,4 +174,50 @@ test('a WG at its invitation limit gets no last reminder without a link', async 
 	const run = await sendSoloInviteFollowUpMails();
 	assert.deepEqual(run, { candidates: 1, sent: 0, skipped: 1, failed: 0, deferred: 0 });
 	assert.equal(sent.length, 0);
+});
+
+test('the cron runs the first reminder, then the last one, and reports both', async () => {
+	candidates = [row(1, 'de')];
+	invites = {
+		'wg-1': {
+			status: 'ok',
+			invite: { id: 'i1', token: 'tok1', expiresAt: inDays(14) },
+			fresh: false,
+		},
+	};
+	sent.length = 0;
+	results = [];
+	const run = await sendSoloInviteReminders();
+	assert.deepEqual(run, {
+		candidates: 1,
+		sent: 1,
+		skipped: 0,
+		failed: 0,
+		deferred: 0,
+		followUp: { candidates: 1, sent: 1, skipped: 0, failed: 0, deferred: 0 },
+	});
+	assert.deepEqual(
+		sent.map((input) => input.kind),
+		['solo_invite', 'solo_invite_followup'],
+	);
+});
+
+test('no confirmed address skips the admin, and a spent budget defers the rest', async () => {
+	candidates = [row(9, 'de'), row(1, 'de')];
+	sent.length = 0;
+	results = [];
+	assert.deepEqual(await sendSoloInviteMails(), {
+		candidates: 2,
+		sent: 1,
+		skipped: 1,
+		failed: 0,
+		deferred: 0,
+	});
+	assert.deepEqual(await sendSoloInviteMails(-1), {
+		candidates: 2,
+		sent: 0,
+		skipped: 0,
+		failed: 0,
+		deferred: 2,
+	});
 });
