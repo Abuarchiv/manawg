@@ -76,6 +76,11 @@ export function inviteShareMessage(
 	return { key: 'shell.inviteShare.text', values: { wgName, url, days } };
 }
 
+/** Whether this device has a native share sheet, so the share button opens it instead of copying. */
+export function canShareNatively(): boolean {
+	return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+}
+
 /** Native share sheet when there is one, the clipboard otherwise. `text` is the rendered share message, which already carries the link. */
 export async function shareInvite(text: string): Promise<ShareOutcome> {
 	const shareData = { title: 'ManaWG', text };

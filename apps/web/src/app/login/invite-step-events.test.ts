@@ -9,10 +9,11 @@ type Props = { [name: string]: unknown; children?: unknown };
 type Captured = { event: string; properties?: Record<string, unknown> };
 
 const captured: Captured[] = [];
-const reply: { created: boolean; share: ShareOutcome; copied: boolean } = {
+const reply: { created: boolean; share: ShareOutcome; copied: boolean; nativeShare: boolean } = {
 	created: true,
 	share: 'shared',
 	copied: true,
+	nativeShare: true,
 };
 let slots: unknown[] = [];
 let cursor = 0;
@@ -72,11 +73,15 @@ mock.module('@/components/wg/invite-share', {
 				: { ok: false, message: { key: 'shell.inviteShare.createFailed' } },
 		inviteShareMessage: () => ({ key: 'shell.inviteShare.text' }),
 		shareInvite: async () => reply.share,
+		canShareNatively: () => reply.nativeShare,
 	},
 });
 mock.module('@/core/utils/clipboard', { namedExports: { copyText: async () => reply.copied } });
 mock.module('@/components/ui/button', {
-	namedExports: { Button: 'Button', buttonVariants: () => '' },
+	namedExports: {
+		Button: 'Button',
+		buttonVariants: ({ variant }: { variant?: string }) => variant ?? 'default',
+	},
 });
 // Presentational pieces stay element types: the harness never renders below InviteStep.
 for (const [specifier, names] of [
@@ -133,7 +138,8 @@ function tap(tree: unknown, match: (props: Props) => boolean): void {
 const shareButton = (props: Props) => props['aria-describedby'] === 'share-status-live';
 const copyButton = (props: Props) => props['aria-label'] === 'copyLink';
 const whatsappLink = (props: Props) => props['aria-label'] === 'opensInNewTab';
-const flatButton = (props: Props) => [props.children].flat().includes('toFlat');
+const flatButton = (props: Props) =>
+	[props.children].flat().some((child) => child === 'toFlat' || child === 'inviteLater');
 const retryButton = (props: Props) => props.children === 'tryAgain';
 
 beforeEach(() => {
@@ -141,7 +147,7 @@ beforeEach(() => {
 	effects = [];
 	captured.length = 0;
 	skips = 0;
-	Object.assign(reply, { created: true, share: 'shared', copied: true });
+	Object.assign(reply, { created: true, share: 'shared', copied: true, nativeShare: true });
 });
 
 test('the step is reported as shown once, when its invite link is ready', async () => {
@@ -160,25 +166,84 @@ test('each way of handing the link on reports its method and nothing else', asyn
 	const tree = await ready();
 	tap(tree, shareButton);
 	await settle();
-	reply.share = 'copied'; // no share sheet: the share button copied the text instead
+	reply.share = 'copied'; // the sheet refused the text: the share button copied it instead
 	tap(tree, shareButton);
 	await settle();
 	tap(tree, copyButton);
 	await settle();
-	tap(tree, whatsappLink);
+
+	slots = [];
+	reply.nativeShare = false;
+	tap(await ready(), whatsappLink);
 
 	assert.deepEqual(captured, [
 		{ event: 'invite_step_shown' },
 		{ event: 'invite_step_shared', properties: { method: 'share' } },
 		{ event: 'invite_step_shared', properties: { method: 'copy' } },
 		{ event: 'invite_step_shared', properties: { method: 'copy' } },
+		{ event: 'invite_step_shown' },
 		{ event: 'invite_step_shared', properties: { method: 'whatsapp' } },
 	]);
 });
 
+/** The one control drawn as the step's main action. */
+function primary(tree: unknown): Props {
+	const mains = elements(tree).filter(
+		(props) =>
+			props.variant === 'default' ||
+			String(props.className ?? '')
+				.split(' ')
+				.includes('default'),
+	);
+	assert.equal(mains.length, 1, 'exactly one primary control');
+	return mains[0] as Props;
+}
+
+/** Before any share, the main action sends the link and comes before copying it. */
+function sendAction(tree: unknown): Props {
+	const main = primary(tree);
+	const all = elements(tree);
+	assert.ok(all.indexOf(main) < all.findIndex(copyButton), 'the main action comes before copying');
+	return main;
+}
+
+test('with a share sheet the main action opens it, and WhatsApp sits inside the sheet', async () => {
+	const tree = await ready();
+	assert.ok(shareButton(sendAction(tree)));
+	assert.equal(elements(tree).filter(whatsappLink).length, 0);
+});
+
+test('without a share sheet the main action opens WhatsApp with the invite text', async () => {
+	reply.nativeShare = false;
+	const tree = await ready();
+	const main = sendAction(tree);
+	assert.ok(whatsappLink(main));
+	assert.equal(main.href, `https://wa.me/?text=${encodeURIComponent('shell.inviteShare.text')}`);
+	assert.equal(elements(tree).filter(shareButton).length, 0);
+});
+
+test('the step says why to invite and previews the message flatmates receive', async () => {
+	const all = elements(await ready());
+	assert.ok(all.some((props) => props.children === 'why'));
+	assert.ok(all.some((props) => props.children === 'shell.inviteShare.text'));
+});
+
+test('continuing is a quiet "invite later" until a share, then the main "to the flat"', async () => {
+	const before = elements(await ready()).find(flatButton);
+	assert.equal(before?.variant, 'ghost');
+	assert.ok([before?.children].flat().includes('inviteLater'));
+
+	tap(await render(), shareButton);
+	const tree = await render();
+	const after = primary(tree);
+	assert.ok(flatButton(after));
+	assert.ok([after.children].flat().includes('toFlat'));
+	assert.equal(elements(tree).find(shareButton)?.variant, 'outline');
+});
+
 test('a cancelled or failed share sends nothing, so going to the flat is a skip', async () => {
 	const loading = await render();
-	tap(loading, whatsappLink); // blocked until the link exists
+	tap(loading, whatsappLink); // blocked until the link exists; the first paint knows no share sheet
 	const tree = await render();
 	reply.share = 'cancelled';
 	tap(tree, shareButton);
@@ -196,6 +261,7 @@ test('a cancelled or failed share sends nothing, so going to the flat is a skip'
 });
 
 test('going to the flat after a share is not a skip', async () => {
+	reply.nativeShare = false;
 	const tree = await ready();
 	tap(tree, whatsappLink);
 	tap(tree, flatButton);
