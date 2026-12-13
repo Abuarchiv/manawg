@@ -50,6 +50,8 @@ export interface BrandMailSpec {
 	title: string;
 	blocks: MailBlock[];
 	button?: { label: string; url: string };
+	/** Quieter second action under the button, e.g. the way into the app. */
+	secondaryButton?: { label: string; url: string };
 	/** Link fallback shown under the button in mono. */
 	linkFallback?: string;
 	/** Why the recipient gets this mail; always present in the footer. */
@@ -190,7 +192,10 @@ function button(spec: BrandMailSpec, t: ShellT): string {
 	const fallback = spec.linkFallback
 		? `<tr><td style="padding:14px 0 0 0;font-family:${MONO};font-size:11px;line-height:1.6;color:${MUTED};word-break:break-all;">${escapeHtml(t('shell.linkFallback', { url: spec.linkFallback }))}</td></tr>`
 		: '';
-	return `<tr><td style="padding:4px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#171717" style="background-color:#171717;border-radius:10px;"><a href="${escapeHtml(spec.button.url)}" style="display:inline-block;padding:13px 20px;font-family:${SANS};font-size:15px;line-height:1.3;font-weight:500;color:#FAFAFA;text-decoration:none;border-radius:10px;">${escapeHtml(spec.button.label)}</a></td></tr></table></td></tr>${fallback}`;
+	const secondary = spec.secondaryButton
+		? `<tr><td style="padding:12px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid ${LINE};border-radius:10px;"><a href="${escapeHtml(spec.secondaryButton.url)}" style="display:inline-block;padding:12px 19px;font-family:${SANS};font-size:15px;line-height:1.3;font-weight:500;color:${INK};text-decoration:none;border-radius:10px;">${escapeHtml(spec.secondaryButton.label)}</a></td></tr></table></td></tr>`
+		: '';
+	return `<tr><td style="padding:4px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#171717" style="background-color:#171717;border-radius:10px;"><a href="${escapeHtml(spec.button.url)}" style="display:inline-block;padding:13px 20px;font-family:${SANS};font-size:15px;line-height:1.3;font-weight:500;color:#FAFAFA;text-decoration:none;border-radius:10px;">${escapeHtml(spec.button.label)}</a></td></tr></table></td></tr>${secondary}${fallback}`;
 }
 
 export function renderBrandMail(spec: BrandMailSpec): RenderedMail {
@@ -233,6 +238,9 @@ ${footer(spec, t, locale)}
 		'',
 		...spec.blocks.flatMap(blockText),
 		...(spec.button ? [`${spec.button.label}: ${spec.button.url}`, ''] : []),
+		...(spec.secondaryButton
+			? [`${spec.secondaryButton.label}: ${spec.secondaryButton.url}`, '']
+			: []),
 		spec.footerNote,
 		...(spec.footerLinks ?? []).map((entry) => `${entry.label}: ${entry.url}`),
 	].join('\n');

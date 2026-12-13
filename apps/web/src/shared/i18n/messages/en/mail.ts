@@ -57,6 +57,16 @@ export default {
 		button: 'Invite flatmates',
 		footer: 'This email comes only once, a day after you created the flat.',
 	},
+	soloInviteFollowUp: {
+		subject: '{wgName} is still waiting for your flatmates',
+		preheader: 'One tap opens WhatsApp with the invitation ready.',
+		title: 'You are still on your own in {wgName}.',
+		body: 'ManaWG only works with your flatmates: expenses and the cleaning plan need at least two. The button opens WhatsApp with a ready message and your invite link.',
+		link: 'Prefer Signal or email? Send this link: {url}',
+		button: 'Invite on WhatsApp',
+		openFlat: 'Open your flat',
+		footer: 'This is the second and last reminder about this flat.',
+	},
 	accountDeleted: {
 		subject: 'Your account has been deleted',
 		preheader: 'Your login has been removed.',
