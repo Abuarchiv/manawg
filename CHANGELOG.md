@@ -27,6 +27,11 @@ settled.
   previews the message they receive. Copying the link stays available below, and continuing
   without sending is a quiet "Invite later" until the link has been shared.
 
+### Fixed
+
+- The Docker image installs the patched busybox packages (CVE-2026-124747) on amd64. Alpine has not
+  published the patch for arm64 yet, so arm64 images keep the old version until it does.
+
 ## [0.4.0] - 2026-12-11
 
 ### Added
