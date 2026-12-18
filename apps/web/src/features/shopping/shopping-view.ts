@@ -1,3 +1,4 @@
+import { isQueuedCreateId } from '@/core/offline/offline-queue';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 
 // Keeps the same array reference when nothing actually changed, so memoized
@@ -37,3 +38,8 @@ export function expensePrefillHref(shareCode: string, prefill: Record<string, st
 /** Placeholder ID of an item that is just being sent to the server. */
 export const TEMP_ITEM_ID_PREFIX = 'tmp-';
 export const isTempItemId = (id: string): boolean => id.startsWith(TEMP_ITEM_ID_PREFIX);
+
+/** True once at least one item reached the server: no optimistic placeholder, no offline queue entry. */
+export function hasSavedItem(items: readonly ShoppingItem[]): boolean {
+	return items.some((item) => !isTempItemId(item.id) && !isQueuedCreateId(item.id));
+}

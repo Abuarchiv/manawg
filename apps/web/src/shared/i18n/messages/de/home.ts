@@ -65,6 +65,8 @@ export default {
 	},
 	soloInvite: {
 		text: 'Du bist noch allein in der WG.',
+		shopping: 'Lade deine Mitbewohner ein, dann können sie auch Sachen auf die Liste setzen.',
+		dismiss: 'Einladungshinweis ausblenden',
 	},
 	invite: {
 		shareFailed: 'Einladung konnte nicht geteilt werden.',
