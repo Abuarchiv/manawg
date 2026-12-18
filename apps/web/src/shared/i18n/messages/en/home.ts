@@ -68,6 +68,8 @@ export default {
 	},
 	soloInvite: {
 		text: 'You are still alone in this flat.',
+		shopping: 'Invite your flatmates so they can add items to the list too.',
+		dismiss: 'Hide invitation hint',
 	},
 	invite: {
 		shareFailed: 'The invitation could not be shared.',

@@ -15,6 +15,10 @@ settled.
   invitation text and a working invite link (a fresh one if the newest has expired), and a second
   button opens the flat. The same opt-out under onboarding emails applies. Nothing to do on a
   self-hosted instance.
+- Once the first shopping item is saved, a member who is still alone in the flat sees one quiet
+  line below the list saying flatmates can add items too, with the existing invite button. It
+  never moves focus away from the add field, can be closed for good, and disappears when a second
+  member joins. Nothing to do on a self-hosted instance.
 
 ### Changed
 

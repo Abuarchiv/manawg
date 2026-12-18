@@ -28,7 +28,7 @@ import { ShoppingList } from '@/features/shopping/components/ShoppingList';
 import { ShoppingReceiptPrompt } from '@/features/shopping/components/ShoppingReceiptPrompt';
 import { ShoppingSuggestions } from '@/features/shopping/components/ShoppingSuggestions';
 import { useShoppingPage } from '@/features/shopping/hooks/use-shopping-page';
-import { splitShoppingItems } from '@/features/shopping/shopping-view';
+import { hasSavedItem, splitShoppingItems } from '@/features/shopping/shopping-view';
 import { buildSuggestionGroups } from './shopping-suggestions';
 
 const NO_INVENTORY: InventoryItemDto[] = [];
@@ -39,6 +39,7 @@ export default function ShoppingPage() {
 	const t = useTranslations('shopping.page');
 	const tQuick = useTranslations('shopping.suggestions.quick');
 	const tCommon = useTranslations('common');
+	const tSolo = useTranslations('home.soloInvite');
 	const { wg, members, identity, isAdmin } = useWg();
 	const searchParams = useSearchParams();
 	const highlightedId = searchParams.get('highlight');
@@ -161,6 +162,14 @@ export default function ShoppingPage() {
 					clearingBought={shopping.clearingBought}
 					onClearRequest={() => setClearConfirmOpen(true)}
 					queuedCount={shopping.queuedCount}
+				/>
+			)}
+			{/* Once an item is saved, flatmates have a reason to join: offer it below the list. */}
+			{!initialLoading && hasSavedItem(items) && (
+				<SoloInviteRow
+					text={tSolo('shopping')}
+					dismissKey="shopping"
+					onDismiss={() => keepFocus(true)}
 				/>
 			)}
 			<ShoppingReceiptPrompt

@@ -70,6 +70,8 @@ export default {
 	},
 	soloInvite: {
 		text: 'Todavía no vive nadie más en el piso.',
+		shopping: 'Invita a tus compañeros de piso para que también puedan añadir cosas a la lista.',
+		dismiss: 'Ocultar el aviso de invitación',
 	},
 	invite: {
 		shareFailed: 'No se pudo compartir la invitación.',
