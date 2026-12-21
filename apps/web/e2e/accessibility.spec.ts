@@ -371,6 +371,9 @@ test.describe('label in name audit', () => {
 	});
 
 	test('new-WG invite card names the visible action first', async ({ page }) => {
+		await page.addInitScript(() => {
+			Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true });
+		});
 		// Only a solo WG offers the invitation on the Start card.
 		const soloBase = `/api/wg/${SOLO_WG.shareCode}`;
 		await setupMember(page);

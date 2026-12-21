@@ -183,6 +183,9 @@ test.describe('English sweep', () => {
 		});
 
 		test('new-WG invite card names the visible action', async ({ page }) => {
+			await page.addInitScript(() => {
+				Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true });
+			});
 			// Only a solo WG offers the invitation on the Start card.
 			const soloBase = `/api/wg/${SOLO_WG.shareCode}`;
 			await mockUnreadCount(page, soloBase);

@@ -135,10 +135,10 @@ function loadAnalytics(key: string, host: string): void {
 							...(event.event === 'invite_join_failed'
 								? { code: failureCode(event.properties) }
 								: {}),
-							...(event.event === 'invite_card_shared' || event.event === 'solo_invite_shared'
+							...(event.event === 'solo_invite_shared'
 								? { method: shareMethod(event.properties, ['share', 'copy']) }
 								: {}),
-							...(event.event === 'invite_step_shared'
+							...(event.event === 'invite_card_shared' || event.event === 'invite_step_shared'
 								? { method: shareMethod(event.properties, ['share', 'copy', 'whatsapp']) }
 								: {}),
 						},

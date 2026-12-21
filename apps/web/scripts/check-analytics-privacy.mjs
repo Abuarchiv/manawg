@@ -89,7 +89,7 @@ const PRODUCT_EVENTS = [
 ];
 // The share methods each share event may report.
 const SHARE_METHODS = {
-	invite_card_shared: ['share', 'copy'],
+	invite_card_shared: ['share', 'copy', 'whatsapp'],
 	solo_invite_shared: ['share', 'copy'],
 	invite_step_shared: ['share', 'copy', 'whatsapp'],
 };
