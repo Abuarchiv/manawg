@@ -42,7 +42,7 @@
 		"drizzle-orm": "^0.45.4",
 		"lucide-react": "^1.94.0",
 		"motion": "^15.0.3",
-		"next": "^16.5.1",
+		"next": "^16.5.3",
 		"next-intl": "^4.17.4",
 		"nodemailer": "^10.6.7",
 		"pdf-lib": "1.17.1",
@@ -61,7 +61,7 @@
 	},
 	"devDependencies": {
 		"@formatjs/icu-messageformat-parser": "^3.5.23",
-		"@next/bundle-analyzer": "^16.5.1",
+		"@next/bundle-analyzer": "^16.5.3",
 		"@playwright/test": "^1.66.1",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@tesseract.js-data/deu": "1.0.0",
