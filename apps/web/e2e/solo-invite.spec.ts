@@ -203,7 +203,7 @@ test.describe('Start card', () => {
 		await page.addInitScript(() => {
 			const written: string[] = [];
 			(window as unknown as { __copied: string[] }).__copied = written;
-			// No Web Share API: the card falls back to copying.
+			// No Web Share API: WhatsApp leads, copying the link stays one tap away.
 			Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
 			Object.defineProperty(navigator, 'clipboard', {
 				value: { writeText: async (text: string) => void written.push(text) },
@@ -219,9 +219,9 @@ test.describe('Start card', () => {
 
 		const link = page.locator('[data-invite-card-link]');
 		await expect(link).toHaveText(/\/invite\/fixture-invite-token01$/);
-		const share = page.getByRole('button', { name: /^Link teilen: Einladung in / });
-		await expect(share).toBeInViewport({ ratio: 1 });
-		await share.click();
+		const copy = page.getByRole('button', { name: 'Einladungslink kopieren' });
+		await expect(copy).toBeInViewport({ ratio: 1 });
+		await copy.click();
 		await expect(page.getByText('Einladungslink kopiert')).toBeAttached();
 		const copied = await page.evaluate(
 			() => (window as unknown as { __copied: string[] }).__copied,
@@ -278,7 +278,7 @@ test.describe('Start card', () => {
 			}
 			// At its expiry the card fetches the replacement on its own.
 			await expect(link).toHaveText(/fixture-invite-token01$/, { timeout: 5000 });
-			await page.getByRole('button', { name: /^Link teilen: Einladung in / }).click();
+			await page.getByRole('button', { name: 'Einladungslink kopieren' }).click();
 			const readCopied = () =>
 				page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
 			await expect.poll(async () => (await readCopied()).length).toBe(1);
@@ -457,19 +457,19 @@ test.describe('Start card', () => {
 		await open(page, SOLO_WG.shareCode);
 		const link = page.locator('[data-invite-card-link]');
 		await expect(link).toHaveText(/old-invite-token-00001$/);
-		const share = page.getByRole('button', { name: /^Link teilen: Einladung in / });
-		await share.click();
+		const copy = page.getByRole('button', { name: 'Einladungslink kopieren' });
+		await copy.click();
 		await expect(page.getByText('Neuer Link bereit. Tippe nochmal zum Teilen.')).toBeVisible();
 		await expect(link).toHaveText(/fixture-invite-token01$/);
 		const readCopied = () =>
 			page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
 		expect(await readCopied()).toEqual([]);
-		await share.click();
+		await copy.click();
 		await expect.poll(async () => (await readCopied()).length).toBe(1);
 		expect((await readCopied())[0]).toContain('/invite/fixture-invite-token01');
 	});
 
-	test('a failed share says so on screen', async ({ page }) => {
+	test('a failed copy says so on screen', async ({ page }) => {
 		await page.addInitScript(() => {
 			Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
 			Object.defineProperty(navigator, 'clipboard', {
@@ -481,7 +481,7 @@ test.describe('Start card', () => {
 		await mockEmptyLists(page, SOLO_BASE);
 		await open(page, SOLO_WG.shareCode);
 		await expect(page.locator('[data-invite-card-link]')).toBeVisible();
-		await page.getByRole('button', { name: /^Link teilen: Einladung in / }).click();
+		await page.getByRole('button', { name: 'Einladungslink kopieren' }).click();
 		const notice = page.getByText('Teilen fehlgeschlagen');
 		await expect(notice).toBeVisible();
 		// Not just the screen-reader announcement: a real line of text on the card.

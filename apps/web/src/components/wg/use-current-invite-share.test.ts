@@ -212,6 +212,49 @@ test('cancelled and failed shares do not count as a successful share', async () 
 	assert.equal(shared.length, 1);
 });
 
+test('copying the link takes one tap, even without a usable activation, and copies the bare link', async () => {
+	let hook = await loaded();
+	activation = false;
+	outcome = 'copied';
+	await hook.copyLink();
+	hook = await render();
+	assert.equal(hook.shared, 'copied');
+	assert.equal(copiedText, 'https://example.com/invite/first');
+	assert.deepEqual(shared.slice(1), [
+		{ event: 'invite_card_shared', properties: { method: 'copy' } },
+	]);
+});
+
+test('a WhatsApp tap opens at once and counts once; a newer link asks for another send', async () => {
+	let hook = await loaded();
+	answers.push(failed);
+	assert.equal(hook.openWhatsApp(), true);
+	hook = await render();
+	assert.equal(hook.state.status, 'ready', 'a cut-off check leaves the card alone');
+	assert.equal(hook.shared, null);
+	assert.deepEqual(shared.slice(1), [
+		{ event: 'invite_card_shared', properties: { method: 'whatsapp' } },
+	]);
+
+	answers.push(ready(invite('replacement')));
+	assert.equal(hook.openWhatsApp(), true);
+	hook = await render();
+	assert.equal(hook.shared, 'fresh');
+	assert.equal(hook.state.status === 'ready' && hook.state.invite.id, 'replacement');
+});
+
+test('WhatsApp stays closed while loading and for an expired link', async () => {
+	assert.equal((await render()).openWhatsApp(), false);
+	slots = [];
+	answers.push(ready(invite('expired', new Date(Date.now() - 1000).toISOString())));
+	const hook = await loaded();
+	assert.equal(hook.openWhatsApp(), false);
+	assert.deepEqual(
+		shared.filter(({ event }) => event === 'invite_card_shared'),
+		[],
+	);
+});
+
 test('a failed confirmation and an expired link are never shared', async () => {
 	let hook = await loaded();
 	answers.push(failed);

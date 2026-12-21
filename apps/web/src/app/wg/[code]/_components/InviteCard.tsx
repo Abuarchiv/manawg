@@ -1,21 +1,33 @@
 'use client';
 
-import { Check, Share2 } from 'lucide-react';
+import { Check, Copy, MessageCircle, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import {
+	canShareNatively,
+	inviteShareMessage,
+	whatsappShareUrl,
+} from '@/components/wg/invite-share';
 import { useCurrentInviteShare } from '@/components/wg/use-current-invite-share';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 
+/**
+ * The invitation of a WG with one member. Its main action sends the message in one tap: the share
+ * sheet where the device has one, WhatsApp otherwise. Copying the link sits below in both cases.
+ */
 export function InviteCard() {
 	const t = useTranslations('home.inviteCard');
+	const tShare = useTranslations('entry.share');
+	const tCommon = useTranslations('common');
 	const locale = useLocale();
 	const render = useMessage();
 	const { wg } = useWg();
-	const { state, shared, sharing, share, retry } = useCurrentInviteShare('card');
+	const { state, shared, sharing, copying, share, copyLink, openWhatsApp, retry } =
+		useCurrentInviteShare('card');
 
 	if (state.status === 'failed') {
 		return (
@@ -29,6 +41,7 @@ export function InviteCard() {
 	}
 
 	const invite = state.status === 'ready' ? state.invite : null;
+	const ready = invite !== null && !sharing;
 	const until = invite
 		? dateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' }).format(
 				new Date(invite.expiresAt),
@@ -37,51 +50,85 @@ export function InviteCard() {
 
 	return (
 		<div className="flex flex-col gap-2" aria-busy={!invite}>
-			{invite ? (
-				<>
-					<p
-						data-invite-card-link
-						className="text-foreground bg-muted rounded-md px-3 py-2 font-mono text-xs break-all"
-					>
-						{invite.url}
-					</p>
-					<p className="text-muted-foreground text-xs">{t('validUntil', { date: until })}</p>
-				</>
+			{canShareNatively() ? (
+				<Button
+					type="button"
+					size="lg"
+					className="min-h-12 w-full"
+					disabled={!ready}
+					aria-label={t('shareLabel', { wgName: wg.name })}
+					onClick={() => void share()}
+				>
+					{sharing && !copying ? (
+						<Spinner data-icon="inline-start" aria-hidden />
+					) : shared === 'shared' ? (
+						<Check data-icon="inline-start" aria-hidden />
+					) : (
+						<Share2 data-icon="inline-start" aria-hidden />
+					)}
+					{t('share')}
+				</Button>
 			) : (
-				<>
-					<Skeleton className="h-8 w-full" />
-					<Skeleton className="h-4 w-1/2" />
-				</>
+				<a
+					href={
+						invite
+							? whatsappShareUrl(render(inviteShareMessage(wg.name, invite.url, invite.expiresAt)))
+							: undefined
+					}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={tCommon('opensInNewTab', { label: tShare('whatsapp') })}
+					aria-disabled={!ready}
+					onClick={(event) => {
+						if (!openWhatsApp()) event.preventDefault();
+					}}
+					className={cn(
+						buttonVariants({ size: 'lg' }),
+						'min-h-12 w-full',
+						!ready && 'pointer-events-none opacity-60',
+					)}
+				>
+					<MessageCircle data-icon="inline-start" aria-hidden />
+					{tShare('whatsapp')}
+				</a>
 			)}
 			<output
 				aria-live="polite"
-				// The check icon shows success; anything that asks for action needs words on screen.
-				className={
-					shared === 'failed'
-						? 'text-destructive text-xs'
-						: shared === 'checked' || shared === 'fresh'
-							? 'text-muted-foreground text-xs'
-							: 'sr-only'
-				}
+				className={cn(
+					'text-xs',
+					!shared && 'sr-only',
+					shared === 'failed' ? 'text-destructive-text' : 'text-muted-foreground',
+				)}
 			>
 				{shared ? t(shared) : ''}
 			</output>
 			<Button
 				type="button"
-				className="h-auto w-full whitespace-normal"
-				disabled={!invite || sharing}
-				aria-label={t('shareLabel', { wgName: wg.name })}
-				onClick={() => void share()}
+				variant="outline"
+				size="sm"
+				className="w-full justify-between gap-3 text-left text-muted-foreground"
+				disabled={!ready}
+				aria-label={tShare('copyLink')}
+				onClick={() => void copyLink()}
 			>
-				{sharing ? (
-					<Spinner data-icon="inline-start" aria-hidden />
-				) : shared === 'shared' || shared === 'copied' ? (
-					<Check data-icon="inline-start" aria-hidden />
+				{invite ? (
+					<span data-invite-card-link className="min-w-0 truncate text-xs">
+						{invite.url}
+					</span>
 				) : (
-					<Share2 data-icon="inline-start" aria-hidden />
+					<span className="text-xs">{tShare('creatingLink')}</span>
 				)}
-				{t('share')}
+				{!invite || copying ? (
+					<Spinner aria-hidden />
+				) : shared === 'copied' ? (
+					<Check aria-hidden />
+				) : (
+					<Copy aria-hidden />
+				)}
 			</Button>
+			{invite && (
+				<p className="px-2.5 text-muted-foreground text-xs">{t('validUntil', { date: until })}</p>
+			)}
 		</div>
 	);
 }
