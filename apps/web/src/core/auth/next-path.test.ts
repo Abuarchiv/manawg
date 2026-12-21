@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { safeNextPath, wgReturnPath, withHash } from './next-path';
 
 test('keeps same-origin paths with query and hash', () => {
@@ -62,8 +62,8 @@ const urlish = fc
 	)
 	.map((parts) => parts.join(''));
 
-test('no input leaves the origin', () => {
-	fc.assert(
+test('no input leaves the origin', async () => {
+	await fc.assert(
 		fc.property(fc.oneof(urlish, fc.webUrl(), fc.string({ unit: 'binary' })), (value) => {
 			const path = safeNextPath(value);
 			assert.ok(path.startsWith('/') && !path.startsWith('//') && !path.includes('\\'), path);
