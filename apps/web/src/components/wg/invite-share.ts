@@ -81,6 +81,11 @@ export function canShareNatively(): boolean {
 	return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 }
 
+/** WhatsApp with `text` prefilled: the app on a phone, WhatsApp Web otherwise. */
+export function whatsappShareUrl(text: string): string {
+	return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 /** Native share sheet when there is one, the clipboard otherwise. `text` is the rendered share message, which already carries the link. */
 export async function shareInvite(text: string): Promise<ShareOutcome> {
 	const shareData = { title: 'ManaWG', text };

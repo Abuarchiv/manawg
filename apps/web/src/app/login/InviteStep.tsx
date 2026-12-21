@@ -14,6 +14,7 @@ import {
 	createInvite,
 	inviteShareMessage,
 	shareInvite,
+	whatsappShareUrl,
 } from '@/components/wg/invite-share';
 import { copyText } from '@/core/utils/clipboard';
 import { INVITE_VALID_DAYS } from '@/core/utils/invite-token';
@@ -134,7 +135,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 	};
 
 	const message = invite ? render(inviteShareMessage(wgName, invite.url)) : null;
-	const whatsappHref = message ? `https://wa.me/?text=${encodeURIComponent(message)}` : undefined;
+	const whatsappHref = message ? whatsappShareUrl(message) : undefined;
 	const ready = invite !== null && !sharing;
 	// Before a share, sending is the main action; after one, going to the flat is.
 	const sendVariant = shared ? 'outline' : 'default';

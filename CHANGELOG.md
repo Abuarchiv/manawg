@@ -26,6 +26,9 @@ settled.
   share sheet where the device has one, WhatsApp otherwise. It says why flatmates are needed and
   previews the message they receive. Copying the link stays available below, and continuing
   without sending is a quiet "Invite later" until the link has been shared.
+- The invite card on the home screen of a flat with one member leads with a large button that sends
+  the invitation in one tap: the share sheet where the device has one, WhatsApp otherwise. Copying
+  the link is always available right below. Nothing to do on a self-hosted instance.
 
 ### Fixed
 

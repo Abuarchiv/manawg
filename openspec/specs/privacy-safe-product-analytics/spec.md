@@ -45,6 +45,13 @@ The invite step shown right after creating a WG SHALL capture `invite_step_shown
 - **WHEN** the creator taps "to the flat" after a successful share in the same step
 - **THEN** `invite_step_skipped` is not captured
 
+### Requirement: Invite card events
+The invite card on the WG home SHALL capture `invite_card_shared` for every successful hand-on of the link. Its only property is the `method`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard) or `whatsapp` (WhatsApp link tapped); any other value is sent as `copy`.
+
+#### Scenario: Sharing from the card is cancelled
+- **WHEN** the member closes the share sheet without sharing, or copying the link fails
+- **THEN** no `invite_card_shared` event is captured
+
 ### Requirement: Honest disclosure
 Public metadata and a reachable privacy page SHALL accurately describe the anonymous analytics provider, region, collected data, disabled features, purpose, and blocking behavior.
 

@@ -74,6 +74,7 @@ mock.module('@/components/wg/invite-share', {
 		inviteShareMessage: () => ({ key: 'shell.inviteShare.text' }),
 		shareInvite: async () => reply.share,
 		canShareNatively: () => reply.nativeShare,
+		whatsappShareUrl: (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`,
 	},
 });
 mock.module('@/core/utils/clipboard', { namedExports: { copyText: async () => reply.copied } });

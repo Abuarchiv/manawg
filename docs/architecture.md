@@ -303,9 +303,10 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   rebuilds the event without URL or caller
   properties; only the page path goes along, with WG codes and invite tokens replaced by `[code]` /
   `[token]`. The extra properties are the API error code of `invite_join_failed` (lowercase snake
-  case, otherwise `other`), the `method` of `invite_card_shared` (`share` or `copy`) and the
-  `method` of `invite_step_shared` (`share`, `copy` or `whatsapp`); any other method is sent as
-  `copy`. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
+  case, otherwise `other`) and the `method` of `invite_card_shared` and `invite_step_shared`
+  (`share`, `copy` or `whatsapp`); any other method is sent as `copy`. The invite card on the WG
+  home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy or a
+  WhatsApp tap, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
   once its link is ready, `invite_step_shared` for each completed share sheet, copy (also the share
   sheet's clipboard fallback) or WhatsApp tap, and `invite_step_skipped` when the creator goes to
   the flat without one; a cancelled share sheet or failed copy sends nothing. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`

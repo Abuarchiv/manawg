@@ -45,7 +45,7 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 	const [shared, setShared] = useState<Notice | null>(null);
 	// The last tap lost the share sheet to its check: the next one copies inside its own gesture.
 	const copyNextRef = useRef(false);
-	const [sharing, setSharing] = useState(false);
+	const [busy, setBusy] = useState<'share' | 'copy' | null>(null);
 	const shownRef = useRef(false);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` re-runs the request after a failure.
@@ -185,24 +185,36 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 		return current.invite;
 	}
 
-	async function share(): Promise<void> {
-		if (sharing || state.status !== 'ready') return;
-		const shown = state.invite;
-		// Expiry needs no server: a dead link reloads and is never shared.
-		if (new Date(shown.expiresAt).getTime() <= Date.now()) {
-			setShared(null);
-			setAttempt((n) => n + 1);
-			return;
-		}
-		setSharing(true);
-		const copyNow = copyNextRef.current;
+	/** The shown link when it can go out. Expiry needs no server: a dead link reloads instead. */
+	function usableInvite(): CreatedInvite | null {
+		if (busy || state.status !== 'ready') return null;
+		if (new Date(state.invite.expiresAt).getTime() > Date.now()) return state.invite;
+		setShared(null);
+		setAttempt((n) => n + 1);
+		return null;
+	}
+
+	/** Only a link that left the page counts: a cancelled share sheet or a failed copy sends nothing. */
+	function reportShared(method: 'share' | 'copy' | 'whatsapp'): void {
+		if (source === 'card') posthog.capture('invite_card_shared', { method });
+		else posthog.capture('solo_invite_shared', { method });
+	}
+
+	/** `copy` puts the bare link on the clipboard, `share` hands the whole message on. */
+	async function send(action: 'share' | 'copy'): Promise<void> {
+		const shown = usableInvite();
+		if (!shown) return;
+		setBusy(action);
+		const copyNow = action === 'copy' || copyNextRef.current;
 		copyNextRef.current = false;
 		try {
 			// Every tap asks the server, and no answer is reused: a revoked or used-up link never
 			// goes out, however late the live channel reports it.
 			const confirmed = confirmShown(shown);
 			const message = (invite: CreatedInvite) =>
-				render(inviteShareMessage(wg.name, invite.url, invite.expiresAt));
+				action === 'copy'
+					? invite.url
+					: render(inviteShareMessage(wg.name, invite.url, invite.expiresAt));
 			let outcome: ShareOutcome;
 			if (copyNow) {
 				// The clipboard write starts inside this tap and receives only what this check confirms.
@@ -220,15 +232,39 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 			}
 			if (outcome === 'cancelled') return;
 			setShared(outcome);
-			if (outcome !== 'failed') {
-				const method = outcome === 'shared' ? 'share' : 'copy';
-				if (source === 'card') posthog.capture('invite_card_shared', { method });
-				else posthog.capture('solo_invite_shared', { method });
-			}
+			if (outcome !== 'failed') reportShared(outcome === 'shared' ? 'share' : 'copy');
 		} finally {
-			setSharing(false);
+			setBusy(null);
 		}
 	}
 
-	return { state, shared, sharing, share, retry: () => setAttempt((n) => n + 1) };
+	/**
+	 * A tap on the card's WhatsApp link. The link opens inside the tap, because a phone only hands
+	 * a tapped link to the app; false stops it when the invitation has expired. The server check
+	 * runs alongside: if it finds a newer invitation, the card asks to send that one. A failed check
+	 * changes nothing, since a phone may cut the request off when it switches apps.
+	 */
+	function openWhatsApp(): boolean {
+		const shown = usableInvite();
+		if (!shown) return false;
+		setShared(null);
+		reportShared('whatsapp');
+		void currentInvite(wg.shareCode, identity.memberId).then((current) => {
+			if (!current.ok || !current.invite || current.invite.id === shown.id) return;
+			setState({ status: 'ready', invite: current.invite });
+			setShared('fresh');
+		});
+		return true;
+	}
+
+	return {
+		state,
+		shared,
+		sharing: busy !== null,
+		copying: busy === 'copy',
+		share: () => send('share'),
+		copyLink: () => send('copy'),
+		openWhatsApp,
+		retry: () => setAttempt((n) => n + 1),
+	};
 }
