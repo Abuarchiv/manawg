@@ -370,6 +370,25 @@ describe('daily overview model', () => {
 		]);
 	});
 
+	test('tells an empty week apart from one whose own chores are listed in "Für dich"', () => {
+		const agendaFor = (assignedMemberId: string, nextDueAt: string) =>
+			getWeekAgenda({
+				shareCode: 'WG/1',
+				currentMemberId: 'member-me',
+				now: Date.parse('2026-09-02T10:00:00.000Z'),
+				events: [],
+				dueChores: [{ id: 'bad', title: 'Bad', nextDueAt, overdue: false, assignedMemberId }],
+			});
+
+		assert.partialDeepStrictEqual(agendaFor('member-me', '2026-09-03T09:00:00+02:00'), {
+			overdue: [],
+			upcoming: [],
+			ownChoresElsewhere: true,
+		});
+		assert.equal(agendaFor('member-me', '2026-09-07T09:00:00+02:00').ownChoresElsewhere, false);
+		assert.equal(agendaFor('member-other', '2026-09-03T09:00:00+02:00').ownChoresElsewhere, false);
+	});
+
 	test('uses Berlin dates across Sundays, Mondays, year boundaries, and DST changes', () => {
 		const spring = getBerlinWeekWindow(Date.parse('2026-03-29T01:30:00.000Z'));
 		const fall = getBerlinWeekWindow(Date.parse('2026-10-25T01:30:00.000Z'));

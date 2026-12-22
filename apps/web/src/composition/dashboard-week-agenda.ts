@@ -54,6 +54,8 @@ export interface WeekAgenda {
 	sundayKey: string;
 	overdue: WeekAgendaItem[];
 	upcoming: WeekAgendaItem[];
+	/** An own chore is due by Sunday but listed in "Für dich", so the week is not empty without rows here. */
+	ownChoresElsewhere: boolean;
 }
 
 export function getWeekAgenda(input: {
@@ -75,15 +77,19 @@ export function getWeekAgenda(input: {
 	const base = `/wg/${encodeURIComponent(input.shareCode)}`;
 	const overdue: WeekAgendaItem[] = [];
 	const upcoming: WeekAgendaItem[] = [];
+	let ownChoresElsewhere = false;
 
 	for (const chore of input.dueChores) {
 		const isOwn = chore.assignedMemberId === input.currentMemberId;
-		// Own chores live in "Für dich" — except those 4+ days out, which it drops.
-		if (isOwn && choreUrgency(chore.nextDueAt, now) !== 3) continue;
 		const at = parseTimestamp(chore.nextDueAt);
 		if (at === null) continue;
 		const dayKey = berlinDayKey(new Date(at));
 		if (dayKey > window.sundayKey) continue;
+		// Own chores live in "Für dich" — except those 4+ days out, which it drops.
+		if (isOwn && choreUrgency(chore.nextDueAt, now) !== 3) {
+			ownChoresElsewhere = true;
+			continue;
+		}
 		const who: string | Message = isOwn
 			? { key: 'home.agenda.you' }
 			: (chore.assignedMemberName ?? { key: 'home.today.unassigned' });
@@ -145,5 +151,6 @@ export function getWeekAgenda(input: {
 		sundayKey: window.sundayKey,
 		overdue: overdue.sort(sortByDate),
 		upcoming: upcoming.sort(sortByDate),
+		ownChoresElsewhere,
 	};
 }

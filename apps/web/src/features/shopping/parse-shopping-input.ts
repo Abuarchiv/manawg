@@ -5,7 +5,7 @@ import { QUANTITY_MAX } from './components/constants';
 // An English "of" after the amount ("2 packs of oat milk") is dropped from the name, and so is a
 // Spanish "de" after a unit ("2 paquetes de leche", "2 kg de arroz").
 const QUANTITY_PREFIX =
-	/^(\d+(?:[.,]\d+)?\s*(?:x|×|stk\.?|stück|l|liter|ml|g|kg|packungen|packung|pck\.?|dosen|dose|flaschen|flasche|rollen|rolle|pcs?|packs?|rolls?|cans?|bottles?|litres?|liters?|kilos?|lbs?|oz|bags?|boxes|box|jars?|gläser|glas|beutel|bund|paquetes?|latas?|botellas?|bolsas?|cajas?|botes?|frascos?|docenas?|litros?)?)\s+(?:of\s+(?=\S))?(\S.*)$/i;
+	/^(\d+(?:[.,]\d+)?\s*(?:x|×|stk\.?|stück|l|liter|ml|g|kg|packungen|packung|pck\.?|dosen|dose|flaschen|flasche|rollen|rolle|pcs?|packs?|rolls?|cans?|bottles?|litres?|liters?|kilos?|lbs?|oz|bags?|boxes|box|jars?|gläser|glas|beutel|bund|tüten?|becher|kisten?|kasten|kästen|tafeln?|netze?|stangen?|tuben?|sack|säcke|pakete?|päckchen|paquetes?|latas?|botellas?|bolsas?|cajas?|botes?|frascos?|docenas?|litros?)?)\s+(?:of\s+(?=\S))?(\S.*)$/i;
 
 // The unit follows the digits directly ("2kg") or after a space ("2 kg").
 const SPANISH_UNIT =

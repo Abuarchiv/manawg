@@ -101,6 +101,7 @@ export default {
 		upcoming: 'Próximamente',
 		moreUpcoming: '{count, plural, one {Un evento o tarea más} other {# eventos y tareas más}}',
 		nothingPlanned: 'No hay nada planeado hasta el domingo.',
+		nothingElsePlanned: 'No hay nada más planeado hasta el domingo.',
 		timeZoneNotice:
 			'Este dispositivo usa la zona horaria {zone}. Las horas y los días de esta lista siguen la hora de Berlín.',
 	},

@@ -97,6 +97,7 @@ export default {
 		moreUpcoming:
 			'{count, plural, one {Ein weiterer Termin oder eine Aufgabe} other {# weitere Termine und Aufgaben}}',
 		nothingPlanned: 'Bis Sonntag nichts geplant.',
+		nothingElsePlanned: 'Sonst ist bis Sonntag nichts geplant.',
 		timeZoneNotice:
 			'Dieses Gerät nutzt die Zeitzone {zone}. Uhrzeiten und Tage in dieser Liste folgen der Berliner Zeit.',
 	},

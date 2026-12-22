@@ -20,6 +20,23 @@ test('German unit words keep matching', () => {
 	});
 });
 
+test('everyday German packaging words stay in the quantity', () => {
+	for (const [input, quantity, name] of [
+		['2 Tüten Chips', '2 Tüten', 'Chips'],
+		['3 Becher Joghurt', '3 Becher', 'Joghurt'],
+		['1 Kasten Wasser', '1 Kasten', 'Wasser'],
+		['2 Kisten Bier', '2 Kisten', 'Bier'],
+		['1 Tafel Schokolade', '1 Tafel', 'Schokolade'],
+		['1 Netz Orangen', '1 Netz', 'Orangen'],
+		['2 Pakete Mehl', '2 Pakete', 'Mehl'],
+		['1 Tube Zahnpasta', '1 Tube', 'Zahnpasta'],
+		['4 Becher', '4', 'Becher'],
+		['2 Tafelkreide', '2', 'Tafelkreide'],
+	] as const) {
+		assert.deepEqual(parseShoppingInput(input), { name, quantity });
+	}
+});
+
 test('further English and German unit words stay in the quantity', () => {
 	assert.deepEqual(parseShoppingInput('2 liters milk'), { name: 'milk', quantity: '2 liters' });
 	assert.deepEqual(parseShoppingInput('2 lb flour'), { name: 'flour', quantity: '2 lb' });
