@@ -17,7 +17,7 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 ## The stage
 
-Start and Money open with a yellow stage (`Stage`, `StageSheet`): the next task with a large photo, or the balance as a large amount. A white sheet slides over it while scrolling. In dark mode the stage is a dark room with warm light. No other page uses it.
+Start, Chores, Shopping and Money open with a yellow stage (`Stage`, `StageSheet`) that shows the one thing the page is about: the next task with a large photo, the week on a wall calendar, the first items of the list, the balance as a large amount. A white sheet slides over it while scrolling. In dark mode the stage is a dark room with warm light. Other pages stay on paper.
 
 ## Photos of things
 

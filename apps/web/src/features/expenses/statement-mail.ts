@@ -49,12 +49,14 @@ interface StatementView {
 	balances: BalanceBlock[];
 }
 
-const SANS = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const HEADLINE = `'Inter Tight', ${SANS}`;
-const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
+const SANS =
+	"'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 const INK = '#0A0A0A';
 const MUTED = '#737373';
 const LINE = '#E5E5E5';
+// The yellow head stays yellow in dark mode, so its ink is a value the dark rules never touch.
+const HEAD_BG = '#FFD32B';
+const HEAD_INK = '#17181A';
 const BODY = '#404040';
 const SURFACE = '#FAFAFA';
 const PAGE_BG = '#F5F5F5';
@@ -206,18 +208,13 @@ function cell(style: string, content: string, attrs = ''): string {
 	return `<td${attrs} style="${style}">${content}</td>`;
 }
 
-function tile(label: string, value: string, divider: boolean): string {
-	const border = divider ? `border-left:1px solid ${LINE};` : '';
-	return cell(
-		`width:33.33%;padding:16px 20px 18px 20px;${border}`,
-		`<div style="font-family:${SANS};font-size:12px;line-height:1.3;color:${MUTED};padding-bottom:8px;">${label}</div>` +
-			`<div style="font-family:${MONO};font-weight:500;font-size:18px;line-height:1.2;color:${INK};white-space:nowrap;">${value}</div>`,
-		' valign="top"',
-	);
+function totalsRow(label: string, value: string, strong = false): string {
+	const text = `padding:12px 0;border-bottom:1px solid ${LINE};font-family:${SANS};font-size:${strong ? 17 : 15}px;line-height:1.4;font-weight:${strong ? 700 : 400};color:${strong ? INK : BODY};`;
+	return `<tr>${cell(text, label)}${cell(`${text}white-space:nowrap;`, value, ' align="right"')}</tr>`;
 }
 
 function statusRow(view: StatementView, t: MailT, locale: Locale): string {
-	const asOf = `<tr><td style="padding:0 0 10px 0;font-family:${MONO};font-size:11px;line-height:1.4;letter-spacing:0.14em;text-transform:uppercase;color:${MUTED};">${escapeHtml(t('statement.openAsOf', { date: view.asOf }))}</td></tr>`;
+	const asOf = `<tr><td style="padding:0 0 10px 0;font-family:${SANS};font-size:14px;line-height:1.4;font-weight:600;color:${MUTED};">${escapeHtml(t('statement.openAsOf', { date: view.asOf }))}</td></tr>`;
 	const rows = statusEntries(view, locale).map((entry) => {
 		const color = entry.kind === 'owes' ? OWES_COLOR : SETTLED_COLOR;
 		const dot = `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background-color:${color};margin-right:10px;vertical-align:middle;"></span>`;
@@ -226,22 +223,22 @@ function statusRow(view: StatementView, t: MailT, locale: Locale): string {
 			.map(
 				(line) =>
 					`<tr><td style="padding:6px 0 0 17px;font-family:${SANS};font-size:14px;line-height:1.5;color:${BODY};">${escapeHtml(line.label)}</td>` +
-					`<td align="right" style="padding:6px 0 0 0;font-family:${MONO};font-size:13px;line-height:1.5;color:${BODY};white-space:nowrap;">${line.amount}</td></tr>`,
+					`<td align="right" style="padding:6px 0 0 0;font-family:${SANS};font-size:13px;line-height:1.5;color:${BODY};white-space:nowrap;">${line.amount}</td></tr>`,
 			)
 			.join('');
-		return `<tr><td valign="middle" style="padding-top:8px;font-family:${SANS};font-weight:500;font-size:15px;line-height:1.4;color:${color};">${dot}${escapeHtml(segmentLabel(t, entry.kind))}</td><td align="right" valign="middle" style="padding-top:8px;font-family:${MONO};font-size:14px;line-height:1.4;color:${amountColor};white-space:nowrap;">${entry.amount}</td></tr>${transfers}`;
+		return `<tr><td valign="middle" style="padding-top:8px;font-family:${SANS};font-weight:500;font-size:15px;line-height:1.4;color:${color};">${dot}${escapeHtml(segmentLabel(t, entry.kind))}</td><td align="right" valign="middle" style="padding-top:8px;font-family:${SANS};font-weight:600;font-size:15px;line-height:1.4;color:${amountColor};white-space:nowrap;">${entry.amount}</td></tr>${transfers}`;
 	});
 	return `<tr><td style="padding:0 0 24px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${asOf}<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.join('')}</table></td></tr></table></td></tr>`;
 }
 
 function header(monthLabel: string): string {
 	const mark = `<img src="${APP_ORIGIN}/email/manawg-mark-96.png" width="24" height="20" alt="" style="display:block;width:24px;height:20px;border:0;">`;
-	return `<tr><td style="padding:22px 40px;border-bottom:1px solid ${LINE};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle" width="1" style="padding-right:10px;">${mark}</td><td valign="middle" style="font-family:${HEADLINE};font-weight:600;font-size:15px;line-height:1;letter-spacing:-0.02em;color:${INK};">ManaWG</td><td align="right" valign="middle" style="font-family:${MONO};font-size:11px;line-height:1;letter-spacing:0.14em;text-transform:uppercase;color:${MUTED};white-space:nowrap;">${escapeHtml(monthLabel)}</td></tr></table></td></tr>`;
+	return `<tr><td bgcolor="${HEAD_BG}" style="background-color:${HEAD_BG};padding:22px 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle" width="1" style="padding-right:10px;">${mark}</td><td valign="middle" style="font-family:${SANS};font-weight:700;font-size:17px;line-height:1;letter-spacing:-0.02em;color:${HEAD_INK};">ManaWG</td><td align="right" valign="middle" style="font-family:${SANS};font-size:14px;line-height:1;font-weight:600;color:${HEAD_INK};white-space:nowrap;">${escapeHtml(monthLabel)}</td></tr></table></td></tr>`;
 }
 
 function footer(links: Links, t: MailT): string {
 	const link = `style="color:${MUTED};text-decoration:underline;"`;
-	return `<tr><td bgcolor="${SURFACE}" style="background-color:${SURFACE};border-top:1px solid ${LINE};padding:22px 40px;"><div style="font-family:${SANS};font-size:12px;line-height:1.55;color:${MUTED};">${escapeHtml(t('statement.cadence'))}</div><div style="padding-top:6px;font-family:${MONO};font-size:11px;line-height:1.55;letter-spacing:0.06em;color:${MUTED};"><a href="${escapeHtml(links.settings)}" ${link}>${escapeHtml(t('shell.changeSettings'))}</a> &middot; <a href="${escapeHtml(links.unsubscribe)}" ${link}>${escapeHtml(t('shell.unsubscribe'))}</a></div></td></tr>`;
+	return `<tr><td bgcolor="${SURFACE}" style="background-color:${SURFACE};padding:22px 32px;"><div style="font-family:${SANS};font-size:12px;line-height:1.55;color:${MUTED};">${escapeHtml(t('statement.cadence'))}</div><div style="padding-top:6px;font-family:${SANS};font-size:12px;line-height:1.55;color:${MUTED};"><a href="${escapeHtml(links.settings)}" ${link}>${escapeHtml(t('shell.changeSettings'))}</a> &nbsp; <a href="${escapeHtml(links.unsubscribe)}" ${link}>${escapeHtml(t('shell.unsubscribe'))}</a></div></td></tr>`;
 }
 
 function htmlDocument(
@@ -256,10 +253,10 @@ function htmlDocument(
 		input.withPdf === false
 			? ''
 			: `<tr><td style="padding:0 0 16px 0;font-family:${SANS};font-size:14px;line-height:1.5;color:${BODY};">${escapeHtml(t('statement.attached'))}</td></tr>`;
-	const button = `<tr><td style="padding:0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${BUTTON_BG}" style="background-color:${BUTTON_BG};border-radius:10px;"><a href="${escapeHtml(links.statement)}" style="display:inline-block;padding:13px 20px;font-family:${SANS};font-size:15px;line-height:1.3;font-weight:500;color:${SURFACE};text-decoration:none;border-radius:10px;">${escapeHtml(t('statement.viewStatement'))}</a></td></tr></table></td></tr>`;
-	const tiles = `<tr><td style="padding:0 0 24px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${LINE};border-radius:14px;border-collapse:separate;"><tr>${tile(escapeHtml(t('statement.total')), money(input.statement.totalCents), false)}${tile(escapeHtml(t('statement.expenses')), String(view.expenseCount), true)}${tile(escapeHtml(t('statement.share')), money(view.shareCents), true)}</tr></table></td></tr>`;
-	const eyebrow = `<tr><td style="padding:0 0 14px 0;font-family:${MONO};font-size:11px;line-height:1.4;letter-spacing:0.14em;text-transform:uppercase;color:${MUTED};">${escapeHtml(input.wgName)}</td></tr>`;
-	const title = `<tr><td style="padding:0 0 28px 0;font-family:${HEADLINE};font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-0.03em;color:${INK};">${escapeHtml(t('statement.title', { month: view.monthName }))}</td></tr>`;
+	const button = `<tr><td style="padding:0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${BUTTON_BG}" style="background-color:${BUTTON_BG};border-radius:999px;"><a href="${escapeHtml(links.statement)}" style="display:inline-block;padding:15px 24px;font-family:${SANS};font-size:16px;line-height:1.3;font-weight:600;color:${SURFACE};text-decoration:none;border-radius:999px;">${escapeHtml(t('statement.viewStatement'))}</a></td></tr></table></td></tr>`;
+	const totals = `<tr><td style="padding:0 0 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${totalsRow(escapeHtml(t('statement.share')), money(view.shareCents), true)}${totalsRow(escapeHtml(t('statement.total')), money(input.statement.totalCents))}${totalsRow(escapeHtml(t('statement.expenses')), String(view.expenseCount))}</table></td></tr>`;
+	const eyebrow = `<tr><td style="padding:0 0 14px 0;font-family:${SANS};font-size:14px;line-height:1.4;font-weight:600;color:${MUTED};">${escapeHtml(input.wgName)}</td></tr>`;
+	const title = `<tr><td style="padding:0 0 28px 0;font-family:${SANS};font-weight:700;font-size:34px;line-height:1.1;letter-spacing:-0.03em;color:${INK};">${escapeHtml(t('statement.title', { month: view.monthName }))}</td></tr>`;
 	return `<!DOCTYPE html>
 <html lang="${htmlLang(locale)}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -273,12 +270,12 @@ function htmlDocument(
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">${escapeHtml(preheader(view, t, locale))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${PAGE_BG}" style="background-color:${PAGE_BG};">
 <tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${CARD_BG}" style="width:100%;max-width:600px;background-color:${CARD_BG};border:1px solid ${LINE};">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${CARD_BG}" style="width:100%;max-width:600px;background-color:${CARD_BG};border-radius:24px;border-collapse:separate;overflow:hidden;">
 ${header(view.monthLabel)}
-<tr><td style="padding:40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 ${eyebrow}
 ${title}
-${tiles}
+${totals}
 ${statusRow(view, t, locale)}
 ${attached}
 ${button}

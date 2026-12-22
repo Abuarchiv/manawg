@@ -9,9 +9,9 @@ export default {
 	welcome: {
 		subject: 'Willkommen bei ManaWG',
 		preheader: 'Drei Schritte, dann läuft eure WG.',
-		title: 'Verschiedene Menschen teilen einen Alltag.',
+		title: 'Dein Konto ist bereit.',
 		intro:
-			'{named, select, yes {Hallo {firstName}, dein Konto ist bereit.} other {Dein Konto ist bereit.}} ManaWG hält Ausgaben, Putzplan, Einkauf und Termine für alle in der WG an einem Ort.',
+			'{named, select, yes {Hallo {firstName}. } other {}}ManaWG hält Ausgaben, Putzplan, Einkauf und Termine für alle in der WG an einem Ort.',
 		stepCreate: 'WG anlegen oder per Einladung beitreten',
 		stepInvite: 'Mitbewohner einladen',
 		stepFirstExpense: 'Erste Ausgabe eintragen',
@@ -35,8 +35,7 @@ export default {
 	reminder: {
 		subject: 'Noch offen bei {creditor}: {amount}',
 		title: 'Noch offen bei {creditor}.',
-		amountLabel: 'Noch offen bei {creditor}',
-		eyebrow: 'Erinnerung',
+		amountLabel: 'Offener Betrag',
 		age: '{days, plural, =0 {Ältester Posten von heute.} one {Ältester Posten # Tag alt.} other {Ältester Posten # Tage alt.}}',
 		netted:
 			'Die neuesten Posten. Zahlungen und Ausgaben in die andere Richtung sind im Betrag oben schon verrechnet.',
@@ -78,7 +77,6 @@ export default {
 		subject: 'Dein Auszug aus {wgName}',
 		preheaderOpen: 'Deine offenen Salden zum Auszug.',
 		preheaderSettled: 'Alles beglichen.',
-		eyebrow: 'Auszug',
 		title: 'Du bist aus {wgName} ausgezogen.',
 		intro:
 			'Hier ist deine letzte Übersicht aus {wgName}. Deine Einträge bleiben für die anderen erhalten, damit die Beträge stimmen.',

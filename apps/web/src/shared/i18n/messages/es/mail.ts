@@ -12,9 +12,9 @@ export default {
 	welcome: {
 		subject: 'Te damos la bienvenida a ManaWG',
 		preheader: 'Tres pasos y tu piso estará en marcha.',
-		title: 'Personas distintas, un día a día compartido.',
+		title: 'Tu cuenta está lista.',
 		intro:
-			'{named, select, yes {Hola {firstName}, tu cuenta está lista.} other {Tu cuenta está lista.}} ManaWG reúne en un solo sitio los gastos, el plan de limpieza, las compras y los eventos de todo el piso.',
+			'{named, select, yes {Hola {firstName}. } other {}}ManaWG reúne en un solo sitio los gastos, el plan de limpieza, las compras y los eventos de todo el piso.',
 		stepCreate: 'Crea un piso o únete con una invitación',
 		stepInvite: 'Invita a tus compañeros de piso',
 		stepFirstExpense: 'Añade el primer gasto',
@@ -37,8 +37,7 @@ export default {
 	reminder: {
 		subject: '{amount} para {creditor}, aún pendiente',
 		title: 'Aún pendiente con {creditor}.',
-		amountLabel: 'Aún pendiente con {creditor}',
-		eyebrow: 'Recordatorio',
+		amountLabel: 'Importe pendiente',
 		age: '{days, plural, =0 {El gasto más antiguo es de hoy.} one {El gasto más antiguo tiene # día.} other {El gasto más antiguo tiene # días.}}',
 		netted:
 			'Los gastos más recientes. Los pagos y gastos en sentido contrario ya están descontados del importe de arriba.',
@@ -80,7 +79,6 @@ export default {
 		subject: 'Tu salida de {wgName}',
 		preheaderOpen: 'Tus saldos abiertos al irte.',
 		preheaderSettled: 'Todo saldado.',
-		eyebrow: 'Salida',
 		title: 'Te has mudado de {wgName}.',
 		intro:
 			'Este es tu resumen final de {wgName}. Tus entradas se quedan en el piso para que las cuentas sigan cuadrando para los demás.',

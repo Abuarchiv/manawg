@@ -104,7 +104,7 @@ export function renderReminderMail(input: {
 	const blocks: MailBlock[] = [
 		{
 			kind: 'amount',
-			label: t('reminder.amountLabel', creditor),
+			label: t('reminder.amountLabel'),
 			value: `−${amount}`,
 			tone: 'owes',
 		},
@@ -130,7 +130,7 @@ export function renderReminderMail(input: {
 		locale,
 		subject: t('reminder.subject', { ...creditor, amount }),
 		preheader: t('reminder.age', { days: Math.max(0, input.oldestDebtAgeDays) }),
-		eyebrow: `${t('reminder.eyebrow')} · ${input.wgName}`,
+		eyebrow: input.wgName,
 		title: t('reminder.title', creditor),
 		blocks,
 		button: { label: t('reminder.button'), url: `${WG_PATH(input.shareCode)}/expenses` },
@@ -269,7 +269,7 @@ export function renderMoveOutMail(input: {
 		locale,
 		subject: t('moveOut.subject', wg),
 		preheader: t(settled ? 'moveOut.preheaderSettled' : 'moveOut.preheaderOpen'),
-		eyebrow: `${t('moveOut.eyebrow')} · ${input.wgName}`,
+		eyebrow: input.wgName,
 		title: t('moveOut.title', wg),
 		blocks,
 		footerNote: t('moveOut.footer'),
