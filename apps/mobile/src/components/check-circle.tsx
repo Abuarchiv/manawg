@@ -8,9 +8,10 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { Glyph } from '~/components/glyph';
-import { useColors } from '~/lib/theme';
+import { strokeColor } from '~/lib/people';
+import { useColors, useScheme } from '~/lib/theme';
 
-const SIZE = 28;
+export const CHECK_SIZE = 28;
 
 /**
  * The ring that fills in the colour of whoever ticks it; the tick lands with a small overshoot.
@@ -26,6 +27,7 @@ export function CheckCircle({
 	strong?: boolean;
 }) {
 	const colors = useColors();
+	const scheme = useScheme();
 	const reducedMotion = useReducedMotion();
 	const progress = useSharedValue(checked ? 1 : 0);
 
@@ -48,7 +50,7 @@ export function CheckCircle({
 				styles.ring,
 				{
 					borderWidth: strong ? 2.5 : 1.5,
-					borderColor: checked ? 'transparent' : strong ? color : colors.ring,
+					borderColor: checked ? 'transparent' : strong ? strokeColor(color, scheme) : colors.ring,
 				},
 			]}
 		>
@@ -61,17 +63,17 @@ export function CheckCircle({
 
 const styles = StyleSheet.create({
 	ring: {
-		width: SIZE,
-		height: SIZE,
-		borderRadius: SIZE / 2,
+		width: CHECK_SIZE,
+		height: CHECK_SIZE,
+		borderRadius: CHECK_SIZE / 2,
 		flexShrink: 0,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
 	fill: {
-		width: SIZE,
-		height: SIZE,
-		borderRadius: SIZE / 2,
+		width: CHECK_SIZE,
+		height: CHECK_SIZE,
+		borderRadius: CHECK_SIZE / 2,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},

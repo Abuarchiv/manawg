@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { mutationError } from '@/core/http/error-codes';
-import { formatShortDate } from '@/core/utils/time';
 import type { Chore, ChoreListResponse } from '@/features/chores/components/chore-types';
-import type { Message } from '@/shared/i18n/message';
+import type { Message, MessageKey } from '@/shared/i18n/message';
 import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
-import { locale, useT } from '~/lib/i18n';
+import { shortDay } from '~/lib/day-label';
+import { errorFeedback, successFeedback, tapFeedback } from '~/lib/haptics';
+import { type NativeKey, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -21,20 +21,22 @@ type CompleteResponse = {
 	};
 };
 
-const SAVE_FAILED: Message = { key: 'chores.completion.saveFailed' };
+// `MessageKey` lists the web catalog only; the native texts sit in the same one at runtime.
+const FAILED = 'native.choreFailed' satisfies NativeKey as string as MessageKey;
 /** The tick stays visible this long before the chore moves on to the next person. */
 const TICK_MS = 450;
 
-function completionError(code: string): Message {
+function completionError(code: string, title: string): Message {
+	const subject: Message = { key: FAILED, values: { title } };
 	return mutationError(
-		SAVE_FAILED,
+		subject,
 		code,
 		{
 			chore_already_completed: { key: 'chores.completion.alreadyCompleted' },
 			chore_occurrence_changed: { key: 'chores.completion.occurrenceChanged' },
 			completion_insert_failed: { key: 'chores.completion.insertFailed' },
 		},
-		{ key: 'chores.errors.sentence', values: { subject: SAVE_FAILED } },
+		{ key: 'chores.errors.sentence', values: { subject } },
 	);
 }
 
@@ -55,7 +57,7 @@ export function useCompleteChore() {
 		]);
 
 	function doneText(title: string, next: CompleteResponse['chore']): string {
-		const date = formatShortDate(next.nextDueAt, 'Europe/Berlin', locale);
+		const date = shortDay(next.nextDueAt);
 		const assignee = find(next.assignedMemberId);
 		if (!assignee) return t('chores.completion.doneUnassigned', { title, date });
 		return t('chores.completion.doneNext', {
@@ -69,7 +71,7 @@ export function useCompleteChore() {
 	async function complete(chore: Chore) {
 		if (doneIds.has(chore.id)) return;
 		setDoneIds((ids) => new Set(ids).add(chore.id));
-		void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+		tapFeedback();
 		const body = {
 			expectedNextDueAt: chore.nextDueAt,
 			expectedAssignedMemberId: chore.assignedMemberId,
@@ -83,7 +85,10 @@ export function useCompleteChore() {
 						memberId: flat.memberId,
 						idempotencyKey,
 					}),
-				),
+				).then((answer) => {
+					successFeedback();
+					return answer;
+				}),
 				new Promise((resolve) => setTimeout(resolve, TICK_MS)),
 			]);
 			client.setQueryData<ChoreListResponse>(
@@ -103,7 +108,8 @@ export function useCompleteChore() {
 					: {}),
 			});
 		} catch (error) {
-			show({ text: t(completionError(errorCode(error))) });
+			errorFeedback();
+			show({ text: t(completionError(errorCode(error), chore.title)) });
 		} finally {
 			setDoneIds((ids) => new Set([...ids].filter((id) => id !== chore.id)));
 			void reload();
@@ -125,6 +131,7 @@ export function useCompleteChore() {
 			});
 			show({ text: t('chores.completion.undone', { title: chore.title }) });
 		} catch {
+			errorFeedback();
 			show({ text: t('chores.completion.undoFailed') });
 		} finally {
 			void reload();

@@ -2,7 +2,6 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Glyph, type GlyphName } from '~/components/glyph';
-import { Section } from '~/components/screen';
 import {
 	Avatar,
 	Button,
@@ -11,19 +10,21 @@ import {
 	DISC_INSET,
 	ErrorText,
 	Row,
-	Tappable,
+	RowPressable,
 	Typography,
 } from '~/components/ui';
 import { API_URL } from '~/lib/config';
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat, useSession } from '~/lib/session';
-import { GUTTER, useColors } from '~/lib/theme';
+import { FONT, GUTTER, useColors } from '~/lib/theme';
+import { useInvite } from '~/lib/use-invite';
 
 export default function Account() {
 	const t = useT();
 	const flat = useFlat();
 	const { openFlat, signOut } = useSession();
+	const { invite } = useInvite();
 	const active = usePeople().people.filter((person) => person.active);
 	const [busy, setBusy] = useState(false);
 	const [failed, setFailed] = useState(false);
@@ -41,37 +42,44 @@ export default function Account() {
 
 	return (
 		<ScrollView contentContainerStyle={{ padding: GUTTER, paddingBottom: 40, gap: 28 }}>
-			<Section title={flat.name}>
-				<Card>
-					{active.map((person, index) => (
-						<Row key={person.id} first={index === 0} inset={DISC_INSET}>
-							<Avatar name={person.name} color={person.color} size={DISC} />
-							<Typography variant="strong" style={{ flex: 1 }}>
-								{person.name}
+			<View style={{ gap: 20 }}>
+				<Typography variant="title" accessibilityRole="header">
+					{flat.name}
+				</Typography>
+				<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginLeft: -8 }}>
+					{active.map((person) => (
+						<View key={person.id} accessible style={{ width: 72, alignItems: 'center', gap: 8 }}>
+							<Avatar name={person.name} color={person.color} size={52} />
+							<Typography
+								variant="meta"
+								numberOfLines={1}
+								style={person.id === flat.memberId ? { fontFamily: FONT.bold } : null}
+							>
+								{person.id === flat.memberId ? t('home.agenda.you') : person.name}
 							</Typography>
-							{person.id === flat.memberId ? (
-								<Typography color="mutedForeground">{t('home.agenda.you')}</Typography>
-							) : null}
-						</Row>
+						</View>
 					))}
-				</Card>
-			</Section>
+				</View>
+			</View>
 			<Card>
 				<LinkRow
 					first
-					glyph="houseLine"
-					label={t('native.switchFlat')}
-					onPress={() => openFlat(null)}
+					glyph="userPlus"
+					label={t('native.inviteFlatmates')}
+					hint={t('native.inviteHint')}
+					onPress={() => void invite()}
 				/>
+				<LinkRow glyph="houseLine" label={t('native.switchFlat')} onPress={() => openFlat(null)} />
 				<LinkRow
-					glyph="arrowSquareOut"
+					glyph="gearSix"
+					opensBrowser
 					label={t('native.openWeb')}
 					hint={t('native.openWebHint')}
 					onPress={() => void WebBrowser.openBrowserAsync(`${API_URL}/wg/${flat.code}/settings`)}
 				/>
 			</Card>
 			<View style={{ gap: 12 }}>
-				<ErrorText>{failed ? t('settings.signOut.failed') : null}</ErrorText>
+				<ErrorText>{failed ? t('native.signOutFailed') : null}</ErrorText>
 				<Button
 					variant="secondary"
 					label={t('native.signOut')}
@@ -88,17 +96,19 @@ function LinkRow({
 	label,
 	hint,
 	first = false,
+	opensBrowser = false,
 	onPress,
 }: {
 	glyph: GlyphName;
 	label: string;
 	hint?: string;
 	first?: boolean;
+	opensBrowser?: boolean;
 	onPress: () => void;
 }) {
 	const colors = useColors();
 	return (
-		<Tappable accessibilityRole="button" onPress={onPress}>
+		<RowPressable accessibilityRole="button" onPress={onPress}>
 			<Row first={first} inset={DISC_INSET}>
 				<View style={{ width: DISC, alignItems: 'center' }}>
 					<Glyph name={glyph} size={24} color={colors.foreground} />
@@ -111,8 +121,12 @@ function LinkRow({
 						</Typography>
 					) : null}
 				</View>
-				<Glyph name="caretRight" size={16} color={colors.mutedForeground} />
+				<Glyph
+					name={opensBrowser ? 'arrowSquareOut' : 'caretRight'}
+					size={opensBrowser ? 20 : 16}
+					color={colors.mutedForeground}
+				/>
 			</Row>
-		</Tappable>
+		</RowPressable>
 	);
 }

@@ -31,7 +31,7 @@ export default function TabsLayout() {
 				<NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger name="shopping">
-				<NativeTabs.Trigger.Label>{t('shell.nav.shopping')}</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t('native.shopping')}</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
 					sf={{ default: 'basket', selected: 'basket.fill' }}
 					md="shopping_basket"

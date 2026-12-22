@@ -1,29 +1,59 @@
 import { dueLabel } from '@/composition/dashboard-today';
-import { formatShortDate } from '@/core/utils/time';
+import { CHORE_INTERVAL_MAX_DAYS, CHORE_INTERVAL_MAX_MONTHS } from '@/features/chores/chore-limits';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import type { Chore } from '@/features/chores/components/chore-types';
-import { locale, type useT } from '~/lib/i18n';
+import { shortDay } from '~/lib/day-label';
+import type { useT } from '~/lib/i18n';
 
 type Translate = ReturnType<typeof useT>;
 
 /** Up to a week ahead people count days, after that they look for the date. */
 export function choreDueText(nextDueAt: string, t: Translate): string {
 	const days = calendarDayDistance(nextDueAt, Date.now());
-	if (days !== null && days > 7) return formatShortDate(nextDueAt, 'Europe/Berlin', locale);
+	if (days !== null && days > 7) return shortDay(nextDueAt);
+	if (days === 1) return t('chores.status.tomorrow');
 	return t(dueLabel(nextDueAt, Date.now()));
+}
+
+type Unit = 'days' | 'weeks' | 'months';
+export type Cadence = { count: number; unit: Unit };
+
+/** The limits of the API; weeks are stored as days. */
+export const CADENCE_MAX: Record<Unit, number> = {
+	days: CHORE_INTERVAL_MAX_DAYS,
+	weeks: Math.floor(CHORE_INTERVAL_MAX_DAYS / 7),
+	months: CHORE_INTERVAL_MAX_MONTHS,
+};
+
+/** „jede Woche“, „alle 3 Tage“: fits into a sentence and stands alone. */
+export function everyText({ count, unit }: Cadence, t: Translate): string {
+	if (unit === 'days')
+		return count === 1 ? t('native.choreEachDay') : t('native.everyDays', { count });
+	if (unit === 'weeks') {
+		return count === 1 ? t('native.choreEachWeek') : t('native.everyWeeks', { count });
+	}
+	return count === 1 ? t('native.choreEachMonth') : t('native.choreEveryMonths', { count });
+}
+
+/** The fields of the API for a rhythm. */
+export function cadenceFields({ count, unit }: Cadence) {
+	return unit === 'months'
+		? ({ intervalDays: count, recurrenceType: 'months' } as const)
+		: ({ intervalDays: unit === 'weeks' ? count * 7 : count, recurrenceType: 'days' } as const);
 }
 
 export function cadenceText(
 	{ intervalDays, recurrenceType }: Pick<Chore, 'intervalDays' | 'recurrenceType'>,
 	t: Translate,
 ): string {
-	if (recurrenceType === 'days' && intervalDays > 1 && intervalDays !== 7) {
-		return intervalDays % 7 === 0
-			? t('native.everyWeeks', { count: intervalDays / 7 })
-			: t('native.everyDays', { count: intervalDays });
-	}
-	return t(formatChoreCadence(intervalDays, recurrenceType));
+	const known = formatChoreCadence(intervalDays, recurrenceType);
+	// The catalog abbreviates its counted rhythms; a phone row has room for the whole word.
+	if (!known.values) return t(known);
+	if (recurrenceType === 'months') return everyText({ count: intervalDays, unit: 'months' }, t);
+	return intervalDays % 7 === 0
+		? everyText({ count: intervalDays / 7, unit: 'weeks' }, t)
+		: everyText({ count: intervalDays, unit: 'days' }, t);
 }
 
 /** What is due now, within a week and later. Own chores stand out by their ring, not by a group. */

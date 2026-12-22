@@ -25,3 +25,15 @@ export function dayLabel(day: string, t: ReturnType<typeof useT>): string {
 	if (Number.isNaN(date.getTime())) return t('expenses.history.unknownDate');
 	return (day.slice(0, 4) === today.slice(0, 4) ? sameYear : otherYear).format(date);
 }
+
+const shortDate = new Intl.DateTimeFormat(locale, {
+	day: 'numeric',
+	month: 'short',
+	timeZone: 'Europe/Berlin',
+});
+
+/** „21. Jan.“, for a date inside a line of text. */
+export function shortDay(iso: string): string {
+	const date = new Date(iso);
+	return Number.isNaN(date.getTime()) ? '' : shortDate.format(date);
+}

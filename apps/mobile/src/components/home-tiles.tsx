@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
 import { formatEuroCents } from '@/core/utils/money';
 import { Glyph, type GlyphName } from '~/components/glyph';
+import { Money } from '~/components/money';
 import { Avatar, Tappable, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { ownBalances } from '~/lib/own-balance';
@@ -40,22 +41,37 @@ function Tile({
 	);
 }
 
+const MAX_NAMES = 3;
+
 /** The server sends „Tomaten (500 g)“; the tile has room for the names only. */
 const withoutQuantity = (name: string) => name.replace(/ \([^()]*\)$/, '');
 
 export function ShoppingTile({ count, names }: { count: number; names: string[] }) {
 	const t = useT();
 	const router = useRouter();
+	const shown = names.slice(0, count > MAX_NAMES ? MAX_NAMES - 1 : MAX_NAMES);
 	return (
 		<Tile
 			glyph="basket"
-			label={t('native.shoppingList')}
+			label={count === 0 ? t('native.shopping') : t('native.openCount', { count })}
 			onPress={() => router.navigate('/shopping')}
 		>
-			<Typography variant="figure">{count}</Typography>
-			<Typography variant="meta" color="mutedForeground" numberOfLines={1}>
-				{count === 0 ? t('native.toBuyNothing') : names.map(withoutQuantity).join(', ')}
-			</Typography>
+			{count === 0 ? (
+				<Typography variant="heading">{t('native.toBuyNothing')}</Typography>
+			) : (
+				<View>
+					{shown.map((name) => (
+						<Typography key={name} variant="strong" numberOfLines={1}>
+							{withoutQuantity(name)}
+						</Typography>
+					))}
+					{count > shown.length ? (
+						<Typography variant="meta" color="mutedForeground" style={{ marginTop: 4 }}>
+							{t('native.moreCount', { count: count - shown.length })}
+						</Typography>
+					) : null}
+				</View>
+			)}
 		</Tile>
 	);
 }
@@ -78,11 +94,9 @@ export function BalanceTile({
 		: t('shell.nav.expenses');
 	return (
 		<Tile glyph="wallet" label={label} onPress={() => router.navigate('/expenses')}>
-			<Typography variant="figure" numberOfLines={1} adjustsFontSizeToFit>
-				{formatEuroCents(first?.cents ?? 0, first?.currency, { locale })}
-			</Typography>
+			<Money variant="figure" cents={first?.cents ?? 0} currency={first?.currency} />
 			{first ? (
-				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
 					{first.parts.slice(0, 4).map((part) => (
 						<Avatar key={part.id} name={part.name} color={colorOf(part.id)} size={28} />
 					))}
@@ -113,5 +127,5 @@ const styles = StyleSheet.create({
 		borderCurve: 'continuous',
 		gap: 4,
 	},
-	label: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
+	label: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
 });

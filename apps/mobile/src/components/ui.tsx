@@ -1,6 +1,7 @@
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useState } from 'react';
 import {
 	ActivityIndicator,
+	Platform,
 	Pressable,
 	type PressableProps,
 	type StyleProp,
@@ -113,7 +114,26 @@ export function Avatar({ name, color, size = 32 }: { name: string; color: string
 	);
 }
 
-/** Every tappable surface answers the finger the same way. */
+/** A row that can be tapped: the whole row lights up, the way system lists do it. */
+export function RowPressable({
+	style,
+	...props
+}: PressableProps & { style?: StyleProp<ViewStyle> }) {
+	const colors = useColors();
+	return (
+		<Pressable
+			unstable_pressDelay={60}
+			android_ripple={{ color: colors.border, foreground: true }}
+			{...props}
+			style={({ pressed }) => [
+				pressed && Platform.OS !== 'android' ? { backgroundColor: colors.muted } : null,
+				style,
+			]}
+		/>
+	);
+}
+
+/** Every other tappable surface answers the finger the same way. */
 export function Tappable({ style, ...props }: PressableProps & { style?: StyleProp<ViewStyle> }) {
 	return (
 		<Pressable {...props} style={({ pressed }) => [style, pressed ? { opacity: 0.6 } : null]} />
@@ -181,11 +201,22 @@ export function AddButton({ label, onPress }: { label: string; onPress: () => vo
 
 export function Field({
 	label,
+	hint,
+	error,
 	style,
 	ref,
+	onFocus,
+	onBlur,
 	...props
-}: TextInputProps & { label: string; ref?: Ref<TextInputInstance> }) {
+}: TextInputProps & {
+	label: string;
+	hint?: string | undefined;
+	/** What is wrong with this field; takes the place of the hint. */
+	error?: string | null;
+	ref?: Ref<TextInputInstance>;
+}) {
 	const colors = useColors();
+	const [focused, setFocused] = useState(false);
 	return (
 		<View style={{ gap: 8 }}>
 			<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
@@ -194,11 +225,35 @@ export function Field({
 			<TextInput
 				ref={ref}
 				accessibilityLabel={label}
+				accessibilityHint={error ?? hint}
 				placeholderTextColor={colors.mutedForeground}
 				selectionColor={colors.foreground}
 				{...props}
-				style={[styles.input, { color: colors.foreground, backgroundColor: colors.muted }, style]}
+				onFocus={(event) => {
+					setFocused(true);
+					onFocus?.(event);
+				}}
+				onBlur={(event) => {
+					setFocused(false);
+					onBlur?.(event);
+				}}
+				style={[
+					styles.input,
+					{
+						color: colors.foreground,
+						backgroundColor: colors.muted,
+						borderColor: error ? colors.destructive : focused ? colors.foreground : 'transparent',
+					},
+					style,
+				]}
 			/>
+			{error ? (
+				<ErrorText>{error}</ErrorText>
+			) : hint ? (
+				<Typography variant="meta" color="mutedForeground">
+					{hint}
+				</Typography>
+			) : null}
 		</View>
 	);
 }
@@ -218,7 +273,6 @@ const typography = StyleSheet.create({
 		fontSize: 52,
 		lineHeight: 58,
 		letterSpacing: -1.6,
-		fontVariant: ['tabular-nums'],
 	},
 	title: { fontFamily: FONT.heavy, fontSize: 32, lineHeight: 38, letterSpacing: -0.7 },
 	figure: {
@@ -226,7 +280,6 @@ const typography = StyleSheet.create({
 		fontSize: 28,
 		lineHeight: 34,
 		letterSpacing: -0.6,
-		fontVariant: ['tabular-nums'],
 	},
 	heading: { fontFamily: FONT.bold, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
 	strong: { fontFamily: FONT.semibold, fontSize: 17, lineHeight: 22 },
@@ -265,7 +318,8 @@ const styles = StyleSheet.create({
 		minHeight: 52,
 		borderRadius: RADIUS.control,
 		borderCurve: 'continuous',
-		paddingHorizontal: 16,
+		paddingHorizontal: 14,
+		borderWidth: 2,
 		fontFamily: FONT.regular,
 		fontSize: 17,
 	},

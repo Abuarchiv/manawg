@@ -1,12 +1,10 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Share, View } from 'react-native';
 import { Glyph, type GlyphName } from '~/components/glyph';
 import { useSnackbar } from '~/components/snackbar';
 import { Card, DISC_INSET, Disc, Row, Tappable, Typography } from '~/components/ui';
 import { api } from '~/lib/api';
-import { API_URL } from '~/lib/config';
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { flatPath } from '~/lib/queries';
@@ -62,10 +60,10 @@ export function FirstSteps({ alone }: { alone: boolean }) {
 				onPress={() => router.navigate('/shopping')}
 			/>
 			<Step
-				glyph="sparkle"
+				glyph="broom"
 				title={t('native.planChores')}
 				hint={t('native.planChoresHint')}
-				onPress={() => void WebBrowser.openBrowserAsync(`${API_URL}/wg/${flat.code}/chores`)}
+				onPress={() => router.push('/new-chore')}
 			/>
 		</Card>
 	);

@@ -1,5 +1,13 @@
-import { createContext, type ReactNode, use, useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable } from 'react-native';
+import {
+	createContext,
+	type ReactNode,
+	use,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from 'react';
+import { AccessibilityInfo, Keyboard, Platform, Pressable } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typography } from '~/components/ui';
@@ -18,12 +26,15 @@ export function useSnackbar() {
 }
 
 export function SnackbarProvider({ children }: { children: ReactNode }) {
-	const [notice, setNotice] = useState<Notice | null>(null);
+	const [notice, setNotice] = useState<(Notice & { id: number }) | null>(null);
+	const [keyboard, setKeyboard] = useState(0);
+	const count = useRef(0);
 	const colors = useColors();
 	const insets = useSafeAreaInsets();
 
 	const show = useCallback((next: Notice | null) => {
-		setNotice(next);
+		count.current += 1;
+		setNotice(next && { ...next, id: count.current });
 		if (next) AccessibilityInfo.announceForAccessibility(next.text);
 	}, []);
 
@@ -33,25 +44,40 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		return () => clearTimeout(timer);
 	}, [notice]);
 
+	// The add field keeps the keyboard open, and a notice about it must not end up behind it.
+	useEffect(() => {
+		const ios = Platform.OS === 'ios';
+		const shown = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (event) =>
+			setKeyboard(event.endCoordinates.height),
+		);
+		const hidden = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () =>
+			setKeyboard(0),
+		);
+		return () => {
+			shown.remove();
+			hidden.remove();
+		};
+	}, []);
+
 	const action = notice?.action;
 	return (
 		<SnackbarContext value={show}>
 			{children}
 			{notice ? (
 				<Animated.View
-					key={notice.text}
+					key={notice.id}
 					entering={FadeInDown.duration(180)}
 					exiting={FadeOutDown.duration(140)}
 					style={{
 						position: 'absolute',
 						left: 16,
 						right: 16,
-						bottom: insets.bottom + TAB_BAR_HEIGHT,
+						bottom: Math.max(keyboard + 12, insets.bottom + TAB_BAR_HEIGHT),
 						flexDirection: 'row',
 						alignItems: 'center',
 						gap: 12,
-						paddingHorizontal: 18,
-						paddingVertical: 14,
+						paddingHorizontal: 16,
+						paddingVertical: 16,
 						borderRadius: RADIUS.card,
 						backgroundColor: colors.foreground,
 					}}

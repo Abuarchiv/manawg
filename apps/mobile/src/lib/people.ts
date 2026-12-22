@@ -18,6 +18,23 @@ const HUE_STEP = 3;
 /** For chores without an assignee and entries of deleted accounts. */
 const NOBODY = '#74747e';
 
+/** Lighter versions of the same colours, in the same order, for thin lines on dark surfaces. */
+const DARK_STROKES = [
+	'#f07563',
+	'#ec8a3c',
+	'#a9b53a',
+	'#4fbd72',
+	'#6b9cf5',
+	'#9b8bf2',
+	'#ea74b4',
+	'#35b8b3',
+];
+
+export function strokeColor(color: string, scheme: 'light' | 'dark'): string {
+	const index = (COLORS as readonly string[]).indexOf(color);
+	return (scheme === 'dark' && DARK_STROKES[index]) || color;
+}
+
 export type Person = { id: string; name: string; color: string; active: boolean };
 
 function hashCode(text: string): number {
@@ -65,7 +82,7 @@ export function initials(name: string): string {
 		.trim()
 		.split(/[\s-]+/)
 		.filter(Boolean);
-	const letters = [words[0] ?? '?', ...(words.length > 1 ? words.slice(-1) : [])].map(
+	const letters = [words[0] ?? '', ...(words.length > 1 ? words.slice(-1) : [])].map(
 		(word) => Array.from(word)[0],
 	);
 	return letters.join('').toLocaleUpperCase('de-DE');

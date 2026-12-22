@@ -2,40 +2,76 @@ import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Image, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Typography } from '~/components/ui';
+import { Glyph } from '~/components/glyph';
+import { Tappable, Typography } from '~/components/ui';
+import { useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
 
-/** The way into the app: the brand on its colour above, the form on a sheet below. */
+/** The way into the app: the brand on its colour above, the form on a sheet below. After
+ * the first step the sheet takes the rest of the screen. */
 export function EntryLayout({
 	title,
 	hint,
 	brand = false,
+	onBack,
 	children,
 }: {
 	title: string;
 	hint?: string;
 	/** Shows the name of the app above the title. */
 	brand?: boolean;
+	onBack?: () => void;
 	children: ReactNode;
 }) {
 	const colors = useColors();
+	const t = useT();
+	// Steps after the first are for typing, so the mark steps back.
+	const mark = brand ? 220 : 132;
 	return (
 		<View style={{ flex: 1, backgroundColor: colors.accent }}>
 			<StatusBar style="dark" />
 			<SafeAreaView edges={['top']} style={{ flex: 1 }}>
 				<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+					{onBack ? (
+						<Tappable
+							accessibilityRole="button"
+							accessibilityLabel={t('shell.back')}
+							onPress={onBack}
+							style={{
+								width: 48,
+								height: 48,
+								marginLeft: 12,
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							<Glyph name="caretLeft" size={24} color={colors.accentForeground} />
+						</Tappable>
+					) : null}
 					<ScrollView
 						keyboardShouldPersistTaps="handled"
 						bounces={false}
 						contentContainerStyle={{ flexGrow: 1 }}
 					>
-						<View style={{ flex: 1, justifyContent: 'flex-end', padding: 24, minHeight: 200 }}>
+						<View
+							style={{
+								flex: 1,
+								justifyContent: 'flex-end',
+								padding: 24,
+								minHeight: brand ? 200 : 0,
+							}}
+						>
 							<Image
 								accessibilityIgnoresInvertColors
 								source={require('../../assets/icon-foreground.png')}
 								tintColor={colors.accentForeground}
 								resizeMode="contain"
-								style={{ width: 220, height: 220, marginLeft: -46, marginBottom: -28 }}
+								style={{
+									width: mark,
+									height: mark,
+									marginLeft: -mark * 0.21,
+									marginBottom: -mark * 0.12,
+								}}
 							/>
 							{brand ? (
 								<Typography variant="display" color="accentForeground">
@@ -57,6 +93,7 @@ export function EntryLayout({
 						</View>
 						<View
 							style={{
+								flexGrow: brand ? 0 : 1,
 								backgroundColor: colors.card,
 								borderTopLeftRadius: 28,
 								borderTopRightRadius: 28,

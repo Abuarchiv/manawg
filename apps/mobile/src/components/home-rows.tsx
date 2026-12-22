@@ -1,11 +1,13 @@
-import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { View } from 'react-native';
 import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantItem } from '@/composition/dashboard-today';
 import { formatEuroCents } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
 import { Glyph, type GlyphName } from '~/components/glyph';
-import { Avatar, DISC_INSET, Disc, Row, Tappable, Typography } from '~/components/ui';
+import { Avatar, DISC_INSET, Disc, Row, RowPressable, Typography } from '~/components/ui';
+import { API_URL } from '~/lib/config';
+import { shortDay } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
@@ -21,16 +23,21 @@ const GLYPHS: Partial<Record<TodayImportantItem['kind'], GlyphName>> = {
 export function NoticeRow({
 	item,
 	memberId,
+	until,
+	first = false,
 }: {
 	item: TodayImportantItem;
+	/** Whom it is about, for the colour. */
 	memberId?: string | undefined;
+	/** Last day of an absence. */
+	until?: string | undefined;
+	first?: boolean;
 }) {
 	const t = useT();
 	const colors = useColors();
-	const router = useRouter();
 	const { colorOf } = usePeople();
 	const content = (
-		<Row inset={DISC_INSET}>
+		<Row first={first} inset={DISC_INSET}>
 			<Disc glyph={GLYPHS[item.kind] ?? 'pushPin'} color={colorOf(memberId)} />
 			<View style={{ flex: 1 }}>
 				<Typography variant="strong">
@@ -40,19 +47,26 @@ export function NoticeRow({
 					variant="meta"
 					color={item.tone === 'danger' ? 'destructiveText' : 'mutedForeground'}
 				>
-					{typeof item.detail === 'string' ? item.detail : t(item.detail)}
+					{until
+						? t('native.until', { date: shortDay(until) })
+						: typeof item.detail === 'string'
+							? item.detail
+							: t(item.detail)}
 				</Typography>
 			</View>
 			{item.kind === 'recurring' ? (
-				<Glyph name="caretRight" size={16} color={colors.mutedForeground} />
+				<Glyph name="arrowSquareOut" size={20} color={colors.mutedForeground} />
 			) : null}
 		</Row>
 	);
 	if (item.kind !== 'recurring') return content;
 	return (
-		<Tappable accessibilityRole="button" onPress={() => router.navigate('/expenses')}>
+		<RowPressable
+			accessibilityRole="button"
+			onPress={() => void WebBrowser.openBrowserAsync(API_URL + item.href)}
+		>
 			{content}
-		</Tappable>
+		</RowPressable>
 	);
 }
 
@@ -63,21 +77,26 @@ export function ActivityRow({ entry }: { entry: FeedActivityItem }) {
 	const { colorOf } = usePeople();
 	const own = entry.memberId === flat.memberId;
 	const who = own ? t('activity.feed.you') : entry.memberName;
+	const paid = entry.kind === 'expense' && !entry.sentence;
 	const when = t(relativeTimeMessage(entry.timestamp, Date.now(), locale));
 	return (
 		<View style={{ flexDirection: 'row', gap: 12 }}>
 			<Avatar name={entry.memberName} color={colorOf(entry.memberId)} size={32} />
 			<View style={{ flex: 1 }}>
 				<Typography variant="meta" style={{ fontSize: 15, lineHeight: 20 }}>
-					{entry.sentence ? (
+					{entry.sentence || paid ? (
 						<Typography variant="meta" style={{ fontSize: 15, fontFamily: FONT.semibold }}>
 							{`${who} `}
 						</Typography>
 					) : null}
-					{own ? (entry.selfText ?? entry.text) : entry.text}
+					{paid
+						? t('native.newsPaid', { who: own ? 'self' : 'other', title: entry.text })
+						: own
+							? (entry.selfText ?? entry.text)
+							: entry.text}
 				</Typography>
 				<Typography variant="meta" color="mutedForeground">
-					{entry.sentence ? when : `${who} · ${when}`}
+					{entry.sentence || paid ? when : `${who} · ${when}`}
 				</Typography>
 			</View>
 			{entry.amountCents === undefined ? null : (

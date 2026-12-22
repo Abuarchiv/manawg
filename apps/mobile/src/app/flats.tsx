@@ -26,8 +26,8 @@ export default function Flats() {
 	if (mode === 'join') return <JoinFlat onBack={() => setMode('choose')} />;
 	return (
 		<EntryLayout
-			title={t('entry.start.titleChoose')}
-			hint={t(flats.length > 0 ? 'entry.start.descChooseSome' : 'entry.start.descChooseNone')}
+			title={t(flats.length > 0 ? 'native.yourFlats' : 'native.noFlat')}
+			{...(flats.length > 0 ? {} : { hint: t('native.noFlatHint') })}
 		>
 			{flats.map((flat) => (
 				<Tappable
@@ -42,7 +42,8 @@ export default function Flats() {
 						paddingHorizontal: 18,
 						borderRadius: RADIUS.control,
 						borderCurve: 'continuous',
-						backgroundColor: colors.muted,
+						borderWidth: 1,
+						borderColor: colors.ring,
 					}}
 				>
 					<Glyph name="houseLine" size={24} color={colors.foreground} />
@@ -53,16 +54,16 @@ export default function Flats() {
 				</Tappable>
 			))}
 			<Button
-				variant={flats.length > 0 ? 'plain' : 'primary'}
+				variant={flats.length > 0 ? 'secondary' : 'primary'}
 				label={t('entry.start.createNew')}
 				onPress={() => setMode('create')}
 			/>
 			<Button
-				variant={flats.length > 0 ? 'plain' : 'secondary'}
+				variant="secondary"
 				label={t('entry.start.joinInvite')}
 				onPress={() => setMode('join')}
 			/>
-			<ErrorText>{signOutFailed ? t('entry.signOut.failed') : null}</ErrorText>
+			<ErrorText>{signOutFailed ? t('native.signOutFailed') : null}</ErrorText>
 			<Button
 				variant="plain"
 				label={t('native.signOut')}
@@ -95,7 +96,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	async function submit() {
 		const body = { name: name.trim(), creatorName: creatorName.trim() };
 		if (!body.name) return setError(t('entry.errors.wgNameMissing'));
-		if (!body.creatorName) return setError(t('entry.errors.displayNameMissing'));
+		if (!body.creatorName) return setError(t('native.nameMissing'));
 		setBusy(true);
 		setError(null);
 		try {
@@ -111,7 +112,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	}
 
 	return (
-		<EntryLayout title={t('entry.start.titleCreate')}>
+		<EntryLayout title={t('entry.start.titleCreate')} onBack={onBack}>
 			<Field
 				label={t('entry.start.flatName')}
 				placeholder={t('entry.start.flatNamePlaceholder')}
@@ -120,7 +121,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 				maxLength={WG_NAME_MAX_LENGTH}
 			/>
 			<Field
-				label={t('entry.start.displayName')}
+				label={t('native.nameInFlat')}
 				placeholder={t('entry.start.displayNamePlaceholder')}
 				value={creatorName}
 				onChangeText={setCreatorName}
@@ -128,7 +129,6 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 			/>
 			<ErrorText>{error}</ErrorText>
 			<Button label={t('entry.start.create')} busy={busy} onPress={() => void submit()} />
-			<Button variant="plain" label={t('shell.back')} onPress={onBack} />
 		</EntryLayout>
 	);
 }
@@ -145,7 +145,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 	async function submit() {
 		const inviteToken = extractInviteToken(link);
 		if (!inviteToken) return setError(t('entry.errors.notAnInviteLink'));
-		if (!name.trim()) return setError(t('entry.errors.displayNameMissing'));
+		if (!name.trim()) return setError(t('native.nameMissing'));
 		setBusy(true);
 		setError(null);
 		try {
@@ -174,9 +174,10 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 	}
 
 	return (
-		<EntryLayout title={t('entry.start.titleJoin')}>
+		<EntryLayout title={t('entry.start.titleJoin')} onBack={onBack}>
 			<Field
 				label={t('entry.start.inviteLink')}
+				placeholder={t('native.linkPlaceholder')}
 				value={link}
 				onChangeText={setLink}
 				autoCapitalize="none"
@@ -184,7 +185,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 				keyboardType="url"
 			/>
 			<Field
-				label={t('entry.start.displayName')}
+				label={t('native.nameInFlat')}
 				placeholder={t('entry.start.displayNamePlaceholder')}
 				value={name}
 				onChangeText={setName}
@@ -192,7 +193,6 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 			/>
 			<ErrorText>{error}</ErrorText>
 			<Button label={t('entry.invite.join')} busy={busy} onPress={() => void submit()} />
-			<Button variant="plain" label={t('shell.back')} onPress={onBack} />
 		</EntryLayout>
 	);
 }

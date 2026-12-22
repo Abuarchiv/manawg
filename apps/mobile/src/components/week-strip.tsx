@@ -4,6 +4,7 @@ import { MS_PER_DAY } from '@/core/utils/time';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { Disc, Tappable, Typography } from '~/components/ui';
+import { tapFeedback } from '~/lib/haptics';
 import { locale } from '~/lib/i18n';
 import { choreGlyph } from '~/lib/item-glyph';
 import { usePeople } from '~/lib/people';
@@ -67,7 +68,10 @@ export function WeekStrip({
 						accessibilityRole="button"
 						accessibilityState={{ selected: active }}
 						accessibilityLabel={[dayTitle(offset), ...due.map((chore) => chore.title)].join(', ')}
-						onPress={() => onSelect(offset)}
+						onPress={() => {
+							tapFeedback();
+							onSelect(offset);
+						}}
 						style={styles.day}
 					>
 						<Typography
@@ -122,8 +126,8 @@ export function WeekStrip({
 }
 
 const styles = StyleSheet.create({
-	strip: { flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: -4 },
-	day: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 4 },
+	strip: { flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: -6 },
+	day: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 4 },
 	date: {
 		width: 40,
 		height: 40,

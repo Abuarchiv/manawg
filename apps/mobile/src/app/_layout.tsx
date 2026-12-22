@@ -11,11 +11,12 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { LoadError } from '~/components/screen';
 import { SnackbarProvider } from '~/components/snackbar';
-import { Button, Tappable, Typography } from '~/components/ui';
+import { Tappable, Typography } from '~/components/ui';
 import { I18nProvider, useT } from '~/lib/i18n';
 import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
@@ -69,6 +70,7 @@ function Navigation() {
 	const { state } = useSession();
 	const t = useT();
 	const router = useRouter();
+	const colors = useColors();
 	const loading = state.status === 'loading';
 
 	useEffect(() => {
@@ -98,6 +100,14 @@ function Navigation() {
 				</Tappable>
 			),
 		}) as const;
+	// As tall as its content, for something to read or one decision.
+	const shortSheet = {
+		presentation: 'formSheet',
+		sheetAllowedDetents: 'fitToContents',
+		sheetGrabberVisible: true,
+		sheetCornerRadius: 28,
+		contentStyle: { backgroundColor: colors.background },
+	} as const;
 	const flatOpen = signedIn && state.flat !== null;
 	return (
 		<Stack
@@ -114,8 +124,14 @@ function Navigation() {
 					options={{ ...sheet(t('expenses-form.actions.cancel')), title: t('native.newExpense') }}
 				/>
 				<Stack.Screen
+					name="new-chore"
+					options={{ ...sheet(t('expenses-form.actions.cancel')), title: t('native.newChore') }}
+				/>
+				<Stack.Screen name="expense/[id]" options={shortSheet} />
+				<Stack.Screen name="settle/[memberId]" options={shortSheet} />
+				<Stack.Screen
 					name="account"
-					options={{ ...sheet(t('native.done')), title: t('settings.accessTab.account') }}
+					options={{ ...sheet(t('native.done')), title: t('native.flatAndAccount') }}
 				/>
 			</Stack.Protected>
 			<Stack.Protected guard={signedIn && !flatOpen}>
@@ -132,24 +148,24 @@ function Navigation() {
 function SessionUnknown() {
 	const { refresh } = useSession();
 	const colors = useColors();
-	const t = useT();
+	const [busy, setBusy] = useState(false);
 	return (
 		<View
 			style={{
 				flex: 1,
 				justifyContent: 'center',
-				gap: 16,
 				padding: 24,
 				backgroundColor: colors.background,
 			}}
 		>
-			<Typography variant="heading" style={{ textAlign: 'center' }}>
-				{t('entry.public.loadFailed')}
-			</Typography>
-			<Typography variant="meta" color="mutedForeground" style={{ textAlign: 'center' }}>
-				{t('common.errors.network')}
-			</Typography>
-			<Button label={t('entry.public.recheck')} onPress={() => void refresh()} />
+			<LoadError
+				lead={{ key: 'entry.public.loadFailed' }}
+				busy={busy}
+				onRetry={() => {
+					setBusy(true);
+					void refresh().finally(() => setBusy(false));
+				}}
+			/>
 		</View>
 	);
 }

@@ -24,7 +24,7 @@ function verifyError(error: unknown): ErrorKey {
 	if (!(error instanceof ApiError)) return 'auth.failure.signIn';
 	if (error.status === 0) return 'auth.failure.network';
 	if (error.status === 429) return 'auth.code.rateLimit';
-	return error.status < 500 ? 'auth.code.wrong' : 'auth.failure.signIn';
+	return error.status < 500 ? 'native.codeWrong' : 'auth.failure.signIn';
 }
 
 /** Sign-in and registration with a mailed code, the same flow the web app uses. */
@@ -98,16 +98,27 @@ export default function SignIn() {
 	}
 
 	const title = registering ? t('entry.register.title') : t('entry.start.titleSignIn');
-	const sentHint = registering
-		? t('auth.signUp.sent', { email: sentTo ?? '' })
-		: t('auth.code.sent', { email: sentTo ?? '', create: '' }).trim();
 	return (
-		<EntryLayout title={title} hint={sentTo ? sentHint : t('native.tagline')} brand>
+		<EntryLayout
+			title={sentTo ? t('native.enterCode') : title}
+			hint={sentTo ? t('native.codeSentTo', { email: sentTo }) : t('native.tagline')}
+			brand={!sentTo}
+			{...(sentTo
+				? {
+						onBack: () => {
+							setSentTo(null);
+							setError(null);
+						},
+					}
+				: {})}
+		>
 			{sentTo ? (
 				<>
 					<Field
 						ref={codeInput}
 						label={t('auth.fields.code', { length: CODE_LENGTH })}
+						hint={t('native.codeSpam')}
+						error={error}
 						value={code}
 						onChangeText={onCodeChange}
 						keyboardType="number-pad"
@@ -116,7 +127,6 @@ export default function SignIn() {
 						autoFocus
 						style={{ fontSize: 24, letterSpacing: 6 }}
 					/>
-					<ErrorText>{error}</ErrorText>
 					<Button
 						label={registering ? t('auth.signUp.confirm') : t('auth.code.submit')}
 						busy={busy}
@@ -129,13 +139,6 @@ export default function SignIn() {
 							resendIn > 0 ? t('auth.code.resendIn', { seconds: resendIn }) : t('auth.code.resend')
 						}
 						onPress={() => void requestCode()}
-					/>
-					<TextLink
-						label={t('auth.otherEmail')}
-						onPress={() => {
-							setSentTo(null);
-							setError(null);
-						}}
 					/>
 				</>
 			) : (

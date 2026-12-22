@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, StyleSheet, TextInput, View } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
+import { CHECK_SIZE } from '~/components/check-circle';
 import { Glyph } from '~/components/glyph';
+import { Moving } from '~/components/motion';
 import { EmptyState, Screen, Section } from '~/components/screen';
 import { ShoppingRow } from '~/components/shopping-row';
+import { ShoppingSkeleton } from '~/components/skeleton';
 import { AddButton, Card, Tappable, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { AISLE_GLYPHS, AISLES, type Aisle, shoppingAisle } from '~/lib/item-glyph';
@@ -30,59 +34,65 @@ export default function Shopping() {
 	const flat = useFlat();
 	const shopping = useShopping();
 	const members = useMembers();
-	const { add, toggle, remove, busyIds } = useShoppingActions();
+	const { add, toggle, remove, busyIds, settlingIds, rowKey } = useShoppingActions();
 	const items = shopping.data?.items ?? [];
-	const open = items.filter((item) => !item.boughtAt);
+	const open = items.filter((item) => !item.boughtAt || settlingIds.has(item.id));
 	const bought = items
-		.filter((item) => item.boughtAt)
+		.filter((item) => item.boughtAt && !settlingIds.has(item.id))
 		.sort((a, b) => Date.parse(b.boughtAt ?? '') - Date.parse(a.boughtAt ?? ''));
 
 	const rows = (list: ShoppingItem[]) =>
 		list.map((item, index) => (
-			<ShoppingRow
-				key={item.id}
-				item={item}
-				first={index === 0}
-				busy={busyIds.has(item.id) || isPendingItem(item)}
-				removable={item.addedByMemberId === flat.memberId || members.data?.viewerIsAdmin === true}
-				onToggle={() => void toggle(item)}
-				onRemove={() => void remove(item)}
-			/>
+			<Moving key={rowKey(item.id)}>
+				<ShoppingRow
+					item={item}
+					first={index === 0}
+					busy={busyIds.has(item.id) || isPendingItem(item)}
+					removable={item.addedByMemberId === flat.memberId || members.data?.viewerIsAdmin === true}
+					onToggle={() => void toggle(item)}
+					onRemove={() => void remove(item)}
+				/>
+			</Moving>
 		));
 
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
 			<Screen
-				title={t('shopping.page.title')}
+				title={t('native.shopping')}
 				queries={[shopping]}
 				loadError={{ key: 'shopping.load.list' }}
+				skeleton={<ShoppingSkeleton />}
 				header={<AddBar onAdd={add} />}
 			>
 				{() => (
-					<>
+					<LayoutAnimationConfig skipEntering>
 						{open.length > 0 ? (
-							<Card style={{ paddingBottom: 6 }}>
-								{AISLES.map((aisle) => {
-									const list = open.filter((item) => shoppingAisle(item.name) === aisle);
-									return list.length > 0 ? (
-										<View key={aisle}>
-											<AisleHeading aisle={aisle} />
-											{rows(list)}
-										</View>
-									) : null;
-								})}
-							</Card>
+							<Moving>
+								<Card style={{ paddingBottom: 8 }}>
+									{AISLES.map((aisle) => {
+										const list = open.filter((item) => shoppingAisle(item.name) === aisle);
+										return list.length > 0 ? (
+											<Moving key={aisle}>
+												<AisleHeading aisle={aisle} />
+												{rows(list)}
+											</Moving>
+										) : null;
+									})}
+								</Card>
+							</Moving>
 						) : (
 							<EmptyState title={t('native.shoppingEmpty')} hint={t('native.shoppingEmptyHint')}>
 								<Suggestions onAdd={add} />
 							</EmptyState>
 						)}
 						{bought.length > 0 ? (
-							<Section title={t('shopping.list.done', { count: bought.length })}>
-								<Card>{rows(bought.slice(0, BOUGHT_PREVIEW))}</Card>
-							</Section>
+							<Moving>
+								<Section title={t('native.bought')} detail={String(bought.length)}>
+									<Card>{rows(bought.slice(0, BOUGHT_PREVIEW))}</Card>
+								</Section>
+							</Moving>
 						) : null}
-					</>
+					</LayoutAnimationConfig>
 				)}
 			</Screen>
 		</KeyboardAvoidingView>
@@ -94,7 +104,9 @@ function AisleHeading({ aisle }: { aisle: Aisle }) {
 	const colors = useColors();
 	return (
 		<View style={styles.aisle}>
-			<Glyph name={AISLE_GLYPHS[aisle]} size={18} color={colors.mutedForeground} />
+			<View style={{ width: CHECK_SIZE, alignItems: 'center' }}>
+				<Glyph name={AISLE_GLYPHS[aisle]} size={20} color={colors.mutedForeground} />
+			</View>
 			<Typography
 				variant="meta"
 				color="mutedForeground"
@@ -181,10 +193,10 @@ const styles = StyleSheet.create({
 	aisle: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 8,
+		gap: 12,
 		paddingHorizontal: 16,
 		paddingTop: 16,
-		paddingBottom: 2,
+		paddingBottom: 4,
 	},
 	suggestion: {
 		flexDirection: 'row',

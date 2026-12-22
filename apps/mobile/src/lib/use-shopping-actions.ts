@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
-import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
@@ -11,12 +10,15 @@ import {
 } from '@/features/shopping/shopping-errors';
 import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
+import { tapFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
 
 type ShoppingData = { items: ShoppingItem[] };
+
+const TICK_MS = 450;
 
 /** Marks a row the server has not confirmed yet; it cannot be changed until then. */
 const PENDING_PREFIX = 'pending:';
@@ -33,6 +35,10 @@ export function useShoppingActions() {
 	const show = useSnackbar();
 	const t = useT();
 	const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
+	/** Just ticked: these stay in place until their tick has been seen. */
+	const [settlingIds, setSettlingIds] = useState<ReadonlySet<string>>(new Set());
+	/** Server id to the id the row started with, so a saved item keeps its row. */
+	const [firstIds, setFirstIds] = useState<ReadonlyMap<string, string>>(new Map());
 	const key = flatKey(flat, 'shopping');
 
 	const edit = (change: (items: ShoppingItem[]) => ShoppingItem[]) =>
@@ -60,6 +66,14 @@ export function useShoppingActions() {
 		}
 	}
 
+	function settle(id: string) {
+		setSettlingIds((ids) => new Set(ids).add(id));
+		setTimeout(
+			() => setSettlingIds((ids) => new Set([...ids].filter((other) => other !== id))),
+			TICK_MS,
+		);
+	}
+
 	/** Returns whether the item is on the list, so the input keeps the text of a failed attempt. */
 	async function add(text: string): Promise<boolean> {
 		const input = parseShoppingInput(text);
@@ -70,7 +84,7 @@ export function useShoppingActions() {
 				(item) => !item.boughtAt && item.name.toLowerCase() === input.name.toLowerCase(),
 			);
 		if (open) {
-			show({ text: t(shoppingDuplicateError(input.name)) });
+			show({ text: t('native.duplicate', { name: input.name }) });
 			return false;
 		}
 		const pendingId = PENDING_PREFIX + randomUUID();
@@ -95,6 +109,7 @@ export function useShoppingActions() {
 					idempotencyKey,
 				}),
 			);
+			setFirstIds((ids) => new Map(ids).set(item.id, pendingId));
 			replace(pendingId, item);
 			return true;
 		} catch (error) {
@@ -117,7 +132,8 @@ export function useShoppingActions() {
 		whileBusy(item.id, async () => {
 			const bought = item.boughtAt === null;
 			const now = new Date().toISOString();
-			void Haptics.selectionAsync().catch(() => {});
+			tapFeedback();
+			if (bought) settle(item.id);
 			await client.cancelQueries({ queryKey: key });
 			replace(item.id, {
 				...item,
@@ -139,13 +155,14 @@ export function useShoppingActions() {
 				replace(item.id, item);
 				const code = errorCode(error);
 				show({
-					text: t(
+					text:
 						code === 'shopping_item_changed'
-							? { key: 'shopping.toggle.statusChanged' }
-							: code === 'item_not_found'
-								? { key: 'shopping.toggle.itemGone' }
-								: shoppingActionError(code, item.name, bought ? 'checked' : 'reopened'),
-					),
+							? t('native.itemChanged', { name: item.name })
+							: t(
+									code === 'item_not_found'
+										? { key: 'shopping.toggle.itemGone' }
+										: shoppingActionError(code, item.name, bought ? 'checked' : 'reopened'),
+								),
 				});
 			}
 		});
@@ -159,6 +176,13 @@ export function useShoppingActions() {
 					method: 'DELETE',
 					memberId: flat.memberId,
 				});
+				const text = item.quantity ? `${item.quantity} ${item.name}` : item.name;
+				show({
+					text: t('native.removed', { name: item.name }),
+					...(item.boughtAt
+						? {}
+						: { action: { label: t('shell.ui.undo'), onPress: () => void add(text) } }),
+				});
 			} catch (error) {
 				const code = errorCode(error);
 				if (code === 'item_not_found') return;
@@ -167,5 +191,7 @@ export function useShoppingActions() {
 			}
 		});
 
-	return { add, toggle, remove, busyIds };
+	const rowKey = (id: string) => firstIds.get(id) ?? id;
+
+	return { add, toggle, remove, busyIds, settlingIds, rowKey };
 }

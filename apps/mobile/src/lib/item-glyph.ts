@@ -9,13 +9,16 @@ const word = (starts: string) => new RegExp(`(?:^|[^\\p{L}])(?:${starts})`, 'iu'
 const part = (parts: string) => new RegExp(parts, 'iu');
 
 const CHORES: Rule<GlyphName>[] = [
-	['toilet', part('klo|toilet|\\bwc\\b|váter|inodoro')],
+	['toilet', part('klo(?!p)|toilet|\\bwc\\b|váter|inodoro')],
 	['bathtub', part('^bad|badezimmer|\\bbad\\b|bath|dusche|shower|baño|ducha')],
 	['recycle', part('altglas|altpapier|pfand|recycl|recicla')],
 	['trash', part('müll|abfall|tonne|trash|rubbish|garbage|\\bbins?\\b|basura')],
 	['forkKnife', part('spülmasch|geschirr|abwasch|dish|platos|lavavajillas')],
 	['washingMachine', part('wäsche|wasch|lavadora|laundry|colada|ropa')],
-	['cookingPot', part('küche|kitchen|cocina|\\bherd|ofen|oven|kühlschrank|fridge|nevera')],
+	['oven', part('ofen|\\bherd|oven|stove|horno')],
+	['snowflake', part('kühlschrank|gefrier|fridge|freezer|nevera')],
+	['frameCorners', part('fenster|spiegel|window|mirror|ventana|espejo')],
+	['cookingPot', part('küche|kitchen|cocina')],
 	['plant', part('pflanz|blumen|gießen|garten|plant|garden|jardín')],
 	['bed', part('bett|\\bbeds?\\b|cama|sheets')],
 	['pawPrint', part('\\bhund(?!ert)|katze|\\bdog|\\bcat\\b|litter|perro|gato')],
@@ -24,6 +27,7 @@ const CHORES: Rule<GlyphName>[] = [
 
 const EXPENSES: Rule<GlyphName>[] = [
 	['lightning', part('strom|electric|\\bluz\\b|energiekosten')],
+	['treeEvergreen', part('weihnacht|christmas|navidad')],
 	['wifiHigh', part('internet|wlan|wifi|wi-fi')],
 	['drop', part('wasserrechnung|\\bwasser\\b|\\bwater\\b|\\bagua\\b')],
 	['forkKnife', part('pizza|\\bessen\\b|restaurant|döner|sushi|dinner|lunch|cena|comida')],
@@ -137,7 +141,7 @@ function match<T>(rules: Rule<T>[], text: string): T | undefined {
 }
 
 export function choreGlyph(title: string): GlyphName {
-	return match(CHORES, title) ?? 'sparkle';
+	return match(CHORES, title) ?? 'broom';
 }
 
 export function expenseGlyph(description: string, category: ExpenseCategory): GlyphName {

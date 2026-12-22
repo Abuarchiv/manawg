@@ -1,3 +1,4 @@
+import { normalizeCurrency } from '@/core/utils/money';
 import { simplifyDebts } from '@/features/expenses/debt-reduction';
 
 /**
@@ -19,7 +20,8 @@ export function ownBalances(balances: Parameters<typeof simplifyDebts>[0], membe
 		if (parts.length === 0) return [];
 		// Reduced debts never leave one person both owing and being owed in a currency.
 		const owed = debts.some((debt) => debt.currency === currency && debt.toId === memberId);
-		return [{ currency, owed, parts, cents: parts.reduce((sum, part) => sum + part.cents, 0) }];
+		const cents = parts.reduce((sum, part) => sum + part.cents, 0);
+		return [{ currency: normalizeCurrency(currency), owed, parts, cents }];
 	});
 	const others = debts.filter((debt) => debt.fromId !== memberId && debt.toId !== memberId);
 	return { own, others };
