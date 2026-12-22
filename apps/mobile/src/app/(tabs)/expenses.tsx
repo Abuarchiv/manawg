@@ -1,24 +1,36 @@
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import { toBerlinDayKey } from '@/core/utils/berlin-day';
 import { formatEuroCents } from '@/core/utils/money';
-import { formatShortDate } from '@/core/utils/time';
-import { computeNetBalances, simplifyDebts } from '@/features/expenses/debt-reduction';
+import { computeNetBalances } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
+import { OwnBalance, SettleRow } from '~/components/balance';
 import { EmptyState, Screen, Section } from '~/components/screen';
-import { Avatar, Card, Icon, Row, Typography } from '~/components/ui';
+import { AddButton, Button, Card, DISC_INSET, Disc, Row, Typography } from '~/components/ui';
+import { dayLabel } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
-import { type Member, useExpenses, useMembers } from '~/lib/queries';
+import { expenseGlyph } from '~/lib/item-glyph';
+import { ownBalances } from '~/lib/own-balance';
+import { usePeople } from '~/lib/people';
+import { useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { RADIUS, TOUCH, useColors } from '~/lib/theme';
 
 /** Older entries stay in the web app until the list here is virtualised. */
 const HISTORY_LIMIT = 100;
+
+function byDay(expenses: Expense[]): { day: string; expenses: Expense[] }[] {
+	const days = new Map<string, Expense[]>();
+	for (const expense of expenses) {
+		const day = toBerlinDayKey(expense.occurredAt) ?? '';
+		days.set(day, [...(days.get(day) ?? []), expense]);
+	}
+	return [...days].map(([day, list]) => ({ day, expenses: list }));
+}
 
 export default function Expenses() {
 	const t = useT();
 	const flat = useFlat();
 	const router = useRouter();
-	const colors = useColors();
 	const expenses = useExpenses();
 	const members = useMembers();
 
@@ -28,49 +40,55 @@ export default function Expenses() {
 			queries={[expenses, members]}
 			loadError={{ key: 'common.loadError.lead.expenses' }}
 			action={
-				<Pressable
-					accessibilityRole="button"
-					accessibilityLabel={t('expenses.page.add')}
-					onPress={() => router.push('/new-expense')}
-					style={{
-						width: TOUCH,
-						height: TOUCH,
-						borderRadius: RADIUS.control,
-						alignItems: 'center',
-						justifyContent: 'center',
-						backgroundColor: colors.primary,
-					}}
-				>
-					<Icon name={{ ios: 'plus', android: 'add', web: 'add' }} color="primaryForeground" />
-				</Pressable>
+				(expenses.data?.expenses.length ?? 0) > 0 ? (
+					<AddButton label={t('expenses.page.add')} onPress={() => router.push('/new-expense')} />
+				) : null
 			}
 		>
 			{() => {
-				const roster = members.data?.members ?? [];
 				const list = expenses.data?.expenses ?? [];
+				if (list.length === 0) {
+					return (
+						<EmptyState
+							title={t('expenses.history.emptyTitle')}
+							hint={t('expenses.history.emptyBody')}
+						>
+							<Button label={t('expenses.page.add')} onPress={() => router.push('/new-expense')} />
+						</EmptyState>
+					);
+				}
+				// Same input as the web app: moved-out members still count while they owe or are owed.
+				const { own, others } = ownBalances(
+					computeNetBalances(list, members.data?.members ?? [], expenses.data?.payments ?? []),
+					flat.memberId,
+				);
 				return (
 					<>
-						<Balances members={roster} expenses={list} payments={expenses.data?.payments ?? []} />
-						<Section title={t('expenses.history.heading')}>
-							{list.length === 0 ? (
-								<EmptyState
-									title={t('expenses.history.emptyTitle')}
-									hint={t('expenses.history.emptyBody')}
-								/>
-							) : (
+						<OwnBalance own={own} />
+						{others.length > 0 ? (
+							<Section title={t('expenses-debts.summary.otherPayments')}>
 								<Card>
-									{list.slice(0, HISTORY_LIMIT).map((expense, index) => (
-										<ExpenseRow
-											key={expense.id}
-											expense={expense}
+									{others.map((debt, index) => (
+										<SettleRow
+											key={`${debt.currency}:${debt.fromId}:${debt.toId}`}
+											debt={debt}
 											first={index === 0}
-											payer={roster.find((member) => member.id === expense.paidByMemberId)}
-											ownId={flat.memberId}
 										/>
 									))}
 								</Card>
-							)}
-						</Section>
+							</Section>
+						) : null}
+						<View style={{ gap: 20 }}>
+							{byDay(list.slice(0, HISTORY_LIMIT)).map((group) => (
+								<Section key={group.day} quiet title={dayLabel(group.day, t)}>
+									<Card>
+										{group.expenses.map((expense, index) => (
+											<ExpenseRow key={expense.id} expense={expense} first={index === 0} />
+										))}
+									</Card>
+								</Section>
+							))}
+						</View>
 					</>
 				);
 			}}
@@ -78,98 +96,41 @@ export default function Expenses() {
 	);
 }
 
-function Balances({
-	members,
-	expenses,
-	payments,
-}: {
-	members: Member[];
-	expenses: Expense[];
-	payments: Parameters<typeof computeNetBalances>[2];
-}) {
+/** Total and own share next to each other, because the share is what people look for. */
+function ExpenseRow({ expense, first }: { expense: Expense; first: boolean }) {
 	const t = useT();
-	const { memberId } = useFlat();
-	// Same input as the web app: moved-out members still count while they owe or are owed.
-	const balances = computeNetBalances(expenses, members, payments);
-	const own = balances.filter((entry) => entry.memberId === memberId && entry.cents !== 0);
-	const debts = simplifyDebts(balances);
+	const flat = useFlat();
+	const { find, colorOf } = usePeople();
+	const payer = expense.paidByMemberId;
+	const share = expense.splits.find((split) => split.debtorMemberId === flat.memberId);
+	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	return (
-		<>
-			<Card style={{ padding: 16, gap: 2 }}>
-				<Typography variant="meta" color="mutedForeground">
-					{t('expenses-debts.summary.title')}
-				</Typography>
-				{own.length === 0 ? (
-					<Typography variant="title">{t('expenses-debts.summary.settled')}</Typography>
-				) : (
-					own.map((entry) => (
-						<Typography
-							key={entry.currency}
-							variant="title"
-							color={entry.cents > 0 ? 'settled' : 'destructiveText'}
-							style={{ fontVariant: ['tabular-nums'] }}
-						>
-							{t(entry.cents > 0 ? 'expenses-debts.summary.owed' : 'expenses-debts.summary.owe')}{' '}
-							{formatEuroCents(Math.abs(entry.cents), entry.currency, { locale })}
-						</Typography>
-					))
-				)}
-			</Card>
-			{debts.length > 0 ? (
-				<Section title={t('expenses-debts.summary.howToSettle')}>
-					<Card>
-						{debts.map((debt, index) => (
-							<Row key={`${debt.currency}:${debt.fromId}:${debt.toId}`} first={index === 0}>
-								<Avatar name={debt.fromName} />
-								<Typography style={{ flex: 1 }}>
-									{t('expenses-debts.debtLine', {
-										debtorSelf: debt.fromId === memberId ? 'yes' : 'no',
-										debtor: debt.fromName,
-										creditorSelf: debt.toId === memberId ? 'yes' : 'no',
-										creditor: debt.toName,
-									})}
-								</Typography>
-								<Typography variant="amount">
-									{formatEuroCents(debt.cents, debt.currency, { locale })}
-								</Typography>
-							</Row>
-						))}
-					</Card>
-				</Section>
-			) : null}
-		</>
-	);
-}
-
-function ExpenseRow({
-	expense,
-	first,
-	payer,
-	ownId,
-}: {
-	expense: Expense;
-	first: boolean;
-	payer: Member | undefined;
-	ownId: string;
-}) {
-	const t = useT();
-	const name = payer?.name ?? t('common.unknownPerson');
-	const paidBy = t('expenses.row.paidBy', {
-		who: expense.paidByMemberId === ownId ? 'self' : 'other',
-		name,
-	});
-	return (
-		<Row first={first}>
-			<Avatar name={name} />
+		<Row first={first} inset={DISC_INSET}>
+			<Disc glyph={expenseGlyph(expense.description, expense.category)} color={colorOf(payer)} />
 			<View style={{ flex: 1 }}>
-				<Typography numberOfLines={2}>{expense.description}</Typography>
+				<Typography variant="strong" numberOfLines={2}>
+					{expense.description}
+				</Typography>
 				<Typography variant="meta" color="mutedForeground">
-					{`${paidBy} · ${formatShortDate(expense.occurredAt, undefined, locale)}`}
+					{t('native.paidBy', {
+						who: payer === flat.memberId ? 'self' : 'other',
+						name: find(payer)?.name ?? t('common.unknownPerson'),
+					})}
 				</Typography>
 			</View>
-			<Typography variant="amount">
-				{formatEuroCents(expense.amountCents, expense.currency, { locale })}
-			</Typography>
+			<View style={{ alignItems: 'flex-end' }}>
+				<Typography variant="amount">{money(expense.amountCents)}</Typography>
+				<Typography
+					variant="meta"
+					maxFontSizeMultiplier={1.5}
+					color="mutedForeground"
+					style={{ fontVariant: ['tabular-nums'] }}
+				>
+					{share
+						? t('native.yourShare', { amount: money(share.amountCents) })
+						: t('native.notYours')}
+				</Typography>
+			</View>
 		</Row>
 	);
 }

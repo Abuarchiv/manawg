@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-	KeyboardAvoidingView,
-	Platform,
-	Pressable,
-	ScrollView,
-	type TextInputInstance,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, type TextInputInstance } from 'react-native';
 import { isValidEmail } from '@/components/auth/email-format';
 import type { MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
+import { EntryLayout } from '~/components/entry-layout';
 import { Button, ErrorText, Field, Typography } from '~/components/ui';
 import { ApiError, api } from '~/lib/api';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useSession } from '~/lib/session';
-import { useColors } from '~/lib/theme';
 
 const CODE_LENGTH = 8;
 const RESEND_SECONDS = 60;
@@ -37,7 +30,6 @@ function verifyError(error: unknown): ErrorKey {
 /** Sign-in and registration with a mailed code, the same flow the web app uses. */
 export default function SignIn() {
 	const t = useT();
-	const colors = useColors();
 	const { refresh } = useSession();
 	const [registering, setRegistering] = useState(false);
 	const [name, setName] = useState('');
@@ -106,110 +98,94 @@ export default function SignIn() {
 	}
 
 	const title = registering ? t('entry.register.title') : t('entry.start.titleSignIn');
+	const sentHint = registering
+		? t('auth.signUp.sent', { email: sentTo ?? '' })
+		: t('auth.code.sent', { email: sentTo ?? '', create: '' }).trim();
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-			<KeyboardAvoidingView
-				style={{ flex: 1 }}
-				behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-			>
-				<ScrollView
-					keyboardShouldPersistTaps="handled"
-					contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 }}
-				>
-					<Typography variant="title" accessibilityRole="header">
-						{title}
+		<EntryLayout title={title} hint={sentTo ? sentHint : t('native.tagline')} brand>
+			{sentTo ? (
+				<>
+					<Field
+						ref={codeInput}
+						label={t('auth.fields.code', { length: CODE_LENGTH })}
+						value={code}
+						onChangeText={onCodeChange}
+						keyboardType="number-pad"
+						textContentType="oneTimeCode"
+						autoComplete="one-time-code"
+						autoFocus
+						style={{ fontSize: 24, letterSpacing: 6 }}
+					/>
+					<ErrorText>{error}</ErrorText>
+					<Button
+						label={registering ? t('auth.signUp.confirm') : t('auth.code.submit')}
+						busy={busy}
+						onPress={() => void verify(code)}
+					/>
+					<Button
+						variant="plain"
+						disabled={resendIn > 0 || busy}
+						label={
+							resendIn > 0 ? t('auth.code.resendIn', { seconds: resendIn }) : t('auth.code.resend')
+						}
+						onPress={() => void requestCode()}
+					/>
+					<TextLink
+						label={t('auth.otherEmail')}
+						onPress={() => {
+							setSentTo(null);
+							setError(null);
+						}}
+					/>
+				</>
+			) : (
+				<>
+					{registering ? (
+						<Field
+							label={t('auth.fields.name')}
+							value={name}
+							onChangeText={setName}
+							maxLength={MEMBER_NAME_MAX_LENGTH}
+							autoComplete="name"
+							textContentType="name"
+						/>
+					) : null}
+					<Field
+						label={t('auth.fields.email')}
+						placeholder={t('native.emailPlaceholder')}
+						value={email}
+						onChangeText={setEmail}
+						keyboardType="email-address"
+						autoCapitalize="none"
+						autoCorrect={false}
+						autoComplete="email"
+						textContentType="emailAddress"
+						returnKeyType="send"
+						onSubmitEditing={() => void requestCode()}
+					/>
+					<Typography variant="meta" color="mutedForeground">
+						{t('auth.signUp.codeHint')}
 					</Typography>
-					{sentTo ? (
-						<>
-							<Typography variant="meta" color="mutedForeground">
-								{registering
-									? t('auth.signUp.sent', { email: sentTo })
-									: t('auth.code.sent', { email: sentTo, create: '' }).trim()}
-							</Typography>
-							<Field
-								ref={codeInput}
-								label={t('auth.fields.code', { length: CODE_LENGTH })}
-								value={code}
-								onChangeText={onCodeChange}
-								keyboardType="number-pad"
-								textContentType="oneTimeCode"
-								autoComplete="one-time-code"
-								autoFocus
-								style={{ fontSize: 22, letterSpacing: 4 }}
-							/>
-							<ErrorText>{error}</ErrorText>
-							<Button
-								label={registering ? t('auth.signUp.confirm') : t('auth.code.submit')}
-								busy={busy}
-								onPress={() => void verify(code)}
-							/>
-							<Button
-								variant="plain"
-								disabled={resendIn > 0 || busy}
-								label={
-									resendIn > 0
-										? t('auth.code.resendIn', { seconds: resendIn })
-										: t('auth.code.resend')
-								}
-								onPress={() => void requestCode()}
-							/>
-							<TextLink
-								label={t('auth.otherEmail')}
-								onPress={() => {
-									setSentTo(null);
-									setError(null);
-								}}
-							/>
-						</>
-					) : (
-						<>
-							<Typography variant="meta" color="mutedForeground">
-								{t('auth.signUp.codeHint')}
-							</Typography>
-							{registering ? (
-								<Field
-									label={t('auth.fields.name')}
-									value={name}
-									onChangeText={setName}
-									maxLength={MEMBER_NAME_MAX_LENGTH}
-									autoComplete="name"
-									textContentType="name"
-								/>
-							) : null}
-							<Field
-								label={t('auth.fields.email')}
-								value={email}
-								onChangeText={setEmail}
-								keyboardType="email-address"
-								autoCapitalize="none"
-								autoCorrect={false}
-								autoComplete="email"
-								textContentType="emailAddress"
-								returnKeyType="send"
-								onSubmitEditing={() => void requestCode()}
-							/>
-							<ErrorText>{error}</ErrorText>
-							<Button
-								label={registering ? t('auth.signUp.submit') : t('auth.code.send')}
-								busy={busy}
-								onPress={() => void requestCode()}
-							/>
-							<TextLink
-								label={
-									registering
-										? `${t('entry.register.hasAccount')} ${t('entry.register.signIn')}`
-										: `${t('auth.prompt.noAccount')} ${t('auth.prompt.create')}`
-								}
-								onPress={() => {
-									setRegistering(!registering);
-									setError(null);
-								}}
-							/>
-						</>
-					)}
-				</ScrollView>
-			</KeyboardAvoidingView>
-		</SafeAreaView>
+					<ErrorText>{error}</ErrorText>
+					<Button
+						label={registering ? t('auth.signUp.submit') : t('auth.code.send')}
+						busy={busy}
+						onPress={() => void requestCode()}
+					/>
+					<TextLink
+						label={
+							registering
+								? `${t('entry.register.hasAccount')} ${t('entry.register.signIn')}`
+								: `${t('auth.prompt.noAccount')} ${t('auth.prompt.create')}`
+						}
+						onPress={() => {
+							setRegistering(!registering);
+							setError(null);
+						}}
+					/>
+				</>
+			)}
+		</EntryLayout>
 	);
 }
 

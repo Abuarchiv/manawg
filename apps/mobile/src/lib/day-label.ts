@@ -1,0 +1,27 @@
+import { berlinDayKey } from '@/core/utils/berlin-day';
+import { MS_PER_DAY } from '@/core/utils/time';
+import { locale, type useT } from '~/lib/i18n';
+
+const sameYear = new Intl.DateTimeFormat(locale, {
+	weekday: 'long',
+	day: 'numeric',
+	month: 'long',
+	timeZone: 'UTC',
+});
+const otherYear = new Intl.DateTimeFormat(locale, {
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+
+/** Heading for one calendar day (`YYYY-MM-DD`) in a list. */
+export function dayLabel(day: string, t: ReturnType<typeof useT>): string {
+	const now = Date.now();
+	const today = berlinDayKey(new Date(now));
+	if (day === today) return t('activity.page.today');
+	if (day === berlinDayKey(new Date(now - MS_PER_DAY))) return t('activity.page.yesterday');
+	const date = new Date(`${day}T12:00:00Z`);
+	if (Number.isNaN(date.getTime())) return t('expenses.history.unknownDate');
+	return (day.slice(0, 4) === today.slice(0, 4) ? sameYear : otherYear).format(date);
+}

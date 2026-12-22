@@ -1,0 +1,90 @@
+import { useRouter } from 'expo-router';
+import { View } from 'react-native';
+import type { FeedActivityItem } from '@/composition/activity-types';
+import type { TodayImportantItem } from '@/composition/dashboard-today';
+import { formatEuroCents } from '@/core/utils/money';
+import { relativeTimeMessage } from '@/core/utils/time';
+import { Glyph, type GlyphName } from '~/components/glyph';
+import { Avatar, DISC_INSET, Disc, Row, Tappable, Typography } from '~/components/ui';
+import { locale, useT } from '~/lib/i18n';
+import { usePeople } from '~/lib/people';
+import { useFlat } from '~/lib/session';
+import { FONT, useColors } from '~/lib/theme';
+
+const GLYPHS: Partial<Record<TodayImportantItem['kind'], GlyphName>> = {
+	announcement: 'pushPin',
+	absence: 'airplaneTilt',
+	recurring: 'repeat',
+};
+
+/** An announcement, an absence or a bill that is due. Only what has a tab here can be opened. */
+export function NoticeRow({
+	item,
+	memberId,
+}: {
+	item: TodayImportantItem;
+	memberId?: string | undefined;
+}) {
+	const t = useT();
+	const colors = useColors();
+	const router = useRouter();
+	const { colorOf } = usePeople();
+	const content = (
+		<Row inset={DISC_INSET}>
+			<Disc glyph={GLYPHS[item.kind] ?? 'pushPin'} color={colorOf(memberId)} />
+			<View style={{ flex: 1 }}>
+				<Typography variant="strong">
+					{typeof item.title === 'string' ? item.title : t(item.title)}
+				</Typography>
+				<Typography
+					variant="meta"
+					color={item.tone === 'danger' ? 'destructiveText' : 'mutedForeground'}
+				>
+					{typeof item.detail === 'string' ? item.detail : t(item.detail)}
+				</Typography>
+			</View>
+			{item.kind === 'recurring' ? (
+				<Glyph name="caretRight" size={16} color={colors.mutedForeground} />
+			) : null}
+		</Row>
+	);
+	if (item.kind !== 'recurring') return content;
+	return (
+		<Tappable accessibilityRole="button" onPress={() => router.navigate('/expenses')}>
+			{content}
+		</Tappable>
+	);
+}
+
+/** News is there to read, not to tap, so it sits on the canvas without a card. */
+export function ActivityRow({ entry }: { entry: FeedActivityItem }) {
+	const t = useT();
+	const flat = useFlat();
+	const { colorOf } = usePeople();
+	const own = entry.memberId === flat.memberId;
+	const who = own ? t('activity.feed.you') : entry.memberName;
+	const when = t(relativeTimeMessage(entry.timestamp, Date.now(), locale));
+	return (
+		<View style={{ flexDirection: 'row', gap: 12 }}>
+			<Avatar name={entry.memberName} color={colorOf(entry.memberId)} size={32} />
+			<View style={{ flex: 1 }}>
+				<Typography variant="meta" style={{ fontSize: 15, lineHeight: 20 }}>
+					{entry.sentence ? (
+						<Typography variant="meta" style={{ fontSize: 15, fontFamily: FONT.semibold }}>
+							{`${who} `}
+						</Typography>
+					) : null}
+					{own ? (entry.selfText ?? entry.text) : entry.text}
+				</Typography>
+				<Typography variant="meta" color="mutedForeground">
+					{entry.sentence ? when : `${who} · ${when}`}
+				</Typography>
+			</View>
+			{entry.amountCents === undefined ? null : (
+				<Typography variant="amount" style={{ fontSize: 15 }}>
+					{formatEuroCents(entry.amountCents, entry.currency ?? 'EUR', { locale })}
+				</Typography>
+			)}
+		</View>
+	);
+}

@@ -11,7 +11,8 @@ settled.
 ### Added
 
 - First version of a native app for iPhone and Android in `apps/mobile`: sign-in, creating and
-  joining a flat, start screen, shopping list, cleaning plan and expenses. It is not in the app
+  joining a flat, start screen, shopping list, cleaning plan and expenses. Every flatmate has one
+  colour that marks their chores, items and expenses throughout the app. It is not in the app
   stores yet. Nothing to do on a self-hosted instance.
 - A flat that is still alone three days after it was created gets a second and last reminder
   email (72 to 120 hours after creation, once per flat). Its button opens WhatsApp with the

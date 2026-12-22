@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { joinErrorMessage } from '@/core/infra/join-flow';
 import { extractInviteToken } from '@/core/utils/invite-token';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
-import { Button, Card, ErrorText, Field, Icon, Row, Typography } from '~/components/ui';
+import { EntryLayout } from '~/components/entry-layout';
+import { Glyph } from '~/components/glyph';
+import { Button, ErrorText, Field, Tappable, Typography } from '~/components/ui';
 import { ApiError, api, errorCode } from '~/lib/api';
 import { useT } from '~/lib/i18n';
 import { useSession } from '~/lib/session';
-import { useColors } from '~/lib/theme';
+import { RADIUS, useColors } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
 
 type Mode = 'choose' | 'create' | 'join';
@@ -22,76 +22,56 @@ export default function Flats() {
 	const [signOutFailed, setSignOutFailed] = useState(false);
 	const flats = state.status === 'signedIn' ? state.flats : [];
 
+	if (mode === 'create') return <CreateFlat onBack={() => setMode('choose')} />;
+	if (mode === 'join') return <JoinFlat onBack={() => setMode('choose')} />;
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-			<KeyboardAvoidingView
-				style={{ flex: 1 }}
-				behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-			>
-				<ScrollView
-					keyboardShouldPersistTaps="handled"
-					contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 }}
+		<EntryLayout
+			title={t('entry.start.titleChoose')}
+			hint={t(flats.length > 0 ? 'entry.start.descChooseSome' : 'entry.start.descChooseNone')}
+		>
+			{flats.map((flat) => (
+				<Tappable
+					key={flat.id}
+					accessibilityRole="button"
+					onPress={() => openFlat(flat)}
+					style={{
+						flexDirection: 'row',
+						alignItems: 'center',
+						gap: 12,
+						minHeight: 64,
+						paddingHorizontal: 18,
+						borderRadius: RADIUS.control,
+						borderCurve: 'continuous',
+						backgroundColor: colors.muted,
+					}}
 				>
-					{mode === 'create' ? <CreateFlat onBack={() => setMode('choose')} /> : null}
-					{mode === 'join' ? <JoinFlat onBack={() => setMode('choose')} /> : null}
-					{mode === 'choose' ? (
-						<>
-							<Typography variant="title" accessibilityRole="header">
-								{t('entry.start.titleChoose')}
-							</Typography>
-							<Typography variant="meta" color="mutedForeground">
-								{flats.length > 0
-									? t('entry.start.descChooseSome')
-									: t('entry.start.descChooseNone')}
-							</Typography>
-							{flats.length > 0 ? (
-								<Card>
-									{flats.map((flat, index) => (
-										<Pressable
-											key={flat.id}
-											accessibilityRole="button"
-											onPress={() => openFlat(flat)}
-										>
-											<Row first={index === 0}>
-												<Typography style={{ flex: 1 }}>{flat.name}</Typography>
-												<Icon
-													name={{
-														ios: 'chevron.right',
-														android: 'chevron_right',
-														web: 'chevron_right',
-													}}
-													size={16}
-													color="mutedForeground"
-												/>
-											</Row>
-										</Pressable>
-									))}
-								</Card>
-							) : null}
-							<Button
-								variant={flats.length > 0 ? 'outline' : 'primary'}
-								label={t('entry.start.createNew')}
-								onPress={() => setMode('create')}
-							/>
-							<Button
-								variant="outline"
-								label={t('entry.start.joinInvite')}
-								onPress={() => setMode('join')}
-							/>
-							<ErrorText>{signOutFailed ? t('entry.signOut.failed') : null}</ErrorText>
-							<Button
-								variant="plain"
-								label={t('settings.signOut.account')}
-								onPress={() => {
-									setSignOutFailed(false);
-									signOut().catch(() => setSignOutFailed(true));
-								}}
-							/>
-						</>
-					) : null}
-				</ScrollView>
-			</KeyboardAvoidingView>
-		</SafeAreaView>
+					<Glyph name="houseLine" size={24} color={colors.foreground} />
+					<Typography variant="strong" style={{ flex: 1 }}>
+						{flat.name}
+					</Typography>
+					<Glyph name="caretRight" size={16} color={colors.mutedForeground} />
+				</Tappable>
+			))}
+			<Button
+				variant={flats.length > 0 ? 'plain' : 'primary'}
+				label={t('entry.start.createNew')}
+				onPress={() => setMode('create')}
+			/>
+			<Button
+				variant={flats.length > 0 ? 'plain' : 'secondary'}
+				label={t('entry.start.joinInvite')}
+				onPress={() => setMode('join')}
+			/>
+			<ErrorText>{signOutFailed ? t('entry.signOut.failed') : null}</ErrorText>
+			<Button
+				variant="plain"
+				label={t('native.signOut')}
+				onPress={() => {
+					setSignOutFailed(false);
+					signOut().catch(() => setSignOutFailed(true));
+				}}
+			/>
+		</EntryLayout>
 	);
 }
 
@@ -131,10 +111,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	}
 
 	return (
-		<View style={{ gap: 16 }}>
-			<Typography variant="title" accessibilityRole="header">
-				{t('entry.start.titleCreate')}
-			</Typography>
+		<EntryLayout title={t('entry.start.titleCreate')}>
 			<Field
 				label={t('entry.start.flatName')}
 				placeholder={t('entry.start.flatNamePlaceholder')}
@@ -152,7 +129,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 			<ErrorText>{error}</ErrorText>
 			<Button label={t('entry.start.create')} busy={busy} onPress={() => void submit()} />
 			<Button variant="plain" label={t('shell.back')} onPress={onBack} />
-		</View>
+		</EntryLayout>
 	);
 }
 
@@ -197,10 +174,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 	}
 
 	return (
-		<View style={{ gap: 16 }}>
-			<Typography variant="title" accessibilityRole="header">
-				{t('entry.start.titleJoin')}
-			</Typography>
+		<EntryLayout title={t('entry.start.titleJoin')}>
 			<Field
 				label={t('entry.start.inviteLink')}
 				value={link}
@@ -219,6 +193,6 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 			<ErrorText>{error}</ErrorText>
 			<Button label={t('entry.invite.join')} busy={busy} onPress={() => void submit()} />
 			<Button variant="plain" label={t('shell.back')} onPress={onBack} />
-		</View>
+		</EntryLayout>
 	);
 }

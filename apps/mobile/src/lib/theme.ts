@@ -1,39 +1,40 @@
 import { useColorScheme } from 'react-native';
 
-/** The shadcn Neutral tokens of `apps/web/src/shared/globals.css` as sRGB. */
+/**
+ * Colour carries one of two meanings: `accent` marks today and the main action of a screen, and the
+ * member colours in `people.ts` say who. Everything else stays neutral.
+ */
 const light = {
-	background: '#ffffff',
-	foreground: '#0a0a0a',
+	background: '#f2f2f5',
+	foreground: '#17171b',
 	card: '#ffffff',
-	primary: '#171717',
-	primaryForeground: '#fafafa',
-	muted: '#f5f5f5',
-	mutedForeground: '#696969',
-	border: '#e5e5e5',
-	input: '#8f8f8f',
-	settled: '#14874e',
-	destructive: '#e7000b',
-	destructiveText: '#c10007',
+	muted: '#e8e8ed',
+	mutedForeground: '#64646d',
+	border: '#e4e4ea',
+	ring: '#8c8c97',
+	accent: '#ffd21f',
+	accentForeground: '#17171b',
+	destructive: '#d93a26',
+	destructiveText: '#bf2f1c',
 };
 
 export type Colors = typeof light;
 
 const dark: Colors = {
-	background: '#0a0a0a',
-	foreground: '#fafafa',
-	card: '#171717',
-	primary: '#e5e5e5',
-	primaryForeground: '#171717',
-	muted: '#262626',
-	mutedForeground: '#a1a1a1',
-	border: '#262626',
-	input: '#717171',
-	settled: '#47b777',
-	destructive: '#ff6467',
-	destructiveText: '#ffa2a2',
+	background: '#0d0d10',
+	foreground: '#f6f6f8',
+	card: '#1b1b20',
+	muted: '#2a2a31',
+	mutedForeground: '#a3a3ad',
+	border: '#2d2d35',
+	ring: '#74747f',
+	accent: '#ffd21f',
+	accentForeground: '#17171b',
+	destructive: '#d93a26',
+	destructiveText: '#ff9a85',
 };
 
-export type Scheme = 'light' | 'dark';
+type Scheme = 'light' | 'dark';
 
 export function useScheme(): Scheme {
 	return useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -43,5 +44,16 @@ export function useColors(): Colors {
 	return useScheme() === 'dark' ? dark : light;
 }
 
-export const RADIUS = { control: 10, card: 14 };
+/** One file per weight: Android does not derive weights from a custom font. */
+export const FONT = {
+	regular: 'Figtree_400Regular',
+	medium: 'Figtree_500Medium',
+	semibold: 'Figtree_600SemiBold',
+	bold: 'Figtree_700Bold',
+	heavy: 'Figtree_800ExtraBold',
+};
+
+export const RADIUS = { control: 14, card: 20 };
 export const TOUCH = 44;
+/** Side margin of every screen and the inner margin of every row. */
+export const GUTTER = 16;

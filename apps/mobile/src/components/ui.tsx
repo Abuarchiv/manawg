@@ -1,8 +1,8 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ReactNode, Ref } from 'react';
 import {
 	ActivityIndicator,
 	Pressable,
+	type PressableProps,
 	type StyleProp,
 	StyleSheet,
 	Text,
@@ -13,10 +13,19 @@ import {
 	View,
 	type ViewStyle,
 } from 'react-native';
-import { initials, memberTint } from '~/lib/member-tint';
-import { type Colors, RADIUS, TOUCH, useColors, useScheme } from '~/lib/theme';
+import { Glyph, type GlyphName } from '~/components/glyph';
+import { initials } from '~/lib/people';
+import { type Colors, FONT, GUTTER, RADIUS, TOUCH, useColors } from '~/lib/theme';
 
-type TypographyVariant = 'title' | 'heading' | 'body' | 'meta' | 'amount';
+type TypographyVariant =
+	| 'display'
+	| 'title'
+	| 'figure'
+	| 'heading'
+	| 'strong'
+	| 'body'
+	| 'meta'
+	| 'amount';
 
 export function Typography({
 	variant = 'body',
@@ -25,54 +34,89 @@ export function Typography({
 	...props
 }: TextProps & { variant?: TypographyVariant; color?: keyof Colors }) {
 	const colors = useColors();
-	return <Text {...props} style={[typography[variant], { color: colors[color] }, style]} />;
-}
-
-export function Icon({
-	name,
-	size = 20,
-	color = 'foreground',
-}: {
-	name: SymbolViewProps['name'];
-	size?: number;
-	color?: keyof Colors;
-}) {
-	const colors = useColors();
-	return <SymbolView name={name} size={size} tintColor={colors[color]} />;
+	return (
+		<Text
+			// Figures stand next to text and must leave it room at the largest text sizes.
+			{...(variant === 'amount' ? { maxFontSizeMultiplier: 1.5 } : {})}
+			{...props}
+			style={[typography[variant], { color: colors[color] }, style]}
+		/>
+	);
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
 	const colors = useColors();
+	return <View style={[styles.card, { backgroundColor: colors.card }, style]}>{children}</View>;
+}
+
+/**
+ * A row inside a card. The hairline starts at the text, not at the icon, so the icons read as one
+ * column; `inset` is the width in front of the text.
+ */
+export function Row({
+	children,
+	first = false,
+	inset = GUTTER,
+	style,
+}: {
+	children: ReactNode;
+	first?: boolean;
+	inset?: number;
+	style?: StyleProp<ViewStyle>;
+}) {
+	const colors = useColors();
 	return (
-		<View
-			style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style]}
-		>
+		<View style={[styles.row, style]}>
+			{first ? null : (
+				<View style={[styles.hairline, { left: inset, backgroundColor: colors.border }]} />
+			)}
 			{children}
 		</View>
 	);
 }
 
-/** A row inside a card; the hairline above every row but the first separates them. */
-export function Row({
-	children,
-	first = false,
-	style,
+export const DISC = 40;
+/** `inset` of rows that start with a `Disc` or an `Avatar` of the same size. */
+export const DISC_INSET = GUTTER + DISC + 12;
+
+/** An icon on a person's colour: what it is and whose it is in one mark. */
+export function Disc({
+	glyph,
+	color,
+	size = DISC,
 }: {
-	children: ReactNode;
-	first?: boolean;
-	style?: StyleProp<ViewStyle>;
+	glyph: GlyphName;
+	color: string;
+	size?: number;
 }) {
-	const colors = useColors();
+	return (
+		<View style={[styles.disc, { width: size, height: size, backgroundColor: color }]}>
+			<Glyph name={glyph} size={Math.round(size * 0.55)} color="#ffffff" />
+		</View>
+	);
+}
+
+export function Avatar({ name, color, size = 32 }: { name: string; color: string; size?: number }) {
 	return (
 		<View
-			style={[
-				styles.row,
-				!first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-				style,
-			]}
+			accessibilityElementsHidden
+			importantForAccessibility="no-hide-descendants"
+			style={[styles.disc, { width: size, height: size, backgroundColor: color }]}
 		>
-			{children}
+			<Text
+				allowFontScaling={false}
+				style={{ color: '#ffffff', fontFamily: FONT.bold, fontSize: Math.round(size * 0.42) }}
+			>
+				{initials(name)}
+			</Text>
 		</View>
+	);
+}
+
+/** Every tappable surface answers the finger the same way. */
+export function Tappable({ style, ...props }: PressableProps & { style?: StyleProp<ViewStyle> }) {
+	return (
+		<Pressable {...props} style={({ pressed }) => [style, pressed ? { opacity: 0.6 } : null]} />
 	);
 }
 
@@ -87,35 +131,51 @@ export function Button({
 	onPress: () => void;
 	busy?: boolean;
 	disabled?: boolean;
-	variant?: 'primary' | 'outline' | 'plain';
+	variant?: 'primary' | 'secondary' | 'plain';
 }) {
 	const colors = useColors();
 	const primary = variant === 'primary';
 	const inactive = disabled || busy;
 	return (
-		<Pressable
+		<Tappable
 			accessibilityRole="button"
 			accessibilityState={{ disabled: inactive, busy }}
 			disabled={inactive}
 			onPress={onPress}
-			style={({ pressed }) => [
+			style={[
 				styles.button,
-				primary && { backgroundColor: colors.primary },
-				variant === 'outline' && { borderWidth: 1, borderColor: colors.border },
-				{ opacity: inactive ? 0.5 : pressed ? 0.8 : 1 },
+				primary && { backgroundColor: colors.accent },
+				variant === 'secondary' && { backgroundColor: colors.muted },
+				disabled && { opacity: 0.45 },
 			]}
 		>
 			{busy ? (
-				<ActivityIndicator color={primary ? colors.primaryForeground : colors.foreground} />
+				<ActivityIndicator color={primary ? colors.accentForeground : colors.foreground} />
 			) : (
 				<Typography
-					color={primary ? 'primaryForeground' : 'foreground'}
-					style={{ fontWeight: '600', textAlign: 'center' }}
+					variant="strong"
+					color={primary ? 'accentForeground' : 'foreground'}
+					style={{ textAlign: 'center' }}
 				>
 					{label}
 				</Typography>
 			)}
-		</Pressable>
+		</Tappable>
+	);
+}
+
+/** The round main action in a screen's header. */
+export function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
+	const colors = useColors();
+	return (
+		<Tappable
+			accessibilityRole="button"
+			accessibilityLabel={label}
+			onPress={onPress}
+			style={[styles.disc, { width: TOUCH, height: TOUCH, backgroundColor: colors.accent }]}
+		>
+			<Glyph name="plus" size={22} color={colors.accentForeground} />
+		</Tappable>
 	);
 }
 
@@ -127,86 +187,18 @@ export function Field({
 }: TextInputProps & { label: string; ref?: Ref<TextInputInstance> }) {
 	const colors = useColors();
 	return (
-		<View style={{ gap: 6 }}>
-			<Typography variant="meta" style={{ fontWeight: '500' }}>
+		<View style={{ gap: 8 }}>
+			<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
 				{label}
 			</Typography>
 			<TextInput
 				ref={ref}
 				accessibilityLabel={label}
 				placeholderTextColor={colors.mutedForeground}
+				selectionColor={colors.foreground}
 				{...props}
-				style={[
-					styles.input,
-					{ borderColor: colors.input, color: colors.foreground, backgroundColor: colors.card },
-					style,
-				]}
+				style={[styles.input, { color: colors.foreground, backgroundColor: colors.muted }, style]}
 			/>
-		</View>
-	);
-}
-
-/** A single or multiple choice shown as wrapping pills. */
-export function Chip({
-	label,
-	selected,
-	onPress,
-	role = 'radio',
-}: {
-	label: string;
-	selected: boolean;
-	onPress: () => void;
-	role?: 'radio' | 'checkbox';
-}) {
-	const colors = useColors();
-	return (
-		<Pressable
-			accessibilityRole={role}
-			accessibilityState={{ checked: selected }}
-			onPress={onPress}
-			hitSlop={4}
-			style={[
-				styles.chip,
-				{
-					backgroundColor: selected ? colors.primary : colors.card,
-					borderColor: selected ? colors.primary : colors.border,
-				},
-			]}
-		>
-			<Typography
-				variant="meta"
-				color={selected ? 'primaryForeground' : 'foreground'}
-				style={{ fontWeight: '500' }}
-			>
-				{label}
-			</Typography>
-		</Pressable>
-	);
-}
-
-export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
-	const tint = memberTint(name, useScheme());
-	return (
-		<View
-			accessibilityElementsHidden
-			importantForAccessibility="no-hide-descendants"
-			style={{
-				width: size,
-				height: size,
-				borderRadius: size / 2,
-				borderWidth: 1,
-				alignItems: 'center',
-				justifyContent: 'center',
-				backgroundColor: tint.background,
-				borderColor: tint.border,
-			}}
-		>
-			<Text
-				allowFontScaling={false}
-				style={{ color: tint.text, fontWeight: '500', fontSize: Math.round(size * 0.4) }}
-			>
-				{initials(name)}
-			</Text>
 		</View>
 	);
 }
@@ -221,44 +213,60 @@ export function ErrorText({ children }: { children: string | null }) {
 }
 
 const typography = StyleSheet.create({
-	title: { fontSize: 26, lineHeight: 32, fontWeight: '600', letterSpacing: -0.4 },
-	heading: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
-	body: { fontSize: 16, lineHeight: 22 },
-	meta: { fontSize: 13, lineHeight: 18 },
-	amount: { fontSize: 15, lineHeight: 20, fontWeight: '500', fontVariant: ['tabular-nums'] },
+	display: {
+		fontFamily: FONT.heavy,
+		fontSize: 52,
+		lineHeight: 58,
+		letterSpacing: -1.6,
+		fontVariant: ['tabular-nums'],
+	},
+	title: { fontFamily: FONT.heavy, fontSize: 32, lineHeight: 38, letterSpacing: -0.7 },
+	figure: {
+		fontFamily: FONT.heavy,
+		fontSize: 28,
+		lineHeight: 34,
+		letterSpacing: -0.6,
+		fontVariant: ['tabular-nums'],
+	},
+	heading: { fontFamily: FONT.bold, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+	strong: { fontFamily: FONT.semibold, fontSize: 17, lineHeight: 22 },
+	body: { fontFamily: FONT.regular, fontSize: 17, lineHeight: 23 },
+	meta: { fontFamily: FONT.regular, fontSize: 14, lineHeight: 19 },
+	amount: {
+		fontFamily: FONT.semibold,
+		fontSize: 17,
+		lineHeight: 22,
+		fontVariant: ['tabular-nums'],
+	},
 });
 
 const styles = StyleSheet.create({
-	card: { borderRadius: RADIUS.card, borderWidth: 1, overflow: 'hidden' },
+	card: { borderRadius: RADIUS.card, borderCurve: 'continuous', overflow: 'hidden' },
 	row: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 12,
-		minHeight: 56,
-		paddingHorizontal: 14,
-		paddingVertical: 8,
-	},
-	button: {
-		minHeight: TOUCH + 4,
-		borderRadius: RADIUS.control,
-		alignItems: 'center',
-		justifyContent: 'center',
-		paddingHorizontal: 16,
+		minHeight: 64,
+		paddingHorizontal: GUTTER,
 		paddingVertical: 10,
 	},
-	input: {
-		minHeight: TOUCH + 4,
-		borderWidth: 1,
+	hairline: { position: 'absolute', top: 0, right: 0, height: StyleSheet.hairlineWidth },
+	disc: { flexShrink: 0, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+	button: {
+		minHeight: 52,
 		borderRadius: RADIUS.control,
-		paddingHorizontal: 12,
-		fontSize: 16,
-	},
-	chip: {
-		minHeight: 36,
+		borderCurve: 'continuous',
+		alignItems: 'center',
 		justifyContent: 'center',
-		borderWidth: 1,
-		borderRadius: 18,
-		paddingHorizontal: 14,
-		paddingVertical: 6,
+		paddingHorizontal: 20,
+		paddingVertical: 12,
+	},
+	input: {
+		minHeight: 52,
+		borderRadius: RADIUS.control,
+		borderCurve: 'continuous',
+		paddingHorizontal: 16,
+		fontFamily: FONT.regular,
+		fontSize: 17,
 	},
 });

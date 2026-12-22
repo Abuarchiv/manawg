@@ -1,17 +1,18 @@
 import { createContext, type ReactNode, use, useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Pressable } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typography } from '~/components/ui';
-import { RADIUS, useColors } from '~/lib/theme';
+import { FONT, RADIUS, useColors } from '~/lib/theme';
 
 type Notice = { text: string; action?: { label: string; onPress: () => void } };
 
 const SHOW_MS = 6_000;
-const TAB_BAR_HEIGHT = 64;
+const TAB_BAR_HEIGHT = 72;
 
-const SnackbarContext = createContext<(notice: Notice) => void>(() => {});
+const SnackbarContext = createContext<(notice: Notice | null) => void>(() => {});
 
-/** Shows one short notice above the tab bar; a new one replaces the old one. */
+/** Shows one short notice above the tab bar; a new one replaces the old one, null removes it. */
 export function useSnackbar() {
 	return use(SnackbarContext);
 }
@@ -21,9 +22,9 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const colors = useColors();
 	const insets = useSafeAreaInsets();
 
-	const show = useCallback((next: Notice) => {
+	const show = useCallback((next: Notice | null) => {
 		setNotice(next);
-		AccessibilityInfo.announceForAccessibility(next.text);
+		if (next) AccessibilityInfo.announceForAccessibility(next.text);
 	}, []);
 
 	useEffect(() => {
@@ -37,7 +38,10 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		<SnackbarContext value={show}>
 			{children}
 			{notice ? (
-				<View
+				<Animated.View
+					key={notice.text}
+					entering={FadeInDown.duration(180)}
+					exiting={FadeOutDown.duration(140)}
 					style={{
 						position: 'absolute',
 						left: 16,
@@ -46,12 +50,13 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 						flexDirection: 'row',
 						alignItems: 'center',
 						gap: 12,
-						padding: 14,
+						paddingHorizontal: 18,
+						paddingVertical: 14,
 						borderRadius: RADIUS.card,
-						backgroundColor: colors.primary,
+						backgroundColor: colors.foreground,
 					}}
 				>
-					<Typography variant="meta" color="primaryForeground" style={{ flex: 1 }}>
+					<Typography variant="meta" color="background" style={{ flex: 1 }}>
 						{notice.text}
 					</Typography>
 					{action ? (
@@ -63,12 +68,16 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 								action.onPress();
 							}}
 						>
-							<Typography variant="meta" color="primaryForeground" style={{ fontWeight: '700' }}>
+							<Typography
+								variant="meta"
+								color="background"
+								style={{ fontFamily: FONT.bold, textDecorationLine: 'underline' }}
+							>
 								{action.label}
 							</Typography>
 						</Pressable>
 					) : null}
-				</View>
+				</Animated.View>
 			) : null}
 		</SnackbarContext>
 	);

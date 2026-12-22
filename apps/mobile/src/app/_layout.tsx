@@ -1,21 +1,36 @@
 import '~/lib/polyfills';
+import {
+	Figtree_400Regular,
+	Figtree_500Medium,
+	Figtree_600SemiBold,
+	Figtree_700Bold,
+	Figtree_800ExtraBold,
+	useFonts,
+} from '@expo-google-fonts/figtree';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SnackbarProvider } from '~/components/snackbar';
-import { Button, Typography } from '~/components/ui';
+import { Button, Tappable, Typography } from '~/components/ui';
 import { I18nProvider, useT } from '~/lib/i18n';
 import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
-import { useColors, useScheme } from '~/lib/theme';
+import { FONT, TOUCH, useColors, useScheme } from '~/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+	const [fontsLoaded, fontError] = useFonts({
+		Figtree_400Regular,
+		Figtree_500Medium,
+		Figtree_600SemiBold,
+		Figtree_700Bold,
+		Figtree_800ExtraBold,
+	});
 	const scheme = useScheme();
 	const colors = useColors();
 	const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -30,6 +45,8 @@ export default function RootLayout() {
 			border: colors.border,
 		},
 	};
+	// The splash screen is still up; with a font error the system font takes over.
+	if (!fontsLoaded && !fontError) return null;
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
 			<ThemeProvider value={theme}>
@@ -51,6 +68,7 @@ export default function RootLayout() {
 function Navigation() {
 	const { state } = useSession();
 	const t = useT();
+	const router = useRouter();
 	const loading = state.status === 'loading';
 
 	useEffect(() => {
@@ -61,22 +79,43 @@ function Navigation() {
 	if (state.status === 'unknown') return <SessionUnknown />;
 
 	const signedIn = state.status === 'signedIn';
+	const sheet = (close: string) =>
+		({
+			presentation: 'modal',
+			headerShown: true,
+			headerTitleAlign: 'center',
+			headerLeft: () => (
+				<Tappable
+					accessibilityRole="button"
+					onPress={() => router.back()}
+					style={{
+						minHeight: TOUCH,
+						justifyContent: 'center',
+						paddingHorizontal: Platform.OS === 'ios' ? 6 : 16,
+					}}
+				>
+					<Typography maxFontSizeMultiplier={1.3}>{close}</Typography>
+				</Tappable>
+			),
+		}) as const;
 	const flatOpen = signedIn && state.flat !== null;
 	return (
-		<Stack screenOptions={{ headerShown: false }}>
+		<Stack
+			screenOptions={{
+				headerShown: false,
+				headerShadowVisible: false,
+				headerTitleStyle: { fontFamily: FONT.bold, fontSize: 17 },
+			}}
+		>
 			<Stack.Protected guard={flatOpen}>
 				<Stack.Screen name="(tabs)" />
 				<Stack.Screen
 					name="new-expense"
-					options={{ presentation: 'modal', headerShown: true, title: t('expenses.page.add') }}
+					options={{ ...sheet(t('expenses-form.actions.cancel')), title: t('native.newExpense') }}
 				/>
 				<Stack.Screen
 					name="account"
-					options={{
-						presentation: 'modal',
-						headerShown: true,
-						title: t('settings.accessTab.account'),
-					}}
+					options={{ ...sheet(t('native.done')), title: t('settings.accessTab.account') }}
 				/>
 			</Stack.Protected>
 			<Stack.Protected guard={signedIn && !flatOpen}>
@@ -104,7 +143,9 @@ function SessionUnknown() {
 				backgroundColor: colors.background,
 			}}
 		>
-			<Typography style={{ textAlign: 'center' }}>{t('entry.public.loadFailed')}</Typography>
+			<Typography variant="heading" style={{ textAlign: 'center' }}>
+				{t('entry.public.loadFailed')}
+			</Typography>
 			<Typography variant="meta" color="mutedForeground" style={{ textAlign: 'center' }}>
 				{t('common.errors.network')}
 			</Typography>

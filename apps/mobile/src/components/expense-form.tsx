@@ -1,0 +1,233 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { formatEuroCents } from '@/core/utils/money';
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
+import { CheckCircle } from '~/components/check-circle';
+import { Glyph } from '~/components/glyph';
+import { Avatar, DISC, DISC_INSET, Row, Tappable, Typography } from '~/components/ui';
+import { locale, useT } from '~/lib/i18n';
+import { categoryGlyph } from '~/lib/item-glyph';
+import type { Person } from '~/lib/people';
+import { FONT, TOUCH, useColors } from '~/lib/theme';
+
+const AMOUNT_MAX_LENGTH = 12;
+
+/** The field is as wide as its text, so amount and currency sign stay centred as one figure. */
+export function AmountInput({
+	value,
+	onChangeText,
+}: {
+	value: string;
+	onChangeText: (text: string) => void;
+}) {
+	const t = useT();
+	const colors = useColors();
+	const placeholder = t('expenses-form.fields.amountPlaceholder');
+	const size = value.length > 8 ? 42 : value.length > 6 ? 50 : 60;
+	const figure = { fontSize: size, lineHeight: size + 10 };
+	const sign = (
+		<Typography
+			allowFontScaling={false}
+			style={[styles.amount, figure]}
+			color={value ? 'foreground' : 'mutedForeground'}
+		>
+			€
+		</Typography>
+	);
+	return (
+		<View style={styles.amountLine}>
+			{locale === 'en' ? sign : null}
+			<View>
+				<Typography
+					accessibilityElementsHidden
+					importantForAccessibility="no"
+					allowFontScaling={false}
+					numberOfLines={1}
+					style={[styles.amount, figure, { opacity: 0, paddingHorizontal: 4 }]}
+				>
+					{value || placeholder}
+				</Typography>
+				<TextInput
+					accessibilityLabel={t('expenses-form.fields.amount')}
+					placeholder={placeholder}
+					placeholderTextColor={colors.mutedForeground}
+					selectionColor={colors.foreground}
+					allowFontScaling={false}
+					value={value}
+					onChangeText={onChangeText}
+					keyboardType="decimal-pad"
+					maxLength={AMOUNT_MAX_LENGTH}
+					autoFocus
+					style={[
+						StyleSheet.absoluteFill,
+						styles.amount,
+						figure,
+						styles.amountField,
+						{ color: colors.foreground },
+					]}
+				/>
+			</View>
+			{locale === 'en' ? null : sign}
+		</View>
+	);
+}
+
+export function Labelled({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<View style={{ gap: 10 }}>
+			<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
+				{label}
+			</Typography>
+			{children}
+		</View>
+	);
+}
+
+export function CategoryPicker({
+	value,
+	onChange,
+}: {
+	value: ExpenseCategory;
+	onChange: (category: ExpenseCategory) => void;
+}) {
+	const t = useT();
+	const colors = useColors();
+	return (
+		<Labelled label={t('expenses-form.fields.category')}>
+			<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+				{EXPENSE_CATEGORIES.map((category) => {
+					const selected = category === value;
+					const color = selected ? 'background' : 'foreground';
+					return (
+						<Tappable
+							key={category}
+							accessibilityRole="radio"
+							accessibilityState={{ checked: selected }}
+							onPress={() => onChange(category)}
+							style={[
+								styles.category,
+								{ backgroundColor: selected ? colors.foreground : colors.card },
+							]}
+						>
+							<Glyph name={categoryGlyph(category)} size={18} color={colors[color]} />
+							<Typography variant="meta" color={color} style={{ fontFamily: FONT.semibold }}>
+								{t(`expenses.categories.${category}`)}
+							</Typography>
+						</Tappable>
+					);
+				})}
+			</View>
+		</Labelled>
+	);
+}
+
+export function PayerPicker({
+	people,
+	value,
+	onChange,
+}: {
+	people: Person[];
+	value: string;
+	onChange: (id: string) => void;
+}) {
+	const colors = useColors();
+	return (
+		<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginLeft: -8 }}>
+			{people.map((person) => {
+				const selected = person.id === value;
+				return (
+					<Tappable
+						key={person.id}
+						accessibilityRole="radio"
+						accessibilityState={{ checked: selected }}
+						accessibilityLabel={person.name}
+						onPress={() => onChange(person.id)}
+						style={styles.payer}
+					>
+						<View
+							style={[
+								styles.payerRing,
+								{ borderColor: selected ? colors.foreground : 'transparent' },
+							]}
+						>
+							<Avatar name={person.name} color={person.color} size={48} />
+						</View>
+						<Typography
+							variant="meta"
+							numberOfLines={1}
+							color={selected ? 'foreground' : 'mutedForeground'}
+							style={{ fontFamily: selected ? FONT.bold : FONT.regular }}
+						>
+							{person.name}
+						</Typography>
+					</Tappable>
+				);
+			})}
+		</View>
+	);
+}
+
+export function ParticipantRow({
+	person,
+	first,
+	included,
+	cents,
+	onToggle,
+}: {
+	person: Person;
+	first: boolean;
+	included: boolean;
+	cents: number;
+	onToggle: () => void;
+}) {
+	return (
+		<Tappable
+			accessibilityRole="checkbox"
+			accessibilityState={{ checked: included }}
+			accessibilityLabel={person.name}
+			onPress={onToggle}
+		>
+			<Row first={first} inset={DISC_INSET} style={{ minHeight: 60 }}>
+				<Avatar name={person.name} color={person.color} size={DISC} />
+				<Typography
+					variant="strong"
+					color={included ? 'foreground' : 'mutedForeground'}
+					numberOfLines={1}
+					style={{ flex: 1 }}
+				>
+					{person.name}
+				</Typography>
+				{included && cents > 0 ? (
+					<Typography variant="amount">{formatEuroCents(cents, 'EUR', { locale })}</Typography>
+				) : null}
+				<CheckCircle checked={included} color={person.color} />
+			</Row>
+		</Tappable>
+	);
+}
+
+const styles = StyleSheet.create({
+	amountLine: {
+		flexDirection: 'row',
+		justifyContent: 'center',
+		alignItems: 'center',
+		gap: 4,
+		minHeight: 94,
+	},
+	amount: {
+		fontFamily: FONT.heavy,
+		letterSpacing: -2,
+		fontVariant: ['tabular-nums'],
+	},
+	amountField: { padding: 0, paddingHorizontal: 4, textAlign: 'center' },
+	category: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+		minHeight: TOUCH,
+		paddingHorizontal: 14,
+		borderRadius: TOUCH / 2,
+	},
+	payer: { width: 72, alignItems: 'center', gap: 6 },
+	payerRing: { padding: 3, borderWidth: 2.5, borderRadius: 32 },
+});

@@ -17,6 +17,17 @@ subsets are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
 | Inter Tight | Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight) | [Inter-Tight-OFL.txt](apps/web/public/licenses/Inter-Tight-OFL.txt) |
 | JetBrains Mono | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) | [JetBrains-Mono-OFL.txt](apps/web/public/licenses/JetBrains-Mono-OFL.txt) |
 
+## Native app
+
+The app in [apps/mobile/](apps/mobile/) uses the font Figtree, Copyright 2022 The Figtree Project
+Authors (https://github.com/erikdkennedy/figtree), under the SIL Open Font License 1.1. It is
+installed by pnpm as `@expo-google-fonts/figtree`, which contains the licence text.
+
+The icon paths in
+[apps/mobile/src/components/glyph-paths.ts](apps/mobile/src/components/glyph-paths.ts) come from
+[Phosphor Icons](https://github.com/phosphor-icons/core), licensed under the MIT License, Copyright
+(c) 2023 Phosphor Icons. The MIT License text below applies to them as well.
+
 ## shadcn/ui
 
 The components in [apps/web/src/components/ui/](apps/web/src/components/ui/) and
