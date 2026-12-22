@@ -86,14 +86,8 @@ export function ChatTopBarLink({ href, className }: ChatTopBarLinkProps) {
 			<MessageCircle className="size-5.5" aria-hidden />
 			{showBadge && (
 				<Badge
-					variant="destructive"
 					aria-hidden
-					className={cn(
-						// Centered on the corner and growing with the font size: two to three characters
-						// extend to the right instead of past the speech bubble.
-						'absolute top-0 right-0 h-auto min-h-4 min-w-4 translate-x-[60%] -translate-y-[40%] px-0.5 py-0.5 text-xs leading-none',
-						badge.length > 1 && 'ring-2 ring-background',
-					)}
+					className="absolute -top-1 -right-1 h-auto min-h-5.5 min-w-5.5 bg-[#17181a] px-1.5 py-0.5 leading-none font-bold text-white ring-2 ring-background dark:bg-yellow dark:text-on-yellow"
 				>
 					{badge}
 				</Badge>
