@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
@@ -165,6 +165,10 @@ function ItemRow({
 	const name = members.find((member) => member.id === personId)?.name ?? t('common.unknownPerson');
 	const detail = t(bought ? 'shopping.row.boughtBy' : 'shopping.row.addedByShort', { who, name });
 	const canRemove = removable && !busy;
+	// Letting go after a swipe can still count as a press; it must not check the item off.
+	const swiped = useRef(false);
+	// The red area is painted only while the row moves, or it would shine through the card's corners.
+	const [actionVisible, setActionVisible] = useState(false);
 
 	const row = (
 		<Pressable
@@ -174,7 +178,12 @@ function ItemRow({
 			accessibilityActions={canRemove ? [{ name: 'delete', label: t('native.remove') }] : []}
 			onAccessibilityAction={onRemove}
 			disabled={busy}
-			onPress={onToggle}
+			onPressIn={() => {
+				swiped.current = false;
+			}}
+			onPress={() => {
+				if (!swiped.current) onToggle();
+			}}
 			style={{ backgroundColor: colors.card }}
 		>
 			<Row first={first}>
@@ -212,6 +221,11 @@ function ItemRow({
 		<Swipeable
 			friction={2}
 			rightThreshold={40}
+			onSwipeableOpenStartDrag={() => {
+				swiped.current = true;
+				setActionVisible(true);
+			}}
+			onSwipeableClose={() => setActionVisible(false)}
 			renderRightActions={() => (
 				// Screen readers use the row's own delete action, not the button hidden behind it.
 				<Pressable
@@ -221,7 +235,7 @@ function ItemRow({
 					style={{
 						justifyContent: 'center',
 						paddingHorizontal: 20,
-						backgroundColor: colors.destructive,
+						backgroundColor: actionVisible ? colors.destructive : 'transparent',
 					}}
 				>
 					<Typography variant="meta" style={{ color: '#ffffff', fontWeight: '600' }}>
