@@ -30,6 +30,8 @@
 			"!**/graphify-out",
 			"!**/supabase/.temp",
 			"!**/.next",
+			"!**/.expo",
+			"!**/dist",
 			"!**/.next-*",
 			"!**/.vercel",
 			"!**/coverage",
@@ -45,6 +47,16 @@
 		]
 	},
 	"overrides": [
+		{
+			"includes": ["**/apps/mobile/**"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noReactNativeRawText": { "level": "error", "options": { "skip": ["Typography"] } }
+					}
+				}
+			}
+		},
 		{
 			"includes": ["**/scripts/real-stack/**/*.mjs"],
 			"linter": { "rules": { "suspicious": { "noConsole": "off" } } }

@@ -1,0 +1,15 @@
+{
+	"extends": "expo/tsconfig.base",
+	"compilerOptions": {
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"allowImportingTsExtensions": true,
+		"paths": {
+			"~/*": ["./src/*"],
+			"@/*": ["../web/src/*"],
+			"next-intl": ["./node_modules/use-intl"],
+			"use-intl": ["./node_modules/use-intl"]
+		}
+	},
+	"include": ["src/**/*.ts", "src/**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+}

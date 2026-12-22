@@ -1,0 +1,33 @@
+{
+	"expo": {
+		"name": "ManaWG",
+		"slug": "manawg",
+		"version": "0.1.0",
+		"orientation": "portrait",
+		"icon": "./assets/icon.png",
+		"scheme": "manawg",
+		"userInterfaceStyle": "automatic",
+		"ios": {
+			"bundleIdentifier": "com.manawg.app",
+			"supportsTablet": false,
+			"config": { "usesNonExemptEncryption": false }
+		},
+		"android": {
+			"package": "com.manawg.app",
+			"adaptiveIcon": {
+				"foregroundImage": "./assets/icon-foreground.png",
+				"backgroundColor": "#0a0a0a"
+			}
+		},
+		"web": { "output": "single" },
+		"plugins": [
+			"expo-router",
+			"expo-localization",
+			[
+				"expo-splash-screen",
+				{ "image": "./assets/icon.png", "imageWidth": 96, "backgroundColor": "#0a0a0a" }
+			]
+		],
+		"experiments": { "typedRoutes": true, "reactCompiler": true }
+	}
+}

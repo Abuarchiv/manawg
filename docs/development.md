@@ -30,6 +30,7 @@ apps/web/
   components.json shadcn registry configuration
   vercel.json     cron schedule and settings for Vercel deployments
   playwright*.ts  Playwright configs: default, and WebKit against the fixture build
+apps/mobile/      native app for iPhone and Android (Expo), see below
 docs/             architecture, self-hosting, backup and recovery, brand/ (design language, English and Spanish glossaries)
 docker/           self-hosting stack: setup, gateway, backup, restore and smoke test (with compose.yaml),
                   `portainer/` (the same stack as a Portainer stack, with a drift check)
@@ -142,6 +143,30 @@ and every key needs every locale. English wording follows the
 `// i18n-ignore <reason>` is only for technical literals such as stored keys. Server texts (push,
 mail, export, activity feed) are written in the recipient's language. `tests/i18n-catalog.test.ts`
 (part of `pnpm test:unit`) enforces equal keys and ICU argument names in every locale.
+
+## Native app
+
+`apps/mobile` is the iPhone and Android app: React Native with Expo and Expo Router. It covers
+sign-in, creating and joining a flat, the start screen, the shopping list, the cleaning plan and
+expenses; everything else opens in the browser.
+
+- It is its own pnpm workspace with its own lockfile, so the web build, the Docker image and the
+  root `pnpm install` never load React Native. Run `pnpm install` inside `apps/mobile`.
+- It talks to the same `/api` routes as the web app. The platform's cookie store keeps the session
+  cookies, and writes name the server as their `Origin`.
+- `@/` points to `apps/web/src`: the app reuses pure logic and the message catalogs from there.
+  A module it imports must not pull in the database, Next.js or the DOM. `~/` is the app's own `src`.
+  Texts only the app needs are in `src/lib/native-messages.ts`.
+
+```sh
+cd apps/mobile
+pnpm install
+EXPO_PUBLIC_API_URL=http://192.168.0.10:3000 pnpm start   # your computer's address; default is app.manawg.com
+pnpm typecheck
+pnpm bundle                       # the JavaScript for both platforms, as in CI
+```
+
+Add packages with `npx expo install <name>`, which picks the version for the SDK in use.
 
 ## Commands
 
