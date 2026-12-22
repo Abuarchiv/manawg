@@ -18,7 +18,7 @@ const CHORES: readonly Rule[] = [
 	['crate', /pfand|leergut|altglas|flasche|bottle|recycl|vidrio|botella|envase|reciclaje/],
 	['vacuum', /saug|vacuum|hoover|aspira/],
 	['duck', /dusche|wanne|shower|bathtub|ducha|banera/],
-	['mop', /wisch|\bmop|boden|floor|fregar|suelo|trapear/],
+	['mop', /(?<!z)wisch|\bmop|boden|floor|fregar|suelo|trapear/],
 	['spray', /\bbad\b|badezimmer|bathroom|\bbano|fenster|spiegel|window|mirror|ventana|espejo/],
 	['dishes', /kuche|geschirr|spul|abwasch|kitchen|dish|washing up|\bsink\b|cocina|platos|vajilla/],
 	['brush', /\bherd|ofen|stove|\boven|horno/],

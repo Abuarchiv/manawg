@@ -8,7 +8,7 @@ export type ActivityKind =
 	| 'audit';
 
 /** Most rows the dashboard payload carries; a full list may have older rows left out. */
-export const ACTIVITY_LIMIT = 6;
+export const ACTIVITY_LIMIT = 24;
 
 export interface ActivityItem {
 	id: string;
@@ -21,6 +21,10 @@ export interface ActivityItem {
 	selfText?: string;
 	/** True when `text` is a server-built sentence ("hat …"), not user content. */
 	sentence?: boolean;
+	/** Bare name of what was done, bought, paid or posted; absent for edits and settings. */
+	subject?: string;
+	/** Answers below a post. */
+	comments?: number;
 	detail?: string;
 	amountCents?: number;
 	currency?: string;

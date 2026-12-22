@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import {
+	announcementComments,
 	announcementReactions,
 	announcements,
 	auditEvents,
@@ -125,6 +126,10 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 					content: announcements.content,
 					authorMemberId: announcements.authorMemberId,
 					createdAt: announcements.createdAt,
+					comments: db.$count(
+						announcementComments,
+						eq(announcementComments.announcementId, announcements.id),
+					),
 				})
 				.from(announcements)
 				.where(and(eq(announcements.wgId, wgId), eq(announcements.source, 'manual')))

@@ -26,6 +26,8 @@ interface ForYouSectionProps {
 	completion: HomeChoreCompletion;
 	/** Takes the place of the next chore at the top (the invitation of a new or one-person flat). */
 	stage?: ReactNode;
+	/** First thing on the white sheet, above the rows. */
+	lead?: ReactNode;
 	/** The rest of the page, inside the same white sheet. */
 	children: ReactNode;
 }
@@ -37,6 +39,7 @@ export function ForYouSection({
 	failed,
 	completion,
 	stage,
+	lead,
 	children,
 }: ForYouSectionProps) {
 	const t = useTranslations('home.forYou');
@@ -85,7 +88,8 @@ export function ForYouSection({
 					<StartStage chore={chore} loaded={loaded} failed={failed} completion={completion} />
 				)}
 				{rest.length > 0 && (
-					<StageSheet className="pb-0">
+					<StageSheet className="gap-5 pb-0">
+						{lead}
 						<div>
 							<ul className="flex flex-col">{rows(visible)}</ul>
 							{more.length > 0 && (
@@ -111,7 +115,10 @@ export function ForYouSection({
 			{rest.length > 0 ? (
 				<div className="flex min-w-0 flex-col gap-8 px-5 pt-8 pb-4">{children}</div>
 			) : (
-				<StageSheet>{children}</StageSheet>
+				<StageSheet>
+					{lead}
+					{children}
+				</StageSheet>
 			)}
 		</>
 	);

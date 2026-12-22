@@ -7,8 +7,9 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { ForYouSection } from './_components/ForYouSection';
 import { ShoppingStrip } from './_components/ShoppingStrip';
 import { FirstSteps, StartWelcome, useStartWelcome } from './_components/StartWelcome';
+import { StoryTray } from './_components/StoryTray';
 import { WeekSection } from './_components/WeekSection';
-import { WgNewsSection } from './_components/WgNewsSection';
+import { WgFeed } from './_components/WgFeed';
 import { useHomeChoreCompletion } from './_hooks/use-home-chore-completion';
 import { useHomeData } from './_hooks/use-home-data';
 import { useHomeView } from './_hooks/use-home-view';
@@ -33,7 +34,6 @@ export default function WgHomePage() {
 		agendaNow: home.agendaNow,
 		shareCode: wg.shareCode,
 		memberId: identity.memberId,
-		lastSeen,
 		hiddenOccurrences: completion.hiddenOccurrences,
 	});
 
@@ -50,6 +50,7 @@ export default function WgHomePage() {
 				loaded={Boolean(data)}
 				failed={Boolean(error)}
 				completion={completion}
+				lead={data && <StoryTray activity={data.activity} />}
 				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
 			>
 				{/* Offline with data on screen: the offline bar already says so. */}
@@ -62,11 +63,6 @@ export default function WgHomePage() {
 					/>
 				)}
 				{view.isNewWg && <FirstSteps wgBaseHref={wgBaseHref} />}
-				<ShoppingStrip
-					wgBaseHref={wgBaseHref}
-					count={data?.openShoppingCount ?? 0}
-					items={data?.openShoppingTop ?? []}
-				/>
 				{!view.isNewWg && (
 					<>
 						<WeekSection
@@ -83,11 +79,15 @@ export default function WgHomePage() {
 							choresLoaded={Boolean(data)}
 							choresFailed={Boolean(error)}
 						/>
-						<WgNewsSection
+						<ShoppingStrip
 							wgBaseHref={wgBaseHref}
-							loaded={Boolean(data)}
+							count={data?.openShoppingCount ?? 0}
+							items={data?.openShoppingTop ?? []}
+						/>
+						<WgFeed
+							wgBaseHref={wgBaseHref}
+							activity={data?.activity}
 							failed={Boolean(error)}
-							newItems={view.newItems}
 							lastSeen={lastSeen}
 						/>
 					</>

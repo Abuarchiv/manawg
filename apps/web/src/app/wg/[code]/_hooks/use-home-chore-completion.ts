@@ -2,7 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { useToast } from '@/components/ui/Toast';
+import { type ToastAction, useToast } from '@/components/ui/Toast';
 import type { Member } from '@/components/wg/WgContextProvider';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { pendingChoreCompletions } from '@/core/offline/offline-queue';
@@ -16,6 +16,16 @@ import { getChoreStatus } from '@/features/chores/chore-status';
 import { useChoreCompletion } from '@/features/chores/hooks/use-chore-completion';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+
+/** How long the stage shows a finished chore, long enough to read it and to take it back. */
+const MOMENT_MS = 6000;
+
+/** A chore just done here; the message and the way back follow with the server's answer. */
+export interface DoneChore {
+	title: string;
+	message?: string;
+	undo?: ToastAction | undefined;
+}
 
 interface HomeChoreCompletionInput {
 	wg: { id: string; shareCode: string };
@@ -56,6 +66,7 @@ export function useHomeChoreCompletion({
 	const [pendingChoreId, setPendingChoreId] = useState<string | null>(null);
 	const [doneTick, setDoneTick] = useState(0);
 	const [completeError, setCompleteError] = useState<string | null>(null);
+	const [done, setDone] = useState<DoneChore | null>(null);
 	const [queuedOccurrences, setQueuedOccurrences] = useState<ReadonlySet<string>>(() => new Set());
 	// Completed on this screen and not yet confirmed by a reload: the row is already gone.
 	const [completedOccurrences, setCompletedOccurrences] = useState<ReadonlySet<string>>(
@@ -87,6 +98,12 @@ export function useHomeChoreCompletion({
 		};
 	}, [wg.shareCode]);
 
+	useEffect(() => {
+		if (!done?.message) return;
+		const timer = setTimeout(() => setDone(null), MOMENT_MS);
+		return () => clearTimeout(timer);
+	}, [done]);
+
 	async function confirm(item: TodayImportantItem): Promise<void> {
 		const choreId = item.entityId;
 		if (!choreId || !item.expectedNextDueAt || pendingChoreId) return;
@@ -102,7 +119,10 @@ export function useHomeChoreCompletion({
 		setCompleteError(null);
 		setPendingChoreId(choreId);
 		// A row with an open dialog stays until the outcome: the dialog shows the saving state.
-		if (!inDialog) setCompleted(occurrenceKey, true);
+		if (!inDialog) {
+			setCompleted(occurrenceKey, true);
+			setDone({ title: chore.title });
+		}
 		const outcome = await complete(chore);
 		setPendingChoreId(null);
 		if (outcome.kind === 'queued') setQueuedOccurrences(queuedChoreCompletions(wg.shareCode));
@@ -122,14 +142,17 @@ export function useHomeChoreCompletion({
 		const toastText = feedback.toast ? render(feedback.toast) : null;
 		const undo = undoAction(outcome, chore, () => {
 			setCompleted(occurrenceKey, false);
+			setDone(null);
 			reload();
 		});
 		const withUndo = undo && { action: undo };
-		// The start page has no message slot outside the dialog: what outlives it is a toast.
-		if (feedback.tone === 'success') toast.success(message, withUndo);
-		else if (feedback.tone === 'notice') toast.info(message, withUndo);
-		else if (feedback.done || !inDialog) toast.error(message);
-		else setCompleteError(message);
+		// A finished chore takes the stage; everything else that outlives the dialog is a toast.
+		setDone(feedback.tone === 'success' ? { title: chore.title, message, undo } : null);
+		if (feedback.tone === 'notice') toast.info(message, withUndo);
+		else if (feedback.tone !== 'success') {
+			if (feedback.done || !inDialog) toast.error(message);
+			else setCompleteError(message);
+		}
 		if (toastText && toastText !== message) toast.error(toastText);
 		if (feedback.done) {
 			setConfirmItem(null);
@@ -140,6 +163,7 @@ export function useHomeChoreCompletion({
 
 	return {
 		confirmItem,
+		done,
 		doneTick,
 		pendingChoreId,
 		completeError,

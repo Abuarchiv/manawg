@@ -3,9 +3,8 @@
 import { CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ThingTile } from '@/components/ui/thing';
+import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useText } from '@/components/wg/use-text';
@@ -14,89 +13,62 @@ import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
-import { choreThing, eventThing } from '@/shared/things';
+import { choreThing, eventThing, thingTone } from '@/shared/things';
 
-const AGENDA_VISIBLE = 4;
+const AGENDA_VISIBLE = 12;
 
-/** Day on the left, what happens on the right; a day's date shows once. */
-function AgendaRow({
+/** One day's entry as a small poster: when, what, who, and the thing cut by the lower edge. */
+function AgendaCard({
 	item,
 	todayKey,
-	newDay,
+	overdue,
 }: {
 	item: WeekAgendaItem;
 	todayKey: string;
-	newDay: boolean;
+	overdue: boolean;
 }) {
+	const t = useTranslations('home.week');
 	const text = useText();
 	const locale = useLocale() as Locale;
-	const day = new Date(`${item.dayKey}T12:00:00.000Z`);
-	const format = (options: Intl.DateTimeFormatOptions) =>
-		dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(day);
+	const noon = new Date(`${item.dayKey}T12:00:00.000Z`);
+	const daysAway = Math.round(
+		(noon.getTime() - Date.parse(`${todayKey}T12:00:00.000Z`)) / 86_400_000,
+	);
+	const day = overdue
+		? t('overdue')
+		: daysAway === 0
+			? t('today')
+			: daysAway === 1
+				? t('tomorrow')
+				: dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' }).format(noon);
 	const thing = item.kind === 'chore' ? choreThing(item.title) : eventThing(item.title);
 	return (
-		<li className={cn('flex min-w-0 gap-4', newDay && 'not-first:mt-2')}>
-			<span className="flex w-10 shrink-0 flex-col items-center pt-2">
-				{newDay && (
-					<>
-						<span className="sr-only">
-							{format({ weekday: 'long', day: 'numeric', month: 'long' })}
-						</span>
-						<span aria-hidden className="text-xs font-medium text-muted-foreground">
-							{format({ weekday: 'short' }).replace('.', '')}
-						</span>
-						<span
-							aria-hidden
-							className={cn(
-								'flex size-9 items-center justify-center rounded-full text-lg font-bold',
-								item.dayKey === todayKey && 'bg-primary text-primary-foreground',
-							)}
-						>
-							{Number(item.dayKey.slice(8))}
-						</span>
-					</>
-				)}
-			</span>
+		<li className="w-39 shrink-0 snap-start">
 			<Link
 				href={item.href}
-				className="flex min-h-17 min-w-0 flex-1 items-center gap-3 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
+				className="relative isolate flex h-53 flex-col overflow-hidden rounded-3xl bg-secondary p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				style={thing && { background: thingTone(thing) }}
 			>
-				<span className="flex min-w-0 flex-1 flex-col">
-					<span className="text-body font-semibold break-words">{item.title}</span>
-					<span className="text-meta text-muted-foreground">{text(item.detail)}</span>
+				<span className={cn('text-meta font-semibold', overdue && 'text-destructive-text')}>
+					{day}
 				</span>
-				{thing ? (
-					<ThingTile thing={thing} name={item.title} tinted={item.kind === 'chore'} />
-				) : (
-					<span className="flex size-13 shrink-0 items-center justify-center rounded-lg bg-secondary">
-						<CalendarDays className="size-5.5" aria-hidden />
-					</span>
-				)}
+				<span className="mt-0.5 line-clamp-2 text-body leading-tight font-bold break-words">
+					{item.title}
+				</span>
+				<span className="mt-1 line-clamp-2 text-meta">{text(item.detail)}</span>
+				<span aria-hidden className="absolute -right-3 -bottom-4 -z-1">
+					{thing ? (
+						<ThingPhoto
+							thing={thing}
+							box={124}
+							className="-rotate-6 drop-shadow-[0_0.5rem_0.5rem_rgb(0_0_0/0.18)]"
+						/>
+					) : (
+						<CalendarDays className="mr-7 mb-8 size-12" strokeWidth={1.5} />
+					)}
+				</span>
 			</Link>
 		</li>
-	);
-}
-
-function AgendaList({ items, todayKey }: { items: WeekAgendaItem[]; todayKey: string }) {
-	return (
-		<ul className="flex min-w-0 flex-col">
-			{items.map((item, index) => (
-				<AgendaRow
-					key={item.key}
-					item={item}
-					todayKey={todayKey}
-					newDay={item.dayKey !== items[index - 1]?.dayKey}
-				/>
-			))}
-		</ul>
-	);
-}
-
-function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
-	return (
-		<Link href={href} className={cn(buttonVariants({ variant: 'secondary' }), 'w-full')}>
-			{children}
-		</Link>
 	);
 }
 
@@ -121,15 +93,15 @@ export function WeekSection({
 	choresFailed,
 }: WeekSectionProps) {
 	const t = useTranslations('home.week');
-	const overdueVisible = agenda.overdue.slice(0, AGENDA_VISIBLE);
-	const upcomingVisible = agenda.upcoming.slice(0, AGENDA_VISIBLE);
+	const cards = [
+		...agenda.overdue.map((item) => ({ item, overdue: true })),
+		...agenda.upcoming.map((item) => ({ item, overdue: false })),
+	].slice(0, AGENDA_VISIBLE);
 	// Event times follow the device zone on the calendar but the Berlin clock here, so a device
 	// elsewhere gets the same notice as on the calendar page.
-	const showsEventTimes = [...overdueVisible, ...upcomingVisible].some(
-		(item) => item.kind === 'event',
-	);
+	const showsEventTimes = cards.some(({ item }) => item.kind === 'event');
 	return (
-		<section aria-labelledby="week-heading" className="flex min-w-0 flex-col gap-2">
+		<section aria-labelledby="week-heading" className="flex min-w-0 flex-col gap-3">
 			<SectionHead id="week-heading" href={`${wgBaseHref}/calendar`} action={t('calendar')}>
 				{t('heading')}
 			</SectionHead>
@@ -162,40 +134,17 @@ export function WeekSection({
 
 			{showsEventTimes && <TimeZoneNotice scope="dashboard" />}
 
-			{agenda.overdue.length > 0 && (
-				<div className="flex min-w-0 flex-col gap-2">
-					<h3 className="text-sm text-destructive-text">{t('overdue')}</h3>
-					<AgendaList items={overdueVisible} todayKey={todayKey} />
-					{agenda.overdue.length > overdueVisible.length && (
-						<MoreLink href={`${wgBaseHref}/chores?filter=overdue`}>
-							{t('allOverdue', { count: String(agenda.overdue.length) })}
-						</MoreLink>
-					)}
-				</div>
+			{cards.length > 0 && (
+				<ul className="-mx-5 flex snap-x snap-proximity scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
+					{cards.map(({ item, overdue }) => (
+						<AgendaCard key={item.key} item={item} todayKey={todayKey} overdue={overdue} />
+					))}
+				</ul>
 			)}
 
-			{upcomingVisible.length > 0 && (
-				<div className="flex min-w-0 flex-col gap-2">
-					{agenda.overdue.length > 0 && (
-						<h3 className="text-sm text-muted-foreground">{t('upcoming')}</h3>
-					)}
-					<AgendaList items={upcomingVisible} todayKey={todayKey} />
-					{agenda.upcoming.length > upcomingVisible.length && (
-						<MoreLink href={`${wgBaseHref}/calendar`}>
-							{t('moreUpcoming', { count: agenda.upcoming.length - upcomingVisible.length })}
-						</MoreLink>
-					)}
-				</div>
+			{choresLoaded && !choresFailed && !events.failed && events.loaded && cards.length === 0 && (
+				<p className="text-muted-foreground">{t('nothingPlanned')}</p>
 			)}
-
-			{choresLoaded &&
-				!choresFailed &&
-				!events.failed &&
-				events.loaded &&
-				agenda.overdue.length === 0 &&
-				agenda.upcoming.length === 0 && (
-					<p className="text-muted-foreground">{t('nothingPlanned')}</p>
-				)}
 		</section>
 	);
 }

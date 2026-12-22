@@ -1,4 +1,4 @@
-import type { RenderContext } from '@/core/audit-messages';
+import { parseAuditMetadata, type RenderContext } from '@/core/audit-messages';
 import { serverRenderContext } from '@/core/i18n/render-context';
 import type { MessageKey } from '@/shared/i18n/message';
 import type { ActivityKind } from './activity';
@@ -49,6 +49,7 @@ export function buildPrimaryActivity(
 			memberId: e.paidByMemberId,
 			memberName: memberById.get(e.paidByMemberId)?.name ?? '—',
 			text: e.description,
+			subject: e.description,
 			amountCents: e.amountCents,
 			currency: e.currency,
 			href: getDashboardActivityHref(shareCode, 'expense', e.id),
@@ -66,6 +67,8 @@ export function buildPrimaryActivity(
 			text: s.boughtAt
 				? ctx.render({ key: 'audit.timeline.shoppingBought', values: { name: s.name } })
 				: s.name,
+			// Only a purchase is something the member did; an open item is on the list anyway.
+			...(s.boughtAt ? { subject: s.name } : {}),
 			href: getDashboardActivityHref(shareCode, 'shopping', s.id),
 		});
 		rawActivityByKey.set(`shopping:${s.id}`, (s.boughtAt ?? s.createdAt).getTime());
@@ -77,6 +80,8 @@ export function buildPrimaryActivity(
 			memberId: a.authorMemberId,
 			memberName: memberById.get(a.authorMemberId)?.name ?? '—',
 			text: clip(a.content, 80),
+			subject: clip(a.content, 180),
+			comments: a.comments,
 			href: getDashboardActivityHref(shareCode, 'announcement', a.id),
 		});
 		rawActivityByKey.set(`announcement:${a.id}`, a.createdAt.getTime());
@@ -135,6 +140,7 @@ export function appendSecondaryActivity(
 		});
 		rawActivityByKey.set(`recurring:${recurring.id}`, recurringTs);
 	}
+	const undone = new Set<string>();
 	for (const audit of auditRows) {
 		const kind = getDashboardAuditKind(audit);
 		if (isDuplicateAuditActivity(rawActivityByKey, kind, audit.entityId, audit.createdAt.getTime()))
@@ -143,15 +149,22 @@ export function appendSecondaryActivity(
 			? (memberById.get(audit.memberId)?.name ?? '—')
 			: say('audit.timeline.system');
 		const { text, selfText } = auditActivitySentence(audit, actorName, ctx);
+		// Newest first: an undo is met before the completion it takes back.
+		if (audit.eventType === 'chore.completion_undone' && audit.entityId) undone.add(audit.entityId);
+		const doneChore =
+			audit.eventType === 'chore.completed' && !undone.delete(audit.entityId ?? '')
+				? parseAuditMetadata(audit.metadataJson)?.title
+				: undefined;
 		const href = getDashboardAuditHref(shareCode, audit);
 		activity.push({
-			kind,
+			kind: doneChore ? 'chore' : kind,
 			timestamp: audit.createdAt.toISOString(),
 			memberId: audit.memberId ?? null,
 			memberName: actorName,
 			text,
 			...(selfText ? { selfText } : {}),
 			sentence: true,
+			...(typeof doneChore === 'string' ? { subject: doneChore } : {}),
 			...(href ? { href } : {}),
 		});
 	}

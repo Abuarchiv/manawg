@@ -92,6 +92,9 @@
 	--color-leaf: var(--leaf);
 	--shadow-card: var(--card-shadow);
 	--shadow-float: var(--float-shadow);
+	--animate-story: story-bar 6s linear both;
+	--animate-story-thing: story-thing 0.5s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+	--animate-story-check: story-check 0.4s cubic-bezier(0.25, 1.6, 0.5, 1) 0.25s both;
 	/* Nested corners: outer radius minus the inset. */
 	--radius-sm: 0.5rem;
 	--radius-md: 0.75rem;
@@ -443,6 +446,30 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 		transform: translateY(1.75rem) scale(0.86) rotate(6deg);
 	}
 }
+/* Paper strips fly out of the finished thing and fall away. */
+.stage-paper {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.stage-paper {
+		animation: stage-paper 0.9s cubic-bezier(0.15, 0.8, 0.3, 1) 0.1s both;
+	}
+}
+@keyframes stage-paper {
+	from {
+		opacity: 1;
+		transform: translate(-50%, -50%) scale(0.4);
+	}
+	60% {
+		opacity: 1;
+		transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--turn));
+	}
+	to {
+		opacity: 0;
+		transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) + 2.5rem))
+			rotate(calc(var(--turn) + 60deg));
+	}
+}
 /* At night the main action carries the yellow instead of the ground. */
 .dark .stage {
 	--primary: var(--yellow);
@@ -492,6 +519,97 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 	100% {
 		opacity: 0;
 		transform: translateY(3rem) scale(0.96);
+	}
+}
+
+/* The same window light as on the stage, over the colour of the person. */
+.story::before {
+	content: "";
+	position: absolute;
+	inset: -1.25rem;
+	z-index: -1;
+	background:
+		radial-gradient(ellipse at 80% 40%, rgb(255 255 255 / 0.55), transparent 60%),
+		repeating-linear-gradient(
+			146deg,
+			transparent 0 70px,
+			rgb(255 255 255 / 0.2) 72px 150px,
+			transparent 152px
+		);
+	filter: blur(10px);
+}
+/* A till receipt with torn edges. */
+.story-receipt {
+	filter: drop-shadow(0 1rem 1.25rem rgb(60 40 0 / 0.25));
+}
+.story-receipt::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: #fff;
+	mask:
+		conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x,
+		conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51%
+		repeat-x;
+}
+/* A lined sheet held by a strip of tape. */
+.story-note {
+	line-height: 1.2;
+	background: repeating-linear-gradient(
+		#fff8da 0 calc(1.2em - 1px),
+		rgb(120 90 20 / 0.22) calc(1.2em - 1px) 1.2em
+	);
+}
+.story-note::before {
+	content: "";
+	position: absolute;
+	top: -1rem;
+	left: 50%;
+	width: 8.5rem;
+	height: 2.25rem;
+	background: rgb(255 208 70 / 0.88);
+	transform: translateX(-50%) rotate(4deg);
+	clip-path: polygon(
+		0 0,
+		100% 0,
+		98% 25%,
+		100% 50%,
+		98% 75%,
+		100% 100%,
+		0 100%,
+		2% 75%,
+		0 50%,
+		2% 25%
+	);
+}
+/* The checked cloth the shopping lands on. */
+.story-cloth {
+	position: absolute;
+	inset: 52% -20% -20%;
+	transform: rotate(-9deg);
+	background:
+		linear-gradient(90deg, rgb(240 90 70 / 0.55) 50%, transparent 50%) 0 0 / 4.5rem 100%,
+		linear-gradient(rgb(240 90 70 / 0.55) 50%, transparent 50%) 0 0 / 100% 4.5rem,
+		#fff3d3;
+}
+@keyframes story-bar {
+	from {
+		transform: scaleX(0);
+	}
+}
+@keyframes story-thing {
+	from {
+		opacity: 0;
+		transform: translateY(2.5rem) rotate(calc(var(--turn, 0deg) + 14deg)) scale(0.6);
+	}
+	to {
+		transform: rotate(var(--turn, 0deg));
+	}
+}
+@keyframes story-check {
+	from {
+		transform: scale(0);
 	}
 }
 

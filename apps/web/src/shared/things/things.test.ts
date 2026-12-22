@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
-import { choreThing, expenseThing, groceryThing, type Thing, thingUrl } from './index';
+import { choreThing, eventThing, expenseThing, groceryThing, type Thing, thingUrl } from './index';
 import { SIZES } from './sizes';
 
 test('the more specific word wins', () => {
@@ -18,6 +18,7 @@ test('the more specific word wins', () => {
 	assert.equal(choreThing('Take out the bins'), 'trashbag');
 	assert.equal(choreThing('Limpiar el baño'), 'spray');
 	assert.equal(choreThing('Steuererklärung'), 'gloves');
+	assert.equal(eventThing('Zwischen 10 und 14 Uhr'), undefined);
 	assert.equal(expenseThing('Strom Dezember'), 'bulb');
 	assert.equal(expenseThing('dm'), 'shampoo');
 	assert.equal(expenseThing('Spülmittel und Schwämme'), 'dishsoap');

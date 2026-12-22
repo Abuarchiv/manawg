@@ -16,6 +16,7 @@ import {
 import { cn } from '@/shared/lib/cn';
 import { choreThing } from '@/shared/things';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
+import { DoneMoment } from './DoneMoment';
 
 /** The longest word decides the size, so a chore's name never breaks inside a word. */
 function titleSize(title: string): string {
@@ -54,6 +55,8 @@ export function StartStage({
 			</Stage>
 		);
 	}
+
+	if (completion.done) return <DoneMoment done={completion.done} />;
 
 	if (!chore) {
 		return (

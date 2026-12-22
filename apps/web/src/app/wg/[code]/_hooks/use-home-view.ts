@@ -14,8 +14,6 @@ interface HomeViewInput {
 	agendaNow: number;
 	shareCode: string;
 	memberId: string;
-	/** Server time of the last start-page visit in ms; `null` without a marker, `undefined` while unread. */
-	lastSeen: number | null | undefined;
 	/** Chore occurrences completed here, offline or just now; they stay hidden until the server has them. */
 	hiddenOccurrences: ReadonlySet<string>;
 }
@@ -27,7 +25,6 @@ export function useHomeView({
 	agendaNow,
 	shareCode,
 	memberId,
-	lastSeen,
 	hiddenOccurrences,
 }: HomeViewInput) {
 	const locale = useLocale() as Locale;
@@ -68,20 +65,6 @@ export function useHomeView({
 			}),
 		[dueChores, eventOccurrences, agendaNow, locale, memberId, shareCode],
 	);
-	const pendingHrefs = useMemo(() => new Set(forYouItems.map((item) => item.href)), [forYouItems]);
-	// Others' entries since the last visit, newest first; what "Für dich" already lists stays out.
-	const newItems = useMemo(
-		() =>
-			data && lastSeen
-				? data.activity.filter(
-						(item) =>
-							item.memberId !== memberId &&
-							Date.parse(item.timestamp) > lastSeen &&
-							(!item.href || !pendingHrefs.has(item.href)),
-					)
-				: [],
-		[data, lastSeen, memberId, pendingHrefs],
-	);
 	const isNewWg = Boolean(
 		data &&
 			!data.setup.hasExpense &&
@@ -90,5 +73,5 @@ export function useHomeView({
 			data.setup.choreCount === 0 &&
 			forYouItems.length === 0,
 	);
-	return { forYouItems, weekAgenda, newItems, isNewWg };
+	return { forYouItems, weekAgenda, isNewWg };
 }
