@@ -139,7 +139,7 @@ export function MessageReactions({
 						})}
 					>
 						{pendingEmoji === reaction.emoji ? <Spinner /> : <span>{reaction.emoji}</span>}
-						<span className="tabular-nums">{reaction.count}</span>
+						<span>{reaction.count}</span>
 					</Button>
 				);
 			})}

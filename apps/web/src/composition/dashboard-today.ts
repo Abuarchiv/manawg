@@ -211,6 +211,8 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 				tone: urgency === 0 ? 'danger' : 'accent',
 				isPersonal: false,
 				entityId: recurring.id,
+				amountCents: recurring.amountCents,
+				currency: recurring.currency ?? 'EUR',
 			},
 			urgency,
 			isPersonal: false,

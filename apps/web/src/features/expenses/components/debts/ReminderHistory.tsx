@@ -73,10 +73,7 @@ export function ReminderHistory({ items, memberName, currentMemberId }: Reminder
 							· {t(`channel.${channelKey(item.channel)}`)}
 						</ItemDescription>
 					</ItemContent>
-					<Badge
-						variant="outline"
-						className="ml-auto h-auto min-h-5 shrink-0 text-meta font-mono tabular-nums"
-					>
+					<Badge variant="outline" className="ml-auto h-auto min-h-5 shrink-0 text-meta">
 						{formatEuroCents(item.amountCents, item.currency, { locale })}
 					</Badge>
 				</ItemEntry>

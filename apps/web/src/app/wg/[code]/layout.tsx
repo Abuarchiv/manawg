@@ -170,6 +170,7 @@ function WgShell({
 				<TabWarmup />
 				<PullToRefresh />
 				<div
+					data-app-shell
 					className="group/wg-shell min-h-svh bg-background"
 					style={{
 						paddingTop: 'env(safe-area-inset-top, 0px)',

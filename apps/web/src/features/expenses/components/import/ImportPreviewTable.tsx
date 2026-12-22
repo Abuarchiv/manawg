@@ -98,7 +98,7 @@ export function ImportPreviewTable({
 								</ItemDescription>
 							</label>
 						</ItemContent>
-						<Badge variant="outline" className="font-mono tabular-nums">
+						<Badge variant="outline">
 							{formatEuroCents(parsed.amountCents, 'EUR', { locale })}
 						</Badge>
 						<ItemFooter className="flex-col items-stretch">
@@ -110,7 +110,7 @@ export function ImportPreviewTable({
 										className="flex justify-between gap-3"
 									>
 										<span className="min-w-0 break-words">{resolveName(split.memberName)}</span>
-										<span className="shrink-0 font-mono tabular-nums">
+										<span className="shrink-0">
 											{formatEuroCents(split.amountCents, 'EUR', { locale })}
 										</span>
 									</li>

@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { ForYouSection } from './_components/ForYouSection';
-import { StartWelcome } from './_components/StartWelcome';
+import { ShoppingStrip } from './_components/ShoppingStrip';
+import { FirstSteps, StartWelcome, useStartWelcome } from './_components/StartWelcome';
 import { WeekSection } from './_components/WeekSection';
 import { WgNewsSection } from './_components/WgNewsSection';
 import { useHomeChoreCompletion } from './_hooks/use-home-chore-completion';
@@ -37,78 +38,62 @@ export default function WgHomePage() {
 	});
 
 	// Entries do not make the WG complete: until a second person lives in it, the invitation
-	// card stays (until dismissed) instead of vanishing with the first expense.
+	// stays at the top (until dismissed) instead of vanishing with the first expense.
 	const stillAlone = Boolean(data) && members.filter((member) => member.active).length < 2;
+	const welcome = useStartWelcome();
+	const showsWelcome = (view.isNewWg || stillAlone) && welcome.visible;
 
 	return (
-		<div
-			data-home-content
-			className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col gap-3 px-4 py-3"
-		>
-			{(view.isNewWg || stillAlone) && (
-				<div>
-					<StartWelcome
-						dismissedFallback={
-							view.isNewWg ? (
-								<ForYouSection
-									items={view.forYouItems}
-									loaded={Boolean(data)}
-									failed={Boolean(error)}
-									completion={completion}
-								/>
-							) : null
-						}
-					/>
-				</div>
-			)}
-			{/* Offline with data on screen: the offline bar already says so. */}
-			{error && !(data && !home.online) && (
-				<div>
+		<div className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col">
+			<ForYouSection
+				items={view.forYouItems}
+				loaded={Boolean(data)}
+				failed={Boolean(error)}
+				completion={completion}
+				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
+			>
+				{/* Offline with data on screen: the offline bar already says so. */}
+				{error && !(data && !home.online) && (
 					<LoadErrorBanner
 						message={data ? t('staleData', { error }) : error}
 						onRetry={() => void home.load()}
 						busy={home.loading}
 						retryLabel={t('reload')}
 					/>
-				</div>
-			)}
-
-			{!view.isNewWg && (
-				<ForYouSection
-					items={view.forYouItems}
-					loaded={Boolean(data)}
-					failed={Boolean(error)}
-					completion={completion}
-				/>
-			)}
-
-			<div className="flex min-w-0 flex-col gap-3">
-				<WeekSection
+				)}
+				{view.isNewWg && <FirstSteps wgBaseHref={wgBaseHref} />}
+				<ShoppingStrip
 					wgBaseHref={wgBaseHref}
-					agenda={view.weekAgenda}
-					todayKey={home.berlinTodayKey}
-					online={home.online}
-					events={{
-						loading: eventRead.isLoading,
-						loaded: Boolean(eventRead.data),
-						failed: Boolean(eventRead.error),
-						retry: () => void eventRead.refresh(),
-					}}
-					choresLoaded={Boolean(data)}
-					choresFailed={Boolean(error)}
+					count={data?.openShoppingCount ?? 0}
+					items={data?.openShoppingTop ?? []}
 				/>
-				<WgNewsSection
-					wgBaseHref={wgBaseHref}
-					loaded={Boolean(data)}
-					failed={Boolean(error)}
-					newItems={view.newItems}
-					newItemsTruncated={view.newItemsTruncated}
-					lastSeen={lastSeen}
-				/>
-			</div>
-			<div>
+				{!view.isNewWg && (
+					<>
+						<WeekSection
+							wgBaseHref={wgBaseHref}
+							agenda={view.weekAgenda}
+							todayKey={home.berlinTodayKey}
+							online={home.online}
+							events={{
+								loading: eventRead.isLoading,
+								loaded: Boolean(eventRead.data),
+								failed: Boolean(eventRead.error),
+								retry: () => void eventRead.refresh(),
+							}}
+							choresLoaded={Boolean(data)}
+							choresFailed={Boolean(error)}
+						/>
+						<WgNewsSection
+							wgBaseHref={wgBaseHref}
+							loaded={Boolean(data)}
+							failed={Boolean(error)}
+							newItems={view.newItems}
+							lastSeen={lastSeen}
+						/>
+					</>
+				)}
 				<PushPrimingPrompt code={wg.shareCode} memberId={identity.memberId} />
-			</div>
+			</ForYouSection>
 		</div>
 	);
 }

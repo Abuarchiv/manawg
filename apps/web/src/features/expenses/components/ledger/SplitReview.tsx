@@ -45,7 +45,7 @@ export function SplitReview({
 								<ItemDescription className="line-clamp-none">{t('ownShare')}</ItemDescription>
 							)}
 						</ItemContent>
-						<Badge variant="outline" className="font-mono tabular-nums">
+						<Badge variant="outline">
 							{formatEuroCents(share?.amountCents ?? 0, currency, { locale })}
 						</Badge>
 					</ItemEntry>

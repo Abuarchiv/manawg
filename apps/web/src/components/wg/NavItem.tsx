@@ -1,21 +1,62 @@
 'use client';
 
-import { Home, ListChecks, type LucideIcon, Megaphone, Receipt } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { navText } from '@/components/app/nav-text';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 
-type NavIconKey = 'home' | 'household' | 'finances' | 'community';
+type NavIconKey = 'home' | 'chores' | 'shopping' | 'finances' | 'community';
 
-const ICONS: Record<NavIconKey, LucideIcon> = {
-	home: Home,
-	household: ListChecks,
-	finances: Receipt,
-	community: Megaphone,
+/** Own icons, 24 x 24: an outline, and for the active tab a filled drawing. */
+const OUTLINES: Record<NavIconKey, string> = {
+	home: 'M3 11Q3 9 5 7.5L10 3.5Q12 2 14 3.5L19 7.5Q21 9 21 11V18Q21 21 18 21H15V15Q15 12 12 12Q9 12 9 15V21H6Q3 21 3 18Z',
+	chores:
+		'M19.6 2.2l-5.8 7.1M8.2 9.2l7.8 6.3M2.1 16.7c4.3-1.6 4.1-9.2 9.4-8.8 2.8.2 6.3 3.4 5.3 6.6-1 3.4-2.8 4.5-2.9 7.1C9.3 22 5.3 20.1 2.1 16.7ZM7.3 20l2.2-3',
+	shopping: 'M6 7h12q2 0 2.2 2l1 9q.3 3-3.1 3H5.9q-3.4 0-3.1-3l1-9Q4 7 6 7ZM8 10V6a4 4 0 0 1 8 0v4',
+	finances:
+		'M20 8H6a3 3 0 0 1-.7-5.9L17 2v6M3 5v12q0 4 4 4h11q3 0 3-3v-7q0-3-3-3M21 13h-4a2 2 0 1 0 0 4h4',
+	community:
+		'M13.8 7.3a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 0 1 8.4 0ZM2 19c0-3 3.3-5.2 7.6-5.2s7.5 2.2 7.5 5.2c0 2.1-15.1 2.1-15.1 0ZM17 4.1a3.5 3.5 0 0 1 .2 6.7M19 14.2q3 1 3 4.2',
+};
+const FILLED: Record<NavIconKey, ReactNode> = {
+	home: <path fill="currentColor" d={OUTLINES.home} />,
+	chores: (
+		<>
+			<path d="M19.6 2.2 12.8 10" strokeWidth={2.4} />
+			<path
+				fill="currentColor"
+				stroke="none"
+				d="M1 17C6 14 5.4 6 11.6 7.3 16 8.3 19 12 17.5 15c-1.6 3.2-2.4 5-2.4 7-5 0-10-1.3-14.1-5Z"
+			/>
+			<path className="stroke-(--tab-line)" strokeWidth={1.6} d="M6.5 10 16.8 18M6 21l3-4" />
+		</>
+	),
+	shopping: (
+		<>
+			<path
+				fill="currentColor"
+				stroke="none"
+				d="M6 7h12q2 0 2.2 2l1 9q.3 3-3.1 3H5.9q-3.4 0-3.1-3l1-9Q4 7 6 7Z"
+			/>
+			<path d="M8 7V6a4 4 0 1 1 8 0v1" strokeWidth={2.1} />
+			<path className="stroke-(--tab-line)" d="M8 10a4 4 0 0 0 8 0" />
+		</>
+	),
+	finances: (
+		<>
+			<path
+				fill="currentColor"
+				stroke="none"
+				d="M19 6V3q0-2-2-1L5 3q-3 .7-3 4v11q0 4 4 4h12q4 0 4-4v-7q0-4-4-4H6q-2-.5 0-1Z"
+			/>
+			<path className="fill-(--tab-line)" stroke="none" d="M22 12h-4a2.5 2.5 0 0 0 0 5h4" />
+			<circle cx="18" cy="14.5" r="1" fill="currentColor" stroke="none" />
+		</>
+	),
+	community: <path fill="currentColor" d={OUTLINES.community} />,
 };
 
 interface NavItemProps {
@@ -25,7 +66,7 @@ interface NavItemProps {
 	iconKey: NavIconKey;
 	/**
 	 * Additional hrefs that mark this item active (parent grouping). Compared
-	 * by exact path or `<prefix>/…` so `/wg/ABC/supplies` keeps Household
+	 * by exact path or `<prefix>/…` so `/wg/ABC/supplies` keeps Shopping
 	 * active while all deep links keep resolving.
 	 */
 	activePrefixes?: string[];
@@ -78,7 +119,6 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 	);
 	const isCurrentPage = normalizedPath === normalizedHref;
 	const isActive = isCurrentPage || prefixActive;
-	const Icon = ICONS[iconKey];
 
 	return (
 		<li>
@@ -93,12 +133,23 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 					if (!isActive) haptic('light');
 				}}
 				className={cn(
-					'flex min-h-11 w-full flex-col items-center justify-center gap-0 rounded-[14px] py-0.5 text-foreground/70 outline-none transition-colors duration-[120ms] select-none focus-visible:ring-2 focus-visible:ring-ring',
-					isActive ? 'glass-pill text-foreground' : 'active:bg-foreground/5',
+					'flex min-h-12.5 w-full flex-col items-center justify-center gap-px rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
+					isActive ? 'text-foreground' : 'text-foreground/70',
 				)}
 			>
-				<Icon aria-hidden className="size-[18px]" strokeWidth={1.5} />
-				<span className="max-w-full whitespace-nowrap text-center text-[length:clamp(12px,0.75rem,16px)] font-medium leading-4">
+				<svg
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					className="size-6"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth={1.8}
+					strokeLinecap="round"
+					strokeLinejoin="round"
+				>
+					{isActive ? FILLED[iconKey] : <path d={OUTLINES[iconKey]} />}
+				</svg>
+				<span className="max-w-full text-center text-[length:clamp(11px,0.6875rem,13px)] leading-3.5 font-semibold tracking-[-0.01em] whitespace-nowrap">
 					{labelText}
 				</span>
 			</Link>

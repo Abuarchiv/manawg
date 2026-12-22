@@ -1,73 +1,101 @@
 'use client';
 
-import { CalendarDays, ChevronRight, Sparkles } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ThingTile } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { SectionHead } from '@/components/wg/SectionHead';
 import { useText } from '@/components/wg/use-text';
 import type { WeekAgenda, WeekAgendaItem } from '@/composition/dashboard-insights';
-import { berlinDayKey } from '@/core/utils/berlin-day';
-import { MS_PER_DAY } from '@/core/utils/time';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
+import { choreThing, eventThing } from '@/shared/things';
 
 const AGENDA_VISIBLE = 4;
 
-function AgendaRow({ item, todayKey }: { item: WeekAgendaItem; todayKey: string }) {
-	const t = useTranslations('home.week');
+/** Day on the left, what happens on the right; a day's date shows once. */
+function AgendaRow({
+	item,
+	todayKey,
+	newDay,
+}: {
+	item: WeekAgendaItem;
+	todayKey: string;
+	newDay: boolean;
+}) {
 	const text = useText();
 	const locale = useLocale() as Locale;
-	const formatAgendaDay = (dayKey: string) => {
-		if (dayKey === todayKey) return t('today');
-		const tomorrowKey = berlinDayKey(new Date(Date.parse(`${todayKey}T12:00:00Z`) + MS_PER_DAY));
-		if (dayKey === tomorrowKey) return t('tomorrow');
-		return dateTimeFormat(locale, {
-			weekday: 'short',
-			day: 'numeric',
-			month: 'short',
-			timeZone: 'Europe/Berlin',
-		}).format(new Date(`${dayKey}T12:00:00.000Z`));
-	};
+	const day = new Date(`${item.dayKey}T12:00:00.000Z`);
+	const format = (options: Intl.DateTimeFormatOptions) =>
+		dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(day);
+	const thing = item.kind === 'chore' ? choreThing(item.title) : eventThing(item.title);
 	return (
-		<li className="flex min-w-0 items-center gap-2 pl-2 pr-2">
-			<span className="flex size-8 shrink-0 items-center justify-center text-muted-foreground">
-				{item.kind === 'event' ? (
-					<CalendarDays className="size-4" aria-hidden />
-				) : (
-					<Sparkles className="size-4" aria-hidden />
+		<li className={cn('flex min-w-0 gap-4', newDay && 'not-first:mt-2')}>
+			<span className="flex w-10 shrink-0 flex-col items-center pt-2">
+				{newDay && (
+					<>
+						<span className="sr-only">
+							{format({ weekday: 'long', day: 'numeric', month: 'long' })}
+						</span>
+						<span aria-hidden className="text-xs font-medium text-muted-foreground">
+							{format({ weekday: 'short' }).replace('.', '')}
+						</span>
+						<span
+							aria-hidden
+							className={cn(
+								'flex size-9 items-center justify-center rounded-full text-lg font-bold',
+								item.dayKey === todayKey && 'bg-primary text-primary-foreground',
+							)}
+						>
+							{Number(item.dayKey.slice(8))}
+						</span>
+					</>
 				)}
 			</span>
 			<Link
 				href={item.href}
-				className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+				className="flex min-h-17 min-w-0 flex-1 items-center gap-3 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 			>
 				<span className="flex min-w-0 flex-1 flex-col">
-					<span className="text-body font-medium leading-snug break-words">{item.title}</span>
-					<span className="text-meta text-muted-foreground">
-						{formatAgendaDay(item.dayKey)} · {text(item.detail)}
-					</span>
+					<span className="text-body font-semibold break-words">{item.title}</span>
+					<span className="text-meta text-muted-foreground">{text(item.detail)}</span>
 				</span>
-				<ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+				{thing ? (
+					<ThingTile thing={thing} name={item.title} tinted={item.kind === 'chore'} />
+				) : (
+					<span className="flex size-13 shrink-0 items-center justify-center rounded-lg bg-secondary">
+						<CalendarDays className="size-5.5" aria-hidden />
+					</span>
+				)}
 			</Link>
 		</li>
 	);
 }
 
+function AgendaList({ items, todayKey }: { items: WeekAgendaItem[]; todayKey: string }) {
+	return (
+		<ul className="flex min-w-0 flex-col">
+			{items.map((item, index) => (
+				<AgendaRow
+					key={item.key}
+					item={item}
+					todayKey={todayKey}
+					newDay={item.dayKey !== items[index - 1]?.dayKey}
+				/>
+			))}
+		</ul>
+	);
+}
+
 function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
 	return (
-		<Link
-			href={href}
-			className={cn(
-				buttonVariants({ variant: 'ghost' }),
-				'w-full justify-between text-muted-foreground',
-			)}
-		>
-			<span>{children}</span>
-			<ChevronRight data-icon="inline-end" aria-hidden />
+		<Link href={href} className={cn(buttonVariants({ variant: 'secondary' }), 'w-full')}>
+			{children}
 		</Link>
 	);
 }
@@ -102,29 +130,14 @@ export function WeekSection({
 	);
 	return (
 		<section aria-labelledby="week-heading" className="flex min-w-0 flex-col gap-2">
-			<div className="flex min-w-0 flex-wrap items-center gap-3">
-				<h2
-					id="week-heading"
-					tabIndex={-1}
-					className="font-heading min-w-0 text-xl font-semibold outline-none"
-				>
-					{t('heading')}
-				</h2>
-				<Link
-					href={`${wgBaseHref}/calendar`}
-					className={cn(
-						buttonVariants({ variant: 'ghost' }),
-						'ml-auto shrink-0 px-2 text-sm text-muted-foreground after:h-[44px] after:min-w-[44px]',
-					)}
-				>
-					{t('calendar')} <ChevronRight data-icon="inline-end" aria-hidden />
-				</Link>
-			</div>
+			<SectionHead id="week-heading" href={`${wgBaseHref}/calendar`} action={t('calendar')}>
+				{t('heading')}
+			</SectionHead>
 
 			{((events.loading && !events.loaded) || (!choresLoaded && !choresFailed)) && (
 				<div className="flex min-w-0 flex-col gap-2" aria-label={t('loading')} role="status">
-					<Skeleton className="h-11 w-full bg-foreground/[0.07]" />
-					<Skeleton className="h-11 w-full bg-foreground/[0.07]" />
+					<Skeleton className="h-13 w-full" />
+					<Skeleton className="h-13 w-full" />
 				</div>
 			)}
 
@@ -151,12 +164,8 @@ export function WeekSection({
 
 			{agenda.overdue.length > 0 && (
 				<div className="flex min-w-0 flex-col gap-2">
-					<h3 className="text-sm font-medium text-foreground">{t('overdue')}</h3>
-					<ul className="flex min-w-0 flex-col divide-y divide-border/60 rounded-xl border">
-						{overdueVisible.map((item) => (
-							<AgendaRow key={item.key} item={item} todayKey={todayKey} />
-						))}
-					</ul>
+					<h3 className="text-sm text-destructive-text">{t('overdue')}</h3>
+					<AgendaList items={overdueVisible} todayKey={todayKey} />
 					{agenda.overdue.length > overdueVisible.length && (
 						<MoreLink href={`${wgBaseHref}/chores?filter=overdue`}>
 							{t('allOverdue', { count: String(agenda.overdue.length) })}
@@ -168,13 +177,9 @@ export function WeekSection({
 			{upcomingVisible.length > 0 && (
 				<div className="flex min-w-0 flex-col gap-2">
 					{agenda.overdue.length > 0 && (
-						<h3 className="text-sm font-medium text-muted-foreground">{t('upcoming')}</h3>
+						<h3 className="text-sm text-muted-foreground">{t('upcoming')}</h3>
 					)}
-					<ul className="flex min-w-0 flex-col divide-y divide-border/60 rounded-xl border">
-						{upcomingVisible.map((item) => (
-							<AgendaRow key={item.key} item={item} todayKey={todayKey} />
-						))}
-					</ul>
+					<AgendaList items={upcomingVisible} todayKey={todayKey} />
 					{agenda.upcoming.length > upcomingVisible.length && (
 						<MoreLink href={`${wgBaseHref}/calendar`}>
 							{t('moreUpcoming', { count: agenda.upcoming.length - upcomingVisible.length })}
@@ -189,10 +194,7 @@ export function WeekSection({
 				events.loaded &&
 				agenda.overdue.length === 0 &&
 				agenda.upcoming.length === 0 && (
-					<p className="flex items-center gap-2 rounded-xl border p-3 text-sm text-muted-foreground">
-						<CalendarDays className="size-4 shrink-0" aria-hidden />
-						{t('nothingPlanned')}
-					</p>
+					<p className="text-muted-foreground">{t('nothingPlanned')}</p>
 				)}
 		</section>
 	);

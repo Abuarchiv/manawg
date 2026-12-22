@@ -1,0 +1,25 @@
+import type { ReactNode } from 'react';
+import { cn } from '@/shared/lib/cn';
+
+/**
+ * Coloured top of a page: the one thing that matters now. It runs up behind the header and the
+ * status bar, and the white StageSheet below slides over it. One per page, start and money only.
+ */
+export function Stage({ children, className }: { children: ReactNode; className?: string }) {
+	return (
+		<div data-stage className="stage">
+			<div className={cn('stage-content relative flex min-w-0 flex-col px-5', className)}>
+				{children}
+			</div>
+		</div>
+	);
+}
+
+/** White sheet with round top corners; the rest of the page belongs inside it. */
+export function StageSheet({ children, className }: { children: ReactNode; className?: string }) {
+	return (
+		<div className={cn('stage-sheet flex min-w-0 flex-col gap-8 px-5 pt-6 pb-4', className)}>
+			{children}
+		</div>
+	);
+}

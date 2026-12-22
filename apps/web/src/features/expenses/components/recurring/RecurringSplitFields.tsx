@@ -142,7 +142,7 @@ export function RecurringSplitFields({
 											? 'recurring-splits-error'
 											: undefined
 									}
-									className="min-h-11 font-mono tabular-nums text-base"
+									className="min-h-11 text-base"
 								/>
 								<InputGroupAddon align="inline-end">
 									<InputGroupText>€</InputGroupText>

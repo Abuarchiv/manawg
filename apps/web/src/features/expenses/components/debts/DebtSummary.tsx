@@ -34,7 +34,7 @@ interface MemberBalance {
 }
 
 // The member's own balance is the page's key number: larger than body text, in the heading row.
-const HERO_AMOUNT = 'font-mono text-[20px] leading-6 font-semibold tabular-nums';
+const HERO_AMOUNT = 'text-[20px] leading-6 font-semibold';
 
 interface DebtSummaryProps {
 	debts: SimplifiedDebt[];
@@ -202,7 +202,7 @@ export function DebtSummary({
 										<span
 											className={cn(
 												// Wraps only at the space after the word; the amount's own spaces are non-breaking.
-												'ml-auto min-w-0 text-right font-mono tabular-nums',
+												'ml-auto min-w-0 text-right',
 												member.balanceCents === 0
 													? 'text-muted-foreground'
 													: !isMe

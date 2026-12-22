@@ -120,7 +120,7 @@ export function AnnouncementFooter({
 								<Icon data-icon="inline-start" />
 							)}
 							{label}
-							{count > 0 && <span className="tabular-nums">{count}</span>}
+							{count > 0 && <span>{count}</span>}
 						</Button>
 					);
 				})}
@@ -133,7 +133,7 @@ export function AnnouncementFooter({
 					aria-controls={`announcement-comments-${announcement.id}`}
 				>
 					<MessageCircle aria-hidden />
-					{commentCount > 0 && <span className="tabular-nums">{commentCount}</span>}
+					{commentCount > 0 && <span>{commentCount}</span>}
 				</CollapsibleTrigger>
 				{/* Infos and decisions fade out by themselves; everything else is closed here. */}
 				{canResolve && announcement.kind !== 'info' && announcement.kind !== 'decision' && (

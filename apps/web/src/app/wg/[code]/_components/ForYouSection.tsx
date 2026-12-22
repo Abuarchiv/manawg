@@ -1,21 +1,22 @@
 'use client';
 
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
 	Collapsible,
 	CollapsiblePanel,
 	CollapsibleTrigger,
 } from '@/components/animate-ui/primitives/base/collapsible';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { StageSheet } from '@/components/wg/Stage';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
+import { StartStage } from './StartStage';
 import { TodayRow } from './TodayRow';
 
-const TODAY_VISIBLE = 4;
+const ROWS_VISIBLE = 3;
 
 interface ForYouSectionProps {
 	items: TodayImportantItem[];
@@ -23,16 +24,30 @@ interface ForYouSectionProps {
 	loaded: boolean;
 	failed: boolean;
 	completion: HomeChoreCompletion;
+	/** Takes the place of the next chore at the top (the invitation of a new or one-person flat). */
+	stage?: ReactNode;
+	/** The rest of the page, inside the same white sheet. */
+	children: ReactNode;
 }
 
-export function ForYouSection({ items, loaded, failed, completion }: ForYouSectionProps) {
+/** The start page's top: what the member has to do. First chore on the stage, the rest as rows. */
+export function ForYouSection({
+	items,
+	loaded,
+	failed,
+	completion,
+	stage,
+	children,
+}: ForYouSectionProps) {
 	const t = useTranslations('home.forYou');
 	const [moreOpen, setMoreOpen] = useState(false);
 	const reducedMotion = useReducedMotion();
-	const visible = items.slice(0, TODAY_VISIBLE);
-	const more = items.slice(TODAY_VISIBLE);
+	const chore = stage ? undefined : items.find((item) => item.kind === 'chore' && item.entityId);
+	const rest = items.filter((item) => item !== chore && item.kind !== 'shopping');
+	const visible = rest.slice(0, ROWS_VISIBLE);
+	const more = rest.slice(ROWS_VISIBLE);
 
-	// Once done, the row and its button disappear: move focus to the heading, otherwise it would fall back to body.
+	// Once done, the chore and its button disappear: move focus to the heading, otherwise it would fall back to body.
 	const doneSeen = useRef(0);
 	const needsFocus = useRef(false);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs on a new completion and on a new list (after reload)
@@ -56,67 +71,48 @@ export function ForYouSection({ items, loaded, failed, completion }: ForYouSecti
 			<TodayRow
 				key={`${item.kind}:${item.entityId ?? item.href}`}
 				item={item}
-				pending={completion.pendingChoreId === item.entityId}
-				confirming={completion.confirmItem?.entityId === item.entityId}
-				error={completion.completeError}
-				onCheck={() => completion.check(item)}
-				onCancel={completion.cancel}
-				onConfirm={() => void completion.confirm(item)}
+				completion={completion}
 			/>
 		));
 
 	return (
-		<section aria-labelledby="today-heading" className="flex min-w-0 flex-col gap-2">
-			<h2
-				id="today-heading"
-				tabIndex={-1}
-				className="font-heading text-xl font-semibold outline-none"
-			>
-				{t('heading')}
-			</h2>
-			{loaded ? (
-				items.length > 0 ? (
-					<>
-						<ul className="flex flex-col divide-y divide-border/60 rounded-xl border">
-							{rows(visible)}
-						</ul>
-						{more.length > 0 && (
-							<Collapsible open={moreOpen} onOpenChange={setMoreOpen}>
-								<CollapsibleTrigger
-									render={
-										<Button
-											variant="ghost"
-											className="w-full justify-between text-muted-foreground"
-										/>
-									}
-								>
-									<span>
+		<>
+			<section aria-labelledby="today-heading">
+				<h2 id="today-heading" tabIndex={-1} className="sr-only">
+					{t('heading')}
+				</h2>
+				{stage ?? (
+					<StartStage chore={chore} loaded={loaded} failed={failed} completion={completion} />
+				)}
+				{rest.length > 0 && (
+					<StageSheet className="pb-0">
+						<div>
+							<ul className="flex flex-col">{rows(visible)}</ul>
+							{more.length > 0 && (
+								<Collapsible open={moreOpen} onOpenChange={setMoreOpen}>
+									<CollapsiblePanel {...(reducedMotion ? { transition: { duration: 0 } } : {})}>
+										<ul className="flex flex-col">{rows(more)}</ul>
+									</CollapsiblePanel>
+									<CollapsibleTrigger
+										render={<Button variant="secondary" className="group mt-2 w-full" />}
+									>
 										{moreOpen ? t('showLess') : t('showMore', { count: String(more.length) })}
-									</span>
-									<ChevronDown data-icon="inline-end" aria-hidden />
-								</CollapsibleTrigger>
-								<CollapsiblePanel {...(reducedMotion ? { transition: { duration: 0 } } : {})}>
-									<ul className="mt-1 flex flex-col divide-y divide-border/60 rounded-xl border">
-										{rows(more)}
-									</ul>
-								</CollapsiblePanel>
-							</Collapsible>
-						)}
-					</>
-				) : (
-					<p className="flex items-center gap-2 rounded-xl border p-3 text-sm text-muted-foreground">
-						<Check className="size-4 shrink-0" aria-hidden />
-						{t('allDone')}
-					</p>
-				)
-			) : failed ? (
-				<p className="text-sm text-muted-foreground">{t('failed')}</p>
+										<ChevronDown
+											className="transition-transform group-aria-expanded:rotate-180"
+											aria-hidden
+										/>
+									</CollapsibleTrigger>
+								</Collapsible>
+							)}
+						</div>
+					</StageSheet>
+				)}
+			</section>
+			{rest.length > 0 ? (
+				<div className="flex min-w-0 flex-col gap-8 px-5 pt-8 pb-4">{children}</div>
 			) : (
-				<output aria-label={t('loading')} className="flex flex-col gap-2">
-					<Skeleton className="h-14 w-full bg-foreground/[0.07]" />
-					<Skeleton className="h-14 w-full bg-foreground/[0.07]" />
-				</output>
+				<StageSheet>{children}</StageSheet>
 			)}
-		</section>
+		</>
 	);
 }

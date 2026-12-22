@@ -19,7 +19,7 @@ import { cn } from '@/shared/lib/cn';
  * The invitation of a WG with one member. Its main action sends the message in one tap: the share
  * sheet where the device has one, WhatsApp otherwise. Copying the link sits below in both cases.
  */
-export function InviteCard() {
+export function InviteCard({ onLater }: { onLater: () => void }) {
 	const t = useTranslations('home.inviteCard');
 	const tShare = useTranslations('entry.share');
 	const tCommon = useTranslations('common');
@@ -54,7 +54,7 @@ export function InviteCard() {
 				<Button
 					type="button"
 					size="lg"
-					className="min-h-12 w-full"
+					className="w-full"
 					disabled={!ready}
 					aria-label={t('shareLabel', { wgName: wg.name })}
 					onClick={() => void share()}
@@ -84,7 +84,7 @@ export function InviteCard() {
 					}}
 					className={cn(
 						buttonVariants({ size: 'lg' }),
-						'min-h-12 w-full',
+						'w-full',
 						!ready && 'pointer-events-none opacity-60',
 					)}
 				>
@@ -95,18 +95,17 @@ export function InviteCard() {
 			<output
 				aria-live="polite"
 				className={cn(
-					'text-xs',
+					'text-meta font-medium',
 					!shared && 'sr-only',
-					shared === 'failed' ? 'text-destructive-text' : 'text-muted-foreground',
+					shared === 'failed' && 'text-destructive-text',
 				)}
 			>
 				{shared ? t(shared) : ''}
 			</output>
 			<Button
 				type="button"
-				variant="outline"
-				size="sm"
-				className="w-full justify-between gap-3 text-left text-muted-foreground"
+				variant="ghost"
+				className="w-full justify-between gap-3 bg-foreground/8 text-left hover:bg-foreground/12"
 				disabled={!ready}
 				aria-label={tShare('copyLink')}
 				onClick={() => void copyLink()}
@@ -126,9 +125,12 @@ export function InviteCard() {
 					<Copy aria-hidden />
 				)}
 			</Button>
-			{invite && (
-				<p className="px-2.5 text-muted-foreground text-xs">{t('validUntil', { date: until })}</p>
-			)}
+			<div className="flex min-h-9 items-center justify-between gap-3">
+				<p className="text-meta font-medium">{invite && t('validUntil', { date: until })}</p>
+				<Button variant="ghost" size="sm" className="-mr-3" onClick={onLater}>
+					{t('later')}
+				</Button>
+			</div>
 		</div>
 	);
 }

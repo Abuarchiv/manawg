@@ -51,19 +51,13 @@ export function ManualSplitSummary({
 			<Alert aria-live="polite" variant={remainderCents < 0 ? 'destructive' : undefined}>
 				<AlertDescription className="flex items-center justify-between gap-2">
 					<span>
-						{t('sum')}{' '}
-						<span className="font-mono tabular-nums">
-							{formatEuroCents(splitCents, currency, { locale })}
-						</span>
+						{t('sum')} <span>{formatEuroCents(splitCents, currency, { locale })}</span>
 					</span>
 					<span>
 						{label}
 						{!balanced && (
 							<>
-								:{' '}
-								<span className="font-mono tabular-nums">
-									{formatEuroCents(Math.abs(remainderCents), currency, { locale })}
-								</span>
+								: <span>{formatEuroCents(Math.abs(remainderCents), currency, { locale })}</span>
 							</>
 						)}
 					</span>

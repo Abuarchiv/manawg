@@ -66,7 +66,7 @@ export function ExpenseTextField({
 					}
 					aria-invalid={error ? true : undefined}
 					aria-describedby={error ? errorId : undefined}
-					className={cn('min-h-11 text-base', inputMode === 'decimal' && 'font-mono tabular-nums')}
+					className={cn('min-h-11 text-base', inputMode === 'decimal' && '')}
 				/>
 				{suffix && (
 					<InputGroupAddon align="inline-end">

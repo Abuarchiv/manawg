@@ -60,7 +60,7 @@ export function DebtRow({
 						{ageLabel} ·{' '}
 						<span
 							className={cn(
-								'font-mono tabular-nums',
+								'',
 								owedToMe ? 'text-settled' : iOwe ? 'text-destructive' : 'text-foreground',
 							)}
 						>

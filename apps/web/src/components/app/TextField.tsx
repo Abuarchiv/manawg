@@ -45,7 +45,7 @@ export function TextField({
 				{nearLimit && (
 					<span
 						className={cn(
-							'text-xs tabular-nums',
+							'text-xs',
 							value.length >= maxLength ? 'text-destructive' : 'text-muted-foreground',
 						)}
 					>

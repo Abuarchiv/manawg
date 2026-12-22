@@ -1,8 +1,6 @@
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/shared/lib/cn';
 
 interface BackLinkProps {
 	href: string;
@@ -20,9 +18,9 @@ export function BackLink({ href, label }: BackLinkProps) {
 		<Link
 			href={href}
 			aria-label={t('label', { label })}
-			className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), '-ml-2')}
+			className="glass flex size-11 shrink-0 items-center justify-center rounded-full"
 		>
-			<ArrowLeft aria-hidden />
+			<ChevronLeft aria-hidden className="size-6" />
 			<span className="sr-only">{t('label', { label })}</span>
 		</Link>
 	);

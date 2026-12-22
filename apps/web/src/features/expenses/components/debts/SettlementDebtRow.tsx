@@ -93,7 +93,7 @@ export function SettlementDebtRow({
 			</ItemContent>
 			<span
 				className={cn(
-					'shrink-0 font-mono text-sm whitespace-nowrap tabular-nums',
+					'shrink-0 text-sm whitespace-nowrap',
 					iOwe ? 'text-destructive' : owedToMe ? 'text-settled' : 'text-foreground',
 				)}
 			>

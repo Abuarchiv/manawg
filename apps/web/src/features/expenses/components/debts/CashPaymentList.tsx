@@ -158,10 +158,7 @@ function CashPaymentRow({
 					)}
 				</ItemDescription>
 			</ItemContent>
-			<Badge
-				variant="outline"
-				className="ml-auto h-auto min-h-5 shrink-0 text-meta font-mono tabular-nums"
-			>
+			<Badge variant="outline" className="ml-auto h-auto min-h-5 shrink-0 text-meta">
 				{amount}
 			</Badge>
 			<Button

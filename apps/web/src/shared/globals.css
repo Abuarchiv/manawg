@@ -5,108 +5,6 @@
 /* The app theme is the .dark class on <html>, not the OS setting. */
 @custom-variant dark (&:is(.dark, .dark *));
 
-/* Phone density, applied on every viewport width: the app is a single phone column.
-   Page wrappers set their own gap and padding (gap-3 px-4 py-3). */
-[data-home-content] section {
-	gap: 0.5rem;
-}
-
-[data-home-content] h2 {
-	font-size: 1rem;
-	font-weight: 600;
-	line-height: 1.25rem;
-}
-
-[data-home-content] [data-slot="card-title"] {
-	font-size: 0.9375rem;
-	line-height: 1.25rem;
-}
-
-[data-home-content] p.text-sm {
-	font-size: max(12px, 0.75rem);
-	line-height: 1.125rem;
-}
-
-[data-home-content] [data-slot="item"] {
-	padding-block: 0.25rem;
-	min-height: 2.75rem;
-}
-
-[data-home-content] [data-slot="item-content"] {
-	gap: 0.125rem;
-}
-
-/* Row text is 14/12 everywhere, like ChoreRow. */
-[data-slot="item-title"] {
-	font-size: max(14px, 0.875rem);
-	line-height: 1.25;
-}
-
-[data-slot="item-description"] {
-	font-size: max(12px, 0.75rem);
-	line-height: 1.25;
-}
-
-/* Household, finance and exchange pages share the phone density. Native inputs
-   retain 16px text to avoid Safari's automatic focus zoom. */
-:is([data-household-content], [data-finance-content], [data-exchange-content]) h1 {
-	font-size: 1.125rem;
-	line-height: 1.5rem;
-}
-
-:is([data-household-content], [data-finance-content], [data-exchange-content]) h2,
-:is([data-household-content], [data-finance-content], [data-exchange-content])
-	[data-slot="card-title"] {
-	font-size: 0.875rem;
-	line-height: 1.25rem;
-}
-
-:is([data-household-content], [data-finance-content], [data-exchange-content])
-	[data-slot="card-description"],
-:is([data-household-content], [data-finance-content], [data-exchange-content])
-	[data-slot="empty-title"],
-:is([data-household-content], [data-finance-content], [data-exchange-content])
-	[data-slot="empty-description"],
-:is([data-household-content], [data-finance-content], [data-exchange-content]) p.text-sm {
-	font-size: max(12px, 0.75rem);
-	line-height: 1.125rem;
-}
-
-:is([data-household-content], [data-finance-content], [data-exchange-content]) [data-slot="card"] {
-	--card-spacing: 0.625rem;
-}
-
-:is([data-household-content], [data-finance-content], [data-exchange-content]) [data-slot="field"] {
-	gap: 0.375rem;
-}
-
-:is([data-household-content], [data-finance-content], [data-exchange-content])
-	[data-slot="item-content"] {
-	gap: 0.125rem;
-}
-
-:is([data-household-content], [data-finance-content], [data-exchange-content]) [data-slot="item"] {
-	padding-block: 0.25rem;
-}
-
-:is([data-household-content], [data-finance-content], [data-exchange-content]) [data-slot="empty"] {
-	gap: 0.75rem;
-	padding: 0.75rem 0.75rem;
-}
-
-body:has(.group\/wg-shell) [data-slot="card"] {
-	--card-spacing: 0.625rem;
-}
-
-body:has(.group\/wg-shell) [data-slot="empty"] {
-	padding: 1rem 0;
-	gap: 0.5rem;
-}
-
-body:has(.group\/wg-shell) [data-slot="field-group"] {
-	gap: 0.75rem;
-}
-
 /* No viewport breakpoints: sm:/md:/lg: never switch to a desktop layout.
    Arbitrary min-[…] variants and container queries still work. */
 @theme {
@@ -115,27 +13,52 @@ body:has(.group\/wg-shell) [data-slot="field-group"] {
 	--breakpoint-lg: initial;
 	--breakpoint-xl: initial;
 	--breakpoint-2xl: initial;
-	/* Spacing never shrinks with the fluid root size (section 6), so h-11
-	   touch targets stay at least 44px; it still grows with larger text. */
-	--spacing: max(4px, 0.25rem);
 }
 
 @theme inline {
-	--font-sans: var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
-	--font-heading:
-		var(--font-inter-tight, var(--font-inter, ui-sans-serif)), ui-sans-serif, system-ui, sans-serif;
-	--font-mono: var(--font-jetbrains-mono);
-	/* Small text keeps a readable floor under the fluid root size (section 6);
-	   headings and spacing above still scale down on narrow phones. */
-	--text-xs: max(12px, 0.8125rem);
-	/* Compact scale in rem: 12/14px at the default root, grows with the user's text size. */
-	--text-meta: max(12px, 0.75rem);
-	--text-body: max(14px, 0.875rem);
-	--text-sm: max(12.5px, 0.875rem);
-	--text-lg: 1.0625rem;
-	--text-2xl: 1.625rem;
+	--font-sans: var(--font-mona), var(--font-mona-ext), ui-sans-serif, system-ui, sans-serif;
+	--font-heading: var(--font-sans);
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/* Weights sit between the usual steps: the face is drawn for them. */
+	--font-weight-normal: 450;
+	--font-weight-medium: 560;
+	--font-weight-semibold: 640;
+	--font-weight-bold: 720;
+	--font-weight-extrabold: 760;
+
+	/* 12 is the smallest text (tab bar), 13 the smallest in content. */
+	--text-xs: 0.8125rem;
+	--text-xs--line-height: 1.0625rem;
+	--text-meta: 0.875rem;
+	--text-meta--line-height: 1.125rem;
+	--text-sm: 0.9375rem;
+	--text-sm--line-height: 1.25rem;
+	--text-body: 1rem;
+	--text-body--line-height: 1.3125rem;
+	--text-body--letter-spacing: -0.014em;
+	--text-base: 1.0625rem;
+	--text-base--line-height: 1.4375rem;
+	--text-base--letter-spacing: -0.016em;
+	--text-lg: 1.125rem;
+	--text-lg--line-height: 1.4375rem;
+	--text-lg--letter-spacing: -0.02em;
+	--text-xl: 1.25rem;
+	--text-xl--line-height: 1.5625rem;
+	--text-xl--letter-spacing: -0.022em;
+	--text-2xl: 1.75rem;
+	--text-2xl--line-height: 2.0625rem;
+	--text-2xl--letter-spacing: -0.032em;
 	--text-3xl: 2.125rem;
-	--text-5xl: 3.125rem;
+	--text-3xl--line-height: 2.3125rem;
+	--text-3xl--letter-spacing: -0.04em;
+	--text-4xl: 2.5rem;
+	--text-4xl--line-height: 2.5rem;
+	--text-4xl--letter-spacing: -0.045em;
+	--text-5xl: 3.25rem;
+	--text-5xl--line-height: 3.375rem;
+	--text-5xl--letter-spacing: -0.055em;
+
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
@@ -156,13 +79,27 @@ body:has(.group\/wg-shell) [data-slot="field-group"] {
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
-	--radius-sm: calc(var(--radius) * 0.6);
-	--radius-md: calc(var(--radius) * 0.8);
-	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) * 1.4);
-	--radius-2xl: calc(var(--radius) * 1.8);
-	--radius-3xl: calc(var(--radius) * 2.2);
-	--radius-4xl: calc(var(--radius) * 2.6);
+	--color-yellow: var(--yellow);
+	--color-on-yellow: var(--on-yellow);
+	--color-gold: var(--gold);
+	--color-lilac: var(--lilac);
+	--color-mint: var(--mint);
+	--color-sand: var(--sand);
+	--color-sky: var(--sky);
+	--color-steel: var(--steel);
+	--color-rose: var(--rose);
+	--color-lemon: var(--lemon);
+	--color-leaf: var(--leaf);
+	--shadow-card: var(--card-shadow);
+	--shadow-float: var(--float-shadow);
+	/* Nested corners: outer radius minus the inset. */
+	--radius-sm: 0.5rem;
+	--radius-md: 0.75rem;
+	--radius-lg: 1rem;
+	--radius-xl: 1.375rem;
+	--radius-2xl: 1.625rem;
+	--radius-3xl: 1.875rem;
+	--radius-4xl: 2.125rem;
 }
 
 /* ─── RESPONSIVE FOUNDATIONS ───────────────────────────────────────────────
@@ -183,7 +120,14 @@ html {
       scroll-into-view and pushes bottom actions behind the navigation. */
 html:has([data-offline-banner]) {
 	--offline-banner-height: calc(44px + 1rem + 1px);
-	scroll-padding-top: calc(var(--offline-banner-height) + 0.5rem);
+}
+/* The header is sticky too. */
+html {
+	scroll-padding-top: calc(
+		env(safe-area-inset-top, 0px) +
+		var(--banner-stack-height, 0px) +
+		var(--app-header-height, 0px)
+	);
 }
 
 /* The sticky banners stack: the offline bar on top, the session-expired bar below it.
@@ -193,9 +137,6 @@ html:has([data-offline-banner]) {
 		var(--offline-banner-height, 0px) +
 		var(--session-banner-height, 0px)
 	);
-}
-html:has([data-session-banner]) {
-	scroll-padding-top: calc(var(--banner-stack-height) + 0.5rem);
 }
 
 /* The sticky settings tab strip masks the band above it (status bar + gap) so nothing shows
@@ -220,7 +161,8 @@ html:has([data-sticky-tabs]) {
 	scroll-padding-top: calc(
 		env(safe-area-inset-top, 0px) +
 		var(--banner-stack-height, 0px) +
-		0.5rem +
+		var(--app-header-height, 0px) +
+		0.25rem +
 		var(--settings-tabs-height, 3.5rem) +
 		0.5rem
 	);
@@ -328,36 +270,234 @@ textarea,
 	}
 }
 
-/* Active tab as a raised glass pill (iOS 27 tab bar): light body, dark edge,
-   short shadow. With reduced transparency / more contrast the pill stays,
-   just without the shadow; forced-colors draws a border. */
-.glass-pill {
-	background: rgb(255 255 255 / 0.96);
+/* Glass, for navigation only: tab bar, header buttons, the floating action. Content scrolls
+   underneath and tints it; a light rim on top and a hairline keep the edge readable on white. */
+.glass {
+	background: var(--glass);
+	backdrop-filter: blur(22px) saturate(1.8);
+	-webkit-backdrop-filter: blur(22px) saturate(1.8);
 	box-shadow:
-		inset 0 0 0 1px rgb(0 0 0 / 0.08),
-		0 1px 3px rgb(0 0 0 / 0.12);
-}
-.dark .glass-pill {
-	background: rgb(255 255 255 / 0.12);
-	box-shadow:
-		inset 0 0 0 1px rgb(255 255 255 / 0.14),
-		0 1px 3px rgb(0 0 0 / 0.4);
-}
-/* The pill's box-shadow replaces the Tailwind focus ring, so keyboard focus uses an outline.
-   :where() keeps specificity low so the forced-colors outline further down still wins. */
-:where(.glass-pill):focus-visible {
-	outline: 2px solid var(--ring);
-	outline-offset: 2px;
+		inset 0 0 0 0.5px var(--glass-edge),
+		inset 0 1px 0 var(--glass-rim),
+		var(--float-shadow);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-	.glass-pill {
-		background: var(--accent);
-		box-shadow: inset 0 0 0 1px var(--border);
+	.glass {
+		background: var(--background);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		box-shadow: inset 0 0 0 1px var(--input);
 	}
 }
 @media (forced-colors: active) {
-	.glass-pill {
+	.glass {
 		border: 1px solid CanvasText;
+	}
+	[data-bottom-nav-item][aria-current] {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* Content fades out below the status bar and above the tab bar instead of being cut off. */
+.scroll-edge-bottom {
+	background: linear-gradient(to top, var(--background) 20%, transparent);
+}
+
+/* Tab bar: one capsule, the marker glides to the active tab. The fifth is the number of tabs. */
+.tab-capsule {
+	--tab-line: color-mix(in oklab, var(--background) 90%, var(--foreground));
+	transition: margin-right 0.38s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.tab-list::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	left: 0;
+	width: 20%;
+	border-radius: 999px;
+	background: var(--glass-active);
+	translate: calc(var(--tab, 0) * 100%) 0;
+	transition: translate 0.38s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.tab-list:not(:has([aria-current]))::before {
+	opacity: 0;
+}
+.tab-list > li {
+	position: relative;
+}
+.tab-list:has(> li:nth-child(2) [aria-current]) {
+	--tab: 1;
+}
+.tab-list:has(> li:nth-child(3) [aria-current]) {
+	--tab: 2;
+}
+.tab-list:has(> li:nth-child(4) [aria-current]) {
+	--tab: 3;
+}
+.tab-list:has(> li:nth-child(5) [aria-current]) {
+	--tab: 4;
+}
+
+/* The page's main action: a round button in the same row as the tab capsule. */
+.thumb-round {
+	--in-tab-row: 1;
+	bottom: max(0.75rem, calc(var(--safe-area-bottom, 0px) - 0.375rem));
+}
+.thumb-round > button {
+	width: 3.625rem;
+	height: 3.625rem;
+	min-height: 0;
+	padding: 0;
+	gap: 0;
+	border-radius: 999px;
+	font-size: 0;
+	line-height: 0;
+	box-shadow: var(--float-shadow);
+}
+.thumb-round > button svg {
+	width: 1.625rem;
+	height: 1.625rem;
+	margin: 0;
+	stroke-width: 2.2;
+}
+html:has([data-page-primary-action="round"]) .tab-capsule {
+	margin-right: 4.125rem;
+}
+/* Too narrow for both (small phones, large text): the button moves above the capsule. */
+@media (max-width: 22.4rem) {
+	.thumb-round {
+		--in-tab-row: 0;
+		bottom: calc(var(--app-nav-height, 5rem) + 0.25rem);
+	}
+	html:has([data-page-primary-action="round"]) .tab-capsule {
+		margin-right: 0;
+	}
+}
+
+/* Header: sticks to the top; its buttons float over the page, the large title shrinks into the
+   bar as the page scrolls. Without scroll timelines it keeps its size. */
+.app-header::before {
+	content: "";
+	position: absolute;
+	inset: calc(-1 * env(safe-area-inset-top, 0px)) 0 -0.75rem;
+	z-index: -1;
+	background: linear-gradient(to bottom, var(--background) 62%, transparent);
+	pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+	.app-header-title {
+		transform-origin: left center;
+		animation: app-title-shrink linear both;
+		animation-timeline: scroll(root);
+		animation-range: 0 4rem;
+	}
+}
+/* Coloured top of start and money. The colour runs up behind the header and the status bar; the
+   white sheet below covers the last 2rem. */
+.stage {
+	position: relative;
+	isolation: isolate;
+	view-timeline: --stage-scroll block;
+	padding-bottom: 3.25rem;
+}
+.stage::before {
+	content: "";
+	position: absolute;
+	inset: calc(-1 * (var(--app-header-height, 3.625rem) + env(safe-area-inset-top, 0px) + 1px)) 0 0;
+	z-index: -2;
+	background: var(--stage);
+}
+/* Light falling in through a window. */
+.stage::after {
+	content: "";
+	position: absolute;
+	inset: calc(-1 * (var(--app-header-height, 3.625rem) + env(safe-area-inset-top, 0px))) 0 0;
+	z-index: -1;
+	background: repeating-linear-gradient(
+		146deg,
+		transparent 0 43px,
+		var(--stage-light) 44px 85px,
+		transparent 86px
+	);
+	filter: blur(6px);
+	mask-image: linear-gradient(110deg, transparent 12%, #000 85%);
+	pointer-events: none;
+}
+.stage-sheet {
+	position: relative;
+	margin-top: -2rem;
+	border-radius: 2rem 2rem 0 0;
+	background: var(--background);
+}
+.stage-photo {
+	filter: drop-shadow(0 0.75rem 0.75rem rgb(60 40 0 / 0.28));
+	/* Safari cuts a drop shadow at the edge of the image box. */
+	padding: 1.25rem;
+	margin: -1.25rem;
+	box-sizing: content-box;
+	animation: stage-photo-in 0.55s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+}
+@keyframes stage-photo-in {
+	from {
+		opacity: 0;
+		transform: translateY(1.75rem) scale(0.86) rotate(6deg);
+	}
+}
+/* At night the main action carries the yellow instead of the ground. */
+.dark .stage {
+	--primary: var(--yellow);
+	--primary-foreground: var(--on-yellow);
+}
+/* On a stage page the header has no ground until the white sheet slides under it; what lies on
+   the stage fades before it reaches the title. */
+@supports (animation-timeline: scroll()) {
+	[data-app-shell]:has([data-stage]) {
+		timeline-scope: --stage-scroll;
+	}
+	[data-app-shell]:has([data-stage]) .app-header::before {
+		animation: stage-edge linear both;
+		animation-timeline: --stage-scroll;
+		animation-range: exit 0% exit 100%;
+	}
+	.stage-content {
+		animation: stage-leave linear both;
+		animation-timeline: --stage-scroll;
+		animation-range: exit 0% exit 100%;
+	}
+}
+@supports not (animation-timeline: scroll()) {
+	[data-app-shell]:has([data-stage]) .app-header {
+		position: relative;
+		top: 0;
+	}
+	[data-app-shell]:has([data-stage]) .app-header::before {
+		display: none;
+	}
+}
+@keyframes stage-edge {
+	0%,
+	58% {
+		opacity: 0;
+	}
+	72%,
+	100% {
+		opacity: 1;
+	}
+}
+@keyframes stage-leave {
+	0% {
+		opacity: 1;
+	}
+	55%,
+	100% {
+		opacity: 0;
+		transform: translateY(3rem) scale(0.96);
+	}
+}
+
+@keyframes app-title-shrink {
+	to {
+		transform: scale(0.72);
 	}
 }
 
@@ -391,33 +531,6 @@ textarea,
 
 	[data-slot="subnav-link"][aria-current] * {
 		color: inherit;
-	}
-}
-
-/* The start header stays put and gains an opaque bar with a hairline when
-   scrolling (iOS 27 scroll-edge effect), scroll-driven without JS. Without
-   animation-timeline or with reduced motion the bar is always opaque. */
-[data-home-header] {
-	position: sticky;
-	top: calc(env(safe-area-inset-top, 0px) + var(--banner-stack-height, 0px));
-	z-index: 20;
-	background-color: var(--background);
-}
-@supports (animation-timeline: scroll()) {
-	@media (prefers-reduced-motion: no-preference) {
-		[data-home-header] {
-			animation: home-header-edge linear both;
-			animation-timeline: scroll(root);
-			animation-range: 0 1.5rem;
-		}
-	}
-}
-@keyframes home-header-edge {
-	from {
-		box-shadow: 0 1px 0 transparent;
-	}
-	to {
-		box-shadow: 0 1px 0 var(--border);
 	}
 }
 
@@ -468,16 +581,12 @@ video {
 /* Preflight supplies inherited form fonts in @layer base, so font-mono
    utilities on amount inputs can override them. */
 
-/* 6. Root scale — the column is designed at 412px. A fixed 90 % root size
-      (14.4 px at the default browser size) keeps text proportional to that
-      column and still follows the user's browser text size. */
-html {
-	font-size: 90%;
-}
+/* 6. Body text; everything is in rem and follows the browser's text size. */
 body {
-	/* Compact like messenger apps: 16 px at 1.6 looked bloated on the phone. */
-	font-size: 0.875rem;
-	line-height: 1.5;
+	font-size: 0.9375rem;
+	line-height: 1.25rem;
+	font-weight: 450;
+	letter-spacing: -0.005em;
 }
 
 /* 6a. Form fields stay at 16px or more — below that iOS zooms in on focus
@@ -527,103 +636,122 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	:root {
 		color-scheme: light;
 		/* Phone-only app: every screen size renders the same phone column.
-		   Wider viewports only add backdrop around it, never a desktop layout.
-		   27rem = 389 px, the width of a current phone, so the desktop frame
-		   looks like the phone and not like a zoomed tablet column. */
-		--app-frame-width: 27rem;
+		   Wider viewports only add backdrop around it, never a desktop layout. */
+		--app-frame-width: 25.125rem;
 		--app-nav-width: var(--app-frame-width);
-		--app-nav-height: 5rem;
+		--app-nav-height: 5.5rem;
+		/* Until WgAppHeader has measured itself. */
+		--app-header-height: 3.625rem;
 		/* Bottom safe area for fixed bottom chrome. Installed iOS PWAs report an
 		   inflated env(safe-area-inset-bottom) at launch and correct it a few
 		   seconds later, so the nav sat too high and then dropped. 34px is the
 		   largest home-indicator inset any iPhone reports in portrait. */
 		--safe-area-bottom: min(env(safe-area-inset-bottom, 0px), 34px);
 		/* Backdrop shown in the margins outside the centered app frame. */
-		--app-backdrop: var(--secondary);
-		/* shadcn Neutral light tokens. */
-		--surface: var(--card);
-		--border: oklch(0.922 0 0);
+		--app-backdrop: #ebeae6;
 
-		--text-1: var(--foreground);
+		--background: #fff;
+		--foreground: #17181a;
+		--card: #fff;
+		--card-foreground: var(--foreground);
+		--card-shadow:
+			0 0 0 0.5px rgb(23 24 26 / 0.07), 0 1px 2px rgb(23 24 26 / 0.04),
+			0 10px 30px -6px rgb(23 24 26 / 0.12);
+		--float-shadow: 0 1px 3px rgb(23 24 26 / 0.08), 0 8px 26px rgb(23 24 26 / 0.14);
+		--popover: #fff;
+		--popover-foreground: var(--foreground);
+		--primary: #17181a;
+		--primary-foreground: #fff;
+		--secondary: #f3f3f1;
+		--secondary-foreground: var(--foreground);
+		--muted: var(--secondary);
+		/* 5.0:1 on --secondary, 5.6:1 on white. */
+		--muted-foreground: #66686b;
+		--accent: #eaeae7;
+		--accent-foreground: var(--foreground);
+		/* Ground of a form field; a card or drawer section on --secondary flips it. */
+		--field: var(--secondary);
+		--border: #e8e7e3;
+		/* Outlines that carry meaning (check circle, switch track): 3.2:1 on white. */
+		--input: #908f8a;
+		--ring: #17181a;
 
-		--accent: oklch(0.97 0 0);
-		--accent-bright: var(--foreground);
+		--destructive: #c22f1d;
+		--destructive-text: #b32a19;
+		--settled: #17784a;
 
-		/* State surfaces stay neutral; only settled and destructive carry meaning. */
+		/* The one brand colour: finished things and the cart. */
+		--yellow: #ffd32b;
+		--on-yellow: #17181a;
+		--gold: #ffe27a;
+		--stage:
+			radial-gradient(ellipse at 87% 68%, #ffe793, transparent 58%),
+			linear-gradient(120deg, #ffdf52, #ffcf20);
+		--stage-light: rgb(255 248 198 / 0.27);
+		/* Quiet grounds behind photos of things. */
+		--lilac: #ece7fb;
+		--mint: #dff3ec;
+		--sand: #f3ead9;
+		--sky: #e3edfa;
+		--steel: #e9ecef;
+		--rose: #fbe7e4;
+		--lemon: #fcf2cd;
+		--leaf: #e6f3dc;
+
+		--segment-shadow: 0 0 0 0.5px rgb(23 24 26 / 0.05), 0 2px 8px rgb(23 24 26 / 0.12);
+		--glass: rgb(255 255 255 / 0.72);
+		--glass-edge: rgb(23 24 26 / 0.12);
+		--glass-rim: rgb(255 255 255 / 0.9);
+		--glass-active: rgb(23 24 26 / 0.09);
+
 		--success-fg: var(--foreground);
-		--success-bg: color-mix(in oklab, var(--settled) 12%, var(--background));
-		--success-border: color-mix(in oklab, var(--settled) 35%, var(--border));
+		--success-bg: var(--leaf);
+		--success-border: transparent;
 		--warning-fg: var(--foreground);
-		--warning-bg: var(--secondary);
-		--warning-border: var(--border);
-		--background: oklch(1 0 0);
-		--foreground: oklch(0.145 0 0);
-		--card: oklch(1 0 0);
-		--card-foreground: oklch(0.145 0 0);
-		--popover: oklch(1 0 0);
-		--popover-foreground: oklch(0.145 0 0);
-		--primary: oklch(0.205 0 0);
-		--primary-foreground: oklch(0.985 0 0);
-		--secondary: oklch(0.97 0 0);
-		--secondary-foreground: oklch(0.205 0 0);
-		--muted: oklch(0.97 0 0);
-		/* Secondary text measured 4.35:1 on --muted surfaces at 0.556; 0.52 gives 5.0:1 there and 5.9:1 on white. */
-		--muted-foreground: oklch(0.52 0 0);
-		--accent-foreground: oklch(0.205 0 0);
-		--destructive: oklch(0.577 0.245 27.325);
-		/* Text on the destructive tint: 5.9:1 on destructive/10 over white. */
-		--destructive-text: oklch(0.505 0.213 27.518);
-		/* Darkened from the stock oklch(0.922 0 0)/oklch(0.708 0 0): the shadcn defaults measured
-		   1.26:1 (input/switch-track border) and 2.59:1 (focus ring) against white, both below the
-		   WCAG 1.4.11 non-text-contrast minimum of 3:1. --ring keeps the 0.556 lightness (independent of
-		   --muted-foreground) so the focus state stays visibly darker than the resting border. */
-		--input: oklch(0.65 0 0);
-		--ring: oklch(0.556 0 0);
-		--radius: 0.625rem;
-		--settled: oklch(0.55 0.13 155);
+		--warning-bg: var(--lemon);
+		--warning-border: transparent;
+		--radius: 1rem;
 	}
 
 	.dark {
 		color-scheme: dark;
-		/* shadcn Neutral dark tokens. */
-		--app-backdrop: var(--background);
-		--surface: var(--card);
-		--border: oklch(1 0 0 / 10%);
-
-		--text-1: var(--foreground);
-
-		--accent: oklch(0.269 0 0);
-		--accent-bright: var(--foreground);
-
-		--success-fg: var(--foreground);
-		--success-bg: color-mix(in oklab, var(--settled) 12%, var(--background));
-		--success-border: color-mix(in oklab, var(--settled) 35%, var(--border));
-		--warning-fg: var(--foreground);
-		--warning-bg: var(--secondary);
-		--warning-border: var(--border);
-
-		--settled: oklch(0.7 0.14 155);
-		--background: oklch(0.145 0 0);
-		--foreground: oklch(0.985 0 0);
-		--card: oklch(0.205 0 0);
-		--card-foreground: oklch(0.985 0 0);
-		--popover: oklch(0.205 0 0);
-		--popover-foreground: oklch(0.985 0 0);
-		--primary: oklch(0.922 0 0);
-		--primary-foreground: oklch(0.205 0 0);
-		--secondary: oklch(0.269 0 0);
-		--secondary-foreground: oklch(0.985 0 0);
-		--muted: oklch(0.269 0 0);
-		--muted-foreground: oklch(0.708 0 0);
-		--accent-foreground: oklch(0.985 0 0);
-		--destructive: oklch(0.704 0.191 22.216);
-		/* Text on the destructive tint: 4.8:1 on destructive/20 over the page background. */
-		--destructive-text: oklch(0.808 0.114 19.571);
-		/* 0.55 gives about 4.1:1 on the page,
-		   3.7:1 on cards and 3.1:1 on muted surfaces (WCAG 1.4.11). Surfaces using --input use
-		   foreground/…-alpha so the fill does not lighten along with it. */
-		--input: oklch(0.55 0 0);
-		--ring: oklch(0.556 0 0);
+		--app-backdrop: #050505;
+		--background: #0f0f10;
+		--foreground: #f6f5f2;
+		--card: #1c1c1e;
+		--card-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.07);
+		--float-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+		--popover: #1a1a1c;
+		--primary: #f6f5f2;
+		--primary-foreground: #17181a;
+		--secondary: #222224;
+		/* 6.2:1 on --secondary. */
+		--muted-foreground: #a4a5a8;
+		--accent: #303033;
+		--border: #2b2b2e;
+		--input: #77787c;
+		--ring: #f6f5f2;
+		--destructive: #ff8573;
+		--destructive-text: #ff9c8d;
+		--settled: #63d29a;
+		--gold: #5b4a10;
+		--stage:
+			radial-gradient(ellipse at 100% 95%, #55472a, transparent 78%),
+			linear-gradient(#222321, #222321);
+		--stage-light: rgb(255 230 150 / 0.07);
+		--lilac: #3a3357;
+		--mint: #21453b;
+		--sand: #4a3f2a;
+		--sky: #2a3b54;
+		--steel: #3a3f45;
+		--rose: #4e2f2f;
+		--lemon: #4a4120;
+		--leaf: #2e4424;
+		--segment-shadow: none;
+		--glass: rgb(38 38 41 / 0.7);
+		--glass-edge: rgb(255 255 255 / 0.16);
+		--glass-rim: rgb(255 255 255 / 0.14);
+		--glass-active: rgb(255 255 255 / 0.16);
 	}
 
 	* {
@@ -645,12 +773,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 
 	body {
 		background-color: var(--app-backdrop);
-		color: var(--text-1);
-		font-family: var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
-		font-feature-settings:
-			"kern" on,
-			"ss01" on,
-			"cv11" on;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 		min-height: 100dvh;
@@ -658,26 +780,24 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		@apply bg-background text-foreground;
 	}
 
-	h1,
-	h2,
-	h3,
-	h4,
-	h5,
-	h6 {
-		font-family:
-			var(--font-inter-tight, var(--font-inter, ui-sans-serif)), ui-sans-serif, system-ui,
-			sans-serif;
-		font-weight: 600;
+	h1 {
+		@apply text-2xl font-bold text-balance;
+		font-stretch: 104%;
+	}
+	h2 {
+		@apply text-xl font-bold;
+	}
+	h3 {
+		@apply text-body font-semibold;
 	}
 
-	.font-mono {
-		font-variant-numeric: tabular-nums;
-		font-weight: 500;
+	b,
+	strong {
+		font-weight: 640;
 	}
 
-	/* Icons use a 1.5px stroke. */
 	svg.lucide {
-		stroke-width: 1.5;
+		stroke-width: 1.9;
 	}
 
 	::selection {
@@ -717,7 +837,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	.skip-link:focus,
 	.skip-link:focus-visible {
 		transform: translateY(0);
-		outline: 2px solid var(--accent-bright, var(--accent));
+		outline: 2px solid var(--ring);
 		outline-offset: 2px;
 	}
 }

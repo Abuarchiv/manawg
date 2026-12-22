@@ -1,9 +1,11 @@
 'use client';
 
-import { ChevronRight, Circle, Loader2 } from 'lucide-react';
+import { Check, Loader2, Megaphone } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { ThingTile } from '@/components/ui/thing';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useText } from '@/components/wg/use-text';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { formatEuroCents } from '@/core/utils/money';
@@ -13,25 +15,35 @@ import {
 	completeTriggerLabel,
 } from '@/features/chores/components/ChoreCompleteDialog';
 import type { Locale } from '@/shared/i18n/locale';
-import { cn } from '@/shared/lib/cn';
-import { TodayIcon } from './TodayIcon';
+import { choreThing, expenseThing, type Thing } from '@/shared/things';
+import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
+
+function RowPicture({ item, title }: { item: TodayImportantItem; title: string }) {
+	const person = typeof item.title === 'string' ? undefined : item.title.values?.name;
+	if (item.kind === 'debt' && typeof person === 'string') {
+		return <MemberAvatar name={person} size={52} />;
+	}
+	if (item.kind === 'announcement') {
+		return (
+			<span className="flex size-13 shrink-0 items-center justify-center rounded-lg bg-lemon">
+				<Megaphone className="size-5.5" aria-hidden />
+			</span>
+		);
+	}
+	const things: Partial<Record<TodayImportantItem['kind'], Thing>> = {
+		chore: choreThing(title),
+		recurring: expenseThing(title),
+		absence: 'travelbag',
+	};
+	return <ThingTile thing={things[item.kind]} name={title} tinted={item.kind === 'chore'} />;
+}
 
 export function TodayRow({
 	item,
-	pending,
-	confirming,
-	error,
-	onCheck,
-	onCancel,
-	onConfirm,
+	completion,
 }: {
 	item: TodayImportantItem;
-	pending: boolean;
-	confirming: boolean;
-	error: string | null;
-	onCheck: () => void;
-	onCancel: () => void;
-	onConfirm: () => void;
+	completion: HomeChoreCompletion;
 }) {
 	const t = useTranslations('home.forYou');
 	const text = useText();
@@ -39,71 +51,57 @@ export function TodayRow({
 	const title = text(item.title);
 	const checkable = item.kind === 'chore' && item.isPersonal && Boolean(item.entityId);
 	const action = getChoreStatus(item.expectedNextDueAt ?? '').action;
-	const debtAmount =
-		item.kind === 'debt' && item.amountCents !== undefined
-			? formatEuroCents(item.amountCents, item.currency, { signed: true, locale })
-			: undefined;
+	const pending = completion.pendingChoreId === item.entityId;
 	return (
-		<li className="flex min-w-0 items-center gap-2 pl-2 pr-2">
-			{checkable ? (
-				<Button
-					variant="ghost"
-					size="icon"
-					className="shrink-0"
-					aria-label={text(completeTriggerLabel(title, action))}
-					// aria-disabled instead of disabled: otherwise the button loses focus while saving.
-					aria-disabled={pending}
-					onClick={() => {
-						if (!pending) onCheck();
-					}}
-				>
-					{pending ? (
-						<Loader2 className="animate-spin" aria-hidden />
-					) : (
-						<Circle className="text-muted-foreground" aria-hidden />
-					)}
-				</Button>
-			) : (
-				<span className="flex size-8 shrink-0 items-center justify-center">
-					<TodayIcon kind={item.kind} />
-				</span>
-			)}
+		<li className="flex min-w-0 items-center gap-2">
 			<Link
 				href={item.href}
-				className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 rounded-lg py-1.5 outline-none transition-colors duration-75 active:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring"
+				className="flex min-h-17 min-w-0 flex-1 items-center gap-3.5 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150"
 			>
-				<span className="flex min-w-16 flex-1 flex-col">
-					<span className="line-clamp-3 text-body font-medium leading-snug break-words">
-						{title}
+				<RowPicture item={item} title={title} />
+				<span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+					<span className="flex min-w-28 flex-1 flex-col">
+						<span className="line-clamp-2 text-body font-semibold break-words">{title}</span>
+						<span className="text-meta text-muted-foreground">
+							{pending ? t('saving') : text(item.detail)}
+						</span>
 					</span>
-					<span
-						className={cn(
-							'text-pretty text-meta text-muted-foreground',
-							item.kind === 'recurring' && 'tabular-nums',
-						)}
-					>
-						{pending ? t('saving') : text(item.detail)}
-					</span>
-				</span>
-				<span className="ml-auto flex shrink-0 items-center gap-2">
-					{debtAmount !== undefined && !pending && (
-						<span className="whitespace-nowrap font-mono text-meta font-medium tabular-nums">
-							{debtAmount}
+					{item.amountCents !== undefined && !pending && (
+						<span className="text-body font-semibold whitespace-nowrap">
+							{formatEuroCents(Math.abs(item.amountCents), item.currency, { locale })}
 						</span>
 					)}
-					<ChevronRight className="size-4 text-muted-foreground" aria-hidden />
 				</span>
 			</Link>
 			{checkable && (
-				<ChoreCompleteDialog
-					open={confirming}
-					title={title}
-					action={action}
-					busy={pending}
-					error={error}
-					onCancel={onCancel}
-					onConfirm={onConfirm}
-				/>
+				<>
+					<Button
+						variant="outline"
+						size="icon"
+						className="shrink-0"
+						aria-label={text(completeTriggerLabel(title, action))}
+						// aria-disabled instead of disabled: otherwise the button loses focus while saving.
+						aria-disabled={pending}
+						onClick={() => {
+							if (!pending) completion.check(item);
+						}}
+					>
+						{pending ? (
+							<Loader2 className="animate-spin" aria-hidden />
+						) : (
+							<Check strokeWidth={2.4} aria-hidden />
+						)}
+					</Button>
+					<ChoreCompleteDialog
+						open={completion.confirmItem?.entityId === item.entityId}
+						title={title}
+						action={action}
+						busy={pending}
+						error={completion.completeError}
+						onCancel={completion.cancel}
+						onConfirm={() => void completion.confirm(item)}
+					/>
+				</>
 			)}
 		</li>
 	);

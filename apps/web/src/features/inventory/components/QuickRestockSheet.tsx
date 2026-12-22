@@ -139,7 +139,7 @@ export function QuickRestockSheet({
 													<ItemDescription
 														aria-live="polite"
 														aria-atomic="true"
-														className="line-clamp-none text-xs tabular-nums [overflow-wrap:break-word]"
+														className="line-clamp-none text-xs [overflow-wrap:break-word]"
 													>
 														{t('usage', {
 															quantity: quantityText(item.quantity, item.unit),
@@ -168,9 +168,7 @@ export function QuickRestockSheet({
 													>
 														{pendingId === item.id ? <Spinner aria-hidden /> : <Plus aria-hidden />}
 														{pendingId !== item.id && amount > 1 && (
-															<span className="tabular-nums">
-																{quantityText(amount, item.unit)}
-															</span>
+															<span>{quantityText(amount, item.unit)}</span>
 														)}
 													</Button>
 												</ItemActions>

@@ -107,7 +107,7 @@ export const MessageBubble = memo(function MessageBubble({
 	const readByAll = readTotal > 0 && readCount >= readTotal;
 	// Time and read ticks sit small at the bottom right of the bubble; the date is in the day pill.
 	const timeStamp = (
-		<span className="float-end ms-2 mt-1.5 inline-flex items-center gap-0.5 text-meta leading-none tabular-nums">
+		<span className="float-end ms-2 mt-1.5 inline-flex items-center gap-0.5 text-meta leading-none">
 			<span className="opacity-80">
 				{message.editedAt && !isDeleted && `${t('bubble.edited')} · `}
 				<time dateTime={message.createdAt} title={formatTimeFull(message.createdAt, locale)}>
@@ -178,7 +178,9 @@ export const MessageBubble = memo(function MessageBubble({
 				{!isOwn && (
 					<MessageAvatar className={cn('self-start', grouped && 'invisible')} aria-hidden>
 						<Avatar className="size-7 text-xs">
-							<AvatarFallback style={memberTint(senderName)}>{initials(senderName)}</AvatarFallback>
+							<AvatarFallback style={memberTint(senderName)}>
+								{initials(senderName, 1)}
+							</AvatarFallback>
 						</Avatar>
 					</MessageAvatar>
 				)}

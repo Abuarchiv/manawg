@@ -83,7 +83,7 @@ export function ChatTopBarLink({ href, className }: ChatTopBarLinkProps) {
 				)
 			}
 		>
-			<MessageCircle className="h-4 w-4" aria-hidden />
+			<MessageCircle className="size-5.5" aria-hidden />
 			{showBadge && (
 				<Badge
 					variant="destructive"

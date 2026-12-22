@@ -179,7 +179,7 @@ export function CalendarUpcomingList({
 								{isToday ? t('agenda.todayShort') : weekdayFormat.format(day.date).replace('.', '')}
 							</span>
 							<span aria-hidden className="flex items-baseline gap-0.5">
-								<span className="text-base font-semibold tabular-nums">{day.date.getDate()}</span>
+								<span className="text-base font-semibold">{day.date.getDate()}</span>
 								{showMonth && (
 									<span className="text-meta font-normal">
 										{monthFormat.format(day.date).replace('.', '')}

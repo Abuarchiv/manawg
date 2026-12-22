@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BackLink } from '@/components/wg/BackLink';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { wgLoadError } from '@/core/guards/load-errors';
@@ -73,7 +72,6 @@ export default function StatementPage() {
 	return (
 		<div className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-4 px-4 pt-2 pb-8 print:max-w-none print:p-0">
 			<div className="flex items-center gap-1 print:hidden">
-				<BackLink href={`${wgBaseHref}/expenses`} label={t('page.backLabel')} />
 				<Button
 					variant="ghost"
 					size="icon"

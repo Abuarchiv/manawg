@@ -87,7 +87,7 @@ export function OfflineQueueCard({
 										</p>
 									)}
 								</ItemContent>
-								<span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+								<span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
 									{message(offlineAgeMessage(item.createdAt))}
 								</span>
 							</ItemEntry>

@@ -152,9 +152,7 @@ export default function SettingsPage() {
 			data-household-content
 			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
 		>
-			<h1 className="font-heading min-w-0 flex-1 text-base font-semibold tracking-tight break-words text-foreground">
-				{t('title')}
-			</h1>
+			<h1 className="sr-only">{t('title')}</h1>
 			<div className="min-w-0">
 				<Tabs
 					className="min-w-0"
@@ -170,7 +168,7 @@ export default function SettingsPage() {
 						data-sticky-tabs
 						className="sticky z-20 flex flex-wrap before:absolute before:-inset-x-4 before:-top-[var(--sticky-tabs-mask)] before:h-[var(--sticky-tabs-mask)] before:bg-background before:content-[''] h-auto min-w-0 max-w-full w-full gap-1 rounded-xl p-1"
 						style={{
-							top: 'calc(env(safe-area-inset-top, 0px) + var(--banner-stack-height, 0px) + 0.5rem)',
+							top: 'calc(env(safe-area-inset-top, 0px) + var(--banner-stack-height, 0px) + var(--app-header-height, 0px) + 0.25rem)',
 						}}
 					>
 						{SETTINGS_TABS.map((tab) => (

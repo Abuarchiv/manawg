@@ -10,6 +10,7 @@ import {
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { activityItemKey } from '@/composition/activity';
 import type { FeedActivityItem } from '@/composition/activity-types';
@@ -29,16 +30,7 @@ const kindIcon: Record<FeedActivityItem['kind'], typeof Receipt> = {
 	audit: History,
 };
 
-export function ActivityFeed({
-	items,
-	inset,
-	actorFirst,
-}: {
-	items: FeedActivityItem[];
-	inset?: boolean;
-	/** Puts the person in front of every row, as the "since your last visit" list reads. */
-	actorFirst?: boolean;
-}) {
+export function ActivityFeed({ items }: { items: FeedActivityItem[] }) {
 	const t = useTranslations('activity.feed');
 	const message = useMessage();
 	const locale = useLocale() as Locale;
@@ -56,85 +48,64 @@ export function ActivityFeed({
 
 	const now = Date.now();
 	return (
-		<ul aria-label={t('history')} className="divide-y divide-border/60">
+		<ul aria-label={t('history')} className="flex flex-col">
 			{items.map((item, index) => {
 				const Icon = kindIcon[item.kind];
 				const isMe = Boolean(item.memberId) && item.memberId === identity.memberId;
 				const who = isMe ? t('you') : item.memberName;
 				// Sentences („hat … geändert“) need the person in front; keywords („Brot gekauft“) are the title.
 				const sentence = item.sentence === true;
-				const nameFirst = sentence || actorFirst === true;
 				const text = isMe ? (item.selfText ?? item.text) : item.text;
 				const content = (
 					<>
-						{inset ? (
-							<span className="flex size-8 shrink-0 items-center justify-center">
-								<Icon className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden />
-							</span>
+						{item.memberId ? (
+							<MemberAvatar name={isMe ? identity.name : item.memberName} size={44} />
 						) : (
-							<Icon
-								className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-								strokeWidth={1.5}
-								aria-hidden
-							/>
+							<span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary">
+								<Icon className="size-5" aria-hidden />
+							</span>
 						)}
 						{/* The amount drops below the text at large font sizes so titles never break mid-word in a narrow column. */}
-						<div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+						<div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
 							<div className="min-w-0 grow basis-[10rem]">
-								<p
-									className={cn(
-										'line-clamp-3 break-words text-sm leading-5',
-										inset && 'text-body font-medium',
-									)}
-								>
-									{nameFirst && (
-										<span className="font-medium">
-											{who}
-											{sentence ? ' ' : ' · '}
-										</span>
-									)}
-									{text}
+								<p className="line-clamp-3 text-sm break-words">
+									{sentence && <span className="font-semibold">{who} </span>}
+									<span className={sentence ? undefined : 'font-semibold'}>{text}</span>
 								</p>
 								<p className="line-clamp-2 text-meta text-muted-foreground">
-									{!nameFirst && `${who} · `}
+									{!sentence && `${who}, `}
 									<time dateTime={item.timestamp}>
 										{message(relativeTimeMessage(item.timestamp, now, locale))}
 									</time>
-									{item.detail && ` · ${item.detail}`}
+									{item.detail && `, ${item.detail}`}
 								</p>
 							</div>
 							{item.amountCents !== undefined && (
-								<span className="ml-auto shrink-0 font-mono text-meta tabular-nums">
+								<span className="ml-auto shrink-0 text-sm font-semibold">
 									{formatEuroCents(item.amountCents, item.currency ?? 'EUR', { locale })}
 								</span>
 							)}
 						</div>
 					</>
 				);
+				const row = 'flex min-h-15 items-center gap-3 rounded-xl py-2';
 				return (
 					<li
 						key={activityItemKey(item, index)}
-						className="[contain-intrinsic-size:auto_3.5rem] [content-visibility:auto]"
+						className="[contain-intrinsic-size:auto_3.75rem] [content-visibility:auto]"
 					>
 						{item.href ? (
 							<Link
 								href={item.href}
 								className={cn(
-									'flex min-h-12 items-start gap-3 rounded-lg py-2 focus-visible:outline-2 focus-visible:outline-ring active:bg-muted',
-									inset && 'items-center gap-2 px-2',
+									row,
+									'outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]',
 								)}
 							>
 								{content}
 							</Link>
 						) : (
-							<div
-								className={cn(
-									'flex min-h-12 items-start gap-3 py-2',
-									inset && 'items-center gap-2 px-2',
-								)}
-							>
-								{content}
-							</div>
+							<div className={row}>{content}</div>
 						)}
 					</li>
 				);

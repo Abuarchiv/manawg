@@ -25,14 +25,12 @@ function hashCode(s: string): number {
 	return Math.abs(h);
 }
 
-/** Background and initials color for a member; mixed with the theme tokens so it fits light and dark. */
+/** Pastel ground and dark letter for a member, the same in light and dark. */
 export function memberTint(name: string): CSSProperties {
 	const hue = HUES[hashCode(name.trim().toLocaleLowerCase('de-DE')) % HUES.length];
-	const tone = `oklch(0.62 0.14 ${hue})`;
 	return {
-		backgroundColor: `color-mix(in oklab, ${tone} 24%, var(--background))`,
-		borderColor: `color-mix(in oklab, ${tone} 40%, var(--background))`,
-		color: `color-mix(in oklab, ${tone} 60%, var(--foreground))`,
+		backgroundColor: `oklch(0.86 0.09 ${hue})`,
+		color: `oklch(0.36 0.09 ${hue})`,
 	};
 }
 
@@ -43,7 +41,7 @@ export function MemberAvatar({ name, size = DEFAULT_SIZE, className = '' }: Memb
 	return (
 		<span
 			aria-hidden
-			className={`inline-flex shrink-0 items-center justify-center rounded-full border font-medium ${className}`}
+			className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${className}`}
 			style={{
 				...memberTint(name),
 				width: size,
@@ -51,7 +49,7 @@ export function MemberAvatar({ name, size = DEFAULT_SIZE, className = '' }: Memb
 				fontSize,
 			}}
 		>
-			{showInitials ? initials(name) : null}
+			{showInitials ? initials(name, 1) : null}
 		</span>
 	);
 }

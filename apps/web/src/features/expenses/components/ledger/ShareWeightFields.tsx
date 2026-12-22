@@ -52,7 +52,7 @@ export function ShareWeightFields({
 								aria-label={ariaLabel(member.name)}
 								aria-invalid={invalid ? true : undefined}
 								aria-describedby={invalid ? errorId : undefined}
-								className="min-h-11 font-mono tabular-nums text-base"
+								className="min-h-11 text-base"
 							/>
 						</InputGroup>
 					</Field>

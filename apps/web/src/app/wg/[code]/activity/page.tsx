@@ -119,9 +119,7 @@ export default function ActivityPage() {
 			data-household-content
 			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
 		>
-			<h1 className="font-heading min-w-0 flex-1 text-base font-semibold tracking-tight break-words text-foreground">
-				{t('heading')}
-			</h1>
+			<h1 className="sr-only">{t('heading')}</h1>
 
 			{error && (
 				<LoadErrorBanner

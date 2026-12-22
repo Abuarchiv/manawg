@@ -83,7 +83,7 @@ function PreviewRows({ module }: { module: PublicPreviewModule }) {
 							{copy.detail}
 						</ItemDescription>
 					</ItemContent>
-					<ItemActions className="ml-auto shrink-0 font-mono text-sm whitespace-nowrap tabular-nums">
+					<ItemActions className="ml-auto shrink-0 text-sm whitespace-nowrap">
 						{t('amount')}
 					</ItemActions>
 				</ItemEntry>

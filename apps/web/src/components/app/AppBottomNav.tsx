@@ -1,12 +1,13 @@
 'use client';
 
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
 
 /**
- * One floating bottom navigation for the public shell and the WG shell: same
- * frame, same spacing, children are the NavItems. Reserves the actual height
- * as --app-nav-height, including wrapped/zoomed labels.
+ * Floating glass tab bar for the public shell and the WG shell; children are the NavItems. The page
+ * scrolls underneath. When a page has a round main action (ThumbAction), the capsule leaves room for
+ * it on the right. Publishes its height as --app-nav-height, including zoomed labels.
  */
 export function AppBottomNav({ label, children }: { label: string; children: ReactNode }) {
 	const ref = useRef<HTMLElement>(null);
@@ -39,10 +40,15 @@ export function AppBottomNav({ label, children }: { label: string; children: Rea
 			ref={ref}
 			aria-label={label}
 			data-app-chrome
-			className={`fixed inset-x-0 bottom-0 z-30 mx-auto bg-background w-full min-w-0 max-w-[var(--app-nav-width)] px-2 ${keyboardOpen ? 'invisible h-0 overflow-hidden pb-0' : 'pb-[max(0.5rem,var(--safe-area-bottom,0px))]'}`}
+			className={cn(
+				'scroll-edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full min-w-0 max-w-[var(--app-nav-width)] px-3',
+				keyboardOpen
+					? 'invisible h-0 overflow-hidden pb-0'
+					: 'pt-2 pb-[max(0.75rem,calc(var(--safe-area-bottom,0px)-0.375rem))]',
+			)}
 		>
-			<div className="rounded-[20px] border border-border bg-background text-foreground">
-				<ul className="flex flex-wrap gap-0.5 p-0.5 [&>li]:min-w-fit [&>li]:flex-1">{children}</ul>
+			<div className="tab-capsule glass pointer-events-auto rounded-full p-1">
+				<ul className="tab-list relative grid auto-cols-fr grid-flow-col">{children}</ul>
 			</div>
 		</nav>
 	);

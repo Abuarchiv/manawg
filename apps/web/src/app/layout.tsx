@@ -21,27 +21,30 @@ import '@/shared/globals.css';
 
 export const dynamic = 'force-dynamic';
 
-const inter = localFont({
-	src: '../shared/fonts/inter-latin.woff2',
-	weight: '100 900',
-	variable: '--font-inter',
+const mona = localFont({
+	src: '../shared/fonts/mona-sans-latin.woff2',
+	weight: '200 900',
+	variable: '--font-mona',
 	display: 'swap',
+	declarations: [{ prop: 'font-stretch', value: '75% 125%' }],
 });
 
-const interTight = localFont({
-	src: '../shared/fonts/inter-tight-latin.woff2',
-	weight: '100 900',
-	variable: '--font-inter-tight',
+// Names such as Şeyma or Łukasz: the browser fetches this file only when such a letter appears.
+const monaExt = localFont({
+	src: '../shared/fonts/mona-sans-latin-ext.woff2',
+	weight: '200 900',
+	variable: '--font-mona-ext',
 	display: 'swap',
-});
-
-const jetbrainsMono = localFont({
-	src: '../shared/fonts/jetbrains-mono-latin.woff2',
-	weight: '100 800',
-	variable: '--font-jetbrains-mono',
-	display: 'swap',
-	// Amounts only: not worth 31 kB on the critical path of every first paint.
 	preload: false,
+	adjustFontFallback: false,
+	declarations: [
+		{ prop: 'font-stretch', value: '75% 125%' },
+		{
+			prop: 'unicode-range',
+			value:
+				'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF',
+		},
+	],
 });
 
 const INSTALL_PROMPT_CATCHER_SCRIPT = `(function(){window.__manawgDeferredInstallEvent=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__manawgDeferredInstallEvent=e;window.dispatchEvent(new CustomEvent('manawg:install-ready'));});})();`;
@@ -152,7 +155,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 		<html
 			lang={htmlLang(locale)}
 			suppressHydrationWarning
-			className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable}`}
+			className={`${mona.variable} ${monaExt.variable}`}
 		>
 			<head>
 				<meta name="apple-mobile-web-app-capable" content="yes" />

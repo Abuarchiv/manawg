@@ -1,22 +1,34 @@
 'use client';
 
-import { UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef } from 'react';
-import { buttonVariants } from '@/components/ui/button';
-import { LogoMark } from '@/components/ui/LogoMark';
+import { navText } from '@/components/app/nav-text';
+import { DETAIL_PAGES, getWgSection } from '@/components/app/navigation';
+import { BackLink } from '@/components/wg/BackLink';
 import { ChatTopBarLink } from '@/components/wg/ChatTopBarLink';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 
+const TITLE = 'app-header-title min-w-0 flex-1 truncate font-bold';
+
+/**
+ * One header for all WG pages: the large title on the left, chat and settings as floating glass
+ * buttons on the right. The start page's title is the page <h1>; every other page has its own <h1>,
+ * so the title here is decorative.
+ */
 export function WgAppHeader() {
 	const t = useTranslations('shell.header');
-	const { wg } = useWg();
+	const message = useMessage();
+	const { wg, identity } = useWg();
 	const pathname = usePathname() ?? '';
 	const baseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
-	const isStart = /^\/wg\/[^/]+\/?$/.test(pathname);
+	const slug = pathname.split('/')[3] ?? '';
+	const detail = DETAIL_PAGES[slug];
+	const title = detail?.title ?? getWgSection(pathname)?.label;
 	const ref = useRef<HTMLElement>(null);
 	// The chat computes its frame height from the viewport and needs the header height.
 	useLayoutEffect(() => {
@@ -34,53 +46,39 @@ export function WgAppHeader() {
 		};
 	}, []);
 
-	// One header for all pages, as in the public shell: subpages show the
-	// WG name and actions in one row; the <h1> belongs only to the start
-	// page, subpages have their own page title.
 	return (
 		<header
 			ref={ref}
-			data-home-header={isStart ? '' : undefined}
 			data-app-chrome
-			className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-2 px-4 pt-1 pb-0"
+			className="app-header pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 mx-auto flex w-full max-w-[var(--app-frame-width)] items-center gap-2.5 px-4 pt-2 pb-1.5 [&>a]:pointer-events-auto"
 		>
-			<div className="flex min-h-9 min-w-0 flex-wrap items-center gap-2">
-				<LogoMark
-					size={24}
-					tile={false}
-					markFill="currentColor"
-					className="size-6 shrink-0 text-foreground"
-				/>
-				{isStart ? (
-					<h1
-						aria-label={t('startLabel', { name: wg.name })}
-						title={wg.name}
-						className="min-w-[8rem] flex-1 basis-0 line-clamp-2 break-words font-heading text-xl font-semibold tracking-[-0.03em]"
-					>
-						{wg.name}
-					</h1>
-				) : (
-					<p
-						title={wg.name}
-						className="min-w-[8rem] flex-1 basis-0 line-clamp-2 break-words font-heading text-xl font-semibold tracking-[-0.03em]"
-					>
-						{wg.name}
-					</p>
-				)}
-				<div className="ml-auto flex shrink-0 items-center gap-2">
-					<ChatTopBarLink
-						href={`${baseHref}/chat`}
-						className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative shrink-0')}
-					/>
-					<Link
-						href={`${baseHref}/settings`}
-						aria-label={t('settingsLabel')}
-						className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'shrink-0')}
-					>
-						<UserRound aria-hidden />
-					</Link>
-				</div>
-			</div>
+			{detail && (
+				<BackLink href={`${baseHref}${detail.back}`} label={navText(detail.backLabel, message)} />
+			)}
+			{slug === '' ? (
+				<h1
+					aria-label={t('startLabel', { name: wg.name })}
+					title={wg.name}
+					className={cn(TITLE, 'text-xl')}
+				>
+					{wg.name}
+				</h1>
+			) : (
+				<p aria-hidden className={cn(TITLE, 'text-2xl')}>
+					{title ? navText(title, message) : null}
+				</p>
+			)}
+			<ChatTopBarLink
+				href={`${baseHref}/chat`}
+				className="glass relative flex size-11 shrink-0 items-center justify-center rounded-full"
+			/>
+			<Link
+				href={`${baseHref}/settings`}
+				aria-label={t('settingsLabel')}
+				className="glass flex size-11 shrink-0 items-center justify-center rounded-full"
+			>
+				<MemberAvatar name={identity.name} size={36} />
+			</Link>
 		</header>
 	);
 }

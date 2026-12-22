@@ -10,7 +10,7 @@ function head(text: string, count: number): string {
 	return out.join('');
 }
 
-export function initials(name: string): string {
+export function initials(name: string, letters: 1 | 2 = 2): string {
 	// Split on whitespace AND hyphens so "Maximilian-Christopher von Hohenzollern-Sigmaringen"
 	// yields "MS" (first+last word) consistently with hyphenated names.
 	const parts = name
@@ -19,7 +19,7 @@ export function initials(name: string): string {
 		.filter(Boolean);
 	if (parts.length === 0) return '?';
 	const first = parts[0] ?? '';
-	if (parts.length === 1) return head(first, 2).toLocaleUpperCase('de-DE');
+	if (letters === 1 || parts.length === 1) return head(first, letters).toLocaleUpperCase('de-DE');
 	const last = parts[parts.length - 1] ?? first;
 	return (head(first, 1) + head(last, 1)).toLocaleUpperCase('de-DE');
 }

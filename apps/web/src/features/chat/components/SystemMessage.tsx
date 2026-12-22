@@ -35,7 +35,7 @@ export function SystemMessage({ shareCode, systemKind, payload }: SystemMessageP
 				? t.rich('expenseCreated', {
 						actor,
 						description,
-						amount: richArgument(<span className="tabular-nums">{amount}</span>),
+						amount: richArgument(<span>{amount}</span>),
 					})
 				: t('expenseCreatedNoAmount', { actor, description });
 			// Older messages carry no expenseId and stay plain text.

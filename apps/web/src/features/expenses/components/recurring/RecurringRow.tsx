@@ -93,7 +93,7 @@ export function RecurringRow({
 							<span className="min-w-0 flex-1 hyphens-auto text-body font-medium leading-snug [overflow-wrap:break-word]">
 								{recurringExpense.description}
 							</span>
-							<span className="whitespace-nowrap font-mono tabular-nums @[14rem]:shrink-0">
+							<span className="whitespace-nowrap @[14rem]:shrink-0">
 								{formatEuroCents(recurringExpense.amountCents, recurringExpense.currency, {
 									locale,
 								})}
@@ -151,7 +151,7 @@ export function RecurringRow({
 												? t('row.ownShare', { name })
 												: name}
 										</span>
-										<span className="ml-auto font-mono tabular-nums">
+										<span className="ml-auto">
 											{formatEuroCents(split.amountCents, recurringExpense.currency, { locale })}
 										</span>
 									</li>

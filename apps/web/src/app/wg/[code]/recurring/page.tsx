@@ -99,10 +99,7 @@ export default function RecurringPage() {
 						<div className="min-w-0">
 							<p className="text-sm text-muted-foreground">{t('page.perMonth')}</p>
 							{[...monthly].map(([currency, { totalCents }]) => (
-								<p
-									key={currency}
-									className="break-words font-mono text-lg font-semibold tabular-nums"
-								>
+								<p key={currency} className="break-words text-lg font-semibold">
 									{formatEuroCents(Math.round(totalCents), currency, { locale })}
 								</p>
 							))}
@@ -110,10 +107,7 @@ export default function RecurringPage() {
 						<div className="min-w-0">
 							<p className="text-sm text-muted-foreground">{t('page.yourShare')}</p>
 							{[...monthly].map(([currency, { mineCents }]) => (
-								<p
-									key={currency}
-									className="break-words font-mono text-lg font-semibold tabular-nums"
-								>
+								<p key={currency} className="break-words text-lg font-semibold">
 									{formatEuroCents(Math.round(mineCents), currency, { locale })}
 								</p>
 							))}

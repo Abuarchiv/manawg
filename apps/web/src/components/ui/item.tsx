@@ -32,7 +32,7 @@ function ItemGroupEntry({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 const itemVariants = cva(
-	'group/item flex w-full min-w-0 max-w-full flex-wrap items-center rounded-lg border text-sm [overflow-wrap:anywhere] transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted',
+	'group/item flex w-full min-w-0 max-w-full flex-wrap items-center rounded-xl border text-sm [overflow-wrap:anywhere] transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted',
 	{
 		variants: {
 			variant: {
@@ -41,9 +41,9 @@ const itemVariants = cva(
 				muted: 'border-transparent bg-muted/50',
 			},
 			size: {
-				default: 'gap-2 px-3 py-1.5',
-				sm: 'gap-2 px-3 py-1.5',
-				xs: 'gap-2 px-2.5 py-1.5 in-data-[slot=dropdown-menu-content]:p-0',
+				default: 'min-h-16 gap-3.5 px-0 py-2.5',
+				sm: 'min-h-14 gap-3 px-0 py-2',
+				xs: 'gap-2.5 px-0 py-1.5 in-data-[slot=dropdown-menu-content]:p-0',
 			},
 		},
 		defaultVariants: {
@@ -90,7 +90,7 @@ const itemMediaVariants = cva(
 				default: 'bg-transparent',
 				icon: "[&_svg:not([class*='size-'])]:size-4",
 				image:
-					'size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover',
+					'size-13 overflow-hidden rounded-lg group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover',
 			},
 		},
 		defaultVariants: {
@@ -119,7 +119,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<'div'>) {
 		<div
 			data-slot="item-content"
 			className={cn(
-				'flex min-w-0 max-w-full flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none',
+				'flex min-w-0 max-w-full flex-1 flex-col gap-0.5 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none',
 				className,
 			)}
 			{...props}
@@ -132,7 +132,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<'div'>) {
 		<div
 			data-slot="item-title"
 			className={cn(
-				'line-clamp-1 flex min-w-0 max-w-full w-fit items-center gap-2 text-sm leading-snug font-medium [overflow-wrap:anywhere] underline-offset-4',
+				'line-clamp-1 flex min-w-0 max-w-full w-fit items-center gap-2 text-body font-semibold [overflow-wrap:anywhere] underline-offset-4',
 				className,
 			)}
 			{...props}
@@ -145,7 +145,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<'p'>) {
 		<p
 			data-slot="item-description"
 			className={cn(
-				'line-clamp-2 min-w-0 max-w-full text-left text-sm leading-normal font-normal text-muted-foreground [overflow-wrap:anywhere] group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary',
+				'line-clamp-2 min-w-0 max-w-full text-left text-meta font-normal text-muted-foreground [overflow-wrap:anywhere] group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary',
 				className,
 			)}
 			{...props}

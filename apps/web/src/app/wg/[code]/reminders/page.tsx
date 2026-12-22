@@ -2,7 +2,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BackLink } from '@/components/wg/BackLink';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { formatEuroCents } from '@/core/utils/money';
@@ -45,7 +44,6 @@ export default function RemindersPage() {
 		markOptedOut,
 		allClear,
 	} = useRemindersPage();
-	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 
 	function reminderButton(row: ReminderRow, primary = false) {
 		const debtorName = memberName(row.debtorId);
@@ -136,13 +134,8 @@ export default function RemindersPage() {
 			data-finance-content
 			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
 		>
-			<header className="flex min-w-0 flex-wrap items-center gap-2">
-				<BackLink href={`${wgBaseHref}/expenses`} label={t('back')} />
-				<h1
-					id="reminders-heading"
-					tabIndex={-1}
-					className="font-heading min-w-0 flex-1 text-base font-semibold [overflow-wrap:normal] hyphens-auto focus:outline-none"
-				>
+			<header>
+				<h1 id="reminders-heading" tabIndex={-1} className="sr-only">
 					{t('title')}
 				</h1>
 				<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
@@ -241,7 +234,7 @@ export default function RemindersPage() {
 					</section>
 				</>
 			)}
-			{primaryReminder && <ThumbAction>{reminderButton(primaryReminder, true)}</ThumbAction>}
+			{primaryReminder && <ThumbAction bar>{reminderButton(primaryReminder, true)}</ThumbAction>}
 		</div>
 	);
 }

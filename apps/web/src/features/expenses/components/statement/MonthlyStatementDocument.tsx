@@ -8,9 +8,9 @@ import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 
-const EYEBROW = 'font-mono text-[0.6875rem] tracking-[0.1em] uppercase text-muted-foreground';
+const EYEBROW = 'text-[0.6875rem] tracking-[0.1em] uppercase text-muted-foreground';
 const H2 = 'font-heading text-[1.125rem] font-semibold tracking-[-0.02em] print:text-[1.375rem]';
-const MONEY = 'font-mono tabular-nums whitespace-nowrap';
+const MONEY = ' whitespace-nowrap';
 const TH = 'py-2 font-normal';
 
 interface MonthlyStatementDocumentProps {
@@ -78,9 +78,9 @@ export function MonthlyStatementDocument({
 					</span>
 					<dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-right text-[0.75rem]">
 						<dt className="text-left text-muted-foreground">{t('document.statementNumber')}</dt>
-						<dd className="font-mono whitespace-nowrap">{number}</dd>
+						<dd className="whitespace-nowrap">{number}</dd>
 						<dt className="text-left text-muted-foreground">{t('document.period')}</dt>
-						<dd className="font-mono whitespace-nowrap">
+						<dd className="whitespace-nowrap">
 							{t('document.periodRange', periodBounds(monthKey, locale))}
 						</dd>
 						<dt className="text-left text-muted-foreground">{t('document.preparedFor')}</dt>
@@ -334,7 +334,7 @@ export function MonthlyStatementDocument({
 										key={item.id}
 										className="break-inside-avoid border-b border-border/60 align-top"
 									>
-										<td className="py-2 font-mono text-[0.75rem] whitespace-nowrap text-muted-foreground">
+										<td className="py-2 text-[0.75rem] whitespace-nowrap text-muted-foreground">
 											{dayMonth.format(new Date(item.occurredAt))}
 										</td>
 										<td className="py-2 pl-3 break-words">

@@ -35,7 +35,7 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 	const t = useTranslations('shopping.addBar');
 	const render = useMessage();
 	return (
-		<ThumbAction>
+		<ThumbAction bar>
 			<div className="flex flex-col gap-1.5 bg-background py-1.5">
 				<form
 					id="shopping-add-form"

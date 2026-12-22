@@ -173,7 +173,7 @@ function SegmentList({
 		>
 			<ul
 				ref={listRef}
-				className="grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 [scrollbar-width:none]"
+				className="grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-0.5 overflow-x-auto [scrollbar-width:none]"
 			>
 				{links.map(
 					({ href, label: itemLabel, count, countHint, countState, countOverflow, countExact }) => {
@@ -212,20 +212,17 @@ function SegmentList({
 											: undefined
 									}
 									className={cn(
-										"relative flex min-h-8 min-w-0 items-center justify-center gap-1.5 rounded-md px-1 text-meta font-medium after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
+										"relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
 										active
-											? 'bg-background text-foreground ring-1 ring-border dark:bg-foreground/15 dark:ring-foreground/25'
-											: 'text-foreground/75 hover:text-foreground active:bg-foreground/5',
+											? 'bg-secondary text-foreground'
+											: 'text-muted-foreground hover:text-foreground active:bg-foreground/5',
 									)}
 								>
 									<span className="truncate">{navText(itemLabel, message)}</span>
 									{showCount && (
 										<span
 											aria-hidden
-											className={cn(
-												'text-meta leading-none font-medium tabular-nums',
-												subNavBadgeColor(active),
-											)}
+											className={cn('text-meta leading-none font-medium', subNavBadgeColor(active))}
 										>
 											{marker}
 											{countOverflow || count > 99 || (countExact ?? 0) > 99 ? '99+' : count}

@@ -270,7 +270,7 @@ export function RecurringForm({
 							placeholder={t('form.amountPlaceholder')}
 							disabled={submitting}
 							enterKeyHint="next"
-							className="min-h-11 font-mono tabular-nums text-base"
+							className="min-h-11 text-base"
 							aria-invalid={Boolean(amountError)}
 							aria-describedby={amountError ? 'recurring-amount-error' : undefined}
 						/>

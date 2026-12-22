@@ -157,7 +157,12 @@ function ToastItem({ toast }: { toast: Toast }) {
 			variant={toast.variant === 'error' ? 'destructive' : 'default'}
 			// Non-errors keep Alert's polite role=status; errors interrupt as alerts.
 			role={toast.variant === 'error' ? 'alert' : undefined}
-			className="flex flex-wrap items-center gap-x-3 gap-y-1"
+			className={cn(
+				'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl py-1.5 pr-1.5 pl-4 shadow-float',
+				toast.variant === 'error'
+					? 'bg-popover text-destructive-text'
+					: 'bg-primary text-primary-foreground *:data-[slot=alert-description]:text-primary-foreground [&_button]:hover:bg-primary-foreground/10 [&_button]:hover:text-primary-foreground',
+			)}
 			// Mouse only: a tap fires emulated mouseenter but mouseleave comes after the next tap
 			// elsewhere, which would pin the toast on touch screens.
 			onPointerEnter={(e) => e.pointerType === 'mouse' && clearTimer()}

@@ -161,7 +161,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 													name: memberName(expense.paidByMemberId),
 												})}
 												{Math.abs(impact.cents) !== expense.amountCents && (
-													<span className="tabular-nums"> {money(expense.amountCents)}</span>
+													<span> {money(expense.amountCents)}</span>
 												)}
 											</span>
 											{expense.category !== 'other' && (
@@ -183,7 +183,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 									<span className="flex shrink-0 flex-row flex-wrap items-baseline gap-x-1.5 @[15rem]:flex-col @[15rem]:items-end @[15rem]:gap-0.5 @[15rem]:text-right">
 										<span
 											className={cn(
-												'whitespace-nowrap font-mono text-body leading-snug tabular-nums',
+												'whitespace-nowrap text-body leading-snug',
 												impact.kind === 'lent'
 													? 'text-settled'
 													: impact.kind === 'owe'
@@ -278,8 +278,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 									<ItemEntry key={split.id} variant="muted" size="xs" className="flex-wrap">
 										<ItemContent className="min-w-0 flex-[1_1_8rem]">
 											<ItemTitle className="line-clamp-none break-words">
-												{who(split.debtorMemberId)} ·{' '}
-												<span className="font-mono tabular-nums">{money(split.amountCents)}</span>
+												{who(split.debtorMemberId)} · <span>{money(split.amountCents)}</span>
 											</ItemTitle>
 											<ItemDescription>{shareStatusLabel(split, ownShare)}</ItemDescription>
 										</ItemContent>

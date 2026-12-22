@@ -190,7 +190,7 @@ export function MemberDeactivateDialog({
 													name: balance.name ?? tPerson('unknownPerson'),
 												})}
 											</span>
-											<span className="text-foreground shrink-0 font-medium tabular-nums">
+											<span className="text-foreground shrink-0 font-medium">
 												{formatEuroCents(balance.amount_cents, balance.currency, { locale })}
 											</span>
 										</li>

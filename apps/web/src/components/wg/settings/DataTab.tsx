@@ -134,9 +134,7 @@ export function DataTab({
 					<div className="border-border grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-x-4 gap-y-1.5 border-b p-3 text-xs">
 						{exportSummary.map((section) => (
 							<div key={section.key} className="flex min-w-0 items-baseline gap-2">
-								<span className="text-foreground font-mono font-medium tabular-nums">
-									{section.count}
-								</span>
+								<span className="text-foreground font-medium">{section.count}</span>
 								<span className="text-muted-foreground min-w-0 break-words">
 									{t(`sections.${section.key}`)}
 								</span>

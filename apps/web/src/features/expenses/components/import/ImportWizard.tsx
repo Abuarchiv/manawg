@@ -162,7 +162,7 @@ export function ImportWizard() {
 					<h1 className="font-heading text-base leading-8 font-semibold [overflow-wrap:normal] hyphens-auto">
 						{t('title')}
 					</h1>
-					<p className="text-meta text-muted-foreground tabular-nums">
+					<p className="text-meta text-muted-foreground">
 						{t('stepOf', { step: String(stepNumber) })}
 					</p>
 				</div>

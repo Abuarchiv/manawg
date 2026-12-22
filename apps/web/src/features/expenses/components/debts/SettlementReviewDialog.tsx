@@ -96,7 +96,7 @@ export function SettlementReviewDialog({
 										: t('currentShare')}
 							</ItemDescription>
 						</ItemContent>
-						<Badge variant="outline" className="font-mono tabular-nums">
+						<Badge variant="outline">
 							{split.offset ? '−' : ''}
 							{money(split.amountCents)}
 						</Badge>
