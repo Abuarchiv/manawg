@@ -410,6 +410,18 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 	z-index: -2;
 	background: var(--stage);
 }
+/* The stage's colour at the very top edge, see StageEdge. */
+.stage-edge {
+	position: fixed;
+	inset: 0 auto auto 50%;
+	/* Above the header, which is fixed there as well but has no colour of its own. */
+	z-index: 45;
+	width: min(100vw, var(--app-frame-width));
+	height: 6px;
+	transform: translateX(-50%);
+	background-color: var(--stage-top);
+	pointer-events: none;
+}
 /* Light falling in through a window. */
 .stage::after {
 	content: "";
@@ -765,8 +777,9 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		   seconds later, so the nav sat too high and then dropped. 34px is the
 		   largest home-indicator inset any iPhone reports in portrait. */
 		--safe-area-bottom: min(env(safe-area-inset-bottom, 0px), 34px);
-		/* Backdrop shown in the margins outside the centered app frame. */
-		--app-backdrop: #ebeae6;
+		/* Behind the app: the page's own ground on phones, where Safari also paints its toolbar with
+		   it; wider windows get a backdrop around the frame (below). */
+		--app-backdrop: var(--background);
 
 		--background: #fff;
 		--foreground: #17181a;
@@ -802,7 +815,9 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--yellow: #ffd32b;
 		--on-yellow: #17181a;
 		--gold: #ffe27a;
+		--stage-top: #ffd93f;
 		--stage:
+			linear-gradient(180deg, var(--stage-top), transparent 9rem),
 			radial-gradient(ellipse at 87% 68%, #ffe793, transparent 58%),
 			linear-gradient(120deg, #ffdf52, #ffcf20);
 		--stage-light: rgb(255 248 198 / 0.27);
@@ -833,7 +848,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 
 	.dark {
 		color-scheme: dark;
-		--app-backdrop: #050505;
 		--background: #0f0f10;
 		--foreground: #f6f5f2;
 		--card: #1c1c1e;
@@ -853,6 +867,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--destructive-text: #ff9c8d;
 		--settled: #63d29a;
 		--gold: #5b4a10;
+		--stage-top: #222321;
 		--stage:
 			radial-gradient(ellipse at 100% 95%, #55472a, transparent 78%),
 			linear-gradient(#222321, #222321);
@@ -870,6 +885,15 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);
 		--glass-active: rgb(255 255 255 / 0.16);
+	}
+
+	@media (min-width: 30rem) {
+		:root {
+			--app-backdrop: #ebeae6;
+		}
+		.dark {
+			--app-backdrop: #050505;
+		}
 	}
 
 	* {

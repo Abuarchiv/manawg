@@ -47,6 +47,11 @@ export function AppBottomNav({ label, children }: { label: string; children: Rea
 					: 'pt-2 pb-[max(0.75rem,calc(var(--safe-area-bottom,0px)-0.375rem))]',
 			)}
 		>
+			{/* Safari tints its toolbar with the colour at this edge; it makes grey out of the gradient and ignores strips thinner than 6px. */}
+			<span
+				aria-hidden
+				className="pointer-events-none fixed inset-x-0 bottom-0 z-1 h-1.5 bg-background"
+			/>
 			<div className="tab-capsule glass pointer-events-auto rounded-full p-1">
 				<ul className="tab-list relative grid auto-cols-fr grid-flow-col">{children}</ul>
 			</div>

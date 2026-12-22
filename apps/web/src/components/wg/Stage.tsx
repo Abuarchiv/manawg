@@ -1,17 +1,21 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { StageEdge } from './StageEdge';
 
 /**
  * Coloured top of a page: the one thing that matters now. It runs up behind the header and the
- * status bar, and the white StageSheet below slides over it. One per page, start and money only.
+ * status bar, and the white StageSheet below slides over it. At most one per page.
  */
 export function Stage({ children, className }: { children: ReactNode; className?: string }) {
 	return (
-		<div data-stage className="stage">
-			<div className={cn('stage-content relative flex min-w-0 flex-col px-5', className)}>
-				{children}
+		<>
+			<StageEdge />
+			<div data-stage className="stage">
+				<div className={cn('stage-content relative flex min-w-0 flex-col px-5', className)}>
+					{children}
+				</div>
 			</div>
-		</div>
+		</>
 	);
 }
 
