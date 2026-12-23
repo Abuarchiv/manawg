@@ -128,6 +128,8 @@ test.describe('expense row reflow', () => {
 							await action.focus();
 							await page.keyboard.press('Enter');
 						}
+						// With large text the whole sheet scrolls, the button included.
+						if (largeText) await edit.scrollIntoViewIfNeeded();
 						await expect(edit).toBeInViewport();
 						// An Escape right after opening can land during the opening phase; keep measuring
 						// only once the sheet is really gone.
@@ -260,17 +262,17 @@ test.describe('expense currency edit', () => {
 				.locator('xpath=..');
 			await expect(shareGroup).toContainText(expense.currency);
 			await expect(shareGroup).not.toContainText('€');
-			// The shares add up; one euro more is said above the save button, in the same currency.
+			// The fields start empty; what is still open stands above the save button, in the same currency.
 			await dialog.getByLabel(`Du, dein Anteil in ${expense.currency}`).fill('1');
-			const tooMuch = dialog.getByText(`1,00 ${splitCurrencyLabels[expense.currency]} zu viel`);
-			await expect(tooMuch).toBeVisible();
+			const open = dialog.getByText(`Noch 122,45 ${splitCurrencyLabels[expense.currency]} offen`);
+			await expect(open).toBeVisible();
 			for (const theme of ['light', 'dark'] as const) {
 				await page.emulateMedia({ colorScheme: theme });
 				await expect
 					.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
 					.toBe(theme === 'dark');
 				for (const width of [320, 360]) {
-					await expectNoHorizontalOverflow(page, width, [amountGroup, shareGroup, tooMuch]);
+					await expectNoHorizontalOverflow(page, width, [amountGroup, shareGroup, open]);
 				}
 			}
 			await dialog.getByRole('button', { name: 'Aufteilung: Gleichmäßig', exact: true }).click();

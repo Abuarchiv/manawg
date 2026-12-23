@@ -222,11 +222,9 @@ test.describe('English expense import', () => {
 		await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
 		await expect(
-			page.getByRole('heading', { name: 'The import assistant could not be loaded' }),
+			page.getByRole('heading', { name: 'The import is not loading right now' }),
 		).toBeVisible();
-		await expect(
-			page.getByText('Something went wrong while loading the import assistant.'),
-		).toBeVisible();
+		await expect(page.getByText('Try again in a moment.')).toBeVisible();
 		await expectNoGermanChrome(page);
 		await expectNoHorizontalOverflow(page);
 	});

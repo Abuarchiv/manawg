@@ -131,7 +131,7 @@ test.describe('inventory restock retry', () => {
 
 		await drawer.getByRole('button', { name: 'Reis um 1 Packung erhöhen' }).click();
 		await expect(
-			drawer.getByText('„Reis“ konnte nicht nachgefüllt werden. Versuche es erneut.'),
+			drawer.getByText('„Reis“ konnte nicht nachgefüllt werden: Versuche es gleich erneut.'),
 		).toBeVisible();
 		await drawer.getByRole('button', { name: 'Linsen um 1 Packung erhöhen' }).click();
 		await expect.poll(() => keysByItem.get(secondId)?.length).toBe(1);

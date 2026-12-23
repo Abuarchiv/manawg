@@ -317,7 +317,7 @@ test.describe('mobile layout matrix', () => {
 		}
 		for (const [label, minWidth] of [
 			['Schließen', 40],
-			['Speichern', 200],
+			['Vorrat speichern', 200],
 		] as const) {
 			const button = page.getByRole('button', { name: label, exact: true });
 			const box = await measureBox(button);
@@ -331,7 +331,8 @@ test.describe('mobile layout matrix', () => {
 			expect(Math.max(box.height, hitHeight)).toBeGreaterThanOrEqual(44);
 			expect(box.x + box.width).toBeLessThanOrEqual(width - 16 + 1);
 			// The hit area of the round close button counts as its scroll width.
-			if (label === 'Speichern') expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
+			if (label === 'Vorrat speichern')
+				expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
 		}
 	}
 

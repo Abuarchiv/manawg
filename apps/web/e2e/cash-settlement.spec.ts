@@ -81,6 +81,8 @@ test.describe('cash settlement', () => {
 		await expect(record).toBeEnabled();
 		// A finger can only drag them while the browser does not take the gesture for scrolling.
 		await expect(record).toHaveCSS('touch-action', 'none');
+		// Measured only once the sheet has come to rest.
+		await record.hover();
 		const box = await record.boundingBox();
 		if (!box) throw new Error('The payment button has no box');
 		const y = box.y + box.height / 2;

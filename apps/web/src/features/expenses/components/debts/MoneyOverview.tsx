@@ -19,10 +19,8 @@ import { RemindButton } from './RemindButton';
 
 const loadSettlement = () => import('./SettlementSheet').then((module) => module.SettlementSheet);
 const SettlementSheet = dynamic(loadSettlement, { ssr: false });
-const BalancesSheet = dynamic(
-	() => import('./BalancesSheet').then((module) => module.BalancesSheet),
-	{ ssr: false },
-);
+const loadBalances = () => import('./BalancesSheet').then((module) => module.BalancesSheet);
+const BalancesSheet = dynamic(loadBalances, { ssr: false });
 
 interface MoneyOverviewProps {
 	directDebts: readonly SimplifiedDebt[];
@@ -67,6 +65,7 @@ export function MoneyOverview({
 }: MoneyOverviewProps) {
 	const locale = useLocale();
 	usePreload(loadSettlement);
+	usePreload(loadBalances);
 	const t = useTranslations('expenses-debts');
 	const { personal, others } = useMemo(() => {
 		const overview = getDebtOverview(directDebts, currentMemberId, summary);

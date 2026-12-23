@@ -115,7 +115,7 @@ test.describe('manual split validation', () => {
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Internet');
-		await dialog.getByLabel('Betrag', { exact: true }).fill('10');
+		await dialog.getByLabel('Betrag je Buchung', { exact: true }).fill('10');
 		await dialog.getByRole('button', { name: 'Aufteilung ändern' }).click();
 		await dialog.getByRole('button', { name: 'Manuell', exact: true }).click();
 		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');
@@ -162,12 +162,14 @@ test.describe('manual split validation', () => {
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Internet');
-		await dialog.getByLabel('Betrag', { exact: true }).fill('10');
+		await dialog.getByLabel('Betrag je Buchung', { exact: true }).fill('10');
 		await dialog.getByRole('button', { name: 'Aufteilung ändern' }).click();
 		await dialog.getByRole('button', { name: 'Manuell', exact: true }).click();
 		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');
 		const optOutShare = dialog.getByLabel('Anteil Maximilian Mustermann-Langname in Euro');
 		await firstShare.fill('10');
+		// The fields start with equal shares.
+		await optOutShare.fill('');
 		await dialog.getByRole('button', { name: 'Fixkosten anlegen', exact: true }).click();
 		await expect.poll(() => postCount).toBe(1);
 		expect(submitted?.splits).toEqual([{ debtorMemberId: FIXTURE_WG.memberId, amountCents: 1000 }]);

@@ -26,17 +26,14 @@ import { PostTakers } from './PostTakers';
 import { useCommentDraft } from './use-comment-draft';
 import { tapCounts, usePostActions } from './use-post-actions';
 
-const AnnouncementThread = dynamic(
-	() => import('./AnnouncementThread').then((module) => module.AnnouncementThread),
-	{ ssr: false },
-);
+const loadThread = () =>
+	import('./AnnouncementThread').then((module) => module.AnnouncementThread);
+const AnnouncementThread = dynamic(loadThread, { ssr: false });
 const loadEdit = () =>
 	import('./AnnouncementEditDrawer').then((module) => module.AnnouncementEditDrawer);
 const AnnouncementEditDrawer = dynamic(loadEdit, { ssr: false });
-const PostReuseSheet = dynamic(
-	() => import('./PostReuseSheet').then((module) => module.PostReuseSheet),
-	{ ssr: false },
-);
+const loadReuse = () => import('./PostReuseSheet').then((module) => module.PostReuseSheet);
+const PostReuseSheet = dynamic(loadReuse, { ssr: false });
 
 /**
  * Yellow card with the light of a window in the corner. It stays yellow in dark mode, so the
@@ -97,7 +94,9 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	shareCode,
 	highlighted,
 }: AnnouncementCardProps): ReactElement {
+	usePreload(loadThread);
 	usePreload(loadEdit);
+	usePreload(loadReuse);
 	const t = useTranslations('pinboard');
 	const content = announcement.content.trim();
 	const { text: bodyText, appointment } = splitAppointment(content);

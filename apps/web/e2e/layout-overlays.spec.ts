@@ -314,10 +314,11 @@ test.describe('alert dialog responsive', () => {
 		await page.goto(`/wg/${shareCode}/recurring`);
 		await dismissOnboarding(page);
 		await page.getByRole('button', { name: /Details öffnen: Musik-Abo/ }).click();
-		const deleteTrigger = page.getByRole('button', { name: 'Musik-Abo löschen' });
+		const deleteTrigger = page.getByRole('button', { name: 'Weitere Aktionen: Musik-Abo' });
 		await expect(deleteTrigger).toBeVisible();
 		await deleteTrigger.focus();
 		await page.keyboard.press('Enter');
+		await page.getByRole('menuitem', { name: 'Löschen' }).press('Enter');
 		const recurringDialog = page.getByRole('alertdialog');
 		await expect(recurringDialog).toBeVisible();
 		await expectAlertDialogLayout(page, recurringDialog);

@@ -29,19 +29,19 @@ import { MyOpenAnnouncements } from '@/features/announcements/components/MyOpenA
 import { QueuedPost, useQueuedPosts } from '@/features/announcements/components/QueuedPost';
 import { useAnnouncementsPage } from '@/features/announcements/hooks/use-announcements-page';
 import { useMessage } from '@/shared/i18n/message';
+import { usePreload } from '@/shared/lib/use-preload';
 
-const AnnouncementComposer = dynamic(
-	() =>
-		import('@/features/announcements/components/AnnouncementComposer').then(
-			(module) => module.AnnouncementComposer,
-		),
-	{ ssr: false },
-);
+const loadComposer = () =>
+	import('@/features/announcements/components/AnnouncementComposer').then(
+		(module) => module.AnnouncementComposer,
+	);
+const AnnouncementComposer = dynamic(loadComposer, { ssr: false });
 
 /** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
 const POSTS_IN_VIEW = 3;
 
 export default function PinboardPage(): React.ReactElement {
+	usePreload(loadComposer);
 	const t = useTranslations('pinboard.page');
 	const tCommon = useTranslations('common');
 	const render = useMessage();

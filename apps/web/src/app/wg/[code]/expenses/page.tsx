@@ -53,16 +53,15 @@ const RecurringExpensesSection = dynamic(
 		),
 	{ ssr: false },
 );
-const PaymentsSheet = dynamic(
-	() =>
-		import('@/features/expenses/components/debts/PaymentsSheet').then(
-			(module) => module.PaymentsSheet,
-		),
-	{ ssr: false },
-);
+const loadPayments = () =>
+	import('@/features/expenses/components/debts/PaymentsSheet').then(
+		(module) => module.PaymentsSheet,
+	);
+const PaymentsSheet = dynamic(loadPayments, { ssr: false });
 
 export default function ExpensesPage() {
 	usePreload(loadExpenseForm);
+	usePreload(loadPayments);
 	const t = useTranslations('expenses');
 	const tCommon = useTranslations('common');
 	const page = useExpensesPage();

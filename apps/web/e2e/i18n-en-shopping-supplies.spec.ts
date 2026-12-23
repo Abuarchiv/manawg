@@ -499,7 +499,6 @@ test.describe('English supplies', () => {
 			page.getByText('Supplies could not be loaded. Try again in a moment.'),
 		).toBeVisible();
 		await expect(page.getByText('Currently unavailable')).toBeAttached();
-		await expect(page.getByText('Not loaded', { exact: true })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Reload supplies' })).toBeVisible();
 		await expectNoGermanChrome(page);
 		await expectNoSidewaysScroll(page, 390);

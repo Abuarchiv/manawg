@@ -25,13 +25,14 @@ import { FairnessSheet, MonthFaces } from '@/features/chores/components/Fairness
 import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
+import { usePreload } from '@/shared/lib/use-preload';
 
-const ConfirmDialog = dynamic(
-	() => import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog),
-	{ ssr: false },
-);
+const loadConfirm = () =>
+	import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog);
+const ConfirmDialog = dynamic(loadConfirm, { ssr: false });
 
 export default function ChoresPage() {
+	usePreload(loadConfirm);
 	const t = useTranslations('chores.page');
 	const tRow = useTranslations('chores.row');
 	const { members, identity, isAdmin } = useWg();

@@ -2,6 +2,7 @@
 
 import { Plus } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { usePreload } from '@/shared/lib/use-preload';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -17,7 +18,8 @@ import type { OpenStory } from './StoryViewer';
 import { storyThings } from './story-things';
 
 // Opened by a tap; the start page should not pay for it.
-const StoryViewer = dynamic(() => import('./StoryViewer').then((m) => m.StoryViewer), {
+const loadViewer = () => import('./StoryViewer').then((m) => m.StoryViewer);
+const StoryViewer = dynamic(loadViewer, {
 	ssr: false,
 });
 
@@ -39,6 +41,7 @@ export function StoryTray({
 	/** A flat that is still filling up: free places next to the faces, each a way to invite. */
 	invites: boolean;
 }) {
+	usePreload(loadViewer);
 	const t = useTranslations('home.stories');
 	const tInvite = useTranslations('home.invite');
 	const { wg, identity, members } = useWg();
