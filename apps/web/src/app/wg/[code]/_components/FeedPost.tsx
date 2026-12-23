@@ -247,7 +247,7 @@ function ReplyText({ story, onReply }: { story: Story; onReply: (story: Story) =
 	return (
 		<button
 			type="button"
-			className="relative z-2 -my-2 flex min-h-11 items-center gap-2 self-start rounded-full text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring active:opacity-60"
+			className="relative z-2 -my-2 flex min-h-11 group-has-[form]/post:hidden items-center gap-2 self-start rounded-full text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring active:opacity-60"
 			onClick={() => onReply(story)}
 		>
 			<MessageCircle className="size-5" aria-hidden />
@@ -368,7 +368,7 @@ export function FeedPost({
 			</>
 		);
 	return (
-		<article className="flex min-w-0 flex-col gap-3">
+		<article className="group/post flex min-w-0 flex-col gap-3">
 			{post}
 			{replyTo && (
 				<StoryReply
