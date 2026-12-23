@@ -89,7 +89,7 @@ export default {
 		alreadyCompleted: 'This cleaning task is already done. The rota is updating.',
 		occurrenceChanged: 'The date or assignee has changed. The rota is updating.',
 		insertFailed: 'The task was only partly marked as done. Reload the rota and check the history.',
-		doneUnconfirmed: '{title} is done. The confirmed next date and assignee are loading.',
+		doneUnconfirmed: '{title} is done. The next date is loading.',
 		doneUnassigned: '{title} is done. Next due {date}, nobody assigned yet.',
 		doneNext:
 			'{title} is done. {assignee, select, self {You are} other {{name} is}} up next on {date}.',

@@ -95,8 +95,7 @@ export default {
 		occurrenceChanged: 'La fecha o la persona asignada ha cambiado. El plan se está actualizando.',
 		insertFailed:
 			'La tarea solo se ha marcado como completada en parte. Recarga el plan y revisa el historial.',
-		doneUnconfirmed:
-			'Completado: {title}. Se están cargando la próxima fecha confirmada y la persona asignada.',
+		doneUnconfirmed: 'Completado: {title}. Se está cargando la próxima fecha.',
 		doneUnassigned: 'Completado: {title}. Próxima fecha: {date}, aún sin asignar.',
 		doneNext:
 			'Completado: {title}. {assignee, select, self {Te toca a ti} other {Le toca a {name}}} el {date}.',

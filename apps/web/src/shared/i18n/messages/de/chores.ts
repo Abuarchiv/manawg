@@ -91,8 +91,7 @@ export default {
 		occurrenceChanged: 'Termin oder Zuständigkeit haben sich geändert. Der Plan wird aktualisiert.',
 		insertFailed:
 			'Die Erledigung konnte nicht vollständig gespeichert werden: Lade den Plan neu und prüfe den Verlauf.',
-		doneUnconfirmed:
-			'{title} erledigt. Der bestätigte nächste Termin und die Zuständigkeit werden geladen.',
+		doneUnconfirmed: '{title} erledigt. Der nächste Termin wird geladen.',
 		doneUnassigned: '{title} erledigt. Nächster Termin: {date}, noch niemand zugewiesen.',
 		doneNext:
 			'{title} erledigt. Als Nächstes {assignee, select, self {bist du} other {ist {name}}} am {date} dran.',

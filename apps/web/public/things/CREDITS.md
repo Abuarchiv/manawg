@@ -157,7 +157,6 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `swimring.webp`      | john labelette                         | https://unsplash.com/photos/pink-and-white-inflatable-ring-on-green-surface-fgW38wMbpW4                       |
 | `tampons.webp`       | Reproductive Health Supplies Coalition | https://unsplash.com/photos/a-pair-of-babys-shoes-and-a-pair-of-babys-toothbrush-dvgL2WovsVs                  |
 | `tea.webp`           | Dilani Wickramanayake                  | https://unsplash.com/photos/a-cup-of-tea-on-a-white-table-cloth-n3z8h4Yp_L0                                   |
-| `ticket.webp`        | Jonathan Borba                         | https://unsplash.com/photos/hand-holding-train-ticket-with-train-in-background-ZJfsIhtKNv8                    |
 | `tin.webp`           | personalgraphic.com                    | https://unsplash.com/photos/a-white-circular-object-Atnfqu6b_ow                                               |
 | `tissue.webp`        | Pixel Rich                             | https://unsplash.com/photos/white-and-blue-floral-tissue-box-ckepvq29nh8                                      |
 | `toaster.webp`       | Sara Julie                             | https://unsplash.com/photos/black-and-silver-bread-toaster-yoFIPu3PpgU                                        |
