@@ -123,7 +123,6 @@ export default {
 		recurringCreated: '{description} added to the fixed costs',
 		recurringLabel: 'Fixed costs',
 		absenceAway: '{self, select, yes {are} other {is}} away',
-		absenceEntered: 'Time away added',
 	},
 	detail: {
 		kind: 'Type: {kind}',

@@ -14,7 +14,7 @@ export default {
 	},
 	week: {
 		label: 'Kalender',
-		day: '{day}, {open, plural, =0 {nichts offen} other {# offen}}{done, plural, =0 {} other {, # erledigt}}',
+		day: '{day}, {open, plural, =0 {nichts offen} other {# offen}}{done, plural, =0 {} other {, # erledigt}}{expected, plural, =0 {} other {, # voraussichtlich}}',
 		today: 'Heute, {day}',
 		next: 'Nächste Woche',
 		previous: 'Diese Woche',
@@ -81,8 +81,7 @@ export default {
 	completion: {
 		saveFailed: 'Die Erledigung konnte nicht gespeichert werden',
 		keyUnavailable: 'Die Erledigung konnte nicht sicher gespeichert werden. Versuche es erneut.',
-		queued:
-			'Erledigung offline vorgemerkt. Nächster Termin und Zuständigkeit werden nach der Synchronisierung bestätigt.',
+		queued: '{title} erledigt. Wird gesendet, sobald du online bist.',
 		queueBlocked:
 			'Offline-Speicher ist blockiert. Versuche es später erneut, sobald dein Browser wieder speichern kann.',
 		queueBlockedToast: 'Die Erledigung konnte nicht offline vorgemerkt werden.',
@@ -94,7 +93,7 @@ export default {
 		doneUnconfirmed: '{title} erledigt. Der nächste Termin wird geladen.',
 		doneUnassigned: '{title} erledigt. Nächster Termin: {date}, noch niemand zugewiesen.',
 		doneNext:
-			'{title} erledigt. Als Nächstes {assignee, select, self {bist du} other {ist {name}}} am {date} dran.',
+			'{title} erledigt. {assignee, select, self {Du bist} other {{name} ist}} am {date} dran.',
 		undone: '{title} ist wieder offen.',
 		undoUnavailable: 'Wurde schon geändert, Rückgängig nicht mehr möglich',
 		undoFailed: 'Rückgängig nicht möglich. Die Aufgabe bleibt erledigt.',
@@ -109,11 +108,8 @@ export default {
 			'{upNext, select, self {Danach bist du dran. } named {Danach ist {name} dran. } nobody {Für die nächste Runde ist gerade niemand verfügbar. } other {}}Du kannst es gleich rückgängig machen.',
 		cancel: 'Abbrechen',
 		saving: 'Speichert…',
-		confirm: { complete: 'Erledigt bestätigen', catchUp: 'Nachholen bestätigen' },
-		confirmAria: {
-			complete: 'Erledigt bestätigen: {title}',
-			catchUp: 'Nachholen bestätigen: {title}',
-		},
+		confirm: 'Ja, erledigt',
+		confirmAria: 'Ja, erledigt: {title}',
 		notesLabel: 'Gilt als erledigt:',
 	},
 	row: {
@@ -121,7 +117,12 @@ export default {
 		unassigned: 'Noch niemand',
 		assignedSr: 'Zuständig:',
 		assigneeAway: '{name} ist abwesend',
-		since: 'seit {day}',
+		assigneeAwayShort: '{name} weg',
+		away: 'weg',
+		free: 'Noch frei',
+		freeSince: 'Frei seit\u00a0{day}',
+		since: 'seit\u00a0{day}',
+		expected: 'Voraussichtlich, {cadence}',
 		done: 'Erledigt',
 		doneBy: 'Von {name} erledigt',
 		doneByYou: 'Von dir erledigt',
@@ -136,6 +137,13 @@ export default {
 		removeTitle: '„{title}“ entfernen?',
 		removeBody: 'Die Aufgabe verschwindet für alle. Das lässt sich nicht rückgängig machen.',
 		removeConfirm: 'Endgültig entfernen',
+	},
+	finished: {
+		title: '{title} erledigt',
+		next: 'Dann {who, select, self {du} other {{name}}}, {day}',
+		nextFree: '{day}, noch frei',
+		unsent: 'Wird gesendet, sobald du online bist',
+		undoAria: 'Rückgängig: {title}',
 	},
 	sheet: {
 		assigned: 'Zuständig',
@@ -174,9 +182,9 @@ export default {
 		saving: 'Speichert…',
 	},
 	details: {
-		schedule: 'Nächster Termin',
-		floating: 'Ab dem Erledigen',
-		fixed: 'Fester Tag',
+		schedule: 'Bei Verspätung',
+		floating: 'Tag verschieben',
+		fixed: 'Tag behalten',
 		effort: 'Aufwand',
 		effortLevel: { light: 'Leicht', medium: 'Mittel', heavy: 'Schwer' },
 		notes: 'Was gehört dazu?',
@@ -184,12 +192,13 @@ export default {
 	},
 	fairness: {
 		title: 'Verteilung',
+		openAria: 'Verteilung ansehen: {list}',
 		doneIn: 'Im {month} erledigt',
 		totalIn: '{count, plural, one {Aufgabe} other {Aufgaben}} im {month} erledigt',
 		current:
 			'{away, select, true {abwesend} other {{count, plural, =0 {gerade frei} one {# Aufgabe im Plan} other {# Aufgaben im Plan}}}}',
 		bestFor: 'Neue Aufgabe am besten für {who, select, self {dich} other {{name}}}',
-		how: 'Wer am wenigsten zu tun hat, ist als Nächstes dran. Aufwand und Häufigkeit zählen, Abwesende werden übersprungen.',
+		how: 'Wer am wenigsten zu tun hat, ist als Nächstes dran. Aufwand und Häufigkeit zählen, wer an dem Tag weg ist, wird übersprungen.',
 	},
 	absence: {
 		title: 'Abwesenheiten',
@@ -257,7 +266,10 @@ export default {
 		reload: 'Putzplan erneut laden',
 		overdueOnly: 'Überfällig',
 		showAll: 'Alle anzeigen',
-		dayFree: 'An diesem Tag steht nichts an.',
+		nothingForMe: 'Heute nichts für dich',
+		nextForMe: 'Als Nächstes für dich',
+		noOwnChore: 'Dir ist gerade keine Aufgabe zugeteilt.',
+		dayFree: 'Für diesen Tag ist nichts eingetragen.',
 		addForDay: 'Aufgabe für diesen Tag',
 		following: 'Danach',
 		add: 'Putzaufgabe hinzufügen',
@@ -268,7 +280,7 @@ export default {
 		swapPost: '{name} bittet um Tausch: „{title}“. Übernehmen oder kurz absprechen?',
 		swapDuplicate: 'Für diese Aufgabe gibt es schon eine offene Tauschanfrage auf der Pinnwand.',
 		swapPosted: 'Tauschanfrage wurde auf der Pinnwand gepostet.',
-		takenOver: 'Du bist jetzt für die Aufgabe eingetragen.',
+		takenOver: '„{title}“ ist jetzt deine Aufgabe.',
 		assignedNotice: 'Zuständig: {assignee}.',
 		changesSaved: 'Änderungen gespeichert.',
 		storageBlocked:

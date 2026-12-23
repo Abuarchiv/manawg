@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { dueDayKey } from '@/features/chores/chore-due-date';
+import { type AbsenceInput, getAbsentMemberIds } from '@/features/chores/absence';
+import { dueDayKey, formDueAt } from '@/features/chores/chore-due-date';
 import {
 	type ChoreEditChanges,
 	type ChoreEditForm,
@@ -21,12 +22,13 @@ import { SheetForm } from '@/features/chores/components/SheetForm';
 interface EditFieldsProps {
 	chore: Chore;
 	members: ChoreMember[];
+	absences: AbsenceInput[];
 	pending: boolean;
 	error: string | null;
 	onSave: (base: Chore, changes: ChoreEditChanges) => Promise<ChoreEditResult>;
 }
 
-function EditFields({ chore, members, pending, error, onSave }: EditFieldsProps) {
+function EditFields({ chore, members, absences, pending, error, onSave }: EditFieldsProps) {
 	const t = useTranslations('chores.form');
 	// The version the form opened on: edits are diffed against it and saved on top of it, so a
 	// refresh that lands while the drawer is open cannot leak into the request. Only a version
@@ -71,6 +73,7 @@ function EditFields({ chore, members, pending, error, onSave }: EditFieldsProps)
 				values={values}
 				onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
 				members={members}
+				awayIds={getAbsentMemberIds(absences, formDueAt(values).getTime())}
 				due={{ label: t('due'), empty: t('noDate') }}
 				pending={pending}
 			/>

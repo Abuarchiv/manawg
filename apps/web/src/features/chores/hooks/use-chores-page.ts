@@ -6,7 +6,11 @@ import { countOwnDueChores } from '@/components/wg/own-due-chores';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
-import { getAbsentAssigneeChoreIds, getAbsentMemberIds } from '@/features/chores/absence';
+import {
+	type AbsenceInput,
+	getAbsentAssigneeChoreIds,
+	getAbsentMemberIds,
+} from '@/features/chores/absence';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { buildChoreFairness, predictNextAssigneeId } from '@/features/chores/chore-fairness';
 import {
@@ -28,6 +32,14 @@ import { useChoresData } from './use-chores-data';
 const SCROLL_DELAY_MS = 80;
 /** How long a deep-linked row stays highlighted. */
 const FLASH_MS = 2500;
+
+function withAbsences(chores: Chore[], absences: AbsenceInput[]): PlanChore[] {
+	const absentAssigneeChoreIds = getAbsentAssigneeChoreIds(chores, absences);
+	return chores.map((chore) => ({
+		...chore,
+		assigneeAbsent: absentAssigneeChoreIds.has(chore.id),
+	}));
+}
 
 /** The chore plan page: ties loading, creating, actions and absences together and derives the view. */
 export function useChoresPage() {
@@ -91,7 +103,7 @@ export function useChoresPage() {
 		absentMemberIds,
 	});
 	const absenceForm = useAbsenceFormState(identity.memberId);
-	const create = useChoreCreate(ctx, absenceForm, prefillTitle, fairness.suggestedAssignee);
+	const create = useChoreCreate(ctx, absenceForm, prefillTitle);
 	const absenceActions = useAbsences(ctx, absenceForm, create.queueEdit);
 	const choreActions = useChoreActions(ctx);
 
@@ -146,14 +158,21 @@ export function useChoresPage() {
 	}
 
 	const showSkeleton = initialLoading && items.length === 0;
-	const chores = useMemo<PlanChore[]>(() => {
-		const absentAssigneeChoreIds = getAbsentAssigneeChoreIds(items, absences);
-		return items.map((chore) => ({
-			...chore,
-			assigneeAbsent: absentAssigneeChoreIds.has(chore.id),
-		}));
-	}, [absences, items]);
-	const overdue = chores.filter((chore) => getChoreStatus(chore.nextDueAt).state === 'overdue');
+	const { finished } = choreActions;
+	const chores = useMemo(() => withAbsences(items, absences), [absences, items]);
+	// A chore that was just done stays in the lists as it was, until its row has gone.
+	const listed = useMemo(
+		() =>
+			withAbsences(
+				[
+					...items.filter((item) => !finished.has(item.id)),
+					...[...finished.values()].map(({ before }) => before),
+				],
+				absences,
+			),
+		[absences, finished, items],
+	);
+	const overdue = listed.filter((chore) => getChoreStatus(chore.nextDueAt).state === 'overdue');
 	// Once nothing is overdue anymore (e.g. after completing the last one) the full list returns.
 	const overdueFilter = {
 		active: overdueFilterActive && !showAllChores && overdue.length > 0,
@@ -206,7 +225,7 @@ export function useChoresPage() {
 		actions: choreActions,
 		choreAddPending: isPending(pendingKeys.CHORE_ADD),
 		choreBusy,
-		choreGroups: groupChoresForPlan(chores, identity.memberId),
+		choreGroups: groupChoresForPlan(listed, identity.memberId),
 		chores,
 		create,
 		fairness,
@@ -220,7 +239,6 @@ export function useChoresPage() {
 		monthCompletions: data.monthCompletions,
 		nextAssigneeByChoreId,
 		overdueFilter,
-		queuedCount: data.queuedCount,
 		refreshing: data.refreshing,
 		showSkeleton,
 		weeks: planWeeks(chores),

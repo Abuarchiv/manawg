@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreMember } from '@/features/chores/components/chore-types';
+import { cn } from '@/shared/lib/cn';
 
 /** Pick a person by face. `nobody` offers an empty choice at the end. */
 export function MemberPicker({
@@ -14,6 +15,7 @@ export function MemberPicker({
 	members,
 	value,
 	nobody,
+	away = [],
 	disabled,
 	onChange,
 }: {
@@ -23,27 +25,37 @@ export function MemberPicker({
 	members: ChoreMember[];
 	value: string;
 	nobody?: string;
+	/** Members who are not there on the day in question; they can still be picked. */
+	away?: string[];
 	disabled: boolean;
 	onChange: (memberId: string) => void;
 }) {
 	const t = useTranslations('chores.row');
 	const { identity } = useWg();
 	const revealed = useRef(false);
-	/** On a narrow phone the preselected face can stand outside the strip. */
+	/** The preselected face can stand outside the strip. Only the strip scrolls, never the form. */
 	const revealOnce = (node: HTMLInputElement | null) => {
-		if (!node || revealed.current) return;
+		const face = node?.closest('label');
+		const strip = face?.parentElement;
+		if (!face || !strip || revealed.current) return;
 		revealed.current = true;
-		node.closest('label')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		strip.scrollLeft = face.offsetLeft - (strip.clientWidth - face.clientWidth) / 2;
 	};
 	const options = nobody ? [...members, { id: '', name: nobody }] : members;
 	return (
 		<fieldset disabled={disabled} className="min-w-0 disabled:opacity-60">
 			<legend className="mb-2 text-body">{label}</legend>
-			<div className="-mx-5 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+			<div
+				className={cn(
+					'relative -mx-5 flex overflow-x-auto px-[clamp(0px,calc(50vw-160px),6px)] pb-1 [scrollbar-width:none]',
+					// Up to five faces share the width; more of them scroll and the last one is cut.
+					options.length <= 5 ? '*:min-w-14 *:flex-1' : 'gap-1 *:w-18 *:shrink-0',
+				)}
+			>
 				{options.map((member) => (
 					<label
 						key={member.id}
-						className="relative flex w-18 shrink-0 scroll-mx-5 cursor-pointer flex-col items-center gap-1 rounded-2xl py-1.5 has-focus-visible:ring-3 has-focus-visible:ring-ring has-focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"
+						className="relative flex cursor-pointer flex-col items-center gap-1 rounded-2xl py-1.5 has-focus-visible:ring-3 has-focus-visible:ring-ring has-focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"
 					>
 						<input
 							ref={value === member.id ? revealOnce : undefined}
@@ -56,7 +68,11 @@ export function MemberPicker({
 						/>
 						<span className="rounded-full p-0.5 ring-2 ring-transparent transition-shadow duration-200 peer-checked:ring-foreground">
 							{member.id ? (
-								<MemberAvatar name={member.name} size={52} />
+								<MemberAvatar
+									name={member.name}
+									size={52}
+									className={away.includes(member.id) ? 'opacity-45' : ''}
+								/>
 							) : (
 								<span
 									aria-hidden
@@ -66,13 +82,16 @@ export function MemberPicker({
 						</span>
 						<span
 							aria-hidden
-							className="absolute top-1 right-2 flex size-5.5 scale-0 items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-popover transition-transform duration-200 peer-checked:scale-100"
+							className="absolute top-1 left-[calc(50%+0.7rem)] flex size-5.5 scale-0 items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-popover transition-transform duration-200 peer-checked:scale-100"
 						>
 							<Check className="size-3" strokeWidth={4} />
 						</span>
 						<span className="w-full truncate text-center text-meta text-muted-foreground peer-checked:font-semibold peer-checked:text-foreground">
 							{member.id === identity.memberId ? t('you') : member.name}
 						</span>
+						{away.includes(member.id) && (
+							<span className="-mt-1 text-xs text-muted-foreground">{t('away')}</span>
+						)}
 					</label>
 				))}
 			</div>

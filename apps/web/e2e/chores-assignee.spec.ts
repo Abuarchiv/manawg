@@ -301,6 +301,39 @@ test.describe('chore next assignee', () => {
 		).toBeVisible();
 	});
 
+	test('taking over can be taken back', async ({ page }) => {
+		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
+		const flatmate: FixtureMember = {
+			id: '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55',
+			name: 'Mina',
+			color: null,
+			active: true,
+		};
+		const late = {
+			...chore('take-over-undo', flatmate.id),
+			nextDueAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+			updatedAt: '2026-10-01T09:00:00.000Z',
+		};
+		const saved = { ...late, updatedAt: '2026-10-01T10:00:00.000Z' };
+		const bodies: unknown[] = [];
+		await page.route(`**/api/wg/${SHARE_CODE}/chores/take-over-undo`, (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			bodies.push(route.request().postDataJSON());
+			return route.fulfill({ json: { chore: saved } });
+		});
+
+		await openChores(page, [viewer, flatmate], [late], []);
+		await page.getByRole('button', { name: `Übernehmen: ${late.title}` }).click();
+		await expect(page.getByText(`„${late.title}“ ist jetzt deine Aufgabe.`)).toBeVisible();
+		await page.getByRole('button', { name: 'Rückgängig' }).click();
+		await expect
+			.poll(() => bodies)
+			.toEqual([
+				{ assignedMemberId: CURRENT_MEMBER, expectedUpdatedAt: late.updatedAt },
+				{ assignedMemberId: flatmate.id, expectedUpdatedAt: saved.updatedAt },
+			]);
+	});
+
 	test('offers other members for an absence only to admins', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		const other: FixtureMember = { id: 'anna', name: 'Anna', color: null, active: true };

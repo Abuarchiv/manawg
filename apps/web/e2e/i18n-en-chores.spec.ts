@@ -136,9 +136,7 @@ test.describe('English cleaning rota', () => {
 					await expect(page.getByRole('heading', { name: heading, level: 2 })).toBeVisible();
 				}
 				await expect(page.locator('#chore-mine')).toContainText('You, weekly');
-				await expect(page.locator('#chore-late')).toContainText(
-					`Anna is away, since ${weekday(-3)}`,
-				);
+				await expect(page.locator('#chore-late')).toContainText(`Anna away, since ${weekday(-3)}`);
 				await expect(page.locator('#chore-soon')).toContainText(`Anna, ${weekday(3)}`);
 				await expect(
 					page.getByRole('button', { name: 'I’ll do it: Take out the rubbish' }),
@@ -175,7 +173,7 @@ test.describe('English cleaning rota', () => {
 					page.getByText('You can undo it right after.', { exact: false }),
 				).toBeVisible();
 				await expect(
-					page.getByRole('button', { name: 'Confirm catch-up: Water the plants' }),
+					page.getByRole('button', { name: 'Yes, done: Water the plants' }),
 				).toBeVisible();
 				await expectNoGermanChrome(page);
 				await page.getByRole('button', { name: 'Cancel' }).click();
@@ -312,7 +310,7 @@ test.describe('English cleaning rota', () => {
 		await page.getByRole('button', { name: 'More actions: Take out the rubbish' }).click();
 		await page.getByRole('menuitem', { name: 'Edit' }).click();
 		const form = page.getByRole('dialog', { name: 'Edit task' });
-		for (const label of ['Assigned to', 'Repeats', 'Due on', 'Next due date', 'Effort']) {
+		for (const label of ['Assigned to', 'Repeats', 'Due on', 'If done late', 'Effort']) {
 			await expect(form.getByText(label, { exact: true })).toBeVisible();
 		}
 		await form.getByLabel('Task', { exact: true }).fill('Take out the recycling');
@@ -329,9 +327,9 @@ test.describe('English cleaning rota', () => {
 			.getByRole('button')
 			.click();
 		const share = page.getByRole('dialog', { name: 'Who does what' });
-		await expect(share.getByText('A new task is best for you')).toBeVisible();
+		await expect(share.getByText('A new task is best for Anna')).toBeVisible();
 		await expect(share.getByText('Whoever has the least to do is up next.')).toBeVisible();
-		await expect(share.getByText('people who are away are skipped')).toBeVisible();
+		await expect(share.getByText('people who are away on the day are skipped')).toBeVisible();
 		await expectNoGermanChrome(page);
 	});
 
@@ -348,9 +346,18 @@ test.describe('English cleaning rota', () => {
 				},
 			},
 		});
-		await page.route(`**${BASE}/chores/mine/complete`, (route) =>
-			route.fulfill({ json: confirmed('mine', 'anna') }),
+		const plan = [
+			chore('mine', 'Clean the bathroom', 0, FIXTURE_WG.memberId),
+			chore('own-late', 'Water the plants', -2, FIXTURE_WG.memberId),
+		];
+		await page.route(`**${BASE}/chores`, (route) =>
+			route.fulfill({ json: { chores: plan, monthCompletions: {} } }),
 		);
+		await page.route(`**${BASE}/chores/mine/complete`, (route) => {
+			const answer = confirmed('mine', 'anna');
+			plan[0] = { ...chore('mine', 'Clean the bathroom', 7, 'anna'), ...answer.chore };
+			return route.fulfill({ json: answer });
+		});
 		await page.route(`**${BASE}/chores/own-late/complete`, (route) =>
 			route.fulfill({ json: confirmed('own-late', FIXTURE_WG.memberId) }),
 		);
@@ -358,15 +365,17 @@ test.describe('English cleaning rota', () => {
 		await dismissOnboarding(page);
 
 		await page.getByRole('button', { name: 'Mark as done: Clean the bathroom' }).click();
-		// One tap: no dialog, the toast names who is up next and offers an undo.
+		// One tap: no dialog, the row names who is up next and offers an undo.
 		await expect(page.getByRole('alertdialog')).toHaveCount(0);
-		await expect(page.getByText(/Clean the bathroom is done\. Anna is up next on /)).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+		await expect(page.locator('#chore-mine')).toContainText('Clean the bathroom is done');
+		await expect(page.locator('#chore-mine')).toContainText('Then Anna, ');
+		await expect(page.getByRole('button', { name: 'Undo: Clean the bathroom' })).toBeVisible();
 
 		await page.getByRole('button', { name: 'Done, catch up: Water the plants' }).click();
 		await expect(page.getByText('Anna is up next.', { exact: false })).toBeVisible();
-		await page.getByRole('button', { name: 'Confirm catch-up: Water the plants' }).click();
-		await expect(page.getByText(/Water the plants is done\. You are up next on /)).toBeVisible();
+		await page.getByRole('button', { name: 'Yes, done: Water the plants' }).click();
+		await expect(page.locator('#chore-own-late')).toContainText('Water the plants is done');
+		await expect(page.locator('#chore-own-late')).toContainText('Then you, ');
 		await expectNoGermanChrome(page);
 	});
 

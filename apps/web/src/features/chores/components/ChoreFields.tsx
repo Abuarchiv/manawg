@@ -9,6 +9,7 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
+import { titleFit } from '@/features/chores/components/ChoreFace';
 import {
 	CADENCE_PRESETS,
 	capitalised,
@@ -27,6 +28,10 @@ const EFFORTS = [
 	{ value: 2, key: 'medium' },
 	{ value: 3, key: 'heavy' },
 ] as const;
+
+/** A title starts loud and steps down as it gets longer; its longest word always fits the line. */
+const titleSize = (title: string) =>
+	`min(${title.length <= 18 ? 1.875 : title.length <= 40 ? 1.5 : title.length <= 75 ? 1.25 : 1.0625}rem,${titleFit(title, 90)})`;
 
 /** The native picker, dressed as the value of its row. */
 function RowSelect({
@@ -59,10 +64,12 @@ interface ChoreFieldsProps {
 	/** Makes the element ids unique when both forms are mounted. */
 	idPrefix: string;
 	titleId: string;
-	titleInputRef?: RefObject<HTMLInputElement | null>;
+	titleInputRef?: RefObject<HTMLTextAreaElement | null>;
 	values: ChoreEditForm;
 	onChange: (patch: Partial<ChoreEditForm>) => void;
 	members: ChoreMember[];
+	/** Members who are away on the due day. */
+	awayIds: string[];
 	due: { label: string; empty: string; min?: string };
 	pending: boolean;
 }
@@ -75,6 +82,7 @@ export function ChoreFields({
 	values,
 	onChange,
 	members,
+	awayIds,
 	due,
 	pending,
 }: ChoreFieldsProps) {
@@ -90,31 +98,50 @@ export function ChoreFields({
 		<>
 			<div
 				className={cn(
-					'flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 pt-5 pb-3 transition-colors duration-300 focus-within:ring-2 focus-within:ring-foreground/20',
+					'@container flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 pt-3 pb-3 transition-colors duration-300 focus-within:ring-2 focus-within:ring-foreground/20',
 					styles.loud,
 				)}
 				style={{ '--tone': thingTone(thing) } as CSSProperties}
 			>
-				<span className="flex h-38 items-end">
+				<span className="flex h-[124px] items-end">
 					<ThingPhoto
 						key={thing}
 						thing={thing}
-						box={162}
+						box={134}
 						className="thing-shadow motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:slide-in-from-bottom-4 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.5,0.5,1)]"
 					/>
 				</span>
-				<input
-					id={titleId}
-					ref={titleInputRef}
-					aria-label={t('task')}
-					value={values.title}
-					onChange={(event) => onChange({ title: event.target.value })}
-					maxLength={CHORE_TITLE_MAX}
-					placeholder={t('taskPlaceholder')}
-					disabled={pending}
-					enterKeyHint="done"
-					className="min-h-14 w-full min-w-0 bg-transparent text-center text-[min(1.875rem,7.2vw)]! font-extrabold tracking-[-0.03em] outline-none placeholder:text-current/70"
-				/>
+				{/* The invisible words behind the field give it its height, so a long title is never cut. */}
+				<label
+					htmlFor={titleId}
+					className="grid min-h-14 w-full cursor-text content-center text-center text-(length:--size) leading-[1.1] font-extrabold tracking-[-0.03em] *:col-start-1 *:row-start-1 *:py-[0.1em]"
+					style={{ '--size': titleSize(values.title || t('taskPlaceholder')) } as CSSProperties}
+				>
+					<span
+						aria-hidden
+						className="invisible overflow-hidden whitespace-pre-wrap [overflow-wrap:anywhere]"
+					>
+						{values.title || t('taskPlaceholder')}
+					</span>
+					<textarea
+						id={titleId}
+						ref={titleInputRef}
+						aria-label={t('task')}
+						rows={1}
+						value={values.title}
+						onChange={(event) => onChange({ title: event.target.value.replace(/\s*\n\s*/g, ' ') })}
+						onKeyDown={(event) => {
+							if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+							event.preventDefault();
+							event.currentTarget.blur();
+						}}
+						maxLength={CHORE_TITLE_MAX}
+						placeholder={t('taskPlaceholder')}
+						disabled={pending}
+						enterKeyHint="done"
+						className="w-full min-w-0 resize-none bg-transparent text-center text-[length:inherit]! outline-none [overflow-wrap:anywhere] placeholder:text-current/70"
+					/>
+				</label>
 			</div>
 			<MemberPicker
 				name={`${idPrefix}-assigned`}
@@ -122,6 +149,7 @@ export function ChoreFields({
 				members={members}
 				value={values.assigned}
 				nobody={t('nobody')}
+				away={awayIds}
 				disabled={pending}
 				onChange={(assigned) => onChange({ assigned })}
 			/>

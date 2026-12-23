@@ -17,7 +17,7 @@ export default {
 	},
 	week: {
 		label: 'Calendario',
-		day: '{day}, {open, plural, =0 {nada pendiente} one {# pendiente} other {# pendientes}}{done, plural, =0 {} one {, # hecha} other {, # hechas}}',
+		day: '{day}, {open, plural, =0 {nada pendiente} one {# pendiente} other {# pendientes}}{done, plural, =0 {} one {, # hecha} other {, # hechas}}{expected, plural, =0 {} one {, # prevista} other {, # previstas}}',
 		today: 'Hoy, {day}',
 		next: 'Próxima semana',
 		previous: 'Esta semana',
@@ -85,8 +85,7 @@ export default {
 		saveFailed: 'No se ha podido marcar la tarea como completada',
 		keyUnavailable:
 			'No se ha podido marcar la tarea como completada de forma fiable. Inténtalo de nuevo.',
-		queued:
-			'Marcada como completada sin conexión. La próxima fecha y la persona asignada se confirmarán tras sincronizar.',
+		queued: 'Completado: {title}. Se enviará en cuanto tengas conexión.',
 		queueBlocked:
 			'El almacenamiento sin conexión está bloqueado. Inténtalo más tarde, cuando tu navegador pueda volver a guardar.',
 		queueBlockedToast: 'No se ha podido marcar la tarea como completada sin conexión.',
@@ -113,11 +112,8 @@ export default {
 			'{upNext, select, self {La próxima vez te toca a ti. } named {La próxima vez le toca a {name}. } nobody {Nadie está disponible para la próxima ronda. } other {}}Podrás deshacerlo justo después.',
 		cancel: 'Cancelar',
 		saving: 'Guardando…',
-		confirm: { complete: 'Confirmar', catchUp: 'Confirmar recuperación' },
-		confirmAria: {
-			complete: 'Confirmar tarea completada: {title}',
-			catchUp: 'Confirmar recuperación: {title}',
-		},
+		confirm: 'Sí, hecho',
+		confirmAria: 'Sí, hecho: {title}',
 		notesLabel: 'Se da por completada si:',
 	},
 	row: {
@@ -125,7 +121,12 @@ export default {
 		unassigned: 'Nadie todavía',
 		assignedSr: 'Asignada a:',
 		assigneeAway: '{name} está ausente',
-		since: 'desde el {day}',
+		assigneeAwayShort: '{name}, fuera',
+		away: 'fuera',
+		free: 'Sin asignar',
+		freeSince: 'Sin asignar desde el\u00a0{day}',
+		since: 'desde el\u00a0{day}',
+		expected: 'Previsto, {cadence}',
 		done: 'Hecho',
 		doneBy: 'Hecho por {name}',
 		doneByYou: 'Hecho por ti',
@@ -140,6 +141,13 @@ export default {
 		removeTitle: '¿Eliminar “{title}”?',
 		removeBody: 'La tarea desaparece para todos. Esta acción no se puede deshacer.',
 		removeConfirm: 'Eliminar definitivamente',
+	},
+	finished: {
+		title: 'Hecho: {title}',
+		next: 'Luego {who, select, self {tú} other {{name}}}, {day}',
+		nextFree: '{day}, aún sin asignar',
+		unsent: 'Se enviará en cuanto tengas conexión',
+		undoAria: 'Deshacer: {title}',
 	},
 	sheet: {
 		assigned: 'Asignada a',
@@ -178,9 +186,9 @@ export default {
 		saving: 'Guardando…',
 	},
 	details: {
-		schedule: 'Próxima fecha',
-		floating: 'Desde que se hace',
-		fixed: 'Día fijo',
+		schedule: 'Si se hace tarde',
+		floating: 'Mover el día',
+		fixed: 'Mantener el día',
 		effort: 'Esfuerzo',
 		effortLevel: { light: 'Ligero', medium: 'Medio', heavy: 'Pesado' },
 		notes: '¿Qué incluye?',
@@ -188,12 +196,13 @@ export default {
 	},
 	fairness: {
 		title: 'Reparto',
+		openAria: 'Ver reparto: {list}',
 		doneIn: 'Hecho en {month}',
 		totalIn: '{count, plural, one {tarea hecha} other {tareas hechas}} en {month}',
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarea prevista} other {# tareas previstas}}}}',
 		bestFor: 'Una tarea nueva, mejor para {who, select, self {ti} other {{name}}}',
-		how: 'Le toca a quien menos tiene que hacer. Cuentan el esfuerzo y la frecuencia, y se omite a quien está ausente.',
+		how: 'Le toca a quien menos tiene que hacer. Cuentan el esfuerzo y la frecuencia, y se omite a quien está ausente ese día.',
 	},
 	absence: {
 		title: 'Ausencias',
@@ -259,7 +268,10 @@ export default {
 		reload: 'Recargar el plan de limpieza',
 		overdueOnly: 'Atrasadas',
 		showAll: 'Mostrar todas',
-		dayFree: 'No hay nada para este día.',
+		nothingForMe: 'Hoy nada para ti',
+		nextForMe: 'Lo próximo para ti',
+		noOwnChore: 'Ahora mismo no tienes ninguna tarea asignada.',
+		dayFree: 'No hay nada anotado para este día.',
 		addForDay: 'Añadir tarea para este día',
 		following: 'Después',
 		add: 'Añadir tarea de limpieza',
@@ -271,7 +283,7 @@ export default {
 			'{name} quiere hacer un cambio: “{title}”. ¿Alguien puede encargarse o lo hablamos un momento?',
 		swapDuplicate: 'Ya hay una solicitud de cambio abierta para esta tarea en el tablón.',
 		swapPosted: 'La solicitud de cambio se ha publicado en el tablón.',
-		takenOver: 'Ahora tienes asignada la tarea.',
+		takenOver: '“{title}” es ahora tu tarea.',
 		assignedNotice: 'Asignada a: {assignee}.',
 		changesSaved: 'Cambios guardados.',
 		storageBlocked:

@@ -21,7 +21,8 @@ export interface FaceProps {
 
 const PUSH =
 	'motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,2,0.5,1)]';
-const PRESS =
+/** A face gives way a little under the finger. */
+export const PRESS =
 	'outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
 
 /** Only for words no line can hold: elsewhere hyphens would split titles that wrap well. */
@@ -50,8 +51,9 @@ const WIDEST_EM = 7.9;
  */
 const POSTER_TITLE =
 	'text-[length:min(2.375rem,var(--fit))] @max-[14rem]:text-[length:min(2.375rem,calc(var(--fit)*1.55))] pb-[0.1em] leading-[0.98] font-extrabold tracking-[-0.045em]';
-const posterFit = (title: string) =>
-	`${(53 / Math.min(WIDEST_EM, Math.max(...title.split(/\s+/).map(wordWidth)))).toFixed(1)}cqw`;
+/** Font size at which the longest word of a title fills `share` percent of its container. */
+export const titleFit = (title: string, share: number) =>
+	`${(share / Math.min(WIDEST_EM, Math.max(1, ...title.split(/\s+/).map(wordWidth)))).toFixed(1)}cqw`;
 
 function FaceText({
 	chore,
@@ -68,7 +70,7 @@ function FaceText({
 					hyphenated(chore.title),
 					large ? POSTER_TITLE : 'line-clamp-2 text-body font-semibold',
 				)}
-				style={large ? ({ '--fit': posterFit(chore.title) } as CSSProperties) : undefined}
+				style={large ? ({ '--fit': titleFit(chore.title, 53) } as CSSProperties) : undefined}
 			>
 				{chore.title}
 			</span>
@@ -78,7 +80,14 @@ function FaceText({
 					large ? 'font-semibold' : 'text-muted-foreground',
 				)}
 			>
-				{person && <MemberAvatar name={person} size={large ? 28 : 22} />}
+				{person && (
+					<MemberAvatar
+						name={person}
+						size={large ? 28 : 22}
+						// The ground of the poster can have the colour of the face.
+						className={large ? 'ring-2 ring-white/80 dark:ring-white/25' : ''}
+					/>
+				)}
 				<span className="min-w-0 [overflow-wrap:break-word]">{children}</span>
 			</span>
 		</>
@@ -92,7 +101,7 @@ export function LineFace({
 	onOpen,
 	action,
 	...text
-}: FaceProps & { action: ReactNode }) {
+}: FaceProps & { action?: ReactNode }) {
 	return (
 		<>
 			<button
@@ -100,7 +109,7 @@ export function LineFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-19 min-w-[min(4.5rem+9ch,100%)] flex-1 items-center gap-3.5 rounded-xl text-left',
+					'flex min-h-19 min-w-[min(4.5rem+11ch,100%)] flex-1 items-center gap-3.5 rounded-xl text-left',
 					PRESS,
 				)}
 			>
@@ -114,9 +123,11 @@ export function LineFace({
 					<FaceText chore={chore} {...text} />
 				</span>
 			</button>
-			<span data-slot="item-actions" className="flex shrink-0 items-center py-2">
-				{action}
-			</span>
+			{action && (
+				<span data-slot="item-actions" className="flex shrink-0 items-center py-2">
+					{action}
+				</span>
+			)}
 		</>
 	);
 }
@@ -155,7 +166,7 @@ export function PosterFace({
 				{/* Safe centring: a wide thing runs off the right edge instead of under the title. */}
 				<span
 					aria-hidden
-					className="absolute top-1/2 -right-3 flex w-[42%] -translate-y-[46%] items-center justify-center-safe @max-[14rem]:hidden"
+					className="absolute top-1/2 -right-3 flex w-[42%] -translate-y-[46%] items-center justify-center-safe motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-300 @max-[14rem]:hidden"
 				>
 					<ThingPhoto
 						thing={thing}

@@ -63,6 +63,16 @@
 		stroke-dashoffset: -23;
 	}
 }
+/* What has just come up under the finger takes no tap that was meant for the row before it. */
+.settle {
+	animation: settle 0.7s;
+}
+@keyframes settle {
+	from,
+	to {
+		pointer-events: none;
+	}
+}
 /* A loud ground in the hue of the thing: bright by day, deep with light words by night. */
 .loud {
 	background: var(--tone);

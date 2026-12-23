@@ -90,7 +90,6 @@ export function useChoresData({
 		load,
 		updateChores: chores.commit,
 		updateAbsences: absences.commit,
-		queuedCount: chores.queuedCount,
 		refreshCount: chores.refreshCount,
 	};
 }

@@ -6,6 +6,9 @@ const chore = (id: string, nextDueAt: string, lastCompletedAt: string | null = n
 	id,
 	nextDueAt,
 	lastCompletedAt,
+	// Once, unless a test sets a rhythm.
+	intervalDays: 0,
+	recurrenceType: 'days' as const,
 });
 
 test('the calendar runs from Monday to Sunday over two weeks, across the year', () => {
@@ -36,6 +39,31 @@ test('a chore stands on its Berlin due day and on the day it was last done', () 
 		[
 			['2026-12-21', [], ['late-evening']],
 			['2026-12-24', ['late-evening'], []],
+		],
+	);
+});
+
+test('later rounds follow the rhythm, a late chore counts from today', () => {
+	const weekly = { intervalDays: 7 };
+	const weeks = planWeeks(
+		[
+			{ ...chore('weekly', '2026-12-22T12:00:00+01:00'), ...weekly },
+			{ ...chore('late-fixed', '2026-12-21T12:00:00+01:00'), ...weekly, scheduleMode: 'fixed' },
+			{ ...chore('every-3-days', '2026-12-24T12:00:00+01:00'), intervalDays: 3 },
+			chore('once', '2026-12-24T12:00:00+01:00'),
+		],
+		Date.parse('2026-12-23T12:00:00+01:00'),
+	);
+	assert.deepEqual(
+		weeks
+			.flat()
+			.filter((day) => day.expected.length > 0)
+			.map((day) => [day.key, day.expected.map((c) => c.id)]),
+		[
+			['2026-12-27', ['every-3-days']],
+			['2026-12-28', ['late-fixed']],
+			['2026-12-30', ['weekly', 'every-3-days']],
+			['2027-01-02', ['every-3-days']],
 		],
 	);
 });

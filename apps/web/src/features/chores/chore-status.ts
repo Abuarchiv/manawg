@@ -83,6 +83,20 @@ export function getChorePlanHealth(items: ChoreHealthInput[], now = Date.now()):
 	};
 }
 
+/** Nobody is on it: no assignee, one who is away, or a flatmate's day that already passed. */
+export function needsSomeone(
+	chore: { assignedMemberId: string | null; nextDueAt: string; assigneeAbsent?: boolean },
+	currentMemberId: string,
+	now = Date.now(),
+): boolean {
+	return (
+		chore.assignedMemberId !== currentMemberId &&
+		(!chore.assignedMemberId ||
+			Boolean(chore.assigneeAbsent) ||
+			getChoreStatus(chore.nextDueAt, now).state === 'overdue')
+	);
+}
+
 export type ChoreGroupKey = 'today' | 'overdue' | 'week' | 'later';
 
 const GROUP_KEYS: ChoreGroupKey[] = ['today', 'overdue', 'week', 'later'];

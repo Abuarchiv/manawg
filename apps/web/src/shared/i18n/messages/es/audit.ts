@@ -131,7 +131,6 @@ export default {
 		recurringCreated: 'Añadido a los gastos fijos: {description}',
 		recurringLabel: 'Gastos fijos',
 		absenceAway: '{self, select, yes {estás} other {está}} ausente',
-		absenceEntered: 'Ausencia añadida',
 	},
 	detail: {
 		kind: 'Tipo: {kind}',

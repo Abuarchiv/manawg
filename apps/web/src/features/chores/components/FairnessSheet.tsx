@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
@@ -21,7 +22,7 @@ interface MonthProps {
 const useMonth = () =>
 	formatDay(new Date().toISOString(), useLocale() as Locale, { month: 'long' });
 
-/** Everybody's face with what they did this month; a tap shows how tasks are shared out. */
+/** Everybody's face with what they did this month; a tap shows how chores are shared out. */
 export function MonthFaces({
 	members,
 	completions,
@@ -31,26 +32,40 @@ export function MonthFaces({
 	const t = useTranslations('chores.fairness');
 	const tRow = useTranslations('chores.row');
 	const month = useMonth();
+	const people = members.map((member) => ({
+		...member,
+		label: member.id === currentMemberId ? tRow('you') : member.name,
+		count: completions[member.id] ?? 0,
+	}));
 	return (
-		<section aria-labelledby="chores-month" className="flex min-w-0 flex-col gap-3">
-			<h2 id="chores-month">{t('doneIn', { month })}</h2>
-			<button
-				type="button"
-				aria-haspopup="dialog"
-				aria-describedby="chores-month"
-				onClick={onOpen}
-				className="-mx-5 flex overflow-x-auto px-3 pb-1 text-center outline-none [scrollbar-width:none] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
-			>
-				{members.map((member) => (
-					<span key={member.id} className="flex min-w-19 flex-1 flex-col items-center px-1">
+		<section aria-labelledby="chores-month" className="relative flex min-w-0 flex-col gap-3">
+			<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3">
+				<h2 id="chores-month" className="min-w-0">
+					{t('doneIn', { month })}
+				</h2>
+				{/* Its target covers the faces as well. */}
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-haspopup="dialog"
+					aria-label={t('openAria', {
+						list: people.map(({ label, count }) => `${label} ${count}`).join(', '),
+					})}
+					className="static -mr-3.5 ml-auto after:inset-0 after:size-full after:translate-0"
+					onClick={onOpen}
+				>
+					{t('title')}
+				</Button>
+			</div>
+			<div aria-hidden className="-mx-3 flex flex-wrap gap-y-3 text-center">
+				{people.map((member) => (
+					<span key={member.id} className="flex min-w-17 flex-1 flex-col items-center px-1">
 						<MemberAvatar name={member.name} size={60} />
-						<span className="mt-1.5 text-2xl font-extrabold">{completions[member.id] ?? 0}</span>
-						<span className="w-full truncate text-meta text-muted-foreground">
-							{member.id === currentMemberId ? tRow('you') : member.name}
-						</span>
+						<span className="mt-1.5 text-2xl font-extrabold">{member.count}</span>
+						<span className="w-full truncate text-meta text-muted-foreground">{member.label}</span>
 					</span>
 				))}
-			</button>
+			</div>
 		</section>
 	);
 }
@@ -60,17 +75,23 @@ export function FairnessSheet({
 	open,
 	onClose,
 	fairness,
+	suggested,
 	members,
 	completions,
 	currentMemberId,
-}: MonthProps & { open: boolean; onClose: () => void; fairness: ChoreFairness }) {
+}: MonthProps & {
+	open: boolean;
+	onClose: () => void;
+	fairness: ChoreFairness;
+	/** Whom the form for a new chore proposes. */
+	suggested: ChoreFairness['suggestedAssignee'];
+}) {
 	const t = useTranslations('chores.fairness');
 	const tRow = useTranslations('chores.row');
 	const month = useMonth();
 	const count = (id: string) => completions[id] ?? 0;
 	const total = members.reduce((sum, member) => sum + count(member.id), 0);
 	const most = Math.max(1, ...members.map((member) => count(member.id)));
-	const suggested = fairness.suggestedAssignee;
 	return (
 		<Drawer
 			open={open}

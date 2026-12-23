@@ -7,12 +7,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { OfflineQueueNotice } from '@/components/wg/OfflineQueueNotice';
 import { Stage, StageSheet } from '@/components/wg/Stage';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { berlinDayKey } from '@/core/utils/berlin-day';
-import { getChoreStatus } from '@/features/chores/chore-status';
 import { AbsenceSheet, AwayRow } from '@/features/chores/components/AbsenceSheet';
 import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
 import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
@@ -86,6 +84,9 @@ export default function ChoresPage() {
 				loading={plan.showSkeleton}
 				health={!plan.showSkeleton && chores.length > 0 ? plan.health : null}
 			/>
+			<output aria-live="polite" className="sr-only">
+				{actions.announcement}
+			</output>
 			{empty && !loadError ? (
 				<EmptyStage />
 			) : (
@@ -115,11 +116,6 @@ export default function ChoresPage() {
 					)}
 					{plan.actionNotice && (
 						<ActionNoticeBanner notice={{ tone: 'success', message: plan.actionNotice }} />
-					)}
-					{plan.queuedCount > 0 && (
-						<output aria-live="polite">
-							<OfflineQueueNotice queuedCount={plan.queuedCount} />
-						</output>
 					)}
 					{loadError && (
 						<LoadErrorBanner
@@ -207,7 +203,6 @@ export default function ChoresPage() {
 				<ChoreCompleteDialog
 					open
 					title={late.title}
-					action={getChoreStatus(late.nextDueAt).action}
 					busy={plan.choreBusy(late)}
 					error={actionError}
 					nextAssignee={plan.nextAssigneeByChoreId.get(late.id) ?? null}
@@ -220,6 +215,7 @@ export default function ChoresPage() {
 				chore={find(editId)}
 				onClose={() => setEditId(null)}
 				members={roster}
+				absences={plan.absences.items}
 				pending={editId ? plan.isPending(pendingKeys.edit(editId)) : false}
 				error={editId ? actionError : null}
 				onSave={async (base, changes) => {
@@ -238,6 +234,7 @@ export default function ChoresPage() {
 				open={fairnessOpen}
 				onClose={() => setFairnessOpen(false)}
 				fairness={plan.fairness}
+				suggested={create.suggestedAssignee}
 				members={members.filter(
 					(member) => member.active || (plan.monthCompletions[member.id] ?? 0) > 0,
 				)}
@@ -252,6 +249,7 @@ export default function ChoresPage() {
 				onChange={create.changeFields}
 				titleInputRef={create.titleInputRef}
 				members={roster}
+				awayIds={create.awayIds}
 				pending={plan.choreAddPending}
 				onSubmit={() => void create.add()}
 			>

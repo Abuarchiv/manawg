@@ -36,7 +36,8 @@ export function SheetForm({
 			noValidate
 			className="flex min-h-0 flex-col"
 		>
-			<div className="flex min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pt-1 pb-5">
+			{/* The fields run out softly above the button, so it shows that there is more. */}
+			<div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-5 pt-1 pb-6 mask-b-from-[calc(100%-1.5rem)]">
 				{children}
 			</div>
 			<DrawerFooter className="gap-3 px-[min(1.25rem,5vw)] pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">

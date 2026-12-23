@@ -213,7 +213,6 @@ export default {
 		recurringCreated: '{description} bei den Fixkosten eingetragen',
 		recurringLabel: 'Fixkosten',
 		absenceAway: '{self, select, yes {bist} other {ist}} abwesend',
-		absenceEntered: 'Abwesenheit eingetragen',
 	},
 	detail: {
 		kind: 'Typ: {kind}',

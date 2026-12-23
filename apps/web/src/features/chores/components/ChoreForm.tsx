@@ -19,6 +19,7 @@ export function ChoreForm({
 	onChange,
 	titleInputRef,
 	members,
+	awayIds,
 	pending,
 	onSubmit,
 	children,
@@ -28,8 +29,9 @@ export function ChoreForm({
 	error: string | null;
 	values: ChoreEditForm;
 	onChange: (patch: Partial<ChoreEditForm>) => void;
-	titleInputRef: RefObject<HTMLInputElement | null>;
+	titleInputRef: RefObject<HTMLTextAreaElement | null>;
 	members: ChoreMember[];
+	awayIds: string[];
 	pending: boolean;
 	onSubmit: () => void;
 	children?: ReactNode;
@@ -60,6 +62,7 @@ export function ChoreForm({
 						values={values}
 						onChange={onChange}
 						members={members}
+						awayIds={awayIds}
 						due={{
 							label: t('firstDue'),
 							empty: t('dueIn', { unit: values.recurrenceType, count: values.interval }),

@@ -5,7 +5,11 @@ import assert from 'node:assert/strict';
 import test, { describe } from 'node:test';
 import * as offlineClient from '../src/core/offline/offline-client';
 import { buildChoreFairness } from '../src/features/chores/chore-fairness';
-import { getChoreStatus, groupChoresForPlan } from '../src/features/chores/chore-status';
+import {
+	getChoreStatus,
+	groupChoresForPlan,
+	needsSomeone,
+} from '../src/features/chores/chore-status';
 
 describe('chore status', () => {
 	test('uses Berlin calendar days instead of rounding elapsed hours', () => {
@@ -121,4 +125,15 @@ test("a flatmate's overdue chore is listed as still open, not as upcoming", () =
 		groups.map((g) => g.key),
 		['overdue'],
 	);
+});
+
+test('a chore is offered to the others when nobody is on it', () => {
+	const now = Date.parse('2026-09-05T12:00:00+02:00');
+	const planned = { assignedMemberId: 'other', nextDueAt: '2026-09-06T12:00:00+02:00' };
+	const late = { ...planned, nextDueAt: '2026-09-04T12:00:00+02:00' };
+	assert.equal(needsSomeone(planned, 'me', now), false);
+	assert.equal(needsSomeone(late, 'me', now), true);
+	assert.equal(needsSomeone({ ...planned, assigneeAbsent: true }, 'me', now), true);
+	assert.equal(needsSomeone({ ...planned, assignedMemberId: null }, 'me', now), true);
+	assert.equal(needsSomeone({ ...late, assignedMemberId: 'me' }, 'me', now), false);
 });

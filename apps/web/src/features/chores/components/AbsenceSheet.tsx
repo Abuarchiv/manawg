@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { ThingPhoto, ThingTile } from '@/components/ui/thing';
+import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
@@ -248,7 +248,7 @@ function AbsenceBody({ absences, members, currentMemberId, isAdmin }: AbsenceShe
 					</ul>
 				) : (
 					<div className="flex flex-col items-center gap-2 py-4 text-center">
-						<ThingPhoto thing="travelbag" box={168} />
+						<ThingPhoto thing="suitcase" box={168} />
 						<p className="text-xl font-bold text-balance">{t('emptyTitle')}</p>
 					</div>
 				)}
@@ -275,7 +275,10 @@ export function AwayRow({ absences }: { absences: Absences }) {
 	const locale = useLocale() as Locale;
 	const [first, ...rest] = absences.items;
 	if (!first) return null;
-	const names = [...new Set(absences.items.map((absence) => absence.memberName))];
+	const range = formatShortDateRange(first.startDate, first.endDate, locale);
+	const others = [...new Set(rest.map((absence) => absence.memberName))].filter(
+		(name) => name !== first.memberName,
+	);
 	return (
 		<section aria-labelledby="chores-away" className="flex min-w-0 flex-col gap-1">
 			<h2 id="chores-away">{t('away')}</h2>
@@ -285,18 +288,18 @@ export function AwayRow({ absences }: { absences: Absences }) {
 				onClick={() => absences.setOpen(true)}
 				className="flex min-h-19 w-full min-w-0 items-center gap-3.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 			>
-				<ThingTile thing="travelbag" size={60} className="bg-sky" />
+				<MemberAvatar name={first.memberName} size={60} />
 				<span className="flex min-w-0 flex-1 flex-col gap-1">
 					<span className="text-body font-semibold [overflow-wrap:anywhere]">
 						{first.memberName}
 						{rest.length > 0 && t('more', { count: rest.length })}
 					</span>
-					<span className="text-meta text-muted-foreground">
-						{formatShortDateRange(first.startDate, first.endDate, locale)}
+					<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
+						{first.reason ? t('rangeReason', { range, reason: first.reason }) : range}
 					</span>
 				</span>
 				<span className="flex shrink-0 -space-x-2.5">
-					{names.slice(0, 3).map((name) => (
+					{others.slice(0, 3).map((name) => (
 						<MemberAvatar key={name} name={name} size={36} className="ring-2 ring-background" />
 					))}
 				</span>

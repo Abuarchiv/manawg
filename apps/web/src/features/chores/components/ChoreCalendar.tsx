@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -22,38 +22,59 @@ const NARROW_LEAF = 'px-[clamp(2px,calc(50vw-158px),6px)]';
 /** Two things lean against each other; a single one stands in the middle. */
 const PILE = ['-translate-x-1.5 -translate-y-1.5 -rotate-8', 'translate-x-1.5 rotate-6'];
 
+const ENTER =
+	'motion-safe:animate-in motion-safe:zoom-in-0 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.25,1.6,0.5,1)]';
+
 type NameOf = (chore: PlanChore) => string | null;
 
-function DayThings({ day }: { day: PlanDay<PlanChore> }) {
-	// What still waits has the place; a day that is through shows its things faded.
-	const done = day.due.length === 0;
-	const pile = (done ? day.done : day.due).slice(0, 2);
+/**
+ * What still waits has the place. A day that is through shows one thing with a check over its
+ * corner, a day the rhythm will reach a paler one.
+ */
+function DayThings({ day, active }: { day: PlanDay<PlanChore>; active: boolean }) {
+	const [state, chores, box] = day.due.length
+		? (['due', day.due.slice(0, 2), day.due.length > 1 ? 34 : 42] as const)
+		: day.done.length
+			? (['done', day.done.slice(-1), 36] as const)
+			: (['expected', day.expected.slice(0, 1), 30] as const);
+	const Mark = chores[0]?.unsent ? Clock : Check;
 	return (
-		<span className="relative flex h-10 w-full items-end justify-center">
-			{pile.map((chore, index) => (
+		<span className="relative flex h-[40px] w-full items-end justify-center">
+			{chores.map((chore, index) => (
 				<span
 					key={chore.id}
 					className={cn(
 						'absolute bottom-0 flex motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in motion-safe:duration-300',
-						done && 'opacity-40',
-						pile.length > 1 && PILE[index],
+						state === 'expected' && !active && 'opacity-50',
+						chores.length > 1 && PILE[index],
 					)}
 				>
 					<ThingPhoto
 						thing={choreThing(chore.title)}
-						box={pile.length > 1 ? 34 : 42}
+						box={box}
 						className="dark:drop-shadow-[0_0_3px_rgb(255_255_255/0.4)]"
 					/>
+					{state === 'done' && (
+						<span
+							className={cn(
+								'absolute -right-[8px] -bottom-[6px] flex size-[20px] items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-card dark:ring-accent',
+								active && 'bg-on-yellow text-yellow ring-yellow dark:ring-yellow',
+								ENTER,
+							)}
+						>
+							<Mark
+								className={chore.unsent ? 'size-[14px]' : 'size-[12px]'}
+								strokeWidth={chore.unsent ? 2.6 : 4}
+							/>
+						</span>
+					)}
 				</span>
 			))}
 		</span>
 	);
 }
 
-/**
- * What is left on the day: the face of the person for one chore, a number for more. The check
- * stands for the whole day, so it waits until nothing is open.
- */
+/** Whose turn it is: the face for one chore, a number for more. A day that is through shows who did it. */
 function DayMark({
 	day,
 	active,
@@ -64,34 +85,27 @@ function DayMark({
 	nameOf: NameOf;
 }) {
 	const [first, second] = day.due;
-	const name = first && !second && nameOf(first);
-	const enter =
-		'motion-safe:animate-in motion-safe:zoom-in-0 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.25,1.6,0.5,1)]';
+	const owner = first && !second && nameOf(first);
+	const names = first
+		? owner
+			? [owner]
+			: []
+		: [...new Set(day.done.map((chore) => chore.lastCompletedByName))].slice(0, 2);
 	return (
-		<span className="mt-1.5 flex h-5 items-center justify-center">
-			{name ? (
-				<MemberAvatar key={name} name={name} size={20} className={enter} />
-			) : first ? (
+		<span className="mt-1.5 flex h-5 items-center justify-center -space-x-1.5">
+			{first && !owner ? (
 				<span
 					className={cn(
 						'flex size-5 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background',
 						active && 'bg-on-yellow text-yellow',
-						enter,
+						ENTER,
 					)}
 				>
 					{day.due.length}
 				</span>
 			) : (
-				day.done.length > 0 && (
-					<span
-						className={cn(
-							'flex size-5 items-center justify-center rounded-full bg-yellow text-on-yellow',
-							active && 'bg-on-yellow text-yellow',
-							enter,
-						)}
-					>
-						<Check className="size-3" strokeWidth={4} />
-					</span>
+				names.map(
+					(name) => name && <MemberAvatar key={name} name={name} size={20} className={ENTER} />,
 				)
 			)}
 		</span>
@@ -141,6 +155,7 @@ function WeekDays({
 								day: today ? t('today', { day: label }) : label,
 								open: day.due.length,
 								done: day.done.length,
+								expected: day.expected.length,
 							})}
 							onClick={() => onSelect(day.key === selected ? null : day.key)}
 							className={cn(
@@ -161,7 +176,7 @@ function WeekDays({
 								{Number(day.key.slice(8))}
 							</span>
 							<span aria-hidden className="w-full">
-								<DayThings day={day} />
+								<DayThings day={day} active={active} />
 								<DayMark day={day} active={active} nameOf={nameOf} />
 							</span>
 						</button>

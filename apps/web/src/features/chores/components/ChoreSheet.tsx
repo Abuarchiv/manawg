@@ -3,7 +3,6 @@
 import {
 	CalendarDays,
 	ChartNoAxesColumnIncreasing,
-	Check,
 	Clock,
 	MoreHorizontal,
 	Pencil,
@@ -29,7 +28,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -37,11 +35,12 @@ import type { NextAssignee } from '@/features/chores/chore-completion';
 import { choreEffort } from '@/features/chores/chore-edit';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import { hyphenated } from '@/features/chores/components/ChoreFace';
-import { LATE_SPINNER } from '@/features/chores/components/ChoreRow';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
+import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { formatDay, shortDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
+import { undoButtonId } from '@/features/chores/hooks/use-finished-chores';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
@@ -55,7 +54,7 @@ const HALF = 'min-h-11 flex-1 px-[min(1.25rem,2vw)] @max-[18rem]:flex-auto';
 
 const EFFORT_KEYS = { 1: 'light', 2: 'medium', 3: 'heavy' } as const;
 
-export interface ChoreSheetActions {
+interface ChoreSheetActions {
 	onComplete: (chore: PlanChore) => void;
 	onTakeOver: (chore: PlanChore) => void;
 	onSwap: (chore: PlanChore) => void;
@@ -88,7 +87,7 @@ function Hero({ title, photo }: { title: string; photo: HTMLElement | null }) {
 	return (
 		<div
 			ref={fly}
-			className="relative flex h-[min(15rem,40dvh)] shrink-0 items-end justify-center"
+			className="relative flex h-[min(240px,40dvh)] shrink-0 items-end justify-center"
 			style={{ '--tone': thingTone(thing) } as CSSProperties}
 		>
 			<span aria-hidden className={cn('absolute inset-x-0 top-0 h-[84%]', styles.loud)} />
@@ -141,7 +140,8 @@ function SheetBody({
 	const effort = EFFORT_KEYS[choreEffort(chore) as keyof typeof EFFORT_KEYS] ?? 'light';
 	return (
 		<>
-			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+			{/* The lines run out softly above the buttons, so it shows that there is more. */}
+			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pb-3">
 				<Hero title={chore.title} photo={photo} />
 				<div className="flex flex-col gap-2 px-5 pt-3 text-center">
 					<DrawerTitle
@@ -286,6 +286,7 @@ function SheetBody({
 						'px-[min(1.5rem,5vw)]',
 						completed && 'bg-yellow text-on-yellow hover:bg-yellow',
 						!completing && 'aria-disabled:opacity-50',
+						completing && 'motion-safe:scale-[0.98]',
 					)}
 					onClick={() => {
 						if (busy) return;
@@ -293,15 +294,11 @@ function SheetBody({
 						actions.onComplete(chore);
 					}}
 				>
-					{completing && !completed ? (
-						<Spinner data-icon="inline-start" aria-hidden className={LATE_SPINNER} />
-					) : (
-						<Check
-							aria-hidden
-							strokeWidth={2.6}
-							className={cn('@max-[10rem]:hidden', completed && styles.drawn)}
-						/>
-					)}
+					<CompletionMark
+						completing={completing}
+						completed={completed}
+						className="@max-[10rem]:hidden"
+					/>
 					{t('complete')}
 				</Button>
 			</DrawerFooter>
@@ -321,7 +318,7 @@ export function ChoreSheet({
 	open: boolean;
 	onClose: () => void;
 	chore: PlanChore | undefined;
-	/** The row left its place after completing: focus goes to the page heading instead. */
+	/** The chore was done here: focus goes to the undo in its row, or to the page heading. */
 	gone: () => boolean;
 	children?: ReactNode;
 }) {
@@ -337,7 +334,11 @@ export function ChoreSheet({
 			}}
 		>
 			<DrawerContent
-				finalFocus={() => (gone() ? document.getElementById(CHORES_HEADING_ID) : true)}
+				finalFocus={() =>
+					!gone() ||
+					(document.getElementById(undoButtonId(shown?.id ?? '')) ??
+						document.getElementById(CHORES_HEADING_ID))
+				}
 			>
 				{shown && <SheetBody key={shown.id} chore={shown} {...body} />}
 				{children}

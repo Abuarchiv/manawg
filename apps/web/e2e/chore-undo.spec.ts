@@ -1,4 +1,4 @@
-// One-tap completion of a chore and the Undo toast, on the cleaning rota and on the start page.
+// One-tap completion of a chore and the undo in its row on the cleaning rota.
 
 import { expect, type Page, test } from '@playwright/test';
 import {
@@ -29,6 +29,8 @@ const row = {
 const next = {
 	...row,
 	nextDueAt: new Date(Date.now() + 7 * DAY_MS).toISOString(),
+	lastCompletedAt: new Date().toISOString(),
+	lastCompletedByName: FIXTURE_WG.memberName,
 	updatedAt: '2026-10-01T09:00:00.000Z',
 };
 
@@ -90,18 +92,18 @@ test.describe('chore completion with undo', () => {
 		const { undoBodies } = await openRota(page, 200);
 		const complete = page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' });
 		const today = page.getByRole('region', { name: 'Heute' }).locator(`#chore-${row.id}`);
-		const nextWeek = page.getByRole('region', { name: 'Nächste 7 Tage' });
 		await expect(today).toBeVisible();
 		await complete.click();
 
 		await expect(page.getByRole('alertdialog')).toHaveCount(0);
-		await expect(page.getByText(/Bad putzen erledigt\./)).toBeVisible();
-		await expect(nextWeek.locator(`#chore-${row.id}`)).toBeVisible();
-		await expect(today).toHaveCount(0);
+		// The row stays where it was, so nothing else moves up under the finger.
+		await expect(today).toContainText('Bad putzen erledigt');
+		await expect(today).toContainText('Dann du, ');
 
 		await page.getByRole('button', { name: 'Rückgängig' }).click();
 		await expect(page.getByText('Bad putzen ist wieder offen.')).toBeVisible();
 		await expect(today).toBeVisible();
+		await expect(complete).toBeVisible();
 		expect(undoBodies).toEqual([
 			{
 				completionId: '11111111-1111-4111-8111-111111111111',
@@ -123,12 +125,14 @@ test.describe('chore completion with undo', () => {
 		await expect(
 			page.getByText('Wurde schon geändert, Rückgängig nicht mehr möglich'),
 		).toBeVisible();
+		// After a while the finished row makes room for the next round.
 		await expect(
-			page.getByRole('region', { name: 'Nächste 7 Tage' }).locator(`#chore-${row.id}`),
-		).toBeVisible();
+			page.getByRole('region', { name: 'Als Nächstes für dich' }).locator(`#chore-${row.id}`),
+		).toBeVisible({ timeout: 12_000 });
+		await expect(page.getByRole('region', { name: 'Heute' })).toContainText('Von dir erledigt');
 	});
 
-	test('the Undo toast outlasts the default toast time', async ({ page }) => {
+	test('the undo outlasts the default toast time', async ({ page }) => {
 		await openRota(page, 200);
 		await page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' }).click();
 		const undo = page.getByRole('button', { name: 'Rückgängig' });

@@ -20,6 +20,8 @@ export interface Chore {
 	assignedMemberId: string | null;
 	lastCompletedAt: string | null;
 	lastCompletedByName: string | null;
+	/** Done on this device, still in the offline queue. */
+	unsent?: boolean;
 	openGapCountForAssignee: number;
 	/** Version of the chore as listed; an edit sends it back to detect a concurrent save. */
 	updatedAt?: string;
