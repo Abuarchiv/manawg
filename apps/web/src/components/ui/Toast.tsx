@@ -54,7 +54,8 @@ function subscribe(listener: () => void): () => void {
 // More than two stacked toasts cover the list and sit next to the FAB; the oldest non-error gives way.
 const MAX_TOASTS = 2;
 
-function addToast(message: string, variant: ToastVariant, action?: ToastAction): void {
+/** Returns a way to take the toast back, e.g. once its undo has nothing left to undo. */
+function addToast(message: string, variant: ToastVariant, action?: ToastAction): () => void {
 	const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 	// The same message again restarts one toast (new id = fresh timer) instead of stacking copies.
 	const rest = toasts.filter((t) => !(t.message === message && t.variant === variant));
@@ -66,6 +67,7 @@ function addToast(message: string, variant: ToastVariant, action?: ToastAction):
 		),
 	);
 	haptic(variant === 'error' ? 'heavy' : variant === 'success' ? 'medium' : 'light');
+	return () => removeToast(id);
 }
 
 function removeToast(id: string): void {
@@ -77,7 +79,8 @@ function removeToast(id: string): void {
 const toastApi = {
 	success: (message: string, options?: { action?: ToastAction }) =>
 		addToast(message, 'success', options?.action),
-	error: (message: string) => addToast(message, 'error'),
+	error: (message: string, options?: { action?: ToastAction }) =>
+		addToast(message, 'error', options?.action),
 	info: (message: string, options?: { action?: ToastAction }) =>
 		addToast(message, 'info', options?.action),
 };
@@ -175,7 +178,7 @@ function ToastItem({ toast }: { toast: Toast }) {
 				// With an action the message keeps a readable width; narrow screens move the buttons below it.
 				className={cn(
 					'min-w-[10ch] flex-1 wrap-break-word',
-					toast.action ? 'basis-[16ch]' : 'basis-[10ch]',
+					toast.action ? 'basis-[13ch]' : 'basis-[10ch]',
 				)}
 			>
 				{toast.message}

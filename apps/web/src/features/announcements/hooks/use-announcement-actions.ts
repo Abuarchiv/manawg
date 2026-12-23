@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { type MutableRefObject, useRef } from 'react';
 import { mutationError } from '@/core/http/error-codes';
 import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
@@ -46,6 +47,7 @@ export function useAnnouncementActions(
 		load,
 	} = ctx;
 	const render = useMessage();
+	const tShell = useTranslations('shell.ui');
 	const reactionIdempotencyKeysRef = useRef(new Map<string, { active: boolean; key: string }>());
 	const { updateItem, dropVanishedAnnouncement, captureFields } = announcementListEdits(
 		ctx,
@@ -113,19 +115,27 @@ export function useAnnouncementActions(
 		);
 	}
 
-	function toggleStatus(announcement: Announcement): void {
-		const pendingKey = `${announcement.id}:status`;
+	function setStatus(id: string, status: AnnouncementStatus, onSuccess?: () => void): void {
+		const pendingKey = `${id}:status`;
 		if (isPending(pendingKey)) return;
-		const rollback = captureFields(announcement.id, ['status', 'resolvedAt', 'resolvedByMemberId']);
-		updateItem(announcement.id, (item) => ({
+		const rollback = captureFields(id, ['status', 'resolvedAt', 'resolvedByMemberId']);
+		const resolved = status === 'resolved';
+		updateItem(id, (item) => ({
 			...item,
-			status: 'resolved',
-			resolvedAt: new Date().toISOString(),
-			resolvedByMemberId: identity.memberId,
+			status,
+			resolvedAt: resolved ? new Date().toISOString() : null,
+			resolvedByMemberId: resolved ? identity.memberId : null,
 		}));
+		void patchAnnouncement(id, { status }, pendingKey, rollback, onSuccess);
+	}
+
+	/** A resolved post is gone from the board, so the toast about it brings the way back. */
+	function resolve({ id }: Announcement): void {
 		// Success toast only after the server responds, otherwise it contradicts the rollback on errors.
-		void patchAnnouncement(announcement.id, { status: 'resolved' }, pendingKey, rollback, () =>
-			toast.success(render({ key: 'pinboard.notices.resolved' })),
+		setStatus(id, 'resolved', () =>
+			toast.success(render({ key: 'pinboard.notices.resolved' }), {
+				action: { label: tShell('undo'), onAction: () => setStatus(id, 'open') },
+			}),
 		);
 	}
 
@@ -252,7 +262,7 @@ export function useAnnouncementActions(
 
 	return {
 		togglePinned,
-		toggleStatus,
+		resolve,
 		editAnnouncement,
 		toggleReaction,
 		addComment: comments.addComment,

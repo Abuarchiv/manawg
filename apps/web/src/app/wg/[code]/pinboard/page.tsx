@@ -28,7 +28,6 @@ import { MyOpenAnnouncements } from '@/features/announcements/components/MyOpenA
 import { QueuedPost, useQueuedPosts } from '@/features/announcements/components/QueuedPost';
 import { useAnnouncementsPage } from '@/features/announcements/hooks/use-announcements-page';
 import { useMessage } from '@/shared/i18n/message';
-import { useUndoClose } from './_hooks/use-undo-close';
 
 /** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
 const POSTS_IN_VIEW = 3;
@@ -62,13 +61,14 @@ export default function PinboardPage(): React.ReactElement {
 		isPending,
 		stableDelete,
 		stableTogglePinned,
+		stableResolve,
 		stableEdit,
+		stableToggleReaction,
 		stableAddComment,
 		stableUpdateComment,
 		stableDeleteComment,
 		composer,
 	} = board;
-	const { toggleStatus, toggleReaction } = useUndoClose(board);
 	const queued = useQueuedPosts(wg.shareCode, identity.memberId);
 
 	const unknownAuthor = { name: tCommon('unknownPerson'), color: null };
@@ -112,9 +112,9 @@ export default function PinboardPage(): React.ReactElement {
 				).join()}
 				onDelete={stableDelete}
 				onTogglePinned={stableTogglePinned}
-				onToggleStatus={toggleStatus}
+				onResolve={stableResolve}
 				onEdit={stableEdit}
-				onToggleReaction={toggleReaction}
+				onToggleReaction={stableToggleReaction}
 				onAddComment={stableAddComment}
 				onUpdateComment={stableUpdateComment}
 				onDeleteComment={stableDeleteComment}

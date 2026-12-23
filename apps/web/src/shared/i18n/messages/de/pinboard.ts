@@ -211,7 +211,7 @@ export default {
 	notices: {
 		savedOffline: 'Offline gespeichert.',
 		published: 'Beitrag veröffentlicht.',
-		resolved: 'Als geklärt markiert.',
+		resolved: 'Beitrag geklärt',
 		archived: 'Abgehakt. Der Beitrag ist nicht mehr auf deiner Pinnwand.',
 		archivedLink: 'Dieser Beitrag ist geklärt oder abgehakt und steht nicht mehr auf der Pinnwand.',
 		deliveryFailed: 'Gespeichert. Nicht alle Push-Benachrichtigungen konnten versendet werden.',

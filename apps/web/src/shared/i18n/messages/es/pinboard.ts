@@ -212,7 +212,7 @@ export default {
 	notices: {
 		savedOffline: 'Guardado sin conexión.',
 		published: 'Publicación publicada.',
-		resolved: 'Marcada como resuelta.',
+		resolved: 'Asunto resuelto',
 		archived: 'Marcada como hecha. La publicación ya no está en tu tablón.',
 		archivedLink: 'Esta publicación está resuelta o marcada como hecha y ya no está en el tablón.',
 		deliveryFailed: 'Guardado. No se pudieron enviar todas las notificaciones push.',

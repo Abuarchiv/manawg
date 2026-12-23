@@ -62,7 +62,7 @@ interface AnnouncementActionsMenuProps {
 	statusPending: boolean;
 	onReact: (key: ReactionKey) => void;
 	onTogglePinned: () => void;
-	onToggleStatus: () => void;
+	onResolve: () => void;
 	onEdit: () => void;
 	onDelete: () => void;
 }
@@ -86,7 +86,7 @@ export function AnnouncementActionsMenu({
 	statusPending,
 	onReact,
 	onTogglePinned,
-	onToggleStatus,
+	onResolve,
 	onEdit,
 	onDelete,
 }: AnnouncementActionsMenuProps) {
@@ -135,7 +135,7 @@ export function AnnouncementActionsMenu({
 					)}
 					{canResolve && (
 						<DropdownMenuItem
-							onClick={onToggleStatus}
+							onClick={onResolve}
 							disabled={statusPending}
 							aria-label={t('card.resolveAria', { subject: actionSubject })}
 						>

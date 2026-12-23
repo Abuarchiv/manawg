@@ -48,7 +48,7 @@ interface AnnouncementCardProps {
 	pendingReactions: string;
 	onDelete: (announcement: Announcement) => Promise<Message | null>;
 	onTogglePinned: (announcement: Announcement) => void;
-	onToggleStatus: (announcement: Announcement) => void;
+	onResolve: (announcement: Announcement) => void;
 	onEdit: (
 		announcement: Announcement,
 		next: { content: string; kind: AnnouncementKind },
@@ -77,7 +77,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	pendingReactions,
 	onDelete,
 	onTogglePinned,
-	onToggleStatus,
+	onResolve,
 	onEdit,
 	onToggleReaction,
 	onAddComment,
@@ -163,7 +163,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	function resolve() {
 		if (statusPending) return;
 		mayLeaveRef.current = true;
-		onToggleStatus(announcement);
+		onResolve(announcement);
 	}
 
 	/** Swiping right does what the post asks for; the last step takes it off the board. */
@@ -234,7 +234,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				statusPending={statusPending}
 				onReact={react}
 				onTogglePinned={() => onTogglePinned(announcement)}
-				onToggleStatus={resolve}
+				onResolve={resolve}
 				onEdit={() => {
 					setEditCount((count) => count + 1);
 					setEditOpen(true);

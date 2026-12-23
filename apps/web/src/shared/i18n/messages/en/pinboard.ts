@@ -210,7 +210,7 @@ export default {
 	notices: {
 		savedOffline: 'Saved offline.',
 		published: 'Post published.',
-		resolved: 'Marked as resolved.',
+		resolved: 'Post resolved',
 		archived: 'Ticked off. The post is no longer on your noticeboard.',
 		archivedLink: 'This post is resolved or ticked off and is no longer on the noticeboard.',
 		deliveryFailed: 'Saved. Not all push notifications could be sent.',
