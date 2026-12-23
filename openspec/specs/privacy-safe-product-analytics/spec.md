@@ -20,7 +20,7 @@ The app SHALL capture successful WG creation and successful WG joining. Event pr
 - **THEN** no successful creation event is captured
 
 ### Requirement: Funnel events
-The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed`, `first_expense_created` and `first_shopping_item_added`, each once per occurrence. `invite_opened` also counts a dead link; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline; `first_shopping_item_added` follows the same rule for the shopping list. `signup_started` means the sign-up form was shown, counted once per page session without storing anything. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
+The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`, `first_expense_created` and `first_shopping_item_added`, each once per occurrence. `invite_opened` counts a page a person has seen, a dead link included; `invite_join_clicked` means a tap on a join button, signed in or not; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline; `first_shopping_item_added` follows the same rule for the shopping list. `signup_started` means the sign-up form was shown, counted once per page session without storing anything. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
 
 #### Scenario: Invite join is rejected
 - **WHEN** joining a WG through an invitation fails
@@ -29,6 +29,14 @@ The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `si
 #### Scenario: A dead invite link is opened
 - **WHEN** an invitation page opens on an invalid or expired link
 - **THEN** `invite_opened` is captured and `invite_join_failed` is not
+
+#### Scenario: A messenger fetches the link for its preview
+- **WHEN** a page is loaded by the link-preview agent of WhatsApp, Telegram, Slack or iMessage, or stays in the background
+- **THEN** `invite_opened` is not captured until a person looks at the page
+
+#### Scenario: A guest taps the join button
+- **WHEN** a visitor without a session taps the join button on the invitation page
+- **THEN** `invite_join_clicked` is captured before the sign-up page opens
 
 #### Scenario: Sign-in is confirmed by the server
 - **WHEN** `/auth/callback` establishes a session

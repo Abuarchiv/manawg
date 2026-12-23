@@ -75,6 +75,7 @@ const PRODUCT_EVENTS = [
 	'signup_confirmed',
 	'login_completed',
 	'invite_opened',
+	'invite_join_clicked',
 	'invite_join_failed',
 	'first_expense_created',
 	'first_shopping_item_added',
@@ -305,6 +306,7 @@ const captureCalls = [...onboarding.matchAll(/posthog\.capture\(([^)]*)\)/g)].ma
 assert.deepEqual(captureCalls, [
 	"'wg_created'",
 	"'invite_join_failed', { code }",
+	"'invite_join_clicked'",
 	"'invite_opened'",
 	"'wg_joined'",
 ]);

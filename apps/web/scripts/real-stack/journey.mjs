@@ -109,7 +109,7 @@ await wait(1200);
 note(
 	`B invite (logged out): ${(await b.p.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 160)}`,
 );
-await b.p.getByRole('link', { name: 'Konto erstellen' }).click();
+await b.p.getByRole('link', { name: 'WG beitreten' }).click();
 await wait(500);
 note(`B URL: ${b.p.url()}`);
 await b.p.getByLabel('Dein Name').fill(B.name);
@@ -124,7 +124,7 @@ else {
 	note(
 		`B join page: ${(await b.p.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 200)}`,
 	);
-	await b.p.getByRole('button', { name: 'Beitreten', exact: true }).click();
+	await b.p.getByRole('button', { name: /^Beitreten/ }).click();
 	await wait(2500);
 	note(`B after joining: ${b.p.url()}`);
 	if (!/\/wg\//.test(b.p.url())) bug(`B not in the WG after joining: ${b.p.url()}`);

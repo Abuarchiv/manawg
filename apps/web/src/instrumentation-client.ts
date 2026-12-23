@@ -68,6 +68,7 @@ const PRODUCT_EVENTS: readonly string[] = [
 	'signup_confirmed',
 	'login_completed',
 	'invite_opened',
+	'invite_join_clicked',
 	'invite_join_failed',
 	'first_expense_created',
 	'first_shopping_item_added',

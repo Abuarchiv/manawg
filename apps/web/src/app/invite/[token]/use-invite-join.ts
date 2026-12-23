@@ -54,6 +54,21 @@ function reportJoinFailure(code: string): void {
 	posthog.capture('invite_join_failed', { code });
 }
 
+/**
+ * Every tap on a join button, signed in or not. Together with `invite_opened` and `wg_joined` it
+ * shows where visitors stop.
+ */
+function reportJoinClick(): void {
+	posthog.capture('invite_join_clicked');
+}
+
+/**
+ * Messengers fetching a link for its preview card: WhatsApp, Telegram, Slack and iMessage, which
+ * names itself after the Facebook and Twitter crawlers. In-app browsers are people: they start
+ * with `Mozilla/` and carry other tokens (`Telegram-Android`, `FBAN`).
+ */
+const LINK_PREVIEW_BOT = /^WhatsApp\/|TelegramBot|Slackbot|facebookexternalhit|Facebot|Twitterbot/i;
+
 /** Moves focus to the name field so a screen reader lands on the marked field and its error. */
 function focusNameField(): void {
 	document.getElementById('join-name')?.focus();
@@ -83,13 +98,20 @@ export function useInviteJoin(token: string) {
 		}
 	}, [name, nameInvalid]);
 
-	// Once per page load, as soon as the invitation is shown or has failed to (a dead link counts as
-	// opened): never for the loading state, and not again when the lookup is retried.
+	// Once per page load, as soon as a person sees the invitation or that it failed (a dead link
+	// counts as opened): never for the loading state, a page still in the background or a preview
+	// bot, and not again when the lookup is retried.
 	const openedRef = useRef(false);
 	useEffect(() => {
-		if (phase.kind === 'loading' || openedRef.current) return;
-		openedRef.current = true;
-		posthog.capture('invite_opened');
+		if (phase.kind === 'loading' || LINK_PREVIEW_BOT.test(navigator.userAgent)) return;
+		const reportOpened = () => {
+			if (openedRef.current || document.visibilityState !== 'visible') return;
+			openedRef.current = true;
+			posthog.capture('invite_opened');
+		};
+		reportOpened();
+		document.addEventListener('visibilitychange', reportOpened);
+		return () => document.removeEventListener('visibilitychange', reportOpened);
 	}, [phase.kind]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `retryNonce` re-runs the lookup after a transient error.
@@ -149,6 +171,7 @@ export function useInviteJoin(token: string) {
 
 	async function join(): Promise<void> {
 		if (busyRef.current || phase.kind !== 'ready') return;
+		reportJoinClick();
 		const trimmed = name.trim();
 		if (trimmed.length === 0) {
 			invalidNameRef.current = name;
@@ -219,6 +242,7 @@ export function useInviteJoin(token: string) {
 		nameInvalid,
 		busy,
 		join,
+		reportJoinClick,
 		retry: () => setRetryNonce((n) => n + 1),
 		deadMessage: render(
 			phase.kind === 'dead' && phase.reason === 'invalid'

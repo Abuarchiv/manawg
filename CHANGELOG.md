@@ -29,6 +29,10 @@ settled.
 - The invite card on the home screen of a flat with one member leads with a large button that sends
   the invitation in one tap: the share sheet where the device has one, WhatsApp otherwise. Copying
   the link is always available right below. Nothing to do on a self-hosted instance.
+- Someone who opens an invitation link without being signed in sees who invited them to which flat,
+  one sentence about ManaWG and one large "Join the flat" button. It leads to the registration page
+  with Google and email, and from there back to the invitation. Nothing to do on a self-hosted
+  instance.
 
 ### Fixed
 

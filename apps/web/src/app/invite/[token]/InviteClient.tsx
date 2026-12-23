@@ -5,20 +5,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { startSocialLogin } from '@/app/login/start-flow';
 import { useAccountNamePrefill } from '@/app/use-account-name-prefill';
 import { BackButton } from '@/components/app/BackButton';
 import { ErrorBox } from '@/components/app/ErrorBox';
 import { TextField } from '@/components/app/TextField';
-import { useGoogleSignIn } from '@/components/auth/google-sign-in';
-import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons';
 import { EntryFrame } from '@/components/entry/EntryFrame';
 import { LegalLinks } from '@/components/entry/LegalLinks';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { FieldGroup, FieldSeparator } from '@/components/ui/field';
+import { FieldGroup } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { authPageHref } from '@/core/auth/auth-intent';
 import { copyText } from '@/core/utils/clipboard';
 import { invitePath } from '@/core/utils/invite-token';
 import { cn } from '@/shared/lib/cn';
@@ -65,9 +61,19 @@ export function InviteClient({ token }: { token: string }) {
 	const t = useTranslations('entry');
 	const ts = useTranslations('entry.start');
 	const router = useRouter();
-	const { phase, preview, name, setName, error, nameInvalid, busy, join, retry, deadMessage } =
-		useInviteJoin(token);
-	const googleSignIn = useGoogleSignIn();
+	const {
+		phase,
+		preview,
+		name,
+		setName,
+		error,
+		nameInvalid,
+		busy,
+		join,
+		reportJoinClick,
+		retry,
+		deadMessage,
+	} = useInviteJoin(token);
 	const nameLookedUp = useAccountNamePrefill(phase.kind === 'ready', setName);
 	// With the account name known, joining is one tap; the field only opens on request or on a name
 	// error. It waits for the name lookup, so it neither flashes open nor opens the keyboard early.
@@ -89,32 +95,25 @@ export function InviteClient({ token }: { token: string }) {
 			<EntryFrame
 				title={guestTitle}
 				headingId="invite-heading"
-				description={t('invite.signInBody')}
+				description={t('invite.guestReason')}
 				actions={
-					<>
-						<p className="text-xs text-muted-foreground">{t('invite.guestReason')}</p>
-						{preview && preview.memberCount >= 2 && (
-							<p className="text-xs font-medium text-foreground">
-								{t('invite.guestMembers', { count: preview.memberCount })}
-							</p>
-						)}
-					</>
+					preview &&
+					preview.memberCount >= 2 && (
+						<p className="text-xs font-medium text-foreground">
+							{t('invite.guestMembers', { count: preview.memberCount })}
+						</p>
+					)
 				}
 			>
 				<div className="flex flex-col gap-3">
-					{googleSignIn && (
-						<>
-							<SocialLoginButtons
-								variant="sign-up"
-								next={authPageHref('/login', `next=${next}`)}
-								onOAuthStart={startSocialLogin}
-							/>
-							<FieldSeparator>{ts('or')}</FieldSeparator>
-						</>
-					)}
-					<Link href={`/signup?next=${next}`} className={cn(buttonVariants(), 'w-full')}>
-						{t('invite.createAccount')}
+					<Link
+						href={`/signup?next=${next}`}
+						onClick={reportJoinClick}
+						className={cn(buttonVariants({ size: 'lg' }), 'min-h-12 w-full')}
+					>
+						{t('invite.joinFlat')}
 					</Link>
+					<p className="text-center text-xs text-muted-foreground">{t('invite.accountNext')}</p>
 					<Link
 						href={`/login?next=${next}`}
 						className="-my-3 inline-block self-center py-3 text-sm font-medium text-foreground underline underline-offset-4"
