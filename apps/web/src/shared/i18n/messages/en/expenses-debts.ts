@@ -15,20 +15,17 @@ export default {
 		moreDebts: 'More open payments',
 		openDebtsLoading: 'Loading open amounts',
 		recent: 'Recent reminders',
-		reload: 'Reload',
 		loadError: { reminders: 'Reminders could not be loaded' },
 		boundary: {
-			title: 'Reminders could not be loaded right now',
-			body: 'Something went wrong on the reminders page. Try again or go back to the flat overview.',
+			title: 'The reminders are not loading right now',
+			body: 'Try again in a moment.',
 		},
 	},
 	debtLine:
 		'{debtorSelf, select, yes {You owe} other {{debtor} owes}} {creditorSelf, select, yes {you} other {{creditor}}}',
-	age: {
-		days: 'open for {count, plural, one {# day} other {# days}}',
-		today: 'open since today',
-	},
+	age: { since: 'since {day}', today: 'since today' },
 	reason: {
+		title: '“{title}”',
 		direct: 'For {names}',
 		mixed: 'For {names}, set off against other expenses',
 		netted: 'Set off from all open expenses of the flat',
@@ -42,7 +39,8 @@ export default {
 		cooldownSr: 'Available again',
 		optedOut: 'Prefers no reminders',
 		about: 'Remind {debtor} about {amount}{creditorSelf, select, yes {} other { for {creditor}}}',
-		preview: 'What {debtor} gets',
+		preview: 'What {debtor} reads',
+		needsInternet: 'You need to be online for this.',
 		again: 'Reminded, possible again {when}',
 		sentTo: 'Reminder sent to {name}.',
 		sentPlain: 'Reminder sent.',
@@ -60,11 +58,6 @@ export default {
 	},
 	history: {
 		line: '{debtorSelf, select, yes {You} other {{debtor}}}{creditorSelf, select, yes {} other {, for {creditor}}}',
-		channel: {
-			push: 'by push',
-			inapp: 'in the app',
-			unknown: 'by unknown channel',
-		},
 	},
 	stage: {
 		youOwe: 'You owe {names}',

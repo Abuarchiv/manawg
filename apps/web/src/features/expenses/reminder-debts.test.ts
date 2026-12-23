@@ -32,6 +32,7 @@ test('a member whose debts and claims cancel out gets no row', () => {
 	assert.equal(row?.creditorId, 'anna');
 	assert.equal(row?.amountCents, 1000);
 	assert.equal(row && reminderReason(row, expenses).kind, 'netted');
+	assert.equal(row?.since, null);
 });
 
 test('the amount is what is left after setting off debts across the flat', () => {
@@ -43,6 +44,7 @@ test('the amount is what is left after setting off debts across the flat', () =>
 		currency: 'EUR',
 		amountCents: 1000,
 		oldestAge: 10,
+		since: '2026-09-01T10:00:00.000Z',
 	});
 	// Anna owes Carla 4,00: Ben now pays Anna 6,00 of the 10,00 he owes her directly.
 	const [netted] = reminderRows([rent, expense('bus', 'carla', 'anna', 400)], members, [], now);

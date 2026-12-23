@@ -202,7 +202,7 @@ test.describe('English cleaning rota', () => {
 			page.getByRole('heading', { name: 'The cleaning rota could not be loaded right now' }),
 		).toBeVisible();
 		await expect(page.getByText('Something went wrong in the cleaning rota.')).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 		await expectNoGermanChrome(page);
 	});
 

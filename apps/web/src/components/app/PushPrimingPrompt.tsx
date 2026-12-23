@@ -40,9 +40,12 @@ function rememberDismissed(): void {
  */
 export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: string }) {
 	const t = useTranslations('shell.pushPriming');
+	const tReasons = useTranslations('settings.notifications.reasons');
 	const [visible, setVisible] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [activationError, setActivationError] = useState<string | null>(null);
+	/** Refused in the browser: it does not ask again, so only its settings can change that. */
+	const [blocked, setBlocked] = useState(false);
 	const cardRef = useRef<HTMLDivElement>(null);
 	const toast = useToast();
 	const message = useMessage();
@@ -50,8 +53,8 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 	// The card sits at the page end: the error line makes it taller, so bring it fully back
 	// into view (above the bottom navigation, see scroll-mb on the card).
 	useEffect(() => {
-		if (activationError) cardRef.current?.scrollIntoView({ block: 'nearest' });
-	}, [activationError]);
+		if (activationError || blocked) cardRef.current?.scrollIntoView({ block: 'nearest' });
+	}, [activationError, blocked]);
 
 	useEffect(() => {
 		const supported = isPushSupported();
@@ -153,7 +156,11 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 			hideCard();
 			toast.success(t('enabled'));
 		} catch (err) {
-			setActivationError(message(formatPushActivationError(err)));
+			if (Notification.permission === 'denied') {
+				// The pressed button goes away; focus moves on to the one that stays.
+				cardRef.current?.querySelector<HTMLElement>('button:last-child')?.focus();
+				setBlocked(true);
+			} else setActivationError(message(formatPushActivationError(err)));
 		} finally {
 			setBusy(false);
 		}
@@ -184,17 +191,20 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 					{activationError}
 				</p>
 			)}
+			{blocked && <p className="-mt-3 text-body text-pretty">{tReasons('blocked')}</p>}
 			<div className="flex flex-wrap items-center gap-2">
-				<Button
-					type="button"
-					size="lg"
-					onClick={() => void enable()}
-					aria-disabled={busy}
-					className="flex-[3_1_auto] px-[16px] text-[min(1rem,7vw)] aria-disabled:opacity-60"
-				>
-					{busy && <Spinner data-icon="inline-start" aria-hidden />}
-					{t('enable')}
-				</Button>
+				{!blocked && (
+					<Button
+						type="button"
+						size="lg"
+						onClick={() => void enable()}
+						aria-disabled={busy}
+						className="flex-[3_1_auto] px-[16px] text-[min(1rem,7vw)] aria-disabled:opacity-60"
+					>
+						{busy && <Spinner data-icon="inline-start" aria-hidden />}
+						{t('enable')}
+					</Button>
+				)}
 				<Button
 					variant="ghost"
 					size="lg"

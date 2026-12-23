@@ -20,12 +20,15 @@ export function chartTone(index: number): string {
 	return CHART_TONES[index % CHART_TONES.length] ?? CHART_TONES[0];
 }
 
-/** A category keeps its colour in every month, whatever its place in the ring. */
+/**
+ * Colour of a category in the ring of a month: the hue of the ground behind its large picture
+ * (CATEGORY_GROUNDS), strong enough for a thin line on the white and on the dark canvas.
+ */
 export const CATEGORY_TONES: Record<ExpenseCategory, string> = {
-	groceries: CHART_TONES[1],
-	household: CHART_TONES[3],
-	housing: CHART_TONES[0],
-	leisure: CHART_TONES[2],
-	transport: CHART_TONES[5],
-	other: CHART_TONES[7],
+	groceries: 'text-[oklch(0.62_0.17_140)] dark:text-[oklch(0.8_0.17_138)]',
+	household: 'text-[oklch(0.58_0.19_290)] dark:text-[oklch(0.76_0.13_290)]',
+	housing: 'text-[oklch(0.6_0.15_250)] dark:text-[oklch(0.78_0.11_248)]',
+	leisure: 'text-[oklch(0.62_0.21_5)] dark:text-[oklch(0.77_0.14_2)]',
+	transport: 'text-[oklch(0.65_0.18_48)] dark:text-[oklch(0.8_0.14_60)]',
+	other: 'text-[oklch(0.66_0.14_88)] dark:text-[oklch(0.88_0.16_95)]',
 };

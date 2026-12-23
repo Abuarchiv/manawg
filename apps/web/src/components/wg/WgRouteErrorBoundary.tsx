@@ -1,13 +1,14 @@
 'use client';
 
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
+import { Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
+import { StagePhoto } from '@/components/entry/StagePhoto';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { ThingPhoto } from '@/components/ui/thing';
+import { Stage, StageSheet } from '@/components/wg/Stage';
 import { captureException } from '@/core/infra/capture-client';
 import { isChunkLoadError, reloadOnStaleChunk } from '@/core/infra/stale-chunk';
+import { cn } from '@/shared/lib/cn';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 
 interface WgRouteErrorBoundaryProps {
@@ -19,10 +20,6 @@ interface WgRouteErrorBoundaryProps {
 	title: string;
 	/** Supporting copy under the heading. */
 	body: string;
-	/** Target of the secondary button; defaults to the WG home of the current route. */
-	homeHref?: string;
-	/** Label of the secondary button. */
-	homeLabel?: string;
 }
 
 /**
@@ -38,12 +35,8 @@ export function WgRouteErrorBoundary({
 	boundary,
 	title,
 	body,
-	homeHref,
-	homeLabel,
 }: WgRouteErrorBoundaryProps) {
 	const t = useTranslations('shell.errorPage');
-	const params = useParams<{ code: string }>();
-	const code = params?.code ?? '';
 	const rootRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -60,52 +53,52 @@ export function WgRouteErrorBoundary({
 		<div
 			ref={rootRef}
 			tabIndex={-1}
-			className="flex w-full flex-col items-start gap-5 px-5 pt-4 pb-8 focus:outline-none"
-		>
-			<span
-				aria-hidden
-				className="flex size-34 items-center justify-center rounded-full bg-rose motion-safe:animate-in motion-safe:duration-300 motion-safe:zoom-in-90"
-			>
-				<ThingPhoto thing="router" box={116} />
-			</span>
-			<div className="flex w-full min-w-0 flex-col gap-1.5">
-				<h1 className="text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.03em] text-balance break-words hyphens-auto">
-					{title}
-				</h1>
-				<p className="text-body text-pretty text-muted-foreground">{body}</p>
-			</div>
-			{process.env.NODE_ENV === 'development' && (
-				// biome-ignore lint/a11y/useSemanticElements: <pre> must stay a preformatted block; role="region" names its scroll area.
-				<pre
-					// biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable error details must be focusable so keyboard users can scroll them.
-					tabIndex={0}
-					role="region"
-					aria-label={t('details')}
-					className="max-h-40 max-w-full overflow-auto rounded-xl bg-secondary px-4 py-3 text-xs"
-				>
-					{error.message}
-				</pre>
+			className={cn(
+				'min-h-[calc(100svh-env(safe-area-inset-top,0px)-var(--app-header-height,3.625rem)-var(--app-nav-height,5rem)-0.5rem)] focus:outline-none',
+				STAGE_COLUMN,
 			)}
-			<div className="flex w-full flex-col gap-2.5">
-				<Button
-					type="button"
-					size="lg"
-					onClick={() => (isChunkLoadError(error) ? window.location.reload() : retry())}
-				>
-					{t('tryAgain')}
-				</Button>
-				<Link
-					href={homeHref ?? `/wg/${code}`}
-					className={buttonVariants({ variant: 'secondary', size: 'lg' })}
-				>
-					{homeLabel ?? t('overview')}
-				</Link>
-				{SUPPORT_MAILTO && (
-					<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'ghost' })}>
-						{t('report')}
-					</a>
+		>
+			<Stage className="@container flex-1 gap-2 pt-3">
+				<Headline wide size={title}>
+					{title}
+				</Headline>
+				<div className="relative min-h-44 flex-1 [container-type:size]">
+					<StagePhoto
+						picture="entry/router"
+						className="bottom-[-3.5rem] left-1/2 -translate-x-1/2"
+						style={{ height: 'min(22rem, 100cqh + 3rem, 86cqw)' }}
+					/>
+				</div>
+			</Stage>
+			<StageSheet className="gap-5">
+				<p className="text-body text-pretty">{body}</p>
+				{process.env.NODE_ENV === 'development' && (
+					// biome-ignore lint/a11y/useSemanticElements: <pre> must stay a preformatted block; role="region" names its scroll area.
+					<pre
+						// biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable error details must be focusable so keyboard users can scroll them.
+						tabIndex={0}
+						role="region"
+						aria-label={t('details')}
+						className="max-h-40 max-w-full overflow-auto rounded-xl bg-secondary px-4 py-3 text-xs"
+					>
+						{error.message}
+					</pre>
 				)}
-			</div>
+				<div className="flex flex-col gap-1">
+					<Button
+						type="button"
+						size="lg"
+						onClick={() => (isChunkLoadError(error) ? window.location.reload() : retry())}
+					>
+						{t('reload')}
+					</Button>
+					{SUPPORT_MAILTO && (
+						<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'ghost' })}>
+							{t('report')}
+						</a>
+					)}
+				</div>
+			</StageSheet>
 		</div>
 	);
 }

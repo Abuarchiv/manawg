@@ -1,3 +1,4 @@
+import { MS_PER_DAY } from '@/core/utils/time';
 import { buildSettlementSummary } from './debt-reduction';
 import { computeOldestDebtAges, type DebtExpenseInput } from './debts';
 import type { ExpenseCategory } from './expense-categories';
@@ -14,6 +15,8 @@ export interface ReminderRow {
 	amountCents: number;
 	/** Of the oldest unsettled share between the two; 0 when there is none, or only from today. */
 	oldestAge: number;
+	/** When that share was spent; null when nothing between the two is unsettled. */
+	since: string | null;
 }
 
 /** The open payments of the flat, largest first. */
@@ -32,7 +35,21 @@ export function reminderRows(
 	}));
 	const ages = computeOldestDebtAges(debts, expenses, now, payments);
 	return debts
-		.map((debt, index) => ({ ...debt, oldestAge: ages[index] ?? 0 }))
+		.map((debt, index) => {
+			const oldestAge = ages[index] ?? 0;
+			const [since = null] = expenses
+				.filter(
+					({ occurredAt, paidByMemberId, currency, splits }) =>
+						paidByMemberId === debt.creditorId &&
+						currency === debt.currency &&
+						splits.some((split) => split.debtorMemberId === debt.debtorId && !split.settledAt) &&
+						// A payment may already cover older ones.
+						now.getTime() - Date.parse(occurredAt) < (oldestAge + 1) * MS_PER_DAY,
+				)
+				.map(({ occurredAt }) => occurredAt)
+				.sort();
+			return { ...debt, oldestAge, since };
+		})
 		.sort((a, b) => b.amountCents - a.amountCents);
 }
 

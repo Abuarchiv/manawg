@@ -8,7 +8,7 @@ interface WgErrorProps {
 	retry: () => void;
 }
 
-/** Boundary for failures of the WG layout itself, so the way out leads to the site root. */
+/** The start page of the flat failed; header and navigation around it still work. */
 export default function WgError({ error, retry }: WgErrorProps) {
 	const t = useTranslations('shell.errorPage');
 	return (
@@ -16,10 +16,8 @@ export default function WgError({ error, retry }: WgErrorProps) {
 			error={error}
 			retry={retry}
 			boundary="wg-code"
-			title={t('somethingWrong')}
+			title={t('wgTitle')}
 			body={t('wgBody')}
-			homeHref="/"
-			homeLabel={t('toHome')}
 		/>
 	);
 }

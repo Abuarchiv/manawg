@@ -1,4 +1,4 @@
-// English offline: the offline page and the offline queue in the data settings.
+// English offline: the offline page and the unsent entries in the data settings.
 // Why: These screens are the fallback when the connection fails; a German string here breaks the calm.
 
 import { expect, type Page, type Route, test } from '@playwright/test';
@@ -45,8 +45,7 @@ function queued(
 const NO_CONNECTION = {
 	attempts: 1,
 	lastAttemptAt: new Date().toISOString(),
-	lastError:
-		'Noch keine Verbindung: Die Aktion bleibt gespeichert und wird erneut versucht, sobald das Netz zurück ist.',
+	lastError: 'Keine Verbindung: Wird gesendet, sobald du wieder Internet hast.',
 	lastErrorMessage: {
 		key: 'common.errors.withSubject',
 		values: {
@@ -155,32 +154,22 @@ test.describe('offline page in English', () => {
 
 				await navigateToFeature(page, '/offline');
 				await expect(page).toHaveTitle('Offline — ManaWG');
-				await expect(page.getByRole('heading', { name: 'You are connected again.' })).toBeVisible({
+				await expect(page.getByRole('heading', { name: 'You are back online' })).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(page.getByRole('heading', { name: 'Queue', level: 2 })).toBeVisible();
-				await expect(page.getByText('6 actions waiting.')).toBeVisible();
-				await expect(page.getByText('Cleaning rota task', { exact: true })).toBeVisible();
-				await expect(page.getByText('Mop the hall')).toBeVisible();
-				await expect(page.getByText('Mark task as done')).toBeVisible();
-				await expect(page.getByText('Tick off Bread')).toBeVisible();
+				const list = page.getByRole('list', { name: 'Not sent yet' });
+				await expect(list.getByRole('listitem')).toHaveCount(6);
+				await expect(list.getByText('Mop the hall')).toBeVisible();
+				await expect(list.getByText('Tick off task')).toBeVisible();
+				await expect(list.getByText('Tick off Bread')).toBeVisible();
+				await expect(list.getByText('Shopping list, just now').first()).toBeVisible();
 				await expect(
-					page.getByText(
-						'No connection yet: The action stays saved and is tried again once you are back online.',
-					),
+					list.getByText('No connection: It will be sent once you are back online.'),
 				).toBeVisible();
-				await expect(
-					page.getByText(
-						'Needs a check. Cleaning rota task missing: The task no longer exists. Remove this offline action or add the task again.',
-					),
-				).toBeVisible();
-				await expect(page.getByText('+2 more actions in the queue.')).toBeVisible();
-				await expect(page.getByRole('link', { name: 'Check all actions' })).toBeVisible();
-				await expect(page.getByText('just now').first()).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Sync offline actions now' })).toBeVisible();
-				await expect(
-					page.getByRole('button', { name: 'Check again if you are online' }),
-				).toBeVisible();
+				await expect(list.getByText('The task is no longer in the cleaning rota.')).toBeVisible();
+				await expect(list.getByRole('button', { name: 'Discard Tick off task' })).toBeVisible();
+				await expect(page.getByRole('link', { name: 'Edit entries' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Send now' })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Back to Fixture flat' })).toBeVisible();
 				await expectEnglishPage(page, width);
 			});
@@ -198,21 +187,20 @@ test.describe('offline page in English', () => {
 		await mockMembership(page);
 		await seedState(page, []);
 		await navigateToFeature(page, '/offline');
-		await expect(page.getByRole('heading', { name: 'You are connected again.' })).toBeVisible({
+		await expect(page.getByRole('heading', { name: 'You are back online' })).toBeVisible({
 			timeout: 60_000,
 		});
-		await expect(page.getByText('No actions waiting.')).toBeVisible();
+		await expect(page.getByText('All your entries are sent.')).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Back to Fixture flat' })).toBeVisible();
 
 		await page.unroute('**/api/wg/mine');
 		await context.setOffline(true);
 		await page.evaluate(() => window.dispatchEvent(new Event('offline')));
-		await expect(page.getByRole('heading', { name: 'You are offline right now.' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
 		await expect(page.getByText('Once you are back online, you can carry on here.')).toBeVisible();
-		// WG pages are never cached: offline the way back is shown but locked.
-		await expect(page.getByRole('button', { name: 'Back to Fixture flat' })).toBeDisabled();
-		await expect(page.getByText('Your flat opens once you are back online.')).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Check again if you are online' })).toBeVisible();
+		// Pages of a flat are never cached, so offline there is no way into it.
+		await expect(page.getByRole('link', { name: 'Back to Fixture flat' })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Check again' })).toBeVisible();
 		await expectEnglishPage(page, 320);
 	});
 
@@ -227,11 +215,11 @@ test.describe('offline page in English', () => {
 		await mockMembership(page, 401);
 		await seedState(page, [queued('shopping.create', { name: 'Oat milk', quantity: null })]);
 		await navigateToFeature(page, '/offline');
+		await expect(page.getByRole('heading', { name: 'You are not signed in' })).toBeVisible({
+			timeout: 60_000,
+		});
 		await expect(
-			page.getByRole('heading', { name: 'Sign in to see your offline actions.' }),
-		).toBeVisible({ timeout: 60_000 });
-		await expect(
-			page.getByText('After you sign in, you will see your waiting actions.'),
+			page.getByText('After you sign in, you will see what has not been sent yet.'),
 		).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
 		await expectEnglishPage(page, 320);
@@ -239,19 +227,15 @@ test.describe('offline page in English', () => {
 		await page.unroute('**/api/wg/mine');
 		await page.route('**/api/wg/mine', (route) => route.abort());
 		await page.reload();
-		await expect(
-			page.getByRole('heading', { name: 'The server is unreachable right now.' }),
-		).toBeVisible({ timeout: 60_000 });
-		await expect(
-			page.getByText(
-				'The server is not responding right now. What you entered stays saved on this device.',
-			),
-		).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Server not reachable' })).toBeVisible({
+			timeout: 60_000,
+		});
+		await expect(page.getByText('What you entered stays saved on this device.')).toBeVisible();
 		await expect(page.getByText('Oat milk')).toBeVisible();
 		await expectEnglishPage(page, 320);
 	});
 
-	test('a manual sync reports its result and holds a rejected action for review', async ({
+	test('sending reports its result and keeps an entry the server refused', async ({
 		context,
 		page,
 		baseURL,
@@ -276,27 +260,21 @@ test.describe('offline page in English', () => {
 			queued('shopping.create', { name: 'Bread', quantity: null }),
 		]);
 		await navigateToFeature(page, '/offline');
-		await page.getByRole('button', { name: 'Sync offline actions now' }).click();
+		await page.getByRole('button', { name: 'Send now' }).click();
 
-		await expect(page.getByRole('status').filter({ hasText: /^1 action synced\./ })).toHaveText(
-			'1 action synced. 1 action is still waiting.',
-		);
-		await expect(
-			page.getByText(
-				'Needs a check. Shopping item missing: The item no longer exists. Remove this offline action or add the item again.',
-			),
-		).toBeVisible();
-		await expect(page.getByText('1 action waiting.').first()).toBeVisible();
+		await expect(page.getByRole('status').filter({ hasText: '1 entry sent.' })).toBeVisible();
+		await expect(page.getByText('This is no longer on the shopping list.')).toBeVisible();
+		await expect(page.getByRole('listitem')).toHaveCount(1);
 		await expectEnglishPage(page, 390);
 	});
 });
 
-test.describe('offline queue in the data settings in English', () => {
+test.describe('unsent entries in the data settings in English', () => {
 	skipUnlessFixtures();
 
 	for (const colorScheme of SCHEMES) {
 		for (const width of WIDTHS) {
-			test(`items, comparison and discard render English at ${width}px (${colorScheme})`, async ({
+			test(`reasons and discard render English at ${width}px (${colorScheme})`, async ({
 				context,
 				page,
 				baseURL,
@@ -307,20 +285,7 @@ test.describe('offline queue in the data settings in English', () => {
 				await page.setViewportSize({ width, height: 780 });
 				await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, (route) =>
 					route.request().method() === 'GET'
-						? route.fulfill({
-								json: {
-									items: [{ id: 'server-1', name: 'Oat milk', quantity: null, boughtAt: null }],
-								},
-							})
-						: route.abort(),
-				);
-				await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/recurring-expenses`, (route) =>
-					route.request().method() === 'GET'
-						? route.fulfill({
-								json: {
-									recurringExpenses: [{ id: 'rec-1', nextDueAt: '2026-12-05T08:00:00.000Z' }],
-								},
-							})
+						? route.fulfill({ json: { items: [] } })
 						: route.abort(),
 				);
 				await seedState(page, [
@@ -330,72 +295,35 @@ test.describe('offline queue in the data settings in English', () => {
 						{ content: 'Boiler repaired', kind: 'info', imageUrl: null },
 						SERVER_CHECK,
 					),
-					queued(
-						'recurring.advance',
-						{ recurringExpenseId: 'rec-1', expectedRecurringNextDueAt: '2026-11-05T08:00:00.000Z' },
-						{ createdAt: new Date(Date.now() - 8 * HOUR_MS).toISOString() },
-					),
 				]);
 
 				await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#data`);
 				await dismissOnboarding(page);
-				const section = page.getByRole('region', { name: 'Offline queue' });
+				const section = page.getByRole('region', { name: 'Not sent' });
 				await expect(section).toBeVisible({ timeout: 60_000 });
-				await expect(section.getByText('3 actions waiting.')).toBeVisible();
+				await expect(section.getByRole('listitem')).toHaveCount(2);
+				await expect(section.getByText('Shopping list, just now')).toBeVisible();
 				await expect(
-					section.getByRole('button', { name: 'Sync offline queue again' }),
+					section.getByText('The task is no longer in the cleaning rota.'),
 				).toBeVisible();
-				await expect(section.getByText('1×').first()).toBeVisible();
-				await expect(
-					section.getByText(
-						'Needs a check. Cleaning rota task missing: The task no longer exists. Remove this offline action or add the task again.',
-					),
-				).toBeVisible();
-				await expect(
-					section.getByText(
-						'Check fixed costs: Check whether the template has already been advanced.',
-					),
-				).toBeVisible();
-				await expect(
-					section.getByRole('link', { name: 'Check flat entry: Boiler repaired' }),
-				).toBeVisible();
+				await expect(section.getByRole('button', { name: 'Edit: Boiler repaired' })).toBeVisible();
+				await expect(section.getByRole('button', { name: 'Send now' })).toBeVisible();
 
-				await section.getByRole('button', { name: 'Compare with server: Oat milk' }).click();
-				await expect(
-					section.getByText(
-						'A similar shopping item already exists. It is open there. Check before sending whether this would be a duplicate.',
-					),
-				).toBeVisible();
-				await section
-					.getByRole('button', { name: 'Compare with server: Catch up on the missed due date' })
-					.click();
-				await expect(
-					section.getByText(
-						'The server template is now on 5 December 2026 instead of 5 November 2026. Check before sending whether the due date has already been recorded.',
-					),
-				).toBeVisible();
-				await expect(
-					section.getByRole('button', { name: 'Edit offline action: Oat milk' }),
-				).toBeVisible();
-
-				await section.getByRole('button', { name: 'Discard offline action: Oat milk' }).click();
-				const dialog = page.getByRole('alertdialog', { name: 'Discard offline action?' });
-				await expect(dialog).toBeVisible();
-				await expect(
-					dialog.getByText(
-						'“Oat milk” has not been sent yet and cannot be restored once discarded.',
-					),
-				).toBeVisible();
-				await expect(dialog.getByRole('button', { name: 'Keep' })).toBeVisible();
-				await expect(dialog.getByRole('button', { name: 'Discard' })).toBeVisible();
+				await section.getByRole('button', { name: 'Discard: Oat milk' }).click();
+				const dialog = page.getByRole('dialog', { name: 'Discard entry?' });
+				await expect(dialog.getByText('“Oat milk” was not sent and will be gone.')).toBeVisible();
+				await expectEnglishPage(page, width);
 				await dialog.getByRole('button', { name: 'Keep' }).click();
 				await expect(dialog).toBeHidden();
-				await expectEnglishPage(page, width);
+				await section.getByRole('button', { name: 'Discard: Oat milk' }).click();
+				await dialog.getByRole('button', { name: 'Discard' }).click();
+				await expect(section.getByText('Oat milk')).toHaveCount(0);
+				await expect(section.getByRole('listitem')).toHaveCount(1);
 			});
 		}
 	}
 
-	test('review states for attachments and expired actions render English', async ({
+	test('lost photos and expired entries say what happened and offer a way on', async ({
 		context,
 		page,
 		baseURL,
@@ -404,23 +332,20 @@ test.describe('offline queue in the data settings in English', () => {
 		await setEnglishLocale(context, baseURL ?? 'http://localhost:3101');
 		await page.setViewportSize({ width: 320, height: 780 });
 		await mockMembership(page);
+		let sentPhoto: unknown = 'not sent';
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/announcements`, (route) => {
+			if (route.request().method() !== 'POST') return route.fallback();
+			sentPhoto = route.request().postDataJSON().imageUrl ?? null;
+			return route.fulfill({ status: 201, json: {} });
+		});
 		await seedState(page, [
 			queued(
 				'announcement.create',
 				{ content: 'Missing photo', kind: 'info', imageUrl: 'https://example.test/a.jpg' },
 				{
-					lastError: 'Bild fehlt: Der lokale Anhang ist nicht mehr verfügbar.',
+					lastError: 'Das Foto ist nicht mehr auf diesem Gerät.',
 					lastErrorMessage: { key: 'offline.state.imageMissing' },
 					needsReview: 'imageMissing',
-				},
-			),
-			queued(
-				'announcement.create',
-				{ content: 'Removed photo', kind: 'info', imageUrl: 'https://example.test/b.jpg' },
-				{
-					lastError: 'Bild wurde entfernt: Entferne den Anhang.',
-					lastErrorMessage: { key: 'offline.state.imageRemoved' },
-					needsReview: 'imageRemoved',
 				},
 			),
 			queued(
@@ -432,29 +357,19 @@ test.describe('offline queue in the data settings in English', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#data`);
 		await dismissOnboarding(page);
-		const section = page.getByRole('region', { name: 'Offline queue' });
+		const section = page.getByRole('region', { name: 'Not sent' });
 		await expect(section).toBeVisible({ timeout: 60_000 });
-		await expect(section.getByText('3 actions waiting.')).toBeVisible();
+		await expect(section.getByText('The photo is no longer on this device.')).toBeVisible();
 		await expect(
-			section.getByText(
-				'Image missing. The local attachment is no longer available. Remove the attachment in the offline queue or choose the image again.',
-			),
+			section.getByText('The entry may already be saved, check in the flat.'),
 		).toBeVisible();
 		await expect(
-			section.getByText(
-				'Image removed. Remove the attachment in the offline queue or choose the image again.',
-			),
-		).toBeVisible();
-		await expect(
-			section.getByText(
-				'Needs a check. The safe retry window has passed. This action may already be saved and will not be sent again.',
-			),
-		).toBeVisible();
-
-		await section.getByRole('button', { name: /^Remove attachment: .*Missing photo/ }).click();
-		await expect(
-			section.getByText('Attachment removed. The offline action can sync again.'),
+			section.getByRole('link', { name: 'Old milk: have a look in the flat' }),
 		).toBeVisible();
 		await expectEnglishPage(page, 320);
+
+		await section.getByRole('button', { name: 'Missing photo: send without photo' }).click();
+		await expect(section.getByText('Missing photo')).toHaveCount(0);
+		expect(sentPhoto).toBeNull();
 	});
 });

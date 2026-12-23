@@ -12,7 +12,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { EntryFrame } from '@/components/entry/EntryFrame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
@@ -23,7 +23,6 @@ import {
 	subscribeVisibility,
 	useOnlineStatus,
 } from '@/core/hooks/use-online-status';
-import { cn } from '@/shared/lib/cn';
 import { useMembersPolling, useMembersRefresh } from './use-members-refresh';
 import { useMembershipLost } from './use-membership-lost';
 import { useOfflineAutoSync, useSyncOnFocusAndOnline } from './use-offline-auto-sync';
@@ -205,44 +204,49 @@ export function WgContextProvider({
 		);
 	}
 
-	const backToWgs = <ShellLink href="/login">{t('backToWgs')}</ShellLink>;
-
 	if (memberLoadError || retrying) {
 		return (
-			<ShellAlert
+			<EntryFrame
+				mainRef={focusOnMount}
 				title={t('notLoaded')}
 				description={online ? t('loadFailed') : t('offlineWaiting')}
+				photo="entry/router"
+				tall
 			>
 				<Button
 					type="button"
-					variant="outline"
 					size="lg"
-					className="mt-3 w-full aria-disabled:opacity-50"
+					className="aria-disabled:opacity-50"
 					aria-disabled={retrying}
 					onClick={() => void retryMemberLoad()}
 				>
 					{retrying && <Spinner data-icon="inline-start" aria-hidden />}
 					{retrying ? t('retrying') : t('retry')}
 				</Button>
-				{backToWgs}
-			</ShellAlert>
-		);
-	}
-
-	if (sessionEnded && !identity) {
-		const next = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
-		return (
-			<ShellAlert title={t('sessionEnded')} description={t('sessionEndedBody')}>
-				<ShellLink href={`/login?next=${next}`}>{t('signIn')}</ShellLink>
-			</ShellAlert>
+			</EntryFrame>
 		);
 	}
 
 	if (!identity) {
+		// Full loads: whatever this tab still holds of the flat goes with them.
+		const [state, href] = sessionEnded
+			? ([
+					'sessionEnded',
+					`/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`,
+				] as const)
+			: (['noAccess', '/login'] as const);
 		return (
-			<ShellAlert title={t('noAccess')} description={t('noAccessBody')}>
-				{backToWgs}
-			</ShellAlert>
+			<EntryFrame
+				mainRef={focusOnMount}
+				title={t(`${state}.title`)}
+				description={t(`${state}.body`)}
+				photo="keys"
+				tall
+			>
+				<a href={href} className={buttonVariants({ size: 'lg' })}>
+					{t(`${state}.action`)}
+				</a>
+			</EntryFrame>
 		);
 	}
 
@@ -256,41 +260,8 @@ export function WgContextProvider({
 	);
 }
 
-// No WG header or bottom nav around the shell alerts, so the status bar inset is theirs.
-const STANDALONE_MAIN =
-	'mx-auto max-w-md px-6 pb-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] focus:outline-none';
-
-/** Full-page alert shown instead of the app when the WG shell cannot render its content. */
-function ShellAlert({
-	title,
-	description,
-	children,
-}: {
-	title: string;
-	description: string;
-	children: ReactNode;
-}) {
-	return (
-		<main id="main" tabIndex={-1} className={STANDALONE_MAIN}>
-			<Alert variant="destructive">
-				<AlertTitle>{title}</AlertTitle>
-				<AlertDescription className="text-current">{description}</AlertDescription>
-				{children}
-			</Alert>
-		</main>
-	);
-}
-
-function ShellLink({ href, children }: { href: string; children: ReactNode }) {
-	return (
-		<a
-			href={href}
-			className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-3 w-full')}
-		>
-			{children}
-		</a>
-	);
-}
+/** The page is gone from under the reader, so the focus moves to what replaced it. */
+const focusOnMount = (main: HTMLElement | null) => main?.focus();
 
 export function useWg(): WgContextValue {
 	const ctx = useContext(WgContext);

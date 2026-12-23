@@ -2,14 +2,17 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { ThumbAction } from '@/components/wg/ThumbAction';
+import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import { formatEuroCents } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
 import { RemindButton } from '@/features/expenses/components/debts/RemindButton';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import { ReminderDebtRow } from '@/features/expenses/components/reminders/ReminderDebtRow';
 import {
 	REMINDER_HERO_ID,
@@ -19,16 +22,18 @@ import {
 import { ReminderHistory } from '@/features/expenses/components/reminders/ReminderHistory';
 import { reminderKey, useRemindersPage } from '@/features/expenses/hooks/use-reminders-page';
 import { type ReminderRow, reminderReason } from '@/features/expenses/reminder-debts';
+import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import type { Thing } from '@/shared/things';
 
 export default function RemindersPage() {
-	const locale = useLocale();
+	const locale = useLocale() as Locale;
 	const t = useTranslations('expenses-debts.page');
 	const tDebts = useTranslations('expenses-debts');
 	const tRemind = useTranslations('expenses-debts.remind');
 	const tPush = useTranslations('push.expenseReminder');
 	const message = useMessage();
+	const online = useOnlineStatus();
 	const {
 		wg,
 		identity,
@@ -71,6 +76,14 @@ export default function RemindersPage() {
 		return null;
 	}
 
+	const about = (row: ReminderRow) =>
+		tRemind('about', {
+			debtor: memberName(row.debtorId),
+			amount: amount(row),
+			creditorSelf: row.creditorId === identity.memberId ? 'yes' : 'no',
+			creditor: memberName(row.creditorId),
+		});
+
 	function reminderButton(row: ReminderRow, primary = false) {
 		const key = reminderKey(row);
 		const debtor = memberName(row.debtorId);
@@ -112,12 +125,7 @@ export default function RemindersPage() {
 							'min-h-13 text-base @max-[17rem]:px-2 @max-[17rem]:text-balance @max-[17rem]:[&_svg]:hidden'
 						: 'size-[44px]'
 				}
-				label={tRemind('about', {
-					debtor,
-					amount: amount(row),
-					creditorSelf: row.creditorId === identity.memberId ? 'yes' : 'no',
-					creditor: memberName(row.creditorId),
-				})}
+				label={about(row)}
 				debtorName={debtor}
 			/>
 		);
@@ -137,16 +145,13 @@ export default function RemindersPage() {
 			creditor: memberName(row.creditorId),
 		});
 
-	// The largest expense that no debt above it already shows: often all owe a part of the same one.
-	const shown = new Set<Thing>();
-	function pictures(row: ReminderRow, count: number): Thing[] {
+	/** What most of the debt is for comes first. */
+	const pictures = (row: ReminderRow, count: number): Thing[] => {
 		const things = reminderReason(row, expenses).items.map(({ description, category }) =>
 			expensePicture(description, category),
 		);
-		const picked = [...new Set(things)].filter((thing) => !shown.has(thing)).slice(0, count);
-		for (const thing of picked) shown.add(thing);
-		return picked.length > 0 ? picked : [things[0] ?? 'coins'];
-	}
+		return things.length > 0 ? [...new Set(things)].slice(0, count) : ['coins'];
+	};
 
 	function hero(row: ReminderRow) {
 		const creditor = memberName(row.creditorId);
@@ -167,16 +172,13 @@ export default function RemindersPage() {
 						? tRemind('preview', { debtor: memberName(row.debtorId) })
 						: blockedNote(row)
 				}
-				notification={
+				text={
 					sendable
-						? {
-								title: tPush('title'),
-								body: tPush(row.oldestAge >= 1 ? 'bodyAged' : 'body', {
-									creditor,
-									amount: amount(row),
-									days: row.oldestAge,
-								}),
-							}
+						? tPush(row.oldestAge >= 1 ? 'bodyAged' : 'body', {
+								creditor,
+								amount: amount(row),
+								days: row.oldestAge,
+							})
 						: null
 				}
 			/>
@@ -184,8 +186,15 @@ export default function RemindersPage() {
 	}
 
 	const otherRows = remindable.filter((row) => row !== primaryReminder);
-	const age = (row: ReminderRow) =>
-		row.oldestAge >= 1 ? tDebts('age.days', { count: row.oldestAge }) : tDebts('age.today');
+	const since = (row: ReminderRow) => {
+		if (!row.since) return null;
+		if (row.oldestAge < 1) return tDebts('age.today');
+		return tDebts('age.since', {
+			day: message(dayLabel(new Date(row.since), new Date(), locale, true)),
+		});
+	};
+	// Both lists belong together: one message, and trying again loads both.
+	const loadError = loadErrors.expenses ?? loadErrors.reminders;
 
 	return (
 		<div data-finance-content className="flex w-full min-w-0 flex-col gap-8 px-5 pt-1 pb-6">
@@ -193,12 +202,11 @@ export default function RemindersPage() {
 			<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
 				{t('loading')}
 			</output>
-			{loadErrors.expenses && (
+			{loadError && (
 				<LoadErrorBanner
-					message={loadErrors.expenses}
+					message={loadError}
 					onRetry={() => void load(true)}
 					busy={loading || refreshing}
-					retryLabel={t('reload')}
 				/>
 			)}
 			{loading ? (
@@ -234,8 +242,8 @@ export default function RemindersPage() {
 									debtor={memberName(row.debtorId)}
 									line={line(row)}
 									amount={amount(row)}
-									note={note ?? age(row)}
-									action={note || remindersLoadFailed ? undefined : reminderButton(row)}
+									note={note ?? since(row)}
+									action={note || remindersLoadFailed || !online ? undefined : reminderButton(row)}
 									reminded={reminded(row)}
 									onSelect={() => select(row)}
 								/>
@@ -244,17 +252,9 @@ export default function RemindersPage() {
 					</ul>
 				</section>
 			)}
-			{(loadErrors.reminders || (!loading && reminders.length > 0)) && (
+			{!loading && reminders.length > 0 && (
 				<section aria-labelledby="reminders-recent" className="flex flex-col gap-2">
 					<SectionHead id="reminders-recent">{t('recent')}</SectionHead>
-					{loadErrors.reminders && (
-						<LoadErrorBanner
-							message={loadErrors.reminders}
-							onRetry={() => void load(true)}
-							busy={loading || refreshing}
-							retryLabel={t('reload')}
-						/>
-					)}
 					<ReminderHistory
 						items={reminders}
 						memberName={memberName}
@@ -266,7 +266,18 @@ export default function RemindersPage() {
 				<ThumbAction bar>
 					{/* The toast above it already says what went wrong. */}
 					<div className="@container [&_[data-slot=alert]]:hidden">
-						{reminderButton(primaryReminder, true)}
+						{online ? (
+							reminderButton(primaryReminder, true)
+						) : (
+							<Button
+								type="button"
+								disabled
+								className="h-auto min-h-13 w-full flex-col gap-0 py-2 text-base whitespace-normal disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100"
+							>
+								{about(primaryReminder)}
+								<span className="text-meta font-medium">{tRemind('needsInternet')}</span>
+							</Button>
+						)}
 					</div>
 				</ThumbAction>
 			)}

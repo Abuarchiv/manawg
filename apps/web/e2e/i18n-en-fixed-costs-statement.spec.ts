@@ -133,10 +133,12 @@ test.describe('English fixed costs and statement', () => {
 				await expect(transfers).toContainText('After these payments everyone is settled up.');
 				await expect(page.getByRole('region', { name: 'Who paid' })).toContainText('Share €15.00');
 				await expect(page.getByRole('region', { name: 'All expenses' })).toContainText(
-					/Jonas, 14 Sept?/,
+					/14 Sept? by you/,
 				);
 				await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Previous month, Aug' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Next month, Oct' })).toBeVisible();
+				// Nothing was spent before September.
+				await expect(page.getByRole('button', { name: /^Previous month/ })).toHaveCount(0);
 
 				await expectNoGermanPageChrome(page);
 				await expectNoSidewaysScroll(page);

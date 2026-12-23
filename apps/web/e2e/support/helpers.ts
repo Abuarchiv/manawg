@@ -167,9 +167,7 @@ export async function navigateToFeature(page: Page, path: string): Promise<void>
  * state instead of the fixture member's WG.
  */
 export async function dismissOnboarding(page: Page): Promise<void> {
-	const accessDenied = page.getByRole('alert', {
-		name: 'Du bist in dieser WG nicht (mehr) Mitglied, z. B. weil du ausgezogen bist, entfernt wurdest oder die WG gelöscht wurde.',
-	});
+	const accessDenied = page.getByRole('heading', { name: 'Du bist nicht mehr in dieser WG' });
 	await expect(page.locator('[data-bottom-nav-item]').first().or(accessDenied)).toBeAttached();
 	await expect(accessDenied)
 		.toBeHidden({ timeout: 2_000 })

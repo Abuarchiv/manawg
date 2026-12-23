@@ -12,20 +12,17 @@ export default {
 		moreDebts: 'Weitere offene Zahlungen',
 		openDebtsLoading: 'Offene Schulden werden geladen',
 		recent: 'Letzte Erinnerungen',
-		reload: 'Erneut laden',
 		loadError: { reminders: 'Erinnerungen konnten nicht geladen werden' },
 		boundary: {
-			title: 'Erinnerungen konnten gerade nicht geladen werden',
-			body: 'Auf der Erinnerungs-Seite ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+			title: 'Die Erinnerungen laden gerade nicht',
+			body: 'Versuch es gleich noch mal.',
 		},
 	},
 	debtLine:
 		'{debtorSelf, select, yes {Du schuldest} other {{debtor} schuldet}} {creditorSelf, select, yes {dir} other {{creditor}}}',
-	age: {
-		days: 'seit {count, plural, one {# Tag} other {# Tagen}}',
-		today: 'seit heute',
-	},
+	age: { since: 'seit {day}', today: 'seit heute' },
 	reason: {
+		title: '„{title}“',
 		direct: 'Für {names}',
 		mixed: 'Für {names}, mit anderen Ausgaben verrechnet',
 		netted: 'Verrechnet aus allen offenen Ausgaben der WG',
@@ -39,7 +36,8 @@ export default {
 		cooldownSr: 'Wieder möglich',
 		optedOut: 'Mag keine Erinnerungen',
 		about: '{debtor} an {amount} {creditorSelf, select, yes {} other {für {creditor} }}erinnern',
-		preview: 'Das bekommt {debtor}',
+		preview: 'So liest es {debtor}',
+		needsInternet: 'Dafür brauchst du Internet.',
 		again: 'Erinnert, wieder möglich {when}',
 		sentTo: 'Erinnerung an {name} gesendet.',
 		sentPlain: 'Erinnerung gesendet.',
@@ -57,11 +55,6 @@ export default {
 	},
 	history: {
 		line: '{debtorSelf, select, yes {Du} other {{debtor}}}{creditorSelf, select, yes {} other {, für {creditor}}}',
-		channel: {
-			push: 'per Push',
-			inapp: 'in der App',
-			unknown: 'auf unbekanntem Weg',
-		},
 	},
 	stage: {
 		youOwe: 'Du schuldest {names}',

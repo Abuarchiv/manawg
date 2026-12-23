@@ -20,7 +20,7 @@ export function BackLink({ href, label }: BackLinkProps) {
 			aria-label={t('label', { label })}
 			className="glass flex size-[44px] shrink-0 items-center justify-center rounded-full"
 		>
-			<ChevronLeft aria-hidden className="size-6" />
+			<ChevronLeft aria-hidden className="size-[min(1.5rem,30px)]" />
 			<span className="sr-only">{t('label', { label })}</span>
 		</Link>
 	);

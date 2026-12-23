@@ -11,14 +11,7 @@ interface ReminderHistoryProps {
 	currentMemberId: string;
 }
 
-// The API stores internal channel codes.
-const CHANNELS = ['push', 'inapp'] as const;
-
-function channelKey(channel: string): (typeof CHANNELS)[number] | 'unknown' {
-	return CHANNELS.find((known) => known === channel) ?? 'unknown';
-}
-
-/** Reminders of the last weeks: who got one, for whose money, when, how and about how much. */
+/** Reminders of the last weeks: who got one, for whose money, when and about how much. */
 export function ReminderHistory({ items, memberName, currentMemberId }: ReminderHistoryProps) {
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts.history');
@@ -38,12 +31,13 @@ export function ReminderHistory({ items, memberName, currentMemberId }: Reminder
 									creditor: memberName(item.creditorMemberId),
 								})}
 							</span>
-							<span className="text-meta text-muted-foreground">
-								<time dateTime={item.sentAt} title={formatTimeFull(item.sentAt, locale)}>
-									{message(relativeTimeMessage(item.sentAt, Date.now(), locale))}
-								</time>
-								{`, ${t(`channel.${channelKey(item.channel)}`)}`}
-							</span>
+							<time
+								dateTime={item.sentAt}
+								title={formatTimeFull(item.sentAt, locale)}
+								className="text-meta text-muted-foreground"
+							>
+								{message(relativeTimeMessage(item.sentAt, Date.now(), locale))}
+							</time>
 						</span>
 						<span className="ml-auto text-body font-semibold whitespace-nowrap">
 							{formatEuroCents(item.amountCents, item.currency, { locale })}

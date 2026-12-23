@@ -86,7 +86,9 @@ export function ThumbAction({ children, bar = false }: { children: ReactNode; ba
 				className={cn(
 					'pointer-events-none fixed inset-x-0 z-40 mx-auto w-full max-w-[var(--app-nav-width)] [&>*]:pointer-events-auto',
 					bar
-						? 'bottom-[calc(var(--app-nav-height,5rem)+0.25rem)] px-4'
+						? // The page fades out from a little above the bar down to the tab capsule, so no line of
+							// text shows in the gap between the two.
+							"bottom-[calc(var(--app-nav-height,5rem)+0.25rem)] px-4 before:absolute before:inset-x-0 before:-top-4 before:-bottom-3 before:-z-1 before:bg-[linear-gradient(to_top,var(--background)_calc(100%-2rem),transparent)] before:content-['']"
 						: ['thumb-round flex justify-end', keyboardOpen && 'invisible'],
 				)}
 			>

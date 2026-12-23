@@ -40,16 +40,7 @@ export function ChatTopBarLink({ href, className }: ChatTopBarLinkProps) {
 		exactCount,
 	});
 	const statusText = status ? message(status) : '';
-	const badge =
-		count === undefined
-			? '!'
-			: `${unread.error ? '~' : ''}${
-					unread.data?.overflow || count > BADGE_MAX || (exactCount ?? 0) > BADGE_MAX
-						? `${BADGE_MAX}+`
-						: count
-				}`;
-	const showBadge =
-		count === undefined ? Boolean(unread.error) : count > 0 || Boolean(unread.error);
+	const many = unread.data?.overflow || (exactCount ?? count ?? 0) > BADGE_MAX;
 
 	function handleClick(): void {
 		if (!isActive) haptic('light');
@@ -70,13 +61,13 @@ export function ChatTopBarLink({ href, className }: ChatTopBarLinkProps) {
 				)
 			}
 		>
-			<MessageCircle className="size-5.5" aria-hidden />
-			{showBadge && (
+			<MessageCircle className="size-[min(1.375rem,28px)]" aria-hidden />
+			{count !== undefined && count > 0 && (
 				<Badge
 					aria-hidden
 					className="absolute top-0 -right-1.5 h-auto min-h-[min(1.375rem,26px)] min-w-[min(1.375rem,26px)] bg-[#17181a] px-[min(0.375rem,6px)] py-0.5 text-[length:min(0.75rem,14px)] leading-none font-bold text-white ring-2 ring-background dark:bg-yellow dark:text-on-yellow"
 				>
-					{badge}
+					{many ? `${BADGE_MAX}+` : count}
 				</Badge>
 			)}
 			<span className="sr-only" aria-live="polite" aria-atomic="true">

@@ -5,55 +5,47 @@ import failure from './offline-failure';
 export default {
 	failure,
 	state: {
-		reviewRequired:
-			'Requiere revisión. Puede que la primera versión ya esté guardada. La edición no se envió. Compara la entrada del piso y solo entonces descarta esta acción; vuelve a poner en cola los cambios que aún necesites.',
-		replayExpired:
-			'Requiere revisión. Ya pasó el plazo seguro para reintentar. Puede que esta acción ya esté guardada y no se enviará de nuevo. Compara la entrada del piso y solo entonces descarta esta acción; pon en cola únicamente los cambios que falten.',
-		invalidActionTime:
-			'Requiere revisión. La hora de esta acción no está clara. Puede que ya esté guardada y no se enviará de nuevo. Compara la entrada del piso y solo entonces descarta esta acción; pon en cola únicamente los cambios que falten.',
-		serverCheck: 'Requiere revisión. {title}: {detail}',
-		imageMissing:
-			'Falta la imagen. El archivo adjunto local ya no está disponible. Quita el adjunto en la cola sin conexión o elige la imagen otra vez.',
-		imageRemoved:
-			'Imagen eliminada. Quita el adjunto en la cola sin conexión o elige la imagen otra vez.',
-		recurringAdvance:
-			'La plantilla de gasto fijo no avanzó. El gasto se creó. La plantilla sigue en la cola para ponerse al día.',
-		reauth:
-			'Debes iniciar sesión de nuevo. Abre el piso otra vez o únete con un enlace de invitación actual.',
-		idempotency:
-			'No se pudo preparar la acción para un envío fiable. Sigue guardada y no se envía; inténtalo de nuevo más tarde.',
+		reviewRequired: 'Quizá la entrada ya está guardada, pero tu último cambio no.',
+		replayExpired: 'Quizá la entrada ya está guardada, míralo en el piso.',
+		invalidActionTime: 'Quizá la entrada ya está guardada, míralo en el piso.',
+		serverCheck: '{detail}',
+		imageMissing: 'La foto ya no está en este dispositivo.',
+		imageRemoved: 'La foto ya no existe.',
+		recurringAdvance: 'El gasto está guardado, la próxima fecha del gasto fijo todavía no.',
+		reauth: 'Inicia sesión y se enviará.',
+		idempotency: 'Todavía no ha funcionado, se volverá a intentar más tarde.',
 	},
 	copy: {
 		queueCount:
-			'{count, plural, =0 {No hay acciones sin conexión en espera.} one {# acción en espera.} other {# acciones en espera.}}',
-		synced: '{count, plural, one {# acción sincronizada.} other {# acciones sincronizadas.}}',
+			'{count, plural, =0 {Todo enviado.} one {# cambio en espera.} other {# cambios en espera.}}',
+		synced: '{count, plural, one {# cambio enviado.} other {# cambios enviados.}}',
 		remaining:
-			'{count, plural, one {# acción sigue en espera.} other {# acciones siguen en espera.}}',
+			'{count, plural, one {# cambio sigue en espera.} other {# cambios siguen en espera.}}',
 		syncedAndRemaining: '{synced} {remaining}',
 		syncedOffline: '{count, plural, one {# cambio enviado.} other {# cambios enviados.}}',
 		replayUnsupported:
-			'Este navegador no puede enviar la cola desde aquí. Abre la app por https en un navegador actual para que se puedan transferir las acciones.',
-		nothingLeft: 'Ya no hay acciones en espera.',
-		nothingSynced:
-			'Todavía no se ha sincronizado nada. Las acciones siguen guardadas de forma segura.',
-		syncNotStarted:
-			'No se pudo iniciar la sincronización. Comprueba tu conexión; las acciones siguen guardadas.',
+			'Este navegador no puede enviar nada desde aquí. Abre ManaWG por https en un navegador actual.',
+		nothingLeft: 'Todo enviado.',
+		nothingSynced: 'Todavía no se ha enviado nada, todo sigue guardado.',
+		syncNotStarted: 'No ha funcionado, todo sigue guardado.',
 	},
 	summary: {
 		verbatim: '{text}',
-		shopping: { title: 'Compras', fallback: 'Artículo nuevo', itemFallback: 'Artículo' },
-		shoppingUpdate: '{bought, select, yes {Marcar {name} como comprado} other {Reabrir {name}}}',
-		announcement: { title: 'Publicación del tablón', fallback: 'Publicación nueva' },
-		absence: { title: 'Ausente', detail: 'El plan de limpieza se salta a esta persona' },
-		chore: { title: 'Tarea del plan de limpieza', fallback: 'Tarea nueva' },
-		choreComplete: { title: 'Plan de limpieza', detail: 'Marcar tarea como hecha' },
-		expense: { title: 'Gasto', fallback: 'Gasto nuevo' },
-		expenseUpdate: { title: 'Actualizar gasto', fallback: 'Gasto' },
-		recurring: { title: 'Plantilla de gasto fijo', fallback: 'Plantilla nueva' },
-		recurringAdvance: {
-			title: 'Plantilla de gasto fijo',
-			detail: 'Recuperar el vencimiento omitido',
+		shopping: {
+			title: 'Lista de la compra',
+			fallback: 'Artículo nuevo',
+			itemFallback: 'Artículo',
 		},
+		shoppingUpdate:
+			'{bought, select, yes {Marcar {name}} other {Volver a poner {name} en la lista}}',
+		announcement: { title: 'Tablón', fallback: 'Publicación nueva' },
+		absence: { title: 'Plan de limpieza', detail: 'Ausencia' },
+		chore: { title: 'Plan de limpieza', fallback: 'Tarea nueva' },
+		choreComplete: { title: 'Plan de limpieza', detail: 'Marcar tarea' },
+		expense: { title: 'Gastos', fallback: 'Gasto nuevo' },
+		expenseUpdate: { title: 'Gasto modificado', fallback: 'Gasto' },
+		recurring: { title: 'Gastos fijos', fallback: 'Gasto fijo nuevo' },
+		recurringAdvance: { title: 'Gastos fijos', detail: 'Próxima fecha' },
 	},
 	risk: {
 		stale: {
@@ -114,110 +106,23 @@ export default {
 		advanceMoved:
 			'La plantilla del servidor está ahora en {server} en lugar de {expected}. Antes de enviar, comprueba si el vencimiento ya se registró.',
 	},
-	serverCheck: {
-		notFound: 'No se encontró en el servidor.',
-		shoppingDuplicate:
-			'Ya existe un artículo de compra parecido. Allí está {done, select, yes {hecho} other {pendiente}}. Antes de enviar, comprueba si sería un duplicado.',
-		shoppingFound:
-			'Se encontró la versión del servidor. Allí está {done, select, yes {hecho} other {pendiente}}. Antes de volver a enviar, comprueba si sigue siendo correcto.',
-		shoppingGone: 'El artículo de la compra ya no existe en el servidor.',
-		announcementDuplicate:
-			'Ya existe la misma publicación del tablón. Allí está {resolved, select, yes {resuelta} other {pendiente}}. Antes de enviar, comprueba si sería un duplicado.',
-		choreFound:
-			'Se encontró la versión del servidor. Antes de enviar, comprueba quién es responsable y la fecha de vencimiento.',
-		choreGone: 'La tarea ya no existe en el servidor.',
-		choreDuplicate:
-			'Ya existe la misma tarea de limpieza. Su intervalo allí es de cada {days, plural, one {día} other {# días}}. Antes de enviar, comprueba si sería un duplicado.',
-		absenceDuplicate: 'Ya existe la misma ausencia en el servidor.',
-		expenseDuplicate:
-			'Ya existe el mismo gasto con el mismo importe. Antes de enviar, comprueba si sería un duplicado.',
-		templateGone: 'Esta plantilla de gasto fijo ya no existe en el servidor.',
-	},
-	page: {
-		heading: 'Cola',
-		unauthenticated: 'Cuando inicies sesión, verás tus acciones en espera.',
-		queued:
-			'{count, plural, =0 {No hay acciones en espera.} one {# acción en espera.} other {# acciones en espera.}}',
-		wgQueued:
-			'{count, plural, =0 {No hay acciones en espera} one {# acción en espera} other {# acciones en espera}}',
-		queueLabel: 'Acciones sin conexión en espera',
-		hidden: '+{count, plural, one {# acción más} other {# acciones más}} en la cola.',
-		hiddenLink: 'Revisar todas las acciones',
-		age: {
-			unclear: 'Hora poco clara',
-			future: 'Hora en el futuro',
-			justNow: 'ahora mismo',
-			minutes: 'hace {count} min',
-			hours: 'hace {count} h',
-			days: 'hace {count, plural, one {# día} other {# días}}',
-		},
-		title: {
-			checking: 'Comprobando tu conexión…',
-			offline: 'Ahora mismo no tienes conexión.',
-			serverUnreachable: 'Ahora mismo no se puede acceder al servidor.',
-			unauthenticated: 'Inicia sesión para ver tus acciones sin conexión.',
-			online: 'Ya estás conectado de nuevo.',
-		},
-		description: {
-			checking: 'Un momento, estamos comprobando tu conexión y tu cuenta.',
-			browserOffline:
-				'Lo que has anotado está guardado en este dispositivo. Cuando vuelvas a tener conexión, podrás sincronizarlo.',
-			browserOfflineEmpty: 'Cuando vuelvas a tener conexión, podrás seguir aquí.',
-			serverUnreachable:
-				'El servidor no responde ahora mismo. Lo que has anotado sigue guardado en este dispositivo.',
-		},
-		recheckLabel: 'Comprobar de nuevo el estado sin conexión',
-		recheck: 'Comprobar de nuevo',
-		backTo: 'Volver a {name}',
-		signIn: 'Iniciar sesión',
-		syncingLabel: 'Sincronizando acciones sin conexión',
-		syncNowLabel: 'Sincronizar ahora las acciones sin conexión',
-		syncNow: 'Sincronizar ahora',
-		otherAccount: 'Aquí no se muestran las acciones de otra cuenta en este dispositivo.',
-		signInFirst: 'Inicia sesión antes de sincronizar las acciones sin conexión.',
-		noMatchingFlat: 'El piso de estas acciones no está en tu cuenta. Siguen guardadas.',
-		flats: {
-			title: 'Tus pisos',
-			openLater:
-				'{count, plural, one {Tu piso se abrirá cuando vuelvas a tener conexión.} other {Tus pisos se abrirán cuando vuelvas a tener conexión.}}',
-			codeMissing:
-				'Tu piso no está guardado en este dispositivo. Inicia sesión y ábrelo desde tu lista.',
-			noneRemembered: 'Todavía no hay ningún piso guardado en este dispositivo.',
-			signIn: 'Ir al inicio de sesión',
-		},
-	},
 	queue: {
-		title: 'Cola sin conexión',
-		retry: 'Reintentar',
-		syncingLabel: 'Sincronizando la cola sin conexión',
-		retryLabel: 'Volver a sincronizar la cola sin conexión',
-		storageBlockedDiscard:
-			'El almacenamiento sin conexión está bloqueado. No se pudo descartar la acción.',
-		storageBlockedAttachment:
-			'El almacenamiento sin conexión está bloqueado. No se pudo quitar el adjunto.',
-		storageBlockedDraft:
-			'El almacenamiento sin conexión está bloqueado. No se pudo abrir el borrador para editarlo.',
-		attachmentRemoved: 'Adjunto quitado. La acción sin conexión ya puede sincronizarse.',
-		draftExists:
-			'Ya existe otro borrador sin guardar de un formulario para esta sección. Abre el formulario, guárdalo o descártalo y luego edita la entrada en la cola.',
-		compareFailed:
-			'No se pudo cargar la comparación con el servidor. Inténtalo de nuevo antes de enviar esta acción.',
-		compareReady:
-			'Comparación con el servidor lista. Edita el borrador si el contenido o el reparto han cambiado.',
-		discardTitle: '¿Descartar la acción sin conexión?',
-		discardBody: '“{summary}” todavía no se ha enviado y no se puede recuperar una vez descartada.',
-		keep: 'Conservar',
-		discard: 'Descartar',
-		attempts: '{count}×',
-		inspect: 'Revisar entrada del piso',
-		inspectLabel: 'Revisar entrada del piso: {action}',
-		compare: 'Comparar con el servidor',
-		comparing: 'Comparando…',
-		compareLabel: 'Comparar con el servidor: {action}',
+		title: 'No enviado',
+		waiting: 'Se enviará cuando vuelvas a tener conexión.',
+		meta: '{place}, {time}',
+		send: 'Enviar ahora',
 		edit: 'Editar',
-		editLabel: 'Editar acción sin conexión: {action}',
-		removeAttachment: 'Quitar adjunto',
-		removeAttachmentLabel: 'Quitar adjunto: {action}',
-		discardLabel: 'Descartar acción sin conexión: {action}',
+		editLabel: 'Editar: {name}',
+		look: 'Ver',
+		lookLabel: '{name}: ver en el piso',
+		withoutPhoto: 'Enviar sin foto',
+		withoutPhotoLabel: '{name}: enviar sin foto',
+		discard: 'Descartar',
+		discardLabel: 'Descartar: {name}',
+		discardTitle: '¿Descartar la entrada?',
+		discardBody: '“{name}” no se ha enviado y se perderá.',
+		keep: 'Conservar',
+		draftExists: 'En el formulario hay algo sin terminar. Guárdalo o descártalo primero.',
+		storageBlocked: 'Tu navegador no permite guardar ahora mismo.',
 	},
 } satisfies Catalog<typeof de>;

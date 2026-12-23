@@ -66,7 +66,23 @@ test.describe('month navigation announcement', () => {
 	test('statement title is a live region that follows the previous button', async ({ page }) => {
 		await setupMember(page);
 		await page.route(`**${API}/expenses*`, (route) =>
-			route.fulfill({ json: { expenses: [], payments: [] } }),
+			route.fulfill({
+				json: {
+					expenses: [
+						{
+							id: 'expense-august',
+							paidByMemberId: FIXTURE_WG.memberId,
+							amountCents: 1000,
+							currency: 'EUR',
+							description: 'Groceries',
+							category: 'groceries',
+							occurredAt: '2026-08-14T10:00:00.000Z',
+							splits: [{ debtorMemberId: FIXTURE_WG.memberId, amountCents: 1000, settledAt: null }],
+						},
+					],
+					payments: [],
+				},
+			}),
 		);
 		await navigateToFeature(page, `${PAGE}/statement?month=2026-09`);
 

@@ -268,51 +268,46 @@ test.describe('settings offline queue responsive', () => {
 		payload: { name: 'Milch', quantity: '1L' },
 	};
 
-	test('manual review explains the uncertain result and opens the WG list', async ({ page }) => {
+	test('an entry that may be stored already leads to the flat, not to an edit', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 320, height: 844 });
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#data`);
 		await expect(page.getByRole('heading', { name: 'Datenexport' })).toBeVisible();
-		const section = page.getByRole('region', { name: 'Offline-Warteschlange' });
+		const section = page.getByRole('region', { name: 'Nicht gesendet' });
 		// Nothing is waiting, so there is nothing to read about.
 		await expect(section).toHaveCount(0);
-		const warning =
-			'Server prüfen: Die erste Version kann bereits gespeichert sein. Die Bearbeitung wurde nicht gesendet. Vergleiche den WG-Eintrag und verwirf diese Aktion erst danach; lege benötigte Änderungen neu an.';
-		await page.evaluate(
-			({ action, warningText }) => {
-				localStorage.setItem(
-					'manawg:offline-actions',
-					JSON.stringify([
-						{
-							...action,
-							id: `announcement:${action.shareCode}:manual-review`,
-							type: 'announcement.create',
-							lastError: warningText,
-							payload: { content: 'Geänderter Beitrag', kind: 'info', imageUrl: null },
-						},
-					]),
-				);
-				window.dispatchEvent(new Event('manawg:offline-queue'));
-			},
-			{ action: queuedAction, warningText: warning },
-		);
-		const alert = section.getByRole('alert').filter({ hasText: warning });
-		await expect(alert).toBeVisible();
-		await expect(alert).toContainText(warning);
-		const size = await alert.evaluate((element) => ({
-			client: element.clientHeight,
-			scroll: element.scrollHeight,
-		}));
-		expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
+		await page.evaluate((action) => {
+			localStorage.setItem(
+				'manawg:offline-actions',
+				JSON.stringify([
+					{
+						...action,
+						id: `announcement:${action.shareCode}:manual-review`,
+						type: 'announcement.create',
+						lastError: 'Vielleicht schon gespeichert.',
+						lastErrorMessage: { key: 'offline.state.reviewRequired' },
+						needsReview: 'server',
+						payload: { content: 'Geänderter Beitrag', kind: 'info', imageUrl: null },
+					},
+				]),
+			);
+			window.dispatchEvent(new Event('manawg:offline-queue'));
+		}, queuedAction);
 		await expect(
-			section.getByRole('button', { name: 'Offline-Warteschlange erneut synchronisieren' }),
+			section.getByText(
+				'Der Eintrag ist vielleicht schon gespeichert, deine letzte Änderung aber nicht.',
+			),
+		).toBeVisible();
+		await expect(section.getByRole('button', { name: 'Jetzt senden' })).toHaveCount(0);
+		await expect(
+			section.getByRole('button', { name: 'Geänderter Beitrag: bearbeiten' }),
 		).toHaveCount(0);
-		await expect(section.getByRole('button', { name: /Server prüfen:/ })).toHaveCount(0);
-		await expect(section.getByRole('button', { name: /Offline-Aktion bearbeiten:/ })).toHaveCount(
-			0,
-		);
-		await expect(section.getByRole('button', { name: /Offline-Aktion verwerfen:/ })).toBeVisible();
-		await section.getByRole('link', { name: /WG-Eintrag prüfen:/ }).click();
+		await expect(
+			section.getByRole('button', { name: 'Geänderter Beitrag: verwerfen' }),
+		).toBeVisible();
+		await section.getByRole('link', { name: 'Geänderter Beitrag: in der WG nachsehen' }).click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${FIXTURE_WG.shareCode}/pinboard$`));
 	});
 
@@ -344,27 +339,14 @@ test.describe('settings offline queue responsive', () => {
 					expect(await html.evaluate((element) => getComputedStyle(element).fontSize)).toBe('32px');
 				}
 
-				const section = page.getByRole('region', { name: 'Offline-Warteschlange' });
-				const retry = section.getByRole('button', {
-					name: 'Offline-Warteschlange erneut synchronisieren',
-				});
+				const section = page.getByRole('region', { name: 'Nicht gesendet' });
+				const retry = section.getByRole('button', { name: 'Jetzt senden' });
 				await expect(retry).toBeEnabled();
-				const bounds = await retry.locator('xpath=..').evaluate((row) => {
-					const status = row.querySelector('p');
-					const button = row.querySelector('button');
-					if (!status || !button) throw new Error('Retry row is missing status or button');
-					return {
-						statusLeft: status.getBoundingClientRect().left,
-						statusRight: status.getBoundingClientRect().right,
-						buttonLeft: button.getBoundingClientRect().left,
-						buttonRight: button.getBoundingClientRect().right,
-					};
-				});
-
-				expect(bounds.statusLeft).toBeGreaterThanOrEqual(-1);
-				expect(bounds.statusRight).toBeLessThanOrEqual(width + 1);
-				expect(bounds.buttonLeft).toBeGreaterThanOrEqual(-1);
-				expect(bounds.buttonRight).toBeLessThanOrEqual(width + 1);
+				for (const button of await section.getByRole('button').all()) {
+					const box = await button.boundingBox();
+					expect(box?.x).toBeGreaterThanOrEqual(-1);
+					expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width + 1);
+				}
 				if (colorScheme === 'dark' && textScale === '32px') {
 					await retry.scrollIntoViewIfNeeded();
 					await page.screenshot({

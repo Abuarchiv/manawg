@@ -388,12 +388,12 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			const navigation = navigateToFeature(page, '/offline');
 
-			await expect(page.getByRole('heading', { name: 'Verbindung wird geprüft…' })).toBeVisible();
-			await expect(page.getByRole('heading', { name: 'Du bist wieder verbunden.' })).toHaveCount(0);
+			await expect(page.getByRole('heading', { name: 'Verbindung wird geprüft' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist wieder online' })).toHaveCount(0);
 
 			resolveRoute?.();
 			await navigation;
-			await expect(page.getByRole('heading', { name: 'Du bist wieder verbunden.' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist wieder online' })).toBeVisible();
 			expect(pageErrors).toEqual([]);
 		});
 
@@ -402,13 +402,13 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
-			await expect(page.getByText('Einkauf', { exact: true })).toBeVisible();
+			await expect(page.getByText('Einkaufsliste, gerade eben')).toBeVisible();
 			await page.unroute('**/api/wg/mine');
 			await context.setOffline(true);
 			await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 
-			await expect(page.getByRole('heading', { name: 'Du bist gerade offline.' })).toBeVisible();
-			await expect(page.getByText('Einkauf', { exact: true })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist offline' })).toBeVisible();
+			await expect(page.getByText('Einkaufsliste, gerade eben')).toBeVisible();
 			await expect(page.getByText('Milch')).toBeVisible();
 		});
 
@@ -423,20 +423,16 @@ test.describe('offline page', () => {
 				localStorage.setItem('manawg_known_wgs', JSON.stringify([storedWg]));
 			}, knownWg);
 			await navigateToFeature(page, '/offline');
-			await expect(page.getByRole('heading', { name: 'Du bist wieder verbunden.' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist wieder online' })).toBeVisible();
 			await page.unroute('**/api/wg/mine');
 			await context.setOffline(true);
 			await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 
-			await expect(page.getByRole('heading', { name: 'Du bist gerade offline.' })).toBeVisible();
-			await expect(page.getByText('Auf diesem Gerät ist noch keine WG gespeichert.')).toHaveCount(
-				0,
-			);
-			// WG pages are not cached: offline there is no link into a dead end, only a hint.
-			await expect(page.getByRole('button', { name: 'Zurück zu Fixture WG' })).toBeDisabled();
+			await expect(page.getByRole('heading', { name: 'Du bist offline' })).toBeVisible();
+			// Pages of a flat are not cached: offline there is no link into a dead end.
 			await expect(page.getByRole('link', { name: /Fixture WG/ })).toHaveCount(0);
 			await expect(
-				page.getByText('Deine WG öffnet sich erst, sobald du wieder online bist.'),
+				page.getByText('Sobald du wieder online bist, geht es hier weiter.'),
 			).toBeVisible();
 		});
 
@@ -445,10 +441,8 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
-			await expect(
-				page.getByRole('heading', { name: 'Server gerade nicht erreichbar.' }),
-			).toBeVisible();
-			await expect(page.getByText('Einkauf', { exact: true })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Server nicht erreichbar' })).toBeVisible();
+			await expect(page.getByText('Einkaufsliste, gerade eben')).toBeVisible();
 			await expect(page.getByText('Milch')).toBeVisible();
 		});
 
@@ -457,11 +451,9 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
+			await expect(page.getByRole('heading', { name: 'Du bist nicht angemeldet' })).toBeVisible();
 			await expect(
-				page.getByRole('heading', { name: 'Melde dich an, um Offline-Aktionen zu sehen.' }),
-			).toBeVisible();
-			await expect(
-				page.getByText('Nach der Anmeldung siehst du deine wartenden Aktionen.'),
+				page.getByText('Nach der Anmeldung siehst du, was noch nicht gesendet wurde.'),
 			).toBeVisible();
 			await expect(page.getByText('Milch')).toHaveCount(0);
 			await expect(page.getByText('Fixture WG')).toHaveCount(0);
@@ -475,10 +467,10 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
-			await page.getByRole('button', { name: 'Offline-Aktionen jetzt synchronisieren' }).click();
+			await page.getByRole('button', { name: 'Jetzt senden' }).click();
 
-			await expect(page.getByText('1 Aktion synchronisiert.')).toBeVisible();
-			await expect(page.getByText('Keine wartenden Aktionen.')).toBeVisible();
+			await expect(page.getByText('1 Eintrag gesendet.')).toBeVisible();
+			await expect(page.getByText('Alle deine Einträge sind gesendet.')).toBeVisible();
 			await expect(page.getByText('Milch')).toHaveCount(0);
 		});
 
@@ -516,11 +508,11 @@ test.describe('offline page', () => {
 			);
 			await navigateToFeature(page, '/offline');
 
-			await page.getByRole('button', { name: 'Offline-Aktionen jetzt synchronisieren' }).click();
+			await page.getByRole('button', { name: 'Jetzt senden' }).click();
 
-			await expect(page.getByText('Zu viele Anfragen: Die Aktion bleibt')).toBeVisible();
+			await expect(page.getByText('Gerade war es zu viel auf einmal')).toBeVisible();
 			await expect(page.getByText('Brot')).toBeVisible();
-			await expect(page.getByText('2 Aktionen warten.').first()).toBeVisible();
+			await expect(page.getByRole('list').getByRole('listitem')).toHaveCount(2);
 			expect(posts).toBe(1);
 		});
 	});
@@ -554,14 +546,10 @@ test.describe('offline banner focus', () => {
 		const bannerBox = await banner.boundingBox();
 		const targetBox = await target.boundingBox();
 		const tabsBox = await page.getByRole('tablist').boundingBox();
-		const checkBox = await banner
-			.getByRole('link', { name: 'Wartende Änderungen ansehen' })
-			.boundingBox();
-		if (!bannerBox || !targetBox || !tabsBox || !checkBox)
-			throw new Error('banner parts not measurable');
+		if (!bannerBox || !targetBox || !tabsBox) throw new Error('banner parts not measurable');
 		const bannerBottom = bannerBox.y + bannerBox.height;
 		expect(bannerBox.height).toBeGreaterThanOrEqual(44);
-		expect(checkBox.x + checkBox.width).toBeLessThanOrEqual(320);
+		expect(bannerBox.x + bannerBox.width).toBeLessThanOrEqual(320);
 		expect(tabsBox.y).toBeGreaterThanOrEqual(bannerBottom);
 		expect(targetBox.y).toBeGreaterThanOrEqual(bannerBottom);
 

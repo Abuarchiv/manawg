@@ -242,7 +242,7 @@ test.describe('English app shell', () => {
 		await navigateToFeature(page, `${WG_HREF}/activity`);
 		const heading = page.getByRole('heading', { name: 'Activity could not be loaded right now' });
 		await expect(heading).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Report a problem by email' })).toBeVisible();
 		await expectNoGermanChrome(page);
 	});

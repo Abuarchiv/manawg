@@ -15,20 +15,17 @@ export default {
 		moreDebts: 'Más pagos pendientes',
 		openDebtsLoading: 'Cargando importes pendientes',
 		recent: 'Recordatorios recientes',
-		reload: 'Recargar',
 		loadError: { reminders: 'No se han podido cargar los recordatorios' },
 		boundary: {
-			title: 'No se han podido cargar los recordatorios ahora mismo',
-			body: 'Algo ha salido mal en la página de recordatorios. Inténtalo de nuevo o vuelve al inicio del piso.',
+			title: 'Los recordatorios no cargan ahora mismo',
+			body: 'Inténtalo de nuevo en un momento.',
 		},
 	},
 	debtLine:
 		'{debtorSelf, select, yes {Debes a {creditor}} other {{creditorSelf, select, yes {{debtor} te debe} other {{debtor} debe a {creditor}}}}}',
-	age: {
-		days: 'pendiente desde hace {count, plural, one {# día} other {# días}}',
-		today: 'pendiente desde hoy',
-	},
+	age: { since: 'desde el {day}', today: 'desde hoy' },
 	reason: {
+		title: '“{title}”',
 		direct: 'Por {names}',
 		mixed: 'Por {names}, compensado con otros gastos',
 		netted: 'Compensado entre todos los gastos pendientes del piso',
@@ -42,7 +39,8 @@ export default {
 		cooldownSr: 'Disponible de nuevo',
 		optedOut: 'Prefiere no recibir recordatorios',
 		about: 'Recordar a {debtor} {amount}{creditorSelf, select, yes {} other { para {creditor}}}',
-		preview: 'Esto recibe {debtor}',
+		preview: 'Así lo lee {debtor}',
+		needsInternet: 'Para esto necesitas conexión.',
 		again: 'Recordado, de nuevo posible {when}',
 		sentTo: 'Recordatorio enviado a {name}.',
 		sentPlain: 'Recordatorio enviado.',
@@ -60,11 +58,6 @@ export default {
 	},
 	history: {
 		line: '{debtorSelf, select, yes {Tú} other {{debtor}}}{creditorSelf, select, yes {} other {, para {creditor}}}',
-		channel: {
-			push: 'por push',
-			inapp: 'en la app',
-			unknown: 'por un canal desconocido',
-		},
 	},
 	stage: {
 		youOwe: 'Debes a {names}',

@@ -4,49 +4,41 @@ export default {
 	failure,
 	state: {
 		reviewRequired:
-			'Server prüfen: Die erste Version kann bereits gespeichert sein. Die Bearbeitung wurde nicht gesendet. Vergleiche den WG-Eintrag und verwirf diese Aktion erst danach; lege benötigte Änderungen neu an.',
-		replayExpired:
-			'Server prüfen: Die sichere Wiederholungsfrist ist abgelaufen. Diese Aktion kann bereits gespeichert sein und wird nicht erneut gesendet. Vergleiche den WG-Eintrag und verwirf diese Aktion erst danach; lege nur fehlende Änderungen neu an.',
-		invalidActionTime:
-			'Server prüfen: Der Zeitpunkt dieser Aktion ist unklar. Sie kann bereits gespeichert sein und wird nicht erneut gesendet. Vergleiche den WG-Eintrag und verwirf diese Aktion erst danach; lege nur fehlende Änderungen neu an.',
-		serverCheck: 'Server prüfen: {title}: {detail}',
-		imageMissing:
-			'Bild fehlt: Der lokale Anhang ist nicht mehr verfügbar. Entferne den Anhang in der Offline-Warteschlange oder wähle das Bild erneut aus.',
-		imageRemoved:
-			'Bild wurde entfernt: Entferne den Anhang in der Offline-Warteschlange oder wähle das Bild erneut aus.',
-		recurringAdvance:
-			'Fixkosten-Vorlage nicht weitergeschoben: Die Ausgabe wurde erstellt. Die Vorlage bleibt zur Nachholung in der Warteschlange.',
-		reauth:
-			'Erneute Anmeldung erforderlich: Öffne die WG erneut oder tritt mit einem aktuellen Einladungslink bei.',
-		idempotency:
-			'Die Aktion konnte nicht für das sichere Senden vorbereitet werden. Sie bleibt gespeichert und wird nicht gesendet; versuche es später erneut.',
+			'Der Eintrag ist vielleicht schon gespeichert, deine letzte Änderung aber nicht.',
+		replayExpired: 'Der Eintrag ist vielleicht schon gespeichert, sieh in der WG nach.',
+		invalidActionTime: 'Der Eintrag ist vielleicht schon gespeichert, sieh in der WG nach.',
+		serverCheck: '{detail}',
+		imageMissing: 'Das Foto ist nicht mehr auf diesem Gerät.',
+		imageRemoved: 'Das Foto dazu gibt es nicht mehr.',
+		recurringAdvance: 'Die Ausgabe ist gespeichert, der nächste Termin der Fixkosten noch nicht.',
+		reauth: 'Melde dich an, dann wird es gesendet.',
+		idempotency: 'Das hat noch nicht geklappt, später wird es noch mal versucht.',
 	},
 	copy: {
 		queueCount:
-			'{count, plural, =0 {Keine wartenden Offline-Aktionen.} one {# Aktion wartet.} other {# Aktionen warten.}}',
-		synced: '{count, plural, one {# Aktion synchronisiert.} other {# Aktionen synchronisiert.}}',
-		remaining: '{count, plural, one {# Aktion wartet weiter.} other {# Aktionen warten weiter.}}',
+			'{count, plural, =0 {Alles gesendet.} one {# Änderung wartet.} other {# Änderungen warten.}}',
+		synced: '{count, plural, one {# Änderung gesendet.} other {# Änderungen gesendet.}}',
+		remaining: '{count, plural, one {# Änderung wartet noch.} other {# Änderungen warten noch.}}',
 		syncedAndRemaining: '{synced} {remaining}',
 		syncedOffline: '{count, plural, one {# Änderung gesendet.} other {# Änderungen gesendet.}}',
 		replayUnsupported:
-			'Dieser Browser kann die Warteschlange hier nicht senden. Öffne die App über https in einer aktuellen Browser-Version, damit die Aktionen übertragen werden.',
-		nothingLeft: 'Keine wartenden Aktionen mehr.',
-		nothingSynced: 'Noch nichts synchronisiert. Die Aktionen bleiben sicher gespeichert.',
-		syncNotStarted:
-			'Synchronisierung konnte nicht gestartet werden. Prüfe deine Verbindung; die Aktionen bleiben gespeichert.',
+			'Dieser Browser kann von hier nichts nachsenden. Öffne ManaWG über https in einem aktuellen Browser.',
+		nothingLeft: 'Alles gesendet.',
+		nothingSynced: 'Noch nichts gesendet, alles bleibt gespeichert.',
+		syncNotStarted: 'Hat nicht geklappt, alles bleibt gespeichert.',
 	},
 	summary: {
 		verbatim: '{text}',
-		shopping: { title: 'Einkauf', fallback: 'Neuer Artikel', itemFallback: 'Artikel' },
-		shoppingUpdate: '{bought, select, yes {{name} abhaken} other {{name} wieder öffnen}}',
-		announcement: { title: 'Pinnwand-Beitrag', fallback: 'Neuer Beitrag' },
-		absence: { title: 'Abwesenheit', detail: 'Rotation überspringt diese Person' },
-		chore: { title: 'Putzplan-Aufgabe', fallback: 'Neue Aufgabe' },
-		choreComplete: { title: 'Putzplan', detail: 'Aufgabe als erledigt markieren' },
-		expense: { title: 'Ausgabe', fallback: 'Neue Ausgabe' },
-		expenseUpdate: { title: 'Ausgabe aktualisieren', fallback: 'Ausgabe' },
-		recurring: { title: 'Fixkosten-Vorlage', fallback: 'Neue Vorlage' },
-		recurringAdvance: { title: 'Fixkosten-Vorlage', detail: 'Fälligkeit nachholen' },
+		shopping: { title: 'Einkaufsliste', fallback: 'Neuer Artikel', itemFallback: 'Artikel' },
+		shoppingUpdate: '{bought, select, yes {{name} abhaken} other {{name} wieder auf die Liste}}',
+		announcement: { title: 'Pinnwand', fallback: 'Neuer Beitrag' },
+		absence: { title: 'Putzplan', detail: 'Abwesenheit' },
+		chore: { title: 'Putzplan', fallback: 'Neue Aufgabe' },
+		choreComplete: { title: 'Putzplan', detail: 'Aufgabe abhaken' },
+		expense: { title: 'Ausgaben', fallback: 'Neue Ausgabe' },
+		expenseUpdate: { title: 'Geänderte Ausgabe', fallback: 'Ausgabe' },
+		recurring: { title: 'Fixkosten', fallback: 'Neue Fixkosten' },
+		recurringAdvance: { title: 'Fixkosten', detail: 'Nächster Termin' },
 	},
 	risk: {
 		stale: {
@@ -108,111 +100,23 @@ export default {
 		advanceMoved:
 			'Server-Vorlage steht inzwischen auf {server} statt {expected}. Prüfe vor dem Senden, ob die Fälligkeit schon nachgeholt wurde.',
 	},
-	serverCheck: {
-		notFound: 'Auf dem Server nicht gefunden.',
-		shoppingDuplicate:
-			'Ähnlicher Einkaufsartikel existiert schon. Status dort: {done, select, yes {erledigt} other {offen}}. Prüfe vor dem Senden, ob es ein Duplikat wäre.',
-		shoppingFound:
-			'Server-Version gefunden. Status dort: {done, select, yes {erledigt} other {offen}}. Prüfe vor dem erneuten Senden, ob das noch stimmt.',
-		shoppingGone: 'Der Einkaufsartikel existiert serverseitig nicht mehr.',
-		announcementDuplicate:
-			'Gleicher Pinnwand-Beitrag existiert schon. Status dort: {resolved, select, yes {geklärt} other {offen}}. Prüfe vor dem Senden, ob es ein Duplikat wäre.',
-		choreFound: 'Server-Version gefunden. Prüfe Zuständigkeit und Fälligkeit vor dem Senden.',
-		choreGone: 'Die Aufgabe existiert serverseitig nicht mehr.',
-		choreDuplicate:
-			'Gleiche Putzaufgabe existiert schon. Intervall dort: {days, plural, =1 {täglich} other {alle # Tage}}. Prüfe vor dem Senden, ob es ein Duplikat wäre.',
-		absenceDuplicate: 'Gleiche Abwesenheit existiert schon auf dem Server.',
-		expenseDuplicate:
-			'Gleiche Ausgabe mit gleichem Betrag existiert schon. Prüfe vor dem Senden, ob es ein Duplikat wäre.',
-		templateGone: 'Diese Fixkosten-Vorlage existiert serverseitig nicht mehr.',
-	},
-	page: {
-		heading: 'Warteschlange',
-		unauthenticated: 'Nach der Anmeldung siehst du deine wartenden Aktionen.',
-		queued:
-			'{count, plural, =0 {Keine wartenden Aktionen.} one {# Aktion wartet.} other {# Aktionen warten.}}',
-		wgQueued:
-			'{count, plural, =0 {Keine wartenden Aktionen} one {# Aktion wartet} other {# Aktionen warten}}',
-		queueLabel: 'Wartende Offline-Aktionen',
-		hidden:
-			'+{count, plural, one {# weitere Aktion} other {# weitere Aktionen}} in der Warteschlange.',
-		hiddenLink: 'Alle Aktionen prüfen',
-		age: {
-			unclear: 'Zeitpunkt unklar',
-			future: 'Zeitpunkt in der Zukunft',
-			justNow: 'gerade eben',
-			minutes: 'vor {count} Min.',
-			hours: 'vor {count} Std.',
-			days: 'vor {count, plural, one {# Tag} other {# Tagen}}',
-		},
-		title: {
-			checking: 'Verbindung wird geprüft…',
-			offline: 'Du bist gerade offline.',
-			serverUnreachable: 'Server gerade nicht erreichbar.',
-			unauthenticated: 'Melde dich an, um Offline-Aktionen zu sehen.',
-			online: 'Du bist wieder verbunden.',
-		},
-		description: {
-			checking: 'Einen Moment, wir prüfen deine Verbindung und dein Konto.',
-			browserOffline:
-				'Deine Einträge sind auf diesem Gerät gespeichert. Sobald du wieder online bist, kannst du sie synchronisieren.',
-			browserOfflineEmpty: 'Sobald du wieder online bist, geht es hier weiter.',
-			serverUnreachable:
-				'Der Server antwortet gerade nicht. Was du eingetragen hast, bleibt auf diesem Gerät gespeichert.',
-		},
-		recheckLabel: 'Offline-Status erneut prüfen',
-		recheck: 'Erneut prüfen',
-		backTo: 'Zurück zu {name}',
-		signIn: 'Anmelden',
-		syncingLabel: 'Offline-Aktionen werden synchronisiert',
-		syncNowLabel: 'Offline-Aktionen jetzt synchronisieren',
-		syncNow: 'Jetzt synchronisieren',
-		otherAccount: 'Aktionen eines anderen Kontos auf diesem Gerät werden hier nicht angezeigt.',
-		signInFirst: 'Melde dich an, bevor du Offline-Aktionen synchronisierst.',
-		noMatchingFlat: 'Für diese Aktionen fehlt die passende Konto-WG. Sie bleiben gespeichert.',
-		flats: {
-			title: 'Deine WGs',
-			openLater:
-				'{count, plural, one {Deine WG öffnet sich erst, sobald du wieder online bist.} other {Deine WGs öffnen sich erst, sobald du wieder online bist.}}',
-			codeMissing:
-				'Deine WG ist auf diesem Gerät nicht gespeichert. Nach der Anmeldung öffnest du sie aus deiner Liste.',
-			noneRemembered: 'Auf diesem Gerät ist noch keine WG gespeichert.',
-			signIn: 'Zur Anmeldung',
-		},
-	},
 	queue: {
-		title: 'Offline-Warteschlange',
-		retry: 'Erneut versuchen',
-		syncingLabel: 'Offline-Warteschlange wird synchronisiert',
-		retryLabel: 'Offline-Warteschlange erneut synchronisieren',
-		storageBlockedDiscard:
-			'Offline-Speicher ist blockiert. Die Aktion konnte nicht verworfen werden.',
-		storageBlockedAttachment:
-			'Offline-Speicher ist blockiert. Der Anhang konnte nicht entfernt werden.',
-		storageBlockedDraft:
-			'Offline-Speicher ist blockiert. Der Entwurf konnte nicht zum Bearbeiten geöffnet werden.',
-		attachmentRemoved: 'Anhang entfernt. Die Offline-Aktion kann wieder synchronisiert werden.',
-		draftExists:
-			'Es existiert bereits ein anderer ungespeicherter Formular-Entwurf für dieses Modul. Öffne das Formular, speichere oder verwerfe ihn, und bearbeite dann den Eintrag in der Warteschlange.',
-		compareFailed:
-			'Server-Vergleich konnte nicht geladen werden. Versuche es erneut, bevor du diese Aktion sendest.',
-		compareReady:
-			'Server-Vergleich bereit: bearbeite den Entwurf, wenn sich Inhalt oder Aufteilung geändert haben.',
-		discardTitle: 'Offline-Aktion verwerfen?',
-		discardBody:
-			'„{summary}“ wurde noch nicht gesendet und lässt sich nach dem Verwerfen nicht wiederherstellen.',
-		keep: 'Behalten',
-		discard: 'Verwerfen',
-		attempts: '{count}x',
-		inspect: 'WG-Eintrag prüfen',
-		inspectLabel: 'WG-Eintrag prüfen: {action}',
-		compare: 'Server prüfen',
-		comparing: 'Prüft…',
-		compareLabel: 'Server prüfen: {action}',
+		title: 'Nicht gesendet',
+		waiting: 'Wird gesendet, sobald du wieder Internet hast.',
+		meta: '{place}, {time}',
+		send: 'Jetzt senden',
 		edit: 'Bearbeiten',
-		editLabel: 'Offline-Aktion bearbeiten: {action}',
-		removeAttachment: 'Anhang entfernen',
-		removeAttachmentLabel: 'Anhang entfernen: {action}',
-		discardLabel: 'Offline-Aktion verwerfen: {action}',
+		editLabel: '{name}: bearbeiten',
+		look: 'Nachsehen',
+		lookLabel: '{name}: in der WG nachsehen',
+		withoutPhoto: 'Ohne Foto senden',
+		withoutPhotoLabel: '{name}: ohne Foto senden',
+		discard: 'Verwerfen',
+		discardLabel: '{name}: verwerfen',
+		discardTitle: 'Eintrag verwerfen?',
+		discardBody: '„{name}“ wurde nicht gesendet und ist danach weg.',
+		keep: 'Behalten',
+		draftExists: 'Im Formular steht noch etwas Angefangenes. Speichere oder verwirf es zuerst.',
+		storageBlocked: 'Dein Browser lässt gerade kein Speichern zu.',
 	},
 } as const;

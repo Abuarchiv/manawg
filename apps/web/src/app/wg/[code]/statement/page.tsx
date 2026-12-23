@@ -11,7 +11,10 @@ import { wgLoadError } from '@/core/guards/load-errors';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { MonthlyStatementDocument } from '@/features/expenses/components/statement/MonthlyStatementDocument';
 import { StatementView } from '@/features/expenses/components/statement/StatementView';
-import { monthTitle } from '@/features/expenses/components/statement/statement-month';
+import {
+	monthTitle,
+	statementMonths,
+} from '@/features/expenses/components/statement/statement-month';
 import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import type { Expense } from '@/features/expenses/expense-types';
 import {
@@ -32,14 +35,15 @@ export default function StatementPage() {
 	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 	const currentMonth = berlinMonthKey(new Date());
 	const param = searchParams.get('month') ?? '';
-	// Default is the last finished month, the one the statement e-mail points to.
-	const monthKey =
-		MONTH_PARAM.test(param) && param <= currentMonth ? param : shiftMonthKey(currentMonth, -1);
-
 	const { data, error, isFetching, refresh } = useCachedFetch<{
 		expenses: Expense[];
 		payments?: ExpensePaymentInput[];
 	}>(`/api/wg/${encodeURIComponent(wg.shareCode)}/expenses`, { memberId: identity.memberId });
+	const { first, initial } = useMemo(
+		() => statementMonths(data?.expenses ?? [], currentMonth),
+		[data, currentMonth],
+	);
+	const monthKey = MONTH_PARAM.test(param) && param <= currentMonth ? param : initial;
 	const statement = useMemo(
 		() =>
 			data
@@ -74,16 +78,14 @@ export default function StatementPage() {
 
 	const monthButton = (delta: -1 | 1) => {
 		const target = shiftMonthKey(monthKey, delta);
+		// Before the first expense and after today there is nothing to see.
+		if (target > currentMonth || (delta < 0 && monthKey <= first)) return <span />;
 		const short = monthTitle(target, locale, { month: 'short' });
 		return (
 			<Button
-				variant="ghost"
-				className={cn(
-					'px-[12px] text-muted-foreground',
-					delta < 0 ? 'justify-self-start' : 'justify-self-end',
-				)}
+				variant="secondary"
+				className={cn('px-[14px]', delta < 0 ? 'justify-self-start' : 'justify-self-end')}
 				aria-label={t(delta < 0 ? 'page.previousMonth' : 'page.nextMonth', { month: short })}
-				disabled={target > currentMonth}
 				onClick={() => router.replace(`${wgBaseHref}/statement?month=${target}`, { scroll: false })}
 			>
 				{short}
@@ -93,20 +95,23 @@ export default function StatementPage() {
 
 	return (
 		<div className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-5 px-5 pt-1 pb-6 print:max-w-none print:p-0">
-			<div className="@container -mx-3 print:hidden">
-				{/* With very large text the month stands above its two neighbours. */}
-				<div className="grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 @max-[16rem]:grid-cols-2">
-					{monthButton(-1)}
-					<h1
-						aria-live="polite"
-						aria-atomic="true"
-						className="text-center text-xl font-bold text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
-					>
-						{monthTitle(monthKey, locale)}
-					</h1>
-					{monthButton(1)}
+			{/* Which month it is depends on the expenses, so nothing is named before they are there. */}
+			{data && (
+				<div className="@container print:hidden">
+					{/* With very large text the month stands above its two neighbours. */}
+					<div className="grid min-h-11 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 @max-[16rem]:grid-cols-2">
+						{monthButton(-1)}
+						<h1
+							aria-live="polite"
+							aria-atomic="true"
+							className="text-center text-xl font-bold text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
+						>
+							{monthTitle(monthKey, locale)}
+						</h1>
+						{monthButton(1)}
+					</div>
 				</div>
-			</div>
+			)}
 			{error && !data && (
 				<LoadErrorBanner
 					message={wgLoadError(
@@ -116,15 +121,17 @@ export default function StatementPage() {
 					)}
 					onRetry={() => void refresh()}
 					busy={isFetching}
-					retryLabel={{ key: 'statement.page.reload' }}
 				/>
 			)}
-			{statement ? (
+			{data && statement ? (
 				<>
 					<StatementView
 						statement={statement}
+						expenses={data.expenses}
 						viewerId={identity.memberId}
+						shareCode={wg.shareCode}
 						expensesHref={`${wgBaseHref}/expenses`}
+						onSettled={() => void refresh()}
 					/>
 					<MonthlyStatementDocument
 						statement={statement}
@@ -133,15 +140,17 @@ export default function StatementPage() {
 						viewerId={identity.memberId}
 						viewerName={identity.name}
 					/>
-					<Button
-						size="lg"
-						variant="secondary"
-						className="mt-3 w-full print:hidden"
-						onClick={() => window.print()}
-					>
-						<Download aria-hidden />
-						{t('page.asPdf')}
-					</Button>
+					{statement.items.length > 0 && (
+						<Button
+							size="lg"
+							variant="secondary"
+							className="mt-3 w-full print:hidden"
+							onClick={() => window.print()}
+						>
+							<Download aria-hidden />
+							{t('page.asPdf')}
+						</Button>
+					)}
 				</>
 			) : (
 				!error && <StatementSkeleton label={t('page.loading')} />
@@ -153,10 +162,11 @@ export default function StatementPage() {
 function StatementSkeleton({ label }: { label: string }) {
 	return (
 		<output aria-busy="true" aria-label={label} className="flex flex-col gap-6">
-			<span className="mx-auto aspect-square w-full max-w-62 rounded-full border-[0.9375rem] border-secondary motion-safe:animate-pulse" />
+			<Skeleton className="mt-2 mb-1 h-7 w-44 self-center rounded-full" />
+			<span className="mx-auto aspect-square w-full max-w-62 rounded-full border-[1.25rem] border-secondary motion-safe:animate-pulse" />
 			<span className="grid grid-cols-2 gap-x-5 gap-y-3.5">
 				{['c1', 'c2', 'c3', 'c4'].map((key) => (
-					<Skeleton key={key} className="h-10" />
+					<Skeleton key={key} className="h-11 rounded-full" />
 				))}
 			</span>
 			{['r1', 'r2', 'r3'].map((key) => (

@@ -33,8 +33,8 @@ interface ReminderHeroProps extends DebtFacesProps {
 	reminded: boolean;
 	/** Above the message: that it is a preview, or when the next reminder is possible. */
 	caption: string | null;
-	/** The notification as the other person gets it; null when none can be sent. */
-	notification: { title: string; body: string } | null;
+	/** The words the other person gets; null when nothing can be sent. */
+	text: string | null;
 }
 
 /** The debt the page's main button is about: what it is for and what the reminder will say. */
@@ -48,12 +48,12 @@ export function ReminderHero({
 	things,
 	reminded,
 	caption,
-	notification,
+	text,
 }: ReminderHeroProps) {
 	const t = useTranslations('expenses-debts.reason');
 	const format = useFormatter();
 	const { items, kind } = reason;
-	const named = items.slice(0, NAMED).map((item) => item.description);
+	const named = items.slice(0, NAMED).map((item) => t('title', { title: item.description }));
 	const rest = items.length - named.length;
 	const names = format.list(rest > 0 ? [...named, t('more', { count: rest })] : named, {
 		type: 'conjunction',
@@ -93,20 +93,15 @@ export function ReminderHero({
 				{kind === 'netted' ? t('netted') : t(kind, { names })}
 			</p>
 			{caption && <p className="pt-5 pb-2 text-meta font-semibold">{caption}</p>}
-			{notification && (
-				<div
+			{text && (
+				<p
 					className={cn(
-						'flex min-w-0 flex-wrap items-center gap-3 rounded-[1.25rem] bg-card p-3 text-card-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)]',
+						'min-w-0 self-start rounded-[1.375rem] rounded-bl-md bg-card px-4 py-3 text-body leading-snug text-balance text-card-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] [overflow-wrap:anywhere]',
 						reminded && 'motion-safe:-translate-y-0.5 motion-safe:scale-[1.01]',
 					)}
 				>
-					{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
-					<img src="/icon-192.png" alt="" className="size-[40px] shrink-0 rounded-[0.7rem]" />
-					<p className="min-w-[min(100%,9rem)] flex-1 text-sm leading-snug">
-						<span className="block font-bold">{notification.title}</span>
-						<span className="[overflow-wrap:anywhere]">{notification.body}</span>
-					</p>
-				</div>
+					{text}
+				</p>
 			)}
 		</section>
 	);

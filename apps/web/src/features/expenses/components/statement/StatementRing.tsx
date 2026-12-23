@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-const RADIUS = 46;
-const STROKE = 6;
+const RADIUS = 45;
+const STROKE = 8;
 /** Space between two parts, in percent of the ring. */
 const GAP = 1.4;
 
@@ -13,7 +13,7 @@ export function StatementRing({
 	onPick,
 	children,
 }: {
-	/** Parts of the whole in cents with their colour; empty draws a quiet full ring. */
+	/** Parts of the whole in cents with their colour. */
 	parts: { cents: number; tone: string }[];
 	/** Index of the part that stands out; -1 for none. */
 	picked: number;
@@ -40,16 +40,6 @@ export function StatementRing({
 				aria-hidden="true"
 				className="size-full -rotate-90 overflow-visible"
 			>
-				{arcs.length === 0 && (
-					<circle
-						cx="50"
-						cy="50"
-						r={RADIUS}
-						fill="none"
-						strokeWidth={STROKE}
-						className="stroke-secondary"
-					/>
-				)}
 				{arcs.map((arc, index) => {
 					const line = {
 						cx: 50,
@@ -69,13 +59,13 @@ export function StatementRing({
 									'transition-[stroke-width,opacity] duration-200 ease-out',
 									picked >= 0 && picked !== index && 'opacity-25',
 								)}
-								style={{ strokeWidth: picked === index ? STROKE + 2.5 : STROKE }}
+								style={{ strokeWidth: picked === index ? STROKE + 2 : STROKE }}
 							/>
 							{/* biome-ignore lint/a11y/noStaticElementInteractions: a wide target for the finger; the legend below has a button for every part. */}
 							<circle
 								{...line}
 								stroke="transparent"
-								strokeWidth={STROKE * 3}
+								strokeWidth={STROKE * 2.5}
 								pointerEvents="stroke"
 								onClick={() => onPick(index)}
 							/>
@@ -83,7 +73,7 @@ export function StatementRing({
 					);
 				})}
 			</svg>
-			<div className="pointer-events-none absolute inset-[13%] flex flex-col items-center justify-center text-center">
+			<div className="@container pointer-events-none absolute inset-[13%] flex flex-col items-center justify-center text-center">
 				{children}
 			</div>
 		</div>

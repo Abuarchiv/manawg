@@ -8,7 +8,6 @@ import { useEffect, useRef } from 'react';
 import { navText } from '@/components/app/nav-text';
 import { getWgSection } from '@/components/app/navigation';
 import { segmentCountStatus } from '@/components/wg/segment-count-status';
-import { subNavBadgeColor } from '@/components/wg/sub-nav-badge';
 import type { CountHint, SegmentCountState } from '@/components/wg/use-wg-counts';
 import { countState, useChatUnreadCount, useDashboardCounts } from '@/components/wg/use-wg-counts';
 import { useMessage } from '@/shared/i18n/message';
@@ -189,15 +188,6 @@ function SegmentList({
 							overflow: countOverflow,
 							exactCount: countExact,
 						});
-						const marker =
-							countState === 'loading'
-								? '…'
-								: countState === 'unavailable'
-									? '!'
-									: countState === 'stale'
-										? '~'
-										: null;
-						const showCount = typeof count === 'number' && count > 0;
 						return (
 							<li key={href} className="min-w-0">
 								<Link
@@ -221,21 +211,16 @@ function SegmentList({
 									)}
 								>
 									<span className="truncate">{navText(itemLabel, message)}</span>
-									{showCount && (
+									{/* Only a number is shown; that it is loading or old is said, not drawn. */}
+									{count !== undefined && count > 0 && (
 										<span
 											aria-hidden
-											className={cn('text-meta leading-none font-medium', subNavBadgeColor(active))}
+											className={cn(
+												'text-meta leading-none font-medium',
+												active ? 'text-foreground/80' : 'text-muted-foreground',
+											)}
 										>
-											{marker}
 											{countOverflow || count > 99 || (countExact ?? 0) > 99 ? '99+' : count}
-										</span>
-									)}
-									{!showCount && marker && (
-										<span
-											aria-hidden
-											className={cn('text-meta leading-none font-medium', subNavBadgeColor(active))}
-										>
-											{marker}
 										</span>
 									)}
 								</Link>

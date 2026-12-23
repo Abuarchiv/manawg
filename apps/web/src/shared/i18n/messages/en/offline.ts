@@ -5,49 +5,41 @@ import failure from './offline-failure';
 export default {
 	failure,
 	state: {
-		reviewRequired:
-			'Needs a check. The first version may already be saved. The edit was not sent. Compare the flat entry and only then discard this action; queue any changes you still need again.',
-		replayExpired:
-			'Needs a check. The safe retry window has passed. This action may already be saved and will not be sent again. Compare the flat entry and only then discard this action; queue only the changes that are missing.',
-		invalidActionTime:
-			'Needs a check. The time of this action is unclear. It may already be saved and will not be sent again. Compare the flat entry and only then discard this action; queue only the changes that are missing.',
-		serverCheck: 'Needs a check. {title}: {detail}',
-		imageMissing:
-			'Image missing. The local attachment is no longer available. Remove the attachment in the offline queue or choose the image again.',
-		imageRemoved:
-			'Image removed. Remove the attachment in the offline queue or choose the image again.',
-		recurringAdvance:
-			'Fixed-cost template not advanced. The expense was created. The template stays in the queue to catch up.',
-		reauth: 'Sign-in needed again. Open the flat again or join with a current invite link.',
-		idempotency:
-			'The action could not be prepared for reliable sending. It stays saved and is not sent; try again later.',
+		reviewRequired: 'The entry may already be saved, but your last change is not.',
+		replayExpired: 'The entry may already be saved, check in the flat.',
+		invalidActionTime: 'The entry may already be saved, check in the flat.',
+		serverCheck: '{detail}',
+		imageMissing: 'The photo is no longer on this device.',
+		imageRemoved: 'The photo for this no longer exists.',
+		recurringAdvance: 'The expense is saved, the next date of the fixed cost is not yet.',
+		reauth: 'Sign in and it will be sent.',
+		idempotency: 'That did not work yet, it will be tried again later.',
 	},
 	copy: {
 		queueCount:
-			'{count, plural, =0 {No offline actions waiting.} one {# action waiting.} other {# actions waiting.}}',
-		synced: '{count, plural, one {# action synced.} other {# actions synced.}}',
-		remaining:
-			'{count, plural, one {# action is still waiting.} other {# actions are still waiting.}}',
+			'{count, plural, =0 {Everything sent.} one {# change waiting.} other {# changes waiting.}}',
+		synced: '{count, plural, one {# change sent.} other {# changes sent.}}',
+		remaining: '{count, plural, one {# change still waiting.} other {# changes still waiting.}}',
 		syncedAndRemaining: '{synced} {remaining}',
 		syncedOffline: '{count, plural, one {# change sent.} other {# changes sent.}}',
 		replayUnsupported:
-			'This browser cannot send the queue from here. Open the app over https in a current browser so the actions can be transferred.',
-		nothingLeft: 'No actions waiting any more.',
-		nothingSynced: 'Nothing synced yet. The actions stay safely saved.',
-		syncNotStarted: 'Syncing could not be started. Check your connection; the actions stay saved.',
+			'This browser cannot send anything from here. Open ManaWG over https in a current browser.',
+		nothingLeft: 'Everything sent.',
+		nothingSynced: 'Nothing sent yet, everything stays saved.',
+		syncNotStarted: 'That did not work, everything stays saved.',
 	},
 	summary: {
 		verbatim: '{text}',
-		shopping: { title: 'Shopping', fallback: 'New item', itemFallback: 'Item' },
-		shoppingUpdate: '{bought, select, yes {Tick off {name}} other {Reopen {name}}}',
-		announcement: { title: 'Noticeboard post', fallback: 'New post' },
-		absence: { title: 'Away', detail: 'The rota skips this person' },
-		chore: { title: 'Cleaning rota task', fallback: 'New task' },
-		choreComplete: { title: 'Cleaning rota', detail: 'Mark task as done' },
-		expense: { title: 'Expense', fallback: 'New expense' },
-		expenseUpdate: { title: 'Update expense', fallback: 'Expense' },
-		recurring: { title: 'Fixed-cost template', fallback: 'New template' },
-		recurringAdvance: { title: 'Fixed-cost template', detail: 'Catch up on the missed due date' },
+		shopping: { title: 'Shopping list', fallback: 'New item', itemFallback: 'Item' },
+		shoppingUpdate: '{bought, select, yes {Tick off {name}} other {Put {name} back on the list}}',
+		announcement: { title: 'Noticeboard', fallback: 'New post' },
+		absence: { title: 'Cleaning rota', detail: 'Time away' },
+		chore: { title: 'Cleaning rota', fallback: 'New task' },
+		choreComplete: { title: 'Cleaning rota', detail: 'Tick off task' },
+		expense: { title: 'Expenses', fallback: 'New expense' },
+		expenseUpdate: { title: 'Changed expense', fallback: 'Expense' },
+		recurring: { title: 'Fixed costs', fallback: 'New fixed cost' },
+		recurringAdvance: { title: 'Fixed costs', detail: 'Next date' },
 	},
 	risk: {
 		stale: {
@@ -108,104 +100,23 @@ export default {
 		advanceMoved:
 			'The server template is now on {server} instead of {expected}. Check before sending whether the due date has already been recorded.',
 	},
-	serverCheck: {
-		notFound: 'Not found on the server.',
-		shoppingDuplicate:
-			'A similar shopping item already exists. It is {done, select, yes {done} other {open}} there. Check before sending whether this would be a duplicate.',
-		shoppingFound:
-			'Server version found. It is {done, select, yes {done} other {open}} there. Check before sending again whether that is still right.',
-		shoppingGone: 'The shopping item no longer exists on the server.',
-		announcementDuplicate:
-			'The same noticeboard post already exists. It is {resolved, select, yes {resolved} other {open}} there. Check before sending whether this would be a duplicate.',
-		choreFound: 'Server version found. Check who is responsible and the due date before sending.',
-		choreGone: 'The task no longer exists on the server.',
-		choreDuplicate:
-			'The same cleaning task already exists. Its interval there is every {days, plural, one {day} other {# days}}. Check before sending whether this would be a duplicate.',
-		absenceDuplicate: 'The same time away already exists on the server.',
-		expenseDuplicate:
-			'The same expense with the same amount already exists. Check before sending whether this would be a duplicate.',
-		templateGone: 'This fixed-cost template no longer exists on the server.',
-	},
-	page: {
-		heading: 'Queue',
-		unauthenticated: 'After you sign in, you will see your waiting actions.',
-		queued:
-			'{count, plural, =0 {No actions waiting.} one {# action waiting.} other {# actions waiting.}}',
-		wgQueued:
-			'{count, plural, =0 {No actions waiting} one {# action waiting} other {# actions waiting}}',
-		queueLabel: 'Waiting offline actions',
-		hidden: '+{count, plural, one {# more action} other {# more actions}} in the queue.',
-		hiddenLink: 'Check all actions',
-		age: {
-			unclear: 'Time unclear',
-			future: 'Time in the future',
-			justNow: 'just now',
-			minutes: '{count} min ago',
-			hours: '{count} h ago',
-			days: '{count, plural, one {# day} other {# days}} ago',
-		},
-		title: {
-			checking: 'Checking your connection…',
-			offline: 'You are offline right now.',
-			serverUnreachable: 'The server is unreachable right now.',
-			unauthenticated: 'Sign in to see your offline actions.',
-			online: 'You are connected again.',
-		},
-		description: {
-			checking: 'One moment, we are checking your connection and your account.',
-			browserOffline:
-				'Your entries are saved on this device. Once you are back online, you can sync them.',
-			browserOfflineEmpty: 'Once you are back online, you can carry on here.',
-			serverUnreachable:
-				'The server is not responding right now. What you entered stays saved on this device.',
-		},
-		recheckLabel: 'Check again if you are online',
-		recheck: 'Check again',
-		backTo: 'Back to {name}',
-		signIn: 'Sign in',
-		syncingLabel: 'Syncing offline actions',
-		syncNowLabel: 'Sync offline actions now',
-		syncNow: 'Sync now',
-		otherAccount: 'Actions from another account on this device are not shown here.',
-		signInFirst: 'Sign in before you sync offline actions.',
-		noMatchingFlat: 'The flat for these actions is missing from your account. They stay saved.',
-		flats: {
-			title: 'Your flats',
-			openLater:
-				'{count, plural, one {Your flat opens once you are back online.} other {Your flats open once you are back online.}}',
-			codeMissing: 'Your flat is not saved on this device. Sign in and open it from your list.',
-			noneRemembered: 'No flat is saved on this device yet.',
-			signIn: 'Go to sign-in',
-		},
-	},
 	queue: {
-		title: 'Offline queue',
-		retry: 'Try again',
-		syncingLabel: 'Syncing offline queue',
-		retryLabel: 'Sync offline queue again',
-		storageBlockedDiscard: 'Offline storage is blocked. The action could not be discarded.',
-		storageBlockedAttachment: 'Offline storage is blocked. The attachment could not be removed.',
-		storageBlockedDraft: 'Offline storage is blocked. The draft could not be opened for editing.',
-		attachmentRemoved: 'Attachment removed. The offline action can sync again.',
-		draftExists:
-			'Another unsaved form draft already exists for this section. Open the form, save or discard it, then edit the entry in the queue.',
-		compareFailed:
-			'The server comparison could not be loaded. Try again before you send this action.',
-		compareReady: 'Server comparison ready. Edit the draft if the content or split has changed.',
-		discardTitle: 'Discard offline action?',
-		discardBody: '“{summary}” has not been sent yet and cannot be restored once discarded.',
-		keep: 'Keep',
-		discard: 'Discard',
-		attempts: '{count}×',
-		inspect: 'Check flat entry',
-		inspectLabel: 'Check flat entry: {action}',
-		compare: 'Compare with server',
-		comparing: 'Comparing…',
-		compareLabel: 'Compare with server: {action}',
+		title: 'Not sent',
+		waiting: 'Will be sent once you are back online.',
+		meta: '{place}, {time}',
+		send: 'Send now',
 		edit: 'Edit',
-		editLabel: 'Edit offline action: {action}',
-		removeAttachment: 'Remove attachment',
-		removeAttachmentLabel: 'Remove attachment: {action}',
-		discardLabel: 'Discard offline action: {action}',
+		editLabel: 'Edit: {name}',
+		look: 'Have a look',
+		lookLabel: '{name}: have a look in the flat',
+		withoutPhoto: 'Send without photo',
+		withoutPhotoLabel: '{name}: send without photo',
+		discard: 'Discard',
+		discardLabel: 'Discard: {name}',
+		discardTitle: 'Discard entry?',
+		discardBody: '“{name}” was not sent and will be gone.',
+		keep: 'Keep',
+		draftExists: 'There is something unfinished in the form. Save or discard it first.',
+		storageBlocked: 'Your browser does not allow saving right now.',
 	},
 } satisfies Catalog<typeof de>;

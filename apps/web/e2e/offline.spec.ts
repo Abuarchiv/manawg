@@ -294,9 +294,7 @@ test.describe('wg cached fetch', () => {
 		await navigateToFeature(page, `/wg/${SHARE_CODE}`);
 
 		await expect(
-			page.getByText(
-				'Du bist in dieser WG nicht (mehr) Mitglied, z. B. weil du ausgezogen bist, entfernt wurdest oder die WG gelöscht wurde.',
-			),
+			page.getByRole('heading', { name: 'Du bist nicht mehr in dieser WG' }),
 		).toBeVisible();
 		await expect(page.getByRole('link', { name: /Chat öffnen/ })).toHaveCount(0);
 	});
@@ -381,7 +379,7 @@ test.describe('offline status announcement', () => {
 
 		await context.setOffline(true);
 		await page.evaluate(() => window.dispatchEvent(new Event('offline')));
-		await expect(status).toHaveText(/Offline/);
+		await expect(status).toHaveText('Du bist offline.');
 		// The visible bar is not a second live region, so the text is read once.
 		await expect(page.locator('[data-offline-banner]')).not.toHaveAttribute('aria-live', /.*/);
 		expect(

@@ -6,14 +6,15 @@ export default {
 		previousMonth: 'Previous month, {month}',
 		nextMonth: 'Next month, {month}',
 		asPdf: 'Save as PDF',
-		reload: 'Reload',
 		loading: 'Loading statement',
 		boundary: {
-			title: 'The statement could not be loaded right now',
-			body: 'Something went wrong on the statement page. Try again or go back to the flat overview.',
+			title: 'The statement is not loading right now',
+			body: 'Try again in a moment.',
 		},
 	},
 	view: {
+		empty:
+			'{current, select, yes {No expenses in {month} yet} other {There were no expenses in {month}}}',
 		total: 'Spent together',
 		expenses: '{count, plural, =0 {No expenses} one {# expense} other {# expenses}}',
 		categories: 'Spending by category',
@@ -27,7 +28,6 @@ export default {
 			'{from, select, you {You} other {{fromName}}} to {to, select, you {you} other {{toName}}}',
 		openHint: 'After these payments everyone is settled up.',
 		settled: 'Everyone is settled up',
-		settle: 'Settle up',
 		payers: 'Who paid',
 		you: 'You',
 		share: 'Share {amount}',

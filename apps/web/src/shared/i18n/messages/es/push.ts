@@ -47,7 +47,7 @@ export default {
 		title: 'Recordatorio',
 		body: '{amount} para {creditor}, aún pendiente.',
 		bodyAged:
-			'{amount} para {creditor}, aún pendiente (el gasto más antiguo tiene {days, plural, one {{days, number, ::group-off} día} other {{days, number, ::group-off} días}}).',
+			'{amount} para {creditor}, pendiente desde hace {days, plural, one {un día} other {{days, number, ::group-off} días}}.',
 	},
 	debtSettled: {
 		title: 'Saldo registrado',

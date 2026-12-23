@@ -1,6 +1,5 @@
 'use client';
 
-import { RotateCw } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -10,10 +9,10 @@ import { type Message, useMessage } from '@/shared/i18n/message';
 interface LoadErrorBannerProps {
 	message: string | Message;
 	onRetry: () => void;
-	/** Marks the button aria-disabled and spins the icon while a reload is in flight. */
+	/** Marks the button aria-disabled and shows a spinner while a reload is in flight. */
 	busy: boolean;
-	/** e.g. "Liste erneut laden". */
-	retryLabel: string | Message;
+	/** Accessible name that also says what is loaded, e.g. "Liste erneut laden". */
+	retryLabel?: string | Message;
 }
 
 /**
@@ -44,10 +43,11 @@ export function LoadErrorBanner({ message, onRetry, busy, retryLabel }: LoadErro
 					// aria-disabled instead of disabled: a disabled button drops keyboard focus mid-retry.
 					onClick={busy ? undefined : onRetry}
 					aria-disabled={busy}
+					aria-label={busy || !retryLabel ? undefined : text(retryLabel)}
 					className="aria-disabled:pointer-events-none aria-disabled:opacity-60"
 				>
-					{busy ? <Spinner aria-hidden /> : <RotateCw data-icon="inline-start" aria-hidden />}
-					{busy ? t({ key: 'common.loading' }) : text(retryLabel)}
+					{busy && <Spinner aria-hidden />}
+					{t({ key: busy ? 'common.loading' : 'common.reload' })}
 				</Button>
 			</div>
 		</Alert>

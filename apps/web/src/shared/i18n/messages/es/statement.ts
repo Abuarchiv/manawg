@@ -6,14 +6,15 @@ export default {
 		previousMonth: 'Mes anterior, {month}',
 		nextMonth: 'Mes siguiente, {month}',
 		asPdf: 'Guardar como PDF',
-		reload: 'Recargar',
 		loading: 'Cargando resumen',
 		boundary: {
-			title: 'No se pudo cargar el resumen ahora mismo',
-			body: 'Algo salió mal en la página del resumen. Inténtalo de nuevo o vuelve al inicio del piso.',
+			title: 'El resumen no carga ahora mismo',
+			body: 'Inténtalo de nuevo en un momento.',
 		},
 	},
 	view: {
+		empty:
+			'{current, select, yes {Todavía no hay gastos en {month}} other {En {month} no hubo gastos}}',
 		total: 'Gastos del piso',
 		expenses: '{count, plural, =0 {Sin gastos} one {# gasto} other {# gastos}}',
 		categories: 'Gastos por categoría',
@@ -27,7 +28,6 @@ export default {
 			'{from, select, you {Tú} other {{fromName}}} a {to, select, you {ti} other {{toName}}}',
 		openHint: 'Después de estos pagos todo queda saldado.',
 		settled: 'Todo está saldado',
-		settle: 'Saldar',
 		payers: 'Quién ha pagado',
 		you: 'Tú',
 		share: 'Parte {amount}',

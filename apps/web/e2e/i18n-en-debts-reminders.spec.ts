@@ -85,15 +85,16 @@ test.describe('English debts and reminders', () => {
 				await expect(page.getByRole('heading', { level: 1, name: 'Reminders' })).toBeAttached();
 				await expect(page.getByRole('heading', { name: 'Mina owes you' })).toBeVisible();
 				await expect(page.getByText('€10.00').first()).toBeVisible();
-				await expect(page.getByText('For Rent', { exact: true })).toBeVisible();
-				await expect(page.getByText(/^€10\.00 to .+, still open/)).toBeVisible();
+				await expect(page.getByText('For “Rent”', { exact: true })).toBeVisible();
+				await expect(page.getByText('What Mina reads')).toBeVisible();
+				await expect(page.getByText(/^€10\.00 to .+, open for \d+ days\.$/)).toBeVisible();
 				await expect(
 					page.getByRole('button', { name: 'Remind Mina about €10.00', exact: true }),
 				).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'Recent reminders' })).toBeVisible();
 				await expect(
 					page.getByRole('region', { name: 'Recent reminders' }).getByRole('listitem'),
-				).toContainText('3 days ago, by push');
+				).toContainText('3 days ago');
 
 				await expectNoGermanChrome(page);
 				await expectNoHorizontalOverflow(page);

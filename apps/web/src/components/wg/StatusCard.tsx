@@ -38,6 +38,7 @@ export function StatusCard({
 				'before:absolute before:inset-x-0 before:bottom-full before:h-[env(safe-area-inset-top,0px)] before:bg-inherit',
 				leaving ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
 				className,
+				'data-flow:relative data-flow:top-0',
 			)}
 			{...props}
 		>
