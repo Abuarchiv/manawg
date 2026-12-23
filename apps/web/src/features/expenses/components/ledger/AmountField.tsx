@@ -63,9 +63,9 @@ export function AmountField({
 	return (
 		<div
 			className={cn(
-				'@container relative shrink-0 overflow-hidden px-5 pb-12',
+				'@container relative shrink-0 overflow-hidden px-5',
 				// Room for the picture under the amount, on phones that have it.
-				!compact && '[@media(min-height:44rem)]:pb-17',
+				compact ? 'pb-9' : 'pb-12 [@media(min-height:44rem)]:pb-17',
 			)}
 		>
 			<ThingPhoto
@@ -76,7 +76,7 @@ export function AmountField({
 				style={headPhoto(picture, box, compact ? '4rem' : '5.9rem')}
 			/>
 			{/* Keeps its height while a longer amount gets smaller type. */}
-			<div className={cn('flex items-center', compact ? 'min-h-20' : 'min-h-27')}>
+			<div className={cn('flex items-center', compact ? 'min-h-16' : 'min-h-27')}>
 				<label
 					htmlFor={id}
 					className={cn(
@@ -134,11 +134,14 @@ export function AmountField({
 					{error}
 				</FieldError>
 			) : (
-				<p aria-live="polite" className="relative min-h-12 leading-tight">
+				<p
+					aria-live="polite"
+					className={cn('relative leading-tight', compact ? 'min-h-6' : 'min-h-12 *:block')}
+				>
 					{mine && (
 						<>
-							<span className="block text-sm font-medium">{t('yourShare')}</span>{' '}
-							<span className="block text-2xl font-bold tracking-tight">
+							<span className="text-sm font-medium">{t('yourShare')}</span>{' '}
+							<span className={cn('font-bold tracking-tight', compact ? 'text-lg' : 'text-2xl')}>
 								{formatEuroCents(mine.amountCents, currency, { locale })}
 							</span>
 						</>

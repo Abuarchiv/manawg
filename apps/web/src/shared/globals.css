@@ -599,6 +599,15 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	}
 }
 
+/* Safari shows the page behind its bar above the keyboard; there it continues the open story. */
+html:has(.story input:focus),
+body:has(.story input:focus) {
+	background: var(--story-ground);
+}
+body:has(.story input:focus) [data-app-shell] {
+	visibility: hidden;
+}
+
 /* The same window light as on the stage, over the colour of the person. */
 .story::before {
 	content: "";
@@ -739,43 +748,6 @@ html:has([data-chat-frame]) [data-app-chrome] {
 
 	[data-slot="subnav-link"][aria-current] * {
 		color: inherit;
-	}
-}
-
-/* Safari 27 / Chrome 135: custom dropdown without JS. Older browsers keep the
-   native control; the chevron icon is ours in both cases. */
-@supports (appearance: base-select) {
-	[data-slot="native-select"] {
-		appearance: base-select;
-	}
-	[data-slot="native-select"]::picker-icon {
-		display: none;
-	}
-	[data-slot="native-select"]::picker(select) {
-		margin-block: 0.25rem;
-		padding: 0.25rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
-		background: var(--popover);
-		color: var(--popover-foreground);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-	}
-	[data-slot="native-select"] option {
-		min-height: 2.75rem;
-		padding: 0.5rem 0.625rem;
-		border-radius: var(--radius-md);
-		background: transparent;
-		color: inherit;
-		font-size: 0.875rem;
-	}
-	[data-slot="native-select"] option:hover,
-	[data-slot="native-select"] option:focus-visible {
-		background: var(--accent);
-		color: var(--accent-foreground);
-	}
-	[data-slot="native-select"] option::checkmark {
-		order: 1;
-		margin-inline-start: auto;
 	}
 }
 

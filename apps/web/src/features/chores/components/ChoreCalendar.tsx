@@ -220,7 +220,8 @@ export function ChoreCalendar({
 	return (
 		<section
 			aria-label={t('label')}
-			className={cn('relative -mx-5 pt-3 pb-3', NARROW_WALL, styles.wall)}
+			// Safari on the iPhone clips at the lower edge as well: the shadow needs its room inside.
+			className={cn('relative -mx-5 -mb-5 pt-3 pb-8', NARROW_WALL, styles.wall)}
 		>
 			<div ref={blockRef} className="relative grid touch-pan-y" {...handlers}>
 				<div

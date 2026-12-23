@@ -18,7 +18,7 @@ export function StageEdge() {
 				if (strip.current && entry) strip.current.hidden = !entry.isIntersecting;
 			},
 			// The moment the header turns white, see `header-paper` in globals.css.
-			{ rootMargin: `-${Math.round(header) + 20}px 0px 0px` },
+			{ rootMargin: `-${Math.max(0, Math.round(header) + 20)}px 0px 0px` },
 		);
 		observer.observe(stage);
 		return () => observer.disconnect();
