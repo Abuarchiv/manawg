@@ -113,6 +113,23 @@ export function posterOccurrence(
 	return chosen?.kind === 'event' ? chosen.occurrence : undefined;
 }
 
+/** Other events of that day that run while `event` does; one without an end counts at its start. */
+export function sameTimeEntries(
+	entries: readonly CalendarEntry[],
+	event: EventOccurrence,
+): CalendarEntry[] {
+	if (event.allDay) return [];
+	return entries.filter((entry) => {
+		if (entry.kind !== 'event' || entry.allDay || entry.occurrence === event) return false;
+		const { startsAt, endsAt } = entry.occurrence;
+		return (
+			isSameDay(new Date(startsAt), new Date(event.startsAt)) &&
+			(startsAt === event.startsAt ||
+				(startsAt < (event.endsAt ?? event.startsAt) && (endsAt ?? startsAt) > event.startsAt))
+		);
+	});
+}
+
 /** The dates of each routine, in the order the routines first come up. */
 export function routineDates(
 	entries: readonly CalendarEntry[],

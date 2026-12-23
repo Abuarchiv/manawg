@@ -1,10 +1,9 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { formatDecimal } from '@/core/utils/amount';
+import { useTranslations } from 'next-intl';
 import { useInventoryQuantity } from '@/features/inventory/hooks/use-inventory-quantity';
 import type { InventoryItemDto, InventoryMutationItemDto } from '@/features/inventory/inventory';
-import type { Locale } from '@/shared/i18n/locale';
+import { useQuantityText } from '@/features/inventory/use-quantity-text';
 import { cn } from '@/shared/lib/cn';
 import { ListMark, type ShoppingMarks } from './ListMark';
 import { QuantityStepper } from './QuantityStepper';
@@ -33,7 +32,7 @@ export function InventoryShelfItem({
 	box,
 }: SupplyProps & { box: number }) {
 	const t = useTranslations('inventory');
-	const locale = useLocale() as Locale;
+	const quantityText = useQuantityText();
 	const { quantity, tap } = useInventoryQuantity({
 		item,
 		shareCode,
@@ -67,7 +66,7 @@ export function InventoryShelfItem({
 					{item.name}
 				</span>
 				<span className="text-meta break-words text-muted-foreground">
-					{t('threshold', { amount: formatDecimal(item.threshold, locale) })}
+					{t('threshold', { amount: quantityText(item.threshold, item.unit) })}
 				</span>
 			</button>
 			{/* Side by side when the supply has the board to itself. */}

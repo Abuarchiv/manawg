@@ -38,7 +38,6 @@ import {
 } from '@/features/events/components/calendar-entries';
 import { EventCreateModal } from '@/features/events/components/EventCreateModal';
 import { EventSheet } from '@/features/events/components/EventSheet';
-import { NextEventPoster } from '@/features/events/components/NextEventPoster';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
@@ -270,17 +269,7 @@ export default function CalendarPage() {
 							entries={range}
 							from={isThisMonth ? today : month}
 							foldRoutines={!isThisMonth}
-							posterDay={next && eventDateForDisplay(next.startsAt, next.allDay)}
-							poster={
-								next && (
-									<NextEventPoster
-										occurrence={next}
-										event={calendar.eventsById.get(next.eventId)}
-										today={today}
-										onSelect={rows.onSelect}
-									/>
-								)
-							}
+							next={next}
 							action={backToToday}
 							{...rows}
 						/>

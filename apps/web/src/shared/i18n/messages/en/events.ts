@@ -43,6 +43,7 @@ export default {
 		done: 'Done',
 		recurring: 'repeating',
 		routines: 'Regular events',
+		sameTime: 'At the same time',
 		onWeekday: {
 			mon: 'Mondays',
 			tue: 'Tuesdays',

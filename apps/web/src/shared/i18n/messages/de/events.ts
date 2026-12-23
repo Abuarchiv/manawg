@@ -40,6 +40,7 @@ export default {
 		done: 'Erledigt',
 		recurring: 'wiederkehrend',
 		routines: 'Regelmäßig',
+		sameTime: 'Zur gleichen Zeit',
 		onWeekday: {
 			mon: 'montags',
 			tue: 'dienstags',

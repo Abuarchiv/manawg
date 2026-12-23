@@ -52,11 +52,16 @@ export function QuantityStepper({
 				<Minus aria-hidden />
 			</button>
 			{/* Reaches into the free space around the icons, not over them. */}
-			<p aria-live="polite" aria-atomic="true" className="-mx-1.5 min-w-7 text-center">
-				<span ref={amountRef} className="block text-lg leading-5 font-bold">
+			<p
+				aria-live="polite"
+				aria-atomic="true"
+				// A short unit stays beside its number ("0,5 L"), a long word moves below it.
+				className="-mx-1.5 flex min-w-7 flex-wrap items-baseline justify-center gap-x-1 text-center"
+			>
+				<span ref={amountRef} className="text-lg leading-5 font-bold">
 					{formatDecimal(quantity, locale)}
 				</span>{' '}
-				<span className={withUnit ? '-mt-0.5 block text-xs text-muted-foreground' : 'sr-only'}>
+				<span className={withUnit ? 'text-xs leading-4 text-muted-foreground' : 'sr-only'}>
 					{t('unit', { unit, count: quantity })}
 				</span>
 			</p>

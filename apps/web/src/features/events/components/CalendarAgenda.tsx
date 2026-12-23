@@ -11,10 +11,13 @@ import {
 	groupByDay,
 	isRoutine,
 	routineDates,
+	sameTimeEntries,
 } from '@/features/events/components/calendar-entries';
+import { NextEventPoster } from '@/features/events/components/NextEventPoster';
 import { RoutineRow } from '@/features/events/components/RoutineRow';
 import { useDayText } from '@/features/events/components/use-day-text';
 import { isSameDay } from '@/features/events/event-display';
+import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -86,8 +89,7 @@ export function CalendarAgenda({
 	entries,
 	from,
 	today,
-	poster,
-	posterDay,
+	next,
 	foldRoutines = false,
 	action,
 	...row
@@ -99,9 +101,8 @@ export function CalendarAgenda({
 	/** First day of the shown range. */
 	from: Date;
 	today: Date;
-	/** The next event large; what is due before its day today still stands above it. */
-	poster?: ReactNode;
-	posterDay?: Date | undefined;
+	/** The next event, shown large; what is due before its day today still stands above it. */
+	next?: EventOccurrence | undefined;
 	/** A month away the dates of a routine are one row, not a line each. */
 	foldRoutines?: boolean;
 	action?: ReactNode;
@@ -110,10 +111,17 @@ export function CalendarAgenda({
 	const locale = useLocale() as Locale;
 	const dayText = useDayText();
 	const routines = foldRoutines ? routineDates(entries, row.eventsById) : [];
-	const days = groupByDay(
-		foldRoutines ? entries.filter((entry) => !isRoutine(entry, row.eventsById)) : entries,
-		from,
+	const sameTime = next ? sameTimeEntries(entries, next) : [];
+	// What the poster and the rows right below it already show is not repeated further down.
+	const rest = entries.filter(
+		(entry) =>
+			!sameTime.includes(entry) &&
+			!(entry.kind === 'event' && entry.occurrence === next) &&
+			!(foldRoutines && isRoutine(entry, row.eventsById)),
 	);
+	const days = groupByDay(rest, from);
+	const posterDay = next && eventDateForDisplay(next.startsAt, next.allDay);
+	const empty = days.length + routines.length === 0;
 	const first = days[0]?.date;
 	const todayFirst = Boolean(
 		first && isSameDay(first, today) && posterDay && !isSameDay(posterDay, today),
@@ -162,10 +170,33 @@ export function CalendarAgenda({
 			className="@container flex min-w-0 flex-col gap-1"
 		>
 			{todayFirst && <ul className="-mt-2 flex min-w-0 flex-col">{dayItems[0]}</ul>}
-			{poster && <div className={todayFirst ? 'pt-2 pb-4' : 'pb-4'}>{poster}</div>}
+			{next && (
+				<div className={cn('flex min-w-0 flex-col pb-4', todayFirst && 'pt-2')}>
+					<NextEventPoster
+						occurrence={next}
+						event={row.eventsById.get(next.eventId)}
+						today={today}
+						onSelect={row.onSelect}
+					/>
+					{sameTime.length > 0 && (
+						<>
+							<h3 className="pt-4 text-body font-semibold">{t('agenda.sameTime')}</h3>
+							<ul className="flex min-w-0 flex-col">
+								{sameTime.map((entry) => (
+									<li key={entry.key}>
+										<CalendarEntryRow entry={entry} todayStart={today} {...row} />
+									</li>
+								))}
+							</ul>
+						</>
+					)}
+				</div>
+			)}
 			<div
 				className={
-					headingHidden && !action ? 'sr-only' : 'flex min-w-0 items-center justify-between gap-3'
+					(headingHidden || (next && empty)) && !action
+						? 'sr-only'
+						: 'flex min-w-0 items-center justify-between gap-3'
 				}
 			>
 				<h2 id="calendar-upcoming-heading" className="min-w-0">
@@ -173,9 +204,7 @@ export function CalendarAgenda({
 				</h2>
 				{action}
 			</div>
-			{days.length + routines.length === 0 && (
-				<p className="py-1 text-muted-foreground">{t('month.noEvents')}</p>
-			)}
+			{empty && !next && <p className="py-1 text-muted-foreground">{t('month.noEvents')}</p>}
 			{later.length > 0 && <ul className="flex min-w-0 flex-col">{later}</ul>}
 			{routines.length > 0 && (
 				<>
