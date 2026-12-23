@@ -24,7 +24,7 @@ import { LedgerSearch } from './LedgerSearch';
 import { type LedgerMonth, posterIds } from './ledger-days';
 
 const loadDetail = () => import('./ExpenseDetailSheet').then((module) => module.ExpenseDetailSheet);
-const ExpenseDetailSheet = dynamic(loadDetail);
+const ExpenseDetailSheet = dynamic(loadDetail, { ssr: false });
 
 /** Heading above the ledger; it receives focus once a deleted row is gone. */
 const EXPENSE_HISTORY_HEADING_ID = 'expense-history-heading';

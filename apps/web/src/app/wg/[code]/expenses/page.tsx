@@ -46,15 +46,19 @@ const loadExpenseForm = () =>
 const ExpenseFormSection = dynamic(loadExpenseForm, { loading: ExpenseFormLoading });
 
 /** Only there when a link opens one template. */
-const RecurringExpensesSection = dynamic(() =>
-	import('@/features/expenses/components/ledger/RecurringExpensesSection').then(
-		(module) => module.RecurringExpensesSection,
-	),
+const RecurringExpensesSection = dynamic(
+	() =>
+		import('@/features/expenses/components/ledger/RecurringExpensesSection').then(
+			(module) => module.RecurringExpensesSection,
+		),
+	{ ssr: false },
 );
-const PaymentsSheet = dynamic(() =>
-	import('@/features/expenses/components/debts/PaymentsSheet').then(
-		(module) => module.PaymentsSheet,
-	),
+const PaymentsSheet = dynamic(
+	() =>
+		import('@/features/expenses/components/debts/PaymentsSheet').then(
+			(module) => module.PaymentsSheet,
+		),
+	{ ssr: false },
 );
 
 export default function ExpensesPage() {

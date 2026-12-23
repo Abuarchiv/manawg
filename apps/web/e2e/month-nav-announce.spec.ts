@@ -59,7 +59,7 @@ test.describe('month navigation announcement', () => {
 		};
 		const title = page.locator('h2[aria-live="polite"][aria-atomic="true"]');
 		await expect(title).toHaveText(shown(now));
-		await page.getByRole('button', { name: 'Nächster Monat', exact: true }).click();
+		await page.getByRole('button', { name: /^Nächster Monat, / }).click();
 		await expect(title).toHaveText(shown(next));
 	});
 
