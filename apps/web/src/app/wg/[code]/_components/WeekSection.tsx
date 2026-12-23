@@ -191,7 +191,7 @@ export function WeekSection({
 				agenda.upcoming.length === 0 && (
 					<p className="flex items-center gap-2 rounded-xl border p-3 text-sm text-muted-foreground">
 						<CalendarDays className="size-4 shrink-0" aria-hidden />
-						{t('nothingPlanned')}
+						{t(agenda.ownChoresElsewhere ? 'nothingElsePlanned' : 'nothingPlanned')}
 					</p>
 				)}
 		</section>
