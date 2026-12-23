@@ -29,12 +29,13 @@ import { LastReply } from './LastReply';
 import { PostAuthor, PostMeta } from './PostAuthor';
 import { useCommentDraft } from './use-comment-draft';
 
-const AnnouncementThread = dynamic(() =>
-	import('./AnnouncementThread').then((module) => module.AnnouncementThread),
+const AnnouncementThread = dynamic(
+	() => import('./AnnouncementThread').then((module) => module.AnnouncementThread),
+	{ ssr: false },
 );
 const loadEdit = () =>
 	import('./AnnouncementEditDrawer').then((module) => module.AnnouncementEditDrawer);
-const AnnouncementEditDrawer = dynamic(loadEdit);
+const AnnouncementEditDrawer = dynamic(loadEdit, { ssr: false });
 
 /**
  * Yellow card with the light of a window in the corner. It stays yellow in dark mode, so the

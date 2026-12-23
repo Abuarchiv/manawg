@@ -29,10 +29,12 @@ import { QueuedPost, useQueuedPosts } from '@/features/announcements/components/
 import { useAnnouncementsPage } from '@/features/announcements/hooks/use-announcements-page';
 import { useMessage } from '@/shared/i18n/message';
 
-const AnnouncementComposer = dynamic(() =>
-	import('@/features/announcements/components/AnnouncementComposer').then(
-		(module) => module.AnnouncementComposer,
-	),
+const AnnouncementComposer = dynamic(
+	() =>
+		import('@/features/announcements/components/AnnouncementComposer').then(
+			(module) => module.AnnouncementComposer,
+		),
+	{ ssr: false },
 );
 
 /** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
