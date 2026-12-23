@@ -3,10 +3,11 @@ export interface MentionTrigger {
 	startIndex: number;
 }
 
+/** The mention being typed at the cursor; a lone "@" counts and asks for everyone. */
 export function detectMention(value: string, cursor: number): MentionTrigger | null {
 	const upTo = value.slice(0, cursor);
 	// Unicode letters like the mention check on send, otherwise the picker stops at "René" after the é.
-	const match = /(?:^|\s)@([\p{L}\p{N}_-]{1,40})$/u.exec(upTo);
+	const match = /(?:^|\s)@([\p{L}\p{N}_-]{0,40})$/u.exec(upTo);
 	if (!match) return null;
 	const start = upTo.length - (match[1]?.length ?? 0) - 1;
 	return { query: match[1] ?? '', startIndex: start };

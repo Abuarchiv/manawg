@@ -1,53 +1,56 @@
 'use client';
 
-import { Check, CheckCheck, Reply } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import { memo, useEffect, useRef, useState } from 'react';
+import { Reply } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bubble, BubbleContent, BubbleGroup, BubbleTail } from '@/components/ui/bubble';
-import { Message, MessageAvatar, MessageContent } from '@/components/ui/message';
-import { initials, memberTint } from '@/components/wg/MemberAvatar';
-import { formatTimeFull } from '@/core/utils/time';
-import { dateTimeFormat } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
-import { type Message as I18nMessage, useMessage } from '@/shared/i18n/message';
+import { useToast } from '@/components/ui/Toast';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import type { MemberInfo } from '@/shared/lib/member-types';
-import { canDeleteMessage, canEditMessage } from '../chat-pure';
 import type { BubbleMessage, ReactionSummary } from '../chat-types';
 import { useBubbleGestures } from '../hooks/use-bubble-gestures';
+import { useBubbleTap } from '../hooks/use-bubble-tap';
 import { useMessageBubbleActions } from '../hooks/use-message-bubble-actions';
-import { BUBBLE_TEXT, MessageActionsMenu } from './MessageActionsMenu';
-import {
-	MessageDeleteDialog,
-	MessageEditForm,
-	MessageImage,
-	MessageReactions,
-} from './MessageBubbleParts';
-import { ReactionPicker } from './ReactionPicker';
+import { BubbleBody } from './BubbleBody';
+import styles from './chat.module.css';
+import { MessageEditForm, MessageReactions } from './MessageBubbleParts';
+import { type BubbleOverlay, MessageOverlays } from './MessageOverlays';
+import { UnsentNote } from './UnsentNote';
 
-export type { BubbleMessage, ReactionSummary } from '../chat-types';
+/** A message younger than this when it first renders was just sent or received and slides in. */
+const FRESH_MS = 10_000;
+/** What a double tap says. */
+const HEART = '❤️';
 
 interface MessageBubbleProps {
 	message: BubbleMessage;
-	sender: MemberInfo | null;
+	sender: { name: string } | null;
 	currentMemberId: string;
 	isAdmin: boolean;
 	isOwn: boolean;
-	grouped?: boolean;
-	/** Own messages: how many of the other members have read this one, out of how many. */
-	readCount?: number;
-	readTotal?: number;
+	/** First and last message of a run by the same person: name on top, avatar and corner below. */
+	startsRun: boolean;
+	endsRun: boolean;
+	/** Own messages: ids of who has read this one, joined to one string so that `memo` can compare it. */
+	readByIds: string;
+	readTotal: number;
+	/** The newest own message shows who has read it. */
+	showsReadBy: boolean;
 	draftKey: string;
 	reactions: ReactionSummary[];
 	replyTo: BubbleMessage | null;
 	replyToSender: { name: string } | null;
-	onReact: (messageId: string, emoji: string) => Promise<I18nMessage | null>;
-	onUnreact: (messageId: string, emoji: string) => Promise<I18nMessage | null>;
-	onEdit: (messageId: string, next: string) => Promise<I18nMessage | null>;
-	onDelete: (messageId: string) => Promise<I18nMessage | null>;
+	onReact: (messageId: string, emoji: string) => Promise<Message | null>;
+	onUnreact: (messageId: string, emoji: string) => Promise<Message | null>;
+	onEdit: (messageId: string, next: string) => Promise<Message | null>;
+	onDelete: (messageId: string) => Promise<Message | null>;
 	onReply: (messageId: string) => void;
+	onJump: (messageId: string) => void;
+	/** For a message the server does not have: send it again, or take it back into the composer. */
+	onRetry: (messageId: string) => void;
+	onTakeBack: (messageId: string) => void;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -56,9 +59,11 @@ export const MessageBubble = memo(function MessageBubble({
 	currentMemberId,
 	isAdmin,
 	isOwn,
-	grouped = false,
-	readCount = 0,
-	readTotal = 0,
+	startsRun,
+	endsRun,
+	readByIds,
+	readTotal,
+	showsReadBy,
 	draftKey,
 	reactions,
 	replyTo,
@@ -68,11 +73,15 @@ export const MessageBubble = memo(function MessageBubble({
 	onEdit,
 	onDelete,
 	onReply,
+	onJump,
+	onRetry,
+	onTakeBack,
 }: MessageBubbleProps) {
 	const t = useTranslations('chat');
 	const tCommon = useTranslations('common');
 	const render = useMessage();
-	const locale = useLocale() as Locale;
+	const toast = useToast();
+	const { members } = useWg();
 	const actions = useMessageBubbleActions({
 		message,
 		draftKey,
@@ -81,78 +90,85 @@ export const MessageBubble = memo(function MessageBubble({
 		onEdit,
 		onDelete,
 	});
-	const { editing, pending, reactionPending, error, deleteOpen } = actions;
+	const { editing, pending, reactionPending, error } = actions;
 	const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
-	const actionsTriggerRef = useRef<HTMLButtonElement | null>(null);
-	const wasEditingRef = useRef(false);
+	const triggerRef = useRef<HTMLButtonElement | null>(null);
 	const deletedRef = useRef<HTMLParagraphElement | null>(null);
 	const rowRef = useRef<HTMLDivElement | null>(null);
+	const liftRef = useRef<HTMLDivElement | null>(null);
 	const replyIconRef = useRef<HTMLSpanElement | null>(null);
-	const [menuOpen, setMenuOpen] = useState(false);
+	const wasEditingRef = useRef(false);
+	const bodyId = useId();
+	const [overlay, setOverlay] = useState<BubbleOverlay>(null);
+	// Mounted with the first opening: a long history would otherwise carry two overlays per message.
+	const [overlaysMounted, setOverlaysMounted] = useState(false);
+	const [lifted, setLifted] = useState(false);
+	const [heart, setHeart] = useState(false);
+	const [fresh] = useState(() => Date.now() - Date.parse(message.createdAt) < FRESH_MS);
 	const isDeleted = Boolean(message.deletedAt);
+	const isOutgoing = message.outgoing !== undefined;
+	const readBy = members.filter((m) => readByIds.includes(m.id)).map((m) => m.name);
+	const readByAll = readTotal > 0 && readBy.length >= readTotal;
+	const memberNames = useMemo(() => members.map((m) => m.name), [members]);
+
+	function openMenu() {
+		if (pending) return;
+		setOverlaysMounted(true);
+		setOverlay('menu');
+	}
+	async function react(emoji: string, mine: boolean) {
+		const failure = await actions.toggleReaction(emoji, mine);
+		if (failure) toast.error(render(failure));
+	}
+
 	const gestures = useBubbleGestures({
 		rowRef,
 		iconRef: replyIconRef,
-		enabled: !isDeleted && !editing && !pending,
+		enabled: !isDeleted && !editing && !pending && !isOutgoing,
 		onReply: () => onReply(message.id),
-		onLongPress: () => setMenuOpen(true),
+		onLongPress: openMenu,
 	});
-	const editable = canEditMessage(message, { id: currentMemberId });
-	const deletable = canDeleteMessage(message, {
-		id: currentMemberId,
-		role: isAdmin ? 'admin' : null,
+	const tap = useBubbleTap({
+		swallowsClick: gestures.swallowsClick,
+		onMenu: openMenu,
+		onLike: () => {
+			const mine = reactions.some((reaction) => reaction.emoji === HEART && reaction.mine);
+			setHeart(!mine);
+			void react(HEART, mine);
+		},
 	});
+
+	const showsReactions =
+		!isDeleted && !isOutgoing && (reactions.length > 0 || reactionPending !== null);
 	const senderName = sender?.name ?? tCommon('unknownPerson');
-	const align = isOwn ? 'end' : 'start';
-	const readByAll = readTotal > 0 && readCount >= readTotal;
-	// Time and read ticks sit small at the bottom right of the bubble; the date is in the day pill.
-	const timeStamp = (
-		<span className="float-end ms-2 mt-1.5 inline-flex items-center gap-0.5 text-meta leading-none">
-			<span className="opacity-80">
-				{message.editedAt && !isDeleted && `${t('bubble.edited')} · `}
-				<time dateTime={message.createdAt} title={formatTimeFull(message.createdAt, locale)}>
-					{dateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
-						new Date(message.createdAt),
-					)}
-				</time>
-			</span>
-			{isOwn && !isDeleted && (
-				<span
-					role="img"
-					aria-label={
-						readByAll
-							? t('bubble.readAll')
-							: readCount > 0
-								? t('bubble.readSome', { count: String(readCount), total: String(readTotal) })
-								: t('bubble.sent')
-					}
-					className={cn('inline-flex', readByAll ? 'font-semibold' : 'opacity-60')}
-				>
-					{readCount > 0 ? (
-						<CheckCheck aria-hidden className="size-3.5" />
-					) : (
-						<Check aria-hidden className="size-3.5" />
-					)}
-				</span>
-			)}
-		</span>
-	);
+	const quotedId = message.replyToMessageId;
+	const bubble = {
+		message,
+		senderName,
+		isOwn,
+		startsRun,
+		memberNames,
+		ownName: members.find((m) => m.id === currentMemberId)?.name ?? '',
+		quote: quotedId
+			? { message: replyTo, senderName: replyToSender?.name ?? tCommon('unknownPerson') }
+			: null,
+		hasReactions: showsReactions,
+		readByAll,
+	};
 
 	useEffect(() => {
 		if (!editing) {
 			if (wasEditingRef.current) {
 				wasEditingRef.current = false;
-				actionsTriggerRef.current?.focus();
+				triggerRef.current?.focus();
 			}
 			return;
 		}
 		wasEditingRef.current = true;
-		const textarea = editTextareaRef.current;
-		// WebKit scrolls the grown bubble not into view on its own; do it after layout so that Speichern/Abbrechen stay visible.
-		textarea?.focus({ preventScroll: true });
-		const frame = requestAnimationFrame(() =>
-			textarea?.closest('[data-slot="message"]')?.scrollIntoView({ block: 'nearest' }),
-		);
+		editTextareaRef.current?.focus({ preventScroll: true });
+		// WebKit does not scroll the grown bubble into view on its own; do it after layout so that
+		// save and cancel stay visible.
+		const frame = requestAnimationFrame(() => rowRef.current?.scrollIntoView({ block: 'nearest' }));
 		return () => cancelAnimationFrame(frame);
 	}, [editing]);
 
@@ -162,135 +178,169 @@ export const MessageBubble = memo(function MessageBubble({
 			<span
 				ref={replyIconRef}
 				aria-hidden
-				className="absolute start-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-foreground/10 opacity-0"
+				className="absolute start-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground opacity-0 shadow-float"
 			>
-				<Reply className="size-4" />
+				<Reply className="size-5" />
 			</span>
-			<Message
+			<div
 				ref={rowRef}
-				align={align}
 				id={`message-${message.id}`}
-				aria-busy={pending || Boolean(reactionPending)}
-				// Own bubbles keep room at the edge for their tail.
-				className={cn('transition-transform duration-200 ease-out', isOwn && 'pe-2')}
-			>
-				{/* Own messages go without avatar; others show avatar and name only at the start of a run. */}
-				{!isOwn && (
-					<MessageAvatar className={cn('self-start', grouped && 'invisible')} aria-hidden>
-						<Avatar className="size-7 text-xs">
-							<AvatarFallback style={memberTint(senderName)}>
-								{initials(senderName, 1)}
-							</AvatarFallback>
-						</Avatar>
-					</MessageAvatar>
+				aria-busy={pending || Boolean(reactionPending) || message.outgoing?.status === 'sending'}
+				className={cn(
+					'grid grid-cols-[32px_minmax(0,1fr)] gap-x-[9px] px-[15px] transition-transform duration-200 ease-out',
+					fresh && [
+						'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2',
+						'motion-safe:[animation-duration:170ms]',
+					],
 				)}
-				<MessageContent className="gap-0.5">
-					{editing ? (
-						<MessageEditForm
-							messageId={message.id}
-							draft={actions.draft}
-							error={error}
-							pending={pending}
-							textareaRef={editTextareaRef}
-							onChange={actions.changeDraft}
-							onSave={() => void actions.saveEdit()}
-							onCancel={actions.cancelEdit}
-							canCancel={() => !actions.pendingRef.current}
-						/>
-					) : (
-						<BubbleGroup className="min-w-0 max-w-[85%] group-data-[align=end]/message:self-end">
-							<Bubble
-								variant={isDeleted ? 'muted' : isOwn ? 'sent' : 'received'}
-								align={align}
-								className={cn(
-									'max-w-full',
-									!grouped &&
-										!isDeleted &&
-										(isOwn
-											? '*:data-[slot=bubble-content]:rounded-se-none'
-											: '*:data-[slot=bubble-content]:rounded-ss-none'),
-								)}
-							>
-								{!grouped && !isDeleted && <BubbleTail />}
-								{isDeleted ? (
-									<BubbleContent className={BUBBLE_TEXT}>
-										<p ref={deletedRef} tabIndex={-1} className="outline-none">
-											{t('deleted')}
-											{timeStamp}
-										</p>
-									</BubbleContent>
-								) : (
-									<MessageActionsMenu
-										message={message}
-										senderName={senderName}
-										isOwn={isOwn}
-										showSenderName={!isOwn && !grouped}
-										open={menuOpen}
-										onOpenChange={(next, reason) => {
-											// The click that ends a long press or swipe lands on the trigger or the new backdrop; it must not toggle the menu.
-											if (
-												(reason === 'trigger-press' || reason === 'outside-press') &&
-												gestures.swallowsClick()
-											)
-												return;
-											setMenuOpen(next);
-										}}
-										reactions={reactions}
-										onQuickReact={(emoji, mine) => void actions.toggleReaction(emoji, mine)}
-										replyTo={replyTo}
-										replyToSender={replyToSender}
-										timeStamp={timeStamp}
-										triggerRef={actionsTriggerRef}
-										disabled={pending}
-										reactionPending={Boolean(reactionPending)}
-										editable={editable}
-										deletable={deletable}
-										hasDraft={actions.hasDraft}
-										onReactOpen={() => actions.setReactOpen(true)}
-										onReply={onReply}
-										onEdit={actions.startEdit}
-										onDelete={actions.openDelete}
-									/>
-								)}
-								{reactions.length > 0 && (
-									<MessageReactions
-										reactions={reactions}
-										align={align}
-										senderName={senderName}
-										disabled={isDeleted || Boolean(reactionPending)}
-										pendingEmoji={reactionPending}
-										onToggle={(emoji, mine) => void actions.toggleReaction(emoji, mine)}
-									/>
-								)}
-							</Bubble>
-							{!isDeleted && message.imageUrl && (
-								<MessageImage imageUrl={message.imageUrl} senderName={senderName} />
-							)}
-						</BubbleGroup>
-					)}
-					{error && !deleteOpen && (
-						<Alert id={`message-edit-error-${message.id}`} variant="destructive">
-							<AlertDescription>{render(error)}</AlertDescription>
-						</Alert>
-					)}
-					<ReactionPicker
-						open={actions.reactOpen}
-						onOpenChange={actions.setReactOpen}
-						onSelect={(emoji) => actions.toggleReaction(emoji, false)}
-						returnFocusRef={actionsTriggerRef}
+			>
+				{!isOwn && endsRun && !editing && (
+					<MemberAvatar
+						name={senderName}
+						size={32}
+						// Level with the bubble, not with the reactions hanging from it.
+						className={cn('col-start-1 row-start-1 self-end', showsReactions && 'mb-[15px]')}
 					/>
-					<MessageDeleteDialog
-						open={deleteOpen}
-						pending={pending}
+				)}
+				{editing ? (
+					<MessageEditForm
+						messageId={message.id}
+						draft={actions.draft}
 						error={error}
-						onOpenChange={(open) => {
-							if (!actions.pendingRef.current) actions.setDeleteOpen(open);
-						}}
-						onConfirm={() => void actions.remove()}
-						finalFocus={() => deletedRef.current ?? true}
+						pending={pending}
+						textareaRef={editTextareaRef}
+						onChange={actions.changeDraft}
+						onSave={() => void actions.saveEdit()}
+						onCancel={actions.cancelEdit}
+						canCancel={() => !actions.pendingRef.current}
 					/>
-				</MessageContent>
-			</Message>
+				) : isDeleted ? (
+					<p
+						ref={deletedRef}
+						tabIndex={-1}
+						className={cn(
+							'col-start-2 row-start-1 w-fit rounded-[1.25rem] border border-border bg-background/80 px-3.5 py-2 text-sm text-muted-foreground outline-none',
+							isOwn && 'justify-self-end',
+						)}
+					>
+						{t('deleted')}
+					</p>
+				) : (
+					<div
+						ref={liftRef}
+						className={cn(
+							'col-start-2 row-start-1 flex w-fit max-w-[min(94%,18.125rem)] min-w-0 flex-col',
+							isOwn ? 'items-end justify-self-end' : 'items-start',
+							lifted && 'opacity-0',
+						)}
+					>
+						<div
+							data-slot="bubble-content"
+							// No text selection or iOS callout: a long press opens the menu instead.
+							className="relative max-w-full min-w-0 select-none [-webkit-touch-callout:none] motion-safe:transition-transform motion-safe:duration-150 motion-safe:has-[>button:active]:scale-[0.98]"
+						>
+							<BubbleBody
+								{...bubble}
+								bodyId={bodyId}
+								swallowsClick={gestures.swallowsClick}
+								onJump={() => {
+									if (quotedId && !gestures.swallowsClick()) onJump(quotedId);
+								}}
+							/>
+							{/* Covers the bubble; links, the quote and the picture lie above it and keep their own tap. */}
+							{!isOutgoing && (
+								<button
+									ref={triggerRef}
+									type="button"
+									// Safari's Tab key skips buttons without a tabindex.
+									tabIndex={0}
+									aria-haspopup="dialog"
+									aria-expanded={overlay === 'menu'}
+									aria-label={t('menu.actionsFor', { name: senderName })}
+									aria-describedby={message.body ? bodyId : undefined}
+									disabled={pending}
+									{...tap}
+									className="absolute inset-0 cursor-pointer rounded-[1.25rem] outline-none focus-visible:ring-3 focus-visible:ring-ring"
+								/>
+							)}
+							{heart && (
+								<span
+									aria-hidden
+									onAnimationEnd={() => setHeart(false)}
+									className={cn(
+										styles.heart,
+										'pointer-events-none absolute inset-0 z-2 flex items-center justify-center text-[3.5rem] leading-none',
+									)}
+								>
+									{HEART}
+								</span>
+							)}
+						</div>
+						{showsReactions && (
+							<MessageReactions
+								reactions={reactions}
+								senderName={senderName}
+								pendingEmoji={reactionPending}
+								onToggle={(emoji, mine) => void react(emoji, mine)}
+								isOwn={isOwn}
+							/>
+						)}
+					</div>
+				)}
+				{error && overlay === null && (
+					<Alert
+						id={`message-edit-error-${message.id}`}
+						variant="destructive"
+						className="col-span-full mt-1.5"
+					>
+						<AlertDescription>{render(error)}</AlertDescription>
+					</Alert>
+				)}
+				{message.outgoing?.status === 'failed' && (
+					<UnsentNote
+						error={message.outgoing.error}
+						onRetry={() => onRetry(message.id)}
+						onTakeBack={() => onTakeBack(message.id)}
+					/>
+				)}
+				{showsReadBy && readBy.length > 0 && !editing && (
+					<span
+						role="img"
+						aria-label={
+							readByAll ? t('bubble.readAll') : t('bubble.readSome', { names: readBy.join(', ') })
+						}
+						className="col-start-2 flex justify-self-end pt-1.5 pe-0.5"
+					>
+						{readBy.map((name) => (
+							<MemberAvatar
+								key={name}
+								name={name}
+								size={18}
+								className="ring-2 ring-background not-first:-ms-1"
+							/>
+						))}
+					</span>
+				)}
+			</div>
+			{overlaysMounted && (
+				<MessageOverlays
+					bubble={bubble}
+					reactions={reactions}
+					readBy={readBy}
+					currentMemberId={currentMemberId}
+					isAdmin={isAdmin}
+					actions={actions}
+					overlay={overlay}
+					setOverlay={setOverlay}
+					onLift={setLifted}
+					swallowsClick={gestures.swallowsClick}
+					onReact={(emoji, mine) => void react(emoji, mine)}
+					onReply={() => onReply(message.id)}
+					liftRef={liftRef}
+					triggerRef={triggerRef}
+					deletedRef={deletedRef}
+				/>
+			)}
 		</div>
 	);
 });

@@ -1,4 +1,4 @@
-// Chat: compose/Enter semantics, edit focus, iOS keyboard, read-marker retry and 200% reflow.
+// Chat: compose/Enter semantics, edit focus, failed sends, iOS keyboard, read receipts and 200% reflow.
 // Why: the composer must never lose a draft and must stay usable above the iOS keyboard.
 
 import { expect, type Page, test } from '@playwright/test';
@@ -21,10 +21,17 @@ test.describe('chat edit focus', () => {
 		const actions = message.getByRole('button', { name: /Aktionen für Nachricht/ });
 		await actions.focus();
 		await page.keyboard.press('Enter');
+		const sheet = page.getByRole('dialog', { name: 'Deine Nachricht' });
+		await expect(sheet.getByRole('button', { name: 'Mit 👍 reagieren' })).toBeVisible();
+		await expect
+			.poll(() => sheet.evaluate((element) => element.contains(document.activeElement)))
+			.toBe(true);
 		// The reaction bar (six emojis and "+"), reply and copy come before edit.
-		await expect(page.getByRole('menuitem', { name: 'Mit 👍 reagieren' })).toBeFocused();
-		for (let step = 0; step < 9; step++) await page.keyboard.press('ArrowDown');
-		const editAction = page.getByRole('menuitem', { name: 'Bearbeiten' });
+		const editAction = sheet.getByRole('button', { name: 'Bearbeiten' });
+		for (let step = 0; step < 12; step++) {
+			if (await editAction.evaluate((element) => element === document.activeElement)) break;
+			await page.keyboard.press('Tab');
+		}
 		await expect(editAction).toBeFocused();
 		await page.keyboard.press('Enter');
 		const editor = message.getByRole('textbox', { name: 'Nachricht bearbeiten' });
@@ -129,23 +136,24 @@ test.describe('chat edit focus', () => {
 		await expect(second.message).toContainText('bearbeitet');
 		expect(patches).toBe(1);
 
-		await second.actions.click();
-		await page.getByRole('menuitem', { name: 'Löschen' }).click();
-		await page.getByRole('button', { name: 'Jetzt löschen' }).click();
+		// The quote in the middle of the bubble has its own tap: it jumps to the quoted message.
+		await second.actions.click({ position: { x: 20, y: 4 } });
+		await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Jetzt löschen' }).click();
 		await expect(second.message).toContainText('gelöscht');
 		await expect(second.message).not.toContainText('bearbeitet');
 	});
 
-	test('a vanished reply target tells how to continue and keeps the text', async ({ page }) => {
+	test('a vanished reply target tells how to continue and gives the text back', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 360, height: 740 });
 		await setupMember(page);
 		await mockUnreadCount(page, `/api/wg/${FIXTURE_WG.shareCode}`);
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, (route) =>
 			route.request().method() === 'POST'
 				? route.fulfill({ status: 400, json: { error: 'reply_to_not_found' } })
-				: route.fulfill({
-						json: { messages: [], refreshedMessages: [], reactions: [], mentions: [] },
-					}),
+				: route.fulfill({ json: { messages: [], refreshedMessages: [], reactions: [] } }),
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
 		await dismissOnboarding(page);
@@ -153,13 +161,21 @@ test.describe('chat edit focus', () => {
 		await page
 			.locator(`#message-${MESSAGE_ID}`)
 			.getByRole('button', { name: /Aktionen für Nachricht/ })
-			.click();
-		await page.getByRole('menuitem', { name: 'Antworten' }).click();
+			.click({ position: { x: 20, y: 4 } });
+		await page.getByRole('dialog').getByRole('button', { name: 'Antworten' }).click();
 		const composer = page.getByRole('textbox', { name: 'Chat-Nachricht' });
 		await composer.fill('Hallo zurück');
 		await page.getByRole('button', { name: 'Nachricht senden' }).click();
+		await expect(composer).toHaveValue('');
 		await expect(page.getByText('Entferne die Antwort und sende erneut.')).toBeVisible();
+		const unsent = page.locator('[data-slot="bubble-content"]').filter({ hasText: 'Hallo zurück' });
+		await expect(unsent).toBeVisible();
+
+		await page.getByRole('log').getByRole('button', { name: 'Bearbeiten', exact: true }).click();
 		await expect(composer).toHaveValue('Hallo zurück');
+		await expect(composer).toBeFocused();
+		await expect(page.getByRole('button', { name: 'Antwort abbrechen' })).toBeVisible();
+		await expect(unsent).toBeHidden();
 	});
 });
 
@@ -222,10 +238,9 @@ test.describe('chat ios keyboard', () => {
 	});
 
 	test('chat document does not overshoot the viewport at rest', async ({ page }) => {
-		// The WG shell reserves padding-bottom for the fixed bottom nav so normal
-		// scrolling pages clear it. Chat already ends above the nav via its own
-		// height calc, so that reserve must be cancelled — otherwise the whole
-		// page (not just the message list) rubber-bands on iOS.
+		// The WG shell reserves padding-bottom for the fixed bottom nav, which the chat hides. The
+		// reserve must be cancelled here, otherwise the whole page (not just the message list)
+		// rubber-bands on iOS.
 		await page.setViewportSize({ width: 390, height: 844 });
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
@@ -237,7 +252,7 @@ test.describe('chat ios keyboard', () => {
 		expect(overshoot).toBeLessThanOrEqual(0);
 	});
 
-	test('chat composer stays above the nav while the offline banner is shown', async ({
+	test('chat composer stays on screen while the offline banner is shown', async ({
 		page,
 		context,
 	}) => {
@@ -252,12 +267,11 @@ test.describe('chat ios keyboard', () => {
 		await expect
 			.poll(() =>
 				page.evaluate(() => {
-					const nav = document.querySelector('nav[data-app-chrome]')?.getBoundingClientRect();
-					const field = document
+					const composer = document
 						.querySelector('textarea[aria-label="Chat-Nachricht"]')
 						?.closest('[data-chat-composer]')
 						?.getBoundingClientRect();
-					return nav && field ? Math.round(nav.top - field.bottom) : null;
+					return composer ? Math.round(window.innerHeight - composer.bottom) : null;
 				}),
 			)
 			.toBeGreaterThanOrEqual(0);
@@ -265,68 +279,28 @@ test.describe('chat ios keyboard', () => {
 	});
 });
 
-test.describe('chat read retry', () => {
+test.describe('chat read receipt', () => {
 	skipUnlessFixtures();
 
-	for (const colorScheme of ['light'] as const) {
-		test(`chat read failures remain visible and retryable (${colorScheme}, 320px)`, async ({
-			page,
-		}) => {
-			await page.setViewportSize({ width: 320, height: 740 });
-			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-			await setupMember(page);
-			const member = { id: '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55', name: 'Test', active: true };
-			await page.route(`**/api/wg/${FIXTURE_WG.shareCode}`, (route) =>
-				route.fulfill({ json: { currentMember: { memberId: member.id, name: member.name } } }),
-			);
-			await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/members`, (route) =>
-				route.fulfill({ json: { members: [member] } }),
-			);
-			await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/unread-count`, (route) =>
-				route.fulfill({ json: { count: 2 } }),
-			);
-			const receipts: string[] = [];
-			let releaseSuccess = () => {};
-			const successGate = new Promise<void>((resolve) => {
-				releaseSuccess = resolve;
-			});
-			await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/read`, async (route) => {
-				receipts.push(route.request().postDataJSON().lastReadMessageId);
-				if (receipts.length === 1) return route.abort('failed');
-				if (receipts.length === 2)
-					return route.fulfill({ status: 503, json: { error: 'db_down' } });
-				await successGate;
-				await route.fulfill({ json: { ok: true } });
-			});
-			await page.goto(`/wg/${FIXTURE_WG.shareCode}/chat`);
-			await expect.poll(() => receipts.length).toBe(1);
-			const error = page
-				.getByRole('alert')
-				.filter({ hasText: 'Lesestatus konnte nicht gespeichert werden.' });
-			await expect(error).toBeVisible();
-			await page.screenshot({ path: test.info().outputPath('read-error.png') });
-			const retry = error.getByRole('button', { name: 'Lesestatus erneut speichern' });
-			await retry.click();
-			await expect.poll(() => receipts.length).toBe(2);
-			await expect(error).toBeVisible();
-			// Request arrival alone does not mean the 503 response was processed yet.
-			await expect
-				.poll(async () => {
-					await retry.click();
-					return receipts.length;
-				})
-				.toBe(3);
-			await retry.click();
-			await expect(error).toBeVisible();
-			expect(receipts).toEqual(Array(3).fill('8c1bb4a9-4722-42fe-bb86-aebf2e2d5b11'));
-			releaseSuccess();
-			await expect(error).toBeHidden();
-			await expect(page.getByText('Alles klar, ich bringe Hafermilch mit.')).toBeVisible();
-			expect(
-				await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-			).toBe(true);
+	test('a lost read receipt is sent again with the next poll', async ({ page }) => {
+		await setupMember(page);
+		await mockUnreadCount(page, `/api/wg/${FIXTURE_WG.shareCode}`, 2);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, (route) =>
+			route.fulfill({ json: { messages: [], refreshedMessages: [], reactions: [] } }),
+		);
+		const receipts: string[] = [];
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/read`, (route) => {
+			receipts.push(route.request().postDataJSON().lastReadMessageId);
+			return receipts.length === 1
+				? route.abort('failed')
+				: route.fulfill({ json: { ok: true, applied: true } });
 		});
-	}
+		await page.goto(`/wg/${FIXTURE_WG.shareCode}/chat`);
+		await dismissOnboarding(page);
+		await expect
+			.poll(() => receipts, { timeout: 20_000 })
+			.toEqual(Array(2).fill('8c1bb4a9-4722-42fe-bb86-aebf2e2d5b11'));
+	});
 });
 
 test.describe('chat compose', () => {
@@ -397,7 +371,7 @@ test.describe('chat compose', () => {
 				const composer = page.getByRole('textbox', { name: 'Chat-Nachricht' });
 				const send = page.getByRole('button', { name: 'Nachricht senden' });
 				await expect(composer).toBeVisible();
-				await expect(send).toBeDisabled();
+				await expect(send).toBeHidden();
 				await composer.fill('Erste Zeile');
 				await composer.press('Enter');
 				await composer.type('Zweite Zeile');
@@ -534,7 +508,7 @@ test.describe('chat pinboard reflow 200', () => {
 	}
 });
 
-test.describe('chat scroll-to-end button', () => {
+test.describe('chat scroll position', () => {
 	skipUnlessFixtures();
 
 	async function scrollOffEnd(page: Page) {
@@ -604,4 +578,29 @@ test.describe('chat scroll-to-end button', () => {
 			expect(atEnd).toBe(expectJump);
 		});
 	}
+
+	test('the reply row and a long draft leave the last message in view', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await setupMember(page);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
+		await dismissOnboarding(page);
+		const { viewport, button } = await scrollOffEnd(page);
+		await button.click();
+		const fromEnd = () =>
+			viewport.evaluate((el) => Math.round(el.scrollHeight - el.clientHeight - el.scrollTop));
+		await expect.poll(fromEnd).toBeLessThanOrEqual(1);
+
+		// Scrolling on at the end makes the scroller stop following it.
+		await viewport.dispatchEvent('wheel');
+		await page
+			.getByRole('button', { name: /Aktionen für Nachricht/ })
+			.last()
+			.click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Antworten' }).click();
+		await expect(page.getByRole('button', { name: 'Antwort abbrechen' })).toBeVisible();
+		await expect.poll(fromEnd).toBeLessThanOrEqual(1);
+		await page.getByRole('textbox', { name: 'Chat-Nachricht' }).fill('Eins\nZwei\nDrei\nVier');
+		await expect.poll(fromEnd).toBeLessThanOrEqual(1);
+	});
 });

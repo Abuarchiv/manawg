@@ -14,8 +14,8 @@ interface BubbleActionsOptions {
 }
 
 /**
- * State of one message bubble: the edit draft (kept in local storage until saved or cancelled),
- * the delete confirmation and the reaction in flight. One request at a time per bubble.
+ * State of one message bubble: the edit draft (kept in local storage until saved or cancelled) and
+ * the reaction in flight. One request at a time per bubble.
  */
 export function useMessageBubbleActions({
 	message,
@@ -31,8 +31,6 @@ export function useMessageBubbleActions({
 	const [pending, setPending] = useState(false);
 	const [reactionPending, setReactionPending] = useState<string | null>(null);
 	const [error, setError] = useState<Message | null>(null);
-	const [deleteOpen, setDeleteOpen] = useState(false);
-	const [reactOpen, setReactOpen] = useState(false);
 	const pendingRef = useRef(false);
 	const reactionRef = useRef(false);
 
@@ -97,28 +95,19 @@ export function useMessageBubbleActions({
 	async function remove() {
 		await runExclusive(async () => {
 			const failure = await onDelete(message.id);
-			if (failure === null) {
-				setDeleteOpen(false);
-				removeDraft(draftKey);
-			} else setError(failure);
+			if (failure === null) removeDraft(draftKey);
+			else setError(failure);
 		});
 	}
 
-	function openDelete() {
-		setError(null);
-		setDeleteOpen(true);
-	}
-
-	async function toggleReaction(emoji: string, mine: boolean) {
-		if (reactionRef.current) return false;
+	/** Resolves with the reason when the reaction was not saved. */
+	async function toggleReaction(emoji: string, mine: boolean): Promise<Message | null> {
+		if (reactionRef.current) return null;
 		reactionRef.current = true;
 		setReactionPending(emoji);
-		setError(null);
 		haptic('selection');
 		try {
-			const failure = await (mine ? onUnreact(message.id, emoji) : onReact(message.id, emoji));
-			if (failure !== null) setError(failure);
-			return failure === null;
+			return await (mine ? onUnreact(message.id, emoji) : onReact(message.id, emoji));
 		} finally {
 			reactionRef.current = false;
 			setReactionPending(null);
@@ -133,16 +122,12 @@ export function useMessageBubbleActions({
 		pendingRef,
 		reactionPending,
 		error,
-		deleteOpen,
-		setDeleteOpen,
-		reactOpen,
-		setReactOpen,
+		clearError: () => setError(null),
 		changeDraft,
 		startEdit,
 		cancelEdit,
 		saveEdit,
 		remove,
-		openDelete,
 		toggleReaction,
 	};
 }

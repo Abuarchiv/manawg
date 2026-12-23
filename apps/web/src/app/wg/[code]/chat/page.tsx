@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
-import { SubNav } from '@/components/wg/SubNav';
 import { loadWgViewer } from '@/core/guards/load-wg-viewer';
 import { isValidShareCode, normalizeShareCode } from '@/core/utils/share-code';
 import { CHAT_FRAME_STYLE } from '@/features/chat/chat-frame';
 import type { ChatMessageDto } from '@/features/chat/chat-types';
+import { ChatHeader } from '@/features/chat/components/ChatHeader';
 import { ChatView } from '@/features/chat/components/ChatView';
+import styles from '@/features/chat/components/chat.module.css';
 import { loadFixtureWgView } from '@/fixtures/pages';
 
 interface PageProps {
@@ -47,17 +47,13 @@ function ChatPageContent({
 	wgRow: { id: string; shareCode: string };
 	messages: ChatMessageDto[];
 }) {
-	const t = useTranslations('chat.page');
 	return (
-		<div data-chat-frame className="flex min-h-0 flex-col" style={CHAT_FRAME_STYLE}>
-			<header className="flex shrink-0 flex-col gap-2 border-b border-border bg-background px-4 pt-3 pb-2">
-				<div className="mx-auto flex w-full max-w-4xl items-center gap-2">
-					{/* The segment replaces the visible title so the chat does not lose
-					    extra height. */}
-					<h1 className="sr-only">{t('title')}</h1>
-					<SubNav className="flex-1" />
-				</div>
-			</header>
+		<div
+			data-chat-frame
+			className={`${styles.room} flex min-h-0 flex-col`}
+			style={CHAT_FRAME_STYLE}
+		>
+			<ChatHeader />
 			<ChatView
 				key={wgRow.id}
 				wgId={wgRow.id}

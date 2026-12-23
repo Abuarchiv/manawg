@@ -1,0 +1,54 @@
+import { useMessageScrollerScrollable } from '@shadcn/react/message-scroller';
+import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { MessageScrollerButton } from '@/components/ui/message-scroller';
+import { haptic } from '@/shared/lib/haptics';
+import type { BubbleMessage } from '../chat-types';
+
+/** Round button over the history while scrolled up; counts what others wrote in the meantime. */
+export function JumpToNewest({
+	messages,
+	currentMemberId,
+	reducedMotion,
+}: {
+	messages: readonly BubbleMessage[];
+	currentMemberId: string;
+	reducedMotion: boolean;
+}) {
+	const t = useTranslations('chat.view');
+	const { end: scrolledUp } = useMessageScrollerScrollable();
+	const newestId = messages.at(-1)?.id ?? null;
+	const [seenId, setSeenId] = useState(newestId);
+	useEffect(() => {
+		if (!scrolledUp) setSeenId(newestId);
+	}, [scrolledUp, newestId]);
+
+	const seenIndex = messages.findIndex((message) => message.id === seenId);
+	const missed =
+		seenIndex < 0
+			? 0
+			: messages
+					.slice(seenIndex + 1)
+					.filter((message) => message.senderMemberId && message.senderMemberId !== currentMemberId)
+					.length;
+	return (
+		<MessageScrollerButton
+			direction="end"
+			aria-label={missed > 0 ? t('scrollEndNew', { count: missed }) : t('scrollEnd')}
+			behavior={reducedMotion ? 'auto' : 'smooth'}
+			className="inset-s-auto end-4 size-11 translate-x-0 border-0 bg-card shadow-float hover:bg-card data-[direction=end]:bottom-2 rtl:translate-x-0"
+			onClick={() => haptic('selection')}
+		>
+			<ChevronDown aria-hidden className="size-6" />
+			{missed > 0 && (
+				<span
+					aria-hidden
+					className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow px-1.5 text-xs leading-none text-on-yellow"
+				>
+					{missed > 99 ? '99+' : missed}
+				</span>
+			)}
+		</MessageScrollerButton>
+	);
+}

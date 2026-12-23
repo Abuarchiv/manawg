@@ -1,6 +1,6 @@
 'use client';
 
-import { Send, X } from 'lucide-react';
+import { AtSign, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
 	type ChangeEvent,
@@ -13,15 +13,19 @@ import {
 } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { InputGroup, InputGroupTextarea } from '@/components/ui/input-group';
-import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { removeDraft } from '@/core/offline/drafts';
-import { type Message, useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
+import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
 import { readChatDraft, writeChatDraft } from '../chat-draft';
+import type { OutboxItem } from '../chat-outbox';
+import { personStyle } from '../chat-person';
 import { CHAT_BODY_MAX } from '../chat-pure';
-import type { ChatMessageInput, PendingChatSend, PersistPendingChatSend } from '../chat-send';
+import type { ChatMessageInput, PendingChatSendRequest } from '../chat-send';
 import { detectMention, findMentions, type MentionTrigger } from '../chat-text';
+import styles from './chat.module.css';
 import {
 	filterMentionMembers,
 	MentionAutocomplete,
@@ -31,48 +35,50 @@ import {
 
 interface ChatComposerProps {
 	draftKey: string;
-	error: Message | null;
 	members: MentionMember[];
 	currentMemberId: string;
 	replyToMessageId: string | null;
 	replyFocusRequest?: number;
 	replyToPreview: string | null;
 	replyToSenderName: string | null;
+	/** The viewer answers a message of their own. */
+	replyToOwn: boolean;
 	onClearReply: () => void;
 	onRestoreReply: (id: string | null) => void;
-	onSend: (
-		input: ChatMessageInput,
-		pending: PendingChatSend,
-		persistPending: PersistPendingChatSend,
-	) => Promise<boolean>;
+	/** A message that failed and comes back to be changed. */
+	returned: OutboxItem | null;
+	/** `pending` belongs to an earlier send of the same words whose outcome is unknown. */
+	onSend: (input: ChatMessageInput, pending: PendingChatSendRequest | null) => void;
+	/** Offers first sentences while the chat is empty. */
+	showStarters: boolean;
 }
+
+const STARTERS = ['starterShopping', 'starterCooking', 'starterHome'] as const;
 
 export function ChatComposer({
 	draftKey,
-	error,
 	members,
 	currentMemberId,
 	replyToMessageId,
 	replyFocusRequest = 0,
 	replyToPreview,
 	replyToSenderName,
+	replyToOwn,
 	onClearReply,
 	onRestoreReply,
+	returned,
 	onSend,
+	showStarters,
 }: ChatComposerProps) {
 	const t = useTranslations('chat.composer');
 	const tCommon = useTranslations('common');
-	const render = useMessage();
+	const keyboardOpen = useKeyboardOpen();
 	const rootRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const draftRef = useRef('');
-	const pendingSendRef = useRef<PendingChatSend>({ current: null });
-	const replyToMessageIdRef = useRef(replyToMessageId);
+	const pendingSendRef = useRef<PendingChatSendRequest | null>(null);
 	const handledReplyFocusRequestRef = useRef(0);
-	replyToMessageIdRef.current = replyToMessageId;
 	const [draft, setDraft] = useState('');
-	const [pending, setPending] = useState(false);
-	const pendingRef = useRef(false);
 	const [draftHydrated, setDraftHydrated] = useState(false);
 	const [draftStorageFailed, setDraftStorageFailed] = useState(false);
 	const [mention, setMention] = useState<MentionTrigger | null>(null);
@@ -94,11 +100,22 @@ export function ChatComposer({
 	useEffect(() => {
 		const saved = readChatDraft(draftKey, CHAT_BODY_MAX);
 		draftRef.current = saved.body;
-		pendingSendRef.current.current = saved.pendingSend ?? null;
+		pendingSendRef.current = saved.pendingSend ?? null;
 		setDraft(saved.body);
 		onRestoreReply(saved.replyToMessageId);
 		setDraftHydrated(true);
 	}, [draftKey, onRestoreReply]);
+
+	useEffect(() => {
+		if (!returned) return;
+		// What was typed in the meantime stays, below the words that come back.
+		const body = [returned.input.body, draftRef.current].filter(Boolean).join('\n');
+		draftRef.current = body;
+		pendingSendRef.current = returned.pending;
+		setDraft(body);
+		onRestoreReply(returned.input.replyToMessageId);
+		textareaRef.current?.focus({ preventScroll: true });
+	}, [returned, onRestoreReply]);
 
 	useEffect(() => {
 		if (
@@ -138,8 +155,22 @@ export function ChatComposer({
 		setMention(detectMention(value, cursor));
 	}
 
+	function startWith(text: string): void {
+		draftRef.current = text;
+		setDraft(text);
+		textareaRef.current?.focus();
+	}
+
+	function startMention(): void {
+		const next = `${draftRef.current}@`;
+		draftRef.current = next;
+		setDraft(next);
+		setMention(detectMention(next, next.length));
+		textareaRef.current?.focus();
+	}
+
 	function insertMention(member: MentionMember): void {
-		if (pendingRef.current || !mention || !textareaRef.current) return;
+		if (!mention || !textareaRef.current) return;
 		const value = textareaRef.current.value;
 		const before = value.slice(0, mention.startIndex);
 		const after = value.slice(mention.startIndex + 1 + mention.query.length);
@@ -158,14 +189,10 @@ export function ChatComposer({
 		});
 	}
 
-	async function submit(): Promise<void> {
-		const outgoingDraft = draftRef.current;
-		const outgoingReplyToMessageId = replyToMessageIdRef.current;
-		const text = outgoingDraft.trim();
-		if (text.length === 0 || text.length > CHAT_BODY_MAX || pendingRef.current) return;
-		pendingRef.current = true;
+	function submit(): void {
+		const text = draftRef.current.trim();
+		if (text.length === 0 || text.length > CHAT_BODY_MAX) return;
 		haptic('selection');
-		setPending(true);
 		// Same matcher as the display (longest name first), over all names so that the sender's own
 		// "Anna Lena" cannot turn into a mention of member "Anna".
 		const matchedNames = new Set(
@@ -174,43 +201,19 @@ export function ChatComposer({
 				members.map((m) => m.name),
 			).map((match) => match.name),
 		);
-		const mentionedIds = visibleMembers.filter((m) => matchedNames.has(m.name)).map((m) => m.id);
-		const persistPending: PersistPendingChatSend = (pendingSend) => {
-			const saved = writeChatDraft(draftKey, {
-				body: draftRef.current,
-				replyToMessageId: replyToMessageIdRef.current,
-				pendingSend,
-			});
-			setDraftStorageFailed(!saved);
-			return saved;
-		};
-		try {
-			const ok = await onSend(
-				{
-					body: text,
-					mentionMemberIds: mentionedIds,
-					replyToMessageId: outgoingReplyToMessageId,
-				},
-				pendingSendRef.current,
-				persistPending,
-			);
-			if (ok) {
-				haptic('medium');
-				// A user may continue composing while the request is in flight. Only
-				// clear the draft/reply that produced this request.
-				if (draftRef.current === outgoingDraft) {
-					draftRef.current = '';
-					setDraft('');
-					setMention(null);
-				}
-				if (replyToMessageIdRef.current === outgoingReplyToMessageId) {
-					onClearReply();
-				}
-			}
-		} finally {
-			pendingRef.current = false;
-			setPending(false);
-		}
+		onSend(
+			{
+				body: text,
+				mentionMemberIds: visibleMembers.filter((m) => matchedNames.has(m.name)).map((m) => m.id),
+				replyToMessageId,
+			},
+			pendingSendRef.current,
+		);
+		draftRef.current = '';
+		pendingSendRef.current = null;
+		setDraft('');
+		setMention(null);
+		onClearReply();
 	}
 
 	function onKey(e: KeyboardEvent<HTMLTextAreaElement>): void {
@@ -240,7 +243,7 @@ export function ChatComposer({
 		}
 		if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
 			e.preventDefault();
-			void submit();
+			submit();
 		}
 	}
 
@@ -260,48 +263,40 @@ export function ChatComposer({
 		};
 	}, []);
 
+	const replyName = replyToSenderName ?? tCommon('unknownPerson');
+	const hasText = draft.trim().length > 0;
 	return (
 		<div
 			ref={rootRef}
 			data-chat-composer
-			className="relative shrink-0 border-t bg-background"
-			aria-busy={pending}
+			className={cn(
+				'@container relative flex shrink-0 flex-col gap-2 border-t border-border bg-background px-3 pt-2.5',
+				keyboardOpen ? 'pb-2' : 'pb-[calc(var(--safe-area-bottom,0px)+0.625rem)]',
+			)}
 		>
-			{/* Hints scroll internally so the history stays visible at large font sizes. */}
-			<div className="max-h-[25dvh] overflow-y-auto">
-				{replyToMessageId && (
-					<div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border-s-4 border-primary bg-muted py-1.5 ps-2.5 pe-1 text-xs">
-						<div className="min-w-0 flex-1">
-							<div className="font-medium text-foreground">
-								{t('replyTo', { name: replyToSenderName ?? tCommon('unknownPerson') })}
-							</div>
-							<div className="truncate text-muted-foreground">{replyToPreview ?? '…'}</div>
-						</div>
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon"
-							onClick={onClearReply}
-							disabled={pending}
-							aria-label={t('cancelReply')}
-						>
-							<X aria-hidden />
-						</Button>
-					</div>
-				)}
-				{error && (
-					<Alert variant="destructive">
-						<AlertDescription>
-							{render({ key: 'chat.errors.textKept', values: { error } })}
-						</AlertDescription>
-					</Alert>
-				)}
-				{draftStorageFailed && (
+			{draftStorageFailed && (
+				// Scrolls internally so the history stays visible at large font sizes.
+				<div className="max-h-[25dvh] overflow-y-auto">
 					<Alert>
 						<AlertDescription>{t('draftFailed')}</AlertDescription>
 					</Alert>
-				)}
-			</div>
+				</div>
+			)}
+			{showStarters && draftHydrated && !draft && (
+				<div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none]">
+					{STARTERS.map((starter) => (
+						<Button
+							key={starter}
+							type="button"
+							variant="outline"
+							className="min-h-11 shrink-0 rounded-full px-4"
+							onClick={() => startWith(t(starter))}
+						>
+							{t(starter)}
+						</Button>
+					))}
+				</div>
+			)}
 			<MentionAutocomplete
 				listboxId={mentionListboxId}
 				items={mentionItems}
@@ -309,38 +304,84 @@ export function ChatComposer({
 				onSelect={insertMention}
 				onHoverIndex={setMentionActiveIndex}
 			/>
-			<div className="mx-auto flex w-full max-w-3xl items-end gap-2 px-3 py-2">
-				<InputGroup className="h-auto items-end rounded-3xl">
-					<InputGroupTextarea
-						ref={textareaRef}
-						value={draft}
-						disabled={!draftHydrated}
-						onChange={handleChange}
-						onKeyDown={onKey}
-						placeholder={t('placeholder')}
-						maxLength={CHAT_BODY_MAX}
-						rows={1}
-						aria-label={t('inputAria')}
-						aria-autocomplete="list"
-						aria-controls={mentionOpen ? mentionListboxId : undefined}
-						aria-activedescendant={activeOptionId}
-						className="max-h-[min(8rem,20dvh)] min-h-11 flex-1 px-4 py-2 text-base"
-					/>
-				</InputGroup>
-				<Button
-					type="button"
-					size="icon"
-					onMouseDown={(event) => event.preventDefault()}
-					onClick={() => void submit()}
-					disabled={pending || !draftHydrated || draft.trim().length === 0}
-					aria-label={t('sendAria')}
-					className="size-11 shrink-0 rounded-full"
+			{replyToMessageId && (
+				<div
+					style={personStyle(replyName)}
+					className={cn(
+						styles.person,
+						'flex items-center gap-2.5 ps-1 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-duration:150ms]',
+					)}
 				>
-					{pending ? <Spinner aria-hidden /> : <Send aria-hidden />}
-				</Button>
+					<MemberAvatar name={replyName} size={32} className="@max-[16rem]:hidden" />
+					<div className="min-w-0 flex-1 border-s-[3px] border-(--name) ps-2.5 text-sm leading-[1.1875rem]">
+						<p className="line-clamp-2 font-bold text-(--name) [overflow-wrap:anywhere]">
+							{replyToOwn ? t('replyToYou') : t('replyTo', { name: replyName })}
+						</p>
+						<p className="truncate text-muted-foreground">{replyToPreview ?? '…'}</p>
+					</div>
+					<Button
+						type="button"
+						variant="secondary"
+						size="icon"
+						className="size-11 shrink-0"
+						onClick={onClearReply}
+						aria-label={t('cancelReply')}
+					>
+						<X aria-hidden className="size-5" />
+					</Button>
+				</div>
+			)}
+			<div
+				className={cn(
+					'flex min-h-13 items-end justify-end gap-1 rounded-[1.625rem] bg-secondary p-1 has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-foreground/20',
+					// With very large text the words get the full width and the button a line of its own.
+					hasText && '@max-[16rem]:flex-wrap @max-[16rem]:*:data-[slot=textarea]:basis-full',
+				)}
+			>
+				<Textarea
+					ref={textareaRef}
+					value={draft}
+					disabled={!draftHydrated}
+					onChange={handleChange}
+					onKeyDown={onKey}
+					placeholder={t('placeholder')}
+					maxLength={CHAT_BODY_MAX}
+					rows={1}
+					aria-label={t('inputAria')}
+					aria-autocomplete="list"
+					aria-controls={mentionOpen ? mentionListboxId : undefined}
+					aria-activedescendant={activeOptionId}
+					// One line while empty: with large text the wrapped placeholder would take the history's place.
+					className="max-h-[min(8rem,20dvh)] min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent px-3.5 py-[0.6875rem] text-base leading-[1.375rem] placeholder:truncate placeholder-shown:h-11 placeholder-shown:overflow-hidden focus-visible:ring-0 disabled:bg-transparent"
+				/>
+				{hasText ? (
+					<Button
+						type="button"
+						// Keeps the focus, and with it the keyboard, in the field.
+						onMouseDown={(event) => event.preventDefault()}
+						onClick={submit}
+						aria-label={t('sendAria')}
+						className="h-11 shrink-0 rounded-full px-4.5 text-[0.9375rem] font-semibold motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:[animation-duration:150ms]"
+					>
+						{t('send')}
+					</Button>
+				) : (
+					visibleMembers.length > 0 && (
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onMouseDown={(event) => event.preventDefault()}
+							onClick={startMention}
+							disabled={!draftHydrated}
+							aria-label={t('mentionAria')}
+							className="size-11 shrink-0 bg-background shadow-[0_1px_2px_rgb(70_50_10/0.12)] hover:bg-background"
+						>
+							<AtSign aria-hidden className="size-5.5" />
+						</Button>
+					)
+				)}
 			</div>
-			{/* Screen readers only: a visible line would make the composer taller and shift the list. */}
-			{pending && <output className="sr-only">{t('sending')}</output>}
 		</div>
 	);
 }

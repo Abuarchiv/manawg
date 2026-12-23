@@ -8,7 +8,8 @@ test('the mention picker opens after an @ at a word start, up to the cursor', ()
 	assert.deepEqual(detectMention('@René', 5), { query: 'René', startIndex: 0 });
 	assert.deepEqual(detectMention('Hallo @Anna und', 11), { query: 'Anna', startIndex: 6 });
 	assert.equal(detectMention('info@anna', 9), null);
-	assert.equal(detectMention('Hallo @', 7), null);
+	assert.deepEqual(detectMention('Hallo @', 7), { query: '', startIndex: 6 });
+	assert.equal(detectMention('Hallo @ ', 8), null);
 	assert.equal(detectMention(`@${'a'.repeat(41)}`, 42), null);
 	assert.deepEqual(detectMention(`@${'a'.repeat(40)}`, 41)?.startIndex, 0);
 });

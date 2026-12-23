@@ -1,0 +1,102 @@
+/* The chat's own warm surfaces. Utilities inside (bg-background, border-border, …) pick them up;
+   overlays render outside the frame and carry the class themselves. */
+.room {
+	--background: #fffdf9;
+	--card: #fffdf9;
+	--popover: #fffdf9;
+	--secondary: #efebe2;
+	--muted: #efebe2;
+	--accent: #e6e1d6;
+	--border: #ded8ce;
+	--muted-foreground: #595750;
+	--own: #ffdf60;
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .room {
+	--background: #242421;
+	--card: #242421;
+	--popover: #2a2a27;
+	--secondary: #343431;
+	--muted: #343431;
+	--accent: #3e3e3a;
+	--border: #444440;
+	--muted-foreground: #c7c3b9;
+	--primary: #ffdb4a;
+	--primary-foreground: #1b190d;
+	--own: #ffdb4a;
+}
+
+/* Bubble ground and name colour of a person, both derived from their avatar. */
+.person {
+	--bubble: color-mix(in oklab, var(--member) 40%, #fff);
+	--name: var(--member-ink);
+}
+@supports (color: oklch(from red l c h)) {
+	.person {
+		--name: oklch(from var(--member-ink) 0.42 0.13 h);
+	}
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .person {
+	--bubble: color-mix(in oklab, var(--member-ink) 60%, #2a2a28);
+	--name: var(--member);
+}
+/* Own bubbles are yellow with dark text in both modes, and so are the people named in them. */
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .own .person {
+	--name: var(--member-ink);
+}
+
+/* A new reaction springs onto the edge of the bubble. */
+.chip {
+	animation: chip 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes chip {
+	from {
+		transform: scale(0.5);
+	}
+	60% {
+		transform: scale(1.12);
+	}
+}
+
+/* Base UI removes the menu when the popup's own animations end; its parts leave on their own. */
+.menu[data-ending-style] {
+	animation: menu-hold 0.15s;
+}
+@keyframes menu-hold {
+	to {
+		opacity: 1;
+	}
+}
+
+/* The heart that answers a double tap. */
+.heart {
+	animation: heart 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes heart {
+	0% {
+		opacity: 0;
+		transform: scale(0.3);
+	}
+	35% {
+		opacity: 1;
+		transform: scale(1.15);
+	}
+	65% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(1) translateY(-0.75rem);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.heart {
+		display: none;
+	}
+	.chip {
+		animation: none;
+	}
+}

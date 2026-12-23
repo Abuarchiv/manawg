@@ -1,30 +1,32 @@
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CHAT_FRAME_STYLE } from '@/features/chat/chat-frame';
+import { ChatHeader } from '@/features/chat/components/ChatHeader';
 import { ChatBubbleSkeletons } from '@/features/chat/components/ChatPlaceholder';
+import styles from '@/features/chat/components/chat.module.css';
 
-// Mirrors page.tsx (frame, tab bar, history, composer) so nothing shifts while loading.
+// Mirrors page.tsx (frame, header, history, composer) so nothing shifts while loading.
 export default function ChatLoading() {
 	const t = useTranslations('chat.page');
 	return (
-		<output
+		<div
 			data-chat-frame
-			className="flex min-h-0 flex-col"
-			aria-label={t('loadingAria')}
-			aria-busy="true"
+			className={`${styles.room} flex min-h-0 flex-col`}
 			style={CHAT_FRAME_STYLE}
 		>
-			<div className="flex shrink-0 flex-col gap-2 border-b border-border bg-background px-4 pt-3 pb-2">
-				<Skeleton className="mx-auto h-8 w-full max-w-4xl bg-foreground/[0.07]" />
-			</div>
-			<div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col justify-end overflow-hidden px-4 py-2">
-				<ChatBubbleSkeletons />
-			</div>
-			<div className="shrink-0 border-t border-border bg-background">
-				<div className="mx-auto flex w-full max-w-3xl items-end gap-2 px-4 py-2">
-					<Skeleton className="h-11 flex-1 rounded-3xl bg-foreground/[0.07]" />
+			<ChatHeader />
+			<output
+				className="flex min-h-0 flex-1 flex-col"
+				aria-label={t('loadingAria')}
+				aria-busy="true"
+			>
+				<div className="chat-paper flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
+					<ChatBubbleSkeletons />
 				</div>
-			</div>
-		</output>
+				<div className="shrink-0 border-t border-border bg-background px-3 pt-2.5 pb-[calc(var(--safe-area-bottom,0px)+0.625rem)]">
+					<Skeleton className="h-13 rounded-full" />
+				</div>
+			</output>
+		</div>
 	);
 }
