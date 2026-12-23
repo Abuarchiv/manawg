@@ -95,7 +95,7 @@ export function MoneyStage({
 			/>
 			{headline ? (
 				<h2 id={BALANCE_HEADING_ID} tabIndex={-1} className="relative flex flex-col outline-none">
-					<span className="flex items-center gap-2.5 pr-[72px] text-lg font-semibold max-[350px]:pr-10">
+					<span className="flex items-center gap-2.5 pr-[72px] text-lg font-semibold max-[350px]:pr-[min(2.5rem,12vw)]">
 						{only && <MemberAvatar name={only} size={36} />}
 						<span className={cn('min-w-0 [overflow-wrap:anywhere]', only && 'hyphens-auto')}>
 							{names.length > 1 && complete

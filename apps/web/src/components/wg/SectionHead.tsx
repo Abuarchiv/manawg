@@ -18,7 +18,7 @@ export function SectionHead({
 			<h2
 				id={id}
 				tabIndex={-1}
-				className="min-w-0 hyphens-auto outline-none [overflow-wrap:anywhere] [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:11_5_4]"
+				className="min-w-0 hyphens-auto outline-none [overflow-wrap:anywhere]"
 			>
 				{children}
 			</h2>

@@ -53,11 +53,13 @@ export function ConfirmDialog({
 				if (!nextOpen) onClose();
 			}}
 		>
-			<DialogContent initialFocus={cancelBtnRef} finalFocus={true} showCloseButton={false}>
-				<DialogHeader>
+			<DialogContent initialFocus={cancelBtnRef} finalFocus={true}>
+				<DialogHeader className="@container">
 					<DialogTitle className="flex items-start gap-2">
 						{Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
-						<span className="min-w-0 hyphens-auto wrap-break-word">{title}</span>
+						<span className="min-w-0 hyphens-manual wrap-break-word @max-[15rem]:hyphens-auto">
+							{title}
+						</span>
 					</DialogTitle>
 					<DialogDescription className="wrap-break-word">{description}</DialogDescription>
 				</DialogHeader>

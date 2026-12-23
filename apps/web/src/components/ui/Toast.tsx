@@ -184,7 +184,10 @@ function ToastItem({ toast }: { toast: Toast }) {
 				{toast.message}
 			</AlertDescription>
 			{/* Action and dismiss wrap together, so a narrow toast never strands the close button. */}
-			<div ref={actionRef} className="ml-auto flex shrink-0 items-center gap-1">
+			<div
+				ref={actionRef}
+				className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1"
+			>
 				{toast.action && (
 					<Button
 						type="button"

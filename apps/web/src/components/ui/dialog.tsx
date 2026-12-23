@@ -1,11 +1,8 @@
 'use client';
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { XIcon } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
-import { Button } from '@/components/ui/button';
 import { cn } from '@/shared/lib/cn';
 import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
 
@@ -56,15 +53,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 	);
 }
 
-function DialogContent({
-	className,
-	children,
-	showCloseButton = true,
-	...props
-}: DialogPrimitive.Popup.Props & {
-	showCloseButton?: boolean;
-}) {
-	const t = useTranslations('shell.ui');
+function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
 	return (
 		<DialogPortal>
 			{/* forceRender: a confirm dialog nested in a drawer or dialog still dims what is behind it. */}
@@ -74,24 +63,11 @@ function DialogContent({
 				// duration-[220ms] times the enter/exit keyframes. Without transition-none it would also
 				// animate width and max-width for 220ms whenever the viewport or root font size changes.
 				className={cn(
-					'fixed bottom-2 left-1/2 z-50 grid w-full max-w-[min(calc(100%-1rem),24.125rem)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] -translate-x-1/2 gap-4 overflow-y-auto rounded-4xl bg-popover p-5 text-sm text-popover-foreground transition-none duration-[220ms] outline-none data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-10 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10',
+					'fixed bottom-2 left-1/2 z-50 grid w-full grid-cols-1 max-w-[min(calc(100%-1rem),24.125rem)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] -translate-x-1/2 gap-4 overflow-y-auto rounded-4xl bg-popover p-5 text-sm text-popover-foreground transition-none duration-[220ms] outline-none data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-10 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10',
 					className,
 				)}
 				{...props}
-			>
-				{children}
-				{showCloseButton && (
-					<DialogPrimitive.Close
-						data-slot="dialog-close"
-						render={
-							<Button variant="secondary" className="absolute top-4 right-4" size="icon-sm" />
-						}
-					>
-						<XIcon />
-						<span className="sr-only">{t('close')}</span>
-					</DialogPrimitive.Close>
-				)}
-			</DialogPrimitive.Popup>
+			/>
 		</DialogPortal>
 	);
 }
@@ -102,28 +78,13 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
 	);
 }
 
-function DialogFooter({
-	className,
-	showCloseButton = false,
-	children,
-	...props
-}: React.ComponentProps<'div'> & {
-	showCloseButton?: boolean;
-}) {
-	const t = useTranslations('shell.ui');
+function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
 		<div
 			data-slot="dialog-footer"
 			className={cn('flex flex-col-reverse gap-2 pt-1', className)}
 			{...props}
-		>
-			{children}
-			{showCloseButton && (
-				<DialogPrimitive.Close render={<Button variant="outline" />}>
-					{t('close')}
-				</DialogPrimitive.Close>
-			)}
-		</div>
+		/>
 	);
 }
 
@@ -131,7 +92,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 	return (
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
-			className={cn('pr-10 text-xl font-bold', className)}
+			className={cn('text-xl font-bold', className)}
 			{...props}
 		/>
 	);

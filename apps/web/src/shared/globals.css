@@ -793,6 +793,10 @@ html:has([data-chat-frame]) [data-app-chrome] {
 
 /* 6. Body text; everything is in rem and follows the browser's text size. */
 body {
+	/* Where hyphens are on, they part long words only and never leave a stub behind. */
+	-webkit-hyphenate-limit-before: 5;
+	-webkit-hyphenate-limit-after: 4;
+	hyphenate-limit-chars: 11 5 4;
 	font-size: 0.9375rem;
 	line-height: 1.25rem;
 	font-weight: 450;

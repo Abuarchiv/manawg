@@ -7,7 +7,7 @@ import { titleSize } from '../title-size';
 const GROUNDS: Record<StoryGround, string> = {
 	cloth: 'bg-post-shopping text-[#271507] dark:text-[#fff6dc]',
 	chore: 'bg-post-chore text-on-post-chore',
-	expense: 'bg-post-expense',
+	expense: 'bg-post-expense text-foreground',
 	note: 'bg-post-note text-on-post-note',
 };
 
