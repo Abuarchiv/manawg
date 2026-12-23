@@ -214,11 +214,9 @@ export default {
 	},
 	invite: {
 		title: 'Accept invitation',
-		signInBody: 'Create an account or sign in to join.',
 		guestTitle: '{inviter} invites you to the flat “{wgName}”',
 		guestTitleAnonymous: 'You are invited to the flat “{wgName}”',
 		haveAccount: 'I already have an account',
-		createAccount: 'Create account',
 		invalidTitle: 'Invitation not valid',
 		toFlats: 'Go to your flats',
 		heading: 'Invitation',
@@ -227,7 +225,10 @@ export default {
 		checking: 'Checking invitation',
 		joinTitle: 'Join the flat “{wgName}”',
 		joinBody: 'Your flatmates will see you under this name.',
-		guestReason: 'Shared expenses, chore rota and shopping list. Free, no ads, no password.',
+		guestReason:
+			'With ManaWG your flat shares expenses, the cleaning rota and the shopping list, free and without ads.',
+		joinFlat: 'Join the flat',
+		accountNext: 'Next you create your account, no password needed.',
 		guestMembers: '{count, number} flatmates already in',
 		joinAs: 'Join as {name}',
 		changeName: 'Change name',

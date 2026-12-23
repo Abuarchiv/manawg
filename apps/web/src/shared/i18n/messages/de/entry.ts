@@ -221,11 +221,9 @@ export default {
 	},
 	invite: {
 		title: 'Einladung annehmen',
-		signInBody: 'Erstelle ein Konto oder melde dich an, um beizutreten.',
 		guestTitle: '{inviter} lädt dich in die WG „{wgName}“ ein',
 		guestTitleAnonymous: 'Du bist in die WG „{wgName}“ eingeladen',
 		haveAccount: 'Ich habe schon ein Konto',
-		createAccount: 'Konto erstellen',
 		invalidTitle: 'Einladung nicht gültig',
 		toFlats: 'Zu deinen WGs',
 		heading: 'Einladung',
@@ -235,7 +233,9 @@ export default {
 		joinTitle: 'Tritt der WG „{wgName}“ bei',
 		joinBody: 'Mit diesem Namen sehen dich deine Mitbewohner.',
 		guestReason:
-			'Gemeinsame Ausgaben, Putzplan und Einkaufsliste. Kostenlos, ohne Werbung, ohne Passwort.',
+			'Mit ManaWG teilt ihr euch Ausgaben, Putzplan und Einkaufsliste, kostenlos und ohne Werbung.',
+		joinFlat: 'WG beitreten',
+		accountNext: 'Als Nächstes erstellst du dein Konto, ohne Passwort.',
 		guestMembers: '{count, number} Mitbewohner sind schon dabei',
 		joinAs: 'Beitreten als {name}',
 		changeName: 'Namen ändern',

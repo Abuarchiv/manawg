@@ -6,10 +6,11 @@ import vm from 'node:vm';
 import { transformSync } from 'esbuild';
 
 const root = new URL('../src/', import.meta.url);
-const [instrumentation, createFlow, joinFlow, pwa] = await Promise.all([
+const [instrumentation, createFlow, joinFlow, invitePage, pwa] = await Promise.all([
 	readFile(new URL('instrumentation-client.ts', root), 'utf8'),
 	readFile(new URL('app/login/use-create-wg.ts', root), 'utf8'),
 	readFile(new URL('app/invite/[token]/use-invite-join.ts', root), 'utf8'),
+	readFile(new URL('app/invite/[token]/InviteClient.tsx', root), 'utf8'),
 	readFile(new URL('components/app/PwaRegister.tsx', root), 'utf8'),
 ]);
 const onboarding = createFlow + joinFlow;
@@ -75,6 +76,7 @@ const PRODUCT_EVENTS = [
 	'signup_confirmed',
 	'login_completed',
 	'invite_opened',
+	'invite_join_clicked',
 	'invite_join_failed',
 	'first_expense_created',
 	'first_shopping_item_added',
@@ -306,8 +308,12 @@ assert.deepEqual(captureCalls, [
 	"'wg_created'",
 	"'invite_join_failed', { code }",
 	"'invite_opened'",
+	"'invite_join_clicked'",
 	"'wg_joined'",
 ]);
+
+// The guest's join button is a link: nothing but this handler reports its tap.
+assert.match(invitePage, /onClick=\{reportJoinClick\}/);
 
 // Minimal analytics contract: only $pageview (autocaptured via
 // capture_pageview, never an explicit capture call) plus the permitted
