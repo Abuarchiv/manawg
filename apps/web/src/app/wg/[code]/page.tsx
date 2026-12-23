@@ -135,6 +135,7 @@ export default function WgHomePage() {
 							wgBaseHref={wgBaseHref}
 							count={data.openShoppingCount}
 							items={data.openShoppingTop}
+							addedBy={data.openShoppingBy ?? []}
 						/>
 						<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
 					</>

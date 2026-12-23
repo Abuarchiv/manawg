@@ -38,7 +38,7 @@ export function EmptyLedger({
 			</h2>
 			<ul
 				aria-labelledby={HEADING_ID}
-				className="mb-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.5rem),1fr))] gap-2"
+				className="mb-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.5rem),1fr))] gap-0.5 overflow-hidden rounded-[1.75rem]"
 			>
 				{EXPENSE_CATEGORIES.map((category) => (
 					<li key={category} className="flex">
@@ -46,7 +46,7 @@ export function EmptyLedger({
 							type="button"
 							onClick={() => onAdd(category)}
 							className={cn(
-								'relative isolate flex min-h-[120px] min-w-0 flex-1 items-start overflow-hidden rounded-3xl p-2.5 text-left text-xs font-semibold hyphens-auto outline-none [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:auto_5] [overflow-wrap:anywhere] focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.96]',
+								'relative isolate flex min-h-[120px] min-w-0 flex-1 items-start overflow-hidden p-3 text-left text-xs font-semibold hyphens-auto outline-none [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:auto_5] [overflow-wrap:anywhere] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-70',
 								'bg-secondary',
 							)}
 						>

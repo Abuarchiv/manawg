@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ReloadIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { useText } from '@/components/wg/use-text';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
@@ -84,30 +85,23 @@ export function StartStage({
 
 	if (!chore) {
 		return (
-			<div className="flex min-w-0 flex-wrap items-center gap-3">
-				{/* The thing itself without a box: a free day is no card. */}
-				<ThingPhoto
-					thing={doneToday ? choreThing(doneToday) : hasPlan ? 'sofa' : 'spray'}
-					box={76}
-				/>
-				<div className="min-w-[min(9rem,100%)] flex-1">
-					<p className="text-2xl leading-none font-cut break-words hyphens-auto">
-						{doneToday ? t('doneToday') : hasPlan ? t('noChore') : t('noPlan')}
-					</p>
-					{(doneToday || nextOwn) && (
-						<p className="mt-0.5 text-meta text-pretty break-words text-muted-foreground hyphens-auto">
-							{nextOwn
-								? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
-								: doneToday}
-						</p>
-					)}
-				</div>
-				{!hasPlan && !doneToday && (
-					<Link href={choresHref} className={buttonVariants({ className: 'h-11' })}>
-						{t('addChore')}
-					</Link>
-				)}
-			</div>
+			<QuietCard
+				as="p"
+				thing={doneToday ? choreThing(doneToday) : hasPlan ? 'sofa' : 'spray'}
+				title={doneToday ? t('doneToday') : hasPlan ? t('noChore') : t('noPlan')}
+				action={
+					!hasPlan &&
+					!doneToday && (
+						<Link href={choresHref} className={buttonVariants({ className: 'h-11' })}>
+							{t('addChore')}
+						</Link>
+					)
+				}
+			>
+				{nextOwn
+					? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
+					: doneToday}
+			</QuietCard>
 		);
 	}
 
@@ -124,7 +118,7 @@ export function StartStage({
 				<p
 					className={cn(headline, 'line-clamp-4 hyphens-manual', hyphenated(title))}
 					style={{
-						fontSize: `max(1.25rem, min(${title.length > 20 ? 2 : 2.75}rem, ${titleFit(title, 52)}))`,
+						fontSize: `max(1.25rem, min(${title.length > 20 ? 2.25 : 3.5}rem, ${titleFit(title, 52)}))`,
 					}}
 				>
 					{title}

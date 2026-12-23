@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
 import { memberGround } from '@/components/wg/MemberAvatar';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { ReminderReason } from '@/features/expenses/reminder-debts';
 import { cn } from '@/shared/lib/cn';
@@ -101,10 +102,8 @@ export function ReminderNothing({
 	body: string;
 }) {
 	return (
-		<section className="flex flex-col items-center gap-1 pt-6 text-center">
-			<ThingPhoto thing={thing} box={176} className="thing-shadow mb-4" />
-			<h2 className="text-balance">{title}</h2>
-			<p className="max-w-72 text-body text-pretty text-muted-foreground">{body}</p>
-		</section>
+		<QuietCard thing={thing} title={title}>
+			{body}
+		</QuietCard>
 	);
 }

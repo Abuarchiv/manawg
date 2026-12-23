@@ -5,18 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from '@/components/ui/empty';
 import { PlusIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -241,20 +233,17 @@ export default function CalendarPage() {
 						{...rows}
 					/>
 				) : view === 'agenda' && range.length === 0 && !loadError ? (
-					<Empty className="py-2">
-						<EmptyMedia>
-							<ThingPhoto thing="gift" box={180} />
-						</EmptyMedia>
-						<EmptyHeader>
-							<EmptyTitle>{t('agenda.emptyTitle')}</EmptyTitle>
-							<EmptyDescription>{t('agenda.emptyBody')}</EmptyDescription>
-						</EmptyHeader>
-						<EmptyContent>
+					<QuietCard
+						thing="gift"
+						title={t('agenda.emptyTitle')}
+						action={
 							<Button size="lg" onClick={calendar.openCreate}>
 								{t('page.add')}
 							</Button>
-						</EmptyContent>
-					</Empty>
+						}
+					>
+						{t('agenda.emptyBody')}
+					</QuietCard>
 				) : (
 					!(loadError && range.length === 0) && (
 						<CalendarAgenda

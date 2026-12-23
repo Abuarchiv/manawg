@@ -14,14 +14,14 @@ const HIDE_INITIALS_BELOW = 18;
 // A colour per person is what lets flatmates tell each other apart at a glance in chat,
 // noticeboard and balances. Keyed on the name so every avatar of a person matches.
 const GROUNDS = [
-	'#ffb0c4',
-	'#ff9486',
-	'#9bd0ff',
-	'#b4e58a',
-	'#cbbaff',
-	'#ffb27a',
-	'#8be0d0',
-	'#e6c9a4',
+	'#ff86b6',
+	'#ff6f52',
+	'#67b4ff',
+	'#86d94f',
+	'#a98dff',
+	'#ff9a3c',
+	'#35cdb3',
+	'#dfab62',
 ] as const;
 
 function hashCode(s: string): number {
@@ -57,7 +57,7 @@ export function memberColors(names: readonly string[]): Record<`--person-${strin
 export function memberTint(name: string): CSSProperties {
 	const key = personKey(name);
 	const ground = `var(--person-${key}, ${GROUNDS[key % GROUNDS.length]})`;
-	return { backgroundColor: ground, color: `oklch(from ${ground} 0.34 0.09 h)` };
+	return { backgroundColor: ground, color: `oklch(from ${ground} 0.25 0.07 h)` };
 }
 
 /** The colour of a member as the set of a large picture, see `.studio` in globals.css. */

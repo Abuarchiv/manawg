@@ -1,21 +1,16 @@
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 
-/** Posts in outline: avatar on the left, name, text and actions beside it. */
+/** The fields of the posts before the first answer. */
 export function AnnouncementSkeleton() {
 	const t = useTranslations('pinboard.page');
 	return (
-		<output className="-mx-4 flex flex-col" aria-label={t('loadingAria')} aria-busy="true">
-			{['first', 'second', 'third', 'fourth'].map((key) => (
-				<div key={key} className="flex min-w-0 gap-2.5 px-5 pt-3.5 pb-5">
-					<Skeleton className="size-10.5 shrink-0 rounded-full" />
-					<div className="flex min-w-0 flex-1 flex-col gap-2.5 pt-1">
-						<Skeleton className="h-4 w-1/3 rounded-full" />
-						<Skeleton className="mt-1 h-4 w-full rounded-full" />
-						<Skeleton className="h-4 w-3/4 rounded-full" />
-						<Skeleton className="mt-2 h-5 w-1/2 rounded-full" />
-					</div>
-				</div>
+		<output className="flex flex-col gap-0.5" aria-label={t('loadingAria')} aria-busy="true">
+			{['first', 'second', 'third'].map((key) => (
+				<Skeleton
+					key={key}
+					className="h-44 rounded-none first:rounded-t-[1.75rem] last:rounded-b-[1.75rem]"
+				/>
 			))}
 		</output>
 	);

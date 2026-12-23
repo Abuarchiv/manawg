@@ -53,7 +53,7 @@ function AgendaCard({
 		<li className="w-38 shrink-0 snap-start first:*:rounded-l-[1.75rem] last:*:rounded-r-[1.75rem]">
 			<Link
 				href={item.href}
-				className="studio relative flex h-48 flex-col overflow-hidden p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-85"
+				className="studio relative flex h-52 flex-col overflow-hidden p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-85"
 				style={
 					item.kind === 'event'
 						? ({ '--ground': 'var(--yellow)' } as CSSProperties)
@@ -74,9 +74,9 @@ function AgendaCard({
 				>
 					{day}, {text(item.detail)}
 				</span>
-				<span aria-hidden className="absolute right-3 bottom-3 flex">
+				<span aria-hidden className="absolute -right-3 -bottom-4 flex">
 					{thing ? (
-						<ThingPhoto thing={thing} box={98} className="thing-shadow" />
+						<ThingPhoto thing={thing} box={136} className="thing-shadow" />
 					) : (
 						<CalendarIcon className="size-10" />
 					)}
@@ -127,7 +127,7 @@ export function WeekSection({
 					{['a', 'b', 'c'].map((id) => (
 						<Skeleton
 							key={id}
-							className="h-48 w-38 shrink-0 rounded-none first:rounded-l-[1.75rem]"
+							className="h-52 w-38 shrink-0 rounded-none first:rounded-l-[1.75rem]"
 						/>
 					))}
 				</div>

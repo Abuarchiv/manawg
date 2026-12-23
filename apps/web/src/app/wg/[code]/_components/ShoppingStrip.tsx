@@ -1,18 +1,22 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { memberGround, NOBODY_GROUND } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { GroceryPhoto } from '@/features/shopping/components/GroceryPhoto';
 import { cn } from '@/shared/lib/cn';
 
-/** What is missing at home, as a shelf of photos; every tile opens the list. */
+/** What is missing at home, as photos on the colour of whoever put it on the list; every tile opens the list. */
 export function ShoppingStrip({
 	wgBaseHref,
 	count,
 	items,
+	addedBy,
 }: {
 	wgBaseHref: string;
 	count: number;
 	items: string[];
+	/** Name of the member behind each of the items. */
+	addedBy: string[];
 }) {
 	const t = useTranslations('home.shopping');
 	if (count === 0) return null;
@@ -23,14 +27,15 @@ export function ShoppingStrip({
 				{t('heading')}
 			</SectionHead>
 			<ul className="-mx-5 flex gap-0.5 overflow-x-auto px-5 [scrollbar-width:none]">
-				{items.map((name) => (
+				{items.map((name, index) => (
 					<li
 						key={name}
 						className="w-28 shrink-0 first:*:rounded-l-[1.75rem] last:*:rounded-r-[1.75rem]"
 					>
 						<Link
 							href={href}
-							className="flex h-36 flex-col items-center justify-between overflow-hidden bg-secondary px-2 pt-3 pb-2.5 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-70"
+							style={addedBy[index] ? memberGround(addedBy[index]) : NOBODY_GROUND}
+							className="studio flex h-36 flex-col items-center justify-between overflow-hidden px-2 pt-3 pb-2.5 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-70"
 						>
 							<GroceryPhoto name={name} box={78} />
 							<ItemName name={name} />
@@ -55,7 +60,7 @@ function ItemName({ name }: { name: string }) {
 			)}
 		>
 			<span className="line-clamp-2 font-medium">{item}</span>{' '}
-			{amount && <span className="line-clamp-1 text-muted-foreground">{amount}</span>}
+			{amount && <span className="line-clamp-1">{amount}</span>}
 		</span>
 	);
 }

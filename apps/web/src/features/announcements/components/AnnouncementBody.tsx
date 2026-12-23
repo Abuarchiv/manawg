@@ -8,14 +8,12 @@ import { PostDate } from './PostDate';
 import { PostImage } from './PostImage';
 import { PostText } from './PostText';
 
-/** Shrinks with the card, so a long word still fits on a narrow phone. */
-export function postTextSize(text: string, featured: boolean): string {
-	// One short sentence carries a post on its own, as on X or in a chat.
-	if (!featured) return text.length <= 40 ? 'text-lg leading-snug font-semibold' : 'text-base';
-	if (text.length <= 80)
-		return 'text-[length:clamp(1.125rem,8.6cqw,1.75rem)] leading-[1.18] font-cut';
+/** The shorter a post, the larger its type. It shrinks with the field, so a long word still fits. */
+export function postTextSize(text: string): string {
+	if (text.length <= 90)
+		return 'text-[length:clamp(1.125rem,8.6cqw,1.75rem)] leading-[1.08] font-cut';
 	if (text.length <= 180)
-		return 'text-[length:clamp(1.125rem,7cqw,1.375rem)] leading-[1.25] font-bold tracking-[-0.025em]';
+		return 'text-[length:clamp(1.125rem,7cqw,1.375rem)] leading-[1.15] font-cut';
 	return 'text-lg font-semibold';
 }
 
@@ -25,7 +23,6 @@ export function AnnouncementBody({
 	bodyText,
 	appointment,
 	actionSubject,
-	featured,
 	busy,
 	children,
 }: {
@@ -33,8 +30,6 @@ export function AnnouncementBody({
 	bodyText: string;
 	appointment: Appointment | null;
 	actionSubject: string;
-	/** The pinned post at the top speaks louder: the shorter its text, the bigger the type. */
-	featured: boolean;
 	busy: boolean;
 	/** Who takes care of it. */
 	children: ReactNode;
@@ -49,7 +44,7 @@ export function AnnouncementBody({
 						text={bodyText}
 						actionSubject={actionSubject}
 						shortened="line-clamp-4"
-						className={postTextSize(bodyText, featured)}
+						className={postTextSize(bodyText)}
 					/>
 				</div>
 			)}

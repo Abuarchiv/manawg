@@ -23,6 +23,7 @@ export function ShoppingItemSheet({
 	return (
 		<Drawer
 			open={open}
+			showSwipeHandle={false}
 			onOpenChange={(next) => {
 				// A refused removal is told here, so the sheet waits for the answer.
 				if (next || !row.pending) onOpenChange(next);

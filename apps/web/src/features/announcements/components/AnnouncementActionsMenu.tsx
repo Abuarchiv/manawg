@@ -70,7 +70,7 @@ export function AnnouncementActionsMenu({
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				render={<Button variant="ghost" size="icon" />}
-				className="shrink-0 group-data-featured/post:bg-secondary"
+				className="shrink-0 group-data-field/post:bg-secondary"
 				aria-label={t('actionsAria', { subject: actionSubject })}
 				disabled={deletePending}
 			>

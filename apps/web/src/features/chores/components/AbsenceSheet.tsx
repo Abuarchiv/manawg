@@ -8,9 +8,9 @@ import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { ThingPhoto } from '@/components/ui/thing';
 import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
 import { berlinDayKey } from '@/core/utils/berlin-day';
@@ -267,10 +267,7 @@ function AbsenceBody({
 					</ul>
 				)}
 				{absences.loaded && absences.items.length === 0 && (
-					<div className="flex flex-col items-center gap-2 py-4 text-center">
-						<ThingPhoto thing="suitcase" box={168} />
-						<p className="text-2xl font-cut text-balance">{t('emptyTitle')}</p>
-					</div>
+					<QuietCard as="p" thing="suitcase" title={t('emptyTitle')} />
 				)}
 				<p className="text-meta text-pretty text-muted-foreground">{t('explain')}</p>
 			</div>

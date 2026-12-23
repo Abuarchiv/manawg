@@ -1,7 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { memberGround } from '@/components/wg/MemberAvatar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 
 interface MonthlyCosts {
@@ -14,28 +17,27 @@ interface RecurringStageProps {
 	loading: boolean;
 	/** Nothing could be loaded: the page says so below. */
 	failed: boolean;
+	/** The own share and what is booked next. */
+	children?: ReactNode;
 }
 
-/** What the fixed costs come to per month. */
-export function RecurringStage({ monthly, loading, failed }: RecurringStageProps) {
+/** What the fixed costs come to per month, on the colour of the viewer, whose share it names. */
+export function RecurringStage({ monthly, loading, failed, children }: RecurringStageProps) {
 	const t = useTranslations('expenses-recurring.page');
+	const { identity } = useWg();
 	const amounts = monthly.size === 0 ? [['EUR', { totalCents: 0 }] as const] : [...monthly];
+	if (failed) return null;
+	if (loading) return <Skeleton aria-hidden className="h-56 rounded-[2rem]" />;
 	return (
-		<div className="flex flex-col items-center pt-4 text-center">
-			{!failed && <p className="text-body font-medium">{t('perMonth')}</p>}
-			{loading ? (
-				<Skeleton aria-hidden className="mt-2 h-14 w-56" />
-			) : failed ? null : (
-				amounts.map(([currency, { totalCents }]) => (
-					<RollingAmount
-						key={currency}
-						cents={totalCents}
-						currency={currency}
-						rem={6}
-						className="justify-center"
-					/>
-				))
-			)}
+		<div
+			className="studio flex min-h-56 flex-col rounded-[2rem] p-5 [--ring:#17181a]"
+			style={memberGround(identity.name)}
+		>
+			<p className="text-lg font-semibold">{t('perMonth')}</p>
+			{amounts.map(([currency, { totalCents }]) => (
+				<RollingAmount key={currency} cents={totalCents} currency={currency} rem={6.5} />
+			))}
+			{children && <div className="mt-auto pt-4">{children}</div>}
 		</div>
 	);
 }

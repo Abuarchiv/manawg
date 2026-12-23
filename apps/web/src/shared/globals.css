@@ -476,7 +476,6 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	--foreground: #17181a;
 	--primary: #17181a;
 	--primary-foreground: #fff;
-	background: color-mix(in oklab, var(--ground) 90%, black);
 }
 /* The display cut for titles and sums: the narrow end of the width axis, strong and close. Long German
    words stay in one piece with it. */

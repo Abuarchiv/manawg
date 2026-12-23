@@ -15,7 +15,7 @@ import { MoreIcon, TrashIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { MemberAvatar, memberGround } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -156,7 +156,8 @@ export function ShoppingItemForm({
 			<div className="flex min-h-0 scroll-pb-4 flex-col overflow-y-auto px-5 pt-3 pb-4">
 				<div
 					ref={heroRef}
-					className="flex h-[min(11rem,24dvh)] shrink-0 items-center justify-center [&_img]:max-h-full"
+					className="studio -mx-5 -mt-3 flex h-[min(13.5rem,30dvh)] shrink-0 items-center justify-center [&_img]:max-h-full"
+					style={memberGround(adder.name)}
 				>
 					<GroceryPhoto name={form.name.trim() || opened.name} box={176} />
 				</div>

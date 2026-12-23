@@ -9,7 +9,7 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 - Mona Sans for everything, from 13px details to 67px amounts; size makes the hierarchy first and weight second, never capitals or a second typeface. Titles, section headings and sums use the narrow end of its width axis (`font-cut`), so they stand large and strong and long German words stay in one piece; running text keeps the normal width. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them. 
 - White paper, near-black ink and one brand color, yellow (`--yellow`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
 - Lists are plain rows on the page. The page itself has no color: color means a person, and yellow means today, done or selected. Sections are separated by space and a 23px heading (`SectionHead`).
-- Compact and easy to scan: a list row is about 60px high with a photo and two lines, sections are 24px apart, and the first screen of a page shows its content. A page has at most one card larger than a row.
+- Compact and easy to scan: a list row is about 60px high with a photo and two lines, sections are 24px apart, and the first screen of a page shows its content. Only the first card of a page is larger than a few rows.
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
 - No decorative gradients, light effects or textures, and no props such as paper, cloth, tickets or shelves; a photo of a real thing on a flat color is enough.
 - Radius: 12px for pictures, 16px for fields, 30px for sheets and cards, full for buttons.
@@ -22,13 +22,15 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 Every page of the flat is built the same way: the title, the tabs of the section directly below it, then the content, all on the plain page ground. No page has a colored head. Colored heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
 
 - **Color is a person.** `memberGround(name)` gives a card, a capsule or a story the color of the member it is about: who has the chore, who paid. In a list the photo of the thing lies on a round in that color (`PersonThing`), so one picture says who and what and no second face stands next to it; the words name the person. A chore nobody has is neutral. Events, today and what is done are yellow.
-- **The large card** (`.studio`) is that color, flat, with one large photo and large words on it. It is only for a chore that waits; a free day is a row. The color stays the same in dark mode, a little darker, still with dark words.
-- **Things that belong together touch.** The week, the days of the plan, the shopping list, what was bought before, supplies that run out and the people of the flat (`PersonStrip`) are fields 2px apart that form one strip or one grid, rounded only at its ends. Do not turn them back into single rounded tiles with gaps.
+- **The large card** (`.studio`) is that color, flat, with large words and one large photo that may run off its edge. It leads the start page, the chores and the money pages; a free day and a settled flat are yellow. Color and dark words are the same in light and dark mode.
+- **Nothing to do** looks the same everywhere: `QuietCard`, yellow, with large words, one thing that runs off the corner and at most one button. Suggestions to begin with follow below it.
+- **Things that belong together touch.** The week, the days of the plan, the shopping list, what was bought before, supplies that run out and the people of the flat (`PersonStrip`) are fields 2px apart that form one strip or one grid, rounded only at its ends. So are the posts of the noticeboard. Do not turn them back into single rounded tiles with gaps.
 - **Chores** are the strip of the week and below it a line of capsules, one for each chore, in the order of the days.
-- **Shopping** is a grid of photos from edge to edge, three in a row: a tap on the photo ticks the item, a tap on the name opens it.
-- **Money** is one large centered amount with the button to settle it. Rows show the photo of the expense on the color of the person who paid. The page has no statistics.
+- **Shopping** is a grid of photos from edge to edge, three in a row, each on the color of whoever put it on the list and yellow once it is ticked: a tap on the photo ticks the item, a tap on the name opens it.
+- **Money** is a card with one large amount and the button to settle it, in the color of the other person, or of the viewer when there are several. The fixed costs and the monthly statement have the same card. Rows show the photo of the expense on the color of the person who paid. The page has no statistics.
+- **Noticeboard** posts are fields in the color of their author with the text in large type. The last reply lies on a lighter strip at the bottom.
 - **Events** are yellow: a round in the lists, the card of the next one and the card at the top of their sheet.
-- **Sheets** have the plain sheet ground. One that is about an expense, a fixed cost or an event starts with its card.
+- **Sheets** have the plain sheet ground. One that is about an expense, a fixed cost or an event starts with its card, one about a chore or an item with a head in the color of the person.
 
 ## What the flat does: stories, feed and the done moment
 
@@ -64,7 +66,7 @@ Safari on iOS 27 tints its bars with the background color of a fixed element at 
 
 ## Member avatar color
 
-The color of member avatars is intentional. `MemberAvatar` picks a pastel ground from the member's name, so every avatar of a person (members, chat, noticeboard, balances) matches in light and dark, with at least 4.5:1 contrast for the letters. It shows two of them, because flatmates often share the first one. `memberGround` uses the same colors for cards. Do not reuse these hues for status.
+The color of member avatars is intentional. `MemberAvatar` picks one of eight strong grounds from the member's name, so every avatar of a person (members, chat, noticeboard, balances) matches in light and dark, with at least 4.5:1 contrast for the letters. It shows two of them, because flatmates often share the first one. `memberGround` uses the same colors for cards. Do not reuse these hues for status.
 
 ## Controls
 

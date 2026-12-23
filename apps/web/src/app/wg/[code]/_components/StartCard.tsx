@@ -28,7 +28,7 @@ export function StartCard({
 	const Mark = Badge ?? CheckIcon;
 	return (
 		<div
-			className="studio @container relative flex min-h-48 min-w-0 flex-col overflow-hidden rounded-[2rem] p-[min(1.25rem,6cqw)]"
+			className="studio @container relative flex min-h-60 min-w-0 flex-col overflow-hidden rounded-[2rem] p-[min(1.25rem,6cqw)]"
 			style={
 				done ? ({ '--ground': '#ffd32b' } as React.CSSProperties) : memberGround(identity.name)
 			}
@@ -36,9 +36,9 @@ export function StartCard({
 			{/* Doubled text needs the whole width for its words. */}
 			<span
 				aria-hidden
-				className="absolute inset-y-0 right-0 flex w-[46%] items-center justify-center @max-[14rem]:hidden"
+				className="absolute inset-y-0 right-0 flex w-[44%] items-center justify-center @max-[14rem]:hidden"
 			>
-				<ThingPhoto thing={thing} box={170} className="stage-photo" />
+				<ThingPhoto thing={thing} box={224} className="stage-photo" />
 				{done && (
 					<span className="motion-safe:animate-story-check absolute right-4 bottom-3 flex size-12 items-center justify-center rounded-full bg-[#17181a] text-white">
 						<Mark className="size-6.5" strokeWidth={3} aria-hidden />

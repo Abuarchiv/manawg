@@ -16,7 +16,7 @@ export function StartSkeleton() {
 						</span>
 					))}
 				</div>
-				<Skeleton className="h-14 rounded-2xl" />
+				<Skeleton className="h-52 rounded-[2rem]" />
 				<div className="flex flex-col gap-3">
 					{['w-2/5', 'w-1/2'].map((width) => (
 						<span key={width} className="flex items-center gap-3">
@@ -34,7 +34,7 @@ export function StartSkeleton() {
 					{['a', 'b', 'c'].map((id) => (
 						<Skeleton
 							key={id}
-							className="h-48 w-38 shrink-0 rounded-none first:rounded-l-[1.75rem]"
+							className="h-52 w-38 shrink-0 rounded-none first:rounded-l-[1.75rem]"
 						/>
 					))}
 				</div>

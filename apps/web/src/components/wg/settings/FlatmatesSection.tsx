@@ -6,6 +6,7 @@ import { CrownIcon, InviteIcon } from '@/components/ui/icons';
 import { PersonField, PersonStrip } from '@/components/wg/PersonStrip';
 import { Group } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { cn } from '@/shared/lib/cn';
 import { FLATMATES_ID } from './MemberSheet';
 
 /** The others in the flat, one tap away from their sheet. You are on the stage above. */
@@ -50,7 +51,12 @@ export function FlatmatesSection({
 										</>
 									)}
 								</span>
-								<span className="line-clamp-2 w-full text-xl leading-none font-cut hyphens-auto [overflow-wrap:anywhere]">
+								<span
+									className={cn(
+										member.name.length > 6 ? 'text-xl' : 'text-[2.25rem]',
+										'line-clamp-2 w-full pb-[0.1em] leading-none font-cut hyphens-auto [overflow-wrap:anywhere]',
+									)}
+								>
 									{member.name}
 								</span>
 							</PersonField>

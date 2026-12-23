@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { memberGround } from '@/components/wg/MemberAvatar';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import {
 	needsManualOfflineResolution,
@@ -8,6 +8,7 @@ import {
 	subscribeOfflineQueueChanges,
 } from '@/core/offline/offline-client';
 import { postTextSize } from './AnnouncementBody';
+import { POST_FIELD } from './AnnouncementCard';
 import { actionLabelSubject } from './CommentRow';
 import { PostText } from './PostText';
 
@@ -53,23 +54,22 @@ export function QueuedPost({ post, name }: { post: QueuedAnnouncement; name: str
 	return (
 		<li
 			id={`announcement-${post.id}`}
-			className="flex min-w-0 scroll-mt-24 gap-2.5 px-4 pt-3.5 pb-5"
+			className="group/post min-w-0 scroll-mt-24 opacity-60 not-first:pt-0.5"
 		>
-			<MemberAvatar name={name} size={42} className="opacity-60" />
-			<div className="flex min-w-0 flex-1 flex-col gap-1">
-				<p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+			<div className={POST_FIELD} style={memberGround(name)}>
+				<p className="flex min-w-0 flex-wrap items-baseline gap-x-2 pt-2.5">
 					<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">{name}</span>
 					<span className="text-meta text-muted-foreground">
 						{t(post.stuck ? 'stuck' : online ? 'sending' : 'waiting')}
 					</span>
 				</p>
-				<div className="text-muted-foreground">
+				<div>
 					<PostText
 						id={`announcement-body-${post.id}`}
 						text={post.content}
 						actionSubject={actionLabelSubject(post.content, '')}
 						shortened="line-clamp-4"
-						className={postTextSize(post.content, false)}
+						className={postTextSize(post.content)}
 					/>
 					{post.withPhoto && !post.stuck && <p className="mt-1 text-meta">{t('photo')}</p>}
 				</div>

@@ -89,7 +89,11 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 		// Bought items accumulate forever; the dashboard only needs the open list
 		// (count and top entries) plus the latest few for the activity preview.
 		db
-			.select({ name: shoppingItems.name, quantity: shoppingItems.quantity })
+			.select({
+				name: shoppingItems.name,
+				quantity: shoppingItems.quantity,
+				addedByMemberId: shoppingItems.addedByMemberId,
+			})
 			.from(shoppingItems)
 			.where(and(eq(shoppingItems.wgId, wgId), isNull(shoppingItems.boughtAt)))
 			.orderBy(desc(shoppingItems.createdAt)),

@@ -2,15 +2,14 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar, memberGround, memberTint } from '@/components/wg/MemberAvatar';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { StageSheet } from '@/components/wg/Stage';
 import { formatEuroCents } from '@/core/utils/money';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { Expense } from '@/features/expenses/expense-types';
 import { berlinMonthKey, type MonthlyStatement } from '@/features/expenses/monthly-statement';
-import type { Thing } from '@/shared/things';
 import { StatementExpenses } from './StatementExpenses';
 import { StatementOpen } from './StatementOpen';
 import { StatementSpending } from './StatementSpending';
@@ -51,41 +50,41 @@ export function StatementView({
 
 	return (
 		<StageSheet className="print:hidden">
-			<StatementStage nav={nav} thing={items.length > 0 ? undefined : 'piggy'}>
+			<div className="flex flex-col items-center gap-4">
+				{nav}
 				{items.length === 0 ? (
-					<h2 className="max-w-72 text-2xl leading-tight font-cut text-balance">
-						{t('empty', {
-							month,
-							current: monthKey === berlinMonthKey(new Date(statement.asOf)) ? 'yes' : 'no',
-						})}
-					</h2>
-				) : (
-					<>
-						<p className="text-body font-medium">{t('total')}</p>
-						<RollingAmount
-							cents={statement.totalCents}
-							currency="EUR"
-							rem={6}
-							className="justify-center"
+					<div className="w-full">
+						<QuietCard
+							thing="piggy"
+							title={t('empty', {
+								month,
+								current: monthKey === berlinMonthKey(new Date(statement.asOf)) ? 'yes' : 'no',
+							})}
 						/>
-					</>
+					</div>
+				) : (
+					<div
+						className="studio flex min-h-56 w-full flex-col rounded-[2rem] p-5"
+						style={memberGround(viewer?.name ?? '')}
+					>
+						<p className="text-lg font-semibold">{t('total')}</p>
+						<RollingAmount cents={statement.totalCents} currency="EUR" rem={6.5} />
+						<dl className="mt-auto flex flex-wrap items-end gap-x-6 gap-y-3 pt-4">
+							<Fact label={t('yourShare', { month })}>{money(viewer?.shareCents ?? 0)}</Fact>
+							<Fact label={t('youPaid')}>{money(viewer?.paidCents ?? 0)}</Fact>
+						</dl>
+					</div>
 				)}
-			</StatementStage>
+			</div>
 			{items.length > 0 && (
-				<div className="flex flex-col gap-5">
-					<dl className="flex flex-wrap gap-x-6 gap-y-3">
-						<Fact label={t('yourShare', { month })}>{money(viewer?.shareCents ?? 0)}</Fact>
-						<Fact label={t('youPaid')}>{money(viewer?.paidCents ?? 0)}</Fact>
-					</dl>
-					<StatementSpending
-						key={monthKey}
-						statement={statement}
-						expenses={expenses}
-						viewerId={viewerId}
-						money={money}
-						expensesHref={expensesHref}
-					/>
-				</div>
+				<StatementSpending
+					key={monthKey}
+					statement={statement}
+					expenses={expenses}
+					viewerId={viewerId}
+					money={money}
+					expensesHref={expensesHref}
+				/>
 			)}
 
 			{expenses.length > 0 && (
@@ -148,29 +147,10 @@ export function StatementView({
 	);
 }
 
-/** Top of the page: which month it is, and what it adds up to. */
-export function StatementStage({
-	nav,
-	thing,
-	children,
-}: {
-	nav: ReactNode;
-	thing?: Thing | undefined;
-	children: ReactNode;
-}) {
-	return (
-		<div className="flex flex-col items-center gap-4 pb-2 text-center">
-			{nav}
-			{thing && <ThingPhoto thing={thing} box={132} className="stage-photo" />}
-			<div className="flex w-full flex-col items-center">{children}</div>
-		</div>
-	);
-}
-
 function Fact({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<div className="flex flex-1 basis-[35%] flex-col">
-			<dt className="text-meta text-muted-foreground">{label}</dt>
+			<dt className="text-meta font-medium">{label}</dt>
 			<dd className="text-2xl font-cut whitespace-nowrap">{children}</dd>
 		</div>
 	);

@@ -1,21 +1,19 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 
 interface OwnShareRowProps {
 	monthly: ReadonlyMap<string, { mineCents: number }>;
-	memberName: string;
 	/** The entry whose photo stands on the stage above. */
 	next: RecurringExpense;
 	onOpen: (recurringExpense: RecurringExpense) => void;
 }
 
 /** What of the monthly sum is the member's own, and what is booked next. */
-export function OwnShareRow({ monthly, memberName, next, onOpen }: OwnShareRowProps) {
+export function OwnShareRow({ monthly, next, onOpen }: OwnShareRowProps) {
 	const t = useTranslations('expenses-recurring.page');
 	const locale = useLocale();
 	const day = dateTimeFormat(locale, {
@@ -25,7 +23,6 @@ export function OwnShareRow({ monthly, memberName, next, onOpen }: OwnShareRowPr
 	}).format(new Date(next.nextDueAt));
 	return (
 		<div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2">
-			<MemberAvatar name={memberName} size={44} />
 			<p className="flex min-w-min flex-1 flex-col gap-0.5">
 				<span className="text-sm whitespace-nowrap">{t('ownShare')}</span>
 				{[...monthly].map(([currency, { mineCents }]) => (

@@ -102,7 +102,7 @@ export function StarterShelf({
 				<h2 id="inventory-starters">{t('title')}</h2>
 				<p className="text-sm text-pretty text-muted-foreground">{t('description')}</p>
 			</div>
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-0.5 [&>ul:first-child>li]:rounded-b-none [&>ul:last-child>li]:rounded-t-none">
 				{BOARDS.map((board) => (
 					<Shelf key={board[0].key} columns="auto-cols-[minmax(max(6rem,30%),1fr)]">
 						{board.map((starter) => {
@@ -149,7 +149,7 @@ export function StarterShelf({
 												/>
 											)}
 										</span>
-										<span className="mt-6 pr-1 text-sm leading-tight font-semibold break-words">
+										<span className="mt-6 text-sm leading-tight font-semibold break-words hyphens-auto max-[350px]:text-xs">
 											{name}
 										</span>
 									</button>

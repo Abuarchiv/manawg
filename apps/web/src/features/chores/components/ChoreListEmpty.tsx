@@ -1,7 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { Empty } from '@/components/ui/empty';
 import { PlusIcon } from '@/components/ui/icons';
-import { ThingPhoto, ThingTile } from '@/components/ui/thing';
+import { ThingTile } from '@/components/ui/thing';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { QUICK_CHORE_TEMPLATES } from '@/features/chores/components/constants';
@@ -13,13 +14,9 @@ import { choreThing } from '@/shared/things';
 export function EmptyStage() {
 	const t = useTranslations('chores.empty');
 	return (
-		<div className="relative flex min-h-48 flex-col justify-center">
-			<div className="flex w-[54%] flex-col gap-2">
-				<p className="text-[min(2.5rem,11vw)] leading-none font-cut text-balance">{t('title')}</p>
-				<p className="text-body font-medium text-pretty">{t('body')}</p>
-			</div>
-			<ThingPhoto thing="gloves" box={184} className="stage-photo absolute right-0 bottom-0" />
-		</div>
+		<QuietCard thing="gloves" title={t('title')}>
+			{t('body')}
+		</QuietCard>
 	);
 }
 

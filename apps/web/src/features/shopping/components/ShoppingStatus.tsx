@@ -1,9 +1,9 @@
 import { useTranslations } from 'next-intl';
-import { ThingPhoto } from '@/components/ui/thing';
+import { QuietCard } from '@/components/wg/QuietCard';
 
 /**
  * How much is still to buy. While there is something, the tab shows the number and this only says it
- * to screen readers; an empty list says so in the middle of the page.
+ * to screen readers; an empty list says so on a card.
  */
 export function ShoppingStatus({
 	openCount,
@@ -24,12 +24,14 @@ export function ShoppingStatus({
 		);
 	}
 	return (
-		<div aria-live="polite" className="flex flex-col items-center gap-1 pt-3 pb-2 text-center">
-			<ThingPhoto thing={hasItems ? 'tote' : 'plates'} box={168} className="stage-photo" />
-			<p className="mt-4 text-2xl font-cut text-balance">{t(hasItems ? 'allBought' : 'empty')}</p>
-			<p className="text-body text-muted-foreground">
+		<div aria-live="polite">
+			<QuietCard
+				as="p"
+				thing={hasItems ? 'tote' : 'plates'}
+				title={t(hasItems ? 'allBought' : 'empty')}
+			>
 				{boughtByMe > 0 ? t('byYou', { count: boughtByMe }) : t('next')}
-			</p>
+			</QuietCard>
 		</div>
 	);
 }

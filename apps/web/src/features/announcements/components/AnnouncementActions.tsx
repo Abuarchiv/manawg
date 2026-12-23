@@ -10,10 +10,10 @@ import type { Announcement, ReactionKey } from './announcement-types';
 
 /** Icon and words without a ground; pressed it fills. On the yellow card every control is a pill. */
 const QUIET =
-	'px-2 text-sm font-medium [&_svg]:size-5 aria-pressed:bg-lemon aria-pressed:font-semibold group-data-featured/post:bg-secondary group-data-featured/post:px-3 group-data-featured/post:aria-pressed:bg-on-yellow group-data-featured/post:aria-pressed:text-white';
+	'px-2 text-sm font-medium [&_svg]:size-5 aria-pressed:bg-lemon aria-pressed:font-semibold group-data-field/post:bg-secondary group-data-field/post:px-3 group-data-field/post:aria-pressed:bg-[#17181a] group-data-field/post:aria-pressed:text-white';
 /** Taking something on is the one loud control of a post. */
 const TAKE =
-	'ml-auto bg-yellow px-3.5 text-sm text-on-yellow hover:bg-yellow active:bg-yellow group-data-featured/post:bg-on-yellow group-data-featured/post:text-white';
+	'ml-auto bg-yellow px-3.5 text-sm text-on-yellow hover:bg-yellow active:bg-yellow group-data-field/post:bg-[#17181a] group-data-field/post:text-white';
 
 export interface PostReactionProps {
 	reaction: ReactionKey;
@@ -84,7 +84,7 @@ function PostReaction({
 						className={cn(
 							active && touched && 'motion-safe:animate-story-check',
 							// With large text word and number fill the pill.
-							count > 0 && 'group-data-featured/post:@max-[14rem]:hidden',
+							count > 0 && 'group-data-field/post:@max-[14rem]:hidden',
 						)}
 						aria-hidden
 					/>
@@ -167,7 +167,7 @@ export function AnnouncementActions({
 	const beside = reactions.length + (hasMain ? 1 : 0);
 	return (
 		// Above the surface that opens the replies.
-		<div className="relative flex min-w-0 flex-wrap items-center gap-x-1 gap-y-2 not-group-data-featured/post:-ml-2 group-data-featured/post:gap-x-2">
+		<div className="relative flex min-w-0 flex-wrap items-center gap-x-1 gap-y-2 not-group-data-field/post:-ml-2 group-data-field/post:gap-x-2">
 			<Button
 				variant="ghost"
 				size="sm"

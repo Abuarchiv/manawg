@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
-import { ThingPhoto } from '@/components/ui/thing';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { formatEuroCents } from '@/core/utils/money';
 import { RecurringRow } from '@/features/expenses/components/recurring/RecurringRow';
@@ -49,11 +49,9 @@ export function RecurringList({
 	return (
 		<div ref={listRef} tabIndex={-1} className="flex min-w-0 flex-col gap-6 outline-none">
 			{active.length + paused.length === 0 && (
-				<div className="flex flex-col items-center gap-1 pt-6 text-center">
-					<ThingPhoto thing="router" box={168} className="mb-4" />
-					<p className="text-2xl font-cut text-balance">{t('emptyTitle')}</p>
-					<p className="max-w-72 text-body text-pretty text-muted-foreground">{t('emptyHint')}</p>
-				</div>
+				<QuietCard thing="bulb" title={t('emptyTitle')}>
+					{t('emptyHint')}
+				</QuietCard>
 			)}
 			{active.length > 0 && (
 				<section aria-labelledby="recurring-next" className="flex min-w-0 flex-col gap-1">

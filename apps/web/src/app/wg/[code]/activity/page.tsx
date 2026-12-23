@@ -5,15 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { activityDayRelation, activityWindowState } from '@/composition/activity';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
-import type { Thing } from '@/shared/things';
 import { ActivityFilters, FILTER_BUTTON_ID } from './ActivityFilters';
 import { FeedRow } from './FeedRow';
 import { type AreaFilter, areaOf } from './feed-areas';
@@ -23,24 +22,6 @@ import { useActivityFeed } from './use-activity-feed';
 
 const PAGE_SIZE = 80;
 const MAX_ITEMS = 320;
-
-function Nothing({
-	thing,
-	title,
-	children,
-}: {
-	thing: Thing;
-	title: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-balance">
-			<ThingPhoto thing={thing} box={176} className="thing-shadow mb-2" />
-			<p className="text-2xl font-cut">{title}</p>
-			{children}
-		</div>
-	);
-}
 
 /** Days are Berlin calendar days, named in the reader's language. */
 const berlinDay = (locale: Locale, date: string, options: Intl.DateTimeFormatOptions) =>
@@ -201,15 +182,20 @@ export default function ActivityPage() {
 					})}
 					{days.length === 0 &&
 						(hasActiveFilter ? (
-							<Nothing thing="box" title={t('noMatch')}>
-								<Button type="button" className="mt-2 min-h-11" onClick={resetFilters}>
-									{t('resetFilters')}
-								</Button>
-							</Nothing>
+							<QuietCard
+								as="p"
+								thing="box"
+								title={t('noMatch')}
+								action={
+									<Button type="button" className="min-h-11" onClick={resetFilters}>
+										{t('resetFilters')}
+									</Button>
+								}
+							/>
 						) : (
-							<Nothing thing="sofa" title={tFeed('emptyTitle')}>
-								<p className="text-sm text-muted-foreground">{tFeed('emptyDescription')}</p>
-							</Nothing>
+							<QuietCard as="p" thing="sofa" title={tFeed('emptyTitle')}>
+								{tFeed('emptyDescription')}
+							</QuietCard>
 						))}
 					<div ref={endRef} tabIndex={-1} className="text-center outline-none empty:hidden">
 						{oldest && hasActiveFilter && (mayHaveMore || windowState.windowFull) && (
@@ -268,11 +254,16 @@ export default function ActivityPage() {
 				</div>
 			)}
 			{!loaded && !loading && !error && (
-				<Nothing thing="box" title={t('notLoaded')}>
-					<Button type="button" className="mt-2 min-h-11" onClick={() => reloadActivity()}>
-						{t('reload')}
-					</Button>
-				</Nothing>
+				<QuietCard
+					as="p"
+					thing="box"
+					title={t('notLoaded')}
+					action={
+						<Button type="button" className="min-h-11" onClick={() => reloadActivity()}>
+							{t('reload')}
+						</Button>
+					}
+				/>
 			)}
 		</div>
 	);

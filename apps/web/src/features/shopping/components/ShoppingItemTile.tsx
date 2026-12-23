@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { memo, type ReactNode, useRef, useState } from 'react';
 import { Spinner } from '@/components/ui/spinner';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { memberGround } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { ShoppingCheck } from '@/features/shopping/components/ShoppingCheck';
 import { ShoppingItemSheet } from '@/features/shopping/components/ShoppingItemSheet';
@@ -64,7 +64,7 @@ export const ITEM_BOX = 88;
 export const ITEM_PHOTO = 'h-29 w-full';
 
 /**
- * An item on the open list as a picture. A tap on the picture ticks it off, a tap on the name opens
+ * An item on the open list as a picture on the colour of whoever put it there. A tap on the picture ticks it off, a tap on the name opens
  * its sheet. A ticked item stays until it is `leaving`, then goes and calls `onSettled`.
  */
 export const ShoppingItemTile = memo(function ShoppingItemTile({
@@ -103,9 +103,12 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 			data-shopping-row
 			id={`shopping-${item.id}`}
 			aria-busy={pending}
+			style={memberGround(adder.name)}
 			className={cn(
 				'flex min-w-0 scroll-mt-24 flex-col transition-colors duration-150 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90 motion-safe:duration-200',
-				ticked ? 'bg-yellow text-on-yellow' : highlighted ? 'bg-lemon' : 'bg-secondary',
+				'studio [--muted-foreground:rgb(23_24_26/0.78)] [--ring:#17181a]',
+				ticked && 'bg-yellow! text-on-yellow!',
+				highlighted && 'ring-3 ring-ring ring-inset',
 				ticked && leaving && styles.leave,
 			)}
 			onAnimationEnd={(event) => {
@@ -135,22 +138,19 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 					<GroceryPhoto name={item.name} box={ITEM_BOX} />
 				</span>
 				{members.length > 1 && (
-					<>
-						<MemberAvatar name={adder.name} size={20} className="absolute top-2.5 left-2.5" />
-						<span className="sr-only">
-							{t('addedBy', {
-								who: item.addedByMemberId === identity.memberId ? 'self' : 'other',
-								name: adder.name,
-							})}
-						</span>
-					</>
+					<span className="sr-only">
+						{t('addedBy', {
+							who: item.addedByMemberId === identity.memberId ? 'self' : 'other',
+							name: adder.name,
+						})}
+					</span>
 				)}
 				{/* The tap area reaches over the whole picture. */}
 				<ShoppingCheck
 					item={item}
 					disabled={pending || queued}
 					onToggle={toggle}
-					className="data-checked:border-on-yellow! data-checked:bg-on-yellow! data-checked:text-yellow! static col-start-1 row-start-1 m-2.5 size-[24px] self-start justify-self-end after:inset-0 motion-safe:active:scale-none"
+					className="border-current! bg-transparent! data-checked:border-on-yellow! data-checked:bg-on-yellow! data-checked:text-yellow! static col-start-1 row-start-1 m-2.5 size-[24px] self-start justify-self-end after:inset-0 motion-safe:active:scale-none"
 				/>
 			</div>
 			<ShoppingItemSheet

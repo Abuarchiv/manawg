@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
+import { QuietCard } from '@/components/wg/QuietCard';
 import type { Thing } from '@/shared/things';
 import type { AnnouncementKind } from './announcement-types';
 
@@ -25,17 +26,9 @@ export function AnnouncementEmpty({
 	const t = useTranslations('pinboard.start');
 	return (
 		<div className="@container flex flex-col gap-2">
-			<div className="relative flex min-h-56 flex-col justify-end gap-2 overflow-hidden rounded-3xl bg-yellow p-5 text-on-yellow">
-				<ThingPhoto
-					thing={thing}
-					box={196}
-					className="thing-shadow absolute -top-3 -right-4 [--turn:9deg] rotate-(--turn) motion-safe:animate-story-thing @max-[14rem]:hidden"
-				/>
-				<h2 className="relative max-w-[9ch] text-[length:clamp(1.5rem,10cqw,2.25rem)] leading-[1.05] font-cut text-balance">
-					{title}
-				</h2>
-				<p className="relative max-w-[24ch] text-body font-medium text-pretty">{hint}</p>
-			</div>
+			<QuietCard thing={thing} title={title}>
+				{hint}
+			</QuietCard>
 			<ul className="-mx-4">
 				{STARTS.map((start) => (
 					<li key={start.kind}>

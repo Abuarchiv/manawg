@@ -11,10 +11,7 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { wgLoadError } from '@/core/guards/load-errors';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { MonthlyStatementDocument } from '@/features/expenses/components/statement/MonthlyStatementDocument';
-import {
-	StatementStage,
-	StatementView,
-} from '@/features/expenses/components/statement/StatementView';
+import { StatementView } from '@/features/expenses/components/statement/StatementView';
 import {
 	monthTitle,
 	statementMonths,
@@ -171,9 +168,10 @@ function StatementSkeleton({ label }: { label: string }) {
 	return (
 		<output aria-busy="true" aria-label={label} className="block print:hidden">
 			<StageSheet>
-				<StatementStage nav={<Skeleton className="my-2 h-7 w-40 rounded-full" />}>
-					<Skeleton className="mt-6 h-14 w-56" />
-				</StatementStage>
+				<div className="flex flex-col items-center gap-4">
+					<Skeleton className="my-2 h-7 w-40 rounded-full" />
+					<Skeleton className="h-56 w-full rounded-[2rem]" />
+				</div>
 				<span className="flex flex-col gap-2">
 					{['100%', '78%', '46%'].map((width) => (
 						<Skeleton key={width} className="h-18 rounded-[1.375rem]" style={{ width }} />

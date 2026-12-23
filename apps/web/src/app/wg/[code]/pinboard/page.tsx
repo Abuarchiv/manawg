@@ -83,7 +83,6 @@ export default function PinboardPage(): React.ReactElement {
 	const unknownAuthor = { name: tCommon('unknownPerson'), color: null };
 	const authorOf = (a: Announcement) => authorByMemberId.get(a.authorMemberId) ?? unknownAuthor;
 	// The latest pin is the one yellow card; the board sorts it to the top.
-	const featuredId = openItems[0]?.pinnedAt ? openItems[0].id : null;
 	const isEmpty = openItems.length + queued.length === 0;
 	const myItemsBelow = myOpenItems.filter((item) => openItems.indexOf(item) >= POSTS_IN_VIEW);
 
@@ -113,7 +112,6 @@ export default function PinboardPage(): React.ReactElement {
 				key={`${identity.memberId}:${a.id}`}
 				announcement={a}
 				author={authorOf(a)}
-				featured={a.id === featuredId}
 				deletePending={isPending(a.id)}
 				pinPending={isPending(`${a.id}:pin`)}
 				statusPending={isPending(`${a.id}:status`)}

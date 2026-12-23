@@ -36,7 +36,7 @@ export function PersonThing({
 				<ThingPhoto
 					key={thing}
 					thing={thing}
-					box={size * (pair ? 0.56 : 0.74)}
+					box={size * (pair ? 0.62 : 0.92)}
 					className={cn(pair && (index ? 'mt-2.5 -ml-3' : '-mt-2.5'))}
 				/>
 			))}

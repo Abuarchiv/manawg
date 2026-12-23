@@ -98,7 +98,11 @@ export default function RecurringPage() {
 			</header>
 			<StageSheet className="gap-5">
 				<SubNav liveCount={!loading && !loadError ? dueCount : undefined} />
-				<RecurringStage monthly={monthly} loading={loading} failed={failed} />
+				{(loading || recurringExpenses.length > 0) && (
+					<RecurringStage monthly={monthly} loading={loading} failed={failed}>
+						{active[0] && <OwnShareRow monthly={monthly} next={active[0]} onOpen={openDetails} />}
+					</RecurringStage>
+				)}
 				{loadError && (
 					<LoadErrorBanner
 						message={loadError}
@@ -112,26 +116,16 @@ export default function RecurringPage() {
 					<RecurringSkeleton />
 				) : (
 					!failed && (
-						<>
-							{active[0] && (
-								<OwnShareRow
-									monthly={monthly}
-									memberName={identity.name}
-									next={active[0]}
-									onOpen={openDetails}
-								/>
-							)}
-							<RecurringList
-								active={active}
-								paused={paused}
-								members={memberOptions}
-								memberId={identity.memberId}
-								pendingId={pendingId}
-								listRef={listRef}
-								onOpen={openDetails}
-								onTogglePause={(item) => void handleTogglePause(item)}
-							/>
-						</>
+						<RecurringList
+							active={active}
+							paused={paused}
+							members={memberOptions}
+							memberId={identity.memberId}
+							pendingId={pendingId}
+							listRef={listRef}
+							onOpen={openDetails}
+							onTogglePause={(item) => void handleTogglePause(item)}
+						/>
 					)
 				)}
 			</StageSheet>

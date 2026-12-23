@@ -71,7 +71,7 @@ function FaceText({
 				style={
 					large
 						? ({
-								'--size': chore.title.length > 20 ? '2rem' : '2.5rem',
+								'--size': chore.title.length > 20 ? '2.25rem' : '3rem',
 								'--fit': titleFit(chore.title, 53),
 							} as CSSProperties)
 						: undefined
@@ -125,7 +125,7 @@ export function LineFace({
 				>
 					<ThingPhoto
 						thing={choreThing(chore.title)}
-						box={38}
+						box={46}
 						className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
 					/>
 				</span>
@@ -182,7 +182,7 @@ export function PosterFace({
 				>
 					<ThingPhoto
 						thing={thing}
-						box={148}
+						box={168}
 						className={cn(
 							'thing-shadow',
 							PUSH,
