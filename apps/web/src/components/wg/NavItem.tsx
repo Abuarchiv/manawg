@@ -72,6 +72,8 @@ interface NavItemProps {
 	activePrefixes?: string[];
 	/** Sub-pages of the section: the tab opens the last visited one (remembered per session). */
 	slugs?: string[];
+	/** What waits behind the tab. */
+	badge?: ReactNode;
 }
 
 function readLastSlug(key: string, slugs: string[]): string | null {
@@ -83,7 +85,7 @@ function readLastSlug(key: string, slugs: string[]): string | null {
 	}
 }
 
-export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItemProps) {
+export function NavItem({ href, label, iconKey, activePrefixes, slugs, badge }: NavItemProps) {
 	const message = useMessage();
 	const labelText = navText(label, message);
 	const pathname = usePathname();
@@ -138,7 +140,7 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 					window.scrollTo({ top: 0 });
 				}}
 				className={cn(
-					'flex min-h-12.5 w-full flex-col items-center justify-center gap-px rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
+					'relative flex min-h-12.5 w-full flex-col items-center justify-center gap-px rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
 					isActive ? 'text-foreground' : 'text-foreground/70',
 				)}
 			>
@@ -157,6 +159,7 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 				<span className="max-w-full text-center text-[length:clamp(11px,0.75rem,max(11px,3.3vw))] leading-3.5 font-semibold tracking-[-0.01em] whitespace-nowrap">
 					{labelText}
 				</span>
+				{badge}
 			</Link>
 		</li>
 	);

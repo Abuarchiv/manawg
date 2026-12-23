@@ -9,6 +9,7 @@ import { HOME_NAV_LABEL, WG_SECTIONS } from '@/components/app/navigation';
 import { RouteFocusOnNavigate } from '@/components/app/RouteFocusOnNavigate';
 import { WgAppHeader } from '@/components/app/WgAppHeader';
 import { ToastContainer } from '@/components/ui/Toast';
+import { DueChoresBadge } from '@/components/wg/DueChoresBadge';
 import { NavItem } from '@/components/wg/NavItem';
 import { OfflineBanner } from '@/components/wg/OfflineBanner';
 import { PullToRefresh } from '@/components/wg/PullToRefresh';
@@ -201,6 +202,7 @@ function WgShell({
 							label={section.label}
 							iconKey={section.iconKey}
 							slugs={section.pages.map((page) => page.slug)}
+							badge={section.iconKey === 'chores' && <DueChoresBadge />}
 							activePrefixes={[...section.pages.map((page) => page.slug), ...section.related].map(
 								(slug) => `${wgBaseHref}/${slug}`,
 							)}
