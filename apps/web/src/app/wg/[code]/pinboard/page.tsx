@@ -1,6 +1,7 @@
 'use client';
 import { Plus } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
 import { useEffect } from 'react';
@@ -16,7 +17,6 @@ import {
 	getAnnouncementHash,
 } from '@/features/announcements/announcement-workflow';
 import { AnnouncementCard } from '@/features/announcements/components/AnnouncementCard';
-import { AnnouncementComposer } from '@/features/announcements/components/AnnouncementComposer';
 import { PINBOARD_HEADING_ID } from '@/features/announcements/components/AnnouncementDeleteDialog';
 import { AnnouncementEmpty } from '@/features/announcements/components/AnnouncementEmpty';
 import { AnnouncementSkeleton } from '@/features/announcements/components/AnnouncementSkeleton';
@@ -28,6 +28,12 @@ import { MyOpenAnnouncements } from '@/features/announcements/components/MyOpenA
 import { QueuedPost, useQueuedPosts } from '@/features/announcements/components/QueuedPost';
 import { useAnnouncementsPage } from '@/features/announcements/hooks/use-announcements-page';
 import { useMessage } from '@/shared/i18n/message';
+
+const AnnouncementComposer = dynamic(() =>
+	import('@/features/announcements/components/AnnouncementComposer').then(
+		(module) => module.AnnouncementComposer,
+	),
+);
 
 /** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
 const POSTS_IN_VIEW = 3;

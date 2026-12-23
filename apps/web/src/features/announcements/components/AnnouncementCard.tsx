@@ -2,6 +2,7 @@
 
 import { Check, MessageCircle, Pin } from 'lucide-react';
 import * as m from 'motion/react-m';
+import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { memo, type ReactElement, useEffect, useRef, useState } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -17,17 +18,23 @@ import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import type { MemberInfo } from '@/shared/lib/member-types';
+import { usePreload } from '@/shared/lib/use-preload';
 import { AnnouncementActions, type PostMain, REACTION_ICONS } from './AnnouncementActions';
 import { AnnouncementActionsMenu } from './AnnouncementActionsMenu';
 import { AnnouncementBody } from './AnnouncementBody';
 import { AnnouncementDeleteDialog, focusBoardIfLost } from './AnnouncementDeleteDialog';
-import { AnnouncementEditDrawer } from './AnnouncementEditDrawer';
-import { AnnouncementThread } from './AnnouncementThread';
 import type { Announcement, AnnouncementKind, ReactionKey } from './announcement-types';
 import { actionLabelSubject } from './CommentRow';
 import { LastReply } from './LastReply';
 import { PostAuthor, PostMeta } from './PostAuthor';
 import { useCommentDraft } from './use-comment-draft';
+
+const AnnouncementThread = dynamic(() =>
+	import('./AnnouncementThread').then((module) => module.AnnouncementThread),
+);
+const loadEdit = () =>
+	import('./AnnouncementEditDrawer').then((module) => module.AnnouncementEditDrawer);
+const AnnouncementEditDrawer = dynamic(loadEdit);
 
 /**
  * Yellow card with the light of a window in the corner. It stays yellow in dark mode, so the
@@ -88,6 +95,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	shareCode,
 	highlighted,
 }: AnnouncementCardProps): ReactElement {
+	usePreload(loadEdit);
 	const t = useTranslations('pinboard');
 	const locale = useLocale() as Locale;
 	const reactionPending = (key: ReactionKey): boolean => pendingReactions.includes(key);

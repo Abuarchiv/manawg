@@ -1,6 +1,7 @@
 'use client';
 
 import { Reply } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -9,6 +10,7 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { usePreload } from '@/shared/lib/use-preload';
 import type { BubbleMessage, ReactionSummary } from '../chat-types';
 import { useBubbleGestures } from '../hooks/use-bubble-gestures';
 import { useBubbleTap } from '../hooks/use-bubble-tap';
@@ -16,8 +18,11 @@ import { useMessageBubbleActions } from '../hooks/use-message-bubble-actions';
 import { BubbleBody } from './BubbleBody';
 import styles from './chat.module.css';
 import { MessageEditForm, MessageReactions } from './MessageBubbleParts';
-import { type BubbleOverlay, MessageOverlays } from './MessageOverlays';
+import type { BubbleOverlay } from './MessageOverlays';
 import { UnsentNote } from './UnsentNote';
+
+const loadOverlays = () => import('./MessageOverlays').then((module) => module.MessageOverlays);
+const MessageOverlays = dynamic(loadOverlays);
 
 /** A message younger than this when it first renders was just sent or received and slides in. */
 const FRESH_MS = 10_000;
@@ -77,6 +82,7 @@ export const MessageBubble = memo(function MessageBubble({
 	onRetry,
 	onTakeBack,
 }: MessageBubbleProps) {
+	usePreload(loadOverlays);
 	const t = useTranslations('chat');
 	const tCommon = useTranslations('common');
 	const render = useMessage();

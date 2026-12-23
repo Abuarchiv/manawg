@@ -1,6 +1,7 @@
 'use client';
 
 import { Bell } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
@@ -10,12 +11,18 @@ import { getDebtOverview } from '@/features/expenses/debt-overview';
 import type { SettlementSummary, SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
-import { BalancesSheet, type MemberBalance } from './BalancesSheet';
+import { usePreload } from '@/shared/lib/use-preload';
+import type { MemberBalance } from './BalancesSheet';
 import { BALANCE_HEADING_ID, MoneyStage, TornSheet } from './MoneyStage';
 import { moneyHeadline } from './money-headline';
 import { OpenPayments } from './OpenPayments';
 import { RemindButton } from './RemindButton';
-import { SettlementSheet } from './SettlementSheet';
+
+const loadSettlement = () => import('./SettlementSheet').then((module) => module.SettlementSheet);
+const SettlementSheet = dynamic(loadSettlement);
+const BalancesSheet = dynamic(() =>
+	import('./BalancesSheet').then((module) => module.BalancesSheet),
+);
 
 /** A second button on the coloured ground. */
 const ON_STAGE = 'bg-background dark:bg-secondary';
@@ -62,6 +69,7 @@ export function MoneyOverview({
 	children,
 }: MoneyOverviewProps) {
 	const locale = useLocale();
+	usePreload(loadSettlement);
 	const t = useTranslations('expenses-debts');
 	const { personal, others } = useMemo(() => {
 		const overview = getDebtOverview(directDebts, currentMemberId, summary);

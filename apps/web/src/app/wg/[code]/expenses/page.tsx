@@ -2,7 +2,7 @@
 import { Plus, RotateCw } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -17,16 +17,15 @@ import {
 	MoneyStageLoading,
 	MoneyStageMessage,
 } from '@/features/expenses/components/debts/MoneyStage';
-import { PaymentsSheet } from '@/features/expenses/components/debts/PaymentsSheet';
 import { EmptyLedger } from '@/features/expenses/components/ledger/EmptyLedger';
 import { ExpenseHistory } from '@/features/expenses/components/ledger/ExpenseHistory';
 import { LedgerSkeleton } from '@/features/expenses/components/ledger/LedgerSkeleton';
 import { recordedPayments } from '@/features/expenses/components/ledger/ledger-days';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
-import { RecurringExpensesSection } from '@/features/expenses/components/ledger/RecurringExpensesSection';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { useExpensesPage } from '@/features/expenses/hooks/use-expenses-page';
 import { haptic } from '@/shared/lib/haptics';
+import { usePreload } from '@/shared/lib/use-preload';
 
 function ExpenseFormLoading() {
 	const t = useTranslations('expenses');
@@ -46,16 +45,20 @@ const loadExpenseForm = () =>
 
 const ExpenseFormSection = dynamic(loadExpenseForm, { loading: ExpenseFormLoading });
 
-/** Request the form chunk once while online so the service worker has it for offline use. */
-function usePreloadExpenseForm(): void {
-	useEffect(() => {
-		if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-		void loadExpenseForm().catch(() => undefined);
-	}, []);
-}
+/** Only there when a link opens one template. */
+const RecurringExpensesSection = dynamic(() =>
+	import('@/features/expenses/components/ledger/RecurringExpensesSection').then(
+		(module) => module.RecurringExpensesSection,
+	),
+);
+const PaymentsSheet = dynamic(() =>
+	import('@/features/expenses/components/debts/PaymentsSheet').then(
+		(module) => module.PaymentsSheet,
+	),
+);
 
 export default function ExpensesPage() {
-	usePreloadExpenseForm();
+	usePreload(loadExpenseForm);
 	const t = useTranslations('expenses');
 	const tCommon = useTranslations('common');
 	const page = useExpensesPage();

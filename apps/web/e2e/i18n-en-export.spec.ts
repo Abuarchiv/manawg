@@ -51,9 +51,13 @@ test.describe('data export in English', () => {
 				await expect(page.getByText('Data export', { exact: true }).first()).toBeVisible({
 					timeout: 60_000,
 				});
-				const select = page.getByLabel('CSV section');
-				await expect(select.locator('option')).toHaveText(SECTION_LABELS);
-				await expect(page.getByRole('button', { name: 'Export JSON: flat data' })).toBeVisible();
+				const tiles = page.getByRole('region', { name: 'Single areas as CSV' }).getByRole('button');
+				await expect(tiles).toHaveCount(SECTION_LABELS.length);
+				for (const [index, label] of SECTION_LABELS.entries())
+					await expect(tiles.nth(index)).toHaveAccessibleName(`Export CSV: ${label}`);
+				await expect(
+					page.getByRole('button', { name: 'Download everything: flat data as a JSON file' }),
+				).toBeVisible();
 
 				const csvRequest = page.waitForRequest((request) =>
 					request.url().includes('format=csv&section=expenses'),
@@ -65,11 +69,10 @@ test.describe('data export in English', () => {
 				expect((await download).suggestedFilename()).toBe(`${FIXTURE_WG.shareCode}-expenses.csv`);
 				await expect(
 					page.getByText(
-						'Expenses export started. The CSV file is saved to your browser downloads.',
+						'Expenses: download started. You will find the CSV file in your downloads.',
 					),
 				).toBeVisible();
 
-				await select.selectOption({ label: 'Members' });
 				const membersDownload = page.waitForEvent('download');
 				await page.getByRole('button', { name: 'Export CSV: Members' }).click();
 				const membersFile = await (await membersDownload).path();

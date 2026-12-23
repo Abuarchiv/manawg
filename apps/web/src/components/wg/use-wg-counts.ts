@@ -64,6 +64,22 @@ export function useChatUnreadCount(): ChatUnreadSnapshot {
 	return { data: chat.data, error: chat.error !== undefined, refresh };
 }
 
+/** Unread messages on the installed app icon (Badging API: Chrome, Edge, home screen apps in Safari 17). */
+export function useAppIconBadge(): void {
+	const count = useChatUnreadCount().data?.count;
+	useEffect(() => {
+		if (count === undefined || !('setAppBadge' in navigator)) return;
+		void (count > 0 ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(() => {});
+	}, [count]);
+	// The badge belongs to the device: leaving the flat (sign-out, session end, list of flats) must not keep it.
+	useEffect(
+		() => () => {
+			if ('clearAppBadge' in navigator) void navigator.clearAppBadge().catch(() => {});
+		},
+		[],
+	);
+}
+
 export function countState<T>(data: T | undefined, error: unknown): SegmentCountState {
 	if (data !== undefined) return error ? 'stale' : 'ready';
 	return error ? 'unavailable' : 'loading';

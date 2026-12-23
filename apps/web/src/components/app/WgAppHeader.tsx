@@ -9,6 +9,7 @@ import { DETAIL_PAGES, getWgSection } from '@/components/app/navigation';
 import { BackLink } from '@/components/wg/BackLink';
 import { ChatTopBarLink } from '@/components/wg/ChatTopBarLink';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { useAppIconBadge } from '@/components/wg/use-wg-counts';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
@@ -35,6 +36,7 @@ export function WgAppHeader() {
 	const title = detail?.title ?? getWgSection(pathname)?.label;
 	const titleText = title ? navText(title, message) : '';
 	const ref = useRef<HTMLElement>(null);
+	useAppIconBadge();
 	// The chat computes its frame height from the viewport and needs the header height.
 	useLayoutEffect(() => {
 		const header = ref.current;

@@ -1,6 +1,7 @@
 'use client';
 
 import { Banknote, Bell, FileInput, FileText, MoreHorizontal, Search, Users } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -16,11 +17,14 @@ import type { ExpenseScope } from '@/features/expenses/expense-filter';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { usePreload } from '@/shared/lib/use-preload';
 import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDialog';
-import { ExpenseDetailSheet } from './ExpenseDetailSheet';
 import { ExpenseRow } from './ExpenseRow';
 import { LedgerSearch } from './LedgerSearch';
 import { type LedgerMonth, posterIds } from './ledger-days';
+
+const loadDetail = () => import('./ExpenseDetailSheet').then((module) => module.ExpenseDetailSheet);
+const ExpenseDetailSheet = dynamic(loadDetail);
 
 /** Heading above the ledger; it receives focus once a deleted row is gone. */
 const EXPENSE_HISTORY_HEADING_ID = 'expense-history-heading';
@@ -81,6 +85,7 @@ export function ExpenseHistory({
 	onOpenPayments,
 	onOpenBalances,
 }: ExpenseHistoryProps): React.ReactElement {
+	usePreload(loadDetail);
 	const t = useTranslations('expenses.history');
 	const message = useMessage();
 	const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);

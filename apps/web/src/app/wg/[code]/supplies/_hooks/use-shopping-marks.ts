@@ -111,6 +111,12 @@ export function useShoppingMarks(shareCode: string, memberId: string, items: Inv
 						{ key: 'inventory.toList.failed', values: { name: item.name } },
 					),
 				),
+				{
+					action: {
+						label: render({ key: 'shell.errorPage.tryAgain' }),
+						onAction: () => void addToList(item),
+					},
+				},
 			);
 		}
 		setOnItsWay([name], false);

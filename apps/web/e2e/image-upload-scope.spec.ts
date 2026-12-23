@@ -40,7 +40,7 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: 'Beleg hinzufügen', exact: true }).click();
+		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		const image = Buffer.from(
 			await page.evaluate(() => {
 				const canvas = document.createElement('canvas');
@@ -92,13 +92,13 @@ test.describe('image upload lifetime', () => {
 				buffer: image,
 			});
 			await signing;
-			await dialog.getByRole('button', { name: 'Beleg hinzufügen', exact: true }).click();
-			await expect(dialog.getByLabel('Bild auswählen', { exact: true })).toHaveCount(0);
+			await dialog.getByRole('button', { name: /^Beleg/ }).click();
+			await expect(dialog.getByText('Lädt hoch…')).toHaveCount(0);
 			release();
 			await completed;
 			await page.waitForLoadState('networkidle');
 			expect(puts).toBe(0);
-			await dialog.getByRole('button', { name: 'Beleg hinzufügen', exact: true }).click();
+			await dialog.getByRole('button', { name: /^Beleg/ }).click();
 			await dialog.getByLabel('Bild auswählen', { exact: true }).setInputFiles({
 				name: 'fresh.png',
 				mimeType: 'image/png',
@@ -120,7 +120,7 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: 'Beleg hinzufügen', exact: true }).click();
+		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		const image = Buffer.from(
 			await page.evaluate(() => {
@@ -161,9 +161,7 @@ test.describe('image upload lifetime', () => {
 		try {
 			await context.setOffline(true);
 			await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
-			await expect(
-				page.getByRole('link', { name: 'Offline-Übersicht prüfen', exact: true }),
-			).toBeVisible();
+			await expect(page.locator('[data-offline-banner]')).toBeVisible();
 			await expect(dialog.getByLabel('Bild auswählen', { exact: true })).toBeAttached();
 			await expect(dialog.getByLabel('Bild auswählen', { exact: true })).toBeEnabled();
 			await dialog.getByLabel('Bild auswählen', { exact: true }).setInputFiles({
@@ -222,7 +220,7 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: 'Beleg hinzufügen', exact: true }).click();
+		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		await page.route('**/api/upload/sign', (route) =>
 			route.fulfill({
@@ -249,7 +247,7 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: 'Beleg hinzufügen', exact: true }).click();
+		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		await page.route('**/api/upload/sign', (route) =>
 			route.fulfill({
@@ -276,7 +274,7 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: 'Beleg hinzufügen', exact: true }).click();
+		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		try {
 			await context.setOffline(true);

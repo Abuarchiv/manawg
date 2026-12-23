@@ -613,7 +613,7 @@ test.describe('inventory restock retry', () => {
 		await expect(page.getByText('„Reis“ konnte nicht auf die Einkaufsliste')).toBeVisible();
 		await expect(add).toBeVisible();
 
-		await add.click();
+		await page.getByRole('button', { name: 'Erneut versuchen' }).click();
 		await expect(mark).toBeVisible();
 		await expect(onShelf(page, 'Reis')).toBeFocused();
 		await expect.poll(() => list).toHaveLength(1);

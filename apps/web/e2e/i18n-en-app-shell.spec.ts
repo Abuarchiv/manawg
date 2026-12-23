@@ -164,14 +164,16 @@ test.describe('English app shell', () => {
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { name: 'For you', level: 2 })).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'This week', level: 2 })).toBeVisible();
-				await expect(page.getByRole('link', { name: 'New in your flat' })).toBeVisible();
-				await expect(page.getByText('due today', { exact: false }).first()).toBeVisible();
-				await expect(page.getByText('To Anna', { exact: true })).toBeVisible();
+				await expect(page.getByText('Your turn today')).toBeVisible();
+				await expect(page.getByText('You owe', { exact: true })).toBeVisible();
+				await expect(
+					page.getByRole('heading', { name: 'Missing at home', level: 2 }),
+				).toBeVisible();
 				await expect(page.getByText('€12.50').first()).toBeVisible();
 				await expect(page.getByText('Can be taken over', { exact: true })).toBeVisible();
 
 				const nav = page.getByRole('navigation', { name: 'Flat main navigation' });
-				for (const label of ['Home', 'Household', 'Money', 'Together']) {
+				for (const label of ['Home', 'Chores', 'Shopping', 'Money', 'Flat']) {
 					await expect(nav.getByRole('link', { name: label })).toBeVisible();
 				}
 				await expect(
@@ -193,10 +195,16 @@ test.describe('English app shell', () => {
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { name: 'Activity', level: 1 })).toBeVisible();
 				await expect(page.getByPlaceholder('Search')).toBeVisible();
-				await expect(page.getByLabel('Area')).toBeVisible();
-				await expect(page.getByText('Brot has been on the list for 4 days')).toBeVisible();
+				await expect(page.getByText('Shopping list, for 4 days')).toBeVisible();
 				await expect(page.getByText('Today', { exact: true })).toBeVisible();
 
+				await expectNoGermanChrome(page);
+				await expectNoSidewaysScroll(page, width);
+
+				await page.getByRole('button', { name: 'Filter', exact: true }).click();
+				const filters = page.getByRole('dialog', { name: 'Filter' });
+				await expect(filters.getByRole('group', { name: 'What' })).toBeVisible();
+				await expect(filters.getByRole('button', { name: 'Show 1 entry' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 			});

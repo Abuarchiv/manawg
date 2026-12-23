@@ -117,10 +117,14 @@ test.describe('calendar month grid and recurrence', () => {
 			expect(pageState.fontSize).toBe(fontSize);
 			expect(pageState.prefersDark).toBe(colorScheme === 'dark');
 			expect(pageState.darkClass).toBe(colorScheme === 'dark');
-			const widths = await dayButtons.evaluateAll((buttons) =>
-				buttons.map((button) => button.getBoundingClientRect().width),
-			);
-			expect(Math.min(...widths)).toBeGreaterThanOrEqual(44);
+			// The month grows into place, so its days are measured at rest.
+			await expect
+				.poll(() =>
+					dayButtons.evaluateAll((buttons) =>
+						Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),
+					),
+				)
+				.toBeGreaterThanOrEqual(44);
 			// Month name, arrows and the way to the agenda share a row and wrap when it gets narrow.
 			const controls = await page
 				.locator('main')
@@ -267,7 +271,6 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		// The next event stands large on top and again under its day.
 		const eventButtons = page.getByRole('button', {
 			name: event.title,
 			includeHidden: true,
@@ -283,7 +286,7 @@ test.describe('calendar month grid and recurrence', () => {
 		try {
 			await expect(eventButtons).toHaveCount(0);
 			await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-			await expect(eventButtons).toHaveCount(2);
+			await expect(eventButtons).toHaveCount(1);
 		} finally {
 			releaseDelete();
 		}

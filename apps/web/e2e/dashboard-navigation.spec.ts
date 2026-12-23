@@ -1,7 +1,7 @@
 // Start overview navigation from cards and shortcuts.
 // Why: Every card must lead to the matching feature view.
 
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -13,8 +13,12 @@ import {
 
 test.describe('daily overview navigation', () => {
 	const BASE = `/api/wg/${FIXTURE_WG.shareCode}`;
+	// The chat is a full screen with its own header: the app header is collapsed there but stays
+	// mounted and keeps the count, so its name is read from the attribute.
+	const hiddenChatLink = (page: Page) =>
+		page.locator(`header[data-app-chrome] a[href="/wg/${FIXTURE_WG.shareCode}/chat"]`);
 
-	test('keeps the calendar in the exchange group and shows the confirmed unread count', async ({
+	test('keeps the calendar in the community group and shows the confirmed unread count', async ({
 		page,
 	}) => {
 		await setupMember(page);
@@ -35,18 +39,19 @@ test.describe('daily overview navigation', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
 
-		const exchange = page.getByRole('navigation', { name: 'Austausch' });
-		await expect(exchange.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
-		await expect(exchange.getByRole('link', { name: 'Chat, 7 ungelesen' })).toBeVisible();
-		await expect(exchange.getByRole('link', { name: 'Kalender' })).toHaveAttribute(
+		const community = page.getByRole('navigation', { name: 'WG', exact: true });
+		await expect(community.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
+		await expect(community.getByRole('link', { name: 'Chat, 7 ungelesen' })).toBeVisible();
+		await expect(community.getByRole('link', { name: 'Kalender' })).toHaveAttribute(
 			'aria-current',
 			'page',
 		);
 		await expect(page.getByText('0 WG-Termine', { exact: true })).toBeVisible();
 		await expect(page.getByText('Bad putzen', { exact: true })).toBeVisible();
-		await expect(exchange.getByRole('link')).toHaveCount(3);
+		await expect(community.getByRole('link')).toHaveCount(3);
 		await expect.poll(() => unreadReads).toBe(1);
-		await expect.poll(() => dashboardReads).toBe(0);
+		// Read once, for the due chores on the tab of the cleaning plan.
+		await expect.poll(() => dashboardReads).toBe(1);
 	});
 
 	test('marks an unavailable count without fabricating zero', async ({ page }) => {
@@ -63,9 +68,9 @@ test.describe('daily overview navigation', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
 
-		const exchange = page.getByRole('navigation', { name: 'Austausch' });
+		const community = page.getByRole('navigation', { name: 'WG', exact: true });
 		await expect(
-			exchange.getByRole('link', { name: 'Chat, Zähler nicht verfügbar' }),
+			community.getByRole('link', { name: 'Chat, Zähler nicht verfügbar' }),
 		).toBeVisible();
 	});
 
@@ -81,32 +86,20 @@ test.describe('daily overview navigation', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
 
-		const chat = page.getByRole('navigation', { name: 'Austausch' }).getByRole('link', {
+		const chat = page.getByRole('navigation', { name: 'WG', exact: true }).getByRole('link', {
 			name: 'Chat, 0 ungelesen',
 		});
 		await expect(chat).toBeVisible();
 		await expect(chat).toHaveText('Chat');
 	});
 
-	test('caps visible shopping counts and counts only the viewer’s due chores', async ({ page }) => {
+	test('caps the visible shopping count and keeps the exact total in its name', async ({
+		page,
+	}) => {
 		await setupMember(page);
-		const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-		const nextQuarter = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
 		await mockDashboard(page, BASE, {
 			openShoppingCount: 123,
-			dueChores: [
-				{
-					id: 'mine-due',
-					assignedMemberId: FIXTURE_WG.memberId,
-					nextDueAt: yesterday,
-				},
-				{ id: 'theirs-due', assignedMemberId: 'other-member', nextDueAt: yesterday },
-				{
-					id: 'mine-later',
-					assignedMemberId: FIXTURE_WG.memberId,
-					nextDueAt: nextQuarter,
-				},
-			],
+			dueChores: [],
 			dueRecurringExpenses: [],
 		});
 		await mockUnreadCount(page, BASE);
@@ -114,13 +107,10 @@ test.describe('daily overview navigation', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/supplies`);
 		await dismissOnboarding(page);
 
-		const household = page.getByRole('navigation', { name: 'Haushalt' });
-		const shopping = household.getByRole('link', { name: 'Einkäufe, 123 offen' });
+		const groceries = page.getByRole('navigation', { name: 'Einkauf', exact: true });
+		const shopping = groceries.getByRole('link', { name: 'Liste, 123 offen' });
 		await expect(shopping).toBeVisible();
-		await expect(shopping).toHaveText('Einkäufe99+');
-		await expect(
-			household.getByRole('link', { name: 'Putzplan, 1 für dich fällig' }),
-		).toBeVisible();
+		await expect(shopping).toHaveText('Liste99+');
 	});
 
 	test('reconciles the Shopping count after success, rollback, and offline queueing', async ({
@@ -183,24 +173,22 @@ test.describe('daily overview navigation', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
 		await dismissOnboarding(page);
-		const household = page.getByRole('navigation', { name: 'Haushalt' });
-		await expect(household.getByRole('link', { name: 'Einkäufe, 2 offen' })).toBeVisible();
+		const groceries = page.getByRole('navigation', { name: 'Einkauf', exact: true });
+		await expect(groceries.getByRole('link', { name: 'Liste, 2 offen' })).toBeVisible();
 
 		await page.getByRole('checkbox', { name: 'Kaffee erledigen' }).click();
-		await expect(household.getByRole('link', { name: 'Einkäufe, 1 offen' })).toBeVisible();
+		await expect(groceries.getByRole('link', { name: 'Liste, 1 offen' })).toBeVisible();
 
 		await page.getByRole('checkbox', { name: 'Milch erledigen' }).click();
 		await failureStarted;
-		await expect(household.getByRole('link', { name: 'Einkäufe' })).toHaveText('Einkäufe');
+		await expect(groceries.getByRole('link', { name: 'Liste' })).toHaveText('Liste');
 		releaseFailure();
-		await expect(household.getByRole('link', { name: 'Einkäufe, 1 offen' })).toBeVisible();
+		await expect(groceries.getByRole('link', { name: 'Liste, 1 offen' })).toBeVisible();
 
 		await page.getByRole('checkbox', { name: 'Milch erledigen' }).click();
 		await expect.poll(() => milkPatchCount).toBe(2);
-		await expect(household.getByRole('link', { name: 'Einkäufe' })).toHaveText('Einkäufe');
-		await expect(
-			page.getByText('Offline vorgemerkt. Der Artikel wird später als erledigt synchronisiert.'),
-		).toBeVisible();
+		await expect(groceries.getByRole('link', { name: 'Liste' })).toHaveText('Liste');
+		await expect(page.getByText('Wird später gesendet', { exact: true })).toBeVisible();
 	});
 
 	test('keeps unread count after a failed chat read acknowledgement', async ({ page }) => {
@@ -222,12 +210,17 @@ test.describe('daily overview navigation', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
 		await dismissOnboarding(page);
 
-		const chat = page.getByRole('navigation', { name: 'Austausch' }).getByRole('link', {
-			name: 'Chat, 6 ungelesen',
-		});
-		await expect(chat).toBeVisible();
+		const chat = hiddenChatLink(page);
+		await expect(chat).toHaveAttribute('aria-label', 'Chat öffnen, 6 ungelesen');
 		await expect.poll(() => readAcknowledgements).toBeGreaterThan(0);
-		await expect(chat).toHaveAccessibleName('Chat, 6 ungelesen');
+
+		// Back out of the chat: the unconfirmed read must not have cleared the count.
+		await page.getByRole('link', { name: 'Chat schließen' }).click();
+		await expect(
+			page.getByRole('navigation', { name: 'WG', exact: true }).getByRole('link', {
+				name: 'Chat, 6 ungelesen',
+			}),
+		).toBeVisible();
 	});
 
 	test('refreshes the Chat count after a successful read acknowledgement', async ({ page }) => {
@@ -268,17 +261,21 @@ test.describe('daily overview navigation', () => {
 		});
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
 		await dismissOnboarding(page);
-		const exchange = page.getByRole('navigation', { name: 'Austausch' });
-		const unreadChat = exchange.getByRole('link', { name: 'Chat, 6 ungelesen' });
-		await expect(unreadChat).toBeVisible();
+		const chat = hiddenChatLink(page);
+		await expect(chat).toHaveAttribute('aria-label', 'Chat öffnen, 6 ungelesen');
 		await readStarted;
-		await expect(unreadChat).toBeVisible();
+		await expect(chat).toHaveAttribute('aria-label', 'Chat öffnen, 6 ungelesen');
 		releaseRead();
 		await expect.poll(() => readAcknowledgements).toBeGreaterThan(0);
 		await expect.poll(() => unreadReads).toBeGreaterThan(1);
-		const readConfirmedChat = exchange.getByRole('link', { name: 'Chat, 0 ungelesen' });
-		await expect(readConfirmedChat).toBeVisible();
-		await expect(readConfirmedChat).toHaveText('Chat');
+		await expect(chat).toHaveAttribute('aria-label', 'Chat öffnen, 0 ungelesen');
+
+		await page.getByRole('link', { name: 'Chat schließen' }).click();
+		const readChat = page.getByRole('navigation', { name: 'WG', exact: true }).getByRole('link', {
+			name: 'Chat, 0 ungelesen',
+		});
+		await expect(readChat).toBeVisible();
+		await expect(readChat).toHaveText('Chat');
 	});
 
 	test('announces the exact unread total while keeping the visible badge capped', async ({
@@ -302,8 +299,8 @@ test.describe('daily overview navigation', () => {
 		);
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
-		const exchange = page.getByRole('navigation', { name: 'Austausch' });
-		const chatSegment = exchange.getByRole('link', { name: 'Chat, 147 ungelesen' });
+		const community = page.getByRole('navigation', { name: 'WG', exact: true });
+		const chatSegment = community.getByRole('link', { name: 'Chat, 147 ungelesen' });
 		await expect(chatSegment).toBeVisible();
 		await expect(chatSegment).toHaveText('Chat99+');
 	});
@@ -334,16 +331,16 @@ test.describe('daily overview navigation', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
 
-		const exchange = page.getByRole('navigation', { name: 'Austausch' });
-		await expect(exchange.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
-		await expect(exchange.getByRole('link', { name: 'Chat, 147 ungelesen' })).toBeVisible();
-		await expect(exchange.getByRole('link', { name: 'Kalender' })).toBeVisible();
+		const community = page.getByRole('navigation', { name: 'WG', exact: true });
+		await expect(community.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
+		await expect(community.getByRole('link', { name: 'Chat, 147 ungelesen' })).toBeVisible();
+		await expect(community.getByRole('link', { name: 'Kalender' })).toBeVisible();
 		const mobilePreferences = await page.evaluate(() => ({
 			reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 			increasedContrast: window.matchMedia('(prefers-contrast: more)').matches,
 		}));
 		expect(mobilePreferences).toEqual({ reducedMotion: true, increasedContrast: true });
-		const transitionMilliseconds = await exchange
+		const transitionMilliseconds = await community
 			.getByRole('link', { name: 'Chat, 147 ungelesen' })
 			.evaluate((node) => {
 				const value = getComputedStyle(node).transitionDuration.split(',')[0] ?? '0s';
@@ -372,9 +369,9 @@ test.describe('daily overview navigation', () => {
 				page: document.documentElement.scrollWidth,
 			}));
 			expect(layout.page).toBeLessThanOrEqual(layout.viewport);
-			await expect(exchange.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
-			await expect(exchange.getByRole('link', { name: 'Chat, 147 ungelesen' })).toBeVisible();
-			await expect(exchange.getByRole('link', { name: 'Kalender' })).toBeVisible();
+			await expect(community.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
+			await expect(community.getByRole('link', { name: 'Chat, 147 ungelesen' })).toBeVisible();
+			await expect(community.getByRole('link', { name: 'Kalender' })).toBeVisible();
 			await page.screenshot({ path: testInfo.outputPath(`exchange-tablet-${width}.png`) });
 		}
 	});
@@ -399,7 +396,7 @@ test.describe('daily overview navigation', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
 
-		const chat = page.getByRole('navigation', { name: 'Austausch' }).getByRole('link', {
+		const chat = page.getByRole('navigation', { name: 'WG', exact: true }).getByRole('link', {
 			name: 'Chat, 8 ungelesen',
 		});
 		await expect(chat).toBeVisible();
@@ -411,26 +408,26 @@ test.describe('daily overview navigation', () => {
 		});
 		await expect.poll(() => unreadReads).toBe(2);
 		await expect(
-			page.getByRole('navigation', { name: 'Austausch' }).getByRole('link', {
+			page.getByRole('navigation', { name: 'WG', exact: true }).getByRole('link', {
 				name: 'Chat, 8 ungelesen, Stand möglicherweise veraltet',
 			}),
 		).toBeVisible();
 	});
 
-	test('public Calendar link uses the Exchange segments', async ({ page }) => {
+	test('public Calendar link uses the community segments', async ({ page }) => {
 		await page.goto('/discover/calendar', { waitUntil: 'domcontentloaded' });
 
-		const exchange = page.getByRole('navigation', { name: 'Austausch – entdecken' });
-		await expect(exchange.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
-		await expect(exchange.getByRole('link', { name: 'Chat' })).toBeVisible();
-		await expect(exchange.getByRole('link', { name: 'Kalender' })).toHaveAttribute(
+		const community = page.getByRole('navigation', { name: 'WG – entdecken' });
+		await expect(community.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
+		await expect(community.getByRole('link', { name: 'Chat' })).toBeVisible();
+		await expect(community.getByRole('link', { name: 'Kalender' })).toHaveAttribute(
 			'aria-current',
 			'page',
 		);
-		await expect(exchange.getByRole('link')).toHaveCount(3);
+		await expect(community.getByRole('link')).toHaveCount(3);
 	});
 
-	test('keeps all Exchange segments visible at 320 and 390 pixels in both themes', async ({
+	test('keeps all community segments visible at 320 and 390 pixels in both themes', async ({
 		page,
 	}, testInfo) => {
 		await setupMember(page);
@@ -445,10 +442,10 @@ test.describe('daily overview navigation', () => {
 				await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 				await dismissOnboarding(page);
 
-				const exchange = page.getByRole('navigation', { name: 'Austausch' });
-				await expect(exchange.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
-				await expect(exchange.getByRole('link', { name: 'Chat, 4 ungelesen' })).toBeVisible();
-				await expect(exchange.getByRole('link', { name: 'Kalender' })).toBeVisible();
+				const community = page.getByRole('navigation', { name: 'WG', exact: true });
+				await expect(community.getByRole('link', { name: 'Pinnwand' })).toBeVisible();
+				await expect(community.getByRole('link', { name: 'Chat, 4 ungelesen' })).toBeVisible();
+				await expect(community.getByRole('link', { name: 'Kalender' })).toBeVisible();
 				const layout = await page.evaluate(() => ({
 					viewport: document.documentElement.clientWidth,
 					page: document.documentElement.scrollWidth,
