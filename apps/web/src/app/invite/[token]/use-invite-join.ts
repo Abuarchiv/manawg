@@ -55,14 +55,6 @@ function reportJoinFailure(code: string): void {
 }
 
 /**
- * Every tap on a join button, signed in or not. Together with `invite_opened` and `wg_joined` it
- * shows where visitors stop.
- */
-function reportJoinClick(): void {
-	posthog.capture('invite_join_clicked');
-}
-
-/**
  * Messengers fetching a link for its preview card: WhatsApp, Telegram, Slack and iMessage, which
  * names itself after the Facebook and Twitter crawlers. In-app browsers are people: they start
  * with `Mozilla/` and carry other tokens (`Telegram-Android`, `FBAN`).
@@ -113,6 +105,15 @@ export function useInviteJoin(token: string) {
 		document.addEventListener('visibilitychange', reportOpened);
 		return () => document.removeEventListener('visibilitychange', reportOpened);
 	}, [phase.kind]);
+
+	// The first tap on a join button, signed in or not. Once per page load like `invite_opened`, so a
+	// second try after an error does not skew how many opens lead to a tap.
+	const clickedRef = useRef(false);
+	function reportJoinClick(): void {
+		if (clickedRef.current) return;
+		clickedRef.current = true;
+		posthog.capture('invite_join_clicked');
+	}
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `retryNonce` re-runs the lookup after a transient error.
 	useEffect(() => {

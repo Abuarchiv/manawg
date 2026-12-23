@@ -119,6 +119,7 @@ test('a guest who opens the link and taps join is counted once for each', async 
 	assert.equal(view.phase.kind, 'signed-out');
 	assert.deepEqual(captured, ['invite_opened']);
 	view.reportJoinClick();
+	render().reportJoinClick();
 	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked']);
 });
 
@@ -130,10 +131,14 @@ test('joining with an account goes from opened over the tap to joined', async ()
 	assert.deepEqual(pushed, ['/wg/MTE8PZAT']);
 });
 
-test('a tap without a name counts as a tap, not as a failed join', async () => {
+test('a tap without a name counts as a tap, and the next try is not a second one', async () => {
 	signedIn = true;
-	await (await settle()).join();
+	const view = await settle();
+	await view.join();
 	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked']);
+	view.setName('Mira');
+	await render().join();
+	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked', 'wg_joined']);
 });
 
 test('a page loaded in the background counts once it is looked at', async () => {
