@@ -1,17 +1,16 @@
 'use client';
 
-import { UserPlus } from 'lucide-react';
+import { Link2Off, UserPlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { inviteDate } from '@/components/wg/settings/InviteSheet';
-import { Row, RowIcon } from '@/components/wg/settings/rows';
+import { RemoveMenu, Row, RowIcon } from '@/components/wg/settings/rows';
 import {
 	type InviteLink,
 	type InviteList,
@@ -52,6 +51,7 @@ export function InvitesSection({
 	const [revokingId, setRevokingId] = useState<string | null>(null);
 	const [showAll, setShowAll] = useState(false);
 	const busyRef = useRef(false);
+	const section = useRef<HTMLElement>(null);
 	const list = useRef<HTMLUListElement>(null);
 
 	async function revoke(id: string): Promise<void> {
@@ -68,6 +68,8 @@ export function InvitesSection({
 				return;
 			}
 			toast.success(t('revoked'));
+			// The row goes away with its menu, with the last one the list too.
+			section.current?.focus({ preventScroll: true });
 			link.forget(id);
 			void refresh({ afterMutation: true });
 		} finally {
@@ -80,7 +82,13 @@ export function InvitesSection({
 	const shown = showAll ? invites : invites.slice(0, FIRST_ROWS);
 
 	return (
-		<section id="invites" aria-labelledby="invites-title" className="flex flex-col gap-2">
+		<section
+			ref={section}
+			tabIndex={-1}
+			id="invites"
+			aria-labelledby="invites-title"
+			className="flex flex-col gap-2 outline-none"
+		>
 			<div className="@container relative flex min-h-44 flex-col items-start justify-between gap-5 overflow-hidden rounded-4xl bg-secondary p-5">
 				<ThingPhoto
 					thing="keys"
@@ -137,18 +145,14 @@ export function InvitesSection({
 										max: String(invite.maxUses),
 									})}
 								>
-									<Button
-										type="button"
-										variant="secondary"
-										size="sm"
-										className="ml-auto shrink-0"
+									<RemoveMenu
+										label={t('actionsAria', creator)}
+										action={t('revoke')}
+										icon={Link2Off}
+										onSelect={() => void revoke(invite.id)}
+										busy={revokingId === invite.id}
 										disabled={revokingId !== null}
-										aria-label={t('revokeAria', creator)}
-										onClick={() => void revoke(invite.id)}
-									>
-										{revokingId === invite.id && <Spinner aria-hidden />}
-										{t('revoke')}
-									</Button>
+									/>
 								</Row>
 							</li>
 						);

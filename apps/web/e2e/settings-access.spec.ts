@@ -57,9 +57,7 @@ test.describe('settings access responsive', () => {
 		await expect(leaveWg).toBeEnabled();
 		await expect(deleteWg).toHaveCount(0);
 		await openFlatmate(page, 'Mira');
-		await expect(page.getByRole('button', { name: 'Als ausgezogen markieren: Mira' })).toHaveCount(
-			0,
-		);
+		await expect(page.getByRole('button', { name: 'Weitere Aktionen: Mira' })).toHaveCount(0);
 		await expect(page.getByRole('button', { name: 'Admin übergeben: Mira' })).toHaveCount(0);
 		await page.keyboard.press('Escape');
 		await expect(page.getByRole('button', { name: 'Mira', exact: true })).toBeFocused();
@@ -72,7 +70,8 @@ test.describe('settings access responsive', () => {
 		await expect(page.getByText('Übergib zuerst die Admin-Rolle', { exact: false })).toBeVisible();
 
 		await openFlatmate(page, 'Mira');
-		await page.getByRole('button', { name: 'Als ausgezogen markieren: Mira' }).click();
+		await page.getByRole('button', { name: 'Weitere Aktionen: Mira' }).click();
+		await page.getByRole('menuitem', { name: 'Als ausgezogen markieren', exact: true }).click();
 		await expect(
 			page.getByText(
 				'Mira kommt dann nicht mehr in die WG. Verlauf und offene Beträge bleiben. Ein Admin kann das später rückgängig machen.',

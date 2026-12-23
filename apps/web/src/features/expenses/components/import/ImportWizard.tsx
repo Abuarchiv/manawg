@@ -28,7 +28,6 @@ import { type ImportSourceKind, ImportSourcePicker } from './ImportSourcePicker'
 import { ImportStepHeading } from './ImportStepHeading';
 import type { ImportStep } from './import-wizard-types';
 import { RejectedRows } from './RejectedRows';
-import { SourcePicture } from './SourcePicture';
 import { useImportBackGuard } from './use-import-back-guard';
 import { useImportWizard } from './use-import-wizard';
 
@@ -85,12 +84,16 @@ export function ImportWizard() {
 		leaveThroughGuard(leaveOpen ? 2 : 1, () => router.replace(returnHref));
 	};
 
+	const refused = recoveryAction?.kind === 'input';
+	/** The card right below the note then has the one button. */
+	const cardAsksForFile = step === 'input' && refused && wizard.fileChosen;
+
 	const errorNote = error && (
-		<Alert id="import-error" variant="destructive">
+		<Alert id="import-error" tabIndex={-1} variant="destructive" className="outline-none">
 			<AlertDescription className="flex flex-col items-start gap-2">
 				<span>{renderMessage(error)}</span>
 				{wizard.unreadableRows.length > 0 && <RejectedRows rejected={wizard.unreadableRows} />}
-				{recoveryAction && (
+				{recoveryAction && !cardAsksForFile && (
 					<Button
 						variant="secondary"
 						disabled={locked}
@@ -129,16 +132,11 @@ export function ImportWizard() {
 				{step === 'source' && (
 					<section className="@container relative flex flex-col gap-5">
 						{/* What was in the old app moves in; with very large text the words need the room. */}
-						<span aria-hidden className="absolute top-10 -right-12 @max-[16rem]:hidden">
-							<SourcePicture
-								source="splitwise_csv"
-								height={74}
-								className="absolute -top-9 left-2 duration-500 animate-in fade-in-0 slide-in-from-bottom-12"
-							/>
+						<span aria-hidden className="absolute top-12 -right-7 @max-[16rem]:hidden">
 							<ThingPhoto
-								thing="receipt"
-								box={70}
-								className="absolute -top-8 left-14 rotate-12 duration-700 animate-in fade-in-0 slide-in-from-bottom-12"
+								thing="coins"
+								box={92}
+								className="absolute -top-[52px] left-2.5 duration-500 animate-in fade-in-0 slide-in-from-bottom-12"
 							/>
 							<ThingPhoto
 								thing="box"
@@ -154,7 +152,7 @@ export function ImportWizard() {
 						<ImportSourcePicker
 							value={source}
 							onChange={(value) => {
-								if (value !== source && rawPayload) setSourceToChange(value);
+								if (wizard.losesInput(value)) setSourceToChange(value);
 								else wizard.chooseSource(value);
 							}}
 						/>
@@ -167,6 +165,7 @@ export function ImportWizard() {
 						source={source}
 						input={input}
 						busy={busy}
+						refused={refused}
 						onPreview={() => void wizard.submitPreview()}
 						error={errorNote}
 					/>

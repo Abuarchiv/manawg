@@ -217,7 +217,7 @@ export default function SettingsPage() {
 					    strip stays low while it sticks. */}
 					<TabsList
 						data-sticky-tabs
-						className="sticky z-10 -mx-5 flex w-auto max-w-none flex-nowrap scroll-px-3 justify-between gap-0 overflow-x-auto rounded-none bg-background px-[clamp(0.375rem,7.3vw-1.08rem,0.75rem)] py-2 shadow-[0_-1.25rem_0_var(--background)] [scrollbar-width:none]"
+						className="sticky z-10 -mx-5 flex w-auto max-w-none flex-nowrap scroll-px-3 justify-between gap-0 overflow-x-auto rounded-none bg-background px-[clamp(0.375rem,7.3vw-1.08rem,0.75rem)] pt-3 pb-2 shadow-[0_-1.25rem_0_var(--background)] [scrollbar-width:none]"
 						style={{
 							top: 'calc(env(safe-area-inset-top, 0px) + var(--banner-stack-height, 0px) + var(--app-header-height, 0px))',
 						}}
@@ -227,7 +227,7 @@ export default function SettingsPage() {
 								key={tab.id}
 								value={tab.id}
 								id={`tab-${tab.id}`}
-								className="min-h-11 flex-none px-[clamp(0.375rem,10.5vw-1.7rem,0.875rem)] text-xs whitespace-nowrap text-muted-foreground not-forced-colors:data-active:bg-foreground! not-forced-colors:data-active:text-background! data-active:shadow-none!"
+								className="min-h-11 flex-none px-[clamp(0.375rem,10.5vw-1.7rem,0.875rem)] text-xs whitespace-nowrap text-muted-foreground not-forced-colors:data-active:bg-secondary! not-forced-colors:data-active:text-foreground! data-active:shadow-none!"
 							>
 								{m({ key: tab.label })}
 							</TabsTrigger>

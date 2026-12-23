@@ -26,8 +26,11 @@ export function EmailChangeRow({ current, returnPath }: { current: string; retur
 
 	async function submit(): Promise<void> {
 		const next = normalizeEmail(email);
-		if (!isValidEmail(next)) return setError(t('emailChange.invalid'));
-		if (next === current) return setError(t('emailChange.same'));
+		if (!isValidEmail(next) || next === current) {
+			setError(t(next === current ? 'emailChange.same' : 'emailChange.invalid'));
+			document.getElementById('email-change')?.focus();
+			return;
+		}
 		setBusy(true);
 		setError(null);
 		try {

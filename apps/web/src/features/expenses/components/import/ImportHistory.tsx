@@ -6,6 +6,7 @@ import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { apiFetch } from '@/core/infra/api-client';
 import { cn } from '@/shared/lib/cn';
+import { IMPORT_SOURCES, SOURCE_KEYS } from './ImportSourcePicker';
 import { ImportUndo } from './ImportUndo';
 import { formatImportDate } from './import-date';
 import { SOURCE_GROUNDS, SourcePicture } from './SourcePicture';
@@ -17,15 +18,6 @@ interface PastImport {
 	inserted: number;
 	importedByMemberId: string | null;
 }
-
-const SOURCE_KEYS = {
-	splitwise_csv: 'splitwise',
-	splid_csv: 'splid',
-	tricount_csv: 'tricount',
-	settleup_csv: 'settleup',
-	ocr_screenshot: 'screenshot',
-} as const;
-const KINDS = Object.keys(SOURCE_KEYS) as (keyof typeof SOURCE_KEYS)[];
 
 /** Earlier imports with their undo, for whoever ran them and for admins. */
 export function ImportHistory() {
@@ -63,7 +55,7 @@ export function ImportHistory() {
 			<ul className="flex flex-col">
 				{imports.map((item) => {
 					const author = members.find((member) => member.id === item.importedByMemberId)?.name;
-					const kind = KINDS.find((known) => known === item.source);
+					const kind = IMPORT_SOURCES.find((known) => known === item.source);
 					const source = t(kind ? SOURCE_KEYS[kind] : 'other');
 					const date = formatImportDate(item.startedAt, locale, 'Europe/Berlin');
 					return (
@@ -74,11 +66,11 @@ export function ImportHistory() {
 							{kind && (
 								<span
 									className={cn(
-										'flex size-11 shrink-0 items-center justify-center rounded-lg',
+										'flex size-12 shrink-0 items-center justify-center rounded-[0.875rem]',
 										SOURCE_GROUNDS[kind],
 									)}
 								>
-									<SourcePicture source={kind} height={28} />
+									<SourcePicture source={kind} size={36} />
 								</span>
 							)}
 							<span className="flex min-w-[min(100%,6.5rem)] flex-1 flex-col">

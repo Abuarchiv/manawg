@@ -3,7 +3,7 @@
 import { Crown, DoorOpen, History } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
 	AlertDialog,
@@ -31,7 +31,7 @@ import {
 	type PendingAdminTransfer,
 	postAdminTransfer,
 } from '@/components/wg/settings/admin-transfer';
-import { RowButton, RowIcon, RowLink } from '@/components/wg/settings/rows';
+import { RemoveMenu, RowButton, RowIcon, RowLink } from '@/components/wg/settings/rows';
 import { type Member, useWg } from '@/components/wg/WgContextProvider';
 import { isRateLimited } from '@/core/http/error-codes';
 import { formatEuroCents } from '@/core/utils/money';
@@ -44,11 +44,13 @@ import { type Thing, thingTone } from '@/shared/things';
 export const FLATMATES_ID = 'flatmates';
 
 const MAX_LATEST = 3;
+/** On a narrow sheet the pictures need a line of their own and stand below the words. */
+const LATEST_PLACE = 'ml-auto shrink-0 @max-[17rem]:ml-[62px]';
 
 /** The last things someone did, laid on each other like snapshots. */
 function Latest({ things }: { things: readonly Thing[] }) {
 	return (
-		<span aria-hidden className="ml-auto flex shrink-0 pl-2">
+		<span aria-hidden className={cn(LATEST_PLACE, 'flex')}>
 			{things.slice(0, MAX_LATEST).map((thing, index) => (
 				<span
 					key={thing}
@@ -88,31 +90,29 @@ function Between({
 		({ fromId, toId }) =>
 			(fromId === viewerId && toId === personId) || (fromId === personId && toId === viewerId),
 	);
-	if (open.length === 0) return <p className="py-2 text-2xl font-bold">{t('members.even')}</p>;
+	if (open.length === 0)
+		return <p className="flex min-h-18.25 items-center text-2xl font-bold">{t('members.even')}</p>;
 	return open.map(({ fromId, fromName, toId, toName, cents, currency }) => {
 		const youOwe = fromId === viewerId;
 		return (
-			<div
-				key={`${currency}-${fromId}`}
-				className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 py-1"
-			>
-				<p className="min-w-0">
-					<span className="block text-body font-semibold [overflow-wrap:anywhere]">
-						{t('debt', { side: debtSide({ fromId, toId }, viewerId), from: fromName, to: toName })}
-					</span>{' '}
-					<span className="block text-[min(2.5rem,15cqw)] leading-none font-extrabold tracking-[-0.04em]">
-						{formatEuroCents(cents, currency, { locale })}
-					</span>
+			<div key={`${currency}-${fromId}`} className="py-1">
+				<p className="text-body font-semibold [overflow-wrap:anywhere]">
+					{t('debt', { side: debtSide({ fromId, toId }, viewerId), from: fromName, to: toName })}
 				</p>
-				<Link
-					href={moneyHref}
-					className={cn(
-						buttonVariants({ variant: youOwe ? 'default' : 'secondary' }),
-						'min-h-11 px-5',
-					)}
-				>
-					{t(youOwe ? 'members.settle' : 'members.toMoney')}
-				</Link>
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<p className="text-[clamp(1.125rem,11.8cqw,2.5rem)] leading-none font-extrabold tracking-[-0.04em]">
+						{formatEuroCents(cents, currency, { locale })}
+					</p>
+					<Link
+						href={moneyHref}
+						className={cn(
+							buttonVariants({ variant: youOwe ? 'default' : 'secondary' }),
+							'min-h-11 px-5',
+						)}
+					>
+						{t(youOwe ? 'members.settle' : 'members.toMoney')}
+					</Link>
+				</div>
 			</div>
 		);
 	});
@@ -145,14 +145,11 @@ export function MemberSheet({
 	const goneRef = useRef(false);
 	const pendingTransferRef = useRef<PendingAdminTransfer['current']>(null);
 	// The sheet keeps its person while it slides out.
-	const [shown, setShown] = useState(member);
-	useEffect(() => {
-		if (member) setShown(member);
-	}, [member]);
-	if (!shown) return null;
-	const person = shown;
+	const [person, setPerson] = useState(member);
+	if (member && member !== person) setPerson(member);
+	const longestWord = Math.max(...(person?.name ?? '').split(/[\s-]+/).map((word) => word.length));
 
-	async function transferAdmin(): Promise<void> {
+	async function transferAdmin(person: Member): Promise<void> {
 		if (promoting) return;
 		setPromoting(true);
 		setPromoteError(null);
@@ -194,58 +191,75 @@ export function MemberSheet({
 					if (!open) onClose();
 				}}
 			>
-				<DrawerContent
-					style={memberTint(person.name)}
-					finalFocus={() => (goneRef.current && document.getElementById(FLATMATES_ID)) || true}
-				>
-					<SheetBar title={<span className="sr-only">{person.name}</span>} />
-					<div className="@container relative flex min-h-48 shrink-0 flex-col justify-end gap-1 overflow-hidden px-5 pt-2 pb-6">
-						{/* The letter of the avatar, as large as the sheet lets it be. */}
-						<span
-							aria-hidden
-							className="motion-safe:animate-story-thing absolute right-5 bottom-0 text-[min(12rem,57cqw)] leading-none font-extrabold opacity-15 @max-[12rem]:hidden"
-						>
-							{initials(person.name, 1)}
-						</span>
-						{person.isAdmin && (
-							<p className="flex items-center gap-1.5 text-body font-semibold">
-								<Crown className="size-4.5" aria-hidden />
-								{t('admin')}
-							</p>
-						)}
-						<p
-							aria-hidden
-							className="relative text-5xl font-extrabold text-balance [overflow-wrap:anywhere]"
-						>
-							{person.name}
-						</p>
-					</div>
-					<div className="@container min-h-0 overflow-y-auto rounded-t-4xl bg-popover px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground">
-						<div className="mb-3 empty:hidden">
-							{debts === undefined && <Skeleton className="h-18 rounded-3xl" />}
-							{debts && (
-								<Between
-									debts={debts}
-									personId={person.id}
-									viewerId={identity.memberId}
-									moneyHref={`/wg/${encodedShareCode}/expenses`}
-								/>
-							)}
-						</div>
-						<RowLink
-							href={`/wg/${encodedShareCode}/activity?who=${encodeURIComponent(person.id)}`}
-							lead={
-								<RowIcon>
-									<History />
-								</RowIcon>
+				{person && (
+					<DrawerContent
+						style={memberTint(person.name)}
+						finalFocus={() => (goneRef.current && document.getElementById(FLATMATES_ID)) || true}
+					>
+						<SheetBar
+							title={<span className="sr-only">{person.name}</span>}
+							action={
+								isAdmin && (
+									<RemoveMenu
+										label={t('actionsAria', { name: person.name })}
+										action={t('moveOut')}
+										icon={DoorOpen}
+										onSelect={() => setDialog('moveOut')}
+									/>
+								)
 							}
-							label={t('history')}
-							detail={t('historyDetail', { name: person.name })}
-						>
-							{latest.length > 0 && <Latest things={latest} />}
-						</RowLink>
-						{isAdmin && (
-							<>
+						/>
+						<div className="@container relative flex min-h-[min(12rem,30dvh)] shrink-0 flex-col justify-end gap-1 overflow-hidden px-5 pt-2 pb-6">
+							{/* The letter of the avatar, as large as the sheet lets it be. */}
+							<span
+								aria-hidden
+								className="motion-safe:animate-story-thing absolute right-5 bottom-0 text-[min(12rem,57cqw)] leading-none font-extrabold opacity-15 @max-[12rem]:hidden"
+							>
+								{initials(person.name, 1)}
+							</span>
+							{person.isAdmin && (
+								<p className="flex items-center gap-1.5 text-body font-semibold">
+									<Crown className="size-4.5" aria-hidden />
+									{t('admin')}
+								</p>
+							)}
+							<p
+								aria-hidden
+								className="relative leading-tight font-extrabold tracking-[-0.05em] text-balance [overflow-wrap:anywhere]"
+								style={{ fontSize: `min(3.25rem, ${100 / (0.6 * (longestWord + 1.5))}cqw)` }}
+							>
+								{person.name}
+							</p>
+						</div>
+						<div className="@container min-h-0 overflow-y-auto rounded-t-4xl bg-popover px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground">
+							<div className="mb-3 empty:hidden">
+								{debts === undefined && <Skeleton className="h-18.25 rounded-3xl" />}
+								{debts && (
+									<Between
+										debts={debts}
+										personId={person.id}
+										viewerId={identity.memberId}
+										moneyHref={`/wg/${encodedShareCode}/expenses`}
+									/>
+								)}
+							</div>
+							<RowLink
+								href={`/wg/${encodedShareCode}/activity?who=${encodeURIComponent(person.id)}`}
+								lead={
+									<RowIcon>
+										<History />
+									</RowIcon>
+								}
+								label={t('history')}
+								detail={t('historyDetail', { name: person.name })}
+							>
+								{debts === undefined ? (
+									<Skeleton className={cn(LATEST_PLACE, 'h-[48px] w-[124px]')} />
+								) : (
+									latest.length > 0 && <Latest things={latest} />
+								)}
+							</RowLink>
+							{isAdmin && (
 								<RowButton
 									aria-label={t('transferAdminAria', { name: person.name })}
 									onClick={() => {
@@ -260,53 +274,44 @@ export function MemberSheet({
 									label={t('transferAdmin')}
 									detail={t('transferAdminDetail')}
 								/>
-								<RowButton
-									aria-label={t('moveOutAria', { name: person.name })}
-									onClick={() => setDialog('moveOut')}
-									lead={
-										<RowIcon>
-											<DoorOpen />
-										</RowIcon>
-									}
-									label={t('moveOut')}
-									detail={t('moveOutDetail')}
-								/>
-							</>
-						)}
-					</div>
-				</DrawerContent>
+							)}
+						</div>
+					</DrawerContent>
+				)}
 			</Drawer>
 
-			<AlertDialog
-				open={dialog === 'promote'}
-				onOpenChange={(open) => {
-					if (!open && !promoting) setDialog(null);
-				}}
-			>
-				<AlertDialogContent>
-					<AlertDialogHeader>
-						<MemberAvatar name={person.name} size={64} className="mb-2" />
-						<AlertDialogTitle>{t('promoteDialog.title')}</AlertDialogTitle>
-						<AlertDialogDescription>
-							{t('promoteDialog.body', { name: person.name })}
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					{promoteError && (
-						<Alert variant="destructive">
-							<AlertDescription>{promoteError}</AlertDescription>
-						</Alert>
-					)}
-					<AlertDialogFooter>
-						<AlertDialogCancel disabled={promoting}>{actions('cancel')}</AlertDialogCancel>
-						<Button onClick={() => void transferAdmin()} disabled={promoting}>
-							{promoting && <Spinner aria-hidden />}
-							{t('promoteDialog.confirm')}
-						</Button>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
+			{person && (
+				<AlertDialog
+					open={dialog === 'promote'}
+					onOpenChange={(open) => {
+						if (!open && !promoting) setDialog(null);
+					}}
+				>
+					<AlertDialogContent>
+						<AlertDialogHeader>
+							<MemberAvatar name={person.name} size={64} className="mb-2" />
+							<AlertDialogTitle>{t('promoteDialog.title')}</AlertDialogTitle>
+							<AlertDialogDescription>
+								{t('promoteDialog.body', { name: person.name })}
+							</AlertDialogDescription>
+						</AlertDialogHeader>
+						{promoteError && (
+							<Alert variant="destructive">
+								<AlertDescription>{promoteError}</AlertDescription>
+							</Alert>
+						)}
+						<AlertDialogFooter>
+							<AlertDialogCancel disabled={promoting}>{actions('cancel')}</AlertDialogCancel>
+							<Button onClick={() => void transferAdmin(person)} disabled={promoting}>
+								{promoting && <Spinner aria-hidden />}
+								{t('promoteDialog.confirm')}
+							</Button>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
+			)}
 
-			{dialog === 'moveOut' && (
+			{person && dialog === 'moveOut' && (
 				<MemberDeactivateDialog
 					encodedShareCode={encodedShareCode}
 					member={person}

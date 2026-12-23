@@ -1,8 +1,9 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
+import { BellOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Switch } from '@/components/animate-ui/components/base/switch';
+import { InstallButton } from '@/components/app/InstallButton';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
@@ -14,10 +15,19 @@ import {
 	CHORE_REMINDER_LEAD_DAYS,
 } from '@/core/notifications/notification-preferences';
 import { cn } from '@/shared/lib/cn';
+import { isAppInstalled, isIosLikeDevice } from '@/shared/lib/pwa-install';
 import type { Thing } from '@/shared/things';
-import { NOTIFICATION_PREFERENCES, useNotificationSettings } from './use-notification-settings';
+import {
+	NOTIFICATION_PREFERENCES,
+	type NotificationPreference,
+	useNotificationSettings,
+} from './use-notification-settings';
 
 const PUSH_HINT_ID = 'notification-push-hint';
+
+/** The statement comes by mail and needs no device with push, so it stands apart. */
+const PUSH_TOPICS = NOTIFICATION_PREFERENCES.filter(({ key }) => key !== 'notifyStatementEmail');
+const MAIL_TOPICS = NOTIFICATION_PREFERENCES.filter(({ key }) => key === 'notifyStatementEmail');
 
 /** The thing a row is about: in colour with a small push while it may ring, grey and lying low while it is off. */
 function RowPhoto({ thing, on }: { thing: Thing | null; on: boolean }) {
@@ -35,7 +45,7 @@ function RowPhoto({ thing, on }: { thing: Thing | null; on: boolean }) {
 	);
 }
 
-/** A choice as the second line of its row. The native picker lies over the words, a full 44 px high. */
+/** A choice as the second line of its row, on a light ground. The native picker lies over it, a full 44 px high. */
 function ValueSelect<Value extends string | number>({
 	label,
 	value,
@@ -48,9 +58,8 @@ function ValueSelect<Value extends string | number>({
 	onChange: (value: Value) => void;
 }) {
 	return (
-		<span className="relative inline-flex max-w-full items-center gap-1 rounded-md has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
+		<span className="relative mt-0.5 inline-flex max-w-full rounded-lg bg-secondary px-2 py-0.5 font-medium text-foreground has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
 			<span aria-hidden>{options.find((option) => option.value === value)?.label}</span>
-			<ChevronDown className="size-4 shrink-0" aria-hidden />
 			<select
 				value={value}
 				onChange={(event) => {
@@ -72,6 +81,7 @@ function ValueSelect<Value extends string | number>({
 
 export function NotificationSection({ code, memberId }: { code: string; memberId: string }) {
 	const t = useTranslations('settings.notifications');
+	const profile = useTranslations('settings.profile');
 	const {
 		status,
 		pushActive,
@@ -87,19 +97,68 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		saveQuietHours,
 		sendTestNotification,
 	} = useNotificationSettings({ code, memberId });
-	const pushConfigured = status?.pushConfigured !== false;
-	// Exactly one hint shows at a time; the switch points at it so a screen reader hears why it is off or disabled.
-	const pushHint = !pushConfigured
-		? t('notConfigured')
-		: pushActive
-			? null
-			: pushUnsupported
-				? t('unsupported')
-				: pushBlocked
-					? t('blocked')
-					: status?.pushOptIn
-						? t('inactiveHere')
+	// Why this device cannot get push at all. Then there is nothing to switch on here.
+	const obstacle =
+		status?.pushConfigured === false
+			? 'notConfigured'
+			: pushActive
+				? null
+				: pushUnsupported
+					? isIosLikeDevice(navigator) && !isAppInstalled()
+						? 'notInstalled'
+						: 'unsupported'
+					: pushBlocked
+						? 'blocked'
 						: null;
+
+	function preferenceRow({ key, name, hint, thing }: NotificationPreference) {
+		if (!status) return null;
+		const on = key === 'chatLevel' ? status.notifyChatLevel !== 'off' : status[key];
+		const hintId = `notification-pref-${key}-hint`;
+		return (
+			<Row
+				key={key}
+				className="min-h-17"
+				lead={<RowPhoto thing={thing} on={on} />}
+				label={t(`prefs.${name}`)}
+				detail={
+					key === 'chatLevel' ? (
+						<ValueSelect
+							label={t(`prefs.${name}`)}
+							value={status.notifyChatLevel}
+							options={CHAT_NOTIFY_LEVELS.map((level) => ({
+								value: level,
+								label: t(`chatLevel.${level}`),
+							}))}
+							onChange={(notifyChatLevel) => setPreference({ notifyChatLevel })}
+						/>
+					) : key === 'notifyChores' && on ? (
+						<ValueSelect
+							label={`${t('prefs.chores')}, ${t('choreLead.title')}`}
+							value={status.choreReminderLeadDays}
+							options={CHORE_REMINDER_LEAD_DAYS.map((days) => ({
+								value: days,
+								label: t(days === 0 ? 'choreLead.sameDay' : 'choreLead.dayBefore'),
+							}))}
+							onChange={(choreReminderLeadDays) => setPreference({ choreReminderLeadDays })}
+						/>
+					) : (
+						hint && <span id={hintId}>{t(`prefHints.${hint}`)}</span>
+					)
+				}
+			>
+				{key !== 'chatLevel' && (
+					<Switch
+						checked={on}
+						aria-label={t(`prefs.${name}`)}
+						{...(hint ? { 'aria-describedby': hintId } : {})}
+						className="ml-auto"
+						onCheckedChange={(checked) => setPreference({ [key]: checked })}
+					/>
+				)}
+			</Row>
+		);
+	}
 
 	return (
 		<div id="notification-settings" className="flex min-w-0 flex-col gap-8">
@@ -129,26 +188,34 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 						<div className="flex flex-wrap items-center justify-end gap-3">
 							<div className="min-w-0 flex-1 basis-[6.3rem]">
 								<h2>{t('push')}</h2>
-								{pushHint && (
-									<p id={PUSH_HINT_ID} className="mt-1 text-meta text-muted-foreground">
-										{pushHint}
+								{(obstacle || !pushActive) && (
+									<p id={PUSH_HINT_ID} className="mt-1 text-meta text-balance">
+										{t('notHere')}
 									</p>
 								)}
 							</div>
-							<Switch
-								checked={pushTarget ?? pushActive}
-								disabled={
-									pending === 'push' ||
-									!pushConfigured ||
-									((pushBlocked || pushUnsupported) && !pushActive)
-								}
-								aria-busy={pending === 'push'}
-								aria-label={t('push')}
-								{...(pushHint ? { 'aria-describedby': PUSH_HINT_ID } : {})}
-								onCheckedChange={setPushEnabled}
-							/>
+							{obstacle ? (
+								<BellOff className="size-7 shrink-0 text-muted-foreground" aria-hidden />
+							) : (
+								<Switch
+									checked={pushTarget ?? pushActive}
+									disabled={pending === 'push'}
+									aria-busy={pending === 'push'}
+									aria-label={t('push')}
+									{...(!pushActive && { 'aria-describedby': PUSH_HINT_ID })}
+									onCheckedChange={setPushEnabled}
+								/>
+							)}
 						</div>
-						{pushActive && (
+						{obstacle && (
+							<p className="text-meta text-pretty text-muted-foreground">
+								{t(`reasons.${obstacle}`)}
+							</p>
+						)}
+						{obstacle === 'notInstalled' && (
+							<InstallButton label={profile('install')} className="self-start" />
+						)}
+						{pushActive && !obstacle && (
 							<Button
 								type="button"
 								variant="outline"
@@ -163,58 +230,8 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 						)}
 					</div>
 
-					<Group title={t('topics')}>
-						<div>
-							{NOTIFICATION_PREFERENCES.map(({ key, name, hint, thing }) => {
-								const on = key === 'chatLevel' ? status.notifyChatLevel !== 'off' : status[key];
-								const hintId = `notification-pref-${key}-hint`;
-								return (
-									<Row
-										key={key}
-										className="min-h-17"
-										lead={<RowPhoto thing={thing} on={on} />}
-										label={t(`prefs.${name}`)}
-										detail={
-											key === 'chatLevel' ? (
-												<ValueSelect
-													label={t(`prefs.${name}`)}
-													value={status.notifyChatLevel}
-													options={CHAT_NOTIFY_LEVELS.map((level) => ({
-														value: level,
-														label: t(`chatLevel.${level}`),
-													}))}
-													onChange={(notifyChatLevel) => setPreference({ notifyChatLevel })}
-												/>
-											) : key === 'notifyChores' && on ? (
-												<ValueSelect
-													label={`${t('prefs.chores')}, ${t('choreLead.title')}`}
-													value={status.choreReminderLeadDays}
-													options={CHORE_REMINDER_LEAD_DAYS.map((days) => ({
-														value: days,
-														label: t(days === 0 ? 'choreLead.sameDay' : 'choreLead.dayBefore'),
-													}))}
-													onChange={(choreReminderLeadDays) =>
-														setPreference({ choreReminderLeadDays })
-													}
-												/>
-											) : (
-												hint && <span id={hintId}>{t(`prefHints.${hint}`)}</span>
-											)
-										}
-									>
-										{key !== 'chatLevel' && (
-											<Switch
-												checked={on}
-												aria-label={t(`prefs.${name}`)}
-												{...(hint ? { 'aria-describedby': hintId } : {})}
-												className="ml-auto"
-												onCheckedChange={(checked) => setPreference({ [key]: checked })}
-											/>
-										)}
-									</Row>
-								);
-							})}
-						</div>
+					<Group title={t('topics')} hint={t('topicsHint')}>
+						<div>{PUSH_TOPICS.map(preferenceRow)}</div>
 					</Group>
 
 					<QuietHours
@@ -222,6 +239,8 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 						end={status.quietEndHour}
 						onSave={saveQuietHours}
 					/>
+
+					<Group title={t('byMail')}>{MAIL_TOPICS.map(preferenceRow)}</Group>
 				</>
 			)}
 		</div>

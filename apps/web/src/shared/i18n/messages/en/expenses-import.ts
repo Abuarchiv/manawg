@@ -24,13 +24,13 @@ export default {
 		hint: 'Export your group there as a file. You choose the file in the next step.',
 		splitwise: { title: 'Splitwise', hint: 'CSV file' },
 		splid: { title: 'Splid', hint: 'CSV file' },
-		tricount: { title: 'Tricount', hint: 'CSV file, saved from the spreadsheet' },
+		tricount: { title: 'Tricount', hint: 'Save the spreadsheet as CSV' },
 		settleup: { title: 'Settle Up', hint: 'CSV file' },
 		screenshot: { title: 'Screenshot', hint: 'Photo or screenshot' },
 	},
 	input: {
 		headingImage: 'Which image?',
-		headingFile: 'Which file?',
+		headingFile: 'File from {source}',
 		screenshot: {
 			ariaLabel: 'Choose screenshot',
 			fallback: 'Choose image',
@@ -123,11 +123,10 @@ export default {
 	},
 	undo: {
 		button: 'Undo import',
-		short: 'Undo',
 		title: 'Undo import?',
 		body: 'All expenses from this import are removed.',
 		confirm: 'Remove',
-		buttonAria: 'Undo import: {description}',
+		actionsAria: 'More actions: import {description}',
 		cancel: 'Cancel',
 		doneTitle: 'Import undone',
 		removed: '{count, plural, one {# expense was} other {# expenses were}} removed',
@@ -158,7 +157,8 @@ export default {
 		payloadTooLarge:
 			'The file is too large. Choose a smaller file (CSV up to 5 MB, image up to 10 MB).',
 		tooManyRows: 'The file has too many rows (max. 2,000). Split the export into several files.',
-		emptyPayload: 'No expenses found. Check the file and try again.',
+		emptyPayload: 'No expenses found. Check the contents and try again.',
+		noneFromSource: 'This file has no expenses from {source}.',
 		rowsUnreadable:
 			'No row of the file could be read. Check the date, amount and payer in the file.',
 		invalidSkipIndexes: 'The selection is out of date. Open the preview again.',

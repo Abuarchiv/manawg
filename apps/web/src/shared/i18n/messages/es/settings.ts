@@ -86,7 +86,7 @@ export default {
 		unnamed: 'Asistente sin nombre',
 		connectedAt: 'Conectado el {date}',
 		disconnect: 'Desconectar',
-		disconnectAria: 'Desconectar {name}',
+		actionsAria: 'Más acciones: {name}',
 		disconnected: '{name} se ha desconectado.',
 		disconnectFailed: 'No se ha podido desconectar el asistente. Inténtalo de nuevo.',
 		loadFailed: 'No se han podido cargar los asistentes conectados.',
@@ -147,8 +147,8 @@ export default {
 		loadFailed: 'No se han podido cargar las invitaciones.',
 		listLabel: 'Invitaciones activas',
 		revoke: 'Revocar',
-		revokeAria:
-			'{creator, select, former {Revocar la invitación de un antiguo miembro} other {Revocar la invitación de {name}}}',
+		actionsAria:
+			'{creator, select, former {Más acciones: invitación de un antiguo miembro} other {Más acciones: invitación de {name}}}',
 		createdBy: '{creator, select, former {De un antiguo miembro} other {De {name}}}',
 		usage: 'Válida hasta el {date}, {used} de {max} usos',
 		renew: 'Crear un enlace nuevo',
@@ -163,8 +163,7 @@ export default {
 		transferAdminAria: 'Ceder admin: {name}',
 		transferAdminDetail: 'Pasas a ser un miembro normal',
 		moveOut: 'Marcar salida del piso',
-		moveOutAria: 'Marcar salida del piso: {name}',
-		moveOutDetail: 'Los registros y los importes pendientes se quedan',
+		actionsAria: 'Más acciones: {name}',
 		movedOut: 'Se ha mudado',
 		movedOutNoAccount: 'Sin cuenta vinculada',
 		movedOutKept: 'Los registros se conservan',
@@ -198,7 +197,7 @@ export default {
 		title: 'Salir y eliminar',
 		adminLastMember:
 			'Eres admin y la última persona que queda en el piso. Invita o readmite a alguien, cede el rol de admin y luego sal. O elimina el piso más abajo.',
-		adminHandover: 'Primero cede el rol de admin. Para eso, toca a un miembro arriba.',
+		adminHandover: 'Primero cede el rol de admin. Para eso, toca a un miembro en “Perfil”.',
 		leaveTitle: 'Salir del piso',
 		leaveHint: 'Te vas del piso. Los registros y los importes pendientes se quedan.',
 		leaveLastMember:
@@ -246,13 +245,18 @@ export default {
 		reload: 'Recargar',
 		loadLead: 'No se han podido cargar las notificaciones',
 		push: 'Push en este dispositivo',
-		topics: 'Sobre qué',
-		notConfigured: 'Las notificaciones push no están configuradas aquí',
-		blocked:
-			'Las notificaciones están bloqueadas en el navegador. Permítelas en los ajustes del sitio.',
-		inactiveHere: 'Aún no está activo en este dispositivo',
-		unsupported:
-			'Las notificaciones push no están disponibles en este navegador. En iPhone, primero añade ManaWG a la pantalla de inicio.',
+		notHere: 'A este dispositivo no llegan notificaciones push.',
+		reasons: {
+			notConfigured: 'Las notificaciones push no están configuradas en el servidor de esta app.',
+			blocked:
+				'Las notificaciones están bloqueadas. Permítelas en los ajustes de tu navegador o móvil.',
+			unsupported: 'Este navegador no admite notificaciones push.',
+			notInstalled:
+				'En iPhone y iPad, las notificaciones push solo funcionan cuando ManaWG está en la pantalla de inicio.',
+		},
+		topics: 'Temas',
+		topicsHint: 'Esta selección se aplica a los dispositivos con push activado.',
+		byMail: 'Por correo',
 		sendTest: 'Enviar prueba',
 		sendTestAria: 'Enviar prueba de notificación',
 		sendingTestAria: 'Enviar prueba (enviando notificación de prueba)',
@@ -269,7 +273,7 @@ export default {
 			inventory: 'Suministros',
 			chat: 'Chat',
 			events: 'Calendario',
-			statementEmail: 'Resumen mensual por correo',
+			statementEmail: 'Resumen mensual',
 		},
 		chatLevel: { all: 'Todos los mensajes', mentions: 'Solo menciones', off: 'Desactivado' },
 		choreLead: {

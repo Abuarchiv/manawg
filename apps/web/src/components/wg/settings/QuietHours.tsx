@@ -1,6 +1,5 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type PointerEvent, useRef, useState } from 'react';
 import { Switch } from '@/components/animate-ui/components/base/switch';
@@ -35,12 +34,12 @@ function HourSelect({
 	return (
 		<div className="min-w-0">
 			<span className="block text-xs opacity-70">{title}</span>
-			<span className="relative flex items-center gap-1">
+			<span className="mt-1 flex">
 				<select
 					value={value}
 					onChange={(event) => onChange(Number(event.target.value))}
 					aria-label={ariaLabel}
-					className="-ml-1 min-h-12 appearance-none rounded-lg bg-transparent pr-[1.75rem] pl-1 text-[min(2.25rem,22cqw)]! font-extrabold outline-none focus-visible:ring-3 focus-visible:ring-yellow"
+					className="min-h-12 appearance-none rounded-2xl bg-white/12 px-3 text-[min(2.25rem,22cqw)]! font-extrabold outline-none focus-visible:ring-3 focus-visible:ring-yellow"
 				>
 					{HOURS.map((hour) => (
 						<option key={hour} value={hour} className="bg-[Canvas] text-base text-[CanvasText]">
@@ -48,7 +47,6 @@ function HourSelect({
 						</option>
 					))}
 				</select>
-				<ChevronDown className="pointer-events-none absolute right-0 size-5" aria-hidden />
 			</span>
 		</div>
 	);

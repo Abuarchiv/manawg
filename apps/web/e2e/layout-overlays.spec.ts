@@ -451,7 +451,7 @@ test.describe('overlay back dismiss', () => {
 
 		const back = page.getByRole('button', { name: 'Zurück', exact: true });
 		await back.click();
-		await expect(page.getByRole('heading', { name: 'Welche Datei?' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Datei aus Splitwise' })).toBeVisible();
 		await back.click();
 		await page.getByRole('link', { name: 'Zurück zu Ausgaben' }).click();
 		await page.getByRole('button', { name: 'Verwerfen' }).click();
@@ -508,8 +508,9 @@ test.describe('toast pause on hover', () => {
 		await dismissOnboarding(page);
 
 		await page.getByRole('button', { name: /^Details öffnen: Netflix/ }).click();
-		await page.getByRole('button', { name: 'Netflix löschen' }).click();
-		await page.getByRole('button', { name: 'Löschen' }).last().click();
+		await page.getByRole('button', { name: 'Weitere Aktionen: Netflix' }).click();
+		await page.getByRole('menuitem', { name: 'Löschen' }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
 
 		const toast = page
 			.getByRole('region', { name: 'Benachrichtigungen' })

@@ -1,13 +1,11 @@
 'use client';
 
-import { Bot, Copy } from 'lucide-react';
+import { Bot, Copy, Unplug } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
-import { Group, Row, RowIcon } from '@/components/wg/settings/rows';
+import { Group, RemoveMenu, Row, RowIcon } from '@/components/wg/settings/rows';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { apiFetch } from '@/core/infra/api-client';
 import { copyText } from '@/core/utils/clipboard';
@@ -115,18 +113,14 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 									label={name}
 									detail={t('connectedAt', { date: grantedDate(agent.grantedAt, locale) })}
 								>
-									<Button
-										type="button"
-										variant="secondary"
-										size="sm"
-										className="ml-auto shrink-0"
+									<RemoveMenu
+										label={t('actionsAria', { name })}
+										action={t('disconnect')}
+										icon={Unplug}
+										onSelect={() => void disconnect(agent, name)}
+										busy={revokingId === agent.clientId}
 										disabled={revokingId !== null}
-										aria-label={t('disconnectAria', { name })}
-										onClick={() => void disconnect(agent, name)}
-									>
-										{revokingId === agent.clientId && <Spinner aria-hidden />}
-										{t('disconnect')}
-									</Button>
+									/>
 								</Row>
 							</li>
 						);

@@ -189,9 +189,9 @@ test.describe('settings notifications responsive', () => {
 		const pushSwitch = page
 			.locator('#notification-settings')
 			.getByRole('switch', { name: 'Push auf diesem Gerät', exact: true });
-		const blockedHint = page.getByText('Benachrichtigungen sind im Browser blockiert.');
-		await expect(pushSwitch).toBeDisabled({ timeout: 30_000 });
-		await expect(blockedHint).toBeVisible();
+		const blockedHint = page.getByText('Benachrichtigungen sind blockiert.');
+		await expect(blockedHint).toBeVisible({ timeout: 30_000 });
+		await expect(pushSwitch).toHaveCount(0);
 
 		await page.evaluate(() => {
 			(window as unknown as { __perm: NotificationPermission }).__perm = 'granted';
@@ -201,7 +201,7 @@ test.describe('settings notifications responsive', () => {
 		await expect(blockedHint).toBeHidden();
 	});
 
-	test('the push switch is disabled and explains why when the browser has no push', async ({
+	test('a browser without push gets the reason instead of a switch, the topics stay', async ({
 		page,
 	}) => {
 		test.setTimeout(120_000);
@@ -238,14 +238,19 @@ test.describe('settings notifications responsive', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
 		await expect(page.getByRole('tablist')).toBeVisible({ timeout: 60_000 });
 
-		const pushSwitch = page
-			.locator('#notification-settings')
-			.getByRole('switch', { name: 'Push auf diesem Gerät', exact: true });
-		await expect(pushSwitch).toBeDisabled({ timeout: 30_000 });
-		await expect(pushSwitch).toHaveAttribute('aria-describedby', 'notification-push-hint');
+		const settings = page.locator('#notification-settings');
 		await expect(page.locator('#notification-push-hint')).toContainText(
-			'Push ist in diesem Browser nicht verfügbar.',
+			'Auf diesem Gerät kommen keine Push-Nachrichten an.',
+			{ timeout: 30_000 },
 		);
+		// An iPhone browser has no push either, but there the way out is the home screen.
+		await expect(
+			settings.getByText(
+				/Dieser Browser unterstützt kein Push\.|wenn ManaWG auf dem Home-Bildschirm liegt\./,
+			),
+		).toBeVisible();
+		await expect(settings.getByRole('switch', { name: 'Push auf diesem Gerät' })).toHaveCount(0);
+		await expect(settings.getByRole('switch', { name: 'Einkäufe', exact: true })).toBeEnabled();
 	});
 });
 
@@ -595,8 +600,9 @@ test.describe('invitations', () => {
 			.getByRole('button', { name: otherMember.name, exact: true })
 			.click();
 		await page
-			.getByRole('button', { name: `Als ausgezogen markieren: ${otherMember.name}` })
+			.getByRole('button', { name: `Weitere Aktionen: ${otherMember.name}`, exact: true })
 			.click();
+		await page.getByRole('menuitem', { name: 'Als ausgezogen markieren', exact: true }).click();
 
 		const dialog = page.getByRole('alertdialog', { name: `Ist ${otherMember.name} ausgezogen?` });
 		await expect(dialog).toBeVisible();

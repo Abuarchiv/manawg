@@ -1,5 +1,6 @@
 'use client';
 
+import { Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import {
@@ -14,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { RemoveMenu } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
@@ -33,6 +35,11 @@ function undoErrorMessage(error: string): Message {
 /** How many expenses an undo removed; unknown when its first answer was lost. */
 export type RemovedCount = number | 'unknown';
 
+/** The row may stand behind the tab bar by the time the answer is there. */
+function reveal(node: HTMLElement | null): void {
+	node?.scrollIntoView({ block: 'nearest' });
+}
+
 /** Takes back everything an import created. Asks first, because it removes expenses. */
 export function ImportUndo({
 	importId,
@@ -40,7 +47,7 @@ export function ImportUndo({
 	onUndone,
 }: {
 	importId: string;
-	/** Which of several imports this is, for screen readers. */
+	/** Which of several imports this is; in their list the undo stands in the menu of the row. */
 	description?: string;
 	/** The caller shows the result itself. */
 	onUndone?: (removed: RemovedCount) => void;
@@ -56,7 +63,7 @@ export function ImportUndo({
 	const pendingRef = useRef(false);
 	// An attempt that ended without an answer may still have deleted everything.
 	const uncertainRef = useRef(false);
-	// The button is disabled and then gone once the undo runs, so focus moves to its place.
+	// The button is disabled and then gone once the undo runs; its place takes the focus then.
 	const placeRef = useRef<HTMLDivElement>(null);
 
 	async function undo(): Promise<void> {
@@ -88,34 +95,47 @@ export function ImportUndo({
 	}
 
 	return (
-		<div
-			ref={placeRef}
-			tabIndex={-1}
-			className="flex max-w-full flex-col items-center gap-1 text-sm outline-none"
-		>
-			{removed === null ? (
-				<Button
-					type="button"
-					variant={description ? 'secondary' : 'ghost'}
-					disabled={pending}
-					{...(description ? { 'aria-label': t('buttonAria', { description }) } : {})}
-					onClick={() => setAsking(true)}
-				>
-					{pending && <Spinner data-icon="inline-start" aria-hidden />}
-					{description ? t('short') : t('button')}
-				</Button>
-			) : (
-				<output className="text-pretty text-muted-foreground">
-					{removed === 'unknown' ? t('doneUnknown') : t('done', { count: removed })}
-				</output>
-			)}
+		<>
+			<div ref={placeRef} tabIndex={-1} className="max-w-full text-sm outline-none">
+				{removed === null ? (
+					description ? (
+						<RemoveMenu
+							label={t('actionsAria', { description })}
+							action={t('button')}
+							icon={Undo2}
+							onSelect={() => setAsking(true)}
+							busy={pending}
+						/>
+					) : (
+						<Button
+							type="button"
+							variant="ghost"
+							disabled={pending}
+							onClick={() => setAsking(true)}
+						>
+							{pending && <Spinner data-icon="inline-start" aria-hidden />}
+							{t('button')}
+						</Button>
+					)
+				) : (
+					<output className="text-pretty text-muted-foreground">
+						{removed === 'unknown' ? t('doneUnknown') : t('done', { count: removed })}
+					</output>
+				)}
+			</div>
 			{error && (
-				<p role="alert" className="text-pretty text-destructive">
+				<p
+					role="alert"
+					ref={reveal}
+					className="scroll-mb-[calc(var(--app-nav-height)+0.75rem)] w-full text-sm text-pretty text-destructive-text"
+				>
 					{renderMessage(error)}
 				</p>
 			)}
 			<AlertDialog open={asking} onOpenChange={setAsking}>
-				<AlertDialogContent finalFocus={() => (pendingRef.current ? placeRef.current : true)}>
+				<AlertDialogContent
+					finalFocus={() => placeRef.current?.querySelector('button:enabled') ?? placeRef.current}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle className="hyphens-auto [overflow-wrap:break-word]">
 							{t('title')}
@@ -137,6 +157,6 @@ export function ImportUndo({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-		</div>
+		</>
 	);
 }

@@ -95,6 +95,8 @@ export function ImportPreviewStep({
 					size="lg"
 					className="w-full"
 					disabled={busy || selectedCount === 0}
+					focusableWhenDisabled={busy}
+					aria-busy={busy}
 					onClick={() => void wizard.submitCommit()}
 				>
 					{busy && <Spinner data-icon="inline-start" aria-hidden />}

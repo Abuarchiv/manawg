@@ -82,7 +82,7 @@ export default {
 		unnamed: 'Unbenannter Assistent',
 		connectedAt: 'Verbunden am {date}',
 		disconnect: 'Trennen',
-		disconnectAria: '{name} trennen',
+		actionsAria: 'Weitere Aktionen: {name}',
 		disconnected: '{name} ist getrennt.',
 		disconnectFailed: 'Der Assistent konnte nicht getrennt werden. Versuch es noch mal.',
 		loadFailed: 'Die verbundenen Assistenten konnten nicht geladen werden.',
@@ -143,8 +143,8 @@ export default {
 		loadFailed: 'Die Einladungen konnten nicht geladen werden.',
 		listLabel: 'Aktive Einladungen',
 		revoke: 'Widerrufen',
-		revokeAria:
-			'{creator, select, former {Einladung von ehemaligem Mitglied widerrufen} other {Einladung von {name} widerrufen}}',
+		actionsAria:
+			'{creator, select, former {Weitere Aktionen: Einladung von ehemaligem Mitglied} other {Weitere Aktionen: Einladung von {name}}}',
 		createdBy: '{creator, select, former {Von ehemaligem Mitglied} other {Von {name}}}',
 		usage: 'Gilt bis {date}, {used} von {max} genutzt',
 		renew: 'Neuen Link erstellen',
@@ -159,8 +159,7 @@ export default {
 		transferAdminAria: 'Admin übergeben: {name}',
 		transferAdminDetail: 'Danach bist du normales Mitglied',
 		moveOut: 'Als ausgezogen markieren',
-		moveOutAria: 'Als ausgezogen markieren: {name}',
-		moveOutDetail: 'Verlauf und offene Beträge bleiben',
+		actionsAria: 'Weitere Aktionen: {name}',
 		movedOut: 'Ausgezogen',
 		movedOutNoAccount: 'Kein Konto verknüpft',
 		movedOutKept: 'Verlauf bleibt erhalten',
@@ -194,7 +193,7 @@ export default {
 		title: 'Verlassen und löschen',
 		adminLastMember:
 			'Du bist Admin und wohnst hier als Letzte oder Letzter. Hol erst jemanden dazu oder zurück, übergib die Admin-Rolle und verlass dann die WG. Oder lösche die WG unten.',
-		adminHandover: 'Übergib zuerst die Admin-Rolle. Tippe dafür oben auf ein Mitglied.',
+		adminHandover: 'Übergib zuerst die Admin-Rolle. Tippe dafür unter „Profil“ auf ein Mitglied.',
 		leaveTitle: 'WG verlassen',
 		leaveHint: 'Du ziehst aus. Einträge und offene Beträge bleiben.',
 		leaveLastMember:
@@ -242,13 +241,18 @@ export default {
 		reload: 'Erneut laden',
 		loadLead: 'Benachrichtigungen konnten nicht geladen werden',
 		push: 'Push auf diesem Gerät',
-		topics: 'Worüber',
-		notConfigured: 'Push ist hier nicht eingerichtet',
-		blocked:
-			'Benachrichtigungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen.',
-		inactiveHere: 'Auf diesem Gerät noch nicht aktiv',
-		unsupported:
-			'Push ist in diesem Browser nicht verfügbar. Auf dem iPhone ManaWG zuerst zum Home-Bildschirm hinzufügen.',
+		notHere: 'Auf diesem Gerät kommen keine Push-Nachrichten an.',
+		reasons: {
+			notConfigured: 'Push ist auf dem Server dieser App nicht eingerichtet.',
+			blocked:
+				'Benachrichtigungen sind blockiert. Erlaube sie in den Einstellungen deines Browsers oder Handys.',
+			unsupported: 'Dieser Browser unterstützt kein Push.',
+			notInstalled:
+				'Auf iPhone und iPad geht Push erst, wenn ManaWG auf dem Home-Bildschirm liegt.',
+		},
+		topics: 'Themen',
+		topicsHint: 'Diese Auswahl gilt für Geräte mit aktivem Push.',
+		byMail: 'Per E-Mail',
 		sendTest: 'Test senden',
 		sendTestAria: 'Test senden (Testbenachrichtigung)',
 		sendingTestAria: 'Test senden (Testbenachrichtigung wird gesendet)',
@@ -265,7 +269,7 @@ export default {
 			inventory: 'Vorräte',
 			chat: 'Chat',
 			events: 'Kalender',
-			statementEmail: 'Monatsabrechnung per E-Mail',
+			statementEmail: 'Monatsabrechnung',
 		},
 		chatLevel: { all: 'Alle Nachrichten', mentions: 'Nur Erwähnungen', off: 'Aus' },
 		choreLead: {

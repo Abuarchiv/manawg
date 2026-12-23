@@ -31,7 +31,6 @@ export function useImportInput({
 }: ImportInputCallbacks) {
 	const locale = useLocale() as Locale;
 	const [rawPayload, setRawPayload] = useState('');
-	const [ocrText, setOcrText] = useState('');
 	const [ocrRunning, setOcrRunning] = useState(false);
 	const [inputStatus, setInputStatus] = useState<ImportInputStatus>('empty');
 	const [pickedFileName, setPickedFileName] = useState<string | null>(null);
@@ -41,7 +40,6 @@ export function useImportInput({
 		const runId = inputRunIdRef.current + 1;
 		inputRunIdRef.current = runId;
 		setRawPayload('');
-		setOcrText('');
 		setOcrRunning(false);
 		onInputDiscarded();
 		return runId;
@@ -54,6 +52,13 @@ export function useImportInput({
 		return runId;
 	}
 
+	/** Nothing of the pick can be used; the card asks for another file. */
+	function failPick(message: Message): void {
+		setPickedFileName(null);
+		setInputStatus('error');
+		setError(message);
+	}
+
 	/** Back to an empty input, as when another source is chosen. */
 	function resetInput(): void {
 		discardInput();
@@ -61,10 +66,11 @@ export function useImportInput({
 		setInputStatus('empty');
 	}
 
-	function setManualPayload(value: string): void {
+	/** Typed or corrected text; only the text read from a picture still belongs to its file. */
+	function setManualPayload(value: string, { keepFile }: { keepFile: boolean }): void {
 		inputRunIdRef.current += 1;
 		setRawPayload(value);
-		setOcrText(value);
+		if (!keepFile) setPickedFileName(null);
 		onInputEdited();
 		setInputStatus(value.trim() ? 'ready' : 'empty');
 		clearError();
@@ -73,10 +79,7 @@ export function useImportInput({
 	async function handleOcrFile(file: File): Promise<void> {
 		const runId = beginInputReplacement();
 		if (file.size > MAX_IMAGE_BYTES) {
-			setPickedFileName(null);
-			setInputStatus('error');
-			setError({ key: 'expenses-import.input.errors.imageTooLarge' });
-			setOcrRunning(false);
+			failPick({ key: 'expenses-import.input.errors.imageTooLarge' });
 			return;
 		}
 		setPickedFileName(file.name);
@@ -84,15 +87,16 @@ export function useImportInput({
 		try {
 			const text = await runOcrOnImage(file, undefined, { locale });
 			if (inputRunIdRef.current !== runId) return;
-			setOcrText(text);
+			if (!text.trim()) {
+				failPick({ key: 'expenses-import.input.errors.ocrFailed' });
+				return;
+			}
 			setRawPayload(text);
-			setInputStatus(text.trim() ? 'ready' : 'empty');
+			setInputStatus('ready');
 		} catch (err) {
 			if (inputRunIdRef.current !== runId) return;
 			captureException(err, { action: 'importOcr' });
-			setPickedFileName(null);
-			setInputStatus('error');
-			setError({
+			failPick({
 				key:
 					err instanceof OcrInitializationError
 						? err.requiresReload
@@ -110,9 +114,7 @@ export function useImportInput({
 	function handleCsvFile(file: File): void {
 		const runId = beginInputReplacement();
 		if (file.size > MAX_CSV_BYTES) {
-			setPickedFileName(null);
-			setInputStatus('error');
-			setError({ key: 'expenses-import.input.errors.csvTooLarge' });
+			failPick({ key: 'expenses-import.input.errors.csvTooLarge' });
 			return;
 		}
 		setPickedFileName(file.name);
@@ -121,20 +123,21 @@ export function useImportInput({
 			.then((buffer) => {
 				const text = decodeCsv(buffer);
 				if (inputRunIdRef.current !== runId) return;
+				if (!text.trim()) {
+					failPick({ key: 'expenses-import.errors.emptyPayload' });
+					return;
+				}
 				setRawPayload(text);
-				setInputStatus(text.trim() ? 'ready' : 'empty');
+				setInputStatus('ready');
 			})
 			.catch(() => {
 				if (inputRunIdRef.current !== runId) return;
-				setPickedFileName(null);
-				setInputStatus('error');
-				setError({ key: 'expenses-import.input.errors.fileUnreadable' });
+				failPick({ key: 'expenses-import.input.errors.fileUnreadable' });
 			});
 	}
 
 	return {
 		rawPayload,
-		ocrText,
 		ocrRunning,
 		inputStatus,
 		setInputStatus,

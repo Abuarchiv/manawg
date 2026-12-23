@@ -54,7 +54,7 @@ async function mockHistory(page: Page, imports: unknown[] = []): Promise<void> {
 
 async function pasteExport(page: Page): Promise<void> {
 	await page.getByRole('button', { name: /Splitwise CSV/ }).click();
-	await expect(page.getByRole('heading', { name: 'Which file?' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'File from Splitwise' })).toBeVisible();
 	await page.getByText('Or paste the contents', { exact: true }).click();
 	await page.getByRole('textbox', { name: 'Export contents' }).fill('fixture export');
 }
@@ -185,7 +185,8 @@ test.describe('English expense import', () => {
 		await expect(
 			page.getByText('Photo or screenshot up to 10 MB, euro amounts only'),
 		).toBeVisible();
-		await expect(page.getByText('Check or correct the result')).toBeVisible();
+		// There is no result to check before an image was read.
+		await expect(page.getByText('Check or correct the result')).toHaveCount(0);
 		await expectNoGermanChrome(page);
 		await expectNoHorizontalOverflow(page);
 	});
@@ -198,7 +199,7 @@ test.describe('English expense import', () => {
 		await openWizard(page);
 
 		await page.getByRole('button', { name: /Splid CSV/ }).click();
-		await expect(page.getByRole('heading', { name: 'Which file?' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'File from Splid' })).toBeVisible();
 		await expect(page.getByText('Export file up to 5 MB')).toBeVisible();
 		await expectNoGermanChrome(page);
 		await expectNoHorizontalOverflow(page);
@@ -327,7 +328,10 @@ test.describe('English expense import', () => {
 		const past = page.getByRole('listitem').filter({ hasText: '3 Mar 2026' });
 		await expect(past).toContainText('Splitwise');
 		await expect(past).toContainText('2 expenses, 3 Mar 2026');
-		await page.getByRole('button', { name: 'Undo import: Splitwise from 3 Mar 2026' }).click();
+		await page
+			.getByRole('button', { name: 'More actions: import Splitwise from 3 Mar 2026' })
+			.click();
+		await page.getByRole('menuitem', { name: 'Undo import', exact: true }).click();
 		expect(undoRequests).toEqual([]);
 		const confirmation = page.getByRole('alertdialog', { name: 'Undo import?' });
 		await confirmation.getByRole('button', { name: 'Remove' }).click();

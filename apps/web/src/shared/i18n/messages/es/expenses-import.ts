@@ -24,13 +24,13 @@ export default {
 		hint: 'Exporta allí vuestro grupo como archivo. Lo eliges en el siguiente paso.',
 		splitwise: { title: 'Splitwise', hint: 'Archivo CSV' },
 		splid: { title: 'Splid', hint: 'Archivo CSV' },
-		tricount: { title: 'Tricount', hint: 'Archivo CSV, guardado desde la hoja de cálculo' },
+		tricount: { title: 'Tricount', hint: 'Guarda la hoja de cálculo como CSV' },
 		settleup: { title: 'Settle Up', hint: 'Archivo CSV' },
 		screenshot: { title: 'Captura de pantalla', hint: 'Foto o captura' },
 	},
 	input: {
 		headingImage: '¿Qué imagen?',
-		headingFile: '¿Qué archivo?',
+		headingFile: 'Archivo de {source}',
 		screenshot: {
 			ariaLabel: 'Elegir captura de pantalla',
 			fallback: 'Elegir imagen',
@@ -124,11 +124,10 @@ export default {
 	},
 	undo: {
 		button: 'Deshacer importación',
-		short: 'Deshacer',
 		title: '¿Deshacer la importación?',
 		body: 'Se eliminan todos los gastos de esta importación.',
 		confirm: 'Eliminar',
-		buttonAria: 'Deshacer importación: {description}',
+		actionsAria: 'Más acciones: importación {description}',
 		cancel: 'Cancelar',
 		doneTitle: 'Importación deshecha',
 		removed: '{count, plural, one {Se ha eliminado # gasto} other {Se han eliminado # gastos}}',
@@ -161,7 +160,8 @@ export default {
 			'El archivo es demasiado grande. Elige uno más pequeño (CSV de hasta 5 MB, imagen de hasta 10 MB).',
 		tooManyRows:
 			'El archivo tiene demasiadas filas (máx. 2000). Divide la exportación en varios archivos.',
-		emptyPayload: 'No se encontraron gastos. Revisa el archivo e inténtalo de nuevo.',
+		emptyPayload: 'No se encontraron gastos. Revisa el contenido e inténtalo de nuevo.',
+		noneFromSource: 'En este archivo no hay gastos de {source}.',
 		rowsUnreadable:
 			'No se pudo leer ninguna fila del archivo. Revisa la fecha, el importe y quién pagó en el archivo.',
 		invalidSkipIndexes: 'La selección está desactualizada. Abre de nuevo la vista previa.',

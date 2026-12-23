@@ -1,7 +1,15 @@
-import { ExternalLink } from 'lucide-react';
+import { Globe, type LucideIcon, MoreHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { cn } from '@/shared/lib/cn';
@@ -29,7 +37,7 @@ export function Group({
 					<SectionHead id={headId}>{title}</SectionHead>
 					{action}
 				</div>
-				{hint && <p className="text-meta text-muted-foreground">{hint}</p>}
+				{hint && <p className="text-meta text-balance text-muted-foreground">{hint}</p>}
 			</div>
 			{children}
 		</section>
@@ -134,9 +142,7 @@ export function RowLink({
 		>
 			<RowBody id={id} {...body}>
 				{body.children}
-				{external && (
-					<ExternalLink className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
-				)}
+				{external && <Globe className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />}
 			</RowBody>
 		</Link>
 	);
@@ -148,6 +154,56 @@ export function RowPill({ children }: { children: ReactNode }) {
 		<span className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3.5 text-meta font-semibold">
 			{children}
 		</span>
+	);
+}
+
+/** ⋯ of an entry, at the end of its row or at the top right of its sheet. Taking it away always stands here. */
+export function RemoveMenu({
+	label,
+	action,
+	icon: Icon,
+	onSelect,
+	busy = false,
+	disabled = false,
+}: {
+	/** Name of the ⋯ with the entry in it. */
+	label: string;
+	action: string;
+	icon: LucideIcon;
+	onSelect: () => void;
+	busy?: boolean;
+	disabled?: boolean;
+}) {
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				render={
+					// The working one keeps the focus, so a refusal does not send it to the top of the page.
+					<Button
+						variant="secondary"
+						size="icon"
+						className="ml-auto"
+						focusableWhenDisabled={busy}
+						aria-busy={busy}
+					/>
+				}
+				disabled={busy || disabled}
+				aria-label={label}
+			>
+				{busy ? <Spinner aria-hidden /> : <MoreHorizontal aria-hidden />}
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className="w-auto max-w-[min(20rem,calc(100vw-1rem))]">
+				<DropdownMenuItem
+					variant="destructive"
+					// Tighter with large text, where one long word needs the line.
+					className="gap-[min(0.75rem,2.5vw)] px-[min(0.75rem,3vw)]"
+					onClick={onSelect}
+				>
+					<Icon aria-hidden />
+					<span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{action}</span>
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 }
 

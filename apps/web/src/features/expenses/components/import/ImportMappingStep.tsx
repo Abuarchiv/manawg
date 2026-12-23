@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, ChevronDown, UserRound } from 'lucide-react';
+import { Ban, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode, Ref } from 'react';
 import { Button } from '@/components/ui/button';
@@ -52,7 +52,7 @@ function MappingRow({
 					: null;
 	const Placeholder = skipped ? Ban : UserRound;
 	return (
-		<li className="relative flex min-h-19 min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl py-2 has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
+		<li className="relative -mx-3 flex min-h-19 min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-3 py-2 has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
 			{member ? (
 				<MemberAvatar name={member.name} size={48} />
 			) : (
@@ -84,14 +84,13 @@ function MappingRow({
 			<span
 				aria-hidden
 				className={cn(
-					'ml-auto flex h-11 max-w-full items-center gap-1 rounded-full bg-secondary pr-3 pl-3.5 text-body font-semibold',
-					invalid && 'ring-2 ring-destructive ring-inset',
+					'ml-auto flex h-11 max-w-full items-center rounded-full px-4 text-body font-semibold',
+					value ? 'bg-secondary' : 'bg-primary text-primary-foreground',
 				)}
 			>
 				<span className="truncate">
 					{member ? member.name : skipped ? t('skip') : t('unassigned')}
 				</span>
-				<ChevronDown className="size-4.5 shrink-0" />
 			</span>
 			<select
 				id={`import-map-${index}`}

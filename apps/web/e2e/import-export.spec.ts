@@ -44,7 +44,7 @@ test.describe('import wizard responsive', () => {
 		for (const name of [
 			'Splitwise CSV',
 			'Splid CSV',
-			'Tricount CSV',
+			'Tricount Tabelle als CSV speichern',
 			'Settle Up CSV',
 			'Screenshot',
 		]) {
@@ -176,13 +176,20 @@ test.describe('import wizard responsive', () => {
 					else expect(rootFontSize).toBeGreaterThanOrEqual(14);
 
 					await page.getByRole('button', { name: /Splitwise CSV/ }).click();
-					await expect(page.getByRole('heading', { name: 'Welche Datei?' })).toBeVisible();
-					await expectActionBounds(page, ['Weiter', 'Zurück'], width);
+					await expect(page.getByRole('heading', { name: 'Datei aus Splitwise' })).toBeVisible();
+					// Without a file there is nothing to continue with: choosing one is the only main action.
+					await expect(page.getByRole('button', { name: 'Weiter', exact: true })).toHaveCount(0);
+					await expectElementReachable(
+						page,
+						page.getByText('Datei auswählen', { exact: true }),
+						width,
+					);
+					await expectActionBounds(page, ['Zurück'], width);
 
 					if (width === 320 && largeText && colorScheme === 'light') {
 						const back = page.getByRole('button', { name: 'Zurück', exact: true });
 						// The way back stands before the question in the page's order.
-						await page.getByRole('heading', { name: 'Welche Datei?' }).focus();
+						await page.getByRole('heading', { name: 'Datei aus Splitwise' }).focus();
 						for (
 							let attempt = 0;
 							attempt < 8 && !(await back.evaluate((el) => el === document.activeElement));

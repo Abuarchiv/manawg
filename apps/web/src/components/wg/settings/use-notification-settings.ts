@@ -48,20 +48,19 @@ export interface NotificationStatus {
 	pushConfigured: boolean;
 }
 
-export type NotificationPreferenceKey =
-	| 'notifyAnnouncements'
-	| 'notifyChores'
-	| 'notifyExpenses'
-	| 'notifyReminders'
-	| 'notifyShopping'
-	| 'notifyInventory'
-	| 'notifyEvents'
-	| 'notifyStatementEmail';
-
 /** `name` picks the label in `settings.notifications.prefs`, `hint` the line in `prefHints`. */
-export const NOTIFICATION_PREFERENCES: ReadonlyArray<{
+export interface NotificationPreference {
 	/** `chatLevel` is a three-way select, every other key a switch. */
-	key: NotificationPreferenceKey | 'chatLevel';
+	key:
+		| 'notifyAnnouncements'
+		| 'notifyChores'
+		| 'notifyExpenses'
+		| 'notifyReminders'
+		| 'notifyShopping'
+		| 'notifyInventory'
+		| 'notifyEvents'
+		| 'notifyStatementEmail'
+		| 'chatLevel';
 	name:
 		| 'announcements'
 		| 'chores'
@@ -75,7 +74,9 @@ export const NOTIFICATION_PREFERENCES: ReadonlyArray<{
 	hint?: 'reminders' | 'inventory' | 'statementEmail';
 	/** Its photo; the pinboard has none and shows a note instead. */
 	thing: Thing | null;
-}> = [
+}
+
+export const NOTIFICATION_PREFERENCES: readonly NotificationPreference[] = [
 	{ key: 'notifyChores', name: 'chores', thing: 'spray' },
 	{ key: 'notifyShopping', name: 'shopping', thing: 'tote' },
 	{ key: 'notifyInventory', name: 'inventory', hint: 'inventory', thing: 'fridge' },

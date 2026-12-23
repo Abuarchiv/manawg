@@ -5,11 +5,11 @@ import { cn } from '@/shared/lib/cn';
 import { IMPORT_STEPS } from './import-wizard-types';
 
 const BACK =
-	'glass pointer-events-auto flex size-[44px] shrink-0 items-center justify-center rounded-full';
+	'glass pointer-events-auto flex h-[44px] shrink-0 items-center justify-center rounded-full';
 
 interface ImportHeaderProps {
 	stepNumber: number;
-	/** One step back; without it the arrow leaves to the expenses. */
+	/** One step back, in a word; without it the arrow leads out to the expenses. */
 	onBack: (() => void) | null;
 	leaveHref: string;
 	/** Decides whether the way out may be taken; cancels the click otherwise. */
@@ -31,22 +31,21 @@ export function ImportHeader({
 	const t = useTranslations('expenses-import');
 	return (
 		<>
-			<div className="pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 -mx-1 -mt-[var(--app-header-height,3.625rem)] flex h-[var(--app-header-height,3.625rem)] items-center gap-[10px] pt-2 pr-[118px] pb-1.5">
+			<div className="@container pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 -mx-1 -mt-[var(--app-header-height,3.625rem)] flex h-[var(--app-header-height,3.625rem)] items-center gap-[10px] pt-2 pr-[118px] pb-1.5">
 				{onBack ? (
 					<button
 						type="button"
-						aria-label={t('actions.back')}
-						className={cn(BACK, 'disabled:opacity-50')}
+						className={cn(BACK, 'px-4 text-sm font-semibold disabled:opacity-50')}
 						disabled={disabled}
 						onClick={onBack}
 					>
-						<ChevronLeft aria-hidden className="size-[24px]" />
+						{t('actions.back')}
 					</button>
 				) : (
 					<Link
 						href={leaveHref}
 						aria-label={t('back')}
-						className={BACK}
+						className={cn(BACK, 'w-[44px]')}
 						aria-disabled={disabled || undefined}
 						tabIndex={disabled ? -1 : undefined}
 						onClick={onLeave}
@@ -56,7 +55,13 @@ export function ImportHeader({
 				)}
 				<h1
 					aria-label={t('title')}
-					className="min-w-0 truncate text-[min(1.75rem,calc((100vw-2rem-172px)/4.3))] leading-tight font-bold"
+					className={cn(
+						'min-w-0 truncate leading-tight font-bold',
+						// Beside the word there is less room; with very large text the word needs all of it.
+						onBack
+							? 'text-[min(1.75rem,calc((100vw-2rem-222px)/3.6))] @max-[10rem]:sr-only'
+							: 'text-[min(1.75rem,calc((100vw-2rem-172px)/4.3))]',
+					)}
 				>
 					{t('shortTitle')}
 				</h1>

@@ -78,7 +78,12 @@ export function MailLinkSheet({
 							)}
 						</div>
 						<DrawerFooter>
-							<Button type="submit" size="lg" disabled={busy}>
+							<Button
+								type="submit"
+								size="lg"
+								className="px-[min(1.5rem,5vw)] hyphens-auto [overflow-wrap:anywhere]"
+								disabled={busy}
+							>
 								{busy && <Spinner aria-hidden />}
 								{submitLabel}
 							</Button>

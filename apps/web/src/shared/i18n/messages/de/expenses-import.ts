@@ -22,13 +22,13 @@ export default {
 		hint: 'Exportiere eure Gruppe dort als Datei. Die Datei wählst du im nächsten Schritt aus.',
 		splitwise: { title: 'Splitwise', hint: 'CSV-Datei' },
 		splid: { title: 'Splid', hint: 'CSV-Datei' },
-		tricount: { title: 'Tricount', hint: 'CSV-Datei, aus der Tabelle gespeichert' },
+		tricount: { title: 'Tricount', hint: 'Tabelle als CSV speichern' },
 		settleup: { title: 'Settle Up', hint: 'CSV-Datei' },
 		screenshot: { title: 'Screenshot', hint: 'Foto oder Bildschirmfoto' },
 	},
 	input: {
 		headingImage: 'Welches Bild?',
-		headingFile: 'Welche Datei?',
+		headingFile: 'Datei aus {source}',
 		screenshot: {
 			ariaLabel: 'Screenshot auswählen',
 			fallback: 'Bild auswählen',
@@ -124,11 +124,10 @@ export default {
 	},
 	undo: {
 		button: 'Import rückgängig machen',
-		short: 'Rückgängig',
 		title: 'Import rückgängig machen?',
 		body: 'Alle Ausgaben aus diesem Import werden entfernt.',
 		confirm: 'Entfernen',
-		buttonAria: 'Import rückgängig machen: {description}',
+		actionsAria: 'Weitere Aktionen: Import {description}',
 		cancel: 'Abbrechen',
 		doneTitle: 'Import rückgängig gemacht',
 		removed:
@@ -161,7 +160,8 @@ export default {
 			'Die Datei ist zu groß. Wähle eine kleinere Datei (CSV bis 5 MB, Bild bis 10 MB).',
 		tooManyRows:
 			'Die Datei hat zu viele Zeilen (max. 2.000). Teile den Export in mehrere Dateien auf.',
-		emptyPayload: 'Keine Ausgaben gefunden. Prüfe die Datei und versuche es erneut.',
+		emptyPayload: 'Keine Ausgaben gefunden. Prüfe den Inhalt und versuche es erneut.',
+		noneFromSource: 'In dieser Datei sind keine Ausgaben aus {source}.',
 		rowsUnreadable:
 			'Keine Zeile der Datei konnte gelesen werden. Prüfe Datum, Betrag und zahlende Person in der Datei.',
 		invalidSkipIndexes: 'Die Auswahl ist veraltet. Öffne die Vorschau erneut.',
