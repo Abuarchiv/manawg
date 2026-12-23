@@ -1,190 +1,162 @@
 'use client';
 
-import { Package, ShoppingBasket, Zap } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from '@/components/ui/empty';
-import { ItemGroup } from '@/components/ui/item';
-import { InventoryFormDrawer } from '@/features/inventory/components/InventoryFormDrawer';
-import { InventoryItemRow } from '@/features/inventory/components/InventoryItemRow';
-import { QuickRestockSheet } from '@/features/inventory/components/QuickRestockSheet';
+import { type ReactNode, useCallback, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { useSettledGroups } from '@/features/inventory/hooks/use-settled-groups';
 import {
 	groupItemsByCategory,
 	INVENTORY_CATEGORIES,
-	type InventoryCategory,
 	type InventoryItemDto,
 	type InventoryMutationItemDto,
-	isBelowThreshold,
 } from '@/features/inventory/inventory';
-import { cn } from '@/shared/lib/cn';
-
-/** How long a row stays in its group after +/- so it does not jump away under the thumb. */
-const REGROUP_DELAY_MS = 1500;
+import { InventoryFormDrawer } from './InventoryFormDrawer';
+import { InventoryItemSheet } from './InventoryItemSheet';
+import { InventoryRow } from './InventoryRow';
+import { InventoryShelfItem } from './InventoryShelfItem';
+import type { ShoppingMarks } from './ListMark';
+import { QuickRestockSheet } from './QuickRestockSheet';
+import { Shelf } from './Shelf';
+import { StarterShelf } from './StarterShelf';
 
 interface InventoryListProps {
 	items: InventoryItemDto[];
 	shareCode: string;
 	memberId: string;
+	marks: ShoppingMarks;
 	onChanged: (item?: InventoryMutationItemDto, deletedId?: string) => void;
 	addOpen: boolean;
 	onAddOpenChange: (open: boolean) => void;
 	highlightedId?: string | null;
 }
 
+/** One loud shelf with what runs out, plain rows by category below it. */
 export function InventoryList({
 	items,
 	shareCode,
 	memberId,
+	marks,
 	onChanged,
 	addOpen,
 	onAddOpenChange: setAddOpen,
 	highlightedId = null,
 }: InventoryListProps) {
-	const t = useTranslations('inventory.list');
-	const tCategories = useTranslations('inventory.categories');
+	const t = useTranslations('inventory');
 	const [quickOpen, setQuickOpen] = useState(false);
+	// Both stay set while their sheet closes.
+	const [selected, setSelected] = useState<InventoryItemDto | null>(null);
+	const [sheetOpen, setSheetOpen] = useState(false);
 	const [editing, setEditing] = useState<InventoryItemDto | null>(null);
-	// Scarce items are collected at the top, the rest stays sorted by category. A known
-	// row's group only changes after a rest period; the quantity stays live.
-	const settledLowRef = useRef(new Map<string, boolean>());
-	const [, setRegroupTick] = useState(0);
-	const settledLow = settledLowRef.current;
-	for (const item of items) {
-		if (!settledLow.has(item.id)) settledLow.set(item.id, isBelowThreshold(item));
-	}
-	useEffect(() => {
-		const timer = window.setTimeout(() => {
-			settledLowRef.current = new Map(items.map((item) => [item.id, isBelowThreshold(item)]));
-			setRegroupTick((tick) => tick + 1);
-		}, REGROUP_DELAY_MS);
-		return () => window.clearTimeout(timer);
-	}, [items]);
-	const isLow = (item: InventoryItemDto): boolean =>
-		settledLow.get(item.id) ?? isBelowThreshold(item);
-	const lowItems = items.filter(isLow);
-	const grouped = groupItemsByCategory(items.filter((item) => !isLow(item)));
-	const isEmpty = items.length === 0;
-	const hasQuickRestockItems = items.some(
-		(item) => isBelowThreshold(item) || item.decrementCount30d > 0,
+	const [editOpen, setEditOpen] = useState(false);
+	const closeSheet = useCallback(() => setSheetOpen(false), []);
+	const live = items.find((item) => item.id === selected?.id);
+	// The usual things stay on offer for this visit, so several can be put up in a row.
+	const [startedEmpty] = useState(items.length === 0);
+
+	const { low, rest } = useSettledGroups(items, sheetOpen || quickOpen || editOpen);
+	const grouped = groupItemsByCategory(rest);
+	const categories = INVENTORY_CATEGORIES.filter((category) => grouped[category].length > 0);
+	const canRestock = low.length > 0 || items.some((item) => item.decrementCount30d > 0);
+	const quickButton = canRestock && (
+		<Button
+			type="button"
+			variant="secondary"
+			className="min-h-11"
+			onClick={() => setQuickOpen(true)}
+		>
+			{t('quick.title')}
+		</Button>
 	);
 
-	const openEdit = useCallback((item: InventoryItemDto): void => {
-		setEditing(item);
-	}, []);
+	const supply = (item: InventoryItemDto) => ({
+		item,
+		shareCode,
+		memberId,
+		marks,
+		onChanged,
+		highlighted: item.id === highlightedId,
+		onOpen: (opened: InventoryItemDto) => {
+			setSelected(opened);
+			setSheetOpen(true);
+		},
+	});
+	// A thing that stands alone gets more room.
+	const box = low.length === 1 ? 132 : 104;
 
 	return (
-		<div className="flex flex-col gap-4">
-			{!isEmpty && hasQuickRestockItems && (
-				<Button
-					type="button"
-					variant="outline"
-					onClick={() => setQuickOpen(true)}
-					className="self-start"
-				>
-					<Zap data-icon="inline-start" aria-hidden />
-					{t('quick')}
-				</Button>
-			)}
-			{isEmpty ? (
-				<Empty>
-					<EmptyHeader>
-						<EmptyMedia variant="icon">
-							<Package aria-hidden />
-						</EmptyMedia>
-						<EmptyTitle>{t('emptyTitle')}</EmptyTitle>
-						<EmptyDescription>{t('emptyDescription')}</EmptyDescription>
-					</EmptyHeader>
-				</Empty>
-			) : (
-				<div className="flex flex-col gap-4">
-					{lowItems.length > 0 && (
-						<section aria-labelledby="inventory-low" className="flex flex-col gap-2">
-							<h2 id="inventory-low" className="text-sm font-medium text-muted-foreground">
-								{t('low', { count: lowItems.length })}
-							</h2>
-							<Card className="py-0">
-								<CardContent className="p-0">
-									<ItemGroup className="gap-0 divide-y divide-border">
-										{lowItems.map((item) => (
-											<InventoryItemRow
-												key={item.id}
-												item={item}
-												highlighted={item.id === highlightedId}
-												shareCode={shareCode}
-												memberId={memberId}
-												onChanged={onChanged}
-												onEdit={openEdit}
-											/>
-										))}
-									</ItemGroup>
-								</CardContent>
-							</Card>
-							<Link
-								href={`/wg/${encodeURIComponent(shareCode)}/shopping`}
-								className={cn(buttonVariants({ variant: 'outline' }), 'self-start')}
-							>
-								<ShoppingBasket data-icon="inline-start" aria-hidden />
-								{t('openShopping')}
-							</Link>
-						</section>
-					)}
-					{INVENTORY_CATEGORIES.filter(
-						(category): category is InventoryCategory => grouped[category].length > 0,
-					).map((category) => (
-						<section
-							key={category}
-							aria-labelledby={`inventory-${category}`}
-							className="flex flex-col gap-2"
-						>
-							<h2
-								id={`inventory-${category}`}
-								className="text-sm font-medium text-muted-foreground"
-							>
-								{t('group', { category: tCategories(category), count: grouped[category].length })}
-							</h2>
-							<Card className="py-0">
-								<CardContent className="p-0">
-									<ItemGroup className="gap-0 divide-y divide-border">
-										{grouped[category].map((item) => (
-											<InventoryItemRow
-												key={item.id}
-												item={item}
-												highlighted={item.id === highlightedId}
-												shareCode={shareCode}
-												memberId={memberId}
-												onChanged={onChanged}
-												onEdit={openEdit}
-											/>
-										))}
-									</ItemGroup>
-								</CardContent>
-							</Card>
-						</section>
-					))}
-				</div>
-			)}
+		<>
+			<div className="flex flex-col gap-7">
+				{(startedEmpty || items.length === 0) && (
+					<StarterShelf
+						items={items}
+						shareCode={shareCode}
+						memberId={memberId}
+						onAdded={onChanged}
+					/>
+				)}
+				{low.length > 0 && (
+					<section aria-labelledby="inventory-low" className="flex flex-col gap-3">
+						<SectionBar id="inventory-low" title={t('list.low')} action={quickButton} />
+						<Shelf box={box}>
+							{low.map((item) => (
+								<InventoryShelfItem key={item.id} {...supply(item)} box={box} />
+							))}
+						</Shelf>
+					</section>
+				)}
+				{categories.map((category, index) => (
+					<section
+						key={category}
+						aria-labelledby={`inventory-${category}`}
+						className="flex flex-col gap-1.5"
+					>
+						<SectionBar
+							id={`inventory-${category}`}
+							title={t(`categories.${category}`)}
+							action={index === 0 && low.length === 0 && quickButton}
+						/>
+						<ul className="-mx-5 flex flex-col">
+							{grouped[category].map((item) => (
+								<InventoryRow
+									key={item.id}
+									{...supply(item)}
+									onEdit={(edited) => {
+										setEditing(edited);
+										setEditOpen(true);
+									}}
+								/>
+							))}
+						</ul>
+					</section>
+				))}
+			</div>
 
-			<InventoryFormDrawer
-				open={addOpen || editing !== null}
+			<InventoryItemSheet
+				item={live ?? selected}
+				open={sheetOpen}
+				gone={!live}
+				items={items}
 				shareCode={shareCode}
 				memberId={memberId}
-				mode={editing ? 'edit' : 'create'}
-				initial={editing}
+				marks={marks}
+				onClose={closeSheet}
+				onChanged={onChanged}
+			/>
+			<InventoryFormDrawer
+				open={addOpen}
+				shareCode={shareCode}
+				memberId={memberId}
 				items={items}
-				onItemRefreshed={setEditing}
-				onClose={() => {
-					setAddOpen(false);
-					setEditing(null);
-				}}
+				onClose={() => setAddOpen(false)}
+				onSaved={onChanged}
+			/>
+			<InventoryFormDrawer
+				open={editOpen}
+				initial={editing}
+				shareCode={shareCode}
+				memberId={memberId}
+				items={items}
+				onClose={() => setEditOpen(false)}
 				onSaved={onChanged}
 			/>
 			<QuickRestockSheet
@@ -195,6 +167,15 @@ export function InventoryList({
 				onClose={() => setQuickOpen(false)}
 				onChanged={onChanged}
 			/>
+		</>
+	);
+}
+
+function SectionBar({ id, title, action }: { id: string; title: string; action: ReactNode }) {
+	return (
+		<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+			<h2 id={id}>{title}</h2>
+			{action}
 		</div>
 	);
 }

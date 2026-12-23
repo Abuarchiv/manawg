@@ -14,15 +14,10 @@ import {
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
+import { SheetBar } from '@/components/wg/SheetBar';
 import { mutationError } from '@/core/http/error-codes';
 import {
 	type PendingIdempotentRequest,
@@ -31,12 +26,12 @@ import {
 } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
 import {
-	INVENTORY_CATEGORIES,
+	coerceCategory,
 	INVENTORY_UNITS,
-	type InventoryCategory,
 	type InventoryItemDto,
 	type InventoryMutationItemDto,
 	type InventoryUnit,
+	NEW_STOCK,
 	normalizeForMatch,
 	parseQuantityText,
 	quantityInputText,
@@ -44,61 +39,60 @@ import {
 import { useQuantityText } from '@/features/inventory/use-quantity-text';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
-import { InventoryFormFields } from './InventoryFormFields';
+import { type InventoryDraft, InventoryFormFields } from './InventoryFormFields';
 
 interface InventoryFormDrawerProps {
 	open: boolean;
 	shareCode: string;
 	memberId: string;
-	mode: 'create' | 'edit';
-	initial?: {
-		id: string;
-		name: string;
-		quantity: number;
-		unit: string;
-		threshold: number;
-		category: string;
-		updatedAt: string;
-	} | null;
+	/** The item to edit; without one the form creates a new item. */
+	initial?: InventoryEditorItem | null;
 	/** Existing items, for the duplicate-name hint (the server enforces it too). */
 	items: InventoryItemDto[];
 	onClose: () => void;
 	onSaved: (item?: InventoryMutationItemDto, deletedId?: string) => void;
-	onItemRefreshed: (item: InventoryItemDto) => void;
 }
 
-type InventoryEditorItem = NonNullable<InventoryFormDrawerProps['initial']>;
+type InventoryEditorItem = Pick<
+	InventoryItemDto,
+	'id' | 'name' | 'quantity' | 'unit' | 'threshold' | 'category' | 'updatedAt'
+>;
 
 const SAVE_SUBJECT: Message = { key: 'inventory.save.subject' };
 const SAVE_FALLBACK: Message = { key: 'inventory.save.fallback' };
 
-const DEFAULT_UNIT: InventoryUnit = 'piece';
-const DEFAULT_CATEGORY: InventoryCategory = 'other';
-
-function coerceUnit(unit: string | undefined): InventoryUnit {
-	if (unit && (INVENTORY_UNITS as readonly string[]).includes(unit)) {
-		return unit as InventoryUnit;
-	}
-	return DEFAULT_UNIT;
+function coerceUnit(value: string | undefined): InventoryUnit {
+	return INVENTORY_UNITS.find((unit) => unit === value) ?? 'piece';
 }
 
-function coerceCategory(category: string | undefined): InventoryCategory {
-	if (category && (INVENTORY_CATEGORIES as readonly string[]).includes(category)) {
-		return category as InventoryCategory;
-	}
-	return DEFAULT_CATEGORY;
+/** The form's texts for a stored item or an empty new one. */
+function toDraft(from: InventoryEditorItem | null, locale: Locale): InventoryDraft {
+	const stored = from ?? NEW_STOCK;
+	return {
+		name: from?.name ?? '',
+		quantityText: quantityInputText(stored.quantity, locale),
+		thresholdText: quantityInputText(stored.threshold, locale),
+		unit: coerceUnit(from?.unit),
+		category: coerceCategory(from?.category),
+	};
 }
+
+const toValues = (draft: InventoryDraft) => ({
+	name: draft.name.trim(),
+	quantity: parseQuantityText(draft.quantityText),
+	unit: draft.unit,
+	threshold: parseQuantityText(draft.thresholdText),
+	category: draft.category,
+});
 
 export function InventoryFormDrawer({
 	open,
 	shareCode,
 	memberId,
-	mode,
-	initial,
+	initial = null,
 	items,
 	onClose,
 	onSaved,
-	onItemRefreshed,
 }: InventoryFormDrawerProps) {
 	const t = useTranslations('inventory.form');
 	const render = useMessage();
@@ -106,12 +100,9 @@ export function InventoryFormDrawer({
 	const locale = useLocale() as Locale;
 	const toast = useToast();
 	const encodedShareCode = encodeURIComponent(shareCode);
-	const [name, setName] = useState('');
-	const [quantityText, setQuantityText] = useState('0');
-	const [unit, setUnit] = useState<InventoryUnit>(DEFAULT_UNIT);
-	const [thresholdText, setThresholdText] = useState('1');
-	const [category, setCategory] = useState<InventoryCategory>(DEFAULT_CATEGORY);
-	const [baseline, setBaseline] = useState<InventoryEditorItem | null>(initial ?? null);
+	const [draft, setDraft] = useState(() => toDraft(null, locale));
+	/** The state the edit started from; a version conflict replaces it with the server's. */
+	const [baseline, setBaseline] = useState<InventoryEditorItem | null>(null);
 	const [saving, setSaving] = useState(false);
 	const [conflictNeedsReload, setConflictNeedsReload] = useState(false);
 	const [discardOpen, setDiscardOpen] = useState(false);
@@ -119,23 +110,18 @@ export function InventoryFormDrawer({
 	const [serverError, setServerError] = useState<Message | null>(null);
 	const alertRef = useRef<HTMLDivElement>(null);
 	const createRequestRef = useRef<PendingIdempotentRequest | null>(null);
-	const quantity = parseQuantityText(quantityText);
-	const threshold = parseQuantityText(thresholdText);
-	const initialRef = useRef(initial);
+	const isEdit = initial !== null;
+	const startRef = useRef(initial);
 
 	useEffect(() => {
-		initialRef.current = initial;
+		startRef.current = initial;
 	}, [initial]);
 
 	useEffect(() => {
 		if (!open) return;
-		const current = initialRef.current ?? null;
-		setBaseline(current);
-		setName(current?.name ?? '');
-		setQuantityText(quantityInputText(current?.quantity ?? 0, locale));
-		setUnit(coerceUnit(current?.unit));
-		setThresholdText(quantityInputText(current?.threshold ?? 1, locale));
-		setCategory(coerceCategory(current?.category));
+		const start = startRef.current;
+		setBaseline(start);
+		setDraft(toDraft(start, locale));
 		setConflictNeedsReload(false);
 		setNameError(null);
 		setServerError(null);
@@ -148,30 +134,24 @@ export function InventoryFormDrawer({
 
 	function requestClose(): void {
 		if (saving) return;
-		const current = baseline ?? initial;
-		const dirty =
-			name !== (current?.name ?? '') ||
-			quantity !== (current?.quantity ?? 0) ||
-			unit !== coerceUnit(current?.unit) ||
-			threshold !== (current?.threshold ?? 1) ||
-			category !== coerceCategory(current?.category);
-		if (dirty) setDiscardOpen(true);
+		const start = toValues(toDraft(baseline ?? initial, locale));
+		if (JSON.stringify(toValues(draft)) !== JSON.stringify(start)) setDiscardOpen(true);
 		else onClose();
 	}
 
 	async function save(): Promise<void> {
 		if (saving) return;
-		const trimmedName = name.trim();
-		if (trimmedName.length === 0) {
+		const { name, quantity, unit, threshold, category } = toValues(draft);
+		if (name.length === 0) {
 			setNameError({ key: 'inventory.save.nameRequired' });
 			setServerError(null);
 			return;
 		}
 		const current = baseline ?? initial;
 		// An edit that keeps its own name is never flagged, so old duplicates stay editable.
-		const key = normalizeForMatch(trimmedName);
+		const key = normalizeForMatch(name);
 		const duplicate =
-			(mode === 'create' || key !== normalizeForMatch(current?.name ?? '')) &&
+			(!isEdit || key !== normalizeForMatch(current?.name ?? '')) &&
 			items.find((other) => other.id !== current?.id && normalizeForMatch(other.name) === key);
 		if (duplicate) {
 			setNameError({
@@ -187,10 +167,10 @@ export function InventoryFormDrawer({
 		// An edit sends only the fields that changed, so it never resets one a housemate saved
 		// meanwhile. A name/threshold-only edit must not carry the version check either: it
 		// would 409 whenever a housemate tapped +/- since the form was opened.
-		const edited = mode === 'edit' ? current : null;
+		const edited = isEdit ? current : null;
 		const quantityChanged = !edited || quantity !== edited.quantity;
 		const body = {
-			...(!edited || trimmedName !== edited.name ? { name: trimmedName } : {}),
+			...(!edited || name !== edited.name ? { name } : {}),
 			...(!edited || unit !== coerceUnit(edited.unit) ? { unit } : {}),
 			...(!edited || threshold !== edited.threshold ? { threshold } : {}),
 			...(!edited || category !== coerceCategory(edited.category) ? { category } : {}),
@@ -207,16 +187,17 @@ export function InventoryFormDrawer({
 		setNameError(null);
 		setServerError(null);
 		const fingerprint = JSON.stringify(body);
-		const idempotencyKey =
-			mode === 'create' ? resolveIdempotencyKey(createRequestRef.current, fingerprint) : null;
-		if (mode === 'create' && !idempotencyKey) {
+		const idempotencyKey = isEdit
+			? null
+			: resolveIdempotencyKey(createRequestRef.current, fingerprint);
+		if (!isEdit && !idempotencyKey) {
 			setSaving(false);
 			setServerError({ key: 'inventory.save.keyUnavailable' });
 			return;
 		}
 		if (idempotencyKey) createRequestRef.current = { fingerprint, key: idempotencyKey };
 		const res =
-			mode === 'edit' && current
+			isEdit && current
 				? await apiFetch<{ item: InventoryMutationItemDto }>(
 						`/api/wg/${encodedShareCode}/inventory/${encodeURIComponent(current.id)}`,
 						{ method: 'PATCH', memberId, body: JSON.stringify(body) },
@@ -232,22 +213,20 @@ export function InventoryFormDrawer({
 					);
 		if (res.ok) {
 			setSaving(false);
-			if (mode === 'create') createRequestRef.current = null;
+			if (!isEdit) createRequestRef.current = null;
 			onSaved(res.data.item);
-			toast.success(
-				render({ key: mode === 'edit' ? 'inventory.save.updated' : 'inventory.save.saved' }),
-			);
+			toast.success(render({ key: isEdit ? 'inventory.save.updated' : 'inventory.save.saved' }));
 			onClose();
-		} else if (mode === 'edit' && current && res.status === 404 && res.error === 'item_not_found') {
+		} else if (isEdit && current && res.status === 404 && res.error === 'item_not_found') {
 			setSaving(false);
 			onSaved(undefined, current.id);
 			setConflictNeedsReload(true);
 			setServerError({ key: 'inventory.save.removedMeanwhile' });
 		} else if (res.error === 'inventory_item_duplicate') {
 			setSaving(false);
-			if (mode === 'create') createRequestRef.current = null;
+			if (!isEdit) createRequestRef.current = null;
 			setNameError({ key: 'inventory.save.existsServer' });
-		} else if (mode === 'edit' && current && res.error === 'version_conflict') {
+		} else if (isEdit && current && res.error === 'version_conflict') {
 			const refreshed = await apiFetch<{ items: InventoryItemDto[] }>(
 				`/api/wg/${encodedShareCode}/inventory`,
 				{ memberId },
@@ -264,30 +243,25 @@ export function InventoryFormDrawer({
 			}
 			onSaved(latest);
 			setBaseline(latest);
-			// Keep what the user typed; only untouched fields follow the server state.
-			if (trimmedName === current.name) setName(latest.name);
-			setQuantityText(quantityInputText(latest.quantity, locale));
-			if (unit === coerceUnit(current.unit)) setUnit(coerceUnit(latest.unit));
-			if (threshold === current.threshold)
-				setThresholdText(quantityInputText(latest.threshold, locale));
-			if (category === coerceCategory(current.category)) {
-				setCategory(coerceCategory(latest.category));
-			}
+			// Keep what the user typed; only the quantity and untouched fields follow the server state.
+			const before = toDraft(current, locale);
+			const after = toDraft(latest, locale);
+			setDraft((typed) => ({
+				name: name === current.name ? after.name : typed.name,
+				quantityText: after.quantityText,
+				unit: typed.unit === before.unit ? after.unit : typed.unit,
+				thresholdText: threshold === current.threshold ? after.thresholdText : typed.thresholdText,
+				category: typed.category === before.category ? after.category : typed.category,
+			}));
 			setConflictNeedsReload(false);
-			onItemRefreshed(latest);
 			setServerError({ key: 'inventory.save.changedMeanwhile' });
-		} else if (
-			mode === 'create' &&
-			res.status > 0 &&
-			res.status < 500 &&
-			res.error !== 'name_invalid'
-		) {
+		} else if (!isEdit && res.status > 0 && res.status < 500 && res.error !== 'name_invalid') {
 			setSaving(false);
 			if (shouldReleaseIdempotencyKey(res.status, res.error)) createRequestRef.current = null;
 			setServerError(mutationError(SAVE_SUBJECT, res.error, {}, SAVE_FALLBACK));
 		} else if (res.error === 'name_invalid') {
 			setSaving(false);
-			if (mode === 'create') createRequestRef.current = null;
+			if (!isEdit) createRequestRef.current = null;
 			setNameError({ key: 'inventory.save.nameInvalid' });
 		} else {
 			setSaving(false);
@@ -303,42 +277,33 @@ export function InventoryFormDrawer({
 					if (!next) requestClose();
 				}}
 			>
-				<DrawerContent className="mx-auto w-full max-w-md">
-					<DrawerHeader>
-						<DrawerTitle>{mode === 'edit' ? t('titleEdit') : t('titleNew')}</DrawerTitle>
-					</DrawerHeader>
-
+				<DrawerContent>
+					<SheetBar title={isEdit ? t('titleEdit') : t('titleNew')} />
 					<form
+						// The field's own message is translated and stays on screen.
+						noValidate
 						onSubmit={(event) => {
 							event.preventDefault();
 							void save();
 						}}
 						className="flex min-h-0 flex-col"
 					>
-						<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
+						<div className="flex min-h-0 flex-col overflow-y-auto px-5 pb-5">
 							<InventoryFormFields
-								mode={mode}
-								name={name}
-								quantityText={quantityText}
-								thresholdText={thresholdText}
-								unit={unit}
-								category={category}
-								quantity={quantity}
-								threshold={threshold}
+								draft={draft}
+								quantity={parseQuantityText(draft.quantityText)}
+								threshold={parseQuantityText(draft.thresholdText)}
+								isNew={!isEdit}
 								nameError={nameError}
 								disabled={saving || conflictNeedsReload}
-								onNameChange={(value) => {
-									setName(value);
-									if (nameError) setNameError(null);
+								onChange={(patch) => {
+									setDraft((current) => ({ ...current, ...patch }));
+									if (patch.name !== undefined) setNameError(null);
 								}}
-								onQuantityTextChange={setQuantityText}
-								onThresholdTextChange={setThresholdText}
-								onUnitChange={setUnit}
-								onCategoryChange={setCategory}
 							/>
 						</div>
 						{serverError && (
-							<div className="shrink-0 px-4 pb-3">
+							<div className="shrink-0 px-5 pb-3">
 								<Alert
 									ref={alertRef}
 									id="inventory-save-error"
@@ -350,13 +315,15 @@ export function InventoryFormDrawer({
 								</Alert>
 							</div>
 						)}
-						<DrawerFooter className="border-t pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-							<Button type="submit" disabled={saving || conflictNeedsReload} aria-busy={saving}>
+						<DrawerFooter className="pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+							<Button
+								type="submit"
+								size="lg"
+								disabled={saving || conflictNeedsReload}
+								aria-busy={saving}
+							>
 								{saving && <Spinner aria-hidden />}
 								{saving ? t('saving') : t('save')}
-							</Button>
-							<Button type="button" variant="outline" onClick={requestClose}>
-								{t('cancel')}
 							</Button>
 						</DrawerFooter>
 					</form>

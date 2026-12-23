@@ -71,6 +71,31 @@ export function restockAmount(item: InventoryItemForThresholdCheck): number {
 	return clampQuantity(isBelowThreshold(item) ? item.threshold - item.quantity + 1 : 1);
 }
 
+/** What someone starts with who puts a new thing on the shelf: enough, and noticed before it is gone. */
+export const NEW_STOCK = { quantity: 2, threshold: 1 } as const;
+
+/** More photos than this per item stop reading as single things. */
+const SHELF_PHOTOS_MAX = 5;
+
+/** Share of the way back above the minimum that is still there. */
+const fillLevel = (item: InventoryItemDto) => item.quantity / (item.threshold + 1);
+
+/** The emptiest first. */
+export const byUrgency = (a: InventoryItemDto, b: InventoryItemDto) => fillLevel(a) - fillLevel(b);
+
+/**
+ * How an item stands on the shelf: one photo per unit, 1 = there, 0 = missing, in between = partly
+ * used up. A scarce item also gets the places that have to be filled to stop being scarce. With too
+ * many places one photo stands for all of them and the number beside it says how many.
+ */
+export function shelfFills(item: InventoryItemForThresholdCheck): number[] {
+	const places = Math.ceil(item.quantity + (isBelowThreshold(item) ? restockAmount(item) : 0));
+	if (places > SHELF_PHOTOS_MAX) return [1];
+	return Array.from({ length: places }, (_, index) =>
+		Math.min(1, Math.max(0, roundQuantity(item.quantity - index))),
+	);
+}
+
 /** Scarce items whose name matches something just bought: the stock was not raised by the purchase. */
 export function boughtRestockMatches<T extends InventoryItemForThresholdCheck & { name: string }>(
 	items: T[],
@@ -124,8 +149,9 @@ export function roundQuantity(value: number): number {
 	return Math.round(value * 100) / 100;
 }
 
-function isValidCategory(value: string): value is InventoryCategory {
-	return (INVENTORY_CATEGORIES as readonly string[]).includes(value);
+/** Unknown stored values land under "other". */
+export function coerceCategory(value: string | undefined): InventoryCategory {
+	return INVENTORY_CATEGORIES.find((category) => category === value) ?? 'other';
 }
 
 export function groupItemsByCategory<T extends { category: string }>(
@@ -138,8 +164,7 @@ export function groupItemsByCategory<T extends { category: string }>(
 		other: [],
 	};
 	for (const item of items) {
-		const category = isValidCategory(item.category) ? item.category : 'other';
-		groups[category].push(item);
+		groups[coerceCategory(item.category)].push(item);
 	}
 	return groups;
 }
