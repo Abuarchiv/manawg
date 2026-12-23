@@ -25,10 +25,8 @@ export function ThumbAction({ children, bar = false }: { children: ReactNode; ba
 		// Toasts read --thumb-action-space so they stack above this bar instead of covering it.
 		const syncHeight = () => {
 			// The round button shares the row with the tab bar, so it takes no height of its own.
-			if (getComputedStyle(action).getPropertyValue('--in-tab-row').trim() === '1') {
-				root.style.removeProperty('--thumb-action-space');
+			if (!bar) {
 				root.style.scrollPaddingBottom = 'calc(var(--app-nav-height, 5rem) + 0.5rem)';
-				if (spacerRef.current) spacerRef.current.style.height = '0px';
 				return;
 			}
 			const height = action.getBoundingClientRect().height;
@@ -42,8 +40,6 @@ export function ThumbAction({ children, bar = false }: { children: ReactNode; ba
 		syncHeight();
 		const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(syncHeight);
 		observer?.observe(action);
-		// A resize can move the round button above the capsule without changing its own size.
-		window.addEventListener('resize', syncHeight);
 
 		// WebKit sometimes stops a smooth focus scroll part way when a layout change lands during
 		// it, leaving the focused element under this bar. Once scrolling has been quiet for a moment,
@@ -76,15 +72,14 @@ export function ThumbAction({ children, bar = false }: { children: ReactNode; ba
 			document.removeEventListener('focusout', onFocusOut);
 			window.removeEventListener('scroll', settle);
 			observer?.disconnect();
-			window.removeEventListener('resize', syncHeight);
 			root.style.removeProperty('--thumb-action-space');
 			root.style.removeProperty('scroll-padding-bottom');
 		};
-	}, []);
+	}, [bar]);
 
 	return (
 		<>
-			<div ref={spacerRef} aria-hidden className={cn('shrink-0', bar && 'h-14')} />
+			{bar && <div ref={spacerRef} aria-hidden className="h-14 shrink-0" />}
 			<div
 				ref={actionRef}
 				data-page-primary-action={bar ? 'bar' : 'round'}
@@ -92,7 +87,7 @@ export function ThumbAction({ children, bar = false }: { children: ReactNode; ba
 					'pointer-events-none fixed inset-x-0 z-40 mx-auto w-full max-w-[var(--app-nav-width)] [&>*]:pointer-events-auto',
 					bar
 						? 'bottom-[calc(var(--app-nav-height,5rem)+0.25rem)] px-4'
-						: ['thumb-round flex justify-end px-3', keyboardOpen && 'invisible'],
+						: ['thumb-round flex justify-end', keyboardOpen && 'invisible'],
 				)}
 			>
 				{children}

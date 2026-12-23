@@ -1,3 +1,4 @@
+import { ShoppingBasket } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, type Thing, thingTone, thingUrl } from '@/shared/things';
@@ -30,19 +31,16 @@ export function ThingPhoto({
 	);
 }
 
-/**
- * Leading picture of a list row: the thing on a quiet ground. Without a matching photo the first
- * letter of `name` stands in.
- */
+/** Leading picture of a list row: the thing on a quiet ground, a basket without a matching photo. */
 export function ThingTile({
 	thing,
-	name,
 	size = 52,
 	tinted = false,
 	className,
 }: {
 	thing: Thing | undefined;
-	name: string;
+	/** ponytail: unused, goes with the last caller that still passes it. */
+	name?: string;
 	size?: number;
 	/** Ground in the tone of the thing instead of grey. */
 	tinted?: boolean;
@@ -65,9 +63,11 @@ export function ThingTile({
 			{thing ? (
 				<ThingPhoto thing={thing} box={size * 0.84} />
 			) : (
-				<span className="font-bold text-muted-foreground" style={{ fontSize: size * 0.4 }}>
-					{name.trim().charAt(0).toLocaleUpperCase()}
-				</span>
+				<ShoppingBasket
+					className="text-muted-foreground"
+					style={{ width: size * 0.45, height: size * 0.45 }}
+					strokeWidth={1.6}
+				/>
 			)}
 		</span>
 	);

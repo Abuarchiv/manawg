@@ -98,7 +98,7 @@ export function SwipeRow({
 		return (
 			<div
 				className={cn(
-					'absolute inset-0 hidden items-center px-5 transition-colors duration-150',
+					'absolute inset-0 hidden items-center px-2 transition-colors duration-150',
 					side === 'right'
 						? 'bg-gold text-on-yellow group-data-[side=right]/swipe:flex group-data-armed/swipe:bg-yellow dark:text-foreground dark:group-data-armed/swipe:text-on-yellow'
 						: 'justify-end bg-secondary group-data-[side=left]/swipe:flex group-data-armed/swipe:bg-[#17181a] group-data-armed/swipe:text-white dark:group-data-armed/swipe:bg-white dark:group-data-armed/swipe:text-[#17181a]',
@@ -106,7 +106,7 @@ export function SwipeRow({
 			>
 				<span
 					className={cn(
-						'flex max-w-20 flex-col items-center gap-0.5 text-center text-xs leading-tight font-semibold hyphens-auto transition-transform duration-200 ease-[cubic-bezier(0.25,1.6,0.5,1)] group-data-armed/swipe:scale-110',
+						'flex w-16 flex-col items-center gap-0.5 text-center text-xs leading-tight font-semibold hyphens-manual transition-transform duration-200 ease-[cubic-bezier(0.25,1.6,0.5,1)] group-data-armed/swipe:scale-110',
 						side === 'right' ? 'origin-left' : 'origin-right',
 					)}
 				>

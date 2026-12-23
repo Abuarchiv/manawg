@@ -44,6 +44,8 @@ function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdr
 	return (
 		<AlertDialogPrimitive.Backdrop
 			data-slot="alert-dialog-overlay"
+			// Also inside a sheet, which would otherwise stay as bright as the dialog on it.
+			forceRender
 			className={cn(
 				'fixed inset-0 isolate z-50 bg-black/35 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
 				className,

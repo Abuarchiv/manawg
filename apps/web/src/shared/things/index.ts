@@ -25,6 +25,7 @@ const CHORES: readonly Rule[] = [
 	['yellowbin', /gelbe[nr]? (tonne|sack)|plastik|plastic|recycling|reciclaje|plastico/],
 	['bluebin', /papier|blaue tonne|\bpaper|\bpapel/],
 	['greenbin', /\bbio|kompost|compost|\borganic/],
+	['sofa', /sperrmull|bulky waste/],
 	['trashbag', /mull|abfall|\btonnen?\b|trash|garbage|rubbish|\bbins?\b|basura/],
 	['box', /karton|pappe|cardboard|carton/],
 	['crate', /pfand|leergut|altglas|flasche|bottle|vidrio|botella|envase/],
@@ -152,7 +153,7 @@ const GROCERIES: readonly Rule[] = [
 	['meat', /fleisch|steak|\bhack|\bmeat\b|\bbeef\b|\bmince|\bcarne/],
 	['honey', /honig|honey|\bmiel\b/],
 	['jam', /marmelade|konfiture|\bjam\b|mermelada/],
-	['cookies', /keks|cookie|biscuit|galleta/],
+	['cookies', /keks|platzchen|cookie|biscuit|galleta/],
 	[
 		'nuts',
 		/\bnusse\b|nussmischung|mandeln|cashew|walnuss|erdnusse|\bnuts?\b|almond|nuez|nueces|cacahuete/,
@@ -203,7 +204,10 @@ const EXPENSES: readonly Rule[] = [
 	['gamepad', /playstation|xbox|nintendo|\bswitch\b|videospiel|video game|videojuego/],
 	['dice', /\bspiel|brettspiel|\bgames?\b|\bjuego/],
 	['gift', /geschenk|geburtstag|\bgift|birthday|regalo|cumple/],
-	['disco', /party|konzert|concert|\bclub\b|silvester|festival|fiesta/],
+	[
+		'disco',
+		/party|einweihung|\bfeier|housewarming|konzert|concert|\bclub\b|silvester|festival|fiesta/,
+	],
 	['beer', /getranke|kneipe|\bpub\b|\bdrinks\b|bebidas/],
 	['bowling', /bowling|kegeln|bolos/],
 	['burger', /burger|mcdonald/],
@@ -238,7 +242,7 @@ const EXPENSES: readonly Rule[] = [
 	['travelbag', /reise|urlaub|\btrip\b|travel|holiday|\bviaje|vacacion/],
 	['box', /paket|versand|\bpost\b|porto|parcel|amazon|umzug|shipping|mudanza|envio/],
 	['pan', /pfanne|\btopf|kuche|kitchen|cocina/],
-	['netbag', /wochenmarkt|farmers|\bbio/],
+	['netbag', /wochenmarkt|farmers|\bbio(?!mull|tonne|abfall)/],
 	[
 		'tote',
 		/einkauf|supermarkt|lebensmittel|\brewe\b|edeka|\blidl\b|\baldi\b|penny|\bnetto\b|kaufland|grocer|supermarket|tesco|sainsbury|walmart|mercadona|carrefour|\bsuper(mercado)?\b|\bcompra/,
@@ -263,7 +267,10 @@ const EVENTS: readonly Rule[] = [
 	['box', /einzug|auszug|\bmov(e|ing)\b/],
 	['dice', /spiel|\bgames?\b|\bjuego/],
 	['radiator', /heizung|heating|calefaccion/],
-	['wrench', /schornstein|ableser|hausmeister|techniker|wartung|chimney|caretaker|technician/],
+	[
+		'wrench',
+		/schornstein|zahler|ableser|meter read|\bcontador|hausmeister|techniker|wartung|chimney|caretaker|technician/,
+	],
 	['coffeecup', /kaffee|coffee|\bcafe\b|plenum|meeting|besprechung|treffen|reunion|\bjunta\b/],
 	['travelbag', /\bbesuch|\bvisit|\bvisita|eltern|parents|padres/],
 ];

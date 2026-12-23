@@ -41,7 +41,7 @@ export function AppBottomNav({ label, children }: { label: string; children: Rea
 			aria-label={label}
 			data-app-chrome
 			className={cn(
-				'scroll-edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full min-w-0 max-w-[var(--app-nav-width)] px-3',
+				'scroll-edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full min-w-0 max-w-[var(--app-nav-width)] px-(--tab-row-inset)',
 				keyboardOpen
 					? 'invisible h-0 overflow-hidden pb-0'
 					: 'pt-2 pb-[max(0.75rem,calc(var(--safe-area-bottom,0px)-0.375rem))]',
@@ -53,7 +53,7 @@ export function AppBottomNav({ label, children }: { label: string; children: Rea
 				aria-hidden
 				className="pointer-events-none fixed inset-x-0 bottom-0 z-1 h-1.5 bg-background"
 			/>
-			<div className="tab-capsule glass pointer-events-auto rounded-full p-1">
+			<div className="tab-capsule glass pointer-events-auto rounded-full p-[4px]">
 				<ul className="tab-list relative grid auto-cols-fr grid-flow-col">{children}</ul>
 			</div>
 		</nav>

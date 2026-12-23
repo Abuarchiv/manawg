@@ -348,14 +348,19 @@ textarea,
 	--tab: 4;
 }
 
-/* The page's main action: a round button in the same row as the tab capsule. */
+/* The page's main action: a round button in the same row as the tab capsule, as high as the
+   capsule. The row follows the width, so it also holds on small phones and with large text. */
+:root {
+	--tab-row: min(3.625rem, 17vw);
+	--tab-row-inset: min(0.75rem, 3.1vw);
+}
 .thumb-round {
-	--in-tab-row: 1;
 	bottom: max(0.75rem, calc(var(--safe-area-bottom, 0px) - 0.375rem));
+	padding-inline: var(--tab-row-inset);
 }
 .thumb-round > button {
-	width: 3.625rem;
-	height: 3.625rem;
+	width: var(--tab-row);
+	height: var(--tab-row);
 	min-height: 0;
 	padding: 0;
 	gap: 0;
@@ -365,23 +370,13 @@ textarea,
 	box-shadow: var(--float-shadow);
 }
 .thumb-round > button svg {
-	width: 1.625rem;
-	height: 1.625rem;
+	width: 45%;
+	height: 45%;
 	margin: 0;
 	stroke-width: 2.2;
 }
 html:has([data-page-primary-action="round"]) .tab-capsule {
-	margin-right: 4.125rem;
-}
-/* Too narrow for both (small phones, large text): the button moves above the capsule. */
-@media (max-width: 22.4rem) {
-	.thumb-round {
-		--in-tab-row: 0;
-		bottom: calc(var(--app-nav-height, 5rem) + 0.25rem);
-	}
-	html:has([data-page-primary-action="round"]) .tab-capsule {
-		margin-right: 0;
-	}
+	margin-right: calc(var(--tab-row) + min(0.5rem, 2vw));
 }
 
 /* Header: sticks to the top; its buttons float over the page, the large title shrinks into the

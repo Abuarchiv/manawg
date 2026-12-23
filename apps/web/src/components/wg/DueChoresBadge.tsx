@@ -14,7 +14,7 @@ export function DueChoresBadge() {
 		<>
 			<span
 				aria-hidden
-				className="absolute top-0.5 left-1/2 ml-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-yellow px-1 text-[0.6875rem] leading-none font-bold text-on-yellow motion-safe:animate-in motion-safe:zoom-in-50"
+				className="absolute top-0.5 left-1/2 ml-1 flex h-[min(1.125rem,22px)] min-w-[min(1.125rem,22px)] items-center justify-center rounded-full bg-yellow px-1 text-[length:min(0.6875rem,13px)] leading-none font-bold text-on-yellow motion-safe:animate-in motion-safe:zoom-in-50"
 			>
 				{chores.count > 9 ? '9+' : chores.count}
 			</span>
