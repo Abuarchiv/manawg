@@ -165,7 +165,8 @@ function OpenRow({
 			<div
 				className={cn(
 					'relative flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 transition-colors duration-700',
-					large ? 'py-1.5' : 'py-1',
+					// The row cuts off what leaves it, so the shadow of the large photo needs room below.
+					large ? 'pt-3 pb-5' : 'py-1',
 					highlighted && 'bg-lemon',
 				)}
 			>

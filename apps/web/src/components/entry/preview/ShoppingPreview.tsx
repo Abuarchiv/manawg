@@ -33,10 +33,10 @@ export function ShoppingPreview() {
 									type="button"
 									onClick={() => setAdded((now) => [id, ...now])}
 									aria-label={t('add', { name: t(id) })}
-									className="group/tile flex w-full min-w-0 flex-col gap-1.5 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
+									className="group/tile flex w-full min-w-0 flex-col gap-1.5 rounded-2xl text-center outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
 								>
-									<span className="relative flex aspect-square w-full items-center justify-center rounded-2xl bg-secondary">
-										<ThingPhoto thing={id} box={72} style={{ width: '84%', height: '84%' }} />
+									<span className="relative flex aspect-square w-full items-center justify-center">
+										<ThingPhoto thing={id} box={72} style={{ width: '100%', height: '100%' }} />
 										<span className="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-foreground text-background">
 											<PlusIcon aria-hidden className="size-4" strokeWidth={2.6} />
 										</span>
@@ -55,16 +55,16 @@ export function ShoppingPreview() {
 						<li key={id} className="motion-safe:animate-in motion-safe:fade-in">
 							<label
 								htmlFor={`preview-${id}`}
-								className="relative flex h-full cursor-pointer flex-col text-meta leading-tight"
+								className="relative flex h-full cursor-pointer flex-col text-center text-meta leading-tight"
 							>
 								<span
 									aria-hidden
 									className={cn(
 										'mb-1.5 flex h-27 items-center justify-center rounded-2xl transition-colors duration-150',
-										checked ? 'bg-yellow' : 'bg-secondary',
+										checked && 'bg-yellow',
 									)}
 								>
-									<ThingPhoto thing={id} box={80} className={cn(checked && 'opacity-40')} />
+									<ThingPhoto thing={id} box={96} className={cn(checked && 'opacity-40')} />
 								</span>
 								<TickBox
 									id={`preview-${id}`}

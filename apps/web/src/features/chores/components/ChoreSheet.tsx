@@ -67,7 +67,7 @@ function Hero({ chore, photo }: { chore: PlanChore; photo: HTMLElement | null })
 		[photo],
 	);
 	return (
-		<div ref={fly} className={cn(LEAD_CARD, 'mx-5 justify-center gap-1 bg-secondary')}>
+		<div ref={fly} className={cn(LEAD_CARD, 'mx-5 justify-center gap-1')}>
 			<LeadPhoto thing={choreThing(chore.title)} />
 			<DrawerTitle className={cn(LEAD_TITLE, LEAD_WORDS, 'text-left')}>{chore.title}</DrawerTitle>
 			{chore.notes && (

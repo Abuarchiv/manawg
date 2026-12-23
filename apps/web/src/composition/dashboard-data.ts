@@ -40,8 +40,6 @@ export interface DashboardData {
 	monthSpendByCurrency: CurrencyTotals;
 	openShoppingCount: number;
 	openShoppingTop: string[];
-	/** Who put each of them on the list. Missing in answers kept on the device from before. */
-	openShoppingBy?: string[];
 	dueChores: ChoreDue[];
 	activity: ActivityItem[];
 	myOpenAnnouncements: Array<{ id: string; kind: string; content: string; createdAt: string }>;
@@ -136,10 +134,6 @@ export async function loadDashboardData(
 		.slice(0, 8)
 		.map((s) => (s.quantity ? `${s.name} (${s.quantity})` : s.name));
 
-	const openShoppingBy = openShopping
-		.slice(0, 8)
-		.map((s) => memberById.get(s.addedByMemberId)?.name ?? '');
-
 	const dueChores = buildDueChores(choreRows, memberById, now);
 
 	const {
@@ -193,7 +187,6 @@ export async function loadDashboardData(
 		...spendSummary,
 		openShoppingCount: openShopping.length,
 		openShoppingTop,
-		openShoppingBy,
 		dueChores,
 		activity: buildDashboardActivity(
 			{ recentExpenses, recentShopping, announcementRows, choreAudits },

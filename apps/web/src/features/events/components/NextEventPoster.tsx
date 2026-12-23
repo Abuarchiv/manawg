@@ -49,7 +49,7 @@ export function NextEventPoster({
 				onClick={(click) => onSelect(occurrence, click.currentTarget.querySelector('img'))}
 				className={cn(
 					LEAD_CARD,
-					'w-full justify-between gap-3 bg-secondary text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:duration-200 motion-safe:active:scale-[0.97]',
+					'w-full justify-center gap-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:duration-200 motion-safe:active:scale-[0.97]',
 				)}
 			>
 				<span className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>

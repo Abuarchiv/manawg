@@ -29,12 +29,9 @@ export function Strip({
 			{bundle.map(({ id, name, thing, href, by }) => {
 				const picture = (
 					<>
-						<span
-							aria-hidden
-							className="flex size-12 items-center justify-center rounded-xl bg-secondary"
-						>
+						<span aria-hidden className="flex size-12 items-center justify-center">
 							{thing ? (
-								<ThingPhoto thing={thing} box={38} />
+								<ThingPhoto thing={thing} box={48} />
 							) : (
 								<BasketIcon className="size-6 opacity-60" />
 							)}

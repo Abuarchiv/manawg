@@ -45,7 +45,7 @@ export function OpenReminders({
 							<Link
 								href={`${baseHref}${item.href}`}
 								className={cn(
-									'relative flex min-h-[84px] w-full flex-col gap-0.5 overflow-hidden rounded-2xl bg-secondary px-3.5 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
+									'relative flex min-h-[84px] w-full flex-col gap-0.5 rounded-2xl py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
 									thing && '@min-[13rem]:pr-[76px]',
 								)}
 							>
@@ -53,7 +53,7 @@ export function OpenReminders({
 								{thing && (
 									<span
 										aria-hidden
-										className="absolute inset-y-0 -right-3 hidden items-center @min-[13rem]:flex"
+										className="absolute inset-y-0 right-0 hidden items-center @min-[13rem]:flex"
 									>
 										<ThingPhoto
 											thing={thing}

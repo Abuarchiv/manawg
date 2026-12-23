@@ -85,7 +85,8 @@ export default {
 	},
 	shopping: {
 		heading: 'Missing at home',
-		all: '{count, plural, one {Open list} other {All #}}',
+		names:
+			'{more, plural, =-2 {{names}} =-1 {{names}} =0 {{names}} one {{names} and # more} other {{names} and # more}}',
 	},
 	firstSteps: {
 		heading: 'How to get started',

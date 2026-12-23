@@ -60,7 +60,7 @@ export function RowDetail({
 export const ITEM_GRID =
 	'grid grid-cols-[repeat(auto-fill,minmax(max(5.5rem,calc((100%-1rem)/3)),1fr))] gap-x-2 gap-y-3';
 /** Optical size of the photo in it. */
-export const ITEM_BOX = 80;
+export const ITEM_BOX = 96;
 export const ITEM_PHOTO = 'aspect-square w-full rounded-2xl';
 
 /**
@@ -124,7 +124,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 				className={cn(
 					ITEM_PHOTO,
 					'relative grid place-items-center transition-[scale,background-color] duration-150 motion-safe:has-[[role=checkbox]:active]:scale-[0.95]',
-					ticked ? 'bg-yellow' : 'bg-secondary',
+					ticked && 'bg-yellow',
 				)}
 			>
 				<span
@@ -144,7 +144,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 								name: adder.name,
 							})}
 						</span>
-						<MemberAvatar name={adder.name} size={20} className="absolute bottom-2 left-2" />
+						<MemberAvatar name={adder.name} size={20} className="absolute bottom-1 left-1" />
 					</>
 				)}
 				{/* The tap area reaches over the whole picture. */}
@@ -152,7 +152,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 					item={item}
 					disabled={pending || queued}
 					onToggle={toggle}
-					className="static col-start-1 row-start-1 m-2 size-[24px] data-checked:border-on-yellow data-checked:bg-on-yellow data-checked:text-yellow self-start justify-self-end after:inset-0 motion-safe:active:scale-none"
+					className="static z-1 col-start-1 row-start-1 m-2 size-[24px] data-checked:border-on-yellow data-checked:bg-on-yellow data-checked:text-yellow self-start justify-self-end after:inset-0 motion-safe:active:scale-none"
 				/>
 			</div>
 			<ShoppingItemSheet
@@ -163,7 +163,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 				trigger={
 					<button
 						type="button"
-						className="flex min-h-11 w-full min-w-0 flex-1 flex-col rounded-lg pt-1.5 pb-1 text-left text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-60"
+						className="flex min-h-11 w-full min-w-0 flex-1 flex-col rounded-lg pt-1.5 pb-1 text-center text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-60"
 					/>
 				}
 			>

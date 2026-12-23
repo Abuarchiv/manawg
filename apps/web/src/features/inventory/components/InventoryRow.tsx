@@ -64,8 +64,8 @@ export function InventoryRow({
 							name={item.name}
 							quantity={quantity}
 							threshold={item.threshold}
-							box={38}
-							className="size-12! shrink-0 items-center justify-center rounded-xl bg-secondary"
+							box={48}
+							className="size-12! shrink-0 items-center justify-center"
 						/>
 						<span className="flex min-w-0 flex-1 flex-col gap-0.5">
 							<span className="flex min-w-0 items-center gap-1.5">

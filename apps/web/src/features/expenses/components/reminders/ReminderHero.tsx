@@ -53,7 +53,7 @@ export function ReminderHero({
 			aria-labelledby={REMINDER_HERO_ID}
 			className="flex min-w-0 flex-col duration-300 animate-in fade-in-0 slide-in-from-bottom-4"
 		>
-			<div className={cn(LEAD_CARD, 'justify-between gap-3 bg-secondary')}>
+			<div className={cn(LEAD_CARD, 'justify-center gap-3')}>
 				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
 					<h2
 						id={REMINDER_HERO_ID}

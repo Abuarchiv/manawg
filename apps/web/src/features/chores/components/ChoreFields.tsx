@@ -74,12 +74,7 @@ export function ChoreFields({
 	const effort = EFFORTS.find(({ value }) => value === values.effort) ?? EFFORTS[0];
 	return (
 		<>
-			<div
-				className={cn(
-					LEAD_CARD,
-					'justify-center bg-secondary py-3 focus-within:ring-2 focus-within:ring-foreground/20',
-				)}
-			>
+			<div className={cn(LEAD_CARD, 'justify-center')}>
 				<LeadPhoto
 					thing={thing}
 					className="motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-300"

@@ -12,13 +12,13 @@ export function StartSkeleton() {
 			<StageSheet className="gap-5">
 				<div className="-mx-5 flex gap-4 overflow-hidden px-5">
 					{['a', 'b', 'c', 'd', 'e'].map((id) => (
-						<span key={id} className="flex w-18 shrink-0 flex-col items-center gap-2">
-							<Skeleton className="size-18 rounded-full" />
+						<span key={id} className="flex w-21 shrink-0 flex-col items-center gap-2">
+							<Skeleton className="size-21 rounded-full" />
 							<Skeleton className="h-3 w-10" />
 						</span>
 					))}
 				</div>
-				<Skeleton className="h-42 rounded-3xl" />
+				<Skeleton className="h-38 rounded-2xl" />
 				<div className="flex flex-col gap-3">
 					{['w-2/5', 'w-1/2'].map((width) => (
 						<span key={width} className="flex items-center gap-3">

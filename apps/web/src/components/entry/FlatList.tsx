@@ -9,15 +9,15 @@ interface Flat {
 
 const TURNS = ['rotate-6', '-rotate-12', 'rotate-20'];
 
-/** Flats as door plates with the keys next to the name, one tap to open each. */
+/** The flats with their keys next to the name, one tap to open each. */
 export function FlatList({ flats, labelledBy }: { flats: readonly Flat[]; labelledBy: string }) {
 	return (
-		<ul aria-labelledby={labelledBy} className="flex flex-col gap-2.5">
+		<ul aria-labelledby={labelledBy} className="flex flex-col gap-1">
 			{flats.map((flat, index) => (
 				<li key={flat.code} className="@container min-w-0">
 					<Link
 						href={`/wg/${encodeURIComponent(flat.code)}`}
-						className="relative flex min-h-20 min-w-0 items-center overflow-hidden rounded-2xl bg-secondary px-5 py-4 outline-none @max-[14rem]:px-3 focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
+						className="relative flex min-h-20 min-w-0 items-center rounded-2xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 					>
 						<span className="w-[70%] min-w-0 text-[1.25rem] leading-tight font-cut hyphens-manual [overflow-wrap:anywhere] @max-[19rem]:text-lg @max-[14rem]:w-full @max-[14rem]:hyphens-auto">
 							{flat.name}
@@ -25,11 +25,11 @@ export function FlatList({ flats, labelledBy }: { flats: readonly Flat[]; labell
 						<span
 							aria-hidden
 							className={cn(
-								'absolute top-1/2 -right-9 -translate-y-1/2 @max-[19rem]:-right-14 @max-[14rem]:hidden',
+								'absolute top-1/2 right-0 -translate-y-1/2 @max-[14rem]:hidden',
 								TURNS[index % TURNS.length],
 							)}
 						>
-							<ThingPhoto thing="keys" box={104} className="thing-shadow" />
+							<ThingPhoto thing="keys" box={84} className="thing-shadow" />
 						</span>
 					</Link>
 				</li>

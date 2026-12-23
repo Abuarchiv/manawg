@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_CARD, LEAD_DONE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { PersonThing } from '@/components/wg/PersonThing';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { cn } from '@/shared/lib/cn';
@@ -71,7 +71,7 @@ function FaceText({
 				style={
 					large
 						? ({
-								'--size': '1.5rem',
+								'--size': '1.75rem',
 								'--fit': titleFit(chore.title, 53),
 							} as CSSProperties)
 						: undefined
@@ -124,7 +124,7 @@ export function LineFace({
 	);
 }
 
-/** The one chore that counts now, as a card with its photo; yellow the moment it is done. */
+/** The one chore that counts now, with its large photo; yellow the moment it is done. */
 export function PosterFace({
 	chore,
 	pushed,
@@ -136,8 +136,8 @@ export function PosterFace({
 		<div
 			className={cn(
 				LEAD_CARD,
-				'w-full p-0 transition-colors duration-200',
-				pushed ? 'bg-yellow text-on-yellow' : 'bg-secondary',
+				'w-full transition-[background-color,box-shadow] duration-200',
+				pushed && LEAD_DONE,
 			)}
 		>
 			<button
@@ -145,7 +145,7 @@ export function PosterFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-38 w-full rounded-2xl p-[min(1.25rem,6cqw)] pb-19 text-left @max-[14rem]:min-h-0 @max-[14rem]:pb-3',
+					'flex min-h-38 w-full items-end rounded-2xl pb-18 text-left @max-[14rem]:min-h-0 @max-[14rem]:pb-3',
 					PRESS,
 				)}
 			>
@@ -162,7 +162,7 @@ export function PosterFace({
 			<span
 				data-slot="item-actions"
 				// With doubled text it grows, so it stands below the words instead of over them.
-				className="absolute inset-x-[min(1.25rem,6cqw)] bottom-5 z-1 flex w-fit @max-[14rem]:static @max-[14rem]:mx-[min(1.25rem,6cqw)] @max-[14rem]:mb-5 @max-[10rem]:**:[svg]:hidden"
+				className="absolute bottom-4 left-0 z-1 flex w-fit @max-[14rem]:static @max-[10rem]:**:[svg]:hidden"
 			>
 				{action}
 			</span>

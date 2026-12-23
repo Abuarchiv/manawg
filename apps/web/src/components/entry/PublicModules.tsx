@@ -27,7 +27,7 @@ export function PublicModules({ hrefFor }: { hrefFor: (slug: string) => string }
 							href={hrefFor(slug)}
 							className={cn(
 								LEAD_CARD,
-								'justify-center gap-1 bg-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]',
+								'justify-center gap-1 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]',
 							)}
 						>
 							<span className={cn(LEAD_TITLE, LEAD_WORDS)}>{t(`modules.${slug}.title`)}</span>

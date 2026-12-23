@@ -3,14 +3,15 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 
-/** Every large card has this frame: words on the left, one photo in the same place on the right. */
-export const LEAD_CARD =
-	'@container relative isolate flex min-h-38 min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl p-[min(1.25rem,6cqw)]';
-/** Width of the words; doubled text gets the whole card. */
+/** The head of a page: words on the left, one large photo in the same place on the right, no box around them. */
+export const LEAD_CARD = '@container relative isolate flex min-h-38 min-w-0 shrink-0 flex-col';
+/** The head turns yellow the moment its thing is done; the colour reaches past the words. */
+export const LEAD_DONE = 'rounded-lg bg-yellow text-on-yellow shadow-[0_0_0_0.75rem_var(--yellow)]';
+/** Width of the words; doubled text gets the whole width. */
 export const LEAD_WORDS = 'w-[58%] @max-[14rem]:w-full';
-export const LEAD_TITLE = 'text-2xl leading-[1.15] font-cut break-words hyphens-auto';
+export const LEAD_TITLE = 'text-[1.75rem] leading-[1.1] font-cut break-words hyphens-auto';
 /** Optical size of the photo in it. */
-export const LEAD_BOX = 116;
+export const LEAD_BOX = 148;
 
 /** Place of the photo; it never runs over the edge. */
 export function LeadPhoto({
@@ -26,7 +27,7 @@ export function LeadPhoto({
 	return (
 		<span
 			aria-hidden
-			className="absolute inset-y-0 right-0 -z-10 flex w-[42%] items-center justify-center pr-2 @max-[14rem]:hidden [&_img]:max-w-full"
+			className="absolute inset-y-0 right-0 -z-10 flex w-[42%] items-center justify-center @max-[14rem]:hidden [&_img]:max-w-full"
 		>
 			{thing && (
 				<ThingPhoto

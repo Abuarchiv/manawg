@@ -34,7 +34,7 @@ export function ThingPhoto({
 	);
 }
 
-/** Leading picture of a list row: the thing on a quiet ground, a basket without a matching photo. */
+/** Leading picture of a list row: the thing itself, a basket without a matching photo. */
 export function ThingTile({
 	thing,
 	size = 52,
@@ -47,18 +47,11 @@ export function ThingTile({
 	return (
 		<span
 			aria-hidden
-			className={cn(
-				'flex shrink-0 items-center justify-center overflow-hidden bg-secondary dark:bg-accent',
-				className,
-			)}
-			style={{
-				width: size,
-				height: size,
-				borderRadius: Math.round(size * 0.29),
-			}}
+			className={cn('flex shrink-0 items-center justify-center', className)}
+			style={{ width: size, height: size }}
 		>
 			{thing ? (
-				<ThingPhoto thing={thing} box={size * 0.8} />
+				<ThingPhoto thing={thing} box={size} />
 			) : (
 				<BasketIcon
 					className="text-muted-foreground"

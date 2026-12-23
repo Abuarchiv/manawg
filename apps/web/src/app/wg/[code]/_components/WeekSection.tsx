@@ -52,7 +52,7 @@ function AgendaCard({
 			href={item.href}
 			picture={
 				thing ? (
-					<ThingPhoto thing={thing} box={80} />
+					<ThingPhoto thing={thing} box={96} />
 				) : (
 					<CalendarIcon className="size-8 opacity-60" />
 				)

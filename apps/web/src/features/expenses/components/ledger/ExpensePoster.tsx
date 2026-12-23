@@ -26,7 +26,7 @@ export function ExpensePoster({
 		<div
 			ref={ref}
 			onErrorCapture={hideBrokenPhoto}
-			className={cn(LEAD_CARD, 'justify-between gap-3 bg-secondary')}
+			className={cn(LEAD_CARD, 'justify-center gap-3')}
 		>
 			<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
 				<p className={cn('text-body font-semibold [overflow-wrap:anywhere]', wordBreaks(title))}>

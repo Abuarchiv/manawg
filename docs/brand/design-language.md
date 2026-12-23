@@ -9,10 +9,10 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 - Mona Sans at its normal width for everything. Hierarchy comes from weight and the short type scale under [The size raster](#the-size-raster). Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels and no second typeface. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
 - White paper, near-black ink and one brand color, yellow (`--yellow`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
 - The interface is white, black and one neutral grey; the photos and the faces bring the color. Lists are plain rows on the page. Yellow means today, done or selected. Sections are separated by space and a 20px heading (`SectionHead`).
-- Compact and easy to scan: a list row is about 60px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one card that is larger than a few rows.
+- Compact and easy to scan: a list row is about 60px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one lead that is larger than a few rows.
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
 - No decorative gradients, glows, borders around cards or textures, and no props such as paper, cloth, tickets or shelves. A photo of a real thing on the neutral ground is enough.
-- Radius: 14px for pictures in rows, 20px for tiles and cards, 28px for sheets, full for buttons.
+- Radius: 14px for fields in rows, 20px for highlighted places, 28px for sheets, full for buttons.
 - Plain language, no guilt, no jokes, no decorative status colors. Visible focus and invalid states.
 - Text on destructive tints uses `--destructive-text` (at least 4.5:1 contrast in light and dark), never the raw `destructive` fill. The armed confirm step of a destructive action uses the `destructive-solid` button variant.
 - Pending labels are present tense with an ellipsis character: "Speichert…", "Löscht…", "Lädt…".
@@ -26,8 +26,8 @@ Every size comes from this table. A new screen picks from it instead of adding a
 | Text | 14 details, 16 rows, 20 headings and sheet titles, 24 card titles, 28 page titles, 52 the one large sum |
 | Faces | 20 on a picture, 32 in a reply, 48 in a row, 56 in a strip, 84 as a portrait |
 | Picture in a row | 48 square, radius 14 |
-| Tile | a third of the content width, square, 8 between tiles |
-| Leading card | at least 152 high, 20 inside, photo in a box of 116 |
+| Thing in a grid | a third of the content width, photo in a box of 96, name centered below |
+| Page lead | at least 152 high, photo in a box of 148, title 28 |
 | Buttons and fields | 40 inside content, 44 round header buttons and search, 52 main action and form field |
 | Lines | content starts at 20, the words of every row start at 80 |
 | Between sections | 24, in the settings 32 |
@@ -39,17 +39,17 @@ Every size comes from this table. A new screen picks from it instead of adding a
 
 Every page of the flat is built the same way: the title, the tabs of the section directly below it, then the content, all on the plain page ground. No page has a head with a ground of its own. Heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
 
-- **One neutral ground.** Everything that needs a surface lies on `bg-secondary`: pictures in rows, tiles, cards, fields. There is no second grey and no colored card.
+- **No boxes around things.** Photos stand directly on the page, in rows, grids and at the top of a page. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons. There is no second grey and no colored card.
 - **Color is a person, and small.** A member is a face (`MemberAvatar`). Next to a thing it is a badge on the corner of the picture (`PersonThing`), so one picture says who and what; the words name the person. A chore nobody has gets no face. Only the rounds of the stories are filled with the color of a person.
-- **The leading card** is one frame for the whole app (`lead-card.tsx`): neutral, the words on the left, one photo at the same place on the right, at most one button. It leads the start page, the chores, the next event, empty pages and the sheets about a thing.
-- **Nothing to do** looks the same everywhere: `QuietCard`, neutral and compact, with a photo on the right and at most one button. Suggestions to begin with follow below it.
-- **Tiles** (`ThingCard`, `ShoppingItemTile`, the supplies) stand 8px apart, with the words below or inside. People stand next to each other as faces without a tile (`PersonStrip`).
-- **Chores** are the week as a calendar, the card of the chore that is due, and below it one row for each further chore.
+- **The page lead** is the same everywhere (`lead-card.tsx`): no ground, the words on the left, one large photo at the same place on the right, at most one button. It leads the start page, the chores, the next event, empty pages and the sheets about a thing.
+- **Nothing to do** looks the same everywhere: `QuietCard`, a page lead with a photo on the right and at most one button. Suggestions to begin with follow below it.
+- **Grids and strips** (`ThingCard`, `ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
+- **Chores** are the week as a calendar, the chore that is due as the page lead, and below it one row for each further chore.
 - **Shopping** is a grid of photos, three in a row. The face of whoever put a thing on the list is in the corner, the name below. A ticked tile turns yellow. A tap on the photo ticks the item, a tap on the name opens it.
 - **Money** starts with one large sum on the plain page, the faces it is about and the button to settle it. The fixed costs and the monthly statement start the same way. Rows show the photo of the expense with the face of the person who paid. The page has no statistics.
 - **Noticeboard** posts are a feed on the plain page: the face on the left, the text beside it, and a line down to the last reply.
 - **Events** are neutral like everything else; only the day that is today is yellow.
-- **Sheets** have the plain sheet ground. One that is about a thing starts with the leading card.
+- **Sheets** have the plain sheet ground. One that is about a thing starts with the page lead.
 
 ## What the flat does: stories, feed and the done moment
 
@@ -57,11 +57,11 @@ The start page shows what people did, not what the app counted.
 
 - **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
 - **Feed**: posts, purchases, expenses and chores mix by time and share one compact entry: at the left the thing with the face of the person, then who, what, and when with the way to answer. A post shows the avatar instead and is only its words. Large pictures belong to the stories. The history looks the same.
-- **Done moment**: after the server has confirmed a chore, the card turns yellow and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
+- **Done moment**: after the server has confirmed a chore, the lead turns yellow and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
 - Every story has the same composition: what happened, its name in large type and one large photo on the color of the member; posts are neutral.
 - A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
 - The replies to a post are a comment list, not a second chat: face, name and time in one line, the words below, the same for everybody. Above the field a row of emojis goes into the text with one tap.
-- Letters in circles are always people. A thing without a photo gets a neutral picture; only in the shopping grid it shows its first letter, in a square tile.
+- Letters in circles are always people. A thing without a photo gets a neutral picture; only in the shopping grid it shows its first letter.
 
 ## The conversation
 
@@ -69,7 +69,7 @@ The chat has the whole screen: no tab bar, a warm wall in the hue of the brand w
 
 ## Photos of things
 
-Everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands on a neutral tile (`PersonThing`, or `ThingTile` when nobody is behind it). On a card and in stories it lies on the ground with `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
+Everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands freely (`PersonThing`, or `ThingTile` when nobody is behind it). At the top of a page and in stories it is large and has `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
 
 ## Motion
 

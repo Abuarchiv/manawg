@@ -70,7 +70,7 @@ export function InventoryShelfItem({
 					unit={item.unit}
 					onStep={tap}
 					withUnit
-					className="min-w-[min(100%,7.5rem)] flex-1 bg-background"
+					className="min-w-[min(100%,7.5rem)] flex-1"
 				/>
 				<ListMark item={item} marks={marks} />
 			</div>

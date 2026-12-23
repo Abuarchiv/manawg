@@ -86,7 +86,8 @@ export default {
 	},
 	shopping: {
 		heading: 'Falta en casa',
-		all: '{count, plural, one {Ver la lista} other {Ver las #}}',
+		names:
+			'{more, plural, =-2 {{names}} =-1 {{names}} =0 {{names}} one {{names} y # más} other {{names} y # más}}',
 	},
 	firstSteps: {
 		heading: 'Para empezar',

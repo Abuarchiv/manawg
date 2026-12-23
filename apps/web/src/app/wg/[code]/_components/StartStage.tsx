@@ -118,7 +118,7 @@ export function StartStage({
 				<p
 					className={cn(headline, 'line-clamp-4 hyphens-manual', hyphenated(title))}
 					style={{
-						fontSize: `max(1.125rem, min(1.5rem, ${titleFit(title, 56)}))`,
+						fontSize: `max(1.125rem, min(1.75rem, ${titleFit(title, 56)}))`,
 					}}
 				>
 					{title}

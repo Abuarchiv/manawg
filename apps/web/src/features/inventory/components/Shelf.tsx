@@ -120,15 +120,15 @@ function Gap({ thing, box }: { thing: Thing; box: number }) {
 	);
 }
 
-/** A field of the shelf; it holds everything about its thing. */
-export const SHELF_FIELD = 'flex min-w-0 snap-start flex-col rounded-2xl bg-secondary p-3.5';
+/** A place on the shelf; it holds everything about its thing. */
+export const SHELF_FIELD = 'flex min-w-0 snap-start flex-col';
 
 /**
  * The things side by side. Two share the width; with more, the next one
  * looks in from the right and the strip is swiped along like a real shelf.
  */
 export function Shelf({
-	columns = 'grid-cols-none auto-cols-[max(min(9.25rem,90vw),calc((100%-0.5rem)/2))]',
+	columns = 'grid-cols-none auto-cols-[max(min(9.25rem,100%),calc((100%-1rem)/2))]',
 	children,
 }: {
 	columns?: string;
@@ -137,7 +137,7 @@ export function Shelf({
 	return (
 		<ul
 			className={cn(
-				'-mx-5 grid snap-x scroll-px-5 grid-flow-col gap-2 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]',
+				'-mx-5 grid snap-x scroll-px-5 grid-flow-col gap-x-4 gap-y-2 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]',
 				columns,
 				styles.wall,
 			)}
@@ -150,10 +150,7 @@ export function Shelf({
 /** The ground for the item a sheet is about. */
 export function ShelfStage({ children }: { children: ReactNode }) {
 	return (
-		<div
-			className={cn('mb-4 shrink-0 rounded-3xl bg-secondary px-5 pb-4', styles.wall)}
-			style={{ paddingTop: HEADROOM }}
-		>
+		<div className={cn('mb-4 shrink-0 px-5 pb-4', styles.wall)} style={{ paddingTop: HEADROOM }}>
 			{children}
 		</div>
 	);

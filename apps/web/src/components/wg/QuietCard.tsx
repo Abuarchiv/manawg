@@ -24,7 +24,7 @@ export function QuietCard({
 	action?: ReactNode;
 }) {
 	return (
-		<div className={cn(LEAD_CARD, 'justify-center bg-secondary')}>
+		<div className={cn(LEAD_CARD, 'justify-center')}>
 			<LeadPhoto thing={thing} />
 			<Title
 				{...(id && { id, tabIndex: -1 })}

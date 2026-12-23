@@ -201,8 +201,7 @@ test.describe('daily overview home', () => {
 			personal.getByRole('link', { name: /Du bekommst\s*von Anna\s*3,00\s*CHF/ }),
 		).toBeVisible();
 		const missing = page.getByRole('region', { name: 'Fehlt zu Hause' });
-		await expect(missing.getByRole('link', { name: 'Alle 3' })).toBeVisible();
-		await expect(missing.getByRole('link', { name: 'Milch' })).toBeVisible();
+		await expect(missing.getByRole('link', { name: /Milch/ })).toBeVisible();
 
 		const agenda = page.getByRole('region', { name: 'Diese Woche' });
 		// Overdue entries lead the row and say since when they are open.

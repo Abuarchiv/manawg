@@ -31,7 +31,7 @@ export function SuppliesPreview() {
 				const step = (by: number) =>
 					setStock((now) => ({ ...now, [id]: Math.max(0, now[id] + by) }));
 				return (
-					<li key={id} className="flex min-w-0 flex-col gap-1 rounded-2xl bg-secondary p-3.5">
+					<li key={id} className="flex min-w-0 flex-col gap-1">
 						<span aria-hidden className="flex h-30 items-end">
 							{Array.from({ length: Math.min(count, VISIBLE) }, (_, place) => (
 								<span
@@ -52,7 +52,7 @@ export function SuppliesPreview() {
 						<p aria-live="polite" className="text-meta text-muted-foreground">
 							{count === 0 ? t('empty') : count <= LOW ? t('low') : t('threshold', { count: LOW })}
 						</p>
-						<div className="mt-1.5 flex max-w-40 items-center justify-between rounded-full bg-background">
+						<div className="mt-1.5 flex max-w-40 items-center justify-between rounded-full bg-secondary">
 							<button
 								type="button"
 								aria-disabled={count === 0}

@@ -116,10 +116,10 @@ export function FirstSteps({
 						<li key={step} className="flex">
 							<Link
 								href={`${wgBaseHref}/${path}`}
-								className="flex min-w-0 flex-1 flex-col gap-3 overflow-clip rounded-2xl bg-secondary p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+								className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 							>
-								<span aria-hidden className="flex h-24 items-center justify-center">
-									<ThingPhoto thing={thing} box={100} className="-rotate-6 thing-shadow" />
+								<span aria-hidden className="flex h-28 items-center">
+									<ThingPhoto thing={thing} box={112} className="-rotate-6 thing-shadow" />
 								</span>
 								<span className="flex flex-col gap-0.5">
 									<span className="text-body leading-tight font-semibold text-pretty break-words hyphens-auto">

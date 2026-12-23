@@ -1,46 +1,46 @@
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { SectionHead } from '@/components/wg/SectionHead';
-import { CARD_ROW, ThingCard } from '@/components/wg/ThingCard';
 import { GroceryPhoto } from '@/features/shopping/components/GroceryPhoto';
 
-/** What is missing at home, as photos with the face of whoever put it on the list; every card opens the list. */
+const PHOTOS = 3;
+/** "Oat milk (3 litres)" without its amount. */
+const plain = (name: string) => name.replace(/ \(.+\)$/, '');
+
+/** What is missing at home in one line: the words, and the first things standing together beside them. */
 export function ShoppingStrip({
 	wgBaseHref,
 	count,
 	items,
-	addedBy,
 }: {
 	wgBaseHref: string;
 	count: number;
 	items: string[];
-	/** Name of the member behind each of the items. */
-	addedBy: string[];
 }) {
 	const t = useTranslations('home.shopping');
 	if (count === 0) return null;
-	const href = `${wgBaseHref}/shopping`;
+	const names = items.map(plain);
 	return (
-		<section aria-labelledby="shopping-heading" className="flex min-w-0 flex-col gap-3">
-			<SectionHead id="shopping-heading" href={href} action={t('all', { count })}>
-				{t('heading')}
-			</SectionHead>
-			<ul className={CARD_ROW}>
-				{items.map((name, index) => {
-					// "Oat milk (3 litres)" as title and quiet line.
-					const [, item = name, amount] = name.match(/^(.+) \((.+)\)$/) ?? [];
-					return (
-						<ThingCard
-							key={name}
-							href={href}
-							picture={<GroceryPhoto name={name} box={80} />}
-							person={addedBy[index]}
-							title={item}
-						>
-							{amount}
-						</ThingCard>
-					);
-				})}
-			</ul>
+		<section aria-labelledby="shopping-heading" className="@container min-w-0">
+			<Link
+				href={`${wgBaseHref}/shopping`}
+				className="flex min-w-0 items-center gap-4 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
+			>
+				<span className="flex min-w-0 flex-1 flex-col gap-0.5">
+					<h2 id="shopping-heading" className="hyphens-auto [overflow-wrap:anywhere]">
+						{t('heading')}
+					</h2>
+					<span className="line-clamp-2 text-meta text-muted-foreground">
+						{t('names', { names: names.slice(0, PHOTOS).join(', '), more: count - PHOTOS })}
+					</span>
+				</span>
+				<span aria-hidden className="flex shrink-0 items-end pr-1 @max-[14rem]:hidden">
+					{names.slice(0, PHOTOS).map((name) => (
+						<span key={name} className="-mr-2 flex">
+							<GroceryPhoto name={name} box={64} />
+						</span>
+					))}
+				</span>
+			</Link>
 		</section>
 	);
 }

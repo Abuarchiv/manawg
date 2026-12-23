@@ -17,7 +17,7 @@ export function titleSize(title: string, share: number): CSSProperties {
 	const longest = Math.min(letters, 14);
 	return {
 		hyphens: letters > longest ? 'auto' : 'manual',
-		fontSize: `max(1.125rem, min(1.5rem, ${Math.round((share * 160) / longest)}cqw))`,
+		fontSize: `max(1.125rem, min(1.75rem, ${Math.round((share * 160) / longest)}cqw))`,
 	};
 }
 
@@ -56,7 +56,7 @@ export function EventStage({
 		return flyPhoto(from, hero);
 	}, [from]);
 	return (
-		<div ref={ref} tabIndex={-1} className={cn(LEAD_CARD, 'mx-5 bg-secondary outline-none')}>
+		<div ref={ref} tabIndex={-1} className={cn(LEAD_CARD, 'mx-5 outline-none')}>
 			{title.trim() && (
 				<LeadPhoto>
 					<span

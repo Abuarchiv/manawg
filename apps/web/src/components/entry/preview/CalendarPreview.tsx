@@ -30,7 +30,7 @@ export function CalendarPreview() {
 					key={id}
 					className={cn(
 						LEAD_CARD,
-						'bg-secondary motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300',
+						'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300',
 					)}
 				>
 					<span className="text-meta text-muted-foreground first-letter:uppercase">

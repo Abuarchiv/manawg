@@ -83,7 +83,8 @@ export default {
 	},
 	shopping: {
 		heading: 'Fehlt zu Hause',
-		all: '{count, plural, one {Zur Liste} other {Alle #}}',
+		names:
+			'{more, plural, =-2 {{names}} =-1 {{names}} =0 {{names}} one {{names} und # weiteres} other {{names} und # weitere}}',
 	},
 	firstSteps: {
 		heading: 'So fangt ihr an',

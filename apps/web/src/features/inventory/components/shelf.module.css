@@ -1,6 +1,6 @@
 .wall {
-	--wall: var(--secondary);
-	--gap: color-mix(in oklab, var(--secondary) 88%, var(--foreground));
+	--wall: var(--background);
+	--gap: color-mix(in oklab, var(--secondary) 96%, var(--foreground));
 }
 
 /* The place a missing thing would take. Opaque: overlapping ones must not add up to a dark patch. */

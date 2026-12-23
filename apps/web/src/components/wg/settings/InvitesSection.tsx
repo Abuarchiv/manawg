@@ -90,7 +90,7 @@ export function InvitesSection({
 			aria-labelledby="invites-title"
 			className="flex flex-col gap-2 outline-none"
 		>
-			<div className={cn(LEAD_CARD, 'items-start justify-between gap-4 bg-secondary')}>
+			<div className={cn(LEAD_CARD, 'items-start justify-between gap-4')}>
 				<LeadPhoto thing="keys" />
 				<div className={cn(LEAD_WORDS, 'grid gap-1')}>
 					<SectionHead id="invites-title">{t('title')}</SectionHead>

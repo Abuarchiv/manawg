@@ -102,9 +102,9 @@ export function StarterShelf({
 				<h2 id="inventory-starters">{t('title')}</h2>
 				<p className="text-sm text-pretty text-muted-foreground">{t('description')}</p>
 			</div>
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-6">
 				{BOARDS.map((board) => (
-					<Shelf key={board[0].key} columns="auto-cols-[max(5.5rem,calc((100%-1rem)/3))]">
+					<Shelf key={board[0].key} columns="auto-cols-[max(5.5rem,calc((100%-2rem)/3))]">
 						{board.map((starter) => {
 							const name = t(`starters.${starter.key}`);
 							const done = known.has(normalizeForMatch(name));
@@ -119,7 +119,7 @@ export function StarterShelf({
 										onClick={(event) => {
 											if (!done && !busy) void add(starter, event.currentTarget);
 										}}
-										className="relative flex w-full min-w-0 flex-col rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:[&>:first-child]:transition-transform motion-safe:[&>:first-child]:duration-150 motion-safe:active:[&>:first-child]:scale-[0.94]"
+										className="relative flex w-full min-w-0 flex-col rounded-2xl text-center outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:[&>:first-child]:transition-transform motion-safe:[&>:first-child]:duration-150 motion-safe:active:[&>:first-child]:scale-[0.94]"
 									>
 										<ShelfPhotos
 											single
@@ -127,14 +127,14 @@ export function StarterShelf({
 											quantity={1}
 											threshold={0}
 											box={BOX}
-											className="origin-bottom"
+											className="origin-bottom justify-center"
 										/>
 										<span
 											className={cn(
-												'absolute -right-0.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full ring-3 ring-secondary transition-colors duration-150',
+												'absolute right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-full ring-3 ring-background transition-colors duration-150',
 												done ? 'bg-yellow text-on-yellow' : 'bg-primary text-primary-foreground',
 											)}
-											style={{ top: BOX + 6 }}
+											style={{ top: BOX - 8 }}
 										>
 											{done ? (
 												<CheckIcon
@@ -149,7 +149,7 @@ export function StarterShelf({
 												/>
 											)}
 										</span>
-										<span className="mt-6 text-sm leading-tight font-semibold break-words hyphens-auto max-[350px]:text-xs">
+										<span className="mt-3 text-sm leading-tight font-semibold break-words hyphens-auto max-[350px]:text-xs">
 											{name}
 										</span>
 									</button>

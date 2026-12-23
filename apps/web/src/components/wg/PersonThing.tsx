@@ -5,8 +5,8 @@ import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 
 /**
- * Leading picture of a row about something a person did: the thing on a light ground and that person
- * as a small face on its corner. Two of several things share the ground.
+ * Leading picture of a row about something a person did: the thing itself and that person
+ * as a small face on its corner. Two of several things share the place.
  */
 export function PersonThing({
 	things,
@@ -26,17 +26,14 @@ export function PersonThing({
 	return (
 		<span
 			aria-hidden
-			className={cn(
-				'relative flex shrink-0 items-center justify-center rounded-xl bg-secondary dark:bg-accent',
-				className,
-			)}
+			className={cn('relative flex shrink-0 items-center justify-center', className)}
 			style={{ width: size, height: size }}
 		>
 			{things.slice(0, 2).map((thing, index) => (
 				<ThingPhoto
 					key={thing}
 					thing={thing}
-					box={size * (pair ? 0.58 : 0.8)}
+					box={size * (pair ? 0.7 : 1)}
 					className={cn(pair && (index ? 'mt-2.5 -ml-3' : '-mt-2.5'))}
 				/>
 			))}

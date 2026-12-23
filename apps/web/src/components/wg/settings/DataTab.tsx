@@ -145,7 +145,7 @@ export function DataTab({
 			<OfflineQueueSection shareCode={wg.shareCode} memberId={identity.memberId} />
 
 			<Group title={t('exportTitle')}>
-				<div className={cn(LEAD_CARD, 'items-start justify-between gap-4 bg-secondary')}>
+				<div className={cn(LEAD_CARD, 'items-start justify-between gap-4')}>
 					<LeadPhoto thing="box" />
 					<p className={cn(LEAD_WORDS, 'text-body font-medium')}>{t('exportHint')}</p>
 					<div className="relative grid justify-items-start gap-2">
@@ -187,15 +187,15 @@ export function DataTab({
 									aria-disabled={pending}
 									aria-label={pending ? t('csvPendingAria', { label }) : t('csvAria', { label })}
 									onClick={() => void downloadExport(key)}
-									className="flex w-full flex-col gap-1.5 rounded-3xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
+									className="flex w-full flex-col gap-1.5 rounded-2xl text-center outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
 								>
 									<span
 										className={cn(
 											CARD_PICTURE,
-											'relative flex items-center justify-center overflow-hidden bg-secondary',
+											'relative flex items-center justify-center overflow-hidden',
 										)}
 									>
-										<TopicPhoto thing={SECTION_THINGS[key]} box={80} />
+										<TopicPhoto thing={SECTION_THINGS[key]} box={96} />
 										{(pending || exported === key) && (
 											<span className="motion-safe:animate-story-check absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-yellow text-on-yellow">
 												{pending ? (

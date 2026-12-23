@@ -16,7 +16,7 @@ export function ChoresPreview() {
 		setTicked((now) => (now.includes(task) ? now.filter((id) => id !== task) : [...now, task]));
 	return (
 		<>
-			<div className={cn(LEAD_CARD, 'items-start bg-secondary')}>
+			<div className={cn(LEAD_CARD, 'items-start')}>
 				<h3 className={cn(LEAD_TITLE, LEAD_WORDS)}>{t('kitchen')}</h3>
 				<p
 					key={String(done)}

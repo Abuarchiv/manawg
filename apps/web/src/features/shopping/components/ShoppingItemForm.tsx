@@ -156,9 +156,9 @@ export function ShoppingItemForm({
 			<div className="flex min-h-0 scroll-pb-4 flex-col overflow-y-auto px-5 pt-3 pb-4">
 				<div
 					ref={heroRef}
-					className="flex h-[min(10.5rem,26dvh)] rounded-3xl bg-secondary shrink-0 items-center justify-center [&_img]:max-h-full"
+					className="flex h-[min(10.5rem,26dvh)] shrink-0 items-center justify-center [&_img]:max-h-full"
 				>
-					<GroceryPhoto name={form.name.trim() || opened.name} box={136} />
+					<GroceryPhoto name={form.name.trim() || opened.name} box={168} />
 				</div>
 				<div className="mt-3 flex flex-col gap-2">
 					<Field
