@@ -1,17 +1,18 @@
 import { Check, CheckCheck, CircleAlert, Clock } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { formatTimeFull } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { personStyle } from '../chat-person';
 import { isSingleEmoji } from '../chat-pure';
-import { parseStoryReply } from '../chat-story';
+import type { StoryReply } from '../chat-story';
 import type { BubbleMessage } from '../chat-types';
 import styles from './chat.module.css';
 import { MessageImage, ReplyQuote } from './MessageBubbleParts';
 import { MessageText } from './MessageText';
-import { StoryCard } from './StoryCard';
+import { StoryQuote } from './StoryQuote';
 
 export interface BubbleBodyProps {
 	message: BubbleMessage;
@@ -23,6 +24,8 @@ export interface BubbleBodyProps {
 	ownName: string;
 	/** Null when the message answers nothing; its `message` is null when it lies in an older page. */
 	quote: { message: BubbleMessage | null; senderName: string } | null;
+	/** Set when the message answers something from the start page. */
+	story: StoryReply | null;
 	/** Leaves room at the lower edge for the reactions that hang over it. */
 	hasReactions: boolean;
 	/** Own messages: everyone else has read this one. */
@@ -31,12 +34,14 @@ export interface BubbleBodyProps {
 	onJump?: () => void;
 	/** True for the click that ends a gesture on the bubble. */
 	swallowsClick?: () => boolean;
+	/** Lies over the bubble alone, not over the story above it. */
+	children?: ReactNode;
 }
 
 /** One line of the bubble that reaches from edge to edge, so that a picture can sit closer. */
 const LINE = 'px-[0.8125rem]';
 
-/** What a bubble shows: name, quote or story, picture, text, and the time at the lower right. */
+/** What a message shows: the story it answers, then the bubble with name, quote, picture, text and time. */
 export function BubbleBody({
 	message,
 	senderName,
@@ -45,101 +50,113 @@ export function BubbleBody({
 	memberNames,
 	ownName,
 	quote,
+	story,
 	hasReactions,
 	readByAll,
 	bodyId,
 	onJump,
 	swallowsClick = () => false,
+	children,
 }: BubbleBodyProps) {
-	const story = quote ? null : parseStoryReply(message.body, memberNames);
 	const text = story ? story.reply : message.body;
 	const isEmoji = isSingleEmoji(text);
-	const isBigEmoji = isEmoji && !quote && !story && !message.imageUrl;
-	const showsName = !isOwn && startsRun && !isBigEmoji;
+	const showsName = !isOwn && startsRun;
 	const meta = (
 		<BubbleMeta
 			message={message}
 			isOwn={isOwn}
 			readByAll={readByAll}
-			on={isBigEmoji ? 'paper' : message.body ? 'bubble' : 'picture'}
+			on={isEmoji ? 'emoji' : text ? 'bubble' : 'picture'}
 		/>
 	);
 	return (
 		<div
 			style={personStyle(senderName)}
-			// The transparent border shows up in forced colors, where the fills drop out.
 			className={cn(
-				'relative w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.3125rem]',
+				'flex w-fit max-w-full min-w-0 flex-col',
 				styles.person,
-				isOwn ? 'rounded-br-[0.375rem]' : 'rounded-bl-[0.375rem]',
-				!startsRun && (isOwn ? 'rounded-tr-[0.375rem]' : 'rounded-tl-[0.375rem]'),
-				hasReactions && !isBigEmoji && 'pb-1.5',
-				!isBigEmoji && [
-					'shadow-[0_1px_1.5px_rgb(70_50_10/0.16)] dark:shadow-none',
-					isOwn ? [styles.own, 'bg-(--own) text-on-yellow'] : 'bg-(--bubble)',
-				],
+				isOwn ? 'items-end [--tone:var(--own)]' : 'items-start [--tone:var(--member)]',
 			)}
 		>
-			{showsName && (
-				<p
-					className={cn(
-						LINE,
-						'truncate pt-2 text-sm leading-[1.125rem] font-bold text-(--name)',
-						(message.imageUrl || story) && 'pb-0.5',
-					)}
-				>
-					{senderName}
-				</p>
-			)}
-			{quote && (
-				<ReplyQuote
+			{story && (
+				<StoryQuote
+					id={bodyId && `${bodyId}-story`}
+					story={story}
+					toViewer={story.name === ownName}
 					isOwn={isOwn}
-					replyTo={quote.message}
-					senderName={quote.senderName}
-					onJump={onJump}
 				/>
 			)}
-			{message.imageUrl && (
-				<MessageImage
-					imageUrl={message.imageUrl}
-					senderName={senderName}
-					swallowsClick={swallowsClick}
-				>
-					{!message.body && meta}
-				</MessageImage>
-			)}
-			{text && (
-				<div id={bodyId}>
-					{story && <StoryCard story={story} toViewer={story.name === ownName} />}
+			<div
+				// The transparent border shows up in forced colors, where the fills drop out.
+				className={cn(
+					'relative w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.375rem]',
+					!story && (isOwn ? 'rounded-br-[0.375rem]' : 'rounded-bl-[0.375rem]'),
+					(story || !startsRun) && (isOwn ? 'rounded-tr-[0.375rem]' : 'rounded-tl-[0.375rem]'),
+					hasReactions && 'pb-1.5',
+					isEmoji
+						? [styles.quiet, isOwn && '[--edge:80%] [--fill:32%]']
+						: [
+								'shadow-[0_1px_1.5px_rgb(70_50_10/0.16)] dark:shadow-none',
+								isOwn ? [styles.own, 'bg-(--own) text-on-yellow'] : 'bg-(--bubble)',
+							],
+				)}
+			>
+				{showsName && (
 					<p
 						className={cn(
-							// The time floats: behind the last words when it fits there, on its own line when not.
-							'flow-root whitespace-pre-wrap [overflow-wrap:anywhere]',
-							isBigEmoji
-								? 'text-[2.75rem] leading-[3.25rem]'
-								: [
-										LINE,
-										'pb-2',
-										showsName && !story && !quote && !message.imageUrl ? 'pt-0.5' : 'pt-2',
-									],
-							isEmoji &&
-								story &&
-								'text-[2.25rem] leading-[2.625rem] *:data-[slot=bubble-meta]:mt-5',
+							LINE,
+							'truncate pt-2 text-sm leading-[1.125rem] font-bold text-(--name)',
+							message.imageUrl && 'pb-0.5',
+						)}
+					>
+						{senderName}
+					</p>
+				)}
+				{quote && (
+					<ReplyQuote
+						onYellow={isOwn && !isEmoji}
+						replyTo={quote.message}
+						names={memberNames}
+						senderName={quote.senderName}
+						onJump={onJump}
+					/>
+				)}
+				{message.imageUrl && (
+					<MessageImage
+						imageUrl={message.imageUrl}
+						senderName={senderName}
+						swallowsClick={swallowsClick}
+					>
+						{!text && meta}
+					</MessageImage>
+				)}
+				{text && (
+					<p
+						id={bodyId}
+						className={cn(
+							LINE,
+							'pb-2 whitespace-pre-wrap [overflow-wrap:anywhere]',
+							showsName && !quote && !message.imageUrl ? 'pt-0.5' : 'pt-2',
+							isEmoji
+								? 'flex items-end ps-2 text-[2.1875rem] leading-[2.375rem]'
+								: // The time floats: behind the last words when it fits there, on its own line when not.
+									'flow-root',
 						)}
 					>
 						<MessageText body={text} names={memberNames} ownName={ownName} />
 						{meta}
 					</p>
-				</div>
-			)}
+				)}
+				{children}
+			</div>
 		</div>
 	);
 }
 
 const META = {
 	bubble: 'float-end ms-3 mt-[0.3125rem] -mb-0.5',
+	emoji: 'ms-0.5 -mb-0.5',
 	picture: 'absolute end-2 bottom-2 rounded-full bg-black/60 px-2 py-0.5 text-white',
-	paper: 'rounded-full bg-background px-2 py-0.5 text-muted-foreground',
 };
 
 /** Time, and for own messages how far they got. Only the server's answer turns the clock into a check. */
@@ -166,7 +183,6 @@ function BubbleMeta({
 					: [Check, t('sent')];
 	return (
 		<span
-			data-slot="bubble-meta"
 			className={cn(
 				'flex w-fit items-center gap-1 text-xs leading-4 whitespace-nowrap',
 				META[on],

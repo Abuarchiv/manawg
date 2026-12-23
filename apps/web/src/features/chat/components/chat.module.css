@@ -47,6 +47,51 @@
 	--name: var(--member-ink);
 }
 
+/* `--tone` is yellow for own messages, else the colour of the sender. */
+.quote {
+	border-color: color-mix(in oklab, var(--tone) 25%, #7d776b);
+}
+/* Lifted for the menu, the words of the quote would lie on the messages behind them. They get a card,
+   and move inwards so that its outer edge is in line with the bubble. */
+.menu .quote {
+	position: relative;
+	left: var(--inward);
+	transition: left 0.19s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.menu .quote::before {
+	content: "";
+	position: absolute;
+	inset: -0.375rem -0.625rem -0.125rem;
+	z-index: -1;
+	border-radius: 1rem;
+	background: var(--popover);
+	transition: opacity 0.14s;
+}
+.menu:is([data-starting-style], [data-ending-style]) .quote {
+	left: 0;
+}
+.menu:is([data-starting-style], [data-ending-style]) .quote::before {
+	opacity: 0;
+}
+/* As far as the card reaches above the quote. */
+.lifted:has(.quote):not([data-short]) {
+	margin-top: 0.375rem;
+}
+.lifted[data-short] .quote {
+	display: none;
+}
+/* An emoji alone is a picture itself; its bubble only hints at the colour. */
+.quiet {
+	background: color-mix(in oklab, var(--tone) var(--fill, 16%), var(--background));
+	border-color: color-mix(in oklab, var(--tone) var(--edge, 50%), var(--background));
+	color: color-mix(in oklab, var(--tone) 35%, var(--foreground));
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .quiet {
+	background: color-mix(in oklab, var(--tone) 7%, var(--background));
+	border-color: color-mix(in oklab, var(--tone) 24%, var(--background));
+}
+
 /* A new reaction springs onto the edge of the bubble. */
 .chip {
 	animation: chip 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);

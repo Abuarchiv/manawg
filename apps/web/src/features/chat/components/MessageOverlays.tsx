@@ -77,7 +77,7 @@ export function MessageOverlays({
 	async function copy() {
 		setOverlay(null);
 		try {
-			await navigator.clipboard.writeText(message.body ?? '');
+			await navigator.clipboard.writeText(bubble.story?.reply ?? message.body ?? '');
 			haptic('selection');
 			toast.success(t('copied'));
 		} catch {

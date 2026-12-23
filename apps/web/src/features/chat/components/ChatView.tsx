@@ -16,6 +16,7 @@ import { chatDraftKey } from '../chat-draft';
 import type { OutboxItem } from '../chat-outbox';
 import { previewBody } from '../chat-pure';
 import type { ChatMessageInput, PendingChatSendRequest } from '../chat-send';
+import { writtenText } from '../chat-story';
 import { useChatOutbox } from '../hooks/use-chat-outbox';
 import { type ChatMessageDto, type ChatReactionRow, useChatRoom } from '../hooks/use-chat-room';
 import { useChatViewportFit } from '../hooks/use-chat-viewport-fit';
@@ -203,7 +204,13 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 				replyFocusRequest={replyFocusRequest}
 				replyToPreview={
 					replyTo
-						? previewBody(replyTo.body ?? (replyTo.imageUrl ? t('imagePreview') : ''), 80)
+						? previewBody(
+								writtenText(
+									replyTo.body,
+									members.map((m) => m.name),
+								) ?? (replyTo.imageUrl ? t('imagePreview') : ''),
+								80,
+							)
 						: null
 				}
 				replyToSenderName={replyToSender?.name ?? null}

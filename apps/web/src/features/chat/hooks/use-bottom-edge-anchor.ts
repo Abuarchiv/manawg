@@ -10,28 +10,29 @@ export function useBottomEdgeAnchor(scrollRef: RefObject<HTMLElement | null>): v
 	useEffect(() => {
 		const view = scrollRef.current;
 		if (!view || typeof ResizeObserver === 'undefined') return;
-		let top = 0;
-		let height = 0;
-		let atEnd = false;
-		const remember = () => {
+		let top = view.scrollTop;
+		let height = view.clientHeight;
+		let total = view.scrollHeight;
+		const observer = new ResizeObserver(() => {
+			// Exactly at the end of what was there before, even when a send went there only just now.
+			// Further down means older messages came in above and the scroller moved on with them.
+			if (Math.abs(view.scrollTop + height - total) <= 1) view.scrollTop = view.scrollHeight;
+			// Any other position that changed in the same frame was chosen by a jump or the browser.
+			else if (view.scrollTop === top) view.scrollTop = top + height - view.clientHeight;
 			top = view.scrollTop;
 			height = view.clientHeight;
-			atEnd = view.scrollHeight - height - top <= 1;
-		};
-		remember();
-		const observer = new ResizeObserver(() => {
-			// A position that changed in the same frame was chosen by a jump, a send or the browser.
-			if (view.scrollTop === top) {
-				view.scrollTop = atEnd ? view.scrollHeight : top + height - view.clientHeight;
-			}
-			remember();
+			total = view.scrollHeight;
 		});
+		// Only the position: the history may have grown already when the scroll is reported.
+		const onScroll = () => {
+			top = view.scrollTop;
+		};
 		observer.observe(view);
 		if (view.firstElementChild) observer.observe(view.firstElementChild);
-		view.addEventListener('scroll', remember, { passive: true });
+		view.addEventListener('scroll', onScroll, { passive: true });
 		return () => {
 			observer.disconnect();
-			view.removeEventListener('scroll', remember);
+			view.removeEventListener('scroll', onScroll);
 		};
 	}, [scrollRef]);
 }

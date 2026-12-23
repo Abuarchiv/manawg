@@ -37,7 +37,8 @@ export function JumpToNewest({
 			direction="end"
 			aria-label={missed > 0 ? t('scrollEndNew', { count: missed }) : t('scrollEnd')}
 			behavior={reducedMotion ? 'auto' : 'smooth'}
-			className="inset-s-auto end-4 size-11 translate-x-0 border-0 bg-card shadow-float hover:bg-card data-[direction=end]:bottom-2 rtl:translate-x-0"
+			// The only field in the history is a message being edited; the button would cover its "save".
+			className="group-has-[textarea]/message-scroller:hidden inset-s-auto end-4 size-11 translate-x-0 border-0 bg-card shadow-float hover:bg-card data-[direction=end]:bottom-2 rtl:translate-x-0"
 			onClick={() => haptic('selection')}
 		>
 			<ChevronDown aria-hidden className="size-6" />

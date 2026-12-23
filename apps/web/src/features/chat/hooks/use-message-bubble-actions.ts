@@ -6,6 +6,8 @@ import type { BubbleMessage } from '../chat-types';
 
 interface BubbleActionsOptions {
 	message: BubbleMessage;
+	/** What the sender can edit: the body without the quote in front of it. */
+	text: string;
 	draftKey: string;
 	onReact: (messageId: string, emoji: string) => Promise<Message | null>;
 	onUnreact: (messageId: string, emoji: string) => Promise<Message | null>;
@@ -19,6 +21,7 @@ interface BubbleActionsOptions {
  */
 export function useMessageBubbleActions({
 	message,
+	text,
 	draftKey,
 	onReact,
 	onUnreact,
@@ -26,7 +29,7 @@ export function useMessageBubbleActions({
 	onDelete,
 }: BubbleActionsOptions) {
 	const [editing, setEditing] = useState(false);
-	const [draft, setDraft] = useState(message.body ?? '');
+	const [draft, setDraft] = useState(text);
 	const [hasDraft, setHasDraft] = useState(false);
 	const [pending, setPending] = useState(false);
 	const [reactionPending, setReactionPending] = useState<string | null>(null);
@@ -37,11 +40,11 @@ export function useMessageBubbleActions({
 	useEffect(() => {
 		const saved = readDraft<{ body?: string }>(draftKey);
 		// A draft identical to the stored message is no unsaved change.
-		if (typeof saved?.body === 'string' && saved.body !== (message.body ?? '')) {
+		if (typeof saved?.body === 'string' && saved.body !== text) {
 			setDraft(saved.body);
 			setHasDraft(true);
 		}
-	}, [draftKey, message.body]);
+	}, [draftKey, text]);
 
 	function changeDraft(value: string) {
 		setDraft(value);
@@ -50,7 +53,7 @@ export function useMessageBubbleActions({
 	}
 
 	function startEdit() {
-		if (!hasDraft) setDraft(message.body ?? '');
+		if (!hasDraft) setDraft(text);
 		setError(null);
 		setEditing(true);
 	}
@@ -75,15 +78,15 @@ export function useMessageBubbleActions({
 	}
 
 	async function saveEdit() {
-		const text = draft.trim();
-		if (!text || pendingRef.current) return;
+		const next = draft.trim();
+		if (!next || pendingRef.current) return;
 		// Unchanged text sends no PATCH; it would mark the message as edited for no reason.
-		if (text === (message.body ?? '').trim()) {
+		if (next === text.trim()) {
 			cancelEdit();
 			return;
 		}
 		await runExclusive(async () => {
-			const failure = await onEdit(message.id, text);
+			const failure = await onEdit(message.id, next);
 			if (failure === null) {
 				setEditing(false);
 				setHasDraft(false);

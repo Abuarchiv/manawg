@@ -34,6 +34,11 @@ export function parseStoryReply(body: string | null, names: readonly string[]): 
 	return null;
 }
 
+/** What was written, without the story it answers; for the places that quote a message in a line. */
+export function writtenText(body: string | null, names: readonly string[]): string | null {
+	return parseStoryReply(body, names)?.reply ?? body;
+}
+
 export type StoryGround = 'cloth' | 'chore' | 'expense' | 'note';
 
 /** A chore or expense is named in a few words; anything longer is the text of a note. */

@@ -141,21 +141,27 @@ function MenuParts({
 			const view = column?.parentElement;
 			if (!from || !column || !bar || !copy || !card || !view) return;
 			const frame = source.current?.closest('[data-chat-frame]')?.getBoundingClientRect();
-			const top = Number.parseFloat(getComputedStyle(view).paddingTop);
-			const bottom = view.clientHeight - Number.parseFloat(getComputedStyle(view).paddingBottom);
-			const above = top + bar.offsetHeight + GAP_PX;
-			const below = bottom - card.offsetHeight - GAP_PX;
-			const height = Math.min(from.height, Math.max(below - above, BUBBLE_MIN_PX));
-			const bubbleTop = Math.max(above, Math.min(from.top, below - height));
 			// Only the side the bubble hangs on follows it; bar and card may be wider than a short bubble.
+			// Set before anything is measured: the width decides how tall the card is.
 			column.style.paddingInline = isOwn
 				? `${GAP_PX}px ${view.clientWidth - from.right}px`
 				: `${from.left}px ${GAP_PX}px`;
-			column.style.marginTop = `${bubbleTop - above}px`;
-			column.style.setProperty('--from', `${from.top - bubbleTop}px`);
+			const top = Number.parseFloat(getComputedStyle(view).paddingTop);
+			const bottom = view.clientHeight - Number.parseFloat(getComputedStyle(view).paddingBottom);
+			const below = bottom - card.offsetHeight - GAP_PX;
+			const room = Math.max(below - top - bar.offsetHeight - GAP_PX, BUBBLE_MIN_PX);
 			copy.style.width = `${from.width}px`;
+			// Without room for both, the story goes: the answer is what one acts on.
+			copy.toggleAttribute('data-short', from.height > room);
+			const full = from.height > room ? copy.scrollHeight : from.height;
+			const height = Math.min(full, room);
+			const above = top + copy.offsetTop - bar.offsetTop;
+			const start = from.bottom - full;
+			const bubbleTop = Math.max(above, Math.min(start, below - height));
+			column.style.marginTop = `${bubbleTop - above}px`;
+			column.style.setProperty('--from', `${start - bubbleTop}px`);
 			copy.style.maxHeight = `${height}px`;
-			copy.toggleAttribute('data-cut', height < from.height);
+			copy.toggleAttribute('data-cut', height < full);
 			if (!isOwn && frame) {
 				// Seven reactions are wider than what lies right of the avatar.
 				const over = from.left + bar.offsetWidth - (frame.right - GAP_PX);
@@ -216,9 +222,10 @@ function MenuParts({
 				aria-hidden
 				inert
 				className={cn(
-					'min-w-0 shrink-0 scale-[1.03] transition-transform duration-[190ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] group-data-ending-style/menu:translate-y-(--from) group-data-ending-style/menu:scale-100 group-data-starting-style/menu:translate-y-(--from) group-data-starting-style/menu:scale-100 data-cut:overflow-hidden data-cut:mask-[linear-gradient(#000_calc(100%-3rem),transparent)] motion-reduce:scale-100 motion-reduce:transition-none',
+					styles.lifted,
+					'flex min-w-0 shrink-0 flex-col scale-[1.03] transition-transform duration-[190ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] group-data-ending-style/menu:translate-y-(--from) group-data-ending-style/menu:scale-100 group-data-starting-style/menu:translate-y-(--from) group-data-starting-style/menu:scale-100 data-cut:overflow-hidden data-cut:mask-[linear-gradient(#000_calc(100%-3rem),transparent)] motion-reduce:scale-100 motion-reduce:transition-none',
 					leaving,
-					isOwn ? 'origin-right' : 'origin-left',
+					isOwn ? 'origin-right items-end' : 'origin-left items-start',
 				)}
 			>
 				{bubble}
@@ -227,7 +234,7 @@ function MenuParts({
 			<div
 				ref={cardRef}
 				className={cn(
-					'isolate w-[14.75rem] max-w-full shrink-0 overflow-hidden rounded-[1.5rem] bg-popover px-4 py-0.5 shadow-float transition-[opacity,transform] group-data-ending-style/menu:scale-90 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-75 group-data-starting-style/menu:opacity-0',
+					'isolate w-[14.75rem] max-w-full shrink-0 overflow-hidden rounded-[1.5rem] bg-popover px-[16px] py-0.5 shadow-float transition-[opacity,transform] group-data-ending-style/menu:scale-90 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-75 group-data-starting-style/menu:opacity-0',
 					spring,
 					leaving,
 					isOwn ? 'origin-top-right' : 'origin-top-left',
@@ -305,12 +312,13 @@ function ActionRow({
 			type="button"
 			onClick={onClick}
 			className={cn(
-				'relative flex min-h-13 w-full items-center justify-between gap-3 border-border text-start text-base font-medium outline-none not-first:border-t before:absolute before:inset-x-[-1rem] before:inset-y-0 before:-z-1 active:before:bg-secondary focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
+				// Sides and icon keep their size with large text, so that "Bearbeiten" fits on one line.
+				'relative flex min-h-13 w-full items-center justify-between gap-[12px] border-border text-start text-base font-medium outline-none not-first:border-t before:absolute before:inset-x-[-16px] before:inset-y-0 before:-z-1 active:before:bg-secondary focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
 				className,
 			)}
 		>
 			<span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-			<Icon aria-hidden className="size-5.5 shrink-0" />
+			<Icon aria-hidden className="size-[22px] shrink-0" />
 		</button>
 	);
 }

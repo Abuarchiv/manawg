@@ -67,10 +67,10 @@ export function ChatHeader() {
 						aria-label={t('close')}
 						className={cn(
 							buttonVariants({ variant: 'secondary', size: 'icon' }),
-							'size-11 shrink-0',
+							'size-[44px] shrink-0',
 						)}
 					>
-						<X aria-hidden className="size-6" />
+						<X aria-hidden className="size-[24px]" />
 					</Link>
 				</div>
 			</div>

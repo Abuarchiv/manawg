@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { richArgument } from '@/components/entry/rich-argument';
 import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -10,7 +10,6 @@ import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { choreThing, expenseThing } from '@/shared/things';
 import { systemAmountText } from '../chat-system';
-import { titleSize } from '../title-size';
 
 interface SystemMessageProps {
 	shareCode: string;
@@ -120,7 +119,7 @@ export function SystemMessage({
 					</ByLine>
 					<span
 						className="mt-1 line-clamp-3 w-[58%] pb-[0.08em] leading-[1.05] font-extrabold tracking-[-0.035em] break-words"
-						style={titleSize(title, 1.6875, 95)}
+						style={titleSize(title)}
 					>
 						{title}
 					</span>
@@ -134,6 +133,18 @@ export function SystemMessage({
 		default:
 			return <SystemPill>{t('unknown')}</SystemPill>;
 	}
+}
+
+/** Only words of this length may be hyphenated; short ones move to the next line whole. */
+const HYPHENATE_FROM = 13;
+
+/** Large, but never so large that the longest word of the title has to break beside the photo. */
+function titleSize(title: string): CSSProperties {
+	const longest = Math.max(...title.split(/[\s-]+/).map((word) => word.length));
+	return {
+		fontSize: `max(1.0625rem, min(1.6875rem, ${Math.round(95 / longest)}cqw))`,
+		...(longest >= HYPHENATE_FROM ? { hyphens: 'auto' } : {}),
+	};
 }
 
 function Poster({

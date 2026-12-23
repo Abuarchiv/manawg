@@ -511,22 +511,30 @@ test.describe('chat pinboard reflow 200', () => {
 test.describe('chat scroll position', () => {
 	skipUnlessFixtures();
 
-	async function scrollOffEnd(page: Page) {
+	/** Messages a second apart, the last one `endsAgo` seconds old. */
+	function textMessages(length: number, body: (index: number) => string, endsAgo = 1) {
 		const now = Date.now();
-		const messages = Array.from({ length: 40 }, (_, index) => ({
-			id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
-			wgId: FIXTURE_WG.id,
-			senderMemberId: FIXTURE_WG.memberId,
-			kind: 'text',
-			body: `Scroll-Nachricht ${index + 1}`,
-			imageUrl: null,
-			replyToMessageId: null,
-			systemKind: null,
-			systemPayload: null,
-			createdAt: new Date(now - (40 - index) * 1000).toISOString(),
-			editedAt: null,
-			deletedAt: null,
-		}));
+		return Array.from({ length }, (_, index) => {
+			const age = length - 1 - index + endsAgo;
+			return {
+				id: `00000000-0000-4000-8000-${String(1000 - age).padStart(12, '0')}`,
+				wgId: FIXTURE_WG.id,
+				senderMemberId: FIXTURE_WG.memberId,
+				kind: 'text',
+				body: body(index),
+				imageUrl: null,
+				replyToMessageId: null,
+				systemKind: null,
+				systemPayload: null,
+				createdAt: new Date(now - age * 1000).toISOString(),
+				editedAt: null,
+				deletedAt: null,
+			};
+		});
+	}
+
+	async function scrollOffEnd(page: Page) {
+		const messages = textMessages(40, (index) => `Scroll-Nachricht ${index + 1}`);
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, (route) =>
 			route.request().method() === 'GET'
 				? route.fulfill({ json: { messages, reactions: [] } })
@@ -602,5 +610,38 @@ test.describe('chat scroll position', () => {
 		await expect.poll(fromEnd).toBeLessThanOrEqual(1);
 		await page.getByRole('textbox', { name: 'Chat-Nachricht' }).fill('Eins\nZwei\nDrei\nVier');
 		await expect.poll(fromEnd).toBeLessThanOrEqual(1);
+	});
+
+	test('older messages load above the one being read without moving away from it', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await setupMember(page);
+		const latest = textMessages(50, (index) => `Kurz ${index + 1}`);
+		// Taller than everything loaded so far.
+		const older = textMessages(50, () => 'Eine lange ältere Nachricht. '.repeat(12), 51);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, (route) => {
+			if (route.request().method() !== 'GET') return route.fallback();
+			const messages = new URL(route.request().url()).searchParams.has('before') ? older : latest;
+			return route.fulfill({ json: { messages, refreshedMessages: [], reactions: [] } });
+		});
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
+		await dismissOnboarding(page);
+		await expect(page.locator(`#message-${latest.at(-1)?.id}`)).toBeInViewport({
+			timeout: 15_000,
+		});
+
+		const viewport = page.locator('[data-slot="message-scroller-viewport"]');
+		const loaded = page.locator(`#message-${older.at(-1)?.id}`);
+		// Without a gesture the scroller would still follow the end.
+		await viewport.dispatchEvent('wheel');
+		await expect(async () => {
+			if (!(await loaded.count()))
+				await viewport.evaluate((el) => {
+					el.scrollTop = 0;
+				});
+			await expect(loaded).toBeAttached({ timeout: 1000 });
+		}).toPass({ timeout: 15_000 });
+		await expect(page.locator(`#message-${latest[0]?.id}`)).toBeInViewport();
 	});
 });

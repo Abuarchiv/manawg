@@ -18,6 +18,7 @@ import {
 	countChatReaders,
 	groupMessagesByDay,
 } from '../chat-pure';
+import { parseStoryReply } from '../chat-story';
 import type { BubbleMessage, ReactionSummary } from '../chat-types';
 import { useBottomEdgeAnchor } from '../hooks/use-bottom-edge-anchor';
 import { MessageBubble } from './MessageBubble';
@@ -66,11 +67,12 @@ const POSTER_KINDS: ReadonlySet<string> = new Set(['expense.created', 'chore.com
 const PAPER_PILL =
 	'w-fit min-w-0 rounded-2xl bg-background px-3 py-1 text-center text-meta text-muted-foreground shadow-[0_1px_1.5px_rgb(70_50_10/0.12)] [overflow-wrap:anywhere] dark:shadow-none';
 
-/** Same person within a few minutes: the bubbles belong together. */
+/** Same person within a few minutes: the bubbles belong together, unless a quote stands between them. */
 function continuesRun(
 	previous: BubbleMessage | undefined,
 	current: BubbleMessage | undefined,
 	firstUnreadId: string | null,
+	names: readonly string[],
 ): boolean {
 	if (!previous || !current || current.id === firstUnreadId) return false;
 	const previousTime = Date.parse(previous.createdAt);
@@ -81,7 +83,8 @@ function continuesRun(
 		previous.senderMemberId !== null &&
 		previous.senderMemberId === current.senderMemberId &&
 		currentTime >= previousTime &&
-		currentTime - previousTime <= RUN_WINDOW_MS
+		currentTime - previousTime <= RUN_WINDOW_MS &&
+		!parseStoryReply(current.body, names)
 	);
 }
 
@@ -207,6 +210,7 @@ export function MessageList({
 			messages.filter((message) => !(message.kind === SYSTEM_MESSAGE_KIND && message.deletedAt)),
 		[messages],
 	);
+	const names = useMemo(() => members.map((member) => member.name), [members]);
 	const groups = useMemo(() => groupMessagesByDay(visibleMessages), [visibleMessages]);
 	const oldestId = visibleMessages[0]?.id;
 	const lastOwnId = visibleMessages.findLast(
@@ -234,8 +238,8 @@ export function MessageList({
 	// scrollAnchor stays false: this is a live group chat, not an anchored AI turn.
 	return groups.flatMap((group) =>
 		group.messages.map((message, index) => {
-			const startsRun = !continuesRun(group.messages[index - 1], message, firstUnreadId);
-			const endsRun = !continuesRun(message, group.messages[index + 1], firstUnreadId);
+			const startsRun = !continuesRun(group.messages[index - 1], message, firstUnreadId, names);
+			const endsRun = !continuesRun(message, group.messages[index + 1], firstUnreadId, names);
 			const isSystem = message.kind === SYSTEM_MESSAGE_KIND;
 			const isPoster =
 				isSystem &&

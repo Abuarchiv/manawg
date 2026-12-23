@@ -31,7 +31,7 @@ export default {
 		aloneHint: 'Invita a tus compañeros y podréis escribiros aquí.',
 	},
 	composer: {
-		replyTo: 'Responder a {name}',
+		replyTo: 'Respuesta a {name}',
 		replyToYou: 'Respuesta a ti',
 		cancelReply: 'Cancelar respuesta',
 		draftFailed:

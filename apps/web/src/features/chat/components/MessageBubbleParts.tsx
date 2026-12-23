@@ -10,14 +10,15 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { personStyle } from '../chat-person';
-import { CHAT_BODY_MAX } from '../chat-pure';
 import { reactorNames } from '../chat-reactions';
+import { writtenText } from '../chat-story';
 import type { BubbleMessage, ReactionSummary } from '../chat-types';
 import styles from './chat.module.css';
 
 interface MessageEditFormProps {
 	messageId: string;
 	draft: string;
+	maxLength: number;
 	error: Message | null;
 	pending: boolean;
 	textareaRef: RefObject<HTMLTextAreaElement | null>;
@@ -31,6 +32,7 @@ interface MessageEditFormProps {
 export function MessageEditForm({
 	messageId,
 	draft,
+	maxLength,
 	error,
 	pending,
 	textareaRef,
@@ -41,7 +43,7 @@ export function MessageEditForm({
 }: MessageEditFormProps) {
 	const t = useTranslations('chat.bubble');
 	return (
-		<div className="col-span-full my-1 flex w-full min-w-0 flex-col gap-1 rounded-[1.625rem] bg-background p-1.5 shadow-float ring-2 ring-yellow">
+		<div className="col-span-full mt-0.5 mb-1 flex w-full min-w-0 flex-col gap-1 rounded-[1.625rem] bg-background p-1.5 shadow-float ring-2 ring-yellow">
 			<Textarea
 				ref={textareaRef}
 				value={draft}
@@ -56,7 +58,7 @@ export function MessageEditForm({
 				}}
 				rows={2}
 				disabled={pending}
-				maxLength={CHAT_BODY_MAX}
+				maxLength={maxLength}
 				aria-label={t('editAria')}
 				aria-invalid={Boolean(error)}
 				aria-describedby={error ? `message-edit-error-${messageId}` : undefined}
@@ -76,16 +78,17 @@ export function MessageEditForm({
 }
 
 interface ReplyQuoteProps {
-	isOwn: boolean;
+	onYellow: boolean;
 	/** Null when the quoted message is older than the loaded pages. */
 	replyTo: BubbleMessage | null;
+	names: readonly string[];
 	senderName: string;
 	/** Missing in the copy of a bubble that lifts for its menu. */
 	onJump?: (() => void) | undefined;
 }
 
 /** The message a reply answers, with a bar in the colour of who wrote it; a tap jumps to it. */
-export function ReplyQuote({ isOwn, replyTo, senderName, onJump }: ReplyQuoteProps) {
+export function ReplyQuote({ onYellow, replyTo, names, senderName, onJump }: ReplyQuoteProps) {
 	const t = useTranslations('chat');
 	return (
 		<button
@@ -96,7 +99,7 @@ export function ReplyQuote({ isOwn, replyTo, senderName, onJump }: ReplyQuotePro
 			className={cn(
 				styles.person,
 				'relative z-1 mx-2 mt-2 block w-[calc(100%-1rem)] min-w-0 overflow-hidden rounded-[0.625rem] py-1.5 ps-3 pe-2.5 text-start text-sm leading-[1.125rem] outline-none before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-(--name) focus-visible:ring-3 focus-visible:ring-ring',
-				isOwn ? 'bg-black/7' : 'bg-black/5 dark:bg-white/9',
+				onYellow ? 'bg-black/7' : 'bg-black/5 dark:bg-white/9',
 			)}
 		>
 			<span className="sr-only">{t('menu.jumpToQuote')} </span>
@@ -107,7 +110,8 @@ export function ReplyQuote({ isOwn, replyTo, senderName, onJump }: ReplyQuotePro
 				<span className="line-clamp-3 [overflow-wrap:anywhere]">
 					{replyTo.deletedAt
 						? t('deleted')
-						: (replyTo.body ?? (replyTo.imageUrl ? t('view.imagePreview') : '…'))}
+						: (writtenText(replyTo.body, names) ??
+							(replyTo.imageUrl ? t('view.imagePreview') : '…'))}
 				</span>
 			)}
 		</button>
@@ -124,7 +128,7 @@ interface MessageReactionsProps {
 }
 
 const CHIP =
-	'min-h-[1.6875rem] min-w-[2.6875rem] rounded-full border-0 bg-background px-2 py-0 text-meta leading-none font-semibold shadow-[0_1px_2.5px_rgb(70_50_10/0.24)] hover:bg-background dark:shadow-[0_0_0_1px_var(--border)]';
+	'min-h-[1.6875rem] min-w-[2.6875rem] rounded-full border border-transparent bg-background bg-clip-border px-2 py-0 text-meta leading-none font-semibold shadow-[0_1px_2.5px_rgb(70_50_10/0.24)] hover:bg-background dark:shadow-[0_0_0_1px_var(--border)]';
 
 /** Reactions hanging over the lower edge of the bubble; a tap joins in or takes the own one back. */
 export function MessageReactions({

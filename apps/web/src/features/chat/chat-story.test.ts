@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import de from '@/shared/i18n/messages/de/home';
 import en from '@/shared/i18n/messages/en/home';
 import es from '@/shared/i18n/messages/es/home';
-import { parseStoryReply, storyPicture } from './chat-story';
+import { parseStoryReply, storyPicture, writtenText } from './chat-story';
 
 const NAMES = ['Mina', 'Anna', 'Anna Lena'];
 
@@ -18,6 +18,7 @@ for (const [locale, catalog] of Object.entries({ de, en, es })) {
 			subject: 'Brot, Butter',
 			reply: 'Ist das: Vollkorn?',
 		});
+		assert.equal(writtenText(body, NAMES), 'Ist das: Vollkorn?');
 	});
 }
 
@@ -30,6 +31,7 @@ test('other messages stay as they were written', () => {
 		'Hallo @Mina zu „Brot“: Ja',
 	]) {
 		assert.equal(parseStoryReply(body, NAMES), null);
+		assert.equal(writtenText(body, NAMES), body);
 	}
 });
 

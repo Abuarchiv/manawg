@@ -11,6 +11,8 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
+import { CHAT_BODY_MAX } from '../chat-pure';
+import { parseStoryReply } from '../chat-story';
 import type { BubbleMessage, ReactionSummary } from '../chat-types';
 import { useBubbleGestures } from '../hooks/use-bubble-gestures';
 import { useBubbleTap } from '../hooks/use-bubble-tap';
@@ -19,15 +21,19 @@ import { BubbleBody } from './BubbleBody';
 import styles from './chat.module.css';
 import { MessageEditForm, MessageReactions } from './MessageBubbleParts';
 import type { BubbleOverlay } from './MessageOverlays';
+import { StoryQuote } from './StoryQuote';
 import { UnsentNote } from './UnsentNote';
 
 const loadOverlays = () => import('./MessageOverlays').then((module) => module.MessageOverlays);
-const MessageOverlays = dynamic(loadOverlays);
+// Without `ssr: false` it has no Suspense boundary of its own, and the first menu blanks the whole chat.
+const MessageOverlays = dynamic(loadOverlays, { ssr: false });
 
 /** A message younger than this when it first renders was just sent or received and slides in. */
 const FRESH_MS = 10_000;
 /** What a double tap says. */
 const HEART = '❤️';
+/** Where a bubble stands, and the story it answers above it. */
+const COLUMN = 'col-start-2 flex w-fit max-w-[min(94%,18.125rem)] min-w-0 flex-col';
 
 interface MessageBubbleProps {
 	message: BubbleMessage;
@@ -88,12 +94,19 @@ export const MessageBubble = memo(function MessageBubble({
 	const render = useMessage();
 	const toast = useToast();
 	const { members } = useWg();
+	const memberNames = useMemo(() => members.map((m) => m.name), [members]);
+	const quotedId = message.replyToMessageId;
+	const body = message.body ?? '';
+	const story = quotedId ? null : parseStoryReply(body, memberNames);
+	const text = story?.reply ?? body;
+	const storyLength = body.length - text.length;
 	const actions = useMessageBubbleActions({
 		message,
+		text,
 		draftKey,
 		onReact,
 		onUnreact,
-		onEdit,
+		onEdit: (id, next) => onEdit(id, body.slice(0, storyLength) + next),
 		onDelete,
 	});
 	const { editing, pending, reactionPending, error } = actions;
@@ -115,7 +128,6 @@ export const MessageBubble = memo(function MessageBubble({
 	const isOutgoing = message.outgoing !== undefined;
 	const readBy = members.filter((m) => readByIds.includes(m.id)).map((m) => m.name);
 	const readByAll = readTotal > 0 && readBy.length >= readTotal;
-	const memberNames = useMemo(() => members.map((m) => m.name), [members]);
 
 	function openMenu() {
 		if (pending) return;
@@ -147,21 +159,23 @@ export const MessageBubble = memo(function MessageBubble({
 	const showsReactions =
 		!isDeleted && !isOutgoing && (reactions.length > 0 || reactionPending !== null);
 	const senderName = sender?.name ?? tCommon('unknownPerson');
-	const quotedId = message.replyToMessageId;
+	const ownName = members.find((m) => m.id === currentMemberId)?.name ?? '';
 	const bubble = {
 		message,
 		senderName,
 		isOwn,
 		startsRun,
 		memberNames,
-		ownName: members.find((m) => m.id === currentMemberId)?.name ?? '',
+		ownName,
 		quote: quotedId
 			? { message: replyTo, senderName: replyToSender?.name ?? tCommon('unknownPerson') }
 			: null,
+		story,
 		hasReactions: showsReactions,
 		readByAll,
 	};
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a failed save adds its reason below the field
 	useEffect(() => {
 		if (!editing) {
 			if (wasEditingRef.current) {
@@ -172,11 +186,14 @@ export const MessageBubble = memo(function MessageBubble({
 		}
 		wasEditingRef.current = true;
 		editTextareaRef.current?.focus({ preventScroll: true });
-		// WebKit does not scroll the grown bubble into view on its own; do it after layout so that
-		// save and cancel stay visible.
-		const frame = requestAnimationFrame(() => rowRef.current?.scrollIntoView({ block: 'nearest' }));
+		// WebKit does not scroll the grown bubble into view on its own; do it after layout. With large
+		// text not all of it fits: save and cancel, or the reason of a failed save, come first then.
+		const frame = requestAnimationFrame(() => {
+			for (const part of [rowRef.current, rowRef.current?.lastElementChild])
+				part?.scrollIntoView({ block: 'nearest' });
+		});
 		return () => cancelAnimationFrame(frame);
-	}, [editing]);
+	}, [editing, error]);
 
 	return (
 		// Swipe right to reply: the row slides, the reply arrow fades in behind it.
@@ -194,6 +211,9 @@ export const MessageBubble = memo(function MessageBubble({
 				aria-busy={pending || Boolean(reactionPending) || message.outgoing?.status === 'sending'}
 				className={cn(
 					'grid grid-cols-[32px_minmax(0,1fr)] gap-x-[9px] px-[15px] transition-transform duration-200 ease-out',
+					story && 'pt-[11px]',
+					// Clear of the fade at the lower edge of the history.
+					editing && '*:scroll-mb-[48px]',
 					fresh && [
 						'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2',
 						'motion-safe:[animation-duration:170ms]',
@@ -209,17 +229,35 @@ export const MessageBubble = memo(function MessageBubble({
 					/>
 				)}
 				{editing ? (
-					<MessageEditForm
-						messageId={message.id}
-						draft={actions.draft}
-						error={error}
-						pending={pending}
-						textareaRef={editTextareaRef}
-						onChange={actions.changeDraft}
-						onSave={() => void actions.saveEdit()}
-						onCancel={actions.cancelEdit}
-						canCancel={() => !actions.pendingRef.current}
-					/>
+					<>
+						{story && (
+							<div className={cn(COLUMN, 'items-end justify-self-end [--tone:var(--own)]')}>
+								<StoryQuote story={story} toViewer={story.name === ownName} isOwn />
+							</div>
+						)}
+						<MessageEditForm
+							messageId={message.id}
+							draft={actions.draft}
+							maxLength={CHAT_BODY_MAX - storyLength}
+							error={error}
+							pending={pending}
+							textareaRef={editTextareaRef}
+							onChange={actions.changeDraft}
+							onSave={() => void actions.saveEdit()}
+							onCancel={actions.cancelEdit}
+							canCancel={() => !actions.pendingRef.current}
+						/>
+						{error && (
+							<Alert
+								id={`message-edit-error-${message.id}`}
+								variant="destructive"
+								// The pattern of the paper would run behind the words.
+								className="col-span-full mt-1.5 bg-[color-mix(in_oklab,var(--destructive)_10%,var(--background))]"
+							>
+								<AlertDescription>{render(error)}</AlertDescription>
+							</Alert>
+						)}
+					</>
 				) : isDeleted ? (
 					<p
 						ref={deletedRef}
@@ -235,7 +273,8 @@ export const MessageBubble = memo(function MessageBubble({
 					<div
 						ref={liftRef}
 						className={cn(
-							'col-start-2 row-start-1 flex w-fit max-w-[min(94%,18.125rem)] min-w-0 flex-col',
+							COLUMN,
+							'row-start-1',
 							isOwn ? 'items-end justify-self-end' : 'items-start',
 							lifted && 'opacity-0',
 						)}
@@ -252,7 +291,20 @@ export const MessageBubble = memo(function MessageBubble({
 								onJump={() => {
 									if (quotedId && !gestures.swallowsClick()) onJump(quotedId);
 								}}
-							/>
+							>
+								{heart && (
+									<span
+										aria-hidden
+										onAnimationEnd={() => setHeart(false)}
+										className={cn(
+											styles.heart,
+											'pointer-events-none absolute inset-0 z-2 flex items-center justify-center text-[3.5rem] leading-none',
+										)}
+									>
+										{HEART}
+									</span>
+								)}
+							</BubbleBody>
 							{/* Covers the bubble; links, the quote and the picture lie above it and keep their own tap. */}
 							{!isOutgoing && (
 								<button
@@ -263,23 +315,15 @@ export const MessageBubble = memo(function MessageBubble({
 									aria-haspopup="dialog"
 									aria-expanded={overlay === 'menu'}
 									aria-label={t('menu.actionsFor', { name: senderName })}
-									aria-describedby={message.body ? bodyId : undefined}
+									aria-describedby={story ? `${bodyId}-story ${bodyId}` : body ? bodyId : undefined}
 									disabled={pending}
 									{...tap}
-									className="absolute inset-0 cursor-pointer rounded-[1.25rem] outline-none focus-visible:ring-3 focus-visible:ring-ring"
-								/>
-							)}
-							{heart && (
-								<span
-									aria-hidden
-									onAnimationEnd={() => setHeart(false)}
 									className={cn(
-										styles.heart,
-										'pointer-events-none absolute inset-0 z-2 flex items-center justify-center text-[3.5rem] leading-none',
+										'absolute cursor-pointer rounded-[1.25rem] outline-none focus-visible:ring-3 focus-visible:ring-ring',
+										// The focus ring keeps clear of the words of a quote, which have no ground.
+										story ? '-inset-1.5' : 'inset-0',
 									)}
-								>
-									{HEART}
-								</span>
+								/>
 							)}
 						</div>
 						{showsReactions && (
@@ -292,15 +336,6 @@ export const MessageBubble = memo(function MessageBubble({
 							/>
 						)}
 					</div>
-				)}
-				{error && overlay === null && (
-					<Alert
-						id={`message-edit-error-${message.id}`}
-						variant="destructive"
-						className="col-span-full mt-1.5"
-					>
-						<AlertDescription>{render(error)}</AlertDescription>
-					</Alert>
 				)}
 				{message.outgoing?.status === 'failed' && (
 					<UnsentNote
