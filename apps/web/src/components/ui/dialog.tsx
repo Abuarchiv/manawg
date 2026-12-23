@@ -5,6 +5,7 @@ import * as React from 'react';
 
 import { cn } from '@/shared/lib/cn';
 import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
+import { DimEdges } from './dim-edges';
 
 function Dialog({
 	open: openProp,
@@ -42,14 +43,17 @@ function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
 	return (
-		<DialogPrimitive.Backdrop
-			data-slot="dialog-overlay"
-			className={cn(
-				'fixed inset-0 isolate z-50 bg-black/35 duration-[220ms] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-				className,
-			)}
-			{...props}
-		/>
+		<>
+			<DialogPrimitive.Backdrop
+				data-slot="dialog-overlay"
+				className={cn(
+					'fixed inset-0 isolate z-50 bg-black/35 duration-[220ms] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+					className,
+				)}
+				{...props}
+			/>
+			<DimEdges />
+		</>
 	);
 }
 

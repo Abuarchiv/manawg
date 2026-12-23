@@ -464,6 +464,25 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	background-color: var(--stage-top);
 	pointer-events: none;
 }
+/* Same trick for an open sheet: Safari's bars darken together with the page behind it. */
+.dim-edge {
+	display: none;
+}
+@supports (-webkit-touch-callout: none) {
+	.dim-edge {
+		display: block;
+		position: fixed;
+		inset-inline: 0;
+		/* Safari asks for the topmost fixed element, and a sheet's viewport covers the screen. */
+		z-index: 51;
+		height: 6px;
+		background-color: color-mix(in srgb, var(--dim-edge, var(--background)) 65%, black);
+		pointer-events: none;
+	}
+	:root:has(.stage-edge:not([hidden])) .dim-edge.top-0 {
+		--dim-edge: var(--stage-top);
+	}
+}
 /* Light falling in through a window. */
 .stage::after {
 	content: "";

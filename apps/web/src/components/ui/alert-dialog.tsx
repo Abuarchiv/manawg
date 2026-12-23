@@ -5,6 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/shared/lib/cn';
 import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
+import { DimEdges } from './dim-edges';
 
 function AlertDialog({
 	open: openProp,
@@ -42,16 +43,19 @@ function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
 
 function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {
 	return (
-		<AlertDialogPrimitive.Backdrop
-			data-slot="alert-dialog-overlay"
-			// Also inside a sheet, which would otherwise stay as bright as the dialog on it.
-			forceRender
-			className={cn(
-				'fixed inset-0 isolate z-50 bg-black/35 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-				className,
-			)}
-			{...props}
-		/>
+		<>
+			<AlertDialogPrimitive.Backdrop
+				data-slot="alert-dialog-overlay"
+				// Also inside a sheet, which would otherwise stay as bright as the dialog on it.
+				forceRender
+				className={cn(
+					'fixed inset-0 isolate z-50 bg-black/35 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+					className,
+				)}
+				{...props}
+			/>
+			<DimEdges />
+		</>
 	);
 }
 
