@@ -39,7 +39,7 @@ export function Group({
 const ROW = 'flex min-h-16 min-w-0 flex-wrap items-center gap-x-3.5 gap-y-1 py-2 text-left';
 
 /** Ground and touch reaction of a row that is one big button; it reaches a little over the text edge. */
-export const PRESSABLE =
+const PRESSABLE =
 	'relative -mx-3 w-[calc(100%+1.5rem)] rounded-2xl px-3 outline-none transition-[background-color,transform] duration-150 active:bg-secondary focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60 motion-safe:active:scale-[0.98]';
 
 interface RowProps {

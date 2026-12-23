@@ -250,9 +250,7 @@ test('malformed recurring-template success queues once across split rotation, dr
 
 	await navigateToFeature(restoredPage, `/wg/${FIXTURE_WG.shareCode}/shopping`);
 	await expect.poll(() => queuedActionCount(restoredPage, 'recurring.create')).toBe(1);
-	await expect(restoredPage.locator('[data-offline-banner]')).toContainText(
-		'1 Änderung wartet',
-	);
+	await expect(restoredPage.locator('[data-offline-banner]')).toContainText('1 Änderung wartet');
 	replayEnabled = true;
 	await sendQueueIfStillPending(restoredPage, () =>
 		queuedActionCount(restoredPage, 'recurring.create'),
@@ -406,9 +404,7 @@ test('a malformed recurring-expense success replays the queued request with its 
 		blockedAttempts,
 		attempts[0]?.key ?? null,
 	);
-	await expect(replayPage.locator('[data-offline-banner]')).toContainText(
-		'1 Änderung wartet',
-	);
+	await expect(replayPage.locator('[data-offline-banner]')).toContainText('1 Änderung wartet');
 
 	replayEnabled = true;
 	await sendQueueIfStillPending(replayPage, () => queuedRecurringExpenseCount(replayPage));

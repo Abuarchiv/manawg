@@ -70,6 +70,7 @@ export default {
 	},
 	accessTab: {
 		signIn: 'Inicio de sesión',
+		google: 'Google',
 		googleLinked: 'Vinculado a tu cuenta',
 	},
 	agents: {

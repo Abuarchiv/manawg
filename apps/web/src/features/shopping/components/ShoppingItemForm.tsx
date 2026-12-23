@@ -45,7 +45,7 @@ function Field({
 
 /**
  * Sheet of one item: its photo, name and amount to change right there, who added or bought it.
- * The black button does the next step for the item, or saves once something was changed.
+ * The black button does the next step for the item, or saves once something is different.
  */
 export function ShoppingItemForm({
 	item,

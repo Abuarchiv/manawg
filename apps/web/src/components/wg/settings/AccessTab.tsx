@@ -95,7 +95,7 @@ export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTa
 									<KeyRound />
 								</RowIcon>
 							}
-							label="Google"
+							label={t('google')}
 							detail={t('googleLinked')}
 						/>
 					)}

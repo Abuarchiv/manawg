@@ -6,7 +6,7 @@ import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { apiFetch } from '@/core/infra/api-client';
 import type { Message } from '@/shared/i18n/message';
 
-export interface InviteListItem {
+interface InviteListItem {
 	id: string;
 	createdAt: string;
 	expiresAt: string;

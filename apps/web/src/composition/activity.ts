@@ -8,7 +8,7 @@ import {
 	auditDetail,
 	getAuditHref,
 } from './activity-audit';
-import type { ActivityFilter, ActivityItem, ActivityKind } from './activity-types';
+import type { ActivityFilter, ActivityItem } from './activity-types';
 
 export {
 	type ActivityReminder,
@@ -16,7 +16,7 @@ export {
 	getActivityReminders,
 	REMINDER_ANNOUNCEMENT_KINDS,
 } from './activity-reminders';
-export type { ActivityFilter, ActivityItem, ActivityKind };
+export type { ActivityFilter, ActivityItem };
 export { ACTIVITY_HIDDEN_AUDIT_EVENT_TYPES };
 
 export function activityItemKey(

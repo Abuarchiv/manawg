@@ -12,7 +12,7 @@ import type { Message, MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 
 /** Chat audits carry no content worth a feed row and would crowd out real events. */
-export const CHAT_AUDIT_EVENT_TYPES = [
+const CHAT_AUDIT_EVENT_TYPES = [
 	'chat.message.created',
 	'chat.message.edited',
 	'chat.message.deleted',

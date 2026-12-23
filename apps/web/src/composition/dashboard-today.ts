@@ -6,13 +6,7 @@ import { listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
-export type TodayImportantKind =
-	| 'chore'
-	| 'shopping'
-	| 'announcement'
-	| 'debt'
-	| 'recurring'
-	| 'absence';
+type TodayImportantKind = 'chore' | 'shopping' | 'announcement' | 'debt' | 'recurring' | 'absence';
 
 export interface TodayImportantItem {
 	kind: TodayImportantKind;
@@ -75,7 +69,7 @@ export interface TodayImportantInput {
 	locale?: Locale;
 }
 
-export function dueLabel(iso: string, now: number): Message {
+function dueLabel(iso: string, now: number): Message {
 	const days = calendarDayDistance(iso, now);
 	if (days === null) return { key: 'home.due.checkDate' };
 	if (days < 0) return { key: 'home.due.overdue', values: { count: Math.abs(days) } };

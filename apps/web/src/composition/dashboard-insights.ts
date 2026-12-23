@@ -2,7 +2,6 @@ export {
 	getForYouItems,
 	getTodayImportantItems,
 	type TodayImportantItem,
-	type TodayImportantKind,
 } from './dashboard-today';
 export {
 	getBerlinWeekWindow,

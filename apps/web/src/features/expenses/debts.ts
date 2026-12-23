@@ -247,20 +247,3 @@ export function computeOldestDebtAges(
 		return diffMs <= 0 ? 0 : Math.floor(diffMs / MS_PER_DAY);
 	});
 }
-
-export function findPairBalance(
-	balances: ReadonlyArray<PairBalance>,
-	debtorId: string,
-	creditorId: string,
-	currency?: string,
-): PairBalance | null {
-	const normalizedCurrency = currency === undefined ? undefined : normalizeCurrency(currency);
-	return (
-		balances.find(
-			(b) =>
-				b.debtorId === debtorId &&
-				b.creditorId === creditorId &&
-				(normalizedCurrency === undefined || b.currency === normalizedCurrency),
-		) ?? null
-	);
-}

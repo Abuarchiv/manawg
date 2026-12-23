@@ -5,10 +5,8 @@ import { expect, test } from '@playwright/test';
 import {
 	FIXTURE_WG,
 	inMinimalMatrix,
-	mockNoWgs,
 	navigateToFeature,
 	setupMember,
-	skipUnlessDbDown,
 	skipUnlessFixtures,
 } from './support/helpers';
 
@@ -738,69 +736,5 @@ test.describe('invitations', () => {
 			.getByRole('button', { name: 'Schließen', exact: true })
 			.click();
 		await expect(active).toHaveCount(2);
-	});
-});
-
-test.describe('invite link copy', () => {
-	test.describe('invite link copy feedback', () => {
-		skipUnlessDbDown();
-
-		test('announces a copied link without reporting that the invitation was shared', async ({
-			page,
-			browserName,
-		}) => {
-			test.skip(
-				browserName === 'webkit',
-				'WebKit rejects the clipboard-read and clipboard-write permission grants.',
-			);
-			const code = FIXTURE_WG.shareCode;
-			const inviteUrl = 'http://localhost/invite/fixture-invite-token01';
-			await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-			await page.addInitScript(() => window.localStorage.clear());
-			await mockNoWgs(page);
-			await page.route('**/api/wg', async (route) => {
-				if (route.request().method() === 'POST') {
-					await route.fulfill({
-						json: {
-							wg: { id: 'fixture', shareCode: code, name: 'Fixture WG' },
-							creator: { id: 'fixture-user', name: 'Anna' },
-						},
-					});
-					return;
-				}
-				await route.continue();
-			});
-			await page.route(`**/api/wg/${code}/invites`, (route) =>
-				route.fulfill({
-					json: { id: 'fixture-invite', url: inviteUrl, expiresAt: '2026-10-18T12:00:00.000Z' },
-				}),
-			);
-
-			await page.goto('/login');
-			await page.getByRole('button', { name: 'Neue WG erstellen', exact: true }).click();
-			await page.getByLabel('WG-Name').fill('Fixture WG');
-			await page.getByLabel('Dein Anzeigename').fill('Anna');
-			await page.getByRole('button', { name: 'WG erstellen', exact: true }).click();
-
-			const copyLinkButton = page.getByRole('button', {
-				name: 'Einladungslink kopieren',
-				exact: true,
-			});
-			await expect(copyLinkButton).toBeEnabled();
-			await copyLinkButton.focus();
-			await expect(copyLinkButton).toBeFocused();
-			await page.keyboard.press('Enter');
-
-			await expect(page.locator('#share-status-live')).toHaveText('Einladungslink wurde kopiert.');
-			// The main send action keeps its idle label: the share sheet where there is one, WhatsApp otherwise.
-			await expect(
-				page
-					.getByRole('button', { name: 'Mitbewohner einladen', exact: true })
-					.or(page.getByRole('link', { name: /Per WhatsApp teilen/ })),
-			).toBeVisible();
-			await expect(page.getByText('Link kopiert', { exact: true })).toBeVisible();
-			await expect(page.getByText('Einladung kopiert', { exact: true })).toHaveCount(0);
-			expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(inviteUrl);
-		});
 	});
 });

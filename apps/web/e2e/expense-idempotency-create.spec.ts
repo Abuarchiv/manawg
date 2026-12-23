@@ -146,9 +146,7 @@ test('an ambiguously acknowledged expense replays its queued request with the or
 		blockedAttempts,
 		attempts[0]?.key ?? null,
 	);
-	await expect(replayPage.locator('[data-offline-banner]')).toContainText(
-		'1 Änderung wartet',
-	);
+	await expect(replayPage.locator('[data-offline-banner]')).toContainText('1 Änderung wartet');
 	replayEnabled = true;
 	await sendQueueIfStillPending(replayPage, () => queuedActionCount(replayPage, 'expense.create'));
 	await expect.poll(() => attempts.length).toBe(2);

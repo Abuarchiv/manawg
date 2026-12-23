@@ -69,6 +69,7 @@ export default {
 	},
 	accessTab: {
 		signIn: 'Sign-in',
+		google: 'Google',
 		googleLinked: 'Linked to your account',
 	},
 	agents: {

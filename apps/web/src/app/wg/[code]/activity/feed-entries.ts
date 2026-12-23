@@ -4,7 +4,7 @@ import { expenseThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 import { type Bundled, type Deed, type Render, titleReader } from './feed-titles';
 
-export interface FeedPerson {
+interface FeedPerson {
 	id: string;
 	name: string;
 }

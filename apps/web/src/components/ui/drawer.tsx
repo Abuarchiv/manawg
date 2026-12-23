@@ -172,16 +172,6 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
 	);
 }
 
-function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="drawer-header"
-			className={cn('flex shrink-0 flex-col gap-1 px-5 pt-4 pb-0', className)}
-			{...props}
-		/>
-	);
-}
-
 function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
 		<div
@@ -218,7 +208,6 @@ export {
 	DrawerContent,
 	DrawerDescription,
 	DrawerFooter,
-	DrawerHeader,
 	DrawerTitle,
 	DrawerTrigger,
 };

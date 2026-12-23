@@ -43,7 +43,7 @@ export function calendarEntries(
 	]);
 }
 
-export function entryDate(entry: CalendarEntry): Date {
+function entryDate(entry: CalendarEntry): Date {
 	return eventDateForDisplay(entry.startsAt, entry.allDay);
 }
 

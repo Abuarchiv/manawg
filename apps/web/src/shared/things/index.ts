@@ -282,7 +282,8 @@ const EVENTS: readonly Rule[] = [
 ];
 
 const plain = (text: string) =>
-	text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '');
+	// Upper case first: that spells the sharp s out as "ss".
+	text.toUpperCase().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
 const find = (rules: readonly Rule[], text: string): Thing | undefined => {
 	const words = plain(text);
