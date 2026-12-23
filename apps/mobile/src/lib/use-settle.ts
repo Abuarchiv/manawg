@@ -2,10 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { mutationError } from '@/core/http/error-codes';
 import { formatEuroCents } from '@/core/utils/money';
-import {
-	cashVoidError,
-	settlementError,
-} from '@/features/expenses/components/debts/settlement-errors';
+import { settlementError } from '@/features/expenses/components/debts/settlement-errors';
 import type { ReminderHistoryItem } from '@/features/expenses/expense-types';
 import { canSendReminder, REMINDER_COOLDOWN_HOURS } from '@/features/expenses/reminders';
 import type { Message } from '@/shared/i18n/message';
@@ -13,9 +10,11 @@ import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
+import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useUndoPayment } from '~/lib/use-undo-payment';
 
 /** An open debt seen from the signed-in person; `owed` means the other one owes. */
 export type OwnDebt = {
@@ -74,6 +73,8 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 	const [busy, setBusy] = useState<'record' | 'remind' | null>(null);
 	const [error, setError] = useState<Message | null>(null);
 
+	const undo = useUndoPayment();
+
 	const reload = () => {
 		void client.invalidateQueries({ queryKey: flatKey(flat, 'expenses') });
 		void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
@@ -107,7 +108,7 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 					currency: debt.currency,
 					expectedNetCents: debt.cents,
 				};
-				const payment = await idempotent('record', JSON.stringify(body), (idempotencyKey) =>
+				const payment = await idempotent('record', sameBody(body), (idempotencyKey) =>
 					api<{ paymentId: string; amountCents: number }>(flatPath(flat, 'payments/manual'), {
 						method: 'POST',
 						body,
@@ -129,23 +130,6 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 			settlementError,
 		);
 
-	async function undo(paymentId: string) {
-		try {
-			await idempotent('undo', paymentId, (idempotencyKey) =>
-				api(flatPath(flat, `payments/manual/${paymentId}`), {
-					method: 'DELETE',
-					memberId: flat.memberId,
-					idempotencyKey,
-				}),
-			);
-			show({ text: t('native.settleUndone') });
-		} catch (cause) {
-			show({ text: t(cashVoidError(errorCode(cause))) });
-		} finally {
-			reload();
-		}
-	}
-
 	const remind = (debt: OwnDebt) =>
 		run(
 			'remind',
@@ -156,7 +140,7 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 					currency: debt.currency,
 				};
 				// A missing push is no failure: the server sends a mail instead.
-				await idempotent('remind', JSON.stringify(body), (idempotencyKey) =>
+				await idempotent('remind', sameBody(body), (idempotencyKey) =>
 					api(flatPath(flat, 'reminders'), {
 						method: 'POST',
 						body,

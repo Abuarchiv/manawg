@@ -1,6 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
-import { Image, KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { type ReactNode, useEffect, useRef } from 'react';
+import {
+	Image,
+	Keyboard,
+	KeyboardAvoidingView,
+	ScrollView,
+	type ScrollViewInstance,
+	View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glyph } from '~/components/glyph';
 import { Tappable, Typography } from '~/components/ui';
@@ -25,6 +32,14 @@ export function EntryLayout({
 }) {
 	const colors = useColors();
 	const t = useT();
+	const scroll = useRef<ScrollViewInstance>(null);
+
+	// The form ends with its button, which would otherwise stay behind the keyboard.
+	useEffect(() => {
+		const shown = Keyboard.addListener('keyboardDidShow', () => scroll.current?.scrollToEnd());
+		return () => shown.remove();
+	}, []);
+
 	// Steps after the first are for typing, so the mark steps back.
 	const mark = brand ? 220 : 132;
 	return (
@@ -49,6 +64,7 @@ export function EntryLayout({
 						</Tappable>
 					) : null}
 					<ScrollView
+						ref={scroll}
 						keyboardShouldPersistTaps="handled"
 						bounces={false}
 						contentContainerStyle={{ flexGrow: 1 }}

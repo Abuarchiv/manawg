@@ -1,39 +1,43 @@
 import { useState } from 'react';
 import { Share } from 'react-native';
-import { useSnackbar } from '~/components/snackbar';
 import { api } from '~/lib/api';
-import { useT } from '~/lib/i18n';
+import { type NativeKey, useT } from '~/lib/i18n';
+import { sameBody } from '~/lib/idempotent';
 import { flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
 
-/** Creates an invite link and hands it to the share sheet of the phone. */
+/**
+ * Creates an invite link and hands it to the share sheet of the phone. The caller shows a failure
+ * itself, because a notice of the app would stay hidden behind an open sheet.
+ */
 export function useInvite() {
 	const t = useT();
 	const flat = useFlat();
-	const show = useSnackbar();
 	const idempotent = useIdempotent();
 	const [inviting, setInviting] = useState(false);
+	const [error, setError] = useState<NativeKey | null>(null);
 
 	async function invite() {
 		if (inviting) return;
 		setInviting(true);
+		setError(null);
 		try {
-			const { url } = await idempotent('invite', flat.code, (idempotencyKey) =>
+			const { url } = await idempotent('invite', sameBody({}), (idempotencyKey, body) =>
 				api<{ url: string }>(flatPath(flat, 'invites'), {
 					method: 'POST',
-					body: {},
+					body,
 					memberId: flat.memberId,
 					idempotencyKey,
 				}),
 			);
 			await Share.share({ message: t('native.invite', { name: flat.name, url }) });
 		} catch {
-			show({ text: t('native.inviteFailed') });
+			setError('native.inviteFailed');
 		} finally {
 			setInviting(false);
 		}
 	}
 
-	return { invite, inviting };
+	return { invite, inviting, error };
 }

@@ -2,6 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Glyph, type GlyphName } from '~/components/glyph';
+import { Sheet } from '~/components/sheet';
 import {
 	Avatar,
 	Button,
@@ -24,7 +25,7 @@ export default function Account() {
 	const t = useT();
 	const flat = useFlat();
 	const { openFlat, signOut } = useSession();
-	const { invite } = useInvite();
+	const { invite, error: inviteError } = useInvite();
 	const active = usePeople().people.filter((person) => person.active);
 	const [busy, setBusy] = useState(false);
 	const [failed, setFailed] = useState(false);
@@ -41,53 +42,64 @@ export default function Account() {
 	}
 
 	return (
-		<ScrollView contentContainerStyle={{ padding: GUTTER, paddingBottom: 40, gap: 28 }}>
-			<View style={{ gap: 20 }}>
-				<Typography variant="title" accessibilityRole="header">
-					{flat.name}
-				</Typography>
-				<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginLeft: -8 }}>
-					{active.map((person) => (
-						<View key={person.id} accessible style={{ width: 72, alignItems: 'center', gap: 8 }}>
-							<Avatar name={person.name} color={person.color} size={52} />
-							<Typography
-								variant="meta"
-								numberOfLines={1}
-								style={person.id === flat.memberId ? { fontFamily: FONT.bold } : null}
-							>
-								{person.id === flat.memberId ? t('home.agenda.you') : person.name}
-							</Typography>
-						</View>
-					))}
+		<Sheet title={t('native.flatAndAccount')} close={t('native.done')}>
+			<ScrollView contentContainerStyle={{ padding: GUTTER, paddingBottom: 40, gap: 28 }}>
+				<View style={{ gap: 20 }}>
+					<Typography variant="title" accessibilityRole="header">
+						{flat.name}
+					</Typography>
+					<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginLeft: -8 }}>
+						{active.map((person) => (
+							<View key={person.id} accessible style={{ width: 72, alignItems: 'center', gap: 8 }}>
+								<Avatar name={person.name} color={person.color} size={52} />
+								<Typography
+									variant="meta"
+									numberOfLines={1}
+									style={person.id === flat.memberId ? { fontFamily: FONT.bold } : null}
+								>
+									{person.id === flat.memberId ? t('home.agenda.you') : person.name}
+								</Typography>
+							</View>
+						))}
+					</View>
 				</View>
-			</View>
-			<Card>
-				<LinkRow
-					first
-					glyph="userPlus"
-					label={t('native.inviteFlatmates')}
-					hint={t('native.inviteHint')}
-					onPress={() => void invite()}
-				/>
-				<LinkRow glyph="houseLine" label={t('native.switchFlat')} onPress={() => openFlat(null)} />
-				<LinkRow
-					glyph="gearSix"
-					opensBrowser
-					label={t('native.openWeb')}
-					hint={t('native.openWebHint')}
-					onPress={() => void WebBrowser.openBrowserAsync(`${API_URL}/wg/${flat.code}/settings`)}
-				/>
-			</Card>
-			<View style={{ gap: 12 }}>
-				<ErrorText>{failed ? t('native.signOutFailed') : null}</ErrorText>
-				<Button
-					variant="secondary"
-					label={t('native.signOut')}
-					busy={busy}
-					onPress={() => void leaveSession()}
-				/>
-			</View>
-		</ScrollView>
+				<View style={{ gap: 12 }}>
+					<Card>
+						<LinkRow
+							first
+							glyph="userPlus"
+							label={t('native.inviteFlatmates')}
+							hint={t('native.inviteHint')}
+							onPress={() => void invite()}
+						/>
+						<LinkRow
+							glyph="houseLine"
+							label={t('native.switchFlat')}
+							onPress={() => openFlat(null)}
+						/>
+						<LinkRow
+							glyph="gearSix"
+							opensBrowser
+							label={t('native.openWeb')}
+							hint={t('native.openWebHint')}
+							onPress={() =>
+								void WebBrowser.openBrowserAsync(`${API_URL}/wg/${flat.code}/settings`)
+							}
+						/>
+					</Card>
+					<ErrorText>{inviteError ? t(inviteError) : null}</ErrorText>
+				</View>
+				<View style={{ gap: 12 }}>
+					<ErrorText>{failed ? t('native.signOutFailed') : null}</ErrorText>
+					<Button
+						variant="secondary"
+						label={t('native.signOut')}
+						busy={busy}
+						onPress={() => void leaveSession()}
+					/>
+				</View>
+			</ScrollView>
+		</Sheet>
 	);
 }
 

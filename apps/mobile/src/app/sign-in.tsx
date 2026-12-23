@@ -8,6 +8,7 @@ import { Button, ErrorText, Field, Typography } from '~/components/ui';
 import { ApiError, api } from '~/lib/api';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useSession } from '~/lib/session';
+import { useNextField } from '~/lib/use-next-field';
 
 const CODE_LENGTH = 8;
 const RESEND_SECONDS = 60;
@@ -40,6 +41,7 @@ export default function SignIn() {
 	const [busy, setBusy] = useState(false);
 	const [resendIn, setResendIn] = useState(0);
 	const codeInput = useRef<TextInputInstance>(null);
+	const { ref: emailField, previous: beforeEmail } = useNextField();
 
 	useEffect(() => {
 		if (resendIn <= 0) return;
@@ -151,9 +153,11 @@ export default function SignIn() {
 							maxLength={MEMBER_NAME_MAX_LENGTH}
 							autoComplete="name"
 							textContentType="name"
+							{...beforeEmail}
 						/>
 					) : null}
 					<Field
+						ref={emailField}
 						label={t('auth.fields.email')}
 						placeholder={t('native.emailPlaceholder')}
 						value={email}

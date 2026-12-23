@@ -156,13 +156,16 @@ expenses; everything else opens in the browser.
   cookies, and writes name the server as their `Origin`.
 - `@/` points to `apps/web/src`: the app reuses pure logic and the message catalogs from there.
   A module it imports must not pull in the database, Next.js or the DOM. `~/` is the app's own `src`.
-  Texts only the app needs are in `src/lib/native-messages.ts`.
+  Texts only the app needs are in `src/lib/native-messages.ts`, also in all three languages.
+- `.github/workflows/mobile.yml` checks it. That workflow is separate from `ci.yml`, so a problem
+  in the app never blocks a web release.
 
 ```sh
 cd apps/mobile
 pnpm install
 EXPO_PUBLIC_API_URL=http://192.168.0.10:3000 pnpm start   # your computer's address; default is app.manawg.com
 pnpm typecheck
+pnpm test                         # unit tests of the money and retry logic
 pnpm bundle                       # the JavaScript for both platforms, as in CI
 ```
 

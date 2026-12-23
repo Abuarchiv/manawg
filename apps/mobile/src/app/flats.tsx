@@ -8,9 +8,11 @@ import { Glyph } from '~/components/glyph';
 import { Button, ErrorText, Field, Tappable, Typography } from '~/components/ui';
 import { ApiError, api, errorCode } from '~/lib/api';
 import { useT } from '~/lib/i18n';
+import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
 import { RADIUS, useColors } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useNextField } from '~/lib/use-next-field';
 
 type Mode = 'choose' | 'create' | 'join';
 
@@ -21,13 +23,19 @@ export default function Flats() {
 	const [mode, setMode] = useState<Mode>('choose');
 	const [signOutFailed, setSignOutFailed] = useState(false);
 	const flats = state.status === 'signedIn' ? state.flats : [];
+	const lostFlat = state.status === 'signedIn' ? state.lostFlat : undefined;
+	const hint = lostFlat
+		? t('native.lostFlat', { name: lostFlat })
+		: flats.length === 0
+			? t('native.noFlatHint')
+			: null;
 
 	if (mode === 'create') return <CreateFlat onBack={() => setMode('choose')} />;
 	if (mode === 'join') return <JoinFlat onBack={() => setMode('choose')} />;
 	return (
 		<EntryLayout
 			title={t(flats.length > 0 ? 'native.yourFlats' : 'native.noFlat')}
-			{...(flats.length > 0 ? {} : { hint: t('native.noFlatHint') })}
+			{...(hint ? { hint } : {})}
 		>
 			{flats.map((flat) => (
 				<Tappable
@@ -88,6 +96,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	const t = useT();
 	const { refresh } = useSession();
 	const idempotent = useIdempotent();
+	const { ref: nameField, previous: next } = useNextField();
 	const [name, setName] = useState('');
 	const [creatorName, setCreatorName] = useState('');
 	const [error, setError] = useState<string | null>(null);
@@ -100,7 +109,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 		setBusy(true);
 		setError(null);
 		try {
-			const { wg } = await idempotent('create', JSON.stringify(body), (idempotencyKey) =>
+			const { wg } = await idempotent('create', sameBody(body), (idempotencyKey) =>
 				api<{ wg: { shareCode: string } }>('/api/wg', { method: 'POST', body, idempotencyKey }),
 			);
 			await refresh(wg.shareCode);
@@ -119,13 +128,17 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 				value={name}
 				onChangeText={setName}
 				maxLength={WG_NAME_MAX_LENGTH}
+				{...next}
 			/>
 			<Field
+				ref={nameField}
 				label={t('native.nameInFlat')}
 				placeholder={t('entry.start.displayNamePlaceholder')}
 				value={creatorName}
 				onChangeText={setCreatorName}
 				maxLength={MEMBER_NAME_MAX_LENGTH}
+				returnKeyType="go"
+				onSubmitEditing={() => void submit()}
 			/>
 			<ErrorText>{error}</ErrorText>
 			<Button label={t('entry.start.create')} busy={busy} onPress={() => void submit()} />
@@ -137,6 +150,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 	const t = useT();
 	const { refresh } = useSession();
 	const idempotent = useIdempotent();
+	const { ref: nameField, previous: next } = useNextField();
 	const [link, setLink] = useState('');
 	const [name, setName] = useState('');
 	const [error, setError] = useState<string | null>(null);
@@ -151,7 +165,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 		try {
 			const { wg } = await api<{ wg: { shareCode: string } }>(`/api/wg/invites/${inviteToken}`);
 			const body = { name: name.trim(), inviteToken };
-			await idempotent('join', JSON.stringify(body), (idempotencyKey) =>
+			await idempotent('join', sameBody(body), (idempotencyKey) =>
 				api(`/api/wg/${encodeURIComponent(wg.shareCode)}/members`, {
 					method: 'POST',
 					body,
@@ -183,13 +197,17 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 				autoCapitalize="none"
 				autoCorrect={false}
 				keyboardType="url"
+				{...next}
 			/>
 			<Field
+				ref={nameField}
 				label={t('native.nameInFlat')}
 				placeholder={t('entry.start.displayNamePlaceholder')}
 				value={name}
 				onChangeText={setName}
 				maxLength={MEMBER_NAME_MAX_LENGTH}
+				returnKeyType="go"
+				onSubmitEditing={() => void submit()}
 			/>
 			<ErrorText>{error}</ErrorText>
 			<Button label={t('entry.invite.join')} busy={busy} onPress={() => void submit()} />

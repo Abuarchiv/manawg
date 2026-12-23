@@ -48,6 +48,7 @@ const de = {
 	settleRecorded:
 		'{direction, select, incoming {{amount} von {name} eingetragen.} other {{amount} an {name} eingetragen.}}',
 	settleUndone: 'Zahlung zurückgenommen. Der Betrag ist wieder offen.',
+	payment: 'Zahlung',
 	settleNothing: 'Zwischen euch ist nichts mehr offen.',
 	settleReminded: 'Am {sent} erinnert. Ab {next} geht es wieder.',
 	signOut: 'Abmelden',
@@ -104,6 +105,7 @@ const de = {
 	nameMissing: 'Trag deinen Namen ein.',
 	yourFlats: 'Deine WGs',
 	noFlat: 'Noch keine WG',
+	lostFlat: 'Du bist nicht mehr in der WG „{name}“.',
 	noFlatHint: 'Erstelle eine oder tritt mit einer Einladung bei.',
 	linkPlaceholder: 'Link aus der Einladung',
 	signOutFailed: 'Abmelden hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.',
@@ -161,6 +163,7 @@ const en: NativeMessages = {
 	settleRecorded:
 		'{direction, select, incoming {{amount} from {name} recorded.} other {{amount} to {name} recorded.}}',
 	settleUndone: 'Payment taken back. The amount is open again.',
+	payment: 'Payment',
 	settleNothing: 'There is nothing open between you.',
 	settleReminded: 'Reminded on {sent}. Possible again from {next}.',
 	signOut: 'Sign out',
@@ -216,6 +219,7 @@ const en: NativeMessages = {
 	nameMissing: 'Enter your name.',
 	yourFlats: 'Your flats',
 	noFlat: 'No flat yet',
+	lostFlat: 'You are no longer part of “{name}”.',
 	noFlatHint: 'Create one or join with an invitation.',
 	linkPlaceholder: 'Link from the invitation',
 	signOutFailed: 'Could not sign you out. Check your connection and try again.',
@@ -271,6 +275,7 @@ const es: NativeMessages = {
 	settleRecorded:
 		'{direction, select, incoming {{amount} de {name} anotado.} other {{amount} a {name} anotado.}}',
 	settleUndone: 'Pago deshecho. El importe vuelve a estar pendiente.',
+	payment: 'Pago',
 	settleNothing: 'Ya no hay nada pendiente entre vosotros.',
 	settleReminded: 'Recordado el {sent}. Podrás repetirlo a partir del {next}.',
 	signOut: 'Cerrar sesión',
@@ -326,6 +331,7 @@ const es: NativeMessages = {
 	nameMissing: 'Escribe tu nombre.',
 	yourFlats: 'Tus pisos',
 	noFlat: 'Aún sin piso',
+	lostFlat: 'Ya no formas parte de «{name}».',
 	noFlatHint: 'Crea uno o únete con una invitación.',
 	linkPlaceholder: 'Enlace de la invitación',
 	signOutFailed: 'No se pudo cerrar sesión. Comprueba tu conexión e inténtalo de nuevo.',

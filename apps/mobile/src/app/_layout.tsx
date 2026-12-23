@@ -8,19 +8,18 @@ import {
 	useFonts,
 } from '@expo-google-fonts/figtree';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LoadError } from '~/components/screen';
 import { SnackbarProvider } from '~/components/snackbar';
-import { Tappable, Typography } from '~/components/ui';
-import { I18nProvider, useT } from '~/lib/i18n';
+import { I18nProvider } from '~/lib/i18n';
 import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
-import { FONT, TOUCH, useColors, useScheme } from '~/lib/theme';
+import { useColors, useScheme } from '~/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -68,8 +67,6 @@ export default function RootLayout() {
 
 function Navigation() {
 	const { state } = useSession();
-	const t = useT();
-	const router = useRouter();
 	const colors = useColors();
 	const loading = state.status === 'loading';
 
@@ -81,25 +78,6 @@ function Navigation() {
 	if (state.status === 'unknown') return <SessionUnknown />;
 
 	const signedIn = state.status === 'signedIn';
-	const sheet = (close: string) =>
-		({
-			presentation: 'modal',
-			headerShown: true,
-			headerTitleAlign: 'center',
-			headerLeft: () => (
-				<Tappable
-					accessibilityRole="button"
-					onPress={() => router.back()}
-					style={{
-						minHeight: TOUCH,
-						justifyContent: 'center',
-						paddingHorizontal: Platform.OS === 'ios' ? 6 : 16,
-					}}
-				>
-					<Typography maxFontSizeMultiplier={1.3}>{close}</Typography>
-				</Tappable>
-			),
-		}) as const;
 	// As tall as its content, for something to read or one decision.
 	const shortSheet = {
 		presentation: 'formSheet',
@@ -110,29 +88,14 @@ function Navigation() {
 	} as const;
 	const flatOpen = signedIn && state.flat !== null;
 	return (
-		<Stack
-			screenOptions={{
-				headerShown: false,
-				headerShadowVisible: false,
-				headerTitleStyle: { fontFamily: FONT.bold, fontSize: 17 },
-			}}
-		>
+		<Stack screenOptions={{ headerShown: false }}>
 			<Stack.Protected guard={flatOpen}>
 				<Stack.Screen name="(tabs)" />
-				<Stack.Screen
-					name="new-expense"
-					options={{ ...sheet(t('expenses-form.actions.cancel')), title: t('native.newExpense') }}
-				/>
-				<Stack.Screen
-					name="new-chore"
-					options={{ ...sheet(t('expenses-form.actions.cancel')), title: t('native.newChore') }}
-				/>
+				<Stack.Screen name="new-expense" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="new-chore" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="expense/[id]" options={shortSheet} />
 				<Stack.Screen name="settle/[memberId]" options={shortSheet} />
-				<Stack.Screen
-					name="account"
-					options={{ ...sheet(t('native.done')), title: t('native.flatAndAccount') }}
-				/>
+				<Stack.Screen name="account" options={{ presentation: 'modal' }} />
 			</Stack.Protected>
 			<Stack.Protected guard={signedIn && !flatOpen}>
 				<Stack.Screen name="flats" />

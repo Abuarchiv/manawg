@@ -2,7 +2,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
-	KeyboardAvoidingView,
 	ScrollView,
 	type ScrollViewInstance,
 	StyleSheet,
@@ -21,7 +20,6 @@ import {
 import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
 import { expenseSaveError, splitInputError } from '@/features/expenses/expense-errors';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
-import { buildEqualSplits } from '@/features/expenses/split-math';
 import {
 	AmountInput,
 	CategoryPicker,
@@ -29,9 +27,11 @@ import {
 	ParticipantRow,
 	PayerPicker,
 } from '~/components/expense-form';
+import { Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
 import { Button, Card, ErrorText, Field } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
+import { equalSplits, expenseRequest } from '~/lib/expense-request';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { guessCategory } from '~/lib/item-glyph';
@@ -62,6 +62,8 @@ export default function NewExpense() {
 	const [excluded, setExcluded] = useState<readonly string[]>([]);
 	const [chosenCategory, setChosenCategory] = useState<ExpenseCategory | null>(null);
 	const [errors, setErrors] = useState<Errors>({});
+	// Fixed while the form is open, so a reload does not move the leftover cent under the reader.
+	const [rotation] = useState(expenses.length);
 	const [busy, setBusy] = useState(false);
 	const scroll = useRef<ScrollViewInstance>(null);
 	const amountField = useRef<TextInputInstance>(null);
@@ -74,20 +76,13 @@ export default function NewExpense() {
 		memberId: flat.memberId,
 		lastCategory: null,
 	});
-	const category = chosenCategory ?? (known === 'other' ? guessCategory(description) : known);
+	const suggestedCategory = known === 'other' ? guessCategory(description) : known;
 	const participants = members.filter((member) => !excluded.includes(member.id));
 	const euros = parseEuroAmount(amount, locale);
 	const amountCents = euros === null ? 0 : eurosToCents(euros);
 
-	// The rotation moves the leftover cent on from one expense to the next, as in the web app.
-	const splits =
-		participants.length === 0
-			? []
-			: buildEqualSplits(
-					amountCents,
-					participants.map((member) => member.id),
-					expenses.length,
-				);
+	const participantIds = participants.map((member) => member.id);
+	const splits = equalSplits(amountCents, participantIds, rotation);
 
 	const clear = (...fields: (keyof Errors)[]) =>
 		setErrors((current) => {
@@ -119,17 +114,18 @@ export default function NewExpense() {
 		// A notice from the screen below would cover the button.
 		show(null);
 		if (!check()) return errorFeedback();
-		const body = {
+		const request = expenseRequest({
 			description: description.trim(),
 			amountCents,
-			currency: 'EUR',
-			category,
+			chosenCategory,
+			suggestedCategory,
 			paidByMemberId: payerId,
-			splits,
-		};
+			participantIds,
+			rotation,
+		});
 		setBusy(true);
 		try {
-			await idempotent('create', JSON.stringify(body), (idempotencyKey) =>
+			await idempotent('create', request, (idempotencyKey, body) =>
 				api(flatPath(flat, 'expenses'), {
 					method: 'POST',
 					body,
@@ -156,7 +152,7 @@ export default function NewExpense() {
 	}
 
 	return (
-		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={64}>
+		<Sheet title={t('native.newExpense')} close={t('expenses-form.actions.cancel')}>
 			<ScrollView
 				ref={scroll}
 				keyboardShouldPersistTaps="handled"
@@ -219,7 +215,7 @@ export default function NewExpense() {
 						<ErrorText>{errors.split ?? null}</ErrorText>
 					</Labelled>
 				</View>
-				<CategoryPicker value={category} onChange={setChosenCategory} />
+				<CategoryPicker value={chosenCategory ?? suggestedCategory} onChange={setChosenCategory} />
 			</ScrollView>
 			<SafeAreaView
 				edges={['bottom']}
@@ -239,6 +235,6 @@ export default function NewExpense() {
 					onPress={() => void save()}
 				/>
 			</SafeAreaView>
-		</KeyboardAvoidingView>
+		</Sheet>
 	);
 }

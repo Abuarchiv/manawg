@@ -10,7 +10,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import { ApiError, api, setSessionEndedHandler } from '~/lib/api';
+import { ApiError, api, setAccessHandlers } from '~/lib/api';
 
 export type Flat = { id: string; memberId: string; name: string; code: string };
 
@@ -19,7 +19,13 @@ type SessionState =
 	/** The session could not be checked (offline, server down): neither signed in nor out. */
 	| { status: 'unknown' }
 	| { status: 'signedOut' }
-	| { status: 'signedIn'; flats: Flat[]; flat: Flat | null };
+	| {
+			status: 'signedIn';
+			flats: Flat[];
+			flat: Flat | null;
+			/** Name of the flat that closed because the person is no longer part of it. */
+			lostFlat?: string;
+	  };
 
 type Session = {
 	state: SessionState;
@@ -38,6 +44,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const [state, setState] = useState<SessionState>({ status: 'loading' });
 	// A slow answer must not overwrite the result of a later sign-in or sign-out.
 	const generation = useRef(0);
+
+	const open = useRef<Flat | null>(null);
+
+	useEffect(() => {
+		open.current = state.status === 'signedIn' ? state.flat : null;
+	}, [state]);
 
 	const endSession = useCallback(() => {
 		generation.current += 1;
@@ -72,8 +84,48 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const openFlat = useCallback((flat: Flat | null) => {
 		if (flat) void AsyncStorage.setItem(LAST_FLAT_KEY, flat.code);
 		else void AsyncStorage.removeItem(LAST_FLAT_KEY);
-		setState((previous) => (previous.status === 'signedIn' ? { ...previous, flat } : previous));
+		setState((previous) =>
+			previous.status === 'signedIn'
+				? { status: 'signedIn', flats: previous.flats, flat }
+				: previous,
+		);
 	}, []);
+
+	/** Leaves a flat that refuses its member, or follows it when only its code has changed. */
+	const leaveFlat = useCallback(
+		async (memberId: string) => {
+			const lost = open.current;
+			if (lost?.memberId !== memberId) return;
+			// Every open request of the flat fails the same way; the first one is enough.
+			open.current = null;
+			generation.current += 1;
+			const current = generation.current;
+			const flats = await api<{ wgs: Flat[] }>('/api/wg/mine').then(
+				(answer) => answer.wgs,
+				() => null,
+			);
+			if (current !== generation.current) return;
+			const next = flats?.find((flat) => flat.id === lost.id) ?? null;
+			if (next?.code === lost.code && next.memberId === lost.memberId) {
+				open.current = lost;
+				return;
+			}
+			if (next) void AsyncStorage.setItem(LAST_FLAT_KEY, next.code);
+			else void AsyncStorage.removeItem(LAST_FLAT_KEY);
+			setState((previous) =>
+				previous.status === 'signedIn'
+					? {
+							status: 'signedIn',
+							flats: flats ?? previous.flats.filter((flat) => flat.id !== lost.id),
+							flat: next,
+							...(next ? {} : { lostFlat: lost.name }),
+						}
+					: previous,
+			);
+			queryClient.removeQueries({ queryKey: ['flat', lost.code] });
+		},
+		[queryClient],
+	);
 
 	const signOut = useCallback(async () => {
 		await api('/api/auth/sign-out', { method: 'POST', body: {} });
@@ -82,9 +134,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	}, [endSession]);
 
 	useEffect(() => {
-		setSessionEndedHandler(endSession);
+		setAccessHandlers({
+			sessionEnded: endSession,
+			membershipLost: (memberId) => void leaveFlat(memberId),
+		});
 		void refresh();
-	}, [endSession, refresh]);
+	}, [endSession, leaveFlat, refresh]);
 
 	const session = useMemo(
 		() => ({ state, refresh, openFlat, signOut }),

@@ -12,6 +12,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
 import { tapFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
+import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
@@ -101,7 +102,7 @@ export function useShoppingActions() {
 			},
 		]);
 		try {
-			const { item } = await idempotent('add', JSON.stringify(input), (idempotencyKey) =>
+			const { item } = await idempotent('add', sameBody(input), (idempotencyKey) =>
 				api<{ item: ShoppingItem }>(flatPath(flat, 'shopping'), {
 					method: 'POST',
 					body: input,
@@ -142,7 +143,7 @@ export function useShoppingActions() {
 			});
 			const state = { bought, expectedUpdatedAt: item.updatedAt, expectedBoughtAt: item.boughtAt };
 			try {
-				const { item: saved } = await idempotent(item.id, JSON.stringify(state), (idempotencyKey) =>
+				const { item: saved } = await idempotent(item.id, sameBody(state), (idempotencyKey) =>
 					api<{ item: ShoppingItem }>(flatPath(flat, `shopping/${item.id}`), {
 						method: 'PATCH',
 						body: bought ? { ...state, boughtAt: now } : state,

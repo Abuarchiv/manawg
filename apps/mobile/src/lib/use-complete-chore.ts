@@ -8,6 +8,7 @@ import { api, errorCode } from '~/lib/api';
 import { shortDay } from '~/lib/day-label';
 import { errorFeedback, successFeedback, tapFeedback } from '~/lib/haptics';
 import { type NativeKey, useT } from '~/lib/i18n';
+import { sameBody } from '~/lib/idempotent';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -78,7 +79,7 @@ export function useCompleteChore() {
 		};
 		try {
 			const [result] = await Promise.all([
-				idempotent(chore.id, JSON.stringify(body), (idempotencyKey) =>
+				idempotent(chore.id, sameBody(body), (idempotencyKey) =>
 					api<CompleteResponse>(flatPath(flat, `chores/${chore.id}/complete`), {
 						method: 'POST',
 						body: { ...body, completedAt: new Date().toISOString() },

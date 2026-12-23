@@ -1,44 +1,18 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
 import { Glyph, type GlyphName } from '~/components/glyph';
-import { useSnackbar } from '~/components/snackbar';
 import { Card, DISC_INSET, Disc, Row, Tappable, Typography } from '~/components/ui';
-import { api } from '~/lib/api';
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
-import { flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
-import { useIdempotent } from '~/lib/use-idempotent';
+import { useInvite } from '~/lib/use-invite';
 
 /** What a new flat can do first, in the place where its chores will be. */
 export function FirstSteps({ alone }: { alone: boolean }) {
 	const t = useT();
-	const flat = useFlat();
 	const router = useRouter();
-	const show = useSnackbar();
-	const idempotent = useIdempotent();
-	const [inviting, setInviting] = useState(false);
-
-	async function invite() {
-		setInviting(true);
-		try {
-			const { url } = await idempotent('invite', flat.code, (idempotencyKey) =>
-				api<{ url: string }>(flatPath(flat, 'invites'), {
-					method: 'POST',
-					body: {},
-					memberId: flat.memberId,
-					idempotencyKey,
-				}),
-			);
-			await Share.share({ message: url });
-		} catch {
-			show({ text: t('native.inviteFailed') });
-		} finally {
-			setInviting(false);
-		}
-	}
+	const { invite, inviting, error } = useInvite();
 
 	return (
 		<Card>
@@ -47,7 +21,7 @@ export function FirstSteps({ alone }: { alone: boolean }) {
 					first
 					glyph="userPlus"
 					title={t('native.inviteFlatmates')}
-					hint={t('native.inviteHint')}
+					hint={t(error ?? 'native.inviteHint')}
 					disabled={inviting}
 					onPress={() => void invite()}
 				/>

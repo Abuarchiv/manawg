@@ -1,27 +1,18 @@
 import { EXPECTED_MEMBER_ID_HEADER } from '@/shared/lib/member-header';
 import {
+	ApiError,
 	codeFromStatus,
 	INVALID_RESPONSE_CODE,
+	isMembershipLost,
 	NETWORK_ERROR_CODE,
 	readErrorCode,
 } from '~/lib/api-errors';
 import { API_URL } from '~/lib/config';
 import { locale } from '~/lib/i18n';
 
+export { ApiError };
+
 const REQUEST_TIMEOUT_MS = 15_000;
-
-/** `status` 0 means no readable answer arrived; a write may still have been stored. */
-export class ApiError extends Error {
-	readonly status: number;
-	readonly code: string;
-
-	constructor(status: number, code: string) {
-		super(code);
-		this.name = 'ApiError';
-		this.status = status;
-		this.code = code;
-	}
-}
 
 export function errorCode(error: unknown): string {
 	return error instanceof ApiError ? error.code : 'unexpected_error';
@@ -35,11 +26,17 @@ type RequestOptions = {
 	idempotencyKey?: string;
 };
 
-let onSessionEnded: () => void = () => {};
+type AccessHandlers = {
+	/** A WG request found the session gone (signed out elsewhere, account deleted). */
+	sessionEnded: () => void;
+	/** The member a screen acts as is no longer part of its flat. */
+	membershipLost: (memberId: string) => void;
+};
 
-/** Called when a WG request finds the session gone (signed out elsewhere, account deleted). */
-export function setSessionEndedHandler(handler: () => void): void {
-	onSessionEnded = handler;
+let access: AccessHandlers | null = null;
+
+export function setAccessHandlers(handlers: AccessHandlers): void {
+	access = handlers;
 }
 
 /**
@@ -80,7 +77,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 		}
 		if (response.ok) return data as T;
 		const code = readErrorCode(data) || codeFromStatus(response.status);
-		if (code === 'auth_required' && path.startsWith('/api/wg')) onSessionEnded();
+		if (code === 'auth_required' && path.startsWith('/api/wg')) access?.sessionEnded();
+		if (memberId && isMembershipLost(code)) access?.membershipLost(memberId);
 		throw new ApiError(response.status, code);
 	} finally {
 		clearTimeout(timeout);

@@ -2,17 +2,17 @@ import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
-import { toBerlinDayKey } from '@/core/utils/berlin-day';
-import type { Expense } from '@/features/expenses/expense-types';
 import { OwnBalance, SettleRow } from '~/components/balance';
 import { NoExpenses } from '~/components/expense-empty';
 import { ExpenseRow } from '~/components/expense-row';
 import { Moving } from '~/components/motion';
+import { PaymentRow } from '~/components/payment-row';
 import { Screen, Section } from '~/components/screen';
 import { ExpensesSkeleton } from '~/components/skeleton';
 import { AddButton, Button, Card, Typography } from '~/components/ui';
 import { API_URL } from '~/lib/config';
 import { dayLabel } from '~/lib/day-label';
+import { historyByDay } from '~/lib/history';
 import { useT } from '~/lib/i18n';
 import { useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -21,15 +21,6 @@ import { useOwnBalances } from '~/lib/use-own-balances';
 
 /** The list is not virtualised, so older entries open in the web app. */
 const HISTORY_LIMIT = 100;
-
-function byDay(expenses: Expense[]): { day: string; expenses: Expense[] }[] {
-	const days = new Map<string, Expense[]>();
-	for (const expense of expenses) {
-		const day = toBerlinDayKey(expense.occurredAt) ?? '';
-		days.set(day, [...(days.get(day) ?? []), expense]);
-	}
-	return [...days].map(([day, list]) => ({ day, expenses: list }));
-}
 
 export default function Expenses() {
 	const t = useT();
@@ -70,7 +61,7 @@ export default function Expenses() {
 							</Section>
 						) : null}
 						<Section title={t('expenses.history.heading')}>
-							<History expenses={list.slice(0, HISTORY_LIMIT)} />
+							<History days={historyByDay(list, expenses.data?.payments ?? [], HISTORY_LIMIT)} />
 							{list.length > HISTORY_LIMIT ? (
 								<View style={{ marginTop: 6 }}>
 									<Button
@@ -92,11 +83,11 @@ export default function Expenses() {
 	);
 }
 
-function History({ expenses }: { expenses: Expense[] }) {
+function History({ days }: { days: ReturnType<typeof historyByDay> }) {
 	const t = useT();
 	return (
 		<Card style={{ paddingBottom: 4 }}>
-			{byDay(expenses).map((group) => (
+			{days.map((group) => (
 				<Moving key={group.day}>
 					<Typography
 						variant="meta"
@@ -111,9 +102,13 @@ function History({ expenses }: { expenses: Expense[] }) {
 					>
 						{dayLabel(group.day, t)}
 					</Typography>
-					{group.expenses.map((expense, index) => (
-						<Moving key={expense.id}>
-							<ExpenseRow expense={expense} first={index === 0} />
+					{group.entries.map((entry, index) => (
+						<Moving key={entry.key}>
+							{entry.kind === 'expense' ? (
+								<ExpenseRow expense={entry.expense} first={index === 0} />
+							) : (
+								<PaymentRow payment={entry.payment} first={index === 0} />
+							)}
 						</Moving>
 					))}
 				</Moving>

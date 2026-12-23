@@ -63,27 +63,6 @@ jobs:
       - name: Bundle budget
         run: pnpm --filter @manawg/web bundle:check
 
-  # The native app is its own pnpm workspace; the bundle proves that the web modules it shares resolve.
-  mobile:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: Install the app's dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: apps/mobile
-      - name: Type check
-        run: pnpm typecheck
-        working-directory: apps/mobile
-      - name: Bundle for iOS and Android
-        run: pnpm bundle
-        working-directory: apps/mobile
-        env:
-          EXPO_NO_TELEMETRY: "1"
-
   # Every non-draft PR and every push to main.
   e2e-fixtures:
     if: github.event_name == 'push' || !github.event.pull_request.draft

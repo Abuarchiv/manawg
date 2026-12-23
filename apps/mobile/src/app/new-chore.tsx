@@ -1,14 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import {
-	Keyboard,
-	KeyboardAvoidingView,
-	ScrollView,
-	StyleSheet,
-	type TextInputInstance,
-	View,
-} from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, type TextInputInstance, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { MS_PER_DAY } from '@/core/utils/time';
@@ -17,6 +10,7 @@ import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
 import { CadencePicker, ChoreSuggestions, StarterPicker } from '~/components/chore-form';
 import { Labelled } from '~/components/expense-form';
+import { Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
 import { Button, Disc, ErrorText, Field, Typography } from '~/components/ui';
 import { WeekStrip } from '~/components/week-strip';
@@ -24,6 +18,7 @@ import { api, errorCode } from '~/lib/api';
 import { type Cadence, cadenceFields, everyText } from '~/lib/chore-text';
 import { errorFeedback, successFeedback, tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
+import { sameBody } from '~/lib/idempotent';
 import { choreGlyph } from '~/lib/item-glyph';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath } from '~/lib/queries';
@@ -102,7 +97,7 @@ export default function NewChore() {
 		setBusy(true);
 		setError(null);
 		try {
-			await idempotent('create', JSON.stringify(body), (idempotencyKey) =>
+			await idempotent('create', sameBody(body), (idempotencyKey) =>
 				api(flatPath(flat, 'chores'), {
 					method: 'POST',
 					body,
@@ -142,7 +137,7 @@ export default function NewChore() {
 	].join('\n');
 
 	return (
-		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={64}>
+		<Sheet title={t('native.newChore')} close={t('expenses-form.actions.cancel')}>
 			<ScrollView
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode="on-drag"
@@ -225,6 +220,6 @@ export default function NewChore() {
 				<ErrorText>{errorOf('form')}</ErrorText>
 				<Button label={t('chores.form.save')} busy={busy} onPress={() => void save()} />
 			</SafeAreaView>
-		</KeyboardAvoidingView>
+		</Sheet>
 	);
 }
