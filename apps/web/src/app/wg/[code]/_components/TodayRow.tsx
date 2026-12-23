@@ -84,53 +84,60 @@ export function TodayRow({
 	}
 
 	const row = (
-		<div className="flex min-w-0 items-center gap-2 px-5">
-			<Link
-				href={item.href}
-				className="flex min-h-17 min-w-0 flex-1 items-center gap-3.5 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
-			>
-				<RowPicture item={item} title={title} />
-				<span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-					<span className="flex min-w-[min(7rem,100%)] flex-1 flex-col">
-						<span className="line-clamp-2 text-body font-semibold break-words">{title}</span>
-						<span className="text-meta text-muted-foreground">{text(item.detail)}</span>
+		// Below 14rem the text is enlarged: the words take the whole row and the check stands under them.
+		<div className="@container">
+			<div className="flex min-w-0 items-center gap-2 px-5 @max-[14rem]:flex-wrap @max-[14rem]:pb-3">
+				<Link
+					href={item.href}
+					className="flex min-h-17 min-w-0 flex-1 items-center gap-3.5 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98] @max-[14rem]:basis-full"
+				>
+					<span aria-hidden className="flex shrink-0 @max-[14rem]:hidden">
+						<RowPicture item={item} title={title} />
 					</span>
-					{item.amountCents !== undefined && (
-						<span className="text-body font-semibold whitespace-nowrap">
-							{formatEuroCents(Math.abs(item.amountCents), item.currency, { locale })}
+					<span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+						<span className="flex min-w-[min(7rem,100%)] flex-1 flex-col">
+							<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto @max-[14rem]:line-clamp-none">
+								{title}
+							</span>
+							<span className="text-meta text-muted-foreground">{text(item.detail)}</span>
 						</span>
-					)}
-				</span>
-			</Link>
-			{checkable && (
-				<>
-					<Button
-						variant="outline"
-						size="icon"
-						className={cn(
-							'shrink-0',
-							checked &&
-								'border-yellow bg-yellow text-on-yellow hover:bg-yellow motion-safe:scale-110 dark:bg-yellow',
+						{item.amountCents !== undefined && (
+							<span className="text-body font-semibold whitespace-nowrap">
+								{formatEuroCents(Math.abs(item.amountCents), item.currency, { locale })}
+							</span>
 						)}
-						aria-label={text(completeTriggerLabel(title, action))}
-						data-complete={item.entityId}
-						// aria-disabled instead of disabled: otherwise the button loses focus while saving.
-						aria-disabled={pending}
-						onClick={complete}
-					>
-						<CompletionMark completing={pending} completed={checked} />
-					</Button>
-					<ChoreCompleteDialog
-						open={completion.confirmItem?.entityId === item.entityId}
-						title={title}
-						action={action}
-						busy={pending}
-						error={completion.completeError}
-						onCancel={completion.cancel}
-						onConfirm={() => void completion.confirm(item, 'row')}
-					/>
-				</>
-			)}
+					</span>
+				</Link>
+				{checkable && (
+					<>
+						<Button
+							variant="outline"
+							size="icon"
+							className={cn(
+								'shrink-0 @max-[14rem]:h-auto @max-[14rem]:w-auto @max-[14rem]:gap-2 @max-[14rem]:px-4 @max-[14rem]:py-2',
+								checked &&
+									'border-yellow bg-yellow text-on-yellow hover:bg-yellow motion-safe:scale-110 dark:bg-yellow',
+							)}
+							aria-label={text(completeTriggerLabel(title, action))}
+							data-complete={item.entityId}
+							// aria-disabled instead of disabled: otherwise the button loses focus while saving.
+							aria-disabled={pending}
+							onClick={complete}
+						>
+							<CompletionMark completing={pending} completed={checked} />
+							<span className="hidden @max-[14rem]:inline">{tStage('done')}</span>
+						</Button>
+						<ChoreCompleteDialog
+							open={completion.confirmItem?.entityId === item.entityId}
+							title={title}
+							busy={pending}
+							error={completion.completeError}
+							onCancel={completion.cancel}
+							onConfirm={() => void completion.confirm(item, 'row')}
+						/>
+					</>
+				)}
+			</div>
 		</div>
 	);
 	if (!checkable) return row;

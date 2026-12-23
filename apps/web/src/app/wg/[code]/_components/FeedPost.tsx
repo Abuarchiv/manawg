@@ -1,65 +1,86 @@
 'use client';
 
-import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { richArgument } from '@/components/entry/rich-argument';
-import { buttonVariants } from '@/components/ui/button';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
-import { relativeTimeMessage } from '@/core/utils/time';
 import { listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { type MessageKey, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import type { Thing } from '@/shared/things';
-import type { FeedReply } from '../_hooks/use-feed-reply';
-import { ClothPicture, NotePicture, ReceiptPicture, titleSize } from './FeedPictures';
-import { FeedReplies, ReplyTrigger } from './FeedReply';
+import { thingTone } from '@/shared/things';
+import type { Replies } from '../_hooks/use-replies';
+import { ClothPicture, ReceiptPicture, titleSize } from './FeedPictures';
+import { FeedAnswers, ReplyRow } from './FeedReply';
+import { NotePost } from './NotePost';
 import { storyThings } from './story-things';
+import { When } from './When';
 
 const pressable =
 	'outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]';
 
-function When({ timestamp, className }: { timestamp: string; className?: string }) {
-	const locale = useLocale() as Locale;
-	const message = useMessage();
-	return (
-		<time
-			dateTime={timestamp}
-			className={cn('shrink-0 text-meta text-muted-foreground', className)}
-		>
-			{message(relativeTimeMessage(timestamp, Date.now(), locale))}
-		</time>
-	);
+interface EntryProps {
+	story: Story;
+	isMe: boolean;
+	replies: Replies;
 }
 
-/** "Mina paid", "You ask" */
-function WhoDid({ story, isMe }: { story: Story; isMe: boolean }) {
+/** Who did what and, at the end of the line, when: the first line of every entry. */
+function PostHead({
+	stories,
+	what,
+	picture,
+}: {
+	stories: Story[];
+	/** Follows the name; without it the kind of the entry says what was done. */
+	what?: string;
+	/** Instead of the faces. */
+	picture?: ReactNode;
+}) {
 	const t = useTranslations('home.stories');
 	const message = useMessage();
-	const did = story.kind === 'announcement' ? (story.postKind ?? 'info') : story.kind;
-	return (
-		<>
-			<b className="font-bold">{isMe ? t('you') : story.memberName}</b>{' '}
-			{message({
-				key: `home.feed.did.${did}` as MessageKey,
-				values: { self: isMe ? 'yes' : 'no' },
-			})}
-		</>
-	);
-}
-
-function PostHead({ story, isMe }: { story: Story; isMe: boolean }) {
+	const locale = useLocale() as Locale;
+	const { identity } = useWg();
+	const [story] = stories;
+	if (!story) return null;
+	const mine = stories.some(({ memberId }) => memberId === identity.memberId);
+	const did =
+		stories.length > 1
+			? 'trips'
+			: story.kind === 'announcement'
+				? (story.postKind ?? 'info')
+				: story.kind;
 	return (
 		<header className="flex items-center gap-3">
-			<MemberAvatar name={story.memberName} size={40} />
-			<div className="flex min-w-0 flex-1 items-center gap-x-3 @max-[14rem]:flex-col @max-[14rem]:items-start">
-				<h3 className="min-w-0 flex-1 text-body leading-tight font-normal break-words">
-					<WhoDid story={story} isMe={isMe} />
+			{picture ?? (
+				<span aria-hidden className="flex shrink-0 -space-x-4">
+					{stories.slice(0, 3).map(({ memberId, memberName }) => (
+						<MemberAvatar
+							key={memberId}
+							name={memberName}
+							size={40}
+							className="not-first:ring-2 not-first:ring-background"
+						/>
+					))}
+				</span>
+			)}
+			<div className="flex min-w-0 flex-1 items-baseline gap-x-3 @max-[14rem]:flex-col">
+				<h3 className="min-w-0 flex-1 text-body leading-tight font-normal text-pretty break-words @max-[14rem]:hyphens-auto">
+					<b className="font-bold">
+						{listFormat(locale).format(
+							stories.map(({ memberId, memberName }) =>
+								memberId === identity.memberId ? t('you') : memberName,
+							),
+						)}
+					</b>{' '}
+					{what ??
+						message({
+							key: `home.feed.did.${did}` as MessageKey,
+							values: { self: mine ? 'yes' : 'no' },
+						})}
 				</h3>
 				<When timestamp={story.timestamp} />
 			</div>
@@ -67,231 +88,120 @@ function PostHead({ story, isMe }: { story: Story; isMe: boolean }) {
 	);
 }
 
-/** The newest answer below a post, or the way to the first one. */
-function Answers({ story }: { story: Story & { href: string } }) {
-	const t = useTranslations('home.feed');
-	const { answer, comments = 0, href } = story;
-	const open = (
-		<Link
-			href={href}
-			className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'h-11 shrink-0 px-4')}
-		>
-			<MessageCircle className="size-5" aria-hidden />
-			{answer ? (
-				<>
-					{/* On a narrow phone the answer itself needs the room. */}
-					<span className="min-[24rem]:hidden" aria-hidden>
-						{comments}
-					</span>
-					<span className="max-[24rem]:sr-only">{t('comments', { count: comments })}</span>
-				</>
-			) : (
-				t('comments', { count: comments })
-			)}
-		</Link>
-	);
-	if (!answer) return <div className="flex">{open}</div>;
-	return (
-		<div className="flex items-center gap-2.5 @max-[14rem]:flex-wrap">
-			<MemberAvatar name={answer.memberName} size={32} />
-			<p className="min-w-0 flex-1 leading-tight @max-[14rem]:basis-[calc(100%-32px-0.625rem)]">
-				<span className="block truncate text-meta text-muted-foreground">{answer.memberName}</span>
-				<span className="line-clamp-2 text-body break-words @max-[14rem]:line-clamp-4">
-					{answer.text}
-				</span>
-			</p>
-			{open}
-		</div>
-	);
-}
-
-function PinboardPost({ story, isMe, lead }: { story: Story; isMe: boolean; lead: boolean }) {
-	const { href } = story;
-	const text = story.subjects.join(', ');
-	// Words alone are enough, as in any chat; the paper is for what has a picture or opens the page.
-	const pictured = lead || storyThings(story).length > 0;
-	const body = pictured ? (
-		<NotePicture story={story} />
-	) : (
-		<span className="text-lg leading-snug font-medium text-pretty break-words">{text}</span>
-	);
+/** One thing bought or done: a line, with the thing in the ring of a story. */
+function ThingLine({ story, isMe, replies }: EntryProps) {
+	const t = useTranslations('home.feed.line');
+	const [thing] = storyThings(story);
 	return (
 		<>
-			<PostHead story={story} isMe={isMe} />
-			{href ? (
-				<Link href={href} className={cn('flex', pictured ? '-mx-5' : 'rounded-lg', pressable)}>
-					{body}
-				</Link>
-			) : (
-				<div className={cn('flex', pictured && '-mx-5')}>{body}</div>
-			)}
-			{href && <Answers story={{ ...story, href }} />}
+			<PostHead
+				stories={[story]}
+				what={t(story.kind === 'chore' ? 'chore' : 'shopping', {
+					self: isMe ? 'yes' : 'no',
+					thing: story.subjects.join(', '),
+				})}
+				picture={
+					thing && (
+						<span
+							aria-hidden
+							className="relative flex size-[56px] shrink-0 items-center justify-center rounded-full @max-[14rem]:hidden"
+							style={{ background: thingTone(thing) }}
+						>
+							<ThingPhoto thing={thing} box={46} />
+							<MemberAvatar
+								name={story.memberName}
+								size={24}
+								className="absolute -right-1 -bottom-1 box-content border-2 border-background"
+							/>
+						</span>
+					)
+				}
+			/>
+			<ReplyRow
+				story={story}
+				isMe={isMe}
+				replies={replies}
+				// Below the words, not below the picture.
+				className={cn(thing && '-mt-5 pl-[68px] @max-[14rem]:-mt-2 @max-[14rem]:pl-0')}
+			/>
+			<FeedAnswers story={story} replies={replies} />
 		</>
-	);
-}
-
-/** One thing bought or done: a line, with the thing itself at its end. */
-function ThingLine({
-	story,
-	isMe,
-	thing,
-	reply,
-}: {
-	story: Story;
-	isMe: boolean;
-	thing: Thing | undefined;
-	reply: FeedReply;
-}) {
-	const t = useTranslations('home.feed');
-	const tStories = useTranslations('home.stories');
-	return (
-		<div className="flex items-center gap-[12px]">
-			<MemberAvatar name={story.memberName} size={40} />
-			<div className="min-w-0 flex-1">
-				<h3 className="line-clamp-4 text-body leading-tight font-normal break-words @max-[14rem]:line-clamp-none @max-[14rem]:hyphens-auto">
-					{t.rich(story.kind === 'chore' ? 'finished' : 'bought', {
-						who: richArgument(
-							<b key="who" className="font-bold">
-								{isMe ? tStories('you') : story.memberName}
-							</b>,
-						),
-						self: isMe ? 'yes' : 'no',
-						thing: story.subjects.join(', '),
-					})}
-				</h3>
-				<When timestamp={story.timestamp} />
-			</div>
-			{/* On a small phone the words need the room more than the thing does, enlarged even all of it. */}
-			{thing && (
-				<ThingPhoto
-					thing={thing}
-					box={76}
-					className="-my-2 @max-[19rem]:-mx-1 @max-[19rem]:max-w-12 @max-[14rem]:hidden"
-				/>
-			)}
-			{!isMe && <ReplyTrigger variant="icon" story={story} reply={reply} />}
-		</div>
 	);
 }
 
 /** Several things, or several people on one day: one table, and below it who brought what. */
-function ShoppingPost({
-	trips,
-	memberId,
-	reply,
-}: {
-	trips: Story[];
-	memberId: string;
-	reply: FeedReply;
-}) {
-	const t = useTranslations('home.feed');
-	const tStories = useTranslations('home.stories');
+function ShoppingPost({ trips, replies }: { trips: Story[]; replies: Replies }) {
+	const { identity } = useWg();
 	const locale = useLocale() as Locale;
-	const [first] = trips;
-	if (!first) return null;
 	const things = trips.flatMap((trip) => storyThings(trip));
-	if (trips.length === 1 && first.subjects.length === 1)
-		return (
-			<ThingLine story={first} isMe={first.memberId === memberId} thing={things[0]} reply={reply} />
-		);
 	return (
 		<>
-			<header className="flex flex-wrap items-baseline justify-between gap-x-3">
-				<h3 className="text-xl font-bold">{t('trip')}</h3>
-				<When timestamp={first.timestamp} />
-			</header>
+			<PostHead stories={trips} />
 			<div className="-mx-5">
 				<ClothPicture things={[...new Set(things)]} />
 			</div>
-			{/* Two people with one thing each stand below their half of the picture. */}
-			<ul
-				className={cn(
-					'grid gap-x-3 gap-y-2',
-					trips.length === 2 &&
-						trips.every((trip) => trip.subjects.length === 1) &&
-						'@min-[21rem]:grid-cols-2',
-				)}
-			>
-				{trips.map((trip) => {
-					const isMe = trip.memberId === memberId;
-					return (
-						<li key={trip.memberId} className="flex items-center gap-3">
-							<MemberAvatar name={trip.memberName} size={40} />
-							<p className="min-w-0 flex-1 leading-tight">
-								<span className="line-clamp-2 text-body font-semibold break-words">
-									{listFormat(locale).format(trip.subjects)}
-								</span>
-								<span className="text-meta text-muted-foreground">
-									{isMe ? tStories('you') : trip.memberName}
-								</span>
-							</p>
-							{!isMe && <ReplyTrigger variant="icon" story={trip} reply={reply} />}
-						</li>
-					);
-				})}
-			</ul>
+			{trips.map((trip) => (
+				<section key={trip.memberId} className="flex flex-col gap-3">
+					<p className="flex items-center gap-2.5 text-body leading-snug font-semibold">
+						{trips.length > 1 && <MemberAvatar name={trip.memberName} size={32} />}
+						<span className="line-clamp-3 min-w-0 flex-1 break-words">
+							{listFormat(locale).format(trip.subjects)}
+						</span>
+					</p>
+					<ReplyRow story={trip} isMe={trip.memberId === identity.memberId} replies={replies} />
+					<FeedAnswers story={trip} replies={replies} />
+				</section>
+			))}
 		</>
 	);
 }
 
-function ChorePost({ story, isMe, reply }: { story: Story; isMe: boolean; reply: FeedReply }) {
+function ChorePost({ story, isMe, replies }: EntryProps) {
 	const title = story.subjects.join(', ');
 	const [thing] = storyThings(story);
 	return (
-		<div
-			className={cn(
-				'@container relative isolate flex min-h-31 flex-col justify-center gap-1.5 overflow-hidden rounded-[28px] bg-post-chore px-[20px] py-4 text-on-post-chore',
-				pressable,
-				'has-[a:focus-visible]:ring-3',
-			)}
-		>
-			<p className="flex items-center gap-2 text-sm">
-				<MemberAvatar name={story.memberName} size={24} />
-				<span>
-					<WhoDid story={story} isMe={isMe} />
-				</span>
-			</p>
-			<h3
+		<>
+			<div
 				className={cn(
-					'line-clamp-3 pb-[0.08em] leading-[1.05] font-extrabold tracking-[-0.03em] break-words hyphens-auto',
-					thing && 'w-[62%] @max-[14rem]:w-full',
+					'@container relative isolate flex min-h-36 flex-col gap-3 overflow-hidden rounded-[28px] bg-post-chore px-[20px] py-4 text-on-post-chore [&_time]:text-current',
+					pressable,
+					'has-[a:focus-visible]:ring-3',
 				)}
-				style={titleSize(title, 1.75, thing ? 104 : 160)}
 			>
-				{story.href ? (
-					<Link href={story.href} className="outline-none after:absolute after:inset-0 after:z-1">
-						{title}
-					</Link>
-				) : (
-					title
-				)}
-			</h3>
-			{isMe ? (
-				<When timestamp={story.timestamp} className="text-current" />
-			) : (
-				<ReplyTrigger
-					variant="text"
-					story={story}
-					reply={reply}
-					// The words stay in their column; the thing next to them is not covered.
-					className={cn('-mt-1', thing && 'max-w-[70%] @max-[14rem]:max-w-full')}
-				/>
-			)}
-			{thing && (
-				<span
-					aria-hidden
-					className="absolute inset-y-3 right-3 -z-1 flex w-[32%] rotate-4 items-center justify-center @max-[14rem]:hidden"
+				<PostHead stories={[story]} />
+				<p
+					className={cn(
+						'my-auto line-clamp-3 pb-[0.08em] leading-[1.05] font-extrabold tracking-[-0.03em] break-words hyphens-auto',
+						thing && 'w-[62%] @max-[14rem]:w-full',
+					)}
+					style={titleSize(title, 1.75, thing ? 104 : 160)}
 				>
-					{/* Fits into its column whole, a tall vacuum cleaner as well as a wide can. */}
-					<ThingPhoto
-						thing={thing}
-						box={138}
-						style={{ width: '100%', height: '100%', maxHeight: '8.5rem' }}
-						className="thing-shadow"
-					/>
-				</span>
-			)}
-		</div>
+					{story.href ? (
+						<Link href={story.href} className="outline-none after:absolute after:inset-0 after:z-1">
+							{title}
+						</Link>
+					) : (
+						title
+					)}
+				</p>
+				<ReplyRow story={story} isMe={isMe} replies={replies} />
+				{thing && (
+					<span
+						aria-hidden
+						className="absolute top-14 right-3 bottom-2 -z-1 flex w-[32%] rotate-4 items-center justify-center @max-[14rem]:hidden"
+					>
+						{/* Fits into its column whole, a tall vacuum cleaner as well as a wide can. */}
+						<ThingPhoto
+							thing={thing}
+							box={138}
+							style={{ width: '100%', height: '100%', maxHeight: '8.5rem' }}
+							className="thing-shadow"
+						/>
+					</span>
+				)}
+			</div>
+			<FeedAnswers story={story} replies={replies} />
+		</>
 	);
 }
 
@@ -301,12 +211,12 @@ function ChorePost({ story, isMe, reply }: { story: Story; isMe: boolean; reply:
  */
 export function FeedPost({
 	stories,
-	reply,
+	replies,
 	lead = false,
 	plain = false,
 }: {
 	stories: Story[];
-	reply: FeedReply;
+	replies: Replies;
 	lead?: boolean;
 	/** A line instead of a card: the entry above already is one. */
 	plain?: boolean;
@@ -315,36 +225,33 @@ export function FeedPost({
 	const [story] = stories;
 	if (!story) return null;
 	const isMe = story.memberId === identity.memberId;
-	const picture = story.kind === 'expense' && <ReceiptPicture story={story} />;
+	const entry = { story, isMe, replies };
+	const single = stories.length === 1 && story.subjects.length === 1;
 	let post: ReactNode;
-	if (story.kind === 'announcement') post = <PinboardPost story={story} isMe={isMe} lead={lead} />;
-	else if (story.kind === 'shopping')
-		post = <ShoppingPost trips={stories} memberId={identity.memberId} reply={reply} />;
-	else if (story.kind === 'chore')
-		post = plain ? (
-			<ThingLine story={story} isMe={isMe} thing={storyThings(story)[0]} reply={reply} />
-		) : (
-			<ChorePost story={story} isMe={isMe} reply={reply} />
-		);
-	else
+	if (story.kind === 'announcement' || story.kind === 'expense')
 		post = (
 			<>
-				<PostHead story={story} isMe={isMe} />
-				{story.href ? (
+				<PostHead stories={[story]} />
+				{story.kind === 'announcement' ? (
+					<NotePost story={story} pictured={lead || storyThings(story).length > 0} />
+				) : story.href ? (
 					<Link href={story.href} className={cn('-mx-5 flex', pressable)}>
-						{picture}
+						<ReceiptPicture story={story} />
 					</Link>
 				) : (
-					<div className="-mx-5 flex">{picture}</div>
+					<div className="-mx-5 flex">
+						<ReceiptPicture story={story} />
+					</div>
 				)}
-				{!isMe && <ReplyTrigger variant="text" story={story} reply={reply} />}
+				<ReplyRow {...entry} />
+				<FeedAnswers story={story} replies={replies} />
 			</>
 		);
+	else if (story.kind === 'shopping')
+		post = single ? <ThingLine {...entry} /> : <ShoppingPost trips={stories} replies={replies} />;
+	else post = plain ? <ThingLine {...entry} /> : <ChorePost {...entry} />;
 	return (
 		// Its width in rem tells an enlarged text (below 14rem) from a small phone (17.5rem and more).
-		<article className="@container flex min-w-0 flex-col gap-3">
-			{post}
-			<FeedReplies stories={stories} reply={reply} />
-		</article>
+		<article className="@container flex min-w-0 flex-col gap-3">{post}</article>
 	);
 }

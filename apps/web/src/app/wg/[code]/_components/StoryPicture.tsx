@@ -8,7 +8,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, type Thing } from '@/shared/things';
 import { MarkedTimes } from './MarkedTimes';
-import { storyThings } from './story-things';
+import { longestWord, noteSize, storyThings, THINGS_SHOWN } from './story-things';
 
 /**
  * All sizes here are shares of the room between the names above and the field below (cqw, cqh), so a
@@ -34,28 +34,6 @@ const PAIR: readonly Place[] = [
 const turned = (turn: number, delay = 0) =>
 	({ '--turn': `${turn}deg`, animationDelay: `${delay}ms` }) as CSSProperties;
 
-/** Letters on a slip of paper: the longer the text, the smaller, but always readable. */
-const NOTE_SIZES: ReadonlyArray<readonly [upTo: number, rem: number, cqw: number, cqh: number]> = [
-	[32, 3, 12, 11],
-	[60, 2.5, 10, 8.5],
-	[90, 2, 8.2, 7],
-	[140, 1.625, 6.4, 5.5],
-	[Number.POSITIVE_INFINITY, 1.375, 5.6, 4.4],
-];
-
-const longestWord = (text: string) =>
-	Math.max(...text.split(/[\s-]+/).map((word) => word.length), 4);
-
-function noteSize(text: string): CSSProperties {
-	const [, rem, width, height] = NOTE_SIZES.find(([upTo]) => text.length <= upTo) ?? [
-		0, 1.375, 5.6, 4.4,
-	];
-	const byWord = Math.round(140 / longestWord(text));
-	return {
-		fontSize: `max(1.125rem, min(${rem}rem, ${Math.min(width, byWord)}cqw, ${height}cqh))`,
-	};
-}
-
 /** Words as large as their longest one allows on the narrowest phone. */
 function wordSize(text: string, most: number): CSSProperties {
 	const [rem, height] =
@@ -74,7 +52,7 @@ function wordSize(text: string, most: number): CSSProperties {
 function Label({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 	return (
 		<p className="flex items-center gap-2 text-lg font-semibold">
-			<span className="motion-safe:animate-story-check flex size-8 items-center justify-center rounded-full bg-[#17181a] text-white">
+			<span className="motion-safe:animate-story-check flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#17181a] text-white">
 				{icon}
 			</span>
 			{children}
@@ -114,9 +92,9 @@ function ShrinkingThing({
 function Post({ text, thing }: { text: string; thing: Thing | undefined }) {
 	return (
 		// The room at the top is for the tape and for the corner that the turn lifts.
-		<div className="flex min-h-0 flex-1 flex-col justify-center px-4 pt-10 pb-3">
+		<div className="flex min-h-0 flex-1 flex-col justify-center px-[16px] pt-[clamp(28px,12cqh,40px)] pb-[12px]">
 			<p
-				className="story-note motion-safe:animate-story-thing relative w-full shrink-0 px-7 pt-[clamp(1.75rem,8cqh,3rem)] pb-[clamp(1.25rem,6cqh,2.5rem)] font-bold break-words text-[#17181a] shadow-float"
+				className="story-note motion-safe:animate-story-thing relative w-full shrink-0 px-[28px] pt-[clamp(24px,8cqh,48px)] pb-[clamp(14px,6cqh,40px)] font-bold break-words text-[#17181a] shadow-float"
 				style={{ ...turned(-3), ...noteSize(text) }}
 			>
 				<MarkedTimes>{text}</MarkedTimes>
@@ -131,26 +109,26 @@ function Receipt({ story, thing }: { story: Story; thing: Thing | undefined }) {
 	const locale = useLocale() as Locale;
 	const amount = formatEuroCents(story.amountCents ?? 0, story.currency ?? 'EUR', { locale });
 	return (
-		<div className="flex min-h-0 flex-1 flex-col items-center justify-center px-3 pt-6 pb-3">
+		<div className="flex min-h-0 flex-1 flex-col items-center justify-center px-[12px] pt-[clamp(0px,6cqh,24px)] pb-[12px]">
 			{thing && (
 				<ShrinkingThing thing={thing} box={330} className="-mb-[clamp(0.75rem,6cqh,2.5rem)]" />
 			)}
 			<div
-				className="story-receipt motion-safe:animate-story-thing relative w-full max-w-96 shrink-0 px-7 py-[clamp(1.25rem,6cqh,2rem)] text-[#17181a]"
+				className="story-receipt motion-safe:animate-story-thing relative w-full max-w-96 shrink-0 px-[28px] py-[clamp(14px,6cqh,32px)] text-[#17181a]"
 				style={turned(-3, 90)}
 			>
 				<p className="line-clamp-2 text-[clamp(1.125rem,5.5cqh,1.5rem)] leading-tight font-bold break-words hyphens-auto">
 					{story.subjects.join(', ')}
 				</p>
 				<p
-					className="mt-[clamp(0.5rem,3cqh,1rem)] border-t border-dashed border-[#17181a]/30 pt-[clamp(0.5rem,3cqh,1rem)] leading-none font-extrabold tracking-[-0.05em] whitespace-nowrap"
+					className="mt-[clamp(6px,3cqh,16px)] border-t border-dashed border-[#17181a]/30 pt-[clamp(6px,3cqh,16px)] leading-none font-extrabold tracking-[-0.05em] whitespace-nowrap"
 					style={{ fontSize: `min(4.75rem, 15cqh, ${Math.round(140 / amount.length)}cqw)` }}
 				>
 					{amount}
 				</p>
-				<p className="mt-[clamp(0.5rem,3cqh,1rem)] flex items-center gap-2 font-semibold">
-					<span className="motion-safe:animate-story-check flex size-6 items-center justify-center rounded-full bg-[#17784a] text-white">
-						<Check className="size-4" strokeWidth={3} aria-hidden />
+				<p className="mt-[clamp(6px,3cqh,16px)] flex items-center gap-2 font-semibold">
+					<span className="motion-safe:animate-story-check flex size-[24px] shrink-0 items-center justify-center rounded-full bg-[#17784a] text-white">
+						<Check className="size-[16px]" strokeWidth={3} aria-hidden />
 					</span>
 					{t('kind.expense')}
 				</p>
@@ -189,7 +167,7 @@ function Pile({ things }: { things: Thing[] }) {
 export function StoryPicture({ story }: { story: Story }) {
 	const t = useTranslations('home.stories');
 	const { kind, subjects } = story;
-	const things = storyThings(story).slice(0, PILE.length);
+	const things = storyThings(story).slice(0, THINGS_SHOWN);
 	const [first] = things;
 	const title = subjects.join(', ');
 
@@ -199,19 +177,19 @@ export function StoryPicture({ story }: { story: Story }) {
 	const single = things.length === 1;
 	const cover = kind === 'shopping' && single;
 	return (
-		<div className="flex min-h-0 flex-1 flex-col pt-[clamp(1rem,6cqh,2.5rem)]">
+		<div className="flex min-h-0 flex-1 flex-col pt-[clamp(8px,6cqh,40px)]">
 			<div
 				className={cn(
-					'relative flex shrink-0 flex-col gap-3 px-5',
+					'relative flex shrink-0 flex-col gap-[12px] px-[20px]',
 					cover && 'items-center text-center',
 				)}
 			>
 				<Label
 					icon={
 						kind === 'chore' ? (
-							<Check className="size-5" strokeWidth={3} aria-hidden />
+							<Check className="size-[20px]" strokeWidth={3} aria-hidden />
 						) : (
-							<ShoppingBag className="size-4.5" aria-hidden />
+							<ShoppingBag className="size-[18px]" aria-hidden />
 						)
 					}
 				>

@@ -16,6 +16,7 @@ import { getChoreStatus } from '@/features/chores/chore-status';
 import { useChoreCompletion } from '@/features/chores/hooks/use-chore-completion';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+import { dayLabel } from '../_components/day-label';
 
 /** How long the stage shows a finished chore, long enough to read it and to take it back. */
 const MOMENT_MS = 6000;
@@ -82,6 +83,8 @@ export function useHomeChoreCompletion({
 	const [checkedChoreId, setCheckedChoreId] = useState<string | null>(null);
 	// The button that was pressed is gone afterwards; the page looks here for where focus goes on.
 	const [settled, setSettled] = useState<{ returnedChoreId?: string } | null>(null);
+	/** Takes the notice of the last failed attempt away; the next attempt has its own outcome. */
+	const clearFailure = useRef<(() => void) | undefined>(undefined);
 	const [queuedUndo, setQueuedUndo] = useState<{ key: string; undo: ToastAction } | null>(null);
 	const [queuedOccurrences, setQueuedOccurrences] = useState(NONE);
 	const [sentOccurrences, setSentOccurrences] = useState(NONE);
@@ -149,6 +152,7 @@ export function useHomeChoreCompletion({
 		};
 		const key = completionRequestKey(chore);
 		const inDialog = confirmItem?.entityId === choreId;
+		clearFailure.current?.();
 		setCompleteError(null);
 		setPendingChoreId(choreId);
 		const outcome = await complete(chore);
@@ -162,7 +166,15 @@ export function useHomeChoreCompletion({
 			},
 			locale,
 		);
-		const message = render(feedback.message);
+		const next = outcome.kind === 'completed' && outcome.next;
+		const message = render(
+			next
+				? {
+						...feedback.message,
+						values: { ...feedback.message.values, date: dayLabel(next.nextDueAt, locale) },
+					}
+				: feedback.message,
+		);
 		const toastText = feedback.toast ? render(feedback.toast) : null;
 		const undo = undoAction(outcome, chore, () => {
 			setCompleted(key, false);
@@ -179,9 +191,11 @@ export function useHomeChoreCompletion({
 			setDone({ title: chore.title, message, undo, waiting });
 		} else if (succeeded) toast.success(message, withUndo);
 		else if (feedback.tone === 'notice') toast.info(message, withUndo);
-		else if (feedback.done || !inDialog) toast.error(message);
-		else setCompleteError(message);
-		if (toastText && toastText !== message) toast.error(toastText);
+		else if (feedback.done || !inDialog) clearFailure.current = toast.error(message);
+		else {
+			setCompleteError(message);
+			if (toastText && toastText !== message) clearFailure.current = toast.error(toastText);
+		}
 		if (feedback.done) setConfirmItem(null);
 
 		if (place === 'row' && succeeded) {

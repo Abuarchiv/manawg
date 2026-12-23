@@ -17,24 +17,31 @@ import {
 	completeTriggerLabel,
 } from '@/features/chores/components/ChoreCompleteDialog';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
-import { rowDay } from '@/features/chores/components/chore-dates';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { choreThing, type Thing } from '@/shared/things';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
-import { DoneMoment } from './DoneMoment';
+import { DoneMoment, StageBadge } from './DoneMoment';
+import { dayLabel } from './day-label';
 
 /** Photo left, words in the middle, the button behind them or, next to long words, below. */
-function StageRow({ thing, children }: { thing: Thing | undefined; children: ReactNode }) {
+function StageRow({
+	thing,
+	done = false,
+	children,
+}: {
+	thing: Thing;
+	done?: boolean;
+	children: ReactNode;
+}) {
 	return (
 		<Stage className="@container min-h-24 flex-row items-center gap-3">
 			{/* Doubled text on the smallest phone needs the whole width for its words. */}
-			<ThingPhoto
-				thing={thing ?? 'spray'}
-				box={92}
-				className="stage-photo -ml-6 @max-[10rem]:hidden"
-			/>
+			<span className="relative shrink-0 @max-[10rem]:hidden">
+				<ThingPhoto thing={thing} box={92} className="stage-photo -ml-6" />
+				{done && <StageBadge className="-right-1 -bottom-1 size-9" size="size-5.5" />}
+			</span>
 			<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2.5">{children}</div>
 		</Stage>
 	);
@@ -59,6 +66,7 @@ export function StartStage({
 	onShowLater,
 	nextOwn,
 	waiting,
+	doneToday,
 	hasPlan,
 	choresHref,
 	completion,
@@ -71,6 +79,8 @@ export function StartStage({
 	nextOwn: ChoreDue | undefined;
 	/** Done here, but not sent yet. */
 	waiting: ChoreDue | undefined;
+	/** Title of the chore finished last today; without one, the day never had any. */
+	doneToday: string | undefined;
 	hasPlan: boolean;
 	choresHref: string;
 	completion: HomeChoreCompletion;
@@ -97,16 +107,26 @@ export function StartStage({
 
 	if (!chore) {
 		return (
-			<StageRow thing={hasPlan ? 'sofa' : 'spray'}>
+			<StageRow
+				thing={doneToday ? choreThing(doneToday) : hasPlan ? 'sofa' : 'spray'}
+				done={Boolean(doneToday)}
+			>
 				<div className={words}>
-					<p className={headline}>{hasPlan ? t('noChore') : t('noPlan')}</p>
+					{doneToday && (
+						<p className="text-body leading-tight font-semibold break-words hyphens-auto">
+							{doneToday}
+						</p>
+					)}
+					<p className={headline}>
+						{doneToday ? t('doneToday') : hasPlan ? t('noChore') : t('noPlan')}
+					</p>
 					{nextOwn && (
-						<p className="mt-1 text-body leading-tight font-medium text-pretty break-words">
-							{t('nextTurn', { day: rowDay(nextOwn.nextDueAt, locale), title: nextOwn.title })}
+						<p className="mt-1 text-body leading-tight font-medium text-pretty break-words hyphens-auto">
+							{t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })}
 						</p>
 					)}
 				</div>
-				{!hasPlan && (
+				{!hasPlan && !doneToday && (
 					<Link href={choresHref} className={buttonVariants({ className: 'h-12 text-base' })}>
 						{t('addChore')}
 					</Link>
@@ -146,22 +166,20 @@ export function StartStage({
 			</Button>
 			{later[0] && (
 				// A row of its own, so that the button stays next to the chore it belongs to.
-				<div className="basis-full">
-					<button
-						type="button"
-						onClick={onShowLater}
-						className="relative rounded-md text-left text-meta leading-snug font-medium text-pretty break-words outline-none after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:ring-3 focus-visible:ring-ring"
-					>
-						<span className="line-clamp-2">
-							{t('afterwards', { title: text(later[0].title), count: later.length - 1 })}
-						</span>
-					</button>
-				</div>
+				<button
+					type="button"
+					onClick={onShowLater}
+					className="relative flex min-w-0 basis-full flex-wrap gap-x-1.5 rounded-md text-left text-meta leading-snug font-medium outline-none after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:ring-3 focus-visible:ring-ring"
+				>
+					<span className="shrink-0">{t('afterwards', { count: later.length })}</span>
+					<span className="min-w-0 flex-[1_1_6rem] truncate font-semibold">
+						{text(later[0].title)}
+					</span>
+				</button>
 			)}
 			<ChoreCompleteDialog
 				open={completion.confirmItem?.entityId === chore.entityId}
 				title={title}
-				action={action}
 				busy={pending}
 				error={completion.completeError}
 				onCancel={completion.cancel}

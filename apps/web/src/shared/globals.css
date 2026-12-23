@@ -667,9 +667,7 @@ body:has(.story input:focus) [data-app-shell] {
 .story-note {
 	line-height: 1.3;
 	/* One line of paper per line of text, counted from where the text begins. */
-	background:
-		linear-gradient(#fff8da calc(100% - 1px), rgb(120 90 20 / 0.22) 0) content-box 0 -0.1em / 100%
-		1lh;
+	background: linear-gradient(#fff8da calc(100% - 1px), #eab4ae 0) content-box 0 -0.1em / 100% 1lh;
 	background-clip: border-box;
 }
 .story-note::before {

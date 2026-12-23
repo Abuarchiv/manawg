@@ -1,20 +1,25 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { StageSheet } from '@/components/wg/Stage';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
+import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 import { StartStage } from './StartStage';
-import { TodayRow } from './TodayRow';
+import { isDebt, TodayRows } from './TodayRows';
 
-const ROWS_VISIBLE = 3;
 const HEADING_ID = 'today-heading';
-const ROWS_ID = 'today-rows';
+const NOW_ID = 'today-now';
+const LATER_ID = 'today-later';
+
+/** Due today or before; an unreadable date counts as due. */
+const isDue = (item: TodayImportantItem) =>
+	item.kind === 'chore' &&
+	item.isPersonal &&
+	(calendarDayDistance(item.expectedNextDueAt ?? '', Date.now()) ?? 0) <= 0;
 
 interface ForYouSectionProps {
 	items: TodayImportantItem[];
@@ -22,12 +27,16 @@ interface ForYouSectionProps {
 	nextOwnChore: ChoreDue | undefined;
 	/** Done here without a connection: stays on the stage until it is sent. */
 	waitingChore: ChoreDue | undefined;
+	/** Title of the chore the member finished last today. */
+	doneToday: string | undefined;
 	hasPlan: boolean;
 	choresHref: string;
 	completion: HomeChoreCompletion;
 	/** Takes the place of the next chore at the top (the invitation of a new or one-person flat). */
 	stage?: ReactNode;
-	/** First thing on the white sheet, above the rows. */
+	/** First thing on the white sheet: who did something. */
+	tray?: ReactNode;
+	/** The entry that opens the feed, below what is due now. */
 	lead?: ReactNode;
 	/** The rest of the page, inside the same white sheet. */
 	children: ReactNode;
@@ -67,38 +76,33 @@ function useFocusAfterCompletion(
 	}, [settled, items]);
 }
 
-/** The start page's top: what the member has to do. First chore on the stage, the rest as rows. */
+/**
+ * The start page's top: what the member has to do. First chore on the stage, what else is due now
+ * right below the faces, everything that can wait after the first post.
+ */
 export function ForYouSection({
 	items,
 	nextOwnChore,
 	waitingChore,
+	doneToday,
 	hasPlan,
 	choresHref,
 	completion,
 	stage,
+	tray,
 	lead,
 	children,
 }: ForYouSectionProps) {
 	const t = useTranslations('home.forYou');
-	const [moreOpen, setMoreOpen] = useState(false);
 	const reducedMotion = useReducedMotion();
-	const rowsRef = useRef<HTMLDivElement>(null);
 	useFocusAfterCompletion(completion.settled, items);
-	// While the stage still shows the chore just done, the next one keeps its place in the rows.
+	const first = items.find((item) => item.kind === 'chore' && item.isPersonal && item.entityId);
+	// While the stage still shows the chore just done, the next one keeps its place in the rows. A
+	// day that is done stays done: a chore of tomorrow does not take its place.
 	const chore =
-		stage || completion.done
-			? undefined
-			: items.find((item) => item.kind === 'chore' && item.entityId);
+		stage || completion.done || (doneToday && first && !isDue(first)) ? undefined : first;
 	const rest = items.filter((item) => item !== chore && item.kind !== 'shopping');
-	const shown = moreOpen ? rest : rest.slice(0, ROWS_VISIBLE);
-
-	const folded = { height: 0, opacity: 0 };
-	const fold = {
-		initial: folded,
-		animate: { height: 'auto', opacity: 1 },
-		exit: folded,
-		transition: { duration: reducedMotion ? 0 : 0.22, ease: [0.3, 0, 0.1, 1] as const },
-	};
+	const now = rest.filter((item) => isDue(item) || isDebt(item));
 
 	return (
 		<>
@@ -111,69 +115,30 @@ export function ForYouSection({
 						chore={chore}
 						later={rest.filter((item) => item.kind === 'chore')}
 						onShowLater={() => {
-							rowsRef.current?.scrollIntoView({
+							const rows = document.getElementById(NOW_ID) ?? document.getElementById(LATER_ID);
+							rows?.scrollIntoView({
 								behavior: reducedMotion ? 'auto' : 'smooth',
 								block: 'center',
 							});
-							rowsRef.current?.focus({ preventScroll: true });
+							rows?.focus({ preventScroll: true });
 						}}
 						nextOwn={nextOwnChore}
 						waiting={waitingChore}
+						doneToday={doneToday}
 						hasPlan={hasPlan}
 						choresHref={choresHref}
 						completion={completion}
 					/>
 				)}
 				<StageSheet className="gap-5 pb-0 empty:pb-4">
+					{tray}
+					<TodayRows id={NOW_ID} items={now} completion={completion} />
 					{lead}
-					<AnimatePresence initial={false}>
-						{rest.length > 0 && (
-							<motion.div
-								key="rows"
-								{...fold}
-								// The gap to the lead belongs to the rows, so it goes away with the last one.
-								className="group/rows -mx-5 overflow-clip not-first:-mt-5"
-							>
-								<div
-									ref={rowsRef}
-									id={ROWS_ID}
-									tabIndex={-1}
-									className="px-5 outline-none group-[:not(:first-child)]/rows:pt-5"
-								>
-									<ul className="flex flex-col">
-										<AnimatePresence initial={false}>
-											{shown.map((item) => (
-												<motion.li
-													key={`${item.kind}:${item.entityId ?? item.href}`}
-													{...fold}
-													className="-mx-5 overflow-clip"
-												>
-													<TodayRow item={item} completion={completion} />
-												</motion.li>
-											))}
-										</AnimatePresence>
-									</ul>
-									{rest.length > ROWS_VISIBLE && (
-										<Button
-											variant="secondary"
-											className="mt-2 mb-1 w-full"
-											aria-expanded={moreOpen}
-											aria-controls={ROWS_ID}
-											onClick={() => setMoreOpen((open) => !open)}
-										>
-											{moreOpen
-												? t('showLess')
-												: t('showMore', { count: String(rest.length - ROWS_VISIBLE) })}
-											<ChevronDown
-												className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`}
-												aria-hidden
-											/>
-										</Button>
-									)}
-								</div>
-							</motion.div>
-						)}
-					</AnimatePresence>
+					<TodayRows
+						id={LATER_ID}
+						items={rest.filter((item) => !now.includes(item))}
+						completion={completion}
+					/>
 				</StageSheet>
 			</section>
 			{/* Without a lead and rows the sheet above is only its round edge. */}

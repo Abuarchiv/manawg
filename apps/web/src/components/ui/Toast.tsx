@@ -17,11 +17,16 @@ export interface ToastAction {
 	onAction: () => void;
 }
 
-interface Toast {
+interface ToastOptions {
+	action?: ToastAction;
+	/** What the toast is about; a newer one about the same thing takes its place. */
+	key?: string;
+}
+
+interface Toast extends ToastOptions {
 	id: string;
 	message: string;
 	variant: ToastVariant;
-	action?: ToastAction;
 	/** Fading out; removed from the store once the exit animation has run. */
 	leaving?: boolean;
 }
@@ -55,17 +60,14 @@ function subscribe(listener: () => void): () => void {
 const MAX_TOASTS = 2;
 
 /** Returns a way to take the toast back, e.g. once its undo has nothing left to undo. */
-function addToast(message: string, variant: ToastVariant, action?: ToastAction): () => void {
+function addToast(message: string, variant: ToastVariant, options: ToastOptions = {}): () => void {
 	const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 	// The same message again restarts one toast (new id = fresh timer) instead of stacking copies.
-	const rest = toasts.filter((t) => !(t.message === message && t.variant === variant));
-	setToasts(
-		pushToast(
-			rest,
-			action ? { id, message, variant, action } : { id, message, variant },
-			MAX_TOASTS,
-		),
+	const rest = toasts.filter(
+		(t) =>
+			!(t.message === message && t.variant === variant) && !(options.key && t.key === options.key),
 	);
+	setToasts(pushToast(rest, { id, message, variant, ...options }, MAX_TOASTS));
 	haptic(variant === 'error' ? 'heavy' : variant === 'success' ? 'medium' : 'light');
 	return () => removeToast(id);
 }
@@ -77,12 +79,9 @@ function removeToast(id: string): void {
 }
 
 const toastApi = {
-	success: (message: string, options?: { action?: ToastAction }) =>
-		addToast(message, 'success', options?.action),
-	error: (message: string, options?: { action?: ToastAction }) =>
-		addToast(message, 'error', options?.action),
-	info: (message: string, options?: { action?: ToastAction }) =>
-		addToast(message, 'info', options?.action),
+	success: (message: string, options?: ToastOptions) => addToast(message, 'success', options),
+	error: (message: string, options?: ToastOptions) => addToast(message, 'error', options),
+	info: (message: string, options?: ToastOptions) => addToast(message, 'info', options),
 };
 
 // A keyboard user cannot reach a toast at the end of the page within its few seconds, so a toast
@@ -228,7 +227,7 @@ export function ToastContainer() {
 		// biome-ignore lint/a11y/useSemanticElements: role="region" names the fixed toast stack; <section> would add another landmark.
 		<div
 			data-toast-stack
-			className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--app-nav-height,5rem)+0.5rem+var(--thumb-action-space,0px))] z-50 mx-auto flex max-h-[60svh] w-full max-w-[var(--app-frame-width)] flex-col-reverse gap-2 overflow-y-auto overscroll-contain px-4"
+			className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--app-nav-height,5rem)+0.5rem+var(--thumb-action-space,0px))] z-50 mx-auto flex max-h-[60svh] w-full max-w-[var(--app-frame-width)] -mb-6 flex-col-reverse gap-2 overflow-y-auto overscroll-contain px-4 pt-6 pb-6"
 			aria-label={t('toasts')}
 			// Mounted while empty: a live region that appears together with its content is often not announced.
 			aria-live="polite"

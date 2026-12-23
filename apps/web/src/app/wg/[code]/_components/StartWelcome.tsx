@@ -1,17 +1,15 @@
 'use client';
 
-import { ChevronRight, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { ThingPhoto, ThingTile } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { ThingPhoto } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { Stage } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import posthog from '@/shared/lib/analytics';
-import type { Thing } from '@/shared/things';
+import { cn } from '@/shared/lib/cn';
 import { InviteCard } from './InviteCard';
 import { isWelcomeHidden, welcomeDismissalValue } from './welcome-dismissal';
 
@@ -94,84 +92,62 @@ export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelc
 	);
 }
 
-type Step = 'chore' | 'shopping' | 'expense' | 'post' | 'invite';
+const STEPS = {
+	chore: { path: 'chores', thing: 'spray', ground: 'bg-post-chore text-on-post-chore' },
+	shopping: {
+		path: 'shopping',
+		thing: 'tote',
+		ground: 'bg-post-shopping text-[#17181a] dark:text-white',
+	},
+	expense: {
+		path: 'expenses?new=1',
+		thing: 'receipt',
+		ground: 'bg-post-expense text-[#17181a] dark:text-white',
+	},
+} as const;
 
-const STEP_PATHS: Record<Step, string> = {
-	chore: 'chores',
-	shopping: 'shopping',
-	expense: 'expenses?new=1',
-	post: 'pinboard?kind=info',
-	invite: 'settings#access',
-};
-const STEP_THINGS: Partial<Record<Step, Thing>> = {
-	chore: 'spray',
-	shopping: 'tote',
-	expense: 'receipt',
-};
+type Step = keyof typeof STEPS;
 
-function StepPicture({ step }: { step: Step }) {
-	const { identity } = useWg();
-	const thing = STEP_THINGS[step];
-	if (thing) return <ThingTile thing={thing} tinted />;
-	if (step === 'post')
-		return (
-			<span
-				aria-hidden
-				className="flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-post-note"
-			>
-				<span className="story-note flex h-[32px] w-[36px] -rotate-6 flex-col justify-center gap-[4px] px-[6px] shadow-sm [--tape:18px]">
-					<span className="h-[2px] rounded-full bg-[#17181a]" />
-					<span className="h-[2px] w-2/3 rounded-full bg-[#17181a]" />
-				</span>
-			</span>
-		);
-	return (
-		<span aria-hidden className="relative flex size-[52px] shrink-0">
-			<MemberAvatar name={identity.name} size={34} className="absolute top-0 left-0" />
-			<span className="absolute right-0 bottom-0 flex size-[34px] items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-background">
-				<Plus className="size-[20px]" strokeWidth={2.4} />
-			</span>
-		</span>
-	);
-}
-
-const STEPS: Step[] = ['chore', 'shopping', 'expense', 'post', 'invite'];
-/** Without anyone to share with, inviting comes before everything else. */
-const STEPS_ALONE: Step[] = ['invite', 'chore', 'shopping', 'expense', 'post'];
-
-/** What an empty flat can start with, without the step the stage above already offers. */
+/** What an empty flat can start with: two large cards, without what the stage above already offers. */
 export function FirstSteps({
 	wgBaseHref,
-	alone,
 	onStage,
 }: {
 	wgBaseHref: string;
-	alone: boolean;
-	onStage: Step;
+	onStage: Step | 'invite';
 }) {
 	const t = useTranslations('home.firstSteps');
-	const steps = (alone ? STEPS_ALONE : STEPS).filter((step) => step !== onStage);
+	const steps = (Object.keys(STEPS) as Step[]).filter((step) => step !== onStage).slice(0, 2);
 	return (
-		<section aria-labelledby="first-steps-heading" className="flex flex-col gap-2">
+		<section aria-labelledby="first-steps-heading" className="@container flex flex-col gap-4">
 			<SectionHead id="first-steps-heading">{t('heading')}</SectionHead>
-			<ul className="flex flex-col">
-				{steps.map((step) => (
-					<li key={step}>
-						<Link
-							href={`${wgBaseHref}/${STEP_PATHS[step]}`}
-							className="flex min-h-17 items-center gap-3.5 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
-						>
-							<StepPicture step={step} />
-							<span className="flex min-w-0 flex-1 flex-col">
-								<span className="text-body font-semibold">{t(`${step}.title`)}</span>
-								<span className="text-meta text-pretty text-muted-foreground">
-									{t(`${step}.detail`)}
+			<ul className="grid gap-3 @min-[15rem]:grid-cols-2">
+				{steps.map((step) => {
+					const { path, thing, ground } = STEPS[step];
+					return (
+						<li key={step} className="flex">
+							<Link
+								href={`${wgBaseHref}/${path}`}
+								className={cn(
+									'flex min-w-0 flex-1 flex-col gap-3 overflow-clip rounded-[28px] p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
+									ground,
+								)}
+							>
+								<span aria-hidden className="flex h-32 items-center justify-center">
+									<ThingPhoto thing={thing} box={132} className="-rotate-6 thing-shadow" />
 								</span>
-							</span>
-							<ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-						</Link>
-					</li>
-				))}
+								<span className="flex flex-col gap-0.5">
+									<span className="text-lg leading-tight font-bold text-pretty break-words hyphens-auto">
+										{t(`${step}.title`)}
+									</span>
+									<span className="text-meta leading-snug text-pretty break-words hyphens-auto">
+										{t(`${step}.detail`)}
+									</span>
+								</span>
+							</Link>
+						</li>
+					);
+				})}
 			</ul>
 		</section>
 	);

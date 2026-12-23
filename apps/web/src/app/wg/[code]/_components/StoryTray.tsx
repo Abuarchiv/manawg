@@ -1,6 +1,8 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -9,7 +11,9 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import type { DashboardData } from '@/composition/dashboard-data';
 import { buildStories, type MemberStories } from '@/composition/stories';
 import { cn } from '@/shared/lib/cn';
+import type { Replies } from '../_hooks/use-replies';
 import { useSeenStories } from '../_hooks/use-seen-stories';
+import type { OpenStory } from './StoryViewer';
 import { storyThings } from './story-things';
 
 // Opened by a tap; the start page should not pay for it.
@@ -17,18 +21,26 @@ const StoryViewer = dynamic(() => import('./StoryViewer').then((m) => m.StoryVie
 	ssr: false,
 });
 
-export interface OpenStory {
-	member: number;
-	story: number;
-	/** Where the finger was, so the viewer grows out of the avatar. */
-	origin: string;
-	/** Gets the focus back; Safari does not focus a button on tap, so it has to be named. */
-	trigger: HTMLElement;
-}
+const ring =
+	'relative flex size-[76px] items-center justify-center rounded-full border-[3px] p-[3px] transition-colors duration-300';
+const column =
+	'flex w-[76px] flex-col items-center gap-1.5 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]';
+
+const PLACES = [1, 2, 3];
 
 /** Faces of everyone who did something this week; a yellow ring means there is something new. */
-export function StoryTray({ activity }: { activity: DashboardData['activity'] }) {
+export function StoryTray({
+	activity,
+	replies,
+	invites,
+}: {
+	activity: DashboardData['activity'];
+	replies: Replies;
+	/** A flat that is still filling up: free places next to the faces, each a way to invite. */
+	invites: boolean;
+}) {
 	const t = useTranslations('home.stories');
+	const tInvite = useTranslations('home.invite');
 	const { wg, identity, members } = useWg();
 	const { seen, markSeen } = useSeenStories(wg.id, identity.memberId);
 	const [open, setOpen] = useState<OpenStory | null>(null);
@@ -36,23 +48,29 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 		() => buildStories(activity, members, identity.memberId, Date.now()),
 		[activity, members, identity.memberId],
 	);
-	if (people.length === 0) return null;
+	if (people.length === 0 && !invites) return null;
 
 	const firstUnseen = (person: MemberStories) =>
 		person.stories.findIndex((story) => story.timestamp > (seen?.[person.memberId] ?? ''));
+	/** The ring shows exactly the story it opens with: the first new one, else the latest. */
+	const opensWith = (person: MemberStories) => {
+		const unseen = firstUnseen(person);
+		return unseen < 0 ? person.stories.length - 1 : unseen;
+	};
+	const quietFaces = invites
+		? members.filter(
+				(member) => member.active && !people.some((person) => person.memberId === member.id),
+			)
+		: [];
 
 	return (
 		<section aria-label={t('label')}>
 			<ul className="-mx-5 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
 				{people.map((person, index) => {
 					const isMe = person.memberId === identity.memberId;
-					const unseen = firstUnseen(person);
-					const fresh = seen !== null && unseen >= 0;
-					// The ring shows exactly the story it opens with.
-					const first = Math.max(0, unseen);
-					const story = person.stories[first];
+					const fresh = seen !== null && !isMe && firstUnseen(person) >= 0;
+					const story = person.stories[opensWith(person)];
 					const thing = story && storyThings(story)[0];
-					const asks = story?.postKind === 'question';
 					return (
 						<li key={person.memberId}>
 							<button
@@ -60,23 +78,19 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 								aria-label={t(isMe ? 'openOwn' : fresh ? 'openNew' : 'open', {
 									name: person.name,
 								})}
-								className="flex w-19 flex-col items-center gap-1.5 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
+								className={column}
 								onClick={(event) => {
 									const box = event.currentTarget.getBoundingClientRect();
+									replies.closeField();
 									setOpen({
 										member: index,
-										story: first,
+										shown: people.map(opensWith),
 										origin: `${box.left + box.width / 2}px ${box.top + 38}px`,
 										trigger: event.currentTarget,
 									});
 								}}
 							>
-								<span
-									className={cn(
-										'relative flex size-[76px] items-center justify-center rounded-full border-[3px] p-[3px] transition-colors duration-300',
-										fresh && !isMe ? 'border-yellow' : 'border-border',
-									)}
-								>
+								<span className={cn(ring, fresh ? 'border-yellow' : 'border-border')}>
 									<span
 										className="flex size-full items-center justify-center overflow-hidden rounded-full"
 										style={memberTint(person.name)}
@@ -85,7 +99,7 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 											<ThingPhoto thing={thing} box={52} />
 										) : (
 											<span className="story-note flex h-9 w-10 -rotate-6 items-center justify-center text-xl leading-none font-extrabold text-[#17181a] shadow-sm [--tape:1.25rem]">
-												{asks ? '?' : '…'}
+												{story?.postKind === 'question' ? '?' : '…'}
 											</span>
 										)}
 									</span>
@@ -98,7 +112,7 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 								<span
 									className={cn(
 										'w-full truncate text-center text-xs',
-										fresh && !isMe ? 'font-semibold' : 'text-muted-foreground',
+										fresh ? 'font-semibold' : 'text-muted-foreground',
 									)}
 								>
 									{isMe ? t('you') : person.name}
@@ -107,12 +121,44 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 						</li>
 					);
 				})}
+				{quietFaces.map((member) => (
+					<li key={member.id} className={column}>
+						<span className={cn(ring, 'border-border')}>
+							<MemberAvatar name={member.name} size={64} />
+						</span>
+						<span className="w-full truncate text-center text-xs text-muted-foreground">
+							{member.id === identity.memberId ? t('you') : member.name}
+						</span>
+					</li>
+				))}
+				{invites && (
+					<li className="flex min-w-0 flex-1">
+						<Link
+							href={`/wg/${encodeURIComponent(wg.shareCode)}/settings#access`}
+							aria-label={tInvite('invite')}
+							className={cn(column, 'w-auto')}
+						>
+							<span className="flex gap-3" aria-hidden>
+								{PLACES.slice(0, Math.max(1, 4 - members.length)).map((place) => (
+									<span
+										key={place}
+										className="flex size-[76px] items-center justify-center rounded-full border-2 border-dashed border-foreground/30 text-muted-foreground"
+									>
+										<Plus className="size-[24px]" />
+									</span>
+								))}
+							</span>
+							<span className="text-center text-xs font-semibold">{t('invite')}</span>
+						</Link>
+					</li>
+				)}
 			</ul>
 			{open && (
 				<StoryViewer
 					people={people}
 					start={open}
 					currentMemberId={identity.memberId}
+					replies={replies}
 					onSeen={markSeen}
 					onClosed={() => setOpen(null)}
 				/>

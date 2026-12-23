@@ -9,7 +9,7 @@ import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { groupTrips, type Story } from '@/composition/stories';
 import { cn } from '@/shared/lib/cn';
-import type { FeedReply } from '../_hooks/use-feed-reply';
+import type { Replies } from '../_hooks/use-replies';
 import { FeedPost } from './FeedPost';
 
 const POSTS_VISIBLE = 8;
@@ -20,11 +20,11 @@ interface WgFeedProps {
 	told: Story[];
 	/** Server time of the last visit in ms; `null` without a marker, `undefined` until it was read. */
 	lastSeen: number | null | undefined;
-	reply: FeedReply;
+	replies: Replies;
 }
 
 /** What the flat did lately, as posts; a line marks where the last visit ended. */
-export function WgFeed({ wgBaseHref, told, lastSeen, reply }: WgFeedProps) {
+export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 	const t = useTranslations('home.feed');
 	const { identity } = useWg();
 	const [fresh, known] = useMemo(() => {
@@ -44,7 +44,7 @@ export function WgFeed({ wgBaseHref, told, lastSeen, reply }: WgFeedProps) {
 			<FeedPost
 				key={`${stories[0]?.memberId}:${stories[0]?.timestamp}`}
 				stories={stories}
-				reply={reply}
+				replies={replies}
 				plain={blocks[index - 1]?.[0]?.kind === 'chore'}
 			/>
 		));

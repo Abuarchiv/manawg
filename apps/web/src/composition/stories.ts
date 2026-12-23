@@ -3,7 +3,6 @@ import type { FeedActivityItem, PostAnswer } from './activity-types';
 
 const STORY_DAYS = 7;
 const MAX_STORIES = 8;
-const LEAD_DAYS = 3;
 
 export interface Story {
 	memberId: string;
@@ -64,26 +63,6 @@ export function tellActivity(activity: readonly FeedActivityItem[]): Story[] {
 		told.push(story);
 	}
 	return told;
-}
-
-/**
- * The entry that opens the start page: the newest post of someone else from the last days, then
- * anything someone else did, then the newest entry at all.
- */
-export function pickLead(
-	told: readonly Story[],
-	currentMemberId: string,
-	now: number,
-): Story | undefined {
-	const others = told.filter((story) => story.memberId !== currentMemberId);
-	const recent = now - LEAD_DAYS * 86_400_000;
-	return (
-		others.find(
-			(story) => story.kind === 'announcement' && Date.parse(story.timestamp) >= recent,
-		) ??
-		others[0] ??
-		told[0]
-	);
 }
 
 /** Neighbouring shopping trips of one day become one picture; everything else stays alone. */

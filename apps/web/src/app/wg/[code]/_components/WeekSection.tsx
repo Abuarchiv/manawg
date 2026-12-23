@@ -51,7 +51,7 @@ function AgendaCard({
 		<li className="w-38 shrink-0 snap-start">
 			<Link
 				href={item.href}
-				className="relative isolate flex h-36 flex-col overflow-hidden rounded-3xl bg-secondary p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="relative isolate flex h-38 flex-col overflow-hidden rounded-3xl bg-secondary p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				style={thing && { background: thingTone(thing) }}
 			>
 				{/* Spanish writes weekdays small; here the day stands alone. */}
@@ -71,7 +71,7 @@ function AgendaCard({
 				</span>
 				<span aria-hidden className="absolute right-0 -bottom-1 -z-1">
 					{thing ? (
-						<ThingPhoto thing={thing} box={76} className="-rotate-6 thing-shadow" />
+						<ThingPhoto thing={thing} box={68} className="-rotate-6 thing-shadow" />
 					) : (
 						<CalendarDays className="mr-4 mb-5 size-9" strokeWidth={1.5} />
 					)}
@@ -120,7 +120,7 @@ export function WeekSection({
 					role="status"
 				>
 					{['a', 'b', 'c'].map((id) => (
-						<Skeleton key={id} className="h-36 w-38 shrink-0 rounded-3xl" />
+						<Skeleton key={id} className="h-38 w-38 shrink-0 rounded-3xl" />
 					))}
 				</div>
 			)}

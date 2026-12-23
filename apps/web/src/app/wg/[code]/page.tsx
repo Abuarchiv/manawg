@@ -6,9 +6,11 @@ import { useMemo } from 'react';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { pickLead, tellActivity } from '@/composition/stories';
+import { tellActivity } from '@/composition/stories';
+import { calendarDayDistance } from '@/features/chores/chore-status';
 import { FeedPost } from './_components/FeedPost';
 import { ForYouSection } from './_components/ForYouSection';
+import { pickLead } from './_components/pick-lead';
 import { ShoppingStrip } from './_components/ShoppingStrip';
 import { StartSkeleton } from './_components/StartSkeleton';
 import { FailedStage } from './_components/StartStage';
@@ -16,11 +18,11 @@ import { FirstSteps, StartWelcome, useStartWelcome } from './_components/StartWe
 import { StoryTray } from './_components/StoryTray';
 import { WeekSection } from './_components/WeekSection';
 import { WgFeed } from './_components/WgFeed';
-import { useFeedReply } from './_hooks/use-feed-reply';
 import { useHomeChoreCompletion } from './_hooks/use-home-chore-completion';
 import { useHomeData } from './_hooks/use-home-data';
 import { useHomeView } from './_hooks/use-home-view';
 import { useLastSeen } from './_hooks/use-last-seen';
+import { useReplies } from './_hooks/use-replies';
 
 const PushPrimingPrompt = dynamic(
 	() => import('@/components/app/PushPrimingPrompt').then((m) => m.PushPrimingPrompt),
@@ -40,7 +42,6 @@ export default function WgHomePage() {
 		readAt: data?.generatedAt,
 		reload: home.load,
 	});
-	const reply = useFeedReply();
 	const lastSeen = useLastSeen(wg.id, identity.memberId, data?.generatedAt);
 	const view = useHomeView({
 		data,
@@ -54,6 +55,13 @@ export default function WgHomePage() {
 
 	const told = useMemo(() => tellActivity(data?.activity ?? []), [data?.activity]);
 	const lead = pickLead(told, identity.memberId, Date.now());
+	const replies = useReplies(told, home.load);
+	const doneToday = told.find(
+		(story) =>
+			story.kind === 'chore' &&
+			story.memberId === identity.memberId &&
+			calendarDayDistance(story.timestamp, Date.now()) === 0,
+	)?.subjects[0];
 
 	// Entries do not make the WG complete: until a second person lives in it, the invitation
 	// stays at the top (until dismissed) instead of vanishing with the first expense.
@@ -97,12 +105,15 @@ export default function WgHomePage() {
 				hasPlan={view.hasPlan}
 				choresHref={`${wgBaseHref}/chores`}
 				completion={completion}
-				lead={
-					<>
-						<StoryTray activity={data.activity} />
-						{lead && <FeedPost stories={[lead]} reply={reply} lead />}
-					</>
+				doneToday={doneToday}
+				tray={
+					<StoryTray
+						activity={data.activity}
+						replies={replies}
+						invites={stillAlone || view.isNewWg}
+					/>
 				}
+				lead={lead && <FeedPost stories={[lead]} replies={replies} lead />}
 				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
 			>
 				{/* Offline with data on screen: the offline bar already says so. */}
@@ -117,7 +128,6 @@ export default function WgHomePage() {
 				{view.isNewWg ? (
 					<FirstSteps
 						wgBaseHref={wgBaseHref}
-						alone={stillAlone}
 						// The welcome leads with the invitation or the first expense; without it the stage
 						// asks for the cleaning rota.
 						onStage={showsWelcome ? (stillAlone ? 'invite' : 'expense') : 'chore'}
@@ -134,7 +144,7 @@ export default function WgHomePage() {
 							wgBaseHref={wgBaseHref}
 							told={told.filter((story) => story !== lead)}
 							lastSeen={lastSeen}
-							reply={reply}
+							replies={replies}
 						/>
 					</>
 				)}

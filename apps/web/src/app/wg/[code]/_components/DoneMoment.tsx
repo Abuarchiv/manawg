@@ -27,7 +27,8 @@ const PAPER: ReadonlyArray<readonly [x: number, y: number, turn: number, colour:
 	[168, 26, 0, '#17181a'],
 ];
 
-function Badge({
+/** The check in the corner of a photo on the stage. */
+export function StageBadge({
 	icon: Icon = Check,
 	className,
 	size,
@@ -75,7 +76,7 @@ function Unrolled({ thing, large }: { thing: Thing; large: boolean }) {
 						/>
 					))}
 					<ThingPhoto thing={thing} box={164} className="animate-story-thing thing-shadow" />
-					<Badge className="-right-3 bottom-1 size-13" size="size-7" />
+					<StageBadge className="-right-3 bottom-1 size-13" size="size-7" />
 				</span>
 				<span className="text-5xl font-extrabold tracking-[-0.04em]">{t('done')}</span>
 			</div>
@@ -97,8 +98,9 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 	}, []);
 	return (
 		<>
-			<Stage className="min-h-24 justify-center">
-				<div className="flex items-center gap-3">
+			<Stage className="@container min-h-24 justify-center">
+				{/* On a narrow phone the way back stands below the sentence instead of squeezing it. */}
+				<div className="flex items-center gap-3 @max-[19rem]:flex-wrap">
 					<span
 						aria-hidden
 						className={cn(
@@ -107,7 +109,7 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 						)}
 					>
 						<ThingPhoto thing={thing} box={72} />
-						<Badge
+						<StageBadge
 							icon={done.waiting ? Clock : Check}
 							className="-right-2 -bottom-1 size-8"
 							size="size-5"
@@ -115,14 +117,14 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 					</span>
 					<p
 						role="status"
-						className="min-w-0 flex-1 text-body leading-snug font-semibold text-pretty"
+						className="min-w-0 flex-1 text-body leading-snug font-semibold text-pretty break-words hyphens-auto"
 					>
 						{done.message}
 					</p>
 					{done.undo && (
 						<Button
 							variant="secondary"
-							className="h-11 shrink-0 bg-white/60 dark:bg-white/15"
+							className="h-11 shrink-0 bg-white/60 @max-[19rem]:w-full dark:bg-white/15"
 							onClick={done.undo.onAction}
 						>
 							{done.undo.label}

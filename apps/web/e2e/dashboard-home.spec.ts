@@ -191,7 +191,6 @@ test.describe('daily overview home', () => {
 		const personal = page.getByRole('region', { name: 'Für dich' });
 		await expect(personal.getByText('Bad putzen', { exact: true })).toBeVisible();
 		await expect(personal.getByText('Flur reinigen', { exact: true })).toHaveCount(0);
-		await personal.getByRole('button', { name: 'Weitere anzeigen (1)' }).click();
 		await expect(personal.getByRole('link', { name: /Internet.*Fixkosten.*29,90/ })).toBeVisible();
 		await expect(personal.getByRole('link', { name: /Paket abholen/ })).toBeVisible();
 		// Each currency keeps its own row, and the words say which way the money goes.
