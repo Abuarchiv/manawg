@@ -63,6 +63,9 @@ The color of member avatars is intentional. `MemberAvatar` picks a pastel ground
 - Do not use zoom or transforms to simulate smaller fields, and never clip focus rings.
 - Icon-only actions keep an accessible name.
 - Sheets come from below, with the close button on the left, the title in the middle and one primary button at the bottom.
+- A sheet ends above the on-screen keyboard, so its button stays in reach while typing (`DrawerContent`). A tall head gets lower while the keyboard is open.
+- The button of a form (`SubmitButton`) looks inactive while something is missing and a line above it says what. It stays tappable and leads to the missing field.
+- A row with a date (`DayRow`) is the platform's date picker as a whole and shows the day in words.
 
 ## Secondary text contrast
 
