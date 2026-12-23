@@ -230,11 +230,9 @@ export default {
 	},
 	invite: {
 		title: 'Aceptar invitación',
-		signInBody: 'Crea una cuenta o inicia sesión para unirte.',
 		guestTitle: '{inviter} te invita al piso “{wgName}”',
 		guestTitleAnonymous: 'Te han invitado al piso “{wgName}”',
 		haveAccount: 'Ya tengo una cuenta',
-		createAccount: 'Crear cuenta',
 		invalidTitle: 'Invitación no válida',
 		toFlats: 'Ir a tus pisos',
 		heading: 'Invitación',
@@ -244,7 +242,9 @@ export default {
 		joinTitle: 'Unirte al piso “{wgName}”',
 		joinBody: 'Tus compañeros te verán con este nombre.',
 		guestReason:
-			'Gastos compartidos, turnos de limpieza y lista de la compra. Gratis, sin anuncios, sin contraseña.',
+			'Con ManaWG tu piso comparte los gastos, los turnos de limpieza y la lista de la compra, gratis y sin anuncios.',
+		joinFlat: 'Unirse al piso',
+		accountNext: 'Después creas tu cuenta, sin contraseña.',
 		guestMembers: '{count, number} compañeros ya están dentro',
 		joinAs: 'Unirse como {name}',
 		changeName: 'Cambiar nombre',

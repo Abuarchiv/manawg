@@ -297,7 +297,7 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 - **PostHog** (`instrumentation-client.ts`): initialized only when `NEXT_PUBLIC_POSTHOG_HOST` is
   `https://eu.i.posthog.com`; cookieless, memory persistence, no person profiles, no autocapture
   or session recording. `before_send` allows only `$pageview` and the activation and funnel steps
-  (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed`,
+  (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
   `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`,
   `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
   rebuilds the event without URL or caller

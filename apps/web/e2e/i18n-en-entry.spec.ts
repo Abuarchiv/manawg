@@ -139,9 +139,10 @@ test.describe('entry and auth in English', () => {
 				).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(page.getByText('Create an account or sign in to join.')).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Register with Google' })).toBeVisible();
-				await expect(page.getByRole('link', { name: 'Create account', exact: true })).toBeVisible();
+				await expect(page.getByRole('link', { name: 'Join the flat', exact: true })).toBeVisible();
+				await expect(
+					page.getByText('Next you create your account, no password needed.'),
+				).toBeVisible();
 				await expect(page.getByRole('link', { name: 'I already have an account' })).toBeVisible();
 				await expectEnglishPage(page, width);
 
