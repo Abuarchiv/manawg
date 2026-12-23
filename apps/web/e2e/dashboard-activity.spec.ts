@@ -42,14 +42,14 @@ test.describe('activity feed', () => {
 		});
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/activity`);
-		await expect(page.getByText('Eintrag 0', { exact: true })).toBeVisible();
+		await expect(page.getByText('Du Eintrag 0', { exact: true })).toBeVisible();
 
 		await page.getByRole('button', { name: 'Ältere Einträge laden' }).click();
 		await expect.poll(() => limits.includes(160)).toBe(true);
-		await expect(page.getByText('Eintrag 0', { exact: true })).toBeVisible();
+		await expect(page.getByText('Du Eintrag 0', { exact: true })).toBeVisible();
 
 		releaseLarger?.();
-		await expect(page.getByText('Eintrag 99', { exact: true })).toBeVisible();
+		await expect(page.getByText('Du Eintrag 99', { exact: true })).toBeVisible();
 	});
 
 	test('the filter hint stays when the 320-entry cap is reached', async ({ page }) => {
@@ -65,11 +65,11 @@ test.describe('activity feed', () => {
 		const loadOlder = page.getByRole('button', { name: 'Ältere Einträge laden' });
 		for (const next of [160, 240, 320]) {
 			await loadOlder.click();
-			await expect(page.getByText(`Eintrag ${next - 1}`, { exact: true })).toBeAttached();
+			await expect(page.getByText(`Du Eintrag ${next - 1}`, { exact: true })).toBeAttached();
 		}
 		await expect(loadOlder).toHaveCount(0);
 
-		await page.getByRole('searchbox', { name: 'Aktivität durchsuchen' }).fill('zzz-kein-treffer');
-		await expect(page.getByText('Gefiltert wird in den neuesten 320 Einträgen.')).toBeVisible();
+		await page.getByRole('searchbox').fill('zzz-kein-treffer');
+		await expect(page.getByText('Durchsucht: die letzten 320 Einträge')).toBeVisible();
 	});
 });

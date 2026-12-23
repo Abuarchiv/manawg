@@ -1,62 +1,79 @@
 'use client';
 
-import { History, Search } from 'lucide-react';
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from '@/components/ui/empty';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import {
-	Item,
-	ItemContent,
-	ItemDescription,
-	ItemGroup,
-	ItemGroupEntry,
-	ItemTitle,
-} from '@/components/ui/item';
-import { Marker, MarkerContent } from '@/components/ui/marker';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
+import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { useText } from '@/components/wg/use-text';
+import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import {
 	type ActivityFilter,
-	type ActivityKind,
 	activityDayRelation,
 	activityWindowState,
-	buildActivityInbox,
 	filterActivityItems,
-	groupActivityItemsByDay,
 } from '@/composition/activity';
-import { dayMonthOptions } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
-import { cn } from '@/shared/lib/cn';
-import { ActivityFeed } from '../_components/ActivityFeed';
+import { useMessage } from '@/shared/i18n/message';
+import type { Thing } from '@/shared/things';
+import { ActivityFilters, FILTER_BUTTON_ID } from './ActivityFilters';
+import { FeedRow } from './FeedRow';
+import { buildFeed, type FeedDay, type FeedEntry } from './feed-entries';
+import { OpenReminders } from './OpenReminders';
 import { useActivityFeed } from './use-activity-feed';
 
 const PAGE_SIZE = 80;
 const MAX_ITEMS = 320;
+/** What stays above the open things: the newest entry and the one after it. */
+const FIRST = 2;
+
+function Nothing({
+	thing,
+	title,
+	children,
+}: {
+	thing: Thing;
+	title: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-balance">
+			<ThingPhoto thing={thing} box={176} className="thing-shadow mb-2" />
+			<p className="text-xl font-bold">{title}</p>
+			{children}
+		</div>
+	);
+}
+
+/** "Heute" and the date. Days are Berlin calendar days, named in the reader's language. */
+function DayHead({ date }: { date: string }) {
+	const t = useTranslations('activity.page');
+	const locale = useLocale() as Locale;
+	const relation = activityDayRelation(date);
+	const format = (options: Intl.DateTimeFormatOptions) =>
+		dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(
+			new Date(`${date}T12:00:00.000Z`),
+		);
+	return (
+		<h2 className="flex flex-wrap items-baseline justify-between gap-x-3">
+			<span className="inline-block text-[1.625rem] leading-8 font-bold tracking-[-0.04em] first-letter:uppercase">
+				{relation ? t(relation) : format({ weekday: 'long' })}
+			</span>{' '}
+			<span className="inline-block text-meta font-normal tracking-normal text-muted-foreground first-letter:uppercase">
+				{format({ ...(relation && { weekday: 'long' }), day: 'numeric', month: 'long' })}
+			</span>
+		</h2>
+	);
+}
 
 export default function ActivityPage() {
 	const t = useTranslations('activity.page');
 	const tFeed = useTranslations('activity.feed');
-	const text = useText();
-	const locale = useLocale() as Locale;
-	const { wg, identity } = useWg();
-	const encodedShareCode = encodeURIComponent(wg.shareCode);
-	const wgBaseHref = `/wg/${encodedShareCode}`;
+	const message = useMessage();
+	const { wg, identity, members } = useWg();
+	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 	// The server returns the newest N entries; "load more" raises N (see the activity route).
 	const [limit, setLimit] = useState(PAGE_SIZE);
 	const {
@@ -67,57 +84,66 @@ export default function ActivityPage() {
 		error,
 		reload: reloadActivity,
 	} = useActivityFeed({ shareCode: wg.shareCode, memberId: identity.memberId, limit });
-	const [filter, setFilter] = useState<ActivityFilter>({ kind: 'all', mineOnly: false, query: '' });
+	const [kind, setKind] = useState<ActivityFilter['kind']>('all');
+	const [query, setQuery] = useState('');
+	const [who, setWho] = useState<string | null>(null);
 
-	const filteredItems = useMemo(
-		() => filterActivityItems(items, filter, identity.name, identity.memberId),
-		[items, filter, identity.memberId, identity.name],
-	);
-	const chronicleGroups = useMemo(
+	// The settings link here for one person; reading it during render would differ from the server.
+	useEffect(() => setWho(new URLSearchParams(window.location.search).get('who')), []);
+
+	const visibleItems = useMemo(
 		() =>
-			groupActivityItemsByDay(
-				filteredItems.map((item) =>
-					item.href ? { ...item, href: `${wgBaseHref}${item.href}` } : item,
-				),
+			filterActivityItems(
+				who ? items.filter((item) => item.memberId === who) : items,
+				{ kind, query, mineOnly: false },
+				identity.name,
+				identity.memberId,
 			),
-		[filteredItems, wgBaseHref],
+		[items, who, kind, query, identity.memberId, identity.name],
 	);
-	const inboxItems = useMemo(
-		() => (reminders ? buildActivityInbox({ reminders }) : []),
-		[reminders],
+	const days = useMemo(
+		() => buildFeed(visibleItems, items, identity.memberId, message),
+		[visibleItems, items, identity.memberId, message],
 	);
 
-	// Groups are keyed by Berlin calendar day; the label follows the reader's language.
-	function dayLabel(date: string): string {
-		const relation = activityDayRelation(date);
-		if (relation) return t(relation);
-		return dateTimeFormat(locale, {
-			weekday: 'short',
-			...dayMonthOptions(locale),
-			timeZone: 'Europe/Berlin',
-		}).format(new Date(`${date}T12:00:00.000Z`));
-	}
-
-	function setKind(kind: ActivityKind | 'all'): void {
-		setFilter((current) => ({ ...current, kind }));
-	}
-
-	const hasActiveFilter =
-		filter.kind !== 'all' || filter.mineOnly || filter.query.trim().length > 0;
+	const hasActiveFilter = kind !== 'all' || who !== null || query.trim().length > 0;
 	const windowState = activityWindowState(items.length, limit, MAX_ITEMS);
-	const windowFull = loaded && windowState.windowFull;
-	const canLoadMore = loaded && windowState.canLoadMore;
+	const now = Date.now();
+
+	// The button goes away once everything is there; the keyboard stays at the end of the list.
+	const endRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (limit > PAGE_SIZE && !windowState.canLoadMore && document.activeElement === document.body)
+			endRef.current?.focus({ preventScroll: true });
+	}, [limit, windowState.canLoadMore]);
 
 	function resetFilters(): void {
-		setFilter({ kind: 'all', mineOnly: false, query: '' });
-		// The button disappears with the empty state: focus the scope filter instead (does not open the keyboard).
-		document.getElementById('activity-kind')?.focus({ preventScroll: true });
+		setKind('all');
+		setQuery('');
+		setWho(null);
+		// The button disappears with the empty state; the keyboard goes on where filters are chosen.
+		document.getElementById(FILTER_BUTTON_ID)?.focus({ preventScroll: true });
 	}
+
+	const rows = (day: FeedDay, entries: FeedEntry[]) => (
+		<ul aria-label={tFeed('history')}>
+			{entries.map((entry) => (
+				<FeedRow
+					key={entry.item.id}
+					entry={entry}
+					memberId={identity.memberId}
+					baseHref={wgBaseHref}
+					now={now}
+					today={activityDayRelation(day.date) === 'today'}
+				/>
+			))}
+		</ul>
+	);
 
 	return (
 		<div
 			data-household-content
-			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
+			className="mx-auto flex w-full min-w-0 flex-col gap-6 px-5 pt-2 pb-4"
 		>
 			<h1 className="sr-only">{t('heading')}</h1>
 
@@ -130,200 +156,103 @@ export default function ActivityPage() {
 				/>
 			)}
 
-			{/* Filters stay above the inbox: the inbox disappears while searching, which would otherwise shift the field out from under the finger. */}
 			{loaded && items.length > 0 && (
-				<Card className="overflow-visible border-0 bg-transparent py-0 shadow-none">
-					<CardContent className="space-y-3 p-0">
-						<InputGroup>
-							<InputGroupAddon align="inline-start">
-								<Search className="h-4 w-4" aria-hidden />
-							</InputGroupAddon>
-							<InputGroupInput
-								type="search"
-								value={filter.query}
-								onChange={(event) => {
-									const query = event.currentTarget.value;
-									setFilter((current) => ({ ...current, query }));
-								}}
-								placeholder={t('searchPlaceholder')}
-								aria-label={t('searchLabel')}
-								className="min-h-11 text-base"
-							/>
-						</InputGroup>
-						<div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
-							<label htmlFor="activity-kind" className="grid min-w-0 gap-1 text-xs font-medium">
-								{t('scope')}
-								<NativeSelect
-									id="activity-kind"
-									value={filter.kind}
-									onChange={(event) => setKind(event.target.value as ActivityKind | 'all')}
-									className="w-full"
-								>
-									<NativeSelectOption value="all">{t('kinds.all')}</NativeSelectOption>
-									<NativeSelectOption value="expense">{t('kinds.expense')}</NativeSelectOption>
-									<NativeSelectOption value="shopping">{t('kinds.shopping')}</NativeSelectOption>
-									<NativeSelectOption value="announcement">
-										{t('kinds.announcement')}
-									</NativeSelectOption>
-									<NativeSelectOption value="chore">{t('kinds.chore')}</NativeSelectOption>
-									<NativeSelectOption value="recurring">{t('kinds.recurring')}</NativeSelectOption>
-									<NativeSelectOption value="absence">{t('kinds.absence')}</NativeSelectOption>
-									<NativeSelectOption value="audit">{t('kinds.audit')}</NativeSelectOption>
-								</NativeSelect>
-							</label>
-							<label htmlFor="activity-who" className="grid min-w-0 gap-1 text-xs font-medium">
-								{t('who')}
-								<NativeSelect
-									id="activity-who"
-									value={filter.mineOnly ? 'mine' : 'all'}
-									onChange={(event) => {
-										const mineOnly = event.target.value === 'mine';
-										setFilter((current) => ({ ...current, mineOnly }));
-									}}
-									className="w-full"
-								>
-									<NativeSelectOption value="all">{t('kinds.all')}</NativeSelectOption>
-									<NativeSelectOption value="mine">{t('onlyMe')}</NativeSelectOption>
-								</NativeSelect>
-							</label>
-						</div>
-					</CardContent>
-				</Card>
+				<ActivityFilters
+					people={members.filter((member) => member.active || member.id === who)}
+					who={who}
+					onWho={setWho}
+					kind={kind}
+					onKind={setKind}
+					query={query}
+					onQuery={setQuery}
+					count={visibleItems.length}
+					active={hasActiveFilter}
+				/>
 			)}
 
-			{loaded && inboxItems.length > 0 && !hasActiveFilter && (
-				<Card>
-					<CardHeader>
-						<div className="flex min-w-0 items-baseline justify-between gap-2">
-							<CardTitle className="min-w-0">{t('open')}</CardTitle>
-							<span className="shrink-0 text-xs text-muted-foreground">{inboxItems.length}</span>
-						</div>
-					</CardHeader>
-					<CardContent>
-						<ItemGroup aria-label={t('openLabel')}>
-							{inboxItems.map((item) => (
-								<ItemGroupEntry
-									key={item.id}
-									className="w-full min-w-0 border-b border-border last:border-b-0"
-								>
-									<Item
-										size="sm"
-										className="rounded-none border-0 px-0"
-										render={<Link href={`${wgBaseHref}${item.href}`} />}
-									>
-										<ItemContent className="min-w-0">
-											<ItemTitle
-												className={cn(
-													'line-clamp-none w-full min-w-0 [overflow-wrap:break-word]',
-													item.priority === 'high' && 'font-semibold',
-												)}
-											>
-												{text(item.title)}
-											</ItemTitle>
-											<ItemDescription className="line-clamp-2 min-w-0 [overflow-wrap:break-word]">
-												{text(item.detail)}
-											</ItemDescription>
-										</ItemContent>
-									</Item>
-								</ItemGroupEntry>
-							))}
-						</ItemGroup>
-					</CardContent>
-				</Card>
-			)}
-
-			<Card className="overflow-visible border-0 bg-transparent py-0 shadow-none">
-				<CardContent className="p-0">
-					{loaded ? (
-						<div className="space-y-3">
-							{/* Always mounted so screen readers announce every change of the result count. */}
-							{items.length > 0 && (
-								<output
-									aria-live="polite"
-									className={cn(
-										'block text-meta text-muted-foreground',
-										(!hasActiveFilter || chronicleGroups.length === 0) && 'sr-only',
-									)}
-								>
-									{t('visibleCount', { count: filteredItems.length })}
-								</output>
-							)}
-							{chronicleGroups.length > 0 ? (
-								chronicleGroups.map((group) => (
-									<div key={group.date} className="space-y-2">
-										<Marker variant="separator">
-											<MarkerContent>
-												<span className="font-medium">{dayLabel(group.date)}</span>
-											</MarkerContent>
-										</Marker>
-										<ActivityFeed items={group.items} />
-									</div>
-								))
-							) : hasActiveFilter ? (
-								<Empty className="border-0 py-5">
-									<EmptyHeader>
-										<EmptyMedia variant="icon">
-											<Search aria-hidden />
-										</EmptyMedia>
-										<EmptyTitle>{t('noMatch')}</EmptyTitle>
-									</EmptyHeader>
-									<EmptyContent>
-										<Button type="button" variant="outline" size="sm" onClick={resetFilters}>
-											{t('resetFilters')}
-										</Button>
-									</EmptyContent>
-								</Empty>
-							) : (
-								<Empty className="border-0 py-5">
-									<EmptyHeader>
-										<EmptyMedia variant="icon">
-											<History aria-hidden />
-										</EmptyMedia>
-										<EmptyTitle>{tFeed('emptyTitle')}</EmptyTitle>
-										<EmptyDescription>{tFeed('emptyDescription')}</EmptyDescription>
-									</EmptyHeader>
-								</Empty>
-							)}
-							{items.length > 0 && hasActiveFilter && windowFull && (
-								<p className="text-meta text-muted-foreground">
-									{t('filteredWithin', { count: String(items.length) })}
-								</p>
-							)}
-							{canLoadMore && (
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									className="w-full"
-									disabled={loading}
-									onClick={() => setLimit((current) => current + PAGE_SIZE)}
-								>
-									{t('loadOlder')}
+			{loaded && (
+				<>
+					{days.map((day, index) => {
+						const open = index === 0 && !hasActiveFilter && (reminders ?? []).length > 0;
+						const later = open ? day.entries.slice(FIRST) : [];
+						return (
+							<section key={day.date} className="flex flex-col gap-1.5">
+								<DayHead date={day.date} />
+								{rows(day, open ? day.entries.slice(0, FIRST) : day.entries)}
+								{open && <OpenReminders reminders={reminders ?? []} baseHref={wgBaseHref} />}
+								{later.length > 0 && (
+									<>
+										<SectionHead>{t('earlier')}</SectionHead>
+										{rows(day, later)}
+									</>
+								)}
+							</section>
+						);
+					})}
+					{days.length === 0 &&
+						(hasActiveFilter ? (
+							<Nothing thing="box" title={t('noMatch')}>
+								<Button type="button" className="mt-2 min-h-11" onClick={resetFilters}>
+									{t('resetFilters')}
 								</Button>
-							)}
-						</div>
-					) : loading ? (
-						<div className="space-y-2" aria-label={t('loadingLabel')} role="status">
-							<div className="flex justify-center py-2">
-								<Spinner className="motion-reduce:animate-none" aria-hidden />
+							</Nothing>
+						) : (
+							<Nothing thing="sofa" title={tFeed('emptyTitle')}>
+								<p className="text-sm text-muted-foreground">{tFeed('emptyDescription')}</p>
+							</Nothing>
+						))}
+					<div ref={endRef} tabIndex={-1} className="text-center outline-none empty:hidden">
+						{items.length > 0 && hasActiveFilter && windowState.windowFull && (
+							<p className="pb-5 text-meta text-muted-foreground">
+								{t('filteredWithin', { count: String(items.length) })}
+							</p>
+						)}
+						{windowState.canLoadMore && (
+							<Button
+								type="button"
+								variant="secondary"
+								size="lg"
+								className="w-full"
+								aria-disabled={loading}
+								onClick={() => !loading && setLimit((current) => current + PAGE_SIZE)}
+							>
+								{t('loadOlder')}
+							</Button>
+						)}
+						{items.length > 0 && !hasActiveFilter && !windowState.windowFull && (
+							<p className="text-meta text-muted-foreground">{t('start')}</p>
+						)}
+					</div>
+				</>
+			)}
+
+			{!loaded && loading && (
+				<div role="status" aria-label={t('loadingLabel')} className="flex flex-col gap-3">
+					<div className="flex gap-2.5">
+						<Skeleton className="h-12 flex-1 rounded-full" />
+						<Skeleton className="h-12 w-26 rounded-full" />
+					</div>
+					<Skeleton className="mt-4 h-7 w-28" />
+					<Skeleton className="h-[169px] rounded-3xl" />
+					{[0, 1, 2, 3, 4].map((row) => (
+						<div key={row} className="flex items-center gap-3 py-2">
+							<Skeleton className="size-11 shrink-0 rounded-full" />
+							<div className="grid flex-1 gap-2">
+								<Skeleton className="h-4 w-4/5" />
+								<Skeleton className="h-3 w-2/5" />
 							</div>
-							{[0, 1, 2].map((index) => (
-								<div key={index} className="flex items-start gap-3 py-2">
-									<Skeleton className="size-8 shrink-0 rounded-full" />
-									<div className="flex-1 space-y-2">
-										<Skeleton className="h-4 w-3/4" />
-										<Skeleton className="h-3 w-1/2" />
-									</div>
-								</div>
-							))}
+							<Skeleton className="size-[72px] shrink-0 rounded-2xl" />
 						</div>
-					) : error ? null : (
-						<p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-meta text-muted-foreground">
-							{t('notLoaded')}
-						</p>
-					)}
-				</CardContent>
-			</Card>
+					))}
+				</div>
+			)}
+			{!loaded && !loading && !error && (
+				<Nothing thing="box" title={t('notLoaded')}>
+					<Button type="button" className="mt-2 min-h-11" onClick={() => reloadActivity()}>
+						{t('reload')}
+					</Button>
+				</Nothing>
+			)}
 		</div>
 	);
 }

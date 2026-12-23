@@ -38,7 +38,7 @@ export function useActivityFeed({
 		assemble: (nextItems, current) => ({ reminders: current?.reminders ?? [], items: nextItems }),
 		getId: (item) => item.id,
 		describeError: (error) =>
-			message(wgLoadError({ key: 'activity.loadError.lead' }, error.status, error.error)),
+			message(wgLoadError({ key: 'activity.error.lead' }, error.status, error.error)),
 		hideError: hideStaleNetworkError,
 	});
 
