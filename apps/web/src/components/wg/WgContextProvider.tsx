@@ -24,6 +24,7 @@ import {
 	useOnlineStatus,
 } from '@/core/hooks/use-online-status';
 import { memberColors } from './MemberAvatar';
+import { SkeletonRows } from './SkeletonRows';
 import { useMembersPolling, useMembersRefresh } from './use-members-refresh';
 import { useMembershipLost } from './use-membership-lost';
 import { useOfflineAutoSync, useSyncOnFocusAndOnline } from './use-offline-auto-sync';
@@ -202,13 +203,17 @@ export function WgContextProvider({
 			<div className="min-h-svh bg-background" aria-busy="true">
 				<main id="main" tabIndex={-1} className="focus:outline-none">
 					<div
-						className="mx-auto w-full max-w-[var(--app-frame-width)] px-4 pt-6"
+						className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+0.75rem)]"
 						aria-label={t('loading')}
 						role="status"
 					>
-						<Skeleton className="h-7 w-40 max-w-full" />
-						<Skeleton className="mt-4 h-24 rounded-xl" />
-						<Skeleton className="mt-4 h-24 rounded-xl" />
+						{/* The bar at the top: title, chat and the own face. */}
+						<span aria-hidden className="flex items-center gap-2.5">
+							<Skeleton className="mr-auto h-7 w-36 rounded-full" />
+							<Skeleton className="size-10.5 rounded-full" />
+							<Skeleton className="size-10.5 rounded-full" />
+						</span>
+						<SkeletonRows />
 					</div>
 				</main>
 			</div>
