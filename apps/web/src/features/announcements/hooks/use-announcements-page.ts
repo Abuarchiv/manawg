@@ -145,10 +145,9 @@ export function useAnnouncementsPage() {
 			!a.myReactions.includes(reaction) &&
 			!isAnnouncementArchived(a, now) &&
 			isAnnouncementArchived(acknowledged, now);
-		// Announce the disappearance only once the server accepted it, so it never contradicts a rollback.
 		void actions.toggleReaction(a, reaction).then((saved) => {
 			if (!saved || !leavesBoard) return;
-			toast.info(render({ key: 'pinboard.notices.archived' }), {
+			toast.success(render({ key: 'pinboard.notices.archived' }), {
 				action: {
 					label: tShell('undo'),
 					onAction: () => {

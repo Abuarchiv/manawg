@@ -103,6 +103,35 @@ test.describe('pinboard comment edit focus', () => {
 		await expect(row.getByText('Neue Antwort.', { exact: true })).toBeVisible();
 	});
 
+	test('a failed comment edit keeps the editor and never shows the unsaved text', async ({
+		page,
+	}) => {
+		await setupMember(page);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/announcements*`, (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { announcements: [announcement()] } })
+				: route.fallback(),
+		);
+		await page.route(
+			`**/api/wg/${FIXTURE_WG.shareCode}/announcements/${ANNOUNCEMENT_ID}/comments/comment-focus`,
+			(route) => route.fulfill({ status: 500, json: { error: 'internal_error' } }),
+		);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/pinboard`);
+		await dismissOnboarding(page);
+		await repliesButton(page).click();
+		const row = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID} li`).first();
+		await chooseReplyAction(page, row, /^Antwort bearbeiten:/);
+		const editor = row.getByRole('textbox', { name: 'Antwort bearbeiten' });
+		await editor.fill('Nie gespeichert');
+		await row.getByRole('button', { name: /^Antwort speichern:/ }).click();
+		await expect(row.getByRole('alert')).toBeVisible();
+		await expect(editor).toBeFocused();
+		await expect(editor).toHaveValue('Nie gespeichert');
+		await row.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+		await expect(row.getByText('Diese Antwort lässt sich bearbeiten.')).toBeVisible();
+		await expect(page.getByText('Nie gespeichert')).toHaveCount(0);
+	});
+
 	test('revealing pending posts preserves a comment saved after that snapshot', async ({
 		page,
 	}) => {
@@ -139,6 +168,8 @@ test.describe('pinboard comment edit focus', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/pinboard`);
 		await dismissOnboarding(page);
+		// A focus during the first load would only join it.
+		await expect(repliesButton(page)).toBeVisible();
 		includeNew = true;
 		await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 		const pending = page.getByRole('button', { name: /neuer? Beitr/ });

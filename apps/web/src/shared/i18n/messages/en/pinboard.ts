@@ -3,8 +3,7 @@ import type de from '../de/pinboard';
 
 export default {
 	errorPage: {
-		title: 'The noticeboard could not be loaded right now',
-		body: 'Something went wrong in the noticeboard. Try again or go back to the flat overview.',
+		title: 'The pinboard is not loading right now',
 	},
 	page: {
 		title: 'Noticeboard',
@@ -18,6 +17,8 @@ export default {
 		showMore: 'Show more ({count})',
 		continueDraft: 'Continue draft',
 		addPost: 'Add post',
+		prompt: 'What’s new?',
+		draft: 'Draft: {text}',
 		loadingAria: 'Loading noticeboard',
 	},
 	/** Three ways to begin on an empty board. */
@@ -49,19 +50,27 @@ export default {
 	},
 	reaction: {
 		seen: 'Seen',
+		/** The same on an info, which leaves the board with it. */
+		check: 'Tick off',
 		take: 'I’ll take it',
 		join: 'I’ll help',
 		ok: 'Works for me',
 	},
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Reply', seen: 'Seen', take: 'Take it', join: 'Help', ok: 'OK' },
-	convert: {
+	reuse: {
+		title: 'Use elsewhere',
+		calendar: 'Add to calendar',
 		shopping: 'Add to shopping list',
 		chore: 'Add to cleaning rota',
 		expense: 'Add as expense',
+		calendarAria: 'Add to calendar: {subject}',
 		shoppingAria: 'Add to shopping list: {subject}',
 		choreAria: 'Add to cleaning rota: {subject}',
 		expenseAria: 'Add as expense: {subject}',
+		calendarSave: 'Add',
+		calendarSaved: 'Added to the calendar.',
+		calendarFailed: 'The date was not added. Try again.',
 	},
 	mine: { title: 'My open items' },
 	subject: { emptyPost: 'empty post', emptyReply: 'empty reply' },
@@ -75,6 +84,8 @@ export default {
 		editAria: 'Edit post: {subject}',
 		copy: 'Copy text',
 		copyAria: 'Copy text: {subject}',
+		reuse: 'Use elsewhere',
+		reuseAria: 'Use post elsewhere: {subject}',
 		copied: 'Text copied.',
 		copyFailed: 'Could not copy. Select the text by hand in the replies.',
 		pin: 'Pin',
@@ -93,8 +104,9 @@ export default {
 		takers: '{count, plural, one {{names} is taking this} other {{names} are taking this}}',
 		takersWithYou: '{count, plural, =1 {You’re taking this} other {{names} are taking this}}',
 		you: 'you',
-		untake: 'Stop taking this',
+		untake: 'Never mind',
 		untakeAria: 'Stop taking this: {subject}',
+		offline: 'Only works online.',
 		saving: 'Saving…',
 	},
 	delete: {
@@ -107,6 +119,7 @@ export default {
 	},
 	fields: {
 		text: 'Post text',
+		to: 'to the flat',
 		placeholder: {
 			info: 'What should your flat know?',
 			question: 'What do you want to know?',
@@ -118,8 +131,7 @@ export default {
 	},
 	edit: {
 		title: 'Edit post',
-		imageKept: 'The attached image stays as it is.',
-		saving: 'Saving…',
+		discard: 'Discard changes',
 		save: 'Save',
 	},
 	footer: {
@@ -133,9 +145,14 @@ export default {
 		replyFailed: 'Reply not saved. Your text is kept so you can send it again.',
 		replyAria: 'Write a reply: {subject}',
 		replyPlaceholder: 'Reply',
+		replyOffline: 'Reply when online',
 		send: 'Send',
 	},
-	thread: { title: 'Replies' },
+	thread: {
+		title: 'Replies',
+		newest: 'Newest',
+		showPost: 'Show whole post: {subject}',
+	},
 	comment: {
 		actionsAria: 'Reply actions: {subject}',
 		edit: 'Edit',
@@ -159,8 +176,18 @@ export default {
 	composer: {
 		title: 'New post',
 		imageLabel: 'Post image',
+		date: 'Date',
+		removeDate: 'Remove date',
 		posting: 'Posting…',
 		post: 'Post',
+	},
+	/** When something in a post takes place. */
+	appointment: {
+		dayLabel: 'Day',
+		timeLabel: 'Time',
+		time: '{time}',
+		allDay: 'All day',
+		open: 'View in calendar: {date}',
 	},
 	errors: {
 		createSubject: 'The post could not be saved',
@@ -206,12 +233,15 @@ export default {
 			'Saved offline, but the old draft could not be removed. Check the offline queue.',
 		draftCleanupFailed: 'Saved, but the old offline draft could not be removed.',
 		queueEditAlreadySent: 'The entry has already been sent. Check the list.',
+		appointmentOffline: 'A post with a date can only be sent online. Your draft is kept.',
+		appointmentFailed: 'The post is on the noticeboard, but its date is not in the calendar yet.',
 	},
 	notices: {
 		savedOffline: 'Saved offline.',
 		published: 'Post published.',
+		publishedWithDate: 'Post published and date added to the calendar.',
 		resolved: 'Post resolved',
-		archived: 'Ticked off. The post is no longer on your noticeboard.',
+		archived: 'Ticked off',
 		archivedLink: 'This post is resolved or ticked off and is no longer on the noticeboard.',
 		deliveryFailed: 'Saved. Not all push notifications could be sent.',
 		deliveryUnknown: 'Saved. Push delivery could not be confirmed.',

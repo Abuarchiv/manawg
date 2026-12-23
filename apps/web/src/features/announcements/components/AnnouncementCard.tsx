@@ -1,33 +1,30 @@
 'use client';
 
-import { Check, MessageCircle, Pin } from 'lucide-react';
+import { MessageCircle, Pin } from 'lucide-react';
 import * as m from 'motion/react-m';
 import dynamic from 'next/dynamic';
-import { useLocale, useTranslations } from 'next-intl';
-import { memo, type ReactElement, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { memo, type ReactElement, useState } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { type SwipeAction, SwipeRow } from '@/components/wg/SwipeRow';
+import { SwipeRow } from '@/components/wg/SwipeRow';
 import { buildDraftKey } from '@/core/offline/drafts';
-import {
-	pickReactionOptions,
-	REACTION_OPTIONS,
-} from '@/features/announcements/announcement-card-model';
 import type { AnnouncementEditResult } from '@/features/announcements/announcement-edits';
-import { buildAnnouncementPrefill } from '@/features/announcements/announcement-prefill';
-import type { Locale } from '@/shared/i18n/locale';
+import { splitAppointment } from '@/features/announcements/appointment';
 import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import type { MemberInfo } from '@/shared/lib/member-types';
 import { usePreload } from '@/shared/lib/use-preload';
-import { AnnouncementActions, type PostMain, REACTION_ICONS } from './AnnouncementActions';
+import { AnnouncementActions, type PostMain } from './AnnouncementActions';
 import { AnnouncementActionsMenu } from './AnnouncementActionsMenu';
 import { AnnouncementBody } from './AnnouncementBody';
-import { AnnouncementDeleteDialog, focusBoardIfLost } from './AnnouncementDeleteDialog';
+import { AnnouncementDeleteDialog } from './AnnouncementDeleteDialog';
 import type { Announcement, AnnouncementKind, ReactionKey } from './announcement-types';
 import { actionLabelSubject } from './CommentRow';
 import { LastReply } from './LastReply';
 import { PostAuthor, PostMeta } from './PostAuthor';
+import { PostTakers } from './PostTakers';
 import { useCommentDraft } from './use-comment-draft';
+import { tapCounts, usePostActions } from './use-post-actions';
 
 const AnnouncementThread = dynamic(
 	() => import('./AnnouncementThread').then((module) => module.AnnouncementThread),
@@ -36,6 +33,10 @@ const AnnouncementThread = dynamic(
 const loadEdit = () =>
 	import('./AnnouncementEditDrawer').then((module) => module.AnnouncementEditDrawer);
 const AnnouncementEditDrawer = dynamic(loadEdit, { ssr: false });
+const PostReuseSheet = dynamic(
+	() => import('./PostReuseSheet').then((module) => module.PostReuseSheet),
+	{ ssr: false },
+);
 
 /**
  * Yellow card with the light of a window in the corner. It stays yellow in dark mode, so the
@@ -98,38 +99,21 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 }: AnnouncementCardProps): ReactElement {
 	usePreload(loadEdit);
 	const t = useTranslations('pinboard');
-	const locale = useLocale() as Locale;
-	const reactionPending = (key: ReactionKey): boolean => pendingReactions.includes(key);
-	const bodyText = announcement.content.trim();
+	const content = announcement.content.trim();
+	const { text: bodyText, appointment } = splitAppointment(content);
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [editOpen, setEditOpen] = useState(false);
 	// Every opening is a fresh form, and the last one stays mounted while its sheet slides out.
 	const [editCount, setEditCount] = useState(0);
+	const [reuseOpen, setReuseOpen] = useState(false);
+	const [reuseCount, setReuseCount] = useState(0);
 	const [threadOpen, setThreadOpen] = useState(false);
-	const [touchedReactions, setTouchedReactions] = useState<ReactionKey[]>([]);
 	const draftKey = `${buildDraftKey(shareCode, currentMemberId, 'announcement')}:${announcement.id}`;
 	const replyDraft = useCommentDraft(`${draftKey}:reply`);
 	const lastReply = announcement.comments.at(-1);
-	// Set by the actions that can take the post off the board under the viewer's finger.
-	const mayLeaveRef = useRef(false);
-	useEffect(
-		() => () => {
-			if (mayLeaveRef.current) focusBoardIfLost();
-		},
-		[],
-	);
 
 	const isPinned = Boolean(announcement.pinnedAt);
-	const isAuthor = announcement.authorMemberId === currentMemberId;
-	const isTaker = announcement.myReactions.includes('take');
-	// Once somebody else has it, the same tap means helping them.
-	const joins = announcement.takers.some((taker) => taker.memberId !== currentMemberId);
-	const reactionLabel = (key: ReactionKey): string =>
-		t(key === 'take' && joins ? 'reaction.join' : `reaction.${key}`);
 	const isManual = announcement.source === 'manual';
-	const canModerate = isAuthor || isAdmin;
-	// Author or admin rewrite a post, but only one typed by hand (not system posts).
-	const canEdit = canModerate && isManual;
 	const source =
 		announcement.source !== 'manual' && announcement.sourcePath
 			? {
@@ -138,81 +122,33 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				}
 			: null;
 	const actionSubject = actionLabelSubject(bodyText, t('subject.emptyPost'));
-	// The author asked the others, and an automatic post is answered on its own page: there a
-	// reaction only shows once somebody gave it.
-	const asksViewer = !isAuthor && !source;
-	const { visible } = pickReactionOptions(announcement, touchedReactions);
-	const visibleReactions = visible.filter(
-		(key) =>
-			// Somebody can still take it on: then nobody needs to press "seen" first.
-			(asksViewer && (key === 'take' || !visible.includes('take'))) ||
-			announcement.myReactions.includes(key) ||
-			touchedReactions.includes(key) ||
-			(key !== 'take' && (announcement.reactionCounts[key] ?? 0) > 0),
-	);
-	const wantedReaction =
-		announcement.kind === 'info' ? 'seen' : announcement.kind === 'decision' ? 'ok' : 'take';
-	// Infos and decisions fade out by themselves; everything else is closed by whoever asked or
-	// took it on. Admins find it in the menu.
-	const showResolve =
-		(isAuthor || isTaker) && announcement.kind !== 'info' && announcement.kind !== 'decision';
-	const busy =
-		deletePending ||
-		pinPending ||
-		statusPending ||
-		REACTION_OPTIONS.some(({ key }) => reactionPending(key));
-
-	function react(key: ReactionKey) {
-		if (reactionPending(key)) return;
-		mayLeaveRef.current = true;
-		setTouchedReactions((current) => (current.includes(key) ? current : [...current, key]));
-		onToggleReaction(announcement, key);
-	}
-
-	function resolve() {
-		if (statusPending) return;
-		mayLeaveRef.current = true;
-		onResolve(announcement);
-	}
-
-	/** Swiping right does what the post asks for; the last step takes it off the board. */
-	function mainSwipe(): SwipeAction | undefined {
-		if (showResolve) {
-			// Whoever took it on did so with this very swipe: a second one must not close it for all.
-			if (!isAuthor) return undefined;
-			return {
-				icon: Check,
-				label: t('footer.resolve'),
-				leaves: true,
-				onCommit: resolve,
-			};
-		}
-		// A question nobody has taken on is only read, as its button says.
-		const key =
-			wantedReaction === 'take' && !visibleReactions.includes('take') ? 'seen' : wantedReaction;
-		if (source || announcement.myReactions.includes(key)) return undefined;
-		return {
-			icon: REACTION_ICONS[key],
-			label: t(key === 'take' && joins ? 'swipe.join' : `swipe.${key}`),
-			leaves: wantedReaction !== 'take' && !isPinned,
-			onCommit: () => react(key),
-		};
-	}
-
-	const reactionProps = (key: ReactionKey) => ({
-		reaction: key,
-		label: reactionLabel(key),
+	const actions = usePostActions({
 		announcement,
 		actionSubject,
-		touched: touchedReactions.includes(key),
-		pending: reactionPending(key),
-		onReact: react,
+		hasSource: source !== null,
+		currentMemberId,
+		pendingReactions,
+		statusPending,
+		onToggleReaction,
+		onResolve,
 	});
+	const canModerate = actions.isAuthor || isAdmin;
+	const busy = deletePending || pinPending || statusPending || pendingReactions !== '';
+	const resolve = { pending: statusPending, onResolve: actions.resolve };
 	const main: PostMain = {
-		take: visibleReactions.includes('take') ? reactionProps('take') : null,
-		resolve: showResolve ? { pending: statusPending, onResolve: resolve } : null,
+		take: actions.offersTake ? actions.take : null,
+		// Whoever took it on finds this in the menu and in the replies: on the board it would stand
+		// where a moment ago the button was that they tapped.
+		resolve: actions.isAuthor && actions.isTopic ? resolve : null,
 		source,
 	};
+	const takers = (
+		<PostTakers
+			takers={announcement.takers}
+			currentMemberId={currentMemberId}
+			take={actions.take}
+		/>
+	);
 	const controls = (
 		<div className="relative -mr-2 ml-auto flex shrink-0 items-center gap-1 self-start group-data-featured/post:mr-0">
 			{isPinned && (
@@ -226,51 +162,48 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 			)}
 			<AnnouncementActionsMenu
 				actionSubject={actionSubject}
-				shareCode={shareCode}
-				bodyText={bodyText}
-				prefill={isManual ? buildAnnouncementPrefill(bodyText, locale) : null}
-				// The menu holds what the row does not show.
-				reaction={source || visibleReactions.includes(wantedReaction) ? null : wantedReaction}
-				reactionPending={reactionPending}
-				reactionLabel={reactionLabel}
-				isTaker={isTaker}
+				content={content}
+				reaction={actions.hidden}
 				isPinned={isPinned}
 				canModerate={canModerate}
-				canEdit={canEdit}
-				canResolve={(canModerate || isTaker) && !showResolve}
+				// Author or admin rewrite a post, but only one typed by hand (not system posts).
+				canEdit={canModerate && isManual}
+				canResolve={(canModerate || actions.isTaker) && !main.resolve}
+				canReuse={isManual && bodyText !== ''}
 				deletePending={deletePending}
 				pinPending={pinPending}
 				statusPending={statusPending}
-				onReact={react}
-				onTogglePinned={() => onTogglePinned(announcement)}
-				onResolve={resolve}
+				onTogglePinned={() => actions.act(() => onTogglePinned(announcement))}
+				onResolve={actions.resolve}
 				onEdit={() => {
 					setEditCount((count) => count + 1);
 					setEditOpen(true);
+				}}
+				onReuse={() => {
+					setReuseCount((count) => count + 1);
+					setReuseOpen(true);
 				}}
 				onDelete={() => setDeleteOpen(true)}
 			/>
 		</div>
 	);
-	const content = (
+	const body = (
 		<>
 			<AnnouncementBody
 				announcement={announcement}
 				bodyText={bodyText}
+				appointment={appointment}
 				actionSubject={actionSubject}
 				featured={featured}
-				buttonBelow={Object.values(main).some(Boolean)}
 				busy={busy}
-				currentMemberId={currentMemberId}
-				justTaken={isTaker && touchedReactions.includes('take')}
-			/>
+			>
+				{takers}
+			</AnnouncementBody>
 			<AnnouncementActions
 				replies={announcement.comments.length}
 				hasReplyDraft={replyDraft.restored}
 				actionSubject={actionSubject}
-				reactions={visibleReactions
-					.filter((key) => key !== 'take')
-					.map((key) => ({ ...reactionProps(key), countOnly: main.take !== null }))}
+				reactions={actions.quiet}
 				main={main}
 				onOpenThread={() => setThreadOpen(true)}
 			/>
@@ -282,7 +215,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 			type="button"
 			aria-hidden
 			tabIndex={-1}
-			onClick={() => setThreadOpen(true)}
+			onClick={() => tapCounts() && setThreadOpen(true)}
 			className="absolute inset-0 transition-colors duration-150 active:bg-foreground/5"
 		/>
 	);
@@ -299,7 +232,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 			className="group/post scroll-mt-24 overflow-hidden border-t border-border data-featured:border-t-0 [[data-featured]+&]:border-t-0"
 		>
 			<SwipeRow
-				right={mainSwipe()}
+				right={actions.mainSwipe()}
 				left={{
 					icon: MessageCircle,
 					label: t('swipe.reply'),
@@ -312,7 +245,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 						<PostAuthor announcement={announcement} name={author.name}>
 							{controls}
 						</PostAuthor>
-						{content}
+						{body}
 						{lastReply && (
 							<LastReply
 								comment={lastReply}
@@ -343,7 +276,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 									</p>
 									<div className="-my-2.5 ml-auto">{controls}</div>
 								</div>
-								{content}
+								{body}
 							</div>
 						</div>
 						{lastReply && <LastReply comment={lastReply} className="pb-1" />}
@@ -354,13 +287,19 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				open={threadOpen}
 				onOpenChange={setThreadOpen}
 				announcement={announcement}
+				bodyText={bodyText}
+				appointment={appointment}
 				authorName={author.name}
 				actionSubject={actionSubject}
 				currentMemberId={currentMemberId}
 				isAdmin={isAdmin}
 				draftKey={draftKey}
 				replyDraft={replyDraft}
-				main={main}
+				takers={announcement.takers.length > 0 ? takers : null}
+				main={{
+					...main,
+					resolve: (actions.isAuthor || actions.isTaker) && actions.isTopic ? resolve : null,
+				}}
 				onAddComment={(text) => onAddComment(announcement, text)}
 				onUpdateComment={(commentId, text) => onUpdateComment(announcement, commentId, text)}
 				onDeleteComment={(commentId) => onDeleteComment(announcement, commentId)}
@@ -371,7 +310,20 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 					open={editOpen}
 					onOpenChange={setEditOpen}
 					announcement={announcement}
-					onSave={(base, next) => onEdit(base, next)}
+					authorName={author.name}
+					actionSubject={actionSubject}
+					draftKey={`${draftKey}:edit`}
+					onSave={onEdit}
+				/>
+			)}
+			{reuseCount > 0 && (
+				<PostReuseSheet
+					key={`reuse-${reuseCount}`}
+					open={reuseOpen}
+					onOpenChange={setReuseOpen}
+					text={bodyText}
+					hasAppointment={appointment !== null}
+					actionSubject={actionSubject}
 				/>
 			)}
 			<AnnouncementDeleteDialog

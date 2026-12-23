@@ -3,8 +3,7 @@ import type de from '../de/pinboard';
 
 export default {
 	errorPage: {
-		title: 'No se pudo cargar el tablón ahora mismo',
-		body: 'Algo salió mal en el tablón. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'El tablón no carga ahora mismo',
 	},
 	page: {
 		title: 'Tablón de anuncios',
@@ -18,6 +17,8 @@ export default {
 		showMore: 'Mostrar más ({count})',
 		continueDraft: 'Continuar borrador',
 		addPost: 'Añadir publicación',
+		prompt: '¿Qué hay de nuevo?',
+		draft: 'Borrador: {text}',
 		loadingAria: 'Cargando el tablón',
 	},
 	/** Three ways to begin on an empty board. */
@@ -49,19 +50,27 @@ export default {
 	},
 	reaction: {
 		seen: 'Visto',
+		/** The same on an info, which leaves the board with it. */
+		check: 'Marcar',
 		take: 'Me encargo',
 		join: 'Yo ayudo',
 		ok: 'Me parece bien',
 	},
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Responder', seen: 'Visto', take: 'Lo hago', join: 'Ayudo', ok: 'Vale' },
-	convert: {
+	reuse: {
+		title: 'Usar en otro sitio',
+		calendar: 'Añadir al calendario',
 		shopping: 'Añadir a la lista de la compra',
 		chore: 'Añadir al plan de limpieza',
 		expense: 'Añadir como gasto',
+		calendarAria: 'Añadir al calendario: {subject}',
 		shoppingAria: 'Añadir a la lista de la compra: {subject}',
 		choreAria: 'Añadir al plan de limpieza: {subject}',
 		expenseAria: 'Añadir como gasto: {subject}',
+		calendarSave: 'Añadir',
+		calendarSaved: 'Añadido al calendario.',
+		calendarFailed: 'No se añadió la fecha. Inténtalo de nuevo.',
 	},
 	mine: { title: 'Mis pendientes' },
 	subject: { emptyPost: 'publicación vacía', emptyReply: 'respuesta vacía' },
@@ -75,6 +84,8 @@ export default {
 		editAria: 'Editar publicación: {subject}',
 		copy: 'Copiar texto',
 		copyAria: 'Copiar texto: {subject}',
+		reuse: 'Usar en otro sitio',
+		reuseAria: 'Usar la publicación en otro sitio: {subject}',
 		copied: 'Texto copiado.',
 		copyFailed: 'No se pudo copiar. Selecciona el texto a mano en las respuestas.',
 		pin: 'Fijar',
@@ -90,11 +101,12 @@ export default {
 		showLess: 'Menos',
 		showMore: 'Mostrar más',
 		imageAria: 'Abrir imagen adjunta: {subject}',
-		takers: '{count, plural, one {{names} se encarga de esto} other {{names} se encargan de esto}}',
+		takers: '{count, plural, one {{names} se encarga} other {{names} se encargan}}',
 		takersWithYou: '{count, plural, =1 {Te encargas tú} other {Os encargáis {names}}}',
 		you: 'tú',
-		untake: 'Ya no me encargo',
+		untake: 'Mejor no',
 		untakeAria: 'Ya no me encargo: {subject}',
+		offline: 'Solo funciona con conexión.',
 		saving: 'Guardando…',
 	},
 	delete: {
@@ -107,6 +119,7 @@ export default {
 	},
 	fields: {
 		text: 'Texto de la publicación',
+		to: 'al piso',
 		placeholder: {
 			info: '¿Qué debería saber tu piso?',
 			question: '¿Qué quieres saber?',
@@ -118,8 +131,7 @@ export default {
 	},
 	edit: {
 		title: 'Editar publicación',
-		imageKept: 'La imagen adjunta se queda como está.',
-		saving: 'Guardando…',
+		discard: 'Descartar cambios',
 		save: 'Guardar',
 	},
 	footer: {
@@ -134,9 +146,14 @@ export default {
 			'No se guardó la respuesta. Tu texto se conserva para que puedas enviarlo de nuevo.',
 		replyAria: 'Escribir una respuesta: {subject}',
 		replyPlaceholder: 'Responder',
+		replyOffline: 'Responder con conexión',
 		send: 'Enviar',
 	},
-	thread: { title: 'Respuestas' },
+	thread: {
+		title: 'Respuestas',
+		newest: 'Lo último',
+		showPost: 'Mostrar la publicación entera: {subject}',
+	},
 	comment: {
 		actionsAria: 'Acciones de la respuesta: {subject}',
 		edit: 'Editar',
@@ -160,8 +177,18 @@ export default {
 	composer: {
 		title: 'Nueva publicación',
 		imageLabel: 'Imagen de la publicación',
+		date: 'Fecha',
+		removeDate: 'Quitar fecha',
 		posting: 'Publicando…',
 		post: 'Publicar',
+	},
+	/** When something in a post takes place. */
+	appointment: {
+		dayLabel: 'Día',
+		timeLabel: 'Hora',
+		time: '{time}',
+		allDay: 'Todo el día',
+		open: 'Ver en el calendario: {date}',
 	},
 	errors: {
 		createSubject: 'No se pudo guardar la publicación',
@@ -208,12 +235,17 @@ export default {
 			'Guardado sin conexión, pero no se pudo quitar el borrador antiguo. Revisa la cola sin conexión.',
 		draftCleanupFailed: 'Guardado, pero no se pudo quitar el borrador antiguo sin conexión.',
 		queueEditAlreadySent: 'La entrada ya se ha enviado. Revisa la lista.',
+		appointmentOffline:
+			'Una publicación con fecha solo se puede enviar con conexión. Tu borrador se conserva.',
+		appointmentFailed:
+			'La publicación está en el tablón, pero la fecha aún no está en el calendario.',
 	},
 	notices: {
 		savedOffline: 'Guardado sin conexión.',
 		published: 'Publicación publicada.',
+		publishedWithDate: 'Publicación enviada y fecha añadida al calendario.',
 		resolved: 'Asunto resuelto',
-		archived: 'Marcada como hecha. La publicación ya no está en tu tablón.',
+		archived: 'Marcada como leída',
 		archivedLink: 'Esta publicación está resuelta o marcada como hecha y ya no está en el tablón.',
 		deliveryFailed: 'Guardado. No se pudieron enviar todas las notificaciones push.',
 		deliveryUnknown: 'Guardado. No se pudo confirmar el envío de las notificaciones push.',

@@ -18,6 +18,7 @@ import { resolveSubmitImage } from '@/core/offline/resolve-submit-image';
 import { announcementCreateError } from '@/features/announcements/announcement-errors';
 import { deliveryWarning } from '@/features/announcements/announcement-warning';
 import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
+import { type Appointment, withAppointment } from '@/features/announcements/appointment';
 import type { AnnouncementKind } from '@/features/announcements/components/announcement-types';
 import { CONTENT_MAX } from '@/features/announcements/constants';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -25,6 +26,7 @@ import type {
 	AnnouncementPageContext,
 	AnnouncementWriteResponse,
 } from './announcement-page-context';
+import { useCalendarEntry } from './use-calendar-entry';
 
 function kindFromParam(value: string | null): AnnouncementKind | null {
 	return ANNOUNCEMENT_KINDS.find((kind) => kind === value) ?? null;
@@ -42,9 +44,13 @@ export function useAnnouncementComposer(
 	const prefillContent = searchParams.get('content');
 	const prefillKind = kindFromParam(searchParams.get('kind'));
 	const prefillImageUrl = searchParams.get('imageUrl');
+	const addToCalendar = useCalendarEntry(wg.shareCode, identity.memberId);
 	const [content, setContent] = useState('');
-	const [kind, setKind] = useState<AnnouncementKind>('info');
+	const [chosenKind, setChosenKind] = useState<AnnouncementKind | null>(null);
+	// Until a kind is picked by hand, a question mark at the end makes it a question.
+	const kind = chosenKind ?? (content.trimEnd().endsWith('?') ? 'question' : 'info');
 	const [imageUrl, setImageUrl] = useState<string | null>(null);
+	const [appointment, setAppointment] = useState<Appointment | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const submittingRef = useRef(false);
 	const announcementIdempotencyKeyRef = useRef<PendingIdempotentRequest | null>(null);
@@ -57,6 +63,21 @@ export function useAnnouncementComposer(
 	const draftKey = buildDraftKey(wg.shareCode, identity.memberId, 'announcement');
 	const prefillKey = `${prefillContent ?? ''}|${prefillKind ?? ''}|${prefillImageUrl ?? ''}`;
 	const hasDraft = Boolean(content.trim() || imageUrl || queueEditId);
+
+	// Whatever was wrong with the last attempt, the next change is a new one.
+	const changing =
+		<T>(set: (value: T) => void) =>
+		(value: T): void => {
+			set(value);
+			setError(null);
+		};
+
+	function reset(): void {
+		setContent('');
+		setChosenKind(null);
+		setImageUrl(null);
+		setAppointment(null);
+	}
 
 	const createButtonRef = useRef<HTMLButtonElement | null>(null);
 	useEffect(() => {
@@ -95,6 +116,7 @@ export function useAnnouncementComposer(
 			content?: string;
 			kind?: AnnouncementKind;
 			imageUrl?: string | null;
+			appointment?: Appointment;
 			queueEditId?: string;
 		}>(draftKey);
 		if (!draft) {
@@ -104,7 +126,8 @@ export function useAnnouncementComposer(
 		if (draft?.content) {
 			setContent(draft.content);
 		}
-		if (draft?.kind) setKind(draft.kind);
+		if (draft.kind && draft.kind !== 'info') setChosenKind(draft.kind);
+		if (draft.appointment) setAppointment(draft.appointment);
 		if (draft && 'imageUrl' in draft) setImageUrl(draft.imageUrl ?? null);
 		if (draft?.queueEditId) {
 			setQueueEditId(draft.queueEditId);
@@ -117,7 +140,7 @@ export function useAnnouncementComposer(
 		if (appliedPrefillRef.current === prefillKey) return;
 		appliedPrefillRef.current = prefillKey;
 		if (prefillContent) setContent(prefillContent.slice(0, CONTENT_MAX));
-		if (prefillKind) setKind(prefillKind);
+		if (prefillKind) setChosenKind(prefillKind);
 		if (prefillImageUrl) setImageUrl(prefillImageUrl);
 		setComposerOpen(true);
 		// Take the prefill only once: otherwise the composer reopens after cancel and reload.
@@ -128,8 +151,14 @@ export function useAnnouncementComposer(
 
 	useEffect(() => {
 		if (!draftHydrated) return;
-		writeDraft(draftKey, { content, kind, imageUrl, queueEditId });
-	}, [content, draftHydrated, draftKey, imageUrl, kind, queueEditId]);
+		writeDraft(draftKey, {
+			content,
+			kind: chosenKind ?? 'info',
+			imageUrl,
+			queueEditId,
+			...(appointment ? { appointment } : {}),
+		});
+	}, [appointment, chosenKind, content, draftHydrated, draftKey, imageUrl, queueEditId]);
 
 	async function clearEditedQueueItem(): Promise<boolean> {
 		if (!queueEditId) return true;
@@ -138,9 +167,27 @@ export function useAnnouncementComposer(
 		return true;
 	}
 
+	/** The post stands on its own; without its calendar entry it offers to try that part again. */
+	async function enterAppointment(text: string, at: Appointment): Promise<void> {
+		if (await addToCalendar(text, at)) {
+			toast.success(render({ key: 'pinboard.notices.publishedWithDate' }));
+			return;
+		}
+		toast.error(render({ key: 'pinboard.errors.appointmentFailed' }), {
+			action: {
+				label: render({ key: 'shell.errorPage.tryAgain' }),
+				onAction: () => void enterAppointment(text, at),
+			},
+		});
+	}
+
 	async function submit(): Promise<void> {
-		const text = content.trim();
-		if (text.length === 0 || text.length > CONTENT_MAX) {
+		const text = withAppointment(content.trim(), appointment);
+		if (!content.trim()) {
+			textareaRef.current?.focus();
+			return;
+		}
+		if (text.length > CONTENT_MAX) {
 			setError(announcementCreateError('content_invalid'));
 			return;
 		}
@@ -148,9 +195,7 @@ export function useAnnouncementComposer(
 		// The edited queue entry may have been synced meanwhile; a new create would duplicate it.
 		if (queueEditId && !isOfflineActionQueued(queueEditId)) {
 			setQueueEditId(null);
-			setContent('');
-			setKind('info');
-			setImageUrl(null);
+			reset();
 			setComposerOpen(false);
 			removeDraft(draftKey);
 			setError(null);
@@ -203,6 +248,10 @@ export function useAnnouncementComposer(
 				if (shouldReleaseIdempotencyKey(res.status, res.error)) {
 					announcementIdempotencyKeyRef.current = null;
 				}
+				if (res.status === 0 && appointment) {
+					setError({ key: 'pinboard.errors.appointmentOffline' });
+					return;
+				}
 				if (res.status === 0) {
 					const queued = createQueuedAnnouncement({
 						wgId: wg.id,
@@ -223,9 +272,7 @@ export function useAnnouncementComposer(
 						setError({ key: 'pinboard.errors.draftCleanupFailedOffline' });
 						return;
 					}
-					setContent('');
-					setKind('info');
-					setImageUrl(null);
+					reset();
 					setComposerOpen(false);
 					removeDraft(draftKey);
 					setNotice({ key: 'pinboard.notices.savedOffline' });
@@ -236,9 +283,7 @@ export function useAnnouncementComposer(
 			}
 			const createdAnnouncementId = res.data.announcement.id;
 			announcementIdempotencyKeyRef.current = null;
-			setContent('');
-			setKind('info');
-			setImageUrl(null);
+			reset();
 			if (!(await clearEditedQueueItem())) {
 				setError({ key: 'pinboard.errors.draftCleanupFailed' });
 				return;
@@ -247,7 +292,8 @@ export function useAnnouncementComposer(
 			setComposerOpen(false);
 			const warning = deliveryWarning(res.data.warning);
 			if (warning) toast.info(render(warning));
-			else toast.success(render({ key: 'pinboard.notices.published' }));
+			else if (!appointment) toast.success(render({ key: 'pinboard.notices.published' }));
+			if (appointment) void enterAppointment(content, appointment);
 			void load().then(() => scrollToAnnouncement(createdAnnouncementId));
 		} finally {
 			submittingRef.current = false;
@@ -263,11 +309,13 @@ export function useAnnouncementComposer(
 		submitting,
 		hasDraft,
 		kind,
-		setKind,
+		setKind: changing(setChosenKind),
 		content,
-		setContent,
+		setContent: changing(setContent),
 		imageUrl,
-		setImageUrl,
+		setImageUrl: changing(setImageUrl),
+		appointment,
+		setAppointment: changing(setAppointment),
 		error,
 		close: closeComposer,
 		submit,

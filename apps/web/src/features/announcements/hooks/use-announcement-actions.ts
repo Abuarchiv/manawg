@@ -28,7 +28,7 @@ import type {
 } from './announcement-page-context';
 import { useAnnouncementComments } from './use-announcement-comments';
 
-/** Noticeboard cards: pin, status, reactions, replies and delete, each with an optimistic update. */
+/** Noticeboard cards: pin, status, reactions, replies and delete. */
 export function useAnnouncementActions(
 	ctx: AnnouncementPageContext,
 	commentOverridesRef: MutableRefObject<CommentOverrides>,
@@ -67,8 +67,7 @@ export function useAnnouncementActions(
 		pendingKey: string,
 		rollback: () => void,
 		onSuccess?: () => void,
-		onError?: (error: string) => void,
-		errorMessage: (error: string) => Message = announcementActionError,
+		onError: (error: string) => void = (error) => setActionError(announcementActionError(error)),
 	): Promise<boolean> {
 		if (isPending(pendingKey)) return false;
 		start(pendingKey);
@@ -86,8 +85,7 @@ export function useAnnouncementActions(
 				dropVanishedAnnouncement(id);
 			} else {
 				rollback();
-				setActionError(errorMessage(res.error));
-				onError?.(res.error);
+				onError(res.error);
 			}
 			return false;
 		}
@@ -139,7 +137,7 @@ export function useAnnouncementActions(
 		);
 	}
 
-	/** Text and type of a manual post; the result tells the editor to close, rebase or stay. */
+	/** Text and type of a manual post; the editor closes, or stays and shows the error itself. */
 	async function editAnnouncement(
 		announcement: Announcement,
 		next: { content: string; kind: AnnouncementKind },
@@ -147,7 +145,7 @@ export function useAnnouncementActions(
 		const body: { content?: string; kind?: AnnouncementKind } = {};
 		if (next.content !== announcement.content) body.content = next.content;
 		if (next.kind !== announcement.kind) body.kind = next.kind;
-		let conflict = false;
+		let failure = { conflict: false, error: announcementEditError('') };
 		const saved = await patchAnnouncement(
 			announcement.id,
 			announcement.updatedAt ? { ...body, expectedUpdatedAt: announcement.updatedAt } : body,
@@ -155,13 +153,14 @@ export function useAnnouncementActions(
 			() => undefined,
 			() => updateItem(announcement.id, (item) => ({ ...item, ...body })),
 			(error) => {
-				if (error !== 'announcement_changed') return;
-				conflict = true;
-				void load();
+				failure = {
+					conflict: error === 'announcement_changed',
+					error: announcementEditError(error),
+				};
+				if (failure.conflict) void load();
 			},
-			announcementEditError,
 		);
-		return saved ? 'saved' : conflict ? 'conflict' : 'failed';
+		return saved ? 'saved' : failure;
 	}
 
 	async function toggleReaction(
@@ -170,28 +169,24 @@ export function useAnnouncementActions(
 	): Promise<boolean> {
 		const pendingKey = `${announcement.id}:reaction:${reaction}`;
 		if (isPending(pendingKey)) return false;
-		const rollback = captureFields(announcement.id, [
-			'myReactions',
-			'reactionCounts',
-			'takers',
-			'myAcknowledgedAt',
-		]);
 		const active = announcement.myReactions.includes(reaction);
-		updateItem(announcement.id, (item) =>
-			withToggledReaction(item, reaction, active, {
-				memberId: identity.memberId,
-				name: identity.name,
-				color: members.find((member) => member.id === identity.memberId)?.color ?? null,
-			}),
-		);
-		start(pendingKey);
+		// Shown once the server has it: "you are on it" is a promise to the others.
+		const toggle = () =>
+			updateItem(announcement.id, (item) =>
+				// A refresh may have brought it already.
+				item.myReactions.includes(reaction) === active
+					? withToggledReaction(item, reaction, active, {
+							memberId: identity.memberId,
+							name: identity.name,
+							color: members.find((member) => member.id === identity.memberId)?.color ?? null,
+						})
+					: item,
+			);
 		const reactionRequestKey = `${announcement.id}:${reaction}`;
 		const pendingReaction = reactionIdempotencyKeysRef.current.get(reactionRequestKey);
 		const idempotencyKey =
 			pendingReaction?.active === !active ? pendingReaction.key : createIdempotencyKey();
 		if (!idempotencyKey) {
-			rollback();
-			end(pendingKey);
 			setActionError({ key: 'pinboard.errors.reactionKeyUnavailable' });
 			return false;
 		}
@@ -199,6 +194,7 @@ export function useAnnouncementActions(
 			active: !active,
 			key: idempotencyKey,
 		});
+		start(pendingKey);
 		const res = await apiFetch<AnnouncementReactionResponse>(
 			`/api/wg/${encodedShareCode}/announcements/${encodeURIComponent(announcement.id)}/reactions`,
 			{
@@ -216,9 +212,9 @@ export function useAnnouncementActions(
 			if (res.status === 404 && res.error === 'announcement_not_found') {
 				dropVanishedAnnouncement(announcement.id);
 			} else if (res.status === 404 && res.error === 'reaction_not_found' && active) {
+				toggle();
 				setActionError({ key: 'pinboard.errors.reactionAlreadyRemoved' });
 			} else {
-				rollback();
 				setActionError(announcementActionError(res.error));
 				// Someone else resolved the post meanwhile: show the real state right away.
 				if (res.error === 'announcement_resolved') void load('background');
@@ -226,6 +222,7 @@ export function useAnnouncementActions(
 			return false;
 		}
 		reactionIdempotencyKeysRef.current.delete(reactionRequestKey);
+		toggle();
 		const warning = deliveryWarning(res.data.warning);
 		if (warning) toast.info(render(warning));
 		void load('background');

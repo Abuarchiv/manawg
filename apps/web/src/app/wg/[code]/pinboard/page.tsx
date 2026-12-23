@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/Toast';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import {
@@ -83,6 +84,7 @@ export default function PinboardPage(): React.ReactElement {
 	const authorOf = (a: Announcement) => authorByMemberId.get(a.authorMemberId) ?? unknownAuthor;
 	// The latest pin is the one yellow card; the board sorts it to the top.
 	const featuredId = openItems[0]?.pinnedAt ? openItems[0].id : null;
+	const isEmpty = openItems.length + queued.length === 0;
 	const myItemsBelow = myOpenItems.filter((item) => openItems.indexOf(item) >= POSTS_IN_VIEW);
 
 	// The post is on the board already, marked as waiting. Saying so once is enough.
@@ -169,6 +171,23 @@ export default function PinboardPage(): React.ReactElement {
 					<AlertDescription>{render(notice)}</AlertDescription>
 				</Alert>
 			)}
+			{(showSkeleton || !isEmpty) && (
+				<button
+					type="button"
+					disabled={composer.submitting}
+					onClick={() => openComposer()}
+					className="flex min-w-0 items-center gap-2.5 rounded-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
+				>
+					<MemberAvatar name={identity.name} size={42} />
+					<span className="flex min-h-11 min-w-0 flex-1 items-center rounded-[1.375rem] bg-secondary px-4 text-body text-muted-foreground">
+						<span className="min-w-0 truncate">
+							{composer.content.trim()
+								? t('draft', { text: composer.content.trim() })
+								: t('prompt')}
+						</span>
+					</span>
+				</button>
+			)}
 			{myItemsBelow.length > 0 && (
 				<MyOpenAnnouncements
 					items={myItemsBelow}
@@ -183,6 +202,7 @@ export default function PinboardPage(): React.ReactElement {
 			<AnnouncementComposer
 				open={composer.open}
 				finalFocusRef={composer.buttonRef}
+				authorName={identity.name}
 				submitting={composer.submitting}
 				kind={composer.kind}
 				onKindChange={composer.setKind}
@@ -191,6 +211,8 @@ export default function PinboardPage(): React.ReactElement {
 				textareaRef={composer.textareaRef}
 				imageUrl={composer.imageUrl}
 				onImageUrlChange={composer.setImageUrl}
+				appointment={composer.appointment}
+				onAppointmentChange={composer.setAppointment}
 				shareCode={wg.shareCode}
 				error={composer.error}
 				onClose={composer.close}
@@ -199,7 +221,7 @@ export default function PinboardPage(): React.ReactElement {
 
 			{showSkeleton ? (
 				<AnnouncementSkeleton />
-			) : loadError && items.length === 0 ? null : openItems.length + queued.length === 0 ? (
+			) : loadError && items.length === 0 ? null : isEmpty ? (
 				<AnnouncementEmpty
 					thing={items.length === 0 ? 'mailbox' : 'coffeecup'}
 					title={t(items.length === 0 ? 'emptyTitle' : 'nothingOpenTitle')}

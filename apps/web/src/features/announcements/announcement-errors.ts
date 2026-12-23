@@ -60,9 +60,12 @@ export function announcementActionError(error: string): Message {
 	});
 }
 
-/** The page error for a failed post edit; a version conflict says the typed input is kept. */
+/** A failed post edit; a version conflict says the typed input is kept. */
 export function announcementEditError(error: string): Message {
 	return error === 'announcement_changed'
 		? { key: 'pinboard.errors.announcementChangedEdit' }
-		: announcementActionError(error);
+		: mutationError(CREATE_SUBJECT, error, ACTION_ERRORS, {
+				key: 'pinboard.errors.actionFallback',
+				values: { subject: CREATE_SUBJECT },
+			});
 }

@@ -154,6 +154,44 @@ test.describe('pinboard done posts', () => {
 		await expect(board.getByText('Offene Frage')).toBeVisible();
 	});
 
+	test('tapping twice to take a post on neither resolves nor opens it', async ({ page }) => {
+		await setupMember(page);
+		const asked = announcement('double-tap', 'Wer trägt den Schrank runter?', {
+			authorMemberId: '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55',
+			kind: 'request',
+		});
+		let current = asked;
+		const writes: string[] = [];
+		await page.route(`**/api/wg/${SHARE_CODE}/announcements**`, (route) => {
+			const request = route.request();
+			if (request.method() === 'GET') return route.fulfill({ json: { announcements: [current] } });
+			writes.push(`${request.method()} ${request.postData()}`);
+			current = {
+				...asked,
+				myReactions: ['take'],
+				reactionCounts: { take: 1 },
+				takers: [{ memberId: MEMBER_ID, name: FIXTURE_WG.memberName, color: null }],
+			};
+			return route.fulfill({ json: { reaction: 'take', active: true, warning: null } });
+		});
+
+		await navigateToFeature(page, `/wg/${SHARE_CODE}/pinboard`);
+		await dismissOnboarding(page);
+		const take = page.getByRole('button', { name: 'Reaktion „Übernehme ich“: Wer trägt den' });
+		await take.scrollIntoViewIfNeeded();
+		const box = await take.boundingBox();
+		if (!box) throw new Error('No button to tap');
+		const spot = [box.x + box.width / 2, box.y + box.height / 2] as const;
+		await page.mouse.click(...spot);
+		await expect(page.getByText('Du machst das', { exact: true })).toBeVisible();
+		await page.mouse.click(...spot);
+
+		// Whatever the second tap set off would have been sent by now.
+		await page.waitForTimeout(500);
+		expect(writes).toEqual(['POST {"reaction":"take","active":true}']);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
 	test('an empty board starts a post of the chosen kind', async ({ page }) => {
 		await setupMember(page);
 		await page.route(`**/api/wg/${SHARE_CODE}/announcements*`, (route) =>

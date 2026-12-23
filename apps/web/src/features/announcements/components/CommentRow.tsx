@@ -1,7 +1,15 @@
 'use client';
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Copy, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from 'react';
+import {
+	type CSSProperties,
+	type MouseEvent,
+	type PointerEvent,
+	type ReactElement,
+	useEffect,
+	useRef,
+	useState,
+} from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,10 +26,12 @@ import { COMMENT_MAX } from '@/features/announcements/constants';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { haptic } from '@/shared/lib/haptics';
 import type { AnnouncementComment } from './announcement-types';
 import { CommentDeleteDialog } from './CommentDeleteDialog';
 import { withLinks } from './PostText';
 import { useCommentDraft } from './use-comment-draft';
+import { useCopyText } from './use-copy-text';
 
 export function actionLabelSubject(value: string, fallback: string): string {
 	const normalized = value.trim().replace(/\s+/g, ' ');
@@ -29,6 +39,11 @@ export function actionLabelSubject(value: string, fallback: string): string {
 		? `${normalized.slice(0, 47).replace(/[\s,;:.–-]+$/, '')}…`
 		: normalized || fallback;
 }
+
+const LONG_PRESS_MS = 400;
+const MOVE_SLOP_PX = 8;
+/** Lifting the finger after holding still ends in a click. */
+const RELEASE_MS = 400;
 
 /** Bubble in the colour of the person, mixed as in the chat. */
 const PERSON_BUBBLE =
@@ -38,6 +53,7 @@ const PERSON_BUBBLE =
 export function CommentRow({
 	comment,
 	own,
+	continues,
 	isAdmin,
 	draftKey,
 	onUpdate,
@@ -45,6 +61,8 @@ export function CommentRow({
 }: {
 	comment: AnnouncementComment;
 	own: boolean;
+	/** Said right after the reply above by the same person, so name and time stay away. */
+	continues: boolean;
 	/** Admins of the flat may remove any reply, only the author edits one. */
 	isAdmin: boolean;
 	draftKey: string;
@@ -68,6 +86,15 @@ export function CommentRow({
 	const [error, setError] = useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const pendingRef = useRef(false);
+	const copy = useCopyText();
+	const [menuOpen, setMenuOpen] = useState(false);
+	/** Tapped: its menu button shows. */
+	const [active, setActive] = useState(false);
+	const pressRef = useRef<{ timer: number; x: number; y: number } | null>(null);
+	/** Until then a tap belongs to the hold that opened the menu. */
+	const heldUntilRef = useRef(0);
+	const isHeld = () => performance.now() < heldUntilRef.current;
+	useEffect(() => () => window.clearTimeout(pressRef.current?.timer), []);
 	const actionSubject = actionLabelSubject(comment.content, t('subject.emptyReply'));
 	const tint = memberTint(comment.authorName || '?');
 	useEffect(() => {
@@ -89,7 +116,11 @@ export function CommentRow({
 				draft.clear();
 				focusMenuButtonRef.current = true;
 				setEditing(false);
-			} else setError(true);
+			} else {
+				setError(true);
+				// The save button was locked meanwhile and has lost the focus.
+				editorRef.current?.focus({ preventScroll: true });
+			}
 		} finally {
 			pendingRef.current = false;
 			setPending(false);
@@ -115,15 +146,45 @@ export function CommentRow({
 		if (!draft.restored) draft.change(comment.content);
 		setEditing(true);
 	}
+	function release() {
+		window.clearTimeout(pressRef.current?.timer);
+		if (isHeld()) heldUntilRef.current = performance.now() + RELEASE_MS;
+	}
+	/** Holding a bubble opens its menu, as in the chat; the pointer must rest meanwhile. */
+	const press = {
+		onPointerDown(event: PointerEvent) {
+			if (event.pointerType === 'mouse' || !event.isPrimary || sending) return;
+			const timer = window.setTimeout(() => {
+				heldUntilRef.current = Number.POSITIVE_INFINITY;
+				haptic('medium');
+				setMenuOpen(true);
+			}, LONG_PRESS_MS);
+			pressRef.current = { timer, x: event.clientX, y: event.clientY };
+		},
+		onPointerMove(event: PointerEvent) {
+			const start = pressRef.current;
+			if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > MOVE_SLOP_PX)
+				window.clearTimeout(start.timer);
+		},
+		// Lifting the finger would otherwise take the focus out of the open menu.
+		onMouseDown: (event: MouseEvent) => isHeld() && event.preventDefault(),
+		onPointerUp: release,
+		onPointerCancel: release,
+	};
 	return (
 		<li
-			className={cn('flex min-w-0 flex-col gap-1', own ? 'items-end' : 'items-start')}
+			className={cn(
+				'group/reply flex min-w-0 flex-col gap-1',
+				own ? 'items-end' : 'items-start',
+				continues ? 'mt-1' : 'mt-4 first:mt-0',
+			)}
 			aria-busy={pending || sending}
 		>
 			<div
 				className={cn(
 					'flex max-w-full min-w-0 flex-wrap items-baseline gap-x-2 text-meta',
 					!own && 'pl-11 @max-[14rem]:pl-0',
+					continues && !sending && 'sr-only',
 				)}
 			>
 				{!own && (
@@ -203,12 +264,22 @@ export function CommentRow({
 							<MemberAvatar
 								name={comment.authorName || '?'}
 								size={36}
-								className="@max-[14rem]:hidden"
+								className={cn('@max-[14rem]:hidden', continues && 'invisible h-0!')}
 							/>
 						)}
+						{/* biome-ignore lint/a11y/useKeyWithClickEvents: a shortcut for fingers, the button beside it does the same */}
 						<p
+							{...press}
+							onClick={() => {
+								if (!isHeld()) setActive((value) => !value);
+							}}
+							onContextMenu={(event) => {
+								event.preventDefault();
+								if (!sending) setMenuOpen(true);
+							}}
 							className={cn(
-								'min-w-0 rounded-[1.25rem] px-4 py-2.5 text-body whitespace-pre-wrap [overflow-wrap:anywhere]',
+								// No text selection or callout: holding the bubble opens its menu.
+								'min-w-0 rounded-[1.25rem] px-4 py-2.5 text-body whitespace-pre-wrap select-none [-webkit-touch-callout:none] [overflow-wrap:anywhere]',
 								own ? 'rounded-br-sm bg-yellow text-on-yellow' : cn('rounded-bl-sm', PERSON_BUBBLE),
 								sending && 'opacity-60',
 							)}
@@ -220,12 +291,21 @@ export function CommentRow({
 						</p>
 					</>
 				)}
-				{(canEdit || canDelete) && (
-					<DropdownMenu>
+				{!sending && (
+					<DropdownMenu
+						open={menuOpen}
+						onOpenChange={(open, { reason }) => {
+							// For the menu the finger that opened it lifts somewhere outside.
+							if (reason === 'outside-press' && isHeld()) return;
+							setMenuOpen(open);
+						}}
+					>
 						<DropdownMenuTrigger
 							render={<Button ref={menuButtonRef} variant="ghost" size="icon-xs" />}
 							className={cn(
-								'shrink-0 self-center text-muted-foreground',
+								'shrink-0 self-center text-muted-foreground transition-opacity duration-150 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:hover)]:group-hover/reply:opacity-100',
+								// On a line of its own it only takes the room while it shows.
+								!active && 'opacity-0 @max-[14rem]:not-focus-visible:not-aria-expanded:sr-only',
 								editing && 'invisible absolute',
 							)}
 							aria-label={t('comment.actionsAria', { subject: actionSubject })}
@@ -235,10 +315,16 @@ export function CommentRow({
 						</DropdownMenuTrigger>
 						<DropdownMenuContent
 							align="end"
-							className="w-48 max-w-[calc(100vw-2rem)]"
+							className="w-52 max-w-[calc(100vw-0.5rem)] hyphens-auto [overflow-wrap:anywhere]"
 							// Its button hides while editing, so the closing menu hands over to the editor.
 							finalFocus={() => editorRef.current ?? true}
 						>
+							<DropdownMenuItem
+								onClick={() => void copy(comment.content)}
+								aria-label={t('card.copyAria', { subject: actionSubject })}
+							>
+								<Copy aria-hidden /> {t('card.copy')}
+							</DropdownMenuItem>
 							{canEdit && (
 								<DropdownMenuItem
 									onClick={startEditing}

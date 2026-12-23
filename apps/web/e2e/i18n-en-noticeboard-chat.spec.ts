@@ -144,9 +144,7 @@ test.describe('English noticeboard', () => {
 				await expect(board.getByLabel('Pinned')).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'My open items' })).toBeVisible();
 				await expect(
-					board.getByRole('button', {
-						name: 'Reaction “I’ll take it”: Bathroom light is flickering',
-					}),
+					board.getByRole('button', { name: 'Stop taking this: Bathroom light is flickering' }),
 				).toBeVisible();
 				await expect(
 					board.getByRole('button', { name: 'Mark as resolved: Bathroom light is flickering' }),
@@ -183,9 +181,7 @@ test.describe('English noticeboard', () => {
 					.getByRole('button', { name: 'Post actions: Bathroom light is flickering' })
 					.click();
 				const menu = page.getByRole('menu');
-				await expect(menu.getByRole('menuitem', { name: /^Add to shopping list/ })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: /^Add to cleaning rota/ })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: /^Add as expense/ })).toBeVisible();
+				await expect(menu.getByRole('menuitem', { name: /^Use post elsewhere/ })).toBeVisible();
 				await expect(menu.getByRole('menuitem', { name: /^Edit post/ })).toBeVisible();
 				await expect(menu.getByRole('menuitem', { name: /^Unpin post/ })).toBeVisible();
 				await expect(menu.getByRole('menuitem', { name: /^Copy text/ })).toBeVisible();
@@ -250,7 +246,7 @@ test.describe('English noticeboard', () => {
 				}
 				await expect(composer.getByPlaceholder('What should your flat know?')).toBeVisible();
 				await expect(composer.getByText('Add photo')).toBeVisible();
-				await expect(composer.getByRole('button', { name: 'Post', exact: true })).toBeDisabled();
+				await expect(composer.getByRole('button', { name: 'Date', exact: true })).toBeVisible();
 				await expectNoGermanChrome(page);
 
 				await composer
@@ -567,7 +563,13 @@ test.describe('English noticeboard extras', () => {
 
 		const actions = page.getByRole('button', { name: /^Post actions: Internet bill/ });
 		await actions.click();
-		await page.getByRole('menuitem', { name: /^Add as expense/ }).click();
+		await page.getByRole('menuitem', { name: /^Use post elsewhere/ }).click();
+		const reuse = page.getByRole('dialog', { name: 'Use elsewhere' });
+		await expect(reuse.getByRole('button', { name: /^Add to calendar/ })).toBeVisible();
+		await expect(reuse.getByRole('link', { name: /^Add to shopping list/ })).toBeVisible();
+		await expect(reuse.getByRole('link', { name: /^Add to cleaning rota/ })).toBeVisible();
+		await expectNoGermanChrome(page);
+		await reuse.getByRole('link', { name: /^Add as expense/ }).click();
 		await page.waitForURL(/\/expenses\?.*amount=1234\.50/);
 	});
 });

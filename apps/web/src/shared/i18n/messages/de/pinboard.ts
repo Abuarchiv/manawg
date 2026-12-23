@@ -1,7 +1,6 @@
 export default {
 	errorPage: {
-		title: 'Pinnwand konnte gerade nicht geladen werden',
-		body: 'Auf der Pinnwand ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Die Pinnwand lädt gerade nicht',
 	},
 	page: {
 		title: 'Pinnwand',
@@ -15,6 +14,8 @@ export default {
 		showMore: 'Mehr anzeigen ({count})',
 		continueDraft: 'Entwurf fortsetzen',
 		addPost: 'Beitrag hinzufügen',
+		prompt: 'Was gibt’s Neues?',
+		draft: 'Entwurf: {text}',
 		loadingAria: 'Pinnwand wird geladen',
 	},
 	/** Three ways to begin on an empty board. */
@@ -36,7 +37,7 @@ export default {
 		question: 'Frage',
 		problem: 'Problem',
 		request: 'Bitte',
-		decision: 'Entscheidung',
+		decision: 'Beschlossen',
 	},
 	source: {
 		system: 'System',
@@ -46,6 +47,8 @@ export default {
 	},
 	reaction: {
 		seen: 'Gesehen',
+		/** The same on an info, which leaves the board with it. */
+		check: 'Abhaken',
 		take: 'Übernehme ich',
 		/** The same reaction once somebody else has taken it on. */
 		join: 'Ich helfe mit',
@@ -53,13 +56,19 @@ export default {
 	},
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Antwort', seen: 'Gesehen', take: 'Mach ich', join: 'Helfe mit', ok: 'Passt' },
-	convert: {
+	reuse: {
+		title: 'Weiterverwenden',
+		calendar: 'In den Kalender eintragen',
 		shopping: 'Auf die Einkaufsliste setzen',
 		chore: 'In den Putzplan eintragen',
 		expense: 'Als Ausgabe eintragen',
+		calendarAria: 'In den Kalender eintragen: {subject}',
 		shoppingAria: 'Auf die Einkaufsliste setzen: {subject}',
 		choreAria: 'In den Putzplan eintragen: {subject}',
 		expenseAria: 'Als Ausgabe eintragen: {subject}',
+		calendarSave: 'Eintragen',
+		calendarSaved: 'Im Kalender eingetragen.',
+		calendarFailed: 'Der Termin wurde nicht eingetragen. Versuche es erneut.',
 	},
 	mine: { title: 'Meine offenen Sachen' },
 	subject: { emptyPost: 'leerer Beitrag', emptyReply: 'leere Antwort' },
@@ -73,6 +82,8 @@ export default {
 		editAria: 'Beitrag bearbeiten: {subject}',
 		copy: 'Text kopieren',
 		copyAria: 'Text kopieren: {subject}',
+		reuse: 'Weiterverwenden',
+		reuseAria: 'Beitrag weiterverwenden: {subject}',
 		copied: 'Text kopiert.',
 		copyFailed: 'Kopieren nicht möglich. Markiere den Text in den Antworten von Hand.',
 		pin: 'Fixieren',
@@ -88,11 +99,12 @@ export default {
 		showLess: 'Weniger',
 		showMore: 'Mehr anzeigen',
 		imageAria: 'Bildanhang öffnen: {subject}',
-		takers: '{count, plural, one {{names} übernimmt} other {{names} übernehmen}}',
-		takersWithYou: '{count, plural, =1 {Du übernimmst} other {{names} übernehmt}}',
+		takers: '{count, plural, one {{names} macht das} other {{names} machen das}}',
+		takersWithYou: '{count, plural, =1 {Du machst das} other {{names} macht das}}',
 		you: 'du',
-		untake: 'Nicht mehr übernehmen',
-		untakeAria: 'Nicht mehr übernehmen: {subject}',
+		untake: 'Doch nicht',
+		untakeAria: 'Doch nicht übernehmen: {subject}',
+		offline: 'Geht erst wieder online.',
 		saving: 'Speichert…',
 	},
 	delete: {
@@ -105,6 +117,7 @@ export default {
 	},
 	fields: {
 		text: 'Beitragstext',
+		to: 'an die WG',
 		placeholder: {
 			info: 'Was soll die WG wissen?',
 			question: 'Was möchtest du wissen?',
@@ -116,8 +129,7 @@ export default {
 	},
 	edit: {
 		title: 'Beitrag bearbeiten',
-		imageKept: 'Das angehängte Bild bleibt unverändert.',
-		saving: 'Speichert…',
+		discard: 'Änderungen verwerfen',
 		save: 'Speichern',
 	},
 	footer: {
@@ -131,9 +143,14 @@ export default {
 		replyFailed: 'Antwort nicht gespeichert. Dein Text bleibt zum erneuten Senden erhalten.',
 		replyAria: 'Antwort verfassen: {subject}',
 		replyPlaceholder: 'Antworten',
+		replyOffline: 'Antworten nur online',
 		send: 'Senden',
 	},
-	thread: { title: 'Antworten' },
+	thread: {
+		title: 'Antworten',
+		newest: 'Neueste',
+		showPost: 'Ganzen Beitrag anzeigen: {subject}',
+	},
 	comment: {
 		actionsAria: 'Aktionen für die Antwort: {subject}',
 		edit: 'Bearbeiten',
@@ -157,8 +174,18 @@ export default {
 	composer: {
 		title: 'Neuer Beitrag',
 		imageLabel: 'Beitragsbild',
+		date: 'Termin',
+		removeDate: 'Termin entfernen',
 		posting: 'Postet…',
 		post: 'Posten',
+	},
+	/** When something in a post takes place. */
+	appointment: {
+		dayLabel: 'Tag',
+		timeLabel: 'Uhrzeit',
+		time: '{time} Uhr',
+		allDay: 'Ganztägig',
+		open: 'Im Kalender ansehen: {date}',
 	},
 	errors: {
 		createSubject: 'Beitrag konnte nicht gespeichert werden',
@@ -206,13 +233,17 @@ export default {
 		draftCleanupFailedOffline:
 			'Offline gespeichert, aber der alte Entwurf konnte nicht entfernt werden. Prüfe die Offline-Warteschlange.',
 		draftCleanupFailed: 'Gespeichert, aber der alte Offline-Entwurf konnte nicht entfernt werden.',
-		queueEditAlreadySent: 'Der Eintrag wurde inzwischen schon gesendet – bitte prüfe die Liste.',
+		queueEditAlreadySent: 'Der Eintrag wurde inzwischen schon gesendet. Bitte prüfe die Liste.',
+		appointmentOffline: 'Mit Termin lässt sich nur online posten. Dein Entwurf bleibt erhalten.',
+		appointmentFailed:
+			'Der Beitrag steht auf der Pinnwand, der Termin aber noch nicht im Kalender.',
 	},
 	notices: {
 		savedOffline: 'Offline gespeichert.',
 		published: 'Beitrag veröffentlicht.',
+		publishedWithDate: 'Beitrag veröffentlicht, Termin im Kalender eingetragen.',
 		resolved: 'Beitrag geklärt',
-		archived: 'Abgehakt. Der Beitrag ist nicht mehr auf deiner Pinnwand.',
+		archived: 'Abgehakt',
 		archivedLink: 'Dieser Beitrag ist geklärt oder abgehakt und steht nicht mehr auf der Pinnwand.',
 		deliveryFailed: 'Gespeichert. Nicht alle Push-Benachrichtigungen konnten versendet werden.',
 		deliveryUnknown: 'Gespeichert. Push-Versand konnte nicht bestätigt werden.',

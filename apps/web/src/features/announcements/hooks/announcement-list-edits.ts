@@ -1,18 +1,12 @@
 import type { MutableRefObject } from 'react';
-import {
-	withReplacedComment,
-	withRestoredFields,
-} from '@/features/announcements/announcement-edits';
+import { withRestoredFields } from '@/features/announcements/announcement-edits';
 import {
 	type CommentOverride,
 	type CommentOverrides,
 	forgetCommentOverride,
 	rememberCommentOverride,
 } from '@/features/announcements/comment-overrides';
-import type {
-	Announcement,
-	AnnouncementComment,
-} from '@/features/announcements/components/announcement-types';
+import type { Announcement } from '@/features/announcements/components/announcement-types';
 import type { AnnouncementPageContext } from './announcement-page-context';
 
 /** Card-level writes to the board shared by the noticeboard action hooks. */
@@ -43,12 +37,11 @@ export function announcementListEdits(
 				if (before) updateItem(id, (item) => withRestoredFields(item, before, keys));
 			};
 		},
-		replaceComment(
-			announcementId: string,
-			commentId: string,
-			replacement: AnnouncementComment | null,
-		): void {
-			updateItem(announcementId, (item) => withReplacedComment(item, commentId, replacement));
+		removeComment(announcementId: string, commentId: string): void {
+			updateItem(announcementId, (item) => ({
+				...item,
+				comments: item.comments.filter((comment) => comment.id !== commentId),
+			}));
 		},
 		rememberCommentOverride(
 			announcementId: string,

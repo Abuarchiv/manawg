@@ -1,35 +1,23 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
+import { boardThing } from '@/features/announcements/announcement-card-model';
+import type { Appointment } from '@/features/announcements/appointment';
 import { cn } from '@/shared/lib/cn';
-import { postThing } from '@/shared/things/post-thing';
 import type { Announcement } from './announcement-types';
+import { PostDate } from './PostDate';
 import { PostImage } from './PostImage';
-import { PostTakers } from './PostTakers';
 import { PostText } from './PostText';
-
-interface AnnouncementBodyProps {
-	announcement: Announcement;
-	bodyText: string;
-	actionSubject: string;
-	/** The pinned post at the top speaks louder: the shorter its text, the bigger the type. */
-	featured: boolean;
-	/** A button stands below on the right, where a tall photo would reach. */
-	buttonBelow: boolean;
-	busy: boolean;
-	currentMemberId: string;
-	/** The viewer took this on just now: their face springs into the row. */
-	justTaken: boolean;
-}
-
-/** From this length on the text is taller than its photo and runs around it. */
-const WRAP_FROM = 120;
 
 /** Shrinks with the card, so a long word still fits on a narrow phone. */
 export function postTextSize(text: string, featured: boolean): string {
 	// One short sentence carries a post on its own, as on X or in a chat.
-	if (!featured) return text.length <= 40 ? 'text-xl leading-snug font-semibold' : 'text-base';
+	if (!featured)
+		return text.length <= 40
+			? 'text-xl leading-snug font-semibold @max-[14rem]:text-lg'
+			: 'text-base';
 	if (text.length <= 80)
 		return 'text-[length:clamp(1.125rem,8.6cqw,1.75rem)] leading-[1.18] font-bold tracking-[-0.032em]';
 	if (text.length <= 180)
@@ -37,44 +25,48 @@ export function postTextSize(text: string, featured: boolean): string {
 	return 'text-lg font-semibold';
 }
 
-/** Text (collapsible when long), picture and who takes care of it. */
+/** Text (collapsible when long), date, picture and who takes care of it, all around our photo. */
 export function AnnouncementBody({
 	announcement,
 	bodyText,
+	appointment,
 	actionSubject,
 	featured,
-	buttonBelow,
 	busy,
-	currentMemberId,
-	justTaken,
-}: AnnouncementBodyProps) {
+	children,
+}: {
+	announcement: Announcement;
+	bodyText: string;
+	appointment: Appointment | null;
+	actionSubject: string;
+	/** The pinned post at the top speaks louder: the shorter its text, the bigger the type. */
+	featured: boolean;
+	busy: boolean;
+	/** Who takes care of it. */
+	children: ReactNode;
+}) {
 	const t = useTranslations('pinboard.card');
-	// A picture of their own beats ours.
-	const thing = announcement.imageUrl ? undefined : postThing(bodyText);
-	const wraps = bodyText.length > WRAP_FROM;
-	const beside = featured ? 'pr-[26%]' : 'pr-15';
-	const photoStaysAbove = buttonBelow && announcement.takers.length === 0;
+	const thing = boardThing(announcement, bodyText);
 	return (
-		<>
-			{bodyText && (
-				// The words alone set the height. The photo only takes width, and with large text not even
-				// that: the words need the whole line then.
-				<div
+		<div className="flow-root min-w-0 [&>*+*]:mt-2.5">
+			{thing && (
+				// With large text the words need the whole line.
+				<span
 					className={cn(
-						'relative min-w-0',
-						thing && !wraps && [beside, '@max-[12rem]:pr-0'],
-						thing && photoStaysAbove && 'min-h-14',
+						'pointer-events-none float-right ml-3 flex items-center justify-center @max-[14rem]:hidden',
+						featured ? 'size-28' : 'size-22',
 					)}
 				>
-					{thing && wraps && (
-						<span
-							aria-hidden
-							className={cn(
-								'float-right @max-[12rem]:hidden',
-								featured ? 'h-36 w-[26%]' : 'h-24 w-15',
-							)}
-						/>
-					)}
+					<ThingPhoto
+						thing={thing}
+						box={featured ? 112 : 88}
+						style={{ width: 'auto', height: 'auto' }}
+						className="thing-shadow max-h-full max-w-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.25,1.6,0.5,1)] motion-safe:group-active/post:-rotate-6"
+					/>
+				</span>
+			)}
+			{bodyText && (
+				<div className="mt-0!">
 					<PostText
 						id={`announcement-body-${announcement.id}`}
 						text={bodyText}
@@ -82,41 +74,15 @@ export function AnnouncementBody({
 						shortened="line-clamp-4"
 						className={postTextSize(bodyText, featured)}
 					/>
-					{thing && (
-						// Wider than the room it has: the edge of the card or of the screen crops it.
-						<span
-							className={cn(
-								'pointer-events-none absolute flex items-start @max-[12rem]:hidden',
-								featured
-									? '-top-3 left-[calc(74%+0.75rem)] max-h-40 w-44'
-									: 'top-0 left-[calc(100%-3.25rem)] max-h-26 w-32',
-								photoStaysAbove
-									? '-bottom-2'
-									: [featured ? '-bottom-14' : '-bottom-10', '@max-[17rem]:-bottom-2'],
-							)}
-						>
-							<ThingPhoto
-								thing={thing}
-								box={104}
-								style={{ width: 'auto', height: 'auto' }}
-								className="thing-shadow max-h-full max-w-full rotate-6 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.25,1.6,0.5,1)] motion-safe:group-active/post:-rotate-6"
-							/>
-						</span>
-					)}
 				</div>
 			)}
+			{appointment && <PostDate appointment={appointment} />}
 			{announcement.imageUrl && (
 				<PostImage url={announcement.imageUrl} actionSubject={actionSubject} className="max-h-80" />
 			)}
-			<PostTakers
-				takers={announcement.takers}
-				currentMemberId={currentMemberId}
-				justTaken={justTaken}
-				// The photo hangs into this line as well.
-				className={thing && cn(beside, '@max-[17rem]:pr-0')}
-			/>
+			{children}
 			{/* Screen readers only: a visible line would shift the action bar while typing. */}
 			{busy && <output className="sr-only">{t('saving')}</output>}
-		</>
+		</div>
 	);
 }
