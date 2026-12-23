@@ -126,13 +126,12 @@ test.describe('English calendar', () => {
 					'Calendar',
 				);
 				await expect(page.getByText('2 flat events')).toBeAttached();
-				await expect(page.getByRole('heading', { name: 'Next 30 days', level: 2 })).toBeAttached();
-				await expect(page.getByRole('tab', { name: 'Agenda' })).toBeVisible();
-				await expect(page.getByRole('tab', { name: 'Month' })).toBeVisible();
+				await expect(page.getByRole('heading', { name: 'Next event', level: 2 })).toBeAttached();
+				await expect(page.getByRole('heading', { name: 'Next 30 days', level: 2 })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Flat meeting' }).first()).toContainText(
 					'weekly',
 				);
-				await expect(page.getByRole('button', { name: 'Lena’s birthday' })).toContainText(
+				await expect(page.getByRole('button', { name: 'Lena’s birthday' }).first()).toContainText(
 					'all day',
 				);
 				await expect(
@@ -145,7 +144,7 @@ test.describe('English calendar', () => {
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 
-				await page.getByRole('tab', { name: 'Month' }).click();
+				await page.getByRole('button', { name: 'Month', exact: true }).click();
 				const grid = page.getByRole('grid');
 				await expect(grid.getByRole('columnheader').first()).toHaveText('Mon');
 				await expect(grid.getByRole('columnheader').nth(6)).toHaveText('Sun');
@@ -157,39 +156,66 @@ test.describe('English calendar', () => {
 				const dayList = page.getByRole('region', {
 					name: 'Events on the selected day',
 				});
-				await expect(dayList.getByText('1 entry')).toBeVisible();
-				await expect(dayList.getByText('Cleaning rota')).toBeVisible();
+				await expect(dayList.getByRole('link', { name: 'Clean the bathroom' })).toContainText(
+					'Cleaning rota',
+				);
+				await expect(dayList.getByText('due', { exact: true })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 
-				await page.getByRole('tab', { name: 'Agenda' }).click();
+				await page.getByRole('button', { name: 'Agenda', exact: true }).click();
 				await page.getByRole('button', { name: 'Flat meeting' }).first().click();
+				const sheet = page.getByRole('dialog');
+				await expect(sheet.getByRole('heading', { name: 'Event', exact: true })).toBeVisible();
+				await expect(sheet.getByRole('heading', { name: 'Flat meeting' })).toBeVisible();
+				await expect(sheet.getByText('Kitchen')).toBeVisible();
+				await expect(sheet.getByText('Weekly')).toBeVisible();
+				await expect(sheet.getByText(/^Added by /)).toBeVisible();
+				await expectNoGermanChrome(page);
+				await expectNoSidewaysScroll(page, width);
+				await sheet.getByRole('button', { name: 'More actions' }).click();
+				await expect(page.getByRole('menuitem', { name: 'Add to calendar app' })).toBeVisible();
+				await expect(page.getByRole('menuitem', { name: 'Delete this date only' })).toBeVisible();
+				await expectNoGermanChrome(page);
+				await page.getByRole('menuitem', { name: 'Delete whole series' }).click();
+				const confirm = page.getByRole('alertdialog');
+				await expect(confirm.getByText('Delete whole series?')).toBeVisible();
+				await expect(
+					confirm.getByText('“Flat meeting” is deleted permanently, along'),
+				).toBeVisible();
+				await expectNoGermanChrome(page);
+				await confirm.getByRole('button', { name: 'Cancel' }).click();
+
+				await sheet.getByRole('button', { name: 'Edit', exact: true }).click();
 				const edit = page.getByRole('dialog');
 				await expect(edit.getByText('Edit event')).toBeVisible();
 				await expect(edit.getByText('Change applies to')).toBeVisible();
-				await expect(edit.getByRole('button', { name: 'Whole series' })).toBeVisible();
+				await expect(edit.getByRole('button', { name: /^Only .+/ })).toBeVisible();
+				await expect(edit.getByLabel('Date', { exact: true })).toBeVisible();
+				await edit.getByRole('button', { name: 'Whole series' }).click();
+				await expect(edit.getByText('Series from')).toBeVisible();
 				await expect(edit.getByLabel('Title', { exact: true })).toHaveValue('Flat meeting');
 				await expect(edit.getByLabel('All day')).toBeVisible();
-				await expect(edit.getByLabel('Starts')).toBeVisible();
-				await expect(edit.getByLabel('Ends (optional)')).toBeVisible();
-				await expect(edit.getByLabel('Location (optional)')).toBeVisible();
+				await expect(edit.getByLabel('Time', { exact: true })).toBeVisible();
+				await expect(edit.getByLabel('End', { exact: true })).toBeVisible();
+				await expect(edit.getByLabel('Ends on')).toBeVisible();
+				await expect(edit.getByLabel('Location')).toBeVisible();
 				await expect(edit.getByLabel('Repeats')).toHaveValue('WEEKLY');
-				await expect(edit.getByLabel('Note (optional)')).toBeVisible();
+				await expect(edit.getByLabel('Note')).toBeVisible();
 				await expect(edit.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
-				await expect(edit.getByRole('button', { name: 'Delete event' })).toBeVisible();
-				await expect(edit.getByRole('button', { name: 'Add to calendar app' })).toBeVisible();
 				await expectNoGermanChrome(page);
+				await expectNoSidewaysScroll(page, width);
 				await edit.getByLabel('Title', { exact: true }).fill('Flat meeting moved');
-				await edit.getByRole('button', { name: 'Cancel' }).click();
+				await edit.getByRole('button', { name: 'Close', exact: true }).click();
 				const discard = page.getByRole('alertdialog');
 				await expect(discard.getByText('Discard changes?')).toBeVisible();
 				await expect(discard.getByText('Your changes have not been saved yet.')).toBeVisible();
+				await expectNoGermanChrome(page);
 				await discard.getByRole('button', { name: 'Keep editing' }).click();
-				await edit.getByRole('button', { name: 'Delete event' }).click();
-				await expect(
-					page.getByRole('alertdialog').getByText('“Flat meeting” is deleted permanently, along'),
-				).toBeVisible();
-				await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
+				await expect(edit.getByLabel('Title', { exact: true })).toHaveValue('Flat meeting moved');
+				await edit.getByRole('button', { name: 'Close', exact: true }).click();
+				await discard.getByRole('button', { name: 'Discard', exact: true }).click();
+				await expect(edit).toHaveCount(0);
 			});
 
 			test(`new event drawer and feed section ${where}`, async ({ page, context, baseURL }) => {
@@ -202,10 +228,13 @@ test.describe('English calendar', () => {
 				await expect(drawer.getByText('New event')).toBeVisible();
 				for (const template of [
 					'Birthday',
-					'Heating reading',
-					'Meter reader',
+					'Flat dinner',
+					'Visitors',
+					'Party',
 					'Flat meeting',
 					'Rubbish out',
+					'Meter reader',
+					'Heating reading',
 				]) {
 					await expect(drawer.getByRole('button', { name: template })).toBeVisible();
 				}
@@ -219,14 +248,15 @@ test.describe('English calendar', () => {
 				await expect(drawer.getByText('The title is missing.')).toBeInViewport();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
-				await drawer.getByRole('button', { name: 'Cancel' }).click();
+				await drawer.getByRole('button', { name: 'Close', exact: true }).click();
 
 				await page.getByText('Subscribe to calendar').click();
 				await expect(
-					page.getByText('Get new flat events in Apple Calendar or Google Calendar automatically.'),
+					page.getByText(
+						'New flat events appear in Apple Calendar or Google Calendar on their own.',
+					),
 				).toBeVisible();
-				await page.getByRole('button', { name: 'Create calendar feed' }).scrollIntoViewIfNeeded();
-				await expect(page.getByRole('button', { name: 'Create calendar feed' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Create link' })).toBeInViewport();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 			});
@@ -245,8 +275,9 @@ test.describe('English calendar', () => {
 		await page.getByRole('button', { name: 'Add event' }).click();
 		const drawer = page.getByRole('dialog');
 		await drawer.getByLabel('Title', { exact: true }).fill('Plant swap');
-		await drawer.getByLabel('Starts').fill('2030-01-10T10:00');
-		await drawer.getByLabel('Ends (optional)').fill('2030-01-10T09:00');
+		await drawer.getByLabel('Date', { exact: true }).fill('2030-01-10');
+		await drawer.getByLabel('Time', { exact: true }).fill('10:00');
+		await drawer.getByLabel('End', { exact: true }).fill('09:00');
 		await drawer.getByRole('button', { name: 'Save event' }).click();
 		await expect(drawer.getByText('The end time is before the start time.')).toBeInViewport();
 	});
@@ -260,11 +291,12 @@ test.describe('English calendar', () => {
 		await page.setViewportSize({ width: 390, height: 640 });
 		await navigateToFeature(page, CALENDAR);
 		await dismissOnboarding(page);
-		await page.getByRole('tab', { name: 'Agenda' }).click();
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 		const edit = page.getByRole('dialog');
-		await edit.getByLabel('Starts').fill('2030-01-10T10:00');
-		await edit.getByLabel('Ends (optional)').fill('2030-01-10T09:00');
+		await edit.getByRole('button', { name: 'Edit', exact: true }).click();
+		await edit.getByLabel('Date', { exact: true }).fill('2030-01-10');
+		await edit.getByLabel('Time', { exact: true }).fill('10:00');
+		await edit.getByLabel('End', { exact: true }).fill('09:00');
 		await edit.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(edit.getByText('The end time is before the start time.')).toBeInViewport();
 	});
@@ -293,8 +325,10 @@ test.describe('English calendar', () => {
 		await page.route(`**${BASE}/chores*`, (route) => route.fulfill({ json: { chores: [] } }));
 		await navigateToFeature(page, CALENDAR);
 		await dismissOnboarding(page);
-		await expect(page.getByText('No events in the next 30 days')).toBeVisible();
-		await expect(page.getByText('Tap + to add an event.')).toBeVisible();
+		await expect(page.getByText('Nothing planned', { exact: true })).toBeVisible();
+		await expect(
+			page.getByText('Add what is coming up: visitors, meter readings or birthdays.'),
+		).toBeVisible();
 		await expectNoGermanChrome(page);
 
 		await page.route(`**${BASE}/events*`, (route) =>
@@ -328,32 +362,32 @@ test.describe('English calendar', () => {
 		await dismissOnboarding(page);
 
 		await page.getByText('Subscribe to calendar').click();
-		await expect(page.getByText('Your personal feed link')).toBeVisible();
+		await expect(page.getByText('Your personal link')).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Subscribe in calendar app' })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Open feed' })).toBeVisible();
-		await page.getByRole('button', { name: 'Copy link' }).click();
-		await expect(page.getByRole('button', { name: /^(Copied|Copy link)$/ })).toBeVisible();
-		await page.getByText('Apple and Android instructions').click();
-		await expect(page.getByText('Apple (iPhone/iPad)')).toBeVisible();
-		await expect(page.getByText('Android (Google Calendar)')).toBeVisible();
-		await expect(page.getByText(/^The feed contains flat events\./)).toBeAttached();
+		await expect(page.getByRole('link', { name: 'Open link' })).toBeVisible();
+		await page.getByRole('button', { name: 'Copy', exact: true }).click();
+		await expect(page.getByRole('button', { name: /^(Copied|Copy)$/ })).toBeVisible();
+		await page.getByText('How to add it by hand').click();
+		await expect(page.getByText('iPhone and iPad', { exact: true })).toBeVisible();
+		await expect(page.getByText('Google Calendar', { exact: true })).toBeVisible();
+		await expect(page.getByText(/^Only flat events are included\./)).toBeAttached();
 		await expectNoGermanChrome(page);
 		await expectNoSidewaysScroll(page, 390);
 
 		await page.getByRole('button', { name: 'Renew link' }).click();
-		const renew = page.getByRole('dialog');
-		await expect(renew.getByText('Renew feed link?')).toBeVisible();
+		const renew = page.getByRole('dialog', { name: 'Renew link?' });
+		await expect(renew).toBeVisible();
 		await expect(renew.getByText(/^The current link stops working straight away\./)).toBeVisible();
 		await expectNoGermanChrome(page);
 		await renew.getByRole('button', { name: 'Cancel' }).click();
 
-		await page.getByRole('button', { name: 'Revoke calendar feed' }).click();
-		const revoke = page.getByRole('dialog');
-		await expect(revoke.getByText('Revoke calendar feed?')).toBeVisible();
+		await page.getByRole('button', { name: 'End subscription' }).click();
+		const revoke = page.getByRole('dialog', { name: 'End subscription?' });
+		await expect(revoke).toBeVisible();
 		await expectNoGermanChrome(page);
-		await revoke.getByRole('button', { name: 'Revoke', exact: true }).click();
-		await expect(page.getByText('Calendar feed revoked.')).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Create calendar feed' })).toBeVisible();
+		await revoke.getByRole('button', { name: 'End', exact: true }).click();
+		await expect(page.getByText('Subscription ended.')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Create link' })).toBeVisible();
 		await expectNoGermanChrome(page);
 	});
 
@@ -363,10 +397,8 @@ test.describe('English calendar', () => {
 		await dismissOnboarding(page);
 
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
-		const edit = page.getByRole('dialog');
-		await expect(edit.getByRole('button', { name: /^Only .+/ })).toBeVisible();
-		await edit.getByRole('button', { name: /^Only .+/ }).click();
-		await edit.getByRole('button', { name: 'Delete this date only' }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'More actions' }).click();
+		await page.getByRole('menuitem', { name: 'Delete this date only' }).click();
 		const confirm = page.getByRole('alertdialog');
 		await expect(confirm.getByText('Delete this date?')).toBeVisible();
 		await expect(

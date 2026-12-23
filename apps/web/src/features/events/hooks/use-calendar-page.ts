@@ -18,13 +18,10 @@ import {
 	buildChoreOccurrences,
 	type CalendarEvent,
 	type ChoreSummary,
+	type CreateEventPayload,
 	eventToInput,
+	type UpdateEventPayload,
 } from '@/features/events/calendar-page-model';
-import type { CreateEventPayload } from '@/features/events/components/EventCreateModal';
-import type {
-	EditableEvent,
-	UpdateEventPayload,
-} from '@/features/events/components/EventEditModal';
 import { eventSaveError, eventUpdateError, isEventGone } from '@/features/events/event-save-errors';
 import {
 	type EventOccurrence,
@@ -82,7 +79,13 @@ export function useCalendarPage(month: Date) {
 		refresh: refreshChores,
 	} = useCachedFetch<{ chores: ChoreSummary[] }>(choresUrl, { memberId: identity.memberId });
 	const chores = useMemo<ChoreSummary[]>(
-		() => cachedChores?.chores.map(({ id, title, nextDueAt }) => ({ id, title, nextDueAt })) ?? [],
+		() =>
+			cachedChores?.chores.map(({ id, title, nextDueAt, assignedMemberId }) => ({
+				id,
+				title,
+				nextDueAt,
+				assignedMemberId: assignedMemberId ?? null,
+			})) ?? [],
 		[cachedChores],
 	);
 
@@ -121,10 +124,10 @@ export function useCalendarPage(month: Date) {
 	const createEventRequestRef = useRef<PendingIdempotentRequest | null>(null);
 
 	const [createOpen, setCreateOpen] = useState(false);
-	const [editing, setEditingState] = useState<EditableEvent | null>(null);
+	const [editing, setEditingState] = useState<CalendarEvent | null>(null);
 	const [editingOccurrence, setEditingOccurrence] = useState<EventOccurrence | null>(null);
 	// Closing the drawer also drops the occurrence it was opened on, so the next event starts clean.
-	function setEditing(event: EditableEvent | null): void {
+	function setEditing(event: CalendarEvent | null): void {
 		setEditingState(event);
 		if (event === null) setEditingOccurrence(null);
 	}
@@ -166,11 +169,8 @@ export function useCalendarPage(month: Date) {
 		return all.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 	}, [events, today]);
 
-	// For series, the agenda names the interval; the occurrence itself only carries a flag.
-	const recurrenceByEventId = useMemo(
-		() => new Map(events.map((event) => [event.id, event.recurrence])),
-		[events],
-	);
+	// The agenda names the interval of a series and who entered an event; the occurrence knows neither.
+	const eventsById = useMemo(() => new Map(events.map((event) => [event.id, event])), [events]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: today only invalidates the window
 	const upcomingChoreOccurrences = useMemo(() => {
@@ -277,6 +277,7 @@ export function useCalendarPage(month: Date) {
 		}
 		commit((current) => current.map((event) => (event.id === id ? res.data.event : event)));
 		setEditing(null);
+		toast.success(t('toast.changed'));
 	}
 
 	async function deleteEvent(id: string): Promise<void> {
@@ -326,7 +327,10 @@ export function useCalendarPage(month: Date) {
 				commit((current) => current.filter((event) => event.id !== id));
 			}
 			// Status 0 with `idempotency_key_unavailable` ends in eventSaveError's fallback text.
-			const message = render(eventSaveError(subject('changeSubject'), res));
+			const message = render(
+				(payload ? eventUpdateError : eventSaveError)(subject('changeSubject'), res),
+			);
+			if (payload && res.error === 'event_changed') conflictEventIdRef.current = id;
 			if (res.status === 409 || res.status === 404) reloadAfterConflict();
 			throw new Error(message);
 		}
@@ -349,7 +353,7 @@ export function useCalendarPage(month: Date) {
 		},
 		monthOccurrences,
 		upcomingOccurrences,
-		recurrenceByEventId,
+		eventsById,
 		upcomingChoreOccurrences,
 		monthChoreOccurrences,
 		createOpen,
@@ -357,7 +361,7 @@ export function useCalendarPage(month: Date) {
 		editing,
 		setEditing,
 		/** Opens an event on its own, with no occurrence left over from an earlier one. */
-		openEvent: (event: EditableEvent) => {
+		openEvent: (event: CalendarEvent) => {
 			setEditingOccurrence(null);
 			setEditingState(event);
 		},

@@ -36,24 +36,29 @@ test.describe('public calendar preview responsive', () => {
 				for (const width of [320, 360, 390]) {
 					await page.setViewportSize({ width, height: 812 });
 
-					const metrics = await example.locator('[data-slot="item"]').evaluate((row) => {
-						const content = row.querySelector<HTMLElement>('[data-slot="item-content"]');
-						if (!content) throw new Error('Preview row has no text content');
+					const rows = await example.locator('[data-slot="item"]').evaluateAll((items) =>
+						items.map((row) => {
+							const content = row.querySelector<HTMLElement>('[data-slot="item-content"]');
+							if (!content) throw new Error('Preview row has no text content');
 
-						return {
-							contentWidth: content.getBoundingClientRect().width,
-							rowWidth: row.getBoundingClientRect().width,
-							rowHeight: row.getBoundingClientRect().height,
-							rootFontSize: getComputedStyle(document.documentElement).fontSize,
-						};
-					});
+							return {
+								contentWidth: content.getBoundingClientRect().width,
+								rowWidth: row.getBoundingClientRect().width,
+								rowHeight: row.getBoundingClientRect().height,
+								rootFontSize: getComputedStyle(document.documentElement).fontSize,
+							};
+						}),
+					);
 
-					if (textScale === '200%') expect(metrics.rootFontSize).toBe('32px');
-					expect(
-						metrics.contentWidth,
-						`${width}px ${colorScheme} ${textScale}: preview text must not collapse between the icon and badge`,
-					).toBeGreaterThanOrEqual(metrics.rowWidth * 0.45);
-					expect(metrics.rowHeight).toBeLessThan(480);
+					expect(rows).toHaveLength(3);
+					for (const metrics of rows) {
+						if (textScale === '200%') expect(metrics.rootFontSize).toBe('32px');
+						expect(
+							metrics.contentWidth,
+							`${width}px ${colorScheme} ${textScale}: preview text must not collapse between the picture and the value`,
+						).toBeGreaterThanOrEqual(metrics.rowWidth * 0.45);
+						expect(metrics.rowHeight).toBeLessThan(480);
+					}
 				}
 			}
 		}
@@ -123,7 +128,7 @@ test.describe('marker mobile overflow', () => {
 						return { x, y, width, height, right, bottom };
 					}),
 				);
-				expect(navTargets).toHaveLength(4);
+				expect(navTargets).toHaveLength(5);
 				for (const target of navTargets) {
 					expect(target.x).toBeGreaterThanOrEqual(0);
 					expect(target.right).toBeLessThanOrEqual(width);
@@ -135,11 +140,10 @@ test.describe('marker mobile overflow', () => {
 				await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}`);
 				await dismissOnboarding(page);
 				await setTextScale(page);
-				const header = page.locator('[data-home-header]');
+				const settingsLink = page.getByRole('link', { name: 'Konto und WG-Einstellungen öffnen' });
+				await expect(settingsLink).toBeVisible();
+				const header = page.locator('header', { has: settingsLink });
 				await expect(header).toBeVisible();
-				await expect(
-					header.getByRole('link', { name: 'Konto und WG-Einstellungen öffnen' }),
-				).toBeVisible();
 				const headerBounds = await header.boundingBox();
 				const actionBounds = await header.locator('a').evaluateAll((links) =>
 					links.map((link) => {

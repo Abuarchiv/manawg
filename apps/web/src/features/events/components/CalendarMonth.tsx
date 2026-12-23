@@ -1,65 +1,135 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
 import {
 	buildDays,
 	type ChoreOccurrence,
+	type DayCell,
 	dayKey,
 	groupChoresByDay,
 	pickInitialFocusIndex,
 	sameDay,
 } from '@/features/events/calendar-grid';
-import { CALENDAR_ROW_CLASS } from '@/features/events/components/calendar-row';
-import {
-	type EventOccurrence,
-	eventOverlapsCalendarDay,
-	formatEventTimeOfDay,
-} from '@/features/events/events';
+import { calendarEntries } from '@/features/events/components/calendar-entries';
+import { EntryPicture, entryPhoto } from '@/features/events/components/EntryPicture';
+import { SELECTED_DAY } from '@/features/events/components/selected';
+import { useMonthSwipe } from '@/features/events/components/use-month-swipe';
+import { type EventOccurrence, eventOverlapsCalendarDay } from '@/features/events/events';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
-import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 
-interface CalendarMonthProps {
-	month: Date;
-	occurrences: EventOccurrence[];
-	onPrev: () => void;
-	onNext: () => void;
-	onSelectDay: (day: Date) => void;
-	onSelectOccurrence: (occurrence: EventOccurrence) => void;
-	selectedDay: Date | null;
-	/** Chore due dates in the visible grid; they get a dot like events. */
-	choreOccurrences: readonly ChoreOccurrence[];
-	wgBaseHref: string;
-	/** Events not loaded yet (or loading failed): the day list says so instead of the empty-day text. */
-	status?: 'loading' | 'error' | undefined;
+const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+const WEEK = 'grid grid-cols-7';
+const MAX_MARKS = 2;
+
+const weeksOf = (days: DayCell[]) =>
+	Array.from({ length: Math.ceil(days.length / 7) }, (_, index) =>
+		days.slice(index * 7, index * 7 + 7),
+	);
+
+/** Whether the event also runs on the day `days` away from this one. */
+const runsOn = (occurrence: EventOccurrence, date: Date, days: number) =>
+	eventOverlapsCalendarDay(
+		occurrence,
+		new Date(date.getFullYear(), date.getMonth(), date.getDate() + days),
+	);
+
+/**
+ * What the day holds: photos side by side, a dot for an event without one, then a number. An event
+ * over several days is a band through them and shows its photo once a week.
+ */
+function DayMarks({ day }: { day: DayCell }) {
+	const before = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, -1));
+	const after = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, 1));
+	const entries = calendarEntries(
+		day.occurrences.filter(
+			(occurrence) => day.date.getDay() === 1 || !runsOn(occurrence, day.date, -1),
+		),
+		day.chores,
+	).sort((a, b) => Number(!entryPhoto(a)) - Number(!entryPhoto(b)));
+	const shown = entries.length > MAX_MARKS ? 1 : entries.length;
+	return (
+		<span
+			aria-hidden
+			className="relative flex h-6 w-full items-center justify-center fill-mode-both motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:zoom-in-50"
+			// The pictures drop in day by day whenever a month opens.
+			style={{ animationDelay: `${day.date.getDate() * 10}ms` }}
+		>
+			{(before || after) && (
+				<span
+					className={cn(
+						'absolute h-1.5 bg-[#7cc2ff]',
+						// The border of the day's button is part of the way to the next one.
+						before ? '-left-[2px]' : 'left-1/2',
+						after ? '-right-[2px]' : 'right-1/2',
+						!before && 'rounded-l-full',
+						!after && 'rounded-r-full',
+					)}
+				/>
+			)}
+			{entries.slice(0, shown).map((entry) => (
+				<span key={entry.key} className="relative @max-[22rem]:not-first:-ml-1">
+					{entryPhoto(entry) ? (
+						<EntryPicture entry={entry} size={24} />
+					) : (
+						<span className="mx-0.5 block size-2 rounded-full bg-[#2272c9]" />
+					)}
+				</span>
+			))}
+			{entries.length > shown && (
+				<span className="relative pl-0.5 text-xs font-bold">+{entries.length - shown}</span>
+			)}
+		</span>
+	);
 }
 
-const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+/** The month before or after, beside the shown one while a finger moves it: only its numbers. */
+function NeighbourMonth({ month, className }: { month: Date; className: string }) {
+	return (
+		<div aria-hidden className={cn('absolute top-0 w-full', className)}>
+			{weeksOf(buildDays(month, [], new Map())).map((week) => (
+				<div key={week[0]?.date.toISOString()} className={WEEK}>
+					{week.map((day) => (
+						<span
+							key={day.date.toISOString()}
+							className={cn(
+								'min-h-13 border-2 border-transparent pt-1.5 text-center text-[length:min(1.125rem,8.5cqw)] font-semibold',
+								!day.inCurrentMonth && 'font-normal text-muted-foreground',
+							)}
+						>
+							{day.date.getDate()}
+						</span>
+					))}
+				</div>
+			))}
+		</div>
+	);
+}
 
 export function CalendarMonth({
 	month,
+	today,
 	occurrences,
-	onPrev,
-	onNext,
-	onSelectDay,
-	onSelectOccurrence,
-	selectedDay,
 	choreOccurrences,
-	wgBaseHref,
-	status,
-}: CalendarMonthProps) {
-	const t = useTranslations('events');
-	const render = useMessage();
+	selectedDay,
+	onStep,
+	onSelectDay,
+	loading,
+}: {
+	month: Date;
+	today: Date;
+	occurrences: EventOccurrence[];
+	/** Chore due dates in the visible grid; they get a picture like events. */
+	choreOccurrences: readonly ChoreOccurrence[];
+	selectedDay: Date | null;
+	onStep: (months: 1 | -1) => void;
+	onSelectDay: (day: Date) => void;
+	loading: boolean;
+}) {
+	const t = useTranslations('events.month');
 	const locale = useLocale() as Locale;
-	const monthFormat = dateTimeFormat(locale, { month: 'long', year: 'numeric' });
 	const fullDateFormat = dateTimeFormat(locale, {
 		weekday: 'long',
 		day: 'numeric',
@@ -70,29 +140,22 @@ export function CalendarMonth({
 		() => buildDays(month, occurrences, groupChoresByDay(choreOccurrences)),
 		[month, occurrences, choreOccurrences],
 	);
-	const monthLabel = monthFormat.format(month);
-	const todayValue = useTodayInputValue();
-	const today = useMemo(() => {
-		const [y, m, d] = todayValue.split('-').map(Number) as [number, number, number];
-		return new Date(y, m - 1, d);
-	}, [todayValue]);
+	const swipe = useMonthSwipe(onStep);
+
+	// Turned by a button, the new month slides in from its side; the first one just stands there.
+	const [shown, setShown] = useState<{ month: Date; from: 'left' | 'right' | null }>({
+		month,
+		from: null,
+	});
+	if (shown.month !== month) {
+		setShown({ month, from: swipe.arrived ? null : month > shown.month ? 'right' : 'left' });
+	}
 
 	const [focusedIndex, setFocusedIndex] = useState<number>(() =>
 		pickInitialFocusIndex(days, selectedDay, today, month),
 	);
 	const gridRef = useRef<HTMLTableElement>(null);
 	const shouldFocusRef = useRef(false);
-	const sectionRef = useRef<HTMLElement>(null);
-
-	// The day list sits below the grid; on small screens or at large font sizes
-	// it would otherwise end up behind navigation and FAB (scroll-mb in className keeps the gap).
-	useEffect(() => {
-		if (!selectedDay) return;
-		sectionRef.current?.scrollIntoView({
-			block: 'nearest',
-			behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-		});
-	}, [selectedDay]);
 
 	// Reset roving focus with the new month and restore it after keyboard navigation. Events that
 	// load for the month change `days` but not the dates, so they keep the focus where it is.
@@ -125,249 +188,143 @@ export function CalendarMonth({
 	);
 
 	const handleKeyDown = useCallback(
-		(event: KeyboardEvent<HTMLTableElement>): void => {
+		(event: KeyboardEvent<HTMLElement>): void => {
 			const target = event.target as HTMLElement;
 			if (!target.hasAttribute('data-day-cell')) return;
-			switch (event.key) {
-				case 'ArrowLeft':
-					event.preventDefault();
-					move(focusedIndex - 1);
-					break;
-				case 'ArrowRight':
-					event.preventDefault();
-					move(focusedIndex + 1);
-					break;
-				case 'ArrowUp':
-					event.preventDefault();
-					move(focusedIndex - 7);
-					break;
-				case 'ArrowDown':
-					event.preventDefault();
-					move(focusedIndex + 7);
-					break;
-				case 'Home':
-					event.preventDefault();
-					move(Math.floor(focusedIndex / 7) * 7);
-					break;
-				case 'End':
-					event.preventDefault();
-					move(Math.floor(focusedIndex / 7) * 7 + 6);
-					break;
-				case 'PageUp':
-					event.preventDefault();
-					shouldFocusRef.current = true;
-					onPrev();
-					break;
-				case 'PageDown':
-					event.preventDefault();
-					shouldFocusRef.current = true;
-					onNext();
-					break;
+			const weekStart = Math.floor(focusedIndex / 7) * 7;
+			const nextIndex: Record<string, number> = {
+				ArrowLeft: focusedIndex - 1,
+				ArrowRight: focusedIndex + 1,
+				ArrowUp: focusedIndex - 7,
+				ArrowDown: focusedIndex + 7,
+				Home: weekStart,
+				End: weekStart + 6,
+			};
+			const next = nextIndex[event.key];
+			if (next !== undefined) {
+				event.preventDefault();
+				move(next);
+			} else if (event.key === 'PageUp' || event.key === 'PageDown') {
+				event.preventDefault();
+				shouldFocusRef.current = true;
+				onStep(event.key === 'PageUp' ? -1 : 1);
 			}
 		},
-		[focusedIndex, move, onPrev, onNext],
+		[focusedIndex, move, onStep],
 	);
 
-	const handleGridClick = useCallback(
-		(e: React.MouseEvent<HTMLTableElement>) => {
-			const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-day-cell]');
-			if (!cell) return;
-			const iso = cell.dataset.dayDate;
-			if (!iso) return;
-			onSelectDay(new Date(iso));
-		},
-		[onSelectDay],
-	);
+	function handleGridClick(event: React.MouseEvent<HTMLElement>): void {
+		const iso = (event.target as HTMLElement).closest<HTMLElement>('[data-day-cell]')?.dataset
+			.dayDate;
+		if (!iso) return;
+		const day = new Date(iso);
+		// A day of the next or previous month turns the page, which replaces the tapped button.
+		if (day.getMonth() !== month.getMonth()) shouldFocusRef.current = true;
+		onSelectDay(day);
+	}
 
-	const selectedOccurrences = selectedDay
-		? occurrences.filter((occurrence) => eventOverlapsCalendarDay(occurrence, selectedDay))
-		: [];
-	const selectedChores = selectedDay
-		? (days.find((d) => sameDay(d.date, selectedDay))?.chores ?? [])
-		: [];
-	const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, index) =>
-		days.slice(index * 7, index * 7 + 7),
-	);
+	const monthAway = (months: number) => new Date(month.getFullYear(), month.getMonth() + months, 1);
 
 	return (
-		<Card className="-mx-4 rounded-none border-x-0">
-			<CardHeader className="px-[clamp(8px,4%,24px)]">
-				<div className="flex items-center justify-between gap-2">
-					<Button
-						variant="ghost"
-						size="icon"
-						className="shrink-0"
-						onClick={onPrev}
-						aria-label={t('month.previous')}
+		// Wider than the page column, and with a fixed edge: seven 44 px targets fit next to each other
+		// at 320 px, whatever the text size.
+		<div className="@container -mx-4 touch-pan-y overflow-x-clip px-[4px]" {...swipe.handlers}>
+			{/* Stands still while the months move below it; the table names its columns itself. */}
+			<div aria-hidden className={WEEK}>
+				{WEEKDAY_KEYS.map((key) => (
+					<span
+						key={key}
+						className="py-1.5 text-center text-[min(0.75rem,6vw)] font-medium text-muted-foreground"
 					>
-						<ChevronLeft aria-hidden />
-					</Button>
-					<CardTitle className="min-w-0 text-center" aria-live="polite" aria-atomic="true">
-						{monthLabel}
-					</CardTitle>
-					<Button
-						variant="ghost"
-						size="icon"
-						className="shrink-0"
-						onClick={onNext}
-						aria-label={t('month.next')}
-					>
-						<ChevronRight aria-hidden />
-					</Button>
-				</div>
-			</CardHeader>
-			<CardContent className="flex flex-col gap-4 px-[4px]">
+						{t(`weekdays.${key}`)}
+					</span>
+				))}
+			</div>
+			<div ref={swipe.pageRef} className="relative">
+				{swipe.moving && (
+					<>
+						<NeighbourMonth month={monthAway(-1)} className="right-full" />
+						<NeighbourMonth month={monthAway(1)} className="left-full" />
+					</>
+				)}
 				<table
+					key={dayKey(month)}
 					ref={gridRef}
-					aria-busy={status === 'loading' || undefined}
+					aria-busy={loading || undefined}
 					// biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: Calendar uses the existing roving-tabindex grid controller.
 					role="grid"
-					aria-label={t('month.gridLabel', { month: monthLabel })}
-					className="w-full table-fixed border-separate border-spacing-0"
+					aria-label={t('gridLabel', {
+						month: dateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(month),
+					})}
+					className={cn(
+						'w-full table-fixed border-separate border-spacing-0',
+						shown.from &&
+							'motion-safe:animate-in motion-safe:duration-200 motion-safe:ease-out motion-safe:fade-in-0',
+						shown.from === 'right' && 'motion-safe:slide-in-from-right-24',
+						shown.from === 'left' && 'motion-safe:slide-in-from-left-24',
+					)}
 					onKeyDown={handleKeyDown}
 					onClick={handleGridClick}
 				>
 					<thead>
 						<tr>
 							{WEEKDAY_KEYS.map((key) => (
-								<th
-									key={key}
-									scope="col"
-									className="py-2 text-center text-xs font-normal text-muted-foreground"
-								>
-									{t(`month.weekdays.${key}`)}
+								<th key={key} scope="col" className="p-0">
+									<span className="sr-only">{t(`weekdays.${key}`)}</span>
 								</th>
 							))}
 						</tr>
 					</thead>
 					<tbody>
-						{weeks.map((week, weekIndex) => (
-							<tr key={week[0]?.date.toISOString()}>
-								{week.map((day, dayIndex) => {
-									const isToday = sameDay(day.date, today);
-									const isSelected = selectedDay !== null && sameDay(day.date, selectedDay);
-									return (
-										<td
-											key={day.date.toISOString()}
-											// biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: Grid cells are required for selection semantics; the child button handles keyboard interaction.
-											role="gridcell"
-											aria-selected={isSelected}
-											tabIndex={-1}
-											className="p-0 align-middle"
-										>
-											<Button
-												type="button"
-												variant="ghost"
-												data-day-cell
-												data-day-date={day.date.toISOString()}
-												tabIndex={weekIndex * 7 + dayIndex === focusedIndex ? 0 : -1}
-												aria-label={t('month.dayLabel', {
-													date: fullDateFormat.format(day.date),
-													events: day.occurrences.length,
-													hasChores: day.chores.length ? 'yes' : 'no',
-												})}
-												aria-current={isToday ? 'date' : undefined}
-												className={cn(
-													'relative min-h-11 w-full px-0 hover:bg-transparent active:bg-transparent dark:hover:bg-transparent',
-													!day.inCurrentMonth && 'opacity-60',
-												)}
+						{weeksOf(days).map((week, weekIndex) => {
+							// A week without entries only needs its numbers.
+							const marked = week.some((day) => day.occurrences.length + day.chores.length > 0);
+							return (
+								<tr key={week[0]?.date.toISOString()}>
+									{week.map((day, dayIndex) => {
+										const isToday = sameDay(day.date, today);
+										const isSelected = selectedDay !== null && sameDay(day.date, selectedDay);
+										return (
+											<td
+												key={day.date.toISOString()}
+												// biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: Grid cells are required for selection semantics; the child button handles keyboard interaction.
+												role="gridcell"
+												aria-selected={isSelected}
+												tabIndex={-1}
+												className="p-0"
 											>
-												<span
+												<button
+													type="button"
+													data-day-cell
+													data-day-date={day.date.toISOString()}
+													tabIndex={weekIndex * 7 + dayIndex === focusedIndex ? 0 : -1}
+													aria-label={t('dayLabel', {
+														date: fullDateFormat.format(day.date),
+														events: day.occurrences.length,
+														hasChores: day.chores.length ? 'yes' : 'no',
+													})}
+													aria-current={isToday ? 'date' : undefined}
 													className={cn(
-														'grid aspect-square w-[min(2rem,100%)] place-items-center rounded-full',
-														isSelected
-															? 'bg-primary text-primary-foreground'
-															: isToday
-																? 'border border-muted-foreground font-semibold'
-																: 'group-active/button:bg-muted',
+														'flex w-full flex-col items-center rounded-xl border-2 border-transparent forced-colors:border-[Canvas] text-[length:min(1.125rem,8.5cqw)] leading-7 font-semibold outline-none select-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-[scale] motion-safe:duration-150 motion-safe:active:scale-90',
+														marked ? 'min-h-15 pt-0.5' : 'min-h-11 justify-center',
+														!day.inCurrentMonth && 'font-normal text-muted-foreground',
+														isSelected && ['font-bold', SELECTED_DAY],
+														// Chosen or not: the outline is what tells today from the other days.
+														isToday && 'border-foreground forced-colors:border-[CanvasText]',
 													)}
 												>
 													{day.date.getDate()}
-												</span>
-												{(day.occurrences.length > 0 || day.chores.length > 0) && (
-													<span
-														aria-hidden
-														className="absolute bottom-0.5 size-1 rounded-full bg-current"
-													/>
-												)}
-											</Button>
-										</td>
-									);
-								})}
-							</tr>
-						))}
+													{marked && <DayMarks day={day} />}
+												</button>
+											</td>
+										);
+									})}
+								</tr>
+							);
+						})}
 					</tbody>
 				</table>
-				{selectedDay && (
-					<section
-						ref={sectionRef}
-						aria-label={t('month.dayListLabel')}
-						className="flex scroll-mb-[calc(var(--app-nav-height,5rem)+4.5rem)] flex-col gap-2 px-4"
-					>
-						<div className="flex flex-wrap items-center gap-2">
-							<h3 className="text-sm font-medium">{fullDateFormat.format(selectedDay)}</h3>
-							{selectedOccurrences.length + selectedChores.length > 0 && (
-								<Badge variant="secondary">
-									{t('month.entries', {
-										count: selectedOccurrences.length + selectedChores.length,
-									})}
-								</Badge>
-							)}
-						</div>
-						{selectedOccurrences.length === 0 && selectedChores.length === 0 ? (
-							status === 'loading' ? (
-								<output aria-live="polite" className="text-sm text-muted-foreground">
-									{t('month.loading')}
-								</output>
-							) : status === 'error' ? (
-								<p className="text-sm text-muted-foreground">{t('month.loadFailed')}</p>
-							) : (
-								<p className="text-sm text-muted-foreground">{t('month.noEvents')}</p>
-							)
-						) : (
-							<ul className="flex flex-col divide-y divide-border/60">
-								{selectedOccurrences.map((occurrence) => (
-									<li key={`${occurrence.eventId}-${occurrence.occurrenceIndex}`}>
-										<button
-											type="button"
-											onClick={() => onSelectOccurrence(occurrence)}
-											className={CALENDAR_ROW_CLASS}
-										>
-											<span className="flex min-w-0 flex-1 flex-col">
-												<span className="text-body font-medium break-words">
-													{occurrence.title}
-												</span>
-												<span className="text-meta break-words text-muted-foreground">
-													{render(formatEventTimeOfDay(occurrence, locale))}
-													{occurrence.location && ` · ${occurrence.location}`}
-												</span>
-											</span>
-											<ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-										</button>
-									</li>
-								))}
-								{selectedChores.map((chore) => (
-									<li key={`chore-${chore.choreId}-${chore.startsAt}`}>
-										<Link
-											href={`${wgBaseHref}/chores?highlight=${encodeURIComponent(chore.choreId)}`}
-											className={CALENDAR_ROW_CLASS}
-										>
-											<span className="flex min-w-0 flex-1 flex-col">
-												<span className="text-body font-medium break-words">{chore.title}</span>
-												<span className="inline-flex items-center gap-1 text-meta text-muted-foreground">
-													<Sparkles className="size-4 shrink-0" aria-hidden />
-													{t('agenda.choreBadge')}
-												</span>
-											</span>
-											<ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-										</Link>
-									</li>
-								))}
-							</ul>
-						)}
-					</section>
-				)}
-			</CardContent>
-		</Card>
+			</div>
+		</div>
 	);
 }

@@ -56,7 +56,7 @@ test.describe('calendar agenda window', () => {
 
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 			await dismissOnboarding(page);
-			await page.getByRole('tab', { name: 'Monat' }).click();
+			await page.getByRole('button', { name: 'Monat', exact: true }).click();
 			const today = page.locator('[data-day-cell][aria-current="date"]');
 			await expect(today).toHaveAttribute('aria-label', /14\. Oktober/);
 

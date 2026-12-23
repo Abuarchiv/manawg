@@ -64,9 +64,8 @@ test.describe('single occurrence of a series', () => {
 		const bodies: unknown[] = [];
 		await openFirstOccurrence(page, bodies);
 
-		await page.getByRole('button', { name: /^Nur / }).first().click();
-		await expect(page.locator('#event-edit-recurrence')).toHaveCount(0);
-		await page.getByRole('button', { name: 'Nur diesen Termin löschen' }).click();
+		await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
+		await page.getByRole('menuitem', { name: 'Nur diesen Termin löschen' }).click();
 		await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
 
 		await expect.poll(() => bodies.length).toBe(1);
@@ -77,8 +76,8 @@ test.describe('single occurrence of a series', () => {
 		const bodies: unknown[] = [];
 		await openFirstOccurrence(page, bodies);
 
-		await page.getByRole('button', { name: /^Nur / }).first().click();
-		await page.getByLabel('Titel').fill('Plenum (verlegt)');
+		await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
+		await page.getByLabel('Titel', { exact: true }).fill('Plenum (verlegt)');
 		await page.getByRole('button', { name: 'Speichern', exact: true }).click();
 
 		await expect.poll(() => bodies.length).toBe(1);
@@ -91,16 +90,26 @@ test.describe('single occurrence of a series', () => {
 		);
 	});
 
-	test('the whole series stays the default scope', async ({ page }) => {
+	test('the opened date is the default scope and the series is named as such', async ({ page }) => {
 		const bodies: unknown[] = [];
 		await openFirstOccurrence(page, bodies);
 
-		await expect(page.getByRole('button', { name: 'Ganze Serie' })).toHaveAttribute(
+		await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
+		await expect(page.getByRole('menuitem', { name: 'Ganze Serie löschen' })).toBeVisible();
+		await expect(page.getByRole('menuitem', { name: 'Termin löschen', exact: true })).toHaveCount(
+			0,
+		);
+		await page.keyboard.press('Escape');
+
+		await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
+		const recurrence = page.locator('#event-edit-recurrence');
+		await expect(page.getByRole('button', { name: /^Nur / })).toHaveAttribute(
 			'aria-pressed',
 			'true',
 		);
-		await expect(page.locator('#event-edit-recurrence')).toHaveValue('WEEKLY');
-		await expect(page.getByRole('button', { name: 'Termin löschen' })).toBeVisible();
+		await expect(recurrence).toHaveCount(0);
+		await page.getByRole('button', { name: 'Ganze Serie', exact: true }).click();
+		await expect(recurrence).toHaveValue('WEEKLY');
 	});
 });
 
@@ -114,7 +123,7 @@ const emptyCalendar = async (page: import('@playwright/test').Page) => {
 	);
 	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 	await dismissOnboarding(page);
-	await expect(page.getByRole('tab', { name: 'Agenda' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Monat', exact: true })).toBeVisible();
 };
 
 test.describe('device time zone notice outside Berlin', () => {

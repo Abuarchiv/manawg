@@ -1,5 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { FORCED_SELECTED } from '@/features/events/components/selected';
+import { cn } from '@/shared/lib/cn';
 
 export type EventScope = 'series' | 'occurrence';
 
@@ -16,28 +18,34 @@ export function EventScopeSwitch({
 	onChange: (scope: EventScope) => void;
 }) {
 	const t = useTranslations('events.edit');
+	const choices = [
+		['occurrence', t('scopeOccurrence', { date: dateLabel })],
+		['series', t('scopeSeries')],
+	] as const;
 	return (
-		<fieldset className="flex flex-col gap-2" disabled={disabled}>
-			<legend className="mb-1 text-sm font-medium">{t('scopeLegend')}</legend>
-			<div className="flex flex-wrap gap-2">
-				<Button
-					type="button"
-					variant={scope === 'series' ? 'default' : 'outline'}
-					aria-pressed={scope === 'series'}
-					className="min-h-11 flex-1"
-					onClick={() => onChange('series')}
-				>
-					{t('scopeSeries')}
-				</Button>
-				<Button
-					type="button"
-					variant={scope === 'occurrence' ? 'default' : 'outline'}
-					aria-pressed={scope === 'occurrence'}
-					className="min-h-11 flex-1"
-					onClick={() => onChange('occurrence')}
-				>
-					{t('scopeOccurrence', { date: dateLabel })}
-				</Button>
+		<fieldset disabled={disabled} className="mb-5 min-w-0">
+			<legend className="mb-2 text-meta text-muted-foreground">{t('scopeLegend')}</legend>
+			<div className="flex flex-wrap gap-1 rounded-3xl bg-secondary p-1">
+				{choices.map(([value, label]) => (
+					<Button
+						key={value}
+						type="button"
+						variant="ghost"
+						aria-pressed={scope === value}
+						className={cn(
+							'min-w-fit flex-1',
+							scope === value
+								? [
+										'bg-background shadow-(--segment-shadow) hover:bg-background dark:bg-foreground/15',
+										FORCED_SELECTED,
+									]
+								: 'text-muted-foreground',
+						)}
+						onClick={() => onChange(value)}
+					>
+						{label}
+					</Button>
+				))}
 			</div>
 		</fieldset>
 	);

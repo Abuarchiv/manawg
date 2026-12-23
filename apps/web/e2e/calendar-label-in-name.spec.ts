@@ -19,7 +19,7 @@ const CHORE_LINK = 'main a[href*="highlight=label-chore"]';
 test.describe('calendar label in name', () => {
 	skipUnlessFixtures();
 
-	for (const [language, rota, monthTab, nextMonth] of [
+	for (const [language, rota, monthView, nextMonth] of [
 		['de', 'Putzplan', 'Monat', 'Nächster Monat'],
 		['en', 'cleaning rota', 'Month', 'Next month'],
 	] as const) {
@@ -82,7 +82,7 @@ test.describe('calendar label in name', () => {
 			await expect(page.locator(CHORE_LINK)).toBeVisible();
 			await expectVisibleTextInName();
 
-			await page.getByRole('tab', { name: monthTab }).click();
+			await page.getByRole('button', { name: monthView, exact: true }).click();
 			await showMonthOf(page, startsAt, nextMonth);
 			await page.locator(`[data-day-cell][aria-label$=", ${rota}"]`).click();
 			await expect(page.locator(CHORE_LINK)).toBeVisible();

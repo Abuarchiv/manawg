@@ -1,4 +1,4 @@
-// Calendar: deleting an event from the edit drawer leaves keyboard focus inside the page.
+// Calendar: deleting an event from its sheet leaves keyboard focus inside the page.
 // Why: the agenda row is gone, so without a target focus would drop to <body> (WCAG 2.4.3).
 
 import { expect, type Page, test } from '@playwright/test';
@@ -50,7 +50,7 @@ const focusIsInsideMain = (page: Page) =>
 		() => document.activeElement !== document.body && !!document.activeElement?.closest('main'),
 	);
 
-test.describe('calendar focus after closing the edit drawer', () => {
+test.describe('calendar focus after closing the event sheet', () => {
 	skipUnlessFixtures();
 
 	for (const viewport of [
@@ -64,7 +64,9 @@ test.describe('calendar focus after closing the edit drawer', () => {
 			const row = page.getByRole('button', { name: 'Plenum' }).first();
 			await row.focus();
 			await page.keyboard.press('Enter');
-			await page.getByRole('button', { name: 'Termin löschen' }).focus();
+			await page.getByRole('button', { name: 'Weitere Aktionen' }).focus();
+			await page.keyboard.press('Enter');
+			await page.getByRole('menuitem', { name: 'Termin löschen' }).focus();
 			await page.keyboard.press('Enter');
 			await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).focus();
 			await page.keyboard.press('Enter');
@@ -74,13 +76,13 @@ test.describe('calendar focus after closing the edit drawer', () => {
 		});
 	}
 
-	test('closing the drawer with Escape returns focus to the event row', async ({ page }) => {
+	test('closing the sheet with Escape returns focus to the event row', async ({ page }) => {
 		await openAgenda(page);
 
 		const row = page.getByRole('button', { name: 'Plenum' }).first();
 		await row.focus();
 		await page.keyboard.press('Enter');
-		await expect(page.getByRole('button', { name: 'Termin löschen' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Termin', exact: true })).toBeVisible();
 		await page.keyboard.press('Escape');
 
 		await expect(row).toBeFocused();
