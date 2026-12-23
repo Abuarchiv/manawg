@@ -626,7 +626,7 @@ html:has(.story input:focus),
 body:has(.story input:focus) {
 	background: var(--story-ground);
 }
-body:has(.story input:focus) [data-app-shell] {
+body:has(.story input:focus) [data-app-frame] {
 	visibility: hidden;
 }
 
