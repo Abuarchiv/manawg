@@ -15,7 +15,11 @@ export function SectionHead({
 }) {
 	return (
 		<div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
-			<h2 id={id} tabIndex={-1} className="min-w-0 outline-none">
+			<h2
+				id={id}
+				tabIndex={-1}
+				className="min-w-0 hyphens-auto outline-none [overflow-wrap:anywhere] [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:11_5_4]"
+			>
 				{children}
 			</h2>
 			{href && action && (

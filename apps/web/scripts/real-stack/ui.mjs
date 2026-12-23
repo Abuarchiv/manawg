@@ -165,6 +165,7 @@ await step(A, 'supply-add', async (p) => {
 });
 await step(B, 'supply-plus', async (p) => {
 	await p.goto(`${wgPath}/supplies`);
+	await p.locator('[data-inventory-item]', { hasText: 'Klopapier' }).click();
 	await p.getByRole('button', { name: 'Klopapier um eins erhöhen' }).click();
 	await wait(800);
 });
@@ -302,12 +303,14 @@ await step(A, 'settings', async (p) => {
 });
 await step(B, 'rename', async (p) => {
 	await p.goto(`${wgPath}/settings`);
+	await p.getByRole('button', { name: /Namen ändern$/ }).click();
 	await p.getByLabel('Dein Name', { exact: true }).fill('Benjamin');
 	await p.getByRole('button', { name: 'Speichern', exact: true }).first().click();
 	await p.getByText('Name gespeichert.').waitFor();
 });
 await step(A, 'wg-name', async (p) => {
 	await p.goto(`${wgPath}/settings`);
+	await p.getByRole('button', { name: /WG umbenennen$/ }).click();
 	await p.getByLabel('Name eurer WG').fill('Echte WG 2');
 	await p.getByLabel('Name eurer WG').press('Enter');
 	await p.getByText('WG-Name gespeichert.').waitFor();

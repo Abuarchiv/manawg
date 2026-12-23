@@ -55,7 +55,7 @@ export function OfflineQueueItem({
 	const lastError = item.lastErrorMessage ? message(item.lastErrorMessage) : item.lastError;
 	const rowBusy = syncing || checkingServer;
 	return (
-		<Item variant="outline" className="items-start">
+		<Item className="items-start rounded-3xl bg-secondary p-4">
 			<ItemContent className="min-w-0">
 				<ItemTitle>
 					<span className="min-w-0 flex-1 truncate">{message(summary.title)}</span>
@@ -133,8 +133,9 @@ export function OfflineQueueItem({
 					)}
 					<Button
 						type="button"
-						variant="destructive"
+						variant="ghost"
 						size="sm"
+						className="text-destructive-text"
 						aria-label={t('discardLabel', { action: actionLabel })}
 						onClick={onRemove}
 						disabled={rowBusy}

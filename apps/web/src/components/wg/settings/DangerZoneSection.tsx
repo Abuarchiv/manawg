@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -19,9 +19,9 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { MemberDeactivateDialog } from '@/components/wg/MemberDeactivateDialog';
+import { MemberDeactivateDialog, type OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountDeleteSection } from '@/components/wg/settings/AccountDeleteSection';
-import { Section } from '@/components/wg/settings/Section';
+import { Group, Row, RowButton } from '@/components/wg/settings/rows';
 import { deleteWgErrorMessage, subjectError } from '@/components/wg/settings/settings-errors';
 import type { Member, WgSummary } from '@/components/wg/WgContextProvider';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -34,10 +34,11 @@ interface DangerZoneSectionProps {
 	wg: WgSummary;
 	members: Member[];
 	identity: SessionMember;
+	debts: readonly OpenDebt[] | null | undefined;
 }
 
-/** Leave WG and delete WG. */
-export function DangerZoneSection({ wg, members, identity }: DangerZoneSectionProps) {
+/** Quiet end of the settings: leave the WG, delete it, delete the account. */
+export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSectionProps) {
 	const t = useTranslations('settings.dangerZone');
 	const actions = useTranslations('settings.actions');
 	const m = useMessage();
@@ -60,7 +61,7 @@ export function DangerZoneSection({ wg, members, identity }: DangerZoneSectionPr
 			deleteAbortRef.current?.abort();
 		};
 	}, []);
-	const activeMemberCount = members.filter((m) => m.active).length;
+	const lastMember = members.filter((m) => m.active).length <= 1;
 
 	function leaveWg(outcome: 'left' | 'deleted' = 'left'): void {
 		if (!mounted.current || accountRef.current !== getLocalAccount()) return;
@@ -69,7 +70,7 @@ export function DangerZoneSection({ wg, members, identity }: DangerZoneSectionPr
 	}
 
 	function openLeaveConfirm(): void {
-		if (isAdmin || activeMemberCount <= 1) return;
+		if (isAdmin || lastMember) return;
 		accountRef.current = getLocalAccount();
 		setLeaving(true);
 		setDeleteStage('idle');
@@ -130,53 +131,33 @@ export function DangerZoneSection({ wg, members, identity }: DangerZoneSectionPr
 
 	return (
 		<>
-			<div className="mt-3 grid gap-3 border-t pt-3">
-				<h2 className="text-destructive text-xs font-medium">{t('title')}</h2>
-
-				{isAdmin ? (
-					<p className="text-muted-foreground text-xs">
-						{activeMemberCount <= 1 ? t('adminLastMember') : t('adminHandover')}
-					</p>
-				) : (
-					<Section title={t('leaveTitle')} hint={t('leaveHint')}>
-						<div className="grid gap-3 p-3">
-							{activeMemberCount <= 1 ? (
-								<p className="text-muted-foreground text-xs">{t('leaveLastMember')}</p>
-							) : (
-								<Button
-									type="button"
-									variant="destructive"
-									onClick={openLeaveConfirm}
-									className="w-full"
-								>
-									<LogOut aria-hidden />
-									{t('leaveTitle')}
-								</Button>
-							)}
-						</div>
-					</Section>
-				)}
-
-				<Section
-					title={t('deleteTitle')}
-					hint={isAdmin ? t('deleteHintAdmin') : t('adminOnlyDelete')}
-				>
-					<div className="p-3">
-						<Button
-							type="button"
-							variant="destructive"
+			<Group title={t('title')}>
+				<div>
+					{isAdmin || lastMember ? (
+						<Row
+							className="text-muted-foreground"
+							label={t('leaveTitle')}
+							detail={
+								isAdmin ? t(lastMember ? 'adminLastMember' : 'adminHandover') : t('leaveLastMember')
+							}
+						/>
+					) : (
+						<RowButton
+							onClick={openLeaveConfirm}
+							label={<span className="text-destructive-text">{t('leaveTitle')}</span>}
+							detail={t('leaveHint')}
+						/>
+					)}
+					{isAdmin && (
+						<RowButton
 							onClick={openDeleteConfirm}
-							disabled={!isAdmin}
-							className="w-full"
-						>
-							<Trash2 aria-hidden />
-							{t('deleteTrigger')}
-						</Button>
-					</div>
-				</Section>
-
-				<AccountDeleteSection />
-			</div>
+							label={<span className="text-destructive-text">{t('deleteTrigger')}</span>}
+							detail={t('deleteHintAdmin')}
+						/>
+					)}
+					<AccountDeleteSection row />
+				</div>
+			</Group>
 
 			<AlertDialog
 				open={deleteStage !== 'idle'}
@@ -204,10 +185,12 @@ export function DangerZoneSection({ wg, members, identity }: DangerZoneSectionPr
 							id="delete-wg-confirm"
 							type="text"
 							value={confirmText}
-							onChange={(e) => setConfirmText(e.target.value.toUpperCase())}
-							placeholder={t('dialog.codePlaceholder')}
-							disabled={deleteStage === 'pending'}
-							className="text-center font-mono text-base tracking-[0.18em] placeholder:font-sans placeholder:tracking-normal"
+							onChange={(e) => {
+								setConfirmText(e.target.value.toUpperCase());
+								setDeleteError(null);
+							}}
+							readOnly={deleteStage === 'pending'}
+							className="text-center font-mono text-base tracking-[0.18em]"
 							autoComplete="off"
 						/>
 					</Field>
@@ -228,7 +211,7 @@ export function DangerZoneSection({ wg, members, identity }: DangerZoneSectionPr
 							}}
 							disabled={deleteStage === 'pending' || confirmText !== wg.shareCode}
 						>
-							{deleteStage === 'pending' ? <Spinner aria-hidden /> : <Trash2 aria-hidden />}
+							{deleteStage === 'pending' && <Spinner aria-hidden />}
 							{t('dialog.confirm')}
 						</Button>
 					</AlertDialogFooter>
@@ -240,6 +223,7 @@ export function DangerZoneSection({ wg, members, identity }: DangerZoneSectionPr
 					encodedShareCode={encodedShareCode}
 					member={{ id: identity.memberId, name: identity.name }}
 					selfLeave
+					debts={debts}
 					viewerMemberId={identity.memberId}
 					onClose={() => setLeaving(false)}
 					onDeactivated={() => leaveWg()}

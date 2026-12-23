@@ -49,11 +49,11 @@ test.describe('settings notifications responsive', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
 		await expect(page.getByRole('tablist')).toBeVisible({ timeout: 60_000 });
 
-		const card = page.locator('#notification-settings > .overflow-hidden');
+		const card = page.locator('#notification-settings');
 		const startHour = page.getByRole('combobox', { name: 'Ruhezeit von' });
 		const endHour = page.getByRole('combobox', { name: 'Ruhezeit bis' });
 		const chatLevel = page.getByRole('combobox', { name: 'Chat', exact: true });
-		const choreLead = page.getByRole('combobox', { name: 'Putzplan-Erinnerung', exact: true });
+		const choreLead = page.getByRole('combobox', { name: 'Putzplan, Erinnern', exact: true });
 		const quietSwitch = page
 			.locator('#notification-settings')
 			.getByRole('switch', { name: 'Ruhezeit', exact: true });
@@ -66,6 +66,7 @@ test.describe('settings notifications responsive', () => {
 		const overflows: string[] = [];
 		for (const width of [320, 360, 390]) {
 			await page.setViewportSize({ width, height: 720 });
+			await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width);
 			for (const fontSize of ['16px', '32px']) {
 				for (const dark of [false, true]) {
 					await page.evaluate(
@@ -109,18 +110,19 @@ test.describe('settings notifications responsive', () => {
 							`${width}px / ${fontSize} / ${dark ? 'dark' : 'light'}: page scrolls horizontally`,
 						);
 					}
-					for (const [name, field] of [
-						['Chat-Stufe', chatLevel],
-						['Putzplan-Erinnerung', choreLead],
+					for (const [name, label] of [
+						['Chat-Stufe', card.getByText('Chat', { exact: true })],
+						['Putzplan-Erinnerung', card.getByText('Putzplan', { exact: true })],
 					] as const) {
-						// The row label sits above the select and must keep a readable width.
-						const labelWidth = await field
-							.locator('xpath=ancestor::*[@data-slot="field"][1]//*[@data-slot="field-content"]')
-							.first()
-							.evaluate((element) => element.getBoundingClientRect().width);
-						if (labelWidth < 100) {
+						// The label stands above the choice, on one line and never cut.
+						const lines = await label.evaluate((element) => {
+							const range = document.createRange();
+							range.selectNodeContents(element);
+							return range.getClientRects().length;
+						});
+						if (lines !== 1) {
 							overflows.push(
-								`${width}px / ${fontSize} / ${dark ? 'dark' : 'light'}: ${name} label is ${labelWidth.toFixed(0)}px wide`,
+								`${width}px / ${fontSize} / ${dark ? 'dark' : 'light'}: ${name} label breaks into ${lines} lines`,
 							);
 						}
 					}
@@ -128,8 +130,7 @@ test.describe('settings notifications responsive', () => {
 						const selectHeight = await hour.evaluate(
 							(element) => element.getBoundingClientRect().height,
 						);
-						if (fontSize === '16px') expect(selectHeight).toBe(44);
-						else expect(selectHeight).toBeGreaterThanOrEqual(44);
+						expect(selectHeight).toBeGreaterThanOrEqual(44);
 					}
 				}
 			}
@@ -148,7 +149,7 @@ test.describe('settings notifications responsive', () => {
 		await expect(endHour).toHaveValue('8');
 	});
 
-	test('the Web Push switch re-reads the browser permission when the user returns to the page', async ({
+	test('the push switch re-reads the browser permission when the user returns to the page', async ({
 		page,
 	}) => {
 		test.setTimeout(120_000);
@@ -189,7 +190,7 @@ test.describe('settings notifications responsive', () => {
 
 		const pushSwitch = page
 			.locator('#notification-settings')
-			.getByRole('switch', { name: 'Web Push', exact: true });
+			.getByRole('switch', { name: 'Push auf diesem Gerät', exact: true });
 		const blockedHint = page.getByText('Benachrichtigungen sind im Browser blockiert.');
 		await expect(pushSwitch).toBeDisabled({ timeout: 30_000 });
 		await expect(blockedHint).toBeVisible();
@@ -202,7 +203,7 @@ test.describe('settings notifications responsive', () => {
 		await expect(blockedHint).toBeHidden();
 	});
 
-	test('the Web Push switch is disabled and explains why when the browser has no push', async ({
+	test('the push switch is disabled and explains why when the browser has no push', async ({
 		page,
 	}) => {
 		test.setTimeout(120_000);
@@ -241,7 +242,7 @@ test.describe('settings notifications responsive', () => {
 
 		const pushSwitch = page
 			.locator('#notification-settings')
-			.getByRole('switch', { name: 'Web Push', exact: true });
+			.getByRole('switch', { name: 'Push auf diesem Gerät', exact: true });
 		await expect(pushSwitch).toBeDisabled({ timeout: 30_000 });
 		await expect(pushSwitch).toHaveAttribute('aria-describedby', 'notification-push-hint');
 		await expect(page.locator('#notification-push-hint')).toContainText(
@@ -268,8 +269,10 @@ test.describe('settings offline queue responsive', () => {
 		await page.setViewportSize({ width: 320, height: 844 });
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#data`);
+		await expect(page.getByRole('heading', { name: 'Datenexport' })).toBeVisible();
 		const section = page.getByRole('region', { name: 'Offline-Warteschlange' });
-		await expect(section).toBeVisible();
+		// Nothing is waiting, so there is nothing to read about.
+		await expect(section).toHaveCount(0);
 		const warning =
 			'Server prüfen: Die erste Version kann bereits gespeichert sein. Die Bearbeitung wurde nicht gesendet. Vergleiche den WG-Eintrag und verwirf diese Aktion erst danach; lege benötigte Änderungen neu an.';
 		await page.evaluate(
@@ -320,7 +323,7 @@ test.describe('settings offline queue responsive', () => {
 				await page.emulateMedia({ colorScheme });
 				await setupMember(page);
 				await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#data`);
-				await expect(page.getByRole('heading', { name: 'Offline-Warteschlange' })).toBeVisible({
+				await expect(page.getByRole('heading', { name: 'Datenexport' })).toBeVisible({
 					timeout: 30_000,
 				});
 				const html = page.locator('html');
@@ -379,40 +382,41 @@ test.describe('settings theme responsive', () => {
 	}) => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
-		const themes = page.getByRole('group', { name: 'Darstellung' });
+		const themes = page.getByRole('radiogroup', { name: 'Darstellung' });
 		const languages = page.getByRole('group', { name: 'Sprache' });
-		await expect(themes.getByRole('button', { name: 'System', exact: true })).toBeVisible();
+		await expect(themes.getByRole('radio', { name: 'System', exact: true })).toBeVisible();
 		await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
 		expect(
 			await page.locator('html').evaluate((element) => getComputedStyle(element).fontSize),
 		).toBe('32px');
+		// The strip stays one line and scrolls: every tab has to come fully into view.
 		for (const tab of await page.getByRole('tab').all()) {
+			await tab.scrollIntoViewIfNeeded();
 			const box = await tab.boundingBox();
 			expect(box?.x).toBeGreaterThanOrEqual(0);
 			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
 		}
 
 		for (const choice of [
-			...(await themes.getByRole('button').all()),
+			...(await themes.getByRole('radio').all()),
 			...(await languages.getByRole('button').all()),
 		]) {
-			const name = await choice.textContent();
 			await expect(choice).toBeVisible();
 			const box = await choice.boundingBox();
-			if (!box) throw new Error(`${name} has no layout box`);
+			if (!box) throw new Error(`${choice} has no layout box`);
 			expect(box.x).toBeGreaterThanOrEqual(0);
 			expect(box.x + box.width).toBeLessThanOrEqual(320);
 		}
 		for (const name of ['Hell', 'Dunkel', 'System']) {
-			const choice = themes.getByRole('button', { name, exact: true });
+			const choice = themes.getByRole('radio', { name, exact: true });
 			await choice.click();
-			await expect(choice).toHaveAttribute('aria-pressed', 'true');
+			await expect(choice).toBeChecked();
 			if (name === 'Dunkel') await expect(page.locator('html')).toHaveClass(/dark/);
 			if (name === 'Hell') await expect(page.locator('html')).not.toHaveClass(/dark/);
 		}
 	});
 
-	test('admin can rename the WG from the profile tab and sees API failures', async ({ page }) => {
+	test('admin can rename the WG on the stage and sees API failures', async ({ page }) => {
 		await setupMember(page);
 		await page.route('**/api/wg/*/members', (route) =>
 			route.fulfill({
@@ -438,16 +442,30 @@ test.describe('settings theme responsive', () => {
 		});
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
 		const name = page.getByLabel('Name eurer WG');
-		const save = page.getByLabel('WG-Name').getByRole('button', { name: 'Speichern', exact: true });
-		await expect(save).toBeDisabled();
+		const save = page
+			.locator('form')
+			.filter({ has: name })
+			.getByRole('button', { name: 'Speichern', exact: true });
+		await expect(name).toHaveCount(0);
+		await page.getByRole('button', { name: /WG umbenennen$/ }).click();
+		await expect(name).toBeFocused();
+		// Never an empty one.
+		await name.fill('  ');
+		await save.click();
+		await expect(page.getByText('Gib einen Namen ein.')).toBeVisible();
+		expect(sentName).toBeUndefined();
 		await name.fill('  Neue WG ');
+		await expect(page.getByText('Gib einen Namen ein.')).toHaveCount(0);
 		await save.click();
 		await expect(page.getByText(/nicht umbenannt werden/)).toBeVisible();
 		await expect(name).toHaveValue('  Neue WG ');
+		await expect(name).toBeFocused();
 		status = 200;
 		await name.press('Enter');
 		await expect(page.getByText('WG-Name gespeichert.')).toBeVisible();
 		expect(sentName).toBe('Neue WG');
+		await expect(name).toHaveCount(0);
+		await expect(page.getByRole('button', { name: /^Neue WG/ })).toBeFocused();
 	});
 });
 
@@ -470,7 +488,8 @@ test.describe('settings help links', () => {
 				.addCookies([{ name: 'manawg_locale', value: locale, domain: base.hostname, path: '/' }]);
 			await setupMember(page);
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
-			const links = page.getByRole('region', { name: help, exact: true }).getByRole('link');
+			await page.getByRole('button', { name: help, exact: true }).click();
+			const links = page.getByRole('dialog', { name: help, exact: true }).getByRole('link');
 			const first = links.first();
 			await expect(first).toHaveAccessibleName(new RegExp(name));
 			await expect(first).toHaveAttribute(
@@ -498,10 +517,9 @@ test.describe('invitations', () => {
 		});
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
-		await expect(page.getByLabel('Per E-Mail einladen')).toBeVisible();
-
 		await page.getByRole('button', { name: 'Neue Einladung', exact: true }).click();
-		await expect(page.getByText('Neuer Einladungslink')).toBeVisible();
+		await expect(page.getByRole('dialog', { name: 'Einladung' })).toBeVisible();
+		await expect(page.getByLabel('Per E-Mail einladen')).toBeVisible();
 		await expect(page.getByText('/invite/fixture-invite-token01')).toBeVisible();
 
 		await page.getByRole('button', { name: 'Teilen', exact: true }).click();
@@ -536,15 +554,8 @@ test.describe('invitations', () => {
 					return route.fulfill({
 						json: {
 							member: { id: otherMember.id, name: otherMember.name, active: true },
-							openBalances: [
-								{
-									member_id: FIXTURE_WG.memberId,
-									name: FIXTURE_WG.memberName,
-									amount_cents: 1250,
-									currency: 'EUR',
-									direction: 'owed',
-								},
-							],
+							openBalances: [],
+							finalMail: false,
 						},
 					});
 				}
@@ -557,22 +568,49 @@ test.describe('invitations', () => {
 			},
 		);
 
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
-		await page.getByRole('button', { name: `Ausziehen: ${otherMember.name}` }).click();
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/dashboard`, async (route) => {
+			const response = await route.fetch();
+			const balance = (memberId: string, memberName: string, balanceCents: number) => ({
+				memberId,
+				memberName,
+				color: null,
+				currency: 'EUR',
+				paidCents: 0,
+				owedCents: 0,
+				balanceCents,
+			});
+			return route.fulfill({
+				response,
+				json: {
+					...(await response.json()),
+					balances: [
+						balance(FIXTURE_WG.memberId, FIXTURE_WG.memberName, -1250),
+						balance(otherMember.id, otherMember.name, 1250),
+					],
+				},
+			});
+		});
 
-		await expect(
-			page.getByRole('heading', { name: `${otherMember.name} ausziehen?` }),
-		).toBeVisible();
-		// direction "owed" from Mina's perspective: the viewer (Jonas) owes her.
-		await expect(page.getByText(`${FIXTURE_WG.memberName} schuldet`)).toBeVisible();
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
+		await page
+			.getByRole('list', { name: 'Wer hier wohnt' })
+			.getByRole('button', { name: otherMember.name, exact: true })
+			.click();
+		await page
+			.getByRole('button', { name: `Als ausgezogen markieren: ${otherMember.name}` })
+			.click();
 
-		const confirmButton = page.getByRole('button', { name: 'Ausziehen', exact: true });
+		const dialog = page.getByRole('alertdialog', { name: `Ist ${otherMember.name} ausgezogen?` });
+		await expect(dialog).toBeVisible();
+		// The same amount as on the money page, said to the person reading it.
+		await expect(dialog.getByText(`Du schuldest ${otherMember.name}`)).toBeVisible();
+		await expect(dialog.getByText(/^12,50\s€$/)).toBeVisible();
+
+		const confirmButton = dialog.getByRole('button', { name: 'Ja, ausgezogen', exact: true });
 		await expect(confirmButton).toBeEnabled();
 		await confirmButton.click();
 
-		await expect(
-			page.getByText(`${otherMember.name} ist jetzt als ausgezogen markiert.`),
-		).toBeVisible();
+		await expect(page.getByText(`${otherMember.name} ist als ausgezogen markiert.`)).toBeVisible();
 	});
 
 	test('reactivating a former member keeps their name at the start of the accessible label', async ({
@@ -606,14 +644,15 @@ test.describe('invitations', () => {
 		);
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
-		await expect(page.getByText('Ausgezogen, Verlauf bleibt erhalten')).toBeVisible();
-		// WCAG 2.5.3 — the visible "Aktivieren" label must stay at the start of the
+		const movedOut = page.getByRole('region', { name: 'Ausgezogen' });
+		await expect(movedOut.getByText('Verlauf bleibt erhalten')).toBeVisible();
+		// WCAG 2.5.3 — the visible "Zurückholen" label must stay at the start of the
 		// accessible name, disambiguated by the affected member's name.
 		await page
-			.getByRole('button', { name: `Aktivieren: ${otherMember.name}`, exact: true })
+			.getByRole('button', { name: `Zurückholen: ${otherMember.name}`, exact: true })
 			.click();
 
-		await expect(page.getByText(`${otherMember.name} ist wieder aktiv.`)).toBeVisible();
+		await expect(page.getByText(`${otherMember.name} ist wieder dabei.`)).toBeVisible();
 	});
 
 	test('cancelling "WG verlassen" returns focus to its button', async ({ page }) => {
@@ -657,10 +696,10 @@ test.describe('invitations', () => {
 		);
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
-		await expect(page.getByLabel('Per E-Mail einladen')).toHaveCount(0);
 		await page.getByRole('button', { name: 'Neue Einladung', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Teilen', exact: true })).toBeVisible();
+		await expect(page.getByLabel('Per E-Mail einladen')).toHaveCount(0);
 	});
 
 	test('an invitation sent by email shows up in the list of active invitations', async ({
@@ -689,10 +728,15 @@ test.describe('invitations', () => {
 
 		const active = page.getByRole('list', { name: 'Aktive Einladungen' }).getByRole('listitem');
 		await expect(active).toHaveCount(1);
+		await page.getByRole('button', { name: 'Neue Einladung', exact: true }).click();
 		await page.getByLabel('Per E-Mail einladen').fill('mitbewohner@example.com');
 		await page.getByRole('button', { name: 'Einladung senden' }).click();
 
 		await expect(page.getByText('Einladung ist unterwegs.')).toBeVisible();
+		await page
+			.getByRole('dialog', { name: 'Einladung' })
+			.getByRole('button', { name: 'Schließen', exact: true })
+			.click();
 		await expect(active).toHaveCount(2);
 	});
 });

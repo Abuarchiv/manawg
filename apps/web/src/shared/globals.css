@@ -393,7 +393,7 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 @supports (animation-timeline: scroll()) {
 	.app-header-title {
 		transform-origin: left center;
-		animation: app-title-shrink linear both;
+		animation: app-title-shrink 1ms linear both;
 		animation-timeline: scroll(root);
 		animation-range: 0 4rem;
 	}
@@ -558,16 +558,17 @@ html:has([data-chat-frame]) [data-app-chrome] {
 		timeline-scope: --stage-scroll;
 	}
 	[data-app-shell]:has([data-stage]) .app-header::before {
+		/* Any duration above zero spans the range; the shorthand's default of 0s would jump. */
 		animation:
-			header-ground linear both,
-			header-paper linear both;
+			header-ground 1ms linear both,
+			header-paper 1ms linear both;
 		animation-timeline: --stage-scroll;
 		animation-range:
 			exit 0% exit 1rem,
 			exit calc(100% - 1.25rem) exit 100%;
 	}
 	.stage-content {
-		animation: stage-leave linear both;
+		animation: stage-leave 1ms linear both;
 		animation-timeline: --stage-scroll;
 		animation-range: exit 0% exit 100%;
 	}
@@ -978,7 +979,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--post-shopping: #7c2d0e;
 		--post-note: #492837;
 		--on-post-note: #ffe3ec;
-		--segment-shadow: none;
+		--segment-shadow: 0 0 #0000;
 		--glass: rgb(38 38 41 / 0.84);
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);

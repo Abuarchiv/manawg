@@ -17,7 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { ItemGroup } from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
-import { Section } from '@/components/wg/settings/Section';
+import { Group } from '@/components/wg/settings/rows';
 import { apiFetch } from '@/core/infra/api-client';
 import {
 	buildDraftKey,
@@ -45,7 +45,6 @@ import {
 } from '@/core/offline/offline-queue';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
-import { cn } from '@/shared/lib/cn';
 import { OfflineQueueItem } from './OfflineQueueItem';
 import { offlineActionInspectHref, SERVER_CHECKS } from './offline-queue-server-checks';
 
@@ -222,50 +221,41 @@ export function OfflineQueueSection({
 		}
 	}
 
+	// Most people never have anything waiting; the last row's dialog may still be closing.
+	if (items.length === 0 && !itemToDiscard) return null;
+
 	return (
-		<Section title={t('title')}>
-			<div className="grid gap-2 p-3">
-				<div
-					className={cn(
-						'flex flex-wrap items-center justify-between gap-3',
-						hasRetryableItems && 'min-h-11',
-					)}
+		<Group title={t('title')} hint={message(offlineQueueCountMessage(items.length))}>
+			{hasRetryableItems && (
+				<Button
+					type="button"
+					className="min-h-11 self-start"
+					onClick={() => void retry()}
+					disabled={syncing}
+					aria-label={syncing ? t('syncingLabel') : t('retryLabel')}
 				>
-					<p className="text-muted-foreground text-xs">
-						{message(offlineQueueCountMessage(items.length))}
-					</p>
-					{hasRetryableItems && (
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => void retry()}
-							disabled={syncing}
-							aria-label={syncing ? t('syncingLabel') : t('retryLabel')}
-						>
-							{syncing && <Spinner aria-hidden />}
-							{t('retry')}
-						</Button>
-					)}
-				</div>
-				{items.length > 0 && (
-					<ItemGroup className="gap-2">
-						{items.map((item) => (
-							<OfflineQueueItem
-								key={item.id}
-								item={item}
-								inspectHref={offlineActionInspectHref(shareCode, item)}
-								conflictNote={conflictNotes[item.id]}
-								syncing={syncing}
-								checkingServer={checkingServerIds.has(item.id)}
-								onCheckServer={() => void checkServer(item)}
-								onEdit={(draft) => edit(item, draft)}
-								onRemoveAttachment={() => void removeAttachment(item.id)}
-								onRemove={() => setItemToDiscard(item)}
-							/>
-						))}
-					</ItemGroup>
-				)}
-			</div>
+					{syncing && <Spinner aria-hidden />}
+					{t('retry')}
+				</Button>
+			)}
+			{items.length > 0 && (
+				<ItemGroup className="gap-6">
+					{items.map((item) => (
+						<OfflineQueueItem
+							key={item.id}
+							item={item}
+							inspectHref={offlineActionInspectHref(shareCode, item)}
+							conflictNote={conflictNotes[item.id]}
+							syncing={syncing}
+							checkingServer={checkingServerIds.has(item.id)}
+							onCheckServer={() => void checkServer(item)}
+							onEdit={(draft) => edit(item, draft)}
+							onRemoveAttachment={() => void removeAttachment(item.id)}
+							onRemove={() => setItemToDiscard(item)}
+						/>
+					))}
+				</ItemGroup>
+			)}
 			<AlertDialog
 				open={itemToDiscard !== null}
 				onOpenChange={(open) => {
@@ -296,6 +286,6 @@ export function OfflineQueueSection({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-		</Section>
+		</Group>
 	);
 }

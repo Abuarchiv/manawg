@@ -1,91 +1,80 @@
 'use client';
 
-import { Monitor, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { InstallButton } from '@/components/app/InstallButton';
 import { LanguageSwitch } from '@/components/app/LanguageSwitch';
-import { useTheme } from '@/components/app/ThemeProvider';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { LinkRow } from '@/components/wg/settings/LinkRow';
-import { MemberNameForm } from '@/components/wg/settings/MemberNameForm';
-import { Section } from '@/components/wg/settings/Section';
-import { WgNameSection } from '@/components/wg/settings/WgNameSection';
-import { useWg } from '@/components/wg/WgContextProvider';
+import { Button } from '@/components/ui/button';
+import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
+import { FlatmatesSection } from '@/components/wg/settings/FlatmatesSection';
+import { Group, RowLink } from '@/components/wg/settings/rows';
+import { ThemeChoice } from '@/components/wg/settings/ThemeChoice';
 import type { Locale } from '@/shared/i18n/locale';
-import { haptic } from '@/shared/lib/haptics';
+import { cn } from '@/shared/lib/cn';
 import { faqUrl } from '@/shared/lib/landing-url';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 
-const THEMES = [
-	{ value: 'light', icon: Sun },
-	{ value: 'dark', icon: Moon },
-	{ value: 'system', icon: Monitor },
-] as const;
+/** Makes the segmented control below it a full pill. */
+const STRIP = '*:data-[slot=toggle-group]:rounded-[1.75rem] *:data-[slot=toggle-group]:p-1';
 
-interface ProfileTabProps {
-	memberName: string;
-	wgName: string;
-	shareCode: string;
-	memberId: string;
-}
-
-export function ProfileTab({ memberName, wgName, shareCode, memberId }: ProfileTabProps) {
+export function ProfileTab({
+	onInvite,
+	onOpenMember,
+}: {
+	onInvite: () => void;
+	onOpenMember: (memberId: string) => void;
+}) {
 	const t = useTranslations('settings.profile');
-	const { theme, setTheme } = useTheme();
-	const { isAdmin } = useWg();
 	const locale = useLocale() as Locale;
+	const [helpOpen, setHelpOpen] = useState(false);
 
 	return (
-		<>
-			<Section title={t('title')}>
-				<div className="flex min-h-11 items-center gap-3 px-3 py-2">
-					<MemberAvatar name={memberName} size={32} />
-					<div className="min-w-0 flex-1">
-						<div className="text-foreground text-sm font-medium [overflow-wrap:break-word]">
-							{memberName}
-						</div>
-					</div>
-				</div>
-				<MemberNameForm memberName={memberName} shareCode={shareCode} memberId={memberId} />
-				<div className="grid gap-2 px-3 pb-3">
-					<ToggleGroup
-						variant="segmented"
-						className="w-full flex-wrap"
-						value={[theme]}
-						aria-label={t('appearance')}
-						onValueChange={(values) => {
-							const next = THEMES.find((option) => option.value === values[0])?.value;
-							if (!next) return;
-							haptic('selection');
-							setTheme(next);
-						}}
-					>
-						{THEMES.map(({ value, icon: Icon }) => (
-							<ToggleGroupItem key={value} value={value} className="min-w-max px-1.5">
-								<Icon aria-hidden />
-								{t(`themes.${value}`)}
-							</ToggleGroupItem>
-						))}
-					</ToggleGroup>
+		<div className="flex flex-col gap-5.5">
+			<FlatmatesSection onInvite={onInvite} onOpen={onOpenMember} />
+			<div className="border-t pt-4.5">
+				<Group title={t('appearance')}>
+					<ThemeChoice />
+				</Group>
+			</div>
+			<Group title={t('language')}>
+				{/* Four names in one line need this much room; on a narrow phone they stand in two rows. */}
+				<div
+					className={cn(
+						STRIP,
+						'@container @max-[19.5rem]:*:data-[slot=toggle-group]:grid @max-[19.5rem]:*:data-[slot=toggle-group]:grid-cols-2',
+					)}
+				>
 					<LanguageSwitch variant="segmented" />
-					<div className="grid [&>*]:w-full">
-						<InstallButton label={t('install')} />
-					</div>
 				</div>
-			</Section>
-
-			{isAdmin && <WgNameSection wgName={wgName} shareCode={shareCode} memberId={memberId} />}
-
-			<Section title={t('help')}>
-				<ul>
-					<LinkRow href={faqUrl(locale)} label={t('faq')} external />
-					{SUPPORT_MAILTO && <LinkRow href={SUPPORT_MAILTO} label={t('reportProblem')} />}
-				</ul>
-				<p className="text-muted-foreground px-3 py-2 text-xs">
-					{t('version', { version: process.env.NEXT_PUBLIC_APP_VERSION ?? '' })}
-				</p>
-			</Section>
-		</>
+			</Group>
+			<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+				{/* The app icon stands in for the generic download sign. */}
+				<InstallButton
+					label={t('install')}
+					className="min-h-12 justify-start gap-3 border-0 bg-transparent px-0 text-left text-body before:size-11 before:shrink-0 before:rounded-[0.7rem] before:bg-[url(/icon-192.png)] before:bg-cover before:content-[''] hover:bg-transparent active:bg-transparent [&>svg]:hidden"
+				/>
+				<Button
+					type="button"
+					variant="secondary"
+					className="ml-auto min-h-11 px-5"
+					onClick={() => setHelpOpen(true)}
+				>
+					{t('help')}
+				</Button>
+			</div>
+			<Drawer open={helpOpen} onOpenChange={setHelpOpen}>
+				<DrawerContent>
+					<SheetBar title={t('help')} />
+					<div className="overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+						<RowLink href={faqUrl(locale)} label={t('faq')} external />
+						{SUPPORT_MAILTO && <RowLink href={SUPPORT_MAILTO} label={t('reportProblem')} />}
+						<p className="pt-3 text-meta text-muted-foreground">
+							{t('version', { version: process.env.NEXT_PUBLIC_APP_VERSION ?? '' })}
+						</p>
+					</div>
+				</DrawerContent>
+			</Drawer>
+		</div>
 	);
 }

@@ -1,12 +1,12 @@
 'use client';
 
-import { Mail } from 'lucide-react';
+import { SendHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { apiFetch } from '@/core/infra/api-client';
+import { cn } from '@/shared/lib/cn';
 import { MAX_ACTIVE_INVITES } from '@/shared/lib/limits';
 
 interface Props {
@@ -27,6 +27,7 @@ const ERROR_KEYS = {
 export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 	const t = useTranslations('shell.inviteMail');
 	const id = useId();
+	const field = useRef<HTMLInputElement>(null);
 	const [email, setEmail] = useState('');
 	const [pending, setPending] = useState(false);
 	const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -51,6 +52,7 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 					{ max: MAX_ACTIVE_INVITES },
 				),
 			});
+			field.current?.focus();
 			return;
 		}
 		setEmail('');
@@ -67,46 +69,49 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 	}
 
 	return (
-		<form onSubmit={submit} className="mt-3" noValidate>
-			<label
-				htmlFor={id}
-				className="text-muted-foreground block text-xs font-medium tracking-wider uppercase"
-			>
-				{t('label')}
-			</label>
-			<div className="mt-1 flex flex-wrap gap-2">
-				<Input
-					id={id}
-					type="email"
-					inputMode="email"
-					autoComplete="off"
-					placeholder={t('placeholder')}
-					value={email}
-					onChange={(event) => setEmail(event.target.value)}
-					disabled={pending}
-					required
-					aria-describedby={message ? `${id}-status` : undefined}
-					aria-invalid={message?.tone === 'error' ? true : undefined}
-					className="min-w-0 flex-1 basis-40"
-				/>
+		<form onSubmit={submit} noValidate className="grid gap-2">
+			<div className="flex min-h-16 items-center gap-2 rounded-3xl bg-secondary py-2 pr-2.5 pl-5 transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring">
+				<label htmlFor={id} className="min-w-0 flex-1 cursor-text">
+					<span className="block text-xs text-muted-foreground">{t('label')}</span>
+					<input
+						ref={field}
+						id={id}
+						type="email"
+						inputMode="email"
+						autoComplete="off"
+						enterKeyHint="send"
+						placeholder={t('placeholder')}
+						value={email}
+						onChange={(event) => {
+							setEmail(event.target.value);
+							setMessage(null);
+						}}
+						// Not disabled: that would close the keyboard and lose the focus.
+						readOnly={pending}
+						required
+						aria-describedby={`${id}-status`}
+						aria-invalid={message?.tone === 'error' ? true : undefined}
+						className="w-full bg-transparent text-body font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground"
+					/>
+				</label>
 				<Button
 					type="submit"
-					variant="outline"
-					disabled={pending || email.trim().length === 0}
+					size="icon"
+					disabled={email.trim().length === 0}
+					aria-busy={pending}
 					aria-label={pending ? t('sending') : t('send')}
 				>
-					{pending ? <Spinner aria-hidden /> : <Mail aria-hidden />}
-					{t('submit')}
+					{pending ? <Spinner aria-hidden /> : <SendHorizontal aria-hidden />}
 				</Button>
 			</div>
 			<p
 				id={`${id}-status`}
 				aria-live="polite"
-				className={
-					message?.tone === 'error'
-						? 'text-destructive mt-2 min-h-4 text-xs leading-4'
-						: 'text-muted-foreground mt-2 min-h-4 text-xs leading-4'
-				}
+				className={cn(
+					'min-h-4 px-5 text-xs text-muted-foreground',
+					message?.tone === 'error' && 'text-meta text-destructive-text',
+					message?.tone === 'ok' && 'text-foreground',
+				)}
 			>
 				{message?.text ?? t('privacy')}
 			</p>

@@ -44,12 +44,15 @@ test.describe('pwa platform', () => {
 	test('a dismissed install prompt stays away for two weeks, then returns', async ({ page }) => {
 		await page.goto('/');
 		await fireInstallEvent(page);
-		const install = page.getByRole('button', { name: 'Jetzt installieren', exact: true });
+		const install = page.getByRole('button', { name: 'Installieren', exact: true });
 		await expect(install).toBeVisible();
 
 		await page.getByRole('button', { name: 'Installationshinweis ausblenden' }).click();
 		await expect(install).toHaveCount(0);
-		await page.getByRole('link', { name: 'Haushalt' }).click();
+		await page
+			.getByRole('region', { name: 'Das ist drin' })
+			.getByRole('link', { name: /^Putzplan/ })
+			.click();
 		await expect(page).toHaveURL(/discover/);
 		await expect(install).toHaveCount(0);
 
@@ -75,8 +78,12 @@ test.describe('pwa platform', () => {
 			delete (window as { onbeforeinstallprompt?: unknown }).onbeforeinstallprompt;
 		});
 		await page.goto('/');
-		await page.getByRole('button', { name: 'So installierst du ManaWG', exact: true }).click();
-		await expect(page.getByRole('dialog', { name: 'ManaWG als App installieren' })).toBeVisible();
+		await page.getByRole('button', { name: 'Installieren', exact: true }).click();
+		const steps = page.getByRole('dialog', { name: 'ManaWG als App' });
+		await expect(steps).toBeVisible();
+		await expect(steps.getByRole('listitem').first()).toBeVisible();
+		await steps.getByRole('button', { name: 'Verstanden' }).click();
+		await expect(steps).toBeHidden();
 	});
 
 	test('WG install prompt stays above and does not block the bottom navigation', async ({
@@ -91,11 +98,10 @@ test.describe('pwa platform', () => {
 
 		const prompt = page.locator('section[aria-label="App installieren"]');
 		await expect(prompt).toBeVisible();
-		await expect(prompt.getByRole('button', { name: 'So installierst du ManaWG' })).toBeVisible();
-		const card = prompt.locator('[data-slot="card"]');
-		await expect(card).toBeVisible();
+		await expect(prompt.getByRole('button', { name: 'Installieren' })).toBeVisible();
+		const tabs = ['Start', 'Putzplan', 'Einkauf', 'Geld', 'WG'];
 		const bottomNav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
-		for (const label of ['Start', 'Haushalt', 'Finanzen', 'Austausch']) {
+		for (const label of tabs) {
 			await expect(bottomNav.getByRole('link', { name: label })).toBeVisible();
 		}
 
@@ -137,9 +143,7 @@ test.describe('pwa platform', () => {
 								const sharedHeight = Number.parseFloat(
 									getComputedStyle(document.documentElement).getPropertyValue('--app-nav-height'),
 								);
-								const promptCard = document.querySelector(
-									'section[aria-label="App installieren"] [data-slot="card"]',
-								);
+								const promptCard = document.querySelector('section[aria-label="App installieren"]');
 								if (!nav || !promptCard) return false;
 								const navBounds = nav.getBoundingClientRect();
 								return (
@@ -150,7 +154,7 @@ test.describe('pwa platform', () => {
 						)
 						.toBe(true);
 					const [cardBox, navBox, navItemHeights, sharedNavHeight] = await Promise.all([
-						card.boundingBox(),
+						prompt.boundingBox(),
 						bottomNav.boundingBox(),
 						bottomNav
 							.getByRole('link')
@@ -176,9 +180,9 @@ test.describe('pwa platform', () => {
 						navItemHeights,
 					});
 					expect(sharedNavHeight).toBeCloseTo(navBox.height, 2);
-					expect(navItemHeights.length).toBe(4);
+					expect(navItemHeights.length).toBe(tabs.length);
 					expect(navItemHeights.every((height) => height >= 44)).toBe(true);
-					for (const label of ['Start', 'Haushalt', 'Finanzen', 'Austausch']) {
+					for (const label of tabs) {
 						await bottomNav.getByRole('link', { name: label }).click({ trial: true });
 					}
 					await page.screenshot({
@@ -192,18 +196,18 @@ test.describe('pwa platform', () => {
 							name: 'Installationshinweis ausblenden',
 						});
 						const installButton = prompt.getByRole('button', {
-							name: 'So installierst du ManaWG',
+							name: 'Installieren',
 						});
-						await dismissButton.focus();
-						await expect(dismissButton).toBeFocused();
-						await page.keyboard.press('Tab');
+						await installButton.focus();
 						await expect(installButton).toBeFocused();
+						await page.keyboard.press('Tab');
+						await expect(dismissButton).toBeFocused();
 						await expect
-							.poll(() => installButton.evaluate((element) => element.matches(':focus-visible')))
+							.poll(() => dismissButton.evaluate((element) => element.matches(':focus-visible')))
 							.toBe(true);
 						const [installBox, scrolledCardBox] = await Promise.all([
 							installButton.boundingBox(),
-							card.boundingBox(),
+							prompt.boundingBox(),
 						]);
 						expect(installBox).not.toBeNull();
 						expect(scrolledCardBox).not.toBeNull();
@@ -218,9 +222,6 @@ test.describe('pwa platform', () => {
 							path: testInfo.outputPath(`wg-install-${width}-${theme}-text-200-action.png`),
 							animations: 'disabled',
 						});
-						await dismissButton.focus();
-						await expect(dismissButton).toBeFocused();
-						await expect(dismissButton).toBeVisible();
 						await dismissButton.click({ trial: true });
 					}
 				}
@@ -241,7 +242,7 @@ test.describe('pwa platform', () => {
 		['import', 'Ausgaben importieren — ManaWG'],
 		['expenses', 'Ausgaben — ManaWG'],
 		['pinboard', 'Pinnwand — ManaWG'],
-		['activity', 'Aktivität — ManaWG'],
+		['activity', 'Verlauf — ManaWG'],
 		['reminders', 'Erinnerungen — ManaWG'],
 		['settings', 'Einstellungen — ManaWG'],
 		['supplies', 'Vorräte — ManaWG'],
@@ -270,7 +271,7 @@ test.describe('pwa platform', () => {
 		await expect.poll(() => page.title()).toBe('Putzplan — ManaWG');
 
 		const bottomNav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
-		await bottomNav.getByRole('link', { name: 'Finanzen' }).click();
+		await bottomNav.getByRole('link', { name: 'Geld' }).click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${FIXTURE_WG.shareCode}/expenses`));
 		await expect.poll(() => page.title()).toBe('Ausgaben — ManaWG');
 
@@ -428,10 +429,12 @@ test.describe('offline page', () => {
 			await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 
 			await expect(page.getByRole('heading', { name: 'Du bist gerade offline.' })).toBeVisible();
-			await expect(page.getByText('Noch keine WG auf diesem Gerät gemerkt')).toHaveCount(0);
+			await expect(page.getByText('Auf diesem Gerät ist noch keine WG gespeichert.')).toHaveCount(
+				0,
+			);
 			// WG pages are not cached: offline there is no link into a dead end, only a hint.
 			await expect(page.getByRole('button', { name: 'Zurück zu Fixture WG' })).toBeDisabled();
-			await expect(page.getByRole('link', { name: 'Fixture WG öffnen' })).toHaveCount(0);
+			await expect(page.getByRole('link', { name: /Fixture WG/ })).toHaveCount(0);
 			await expect(
 				page.getByText('Deine WG öffnet sich erst, sobald du wieder online bist.'),
 			).toBeVisible();
@@ -552,7 +555,7 @@ test.describe('offline banner focus', () => {
 		const targetBox = await target.boundingBox();
 		const tabsBox = await page.getByRole('tablist').boundingBox();
 		const checkBox = await banner
-			.getByRole('link', { name: 'Offline-Übersicht prüfen' })
+			.getByRole('link', { name: 'Wartende Änderungen ansehen' })
 			.boundingBox();
 		if (!bannerBox || !targetBox || !tabsBox || !checkBox)
 			throw new Error('banner parts not measurable');

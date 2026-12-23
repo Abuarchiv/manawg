@@ -126,7 +126,7 @@ export default {
 		bodyDetail: 'Queda poco en {wgName}: {itemName} ({quantity} de {threshold}).',
 	},
 	chatMessage: {
-		title: 'Chat – {wgName}',
+		title: 'Chat de {wgName}',
 		body: '{sender}: {preview}',
 	},
 	chatMention: {

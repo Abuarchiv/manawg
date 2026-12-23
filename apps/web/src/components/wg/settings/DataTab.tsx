@@ -1,16 +1,15 @@
 'use client';
 
-import { Download, Upload } from 'lucide-react';
-import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { LinkRow } from '@/components/wg/settings/LinkRow';
+import { useToast } from '@/components/ui/Toast';
+import { ThingPhoto } from '@/components/ui/thing';
 import { OfflineQueueSection } from '@/components/wg/settings/OfflineQueueSection';
-import { Section } from '@/components/wg/settings/Section';
+import { Group, RowLink, TopicPhoto } from '@/components/wg/settings/rows';
 import { exportErrorMessage } from '@/components/wg/settings/settings-errors';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import { getLocalAccount, type SessionMember } from '@/core/auth/local-account';
@@ -20,9 +19,9 @@ import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
 import type de from '@/shared/i18n/messages/de';
-import { cn } from '@/shared/lib/cn';
 import { legalUrl } from '@/shared/lib/landing-url';
 import { memberContextHeader } from '@/shared/lib/member-header';
+import type { Thing } from '@/shared/things';
 
 // Empty when the instance has no legal pages configured.
 function legalRows(locale: Locale) {
@@ -43,6 +42,23 @@ interface ExportSectionOption {
 	count: number;
 }
 
+const SECTION_THINGS: Record<ExportSectionKey, Thing | null> = {
+	members: 'keys',
+	expenses: 'receipt',
+	expensePayments: 'coins',
+	recurringExpenses: 'bulb',
+	shoppingItems: 'tote',
+	chores: 'spray',
+	choreCompletions: 'gloves',
+	inventory: 'fridge',
+	absences: 'suitcase',
+	announcements: null,
+	announcementComments: null,
+	events: 'disco',
+	chatMessages: 'coffeecup',
+	auditEvents: 'drill',
+};
+
 interface DataTabProps {
 	wg: WgSummary;
 	identity: SessionMember;
@@ -62,37 +78,30 @@ export function DataTab({
 	const t = useTranslations('settings.data');
 	const legal = legalRows(useLocale() as Locale);
 	const m = useMessage();
+	const toast = useToast();
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
-	const wgBaseHref = `/wg/${encodedShareCode}`;
 	const [exportError, setExportError] = useState<string | null>(null);
-	const [exportMessage, setExportMessage] = useState<string | null>(null);
-	const [exportPending, setExportPending] = useState<'json' | 'csv' | null>(null);
-	const [csvExportSection, setCsvExportSection] = useState('expenses');
+	/** What is being downloaded, and what was downloaded last (its tile shows a check). */
+	const [exportPending, setExportPending] = useState<ExportSectionKey | 'json' | null>(null);
+	const [exported, setExported] = useState<ExportSectionKey | 'json' | null>(null);
 	const exportPendingRef = useRef(false);
 	const exportAbortRef = useRef<AbortController | null>(null);
 	useEffect(() => () => exportAbortRef.current?.abort(), []);
-	const sectionLabel = (key: string) =>
-		exportSummary.some((item) => item.key === key)
-			? t(`sections.${key as ExportSectionKey}`)
-			: 'CSV';
-	const csvExportLabel = sectionLabel(csvExportSection);
-
-	async function downloadExport(format: 'json' | 'csv', section?: string): Promise<void> {
+	async function downloadExport(what: ExportSectionKey | 'json'): Promise<void> {
 		if (exportPendingRef.current) return;
 		exportPendingRef.current = true;
 		setExportError(null);
-		setExportMessage(null);
-		setExportPending(format);
+		setExported(null);
+		setExportPending(what);
 		const abort = new AbortController();
 		exportAbortRef.current = abort;
 		const account = getLocalAccount();
 		const isCurrent = () => !abort.signal.aborted && getLocalAccount() === account;
-		const csvSection = section ?? csvExportSection;
 		try {
 			const url =
-				format === 'csv'
-					? `/api/wg/${encodedShareCode}/export?format=csv&section=${encodeURIComponent(csvSection)}`
-					: `/api/wg/${encodedShareCode}/export`;
+				what === 'json'
+					? `/api/wg/${encodedShareCode}/export`
+					: `/api/wg/${encodedShareCode}/export?format=csv&section=${what}`;
 			const res = await fetch(url, {
 				headers: memberContextHeader(identity.memberId),
 				signal: abort.signal,
@@ -109,14 +118,15 @@ export function DataTab({
 			const href = window.URL.createObjectURL(blob);
 			const a = document.createElement('a');
 			a.href = href;
-			a.download = `${wg.shareCode}-${format === 'csv' ? `${csvSection}.csv` : 'export.json'}`;
+			a.download = `${wg.shareCode}-${what === 'json' ? 'export.json' : `${what}.csv`}`;
 			a.style.display = 'none';
 			document.body.appendChild(a);
 			a.click();
 			a.remove();
 			window.setTimeout(() => window.URL.revokeObjectURL(href), 0);
-			setExportMessage(
-				format === 'csv' ? t('csvStarted', { label: sectionLabel(csvSection) }) : t('jsonStarted'),
+			setExported(what);
+			toast.success(
+				what === 'json' ? t('jsonStarted') : t('csvStarted', { label: t(`sections.${what}`) }),
 			);
 		} catch {
 			if (isCurrent()) setExportError(m(exportErrorMessage(0, NETWORK_ERROR_CODE)));
@@ -129,110 +139,109 @@ export function DataTab({
 
 	return (
 		<>
-			<Section title={t('exportTitle')} hint={t('exportHint')}>
-				{exportCountsLoaded && !exportSummaryError && (
-					<div className="border-border grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-x-4 gap-y-1.5 border-b p-3 text-xs">
-						{exportSummary.map((section) => (
-							<div key={section.key} className="flex min-w-0 items-baseline gap-2">
-								<span className="text-foreground font-medium">{section.count}</span>
-								<span className="text-muted-foreground min-w-0 break-words">
-									{t(`sections.${section.key}`)}
-								</span>
-							</div>
-						))}
-					</div>
-				)}
-				{exportSummaryError && (
-					<p
-						className="text-muted-foreground border-border block border-b p-3 text-xs"
-						aria-live="polite"
-					>
-						{t('summaryError', { error: m(exportSummaryError) })}
-					</p>
-				)}
-				<div className="grid gap-2 p-3">
-					<Button
-						type="button"
-						variant="outline"
-						onClick={() => void downloadExport('json')}
-						disabled={exportPending !== null}
-						aria-label={exportPending === 'json' ? t('jsonPendingAria') : t('jsonAria')}
-						className="h-11 w-full"
-					>
-						{exportPending === 'json' ? <Spinner aria-hidden /> : <Download aria-hidden />}
-						{t('json')}
-					</Button>
-					<div className="flex flex-wrap gap-2">
-						<NativeSelect
-							id="csv-export-section"
-							aria-label={t('csvSectionAria')}
-							value={csvExportSection}
-							disabled={exportPending !== null}
-							onChange={(event) => setCsvExportSection(event.target.value)}
-							className="min-w-0 max-w-full flex-1 basis-36 text-base"
-						>
-							{exportSummary.map((section) => (
-								<NativeSelectOption key={section.key} value={section.key}>
-									{t(`sections.${section.key}`)}
-								</NativeSelectOption>
-							))}
-						</NativeSelect>
+			<Group title={t('exportTitle')}>
+				<div className="@container relative flex min-h-52 flex-col items-start justify-between gap-6 overflow-hidden rounded-4xl bg-secondary p-5">
+					<ThingPhoto
+						thing="box"
+						box={230}
+						className="motion-safe:animate-story-thing thing-shadow absolute -right-10 -bottom-9 @max-[12rem]:hidden"
+						style={{ '--turn': '-6deg' } as React.CSSProperties}
+					/>
+					<p className="relative max-w-[13.5rem] text-body font-medium">{t('exportHint')}</p>
+					<div className="relative grid justify-items-start gap-2">
 						<Button
 							type="button"
-							variant="outline"
-							onClick={() => void downloadExport('csv')}
+							className="min-h-11"
+							onClick={() => void downloadExport('json')}
 							disabled={exportPending !== null}
-							aria-label={
-								exportPending === 'csv'
-									? t('csvPendingAria', { label: csvExportLabel })
-									: t('csvAria', { label: csvExportLabel })
-							}
-							className="h-11 min-w-fit flex-1"
+							aria-label={exportPending === 'json' ? t('jsonPendingAria') : t('jsonAria')}
 						>
-							{exportPending === 'csv' ? <Spinner aria-hidden /> : <Download aria-hidden />}
-							{t('csv')}
+							{exportPending === 'json' && <Spinner aria-hidden />}
+							{t('json')}
 						</Button>
+						<span className="pl-1 text-xs text-muted-foreground">{t('jsonFormat')}</span>
 					</div>
 				</div>
-				{exportMessage && (
-					<div className="p-3 pt-0">
-						<Alert>
-							<AlertDescription>{exportMessage}</AlertDescription>
-						</Alert>
-					</div>
-				)}
 				{exportError && (
-					<div className="p-3 pt-0">
-						<Alert variant="destructive">
-							<AlertTitle>{t('failedTitle')}</AlertTitle>
-							<AlertDescription>{exportError}</AlertDescription>
-						</Alert>
-					</div>
+					<Alert variant="destructive">
+						<AlertTitle>{t('failedTitle')}</AlertTitle>
+						<AlertDescription>{exportError}</AlertDescription>
+					</Alert>
 				)}
-			</Section>
+			</Group>
 
-			<Section title={t('importTitle')}>
-				<div className="p-3">
-					<Link
-						href={`${wgBaseHref}/import`}
-						className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full')}
-					>
-						<Upload aria-hidden />
-						{t('importExpenses')}
-					</Link>
-				</div>
-			</Section>
+			<Group
+				title={t('csvTitle')}
+				hint={
+					exportSummaryError ? t('summaryError', { error: m(exportSummaryError) }) : t('csvHint')
+				}
+			>
+				<ul className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+					{exportSummary.map(({ key, count }) => {
+						const label = t(`sections.${key}`);
+						const pending = exportPending === key;
+						return (
+							<li key={key} className="w-26 shrink-0 snap-start">
+								<button
+									type="button"
+									disabled={exportPending !== null && !pending}
+									aria-disabled={pending}
+									aria-label={pending ? t('csvPendingAria', { label }) : t('csvAria', { label })}
+									onClick={() => void downloadExport(key)}
+									className="flex w-full flex-col gap-1.5 rounded-3xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
+								>
+									<span className="relative flex size-26 items-center justify-center overflow-hidden rounded-3xl bg-secondary">
+										<TopicPhoto thing={SECTION_THINGS[key]} box={94} />
+										{(pending || exported === key) && (
+											<span className="motion-safe:animate-story-check absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-yellow text-on-yellow">
+												{pending ? (
+													<Spinner aria-hidden />
+												) : (
+													<Check className="size-4.5" strokeWidth={3} aria-hidden />
+												)}
+											</span>
+										)}
+									</span>
+									<span className="text-meta font-semibold hyphens-auto [overflow-wrap:break-word]">
+										{label}
+									</span>
+									{exportCountsLoaded && (
+										<span className="-mt-1.5 text-meta text-muted-foreground">
+											{t('entries', { count })}
+										</span>
+									)}
+								</button>
+							</li>
+						);
+					})}
+				</ul>
+			</Group>
+
+			<Group title={t('importTitle')}>
+				<RowLink
+					href={`/wg/${encodedShareCode}/import`}
+					lead={
+						<span className="flex size-13 shrink-0 items-center justify-center">
+							<ThingPhoto thing="receipt" box={56} />
+						</span>
+					}
+					label={t('importExpenses')}
+					detail={t('importHint')}
+				/>
+			</Group>
 
 			<OfflineQueueSection shareCode={wg.shareCode} memberId={identity.memberId} />
 
 			{legal.length > 0 && (
-				<Section title={t('legalTitle')}>
-					<ul className="divide-border divide-y">
+				<Group title={t('legalTitle')}>
+					<ul>
 						{legal.map(({ href, label }) => (
-							<LinkRow key={href} href={href} label={t(label)} external />
+							<li key={href}>
+								<RowLink href={href} label={t(label)} external className="min-h-13" />
+							</li>
 						))}
 					</ul>
-				</Section>
+				</Group>
 			)}
 		</>
 	);

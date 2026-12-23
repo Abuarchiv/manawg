@@ -12,9 +12,9 @@ import {
 import { expectNoGermanChrome, expectNoHorizontalOverflow, setEnglishLocale } from './support/i18n';
 
 const TABS = [
-	{ hash: '#profile', tab: 'Profile', landmark: 'Your profile' },
+	{ hash: '#profile', tab: 'Profile', landmark: 'Appearance' },
 	{ hash: '#notifications', tab: 'Notifications', landmark: 'Quiet hours' },
-	{ hash: '#access', tab: 'Access', landmark: 'Sign-in methods' },
+	{ hash: '#access', tab: 'Access', landmark: 'Sign-in' },
 	{ hash: '#data', tab: 'Data', landmark: 'Data export' },
 ] as const;
 
@@ -37,10 +37,11 @@ const GERMAN_SETTINGS_WORDS = [
 	'Datenexport',
 	'Einladung',
 	'Einladungen',
-	'Gefahrenzone',
 	'Konto',
 	'Löschen',
 	'Rechtliches',
+	'Ruhezeit',
+	'Verlassen',
 ];
 const GERMAN_SETTINGS_PATTERN = new RegExp(
 	GERMAN_SETTINGS_WORDS.map((word) => `(?<![\\p{L}])${word}(?![\\p{L}])`).join('|'),
@@ -138,7 +139,7 @@ test.describe('settings in English', () => {
 		}
 	}
 
-	test('admin dialogs and the danger zone render English', async ({ context, page, baseURL }) => {
+	test('admin dialogs and the way out render English', async ({ context, page, baseURL }) => {
 		test.setTimeout(180_000);
 		await setEnglishLocale(context, baseURL ?? 'http://localhost:3101');
 		await page.setViewportSize({ width: 320, height: 780 });
@@ -150,11 +151,22 @@ test.describe('settings in English', () => {
 		]);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 		await dismissOnboarding(page);
-		await expect(page.getByRole('heading', { name: 'Danger zone', level: 2 })).toBeVisible({
+		await expect(page.getByRole('heading', { name: 'Leave and delete', level: 2 })).toBeVisible({
 			timeout: 60_000,
 		});
+		await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+		await page
+			.getByRole('list', { name: 'Who lives here' })
+			.getByRole('button', { name: 'Mira', exact: true })
+			.click();
+		const sheet = page.getByRole('dialog', { name: 'Mira' });
+		await expect(sheet).toBeVisible();
+		await expectNoGermanSettingsText(sheet);
 		await checkDialog(page, 'Hand over admin: Mira', 'Hand over the admin role?');
-		await checkDialog(page, 'Reactivate: Jonas', 'Reactivate Jonas anyway?');
+		await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(sheet).toBeHidden();
+		await page.getByRole('tab', { name: 'Access', exact: true }).click();
+		await checkDialog(page, 'Bring back: Jonas', 'Bring Jonas back anyway?');
 		await checkDialog(page, 'Delete the whole flat for everyone', 'Delete flat permanently?');
 		await checkDialog(page, 'Delete account permanently', 'Delete account permanently?');
 		await expectNoGermanSettingsText(page.locator('main'));
@@ -164,9 +176,9 @@ test.describe('settings in English', () => {
 		test.setTimeout(180_000);
 		await setEnglishLocale(context, baseURL ?? 'http://localhost:3101');
 		await setupMember(page);
-		// An object as member name fails the render, which lands in the route's error.tsx.
-		await mockAdminMembers(page, [{ ...MEMBER_ME, name: {} }]);
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
+		// An object as a flatmate's name fails the render, which lands in the route's error.tsx.
+		await mockAdminMembers(page, [MEMBER_ME, { id: 'broken', name: {}, active: true }]);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
 		await expect(page.getByText('Settings could not be loaded right now')).toBeVisible({
 			timeout: 60_000,
 		});

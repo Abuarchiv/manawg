@@ -19,11 +19,15 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { Section } from '@/components/wg/settings/Section';
+import { RowButton } from '@/components/wg/settings/rows';
 import { getLocalAccount } from '@/core/auth/local-account';
 import { noteSessionExpiry } from '@/core/infra/api-client';
 
-export function AccountDeleteSection() {
+/**
+ * Deletes the account after the word was typed. One quiet button for the entry pages, or with `row`
+ * a settings row that says what happens.
+ */
+export function AccountDeleteSection({ row = false }: { row?: boolean }) {
 	const t = useTranslations('settings.accountDelete');
 	const common = useTranslations('common');
 	const actions = useTranslations('settings.actions');
@@ -37,10 +41,11 @@ export function AccountDeleteSection() {
 	const deleteAbortRef = useRef<AbortController | null>(null);
 	useEffect(() => () => deleteAbortRef.current?.abort(), []);
 
-	// With large text the message lies below the visible dialog area.
 	useEffect(() => {
-		if (error)
-			document.getElementById('delete-account-error')?.scrollIntoView({ block: 'nearest' });
+		if (!error) return;
+		document.getElementById('delete-account-confirm')?.focus({ preventScroll: true });
+		// With large text the message lies below the visible dialog area.
+		document.getElementById('delete-account-error')?.scrollIntoView({ block: 'nearest' });
 	}, [error]);
 
 	async function handleDelete(): Promise<void> {
@@ -124,27 +129,30 @@ export function AccountDeleteSection() {
 
 	const armed = confirmText === confirmWord;
 
-	const trigger = (
-		<Button
-			type="button"
-			variant="destructive"
-			onClick={() => {
-				setStage('confirm');
-				setConfirmText('');
-				setError(null);
-			}}
-			className="w-full"
-		>
-			<UserX aria-hidden />
-			{t('trigger')}
-		</Button>
-	);
+	function openDialog(): void {
+		setStage('confirm');
+		setConfirmText('');
+		setError(null);
+	}
 
 	return (
 		<>
-			<Section title={t('title')} hint={t('hint')}>
-				<div className="p-3">{trigger}</div>
-			</Section>
+			{row ? (
+				<RowButton
+					onClick={openDialog}
+					label={<span className="text-destructive-text">{t('trigger')}</span>}
+					detail={t('hint')}
+				/>
+			) : (
+				<Button
+					type="button"
+					variant="ghost"
+					className="w-full text-destructive-text"
+					onClick={openDialog}
+				>
+					{t('trigger')}
+				</Button>
+			)}
 
 			<AlertDialog
 				open={stage !== 'idle'}
@@ -168,10 +176,12 @@ export function AccountDeleteSection() {
 							id="delete-account-confirm"
 							type="text"
 							value={confirmText}
-							onChange={(e) => setConfirmText(e.target.value.toUpperCase())}
-							placeholder={confirmWord}
+							onChange={(e) => {
+								setConfirmText(e.target.value.toUpperCase());
+								setError(null);
+							}}
 							aria-describedby="delete-account-confirm-hint"
-							disabled={stage === 'pending'}
+							readOnly={stage === 'pending'}
 							className="text-center font-mono text-base tracking-[0.18em]"
 							autoComplete="off"
 						/>
@@ -207,7 +217,7 @@ export function AccountDeleteSection() {
 							}}
 							disabled={stage === 'pending' || !armed}
 						>
-							{stage === 'pending' ? <Spinner aria-hidden /> : <UserX aria-hidden />}
+							{stage === 'pending' && <Spinner aria-hidden />}
 							{t('confirm')}
 						</Button>
 					</AlertDialogFooter>

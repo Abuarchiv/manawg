@@ -1,18 +1,21 @@
 'use client';
 
+import { KeyRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useGoogleSignIn } from '@/components/auth/google-sign-in';
 import { SocialLoginButtons, type SocialProvider } from '@/components/auth/SocialLoginButtons';
+import type { OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountSignOutSection } from '@/components/wg/settings/AccountSignOutSection';
 import { AccountWgsSection } from '@/components/wg/settings/AccountWgsSection';
 import { AgentsSection } from '@/components/wg/settings/AgentsSection';
 import { DangerZoneSection } from '@/components/wg/settings/DangerZoneSection';
 import { EmailChangeRow } from '@/components/wg/settings/EmailChangeRow';
 import { InvitesSection } from '@/components/wg/settings/InvitesSection';
-import { MembersSection } from '@/components/wg/settings/MembersSection';
+import { MovedOutSection } from '@/components/wg/settings/MovedOutSection';
 import { PasswordChangeRow } from '@/components/wg/settings/PasswordChangeRow';
-import { Section } from '@/components/wg/settings/Section';
+import { Group, Row, RowIcon } from '@/components/wg/settings/rows';
+import type { InviteLink } from '@/components/wg/settings/use-invite-link';
 import type { Member, WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
 
@@ -20,6 +23,8 @@ interface AccessTabProps {
 	wg: WgSummary;
 	members: Member[];
 	identity: SessionMember;
+	inviteLink: InviteLink;
+	debts: readonly OpenDebt[] | null | undefined;
 }
 
 async function linkSocialIdentity(provider: SocialProvider, next: string): Promise<void> {
@@ -64,7 +69,7 @@ function usePasswordAccountEmail(): string | null {
 	return email;
 }
 
-export function AccessTab({ wg, members, identity }: AccessTabProps) {
+export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTabProps) {
 	const t = useTranslations('settings.accessTab');
 	const googleSignIn = useGoogleSignIn();
 	const googleLinked = useGoogleLinked();
@@ -73,34 +78,42 @@ export function AccessTab({ wg, members, identity }: AccessTabProps) {
 
 	return (
 		<>
-			<InvitesSection wg={wg} identity={identity} />
-			<Section title={t('signInMethods')}>
-				<div className="flex flex-col gap-3 p-3">
-					<PasswordChangeRow email={accountEmail} />
-					<EmailChangeRow current={accountEmail} returnPath={settingsReturnPath} />
-					{googleLinked ? (
-						<p className="text-sm text-muted-foreground">{t('googleLinked')}</p>
-					) : (
-						googleSignIn && (
+			<InvitesSection wg={wg} identity={identity} link={inviteLink} />
+			<MovedOutSection />
+			<Group title={t('signIn')}>
+				<div>
+					{accountEmail && (
+						<>
+							<EmailChangeRow current={accountEmail} returnPath={settingsReturnPath} />
+							<PasswordChangeRow email={accountEmail} />
+						</>
+					)}
+					{googleLinked && (
+						<Row
+							lead={
+								<RowIcon>
+									<KeyRound />
+								</RowIcon>
+							}
+							label="Google"
+							detail={t('googleLinked')}
+						/>
+					)}
+					{!googleLinked && googleSignIn && (
+						<div className="py-2">
 							<SocialLoginButtons
 								variant="link"
 								next={settingsReturnPath}
 								onOAuthStart={linkSocialIdentity}
 							/>
-						)
+						</div>
 					)}
-				</div>
-			</Section>
-
-			<AgentsSection memberId={identity.memberId} />
-			<AccountWgsSection currentCode={wg.shareCode} />
-			<MembersSection wg={wg} members={members} identity={identity} />
-			<Section title={t('account')}>
-				<div className="p-3">
 					<AccountSignOutSection wg={wg} identity={identity} />
 				</div>
-			</Section>
-			<DangerZoneSection wg={wg} members={members} identity={identity} />
+			</Group>
+			<AccountWgsSection wg={wg} />
+			<AgentsSection memberId={identity.memberId} />
+			<DangerZoneSection wg={wg} members={members} identity={identity} debts={debts} />
 		</>
 	);
 }

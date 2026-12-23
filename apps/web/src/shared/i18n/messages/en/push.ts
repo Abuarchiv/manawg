@@ -126,7 +126,7 @@ export default {
 		bodyDetail: 'Running low in {wgName}: {itemName} ({quantity} of {threshold}).',
 	},
 	chatMessage: {
-		title: 'Chat – {wgName}',
+		title: 'Chat in {wgName}',
 		body: '{sender}: {preview}',
 	},
 	chatMention: {

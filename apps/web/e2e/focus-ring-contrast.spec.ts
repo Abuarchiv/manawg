@@ -48,16 +48,17 @@ test.describe('focus ring contrast', () => {
 		},
 		{
 			name: 'unselected toggle segment',
-			path: `${base}/expenses`,
+			path: `${base}/settings`,
 			locator: (page: Page) =>
-				page.locator('button[aria-pressed="false"]', { hasText: 'Von mir bezahlt' }),
+				page.getByRole('button', { name: 'Deutsch', exact: true, pressed: false }),
 		},
 		{
-			// Without new entries the heading settles as a link to the activity list; the
-			// collapsible button it replaces exists only while the payload loads.
-			name: 'news heading link',
+			name: 'section heading link',
 			path: base,
-			locator: (page: Page) => page.locator('#wg-now-heading a'),
+			locator: (page: Page) =>
+				page
+					.getByRole('region', { name: 'Diese Woche' })
+					.getByRole('link', { name: 'Kalender', exact: true }),
 		},
 		{
 			name: 'today row link',

@@ -1,5 +1,5 @@
 // Settings access/admin, data summary, legal links, pending switches and tab focus.
-// Why: Every tab must stay reachable and readable at 320px / 200% text, and pending switches must not double-submit.
+// Why: Every tab must stay reachable and readable at 320px / 200% text, and no quick tap on a switch may get lost.
 
 import { expect, type Page, test } from '@playwright/test';
 import {
@@ -29,6 +29,16 @@ test.describe('settings access responsive', () => {
 		});
 	}
 
+	/** The person's sheet, opened from their face in the profile tab. */
+	async function openFlatmate(page: Page, name: string): Promise<void> {
+		await page.getByRole('tab', { name: 'Profil', exact: true }).click();
+		await page
+			.getByRole('list', { name: 'Wer hier wohnt' })
+			.getByRole('button', { name, exact: true })
+			.click();
+		await expect(page.getByRole('dialog', { name })).toBeVisible();
+	}
+
 	test('WG access controls match admin permissions and explain deactivation accurately', async ({
 		page,
 	}) => {
@@ -40,21 +50,30 @@ test.describe('settings access responsive', () => {
 		const newInvite = page.getByRole('button', { name: 'Neue Einladung', exact: true });
 		const deleteWg = page.getByRole('button', { name: 'Komplette WG für alle löschen' });
 		const leaveWg = page.getByRole('button', { name: 'WG verlassen', exact: true });
-		// Any member may invite; only the admin-only actions below stay disabled.
+		// Any member may invite and leave; the admin-only actions are not even offered.
 		await expect(newInvite).toBeEnabled();
-		await expect(deleteWg).toBeDisabled();
 		await expect(leaveWg).toBeEnabled();
+		await expect(deleteWg).toHaveCount(0);
+		await openFlatmate(page, 'Mira');
+		await expect(page.getByRole('button', { name: 'Als ausgezogen markieren: Mira' })).toHaveCount(
+			0,
+		);
+		await expect(page.getByRole('button', { name: 'Admin übergeben: Mira' })).toHaveCount(0);
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('button', { name: 'Mira', exact: true })).toBeFocused();
 
 		viewerIsAdmin = true;
+		await page.getByRole('tab', { name: 'Zugang', exact: true }).click();
 		await page.reload();
 		await expect(deleteWg).toBeEnabled();
 		await expect(leaveWg).toHaveCount(0);
 		await expect(page.getByText('Übergib zuerst die Admin-Rolle', { exact: false })).toBeVisible();
 
-		await page.getByRole('button', { name: 'Ausziehen: Mira' }).click();
+		await openFlatmate(page, 'Mira');
+		await page.getByRole('button', { name: 'Als ausgezogen markieren: Mira' }).click();
 		await expect(
 			page.getByText(
-				'Mira verliert den Zugriff auf diese WG. Historie und offene Salden bleiben erhalten. Ein aktives Admin-Mitglied kann den Zugang später wieder aktivieren.',
+				'Mira kommt dann nicht mehr in die WG. Verlauf und offene Beträge bleiben. Ein Admin kann das später rückgängig machen.',
 			),
 		).toBeVisible();
 		await expect(page.getByText(/behält aber Zugriff auf dieses Gerät/)).toHaveCount(0);
@@ -119,7 +138,7 @@ test.describe('settings access responsive', () => {
 		await expect.poll(() => patchRequests).toBe(1);
 		await expect(
 			page.getByText(
-				'Übergib zuerst die Admin-Rolle an ein aktives Mitglied, dann kannst du die WG verlassen. Wenn du nur dieses Gerät abmelden möchtest, nutze oben „Konto abmelden“.',
+				'Übergib zuerst die Admin-Rolle, dann kannst du die WG verlassen. Nur dieses Gerät abmelden geht oben mit „Konto abmelden“.',
 			),
 		).toBeVisible();
 		await expect(page.getByText(/Bitte erneut versuchen/)).toHaveCount(0);
@@ -138,6 +157,7 @@ test.describe('settings access responsive', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 
+		await openFlatmate(page, 'Mira');
 		await page.getByRole('button', { name: 'Admin übergeben: Mira' }).click();
 		await expect(page.getByText('Mira wird Admin dieser WG.')).toBeVisible();
 		await page.getByRole('button', { name: 'Übergeben', exact: true }).click();
@@ -169,30 +189,24 @@ test.describe('settings data summary responsive', () => {
 					});
 				}
 
-				const summary = page
-					.getByRole('region', { name: 'Datenexport' })
-					.locator('div.border-b')
-					.first();
-				const labels = await summary.locator('span').evaluateAll((spans) =>
-					spans
-						.filter((span) =>
-							['Ausgaben', 'Abwesenheiten'].includes(span.textContent?.trim() ?? ''),
-						)
-						.map((span) => {
-							const { left, right } = span.getBoundingClientRect();
-							return { text: span.textContent?.trim(), left, right };
-						}),
-				);
-
-				expect(labels).toHaveLength(2);
-				for (const label of labels) {
-					expect(label.left).toBeGreaterThanOrEqual(-1);
-					expect(label.right).toBeLessThanOrEqual(width + 1);
+				// The tiles stand in a strip that scrolls sideways: each one has to come fully into view.
+				const tiles = page.getByRole('region', { name: 'Einzeln als CSV' });
+				for (const name of ['Ausgaben', 'Abwesenheiten']) {
+					const tile = tiles.getByRole('button', { name: `${name} als CSV exportieren` });
+					await tile.scrollIntoViewIfNeeded();
+					const box = await tile.boundingBox();
+					if (!box) throw new Error(`${name} has no layout box`);
+					expect(box.x).toBeGreaterThanOrEqual(-1);
+					expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+					expect(
+						await tile.evaluate((element) => element.scrollWidth - element.clientWidth),
+					).toBeLessThanOrEqual(1);
 				}
-				const overflow = await summary.evaluate(
-					(element) => element.scrollWidth - element.clientWidth,
-				);
-				expect(overflow).toBeLessThanOrEqual(1);
+				expect(
+					await page.evaluate(
+						() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+					),
+				).toBeLessThanOrEqual(0);
 				if (colorScheme === 'dark' && textScale === '32px') {
 					await page.screenshot({
 						path: test.info().outputPath('export-summary-320-dark-32.png'),
@@ -300,7 +314,7 @@ test.describe('settings legal links responsive', () => {
 test.describe('settings pending switches', () => {
 	skipUnlessFixtures();
 
-	test('notification switches reject additional changes until the pending save completes', async ({
+	test('quick taps on several switches are saved in order and only a failed one springs back', async ({
 		page,
 	}) => {
 		await setupMember(page);
@@ -328,50 +342,54 @@ test.describe('settings pending switches', () => {
 		const patches: unknown[] = [];
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/notifications`, async (route) => {
 			if (route.request().method() !== 'PATCH') return route.fulfill({ json: status });
-			patches.push(route.request().postDataJSON());
+			const patch = route.request().postDataJSON();
+			patches.push(patch);
 			await saveGate;
-			return route.fulfill({ json: { ok: true } });
+			return 'notifyInventory' in patch
+				? route.fulfill({ status: 500, json: { error: 'server_error' } })
+				: route.fulfill({ json: { ok: true } });
 		});
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
-		const chores = page.getByRole('switch', { name: 'Putzplan', exact: true });
-		const expenses = page.getByRole('switch', { name: 'Ausgaben', exact: true });
-		const push = page.getByRole('switch', { name: 'Web Push', exact: true });
+		const topic = (name: string) => page.getByRole('switch', { name, exact: true });
+		const chores = topic('Putzplan');
+		const expenses = topic('Ausgaben');
+		const supplies = topic('Vorräte');
+		const calendar = topic('Kalender');
 		await expect(chores).toBeEnabled();
 		// Regression: the switch's <button> must declare type="button" (via nativeButton),
 		// otherwise it defaults to type="submit" and submits any enclosing <form>.
 		await expect(chores).toHaveAttribute('type', 'button');
-		await expect(expenses).toBeChecked();
-		const originalThumbPosition = await expenses
-			.locator('[data-slot="switch-thumb"]')
-			.evaluate((thumb) => getComputedStyle(thumb).left);
 		await chores.click();
 		// A quick tap still plays the liquid-glass lift before the thumb settles.
 		await expect(chores.locator('[data-slot="switch-thumb"]')).toHaveAttribute('data-pressed', '');
 		try {
 			await expect.poll(() => patches.length).toBe(1);
-			await expect(chores).toBeDisabled();
-			await expect(expenses).toBeDisabled();
-			await expect(push).toBeDisabled();
-			// Native activation must not move the thumb while its save handler is locked.
-			await expenses.evaluate((button) => (button as HTMLButtonElement).click());
-			await expect(expenses).toBeChecked();
+			// The first save is still on its way: every other switch keeps working and turns at once.
+			for (const next of [supplies, expenses]) {
+				await expect(next).toBeEnabled();
+				await next.click();
+				await expect(next).not.toBeChecked();
+			}
+			await expect(chores).not.toBeChecked();
+			// One request at a time, so the last tap also wins on the server.
+			expect(patches).toEqual([{ notifyChores: false }]);
 		} finally {
 			releaseSave();
 		}
-		await expect(chores).toBeEnabled();
+		await expect
+			.poll(() => patches)
+			.toEqual([{ notifyChores: false }, { notifyInventory: false }, { notifyExpenses: false }]);
+		await expect(
+			page.getByText('Benachrichtigungen konnten nicht gespeichert werden'),
+		).toBeVisible();
+		await expect(supplies).toBeChecked();
 		await expect(chores).not.toBeChecked();
+		await expect(expenses).not.toBeChecked();
 		await expect(chores.locator('[data-slot="switch-thumb"]')).not.toHaveAttribute('data-pressed');
-		await expect(expenses).toBeEnabled();
-		await expect(expenses).toBeChecked();
-		await expect(expenses.locator('[data-slot="switch-thumb"]')).toHaveCSS(
-			'left',
-			originalThumbPosition,
-		);
-		expect(patches).toEqual([{ notifyChores: false }]);
 		// iOS 26 geometry: checked thumb 2.5px inside the right edge, vertically centred.
 		const [button, thumb] = await Promise.all([
-			expenses.boundingBox(),
-			expenses.locator('[data-slot="switch-thumb"]').boundingBox(),
+			calendar.boundingBox(),
+			calendar.locator('[data-slot="switch-thumb"]').boundingBox(),
 		]);
 		if (!button || !thumb) throw new Error('switch not rendered');
 		expect(button.x + button.width - (thumb.x + thumb.width)).toBeCloseTo(2.5, 1);

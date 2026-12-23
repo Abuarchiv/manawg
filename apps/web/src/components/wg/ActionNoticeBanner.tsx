@@ -1,5 +1,6 @@
 'use client';
 
+import { Check, CircleAlert, Clock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/shared/lib/cn';
 
@@ -10,21 +11,24 @@ export interface ActionNotice {
 	tone: ActionNoticeTone;
 }
 
-const TONE_CLASSES: Record<ActionNoticeTone, string> = {
-	success: 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success-fg)]',
-	warning: 'border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-fg)]',
-	error: '',
-};
+const TONES = {
+	success: { ground: 'bg-leaf', icon: Check },
+	warning: { ground: 'bg-lemon', icon: Clock },
+	error: { ground: 'bg-rose', icon: CircleAlert },
+} as const;
 
 export function ActionNoticeBanner({ notice }: { notice: ActionNotice }) {
+	const { ground, icon: Icon } = TONES[notice.tone];
 	return (
 		<Alert
-			variant={notice.tone === 'error' ? 'destructive' : 'default'}
 			role={notice.tone === 'error' ? 'alert' : 'status'}
 			aria-live={notice.tone === 'error' ? undefined : 'polite'}
-			className={cn(TONE_CLASSES[notice.tone])}
+			className={cn('rounded-2xl font-medium', ground)}
 		>
-			<AlertDescription className="text-current">{notice.message}</AlertDescription>
+			<Icon className="size-5" aria-hidden />
+			<AlertDescription className="text-body text-pretty text-current">
+				{notice.message}
+			</AlertDescription>
 		</Alert>
 	);
 }

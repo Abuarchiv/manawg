@@ -36,7 +36,7 @@ export function RecurringStage({ monthly, next, loading, failed }: RecurringStag
 				<span
 					key={next.id}
 					aria-hidden
-					className="absolute -right-12 -bottom-13 duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16"
+					className="absolute -right-16 -bottom-11 duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16"
 				>
 					<ThingPhoto
 						thing={expensePicture(next.description, next.category)}

@@ -5,6 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { StageSheet } from '@/components/wg/Stage';
+import { InviteSheet } from '@/components/wg/settings/InviteSheet';
+import { MemberSheet } from '@/components/wg/settings/MemberSheet';
+import { SettingsStage } from '@/components/wg/settings/SettingsStage';
+import { useInviteLink } from '@/components/wg/settings/use-invite-link';
 import { useWg } from '@/components/wg/WgContextProvider';
 import {
 	buildEmptyExportSummary,
@@ -12,21 +17,32 @@ import {
 	type ExportSectionCounts,
 } from '@/composition/export';
 import { wgLoadError } from '@/core/guards/load-errors';
-import type { SettingsTab } from '@/core/guards/settings-tabs';
-import { getSettingsTabFromHash, SETTINGS_TABS } from '@/core/guards/settings-tabs';
+import {
+	getSettingsTabFromHash,
+	SETTINGS_TABS,
+	type SettingsTab,
+} from '@/core/guards/settings-tabs';
 import { apiFetch } from '@/core/infra/api-client';
 import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
+import { storyThings } from '../_components/story-things';
+import { useMemberFacts } from './use-member-facts';
 
-// Mimics title row plus card so the tab content barely jumps.
+// Heading, faces and the theme pictures, the shape of the first tab, so the content barely jumps.
 const tabFallback = () => (
-	<div className="grid gap-2.5" aria-hidden>
-		{[0, 1, 2].map((i) => (
-			<div key={i} className="grid gap-1">
-				<Skeleton className="h-3 w-24" />
-				<Skeleton className="h-32 w-full rounded-xl" />
-			</div>
-		))}
+	<div className="grid gap-3" aria-hidden>
+		<Skeleton className="my-2 h-7 w-32" />
+		<div className="flex gap-12">
+			<Skeleton className="size-[46px] rounded-full" />
+			<Skeleton className="size-[46px] rounded-full" />
+			<Skeleton className="size-[46px] rounded-full" />
+		</div>
+		<Skeleton className="mt-6 h-6 w-32" />
+		<div className="grid grid-cols-3 gap-2.5">
+			<Skeleton className="h-[90px] rounded-[17px]" />
+			<Skeleton className="h-[90px] rounded-[17px]" />
+			<Skeleton className="h-[90px] rounded-[17px]" />
+		</div>
 	</div>
 );
 
@@ -60,17 +76,37 @@ const DataTab = dynamic(() => loadDataTab().then((m) => m.DataTab), {
 });
 
 export default function SettingsPage() {
-	const { wg, members, identity } = useWg();
+	const { wg, members, identity, refreshMembers } = useWg();
 	const t = useTranslations('settings');
 	const m = useMessage();
+	const inviteLink = useInviteLink(wg.shareCode, identity.memberId);
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const [exportSummary, setExportSummary] =
 		useState<ReturnType<typeof buildExportSummaryFromCounts>>(buildEmptyExportSummary);
 	const [exportSummaryError, setExportSummaryError] = useState<Message | null>(null);
-	// The summary starts with zero counts so the CSV select has its sections; they are shown only once loaded.
+	// The summary starts with zero counts so the CSV tiles are there at once; they are shown only once loaded.
 	const [exportCountsLoaded, setExportCountsLoaded] = useState(false);
 	// The hash is read in the mount effect below: reading it here would differ from the server render.
 	const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+	const [openMemberId, setOpenMemberId] = useState<string | null>(null);
+	const openMember = members.find((member) => member.id === openMemberId) ?? null;
+	// For a flatmate's sheet and for leaving, which is on the access tab.
+	const facts = useMemberFacts(
+		wg.shareCode,
+		identity.memberId,
+		openMember !== null || activeTab === 'access',
+	);
+	const debts = facts === null ? null : facts?.debts;
+	const latest = new Set(
+		facts?.stories
+			.filter((story) => story.memberId === openMemberId)
+			.flatMap((story) => storyThings(story)),
+	);
+
+	// The layout's roster has no roles; load them so that the admin badge is right from the start.
+	useEffect(() => {
+		void refreshMembers();
+	}, [refreshMembers]);
 
 	// Preload tab chunks: offline, every tab switch would otherwise fail, and the import stays cached.
 	useEffect(() => {
@@ -107,7 +143,8 @@ export default function SettingsPage() {
 		};
 	}, [activeTab, encodedShareCode, identity.memberId]);
 
-	// After a tab switch, scroll to the start of the new content, not into the middle (scroll padding keeps the bar clear).
+	// After a tab switch the page either stands at its top or the strip sticks with the new content
+	// right below it. Anywhere between, and on a tab too short to get there, the stage would be half gone.
 	const previousTab = useRef(activeTab);
 	useEffect(() => {
 		if (previousTab.current === activeTab) return;
@@ -116,8 +153,18 @@ export default function SettingsPage() {
 			const strip = document.querySelector<HTMLElement>('[data-sticky-tabs]');
 			const panel = document.querySelector<HTMLElement>('[role="tabpanel"]');
 			if (!strip || !panel) return;
-			if (panel.getBoundingClientRect().top < strip.getBoundingClientRect().bottom)
-				panel.scrollIntoView({ block: 'start' });
+			strip
+				.querySelector('[aria-selected="true"]')
+				?.scrollIntoView({ block: 'nearest', inline: 'center' });
+			const start =
+				window.scrollY +
+				panel.getBoundingClientRect().top -
+				strip.offsetHeight -
+				Number.parseFloat(getComputedStyle(strip).top);
+			const reachable =
+				window.scrollY >= start &&
+				document.documentElement.scrollHeight - window.innerHeight >= start;
+			window.scrollTo({ top: reachable ? start : 0 });
 		});
 		return () => cancelAnimationFrame(frame);
 	}, [activeTab]);
@@ -147,28 +194,32 @@ export default function SettingsPage() {
 		return () => observer.disconnect();
 	}, []);
 
+	function showTab(tab: SettingsTab): void {
+		window.history.replaceState(null, '', SETTINGS_TABS.find(({ id }) => id === tab)?.hash);
+		setActiveTab(tab);
+	}
+
 	return (
-		<div
-			data-household-content
-			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
-		>
+		<div data-household-content className="mx-auto flex w-full min-w-0 flex-1 flex-col">
 			<h1 className="sr-only">{t('title')}</h1>
-			<div className="min-w-0">
+			<SettingsStage />
+			{/* Clipped (not hidden, the strip has to stick): the strip would square off the round corners. */}
+			<StageSheet className="flex-1 gap-0 overflow-clip pt-1">
 				<Tabs
-					className="min-w-0"
+					className="min-w-0 flex-1"
 					value={activeTab}
 					onValueChange={(next) => {
-						const tabId = next as SettingsTab;
-						const target = SETTINGS_TABS.find((t) => t.id === tabId);
-						if (target) window.history.replaceState(null, '', target.hash);
-						setActiveTab(tabId);
+						const target = SETTINGS_TABS.find((tab) => tab.id === next);
+						if (target) showTab(target.id);
 					}}
 				>
+					{/* One line, also on a narrow phone; it scrolls when large text needs the room, so the
+					    strip stays low while it sticks. */}
 					<TabsList
 						data-sticky-tabs
-						className="sticky z-20 flex flex-wrap before:absolute before:-inset-x-4 before:-top-[var(--sticky-tabs-mask)] before:h-[var(--sticky-tabs-mask)] before:bg-background before:content-[''] h-auto min-w-0 max-w-full w-full gap-1 rounded-xl p-1"
+						className="sticky z-10 -mx-5 flex w-auto max-w-none flex-nowrap scroll-px-3 justify-between gap-0 overflow-x-auto rounded-none bg-background px-[clamp(0.375rem,7.3vw-1.08rem,0.75rem)] py-2 shadow-[0_-1.25rem_0_var(--background)] [scrollbar-width:none]"
 						style={{
-							top: 'calc(env(safe-area-inset-top, 0px) + var(--banner-stack-height, 0px) + var(--app-header-height, 0px) + 0.25rem)',
+							top: 'calc(env(safe-area-inset-top, 0px) + var(--banner-stack-height, 0px) + var(--app-header-height, 0px))',
 						}}
 					>
 						{SETTINGS_TABS.map((tab) => (
@@ -176,7 +227,7 @@ export default function SettingsPage() {
 								key={tab.id}
 								value={tab.id}
 								id={`tab-${tab.id}`}
-								className="min-w-fit flex-[1_1_auto] px-1 text-center text-xs [overflow-wrap:normal]"
+								className="min-h-11 flex-none px-[clamp(0.375rem,10.5vw-1.7rem,0.875rem)] text-xs whitespace-nowrap text-muted-foreground not-forced-colors:data-active:bg-foreground! not-forced-colors:data-active:text-background! data-active:shadow-none!"
 							>
 								{m({ key: tab.label })}
 							</TabsTrigger>
@@ -185,22 +236,26 @@ export default function SettingsPage() {
 
 					<TabsContent
 						value={activeTab}
-						className="mt-2 grid min-w-0 max-w-full gap-2.5 outline-none"
+						className="mt-1 flex min-w-0 flex-col gap-9 outline-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
+						key={activeTab}
 					>
 						{activeTab === 'profile' && (
-							<ProfileTab
-								memberName={identity.name}
-								wgName={wg.name}
-								shareCode={wg.shareCode}
-								memberId={identity.memberId}
-							/>
+							<ProfileTab onInvite={inviteLink.start} onOpenMember={setOpenMemberId} />
 						)}
 
 						{activeTab === 'notifications' && (
 							<NotificationSection code={wg.shareCode} memberId={identity.memberId} />
 						)}
 
-						{activeTab === 'access' && <AccessTab wg={wg} members={members} identity={identity} />}
+						{activeTab === 'access' && (
+							<AccessTab
+								wg={wg}
+								members={members}
+								identity={identity}
+								inviteLink={inviteLink}
+								debts={debts}
+							/>
+						)}
 
 						{activeTab === 'data' && (
 							<DataTab
@@ -213,7 +268,14 @@ export default function SettingsPage() {
 						)}
 					</TabsContent>
 				</Tabs>
-			</div>
+			</StageSheet>
+			<InviteSheet link={inviteLink} />
+			<MemberSheet
+				member={openMember}
+				debts={debts}
+				latest={[...latest]}
+				onClose={() => setOpenMemberId(null)}
+			/>
 		</div>
 	);
 }
