@@ -37,7 +37,8 @@ settled.
   instance.
 - The shopping list reads more German packaging words as part of the amount: "2 Tüten Chips" is
   saved as "Chips" with the amount "2 Tüten", and the same goes for Becher, Kiste, Kasten, Tafel,
-  Netz, Stange, Tube, Sack, Paket and Päckchen. Nothing to do on a self-hosted instance.
+  Netz, Stange, Tube, Sack, Paket and Päckchen. When the packaging is the item itself, as in
+  "20 Becher mit Deckel", the name stays whole. Nothing to do on a self-hosted instance.
 - The Docker image installs the patched busybox packages (CVE-2026-124747) on amd64. Alpine has not
   published the patch for arm64 yet, so arm64 images keep the old version until it does.
 
