@@ -3,6 +3,7 @@
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
+import { useTheme } from './ThemeProvider';
 
 /**
  * Floating glass tab bar for the public shell and the WG shell; children are the NavItems. The page
@@ -48,8 +49,9 @@ export function AppBottomNav({ label, children }: { label: string; children: Rea
 			)}
 		>
 			{/* Safari tints its toolbar with the colour at this edge. It turns the gradient into grey
-			    and ignores strips thinner than 6px. */}
+			    and ignores strips thinner than 6px, and keeps the first colour it saw for an element. */}
 			<span
+				key={useTheme().resolvedTheme}
 				aria-hidden
 				className="pointer-events-none fixed inset-x-0 bottom-0 z-1 h-1.5 bg-background"
 			/>
