@@ -981,6 +981,40 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--glass-active: rgb(255 255 255 / 0.16);
 	}
 
+	/* The colour of an area. Set on the root, because the status bar, the pull to refresh and the
+	   offline card lie outside the stage and wear its colour too. */
+	:root:has([data-ground="green"]) {
+		--stage-top: #c3ee9f;
+		--stage:
+			linear-gradient(180deg, var(--stage-top), transparent 9rem),
+			radial-gradient(ellipse at 87% 68%, #ddf8c4, transparent 58%),
+			linear-gradient(120deg, #bfec9b, #a3e07a);
+		--stage-light: rgb(245 255 235 / 0.3);
+	}
+	:root:has([data-ground="orange"]) {
+		--stage-top: #ff8d3c;
+		--stage:
+			linear-gradient(180deg, var(--stage-top), transparent 7rem),
+			radial-gradient(ellipse at 58% 30%, #ffb14b, transparent 62%),
+			linear-gradient(112deg, #ff6b2c, #ff8437);
+		--stage-light: rgb(255 220 150 / 0.13);
+	}
+	.dark:has([data-ground="green"]) {
+		--stage-top: #1d2b22;
+		--stage:
+			radial-gradient(ellipse at 100% 95%, #2f5a3c, transparent 78%),
+			linear-gradient(#1d2b22, #1d2b22);
+		--stage-light: rgb(190 255 170 / 0.06);
+	}
+	.dark:has([data-ground="orange"]) {
+		--stage-top: #55210e;
+		--stage:
+			linear-gradient(180deg, var(--stage-top), transparent 7rem),
+			radial-gradient(ellipse at 70% 45%, #a5491a, transparent 66%),
+			linear-gradient(112deg, #6b2610, #7c3214);
+		--stage-light: rgb(255 200 130 / 0.05);
+	}
+
 	@media (min-width: 30rem) {
 		:root {
 			--app-backdrop: #ebeae6;
