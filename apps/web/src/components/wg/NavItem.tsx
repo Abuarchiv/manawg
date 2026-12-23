@@ -129,8 +129,13 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 				prefetch
 				aria-current={isActive ? (isCurrentPage ? 'page' : 'location') : undefined}
 				data-bottom-nav-item
-				onClick={() => {
+				onClick={(event) => {
 					if (!isActive) haptic('light');
+					// As in every app: a tap on the open tab leads back to its top.
+					if (normalizedPath !== linkHref || location.search || event.metaKey || event.ctrlKey)
+						return;
+					event.preventDefault();
+					window.scrollTo({ top: 0 });
 				}}
 				className={cn(
 					'flex min-h-12.5 w-full flex-col items-center justify-center gap-px rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
