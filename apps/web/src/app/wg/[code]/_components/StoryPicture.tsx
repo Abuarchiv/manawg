@@ -46,7 +46,8 @@ function BigThing({ thing, box, turn = 0 }: { thing: Thing; box: number; turn?: 
 			thing={thing}
 			box={box}
 			className="motion-safe:animate-story-thing drop-shadow-[0_1.5rem_1.5rem_rgb(0_0_0/0.22)]"
-			style={turned(turn)}
+			// Whole things: the spout of the can and the handles of the bag stay in the picture.
+			style={{ ...turned(turn), maxWidth: '84%', maxHeight: '88%' }}
 		/>
 	);
 }

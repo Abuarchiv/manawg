@@ -304,7 +304,7 @@ textarea,
 
 /* Content fades out below the status bar and above the tab bar instead of being cut off. */
 .scroll-edge-bottom {
-	background: linear-gradient(to top, var(--background) 20%, transparent);
+	background: linear-gradient(to top, var(--background) 45%, transparent);
 }
 
 /* Tab bar: one capsule, the marker glides to the active tab. The fifth is the number of tabs. */
@@ -406,15 +406,15 @@ html:has([data-chat-frame]) [data-app-chrome] {
 }
 /* Paper behind the conversation: household things as faint lines. */
 .chat-paper {
-	--paper: #f1ece1;
-	--paper-line: rgb(107 93 63 / 0.14);
+	--paper: #f5f0e5;
+	--paper-line: rgb(137 112 67 / 0.17);
 	position: relative;
 	isolation: isolate;
 	background-color: var(--paper);
 }
 .dark .chat-paper {
-	--paper: #171612;
-	--paper-line: rgb(243 230 196 / 0.09);
+	--paper: #1b1b19;
+	--paper-line: rgb(235 211 160 / 0.12);
 }
 .chat-paper::before {
 	content: "";
@@ -486,6 +486,24 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	from {
 		opacity: 0;
 		transform: translateY(1.75rem) scale(0.86) rotate(6deg);
+	}
+}
+/* The stage unrolled over the page for a moment. */
+.stage-unroll {
+	background: var(--stage-unrolled);
+	box-shadow: 0 1rem 1.5rem -0.75rem rgb(60 40 0 / 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.stage-unroll {
+		animation: stage-unroll 0.36s cubic-bezier(0.25, 1, 0.4, 1) both;
+	}
+}
+@keyframes stage-unroll {
+	from {
+		clip-path: inset(0 0 100% 0);
+	}
+	to {
+		clip-path: inset(0 0 -3rem 0);
 	}
 }
 /* Paper strips fly out of the finished thing and fall away. */
@@ -571,7 +589,7 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	inset: -1.25rem;
 	z-index: -1;
 	background:
-		radial-gradient(ellipse at 80% 40%, rgb(255 255 255 / 0.55), transparent 60%),
+		radial-gradient(ellipse at 80% 72%, rgb(255 255 255 / 0.5), transparent 55%),
 		repeating-linear-gradient(
 			146deg,
 			transparent 0 70px,
@@ -579,6 +597,8 @@ html:has([data-chat-frame]) [data-app-chrome] {
 			transparent 152px
 		);
 	filter: blur(10px);
+	/* The words at the top keep a calm ground. */
+	mask-image: linear-gradient(transparent 30%, #000 55%);
 }
 /* A till receipt with torn edges. */
 .story-receipt {
@@ -863,6 +883,9 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 			linear-gradient(180deg, var(--stage-top), transparent 9rem),
 			radial-gradient(ellipse at 87% 68%, #ffe793, transparent 58%),
 			linear-gradient(120deg, #ffdf52, #ffcf20);
+		--stage-unrolled:
+			radial-gradient(ellipse at 87% -10%, #ffe793, transparent 58%),
+			linear-gradient(100deg, #ffd93c, #ffcf20);
 		--stage-light: rgb(255 248 198 / 0.27);
 		/* Quiet grounds behind photos of things. */
 		--lilac: #ece7fb;
@@ -875,7 +898,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--leaf: #e6f3dc;
 
 		--segment-shadow: 0 0 0 0.5px rgb(23 24 26 / 0.05), 0 2px 8px rgb(23 24 26 / 0.12);
-		--glass: rgb(255 255 255 / 0.72);
+		--glass: rgb(255 255 255 / 0.84);
 		--glass-edge: rgb(23 24 26 / 0.12);
 		--glass-rim: rgb(255 255 255 / 0.9);
 		--glass-active: rgb(23 24 26 / 0.09);
@@ -914,6 +937,9 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--stage:
 			radial-gradient(ellipse at 100% 95%, #55472a, transparent 78%),
 			linear-gradient(#222321, #222321);
+		--stage-unrolled:
+			radial-gradient(ellipse at 100% -5%, #55472a, transparent 78%),
+			linear-gradient(#222321, #222321);
 		--stage-light: rgb(255 230 150 / 0.07);
 		--lilac: #3a3357;
 		--mint: #21453b;
@@ -924,7 +950,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--lemon: #4a4120;
 		--leaf: #2e4424;
 		--segment-shadow: none;
-		--glass: rgb(38 38 41 / 0.7);
+		--glass: rgb(38 38 41 / 0.84);
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);
 		--glass-active: rgb(255 255 255 / 0.16);

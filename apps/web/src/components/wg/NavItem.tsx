@@ -149,7 +149,7 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 				>
 					{isActive ? FILLED[iconKey] : <path d={OUTLINES[iconKey]} />}
 				</svg>
-				<span className="max-w-full text-center text-[length:clamp(11px,0.6875rem,max(11px,3.3vw))] leading-3.5 font-semibold tracking-[-0.01em] whitespace-nowrap">
+				<span className="max-w-full text-center text-[length:clamp(11px,0.75rem,max(11px,3.3vw))] leading-3.5 font-semibold tracking-[-0.01em] whitespace-nowrap">
 					{labelText}
 				</span>
 			</Link>

@@ -158,7 +158,7 @@ function ThingLine({
 		<div className="flex items-center gap-3">
 			<MemberAvatar name={story.memberName} size={40} />
 			<div className="min-w-0 flex-1">
-				<h3 className="line-clamp-4 text-body leading-tight font-normal break-words hyphens-auto">
+				<h3 className="line-clamp-4 text-body leading-tight font-normal break-words">
 					{t.rich(story.kind === 'chore' ? 'finished' : 'bought', {
 						who: richArgument(
 							<b key="who" className="font-bold">
@@ -211,7 +211,15 @@ function ShoppingPost({
 			<div className="-mx-5">
 				<ClothPicture things={[...new Set(things)]} />
 			</div>
-			<ul className="flex flex-col gap-2">
+			{/* Two people with one thing each stand below their half of the picture. */}
+			<ul
+				className={cn(
+					'grid gap-x-3 gap-y-2',
+					trips.length === 2 &&
+						trips.every((trip) => trip.subjects.length === 1) &&
+						'min-[24rem]:grid-cols-2',
+				)}
+			>
 				{trips.map((trip) => {
 					const isMe = trip.memberId === memberId;
 					return (
@@ -296,12 +304,18 @@ function ChorePost({
 			{thing && (
 				<span
 					aria-hidden
-					className="absolute inset-y-0 right-1 -z-1 flex w-[34%] rotate-4 items-center justify-center"
+					className={cn(
+						'absolute inset-y-3 right-3 -z-1 flex w-[32%] rotate-4 items-center justify-center',
+						// On a narrow phone the reply line needs the whole width.
+						!isMe && '@max-[19rem]:bottom-11',
+					)}
 				>
+					{/* Fits into its column whole, a tall vacuum cleaner as well as a wide can. */}
 					<ThingPhoto
 						thing={thing}
 						box={138}
-						className="max-w-full drop-shadow-[0_0.75rem_0.75rem_rgb(0_0_0/0.22)]"
+						style={{ width: '100%', height: '100%', maxHeight: '8.5rem' }}
+						className="drop-shadow-[0_0.75rem_0.75rem_rgb(0_0_0/0.22)]"
 					/>
 				</span>
 			)}
