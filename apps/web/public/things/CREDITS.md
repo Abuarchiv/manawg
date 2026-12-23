@@ -16,7 +16,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `bread.webp`       | Monika Grabkowska      | https://unsplash.com/photos/brown-bread-on-white-textile-mha2dvydACg                                          |
 | `broom.webp`       | Magnus S               | https://unsplash.com/photos/a-broom-sitting-on-the-ground-next-to-a-body-of-water-tDF0AY7ECXY                 |
 | `brush.webp`       | - Kenny                | https://unsplash.com/photos/a-white-and-yellow-scrub-brush-on-a-yellow-background-Bd5jN1HsneQ                 |
-| `bulb.webp`        | Jorge Campos           | https://unsplash.com/photos/a-white-led-light-bulb-on-a-yellow-background-2SvyrmjzlKw                         |
+| `bulb.webp`        | Jakub Żerdzicki        | https://unsplash.com/photos/a-close-up-of-a-light-bulb-on-a-table-z_nks-MiWpM                                 |
 | `burger.webp`      | amirali mirhashemian   | https://unsplash.com/photos/shallow-focus-photo-of-hamburger-pucP6jZSyV4                                      |
 | `butter.webp`      | Jess Bailey            | https://unsplash.com/photos/white-ceramic-bowl-with-white-liquid-tT5ACBfqo0s                                  |
 | `cake.webp`        | Eugene Kuznetsov       | https://unsplash.com/photos/brown-cake-with-assorted-color-candies-Dkenkd-lwkc                                |
@@ -31,7 +31,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `coffeecup.webp`   | Mockup Graphics        | https://unsplash.com/photos/white-ceramic-mug-with-brown-liquid-gkzFuyAeXeY                                   |
 | `coins.webp`       | Roman Wimmers          | https://unsplash.com/photos/silver-and-gold-round-coins-9qr4XioEtz4                                           |
 | `cookies.webp`     | Snappr                 | https://unsplash.com/photos/two-chocolate-chip-cookies-on-a-white-plate-Tk3oXazXd10                           |
-| `crate.webp`       | Markus Spiske          | https://unsplash.com/photos/blue-and-red-ceramic-mugs-UKkdRPvLpS8                                             |
+| `crate.webp`       | Carlos Bastias         | https://unsplash.com/photos/corona-extra-beer-bottles-on-brown-wooden-crate-uGUDHBCsC0E                       |
 | `cucumber.webp`    | Mockup Graphics        | https://unsplash.com/photos/green-cucumber-on-white-surface-UrLT3x0x9sA                                       |
 | `detergent.webp`   | Sufyan                 | https://unsplash.com/photos/a-white-plastic-bottle-with-a-blue-cap-9wCOqpBJRHI                                |
 | `dice.webp`        | Jonathan Petersson     | https://unsplash.com/photos/two-red-and-white-dices-a6N685qLsHQ                                               |
@@ -65,7 +65,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `mushroom.webp`    | Natalia Gasiorowska    | https://unsplash.com/photos/a-group-of-mushrooms-sitting-on-top-of-a-table-BSZ5UgQeoDY                        |
 | `netbag.webp`      | No Revisions           | https://unsplash.com/photos/mesh-bag-with-fresh-produce-and-sauce-ixS7UCRJTdM                                 |
 | `oatmilk.webp`     | Sonja Jan              | https://unsplash.com/photos/a-bottle-of-milk-and-a-cork-on-a-table-nuBOpjjEkDo                                |
-| `oil.webp`         | Boglárka Salamon       | https://unsplash.com/photos/a-bottle-of-liquid-with-a-lemon-on-a-table-VX5wTA89548                            |
+| `oil.webp`         | Roberta Sorge          | https://unsplash.com/photos/clear-glass-cruet-bottle-uOBApnN_K7w                                              |
 | `onions.webp`      | Mockup Graphics        | https://unsplash.com/photos/3-white-garlic-on-white-background-bC1fXU1v98U                                    |
 | `orange.webp`      | Abdullah Nazeer        | https://unsplash.com/photos/a-single-orange-sitting-on-top-of-a-white-surface-E3tj-mse3W4                     |
 | `pan.webp`         | Cooker King            | https://unsplash.com/photos/black-frying-pan-on-white-surface-Mv3JygH8eXQ                                     |
