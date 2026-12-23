@@ -13,21 +13,26 @@ let inserted: Record<string, unknown>[] = [];
 let dispatched = 0;
 let audited = 0;
 
-const members = [creditorId, debtorId].map((id) => ({
+const names = { [creditorId]: 'Anna', [debtorId]: 'Ben', [actorId]: 'Alex' };
+const members = Object.entries(names).map(([id, name]) => ({
 	id,
-	name: id === creditorId ? 'Anna' : 'Ben',
+	name,
 	notifyReminders: true,
 	pushOptIn: true,
 	authUserId: null,
+	color: null,
+	deactivatedAt: null as Date | null,
 }));
-const openExpenses = [
-	{
-		paidByMemberId: creditorId,
+
+function owes(debtorMemberId: string, paidByMemberId: string, amountCents: number) {
+	return {
+		paidByMemberId,
 		currency: 'EUR',
 		occurredAt: '2026-09-01T10:00:00.000Z',
-		splits: [{ debtorMemberId: debtorId, amountCents: 1000, settledAt: null }],
-	},
-];
+		splits: [{ debtorMemberId, amountCents, settledAt: null }],
+	};
+}
+let openExpenses = [owes(debtorId, creditorId, 1000)];
 
 // Reads answer the member rows; the admin lookup (`.limit`) answers the active admin.
 const db = {
@@ -62,7 +67,6 @@ mock.module('drizzle-orm', {
 		desc: (column: unknown) => column,
 		eq: (column: unknown, value: unknown) => [column, value],
 		gte: (column: unknown, value: unknown) => [column, value],
-		inArray: (column: unknown, values: unknown) => [column, values],
 		isNull: (column: unknown) => column,
 		sql: (parts: unknown, ...values: unknown[]) => ({ parts, values }),
 	},
@@ -145,6 +149,8 @@ function setup() {
 	inserted = [];
 	dispatched = 0;
 	audited = 0;
+	openExpenses = [owes(debtorId, creditorId, 1000)];
+	for (const member of members) member.deactivatedAt = null;
 }
 
 function post(debtorMemberId = debtorId, creditorMemberId = creditorId) {
@@ -186,4 +192,37 @@ test('an admin sends a reminder for a debt owed to someone else', async () => {
 	assert.equal(inserted.length, 1);
 	assert.equal(inserted[0]?.sentByMemberId, actorId);
 	assert.equal(dispatched, 1);
+});
+
+test('the reminder names the amount that is left after setting off debts across the flat', async () => {
+	setup();
+	callerId = creditorId;
+	// Ben owes Anna 10,00, Anna owes Alex 4,00: Ben pays Anna 6,00 and Alex 4,00.
+	openExpenses.push(owes(creditorId, actorId, 400));
+	const response = await post();
+	assert.equal(response.status, 200);
+	assert.equal(inserted[0]?.amountCents, 600);
+});
+
+test('nobody is reminded of a debt that is set off completely', async () => {
+	setup();
+	callerId = creditorId;
+	// Ben owes Anna 10,00 and gets 10,00 from Alex: Alex pays Anna, Ben has nothing to pay.
+	openExpenses.push(owes(actorId, debtorId, 1000));
+	const response = await post();
+	assert.equal(response.status, 409);
+	assert.equal((await response.json()).error, 'no_open_debt');
+	assert.equal(inserted.length, 0);
+	assert.equal(dispatched, 0);
+});
+
+test('someone who has left the flat is not reminded', async () => {
+	setup();
+	callerId = creditorId;
+	const debtor = members.find((member) => member.id === debtorId);
+	if (debtor) debtor.deactivatedAt = new Date();
+	const response = await post();
+	assert.equal(response.status, 400);
+	assert.equal((await response.json()).error, 'member_not_in_wg');
+	assert.equal(inserted.length, 0);
 });

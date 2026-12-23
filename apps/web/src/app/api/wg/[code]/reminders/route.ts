@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
@@ -28,11 +28,8 @@ import { checkRateLimit, reminderSendLimiter } from '@/core/rate-limit';
 import { persistWarningOrDrop } from '@/core/replay-warning';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { currencySchema } from '@/core/validators/currency';
-import {
-	computeBalances,
-	computeOldestDebtAgeDays,
-	findPairBalance,
-} from '@/features/expenses/debts';
+import { buildSettlementSummary } from '@/features/expenses/debt-reduction';
+import { computeOldestDebtAgeDays } from '@/features/expenses/debts';
 import {
 	canSendReminder,
 	formatReminderMessage,
@@ -122,20 +119,16 @@ export const POST = withWgRoute('reminders POST', async (req, { code }) => {
 				notifyReminders: wgMembers.notifyReminders,
 				pushOptIn: wgMembers.pushOptIn,
 				authUserId: wgMembers.authUserId,
+				color: wgMembers.color,
+				deactivatedAt: wgMembers.deactivatedAt,
 			})
 			.from(wgMembers)
-			.where(
-				and(
-					eq(wgMembers.wgId, wg.id),
-					inArray(wgMembers.id, [debtorMemberId, creditorMemberId]),
-					isNull(wgMembers.deactivatedAt),
-				),
-			);
-		if (memberRows.length !== 2) return { stop: badRequest('member_not_in_wg') };
-
+			.where(eq(wgMembers.wgId, wg.id));
 		const debtor = memberRows.find((row) => row.id === debtorMemberId);
 		const creditor = memberRows.find((row) => row.id === creditorMemberId);
-		if (!debtor || !creditor) return { stop: badRequest('member_not_in_wg') };
+		if (!debtor || !creditor || debtor.deactivatedAt || creditor.deactivatedAt) {
+			return { stop: badRequest('member_not_in_wg') };
+		}
 
 		if (!debtor.notifyReminders) {
 			return { stop: forbidden('debtor_opted_out', 'debtor_opted_out') };
@@ -152,12 +145,18 @@ export const POST = withWgRoute('reminders POST', async (req, { code }) => {
 			loadExpensesWithSplits(wg.id),
 			loadCompletedExpensePayments(wg.id),
 		]);
-		const balances = computeBalances(openExpenses, payments);
-		const pair = findPairBalance(balances, debtorMemberId, creditorMemberId, currency);
-		if (!pair || pair.amountCents <= 0) {
-			return { stop: conflict('no_open_debt', 'no_open_debt') };
-		}
-		return { input: { debtor, creditor, openExpenses, payments, pair } };
+		// The payment every page shows, set off across the whole flat: only that one can be reminded
+		// of, and the message names its amount.
+		const debt = buildSettlementSummary(openExpenses, memberRows, payments).simplified.find(
+			(open) =>
+				open.fromId === debtorMemberId &&
+				open.toId === creditorMemberId &&
+				open.currency === currency,
+		);
+		if (!debt) return { stop: conflict('no_open_debt', 'no_open_debt') };
+		return {
+			input: { debtor, creditor, openExpenses, payments, pair: { amountCents: debt.cents } },
+		};
 	};
 
 	const recentSince = new Date(Date.now() - REMINDER_COOLDOWN_HOURS * 60 * 60 * 1000);
