@@ -249,7 +249,9 @@ test.describe('English cleaning rota', () => {
 		const from = page.getByLabel('From', { exact: true });
 		await from.fill('');
 		await expect(page.getByText('Pick a day')).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Save time away' })).toBeDisabled();
+		await page.getByRole('button', { name: 'Save time away' }).click();
+		await expect(page.getByText('Dates missing.')).toBeVisible();
+		await expect(from).toBeFocused();
 		await from.fill(new Date(Date.now() + 2 * DAY_MS).toISOString().slice(0, 10));
 		await page.getByRole('button', { name: 'Save time away' }).click();
 		await expect(

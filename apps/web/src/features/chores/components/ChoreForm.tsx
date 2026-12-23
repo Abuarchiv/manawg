@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode, RefObject } from 'react';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useDayText } from '@/core/hooks/use-day-text';
 import { berlinDayKey } from '@/core/utils/berlin-day';
+import { formDueAt } from '@/features/chores/chore-due-date';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { ChoreFields } from '@/features/chores/components/ChoreFields';
 import type { ChoreMember } from '@/features/chores/components/chore-types';
@@ -37,6 +39,7 @@ export function ChoreForm({
 	children?: ReactNode;
 }) {
 	const t = useTranslations('chores.form');
+	const dayText = useDayText();
 	return (
 		<Drawer
 			open={open}
@@ -65,7 +68,7 @@ export function ChoreForm({
 						awayIds={awayIds}
 						due={{
 							label: t('firstDue'),
-							empty: t('dueIn', { unit: values.recurrenceType, count: values.interval }),
+							empty: dayText(formDueAt(values), 'short'),
 							min: berlinDayKey(new Date()),
 						}}
 						pending={pending}

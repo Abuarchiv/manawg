@@ -112,7 +112,11 @@ export function ActivityFilters({
 					/>
 				</InputGroup>
 				<Drawer open={open} onOpenChange={setOpen}>
-					<DrawerTrigger render={<Button id={FILTER_BUTTON_ID} className="min-h-12 px-4.5" />}>
+					<DrawerTrigger
+						render={
+							<Button id={FILTER_BUTTON_ID} variant="secondary" className="min-h-12 px-4.5" />
+						}
+					>
 						<SlidersHorizontal aria-hidden />
 						{t('filter')}
 					</DrawerTrigger>

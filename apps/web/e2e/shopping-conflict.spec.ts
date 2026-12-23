@@ -127,11 +127,16 @@ test.describe('shopping conflict handling', () => {
 		await dismissOnboarding(page);
 
 		await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
-		const remove = page.getByRole('button', { name: /entfernen: Milch$/ });
-		const confirmRemove = page.getByRole('button', { name: 'Endgültig entfernen: Milch' });
-		// The first tap arms, the second confirms; click only once the confirm state shows.
+		const menu = page.getByRole('button', { name: 'Weitere Aktionen: Milch' });
+		const remove = page.getByRole('menuitem', { name: 'Artikel entfernen' });
+		const confirmRemove = page
+			.getByRole('dialog', { name: '„Milch“ endgültig entfernen?' })
+			.getByRole('button', { name: 'Endgültig entfernen' });
+		await menu.click();
 		await remove.click();
 		await confirmRemove.click();
+		await expect(confirmRemove).toHaveCount(0);
+		await menu.click();
 		await expect(remove).toBeDisabled();
 		releaseDelete();
 

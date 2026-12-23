@@ -2,15 +2,15 @@
 
 import { CalendarDays, ChartNoAxesColumnIncreasing, Pin, Repeat2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { CSSProperties, ReactNode, RefObject } from 'react';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import type { CSSProperties, RefObject } from 'react';
+import { NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DayRow } from '@/components/wg/DayRow';
-import { DetailRow } from '@/components/wg/DetailRow';
+import { SelectRow } from '@/components/wg/SelectRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
-import { titleFit } from '@/features/chores/components/ChoreFace';
+import { hyphenated, titleFit } from '@/features/chores/components/ChoreFace';
 import {
 	CADENCE_PRESETS,
 	capitalised,
@@ -29,36 +29,12 @@ const EFFORTS = [
 	{ value: 3, key: 'heavy' },
 ] as const;
 
-/** A title starts loud and steps down as it gets longer; its longest word always fits the line. */
+/** A title starts loud and steps down as it gets longer; `--fit` lets its longest word fit the line. */
 const titleSize = (title: string) =>
-	`min(${title.length <= 18 ? 1.875 : title.length <= 40 ? 1.5 : title.length <= 75 ? 1.25 : 1.0625}rem,${titleFit(title, 90)})`;
-
-/** The native picker, dressed as the value of its row. */
-function RowSelect({
-	id,
-	value,
-	disabled,
-	onChange,
-	children,
-}: {
-	id: string;
-	value: string;
-	disabled: boolean;
-	onChange: (value: string) => void;
-	children: ReactNode;
-}) {
-	return (
-		<NativeSelect
-			id={id}
-			value={value}
-			onChange={(event) => onChange(event.target.value)}
-			disabled={disabled}
-			className="[&_select]:min-h-11 [&_select]:rounded-md [&_select]:border-0 [&_select]:bg-transparent [&_select]:py-0 [&_select]:pr-6.5 [&_select]:pl-2 [&_select]:font-semibold [&_select]:[field-sizing:content] [&_svg]:right-0"
-		>
-			{children}
-		</NativeSelect>
-	);
-}
+	({
+		'--size': `${title.length <= 18 ? 1.875 : title.length <= 40 ? 1.5 : title.length <= 75 ? 1.25 : 1.0625}rem`,
+		'--fit': titleFit(title, 54),
+	}) as CSSProperties;
 
 interface ChoreFieldsProps {
 	/** Makes the element ids unique when both forms are mounted. */
@@ -94,28 +70,38 @@ export function ChoreFields({
 	const presets = CADENCE_PRESETS.some(([interval, type]) => `${type}:${interval}` === cadence)
 		? CADENCE_PRESETS
 		: [...CADENCE_PRESETS, [values.interval, values.recurrenceType] as const];
+	const cadenceText = (interval: number, type: RecurrenceType) =>
+		capitalised(render(formatChoreCadence(interval, type)));
+	const effort = EFFORTS.find(({ value }) => value === values.effort) ?? EFFORTS[0];
 	return (
 		<>
 			<div
 				className={cn(
-					'@container flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 pt-3 pb-3 transition-colors duration-300 focus-within:ring-2 focus-within:ring-foreground/20',
+					'@container relative flex min-h-[148px] shrink-0 items-center overflow-hidden rounded-3xl transition-colors duration-300 focus-within:ring-2 focus-within:ring-foreground/20',
 					styles.loud,
 				)}
 				style={{ '--tone': thingTone(thing) } as CSSProperties}
 			>
-				<span className="flex h-[124px] items-end">
+				{/* As on the poster of the plan: the thing on the right, cut by the edge. */}
+				<span
+					aria-hidden
+					className="absolute inset-y-0 -right-2 flex w-[42%] items-center justify-center-safe @max-[14rem]:hidden"
+				>
 					<ThingPhoto
 						key={thing}
 						thing={thing}
-						box={134}
+						box={158}
 						className="thing-shadow motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:slide-in-from-bottom-4 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.5,0.5,1)]"
 					/>
 				</span>
 				{/* The invisible words behind the field give it its height, so a long title is never cut. */}
 				<label
 					htmlFor={titleId}
-					className="grid min-h-14 w-full cursor-text content-center text-center text-(length:--size) leading-[1.1] font-extrabold tracking-[-0.03em] *:col-start-1 *:row-start-1 *:py-[0.1em]"
-					style={{ '--size': titleSize(values.title || t('taskPlaceholder')) } as CSSProperties}
+					className={cn(
+						'relative grid w-[62%] cursor-text content-center self-stretch py-3 pl-4 text-[length:min(var(--size),var(--fit))] leading-[1.1] font-extrabold tracking-[-0.03em] @max-[14rem]:w-full @max-[14rem]:pr-4 @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.15))] *:col-start-1 *:row-start-1 *:py-[0.1em]',
+						hyphenated(values.title),
+					)}
+					style={titleSize(values.title || t('taskPlaceholder'))}
 				>
 					<span
 						aria-hidden
@@ -129,7 +115,10 @@ export function ChoreFields({
 						aria-label={t('task')}
 						rows={1}
 						value={values.title}
-						onChange={(event) => onChange({ title: event.target.value.replace(/\s*\n\s*/g, ' ') })}
+						// One line of text that may wrap; blanks alone stay an empty title.
+						onChange={(event) =>
+							onChange({ title: event.target.value.replace(/\s*\n\s*/g, ' ').trimStart() })
+						}
 						onKeyDown={(event) => {
 							if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
 							event.preventDefault();
@@ -137,9 +126,10 @@ export function ChoreFields({
 						}}
 						maxLength={CHORE_TITLE_MAX}
 						placeholder={t('taskPlaceholder')}
+						required
 						disabled={pending}
 						enterKeyHint="done"
-						className="w-full min-w-0 resize-none bg-transparent text-center text-[length:inherit]! outline-none [overflow-wrap:anywhere] placeholder:text-current/70"
+						className="w-full min-w-0 resize-none bg-transparent text-[length:inherit]! outline-none [overflow-wrap:anywhere] placeholder:text-current/70"
 					/>
 				</label>
 			</div>
@@ -154,29 +144,24 @@ export function ChoreFields({
 				onChange={(assigned) => onChange({ assigned })}
 			/>
 			<div className="flex shrink-0 flex-col">
-				<DetailRow
+				<SelectRow
+					id={`${idPrefix}-rhythm`}
 					icon={Repeat2}
-					label={<label htmlFor={`${idPrefix}-rhythm`}>{t('rhythm')}</label>}
+					label={t('rhythm')}
+					display={cadenceText(values.interval, values.recurrenceType)}
+					value={cadence}
+					disabled={pending}
+					onChange={(value) => {
+						const [type, interval] = value.split(':');
+						onChange({ recurrenceType: type as RecurrenceType, interval: Number(interval) });
+					}}
 				>
-					<RowSelect
-						id={`${idPrefix}-rhythm`}
-						value={cadence}
-						disabled={pending}
-						onChange={(value) => {
-							const [type, interval] = value.split(':');
-							onChange({
-								recurrenceType: type as RecurrenceType,
-								interval: Number(interval),
-							});
-						}}
-					>
-						{presets.map(([interval, type]) => (
-							<NativeSelectOption key={`${type}:${interval}`} value={`${type}:${interval}`}>
-								{capitalised(render(formatChoreCadence(interval, type)))}
-							</NativeSelectOption>
-						))}
-					</RowSelect>
-				</DetailRow>
+					{presets.map(([interval, type]) => (
+						<NativeSelectOption key={`${type}:${interval}`} value={`${type}:${interval}`}>
+							{cadenceText(interval, type)}
+						</NativeSelectOption>
+					))}
+				</SelectRow>
 				<DayRow
 					id={`${idPrefix}-due`}
 					icon={CalendarDays}
@@ -187,50 +172,48 @@ export function ChoreFields({
 					disabled={pending}
 					onChange={(dueDay) => onChange({ dueDay })}
 				/>
-				<DetailRow
+				<SelectRow
+					id={`${idPrefix}-schedule`}
 					icon={Pin}
-					label={<label htmlFor={`${idPrefix}-schedule`}>{tDetails('schedule')}</label>}
+					label={tDetails('schedule')}
+					display={tDetails(values.scheduleMode)}
+					value={values.scheduleMode}
+					disabled={pending}
+					onChange={(value) => onChange({ scheduleMode: value === 'fixed' ? 'fixed' : 'floating' })}
 				>
-					<RowSelect
-						id={`${idPrefix}-schedule`}
-						value={values.scheduleMode}
-						disabled={pending}
-						onChange={(value) =>
-							onChange({ scheduleMode: value === 'fixed' ? 'fixed' : 'floating' })
-						}
-					>
-						<NativeSelectOption value="floating">{tDetails('floating')}</NativeSelectOption>
-						<NativeSelectOption value="fixed">{tDetails('fixed')}</NativeSelectOption>
-					</RowSelect>
-				</DetailRow>
-				<DetailRow
+					<NativeSelectOption value="floating">{tDetails('floating')}</NativeSelectOption>
+					<NativeSelectOption value="fixed">{tDetails('fixed')}</NativeSelectOption>
+				</SelectRow>
+				<SelectRow
+					id={`${idPrefix}-effort`}
 					icon={ChartNoAxesColumnIncreasing}
-					label={<label htmlFor={`${idPrefix}-effort`}>{tDetails('effort')}</label>}
+					label={tDetails('effort')}
+					display={tDetails(`effortLevel.${effort.key}`)}
+					value={effort.value}
+					disabled={pending}
+					onChange={(value) => onChange({ effort: Number(value) })}
 				>
-					<RowSelect
-						id={`${idPrefix}-effort`}
-						value={String(values.effort)}
-						disabled={pending}
-						onChange={(value) => onChange({ effort: Number(value) })}
-					>
-						{EFFORTS.map(({ value, key }) => (
-							<NativeSelectOption key={key} value={value}>
-								{tDetails(`effortLevel.${key}`)}
-							</NativeSelectOption>
-						))}
-					</RowSelect>
-				</DetailRow>
+					{EFFORTS.map(({ value, key }) => (
+						<NativeSelectOption key={key} value={value}>
+							{tDetails(`effortLevel.${key}`)}
+						</NativeSelectOption>
+					))}
+				</SelectRow>
 			</div>
 			<Textarea
 				id={`${idPrefix}-notes`}
 				aria-label={tDetails('notes')}
 				value={values.notes}
-				onChange={(event) => onChange({ notes: event.target.value })}
+				onChange={(event) => {
+					onChange({ notes: event.target.value });
+					// It grows with the text and would run under the foot of the sheet.
+					event.target.scrollIntoView({ block: 'nearest' });
+				}}
 				maxLength={CHORE_NOTES_MAX}
 				rows={2}
 				placeholder={tDetails('notesPlaceholder')}
 				disabled={pending}
-				className="min-h-22 shrink-0 border-transparent bg-secondary"
+				className="min-h-22 shrink-0 resize-none border-transparent bg-secondary"
 			/>
 		</>
 	);

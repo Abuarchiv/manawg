@@ -50,8 +50,8 @@ export default {
 		},
 	},
 	month: {
-		previous: 'Vorheriger Monat',
-		next: 'Nächster Monat',
+		previous: 'Vorheriger Monat, {month}',
+		next: 'Nächster Monat, {month}',
 		gridLabel: 'Kalender {month}',
 		weekdays: {
 			mon: 'Mo',
@@ -72,7 +72,7 @@ export default {
 		allDayUntil: 'ganztägig, bis {weekday} {date}',
 		allDayDate: '{weekday} {date}, ganztägig',
 		until: 'bis {when}',
-		clock: '{time} Uhr',
+		clock: '{time}\u00a0Uhr',
 		due: 'fällig',
 		plain: '{text}',
 		range: '{from} bis {to}',

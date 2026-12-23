@@ -1,12 +1,9 @@
-'use client';
-
 import { ShoppingBasket } from 'lucide-react';
-import { useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
 import { groceryThing } from '@/shared/things';
 
-/** Cut-out photo of a grocery; a basket when there is none for the name, or it cannot be loaded. */
+/** Cut-out photo of a grocery; a basket when there is none for the name. */
 export function GroceryPhoto({
 	name,
 	box,
@@ -17,14 +14,7 @@ export function GroceryPhoto({
 	className?: string;
 }) {
 	const thing = groceryThing(name);
-	const [broken, setBroken] = useState<string | undefined>(undefined);
-	if (thing && thing !== broken) {
-		return (
-			<span className="contents" onErrorCapture={() => setBroken(thing)}>
-				<ThingPhoto thing={thing} box={box} {...(className ? { className } : {})} />
-			</span>
-		);
-	}
+	if (thing) return <ThingPhoto thing={thing} box={box} {...(className ? { className } : {})} />;
 	const size = Math.round(box * 0.8);
 	return (
 		<span

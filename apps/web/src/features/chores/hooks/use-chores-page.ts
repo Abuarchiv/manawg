@@ -209,6 +209,7 @@ export function useChoresPage() {
 			// With ?absence=<id> the member expects to see that row, not an empty form.
 			startWithForm: absencesPanelActive && !absenceParam,
 			items: absences,
+			loaded: data.absencesLoaded,
 			flashId: flashAbsenceId,
 			form: absenceForm,
 			// Editing the form dismisses the previous save error.

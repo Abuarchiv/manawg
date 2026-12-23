@@ -10,6 +10,7 @@ import { NativeSelectOption } from '@/components/ui/native-select';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SelectRow } from '@/components/wg/SelectRow';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -23,7 +24,6 @@ import {
 	RecurringHead,
 } from '@/features/expenses/components/recurring/RecurringHead';
 import { RecurringSplitFields } from '@/features/expenses/components/recurring/RecurringSplitFields';
-import { SelectRow } from '@/features/expenses/components/recurring/SelectRow';
 import { EXPENSE_CATEGORIES } from '@/features/expenses/expense-categories';
 import {
 	DESCRIPTION_MAX_LENGTH,

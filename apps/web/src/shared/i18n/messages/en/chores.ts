@@ -117,7 +117,7 @@ export default {
 		assignedSr: 'Assigned to:',
 		assigneeAway: '{name} is away',
 		assigneeAwayShort: '{name} away',
-		away: 'away',
+		away: 'Away then',
 		free: 'Not assigned',
 		freeSince: 'Not assigned since\u00a0{day}',
 		since: 'since\u00a0{day}',
@@ -172,8 +172,6 @@ export default {
 		firstDue: 'First due',
 		due: 'Due on',
 		noDate: 'Pick a day',
-		dueIn:
-			'{unit, select, months {{count, plural, one {In # month} other {In # months}}} other {{count, plural, one {In # day} other {In # days}}}}',
 		assigned: 'Assigned to',
 		nobody: 'Nobody',
 		saveAria: 'Save task',

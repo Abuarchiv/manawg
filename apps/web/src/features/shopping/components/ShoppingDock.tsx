@@ -7,6 +7,7 @@ import { groceryThing, type Thing, thingUrl } from '@/shared/things';
 import { CartTray } from './CartTray';
 import { CART_ATTRIBUTE } from './fly-photo';
 import { ADD_ERROR_ID, ShoppingAddBar } from './ShoppingAddBar';
+import { TABLE_BOX } from './StillLife';
 import { SuggestionPills } from './SuggestionPills';
 import type { FreshPurchases } from './use-fresh-purchases';
 
@@ -47,7 +48,7 @@ export function ShoppingDock({
 	useEffect(() => {
 		if (!photos) return;
 		const timer = window.setTimeout(() => {
-			for (const thing of photos.split(',')) new Image().src = thingUrl(thing as Thing);
+			for (const thing of photos.split(',')) new Image().src = thingUrl(thing as Thing, TABLE_BOX);
 		}, PRELOAD_MS);
 		return () => window.clearTimeout(timer);
 	}, [photos]);

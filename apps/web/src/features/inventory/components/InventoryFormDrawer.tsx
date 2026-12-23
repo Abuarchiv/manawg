@@ -287,7 +287,7 @@ export function InventoryFormDrawer({
 						}}
 						className="flex min-h-0 flex-col"
 					>
-						<div className="flex min-h-0 flex-col overflow-y-auto px-5 pb-5">
+						<div className="flex min-h-0 scroll-pb-4 flex-col overflow-y-auto px-5 pb-4">
 							<InventoryFormFields
 								draft={draft}
 								quantity={parseQuantityText(draft.quantityText)}

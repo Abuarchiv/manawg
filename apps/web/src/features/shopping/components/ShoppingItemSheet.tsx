@@ -21,7 +21,13 @@ export function ShoppingItemSheet({
 	const t = useTranslations('shopping.row');
 	const { item } = row;
 	return (
-		<Drawer open={open} onOpenChange={onOpenChange}>
+		<Drawer
+			open={open}
+			onOpenChange={(next) => {
+				// A refused removal is told here, so the sheet waits for the answer.
+				if (next || !row.pending) onOpenChange(next);
+			}}
+		>
 			<DrawerTrigger
 				render={trigger}
 				aria-label={[t('actionsAria', { name: item.name }), item.quantity]

@@ -2,6 +2,9 @@ import { cn } from '@/shared/lib/cn';
 import { type Thing, thingRatio, thingUrl } from '@/shared/things';
 import styles from './shopping.module.css';
 
+/** About as big as the biggest thing gets here, which decides the file it is drawn from. */
+export const TABLE_BOX = 200;
+
 /** Seat of a thing, in percent of the picture's width; `bottom` in percent of its height. */
 interface Seat {
 	middle: number;
@@ -52,17 +55,13 @@ export function StillLife({
 		// A flat thing in the back row stands higher, or the front row would hide it.
 		const lift = layer < 2 ? Math.max(0, height - width / thingRatio(thing)) * 0.55 : 0;
 		return (
-			// biome-ignore lint/performance/noImgElement: small WebP cut-outs in their final size.
+			// biome-ignore lint/performance/noImgElement: cut-outs in two prepared sizes; the image optimizer would only add a request.
 			<img
 				key={thing}
-				src={thingUrl(thing)}
+				src={thingUrl(thing, TABLE_BOX)}
 				alt=""
 				draggable={false}
 				data-thing={thing}
-				// Offline, a photo that was never loaded would show as a broken image.
-				onError={(event) => {
-					event.currentTarget.style.opacity = '0';
-				}}
 				className={cn('thing-shadow', styles.thing, leaving?.has(thing) && styles.sold)}
 				style={{
 					width: `${width}%`,

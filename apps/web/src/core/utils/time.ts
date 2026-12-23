@@ -124,15 +124,28 @@ export function formatDayMonthYear(iso: string, locale: Locale = 'de'): string {
 	}).format(date);
 }
 
-/** Absence range: Berlin days, see `formatShortDate`; a single day prints once. */
+/**
+ * Absence range in words ("28. bis 30. Dez."): Berlin days, see `formatShortDate`. A month both ends
+ * share prints once, a single day too; the years only where the range crosses into the next one.
+ */
 export function formatShortDateRange(
 	startIso: string,
 	endIso: string,
 	locale: Locale = 'de',
 ): string {
-	const from = formatShortDate(startIso, 'Europe/Berlin', locale);
-	if (formatDayMonthYear(startIso, locale) === formatDayMonthYear(endIso, locale)) return from;
-	return `${from} ${FORMATTER_WORDS[locale].rangeTo} ${formatShortDate(endIso, 'Europe/Berlin', locale)}`;
+	const start = parseValidDate(startIso);
+	const end = parseValidDate(endIso);
+	if (!start || !end) return FORMATTER_WORDS[locale].unknownDate;
+	const day = { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' } as const;
+	const year = dateTimeFormat(locale, { year: 'numeric', timeZone: 'Europe/Berlin' });
+	const crossesYears = year.format(start) !== year.format(end);
+	return (
+		dateTimeFormat(locale, crossesYears ? { ...day, year: 'numeric' } : day)
+			.formatRange(start, end)
+			// A narrow line breaks at the word between the days, never inside one of them.
+			.replace(/\s/g, '\u00a0')
+			.replace(/\s*–\s*/, ` ${FORMATTER_WORDS[locale].rangeTo} `)
+	);
 }
 
 export function formatTimeFull(iso: string, locale: Locale = 'de'): string {

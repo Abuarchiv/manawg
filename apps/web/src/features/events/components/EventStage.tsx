@@ -7,9 +7,9 @@ import { cn } from '@/shared/lib/cn';
 import { flyPhoto } from '@/shared/lib/photo-flight';
 import { eventThing, fitThing } from '@/shared/things';
 
-/** The blue is the same by day and by night, so what stands on it must not follow the theme. */
+/** Colours of what stands on the blue: its own ink, and light instead of grey under buttons. */
 const ON_GROUND =
-	'[--accent:rgb(255_255_255/0.75)] [--foreground:#0a2540] [--ring:#0a2540] [--secondary-foreground:#0a2540] [--secondary:rgb(255_255_255/0.5)]';
+	'[--accent:rgb(255_255_255/0.75)] [--foreground:#0a2540] [--ring:var(--foreground)] [--secondary-foreground:var(--foreground)] [--secondary:rgb(255_255_255/0.5)] dark:[--accent:rgb(255_255_255/0.24)] dark:[--foreground:#eaf3ff] dark:[--secondary:rgb(255_255_255/0.14)]';
 
 /**
  * As large as the longest word allows, so that only a very long one is broken; `share` is the part
@@ -71,7 +71,7 @@ export function GroundLight() {
 	return (
 		<span
 			aria-hidden
-			className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_85%_55%,rgb(255_255_255/0.5),transparent_62%)]"
+			className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_85%_55%,rgb(255_255_255/0.5),transparent_62%)] dark:opacity-25"
 		/>
 	);
 }
@@ -149,10 +149,10 @@ export function EventStage({
 export const EVENT_SHEET = cn(EVENT_GROUND, 'overflow-hidden');
 /** White part of an event sheet; its round corners lie over the lower edge of the stage. */
 export const SHEET_BODY =
-	'@container relative -mt-7 flex min-w-0 grow flex-col rounded-t-4xl bg-popover px-5 pt-5 pb-7 text-popover-foreground';
+	'@container relative -mt-7 flex min-w-0 grow flex-col rounded-t-4xl bg-popover px-5 pt-5 pb-4 text-popover-foreground';
 /** Scroll area of the sheet: pulled past its ends it shows the ground above and white below. */
 export const SHEET_SCROLL =
-	'flex min-h-0 grow flex-col overflow-y-auto overscroll-contain bg-[linear-gradient(#7cc2ff_50%,var(--popover)_50%)]';
+	'flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain bg-[linear-gradient(#7cc2ff_50%,var(--popover)_50%)] dark:bg-[linear-gradient(#244a75_50%,var(--popover)_50%)]';
 /** Buttons of the sheet; the content fades out above them. */
 export const SHEET_FOOTER =
-	'relative bg-popover pt-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-popover before:to-transparent';
+	'relative bg-popover pt-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-popover before:to-transparent';

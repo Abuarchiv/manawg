@@ -66,7 +66,7 @@ export function NextEventPoster({
 								: dayText(start)}
 						</span>
 						<span className="text-[length:max(1.2rem,min(2.75rem,11.6cqw))] leading-[1.1] font-extrabold tracking-[-0.045em] first-letter:uppercase">
-							{occurrence.allDay ? times.from : t('time.clock', { time: times.from })}
+							{times.from}
 						</span>
 						{times.until && <span className="text-body font-semibold">{times.until}</span>}
 					</span>
@@ -79,7 +79,7 @@ export function NextEventPoster({
 				</span>
 				<span
 					aria-hidden
-					className="relative -mx-5 my-4 border-t-2 border-dashed border-[#0a2540]/40 before:absolute before:-top-3 before:-left-3 before:size-6 before:rounded-full before:bg-background after:absolute after:-top-3 after:-right-3 after:size-6 after:rounded-full after:bg-background"
+					className="relative -mx-5 my-4 border-t-2 border-dashed border-current/40 before:absolute before:-top-3 before:-left-3 before:size-6 before:rounded-full before:bg-background after:absolute after:-top-3 after:-right-3 after:size-6 after:rounded-full after:bg-background"
 				/>
 				<span
 					className={cn(

@@ -186,18 +186,18 @@ test.describe('English shopping list', () => {
 				await expect(drawer.getByText('Added by', { exact: true })).toBeVisible();
 				await expect(drawer.getByText('You', { exact: true })).toBeVisible();
 				await expect(drawer.getByRole('button', { name: 'Mark as bought' })).toBeVisible();
-				await expect(drawer.getByRole('button', { name: 'Remove item: Milk' })).toBeVisible();
+				await expect(drawer.getByRole('button', { name: 'More actions: Milk' })).toBeVisible();
 				await expect(drawer.getByRole('button', { name: 'Close' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await quantity.fill('3');
 				await expect(drawer.getByRole('button', { name: 'Save' })).toBeVisible();
 				await quantity.fill('2');
 				await expect(drawer.getByRole('button', { name: 'Save' })).toHaveCount(0);
-				await drawer.getByRole('button', { name: 'Remove item: Milk' }).click();
-				await expect(
-					drawer.getByText('“Milk” will be removed permanently. This cannot be undone.'),
-				).toBeVisible();
-				await expect(drawer.getByRole('button', { name: 'Remove for good: Milk' })).toBeVisible();
+				await drawer.getByRole('button', { name: 'More actions: Milk' }).click();
+				await page.getByRole('menuitem', { name: 'Remove item' }).click();
+				const question = page.getByRole('dialog', { name: 'Remove “Milk” for good?' });
+				await expect(question.getByText('This cannot be undone.')).toBeVisible();
+				await expect(question.getByRole('button', { name: 'Remove for good' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 			});
@@ -382,20 +382,24 @@ test.describe('English supplies', () => {
 				await expect(rice.getByRole('button', { name: 'Edit Rice' })).toBeVisible();
 				await expect(rice.getByRole('button', { name: 'Add to list' })).toBeVisible();
 				await expectNoGermanChrome(page);
-				await rice.getByRole('button', { name: 'Remove Rice' }).click();
-				await expect(rice.getByRole('button', { name: 'Remove for good: Rice' })).toBeVisible();
-				await rice.getByRole('button', { name: 'Cancel removing Rice' }).click();
+				await rice.getByRole('button', { name: 'More actions: Rice' }).click();
+				await page.getByRole('menuitem', { name: 'Remove item' }).click();
+				const question = page.getByRole('dialog', { name: 'Remove “Rice” for good?' });
+				await expect(question.getByRole('button', { name: 'Remove for good' })).toBeVisible();
+				await question.getByRole('button', { name: 'Cancel' }).click();
+				await expect(question).toHaveCount(0);
 				await rice.getByRole('button', { name: 'Close' }).click();
 				await expect(rice).toHaveCount(0);
 
 				await page.getByRole('button', { name: 'Quick restock' }).click();
 				const sheet = page.getByRole('dialog');
-				await expect(sheet.getByText('Tap what is back on the shelf.')).toBeVisible();
+				await expect(sheet.getByText('Each tap adds to the stock right away.')).toBeVisible();
 				await expect(sheet.getByText('2 rolls in stock')).toBeVisible();
 				await expect(sheet.getByRole('button', { name: 'Increase Soap by 3 packs' })).toBeVisible();
-				await expect(sheet.getByRole('button', { name: 'Close' })).toBeVisible();
+				// The cross at the top and the button at the foot.
+				await expect(sheet.getByRole('button', { name: 'Close' })).toHaveCount(2);
 				await expectNoGermanChrome(page);
-				await sheet.getByRole('button', { name: 'Close' }).click();
+				await sheet.getByRole('button', { name: 'Close' }).last().click();
 				await expect(sheet).toHaveCount(0);
 
 				await onShelf('Detergent').click();

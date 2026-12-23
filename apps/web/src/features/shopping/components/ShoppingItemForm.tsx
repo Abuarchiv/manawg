@@ -1,16 +1,24 @@
+import { MoreHorizontal, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ComponentProps, useLayoutEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DrawerFooter } from '@/components/ui/drawer';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
 import { useShoppingEditForm } from '@/features/shopping/hooks/use-shopping-edit-form';
 import { expensePrefillHref } from '@/features/shopping/shopping-view';
 import { useMessage } from '@/shared/i18n/message';
@@ -69,9 +77,8 @@ export function ShoppingItemForm({
 	const { identity, members } = useWg();
 	const isAdder = (member: { id: string }) => member.id === item.addedByMemberId;
 	const form = useShoppingEditForm(item, onEdit, onClose);
-	const deletion = useConfirmDelete();
-	const confirming = deletion.confirmId === item.id;
-	const confirmRef = useRef<HTMLDivElement>(null);
+	const [confirming, setConfirming] = useState(false);
+	const [removing, setRemoving] = useState(false);
 	// While a save runs the row already shows the new text, so compare with the item as it was opened.
 	const [opened] = useState(item);
 	const changed =
@@ -88,11 +95,6 @@ export function ShoppingItemForm({
 		[id],
 	);
 
-	// With large text the notice lies below the visible part of the sheet.
-	useEffect(() => {
-		if (confirming) confirmRef.current?.scrollIntoView({ block: 'nearest' });
-	}, [confirming]);
-
 	const person = (id: string | null, info: MemberInfo) => (
 		<>
 			<MemberAvatar name={info.name} size={26} />
@@ -102,6 +104,11 @@ export function ShoppingItemForm({
 	const toggle = () => {
 		onClose();
 		onToggle();
+	};
+	const remove = async () => {
+		setRemoving(true);
+		await onRemove(item.id, item.name);
+		setRemoving(false);
 	};
 
 	return (
@@ -115,9 +122,38 @@ export function ShoppingItemForm({
 		>
 			{/* The photo stands next to the close button instead of below an empty bar. */}
 			<div className="relative z-10 -mb-14">
-				<SheetBar title={<span className="sr-only">{opened.name}</span>} />
+				<SheetBar
+					title={<span className="sr-only">{opened.name}</span>}
+					action={
+						canRemove && (
+							<DropdownMenu>
+								<DropdownMenuTrigger
+									render={
+										<Button
+											variant="secondary"
+											size="icon"
+											aria-label={t('menuAria', { name: opened.name })}
+										/>
+									}
+								>
+									<MoreHorizontal aria-hidden />
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
+									<DropdownMenuItem
+										variant="destructive"
+										disabled={pending}
+										onClick={() => setConfirming(true)}
+									>
+										<Trash2 aria-hidden />
+										{t('remove')}
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						)
+					}
+				/>
 			</div>
-			<div className="flex min-h-0 flex-col overflow-y-auto px-5 pt-3 pb-3">
+			<div className="flex min-h-0 scroll-pb-4 flex-col overflow-y-auto px-5 pt-3 pb-4">
 				<div
 					ref={heroRef}
 					className="flex h-[min(11rem,24dvh)] shrink-0 items-center justify-center [&_img]:max-h-full"
@@ -162,11 +198,6 @@ export function ShoppingItemForm({
 						{t('cannotRemove', { known: members.some(isAdder) ? 'yes' : 'no', name: adder.name })}
 					</p>
 				)}
-				{confirming && (
-					<Alert ref={confirmRef} className="mt-2">
-						<AlertDescription>{t('removeConfirm', { name: item.name })}</AlertDescription>
-					</Alert>
-				)}
 				{removeError && (
 					<Alert variant="destructive" className="mt-2">
 						<AlertDescription>{render(removeError)}</AlertDescription>
@@ -175,7 +206,12 @@ export function ShoppingItemForm({
 			</div>
 			{/* A pill at normal size; the fixed radius keeps the corners off a wrapped label. */}
 			<DrawerFooter className="pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] *:rounded-[28px]">
-				{changed ? (
+				{removing ? (
+					<Button type="button" size="lg" disabled aria-busy>
+						<Spinner data-icon="inline-start" aria-hidden />
+						{t('removing')}
+					</Button>
+				) : changed ? (
 					<SubmitButton missing={form.name.trim() ? null : 'name'} pending={form.saving}>
 						{t('save')}
 					</SubmitButton>
@@ -212,23 +248,16 @@ export function ShoppingItemForm({
 						{t('markBought')}
 					</Button>
 				)}
-				{canRemove && (
-					<Button
-						type="button"
-						variant={confirming ? 'destructive' : 'ghost'}
-						disabled={pending}
-						className={cn('min-h-11', !confirming && 'text-destructive-text')}
-						aria-label={t(confirming ? 'removeFinalAria' : 'removeAria', { name: item.name })}
-						onClick={() => {
-							if (!deletion.request(item.id)) return;
-							deletion.cancel();
-							onRemove(item.id, item.name);
-						}}
-					>
-						{t(confirming ? 'removeFinal' : 'remove')}
-					</Button>
-				)}
 			</DrawerFooter>
+			<ConfirmDialog
+				open={confirming}
+				onClose={() => setConfirming(false)}
+				onConfirm={() => void remove()}
+				title={t('removeTitle', { name: item.name })}
+				description={t('removeBody')}
+				confirmLabel={t('removeConfirm')}
+				variant="danger"
+			/>
 		</form>
 	);
 }

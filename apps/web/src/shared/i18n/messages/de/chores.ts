@@ -118,7 +118,7 @@ export default {
 		assignedSr: 'Zuständig:',
 		assigneeAway: '{name} ist abwesend',
 		assigneeAwayShort: '{name} weg',
-		away: 'weg',
+		away: 'Dann weg',
 		free: 'Noch frei',
 		freeSince: 'Frei seit\u00a0{day}',
 		since: 'seit\u00a0{day}',
@@ -173,8 +173,6 @@ export default {
 		firstDue: 'Zuerst fällig',
 		due: 'Fällig am',
 		noDate: 'Tag wählen',
-		dueIn:
-			'{unit, select, months {{count, plural, one {In # Monat} other {In # Monaten}}} other {{count, plural, one {In # Tag} other {In # Tagen}}}}',
 		assigned: 'Zuständig',
 		nobody: 'Niemand',
 		saveAria: 'Aufgabe speichern',

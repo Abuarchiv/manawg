@@ -53,8 +53,8 @@ export default {
 		},
 	},
 	month: {
-		previous: 'Mes anterior',
-		next: 'Mes siguiente',
+		previous: 'Mes anterior, {month}',
+		next: 'Mes siguiente, {month}',
 		gridLabel: 'Calendario de {month}',
 		weekdays: {
 			mon: 'Lun',
@@ -75,7 +75,7 @@ export default {
 		allDayUntil: 'todo el día, hasta {weekday} {date}',
 		allDayDate: '{weekday} {date}, todo el día',
 		until: 'hasta {when}',
-		clock: '{time} h',
+		clock: '{time}\u00a0h',
 		due: 'vence',
 		plain: '{text}',
 		range: 'de {from} a {to}',

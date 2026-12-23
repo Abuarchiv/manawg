@@ -68,8 +68,7 @@ export function EventDetails({
 	const { members } = useWg();
 	const shown = occurrence ?? event;
 	const start = eventDateForDisplay(shown.startsAt, shown.allDay);
-	const { from, to, until } = useEventTimes()(shown);
-	const range = to ? t('time.range', { from, to }) : from;
+	const { from, until, range } = useEventTimes()(shown);
 	const creator = members.find((member) => member.id === event.createdByMemberId);
 
 	return (
@@ -88,7 +87,7 @@ export function EventDetails({
 							<span>{until ?? from}</span>
 						) : (
 							<span className="text-[length:max(1.25rem,min(1.5rem,6.4cqw))] leading-tight font-extrabold tracking-tight">
-								{range}
+								{range ?? from}
 							</span>
 						)}
 					</p>

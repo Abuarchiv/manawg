@@ -18,6 +18,7 @@ import type { ShoppingMarks } from './ListMark';
 import { QuickRestockSheet } from './QuickRestockSheet';
 import { Shelf } from './Shelf';
 import { StarterShelf } from './StarterShelf';
+import { QUICK_RESTOCK_ID } from './shelf-motion';
 
 interface InventoryListProps {
 	items: InventoryItemDto[];
@@ -59,6 +60,7 @@ export function InventoryList({
 	const canRestock = low.length > 0 || items.some((item) => item.decrementCount30d > 0);
 	const quickButton = canRestock && (
 		<Button
+			id={QUICK_RESTOCK_ID}
 			type="button"
 			variant="secondary"
 			className="min-h-11"

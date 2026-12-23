@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
+import { FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -28,6 +29,8 @@ type Absences = ChoresPageState['absences'];
 
 interface AbsenceSheetProps {
 	absences: Absences;
+	/** The list may be missing: an empty one then says nothing about who is away. */
+	loadError: string | null;
 	/** Whom the viewer may enter: the API allows only oneself, or everybody as admin. */
 	members: ChoreMember[];
 	currentMemberId: string;
@@ -57,9 +60,10 @@ function AbsenceRow({
 				absence.id === absences.flashId && 'bg-lemon',
 			)}
 		>
-			<span className="flex min-w-[min(12rem,100%)] flex-1 items-center gap-3">
+			{/* With large text the words stand below the face instead of breaking a date. */}
+			<span className="flex min-w-[min(12rem,100%)] flex-1 flex-wrap items-center gap-3">
 				<MemberAvatar name={absence.memberName} size={48} />
-				<span className="flex min-w-0 flex-1 flex-col">
+				<span className="flex min-w-[min(8rem,100%)] flex-1 flex-col">
 					<span className="text-body font-semibold [overflow-wrap:anywhere]">
 						{absence.memberName}
 					</span>
@@ -104,6 +108,7 @@ function AbsenceRow({
 
 function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' | 'members'>) {
 	const t = useTranslations('chores.absence');
+	const tErrors = useTranslations('chores.errors');
 	const { absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd, ...form } = absences.form;
 	// An empty form starts with today, so the button works without touching a date.
 	useEffect(() => {
@@ -112,6 +117,8 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 		setAbsenceStart(today);
 		setAbsenceEnd(today);
 	}, [absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd]);
+	// Said, not corrected: a day typed on a keyboard passes through earlier ones.
+	const endsBeforeStart = absenceEnd !== '' && absenceEnd < absenceStart;
 	return (
 		<SheetForm
 			id="absence-form"
@@ -119,7 +126,10 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 			missing={absenceStart && absenceEnd ? null : 'days'}
 			pending={absences.adding}
 			error={absences.error}
-			onSubmit={() => void absences.add()}
+			onSubmit={() => {
+				if (endsBeforeStart) document.getElementById('absence-end')?.focus();
+				else void absences.add();
+			}}
 		>
 			{members.length > 1 && (
 				<MemberPicker
@@ -141,6 +151,7 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 					label={t('from')}
 					value={absenceStart}
 					empty={t('pickDay')}
+					required
 					disabled={absences.adding}
 					onChange={(day) => {
 						absences.change();
@@ -155,13 +166,20 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 					label={t('until')}
 					value={absenceEnd}
 					empty={t('pickDay')}
+					required
 					min={absenceStart || undefined}
 					disabled={absences.adding}
 					onChange={(day) => {
 						absences.change();
 						setAbsenceEnd(day);
 					}}
+					errorId={endsBeforeStart ? 'absence-end-error' : undefined}
 				/>
+				{endsBeforeStart && (
+					<FieldError id="absence-end-error" className="py-2">
+						{tErrors('dateRangeInvalid')}
+					</FieldError>
+				)}
 			</div>
 			<Input
 				id="absence-reason"
@@ -181,9 +199,17 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 	);
 }
 
-function AbsenceBody({ absences, members, currentMemberId, isAdmin }: AbsenceSheetProps) {
+function AbsenceBody({
+	absences,
+	loadError,
+	members,
+	currentMemberId,
+	isAdmin,
+}: AbsenceSheetProps) {
 	const t = useTranslations('chores.absence');
 	const { absenceStart, absenceEnd, absenceReason, setAbsenceStart, setAbsenceEnd } = absences.form;
+	const missing = absences.items.length === 0 ? loadError : null;
+	const error = absences.listError ?? missing;
 	// The form fills in today by itself: only anything else is a draft to keep.
 	const today = berlinDayKey(new Date());
 	const started = Boolean(
@@ -229,12 +255,12 @@ function AbsenceBody({ absences, members, currentMemberId, isAdmin }: AbsenceShe
 		<>
 			<SheetBar title={t('title')} />
 			<div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-5 pb-4">
-				{absences.listError && (
+				{error && (
 					<Alert variant="destructive">
-						<AlertDescription>{absences.listError}</AlertDescription>
+						<AlertDescription>{error}</AlertDescription>
 					</Alert>
 				)}
-				{absences.items.length > 0 ? (
+				{absences.items.length > 0 && (
 					<ul className="flex flex-col">
 						{absences.items.map((absence) => (
 							<AbsenceRow
@@ -245,7 +271,8 @@ function AbsenceBody({ absences, members, currentMemberId, isAdmin }: AbsenceShe
 							/>
 						))}
 					</ul>
-				) : (
+				)}
+				{absences.loaded && absences.items.length === 0 && (
 					<div className="flex flex-col items-center gap-2 py-4 text-center">
 						<ThingPhoto thing="suitcase" box={168} />
 						<p className="text-xl font-bold text-balance">{t('emptyTitle')}</p>
@@ -285,10 +312,10 @@ export function AwayRow({ absences }: { absences: Absences }) {
 				type="button"
 				aria-haspopup="dialog"
 				onClick={() => absences.setOpen(true)}
-				className="flex min-h-19 w-full min-w-0 items-center gap-3.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="flex min-h-19 w-full min-w-0 flex-wrap items-center gap-3.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 			>
 				<MemberAvatar name={first.memberName} size={60} />
-				<span className="flex min-w-0 flex-1 flex-col gap-1">
+				<span className="flex min-w-[min(8rem,100%)] flex-1 flex-col gap-1">
 					<span className="text-body font-semibold [overflow-wrap:anywhere]">
 						{first.memberName}
 						{rest.length > 0 && t('more', { count: rest.length })}

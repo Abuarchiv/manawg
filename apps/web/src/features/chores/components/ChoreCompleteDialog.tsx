@@ -44,8 +44,6 @@ export function ChoreCompleteDialog({
 }: {
 	open: boolean;
 	title: string;
-	/** Without effect: the dialog reads the same for a late chore. */
-	action?: ChoreAction;
 	busy: boolean;
 	error: string | null;
 	nextAssignee?: NextAssignee | null;

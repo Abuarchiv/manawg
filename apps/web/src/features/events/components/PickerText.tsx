@@ -10,13 +10,11 @@ export function PickerText({
 	text,
 	quiet = false,
 	invalid = false,
-	className,
 	children,
 }: {
 	text: ReactNode;
 	quiet?: boolean;
 	invalid?: boolean;
-	className?: string;
 	children: ReactNode;
 }) {
 	return (
@@ -25,7 +23,6 @@ export function PickerText({
 				'relative -mx-1.5 flex min-h-11 min-w-11 items-center justify-end gap-1 rounded-lg px-1.5 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
 				quiet && 'font-normal text-muted-foreground',
 				invalid && 'text-destructive-text ring-2 ring-destructive',
-				className,
 			)}
 		>
 			<span aria-hidden className="flex min-w-0 items-center gap-1">

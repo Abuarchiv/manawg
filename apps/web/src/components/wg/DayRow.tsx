@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useDayText } from '@/core/hooks/use-day-text';
 import { cn } from '@/shared/lib/cn';
-import { DetailRow, ROW_FOCUS } from './DetailRow';
+import { DetailRow, FIELD_VALUE, ROW_FOCUS } from './DetailRow';
 
 /**
  * A form row that is the platform's date picker as a whole: the native field lies invisibly over
@@ -54,7 +54,7 @@ export function DayRow({
 			<span
 				aria-hidden
 				className={cn(
-					'min-w-0 [overflow-wrap:anywhere]',
+					FIELD_VALUE,
 					quiet && 'text-muted-foreground',
 					errorId && 'text-destructive-text',
 				)}

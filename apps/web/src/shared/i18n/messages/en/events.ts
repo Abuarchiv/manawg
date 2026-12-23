@@ -53,8 +53,8 @@ export default {
 		},
 	},
 	month: {
-		previous: 'Previous month',
-		next: 'Next month',
+		previous: 'Previous month, {month}',
+		next: 'Next month, {month}',
 		gridLabel: 'Calendar {month}',
 		weekdays: {
 			mon: 'Mon',

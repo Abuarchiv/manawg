@@ -90,7 +90,10 @@ export function MemberPicker({
 							{member.id === identity.memberId ? t('you') : member.name}
 						</span>
 						{away.includes(member.id) && (
-							<span className="-mt-1 text-xs text-muted-foreground">{t('away')}</span>
+							// Wraps inside its column, so two of them side by side stay two.
+							<span className="-mt-1 w-full px-1 text-center text-xs leading-tight text-balance text-muted-foreground">
+								{t('away')}
+							</span>
 						)}
 					</label>
 				))}

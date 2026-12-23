@@ -125,14 +125,14 @@ test.describe('calendar month grid and recurrence', () => {
 					),
 				)
 				.toBeGreaterThanOrEqual(44);
-			// Month name, arrows and the way to the agenda share a row and wrap when it gets narrow.
+			// The month, its neighbours and the way to the agenda share a row and wrap when it gets narrow.
 			const controls = await page
 				.locator('main')
-				.getByRole('button', { name: /^(Nächster Monat|Vorheriger Monat|Agenda)$/ })
+				.getByRole('button', { name: /^(Nächster Monat, .+|Vorheriger Monat, .+|Agenda)$/ })
 				.evaluateAll((buttons) =>
 					buttons.map((button) => ({
-						// The arrows have no text, and their larger hit area counts as scroll width.
-						fits: !button.textContent || button.scrollWidth <= button.clientWidth,
+						// Both widths are rounded, so a fraction of a pixel can count as one.
+						fits: button.scrollWidth <= button.clientWidth + 1,
 						right: button.getBoundingClientRect().right,
 					})),
 				);

@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 
+/** The button for restocking; it stands above the shelf, or above the first rows without one. */
+export const QUICK_RESTOCK_ID = 'inventory-quick-restock';
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const placeOf = (id: string) => document.getElementById(`inventory-${id}`);
 /** Place, stepper and list mark of a supply. */
@@ -59,6 +62,10 @@ export function moveSupplies(ids: readonly string[], commit: () => void): string
 			(button) => button.ariaLabel === focused.ariaLabel,
 		);
 		(same ?? placeOf(holder))?.focus({ preventScroll: true });
+	} else if (focused && !focused.isConnected) {
+		// The last scarce supply takes the shelf with it, and the button above the shelf too.
+		const next = document.getElementById(QUICK_RESTOCK_ID) ?? document.querySelector('h1');
+		next?.focus({ preventScroll: true });
 	}
 	// At the top of the page people look at the shelf itself, which may well open or close.
 	if (anchor?.isConnected && anchorTop !== undefined && window.scrollY > 0) {

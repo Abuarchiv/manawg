@@ -302,7 +302,6 @@ export default function CalendarPage() {
 			<ChoreCompleteDialog
 				open={chores.asking !== null}
 				title={chores.asking?.title ?? ''}
-				action="catchUp"
 				busy={chores.busy}
 				error={chores.error}
 				onCancel={chores.cancel}

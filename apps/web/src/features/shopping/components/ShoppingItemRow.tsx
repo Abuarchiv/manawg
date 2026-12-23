@@ -32,7 +32,7 @@ export interface ShoppingRowProps {
 	/** The server does not know the item, or its last change, yet. */
 	unsent: boolean;
 	onToggle: (item: ShoppingItem) => void;
-	onRemove: (id: string, itemName: string) => void;
+	onRemove: (id: string, itemName: string) => Promise<unknown>;
 	onEdit: EditShoppingItem;
 	removeError: Message | null;
 	highlighted: boolean;

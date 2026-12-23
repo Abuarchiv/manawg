@@ -35,8 +35,9 @@ export function SheetForm({
 			noValidate
 			className="flex min-h-0 flex-col"
 		>
-			{/* The fields run out softly above the button, so it shows that there is more. */}
-			<div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-5 pt-1 pb-6 mask-b-from-[calc(100%-1.5rem)]">
+			{/* The fields run out softly above the button, so it shows that there is more. The focused
+			    field stops above that edge, where the last one ends too. */}
+			<div className="flex min-h-0 scroll-pb-4 flex-col gap-3 overflow-y-auto overscroll-contain px-5 pt-1 pb-4 mask-b-from-[calc(100%-1rem)]">
 				{children}
 			</div>
 			<DrawerFooter className="gap-3 px-[min(1.25rem,5vw)] pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">

@@ -1,16 +1,31 @@
 'use client';
 
-import { ChevronRight, ListChecks, Minus, Plus, RotateCcw, ShoppingBag, Tag } from 'lucide-react';
+import {
+	ListChecks,
+	Minus,
+	MoreHorizontal,
+	Plus,
+	RotateCcw,
+	ShoppingBag,
+	Tag,
+	Trash2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatDecimal } from '@/core/utils/amount';
 import { useInventoryQuantity } from '@/features/inventory/hooks/use-inventory-quantity';
@@ -77,7 +92,11 @@ function SheetBody({
 	const t = useTranslations('inventory');
 	const locale = useLocale() as Locale;
 	const quantityText = useQuantityText();
+	const toast = useToast();
 	const [editing, setEditing] = useState(false);
+	const [confirming, setConfirming] = useState(false);
+	const [removing, setRemoving] = useState(false);
+	const takeBackToast = useRef<(() => void) | null>(null);
 	// On short screens the buttons below stay in view.
 	const [box] = useState(() => (window.innerHeight < 700 ? 104 : 156));
 	const { quantity, action, tap } = useInventoryQuantity({
@@ -116,10 +135,51 @@ function SheetBody({
 		if (gone && !editing) onClose();
 	}, [gone, editing, onClose]);
 
+	async function remove(): Promise<void> {
+		if (removing) return;
+		setRemoving(true);
+		takeBackToast.current?.();
+		const res = await apiFetch(
+			`/api/wg/${encodeURIComponent(shareCode)}/inventory/${encodeURIComponent(item.id)}`,
+			{ method: 'DELETE', memberId },
+		);
+		setRemoving(false);
+		// Already removed by a housemate: the same result.
+		if (res.ok || (res.status === 404 && res.error === 'item_not_found')) {
+			onChanged(undefined, item.id);
+		} else takeBackToast.current = toast.error(t('sheet.removeFailed', { name: item.name }));
+	}
+
+	const canAdd = marks.listed !== undefined && listedBy === undefined;
 	return (
 		<>
 			<SheetBar
 				title={<span className="line-clamp-4 break-words hyphens-auto">{item.name}</span>}
+				action={
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							render={
+								<Button
+									variant="secondary"
+									size="icon"
+									aria-label={t('sheet.menuAria', { name: item.name })}
+								/>
+							}
+						>
+							<MoreHorizontal aria-hidden />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
+							<DropdownMenuItem
+								variant="destructive"
+								disabled={removing}
+								onClick={() => setConfirming(true)}
+							>
+								<Trash2 aria-hidden />
+								{t('sheet.remove')}
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
+				}
 			/>
 			<div className="flex min-h-0 flex-col overflow-y-auto px-5">
 				<ShelfStage box={box} className="shrink-0">
@@ -195,26 +255,30 @@ function SheetBody({
 						>
 							<DetailRow icon={ListChecks} label={t('sheet.list')}>
 								<ListedBy memberId={listedBy} label={t('sheet.listed')} />
-								<ChevronRight aria-hidden className="-mr-1 size-5 text-muted-foreground" />
 							</DetailRow>
 						</Link>
 					)}
 				</div>
-				<EditOrRemove
-					item={item}
-					shareCode={shareCode}
-					memberId={memberId}
-					onEdit={() => setEditing(true)}
-					onRemoved={() => onChanged(undefined, item.id)}
-				/>
 			</div>
-			{marks.listed && listedBy === undefined ? (
-				<DrawerFooter className="pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+			<DrawerFooter className="gap-2.5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+				<Button
+					type="button"
+					variant={canAdd ? 'secondary' : 'default'}
+					size="lg"
+					onClick={() => setEditing(true)}
+					disabled={removing}
+					aria-busy={removing}
+					aria-label={removing ? undefined : t('sheet.editAria', { name: item.name })}
+				>
+					{removing && <Spinner aria-hidden />}
+					{t(removing ? 'sheet.removing' : 'sheet.edit')}
+				</Button>
+				{canAdd && (
 					<Button
 						type="button"
 						size="lg"
 						className="px-4 aria-disabled:pointer-events-none"
-						disabled={adding}
+						disabled={adding || removing}
 						focusableWhenDisabled
 						aria-busy={adding}
 						onClick={() => {
@@ -225,10 +289,17 @@ function SheetBody({
 						{adding && <Spinner aria-hidden />}
 						{t('shelf.add')}
 					</Button>
-				</DrawerFooter>
-			) : (
-				<div className="h-[max(1.25rem,env(safe-area-inset-bottom))] shrink-0" />
-			)}
+				)}
+			</DrawerFooter>
+			<ConfirmDialog
+				open={confirming}
+				onClose={() => setConfirming(false)}
+				onConfirm={() => void remove()}
+				title={t('sheet.removeTitle', { name: item.name })}
+				description={t('sheet.removeBody')}
+				confirmLabel={t('sheet.removeConfirm')}
+				variant="danger"
+			/>
 			<InventoryFormDrawer
 				// Steps still on their way are part of what the form starts from.
 				open={editing && action === null}
@@ -240,105 +311,5 @@ function SheetBody({
 				onSaved={onChanged}
 			/>
 		</>
-	);
-}
-
-/** Two quiet buttons; removing asks once more in the same place. */
-function EditOrRemove({
-	item,
-	shareCode,
-	memberId,
-	onEdit,
-	onRemoved,
-}: {
-	item: InventoryItemDto;
-	shareCode: string;
-	memberId: string;
-	onEdit: () => void;
-	onRemoved: () => void;
-}) {
-	const t = useTranslations('inventory.sheet');
-	const toast = useToast();
-	const confirm = useConfirmDelete();
-	const [removing, setRemoving] = useState(false);
-	const armed = confirm.confirmId === item.id || removing;
-	const removeRef = useRef<HTMLButtonElement>(null);
-	const cancelRef = useRef<HTMLButtonElement>(null);
-	const wasArmed = useRef(false);
-
-	// Both states swap their buttons: focus goes to the safe choice, and back to "Remove".
-	useEffect(() => {
-		if (armed === wasArmed.current) return;
-		wasArmed.current = armed;
-		(armed ? cancelRef : removeRef).current?.focus();
-	}, [armed]);
-
-	async function remove(): Promise<void> {
-		if (removing || !confirm.request(item.id)) return;
-		setRemoving(true);
-		const res = await apiFetch(
-			`/api/wg/${encodeURIComponent(shareCode)}/inventory/${encodeURIComponent(item.id)}`,
-			{ method: 'DELETE', memberId },
-		);
-		setRemoving(false);
-		// Already removed by a housemate: the same result.
-		if (res.ok || (res.status === 404 && res.error === 'item_not_found')) onRemoved();
-		else toast.error(t('removeFailed', { name: item.name }));
-	}
-
-	return (
-		<div className="mt-4 grid shrink-0 grid-cols-[repeat(auto-fit,minmax(min(7rem,100%),1fr))] gap-2.5">
-			{armed ? (
-				<>
-					<Button
-						type="button"
-						variant="secondary"
-						size="lg"
-						ref={cancelRef}
-						onClick={confirm.cancel}
-						disabled={removing}
-						focusableWhenDisabled
-						aria-label={t('cancelRemoveAria', { name: item.name })}
-					>
-						{t('cancel')}
-					</Button>
-					<Button
-						type="button"
-						variant="destructive"
-						size="lg"
-						onClick={() => void remove()}
-						disabled={removing}
-						focusableWhenDisabled
-						aria-busy={removing}
-						aria-label={t('removeFinalAria', { name: item.name })}
-					>
-						{removing && <Spinner aria-hidden />}
-						{t('removeFinal')}
-					</Button>
-				</>
-			) : (
-				<>
-					<Button
-						type="button"
-						variant="secondary"
-						size="lg"
-						onClick={onEdit}
-						aria-label={t('editAria', { name: item.name })}
-					>
-						{t('edit')}
-					</Button>
-					<Button
-						type="button"
-						variant="secondary"
-						size="lg"
-						ref={removeRef}
-						onClick={() => void remove()}
-						aria-label={t('removeAria', { name: item.name })}
-					>
-						{t('remove')}
-					</Button>
-				</>
-			)}
-		</div>
 	);
 }

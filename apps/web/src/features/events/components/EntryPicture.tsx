@@ -6,8 +6,8 @@ import type { CalendarEntry } from '@/features/events/components/calendar-entrie
 import { cn } from '@/shared/lib/cn';
 import { choreThing, eventThing } from '@/shared/things';
 
-/** Loud ground of everything that is an event of the flat, the same by day and by night. */
-export const EVENT_GROUND = 'bg-[#7cc2ff] text-[#0a2540]';
+/** Blue ground of everything that is an event of the flat, deep at night. */
+export const EVENT_GROUND = 'bg-[#7cc2ff] text-[#0a2540] dark:bg-[#244a75] dark:text-[#eaf3ff]';
 
 /** The photo of an entry; undefined for an event that has none. */
 export const entryPhoto = (entry: CalendarEntry) =>

@@ -26,8 +26,9 @@ import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
 
-const ConfirmDialog = dynamic(() =>
-	import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog),
+const ConfirmDialog = dynamic(
+	() => import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog),
+	{ ssr: false },
 );
 
 export default function ChoresPage() {
@@ -226,6 +227,7 @@ export default function ChoresPage() {
 			/>
 			<AbsenceSheet
 				absences={plan.absences}
+				loadError={loadError}
 				members={isAdmin ? roster : roster.filter((member) => member.id === identity.memberId)}
 				currentMemberId={identity.memberId}
 				isAdmin={isAdmin}

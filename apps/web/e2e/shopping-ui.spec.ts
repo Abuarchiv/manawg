@@ -256,7 +256,7 @@ test.describe('household list UI', () => {
 	const shareCode = FIXTURE_WG.shareCode;
 	const memberId = FIXTURE_WG.memberId;
 
-	test('shopping remove button names the item and the armed confirm state', async ({ page }) => {
+	test('removing an item is asked for by name', async ({ page }) => {
 		const itemName = 'Milch';
 		await setupMember(page);
 		await page.route(`**/api/wg/${shareCode}/shopping`, (route) =>
@@ -282,11 +282,13 @@ test.describe('household list UI', () => {
 		await dismissOnboarding(page);
 		await page.getByRole('button', { name: `Artikelaktionen: ${itemName}` }).click();
 		const drawer = page.getByRole('dialog');
-		await drawer.getByRole('button', { name: `Artikel entfernen: ${itemName}` }).click();
-		// WCAG 2.5.3 — the visible "Milch" label must stay in the accessible name,
-		// and the armed (confirm) state must be named distinctly from the initial one.
+		await drawer.getByRole('button', { name: `Weitere Aktionen: ${itemName}` }).click();
+		await page.getByRole('menuitem', { name: 'Artikel entfernen' }).click();
+		// The question names the item, so the short label of its button is clear.
 		await expect(
-			drawer.getByRole('button', { name: `Endgültig entfernen: ${itemName}` }),
+			page
+				.getByRole('dialog', { name: `„${itemName}“ endgültig entfernen?` })
+				.getByRole('button', { name: 'Endgültig entfernen' }),
 		).toBeVisible();
 	});
 

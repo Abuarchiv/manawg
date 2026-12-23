@@ -52,7 +52,6 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 			>
 				<CalendarSync className="size-5.5 shrink-0" aria-hidden />
 				<span className="min-w-0 flex-1 hyphens-auto break-words">{t('summary')}</span>
-				<ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
 			</button>
 			<Drawer open={open} onOpenChange={setOpen}>
 				<DrawerContent>

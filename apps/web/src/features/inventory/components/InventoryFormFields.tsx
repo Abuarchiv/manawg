@@ -1,11 +1,12 @@
 import { Minus, Package, Plus, Ruler, ShoppingBag, Tag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { NativeSelectOption } from '@/components/ui/native-select';
 import { DetailRow } from '@/components/wg/DetailRow';
+import { SelectRow } from '@/components/wg/SelectRow';
 import {
 	clampQuantity,
 	decimalQuantityText,
@@ -111,20 +112,21 @@ export function InventoryFormFields({
 						onChange={(quantityText) => onChange({ quantityText })}
 					/>
 				</DetailRow>
-				<DetailRow icon={Ruler} label={<label htmlFor="inventory-unit">{t('form.unit')}</label>}>
-					<RowSelect
-						id="inventory-unit"
-						value={draft.unit}
-						disabled={disabled}
-						onChange={(unit) => onChange({ unit: unit as InventoryUnit })}
-					>
-						{INVENTORY_UNITS.map((unit) => (
-							<NativeSelectOption key={unit} value={unit}>
-								{t('unit', { unit, count: 1 })}
-							</NativeSelectOption>
-						))}
-					</RowSelect>
-				</DetailRow>
+				<SelectRow
+					id="inventory-unit"
+					icon={Ruler}
+					label={t('form.unit')}
+					display={t('unit', { unit: draft.unit, count: 1 })}
+					value={draft.unit}
+					disabled={disabled}
+					onChange={(unit) => onChange({ unit: unit as InventoryUnit })}
+				>
+					{INVENTORY_UNITS.map((unit) => (
+						<NativeSelectOption key={unit} value={unit}>
+							{t('unit', { unit, count: 1 })}
+						</NativeSelectOption>
+					))}
+				</SelectRow>
 				<DetailRow
 					icon={ShoppingBag}
 					label={<label htmlFor="inventory-threshold">{t('form.threshold')}</label>}
@@ -138,23 +140,21 @@ export function InventoryFormFields({
 						onChange={(thresholdText) => onChange({ thresholdText })}
 					/>
 				</DetailRow>
-				<DetailRow
+				<SelectRow
+					id="inventory-category"
 					icon={Tag}
-					label={<label htmlFor="inventory-category">{t('form.category')}</label>}
+					label={t('form.category')}
+					display={t(`categories.${draft.category}`)}
+					value={draft.category}
+					disabled={disabled}
+					onChange={(category) => onChange({ category: category as InventoryCategory })}
 				>
-					<RowSelect
-						id="inventory-category"
-						value={draft.category}
-						disabled={disabled}
-						onChange={(category) => onChange({ category: category as InventoryCategory })}
-					>
-						{INVENTORY_CATEGORIES.map((category) => (
-							<NativeSelectOption key={category} value={category}>
-								{t(`categories.${category}`)}
-							</NativeSelectOption>
-						))}
-					</RowSelect>
-				</DetailRow>
+					{INVENTORY_CATEGORIES.map((category) => (
+						<NativeSelectOption key={category} value={category}>
+							{t(`categories.${category}`)}
+						</NativeSelectOption>
+					))}
+				</SelectRow>
 			</div>
 			<p aria-live="polite" className="mt-3 shrink-0 text-sm text-muted-foreground">
 				{isNew && isBelowThreshold({ quantity, threshold })
@@ -220,32 +220,5 @@ function AmountStepper({
 				<Plus aria-hidden />
 			</Button>
 		</>
-	);
-}
-
-/** The native picker, dressed as the value of its row. */
-function RowSelect({
-	id,
-	value,
-	disabled,
-	onChange,
-	children,
-}: {
-	id: string;
-	value: string;
-	disabled: boolean;
-	onChange: (value: string) => void;
-	children: ReactNode;
-}) {
-	return (
-		<NativeSelect
-			id={id}
-			value={value}
-			onChange={(event) => onChange(event.target.value)}
-			disabled={disabled}
-			className="[&_select]:min-h-11 [&_select]:rounded-md [&_select]:border-0 [&_select]:bg-transparent [&_select]:pr-7 [&_select]:pl-2 [&_select]:font-semibold [&_select]:[field-sizing:content] [&_svg]:right-0"
-		>
-			{children}
-		</NativeSelect>
 	);
 }

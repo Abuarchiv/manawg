@@ -5,13 +5,20 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { groupItemsByCategory, type InventoryItemDto } from '../src/features/inventory/inventory';
 import { dismissOnboarding, FIXTURE_WG, navigateToFeature, setupMember } from './support/helpers';
 
-/** A supply on the shelf or in its row; a tap opens the sheet with "Bearbeiten" and "Entfernen". */
+/** A supply on the shelf or in its row; a tap opens the sheet with "Bearbeiten". */
 const onShelf = (page: Page, name: string): Locator =>
 	page.locator('[data-inventory-item]').filter({ hasText: name });
 
 /** The supply with its stepper and its mark for the shopping list. */
 const entry = (page: Page, name: string): Locator =>
 	page.locator('li').filter({ has: onShelf(page, name) });
+
+/** Removing sits in the round menu of the open sheet and asks before it happens. */
+async function askToRemove(page: Page, name: string): Promise<Locator> {
+	await page.getByRole('button', { name: `Weitere Aktionen: ${name}` }).click();
+	await page.getByRole('menuitem', { name: 'Vorrat entfernen' }).click();
+	return page.getByRole('dialog', { name: `„${name}“ endgültig entfernen?` });
+}
 
 async function openSupply(page: Page, name: string): Promise<Locator> {
 	await onShelf(page, name).click();
@@ -124,7 +131,7 @@ test.describe('inventory restock retry', () => {
 
 		await drawer.getByRole('button', { name: 'Reis um 1 Packung erhöhen' }).click();
 		await expect(
-			drawer.getByText('Aktualisierung fehlgeschlagen: Versuche es gleich erneut.'),
+			drawer.getByText('„Reis“ konnte nicht nachgefüllt werden. Versuche es erneut.'),
 		).toBeVisible();
 		await drawer.getByRole('button', { name: 'Linsen um 1 Packung erhöhen' }).click();
 		await expect.poll(() => keysByItem.get(secondId)?.length).toBe(1);
@@ -253,12 +260,12 @@ test.describe('inventory restock retry', () => {
 			await page.getByRole('button', { name: 'Vorrat hinzufügen' }).click();
 			await page.locator('#inventory-name').fill('Seife');
 			await page.locator('#inventory-qty').fill('2');
-			await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+			await page.getByRole('button', { name: 'Vorrat speichern' }).click();
 			await expect(onShelf(page, 'Seife')).toBeVisible();
 
 			const milk = await openSupply(page, 'Milch');
-			await milk.getByRole('button', { name: 'Milch entfernen', exact: true }).click();
-			await milk.getByRole('button', { name: 'Endgültig entfernen: Milch' }).click();
+			const question = await askToRemove(page, 'Milch');
+			await question.getByRole('button', { name: 'Endgültig entfernen' }).click();
 			await expect(milk).toHaveCount(0);
 			await expect(onShelf(page, 'Milch')).toHaveCount(0);
 
@@ -325,8 +332,8 @@ test.describe('inventory restock retry', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/supplies`);
 		await dismissOnboarding(page);
 		const sheet = await openSupply(page, 'Reis');
-		await sheet.getByRole('button', { name: 'Reis entfernen', exact: true }).click();
-		await sheet.getByRole('button', { name: 'Endgültig entfernen: Reis' }).click();
+		const question = await askToRemove(page, 'Reis');
+		await question.getByRole('button', { name: 'Endgültig entfernen' }).click();
 
 		await expect.poll(() => gets).toBeGreaterThan(1);
 		await expect(sheet).toHaveCount(0);
@@ -414,7 +421,7 @@ test.describe('inventory restock retry', () => {
 		await expect(page.getByRole('link', { name: /^Liste, 1 offen/ })).toBeVisible();
 	});
 
-	test('armed inventory delete can be cancelled without deleting the item', async ({ page }) => {
+	test('an inventory delete can be cancelled without deleting the item', async ({ page }) => {
 		const item = {
 			id: '11111111-1111-4111-8111-111111111111',
 			wgId: FIXTURE_WG.id,
@@ -449,13 +456,11 @@ test.describe('inventory restock retry', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/supplies`);
 		await dismissOnboarding(page);
 		await openSupply(page, 'Reis');
-		await page.getByRole('button', { name: 'Reis entfernen', exact: true }).click();
-		await expect(page.getByRole('button', { name: 'Endgültig entfernen: Reis' })).toBeVisible();
-		await page.getByRole('button', { name: 'Abbrechen: Reis entfernen' }).click();
+		const question = await askToRemove(page, 'Reis');
+		await question.getByRole('button', { name: 'Abbrechen' }).click();
 
-		await expect(page.getByRole('button', { name: 'Endgültig entfernen: Reis' })).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'Reis entfernen', exact: true })).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Reis entfernen', exact: true })).toBeFocused();
+		await expect(question).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Weitere Aktionen: Reis' })).toBeFocused();
 		expect(deleteCalls).toBe(0);
 	});
 
@@ -497,7 +502,7 @@ test.describe('inventory restock retry', () => {
 		await openSupply(page, 'Spülmittel');
 		await page.getByRole('button', { name: 'Spülmittel bearbeiten' }).click();
 		await page.locator('#inventory-name').fill('Spüli');
-		await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+		await page.getByRole('button', { name: 'Vorrat speichern' }).click();
 
 		// A housemate's newer threshold or unit is not reset by values the form only displayed.
 		await expect.poll(() => bodies).toEqual([{ name: 'Spüli' }]);
@@ -551,9 +556,9 @@ test.describe('inventory restock retry', () => {
 			.locator('[data-slot="drawer-popup"]')
 			.filter({ hasText: 'Schnell nachfüllen' });
 		const sheetRegion = drawer.locator('[aria-live="polite"]');
-		await expect(sheetRegion).toContainText('4 Packungen');
+		await expect(sheetRegion).toContainText('4 Packungen da');
 		await drawer.getByRole('button', { name: 'Reis um 1 Packung erhöhen' }).click();
-		await expect(sheetRegion).toContainText('5 Packungen');
+		await expect(sheetRegion).toContainText('5 Packungen da');
 	});
 
 	test('a scarce supply goes onto the shopping list with one tap', async ({ page }) => {
