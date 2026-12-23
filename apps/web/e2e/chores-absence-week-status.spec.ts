@@ -300,9 +300,9 @@ test.describe('week status', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}`);
 		await dismissOnboarding(page);
 
-		await expect(
-			page.getByText('Termine konnten nicht geladen werden.', { exact: true }),
-		).toBeVisible();
+		await expect(page.getByRole('main').getByRole('alert')).toContainText(
+			'Die Startseite konnte nicht geladen werden',
+		);
 		await expect(
 			page.getByText('Putzplan-Aufgaben bleiben sichtbar', { exact: false }),
 		).toHaveCount(0);
