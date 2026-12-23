@@ -110,7 +110,7 @@ describe('daily overview model', () => {
 		});
 	});
 
-	test('keeps personal settlements distinct by counterparty and currency', () => {
+	test('adds up open debts per direction and currency and names everyone in them', () => {
 		const balances = [
 			{
 				memberId: 'member-me',
@@ -127,33 +127,14 @@ describe('daily overview model', () => {
 		const settlements = getForYouItems(overview({ openShoppingCount: 0, balances })).filter(
 			(item) => item.kind === 'debt',
 		);
-		const expected = simplifyDebts(
-			balances.map(({ balanceCents, ...balance }) => ({ ...balance, cents: balanceCents })),
-		).filter((debt) => debt.fromId === 'member-me' || debt.toId === 'member-me');
-
-		assert.equal(settlements.length, 3);
 		assert.deepEqual(
-			settlements.map((item) => item.entityId),
+			settlements.map((item) => [item.title, item.amountCents, item.currency, item.people]),
 			[
-				'settlement:member-me:anna:EUR',
-				'settlement:member-me:ben:EUR',
-				'settlement:anna:member-me:CHF',
+				[{ key: 'home.today.youOwe' }, -1000, 'EUR', ['Anna', 'Ben']],
+				[{ key: 'home.today.youGet' }, 300, 'CHF', ['Anna']],
 			],
 		);
-		const actualByIdentity = settlements
-			.map((item) => [item.entityId, item.title, item.amountCents, item.currency])
-			.sort(([left], [right]) => String(left).localeCompare(String(right)));
-		const expectedByIdentity = expected
-			.map((debt) => [
-				`settlement:${debt.fromId}:${debt.toId}:${debt.currency ?? 'EUR'}`,
-				debt.fromId === 'member-me'
-					? { key: 'home.today.debtTitle', values: { direction: 'outgoing', name: debt.toName } }
-					: { key: 'home.today.debtTitle', values: { direction: 'incoming', name: debt.fromName } },
-				debt.fromId === 'member-me' ? -debt.cents : debt.cents,
-				debt.currency,
-			])
-			.sort(([left], [right]) => String(left).localeCompare(String(right)));
-		assert.deepEqual(actualByIdentity, expectedByIdentity);
+		assert.equal(new Set(settlements.map((item) => item.entityId)).size, 2);
 	});
 
 	test('keeps settlement partners stable when tied balances and members are reordered', () => {
@@ -219,14 +200,7 @@ describe('daily overview model', () => {
 				currency,
 			}));
 		const summary = (roster: typeof members) => buildSettlementSummary(expenses, roster).simplified;
-		const expectedHomeRows = [
-			[
-				'settlement:debtor-a:creditor-a:EUR',
-				{ key: 'home.today.debtTitle', values: { direction: 'outgoing', name: 'Clara' } },
-				-500,
-				'EUR',
-			],
-		];
+		const expectedHomeRows = [[{ key: 'home.today.youOwe' }, -500, 'EUR', ['Clara']]];
 		const homeRows = (rows: typeof balances) =>
 			getForYouItems(
 				overview({
@@ -235,7 +209,7 @@ describe('daily overview model', () => {
 				}),
 			)
 				.filter((item) => item.kind === 'debt')
-				.map((item) => [item.entityId, item.title, item.amountCents, item.currency]);
+				.map((item) => [item.title, item.amountCents, item.currency, item.people]);
 
 		assert.deepEqual(simplify(balances), expectedTransfers);
 		assert.deepEqual(simplify(reorderedBalances), expectedTransfers);

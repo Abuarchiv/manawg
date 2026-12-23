@@ -33,7 +33,7 @@ function chain(): unknown {
 }
 
 mock.module('@/core/db', {
-	namedExports: { ...schema, db: { select: () => chain() } },
+	namedExports: { ...schema, db: { select: () => chain(), $count: () => chain() } },
 });
 
 const { loadPrimaryRows } = await import('../src/composition/dashboard-queries.ts');
