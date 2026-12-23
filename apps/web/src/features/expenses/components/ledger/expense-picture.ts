@@ -11,15 +11,8 @@ export const CATEGORY_THINGS: Record<ExpenseCategory, Thing> = {
 	other: 'coins',
 };
 
-/** Loud ground behind the large picture of an expense; at night a deep tone of the same colour. */
-export const CATEGORY_GROUNDS: Record<ExpenseCategory, string> = {
-	groceries: 'bg-[#c6efa6] dark:bg-leaf',
-	household: 'bg-[#cdc2ff] dark:bg-lilac',
-	housing: 'bg-[#b3d7ff] dark:bg-sky',
-	leisure: 'bg-[#ffb3c9] dark:bg-[#512b3d]',
-	transport: 'bg-[#ffc48a] dark:bg-sand',
-	other: 'bg-[#ffdc4f] dark:bg-lemon',
-};
+/** Ground of the one large card or sheet head about money. */
+export const MONEY_GROUND = 'bg-post-expense text-[#17181a] dark:text-foreground';
 
 /** A long word may break with a hyphen; a shorter one goes to the next line whole. */
 export const wordBreaks = (text: string) => /\S{10}/.test(text) && 'hyphens-auto';

@@ -27,7 +27,7 @@ function asString(value: unknown, fallback: string): string {
 	return typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback;
 }
 
-/** What happened in the flat, between the messages: an expense as a receipt, a chore as a poster. */
+/** What happened in the flat, between the messages: an expense or a chore as a small poster. */
 export function SystemMessage({
 	shareCode,
 	systemKind,
@@ -64,7 +64,7 @@ export function SystemMessage({
 			if (compact || !title || !amount) {
 				const description = title || t('anExpense');
 				return (
-					<SystemPill href={href} picture={<ThingTile thing={thing} size={26} tinted />}>
+					<SystemPill href={href} picture={<ThingTile thing={thing} size={26} />}>
 						{amount
 							? t.rich('expenseCreated', {
 									actor,
@@ -76,29 +76,23 @@ export function SystemMessage({
 				);
 			}
 			return (
-				<Poster href={href} className="min-h-[10.25rem] bg-post-expense">
+				<Poster href={href} className="min-h-[7.5rem] bg-post-expense">
 					<ByLine actor={actor}>
 						{isOwn ? t('expenseByYou') : t.rich('expenseBy', { actor: name })}
 					</ByLine>
-					<span className="story-receipt relative isolate mt-2.5 -ms-1 flex w-fit max-w-[60%] min-w-[9.5rem] -rotate-3 flex-col px-4 py-4 text-[#1b1813]">
-						<span className="line-clamp-2 border-b border-dashed border-[#1b1813]/45 pb-1 text-[0.9375rem] leading-[1.2] font-bold break-words">
-							{title}
-						</span>
-						<span
-							className="pt-1.5 leading-[1.05] font-extrabold tracking-[-0.035em] whitespace-nowrap"
-							style={{ fontSize: `min(2.125rem, ${Math.round(88 / amount.length)}cqw)` }}
-						>
-							{amount}
-						</span>
+					<span className="mt-1 line-clamp-2 w-[58%] text-body leading-snug font-medium break-words">
+						{title}
 					</span>
-					<PosterPhoto className="bottom-1.5 h-[80%]">
-						<ThingPhoto thing={thing} box={138} className="rotate-2 thing-shadow" />
+					<span
+						className="leading-[1.1] font-bold tracking-[-0.035em] whitespace-nowrap"
+						style={{ fontSize: `min(2.125rem, ${Math.round(100 / amount.length)}cqw)` }}
+					>
+						{amount}
+					</span>
+					<Time at={createdAt} locale={locale} className="mt-1" />
+					<PosterPhoto className="inset-y-0">
+						<ThingPhoto thing={thing} box={126} className="thing-shadow" />
 					</PosterPhoto>
-					<Time
-						at={createdAt}
-						locale={locale}
-						className="absolute end-3 bottom-2.5 rounded-full bg-background px-2 py-0.5 text-foreground"
-					/>
 				</Poster>
 			);
 		}
@@ -107,7 +101,7 @@ export function SystemMessage({
 			const thing = choreThing(title);
 			if (compact || !title) {
 				return (
-					<SystemPill picture={<ThingTile thing={thing} size={26} tinted />}>
+					<SystemPill picture={<ThingTile thing={thing} size={26} />}>
 						{title ? t('choreCompleted', { actor, title }) : t('choreCompletedNoTitle', { actor })}
 					</SystemPill>
 				);
@@ -118,14 +112,14 @@ export function SystemMessage({
 						{isOwn ? t('choreByYou') : t.rich('choreBy', { actor: name })}
 					</ByLine>
 					<span
-						className="mt-1 line-clamp-3 w-[58%] pb-[0.08em] leading-[1.05] font-extrabold tracking-[-0.035em] break-words"
+						className="mt-1 line-clamp-3 w-[58%] pb-[0.08em] leading-[1.05] font-bold tracking-[-0.035em] break-words"
 						style={titleSize(title)}
 					>
 						{title}
 					</span>
 					<Time at={createdAt} locale={locale} className="mt-1" />
 					<PosterPhoto className="inset-y-0">
-						<ThingPhoto thing={thing} box={126} className="-rotate-2 thing-shadow" />
+						<ThingPhoto thing={thing} box={126} className="thing-shadow" />
 					</PosterPhoto>
 				</Poster>
 			);
@@ -157,7 +151,7 @@ function Poster({
 	children: ReactNode;
 }) {
 	const look = cn(
-		'@container relative isolate mx-[23px] flex flex-col items-start overflow-hidden rounded-[1.5rem] p-4 pb-3.5 shadow-[0_1px_2px_rgb(70_50_10/0.14)] before:absolute before:inset-0 before:-z-2 before:bg-[radial-gradient(ellipse_at_72%_25%,rgb(255_255_255/0.42),transparent_65%)] dark:shadow-none dark:before:opacity-15',
+		'@container relative isolate mx-[23px] flex flex-col items-start overflow-hidden rounded-[1.5rem] p-4 pb-3.5',
 		className,
 	);
 	return href ? (

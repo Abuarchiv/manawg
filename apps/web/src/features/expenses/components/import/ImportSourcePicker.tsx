@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { CheckIcon } from '@/components/ui/icons';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/shared/lib/cn';
-import { SOURCE_GROUNDS, SourcePicture } from './SourcePicture';
+import { SourcePicture } from './SourcePicture';
 
 /** Every source with the key of its texts, in the order of the list. */
 export const SOURCE_KEYS = {
@@ -45,7 +45,7 @@ export function ImportSourcePicker({ value, onChange }: Props) {
 					<span
 						className={cn(
 							'flex size-12 shrink-0 items-center justify-center rounded-[0.875rem]',
-							SOURCE_GROUNDS[id],
+							'bg-secondary',
 						)}
 					>
 						<SourcePicture source={id} size={38} />

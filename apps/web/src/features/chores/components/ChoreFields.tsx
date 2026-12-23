@@ -19,8 +19,7 @@ import type { ChoreMember, RecurrenceType } from '@/features/chores/components/c
 import { MemberPicker } from '@/features/chores/components/MemberPicker';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import { choreThing, thingTone } from '@/shared/things';
-import styles from './chores.module.css';
+import { choreThing } from '@/shared/things';
 
 const EFFORTS = [
 	{ value: 1, key: 'light' },
@@ -77,9 +76,8 @@ export function ChoreFields({
 			<div
 				className={cn(
 					'@container relative flex min-h-[148px] shrink-0 items-center overflow-hidden rounded-3xl transition-colors duration-300 focus-within:ring-2 focus-within:ring-foreground/20',
-					styles.loud,
+					'bg-post-chore text-[#17181a] dark:text-foreground',
 				)}
-				style={{ '--tone': thingTone(thing) } as CSSProperties}
 			>
 				{/* As on the poster of the plan: the thing on the right, cut by the edge. */}
 				<span

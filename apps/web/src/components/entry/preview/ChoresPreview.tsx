@@ -16,8 +16,8 @@ export function ChoresPreview() {
 	return (
 		<>
 			<div className="@container">
-				<div className="relative isolate flex min-h-56 flex-col items-start overflow-hidden rounded-2xl bg-post-chore px-5 pt-4.5 pb-5 text-on-post-chore">
-					<h3 className="max-w-[62%] text-[length:min(2.25rem,11cqw)] leading-none font-extrabold tracking-[-0.045em] @max-[14rem]:max-w-full">
+				<div className="relative isolate flex flex-col items-start overflow-hidden rounded-3xl bg-post-chore px-5 pt-4.5 pb-5 text-on-post-chore">
+					<h3 className="max-w-[62%] text-[length:min(2.25rem,11cqw)] leading-none font-bold tracking-[-0.045em] @max-[14rem]:max-w-full">
 						{t('kitchen')}
 					</h3>
 					<p
@@ -42,9 +42,8 @@ export function ChoresPreview() {
 					</p>
 					<Button
 						type="button"
-						variant="secondary"
 						onClick={() => setDone(!done)}
-						className="mt-auto bg-white/75 text-[#17181a] hover:bg-white/90 active:bg-white"
+						className="mt-5 bg-[#17181a] text-white hover:bg-[#17181a]/90 dark:bg-white dark:text-[#17181a]"
 					>
 						{done ? t('undo') : t('markDone')}
 					</Button>
@@ -60,7 +59,6 @@ export function ChoresPreview() {
 			<ul className="-mx-5 flex flex-col">
 				<TickRow
 					thing="trashbag"
-					person="Emma"
 					title={t('trash')}
 					detail={`Emma, ${t('tomorrow')}`}
 					checked={ticked.includes('trash')}
@@ -68,7 +66,6 @@ export function ChoresPreview() {
 				/>
 				<TickRow
 					thing="spray"
-					person="Mika"
 					title={t('bathroom')}
 					detail={`Mika, ${t('friday')}`}
 					checked={ticked.includes('bathroom')}

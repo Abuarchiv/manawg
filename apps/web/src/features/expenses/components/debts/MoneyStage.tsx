@@ -15,7 +15,7 @@ import type { MoneyHeadline } from './money-headline';
 export const BALANCE_HEADING_ID = 'balance-heading';
 
 /** As low as the stage of the fixed costs: the tabs between the two pages stay where they are. */
-const LOW = '-mb-5 min-h-21';
+const LOW = 'min-h-21';
 
 /** Before the first answer, and when it failed. */
 export function MoneyStageLoading({ label }: { label: string }) {
@@ -74,10 +74,13 @@ export function MoneyStageMessage({
 export function MoneyStage({
 	headline,
 	complete,
+	children,
 }: {
 	headline: MoneyHeadline | null;
 	/** The sum covers every open debt of the member; other currencies would be missing in it. */
 	complete: boolean;
+	/** What can be done about it. */
+	children?: ReactNode;
 }) {
 	const t = useTranslations('expenses-debts.stage');
 	const format = useFormatter();
@@ -85,11 +88,9 @@ export function MoneyStage({
 	const only = names.length === 1 ? names[0] : undefined;
 	return (
 		<Stage className={LOW}>
-			<ThingPhoto
-				thing={headline ? 'coins' : 'piggy'}
-				box={148}
-				className={cn('stage-photo absolute -bottom-13', headline ? '-right-10' : '-right-5')}
-			/>
+			{!headline && (
+				<ThingPhoto thing="piggy" box={148} className="stage-photo absolute -right-5 -bottom-10" />
+			)}
 			{headline ? (
 				<h2 id={BALANCE_HEADING_ID} tabIndex={-1} className="relative flex flex-col outline-none">
 					<span className="flex items-center gap-2.5 pr-[72px] text-body font-semibold max-[350px]:pr-[min(2.5rem,12vw)]">
@@ -122,24 +123,7 @@ export function MoneyStage({
 					<p className="text-body font-medium text-pretty">{t('settledDetail')}</p>
 				</div>
 			)}
+			{children && <div className="mt-4 flex flex-wrap gap-2">{children}</div>}
 		</Stage>
-	);
-}
-
-/** Upper edge of a paper that is torn off like a till receipt. */
-export const TORN =
-	'before:absolute before:inset-x-0 before:bottom-[calc(100%-1px)] before:h-[8px] before:bg-inherit before:[mask:conic-gradient(from_135deg_at_top,#0000,#000_1deg_89deg,#0000_90deg)_top/14px_100%_repeat-x]';
-
-/** The white part of the page. */
-export function TornSheet({ children }: { children: ReactNode }) {
-	return (
-		<div
-			className={cn(
-				'relative -mt-4 flex min-w-0 flex-col gap-4 bg-background px-5 pt-4 pb-4',
-				TORN,
-			)}
-		>
-			{children}
-		</div>
 	);
 }

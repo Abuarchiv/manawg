@@ -55,17 +55,7 @@ img.drop {
 	}
 }
 
-/* A wall with a wooden board across the page; the things stand on it. */
+/* A quiet band across the page; the things stand on its lower edge. */
 .shelf {
-	--wall: #f9c4cd;
-	--wood: #ebc391, #cf9a62 0.1875rem, #b97f49;
-	background:
-		radial-gradient(120% 100% at 82% 0%, rgb(255 255 255 / 0.4), transparent 62%) 0 0 / 100% 9rem,
-		linear-gradient(var(--wall), var(--wall)) 0 0 / 100% 9rem,
-		linear-gradient(var(--wood)) 0 9rem / 100% 0.75rem;
-	background-repeat: no-repeat;
-}
-[class~="dark"] .shelf {
-	--wall: #5a2e3a;
-	--wood: #a5784c, #80572f 0.1875rem, #644022;
+	background: linear-gradient(var(--secondary), var(--secondary)) 0 0 / 100% 9rem no-repeat;
 }

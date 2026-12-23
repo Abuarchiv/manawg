@@ -12,9 +12,8 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
-import { CATEGORY_GROUNDS } from '../ledger/expense-picture';
+import { MONEY_GROUND } from '../ledger/expense-picture';
 import { RollingAmount } from '../ledger/RollingAmount';
-import { TORN } from './MoneyStage';
 import { PayButton, type PayState } from './PayButton';
 import { RemindButton } from './RemindButton';
 import { SettlementShares } from './SettlementShares';
@@ -95,10 +94,7 @@ export function SettlementSheet({
 				initialFocus={popupRef}
 				finalFocus={finalFocus}
 				aria-busy={settlement.checking}
-				className={cn(
-					'bg-[radial-gradient(20rem_13rem_at_78%_11rem,rgb(255_255_255/0.6),transparent)] dark:bg-none',
-					CATEGORY_GROUNDS.other,
-				)}
+				className={cn(MONEY_GROUND)}
 			>
 				{/* A payment on its way cannot be called back, so the sheet stays until the answer is there. */}
 				<div
@@ -162,7 +158,7 @@ export function SettlementSheet({
 					<div
 						className={cn(
 							'relative flex flex-1 flex-col gap-3 bg-popover px-5 pt-4 pb-4 shadow-[0_12rem_0_var(--popover)]',
-							TORN,
+							'-mt-6 rounded-t-4xl',
 						)}
 					>
 						<Collapsible open={preview !== null} className="empty:hidden">
@@ -212,7 +208,6 @@ export function SettlementSheet({
 						</Alert>
 					)}
 					<PayButton
-						to={debt.toName}
 						state={state}
 						onPay={() => void (inCash ? settlement.settleCash() : settlement.settle())}
 					>

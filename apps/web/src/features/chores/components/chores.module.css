@@ -1,25 +1,12 @@
-/* A wall calendar: a stack of paper on two rings. The leaf in front turns up to the next week. */
+/* Two weeks lie on each other; the front one slides away to the left. */
 .wall {
-	perspective: 32rem;
-	perspective-origin: 50% 0;
 	overflow-x: clip;
 }
-.block {
-	/* Two more sheets show below the front one. */
-	box-shadow:
-		0 3px 0 -1px var(--sheet),
-		0 4px 0 -1px var(--sheet-edge),
-		0 7px 0 -2px var(--sheet),
-		0 8px 0 -2px var(--sheet-edge),
-		0 1.25rem 1.5rem -0.75rem rgb(80 55 0 / 0.35);
-}
 .leaf {
-	transform-origin: top;
-	backface-visibility: hidden;
-	box-shadow: 0 0.5rem 1rem -0.5rem rgb(40 30 0 / 0.3);
+	will-change: transform;
 }
 .turned {
-	transform: rotateX(96deg);
+	transform: translateX(-110%);
 	visibility: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -30,23 +17,6 @@
 	.turned {
 		transition-property: transform, visibility;
 	}
-}
-/* The ring goes through a hole in the paper. */
-.ring::before {
-	content: "";
-	position: absolute;
-	inset: auto -3px -3px;
-	height: 0.875rem;
-	border-radius: 50%;
-	background: var(--hole);
-}
-.ring::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	border-radius: 999px;
-	background: linear-gradient(90deg, #8d8d8a, #fdfdfb 42%, #c9c9c5 62%, #83837f);
-	box-shadow: 0 1px 2px rgb(40 30 0 / 0.35);
 }
 /* A check that draws itself the moment a chore is done. */
 .drawn {
@@ -71,20 +41,5 @@
 	from,
 	to {
 		pointer-events: none;
-	}
-}
-/* A loud ground in the hue of the thing: bright by day, deep with light words by night. */
-.loud {
-	background: var(--tone);
-}
-@supports (color: oklch(from red l c h)) {
-	.loud {
-		background: oklch(from var(--tone) 0.86 0.1 h);
-		color: #17181a;
-	}
-	/* Written as an attribute because the module would rename `.dark`. */
-	[class~="dark"] .loud {
-		background: oklch(from var(--tone) 0.39 0.08 h);
-		color: oklch(from var(--tone) 0.95 0.04 h);
 	}
 }

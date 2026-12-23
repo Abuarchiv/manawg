@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
-import { CATEGORY_GROUNDS } from '@/features/expenses/components/ledger/expense-picture';
+import { MONEY_GROUND } from '@/features/expenses/components/ledger/expense-picture';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { ReminderReason } from '@/features/expenses/reminder-debts';
 import { cn } from '@/shared/lib/cn';
@@ -13,24 +13,13 @@ export const REMINDER_HERO_ID = 'reminder-debt';
 
 /** Named in the sentence; the rest is counted. */
 const NAMED = 2;
-/** The largest thing in front, two smaller ones behind it as far as there is room. */
-const PILE = [
-	{ box: 124, className: '-top-5 -right-4' },
-	{ box: 78, className: 'top-2 right-[5.5rem] -z-10 -rotate-6 @max-[17rem]:hidden' },
-	{
-		box: 70,
-		className:
-			'-top-5 right-[4.5rem] -z-20 rotate-6 @max-[17rem]:right-[3.5rem] @max-[13rem]:hidden',
-	},
-];
-
 interface ReminderHeroProps extends DebtFacesProps {
 	line: string;
 	amountCents: number;
 	currency: string;
 	reason: ReminderReason;
-	/** Its largest expenses as things, at most three. */
-	things: readonly Thing[];
+	/** Its largest expense as a thing. */
+	thing: Thing | undefined;
 	reminded: boolean;
 	/** Above the message: that it is a preview, or when the next reminder is possible. */
 	caption: string | null;
@@ -46,7 +35,7 @@ export function ReminderHero({
 	amountCents,
 	currency,
 	reason,
-	things,
+	thing,
 	reminded,
 	caption,
 	text,
@@ -64,23 +53,18 @@ export function ReminderHero({
 			aria-labelledby={REMINDER_HERO_ID}
 			className={cn(
 				'@container relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl p-4 duration-300 animate-in fade-in-0 slide-in-from-bottom-4',
-				CATEGORY_GROUNDS[items[0]?.category ?? 'other'],
+				MONEY_GROUND,
 			)}
 		>
 			<div aria-hidden className="relative isolate flex min-h-[72px]">
 				<DebtFaces face={face} badge={badge} size={52} reminded={reminded} />
-				{things.map((thing, index) => (
-					<span
-						key={thing}
-						className={cn(
-							'absolute duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] fill-mode-backwards animate-in fade-in-0 zoom-in-75 slide-in-from-right-12',
-							PILE[index]?.className,
-						)}
-						style={{ animationDelay: `${index * 70}ms` }}
-					>
-						<ThingPhoto thing={thing} box={PILE[index]?.box ?? 0} className="thing-shadow" />
-					</span>
-				))}
+				{thing && (
+					<ThingPhoto
+						thing={thing}
+						box={116}
+						className="thing-shadow motion-safe:animate-story-thing absolute -top-2 -right-2 @max-[13rem]:hidden"
+					/>
+				)}
 			</div>
 			<h2
 				id={REMINDER_HERO_ID}

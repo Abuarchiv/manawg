@@ -3,8 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { memo, useState } from 'react';
 import { CheckIcon, ClockIcon, PencilIcon, ReceiptIcon, TrashIcon } from '@/components/ui/icons';
-import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { ThingTile } from '@/components/ui/thing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { formatEuroCents } from '@/core/utils/money';
 import { parseValidDate } from '@/core/utils/time';
@@ -57,7 +56,7 @@ interface ExpenseRowProps {
 	onAskSettle: (expense: Expense, split: ExpenseSplit) => void;
 }
 
-/** One expense: its picture with the face of who paid, the amount and what of it is mine. */
+/** One expense: its picture, the amount and what of it is mine. */
 export const ExpenseRow = memo(function ExpenseRow({
 	expense,
 	pendingIds,
@@ -152,14 +151,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 								'delay-300 duration-500 ease-[cubic-bezier(0.25,1.6,0.5,1)] fill-mode-backwards motion-safe:animate-in zoom-in-0 spin-in-[-20deg]',
 						)}
 					>
-						<span className="flex size-[46px] items-center justify-center">
-							<ThingPhoto key={picture} thing={picture} box={50} />
-						</span>
-						<MemberAvatar
-							name={payer}
-							size={20}
-							className="absolute -right-1 -bottom-0.5 ring-2 ring-background"
-						/>
+						<ThingTile key={picture} thing={picture} size={46} />
 					</span>
 					{/* Two lines and not two columns: the title gets the room the short amount leaves. */}
 					<span className="flex min-w-0 flex-1 flex-col">

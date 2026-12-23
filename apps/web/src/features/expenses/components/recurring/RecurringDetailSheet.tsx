@@ -19,8 +19,8 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
 import {
-	CATEGORY_GROUNDS,
 	expensePicture,
+	MONEY_GROUND,
 	wordBreaks,
 } from '@/features/expenses/components/ledger/expense-picture';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
@@ -127,7 +127,7 @@ export function RecurringDetailSheet({
 					<div
 						className={cn(
 							'@container relative isolate flex min-h-52 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-3xl p-[min(1.25rem,6.25vw)]',
-							CATEGORY_GROUNDS[recurringExpense.category],
+							MONEY_GROUND,
 						)}
 					>
 						<ThingPhoto

@@ -124,7 +124,6 @@ export default {
 		note: 'Trag nur ein, was schon bezahlt ist.\nManaWG überweist kein Geld.',
 		recordPaid: '{amount}\nals bezahlt eintragen',
 		recordCash: '{amount}\nbar eintragen',
-		letGo: 'Loslassen zum Eintragen',
 	},
 	cash: {
 		listTitle: 'Barzahlungen',

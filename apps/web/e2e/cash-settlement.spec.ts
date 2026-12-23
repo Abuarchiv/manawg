@@ -76,23 +76,8 @@ test.describe('cash settlement', () => {
 		await expect(dialog.getByText('gehört zu keiner einzelnen Ausgabe')).toBeVisible();
 		await expect(dialog.getByRole('button', { name: /als bezahlt eintragen/i })).toHaveCount(0);
 
-		// Coins that are let go halfway roll back and record nothing.
 		const record = dialog.getByRole('button', { name: /^10,00\s€ bar eintragen$/ });
 		await expect(record).toBeEnabled();
-		// A finger can only drag them while the browser does not take the gesture for scrolling.
-		await expect(record).toHaveCSS('touch-action', 'none');
-		// Measured only once the sheet has come to rest.
-		await record.hover();
-		const box = await record.boundingBox();
-		if (!box) throw new Error('The payment button has no box');
-		const y = box.y + box.height / 2;
-		await page.mouse.move(box.x + 32, y);
-		await page.mouse.down();
-		await page.mouse.move(box.x + box.width / 2, y, { steps: 5 });
-		await page.mouse.up();
-		await expect(record).toBeEnabled();
-		expect(cashBody).toBeNull();
-
 		await record.click();
 
 		await expect

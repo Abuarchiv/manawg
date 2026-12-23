@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
 	Drawer,
@@ -35,8 +35,7 @@ import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { flyPhoto } from '@/shared/lib/photo-flight';
-import { choreThing, thingTone } from '@/shared/things';
-import styles from './chores.module.css';
+import { choreThing } from '@/shared/things';
 
 /** Two actions side by side: equal halves, on a narrow phone each as wide as its words. */
 const HALF = 'min-h-11 flex-1 px-[min(1.25rem,2vw)] @max-[18rem]:flex-auto';
@@ -74,12 +73,14 @@ function Hero({ title, photo }: { title: string; photo: HTMLElement | null }) {
 		[photo],
 	);
 	return (
-		<div
-			ref={fly}
-			className="relative flex h-[min(240px,40dvh)] shrink-0 items-end justify-center"
-			style={{ '--tone': thingTone(thing) } as CSSProperties}
-		>
-			<span aria-hidden className={cn('absolute inset-x-0 top-0 h-[84%]', styles.loud)} />
+		<div ref={fly} className="relative flex h-[min(240px,40dvh)] shrink-0 items-end justify-center">
+			<span
+				aria-hidden
+				className={cn(
+					'absolute inset-x-0 top-0 h-[84%]',
+					'bg-post-chore text-[#17181a] dark:text-foreground',
+				)}
+			/>
 			<ThingPhoto thing={thing} box={216} className="thing-shadow relative" />
 		</div>
 	);

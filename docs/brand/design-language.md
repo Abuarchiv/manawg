@@ -6,11 +6,12 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 - One phone column on every screen size, within `--app-frame-width`. No desktop layout.
 - shadcn `base-nova` with CSS variables is the base; the primitives in `apps/web/src/components/ui/` carry the look. Reuse them before writing a new one.
-- Mona Sans for everything, from 13px details to 67px amounts; weight and size make the hierarchy, never capitals or a second typeface. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them. 
+- Mona Sans for everything, from 13px details to 67px amounts; size makes the hierarchy first and weight second, never capitals or a second typeface. The weights are light for their names: medium 500, semibold 560, bold 620, extrabold 660. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them. 
 - White paper, near-black ink and one brand color, yellow (`--yellow`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
-- Lists are plain rows on the page. A card or a colored ground marks the one special thing of a page. Sections are separated by space and an 18px heading (`SectionHead`).
-- Compact and easy to scan: a list row is about 60px high with a 46px photo and two lines, sections are 24px apart, and the first screen of a page shows its content and not only its stage. A page has at most one card larger than a row.
+- Lists are plain rows on the page. A page has one color, that of its area, on the stage and on at most one card; everything else is neutral. Sections are separated by space and an 18px heading (`SectionHead`).
+- Compact and easy to scan: a list row is about 60px high with a 46px photo tile and two lines, sections are 24px apart, and the first screen of a page shows its content and not only its stage. A page has at most one card larger than a row.
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
+- Flat color only: no gradients, no light effects, no textures. No props either, such as paper, cloth, tickets or shelves; a photo of a real thing on a plain ground is enough.
 - Radius: 12px for pictures, 16px for fields, 30px for sheets and cards, full for buttons.
 - Plain language, no guilt, no jokes, no decorative status colors. Visible focus and invalid states.
 - Text on destructive tints uses `--destructive-text` (at least 4.5:1 contrast in light and dark), never the raw `destructive` fill. The armed confirm step of a destructive action uses the `destructive-solid` button variant.
@@ -18,28 +19,28 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 ## The stage
 
-Start, Chores, Shopping and Money open with a colored stage (`Stage`, `StageSheet`) that shows the one thing the page is about: the next task with a large photo, the week on a wall calendar, the first items of the list, the balance as a large amount. It stays low, about 100px without the header. A white sheet slides over it while scrolling. In dark mode the stage is a dark room with light in the same hue. Other pages stay on paper.
+Start, Chores, Shopping and Money open with a colored stage (`Stage`, `StageSheet`) that shows the one thing the page is about: the next task with a large photo, the week, the first items of the list, the balance as a large amount with the button to settle it. It stays low, about 100px without the header. A white sheet slides over it while scrolling. The color is flat; in dark mode it is a deep tone of the same hue. Other pages stay on paper.
 
-Each area has its own color, the one its posts have in the feed: Chores green (`ground="green"`), Shopping and Supplies orange (`ground="orange"`), everything else yellow. The color is set on the root through `data-ground`, so the status bar, the pull to refresh and the offline card follow. Do not add a fourth without an area for it.
+Each area has its own color, Chores green (`ground="green"`), Shopping and Supplies orange (`ground="orange"`), everything else yellow. The color is set on the root through `data-ground`, so the status bar, the pull to refresh and the offline card follow. Do not add a fourth without an area for it; the noticeboard, the chat and the calendar stay neutral.
 
 ## What the flat does: stories, feed and the done moment
 
 The start page shows what people did, not what the app counted.
 
 - **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
-- **Feed**: posts, purchases, expenses and chores mix by time and share one compact entry: who, what, when with the way to answer, and at the right a 56px tile with the thing (`FeedTile`). Large pictures belong to the stories. The history uses the same tile.
+- **Feed**: posts, purchases, expenses and chores mix by time and share one compact entry: who, what, when with the way to answer, and at the right a 52px tile with the thing (`FeedTile`). A post is only its words. Large pictures belong to the stories. The history uses the same tile.
 - **Done moment**: after the server has confirmed a chore, the stage unrolls over the page with the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
-- Every kind has its ground, in a light and a night version: chores green, expenses yellow, shopping orange, posts pink. The ground (`bg-post-*`) belongs to the picture, never to the page around it.
+- Every story has the same composition: what happened, its name in large type and one large photo on the color of its area; posts are neutral.
 - A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
 - Letters in circles are always people. A thing without a photo gets a neutral picture, never its first letter.
 
 ## The conversation
 
-The chat has the whole screen: no tab bar, a paper ground, one color per member. Messages of one person in a row share one name and one tail. Chores, purchases and expenses appear in it as cards with their thing.
+The chat has the whole screen: no tab bar, a plain ground, one color per member. Messages of one person in a row share one name and one tail. Chores and expenses appear in it as small cards with their thing.
 
 ## Photos of things
 
-Everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. It is shown whole, and on a stage, in the feed and in stories it lies on the ground with `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
+Everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands on the neutral `ThingTile`, without a badge and never loose. On a stage and in stories it lies on the ground with `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
 
 ## Motion
 
@@ -50,7 +51,7 @@ Everyday things are shown as cut-out photos instead of icons: `choreThing`, `gro
 
 ## Navigation
 
-`AppBottomNav` is a floating capsule with five sections: Start, Chores, Shopping, Money, Flat. The capsule and the round header buttons are the only translucent surfaces; reduced transparency and forced colors make them solid. `SubNav` switches between the pages of a section. The header shows the title, the chat and the own avatar; pages below a section show a back button.
+`AppBottomNav` is a floating capsule with five sections: Start, Chores, Shopping, Money, Flat. The capsule and the round header buttons are the only translucent surfaces; reduced transparency and forced colors make them solid. `SubNav` switches between the pages of a section: plain words, the current one underlined. The header shows the title, the chat and the own avatar; pages below a section show a back button.
 
 Safari on iOS 27 tints its bars with the background color of a fixed element at the edge of the page that is at least 6px high. `StageEdge` and the strip below the tab capsule exist for that; keep the top 6px free of content.
 

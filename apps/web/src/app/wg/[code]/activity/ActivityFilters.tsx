@@ -4,25 +4,22 @@ import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
 import { CloseIcon, FilterIcon, SearchIcon } from '@/components/ui/icons';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import type { Thing } from '@/shared/things';
 import type { AreaFilter } from './feed-areas';
 
-/** Every area with the colour its posts have in the feed. */
-const AREAS: ReadonlyArray<readonly [area: AreaFilter, thing: Thing, ground: string]> = [
-	['chores', 'spray', 'bg-post-chore'],
-	['shopping', 'tote', 'bg-post-shopping'],
-	['supplies', 'pasta', 'bg-post-shopping'],
-	['expenses', 'receipt', 'bg-post-expense'],
-	['recurring', 'router', 'bg-post-expense'],
-	['calendar', 'cake', 'bg-background'],
-	['pinboard', 'mailbox', 'bg-post-note'],
-	['absences', 'suitcase', 'bg-background'],
-	['flat', 'keys', 'bg-background'],
+const AREAS: readonly AreaFilter[] = [
+	'chores',
+	'shopping',
+	'supplies',
+	'expenses',
+	'recurring',
+	'calendar',
+	'pinboard',
+	'absences',
+	'flat',
 ];
 
 export const FILTER_BUTTON_ID = 'activity-filter';
@@ -151,7 +148,7 @@ export function ActivityFilters({
 							<fieldset className={section}>
 								<legend>{t('scope')}</legend>
 								<div className="flex flex-wrap gap-2">
-									{AREAS.map(([option, thing, ground]) => (
+									{AREAS.map((option) => (
 										<button
 											key={option}
 											type="button"
@@ -159,18 +156,9 @@ export function ActivityFilters({
 											onClick={() => choose(() => onArea(option === area ? null : option))}
 											className={cn(
 												CHIP,
-												'bg-secondary p-0.5 pr-3 aria-pressed:bg-foreground aria-pressed:text-background @max-[12rem]:px-3',
+												'bg-secondary px-4 aria-pressed:bg-foreground aria-pressed:text-background',
 											)}
 										>
-											<span
-												aria-hidden
-												className={cn(
-													'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full @max-[12rem]:hidden',
-													ground,
-												)}
-											>
-												<ThingPhoto thing={thing} box={35} />
-											</span>
 											<span className="min-w-0 text-left hyphens-auto [overflow-wrap:anywhere]">
 												{t(`areas.${option}`)}
 											</span>

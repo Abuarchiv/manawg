@@ -35,11 +35,11 @@ const loadReuse = () => import('./PostReuseSheet').then((module) => module.PostR
 const PostReuseSheet = dynamic(loadReuse, { ssr: false });
 
 /**
- * Yellow card with the light of a window in the corner. It stays yellow in dark mode, so the
+ * Yellow card. It stays yellow in dark mode, so the
  * tokens its text, pills and focus rings use are set to their values on yellow.
  */
 const FEATURED_CARD =
-	'@container relative mx-4 mb-4 flex flex-col gap-4 overflow-hidden rounded-3xl bg-yellow bg-[radial-gradient(ellipse_at_92%_0%,#ffe993,transparent_62%)] p-4 text-on-yellow [--accent:rgb(255_255_255/0.75)] [--border:rgb(23_24_26/0.14)] [--foreground:var(--on-yellow)] [--muted-foreground:#5f4f0d] [--muted:rgb(255_255_255/0.45)] [--ring:var(--on-yellow)] [--secondary-foreground:var(--on-yellow)] [--secondary:rgb(255_255_255/0.6)]';
+	'@container relative mx-4 mb-4 flex flex-col gap-4 overflow-hidden rounded-3xl bg-yellow p-4 text-on-yellow [--accent:rgb(255_255_255/0.75)] [--border:rgb(23_24_26/0.14)] [--foreground:var(--on-yellow)] [--muted-foreground:#5f4f0d] [--muted:rgb(255_255_255/0.45)] [--ring:var(--on-yellow)] [--secondary-foreground:var(--on-yellow)] [--secondary:rgb(255_255_255/0.6)]';
 
 interface AnnouncementCardProps {
 	announcement: Announcement;

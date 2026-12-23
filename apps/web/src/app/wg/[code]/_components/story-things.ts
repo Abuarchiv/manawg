@@ -37,35 +37,15 @@ export async function decodePhotos(story: Story): Promise<void> {
 	);
 }
 
-/** Letters on a slip of paper: the longer the text, the smaller, but always readable. */
-const NOTE_SIZES: ReadonlyArray<readonly [upTo: number, rem: number, cqw: number, cqh: number]> = [
-	[32, 3, 12, 11],
-	[60, 2.5, 10, 8.5],
-	[90, 2, 8.2, 7],
-	[140, 1.625, 6.4, 5.5],
-	[Number.POSITIVE_INFINITY, 1.375, 5.6, 4.4],
-];
-
 export const longestWord = (text: string) =>
 	Math.max(...text.split(/[\s-]+/).map((word) => word.length), 4);
 
-/** Sized by the room of a story. */
-export function noteSize(text: string): CSSProperties {
-	const [, rem, width, height] = NOTE_SIZES.find(([upTo]) => text.length <= upTo) ?? [
-		0, 1.375, 5.6, 4.4,
-	];
-	const wide = Math.min(width, Math.round(140 / longestWord(text)));
-	return {
-		fontSize: `max(1.125rem, min(${rem}rem, ${wide}cqw, ${height}cqh))`,
-	};
-}
-
-/** Each kind has its own loud ground, the same by day and by night. */
+/** The colour of the area it comes from, the same by day and by night. */
 const POSTERS = {
-	chore: ['#c6efa6', '#123d22'],
+	chore: ['#b8e986', '#17181a'],
 	expense: ['#ffd32b', '#17181a'],
-	shopping: ['#d03800', '#fff6dc'],
-	announcement: ['#ffb3c9', '#3d0a20'],
+	shopping: ['#ff8a3d', '#17181a'],
+	announcement: ['#eceae5', '#17181a'],
 } as const;
 
 export function posterStyle(kind: Story['kind']): CSSProperties {

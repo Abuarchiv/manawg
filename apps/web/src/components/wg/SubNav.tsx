@@ -152,7 +152,7 @@ function SegmentList({
 			aria-label={navText(label ?? t('fallbackLabel'), message)}
 			className={cn('min-w-0', className)}
 		>
-			<ul className="flex flex-wrap gap-0.5">
+			<ul className="flex flex-wrap gap-0.5 shadow-[inset_0_-1px_0_var(--border)]">
 				{links.map(
 					({ href, label: itemLabel, count, countHint, countState, countOverflow, countExact }) => {
 						const target = new URL(href, 'https://manawg.invalid').pathname.replace(/\/+$/, '');
@@ -181,9 +181,9 @@ function SegmentList({
 											: undefined
 									}
 									className={cn(
-										"relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
+										"relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 text-body font-semibold after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
 										active
-											? 'bg-secondary text-foreground'
+											? 'text-foreground before:absolute before:inset-x-3 before:bottom-0 before:h-[2.5px] before:rounded-full before:bg-foreground'
 											: 'text-muted-foreground hover:text-foreground active:bg-foreground/5',
 									)}
 								>

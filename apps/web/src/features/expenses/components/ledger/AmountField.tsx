@@ -55,16 +55,18 @@ export function AmountField({
 			className={cn(
 				'@container relative shrink-0 overflow-hidden px-5',
 				// Room for the picture under the amount, on phones that have it.
-				compact ? 'pb-9' : 'pb-12 [@media(min-height:44rem)]:pb-17',
+				picture === 'coins' ? 'pb-6' : compact ? 'pb-9' : 'pb-12 [@media(min-height:44rem)]:pb-17',
 			)}
 		>
-			<ThingPhoto
-				key={picture}
-				thing={picture}
-				box={box}
-				className="thing-shadow absolute animate-in duration-230 ease-[cubic-bezier(0.22,1,0.36,1)] fade-in-0 zoom-in-[0.88]"
-				style={headPhoto(picture, box, compact ? '4rem' : '5.9rem')}
-			/>
+			{picture !== 'coins' && (
+				<ThingPhoto
+					key={picture}
+					thing={picture}
+					box={box}
+					className="thing-shadow absolute animate-in duration-230 ease-[cubic-bezier(0.22,1,0.36,1)] fade-in-0 zoom-in-[0.88]"
+					style={headPhoto(picture, box, compact ? '4rem' : '5.9rem')}
+				/>
+			)}
 			{/* Keeps its height while a longer amount gets smaller type. */}
 			<div className={cn('flex items-center', compact ? 'min-h-16' : 'min-h-27')}>
 				<AmountInput

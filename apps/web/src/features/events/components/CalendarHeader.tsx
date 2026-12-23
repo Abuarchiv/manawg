@@ -84,10 +84,10 @@ export function CalendarHeader({
 						<DropdownMenu>
 							<DropdownMenuTrigger
 								className={cn(
-									'flex min-h-11 min-w-0 rounded-full bg-secondary font-[inherit] tracking-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring active:bg-accent',
+									'flex min-h-11 min-w-0 rounded-xl font-[inherit] tracking-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring active:bg-secondary',
 									inGrid
 										? 'flex-col items-center justify-center px-3'
-										: 'items-center gap-1.5 px-4',
+										: '-ml-2 items-center gap-1.5 px-2',
 								)}
 							>
 								<span className="inline-block first-letter:uppercase">{name(month)}</span>

@@ -14,14 +14,10 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
 import {
-	CATEGORY_GROUNDS,
 	expensePicture,
+	MONEY_GROUND,
 } from '@/features/expenses/components/ledger/expense-picture';
-import {
-	AMOUNT_ID,
-	CATEGORY_INKS,
-	RecurringHead,
-} from '@/features/expenses/components/recurring/RecurringHead';
+import { AMOUNT_ID, RecurringHead } from '@/features/expenses/components/recurring/RecurringHead';
 import { RecurringSplitFields } from '@/features/expenses/components/recurring/RecurringSplitFields';
 import { EXPENSE_CATEGORIES } from '@/features/expenses/expense-categories';
 import {
@@ -91,9 +87,8 @@ export function RecurringForm({
 			noValidate
 			className={cn(
 				// With large text the bar and the foot would leave no room between them: all of it scrolls.
-				'flex flex-col @max-[16rem]:overflow-y-auto bg-[radial-gradient(20rem_13rem_at_78%_11rem,rgb(255_255_255/0.6),transparent)] transition-colors duration-300 dark:bg-[repeating-linear-gradient(146deg,transparent_0_4rem,rgb(255_255_255/0.04)_6rem_8rem,transparent_10rem),linear-gradient(160deg,rgb(0_0_0/0.2),oklch(from_currentColor_0.72_0.11_h/0.28)_24rem)]',
-				CATEGORY_GROUNDS[form.category],
-				CATEGORY_INKS[form.category],
+				'flex flex-col @max-[16rem]:overflow-y-auto transition-colors duration-300',
+				MONEY_GROUND,
 			)}
 		>
 			{/* Room for the handle, which lies on the ground. */}

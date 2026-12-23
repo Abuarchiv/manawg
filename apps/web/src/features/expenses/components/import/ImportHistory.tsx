@@ -9,7 +9,7 @@ import { cn } from '@/shared/lib/cn';
 import { IMPORT_SOURCES, SOURCE_KEYS } from './ImportSourcePicker';
 import { ImportUndo } from './ImportUndo';
 import { formatImportDate } from './import-date';
-import { SOURCE_GROUNDS, SourcePicture } from './SourcePicture';
+import { SourcePicture } from './SourcePicture';
 
 interface PastImport {
 	id: string;
@@ -67,7 +67,7 @@ export function ImportHistory() {
 								<span
 									className={cn(
 										'flex size-12 shrink-0 items-center justify-center rounded-[0.875rem]',
-										SOURCE_GROUNDS[kind],
+										'bg-secondary',
 									)}
 								>
 									<SourcePicture source={kind} size={36} />

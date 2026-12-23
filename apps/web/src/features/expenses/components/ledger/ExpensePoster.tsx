@@ -3,7 +3,7 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
-import { CATEGORY_GROUNDS, expensePicture, wordBreaks } from './expense-picture';
+import { expensePicture, MONEY_GROUND, wordBreaks } from './expense-picture';
 import { hideBrokenPhoto, POSTER_BOX, posterPhoto } from './photo-place';
 import { RollingAmount } from './RollingAmount';
 
@@ -33,7 +33,7 @@ export function ExpensePoster({
 			onErrorCapture={hideBrokenPhoto}
 			className={cn(
 				'@container relative isolate flex min-h-52 w-full shrink-0 flex-col justify-end overflow-hidden rounded-3xl p-5 text-left',
-				CATEGORY_GROUNDS[expense.category],
+				MONEY_GROUND,
 			)}
 		>
 			<ThingPhoto

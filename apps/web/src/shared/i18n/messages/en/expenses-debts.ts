@@ -126,7 +126,6 @@ export default {
 		note: 'Only record what has already been paid.\nManaWG does not transfer money.',
 		recordPaid: 'Mark {amount} as paid',
 		recordCash: 'Record {amount} in cash',
-		letGo: 'Let go to record',
 	},
 	cash: {
 		listTitle: 'Cash payments',

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { BasketIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
-import { fitThing, type Thing, thingTone, thingUrl } from '@/shared/things';
+import { fitThing, type Thing, thingUrl } from '@/shared/things';
 
 /**
  * Cut-out photo of an everyday object. `box` is the optical size: tall and wide things look equally big.
@@ -38,31 +38,27 @@ export function ThingPhoto({
 export function ThingTile({
 	thing,
 	size = 52,
-	tinted = false,
 	className,
 }: {
 	thing: Thing | undefined;
 	size?: number;
-	/** Ground in the tone of the thing instead of grey. */
-	tinted?: boolean;
 	className?: string;
 }) {
 	return (
 		<span
 			aria-hidden
 			className={cn(
-				'flex shrink-0 items-center justify-center overflow-hidden bg-secondary',
+				'flex shrink-0 items-center justify-center overflow-hidden bg-secondary dark:bg-accent',
 				className,
 			)}
 			style={{
 				width: size,
 				height: size,
 				borderRadius: Math.round(size * 0.29),
-				...(tinted && thing ? { background: thingTone(thing) } : {}),
 			}}
 		>
 			{thing ? (
-				<ThingPhoto thing={thing} box={size * 0.84} />
+				<ThingPhoto thing={thing} box={size * 0.8} />
 			) : (
 				<BasketIcon
 					className="text-muted-foreground"

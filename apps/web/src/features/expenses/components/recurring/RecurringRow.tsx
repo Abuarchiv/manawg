@@ -2,8 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { PauseIcon, PlayIcon } from '@/components/ui/icons';
-import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { ThingTile } from '@/components/ui/thing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
@@ -22,7 +21,7 @@ interface RecurringRowProps {
 	onTogglePause: (recurringExpense: RecurringExpense) => void;
 }
 
-/** One fixed cost: its picture with the face of who pays, the day it is booked, the amount and the own share. */
+/** One fixed cost: its picture, the day it is booked, the amount and the own share. */
 export function RecurringRow({
 	recurringExpense,
 	members,
@@ -64,23 +63,14 @@ export function RecurringRow({
 					onClick={() => onOpen(recurringExpense)}
 					className="flex min-h-15 w-full min-w-0 items-center gap-3 @max-[11rem]:flex-wrap rounded-xl px-5 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				>
-					<span
-						aria-hidden
-						className={cn(
-							'relative flex size-[56px] shrink-0 items-center justify-center',
-							paused && 'opacity-45',
-						)}
-					>
-						<ThingPhoto thing={expensePicture(description, recurringExpense.category)} box={62} />
-						<MemberAvatar
-							name={payerName ?? payer}
-							size={24}
-							className="absolute -right-1.5 -bottom-1 ring-[2.5px] ring-background"
-						/>
-					</span>
+					<ThingTile
+						thing={expensePicture(description, recurringExpense.category)}
+						size={46}
+						className={cn(paused && 'opacity-45')}
+					/>
 					{/* Large text on a small phone: the words get the full width below the picture. */}
 					<span className="flex min-w-0 flex-1 @max-[11rem]:basis-full flex-wrap items-center justify-between gap-x-3">
-						<span className="flex min-w-[min(100%,4.5rem)] flex-1 flex-col gap-1">
+						<span className="flex min-w-[min(100%,4.5rem)] flex-1 flex-col">
 							<span className="line-clamp-2 min-w-0 text-body font-semibold hyphens-auto [overflow-wrap:break-word]">
 								<span className="sr-only">{t('row.openDetails')} </span>
 								{description}
@@ -101,7 +91,7 @@ export function RecurringRow({
 								].join(', ')}
 							</span>
 						</span>
-						<span className="ml-auto flex flex-col items-end gap-1">
+						<span className="ml-auto flex flex-col items-end">
 							<span className="text-body font-semibold whitespace-nowrap">
 								{money(recurringExpense.amountCents)}
 							</span>

@@ -11,15 +11,16 @@ import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 
-/** Width of a name on the stage. The keys take `--keys` on the right (key-ring.module.css). */
-export const BESIDE_KEYS = 'max-w-[calc(100%-var(--keys))] hyphens-auto [overflow-wrap:anywhere]';
+/** Width of a name on the stage. The keys take `--face-room` on the right (key-ring.module.css). */
+export const BESIDE_FACE =
+	'max-w-[calc(100%-var(--face-room))] hyphens-auto [overflow-wrap:anywhere]';
 
 /** Large letters that shrink until the longest word, or in a field the whole text, fits the width. */
 function largeName(text: string, field: boolean): string {
 	const letters = field
 		? text.length
 		: Math.max(...text.split(/[\s-]+/).map((word) => word.length));
-	const width = field ? '100cqw - 80px' : '100cqw - var(--keys)';
+	const width = field ? '100cqw - 80px' : '100cqw - var(--face-room)';
 	const max = !field && text.length > 22 ? '1.875rem' : '2.25rem';
 	return `clamp(min(1.375rem, 10cqw), (${width}) / ${(letters + 1.5) * 0.6}, ${max})`;
 }
@@ -126,7 +127,7 @@ export function StageName({
 				onClick={open}
 				className={cn(
 					'relative min-h-11 text-left outline-none after:absolute after:-inset-x-2 after:inset-y-0 after:rounded-2xl after:outline-ring [@media(any-hover:hover)]:focus-visible:after:outline-3 motion-safe:transition-[scale] motion-safe:duration-150 motion-safe:active:scale-[0.97]',
-					BESIDE_KEYS,
+					BESIDE_FACE,
 					letters,
 					!locked && 'pr-[max(1.375rem,0.6em)]',
 				)}

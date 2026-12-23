@@ -319,37 +319,3 @@ export function fitThing(thing: Thing, box: number): { width: number; height: nu
 	);
 	return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
-
-/** Quiet ground behind a chore's photo; anything else sits on the neutral tile. */
-const TONES: Partial<Record<Thing, string>> = {
-	spray: 'lilac',
-	dishes: 'mint',
-	trashbag: 'steel',
-	crate: 'sand',
-	vacuum: 'sky',
-	fridge: 'steel',
-	laundry: 'mint',
-	mop: 'sand',
-	duck: 'sky',
-	gloves: 'rose',
-	toilet: 'sky',
-	brush: 'lemon',
-	iron: 'rose',
-	wateringcan: 'leaf',
-	broom: 'sand',
-	pan: 'rose',
-	tote: 'leaf',
-	box: 'sand',
-	cat: 'rose',
-	dog: 'sky',
-	microwave: 'steel',
-	mokapot: 'sand',
-	mailbox: 'lemon',
-	shovel: 'sky',
-	leaves: 'leaf',
-	cloth: 'lilac',
-	towels: 'mint',
-	sofa: 'lemon',
-};
-/** CSS colour for the ground behind a chore's photo. */
-export const thingTone = (thing: Thing) => `var(--${TONES[thing] ?? 'secondary'})`;

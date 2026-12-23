@@ -101,7 +101,7 @@ export function StoryTray({
 										{thing ? (
 											<ThingPhoto thing={thing} box={43} />
 										) : (
-											<span className="story-note flex h-7.5 w-8 -rotate-6 items-center justify-center text-lg leading-none font-extrabold text-[#17181a] shadow-sm [--tape:1.25rem]">
+											<span className="text-2xl leading-none font-bold">
 												{story?.postKind === 'question' ? '?' : '…'}
 											</span>
 										)}

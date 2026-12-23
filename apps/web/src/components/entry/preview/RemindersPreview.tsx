@@ -26,7 +26,7 @@ export function RemindersPreview() {
 						key={id}
 						className="@container flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2"
 					>
-						<RowPicture thing={thing} person={name} />
+						<RowPicture thing={thing} />
 						<RowText title={t('owes', { name, amount: formatEuroCents(cents, 'EUR', { locale }) })}>
 							{t(id)}
 						</RowText>

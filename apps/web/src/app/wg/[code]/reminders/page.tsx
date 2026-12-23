@@ -24,7 +24,6 @@ import { reminderKey, useRemindersPage } from '@/features/expenses/hooks/use-rem
 import { type ReminderRow, reminderReason } from '@/features/expenses/reminder-debts';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
-import type { Thing } from '@/shared/things';
 
 export default function RemindersPage() {
 	const locale = useLocale() as Locale;
@@ -145,12 +144,10 @@ export default function RemindersPage() {
 			creditor: memberName(row.creditorId),
 		});
 
-	/** What most of the debt is for comes first. */
-	const pictures = (row: ReminderRow, count: number): Thing[] => {
-		const things = reminderReason(row, expenses).items.map(({ description, category }) =>
-			expensePicture(description, category),
-		);
-		return things.length > 0 ? [...new Set(things)].slice(0, count) : ['coins'];
+	/** What most of the debt is for. */
+	const picture = (row: ReminderRow) => {
+		const [item] = reminderReason(row, expenses).items;
+		return item && expensePicture(item.description, item.category);
 	};
 
 	function hero(row: ReminderRow) {
@@ -165,7 +162,7 @@ export default function RemindersPage() {
 				amountCents={row.amountCents}
 				currency={row.currency}
 				reason={reminderReason(row, expenses)}
-				things={pictures(row, 3)}
+				thing={picture(row)}
 				reminded={reminded(row)}
 				caption={
 					sendable && !reminded(row)
@@ -238,7 +235,6 @@ export default function RemindersPage() {
 								<ReminderDebtRow
 									key={reminderKey(row)}
 									id={reminderKey(row)}
-									thing={pictures(row, 1)[0] ?? 'coins'}
 									debtor={memberName(row.debtorId)}
 									line={line(row)}
 									amount={amount(row)}

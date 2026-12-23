@@ -6,13 +6,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { BellIcon } from '@/components/ui/icons';
+import { StageSheet } from '@/components/wg/Stage';
 import { formatEuroCents } from '@/core/utils/money';
 import { getDebtOverview } from '@/features/expenses/debt-overview';
 import type { SettlementSummary, SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
 import { usePreload } from '@/shared/lib/use-preload';
 import type { MemberBalance } from './BalancesSheet';
-import { BALANCE_HEADING_ID, MoneyStage, TornSheet } from './MoneyStage';
+import { BALANCE_HEADING_ID, MoneyStage } from './MoneyStage';
 import { moneyHeadline } from './money-headline';
 import { OpenPayments } from './OpenPayments';
 import { RemindButton } from './RemindButton';
@@ -114,7 +115,7 @@ export function MoneyOverview({
 						currency={only.currency ?? 'EUR'}
 						currentMemberId={currentMemberId}
 						debtorName={only.fromName}
-						className="border-transparent bg-secondary dark:bg-secondary"
+						className="border-transparent bg-white/50 dark:bg-white/14"
 					/>
 				)}
 			</>
@@ -137,24 +138,21 @@ export function MoneyOverview({
 		<>
 			{!hidden &&
 				(stage ?? (
-					<MoneyStage headline={headline} complete={headline?.debts.length === personal.length} />
+					<MoneyStage headline={headline} complete={headline?.debts.length === personal.length}>
+						{actions}
+					</MoneyStage>
 				))}
-			<TornSheet>
+			<StageSheet className="gap-4">
 				{lead}
-				{!hidden && !stage && headline && (
-					<div className="flex flex-col gap-2">
-						{personal.length > 1 && (
-							<OpenPayments
-								debts={personal}
-								currentMemberId={currentMemberId}
-								onSettle={openSettlement}
-							/>
-						)}
-						{actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-					</div>
+				{!hidden && !stage && personal.length > 1 && (
+					<OpenPayments
+						debts={personal}
+						currentMemberId={currentMemberId}
+						onSettle={openSettlement}
+					/>
 				)}
 				{children}
-			</TornSheet>
+			</StageSheet>
 			{settling && (
 				<SettlementSheet
 					key={settling.key}

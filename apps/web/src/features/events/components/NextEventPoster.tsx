@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { useDayText } from '@/core/hooks/use-day-text';
 import { MS_PER_DAY } from '@/core/utils/time';
 import type { CalendarEvent } from '@/features/events/calendar-page-model';
-import { CalendarLeaf } from '@/features/events/components/CalendarLeaf';
 import { EVENT_GROUND } from '@/features/events/components/EntryPicture';
-import { EventObject, GroundLight, titleSize } from '@/features/events/components/EventStage';
+import { EventObject, titleSize } from '@/features/events/components/EventStage';
 import { recurrenceLabel } from '@/features/events/components/recurrence-label';
 import { useEventTimes } from '@/features/events/components/use-day-text';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
@@ -13,7 +13,7 @@ import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { eventThing } from '@/shared/things';
 
-/** The next event as a ticket: the day on its stub, beside the seam what it is about. */
+/** The next event: its day, what it is about and the thing. */
 export function NextEventPoster({
 	occurrence,
 	event,
@@ -53,14 +53,12 @@ export function NextEventPoster({
 					EVENT_GROUND,
 				)}
 			>
-				<GroundLight />
-				{/* The stub of the ticket, torn off along the seam. */}
-				<span className="relative flex shrink-0 items-center border-r-2 border-dashed border-current/40 px-4 before:absolute before:-top-2 before:-right-2.25 before:size-4 before:rounded-full before:bg-background after:absolute after:-right-2.25 after:-bottom-2 after:size-4 after:rounded-full after:bg-background @max-[14rem]:hidden">
+				<span className="flex shrink-0 items-center pl-4 @max-[14rem]:hidden">
 					<CalendarLeaf
 						date={start}
 						weekday
 						width="3.5rem"
-						className="-rotate-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-active/poster:rotate-3"
+						className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-active/poster:rotate-3"
 					/>
 				</span>
 				<span

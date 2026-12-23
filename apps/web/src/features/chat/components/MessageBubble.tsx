@@ -251,7 +251,6 @@ export const MessageBubble = memo(function MessageBubble({
 							<Alert
 								id={`message-edit-error-${message.id}`}
 								variant="destructive"
-								// The pattern of the paper would run behind the words.
 								className="col-span-full mt-1.5 bg-[color-mix(in_oklab,var(--destructive)_10%,var(--background))]"
 							>
 								<AlertDescription>{render(error)}</AlertDescription>

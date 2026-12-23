@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { type CSSProperties, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
 	AlertDialog,
@@ -19,7 +19,7 @@ import { ClockIcon, CrownIcon, LeaveIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
-import { ThingPhoto } from '@/components/ui/thing';
+import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
 import {
 	debtSide,
@@ -38,7 +38,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { initials } from '@/shared/lib/initials';
-import { type Thing, thingTone } from '@/shared/things';
+import type { Thing } from '@/shared/things';
 
 /** The faces in the profile tab. */
 export const FLATMATES_ID = 'flatmates';
@@ -47,26 +47,12 @@ const MAX_LATEST = 3;
 /** On a narrow sheet the pictures need a line of their own and stand below the words. */
 const LATEST_PLACE = 'ml-auto shrink-0 @max-[17rem]:ml-[62px]';
 
-/** The last things someone did, laid on each other like snapshots. */
+/** The last things someone did. */
 function Latest({ things }: { things: readonly Thing[] }) {
 	return (
-		<span aria-hidden className={cn(LATEST_PLACE, 'flex')}>
-			{things.slice(0, MAX_LATEST).map((thing, index) => (
-				<span
-					key={thing}
-					className="-ml-2.5 rounded-[14px] rotate-(--turn) border-2 border-popover first:ml-0 motion-safe:animate-story-thing motion-safe:rotate-none"
-					style={
-						{
-							'--turn': `${[-7, 4, -3][index]}deg`,
-							background: thingTone(thing),
-							animationDelay: `${index * 60}ms`,
-						} as CSSProperties
-					}
-				>
-					<span className="flex size-[44px] items-center justify-center">
-						<ThingPhoto thing={thing} box={42} />
-					</span>
-				</span>
+		<span aria-hidden className={cn(LATEST_PLACE, 'flex gap-1')}>
+			{things.slice(0, MAX_LATEST).map((thing) => (
+				<ThingTile key={thing} thing={thing} size={36} />
 			))}
 		</span>
 	);

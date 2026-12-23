@@ -2,10 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { ThingPhoto } from '@/components/ui/thing';
-import { boardThing } from '@/features/announcements/announcement-card-model';
 import type { Appointment } from '@/features/announcements/appointment';
-import { cn } from '@/shared/lib/cn';
 import type { Announcement } from './announcement-types';
 import { PostDate } from './PostDate';
 import { PostImage } from './PostImage';
@@ -22,7 +19,7 @@ export function postTextSize(text: string, featured: boolean): string {
 	return 'text-lg font-semibold';
 }
 
-/** Text (collapsible when long), date, picture and who takes care of it, all around our photo. */
+/** Text (collapsible when long), date, picture and who takes care of it. */
 export function AnnouncementBody({
 	announcement,
 	bodyText,
@@ -43,25 +40,8 @@ export function AnnouncementBody({
 	children: ReactNode;
 }) {
 	const t = useTranslations('pinboard.card');
-	const thing = boardThing(announcement, bodyText);
 	return (
 		<div className="flow-root min-w-0 [&>*+*]:mt-2">
-			{thing && (
-				// With large text the words need the whole line.
-				<span
-					className={cn(
-						'pointer-events-none float-right ml-3 flex items-center justify-center @max-[14rem]:hidden',
-						featured ? 'size-24' : 'size-16',
-					)}
-				>
-					<ThingPhoto
-						thing={thing}
-						box={featured ? 96 : 66}
-						style={{ width: 'auto', height: 'auto' }}
-						className="thing-shadow max-h-full max-w-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.25,1.6,0.5,1)] motion-safe:group-active/post:-rotate-6"
-					/>
-				</span>
-			)}
 			{bodyText && (
 				<div className="mt-0!">
 					<PostText

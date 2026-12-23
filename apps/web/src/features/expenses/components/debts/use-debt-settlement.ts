@@ -28,7 +28,7 @@ interface SettleBatchResponse {
 	reason?: string;
 }
 
-/** Long enough to see the coins arrive, short enough not to hold anyone up. */
+/** Long enough to read the confirmation, short enough not to hold anyone up. */
 const DONE_MS = 950;
 
 type PendingRequest = { fingerprint: string; key: string };
@@ -123,7 +123,7 @@ export function useDebtSettlement({
 		}
 	}
 
-	/** The coins arrive; the words follow once the sheet is gone. */
+	/** The button confirms; the words follow once the sheet is gone. */
 	function finish(cents: number, recorded: string): void {
 		haptic('medium');
 		setPaidCents(cents);

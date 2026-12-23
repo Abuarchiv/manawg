@@ -51,7 +51,7 @@ export function StatementView({
 
 	return (
 		<div className="print:hidden">
-			<StatementStage nav={nav} thing={items.length > 0 ? 'coins' : 'piggy'}>
+			<StatementStage nav={nav} thing={items.length > 0 ? undefined : 'piggy'}>
 				{items.length === 0 ? (
 					<h2 className="w-[62%] text-2xl leading-tight font-extrabold tracking-[-0.03em] text-balance">
 						{t('empty', {
@@ -61,11 +61,11 @@ export function StatementView({
 					</h2>
 				) : (
 					<>
-						<p className="text-lg font-semibold">{t('total')}</p>
+						<p className="text-body font-semibold">{t('total')}</p>
 						<RollingAmount
 							cents={statement.totalCents}
 							currency="EUR"
-							rem={4}
+							rem={3.25}
 							className="w-[calc(100%-64px)]"
 						/>
 					</>
@@ -157,16 +157,18 @@ export function StatementStage({
 	children,
 }: {
 	nav: ReactNode;
-	thing: Thing;
+	thing?: Thing | undefined;
 	children: ReactNode;
 }) {
 	return (
-		<Stage className="-mb-3 min-h-36 gap-3">
-			<ThingPhoto
-				thing={thing}
-				box={176}
-				className="stage-photo absolute -right-14 -bottom-11 max-[350px]:-right-22"
-			/>
+		<Stage className="min-h-32 gap-3">
+			{thing && (
+				<ThingPhoto
+					thing={thing}
+					box={176}
+					className="stage-photo absolute -right-14 -bottom-11 max-[350px]:-right-22"
+				/>
+			)}
 			{nav}
 			<div className="relative flex flex-col">{children}</div>
 		</Stage>

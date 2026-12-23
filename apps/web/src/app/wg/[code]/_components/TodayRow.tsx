@@ -53,7 +53,7 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 		absence: 'suitcase',
 		announcement: postThing(title) ?? 'mailbox',
 	};
-	return <ThingTile thing={things[item.kind]} tinted={item.kind === 'chore'} size={44} />;
+	return <ThingTile thing={things[item.kind]} size={44} />;
 }
 
 export function TodayRow({

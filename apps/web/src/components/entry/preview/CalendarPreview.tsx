@@ -14,7 +14,7 @@ const EVENTS = [
 	['heating', new Date(2026, 5, 15, 10), 'radiator', 'Lea'],
 ] as const;
 
-/** The dates of the week; the tapped one stands on the ticket. */
+/** The dates of the week; the tapped one stands on the card. */
 export function CalendarPreview() {
 	const t = useTranslations('entry.preview.calendar');
 	const locale = useLocale() as Locale;
@@ -28,19 +28,15 @@ export function CalendarPreview() {
 			<div aria-live="polite" className="@container">
 				<div
 					key={id}
-					className="relative isolate flex min-h-64 flex-col overflow-hidden rounded-2xl bg-[#7cc2ff] px-5 pt-4.5 pb-5 text-[#0a2540] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300"
+					className="relative isolate flex min-h-48 flex-col overflow-hidden rounded-3xl bg-post-expense px-5 pt-4.5 pb-5 text-[#17181a] dark:text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300"
 				>
-					<span className="text-body font-semibold first-letter:uppercase">
+					<span className="text-body font-medium first-letter:uppercase">
 						{format(start, { weekday: 'long' })}
 					</span>
-					<span className="text-[2.75rem] leading-[1.05] font-extrabold tracking-[-0.045em]">
+					<span className="text-[2.75rem] leading-[1.05] font-bold tracking-[-0.045em]">
 						{time(start)}
 					</span>
-					<span
-						aria-hidden
-						className="relative -mx-5 my-4 border-t-2 border-dashed border-[#0a2540]/40 before:absolute before:-top-3 before:-left-3 before:size-6 before:rounded-full before:bg-background after:absolute after:-top-3 after:-right-3 after:size-6 after:rounded-full after:bg-background"
-					/>
-					<span className="max-w-[62%] text-[length:min(1.75rem,8.5cqw)] leading-[1.08] font-extrabold tracking-[-0.035em] break-words hyphens-auto @max-[14rem]:max-w-full">
+					<span className="mt-2 max-w-[62%] text-[length:min(1.375rem,7cqw)] leading-[1.15] font-semibold tracking-[-0.035em] break-words hyphens-auto @max-[14rem]:max-w-full">
 						{t(id)}
 					</span>
 					<span className="max-w-[62%] text-body font-medium @max-[14rem]:max-w-full">

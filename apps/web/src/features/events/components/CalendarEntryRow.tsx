@@ -132,7 +132,7 @@ export function CalendarEntryRow({
 	const content = (
 		<>
 			{day && <TimeColumn entry={entry} day={day} />}
-			<EntryPicture entry={entry} size={46} named />
+			<EntryPicture entry={entry} size={46} />
 			<span className="@container flex min-w-0 flex-1 flex-col gap-0.5">
 				<span className="text-body font-semibold break-words @max-[10rem]:hyphens-auto">
 					{title}

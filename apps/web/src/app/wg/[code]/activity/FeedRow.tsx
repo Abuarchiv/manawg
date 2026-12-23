@@ -158,15 +158,6 @@ export function FeedRow({
 				{thing && !byApp && (
 					<FeedTile
 						things={[thing]}
-						ground={
-							deed === 'bought'
-								? 'bg-post-shopping'
-								: deed === 'done'
-									? 'bg-post-chore'
-									: deed === 'paid'
-										? 'bg-post-expense'
-										: null
-						}
 						done={deed === 'done'}
 						className={cn('self-center', item.change === 'deleted' && 'opacity-45')}
 					/>

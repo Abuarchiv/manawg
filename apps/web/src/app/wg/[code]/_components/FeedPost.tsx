@@ -15,13 +15,6 @@ import { FeedTile } from './FeedTile';
 import { NotePost } from './NotePost';
 import { storyThings } from './story-things';
 
-const GROUNDS: Record<Story['kind'], string> = {
-	chore: 'bg-post-chore',
-	expense: 'bg-post-expense',
-	shopping: 'bg-post-shopping',
-	announcement: 'bg-post-note',
-};
-
 /** One entry of the flat, always in the same three lines: who, what, and when with the answer. */
 export function FeedPost({ story, replies }: { story: Story; replies: Replies }) {
 	const t = useTranslations('home.stories');
@@ -79,10 +72,9 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 							)}
 							<ReplyRow story={story} isMe={isMe} replies={replies} />
 						</div>
-						{things.length > 0 && (
+						{story.kind !== 'announcement' && things.length > 0 && (
 							<FeedTile
 								things={things}
-								ground={GROUNDS[story.kind]}
 								done={story.kind === 'chore'}
 								className="@max-[14rem]:hidden"
 							/>

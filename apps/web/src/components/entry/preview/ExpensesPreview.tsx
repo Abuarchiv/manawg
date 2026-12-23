@@ -22,7 +22,7 @@ export function ExpensesPreview() {
 			return next.length > 0 ? next : now;
 		});
 	return (
-		<div className="story-receipt @container relative isolate mx-auto flex w-full max-w-sm flex-col gap-4 px-6 py-8 text-[#17181a] dark:brightness-90">
+		<div className="@container flex w-full flex-col gap-4">
 			<div className="flex flex-col gap-1">
 				<h3 className="text-lg font-bold">{t('pizza')}</h3>
 				<span className="text-[length:min(3rem,17cqw)] leading-none font-extrabold tracking-[-0.045em]">
@@ -30,7 +30,7 @@ export function ExpensesPreview() {
 				</span>
 				<span className="text-body">{t('paid', { name: 'Mika' })}</span>
 			</div>
-			<fieldset className="flex flex-col gap-2 border-t border-dashed border-[#17181a]/35 pt-4">
+			<fieldset className="flex flex-col gap-2 pt-2">
 				<legend className="sr-only">{t('who')}</legend>
 				<span aria-hidden className="text-meta font-medium">
 					{t('who')}
@@ -45,8 +45,8 @@ export function ExpensesPreview() {
 								aria-pressed={on}
 								onClick={() => toggle(name)}
 								className={cn(
-									'flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-semibold outline-none transition-[background-color,opacity,scale] duration-150 focus-visible:ring-3 focus-visible:ring-[#17181a] motion-safe:active:scale-95',
-									on ? 'bg-[#ffd32b]' : 'bg-[#17181a]/7 text-[#17181a]/75',
+									'flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-semibold outline-none transition-[background-color,opacity,scale] duration-150 focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-95',
+									on ? 'bg-yellow text-on-yellow' : 'bg-secondary text-muted-foreground',
 								)}
 							>
 								<MemberAvatar name={name} size={36} />

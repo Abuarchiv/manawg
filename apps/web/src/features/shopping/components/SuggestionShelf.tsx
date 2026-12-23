@@ -16,26 +16,19 @@ const SHELF_TILES = 4;
 /** Four across a phone; on a narrow one, or with large text, the row scrolls sideways. */
 const TILES =
 	'-mx-5 -my-1 grid auto-cols-[max(4.5rem,calc((100%-1.875rem)/4))] grid-flow-col justify-start gap-2.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]';
-const TILE = 'aspect-square rounded-[22px]';
+const TILE = 'aspect-square rounded-[18px]';
 const SHELF = 'flex flex-col gap-2.5';
 /** A tapped tile keeps its check at least this long, then the next suggestion takes its place. */
 const ADDED_MS = 900;
-/** The ground belongs to the place, so a new suggestion does not change the colours of the row. */
-const GROUNDS = [
-	'bg-[#ffe5a4] dark:bg-[#5d4c1c]',
-	'bg-[#f8c6d0] dark:bg-[#5b3038]',
-	'bg-[#d2edc5] dark:bg-[#34502a]',
-	'bg-[#c4e0fb] dark:bg-[#2b4260]',
-];
-
 /** Holds the place of the shelf, so the list below does not move under the finger. */
 export function ShelfSkeleton() {
 	return (
 		<div aria-hidden className={SHELF}>
 			<Skeleton className="my-1 h-5 w-40" />
 			<div className={TILES}>
-				{GROUNDS.map((ground) => (
-					<div key={ground} className="flex flex-col gap-1.5">
+				{Array.from({ length: SHELF_TILES }, (_, index) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: places without content
+					<div key={index} className="flex flex-col gap-1.5">
 						<Skeleton className={TILE} />
 						<Skeleton className="h-4 w-12" />
 					</div>
@@ -120,13 +113,13 @@ export function SuggestionShelf({
 								aria-label={t('addAria', { name })}
 								className="flex w-full min-w-0 scroll-mx-5 flex-col gap-1.5 rounded-3xl text-left text-sm leading-tight font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.95]"
 							>
-								<span className={cn('relative block w-full', TILE, GROUNDS[index])}>
+								<span className={cn('relative block w-full bg-secondary', TILE)}>
 									{/* Out of the flow: a tall bottle must not stretch its tile. */}
 									<span
 										key={name}
 										className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-300"
 									>
-										<GroceryPhoto name={name} box={72} className="bg-transparent thing-shadow" />
+										<GroceryPhoto name={name} box={58} className="bg-transparent" />
 									</span>
 									<span
 										className={cn(

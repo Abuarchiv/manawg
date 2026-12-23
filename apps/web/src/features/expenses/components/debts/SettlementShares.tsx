@@ -7,7 +7,7 @@ import {
 	CollapsibleTrigger,
 } from '@/components/animate-ui/primitives/base/collapsible';
 import { Button } from '@/components/ui/button';
-import { ThingPhoto } from '@/components/ui/thing';
+import { ThingTile } from '@/components/ui/thing';
 import { formatEuroCents } from '@/core/utils/money';
 import { formatShortDate } from '@/core/utils/time';
 import type { Expense } from '@/features/expenses/expense-types';
@@ -57,14 +57,12 @@ export function SettlementShares({
 								key={split.id}
 								className="relative flex min-h-14 min-w-0 flex-wrap items-center gap-x-3 rounded-lg py-1.5 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-inset"
 							>
-								<span className="flex size-10 shrink-0 items-center justify-center">
-									<ThingPhoto
-										thing={
-											expense ? expensePicture(expense.description, expense.category) : 'receipt'
-										}
-										box={40}
-									/>
-								</span>
+								<ThingTile
+									thing={
+										expense ? expensePicture(expense.description, expense.category) : 'receipt'
+									}
+									size={40}
+								/>
 								<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
 									<span className="text-sm font-semibold [overflow-wrap:break-word]">
 										{expense ? (

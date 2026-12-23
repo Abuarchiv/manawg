@@ -21,11 +21,11 @@
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
 	/* Weights sit between the usual steps: the face is drawn for them. */
-	--font-weight-normal: 450;
-	--font-weight-medium: 560;
-	--font-weight-semibold: 640;
-	--font-weight-bold: 720;
-	--font-weight-extrabold: 760;
+	--font-weight-normal: 420;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 560;
+	--font-weight-bold: 620;
+	--font-weight-extrabold: 660;
 
 	/* 12 is the smallest text (tab bar), 13 the smallest in content. */
 	--text-xs: 0.8125rem;
@@ -94,8 +94,6 @@
 	--color-on-post-chore: var(--on-post-chore);
 	--color-post-expense: var(--post-expense);
 	--color-post-shopping: var(--post-shopping);
-	--color-post-note: var(--post-note);
-	--color-on-post-note: var(--on-post-note);
 	--shadow-card: var(--card-shadow);
 	--shadow-float: var(--float-shadow);
 	--animate-story: story-bar 6s linear both;
@@ -409,27 +407,6 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	padding-block: 0;
 	overflow: hidden;
 }
-/* Paper behind the conversation: household things as faint lines. */
-.chat-paper {
-	--paper: #f5f0e5;
-	--paper-line: rgb(137 112 67 / 0.17);
-	position: relative;
-	isolation: isolate;
-	background-color: var(--paper);
-}
-.dark .chat-paper {
-	--paper: #1b1b19;
-	--paper-line: rgb(235 211 160 / 0.12);
-}
-.chat-paper::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	pointer-events: none;
-	background-color: var(--paper-line);
-	mask: url("/chat-paper.svg");
-}
 /* Coloured top of a page. The colour runs up behind the header and the status bar; the
    white sheet below covers the last 2rem. */
 .stage {
@@ -450,7 +427,7 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	position: absolute;
 	inset: calc(-1 * (var(--app-header-height, 3.625rem) + env(safe-area-inset-top, 0px) + 1px)) 0 0;
 	z-index: -2;
-	background: var(--stage);
+	background: var(--stage-top);
 }
 /* The stage's colour at the very top edge, see StageEdge. */
 .stage-edge {
@@ -483,22 +460,6 @@ html:has([data-chat-frame]) [data-app-chrome] {
 		--dim-edge: var(--stage-top);
 	}
 }
-/* Light falling in through a window. */
-.stage::after {
-	content: "";
-	position: absolute;
-	inset: calc(-1 * (var(--app-header-height, 3.625rem) + env(safe-area-inset-top, 0px))) 0 0;
-	z-index: -1;
-	background: repeating-linear-gradient(
-		146deg,
-		transparent 0 43px,
-		var(--stage-light) 44px 85px,
-		transparent 86px
-	);
-	filter: blur(6px);
-	mask-image: linear-gradient(110deg, transparent 12%, #000 85%);
-	pointer-events: none;
-}
 .stage-sheet {
 	position: relative;
 	margin-top: -2rem;
@@ -527,7 +488,7 @@ html:has([data-chat-frame]) [data-app-chrome] {
 }
 /* The stage unrolled over the page for a moment. */
 .stage-unroll {
-	background: var(--stage-unrolled);
+	background: var(--stage-top);
 	box-shadow: 0 1rem 1.5rem -0.75rem rgb(60 40 0 / 0.3);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -630,87 +591,15 @@ body:has(.story input:focus) [data-app-frame] {
 	visibility: hidden;
 }
 
-/* The same window light as on the stage, over the colour of the person. */
-.story::before {
-	content: "";
-	position: absolute;
-	inset: -1.25rem;
-	z-index: -1;
-	background:
-		radial-gradient(ellipse at 80% 72%, rgb(255 255 255 / 0.5), transparent 55%),
-		repeating-linear-gradient(
-			146deg,
-			transparent 0 70px,
-			rgb(255 255 255 / 0.2) 72px 150px,
-			transparent 152px
-		);
-	filter: blur(10px);
-	/* The words at the top keep a calm ground. */
-	mask-image: linear-gradient(transparent 30%, #000 55%);
-}
-/* A till receipt with torn edges. */
-.story-receipt {
-	filter: drop-shadow(0 1rem 1.25rem rgb(60 40 0 / 0.25));
-}
-.story-receipt::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background: #fff;
-	mask:
-		conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x,
-		conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51%
-		repeat-x;
-}
-/* A lined sheet held by a strip of tape. */
-.story-note {
-	line-height: 1.3;
-	/* One line of paper per line of text, counted from where the text begins. */
-	background: linear-gradient(#fff8da calc(100% - 1px), #eab4ae 0) content-box 0 -0.1em / 100% 1lh;
-	background-clip: border-box;
-}
-.story-note::before {
-	content: "";
-	position: absolute;
-	top: calc(var(--tape, 8.5rem) / -8.5);
-	left: 50%;
-	width: var(--tape, 8.5rem);
-	height: calc(var(--tape, 8.5rem) / 3.8);
-	background: rgb(255 208 70 / 0.88);
-	transform: translateX(-50%) rotate(4deg);
-	clip-path: polygon(
-		0 0,
-		100% 0,
-		98% 25%,
-		100% 50%,
-		98% 75%,
-		100% 100%,
-		0 100%,
-		2% 75%,
-		0 50%,
-		2% 25%
-	);
-}
 /* A time of day gone over with a marker. */
 .story-mark {
 	padding: 0.05em 0.2em;
 	margin: 0 -0.2em;
 	border-radius: 0.3em 0.1em 0.35em 0.15em;
-	background: linear-gradient(100deg, rgb(255 211 43 / 0.75), rgb(255 211 43 / 0.95) 60%, #ffd32b);
+	background: #ffd32b;
 	color: inherit;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;
-}
-/* The checked cloth the shopping lands on. */
-.story-cloth {
-	position: absolute;
-	inset: 52% -20% -20%;
-	transform: rotate(-9deg);
-	background:
-		linear-gradient(90deg, rgb(240 90 70 / 0.55) 50%, transparent 50%) 0 0 / 4.5rem 100%,
-		linear-gradient(rgb(240 90 70 / 0.55) 50%, transparent 50%) 0 0 / 100% 4.5rem,
-		#fff3d3;
 }
 @keyframes story-bar {
 	from {
@@ -791,7 +680,7 @@ body {
 	hyphenate-limit-chars: 11 5 4;
 	font-size: 0.9375rem;
 	line-height: 1.25rem;
-	font-weight: 450;
+	font-weight: 420;
 	letter-spacing: -0.005em;
 }
 
@@ -892,15 +781,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--yellow: #ffd32b;
 		--on-yellow: #17181a;
 		--gold: #ffe27a;
-		--stage-top: #ffd93f;
-		--stage:
-			linear-gradient(180deg, var(--stage-top), transparent 9rem),
-			radial-gradient(ellipse at 87% 68%, #ffe793, transparent 58%),
-			linear-gradient(120deg, #ffdf52, #ffcf20);
-		--stage-unrolled:
-			radial-gradient(ellipse at 87% -10%, #ffe793, transparent 58%),
-			linear-gradient(100deg, #ffd93c, #ffcf20);
-		--stage-light: rgb(255 248 198 / 0.27);
+		--stage-top: #ffd32b;
 		/* Quiet grounds behind photos of things. */
 		--lilac: #ece7fb;
 		--mint: #dff3ec;
@@ -911,12 +792,10 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--lemon: #fcf2cd;
 		--leaf: #e6f3dc;
 		/* Loud grounds of what happened in the flat: feed, stories in the chat, posters. */
-		--post-chore: #c6efa6;
-		--on-post-chore: #123d22;
+		--post-chore: #b8e986;
+		--on-post-chore: #17181a;
 		--post-expense: #ffd32b;
-		--post-shopping: #f4611b;
-		--post-note: #ffb3c9;
-		--on-post-note: #3d0a20;
+		--post-shopping: #ff8a3d;
 
 		--glass: rgb(255 255 255 / 0.84);
 		--glass-edge: rgb(23 24 26 / 0.12);
@@ -953,14 +832,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--destructive-text: #ff9c8d;
 		--settled: #63d29a;
 		--gold: #5b4a10;
-		--stage-top: #222321;
-		--stage:
-			radial-gradient(ellipse at 100% 95%, #55472a, transparent 78%),
-			linear-gradient(#222321, #222321);
-		--stage-unrolled:
-			radial-gradient(ellipse at 100% -5%, #55472a, transparent 78%),
-			linear-gradient(#222321, #222321);
-		--stage-light: rgb(255 230 150 / 0.07);
+		--stage-top: #3b3110;
 		--lilac: #3a3357;
 		--mint: #21453b;
 		--sand: #4a3f2a;
@@ -969,12 +841,10 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--rose: #4e2f2f;
 		--lemon: #4a4120;
 		--leaf: #2e4424;
-		--post-chore: #1f3f2c;
-		--on-post-chore: #d8f7c0;
-		--post-expense: #54400c;
-		--post-shopping: #7c2d0e;
-		--post-note: #492837;
-		--on-post-note: #ffe3ec;
+		--post-chore: #1f3a22;
+		--on-post-chore: var(--foreground);
+		--post-expense: #3b3110;
+		--post-shopping: #5a2710;
 		--glass: rgb(38 38 41 / 0.84);
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);
@@ -984,35 +854,16 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	/* The colour of an area. Set on the root, because the status bar, the pull to refresh and the
 	   offline card lie outside the stage and wear its colour too. */
 	:root:has([data-ground="green"]) {
-		--stage-top: #c3ee9f;
-		--stage:
-			linear-gradient(180deg, var(--stage-top), transparent 9rem),
-			radial-gradient(ellipse at 87% 68%, #ddf8c4, transparent 58%),
-			linear-gradient(120deg, #bfec9b, #a3e07a);
-		--stage-light: rgb(245 255 235 / 0.3);
+		--stage-top: #b8e986;
 	}
 	:root:has([data-ground="orange"]) {
-		--stage-top: #ff8d3c;
-		--stage:
-			linear-gradient(180deg, var(--stage-top), transparent 7rem),
-			radial-gradient(ellipse at 58% 30%, #ffb14b, transparent 62%),
-			linear-gradient(112deg, #ff6b2c, #ff8437);
-		--stage-light: rgb(255 220 150 / 0.13);
+		--stage-top: #ff8a3d;
 	}
 	.dark:has([data-ground="green"]) {
-		--stage-top: #1d2b22;
-		--stage:
-			radial-gradient(ellipse at 100% 95%, #2f5a3c, transparent 78%),
-			linear-gradient(#1d2b22, #1d2b22);
-		--stage-light: rgb(190 255 170 / 0.06);
+		--stage-top: #1f3a22;
 	}
 	.dark:has([data-ground="orange"]) {
-		--stage-top: #55210e;
-		--stage:
-			linear-gradient(180deg, var(--stage-top), transparent 7rem),
-			radial-gradient(ellipse at 70% 45%, #a5491a, transparent 66%),
-			linear-gradient(112deg, #6b2610, #7c3214);
-		--stage-light: rgb(255 200 130 / 0.05);
+		--stage-top: #5a2710;
 	}
 
 	@media (min-width: 30rem) {
@@ -1064,7 +915,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 
 	b,
 	strong {
-		font-weight: 640;
+		font-weight: 560;
 	}
 
 	::selection {

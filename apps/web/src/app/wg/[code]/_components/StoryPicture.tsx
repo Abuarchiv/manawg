@@ -8,7 +8,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, type Thing } from '@/shared/things';
 import { MarkedTimes } from './MarkedTimes';
-import { longestWord, noteSize, storyThings, THINGS_SHOWN } from './story-things';
+import { longestWord, storyThings, THINGS_SHOWN } from './story-things';
 
 /**
  * All sizes here are shares of the room between the names above and the field below (cqw, cqh), so a
@@ -25,7 +25,7 @@ const PILE: readonly Place[] = [
 	[165, '-6%', '52%', 12],
 	[165, '64%', '50%', -12],
 ];
-/** Two things alone fill the cloth from corner to corner. */
+/** Two things alone fill the room from corner to corner. */
 const PAIR: readonly Place[] = [
 	[255, '1%', '2%', -7],
 	[245, '34%', '38%', 8],
@@ -60,83 +60,6 @@ function Label({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 	);
 }
 
-/** Takes the height that the words leave, and gets smaller before it covers any of them. */
-function ShrinkingThing({
-	thing,
-	box,
-	turn = 0,
-	className,
-}: {
-	thing: Thing;
-	box: number;
-	turn?: number;
-	className: string;
-}) {
-	const { width, height } = fitThing(thing, box);
-	return (
-		<div
-			aria-hidden
-			className={cn('flex min-h-0 shrink justify-center', className)}
-			style={{ flexBasis: `min(${height}px, ${Math.round((height / width) * 82)}cqw)` }}
-		>
-			<ThingPhoto
-				thing={thing}
-				box={box}
-				className="motion-safe:animate-story-thing thing-shadow"
-				style={{ ...turned(turn), width: 'auto', height: '100%' }}
-			/>
-		</div>
-	);
-}
-
-function Post({ text, thing }: { text: string; thing: Thing | undefined }) {
-	return (
-		// The room at the top is for the tape and for the corner that the turn lifts.
-		<div className="flex min-h-0 flex-1 flex-col justify-center px-[16px] pt-[clamp(28px,12cqh,40px)] pb-[12px]">
-			<p
-				className="story-note motion-safe:animate-story-thing relative w-full shrink-0 px-[28px] pt-[clamp(24px,8cqh,48px)] pb-[clamp(14px,6cqh,40px)] font-bold break-words text-[#17181a] shadow-float"
-				style={{ ...turned(-3), ...noteSize(text) }}
-			>
-				<MarkedTimes>{text}</MarkedTimes>
-			</p>
-			{thing && <ShrinkingThing thing={thing} box={300} turn={8} className="-mt-3 mr-2 self-end" />}
-		</div>
-	);
-}
-
-function Receipt({ story, thing }: { story: Story; thing: Thing | undefined }) {
-	const t = useTranslations('home.stories');
-	const locale = useLocale() as Locale;
-	const amount = formatEuroCents(story.amountCents ?? 0, story.currency ?? 'EUR', { locale });
-	return (
-		<div className="flex min-h-0 flex-1 flex-col items-center justify-center px-[12px] pt-[clamp(0px,6cqh,24px)] pb-[12px]">
-			{thing && (
-				<ShrinkingThing thing={thing} box={330} className="-mb-[clamp(0.75rem,6cqh,2.5rem)]" />
-			)}
-			<div
-				className="story-receipt motion-safe:animate-story-thing relative w-full max-w-96 shrink-0 px-[28px] py-[clamp(14px,6cqh,32px)] text-[#17181a]"
-				style={turned(-3, 90)}
-			>
-				<p className="line-clamp-2 text-[clamp(1.125rem,5.5cqh,1.5rem)] leading-tight font-bold break-words hyphens-auto">
-					{story.subjects.join(', ')}
-				</p>
-				<p
-					className="mt-[clamp(6px,3cqh,16px)] border-t border-dashed border-[#17181a]/30 pt-[clamp(6px,3cqh,16px)] leading-none font-extrabold tracking-[-0.05em] whitespace-nowrap"
-					style={{ fontSize: `min(4.75rem, 15cqh, ${Math.round(140 / amount.length)}cqw)` }}
-				>
-					{amount}
-				</p>
-				<p className="mt-[clamp(6px,3cqh,16px)] flex items-center gap-2 font-semibold">
-					<span className="motion-safe:animate-story-check flex size-[24px] shrink-0 items-center justify-center rounded-full bg-[#17784a] text-white">
-						<CheckIcon className="size-[16px]" strokeWidth={3} aria-hidden />
-					</span>
-					{t('kind.expense')}
-				</p>
-			</div>
-		</div>
-	);
-}
-
 /** What was bought together, thrown on one heap. */
 function Pile({ things }: { things: Thing[] }) {
 	const places = things.length === 2 ? PAIR : PILE;
@@ -163,16 +86,17 @@ function Pile({ things }: { things: Thing[] }) {
 	});
 }
 
-/** One story as a poster: every kind has its own ground, its own paper and one huge photo. */
+/** One story as a poster: the colour of its area, what happened in large type and one huge photo. */
 export function StoryPicture({ story }: { story: Story }) {
 	const t = useTranslations('home.stories');
+	const locale = useLocale() as Locale;
 	const { kind, subjects } = story;
 	const things = storyThings(story).slice(0, THINGS_SHOWN);
 	const [first] = things;
 	const title = subjects.join(', ');
-
-	if (kind === 'announcement') return <Post text={title} thing={first} />;
-	if (kind === 'expense') return <Receipt story={story} thing={first} />;
+	const amount =
+		kind === 'expense' &&
+		formatEuroCents(story.amountCents ?? 0, story.currency ?? 'EUR', { locale });
 
 	const single = things.length === 1;
 	const cover = kind === 'shopping' && single;
@@ -184,28 +108,38 @@ export function StoryPicture({ story }: { story: Story }) {
 					cover && 'items-center text-center',
 				)}
 			>
-				<Label
-					icon={
-						kind === 'chore' ? (
-							<CheckIcon className="size-[20px]" strokeWidth={3} aria-hidden />
-						) : (
-							<BasketIcon className="size-[18px]" aria-hidden />
-						)
-					}
-				>
-					{t(`kind.${kind}`)}
-				</Label>
+				{kind !== 'announcement' && (
+					<Label
+						icon={
+							kind !== 'shopping' ? (
+								<CheckIcon className="size-[20px]" strokeWidth={3} aria-hidden />
+							) : (
+								<BasketIcon className="size-[18px]" aria-hidden />
+							)
+						}
+					>
+						{t(`kind.${kind}`)}
+					</Label>
+				)}
 				<p
 					className={cn(
 						// The padding keeps a "g" whole and still hides the line after the last one.
-						'line-clamp-4 pb-[0.08em] leading-[0.95] font-extrabold tracking-[-0.045em] [overflow-wrap:anywhere]',
+						'line-clamp-6 pb-[0.08em] leading-[0.95] font-extrabold tracking-[-0.045em] [overflow-wrap:anywhere]',
 						// The thing covers the lower edge of the word, like on a magazine cover.
 						cover && '-mb-[0.36em]',
 					)}
 					style={wordSize(title, cover ? 11 : 4.5)}
 				>
-					{title}
+					{kind === 'announcement' ? <MarkedTimes>{title}</MarkedTimes> : title}
 				</p>
+				{amount && (
+					<p
+						className="leading-none font-semibold tracking-[-0.045em] whitespace-nowrap"
+						style={{ fontSize: `min(3.5rem, 15cqh, ${Math.round(140 / amount.length)}cqw)` }}
+					>
+						{amount}
+					</p>
+				)}
 			</div>
 			<div
 				aria-hidden
@@ -214,14 +148,6 @@ export function StoryPicture({ story }: { story: Story }) {
 					cover ? 'items-start' : 'items-center',
 				)}
 			>
-				{kind === 'shopping' && (
-					// Begins below the words, however long they are, and runs out under the reply.
-					<span
-						aria-hidden
-						className="story-cloth"
-						style={{ inset: 'max(2.75rem, 22%) -20% -14rem' }}
-					/>
-				)}
 				{single && first ? (
 					<ThingPhoto
 						thing={first}

@@ -3,16 +3,12 @@
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useRef } from 'react';
 import { BellIcon, CheckIcon } from '@/components/ui/icons';
-import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
-import type { Thing } from '@/shared/things';
 
 interface ReminderDebtRowProps {
 	/** Takes the focus when its reminder button is gone after sending. */
 	id: string;
-	/** What most of the debt is for. */
-	thing: Thing;
 	debtor: string;
 	line: string;
 	amount: string;
@@ -25,10 +21,9 @@ interface ReminderDebtRowProps {
 	onSelect: () => void;
 }
 
-/** One open debt: its largest expense with the face of who owes it. */
+/** One open debt: the face of who owes it. */
 export function ReminderDebtRow({
 	id,
-	thing,
 	debtor,
 	line,
 	amount,
@@ -59,19 +54,12 @@ export function ReminderDebtRow({
 						onClick={onSelect}
 						className="flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 pr-2 pl-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 					>
-						<span aria-hidden className="relative shrink-0">
-							<span className="flex size-[56px] items-center justify-center">
-								<ThingPhoto thing={thing} box={62} />
-							</span>
-							<MemberAvatar
-								name={debtor}
-								size={26}
-								className="absolute -right-1.5 -bottom-1 ring-[2.5px] ring-background"
-							/>
-						</span>
+						<MemberAvatar name={debtor} size={46} />
 						<span className="flex min-w-0 flex-1 flex-col">
-							<span className="text-sm [overflow-wrap:anywhere]">{line}</span>
-							<span className="text-lg font-bold whitespace-nowrap">{amount}</span>
+							<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
+								{line}
+							</span>
+							<span className="text-body font-semibold whitespace-nowrap">{amount}</span>
 							{note && <span className="text-meta text-muted-foreground">{note}</span>}
 						</span>
 					</button>

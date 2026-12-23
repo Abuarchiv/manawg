@@ -29,7 +29,7 @@
 	font-weight: 560;
 }
 .choice:has(:checked) .name {
-	font-weight: 720;
+	font-weight: 620;
 }
 
 /* One room, seen from the front. The furniture is measured in the width of the picture. */
@@ -55,27 +55,11 @@
 }
 .day {
 	--floor: #d39b66;
-	background: linear-gradient(135deg, #fff1bc, #ffd52b 72%);
+	background: #ffd32b;
 }
 .night {
 	--floor: #494239;
-	background: radial-gradient(ellipse at 86% 77%, #635239, transparent 71%), #272821;
-}
-/* Light through the window, as on the stage of the page. */
-.scene::before {
-	content: "";
-	position: absolute;
-	inset: -9px;
-	background: repeating-linear-gradient(
-		60deg,
-		transparent 0 16px,
-		rgb(255 249 223 / 0.36) 17px 33px
-	);
-	filter: blur(2px);
-	opacity: 0.7;
-}
-.night::before {
-	opacity: 0.17;
+	background: #3b3110;
 }
 .scene::after {
 	content: "";

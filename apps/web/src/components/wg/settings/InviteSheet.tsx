@@ -8,7 +8,6 @@ import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/Toast';
-import { ThingPhoto } from '@/components/ui/thing';
 import { InviteByMailForm } from '@/components/wg/InviteByMailForm';
 import { type CreatedInvite, inviteShareMessage, shareInvite } from '@/components/wg/invite-share';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -47,7 +46,7 @@ export function InviteSheet({ link }: { link: InviteLink }) {
 }
 
 /**
- * The invitation as a ticket to the flat: who lives there, the code to scan and the link. What still
+ * The invitation to the flat: who lives there, the code to scan and the link. What still
  * loads holds its place, so the sheet does not move under someone who already types an address.
  */
 function InviteTicket({ link }: { link: InviteLink }) {
@@ -86,13 +85,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 			<SheetBar title={t('newLink')} />
 			<div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-6 pb-5">
 				<div className="@container relative shrink-0 rounded-4xl bg-yellow text-on-yellow">
-					<ThingPhoto
-						thing="keys"
-						box={150}
-						className="motion-safe:animate-story-thing thing-shadow absolute -top-6 -right-2 @max-[14rem]:hidden"
-						style={{ '--turn': '14deg' } as React.CSSProperties}
-					/>
-					<div className="flex min-h-28 flex-col justify-between gap-4 p-5 pr-[88px] @max-[14rem]:pr-5">
+					<div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
 						<p className="text-[clamp(min(1.0625rem,12cqw),7cqw,1.5rem)] font-extrabold text-balance hyphens-auto [overflow-wrap:anywhere]">
 							{wg.name}
 						</p>
@@ -107,11 +100,6 @@ function InviteTicket({ link }: { link: InviteLink }) {
 							))}
 						</div>
 					</div>
-					{/* Perforation between the two parts of the ticket. */}
-					<div
-						aria-hidden
-						className="relative mx-5 border-t-2 border-dashed border-on-yellow/30 before:absolute before:-top-3 before:-left-8 before:size-6 before:rounded-full before:bg-popover after:absolute after:-top-3 after:-right-8 after:size-6 after:rounded-full after:bg-popover"
-					/>
 					<div className="flex flex-col items-center gap-3 p-5">
 						{invite ? (
 							<>

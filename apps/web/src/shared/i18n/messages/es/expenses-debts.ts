@@ -127,7 +127,6 @@ export default {
 		note: 'Registra solo lo que ya está pagado.\nManaWG no transfiere dinero.',
 		recordPaid: 'Marcar {amount} como pagado',
 		recordCash: 'Registrar {amount} en efectivo',
-		letGo: 'Suelta para registrar',
 	},
 	cash: {
 		listTitle: 'Pagos en efectivo',

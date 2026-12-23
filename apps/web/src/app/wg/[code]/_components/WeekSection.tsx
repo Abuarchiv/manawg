@@ -13,7 +13,7 @@ import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
-import { choreThing, eventThing, thingTone } from '@/shared/things';
+import { choreThing, eventThing } from '@/shared/things';
 
 const AGENDA_VISIBLE = 12;
 
@@ -52,7 +52,6 @@ function AgendaCard({
 			<Link
 				href={item.href}
 				className="relative isolate flex h-29 flex-col overflow-hidden rounded-2xl bg-secondary p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
-				style={thing && { background: thingTone(thing) }}
 			>
 				{/* Spanish writes weekdays small; here the day stands alone. */}
 				<span
@@ -71,7 +70,7 @@ function AgendaCard({
 				</span>
 				<span aria-hidden className="absolute right-0 -bottom-1 -z-1">
 					{thing ? (
-						<ThingPhoto thing={thing} box={50} className="-rotate-6 thing-shadow" />
+						<ThingPhoto thing={thing} box={44} className="mr-2 mb-2.5" />
 					) : (
 						<CalendarIcon className="mr-3 mb-3.5 size-6" />
 					)}

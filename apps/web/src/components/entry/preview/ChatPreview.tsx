@@ -18,7 +18,7 @@ export function ChatPreview() {
 	const [own, setOwn] = useState<ReadonlyArray<{ text: string; time: string }>>([]);
 	const [draft, setDraft] = useState('');
 	return (
-		<div className="chat-paper -mx-5 flex flex-col gap-3 px-5 py-4">
+		<div className="-mx-5 flex flex-col gap-3 px-5 py-4">
 			<ul aria-live="polite" className="flex flex-col gap-3">
 				{MESSAGES.map(([name, text, time]) => {
 					const { backgroundColor, color } = memberTint(name);
@@ -58,7 +58,7 @@ export function ChatPreview() {
 					setOwn((now) => [...now, { text, time: time.format(new Date()) }]);
 					setDraft('');
 				}}
-				className="flex items-center gap-2 rounded-full bg-background p-1.5 shadow-float focus-within:ring-2 focus-within:ring-ring"
+				className="flex items-center gap-2 rounded-full bg-secondary p-1.5 focus-within:ring-2 focus-within:ring-ring"
 			>
 				<input
 					value={draft}

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { memo, type ReactNode, useRef, useState } from 'react';
 import { CheckIcon, PencilIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
+import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -15,8 +16,8 @@ import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import type { MemberInfo } from '@/shared/lib/member-types';
+import { groceryThing } from '@/shared/things';
 import { dropIntoCart } from './fly-photo';
-import { GroceryPhoto } from './GroceryPhoto';
 import styles from './shopping.module.css';
 
 /** See `.cart` in the styles. */
@@ -155,11 +156,11 @@ export const ShoppingItemRow = memo(function ShoppingItemRow({
 						<span
 							ref={photoRef}
 							className={cn(
-								'flex w-[52px] shrink-0 items-center justify-center transition-opacity duration-200',
+								'flex shrink-0 transition-opacity duration-200',
 								ticked && 'opacity-20',
 							)}
 						>
-							<GroceryPhoto name={item.name} box={54} />
+							<ThingTile thing={groceryThing(item.name)} size={46} />
 						</span>
 						<span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2">
 							<span

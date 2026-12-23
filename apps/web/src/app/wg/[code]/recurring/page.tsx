@@ -18,9 +18,9 @@ import { PlusIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { StageSheet } from '@/components/wg/Stage';
 import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
-import { TornSheet } from '@/features/expenses/components/debts/MoneyStage';
 import { OwnShareRow } from '@/features/expenses/components/recurring/OwnShareRow';
 import { RecurringDetailSheet } from '@/features/expenses/components/recurring/RecurringDetailSheet';
 import { RecurringFormSheet } from '@/features/expenses/components/recurring/RecurringFormSheet';
@@ -96,8 +96,8 @@ export default function RecurringPage() {
 					{tCommon('loading')}
 				</output>
 			</header>
-			<RecurringStage monthly={monthly} next={active[0]} loading={loading} failed={failed} />
-			<TornSheet>
+			<RecurringStage monthly={monthly} loading={loading} failed={failed} />
+			<StageSheet className="gap-4">
 				<SubNav liveCount={!loading && !loadError ? dueCount : undefined} />
 				{loadError && (
 					<LoadErrorBanner
@@ -134,7 +134,7 @@ export default function RecurringPage() {
 						</>
 					)
 				)}
-			</TornSheet>
+			</StageSheet>
 			<RecurringFormSheet
 				open={showCreate}
 				members={memberOptions}

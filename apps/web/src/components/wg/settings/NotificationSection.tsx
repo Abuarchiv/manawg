@@ -29,18 +29,17 @@ const PUSH_HINT_ID = 'notification-push-hint';
 const PUSH_TOPICS = NOTIFICATION_PREFERENCES.filter(({ key }) => key !== 'notifyStatementEmail');
 const MAIL_TOPICS = NOTIFICATION_PREFERENCES.filter(({ key }) => key === 'notifyStatementEmail');
 
-/** The thing a row is about: in colour with a small push while it may ring, grey and lying low while it is off. */
+/** The thing a row is about: in colour while it may ring, grey while it is off. */
 function RowPhoto({ thing, on }: { thing: Thing | null; on: boolean }) {
 	return (
-		<span aria-hidden className="flex size-13 shrink-0 items-center justify-center">
-			<TopicPhoto
-				thing={thing}
-				box={54}
-				className={cn(
-					'transition-[filter,opacity,transform] duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] motion-reduce:transition-none',
-					on ? (thing ? 'thing-shadow' : 'shadow-md') : 'scale-80 opacity-45 grayscale',
-				)}
-			/>
+		<span
+			aria-hidden
+			className={cn(
+				'flex size-11.5 shrink-0 items-center justify-center rounded-[0.8rem] bg-secondary transition-[filter,opacity] duration-300',
+				!on && 'opacity-45 grayscale',
+			)}
+		>
+			<TopicPhoto thing={thing} box={37} />
 		</span>
 	);
 }

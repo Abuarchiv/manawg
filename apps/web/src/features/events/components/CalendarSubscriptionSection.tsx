@@ -9,8 +9,8 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerFooter } from '@/compon
 import { CheckIcon, ChevronRightIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { CalendarLeaf } from '@/features/events/components/CalendarLeaf';
 import { SHEET_FOOTER } from '@/features/events/components/EventStage';
 import { useCalendarSubscription } from '@/features/events/hooks/use-calendar-subscription';
 import { cn } from '@/shared/lib/cn';

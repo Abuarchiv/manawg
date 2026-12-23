@@ -25,7 +25,7 @@ export function AnnouncementEmpty({
 	const t = useTranslations('pinboard.start');
 	return (
 		<div className="@container flex flex-col gap-2">
-			<div className="relative flex min-h-56 flex-col justify-end gap-2 overflow-hidden rounded-3xl bg-yellow bg-[radial-gradient(ellipse_at_92%_0%,#ffe993,transparent_62%)] p-5 text-on-yellow">
+			<div className="relative flex min-h-56 flex-col justify-end gap-2 overflow-hidden rounded-3xl bg-yellow p-5 text-on-yellow">
 				<ThingPhoto
 					thing={thing}
 					box={196}

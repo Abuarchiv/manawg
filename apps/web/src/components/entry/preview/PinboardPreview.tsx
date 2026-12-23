@@ -2,31 +2,27 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
-import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import type { Thing } from '@/shared/things';
 
 /** Who already answered the question. */
 const HELPER = 'Mika';
 
-/** A post as on the pinboard: who, what, the thing it is about, and what can be done. */
+/** A post as on the pinboard: who, what, and what can be done. */
 function Post({
 	name,
 	meta,
 	text,
-	thing,
 	action,
 	children,
 }: {
 	name: string;
 	meta: string;
 	text: string;
-	thing: Thing;
 	action: ReactNode;
 	children?: ReactNode;
 }) {
 	return (
-		<li className="@container relative -mx-5 overflow-hidden px-5 py-4">
+		<li className="@container -mx-5 px-5 py-4">
 			<div className="flex gap-3">
 				<MemberAvatar name={name} size={44} className="@max-[14rem]:hidden" />
 				<div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -34,14 +30,11 @@ function Post({
 						<b className="font-bold">{name}</b>{' '}
 						<span className="text-meta text-muted-foreground">{meta}</span>
 					</p>
-					<p className="max-w-[72%] text-base text-pretty @max-[14rem]:max-w-full">{text}</p>
+					<p className="text-base text-pretty">{text}</p>
 					{children}
 					<div className="flex justify-end">{action}</div>
 				</div>
 			</div>
-			<span aria-hidden className="absolute top-3 -right-10 @max-[14rem]:hidden">
-				<ThingPhoto thing={thing} box={130} />
-			</span>
 		</li>
 	);
 }
@@ -57,7 +50,6 @@ export function PinboardPreview() {
 				name="Lea"
 				meta={t('questionMeta')}
 				text={t('question')}
-				thing="plant"
 				action={
 					<Button
 						type="button"
@@ -81,7 +73,6 @@ export function PinboardPreview() {
 				name="Emma"
 				meta={t('noteMeta')}
 				text={t('note')}
-				thing="keys"
 				action={
 					<Button
 						type="button"

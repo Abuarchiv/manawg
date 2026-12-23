@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { useDayText } from '@/core/hooks/use-day-text';
 import type { CalendarRowContext } from '@/features/events/components/CalendarEntryRow';
-import { EVENT_GROUND, EventPicture } from '@/features/events/components/EntryPicture';
+import { EventPicture } from '@/features/events/components/EntryPicture';
 import { recurrenceLabel } from '@/features/events/components/recurrence-label';
 import {
 	type EventOccurrence,
@@ -12,7 +12,6 @@ import {
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
-import { cn } from '@/shared/lib/cn';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
@@ -42,12 +41,9 @@ export function RoutineRow({
 			<span
 				ref={pictureRef}
 				aria-hidden
-				className={cn(
-					'mt-1 flex size-[56px] shrink-0 items-center justify-center rounded-lg',
-					EVENT_GROUND,
-				)}
+				className="mt-1 flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-secondary"
 			>
-				<EventPicture title={first.title} size={46} />
+				<EventPicture title={first.title} size={42} />
 			</span>
 			<div className="@container flex min-w-0 flex-1 flex-col gap-0.5">
 				<p className="text-body font-semibold break-words @max-[10rem]:hyphens-auto">

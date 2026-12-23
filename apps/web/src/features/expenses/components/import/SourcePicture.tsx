@@ -2,15 +2,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import type { ImportSourceKind } from './ImportSourcePicker';
 
-/** Every source keeps its colour from the list to the step that asks for the file. */
-export const SOURCE_GROUNDS: Record<ImportSourceKind, string> = {
-	splitwise_csv: 'bg-[#c6efa6] dark:bg-leaf',
-	splid_csv: 'bg-[#b3d7ff] dark:bg-sky',
-	tricount_csv: 'bg-[#cdc2ff] dark:bg-lilac',
-	settleup_csv: 'bg-[#ffc48a] dark:bg-sand',
-	ocr_screenshot: 'bg-[#ffb3c9] dark:bg-rose',
-};
-
 const INK = '#17181a';
 const YELLOW = '#ffd22e';
 const CORAL = '#ff7a59';

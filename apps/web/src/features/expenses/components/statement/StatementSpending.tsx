@@ -2,11 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { ThingPhoto } from '@/components/ui/thing';
-import {
-	CATEGORY_GROUNDS,
-	CATEGORY_THINGS,
-} from '@/features/expenses/components/ledger/expense-picture';
+import { ThingTile } from '@/components/ui/thing';
+import { CATEGORY_THINGS } from '@/features/expenses/components/ledger/expense-picture';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Expense } from '@/features/expenses/expense-types';
 import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
@@ -45,12 +42,11 @@ export function StatementSpending({
 							onClick={() => setPicked(open ? null : category)}
 							className="flex min-h-15 min-w-0 items-center gap-3 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
-							<span
-								aria-hidden
-								className="flex size-11 shrink-0 items-center justify-center @max-[12rem]:hidden"
-							>
-								<ThingPhoto thing={CATEGORY_THINGS[category]} box={48} className="thing-shadow" />
-							</span>
+							<ThingTile
+								thing={CATEGORY_THINGS[category]}
+								size={46}
+								className="@max-[12rem]:hidden"
+							/>
 							<span className="flex min-w-0 flex-1 flex-col gap-1">
 								<span className="flex flex-wrap items-baseline justify-between gap-x-3 text-body leading-tight font-semibold">
 									<span className="min-w-0 hyphens-auto [overflow-wrap:break-word]">
@@ -61,8 +57,7 @@ export function StatementSpending({
 								<span aria-hidden className="h-2 overflow-hidden rounded-full bg-secondary">
 									<span
 										className={cn(
-											'block h-full rounded-full dark:brightness-200 duration-500 ease-out motion-safe:animate-in motion-safe:slide-in-from-left',
-											CATEGORY_GROUNDS[category],
+											'block h-full rounded-full bg-yellow duration-500 ease-out motion-safe:animate-in motion-safe:slide-in-from-left',
 										)}
 										style={{ width: `${(cents / largest) * 100}%` }}
 									/>

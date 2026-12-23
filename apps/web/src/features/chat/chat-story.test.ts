@@ -36,12 +36,7 @@ test('other messages stay as they were written', () => {
 });
 
 test('the picture follows what the story named', () => {
-	assert.deepEqual(storyPicture('Brot, Butter'), { ground: 'cloth', thing: 'bread' });
-	assert.deepEqual(storyPicture('Pflanzen gießen'), { ground: 'chore', thing: 'wateringcan' });
-	assert.deepEqual(storyPicture('Wocheneinkauf'), { ground: 'expense', thing: 'tote' });
-	assert.equal(storyPicture('Danke euch!').ground, 'note');
-	assert.equal(
-		storyPicture('Am Donnerstag zwischen 8 und 12 Uhr wird das Bad gestrichen.').ground,
-		'note',
-	);
+	assert.equal(storyPicture('Brot, Butter'), 'bread');
+	assert.equal(storyPicture('Pflanzen gießen'), 'wateringcan');
+	assert.equal(storyPicture('Wocheneinkauf'), 'tote');
 });

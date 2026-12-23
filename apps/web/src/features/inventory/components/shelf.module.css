@@ -1,25 +1,9 @@
-/* A wall with a wooden board from edge to edge; `--wall-height` is the space for the things on it. */
+/* A quiet band from edge to edge; `--wall-height` is the space for the things on it. */
 .shelf {
-	--wall: #f9c4cd;
-	--wall-light: rgb(255 255 255 / 0.5);
-	--gap: #e3a4b0;
-	--wood: #ebc391, #cf9a62 0.1875rem, #b97f49;
-	--below: rgb(70 40 10 / 0.2);
+	--wall: var(--secondary);
+	--gap: color-mix(in oklab, var(--secondary) 88%, var(--foreground));
 	background:
-		radial-gradient(120% 100% at 82% 0%, var(--wall-light), transparent 62%) 0 0 / 100%
-		var(--wall-height),
-		linear-gradient(var(--wall), var(--wall)) 0 0 / 100% var(--wall-height),
-		linear-gradient(var(--wood)) 0 var(--wall-height) / 100% 0.75rem,
-		linear-gradient(var(--below), transparent) 0 calc(var(--wall-height) + 0.75rem) / 100% 0.875rem;
-	background-repeat: no-repeat;
-}
-/* Written as an attribute because the module would rename `.dark`. */
-[class~="dark"] .shelf {
-	--wall: #5a2e3a;
-	--wall-light: rgb(255 190 200 / 0.13);
-	--gap: #7b4c58;
-	--wood: #a5784c, #80572f 0.1875rem, #644022;
-	--below: rgb(0 0 0 / 0.45);
+		linear-gradient(var(--wall) 0 0) 0 0 / 100% calc(var(--wall-height) + 0.75rem) no-repeat;
 }
 
 /* The place a missing thing would take. Opaque: overlapping ones must not add up to a dark patch. */
@@ -36,7 +20,7 @@
 	z-index: -1;
 	height: 0.5rem;
 	border-radius: 50%;
-	background: rgb(50 20 0 / 0.45);
+	background: rgb(23 24 26 / 0.28);
 	filter: blur(3px);
 }
 

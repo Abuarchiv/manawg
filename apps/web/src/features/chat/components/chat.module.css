@@ -1,31 +1,7 @@
-/* The chat's own warm surfaces. Utilities inside (bg-background, border-border, …) pick them up;
-   overlays render outside the frame and carry the class themselves. */
+/* The yellow of own messages; overlays render outside the frame and carry the class themselves. */
 .room {
-	--background: #fffdf9;
-	--card: #fffdf9;
-	--popover: #fffdf9;
-	--secondary: #efebe2;
-	--muted: #efebe2;
-	--accent: #e6e1d6;
-	--border: #ded8ce;
-	--muted-foreground: #595750;
 	--own: #ffdf60;
 }
-/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
-:global(.dark) .room {
-	--background: #242421;
-	--card: #242421;
-	--popover: #2a2a27;
-	--secondary: #343431;
-	--muted: #343431;
-	--accent: #3e3e3a;
-	--border: #444440;
-	--muted-foreground: #c7c3b9;
-	--primary: #ffdb4a;
-	--primary-foreground: #1b190d;
-	--own: #ffdb4a;
-}
-
 /* Bubble ground and name colour of a person, both derived from their avatar. */
 .person {
 	--bubble: color-mix(in oklab, var(--member) 40%, #fff);

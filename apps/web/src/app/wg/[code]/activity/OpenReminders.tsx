@@ -6,7 +6,7 @@ import { SectionHead } from '@/components/wg/SectionHead';
 import { useText } from '@/components/wg/use-text';
 import type { ActivityReminder } from '@/composition/activity';
 import { cn } from '@/shared/lib/cn';
-import { choreThing, groceryThing, thingTone } from '@/shared/things';
+import { choreThing, groceryThing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 
 /** What has been lying around for days, as cards to swipe through. */
@@ -44,11 +44,8 @@ export function OpenReminders({
 						>
 							<Link
 								href={`${baseHref}${item.href}`}
-								style={thing && !post ? { background: thingTone(thing) } : undefined}
 								className={cn(
-									'relative flex min-h-[84px] w-full flex-col gap-0.5 overflow-hidden rounded-2xl px-3.5 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
-									post && 'bg-post-note text-on-post-note',
-									!post && !thing && 'bg-secondary',
+									'relative flex min-h-[84px] w-full flex-col gap-0.5 overflow-hidden rounded-2xl bg-secondary px-3.5 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
 									thing && '@min-[13rem]:pr-[76px]',
 								)}
 							>

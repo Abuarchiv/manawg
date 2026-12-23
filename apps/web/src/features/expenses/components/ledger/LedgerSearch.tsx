@@ -8,7 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
 import { cn } from '@/shared/lib/cn';
-import { CATEGORY_GROUNDS, CATEGORY_THINGS } from './expense-picture';
+import { CATEGORY_THINGS } from './expense-picture';
 
 /**
  * The search takes the top of the page, right below the header, and the field stays there while the
@@ -114,7 +114,7 @@ export function LedgerSearch({
 							<span
 								className={cn(
 									'flex size-13 items-center justify-center rounded-full ring-foreground ring-inset transition-shadow duration-200 group-aria-pressed/tile:ring-[2.5px]',
-									CATEGORY_GROUNDS[code],
+									'bg-secondary',
 								)}
 							>
 								<ThingPhoto thing={CATEGORY_THINGS[code]} box={38} />

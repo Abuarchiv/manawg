@@ -45,8 +45,7 @@ interface ChoreRowProps {
 }
 
 /** What the poster offers besides the one black button of the page. */
-const QUIET =
-	'bg-white/70 text-[#17181a] hover:bg-white/90 active:bg-white dark:bg-white/15 dark:text-current dark:hover:bg-white/25';
+const QUIET = 'bg-primary text-primary-foreground hover:bg-primary/90';
 
 /**
  * What waits for the viewer carries its action in words, everything else a round check. A swipe to

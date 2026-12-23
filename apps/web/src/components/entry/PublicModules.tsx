@@ -59,7 +59,7 @@ function ChoresPicture() {
 	);
 }
 
-/** Left, bottom, turn and size of what lies on the cloth. */
+/** Left, bottom, turn and size of the shopping. */
 const TABLE: ReadonlyArray<
 	readonly [Thing, left: string, bottom: string, turn: number, box: number]
 > = [
@@ -70,11 +70,10 @@ const TABLE: ReadonlyArray<
 	['tomatoes', '4%', '-2rem', -6, 124],
 ];
 
-/** The shopping on the checked cloth. */
+/** The shopping on one heap. */
 function ShoppingPicture() {
 	return (
 		<>
-			<span className="story-cloth dark:brightness-75" />
 			{TABLE.map(([thing, left, bottom, turn, box]) => (
 				<BandThing
 					key={thing}
@@ -87,16 +86,16 @@ function ShoppingPicture() {
 	);
 }
 
-/** What was paid, on its receipt. */
+/** What was paid and by whom. */
 function ExpensesPicture() {
 	const t = useTranslations('entry.preview.expenses');
 	const locale = useLocale() as Locale;
 	return (
 		<>
 			<BandThing thing="pizza" box={300} className="-right-14 -bottom-16 rotate-12" />
-			<span className="story-receipt absolute bottom-5 left-5 flex w-[56%] -rotate-4 flex-col gap-2.5 px-5 py-6 text-[#17181a] dark:brightness-90">
-				<span className="text-body leading-tight font-semibold">{t('pizza')}</span>
-				<span className="border-t border-dashed border-[#17181a]/35 pt-2.5 text-[2.25rem] leading-none font-extrabold tracking-[-0.045em] whitespace-nowrap">
+			<span className="absolute bottom-6 left-5 flex max-w-[58%] flex-col gap-1">
+				<span className="text-body leading-tight font-medium">{t('pizza')}</span>
+				<span className="text-[2.25rem] leading-none font-bold tracking-[-0.045em] whitespace-nowrap">
 					{formatEuroCents(PIZZA_CENTS, 'EUR', { locale })}
 				</span>
 				<span className="text-meta">{t('paid', { name: 'Mika' })}</span>
@@ -105,17 +104,13 @@ function ExpensesPicture() {
 	);
 }
 
-/** A question on its slip of paper. */
+/** A question to everyone. */
 function PinboardPicture() {
 	const t = useTranslations('entry.preview.pinboard');
 	return (
 		<>
 			<BandThing thing="wateringcan" box={250} className="-right-12 -bottom-10 rotate-6" />
-			<span
-				// The lines of the paper let through what lies below.
-				style={{ backgroundColor: '#fff8da' }}
-				className="story-note absolute bottom-8 left-5 w-[60%] -rotate-3 px-5 pt-6 pb-5 text-lg font-bold text-[#17181a] shadow-float dark:brightness-90"
-			>
+			<span className="absolute bottom-6 left-5 w-[42%] text-xl leading-snug font-semibold text-pretty">
 				{t('plants')}
 			</span>
 		</>

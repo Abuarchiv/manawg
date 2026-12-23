@@ -3,8 +3,7 @@ import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { cn } from '@/shared/lib/cn';
-import { choreThing, thingTone } from '@/shared/things';
-import styles from './chores.module.css';
+import { choreThing } from '@/shared/things';
 
 /** Opens the sheet; the tapped photo travels along. */
 export type OpenChore = (id: string, photo: HTMLElement | null) => void;
@@ -116,7 +115,6 @@ export function LineFace({
 				<ThingTile
 					thing={choreThing(chore.title)}
 					size={46}
-					tinted
 					className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
 				/>
 				<span className="flex min-w-0 flex-1 flex-col gap-0.5 py-1.5">
@@ -145,10 +143,9 @@ export function PosterFace({
 		<div
 			className={cn(
 				'@container relative w-full min-w-0 overflow-hidden rounded-3xl transition-colors duration-200',
-				styles.loud,
+				'bg-post-chore text-[#17181a] dark:text-foreground',
 				pushed && 'bg-yellow! text-on-yellow!',
 			)}
-			style={{ '--tone': thingTone(thing) } as CSSProperties}
 		>
 			<button
 				type="button"

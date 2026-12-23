@@ -130,7 +130,7 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 				/>
 			)}
 			{placeholder ? (
-				<div className="chat-paper min-h-0 flex-1">
+				<div className="min-h-0 flex-1">
 					<div
 						className={cn(
 							'absolute inset-0 flex flex-col overflow-y-auto',
@@ -147,7 +147,7 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 					scrollEdgeThreshold={120}
 					scrollPreviousItemPeek={0}
 				>
-					<MessageScroller className="chat-paper flex-1">
+					<MessageScroller className="flex-1">
 						<MessageScrollerViewport
 							ref={chat.scrollRef}
 							preserveScrollOnPrepend

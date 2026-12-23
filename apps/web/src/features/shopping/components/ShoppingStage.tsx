@@ -8,19 +8,15 @@ import type { Thing } from '@/shared/things';
 import { COUNT_ATTRIBUTE } from './fly-photo';
 import { StillLife } from './StillLife';
 import { setTable, TABLE_SEATS, thingsOf } from './seats';
-import styles from './shopping.module.css';
 import type { ShoppingItem } from './shopping-types';
 
 /** With large text the picture moves below the words. */
 const PICTURE = '-mr-2 -mb-6 ml-auto min-w-0 max-w-48 flex-1 self-end @max-[14rem]:basis-full';
 
-/** The market table: orange ground with a checked cloth, the words on the left. */
+/** Orange ground: the words on the left, the things on the right. */
 export function MarketStage({ children, picture }: { children: ReactNode; picture?: ReactNode }) {
 	return (
 		<Stage ground="orange">
-			<div aria-hidden className={styles.table}>
-				<div className={styles.cloth} />
-			</div>
 			<div className="@container relative">
 				<div className="flex min-h-26 gap-x-4 @max-[14rem]:flex-wrap">
 					{children}

@@ -1,31 +1,17 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import { FieldError } from '@/components/ui/field';
+import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
 import { AmountInput } from '@/features/expenses/components/AmountInput';
-import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { RecurringFormState } from '@/features/expenses/hooks/use-recurring-form';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import { WallLeaf } from './WallLeaf';
 
 export const AMOUNT_ID = 'recurring-amount';
 
-/**
- * Strong shade of each ground. The digits have it while they are missing; the pages below the leaf
- * and the light on the ground are mixed from it.
- */
-export const CATEGORY_INKS: Record<ExpenseCategory, string> = {
-	groceries: 'text-[#2d5015] dark:text-[#d2edbd]',
-	household: 'text-[#43347a] dark:text-[#dcd4fa]',
-	housing: 'text-[#224664] dark:text-[#c5dcf4]',
-	leisure: 'text-[#74223e] dark:text-[#f8cbd9]',
-	transport: 'text-[#6a3b0b] dark:text-[#f6d8b6]',
-	other: 'text-[#5a4800] dark:text-[#f4e4a0]',
-};
-
-/** Top of the form: what one booking costs and the day it comes next. Takes the ink around it. */
+/** Top of the form: what one booking costs and the day it comes next. */
 export function RecurringHead({
 	form,
 	disabled,
@@ -80,7 +66,7 @@ export function RecurringHead({
 						onChange={form.changeAmount}
 						currency="EUR"
 						rem={compact ? 2.875 : 4.25}
-						emptyTone="text-inherit"
+						emptyTone="text-inherit opacity-55"
 						invalid={form.amountError !== null}
 						disabled={disabled}
 						enterKeyHint={form.description.trim() ? 'done' : 'next'}
@@ -108,10 +94,13 @@ export function RecurringHead({
 			</div>
 			{/* Large text and a message need the width; the row below names the day as well. */}
 			<div className={cn('@max-[16rem]:hidden', tight && 'hidden')}>
-				<WallLeaf
-					day={form.nextDueAt ? new Date(`${form.nextDueAt}T00:00`) : null}
-					compact={compact}
-				/>
+				{form.nextDueAt && (
+					<CalendarLeaf
+						date={new Date(`${form.nextDueAt}T00:00`)}
+						width={compact ? '4rem' : '5.5rem'}
+						className="mt-1"
+					/>
+				)}
 			</div>
 		</div>
 	);

@@ -1,15 +1,15 @@
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
+import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { CalendarLeaf } from '@/features/events/components/CalendarLeaf';
 import { EVENT_GROUND } from '@/features/events/components/EntryPicture';
 import { cn } from '@/shared/lib/cn';
 import { flyPhoto } from '@/shared/lib/photo-flight';
 import { eventThing, fitThing } from '@/shared/things';
 
-/** Colours of what stands on the blue: its own ink, and light instead of grey under buttons. */
+/** Colours of what stands on the ground: its own ink, and light instead of grey under buttons. */
 const ON_GROUND =
-	'[--accent:rgb(255_255_255/0.75)] [--foreground:#0a2540] [--ring:var(--foreground)] [--secondary-foreground:var(--foreground)] [--secondary:rgb(255_255_255/0.5)] dark:[--accent:rgb(255_255_255/0.24)] dark:[--foreground:#eaf3ff] dark:[--secondary:rgb(255_255_255/0.14)]';
+	'[--accent:rgb(255_255_255/0.75)] [--foreground:#17181a] [--ring:var(--foreground)] [--secondary-foreground:var(--foreground)] [--secondary:rgb(255_255_255/0.5)] dark:[--accent:rgb(255_255_255/0.24)] dark:[--foreground:#f6f5f2] dark:[--secondary:rgb(255_255_255/0.14)]';
 
 /**
  * As large as the longest word allows, so that only a very long one is broken; `share` is the part
@@ -66,16 +66,6 @@ export function EventObject({
 	);
 }
 
-/** Light on the ground, brightest behind the thing. */
-export function GroundLight() {
-	return (
-		<span
-			aria-hidden
-			className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_85%_55%,rgb(255_255_255/0.5),transparent_62%)] dark:opacity-25"
-		/>
-	);
-}
-
 /**
  * Bar of an event sheet; stands on the ground above the stage. At a large text size its title would
  * break letter by letter, and the stage below says it anyway.
@@ -123,7 +113,6 @@ export function EventStage({
 				ON_GROUND,
 			)}
 		>
-			<GroundLight />
 			{title.trim() && (
 				<span
 					ref={pictureRef}
@@ -155,7 +144,7 @@ export const SHEET_BODY =
 	'@container relative -mt-7 flex min-w-0 grow flex-col rounded-t-4xl bg-popover px-5 pt-5 pb-4 text-popover-foreground';
 /** Scroll area of the sheet: pulled past its ends it shows the ground above and white below. */
 export const SHEET_SCROLL =
-	'flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain bg-[linear-gradient(#7cc2ff_50%,var(--popover)_50%)] dark:bg-[linear-gradient(#244a75_50%,var(--popover)_50%)]';
+	'flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain bg-[linear-gradient(var(--post-expense)_50%,var(--popover)_50%)]';
 /** Buttons of the sheet; the content fades out above them. */
 export const SHEET_FOOTER =
 	'relative bg-popover pt-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-popover before:to-transparent';

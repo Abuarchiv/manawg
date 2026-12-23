@@ -5,7 +5,7 @@ import { useEffect, useId, useRef } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import { cn } from '@/shared/lib/cn';
-import { CATEGORY_GROUNDS, CATEGORY_THINGS } from './expense-picture';
+import { CATEGORY_THINGS } from './expense-picture';
 
 /** The fallback comes first: a new expense starts on it. */
 const STRIP = [...EXPENSE_CATEGORIES].sort((a, b) => Number(b === 'other') - Number(a === 'other'));
@@ -72,7 +72,7 @@ export function CategoryStrip({
 						className={cn(
 							'relative flex size-[68px] items-center justify-center rounded-full ring-transparent ring-inset transition-[background-color,box-shadow] duration-200',
 							'group-has-checked/tile:ring-[2.5px] group-has-checked/tile:ring-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring',
-							CATEGORY_GROUNDS[code],
+							'bg-secondary',
 						)}
 					>
 						<ThingPhoto

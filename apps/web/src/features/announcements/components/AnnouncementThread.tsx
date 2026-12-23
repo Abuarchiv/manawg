@@ -220,7 +220,7 @@ function Conversation({
 				>
 					{expanded && (
 						<div className="flex flex-col gap-3">
-							<ThreadPost {...post} appointment={appointment} flies={startsEmpty} />
+							<ThreadPost {...post} appointment={appointment} />
 							{state}
 						</div>
 					)}

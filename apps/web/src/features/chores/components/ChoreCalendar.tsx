@@ -188,8 +188,8 @@ function WeekDays({
 }
 
 /**
- * The week hangs on the wall: every day holds the things that are due on it and whose turn it is. A
- * tap on a day narrows the plan to it, the leaf turns to the next week.
+ * The week: every day holds the things that are due on it and whose turn it is. A
+ * tap on a day narrows the plan to it, a swipe shows the next week.
  */
 export function ChoreCalendar({
 	weeks,
@@ -221,16 +221,9 @@ export function ChoreCalendar({
 		<section
 			aria-label={t('label')}
 			// Safari on the iPhone clips at the lower edge as well: the shadow needs its room inside.
-			className={cn('relative -mx-5 -mb-5 pt-3 pb-8', NARROW_WALL, styles.wall)}
+			className={cn('relative -mx-5 -mb-5 pb-6', NARROW_WALL, styles.wall)}
 		>
 			<div ref={blockRef} className="relative grid touch-pan-y" {...handlers}>
-				<div
-					aria-hidden
-					className={cn(
-						'col-start-1 row-start-1 rounded-[1.25rem] bg-card [--sheet-edge:#d5cca8] [--sheet:#fffdf4] dark:bg-accent dark:[--sheet-edge:#505054] dark:[--sheet:#1a1a1b]',
-						styles.block,
-					)}
-				/>
 				{weeks.map((week, index) => {
 					const front = index === 0;
 					const hidden = front === turned;
@@ -240,9 +233,9 @@ export function ChoreCalendar({
 							ref={front ? leafRef : undefined}
 							inert={hidden}
 							className={cn(
-								'col-start-1 row-start-1 min-w-0 rounded-[1.25rem] pt-3.5 pb-2',
+								'col-start-1 row-start-1 min-w-0 rounded-[1.25rem] bg-card pt-3 pb-2 dark:bg-accent',
 								NARROW_LEAF,
-								front && 'z-10 bg-card dark:bg-accent',
+								front && 'z-10',
 								front && styles.leaf,
 								front && turned && styles.turned,
 							)}
@@ -273,17 +266,6 @@ export function ChoreCalendar({
 						</div>
 					);
 				})}
-				{['left-[14%]', 'left-[84%]'].map((place) => (
-					<span
-						key={place}
-						aria-hidden
-						className={cn(
-							'absolute -top-3 z-20 h-6 w-2 -translate-x-1/2 [--hole:#4a3a10] dark:[--hole:#0b0b0b]',
-							place,
-							styles.ring,
-						)}
-					/>
-				))}
 			</div>
 		</section>
 	);

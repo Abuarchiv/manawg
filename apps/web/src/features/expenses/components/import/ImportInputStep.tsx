@@ -11,7 +11,7 @@ import { ThumbAction } from '@/components/wg/ThumbAction';
 import { cn } from '@/shared/lib/cn';
 import { type ImportSourceKind, SOURCE_KEYS } from './ImportSourcePicker';
 import { ImportStepHeading } from './ImportStepHeading';
-import { SOURCE_GROUNDS, SourcePicture } from './SourcePicture';
+import { SourcePicture } from './SourcePicture';
 import type { ImportInput } from './use-import-input';
 
 /** The native file input stays invisible; the large area is its label and until a file is there the main action. */
@@ -56,7 +56,7 @@ function FilePick({
 				htmlFor={id}
 				className={cn(
 					'flex min-h-[max(300px,40dvh)] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.875rem] px-[min(1.25rem,4vw)] py-6 text-center peer-focus-visible:ring-3 peer-focus-visible:ring-ring peer-disabled:cursor-default motion-safe:transition-transform motion-safe:active:scale-[0.98]',
-					SOURCE_GROUNDS[source],
+					'bg-secondary',
 				)}
 			>
 				<span className="relative mb-3">

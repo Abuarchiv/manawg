@@ -37,7 +37,7 @@ export function ActivityPreview() {
 						key={id}
 						className="@container flex min-w-0 items-center gap-3.5 px-5 py-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-250"
 					>
-						<RowPicture thing={thing} person={name} />
+						<RowPicture thing={thing} />
 						<span className="flex min-w-0 flex-1 flex-col">
 							<span className="text-body">
 								<b className="font-bold">{name}</b> {t(`preview.activity.${id}`)}

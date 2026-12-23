@@ -7,7 +7,7 @@ import { Drawer, DrawerContent, DrawerDescription } from '@/components/ui/drawer
 import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
-import { ThingPhoto } from '@/components/ui/thing';
+import { ThingTile } from '@/components/ui/thing';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import {
@@ -147,9 +147,9 @@ export function QuickRestockSheet({
 											<span
 												id={`quick-photo-${item.id}`}
 												aria-hidden
-												className="-ml-2 flex w-[56px] shrink-0 justify-center"
+												className="mr-1.5 flex shrink-0"
 											>
-												<ThingPhoto thing={groceryThing(item.name) ?? 'box'} box={58} />
+												<ThingTile thing={groceryThing(item.name) ?? 'box'} size={46} />
 											</span>
 											<span className="flex min-w-[min(6.5rem,50%)] flex-1 flex-col">
 												<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto">

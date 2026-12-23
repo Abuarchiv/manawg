@@ -25,7 +25,7 @@ import {
 	type ExpenseFormValidation,
 } from './ExpenseFormFields';
 import { ExpenseFormFoot } from './ExpenseFormFoot';
-import { CATEGORY_GROUNDS, expensePicture } from './expense-picture';
+import { expensePicture, MONEY_GROUND } from './expense-picture';
 import { distributeRemainderCents } from './manual-split-distribute';
 import { type SaveBlocker, saveBlocker } from './save-blocker';
 import { useExpenseFormDirty } from './use-expense-form-dirty';
@@ -211,8 +211,8 @@ function ExpenseForm({
 				<DrawerContent
 					ref={popupRef}
 					className={cn(
-						'@container bg-[radial-gradient(20rem_13rem_at_78%_11rem,rgb(255_255_255/0.6),transparent)] transition-[transform,height,opacity,filter,background-color] dark:bg-none',
-						CATEGORY_GROUNDS[category],
+						'@container transition-[transform,height,opacity,filter,background-color]',
+						MONEY_GROUND,
 					)}
 					// A new expense starts with its amount; an edit leaves the keyboard closed.
 					initialFocus={() =>

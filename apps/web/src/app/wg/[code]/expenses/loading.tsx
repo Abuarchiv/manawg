@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
+import { StageSheet } from '@/components/wg/Stage';
 import { SubNav } from '@/components/wg/SubNav';
-import { MoneyStageLoading, TornSheet } from '@/features/expenses/components/debts/MoneyStage';
+import { MoneyStageLoading } from '@/features/expenses/components/debts/MoneyStage';
 import { LedgerSkeleton } from '@/features/expenses/components/ledger/LedgerSkeleton';
 
 export default function Loading() {
@@ -8,10 +9,10 @@ export default function Loading() {
 	return (
 		<div className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col">
 			<MoneyStageLoading label={t('loading')} />
-			<TornSheet>
+			<StageSheet className="gap-4">
 				<SubNav />
 				<LedgerSkeleton />
-			</TornSheet>
+			</StageSheet>
 		</div>
 	);
 }

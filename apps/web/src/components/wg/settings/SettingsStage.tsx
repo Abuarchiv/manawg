@@ -2,32 +2,35 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { Stage } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
-import { KeyRing } from './KeyRing';
-import styles from './key-ring.module.css';
-import { BESIDE_KEYS, StageName } from './StageName';
+import { BESIDE_FACE, StageName } from './StageName';
 import { useRename } from './use-rename';
 
-/** Top of the settings: your name, the name of the flat and your role, and your key to it. */
+/** Top of the settings: your name, the name of the flat and your role, and your face. */
 export function SettingsStage() {
 	const t = useTranslations('settings');
 	const { wg, identity, isAdmin } = useWg();
 	const { renameMember, renameWg } = useRename();
 	const [editing, setEditing] = useState<'member' | 'wg' | null>(null);
-	const [typed, setTyped] = useState('');
 
 	return (
 		<Stage>
 			<div
-				className={cn('@container relative flex min-h-28 flex-col items-start pt-1', styles.names)}
+				className={
+					'@container relative flex min-h-26 flex-col items-start pt-1 *:[--face-room:100px] @max-[17rem]:*:[--face-room:0px]'
+				}
 			>
-				<KeyRing
-					name={(editing === 'member' && typed.trim()) || identity.name}
-					tucked={editing !== null}
-				/>
+				{editing === null && (
+					<MemberAvatar
+						name={identity.name}
+						size={84}
+						className="absolute top-2 right-0 @max-[17rem]:hidden"
+					/>
+				)}
 				<StageName
 					id="member-name"
 					value={identity.name}
@@ -40,7 +43,6 @@ export function SettingsStage() {
 					editing={editing === 'member'}
 					onEditing={(on) => setEditing(on ? 'member' : null)}
 					locked={editing === 'wg'}
-					onType={setTyped}
 					large
 				/>
 				{editing !== 'member' &&
@@ -57,7 +59,7 @@ export function SettingsStage() {
 							onEditing={(on) => setEditing(on ? 'wg' : null)}
 						/>
 					) : (
-						<p className={cn('flex min-h-11 items-center text-base font-medium', BESIDE_KEYS)}>
+						<p className={cn('flex min-h-11 items-center text-base font-medium', BESIDE_FACE)}>
 							{wg.name}
 						</p>
 					))}
