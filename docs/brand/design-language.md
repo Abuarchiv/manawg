@@ -7,7 +7,7 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 - One phone column on every screen size, within `--app-frame-width`. No desktop layout.
 - shadcn `base-nova` with CSS variables is the base; the primitives in `apps/web/src/components/ui/` carry the look. Reuse them before writing a new one.
 - Mona Sans for everything, from 13px details to 67px amounts; weight and size make the hierarchy, never capitals or a second typeface. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them. 
-- White paper, near-black ink and one brand color, yellow (`--yellow`, `--stage`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
+- White paper, near-black ink and one brand color, yellow (`--yellow`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
 - Lists are plain rows on the page. A card or a colored ground marks the one special thing of a page. Sections are separated by space and a 20px heading (`SectionHead`).
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
 - Radius: 12px for pictures, 16px for fields, 30px for sheets and cards, full for buttons.
@@ -17,7 +17,9 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 ## The stage
 
-Start, Chores, Shopping and Money open with a colored stage (`Stage`, `StageSheet`) that shows the one thing the page is about: the next task with a large photo, the week on a wall calendar, the first items of the list, the balance as a large amount. A white sheet slides over it while scrolling. In dark mode the stage is a dark room with warm light. Other pages stay on paper.
+Start, Chores, Shopping and Money open with a colored stage (`Stage`, `StageSheet`) that shows the one thing the page is about: the next task with a large photo, the week on a wall calendar, the first items of the list, the balance as a large amount. A white sheet slides over it while scrolling. In dark mode the stage is a dark room with light in the same hue. Other pages stay on paper.
+
+Each area has its own color, the one its posts have in the feed: Chores green (`ground="green"`), Shopping and Supplies orange (`ground="orange"`), everything else yellow. The color is set on the root through `data-ground`, so the status bar, the pull to refresh and the offline card follow. Do not add a fourth without an area for it.
 
 ## What the flat does: stories, feed and the done moment
 
@@ -26,7 +28,8 @@ The start page shows what people did, not what the app counted.
 - **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
 - **Feed**: posts, purchases, expenses and chores mix by time and change their shape by kind, so two neighbours never look the same: a paper note with tape, a receipt, things on a cloth, a quiet row.
 - **Done moment**: after the server has confirmed a chore, the stage unrolls over the page with the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
-- Every kind has its ground, in a light and a night version: chores green, expenses yellow, shopping orange, posts pink. The ground belongs to the picture, never to the page around it.
+- Every kind has its ground, in a light and a night version: chores green, expenses yellow, shopping orange, posts pink. The ground (`bg-post-*`) belongs to the picture, never to the page around it.
+- A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
 - Letters in circles are always people. A thing without a photo gets a neutral picture, never its first letter.
 
 ## The conversation
