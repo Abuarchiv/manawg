@@ -1,14 +1,6 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
-import {
-	type CSSProperties,
-	type MouseEvent,
-	type PointerEvent,
-	type ReactElement,
-	useEffect,
-	useRef,
-	useState,
-} from 'react';
+import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,13 +12,12 @@ import {
 import { CopyIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatTimeFull, relativeTimeMessage } from '@/core/utils/time';
 import { COMMENT_MAX } from '@/features/announcements/constants';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import { haptic } from '@/shared/lib/haptics';
 import type { AnnouncementComment } from './announcement-types';
 import { CommentDeleteDialog } from './CommentDeleteDialog';
 import { withLinks } from './PostText';
@@ -40,16 +31,7 @@ export function actionLabelSubject(value: string, fallback: string): string {
 		: normalized || fallback;
 }
 
-const LONG_PRESS_MS = 400;
-const MOVE_SLOP_PX = 8;
-/** Lifting the finger after holding still ends in a click. */
-const RELEASE_MS = 400;
-
-/** Bubble in the colour of the person, mixed as in the chat. */
-const PERSON_BUBBLE =
-	'bg-[color-mix(in_oklab,var(--member)_40%,#fff)] dark:bg-[color-mix(in_oklab,var(--member-ink)_60%,#2a2a28)]';
-
-/** One reply as a bubble: own ones yellow on the right, everyone else's in their colour. */
+/** One reply as in a comment list: face, name and time, the words below, the same for everybody. */
 export function CommentRow({
 	comment,
 	own,
@@ -87,16 +69,7 @@ export function CommentRow({
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const pendingRef = useRef(false);
 	const copy = useCopyText();
-	const [menuOpen, setMenuOpen] = useState(false);
-	/** Tapped: its menu button shows. */
-	const [active, setActive] = useState(false);
-	const pressRef = useRef<{ timer: number; x: number; y: number } | null>(null);
-	/** Until then a tap belongs to the hold that opened the menu. */
-	const heldUntilRef = useRef(0);
-	const isHeld = () => performance.now() < heldUntilRef.current;
-	useEffect(() => () => window.clearTimeout(pressRef.current?.timer), []);
 	const actionSubject = actionLabelSubject(comment.content, t('subject.emptyReply'));
-	const tint = memberTint(comment.authorName || '?');
 	useEffect(() => {
 		if (draft.restored && canEdit) setEditing(true);
 	}, [draft.restored, canEdit]);
@@ -146,76 +119,40 @@ export function CommentRow({
 		if (!draft.restored) draft.change(comment.content);
 		setEditing(true);
 	}
-	function release() {
-		window.clearTimeout(pressRef.current?.timer);
-		if (isHeld()) heldUntilRef.current = performance.now() + RELEASE_MS;
-	}
-	/** Holding a bubble opens its menu, as in the chat; the pointer must rest meanwhile. */
-	const press = {
-		onPointerDown(event: PointerEvent) {
-			if (event.pointerType === 'mouse' || !event.isPrimary || sending) return;
-			const timer = window.setTimeout(() => {
-				heldUntilRef.current = Number.POSITIVE_INFINITY;
-				haptic('medium');
-				setMenuOpen(true);
-			}, LONG_PRESS_MS);
-			pressRef.current = { timer, x: event.clientX, y: event.clientY };
-		},
-		onPointerMove(event: PointerEvent) {
-			const start = pressRef.current;
-			if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > MOVE_SLOP_PX)
-				window.clearTimeout(start.timer);
-		},
-		// Lifting the finger would otherwise take the focus out of the open menu.
-		onMouseDown: (event: MouseEvent) => isHeld() && event.preventDefault(),
-		onPointerUp: release,
-		onPointerCancel: release,
-	};
 	return (
 		<li
-			className={cn(
-				'group/reply flex min-w-0 flex-col gap-1',
-				own ? 'items-end' : 'items-start',
-				continues ? 'mt-1' : 'mt-4 first:mt-0',
-			)}
+			className={cn('flex min-w-0 gap-3', continues ? 'mt-1' : 'mt-4 first:mt-0')}
 			aria-busy={pending || sending}
 		>
-			<div
-				className={cn(
-					'flex max-w-full min-w-0 flex-wrap items-baseline gap-x-2 text-meta',
-					!own && 'pl-11 @max-[14rem]:pl-0',
-					continues && !sending && 'sr-only',
-				)}
-			>
-				{!own && (
+			<MemberAvatar
+				name={authorName}
+				size={32}
+				className={cn('mt-0.5 @max-[14rem]:hidden', continues && 'invisible h-0!')}
+			/>
+			<div className="min-w-0 flex-1">
+				<div
+					className={cn(
+						'flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm',
+						continues && !sending && 'sr-only',
+					)}
+				>
 					<span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{authorName}</span>
-				)}
-				{own && <span className="sr-only">{authorName}</span>}
-				{sending ? (
-					<output className="inline-flex items-center gap-1.5 text-muted-foreground">
-						<Spinner className="size-3" /> {t('comment.sending')}
-					</output>
-				) : (
-					<time
-						dateTime={comment.createdAt}
-						title={formatTimeFull(comment.createdAt, locale)}
-						className="text-muted-foreground"
-					>
-						{render(relativeTimeMessage(comment.createdAt, Date.now(), locale))}
-					</time>
-				)}
-			</div>
-			<div
-				className={cn(
-					// With large text the menu moves below the words, and they get the whole line.
-					'flex max-w-full min-w-0 items-end gap-2 @max-[14rem]:flex-wrap',
-					own && 'flex-row-reverse',
-					own && !editing && 'pl-6 @max-[14rem]:pl-0',
-					editing && 'w-full',
-				)}
-			>
+					{sending ? (
+						<output className="inline-flex items-center gap-1.5 text-muted-foreground">
+							<Spinner className="size-3" /> {t('comment.sending')}
+						</output>
+					) : (
+						<time
+							dateTime={comment.createdAt}
+							title={formatTimeFull(comment.createdAt, locale)}
+							className="text-muted-foreground"
+						>
+							{render(relativeTimeMessage(comment.createdAt, Date.now(), locale))}
+						</time>
+					)}
+				</div>
 				{editing ? (
-					<div className="flex w-full min-w-0 flex-col gap-2">
+					<div className="mt-1 flex min-w-0 flex-col gap-2">
 						<Textarea
 							ref={editorRef}
 							value={draft.draft}
@@ -259,96 +196,61 @@ export function CommentRow({
 						</div>
 					</div>
 				) : (
-					<>
-						{!own && (
-							<MemberAvatar
-								name={comment.authorName || '?'}
-								size={32}
-								className={cn('@max-[14rem]:hidden', continues && 'invisible h-0!')}
-							/>
+					<p
+						className={cn(
+							'text-body whitespace-pre-wrap [overflow-wrap:anywhere]',
+							sending && 'opacity-60',
 						)}
-						{/* biome-ignore lint/a11y/useKeyWithClickEvents: a shortcut for fingers, the button beside it does the same */}
-						<p
-							{...press}
-							onClick={() => {
-								if (!isHeld()) setActive((value) => !value);
-							}}
-							onContextMenu={(event) => {
-								event.preventDefault();
-								if (!sending) setMenuOpen(true);
-							}}
-							className={cn(
-								// No text selection or callout: holding the bubble opens its menu.
-								'min-w-0 rounded-2xl px-4 py-2.5 text-body whitespace-pre-wrap select-none [-webkit-touch-callout:none] [overflow-wrap:anywhere]',
-								own ? 'rounded-br-sm bg-yellow text-on-yellow' : cn('rounded-bl-sm', PERSON_BUBBLE),
-								sending && 'opacity-60',
-							)}
-							style={
-								{ '--member': tint.backgroundColor, '--member-ink': tint.color } as CSSProperties
-							}
-						>
-							{withLinks(comment.content)}
-						</p>
-					</>
-				)}
-				{!sending && (
-					<DropdownMenu
-						open={menuOpen}
-						onOpenChange={(open, { reason }) => {
-							// For the menu the finger that opened it lifts somewhere outside.
-							if (reason === 'outside-press' && isHeld()) return;
-							setMenuOpen(open);
-						}}
 					>
-						<DropdownMenuTrigger
-							render={<Button ref={menuButtonRef} variant="ghost" size="icon-xs" />}
-							className={cn(
-								'shrink-0 self-center text-muted-foreground transition-opacity duration-150 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:hover)]:group-hover/reply:opacity-100',
-								// On a line of its own it only takes the room while it shows.
-								!active && 'opacity-0 @max-[14rem]:not-focus-visible:not-aria-expanded:sr-only',
-								editing && 'invisible absolute',
-							)}
-							aria-label={t('comment.actionsAria', { subject: actionSubject })}
-							disabled={pending}
-						>
-							<MoreIcon aria-hidden />
-						</DropdownMenuTrigger>
-						<DropdownMenuContent
-							align="end"
-							className="w-52 max-w-[calc(100vw-0.5rem)] hyphens-auto [overflow-wrap:anywhere]"
-							// Its button hides while editing, so the closing menu hands over to the editor.
-							finalFocus={() => editorRef.current ?? true}
-						>
-							<DropdownMenuItem
-								onClick={() => void copy(comment.content)}
-								aria-label={t('card.copyAria', { subject: actionSubject })}
-							>
-								<CopyIcon aria-hidden /> {t('card.copy')}
-							</DropdownMenuItem>
-							{canEdit && (
-								<DropdownMenuItem
-									onClick={startEditing}
-									aria-label={t('comment.editAria', { subject: actionSubject })}
-								>
-									<PencilIcon aria-hidden /> {t('comment.edit')}
-								</DropdownMenuItem>
-							)}
-							{canDelete && (
-								<DropdownMenuItem
-									variant="destructive"
-									onClick={() => {
-										setError(false);
-										setConfirmOpen(true);
-									}}
-									aria-label={t('comment.removeAria', { subject: actionSubject })}
-								>
-									<TrashIcon aria-hidden /> {t('comment.remove')}
-								</DropdownMenuItem>
-							)}
-						</DropdownMenuContent>
-					</DropdownMenu>
+						{withLinks(comment.content)}
+					</p>
 				)}
 			</div>
+			{!sending && (
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						render={<Button ref={menuButtonRef} variant="ghost" size="icon-xs" />}
+						className={cn('shrink-0 text-muted-foreground', editing && 'invisible absolute')}
+						aria-label={t('comment.actionsAria', { subject: actionSubject })}
+						disabled={pending}
+					>
+						<MoreIcon aria-hidden />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent
+						align="end"
+						className="w-52 max-w-[calc(100vw-0.5rem)] hyphens-auto [overflow-wrap:anywhere]"
+						// Its button hides while editing, so the closing menu hands over to the editor.
+						finalFocus={() => editorRef.current ?? true}
+					>
+						<DropdownMenuItem
+							onClick={() => void copy(comment.content)}
+							aria-label={t('card.copyAria', { subject: actionSubject })}
+						>
+							<CopyIcon aria-hidden /> {t('card.copy')}
+						</DropdownMenuItem>
+						{canEdit && (
+							<DropdownMenuItem
+								onClick={startEditing}
+								aria-label={t('comment.editAria', { subject: actionSubject })}
+							>
+								<PencilIcon aria-hidden /> {t('comment.edit')}
+							</DropdownMenuItem>
+						)}
+						{canDelete && (
+							<DropdownMenuItem
+								variant="destructive"
+								onClick={() => {
+									setError(false);
+									setConfirmOpen(true);
+								}}
+								aria-label={t('comment.removeAria', { subject: actionSubject })}
+							>
+								<TrashIcon aria-hidden /> {t('comment.remove')}
+							</DropdownMenuItem>
+						)}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			)}
 			<CommentDeleteDialog
 				open={confirmOpen}
 				onOpenChange={(open) => {

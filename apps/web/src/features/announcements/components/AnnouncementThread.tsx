@@ -15,7 +15,9 @@ import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { SendIcon } from '@/components/ui/icons';
 import { InputGroup, InputGroupTextarea } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import type { Appointment } from '@/features/announcements/appointment';
 import { COMMENT_MAX } from '@/features/announcements/constants';
@@ -29,6 +31,8 @@ import type { useCommentDraft } from './use-comment-draft';
 
 /** Replies of one person within this time read as one turn. */
 const SAME_TURN_MS = 10 * 60 * 1000;
+/** One tap puts it into the reply, as above a comment field. */
+const EMOJIS = ['❤️', '🙌', '🔥', '👏', '😂', '😍', '😮', '😢'];
 /** Scrolled up further than this, the way back to the newest reply gets a button. */
 const AWAY_PX = 160;
 
@@ -55,7 +59,7 @@ interface ConversationProps {
 	onDeleteComment: (commentId: string) => Promise<boolean>;
 }
 
-/** The replies to one post as a small conversation: post on top, bubbles, input at the bottom. */
+/** The replies to one post as a small conversation: post on top, comments, input at the bottom. */
 export function AnnouncementThread({
 	open,
 	onOpenChange,
@@ -115,6 +119,7 @@ function Conversation({
 }: ConversationProps & { replyRef: RefObject<HTMLTextAreaElement | null> }) {
 	const t = useTranslations('pinboard');
 	const online = useOnlineStatus();
+	const { identity } = useWg();
 	const keyboardOpen = useKeyboardOpen();
 	const [pending, setPending] = useState(false);
 	const [failed, setFailed] = useState(false);
@@ -239,7 +244,7 @@ function Conversation({
 						))}
 					</ul>
 				</div>
-				<div className="relative flex shrink-0 flex-col gap-2 px-3 pb-3">
+				<div className="relative flex shrink-0 flex-col gap-2 border-t border-border px-4 pt-1.5 pb-3">
 					{away && comments.length > 0 && (
 						<Button
 							variant="secondary"
@@ -258,45 +263,70 @@ function Conversation({
 							<AlertDescription>{t('footer.replyFailed')}</AlertDescription>
 						</Alert>
 					)}
-					<InputGroup className="items-end rounded-[1.625rem] border-transparent bg-secondary has-[[data-slot=input-group-control]:focus-visible]:ring-0">
-						<InputGroupTextarea
-							ref={replyRef}
-							value={replyDraft.draft}
-							onChange={(event) => {
-								replyDraft.change(event.target.value);
-								setFailed(false);
-							}}
-							readOnly={pending}
-							aria-busy={pending}
-							aria-invalid={failed}
-							aria-describedby={failed ? errorId : undefined}
-							maxLength={COMMENT_MAX}
-							rows={1}
-							aria-label={t('footer.replyAria', { subject: actionSubject })}
-							placeholder={t(online ? 'footer.replyPlaceholder' : 'footer.replyOffline')}
-							className={cn(
-								'max-h-40 min-h-13 min-w-0 py-3.5 leading-[1.4375rem] read-only:opacity-60 @max-[14rem]:px-[16px]',
-								// The field grows with its text, but not everywhere with the longer placeholder.
-								!online && '@max-[14rem]:min-h-19',
-							)}
-						/>
-						<Button
-							className={cn(
-								'm-1.5 shrink-0 disabled:bg-transparent @max-[14rem]:size-[52px] @max-[14rem]:min-h-0 @max-[14rem]:min-w-0 @max-[14rem]:p-0',
-								// The placeholder needs its place: with large text, and to say why nothing can be sent.
-								!replyDraft.draft && (online ? '@max-[14rem]:hidden' : 'hidden'),
-							)}
-							disabled={pending || !online || !replyDraft.draft.trim()}
-							onClick={() => void submit()}
+					{online && (
+						<fieldset
+							aria-label={t('thread.emojis')}
+							className="flex justify-between @max-[14rem]:hidden"
 						>
-							{pending ? (
-								<Spinner data-icon="inline-start" aria-hidden />
-							) : (
-								<SendIcon className="hidden size-[24px] @max-[14rem]:block" aria-hidden />
-							)}
-							<span className="@max-[14rem]:sr-only">{t('footer.send')}</span>
-						</Button>
-					</InputGroup>
+							{EMOJIS.map((emoji) => (
+								<Button
+									key={emoji}
+									variant="ghost"
+									disabled={pending || replyDraft.draft.length + emoji.length > COMMENT_MAX}
+									// Keeps the focus, and with it the keyboard, in the field.
+									onMouseDown={(event) => event.preventDefault()}
+									onClick={() => {
+										replyDraft.change(replyDraft.draft + emoji);
+										setFailed(false);
+									}}
+									className="h-[40px] min-h-0 min-w-0 flex-1 p-0 text-[24px] leading-none after:hidden"
+								>
+									{emoji}
+								</Button>
+							))}
+						</fieldset>
+					)}
+					<div className="flex min-w-0 items-end gap-2.5">
+						<MemberAvatar name={identity.name} size={32} className="mb-1.5 @max-[14rem]:hidden" />
+						<InputGroup className="min-w-0 flex-1 items-end rounded-[1.375rem] bg-transparent has-[[data-slot=input-group-control]:focus-visible]:border-foreground/40 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+							<InputGroupTextarea
+								ref={replyRef}
+								value={replyDraft.draft}
+								onChange={(event) => {
+									replyDraft.change(event.target.value);
+									setFailed(false);
+								}}
+								readOnly={pending}
+								aria-busy={pending}
+								aria-invalid={failed}
+								aria-describedby={failed ? errorId : undefined}
+								maxLength={COMMENT_MAX}
+								rows={1}
+								aria-label={t('footer.replyAria', { subject: actionSubject })}
+								placeholder={t(online ? 'footer.replyPlaceholder' : 'footer.replyOffline')}
+								className={cn(
+									'max-h-40 min-h-[42px] min-w-0 py-2.5 leading-[1.375rem] read-only:opacity-60',
+									// The field grows with its text, but not everywhere with the longer placeholder.
+									!online && '@max-[14rem]:min-h-19',
+								)}
+							/>
+						</InputGroup>
+						{(replyDraft.draft.trim() || pending) && (
+							<Button
+								size="icon"
+								className="size-[44px] shrink-0 bg-yellow text-on-yellow hover:bg-yellow active:bg-yellow motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:[animation-duration:180ms]"
+								disabled={pending || !online}
+								aria-label={t('footer.send')}
+								onClick={() => void submit()}
+							>
+								{pending ? (
+									<Spinner aria-hidden />
+								) : (
+									<SendIcon className="size-[22px]" aria-hidden />
+								)}
+							</Button>
+						)}
+					</div>
 				</div>
 			</div>
 		</div>

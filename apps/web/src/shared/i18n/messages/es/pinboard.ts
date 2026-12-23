@@ -150,6 +150,7 @@ export default {
 		send: 'Enviar',
 	},
 	thread: {
+		emojis: 'Insertar un emoji',
 		title: 'Respuestas',
 		newest: 'Lo último',
 		showPost: 'Mostrar la publicación entera: {subject}',

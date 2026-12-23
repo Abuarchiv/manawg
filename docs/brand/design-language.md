@@ -40,7 +40,7 @@ Every size comes from this table. A new screen picks from it instead of adding a
 Every page of the flat is built the same way: the title, the tabs of the section directly below it, then the content, all on the plain page ground. No page has a head with a ground of its own. Heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
 
 - **One neutral ground.** Everything that needs a surface lies on `bg-secondary`: pictures in rows, tiles, cards, fields. There is no second grey and no colored card.
-- **Color is a person, and small.** A member is a face (`MemberAvatar`). Next to a thing it is a badge on the corner of the picture (`PersonThing`), so one picture says who and what; the words name the person. A chore nobody has gets no face. Only the rounds of the stories and the bubbles of the chat are filled with the color of a person.
+- **Color is a person, and small.** A member is a face (`MemberAvatar`). Next to a thing it is a badge on the corner of the picture (`PersonThing`), so one picture says who and what; the words name the person. A chore nobody has gets no face. Only the rounds of the stories are filled with the color of a person.
 - **The leading card** is one frame for the whole app (`lead-card.tsx`): neutral, the words on the left, one photo at the same place on the right, at most one button. It leads the start page, the chores, the next event, empty pages and the sheets about a thing.
 - **Nothing to do** looks the same everywhere: `QuietCard`, neutral and compact, with a photo on the right and at most one button. Suggestions to begin with follow below it.
 - **Tiles** (`ThingCard`, `ShoppingItemTile`, the supplies) stand 8px apart, with the words below or inside. People stand next to each other as faces without a tile (`PersonStrip`).
@@ -60,11 +60,12 @@ The start page shows what people did, not what the app counted.
 - **Done moment**: after the server has confirmed a chore, the card turns yellow and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
 - Every story has the same composition: what happened, its name in large type and one large photo on the color of the member; posts are neutral.
 - A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
+- The replies to a post are a comment list, not a second chat: face, name and time in one line, the words below, the same for everybody. Above the field a row of emojis goes into the text with one tap.
 - Letters in circles are always people. A thing without a photo gets a neutral picture; only in the shopping grid it shows its first letter, in a square tile.
 
 ## The conversation
 
-The chat has the whole screen: no tab bar, a plain ground, one color per member. Messages of one person in a row share one name and one tail. Chores and expenses appear in it as small cards with their thing.
+The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and yellow ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. Messages of one person in a row share one name and one tail. Chores and expenses appear in it as small cards with their thing.
 
 ## Photos of things
 
@@ -79,7 +80,7 @@ Everyday things are shown as cut-out photos instead of icons: `choreThing`, `gro
 
 ## Navigation
 
-`AppBottomNav` is a floating capsule with five sections: Start, Chores, Shopping, Money, Flat. The capsule and the round header buttons are the only translucent surfaces; reduced transparency and forced colors make them solid. `SubNav` switches between the pages of a section: plain words, the current one on a grey pill. The header shows the title, the chat and the own avatar; pages below a section show a back button.
+`AppBottomNav` is a floating capsule with five sections: Start, Chores, Shopping, Money, Flat. The capsule, the round header buttons and what floats over the chat are the only translucent surfaces; reduced transparency and forced colors make them solid. `SubNav` switches between the pages of a section: plain words, the current one on a grey pill. The header shows the title, the chat and the own avatar; pages below a section show a back button.
 
 Safari on iOS 27 tints its bars with the background color of a fixed element at the edge of the page that is at least 6px high. `StageEdge` and the strip below the tab capsule exist for that; keep the top 6px free of content.
 

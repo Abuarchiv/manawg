@@ -280,8 +280,8 @@ textarea,
    underneath and tints it; a light rim on top and a hairline keep the edge readable on white. */
 .glass {
 	background: var(--glass);
-	backdrop-filter: blur(22px) saturate(1.8);
-	-webkit-backdrop-filter: blur(22px) saturate(1.8);
+	/* Without the prefix: the build adds it, and drops this line when both are written. */
+	backdrop-filter: blur(20px) saturate(1.8);
 	box-shadow:
 		inset 0 0 0 0.5px var(--glass-edge),
 		inset 0 1px 0 var(--glass-rim),
@@ -291,7 +291,6 @@ textarea,
 	.glass {
 		background: var(--background);
 		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
 		box-shadow: inset 0 0 0 1px var(--input);
 	}
 }
@@ -775,7 +774,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--lemon: #fcf2cd;
 		--leaf: #e6f3dc;
 
-		--glass: rgb(255 255 255 / 0.84);
+		--glass: rgb(255 255 255 / 0.7);
 		--glass-edge: rgb(23 24 26 / 0.12);
 		--glass-rim: rgb(255 255 255 / 0.9);
 		--glass-active: rgb(23 24 26 / 0.09);
@@ -819,7 +818,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--rose: #4e2f2f;
 		--lemon: #4a4120;
 		--leaf: #2e4424;
-		--glass: rgb(38 38 41 / 0.84);
+		--glass: rgb(46 46 49 / 0.68);
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);
 		--glass-active: rgb(255 255 255 / 0.16);

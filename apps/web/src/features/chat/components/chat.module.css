@@ -11,13 +11,11 @@
 .wall {
 	position: relative;
 	isolation: isolate;
-	background:
-		radial-gradient(120% 60% at 100% 100%, #ffe79a 0%, transparent 100%), var(--ground);
+	background: radial-gradient(120% 60% at 100% 100%, #ffe79a 0%, transparent 100%), var(--ground);
 }
 /* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
 :global(.dark) .wall {
-	background:
-		radial-gradient(120% 60% at 100% 100%, #3a3010 0%, transparent 100%), var(--ground);
+	background: radial-gradient(120% 60% at 100% 100%, #3a3010 0%, transparent 100%), var(--ground);
 }
 /* The bubbles of the others are plain; the name carries the colour of the person. */
 .person {

@@ -149,6 +149,7 @@ export default {
 		send: 'Send',
 	},
 	thread: {
+		emojis: 'Insert an emoji',
 		title: 'Replies',
 		newest: 'Newest',
 		showPost: 'Show whole post: {subject}',
