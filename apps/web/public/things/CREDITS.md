@@ -9,7 +9,6 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `backpack.webp`      | K8                                     | https://unsplash.com/photos/white-and-black-leather-handbag-VDow9qDDMKc                                       |
 | `bananas.webp`       | Nao Xotl                               | https://unsplash.com/photos/yellow-banana-on-white-table-HzFSL3LljOU                                          |
 | `basil.webp`         | Suri Huang                             | https://unsplash.com/photos/green-plant-on-white-ceramic-pot-jJnPXpLqjZU                                      |
-| `basin.webp`         | Harry Obahor                           | https://unsplash.com/photos/two-buckets-and-ladles-on-a-rack-zdcFyXGu6Jk                                      |
 | `battery.webp`       | Mika Baumeister                        | https://unsplash.com/photos/blue-and-black-can-on-black-surface-vorH-CF_SZI                                   |
 | `beer.webp`          | Soulride Photography                   | https://unsplash.com/photos/three-colorful-craft-beer-bottles-on-white-background-RCyi0f1oE34                 |
 | `bike.webp`          | Waldemar Brandt                        | https://unsplash.com/photos/blue-and-black-mountain-bike-8VNFN2TTq2A                                          |
@@ -41,7 +40,6 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `christmastree.webp` | William Warby                          | https://unsplash.com/photos/a-small-christmas-tree-with-presents-under-it-B7zVHTCTtQM                         |
 | `cinnamon.webp`      | Tijana Drndarski                       | https://unsplash.com/photos/brown-wooden-stick-with-white-background-HJfUAiy488A                              |
 | `cloth.webp`         | GoGoNano                               | https://unsplash.com/photos/gray-microfiber-cloth-resting-on-a-red-car-bDBiGYkr3h8                            |
-| `clothes.webp`       | Towfiqu barbhuiya                      | https://unsplash.com/photos/pink-blue-and-white-textiles-998DibZwpIc                                          |
 | `cocktail.webp`      | Katrin Hauf                            | https://unsplash.com/photos/juice-with-sliced-lemon-on-top-ZM5vr_JISEc                                        |
 | `coffee.webp`        | With Mahdy                             | https://unsplash.com/photos/a-brown-paper-bag-sitting-on-top-of-a-white-table-wizWrRZJXSg                     |
 | `coffeecup.webp`     | Mockup Graphics                        | https://unsplash.com/photos/white-ceramic-mug-with-brown-liquid-gkzFuyAeXeY                                   |
@@ -79,7 +77,6 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `greenbin.webp`      | Pawel Czerwinski                       | https://unsplash.com/photos/four-assorted-color-trash-bins-beside-gray-wall-RkIsyD_AVvc                       |
 | `gummybears.webp`    | Jonathan J. Castellon                  | https://unsplash.com/photos/assorted-color-bear-candies-hQjeosfxPOo                                           |
 | `ham.webp`           | Wesual Click                           | https://unsplash.com/photos/raw-meat-on-white-ceramic-plate-8mseNT6IKNY                                       |
-| `hand-thumb.webp`    | Annie Spratt                           | https://unsplash.com/photos/person-doing-thumbs-up-sign-XzO7hj2M-xI                                           |
 | `honey.webp`         | personalgraphic.com                    | https://unsplash.com/photos/a-jar-of-peanut-butter-with-a-white-label-RUqCyjDQZ-A                             |
 | `hummus.webp`        | Sandie Clarke                          | https://unsplash.com/photos/a-bowl-of-hummus-next-to-some-garlic--ulJ5sF0NPg                                  |
 | `icecream.webp`      | Courtney Cook                          | https://unsplash.com/photos/ice-cream-cone-with-colorful-sprinkles-xtVjWVCiE-U                                |
