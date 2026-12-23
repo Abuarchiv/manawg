@@ -56,7 +56,7 @@ export function RecurringRow({
 			leaves: true,
 		};
 	return (
-		<li>
+		<li className="@container">
 			<SwipeRow
 				right={paused && toggle ? toggle : undefined}
 				left={!paused && toggle ? toggle : undefined}
@@ -64,11 +64,12 @@ export function RecurringRow({
 				<button
 					type="button"
 					onClick={() => onOpen(recurringExpense)}
-					className="flex min-h-19 w-full min-w-0 items-center gap-3 rounded-xl px-5 py-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+					className="flex min-h-19 w-full min-w-0 items-center gap-3 @max-[11rem]:flex-wrap rounded-xl px-5 py-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				>
 					<BookingLeaf iso={booked ? nextDueAt : null} withYear={intervalMonths >= 12} />
-					<span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-						<span className="flex min-w-[min(100%,5.5rem)] flex-1 flex-col gap-1">
+					{/* Large text on a small phone: the words get the full width below the day. */}
+					<span className="flex min-w-0 flex-1 @max-[11rem]:basis-full flex-wrap items-center justify-between gap-x-3">
+						<span className="flex min-w-[min(100%,4.5rem)] flex-1 flex-col gap-1">
 							<span className="flex min-w-0 items-baseline gap-1.5">
 								{tone && (
 									<span

@@ -7,6 +7,9 @@ import { Stage } from '@/components/wg/Stage';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
+import { fitThing } from '@/shared/things';
+
+const PHOTO_BOX = 168;
 
 interface MonthlyCosts {
 	totalCents: number;
@@ -23,26 +26,29 @@ interface RecurringStageProps {
 }
 
 /**
- * Top of the fixed costs page: what they cost per month and what is booked next. As high as the
- * stage of the money page, so the tabs below stay in place when switching between the two.
+ * Top of the fixed costs page: what they cost per month and what is booked next. Low, so that the
+ * last line below the usual handful of entries is not under the tab bar.
  */
 export function RecurringStage({ monthly, next, loading, failed }: RecurringStageProps) {
 	const t = useTranslations('expenses-recurring.page');
+	const thing = next && expensePicture(next.description, next.category);
+	const photo = thing && fitThing(thing, PHOTO_BOX);
 	const amounts = monthly.size === 0 ? [['EUR', { totalCents: 0 }] as const] : [...monthly];
 	return (
-		<Stage className="min-h-28 pt-3">
-			{next && (
+		<Stage className="-mb-5 min-h-25">
+			{thing && photo && (
 				// Another entry comes next: its photo pushes in from the side.
 				<span
 					key={next.id}
 					aria-hidden
-					className="absolute -right-16 -bottom-11 duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16"
+					className="absolute duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16"
+					style={{
+						// Room for the amount: a wide thing runs out on the right. A tall one begins below the header.
+						right: Math.min(8, 116 - photo.width),
+						bottom: Math.min(-24, 96 - photo.height),
+					}}
 				>
-					<ThingPhoto
-						thing={expensePicture(next.description, next.category)}
-						box={184}
-						className="thing-shadow"
-					/>
+					<ThingPhoto thing={thing} box={PHOTO_BOX} className="thing-shadow" />
 				</span>
 			)}
 			<p className="relative text-lg font-semibold">{t('perMonth')}</p>

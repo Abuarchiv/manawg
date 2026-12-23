@@ -1,9 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { FieldError } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { ThingPhoto } from '@/components/ui/thing';
-import { formatEuroInput, parseEuroAmount } from '@/core/utils/amount';
 import { formatEuroCents } from '@/core/utils/money';
+import { AmountInput } from '@/features/expenses/components/AmountInput';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
@@ -45,21 +44,9 @@ export function AmountField({
 	const locale = useLocale();
 	const t = useTranslations('expenses-form.fields');
 	const mine = splits?.find((split) => split.debtorMemberId === identityMemberId);
-	const shown = value || t('amountPlaceholder');
-	const suffix = currency === 'EUR' ? '€' : currency;
-	// English writes the sign before the number.
-	const signFirst = !/^\d/.test(formatEuroCents(0, currency, { locale }));
-	const length = shown.length + suffix.length;
-	// Shrinks with the number of characters, so long amounts and large text stay on one line.
-	const fontSize = `min(${compact ? 4.25 : 5.2}rem, ${(100 / (length * 0.62)).toFixed(2)}cqi)`;
+	const length = Math.max(4, value.length) + (currency === 'EUR' ? 1 : currency.length);
 	// A long amount takes its room from the picture first.
 	const box = Math.max(120, 216 - Math.max(0, length - 6) * 32) * (compact ? 0.76 : 1);
-	/** "24" becomes "24,00" once the field is left, like the amounts below it. */
-	function complete() {
-		const euros = parseEuroAmount(value, locale);
-		const formatted = euros === null ? value : formatEuroInput(euros, locale);
-		if (formatted !== value) onChange(formatted);
-	}
 	return (
 		<div
 			className={cn(
@@ -77,54 +64,18 @@ export function AmountField({
 			/>
 			{/* Keeps its height while a longer amount gets smaller type. */}
 			<div className={cn('flex items-center', compact ? 'min-h-16' : 'min-h-27')}>
-				<label
-					htmlFor={id}
-					className={cn(
-						'relative -ml-[0.05em] flex cursor-text items-baseline gap-[0.1em] leading-[1.15] font-extrabold tracking-[-0.045em]',
-						error && 'text-destructive-text',
-					)}
-					style={{ fontSize }}
-				>
-					{/* An input does not grow with its text, so invisible text sets the width. */}
-					<span className="relative">
-						<span aria-hidden className="invisible px-[0.04em] whitespace-pre">
-							{shown}
-						</span>
-						<Input
-							id={id}
-							type="text"
-							inputMode="decimal"
-							autoComplete="off"
-							value={value}
-							onChange={(event) => onChange(event.target.value)}
-							onBlur={complete}
-							placeholder={t('amountPlaceholder')}
-							disabled={disabled}
-							enterKeyHint={enterKeyHint}
-							onKeyDown={(event) => {
-								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-								event.preventDefault();
-								complete();
-								onEnter();
-							}}
-							aria-label={t('amount')}
-							aria-invalid={error ? true : undefined}
-							aria-describedby={error ? `${id}-error` : undefined}
-							style={{ fontSize }}
-							className="absolute inset-0 h-full rounded-none border-0 bg-transparent p-0 text-center leading-[inherit] font-[inherit] tracking-[inherit] placeholder:text-foreground/70 focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0 aria-invalid:placeholder:text-destructive-text"
-						/>
-					</span>
-					<span
-						aria-hidden
-						className={cn(
-							'text-[0.72em] font-bold',
-							signFirst && 'order-first -mr-[0.12em]',
-							!value && !error && 'text-foreground/70',
-						)}
-					>
-						{suffix}
-					</span>
-				</label>
+				<AmountInput
+					id={id}
+					label={t('amount')}
+					value={value}
+					onChange={onChange}
+					currency={currency}
+					rem={compact ? 4.25 : 5.2}
+					invalid={Boolean(error)}
+					disabled={disabled}
+					enterKeyHint={enterKeyHint}
+					onEnter={onEnter}
+				/>
 			</div>
 			{error ? (
 				<FieldError

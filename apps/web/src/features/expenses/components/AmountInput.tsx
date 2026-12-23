@@ -1,0 +1,106 @@
+import { useLocale } from 'next-intl';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { formatEuroInput, parseEuroAmount } from '@/core/utils/amount';
+import { formatEuroCents } from '@/core/utils/money';
+import { numberFormat } from '@/shared/i18n/intl';
+import { cn } from '@/shared/lib/cn';
+
+interface AmountInputProps {
+	id: string;
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+	currency: string;
+	/** Largest type size; longer amounts and large text shrink to the size container around it. */
+	rem: number;
+	/** Colour of the digits while nothing is entered. */
+	emptyTone?: string;
+	/** The message is next to it, with the id `${id}-error`. */
+	invalid: boolean;
+	disabled: boolean;
+	enterKeyHint: 'next' | 'done';
+	/** Instead of what the key does by itself. */
+	onEnter?: () => void;
+}
+
+/** The amount as the largest thing in a form. The field grows with what is typed. */
+export function AmountInput({
+	id,
+	label,
+	value,
+	onChange,
+	currency,
+	rem,
+	emptyTone = 'text-foreground/70',
+	invalid,
+	disabled,
+	enterKeyHint,
+	onEnter,
+}: AmountInputProps) {
+	const locale = useLocale();
+	const [typing, setTyping] = useState(false);
+	const euros = parseEuroAmount(value, locale);
+	// "1450" reads "1.450,00" once the field is left. Not while typing: a group of thousands that
+	// lacks one digit is not an amount.
+	const text =
+		typing || euros === null
+			? value
+			: numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(euros);
+	const placeholder = formatEuroInput(0, locale);
+	const shown = text || placeholder;
+	const sign = currency === 'EUR' ? '€' : currency;
+	// English writes the sign before the number.
+	const signFirst = !/^\d/.test(formatEuroCents(0, currency, { locale }));
+	const fontSize = `min(${rem}rem, ${(100 / ((shown.length + sign.length) * 0.565)).toFixed(2)}cqi)`;
+	return (
+		<label
+			htmlFor={id}
+			className={cn(
+				'relative -ml-[0.05em] flex w-fit cursor-text items-baseline gap-[0.1em] leading-[1.15] font-extrabold tracking-[-0.045em]',
+				invalid ? 'text-destructive-text' : value ? 'text-foreground' : emptyTone,
+			)}
+			style={{ fontSize }}
+		>
+			{/* An input does not grow with its text, so invisible text sets the width. */}
+			<span className="relative">
+				<span aria-hidden className="invisible px-[0.04em] whitespace-pre">
+					{shown}
+				</span>
+				<Input
+					id={id}
+					type="text"
+					inputMode="decimal"
+					autoComplete="off"
+					value={text}
+					onChange={(event) => onChange(event.target.value)}
+					onFocus={(event) => {
+						// At once: with the next render, the text the browser just selected would be replaced.
+						event.currentTarget.value = value;
+						setTyping(true);
+					}}
+					onBlur={() => setTyping(false)}
+					placeholder={placeholder}
+					disabled={disabled}
+					enterKeyHint={enterKeyHint}
+					onKeyDown={(event) => {
+						if (!onEnter || event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+						event.preventDefault();
+						onEnter();
+					}}
+					aria-label={label}
+					aria-invalid={invalid ? true : undefined}
+					aria-describedby={invalid ? `${id}-error` : undefined}
+					style={{ fontSize }}
+					className="absolute inset-0 h-full rounded-xl border-0 bg-transparent p-0 text-center leading-[inherit] font-[inherit] tracking-[inherit] outline-offset-0! placeholder:text-inherit focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0"
+				/>
+			</span>
+			<span
+				aria-hidden
+				className={cn('text-[0.66em] font-bold', signFirst && 'order-first -mr-[0.12em]')}
+			>
+				{sign}
+			</span>
+		</label>
+	);
+}

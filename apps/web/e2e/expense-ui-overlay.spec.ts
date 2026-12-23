@@ -566,7 +566,7 @@ test.describe('date integrity ui', () => {
 				await expect(page.getByText(finalDay.title, { exact: true })).toBeVisible();
 				await page.getByRole('button', { name: 'Monat', exact: true }).click();
 				const loaded = page.waitForResponse((response) => response.url().includes('/events?'));
-				await page.getByRole('button', { name: 'Nächster Monat', exact: true }).click();
+				await page.getByRole('button', { name: /^Nächster Monat, / }).click();
 				await loaded;
 				await page.getByRole('button', { name: 'Agenda', exact: true }).click();
 				await page.getByRole('button', { name: 'Heute', exact: true }).click();

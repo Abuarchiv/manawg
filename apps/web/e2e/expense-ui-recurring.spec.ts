@@ -138,8 +138,9 @@ test.describe('subscription error notice', () => {
 		await dismissOnboarding(page);
 
 		await page.getByRole('button', { name: /^Details öffnen: Netflix/ }).click();
-		await page.getByRole('button', { name: 'Netflix löschen' }).click();
-		await page.getByRole('button', { name: 'Löschen' }).last().click();
+		await page.getByRole('button', { name: 'Weitere Aktionen: Netflix' }).click();
+		await page.getByRole('menuitem', { name: 'Löschen' }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
 		await expect(page.getByText('Netflix konnte nicht gelöscht werden').first()).toBeVisible();
 
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
@@ -189,7 +190,7 @@ test.describe('subscription error notice', () => {
 		const dialog = page.getByRole('dialog', { name: 'Neue Fixkosten' });
 		await dialog.locator('#recurring-description').fill('Miete');
 		await dialog.locator('#recurring-amount').fill('500');
-		const backBookingNotice = dialog.getByText('Liegt in der Vergangenheit', { exact: false });
+		const backBookingNotice = dialog.getByText('Der Tag ist schon vorbei', { exact: false });
 		const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
 		await dialog.locator('#recurring-next-due').fill(monthAgo);
 		await expect(backBookingNotice).toBeVisible();

@@ -61,10 +61,12 @@ export default function RecurringPage() {
 	const deletedRef = useRef(false);
 	const [openId, setOpenId] = useState<string | null>(null);
 	const opened = recurringExpenses.find((item) => item.id === openId);
-	// Keeps the last entry in the sheet until its closing animation is over.
+	// The sheet shows what the server has: the list is ahead of it while a change is being saved. It
+	// also keeps the entry until its closing animation is over.
 	const lastOpenedRef = useRef<RecurringExpense | undefined>(undefined);
-	if (opened) lastOpenedRef.current = opened;
-	const shown = opened ?? lastOpenedRef.current;
+	const saving = submitting || pendingId === openId;
+	if (opened && (!saving || lastOpenedRef.current?.id !== openId)) lastOpenedRef.current = opened;
+	const shown = lastOpenedRef.current;
 
 	const openDetails = (item: RecurringExpense) => {
 		setNotice(null);

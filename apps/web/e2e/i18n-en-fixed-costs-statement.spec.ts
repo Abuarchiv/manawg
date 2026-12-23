@@ -98,7 +98,7 @@ test.describe('English fixed costs and statement', () => {
 				await firstRow.click();
 				await expect(page.getByText('Payments', { exact: true })).toBeVisible();
 				await expect(page.getByText('Every month', { exact: true })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Pause: Music plan' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'More actions: Music plan' })).toBeVisible();
 
 				await expectNoGermanPageChrome(page);
 				await expectNoSidewaysScroll(page);
@@ -231,13 +231,16 @@ test.describe('English fixed costs and statement', () => {
 		await navigateToFeature(page, `${BASE}/recurring`);
 
 		await page.getByRole('button', { name: /Open details:/ }).click();
-		await page.getByRole('button', { name: 'Delete Music plan' }).click();
+		const more = page.getByRole('button', { name: 'More actions: Music plan' });
+		await more.click();
+		await page.getByRole('menuitem', { name: 'Delete' }).click();
 		const deleteDialog = page.getByRole('alertdialog');
 		await expect(deleteDialog.getByText('Delete fixed cost?')).toBeVisible();
 		await expect(deleteDialog.getByText(/Expenses already recorded stay\./)).toBeVisible();
 		await deleteDialog.getByRole('button', { name: 'Cancel' }).click();
 
-		await page.getByRole('button', { name: 'Pause: Music plan' }).click();
+		await more.click();
+		await page.getByRole('menuitem', { name: 'Pause' }).click();
 		await expect(
 			page
 				.getByText(
@@ -253,7 +256,7 @@ test.describe('English fixed costs and statement', () => {
 		await dialog.getByLabel('Amount').fill('30');
 		await dialog.getByRole('button', { name: 'Change the split' }).click();
 		await dialog.getByText('Manually', { exact: true }).click();
-		await expect(dialog.getByText(/Allocated €0\.00 of €30\.00/)).toBeVisible();
+		await expect(dialog.getByText(/Allocated €30\.00 of €30\.00, matches/)).toBeVisible();
 		await dialog.getByLabel('Description').fill('Rent');
 		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(page.getByRole('alertdialog').getByText('Discard changes?')).toBeVisible();

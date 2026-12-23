@@ -1,8 +1,8 @@
 'use client';
 
-import { ChevronDown, PieChart } from 'lucide-react';
+import { PieChart } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Checkbox } from '@/components/animate-ui/components/base/checkbox';
 import { Field, FieldDescription, FieldError, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -20,6 +20,12 @@ import { cn } from '@/shared/lib/cn';
 
 const AVATARS_SHOWN = 5;
 const ERROR_ID = 'recurring-splits-error';
+
+/** The people appear below the fold: a tap on the row or on a mode shows them. */
+function bringIntoView(people: HTMLElement | null): void {
+	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	people?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
 
 interface RecurringSplitFieldsProps {
 	split: RecurringFormState['split'];
@@ -45,10 +51,23 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 		identity.memberId,
 	);
 	const euro = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
+	const rootRef = useRef<HTMLFieldSetElement>(null);
 
+	// A split that does not add up opens the row and leads to its first field, once per try to save.
+	const ledTo = useRef<typeof split.error>(null);
 	useEffect(() => {
-		if (split.error) setOpen(true);
-	}, [split.error]);
+		if (!split.error || ledTo.current === split.error) return;
+		if (!open) {
+			setOpen(true);
+			return;
+		}
+		ledTo.current = split.error;
+		const root = rootRef.current;
+		const field =
+			root?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? root?.querySelector('input');
+		field?.focus({ preventScroll: true });
+		bringIntoView(root?.querySelector('fieldset') ?? null);
+	}, [split.error, open]);
 
 	const chosen = new Set(participantIds ?? candidates.map((member) => member.id));
 	const takesPart = (id: string) => (mode === 'equal' ? chosen.has(id) : Boolean(manual[id]));
@@ -60,6 +79,9 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 		else next.delete(memberId);
 		split.changeParticipants(next.size === candidates.length ? null : [...next]);
 	}
+
+	const unreadable = (id: string) =>
+		mode === 'shares' ? isUnreadableWeight(manual[id]) : isUnreadableShare(manual[id], locale);
 
 	let hint = mode === 'shares' ? t('weightHint') : '';
 	if (mode === 'manual') {
@@ -78,9 +100,13 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 						amount: euro(Math.abs(amountCents - sumCents)),
 					});
 	}
+	// The sum already says what is wrong, unless an amount cannot be read.
+	const sumTells = mode === 'manual' && !candidates.some((member) => unreadable(member.id));
+	const problem = split.error && (sumTells ? hint : message(split.error));
 
 	return (
 		<FieldSet
+			ref={rootRef}
 			disabled={disabled}
 			className="gap-0"
 			data-invalid={Boolean(split.error)}
@@ -88,7 +114,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 		>
 			<legend className="sr-only">{t('legend')}</legend>
 			<DetailRow icon={PieChart} label={t('legend')} className={ROW_FOCUS}>
-				<span aria-hidden className="flex pl-2">
+				<span aria-hidden className="flex pl-2 @max-[16rem]:hidden">
 					{taking.slice(0, AVATARS_SHOWN).map((member) => (
 						<span key={member.id} className="-ml-2 rounded-full bg-popover p-0.5">
 							<MemberAvatar name={member.name} size={26} />
@@ -101,16 +127,8 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 					aria-expanded={open}
 					aria-label={t('open')}
 					onClick={() => setOpen((current) => !current)}
-					className="flex items-center outline-none after:absolute after:inset-0 after:content-['']"
-				>
-					<ChevronDown
-						aria-hidden
-						className={cn(
-							'size-4.5 text-muted-foreground motion-safe:transition-transform',
-							open && 'rotate-180',
-						)}
-					/>
-				</button>
+					className="absolute inset-0 outline-none"
+				/>
 			</DetailRow>
 			{open && (
 				<div className="flex flex-col gap-2 pt-4">
@@ -131,23 +149,23 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 							</ToggleGroupItem>
 						))}
 					</ToggleGroup>
-					{hint && <FieldDescription className="pt-1">{hint}</FieldDescription>}
-					{split.error && (
-						<FieldError id={ERROR_ID} className="scroll-mt-4 scroll-mb-32">
-							{message(split.error)}
-						</FieldError>
-					)}
-					<fieldset aria-label={tForm('participantsAria')} className="flex min-w-0 flex-col">
+					{hint && hint !== problem && <FieldDescription className="pt-1">{hint}</FieldDescription>}
+					<FieldError id={ERROR_ID} className="pt-1">
+						{problem}
+					</FieldError>
+					<fieldset
+						// New for every mode, so each of them brings its fields into view.
+						key={mode}
+						ref={bringIntoView}
+						aria-label={tForm('participantsAria')}
+						className="flex min-w-0 flex-col"
+					>
 						{candidates.map((member, index) => {
 							const self = member.id === identity.memberId ? 'yes' : 'no';
 							const cents = split.preview?.find(
 								(share) => share.debtorMemberId === member.id,
 							)?.amountCents;
-							const invalid =
-								Boolean(split.error) &&
-								(mode === 'shares'
-									? isUnreadableWeight(manual[member.id])
-									: isUnreadableShare(manual[member.id], locale));
+							const invalid = Boolean(split.error) && unreadable(member.id);
 							const fieldId = `recurring-${
 								mode === 'equal' ? 'participant' : mode === 'shares' ? 'weight' : 'share'
 							}-${member.id}`;
@@ -179,7 +197,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 											disabled={disabled || (chosen.has(member.id) && chosen.size === 1)}
 										/>
 									) : (
-										<span className="relative">
+										<span className="relative max-w-full">
 											<Input
 												id={fieldId}
 												type="text"
@@ -198,7 +216,9 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 												aria-describedby={invalid ? ERROR_ID : undefined}
 												className={cn(
 													'h-11 border-transparent bg-secondary font-semibold',
-													mode === 'shares' ? 'w-14 px-2 text-center' : 'w-32 pr-8 text-right',
+													mode === 'shares'
+														? 'w-14 px-2 text-center'
+														: 'w-32 max-w-full pr-8 text-right',
 												)}
 											/>
 											{mode === 'manual' && (

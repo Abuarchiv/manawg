@@ -193,8 +193,8 @@ html:has([data-install-prompt]) {
 }
 
 /* 1d. Toasts sit above modal dialogs and sheets. There they move to the top, so
-      they neither hide the dialog's footer buttons nor end up behind the overlay. Close
-      to the edge, most sheets begin below them. */
+      they neither hide the dialog's footer buttons nor end up behind the overlay. The
+      distance leaves the close button in the bar of a full-height sheet free. */
 body:has(
 		[data-slot="dialog-content"],
 		[data-slot="alert-dialog-content"],
@@ -202,7 +202,7 @@ body:has(
 	)
 	[data-toast-stack] {
 	z-index: 60;
-	top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+	top: calc(env(safe-area-inset-top, 0px) + 5rem);
 	bottom: auto;
 }
 

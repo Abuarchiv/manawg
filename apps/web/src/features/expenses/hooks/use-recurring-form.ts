@@ -11,6 +11,7 @@ import {
 } from '@/features/expenses/expense-constants';
 import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
 import {
+	buildSplitsFromForm,
 	defaultShareWeights,
 	payerOptions,
 	splitCandidates as splitCandidatesFor,
@@ -124,22 +125,47 @@ export function useRecurringForm({
 	const formError = error === NO_MEMBERS_ERROR ? error : null;
 
 	const splitCandidates = splitCandidatesFor(members, splitMode, manualSplits);
-	const splits = buildRecurringSplits({
-		amountCents,
-		splitMode,
-		activeMembers,
-		splitCandidates,
-		manualSplits,
-		participantIds,
-		locale,
-	});
+	// An equal split that did not change keeps its leftover cent with the same resident: the form
+	// shows the saved share, and editing the description moves no money.
+	const equal =
+		splitMode === 'equal' && amountCents !== null
+			? buildSplitsFromForm({
+					splitMode,
+					members,
+					manualSplits,
+					amountCents,
+					rotationOffset: 0,
+					participantIds,
+					previousSplits: initial?.splits,
+				})
+			: null;
+	const splits = equal?.ok
+		? equal.splits
+		: buildRecurringSplits({
+				amountCents,
+				splitMode,
+				activeMembers,
+				splitCandidates,
+				manualSplits,
+				participantIds,
+				locale,
+			});
 
 	function changeSplitMode(next: SplitMode): void {
-		// The per-member inputs hold weights in one mode and euro amounts in the other.
-		if (next === 'shares' && splitMode !== 'shares') {
-			setManualSplits(defaultShareWeights(activeMembers, participantIds));
-		} else if (next !== 'shares' && splitMode === 'shares') {
-			setManualSplits({});
+		// The inputs hold weights in one mode and euro amounts in the other. The amounts start with
+		// what everyone carries right now, so the split adds up from the first moment.
+		if (next === 'shares') setManualSplits(defaultShareWeights(activeMembers, participantIds));
+		else if (next === 'manual') {
+			setManualSplits(
+				typeof splits === 'string'
+					? {}
+					: Object.fromEntries(
+							splits.map((split) => [
+								split.debtorMemberId,
+								formatCentsInput(split.amountCents, locale),
+							]),
+						),
+			);
 		}
 		setSplitMode(next);
 		setSplitError(null);
@@ -176,13 +202,8 @@ export function useRecurringForm({
 		if (typeof splits === 'string') {
 			if (splits === 'amount_invalid') setError(recurringAmountError(null, ''));
 			else if (splits === 'no_members') setError(NO_MEMBERS_ERROR);
-			else {
-				setSplitError(recurringSplitError(splits));
-				// The message sits below the fields, often outside the visible area.
-				requestAnimationFrame(() =>
-					document.getElementById('recurring-splits-error')?.scrollIntoView({ block: 'nearest' }),
-				);
-			}
+			// A new object every time: a second try with the same mistake leads to its field again.
+			else setSplitError({ ...recurringSplitError(splits) });
 			return;
 		}
 		onSubmit({

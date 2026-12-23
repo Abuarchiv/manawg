@@ -103,7 +103,7 @@ export function PayButton({
 				// A pill at 64 px. Very large text makes it taller, and full rounding would cut the words off.
 				'group/pay @container min-h-16 w-full touch-none overflow-hidden rounded-[33px] p-2 text-base leading-tight aria-disabled:pointer-events-none max-[350px]:text-[0.875rem] max-[350px]:tracking-tight',
 				state === 'checking' && 'bg-muted text-muted-foreground dark:bg-accent',
-				// A finger that drags is no longer pressing.
+				// A finger that drags does not press.
 				'data-dragging:scale-100! data-dragging:bg-primary!',
 				state === 'saving' ? '[--way:0.7]' : '[--way:0]',
 				// Yellow itself once it is covered, so no dark line is left at the edge.

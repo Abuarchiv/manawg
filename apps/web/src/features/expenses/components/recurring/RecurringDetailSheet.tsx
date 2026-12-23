@@ -1,10 +1,17 @@
 'use client';
 
-import { CalendarDays, CreditCard, Sigma } from 'lucide-react';
+import { CalendarDays, CreditCard, MoreHorizontal, Pause, Play, Sigma, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -14,7 +21,10 @@ import { formatEuroCents } from '@/core/utils/money';
 import {
 	CATEGORY_GROUNDS,
 	expensePicture,
+	wordBreaks,
 } from '@/features/expenses/components/ledger/expense-picture';
+import { meFirst } from '@/features/expenses/components/ledger/people-order';
+import { POSTER_BOX, posterPhoto } from '@/features/expenses/components/ledger/photo-place';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import { BookingLeaf } from '@/features/expenses/components/recurring/BookingLeaf';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
@@ -62,6 +72,13 @@ export function RecurringDetailSheet({
 	const nameOf = (id: string) =>
 		members.find((member) => member.id === id)?.name ?? t('row.unknownPayer');
 	const labelOf = (id: string) => (id === identity.memberId ? t('row.you') : nameOf(id));
+	const thing = expensePicture(description, recurringExpense.category);
+	const splits = meFirst(
+		recurringExpense.splits,
+		(split) => split.debtorMemberId,
+		members.map((member) => member.id),
+		identity.memberId,
+	);
 	const bookings =
 		status === 'next' || status === 'overdue'
 			? previewNextOccurrences({ nextDueAt, intervalMonths, anchorAt }, 3)
@@ -74,28 +91,75 @@ export function RecurringDetailSheet({
 			}}
 		>
 			<DrawerContent>
-				<SheetBar title={t('page.title')} />
-				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-5">
+				<SheetBar
+					title={t('page.title')}
+					action={
+						canManage && (
+							<DropdownMenu>
+								<DropdownMenuTrigger
+									render={
+										<Button
+											variant="secondary"
+											size="icon"
+											aria-busy={pending}
+											aria-label={t('detail.more', { description })}
+										/>
+									}
+								>
+									{pending ? <Spinner aria-hidden /> : <MoreHorizontal aria-hidden />}
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
+									<DropdownMenuItem disabled={pending} onClick={onTogglePause}>
+										{paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+										{t(paused ? 'row.resume' : 'row.pause')}
+									</DropdownMenuItem>
+									<DropdownMenuItem variant="destructive" disabled={pending} onClick={onDelete}>
+										<Trash2 aria-hidden />
+										{t('deleteDialog.confirm')}
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						)
+					}
+				/>
+				{/* The lines run out softly above the button, so it shows that there is more. */}
+				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pb-4">
 					<div
 						className={cn(
-							'@container relative isolate flex min-h-52 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-3xl p-5',
+							'@container relative isolate flex min-h-52 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-3xl p-[min(1.25rem,6.25vw)]',
 							CATEGORY_GROUNDS[recurringExpense.category],
 						)}
 					>
 						<ThingPhoto
-							thing={expensePicture(description, recurringExpense.category)}
-							box={188}
-							className="thing-shadow absolute -top-4 -right-9 -z-10 origin-top-right duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 zoom-in-50 slide-in-from-left-24 @max-[19rem]:scale-75"
+							key={thing}
+							thing={thing}
+							box={POSTER_BOX}
+							className={cn(
+								'thing-shadow absolute -z-10 [rotate:var(--tilt,0deg)] duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16',
+								// Large text fills the lower half: the photo moves up beside the face.
+								'@max-[12rem]:top-4! @max-[12rem]:right-4! @max-[12rem]:bottom-auto! @max-[12rem]:origin-top-right @max-[12rem]:scale-70 @max-[12rem]:[rotate:0deg]',
+							)}
+							style={posterPhoto(thing)}
 						/>
 						<MemberAvatar
 							name={nameOf(recurringExpense.paidByMemberId)}
 							size={44}
 							className="mb-auto"
 						/>
-						<p className="mt-3 max-w-[max(58%,9rem)] text-lg font-bold hyphens-auto [overflow-wrap:break-word]">
+						<p
+							className={cn(
+								'mt-3 max-w-[min(100%,max(54%,9rem))] text-lg font-bold [overflow-wrap:anywhere]',
+								wordBreaks(description),
+							)}
+						>
 							{description}
 						</p>
-						<RollingAmount cents={amountCents} currency={currency} rem={3} />
+						<RollingAmount
+							cents={amountCents}
+							currency={currency}
+							rem={2.75}
+							className="max-w-[62%] max-[350px]:max-w-[54%]"
+						/>
 						<p className="text-sm font-medium">
 							{paused ? t(`row.status.${status}`) : t('form.every', { months: intervalMonths })}
 						</p>
@@ -114,13 +178,16 @@ export function RecurringDetailSheet({
 						</DetailRow>
 						{bookings.length > 0 && (
 							<DetailRow icon={CalendarDays} label={t('detail.bookings')}>
-								<span className="flex gap-1.5 font-normal">
+								<span className="flex flex-wrap justify-end gap-1.5 font-normal">
 									{bookings.map((date, index) => (
 										<BookingLeaf
 											key={date.toISOString()}
 											iso={date.toISOString()}
 											withYear={intervalMonths >= 12}
-											className={cn(index === 0 && 'bg-yellow text-on-yellow')}
+											className={cn(
+												'max-[350px]:min-w-12',
+												index === 0 && 'bg-yellow text-on-yellow',
+											)}
 										/>
 									))}
 								</span>
@@ -142,7 +209,7 @@ export function RecurringDetailSheet({
 							{t('split.legend')}
 						</h3>
 						<ul className="flex flex-col">
-							{recurringExpense.splits.map((split) => (
+							{splits.map((split) => (
 								<li
 									key={split.debtorMemberId}
 									className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-3 py-1"
@@ -158,38 +225,14 @@ export function RecurringDetailSheet({
 							))}
 						</ul>
 					</section>
-					{canManage ? (
-						<div className="flex flex-wrap gap-2">
-							<Button
-								variant="secondary"
-								className="min-h-11 flex-1"
-								onClick={() => {
-									if (!pending) onTogglePause();
-								}}
-								// aria-disabled instead of disabled: otherwise the button loses focus while saving.
-								aria-disabled={pending}
-								aria-label={t(paused ? 'row.resumeLabel' : 'row.pauseLabel', { description })}
-							>
-								{paused ? t('row.resume') : t('row.pause')}
-							</Button>
-							<Button
-								variant="destructive"
-								className="min-h-11 flex-1"
-								onClick={onDelete}
-								disabled={pending}
-								aria-label={t('row.deleteLabel', { description })}
-							>
-								{t('deleteDialog.confirm')}
-							</Button>
-						</div>
-					) : (
+					{!canManage && (
 						<p className="pb-[var(--safe-area-bottom)] text-center text-meta text-pretty text-muted-foreground">
 							{t('row.notAllowed')}
 						</p>
 					)}
 				</div>
 				{canManage && (
-					<div className="shrink-0 px-5 pt-3 pb-[max(1.25rem,var(--safe-area-bottom))]">
+					<div className="shrink-0 px-5 pt-2 pb-[max(1.25rem,var(--safe-area-bottom))]">
 						<Button
 							size="lg"
 							className="w-full"

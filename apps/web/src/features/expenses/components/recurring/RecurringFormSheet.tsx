@@ -13,7 +13,6 @@ import {
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
-import { SheetBar } from '@/components/wg/SheetBar';
 import { RecurringForm } from '@/features/expenses/components/recurring/RecurringForm';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
 import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
@@ -90,12 +89,13 @@ export function RecurringFormSheet({
 			}}
 		>
 			<DrawerContent
+				// The form brings its own ground and covers the sheet; the handle lies on top of it.
+				className="bg-transparent *:data-[slot=drawer-swipe-handle]:absolute"
 				// A new entry starts with its amount; editing leaves the keyboard closed.
 				initialFocus={() => (initial ? true : document.getElementById('recurring-amount'))}
 			>
-				<SheetBar title={initial ? t('editTitle') : t('createTitle')} />
 				<div
-					className="flex min-h-0 flex-1 flex-col [&>form]:min-h-0 [&>form]:flex-1"
+					className="@container flex min-h-0 flex-1 flex-col [&>form]:min-h-0 [&>form]:flex-1"
 					onInputCapture={trackChange}
 					onChangeCapture={trackChange}
 					onClickCapture={trackChange}
