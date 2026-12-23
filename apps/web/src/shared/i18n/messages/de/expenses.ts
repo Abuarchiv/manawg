@@ -75,6 +75,7 @@ export default {
 		statusOpenToYou: 'Schuldet dir das noch',
 		statusOpen: 'Noch offen',
 		edit: 'Bearbeiten',
+		menuAria: 'Weitere Aktionen: {description}',
 		delete: 'Löschen',
 		cancel: 'Abbrechen',
 		payMyShare: '{amount} als bezahlt markieren',

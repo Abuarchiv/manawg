@@ -78,6 +78,7 @@ export default {
 		statusOpenToYou: 'Still owes you this',
 		statusOpen: 'Still open',
 		edit: 'Edit',
+		menuAria: 'More actions: {description}',
 		delete: 'Delete',
 		cancel: 'Cancel',
 		payMyShare: 'Mark {amount} as paid',

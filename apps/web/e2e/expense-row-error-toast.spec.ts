@@ -63,7 +63,8 @@ test.describe('expense row error toast', () => {
 		await dismissOnboarding(page);
 
 		const sheet = await openExpense(page, 'Pizza');
-		await sheet.getByRole('button', { name: 'Löschen', exact: true }).click();
+		await sheet.getByRole('button', { name: /^Weitere Aktionen/ }).click();
+		await page.getByRole('menuitem', { name: 'Löschen' }).click();
 		await page
 			.getByRole('alertdialog')
 			.getByRole('button', { name: 'Löschen', exact: true })

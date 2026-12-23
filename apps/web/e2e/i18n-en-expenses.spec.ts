@@ -154,7 +154,10 @@ test.describe('expenses in English', () => {
 			['12,50', 1250],
 			['1,234.50', 123450],
 		] as const) {
-			await dialog.getByLabel('Amount').fill(typed);
+			// Coming in with the keyboard marks the old amount, so typing replaces it.
+			await dialog.getByLabel('Description').focus();
+			await page.keyboard.press('Shift+Tab');
+			await page.keyboard.type(typed);
 			await dialog.getByRole('button', { name: 'Save expense' }).click();
 			await expect.poll(() => bodies.at(-1)?.amountCents).toBe(cents);
 			await expect(dialog.getByText('The expense could not be saved.')).toBeVisible();

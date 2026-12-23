@@ -8,11 +8,11 @@ import { FIXTURE_WG, navigateToFeature, setupMember, skipUnlessFixtures } from '
 const SHARE_CODE = FIXTURE_WG.shareCode;
 const DESCRIPTION = 'Geschenk für Mina';
 
-/** The delete button of the open expense, not the one that confirms. */
-function deleteButton(page: Page) {
+/** The menu of the open expense, which holds the delete action. */
+function menuButton(page: Page) {
 	return page
 		.getByRole('dialog', { name: 'Ausgabe', exact: true })
-		.getByRole('button', { name: 'Löschen', exact: true });
+		.getByRole('button', { name: /^Weitere Aktionen/ });
 }
 
 async function openDeleteDialog(page: Page): Promise<void> {
@@ -22,7 +22,9 @@ async function openDeleteDialog(page: Page): Promise<void> {
 	await expect(row).toBeVisible();
 	await row.focus();
 	await page.keyboard.press('Enter');
-	await deleteButton(page).focus();
+	await menuButton(page).focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('menuitem', { name: 'Löschen' })).toBeFocused();
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('alertdialog')).toBeVisible();
 	// The dialog moves focus to Abbrechen once it opens; a Tab pressed before that lands elsewhere.
@@ -94,7 +96,7 @@ test.describe('expense delete focus', () => {
 			if (dismiss === 'Escape') await page.keyboard.press('Escape');
 			else await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
 			await expect(page.getByRole('alertdialog')).toHaveCount(0);
-			await expect(deleteButton(page)).toBeFocused();
+			await expect(menuButton(page)).toBeFocused();
 			await page.keyboard.press('Escape');
 			await expect(page.getByRole('dialog')).toHaveCount(0);
 			await expect(expenseRow(page, DESCRIPTION)).toBeFocused();

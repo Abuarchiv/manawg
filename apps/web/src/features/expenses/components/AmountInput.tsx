@@ -76,7 +76,10 @@ export function AmountInput({
 					onChange={(event) => onChange(event.target.value)}
 					onFocus={(event) => {
 						// At once: with the next render, the text the browser just selected would be replaced.
-						event.currentTarget.value = value;
+						const input = event.currentTarget;
+						const all = input.selectionEnd === text.length && input.selectionStart === 0;
+						input.value = value;
+						if (all) input.select();
 						setTyping(true);
 					}}
 					onBlur={() => setTyping(false)}

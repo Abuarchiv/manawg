@@ -148,7 +148,8 @@ test.describe('expense row reflow', () => {
 			document.documentElement.style.fontSize = '';
 		});
 		await openExpense(page, DESCRIPTION);
-		await sheet.getByRole('button', { name: 'Löschen', exact: true }).click();
+		await sheet.getByRole('button', { name: /^Weitere Aktionen/ }).click();
+		await page.getByRole('menuitem', { name: 'Löschen' }).click();
 		await page
 			.getByRole('alertdialog')
 			.getByRole('button', { name: 'Löschen', exact: true })

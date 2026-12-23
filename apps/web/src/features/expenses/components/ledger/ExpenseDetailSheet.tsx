@@ -1,10 +1,16 @@
 'use client';
 
-import { CalendarDays, Check, Clock, ReceiptText, Tag, Trash2 } from 'lucide-react';
+import { CalendarDays, Check, Clock, MoreHorizontal, ReceiptText, Tag, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
@@ -117,18 +123,28 @@ export function ExpenseDetailSheet({
 				<SheetBar
 					title={t('sheetTitle')}
 					action={
-						canDelete ? (
-							<Button
-								variant="secondary"
-								size="icon"
-								className="text-destructive"
-								aria-label={t('delete')}
-								disabled={locked}
-								onClick={() => onAskDelete(expense)}
-							>
-								<Trash2 aria-hidden />
-							</Button>
-						) : undefined
+						canDelete && (
+							<DropdownMenu>
+								<DropdownMenuTrigger
+									render={
+										<Button
+											variant="secondary"
+											size="icon"
+											aria-label={t('menuAria', { description: expense.description })}
+											disabled={locked}
+										/>
+									}
+								>
+									<MoreHorizontal aria-hidden />
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
+									<DropdownMenuItem variant="destructive" onClick={() => onAskDelete(expense)}>
+										<Trash2 aria-hidden />
+										{t('delete')}
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						)
 					}
 				/>
 				{/* With large text the button would leave no room for the rest: all of it scrolls. */}
