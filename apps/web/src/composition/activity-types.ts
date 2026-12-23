@@ -10,6 +10,12 @@ export type ActivityKind =
 /** Most rows the dashboard payload carries; a full list may have older rows left out. */
 export const ACTIVITY_LIMIT = 24;
 
+export interface PostAnswer {
+	memberName: string;
+	text: string;
+	timestamp: string;
+}
+
 export interface ActivityItem {
 	id: string;
 	kind: ActivityKind;
@@ -25,6 +31,10 @@ export interface ActivityItem {
 	subject?: string;
 	/** Answers below a post. */
 	comments?: number;
+	/** The newest of those answers. */
+	answer?: PostAnswer;
+	/** What a post is: info, question, problem, request or decision. */
+	postKind?: string;
 	detail?: string;
 	amountCents?: number;
 	currency?: string;

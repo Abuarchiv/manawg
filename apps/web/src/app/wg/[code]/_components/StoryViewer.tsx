@@ -1,7 +1,7 @@
 'use client';
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { Pause, Play, X } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
@@ -45,6 +45,7 @@ export function StoryViewer({
 	const [at, setAt] = useState({ member: start.member, story: start.story });
 	const [held, setHeld] = useState(false);
 	const [writing, setWriting] = useState(false);
+	const [paused, setPaused] = useState(false);
 	const press = useRef<{ x: number; y: number; time: number } | null>(null);
 	const popup = useRef<HTMLDivElement>(null);
 	const person = people[at.member];
@@ -105,7 +106,7 @@ export function StoryViewer({
 				<DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
 				<DialogPrimitive.Popup
 					ref={popup}
-					data-paused={held || writing || undefined}
+					data-paused={held || writing || paused || undefined}
 					style={{ ...posterStyle(story.kind), transformOrigin: start.origin }}
 					className="story group/story fixed inset-y-0 left-1/2 z-50 -ml-[calc(min(100vw,var(--app-frame-width))/2)] flex w-[min(100vw,var(--app-frame-width))] flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] outline-none transition-[transform,opacity,border-radius,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.25,1)] data-ending-style:scale-[0.12] data-ending-style:rounded-[50%] data-ending-style:opacity-0 data-starting-style:scale-[0.12] data-starting-style:rounded-[50%] data-starting-style:opacity-0 motion-reduce:transition-none"
 					onKeyDown={(event) => {
@@ -140,12 +141,25 @@ export function StoryViewer({
 						<time dateTime={story.timestamp} className="shrink-0 text-sm">
 							{message(relativeTimeMessage(story.timestamp, Date.now(), locale))}
 						</time>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="ml-auto size-11 text-current hover:bg-white/30 motion-reduce:hidden"
+							aria-label={t(paused ? 'resume' : 'pause')}
+							onClick={() => setPaused(!paused)}
+						>
+							{paused ? (
+								<Play className="size-6 fill-current" aria-hidden />
+							) : (
+								<Pause className="size-6 fill-current" strokeWidth={1} aria-hidden />
+							)}
+						</Button>
 						<DialogPrimitive.Close
 							render={
 								<Button
 									variant="ghost"
 									size="icon"
-									className="ml-auto size-11 text-current hover:bg-white/30"
+									className="-ml-2 size-11 motion-reduce:ml-auto text-current hover:bg-white/30"
 									aria-label={t('close')}
 								/>
 							}

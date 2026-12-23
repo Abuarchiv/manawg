@@ -1,8 +1,9 @@
 import { berlinDayKey } from '@/core/utils/berlin-day';
-import type { FeedActivityItem } from './activity-types';
+import type { FeedActivityItem, PostAnswer } from './activity-types';
 
 const STORY_DAYS = 7;
 const MAX_STORIES = 8;
+const LEAD_DAYS = 3;
 
 export interface Story {
 	memberId: string;
@@ -16,6 +17,8 @@ export interface Story {
 	href?: string;
 	/** Answers below a post. */
 	comments?: number;
+	answer?: PostAnswer;
+	postKind?: string;
 }
 
 export interface MemberStories {
@@ -54,11 +57,50 @@ export function tellActivity(activity: readonly FeedActivityItem[]): Story[] {
 			...(item.currency === undefined ? {} : { currency: item.currency }),
 			...(item.href === undefined ? {} : { href: item.href }),
 			...(item.comments === undefined ? {} : { comments: item.comments }),
+			...(item.answer === undefined ? {} : { answer: item.answer }),
+			...(item.postKind === undefined ? {} : { postKind: item.postKind }),
 		};
 		if (kind === 'shopping') trips.set(day, story);
 		told.push(story);
 	}
 	return told;
+}
+
+/**
+ * The entry that opens the start page: the newest post of someone else from the last days, then
+ * anything someone else did, then the newest entry at all.
+ */
+export function pickLead(
+	told: readonly Story[],
+	currentMemberId: string,
+	now: number,
+): Story | undefined {
+	const others = told.filter((story) => story.memberId !== currentMemberId);
+	const recent = now - LEAD_DAYS * 86_400_000;
+	return (
+		others.find(
+			(story) => story.kind === 'announcement' && Date.parse(story.timestamp) >= recent,
+		) ??
+		others[0] ??
+		told[0]
+	);
+}
+
+/** Neighbouring shopping trips of one day become one picture; everything else stays alone. */
+export function groupTrips(told: readonly Story[]): Story[][] {
+	const groups: Story[][] = [];
+	const dayOf = (story: Story) => berlinDayKey(new Date(story.timestamp));
+	for (const story of told) {
+		const last = groups.at(-1);
+		if (
+			story.kind === 'shopping' &&
+			last?.[0]?.kind === 'shopping' &&
+			dayOf(last[0]) === dayOf(story)
+		)
+			last.push(story);
+		else groups.push([story]);
+	}
+	return groups;
 }
 
 /** The last days of every member who did something, the reader first. */

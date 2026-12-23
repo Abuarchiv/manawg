@@ -15,13 +15,25 @@ import {
 	completeTriggerLabel,
 } from '@/features/chores/components/ChoreCompleteDialog';
 import type { Locale } from '@/shared/i18n/locale';
+import { cn } from '@/shared/lib/cn';
 import { choreThing, expenseThing, type Thing } from '@/shared/things';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 
 function RowPicture({ item, title }: { item: TodayImportantItem; title: string }) {
-	const person = typeof item.title === 'string' ? undefined : item.title.values?.name;
-	if (item.kind === 'debt' && typeof person === 'string') {
-		return <MemberAvatar name={person} size={52} />;
+	if (item.people) {
+		const several = item.people.length > 1;
+		return (
+			<span className="flex w-13 shrink-0">
+				{item.people.slice(0, 2).map((name, index) => (
+					<MemberAvatar
+						key={name}
+						name={name}
+						size={several ? 34 : 52}
+						className={several ? cn('ring-2 ring-background', index > 0 && '-ml-3.5') : ''}
+					/>
+				))}
+			</span>
+		);
 	}
 	if (item.kind === 'announcement') {
 		return (

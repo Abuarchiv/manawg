@@ -50,6 +50,7 @@ for (const table of [
 	test(`dashboard refuses incomplete required data when ${table} fails`, async () => {
 		const failure = new Error(`${table} unavailable`);
 		dbState.current = {
+			$count: () => null,
 			select: () => ({
 				from: (selected: unknown) =>
 					query(selected === schema[table] ? Promise.reject(failure) : Promise.resolve([])),
@@ -60,7 +61,7 @@ for (const table of [
 	});
 }
 
-test('dashboard due recurring count matches active Abos and retains paused activity', async () => {
+test('dashboard due recurring count matches active Abos and leaves paused ones out', async () => {
 	const recurringRows = [
 		{
 			id: 'active-recurring',
@@ -82,6 +83,7 @@ test('dashboard due recurring count matches active Abos and retains paused activ
 		},
 	];
 	dbState.current = {
+		$count: () => null,
 		select: (projection: Record<string, unknown>) => ({
 			from: (selected: unknown) => {
 				if (selected !== schema.recurringExpenses) return query(Promise.resolve([]));
@@ -112,11 +114,4 @@ test('dashboard due recurring count matches active Abos and retains paused activ
 		recurringDue.map((recurringExpense) => recurringExpense.id),
 	);
 	assert.equal(dashboard.dueRecurringExpenses.length, recurringDue.length);
-	assert.deepEqual(
-		dashboard.activity
-			.filter((item) => item.kind === 'recurring')
-			.map((item) => item.text)
-			.sort(),
-		['Internet als Fixkosten-Vorlage angelegt', 'Wasser als Fixkosten-Vorlage angelegt'],
-	);
 });

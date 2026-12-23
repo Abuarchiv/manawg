@@ -20,10 +20,10 @@ import { useMessage } from '@/shared/i18n/message';
 /** How long the stage shows a finished chore, long enough to read it and to take it back. */
 const MOMENT_MS = 6000;
 
-/** A chore just done here; the message and the way back follow with the server's answer. */
+/** A chore just done here, confirmed by the server. */
 export interface DoneChore {
 	title: string;
-	message?: string;
+	message: string;
 	undo?: ToastAction | undefined;
 }
 
@@ -49,8 +49,8 @@ const ROW_STAYS_GONE: ReadonlySet<string> = new Set([
 
 /**
  * Only the member's own chores can be checked off on the start page. As in the cleaning plan:
- * one tap completes (the row leaves at once and the toast offers an undo); a late chore asks
- * in the confirm dialog first. The outcome copy is the cleaning plan's.
+ * one tap completes (the row leaves once the server has answered and the stage offers an undo); a
+ * late chore asks in the confirm dialog first. The outcome copy is the cleaning plan's.
  */
 export function useHomeChoreCompletion({
 	wg,
@@ -99,7 +99,7 @@ export function useHomeChoreCompletion({
 	}, [wg.shareCode]);
 
 	useEffect(() => {
-		if (!done?.message) return;
+		if (!done) return;
 		const timer = setTimeout(() => setDone(null), MOMENT_MS);
 		return () => clearTimeout(timer);
 	}, [done]);
@@ -118,11 +118,6 @@ export function useHomeChoreCompletion({
 		const inDialog = confirmItem?.entityId === choreId;
 		setCompleteError(null);
 		setPendingChoreId(choreId);
-		// A row with an open dialog stays until the outcome: the dialog shows the saving state.
-		if (!inDialog) {
-			setCompleted(occurrenceKey, true);
-			setDone({ title: chore.title });
-		}
 		const outcome = await complete(chore);
 		setPendingChoreId(null);
 		if (outcome.kind === 'queued') setQueuedOccurrences(queuedChoreCompletions(wg.shareCode));

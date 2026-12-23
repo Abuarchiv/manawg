@@ -2,8 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { pickLead, tellActivity } from '@/composition/stories';
+import { FeedPost } from './_components/FeedPost';
 import { ForYouSection } from './_components/ForYouSection';
 import { ShoppingStrip } from './_components/ShoppingStrip';
 import { FirstSteps, StartWelcome, useStartWelcome } from './_components/StartWelcome';
@@ -37,6 +40,9 @@ export default function WgHomePage() {
 		hiddenOccurrences: completion.hiddenOccurrences,
 	});
 
+	const told = useMemo(() => tellActivity(data?.activity ?? []), [data?.activity]);
+	const lead = pickLead(told, identity.memberId, Date.now());
+
 	// Entries do not make the WG complete: until a second person lives in it, the invitation
 	// stays at the top (until dismissed) instead of vanishing with the first expense.
 	const stillAlone = Boolean(data) && members.filter((member) => member.active).length < 2;
@@ -50,7 +56,14 @@ export default function WgHomePage() {
 				loaded={Boolean(data)}
 				failed={Boolean(error)}
 				completion={completion}
-				lead={data && <StoryTray activity={data.activity} />}
+				lead={
+					data && (
+						<>
+							<StoryTray activity={data.activity} />
+							{lead && <FeedPost stories={[lead]} lead />}
+						</>
+					)
+				}
 				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
 			>
 				{/* Offline with data on screen: the offline bar already says so. */}
@@ -86,7 +99,7 @@ export default function WgHomePage() {
 						/>
 						<WgFeed
 							wgBaseHref={wgBaseHref}
-							activity={data?.activity}
+							told={data ? told.filter((story) => story !== lead) : undefined}
 							failed={Boolean(error)}
 							lastSeen={lastSeen}
 						/>

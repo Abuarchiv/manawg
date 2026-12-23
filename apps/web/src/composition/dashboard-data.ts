@@ -1,12 +1,9 @@
-import { serverRenderContext } from '@/core/i18n/render-context';
 import { getAbsentMemberIds } from '@/features/chores/absence';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import { getDueRecurringExpenses } from '@/features/expenses/recurring-expenses';
-import type { Locale } from '@/shared/i18n/locale';
-import { ACTIVITY_LIMIT } from './activity-types';
 import type { MemberBalance } from './dashboard-balances';
 import { computeMemberBalances } from './dashboard-balances';
-import { type ActivityItem, appendSecondaryActivity, buildPrimaryActivity } from './dashboard-feed';
+import { type ActivityItem, buildDashboardActivity } from './dashboard-feed';
 import { loadPrimaryRows, loadSecondaryRows } from './dashboard-queries';
 import {
 	type CurrencyTotals,
@@ -107,10 +104,8 @@ export async function loadDashboardData(
 	wgId: string,
 	currentMemberId?: string | null,
 	shareCode = '',
-	locale: Locale = 'de',
 ): Promise<DashboardData> {
 	const now = new Date();
-	const ctx = serverRenderContext(locale);
 
 	const [primary, secondary] = await Promise.all([
 		loadPrimaryRows(wgId, dashboardSpendSince(now)),
@@ -141,17 +136,13 @@ export async function loadDashboardData(
 
 	const dueChores = buildDueChores(choreRows, memberById, now);
 
-	const { activity, rawActivityByKey } = buildPrimaryActivity(
-		recentExpenses,
-		recentShopping,
-		announcementRows,
-		memberById,
-		shareCode,
-		ctx,
-	);
-
-	const { myOpenAnnouncements, absenceRows, recurringRows, auditRows, currentMemberNotification } =
-		secondary;
+	const {
+		myOpenAnnouncements,
+		absenceRows,
+		recurringRows,
+		choreAudits,
+		currentMemberNotification,
+	} = secondary;
 	const dueRecurringExpenses = getDueRecurringExpenses(
 		recurringRows
 			.filter((item) => item.pausedAt === null)
@@ -163,16 +154,6 @@ export async function loadDashboardData(
 				nextDueAt: item.nextDueAt.toISOString(),
 			})),
 		now.getTime(),
-	);
-	appendSecondaryActivity(
-		activity,
-		rawActivityByKey,
-		absenceRows,
-		recurringRows,
-		auditRows,
-		memberById,
-		shareCode,
-		ctx,
 	);
 	const absentMemberIds = getAbsentMemberIds(
 		absenceRows.map((item) => ({
@@ -207,7 +188,11 @@ export async function loadDashboardData(
 		openShoppingCount: openShopping.length,
 		openShoppingTop,
 		dueChores,
-		activity: activity.slice(0, ACTIVITY_LIMIT),
+		activity: buildDashboardActivity(
+			{ recentExpenses, recentShopping, announcementRows, choreAudits },
+			memberById,
+			shareCode,
+		),
 		myOpenAnnouncements: myOpenAnnouncements.map((item) => ({
 			...item,
 			createdAt: item.createdAt.toISOString(),
@@ -217,7 +202,7 @@ export async function loadDashboardData(
 		setup: {
 			choreCount: choreRows.length,
 			hasExpense: payerTotals.length > 0,
-			hasShoppingItem: recentShopping.length > 0,
+			hasShoppingItem: openShopping.length > 0 || recentShopping.length > 0,
 			hasAnnouncement,
 			notificationsEnabled: Boolean(currentMember && currentMemberNotification?.pushOptIn),
 		},

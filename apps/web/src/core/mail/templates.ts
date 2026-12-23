@@ -1,7 +1,7 @@
 import { serverT } from '@/core/i18n/server-t';
 import { INVITE_VALID_DAYS, invitePath } from '@/core/utils/invite-token';
 import { formatEuroCents } from '@/core/utils/money';
-import { intlTag } from '@/shared/i18n/intl';
+import { listFormat } from '@/shared/i18n/intl';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { APP_ORIGIN, type MailBlock, type RenderedMail, renderBrandMail } from './brand-mail';
 
@@ -13,7 +13,7 @@ import { APP_ORIGIN, type MailBlock, type RenderedMail, renderBrandMail } from '
 const WG_PATH = (shareCode: string) => `${APP_ORIGIN}/wg/${encodeURIComponent(shareCode)}`;
 
 function joinNames(names: readonly string[], locale: Locale): string {
-	return new Intl.ListFormat(intlTag(locale), { type: 'conjunction' }).format(names);
+	return listFormat(locale).format(names);
 }
 
 /** Welcome mail, sent after the address is confirmed or on the first social sign-in. */

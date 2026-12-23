@@ -4,7 +4,7 @@ import type { EventOccurrence } from '@/features/events/events';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
-import { choreUrgency, dueLabel, type TodayImportantInput } from './dashboard-today';
+import { choreUrgency, type TodayImportantInput } from './dashboard-today';
 
 export interface BerlinWeekWindow {
 	todayKey: string;
@@ -91,13 +91,7 @@ export function getWeekAgenda(input: {
 			key: `chore:${chore.id}`,
 			kind: 'chore',
 			title: chore.title,
-			detail:
-				dayKey < window.todayKey
-					? {
-							key: 'home.today.choreDetail',
-							values: { owner: who, due: dueLabel(chore.nextDueAt, now) },
-						}
-					: who,
+			detail: who,
 			href: `${base}/chores?highlight=${encodeURIComponent(chore.id)}`,
 			dayKey,
 			at,

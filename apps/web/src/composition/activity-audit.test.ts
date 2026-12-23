@@ -109,36 +109,6 @@ test('the timeline renders audit rows, system rows and details per locale', () =
 	assert.equal(englishSystem?.detail, 'Miete · next due 1 Nov');
 });
 
-test('the dashboard feed renders its sentences in the reader locale', async () => {
-	const { appendSecondaryActivity } = await import('./dashboard-feed');
-	const members = new Map([['m1', { name: 'Anna' }]]);
-	const audit = {
-		id: 'a1',
-		memberId: 'm1',
-		createdAt: new Date('2026-10-01T10:00:00Z'),
-		entityType: 'shopping_item',
-		entityId: null,
-		...NEW_ROW,
-	};
-	const absence = { id: 'x', memberId: 'm1', createdAt: new Date('2026-10-01T09:00:00Z') };
-	const feed = (locale: 'de' | 'en') => {
-		const activity: Parameters<typeof appendSecondaryActivity>[0] = [];
-		appendSecondaryActivity(
-			activity,
-			new Map(),
-			[absence] as never,
-			[],
-			[audit] as never,
-			members,
-			'CODE',
-			serverRenderContext(locale),
-		);
-		return activity.map((item) => item.text);
-	};
-	assert.deepEqual(feed('de'), ['hat Brot gekauft.', 'Abwesenheit eingetragen']);
-	assert.deepEqual(feed('en'), ['bought Brot.', 'Time away added']);
-});
-
 test('the split count detail pluralises in German', () => {
 	const de = serverRenderContext('de');
 	assert.equal(auditDetail(JSON.stringify({ splitCount: 1 }), de), '1 Aufteilung');

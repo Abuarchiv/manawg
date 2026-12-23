@@ -24,7 +24,7 @@ export function storyThings({ kind, subjects }: Pick<Story, 'kind' | 'subjects'>
 const POSTERS = {
 	chore: ['#c6efa6', '#123d22'],
 	expense: ['#ffd32b', '#17181a'],
-	shopping: ['#ee4a0c', '#fff6dc'],
+	shopping: ['#d03800', '#fff6dc'],
 	announcement: ['#ffb3c9', '#3d0a20'],
 } as const;
 

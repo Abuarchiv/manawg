@@ -3,7 +3,6 @@ import { loadDashboardData } from '@/composition/dashboard-data';
 import { requireWgMember } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
 import { rateLimitResponse } from '@/core/http/api-errors';
-import { requestLocale } from '@/core/i18n/request-locale';
 import { checkRateLimit, dashboardLimiter } from '@/core/rate-limit';
 
 export const GET = withWgRoute('dashboard GET', async (req, { code }) => {
@@ -19,6 +18,6 @@ export const GET = withWgRoute('dashboard GET', async (req, { code }) => {
 	);
 	if (limit) return limit;
 
-	const data = await loadDashboardData(auth.wg.id, auth.member.memberId, code, requestLocale(req));
+	const data = await loadDashboardData(auth.wg.id, auth.member.memberId, code);
 	return NextResponse.json(data);
 });

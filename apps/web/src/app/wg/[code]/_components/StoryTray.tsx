@@ -46,8 +46,11 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 					const isMe = person.memberId === identity.memberId;
 					const unseen = firstUnseen(person);
 					const fresh = seen !== null && unseen >= 0;
-					const newest = person.stories.at(-1);
-					const thing = newest && storyThings(newest)[0];
+					// The ring shows exactly the story it opens with.
+					const first = Math.max(0, unseen);
+					const story = person.stories[first];
+					const thing = story && storyThings(story)[0];
+					const asks = story?.postKind === 'question';
 					return (
 						<li key={person.memberId}>
 							<button
@@ -60,7 +63,7 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 									const box = event.currentTarget.getBoundingClientRect();
 									setOpen({
 										member: index,
-										story: Math.max(0, unseen),
+										story: first,
 										origin: `${box.left + box.width / 2}px ${box.top + 38}px`,
 									});
 								}}
@@ -68,31 +71,31 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 								<span
 									className={cn(
 										'relative flex size-19 items-center justify-center rounded-full border-[3px] p-[3px] transition-colors duration-300',
-										fresh ? 'border-yellow' : 'border-border',
+										fresh && !isMe ? 'border-yellow' : 'border-border',
 									)}
 								>
-									{thing ? (
-										<>
-											<span
-												className="flex size-full items-center justify-center overflow-hidden rounded-full"
-												style={memberTint(person.name)}
-											>
-												<ThingPhoto thing={thing} box={52} />
+									<span
+										className="flex size-full items-center justify-center overflow-hidden rounded-full"
+										style={memberTint(person.name)}
+									>
+										{thing ? (
+											<ThingPhoto thing={thing} box={52} />
+										) : (
+											<span className="story-note flex h-9 w-10 -rotate-6 items-center justify-center text-xl leading-none font-extrabold text-[#17181a] shadow-sm [--tape:1.25rem]">
+												{asks ? '?' : '…'}
 											</span>
-											<MemberAvatar
-												name={person.name}
-												size={28}
-												className="absolute -right-1 -bottom-1 box-content border-[3px] border-background"
-											/>
-										</>
-									) : (
-										<MemberAvatar name={person.name} size={64} />
-									)}
+										)}
+									</span>
+									<MemberAvatar
+										name={person.name}
+										size={28}
+										className="absolute -right-1 -bottom-1 box-content border-[3px] border-background"
+									/>
 								</span>
 								<span
 									className={cn(
 										'w-full truncate text-center text-xs',
-										fresh ? 'font-semibold' : 'text-muted-foreground',
+										fresh && !isMe ? 'font-semibold' : 'text-muted-foreground',
 									)}
 								>
 									{isMe ? t('you') : person.name}

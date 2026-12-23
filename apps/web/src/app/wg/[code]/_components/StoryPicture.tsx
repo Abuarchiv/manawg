@@ -7,6 +7,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
+import { MarkedTimes } from './MarkedTimes';
 import { storyThings } from './story-things';
 
 /** Places for up to five things of one shopping trip: size in px, then left, top and turn. */
@@ -57,7 +58,7 @@ function Post({ text, thing }: { text: string; thing: Thing | undefined }) {
 				className="story-note motion-safe:animate-story-thing relative w-full px-7 pt-12 pb-10 font-bold break-words text-[#17181a] shadow-float"
 				style={{ ...turned(-3), ...wordSize(text, 3) }}
 			>
-				{text}
+				<MarkedTimes>{text}</MarkedTimes>
 			</p>
 			{thing && (
 				<div aria-hidden className="-mt-4 mr-2 self-end">

@@ -35,7 +35,12 @@ function AgendaCard({
 		(noon.getTime() - Date.parse(`${todayKey}T12:00:00.000Z`)) / 86_400_000,
 	);
 	const day = overdue
-		? t('overdue')
+		? t('since', {
+				day: dateTimeFormat(locale, {
+					...(daysAway > -7 ? { weekday: 'long' } : { day: 'numeric', month: 'short' }),
+					timeZone: 'Europe/Berlin',
+				}).format(noon),
+			})
 		: daysAway === 0
 			? t('today')
 			: daysAway === 1
@@ -43,10 +48,10 @@ function AgendaCard({
 				: dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' }).format(noon);
 	const thing = item.kind === 'chore' ? choreThing(item.title) : eventThing(item.title);
 	return (
-		<li className="w-39 shrink-0 snap-start">
+		<li className="w-38 shrink-0 snap-start">
 			<Link
 				href={item.href}
-				className="relative isolate flex h-53 flex-col overflow-hidden rounded-3xl bg-secondary p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="relative isolate flex h-36 flex-col overflow-hidden rounded-3xl bg-secondary p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				style={thing && { background: thingTone(thing) }}
 			>
 				<span className={cn('text-meta font-semibold', overdue && 'text-destructive-text')}>
@@ -55,16 +60,18 @@ function AgendaCard({
 				<span className="mt-0.5 line-clamp-2 text-body leading-tight font-bold break-words">
 					{item.title}
 				</span>
-				<span className="mt-1 line-clamp-2 text-meta">{text(item.detail)}</span>
-				<span aria-hidden className="absolute -right-3 -bottom-4 -z-1">
+				<span className="mt-auto max-w-[52%] line-clamp-2 text-meta leading-tight">
+					{text(item.detail)}
+				</span>
+				<span aria-hidden className="absolute right-0 -bottom-1 -z-1">
 					{thing ? (
 						<ThingPhoto
 							thing={thing}
-							box={124}
+							box={76}
 							className="-rotate-6 drop-shadow-[0_0.5rem_0.5rem_rgb(0_0_0/0.18)]"
 						/>
 					) : (
-						<CalendarDays className="mr-7 mb-8 size-12" strokeWidth={1.5} />
+						<CalendarDays className="mr-4 mb-5 size-9" strokeWidth={1.5} />
 					)}
 				</span>
 			</Link>
