@@ -1,14 +1,17 @@
 'use client';
 
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
 import { useTheme } from './ThemeProvider';
 
+/** Less than this is no change of direction. */
+const TURN_PX = 12;
+
 /**
  * Floating glass tab bar for the public shell and the WG shell; children are the NavItems. The page
  * scrolls underneath. When a page has a round main action (ThumbAction), the capsule leaves room for
- * it on the right. Publishes its height as --app-nav-height, including zoomed labels.
+ * it on the right. Publishes its height as --app-nav-height, including the safe area.
  */
 export function AppBottomNav({ label, children }: { label: string; children: ReactNode }) {
 	const ref = useRef<HTMLElement>(null);
@@ -34,6 +37,22 @@ export function AppBottomNav({ label, children }: { label: string; children: Rea
 			observer.disconnect();
 			frame.style.removeProperty('--app-nav-height');
 			root.style.removeProperty('--app-nav-height');
+		};
+	}, []);
+	// Reading down, the bar steps back; the way up brings it to full size again.
+	useEffect(() => {
+		const root = document.documentElement;
+		let last = window.scrollY;
+		const onScroll = () => {
+			const y = window.scrollY;
+			if (y > 0 && Math.abs(y - last) < TURN_PX) return;
+			root.toggleAttribute('data-nav-small', y > last && y > TURN_PX);
+			last = y;
+		};
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			root.removeAttribute('data-nav-small');
 		};
 	}, []);
 	return (

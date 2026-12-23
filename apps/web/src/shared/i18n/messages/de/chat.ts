@@ -3,7 +3,6 @@ export default {
 		title: 'Der Chat lädt gerade nicht',
 	},
 	page: {
-		people: 'Mitglieder ansehen',
 		title: 'WG-Chat',
 		you: 'du',
 		alone: 'Nur du',

@@ -127,10 +127,9 @@ interface MessageReactionsProps {
 	isOwn: boolean;
 }
 
-const CHIP =
-	'min-h-[1.6875rem] min-w-[2.6875rem] rounded-full border border-transparent bg-background bg-clip-border px-2 py-0 text-meta leading-none font-semibold shadow-[0_1px_2.5px_rgb(70_50_10/0.24)] hover:bg-background dark:shadow-[0_0_0_1px_var(--border)]';
+const EMOJI = 'h-6 min-h-0 w-[1.375rem] min-w-0 rounded-full p-0 text-base leading-none';
 
-/** Reactions hanging over the lower edge of the bubble; a tap joins in or takes the own one back. */
+/** One pill with all reactions and their number over the lower edge of the bubble; a tap on one joins in or takes the own one back. */
 export function MessageReactions({
 	reactions,
 	senderName,
@@ -143,11 +142,12 @@ export function MessageReactions({
 	const words = { you: t('you'), former: t('formerMember') };
 	const isNew = pendingEmoji && !reactions.some((reaction) => reaction.emoji === pendingEmoji);
 	if (reactions.length === 0 && !isNew) return null;
+	const total = reactions.reduce((sum, reaction) => sum + reaction.count, isNew ? 1 : 0);
 	return (
 		<div
 			className={cn(
-				'relative z-1 -mt-3 flex max-w-full flex-wrap gap-1.5 px-1.5',
-				isOwn && 'justify-end',
+				'relative z-1 -mt-3 flex min-h-[1.6875rem] max-w-[calc(100%-0.75rem)] flex-wrap items-center rounded-full border border-transparent bg-(--chip) px-1.5 text-meta leading-none font-semibold shadow-[0_1px_2.5px_rgb(70_50_10/0.24)] dark:shadow-[0_0_0_1px_var(--border)]',
+				isOwn ? 'me-2.5' : 'ms-2.5',
 			)}
 		>
 			{reactions.map((reaction) => {
@@ -155,14 +155,9 @@ export function MessageReactions({
 				return (
 					<Button
 						key={reaction.emoji}
-						variant="secondary"
+						variant="ghost"
 						size="xs"
-						className={cn(
-							CHIP,
-							styles.chip,
-							reaction.mine && 'inset-ring-[1.5px] inset-ring-foreground/70',
-							pendingEmoji === reaction.emoji && 'opacity-60',
-						)}
+						className={cn(EMOJI, styles.chip, pendingEmoji === reaction.emoji && 'opacity-60')}
 						onClick={() => onToggle?.(reaction.emoji, reaction.mine)}
 						disabled={pendingEmoji !== null}
 						aria-pressed={reaction.mine}
@@ -174,17 +169,21 @@ export function MessageReactions({
 							sender: senderName,
 						})}
 					>
-						<span className="text-base leading-none">{reaction.emoji}</span>
-						{reaction.count > 1 && <span>{reaction.count}</span>}
+						{reaction.emoji}
 					</Button>
 				);
 			})}
 			{isNew && (
 				<span
 					aria-hidden
-					className={cn(CHIP, styles.chip, 'inline-flex items-center justify-center opacity-60')}
+					className={cn(EMOJI, styles.chip, 'inline-flex items-center justify-center opacity-60')}
 				>
-					<span className="text-base leading-none">{pendingEmoji}</span>
+					{pendingEmoji}
+				</span>
+			)}
+			{total > 1 && (
+				<span aria-hidden className="px-1 text-muted-foreground">
+					{total}
 				</span>
 			)}
 		</div>

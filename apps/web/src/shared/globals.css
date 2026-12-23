@@ -311,7 +311,10 @@ textarea,
 /* Tab bar: one capsule, the marker glides to the active tab. The fifth is the number of tabs. */
 .tab-capsule {
 	--tab-line: color-mix(in oklab, var(--background) 90%, var(--foreground));
-	transition: margin-right 0.38s cubic-bezier(0.3, 1.25, 0.5, 1);
+	transition:
+		margin-right 0.38s cubic-bezier(0.3, 1.25, 0.5, 1),
+		scale 0.3s cubic-bezier(0.3, 0, 0.1, 1);
+	transform-origin: 50% 100%;
 }
 .tab-list::before {
 	content: "";
@@ -346,7 +349,7 @@ textarea,
 /* The page's main action: a round button in the same row as the tab capsule, as high as the
    capsule. The row follows the width, so it also holds on small phones and with large text. */
 :root {
-	--tab-row: min(3.625rem, 17vw);
+	--tab-row: min(3.5rem, 17vw);
 	--tab-row-inset: min(0.75rem, 3.1vw);
 }
 .thumb-round {
@@ -369,6 +372,11 @@ textarea,
 	height: 45%;
 	margin: 0;
 	stroke-width: 2.2;
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-nav-small] .tab-capsule {
+		scale: 0.86;
+	}
 }
 html:has([data-page-primary-action="round"]) .tab-capsule {
 	margin-right: calc(var(--tab-row) + min(0.5rem, 2vw));

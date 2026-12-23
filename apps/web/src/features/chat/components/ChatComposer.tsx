@@ -14,7 +14,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { AtIcon, CloseIcon, SendIcon } from '@/components/ui/icons';
 import { Textarea } from '@/components/ui/textarea';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { removeDraft } from '@/core/offline/drafts';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
@@ -304,41 +303,55 @@ export function ChatComposer({
 				onSelect={insertMention}
 				onHoverIndex={setMentionActiveIndex}
 			/>
-			{replyToMessageId && (
+			{/* One capsule for everything that belongs to the message being written. */}
+			<div className="glass flex min-w-0 flex-col rounded-[1.625rem] p-1 has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-foreground/20">
+				{replyToMessageId && (
+					<div
+						style={personStyle(replyName)}
+						className={cn(
+							styles.person,
+							'mb-1 flex items-center gap-2 overflow-hidden rounded-[1.375rem] bg-foreground/6 ps-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-duration:150ms]',
+						)}
+					>
+						<div className="my-2 min-w-0 flex-1 border-s-[3px] border-(--name) ps-2.5 text-sm leading-[1.1875rem]">
+							<p className="line-clamp-2 font-bold text-(--name) [overflow-wrap:anywhere]">
+								{replyToOwn ? t('replyToYou') : t('replyTo', { name: replyName })}
+							</p>
+							<p className="truncate text-muted-foreground">{replyToPreview ?? '…'}</p>
+						</div>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							className="size-11 shrink-0"
+							onClick={onClearReply}
+							aria-label={t('cancelReply')}
+						>
+							<CloseIcon aria-hidden className="size-5" />
+						</Button>
+					</div>
+				)}
 				<div
-					style={personStyle(replyName)}
 					className={cn(
-						styles.person,
-						'glass flex items-center gap-2.5 rounded-[1.5rem] p-1.5 ps-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-duration:150ms]',
+						'flex items-end justify-end',
+						// With very large text the words get the full width and the button a line of its own.
+						hasText && '@max-[16rem]:flex-wrap',
 					)}
 				>
-					<MemberAvatar name={replyName} size={32} className="@max-[16rem]:hidden" />
-					<div className="min-w-0 flex-1 border-s-[3px] border-(--name) ps-2.5 text-sm leading-[1.1875rem]">
-						<p className="line-clamp-2 font-bold text-(--name) [overflow-wrap:anywhere]">
-							{replyToOwn ? t('replyToYou') : t('replyTo', { name: replyName })}
-						</p>
-						<p className="truncate text-muted-foreground">{replyToPreview ?? '…'}</p>
-					</div>
-					<Button
-						type="button"
-						variant="secondary"
-						size="icon"
-						className="size-11 shrink-0"
-						onClick={onClearReply}
-						aria-label={t('cancelReply')}
-					>
-						<CloseIcon aria-hidden className="size-5" />
-					</Button>
-				</div>
-			)}
-			<div
-				className={cn(
-					'flex items-end justify-end gap-2',
-					// With very large text the words get the full width and the button a line of its own.
-					hasText && '@max-[16rem]:flex-wrap @max-[16rem]:*:first:basis-full',
-				)}
-			>
-				<div className="glass flex min-h-12 min-w-0 flex-1 items-end rounded-[1.5rem] p-0.5 has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-foreground/20">
+					{visibleMembers.length > 0 && (
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onMouseDown={(event) => event.preventDefault()}
+							onClick={startMention}
+							disabled={!draftHydrated}
+							aria-label={t('mentionAria')}
+							className={cn('size-11 shrink-0', hasText && '@max-[16rem]:hidden')}
+						>
+							<AtIcon aria-hidden className="size-5.5" />
+						</Button>
+					)}
 					<Textarea
 						ref={textareaRef}
 						value={draft}
@@ -353,35 +366,25 @@ export function ChatComposer({
 						aria-controls={mentionOpen ? mentionListboxId : undefined}
 						aria-activedescendant={activeOptionId}
 						// One line while empty: with large text the wrapped placeholder would take the history's place.
-						className="max-h-[min(8rem,20dvh)] min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent px-3.5 py-[0.6875rem] text-base leading-[1.375rem] placeholder:truncate placeholder-shown:h-11 placeholder-shown:overflow-hidden focus-visible:ring-0 disabled:bg-transparent"
+						className={cn(
+							'max-h-[min(8rem,20dvh)] min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent px-1.5 py-[0.6875rem] text-base leading-[1.375rem] placeholder:truncate placeholder-shown:h-11 placeholder-shown:overflow-hidden focus-visible:ring-0 disabled:bg-transparent',
+							hasText && '@max-[16rem]:basis-full',
+							visibleMembers.length === 0 && 'ps-3.5',
+						)}
 					/>
-					{!hasText && visibleMembers.length > 0 && (
+					{hasText && (
 						<Button
 							type="button"
-							variant="ghost"
-							size="icon"
+							// Keeps the focus, and with it the keyboard, in the field.
 							onMouseDown={(event) => event.preventDefault()}
-							onClick={startMention}
-							disabled={!draftHydrated}
-							aria-label={t('mentionAria')}
-							className="size-11 shrink-0"
+							onClick={submit}
+							aria-label={t('sendAria')}
+							className="size-11 shrink-0 rounded-full bg-yellow p-0 text-on-yellow hover:bg-yellow active:bg-yellow motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:[animation-duration:180ms]"
 						>
-							<AtIcon aria-hidden className="size-5.5" />
+							<SendIcon aria-hidden className="size-6" />
 						</Button>
 					)}
 				</div>
-				{hasText && (
-					<Button
-						type="button"
-						// Keeps the focus, and with it the keyboard, in the field.
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={submit}
-						aria-label={t('sendAria')}
-						className="size-12 shrink-0 rounded-full bg-yellow p-0 text-on-yellow hover:bg-yellow active:bg-yellow motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:[animation-duration:180ms]"
-					>
-						<SendIcon aria-hidden className="size-6" />
-					</Button>
-				)}
 			</div>
 		</div>
 	);

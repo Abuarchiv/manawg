@@ -2,10 +2,12 @@
 .room {
 	--own: #ffdb4a;
 	--ground: #f7f1df;
+	--chip: #fff;
 }
 /* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
 :global(.dark) .room {
 	--ground: #14130f;
+	--chip: #2b2b2d;
 }
 /* The wall behind the talk. It runs behind the header and the field, which float over it as glass. */
 .wall {
@@ -36,6 +38,26 @@
 /* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
 :global(.dark) .own .person {
 	--name: var(--member-ink);
+}
+
+/* The last bubble of a run points at who said it. */
+.tail::after {
+	content: "";
+	position: absolute;
+	right: -9px;
+	bottom: -1px;
+	z-index: -1;
+	width: 24px;
+	height: 20px;
+	background: inherit;
+	clip-path: path(
+		"M16 0V9C16 14 19 17.5 24 19.5C19 20.5 14.5 19.5 11.5 17.5C8.5 19.2 5 20 0 20V0Z"
+	);
+}
+.person:not(:has(.own)) .tail::after {
+	right: auto;
+	left: -9px;
+	transform: scaleX(-1);
 }
 
 /* `--tone` is yellow for own messages, else the colour of the sender. */

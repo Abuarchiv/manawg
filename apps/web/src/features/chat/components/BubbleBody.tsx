@@ -18,8 +18,10 @@ export interface BubbleBodyProps {
 	message: BubbleMessage;
 	senderName: string;
 	isOwn: boolean;
-	/** First bubble of a run by the same person: carries the name, and the corner above it is round. */
+	/** First bubble of a run by the same person: carries the name. */
 	startsRun: boolean;
+	/** Last bubble of the run: carries the tail. */
+	endsRun: boolean;
 	memberNames: readonly string[];
 	ownName: string;
 	/** Null when the message answers nothing; its `message` is null when it lies in an older page. */
@@ -47,6 +49,7 @@ export function BubbleBody({
 	senderName,
 	isOwn,
 	startsRun,
+	endsRun,
 	memberNames,
 	ownName,
 	quote,
@@ -89,14 +92,13 @@ export function BubbleBody({
 			<div
 				// The transparent border shows up in forced colors, where the fills drop out.
 				className={cn(
-					'relative w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.375rem]',
-					!story && (isOwn ? 'rounded-br-[0.375rem]' : 'rounded-bl-[0.375rem]'),
-					(story || !startsRun) && (isOwn ? 'rounded-tr-[0.375rem]' : 'rounded-tl-[0.375rem]'),
+					'relative isolate w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.375rem]',
 					hasReactions && 'pb-1.5',
 					isEmoji
 						? [styles.quiet, isOwn && '[--edge:80%] [--fill:32%]']
 						: [
 								'shadow-[0_1px_1px_rgb(70_50_10/0.08)] dark:shadow-none',
+								endsRun && !message.imageUrl && styles.tail,
 								isOwn ? [styles.own, 'bg-(--own) text-on-yellow'] : 'bg-(--bubble)',
 							],
 				)}

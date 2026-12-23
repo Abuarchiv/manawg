@@ -140,14 +140,14 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs, badge }: 
 					window.scrollTo({ top: 0 });
 				}}
 				className={cn(
-					'relative flex h-[calc(var(--tab-row)-8px)] w-full flex-col items-center justify-center gap-px rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
+					'relative flex h-[calc(var(--tab-row)-8px)] w-full items-center justify-center rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
 					isActive ? 'text-foreground' : 'text-foreground/70',
 				)}
 			>
 				<svg
 					viewBox="0 0 24 24"
 					aria-hidden="true"
-					className="size-[min(1.5rem,28px)]"
+					className="size-[min(1.625rem,30px)]"
 					fill="none"
 					stroke="currentColor"
 					strokeWidth={1.8}
@@ -156,9 +156,7 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs, badge }: 
 				>
 					{isActive ? FILLED[iconKey] : <path d={OUTLINES[iconKey]} />}
 				</svg>
-				<span className="max-w-full text-center text-[length:min(0.75rem,3.2vw)] leading-[1.17] font-semibold tracking-[-0.01em] whitespace-nowrap">
-					{labelText}
-				</span>
+				<span className="sr-only">{labelText}</span>
 				{badge}
 			</Link>
 		</li>

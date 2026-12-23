@@ -320,12 +320,12 @@ function ActionRow({
 			onClick={onClick}
 			className={cn(
 				// Sides and icon keep their size with large text, so that "Bearbeiten" fits on one line.
-				'relative flex min-h-13 w-full items-center justify-between gap-[12px] text-start text-base font-medium outline-none before:absolute before:inset-x-[-16px] before:inset-y-0 before:-z-1 active:before:bg-foreground/8 focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
+				'relative flex min-h-13 w-full items-center gap-[14px] text-start text-base font-medium outline-none before:absolute before:inset-x-[-16px] before:inset-y-0 before:-z-1 active:before:bg-foreground/8 focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
 				className,
 			)}
 		>
-			<span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
 			<Icon aria-hidden className="size-[22px] shrink-0" />
+			<span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
 		</button>
 	);
 }

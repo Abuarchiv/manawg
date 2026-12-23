@@ -165,6 +165,7 @@ export const MessageBubble = memo(function MessageBubble({
 		senderName,
 		isOwn,
 		startsRun,
+		endsRun,
 		memberNames,
 		ownName,
 		quote: quotedId

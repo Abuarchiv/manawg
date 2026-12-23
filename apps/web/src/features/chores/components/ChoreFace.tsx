@@ -145,7 +145,7 @@ export function PosterFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-38 w-full rounded-2xl p-[min(1.25rem,6cqw)] pb-19 text-left',
+					'flex min-h-38 w-full rounded-2xl p-[min(1.25rem,6cqw)] pb-19 text-left @max-[14rem]:min-h-0 @max-[14rem]:pb-3',
 					PRESS,
 				)}
 			>
@@ -161,7 +161,8 @@ export function PosterFace({
 			</button>
 			<span
 				data-slot="item-actions"
-				className="absolute inset-x-[min(1.25rem,6cqw)] bottom-5 z-1 flex w-fit @max-[10rem]:**:[svg]:hidden"
+				// With doubled text it grows, so it stands below the words instead of over them.
+				className="absolute inset-x-[min(1.25rem,6cqw)] bottom-5 z-1 flex w-fit @max-[14rem]:static @max-[14rem]:mx-[min(1.25rem,6cqw)] @max-[14rem]:mb-5 @max-[10rem]:**:[svg]:hidden"
 			>
 				{action}
 			</span>

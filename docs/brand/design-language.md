@@ -65,7 +65,7 @@ The start page shows what people did, not what the app counted.
 
 ## The conversation
 
-The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and yellow ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. Messages of one person in a row share one name and one tail. Chores and expenses appear in it as small cards with their thing.
+The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and yellow ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. The header reads from the left: back, the flat with its people, and on the right the two other pages of the section. Everything about the message being written sits in one capsule: mention, field, quoted message and send button. Messages of one person in a row share one name and one tail, and the reactions to a message share one pill with their total. Chores and expenses appear in it as small cards with their thing.
 
 ## Photos of things
 
@@ -80,7 +80,7 @@ Everyday things are shown as cut-out photos instead of icons: `choreThing`, `gro
 
 ## Navigation
 
-`AppBottomNav` is a floating capsule with five sections: Start, Chores, Shopping, Money, Flat. The capsule, the round header buttons and what floats over the chat are the only translucent surfaces; reduced transparency and forced colors make them solid. `SubNav` switches between the pages of a section: plain words, the current one on a grey pill. The header shows the title, the chat and the own avatar; pages below a section show a back button.
+`AppBottomNav` is a floating capsule with five sections: Start, Chores, Shopping, Money, Flat. It shows icons only, with the name for screen readers, and gets smaller while the page scrolls down. The capsule, the round header buttons and what floats over the chat are the only translucent surfaces; reduced transparency and forced colors make them solid. `SubNav` switches between the pages of a section: plain words, the current one on a grey pill. The header shows the title, the chat and the own avatar; pages below a section show a back button.
 
 Safari on iOS 27 tints its bars with the background color of a fixed element at the edge of the page that is at least 6px high. `StageEdge` and the strip below the tab capsule exist for that; keep the top 6px free of content.
 

@@ -190,26 +190,10 @@ test.describe('mobile layout matrix', () => {
 			const link = nav.getByRole('link', { name: new RegExp(`^${label}\\b`) });
 			await expect(link).toHaveCount(1);
 			const linkBox = await link.boundingBox();
-			const labelNode = link.getByText(label, { exact: true });
-			const labelBox = await labelNode.boundingBox();
-			const labelMetrics = await labelNode.evaluate((element) => {
-				const style = getComputedStyle(element);
-				return {
-					lineHeight: Number.parseFloat(style.lineHeight),
-					height: element.getBoundingClientRect().height,
-					scrollWidth: element.scrollWidth,
-					clientWidth: element.clientWidth,
-				};
-			});
 			expect(linkBox).not.toBeNull();
-			expect(labelBox).not.toBeNull();
-			if (!linkBox || !labelBox) continue;
+			if (!linkBox) continue;
 			expect(linkBox.width).toBeGreaterThanOrEqual(44);
 			expect(linkBox.height).toBeGreaterThanOrEqual(44);
-			expect(labelMetrics.height).toBeLessThanOrEqual(labelMetrics.lineHeight + 1);
-			expect(labelMetrics.scrollWidth).toBeLessThanOrEqual(labelMetrics.clientWidth + 1);
-			expect(labelBox.x).toBeGreaterThanOrEqual(linkBox.x);
-			expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(linkBox.x + linkBox.width + 1);
 		}
 		return { nav, navBox };
 	}
