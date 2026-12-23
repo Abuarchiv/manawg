@@ -74,7 +74,7 @@ const open = async (p, path) => {
 	await p.goto(`${wg}${path}`);
 	await p.waitForLoadState('networkidle');
 };
-/** Action sheets are dialogs on some pages and menus on others. */
+/** A row opens its sheet; a few things open a menu. */
 const actions = async (p, name) => {
 	await p.getByRole('button', { name }).first().click();
 	await p.getByRole('dialog').or(p.getByRole('menu')).first().waitFor();
@@ -102,6 +102,8 @@ const confirm = async (p) => {
 			.click();
 	else if (await armed.count()) await armed.first().click();
 };
+const sheet = (p, name) => p.getByRole('dialog', { name });
+const button = (p, name) => p.getByRole('button', { name, exact: true });
 /** Toasts may repeat the name, so only list rows count. */
 const gone = (p, text) =>
 	p.getByRole('listitem').filter({ hasText: text }).first().waitFor({ state: 'detached' });
@@ -115,18 +117,14 @@ await step(a, 'shopping-sheet', async (p) => {
 	await actions(p, /^Artikelaktionen: Hafermilch/);
 });
 await step(a, 'shopping-edit-long', async (p) => {
-	await pick(p, /^Bearbeiten$/i);
-	const box = p.getByRole('dialog').getByRole('textbox').first();
-	await box.fill(LONG);
-	await p
-		.getByRole('dialog')
-		.getByRole('button', { name: /speichern|übernehmen/i })
-		.first()
-		.click();
+	const item = p.getByRole('dialog');
+	await item.getByRole('textbox', { name: 'Name' }).fill(LONG);
+	await item.getByRole('button', { name: 'Speichern', exact: true }).click();
+	await item.waitFor({ state: 'detached' });
 	await p.getByText(SHORT).first().waitFor();
 });
 await step(a, 'shopping-delete-empty', async (p) => {
-	await actions(p, /^Artikelaktionen:/);
+	await actions(p, new RegExp(`^Artikelaktionen: ${SHORT}`));
 	await pick(p, /entfernen|löschen/i);
 	await confirm(p);
 	await gone(p, SHORT);
@@ -135,11 +133,12 @@ await step(a, 'shopping-delete-empty', async (p) => {
 // ---- Supplies: edit dialog, long name, remove, empty state
 await step(a, 'supply-edit', async (p) => {
 	await open(p, '/supplies');
+	await p.locator('[data-inventory-item]', { hasText: 'Klopapier' }).click();
 	await p.getByRole('button', { name: 'Klopapier bearbeiten' }).click();
-	await p.getByRole('dialog').waitFor();
+	await p.getByRole('textbox', { name: 'Name' }).waitFor();
 });
 await step(a, 'supply-edit-long', async (p) => {
-	await p.getByRole('dialog').getByRole('textbox').first().fill(LONG);
+	await p.getByRole('textbox', { name: 'Name' }).fill(LONG);
 	await p
 		.getByRole('dialog')
 		.getByRole('button', { name: /speichern/i })
@@ -157,83 +156,96 @@ await step(a, 'supply-remove-empty', async (p) => {
 	await gone(p, SHORT);
 });
 
-// ---- Chore plan: action sheet, edit, distribution panel, absence dialog, delete, empty
+// ---- Chore plan: chore sheet, edit, distribution sheet, absence form, delete, empty
+const choreMenu = async (p, title, entry) => {
+	await open(p, '/chores');
+	await actions(p, title);
+	await p.getByRole('button', { name: /^Weitere Aktionen:/ }).click();
+	await p.getByRole('menuitem', { name: entry }).click();
+};
 await step(a, 'chores-sheet', async (p) => {
 	await open(p, '/chores');
-	await actions(p, /^Aufgabenaktionen: Bad putzen/);
+	await actions(p, /^Bad putzen/);
 });
 await step(a, 'chores-edit-long', async (p) => {
-	await pick(p, /^Aufgabe bearbeiten/);
-	const d = p.getByRole('dialog', { name: /bearbeiten/i });
-	await d.getByLabel('Aufgabe').fill(LONG);
-	await d
-		.getByRole('button', { name: /speichern/i })
-		.first()
-		.click();
+	await choreMenu(p, /^Bad putzen/, 'Bearbeiten');
+	const d = sheet(p, 'Aufgabe bearbeiten');
+	await d.getByRole('textbox', { name: 'Aufgabe' }).fill(LONG);
+	await d.getByRole('button', { name: 'Änderungen speichern' }).click();
+	await d.waitFor({ state: 'detached' });
 	await p.getByText(SHORT).first().waitFor();
 });
 await step(a, 'chores-rotation', async (p) => {
-	await p.getByRole('button', { name: 'So wird verteilt' }).click();
-	await wait(500);
+	await open(p, '/chores');
+	await p.getByRole('button', { name: /^Verteilung ansehen/ }).click();
+	await sheet(p, 'Verteilung').waitFor();
 });
 await step(a, 'chores-absence', async (p) => {
-	await p.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
-	await p.getByRole('button', { name: 'Abwesenheitsformular schließen' }).waitFor();
+	await open(p, '/chores');
+	await button(p, 'Abwesenheiten').click();
+	await button(p, 'Abwesenheit eintragen').click();
+	await sheet(p, 'Abwesenheit eintragen').waitFor();
 });
 await step(a, 'chores-absence-save', async (p) => {
-	await p.getByLabel('Abwesenheit von').fill(iso(DAY).slice(0, 10));
-	await p.getByLabel('Abwesenheit bis').fill(iso(3 * DAY).slice(0, 10));
-	await p.getByRole('button', { name: 'Abwesenheit speichern' }).click();
+	await p.getByLabel('Von', { exact: true }).fill(iso(DAY).slice(0, 10));
+	await p.getByLabel('Bis', { exact: true }).fill(iso(3 * DAY).slice(0, 10));
+	await button(p, 'Abwesenheit speichern').click();
 	await p.getByRole('button', { name: /^Abwesenheit von .* entfernen$/ }).waitFor();
 });
 await step(a, 'chores-delete-empty', async (p) => {
-	await actions(p, /^Aufgabenaktionen:/);
-	await pick(p, /^Aufgabe entfernen/);
+	await choreMenu(p, new RegExp(`^${SHORT}`), 'Aufgabe entfernen');
 	await confirm(p);
 	await gone(p, SHORT);
 });
 
-// ---- Expenses: details, action sheet, edit, settle, delete
+// ---- Expenses: detail sheet, edit, settle, delete
 await step(a, 'expense-details', async (p) => {
 	await open(p, '/expenses');
 	await p.getByRole('button', { name: /^Details öffnen: Wocheneinkauf/ }).click();
 	await p.getByRole('button', { name: /^Als bezahlt markieren/ }).waitFor();
 });
-await step(a, 'expense-sheet', async (p) => {
-	await actions(p, 'Aktionen für Wocheneinkauf');
-});
 await step(a, 'expense-edit-form', async (p) => {
-	await pick(p, /bearbeiten/i);
-	await p.getByLabel('Beschreibung').waitFor();
+	await button(sheet(p, 'Ausgabe'), 'Bearbeiten').click();
+	await p.getByRole('textbox', { name: 'Beschreibung' }).waitFor();
 });
 await step(a, 'expense-edit-save', async (p) => {
-	await p.getByLabel('Beschreibung').fill(LONG);
-	await p.getByLabel('Betrag').fill('99999,99');
-	await p.getByRole('button', { name: 'Ausgabe speichern' }).click();
+	await p.getByRole('textbox', { name: 'Beschreibung' }).fill(LONG);
+	await p.getByRole('textbox', { name: 'Betrag' }).fill('99999,99');
+	await button(p, 'Ausgabe speichern').click();
 	await p.getByText(SHORT).first().waitFor();
 });
 await step(b, 'expense-b-balance', async (p) => {
 	await open(p, '/expenses');
 });
-await step(b, 'settle-dialog', async (p) => {
-	await p.getByRole('button', { name: 'Ausgleichen' }).first().click();
-	await p.getByRole('alertdialog').waitFor();
-});
-await step(b, 'settle-confirm', async (p) => {
+await step(b, 'settle-sheet', async (p) => {
 	await p
-		.getByRole('alertdialog')
-		.getByRole('button', { name: /bar eintragen/i })
+		.getByRole('button', { name: /^Ausgleichen/ })
 		.first()
 		.click();
-	await p.getByRole('alertdialog').waitFor({ state: 'detached' });
+	await sheet(p, 'Zahlung eintragen').waitFor();
+});
+await step(b, 'settle-confirm', async (p) => {
+	const d = sheet(p, 'Zahlung eintragen');
+	// Shares and cash: the member says first what was paid. One way alone has no choice.
+	const choice = d.getByRole('radio').first();
+	const record = d.getByRole('button', { name: /(als bezahlt|bar) eintragen$/ });
+	await choice.or(record).first().waitFor();
+	if (await choice.count()) await choice.check({ force: true });
+	await record.click();
+	await d.waitFor({ state: 'detached' });
 	await wait(800);
 });
 await step(a, 'expense-delete-empty', async (p) => {
 	await open(p, '/expenses');
-	await actions(p, /^Aktionen für/);
-	await pick(p, /entfernen|löschen/i);
+	await actions(p, /^Details öffnen:/);
+	// A settled expense keeps its amounts; the share is opened again before deleting.
+	await p.getByRole('button', { name: /^Wieder als offen markieren:/ }).click();
+	const ask = p.getByRole('alertdialog');
+	await button(ask, 'Wieder als offen markieren').click();
+	await ask.waitFor({ state: 'detached' });
+	await button(sheet(p, 'Ausgabe'), 'Löschen').click();
 	await confirm(p);
-	await wait(800);
+	await p.getByRole('button', { name: /^Details öffnen:/ }).waitFor({ state: 'detached' });
 });
 
 // ---- Recurring expenses: details, pause, delete
@@ -247,11 +259,9 @@ await step(a, 'recurring-pause', async (p) => {
 	await wait(800);
 });
 await step(a, 'recurring-delete-empty', async (p) => {
-	await p.getByRole('button', { name: 'Pausiert' }).click();
-	await p.getByRole('button', { name: /^Details öffnen: Internet/ }).click();
 	await p.getByRole('button', { name: 'Internet löschen' }).click();
 	await confirm(p);
-	await p.getByRole('status').filter({ hasText: '0 Fixkosten sichtbar' }).waitFor();
+	await p.getByRole('button', { name: /^Details öffnen: Internet/ }).waitFor({ state: 'detached' });
 });
 
 // ---- Statement: month navigation
@@ -266,27 +276,36 @@ await step(a, 'statement-next', async (p) => {
 	await wait(600);
 });
 
-// ---- Calendar: edit dialog, month view, delete
-await step(a, 'calendar-edit', async (p) => {
+// ---- Calendar: event sheet, edit, month view, delete
+await step(a, 'calendar-event', async (p) => {
 	await open(p, '/calendar');
-	await p.getByRole('button', { name: /^Hausversammlung / }).click();
-	await p.getByRole('dialog').waitFor();
+	await p
+		.getByRole('button', { name: /Hausversammlung/ })
+		.first()
+		.click();
+	await sheet(p, 'Termin').waitFor();
 });
 await step(a, 'calendar-edit-long', async (p) => {
-	await p.getByRole('dialog').getByLabel('Titel').fill(LONG);
-	await p.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click();
+	await button(sheet(p, 'Termin'), 'Bearbeiten').click();
+	const d = sheet(p, 'Termin bearbeiten');
+	await d.getByRole('textbox', { name: 'Titel' }).fill(LONG);
+	await button(d, 'Speichern').click();
+	await d.waitFor({ state: 'detached' });
 	await p.getByText(SHORT).first().waitFor();
 });
 await step(a, 'calendar-month', async (p) => {
-	await p.getByRole('tab', { name: 'Monat' }).click();
-	await wait(600);
+	await open(p, '/calendar');
+	await button(p, 'Monat').click();
+	await p.getByRole('grid').waitFor();
 });
 await step(a, 'calendar-delete-empty', async (p) => {
-	await p.getByRole('tab', { name: 'Agenda' }).click();
-	await p.getByRole('button').filter({ hasText: LONG }).click();
-	await p.getByRole('dialog').getByRole('button', { name: 'Termin löschen' }).click();
+	const event = p.getByRole('button').filter({ hasText: LONG });
+	await button(p, 'Agenda').click();
+	await event.first().click();
+	await button(sheet(p, 'Termin'), 'Weitere Aktionen').click();
+	await pick(p, /löschen/i);
 	await confirm(p);
-	await p.getByRole('button').filter({ hasText: LONG }).waitFor({ state: 'detached' });
+	await event.first().waitFor({ state: 'detached' });
 });
 
 // ---- Pinboard: menu, edit, resolve, empty
@@ -346,13 +365,14 @@ await step(a, 'settings-data', async (p) => {
 });
 await step(a, 'dark-on', async (p) => {
 	await p.getByRole('tab', { name: 'Profil' }).click();
-	await p.getByRole('button', { name: 'Dunkel' }).click();
+	// The three looks are radios under their pictures.
+	await p.getByRole('radio', { name: 'Dunkel' }).check({ force: true });
 	await wait(400);
 });
 await step(a, 'dark-dashboard', async (p) => open(p, ''));
 await step(b, 'dark-b-chat', async (p) => {
 	await open(p, '/settings');
-	await p.getByRole('button', { name: 'Dunkel' }).click();
+	await p.getByRole('radio', { name: 'Dunkel' }).check({ force: true });
 	await open(p, '/chat');
 });
 await step(b, 'dark-b-activity', async (p) => {
@@ -362,7 +382,7 @@ await step(b, 'dark-b-activity', async (p) => {
 });
 await step(a, 'light-back', async (p) => {
 	await open(p, '/settings');
-	await p.getByRole('button', { name: 'Hell' }).click();
+	await p.getByRole('radio', { name: 'Hell' }).check({ force: true });
 	await wait(300);
 });
 

@@ -129,7 +129,7 @@ test.describe('English sweep', () => {
 
 					if (path === '/shopping') {
 						// The shopping list adds inline: a typed item enables the button, and the unmocked write fails.
-						await page.getByPlaceholder('e.g. 2 avocados').fill('2 oat milk');
+						await page.getByLabel('Item name').fill('2 oat milk');
 						await page.getByRole('button', { name: 'Add item', exact: true }).click();
 						await page.waitForTimeout(1_000);
 						await expectEnglishPage(page);
@@ -210,6 +210,7 @@ test.describe('English sweep', () => {
 							{
 								id: 'recurring-label-audit',
 								description: 'Music plan',
+								category: 'leisure',
 								amountCents: 999,
 								currency: 'EUR',
 								paidByMemberId: memberId,
@@ -252,6 +253,7 @@ test.describe('English sweep', () => {
 								amountCents: 2000,
 								currency: 'EUR',
 								description: 'Weekly shop',
+								category: 'groceries',
 								imageUrl: null,
 								occurredAt: '2026-09-24T17:00:00.000Z',
 								createdAt: '2026-09-24T17:00:00.000Z',

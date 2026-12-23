@@ -24,6 +24,20 @@ test.describe('fab summary overlay', () => {
 		);
 	}
 
+	/** Boxes of the month's label, amount and share at the top of the fixed costs. */
+	function summaryRects(page: Page) {
+		return page.getByText('Fixkosten pro Monat', { exact: true }).evaluate((label) => {
+			const range = document.createRange();
+			range.selectNodeContents(label.parentElement ?? label);
+			return Array.from(range.getClientRects(), ({ top, right, bottom, left }) => ({
+				top,
+				right,
+				bottom,
+				left,
+			}));
+		});
+	}
+
 	for (const width of [320, 360]) {
 		for (const colorScheme of ['light', 'dark'] as const) {
 			if (width !== 320) continue;
@@ -37,7 +51,7 @@ test.describe('fab summary overlay', () => {
 				await enableLargeText(page);
 				await dismissOnboarding(page);
 				await expect(page.getByRole('heading', { name: 'Fixkosten', exact: true })).toBeVisible();
-				await expect(page.getByText('Dein Anteil', { exact: true })).toBeVisible();
+				await expect(page.getByText('Fixkosten pro Monat', { exact: true })).toBeVisible();
 				const actionButton = page.getByRole('button', {
 					name: 'Fixkosten hinzufügen',
 					exact: true,
@@ -60,7 +74,7 @@ test.describe('fab summary overlay', () => {
 						.evaluate((wrapper) => getComputedStyle(wrapper).pointerEvents),
 					hitArea: await actionButton.evaluate((button) => {
 						const style = getComputedStyle(button, '::after');
-						return { width: style.width, height: style.height, minWidth: style.minWidth };
+						return { width: style.width, height: style.height };
 					}),
 					iconAlignment: await actionButton.evaluate((button) => {
 						const buttonBox = button.getBoundingClientRect();
@@ -106,27 +120,7 @@ test.describe('fab summary overlay', () => {
 							gapPassesThrough: gap?.closest('[data-page-primary-action]') !== wrapper,
 						};
 					}),
-					amounts: await page.evaluate(() => {
-						const label = Array.from(document.querySelectorAll('p')).find(
-							(element) => element.textContent?.trim() === 'Dein Anteil',
-						);
-						const textElements = [
-							label,
-							...Array.from(label?.parentElement?.querySelectorAll('p') ?? []).filter(
-								(element) => element !== label,
-							),
-						].filter(
-							(element): element is HTMLParagraphElement => element instanceof HTMLParagraphElement,
-						);
-						return textElements.flatMap((element) => {
-							const range = document.createRange();
-							range.selectNodeContents(element);
-							return Array.from(range.getClientRects()).map((rect) => {
-								const { top, right, bottom, left } = rect;
-								return { top, right, bottom, left };
-							});
-						});
-					}),
+					amounts: await summaryRects(page),
 				};
 				await page.screenshot({
 					path: testInfo.outputPath(`fab-${width}-${colorScheme}.png`),
@@ -135,8 +129,8 @@ test.describe('fab summary overlay', () => {
 
 				expect(geometry.rootFontSize).toBe('32px');
 				expect(geometry.action).not.toBeNull();
-				expect(geometry.action?.width).toBe(44);
-				expect(geometry.action?.height).toBe(44);
+				expect(geometry.action?.width).toBeGreaterThanOrEqual(44);
+				expect(geometry.action?.height).toBe(geometry.action?.width);
 				expect(geometry.amounts.length).toBeGreaterThan(0);
 				const overlapsAmount = geometry.amounts.some(
 					(amount) =>
@@ -150,7 +144,8 @@ test.describe('fab summary overlay', () => {
 				expect(geometry.actionFontSize).toBe('0px');
 				expect(geometry.actionPointerEvents).toBe('auto');
 				expect(geometry.wrapperPointerEvents).toBe('none');
-				expect(geometry.hitArea).toEqual({ width: '44px', height: '44px', minWidth: '44px' });
+				expect(Number.parseFloat(geometry.hitArea.width)).toBeGreaterThanOrEqual(44);
+				expect(Number.parseFloat(geometry.hitArea.height)).toBeGreaterThanOrEqual(44);
 				expect(geometry.iconAlignment?.x).toBeLessThanOrEqual(1);
 				expect(geometry.iconAlignment?.y).toBeLessThanOrEqual(1);
 				expect(geometry.pointerTargets.centerTargetsButton).toBe(true);
@@ -158,27 +153,7 @@ test.describe('fab summary overlay', () => {
 
 				await page.evaluate(() => window.scrollBy(0, 100));
 				await expect(actionButton).toBeVisible();
-				const scrolledAmounts = await page.evaluate(() => {
-					const label = Array.from(document.querySelectorAll('p')).find(
-						(element) => element.textContent?.trim() === 'Dein Anteil',
-					);
-					const textElements = [
-						label,
-						...Array.from(label?.parentElement?.querySelectorAll('p') ?? []).filter(
-							(element) => element !== label,
-						),
-					].filter(
-						(element): element is HTMLParagraphElement => element instanceof HTMLParagraphElement,
-					);
-					return textElements.flatMap((element) => {
-						const range = document.createRange();
-						range.selectNodeContents(element);
-						return Array.from(range.getClientRects()).map((rect) => {
-							const { top, right, bottom, left } = rect;
-							return { top, right, bottom, left };
-						});
-					});
-				});
+				const scrolledAmounts = await summaryRects(page);
 				const actionAfterScroll = await actionButton.boundingBox();
 				const overlapsAfterScroll = scrolledAmounts.some(
 					(amount) =>
@@ -226,8 +201,8 @@ test.describe('fab summary overlay', () => {
 			const action = page.getByRole('button', { name: label, exact: true });
 			await expect(action).toBeVisible();
 			const box = await action.boundingBox();
-			expect(box?.width).toBe(44);
-			expect(box?.height).toBe(44);
+			expect(box?.width).toBeGreaterThanOrEqual(44);
+			expect(box?.height).toBe(box?.width);
 		}
 
 		await navigateToFeature(page, `/wg/${SHARE_CODE}/shopping`);
@@ -291,7 +266,7 @@ test.describe('fab summary overlay', () => {
 test.describe('expense share rows', () => {
 	skipUnlessFixtures();
 
-	test('an expanded expense lists each share as a list item', async ({ page }) => {
+	test('an open expense lists each share as a list item', async ({ page }) => {
 		const SHARE_CODE = FIXTURE_WG.shareCode;
 		const createdAt = new Date().toISOString();
 		const debtors = [
@@ -404,7 +379,8 @@ test.describe('date integrity ui', () => {
 		await navigateToFeature(page, `/wg/${SHARE_CODE}/calendar`);
 		await dismissOnboarding(page);
 		await expect(page.getByRole('heading', { name: 'Kalender', exact: true })).toBeVisible();
-		await page.getByRole('button', { name: 'Termin hinzufügen', exact: true }).click();
+		// An empty calendar offers it twice: in the empty state and as the main action.
+		await page.getByRole('button', { name: 'Termin hinzufügen', exact: true }).first().click();
 		await expect(page.getByRole('heading', { name: 'Neuer Termin', exact: true })).toBeVisible();
 	}
 
@@ -442,10 +418,11 @@ test.describe('date integrity ui', () => {
 		await openCalendarCreate(page, MOBILE_VIEWPORT);
 
 		await page.getByLabel('Titel').fill('WG-Termin');
-		const start = page.getByLabel('Beginn');
-		const end = page.getByLabel('Ende (optional)');
-		await start.fill('2026-09-22T14:00');
-		await end.fill('2026-09-22T15:00');
+		const start = page.locator('#event-create-start');
+		const end = page.locator('#event-create-end');
+		await start.fill('2026-09-22');
+		await page.locator('#event-create-start-time').fill('14:00');
+		await page.locator('#event-create-end-time').fill('15:00');
 		await page.getByRole('switch', { name: 'Ganztägig', exact: true }).click();
 
 		await expect(start).toHaveValue('2026-09-22');
@@ -479,8 +456,9 @@ test.describe('date integrity ui', () => {
 			await navigateToFeature(page, `/wg/${SHARE_CODE}/chores?panel=absences`);
 			await dismissOnboarding(page);
 
-			await page.getByLabel('Abwesenheit von').fill('2026-03-29');
-			await page.getByLabel('Abwesenheit bis').fill('2026-03-30');
+			const form = page.getByRole('dialog', { name: 'Abwesenheit eintragen' });
+			await form.getByLabel('Von', { exact: true }).fill('2026-03-29');
+			await form.getByLabel('Bis', { exact: true }).fill('2026-03-30');
 			await page.getByRole('button', { name: 'Abwesenheit speichern' }).click();
 			await expect.poll(() => post.bodies.length).toBe(1);
 
@@ -494,7 +472,8 @@ test.describe('date integrity ui', () => {
 	test('new calendar event starts at the next full hour', async ({ page }) => {
 		await page.clock.setFixedTime(new Date('2026-09-22T08:20:00Z'));
 		await openCalendarCreate(page, MOBILE_VIEWPORT);
-		await expect(page.getByLabel('Beginn')).toHaveValue('2026-09-22T11:00');
+		await expect(page.locator('#event-create-start')).toHaveValue('2026-09-22');
+		await expect(page.locator('#event-create-start-time')).toHaveValue('11:00');
 	});
 
 	test('picking a past day in the month view keeps that day for the new event', async ({
@@ -505,15 +484,16 @@ test.describe('date integrity ui', () => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${SHARE_CODE}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('tab', { name: 'Monat', exact: true }).click();
+		await page.getByRole('button', { name: 'Monat', exact: true }).click();
 		await page
 			.getByRole('button', { name: 'Donnerstag, 10. September 2026', exact: false })
 			.click();
 		await page.getByRole('button', { name: 'Termin hinzufügen', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Neuer Termin', exact: true })).toBeVisible();
 		// The day picked in the calendar (in the past) must not be silently
-		// discarded back to "today" — only the time-of-day defaults.
-		await expect(page.getByLabel('Beginn')).toHaveValue('2026-09-10T11:00');
+		// discarded back to "today" — only the time of day is a default: on another day, the evening.
+		await expect(page.locator('#event-create-start')).toHaveValue('2026-09-10');
+		await expect(page.locator('#event-create-start-time')).toHaveValue('19:00');
 	});
 
 	test('calendar reports a missing start only on save and leaves the end unchanged', async ({
@@ -523,13 +503,14 @@ test.describe('date integrity ui', () => {
 		await openCalendarCreate(page, MOBILE_VIEWPORT);
 		await page.getByLabel('Titel').fill('WG-Termin');
 
-		const start = page.getByLabel('Beginn');
-		const end = page.getByLabel('Ende (optional)');
-		await start.fill('2026-09-22T14:00');
-		await end.fill('2026-09-22T15:00');
+		const start = page.locator('#event-create-start');
+		const endTime = page.locator('#event-create-end-time');
+		await start.fill('2026-09-22');
+		await page.locator('#event-create-start-time').fill('14:00');
+		await endTime.fill('15:00');
 		await start.fill('');
 
-		await expect(end).toHaveValue('2026-09-22T15:00');
+		await expect(endTime).toHaveValue('15:00');
 		await expect(page.getByText('Startzeitpunkt fehlt.', { exact: true })).toHaveCount(0);
 		await page.getByRole('button', { name: 'Termin speichern', exact: true }).click();
 
@@ -539,7 +520,8 @@ test.describe('date integrity ui', () => {
 			.poll(() => start.evaluate((input) => (input as HTMLInputElement).validity.valueMissing))
 			.toBe(true);
 		await expect(start).toHaveValue('');
-		await expect(end).toHaveValue('2026-09-22T15:00');
+		await expect(page.locator('#event-create-end')).toHaveValue('2026-09-22');
+		await expect(endTime).toHaveValue('15:00');
 	});
 
 	for (const timezoneId of ['America/Los_Angeles', 'Pacific/Kiritimati']) {
@@ -582,17 +564,17 @@ test.describe('date integrity ui', () => {
 				await navigateToFeature(page, `/wg/${SHARE_CODE}/calendar`);
 				await expect(page.getByText(event.title, { exact: true })).toBeVisible();
 				await expect(page.getByText(finalDay.title, { exact: true })).toBeVisible();
-				await page.getByRole('tab', { name: 'Monat', exact: true }).click();
+				await page.getByRole('button', { name: 'Monat', exact: true }).click();
 				const loaded = page.waitForResponse((response) => response.url().includes('/events?'));
 				await page.getByRole('button', { name: 'Nächster Monat', exact: true }).click();
 				await loaded;
-				await page.getByRole('tab', { name: 'Agenda', exact: true }).click();
-				await expect(page.getByText(event.title, { exact: true })).toBeVisible();
-				await expect(
-					page
-						.getByRole('list', { name: /Dienstag, 22\. September$/ })
-						.getByText('ganztägig', { exact: true }),
-				).toBeVisible();
+				await page.getByRole('button', { name: 'Agenda', exact: true }).click();
+				await page.getByRole('button', { name: 'Heute', exact: true }).click();
+				// The event of today opens the agenda as its poster.
+				const poster = page.getByRole('region', { name: 'Nächster Termin' });
+				await expect(poster.getByText(event.title, { exact: true })).toBeVisible();
+				await expect(poster.getByText('ganztägig', { exact: true })).toBeVisible();
+				await expect(page.getByText(finalDay.title, { exact: true })).toBeVisible();
 			});
 		});
 	}

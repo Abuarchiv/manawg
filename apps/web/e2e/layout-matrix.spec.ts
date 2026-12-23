@@ -183,13 +183,14 @@ test.describe('mobile layout matrix', () => {
 		expect(navBox.x).toBeGreaterThanOrEqual(0);
 		expect(navBox.x + navBox.width).toBeLessThanOrEqual(width + 1);
 
-		const labels = ['Start', 'Haushalt', 'Finanzen', 'Austausch'] as const;
+		const labels = ['Start', 'Putzplan', 'Einkauf', 'Geld', 'WG'] as const;
 		expect(await nav.getByRole('link').count()).toBe(labels.length);
 		for (const label of labels) {
-			const link = nav.getByRole('link', { name: label, exact: true });
+			// A badge count may follow a tab's name.
+			const link = nav.getByRole('link', { name: new RegExp(`^${label}\\b`) });
 			await expect(link).toHaveCount(1);
 			const linkBox = await link.boundingBox();
-			const labelNode = link.locator('span').last();
+			const labelNode = link.getByText(label, { exact: true });
 			const labelBox = await labelNode.boundingBox();
 			const labelMetrics = await labelNode.evaluate((element) => {
 				const style = getComputedStyle(element);
@@ -241,6 +242,7 @@ test.describe('mobile layout matrix', () => {
 				top: Math.max(own.top, container.top),
 				bottom: Math.min(own.bottom, container.bottom),
 			};
+			const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight);
 			return expectedWords.map((word) => {
 				const start = value.indexOf(word);
 				if (start < 0) throw new Error(`layout title word missing: ${word}`);
@@ -259,6 +261,8 @@ test.describe('mobile layout matrix', () => {
 					boxRight: bounds.right,
 					boxTop: bounds.top,
 					boxBottom: bounds.bottom,
+					// A tight line height lets the letters' own box stand out above and below.
+					leading: Math.max(0, rect.height - lineHeight) / 2,
 				};
 			});
 		}, words);
@@ -266,8 +270,8 @@ test.describe('mobile layout matrix', () => {
 			expect(word.lineCount, word.word).toBe(1);
 			expect(word.left, word.word).toBeGreaterThanOrEqual(word.boxLeft - 1);
 			expect(word.right, word.word).toBeLessThanOrEqual(word.boxRight + 1);
-			expect(word.top, word.word).toBeGreaterThanOrEqual(word.boxTop - 1);
-			expect(word.bottom, word.word).toBeLessThanOrEqual(word.boxBottom + 1);
+			expect(word.top, word.word).toBeGreaterThanOrEqual(word.boxTop - word.leading - 1);
+			expect(word.bottom, word.word).toBeLessThanOrEqual(word.boxBottom + word.leading + 1);
 		}
 	}
 
@@ -286,23 +290,23 @@ test.describe('mobile layout matrix', () => {
 	async function assertInventoryModal(page: Page, width: number): Promise<void> {
 		expect(await page.evaluate(() => window.innerWidth)).toBe(width);
 		await expect(page.getByRole('heading', { name: 'Neuer Vorrat' })).toBeVisible();
-		for (const [label, control] of [
-			['Name', page.locator('#inventory-name')],
-			['Menge', page.locator('#inventory-qty')],
-			['Nachkaufen ab', page.locator('#inventory-threshold')],
-			['Einheit', page.locator('#inventory-unit')],
-			['Kategorie', page.locator('#inventory-category')],
+		// The name takes the line; the other values sit at the end of their rows.
+		for (const [label, control, minWidth] of [
+			['Name', page.locator('#inventory-name'), 140],
+			['Menge', page.locator('#inventory-qty'), 44],
+			['Nachkaufen ab', page.locator('#inventory-threshold'), 44],
+			['Einheit', page.locator('#inventory-unit'), 44],
+			['Kategorie', page.locator('#inventory-category'), 44],
 		] as const) {
 			const box = await measureBox(control);
 			expect(box).not.toBeNull();
 			if (!box) continue;
-			expect(box.width, label).toBeGreaterThanOrEqual(240);
+			expect(box.width, label).toBeGreaterThanOrEqual(minWidth);
 			expect(box.x + box.width, label).toBeLessThanOrEqual(width - 16 + 1);
 			expect(box.height, label).toBeGreaterThanOrEqual(44);
 		}
 		const help = page.getByText(
-			// Default Menge 0 ≤ Nachkaufen ab 1, so the form warns about the automatic shopping entry.
-			'Kommt beim Speichern direkt auf die Einkaufsliste.',
+			'Sinkt der Bestand auf 1 Stück, kommt der Vorrat auf die Einkaufsliste.',
 			{ exact: true },
 		);
 		const helpBox = await measureBox(help);
@@ -311,19 +315,23 @@ test.describe('mobile layout matrix', () => {
 			expect(helpBox.x).toBeGreaterThanOrEqual(16);
 			expect(helpBox.x + helpBox.width).toBeLessThanOrEqual(width - 16 + 1);
 		}
-		for (const label of ['Abbrechen', 'Speichern']) {
+		for (const [label, minWidth] of [
+			['Schließen', 40],
+			['Speichern', 200],
+		] as const) {
 			const button = page.getByRole('button', { name: label, exact: true });
 			const box = await measureBox(button);
 			expect(box).not.toBeNull();
 			if (!box) continue;
-			expect(box.width).toBeGreaterThanOrEqual(240);
+			expect(box.width).toBeGreaterThanOrEqual(minWidth);
 			// Buttons stay 36px visually; the ::after layer carries the 44px hit area.
 			const hitHeight = await button.evaluate(
 				(el) => Number.parseFloat(getComputedStyle(el, '::after').height) || 0,
 			);
 			expect(Math.max(box.height, hitHeight)).toBeGreaterThanOrEqual(44);
 			expect(box.x + box.width).toBeLessThanOrEqual(width - 16 + 1);
-			expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
+			// The hit area of the round close button counts as its scroll width.
+			if (label === 'Speichern') expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
 		}
 	}
 
@@ -395,69 +403,42 @@ test.describe('mobile layout matrix', () => {
 				expect(actionsBox.x + actionsBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
 			}
 		} else if (route === 'supplies') {
-			const row = page
-				.locator('[data-slot="item"]')
-				.filter({ hasText: LONG_INVENTORY_NAME })
-				.first();
-			const title = row.locator('[data-slot="item-title"]');
-			const name = title.locator(`span[title="${LONG_INVENTORY_NAME}"]`);
-			const quantity = row.locator('[data-slot="item-description"]');
-			const actions = row.locator('[data-slot="item-actions"]');
-			const contentRow = row.locator(':scope > div').first();
-			const contentRowMetrics = await contentRow.evaluate((element) => ({
-				clientWidth: element.clientWidth,
-				scrollWidth: element.scrollWidth,
-			}));
-			// 44px pseudo-element hit areas can extend 4px beyond each 36px icon button.
-			expect(contentRowMetrics.scrollWidth - contentRowMetrics.clientWidth).toBeLessThanOrEqual(8);
-			for (const text of [name, quantity]) {
-				const metrics = await text.evaluate((element) => ({
-					clientWidth: element.clientWidth,
-					scrollWidth: element.scrollWidth,
+			const place = page.locator('[data-inventory-item]').filter({ hasText: LONG_INVENTORY_NAME });
+			const name = place.locator(`span[title="${LONG_INVENTORY_NAME}"]`);
+			for (const element of [place, name]) {
+				const metrics = await element.evaluate((node) => ({
+					clientWidth: node.clientWidth,
+					scrollWidth: node.scrollWidth,
 				}));
 				expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
 			}
 			await expect(name).toHaveText(LONG_INVENTORY_NAME);
-			const rowBox = await row.boundingBox();
-			const titleBox = await title.boundingBox();
-			const actionsBox = await actions.boundingBox();
-			expect(rowBox).not.toBeNull();
-			expect(titleBox).not.toBeNull();
-			expect(actionsBox).not.toBeNull();
-			if (rowBox && titleBox && actionsBox) {
-				expect(titleBox.x).toBeGreaterThanOrEqual(rowBox.x);
-				expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
-				expect(actionsBox.x).toBeGreaterThanOrEqual(rowBox.x);
-				expect(actionsBox.x + actionsBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
-				expectRectsNotToOverlap(titleBox, actionsBox);
-			}
-			const buttons = await row.getByRole('button').all();
-			expect(buttons).toHaveLength(4);
-			for (const button of buttons) {
-				await expect(button).toBeVisible();
-				const box = await button.boundingBox();
-				const hitTarget = await button.evaluate((element) => {
-					const after = getComputedStyle(element, '::after');
-					return {
-						width: Number.parseFloat(after.width),
-						height: Number.parseFloat(after.height),
-					};
-				});
-				expect(box).not.toBeNull();
-				expect(hitTarget.width).toBeGreaterThanOrEqual(44);
-				expect(hitTarget.height).toBeGreaterThanOrEqual(44);
-				if (box && rowBox) {
-					expect(box.x).toBeGreaterThanOrEqual(rowBox.x);
-					expect(box.x + box.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+			const add = page.getByRole('button', { name: `Auf die Liste: ${LONG_INVENTORY_NAME}` });
+			await expect(add).toBeVisible();
+			const placeBox = await place.boundingBox();
+			const addBox = await add.boundingBox();
+			expect(placeBox).not.toBeNull();
+			expect(addBox).not.toBeNull();
+			if (placeBox && addBox) {
+				expect(placeBox.x).toBeGreaterThanOrEqual(16);
+				// Without a ground of its own only the words of the button line up with the name above.
+				expect(addBox.x).toBeGreaterThanOrEqual(12);
+				for (const box of [placeBox, addBox]) {
+					expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth - 16 + 1);
 				}
+				expectRectsNotToOverlap(placeBox, addBox);
 			}
-			const firstButton = buttons[0];
-			if (!firstButton) throw new Error('inventory row actions are missing');
-			await firstButton.focus();
-			for (const button of buttons.slice(1)) {
-				await page.keyboard.press('Tab');
-				await expect(button).toBeFocused();
-			}
+			// The pill stays 36px visually; its ::after layer carries the 44px hit area.
+			const hitTarget = await add.evaluate((element) => {
+				const after = getComputedStyle(element, '::after');
+				return { width: Number.parseFloat(after.width), height: Number.parseFloat(after.height) };
+			});
+			expect(hitTarget.width).toBeGreaterThanOrEqual(44);
+			expect(hitTarget.height).toBeGreaterThanOrEqual(44);
+			// Place, less, more, list: the order of the eye.
+			await place.focus();
+			for (let step = 0; step < 3; step += 1) await page.keyboard.press('Tab');
+			await expect(add).toBeFocused();
 		} else if (route === 'chores') {
 			const row = page.locator('[data-slot="item"]').filter({ hasText: 'Bad putzen' }).first();
 			expect(await row.count()).toBe(1);
@@ -489,47 +470,58 @@ test.describe('mobile layout matrix', () => {
 				expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth + 1);
 			}
 		} else {
-			const contentBox = await page.locator('[data-home-content]').boundingBox();
-			expect(contentBox).not.toBeNull();
-			if (contentBox)
-				expect(contentBox.x + contentBox.width).toBeLessThanOrEqual(viewportWidth + 1);
-			const detail = page.getByText('heute fällig', { exact: true });
-			await expect(detail).toHaveCount(1);
-			const detailMetrics = await detail.evaluate((element) => {
-				const card = element.closest('li');
-				if (!card) throw new Error('Home today row missing');
-				const cardStyle = getComputedStyle(card);
-				const cardInnerWidth =
-					card.getBoundingClientRect().width -
-					Number.parseFloat(cardStyle.paddingLeft) -
-					Number.parseFloat(cardStyle.paddingRight) -
-					Number.parseFloat(cardStyle.borderLeftWidth) -
-					Number.parseFloat(cardStyle.borderRightWidth);
-				const textNode = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
-				if (!textNode) throw new Error('Home focus detail text missing');
-				const value = textNode.textContent ?? '';
-				const words = ['heute', 'fällig'].map((word) => {
-					const start = value.indexOf(word);
-					const range = document.createRange();
-					range.setStart(textNode, start);
-					range.setEnd(textNode, start + word.length);
-					return { word, lineCount: range.getClientRects().length };
+			// Today's own chore stands on the stage: whole words, inside the screen.
+			const today = page.getByRole('region', { name: 'Für dich' });
+			for (const value of ['Heute bist du dran', 'Bad putzen']) {
+				const text = today.getByText(value, { exact: true });
+				await expect(text).toHaveCount(1);
+				const metrics = await text.evaluate((element) => {
+					const textNode = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+					if (!textNode) throw new Error('Home stage text node missing');
+					const content = textNode.textContent ?? '';
+					let start = 0;
+					const words = content.split(' ').map((word) => {
+						const range = document.createRange();
+						range.setStart(textNode, content.indexOf(word, start));
+						start = content.indexOf(word, start) + word.length;
+						range.setEnd(textNode, start);
+						const rect = range.getBoundingClientRect();
+						return {
+							word,
+							lineCount: range.getClientRects().length,
+							left: rect.left,
+							right: rect.right,
+						};
+					});
+					return words;
 				});
-				return { cardInnerWidth, detailWidth: element.getBoundingClientRect().width, words };
-			});
-			expect(detailMetrics.detailWidth).toBeLessThanOrEqual(detailMetrics.cardInnerWidth + 1);
-			for (const word of detailMetrics.words) expect(word.lineCount, word.word).toBe(1);
+				for (const word of metrics) {
+					expect(word.lineCount, word.word).toBe(1);
+					expect(word.left, word.word).toBeGreaterThanOrEqual(0);
+					expect(word.right, word.word).toBeLessThanOrEqual(viewportWidth + 1);
+				}
+			}
+			const done = today.getByRole('button', { name: /Als erledigt markieren: Bad putzen/ });
+			const box = await done.boundingBox();
+			expect(box).not.toBeNull();
+			if (box) {
+				expect(box.height).toBeGreaterThanOrEqual(44);
+				expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth + 1);
+			}
 		}
 
-		if (route === 'shopping') await page.getByText(/^Erledigt \(/).click();
+		// So few bought items stand open below the list, with the admin's way to remove them all.
+		if (route === 'shopping') {
+			await expect(page.getByRole('button', { name: /^Alle entfernen/ })).toBeVisible();
+		}
 		const lastAction =
 			route === 'shopping'
-				? page.getByRole('button', { name: /Erledigte entfernen/ })
+				? page.locator('[data-shopping-row]').last()
 				: route === 'supplies'
-					? page.locator('a').filter({ hasText: 'Einkaufsliste öffnen' }).last()
+					? page.locator('[data-inventory-item]').last()
 					: route === 'chores'
 						? page.getByRole('button', { name: /Als erledigt markieren: Bad putzen/ })
-						: page.locator('[data-home-content] a').last();
+						: page.locator('main a').last();
 		await expect(lastAction).toHaveCount(1);
 		// Expanded sections and smooth scroll need a moment until the layout settles.
 		await expect(async () => {
@@ -620,12 +612,14 @@ test.describe('mobile layout matrix', () => {
 								.outputPath(`inventory-modal-${colorScheme}-${textScale.replace('%', '')}.png`),
 							fullPage: true,
 						});
-						const modalForm = page.locator('[data-slot="drawer-content"] form').last();
-						await modalForm.evaluate((form) => form.scrollTo(0, form.scrollHeight));
+						// The fields scroll, the save button below them stays.
+						const fields = page.locator('[data-slot="drawer-content"] form > div').first();
+						await fields.evaluate((element) => element.scrollTo(0, element.scrollHeight));
 						await expect
 							.poll(() =>
-								modalForm.evaluate(
-									(form) => Math.ceil(form.scrollTop + form.clientHeight) >= form.scrollHeight,
+								fields.evaluate(
+									({ scrollTop, clientHeight, scrollHeight }) =>
+										Math.ceil(scrollTop + clientHeight) >= scrollHeight,
 								),
 							)
 							.toBe(true);
@@ -638,7 +632,7 @@ test.describe('mobile layout matrix', () => {
 							fullPage: true,
 						});
 						await page
-							.getByRole('button', { name: 'Abbrechen', exact: true })
+							.getByRole('button', { name: 'Schließen', exact: true })
 							.click({ force: true });
 						await expect(page.getByRole('heading', { name: 'Neuer Vorrat' })).toBeHidden();
 						await expect(page.locator('[data-slot="drawer-content"]')).toHaveCount(0);
@@ -646,6 +640,8 @@ test.describe('mobile layout matrix', () => {
 							Promise.all(
 								document
 									.getAnimations()
+									// Those driven by scrolling never finish.
+									.filter((animation) => animation.timeline instanceof DocumentTimeline)
 									.map((animation) => animation.finished.catch(() => undefined)),
 							),
 						);

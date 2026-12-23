@@ -45,13 +45,31 @@ test.describe('forced colors selected state', () => {
 		await page.emulateMedia({ forcedColors: 'active' });
 	});
 
-	test('fills the selected settings tab and appearance segment', async ({ page }) => {
+	test('fills the selected settings tab', async ({ page }) => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#profile`);
 		await expectSelectedFilled(
 			page,
 			page.locator('[role="tab"][aria-selected="true"]'),
 			page.locator('[role="tab"][aria-selected="false"]').first(),
 		);
+	});
+
+	test('outlines the chosen appearance picture', async ({ page }) => {
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#profile`);
+		// Each radio lies over a picture of a room; the chosen one carries an outline.
+		const outline = (checked: boolean) =>
+			page
+				.getByRole('radiogroup', { name: 'Darstellung' })
+				.getByRole('radio', { checked })
+				.first()
+				.locator('+ span')
+				.evaluate((room) => getComputedStyle(room).outlineStyle);
+		await expect.poll(() => outline(true)).toBe('solid');
+		expect(await outline(false)).toBe('none');
+	});
+
+	test('fills the selected language segment', async ({ page }) => {
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#profile`);
 		await expectSelectedFilled(
 			page,
 			page.locator('[data-variant="segmented"][aria-pressed="true"]').first(),
@@ -59,12 +77,13 @@ test.describe('forced colors selected state', () => {
 		);
 	});
 
-	test('fills the selected calendar view tab and the active sub-nav link', async ({ page }) => {
+	test('fills the chosen calendar day and the active sub-nav link', async ({ page }) => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
+		await page.getByRole('button', { name: 'Monat', exact: true }).click();
 		await expectSelectedFilled(
 			page,
-			page.locator('[role="tab"][aria-selected="true"]'),
-			page.locator('[role="tab"][aria-selected="false"]').first(),
+			page.locator('[role="gridcell"][aria-selected="true"] > button'),
+			page.locator('[role="gridcell"][aria-selected="false"] > button').first(),
 		);
 		const subNav = page.locator('main nav ul');
 		await expectSelectedFilled(
