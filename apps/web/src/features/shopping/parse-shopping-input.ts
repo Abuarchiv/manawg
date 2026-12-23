@@ -4,8 +4,17 @@ import { QUANTITY_MAX } from './components/constants';
 // German, English and Spanish unit words. Names that merely start with a digit ("7Up") stay whole because a space must follow.
 // An English "of" after the amount ("2 packs of oat milk") is dropped from the name, and so is a
 // Spanish "de" after a unit ("2 paquetes de leche", "2 kg de arroz").
-const QUANTITY_PREFIX =
-	/^(\d+(?:[.,]\d+)?\s*(?:x|×|stk\.?|stück|l|liter|ml|g|kg|packungen|packung|pck\.?|dosen|dose|flaschen|flasche|rollen|rolle|pcs?|packs?|rolls?|cans?|bottles?|litres?|liters?|kilos?|lbs?|oz|bags?|boxes|box|jars?|gläser|glas|beutel|bund|paquetes?|latas?|botellas?|bolsas?|cajas?|botes?|frascos?|docenas?|litros?)?)\s+(?:of\s+(?=\S))?(\S.*)$/i;
+const MEASURE =
+	/x|×|stk\.?|stück|l|liter|ml|g|kg|pcs?|litres?|liters?|kilos?|lbs?|oz|docenas?|litros?/;
+const PACKAGING =
+	/packungen|packung|pck\.?|dosen|dose|flaschen|flasche|rollen|rolle|gläser|glas|beutel|bund|tüten?|becher|kisten?|kasten|kästen|tafeln?|netze?|stangen?|tuben?|sack|säcke|pakete?|päckchen|packs?|rolls?|cans?|bottles?|bags?|boxes|box|jars?|paquetes?|latas?|botellas?|bolsas?|cajas?|botes?|frascos?/;
+// Before one of these the packaging is the item itself: "20 Becher mit Deckel", "20 Becher (groß)".
+const NO_CONTENTS =
+	/(?:mit|ohne|für|aus|von|zum|zur|und|oder|with|without|for|and|or|con|sin|para|y)\s|[&+]|\([^)]*\)$/;
+const QUANTITY_PREFIX = new RegExp(
+	`^(\\d+(?:[.,]\\d+)?\\s*(?:${MEASURE.source}|(?:${PACKAGING.source})(?!\\s+(?:${NO_CONTENTS.source})))?)\\s+(?:of\\s+(?=\\S))?(\\S.*)$`,
+	'i',
+);
 
 // The unit follows the digits directly ("2kg") or after a space ("2 kg").
 const SPANISH_UNIT =

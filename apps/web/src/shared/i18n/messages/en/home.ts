@@ -97,6 +97,7 @@ export default {
 		upcoming: 'Upcoming',
 		moreUpcoming: '{count, plural, one {One more event or task} other {# more events and tasks}}',
 		nothingPlanned: 'Nothing planned until Sunday.',
+		nothingElsePlanned: 'Nothing else planned until Sunday.',
 		timeZoneNotice:
 			'This device uses the time zone {zone}. Times and days in this list follow Berlin time.',
 	},

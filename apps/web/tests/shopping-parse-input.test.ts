@@ -20,6 +20,43 @@ test('German unit words keep matching', () => {
 	});
 });
 
+test('everyday German packaging words stay in the quantity', () => {
+	for (const [input, quantity, name] of [
+		['2 Tüten Chips', '2 Tüten', 'Chips'],
+		['3 Becher Joghurt', '3 Becher', 'Joghurt'],
+		['1 Kasten Wasser', '1 Kasten', 'Wasser'],
+		['2 Kisten Bier', '2 Kisten', 'Bier'],
+		['1 Tafel Schokolade', '1 Tafel', 'Schokolade'],
+		['1 Netz Orangen', '1 Netz', 'Orangen'],
+		['2 Pakete Mehl', '2 Pakete', 'Mehl'],
+		['1 Tube Zahnpasta', '1 Tube', 'Zahnpasta'],
+		['4 Becher', '4', 'Becher'],
+		['2 Tafelkreide', '2', 'Tafelkreide'],
+	] as const) {
+		assert.deepEqual(parseShoppingInput(input), { name, quantity });
+	}
+});
+
+test('a packaging word that is the item itself stays in the name', () => {
+	for (const [input, quantity, name] of [
+		['20 Becher mit Deckel', '20', 'Becher mit Deckel'],
+		['2 Tüten für Biomüll', '2', 'Tüten für Biomüll'],
+		['1 Netz für Wäsche', '1', 'Netz für Wäsche'],
+		['1 Stange zum Aufhängen', '1', 'Stange zum Aufhängen'],
+		['1 Tafel und Kreide', '1', 'Tafel und Kreide'],
+		['20 Becher & Teller', '20', 'Becher & Teller'],
+		['20 Becher (groß)', '20', 'Becher (groß)'],
+		['2 jars with lids', '2', 'jars with lids'],
+		['2 botes con tapa', '2', 'botes con tapa'],
+		['1 Netz Minzblätter', '1 Netz', 'Minzblätter'],
+		['2 Tüten Mitbringsel', '2 Tüten', 'Mitbringsel'],
+		['2 Packungen (500 g) Nudeln', '2 Packungen', '(500 g) Nudeln'],
+		['500 g (Bio)', '500 g', '(Bio)'],
+	] as const) {
+		assert.deepEqual(parseShoppingInput(input), { name, quantity });
+	}
+});
+
 test('further English and German unit words stay in the quantity', () => {
 	assert.deepEqual(parseShoppingInput('2 liters milk'), { name: 'milk', quantity: '2 liters' });
 	assert.deepEqual(parseShoppingInput('2 lb flour'), { name: 'flour', quantity: '2 lb' });
