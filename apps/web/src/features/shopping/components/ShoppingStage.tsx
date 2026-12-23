@@ -73,13 +73,7 @@ export function ShoppingStage({
 	const seats = setTable(kept, rows);
 	if (seats.some((thing, index) => thing !== kept[index])) setKept(seats);
 
-	if (failed) {
-		return (
-			<MarketStage>
-				<StageText title={t('failed')} />
-			</MarketStage>
-		);
-	}
+	if (failed) return <MarketStage>{null}</MarketStage>;
 	if (rows.length > 0) {
 		const open = thingsOf(rows.filter((item) => item.boughtAt === null));
 		return (

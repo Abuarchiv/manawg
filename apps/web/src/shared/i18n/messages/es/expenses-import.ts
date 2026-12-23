@@ -8,8 +8,7 @@ export default {
 	stepOf: 'Paso {step} de 5',
 	progressAria: 'Importación: paso {step} de 5',
 	boundary: {
-		title: 'No se pudo cargar el asistente de importación',
-		body: 'Algo salió mal al cargar el asistente de importación. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'La importación no carga ahora mismo',
 	},
 	actions: {
 		back: 'Atrás',

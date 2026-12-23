@@ -10,13 +10,5 @@ interface ChatErrorProps {
 
 export default function ChatError({ error, retry }: ChatErrorProps) {
 	const t = useTranslations('chat.errorPage');
-	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-chat"
-			title={t('title')}
-			body={t('body')}
-		/>
-	);
+	return <WgRouteErrorBoundary error={error} retry={retry} boundary="wg-chat" title={t('title')} />;
 }

@@ -12,8 +12,7 @@ export default {
 			retry: 'Fixkosten erneut laden',
 		},
 		boundary: {
-			title: 'Fixkosten konnten gerade nicht geladen werden',
-			body: 'Auf der Fixkosten-Seite ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+			title: 'Die Fixkosten laden gerade nicht',
 		},
 	},
 	deleteDialog: {

@@ -3,8 +3,7 @@ import type de from '../de/shopping';
 
 export default {
 	errorPage: {
-		title: 'Shopping could not be loaded right now',
-		body: 'Something went wrong in the shopping list. Try again or go back to the flat overview.',
+		title: 'Shopping is not loading right now',
 	},
 	page: {
 		title: 'Shopping',
@@ -34,7 +33,6 @@ export default {
 		empty: 'The list is empty',
 		next: 'What else is missing?',
 		byYou: '{count, number} of them by you',
-		failed: 'List not loaded',
 	},
 	row: {
 		swipeBought: 'Bought',

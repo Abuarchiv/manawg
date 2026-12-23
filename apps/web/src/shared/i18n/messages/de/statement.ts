@@ -6,7 +6,6 @@ export default {
 		loading: 'Abrechnung wird geladen',
 		boundary: {
 			title: 'Die Abrechnung lädt gerade nicht',
-			body: 'Versuch es gleich noch mal.',
 		},
 	},
 	view: {

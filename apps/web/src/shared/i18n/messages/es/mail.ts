@@ -38,7 +38,7 @@ export default {
 		subject: '{amount} para {creditor}, aún pendiente',
 		title: 'Aún pendiente con {creditor}.',
 		amountLabel: 'Importe pendiente',
-		age: '{days, plural, =0 {El gasto más antiguo es de hoy.} one {El gasto más antiguo tiene # día.} other {El gasto más antiguo tiene # días.}}',
+		age: '{days, plural, =0 {Pendiente desde hoy.} one {Pendiente desde hace un día.} other {Pendiente desde hace # días.}}',
 		netted:
 			'Los gastos más recientes. Los pagos y gastos en sentido contrario ya están descontados del importe de arriba.',
 		oneClick:

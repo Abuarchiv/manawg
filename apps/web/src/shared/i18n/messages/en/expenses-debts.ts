@@ -18,7 +18,6 @@ export default {
 		loadError: { reminders: 'Reminders could not be loaded' },
 		boundary: {
 			title: 'The reminders are not loading right now',
-			body: 'Try again in a moment.',
 		},
 	},
 	debtLine:

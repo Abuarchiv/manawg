@@ -3,8 +3,7 @@ import type de from '../de/shopping';
 
 export default {
 	errorPage: {
-		title: 'No se ha podido cargar la compra ahora mismo',
-		body: 'Algo ha salido mal en la lista de la compra. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'La compra no carga ahora mismo',
 	},
 	page: {
 		title: 'Compras',
@@ -34,7 +33,6 @@ export default {
 		empty: 'La lista está vacía',
 		next: '¿Qué falta?',
 		byYou: '{count, number} por ti',
-		failed: 'Lista no cargada',
 	},
 	row: {
 		swipeBought: 'Comprado',

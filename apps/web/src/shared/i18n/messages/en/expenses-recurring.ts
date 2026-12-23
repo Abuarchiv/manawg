@@ -15,8 +15,7 @@ export default {
 			retry: 'Reload fixed costs',
 		},
 		boundary: {
-			title: 'Fixed costs could not be loaded right now',
-			body: 'Something went wrong on the fixed costs page. Try again or go back to the flat overview.',
+			title: 'Fixed costs are not loading right now',
 		},
 	},
 	deleteDialog: {

@@ -10,8 +10,7 @@ export default {
 		data: 'Datos',
 	},
 	error: {
-		title: 'No se han podido cargar los ajustes ahora mismo',
-		body: 'Algo ha salido mal en los ajustes. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'Los ajustes no cargan ahora mismo',
 	},
 	actions: {
 		save: 'Guardar',

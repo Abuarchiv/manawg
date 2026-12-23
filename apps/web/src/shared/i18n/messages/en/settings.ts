@@ -10,8 +10,7 @@ export default {
 		data: 'Data',
 	},
 	error: {
-		title: 'Settings could not be loaded right now',
-		body: 'Something went wrong in settings. Try again or go back to the flat overview.',
+		title: 'Settings are not loading right now',
 	},
 	actions: {
 		save: 'Save',

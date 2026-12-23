@@ -1,7 +1,6 @@
 export default {
 	errorPage: {
-		title: 'Kalender konnte gerade nicht geladen werden',
-		body: 'Beim Laden der Termine ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Der Kalender lädt gerade nicht',
 	},
 	page: {
 		title: 'Kalender',

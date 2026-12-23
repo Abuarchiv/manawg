@@ -16,8 +16,6 @@ export default {
 		idempotency: 'Todavía no ha funcionado, se volverá a intentar más tarde.',
 	},
 	copy: {
-		queueCount:
-			'{count, plural, =0 {Todo enviado.} one {# cambio en espera.} other {# cambios en espera.}}',
 		synced: '{count, plural, one {# cambio enviado.} other {# cambios enviados.}}',
 		remaining:
 			'{count, plural, one {# cambio sigue en espera.} other {# cambios siguen en espera.}}',
@@ -46,65 +44,6 @@ export default {
 		expenseUpdate: { title: 'Gasto modificado', fallback: 'Gasto' },
 		recurring: { title: 'Gastos fijos', fallback: 'Gasto fijo nuevo' },
 		recurringAdvance: { title: 'Gastos fijos', detail: 'Próxima fecha' },
-	},
-	risk: {
-		stale: {
-			title: 'Revisa antes de enviar',
-			detail: 'Revisa la entrada antes de volver a enviarla.',
-		},
-		shoppingUpdate: {
-			title: 'Revisa el estado',
-			detail: 'Comprueba si otra persona ha cambiado el artículo de la compra mientras tanto.',
-		},
-		announcement: {
-			title: 'Revisa el tablón',
-			detail: 'Comprueba si el contenido, la categoría o el estado han quedado desactualizados.',
-		},
-		absence: {
-			title: 'Revisa la ausencia',
-			detail: 'Comprueba si el período o el plan de limpieza han cambiado.',
-		},
-		chore: {
-			title: 'Revisa el plan de limpieza',
-			detail: 'Comprueba si la tarea, el intervalo o la asignación han cambiado.',
-		},
-		choreComplete: {
-			title: 'Posible conflicto',
-			detail: 'Comprueba si la tarea ya se completó o se reasignó.',
-		},
-		expense: {
-			title: 'Revisa el reparto',
-			detail: 'Si han cambiado los miembros o los importes, edita el gasto antes de enviarlo.',
-		},
-		expenseUpdate: {
-			title: 'Revisa la versión',
-			detail: 'El gasto solo se actualiza si no ha cambiado desde que lo editaste.',
-		},
-		recurring: {
-			title: 'Revisa los gastos fijos',
-			detail: 'Comprueba la fecha de vencimiento y el reparto antes de enviar la plantilla.',
-		},
-		recurringAdvance: {
-			title: 'Revisa los gastos fijos',
-			detail: 'Comprueba si la plantilla ya avanzó.',
-		},
-		timeUnclear: {
-			title: 'Revisa la hora',
-			detail: 'La hora guardada no está clara. Revisa la entrada antes de volver a enviar.',
-		},
-		timeFuture: {
-			title: 'Revisa la hora',
-			detail: 'La hora guardada está en el futuro. Revisa la entrada antes de enviar.',
-		},
-	},
-	conflict: {
-		unknownDate: 'Fecha desconocida',
-		templateExists:
-			'Ya existe la misma plantilla de gasto fijo. Su próximo vencimiento es el {date}. Antes de enviar, comprueba si sería un duplicado.',
-		advanceSame:
-			'La plantilla del servidor sigue en el vencimiento esperado, {expected}. Puedes enviar la acción sin conexión.',
-		advanceMoved:
-			'La plantilla del servidor está ahora en {server} en lugar de {expected}. Antes de enviar, comprueba si el vencimiento ya se registró.',
 	},
 	queue: {
 		title: 'No enviado',

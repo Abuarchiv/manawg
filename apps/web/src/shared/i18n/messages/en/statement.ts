@@ -9,7 +9,6 @@ export default {
 		loading: 'Loading statement',
 		boundary: {
 			title: 'The statement is not loading right now',
-			body: 'Try again in a moment.',
 		},
 	},
 	view: {

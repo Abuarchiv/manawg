@@ -3,8 +3,7 @@ import type de from '../de/inventory';
 
 export default {
 	errorPage: {
-		title: 'Supplies could not be loaded right now',
-		body: 'Something went wrong in supplies. Try again or go back to the flat overview.',
+		title: 'Supplies are not loading right now',
 	},
 	page: {
 		title: 'Supplies',
@@ -29,7 +28,6 @@ export default {
 		allThereDetail: 'Nothing needs buying',
 		none: 'Nothing yet',
 		noneDetail: 'No supplies added',
-		failed: 'Not loaded',
 	},
 	list: {
 		low: 'Running low',

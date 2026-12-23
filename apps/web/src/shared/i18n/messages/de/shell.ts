@@ -238,7 +238,7 @@ export default {
 		somethingWrong: 'Etwas ist schiefgelaufen',
 		tryAgainBody: 'Bitte versuche es erneut.',
 		wgTitle: 'Die Startseite lädt gerade nicht',
-		wgBody: 'Versuch es gleich noch mal.',
+		body: 'Versuch es gleich noch mal.',
 	},
 	notFound: {
 		title: 'Seite nicht gefunden',

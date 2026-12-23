@@ -8,8 +8,7 @@ export default {
 	stepOf: 'Step {step} of 5',
 	progressAria: 'Import: step {step} of 5',
 	boundary: {
-		title: 'The import assistant could not be loaded',
-		body: 'Something went wrong while loading the import assistant. Try again or go back to the flat overview.',
+		title: 'The import is not loading right now',
 	},
 	actions: {
 		back: 'Back',

@@ -12,12 +12,6 @@ interface WgErrorProps {
 export default function WgError({ error, retry }: WgErrorProps) {
 	const t = useTranslations('shell.errorPage');
 	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-code"
-			title={t('wgTitle')}
-			body={t('wgBody')}
-		/>
+		<WgRouteErrorBoundary error={error} retry={retry} boundary="wg-code" title={t('wgTitle')} />
 	);
 }

@@ -38,7 +38,7 @@ export default {
 		subject: '{amount} to {creditor}, still open',
 		title: 'Still open to {creditor}.',
 		amountLabel: 'Open amount',
-		age: '{days, plural, =0 {The oldest item is from today.} one {The oldest item is # day old.} other {The oldest item is # days old.}}',
+		age: '{days, plural, =0 {Open since today.} one {Open for one day.} other {Open for # days.}}',
 		netted:
 			'The newest items. Payments and expenses going the other way are already offset against the amount above.',
 		oneClick:

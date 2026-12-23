@@ -3,8 +3,7 @@ import type de from '../de/events';
 
 export default {
 	errorPage: {
-		title: 'No se ha podido cargar el calendario ahora mismo',
-		body: 'Algo ha salido mal al cargar los eventos. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'El calendario no carga ahora mismo',
 	},
 	page: {
 		title: 'Calendario',

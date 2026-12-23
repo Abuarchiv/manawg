@@ -3,8 +3,7 @@ import type de from '../de/chat';
 
 export default {
 	errorPage: {
-		title: 'Chat could not be loaded right now',
-		body: 'Something went wrong in the chat. Try again or go back to the flat overview.',
+		title: 'The chat is not loading right now',
 	},
 	page: {
 		title: 'Flat chat',

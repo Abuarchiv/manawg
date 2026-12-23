@@ -26,9 +26,8 @@ export function SuppliesStage({
 	// The new number rolls in from above when less runs out, from below when more does.
 	const [last, setLast] = useState({ count, step: 0 });
 	if (last.count !== count) setLast({ count, step: Math.sign(count - last.count) });
-	const [title, detail] = failed
-		? [t('failed')]
-		: items.length === 0
+	const [title, detail] =
+		items.length === 0
 			? [t('none'), t('noneDetail')]
 			: count > 0
 				? [t('count', { count }), t('low', { count })]
@@ -39,18 +38,13 @@ export function SuppliesStage({
 			<div className="@container">
 				{/* With large text the thing moves below the words instead of standing on them. */}
 				<div className="flex min-h-37 gap-x-2 @max-[14rem]:min-h-0 @max-[14rem]:flex-wrap">
-					<div
-						className={cn(
-							'flex min-w-0 flex-col gap-1 self-center pb-5 @max-[14rem]:max-w-full @max-[14rem]:basis-full',
-							!failed && 'max-w-46',
-						)}
-					>
+					<div className="flex max-w-46 min-w-0 flex-col gap-1 self-center pb-5 @max-[14rem]:max-w-full @max-[14rem]:basis-full">
 						{loading ? (
 							<div aria-hidden className="flex flex-col gap-2.5">
 								<Skeleton className="h-9 w-40 bg-foreground/10" />
 								<Skeleton className="h-5 w-28 bg-foreground/10" />
 							</div>
-						) : (
+						) : failed ? null : (
 							<>
 								<p className="overflow-hidden text-[length:min(2.5rem,11.2vw)] leading-none font-extrabold tracking-[-0.045em] @max-[14rem]:text-[length:min(2.5rem,18vw)]">
 									<span

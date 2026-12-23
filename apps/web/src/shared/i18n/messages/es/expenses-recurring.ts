@@ -15,8 +15,7 @@ export default {
 			retry: 'Recargar gastos fijos',
 		},
 		boundary: {
-			title: 'No se han podido cargar los gastos fijos ahora mismo',
-			body: 'Algo ha salido mal en la página de gastos fijos. Inténtalo de nuevo o vuelve al inicio del piso.',
+			title: 'Los gastos fijos no cargan ahora mismo',
 		},
 	},
 	deleteDialog: {

@@ -18,7 +18,6 @@ export default {
 		loadError: { reminders: 'No se han podido cargar los recordatorios' },
 		boundary: {
 			title: 'Los recordatorios no cargan ahora mismo',
-			body: 'Inténtalo de nuevo en un momento.',
 		},
 	},
 	debtLine:

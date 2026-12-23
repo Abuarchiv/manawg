@@ -11,8 +11,7 @@ export default {
 		shoppingDetail: 'Is it still needed?',
 	},
 	error: {
-		title: 'Activity could not be loaded right now',
-		body: 'Something went wrong in the activity feed. Try again or go back to the flat overview.',
+		title: 'Activity is not loading right now',
 		lead: 'Activity could not be loaded',
 	},
 	feed: {

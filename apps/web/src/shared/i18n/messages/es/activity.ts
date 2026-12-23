@@ -11,8 +11,7 @@ export default {
 		shoppingDetail: '¿Todavía hace falta?',
 	},
 	error: {
-		title: 'No se pudo cargar la actividad ahora mismo',
-		body: 'Algo salió mal en el registro de actividad. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'La actividad no carga ahora mismo',
 		lead: 'No se pudo cargar la actividad',
 	},
 	feed: {

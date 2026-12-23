@@ -247,8 +247,7 @@ export default {
 		dueToday: '{count} today',
 	},
 	errorPage: {
-		title: 'The cleaning rota could not be loaded right now',
-		body: 'Something went wrong in the cleaning rota. Try again or go back to the flat overview.',
+		title: 'The cleaning rota is not loading right now',
 	},
 	page: {
 		draftKept: 'Your existing draft is kept.',

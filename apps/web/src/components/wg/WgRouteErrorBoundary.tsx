@@ -18,8 +18,6 @@ interface WgRouteErrorBoundaryProps {
 	boundary: string;
 	/** Heading shown to the user. */
 	title: string;
-	/** Supporting copy under the heading. */
-	body: string;
 }
 
 /**
@@ -27,15 +25,9 @@ interface WgRouteErrorBoundaryProps {
  *
  * Next.js App Router requires each segment to ship its own default-export
  * client `error.tsx`; this component lets them shrink to a small wrapper
- * that just passes the per-route copy + boundary name.
+ * that just passes the per-route heading + boundary name.
  */
-export function WgRouteErrorBoundary({
-	error,
-	retry,
-	boundary,
-	title,
-	body,
-}: WgRouteErrorBoundaryProps) {
+export function WgRouteErrorBoundary({ error, retry, boundary, title }: WgRouteErrorBoundaryProps) {
 	const t = useTranslations('shell.errorPage');
 	const rootRef = useRef<HTMLDivElement>(null);
 
@@ -71,7 +63,7 @@ export function WgRouteErrorBoundary({
 				</div>
 			</Stage>
 			<StageSheet className="gap-5">
-				<p className="text-body text-pretty">{body}</p>
+				<p className="text-body text-pretty">{t('body')}</p>
 				{process.env.NODE_ENV === 'development' && (
 					// biome-ignore lint/a11y/useSemanticElements: <pre> must stay a preformatted block; role="region" names its scroll area.
 					<pre

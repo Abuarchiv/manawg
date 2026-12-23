@@ -239,7 +239,7 @@ export default {
 		somethingWrong: 'Algo ha salido mal',
 		tryAgainBody: 'Inténtalo de nuevo.',
 		wgTitle: 'La página de inicio no carga ahora mismo',
-		wgBody: 'Inténtalo de nuevo en un momento.',
+		body: 'Inténtalo de nuevo en un momento.',
 	},
 	notFound: {
 		title: 'Página no encontrada',

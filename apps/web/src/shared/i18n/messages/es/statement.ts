@@ -9,7 +9,6 @@ export default {
 		loading: 'Cargando resumen',
 		boundary: {
 			title: 'El resumen no carga ahora mismo',
-			body: 'Inténtalo de nuevo en un momento.',
 		},
 	},
 	view: {

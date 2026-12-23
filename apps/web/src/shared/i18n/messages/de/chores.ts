@@ -250,8 +250,7 @@ export default {
 		dueToday: '{count} heute',
 	},
 	errorPage: {
-		title: 'Putzplan konnte gerade nicht geladen werden',
-		body: 'Im Putzplan ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Der Putzplan lädt gerade nicht',
 	},
 	page: {
 		draftKept: 'Dein vorhandener Entwurf bleibt erhalten.',

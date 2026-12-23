@@ -8,8 +8,7 @@ export default {
 		shoppingDetail: 'Wird das noch gebraucht?',
 	},
 	error: {
-		title: 'Der Verlauf konnte gerade nicht geladen werden',
-		body: 'Im Verlauf ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Der Verlauf lädt gerade nicht',
 		lead: 'Verlauf konnte nicht geladen werden',
 	},
 	feed: {

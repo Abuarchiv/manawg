@@ -1,7 +1,6 @@
 export default {
 	errorPage: {
-		title: 'Chat konnte gerade nicht geladen werden',
-		body: 'Im Chat ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Der Chat lädt gerade nicht',
 	},
 	page: {
 		title: 'WG-Chat',

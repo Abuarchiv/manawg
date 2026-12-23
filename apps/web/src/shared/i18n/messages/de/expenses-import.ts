@@ -5,8 +5,7 @@ export default {
 	stepOf: 'Schritt {step} von 5',
 	progressAria: 'Import: Schritt {step} von 5',
 	boundary: {
-		title: 'Import-Assistent konnte nicht geladen werden',
-		body: 'Beim Laden des Import-Assistenten ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Der Import lädt gerade nicht',
 	},
 	actions: {
 		back: 'Zurück',

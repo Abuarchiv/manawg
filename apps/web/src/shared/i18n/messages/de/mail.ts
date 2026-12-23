@@ -36,7 +36,7 @@ export default {
 		subject: 'Noch offen bei {creditor}: {amount}',
 		title: 'Noch offen bei {creditor}.',
 		amountLabel: 'Offener Betrag',
-		age: '{days, plural, =0 {Ältester Posten von heute.} one {Ältester Posten # Tag alt.} other {Ältester Posten # Tage alt.}}',
+		age: '{days, plural, =0 {Offen seit heute.} one {Offen seit einem Tag.} other {Offen seit # Tagen.}}',
 		netted:
 			'Die neuesten Posten. Zahlungen und Ausgaben in die andere Richtung sind im Betrag oben schon verrechnet.',
 		oneClick:

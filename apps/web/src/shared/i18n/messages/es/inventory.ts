@@ -3,8 +3,7 @@ import type de from '../de/inventory';
 
 export default {
 	errorPage: {
-		title: 'No se pudieron cargar los suministros ahora mismo',
-		body: 'Algo salió mal en los suministros. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'Los suministros no cargan ahora mismo',
 	},
 	page: {
 		title: 'Suministros',
@@ -29,7 +28,6 @@ export default {
 		allThereDetail: 'No hay que comprar nada',
 		none: 'Aún vacío',
 		noneDetail: 'No hay suministros añadidos',
-		failed: 'Sin cargar',
 	},
 	list: {
 		low: 'Se están acabando',

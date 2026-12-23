@@ -1,7 +1,6 @@
 export default {
 	errorPage: {
-		title: 'Einkäufe konnten gerade nicht geladen werden',
-		body: 'In der Einkaufsliste ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Der Einkauf lädt gerade nicht',
 	},
 	page: {
 		title: 'Einkäufe',
@@ -31,7 +30,6 @@ export default {
 		empty: 'Die Liste ist leer',
 		next: 'Was fehlt noch?',
 		byYou: '{count, number} davon von dir',
-		failed: 'Liste nicht geladen',
 	},
 	row: {
 		swipeBought: 'Gekauft',

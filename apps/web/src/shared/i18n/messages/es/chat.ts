@@ -3,8 +3,7 @@ import type de from '../de/chat';
 
 export default {
 	errorPage: {
-		title: 'No se ha podido cargar el chat ahora mismo',
-		body: 'Algo ha salido mal en el chat. Inténtalo de nuevo o vuelve al inicio del piso.',
+		title: 'El chat no carga ahora mismo',
 	},
 	page: {
 		title: 'Chat del piso',

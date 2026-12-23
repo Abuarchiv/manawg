@@ -7,8 +7,7 @@ export default {
 		data: 'Daten',
 	},
 	error: {
-		title: 'Einstellungen konnten gerade nicht geladen werden',
-		body: 'In den Einstellungen ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Die Einstellungen laden gerade nicht',
 	},
 	actions: {
 		save: 'Speichern',

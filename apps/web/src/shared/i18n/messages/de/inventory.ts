@@ -1,7 +1,6 @@
 export default {
 	errorPage: {
-		title: 'Vorräte konnten gerade nicht geladen werden',
-		body: 'In den Vorräten ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+		title: 'Die Vorräte laden gerade nicht',
 	},
 	page: {
 		title: 'Vorräte',
@@ -21,7 +20,6 @@ export default {
 		allThereDetail: 'Nichts muss nachgekauft werden',
 		none: 'Noch leer',
 		noneDetail: 'Keine Vorräte eingetragen',
-		failed: 'Nicht geladen',
 	},
 	list: {
 		low: 'Bald leer',

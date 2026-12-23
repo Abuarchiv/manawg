@@ -238,7 +238,7 @@ export default {
 		somethingWrong: 'Something went wrong',
 		tryAgainBody: 'Try again.',
 		wgTitle: 'The home page is not loading right now',
-		wgBody: 'Try again in a moment.',
+		body: 'Try again in a moment.',
 	},
 	notFound: {
 		title: 'Page not found',

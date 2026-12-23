@@ -136,7 +136,7 @@ export function RemindButton({
 			const unavailable: Message = { key: 'expenses-debts.remind.keyUnavailable' };
 			setStatus('error');
 			setFeedback(unavailable);
-			toast.error(message(unavailable));
+			toast.error(message(unavailable), { key: 'remind' });
 			sendingRef.current = false;
 			return;
 		}
@@ -176,7 +176,7 @@ export function RemindButton({
 			}
 			const failure = errorMessage(res.error);
 			setFeedback(failure);
-			toast.error(message(failure));
+			toast.error(message(failure), { key: 'remind' });
 		} finally {
 			sendingRef.current = false;
 		}

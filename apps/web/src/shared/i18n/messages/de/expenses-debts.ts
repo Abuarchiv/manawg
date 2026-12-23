@@ -15,7 +15,6 @@ export default {
 		loadError: { reminders: 'Erinnerungen konnten nicht geladen werden' },
 		boundary: {
 			title: 'Die Erinnerungen laden gerade nicht',
-			body: 'Versuch es gleich noch mal.',
 		},
 	},
 	debtLine:

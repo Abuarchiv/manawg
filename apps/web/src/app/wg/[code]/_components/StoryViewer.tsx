@@ -12,7 +12,7 @@ import { StoryReply } from './StoryReply';
 import { decodePhotos, posterStyle } from './story-things';
 
 const SWIPE_PX = 56;
-/** From here on a finger is on its way somewhere and no longer just holding. */
+/** From here on a finger is on its way somewhere instead of just holding. */
 const DRAG_PX = 10;
 const TAP_MS = 350;
 

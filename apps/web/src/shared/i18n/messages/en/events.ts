@@ -3,8 +3,7 @@ import type de from '../de/events';
 
 export default {
 	errorPage: {
-		title: 'The calendar could not be loaded right now',
-		body: 'Something went wrong while loading the events. Try again or go back to the flat overview.',
+		title: 'The calendar is not loading right now',
 	},
 	page: {
 		title: 'Calendar',

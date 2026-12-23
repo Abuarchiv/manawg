@@ -19,7 +19,7 @@ import { StoryPicture } from './StoryPicture';
 import { decodePhotos, posterStyle } from './story-things';
 import { When } from './When';
 
-/** A photo that is still not there by then no longer holds the story up. */
+/** The story goes on without a photo that is still not there by then. */
 const PHOTO_WAIT_MS = 1500;
 
 const round = 'size-[44px] shrink-0 text-current hover:bg-white/30';

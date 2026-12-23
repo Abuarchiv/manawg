@@ -57,7 +57,7 @@ export function noteSize(text: string, inFeed = false): CSSProperties {
 	const wide = Math.min(width, Math.round(140 / longestWord(text)));
 	return {
 		fontSize: inFeed
-			? // Enlarged text stops growing where the words would no longer fit on the slip.
+			? // Enlarged text stops growing as soon as the words fill the slip.
 				`max(min(1.125rem, 9cqw), min(${rem * 0.72}rem, ${wide * 0.9}cqw))`
 			: `max(1.125rem, min(${rem}rem, ${wide}cqw, ${height}cqh))`,
 	};

@@ -139,6 +139,8 @@ export function DataTab({
 
 	return (
 		<>
+			<OfflineQueueSection shareCode={wg.shareCode} memberId={identity.memberId} />
+
 			<Group title={t('exportTitle')}>
 				<div className="@container relative flex min-h-52 flex-col items-start justify-between gap-6 overflow-hidden rounded-4xl bg-secondary p-5">
 					<ThingPhoto
@@ -229,8 +231,6 @@ export function DataTab({
 					detail={t('importHint')}
 				/>
 			</Group>
-
-			<OfflineQueueSection shareCode={wg.shareCode} memberId={identity.memberId} />
 
 			{legal.length > 0 && (
 				<Group title={t('legalTitle')}>

@@ -21,7 +21,7 @@ interface RecurringStageProps {
 	/** The entry that is booked next; its photo stands on the stage. */
 	next: RecurringExpense | undefined;
 	loading: boolean;
-	/** Nothing could be loaded: the page says so below and the amount stays open. */
+	/** Nothing could be loaded: the page says so below. */
 	failed: boolean;
 }
 
@@ -51,14 +51,10 @@ export function RecurringStage({ monthly, next, loading, failed }: RecurringStag
 					<ThingPhoto thing={thing} box={PHOTO_BOX} className="thing-shadow" />
 				</span>
 			)}
-			<p className="relative text-lg font-semibold">{t('perMonth')}</p>
+			{!failed && <p className="relative text-lg font-semibold">{t('perMonth')}</p>}
 			{loading ? (
 				<Skeleton aria-hidden className="mt-2 h-14 w-56 bg-foreground/10" />
-			) : failed ? (
-				<p aria-hidden className="text-5xl font-extrabold">
-					–
-				</p>
-			) : (
+			) : failed ? null : (
 				amounts.map(([currency, { totalCents }]) => (
 					<RollingAmount
 						key={currency}

@@ -27,7 +27,7 @@ function calendarDaysBetween(from: Date, to: Date): number {
 
 // Plain-string words for formatShortDate & co., which return strings and have no translator.
 // The unknown-date/time wording also lives in the catalog (common.time.unknown,
-// expenses.list.unknownDate, offline.conflict.unknownDate) for the Message helpers; keep them in step.
+// expenses.list.unknownDate) for the Message helpers; keep them in step.
 const FORMATTER_WORDS: Record<
 	Locale,
 	{ unknownDate: string; unknownTime: string; rangeTo: string }
