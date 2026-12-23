@@ -1,9 +1,9 @@
 'use client';
 
-import { Ban, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode, Ref } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, PersonIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { UNKNOWN_NAME } from '@/features/expenses/import-parsers';
@@ -50,7 +50,7 @@ function MappingRow({
 				: suggested
 					? t('suggestion')
 					: null;
-	const Placeholder = skipped ? Ban : UserRound;
+	const Placeholder = skipped ? CloseIcon : PersonIcon;
 	return (
 		<li className="relative -mx-3 flex min-h-19 min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-3 py-2 has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
 			{member ? (

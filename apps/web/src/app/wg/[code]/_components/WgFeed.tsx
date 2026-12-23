@@ -1,10 +1,10 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { buttonVariants } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { groupTrips, type Story } from '@/composition/stories';
@@ -58,7 +58,7 @@ export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 				<p className="flex items-center gap-3 text-sm font-semibold before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
 					<span className="flex items-center gap-2">
 						<span className="flex size-6 items-center justify-center rounded-full bg-yellow text-on-yellow">
-							<Check className="size-4" strokeWidth={3} aria-hidden />
+							<CheckIcon className="size-4" strokeWidth={3} aria-hidden />
 						</span>
 						{t('caughtUp')}
 					</span>

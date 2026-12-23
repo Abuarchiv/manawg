@@ -1,6 +1,6 @@
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { GroceryPhoto } from './GroceryPhoto';
 
 /** One line of things to add with a tap while typing; it scrolls sideways above the input. */
@@ -32,7 +32,7 @@ export function SuggestionPills({
 							<GroceryPhoto name={name} box={30} />
 						</span>
 						{name}
-						<Plus aria-hidden className="size-4 text-muted-foreground" />
+						<PlusIcon aria-hidden className="size-4 text-muted-foreground" />
 					</Button>
 				</li>
 			))}

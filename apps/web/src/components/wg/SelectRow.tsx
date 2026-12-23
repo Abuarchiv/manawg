@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { DetailRow, FIELD_VALUE, ROW_FOCUS } from './DetailRow';
@@ -6,7 +5,6 @@ import { DetailRow, FIELD_VALUE, ROW_FOCUS } from './DetailRow';
 /** A form row that is a native select as a whole: the select lies invisibly over it. */
 export function SelectRow({
 	id,
-	icon,
 	label,
 	display,
 	value,
@@ -15,7 +13,6 @@ export function SelectRow({
 	children,
 }: {
 	id: string;
-	icon: LucideIcon;
 	label: string;
 	/** What the row shows for the chosen option. */
 	display: ReactNode;
@@ -27,7 +24,6 @@ export function SelectRow({
 }) {
 	return (
 		<DetailRow
-			icon={icon}
 			label={<label htmlFor={id}>{label}</label>}
 			className={cn(ROW_FOCUS, disabled && 'opacity-50')}
 		>

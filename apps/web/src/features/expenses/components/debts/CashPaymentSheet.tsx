@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarDays } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -115,7 +114,7 @@ export function CashPaymentSheet({
 							/>
 						</div>
 						{payment.completedAt && (
-							<DetailRow icon={CalendarDays} label={t('paidAt')}>
+							<DetailRow label={t('paidAt')}>
 								<time
 									dateTime={payment.completedAt}
 									title={formatTimeFull(payment.completedAt, locale)}

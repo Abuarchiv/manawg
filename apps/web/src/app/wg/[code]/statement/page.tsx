@@ -1,16 +1,20 @@
 'use client';
-import { Download } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
+import { DownloadIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { StageSheet } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { wgLoadError } from '@/core/guards/load-errors';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { MonthlyStatementDocument } from '@/features/expenses/components/statement/MonthlyStatementDocument';
-import { StatementView } from '@/features/expenses/components/statement/StatementView';
+import {
+	StatementStage,
+	StatementView,
+} from '@/features/expenses/components/statement/StatementView';
 import {
 	monthTitle,
 	statementMonths,
@@ -83,8 +87,8 @@ export default function StatementPage() {
 		const short = monthTitle(target, locale, { month: 'short' });
 		return (
 			<Button
-				variant="secondary"
-				className={cn('px-[14px]', delta < 0 ? 'justify-self-start' : 'justify-self-end')}
+				variant="ghost"
+				className={cn('px-3', delta < 0 ? 'justify-self-start' : 'justify-self-end')}
 				aria-label={t(delta < 0 ? 'page.previousMonth' : 'page.nextMonth', { month: short })}
 				onClick={() => router.replace(`${wgBaseHref}/statement?month=${target}`, { scroll: false })}
 			>
@@ -93,36 +97,26 @@ export default function StatementPage() {
 		);
 	};
 
+	// Which month it is depends on the expenses, so nothing is named before they are there.
+	const nav = (
+		// With very large text the month stands above its two neighbours.
+		<div className="@container relative">
+			<div className="-mx-2 grid min-h-11 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 @max-[16rem]:grid-cols-2">
+				{monthButton(-1)}
+				<h1
+					aria-live="polite"
+					aria-atomic="true"
+					className="text-center text-body font-bold text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
+				>
+					{monthTitle(monthKey, locale)}
+				</h1>
+				{monthButton(1)}
+			</div>
+		</div>
+	);
+
 	return (
-		<div className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-5 px-5 pt-1 pb-6 print:max-w-none print:p-0">
-			{/* Which month it is depends on the expenses, so nothing is named before they are there. */}
-			{data && (
-				<div className="@container print:hidden">
-					{/* With very large text the month stands above its two neighbours. */}
-					<div className="grid min-h-11 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 @max-[16rem]:grid-cols-2">
-						{monthButton(-1)}
-						<h1
-							aria-live="polite"
-							aria-atomic="true"
-							className="text-center text-xl font-bold text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
-						>
-							{monthTitle(monthKey, locale)}
-						</h1>
-						{monthButton(1)}
-					</div>
-				</div>
-			)}
-			{error && !data && (
-				<LoadErrorBanner
-					message={wgLoadError(
-						{ key: 'common.loadError.lead.expenses' },
-						error.status,
-						error.error,
-					)}
-					onRetry={() => void refresh()}
-					busy={isFetching}
-				/>
-			)}
+		<div className="mx-auto w-full max-w-[var(--app-frame-width)] print:max-w-none">
 			{data && statement ? (
 				<>
 					<StatementView
@@ -132,7 +126,20 @@ export default function StatementPage() {
 						shareCode={wg.shareCode}
 						expensesHref={`${wgBaseHref}/expenses`}
 						onSettled={() => void refresh()}
-					/>
+						nav={nav}
+					>
+						{statement.items.length > 0 && (
+							<Button
+								size="lg"
+								variant="secondary"
+								className="w-full"
+								onClick={() => window.print()}
+							>
+								<DownloadIcon aria-hidden />
+								{t('page.asPdf')}
+							</Button>
+						)}
+					</StatementView>
 					<MonthlyStatementDocument
 						statement={statement}
 						wgName={wg.name}
@@ -140,20 +147,21 @@ export default function StatementPage() {
 						viewerId={identity.memberId}
 						viewerName={identity.name}
 					/>
-					{statement.items.length > 0 && (
-						<Button
-							size="lg"
-							variant="secondary"
-							className="mt-3 w-full print:hidden"
-							onClick={() => window.print()}
-						>
-							<Download aria-hidden />
-							{t('page.asPdf')}
-						</Button>
-					)}
 				</>
+			) : error ? (
+				<div className="px-5 pt-1">
+					<LoadErrorBanner
+						message={wgLoadError(
+							{ key: 'common.loadError.lead.expenses' },
+							error.status,
+							error.error,
+						)}
+						onRetry={() => void refresh()}
+						busy={isFetching}
+					/>
+				</div>
 			) : (
-				!error && <StatementSkeleton label={t('page.loading')} />
+				<StatementSkeleton label={t('page.loading')} />
 			)}
 		</div>
 	);
@@ -161,17 +169,20 @@ export default function StatementPage() {
 
 function StatementSkeleton({ label }: { label: string }) {
 	return (
-		<output aria-busy="true" aria-label={label} className="flex flex-col gap-6">
-			<Skeleton className="mt-2 mb-1 h-7 w-44 self-center rounded-full" />
-			<span className="mx-auto aspect-square w-full max-w-62 rounded-full border-[1.25rem] border-secondary motion-safe:animate-pulse" />
-			<span className="grid grid-cols-2 gap-x-5 gap-y-3.5">
-				{['c1', 'c2', 'c3', 'c4'].map((key) => (
-					<Skeleton key={key} className="h-11 rounded-full" />
-				))}
-			</span>
-			{['r1', 'r2', 'r3'].map((key) => (
-				<Skeleton key={key} className="h-5" />
-			))}
+		<output aria-busy="true" aria-label={label} className="block print:hidden">
+			<StatementStage
+				nav={<Skeleton className="mx-auto my-2 h-7 w-40 rounded-full bg-foreground/10" />}
+				thing="coins"
+			>
+				<Skeleton className="h-14 w-56 bg-foreground/10" />
+			</StatementStage>
+			<StageSheet>
+				<span className="flex flex-col gap-2">
+					{['100%', '78%', '46%'].map((width) => (
+						<Skeleton key={width} className="h-18 rounded-[1.375rem]" style={{ width }} />
+					))}
+				</span>
+			</StageSheet>
 		</output>
 	);
 }

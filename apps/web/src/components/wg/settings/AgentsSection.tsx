@@ -1,9 +1,9 @@
 'use client';
 
-import { Bot, Copy, Unplug } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { CopyIcon, LinkOffIcon, RobotIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
 import { Group, RemoveMenu, Row, RowIcon } from '@/components/wg/settings/rows';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
@@ -89,7 +89,7 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 					<span className="block font-mono text-sm break-all">{mcpUrl}</span>
 				</span>
 				<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">
-					<Copy className="size-5" aria-hidden />
+					<CopyIcon className="size-5" aria-hidden />
 				</span>
 			</button>
 			<p className="text-meta text-muted-foreground">{t('howTo')}</p>
@@ -107,7 +107,7 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 								<Row
 									lead={
 										<RowIcon>
-											<Bot />
+											<RobotIcon />
 										</RowIcon>
 									}
 									label={name}
@@ -116,7 +116,7 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 									<RemoveMenu
 										label={t('actionsAria', { name })}
 										action={t('disconnect')}
-										icon={Unplug}
+										icon={LinkOffIcon}
 										onSelect={() => void disconnect(agent, name)}
 										busy={revokingId === agent.clientId}
 										disabled={revokingId !== null}

@@ -1,16 +1,10 @@
 'use client';
 
-import { Check, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerClose,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-} from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerDescription } from '@/components/ui/drawer';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -123,7 +117,7 @@ export function QuickRestockSheet({
 						{render(error)}
 					</p>
 				)}
-				<div className="min-h-0 overflow-x-clip overflow-y-auto">
+				<div className="min-h-0 overflow-x-clip overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 					<DrawerDescription className="px-8 pb-3 text-center">
 						{t('description')}
 					</DrawerDescription>
@@ -142,7 +136,7 @@ export function QuickRestockSheet({
 											busy
 												? undefined
 												: {
-														icon: Plus,
+														icon: PlusIcon,
 														label: amountText,
 														onCommit: () => void quickRestock(item),
 													}
@@ -174,7 +168,7 @@ export function QuickRestockSheet({
 														{isDone ? (
 															<span className="flex items-center gap-1.5 font-semibold text-foreground">
 																<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200">
-																	<Check
+																	<CheckIcon
 																		role="img"
 																		aria-label={t('done')}
 																		className="size-3.5 transition-[stroke-dashoffset] delay-75 duration-300 [stroke-dasharray:24] motion-safe:starting:[stroke-dashoffset:24]"
@@ -218,7 +212,7 @@ export function QuickRestockSheet({
 												{busy ? (
 													<Spinner aria-hidden className="size-3.5" />
 												) : (
-													<Plus aria-hidden className="size-3.5" strokeWidth={2.6} />
+													<PlusIcon aria-hidden className="size-3.5" strokeWidth={2.6} />
 												)}
 												{amountText}
 											</Button>
@@ -229,9 +223,6 @@ export function QuickRestockSheet({
 						})}
 					</ul>
 				</div>
-				<DrawerFooter className="pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-					<DrawerClose render={<Button variant="secondary" size="lg" />}>{t('close')}</DrawerClose>
-				</DrawerFooter>
 			</DrawerContent>
 		</Drawer>
 	);

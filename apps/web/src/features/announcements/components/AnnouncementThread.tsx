@@ -1,6 +1,5 @@
 'use client';
 
-import { Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
 	type ReactNode,
@@ -13,6 +12,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { SendIcon } from '@/components/ui/icons';
 import { InputGroup, InputGroupTextarea } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
 import { SheetBar } from '@/components/wg/SheetBar';
@@ -201,7 +201,7 @@ function Conversation({
 			>
 				{!expanded && (
 					// The keyboard leaves little room, and whoever writes has read what it is about.
-					<div className={keyboardOpen ? 'hidden' : 'shrink-0 border-b border-border px-5 pb-3'}>
+					<div className={keyboardOpen ? 'hidden' : 'shrink-0 px-5 pb-3'}>
 						<ThreadPostSummary
 							{...post}
 							onExpand={() => {
@@ -224,12 +224,7 @@ function Conversation({
 							{state}
 						</div>
 					)}
-					<ul
-						className={cn(
-							'flex flex-col empty:hidden',
-							expanded ? 'border-t border-border pt-5' : 'pt-3',
-						)}
-					>
+					<ul className="flex flex-col pt-3 empty:hidden">
 						{comments.map((comment, index) => (
 							<CommentRow
 								key={comment.id}
@@ -297,7 +292,7 @@ function Conversation({
 							{pending ? (
 								<Spinner data-icon="inline-start" aria-hidden />
 							) : (
-								<Send className="hidden size-[24px] @max-[14rem]:block" aria-hidden />
+								<SendIcon className="hidden size-[24px] @max-[14rem]:block" aria-hidden />
 							)}
 							<span className="@max-[14rem]:sr-only">{t('footer.send')}</span>
 						</Button>

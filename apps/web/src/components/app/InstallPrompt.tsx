@@ -1,11 +1,11 @@
 'use client';
 
-import { X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon } from '@/components/ui/icons';
 import { useHasToasts } from '@/components/ui/Toast';
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
 import { cn } from '@/shared/lib/cn';
@@ -202,7 +202,7 @@ export function InstallPrompt() {
 						aria-label={t('dismiss')}
 						className="mt-[4px] size-[36px] shrink-0 self-start text-muted-foreground"
 					>
-						<X aria-hidden="true" />
+						<CloseIcon aria-hidden="true" />
 					</Button>
 				</section>
 			</div>

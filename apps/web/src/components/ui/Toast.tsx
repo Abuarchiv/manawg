@@ -1,10 +1,10 @@
 'use client';
 
-import { CheckCircle, Info, X, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { AlertIcon, CloseIcon, DoneIcon, InfoIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { pushToast } from './toast-queue';
@@ -106,10 +106,10 @@ export function useToast() {
 	return toastApi;
 }
 
-const variantIcons: Record<ToastVariant, typeof CheckCircle> = {
-	success: CheckCircle,
-	error: XCircle,
-	info: Info,
+const variantIcons: Record<ToastVariant, typeof DoneIcon> = {
+	success: DoneIcon,
+	error: AlertIcon,
+	info: InfoIcon,
 };
 
 function ToastItem({ toast }: { toast: Toast }) {
@@ -208,7 +208,7 @@ function ToastItem({ toast }: { toast: Toast }) {
 					className="size-11"
 					aria-label={t('dismissToast')}
 				>
-					<X aria-hidden="true" />
+					<CloseIcon aria-hidden="true" />
 				</Button>
 			</div>
 		</Alert>

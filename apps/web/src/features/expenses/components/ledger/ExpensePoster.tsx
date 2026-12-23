@@ -49,7 +49,11 @@ export function ExpensePoster({
 				)}
 				style={posterPhoto(picture)}
 			/>
-			<MemberAvatar name={payer} size={44} className="mb-auto" />
+			<MemberAvatar
+				name={payer}
+				size={44}
+				className="mb-auto ring-3 ring-white dark:ring-background"
+			/>
 			<span
 				className={cn(
 					'mt-3 text-lg font-bold [overflow-wrap:anywhere] @max-[12rem]:hyphens-auto',

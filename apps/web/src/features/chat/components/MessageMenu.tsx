@@ -1,11 +1,18 @@
 'use client';
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { Copy, type LucideIcon, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import {
+	ChatIcon,
+	CopyIcon,
+	type Icon,
+	PencilIcon,
+	PlusIcon,
+	TrashIcon,
+} from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
@@ -213,7 +220,7 @@ function MenuParts({
 					className={cn(EMOJI_BUTTON, 'max-[359px]:col-span-2')}
 					onClick={onMoreReactions}
 				>
-					<Plus aria-hidden className="size-6" />
+					<PlusIcon aria-hidden className="size-6" />
 				</Button>
 			</div>
 
@@ -240,26 +247,26 @@ function MenuParts({
 					isOwn ? 'origin-top-right' : 'origin-top-left',
 				)}
 			>
-				<ActionRow icon={MessageCircle} onClick={onReply}>
+				<ActionRow icon={ChatIcon} onClick={onReply}>
 					{t('menu.reply')}
 				</ActionRow>
 				{onCopy && (
-					<ActionRow icon={Copy} onClick={onCopy}>
+					<ActionRow icon={CopyIcon} onClick={onCopy}>
 						{t('menu.copy')}
 					</ActionRow>
 				)}
 				{onEdit && (
-					<ActionRow icon={Pencil} onClick={onEdit}>
+					<ActionRow icon={PencilIcon} onClick={onEdit}>
 						{hasDraft ? t('menu.editDraft') : t('menu.edit')}
 					</ActionRow>
 				)}
 				{onDelete && (
-					<ActionRow icon={Trash2} onClick={onDelete} className="text-destructive-text">
+					<ActionRow icon={TrashIcon} onClick={onDelete} className="text-destructive-text">
 						{t('menu.delete')}
 					</ActionRow>
 				)}
 				{(reactions.length > 0 || isOwn) && (
-					<ul className="flex flex-col gap-1.5 border-t border-border py-3 text-meta text-muted-foreground">
+					<ul className="flex flex-col gap-1.5 py-3 text-meta text-muted-foreground">
 						{reactions.map((reaction) => (
 							<li key={reaction.emoji} className="[overflow-wrap:anywhere]">
 								{reaction.emoji}{' '}
@@ -302,7 +309,7 @@ function ActionRow({
 	className,
 	children,
 }: {
-	icon: LucideIcon;
+	icon: Icon;
 	onClick: () => void;
 	className?: string;
 	children: ReactNode;
@@ -313,7 +320,7 @@ function ActionRow({
 			onClick={onClick}
 			className={cn(
 				// Sides and icon keep their size with large text, so that "Bearbeiten" fits on one line.
-				'relative flex min-h-13 w-full items-center justify-between gap-[12px] border-border text-start text-base font-medium outline-none not-first:border-t before:absolute before:inset-x-[-16px] before:inset-y-0 before:-z-1 active:before:bg-secondary focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
+				'relative flex min-h-13 w-full items-center justify-between gap-[12px] text-start text-base font-medium outline-none before:absolute before:inset-x-[-16px] before:inset-y-0 before:-z-1 active:before:bg-secondary focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
 				className,
 			)}
 		>

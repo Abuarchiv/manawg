@@ -13,7 +13,7 @@ export function ChatBanner({
 	return (
 		<div
 			role="status"
-			className="relative z-1 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border bg-background py-1.5 ps-4 pe-3 text-sm"
+			className="relative z-1 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-background py-1.5 ps-4 pe-3 text-sm"
 		>
 			<span className="min-w-0 flex-[1_1_9rem] text-muted-foreground">{message}</span>
 			<Button

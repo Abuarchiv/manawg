@@ -1,10 +1,10 @@
 'use client';
-import { Plus } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { Stage, StageSheet } from '@/components/wg/Stage';
@@ -288,7 +288,7 @@ export default function ChoresPage() {
 			</ChoreForm>
 			<ThumbAction>
 				<Button type="button" onClick={() => create.setShowForm(true)}>
-					<Plus aria-hidden />
+					<PlusIcon aria-hidden />
 					{t('add')}
 				</Button>
 			</ThumbAction>

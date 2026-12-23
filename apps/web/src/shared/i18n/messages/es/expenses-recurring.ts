@@ -49,6 +49,7 @@ export default {
 	row: {
 		openDetails: 'Abrir detalles:',
 		unknownPayer: 'desconocido',
+		next: '{payer, select, you {{day}, pagas tú} other {{day}, paga {name}}}',
 		status: {
 			pausedMovedOut: 'Pausado, alguien se ha mudado',
 			paused: 'Pausado',

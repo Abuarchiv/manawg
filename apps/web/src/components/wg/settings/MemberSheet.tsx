@@ -1,6 +1,5 @@
 'use client';
 
-import { Crown, DoorOpen, History } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, useRef, useState } from 'react';
@@ -16,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { ClockIcon, CrownIcon, LeaveIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
@@ -203,7 +203,7 @@ export function MemberSheet({
 									<RemoveMenu
 										label={t('actionsAria', { name: person.name })}
 										action={t('moveOut')}
-										icon={DoorOpen}
+										icon={LeaveIcon}
 										onSelect={() => setDialog('moveOut')}
 									/>
 								)
@@ -219,7 +219,7 @@ export function MemberSheet({
 							</span>
 							{person.isAdmin && (
 								<p className="flex items-center gap-1.5 text-body font-semibold">
-									<Crown className="size-4.5" aria-hidden />
+									<CrownIcon className="size-4.5" aria-hidden />
 									{t('admin')}
 								</p>
 							)}
@@ -247,7 +247,7 @@ export function MemberSheet({
 								href={`/wg/${encodedShareCode}/activity?who=${encodeURIComponent(person.id)}`}
 								lead={
 									<RowIcon>
-										<History />
+										<ClockIcon />
 									</RowIcon>
 								}
 								label={t('history')}
@@ -268,7 +268,7 @@ export function MemberSheet({
 									}}
 									lead={
 										<RowIcon>
-											<Crown />
+											<CrownIcon />
 										</RowIcon>
 									}
 									label={t('transferAdmin')}

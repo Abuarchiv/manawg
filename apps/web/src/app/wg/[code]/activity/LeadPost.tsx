@@ -1,7 +1,7 @@
-import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { cn } from '@/shared/lib/cn';
@@ -217,7 +217,7 @@ export function LeadPost({
 				<span className="flex items-center gap-2 text-sm font-semibold">
 					{deed === 'done' && (
 						<span className="flex size-5.5 shrink-0 items-center justify-center rounded-full bg-on-post-chore text-post-chore">
-							<Check aria-hidden className="size-3.5" strokeWidth={3.5} />
+							<CheckIcon aria-hidden className="size-3.5" strokeWidth={3.5} />
 						</span>
 					)}
 					{label}

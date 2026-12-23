@@ -1,7 +1,7 @@
 'use client';
 
-import { Check, CircleAlert, Clock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertIcon, CheckIcon, ClockIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 
 export type ActionNoticeTone = 'error' | 'warning' | 'success';
@@ -12,9 +12,9 @@ export interface ActionNotice {
 }
 
 const TONES = {
-	success: { ground: 'bg-leaf', icon: Check },
-	warning: { ground: 'bg-lemon', icon: Clock },
-	error: { ground: 'bg-rose', icon: CircleAlert },
+	success: { ground: 'bg-leaf', icon: CheckIcon },
+	warning: { ground: 'bg-lemon', icon: ClockIcon },
+	error: { ground: 'bg-rose', icon: AlertIcon },
 } as const;
 
 export function ActionNoticeBanner({ notice }: { notice: ActionNotice }) {

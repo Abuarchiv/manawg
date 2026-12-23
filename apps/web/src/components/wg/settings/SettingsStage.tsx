@@ -11,7 +11,7 @@ import styles from './key-ring.module.css';
 import { BESIDE_KEYS, StageName } from './StageName';
 import { useRename } from './use-rename';
 
-/** Top of the settings: your role, your name and the name of the flat, and your key to it. */
+/** Top of the settings: your name, the name of the flat and your role, and your key to it. */
 export function SettingsStage() {
 	const t = useTranslations('settings');
 	const { wg, identity, isAdmin } = useWg();
@@ -28,11 +28,6 @@ export function SettingsStage() {
 					name={(editing === 'member' && typed.trim()) || identity.name}
 					tucked={editing !== null}
 				/>
-				{editing !== 'member' && (
-					<p className="text-meta font-semibold text-foreground/75">
-						{t(isAdmin ? 'people.admin' : 'people.member')}
-					</p>
-				)}
 				<StageName
 					id="member-name"
 					value={identity.name}
@@ -66,6 +61,11 @@ export function SettingsStage() {
 							{wg.name}
 						</p>
 					))}
+				{editing === null && (
+					<p className="text-meta font-semibold text-foreground/75">
+						{t(isAdmin ? 'people.admin' : 'people.member')}
+					</p>
+				)}
 			</div>
 		</Stage>
 	);

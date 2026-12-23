@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, Copy, MessageCircle, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { ChatIcon, CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import {
 	canShareNatively,
@@ -57,9 +57,9 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 					{sharing && !copying ? (
 						<Spinner data-icon="inline-start" aria-hidden />
 					) : shared === 'shared' ? (
-						<Check data-icon="inline-start" aria-hidden />
+						<CheckIcon data-icon="inline-start" aria-hidden />
 					) : (
-						<Share2 data-icon="inline-start" aria-hidden />
+						<ShareIcon data-icon="inline-start" aria-hidden />
 					)}
 					{t('share')}
 				</Button>
@@ -83,7 +83,7 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 						!ready && 'pointer-events-none opacity-60',
 					)}
 				>
-					<MessageCircle data-icon="inline-start" aria-hidden />
+					<ChatIcon data-icon="inline-start" aria-hidden />
 					{tShare('whatsapp')}
 				</a>
 			)}
@@ -99,9 +99,9 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 					{!invite || copying ? (
 						<Spinner data-icon="inline-start" aria-hidden />
 					) : shared === 'copied' ? (
-						<Check data-icon="inline-start" aria-hidden />
+						<CheckIcon data-icon="inline-start" aria-hidden />
 					) : (
-						<Copy data-icon="inline-start" aria-hidden />
+						<CopyIcon data-icon="inline-start" aria-hidden />
 					)}
 					{tShare(invite ? 'copyLinkShort' : 'creatingLink')}
 				</Button>

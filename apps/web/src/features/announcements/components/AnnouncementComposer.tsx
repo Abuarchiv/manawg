@@ -1,10 +1,10 @@
 'use client';
-import { CalendarPlus, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactElement, type RefObject, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
+import { CalendarPlusIcon, CloseIcon } from '@/components/ui/icons';
 import { ImageUploader } from '@/components/wg/ImageUploader';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
@@ -136,7 +136,7 @@ export function AnnouncementComposer({
 								// Looks like the picture button beside it.
 								className="min-h-11 gap-2.5 px-0 text-sm text-muted-foreground hover:bg-transparent active:bg-transparent [&_svg]:size-5.5"
 							>
-								{appointment ? <X aria-hidden /> : <CalendarPlus aria-hidden />}
+								{appointment ? <CloseIcon aria-hidden /> : <CalendarPlusIcon aria-hidden />}
 								{t(appointment ? 'removeDate' : 'date')}
 							</Button>
 						</div>

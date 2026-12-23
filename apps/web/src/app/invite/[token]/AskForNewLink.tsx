@@ -1,9 +1,9 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { copyText } from '@/core/utils/clipboard';
 
 const COPIED_RESET_MS = 1500;
@@ -34,7 +34,7 @@ export function AskForNewLink() {
 			</p>
 			<div className="flex flex-col gap-2.5">
 				<Button type="button" size="lg" onClick={() => void copy()}>
-					{copied && <Check data-icon="inline-start" aria-hidden />}
+					{copied && <CheckIcon data-icon="inline-start" aria-hidden />}
 					{copied ? t('messageCopied') : t('copyMessage')}
 				</Button>
 				{copyFailed && (

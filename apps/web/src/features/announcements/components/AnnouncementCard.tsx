@@ -1,10 +1,10 @@
 'use client';
 
-import { MessageCircle, Pin } from 'lucide-react';
 import * as m from 'motion/react-m';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { memo, type ReactElement, useState } from 'react';
+import { ChatIcon, PinIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { buildDraftKey } from '@/core/offline/drafts';
@@ -155,7 +155,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 					aria-label={t('card.pinned')}
 					className="flex size-8 items-center justify-center"
 				>
-					<Pin className="size-5 rotate-45" aria-hidden />
+					<PinIcon className="size-5 rotate-45" aria-hidden />
 				</span>
 			)}
 			<AnnouncementActionsMenu
@@ -227,12 +227,12 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 			animate={{ height: 'auto', opacity: 1 }}
 			exit={{ height: 0, opacity: 0 }}
 			transition={{ duration: 0.24, ease: [0.3, 0, 0.1, 1] }}
-			className="group/post scroll-mt-24 overflow-hidden border-t border-border data-featured:border-t-0 [[data-featured]+&]:border-t-0"
+			className="group/post scroll-mt-24 overflow-hidden"
 		>
 			<SwipeRow
 				right={actions.mainSwipe()}
 				left={{
-					icon: MessageCircle,
+					icon: ChatIcon,
 					label: t('swipe.reply'),
 					onCommit: () => setThreadOpen(true),
 				}}
@@ -245,16 +245,13 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 						</PostAuthor>
 						{body}
 						{lastReply && (
-							<LastReply
-								comment={lastReply}
-								className="-mx-4 -mb-4 border-t border-border bg-muted px-2.5 py-3"
-							/>
+							<LastReply comment={lastReply} className="-mx-4 -mb-4 bg-muted px-2.5 py-3" />
 						)}
 					</div>
 				) : (
 					<div
 						className={cn(
-							'relative px-4 pt-4 pb-3 transition-colors duration-500',
+							'relative px-4 pt-3.5 pb-4 transition-colors duration-500',
 							highlighted && 'bg-lemon/50',
 						)}
 					>

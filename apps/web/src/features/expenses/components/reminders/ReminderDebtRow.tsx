@@ -1,8 +1,8 @@
 'use client';
 
-import { Bell, Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useRef } from 'react';
+import { BellIcon, CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
@@ -45,7 +45,7 @@ export function ReminderDebtRow({
 				right={
 					action
 						? {
-								icon: Bell,
+								icon: BellIcon,
 								label: t('idle'),
 								onCommit: () => actionRef.current?.querySelector('button')?.click(),
 							}
@@ -85,7 +85,7 @@ export function ReminderDebtRow({
 								aria-hidden
 								className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow duration-300 animate-in zoom-in-50"
 							>
-								<Check className="size-5" strokeWidth={3} />
+								<CheckIcon className="size-5" strokeWidth={3} />
 							</span>
 						)
 					)}

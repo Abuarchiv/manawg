@@ -38,7 +38,7 @@ export function AnnouncementEmpty({
 			</div>
 			<ul className="-mx-4">
 				{STARTS.map((start) => (
-					<li key={start.kind} className="border-t border-border first:border-t-0">
+					<li key={start.kind}>
 						<button
 							type="button"
 							onClick={() => onStart(start.kind)}

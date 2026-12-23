@@ -1,8 +1,8 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { formatEuroCents } from '@/core/utils/money';
@@ -37,7 +37,7 @@ export function OpenPayments({
 						<li key={debtKey(debt)}>
 							<SwipeRow
 								right={{
-									icon: Check,
+									icon: CheckIcon,
 									label: t('settle.button'),
 									onCommit: () => onSettle(debt),
 								}}

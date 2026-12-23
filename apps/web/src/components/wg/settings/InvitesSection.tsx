@@ -1,10 +1,10 @@
 'use client';
 
-import { Link2Off, UserPlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { InviteIcon, LinkOffIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -103,7 +103,7 @@ export function InvitesSection({
 					</p>
 				</div>
 				<Button type="button" className="relative min-h-11" onClick={link.start}>
-					<UserPlus aria-hidden />
+					<InviteIcon aria-hidden />
 					{t('create')}
 				</Button>
 			</div>
@@ -127,7 +127,7 @@ export function InvitesSection({
 											<MemberAvatar name={invite.createdByName} size={48} />
 										) : (
 											<RowIcon>
-												<UserPlus />
+												<InviteIcon />
 											</RowIcon>
 										)
 									}
@@ -148,7 +148,7 @@ export function InvitesSection({
 									<RemoveMenu
 										label={t('actionsAria', creator)}
 										action={t('revoke')}
-										icon={Link2Off}
+										icon={LinkOffIcon}
 										onSelect={() => void revoke(invite.id)}
 										busy={revokingId === invite.id}
 										disabled={revokingId !== null}

@@ -1,5 +1,5 @@
-import { ShoppingBasket } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { BasketIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, type Thing, thingTone, thingUrl } from '@/shared/things';
 
@@ -64,10 +64,9 @@ export function ThingTile({
 			{thing ? (
 				<ThingPhoto thing={thing} box={size * 0.84} />
 			) : (
-				<ShoppingBasket
+				<BasketIcon
 					className="text-muted-foreground"
 					style={{ width: size * 0.45, height: size * 0.45 }}
-					strokeWidth={1.6}
 				/>
 			)}
 		</span>

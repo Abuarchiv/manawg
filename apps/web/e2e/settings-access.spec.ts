@@ -237,7 +237,6 @@ test.describe('settings legal links responsive', () => {
 		});
 		await expect(privacyLink).toBeVisible();
 		const label = privacyLink.locator(':scope > span');
-		const chevron = privacyLink.locator(':scope > svg');
 
 		const width = 320;
 		for (const fontSize of [16, 32]) {
@@ -268,17 +267,13 @@ test.describe('settings legal links responsive', () => {
 					};
 				});
 				const labelBox = await label.boundingBox();
-				const chevronBox = await chevron.boundingBox();
-				if (!labelBox || !chevronBox)
-					throw new Error('Legal link label or chevron has no layout box');
+				if (!labelBox) throw new Error('Legal link label has no layout box');
 				expect(geometry.anchor.x).toBeGreaterThanOrEqual(0);
 				expect(geometry.anchor.right).toBeLessThanOrEqual(width);
 				expect(geometry.anchor.height).toBeGreaterThanOrEqual(44);
 				expect(geometry.anchor.scrollWidth).toBeLessThanOrEqual(geometry.anchor.clientWidth);
 				expect(labelBox.x).toBeGreaterThanOrEqual(geometry.anchor.x);
 				expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(geometry.anchor.right);
-				expect(chevronBox.x).toBeGreaterThanOrEqual(geometry.anchor.x);
-				expect(chevronBox.x + chevronBox.width).toBeLessThanOrEqual(geometry.anchor.right);
 
 				if (fontSize === 32 && colorScheme === 'dark') {
 					await page.evaluate(() => {

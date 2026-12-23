@@ -1,6 +1,6 @@
-import { ImageOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PhotoOffIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 
 /** The picture somebody attached to a post; opens in full in a new tab. */
@@ -26,7 +26,7 @@ export function PostImage({
 		>
 			{failed ? (
 				<span className="flex h-24 items-center justify-center bg-muted text-muted-foreground">
-					<ImageOff aria-hidden />
+					<PhotoOffIcon aria-hidden />
 				</span>
 			) : (
 				// biome-ignore lint/performance/noImgElement: user-uploaded storage URL, next/image is not used for these

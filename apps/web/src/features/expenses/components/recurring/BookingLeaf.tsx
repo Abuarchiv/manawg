@@ -1,5 +1,5 @@
-import { CalendarOff } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { CalendarOffIcon } from '@/components/ui/icons';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { cn } from '@/shared/lib/cn';
 
@@ -35,7 +35,7 @@ export function BookingLeaf({
 					</span>
 				</>
 			) : (
-				<CalendarOff className="size-5.5 text-muted-foreground" />
+				<CalendarOffIcon className="size-5.5 text-muted-foreground" />
 			)}
 		</span>
 	);

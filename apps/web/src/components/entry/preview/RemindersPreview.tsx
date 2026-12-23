@@ -1,7 +1,7 @@
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { formatEuroCents } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { RowPicture, RowText } from './parts';
@@ -42,7 +42,7 @@ export function RemindersPreview() {
 							}
 							className="ml-auto aria-pressed:bg-yellow aria-pressed:text-on-yellow"
 						>
-							{sent && <Check data-icon="inline-start" aria-hidden />}
+							{sent && <CheckIcon data-icon="inline-start" aria-hidden />}
 							{t(sent ? 'reminded' : 'remind')}
 						</Button>
 					</li>

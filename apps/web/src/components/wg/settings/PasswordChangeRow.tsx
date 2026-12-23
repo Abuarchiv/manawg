@@ -1,8 +1,8 @@
 'use client';
 
-import { KeyRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { KeyIcon } from '@/components/ui/icons';
 import { MailLinkSheet } from '@/components/wg/settings/MailLinkSheet';
 import { RowButton, RowIcon, RowPill } from '@/components/wg/settings/rows';
 import { authFailureMessage } from '@/components/wg/settings/settings-errors';
@@ -37,7 +37,7 @@ export function PasswordChangeRow({ email }: { email: string }) {
 			<RowButton
 				lead={
 					<RowIcon>
-						<KeyRound />
+						<KeyIcon />
 					</RowIcon>
 				}
 				label={t('passwordChange.row')}

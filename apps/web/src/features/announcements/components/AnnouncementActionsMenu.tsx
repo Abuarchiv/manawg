@@ -1,15 +1,5 @@
 'use client';
 
-import {
-	CheckCircle2,
-	Copy,
-	Forward,
-	MoreHorizontal,
-	Pencil,
-	Pin,
-	PinOff,
-	Trash2,
-} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +10,16 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+	CopyIcon,
+	DoneIcon,
+	ForwardIcon,
+	MoreIcon,
+	PencilIcon,
+	PinIcon,
+	TrashIcon,
+	UnpinIcon,
+} from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import type { PostReactionProps } from './AnnouncementActions';
 import { useCopyText } from './use-copy-text';
@@ -74,7 +74,7 @@ export function AnnouncementActionsMenu({
 				aria-label={t('actionsAria', { subject: actionSubject })}
 				disabled={deletePending}
 			>
-				<MoreHorizontal aria-hidden />
+				<MoreIcon aria-hidden />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
 				align="end"
@@ -96,7 +96,7 @@ export function AnnouncementActionsMenu({
 							disabled={statusPending}
 							aria-label={t('resolveAria', { subject: actionSubject })}
 						>
-							{statusPending ? <Spinner /> : <CheckCircle2 aria-hidden />}
+							{statusPending ? <Spinner /> : <DoneIcon aria-hidden />}
 							{t('resolve')}
 						</DropdownMenuItem>
 					)}
@@ -106,7 +106,13 @@ export function AnnouncementActionsMenu({
 							disabled={pinPending}
 							aria-label={t(isPinned ? 'unpinAria' : 'pinAria', { subject: actionSubject })}
 						>
-							{pinPending ? <Spinner /> : isPinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+							{pinPending ? (
+								<Spinner />
+							) : isPinned ? (
+								<UnpinIcon aria-hidden />
+							) : (
+								<PinIcon aria-hidden />
+							)}
 							{t(isPinned ? 'unpin' : 'pin')}
 						</DropdownMenuItem>
 					)}
@@ -115,7 +121,7 @@ export function AnnouncementActionsMenu({
 							onClick={onEdit}
 							aria-label={t('editAria', { subject: actionSubject })}
 						>
-							<Pencil aria-hidden /> {t('edit')}
+							<PencilIcon aria-hidden /> {t('edit')}
 						</DropdownMenuItem>
 					)}
 					{canReuse && (
@@ -123,7 +129,7 @@ export function AnnouncementActionsMenu({
 							onClick={onReuse}
 							aria-label={t('reuseAria', { subject: actionSubject })}
 						>
-							<Forward aria-hidden /> {t('reuse')}
+							<ForwardIcon aria-hidden /> {t('reuse')}
 						</DropdownMenuItem>
 					)}
 					{content && (
@@ -131,7 +137,7 @@ export function AnnouncementActionsMenu({
 							onClick={() => void copy(content)}
 							aria-label={t('copyAria', { subject: actionSubject })}
 						>
-							<Copy aria-hidden /> {t('copy')}
+							<CopyIcon aria-hidden /> {t('copy')}
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuGroup>
@@ -143,7 +149,7 @@ export function AnnouncementActionsMenu({
 							onClick={onDelete}
 							aria-label={t('removeAria', { subject: actionSubject })}
 						>
-							<Trash2 aria-hidden /> {t('remove')}
+							<TrashIcon aria-hidden /> {t('remove')}
 						</DropdownMenuItem>
 					</>
 				)}

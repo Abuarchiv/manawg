@@ -1,8 +1,8 @@
-import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
+import { CloseIcon, FilterIcon, SearchIcon } from '@/components/ui/icons';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -55,7 +55,7 @@ function ActiveFilter({
 		>
 			{face && <MemberAvatar name={name} size={36} />}
 			<span className="min-w-0 text-left hyphens-auto [overflow-wrap:anywhere]">{name}</span>
-			<X aria-hidden className="size-4 shrink-0" />
+			<CloseIcon aria-hidden className="size-4 shrink-0" />
 		</button>
 	);
 }
@@ -100,7 +100,7 @@ export function ActivityFilters({
 			<div className="flex flex-wrap gap-2.5">
 				<InputGroup className="h-12 w-auto min-w-[min(100%,9rem)] flex-1 rounded-full border-0 bg-secondary">
 					<InputGroupAddon align="inline-start">
-						<Search className="size-5" aria-hidden />
+						<SearchIcon className="size-5" aria-hidden />
 					</InputGroupAddon>
 					<InputGroupInput
 						type="search"
@@ -117,7 +117,7 @@ export function ActivityFilters({
 							<Button id={FILTER_BUTTON_ID} variant="secondary" className="min-h-12 px-4.5" />
 						}
 					>
-						<SlidersHorizontal aria-hidden />
+						<FilterIcon aria-hidden />
 						{t('filter')}
 					</DrawerTrigger>
 					<DrawerContent ref={sheet} initialFocus={sheet}>

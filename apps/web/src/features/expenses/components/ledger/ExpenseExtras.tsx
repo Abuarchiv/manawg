@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, Plus, ReceiptText, Repeat2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type Dispatch, type RefObject, type SetStateAction, useRef } from 'react';
 import { FieldDescription } from '@/components/ui/field';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { ImageUploader } from '@/components/wg/ImageUploader';
 import { SelectRow } from '@/components/wg/SelectRow';
@@ -38,23 +38,23 @@ export function ReceiptRow({
 		<div
 			ref={rowRef}
 			className={cn(
-				'relative scroll-mb-7 border-b border-border has-[input:focus-visible]:rounded-lg has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring motion-safe:transition-transform motion-safe:has-[label:active]:scale-[0.98]',
+				'relative scroll-mb-7 has-[input:focus-visible]:rounded-lg has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring motion-safe:transition-transform motion-safe:has-[label:active]:scale-[0.98]',
 				// The picker of the uploader lies invisibly over the row.
 				'[&>div>label]:absolute [&>div>label]:inset-0 [&>div>label]:overflow-hidden [&>div>label]:opacity-0',
 				(imageUrl || uploading) && 'pb-4',
 				'has-[[role=alert],output]:pb-3',
 			)}
 		>
-			<DetailRow icon={ReceiptText} label={t('receipt')} className="border-b-0">
+			<DetailRow label={t('receipt')}>
 				{imageUrl ? (
 					<>
-						<Check aria-hidden strokeWidth={3} className="size-4 text-settled" />
+						<CheckIcon aria-hidden strokeWidth={3} className="size-4 text-settled" />
 						{t('attached')}
 					</>
 				) : (
 					!uploading && (
 						<>
-							<Plus aria-hidden className="size-4.5" />
+							<PlusIcon aria-hidden className="size-4.5" />
 							{t('addReceipt')}
 						</>
 					)
@@ -102,10 +102,9 @@ export function RepeatRow({
 	const rowRef = useRef<HTMLDivElement>(null);
 	const next = day && months ? new Date(nextRepeat(day, months).nextDueAt) : null;
 	return (
-		<div ref={rowRef} className="scroll-mb-7 border-b border-border last:border-b-0 *:border-b-0">
+		<div ref={rowRef} className="scroll-mb-7">
 			<SelectRow
 				id="expense-repeat"
-				icon={Repeat2}
 				label={t('repeat')}
 				display={months ? tRecurring('every', { months }) : t('never')}
 				value={months ?? NEVER}

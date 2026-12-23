@@ -1,8 +1,8 @@
-import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { CloseIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 import { GroceryPhoto } from './GroceryPhoto';
 import { PhotoStack } from './PhotoStack';
@@ -42,7 +42,7 @@ function DismissButton({ onClick, className }: { onClick: () => void; className?
 			onClick={onClick}
 			className={cn('shrink-0', className)}
 		>
-			<X aria-hidden />
+			<CloseIcon aria-hidden />
 		</Button>
 	);
 }

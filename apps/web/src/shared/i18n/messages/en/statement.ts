@@ -15,7 +15,6 @@ export default {
 		empty:
 			'{current, select, yes {No expenses in {month} yet} other {There were no expenses in {month}}}',
 		total: 'Spent together',
-		expenses: '{count, plural, =0 {No expenses} one {# expense} other {# expenses}}',
 		categories: 'Spending by category',
 		yourShare: 'Your share in {month}',
 		youPaid: 'Paid by you',

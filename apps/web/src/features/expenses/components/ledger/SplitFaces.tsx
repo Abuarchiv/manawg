@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
@@ -89,7 +89,7 @@ export function SplitFaces({
 										!taking && 'scale-0 opacity-0',
 									)}
 								>
-									<Check strokeWidth={3} className="size-[13px]" />
+									<CheckIcon strokeWidth={3} className="size-[13px]" />
 								</span>
 							)}
 						</span>

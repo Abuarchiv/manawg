@@ -136,7 +136,10 @@ export function EventStage({
 						box={210}
 						base={374}
 						// The photo that flies in is already moving.
-						className={from && thing === openedWith ? '' : 'motion-safe:animate-story-thing'}
+						className={cn(
+							'rotate-(--turn)',
+							!(from && thing === openedWith) && 'motion-safe:animate-story-thing',
+						)}
 					/>
 				</span>
 			)}

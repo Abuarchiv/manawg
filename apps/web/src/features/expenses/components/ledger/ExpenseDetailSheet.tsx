@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarDays, Check, Clock, MoreHorizontal, ReceiptText, Tag, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CheckIcon, ClockIcon, MoreIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
@@ -135,11 +135,11 @@ export function ExpenseDetailSheet({
 										/>
 									}
 								>
-									<MoreHorizontal aria-hidden />
+									<MoreIcon aria-hidden />
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
 									<DropdownMenuItem variant="destructive" onClick={() => onAskDelete(expense)}>
-										<Trash2 aria-hidden />
+										<TrashIcon aria-hidden />
 										{t('delete')}
 									</DropdownMenuItem>
 								</DropdownMenuContent>
@@ -219,7 +219,7 @@ export function ExpenseDetailSheet({
 						)}
 
 						<div className="flex flex-col">
-							<DetailRow icon={CalendarDays} label={t('date')}>
+							<DetailRow label={t('date')}>
 								<span className="flex flex-col">
 									<time
 										dateTime={expense.occurredAt}
@@ -241,12 +241,10 @@ export function ExpenseDetailSheet({
 									)}
 								</span>
 							</DetailRow>
-							<DetailRow icon={Tag} label={t('category')}>
-								{tCategories(expense.category)}
-							</DetailRow>
+							<DetailRow label={t('category')}>{tCategories(expense.category)}</DetailRow>
 							{/* An offline receipt is still a local token without a URL to open. */}
 							{expense.imageUrl && !isPendingImageToken(expense.imageUrl) && (
-								<DetailRow icon={ReceiptText} label={t('receipt')}>
+								<DetailRow label={t('receipt')}>
 									<a
 										href={expense.imageUrl}
 										target="_blank"
@@ -262,7 +260,7 @@ export function ExpenseDetailSheet({
 						</div>
 						{waits && (
 							<p className="flex items-center gap-2 text-sm text-muted-foreground">
-								<Clock aria-hidden className="size-4 shrink-0" />
+								<ClockIcon aria-hidden className="size-4 shrink-0" />
 								{t(isUnsent(expense) ? 'pendingNote' : 'waiting')}
 							</p>
 						)}
@@ -356,7 +354,7 @@ function ShareRow({
 						<Spinner aria-hidden className="size-4" />
 					) : (
 						settled && (
-							<Check
+							<CheckIcon
 								aria-hidden
 								strokeWidth={3}
 								className="size-4.5 duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] animate-in zoom-in-0"

@@ -1,7 +1,7 @@
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 import { Button } from '@/components/ui/button';
+import { ChevronDownIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/shared/lib/cn';
 import { PhotoStack } from './PhotoStack';
@@ -47,7 +47,7 @@ export function BoughtSection({
 							className="flex min-h-13 w-full items-center gap-2 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
 							{title}
-							<ChevronDown
+							<ChevronDownIcon
 								aria-hidden
 								className={cn(
 									'size-5 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200',

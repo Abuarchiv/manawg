@@ -1,10 +1,10 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
@@ -70,7 +70,7 @@ export function StatementOpen({
 						aria-hidden
 						className="flex size-13 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow"
 					>
-						<Check className="size-6" strokeWidth={2.8} />
+						<CheckIcon className="size-6" strokeWidth={2.8} />
 					</span>
 					{t('settled')}
 				</p>

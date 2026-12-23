@@ -1,7 +1,7 @@
 'use client';
 
-import { ListPlus, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { ListPlusIcon, PencilIcon } from '@/components/ui/icons';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useInventoryQuantity } from '@/features/inventory/hooks/use-inventory-quantity';
 import { type InventoryItemDto, normalizeForMatch } from '@/features/inventory/inventory';
@@ -41,10 +41,10 @@ export function InventoryRow({
 			<SwipeRow
 				right={
 					marks.listed && listedBy === undefined
-						? { icon: ListPlus, label: t('shelf.add'), onCommit: () => marks.addToList(item) }
+						? { icon: ListPlusIcon, label: t('shelf.add'), onCommit: () => marks.addToList(item) }
 						: undefined
 				}
-				left={{ icon: Pencil, label: t('sheet.edit'), onCommit: () => onEdit(item) }}
+				left={{ icon: PencilIcon, label: t('sheet.edit'), onCommit: () => onEdit(item) }}
 			>
 				<div
 					className={cn(

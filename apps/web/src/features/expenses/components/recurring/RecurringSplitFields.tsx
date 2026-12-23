@@ -1,6 +1,5 @@
 'use client';
 
-import { PieChart } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Checkbox } from '@/components/animate-ui/components/base/checkbox';
@@ -113,7 +112,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 			aria-describedby={split.error ? ERROR_ID : undefined}
 		>
 			<legend className="sr-only">{t('legend')}</legend>
-			<DetailRow icon={PieChart} label={t('legend')} className={ROW_FOCUS}>
+			<DetailRow label={t('legend')} className={ROW_FOCUS}>
 				<span aria-hidden className="flex pl-2 @max-[16rem]:hidden">
 					{taking.slice(0, AVATARS_SHOWN).map((member) => (
 						<span key={member.id} className="-ml-2 rounded-full bg-popover p-0.5">

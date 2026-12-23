@@ -23,7 +23,7 @@ export default function ChatLoading() {
 				<div className="chat-paper flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
 					<ChatBubbleSkeletons />
 				</div>
-				<div className="shrink-0 border-t border-border bg-background px-3 pt-2.5 pb-[calc(var(--safe-area-bottom,0px)+0.625rem)]">
+				<div className="shrink-0 bg-background px-3 pt-2.5 pb-[calc(var(--safe-area-bottom,0px)+0.625rem)]">
 					<Skeleton className="h-13 rounded-full" />
 				</div>
 			</output>

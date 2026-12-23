@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
+import { CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
@@ -57,7 +57,7 @@ export function StatusCard({
 							{thing ? (
 								<ThingPhoto thing={thing} box={38} />
 							) : (
-								<Check
+								<CheckIcon
 									className="motion-safe:animate-story-check size-6"
 									strokeWidth={3}
 									aria-hidden

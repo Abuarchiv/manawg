@@ -1,5 +1,4 @@
 'use client';
-import { Copy, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
 	type CSSProperties,
@@ -18,6 +17,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CopyIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
@@ -311,7 +311,7 @@ export function CommentRow({
 							aria-label={t('comment.actionsAria', { subject: actionSubject })}
 							disabled={pending}
 						>
-							<MoreHorizontal aria-hidden />
+							<MoreIcon aria-hidden />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent
 							align="end"
@@ -323,14 +323,14 @@ export function CommentRow({
 								onClick={() => void copy(comment.content)}
 								aria-label={t('card.copyAria', { subject: actionSubject })}
 							>
-								<Copy aria-hidden /> {t('card.copy')}
+								<CopyIcon aria-hidden /> {t('card.copy')}
 							</DropdownMenuItem>
 							{canEdit && (
 								<DropdownMenuItem
 									onClick={startEditing}
 									aria-label={t('comment.editAria', { subject: actionSubject })}
 								>
-									<Pencil aria-hidden /> {t('comment.edit')}
+									<PencilIcon aria-hidden /> {t('comment.edit')}
 								</DropdownMenuItem>
 							)}
 							{canDelete && (
@@ -342,7 +342,7 @@ export function CommentRow({
 									}}
 									aria-label={t('comment.removeAria', { subject: actionSubject })}
 								>
-									<Trash2 aria-hidden /> {t('comment.remove')}
+									<TrashIcon aria-hidden /> {t('comment.remove')}
 								</DropdownMenuItem>
 							)}
 						</DropdownMenuContent>

@@ -1,15 +1,5 @@
 'use client';
 
-import {
-	ListChecks,
-	Minus,
-	MoreHorizontal,
-	Plus,
-	RotateCcw,
-	ShoppingBag,
-	Tag,
-	Trash2,
-} from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -22,6 +12,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { MinusIcon, MoreIcon, PlusIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { DetailRow } from '@/components/wg/DetailRow';
@@ -166,7 +157,7 @@ function SheetBody({
 								/>
 							}
 						>
-							<MoreHorizontal aria-hidden />
+							<MoreIcon aria-hidden />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
 							<DropdownMenuItem
@@ -174,7 +165,7 @@ function SheetBody({
 								disabled={removing}
 								onClick={() => setConfirming(true)}
 							>
-								<Trash2 aria-hidden />
+								<TrashIcon aria-hidden />
 								{t('sheet.remove')}
 							</DropdownMenuItem>
 						</DropdownMenuContent>
@@ -209,7 +200,7 @@ function SheetBody({
 									: t('stepper.decreaseAria', { name: item.name })
 							}
 						>
-							<Minus aria-hidden />
+							<MinusIcon aria-hidden />
 						</Button>
 						<p
 							aria-live="polite"
@@ -231,19 +222,19 @@ function SheetBody({
 							onClick={() => tap(1)}
 							aria-label={t('stepper.increaseAria', { name: item.name })}
 						>
-							<Plus aria-hidden />
+							<PlusIcon aria-hidden />
 						</Button>
 					</div>
 				</div>
 				<div className="mt-5 shrink-0">
-					<DetailRow icon={ShoppingBag} label={t('form.threshold')}>
+					<DetailRow label={t('form.threshold')}>
 						{quantityText(item.threshold, item.unit)}
 					</DetailRow>
-					<DetailRow icon={Tag} label={t('form.category')}>
+					<DetailRow label={t('form.category')}>
 						{t(`categories.${coerceCategory(item.category)}`)}
 					</DetailRow>
 					{item.decrementCount30d > 0 && (
-						<DetailRow icon={RotateCcw} label={t('sheet.usage')}>
+						<DetailRow label={t('sheet.usage')}>
 							{t('sheet.usageValue', { count: item.decrementCount30d })}
 						</DetailRow>
 					)}
@@ -253,7 +244,7 @@ function SheetBody({
 							href={marks.href}
 							className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
-							<DetailRow icon={ListChecks} label={t('sheet.list')}>
+							<DetailRow label={t('sheet.list')}>
 								<ListedBy memberId={listedBy} label={t('sheet.listed')} />
 							</DetailRow>
 						</Link>

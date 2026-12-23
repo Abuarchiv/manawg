@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
 import { mutationError } from '@/core/http/error-codes';
 import {
@@ -137,16 +137,15 @@ export function StarterShelf({
 											style={{ top: BOX + 6 }}
 										>
 											{done ? (
-												<Check
+												<CheckIcon
 													aria-hidden
 													className="size-4 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200"
 													strokeWidth={3}
 												/>
 											) : (
-												<Plus
+												<PlusIcon
 													aria-hidden
 													className={cn('size-4', busy && 'motion-safe:animate-pulse')}
-													strokeWidth={2.4}
 												/>
 											)}
 										</span>

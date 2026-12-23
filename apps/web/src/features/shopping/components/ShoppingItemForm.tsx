@@ -1,4 +1,3 @@
-import { MoreHorizontal, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, useLayoutEffect, useRef, useState } from 'react';
@@ -12,6 +11,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { MoreIcon, TrashIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
@@ -136,7 +136,7 @@ export function ShoppingItemForm({
 										/>
 									}
 								>
-									<MoreHorizontal aria-hidden />
+									<MoreIcon aria-hidden />
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
 									<DropdownMenuItem
@@ -144,7 +144,7 @@ export function ShoppingItemForm({
 										disabled={pending}
 										onClick={() => setConfirming(true)}
 									>
-										<Trash2 aria-hidden />
+										<TrashIcon aria-hidden />
 										{t('remove')}
 									</DropdownMenuItem>
 								</DropdownMenuContent>

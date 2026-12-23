@@ -1,17 +1,5 @@
 'use client';
 
-import {
-	CalendarDays,
-	ChartNoAxesColumnIncreasing,
-	Clock,
-	MoreHorizontal,
-	Pencil,
-	Repeat2,
-	Trash2,
-	UserRoundCheck,
-	UsersRound,
-	X,
-} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -28,6 +16,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CloseIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -159,7 +148,7 @@ function SheetBody({
 					)}
 				</div>
 				<div className="flex flex-col px-5 py-3">
-					<DetailRow icon={UsersRound} label={t('assigned')}>
+					<DetailRow label={t('assigned')}>
 						{chore.assignedMemberId ? (
 							<>
 								<MemberAvatar name={assignee} size={30} />
@@ -173,16 +162,14 @@ function SheetBody({
 							tRow('unassigned')
 						)}
 					</DetailRow>
-					<DetailRow icon={CalendarDays} label={t('due')}>
+					<DetailRow label={t('due')}>
 						<DueValue iso={chore.nextDueAt} />
 					</DetailRow>
-					<DetailRow icon={Repeat2} label={t('rhythm')}>
+					<DetailRow label={t('rhythm')}>
 						{chore.scheduleMode === 'fixed' ? t('fixedSchedule', { cadence }) : cadence}
 					</DetailRow>
-					<DetailRow icon={ChartNoAxesColumnIncreasing} label={tDetails('effort')}>
-						{tDetails(`effortLevel.${effort}`)}
-					</DetailRow>
-					<DetailRow icon={UserRoundCheck} label={t('after')}>
+					<DetailRow label={tDetails('effort')}>{tDetails(`effortLevel.${effort}`)}</DetailRow>
+					<DetailRow label={t('after')}>
 						{nextAssignee ? (
 							<>
 								<MemberAvatar name={nextAssignee.name} size={30} />
@@ -193,7 +180,7 @@ function SheetBody({
 						)}
 					</DetailRow>
 					{chore.lastCompletedAt && chore.lastCompletedByName && (
-						<DetailRow icon={Clock} label={t('last')}>
+						<DetailRow label={t('last')}>
 							<MemberAvatar name={chore.lastCompletedByName} size={30} />
 							{t('lastValue', {
 								name: chore.lastCompletedByName,
@@ -215,7 +202,7 @@ function SheetBody({
 						/>
 					}
 				>
-					<X aria-hidden />
+					<CloseIcon aria-hidden />
 				</DrawerClose>
 				<DropdownMenu>
 					<DropdownMenuTrigger
@@ -228,11 +215,11 @@ function SheetBody({
 							/>
 						}
 					>
-						<MoreHorizontal aria-hidden />
+						<MoreIcon aria-hidden />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
 						<DropdownMenuItem disabled={busy} onClick={() => actions.onEdit(chore)}>
-							<Pencil aria-hidden />
+							<PencilIcon aria-hidden />
 							{t('edit')}
 						</DropdownMenuItem>
 						{isAdmin && (
@@ -241,7 +228,7 @@ function SheetBody({
 								disabled={busy}
 								onClick={() => actions.onRemove(chore)}
 							>
-								<Trash2 aria-hidden />
+								<TrashIcon aria-hidden />
 								{t('remove')}
 							</DropdownMenuItem>
 						)}

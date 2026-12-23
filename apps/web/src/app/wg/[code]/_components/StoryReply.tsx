@@ -1,9 +1,9 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { CheckIcon } from '@/components/ui/icons';
 import type { Story } from '@/composition/stories';
 import { QUICK_REACTIONS } from '@/features/chat/chat-pure';
 import { cn } from '@/shared/lib/cn';
@@ -80,7 +80,7 @@ export function StoryReply({
 					{sent && (
 						<span className="flex items-center gap-[8px] rounded-[20px] bg-white px-[16px] py-[8px] text-sm font-semibold shadow-float motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90">
 							<span className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[#17784a] text-white">
-								<Check className="size-[14px]" strokeWidth={3} aria-hidden />
+								<CheckIcon className="size-[14px]" strokeWidth={3} aria-hidden />
 							</span>
 							{t(post ? 'replyPosted' : 'replySent')}
 						</span>

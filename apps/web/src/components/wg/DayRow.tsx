@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useDayText } from '@/core/hooks/use-day-text';
 import { cn } from '@/shared/lib/cn';
@@ -10,7 +9,6 @@ import { DetailRow, FIELD_VALUE, ROW_FOCUS } from './DetailRow';
  */
 export function DayRow({
 	id,
-	icon,
 	label,
 	value,
 	empty,
@@ -25,7 +23,6 @@ export function DayRow({
 	errorId,
 }: {
 	id: string;
-	icon: LucideIcon;
 	label: ReactNode;
 	/** `YYYY-MM-DD`, empty while no day is picked. */
 	value: string;
@@ -47,7 +44,6 @@ export function DayRow({
 	const day = value ? new Date(`${value}T00:00`) : null;
 	return (
 		<DetailRow
-			icon={icon}
 			label={<label htmlFor={id}>{label}</label>}
 			className={cn(ROW_FOCUS, disabled && 'opacity-50')}
 		>

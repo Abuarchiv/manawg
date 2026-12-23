@@ -78,7 +78,7 @@ test.describe('fab summary overlay', () => {
 					}),
 					iconAlignment: await actionButton.evaluate((button) => {
 						const buttonBox = button.getBoundingClientRect();
-						const iconBox = button.querySelector('svg.lucide-plus')?.getBoundingClientRect();
+						const iconBox = button.querySelector('svg')?.getBoundingClientRect();
 						return iconBox
 							? {
 									x: Math.abs(

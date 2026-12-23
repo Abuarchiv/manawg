@@ -1,6 +1,6 @@
-import { CircleAlert } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { AlertIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/shared/lib/cn';
 
@@ -15,7 +15,7 @@ export function EntryFieldError({ id, children }: { id: string; children: string
 			id={`${id}-error`}
 			className="flex gap-1.5 text-meta font-medium text-destructive-text motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
 		>
-			<CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+			<AlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
 			<span className="min-w-0 [overflow-wrap:break-word]">{children}</span>
 		</p>
 	);

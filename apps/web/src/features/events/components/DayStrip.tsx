@@ -1,6 +1,6 @@
-import { CalendarDays } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
+import { CalendarIcon } from '@/components/ui/icons';
 import { FAR_MS, useDayText } from '@/core/hooks/use-day-text';
 import { PICKER_OVERLAY } from '@/features/events/components/PickerText';
 import { SELECTED_DAY } from '@/features/events/components/selected';
@@ -115,7 +115,7 @@ export function DayStrip({
 							</>
 						) : (
 							<>
-								<CalendarDays className="mb-1 size-5" />
+								<CalendarIcon className="mb-1 size-5" />
 								<span className="text-xs leading-3.5 font-medium">{t('otherDay')}</span>
 							</>
 						)}

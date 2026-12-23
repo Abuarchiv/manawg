@@ -1,7 +1,7 @@
-import { Check, Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon, MinusIcon, PlusIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
 import styles from '../entry.module.css';
@@ -61,7 +61,7 @@ export function SuppliesPreview() {
 								onClick={() => step(-1)}
 								className={STEP}
 							>
-								<Minus aria-hidden className="size-4.5" />
+								<MinusIcon aria-hidden className="size-4.5" />
 							</button>
 							<span aria-live="polite" className="text-lg font-bold">
 								{count}
@@ -72,7 +72,7 @@ export function SuppliesPreview() {
 								onClick={() => step(1)}
 								className={STEP}
 							>
-								<Plus aria-hidden className="size-4.5" />
+								<PlusIcon aria-hidden className="size-4.5" />
 							</button>
 						</div>
 						{count <= LOW && (
@@ -92,7 +92,11 @@ export function SuppliesPreview() {
 										onList ? 'bg-yellow text-on-yellow' : 'bg-secondary',
 									)}
 								>
-									{onList ? <Check className="size-3.5!" /> : <Plus className="size-3.5!" />}
+									{onList ? (
+										<CheckIcon className="size-3.5!" />
+									) : (
+										<PlusIcon className="size-3.5!" />
+									)}
 								</span>
 								{t(onList ? 'onList' : 'toList')}
 							</Button>

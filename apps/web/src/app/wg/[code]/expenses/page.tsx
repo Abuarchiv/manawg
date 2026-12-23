@@ -1,10 +1,10 @@
 'use client';
-import { Plus, RotateCw } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
+import { PlusIcon, ReloadIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
@@ -145,7 +145,7 @@ export default function ExpensesPage() {
 					onClick={loadBusy ? undefined : () => void data.load(true)}
 					className="aria-disabled:opacity-60"
 				>
-					{loadBusy ? <Spinner aria-hidden /> : <RotateCw data-icon="inline-start" aria-hidden />}
+					{loadBusy ? <Spinner aria-hidden /> : <ReloadIcon data-icon="inline-start" aria-hidden />}
 					{t('page.reload')}
 				</Button>
 			</MoneyStageMessage>
@@ -329,7 +329,7 @@ export default function ExpensesPage() {
 			/>
 			<ThumbAction>
 				<Button type="button" className="min-h-11 w-full" onClick={() => openForm()}>
-					<Plus data-icon="inline-start" aria-hidden />
+					<PlusIcon data-icon="inline-start" aria-hidden />
 					{t('page.add')}
 				</Button>
 			</ThumbAction>

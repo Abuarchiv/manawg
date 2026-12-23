@@ -1,4 +1,3 @@
-import { AlignLeft, type LucideIcon, MapPin, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode, Ref } from 'react';
 import { Switch } from '@/components/animate-ui/components/base/switch';
@@ -31,15 +30,13 @@ import {
 import { toDatetimeLocalValue } from '@/features/events/events';
 import { cn } from '@/shared/lib/cn';
 
-/** Free text behind its icon; the placeholder names it and it grows with what is written. */
+/** Free text; the placeholder names it and it grows with what is written. */
 function TextRow({
-	icon: Icon,
 	label,
 	oneLine = false,
 	onChange,
 	...field
 }: {
-	icon: LucideIcon;
 	label: string;
 	/** May wrap, but a pasted line break becomes a space. */
 	oneLine?: boolean;
@@ -51,8 +48,7 @@ function TextRow({
 	disabled: boolean;
 }) {
 	return (
-		<label className="flex min-h-13 min-w-0 gap-3 border-b border-border py-3.75 last:border-b-0 has-focus-visible:border-foreground">
-			<Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+		<label className="mt-2 flex min-h-13 min-w-0 cursor-text rounded-lg bg-secondary px-4 py-3.5 has-focus-visible:ring-3 has-focus-visible:ring-ring">
 			<textarea
 				{...field}
 				rows={1}
@@ -230,10 +226,7 @@ export function EventForm({
 						)}
 					</TimeFields>
 					<div className="mt-2 flex min-w-0 flex-col">
-						<DetailRow
-							icon={Sun}
-							label={<label htmlFor={`${idPrefix}-all-day`}>{t('allDay')}</label>}
-						>
+						<DetailRow label={<label htmlFor={`${idPrefix}-all-day`}>{t('allDay')}</label>}>
 							<Switch
 								id={`${idPrefix}-all-day`}
 								checked={allDay}
@@ -249,7 +242,6 @@ export function EventForm({
 						)}
 						{recurrence}
 						<TextRow
-							icon={MapPin}
 							id={`${idPrefix}-location`}
 							label={t('location')}
 							placeholder={t('locationPlaceholder')}
@@ -260,7 +252,6 @@ export function EventForm({
 							oneLine
 						/>
 						<TextRow
-							icon={AlignLeft}
 							id={`${idPrefix}-description`}
 							label={t('note')}
 							placeholder={t('note')}

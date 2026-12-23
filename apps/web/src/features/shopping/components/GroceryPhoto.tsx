@@ -1,4 +1,4 @@
-import { ShoppingBasket } from 'lucide-react';
+import { BasketIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
 import { groceryThing } from '@/shared/things';
@@ -25,7 +25,7 @@ export function GroceryPhoto({
 			)}
 			style={{ width: size, height: size, borderRadius: Math.round(size * 0.29) }}
 		>
-			<ShoppingBasket style={{ width: size * 0.52, height: size * 0.52 }} strokeWidth={1.6} />
+			<BasketIcon style={{ width: size * 0.52, height: size * 0.52 }} />
 		</span>
 	);
 }

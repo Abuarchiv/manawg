@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { memo, type ReactNode, useRef, useState } from 'react';
+import { CheckIcon, PencilIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
@@ -116,7 +116,7 @@ export const ShoppingItemRow = memo(function ShoppingItemRow({
 				right={
 					swipeable
 						? {
-								icon: Check,
+								icon: CheckIcon,
 								label: t('swipeBought'),
 								leaves: true,
 								onCommit: () => toggle(true),
@@ -125,7 +125,7 @@ export const ShoppingItemRow = memo(function ShoppingItemRow({
 				}
 				left={
 					swipeable
-						? { icon: Pencil, label: t('swipeEdit'), onCommit: () => setSheetOpen(true) }
+						? { icon: PencilIcon, label: t('swipeEdit'), onCommit: () => setSheetOpen(true) }
 						: undefined
 				}
 			>

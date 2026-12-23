@@ -1,6 +1,5 @@
 'use client';
 
-import { UserX } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -17,9 +16,10 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { RemovePersonIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { RowButton } from '@/components/wg/settings/rows';
+import { RowButton, RowIcon } from '@/components/wg/settings/rows';
 import { getLocalAccount } from '@/core/auth/local-account';
 import { noteSessionExpiry } from '@/core/infra/api-client';
 
@@ -140,6 +140,11 @@ export function AccountDeleteSection({ row = false }: { row?: boolean }) {
 			{row ? (
 				<RowButton
 					onClick={openDialog}
+					lead={
+						<RowIcon>
+							<RemovePersonIcon />
+						</RowIcon>
+					}
 					label={<span className="text-destructive-text">{t('trigger')}</span>}
 					detail={t('hint')}
 				/>
@@ -163,7 +168,7 @@ export function AccountDeleteSection({ row = false }: { row?: boolean }) {
 				<AlertDialogContent initialFocus={cancelRef}>
 					<AlertDialogHeader>
 						<AlertDialogMedia>
-							<UserX aria-hidden />
+							<RemovePersonIcon aria-hidden />
 						</AlertDialogMedia>
 						<AlertDialogTitle>{t('dialogTitle')}</AlertDialogTitle>
 						<AlertDialogDescription>{t('dialogBody')}</AlertDialogDescription>

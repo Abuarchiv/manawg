@@ -11,7 +11,6 @@ export default {
 	view: {
 		empty: 'Im {month} {current, select, yes {gibt es noch} other {gab es}} keine Ausgaben',
 		total: 'Ausgaben der WG',
-		expenses: '{count, plural, =0 {Keine Ausgaben} one {# Ausgabe} other {# Ausgaben}}',
 		categories: 'Ausgaben nach Kategorie',
 		yourShare: 'Dein Anteil im {month}',
 		youPaid: 'Von dir bezahlt',

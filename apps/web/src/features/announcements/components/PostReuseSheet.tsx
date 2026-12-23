@@ -126,7 +126,7 @@ export function PostReuseSheet({
 						<AppointmentFields value={appointment} onChange={setAppointment} disabled={pending} />
 					</SheetBody>
 				) : (
-					<ul className="@container min-h-0 overflow-y-auto pb-3 [&>li+li]:border-t [&>li+li]:border-border">
+					<ul className="@container min-h-0 overflow-y-auto pb-3">
 						{!hasAppointment && (
 							<li>
 								<button

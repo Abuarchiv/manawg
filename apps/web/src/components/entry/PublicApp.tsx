@@ -198,7 +198,6 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 							items={section.pages.map((page) => ({
 								href: discoveryHref(page.slug),
 								label: page.label,
-								icon: page.icon,
 							}))}
 						/>
 					)}

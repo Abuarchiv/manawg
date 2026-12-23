@@ -1,6 +1,5 @@
 'use client';
 
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -84,7 +84,7 @@ export function RecurringTemplateItem({
 					disabled={pending}
 					aria-label={t('actionsAria', { description: item.description })}
 				>
-					<MoreHorizontal aria-hidden />
+					<MoreIcon aria-hidden />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-52 max-w-[calc(100vw-2rem)]">
 					<DropdownMenuGroup>
@@ -95,7 +95,7 @@ export function RecurringTemplateItem({
 								className="min-h-11"
 								aria-label={t('editAria', { description: item.description })}
 							>
-								<Pencil aria-hidden />
+								<PencilIcon aria-hidden />
 								{t('edit')}
 							</DropdownMenuItem>
 						)}
@@ -117,7 +117,7 @@ export function RecurringTemplateItem({
 								className="min-h-11"
 								aria-label={t('deleteAria', { description: item.description })}
 							>
-								<Trash2 aria-hidden />
+								<TrashIcon aria-hidden />
 								{t('delete')}
 							</DropdownMenuItem>
 						)}

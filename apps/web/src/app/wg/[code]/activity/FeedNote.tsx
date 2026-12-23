@@ -1,8 +1,8 @@
-import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
+import { ChatIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { cn } from '@/shared/lib/cn';
@@ -65,7 +65,7 @@ export function Answers({
 						'row-start-2 justify-self-start bg-background hover:bg-background/80 @max-[14rem]:px-3 @max-[14rem]:[&_svg]:hidden',
 				)}
 			>
-				<MessageCircle aria-hidden />
+				<ChatIcon aria-hidden />
 				{t('answer')}
 			</Link>
 		</>

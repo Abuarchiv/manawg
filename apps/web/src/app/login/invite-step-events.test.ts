@@ -90,7 +90,7 @@ for (const [specifier, names] of [
 	['@/components/ui/skeleton', ['Skeleton']],
 	['@/components/ui/spinner', ['Spinner']],
 	['@/components/ui/thing', ['ThingPhoto']],
-	['lucide-react', ['AlertTriangle', 'Check', 'Copy', 'MessageCircle', 'Share2']],
+	['@/components/ui/icons', ['AlertIcon', 'ChatIcon', 'CheckIcon', 'CopyIcon', 'ShareIcon']],
 ] as const) {
 	mock.module(specifier, { namedExports: Object.fromEntries(names.map((name) => [name, name])) });
 }

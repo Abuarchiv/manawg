@@ -1,8 +1,8 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
+import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreMember } from '@/features/chores/components/chore-types';
@@ -84,7 +84,7 @@ export function MemberPicker({
 							aria-hidden
 							className="absolute top-1 left-[calc(50%+0.7rem)] flex size-5.5 scale-0 items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-popover transition-transform duration-200 peer-checked:scale-100"
 						>
-							<Check className="size-3" strokeWidth={4} />
+							<CheckIcon className="size-3" strokeWidth={4} />
 						</span>
 						<span className="w-full truncate text-center text-meta text-muted-foreground peer-checked:font-semibold peer-checked:text-foreground">
 							{member.id === identity.memberId ? t('you') : member.name}

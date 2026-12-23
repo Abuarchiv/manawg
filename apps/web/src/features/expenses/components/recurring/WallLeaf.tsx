@@ -1,5 +1,5 @@
-import { CalendarOff } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { CalendarOffIcon } from '@/components/ui/icons';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { cn } from '@/shared/lib/cn';
 
@@ -56,7 +56,7 @@ export function WallLeaf({ day, compact }: { day: Date | null; compact: boolean 
 							{day.getDate()}
 						</span>
 					) : (
-						<CalendarOff className="size-[3.6em] opacity-60" />
+						<CalendarOffIcon className="size-[3.6em] opacity-60" />
 					)}
 				</span>
 			</span>

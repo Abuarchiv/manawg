@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, Clock, Pencil, ReceiptText, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { memo, useState } from 'react';
+import { CheckIcon, ClockIcon, PencilIcon, ReceiptIcon, TrashIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
@@ -124,13 +124,13 @@ export const ExpenseRow = memo(function ExpenseRow({
 						? undefined
 						: payShare
 							? {
-									icon: Check,
+									icon: CheckIcon,
 									label: t('statusPaid'),
 									onCommit: () => onAskSettle(expense, payShare),
 								}
 							: isPayer
 								? {
-										icon: Pencil,
+										icon: PencilIcon,
 										label: t('edit'),
 										onCommit: () => onEdit(expense),
 									}
@@ -139,7 +139,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 				left={
 					!locked && canDeleteExpense(expense, currentMemberId)
 						? {
-								icon: Trash2,
+								icon: TrashIcon,
 								label: t('delete'),
 								onCommit: () => onAskDelete(expense),
 							}
@@ -203,18 +203,18 @@ export const ExpenseRow = memo(function ExpenseRow({
 							</span>
 							<span className="flex flex-wrap items-center gap-x-3 text-meta text-muted-foreground max-[350px]:gap-x-2 max-[350px]:text-xs">
 								<span className="*:[svg]:inline *:[svg]:size-3.5 *:[svg]:align-[-0.15em]">
-									{waits && <Clock aria-hidden className="mr-1.5" />}
+									{waits && <ClockIcon aria-hidden className="mr-1.5" />}
 									{waits ? t('waiting') : paidBy}
 									{expense.imageUrl && (
 										<>
-											<ReceiptText aria-hidden className="ml-1.5" />
+											<ReceiptIcon aria-hidden className="ml-1.5" />
 											<span className="sr-only">{t('receipt')}</span>
 										</>
 									)}
 								</span>
 								<span className="ml-auto flex items-center gap-1 text-right">
 									{impact.kind === 'settled' && (
-										<Check aria-hidden strokeWidth={3} className="size-3.5 text-settled" />
+										<CheckIcon aria-hidden strokeWidth={3} className="size-3.5 text-settled" />
 									)}
 									{note}
 								</span>

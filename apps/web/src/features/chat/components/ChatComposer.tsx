@@ -1,6 +1,5 @@
 'use client';
 
-import { AtSign, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
 	type ChangeEvent,
@@ -13,6 +12,7 @@ import {
 } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { AtIcon, CloseIcon } from '@/components/ui/icons';
 import { Textarea } from '@/components/ui/textarea';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { removeDraft } from '@/core/offline/drafts';
@@ -270,7 +270,7 @@ export function ChatComposer({
 			ref={rootRef}
 			data-chat-composer
 			className={cn(
-				'@container relative flex shrink-0 flex-col gap-2 border-t border-border bg-background px-3 pt-2.5',
+				'@container relative flex shrink-0 flex-col gap-2 bg-background px-3 pt-2.5',
 				keyboardOpen ? 'pb-2' : 'pb-[calc(var(--safe-area-bottom,0px)+0.625rem)]',
 			)}
 		>
@@ -327,7 +327,7 @@ export function ChatComposer({
 						onClick={onClearReply}
 						aria-label={t('cancelReply')}
 					>
-						<X aria-hidden className="size-5" />
+						<CloseIcon aria-hidden className="size-5" />
 					</Button>
 				</div>
 			)}
@@ -377,7 +377,7 @@ export function ChatComposer({
 							aria-label={t('mentionAria')}
 							className="size-11 shrink-0 bg-background shadow-[0_1px_2px_rgb(70_50_10/0.12)] hover:bg-background"
 						>
-							<AtSign aria-hidden className="size-5.5" />
+							<AtIcon aria-hidden className="size-5.5" />
 						</Button>
 					)
 				)}

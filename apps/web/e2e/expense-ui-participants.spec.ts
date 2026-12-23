@@ -63,7 +63,7 @@ test.describe('equal split participants', () => {
 			}
 			// The check at the face shows the state; the box itself is invisible.
 			const participant = people.getByRole('checkbox', { name: 'Maximilian', exact: true });
-			const mark = participant.locator('xpath=..').locator('svg.lucide-check').locator('xpath=..');
+			const mark = participant.locator('xpath=..').locator('svg').locator('xpath=..');
 			await expect(mark).toHaveCSS('opacity', '1');
 			await participant.click();
 			await expect(participant).not.toBeChecked();

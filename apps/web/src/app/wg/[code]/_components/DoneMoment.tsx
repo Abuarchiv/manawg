@@ -1,7 +1,7 @@
-import { Check, Clock, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon, ClockIcon, type Icon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { Stage } from '@/components/wg/Stage';
 import { cn } from '@/shared/lib/cn';
@@ -29,11 +29,11 @@ const PAPER: ReadonlyArray<readonly [x: number, y: number, turn: number, colour:
 
 /** The check in the corner of a photo on the stage. */
 export function StageBadge({
-	icon: Icon = Check,
+	icon: Icon = CheckIcon,
 	className,
 	size,
 }: {
-	icon?: LucideIcon;
+	icon?: Icon;
 	className: string;
 	size: string;
 }) {
@@ -110,7 +110,7 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 					>
 						<ThingPhoto thing={thing} box={72} />
 						<StageBadge
-							icon={done.waiting ? Clock : Check}
+							icon={done.waiting ? ClockIcon : CheckIcon}
 							className="-right-2 -bottom-1 size-8"
 							size="size-5"
 						/>

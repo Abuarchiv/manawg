@@ -1,4 +1,3 @@
-import { CalendarDays, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { DayRow } from '@/components/wg/DayRow';
@@ -23,7 +22,6 @@ export function AppointmentFields({
 		<div className="flex flex-col">
 			<DayRow
 				id={`${id}-day`}
-				icon={CalendarDays}
 				label={t('dayLabel')}
 				value={value.day}
 				empty=""
@@ -34,7 +32,6 @@ export function AppointmentFields({
 				onChange={(day) => day && onChange({ ...value, day })}
 			/>
 			<DetailRow
-				icon={Clock}
 				label={<label htmlFor={`${id}-time`}>{t('timeLabel')}</label>}
 				className={cn(ROW_FOCUS, disabled && 'opacity-50')}
 			>

@@ -74,7 +74,7 @@ export function ImportPreviewStep({
 					/>
 				))}
 			</ul>
-			<div className="flex min-h-13 items-center gap-4 border-t border-border pt-4">
+			<div className="flex min-h-13 items-center gap-4 pt-2">
 				<label htmlFor={duplicatesId} className="flex min-w-0 flex-1 flex-col">
 					<span className="text-body font-semibold">{t('preview.skipDuplicates')}</span>
 					<span className="text-meta text-pretty text-muted-foreground">

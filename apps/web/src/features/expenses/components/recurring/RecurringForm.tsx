@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarDays, CreditCard, SlidersHorizontal, Tag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -164,7 +163,6 @@ export function RecurringForm({
 					<div>
 						<SelectRow
 							id="recurring-interval"
-							icon={SlidersHorizontal}
 							label={t('interval')}
 							display={t('every', { months: intervalMonths })}
 							value={intervalMonths}
@@ -182,7 +180,6 @@ export function RecurringForm({
 						</SelectRow>
 						<DayRow
 							id="recurring-next-due"
-							icon={CalendarDays}
 							label={initial ? t('nextDue') : t('firstDue')}
 							value={form.nextDueAt}
 							empty={t('dueEmpty')}
@@ -193,7 +190,7 @@ export function RecurringForm({
 							errorId={form.nextDueError ? 'recurring-next-due-error' : undefined}
 						/>
 						{(form.missedBookings > 0 || form.nextDueError) && (
-							<div className="border-b border-border py-2">
+							<div className="pb-2">
 								{form.missedBookings > 0 && (
 									<FieldDescription>
 										{t('missedBookings', { count: form.missedBookings })}
@@ -206,7 +203,6 @@ export function RecurringForm({
 						)}
 						<SelectRow
 							id="recurring-paid-by"
-							icon={CreditCard}
 							label={t('paidBy')}
 							display={
 								<>
@@ -228,7 +224,6 @@ export function RecurringForm({
 						</SelectRow>
 						<SelectRow
 							id="recurring-category"
-							icon={Tag}
 							label={tFields('category')}
 							display={tCategories(form.category)}
 							value={form.category}

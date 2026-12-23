@@ -90,7 +90,7 @@ test.describe('English fixed costs and statement', () => {
 				await expect(page.getByText('12,99')).toHaveCount(0);
 				await expect(page.getByRole('heading', { name: 'Next payments' })).toBeVisible();
 				const firstRow = page.getByRole('button', { name: /Open details:/ }).first();
-				await expect(firstRow).toContainText('You, 1 Dec');
+				await expect(firstRow).toContainText('1 Dec by you');
 				await expect(firstRow).toContainText('Your share €12.99');
 				await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Add fixed cost' })).toBeVisible();

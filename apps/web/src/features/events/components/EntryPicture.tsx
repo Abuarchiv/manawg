@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { initials, memberTint } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -19,16 +19,12 @@ export function EventPicture({ title, size }: { title: string; size: number }) {
 	return thing ? (
 		<ThingPhoto thing={thing} box={size} />
 	) : (
-		<CalendarDays
-			style={{ width: size * 0.48, height: size * 0.48 }}
-			strokeWidth={1.9}
-			aria-hidden
-		/>
+		<CalendarIcon style={{ width: size * 0.48, height: size * 0.48 }} aria-hidden />
 	);
 }
 
 /**
- * Round picture of an entry: the thing it is about, a little larger than its ground. A chore lies on
+ * Picture of an entry: the thing it is about, a little larger than its ground. A chore lies on
  * the colour of whoever does it, an event on the blue of all events.
  */
 export function EntryPicture({
@@ -48,7 +44,7 @@ export function EntryPicture({
 		<span
 			aria-hidden
 			className={cn(
-				'relative flex shrink-0 items-center justify-center rounded-full',
+				'relative flex shrink-0 items-center justify-center rounded-lg',
 				chore ? 'bg-secondary' : EVENT_GROUND,
 			)}
 			style={{ width: size, height: size, ...(member && memberTint(member.name)) }}

@@ -918,7 +918,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--post-note: #ffb3c9;
 		--on-post-note: #3d0a20;
 
-		--segment-shadow: 0 0 0 0.5px rgb(23 24 26 / 0.05), 0 2px 8px rgb(23 24 26 / 0.12);
 		--glass: rgb(255 255 255 / 0.84);
 		--glass-edge: rgb(23 24 26 / 0.12);
 		--glass-rim: rgb(255 255 255 / 0.9);
@@ -976,7 +975,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--post-shopping: #7c2d0e;
 		--post-note: #492837;
 		--on-post-note: #ffe3ec;
-		--segment-shadow: 0 0 #0000;
 		--glass: rgb(38 38 41 / 0.84);
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);
@@ -1067,10 +1065,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	b,
 	strong {
 		font-weight: 640;
-	}
-
-	svg.lucide {
-		stroke-width: 1.9;
 	}
 
 	::selection {

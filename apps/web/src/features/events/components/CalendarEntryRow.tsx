@@ -1,8 +1,8 @@
-import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -167,7 +167,7 @@ export function CalendarEntryRow({
 	if (!check) return link;
 	return (
 		<SwipeRow
-			right={{ icon: Check, label: t('agenda.done'), leaves: true, onCommit: check.onDone }}
+			right={{ icon: CheckIcon, label: t('agenda.done'), leaves: true, onCommit: check.onDone }}
 		>
 			<div className="flex min-w-0 items-center gap-2">
 				{link}
@@ -180,7 +180,7 @@ export function CalendarEntryRow({
 					aria-disabled={check.busy}
 					onClick={check.onDone}
 				>
-					{check.busy ? <Spinner aria-hidden /> : <Check strokeWidth={2.4} aria-hidden />}
+					{check.busy ? <Spinner aria-hidden /> : <CheckIcon aria-hidden />}
 				</Button>
 			</div>
 		</SwipeRow>
@@ -195,7 +195,7 @@ export function CalendarRowsSkeleton({ label }: { label: string }) {
 			{[0, 1, 2, 3].map((index) => (
 				<div key={index} className="flex min-h-18 items-center gap-3.5 py-2">
 					<span className={cn('h-13 w-12 shrink-0 rounded-lg', bone)} />
-					<span className={cn('size-14 shrink-0 rounded-full', bone)} />
+					<span className={cn('size-14 shrink-0 rounded-lg', bone)} />
 					<span className="flex flex-1 flex-col gap-2">
 						<span className={cn('h-4 w-3/5 rounded-full', bone)} />
 						<span className={cn('h-3 w-2/5 rounded-full', bone)} />

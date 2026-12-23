@@ -1,6 +1,6 @@
-import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { ChevronLeftIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 import { IMPORT_STEPS } from './import-wizard-types';
 
@@ -50,7 +50,7 @@ export function ImportHeader({
 						tabIndex={disabled ? -1 : undefined}
 						onClick={onLeave}
 					>
-						<ChevronLeft aria-hidden className="size-[24px]" />
+						<ChevronLeftIcon aria-hidden className="size-[24px]" />
 					</Link>
 				)}
 				<h1

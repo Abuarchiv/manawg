@@ -1,11 +1,11 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Collapsible, CollapsiblePanel } from '@/components/animate-ui/primitives/base/collapsible';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { formatEuroCents } from '@/core/utils/money';
@@ -260,7 +260,7 @@ function AmountChoice({
 						className="peer absolute inset-0 size-full cursor-[inherit] opacity-0"
 					/>
 					<span className="flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-muted-foreground text-transparent transition-colors peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background">
-						<Check aria-hidden strokeWidth={3} className="size-3.5" />
+						<CheckIcon aria-hidden strokeWidth={3} className="size-3.5" />
 					</span>
 					<span className="flex min-w-[min(100%,6rem)] flex-1 flex-col">
 						<span className="text-body font-semibold">{label}</span>

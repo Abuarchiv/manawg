@@ -1,7 +1,7 @@
-import { CalendarRange, Plus, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, PlusIcon } from '@/components/ui/icons';
 import { DayRow } from '@/components/wg/DayRow';
 import { PICKER_OVERLAY, PickerText } from '@/features/events/components/PickerText';
 import type { EventFormValues } from '@/features/events/event-form-values';
@@ -80,7 +80,7 @@ export function TimeFields({
 							clock(endTime)
 						) : (
 							<span className="flex items-center gap-1 rounded-full bg-secondary py-2.5 pr-4 pl-3 text-sm font-semibold tracking-normal text-foreground">
-								<Plus className="size-4.5" />
+								<PlusIcon className="size-4.5" />
 								{t('end')}
 							</span>
 						)
@@ -113,7 +113,7 @@ export function TimeFields({
 						disabled={disabled}
 						onClick={() => onChange({ endsAt: '' })}
 					>
-						<X aria-hidden />
+						<CloseIcon aria-hidden />
 					</Button>
 				)}
 			</div>
@@ -140,7 +140,6 @@ export function EndDayRow({
 	return (
 		<DayRow
 			id={`${idPrefix}-end`}
-			icon={CalendarRange}
 			label={t('endDate')}
 			value={endDay}
 			empty={t('sameDay')}

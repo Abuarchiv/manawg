@@ -1,7 +1,6 @@
 'use client';
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { Pause, Play, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
@@ -12,6 +11,7 @@ import {
 	useState,
 } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, PauseIcon, PlayIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { MemberStories } from '@/composition/stories';
 import { cn } from '@/shared/lib/cn';
@@ -116,9 +116,9 @@ export function StoryPoster({
 						onClick={() => onPause(!paused)}
 					>
 						{paused ? (
-							<Play className="size-[24px] fill-current" aria-hidden />
+							<PlayIcon className="size-[24px] fill-current" aria-hidden />
 						) : (
-							<Pause className="size-[24px] fill-current" strokeWidth={1} aria-hidden />
+							<PauseIcon className="size-[24px] fill-current" aria-hidden />
 						)}
 					</Button>
 					<DialogPrimitive.Close
@@ -126,7 +126,7 @@ export function StoryPoster({
 							<Button variant="ghost" size="icon" className={round} aria-label={t('close')} />
 						}
 					>
-						<X className="size-[24px]" aria-hidden />
+						<CloseIcon className="size-[24px]" aria-hidden />
 					</DialogPrimitive.Close>
 				</div>
 			</div>

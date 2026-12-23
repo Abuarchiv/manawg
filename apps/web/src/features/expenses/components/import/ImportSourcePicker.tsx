@@ -1,7 +1,7 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { CheckIcon } from '@/components/ui/icons';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/shared/lib/cn';
 import { SOURCE_GROUNDS, SourcePicture } from './SourcePicture';
@@ -58,7 +58,7 @@ export function ImportSourcePicker({ value, onChange }: Props) {
 							{t(`${SOURCE_KEYS[id]}.hint`)}
 						</span>
 					</span>
-					{value === id && <Check aria-hidden className="size-5 shrink-0" />}
+					{value === id && <CheckIcon aria-hidden className="size-5 shrink-0" />}
 				</ToggleGroupItem>
 			))}
 		</ToggleGroup>

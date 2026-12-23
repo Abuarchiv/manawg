@@ -23,6 +23,7 @@ import {
 	subscribeVisibility,
 	useOnlineStatus,
 } from '@/core/hooks/use-online-status';
+import { memberColors } from './MemberAvatar';
 import { useMembersPolling, useMembersRefresh } from './use-members-refresh';
 import { useMembershipLost } from './use-membership-lost';
 import { useOfflineAutoSync, useSyncOnFocusAndOnline } from './use-offline-auto-sync';
@@ -119,6 +120,16 @@ export function WgContextProvider({
 		setMembers,
 		dispatch,
 	});
+
+	const colors = useMemo(() => memberColors(members.map((member) => member.name)), [members]);
+	// Sheets and dialogs hang at the body, outside the element that carries the colours.
+	useEffect(() => {
+		const { style } = document.documentElement;
+		for (const [name, color] of Object.entries(colors)) style.setProperty(name, color);
+		return () => {
+			for (const name of Object.keys(colors)) style.removeProperty(name);
+		};
+	}, [colors]);
 
 	const value = useMemo<WgContextValue | null>(() => {
 		if (!identity) return null;
@@ -255,7 +266,9 @@ export function WgContextProvider({
 			key={JSON.stringify([identity.authUserId ?? null, identity.memberId])}
 			value={value}
 		>
-			{children}
+			<div className="contents" style={colors}>
+				{children}
+			</div>
 		</WgContext.Provider>
 	);
 }

@@ -3,23 +3,17 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
-import { CATEGORY_TONES } from '@/features/expenses/components/chart-tones';
 import {
 	CATEGORY_GROUNDS,
 	CATEGORY_THINGS,
 } from '@/features/expenses/components/ledger/expense-picture';
-import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Expense } from '@/features/expenses/expense-types';
 import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
 import { ExpenseLines } from './StatementExpenses';
-import { StatementRing } from './StatementRing';
 
-/**
- * What the month went into: the ring with its sum and the legend. A tap on a part of the ring or
- * its legend shows the sum and the expenses of that category.
- */
+/** What the month went into: one broad bar per category; a tap shows its expenses below it. */
 export function StatementSpending({
 	statement,
 	expenses,
@@ -35,94 +29,58 @@ export function StatementSpending({
 }) {
 	const t = useTranslations('statement.view');
 	const tCategories = useTranslations('statement.document.category');
-	const { categories, items, totalCents } = statement;
-	const [category, setCategory] = useState<ExpenseCategory | null>(null);
-	// Another month may not have the category; then the whole month shows again.
-	const picked = categories.findIndex((entry) => entry.category === category);
-	const part = categories[picked];
-	const shown = part ? items.filter((item) => item.category === part.category) : items;
-	const pick = (index: number) =>
-		setCategory(index === picked ? null : (categories[index]?.category ?? null));
+	const { categories, items } = statement;
+	const [picked, setPicked] = useState<ExpenseCategory | null>(null);
+	const largest = Math.max(1, ...categories.map((entry) => entry.cents));
 
 	return (
-		<>
-			{/* The words inside the ring stop growing where they would run over it. */}
-			<StatementRing
-				parts={categories.map(({ cents, category: code }) => ({
-					cents,
-					tone: CATEGORY_TONES[code],
-				}))}
-				picked={picked}
-				onPick={pick}
-			>
-				{part && (
-					<ThingPhoto
-						key={part.category}
-						thing={CATEGORY_THINGS[part.category]}
-						box={64}
-						className="mb-1 duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] motion-safe:animate-in zoom-in-50 @max-[8rem]:hidden"
-					/>
-				)}
-				<p className="text-[min(var(--text-sm),5.5vw)] leading-snug text-balance text-muted-foreground">
-					{part ? tCategories(part.category) : t('total')}
-				</p>
-				<RollingAmount
-					cents={part?.cents ?? totalCents}
-					currency="EUR"
-					rem={2.5}
-					className="justify-center py-0.5"
-				/>
-				<p className="text-[min(var(--text-sm),5.5vw)] text-muted-foreground">
-					{t('expenses', { count: shown.length })}
-				</p>
-			</StatementRing>
-			<ul
-				aria-label={t('categories')}
-				className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-5 gap-y-1"
-			>
-				{categories.map((entry, index) => (
-					<li key={entry.category} className="flex min-w-0">
+		<ul aria-label={t('categories')} className="@container flex flex-col gap-2">
+			{categories.map(({ category, cents }) => {
+				const open = category === picked;
+				return (
+					<li key={category} className="flex min-w-0 flex-col">
 						<button
 							type="button"
-							aria-expanded={index === picked}
-							onClick={() => pick(index)}
-							className="-mx-2 flex min-h-15 min-w-0 flex-1 items-center gap-2.5 rounded-2xl p-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring aria-expanded:bg-secondary motion-safe:transition-[transform,background-color] motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+							aria-expanded={open}
+							onClick={() => setPicked(open ? null : category)}
+							className="relative flex min-h-18 min-w-0 items-center gap-3 overflow-hidden rounded-[1.375rem] py-2 pr-1 pl-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
-							{/* The rim has the colour of the ring, the ground the lighter one of the same hue. */}
 							<span
 								aria-hidden
 								className={cn(
-									'flex size-[44px] shrink-0 items-center justify-center rounded-full border-[3.5px] border-current',
-									CATEGORY_TONES[entry.category],
-									CATEGORY_GROUNDS[entry.category],
+									'absolute inset-y-0 left-0 min-w-19 rounded-[1.375rem] duration-500 ease-out motion-safe:animate-in motion-safe:slide-in-from-left',
+									CATEGORY_GROUNDS[category],
 								)}
+								style={{ width: `${(cents / largest) * 100}%` }}
+							/>
+							<span
+								aria-hidden
+								className="relative flex size-14 shrink-0 items-center justify-center @max-[12rem]:hidden"
 							>
-								<ThingPhoto thing={CATEGORY_THINGS[entry.category]} box={30} />
+								<ThingPhoto thing={CATEGORY_THINGS[category]} box={58} className="thing-shadow" />
 							</span>
-							<span className="flex min-w-0 flex-col">
-								<span className="text-sm leading-tight hyphens-auto text-muted-foreground [overflow-wrap:break-word]">
-									{tCategories(entry.category)}
+							<span className="relative flex min-w-0 flex-1 flex-col pr-3">
+								<span className="min-w-0 text-body leading-tight font-semibold hyphens-auto [overflow-wrap:break-word]">
+									{tCategories(category)}
 								</span>{' '}
-								<span className="text-body font-semibold whitespace-nowrap">
-									{money(entry.cents)}
-								</span>
+								<span className="text-lg font-bold whitespace-nowrap">{money(cents)}</span>
 							</span>
 						</button>
+						{open && (
+							<div className="pt-1 pb-2 duration-200 animate-in fade-in-0 slide-in-from-top-2">
+								<ExpenseLines
+									label={tCategories(category)}
+									items={items.filter((item) => item.category === category).reverse()}
+									expenses={expenses}
+									viewerId={viewerId}
+									money={money}
+									expensesHref={expensesHref}
+								/>
+							</div>
+						)}
 					</li>
-				))}
-			</ul>
-			{part && (
-				<div key={part.category} className="duration-200 animate-in fade-in-0 slide-in-from-top-2">
-					<ExpenseLines
-						label={tCategories(part.category)}
-						items={[...shown].reverse()}
-						expenses={expenses}
-						viewerId={viewerId}
-						money={money}
-						expensesHref={expensesHref}
-					/>
-				</div>
-			)}
-		</>
+				);
+			})}
+		</ul>
 	);
 }

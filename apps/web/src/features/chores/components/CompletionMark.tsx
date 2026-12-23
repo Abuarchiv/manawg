@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/shared/lib/cn';
 import styles from './chores.module.css';
@@ -25,7 +25,7 @@ export function CompletionMark({
 			data-icon="inline-start"
 			className={cn('grid shrink-0 place-items-center *:col-start-1 *:row-start-1', className)}
 		>
-			<Check
+			<CheckIcon
 				key={completed ? 'done' : 'open'}
 				strokeWidth={strokeWidth}
 				className={cn(

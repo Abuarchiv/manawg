@@ -1,9 +1,9 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useTheme } from '@/components/app/ThemeProvider';
+import { CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { haptic } from '@/shared/lib/haptics';
 import styles from './theme-choice.module.css';
@@ -48,7 +48,7 @@ export function ThemeChoice() {
 							</span>
 						))}
 						<span className={styles.check}>
-							<Check />
+							<CheckIcon />
 						</span>
 					</span>
 					<span className={styles.name}>{t(`themes.${value}`)}</span>

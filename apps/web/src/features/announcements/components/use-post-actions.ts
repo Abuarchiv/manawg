@@ -1,6 +1,6 @@
-import { Check, Eye, Hand, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { CheckIcon, EyeIcon, HandIcon, type Icon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
 import type { SwipeAction } from '@/components/wg/SwipeRow';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
@@ -9,7 +9,7 @@ import type { PostReactionProps } from './AnnouncementActions';
 import { focusBoardIfLost } from './AnnouncementDeleteDialog';
 import type { Announcement, ReactionKey } from './announcement-types';
 
-const REACTION_ICONS: Record<ReactionKey, LucideIcon> = { seen: Eye, take: Hand, ok: Check };
+const REACTION_ICONS: Record<ReactionKey, Icon> = { seen: EyeIcon, take: HandIcon, ok: CheckIcon };
 
 /** The second tap of a double tap lands on whatever has moved under the finger meanwhile. */
 const SETTLE_MS = 600;
@@ -127,7 +127,7 @@ export function usePostActions({
 			label: t(
 				leaves ? 'reaction.check' : key === 'take' && joins ? 'reaction.join' : `reaction.${key}`,
 			),
-			icon: leaves ? Check : REACTION_ICONS[key],
+			icon: leaves ? CheckIcon : REACTION_ICONS[key],
 			announcement,
 			actionSubject,
 			touched: touched.includes(key),
@@ -143,13 +143,13 @@ export function usePostActions({
 	/** Swiping right does what the post asks for; the last step takes it off the board. */
 	function mainSwipe(): SwipeAction | undefined {
 		if (isAuthor && isTopic)
-			return { icon: Check, label: t('footer.resolve'), leaves: true, onCommit: resolve };
+			return { icon: CheckIcon, label: t('footer.resolve'), leaves: true, onCommit: resolve };
 		// A question nobody has taken on is only read, as its button says.
 		const key = wanted === 'take' && !visible.includes('take') ? 'seen' : wanted;
 		// Whoever took it on did so with this very swipe: a second one must not give it back.
 		if (hasSource || isTaker || myReactions.includes(key)) return undefined;
 		return {
-			icon: ticksOff(key) ? Check : REACTION_ICONS[key],
+			icon: ticksOff(key) ? CheckIcon : REACTION_ICONS[key],
 			label: t(
 				key === 'take' && joins ? 'swipe.join' : ticksOff(key) ? 'reaction.check' : `swipe.${key}`,
 			),

@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { type PlanDay, weekdayIndex } from '@/features/chores/chore-week';
@@ -37,7 +37,7 @@ function DayThings({ day, active }: { day: PlanDay<PlanChore>; active: boolean }
 		: day.done.length
 			? (['done', day.done.slice(-1), 36] as const)
 			: (['expected', day.expected.slice(0, 1), 30] as const);
-	const Mark = chores[0]?.unsent ? Clock : Check;
+	const Mark = chores[0]?.unsent ? ClockIcon : CheckIcon;
 	return (
 		<span className="relative flex h-[40px] w-full items-end justify-center">
 			{chores.map((chore, index) => (
@@ -266,7 +266,7 @@ export function ChoreCalendar({
 									data-turn
 									onClick={() => turnByArrow(front)}
 								>
-									{front ? <ChevronRight aria-hidden /> : <ChevronLeft aria-hidden />}
+									{front ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
 								</Button>
 							</div>
 							<WeekDays week={week} {...days} />

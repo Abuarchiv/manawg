@@ -43,7 +43,7 @@ export function RoutineRow({
 				ref={pictureRef}
 				aria-hidden
 				className={cn(
-					'mt-1 flex size-[56px] shrink-0 items-center justify-center rounded-full',
+					'mt-1 flex size-[56px] shrink-0 items-center justify-center rounded-lg',
 					EVENT_GROUND,
 				)}
 			>

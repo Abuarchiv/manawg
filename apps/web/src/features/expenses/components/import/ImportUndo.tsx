@@ -1,6 +1,5 @@
 'use client';
 
-import { Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import {
@@ -14,6 +13,7 @@ import {
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { UndoIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { RemoveMenu } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -102,7 +102,7 @@ export function ImportUndo({
 						<RemoveMenu
 							label={t('actionsAria', { description })}
 							action={t('button')}
-							icon={Undo2}
+							icon={UndoIcon}
 							onSelect={() => setAsking(true)}
 							busy={pending}
 						/>

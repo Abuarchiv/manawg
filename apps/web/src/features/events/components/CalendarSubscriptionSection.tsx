@@ -1,20 +1,12 @@
 'use client';
 
-import {
-	CalendarSync,
-	Check,
-	ChevronRight,
-	CircleHelp,
-	ExternalLink,
-	RefreshCw,
-	Trash2,
-} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter } from '@/components/ui/drawer';
+import { CheckIcon, ChevronRightIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { SheetBar } from '@/components/wg/SheetBar';
@@ -24,7 +16,7 @@ import { useCalendarSubscription } from '@/features/events/hooks/use-calendar-su
 import { cn } from '@/shared/lib/cn';
 
 const ACTION_ROW =
-	'flex min-h-13 w-full items-center gap-3 border-b border-border text-left text-body font-medium outline-none last:border-b-0 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground';
+	'flex min-h-12 w-full items-center gap-3 rounded-lg text-left text-body font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground';
 
 function Guide({ title, children }: { title: string; children: ReactNode }) {
 	return (
@@ -35,7 +27,7 @@ function Guide({ title, children }: { title: string; children: ReactNode }) {
 	);
 }
 
-/** One quiet row at the end of the calendar; everything about the subscription is in its sheet. */
+/** One quiet button at the end of the calendar; everything about the subscription is in its sheet. */
 export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShareCode: string }) {
 	const t = useTranslations('events.subscription');
 	const tCommon = useTranslations('common');
@@ -45,14 +37,14 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 
 	return (
 		<>
-			<button
+			<Button
 				type="button"
+				variant="secondary"
+				className="self-start"
 				onClick={() => setOpen(true)}
-				className="flex min-h-13 w-full min-w-0 items-center gap-3 rounded-xl text-left text-body font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 			>
-				<CalendarSync className="size-5.5 shrink-0" aria-hidden />
-				<span className="min-w-0 flex-1 hyphens-auto break-words">{t('summary')}</span>
-			</button>
+				{t('summary')}
+			</Button>
 			<Drawer open={open} onOpenChange={setOpen}>
 				<DrawerContent>
 					{/* At a large text size the title would break letter by letter; the intro says it too. */}
@@ -77,7 +69,7 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 						>
 							{feed.notice && (
 								<>
-									<Check className="size-4.5 shrink-0" strokeWidth={2.4} aria-hidden />
+									<CheckIcon className="size-4.5 shrink-0" aria-hidden />
 									{feed.notice}
 								</>
 							)}
@@ -121,7 +113,6 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 										aria-label={tCommon('opensInNewTab', { label: t('open') })}
 										className={ACTION_ROW}
 									>
-										<ExternalLink aria-hidden />
 										{t('open')}
 									</a>
 									<button
@@ -130,7 +121,6 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 										onClick={() => feed.setConfirm('rotate')}
 										className={ACTION_ROW}
 									>
-										<RefreshCw aria-hidden />
 										{t('rotate')}
 									</button>
 									<button
@@ -139,16 +129,14 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 										onClick={() => feed.setConfirm('revoke')}
 										className={ACTION_ROW}
 									>
-										<Trash2 aria-hidden />
 										{t('revoke')}
 									</button>
 									<details className="group/guide">
 										<summary
 											className={cn(ACTION_ROW, 'list-none [&::-webkit-details-marker]:hidden')}
 										>
-											<CircleHelp aria-hidden />
 											{t('manual')}
-											<ChevronRight
+											<ChevronRightIcon
 												className="ml-auto transition-transform group-open/guide:rotate-90 motion-reduce:transition-none"
 												aria-hidden
 											/>

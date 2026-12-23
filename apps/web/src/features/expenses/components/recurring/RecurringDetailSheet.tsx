@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarDays, CreditCard, MoreHorizontal, Pause, Play, Sigma, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { MoreIcon, PauseIcon, PlayIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
@@ -106,15 +106,15 @@ export function RecurringDetailSheet({
 										/>
 									}
 								>
-									{pending ? <Spinner aria-hidden /> : <MoreHorizontal aria-hidden />}
+									{pending ? <Spinner aria-hidden /> : <MoreIcon aria-hidden />}
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
 									<DropdownMenuItem disabled={pending} onClick={onTogglePause}>
-										{paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+										{paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
 										{t(paused ? 'row.resume' : 'row.pause')}
 									</DropdownMenuItem>
 									<DropdownMenuItem variant="destructive" disabled={pending} onClick={onDelete}>
-										<Trash2 aria-hidden />
+										<TrashIcon aria-hidden />
 										{t('deleteDialog.confirm')}
 									</DropdownMenuItem>
 								</DropdownMenuContent>
@@ -144,7 +144,7 @@ export function RecurringDetailSheet({
 						<MemberAvatar
 							name={nameOf(recurringExpense.paidByMemberId)}
 							size={44}
-							className="mb-auto"
+							className="mb-auto ring-3 ring-white dark:ring-background"
 						/>
 						<p
 							className={cn(
@@ -170,14 +170,14 @@ export function RecurringDetailSheet({
 						</p>
 					)}
 					<div>
-						<DetailRow icon={CreditCard} label={t('form.paidBy')}>
+						<DetailRow label={t('form.paidBy')}>
 							<MemberAvatar name={nameOf(recurringExpense.paidByMemberId)} size={28} />
 							<span className="min-w-0 break-words">
 								{labelOf(recurringExpense.paidByMemberId)}
 							</span>
 						</DetailRow>
 						{bookings.length > 0 && (
-							<DetailRow icon={CalendarDays} label={t('detail.bookings')}>
+							<DetailRow label={t('detail.bookings')}>
 								<span className="flex flex-wrap justify-end gap-1.5 font-normal">
 									{bookings.map((date, index) => (
 										<BookingLeaf
@@ -199,7 +199,7 @@ export function RecurringDetailSheet({
 							</DetailRow>
 						)}
 						{intervalMonths > 1 && !paused && (
-							<DetailRow icon={Sigma} label={t('detail.perMonth')}>
+							<DetailRow label={t('detail.perMonth')}>
 								{money(Math.round(amountCents / intervalMonths))}
 							</DetailRow>
 						)}

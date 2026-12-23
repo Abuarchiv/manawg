@@ -1,7 +1,7 @@
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { Thing } from '@/shared/things';
@@ -26,7 +26,7 @@ function Post({
 	children?: ReactNode;
 }) {
 	return (
-		<li className="@container relative -mx-5 overflow-hidden border-t border-border px-5 py-4 first:border-t-0">
+		<li className="@container relative -mx-5 overflow-hidden px-5 py-4">
 			<div className="flex gap-3">
 				<MemberAvatar name={name} size={44} className="@max-[14rem]:hidden" />
 				<div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -65,7 +65,7 @@ export function PinboardPreview() {
 						onClick={() => setHelping(!helping)}
 						className="bg-yellow text-on-yellow hover:bg-yellow/85 active:bg-yellow/85 aria-pressed:bg-secondary aria-pressed:text-foreground"
 					>
-						{helping && <Check data-icon="inline-start" aria-hidden />}
+						{helping && <CheckIcon data-icon="inline-start" aria-hidden />}
 						{helping ? t('helping') : t('help')}
 					</Button>
 				}
@@ -90,7 +90,7 @@ export function PinboardPreview() {
 						onClick={() => setFine(!fine)}
 						className="aria-pressed:bg-yellow aria-pressed:text-on-yellow"
 					>
-						<Check data-icon="inline-start" aria-hidden />
+						<CheckIcon data-icon="inline-start" aria-hidden />
 						{t('fine', { count: fine ? 2 : 1 })}
 					</Button>
 				}

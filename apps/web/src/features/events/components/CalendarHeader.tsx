@@ -1,4 +1,3 @@
-import { CalendarDays, Check, List } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,6 +6,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { CheckIcon } from '@/components/ui/icons';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -121,7 +121,7 @@ export function CalendarHeader({
 													{option.getFullYear()}
 												</span>
 											</span>
-											{shown && <Check className="ml-auto" aria-hidden />}
+											{shown && <CheckIcon className="ml-auto" aria-hidden />}
 										</DropdownMenuItem>
 									);
 								})}
@@ -144,13 +144,6 @@ export function CalendarHeader({
 					className="shrink-0"
 					onClick={() => onViewChange(inGrid ? 'agenda' : 'month')}
 				>
-					{inGrid ? (
-						<List data-icon="inline-start" className="@max-[21rem]:hidden" aria-hidden />
-					) : (
-						isThisMonth && (
-							<CalendarDays data-icon="inline-start" className="@max-[18rem]:hidden" aria-hidden />
-						)
-					)}
 					{t(inGrid ? 'page.agenda' : 'page.month')}
 				</Button>
 			</div>

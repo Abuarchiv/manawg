@@ -1,10 +1,10 @@
 'use client';
 
-import { Reply } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { ReplyIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -203,7 +203,7 @@ export const MessageBubble = memo(function MessageBubble({
 				aria-hidden
 				className="absolute start-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-background text-foreground opacity-0 shadow-float"
 			>
-				<Reply className="size-5" />
+				<ReplyIcon className="size-5" />
 			</span>
 			<div
 				ref={rowRef}

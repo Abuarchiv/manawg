@@ -1,7 +1,7 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
 import { type PointerEvent, type ReactNode, useEffect, useRef } from 'react';
+import type { Icon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 
@@ -18,7 +18,7 @@ const RETURN_MS = 700;
 const CLICK_SWALLOW_MS = 400;
 
 export interface SwipeAction {
-	icon: LucideIcon;
+	icon: Icon;
 	/** Shown on the coloured ground while swiping; the row needs a visible control for the same action. */
 	label: string;
 	onCommit: () => void;

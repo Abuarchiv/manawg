@@ -1,10 +1,10 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -199,7 +199,7 @@ export function DataTab({
 												{pending ? (
 													<Spinner aria-hidden />
 												) : (
-													<Check className="size-4.5" strokeWidth={3} aria-hidden />
+													<CheckIcon className="size-4.5" strokeWidth={3} aria-hidden />
 												)}
 											</span>
 										)}

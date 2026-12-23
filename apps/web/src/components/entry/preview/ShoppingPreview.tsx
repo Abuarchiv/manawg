@@ -1,6 +1,6 @@
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PlusIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
 import { TickRow } from './parts';
@@ -51,7 +51,7 @@ export function ShoppingPreview() {
 									>
 										<ThingPhoto thing={id} box={72} style={{ width: '84%', height: '84%' }} />
 										<span className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full bg-foreground text-background ring-3 ring-background">
-											<Plus aria-hidden className="size-4" strokeWidth={2.6} />
+											<PlusIcon aria-hidden className="size-4" strokeWidth={2.6} />
 										</span>
 									</span>
 									<span className="truncate text-meta font-medium">{t(id)}</span>

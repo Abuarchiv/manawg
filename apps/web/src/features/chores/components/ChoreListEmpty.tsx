@@ -1,6 +1,6 @@
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Empty } from '@/components/ui/empty';
+import { PlusIcon } from '@/components/ui/icons';
 import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { Stage } from '@/components/wg/Stage';
@@ -64,7 +64,7 @@ export function ChoreListEmpty({
 										)}
 									</span>
 								</span>
-								<Plus className="mr-2 size-6 shrink-0" aria-hidden />
+								<PlusIcon className="mr-2 size-6 shrink-0" aria-hidden />
 							</button>
 						</li>
 					);

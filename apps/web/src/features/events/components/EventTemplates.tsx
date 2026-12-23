@@ -56,7 +56,7 @@ export function EventTemplates({
 						onClick={() => onPick(choice)}
 						className="flex w-21.5 shrink-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1 text-center text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
 					>
-						<span className="flex size-15 items-center justify-center rounded-full bg-white/50">
+						<span className="flex size-15 items-center justify-center rounded-lg bg-white/50">
 							<EventPicture title={render(choice.title)} size={60} />
 						</span>
 						<span className="w-full hyphens-auto break-words">{render(choice.label)}</span>

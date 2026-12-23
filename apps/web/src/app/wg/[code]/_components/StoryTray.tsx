@@ -1,10 +1,10 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
+import { PlusIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -147,7 +147,7 @@ export function StoryTray({
 										key={place}
 										className="flex size-[76px] items-center justify-center rounded-full border-2 border-dashed border-foreground/30 text-muted-foreground"
 									>
-										<Plus className="size-[24px]" />
+										<PlusIcon className="size-[24px]" />
 									</span>
 								))}
 							</span>

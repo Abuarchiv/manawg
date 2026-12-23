@@ -1,11 +1,11 @@
 'use client';
 
-import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { ChatIcon } from '@/components/ui/icons';
 import { segmentCountStatus } from '@/components/wg/segment-count-status';
 import { countState, useChatUnreadCount } from '@/components/wg/use-wg-counts';
 import { useWgChange } from '@/core/sync/wg-changes';
@@ -61,7 +61,7 @@ export function ChatTopBarLink({ href, className }: ChatTopBarLinkProps) {
 				)
 			}
 		>
-			<MessageCircle className="size-[min(1.375rem,28px)]" aria-hidden />
+			<ChatIcon className="size-[min(1.375rem,28px)]" aria-hidden />
 			{count !== undefined && count > 0 && (
 				<Badge
 					aria-hidden

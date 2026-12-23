@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, ListPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -47,7 +47,7 @@ export function ListedBy({
 				<span
 					className={`flex size-[20px] items-center justify-center rounded-full bg-yellow text-on-yellow motion-safe:animate-in motion-safe:zoom-in-50 ${member ? '-ml-[4px] ring-2 ring-background' : ''}`}
 				>
-					<Check
+					<CheckIcon
 						aria-hidden
 						className="size-[14px] transition-[stroke-dashoffset] delay-75 duration-300 [stroke-dasharray:24] motion-safe:starting:[stroke-dashoffset:24]"
 						strokeWidth={3}
@@ -110,7 +110,7 @@ export function ListMark({ item, marks }: { item: InventoryItemDto; marks: Shopp
 							className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:delay-200 motion-safe:fill-mode-both"
 						/>
 					) : (
-						<ListPlus data-icon="inline-start" aria-hidden />
+						<PlusIcon data-icon="inline-start" aria-hidden />
 					)}
 					{t('add')}
 				</Button>

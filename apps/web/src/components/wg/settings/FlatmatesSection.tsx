@@ -1,8 +1,8 @@
 'use client';
 
-import { Crown, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { CrownIcon, InviteIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { Group } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -30,7 +30,7 @@ export function FlatmatesSection({
 					className="min-h-11 bg-yellow/35 px-4 text-meta hover:bg-yellow/35 active:bg-yellow/60"
 					onClick={onInvite}
 				>
-					<UserPlus className="size-5" aria-hidden />
+					<InviteIcon className="size-5" aria-hidden />
 					{t('invite')}
 				</Button>
 			}
@@ -56,7 +56,7 @@ export function FlatmatesSection({
 										<MemberAvatar name={member.name} size={46} />
 										{member.isAdmin && (
 											<span className="absolute -right-1 -bottom-1 flex size-[20px] items-center justify-center rounded-full bg-background">
-												<Crown className="size-[13px]" aria-hidden />
+												<CrownIcon className="size-[13px]" aria-hidden />
 												<span className="sr-only">{t('admin')}</span>
 											</span>
 										)}

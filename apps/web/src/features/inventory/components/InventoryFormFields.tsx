@@ -1,8 +1,8 @@
-import { Minus, Package, Plus, Ruler, ShoppingBag, Tag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
+import { MinusIcon, PlusIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { DetailRow } from '@/components/wg/DetailRow';
@@ -99,10 +99,7 @@ export function InventoryFormFields({
 				{nameError && <FieldError id="inventory-name-error">{render(nameError)}</FieldError>}
 			</div>
 			<div className="mt-3 shrink-0">
-				<DetailRow
-					icon={Package}
-					label={<label htmlFor="inventory-qty">{t('form.quantity')}</label>}
-				>
+				<DetailRow label={<label htmlFor="inventory-qty">{t('form.quantity')}</label>}>
 					<AmountStepper
 						id="inventory-qty"
 						label={t('form.quantity')}
@@ -114,7 +111,6 @@ export function InventoryFormFields({
 				</DetailRow>
 				<SelectRow
 					id="inventory-unit"
-					icon={Ruler}
 					label={t('form.unit')}
 					display={t('unit', { unit: draft.unit, count: 1 })}
 					value={draft.unit}
@@ -127,10 +123,7 @@ export function InventoryFormFields({
 						</NativeSelectOption>
 					))}
 				</SelectRow>
-				<DetailRow
-					icon={ShoppingBag}
-					label={<label htmlFor="inventory-threshold">{t('form.threshold')}</label>}
-				>
+				<DetailRow label={<label htmlFor="inventory-threshold">{t('form.threshold')}</label>}>
 					<AmountStepper
 						id="inventory-threshold"
 						label={t('form.threshold')}
@@ -142,7 +135,6 @@ export function InventoryFormFields({
 				</DetailRow>
 				<SelectRow
 					id="inventory-category"
-					icon={Tag}
 					label={t('form.category')}
 					display={t(`categories.${draft.category}`)}
 					value={draft.category}
@@ -195,7 +187,7 @@ function AmountStepper({
 				aria-label={t('lessAria', { label })}
 				onClick={() => step(-1)}
 			>
-				<Minus aria-hidden />
+				<MinusIcon aria-hidden />
 			</Button>
 			<Input
 				id={id}
@@ -217,7 +209,7 @@ function AmountStepper({
 				aria-label={t('moreAria', { label })}
 				onClick={() => step(1)}
 			>
-				<Plus aria-hidden />
+				<PlusIcon aria-hidden />
 			</Button>
 		</>
 	);

@@ -64,7 +64,8 @@ The color of member avatars is intentional. `MemberAvatar` picks a pastel ground
 - Icon-only actions keep an accessible name.
 - Sheets come from below, with the close button on the left, the title in the middle and one primary button at the bottom.
 - A sheet ends above the on-screen keyboard, so its button stays in reach while typing (`DrawerContent`). A tall head gets lower while the keyboard is open.
-- The button of a form (`SubmitButton`) looks inactive while something is missing and a line above it says what. It stays tappable and leads to the missing field.
+- The button of a form (`SubmitButton`) looks inactive while something is missing and tells screen readers what. It stays tappable, leads to the missing field and names the error there.
+- Rows are separated by space, not by hairlines, and carry no icon beside their label. A second step inside a sheet has a back button in place of the close button.
 - A row with a date (`DayRow`) is the platform's date picker as a whole and shows the day in words.
 
 ## Secondary text contrast
@@ -73,7 +74,7 @@ The color of member avatars is intentional. `MemberAvatar` picks a pastel ground
 
 ## Icons and favicon
 
-The tab icons are drawn for the app (`NavItem`): outlined at rest, filled when active. Everything else uses Lucide with a 1.9px stroke, only where a word or a photo does not do the job better. The mark is eight circles merged by a blur and threshold filter, with an off-center aperture; the favicon keeps all eight.
+The tab icons are drawn for the app (`NavItem`): outlined at rest, filled when active. Everything else comes from the app's own set in `src/components/ui/icons.tsx`: solid shapes with cut-outs, or round 2.4px lines, only where a word or a photo does not do the job better. Do not add an icon library. The mark is eight circles merged by a blur and threshold filter, with an off-center aperture; the favicon keeps all eight.
 
 ## English copy
 

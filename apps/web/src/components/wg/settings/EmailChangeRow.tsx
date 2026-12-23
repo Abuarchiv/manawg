@@ -1,10 +1,10 @@
 'use client';
 
-import { Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { isValidEmail, normalizeEmail } from '@/components/auth/auth-form-shared';
 import { Field, FieldLabel } from '@/components/ui/field';
+import { MailIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { MailLinkSheet } from '@/components/wg/settings/MailLinkSheet';
 import { RowButton, RowIcon, RowPill } from '@/components/wg/settings/rows';
@@ -55,7 +55,7 @@ export function EmailChangeRow({ current, returnPath }: { current: string; retur
 			<RowButton
 				lead={
 					<RowIcon>
-						<Mail />
+						<MailIcon />
 					</RowIcon>
 				}
 				label={t('emailChange.row')}

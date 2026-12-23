@@ -1,4 +1,3 @@
-import { Repeat } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { SelectRow } from '@/components/wg/SelectRow';
@@ -25,7 +24,6 @@ export function RecurrenceRow({
 	return (
 		<SelectRow
 			id={id}
-			icon={Repeat}
 			label={t('label')}
 			display={option ? render(option.label) : t('existing')}
 			value={value}

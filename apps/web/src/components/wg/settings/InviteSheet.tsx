@@ -1,11 +1,11 @@
 'use client';
 
-import { Check, Copy, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import QRCode from 'react-qr-code';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
+import { CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -176,9 +176,9 @@ function InviteTicket({ link }: { link: InviteLink }) {
 							</span>
 							<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">
 								{copied ? (
-									<Check className="motion-safe:animate-story-check size-5" aria-hidden />
+									<CheckIcon className="motion-safe:animate-story-check size-5" aria-hidden />
 								) : (
-									<Copy className="size-5" aria-hidden />
+									<CopyIcon className="size-5" aria-hidden />
 								)}
 							</span>
 						</button>
@@ -215,7 +215,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 					disabled={!invite}
 					onClick={() => invite && void share(invite)}
 				>
-					<Share2 aria-hidden />
+					<ShareIcon aria-hidden />
 					{t('share')}
 				</Button>
 			</DrawerFooter>

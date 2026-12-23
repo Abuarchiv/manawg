@@ -396,10 +396,9 @@ test.describe('English supplies', () => {
 				await expect(sheet.getByText('Each tap adds to the stock right away.')).toBeVisible();
 				await expect(sheet.getByText('2 rolls in stock')).toBeVisible();
 				await expect(sheet.getByRole('button', { name: 'Increase Soap by 3 packs' })).toBeVisible();
-				// The cross at the top and the button at the foot.
-				await expect(sheet.getByRole('button', { name: 'Close' })).toHaveCount(2);
+				await expect(sheet.getByRole('button', { name: 'Close' })).toHaveCount(1);
 				await expectNoGermanChrome(page);
-				await sheet.getByRole('button', { name: 'Close' }).last().click();
+				await sheet.getByRole('button', { name: 'Close' }).click();
 				await expect(sheet).toHaveCount(0);
 
 				await onShelf('Detergent').click();

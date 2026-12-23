@@ -1,7 +1,7 @@
 import { useMessageScrollerScrollable } from '@shadcn/react/message-scroller';
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { ChevronDownIcon } from '@/components/ui/icons';
 import { MessageScrollerButton } from '@/components/ui/message-scroller';
 import { haptic } from '@/shared/lib/haptics';
 import type { BubbleMessage } from '../chat-types';
@@ -41,7 +41,7 @@ export function JumpToNewest({
 			className="group-has-[textarea]/message-scroller:hidden inset-s-auto end-4 size-11 translate-x-0 border-0 bg-card shadow-float hover:bg-card data-[direction=end]:bottom-2 rtl:translate-x-0"
 			onClick={() => haptic('selection')}
 		>
-			<ChevronDown aria-hidden className="size-6" />
+			<ChevronDownIcon aria-hidden className="size-6" />
 			{missed > 0 && (
 				<span
 					aria-hidden

@@ -1,7 +1,7 @@
-import { Check, ShoppingBasket } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties, ReactNode } from 'react';
+import { BasketIcon, CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
@@ -49,7 +49,7 @@ export function Tile({
 			</span>
 			{done && (
 				<span className="absolute -bottom-1 -left-1.5 flex size-6 items-center justify-center rounded-full border-3 border-background bg-foreground text-background">
-					<Check className="size-3" strokeWidth={3.5} />
+					<CheckIcon className="size-3" strokeWidth={3.5} />
 				</span>
 			)}
 		</span>
@@ -105,7 +105,7 @@ export function Strip({
 									style={{ maxHeight: onGround ? 100 : 68 }}
 								/>
 							) : (
-								<ShoppingBasket className="size-8 opacity-60" strokeWidth={1.6} />
+								<BasketIcon className="size-8 opacity-60" />
 							)}
 							{shared && (
 								<MemberAvatar

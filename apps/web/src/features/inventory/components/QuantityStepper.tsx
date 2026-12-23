@@ -1,5 +1,5 @@
-import { Minus, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { MinusIcon, PlusIcon } from '@/components/ui/icons';
 import { formatDecimal } from '@/core/utils/amount';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -49,7 +49,7 @@ export function QuantityStepper({
 				aria-label={t(empty ? 'stepper.decreaseZeroAria' : 'stepper.decreaseAria', { name })}
 				className={STEP}
 			>
-				<Minus aria-hidden />
+				<MinusIcon aria-hidden />
 			</button>
 			{/* Reaches into the free space around the icons, not over them. */}
 			<p
@@ -71,7 +71,7 @@ export function QuantityStepper({
 				aria-label={t('stepper.increaseAria', { name })}
 				className={STEP}
 			>
-				<Plus aria-hidden />
+				<PlusIcon aria-hidden />
 			</button>
 		</div>
 	);

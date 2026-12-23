@@ -1,11 +1,11 @@
 'use client';
 
-import { MessageCircle, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ChatIcon, CloseIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
@@ -59,10 +59,7 @@ export function ReplyRow({
 				onClick={(event) => replies.toggle(story, event.currentTarget)}
 				className={cn(quiet, '-mx-[8px]')}
 			>
-				<MessageCircle
-					className={cn('size-[20px] shrink-0', expanded && 'fill-current')}
-					aria-hidden
-				/>
+				<ChatIcon className={cn('size-[20px] shrink-0', expanded && 'fill-current')} aria-hidden />
 				{t('reply')}
 			</button>
 			{/* All of them stand below already when there are not more. */}
@@ -126,7 +123,7 @@ function ReplyField({ story, replies }: { story: Story; replies: Replies }) {
 					aria-label={t('replyClose')}
 					onClick={() => replies.close(story, true)}
 				>
-					<X className="size-[20px]" aria-hidden />
+					<CloseIcon className="size-[20px]" aria-hidden />
 				</Button>
 				{text.trim() && <SendButton sending={sending} />}
 			</div>

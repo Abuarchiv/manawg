@@ -1,10 +1,10 @@
 'use client';
 
-import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
+import { PencilIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import type { Message } from '@/shared/i18n/message';
@@ -137,7 +137,7 @@ export function StageName({
 					<>
 						{/* Without a width of its own the pencil never wraps away from the last letter. */}
 						<span className="relative">
-							<Pencil
+							<PencilIcon
 								className="absolute top-[54%] -translate-y-1/2 left-[max(0.375rem,0.2em)] size-[max(1rem,0.4em)] opacity-80"
 								aria-hidden
 							/>

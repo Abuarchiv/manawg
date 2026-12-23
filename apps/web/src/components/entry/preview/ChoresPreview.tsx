@@ -1,7 +1,7 @@
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { TickRow } from './parts';
@@ -28,7 +28,7 @@ export function ChoresPreview() {
 						<span className="relative">
 							<MemberAvatar name="Lea" size={40} />
 							{done && (
-								<Check
+								<CheckIcon
 									aria-hidden
 									strokeWidth={3.5}
 									className="absolute -right-1.5 -bottom-1 size-5 rounded-full bg-yellow p-1 text-on-yellow motion-safe:animate-story-check"

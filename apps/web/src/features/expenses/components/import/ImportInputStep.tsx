@@ -1,10 +1,10 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
+import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { ThumbAction } from '@/components/wg/ThumbAction';
@@ -70,7 +70,7 @@ function FilePick({
 							aria-hidden
 							className="absolute -right-4 -bottom-3 flex size-[48px] items-center justify-center rounded-full bg-yellow text-on-yellow shadow-float duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] animate-in zoom-in-0"
 						>
-							<Check className="size-[24px]" strokeWidth={3} />
+							<CheckIcon className="size-[24px]" strokeWidth={3} />
 						</span>
 					)}
 				</span>

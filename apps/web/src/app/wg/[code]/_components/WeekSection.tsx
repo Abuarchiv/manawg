@@ -1,8 +1,8 @@
 'use client';
 
-import { CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import { CalendarIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
@@ -73,7 +73,7 @@ function AgendaCard({
 					{thing ? (
 						<ThingPhoto thing={thing} box={68} className="-rotate-6 thing-shadow" />
 					) : (
-						<CalendarDays className="mr-4 mb-5 size-9" strokeWidth={1.5} />
+						<CalendarIcon className="mr-4 mb-5 size-9" />
 					)}
 				</span>
 			</Link>

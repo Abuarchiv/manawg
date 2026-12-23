@@ -1,5 +1,4 @@
 'use client';
-import { Plus } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
@@ -8,6 +7,7 @@ import { useEffect } from 'react';
 import { MotionFeatures } from '@/components/animate-ui/primitives/base/motion-features';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -256,7 +256,7 @@ export default function PinboardPage(): React.ReactElement {
 					disabled={composer.submitting}
 					onClick={() => openComposer()}
 				>
-					<Plus data-icon="inline-start" aria-hidden />
+					<PlusIcon data-icon="inline-start" aria-hidden />
 					{composer.hasDraft ? t('continueDraft') : t('addPost')}
 					{composer.hasDraft && (
 						<span

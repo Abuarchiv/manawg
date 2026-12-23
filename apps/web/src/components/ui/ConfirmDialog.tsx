@@ -1,6 +1,5 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog';
+import type { Icon } from '@/components/ui/icons';
 
 type ConfirmDialogVariant = 'default' | 'danger';
 
@@ -24,7 +24,7 @@ interface ConfirmDialogProps {
 	confirmLabel?: string;
 	cancelLabel?: string;
 	variant?: ConfirmDialogVariant;
-	icon?: LucideIcon;
+	icon?: Icon;
 }
 
 export function ConfirmDialog({

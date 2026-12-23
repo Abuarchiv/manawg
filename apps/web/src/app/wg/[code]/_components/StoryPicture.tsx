@@ -1,6 +1,6 @@
-import { Check, ShoppingBag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties, ReactNode } from 'react';
+import { BasketIcon, CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import type { Story } from '@/composition/stories';
 import { formatEuroCents } from '@/core/utils/money';
@@ -128,7 +128,7 @@ function Receipt({ story, thing }: { story: Story; thing: Thing | undefined }) {
 				</p>
 				<p className="mt-[clamp(6px,3cqh,16px)] flex items-center gap-2 font-semibold">
 					<span className="motion-safe:animate-story-check flex size-[24px] shrink-0 items-center justify-center rounded-full bg-[#17784a] text-white">
-						<Check className="size-[16px]" strokeWidth={3} aria-hidden />
+						<CheckIcon className="size-[16px]" strokeWidth={3} aria-hidden />
 					</span>
 					{t('kind.expense')}
 				</p>
@@ -187,9 +187,9 @@ export function StoryPicture({ story }: { story: Story }) {
 				<Label
 					icon={
 						kind === 'chore' ? (
-							<Check className="size-[20px]" strokeWidth={3} aria-hidden />
+							<CheckIcon className="size-[20px]" strokeWidth={3} aria-hidden />
 						) : (
-							<ShoppingBag className="size-[18px]" aria-hidden />
+							<BasketIcon className="size-[18px]" aria-hidden />
 						)
 					}
 				>

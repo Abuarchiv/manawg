@@ -1,6 +1,5 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { FormEvent, ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -12,6 +11,7 @@ import {
 	DrawerDescription,
 	DrawerFooter,
 } from '@/components/ui/drawer';
+import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { SheetBar } from '@/components/wg/SheetBar';
 
@@ -49,7 +49,7 @@ export function MailLinkSheet({
 					<>
 						<output className="flex flex-col items-center gap-4 overflow-y-auto px-6 pt-4 pb-8 text-center text-body text-balance [overflow-wrap:anywhere]">
 							<span className="motion-safe:animate-story-check flex size-18 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow">
-								<Check className="size-9" strokeWidth={2.6} aria-hidden />
+								<CheckIcon className="size-9" strokeWidth={2.6} aria-hidden />
 							</span>
 							{sent}
 						</output>

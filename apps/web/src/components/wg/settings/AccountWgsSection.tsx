@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon, CopyIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
 import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { Group, Row, RowLink } from '@/components/wg/settings/rows';
@@ -53,9 +53,9 @@ export function AccountWgsSection({ wg }: { wg: WgSummary }) {
 						onClick={() => void copyCode()}
 					>
 						{copied ? (
-							<Check className="motion-safe:animate-story-check" aria-hidden />
+							<CheckIcon className="motion-safe:animate-story-check" aria-hidden />
 						) : (
-							<Copy aria-hidden />
+							<CopyIcon aria-hidden />
 						)}
 					</Button>
 				</Row>

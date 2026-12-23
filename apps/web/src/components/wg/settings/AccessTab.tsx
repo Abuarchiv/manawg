@@ -1,10 +1,10 @@
 'use client';
 
-import { KeyRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useGoogleSignIn } from '@/components/auth/google-sign-in';
 import { SocialLoginButtons, type SocialProvider } from '@/components/auth/SocialLoginButtons';
+import { KeyIcon } from '@/components/ui/icons';
 import type { OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountSignOutSection } from '@/components/wg/settings/AccountSignOutSection';
 import { AccountWgsSection } from '@/components/wg/settings/AccountWgsSection';
@@ -92,7 +92,7 @@ export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTa
 						<Row
 							lead={
 								<RowIcon>
-									<KeyRound />
+									<KeyIcon />
 								</RowIcon>
 							}
 							label={t('google')}

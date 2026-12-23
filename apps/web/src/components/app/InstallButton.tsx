@@ -1,10 +1,17 @@
 'use client';
 
-import { Check, EllipsisVertical, MonitorDown, Share, Smartphone, SquarePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerClose, DrawerContent } from '@/components/ui/drawer';
+import {
+	CheckIcon,
+	DownloadIcon,
+	MoreVerticalIcon,
+	PhoneIcon,
+	PlusIcon,
+	ShareIcon,
+} from '@/components/ui/icons';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -18,18 +25,18 @@ import {
 // Each step shows the sign the browser itself uses, so it can be found by eye.
 const STEPS = {
 	ios: [
-		{ icon: Share, title: 'ios.share.title', detail: 'ios.share.detail' },
-		{ icon: SquarePlus, title: 'ios.home.title', detail: 'ios.home.detail' },
-		{ icon: Check, title: 'ios.add.title', detail: 'ios.add.detail' },
+		{ icon: ShareIcon, title: 'ios.share.title', detail: 'ios.share.detail' },
+		{ icon: PlusIcon, title: 'ios.home.title', detail: 'ios.home.detail' },
+		{ icon: CheckIcon, title: 'ios.add.title', detail: 'ios.add.detail' },
 	],
 	android: [
-		{ icon: EllipsisVertical, title: 'android.menu.title', detail: 'android.menu.detail' },
-		{ icon: Smartphone, title: 'android.install.title', detail: 'android.install.detail' },
-		{ icon: Check, title: 'android.confirm.title', detail: null },
+		{ icon: MoreVerticalIcon, title: 'android.menu.title', detail: 'android.menu.detail' },
+		{ icon: PhoneIcon, title: 'android.install.title', detail: 'android.install.detail' },
+		{ icon: CheckIcon, title: 'android.confirm.title', detail: null },
 	],
 	desktop: [
-		{ icon: MonitorDown, title: 'desktop.install.title', detail: 'desktop.install.detail' },
-		{ icon: Check, title: 'desktop.confirm.title', detail: null },
+		{ icon: DownloadIcon, title: 'desktop.install.title', detail: 'desktop.install.detail' },
+		{ icon: CheckIcon, title: 'desktop.confirm.title', detail: null },
 	],
 } as const;
 

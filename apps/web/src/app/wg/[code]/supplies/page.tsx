@@ -1,10 +1,10 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
 import { SubNav } from '@/components/wg/SubNav';
@@ -97,7 +97,7 @@ export default function SuppliesPage() {
 			{(items.length > 0 || !(initialLoading || loadError)) && (
 				<ThumbAction>
 					<Button type="button" onClick={() => setAddOpen(true)}>
-						<Plus aria-hidden />
+						<PlusIcon aria-hidden />
 						{t('add')}
 					</Button>
 				</ThumbAction>

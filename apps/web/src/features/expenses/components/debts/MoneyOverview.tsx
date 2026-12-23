@@ -1,11 +1,11 @@
 'use client';
 
-import { Bell } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { BellIcon } from '@/components/ui/icons';
 import { formatEuroCents } from '@/core/utils/money';
 import { getDebtOverview } from '@/features/expenses/debt-overview';
 import type { SettlementSummary, SimplifiedDebt } from '@/features/expenses/debt-reduction';
@@ -128,7 +128,7 @@ export function MoneyOverview({
 				render={<Link href={remindersHref} />}
 				nativeButton={false}
 			>
-				<Bell data-icon="inline-start" aria-hidden />
+				<BellIcon data-icon="inline-start" aria-hidden />
 				{t('remind.idle')}
 			</Button>
 		);

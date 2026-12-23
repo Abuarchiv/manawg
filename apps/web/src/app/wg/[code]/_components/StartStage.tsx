@@ -1,10 +1,10 @@
 'use client';
 
-import { Loader2, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { ReloadIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { Stage } from '@/components/wg/Stage';
 import { useText } from '@/components/wg/use-text';
@@ -214,7 +214,7 @@ export function FailedStage({
 					onClick={busy ? undefined : onRetry}
 					className="text-[min(0.875rem,7vw)] aria-disabled:opacity-60"
 				>
-					{busy ? <Loader2 className="animate-spin" aria-hidden /> : <RotateCw aria-hidden />}
+					{busy ? <ReloadIcon className="animate-spin" aria-hidden /> : <ReloadIcon aria-hidden />}
 					{t('reload')}
 				</Button>
 			</div>

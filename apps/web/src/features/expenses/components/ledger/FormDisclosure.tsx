@@ -1,10 +1,10 @@
-import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
 	Collapsible,
 	CollapsiblePanel,
 	CollapsibleTrigger,
 } from '@/components/animate-ui/primitives/base/collapsible';
+import { ChevronDownIcon } from '@/components/ui/icons';
 
 /** A heading in the form that opens rarely needed detail in place. */
 export function FormDisclosure({
@@ -32,7 +32,7 @@ export function FormDisclosure({
 				<span className="text-lg font-bold">{label}</span>
 				<span className="ml-auto flex min-w-0 items-center gap-2 text-right text-sm font-medium">
 					<span>{value}</span>
-					<ChevronDown
+					<ChevronDownIcon
 						aria-hidden
 						className="size-4.5 shrink-0 text-muted-foreground transition-transform group-aria-expanded/row:rotate-180"
 					/>

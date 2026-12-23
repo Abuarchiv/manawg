@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, Megaphone } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
@@ -20,6 +20,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { choreThing, expenseThing, type Thing } from '@/shared/things';
+import { postThing } from '@/shared/things/post-thing';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 
 function RowPicture({ item, title }: { item: TodayImportantItem; title: string }) {
@@ -46,17 +47,11 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 			</span>
 		);
 	}
-	if (item.kind === 'announcement') {
-		return (
-			<span className="flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-lemon">
-				<Megaphone className="size-5.5" aria-hidden />
-			</span>
-		);
-	}
 	const things: Partial<Record<TodayImportantItem['kind'], Thing>> = {
 		chore: choreThing(title),
 		recurring: expenseThing(title),
 		absence: 'suitcase',
+		announcement: postThing(title) ?? 'mailbox',
 	};
 	return <ThingTile thing={things[item.kind]} tinted={item.kind === 'chore'} />;
 }
@@ -142,6 +137,8 @@ export function TodayRow({
 	);
 	if (!checkable) return row;
 	return (
-		<SwipeRow right={{ icon: Check, label: tStage('done'), onCommit: complete }}>{row}</SwipeRow>
+		<SwipeRow right={{ icon: CheckIcon, label: tStage('done'), onCommit: complete }}>
+			{row}
+		</SwipeRow>
 	);
 }

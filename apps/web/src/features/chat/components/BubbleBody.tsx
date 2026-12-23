@@ -1,6 +1,6 @@
-import { Check, CheckCheck, CircleAlert, Clock } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { AlertIcon, CheckIcon, ClockIcon, ReadIcon } from '@/components/ui/icons';
 import { formatTimeFull } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -175,12 +175,12 @@ function BubbleMeta({
 	const locale = useLocale() as Locale;
 	const [Icon, status] =
 		outgoing?.status === 'failed'
-			? [CircleAlert, t('failed')]
+			? [AlertIcon, t('failed')]
 			: outgoing
-				? [Clock, t('sending')]
+				? [ClockIcon, t('sending')]
 				: readByAll
-					? [CheckCheck, t('readAll')]
-					: [Check, t('sent')];
+					? [ReadIcon, t('readAll')]
+					: [CheckIcon, t('sent')];
 	return (
 		<span
 			className={cn(

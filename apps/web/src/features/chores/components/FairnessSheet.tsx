@@ -10,9 +10,6 @@ import { formatDay } from '@/features/chores/components/chore-dates';
 import type { Locale } from '@/shared/i18n/locale';
 import type { MemberRef } from '@/shared/lib/member-types';
 
-/** The colour of the member's face, deep enough for a bar. */
-const barColour = (name: string) => `oklch(from ${memberTint(name).backgroundColor} 0.66 0.17 h)`;
-
 interface MonthProps {
 	members: MemberRef[];
 	completions: Record<string, number>;
@@ -127,10 +124,10 @@ export function FairnessSheet({
 										<span className="flex items-center gap-2.5">
 											<span
 												aria-hidden
-												className="h-3 min-w-3 rounded-full"
+												className="h-5 min-w-5 rounded-full"
 												style={{
 													width: `${(count(member.id) / most) * 100}%`,
-													backgroundColor: barColour(member.name),
+													backgroundColor: memberTint(member.name).backgroundColor,
 													opacity: count(member.id) ? 1 : 0.25,
 												}}
 											/>

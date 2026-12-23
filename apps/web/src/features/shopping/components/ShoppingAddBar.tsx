@@ -1,7 +1,7 @@
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { memo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -84,11 +84,7 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 				onMouseDown={(event) => event.preventDefault()}
 				className="absolute top-1/2 right-1.5 size-[44px] -translate-y-1/2"
 			>
-				{adding ? (
-					<Spinner aria-hidden />
-				) : (
-					<Plus aria-hidden className="size-[24px]" strokeWidth={2.2} />
-				)}
+				{adding ? <Spinner aria-hidden /> : <PlusIcon aria-hidden className="size-[24px]" />}
 			</Button>
 		</form>
 	);

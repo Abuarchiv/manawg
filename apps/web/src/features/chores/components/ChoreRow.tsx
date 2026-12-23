@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, Hand, SkipForward } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon, HandIcon, SkipIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
@@ -151,15 +151,15 @@ function OpenRow({
 
 	const Face = large ? PosterFace : LineFace;
 	const second = isMine
-		? { icon: SkipForward, label: t('skipSwipe'), onCommit: () => onSkip(chore) }
-		: { icon: Hand, label: t('takeOverSwipe'), onCommit: () => onTakeOver(chore) };
+		? { icon: SkipIcon, label: t('skipSwipe'), onCommit: () => onSkip(chore) }
+		: { icon: HandIcon, label: t('takeOverSwipe'), onCommit: () => onTakeOver(chore) };
 	return (
 		<SwipeRow
 			right={
 				busy
 					? undefined
 					: // The row springs back and waits for the answer; sliding out would promise it.
-						{ icon: Check, label: t('done'), onCommit: complete }
+						{ icon: CheckIcon, label: t('done'), onCommit: complete }
 			}
 			left={busy ? undefined : second}
 		>

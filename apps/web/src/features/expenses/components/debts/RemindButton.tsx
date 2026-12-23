@@ -1,10 +1,10 @@
 'use client';
 
-import { Bell, Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { BellIcon, CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { mutationError } from '@/core/http/error-codes';
@@ -192,9 +192,9 @@ export function RemindButton({
 		status === 'sending' ? (
 			<Spinner data-icon="inline-start" aria-hidden />
 		) : status === 'sent' ? (
-			<Check data-icon="inline-start" />
+			<CheckIcon data-icon="inline-start" />
 		) : (
-			<Bell data-icon="inline-start" />
+			<BellIcon data-icon="inline-start" />
 		);
 	if (iconOnly) {
 		return (

@@ -1,10 +1,10 @@
 'use client';
 
-import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 import { buttonVariants } from '@/components/ui/button';
+import { CloseIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { listFormat } from '@/shared/i18n/intl';
@@ -32,7 +32,7 @@ export function ChatHeader() {
 	}
 
 	return (
-		<header className="relative z-2 shrink-0 border-b border-border bg-background">
+		<header className="relative z-2 shrink-0 bg-background">
 			{/* Runs up behind the clock. Safari tints that area in the colour of what is fixed there. */}
 			<span
 				aria-hidden
@@ -70,7 +70,7 @@ export function ChatHeader() {
 							'size-[44px] shrink-0',
 						)}
 					>
-						<X aria-hidden className="size-[24px]" />
+						<CloseIcon aria-hidden className="size-[24px]" />
 					</Link>
 				</div>
 			</div>

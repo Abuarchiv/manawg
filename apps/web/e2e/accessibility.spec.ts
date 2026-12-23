@@ -144,7 +144,8 @@ test.describe('contrast tokens', () => {
 				const track = await page.evaluate(sampleBoundaryContrast, {
 					selector: `[aria-label="${label}"]`,
 					pseudo: '::before',
-					prop: 'backgroundColor' as const,
+					// Switched off, the edge draws the track.
+					prop: expectChecked ? ('backgroundColor' as const) : ('borderTopColor' as const),
 				});
 				expect(
 					track.ratio,
@@ -597,9 +598,9 @@ test.describe('enter key hint forms', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores?panel=absences`);
 		await dismissOnboarding(page);
 		const toggle = page.locator('button[aria-controls="absence-form"]');
-		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.locator('#absence-reason')).toBeVisible();
 
-		await toggle.click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
 
 		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 		// Stays closed instead of being reopened by the cleared fields.

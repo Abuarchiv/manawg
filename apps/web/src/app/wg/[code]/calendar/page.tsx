@@ -1,6 +1,5 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,6 +13,7 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from '@/components/ui/empty';
+import { PlusIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
@@ -318,7 +318,7 @@ export default function CalendarPage() {
 					}}
 					className="min-h-11 w-full"
 				>
-					<Plus data-icon="inline-start" aria-hidden />
+					<PlusIcon data-icon="inline-start" aria-hidden />
 					{t('page.add')}
 				</Button>
 			</ThumbAction>

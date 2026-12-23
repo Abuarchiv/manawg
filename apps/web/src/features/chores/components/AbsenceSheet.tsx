@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarCheck, CalendarDays } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -147,7 +146,6 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 			<div className="flex shrink-0 flex-col">
 				<DayRow
 					id="absence-start"
-					icon={CalendarDays}
 					label={t('from')}
 					value={absenceStart}
 					empty={t('pickDay')}
@@ -162,7 +160,6 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 				/>
 				<DayRow
 					id="absence-end"
-					icon={CalendarCheck}
 					label={t('until')}
 					value={absenceEnd}
 					empty={t('pickDay')}
@@ -236,18 +233,15 @@ function AbsenceBody({
 	if (formOpen) {
 		return (
 			<>
-				<SheetBar title={t('add')} />
+				<SheetBar
+					title={t('add')}
+					back={{
+						label: t('cancel'),
+						onClick: () => toggle(false),
+						disabled: absences.adding,
+					}}
+				/>
 				<AbsenceForm absences={absences} members={members} />
-				<Button
-					variant="ghost"
-					className="-mt-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] min-h-11 self-center"
-					aria-expanded
-					aria-controls="absence-form"
-					disabled={absences.adding}
-					onClick={() => toggle(false)}
-				>
-					{t('cancel')}
-				</Button>
 			</>
 		);
 	}

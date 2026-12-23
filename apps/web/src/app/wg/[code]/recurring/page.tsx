@@ -1,6 +1,5 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -15,6 +14,7 @@ import {
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
@@ -54,7 +54,6 @@ export default function RecurringPage() {
 		handleDelete,
 		dueCount,
 		monthly,
-		toneOrder,
 	} = useRecurringPage();
 	const t = useTranslations('expenses-recurring');
 	const tCommon = useTranslations('common');
@@ -127,7 +126,6 @@ export default function RecurringPage() {
 								paused={paused}
 								members={memberOptions}
 								memberId={identity.memberId}
-								toneOrder={toneOrder}
 								pendingId={pendingId}
 								listRef={listRef}
 								onOpen={openDetails}
@@ -230,7 +228,7 @@ export default function RecurringPage() {
 						setShowCreate(true);
 					}}
 				>
-					<Plus aria-hidden />
+					<PlusIcon aria-hidden />
 					{t('page.add')}
 				</Button>
 			</ThumbAction>

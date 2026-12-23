@@ -1,10 +1,10 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ChevronDownIcon } from '@/components/ui/icons';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 import { TodayRow } from './TodayRow';
@@ -69,7 +69,7 @@ export function TodayRows({
 								onClick={() => setMoreOpen((open) => !open)}
 							>
 								{moreOpen ? t('showLess') : t('showMore', { count: String(surplus.length) })}
-								<ChevronDown
+								<ChevronDownIcon
 									className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`}
 									aria-hidden
 								/>

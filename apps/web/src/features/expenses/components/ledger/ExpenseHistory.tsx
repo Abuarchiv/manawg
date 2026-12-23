@@ -1,6 +1,5 @@
 'use client';
 
-import { Banknote, Bell, FileInput, FileText, MoreHorizontal, Search, Users } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -12,6 +11,15 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+	BellIcon,
+	CashIcon,
+	ImportIcon,
+	MoreIcon,
+	PeopleIcon,
+	ReceiptIcon,
+	SearchIcon,
+} from '@/components/ui/icons';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
@@ -147,7 +155,7 @@ export function ExpenseHistory({
 					aria-label={t('searchAria')}
 					onClick={() => onSearch(true)}
 				>
-					<Search aria-hidden />
+					<SearchIcon aria-hidden />
 				</Button>
 			)}
 			<DropdownMenu>
@@ -155,31 +163,31 @@ export function ExpenseHistory({
 					render={<Button variant="ghost" size="icon" />}
 					aria-label={t('moreAria')}
 				>
-					<MoreHorizontal aria-hidden />
+					<MoreIcon aria-hidden />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-60 max-w-[calc(100vw-1rem)]">
 					{onOpenBalances && (
 						<DropdownMenuItem onClick={onOpenBalances}>
-							<Users aria-hidden />
+							<PeopleIcon aria-hidden />
 							{t('balances')}
 						</DropdownMenuItem>
 					)}
 					<DropdownMenuItem render={<Link href={`${wgBaseHref}/statement`} />}>
-						<FileText aria-hidden />
+						<ReceiptIcon aria-hidden />
 						{t('statement')}
 					</DropdownMenuItem>
 					{onOpenPayments && (
 						<DropdownMenuItem onClick={onOpenPayments}>
-							<Banknote aria-hidden />
+							<CashIcon aria-hidden />
 							{t('payments')}
 						</DropdownMenuItem>
 					)}
 					<DropdownMenuItem render={<Link href={`${wgBaseHref}/reminders`} />}>
-						<Bell aria-hidden />
+						<BellIcon aria-hidden />
 						{t('reminders')}
 					</DropdownMenuItem>
 					<DropdownMenuItem render={<Link href={`${wgBaseHref}/import`} />}>
-						<FileInput aria-hidden />
+						<ImportIcon aria-hidden />
 						{t('import')}
 					</DropdownMenuItem>
 				</DropdownMenuContent>

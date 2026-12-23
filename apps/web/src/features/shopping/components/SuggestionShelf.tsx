@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
@@ -135,13 +135,13 @@ export function SuggestionShelf({
 										)}
 									>
 										{done ? (
-											<Check
+											<CheckIcon
 												aria-hidden
 												className="size-[17px] motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200"
 												strokeWidth={3}
 											/>
 										) : (
-											<Plus aria-hidden className="size-[17px]" strokeWidth={2.4} />
+											<PlusIcon aria-hidden className="size-[17px]" />
 										)}
 									</span>
 								</span>

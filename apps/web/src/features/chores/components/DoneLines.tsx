@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, Clock } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { CheckIcon, ClockIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { LineFace, type OpenChore, PRESS } from '@/features/chores/components/ChoreFace';
@@ -35,7 +35,7 @@ export function JustDone({
 	const t = useTranslations('chores.finished');
 	const tShell = useTranslations('shell.ui');
 	const locale = useLocale() as Locale;
-	const Mark = after?.unsent ? Clock : Check;
+	const Mark = after?.unsent ? ClockIcon : CheckIcon;
 	const day = after ? rowDay(after.nextDueAt, locale) : '';
 	return (
 		<div className="h-full px-5 py-1">
@@ -121,7 +121,7 @@ export function DoneChore({
 }) {
 	const t = useTranslations('chores.row');
 	const ref = useSmoothHeight<HTMLLIElement>('done', appear);
-	const Mark = chore.unsent ? Clock : Check;
+	const Mark = chore.unsent ? ClockIcon : CheckIcon;
 	return (
 		<li ref={ref}>
 			<div className="flex min-w-0 items-center gap-x-3 py-0.5">

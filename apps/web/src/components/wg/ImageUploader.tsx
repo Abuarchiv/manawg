@@ -1,11 +1,11 @@
 'use client';
 
-import { ImageOff, ImagePlus, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { ErrorBox } from '@/components/app/ErrorBox';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, PhotoIcon, PhotoOffIcon, PlusIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { PRIVATE_IMAGE_MIME_TYPES } from '@/core/infra/private-image-policy';
@@ -122,7 +122,7 @@ export function ImageUploader({
 							disabled={disabled || uploading}
 							className="absolute top-3 right-3 bg-black/65 text-white hover:bg-black/80 active:bg-black/80"
 						>
-							<X aria-hidden />
+							<CloseIcon aria-hidden />
 						</Button>
 					)}
 				</div>
@@ -141,7 +141,7 @@ export function ImageUploader({
 	if (featureDisabled) {
 		return (
 			<Alert className="rounded-2xl">
-				<ImageOff aria-hidden />
+				<PhotoOffIcon aria-hidden />
 				<AlertDescription>{t('notConfigured')}</AlertDescription>
 			</Alert>
 		);
@@ -161,7 +161,7 @@ export function ImageUploader({
 			>
 				{asLine ? (
 					<>
-						<ImagePlus className="size-5.5" aria-hidden />
+						<PhotoIcon className="size-5.5" aria-hidden />
 						<span>{t('addImage')}</span>
 						<span className="sr-only">{formats}</span>
 					</>
@@ -181,7 +181,7 @@ export function ImageUploader({
 							aria-hidden
 							className="flex size-10 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow"
 						>
-							<Plus className="size-5" strokeWidth={2.5} />
+							<PlusIcon className="size-5" strokeWidth={2.5} />
 						</span>
 					</>
 				)}

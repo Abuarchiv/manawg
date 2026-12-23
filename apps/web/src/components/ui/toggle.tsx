@@ -11,7 +11,7 @@ const toggleVariants = cva(
 				outline:
 					'border border-input/60 bg-background hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground/90 aria-pressed:hover:text-background aria-pressed:active:bg-foreground/90 aria-pressed:active:text-background',
 				segmented:
-					'min-w-fit flex-1 [overflow-wrap:normal] motion-safe:active:scale-[0.97] bg-transparent text-foreground/75 hover:bg-transparent aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-(--segment-shadow) dark:aria-pressed:bg-foreground/15 focus-visible:aria-pressed:ring-[3px] focus-visible:aria-pressed:ring-ring dark:focus-visible:aria-pressed:ring-ring',
+					'min-w-fit flex-1 [overflow-wrap:normal] motion-safe:active:scale-[0.97] min-h-11 bg-transparent text-muted-foreground hover:bg-transparent aria-pressed:bg-secondary aria-pressed:text-foreground focus-visible:aria-pressed:ring-[3px] focus-visible:aria-pressed:ring-ring dark:focus-visible:aria-pressed:ring-ring',
 			},
 			size: {
 				default:

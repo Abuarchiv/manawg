@@ -1,4 +1,3 @@
-import { AlignLeft, type LucideIcon, MapPin, Repeat } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -20,21 +19,11 @@ import { useEventTimes } from '@/features/events/components/use-day-text';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useMessage } from '@/shared/i18n/message';
 
-function Fact({
-	icon: Icon,
-	label,
-	children,
-}: {
-	icon: LucideIcon;
-	/** For screen readers; the icon says it to everyone else. */
-	label: string;
-	children: ReactNode;
-}) {
+function Fact({ label, children }: { label: string; children: ReactNode }) {
 	return (
-		<p className="flex min-h-13 min-w-0 gap-3 border-b border-border py-3.75 text-body last:border-b-0">
-			<Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-			<span className="sr-only">{label}</span>
-			<span className="min-w-0 font-medium break-words whitespace-pre-wrap @max-[14rem]:hyphens-auto">
+		<p className="flex min-w-0 flex-col py-2 text-body">
+			<span className="text-meta text-muted-foreground">{label}</span>
+			<span className="min-w-0 font-semibold break-words whitespace-pre-wrap @max-[14rem]:hyphens-auto">
 				{children}
 			</span>
 		</p>
@@ -98,23 +87,15 @@ export function EventDetails({
 							<AlertDescription>{error}</AlertDescription>
 						</Alert>
 					)}
-					{shown.location && (
-						<Fact icon={MapPin} label={t('form.location')}>
-							{shown.location}
-						</Fact>
-					)}
+					{shown.location && <Fact label={t('form.location')}>{shown.location}</Fact>}
 					{event.recurrence && (
-						<Fact icon={Repeat} label={t('recurrence.label')}>
+						<Fact label={t('recurrence.label')}>
 							<span className="inline-block first-letter:uppercase">
 								{render(recurrenceLabel(event.recurrence))}
 							</span>
 						</Fact>
 					)}
-					{shown.description && (
-						<Fact icon={AlignLeft} label={t('form.note')}>
-							{shown.description}
-						</Fact>
-					)}
+					{shown.description && <Fact label={t('form.note')}>{shown.description}</Fact>}
 					{creator && (
 						<p className="flex min-h-13 min-w-0 items-center gap-2.5 pt-3 text-body text-muted-foreground">
 							<MemberAvatar name={creator.name} size={28} className="-ml-1" />

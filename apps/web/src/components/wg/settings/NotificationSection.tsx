@@ -1,10 +1,10 @@
 'use client';
 
-import { BellOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Switch } from '@/components/animate-ui/components/base/switch';
 import { InstallButton } from '@/components/app/InstallButton';
 import { Button } from '@/components/ui/button';
+import { BellOffIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
@@ -195,7 +195,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 								)}
 							</div>
 							{obstacle ? (
-								<BellOff className="size-7 shrink-0 text-muted-foreground" aria-hidden />
+								<BellOffIcon className="size-7 shrink-0 text-muted-foreground" aria-hidden />
 							) : (
 								<Switch
 									checked={pushTarget ?? pushActive}

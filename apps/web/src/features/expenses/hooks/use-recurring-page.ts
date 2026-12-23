@@ -26,24 +26,6 @@ interface RecurringExpensesResponse {
 	recurringExpenses: RecurringExpense[];
 }
 
-/**
- * Place of every entry in the order they were created, paused ones included. Colours follow it, so
- * an entry keeps its colour when another one is added, paused or booked.
- */
-function creationOrder(
-	recurringExpenses: readonly (RecurringExpense & { createdAt?: string })[],
-): ReadonlyMap<string, number> {
-	return new Map(
-		[...recurringExpenses]
-			// An entry the server has not answered yet has no date and is the newest.
-			.sort(
-				(a, b) =>
-					(a.createdAt ?? '9').localeCompare(b.createdAt ?? '9') || a.id.localeCompare(b.id),
-			)
-			.map((item, index) => [item.id, index]),
-	);
-}
-
 interface RecurringExpenseResponse {
 	recurringExpense: RecurringExpense;
 }
@@ -329,7 +311,6 @@ export function useRecurringPage() {
 		setPendingId(null);
 	}
 
-	const toneOrder = useMemo(() => creationOrder(recurringExpenses), [recurringExpenses]);
 	const dueCount = getDueRecurringExpenses(
 		recurringExpenses.filter((recurringExpense) => recurringExpense.pausedAt === null),
 	).length;
@@ -370,6 +351,5 @@ export function useRecurringPage() {
 		handleDelete,
 		dueCount,
 		monthly,
-		toneOrder,
 	};
 }

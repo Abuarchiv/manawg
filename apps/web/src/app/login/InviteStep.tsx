@@ -1,10 +1,10 @@
 'use client';
 
-import { AlertTriangle, Check, Copy, MessageCircle, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { ErrorBox } from '@/components/app/ErrorBox';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { AlertIcon, ChatIcon, CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -168,11 +168,11 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 
 	const shareIcon =
 		state === 'shared' || state === 'copied' ? (
-			<Check data-icon="inline-start" aria-hidden />
+			<CheckIcon data-icon="inline-start" aria-hidden />
 		) : state === 'failed' ? (
-			<AlertTriangle data-icon="inline-start" aria-hidden />
+			<AlertIcon data-icon="inline-start" aria-hidden />
 		) : (
-			<Share2 data-icon="inline-start" aria-hidden />
+			<ShareIcon data-icon="inline-start" aria-hidden />
 		);
 
 	return (
@@ -244,7 +244,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 									!ready && 'pointer-events-none opacity-60',
 								)}
 							>
-								<MessageCircle data-icon="inline-start" aria-hidden />
+								<ChatIcon data-icon="inline-start" aria-hidden />
 								{t('whatsapp')}
 							</a>
 						)}
@@ -259,9 +259,9 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 							{!invite ? (
 								<Spinner data-icon="inline-start" aria-hidden />
 							) : state === 'linkCopied' ? (
-								<Check data-icon="inline-start" aria-hidden />
+								<CheckIcon data-icon="inline-start" aria-hidden />
 							) : (
-								<Copy data-icon="inline-start" aria-hidden />
+								<CopyIcon data-icon="inline-start" aria-hidden />
 							)}
 							{invite
 								? t(state === 'linkCopied' ? 'linkCopied' : 'copyLinkShort')

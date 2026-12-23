@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarDays, ChartNoAxesColumnIncreasing, Pin, Repeat2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties, RefObject } from 'react';
 import { NativeSelectOption } from '@/components/ui/native-select';
@@ -146,7 +145,6 @@ export function ChoreFields({
 			<div className="flex shrink-0 flex-col">
 				<SelectRow
 					id={`${idPrefix}-rhythm`}
-					icon={Repeat2}
 					label={t('rhythm')}
 					display={cadenceText(values.interval, values.recurrenceType)}
 					value={cadence}
@@ -164,7 +162,6 @@ export function ChoreFields({
 				</SelectRow>
 				<DayRow
 					id={`${idPrefix}-due`}
-					icon={CalendarDays}
 					label={due.label}
 					value={values.dueDay}
 					empty={due.empty}
@@ -174,7 +171,6 @@ export function ChoreFields({
 				/>
 				<SelectRow
 					id={`${idPrefix}-schedule`}
-					icon={Pin}
 					label={tDetails('schedule')}
 					display={tDetails(values.scheduleMode)}
 					value={values.scheduleMode}
@@ -186,7 +182,6 @@ export function ChoreFields({
 				</SelectRow>
 				<SelectRow
 					id={`${idPrefix}-effort`}
-					icon={ChartNoAxesColumnIncreasing}
 					label={tDetails('effort')}
 					display={tDetails(`effortLevel.${effort.key}`)}
 					value={effort.value}

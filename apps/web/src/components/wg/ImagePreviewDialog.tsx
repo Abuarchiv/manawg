@@ -1,10 +1,10 @@
 'use client';
 
-import { X, ZoomIn, ZoomOut } from 'lucide-react';
 import { motion, useTransform } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, ZoomInIcon, ZoomOutIcon } from '@/components/ui/icons';
 import { usePictureGestures } from './use-picture-gestures';
 
 // Dark glass: readable on the black ground as well as on a picture of white paper.
@@ -85,7 +85,7 @@ export function ImagePreviewDialog({
 					aria-label={t(zoomed ? 'zoomOut' : 'zoomIn', { label })}
 					className={onPicture}
 				>
-					{zoomed ? <ZoomOut aria-hidden /> : <ZoomIn aria-hidden />}
+					{zoomed ? <ZoomOutIcon aria-hidden /> : <ZoomInIcon aria-hidden />}
 				</Button>
 				<Button
 					variant="ghost"
@@ -96,7 +96,7 @@ export function ImagePreviewDialog({
 					aria-label={t('close', { label })}
 					className={onPicture}
 				>
-					<X aria-hidden />
+					<CloseIcon aria-hidden />
 				</Button>
 			</div>
 		</dialog>

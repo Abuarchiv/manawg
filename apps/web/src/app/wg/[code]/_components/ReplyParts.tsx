@@ -1,6 +1,6 @@
-import { SendHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { SendIcon } from '@/components/ui/icons';
 import { QUICK_REACTIONS } from '@/features/chat/chat-pure';
 import { cn } from '@/shared/lib/cn';
 
@@ -54,7 +54,7 @@ export function SendButton({ sending }: { sending: boolean }) {
 			onPointerDown={(event) => event.preventDefault()}
 			className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[#17181a] text-white outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:animate-in motion-safe:duration-150 motion-safe:zoom-in-50 dark:bg-yellow dark:text-on-yellow aria-disabled:opacity-60"
 		>
-			<SendHorizontal className="size-[20px]" aria-hidden />
+			<SendIcon className="size-[20px]" aria-hidden />
 		</button>
 	);
 }

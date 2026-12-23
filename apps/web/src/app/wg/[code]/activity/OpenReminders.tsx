@@ -20,7 +20,7 @@ export function OpenReminders({
 	const t = useTranslations('activity.page');
 	const text = useText();
 	return (
-		<section className="flex flex-col gap-3 border-t border-border pt-5 pb-4">
+		<section className="flex flex-col gap-3 pt-3 pb-4">
 			<SectionHead>{t('open')}</SectionHead>
 			<ul
 				aria-label={t('open')}

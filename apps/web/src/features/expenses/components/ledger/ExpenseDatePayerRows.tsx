@@ -1,6 +1,5 @@
 'use client';
 
-import { CalendarDays, UsersRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { FieldDescription, FieldError } from '@/components/ui/field';
 import { DayRow } from '@/components/wg/DayRow';
@@ -40,7 +39,6 @@ export function ExpenseDatePayerRows({
 		<>
 			<SelectRow
 				id="paid-by"
-				icon={UsersRound}
 				label={t('paidBy')}
 				display={
 					payer && (
@@ -65,7 +63,6 @@ export function ExpenseDatePayerRows({
 			{payerLocked && <FieldDescription className="py-2">{t('payerLocked')}</FieldDescription>}
 			<DayRow
 				id="expense-date"
-				icon={CalendarDays}
 				label={t('date')}
 				value={occurredOn}
 				empty={t('dateMissing')}

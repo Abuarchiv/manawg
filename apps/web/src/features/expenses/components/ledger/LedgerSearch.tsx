@@ -1,7 +1,7 @@
-import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, SearchIcon } from '@/components/ui/icons';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { ThingPhoto } from '@/components/ui/thing';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -48,7 +48,7 @@ export function LedgerSearch({
 			<div className="@container sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px)+var(--app-header-height,3.625rem))] z-10 -mx-5 flex items-center gap-2 bg-background px-5 pt-1 pb-2 before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-background">
 				<InputGroup className="min-w-0 flex-1 rounded-full border-transparent bg-secondary">
 					<InputGroupAddon align="inline-start" className="@max-[16rem]:hidden">
-						<Search aria-hidden />
+						<SearchIcon aria-hidden />
 					</InputGroupAddon>
 					<InputGroupInput
 						ref={fieldRef}
@@ -72,7 +72,7 @@ export function LedgerSearch({
 					aria-label={t('searchClose')}
 					onClick={onClose}
 				>
-					<X aria-hidden />
+					<CloseIcon aria-hidden />
 				</Button>
 			</div>
 			<ToggleGroup

@@ -1,6 +1,5 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -15,7 +14,6 @@ import { cn } from '@/shared/lib/cn';
 interface SubNavItem {
 	href: string;
 	label: string;
-	icon: LucideIcon;
 	count?: number | undefined;
 	countHint?: CountHint | undefined;
 	countState?: SegmentCountState | undefined;
@@ -82,7 +80,6 @@ function DashboardSubNav({
 		return {
 			href,
 			label: page.label,
-			icon: page.icon,
 			count: useLiveCount ? liveCount : count?.count,
 			countHint: count?.hint,
 			countState: useLiveCount ? 'ready' : count?.state,
@@ -116,7 +113,6 @@ function ChatSubNav({
 	const links = section.pages.map((page) => ({
 		href: `${section.baseHref}/${page.slug}`,
 		label: page.label,
-		icon: page.icon,
 		...(page.slug === 'chat'
 			? {
 					count: chat.data?.count,

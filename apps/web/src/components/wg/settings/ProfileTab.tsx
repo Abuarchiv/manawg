@@ -15,9 +15,6 @@ import { cn } from '@/shared/lib/cn';
 import { faqUrl } from '@/shared/lib/landing-url';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 
-/** Makes the segmented control below it a full pill. */
-const STRIP = '*:data-[slot=toggle-group]:rounded-[1.75rem] *:data-[slot=toggle-group]:p-1';
-
 export function ProfileTab({
 	onInvite,
 	onOpenMember,
@@ -30,25 +27,22 @@ export function ProfileTab({
 	const [helpOpen, setHelpOpen] = useState(false);
 
 	return (
-		<div className="flex flex-col gap-5.5">
+		<div className="flex flex-col gap-8">
 			<FlatmatesSection onInvite={onInvite} onOpen={onOpenMember} />
-			<div className="border-t pt-4.5">
-				<Group title={t('appearance')}>
-					<ThemeChoice />
-				</Group>
-			</div>
+			<Group title={t('appearance')}>
+				<ThemeChoice />
+			</Group>
 			<Group title={t('language')}>
 				{/* Four names in one line need this much room; on a narrow phone they stand in two rows. */}
 				<div
 					className={cn(
-						STRIP,
 						'@container @max-[19.5rem]:*:data-[slot=toggle-group]:grid @max-[19.5rem]:*:data-[slot=toggle-group]:grid-cols-2',
 					)}
 				>
 					<LanguageSwitch variant="segmented" />
 				</div>
 			</Group>
-			<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+			<div className="flex flex-wrap items-center justify-between gap-3">
 				{/* The app icon stands in for the generic download sign. */}
 				<InstallButton
 					label={t('install')}

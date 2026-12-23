@@ -1,8 +1,8 @@
-import { FileInput } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { ImportIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
@@ -69,7 +69,7 @@ export function EmptyLedger({
 				render={<Link href={importHref} />}
 				nativeButton={false}
 			>
-				<FileInput data-icon="inline-start" aria-hidden />
+				<ImportIcon data-icon="inline-start" aria-hidden />
 				{t('import')}
 			</Button>
 			<div className="pt-3">

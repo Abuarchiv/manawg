@@ -1,6 +1,5 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -17,11 +16,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
+import { LeaveIcon, TrashIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { MemberDeactivateDialog, type OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountDeleteSection } from '@/components/wg/settings/AccountDeleteSection';
-import { Group, Row, RowButton } from '@/components/wg/settings/rows';
+import { Group, Row, RowButton, RowIcon } from '@/components/wg/settings/rows';
 import { deleteWgErrorMessage, subjectError } from '@/components/wg/settings/settings-errors';
 import type { Member, WgSummary } from '@/components/wg/WgContextProvider';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -36,6 +36,12 @@ interface DangerZoneSectionProps {
 	identity: SessionMember;
 	debts: readonly OpenDebt[] | null | undefined;
 }
+
+const LEAVE = (
+	<RowIcon>
+		<LeaveIcon />
+	</RowIcon>
+);
 
 /** Quiet end of the settings: leave the WG, delete it, delete the account. */
 export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSectionProps) {
@@ -136,6 +142,7 @@ export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSe
 					{isAdmin || lastMember ? (
 						<Row
 							className="text-muted-foreground"
+							lead={LEAVE}
 							label={t('leaveTitle')}
 							detail={
 								isAdmin ? t(lastMember ? 'adminLastMember' : 'adminHandover') : t('leaveLastMember')
@@ -144,6 +151,7 @@ export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSe
 					) : (
 						<RowButton
 							onClick={openLeaveConfirm}
+							lead={LEAVE}
 							label={<span className="text-destructive-text">{t('leaveTitle')}</span>}
 							detail={t('leaveHint')}
 						/>
@@ -151,6 +159,11 @@ export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSe
 					{isAdmin && (
 						<RowButton
 							onClick={openDeleteConfirm}
+							lead={
+								<RowIcon>
+									<TrashIcon />
+								</RowIcon>
+							}
 							label={<span className="text-destructive-text">{t('deleteTrigger')}</span>}
 							detail={t('deleteHintAdmin')}
 						/>
@@ -172,7 +185,7 @@ export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSe
 				<AlertDialogContent initialFocus={cancelRef}>
 					<AlertDialogHeader>
 						<AlertDialogMedia>
-							<Trash2 aria-hidden />
+							<TrashIcon aria-hidden />
 						</AlertDialogMedia>
 						<AlertDialogTitle>{t('dialog.title')}</AlertDialogTitle>
 						<AlertDialogDescription>

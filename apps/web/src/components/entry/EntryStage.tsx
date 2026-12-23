@@ -1,6 +1,6 @@
-import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ChevronLeftIcon } from '@/components/ui/icons';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { Stage } from '@/components/wg/Stage';
 import { cn } from '@/shared/lib/cn';
@@ -121,7 +121,7 @@ export function EntryStage({
 						aria-label={back.label}
 						className="glass -ml-1 flex size-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
 					>
-						<ChevronLeft aria-hidden className="size-6" />
+						<ChevronLeftIcon aria-hidden className="size-6" />
 					</button>
 				)}
 				{home ? (

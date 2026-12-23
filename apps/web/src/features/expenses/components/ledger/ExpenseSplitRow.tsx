@@ -124,7 +124,7 @@ export function ExpenseSplitRow({
 	// Alone in the flat there is nobody to share with.
 	if (splitCandidates.length < 2 && splitMode === 'equal') return null;
 	return (
-		<div ref={rowRef} className="flex scroll-mt-3 flex-col gap-1 border-b border-border pb-4">
+		<div ref={rowRef} className="flex scroll-mt-3 flex-col gap-1 pb-4">
 			<FormDisclosure
 				label={t('toggleAria')}
 				value={t(splitMode)}

@@ -1,9 +1,9 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type PointerEvent, type ReactNode, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -139,7 +139,7 @@ export function PayButton({
 				<MemberAvatar name={to} size={48} />
 				{state === 'done' && (
 					<span className="absolute inset-0 flex items-center justify-center rounded-full bg-on-yellow text-yellow delay-240 duration-200 fill-mode-backwards animate-in fade-in-0 zoom-in-50">
-						<Check aria-hidden strokeWidth={3} className="size-6" />
+						<CheckIcon aria-hidden strokeWidth={3} className="size-6" />
 					</span>
 				)}
 			</span>

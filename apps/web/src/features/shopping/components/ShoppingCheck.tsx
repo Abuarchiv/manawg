@@ -1,6 +1,6 @@
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/components/animate-ui/primitives/base/checkbox';
+import { CheckIcon } from '@/components/ui/icons';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { cn } from '@/shared/lib/cn';
 
@@ -30,7 +30,7 @@ export function ShoppingCheck({
 				className,
 			)}
 		>
-			<Check
+			<CheckIcon
 				data-slot="checkbox-indicator"
 				aria-hidden
 				strokeWidth={3.2}

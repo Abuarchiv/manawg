@@ -144,10 +144,10 @@ export function BalancesSheet({
 /** Behind to the left of the middle, ahead to the right, all on one scale. */
 function BalanceBar({ share }: { share: number }) {
 	return (
-		<span aria-hidden className="relative block h-1.5 rounded-full bg-secondary">
+		<span aria-hidden className="relative block h-4 rounded-full bg-secondary">
 			<span
 				className={cn(
-					'absolute inset-y-0 min-w-1.5 rounded-full',
+					'absolute inset-y-0 min-w-4 rounded-full',
 					share > 0 ? 'left-1/2 bg-settled' : 'right-1/2 bg-yellow',
 					share === 0 && 'hidden',
 				)}

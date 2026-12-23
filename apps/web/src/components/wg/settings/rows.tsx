@@ -1,4 +1,3 @@
-import { Globe, type LucideIcon, MoreHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
@@ -9,6 +8,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { type Icon, MoreIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
@@ -142,7 +142,6 @@ export function RowLink({
 		>
 			<RowBody id={id} {...body}>
 				{body.children}
-				{external && <Globe className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />}
 			</RowBody>
 		</Link>
 	);
@@ -169,7 +168,7 @@ export function RemoveMenu({
 	/** Name of the ⋯ with the entry in it. */
 	label: string;
 	action: string;
-	icon: LucideIcon;
+	icon: Icon;
 	onSelect: () => void;
 	busy?: boolean;
 	disabled?: boolean;
@@ -190,7 +189,7 @@ export function RemoveMenu({
 				disabled={busy || disabled}
 				aria-label={label}
 			>
-				{busy ? <Spinner aria-hidden /> : <MoreHorizontal aria-hidden />}
+				{busy ? <Spinner aria-hidden /> : <MoreIcon aria-hidden />}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-auto max-w-[min(20rem,calc(100vw-1rem))]">
 				<DropdownMenuItem
@@ -207,12 +206,12 @@ export function RemoveMenu({
 	);
 }
 
-/** Round picture ground for rows without a person or a thing. */
+/** Picture ground for rows without a person or a thing; a circle would stand for a person. */
 export function RowIcon({ children }: { children: ReactNode }) {
 	return (
 		<span
 			aria-hidden
-			className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary [&_svg]:size-5"
+			className="flex size-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-secondary [&_svg]:size-5.5"
 		>
 			{children}
 		</span>
