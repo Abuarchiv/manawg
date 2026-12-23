@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import {
@@ -59,7 +60,8 @@ export default function RecurringPage() {
 	const tCommon = useTranslations('common');
 	const listRef = useRef<HTMLDivElement>(null);
 	const deletedRef = useRef(false);
-	const [openId, setOpenId] = useState<string | null>(null);
+	// A link from the activity page names the entry whose sheet should be open.
+	const [openId, setOpenId] = useState<string | null>(useSearchParams().get('highlight'));
 	const opened = recurringExpenses.find((item) => item.id === openId);
 	// The sheet shows what the server has: the list is ahead of it while a change is being saved. It
 	// also keeps the entry until its closing animation is over.

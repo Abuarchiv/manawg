@@ -51,6 +51,11 @@ function Drawer({
 
 	useDismissOnBack(open, actionsRef);
 
+	// Many sheets mount in the moment they open. The primitive shows such a sheet without its
+	// entrance, so it hears of the opening only after the first commit.
+	const [mounted, setMounted] = React.useState(false);
+	React.useEffect(() => setMounted(true), []);
+
 	return (
 		<DrawerContext.Provider value={contextValue}>
 			<DrawerPrimitive.Root
@@ -58,7 +63,7 @@ function Drawer({
 				modal={modal}
 				snapPoints={snapPoints}
 				swipeDirection={swipeDirection}
-				open={openProp}
+				open={openProp === undefined ? undefined : openProp && mounted}
 				defaultOpen={defaultOpen}
 				actionsRef={actionsRef}
 				onOpenChange={(nextOpen, eventDetails) => {
