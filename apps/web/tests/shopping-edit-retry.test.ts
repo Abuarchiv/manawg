@@ -76,7 +76,6 @@ function createEdit() {
 		togglingRef,
 		refreshCount() {},
 		setToggleError() {},
-		setToggleNotice() {},
 	};
 
 	// biome-ignore lint/correctness/useHookAtTopLevel: React hooks are mocked for this synchronous hook harness.

@@ -1,0 +1,98 @@
+/* Reaches below the words to the end of the stage, where the white sheet covers it. */
+.table {
+	position: absolute;
+	inset: 0 0 -3.25rem;
+	overflow: hidden;
+	pointer-events: none;
+}
+.cloth {
+	position: absolute;
+	inset: calc(100% - 5.75rem) -12% -6rem;
+	rotate: -9deg;
+	background:
+		linear-gradient(90deg, rgb(236 84 64 / 0.5) 50%, transparent 50%) 0 0 / 2.5rem 100%,
+		linear-gradient(rgb(236 84 64 / 0.5) 50%, transparent 50%) 0 0.25rem / 100% 2.5rem,
+		#fff3d3;
+	box-shadow: 0 -0.375rem 0.875rem rgb(130 40 0 / 0.2);
+}
+/* Written as an attribute because the module would rename `.dark`. */
+[class~="dark"] .cloth {
+	filter: brightness(0.66);
+}
+
+/* A ticked row folds away, see use-ticked-rows.ts for the moment it stays before. */
+.leave {
+	display: grid;
+	grid-template-rows: 1fr;
+	animation: fold 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+/* A swiped row slides out before its place closes. */
+.swiped {
+	animation-delay: 0.18s;
+}
+.leave > * {
+	min-height: 0;
+	overflow: hidden;
+}
+@keyframes fold {
+	to {
+		grid-template-rows: 0fr;
+		opacity: 0;
+	}
+}
+
+/* The first ticked item opens the cart above the input. */
+.cart {
+	display: grid;
+	grid-template-rows: 1fr;
+	animation: open 0.28s cubic-bezier(0.25, 1.15, 0.5, 1);
+}
+.cart > * {
+	min-height: 0;
+}
+@keyframes open {
+	from {
+		grid-template-rows: 0fr;
+		opacity: 0;
+	}
+}
+
+/* The delay is the flight time of the photo, see fly-photo.ts. */
+.landed {
+	animation: land 0.26s cubic-bezier(0.3, 1.7, 0.5, 1) 0.36s backwards;
+}
+@keyframes land {
+	from {
+		opacity: 0;
+		transform: translateY(-0.5rem) scale(0.5);
+	}
+}
+
+/* Things in the still life. */
+.thing {
+	position: absolute;
+	max-width: none;
+	height: auto;
+	transition:
+		left 0.4s cubic-bezier(0.25, 1.2, 0.5, 1),
+		bottom 0.4s cubic-bezier(0.25, 1.2, 0.5, 1),
+		width 0.4s cubic-bezier(0.25, 1.2, 0.5, 1);
+	animation: arrive 0.5s cubic-bezier(0.25, 1.35, 0.5, 1) backwards;
+	pointer-events: none;
+	user-select: none;
+}
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(1.75rem) scale(0.86);
+	}
+}
+/* Down behind the list. */
+.sold {
+	animation: sold 0.4s cubic-bezier(0.5, -0.4, 0.8, 0.6) forwards;
+}
+@keyframes sold {
+	to {
+		transform: translateY(12rem) rotate(14deg);
+	}
+}

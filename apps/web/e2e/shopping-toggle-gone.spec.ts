@@ -1,6 +1,6 @@
 // Checking off a shopping item that another member already deleted.
 // Why: the list must drop the row once the server reports it gone; a row kept in the pending
-// overlay would sit under "Erledigt" and offer a receipt for an item the server does not have.
+// overlay would sit among the bought items and offer an expense for an item the server does not have.
 
 import { expect, type Page, test } from '@playwright/test';
 import {
@@ -41,7 +41,7 @@ async function openShopping(page: Page, items: (typeof milk)[]) {
 }
 
 test.describe('shopping toggle on a deleted item', () => {
-	test('an item deleted elsewhere is gone from the list, not parked under Erledigt', async ({
+	test('an item deleted elsewhere is gone from the list, not parked among the bought items', async ({
 		page,
 	}) => {
 		skipUnlessFixtures();
@@ -58,7 +58,7 @@ test.describe('shopping toggle on a deleted item', () => {
 		await page.getByRole('checkbox', { name: 'Milch erledigen' }).click();
 		await expect.poll(() => patches).toBe(1);
 		await expect(page.getByText('Dieser Einkaufsartikel existiert nicht mehr')).toBeVisible();
-		await expect(page.getByText(/^Erledigt \(/)).toHaveCount(0);
-		await expect(page.getByText('Beleg für 1 Artikel')).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: / gekauft$/ })).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Ausgabe erfassen' })).toHaveCount(0);
 	});
 });

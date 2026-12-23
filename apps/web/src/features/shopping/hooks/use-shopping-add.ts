@@ -43,8 +43,8 @@ interface UseShoppingAddOptions {
 	setAddNotice: (notice: Message | null) => void;
 	/** 409: name of the item that is already open on the list. */
 	onDuplicate: (name: string) => void;
-	/** An item typed into the field was saved (or queued); lets the page show where it landed. */
-	onAdded?: (id: string) => void;
+	/** An item joined the list, and once more with its final id; lets the page show where. */
+	onAdded: (id: string) => void;
 }
 
 /** Input field, draft (including an offline entry being edited) and adding items. */
@@ -68,6 +68,8 @@ export function useShoppingAdd({
 	const [newName, setNewName] = useState('');
 	const [addError, setAddError] = useState<Message | null>(null);
 	const [adding, setAdding] = useState(false);
+	/** Name of the suggestion that was saved last, for screen readers: the row itself says it all. */
+	const [addedSuggestion, setAddedSuggestion] = useState<string | null>(null);
 	const [queueEditId, setQueueEditId] = useState<string | null>(null);
 	const [draftHydrated, setDraftHydrated] = useState(false);
 	const addingRef = useRef(false);
@@ -116,21 +118,19 @@ export function useShoppingAdd({
 		return true;
 	}
 
-	/** Chips pass their text directly; only input from the field clears the field afterwards. */
+	/** Suggestions pass their text directly; only input from the field clears the field afterwards. */
 	async function add(text?: string): Promise<void> {
-		// Drop a double tap on a chip; Enter in the field while an add is running is queued
-		// behind it instead of silently dropped (same text, same idempotency key).
-		if (addingRef.current && text !== undefined) return;
 		const fromInput = text === undefined;
 		const submittedName = text ?? newName;
 		// Double Enter or double tap on the same text: it is already running, and a second attempt
-		// would only hit the duplicate check and show an error for an item that was saved.
+		// would only hit the duplicate check and show an error for an item that was saved. Anything
+		// else waits for its turn instead of being dropped.
 		if (addingRef.current && submittedName === inFlightTextRef.current) return;
 		// Remember the waiting input too: another Enter on the same text would otherwise be sent
 		// a second time after the wait and hit the duplicate check.
 		inFlightTextRef.current = submittedName;
 		while (addingRef.current && inFlightRef.current) await inFlightRef.current;
-		// A chip carries a complete item name ("7 Up"), so only typed input is split into amount and name.
+		// A suggestion carries a complete item name ("7 Up"), so only typed input is split into amount and name.
 		const { name, quantity } = fromInput
 			? parseShoppingInput(submittedName)
 			: { name: submittedName.trim(), quantity: null };
@@ -188,6 +188,7 @@ export function useShoppingAdd({
 		};
 		pending.set(tempItem);
 		commitItems((prev) => [tempItem, ...prev]);
+		onAdded(tempId);
 		const settleTemp = (replacement: ShoppingItem | null): void => {
 			pending.delete(tempId);
 			commitItems((prev) => {
@@ -232,9 +233,8 @@ export function useShoppingAdd({
 					}
 					settleTemp({ ...tempItem, id: queued.id, createdAt: queued.createdAt });
 					saved = true;
-					if (fromInput) onAdded?.(queued.id);
+					onAdded(queued.id);
 					if (fromInput && nameValueRef.current === '') removeDraft(draftKey);
-					setAddNotice({ key: 'shopping.add.savedOffline' });
 					return;
 				}
 				settleTemp(null);
@@ -266,7 +266,8 @@ export function useShoppingAdd({
 				return;
 			}
 			saved = true;
-			if (fromInput && res.data.item) onAdded?.(res.data.item.id);
+			if (res.data.item) onAdded(res.data.item.id);
+			if (!fromInput) setAddedSuggestion(name);
 			if (fromInput && nameValueRef.current === '') removeDraft(draftKey);
 			const warning = res.data.warning;
 			if (warning) {
@@ -278,9 +279,7 @@ export function useShoppingAdd({
 								: 'shopping.add.deliveryUnknown',
 					}),
 				);
-				// Chips: the suggestion disappears, and the new row may lie outside the viewport.
-			} else if (!fromInput)
-				toast.success(render({ key: 'shopping.suggestions.added', values: { name } }));
+			}
 			void load(true, true);
 		} finally {
 			// No placeholder row may stay behind, not even after an exception.
@@ -306,5 +305,5 @@ export function useShoppingAdd({
 	});
 	const submit = useStableCallback((): void => void add());
 
-	return { newName, changeName, submit, adding, addError, add };
+	return { newName, changeName, submit, adding, addError, add, addedSuggestion };
 }

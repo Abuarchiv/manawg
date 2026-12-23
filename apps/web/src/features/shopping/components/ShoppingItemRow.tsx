@@ -1,324 +1,207 @@
 'use client';
 
-import { Check, MoreHorizontal, Pencil, Receipt, RotateCcw, Trash2 } from 'lucide-react';
-import Link from 'next/link';
+import { Check, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { memo, useEffect, useRef, useState } from 'react';
-import { Checkbox } from '@/components/animate-ui/components/base/checkbox';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerClose,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-} from '@/components/ui/drawer';
-import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemMedia,
-	ItemTitle,
-} from '@/components/ui/item';
+import { memo, type ReactNode, useRef, useState } from 'react';
 import { Spinner } from '@/components/ui/spinner';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
-import { ShoppingEditForm } from '@/features/shopping/components/ShoppingEditForm';
+import { ShoppingCheck } from '@/features/shopping/components/ShoppingCheck';
+import { ShoppingItemSheet } from '@/features/shopping/components/ShoppingItemSheet';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import type { EditShoppingItem } from '@/features/shopping/hooks/use-shopping-edit';
-import { expensePrefillHref } from '@/features/shopping/shopping-view';
-import { type Message, useMessage } from '@/shared/i18n/message';
+import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { haptic } from '@/shared/lib/haptics';
 import type { MemberInfo } from '@/shared/lib/member-types';
+import { dropIntoCart } from './fly-photo';
+import { GroceryPhoto } from './GroceryPhoto';
+import styles from './shopping.module.css';
 
-// From this swipe distance to the right, the item counts as checked off (or open again).
-const SWIPE_TOGGLE_PX = 72;
-// The row follows the finger only this far.
-const SWIPE_MAX_PX = 120;
+/** See `.cart` in the styles. */
+const CART_OPEN_MS = 300;
 
-interface ShoppingItemRowProps {
+export interface ShoppingRowProps {
 	item: ShoppingItem;
 	adder: MemberInfo;
 	buyer: MemberInfo | null;
 	pending: boolean;
-	queued?: boolean;
+	/** A tick waits in the offline queue, so the row cannot be ticked again before. */
+	queued: boolean;
+	/** The server does not know the item, or its last change, yet. */
+	unsent: boolean;
 	onToggle: (item: ShoppingItem) => void;
 	onRemove: (id: string, itemName: string) => void;
 	onEdit: EditShoppingItem;
-	removeError?: Message | null;
+	removeError: Message | null;
 	highlighted: boolean;
 	shareCode: string;
 	canRemove: boolean;
 }
 
-export const ShoppingItemRow = memo(function ShoppingItemRow({
-	item,
-	adder,
-	buyer,
+/** Second line of a row: what the row waits for, otherwise the amount. */
+export function RowDetail({
 	pending,
-	queued = false,
-	onToggle,
-	onRemove,
-	onEdit,
-	removeError = null,
-	highlighted,
-	shareCode,
-	canRemove,
-}: ShoppingItemRowProps) {
+	unsent,
+	children,
+}: Pick<ShoppingRowProps, 'pending' | 'unsent'> & { children?: ReactNode }) {
 	const t = useTranslations('shopping.row');
-	const render = useMessage();
-	const isBought = item.boughtAt !== null;
-	const deleteConfirm = useConfirmDelete();
-	const isDeleteArmed = deleteConfirm.confirmId === item.id;
-	const { identity } = useWg();
-	// The own person is addressed as "you", not by their own name.
-	const boughtBySelf = item.boughtByMemberId === identity.memberId;
-	const buyerKnown = Boolean(item.boughtByMemberId) && (boughtBySelf || Boolean(buyer?.name));
-	const boughtByText = t('boughtBy', {
-		who: boughtBySelf ? 'self' : 'other',
-		name: buyer?.name ?? '',
-	});
-	const addedBy = {
-		who: item.addedByMemberId === identity.memberId ? 'self' : 'other',
-		name: adder.name,
-	};
-	const swipeStartX = useRef<number | null>(null);
-	const confirmAlertRef = useRef<HTMLDivElement>(null);
-	const editButtonRef = useRef<HTMLButtonElement>(null);
-	const wasEditingRef = useRef(false);
-	const [swipeX, setSwipeX] = useState(0);
-	const [drawerOpen, setDrawerOpen] = useState(false);
-	const [editing, setEditing] = useState(false);
-
-	// With large text the notice pushes the area over the close bar: bring it into view.
-	useEffect(() => {
-		if (isDeleteArmed) confirmAlertRef.current?.scrollIntoView({ block: 'nearest' });
-	}, [isDeleteArmed]);
-
-	// The form replaces the button: give focus back when it closes (no-op once the drawer is gone).
-	useEffect(() => {
-		if (!editing && wasEditingRef.current) editButtonRef.current?.focus();
-		wasEditingRef.current = editing;
-	}, [editing]);
-
-	function endSwipe(): void {
-		if (swipeStartX.current !== null && swipeX >= SWIPE_TOGGLE_PX && !pending && !queued) {
-			onToggle(item);
-		}
-		swipeStartX.current = null;
-		setSwipeX(0);
+	if (pending) {
+		return (
+			<output aria-live="polite" className="inline-flex items-center gap-1.5">
+				<Spinner aria-hidden className="size-3" />
+				{t('saving')}
+			</output>
+		);
 	}
+	return unsent ? <output aria-live="polite">{t('sentLater')}</output> : children;
+}
 
-	function handleDelete(): void {
-		if (!deleteConfirm.request(item.id)) return;
-		deleteConfirm.cancel();
-		onRemove(item.id, item.name);
+/**
+ * An item on the open list. The right third ticks it off (made for one thumb), a swipe to the right
+ * does the same, a tap on photo or name opens its sheet. A ticked row stays until it is `leaving`,
+ * then folds away and calls `onSettled`.
+ */
+export const ShoppingItemRow = memo(function ShoppingItemRow({
+	leaving,
+	onSettled,
+	...row
+}: ShoppingRowProps & {
+	/** Ticked off and about to go. */
+	leaving: boolean;
+	onSettled: (id: string) => void;
+}) {
+	const { item, adder, pending, queued, unsent, highlighted, onToggle } = row;
+	const t = useTranslations('shopping.row');
+	const { identity, members } = useWg();
+	const ticked = item.boughtAt !== null;
+	const blocked = pending || queued;
+	const swipeable = !ticked && !blocked;
+	const rowRef = useRef<HTMLLIElement>(null);
+	const photoRef = useRef<HTMLSpanElement>(null);
+	const [sheetOpen, setSheetOpen] = useState(false);
+	const [swiped, setSwiped] = useState(false);
+
+	function toggle(bySwipe = false): void {
+		setSwiped(bySwipe);
+		if (!ticked) {
+			haptic('light');
+			dropIntoCart(photoRef.current?.querySelector('img, [data-no-photo]'));
+			// The first tick opens the cart, which may then cover the row that was just ticked.
+			window.setTimeout(
+				() => rowRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+				CART_OPEN_MS,
+			);
+		}
+		onToggle(item);
 	}
 
 	return (
-		<li className={cn('relative', swipeX > 0 && 'overflow-hidden')}>
-			{/* overflow-hidden only during an active swipe: otherwise it clips the checkbox's
-			    invisible tap area (after:-inset-2.5) at the left edge, because the item has
-			    px-0 here and the checkbox sits flush. */}
-			<div
-				aria-hidden
-				className={cn(
-					'absolute inset-0 flex items-center gap-2 bg-muted px-4 text-sm font-medium',
-					swipeX === 0 && 'invisible',
-				)}
-			>
-				{isBought ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
-				{isBought ? t('swipeReopen') : t('swipeBought')}
-			</div>
-			<Item
-				data-shopping-row
-				id={`shopping-${item.id}`}
-				className={cn(
-					'relative touch-pan-y scroll-mt-24 rounded-none bg-background py-1 pr-1.5 pl-3',
-					swipeX === 0 && 'transition-transform',
-					highlighted && 'ring-2 ring-inset ring-ring',
-				)}
-				style={swipeX > 0 ? { transform: `translateX(${swipeX}px)` } : undefined}
-				aria-busy={pending}
-				onPointerDown={(event) => {
-					// The mouse stays on click; swiping is a touch gesture.
-					if (event.pointerType !== 'mouse' && !pending && !queued) {
-						swipeStartX.current = event.clientX;
-						// Without capture, pointermove/-up would be redirected to a neighboring element
-						// on a fast swipe and the row would stay visually stuck.
-						event.currentTarget.setPointerCapture(event.pointerId);
-					}
-				}}
-				onPointerMove={(event) => {
-					if (swipeStartX.current === null) return;
-					setSwipeX(Math.min(Math.max(0, event.clientX - swipeStartX.current), SWIPE_MAX_PX));
-				}}
-				onPointerUp={endSwipe}
-				onPointerCancel={() => {
-					swipeStartX.current = null;
-					setSwipeX(0);
-				}}
-			>
-				<ItemMedia className="size-auto self-center">
-					<Checkbox
-						checked={isBought}
-						onCheckedChange={() => onToggle(item)}
-						disabled={pending || queued}
-						size="lg"
-						className="relative size-6 rounded-md border-foreground/50 after:absolute after:-inset-2.5 [&_svg]:size-3.5"
-						aria-label={
-							isBought
-								? t('checkReopenAria', { name: item.name })
-								: t('checkCompleteAria', { name: item.name })
-						}
-					/>
-				</ItemMedia>
-				{/* basis-0 + min-w instead of basis-32: with large text check mark, text and ⋯ stay in one row;
-				    the ⋯ only drops below when a word would otherwise break mid-word. */}
-				<ItemContent className="min-w-[10ch] basis-0 gap-0.5">
-					<ItemTitle
-						className={cn(
-							'block line-clamp-none [overflow-wrap:break-word]',
-							isBought && 'text-muted-foreground line-through',
-						)}
-					>
-						{item.name}
-					</ItemTitle>
-					<ItemDescription className="line-clamp-1">
-						{pending ? (
-							<output aria-live="polite" className="flex items-center gap-1">
-								<Spinner aria-hidden className="size-3" />
-								{t('saving')}
-							</output>
-						) : queued ? (
-							<output aria-live="polite">{t('waitingToSync')}</output>
-						) : (
-							[
-								item.quantity,
-								isBought ? (buyerKnown ? boughtByText : t('bought')) : t('addedByShort', addedBy),
-							]
-								.filter(Boolean)
-								.join(' · ')
-						)}
-					</ItemDescription>
-				</ItemContent>
-				<ItemActions className="ml-auto">
-					<Drawer
-						open={drawerOpen}
-						onOpenChange={(open) => {
-							setDrawerOpen(open);
-							setEditing(false);
-							deleteConfirm.cancel();
-						}}
-					>
-						<DrawerTrigger
-							render={
-								<Button
-									variant="ghost"
-									size="icon"
-									aria-label={t('actionsAria', { name: item.name })}
-								/>
+		<li
+			ref={rowRef}
+			className={cn(ticked && (leaving || swiped) && styles.leave, swiped && styles.swiped)}
+			onAnimationEnd={(event) => {
+				if (event.target !== event.currentTarget) return;
+				// Keyboard users go on with the next item instead of starting at the top of the page.
+				if (event.currentTarget.contains(document.activeElement)) {
+					const next =
+						event.currentTarget.nextElementSibling ?? event.currentTarget.previousElementSibling;
+					next?.querySelector<HTMLElement>('[role="checkbox"]')?.focus({ preventScroll: true });
+				}
+				onSettled(item.id);
+			}}
+		>
+			<SwipeRow
+				right={
+					swipeable
+						? {
+								icon: Check,
+								label: t('swipeBought'),
+								leaves: true,
+								onCommit: () => toggle(true),
 							}
+						: undefined
+				}
+				left={
+					swipeable
+						? { icon: Pencil, label: t('swipeEdit'), onCommit: () => setSheetOpen(true) }
+						: undefined
+				}
+			>
+				<div
+					data-shopping-row
+					id={`shopping-${item.id}`}
+					className={cn(
+						'relative flex min-w-0 scroll-mt-24 flex-wrap items-center justify-end gap-x-3 px-[20px] transition-colors duration-200',
+						highlighted && 'bg-lemon',
+					)}
+					aria-busy={pending}
+				>
+					<ShoppingItemSheet
+						{...row}
+						open={sheetOpen}
+						onOpenChange={setSheetOpen}
+						onToggle={() => toggle()}
+						trigger={
+							// The minimum width keeps ten letters of the name on one line: with large text the check
+							// moves below instead of breaking a word.
+							<button
+								type="button"
+								className="flex min-h-16 min-w-[calc(64px+10ch)] flex-1 items-center gap-3 rounded-2xl text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+							/>
+						}
+					>
+						<span
+							ref={photoRef}
+							className={cn(
+								'flex w-[52px] shrink-0 items-center justify-center transition-opacity duration-200',
+								ticked && 'opacity-20',
+							)}
 						>
-							<MoreHorizontal aria-hidden />
-						</DrawerTrigger>
-						<DrawerContent className="mx-auto w-full max-w-md">
-							<DrawerHeader>
-								<DrawerTitle className="break-words">{item.name}</DrawerTitle>
-								<DrawerDescription>
-									{[
-										item.quantity,
-										t('addedBy', addedBy),
-										isBought ? (buyerKnown ? boughtByText : t('boughtUnknown')) : null,
-									]
-										.filter(Boolean)
-										.join(' · ')}
-								</DrawerDescription>
-							</DrawerHeader>
-							<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
-								{editing ? (
-									<ShoppingEditForm
-										item={item}
-										onSave={async (base, fields) => {
-											const message = await onEdit(base, fields);
-											// Saved: back to the list, like the other modules.
-											if (message === null) setDrawerOpen(false);
-											return message;
-										}}
-										onDone={() => setEditing(false)}
-									/>
-								) : (
-									<Button
-										ref={editButtonRef}
-										type="button"
-										variant="outline"
-										onClick={() => setEditing(true)}
-									>
-										<Pencil data-icon="inline-start" aria-hidden />
-										{t('edit')}
-									</Button>
+							<GroceryPhoto name={item.name} box={54} />
+						</span>
+						<span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2">
+							<span
+								data-slot="item-title"
+								className={cn(
+									'font-semibold hyphens-auto [overflow-wrap:break-word]',
+									ticked && 'text-muted-foreground line-through',
 								)}
-								{isBought && (
-									<>
-										<Button
-											nativeButton={false}
-											render={
-												<Link
-													href={expensePrefillHref(shareCode, {
-														desc: item.name,
-														categoryHint: 'groceries',
-														source: 'shopping',
-														...(item.boughtByMemberId ? { paidBy: item.boughtByMemberId } : {}),
-													})}
-												/>
-											}
-										>
-											<Receipt data-icon="inline-start" aria-hidden />
-											{t('addAsExpense')}
-										</Button>
-										<p className="text-sm text-muted-foreground">{t('expenseHint')}</p>
-									</>
-								)}
-								{canRemove && isDeleteArmed && (
-									<Alert ref={confirmAlertRef}>
-										<AlertDescription>{t('removeConfirm', { name: item.name })}</AlertDescription>
-									</Alert>
-								)}
-								{removeError && (
-									<Alert variant="destructive">
-										<AlertDescription>{render(removeError)}</AlertDescription>
-									</Alert>
-								)}
-							</div>
-							<DrawerFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
-								{canRemove && (
-									<Button
-										type="button"
-										variant="destructive"
-										onClick={handleDelete}
-										disabled={pending}
-										aria-label={
-											isDeleteArmed
-												? t('removeFinalAria', { name: item.name })
-												: t('removeAria', { name: item.name })
-										}
-									>
-										<Trash2 data-icon="inline-start" aria-hidden />
-										{isDeleteArmed ? t('removeFinal') : t('remove')}
-									</Button>
-								)}
-								{!canRemove && <p className="text-sm text-muted-foreground">{t('cannotRemove')}</p>}
-								<DrawerClose render={<Button variant="outline" />}>{t('close')}</DrawerClose>
-							</DrawerFooter>
-						</DrawerContent>
-					</Drawer>
-				</ItemActions>
-			</Item>
+							>
+								{item.name}
+							</span>
+							<span className="text-sm text-muted-foreground empty:hidden">
+								<RowDetail pending={pending} unsent={unsent}>
+									{item.quantity}
+								</RowDetail>
+							</span>
+						</span>
+					</ShoppingItemSheet>
+					<span
+						data-slot="item-actions"
+						className="flex shrink-0 items-center gap-6 py-2 max-[350px]:gap-4"
+					>
+						{members.length > 1 && (
+							<>
+								<MemberAvatar name={adder.name} size={28} />
+								<span className="sr-only">
+									{t('addedBy', {
+										who: item.addedByMemberId === identity.memberId ? 'self' : 'other',
+										name: adder.name,
+									})}
+								</span>
+							</>
+						)}
+						<ShoppingCheck
+							item={item}
+							disabled={blocked}
+							onToggle={() => toggle()}
+							className="size-[28px] after:-inset-y-[18px] after:-right-5 after:-left-14"
+						/>
+					</span>
+				</div>
+			</SwipeRow>
 		</li>
 	);
 });

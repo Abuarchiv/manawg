@@ -8,13 +8,10 @@ import {
 } from './support/helpers';
 
 test.describe('shopping checkbox hitarea', () => {
-	// Regression for a <44px touch target: ShoppingItemRow's checkbox grows its hit
-	// area with an invisible `after:-inset-2.5` pseudo-element, but the swipe-to-toggle
-	// row wraps everything in an <li> with `overflow-hidden`. Since the checkbox sits
-	// flush against the row's left edge (Item uses px-0), overflow-hidden would clip any
-	// leftward hit-area extension to an effective ~34px target, so `overflow-hidden` only
-	// applies while a swipe is in progress.
-	test('shopping item checkbox keeps its full hit area when not swiping', async ({ page }) => {
+	// The check is 28px wide and made for one thumb: an invisible pseudo-element extends it across
+	// the right part of the row. SwipeRow clips at the row, so the area may not depend on space
+	// outside of it, and nothing next to the check (avatar, name) may cover it.
+	test('shopping item checkbox takes taps across the right part of its row', async ({ page }) => {
 		skipUnlessFixtures();
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, async (route) => {
 			if (route.request().method() !== 'GET') {
@@ -51,32 +48,32 @@ test.describe('shopping checkbox hitarea', () => {
 		await expect(indicator).toHaveAttribute('aria-hidden', 'true');
 		await expect(indicator.locator('title')).toHaveCount(0);
 
-		const li = page.locator('li:has(> :has([aria-label="Milch erledigen"]))').first();
-		const overflow = await li.evaluate((el) => getComputedStyle(el).overflow);
-		expect(overflow).not.toBe('hidden');
-
-		// A point 5px to the left of the checkbox's own box sits inside the invisible
-		// after:-inset-2.5 hit area (10px). It must still resolve to the checkbox, not
-		// get clipped by an ancestor.
 		const box = await checkbox.boundingBox();
 		if (!box) throw new Error('checkbox has no bounding box');
-		const hitTarget = await page.evaluate(
-			({ x, y }) => {
-				const el = document.elementFromPoint(x, y);
-				return el?.closest('[data-slot="checkbox"]') !== null;
-			},
-			{ x: Math.max(0, box.x - 5), y: box.y + box.height / 2 },
+		const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+		const points = [
+			{ x: box.x - 40, y: middle.y },
+			{ x: box.x + box.width + 12, y: middle.y },
+			{ x: middle.x, y: box.y - 12 },
+			{ x: middle.x, y: box.y + box.height + 12 },
+		];
+		const hits = await page.evaluate(
+			(targets) =>
+				targets.map(({ x, y }) => {
+					const el = document.elementFromPoint(x, y);
+					return Boolean(el?.closest('[data-slot="checkbox"]'));
+				}),
+			points,
 		);
-		expect(hitTarget).toBe(true);
+		expect(hits).toEqual([true, true, true, true]);
 	});
 });
 
 test.describe('shopping swipe pointer capture', () => {
-	// ShoppingItemRow drives its swipe-to-toggle gesture with raw pointer events. Unlike touch
-	// events, pointer events retarget to whatever element sits under the finger, so a fast or
-	// diagonal swipe that drifts off the row would never fire onPointerUp (which resets swipeX
-	// and completes the toggle) and leave the row stuck mid-swipe. setPointerCapture on
-	// pointerdown keeps move/up on the row for the whole gesture, like touch events.
+	// The row drives its swipe with raw pointer events. Unlike touch events, pointer events retarget
+	// to whatever element sits under the finger, so a fast or diagonal swipe that drifts off the row
+	// would never end there and leave the row stuck mid-swipe. setPointerCapture at the start of a
+	// sideways move keeps move/up on the row for the whole gesture, like touch events.
 	test('shopping row captures the pointer when a touch swipe starts', async ({ page }) => {
 		skipUnlessFixtures();
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, async (route) => {
@@ -109,27 +106,32 @@ test.describe('shopping swipe pointer capture', () => {
 		const row = page.locator('[data-shopping-row]').first();
 		await expect(row).toBeVisible();
 
-		const capturedPointerId = await row.evaluate((el) => {
+		const captured = await row.evaluate((el) => {
 			let seen: number | null = null;
-			const original = el.setPointerCapture.bind(el);
-			el.setPointerCapture = (pointerId: number) => {
-				seen = pointerId;
-				return original(pointerId);
+			// A made-up pointer cannot be captured for real, so only the request counts.
+			Element.prototype.setPointerCapture = function (pointerId: number) {
+				if (this.contains(el)) seen = pointerId;
 			};
 			const box = el.getBoundingClientRect();
-			el.dispatchEvent(
-				new PointerEvent('pointerdown', {
-					bubbles: true,
-					pointerId: 7,
-					pointerType: 'touch',
-					clientX: box.x + 10,
-					clientY: box.y + box.height / 2,
-				}),
-			);
-			return seen;
+			const touch = (type: string, clientX: number) =>
+				el.dispatchEvent(
+					new PointerEvent(type, {
+						bubbles: true,
+						isPrimary: true,
+						pointerId: 7,
+						pointerType: 'touch',
+						clientX,
+						clientY: box.y + box.height / 2,
+					}),
+				);
+			touch('pointerdown', box.x + 60);
+			const before = seen;
+			touch('pointermove', box.x + 90);
+			return { before, after: seen };
 		});
 
-		expect(capturedPointerId).toBe(7);
+		// Capturing on pointerdown already would swallow the taps on the check and the name.
+		expect(captured).toEqual({ before: null, after: 7 });
 	});
 });
 
@@ -174,7 +176,6 @@ test.describe('household list UI', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/shopping`);
 		await dismissOnboarding(page);
 		await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
-		await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
 		const form = page.getByRole('dialog').locator('form');
 		await form.getByLabel('Name', { exact: true }).fill('Hafermilch');
 		const save = form.getByRole('button', { name: 'Speichern', exact: true });
@@ -224,7 +225,6 @@ test.describe('household list UI', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/shopping`);
 		await dismissOnboarding(page);
 		await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
-		await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
 		const form = page.getByRole('dialog').locator('form');
 		const name = form.getByLabel('Name', { exact: true });
 		const quantity = form.getByLabel('Menge (optional)', { exact: true });
@@ -328,8 +328,12 @@ test.describe('household list UI', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/supplies`);
 		await dismissOnboarding(page);
-		const row = page.locator('[data-slot="item"]', { hasText: 'Spülmittel' });
-		await row.getByRole('button', { name: 'Spülmittel um eins erhöhen' }).click();
-		await expect(row).toContainText('6 Stück', { timeout: 600 });
+		const place = page.locator('[data-inventory-item]', { hasText: 'Spülmittel' });
+		await place.click();
+		await page.getByRole('button', { name: 'Spülmittel um eins erhöhen' }).click();
+		// The row behind the sheet shows the stored quantity, not the optimistic one of the sheet.
+		await expect(page.locator('li').filter({ has: place })).toContainText('6 Stück', {
+			timeout: 600,
+		});
 	});
 });

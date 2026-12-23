@@ -1,44 +1,40 @@
 'use client';
-import { ListChecks } from 'lucide-react';
+
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from '@/components/ui/empty';
+import { useMemo, useRef, useState } from 'react';
+import { Empty } from '@/components/ui/empty';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
+import { StageSheet } from '@/components/wg/Stage';
 import { SubNav } from '@/components/wg/SubNav';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { InventoryRestockPrompt } from '@/features/inventory/components/InventoryRestockPrompt';
 import type { InventoryItemDto } from '@/features/inventory/inventory';
+import { EarlierPurchases } from '@/features/shopping/components/CartTray';
 import { ClearBoughtDialog } from '@/features/shopping/components/ClearBoughtDialog';
 import { QUICK_SHOPPING_ITEMS } from '@/features/shopping/components/constants';
-import { ListSkeleton, SuggestionsSkeleton } from '@/features/shopping/components/ListSkeleton';
-import { ShoppingAddBar } from '@/features/shopping/components/ShoppingAddBar';
+import { ListSkeleton, StageSkeleton } from '@/features/shopping/components/ListSkeleton';
+import { ShoppingDock } from '@/features/shopping/components/ShoppingDock';
 import { ShoppingList } from '@/features/shopping/components/ShoppingList';
-import { ShoppingReceiptPrompt } from '@/features/shopping/components/ShoppingReceiptPrompt';
-import { ShoppingSuggestions } from '@/features/shopping/components/ShoppingSuggestions';
+import { ShoppingStage } from '@/features/shopping/components/ShoppingStage';
+import { ShelfSkeleton, SuggestionShelf } from '@/features/shopping/components/SuggestionShelf';
+import { useFreshPurchases } from '@/features/shopping/components/use-fresh-purchases';
+import { useTickedRows } from '@/features/shopping/components/use-ticked-rows';
 import { useShoppingPage } from '@/features/shopping/hooks/use-shopping-page';
 import { hasSavedItem, splitShoppingItems } from '@/features/shopping/shopping-view';
-import { buildSuggestionGroups } from './shopping-suggestions';
+import { buildShelf } from './shopping-suggestions';
 
 const NO_INVENTORY: InventoryItemDto[] = [];
+const NO_NAMES: string[] = [];
 /** Only the buyer's own purchases of the last hours trigger the restock prompt. */
 const RESTOCK_WINDOW_MS = MS_PER_DAY / 2;
 
 export default function ShoppingPage() {
 	const t = useTranslations('shopping.page');
-	const tQuick = useTranslations('shopping.suggestions.quick');
-	const tCommon = useTranslations('common');
+	const tSuggestions = useTranslations('shopping.suggestions');
 	const tSolo = useTranslations('home.soloInvite');
 	const { wg, members, identity, isAdmin } = useWg();
 	const searchParams = useSearchParams();
@@ -66,12 +62,26 @@ export default function ShoppingPage() {
 	// Derived directly instead of mirrored via an effect: otherwise one frame
 	// renders with an empty pantry and the suggestions jump.
 	const inventory = cachedInventory?.items ?? NO_INVENTORY;
-	const { open, done, openItems, doneItems } = splitShoppingItems(items);
+	const { open, done, openItems, doneItems } = useMemo(() => splitShoppingItems(items), [items]);
+	const rows = useTickedRows(openItems, doneItems, shopping.toggleBought);
+	const purchases = useFreshPurchases({
+		doneItems,
+		memberId: identity.memberId,
+		shareCode: wg.shareCode,
+	});
+	const cart = {
+		...purchases,
+		// The buttons disappear together with the cart.
+		dismiss: () => {
+			purchases.dismiss();
+			keepFocus(true);
+		},
+	};
+	/** The cart stands at the input while shopping; later the same offer is a quiet row. */
+	const shoppingNow = cart.items.some((item) => rows.thisVisit.has(item.id));
 	const actionError =
 		shopping.toggleError ?? (shopping.removeErrorId ? null : shopping.removeError);
 
-	// Suggestions and list appear together once list and pantry are loaded: otherwise
-	// the groups swap after loading and push the list down (layout shift).
 	// Without a list (load error) the open items are unknown, so nothing is offered for adding.
 	const listUnknown = Boolean(loadError) && items.length === 0;
 	// Only the first load without an error holds the suggestions back; a slow or failing pantry
@@ -79,129 +89,124 @@ export default function ShoppingPage() {
 	const inventoryPending = inventoryLoading && !inventoryError && cachedInventory === undefined;
 	const suggestionsPending = initialLoading || inventoryPending || listUnknown;
 	const now = Date.now();
-	const suggestionGroups = suggestionsPending
-		? []
-		: buildSuggestionGroups({
+	const shelf = suggestionsPending
+		? null
+		: buildShelf({
 				items,
 				inventory,
-				staples: QUICK_SHOPPING_ITEMS.map((key) => tQuick(key)),
+				staples: QUICK_SHOPPING_ITEMS.map((key) => tSuggestions(`quick.${key}`)),
 				now,
 			});
+	const loading = initialLoading && items.length === 0;
+	const empty = !loading && !listUnknown && items.length === 0;
 
 	return (
-		<div data-household-content className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3">
-			<SubNav liveCount={!initialLoading && !loadError ? open.length : undefined} />
-			{/* The active tab already names the page; title and count stay for screen readers. */}
-			<header className="sr-only">
-				<h1 ref={headingRef} tabIndex={-1}>
-					{t('title')}
-				</h1>
-				<p aria-live="polite" aria-atomic="true">
-					{initialLoading && items.length === 0
-						? tCommon('loading')
-						: t('openCount', { count: open.length })}
-				</p>
-			</header>
-
-			{inventoryPending && !initialLoading && !listUnknown && <SuggestionsSkeleton />}
-			{suggestionGroups.length > 0 && (
-				<ShoppingSuggestions
-					groups={suggestionGroups}
-					disabled={add.adding}
-					onAdd={(name) => void add.add(name)}
-				/>
-			)}
-
-			{shopping.queuedCount > 0 && (
-				<Alert>
-					<AlertDescription>{t('queued', { count: shopping.queuedCount })}</AlertDescription>
-				</Alert>
-			)}
-			{loadError && (
-				<LoadErrorBanner
-					message={loadError}
-					onRetry={() => void shopping.load(false)}
-					busy={initialLoading}
-					retryLabel={t('reload')}
-				/>
-			)}
-			{initialLoading && items.length === 0 ? (
-				<ListSkeleton withSuggestions />
-			) : listUnknown ? null : items.length === 0 ? (
-				<Empty>
-					<EmptyHeader>
-						<EmptyMedia variant="icon">
-							<ListChecks aria-hidden />
-						</EmptyMedia>
-						<EmptyTitle>{t('emptyTitle')}</EmptyTitle>
-						<EmptyDescription>
-							{suggestionGroups.length > 0 ? t('emptyWithSuggestions') : t('empty')}
-						</EmptyDescription>
-					</EmptyHeader>
-					<EmptyContent>
-						<SoloInviteRow centered />
-					</EmptyContent>
-				</Empty>
+		<div data-household-content className="mx-auto flex w-full max-w-4xl flex-col">
+			{/* The header already names the page; the title stays for screen readers. */}
+			<h1 ref={headingRef} tabIndex={-1} className="sr-only">
+				{t('title')}
+			</h1>
+			{loading ? (
+				<StageSkeleton />
 			) : (
-				<ShoppingList
-					openItems={openItems}
-					doneItems={doneItems}
-					members={members}
-					memberId={identity.memberId}
-					shareCode={wg.shareCode}
-					highlightedId={shopping.flashId ?? highlightedId}
-					doneOpen={shopping.doneOpen}
-					onDoneOpenChange={shopping.setDoneOpen}
-					isPending={shopping.isPending}
-					onToggle={shopping.toggleBought}
-					onRemove={(id, name) => shopping.remove(id, name).then(keepFocus)}
-					onEdit={shopping.edit}
-					removeError={shopping.removeError}
-					removeErrorId={shopping.removeErrorId}
-					isAdmin={isAdmin}
-					clearingBought={shopping.clearingBought}
-					onClearRequest={() => setClearConfirmOpen(true)}
-					queuedCount={shopping.queuedCount}
+				<ShoppingStage
+					openCount={open.length}
+					rows={rows.openRows}
+					purchases={cart.items}
+					hasItems={items.length > 0}
+					failed={listUnknown}
 				/>
 			)}
-			{/* Once an item is saved, flatmates have a reason to join: offer it below the list. */}
-			{!initialLoading && hasSavedItem(items) && (
-				<SoloInviteRow
-					text={tSolo('shopping')}
-					dismissKey="shopping"
-					onDismiss={() => keepFocus(true)}
+			<StageSheet className="gap-4 pt-3.5">
+				{/* The number stands on the stage; the tab only says it to screen readers. */}
+				<SubNav
+					liveCount={!initialLoading && !loadError ? open.length : undefined}
+					className="[&_[aria-current]>[aria-hidden]]:hidden"
 				/>
-			)}
-			<ShoppingReceiptPrompt
-				doneItems={doneItems}
-				memberId={identity.memberId}
-				shareCode={wg.shareCode}
-			/>
-			<InventoryRestockPrompt
-				items={inventory}
-				purchases={done
-					.filter(
-						(item) =>
-							item.boughtByMemberId === identity.memberId &&
-							item.boughtAt !== null &&
-							now - Date.parse(item.boughtAt) < RESTOCK_WINDOW_MS,
-					)
-					.flatMap((item) =>
-						item.boughtAt ? [{ id: item.id, name: item.name, boughtAt: item.boughtAt }] : [],
-					)}
-				shareCode={wg.shareCode}
-				memberId={identity.memberId}
-				onRestocked={refreshInventory}
-			/>
-			<ShoppingAddBar
+				{loadError && (
+					<LoadErrorBanner
+						message={loadError}
+						onRetry={() => void shopping.load(false)}
+						busy={initialLoading}
+						retryLabel={t('reload')}
+					/>
+				)}
+				{loading && <ListSkeleton />}
+				{!loading && !listUnknown && (
+					<>
+						{shelf ? <SuggestionShelf {...shelf} onAdd={add.add} /> : <ShelfSkeleton />}
+						<output className="sr-only">
+							{add.addedSuggestion && tSuggestions('added', { name: add.addedSuggestion })}
+						</output>
+					</>
+				)}
+				{empty && (
+					<Empty className="p-0 pt-6 pb-6">
+						<SoloInviteRow centered />
+					</Empty>
+				)}
+				{items.length > 0 && (
+					<ShoppingList
+						openItems={rows.openRows}
+						doneItems={rows.doneRows}
+						members={members}
+						memberId={identity.memberId}
+						shareCode={wg.shareCode}
+						highlightedId={shopping.flashId ?? highlightedId}
+						doneOpen={shopping.doneOpen}
+						onDoneOpenChange={shopping.setDoneOpen}
+						isPending={shopping.isPending}
+						onToggle={rows.toggle}
+						leaving={rows.leaving}
+						onSettled={rows.settle}
+						onRemove={(id, name) => shopping.remove(id, name).then(keepFocus)}
+						onEdit={shopping.edit}
+						removeError={shopping.removeError}
+						removeErrorId={shopping.removeErrorId}
+						isAdmin={isAdmin}
+						clearingBought={shopping.clearingBought}
+						onClearRequest={() => setClearConfirmOpen(true)}
+						queuedCount={shopping.queuedCount}
+					>
+						{!shoppingNow && cart.items.length > 0 && <EarlierPurchases purchases={cart} />}
+						{/* Once an item is saved, flatmates have a reason to join. */}
+						{hasSavedItem(items) && (
+							<SoloInviteRow
+								text={tSolo('shopping')}
+								dismissKey="shopping"
+								onDismiss={() => keepFocus(true)}
+							/>
+						)}
+					</ShoppingList>
+				)}
+				{/* One question at a time: the next purchase follows once this one is answered. */}
+				<div className="empty:hidden [&>[role=status]>div+div]:hidden">
+					<InventoryRestockPrompt
+						items={inventory}
+						purchases={done.flatMap(({ id, name, boughtAt, boughtByMemberId }) =>
+							boughtAt !== null &&
+							boughtByMemberId === identity.memberId &&
+							now - Date.parse(boughtAt) < RESTOCK_WINDOW_MS
+								? [{ id, name, boughtAt }]
+								: [],
+						)}
+						shareCode={wg.shareCode}
+						memberId={identity.memberId}
+						onRestocked={refreshInventory}
+					/>
+				</div>
+			</StageSheet>
+			<ShoppingDock
+				cart={shoppingNow ? cart : null}
+				suggestions={shelf?.names ?? NO_NAMES}
+				onSuggestion={(name) => void add.add(name)}
 				value={add.newName}
 				onChange={add.changeName}
 				onSubmit={add.submit}
 				adding={add.adding}
 				addError={add.addError}
-				addNotice={shopping.addNotice}
 				actionError={actionError}
-				toggleNotice={shopping.toggleNotice}
+				notice={shopping.addNotice}
 			/>
 			{isAdmin && (
 				<ClearBoughtDialog

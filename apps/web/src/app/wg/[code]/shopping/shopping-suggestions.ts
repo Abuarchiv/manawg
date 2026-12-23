@@ -4,67 +4,71 @@ import {
 	isBelowThreshold,
 	normalizeForMatch,
 } from '@/features/inventory/inventory';
+import type { Shelf } from '@/features/shopping/components/SuggestionShelf';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
-import type { Message } from '@/shared/i18n/message';
 
 /** Items bought within this window are not suggested again. */
 const RECENTLY_BOUGHT_MS = MS_PER_DAY;
-const MAX_SUGGESTIONS_PER_GROUP = 4;
-
-export interface SuggestionGroup {
-	label: Message;
-	names: string[];
-}
+/** The shelf shows this many at a time; the others move up, or are found by typing. */
+const FULL_SHELF = 4;
+const MAX_SUGGESTIONS = 12;
 
 /**
- * Chips offered above the list: nearly empty pantry items, then the most consumed ones, or a
- * few `staples` while the list is empty. Nothing already open or just bought is offered, and a
- * name appears in at most one group.
+ * Things to put on the list with one tap: nearly empty pantry items first, then the most consumed
+ * ones, then what was bought before. `staples` fill the shelf when these are too few. Nothing already
+ * open or just bought is offered, and each name appears once.
  */
-export function buildSuggestionGroups({
+export function buildShelf({
 	items,
 	inventory,
 	staples,
 	now,
 }: {
-	items: ShoppingItem[];
-	inventory: InventoryItemDto[];
+	items: readonly ShoppingItem[];
+	inventory: readonly InventoryItemDto[];
 	staples: readonly string[];
 	now: number;
-}): SuggestionGroup[] {
+}): Shelf {
 	const taken = new Set<string>();
 	for (const item of items) {
 		const recent = item.boughtAt !== null && Date.parse(item.boughtAt) > now - RECENTLY_BOUGHT_MS;
 		if (item.boughtAt === null || recent) taken.add(normalizeForMatch(item.name));
 	}
-	const lowStock = inventory
-		.filter((item) => isBelowThreshold(item) && !taken.has(normalizeForMatch(item.name)))
-		.map((item) => item.name);
-	for (const name of lowStock) taken.add(normalizeForMatch(name));
-	const frequent: string[] = [];
-	const byConsumption = inventory
-		.filter((item) => item.decrementCount30d > 0)
-		.sort((a, b) => b.decrementCount30d - a.decrementCount30d);
-	for (const { name } of byConsumption) {
-		const key = normalizeForMatch(name);
-		if (taken.has(key)) continue;
-		taken.add(key);
-		frequent.push(name);
-	}
-	const second: SuggestionGroup =
-		frequent.length > 0
-			? {
-					label: { key: 'shopping.suggestions.frequent' },
-					names: frequent.slice(0, MAX_SUGGESTIONS_PER_GROUP),
-				}
-			: {
-					label: { key: 'shopping.suggestions.staples' },
-					names:
-						items.length === 0 ? staples.filter((name) => !taken.has(normalizeForMatch(name))) : [],
-				};
-	const first: SuggestionGroup = {
-		label: { key: 'shopping.suggestions.lowStock' },
-		names: lowStock.slice(0, MAX_SUGGESTIONS_PER_GROUP),
+	/** Drops what is already offered or on the list. */
+	const fresh = (names: readonly string[]) =>
+		names.filter((name) => {
+			const key = normalizeForMatch(name);
+			return !taken.has(key) && taken.add(key);
+		});
+	const low = fresh(inventory.filter(isBelowThreshold).map((item) => item.name));
+	const frequent = fresh(
+		inventory
+			.filter((item) => item.decrementCount30d > 0)
+			.sort((a, b) => b.decrementCount30d - a.decrementCount30d)
+			.map((item) => item.name),
+	);
+	const earlier = fresh(
+		items
+			.filter((item) => item.boughtAt !== null)
+			.sort((a, b) => (b.boughtAt ?? '').localeCompare(a.boughtAt ?? ''))
+			.map((item) => item.name),
+	);
+	const known = [...low, ...frequent, ...earlier].slice(0, MAX_SUGGESTIONS);
+	const names =
+		known.length < FULL_SHELF ? [...known, ...fresh(staples)].slice(0, FULL_SHELF) : known;
+	// The label only says what is true for all of them; otherwise the tiles that run low say so.
+	const allLow = low.length >= names.length;
+	const allFrequent = low.length === 0 && frequent.length >= names.length;
+	const kind = allLow
+		? 'lowStock'
+		: allFrequent
+			? 'frequent'
+			: names.length === known.length
+				? 'earlier'
+				: 'staples';
+	return {
+		label: { key: `shopping.suggestions.${kind}` },
+		names,
+		low: new Set(allLow ? [] : low),
 	};
-	return [first, second].filter((group) => group.names.length > 0);
 }

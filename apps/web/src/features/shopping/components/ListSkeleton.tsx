@@ -1,49 +1,47 @@
 import { useTranslations } from 'next-intl';
-import { Item, ItemContent, ItemGroup, ItemMedia } from '@/components/ui/item';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MarketStage } from './ShoppingStage';
+import { ShelfSkeleton } from './SuggestionShelf';
 
-const SKELETON_KEYS = ['s0', 's1', 's2', 's3'];
-const SUGGESTION_KEYS = ['g0', 'g1'];
+const NAME_WIDTHS = ['w-28', 'w-20', 'w-32', 'w-24', 'w-28', 'w-20'];
 
-// Reserves the space of the suggestion chips so the list does not jump down while they load.
-export function SuggestionsSkeleton() {
+/** Height and shape of the stage, so the list below does not move once it is loaded. */
+export function StageSkeleton() {
 	return (
-		<div aria-hidden className="flex flex-col gap-3">
-			{SUGGESTION_KEYS.map((k) => (
-				<div key={k} className="flex flex-col gap-2">
-					<Skeleton className="h-3 w-16" />
-					<div className="flex flex-wrap gap-2">
-						<Skeleton className="h-8 w-24 rounded-lg" />
-						<Skeleton className="h-8 w-28 rounded-lg" />
-						<Skeleton className="h-8 w-20 rounded-lg" />
-					</div>
-				</div>
-			))}
-		</div>
+		<MarketStage>
+			<div aria-hidden className="flex flex-col gap-3 self-center pb-5">
+				<Skeleton className="h-14 w-16 bg-foreground/10" />
+				<Skeleton className="h-5 w-28 bg-foreground/10" />
+			</div>
+		</MarketStage>
 	);
 }
 
-// Mirrors ShoppingItemRow: a flat stacked list, not a bordered card.
-export function ListSkeleton({ withSuggestions = false }: { withSuggestions?: boolean }) {
+/** Same shape as the suggestions and the rows of the open list. */
+export function ListSkeleton() {
 	const t = useTranslations('shopping.skeleton');
 	return (
-		<>
-			{withSuggestions && <SuggestionsSkeleton />}
-			<ItemGroup aria-busy="true" aria-label={t('loadingAria')} className="gap-0">
-				{SKELETON_KEYS.map((k) => (
-					<Item key={k} className="px-0 py-2.5">
-						<ItemMedia variant="icon" className="self-center">
-							<Skeleton className="size-6 rounded-md" />
-						</ItemMedia>
-						<ItemContent className="flex-1 space-y-1.5">
-							{/* Name line */}
-							<Skeleton className="h-3.5 w-3/5" />
-							{/* Meta line */}
-							<Skeleton className="h-3 w-2/5" />
-						</ItemContent>
-					</Item>
+		<div
+			aria-busy="true"
+			role="status"
+			aria-label={t('loadingAria')}
+			className="flex flex-col gap-4"
+		>
+			<ShelfSkeleton />
+			<div className="flex flex-col">
+				{NAME_WIDTHS.map((width, index) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: fixed list without identity
+					<div key={index} className="flex min-h-16 items-center gap-3">
+						<Skeleton className="size-[52px] shrink-0 rounded-2xl" />
+						<div className="flex flex-1 flex-col gap-2">
+							<Skeleton className={`h-4 ${width}`} />
+							<Skeleton className="h-3 w-16" />
+						</div>
+						<Skeleton className="size-[28px] shrink-0 rounded-full" />
+						<Skeleton className="size-[30px] shrink-0 rounded-full" />
+					</div>
 				))}
-			</ItemGroup>
-		</>
+			</div>
+		</div>
 	);
 }
