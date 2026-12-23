@@ -71,12 +71,12 @@ test.describe('cash settlement', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Ausgleichen' }).click();
-		const dialog = page.getByRole('alertdialog', { name: 'Bereits erfolgte Zahlung bestätigen' });
-		await expect(dialog.getByText('lässt sich keinem einzelnen Anteil zuordnen')).toBeVisible();
+		await page.getByRole('button', { name: /^Ausgleichen: / }).click();
+		const dialog = page.getByRole('dialog', { name: 'Zahlung eintragen' });
+		await expect(dialog.getByText('gehört zu keiner einzelnen Ausgabe')).toBeVisible();
 		await expect(dialog.getByRole('button', { name: /als bezahlt eintragen/i })).toHaveCount(0);
 
-		await dialog.getByRole('button', { name: /Gesamten Saldo .* bar eintragen/ }).click();
+		await dialog.getByRole('button', { name: /^10,00\s€ bar eintragen$/ }).click();
 
 		await expect
 			.poll(() => cashBody)

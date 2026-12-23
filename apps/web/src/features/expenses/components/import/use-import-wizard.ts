@@ -272,6 +272,15 @@ export function useImportWizard() {
 		clearImportError();
 	}
 
+	/** Back to the first step with nothing left of the last import. */
+	function restart(): void {
+		input.resetInput();
+		discardDerivedState();
+		setSource(null);
+		setStep('source');
+		clearImportError();
+	}
+
 	/** Step navigation by the Back buttons. */
 	function goTo(next: ImportStep): void {
 		clearImportError();
@@ -308,6 +317,7 @@ export function useImportWizard() {
 		updateMapping,
 		continueFromMapping,
 		chooseSource,
+		restart,
 		goTo,
 	};
 }

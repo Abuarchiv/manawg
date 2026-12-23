@@ -7,6 +7,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	nextHistoryPop,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -246,6 +247,7 @@ test.describe('alert dialog responsive', () => {
 		const recurringExpense = {
 			id: 'alert-layout-recurring',
 			description: 'Musik-Abo',
+			category: 'leisure',
 			amountCents: 123456,
 			currency: 'EUR',
 			paidByMemberId: viewer.id,
@@ -300,7 +302,10 @@ test.describe('alert dialog responsive', () => {
 				name: `Nachholen bestätigen: ${title}`,
 			}),
 		).toBeFocused();
+		// Closing goes back in history; a navigation before that has happened would be aborted.
+		const popped = nextHistoryPop(page);
 		await page.keyboard.press('Escape');
+		await popped;
 		await expect(choreDialog).toBeHidden();
 		await expect(completeTrigger).toBeFocused();
 
@@ -441,12 +446,14 @@ test.describe('overlay back dismiss', () => {
 		await page.getByRole('button', { name: /Splitwise CSV/ }).click();
 		await page.getByText('Oder Inhalt einfügen', { exact: true }).click();
 		await page.getByRole('textbox', { name: 'Inhalt des Exports' }).fill('fixture export');
-		await page.getByRole('button', { name: 'Vorschau erstellen', exact: true }).click();
-		await expect(
-			page.getByRole('heading', { name: 'Namen WG-Mitgliedern zuordnen' }),
-		).toBeVisible();
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Wer ist wer?' })).toBeVisible();
 
-		await page.getByRole('link', { name: 'Ausgaben' }).first().click();
+		const back = page.getByRole('button', { name: 'Zurück', exact: true });
+		await back.click();
+		await expect(page.getByRole('heading', { name: 'Welche Datei?' })).toBeVisible();
+		await back.click();
+		await page.getByRole('link', { name: 'Zurück zu Ausgaben' }).click();
 		await page.getByRole('button', { name: 'Verwerfen' }).click();
 
 		await expect(page).toHaveURL(new RegExp(`/wg/${shareCode}/expenses$`));
@@ -470,6 +477,7 @@ test.describe('toast pause on hover', () => {
 		const recurringExpense = {
 			id: 'recurring-netflix',
 			description: 'Netflix',
+			category: 'leisure',
 			amountCents: 1499,
 			currency: 'EUR',
 			paidByMemberId: FIXTURE_WG.memberId,
@@ -506,7 +514,7 @@ test.describe('toast pause on hover', () => {
 		const toast = page
 			.getByRole('region', { name: 'Benachrichtigungen' })
 			.getByRole('alert')
-			.filter({ hasText: 'Fixkosten konnten nicht gelöscht werden' });
+			.filter({ hasText: 'Netflix konnte nicht gelöscht werden' });
 		await expect(toast).toBeVisible();
 		const closeButton = toast.getByRole('button', { name: 'Benachrichtigung schließen' });
 

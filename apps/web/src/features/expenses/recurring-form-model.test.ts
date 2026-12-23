@@ -34,7 +34,7 @@ test('amount errors tell too many decimals, too large and too small apart', () =
 test('split errors render in both locales', () => {
 	assert.equal(
 		renderMessage(serverRootT('de'), recurringSplitError('splits_empty')),
-		'Aufteilung leer — gib mindestens einen Betrag ein.',
+		'Die Aufteilung ist leer. Gib mindestens einen Betrag ein.',
 	);
 	assert.equal(
 		renderMessage(serverRootT('en'), recurringSplitError('invalid_share')),

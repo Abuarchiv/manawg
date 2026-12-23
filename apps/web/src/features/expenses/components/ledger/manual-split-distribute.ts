@@ -5,7 +5,7 @@ import type { Locale } from '@/shared/i18n/locale';
  * Pure remainder-distribution step behind the "split the rest" action, kept out of the
  * component file (which has JSX) so it can be unit-tested with node's plain
  * `.ts` loader. Too little entered: tops up the empty fields. Too much:
- * claws the excess back from the fields that actually carry an amount —
+ * claws the excess back from the fields that actually carry an amount;
  * targeting empty ones there would drive them negative, and the input can't
  * express that (parseEuroAmount rejects a leading "-"), so the value would
  * silently drop out of the sum instead of fixing it. Every field is clamped

@@ -224,6 +224,8 @@ const EXPENSES: readonly Rule[] = [
 	['microwave', /mikrowelle|microwave|microondas/],
 	['toaster', /toaster|tostadora/],
 	['kettle', /wasserkocher/],
+	['fridge', /kuhlschrank|gefrier|fridge|freezer|nevera|frigorifico|refrigerador/],
+	['broom', /\bbesen|\bbroom|escoba/],
 	['vacuum', /staubsauger|vacuum|hoover|aspiradora/],
 	['printer', /drucker|\bprinter|\btoner|impresora/],
 	['mat', /teppich|\brug\b|carpet|alfombra/],
@@ -241,7 +243,7 @@ const EXPENSES: readonly Rule[] = [
 	['car', /\btaxi|\buber\b|\bbolt\b|parken|parking|carsharing|mietwagen|\bauto\b|\bcar\b|\bcoche/],
 	['books', /\bbuch|bucher|\bbooks?\b|libro/],
 	[
-		'travelbag',
+		'suitcase',
 		/reise|urlaub|\w*bahn\b|\bzug\b|\w*ticket|\btrain|billete|\btrip\b|travel|holiday|\bviaje|vacacion/,
 	],
 	['box', /paket|paquete|versand|\bpost\b|porto|parcel|amazon|umzug|shipping|mudanza|envio/],
@@ -276,7 +278,7 @@ const EVENTS: readonly Rule[] = [
 		/schornstein|zahler|ableser|meter read|\bcontador|hausmeister|techniker|wartung|chimney|caretaker|technician/,
 	],
 	['coffeecup', /kaffee|coffee|\bcafe\b|plenum|meeting|besprechung|treffen|reunion|\bjunta\b/],
-	['travelbag', /\bbesuch|\bvisit|\bvisita|eltern|parents|padres/],
+	['suitcase', /\bbesuch|\bvisit|\bvisita|eltern|parents|padres/],
 ];
 
 const plain = (text: string) =>

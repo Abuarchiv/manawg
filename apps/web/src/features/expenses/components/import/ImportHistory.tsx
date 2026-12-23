@@ -2,10 +2,13 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { apiFetch } from '@/core/infra/api-client';
+import { cn } from '@/shared/lib/cn';
 import { ImportUndo } from './ImportUndo';
 import { formatImportDate } from './import-date';
+import { SOURCE_GROUNDS, SourcePicture } from './SourcePicture';
 
 interface PastImport {
 	id: string;
@@ -22,6 +25,7 @@ const SOURCE_KEYS = {
 	settleup_csv: 'settleup',
 	ocr_screenshot: 'screenshot',
 } as const;
+const KINDS = Object.keys(SOURCE_KEYS) as (keyof typeof SOURCE_KEYS)[];
 
 /** Earlier imports with their undo, for whoever ran them and for admins. */
 export function ImportHistory() {
@@ -54,27 +58,41 @@ export function ImportHistory() {
 	}
 	if (imports.length === 0) return null;
 	return (
-		<section aria-labelledby="import-history-heading" className="flex flex-col gap-2">
-			<h2 id="import-history-heading" className="font-heading text-sm font-semibold">
-				{t('title')}
-			</h2>
-			<ul className="flex flex-col divide-y rounded-xl border">
+		<section aria-labelledby="import-history-heading" className="flex flex-col gap-2 pt-3">
+			<SectionHead id="import-history-heading">{t('title')}</SectionHead>
+			<ul className="flex flex-col">
 				{imports.map((item) => {
 					const author = members.find((member) => member.id === item.importedByMemberId)?.name;
-					const sourceKey = SOURCE_KEYS[item.source as keyof typeof SOURCE_KEYS] ?? 'other';
-					const description = t('description', {
-						source: t(sourceKey),
-						date: formatImportDate(item.startedAt, locale, 'Europe/Berlin'),
-					});
-					const mayUndo = isAdmin || item.importedByMemberId === memberId;
+					const kind = KINDS.find((known) => known === item.source);
+					const source = t(kind ? SOURCE_KEYS[kind] : 'other');
+					const date = formatImportDate(item.startedAt, locale, 'Europe/Berlin');
 					return (
-						<li key={item.id} className="flex flex-col gap-2 p-3 text-sm">
-							<span>
-								{author
-									? t('entryBy', { description, count: item.inserted, author })
-									: t('entry', { description, count: item.inserted })}
+						<li
+							key={item.id}
+							className="flex min-h-16 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2"
+						>
+							{kind && (
+								<span
+									className={cn(
+										'flex size-11 shrink-0 items-center justify-center rounded-lg',
+										SOURCE_GROUNDS[kind],
+									)}
+								>
+									<SourcePicture source={kind} height={28} />
+								</span>
+							)}
+							<span className="flex min-w-[min(100%,6.5rem)] flex-1 flex-col">
+								<span className="text-body font-semibold">{source}</span>
+								<span className="text-meta text-balance text-muted-foreground">
+									{t('entry', { count: item.inserted, date })}
+								</span>
+								{author && (
+									<span className="text-meta text-muted-foreground">{t('by', { author })}</span>
+								)}
 							</span>
-							{mayUndo && <ImportUndo importId={item.id} description={description} />}
+							{(isAdmin || item.importedByMemberId === memberId) && (
+								<ImportUndo importId={item.id} description={t('description', { source, date })} />
+							)}
 						</li>
 					);
 				})}

@@ -39,8 +39,6 @@ export function ThingTile({
 	className,
 }: {
 	thing: Thing | undefined;
-	/** ponytail: unused, goes with the last caller that still passes it. */
-	name?: string;
 	size?: number;
 	/** Ground in the tone of the thing instead of grey. */
 	tinted?: boolean;

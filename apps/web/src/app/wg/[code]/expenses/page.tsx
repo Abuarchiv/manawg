@@ -1,10 +1,10 @@
 'use client';
-import { Plus } from 'lucide-react';
+import { Plus, RotateCw } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
@@ -12,10 +12,19 @@ import { OfflineQueueNotice } from '@/components/wg/OfflineQueueNotice';
 import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { removeDraft } from '@/core/offline/drafts';
-import { DebtSummary } from '@/features/expenses/components/debts/DebtSummary';
+import { MoneyOverview } from '@/features/expenses/components/debts/MoneyOverview';
+import {
+	MoneyStageLoading,
+	MoneyStageMessage,
+} from '@/features/expenses/components/debts/MoneyStage';
+import { PaymentsSheet } from '@/features/expenses/components/debts/PaymentsSheet';
+import { EmptyLedger } from '@/features/expenses/components/ledger/EmptyLedger';
 import { ExpenseHistory } from '@/features/expenses/components/ledger/ExpenseHistory';
-import { ExpensesHeader } from '@/features/expenses/components/ledger/ExpensesHeader';
+import { LedgerSkeleton } from '@/features/expenses/components/ledger/LedgerSkeleton';
+import { recordedPayments } from '@/features/expenses/components/ledger/ledger-days';
+import { meFirst } from '@/features/expenses/components/ledger/people-order';
 import { RecurringExpensesSection } from '@/features/expenses/components/ledger/RecurringExpensesSection';
+import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { useExpensesPage } from '@/features/expenses/hooks/use-expenses-page';
 import { haptic } from '@/shared/lib/haptics';
 
@@ -53,6 +62,7 @@ export default function ExpensesPage() {
 	const { wg, members, identity, isAdmin, data, form, support, recurring, submit, notify } = page;
 	const { expenses, recurringExpenses, initialLoading, refreshing, loadError } = data;
 	const { showForm, setShowForm } = form;
+	const memberIds = members.map((member) => member.id);
 	// The form stays mounted after closing until the exit animation finishes; every open starts fresh.
 	const [formSession, setFormSession] = useState({ mounted: showForm, key: 0 });
 	const [previousShowForm, setPreviousShowForm] = useState(showForm);
@@ -61,13 +71,75 @@ export default function ExpensesPage() {
 		if (showForm) setFormSession((session) => ({ mounted: true, key: session.key + 1 }));
 	}
 
+	const [searching, setSearching] = useState(false);
+	// An active filter keeps its controls, or the list could stay empty with no way back.
+	const filtering = searching || page.query !== '' || page.scope !== 'all';
+	const scrollBeforeSearch = useRef(0);
+	/** The search takes over the page; closing it returns to where the ledger was. */
+	function onSearch(open: boolean): void {
+		if (open) scrollBeforeSearch.current = window.scrollY;
+		// At once, so that the field gets the focus (and the phone its keyboard) within the tap.
+		flushSync(() => {
+			setSearching(open);
+			if (open) return;
+			page.setQuery('');
+			page.setScope('all');
+		});
+		window.scrollTo(0, open ? 0 : scrollBeforeSearch.current);
+	}
+
+	const [balancesOpen, setBalancesOpen] = useState(false);
+	const [paymentsOpen, setPaymentsOpen] = useState(false);
+	const payments = recordedPayments(data.payments);
+	const empty = expenses.length === 0 && payments.length === 0;
+	const severalMembers = page.memberBalances.filter((member) => member.active).length > 2;
+	const statementHref = `${page.wgBaseHref}/statement`;
+
+	function openForm(category?: ExpenseCategory): void {
+		if (category) form.setCategory(category);
+		haptic('light');
+		setShowForm(true);
+	}
+
+	function onMoneyMoved(message?: string): void {
+		if (message) notify.success(message);
+		void data.load(false);
+	}
+
+	const loadBusy = initialLoading || refreshing;
+	let stage: ReactNode;
+	if (page.showSkeleton) stage = <MoneyStageLoading label={t('page.loading')} />;
+	else if (empty && loadError) {
+		stage = (
+			<MoneyStageMessage thing="router" title={t('page.notLoaded')} failed>
+				<Button
+					type="button"
+					// Not `disabled`: that would drop the keyboard focus while it loads.
+					aria-disabled={loadBusy}
+					onClick={loadBusy ? undefined : () => void data.load(true)}
+					className="aria-disabled:opacity-60"
+				>
+					{loadBusy ? <Spinner aria-hidden /> : <RotateCw data-icon="inline-start" aria-hidden />}
+					{t('page.reload')}
+				</Button>
+			</MoneyStageMessage>
+		);
+	} else if (empty) {
+		stage = <MoneyStageMessage title={t('history.emptyTitle')} body={t('history.emptyBody')} />;
+	}
+
 	return (
 		<div
 			data-finance-content
-			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
+			className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col"
 		>
-			<SubNav />
-			<ExpensesHeader expenseCount={expenses.length} initialLoading={initialLoading} />
+			{/* The app header already shows the title; it and the count stay for screen readers. */}
+			<header className="sr-only">
+				<h1>{t('page.title')}</h1>
+				<p aria-live="polite" aria-atomic="true">
+					{initialLoading ? '' : t('page.entryCount', { count: expenses.length })}
+				</p>
+			</header>
 			{formSession.mounted && (
 				<ExpenseFormSection
 					key={formSession.key}
@@ -84,7 +156,12 @@ export default function ExpensesPage() {
 					people={{
 						members,
 						payerOptions: page.selectablePayers,
-						splitCandidates: page.selectableSplitMembers,
+						splitCandidates: meFirst(
+							page.selectableSplitMembers,
+							(member) => member.id,
+							memberIds,
+							identity.memberId,
+						),
 						identityMemberId: identity.memberId,
 					}}
 					validation={{
@@ -116,106 +193,106 @@ export default function ExpensesPage() {
 					}}
 				/>
 			)}
-			{page.actionNotice && !showForm && <ActionNoticeBanner notice={page.actionNotice} />}
-			{/* Screen readers only: a visible notice would cover the header and flash on every poll. */}
-			<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
-				{refreshing ? tCommon('loading') : ''}
-			</output>
-			<OfflineQueueNotice queuedCount={data.queuedCount} />
-			{loadError && (
-				<LoadErrorBanner
-					message={loadError}
-					onRetry={() => void data.load(true)}
-					busy={initialLoading || refreshing}
-					retryLabel={t('page.reload')}
-				/>
-			)}
-			{page.showSkeleton && (
-				<div aria-hidden className="flex min-h-[18rem] flex-col gap-3 rounded-xl border p-3">
-					<Skeleton className="h-3 w-20" />
-					<Skeleton className="h-7 w-2/3" />
-					<Skeleton className="h-4 w-1/3" />
-					{['b0', 'b1', 'b2'].map((key) => (
-						<Skeleton key={key} className="h-6 w-full" />
-					))}
-				</div>
-			)}
-			{!page.showSkeleton &&
-				(expenses.length > 0 ||
-					page.directDebts.length > 0 ||
-					page.memberBalances.some((member) => member.balanceCents !== 0)) && (
-					<DebtSummary
-						debts={page.directDebts}
-						summary={page.settlementSummary}
-						balances={page.memberBalances}
-						expenses={expenses}
-						payments={data.payments}
-						memberName={page.memberName}
+			<MoneyOverview
+				directDebts={page.directDebts}
+				summary={page.settlementSummary}
+				balances={page.memberBalances}
+				expenses={expenses}
+				shareCode={wg.shareCode}
+				currentMemberId={identity.memberId}
+				statementHref={statementHref}
+				remindersHref={`${page.wgBaseHref}/reminders`}
+				balancesOpen={balancesOpen}
+				onBalancesOpenChange={setBalancesOpen}
+				onSettled={onMoneyMoved}
+				stage={stage}
+				hidden={filtering}
+				lead={
+					<>
+						{!filtering && <SubNav />}
+						{page.actionNotice && !showForm && <ActionNoticeBanner notice={page.actionNotice} />}
+						{/* Screen readers only: a visible notice would flash on every poll. */}
+						<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
+							{refreshing ? tCommon('loading') : ''}
+						</output>
+						<OfflineQueueNotice queuedCount={data.queuedCount} />
+						{loadError && !empty && (
+							<LoadErrorBanner
+								message={loadError}
+								onRetry={() => void data.load(true)}
+								busy={loadBusy}
+								retryLabel={t('page.reload')}
+							/>
+						)}
+					</>
+				}
+			>
+				{/* Recurring expenses live in their own tab; shown here only when a link opens a specific template. */}
+				{(page.recurringFilterActive || (page.recurringId && recurringExpenses.length > 0)) && (
+					<RecurringExpensesSection
+						recurringExpenses={recurringExpenses}
+						recurringFilterActive={page.recurringFilterActive}
+						wgBaseHref={page.wgBaseHref}
 						shareCode={wg.shareCode}
+						hiddenRecurringCount={page.hiddenRecurringCount}
+						visibleRecurringExpenses={page.visibleRecurringExpenses}
+						recurringId={page.recurringId}
+						recurringActionPending={
+							recurring.creatingRecurringId !== null || recurring.savingRecurringTemplate
+						}
+						creatingRecurringId={recurring.creatingRecurringId}
+						isPending={page.pending.isPending}
+						memberName={page.memberName}
 						currentMemberId={identity.memberId}
-						onSettled={(message) => {
-							if (message) notify.success(message);
-							void data.load(false);
-						}}
+						isAdmin={isAdmin}
+						onCreateFromTemplate={(item) => void recurring.createFromRecurringTemplate(item)}
+						onEditTemplate={form.startRecurringEdit}
+						onDeleteTemplate={(item) => void recurring.deleteRecurringTemplate(item)}
+						onPrepareNewExpense={() => setShowForm(true)}
 					/>
 				)}
-			{/* Recurring expenses live in their own tab; shown here only when a link opens a specific template. */}
-			{(page.recurringFilterActive || (page.recurringId && recurringExpenses.length > 0)) && (
-				<RecurringExpensesSection
-					recurringExpenses={recurringExpenses}
-					recurringFilterActive={page.recurringFilterActive}
-					wgBaseHref={page.wgBaseHref}
-					shareCode={wg.shareCode}
-					hiddenRecurringCount={page.hiddenRecurringCount}
-					visibleRecurringExpenses={page.visibleRecurringExpenses}
-					recurringId={page.recurringId}
-					recurringActionPending={
-						recurring.creatingRecurringId !== null || recurring.savingRecurringTemplate
-					}
-					creatingRecurringId={recurring.creatingRecurringId}
-					isPending={page.pending.isPending}
-					memberName={page.memberName}
-					currentMemberId={identity.memberId}
-					isAdmin={isAdmin}
-					onCreateFromTemplate={(item) => void recurring.createFromRecurringTemplate(item)}
-					onEditTemplate={form.startRecurringEdit}
-					onDeleteTemplate={(item) => void recurring.deleteRecurringTemplate(item)}
-					onPrepareNewExpense={() => setShowForm(true)}
-				/>
-			)}
-			<ExpenseHistory
-				expenseCount={expenses.length}
-				shownCount={page.shownExpenseCount}
-				scope={page.scope}
-				onScopeChange={page.setScope}
-				query={page.query}
-				onQueryChange={page.setQuery}
-				weeks={page.expenseWeeks}
-				showSkeleton={page.showSkeleton}
-				initialLoading={initialLoading}
-				loadFailed={loadError !== null}
-				hiddenCount={page.hiddenExpenseCount}
-				onShowMore={page.showMoreExpenses}
-				importHref={`${page.wgBaseHref}/import`}
-				expanded={page.expanded}
-				highlightedId={page.highlightedId}
+				{page.showSkeleton && <LedgerSkeleton />}
+				{!empty && (
+					<ExpenseHistory
+						expenses={expenses}
+						shownCount={page.shownExpenseCount}
+						scope={page.scope}
+						onScopeChange={page.setScope}
+						query={page.query}
+						onQueryChange={page.setQuery}
+						filtering={filtering}
+						onSearch={onSearch}
+						months={page.months}
+						hiddenCount={page.hiddenExpenseCount}
+						onShowMore={page.showMoreExpenses}
+						wgBaseHref={page.wgBaseHref}
+						highlightedId={page.highlightedId}
+						currentMemberId={identity.memberId}
+						pendingIds={page.pending.pendingIds}
+						memberIds={memberIds}
+						memberName={page.stable.memberName}
+						onDelete={page.stable.deleteExpense}
+						onEdit={page.stable.edit}
+						onToggleSettle={page.stable.toggleSettle}
+						onOpenPayments={payments.length > 0 ? () => setPaymentsOpen(true) : undefined}
+						onOpenBalances={severalMembers ? () => setBalancesOpen(true) : undefined}
+					/>
+				)}
+				{expenses.length === 0 && !page.showSkeleton && !loadError && (
+					<EmptyLedger importHref={`${page.wgBaseHref}/import`} onAdd={openForm} />
+				)}
+			</MoneyOverview>
+			<PaymentsSheet
+				payments={payments}
+				open={paymentsOpen}
+				onOpenChange={setPaymentsOpen}
 				currentMemberId={identity.memberId}
-				pendingIds={page.pending.pendingIds}
-				memberName={page.stable.memberName}
-				onToggleExpand={page.stable.toggleExpand}
-				onDelete={page.stable.deleteExpense}
-				onEdit={page.stable.edit}
-				onToggleSettle={page.stable.toggleSettle}
+				shareCode={wg.shareCode}
+				memberName={page.memberName}
+				onVoided={onMoneyMoved}
 			/>
 			<ThumbAction>
-				<Button
-					type="button"
-					className="min-h-11 w-full"
-					onClick={() => {
-						haptic('light');
-						setShowForm(true);
-					}}
-				>
+				<Button type="button" className="min-h-11 w-full" onClick={() => openForm()}>
 					<Plus data-icon="inline-start" aria-hidden />
 					{t('page.add')}
 				</Button>

@@ -1,392 +1,218 @@
 'use client';
 
+import { CalendarDays, CreditCard, Repeat2, Shapes } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import {
-	InputGroup,
-	InputGroupAddon,
-	InputGroupInput,
-	InputGroupText,
-} from '@/components/ui/input-group';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { NativeSelectOption } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
-import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
-import { eurosToCents, formatCentsInput, parseEuroAmount } from '@/core/utils/amount';
-import { inputDateOrToday, inputDateToIso, isoToInputDate } from '@/core/utils/local-date';
-import { ExpenseCategoryField } from '@/features/expenses/components/ledger/ExpenseCategoryField';
+import { ThingPhoto } from '@/components/ui/thing';
+import { DetailRow } from '@/components/wg/DetailRow';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { formatEuroCents } from '@/core/utils/money';
+import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import { BigAmountInput } from '@/features/expenses/components/recurring/BigAmountInput';
+import { RecurringSplitFields } from '@/features/expenses/components/recurring/RecurringSplitFields';
+import { ROW_FOCUS, SelectRow } from '@/features/expenses/components/recurring/SelectRow';
+import { EXPENSE_CATEGORIES } from '@/features/expenses/expense-categories';
 import {
-	DEFAULT_EXPENSE_CATEGORY,
-	type ExpenseCategory,
-} from '@/features/expenses/expense-categories';
-import {
-	AMOUNT_MAX_EUROS,
-	AMOUNT_MIN_EUROS,
 	DESCRIPTION_MAX_LENGTH,
 	RECURRING_INTERVAL_OPTIONS,
 } from '@/features/expenses/expense-constants';
-import { defaultShareWeights } from '@/features/expenses/expense-split-input';
 import type { MemberOption } from '@/features/expenses/expense-types';
-import {
-	buildRecurringSplits,
-	initialEqualParticipants,
-	initialManualMap,
-	type RecurringFormValues,
-	recurringAmountError,
-	recurringDueCheck,
-	recurringSplitError,
-	type SplitMode,
-} from '@/features/expenses/recurring-form-model';
-import { type Message, useMessage } from '@/shared/i18n/message';
-import { RecurringSplitFields } from './RecurringSplitFields';
+import { useRecurringForm } from '@/features/expenses/hooks/use-recurring-form';
+import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
+import { useMessage } from '@/shared/i18n/message';
 
-const INTERVAL_OPTION_KEYS = {
-	1: 'form.intervalOption.m1',
-	2: 'form.intervalOption.m2',
-	3: 'form.intervalOption.m3',
-	6: 'form.intervalOption.m6',
-	12: 'form.intervalOption.m12',
-} as const satisfies Record<(typeof RECURRING_INTERVAL_OPTIONS)[number]['value'], string>;
-
-const DESCRIPTION_ERROR: Message = { key: 'expenses-recurring.form.error.description' };
-const DUE_MISSING_ERROR: Message = { key: 'expenses-recurring.form.error.dueMissing' };
-const DUE_OUT_OF_RANGE_ERROR: Message = { key: 'expenses-recurring.form.error.dueOutOfRange' };
+const INTERVALS: number[] = RECURRING_INTERVAL_OPTIONS.map((option) => option.value);
 
 interface RecurringFormProps {
-	mode: 'create' | 'edit';
 	members: MemberOption[];
-	initial?: RecurringFormValues;
+	/** The saved entry when editing; a new one otherwise. */
+	initial?: RecurringFormValues | undefined;
 	defaultPaidByMemberId: string;
 	submitting: boolean;
 	saveError?: string | null | undefined;
-	onCancel: () => void;
 	onSubmit: (values: RecurringFormValues) => void;
 }
 
+/** Amount first, then what it is for; everything with a sensible default follows as rows. */
 export function RecurringForm({
-	mode,
 	members,
 	initial,
 	defaultPaidByMemberId,
 	submitting,
 	saveError,
-	onCancel,
 	onSubmit,
 }: RecurringFormProps) {
-	const t = useTranslations('expenses-recurring');
+	const t = useTranslations('expenses-recurring.form');
+	const tCategories = useTranslations('expenses.categories');
+	const tFields = useTranslations('expenses-form.fields');
 	const message = useMessage();
 	const locale = useLocale();
-	// Only active members are offered for new selections.
-	// Moved-out members are re-added below where an existing recurringExpense still references
-	// them, so editing never silently drops or reassigns a participant.
-	const activeMembers = useMemo(() => members.filter((member) => member.active), [members]);
-
-	const [description, setDescription] = useState(initial?.description ?? '');
-	const [category, setCategory] = useState<ExpenseCategory>(
-		initial?.category ?? DEFAULT_EXPENSE_CATEGORY,
-	);
-	const [amountStr, setAmountStr] = useState(
-		initial ? formatCentsInput(initial.amountCents, locale) : '',
-	);
-	const [paidByMemberId, setPaidByMemberId] = useState(
-		initial?.paidByMemberId ?? defaultPaidByMemberId,
-	);
-	const [intervalMonths, setIntervalMonths] = useState(initial?.intervalMonths ?? 1);
-	// null until the resident picks a day, so a new subscription follows the current day.
-	const [pickedNextDueAt, setNextDueAt] = useState<string | null>(
-		initial ? isoToInputDate(initial.nextDueAt) : null,
-	);
-	const today = useTodayInputValue();
-	const nextDueAt = pickedNextDueAt ?? today;
-	const initialParticipants = initialEqualParticipants(initial, activeMembers);
-	const [splitMode, setSplitMode] = useState<SplitMode>(
-		initialParticipants === 'manual' || initialParticipants === 'shares'
-			? initialParticipants
-			: 'equal',
-	);
-	const [participantIds, setParticipantIds] = useState<string[] | null>(
-		initialParticipants === 'manual' || initialParticipants === 'shares'
-			? null
-			: initialParticipants,
-	);
-	const [manualSplits, setManualSplits] = useState<Record<string, string>>(
-		initialManualMap(initial, locale),
-	);
-	const [error, setError] = useState<Message | null>(null);
-	const [splitError, setSplitError] = useState<Message | null>(null);
-	const formRef = useRef<HTMLFormElement>(null);
-	const [validationAttempt, setValidationAttempt] = useState(0);
-
-	// Each submit moves focus to the first invalid field, so a rejection puts its message in view.
-	useEffect(() => {
-		if (validationAttempt === 0) return;
-		formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-	}, [validationAttempt]);
-
-	const parsedAmountCents = useMemo(() => {
-		const euros = parseEuroAmount(amountStr, locale);
-		if (euros === null || euros < AMOUNT_MIN_EUROS || euros > AMOUNT_MAX_EUROS) return null;
-		return eurosToCents(euros);
-	}, [amountStr, locale]);
-	const descriptionError =
-		error && (description.trim().length === 0 || description.trim().length > DESCRIPTION_MAX_LENGTH)
-			? message(DESCRIPTION_ERROR)
+	const { identity } = useWg();
+	const form = useRecurringForm({ members, initial, defaultPaidByMemberId, onSubmit });
+	const { split, amountCents, intervalMonths } = form;
+	const payer = members.find((member) => member.id === form.paidByMemberId);
+	const perPerson =
+		split.mode === 'equal' && split.preview && split.preview.length > 1 && amountCents !== null
+			? t('perPerson', {
+					amount: formatEuroCents(Math.round(amountCents / split.preview.length), 'EUR', {
+						locale,
+					}),
+				})
 			: null;
-	const amountError =
-		error && parsedAmountCents === null
-			? message(recurringAmountError(parseEuroAmount(amountStr, locale), amountStr))
-			: null;
-	// A start in the past is booked retroactively by the daily run; say so before it happens.
-	const dueCheck = recurringDueCheck(nextDueAt, initial?.nextDueAt, today, intervalMonths);
-	const dueError = nextDueAt.trim().length === 0 ? DUE_MISSING_ERROR : DUE_OUT_OF_RANGE_ERROR;
-	const nextDueError =
-		error && (nextDueAt.trim().length === 0 || dueCheck.outOfRange) ? message(dueError) : null;
-	const formError =
-		error && !descriptionError && !amountError && !nextDueError ? message(error) : null;
-
-	// Payer dropdown offers active members, but keeps the currently selected
-	// payer visible even if they moved out — otherwise saving would silently
-	// reassign the recurringExpense to someone else.
-	const payerOptions = useMemo(() => {
-		if (activeMembers.some((member) => member.id === paidByMemberId)) return activeMembers;
-		return [...activeMembers, ...members.filter((member) => member.id === paidByMemberId)];
-	}, [activeMembers, members, paidByMemberId]);
-
-	// Manual split rows show active members plus any moved-out member who still
-	// carries a share, so an edit preserves the stored amounts (sum stays exact).
-	const splitCandidates = useMemo(() => {
-		if (splitMode !== 'manual') return activeMembers;
-		return members.filter(
-			(member) => member.active || (manualSplits[member.id] ?? '').trim().length > 0,
-		);
-	}, [activeMembers, members, splitMode, manualSplits]);
-	function buildSplits() {
-		return buildRecurringSplits({
-			amountCents: parsedAmountCents,
-			splitMode,
-			activeMembers,
-			splitCandidates,
-			manualSplits,
-			participantIds,
-			locale,
-		});
-	}
-
-	function handleSubmit(event: React.FormEvent<HTMLFormElement>): void {
-		event.preventDefault();
-		setError(null);
-		setSplitError(null);
-		setValidationAttempt((attempt) => attempt + 1);
-		const dueOn = inputDateOrToday(pickedNextDueAt);
-		const trimmedDescription = description.trim();
-		if (trimmedDescription.length === 0 || trimmedDescription.length > DESCRIPTION_MAX_LENGTH) {
-			setError(DESCRIPTION_ERROR);
-			return;
-		}
-		if (parsedAmountCents === null) {
-			setError(recurringAmountError(parseEuroAmount(amountStr, locale), amountStr));
-			return;
-		}
-		// An unchanged date keeps the stored timestamp: otherwise every edit would move it to
-		// 12:00 local time, and the server would reject a long-overdue date as out of range.
-		const nextDueAtIso =
-			initial && dueOn === isoToInputDate(initial.nextDueAt)
-				? initial.nextDueAt
-				: inputDateToIso(dueOn);
-		if (nextDueAtIso === null) {
-			setError(DUE_MISSING_ERROR);
-			return;
-		}
-		if (dueCheck.outOfRange) {
-			setError(DUE_OUT_OF_RANGE_ERROR);
-			return;
-		}
-		const splits = buildSplits();
-		if (typeof splits === 'string') {
-			if (splits === 'amount_invalid') setError(recurringAmountError(null, ''));
-			else if (splits === 'no_members')
-				setError({ key: 'expenses-recurring.form.error.noMembers' });
-			else {
-				setSplitError(recurringSplitError(splits));
-				// The message sits below the fields, often outside the visible area.
-				requestAnimationFrame(() =>
-					document.getElementById('recurring-splits-error')?.scrollIntoView({ block: 'nearest' }),
-				);
-			}
-			return;
-		}
-		onSubmit({
-			description: trimmedDescription,
-			category,
-			amountCents: parsedAmountCents,
-			paidByMemberId,
-			intervalMonths,
-			nextDueAt: nextDueAtIso,
-			splits,
-		});
-	}
-
-	const splitPreview = buildSplits();
+	const footerError = form.formError ? message(form.formError) : saveError;
 	return (
-		<form ref={formRef} onSubmit={handleSubmit} className="flex min-h-full flex-col gap-5">
-			<FieldGroup>
-				<Field data-disabled={submitting} data-invalid={Boolean(descriptionError)}>
-					<FieldLabel htmlFor="recurring-description">{t('form.description')}</FieldLabel>
-					<Input
-						id="recurring-description"
-						value={description}
-						maxLength={DESCRIPTION_MAX_LENGTH}
-						onChange={(event) => setDescription(event.target.value)}
-						placeholder={t('form.descriptionPlaceholder')}
-						disabled={submitting}
-						enterKeyHint="next"
-						className="text-base"
-						aria-invalid={Boolean(descriptionError)}
-						aria-describedby={descriptionError ? 'recurring-description-error' : undefined}
-					/>
-					<FieldError id="recurring-description-error">{descriptionError}</FieldError>
-				</Field>
-				<ExpenseCategoryField
-					id="recurring-category"
-					value={category}
-					onChange={setCategory}
+		<form ref={form.formRef} onSubmit={form.handleSubmit} noValidate className="flex flex-col">
+			<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-4">
+				<BigAmountInput
+					id="recurring-amount"
+					label={t('amount')}
+					value={form.amountStr}
+					onChange={form.changeAmount}
+					note={perPerson}
+					error={form.amountError ? message(form.amountError) : null}
 					disabled={submitting}
 				/>
-				<Field data-disabled={submitting} data-invalid={Boolean(amountError)}>
-					<FieldLabel htmlFor="recurring-amount">{t('form.amount')}</FieldLabel>
-					<InputGroup>
-						<InputGroupInput
-							id="recurring-amount"
-							type="text"
-							inputMode="decimal"
-							value={amountStr}
-							onChange={(event) => {
-								setAmountStr(event.target.value);
-								setSplitError(null);
-							}}
-							placeholder={t('form.amountPlaceholder')}
-							disabled={submitting}
-							enterKeyHint="next"
-							className="min-h-11 text-base"
-							aria-invalid={Boolean(amountError)}
-							aria-describedby={amountError ? 'recurring-amount-error' : undefined}
+				<div className="flex flex-col gap-1.5">
+					<div className="@container flex min-w-0 items-center gap-3 rounded-xl bg-secondary px-[16px] py-2.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:ring-2 has-[input[aria-invalid=true]]:ring-destructive">
+						<div className="min-w-0 flex-1">
+							<FieldLabel
+								htmlFor="recurring-description"
+								className="text-meta font-medium text-muted-foreground"
+							>
+								{t('description')}
+							</FieldLabel>
+							<Input
+								id="recurring-description"
+								value={form.description}
+								maxLength={DESCRIPTION_MAX_LENGTH}
+								onChange={(event) => form.setDescription(event.target.value)}
+								placeholder={t('descriptionPlaceholder')}
+								disabled={submitting}
+								enterKeyHint="next"
+								className="h-8 rounded-none border-0 bg-transparent px-0 font-semibold placeholder:font-medium focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0"
+								aria-invalid={Boolean(form.descriptionError)}
+								aria-describedby={form.descriptionError ? 'recurring-description-error' : undefined}
+							/>
+						</div>
+						{/* The picture this entry will have in the list; large text needs the room. */}
+						<ThingPhoto
+							thing={expensePicture(form.description, form.category)}
+							box={48}
+							className="hidden @[14rem]:block"
 						/>
-						<InputGroupAddon align="inline-end">
-							<InputGroupText>€</InputGroupText>
-						</InputGroupAddon>
-					</InputGroup>
-					<FieldError id="recurring-amount-error">{amountError}</FieldError>
-				</Field>
-				<Field data-disabled={submitting}>
-					<FieldLabel htmlFor="recurring-paid-by">{t('form.paidBy')}</FieldLabel>
-					<NativeSelect
-						id="recurring-paid-by"
-						value={paidByMemberId}
-						onChange={(event) => setPaidByMemberId(event.target.value)}
+					</div>
+					<FieldError id="recurring-description-error">
+						{form.descriptionError && message(form.descriptionError)}
+					</FieldError>
+				</div>
+				<div>
+					<SelectRow
+						id="recurring-interval"
+						icon={Repeat2}
+						label={t('interval')}
+						display={t('every', { months: intervalMonths })}
+						value={intervalMonths}
+						onChange={(value) => form.setIntervalMonths(Number(value))}
 						disabled={submitting}
-						className="w-full"
 					>
-						{payerOptions.map((member) => (
+						{(INTERVALS.includes(intervalMonths) ? INTERVALS : [intervalMonths, ...INTERVALS]).map(
+							(months) => (
+								<NativeSelectOption key={months} value={months}>
+									{t('every', { months })}
+								</NativeSelectOption>
+							),
+						)}
+					</SelectRow>
+					<DetailRow
+						icon={CalendarDays}
+						label={
+							<label htmlFor="recurring-next-due">{initial ? t('nextDue') : t('firstDue')}</label>
+						}
+						className={ROW_FOCUS}
+					>
+						<Input
+							id="recurring-next-due"
+							type="date"
+							value={form.nextDueAt}
+							onChange={(event) => form.setNextDueAt(event.target.value)}
+							// Not disabled: WebKit would grey the date out while saving.
+							readOnly={submitting}
+							required
+							aria-invalid={Boolean(form.nextDueError)}
+							aria-describedby={form.nextDueError ? 'recurring-next-due-error' : undefined}
+							className="h-9 w-auto rounded-none border-0 bg-transparent px-0 text-right font-semibold focus-visible:ring-0 aria-invalid:text-destructive-text aria-invalid:ring-0"
+						/>
+					</DetailRow>
+					{(form.missedBookings > 0 || form.nextDueError) && (
+						<div className="border-b border-border py-2">
+							{form.missedBookings > 0 && (
+								<FieldDescription>
+									{t('missedBookings', { count: form.missedBookings })}
+								</FieldDescription>
+							)}
+							<FieldError id="recurring-next-due-error">
+								{form.nextDueError && message(form.nextDueError)}
+							</FieldError>
+						</div>
+					)}
+					<SelectRow
+						id="recurring-paid-by"
+						icon={CreditCard}
+						label={t('paidBy')}
+						display={
+							<>
+								{payer && <MemberAvatar name={payer.name} size={28} />}
+								<span className="min-w-0 break-words">
+									{form.paidByMemberId === identity.memberId ? t('you') : payer?.name}
+								</span>
+							</>
+						}
+						value={form.paidByMemberId}
+						onChange={form.setPaidByMemberId}
+						disabled={submitting}
+					>
+						{form.payers.map((member) => (
 							<NativeSelectOption key={member.id} value={member.id}>
 								{member.name}
 							</NativeSelectOption>
 						))}
-					</NativeSelect>
-				</Field>
-				<Field data-disabled={submitting}>
-					<FieldLabel htmlFor="recurring-interval">{t('form.interval')}</FieldLabel>
-					<NativeSelect
-						id="recurring-interval"
-						value={intervalMonths}
-						onChange={(event) => setIntervalMonths(Number(event.target.value))}
+					</SelectRow>
+					<SelectRow
+						id="recurring-category"
+						icon={Shapes}
+						label={tFields('category')}
+						display={tCategories(form.category)}
+						value={form.category}
+						onChange={(value) => {
+							const next = EXPENSE_CATEGORIES.find((code) => code === value);
+							if (next) form.setCategory(next);
+						}}
 						disabled={submitting}
-						className="w-full"
 					>
-						{!RECURRING_INTERVAL_OPTIONS.some((option) => option.value === intervalMonths) && (
-							<NativeSelectOption value={intervalMonths}>
-								{t('form.intervalOption.custom', { count: intervalMonths })}
-							</NativeSelectOption>
-						)}
-						{RECURRING_INTERVAL_OPTIONS.map((option) => (
-							<NativeSelectOption key={option.value} value={option.value}>
-								{t(INTERVAL_OPTION_KEYS[option.value])}
+						{EXPENSE_CATEGORIES.map((code) => (
+							<NativeSelectOption key={code} value={code}>
+								{tCategories(code)}
 							</NativeSelectOption>
 						))}
-					</NativeSelect>
-				</Field>
-				<Field data-disabled={submitting} data-invalid={Boolean(nextDueError)}>
-					<FieldLabel htmlFor="recurring-next-due">
-						{mode === 'create' ? t('form.firstDue') : t('form.nextDue')}
-					</FieldLabel>
-					<Input
-						id="recurring-next-due"
-						type="date"
-						value={nextDueAt}
-						onChange={(event) => setNextDueAt(event.target.value)}
-						disabled={submitting}
-						required
-						aria-invalid={Boolean(nextDueError)}
-						aria-describedby={nextDueError ? 'recurring-next-due-error' : undefined}
-						className="text-base"
-					/>
-					{dueCheck.missedBookings > 0 && (
-						<FieldDescription>
-							{t('form.missedBookings', { count: dueCheck.missedBookings })}
-						</FieldDescription>
-					)}
-					<FieldError id="recurring-next-due-error">{nextDueError}</FieldError>
-				</Field>
-				<RecurringSplitFields
-					submitting={submitting}
-					splitMode={splitMode}
-					totalCents={parsedAmountCents}
-					onSplitModeChange={(value) => {
-						// The per-member inputs hold weights in one mode and euro amounts in the other.
-						if (value === 'shares' && splitMode !== 'shares') {
-							setManualSplits(defaultShareWeights(activeMembers, participantIds));
-						} else if (value !== 'shares' && splitMode === 'shares') {
-							setManualSplits({});
-						}
-						setSplitMode(value);
-						setSplitError(null);
-					}}
-					splitCandidates={splitCandidates}
-					participantIds={participantIds}
-					onParticipantsChange={(ids) => {
-						setParticipantIds(ids);
-						setSplitError(null);
-					}}
-					manualSplits={manualSplits}
-					onManualSplitChange={(memberId, value) => {
-						setManualSplits((current) => ({ ...current, [memberId]: value }));
-						setSplitError(null);
-					}}
-					splitError={splitError ? message(splitError) : null}
-					splitPreview={splitPreview}
-					paidByMemberId={paidByMemberId}
-				/>
-			</FieldGroup>
-			<div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-popover pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-				{(formError || saveError) && (
+					</SelectRow>
+					<RecurringSplitFields split={split} amountCents={amountCents} disabled={submitting} />
+				</div>
+			</div>
+			<div className="flex shrink-0 flex-col gap-3 px-5 pt-3 pb-[max(1.25rem,var(--safe-area-bottom))]">
+				{footerError && (
 					<Alert variant="destructive">
-						<AlertDescription>{formError ?? saveError}</AlertDescription>
+						<AlertDescription>{footerError}</AlertDescription>
 					</Alert>
 				)}
-				<Button type="submit" className="w-full whitespace-normal" disabled={submitting}>
+				<Button type="submit" size="lg" className="w-full" disabled={submitting}>
 					{submitting && <Spinner data-icon="inline-start" aria-hidden />}
-					{mode === 'create' ? t('form.create') : t('form.save')}
-				</Button>
-				<Button
-					type="button"
-					variant="ghost"
-					className="w-full"
-					onClick={onCancel}
-					disabled={submitting}
-				>
-					{t('form.cancel')}
+					{initial ? t('save') : t('create')}
 				</Button>
 			</div>
 		</form>

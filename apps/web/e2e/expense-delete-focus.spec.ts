@@ -2,19 +2,27 @@
 // Why: The row unmounts with its dialog, so focus must be handed to the list region.
 
 import { expect, type Page, test } from '@playwright/test';
+import { expenseRow } from './support/expense-sheet';
 import { FIXTURE_WG, navigateToFeature, setupMember, skipUnlessFixtures } from './support/helpers';
 
 const SHARE_CODE = FIXTURE_WG.shareCode;
-const ACTIONS = 'Aktionen für Geschenk für Mina';
+const DESCRIPTION = 'Geschenk für Mina';
+
+/** The delete button of the open expense, not the one that confirms. */
+function deleteButton(page: Page) {
+	return page
+		.getByRole('dialog', { name: 'Ausgabe', exact: true })
+		.getByRole('button', { name: 'Löschen', exact: true });
+}
 
 async function openDeleteDialog(page: Page): Promise<void> {
 	await setupMember(page);
 	await navigateToFeature(page, `/wg/${SHARE_CODE}/expenses`);
-	const trigger = page.getByRole('button', { name: ACTIONS, exact: true });
-	await expect(trigger).toBeVisible();
-	await trigger.focus();
+	const row = expenseRow(page, DESCRIPTION);
+	await expect(row).toBeVisible();
+	await row.focus();
 	await page.keyboard.press('Enter');
-	await page.getByRole('menuitem', { name: 'Löschen' }).focus();
+	await deleteButton(page).focus();
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('alertdialog')).toBeVisible();
 	// The dialog moves focus to Abbrechen once it opens; a Tab pressed before that lands elsewhere.
@@ -65,7 +73,8 @@ test.describe('expense delete focus', () => {
 			await page.evaluate(
 				() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 100))),
 			);
-			await expect(page.getByRole('button', { name: ACTIONS, exact: true })).toHaveCount(0);
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+			await expect(expenseRow(page, DESCRIPTION)).toHaveCount(0);
 			await expect
 				.poll(() =>
 					page.evaluate(
@@ -78,12 +87,17 @@ test.describe('expense delete focus', () => {
 	}
 
 	for (const dismiss of ['Escape', 'Abbrechen'] as const) {
-		test(`${dismiss} returns focus to the row actions`, async ({ page }) => {
+		test(`${dismiss} returns focus to the open expense and from there to its row`, async ({
+			page,
+		}) => {
 			await openDeleteDialog(page);
 			if (dismiss === 'Escape') await page.keyboard.press('Escape');
 			else await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
 			await expect(page.getByRole('alertdialog')).toHaveCount(0);
-			await expect(page.getByRole('button', { name: ACTIONS, exact: true })).toBeFocused();
+			await expect(deleteButton(page)).toBeFocused();
+			await page.keyboard.press('Escape');
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+			await expect(expenseRow(page, DESCRIPTION)).toBeFocused();
 		});
 	}
 });

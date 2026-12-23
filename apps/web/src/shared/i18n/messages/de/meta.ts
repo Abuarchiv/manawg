@@ -38,7 +38,7 @@ export default {
 	pages: {
 		recurring: 'Fixkosten',
 		statement: 'Monatsabrechnung',
-		activity: 'Aktivität',
+		activity: 'Verlauf',
 		expenses: 'Ausgaben',
 		chat: 'Chat',
 		shopping: 'Einkäufe',

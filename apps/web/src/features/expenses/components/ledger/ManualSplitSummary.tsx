@@ -2,10 +2,10 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { Dispatch, SetStateAction } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
 import { formatEuroCents } from '@/core/utils/money';
+import { cn } from '@/shared/lib/cn';
 import type { MemberRef } from '@/shared/lib/member-types';
 import { distributeRemainderCents } from './manual-split-distribute';
 
@@ -47,30 +47,24 @@ export function ManualSplitSummary({
 	}
 
 	return (
-		<div className="flex flex-col gap-2">
-			<Alert aria-live="polite" variant={remainderCents < 0 ? 'destructive' : undefined}>
-				<AlertDescription className="flex items-center justify-between gap-2">
-					<span>
-						{t('sum')} <span>{formatEuroCents(splitCents, currency, { locale })}</span>
-					</span>
-					<span>
-						{label}
-						{!balanced && (
-							<>
-								: <span>{formatEuroCents(Math.abs(remainderCents), currency, { locale })}</span>
-							</>
-						)}
-					</span>
-				</AlertDescription>
-			</Alert>
+		<div className="flex flex-col gap-2 pt-2">
+			<p
+				aria-live="polite"
+				className={cn(
+					'flex flex-wrap justify-between gap-x-3 text-body font-semibold',
+					remainderCents < 0 && 'text-destructive-text',
+				)}
+			>
+				<span>
+					{t('sum')} {formatEuroCents(splitCents, currency, { locale })}
+				</span>
+				<span>
+					{label}
+					{!balanced && `: ${formatEuroCents(Math.abs(remainderCents), currency, { locale })}`}
+				</span>
+			</p>
 			{!balanced && totalCents > 0 && (
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={distributeRemainder}
-					disabled={disabled}
-				>
+				<Button type="button" variant="secondary" onClick={distributeRemainder} disabled={disabled}>
 					{t('distribute')}
 				</Button>
 			)}

@@ -1,4 +1,4 @@
-// English expenses: list, row details, form and amount entry.
+// English expenses: ledger, details sheet, form and amount entry.
 // Why: The expenses screens ship in English and English amounts must save the right cents.
 
 import { expect, type Page, test } from '@playwright/test';
@@ -73,7 +73,7 @@ test.describe('expenses in English', () => {
 
 	for (const width of [320, 390]) {
 		for (const scheme of ['light', 'dark'] as const) {
-			test(`list and row details at ${width}px in ${scheme} mode`, async ({
+			test(`ledger and details at ${width}px in ${scheme} mode`, async ({
 				context,
 				page,
 				baseURL,
@@ -92,12 +92,16 @@ test.describe('expenses in English', () => {
 				await expect(page.getByRole('button', { name: 'Add expense' })).toBeVisible();
 
 				const row = page.locator(`#expense-${EXPENSE_ID}`);
-				await expect(row).toContainText('You paid');
-				await expect(row).toContainText('Groceries');
-				await expect(row).toContainText('€24.00');
-				await row.getByRole('button').first().click();
-				await expect(row.getByText('Owed to you')).toHaveCount(1);
-				await expect(row.getByRole('button', { name: 'Mark as paid: Lena' })).toBeVisible();
+				await expect(row).toContainText('by you');
+				await expect(row).toContainText('Your part €24.00');
+				await expect(page.getByRole('heading', { name: /^Lena owes you/ })).toBeVisible();
+				await expectNoGermanChrome(page);
+
+				await row.getByRole('button').click();
+				const sheet = page.getByRole('dialog', { name: 'Expense', exact: true });
+				await expect(sheet.getByText('Groceries')).toBeVisible();
+				await expect(sheet.getByText('Still owes you this')).toHaveCount(1);
+				await expect(sheet.getByRole('button', { name: 'Mark as paid: Lena' })).toBeVisible();
 
 				await expectNoGermanChrome(page);
 				await expectNoHorizontalOverflow(page);
@@ -137,9 +141,11 @@ test.describe('expenses in English', () => {
 
 		await page.getByRole('button', { name: 'Add expense' }).click();
 		const dialog = page.getByRole('dialog');
-		await expect(dialog.getByText('Add expense')).toBeVisible();
+		await expect(dialog.getByText('New expense')).toBeVisible();
 		await expect(dialog.getByLabel('Amount')).toHaveAttribute('placeholder', '0.00');
-		await expect(dialog.getByText('People involved and split')).toBeVisible();
+		await expect(dialog.getByRole('group', { name: 'People involved' })).toBeVisible();
+		await dialog.getByRole('button', { name: /^Split Equally/ }).click();
+		await expect(dialog.getByRole('button', { name: 'Split: manually' })).toBeVisible();
 		await expectNoGermanChrome(page);
 
 		await dialog.getByLabel('Description').fill('Weekly shop');

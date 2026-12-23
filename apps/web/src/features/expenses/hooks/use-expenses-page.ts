@@ -10,7 +10,7 @@ import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
-import { parseValidDate, startOfWeek, weekLabelMessage } from '@/core/utils/time';
+import { ledgerMonths } from '@/features/expenses/components/ledger/ledger-days';
 import {
 	buildSettlementSummary,
 	computeDirectDebts,
@@ -31,7 +31,6 @@ import {
 } from '@/features/expenses/expense-split-input';
 import { useClearDeepLinkOnClose } from '@/features/expenses/hooks/use-clear-deep-link';
 import { useExpenseForm } from '@/features/expenses/hooks/use-expense-form';
-import type { Message } from '@/shared/i18n/message';
 import type { ActionNotifier, ExpensePageContext } from './expense-page-context';
 import { useExpenseFormSupport } from './use-expense-form-support';
 import { useExpenseRowActions } from './use-expense-row-actions';
@@ -167,23 +166,12 @@ export function useExpensesPage() {
 		return members.find((m) => m.id === id)?.name ?? '?';
 	}
 
-	const [expanded, setExpanded] = useState<Set<string>>(new Set());
-	function toggleExpand(id: string): void {
-		setExpanded((prev) => {
-			const next = new Set(prev);
-			if (next.has(id)) next.delete(id);
-			else next.add(id);
-			return next;
-		});
-	}
-
-	const stableToggleExpand = useStableCallback(toggleExpand);
 	const stableDelete = useStableCallback(rowActions.deleteExpense);
 	const stableEdit = useStableCallback(form.startEdit);
 	const stableToggleSettle = useStableCallback(rowActions.toggleSettle);
 	const stableMemberName = useStableCallback(memberName);
 
-	// History by calendar week; the API returns newest first.
+	// History by month; the API returns newest first.
 	// Render only the newest entries (balances still use all); the "show more" button loads more.
 	const [visibleLimit, setVisibleLimit] = useState(EXPENSE_RENDER_PAGE);
 	const [scope, setScope] = useState<ExpenseScope>('all');
@@ -199,25 +187,11 @@ export function useExpensesPage() {
 		? shownExpenses.findIndex((e) => e.id === highlightedId)
 		: -1;
 	const renderLimit = Math.max(visibleLimit, highlightIndex + 1);
-	const expenseWeeks = useMemo(() => {
-		const weeks: Array<{ label: Message; items: typeof expenses }> = [];
-		const now = new Date();
-		for (const expense of shownExpenses.slice(0, renderLimit)) {
-			const date = parseValidDate(expense.occurredAt);
-			const label: Message = date
-				? weekLabelMessage(startOfWeek(date), now, locale)
-				: { key: 'expenses.history.unknownDate' };
-			const current = weeks.at(-1);
-			if (current && JSON.stringify(current.label) === JSON.stringify(label)) {
-				current.items.push(expense);
-			} else {
-				weeks.push({ label, items: [expense] });
-			}
-		}
-		return weeks;
-	}, [shownExpenses, renderLimit, locale]);
-
 	const { payments } = data;
+	const months = useMemo(
+		() => ledgerMonths(shownExpenses.slice(0, renderLimit), { locale }),
+		[shownExpenses, renderLimit, locale],
+	);
 	const balanceMembers = useMemo(
 		() =>
 			members.map((member) => ({ id: member.id, name: member.name, color: member.color ?? null })),
@@ -335,9 +309,7 @@ export function useExpensesPage() {
 		notify,
 		pending,
 		showSkeleton: data.initialLoading && expenses.length === 0,
-		expanded,
-		expenseWeeks,
-		hasMoreExpenses: renderLimit < shownExpenses.length,
+		months,
 		hiddenExpenseCount: Math.max(0, shownExpenses.length - renderLimit),
 		shownExpenseCount: shownExpenses.length,
 		scope,
@@ -366,7 +338,6 @@ export function useExpensesPage() {
 		clearPendingCreateRequests,
 		memberName,
 		stable: {
-			toggleExpand: stableToggleExpand,
 			deleteExpense: stableDelete,
 			edit: stableEdit,
 			toggleSettle: stableToggleSettle,

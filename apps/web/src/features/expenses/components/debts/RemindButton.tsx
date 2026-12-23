@@ -12,6 +12,7 @@ import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/i
 import { apiFetch } from '@/core/infra/api-client';
 import { REMINDER_COOLDOWN_HOURS } from '@/features/expenses/reminders';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 
 type RemindButtonStatus = 'idle' | 'sending' | 'sent' | 'error' | 'cooldown' | 'optedOut';
 type RemindResponseWarning =
@@ -38,6 +39,9 @@ interface RemindButtonProps {
 	label?: string;
 	/** For the confirmation: "Reminder sent to Jona". */
 	debtorName?: string;
+	/** A round button with the bell; the state is its accessible name. */
+	iconOnly?: boolean;
+	className?: string;
 }
 
 const SUBJECT: Message = { key: 'expenses-debts.remind.errors.subject' };
@@ -86,6 +90,8 @@ export function RemindButton({
 	primary = false,
 	label: idleLabel,
 	debtorName,
+	iconOnly = false,
+	className,
 }: RemindButtonProps) {
 	const toast = useToast();
 	const t = useTranslations('expenses-debts.remind');
@@ -98,7 +104,7 @@ export function RemindButton({
 	const requestKeyRef = useRef<string | null>(null);
 
 	useEffect(() => {
-		// A request is genuinely in flight — its own result sets the status.
+		// A request is genuinely in flight: its own result sets the status.
 		if (sendingRef.current) return;
 		const nextStatus: RemindButtonStatus = debtorOptedOut
 			? 'optedOut'
@@ -107,7 +113,7 @@ export function RemindButton({
 				: 'idle';
 		setStatus((current) => {
 			// 'sent' holds until the reloaded history reports the cooldown; a leftover
-			// 'sending' without an in-flight request must not stick — otherwise the
+			// 'sending' without an in-flight request must not stick, otherwise the
 			// button stays on its sending label forever with no way to retry.
 			if (current === 'sent' && nextStatus !== 'cooldown') return current;
 			return nextStatus;
@@ -182,6 +188,30 @@ export function RemindButton({
 	else if (status === 'cooldown') label = cooldownLabel ?? t('cooldown');
 	else if (status === 'optedOut') label = t('optedOut');
 
+	const icon =
+		status === 'sending' ? (
+			<Spinner data-icon="inline-start" aria-hidden />
+		) : status === 'sent' ? (
+			<Check data-icon="inline-start" />
+		) : (
+			<Bell data-icon="inline-start" />
+		);
+	if (iconOnly) {
+		return (
+			<Button
+				type="button"
+				variant="secondary"
+				size="icon"
+				className={className}
+				aria-label={label}
+				onClick={() => void handleClick()}
+				disabled={disabled}
+			>
+				{icon}
+			</Button>
+		);
+	}
+
 	return (
 		<div
 			className={
@@ -192,19 +222,14 @@ export function RemindButton({
 				type="button"
 				variant={status === 'sent' ? 'secondary' : primary ? 'default' : 'outline'}
 				size={size === 'sm' ? 'sm' : 'default'}
-				className={
-					primary ? 'h-auto min-h-11 w-full whitespace-normal py-2' : 'h-auto whitespace-normal'
-				}
+				className={cn(
+					primary ? 'h-auto min-h-11 w-full whitespace-normal py-2' : 'h-auto whitespace-normal',
+					className,
+				)}
 				onClick={() => void handleClick()}
 				disabled={disabled}
 			>
-				{status === 'sending' ? (
-					<Spinner data-icon="inline-start" aria-hidden />
-				) : status === 'sent' ? (
-					<Check data-icon="inline-start" />
-				) : (
-					<Bell data-icon="inline-start" />
-				)}
+				{icon}
 				{status === 'cooldown' && cooldownLabel && (
 					<span className="sr-only">{t('cooldownSr')} </span>
 				)}

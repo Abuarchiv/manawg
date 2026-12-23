@@ -1,5 +1,5 @@
 // English debts, settlement and reminders page.
-// Why: The balance card, the settle dialogs and /reminders must read as English at phone widths.
+// Why: The open amounts, the settle sheets and /reminders must read as English at phone widths.
 
 import { expect, type Page, test } from '@playwright/test';
 import {
@@ -24,6 +24,7 @@ const owedExpense = {
 	amountCents: 2000,
 	currency: 'EUR',
 	description: 'Rent',
+	category: 'housing',
 	occurredAt: '2026-09-01T10:00:00.000Z',
 	splits: [
 		{
@@ -82,21 +83,23 @@ test.describe('English debts and reminders', () => {
 
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { level: 1, name: 'Reminders' })).toBeAttached();
-				await expect(page.getByRole('heading', { name: 'Open amounts' })).toBeVisible();
-				await expect(page.getByText('Mina owes you').first()).toBeVisible();
+				await expect(page.getByRole('heading', { name: 'Mina owes you' })).toBeVisible();
 				await expect(page.getByText('€10.00').first()).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Remind Mina' })).toBeVisible();
+				await expect(page.getByText('For Rent', { exact: true })).toBeVisible();
+				await expect(page.getByText(/^€10\.00 to .+, still open/)).toBeVisible();
 				await expect(
-					page.getByRole('heading', { name: 'Recent reminders (30 days)' }),
+					page.getByRole('button', { name: 'Remind Mina about €10.00', exact: true }),
 				).toBeVisible();
-				await expect(page.getByText('Push notification')).toBeVisible();
-				await expect(page.getByText('3 days ago').first()).toBeVisible();
+				await expect(page.getByRole('heading', { name: 'Recent reminders' })).toBeVisible();
+				await expect(
+					page.getByRole('region', { name: 'Recent reminders' }).getByRole('listitem'),
+				).toContainText('3 days ago, by push');
 
 				await expectNoGermanChrome(page);
 				await expectNoHorizontalOverflow(page);
 			});
 
-			test(`the balance card reads English at ${width}px ${colorScheme}`, async ({
+			test(`open amounts and balances read English at ${width}px ${colorScheme}`, async ({
 				context,
 				page,
 				baseURL,
@@ -140,9 +143,21 @@ test.describe('English debts and reminders', () => {
 				await navigateToFeature(page, `${BASE}/expenses`);
 				await dismissOnboarding(page);
 
-				await expect(page.getByText('Your balance', { exact: true })).toBeVisible();
-				await expect(page.getByText('You are owed').first()).toBeVisible();
-				const balances = page.getByRole('list', { name: 'Balance per member' });
+				await expect(page.getByRole('heading', { name: 'Mina owes you €6.00' })).toBeVisible();
+				await expect(
+					page.getByRole('button', { name: /^Settle up: Mina to .+, €6\.00$/ }),
+				).toBeVisible();
+				await expect(page.getByRole('button', { name: /^Remind/ })).toBeVisible();
+				await expectNoGermanChrome(page);
+				await expectNoHorizontalOverflow(page);
+
+				await page.getByRole('button', { name: 'More about expenses' }).click();
+				await expect(page.getByRole('menuitem', { name: 'Reminders' })).toBeVisible();
+				await expect(page.getByRole('menuitem', { name: 'Statement' })).toBeVisible();
+				await expect(page.getByRole('menuitem', { name: 'Cash payments' })).toBeVisible();
+				await page.getByRole('menuitem', { name: 'Balances' }).click();
+				const sheet = page.getByRole('dialog', { name: 'Balances in the flat' });
+				const balances = sheet.getByRole('list', { name: 'Balance per member' });
 				await expect(balances).toBeVisible();
 				await expect(balances.getByRole('listitem').filter({ hasText: 'Mina' })).toContainText(
 					'owes €6.00',
@@ -150,21 +165,13 @@ test.describe('English debts and reminders', () => {
 				await expect(balances.getByRole('listitem').filter({ hasText: 'Kai' })).toContainText(
 					'settled',
 				);
-				await expect(page.getByRole('list', { name: 'Your open payments' })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Settle up' })).toBeVisible();
-				await expect(page.getByRole('link', { name: 'All reminders' })).toBeVisible();
-				await expect(page.getByRole('link', { name: 'Monthly statement' })).toBeVisible();
-				const cash = page.getByRole('list', { name: 'Your cash payments' });
-				await expect(cash.getByText('Mina to you')).toBeVisible();
-				await expect(cash.getByRole('button', { name: 'Reverse' })).toBeVisible();
-
+				await expect(sheet.getByRole('link', { name: 'Statement' })).toBeVisible();
 				await expectNoGermanChrome(page);
-				await expectNoHorizontalOverflow(page);
 			});
 		}
 	}
 
-	test('the settle dialog, its error and the reversal dialog read English', async ({
+	test('the settle sheet, its error and the reversal read English', async ({
 		context,
 		page,
 		baseURL,
@@ -208,17 +215,15 @@ test.describe('English debts and reminders', () => {
 		await navigateToFeature(page, `${BASE}/expenses`);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'Settle up' }).click();
-		const dialog = page.getByRole('alertdialog', { name: 'Confirm a payment already made' });
-		await expect(dialog).toBeVisible();
+		await page.getByRole('button', { name: /^Settle up: Mina to / }).click();
+		const dialog = page.getByRole('dialog', { name: 'Record payment' });
+		await expect(dialog.getByText('Mina to you')).toBeVisible();
 		await expect(
-			dialog.getByText('Only confirm if Mina has already paid you €6.00. No money is transferred.'),
+			dialog.getByText('Only record what has already been paid. ManaWG does not transfer money.'),
 		).toBeVisible();
-		await expect(dialog.getByText('These shares were checked just now.')).toHaveCount(0);
-		await dialog.getByRole('button', { name: 'Details' }).click();
-		await expect(dialog.getByText('These shares were checked just now.')).toBeVisible();
-		await expect(dialog.getByRole('list', { name: 'Expense shares covered' })).toBeVisible();
-		await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
+		await expect(dialog.getByText('1 expense', { exact: true })).toBeVisible();
+		await dialog.getByRole('button', { name: 'Show 1 expense' }).click();
+		await expect(dialog.getByRole('list', { name: 'Expenses covered' })).toContainText('Rent');
 		await dialog.getByRole('button', { name: 'Mark €6.00 as paid' }).click();
 		await expect(
 			page
@@ -226,7 +231,15 @@ test.describe('English debts and reminders', () => {
 				.first(),
 		).toBeVisible();
 
-		await page.getByRole('button', { name: 'Reverse' }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+		await page.getByRole('button', { name: 'More about expenses' }).click();
+		await page.getByRole('menuitem', { name: 'Cash payments' }).click();
+		await page
+			.getByRole('dialog', { name: 'Cash payments', exact: true })
+			.getByRole('button', { name: /^Mina to you .*€4\.00$/ })
+			.click();
+		const payment = page.getByRole('dialog', { name: 'Cash payment', exact: true });
+		await payment.getByRole('button', { name: /^Reverse: €4\.00 from Mina to / }).click();
 		const reverse = page.getByRole('dialog', { name: 'Reverse cash payment?' });
 		await expect(reverse).toBeVisible();
 		await expect(reverse).toContainText('The cash payment of €4.00 from Mina to');
@@ -247,13 +260,12 @@ test.describe('English debts and reminders', () => {
 		await navigateToFeature(page, `${BASE}/reminders`);
 		await dismissOnboarding(page);
 
-		await expect(page.getByText('Reminders you send appear here.')).toBeVisible();
-		await page.getByRole('button', { name: 'Remind Mina' }).click();
+		await page.getByRole('button', { name: 'Remind Mina about €10.00' }).click();
 		await expect(page.getByText('Reminder sent to Mina.')).toBeVisible();
 	});
 
 	for (const rejection of [
-		{ status: 429, error: 'reminder_cooldown', label: /^Available again (later|in \d+ days?)$/ },
+		{ status: 429, error: 'reminder_cooldown', label: /^Reminded, possible again in \d+ days?$/ },
 		{ status: 403, error: 'debtor_opted_out', label: 'Prefers no reminders' },
 	]) {
 		test(`a rejected reminder (${rejection.error}) reads English`, async ({
@@ -295,8 +307,9 @@ test.describe('English debts and reminders', () => {
 			await navigateToFeature(page, `${BASE}/reminders`);
 			await dismissOnboarding(page);
 
-			await page.getByRole('button', { name: 'Remind Mina' }).click();
-			await expect(page.getByRole('button', { name: rejection.label })).toBeVisible();
+			await page.getByRole('button', { name: 'Remind Mina about €10.00' }).click();
+			await expect(page.getByText(rejection.label)).toBeVisible();
+			await expect(page.getByRole('button', { name: /^Remind Mina/ })).toHaveCount(0);
 			await expectNoGermanChrome(page);
 		});
 	}

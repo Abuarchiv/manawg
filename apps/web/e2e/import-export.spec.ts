@@ -30,7 +30,7 @@ test.describe('import wizard responsive', () => {
 		await expect(splitwise).toBeFocused();
 		await page.keyboard.press('ArrowDown');
 		await page.keyboard.press('Enter');
-		await expect(page.getByRole('heading', { name: 'Importquelle wählen' })).toBeHidden();
+		await expect(page.getByRole('heading', { name: 'Woher kommen die Ausgaben?' })).toBeHidden();
 		await expect(page.getByLabel('CSV-Datei auswählen')).toBeAttached();
 	});
 
@@ -176,22 +176,25 @@ test.describe('import wizard responsive', () => {
 					else expect(rootFontSize).toBeGreaterThanOrEqual(14);
 
 					await page.getByRole('button', { name: /Splitwise CSV/ }).click();
-					await expect(page.getByRole('heading', { name: 'Export-Datei auswählen' })).toBeVisible();
-					await expectActionBounds(page, ['Vorschau erstellen', 'Zurück'], width);
+					await expect(page.getByRole('heading', { name: 'Welche Datei?' })).toBeVisible();
+					await expectActionBounds(page, ['Weiter', 'Zurück'], width);
 
 					if (width === 320 && largeText && colorScheme === 'light') {
 						const back = page.getByRole('button', { name: 'Zurück', exact: true });
-						await page.getByRole('heading', { name: 'Export-Datei auswählen' }).focus();
+						// The way back stands before the question in the page's order.
+						await page.getByRole('heading', { name: 'Welche Datei?' }).focus();
 						for (
 							let attempt = 0;
 							attempt < 8 && !(await back.evaluate((el) => el === document.activeElement));
 							attempt += 1
 						) {
-							await page.keyboard.press('Tab');
+							await page.keyboard.press('Shift+Tab');
 						}
 						expect(await back.evaluate((el) => el === document.activeElement)).toBe(true);
 						await page.keyboard.press('Enter');
-						await expect(page.getByRole('heading', { name: 'Importquelle wählen' })).toBeVisible();
+						await expect(
+							page.getByRole('heading', { name: 'Woher kommen die Ausgaben?' }),
+						).toBeVisible();
 						await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/import`);
 						await setLargeText(page);
 						const restartedFontSize = await page.evaluate(() =>
@@ -203,19 +206,17 @@ test.describe('import wizard responsive', () => {
 
 					await page.getByText('Oder Inhalt einfügen', { exact: true }).click();
 					await page.getByRole('textbox', { name: 'Inhalt des Exports' }).fill('fixture export');
-					await page.getByRole('button', { name: 'Vorschau erstellen', exact: true }).click();
-					await expect(
-						page.getByRole('heading', { name: 'Namen WG-Mitgliedern zuordnen' }),
-					).toBeVisible();
-					await expectActionBounds(page, ['Weiter zur Vorschau', 'Zurück'], width);
+					await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+					await expect(page.getByRole('heading', { name: 'Wer ist wer?' })).toBeVisible();
+					await expectActionBounds(page, ['Weiter', 'Zurück'], width);
 
-					await page.getByRole('button', { name: 'Weiter zur Vorschau', exact: true }).click();
-					await expect(page.getByRole('heading', { name: 'Vorschau', exact: true })).toBeVisible();
-					await expectActionBounds(page, ['Importieren (1)', 'Zurück'], width);
+					await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+					await expect(page.getByRole('heading', { name: 'Stimmt alles?' })).toBeVisible();
+					await expectActionBounds(page, ['1 Ausgabe importieren', 'Zurück'], width);
 
-					await page.getByRole('button', { name: 'Importieren (1)', exact: true }).click();
-					await expect(page.getByRole('heading', { name: 'Import abgeschlossen' })).toBeVisible();
-					await expect(page.getByRole('heading', { name: 'Import abgeschlossen' })).toBeFocused();
+					await page.getByRole('button', { name: '1 Ausgabe importieren', exact: true }).click();
+					await expect(page.getByRole('heading', { name: '1 Ausgabe importiert' })).toBeVisible();
+					await expect(page.getByRole('heading', { name: '1 Ausgabe importiert' })).toBeFocused();
 					const expensesLink = page.getByRole('link', { name: 'Zu den Ausgaben', exact: true });
 					await expectElementReachable(page, expensesLink, width);
 					await expectPageFits(page, width);
@@ -228,7 +229,7 @@ test.describe('import wizard responsive', () => {
 test.describe('import undo', () => {
 	skipUnlessFixtures();
 
-	test('the result step takes the whole import back after a second tap', async ({ page }) => {
+	test('the result step takes the whole import back after a confirmation', async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 844 });
 		await setupMember(page);
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/imports/preview`, (route) =>
@@ -268,18 +269,20 @@ test.describe('import undo', () => {
 		await page.getByRole('button', { name: /Splitwise CSV/ }).click();
 		await page.getByText('Oder Inhalt einfügen', { exact: true }).click();
 		await page.getByRole('textbox', { name: 'Inhalt des Exports' }).fill('fixture export');
-		await page.getByRole('button', { name: 'Vorschau erstellen', exact: true }).click();
-		await page.getByRole('button', { name: 'Weiter zur Vorschau', exact: true }).click();
-		await page.getByRole('button', { name: 'Importieren (1)', exact: true }).click();
-		await expect(page.getByRole('heading', { name: 'Import abgeschlossen' })).toBeVisible();
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		await page.getByRole('button', { name: '1 Ausgabe importieren', exact: true }).click();
+		await expect(page.getByRole('heading', { name: '1 Ausgabe importiert' })).toBeVisible();
 
 		await page.getByRole('button', { name: 'Import rückgängig machen' }).click();
 		expect(undoRequests).toEqual([]);
-		await page
-			.getByRole('button', { name: 'Wirklich alle importierten Ausgaben entfernen' })
-			.click();
-		await expect(page.getByText('Import rückgängig gemacht: 1 Ausgabe entfernt.')).toBeVisible();
+		const confirmation = page.getByRole('alertdialog', { name: 'Import rückgängig machen?' });
+		await confirmation.getByRole('button', { name: 'Entfernen' }).click();
+		await expect(page.getByRole('heading', { name: 'Import rückgängig gemacht' })).toBeFocused();
+		await expect(page.getByText('1 Ausgabe wurde entfernt')).toBeVisible();
 		expect(undoRequests).toEqual(['DELETE']);
+		await page.getByRole('button', { name: 'Neu importieren' }).click();
+		await expect(page.getByRole('heading', { name: 'Woher kommen die Ausgaben?' })).toBeVisible();
 	});
 });
 
@@ -323,17 +326,15 @@ test.describe('import error notice', () => {
 		await source.click();
 		await page.getByText('Oder Inhalt einfügen').click();
 		await page.getByLabel('Inhalt des Exports').fill('irrelevant, response is mocked');
-		await page.getByRole('button', { name: 'Vorschau erstellen' }).click();
-		await expect(
-			page.getByRole('heading', { name: 'Namen WG-Mitgliedern zuordnen' }),
-		).toBeVisible();
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Wer ist wer?' })).toBeVisible();
 
 		await page.goBack();
 		await expect(page.getByLabel('Inhalt des Exports')).toHaveValue(
 			'irrelevant, response is mocked',
 		);
 		await page.goBack();
-		await expect(page.getByRole('heading', { name: 'Importquelle wählen' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Woher kommen die Ausgaben?' })).toBeVisible();
 		// Tapping the chosen source again moves on and keeps the input.
 		await expect(source).toHaveAttribute('aria-pressed', 'true');
 		await source.click();
@@ -343,7 +344,7 @@ test.describe('import error notice', () => {
 
 		await page.goBack();
 		// The guard re-pushes its entry in the popstate handler; wait for it before the next back.
-		await expect(page.getByRole('heading', { name: 'Importquelle wählen' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Woher kommen die Ausgaben?' })).toBeVisible();
 		await page.goBack();
 		await expect(page.getByRole('alertdialog')).toContainText('Import-Eingaben verwerfen?');
 		// A slow device commits the navigation after the overlay markers are cleaned
@@ -393,17 +394,15 @@ test.describe('import error notice', () => {
 		await page.getByRole('button', { name: 'Splitwise CSV' }).click();
 		await page.getByText('Oder Inhalt einfügen').click();
 		await page.getByLabel('Inhalt des Exports').fill('irrelevant, response is mocked');
-		await page.getByRole('button', { name: 'Vorschau erstellen' }).click();
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
 
-		await page.getByRole('button', { name: 'Weiter zur Vorschau' }).click();
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
 
-		await page.getByRole('button', { name: /^Importieren/ }).click();
+		await page.getByRole('button', { name: '1 Ausgabe importieren' }).click();
 		await expect(page.getByText('Import fehlgeschlagen', { exact: false })).toBeVisible();
 
 		await page.getByRole('button', { name: 'Zurück' }).click();
-		await expect(
-			page.getByRole('heading', { name: 'Namen WG-Mitgliedern zuordnen' }),
-		).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Wer ist wer?' })).toBeVisible();
 		await expect(page.getByText('Import fehlgeschlagen', { exact: false })).toHaveCount(0);
 	});
 });

@@ -1,17 +1,13 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FieldGroup } from '@/components/ui/field';
-import { Separator } from '@/components/ui/separator';
+import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { Spinner } from '@/components/ui/spinner';
 import { type ActionNotice, ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
+import { SheetBar } from '@/components/wg/SheetBar';
 import type { Member } from '@/components/wg/WgContextProvider';
-import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
 import { expenseFormModeKey, expenseSubmitLabel } from '@/features/expenses/expense-form-mode';
 import type { ChangedSettledShare } from '@/features/expenses/expense-split-input';
 import type {
@@ -23,13 +19,15 @@ import type { ExpenseFormState } from '@/features/expenses/hooks/expense-page-co
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
-import { ExpenseCategoryChips } from './ExpenseCategoryChips';
+import { AmountField } from './AmountField';
+import { DescriptionField } from './DescriptionField';
+import { ExpenseDatePayerRows } from './ExpenseDatePayerRows';
 import { CloseDraftDialog, ReplaceDraftDialog } from './ExpenseDraftDialogs';
 import { ExpenseExtras } from './ExpenseExtras';
-import { ExpenseFormNotices } from './ExpenseFormNotices';
-import { ExpensePayerDateFields } from './ExpensePayerDateFields';
-import { ExpenseSplitFieldset } from './ExpenseSplitFieldset';
-import { ExpenseTextField } from './ExpenseTextField';
+import { ExpenseFormNotices, SaveErrorAlert } from './ExpenseFormNotices';
+import { ExpenseSplitRow } from './ExpenseSplitRow';
+import { CATEGORY_GROUNDS, expensePicture } from './expense-picture';
+import { SettledShareAlert } from './SettledShareAlert';
 import { useExpenseFormDirty } from './use-expense-form-dirty';
 
 const EXPENSE_DESCRIPTION_FIELD_ID = 'expense-description';
@@ -80,7 +78,14 @@ interface ExpenseFormSectionProps {
 	open: boolean;
 }
 
-export function ExpenseFormSection({
+/** Saving empties the form while its sheet is still open: until it is gone, the last entries stay. */
+export function ExpenseFormSection(props: ExpenseFormSectionProps) {
+	const shown = useRef(props);
+	if (props.open && !(props.saving && shown.current.saving)) shown.current = props;
+	return <ExpenseForm {...shown.current} open={props.open} handlers={props.handlers} />;
+}
+
+function ExpenseForm({
 	form,
 	people,
 	validation,
@@ -94,7 +99,7 @@ export function ExpenseFormSection({
 	saving: formSaving,
 	recurringTemplateCount,
 	open,
-}: ExpenseFormSectionProps): React.ReactElement {
+}: ExpenseFormSectionProps) {
 	const t = useTranslations('expenses-form');
 	const message = useMessage();
 	const {
@@ -136,12 +141,10 @@ export function ExpenseFormSection({
 	const isEditingExpense = form.editingExpense !== null || form.invalidEditDraft;
 	const editingExpenseId = form.editingExpense?.id ?? null;
 	const pendingPrefillDescription = form.pendingPrefill?.description ?? null;
-	// A prefilled description only needs its amount; an empty form starts at the description.
-	const prefilled = description.trim() !== '' || pendingPrefillDescription !== null;
-	const initialFocusId = prefilled ? EXPENSE_AMOUNT_FIELD_ID : EXPENSE_DESCRIPTION_FIELD_ID;
 	const keyboardOpen = useKeyboardOpen();
 	const [confirmClose, setConfirmClose] = useState(false);
 	const [replaceOpen, setReplaceOpen] = useState(false);
+	const popupRef = useRef<HTMLDivElement>(null);
 	const formRef = useRef<HTMLFormElement>(null);
 	const formErrorRef = useRef<HTMLDivElement>(null);
 	const editingTemplate = Boolean(
@@ -176,6 +179,11 @@ export function ExpenseFormSection({
 		formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 	}, [validationAttempt]);
 
+	// The head of the sheet is tall: on a small phone the keyboard would push the field out of view.
+	useEffect(() => {
+		if (keyboardOpen) document.activeElement?.scrollIntoView({ block: 'nearest' });
+	}, [keyboardOpen]);
+
 	// The server error sits at the end of the scroll area, below the fold on small phones.
 	useEffect(() => {
 		if (formError) formErrorRef.current?.scrollIntoView({ block: 'nearest' });
@@ -191,36 +199,41 @@ export function ExpenseFormSection({
 		else onDiscard();
 	}
 
+	const hasAmount = amountStr.trim() !== '';
+	const hasDescription = description.trim() !== '';
+	/** Enter goes to the other of the two required fields while it is empty, then saves. */
+	function onEnter(otherId: string, otherFilled: boolean): void {
+		if (otherFilled) formRef.current?.requestSubmit();
+		else document.getElementById(otherId)?.focus();
+	}
+
 	return (
 		<>
-			<Dialog
+			<Drawer
 				open={open}
 				onOpenChange={(next) => !next && requestClose()}
 				onOpenChangeComplete={(next) => !next && onExited()}
 			>
-				<DialogContent
-					showCloseButton={false}
-					className="top-0 flex h-dvh max-h-dvh w-full max-w-md translate-y-0 flex-col gap-0 rounded-none p-0"
-					initialFocus={() => document.getElementById(initialFocusId)}
+				<DrawerContent
+					ref={popupRef}
+					className={cn(
+						'bg-[radial-gradient(20rem_13rem_at_78%_11rem,rgb(255_255_255/0.6),transparent)] transition-[transform,height,opacity,filter,background-color] dark:bg-none',
+						CATEGORY_GROUNDS[category],
+					)}
+					// A new expense starts with its amount; an edit leaves the keyboard closed.
+					initialFocus={() =>
+						isEditingExpense || editingRecurringExpense
+							? popupRef.current
+							: document.getElementById(EXPENSE_AMOUNT_FIELD_ID)
+					}
 				>
-					<DialogHeader className="shrink-0 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-						<div className="flex items-center gap-2">
-							<Button
-								variant="ghost"
-								size="icon"
-								onClick={requestClose}
-								disabled={formSaving}
-								aria-label={t('actions.cancelAria')}
-							>
-								<ArrowLeft />
-							</Button>
-							<DialogTitle>{message(title)}</DialogTitle>
-						</div>
-					</DialogHeader>
-					<Separator />
+					<div className="[--secondary:rgb(255_255_255/0.6)] dark:[--secondary:rgb(255_255_255/0.14)]">
+						<SheetBar title={message(title)} />
+					</div>
 					<form
 						ref={formRef}
-						className="flex min-h-0 flex-1 flex-col"
+						noValidate
+						className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
 						onSubmit={(event) => {
 							event.preventDefault();
 							if (submitBlocked) return;
@@ -228,8 +241,27 @@ export function ExpenseFormSection({
 							else onSubmit();
 						}}
 					>
-						<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-							<FieldGroup>
+						<div className="flex min-h-20 flex-1 flex-col overflow-y-auto overscroll-contain [mask-image:linear-gradient(transparent,#000_0.75rem)]">
+							<AmountField
+								id={EXPENSE_AMOUNT_FIELD_ID}
+								value={amountStr}
+								onChange={(value) => {
+									setAmountStr(value);
+									onClearFieldError('amount');
+									onClearFieldError('splits');
+								}}
+								currency={currency}
+								splits={previewSplits}
+								identityMemberId={identityMemberId}
+								picture={expensePicture(description, category)}
+								compact={keyboardOpen}
+								error={textError(fieldErrors.amount)}
+								disabled={formSaving}
+								enterKeyHint={hasDescription ? 'done' : 'next'}
+								onEnter={() => onEnter(EXPENSE_DESCRIPTION_FIELD_ID, hasDescription)}
+							/>
+							{/* The shadow keeps the ground white when the scroll area bounces at its end. */}
+							<div className="relative -mt-7 flex flex-1 flex-col gap-4 rounded-t-[1.75rem] bg-popover px-5 pt-4 pb-3 shadow-[0_12rem_0_var(--popover)]">
 								{notice && <ActionNoticeBanner notice={notice} />}
 								<ExpenseFormNotices
 									pendingPrefillDescription={pendingPrefillDescription}
@@ -237,139 +269,105 @@ export function ExpenseFormSection({
 									formSaving={formSaving}
 									onAskReplace={() => setReplaceOpen(true)}
 								/>
-								<ExpenseTextField
+								<DescriptionField
 									id={EXPENSE_DESCRIPTION_FIELD_ID}
-									label={t('fields.description')}
 									value={description}
 									onChange={(value) => {
 										setDescription(value);
 										onClearFieldError('description');
 									}}
-									maxLength={DESCRIPTION_MAX_LENGTH}
-									placeholder={t('fields.descriptionPlaceholder')}
-									disabled={formSaving}
+									category={category}
+									onCategoryChange={setCategory}
 									error={textError(fieldErrors.description)}
-									enterKeyHint="next"
-									onEnter={() => document.getElementById(EXPENSE_AMOUNT_FIELD_ID)?.focus()}
-								/>
-								<ExpenseTextField
-									id={EXPENSE_AMOUNT_FIELD_ID}
-									label={t('fields.amount')}
-									value={amountStr}
-									onChange={(value) => {
-										setAmountStr(value);
-										onClearFieldError('amount');
-										onClearFieldError('splits');
-									}}
-									inputMode="decimal"
-									placeholder={t('fields.amountPlaceholder')}
-									suffix={currency === 'EUR' ? '€' : currency}
 									disabled={formSaving}
-									error={textError(fieldErrors.amount)}
-									enterKeyHint="done"
+									enterKeyHint={hasAmount ? 'done' : 'next'}
+									onEnter={() => onEnter(EXPENSE_AMOUNT_FIELD_ID, hasAmount)}
 								/>
-								<ExpenseCategoryChips
-									value={category}
-									onChange={setCategory}
-									disabled={formSaving}
-								/>
-								<ExpensePayerDateFields
-									paidByMemberId={paidByMemberId}
-									setPaidByMemberId={setPaidByMemberId}
-									payerOptions={payerOptions}
-									identityMemberId={identityMemberId}
-									isEditingExpense={isEditingExpense}
-									occurredOn={extras.occurredOn}
-									setOccurredOn={extras.setOccurredOn}
-									dateError={textError(fieldErrors.date)}
-									onClearDateError={() => onClearFieldError('date')}
-									formSaving={formSaving}
-								/>
-								<ExpenseSplitFieldset
+								<div className="-mt-1.5 flex flex-col">
+									<ExpenseSplitRow
+										members={members}
+										splitCandidates={splitCandidates}
+										splitMode={splitMode}
+										setSplitMode={setSplitMode}
+										manualSplits={manualSplits}
+										setManualSplits={setManualSplits}
+										participantIds={extras.participantIds}
+										setParticipantIds={extras.setParticipantIds}
+										previewSplits={previewSplits}
+										identityMemberId={identityMemberId}
+										error={textError(fieldErrors.splits)}
+										onClearError={() => onClearFieldError('splits')}
+										amountStr={amountStr}
+										currency={currency}
+										isEditingExpense={isEditingExpense}
+										disabled={formSaving}
+									/>
+									<ExpenseDatePayerRows
+										occurredOn={extras.occurredOn}
+										setOccurredOn={(value) => {
+											extras.setOccurredOn(value);
+											onClearFieldError('date');
+										}}
+										dateError={textError(fieldErrors.date)}
+										paidByMemberId={paidByMemberId}
+										setPaidByMemberId={setPaidByMemberId}
+										payerOptions={payerOptions}
+										identityMemberId={identityMemberId}
+										payerLocked={isEditingExpense}
+										disabled={formSaving}
+									/>
+									<ExpenseExtras
+										shareCode={shareCode}
+										imageUrl={imageUrl}
+										setImageUrl={setImageUrl}
+										recurringIntervalMonths={recurringIntervalMonths}
+										setRecurringIntervalMonths={setRecurringIntervalMonths}
+										editingRecurringExpense={editingRecurringExpense}
+										isEditingQueuedExpense={isEditingQueuedExpense}
+										isEditingQueuedRecurring={isEditingQueuedRecurring}
+										onSaveRecurringTemplate={onSaveRecurringTemplate}
+										recurringTemplateCount={recurringTemplateCount}
+										formSaving={formSaving}
+										onImageUploadingChange={setImageUploading}
+									/>
+								</div>
+								<SettledShareAlert
+									shares={changedSettledShares}
 									members={members}
-									splitCandidates={splitCandidates}
-									splitMode={splitMode}
-									setSplitMode={setSplitMode}
-									manualSplits={manualSplits}
-									setManualSplits={setManualSplits}
-									participantIds={extras.participantIds}
-									setParticipantIds={extras.setParticipantIds}
-									changedSettledShares={changedSettledShares}
-									splitsError={textError(fieldErrors.splits)}
-									onClearSplitsError={() => onClearFieldError('splits')}
-									amountStr={amountStr}
 									currency={currency}
-									paidByMemberId={paidByMemberId}
-									previewSplits={previewSplits}
-									isEditingExpense={isEditingExpense}
-									formSaving={formSaving}
-								/>
-								<Separator />
-								<ExpenseExtras
-									shareCode={shareCode}
-									imageUrl={imageUrl}
-									setImageUrl={setImageUrl}
-									recurringIntervalMonths={recurringIntervalMonths}
-									setRecurringIntervalMonths={setRecurringIntervalMonths}
-									editingRecurringExpense={editingRecurringExpense}
-									isEditingQueuedExpense={isEditingQueuedExpense}
-									isEditingQueuedRecurring={isEditingQueuedRecurring}
-									onSaveRecurringTemplate={onSaveRecurringTemplate}
-									recurringTemplateCount={recurringTemplateCount}
-									formSaving={formSaving}
-									onImageUploadingChange={setImageUploading}
 								/>
 								{formError && (
-									<Alert ref={formErrorRef} variant="destructive">
-										<AlertDescription>{message(formError)}</AlertDescription>
-										{conflictExpenseId && (
-											<div className="flex flex-col gap-2 pt-3">
-												<Button type="button" variant="outline" onClick={onReloadServerVersion}>
-													{t('actions.loadServer')}
-												</Button>
-												<Button type="button" variant="outline" onClick={onKeepDraft}>
-													{t('actions.keepDraft')}
-												</Button>
-											</div>
-										)}
-									</Alert>
+									<SaveErrorAlert
+										ref={formErrorRef}
+										error={message(formError)}
+										conflict={conflictExpenseId !== null}
+										onReloadServerVersion={onReloadServerVersion}
+										onKeepDraft={onKeepDraft}
+									/>
 								)}
-							</FieldGroup>
+							</div>
 						</div>
-						<Separator />
 						<div
 							className={cn(
-								'flex shrink-0 flex-col gap-2 px-4',
-								// With the keyboard open the safe area is irrelevant and the back arrow already cancels, so more of the form stays visible.
-								keyboardOpen ? 'py-2' : 'pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+								'flex shrink-0 flex-col gap-2 bg-popover px-5 pt-2',
+								// The keyboard covers the safe area, so more of the form stays visible.
+								keyboardOpen ? 'pb-2' : 'pb-[max(1.25rem,env(safe-area-inset-bottom))]',
 							)}
 						>
-							<div className="flex flex-col gap-2">
-								<Button
-									type="submit"
-									className="w-full"
-									disabled={submitBlocked}
-									aria-label={message(submitLabel.accessibleName)}
-								>
-									{formSaving && <Spinner data-icon="inline-start" aria-hidden />}
-									{message(submitLabel.text)}
-								</Button>
-								<Button
-									type="button"
-									variant="ghost"
-									className={cn('w-full', keyboardOpen && 'hidden')}
-									onClick={requestClose}
-									disabled={formSaving}
-								>
-									{t('actions.cancel')}
-								</Button>
-							</div>
+							<Button
+								type="submit"
+								size="lg"
+								disabled={submitBlocked}
+								aria-label={message(submitLabel.accessibleName)}
+							>
+								{formSaving && <Spinner data-icon="inline-start" aria-hidden />}
+								{message(submitLabel.text)}
+							</Button>
 							{editingTemplate && (
 								<Button
 									type="button"
-									variant="ghost"
-									size="sm"
-									className="self-start"
+									size="lg"
+									variant="secondary"
 									disabled={submitBlocked}
 									onClick={onSubmit}
 								>
@@ -378,9 +376,8 @@ export function ExpenseFormSection({
 							)}
 						</div>
 					</form>
-				</DialogContent>
-			</Dialog>
-
+				</DrawerContent>
+			</Drawer>
 			<ReplaceDraftDialog
 				open={replaceOpen}
 				onOpenChange={setReplaceOpen}

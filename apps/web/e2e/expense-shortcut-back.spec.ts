@@ -45,8 +45,8 @@ test('system back after discarding a shortcut form does not reopen it', async ({
 	await openShortcut(page);
 	const form = page.getByRole('dialog');
 	await form.getByLabel('Beschreibung').fill('Wocheneinkauf');
-	await form.getByRole('button', { name: 'Ausgabe abbrechen' }).click();
-	await page.getByRole('alertdialog').getByRole('button', { name: 'Entwurf verwerfen' }).click();
+	await form.getByRole('button', { name: 'Schließen' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Verwerfen' }).click();
 	await expect(form).toBeHidden();
 	await expectNoMarkerEntry(page);
 
@@ -78,7 +78,7 @@ test('system back after cancelling an untouched shortcut form does not reopen it
 	page,
 }) => {
 	await openShortcut(page);
-	await page.getByRole('dialog').getByRole('button', { name: 'Ausgabe abbrechen' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Schließen' }).click();
 	await expect(page.getByRole('dialog')).toBeHidden();
 	await expectNoMarkerEntry(page);
 
@@ -96,8 +96,8 @@ test('system back after discarding on a slow device does not reopen the form', a
 	});
 	const form = page.getByRole('dialog');
 	await form.getByLabel('Beschreibung').fill('Wocheneinkauf');
-	await form.getByRole('button', { name: 'Ausgabe abbrechen' }).click();
-	await page.getByRole('alertdialog').getByRole('button', { name: 'Entwurf verwerfen' }).click();
+	await form.getByRole('button', { name: 'Schließen' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Verwerfen' }).click();
 	await expect(form).toBeHidden();
 	await expectNoMarkerEntry(page);
 

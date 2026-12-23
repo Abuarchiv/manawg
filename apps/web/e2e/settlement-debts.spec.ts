@@ -69,12 +69,11 @@ test.describe('debt overview', () => {
 	});
 });
 
-test.describe('debt summary reminder link', () => {
+test.describe('open payments and balances', () => {
 	skipUnlessFixtures();
 
-	test('keeps finance actions and expense summary keyboard-operable at phone sizes', async ({
+	test('keeps finance actions and balances keyboard-operable at phone sizes', async ({
 		page,
-		browserName,
 	}, testInfo) => {
 		const { shareCode, memberId } = FIXTURE_WG;
 		const otherMemberId = '11111111-1111-4111-8111-111111111111';
@@ -146,52 +145,106 @@ test.describe('debt summary reminder link', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 		await dismissOnboarding(page);
 
-		const debtList = page.getByRole('list', { name: 'Deine offenen Zahlungen' });
+		// The sum of the largest debt is the heading; every open payment follows below it.
+		const headline = page.getByRole('heading', { name: /schuldet dir/ });
+		await expect(headline).toContainText('123,45');
+		const debtList = page.getByRole('list', { name: 'Offene Zahlungen' });
 		await expect(debtList).toBeVisible();
-		// With three or more members the balances are always visible, in words instead of a bare sign.
-		const balanceList = page.getByRole('list', { name: 'Saldo pro Mitglied' });
-		await expect(balanceList).toBeVisible();
-		await expect(balanceList.getByRole('listitem').filter({ hasText: 'Kai' })).toContainText(
-			'ausgeglichen',
-		);
-		await expect(
-			balanceList.getByRole('listitem').filter({ hasText: longMemberName }).first(),
-		).toContainText(/schuldet|bekommt/);
-		const balanceLabel = page.getByText('Dein Saldo', { exact: true });
-		await expect(balanceLabel).toBeVisible();
-		// The balance is the heading; the open payments follow directly below.
-		const balancePrecedesDebtsInDom = await balanceLabel.evaluate((node) => {
-			const debt = document.querySelector('[aria-label="Deine offenen Zahlungen"]');
+		const headlinePrecedesDebtsInDom = await headline.evaluate((node) => {
+			const debt = document.querySelector('[aria-labelledby="open-payments-heading"] li');
 			return debt
 				? Boolean(node.compareDocumentPosition(debt) & Node.DOCUMENT_POSITION_FOLLOWING)
 				: false;
 		});
-		expect(balancePrecedesDebtsInDom).toBe(true);
-		const debts = debtList.locator('[data-slot="item"]');
+		expect(headlinePrecedesDebtsInDom).toBe(true);
+		const debts = debtList.getByRole('listitem');
 		await expect(debts).toHaveCount(2);
 		const secondaryDebt = debts.nth(1);
-		const settleButton = secondaryDebt.getByRole('button', { name: 'Ausgleichen' });
-		const remindButton = secondaryDebt.getByRole('button', { name: 'Erinnern', exact: true });
+		// The name tells the payments apart: who pays whom, and how much.
+		const settleButton = secondaryDebt.getByRole('button', {
+			name: /^Ausgleichen: A+ an Abu, 10,00\s€$/,
+		});
+		const firstSettleButton = debts.nth(0).getByRole('button', { name: /^Ausgleichen: / });
 		await expect(settleButton).toBeVisible();
-		await expect(remindButton).toBeVisible();
-		await settleButton.focus();
+		await firstSettleButton.focus();
 		await page.keyboard.press('Tab');
-		await expect(remindButton).toBeFocused();
-		const reminderLink = page.getByRole('link', { name: 'Alle Erinnerungen' });
-		await expect(reminderLink).toBeVisible();
-		await expect(reminderLink).toHaveAttribute('href', `/wg/${shareCode}/reminders`);
-		await reminderLink.focus();
-		await expect(reminderLink).toBeFocused();
-		await page.keyboard.press('Tab');
-		await page.keyboard.press('Shift+Tab');
-		if (browserName === 'webkit') {
-			// WebKit's native reverse Tab traversal can skip anchors without Full Keyboard Access.
-			await reminderLink.focus();
-		}
-		await expect(reminderLink).toBeFocused();
+		await expect(settleButton).toBeFocused();
 		await expect
-			.poll(() => reminderLink.evaluate((node) => node.matches(':focus-visible')))
+			.poll(() => settleButton.evaluate((node) => node.matches(':focus-visible')))
 			.toBe(true);
+		// Several people owe money: one way to remind them all instead of one per row.
+		await expect(page.getByRole('link', { name: 'Erinnern', exact: true })).toHaveAttribute(
+			'href',
+			`/wg/${shareCode}/reminders`,
+		);
+
+		// With three or more members everybody's balance is one tap away, in words instead of a sign.
+		const openMore = page.getByRole('button', { name: 'Mehr zu Ausgaben' });
+		const balances = page.getByRole('dialog', { name: 'Salden der WG' });
+		const balanceList = balances.getByRole('list', { name: 'Saldo pro Mitglied' });
+		const chfBalance = balanceList
+			.getByRole('listitem')
+			.filter({ hasText: longMemberName })
+			.filter({ hasText: 'CHF' });
+		await openMore.focus();
+		await page.keyboard.press('Enter');
+		await page.getByRole('menuitem', { name: 'Salden der WG' }).focus();
+		await page.keyboard.press('Enter');
+		await expect(balanceList).toBeVisible();
+		await expect(balanceList.getByRole('listitem').filter({ hasText: 'Kai' })).toContainText(
+			'ausgeglichen',
+		);
+		await expect(chfBalance).toHaveCount(1);
+		await expect(chfBalance).toContainText('schuldet');
+
+		for (const theme of ['light', 'dark'] as const) {
+			await page.emulateMedia({ colorScheme: theme });
+			for (const width of [320, 360, 390]) {
+				await page.setViewportSize({ width, height: 844 });
+				await page.evaluate(() => {
+					document.documentElement.style.setProperty('font-size', '200%', 'important');
+				});
+				const metrics = await chfBalance.evaluate((row) => {
+					const [name, amount] = row.querySelectorAll<HTMLElement>(
+						':scope > span:last-child > span:first-child > span',
+					);
+					if (!name || !amount) throw new Error('Balance row layout is incomplete');
+					const nameRect = name.getBoundingClientRect();
+					const amountRect = amount.getBoundingClientRect();
+					const rowRect = row.getBoundingClientRect();
+					return {
+						nameWidth: nameRect.width,
+						nameClipped: name.scrollWidth > name.clientWidth + 1,
+						nameRight: nameRect.right,
+						rowLeft: rowRect.left,
+						rowRight: rowRect.right,
+						amountLeft: amountRect.left,
+						amountRight: amountRect.right,
+					};
+				});
+				const at = `${width}px / ${theme}`;
+				expect(metrics.nameWidth, `${at}: member name must have visible width`).toBeGreaterThan(32);
+				expect(metrics.nameClipped, `${at}: member name must not be clipped`).toBe(false);
+				expect(metrics.nameRight, `${at}: member name extends beyond its row`).toBeLessThanOrEqual(
+					metrics.rowRight + 1,
+				);
+				expect(
+					metrics.amountLeft,
+					`${at}: balance amount starts outside its row`,
+				).toBeGreaterThanOrEqual(metrics.rowLeft - 1);
+				expect(
+					metrics.amountRight,
+					`${at}: balance amount extends beyond its row`,
+				).toBeLessThanOrEqual(metrics.rowRight + 1);
+				await page.screenshot({
+					path: testInfo.outputPath(`balances-${width}-${theme}.png`),
+					animations: 'disabled',
+				});
+			}
+		}
+		await balances.getByRole('button', { name: 'Schließen', exact: true }).click();
+		await expect(balances).toBeHidden();
+
 		for (const theme of ['light', 'dark'] as const) {
 			await page.emulateMedia({ colorScheme: theme });
 			for (const textScale of ['100%', '200%'] as const) {
@@ -200,121 +253,45 @@ test.describe('debt summary reminder link', () => {
 				}, textScale);
 				for (const width of [320, 360, 390]) {
 					await page.setViewportSize({ width, height: 844 });
-					// Measure both buttons in the same frame: getBoundingClientRect is
-					// viewport-relative, and two separate evaluate calls can straddle
-					// scroll or render steps and report a false overlap.
-					const metrics = await secondaryDebt.evaluate((row) =>
-						(['Ausgleichen', 'Erinnern'] as const).map((label) => {
-							const element = [...row.querySelectorAll('button')].find(
-								(button) => button.textContent?.trim() === label,
-							);
-							if (!element) throw new Error(`${label} button missing`);
-							const buttonRect = element.getBoundingClientRect();
-							const textRange = document.createRange();
-							textRange.selectNodeContents(element);
-							const textRect = textRange.getBoundingClientRect();
-							const hitTarget = getComputedStyle(element, '::after');
-							return {
-								button: {
-									left: buttonRect.left,
-									right: buttonRect.right,
-									top: buttonRect.top,
-									bottom: buttonRect.bottom,
-								},
-								textFits:
-									textRect.left >= buttonRect.left - 1 && textRect.right <= buttonRect.right + 1,
-								touchWidth: Number.parseFloat(hitTarget.minWidth),
-								touchHeight: Number.parseFloat(hitTarget.height),
-							};
-						}),
-					);
-					const [settle, remind] = tuple(metrics, 2);
-					const buttonsOverlap =
-						settle.button.left < remind.button.right &&
-						remind.button.left < settle.button.right &&
-						settle.button.top < remind.button.bottom &&
-						remind.button.top < settle.button.bottom;
+					const settle = await settleButton.evaluate((element) => {
+						const buttonRect = element.getBoundingClientRect();
+						const contentRange = document.createRange();
+						contentRange.selectNodeContents(element);
+						const contentRect = contentRange.getBoundingClientRect();
+						const hitTarget = getComputedStyle(element, '::after');
+						return {
+							left: buttonRect.left,
+							right: buttonRect.right,
+							contentFits:
+								contentRect.left >= buttonRect.left - 1 &&
+								contentRect.right <= buttonRect.right + 1,
+							touchWidth: Number.parseFloat(hitTarget.minWidth),
+							touchHeight: Number.parseFloat(hitTarget.height),
+						};
+					});
 					const layout = await page.evaluate(() => ({
 						viewport: document.documentElement.clientWidth,
 						scroll: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
 					}));
+					const at = `${width}px / ${textScale} / ${theme}`;
 
-					expect(
-						buttonsOverlap,
-						`${width}px / ${textScale} / ${theme}: action buttons overlap`,
-					).toBe(false);
-					expect(
-						settle.textFits,
-						`${width}px / ${textScale} / ${theme}: settlement text clips`,
-					).toBe(true);
-					expect(remind.textFits, `${width}px / ${textScale} / ${theme}: reminder text clips`).toBe(
-						true,
+					expect(settle.contentFits, `${at}: settlement text clips`).toBe(true);
+					expect(settle.left, `${at}: button starts outside`).toBeGreaterThanOrEqual(0);
+					expect(settle.right, `${at}: button ends outside`).toBeLessThanOrEqual(width);
+					expect(layout.scroll, `${at}: page overflows horizontally`).toBeLessThanOrEqual(
+						layout.viewport,
 					);
-					expect(
-						layout.scroll,
-						`${width}px / ${textScale} / ${theme}: page overflows horizontally`,
-					).toBeLessThanOrEqual(layout.viewport);
 					expect(settle.touchWidth).toBeGreaterThanOrEqual(44);
 					expect(settle.touchHeight).toBeGreaterThanOrEqual(44);
-					if (textScale === '200%') {
-						const balanceBox = await balanceLabel.boundingBox();
-						const debtBox = await debtList.boundingBox();
-						if (!balanceBox || !debtBox) throw new Error('Summary must have layout boxes');
-						expect(balanceBox.y).toBeLessThan(debtBox.y);
-						const chfBalance = balanceList
-							.getByRole('listitem')
-							.filter({ hasText: longMemberName })
-							.filter({ hasText: 'CHF' });
-						await expect(chfBalance).toHaveCount(1);
-						const balanceMetrics = await chfBalance.evaluate((row) => {
-							const name = row.firstElementChild?.lastElementChild as HTMLElement | null;
-							const amount = row.lastElementChild as HTMLElement | null;
-							const card = row.closest('[data-slot="card"]') as HTMLElement | null;
-							if (!name || !amount || !card) throw new Error('Balance row layout is incomplete');
-							const nameRect = name.getBoundingClientRect();
-							const amountRect = amount.getBoundingClientRect();
-							const cardRect = card.getBoundingClientRect();
-							return {
-								nameWidth: nameRect.width,
-								nameClientWidth: name.clientWidth,
-								nameScrollWidth: name.scrollWidth,
-								nameRight: nameRect.right,
-								cardRight: cardRect.right,
-								amountLeft: amountRect.left,
-								amountRight: amountRect.right,
-								cardLeft: cardRect.left,
-							};
-						});
-						expect(
-							balanceMetrics.nameWidth,
-							`${width}px / ${theme}: member name must have visible width`,
-						).toBeGreaterThan(32);
-						expect(
-							balanceMetrics.nameScrollWidth,
-							`${width}px / ${theme}: member name must not be clipped`,
-						).toBeLessThanOrEqual(balanceMetrics.nameClientWidth + 1);
-						expect(
-							balanceMetrics.nameRight,
-							`${width}px / ${theme}: member name extends beyond its card`,
-						).toBeLessThanOrEqual(balanceMetrics.cardRight + 1);
-						expect(
-							balanceMetrics.amountLeft,
-							`${width}px / ${theme}: balance amount starts outside its card`,
-						).toBeGreaterThanOrEqual(balanceMetrics.cardLeft - 1);
-						expect(
-							balanceMetrics.amountRight,
-							`${width}px / ${theme}: balance amount extends beyond its card`,
-						).toBeLessThanOrEqual(balanceMetrics.cardRight + 1);
-						await page.screenshot({
-							path: testInfo.outputPath(`reminders-${width}-${theme}.png`),
-							animations: 'disabled',
-						});
-					}
 				}
 			}
 		}
+
+		await page.getByRole('button', { name: 'Mehr zu Ausgaben' }).focus();
+		await page.keyboard.press('Enter');
+		const reminderLink = page.getByRole('menuitem', { name: 'Erinnerungen' });
+		await expect(reminderLink).toHaveAttribute('href', `/wg/${shareCode}/reminders`);
 		await reminderLink.focus();
-		await expect(reminderLink).toBeFocused();
 		await page.keyboard.press('Enter');
 		await expect(page).toHaveURL(new RegExp(`/wg/${shareCode}/reminders$`));
 	});
@@ -326,7 +303,7 @@ test.describe('debt settle error notice', () => {
 
 	const MINA_ID = '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55';
 
-	test('two members need no balance list; the dialog offers one action unless cash differs', async ({
+	test('two members need no balance list; the sheet offers one action unless cash differs', async ({
 		page,
 	}) => {
 		const { shareCode, memberId } = FIXTURE_WG;
@@ -385,48 +362,54 @@ test.describe('debt settle error notice', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 		await dismissOnboarding(page);
-		await expect(page.getByRole('list', { name: 'Deine offenen Zahlungen' })).toBeVisible();
-		await expect(page.getByRole('list', { name: 'Saldo pro Mitglied' })).toHaveCount(0);
+		const settle = page.getByRole('button', { name: /^Ausgleichen: Mina an .+, 10,00\s€$/ });
+		await expect(settle).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Salden' })).toHaveCount(0);
 
-		// The dialog opens at once; its confirm button stays disabled until the preview arrived.
-		await page.getByRole('button', { name: 'Ausgleichen' }).click();
-		const dialog = page.getByRole('alertdialog', { name: 'Bereits erfolgte Zahlung bestätigen' });
+		// The sheet opens at once; its confirm button stays disabled until the preview arrived.
+		await settle.click();
+		const dialog = page.getByRole('dialog', { name: 'Zahlung eintragen' });
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByRole('button', { name: /Prüft/ })).toBeDisabled();
-		// Cancelling mid-load frees the row button at once.
-		await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+		// Closing mid-load frees the button on the page at once.
+		await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
 		await expect(dialog).not.toBeVisible();
-		await expect(page.getByRole('button', { name: 'Ausgleichen' })).toBeEnabled();
-		await page.getByRole('button', { name: 'Ausgleichen' }).click();
+		await expect(settle).toBeEnabled();
+		await settle.click();
 		await expect(dialog).toBeVisible();
 		release();
 
-		// Equal amounts: one primary action, notes behind "Details".
+		// Equal amounts: nothing to choose, the covered expenses one tap away.
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();
 		await expect(dialog.getByRole('button', { name: /bar eintragen/ })).toHaveCount(0);
-		await expect(dialog.getByText('Diese Anteile wurden aktuell geprüft.')).toHaveCount(0);
-		await dialog.getByRole('button', { name: 'Details' }).click();
-		await expect(dialog.getByText('Diese Anteile wurden aktuell geprüft.')).toBeVisible();
-		await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+		await expect(dialog.getByText('ManaWG überweist kein Geld')).toBeVisible();
+		const shares = dialog.getByRole('list', { name: 'Enthaltene Ausgaben' });
+		await expect(shares).toHaveCount(0);
+		await dialog.getByRole('button', { name: '1 Ausgabe anzeigen' }).click();
+		await expect(shares).toContainText('Miete');
+		await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
 		await expect(dialog).not.toBeVisible();
 
-		// A larger net balance adds the cash alternative next to the open-remainder note.
+		// A larger net balance adds a choice and starts with the full amount. The button and the slider record the
+		// amount that is shown, and the line below it names what stays open.
 		netCents = 1500;
-		await page.getByRole('button', { name: 'Ausgleichen' }).click();
+		await settle.click();
+		await expect(dialog.getByRole('button', { name: /^15,00\s€ bar eintragen$/ })).toBeVisible();
+		await expect(dialog.getByRole('radio', { name: /Ganzer Betrag.*15,00\s€/ })).toBeChecked();
+		await expect(dialog.getByText('Danach ist nichts mehr offen.')).toBeVisible();
+		await expect(dialog.getByText(/^15,00\s€ zu\sdir schieben$/)).toBeVisible();
+		await dialog.getByRole('radio', { name: /Teilbetrag.*10,00\s€/ }).check({ force: true });
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();
-		await expect(
-			dialog.getByRole('button', { name: /Gesamten Saldo 15,00 € bar eintragen/ }),
-		).toBeVisible();
-		await expect(dialog.getByText('5,00 € des verrechneten Saldos')).toBeVisible();
+		await expect(dialog.getByRole('button', { name: /bar eintragen/ })).toHaveCount(0);
+		await expect(dialog.getByText(/^Von 15,00\s€ bleiben 5,00\s€ offen\.$/)).toBeVisible();
+		await expect(dialog.getByText(/^10,00\s€ zu\sdir schieben$/)).toBeVisible();
 	});
 
-	test('cancelling the settle-confirmation dialog clears a failed settle attempt error', async ({
-		page,
-	}) => {
+	test('closing the payment sheet clears a failed settle attempt error', async ({ page }) => {
 		const { shareCode, memberId } = FIXTURE_WG;
 
 		await setupMember(page);
@@ -481,8 +464,8 @@ test.describe('debt settle error notice', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'Ausgleichen' }).click();
-		const dialog = page.getByRole('alertdialog', { name: 'Bereits erfolgte Zahlung bestätigen' });
+		await page.getByRole('button', { name: /^Ausgleichen: / }).click();
+		const dialog = page.getByRole('dialog', { name: 'Zahlung eintragen' });
 		await expect(dialog).toBeVisible();
 
 		await dialog.getByRole('button', { name: /als bezahlt eintragen/i }).click();
@@ -490,7 +473,7 @@ test.describe('debt settle error notice', () => {
 			dialog.getByText('Ausgleich konnte nicht gespeichert werden', { exact: false }),
 		).toBeVisible();
 
-		await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+		await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
 		await expect(dialog).not.toBeVisible();
 		await expect(
 			page.getByText('Ausgleich konnte nicht gespeichert werden', { exact: false }),

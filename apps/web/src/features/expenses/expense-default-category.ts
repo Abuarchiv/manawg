@@ -49,7 +49,7 @@ const BOUGHT: readonly Guess[] = [
 const PAID: readonly Guess[] = [
 	['groceries', ['tote', 'netbag', 'cheese', 'cake']],
 	['housing', ['keys', 'router', 'bulb', 'radiator', 'kettle']],
-	['transport', ['fuel', 'bike', 'car', 'suitcase', 'travelbag']],
+	['transport', ['fuel', 'bike', 'car', 'suitcase']],
 	[
 		'leisure',
 		[
@@ -73,7 +73,6 @@ const PAID: readonly Guess[] = [
 		'household',
 		[
 			'pan',
-			'lamp',
 			'powerstrip',
 			'washing',
 			'wrench',

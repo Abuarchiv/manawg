@@ -3,6 +3,7 @@
 
 import { expect, test } from '@playwright/test';
 import { API, expense, mockReads, queuedActionCount } from './support/expense-idempotency';
+import { editExpense, expenseRow } from './support/expense-sheet';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -55,17 +56,13 @@ test('a second offline edit replaces the queued update and replays once', async 
 	await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 	await dismissOnboarding(page);
 	// Going offline before the first list load lands leaves no row to edit.
-	await expect(
-		page.getByRole('button', { name: `Aktionen für ${original.description}` }),
-	).toBeVisible();
+	await expect(expenseRow(page, original.description)).toBeVisible();
 
 	offline = true;
 	await context.setOffline(true);
 	let current = original.description;
 	for (const next of ['Einkauf A', 'Einkauf B']) {
-		await page.getByRole('button', { name: `Aktionen für ${current}` }).click();
-		await page.getByRole('menuitem', { name: 'Bearbeiten', exact: true }).click();
-		const form = page.getByRole('dialog');
+		const form = await editExpense(page, current);
 		await form.getByLabel('Beschreibung').fill(next);
 		await form.getByRole('button', { name: 'Ausgabe speichern', exact: true }).click();
 		await expect(form).toBeHidden();

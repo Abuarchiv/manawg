@@ -7,6 +7,7 @@ import {
 	getOfflineActionRequest,
 } from '../src/core/offline/offline-queue';
 import type { Expense } from '../src/features/expenses/expense-types';
+import { editExpense, expenseRow, openExpense } from './support/expense-sheet';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -37,26 +38,27 @@ test.describe('expense row reflow', () => {
 				},
 			}),
 		);
+		const expense = {
+			id: EXPENSE_ID,
+			paidByMemberId: memberId,
+			amountCents: 12345,
+			currency: 'EUR',
+			description: DESCRIPTION,
+			imageUrl: null,
+			occurredAt: '2026-09-24T17:00:00.000Z',
+			createdAt: '2026-09-24T17:00:00.000Z',
+			updatedAt: '2026-09-24T17:00:00.000Z',
+			splits: [],
+		};
+		// The newest expense is a picture card, so the one under test comes second.
+		const newest = {
+			...expense,
+			id: '9af0f27a-3d2b-4983-b5cb-3920f6d6e520',
+			description: `Neu: ${DESCRIPTION}`,
+			occurredAt: '2026-09-25T17:00:00.000Z',
+		};
 		await page.route(`**/api/wg/${shareCode}/expenses`, (route) =>
-			route.fulfill({
-				json: {
-					expenses: [
-						{
-							id: EXPENSE_ID,
-							paidByMemberId: memberId,
-							amountCents: 12345,
-							currency: 'EUR',
-							description: DESCRIPTION,
-							imageUrl: null,
-							occurredAt: '2026-09-24T17:00:00.000Z',
-							createdAt: '2026-09-24T17:00:00.000Z',
-							updatedAt: '2026-09-24T17:00:00.000Z',
-							splits: [],
-						},
-					],
-					payments: [],
-				},
-			}),
+			route.fulfill({ json: { expenses: [newest, expense], payments: [] } }),
 		);
 		await page.route(`**/api/wg/${shareCode}/recurring-expenses`, (route) =>
 			route.fulfill({ json: { recurringExpenses: [] } }),
@@ -71,8 +73,10 @@ test.describe('expense row reflow', () => {
 
 		const row = page.locator(`#expense-${EXPENSE_ID}`);
 		const title = row.getByText(DESCRIPTION, { exact: true });
-		const amount = row.getByRole('button').first().locator('span.font-mono');
-		const action = row.getByRole('button', { name: `Aktionen für ${DESCRIPTION}` });
+		const amount = row.getByText(/^123,45\s€$/);
+		const action = expenseRow(page, DESCRIPTION);
+		const sheet = page.getByRole('dialog', { name: 'Ausgabe', exact: true });
+		const edit = sheet.getByRole('button', { name: 'Bearbeiten', exact: true });
 		await expect(title).toBeVisible();
 
 		for (const theme of ['light', 'dark'] as const) {
@@ -104,31 +108,34 @@ test.describe('expense row reflow', () => {
 					).toBeLessThan(500);
 					expect(layout.rowScrollWidth).toBeLessThanOrEqual(layout.rowClientWidth);
 					expect(documentWidth.scroll).toBeLessThanOrEqual(documentWidth.client);
+					const titleBox = await title.boundingBox();
+					const amountBox = await amount.boundingBox();
+					if (!titleBox || !amountBox) throw new Error('expense title or amount missing');
+					expect(amountBox.x + amountBox.width).toBeLessThanOrEqual(width);
+					// The amount stands beside the title, or below it where both do not fit.
+					expect(
+						amountBox.x >= titleBox.x + titleBox.width - 1 ||
+							amountBox.y >= titleBox.y + titleBox.height - 1,
+					).toBe(true);
 					if (width === 390 && !largeText) {
-						const titleBox = await title.boundingBox();
-						const amountBox = await amount.boundingBox();
-						if (!titleBox || !amountBox) throw new Error('expense title or amount missing');
-						expect(Math.abs(titleBox.y - amountBox.y)).toBeLessThan(2);
+						expect(amountBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width - 1);
 					}
 
 					await expect(action).toBeVisible();
-					await action.focus();
-					await page.keyboard.press('Enter');
-					await expect(
-						page.getByRole('menuitem', { name: 'Bearbeiten', exact: true }),
-					).toBeVisible();
-					await page.keyboard.press('Escape');
-					await action.tap();
-					await expect(
-						page.getByRole('menuitem', { name: 'Bearbeiten', exact: true }),
-					).toBeVisible();
-					// An Escape right after opening can land during the opening phase; keep measuring only
-					// once the menu is really gone. Otherwise WebKit still shows it at the old, wider
-					// anchor position and the next pass reports a false overflow.
-					await expect(async () => {
-						await page.keyboard.press('Escape');
-						await expect(page.getByRole('menu')).toHaveCount(0, { timeout: 500 });
-					}).toPass();
+					for (const input of width === 320 ? (['key', 'touch'] as const) : (['touch'] as const)) {
+						if (input === 'touch') await action.tap();
+						else {
+							await action.focus();
+							await page.keyboard.press('Enter');
+						}
+						await expect(edit).toBeInViewport();
+						// An Escape right after opening can land during the opening phase; keep measuring
+						// only once the sheet is really gone.
+						await expect(async () => {
+							await page.keyboard.press('Escape');
+							await expect(sheet).toHaveCount(0, { timeout: 1000 });
+						}).toPass();
+					}
 				}
 			}
 		}
@@ -140,8 +147,8 @@ test.describe('expense row reflow', () => {
 		await page.evaluate(() => {
 			document.documentElement.style.fontSize = '';
 		});
-		await action.tap();
-		await page.getByRole('menuitem', { name: 'Löschen', exact: true }).click();
+		await openExpense(page, DESCRIPTION);
+		await sheet.getByRole('button', { name: 'Löschen', exact: true }).click();
 		await page
 			.getByRole('alertdialog')
 			.getByRole('button', { name: 'Löschen', exact: true })
@@ -240,14 +247,12 @@ test.describe('expense currency edit', () => {
 		);
 
 		for (const expense of expenses) {
-			await page.getByRole('button', { name: `Aktionen für ${expense.description}` }).click();
-			await page.getByRole('menuitem', { name: 'Bearbeiten', exact: true }).click();
-			const dialog = page.getByRole('dialog');
-			await expect(dialog).toBeVisible();
-			const amountGroup = dialog.getByLabel('Betrag').locator('xpath=..');
+			const dialog = await editExpense(page, expense.description);
+			const amountGroup = dialog.locator('label[for="expense-amount"]');
 			await expect(amountGroup).toContainText(expense.currency);
 			await expect(amountGroup).not.toContainText('€');
 			// A single-debtor split is an equal split among participants, so open the manual fields.
+			await dialog.getByRole('button', { name: /^Aufteilung Gleichmäßig/ }).click();
 			await dialog.getByRole('button', { name: 'Aufteilung: Manuell', exact: true }).click();
 			const shareGroup = dialog
 				.getByLabel(`Anteil Mina in ${expense.currency}`)
@@ -266,10 +271,16 @@ test.describe('expense currency edit', () => {
 					await expectNoHorizontalOverflow(page, width, [amountGroup, shareGroup, manualSummary]);
 				}
 			}
-			await page.getByRole('button', { name: 'Aufteilung: Gleichmäßig', exact: true }).click();
-			const splitReview = dialog.getByRole('list', { name: 'Anteile vor dem Speichern' });
+			await dialog.getByRole('button', { name: 'Aufteilung: Gleichmäßig', exact: true }).click();
+			// With a second person in, the shares show at the faces and under the amount.
+			const splitReview = dialog.getByRole('group', { name: 'Beteiligte Personen' });
+			const ownShare = splitReview.getByRole('checkbox', { name: 'Du', exact: true });
+			await ownShare.check();
 			await expect(splitReview).toContainText(splitCurrencyLabels[expense.currency]);
 			await expect(splitReview).not.toContainText('€');
+			await expect(dialog.getByText('Dein Anteil').locator('xpath=..')).toContainText(
+				splitCurrencyLabels[expense.currency],
+			);
 
 			for (const theme of ['light', 'dark'] as const) {
 				await page.emulateMedia({ colorScheme: theme });
@@ -282,7 +293,8 @@ test.describe('expense currency edit', () => {
 			}
 
 			// Back on the saved equal split, so nothing changed and closing asks nothing.
-			await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+			await ownShare.uncheck();
+			await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
 			await expect(page.getByRole('alertdialog')).toBeHidden();
 			await expect(dialog).toBeHidden();
 		}
@@ -385,6 +397,7 @@ test.describe('expense edit payer', () => {
 		await openExpenses(page, []);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
 		await expect(page.getByLabel('Bezahlt von')).toBeEnabled();
+		await page.getByRole('button', { name: /^Aufteilung Gleichmäßig/ }).click();
 		await expect(page.getByLabel('Aufteilung: Gleichmäßig')).toBeEnabled();
 	});
 
@@ -397,14 +410,12 @@ test.describe('expense edit payer', () => {
 			requests.push(method);
 			return route.fulfill({ json: { expense } });
 		});
-		await page.getByRole('button', { name: `Aktionen für ${expense.description}` }).click();
-		await page.getByRole('menuitem', { name: 'Bearbeiten' }).click();
-		await expect(page.getByRole('heading', { name: 'Ausgabe bearbeiten' })).toBeVisible();
-		await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
-		await expect(page.getByRole('dialog')).toBeHidden();
+		const edit = await editExpense(page, expense.description);
+		await edit.getByRole('button', { name: 'Schließen', exact: true }).click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
 
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
-		await expect(page.getByRole('heading', { name: 'Ausgabe hinzufügen' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Neue Ausgabe' })).toBeVisible();
 		await expect(page.getByLabel('Beschreibung')).toHaveValue('');
 		await expect(page.getByLabel('Betrag')).toHaveValue('');
 		await expect(page.getByLabel('Bezahlt von')).toBeEnabled();
@@ -417,8 +428,7 @@ test.describe('expense edit payer', () => {
 
 	test('preserves historical inactive shares on a description-only edit', async ({ page }) => {
 		await openExpenses(page, [expense]);
-		await page.getByRole('button', { name: `Aktionen für ${expense.description}` }).click();
-		await page.getByRole('menuitem', { name: 'Bearbeiten' }).click();
+		await editExpense(page, expense.description);
 
 		const patchRequest = page.waitForRequest(
 			(request) =>
@@ -439,8 +449,7 @@ test.describe('expense edit payer', () => {
 		page,
 	}) => {
 		await openExpenses(page, [expense]);
-		await page.getByRole('button', { name: `Aktionen für ${expense.description}` }).click();
-		await page.getByRole('menuitem', { name: 'Bearbeiten' }).click();
+		await editExpense(page, expense.description);
 
 		await expect(page.getByLabel('Bezahlt von')).toBeDisabled();
 		await expect(
@@ -452,14 +461,14 @@ test.describe('expense edit payer', () => {
 		await expect(equalToggle).toBeDisabled();
 		await expect(
 			page.getByText(
-				'Ausgezogene Anteile bleiben unverändert; nur aktive Personen übernehmen den Rest.',
+				'Anteile ausgezogener Personen bleiben gleich. Den Rest teilen sich die anderen.',
 			),
 		).toBeVisible();
 		const departedShare = page.getByRole('textbox', {
 			name: 'Anteil Ben in Euro, ausgezogen. Anteil bleibt unverändert.',
 		});
 		await expect(departedShare).toBeDisabled();
-		await page.getByRole('textbox', { name: `Anteil ${MEMBER.name} in Euro` }).fill('8,00');
+		await page.getByRole('textbox', { name: 'Du, dein Anteil in Euro' }).fill('8,00');
 		await page.getByRole('button', { name: 'Rest aufteilen', exact: true }).click();
 
 		const patchRequest = page.waitForRequest(
@@ -482,10 +491,7 @@ test.describe('expense edit payer', () => {
 		page,
 	}) => {
 		await openExpenses(page, [activeOnlyExpense]);
-		await page
-			.getByRole('button', { name: `Aktionen für ${activeOnlyExpense.description}` })
-			.click();
-		await page.getByRole('menuitem', { name: 'Bearbeiten' }).click();
+		await editExpense(page, activeOnlyExpense.description);
 		await page.getByLabel('Betrag').fill('14,00');
 		await page.getByRole('button', { name: 'Rest aufteilen', exact: true }).click();
 

@@ -1,210 +1,254 @@
 'use client';
 
-import { FileInput, Receipt, Search } from 'lucide-react';
+import { Banknote, Bell, FileInput, FileText, MoreHorizontal, Search, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from '@/components/ui/empty';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
-import {
-	EXPENSE_HISTORY_HEADING_ID,
-	ExpenseRow,
-} from '@/features/expenses/components/ledger/ExpenseRow';
-import { ExpensesSkeleton } from '@/features/expenses/components/ledger/ExpensesSkeleton';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
-import { type Message, useMessage } from '@/shared/i18n/message';
+import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDialog';
+import { ExpenseDetailSheet } from './ExpenseDetailSheet';
+import { ExpenseRow } from './ExpenseRow';
+import { LedgerSearch } from './LedgerSearch';
+import { type LedgerMonth, posterIds } from './ledger-days';
+
+/** Heading above the ledger; it receives focus once a deleted row is gone. */
+const EXPENSE_HISTORY_HEADING_ID = 'expense-history-heading';
 
 /** Below this many expenses the list is short enough to scan without a filter. */
 const FILTER_MIN_EXPENSES = 6;
 
 interface ExpenseHistoryProps {
-	expenseCount: number;
+	expenses: readonly Expense[];
 	shownCount: number;
 	scope: ExpenseScope;
 	onScopeChange: (scope: ExpenseScope) => void;
 	query: string;
 	onQueryChange: (query: string) => void;
-	weeks: Array<{ label: Message; items: Expense[] }>;
-	showSkeleton: boolean;
-	initialLoading: boolean;
-	loadFailed: boolean;
+	/** The search has the page to itself: no sum, no open payments, no pictures. */
+	filtering: boolean;
+	onSearch: (open: boolean) => void;
+	months: LedgerMonth[];
 	hiddenCount: number;
 	onShowMore: () => void;
-	importHref: string;
-	expanded: Set<string>;
+	wgBaseHref: string;
 	highlightedId: string | null;
 	currentMemberId: string;
 	pendingIds: ReadonlySet<string>;
+	memberIds: readonly string[];
 	memberName: (id: string) => string;
-	onToggleExpand: (id: string) => void;
 	onDelete: (id: string) => void;
 	onEdit: (expense: Expense) => void;
 	onToggleSettle: (expenseId: string, split: ExpenseSplit) => void;
+	/** Missing while no cash payment is recorded. */
+	onOpenPayments: (() => void) | undefined;
+	/** Missing in a flat of two, where the stage already says it all. */
+	onOpenBalances: (() => void) | undefined;
 }
 
+/** What was spent, newest first. A tap opens the expense; search and the rarer pages sit top right. */
 export function ExpenseHistory({
-	expenseCount,
+	expenses,
 	shownCount,
 	scope,
 	onScopeChange,
 	query,
 	onQueryChange,
-	weeks,
-	showSkeleton,
-	initialLoading,
-	loadFailed,
+	filtering,
+	onSearch,
+	months,
 	hiddenCount,
 	onShowMore,
-	importHref,
-	expanded,
+	wgBaseHref,
 	highlightedId,
 	currentMemberId,
 	pendingIds,
+	memberIds,
 	memberName,
-	onToggleExpand,
 	onDelete,
 	onEdit,
 	onToggleSettle,
+	onOpenPayments,
+	onOpenBalances,
 }: ExpenseHistoryProps): React.ReactElement {
 	const t = useTranslations('expenses.history');
 	const message = useMessage();
+	const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
+	const [question, setQuestion] = useState<ExpenseQuestion | null>(null);
+	const lastDetail = useRef<Expense | null>(null);
+	const current = detail && expenses.find((expense) => expense.id === detail.id);
+	// A deleted expense stays readable while its sheet slides out.
+	if (current) lastDetail.current = current;
+	const deletedRef = useRef(false);
+	// Stable, because the rows are memoised: the open form re-renders this page on every key.
+	const openDetail = useCallback((id: string) => {
+		deletedRef.current = false;
+		setDetail({ id, open: true });
+	}, []);
+	const askDelete = useCallback((expense: Expense) => {
+		deletedRef.current = false;
+		setQuestion({ kind: 'delete', expense });
+	}, []);
+	const askSettle = useCallback(
+		(expense: Expense, split: ExpenseSplit) => setQuestion({ kind: 'settle', expense, split }),
+		[],
+	);
+	// The row of a deleted expense is gone, so focus would otherwise fall to body.
+	const finalFocus = () =>
+		(deletedRef.current && document.getElementById(EXPENSE_HISTORY_HEADING_ID)) || true;
+
+	// One picture between the plain rows of a month; a filtered or linked list stays even.
+	const posters = useMemo(() => posterIds(months), [months]);
+	const showPosters = !filtering && !highlightedId;
+
+	const tools = (
+		<div className="-mr-1.5 ml-auto flex shrink-0 gap-0.5">
+			{expenses.length >= FILTER_MIN_EXPENSES && (
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					aria-label={t('searchAria')}
+					onClick={() => onSearch(true)}
+				>
+					<Search aria-hidden />
+				</Button>
+			)}
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					render={<Button variant="ghost" size="icon" />}
+					aria-label={t('moreAria')}
+				>
+					<MoreHorizontal aria-hidden />
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end" className="w-60 max-w-[calc(100vw-1rem)]">
+					{onOpenBalances && (
+						<DropdownMenuItem onClick={onOpenBalances}>
+							<Users aria-hidden />
+							{t('balances')}
+						</DropdownMenuItem>
+					)}
+					<DropdownMenuItem render={<Link href={`${wgBaseHref}/statement`} />}>
+						<FileText aria-hidden />
+						{t('statement')}
+					</DropdownMenuItem>
+					{onOpenPayments && (
+						<DropdownMenuItem onClick={onOpenPayments}>
+							<Banknote aria-hidden />
+							{t('payments')}
+						</DropdownMenuItem>
+					)}
+					<DropdownMenuItem render={<Link href={`${wgBaseHref}/reminders`} />}>
+						<Bell aria-hidden />
+						{t('reminders')}
+					</DropdownMenuItem>
+					<DropdownMenuItem render={<Link href={`${wgBaseHref}/import`} />}>
+						<FileInput aria-hidden />
+						{t('import')}
+					</DropdownMenuItem>
+				</DropdownMenuContent>
+			</DropdownMenu>
+		</div>
+	);
+
 	return (
 		<section className="flex flex-col gap-3" aria-label={t('regionAria')}>
-			{expenseCount > 0 && (
-				<h2 id={EXPENSE_HISTORY_HEADING_ID} tabIndex={-1} className="sr-only">
+			{!filtering && <SoloInviteRow />}
+			<div className={cn('flex min-h-11 flex-wrap items-center gap-2', filtering && 'sr-only')}>
+				<h2
+					id={EXPENSE_HISTORY_HEADING_ID}
+					tabIndex={-1}
+					className="min-w-min flex-1 text-[1.375rem] leading-tight font-bold tracking-tight outline-none"
+				>
 					{t('heading')}
 				</h2>
+				{!filtering && tools}
+			</div>
+			{filtering && (
+				<LedgerSearch
+					query={query}
+					onQueryChange={onQueryChange}
+					scope={scope}
+					onScopeChange={onScopeChange}
+					empty={shownCount === 0}
+					onClose={() => onSearch(false)}
+				/>
 			)}
-			{expenseCount > 0 && !showSkeleton && <SoloInviteRow />}
-			{showSkeleton ? (
-				<ExpensesSkeleton />
-			) : loadFailed && expenseCount === 0 ? null : expenseCount === 0 && !initialLoading ? (
-				<Empty>
-					<EmptyHeader>
-						<EmptyMedia variant="icon">
-							<Receipt aria-hidden />
-						</EmptyMedia>
-						<EmptyTitle>{t('emptyTitle')}</EmptyTitle>
-						<EmptyDescription>{t('emptyBody')}</EmptyDescription>
-					</EmptyHeader>
-					<EmptyContent>
-						<SoloInviteRow centered />
-					</EmptyContent>
-				</Empty>
-			) : (
-				<div className="flex flex-col gap-4">
-					{/* An active filter keeps its controls, or the list could stay empty with no way back. */}
-					{(expenseCount >= FILTER_MIN_EXPENSES || query !== '' || scope !== 'all') && (
-						<div className="flex flex-col gap-2">
-							<InputGroup>
-								<InputGroupAddon align="inline-start">
-									<Search className="h-4 w-4" aria-hidden />
-								</InputGroupAddon>
-								<InputGroupInput
-									type="search"
-									value={query}
-									onChange={(event) => onQueryChange(event.currentTarget.value)}
-									placeholder={t('searchPlaceholder')}
-									aria-label={t('searchAria')}
-									enterKeyHint="search"
-									autoCapitalize="none"
-									className="min-h-11 text-base"
-								/>
-							</InputGroup>
-							<ToggleGroup
-								variant="segmented"
-								value={[scope]}
-								onValueChange={(values) => {
-									const value = values[0];
-									if (value === 'all' || value === 'paid' || value === 'involved') {
-										onScopeChange(value);
-									}
-								}}
-								className="w-full"
-								aria-label={t('filterAria')}
-							>
-								<ToggleGroupItem value="all" className="flex-1">
-									{t('scopeAll')}
-								</ToggleGroupItem>
-								<ToggleGroupItem value="paid" className="flex-1">
-									{t('scopePaid')}
-								</ToggleGroupItem>
-								<ToggleGroupItem value="involved" className="flex-1">
-									{t('scopeInvolved')}
-								</ToggleGroupItem>
-							</ToggleGroup>
-						</div>
-					)}
-					{shownCount === 0 && (
-						<output className="block py-6 text-center text-sm text-muted-foreground">
-							{t('noMatches')}
-						</output>
-					)}
-					{weeks.map((week) => (
-						<section
-							key={JSON.stringify(week.label)}
-							aria-label={message(week.label)}
-							className="flex flex-col gap-1.5"
+			{months.map((month, index) => {
+				const label = message(month.label);
+				return (
+					<section key={month.key} aria-label={label} className="flex flex-col gap-1">
+						{/* The heading of the ledger stands over the first month. */}
+						{(index > 0 || filtering) && <h3 className="text-xl font-bold">{label}</h3>}
+						<ul
+							className={cn(
+								'-mx-5 flex flex-col',
+								// With ?highlight=, use real row heights: otherwise the page grows after scrolling and the target slides under the nav.
+								highlightedId && '[&>li]:[content-visibility:visible]',
+							)}
 						>
-							<h3 className="px-0 text-meta font-medium text-muted-foreground">
-								{message(week.label)}
-							</h3>
-							<ul
-								className={cn(
-									'divide-y divide-border/60 overflow-hidden rounded-xl border',
-									// With ?highlight=, use real row heights: otherwise the page grows after scrolling and the target slides under the nav.
-									highlightedId && '[&>li]:[content-visibility:visible]',
-								)}
-							>
-								{week.items.map((expense) => (
-									<ExpenseRow
-										key={expense.id}
-										expense={expense}
-										expanded={expanded.has(expense.id)}
-										onToggleExpand={onToggleExpand}
-										onDelete={onDelete}
-										onEdit={onEdit}
-										onToggleSettle={onToggleSettle}
-										pendingIds={pendingIds}
-										memberName={memberName}
-										currentMemberId={currentMemberId}
-										highlighted={highlightedId === expense.id}
-									/>
-								))}
-							</ul>
-						</section>
-					))}
-					{hiddenCount > 0 && (
-						<Button variant="outline" onClick={onShowMore}>
-							{t('showMore', { count: String(hiddenCount) })}
-						</Button>
-					)}
-				</div>
+							{month.expenses.map((expense) => (
+								<ExpenseRow
+									key={expense.id}
+									expense={expense}
+									pendingIds={pendingIds}
+									memberName={memberName}
+									currentMemberId={currentMemberId}
+									highlighted={highlightedId === expense.id}
+									large={showPosters && posters.has(expense.id)}
+									onOpen={openDetail}
+									onEdit={onEdit}
+									onAskDelete={askDelete}
+									onAskSettle={askSettle}
+								/>
+							))}
+						</ul>
+					</section>
+				);
+			})}
+			{hiddenCount > 0 && (
+				<Button variant="secondary" size="lg" onClick={onShowMore}>
+					{t('showMore', { count: String(hiddenCount) })}
+				</Button>
 			)}
-			{/* Rarely needed: import at the end of the list rather than as an icon above the balance. */}
-			{!showSkeleton && (
-				<Link
-					href={importHref}
-					className={cn(
-						buttonVariants({ variant: 'ghost', size: 'sm' }),
-						'self-center text-muted-foreground',
-					)}
-				>
-					<FileInput data-icon="inline-start" aria-hidden />
-					{t('import')}
-				</Link>
+			{lastDetail.current && (
+				<ExpenseDetailSheet
+					expense={lastDetail.current}
+					open={Boolean(detail?.open && current)}
+					pendingIds={pendingIds}
+					memberIds={memberIds}
+					memberName={memberName}
+					currentMemberId={currentMemberId}
+					finalFocus={finalFocus}
+					onClose={() => setDetail((value) => value && { ...value, open: false })}
+					onEdit={onEdit}
+					onAskDelete={askDelete}
+					onAskSettle={askSettle}
+				/>
 			)}
+			<ExpenseConfirmDialog
+				question={question}
+				memberName={memberName}
+				currentMemberId={currentMemberId}
+				finalFocus={finalFocus}
+				onClose={() => setQuestion(null)}
+				onDelete={(expense) => {
+					deletedRef.current = true;
+					setDetail((value) => value && { ...value, open: false });
+					onDelete(expense.id);
+				}}
+				onToggleSettle={onToggleSettle}
+			/>
 		</section>
 	);
 }

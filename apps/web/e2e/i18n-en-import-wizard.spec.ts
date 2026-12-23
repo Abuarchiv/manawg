@@ -54,7 +54,7 @@ async function mockHistory(page: Page, imports: unknown[] = []): Promise<void> {
 
 async function pasteExport(page: Page): Promise<void> {
 	await page.getByRole('button', { name: /Splitwise CSV/ }).click();
-	await expect(page.getByRole('heading', { name: 'Choose the export file' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Which file?' })).toBeVisible();
 	await page.getByText('Or paste the contents', { exact: true }).click();
 	await page.getByRole('textbox', { name: 'Export contents' }).fill('fixture export');
 }
@@ -94,35 +94,37 @@ test.describe('English expense import', () => {
 					page.getByRole('heading', { level: 1, name: 'Import expenses' }),
 				).toBeVisible();
 				await expect(page.getByText('Step 1 of 5')).toBeVisible();
-				await expect(page.getByRole('heading', { name: 'Choose an import source' })).toBeVisible();
-				await expect(page.getByRole('button', { name: /File from Splitwise/ })).toBeVisible();
+				await expect(
+					page.getByRole('heading', { name: 'Where do the expenses come from?' }),
+				).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Splitwise CSV file' })).toBeVisible();
 				await expect(page.getByRole('button', { name: /Photo or screenshot/ })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoHorizontalOverflow(page);
 
 				await pasteExport(page);
 				await expect(page.getByText('Step 2 of 5')).toBeVisible();
-				await expect(page.getByText('Export file up to 5 MB.')).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Create preview' })).toBeEnabled();
+				await expect(page.getByText('Export file up to 5 MB')).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled();
 				await expectNoGermanChrome(page);
 				await expectNoHorizontalOverflow(page);
 
-				await page.getByRole('button', { name: 'Create preview', exact: true }).click();
-				await expect(page.getByRole('heading', { name: 'Match names to flatmates' })).toBeVisible();
+				await page.getByRole('button', { name: 'Continue', exact: true }).click();
+				await expect(page.getByRole('heading', { name: 'Who is who?' })).toBeVisible();
 				await expect(page.getByText('Match the names that are still open.')).toBeVisible();
 				const unknown = page.getByRole('combobox', { name: 'Choose flatmate for Unknown' });
 				await expect(unknown).toBeVisible();
-				await expect(unknown.getByRole('option', { name: 'Not matched yet' })).toBeAttached();
-				await expect(unknown.getByRole('option', { name: 'Leave out (skip rows)' })).toBeAttached();
-				await page.getByRole('button', { name: 'Continue to preview', exact: true }).click();
+				await expect(unknown.getByRole('option', { name: 'Match', exact: true })).toBeAttached();
+				await expect(unknown.getByRole('option', { name: 'Leave out' })).toBeAttached();
+				await page.getByRole('button', { name: 'Continue', exact: true }).click();
 				await expect(page.getByText('Choose a flatmate.')).toBeVisible();
 				await unknown.selectOption(FIXTURE_WG.memberId);
 				await expectNoGermanChrome(page);
 				await expectNoHorizontalOverflow(page);
 
-				await page.getByRole('button', { name: 'Continue to preview', exact: true }).click();
-				await expect(page.getByRole('heading', { name: 'Preview', exact: true })).toBeVisible();
-				await expect(page.getByText('2 selected')).toBeVisible();
+				await page.getByRole('button', { name: 'Continue', exact: true }).click();
+				await expect(page.getByRole('heading', { name: 'Is everything right?' })).toBeVisible();
+				await expect(page.getByText('2 of 2 expenses')).toBeVisible();
 				await expect(page.getByText('Check amounts and shares.')).toBeVisible();
 				await expect(page.getByText('1 row could not be read')).toBeVisible();
 				await page.getByText('Show details').click();
@@ -144,21 +146,18 @@ test.describe('English expense import', () => {
 				await expectNoGermanChrome(page);
 				await expectNoHorizontalOverflow(page);
 
-				await page.getByRole('button', { name: 'Import (2)', exact: true }).click();
-				await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible();
-				await expect(page.getByText('1 imported · 0 skipped · 1 error')).toBeVisible();
-				await expect(page.getByText('Notification notice')).toBeVisible();
+				await page.getByRole('button', { name: 'Import 2 expenses', exact: true }).click();
+				await expect(page.getByRole('heading', { name: '1 expense imported' })).toBeVisible();
 				await expect(
 					page.getByText(
 						'The import was saved, but the flat notification could not be delivered to everyone.',
 					),
 				).toBeVisible();
 				await expect(page.getByText('Entries not imported')).toBeVisible();
-				await expect(
-					page.getByText(
-						'Entry 2 (Pizza, 26 Mar 2026, €24.80): The payer could not be matched. Check the matches.',
-					),
-				).toBeVisible();
+				const rejected = page.getByRole('listitem').filter({ hasText: 'Pizza' });
+				await expect(rejected).toContainText('€24.80');
+				await expect(rejected).toContainText('26 Mar 2026');
+				await expect(rejected).toContainText('The payer could not be matched. Check the matches.');
 				await expect(page.getByRole('button', { name: 'Check matches' })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Undo import' })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Go to expenses' })).toBeVisible();
@@ -180,11 +179,11 @@ test.describe('English expense import', () => {
 		await openWizard(page);
 
 		await page.getByRole('button', { name: /Photo or screenshot/ }).click();
-		await expect(page.getByRole('heading', { name: 'Add an image' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Which image?' })).toBeVisible();
 		await expect(page.getByLabel('Choose screenshot')).toBeAttached();
 		await expect(page.getByText('Choose image', { exact: true })).toBeVisible();
 		await expect(
-			page.getByText('Photo or screenshot up to 10 MB. Only euro amounts (EUR) are recognised.'),
+			page.getByText('Photo or screenshot up to 10 MB, euro amounts only'),
 		).toBeVisible();
 		await expect(page.getByText('Check or correct the result')).toBeVisible();
 		await expectNoGermanChrome(page);
@@ -199,8 +198,8 @@ test.describe('English expense import', () => {
 		await openWizard(page);
 
 		await page.getByRole('button', { name: /Splid CSV/ }).click();
-		await expect(page.getByRole('heading', { name: 'Choose the export file' })).toBeVisible();
-		await expect(page.getByText('Export file up to 5 MB.')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Which file?' })).toBeVisible();
+		await expect(page.getByText('Export file up to 5 MB')).toBeVisible();
 		await expectNoGermanChrome(page);
 		await expectNoHorizontalOverflow(page);
 	});
@@ -210,7 +209,7 @@ test.describe('English expense import', () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await setupMember(page);
 		await mockHistory(page);
-		// A preview without `splits` makes the preview table throw while rendering.
+		// A preview without `splits` makes the wizard throw while rendering.
 		const broken = {
 			...previewBody,
 			conflicts: [],
@@ -219,7 +218,7 @@ test.describe('English expense import', () => {
 		await page.route(`${API}/imports/preview`, (route) => route.fulfill({ json: broken }));
 		await openWizard(page);
 		await pasteExport(page);
-		await page.getByRole('button', { name: 'Create preview', exact: true }).click();
+		await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
 		await expect(
 			page.getByRole('heading', { name: 'The import assistant could not be loaded' }),
@@ -248,7 +247,7 @@ test.describe('English expense import', () => {
 		);
 		await openWizard(page);
 		await pasteExport(page);
-		await page.getByRole('button', { name: 'Create preview', exact: true }).click();
+		await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
 		await expect(
 			page.getByText(
@@ -273,7 +272,7 @@ test.describe('English expense import', () => {
 		);
 		await openWizard(page);
 		await pasteExport(page);
-		await page.getByRole('button', { name: 'Create preview', exact: true }).click();
+		await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
 		const error = page.locator('#import-error');
 		await expect(error).toContainText('Preview failed:');
@@ -290,6 +289,8 @@ test.describe('English expense import', () => {
 		await openWizard(page);
 		await pasteExport(page);
 
+		// One step back first: only the first step leads out.
+		await page.getByRole('button', { name: 'Back', exact: true }).click();
 		await page.getByRole('link', { name: 'Back to expenses' }).click();
 		const dialog = page.getByRole('alertdialog', { name: 'Discard import input?' });
 		await expect(dialog).toBeVisible();
@@ -323,10 +324,13 @@ test.describe('English expense import', () => {
 		await openWizard(page);
 
 		await expect(page.getByRole('heading', { name: 'Earlier imports' })).toBeVisible();
-		await expect(page.getByText(/Splitwise from 3 Mar 2026: 2 expenses/)).toBeVisible();
+		const past = page.getByRole('listitem').filter({ hasText: '3 Mar 2026' });
+		await expect(past).toContainText('Splitwise');
+		await expect(past).toContainText('2 expenses, 3 Mar 2026');
 		await page.getByRole('button', { name: 'Undo import: Splitwise from 3 Mar 2026' }).click();
 		expect(undoRequests).toEqual([]);
-		await page.getByRole('button', { name: /Remove all imported expenses/ }).click();
+		const confirmation = page.getByRole('alertdialog', { name: 'Undo import?' });
+		await confirmation.getByRole('button', { name: 'Remove' }).click();
 		await expect(page.getByText('Import undone: 2 expenses removed.')).toBeVisible();
 		expect(undoRequests).toEqual(['DELETE']);
 		await expectNoGermanChrome(page);

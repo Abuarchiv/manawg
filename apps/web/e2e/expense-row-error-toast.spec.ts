@@ -2,6 +2,7 @@
 // Why: the error banner sits above the list, so a failure further down must also raise a toast.
 
 import { expect, test } from '@playwright/test';
+import { expenseRow, openExpense } from './support/expense-sheet';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -61,13 +62,16 @@ test.describe('expense row error toast', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'Aktionen für Pizza' }).click();
-		await page.getByRole('menuitem', { name: 'Löschen' }).click();
-		await page.getByRole('button', { name: 'Löschen' }).last().click();
+		const sheet = await openExpense(page, 'Pizza');
+		await sheet.getByRole('button', { name: 'Löschen', exact: true }).click();
+		await page
+			.getByRole('alertdialog')
+			.getByRole('button', { name: 'Löschen', exact: true })
+			.click();
 
 		await expect(
 			page.getByRole('region', { name: 'Benachrichtigungen' }).getByRole('alert'),
 		).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Aktionen für Pizza' })).toBeVisible();
+		await expect(expenseRow(page, 'Pizza')).toBeVisible();
 	});
 });

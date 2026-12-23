@@ -1,0 +1,89 @@
+import { ChevronLeft } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { cn } from '@/shared/lib/cn';
+import { IMPORT_STEPS } from './import-wizard-types';
+
+const BACK =
+	'glass pointer-events-auto flex size-[44px] shrink-0 items-center justify-center rounded-full';
+
+interface ImportHeaderProps {
+	stepNumber: number;
+	/** One step back; without it the arrow leaves to the expenses. */
+	onBack: (() => void) | null;
+	leaveHref: string;
+	/** Decides whether the way out may be taken; cancels the click otherwise. */
+	onLeave: (event: React.MouseEvent) => void;
+	disabled: boolean;
+}
+
+/**
+ * Way back, title and progress. It lies in the app header's own row, which is empty on this page:
+ * only the wizard knows whether back means one step or out.
+ */
+export function ImportHeader({
+	stepNumber,
+	onBack,
+	leaveHref,
+	onLeave,
+	disabled,
+}: ImportHeaderProps) {
+	const t = useTranslations('expenses-import');
+	return (
+		<>
+			<div className="pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 -mx-1 -mt-[var(--app-header-height,3.625rem)] flex h-[var(--app-header-height,3.625rem)] items-center gap-[10px] pt-2 pr-[118px] pb-1.5">
+				{onBack ? (
+					<button
+						type="button"
+						aria-label={t('actions.back')}
+						className={cn(BACK, 'disabled:opacity-50')}
+						disabled={disabled}
+						onClick={onBack}
+					>
+						<ChevronLeft aria-hidden className="size-[24px]" />
+					</button>
+				) : (
+					<Link
+						href={leaveHref}
+						aria-label={t('back')}
+						className={BACK}
+						aria-disabled={disabled || undefined}
+						tabIndex={disabled ? -1 : undefined}
+						onClick={onLeave}
+					>
+						<ChevronLeft aria-hidden className="size-[24px]" />
+					</Link>
+				)}
+				<h1
+					aria-label={t('title')}
+					className="min-w-0 truncate text-[min(1.75rem,calc((100vw-2rem-172px)/4.3))] leading-tight font-bold"
+				>
+					{t('shortTitle')}
+				</h1>
+			</div>
+			<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+				<div
+					role="progressbar"
+					aria-label={t('progressAria', { step: String(stepNumber) })}
+					aria-valuemin={1}
+					aria-valuemax={IMPORT_STEPS.length}
+					aria-valuenow={stepNumber}
+					className="flex min-w-32 flex-1 gap-1.5"
+				>
+					{IMPORT_STEPS.map((step, index) => (
+						<span
+							key={step}
+							className={cn(
+								'h-1.5 flex-1 rounded-full transition-colors duration-300',
+								index < stepNumber ? 'bg-primary' : 'bg-secondary',
+							)}
+						/>
+					))}
+				</div>
+				<p className="text-meta text-muted-foreground">
+					{t('stepOf', { step: String(stepNumber) })}
+				</p>
+			</div>
+		</>
+	);
+}

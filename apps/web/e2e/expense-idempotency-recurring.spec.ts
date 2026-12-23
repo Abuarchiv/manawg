@@ -80,8 +80,8 @@ test('recurring template retries preserve key, due date, and splits after refres
 	const form = page.getByRole('dialog');
 	await form.getByLabel('Beschreibung').fill('Internet');
 	await form.getByLabel('Betrag').fill('12,35');
-	await form.getByRole('button', { name: /Fixkosten-Vorlage/ }).click();
-	const saveTemplate = form.getByRole('button', { name: 'Als Vorlage merken' });
+	await form.getByRole('button', { name: 'Regelmäßige Ausgabe' }).click();
+	const saveTemplate = form.getByRole('button', { name: 'Als Fixkosten speichern' });
 	await saveTemplate.click();
 	await expect.poll(() => attempts.length).toBe(1);
 	await expect(form).toBeVisible();
@@ -163,8 +163,8 @@ test('malformed recurring-template success queues once across split rotation, dr
 	const form = page.getByRole('dialog');
 	await form.getByLabel('Beschreibung').fill('Internet');
 	await form.getByLabel('Betrag').fill('12,01');
-	await form.getByRole('button', { name: /Fixkosten-Vorlage/ }).click();
-	const saveTemplate = form.getByRole('button', { name: 'Als Vorlage merken' });
+	await form.getByRole('button', { name: 'Regelmäßige Ausgabe' }).click();
+	const saveTemplate = form.getByRole('button', { name: 'Als Fixkosten speichern' });
 
 	await saveTemplate.click();
 	await expect.poll(() => attempts.length).toBe(1);
@@ -235,8 +235,8 @@ test('malformed recurring-template success queues once across split rotation, dr
 		attempts[0]?.key ?? null,
 	);
 	const blockedAttemptCountBeforeClick = blockedAttempts.length;
-	await restoredForm.getByRole('button', { name: /Fixkosten-Vorlage/ }).click();
-	await restoredForm.getByRole('button', { name: 'Als Vorlage merken' }).click();
+	await restoredForm.getByRole('button', { name: 'Regelmäßige Ausgabe' }).click();
+	await restoredForm.getByRole('button', { name: 'Als Fixkosten speichern' }).click();
 	await expect(
 		restoredPage.getByText(/Fixkosten-Vorlage ist bereits offline vorgemerkt/),
 	).toBeVisible();
@@ -251,7 +251,7 @@ test('malformed recurring-template success queues once across split rotation, dr
 	await navigateToFeature(restoredPage, `/wg/${FIXTURE_WG.shareCode}/shopping`);
 	await expect.poll(() => queuedActionCount(restoredPage, 'recurring.create')).toBe(1);
 	await expect(restoredPage.locator('[data-offline-banner]')).toContainText(
-		'Offline. 1 Aktion wartet.',
+		'1 Änderung wartet',
 	);
 	replayEnabled = true;
 	await sendQueueIfStillPending(restoredPage, () =>
@@ -407,7 +407,7 @@ test('a malformed recurring-expense success replays the queued request with its 
 		attempts[0]?.key ?? null,
 	);
 	await expect(replayPage.locator('[data-offline-banner]')).toContainText(
-		'Offline. 1 Aktion wartet.',
+		'1 Änderung wartet',
 	);
 
 	replayEnabled = true;

@@ -1,130 +1,131 @@
 'use client';
 
-import { Repeat2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from '@/components/ui/empty';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ThingPhoto } from '@/components/ui/thing';
+import { SectionHead } from '@/components/wg/SectionHead';
+import { formatEuroCents } from '@/core/utils/money';
+import { chartTone } from '@/features/expenses/components/chart-tones';
 import { RecurringRow } from '@/features/expenses/components/recurring/RecurringRow';
-import type {
-	MemberOption,
-	RecurringExpense,
-	RecurringFilter,
-} from '@/features/expenses/expense-types';
+import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
+import { cn } from '@/shared/lib/cn';
+
+/** More calculations than this below the list would be a wall of text. */
+const CALCULATIONS_SHOWN = 2;
 
 interface RecurringListProps {
-	recurringExpenses: RecurringExpense[];
+	/** Booked by the daily run, the next one first. */
+	active: RecurringExpense[];
+	paused: RecurringExpense[];
 	members: MemberOption[];
-	filter: RecurringFilter;
+	memberId: string;
+	/** Place of every entry in the order they were created; the colours follow it. */
+	toneOrder: ReadonlyMap<string, number>;
+	/** Entry with a running request. */
 	pendingId: string | null;
-	loadError?: string | null;
-	/** Focus target after deleting a row; the container stays rendered even when the list is empty. */
-	listRef?: Ref<HTMLElement>;
-	onFilterChange: (next: RecurringFilter) => void;
-	onEdit: (recurringExpense: RecurringExpense) => void;
+	/** Focus target after deleting an entry; rendered even when the list is empty. */
+	listRef: Ref<HTMLDivElement>;
+	onOpen: (recurringExpense: RecurringExpense) => void;
 	onTogglePause: (recurringExpense: RecurringExpense) => void;
-	onDelete: (recurringExpense: RecurringExpense) => void;
-}
-
-const FILTER_OPTIONS: readonly RecurringFilter[] = ['active', 'paused', 'all'];
-
-function applyFilter(
-	recurringExpenses: RecurringExpense[],
-	filter: RecurringFilter,
-): RecurringExpense[] {
-	if (filter === 'all') return recurringExpenses;
-	if (filter === 'paused')
-		return recurringExpenses.filter((recurringExpense) => recurringExpense.pausedAt !== null);
-	return recurringExpenses.filter((recurringExpense) => recurringExpense.pausedAt === null);
 }
 
 export function RecurringList({
-	recurringExpenses,
+	active,
+	paused,
 	members,
-	filter,
+	memberId,
+	toneOrder,
 	pendingId,
-	loadError,
 	listRef,
-	onFilterChange,
-	onEdit,
+	onOpen,
 	onTogglePause,
-	onDelete,
 }: RecurringListProps) {
-	const t = useTranslations('expenses-recurring');
-	// The filter is only worthwhile when there are paused recurring expenses.
-	const showFilter = recurringExpenses.some(
-		(recurringExpense) => recurringExpense.pausedAt !== null,
+	const t = useTranslations('expenses-recurring.list');
+	const tone = (item: RecurringExpense) => chartTone(toneOrder.get(item.id) ?? 0);
+	const row = (item: RecurringExpense, mark?: string) => (
+		<RecurringRow
+			key={item.id}
+			recurringExpense={item}
+			members={members}
+			pending={pendingId === item.id}
+			onOpen={onOpen}
+			onTogglePause={onTogglePause}
+			{...(mark ? { tone: mark } : {})}
+		/>
 	);
-	const filtered = applyFilter(recurringExpenses, showFilter ? filter : 'all');
-
 	return (
-		<section ref={listRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
-			{showFilter && (
-				<ToggleGroup
-					variant="segmented"
-					value={[filter]}
-					onValueChange={(values) => {
-						const value = values[0];
-						if (value === 'active' || value === 'paused' || value === 'all') onFilterChange(value);
-					}}
-					className="w-full"
-					aria-label={t('list.filterLabel')}
-				>
-					{FILTER_OPTIONS.map((option) => (
-						<ToggleGroupItem key={option} value={option} className="flex-1">
-							{t(`list.filter.${option}`)}
-						</ToggleGroupItem>
-					))}
-				</ToggleGroup>
+		<div ref={listRef} tabIndex={-1} className="flex min-w-0 flex-col gap-8 outline-none">
+			{active.length + paused.length === 0 && (
+				<div className="flex flex-col items-center gap-1 pt-6 text-center">
+					<ThingPhoto thing="router" box={168} className="mb-4" />
+					<p className="text-xl font-bold text-balance">{t('emptyTitle')}</p>
+					<p className="max-w-72 text-body text-pretty text-muted-foreground">{t('emptyHint')}</p>
+				</div>
 			)}
-			<output aria-live="polite" className="sr-only">
-				{t('list.visibleCount', { count: filtered.length })}
-			</output>
-			{filtered.length === 0 ? (
-				loadError && recurringExpenses.length === 0 ? null : (
-					<Empty>
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<Repeat2 />
-							</EmptyMedia>
-							<EmptyTitle>
-								{recurringExpenses.length === 0
-									? t('list.emptyTitle')
-									: filter === 'paused'
-										? t('list.emptyPausedTitle')
-										: t('list.emptyActiveTitle')}
-							</EmptyTitle>
-							<EmptyDescription>
-								{recurringExpenses.length === 0
-									? t('list.emptyHint')
-									: filter === 'paused'
-										? t('list.nonePaused')
-										: t('list.allPaused')}
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
-				)
+			{active.length > 0 && (
+				<section aria-labelledby="recurring-next" className="flex min-w-0 flex-col gap-3">
+					<SectionHead id="recurring-next">{t('next')}</SectionHead>
+					{active.length > 1 && (
+						<div aria-hidden className="flex h-[7px] gap-[3px]">
+							{active.map((item) => (
+								<span
+									key={item.id}
+									// A paused or new entry moves the others over instead of redrawing the bar.
+									className={cn(
+										'min-w-1.5 basis-0 rounded-full bg-current transition-[flex-grow] duration-300 ease-out',
+										tone(item),
+									)}
+									style={{ flexGrow: item.amountCents / Math.max(1, item.intervalMonths) }}
+								/>
+							))}
+						</div>
+					)}
+					<ul className="-mx-5 flex flex-col">
+						{active.map((item) => row(item, active.length > 1 ? tone(item) : undefined))}
+					</ul>
+					<MonthlyPart
+						items={active.filter((item) => item.intervalMonths > 1)}
+						memberId={memberId}
+					/>
+				</section>
+			)}
+			{paused.length > 0 && (
+				<section aria-labelledby="recurring-paused" className="flex min-w-0 flex-col gap-1">
+					<SectionHead id="recurring-paused">{t('paused')}</SectionHead>
+					<ul className="-mx-5 flex flex-col">{paused.map((item) => row(item))}</ul>
+				</section>
+			)}
+		</div>
+	);
+}
+
+/** What an entry that is not booked every month adds to the sum at the top. */
+function MonthlyPart({ items, memberId }: { items: RecurringExpense[]; memberId: string }) {
+	const t = useTranslations('expenses-recurring.list');
+	const locale = useLocale();
+	if (items.length === 0) return null;
+	const perMonth = (cents: number, item: RecurringExpense) =>
+		formatEuroCents(Math.round(cents / item.intervalMonths), item.currency, { locale });
+	return (
+		<div className="flex flex-col gap-1.5 text-meta text-pretty text-muted-foreground">
+			{items.length > CALCULATIONS_SHOWN ? (
+				<p>{t('prorated')}</p>
 			) : (
-				<ul className="divide-y overflow-hidden rounded-xl border">
-					{filtered.map((recurringExpense) => (
-						<RecurringRow
-							key={recurringExpense.id}
-							recurringExpense={recurringExpense}
-							members={members}
-							pending={pendingId === recurringExpense.id}
-							onEdit={onEdit}
-							onTogglePause={onTogglePause}
-							onDelete={onDelete}
-						/>
-					))}
-				</ul>
+				items.map((item) => {
+					const own =
+						item.splits.find((split) => split.debtorMemberId === memberId)?.amountCents ?? 0;
+					return (
+						<p key={item.id}>
+							{t('monthlyPart', {
+								name: item.description,
+								amount: perMonth(item.amountCents, item),
+								involved: own > 0 ? 'yes' : 'no',
+								own: perMonth(own, item),
+							})}
+						</p>
+					);
+				})
 			)}
-		</section>
+		</div>
 	);
 }

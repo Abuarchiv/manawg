@@ -1,5 +1,5 @@
-// Statement balances table at the narrowest phone width.
-// Why: The Saldo column must stay inside the table and both tables must be reachable by keyboard.
+// Monthly statement at the narrowest phone width and on the printed page.
+// Why: Long names, large text and a second currency must not push an amount out of view.
 
 import { expect, type Page, test } from '@playwright/test';
 import { FIXTURE_WG, navigateToFeature, setupMember, skipUnlessFixtures } from './support/helpers';
@@ -8,6 +8,8 @@ import { setEnglishLocale } from './support/i18n';
 const OTHER_MEMBER_ID = '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55';
 const BASE = `/wg/${FIXTURE_WG.shareCode}`;
 const LONG_NAME = 'Spuelmaschinenbeauftragte Alexandra';
+/** A4 at 96 dpi without the print margins. */
+const PRINT_WIDTH = 670;
 
 const septemberExpense = {
 	id: 'expense-fit-1',
@@ -21,6 +23,13 @@ const septemberExpense = {
 		{ debtorMemberId: FIXTURE_WG.memberId, amountCents: 1500, settledAt: null },
 		{ debtorMemberId: OTHER_MEMBER_ID, amountCents: 1500, settledAt: null },
 	],
+};
+
+const dollars = {
+	...septemberExpense,
+	id: 'expense-fit-2',
+	currency: 'USD',
+	occurredAt: '2026-08-20T10:00:00.000Z',
 };
 
 async function openStatement(
@@ -49,75 +58,72 @@ async function openStatement(
 	await navigateToFeature(page, `${BASE}/statement?month=2026-09`);
 }
 
+/** Shows what "Save as PDF" prints. */
+async function openPrintView(page: Page): Promise<void> {
+	await page.setViewportSize({ width: PRINT_WIDTH, height: 950 });
+	await page.emulateMedia({ media: 'print' });
+}
+
+async function expectNoSidewaysScroll(page: Page): Promise<void> {
+	const root = await page.evaluate(() => ({
+		scroll: document.documentElement.scrollWidth,
+		client: document.documentElement.clientWidth,
+	}));
+	expect(root.scroll, 'the page does not scroll sideways').toBeLessThanOrEqual(root.client);
+}
+
+/** Every amount of the page ends inside the viewport; clipping would not show up as a scroll width. */
+async function expectAmountsInView(page: Page): Promise<void> {
+	const right = await page.locator('#main').evaluate((main) => {
+		const texts = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+		const range = document.createRange();
+		let furthest = 0;
+		while (texts.nextNode()) {
+			if (!/\d/.test(texts.currentNode.textContent ?? '')) continue;
+			range.selectNodeContents(texts.currentNode);
+			furthest = Math.max(furthest, range.getBoundingClientRect().right);
+		}
+		return furthest;
+	});
+	expect(right).toBeGreaterThan(0);
+	expect(right, 'no amount is cut off').toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+}
+
 async function expectBalancesFit(page: Page, balanceHeader: string): Promise<void> {
 	const header = page.getByRole('columnheader', { name: balanceHeader, exact: true });
 	await expect(header).toBeVisible();
-	const fit = await header.evaluate((th) => {
-		const wrapper = th.closest('div');
-		return {
-			scroll: wrapper?.scrollWidth ?? 0,
-			client: wrapper?.clientWidth ?? 0,
-			right: th.getBoundingClientRect().right,
-		};
-	});
-	expect(fit.scroll, 'the balances table does not scroll sideways').toBeLessThanOrEqual(fit.client);
-	expect(fit.right, 'the balance column ends inside the viewport').toBeLessThanOrEqual(320);
+	const right = await header.evaluate((th) => th.getBoundingClientRect().right);
+	expect(right, 'the balance column ends on the page').toBeLessThanOrEqual(PRINT_WIDTH);
+	await expectNoSidewaysScroll(page);
 }
 
-async function expectScrollRegionsFocusable(page: Page, lang: 'de' | 'en' = 'de'): Promise<void> {
-	// One named region per table: a section with the same name around it would be announced twice.
-	const names = lang === 'en' ? ['Balances', 'All expenses'] : ['Salden', 'Alle Ausgaben'];
-	for (const name of names) {
-		const region = page.getByRole('region', { name, exact: true });
-		await expect(region).toHaveCount(1);
-		await expect(region).toHaveAttribute('tabindex', '0');
-		await expect(region.locator('table')).toHaveCount(1);
-	}
-}
-
-async function firstTermFontSize(page: Page): Promise<number> {
-	return page
-		.locator('dt')
-		.first()
-		.evaluate((dt) => Number.parseFloat(getComputedStyle(dt).fontSize));
-}
-
-test.describe('Statement balances at 320px', () => {
+test.describe('Statement at 320px', () => {
 	skipUnlessFixtures();
 
 	test('statement text follows a 200% root font size without sideways page scroll', async ({
 		page,
 	}) => {
 		await openStatement(page);
-		await expect(page.getByRole('columnheader', { name: 'Offen', exact: true })).toBeVisible();
-		const normal = await firstTermFontSize(page);
-		const rootSize = await page.evaluate(() =>
-			Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
-		);
-		expect(normal, 'the label size is 0.75rem').toBeCloseTo(rootSize * 0.75, 2);
+		const label = page.getByText('Dein Anteil im September', { exact: true });
+		await expect(label).toBeVisible();
+		const fontSize = () =>
+			label.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+		const normal = await fontSize();
 
 		await page.evaluate(() => {
 			document.documentElement.style.fontSize = '200%';
 		});
 
-		expect(await firstTermFontSize(page)).toBeGreaterThanOrEqual(normal * 1.9);
-		const root = await page.evaluate(() => ({
-			scroll: document.documentElement.scrollWidth,
-			client: document.documentElement.clientWidth,
-		}));
-		expect(root.scroll, 'the page does not scroll sideways at 200% text').toBeLessThanOrEqual(
-			root.client,
-		);
-		await expectScrollRegionsFocusable(page);
+		expect(await fontSize()).toBeGreaterThanOrEqual(normal * 1.9);
+		await expectNoSidewaysScroll(page);
+		await expectAmountsInView(page);
 	});
 
 	for (const { width, size } of [
 		{ width: 390, size: '150%' },
 		{ width: 320, size: '125%' },
 	]) {
-		test(`member names keep room in the balances table at ${width}px and ${size} text`, async ({
-			page,
-		}) => {
+		test(`long names and amounts keep room at ${width}px and ${size} text`, async ({ page }) => {
 			await openStatement(page, LONG_NAME, [
 				{ ...septemberExpense, id: 'expense-fit-3', amountCents: 123456789 },
 			]);
@@ -125,27 +131,54 @@ test.describe('Statement balances at 320px', () => {
 			await page.evaluate((fontSize) => {
 				document.documentElement.style.fontSize = fontSize;
 			}, size);
-			const rowHeader = page.getByRole('rowheader', { name: new RegExp(LONG_NAME) });
-			await expect(rowHeader).toBeVisible();
-			const name = await rowHeader.locator('span.truncate').evaluate((span) => ({
-				width: span.getBoundingClientRect().width,
+			const name = page
+				.getByRole('region', { name: 'Wer hat bezahlt' })
+				.getByText(LONG_NAME, { exact: true });
+			await expect(name).toBeVisible();
+			const room = await name.evaluate((element) => ({
+				width: element.getBoundingClientRect().width,
 				rem: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
 			}));
-			expect(name.width, 'the member name keeps at least 2rem of room').toBeGreaterThanOrEqual(
-				name.rem * 2,
+			expect(room.width, 'the member name keeps at least 2rem of room').toBeGreaterThanOrEqual(
+				room.rem * 2,
 			);
-			const root = await page.evaluate(() => ({
-				scroll: document.documentElement.scrollWidth,
-				client: document.documentElement.clientWidth,
-			}));
-			expect(root.scroll, 'the page does not scroll sideways').toBeLessThanOrEqual(root.client);
+			await expectNoSidewaysScroll(page);
+			await expectAmountsInView(page);
 		});
 	}
 
-	test('the page shows the open status, signed balances and the transfer from debtor to creditor', async ({
-		page,
-	}) => {
+	test('the page shows what is owed and the transfer from debtor to creditor', async ({ page }) => {
 		await openStatement(page);
+		const owed = page
+			.getByText('Du bekommst insgesamt', { exact: true })
+			.locator('xpath=following-sibling::*');
+		await expect(owed).toContainText(/15,00\s€/);
+
+		const transfers = page
+			.getByRole('region', { name: 'Offen aus allen Monaten' })
+			.getByRole('listitem');
+		await expect(transfers).toHaveCount(1);
+		await expect(transfers.first()).toContainText('Mina an dich');
+		await expect(transfers.first()).toContainText(/15,00\s€/);
+	});
+
+	test('open amounts in two currencies show one line each', async ({ page }) => {
+		await openStatement(page, undefined, [dollars]);
+		await expect(page.getByText('Du bekommst insgesamt', { exact: true })).toHaveCount(2);
+		await expect(
+			page.getByRole('region', { name: 'Offen aus allen Monaten' }).getByRole('listitem'),
+		).toHaveCount(2);
+		await expectNoSidewaysScroll(page);
+		await expectAmountsInView(page);
+	});
+});
+
+test.describe('Statement balances in print', () => {
+	skipUnlessFixtures();
+
+	test('the document shows the open status, signed balances and the transfer', async ({ page }) => {
+		await openStatement(page);
+		await openPrintView(page);
 		const status = page.getByText('Status', { exact: true }).locator('xpath=following-sibling::dd');
 		await expect(status).toHaveText('Offen');
 		await expect(status).toHaveClass(/text-destructive/);
@@ -162,40 +195,26 @@ test.describe('Statement balances at 320px', () => {
 		await expect(creditor).toHaveText(/^\+15,00\s€$/);
 		await expect(creditor).toHaveClass(/text-settled/);
 
-		const transfers = page.locator('section[aria-labelledby="statement-transfers"] li');
-		await expect(transfers).toHaveCount(1);
-		await expect(transfers.first()).toHaveText(/^Mina\s+an\s+Jonas\s*15,00\s€$/);
+		await expect(page.getByRole('listitem').filter({ hasText: 'Mina an' })).toHaveText(
+			/^Mina\s+an\s+Jonas\s*15,00\s€$/,
+		);
 	});
 
 	test('open amounts in two currencies show one line each and fit', async ({ page }) => {
-		const dollars = {
-			...septemberExpense,
-			id: 'expense-fit-2',
-			currency: 'USD',
-			occurredAt: '2026-08-20T10:00:00.000Z',
-		};
 		await openStatement(page, undefined, [dollars]);
+		await openPrintView(page);
 		const row = page.getByRole('row').filter({ hasText: '$' }).first();
 		await expect(row.getByRole('listitem')).toHaveCount(2);
 		await expectBalancesFit(page, 'Offen');
 	});
 
 	for (const lang of ['de', 'en'] as const) {
-		const balance = lang === 'en' ? 'Open' : 'Offen';
-
-		test(`balances fit without sideways scroll in ${lang}`, async ({ context, page, baseURL }) => {
-			if (lang === 'en') await setEnglishLocale(context, baseURL ?? 'http://localhost:3112');
-			await openStatement(page);
-			await expectBalancesFit(page, balance);
-			await expectScrollRegionsFocusable(page, lang);
-		});
-
 		test(`balances fit with a long member name in ${lang}`, async ({ context, page, baseURL }) => {
 			if (lang === 'en') await setEnglishLocale(context, baseURL ?? 'http://localhost:3112');
 			await openStatement(page, LONG_NAME);
+			await openPrintView(page);
 			await expect(page.getByRole('rowheader', { name: new RegExp(LONG_NAME) })).toBeVisible();
-			await expectBalancesFit(page, balance);
-			await expectScrollRegionsFocusable(page, lang);
+			await expectBalancesFit(page, lang === 'en' ? 'Open' : 'Offen');
 		});
 	}
 });

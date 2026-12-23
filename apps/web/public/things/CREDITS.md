@@ -22,7 +22,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `broccoli.webp`      | Leilani Angel                          | https://unsplash.com/photos/green-brocoli-QSbIs4HSNBw                                                         |
 | `broom.webp`         | Magnus S                               | https://unsplash.com/photos/a-broom-sitting-on-the-ground-next-to-a-body-of-water-tDF0AY7ECXY                 |
 | `brush.webp`         | - Kenny                                | https://unsplash.com/photos/a-white-and-yellow-scrub-brush-on-a-yellow-background-Bd5jN1HsneQ                 |
-| `bulb.webp`          | Jakub Żerdzicki                        | https://unsplash.com/photos/a-close-up-of-a-light-bulb-on-a-table-z_nks-MiWpM                                 |
+| `bulb.webp`          | Johannes Plenio                        | https://unsplash.com/photos/incandescent-bulb-on-black-surface-fmTde1Fe23A                                    |
 | `burger.webp`        | amirali mirhashemian                   | https://unsplash.com/photos/shallow-focus-photo-of-hamburger-pucP6jZSyV4                                      |
 | `butter.webp`        | Jess Bailey                            | https://unsplash.com/photos/white-ceramic-bowl-with-white-liquid-tT5ACBfqo0s                                  |
 | `cake.webp`          | Eugene Kuznetsov                       | https://unsplash.com/photos/brown-cake-with-assorted-color-candies-Dkenkd-lwkc                                |
@@ -168,7 +168,6 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `tote.webp`          | Ginny Rose Stewart                     | https://unsplash.com/photos/brown-wooden-rolling-pin-beside-white-paper-bag-_kUCAyYFVBI                       |
 | `towels.webp`        | Rinku Shemar                           | https://unsplash.com/photos/a-stack-of-three-towels-sitting-on-top-of-a-white-table-m8wsQ_8cd2M               |
 | `trashbag.webp`      | Sven Brandsma                          | https://unsplash.com/photos/black-plastic-bag-beside-white-wall-N1iA4RykxtI                                   |
-| `travelbag.webp`     | personalgraphic.com                    | https://unsplash.com/photos/a-brown-leather-handbag-on-a-white-background-IFlg3kFbR0E                         |
 | `vacuum.webp`        | Andrey Matveev                         | https://unsplash.com/photos/a-floor-sweeper-sitting-on-top-of-a-hard-wood-floor-AKEMh3y86dE                   |
 | `vinegar.webp`       | Haberdoedas                            | https://unsplash.com/photos/a-bottle-of-liquor-with-a-label-on-it-_7l99zwQr7c                                 |
 | `washing.webp`       | PlanetCare                             | https://unsplash.com/photos/white-front-load-washing-machine-5cpBWEl6y6c                                      |

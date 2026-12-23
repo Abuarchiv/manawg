@@ -1,4 +1,4 @@
-// Voiding a recorded cash payment from the Expenses card.
+// Voiding a recorded cash payment from the ledger.
 // Why: the only way to correct a wrong cash entry; the void must be confirmed and idempotent.
 
 import { expect, test } from '@playwright/test';
@@ -76,18 +76,23 @@ test('a cash payment is voided after confirmation and the list reloads without i
 	await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 	await dismissOnboarding(page);
 
-	const list = page.getByRole('list', { name: 'Deine Barzahlungen' });
-	await expect(list).toBeVisible();
+	await page.getByRole('button', { name: 'Mehr zu Ausgaben' }).click();
+	await page.getByRole('menuitem', { name: 'Barzahlungen' }).click();
+	const payments = page.getByRole('dialog', { name: 'Barzahlungen' });
+	const row = payments.getByRole('button', { name: /^Mina an dich .+ 4,00\s€$/ });
+	await row.click();
+	const sheet = page.getByRole('dialog', { name: 'Barzahlung', exact: true });
+	await expect(sheet.getByText('Mina an dich')).toBeVisible();
 	// The accessible name tells payments apart: amount and both parties.
-	await expect(list.getByRole('button', { name: /^Stornieren: .+ von .+ an .+/ })).toBeVisible();
-	await list.getByRole('button', { name: /Stornieren/ }).click();
+	await sheet.getByRole('button', { name: /^Stornieren: .+ von Mina an .+/ }).click();
 
 	const dialog = page.getByRole('dialog', { name: 'Barzahlung stornieren?' });
 	await expect(dialog).toBeVisible();
 	await expect(dialog).toContainText('wieder offen');
 	await dialog.getByRole('button', { name: 'Stornieren' }).click();
 
-	await expect(list).toHaveCount(0);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(row).toHaveCount(0);
 	expect(voidRequests).toHaveLength(1);
 	expect(voidRequests[0]?.key).toBeTruthy();
 });

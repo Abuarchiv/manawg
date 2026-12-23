@@ -18,6 +18,7 @@ test.describe('subscription summary responsive', () => {
 	const recurringExpense = {
 		id: 'recurring-mobile-summary',
 		description: 'Musik-Abo',
+		category: 'leisure',
 		amountCents: 123456,
 		currency: 'EUR',
 		paidByMemberId: FIXTURE_WG.memberId,
@@ -57,7 +58,8 @@ test.describe('subscription summary responsive', () => {
 						route.fulfill({ json: { recurringExpenses: [recurringExpense] } }),
 					);
 					await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/recurring`);
-					await expect(page.getByText('Pro Monat')).toBeVisible();
+					const label = page.getByText('Fixkosten pro Monat', { exact: true });
+					await expect(label).toBeVisible();
 
 					if (textScale === '200%') {
 						await page.evaluate(() => {
@@ -65,23 +67,23 @@ test.describe('subscription summary responsive', () => {
 						});
 					}
 
-					const summary = page.getByText('Pro Monat').locator('xpath=../../..');
-					const metrics = await summary
-						.locator('[data-slot="card-content"]')
-						.evaluate((element) => ({
-							rootFontSize: getComputedStyle(document.documentElement).fontSize,
-							columns: getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
-							contentWidth: element.clientWidth,
-							scrollWidth: element.scrollWidth,
-						}));
+					const summary = label.locator('xpath=..');
+					await expect(summary).toContainText(/1\.234,56\s€/);
+					const ownShare = page.getByText('Dein Anteil', { exact: true }).locator('xpath=..');
+					await expect(ownShare).toContainText(/1\.234,56\s€/);
+					const metrics = await summary.evaluate((element) => ({
+						rootFontSize: getComputedStyle(document.documentElement).fontSize,
+						// The amount shrinks to the width instead of being cut off at its edge; only the photo
+						// next to it is cropped by the edge.
+						right: Math.max(
+							...Array.from(element.querySelectorAll(':scope > :not([aria-hidden]) *'), (part) =>
+								Math.round(part.getBoundingClientRect().right),
+							),
+						),
+					}));
 
-					if (textScale === '200%') {
-						expect(metrics.rootFontSize).toBe('32px');
-						expect(metrics.columns).toBe(1);
-					} else {
-						expect(metrics.columns).toBe(2);
-					}
-					expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.contentWidth + 1);
+					if (textScale === '200%') expect(metrics.rootFontSize).toBe('32px');
+					expect(metrics.right).toBeLessThanOrEqual(width);
 					await expect(page.locator('html')).toHaveJSProperty('scrollWidth', width);
 					if (width === 320 && colorScheme === 'dark' && textScale === '200%') {
 						await page.screenshot({ path: test.info().outputPath('summary-320-dark-200.png') });
@@ -104,6 +106,7 @@ test.describe('subscription error notice', () => {
 		const recurringExpense = {
 			id: 'recurring-netflix',
 			description: 'Netflix',
+			category: 'leisure',
 			amountCents: 1499,
 			currency: 'EUR',
 			paidByMemberId: FIXTURE_WG.memberId,
@@ -137,18 +140,12 @@ test.describe('subscription error notice', () => {
 		await page.getByRole('button', { name: /^Details öffnen: Netflix/ }).click();
 		await page.getByRole('button', { name: 'Netflix löschen' }).click();
 		await page.getByRole('button', { name: 'Löschen' }).last().click();
-		// Scoped to #main: the identical error is also announced via the transient toast region,
-		// which would make an unscoped getByText match ambiguous.
-		await expect(
-			page.locator('#main').getByText('Fixkosten konnten nicht gelöscht werden', { exact: false }),
-		).toBeVisible();
+		await expect(page.getByText('Netflix konnte nicht gelöscht werden').first()).toBeVisible();
 
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 		const dialog = page.getByRole('dialog', { name: 'Neue Fixkosten' });
 		await expect(dialog).toBeVisible();
-		await expect(
-			dialog.getByText('Fixkosten konnten nicht gelöscht werden', { exact: false }),
-		).toHaveCount(0);
+		await expect(dialog.getByText('konnte nicht gelöscht werden')).toHaveCount(0);
 	});
 
 	test('a rejected create submit focuses the first invalid field and keeps its message in view', async ({
@@ -208,6 +205,66 @@ test.describe('subscription error notice', () => {
 	});
 });
 
+test.describe('fixed costs form on a narrow screen', () => {
+	skipUnlessFixtures();
+
+	test('the manual split keeps names and amounts apart up to 200% text', async ({ page }) => {
+		const { shareCode, id, memberId } = FIXTURE_WG;
+		await setupMember(page);
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.route(`**/api/wg/${shareCode}/members`, (route) =>
+			route.fulfill({
+				json: {
+					members: [
+						{ id: memberId, name: 'Alexandra von Hohenlohe-Waldberg', color: null, active: true },
+						{ id, name: 'Maximilian-Wilhelm Demonstrationshausen', color: null, active: true },
+					],
+					viewerIsAdmin: false,
+				},
+			}),
+		);
+		await page.route(`**/api/wg/${shareCode}/recurring-expenses`, (route) =>
+			route.fulfill({ json: { recurringExpenses: [] } }),
+		);
+		await navigateToFeature(page, `/wg/${shareCode}/recurring`);
+		await dismissOnboarding(page);
+		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
+		const dialog = page.getByRole('dialog', { name: 'Neue Fixkosten' });
+		await dialog.getByRole('button', { name: 'Aufteilung ändern' }).click();
+		await dialog.getByRole('button', { name: 'Manuell', exact: true }).click();
+		const rows = dialog.locator('[data-slot="field"]:has(input[id^="recurring-share-"])');
+		await expect(rows).toHaveCount(2);
+
+		for (const rootFontSize of ['100%', '200%']) {
+			await page.evaluate((size) => {
+				document.documentElement.style.fontSize = size;
+			}, rootFontSize);
+			for (const width of [320, 360, 390]) {
+				await page.setViewportSize({ width, height: 740 });
+				const boxes = await rows.evaluateAll((elements) =>
+					elements.map((row) => {
+						const box = (selector: string) => {
+							const rect = row.querySelector(selector)?.getBoundingClientRect();
+							return (
+								rect && { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+							);
+						};
+						return { label: box('[data-slot="field-label"]'), amount: box('input') };
+					}),
+				);
+				for (const { label, amount } of boxes) {
+					if (!label || !amount) throw new Error('A share row has no name or no amount');
+					const at = JSON.stringify({ width, rootFontSize, label, amount });
+					expect(label.right - label.left, at).toBeGreaterThan(0);
+					expect(amount.right, at).toBeLessThanOrEqual(width);
+					expect(label.right <= amount.left + 1 || label.bottom <= amount.top + 1, at).toBe(true);
+				}
+				await expect(page.locator('html')).toHaveJSProperty('scrollWidth', width);
+			}
+		}
+	});
+});
+
 test.describe('paused fixed cost in expenses', () => {
 	skipUnlessFixtures();
 	test.use({ hasTouch: true, isMobile: true });
@@ -216,6 +273,7 @@ test.describe('paused fixed cost in expenses', () => {
 		const template = (id: string, description: string, pausedAt: string | null) => ({
 			id,
 			description,
+			category: 'leisure',
 			amountCents: 1499,
 			currency: 'EUR',
 			paidByMemberId: FIXTURE_WG.memberId,
@@ -257,6 +315,7 @@ test.describe('fixed-cost badge after booking', () => {
 		const template = (nextDueAt: string) => ({
 			id: 'recurring-strom',
 			description: 'Strom',
+			category: 'housing',
 			amountCents: 4500,
 			currency: 'EUR',
 			paidByMemberId: FIXTURE_WG.memberId,

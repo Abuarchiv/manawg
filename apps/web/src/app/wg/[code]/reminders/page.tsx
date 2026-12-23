@@ -1,26 +1,33 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
-import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { SectionHead } from '@/components/wg/SectionHead';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { formatEuroCents } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
-import { DebtRow } from '@/features/expenses/components/debts/DebtRow';
 import { RemindButton } from '@/features/expenses/components/debts/RemindButton';
-import { ReminderHistory } from '@/features/expenses/components/debts/ReminderHistory';
-import type { ReminderHistoryItem } from '@/features/expenses/expense-types';
+import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import { ReminderDebtRow } from '@/features/expenses/components/reminders/ReminderDebtRow';
 import {
-	type ReminderRow,
-	reminderKey,
-	useRemindersPage,
-} from '@/features/expenses/hooks/use-reminders-page';
+	REMINDER_HERO_ID,
+	ReminderHero,
+	ReminderNothing,
+} from '@/features/expenses/components/reminders/ReminderHero';
+import { ReminderHistory } from '@/features/expenses/components/reminders/ReminderHistory';
+import { reminderKey, useRemindersPage } from '@/features/expenses/hooks/use-reminders-page';
+import { type ReminderRow, reminderReason } from '@/features/expenses/reminder-debts';
 import { useMessage } from '@/shared/i18n/message';
+import type { Thing } from '@/shared/things';
 
 export default function RemindersPage() {
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts.page');
+	const tDebts = useTranslations('expenses-debts');
 	const tRemind = useTranslations('expenses-debts.remind');
+	const tPush = useTranslations('push.expenseReminder');
 	const message = useMessage();
 	const {
 		wg,
@@ -32,209 +39,253 @@ export default function RemindersPage() {
 		remindersLoadFailed,
 		load,
 		reminders,
-		updateReminders,
-		setPrimaryReminderKey,
+		expenses,
+		setPickedKey,
 		memberName,
-		memberColor,
 		rows,
+		remindable,
 		cooldownFor,
-		canRemind,
 		primaryReminder,
 		optedOutIds,
 		markOptedOut,
-		allClear,
 	} = useRemindersPage();
+	/** Confirmed by the server, until the reloaded history says the same. */
+	const [sentKeys, setSentKeys] = useState<readonly string[]>([]);
+
+	const cooldown = (row: ReminderRow) => cooldownFor(row.debtorId, row.creditorId, row.currency);
+	const reminded = (row: ReminderRow) =>
+		sentKeys.includes(reminderKey(row)) || !cooldown(row).allowed;
+	const amount = (row: ReminderRow) => formatEuroCents(row.amountCents, row.currency, { locale });
+
+	/** Why this person cannot be reminded right now, or null when they can. */
+	function blockedNote(row: ReminderRow): string | null {
+		if (optedOutIds.has(row.debtorId)) return tRemind('optedOut');
+		const { nextAllowedAt } = cooldown(row);
+		if (reminded(row)) {
+			return nextAllowedAt
+				? tRemind('again', {
+						when: message(relativeTimeMessage(nextAllowedAt.toISOString(), Date.now(), locale)),
+					})
+				: tRemind('sent');
+		}
+		return null;
+	}
 
 	function reminderButton(row: ReminderRow, primary = false) {
-		const debtorName = memberName(row.debtorId);
-		const primaryLabel =
-			row.creditorId === identity.memberId
-				? tRemind('primaryOwn', { debtor: debtorName })
-				: tRemind('primaryOther', {
-						debtor: debtorName,
-						creditor: memberName(row.creditorId),
-						amount: formatEuroCents(row.amountCents, row.currency, { locale }),
-					});
-		const cooldown = cooldownFor(row.debtorId, row.creditorId, row.currency);
-		// Keep it short ("in 2 days"): a long chip wraps below the row and makes it jump.
-		const cooldownLabel = cooldown.nextAllowedAt
-			? message(relativeTimeMessage(cooldown.nextAllowedAt.toISOString(), Date.now(), locale))
-			: null;
+		const key = reminderKey(row);
+		const debtor = memberName(row.debtorId);
+		/** The button is gone or locked after its answer; the focus stays with the same debt. */
+		function finish(update: () => void) {
+			flushSync(() => {
+				// It stays on top: the next person must not slide under the finger that just sent.
+				if (primary) setPickedKey(key);
+				update();
+			});
+			const active = document.activeElement;
+			if (active === document.body || (active instanceof HTMLButtonElement && active.disabled)) {
+				document.getElementById(primary ? REMINDER_HERO_ID : key)?.focus({ preventScroll: true });
+			}
+		}
 		return (
 			<RemindButton
-				key={reminderKey(row)}
+				key={key}
 				shareCode={wg.shareCode}
 				debtorMemberId={row.debtorId}
 				creditorMemberId={row.creditorId}
 				currency={row.currency}
 				currentMemberId={identity.memberId}
-				cooldownActive={!cooldown.allowed}
-				cooldownLabel={cooldownLabel}
-				debtorOptedOut={optedOutIds.has(row.debtorId)}
 				onRejected={(kind) => {
-					if (kind === 'optedOut') markOptedOut(row.debtorId);
-					else void load(false);
+					finish(() => {
+						if (kind === 'optedOut') markOptedOut(row.debtorId);
+					});
+					if (kind === 'cooldown') void load(false);
 				}}
-				onSent={(reminderId) => {
-					if (primary) {
-						setPrimaryReminderKey(null);
-						// The sent button unmounts and takes keyboard focus with it: park focus on the heading.
-						// The next person's button is not focused, so a second Enter cannot send by accident.
-						requestAnimationFrame(() => {
-							if (document.activeElement === document.body) {
-								document.getElementById('reminders-heading')?.focus({ preventScroll: true });
-							}
-						});
-						const pendingPrefix = `pending:${reminderKey(row)}:`;
-						updateReminders((current) => {
-							const optimistic = current.find((item) => item.id.startsWith(pendingPrefix));
-							const withoutPending = current.filter((item) => !item.id.startsWith(pendingPrefix));
-							if (withoutPending.some((item) => item.id === reminderId)) return withoutPending;
-							return optimistic
-								? [{ ...optimistic, id: reminderId, channel: 'push' }, ...withoutPending]
-								: withoutPending;
-						});
-					}
+				onSent={() => {
+					finish(() => setSentKeys((current) => [...current, key]));
 					void load(false);
 				}}
-				onOptimistic={
-					primary
-						? () => {
-								const key = reminderKey(row);
-								const optimisticId = `pending:${key}:${Date.now()}`;
-								const optimistic: ReminderHistoryItem = {
-									id: optimisticId,
-									debtorMemberId: row.debtorId,
-									creditorMemberId: row.creditorId,
-									amountCents: row.amountCents,
-									currency: row.currency,
-									channel: 'pending',
-									sentAt: new Date().toISOString(),
-									oldestDebtAgeDays: row.oldestAge,
-								};
-								setPrimaryReminderKey(key);
-								updateReminders((current) => [optimistic, ...current]);
-								return () => {
-									setPrimaryReminderKey(null);
-									updateReminders((current) => current.filter((item) => item.id !== optimisticId));
-								};
-							}
-						: undefined
-				}
 				primary={primary}
-				size={primary ? 'md' : 'sm'}
-				label={primary ? primaryLabel : tRemind('idle')}
-				debtorName={debtorName}
+				iconOnly={!primary}
+				className={
+					primary
+						? // With large text the words need the room of the bell.
+							'min-h-13 text-base @max-[17rem]:px-2 @max-[17rem]:text-balance @max-[17rem]:[&_svg]:hidden'
+						: 'size-[44px]'
+				}
+				label={tRemind('about', {
+					debtor,
+					amount: amount(row),
+					creditorSelf: row.creditorId === identity.memberId ? 'yes' : 'no',
+					creditor: memberName(row.creditorId),
+				})}
+				debtorName={debtor}
 			/>
 		);
 	}
 
+	function select(row: ReminderRow) {
+		flushSync(() => setPickedKey(reminderKey(row)));
+		document.getElementById(REMINDER_HERO_ID)?.focus({ preventScroll: true });
+		window.scrollTo({ top: 0 });
+	}
+
+	const line = (row: ReminderRow) =>
+		tDebts('debtLine', {
+			debtorSelf: 'no',
+			debtor: memberName(row.debtorId),
+			creditorSelf: row.creditorId === identity.memberId ? 'yes' : 'no',
+			creditor: memberName(row.creditorId),
+		});
+
+	// The largest expense that no debt above it already shows: often all owe a part of the same one.
+	const shown = new Set<Thing>();
+	function pictures(row: ReminderRow, count: number): Thing[] {
+		const things = reminderReason(row, expenses).items.map(({ description, category }) =>
+			expensePicture(description, category),
+		);
+		const picked = [...new Set(things)].filter((thing) => !shown.has(thing)).slice(0, count);
+		for (const thing of picked) shown.add(thing);
+		return picked.length > 0 ? picked : [things[0] ?? 'coins'];
+	}
+
+	function hero(row: ReminderRow) {
+		const creditor = memberName(row.creditorId);
+		const sendable = !remindersLoadFailed && !optedOutIds.has(row.debtorId);
+		return (
+			<ReminderHero
+				key={reminderKey(row)}
+				face={memberName(row.debtorId)}
+				badge={row.creditorId === identity.memberId ? undefined : creditor}
+				line={line(row)}
+				amountCents={row.amountCents}
+				currency={row.currency}
+				reason={reminderReason(row, expenses)}
+				things={pictures(row, 3)}
+				reminded={reminded(row)}
+				caption={
+					sendable && !reminded(row)
+						? tRemind('preview', { debtor: memberName(row.debtorId) })
+						: blockedNote(row)
+				}
+				notification={
+					sendable
+						? {
+								title: tPush('title'),
+								body: tPush(row.oldestAge >= 1 ? 'bodyAged' : 'body', {
+									creditor,
+									amount: amount(row),
+									days: row.oldestAge,
+								}),
+							}
+						: null
+				}
+			/>
+		);
+	}
+
+	const otherRows = remindable.filter((row) => row !== primaryReminder);
+	const age = (row: ReminderRow) =>
+		row.oldestAge >= 1 ? tDebts('age.days', { count: row.oldestAge }) : tDebts('age.today');
+
 	return (
-		<div
-			data-finance-content
-			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
-		>
-			<header>
-				<h1 id="reminders-heading" tabIndex={-1} className="sr-only">
-					{t('title')}
-				</h1>
-				<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
-					{t('loading')}
-				</output>
-			</header>
-			{allClear ? (
-				<Empty>
-					<EmptyHeader>
-						<EmptyTitle>{t('allClear')}</EmptyTitle>
-					</EmptyHeader>
-				</Empty>
-			) : (
-				<>
-					<section className="flex flex-col gap-2">
-						<h2 className="text-meta font-medium text-muted-foreground">{t('openDebts')}</h2>
-						{loadErrors.expenses && (
-							<LoadErrorBanner
-								message={loadErrors.expenses}
-								onRetry={() => void load(true)}
-								busy={loading || refreshing}
-								retryLabel={t('reload')}
-							/>
-						)}
-						{loading ? (
-							<div
-								className="flex flex-col gap-2"
-								aria-busy="true"
-								aria-label={t('openDebtsLoading')}
-								role="status"
-							>
-								<div className="divide-y overflow-hidden rounded-xl border">
-									<Skeleton className="h-[52px] w-full rounded-none" />
-									<Skeleton className="h-[52px] w-full rounded-none" />
-									<Skeleton className="h-[52px] w-full rounded-none" />
-								</div>
-							</div>
-						) : expensesLoadFailed && rows.length === 0 ? null : rows.length === 0 ? (
-							<Empty>
-								<EmptyHeader>
-									<EmptyTitle>{t('allClear')}</EmptyTitle>
-								</EmptyHeader>
-							</Empty>
-						) : (
-							<ul className="divide-y overflow-hidden rounded-xl border">
-								{rows.map((row) => (
-									<DebtRow
-										key={`${row.currency}:${row.debtorId}:${row.creditorId}`}
-										debtor={{
-											id: row.debtorId,
-											name: memberName(row.debtorId),
-											color: memberColor(row.debtorId),
-										}}
-										creditor={{
-											id: row.creditorId,
-											name: memberName(row.creditorId),
-											color: memberColor(row.creditorId),
-										}}
-										amountCents={row.amountCents}
-										currency={row.currency}
-										oldestDebtAgeDays={row.oldestAge}
-										currentMemberId={identity.memberId}
-										action={
-											row === primaryReminder || !canRemind(row) || remindersLoadFailed
-												? null
-												: reminderButton(row)
-										}
-									/>
-								))}
-							</ul>
-						)}
-					</section>
-					<section className="flex flex-col gap-2">
-						<h2 className="text-meta font-medium text-muted-foreground">{t('recent')}</h2>
-						{loadErrors.reminders && (
-							<LoadErrorBanner
-								message={loadErrors.reminders}
-								onRetry={() => void load(true)}
-								busy={loading || refreshing}
-								retryLabel={t('reload')}
-							/>
-						)}
-						{loading ? (
-							<div className="flex flex-col gap-2" aria-hidden>
-								<Skeleton className="h-[50px] w-full" />
-								<Skeleton className="h-[50px] w-full" />
-								<Skeleton className="h-[50px] w-full" />
-							</div>
-						) : remindersLoadFailed && reminders.length === 0 ? null : (
-							<ReminderHistory
-								items={reminders}
-								memberName={memberName}
-								currentMemberId={identity.memberId}
-							/>
-						)}
-					</section>
-				</>
+		<div data-finance-content className="flex w-full min-w-0 flex-col gap-8 px-5 pt-1 pb-6">
+			<h1 className="sr-only">{t('title')}</h1>
+			<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
+				{t('loading')}
+			</output>
+			{loadErrors.expenses && (
+				<LoadErrorBanner
+					message={loadErrors.expenses}
+					onRetry={() => void load(true)}
+					busy={loading || refreshing}
+					retryLabel={t('reload')}
+				/>
 			)}
-			{primaryReminder && <ThumbAction bar>{reminderButton(primaryReminder, true)}</ThumbAction>}
+			{loading ? (
+				<RemindersSkeleton label={t('openDebtsLoading')} />
+			) : primaryReminder ? (
+				<div className="-mx-2">{hero(primaryReminder)}</div>
+			) : rows.length === 0 ? (
+				!expensesLoadFailed && (
+					<ReminderNothing thing="piggy" title={t('emptyTitle')} body={t('emptyBody')} />
+				)
+			) : (
+				!remindersLoadFailed && (
+					<ReminderNothing
+						thing="coffeecup"
+						title={remindable.length > 0 ? t('waitTitle') : t('nobodyTitle')}
+						body={remindable.length > 0 ? t('waitBody') : t('nobodyBody')}
+					/>
+				)
+			)}
+			{!loading && otherRows.length > 0 && (
+				<section aria-labelledby="reminders-open" className="flex flex-col gap-2">
+					<SectionHead id="reminders-open">
+						{primaryReminder ? t('moreDebts') : t('openDebts')}
+					</SectionHead>
+					<ul className="-mx-5 flex flex-col">
+						{otherRows.map((row) => {
+							const note = blockedNote(row);
+							return (
+								<ReminderDebtRow
+									key={reminderKey(row)}
+									id={reminderKey(row)}
+									thing={pictures(row, 1)[0] ?? 'coins'}
+									debtor={memberName(row.debtorId)}
+									line={line(row)}
+									amount={amount(row)}
+									note={note ?? age(row)}
+									action={note || remindersLoadFailed ? undefined : reminderButton(row)}
+									reminded={reminded(row)}
+									onSelect={() => select(row)}
+								/>
+							);
+						})}
+					</ul>
+				</section>
+			)}
+			{(loadErrors.reminders || (!loading && reminders.length > 0)) && (
+				<section aria-labelledby="reminders-recent" className="flex flex-col gap-2">
+					<SectionHead id="reminders-recent">{t('recent')}</SectionHead>
+					{loadErrors.reminders && (
+						<LoadErrorBanner
+							message={loadErrors.reminders}
+							onRetry={() => void load(true)}
+							busy={loading || refreshing}
+							retryLabel={t('reload')}
+						/>
+					)}
+					<ReminderHistory
+						items={reminders}
+						memberName={memberName}
+						currentMemberId={identity.memberId}
+					/>
+				</section>
+			)}
+			{primaryReminder && !remindersLoadFailed && !blockedNote(primaryReminder) && (
+				<ThumbAction bar>
+					{/* The toast above it already says what went wrong. */}
+					<div className="@container [&_[data-slot=alert]]:hidden">
+						{reminderButton(primaryReminder, true)}
+					</div>
+				</ThumbAction>
+			)}
 		</div>
+	);
+}
+
+function RemindersSkeleton({ label }: { label: string }) {
+	return (
+		<output aria-busy="true" aria-label={label} className="flex flex-col gap-8">
+			<Skeleton className="-mx-2 h-[25rem] rounded-[2rem]" />
+			<span className="flex flex-col gap-5">
+				{['r1', 'r2'].map((key) => (
+					<span key={key} className="flex items-center gap-3.5">
+						<Skeleton className="size-14 shrink-0 rounded-full" />
+						<Skeleton className="h-10 flex-1" />
+					</span>
+				))}
+			</span>
+		</output>
 	);
 }

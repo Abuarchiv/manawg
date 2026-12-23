@@ -1,0 +1,245 @@
+import { useLocale } from 'next-intl';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
+import { eurosToCents, formatCentsInput, parseEuroAmount } from '@/core/utils/amount';
+import { inputDateOrToday, inputDateToIso, isoToInputDate } from '@/core/utils/local-date';
+import type { ExpenseCategory } from '@/features/expenses/expense-categories';
+import {
+	AMOUNT_MAX_EUROS,
+	AMOUNT_MIN_EUROS,
+	DESCRIPTION_MAX_LENGTH,
+} from '@/features/expenses/expense-constants';
+import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
+import {
+	defaultShareWeights,
+	payerOptions,
+	splitCandidates as splitCandidatesFor,
+} from '@/features/expenses/expense-split-input';
+import type { MemberOption } from '@/features/expenses/expense-types';
+import {
+	buildRecurringSplits,
+	initialEqualParticipants,
+	initialManualMap,
+	type RecurringFormValues,
+	recurringAmountError,
+	recurringDueCheck,
+	recurringSplitError,
+	type SplitMode,
+} from '@/features/expenses/recurring-form-model';
+import type { Message } from '@/shared/i18n/message';
+
+const DESCRIPTION_ERROR: Message = { key: 'expenses-recurring.form.error.description' };
+const DUE_MISSING_ERROR: Message = { key: 'expenses-recurring.form.error.dueMissing' };
+const DUE_OUT_OF_RANGE_ERROR: Message = { key: 'expenses-recurring.form.error.dueOutOfRange' };
+const NO_MEMBERS_ERROR: Message = { key: 'expenses-recurring.form.error.noMembers' };
+
+interface RecurringFormInput {
+	members: MemberOption[];
+	initial: RecurringFormValues | undefined;
+	defaultPaidByMemberId: string;
+	onSubmit: (values: RecurringFormValues) => void;
+}
+
+/** Fields, live split and validation of the fixed cost form. */
+export function useRecurringForm({
+	members,
+	initial,
+	defaultPaidByMemberId,
+	onSubmit,
+}: RecurringFormInput) {
+	const locale = useLocale();
+	// Only active members are offered for new selections. `payerOptions` and `splitCandidatesFor`
+	// add moved-out members an existing template still references, so editing never silently
+	// drops or reassigns a participant.
+	const activeMembers = useMemo(() => members.filter((member) => member.active), [members]);
+
+	const [description, setDescription] = useState(initial?.description ?? '');
+	// null until the resident picks one: the words decide, and without a hint in them a fixed cost
+	// is most likely about the flat itself.
+	const [pickedCategory, setCategory] = useState<ExpenseCategory | null>(initial?.category ?? null);
+	const category =
+		pickedCategory ??
+		resolveDefaultCategory({
+			description,
+			expenses: [],
+			memberId: defaultPaidByMemberId,
+			lastCategory: 'housing',
+		});
+	const [amountStr, setAmountStr] = useState(
+		initial ? formatCentsInput(initial.amountCents, locale) : '',
+	);
+	const [paidByMemberId, setPaidByMemberId] = useState(
+		initial?.paidByMemberId ?? defaultPaidByMemberId,
+	);
+	const [intervalMonths, setIntervalMonths] = useState(initial?.intervalMonths ?? 1);
+	// null until the resident picks a day, so a new subscription follows the current day.
+	const [pickedNextDueAt, setNextDueAt] = useState<string | null>(
+		initial ? isoToInputDate(initial.nextDueAt) : null,
+	);
+	const today = useTodayInputValue();
+	const nextDueAt = pickedNextDueAt ?? today;
+	const initialParticipants = initialEqualParticipants(initial, activeMembers);
+	const customSplit = initialParticipants === 'manual' || initialParticipants === 'shares';
+	const [splitMode, setSplitMode] = useState<SplitMode>(
+		customSplit ? initialParticipants : 'equal',
+	);
+	const [participantIds, setParticipantIds] = useState<string[] | null>(
+		customSplit ? null : initialParticipants,
+	);
+	const [manualSplits, setManualSplits] = useState<Record<string, string>>(
+		initialManualMap(initial, locale),
+	);
+	const [error, setError] = useState<Message | null>(null);
+	const [splitError, setSplitError] = useState<Message | null>(null);
+	const formRef = useRef<HTMLFormElement>(null);
+	const [validationAttempt, setValidationAttempt] = useState(0);
+
+	// Each submit moves focus to the first invalid field, so a rejection puts its message in view.
+	useEffect(() => {
+		if (validationAttempt === 0) return;
+		formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+	}, [validationAttempt]);
+
+	const euros = parseEuroAmount(amountStr, locale);
+	const amountCents =
+		euros === null || euros < AMOUNT_MIN_EUROS || euros > AMOUNT_MAX_EUROS
+			? null
+			: eurosToCents(euros);
+	const trimmedDescription = description.trim();
+	const descriptionInvalid =
+		trimmedDescription.length === 0 || trimmedDescription.length > DESCRIPTION_MAX_LENGTH;
+	// A start in the past is booked retroactively by the daily run; say so before it happens.
+	const dueCheck = recurringDueCheck(nextDueAt, initial?.nextDueAt, today, intervalMonths);
+	const dueMissing = nextDueAt.trim().length === 0;
+
+	const descriptionError = error && descriptionInvalid ? DESCRIPTION_ERROR : null;
+	const amountError = error && amountCents === null ? recurringAmountError(euros, amountStr) : null;
+	const nextDueError =
+		error && (dueMissing || dueCheck.outOfRange)
+			? dueMissing
+				? DUE_MISSING_ERROR
+				: DUE_OUT_OF_RANGE_ERROR
+			: null;
+	// Every other error stands at its field and goes away as soon as that field is right.
+	const formError = error === NO_MEMBERS_ERROR ? error : null;
+
+	const splitCandidates = splitCandidatesFor(members, splitMode, manualSplits);
+	const splits = buildRecurringSplits({
+		amountCents,
+		splitMode,
+		activeMembers,
+		splitCandidates,
+		manualSplits,
+		participantIds,
+		locale,
+	});
+
+	function changeSplitMode(next: SplitMode): void {
+		// The per-member inputs hold weights in one mode and euro amounts in the other.
+		if (next === 'shares' && splitMode !== 'shares') {
+			setManualSplits(defaultShareWeights(activeMembers, participantIds));
+		} else if (next !== 'shares' && splitMode === 'shares') {
+			setManualSplits({});
+		}
+		setSplitMode(next);
+		setSplitError(null);
+	}
+
+	function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+		event.preventDefault();
+		setError(null);
+		setSplitError(null);
+		setValidationAttempt((attempt) => attempt + 1);
+		const dueOn = inputDateOrToday(pickedNextDueAt);
+		if (descriptionInvalid) {
+			setError(DESCRIPTION_ERROR);
+			return;
+		}
+		if (amountCents === null) {
+			setError(recurringAmountError(euros, amountStr));
+			return;
+		}
+		// An unchanged date keeps the stored timestamp: otherwise every edit would move it to
+		// 12:00 local time, and the server would reject a long-overdue date as out of range.
+		const nextDueAtIso =
+			initial && dueOn === isoToInputDate(initial.nextDueAt)
+				? initial.nextDueAt
+				: inputDateToIso(dueOn);
+		if (nextDueAtIso === null) {
+			setError(DUE_MISSING_ERROR);
+			return;
+		}
+		if (dueCheck.outOfRange) {
+			setError(DUE_OUT_OF_RANGE_ERROR);
+			return;
+		}
+		if (typeof splits === 'string') {
+			if (splits === 'amount_invalid') setError(recurringAmountError(null, ''));
+			else if (splits === 'no_members') setError(NO_MEMBERS_ERROR);
+			else {
+				setSplitError(recurringSplitError(splits));
+				// The message sits below the fields, often outside the visible area.
+				requestAnimationFrame(() =>
+					document.getElementById('recurring-splits-error')?.scrollIntoView({ block: 'nearest' }),
+				);
+			}
+			return;
+		}
+		onSubmit({
+			description: trimmedDescription,
+			category,
+			amountCents,
+			paidByMemberId,
+			intervalMonths,
+			nextDueAt: nextDueAtIso,
+			splits,
+		});
+	}
+
+	return {
+		formRef,
+		handleSubmit,
+		description,
+		setDescription,
+		descriptionError,
+		category,
+		setCategory,
+		amountStr,
+		changeAmount(next: string) {
+			setAmountStr(next);
+			setSplitError(null);
+		},
+		amountCents,
+		amountError,
+		payers: payerOptions(members, paidByMemberId),
+		paidByMemberId,
+		setPaidByMemberId,
+		intervalMonths,
+		setIntervalMonths,
+		nextDueAt,
+		setNextDueAt,
+		nextDueError,
+		missedBookings: dueCheck.missedBookings,
+		formError,
+		split: {
+			mode: splitMode,
+			changeMode: changeSplitMode,
+			candidates: splitCandidates,
+			participantIds,
+			changeParticipants(ids: string[] | null) {
+				setParticipantIds(ids);
+				setSplitError(null);
+			},
+			manual: manualSplits,
+			changeManual(memberId: string, value: string) {
+				setManualSplits((current) => ({ ...current, [memberId]: value }));
+				setSplitError(null);
+			},
+			error: splitError,
+			/** The shares the form would save; null while they cannot be computed. */
+			preview: typeof splits === 'string' ? null : splits,
+		},
+	};
+}
+
+export type RecurringFormState = ReturnType<typeof useRecurringForm>;

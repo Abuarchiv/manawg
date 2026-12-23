@@ -1,7 +1,5 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -16,19 +14,22 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { ThingPhoto } from '@/components/ui/thing';
 import { useMessage } from '@/shared/i18n/message';
-import { cn } from '@/shared/lib/cn';
-import { markOverlayNavigation, overlayNavigationPending } from '@/shared/lib/use-dismiss-on-back';
+import { markOverlayNavigation } from '@/shared/lib/use-dismiss-on-back';
+import { ImportHeader } from './ImportHeader';
 import { ImportHistory } from './ImportHistory';
 import { ImportInputStep } from './ImportInputStep';
-import { ImportProgress } from './ImportProgress';
+import { ImportMappingStep } from './ImportMappingStep';
+import { ImportPreviewStep } from './ImportPreviewStep';
 import { ImportResultStep } from './ImportResultStep';
-import { ImportMappingStep, ImportPreviewStep, RejectedRowsDetails } from './ImportReviewSteps';
 import { type ImportSourceKind, ImportSourcePicker } from './ImportSourcePicker';
 import { ImportStepHeading } from './ImportStepHeading';
 import type { ImportStep } from './import-wizard-types';
+import { RejectedRows } from './RejectedRows';
+import { SourcePicture } from './SourcePicture';
+import { useImportBackGuard } from './use-import-back-guard';
 import { useImportWizard } from './use-import-wizard';
 
 /** Moves focus to the new step's heading whenever the step changes (not on first render). */
@@ -42,7 +43,7 @@ function useStepHeadingFocus(step: ImportStep) {
 		const heading = stepHeadingRef.current;
 		if (!heading) return;
 		heading.focus({ preventScroll: true });
-		heading.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+		window.scrollTo({ top: 0, behavior: 'instant' });
 	}, [step]);
 	return stepHeadingRef;
 }
@@ -52,55 +53,6 @@ const PREVIOUS_STEP: Partial<Record<ImportStep, ImportStep>> = {
 	mapping: 'input',
 	preview: 'mapping',
 };
-
-/**
- * Browser back / iOS edge swipe steps back within the wizard instead of leaving the page with its
- * input. While `active`, a marker entry sits in history (state copied so the Next router recognizes
- * it); a back navigation pops it, the hook pushes it again and calls `onBack`. If a pop lands on
- * another marked entry (the dialog's overlay marker), it is ignored.
- */
-function useImportBackGuard(active: boolean, onBack: () => void) {
-	const onBackRef = useRef(onBack);
-	const leavingRef = useRef(false);
-	useEffect(() => {
-		onBackRef.current = onBack;
-	});
-	useEffect(() => {
-		if (!active) return;
-		const pushGuard = () =>
-			window.history.pushState({ ...window.history.state, importGuard: true }, '');
-		pushGuard();
-		function onPopState() {
-			if (leavingRef.current) return;
-			if (window.history.state?.importGuard) return;
-			pushGuard();
-			onBackRef.current();
-		}
-		window.addEventListener('popstate', onPopState);
-		return () => {
-			window.removeEventListener('popstate', onPopState);
-			// Deferred so a concurrently started navigation can replace the state first.
-			setTimeout(() => {
-				if (leavingRef.current || overlayNavigationPending()) return;
-				if (window.history.state?.importGuard) window.history.back();
-			}, 50);
-		};
-	}, [active]);
-	/**
-	 * Leaves the wizard without leaving marker entries behind: pops the guard entry
-	 * (and the dialog's, when open) back to the wizard's own entry, then replaces
-	 * that one. Back from the target page skips the wizard.
-	 */
-	return (markerEntries: number, navigate: () => void) => {
-		leavingRef.current = true;
-		const onPop = () => {
-			window.removeEventListener('popstate', onPop);
-			navigate();
-		};
-		window.addEventListener('popstate', onPop);
-		window.history.go(-markerEntries);
-	};
-}
 
 export function ImportWizard() {
 	const t = useTranslations('expenses-import');
@@ -113,13 +65,14 @@ export function ImportWizard() {
 	const [leaveOpen, setLeaveOpen] = useState(false);
 	const [sourceToChange, setSourceToChange] = useState<ImportSourceKind | null>(null);
 	const returnHref = `/wg/${wizard.encodedCode}/expenses`;
+	const locked = busy || ocrRunning;
+	const previous = PREVIOUS_STEP[step];
 	const backGuardActive =
 		step !== 'commit' &&
 		wizard.commitState !== 'done' &&
 		(step !== 'source' || Boolean(rawPayload));
 	const leaveThroughGuard = useImportBackGuard(backGuardActive, () => {
-		if (busy || ocrRunning) return;
-		const previous = PREVIOUS_STEP[step];
+		if (locked) return;
 		if (previous) wizard.goTo(previous);
 		else if (rawPayload) setLeaveOpen(true);
 	});
@@ -132,105 +85,111 @@ export function ImportWizard() {
 		leaveThroughGuard(leaveOpen ? 2 : 1, () => router.replace(returnHref));
 	};
 
+	const errorNote = error && (
+		<Alert id="import-error" variant="destructive">
+			<AlertDescription className="flex flex-col items-start gap-2">
+				<span>{renderMessage(error)}</span>
+				{wizard.unreadableRows.length > 0 && <RejectedRows rejected={wizard.unreadableRows} />}
+				{recoveryAction && (
+					<Button
+						variant="secondary"
+						disabled={locked}
+						onClick={() => wizard.applyRecoveryAction(recoveryAction)}
+					>
+						{renderMessage(recoveryAction.label)}
+					</Button>
+				)}
+			</AlertDescription>
+		</Alert>
+	);
+
 	return (
-		<div className="flex flex-col gap-5">
-			{/* Header like the other subpages: back arrow left of the title. */}
-			<header className="flex min-w-0 items-start gap-2">
-				<Link
-					href={returnHref}
-					aria-label={t('back')}
-					className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), '-ml-2')}
-					aria-disabled={busy || ocrRunning || undefined}
-					tabIndex={busy || ocrRunning ? -1 : undefined}
-					onClick={(event) => {
-						if (busy || ocrRunning) {
-							event.preventDefault();
-							return;
-						}
-						if (rawPayload && wizard.commitState !== 'done') {
-							event.preventDefault();
-							setLeaveOpen(true);
-						} else if (backGuardActive) {
-							event.preventDefault();
-							leave();
-						}
-					}}
-				>
-					<ArrowLeft aria-hidden />
-				</Link>
-				<div className="min-w-0 flex-1">
-					<h1 className="font-heading text-base leading-8 font-semibold [overflow-wrap:normal] hyphens-auto">
-						{t('title')}
-					</h1>
-					<p className="text-meta text-muted-foreground">
-						{t('stepOf', { step: String(stepNumber) })}
-					</p>
-				</div>
-			</header>
-			<Progress
-				value={stepNumber}
-				max={5}
-				aria-label={t('progressAria', { step: String(stepNumber) })}
+		<div className="flex w-full min-w-0 flex-col gap-6 px-5 pb-6">
+			<ImportHeader
+				stepNumber={stepNumber}
+				onBack={previous ? () => wizard.goTo(previous) : null}
+				leaveHref={returnHref}
+				disabled={locked}
+				onLeave={(event) => {
+					if (locked) {
+						event.preventDefault();
+						return;
+					}
+					if (rawPayload && wizard.commitState !== 'done') {
+						event.preventDefault();
+						setLeaveOpen(true);
+					} else if (backGuardActive) {
+						event.preventDefault();
+						leave();
+					}
+				}}
 			/>
-			{step === 'source' && (
-				<section className="flex flex-col gap-3">
-					<ImportStepHeading headingRef={stepHeadingRef}>{t('source.heading')}</ImportStepHeading>
-					<ImportSourcePicker
-						value={source}
-						onChange={(value) => {
-							if (value !== source && rawPayload) setSourceToChange(value);
-							else wizard.chooseSource(value);
-						}}
+			{/* No movement here: a transform would carry the fixed main button along. */}
+			<div key={step} className="duration-200 animate-in fade-in-0">
+				{step === 'source' && (
+					<section className="@container relative flex flex-col gap-5">
+						{/* What was in the old app moves in; with very large text the words need the room. */}
+						<span aria-hidden className="absolute top-10 -right-12 @max-[16rem]:hidden">
+							<SourcePicture
+								source="splitwise_csv"
+								height={74}
+								className="absolute -top-9 left-2 duration-500 animate-in fade-in-0 slide-in-from-bottom-12"
+							/>
+							<ThingPhoto
+								thing="receipt"
+								box={70}
+								className="absolute -top-8 left-14 rotate-12 duration-700 animate-in fade-in-0 slide-in-from-bottom-12"
+							/>
+							<ThingPhoto
+								thing="box"
+								box={152}
+								className="relative duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16"
+							/>
+						</span>
+						<div className="max-w-[72%] @max-[16rem]:max-w-none">
+							<ImportStepHeading headingRef={stepHeadingRef} hint={t('source.hint')}>
+								{t('source.heading')}
+							</ImportStepHeading>
+						</div>
+						<ImportSourcePicker
+							value={source}
+							onChange={(value) => {
+								if (value !== source && rawPayload) setSourceToChange(value);
+								else wizard.chooseSource(value);
+							}}
+						/>
+						<ImportHistory />
+					</section>
+				)}
+				{step === 'input' && source && (
+					<ImportInputStep
+						headingRef={stepHeadingRef}
+						source={source}
+						input={input}
+						busy={busy}
+						onPreview={() => void wizard.submitPreview()}
+						error={errorNote}
 					/>
-					<ImportHistory />
-				</section>
-			)}
-			{step === 'input' && source && (
-				<ImportInputStep
-					headingRef={stepHeadingRef}
-					source={source}
-					input={input}
-					busy={busy}
-					onPreview={() => void wizard.submitPreview()}
-					onBack={() => wizard.goTo('source')}
-				/>
-			)}
-			{step === 'mapping' && wizard.preview && (
-				<ImportMappingStep headingRef={stepHeadingRef} wizard={wizard} />
-			)}
-			{step === 'preview' && wizard.preview && (
-				<ImportPreviewStep headingRef={stepHeadingRef} wizard={wizard} />
-			)}
-			{step === 'commit' && wizard.commitResult && (
-				<ImportResultStep
-					headingRef={stepHeadingRef}
-					result={wizard.commitResult}
-					recoveryAction={wizard.commitRecoveryAction}
-					onRecover={wizard.applyRecoveryAction}
-					expensesHref={returnHref}
-					parsed={wizard.preview?.parsed}
-				/>
-			)}
-			{wizard.commitState === 'pending' && <ImportProgress state="pending" />}
-			{error && (
-				<Alert id="import-error" variant="destructive">
-					<AlertDescription className="flex flex-col items-start gap-2">
-						<span>{renderMessage(error)}</span>
-						{wizard.unreadableRows.length > 0 && (
-							<RejectedRowsDetails rejected={wizard.unreadableRows} />
-						)}
-						{recoveryAction && (
-							<Button
-								variant="outline"
-								disabled={busy || ocrRunning}
-								onClick={() => wizard.applyRecoveryAction(recoveryAction)}
-							>
-								{renderMessage(recoveryAction.label)}
-							</Button>
-						)}
-					</AlertDescription>
-				</Alert>
-			)}
+				)}
+				{step === 'mapping' && wizard.preview && (
+					<ImportMappingStep headingRef={stepHeadingRef} wizard={wizard} error={errorNote} />
+				)}
+				{step === 'preview' && wizard.preview && (
+					<ImportPreviewStep headingRef={stepHeadingRef} wizard={wizard} error={errorNote} />
+				)}
+				{step === 'commit' && wizard.commitResult && (
+					<ImportResultStep
+						headingRef={stepHeadingRef}
+						result={wizard.commitResult}
+						recoveryAction={wizard.commitRecoveryAction}
+						onRecover={wizard.applyRecoveryAction}
+						expensesHref={returnHref}
+						parsed={wizard.preview?.parsed}
+						deselected={wizard.skipIndexes}
+						onRestart={wizard.restart}
+					/>
+				)}
+			</div>
 			<AlertDialog
 				open={leaveOpen || sourceToChange !== null}
 				onOpenChange={(open) => {

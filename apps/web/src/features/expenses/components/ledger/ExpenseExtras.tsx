@@ -1,16 +1,10 @@
 'use client';
 
-import { Check, ChevronDown, Receipt, Repeat2 } from 'lucide-react';
+import { Check, Plus, ReceiptText, Repeat2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { ImageUploader } from '@/components/wg/ImageUploader';
@@ -21,6 +15,7 @@ import {
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { FormDisclosure } from './FormDisclosure';
 
 interface ExpenseExtrasProps {
 	shareCode: string;
@@ -63,7 +58,7 @@ export function ExpenseExtras({
 	// Only a click on the template button makes a save a template save; the main submit shares `formSaving`.
 	const templateRequested = useRef(false);
 	const [templateSaving, setTemplateSaving] = useState(false);
-	// The form scrolls and a toast would sit beneath the fullscreen sheet, so a line right at the button confirms instead.
+	// The form scrolls and a toast would sit far from the button, so a line right at the button confirms instead.
 	useEffect(() => {
 		if (formSaving) {
 			if (!wasSavingTemplate.current) templateCountAtStart.current = recurringTemplateCount;
@@ -91,103 +86,87 @@ export function ExpenseExtras({
 		const timer = window.setTimeout(() => setTemplateSaved(false), 6000);
 		return () => window.clearTimeout(timer);
 	}, [templateSaved]);
-	const recurringOpen =
-		showRecurring || editingRecurringExpense !== null || isEditingQueuedRecurring;
+	const templateFixed = editingRecurringExpense !== null || isEditingQueuedRecurring;
 	return (
 		<>
-			<Collapsible open={showReceipt} onOpenChange={setShowReceipt}>
-				<CollapsibleTrigger
-					render={<Button type="button" variant="ghost" className="w-full justify-start" />}
-					disabled={formSaving}
-				>
-					<Receipt data-icon="inline-start" />
-					<span className="min-w-0 flex-1 text-left">{t('addReceipt')}</span>
-					{imageUrl && (
-						<Badge variant="secondary" className="shrink-0">
-							{t('attached')}
-						</Badge>
-					)}
-					<ChevronDown
-						data-icon="inline-end"
-						className="shrink-0 transition-transform group-aria-expanded/button:rotate-180"
-					/>
-				</CollapsibleTrigger>
-				<CollapsiblePanel>
-					<div className="pt-3">
-						<ImageUploader
-							shareCode={shareCode}
-							purpose="expense"
-							value={imageUrl}
-							onChange={setImageUrl}
-							disabled={formSaving}
-							imageLabel={t('receipt')}
-							onUploadingChange={onImageUploadingChange}
-						/>
-					</div>
-				</CollapsiblePanel>
-			</Collapsible>
-			<Collapsible open={recurringOpen} onOpenChange={setShowRecurring}>
-				<CollapsibleTrigger
-					render={<Button type="button" variant="ghost" className="w-full justify-start" />}
-					disabled={formSaving || editingRecurringExpense !== null || isEditingQueuedRecurring}
-				>
-					<Repeat2 data-icon="inline-start" />
-					<span className="min-w-0 flex-1 text-left">{t('template')}</span>
-					<ChevronDown
-						data-icon="inline-end"
-						className="shrink-0 transition-transform group-aria-expanded/button:rotate-180"
-					/>
-				</CollapsibleTrigger>
-				<CollapsiblePanel>
-					<FieldGroup className="pt-3">
-						<Field>
-							<FieldLabel htmlFor="expense-interval">{t('repeat')}</FieldLabel>
-							<NativeSelect
-								id="expense-interval"
-								value={recurringIntervalMonths}
-								onChange={(event) => setRecurringIntervalMonths(Number(event.target.value))}
-								disabled={formSaving}
-								className="w-full"
-							>
-								{RECURRING_INTERVAL_OPTIONS.map(({ value }) => (
-									<NativeSelectOption key={value} value={value}>
-										{message(recurringIntervalOption(value))}
-									</NativeSelectOption>
-								))}
-							</NativeSelect>
-							<FieldDescription>{t('templateHint')}</FieldDescription>
-						</Field>
-						{!isEditingQueuedExpense && !isEditingQueuedRecurring && !editingRecurringExpense && (
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => {
-									templateRequested.current = true;
-									setTemplateSaving(true);
-									onSaveRecurringTemplate();
-								}}
-								disabled={formSaving}
-							>
-								{templateSaving && <Spinner data-icon="inline-start" aria-hidden />}
-								{t('saveAsTemplate')}
-							</Button>
+			<FormDisclosure
+				icon={ReceiptText}
+				label={t('receipt')}
+				value={
+					<span className="flex items-center gap-1.5">
+						{imageUrl ? (
+							<Check aria-hidden strokeWidth={3} className="size-4 text-settled" />
+						) : (
+							<Plus aria-hidden className="size-4.5" />
 						)}
-						<output
-							className={cn(
-								'flex items-center gap-1.5 text-sm text-foreground',
-								!templateSaved && 'sr-only',
-							)}
+						{t(imageUrl ? 'attached' : 'addReceipt')}
+					</span>
+				}
+				plain
+				open={showReceipt}
+				onOpenChange={setShowReceipt}
+				disabled={formSaving}
+			>
+				<ImageUploader
+					shareCode={shareCode}
+					purpose="expense"
+					value={imageUrl}
+					onChange={setImageUrl}
+					disabled={formSaving}
+					imageLabel={t('receipt')}
+					onUploadingChange={onImageUploadingChange}
+				/>
+			</FormDisclosure>
+			<FormDisclosure
+				icon={Repeat2}
+				label={t('template')}
+				open={showRecurring || templateFixed}
+				onOpenChange={setShowRecurring}
+				disabled={formSaving || templateFixed}
+			>
+				<div className="flex flex-col gap-3">
+					<Field>
+						<FieldLabel htmlFor="expense-interval">{t('repeat')}</FieldLabel>
+						<NativeSelect
+							id="expense-interval"
+							value={recurringIntervalMonths}
+							onChange={(event) => setRecurringIntervalMonths(Number(event.target.value))}
+							disabled={formSaving}
+							className="w-full"
 						>
-							{templateSaved && (
-								<>
-									<Check className="size-4 shrink-0" aria-hidden />
-									{t('templateSaved')}
-								</>
-							)}
-						</output>
-					</FieldGroup>
-				</CollapsiblePanel>
-			</Collapsible>
+							{RECURRING_INTERVAL_OPTIONS.map(({ value }) => (
+								<NativeSelectOption key={value} value={value}>
+									{message(recurringIntervalOption(value))}
+								</NativeSelectOption>
+							))}
+						</NativeSelect>
+						<FieldDescription>{t('templateHint')}</FieldDescription>
+					</Field>
+					{!isEditingQueuedExpense && !templateFixed && (
+						<Button
+							type="button"
+							variant="secondary"
+							onClick={() => {
+								templateRequested.current = true;
+								setTemplateSaving(true);
+								onSaveRecurringTemplate();
+							}}
+							disabled={formSaving}
+						>
+							{templateSaving && <Spinner data-icon="inline-start" aria-hidden />}
+							{t('saveAsTemplate')}
+						</Button>
+					)}
+					<output className={cn('flex items-center gap-1.5 text-sm', !templateSaved && 'sr-only')}>
+						{templateSaved && (
+							<>
+								<Check className="size-4 shrink-0" aria-hidden />
+								{t('templateSaved')}
+							</>
+						)}
+					</output>
+				</div>
+			</FormDisclosure>
 		</>
 	);
 }

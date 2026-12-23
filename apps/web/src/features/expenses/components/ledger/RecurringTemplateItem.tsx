@@ -3,7 +3,6 @@
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
 	DropdownMenu,
@@ -12,17 +11,11 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemFooter,
-	ItemTitle,
-} from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
+import { ThingPhoto } from '@/components/ui/thing';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
-import { formatShortDate, parseTimestamp, relativeTimeMessage } from '@/core/utils/time';
+import { parseTimestamp } from '@/core/utils/time';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import {
 	canBookRecurringTemplate,
@@ -30,9 +23,9 @@ import {
 	getRecurringExpenseHref,
 	wasRecurringExpenseAlreadyCreated,
 } from '@/features/expenses/recurring-expenses';
-import { useMessage } from '@/shared/i18n/message';
+import { recurringDay } from '@/features/expenses/recurring-status';
 import { cn } from '@/shared/lib/cn';
-import { monoAmount } from './mono-amount';
+import { expensePicture } from './expense-picture';
 
 interface RecurringTemplateItemProps {
 	item: RecurringExpense;
@@ -51,6 +44,7 @@ interface RecurringTemplateItemProps {
 	onRequestDelete: (item: RecurringExpense) => void;
 }
 
+/** One fixed cost in the ledger: what it is, when it is due and the button that records it. */
 export function RecurringTemplateItem({
 	item,
 	shareCode,
@@ -63,10 +57,9 @@ export function RecurringTemplateItem({
 	onCreate,
 	onEdit,
 	onRequestDelete,
-}: RecurringTemplateItemProps): React.ReactElement {
+}: RecurringTemplateItemProps) {
 	const locale = useLocale();
 	const t = useTranslations('expenses.recurring');
-	const message = useMessage();
 	const money = (cents: number) => formatEuroCents(cents, item.currency, { locale });
 	const paused = Boolean(item.pausedAt);
 	const alreadyCreated = !paused && wasRecurringExpenseAlreadyCreated(item);
@@ -75,128 +68,140 @@ export function RecurringTemplateItem({
 	const canManage = canManageRecurringTemplate(item, currentMemberId, isAdmin);
 	// The server refuses a booking for someone else's payment without a share of one's own.
 	const canBook = canBookRecurringTemplate(item, currentMemberId);
-	const primary = (due && canBook) || alreadyCreated;
+	const ownCents =
+		item.splits.find((split) => split.debtorMemberId === currentMemberId)?.amountCents ?? 0;
+	const payer = memberName(item.paidByMemberId);
+	const hint = alreadyCreated
+		? t('probablyBooked')
+		: due && !canBook
+			? t('onlyParticipants')
+			: null;
 	const menu =
 		canManage || canBook ? (
-			<ItemActions className="shrink-0 self-start">
-				<DropdownMenu>
-					<DropdownMenuTrigger
-						render={<Button variant="ghost" size="icon" />}
-						disabled={pending}
-						aria-label={t('actionsAria', { description: item.description })}
-					>
-						<MoreHorizontal aria-hidden />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" className="w-52 max-w-[calc(100vw-2rem)]">
-						<DropdownMenuGroup>
-							{canManage && (
-								<DropdownMenuItem
-									onClick={() => onEdit(item)}
-									disabled={pending}
-									className="min-h-11"
-									aria-label={t('editAria', { description: item.description })}
-								>
-									<Pencil aria-hidden />
-									{t('edit')}
-								</DropdownMenuItem>
-							)}
-							{canBook && (
-								<DropdownMenuItem
-									render={<Link href={getRecurringExpenseHref(shareCode, item.id)} />}
-									disabled={pending || paused}
-									className="min-h-11"
-									aria-label={t('manualAria', { description: item.description })}
-								>
-									{t('manual')}
-								</DropdownMenuItem>
-							)}
-							{canManage && (
-								<DropdownMenuItem
-									variant="destructive"
-									onClick={() => onRequestDelete(item)}
-									disabled={pending}
-									className="min-h-11"
-									aria-label={t('deleteAria', { description: item.description })}
-								>
-									<Trash2 aria-hidden />
-									{t('delete')}
-								</DropdownMenuItem>
-							)}
-						</DropdownMenuGroup>
-					</DropdownMenuContent>
-				</DropdownMenu>
-			</ItemActions>
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					render={<Button variant="ghost" size="icon" className="-mr-3 -ml-2" />}
+					disabled={pending}
+					aria-label={t('actionsAria', { description: item.description })}
+				>
+					<MoreHorizontal aria-hidden />
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end" className="w-52 max-w-[calc(100vw-2rem)]">
+					<DropdownMenuGroup>
+						{canManage && (
+							<DropdownMenuItem
+								onClick={() => onEdit(item)}
+								disabled={pending}
+								className="min-h-11"
+								aria-label={t('editAria', { description: item.description })}
+							>
+								<Pencil aria-hidden />
+								{t('edit')}
+							</DropdownMenuItem>
+						)}
+						{canBook && (
+							<DropdownMenuItem
+								render={<Link href={getRecurringExpenseHref(shareCode, item.id)} />}
+								disabled={pending || paused}
+								className="min-h-11"
+								aria-label={t('manualAria', { description: item.description })}
+							>
+								{t('manual')}
+							</DropdownMenuItem>
+						)}
+						{canManage && (
+							<DropdownMenuItem
+								variant="destructive"
+								onClick={() => onRequestDelete(item)}
+								disabled={pending}
+								className="min-h-11"
+								aria-label={t('deleteAria', { description: item.description })}
+							>
+								<Trash2 aria-hidden />
+								{t('delete')}
+							</DropdownMenuItem>
+						)}
+					</DropdownMenuGroup>
+				</DropdownMenuContent>
+			</DropdownMenu>
 		) : null;
 	return (
-		<Item
+		<li
 			id={`recurring-${item.id}`}
-			variant="outline"
-			className={cn('scroll-mt-24', highlighted && 'ring-2 ring-ring')}
-		>
-			<ItemContent className="min-w-0">
-				<ItemTitle className="line-clamp-none break-words">{item.description}</ItemTitle>
-				<ItemDescription className="line-clamp-none">
-					{t.rich('summary', {
-						amount: monoAmount(money(item.amountCents)),
-						payer: memberName(item.paidByMemberId),
-						paused: paused ? 'true' : 'other',
-						date: formatShortDate(item.nextDueAt, undefined, locale),
-						hasLast: item.lastCreatedAt ? 'true' : 'other',
-						last: item.lastCreatedAt
-							? message(relativeTimeMessage(item.lastCreatedAt, Date.now(), locale))
-							: '',
-					})}
-				</ItemDescription>
-				<div className="flex flex-wrap gap-1.5 pt-1">
-					{item.splits.map((split) => (
-						<Badge key={split.debtorMemberId} variant="secondary" className="whitespace-normal">
-							{t.rich('share', {
-								name: memberName(split.debtorMemberId),
-								amount: monoAmount(money(split.amountCents)),
-							})}
-						</Badge>
-					))}
-				</div>
-				{alreadyCreated && (
-					<ItemDescription className="line-clamp-none">{t('probablyBooked')}</ItemDescription>
-				)}
-				{due && !alreadyCreated && !canBook && (
-					<ItemDescription className="line-clamp-none">{t('onlyParticipants')}</ItemDescription>
-				)}
-			</ItemContent>
-			{!primary && menu}
-			{primary && (
-				<ItemFooter className="flex-row items-center justify-end gap-2">
-					{due && !alreadyCreated && canBook ? (
-						<Button
-							className="flex-1"
-							onClick={() => onCreate(item)}
-							disabled={pending}
-							aria-label={t('bookAria', { description: item.description })}
-						>
-							{creating && <Spinner data-icon="inline-start" aria-hidden />}
-							{t('book')}
-						</Button>
-					) : alreadyCreated ? (
-						<Link
-							href={getRecurringExpenseHref(shareCode, item.id)}
-							className={cn(
-								buttonVariants({ variant: 'outline', className: 'flex-1' }),
-								pending && 'pointer-events-none opacity-50',
-							)}
-							aria-disabled={pending || undefined}
-							tabIndex={pending ? -1 : undefined}
-							aria-label={t('reviewAria', { description: item.description })}
-							onClick={(event) => {
-								if (pending) event.preventDefault();
-							}}
-						>
-							{t('review')}
-						</Link>
-					) : null}
-					{menu}
-				</ItemFooter>
+			className={cn(
+				'flex min-h-19 min-w-0 scroll-mt-24 flex-wrap items-center gap-x-3.5 gap-y-2 py-2',
+				highlighted && 'rounded-xl bg-lemon shadow-[0_0_0_0.375rem_var(--lemon)]',
 			)}
-		</Item>
+		>
+			<span className="relative flex size-15 shrink-0 items-center justify-center">
+				<ThingPhoto
+					thing={expensePicture(item.description, item.category)}
+					box={60}
+					className={cn(paused && 'opacity-55 grayscale')}
+				/>
+				<MemberAvatar
+					name={payer}
+					size={26}
+					className="absolute -right-1 -bottom-0.5 ring-[2.5px] ring-background"
+				/>
+			</span>
+			<span className="flex min-w-[min(100%,8.5rem)] flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
+				<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col gap-0.5">
+					<span className="line-clamp-2 text-body font-semibold hyphens-auto [overflow-wrap:break-word]">
+						{item.description}
+					</span>
+					<span className="text-meta text-muted-foreground">
+						{paused
+							? t('paused')
+							: t('due', {
+									payer: item.paidByMemberId === currentMemberId ? 'you' : 'other',
+									name: payer,
+									date: recurringDay(item.nextDueAt, item.intervalMonths, locale),
+								})}
+					</span>
+					{hint && <span className="text-meta text-muted-foreground">{hint}</span>}
+				</span>
+				<span className="ml-auto flex flex-col items-end">
+					<span className="text-body font-semibold whitespace-nowrap">
+						{money(item.amountCents)}
+					</span>
+					{ownCents > 0 && (
+						<span className="text-meta text-muted-foreground">
+							{t('ownShare', { amount: money(ownCents) })}
+						</span>
+					)}
+				</span>
+			</span>
+			{menu}
+			{due && !alreadyCreated && canBook && (
+				<Button
+					className="ml-auto basis-[calc(100%-4.625rem)]"
+					onClick={() => onCreate(item)}
+					disabled={pending}
+					aria-label={t('bookAria', { description: item.description })}
+				>
+					{creating && <Spinner data-icon="inline-start" aria-hidden />}
+					{t('book')}
+				</Button>
+			)}
+			{alreadyCreated && (
+				<Link
+					href={getRecurringExpenseHref(shareCode, item.id)}
+					className={cn(
+						buttonVariants({ variant: 'secondary' }),
+						'ml-auto basis-[calc(100%-4.625rem)]',
+						pending && 'pointer-events-none opacity-50',
+					)}
+					aria-disabled={pending || undefined}
+					tabIndex={pending ? -1 : undefined}
+					aria-label={t('reviewAria', { description: item.description })}
+					onClick={(event) => {
+						if (pending) event.preventDefault();
+					}}
+				>
+					{t('review')}
+				</Link>
+			)}
+		</li>
 	);
 }

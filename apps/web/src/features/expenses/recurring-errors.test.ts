@@ -37,7 +37,7 @@ test('feature codes keep their own texts', () => {
 	);
 	assert.equal(
 		renderMessage(de, recurringActionError('something_else')),
-		'Fixkosten-Aktion fehlgeschlagen. Versuche es gleich erneut.',
+		'Die Änderung konnte nicht gespeichert werden. Versuche es gleich erneut.',
 	);
 });
 

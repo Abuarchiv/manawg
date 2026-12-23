@@ -29,7 +29,7 @@ const septemberExpense = {
 	currency: 'EUR',
 	description: 'Groceries',
 	category: 'groceries',
-	// Two-digit day: with en-GB's four-letter "Sept" (Chromium; WebKit writes "Sep") the date cell is at its widest.
+	// Two-digit day: with en-GB's four-letter "Sept" (Chromium; WebKit writes "Sep") the printed date is at its widest.
 	occurredAt: '2026-09-14T10:00:00.000Z',
 	splits: [
 		{ debtorMemberId: FIXTURE_WG.memberId, amountCents: 1500, settledAt: null },
@@ -83,20 +83,21 @@ test.describe('English fixed costs and statement', () => {
 
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { level: 1, name: 'Fixed costs' })).toBeAttached();
-				await expect(page.getByText('Per month')).toBeVisible();
-				await expect(page.getByText('Your share')).toBeVisible();
-				await expect(page.getByText('€12.99').first()).toBeVisible();
+				await expect(page.getByText('Fixed costs per month')).toBeVisible();
+				await expect(page.getByText('Your share', { exact: true })).toBeVisible();
+				await expect(page.getByText('€12.99', { exact: true }).first()).toBeVisible();
+				await expect(page.getByRole('button', { name: /^Next Music plan/ })).toBeVisible();
 				await expect(page.getByText('12,99')).toHaveCount(0);
-				await expect(page.getByRole('group', { name: 'Filter fixed costs' })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Paused' })).toBeVisible();
-				await expect(page.getByText(/next on \d{1,2} \p{L}{3,4}/u).first()).toBeVisible();
+				await expect(page.getByRole('heading', { name: 'Next payments' })).toBeVisible();
+				const firstRow = page.getByRole('button', { name: /Open details:/ }).first();
+				await expect(firstRow).toContainText('You, 1 Dec');
+				await expect(firstRow).toContainText('Your part €12.99');
+				await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Add fixed cost' })).toBeVisible();
 
-				await page
-					.getByRole('button', { name: /Open details:/ })
-					.first()
-					.click();
-				await expect(page.getByText(/Next 3 entries: /)).toBeVisible();
+				await firstRow.click();
+				await expect(page.getByText('Payments', { exact: true })).toBeVisible();
+				await expect(page.getByText('Every month', { exact: true })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Pause: Music plan' })).toBeVisible();
 
 				await expectNoGermanPageChrome(page);
@@ -119,33 +120,62 @@ test.describe('English fixed costs and statement', () => {
 
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { level: 1, name: 'September 2026' })).toBeVisible();
-				await expect(page.getByText(/^Monthly statement · /)).toBeVisible();
-				await expect(page.getByText(/^1 Sept? – 30 Sept? 2026$/)).toBeVisible();
-				await expect(page.getByRole('heading', { name: 'Balances' })).toBeVisible();
-				await expect(page.getByText('Split between 2 people')).toBeVisible();
-				await expect(page.getByRole('heading', { name: 'Settlement' })).toBeVisible();
-				await expect(
-					page.getByText('The simplest way: one transfer, then everyone is settled up.'),
-				).toBeVisible();
-				await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible();
-				await expect(page.getByText('Groceries').first()).toBeVisible();
+				await expect(page.getByText('Spent together', { exact: true })).toBeVisible();
 				await expect(page.getByText('€30.00').first()).toBeVisible();
-				const dateCell = page.getByRole('cell', { name: /^14 Sept?$/ });
-				await expect(dateCell).toBeVisible();
-				const dateLines = await dateCell.evaluate((cell) => {
-					const range = document.createRange();
-					range.selectNodeContents(cell);
-					return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
-				});
-				expect(dateLines, 'the expense date stays on one line').toBe(1);
+				await expect(page.getByRole('list', { name: 'Spending by category' })).toContainText(
+					'Groceries',
+				);
+				await expect(page.getByText('Your share in September')).toBeVisible();
+				await expect(page.getByText('You get back in total')).toBeVisible();
+				const transfers = page.getByRole('region', { name: 'Open from all months' });
+				await expect(transfers).toContainText(/As of \d+ \w+/);
+				await expect(transfers.getByRole('listitem')).toContainText('Mina to you');
+				await expect(transfers).toContainText('After these payments everyone is settled up.');
+				await expect(page.getByRole('region', { name: 'Who paid' })).toContainText('Share €15.00');
+				await expect(page.getByRole('region', { name: 'All expenses' })).toContainText(
+					/Jonas, 14 Sept?/,
+				);
 				await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Previous month' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Previous month, Aug' })).toBeVisible();
 
 				await expectNoGermanPageChrome(page);
 				await expectNoSidewaysScroll(page);
 			});
 		}
 	}
+
+	test('the printed statement reads English', async ({ context, page, baseURL }) => {
+		await setEnglishLocale(context, baseURL ?? 'http://localhost:3112');
+		// A4 at 96 dpi without the print margins.
+		await page.setViewportSize({ width: 670, height: 950 });
+		await setupMember(page);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/expenses*`, (route) =>
+			route.fulfill({ json: { expenses: [septemberExpense], payments: [] } }),
+		);
+		await navigateToFeature(page, `${BASE}/statement?month=2026-09`);
+		await expect(page.getByRole('heading', { name: 'Open from all months' })).toBeVisible();
+		await page.emulateMedia({ media: 'print' });
+
+		await expect(page.getByRole('heading', { level: 1, name: 'September 2026' })).toBeVisible();
+		await expect(page.getByText(/^Monthly statement for /)).toBeVisible();
+		await expect(page.getByText(/^1 Sept? – 30 Sept? 2026$/)).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Balances' })).toBeVisible();
+		await expect(page.getByText('Split between 2 people')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Settlement' })).toBeVisible();
+		await expect(
+			page.getByText('The simplest way: one transfer, then everyone is settled up.'),
+		).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible();
+		const dateCell = page.getByRole('cell', { name: /^14 Sept?$/ });
+		await expect(dateCell).toBeVisible();
+		const dateLines = await dateCell.evaluate((cell) => {
+			const range = document.createRange();
+			range.selectNodeContents(cell);
+			return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+		});
+		expect(dateLines, 'the expense date stays on one line').toBe(1);
+		await expectNoSidewaysScroll(page);
+	});
 
 	test('an English amount with a thousands separator saves in cents', async ({
 		context,
@@ -178,9 +208,10 @@ test.describe('English fixed costs and statement', () => {
 		await dialog.getByLabel('Amount').fill('1,234.50');
 		await dialog.getByRole('button', { name: 'Add fixed cost' }).click();
 
-		await expect(page.getByText('Fixed cost added.')).toBeVisible();
+		await expect(page.getByText('Rent added')).toBeVisible();
 		expect(created).toMatchObject({ description: 'Rent', amountCents: 123450 });
 	});
+
 	test('dialogs, split hint and conflict error read English', async ({
 		context,
 		page,
@@ -210,18 +241,21 @@ test.describe('English fixed costs and statement', () => {
 		await expect(
 			page
 				.getByText(
-					/The change to this fixed cost could not be saved: This fixed cost has just been added as an expense or changed/,
+					/The change could not be saved: This fixed cost has just been added as an expense or changed/,
 				)
 				.first(),
 		).toBeVisible();
 
+		await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await page.getByRole('button', { name: 'Add fixed cost' }).click();
 		const dialog = page.getByRole('dialog', { name: 'New fixed cost' });
 		await dialog.getByLabel('Amount').fill('30');
+		await dialog.getByRole('button', { name: 'Change the split' }).click();
 		await dialog.getByText('Manually', { exact: true }).click();
 		await expect(dialog.getByText(/Allocated €0\.00 of €30\.00/)).toBeVisible();
 		await dialog.getByLabel('Description').fill('Rent');
-		await dialog.getByRole('button', { name: 'Close fixed costs editor' }).click();
+		await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(page.getByRole('alertdialog').getByText('Discard changes?')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Keep editing' })).toBeVisible();
 	});

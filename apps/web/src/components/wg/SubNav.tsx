@@ -153,9 +153,11 @@ function SegmentList({
 	const t = useTranslations('shell.subNav');
 	const message = useMessage();
 	const listRef = useRef<HTMLUListElement>(null);
+	// Counts arrive after the first paint and widen the tabs.
+	const counts = links.map((link) => link.count ?? '').join();
 	// The list hides its scrollbar, so a clipped active tab is brought into view when the list
 	// mounts or the route changes. Rects are used because the list is not the offset parent.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `pathname` and the link count re-run the scroll when the active tab or the list changes.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `pathname` and the counts re-run the scroll when the active tab or its place changes.
 	useEffect(() => {
 		const list = listRef.current;
 		const active = list?.querySelector<HTMLElement>('[aria-current]');
@@ -164,7 +166,7 @@ function SegmentList({
 		const rect = active.getBoundingClientRect();
 		if (rect.left >= listRect.left && rect.right <= listRect.right) return;
 		list.scrollLeft += rect.left - listRect.left - (listRect.width - rect.width) / 2;
-	}, [pathname, links.length]);
+	}, [pathname, counts]);
 	if (links.length < 2) return null;
 	return (
 		<nav

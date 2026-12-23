@@ -1,0 +1,257 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { type Dispatch, type SetStateAction, useState } from 'react';
+import { FieldDescription, FieldError } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import type { Member } from '@/components/wg/WgContextProvider';
+import { formatEuroInput, parseEuroAmount } from '@/core/utils/amount';
+import { formatEuroCents } from '@/core/utils/money';
+import type { SplitMode } from '@/features/expenses/expense-form-draft';
+import {
+	defaultShareWeights,
+	isUnreadableShare,
+	isUnreadableWeight,
+	remainderCandidates,
+} from '@/features/expenses/expense-split-input';
+import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
+import { cn } from '@/shared/lib/cn';
+import { FormDisclosure } from './FormDisclosure';
+import { ManualSplitSummary } from './ManualSplitSummary';
+import { SplitFaces } from './SplitFaces';
+
+const ERROR_ID = 'expense-splits-error';
+const HINT_ID = 'expense-splits-hint';
+const MODES = ['equal', 'shares', 'manual'] as const;
+
+interface ExpenseSplitRowProps {
+	members: Member[];
+	splitCandidates: Member[];
+	splitMode: SplitMode;
+	setSplitMode: (mode: SplitMode) => void;
+	/** Typed amounts per member, or their weights in a split by shares. */
+	manualSplits: Record<string, string>;
+	setManualSplits: Dispatch<SetStateAction<Record<string, string>>>;
+	participantIds: string[] | null;
+	setParticipantIds: (ids: string[] | null) => void;
+	/** What would be saved right now; null while the form does not add up. */
+	previewSplits: readonly ExpenseSplitShare[] | null;
+	identityMemberId: string;
+	error: string | undefined;
+	onClearError: () => void;
+	amountStr: string;
+	currency: string;
+	isEditingExpense: boolean;
+	disabled: boolean;
+}
+
+/** Who shares the expense and how. Equal needs no more than the faces; the rest opens a field per person. */
+export function ExpenseSplitRow({
+	members,
+	splitCandidates,
+	splitMode,
+	setSplitMode,
+	manualSplits,
+	setManualSplits,
+	participantIds,
+	setParticipantIds,
+	previewSplits,
+	identityMemberId,
+	error,
+	onClearError,
+	amountStr,
+	currency,
+	isEditingExpense,
+	disabled,
+}: ExpenseSplitRowProps) {
+	const locale = useLocale();
+	const t = useTranslations('expenses-form.split');
+	const tFields = useTranslations('expenses-form.fields');
+	const [open, setOpen] = useState(splitMode !== 'equal');
+	// Opens in the same step as the error, so the invalid field can take the focus.
+	if (error && !open) setOpen(true);
+	// A share of someone who moved out stays as it is, which only typed amounts can express.
+	const hasLockedShare = isEditingExpense && splitCandidates.some((member) => !member.active);
+	const byWeight = splitMode === 'shares';
+	const unreadable = splitCandidates
+		.filter((member) =>
+			byWeight
+				? isUnreadableWeight(manualSplits[member.id])
+				: isUnreadableShare(manualSplits[member.id], locale),
+		)
+		.map((member) => member.id);
+	// Without an unreadable field the sum is wrong or nothing is entered: the first field stands for it.
+	const marks = (id: string) =>
+		Boolean(error) &&
+		(unreadable.length > 0 ? unreadable.includes(id) : id === splitCandidates[0]?.id);
+
+	function changeMode(value: SplitMode): void {
+		onClearError();
+		// The fields hold weights in one mode and amounts in the other.
+		if (value === 'shares' && splitMode !== 'shares') {
+			setManualSplits(defaultShareWeights(members, participantIds));
+		} else if (value !== 'shares' && splitMode === 'shares') {
+			setManualSplits({});
+		}
+		setSplitMode(value);
+	}
+
+	function changeField(id: string, value: string): void {
+		setManualSplits((previous) => ({ ...previous, [id]: value }));
+		onClearError();
+	}
+
+	return (
+		<div className="flex flex-col gap-1 border-b border-border pb-4">
+			<FormDisclosure
+				label={t('toggleAria')}
+				value={<span>{t(splitMode)}</span>}
+				open={open}
+				onOpenChange={setOpen}
+				disabled={disabled}
+			>
+				<fieldset disabled={disabled} className="flex min-w-0 flex-col gap-3">
+					<ToggleGroup
+						variant="segmented"
+						value={[splitMode]}
+						onValueChange={(values) => {
+							const mode = MODES.find((value) => value === values[0]);
+							if (mode) changeMode(mode);
+						}}
+						aria-label={t('toggleAria')}
+					>
+						{MODES.map((mode) => (
+							<ToggleGroupItem
+								key={mode}
+								value={mode}
+								disabled={hasLockedShare && mode !== 'manual'}
+								aria-label={t(`${mode}Aria`)}
+								aria-describedby={hasLockedShare ? HINT_ID : undefined}
+							>
+								{t(mode)}
+							</ToggleGroupItem>
+						))}
+					</ToggleGroup>
+					{hasLockedShare && <FieldDescription id={HINT_ID}>{t('lockedHint')}</FieldDescription>}
+					{error && (
+						<FieldError id={ERROR_ID} className="scroll-mt-4">
+							{error}
+						</FieldError>
+					)}
+					{splitMode !== 'equal' && (
+						<div className="flex flex-col">
+							{splitCandidates.map((member, index) => {
+								const id = `${byWeight ? 'weight' : 'share'}-${member.id}`;
+								const self = member.id === identityMemberId ? 'yes' : 'no';
+								const movedOut = isEditingExpense && !member.active;
+								const invalid = marks(member.id);
+								return (
+									<div
+										key={member.id}
+										data-split-row
+										className="flex min-h-15 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
+									>
+										<MemberAvatar name={member.name} size={40} />
+										<label
+											htmlFor={id}
+											className="min-w-[min(100%,6ch)] flex-1 text-body font-medium [overflow-wrap:anywhere]"
+										>
+											{self === 'yes' ? tFields('you') : member.name}
+											{movedOut && (
+												<span className="ml-1 text-meta font-normal text-muted-foreground">
+													{t('movedOut')}
+												</span>
+											)}
+										</label>
+										<span className="relative ml-auto max-w-full">
+											<Input
+												id={id}
+												type="text"
+												inputMode={byWeight ? 'numeric' : 'decimal'}
+												maxLength={byWeight ? 1 : undefined}
+												value={manualSplits[member.id] ?? ''}
+												onChange={(event) => changeField(member.id, event.target.value)}
+												onBlur={(event) => {
+													if (byWeight) return;
+													const euros = parseEuroAmount(event.target.value, locale);
+													if (euros === null) return;
+													const formatted = formatEuroInput(euros, locale);
+													setManualSplits((previous) => ({ ...previous, [member.id]: formatted }));
+												}}
+												placeholder={byWeight ? '0' : tFields('amountPlaceholder')}
+												disabled={disabled || movedOut}
+												enterKeyHint={index === splitCandidates.length - 1 ? 'done' : 'next'}
+												aria-label={
+													byWeight
+														? t('weightAria', { self, name: member.name })
+														: t(movedOut ? 'shareAriaMovedOut' : 'shareAria', {
+																self,
+																name: member.name,
+																currency,
+															})
+												}
+												aria-invalid={invalid ? true : undefined}
+												aria-describedby={invalid ? ERROR_ID : undefined}
+												className={cn(
+													'h-12 max-w-full border-transparent bg-secondary text-lg font-semibold focus-visible:ring-inset aria-invalid:ring-inset',
+													byWeight ? 'w-16 px-2 text-center' : 'w-34 text-right',
+													!byWeight && (currency === 'EUR' ? 'pr-9' : 'pr-14'),
+												)}
+											/>
+											{!byWeight && (
+												<span
+													aria-hidden
+													className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-medium text-muted-foreground"
+												>
+													{currency === 'EUR' ? '€' : currency}
+												</span>
+											)}
+										</span>
+									</div>
+								);
+							})}
+							{!byWeight && (
+								<ManualSplitSummary
+									amountStr={amountStr}
+									currency={currency}
+									manualSplits={manualSplits}
+									members={remainderCandidates(members)}
+									setManualSplits={setManualSplits}
+									disabled={disabled}
+								/>
+							)}
+							{!error && (
+								<FieldDescription className="pt-2">
+									{byWeight
+										? t('weightHint')
+										: t('zeroHint', { zero: formatEuroCents(0, currency, { locale }) })}
+								</FieldDescription>
+							)}
+						</div>
+					)}
+				</fieldset>
+			</FormDisclosure>
+			{/* The open fields name everyone themselves. */}
+			{splitCandidates.length > 1 && (splitMode === 'equal' || !open) && (
+				<SplitFaces
+					members={splitCandidates}
+					identityMemberId={identityMemberId}
+					participantIds={participantIds}
+					onChange={
+						splitMode === 'equal'
+							? (ids) => {
+									onClearError();
+									setParticipantIds(ids);
+								}
+							: undefined
+					}
+					splits={previewSplits}
+					currency={currency}
+					disabled={disabled}
+				/>
+			)}
+		</div>
+	);
+}

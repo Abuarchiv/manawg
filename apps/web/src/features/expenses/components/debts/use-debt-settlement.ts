@@ -1,13 +1,14 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type MutableRefObject, useRef, useState } from 'react';
+import { type MutableRefObject, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { resolveIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatEuroCents, normalizeCurrency } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import { useMessage } from '@/shared/i18n/message';
+import { haptic } from '@/shared/lib/haptics';
 import { settlementError } from './settlement-errors';
 
 /** What the server can settle for a debt right now; the confirmation must match it. */
@@ -26,6 +27,9 @@ interface SettleBatchResponse {
 	remainingCents?: number;
 	reason?: string;
 }
+
+/** Long enough to see the coin arrive, short enough not to hold anyone up. */
+const DONE_MS = 950;
 
 type PendingRequest = { fingerprint: string; key: string };
 
@@ -57,53 +61,69 @@ export function useDebtSettlement({
 	currentMemberId,
 	onSettled,
 }: DebtSettlementInput) {
-	// Settle errors stay visible inline (dialog or row, role=alert); only the review has no inline spot.
+	// Settle errors stay visible in the sheet (role=alert); a failed check closes it and says so.
 	const toast = useToast();
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts.settle');
 	const message = useMessage();
 	const money = (cents: number) => formatEuroCents(cents, debt.currency, { locale });
-	const [reviewOpen, setReviewOpen] = useState(false);
+	const names = {
+		fromSelf: debt.fromId === currentMemberId ? 'yes' : 'no',
+		from: debt.fromName,
+		to: debt.toName,
+	};
+	const [reviewOpen, setReviewOpen] = useState(true);
+	/** The recorded payment, shown for a moment before the sheet closes. */
+	const [paidCents, setPaidCents] = useState<number | null>(null);
 	const [settling, setSettling] = useState(false);
-	const [reviewing, setReviewing] = useState(false);
 	const [preview, setPreview] = useState<SettlementPreview | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const settlingRef = useRef(false);
 	const reviewIdRef = useRef(0);
 	const settlementRequestRef = useRef<PendingRequest | null>(null);
 	const cashRequestRef = useRef<PendingRequest | null>(null);
+	useEffect(() => {
+		if (paidCents === null) return;
+		const timer = window.setTimeout(() => setReviewOpen(false), DONE_MS);
+		return () => window.clearTimeout(timer);
+	}, [paidCents]);
 	const endpoint = `/api/wg/${encodeURIComponent(shareCode)}/expenses/settle-batch`;
 	const cashEndpoint = `/api/wg/${encodeURIComponent(shareCode)}/payments/manual`;
 
+	/** Asks the server what can be recorded right now; what can be confirmed comes from here only. */
 	async function review(): Promise<void> {
-		if (settlingRef.current) return;
-		settlingRef.current = true;
 		const reviewId = ++reviewIdRef.current;
-		setReviewing(true);
-		setError(null);
-		// The dialog opens at once with a skeleton; its amounts come from the preview only.
 		setPreview(null);
-		setReviewOpen(true);
-		try {
-			// apiFetch reports failures in its result and never throws.
-			const res = await apiFetch<SettlementPreview>(
-				`${endpoint}?${new URLSearchParams({ fromMemberId: debt.fromId, toMemberId: debt.toId, currency: normalizeCurrency(debt.currency) })}`,
-				{ memberId: currentMemberId },
-			);
-			// A result for a review the user already closed is dropped.
-			if (reviewId !== reviewIdRef.current) return;
-			if (res.ok) {
-				setPreview(res.data);
-			} else {
-				setReviewOpen(false);
-				toast.error(t('checkFailed'));
-			}
-		} finally {
-			if (reviewId === reviewIdRef.current) {
-				settlingRef.current = false;
-				setReviewing(false);
-			}
+		// apiFetch reports failures in its result and never throws.
+		const res = await apiFetch<SettlementPreview>(
+			`${endpoint}?${new URLSearchParams({ fromMemberId: debt.fromId, toMemberId: debt.toId, currency: normalizeCurrency(debt.currency) })}`,
+			{ memberId: currentMemberId },
+		);
+		// A result for a sheet the user already closed, or an older check, is dropped.
+		if (reviewId !== reviewIdRef.current) return;
+		if (res.ok && res.data.netCents > 0) {
+			setPreview(res.data);
+		} else if (res.ok) {
+			// Someone else recorded it meanwhile.
+			setReviewOpen(false);
+			onSettled(t('nothingOpen'));
+		} else {
+			setReviewOpen(false);
+			toast.error(t('checkFailed'));
 		}
+	}
+
+	/** Shows the error; amounts that changed meanwhile are checked again in place. */
+	function fail(code: string): void {
+		setError(message(settlementError(code)));
+		if (code !== 'settlement_changed') return;
+		onSettled();
+		void review();
+	}
+
+	function finish(cents: number): void {
+		haptic('medium');
+		setPaidCents(cents);
 	}
 
 	async function settle(): Promise<void> {
@@ -142,16 +162,13 @@ export function useDebtSettlement({
 			});
 			if (!res.ok) {
 				if (shouldReleaseIdempotencyKey(res.status, res.error)) settlementRequestRef.current = null;
-				setError(message(settlementError(res.error)));
-				if (res.error === 'settlement_changed') {
-					setReviewOpen(false);
-				}
+				fail(res.error);
 				return;
 			}
 			settlementRequestRef.current = null;
 			const { settled, settledCents, remainingCents, reason } = res.data;
-			setReviewOpen(false);
-			const names = { from: debt.fromName, to: debt.toName };
+			if (settled > 0) finish(settledCents ?? 0);
+			else setReviewOpen(false);
 			if (reason === 'no_direct_splits') onSettled(t('noDirectSplits'));
 			else if (settled > 0 && remainingCents) {
 				onSettled(
@@ -198,54 +215,24 @@ export function useDebtSettlement({
 			});
 			if (!res.ok) {
 				if (shouldReleaseIdempotencyKey(res.status, res.error)) cashRequestRef.current = null;
-				setError(message(settlementError(res.error)));
-				if (res.error === 'settlement_changed') {
-					setReviewOpen(false);
-				}
+				fail(res.error);
 				return;
 			}
 			cashRequestRef.current = null;
-			setReviewOpen(false);
-			onSettled(
-				t('cashRecorded', {
-					amount: money(res.data.amountCents),
-					from: debt.fromName,
-					to: debt.toName,
-				}),
-			);
+			finish(res.data.amountCents);
+			onSettled(t('cashRecorded', { amount: money(res.data.amountCents), ...names }));
 		} finally {
 			settlingRef.current = false;
 			setSettling(false);
 		}
 	}
 
-	/** Closing the dialog also clears a failed attempt's error so it does not stick to the row. */
-	function setReviewDialogOpen(open: boolean): void {
+	function close(): void {
 		if (settling) return;
-		setReviewOpen(open);
-		if (!open) {
-			setError(null);
-			if (reviewing) {
-				// Abandon the pending preview so the row button is usable again at once.
-				reviewIdRef.current++;
-				settlingRef.current = false;
-				setReviewing(false);
-			}
-		}
+		// Drops a check that is still running.
+		reviewIdRef.current++;
+		setReviewOpen(false);
 	}
 
-	return {
-		reviewOpen,
-		setReviewOpen,
-		setReviewDialogOpen,
-		settling,
-		reviewing,
-		preview,
-		error,
-		review,
-		settle,
-		settleCash,
-	};
+	return { reviewOpen, close, settling, preview, paidCents, error, review, settle, settleCash };
 }
-
-export type DebtSettlement = ReturnType<typeof useDebtSettlement>;
