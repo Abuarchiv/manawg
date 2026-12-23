@@ -6,7 +6,8 @@ import { SIZES } from './sizes';
  * the more specific word comes first ("Klopapier" before "Klo", "Spülmittel" before "spülen"),
  * and a word that is only wrong inside another one gets a boundary ("Beeren" is not beer).
  *
- * The photos are `public/things/<name>.webp`; their sources are in `public/things/CREDITS.md`.
+ * The photos are `public/things/<name>.webp` and, for large pictures, `public/things/large/<name>.avif`;
+ * their sources are in `public/things/CREDITS.md`.
  */
 export type Thing = keyof typeof SIZES;
 type Rule = readonly [thing: Thing, words: RegExp];
@@ -300,7 +301,12 @@ export const expenseThing = (title: string): Thing =>
 export const eventThing = (title: string): Thing | undefined =>
 	find(EVENTS, title) ?? find(EXPENSES, title) ?? find(CHORES, title) ?? find(GROCERIES, title);
 
-export const thingUrl = (thing: Thing) => `/things/${thing}.webp`;
+/**
+ * The photo for a thing drawn at `box` pixels. A small file may have only 330 pixels, enough for 100 on
+ * a phone with three pixels per point; anything bigger takes the large file with up to 1200.
+ */
+export const thingUrl = (thing: Thing, box = 0) =>
+	box > 100 ? `/things/large/${thing}.avif` : `/things/${thing}.webp`;
 export const thingRatio = (thing: Thing) => SIZES[thing][0] / SIZES[thing][1];
 
 /** Width and height that make a flat pan and a tall bottle look equally big in a square of `box` pixels. */

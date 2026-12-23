@@ -3,7 +3,10 @@ import type { CSSProperties } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, type Thing, thingTone, thingUrl } from '@/shared/things';
 
-/** Cut-out photo of an everyday object. `box` is the optical size: tall and wide things look equally big. */
+/**
+ * Cut-out photo of an everyday object. `box` is the optical size: tall and wide things look equally big.
+ * With 0 the photo fills the place around it, which is always a large one.
+ */
 export function ThingPhoto({
 	thing,
 	box,
@@ -16,9 +19,9 @@ export function ThingPhoto({
 	style?: CSSProperties;
 }) {
 	return (
-		// biome-ignore lint/performance/noImgElement: small WebP cut-outs in their final size; the image optimizer would only add a request.
+		// biome-ignore lint/performance/noImgElement: cut-outs in two prepared sizes; the image optimizer would only add a request.
 		<img
-			src={thingUrl(thing)}
+			src={thingUrl(thing, box || Number.POSITIVE_INFINITY)}
 			alt=""
 			draggable={false}
 			decoding="async"

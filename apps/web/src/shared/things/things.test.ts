@@ -43,10 +43,12 @@ test('the more specific word wins', () => {
 	assert.equal(expenseThing('Irgendwas'), 'receipt');
 });
 
-test('every object has a photo', () => {
+test('every object has a small and a large photo', () => {
 	for (const name of Object.keys(SIZES) as Thing[])
-		assert.ok(
-			existsSync(new URL(`../../../public${thingUrl(name)}`, import.meta.url)),
-			`missing photo: ${name}`,
-		);
+		for (const url of [thingUrl(name, 100), thingUrl(name, 101)])
+			assert.ok(
+				existsSync(new URL(`../../../public${url}`, import.meta.url)),
+				`missing photo: ${url}`,
+			);
+	assert.notEqual(thingUrl('keys', 100), thingUrl('keys', 101));
 });
