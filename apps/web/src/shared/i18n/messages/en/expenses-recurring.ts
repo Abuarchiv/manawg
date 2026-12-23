@@ -96,6 +96,7 @@ export default {
 		interval: 'Repeats',
 		every: '{months, plural, =1 {Every month} =12 {Every year} other {Every # months}}',
 		firstDue: 'First due date',
+		dueEmpty: 'Pick a day',
 		nextDue: 'Next due date',
 		missedBookings:
 			'This date is in the past. At the next daily run, {count, plural, one {# entry is} other {# entries are}} added retroactively and the flat is notified.',

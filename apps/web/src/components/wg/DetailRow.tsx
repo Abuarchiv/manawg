@@ -2,6 +2,10 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 
+/** Focus ring of a form row whose own control is invisible or has no border. */
+export const ROW_FOCUS =
+	'relative has-[:is(select,input,button):focus-visible]:rounded-lg has-[:is(select,input,button):focus-visible]:ring-3 has-[:is(select,input,button):focus-visible]:ring-ring';
+
 /** One fact in a sheet: icon and label on the left, value or control on the right. */
 export function DetailRow({
 	icon: Icon,

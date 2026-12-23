@@ -98,6 +98,7 @@ export default {
 		interval: 'Se repite',
 		every: '{months, plural, =1 {Cada mes} =12 {Cada año} other {Cada # meses}}',
 		firstDue: 'Primer vencimiento',
+		dueEmpty: 'Elige un día',
 		nextDue: 'Próximo vencimiento',
 		missedBookings:
 			'Esta fecha ya ha pasado. En la próxima ejecución diaria se {count, plural, one {añadirá # registro} other {añadirán # registros}} con efecto retroactivo y se avisará al piso.',

@@ -36,8 +36,6 @@ export default {
 	agenda: {
 		emptyTitle: 'Nothing planned',
 		emptyBody: 'Add what is coming up: visitors, meter readings or birthdays.',
-		dayToday: 'Today, {date}',
-		dayTomorrow: 'Tomorrow, {date}',
 		you: 'You',
 		choreBadge: 'Cleaning rota',
 		done: 'Done',

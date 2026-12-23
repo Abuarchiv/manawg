@@ -3,26 +3,26 @@
 import { CalendarDays, CreditCard, Repeat2, Shapes } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { NativeSelectOption } from '@/components/ui/native-select';
-import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
-import { DetailRow } from '@/components/wg/DetailRow';
+import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { BigAmountInput } from '@/features/expenses/components/recurring/BigAmountInput';
 import { RecurringSplitFields } from '@/features/expenses/components/recurring/RecurringSplitFields';
-import { ROW_FOCUS, SelectRow } from '@/features/expenses/components/recurring/SelectRow';
+import { SelectRow } from '@/features/expenses/components/recurring/SelectRow';
 import { EXPENSE_CATEGORIES } from '@/features/expenses/expense-categories';
 import {
 	DESCRIPTION_MAX_LENGTH,
 	RECURRING_INTERVAL_OPTIONS,
 } from '@/features/expenses/expense-constants';
 import type { MemberOption } from '@/features/expenses/expense-types';
+import { missingFields } from '@/features/expenses/hooks/expense-submit-validation';
 import { useRecurringForm } from '@/features/expenses/hooks/use-recurring-form';
 import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
 import { useMessage } from '@/shared/i18n/message';
@@ -129,26 +129,18 @@ export function RecurringForm({
 							),
 						)}
 					</SelectRow>
-					<DetailRow
+					<DayRow
+						id="recurring-next-due"
 						icon={CalendarDays}
-						label={
-							<label htmlFor="recurring-next-due">{initial ? t('nextDue') : t('firstDue')}</label>
-						}
-						className={ROW_FOCUS}
-					>
-						<Input
-							id="recurring-next-due"
-							type="date"
-							value={form.nextDueAt}
-							onChange={(event) => form.setNextDueAt(event.target.value)}
-							// Not disabled: WebKit would grey the date out while saving.
-							readOnly={submitting}
-							required
-							aria-invalid={Boolean(form.nextDueError)}
-							aria-describedby={form.nextDueError ? 'recurring-next-due-error' : undefined}
-							className="h-9 w-auto rounded-none border-0 bg-transparent px-0 text-right font-semibold focus-visible:ring-0 aria-invalid:text-destructive-text aria-invalid:ring-0"
-						/>
-					</DetailRow>
+						label={initial ? t('nextDue') : t('firstDue')}
+						value={form.nextDueAt}
+						empty={t('dueEmpty')}
+						onChange={form.setNextDueAt}
+						// Not disabled: WebKit would grey the date out while saving.
+						readOnly={submitting}
+						required
+						errorId={form.nextDueError ? 'recurring-next-due-error' : undefined}
+					/>
 					{(form.missedBookings > 0 || form.nextDueError) && (
 						<div className="border-b border-border py-2">
 							{form.missedBookings > 0 && (
@@ -210,10 +202,16 @@ export function RecurringForm({
 						<AlertDescription>{footerError}</AlertDescription>
 					</Alert>
 				)}
-				<Button type="submit" size="lg" className="w-full" disabled={submitting}>
-					{submitting && <Spinner data-icon="inline-start" aria-hidden />}
+				<SubmitButton
+					missing={missingFields(
+						{ amountText: form.amountStr, description: form.description },
+						split.preview,
+						locale,
+					)}
+					pending={submitting}
+				>
 					{initial ? t('save') : t('create')}
-				</Button>
+				</SubmitButton>
 			</div>
 		</form>
 	);

@@ -3,10 +3,9 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode, Ref } from 'react';
 import { Switch } from '@/components/animate-ui/components/base/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { DrawerFooter } from '@/components/ui/drawer';
-import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
+import { SubmitButton } from '@/components/wg/SubmitButton';
 import { DayStrip } from '@/features/events/components/DayStrip';
 import {
 	EventStage,
@@ -279,10 +278,9 @@ export function EventForm({
 						<AlertDescription>{serverError}</AlertDescription>
 					</Alert>
 				)}
-				<Button type="submit" size="lg" disabled={busy}>
-					{busy && <Spinner data-icon="inline-start" aria-hidden />}
-					{busy ? busyLabel : submitLabel}
-				</Button>
+				<SubmitButton missing={empty ? 'title' : null} pending={busy} pendingLabel={busyLabel}>
+					{submitLabel}
+				</SubmitButton>
 			</DrawerFooter>
 		</form>
 	);

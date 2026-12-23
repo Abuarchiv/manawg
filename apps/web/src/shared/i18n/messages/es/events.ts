@@ -36,8 +36,6 @@ export default {
 	agenda: {
 		emptyTitle: 'Nada previsto',
 		emptyBody: 'Añade lo que viene: visitas, lecturas de contador o cumpleaños.',
-		dayToday: 'Hoy, {date}',
-		dayTomorrow: 'Mañana, {date}',
 		you: 'Tú',
 		choreBadge: 'Plan de limpieza',
 		done: 'Hecho',

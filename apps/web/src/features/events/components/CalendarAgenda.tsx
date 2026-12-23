@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect } from 'react';
+import { useDayText } from '@/core/hooks/use-day-text';
 import {
 	CalendarEntryRow,
 	type CalendarRowContext,
@@ -15,7 +16,6 @@ import {
 } from '@/features/events/components/calendar-entries';
 import { NextEventPoster } from '@/features/events/components/NextEventPoster';
 import { RoutineRow } from '@/features/events/components/RoutineRow';
-import { useDayText } from '@/features/events/components/use-day-text';
 import { isSameDay } from '@/features/events/event-display';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { dateTimeFormat } from '@/shared/i18n/intl';

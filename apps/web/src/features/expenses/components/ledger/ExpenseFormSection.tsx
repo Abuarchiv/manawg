@@ -1,12 +1,12 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
-import { Spinner } from '@/components/ui/spinner';
 import { type ActionNotice, ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
 import type { Member } from '@/components/wg/WgContextProvider';
 import { expenseFormModeKey, expenseSubmitLabel } from '@/features/expenses/expense-form-mode';
 import type { ChangedSettledShare } from '@/features/expenses/expense-split-input';
@@ -16,6 +16,7 @@ import type {
 	ExpenseSplitShare,
 } from '@/features/expenses/expense-types';
 import type { ExpenseFormState } from '@/features/expenses/hooks/expense-page-context';
+import { missingFields } from '@/features/expenses/hooks/expense-submit-validation';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
@@ -101,6 +102,7 @@ function ExpenseForm({
 	open,
 }: ExpenseFormSectionProps) {
 	const t = useTranslations('expenses-form');
+	const locale = useLocale();
 	const message = useMessage();
 	const {
 		description,
@@ -201,6 +203,7 @@ function ExpenseForm({
 
 	const hasAmount = amountStr.trim() !== '';
 	const hasDescription = description.trim() !== '';
+	const missing = missingFields({ amountText: amountStr, description }, previewSplits, locale);
 	/** Enter goes to the other of the two required fields while it is empty, then saves. */
 	function onEnter(otherId: string, otherFilled: boolean): void {
 		if (otherFilled) formRef.current?.requestSubmit();
@@ -354,15 +357,14 @@ function ExpenseForm({
 								keyboardOpen ? 'pb-2' : 'pb-[max(1.25rem,env(safe-area-inset-bottom))]',
 							)}
 						>
-							<Button
-								type="submit"
-								size="lg"
+							<SubmitButton
+								missing={missing}
+								pending={formSaving}
 								disabled={submitBlocked}
 								aria-label={message(submitLabel.accessibleName)}
 							>
-								{formSaving && <Spinner data-icon="inline-start" aria-hidden />}
 								{message(submitLabel.text)}
-							</Button>
+							</SubmitButton>
 							{editingTemplate && (
 								<Button
 									type="button"

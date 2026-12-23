@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/animate-ui/components/base/checkbox';
 import { Field, FieldDescription, FieldError, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { DetailRow } from '@/components/wg/DetailRow';
+import { DetailRow, ROW_FOCUS } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
@@ -17,7 +17,6 @@ import { isUnreadableShare, isUnreadableWeight } from '@/features/expenses/expen
 import type { RecurringFormState } from '@/features/expenses/hooks/use-recurring-form';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import { ROW_FOCUS } from './SelectRow';
 
 const AVATARS_SHOWN = 5;
 const ERROR_ID = 'recurring-splits-error';

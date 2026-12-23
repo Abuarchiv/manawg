@@ -9,7 +9,7 @@ import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
-import { DetailRow } from '@/components/wg/DetailRow';
+import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
@@ -18,7 +18,6 @@ import { formatShortDateRange } from '@/core/utils/time';
 import { type AbsenceInput, canRemoveAbsence } from '@/features/chores/absence';
 import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
 import type { ChoreMember } from '@/features/chores/components/chore-types';
-import { DayInput } from '@/features/chores/components/DayInput';
 import { MemberPicker } from '@/features/chores/components/MemberPicker';
 import { SheetForm } from '@/features/chores/components/SheetForm';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
@@ -117,7 +116,7 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 		<SheetForm
 			id="absence-form"
 			saveLabel={t('save')}
-			canSave={Boolean(absenceStart && absenceEnd)}
+			missing={absenceStart && absenceEnd ? null : 'days'}
 			pending={absences.adding}
 			error={absences.error}
 			onSubmit={() => void absences.add()}
@@ -136,33 +135,33 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 				/>
 			)}
 			<div className="flex shrink-0 flex-col">
-				<DetailRow icon={CalendarDays} label={<label htmlFor="absence-start">{t('from')}</label>}>
-					<DayInput
-						id="absence-start"
-						value={absenceStart}
-						empty={t('pickDay')}
-						disabled={absences.adding}
-						onChange={(day) => {
-							absences.change();
-							setAbsenceStart(day);
-							// A single day is the most common case: "until" follows while it is empty or earlier.
-							if (day && (!absenceEnd || absenceEnd < day)) setAbsenceEnd(day);
-						}}
-					/>
-				</DetailRow>
-				<DetailRow icon={CalendarCheck} label={<label htmlFor="absence-end">{t('until')}</label>}>
-					<DayInput
-						id="absence-end"
-						value={absenceEnd}
-						empty={t('pickDay')}
-						min={absenceStart || undefined}
-						disabled={absences.adding}
-						onChange={(day) => {
-							absences.change();
-							setAbsenceEnd(day);
-						}}
-					/>
-				</DetailRow>
+				<DayRow
+					id="absence-start"
+					icon={CalendarDays}
+					label={t('from')}
+					value={absenceStart}
+					empty={t('pickDay')}
+					disabled={absences.adding}
+					onChange={(day) => {
+						absences.change();
+						setAbsenceStart(day);
+						// A single day is the most common case: "until" follows while it is empty or earlier.
+						if (day && (!absenceEnd || absenceEnd < day)) setAbsenceEnd(day);
+					}}
+				/>
+				<DayRow
+					id="absence-end"
+					icon={CalendarCheck}
+					label={t('until')}
+					value={absenceEnd}
+					empty={t('pickDay')}
+					min={absenceStart || undefined}
+					disabled={absences.adding}
+					onChange={(day) => {
+						absences.change();
+						setAbsenceEnd(day);
+					}}
+				/>
 			</div>
 			<Input
 				id="absence-reason"

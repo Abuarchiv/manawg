@@ -33,8 +33,6 @@ export default {
 	agenda: {
 		emptyTitle: 'Nichts geplant',
 		emptyBody: 'Trag ein, was ansteht: Besuch, Ableser oder Geburtstage.',
-		dayToday: 'Heute, {date}',
-		dayTomorrow: 'Morgen, {date}',
 		you: 'Du',
 		choreBadge: 'Putzplan',
 		done: 'Erledigt',

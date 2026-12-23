@@ -13,11 +13,10 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
-import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
 import { mutationError } from '@/core/http/error-codes';
 import {
 	type PendingIdempotentRequest,
@@ -316,15 +315,13 @@ export function InventoryFormDrawer({
 							</div>
 						)}
 						<DrawerFooter className="pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-							<Button
-								type="submit"
-								size="lg"
-								disabled={saving || conflictNeedsReload}
-								aria-busy={saving}
+							<SubmitButton
+								missing={draft.name.trim() ? null : 'name'}
+								pending={saving}
+								disabled={conflictNeedsReload}
 							>
-								{saving && <Spinner aria-hidden />}
-								{saving ? t('saving') : t('save')}
-							</Button>
+								{t('save')}
+							</SubmitButton>
 						</DrawerFooter>
 					</form>
 				</DrawerContent>

@@ -1,13 +1,14 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useDayText } from '@/core/hooks/use-day-text';
 import { MS_PER_DAY } from '@/core/utils/time';
 import type { CalendarEvent } from '@/features/events/calendar-page-model';
 import { CalendarLeaf } from '@/features/events/components/CalendarLeaf';
 import { EVENT_GROUND } from '@/features/events/components/EntryPicture';
 import { EventObject, GroundLight, titleSize } from '@/features/events/components/EventStage';
 import { recurrenceLabel } from '@/features/events/components/recurrence-label';
-import { useDayText, useEventTimes } from '@/features/events/components/use-day-text';
+import { useEventTimes } from '@/features/events/components/use-day-text';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';

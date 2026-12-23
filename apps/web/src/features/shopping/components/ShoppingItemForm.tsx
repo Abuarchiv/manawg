@@ -5,10 +5,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DrawerFooter } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
 import { useShoppingEditForm } from '@/features/shopping/hooks/use-shopping-edit-form';
@@ -176,10 +176,9 @@ export function ShoppingItemForm({
 			{/* A pill at normal size; the fixed radius keeps the corners off a wrapped label. */}
 			<DrawerFooter className="pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] *:rounded-[28px]">
 				{changed ? (
-					<Button type="submit" size="lg" disabled={form.saving || form.name.trim().length === 0}>
-						{form.saving && <Spinner aria-hidden />}
-						{form.saving ? t('saving') : t('save')}
-					</Button>
+					<SubmitButton missing={form.name.trim() ? null : 'name'} pending={form.saving}>
+						{t('save')}
+					</SubmitButton>
 				) : bought ? (
 					<>
 						<Button

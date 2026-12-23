@@ -2,11 +2,10 @@
 import { useTranslations } from 'next-intl';
 import { type ReactElement, type RefObject, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
-import { Spinner } from '@/components/ui/spinner';
 import { ImageUploader } from '@/components/wg/ImageUploader';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
 import type { AnnouncementKind } from '@/features/announcements/components/announcement-types';
 import { CONTENT_MAX } from '@/features/announcements/constants';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -101,16 +100,15 @@ export function AnnouncementComposer({
 					>
 						{content.length}/{CONTENT_MAX}
 					</span>
-					<Button
-						type="button"
-						size="lg"
-						className="w-full"
+					<SubmitButton
+						missing={content.trim() ? null : 'text'}
+						pending={submitting}
+						pendingLabel={t('posting')}
+						disabled={imageUploading}
 						onClick={onSubmit}
-						disabled={submitting || imageUploading || content.trim().length === 0}
 					>
-						{submitting && <Spinner data-icon="inline-start" aria-hidden />}
-						{submitting ? t('posting') : t('post')}
-					</Button>
+						{t('post')}
+					</SubmitButton>
 				</DrawerFooter>
 			</DrawerContent>
 		</Drawer>

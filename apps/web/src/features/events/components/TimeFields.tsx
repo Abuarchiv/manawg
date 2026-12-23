@@ -2,9 +2,8 @@ import { CalendarRange, Plus, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { DetailRow } from '@/components/wg/DetailRow';
+import { DayRow } from '@/components/wg/DayRow';
 import { PICKER_OVERLAY, PickerText } from '@/features/events/components/PickerText';
-import { useDayText } from '@/features/events/components/use-day-text';
 import type { EventFormValues } from '@/features/events/event-form-values';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -133,40 +132,28 @@ export function EndDayRow({
 	errorId,
 }: Omit<TimeFieldsProps, 'children'>) {
 	const t = useTranslations('events.form');
-	const dayText = useDayText();
 	const { startsAt, endsAt, allDay } = values;
 	const startDay = datePart(startsAt);
 	const endDay = datePart(endsAt);
 	const endTime = timePart(endsAt);
 	const severalDays = endDay !== '' && endDay !== startDay;
 	return (
-		<DetailRow
+		<DayRow
+			id={`${idPrefix}-end`}
 			icon={CalendarRange}
-			label={<label htmlFor={`${idPrefix}-end`}>{t('endDate')}</label>}
-		>
-			<PickerText
-				text={severalDays ? dayText(new Date(`${endDay}T00:00`), 'short') : t('sameDay')}
-				quiet={!severalDays}
-				invalid={allDay && endInvalid}
-			>
-				<input
-					id={`${idPrefix}-end`}
-					type="date"
-					value={endDay}
-					min={startDay || undefined}
-					aria-invalid={(allDay && endInvalid) || undefined}
-					aria-describedby={allDay && endInvalid ? errorId : undefined}
-					onChange={(event) => {
-						const day = event.target.value;
-						if (day) onChange({ endsAt: `${day}T${endTime || timePart(startsAt) || '00:00'}` });
-						// Without a day of its own the end is a time on the start day again.
-						else
-							onChange({ endsAt: !allDay && startDay && endTime ? `${startDay}T${endTime}` : '' });
-					}}
-					disabled={disabled}
-					className={PICKER_OVERLAY}
-				/>
-			</PickerText>
-		</DetailRow>
+			label={t('endDate')}
+			value={endDay}
+			empty={t('sameDay')}
+			shown={severalDays ? null : t('sameDay')}
+			quiet={!severalDays}
+			min={startDay || undefined}
+			errorId={allDay && endInvalid ? errorId : undefined}
+			onChange={(day) => {
+				if (day) onChange({ endsAt: `${day}T${endTime || timePart(startsAt) || '00:00'}` });
+				// Without a day of its own the end is a time on the start day again.
+				else onChange({ endsAt: !allDay && startDay && endTime ? `${startDay}T${endTime}` : '' });
+			}}
+			disabled={disabled}
+		/>
 	);
 }

@@ -1,17 +1,15 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { DrawerFooter } from '@/components/ui/drawer';
-import { Spinner } from '@/components/ui/spinner';
+import { type Missing, SubmitButton } from '@/components/wg/SubmitButton';
 
 /** Form in a sheet: the fields scroll, error and save button stay in view. */
 export function SheetForm({
 	id,
 	saveLabel,
-	canSave,
+	missing,
 	pending,
 	error,
 	onSubmit,
@@ -19,19 +17,20 @@ export function SheetForm({
 }: {
 	id: string;
 	saveLabel: string;
-	canSave: boolean;
+	missing: Missing | null;
 	pending: boolean;
 	error: string | null;
 	onSubmit: () => void;
 	children: ReactNode;
 }) {
-	const t = useTranslations('chores.form');
 	return (
 		<form
 			id={id}
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (canSave && !pending) onSubmit();
+				if (pending) return;
+				if (!missing) onSubmit();
+				else event.currentTarget.querySelector<HTMLElement>(':is(input,textarea):invalid')?.focus();
 			}}
 			noValidate
 			className="flex min-h-0 flex-col"
@@ -46,16 +45,9 @@ export function SheetForm({
 						<AlertDescription>{error}</AlertDescription>
 					</Alert>
 				)}
-				<Button
-					type="submit"
-					size="lg"
-					disabled={!canSave || pending}
-					aria-busy={pending}
-					className="px-[min(1.5rem,5vw)]"
-				>
-					{pending && <Spinner data-icon="inline-start" aria-hidden />}
-					{pending ? t('saving') : saveLabel}
-				</Button>
+				<SubmitButton missing={missing} pending={pending}>
+					{saveLabel}
+				</SubmitButton>
 			</DrawerFooter>
 		</form>
 	);

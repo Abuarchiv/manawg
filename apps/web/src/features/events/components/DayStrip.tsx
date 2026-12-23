@@ -1,9 +1,9 @@
 import { CalendarDays } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
+import { FAR_MS, useDayText } from '@/core/hooks/use-day-text';
 import { PICKER_OVERLAY } from '@/features/events/components/PickerText';
 import { SELECTED_DAY } from '@/features/events/components/selected';
-import { FAR_MS, useDayText } from '@/features/events/components/use-day-text';
 import { isSameDay } from '@/features/events/event-display';
 import { toDatetimeLocalValue } from '@/features/events/events';
 import { dateTimeFormat } from '@/shared/i18n/intl';

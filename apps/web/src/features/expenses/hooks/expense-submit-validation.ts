@@ -1,3 +1,5 @@
+import type { Missing } from '@/components/wg/SubmitButton';
+import { parseEuroAmount } from '@/core/utils/amount';
 import { todayInputValue } from '@/core/utils/local-date';
 import { MS_PER_DAY } from '@/core/utils/time';
 import {
@@ -8,6 +10,20 @@ import {
 	EXPENSE_MAX_AGE_DAYS,
 } from '@/features/expenses/expense-constants';
 import type { ExpenseFormFieldErrors } from '@/features/expenses/expense-types';
+import type { Locale } from '@/shared/i18n/locale';
+
+/** What an expense or a fixed cost still lacks. A value that is there but wrong is told at its field. */
+export function missingFields(
+	{ amountText, description }: { amountText: string; description: string },
+	splits: object | null,
+	locale: Locale,
+): Missing | null {
+	const euros = parseEuroAmount(amountText, locale);
+	const noAmount = euros === null || euros < AMOUNT_MIN_EUROS;
+	if (!description.trim()) return noAmount ? 'amountDescription' : 'description';
+	if (noAmount) return 'amount';
+	return splits || euros > AMOUNT_MAX_EUROS ? null : 'split';
+}
 
 /** Field errors of description and amount, shared by the expense form and the fixed-cost template form. */
 export function validateDescriptionAndAmount(input: {

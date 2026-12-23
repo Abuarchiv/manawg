@@ -49,7 +49,7 @@ export function ChoreForm({
 				<SheetForm
 					id="add-chore-form"
 					saveLabel={t('saveAria')}
-					canSave={values.title.trim().length > 0}
+					missing={values.title.trim() ? null : 'title'}
 					pending={pending}
 					error={error}
 					onSubmit={onSubmit}

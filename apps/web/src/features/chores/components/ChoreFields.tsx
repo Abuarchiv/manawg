@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { ThingPhoto } from '@/components/ui/thing';
+import { DayRow } from '@/components/wg/DayRow';
 import { DetailRow } from '@/components/wg/DetailRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
@@ -16,7 +17,6 @@ import {
 	formatChoreCadence,
 } from '@/features/chores/components/chore-cadence';
 import type { ChoreMember, RecurrenceType } from '@/features/chores/components/chore-types';
-import { DayInput } from '@/features/chores/components/DayInput';
 import { MemberPicker } from '@/features/chores/components/MemberPicker';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
@@ -177,19 +177,16 @@ export function ChoreFields({
 						))}
 					</RowSelect>
 				</DetailRow>
-				<DetailRow
+				<DayRow
+					id={`${idPrefix}-due`}
 					icon={CalendarDays}
-					label={<label htmlFor={`${idPrefix}-due`}>{due.label}</label>}
-				>
-					<DayInput
-						id={`${idPrefix}-due`}
-						value={values.dueDay}
-						empty={due.empty}
-						min={due.min}
-						disabled={pending}
-						onChange={(dueDay) => onChange({ dueDay })}
-					/>
-				</DetailRow>
+					label={due.label}
+					value={values.dueDay}
+					empty={due.empty}
+					min={due.min}
+					disabled={pending}
+					onChange={(dueDay) => onChange({ dueDay })}
+				/>
 				<DetailRow
 					icon={Pin}
 					label={<label htmlFor={`${idPrefix}-schedule`}>{tDetails('schedule')}</label>}

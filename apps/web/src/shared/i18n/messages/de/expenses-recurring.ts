@@ -96,6 +96,7 @@ export default {
 		interval: 'Rhythmus',
 		every: '{months, plural, =1 {Jeden Monat} =12 {Jedes Jahr} other {Alle # Monate}}',
 		firstDue: 'Erste Fälligkeit',
+		dueEmpty: 'Tag wählen',
 		nextDue: 'Nächste Fälligkeit',
 		missedBookings:
 			'Liegt in der Vergangenheit: Beim nächsten täglichen Lauf {count, plural, one {wird # Buchung} other {werden # Buchungen}} nachgetragen und die WG wird benachrichtigt.',

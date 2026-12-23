@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DrawerDescription, DrawerFooter } from '@/components/ui/drawer';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useDayText } from '@/core/hooks/use-day-text';
 import type { CalendarEvent } from '@/features/events/calendar-page-model';
 import {
 	EventStage,
@@ -15,7 +16,7 @@ import {
 	titleSize,
 } from '@/features/events/components/EventStage';
 import { recurrenceLabel } from '@/features/events/components/recurrence-label';
-import { useDayText, useEventTimes } from '@/features/events/components/use-day-text';
+import { useEventTimes } from '@/features/events/components/use-day-text';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useMessage } from '@/shared/i18n/message';
 

@@ -1,9 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
+import { useDayText } from '@/core/hooks/use-day-text';
 import type { CalendarRowContext } from '@/features/events/components/CalendarEntryRow';
 import { EVENT_GROUND, EventPicture } from '@/features/events/components/EntryPicture';
 import { recurrenceLabel } from '@/features/events/components/recurrence-label';
-import { useDayText } from '@/features/events/components/use-day-text';
 import {
 	type EventOccurrence,
 	eventDateForDisplay,

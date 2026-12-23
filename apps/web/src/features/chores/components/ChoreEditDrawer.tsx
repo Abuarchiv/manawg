@@ -26,9 +26,18 @@ interface EditFieldsProps {
 	pending: boolean;
 	error: string | null;
 	onSave: (base: Chore, changes: ChoreEditChanges) => Promise<ChoreEditResult>;
+	onClose: () => void;
 }
 
-function EditFields({ chore, members, absences, pending, error, onSave }: EditFieldsProps) {
+function EditFields({
+	chore,
+	members,
+	absences,
+	pending,
+	error,
+	onSave,
+	onClose,
+}: EditFieldsProps) {
 	const t = useTranslations('chores.form');
 	// The version the form opened on: edits are diffed against it and saved on top of it, so a
 	// refresh that lands while the drawer is open cannot leak into the request. Only a version
@@ -58,10 +67,11 @@ function EditFields({ chore, members, absences, pending, error, onSave }: EditFi
 		<SheetForm
 			id="edit-chore-form"
 			saveLabel={t('saveChanges')}
-			canSave={Object.keys(changes).length > 0 && values.title.trim().length > 0}
+			missing={values.title.trim() ? null : 'title'}
 			pending={pending}
 			error={error}
 			onSubmit={() => {
+				if (Object.keys(changes).length === 0) return onClose();
 				void onSave(base, changes).then((result) => {
 					if (result === 'conflict') setAwaitingRebase(true);
 				});
@@ -89,7 +99,6 @@ export function ChoreEditDrawer({
 }: Omit<EditFieldsProps, 'chore'> & {
 	/** The chore to edit; without one the sheet is closed. */
 	chore: Chore | undefined;
-	onClose: () => void;
 }) {
 	const t = useTranslations('chores.form');
 	// Keeps the form on screen while the sheet slides away.
@@ -105,7 +114,7 @@ export function ChoreEditDrawer({
 			<DrawerContent>
 				<SheetBar title={t('editTitle')} />
 				{/* The popup unmounts when closed, so every opening starts from the stored chore. */}
-				{shown && <EditFields key={shown.id} chore={shown} {...fields} />}
+				{shown && <EditFields key={shown.id} chore={shown} onClose={onClose} {...fields} />}
 			</DrawerContent>
 		</Drawer>
 	);

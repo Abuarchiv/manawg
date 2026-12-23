@@ -2,10 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
-import { Spinner } from '@/components/ui/spinner';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
 import {
 	type AnnouncementEditResult,
 	rebaseAnnouncementEdit,
@@ -100,16 +99,13 @@ export function AnnouncementEditDrawer({
 					)}
 				</div>
 				<DrawerFooter>
-					<Button
-						type="button"
-						size="lg"
-						className="w-full"
-						onClick={() => void save()}
-						disabled={saving || !trimmed}
+					<SubmitButton
+						missing={trimmed ? null : 'text'}
+						pending={saving}
+						onClick={() => (trimmed ? void save() : textareaRef.current?.focus())}
 					>
-						{saving && <Spinner data-icon="inline-start" aria-hidden />}
-						{saving ? t('saving') : t('save')}
-					</Button>
+						{t('save')}
+					</SubmitButton>
 				</DrawerFooter>
 			</DrawerContent>
 		</Drawer>
