@@ -30,13 +30,22 @@ export function ShoppingStrip({
 							className="flex flex-col gap-2 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"
 						>
 							<ThingTile thing={groceryThing(name)} name={name} size={96} />
-							<span className="line-clamp-2 text-center text-meta font-medium break-words">
-								{name}
-							</span>
+							<ItemName name={name} />
 						</Link>
 					</li>
 				))}
 			</ul>
 		</section>
+	);
+}
+
+/** "Oat milk (3 litres)" as two lines, so a narrow tile never breaks inside the brackets. */
+function ItemName({ name }: { name: string }) {
+	const [, item = name, amount] = name.match(/^(.+) \((.+)\)$/) ?? [];
+	return (
+		<span className="text-center text-meta leading-tight break-words">
+			<span className="line-clamp-2 font-medium">{item}</span>{' '}
+			{amount && <span className="line-clamp-1 text-muted-foreground">{amount}</span>}
+		</span>
 	);
 }

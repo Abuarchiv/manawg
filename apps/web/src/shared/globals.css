@@ -395,6 +395,14 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 		animation-range: 0 4rem;
 	}
 }
+/* The chat is a full screen of its own with its own header. Collapsed instead of display:none: the
+   chat measures the bar and would reserve the whole screen for an all-zero rect. */
+html:has([data-chat-frame]) [data-app-chrome] {
+	visibility: hidden;
+	height: 0;
+	padding-block: 0;
+	overflow: hidden;
+}
 /* Coloured top of a page. The colour runs up behind the header and the status bar; the
    white sheet below covers the last 2rem. */
 .stage {
