@@ -173,7 +173,7 @@ test.describe('expenses in English', () => {
 		await page.getByRole('button', { name: 'Add expense' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Description').fill('Weekly shop');
-		await dialog.getByLabel('Amount').fill('abc');
+		await dialog.getByLabel('Amount').fill('1.2.3');
 		await dialog.getByRole('button', { name: 'Save expense' }).click();
 		await expect(dialog.getByText('Enter an amount above €0, e.g. 12.50.')).toBeVisible();
 		await expectNoGermanChrome(page);

@@ -8,15 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { OfflineQueueNotice } from '@/components/wg/OfflineQueueNotice';
 import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
-import { removeDraft } from '@/core/offline/drafts';
 import { MoneyOverview } from '@/features/expenses/components/debts/MoneyOverview';
 import {
 	MoneyStageLoading,
 	MoneyStageMessage,
 } from '@/features/expenses/components/debts/MoneyStage';
+import { DraftRow } from '@/features/expenses/components/ledger/DraftRow';
 import { EmptyLedger } from '@/features/expenses/components/ledger/EmptyLedger';
 import { ExpenseHistory } from '@/features/expenses/components/ledger/ExpenseHistory';
 import { LedgerSkeleton } from '@/features/expenses/components/ledger/LedgerSkeleton';
@@ -25,6 +24,7 @@ import { meFirst } from '@/features/expenses/components/ledger/people-order';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { useExpensesPage } from '@/features/expenses/hooks/use-expenses-page';
 import { haptic } from '@/shared/lib/haptics';
+import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
 import { usePreload } from '@/shared/lib/use-preload';
 
 function ExpenseFormLoading() {
@@ -43,7 +43,7 @@ const loadExpenseForm = () =>
 		(module) => module.ExpenseFormSection,
 	);
 
-const ExpenseFormSection = dynamic(loadExpenseForm, { loading: ExpenseFormLoading });
+const ExpenseFormSection = dynamic(loadExpenseForm, { ssr: false, loading: ExpenseFormLoading });
 
 /** Only there when a link opens one template. */
 const RecurringExpensesSection = dynamic(
@@ -75,12 +75,17 @@ export default function ExpensesPage() {
 	const [previousShowForm, setPreviousShowForm] = useState(showForm);
 	if (showForm !== previousShowForm) {
 		setPreviousShowForm(showForm);
-		if (showForm) setFormSession((session) => ({ mounted: true, key: session.key + 1 }));
+		if (showForm) {
+			setFormSession((session) => ({ mounted: true, key: session.key + 1 }));
+			// What the page last reported has nothing to do with this form.
+			notify.error(null);
+		}
 	}
 
 	const [searching, setSearching] = useState(false);
 	// An active filter keeps its controls, or the list could stay empty with no way back.
-	const filtering = searching || page.query !== '' || page.scope !== 'all';
+	const filtering =
+		searching || page.query !== '' || page.scope !== 'all' || page.category !== null;
 	const scrollBeforeSearch = useRef(0);
 	/** The search takes over the page; closing it returns to where the ledger was. */
 	function onSearch(open: boolean): void {
@@ -91,9 +96,14 @@ export default function ExpensesPage() {
 			if (open) return;
 			page.setQuery('');
 			page.setScope('all');
+			page.setCategory(null);
 		});
 		window.scrollTo(0, open ? 0 : scrollBeforeSearch.current);
 	}
+	// Back leads out of the search first, not off the page.
+	const searchActions = useRef({ close: () => {} });
+	searchActions.current.close = () => onSearch(false);
+	useDismissOnBack(searching, searchActions);
 
 	const [balancesOpen, setBalancesOpen] = useState(false);
 	const [paymentsOpen, setPaymentsOpen] = useState(false);
@@ -112,6 +122,16 @@ export default function ExpensesPage() {
 		if (message) notify.success(message);
 		void data.load(false);
 	}
+
+	const draft = form.draftKept && !showForm && (
+		<DraftRow
+			description={form.description}
+			category={form.category}
+			amountText={form.amountStr}
+			currency={page.formCurrency}
+			onOpen={() => openForm()}
+		/>
+	);
 
 	const loadBusy = initialLoading || refreshing;
 	let stage: ReactNode;
@@ -159,7 +179,6 @@ export default function ExpensesPage() {
 					changedSettledShares={page.changedSettledShares}
 					previewSplits={page.splitPreview?.ok ? page.splitPreview.splits : null}
 					saving={page.saving}
-					recurringTemplateCount={recurringExpenses.length}
 					people={{
 						members,
 						payerOptions: page.selectablePayers,
@@ -185,12 +204,19 @@ export default function ExpensesPage() {
 						onReloadServerVersion: () => void page.resolveConflict('server'),
 						onKeepDraft: () => void page.resolveConflict('draft'),
 						onSaveRecurringTemplate: () => void recurring.saveRecurringTemplate(),
-						onCancel: () => setShowForm(false),
+						onKeep: () => {
+							form.keepDraft();
+							notify.error(null);
+						},
 						onDiscard: () => {
 							page.clearPendingCreateRequests();
 							form.resetForm();
 							setShowForm(false);
-							removeDraft(form.draftKey);
+							notify.error(null);
+						},
+						onClearDraft: () => {
+							page.clearPendingCreateRequests();
+							form.resetForm();
 						},
 						onSubmit: () => {
 							haptic('medium');
@@ -222,7 +248,6 @@ export default function ExpensesPage() {
 						<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
 							{refreshing ? tCommon('loading') : ''}
 						</output>
-						<OfflineQueueNotice queuedCount={data.queuedCount} />
 						{loadError && !empty && (
 							<LoadErrorBanner
 								message={loadError}
@@ -265,6 +290,8 @@ export default function ExpensesPage() {
 						shownCount={page.shownExpenseCount}
 						scope={page.scope}
 						onScopeChange={page.setScope}
+						category={page.category}
+						onCategoryChange={page.setCategory}
 						query={page.query}
 						onQueryChange={page.setQuery}
 						filtering={filtering}
@@ -276,6 +303,9 @@ export default function ExpensesPage() {
 						highlightedId={page.highlightedId}
 						currentMemberId={identity.memberId}
 						pendingIds={page.pending.pendingIds}
+						waitingEditIds={page.waitingEditIds}
+						offsetShares={page.offsetShares}
+						draft={expenses.length > 0 && draft}
 						memberIds={memberIds}
 						memberName={page.stable.memberName}
 						onDelete={page.stable.deleteExpense}
@@ -286,7 +316,7 @@ export default function ExpensesPage() {
 					/>
 				)}
 				{expenses.length === 0 && !page.showSkeleton && !loadError && (
-					<EmptyLedger importHref={`${page.wgBaseHref}/import`} onAdd={openForm} />
+					<EmptyLedger importHref={`${page.wgBaseHref}/import`} draft={draft} onAdd={openForm} />
 				)}
 			</MoneyOverview>
 			<PaymentsSheet

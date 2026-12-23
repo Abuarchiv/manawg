@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import { FieldDescription, FieldError } from '@/components/ui/field';
 import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SelectRow } from '@/components/wg/SelectRow';
 import type { Member } from '@/components/wg/WgContextProvider';
 import { todayInputValue } from '@/core/utils/local-date';
-import { SelectRow } from '../recurring/SelectRow';
 
 interface ExpenseDatePayerRowsProps {
 	occurredOn: string;

@@ -70,7 +70,7 @@ test.describe('manual split validation', () => {
 		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');
 		const invalidShare = dialog.getByLabel('Anteil Maximilian Mustermann-Langname in Euro');
 		await firstShare.fill('10');
-		await invalidShare.fill('-5');
+		await invalidShare.fill('1,2,3');
 		await dialog.getByRole('button', { name: 'Ausgabe speichern', exact: true }).click();
 		await expect(dialog.getByText(INVALID_SPLIT_MESSAGE, { exact: true })).toBeVisible();
 		await expect(invalidShare).toHaveAttribute('aria-invalid', 'true');

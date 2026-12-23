@@ -16,7 +16,6 @@ export default function ExpensesError({ error, retry }: ExpensesErrorProps) {
 			retry={retry}
 			boundary="wg-expenses"
 			title={t('errorTitle')}
-			body={t('errorBody')}
 		/>
 	);
 }

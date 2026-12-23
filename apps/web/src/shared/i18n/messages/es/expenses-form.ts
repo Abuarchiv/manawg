@@ -3,15 +3,15 @@ import type de from '../de/expenses-form';
 
 export default {
 	title: {
-		editTemplate: 'Editar plantilla de gasto fijo',
-		editQueuedTemplate: 'Editar plantilla de gasto fijo en cola',
+		editTemplate: 'Editar gasto fijo',
+		editQueuedTemplate: 'Editar gasto fijo en cola',
 		editQueuedExpense: 'Editar gasto en cola',
 		edit: 'Editar gasto',
 		add: 'Nuevo gasto',
 	},
 	submit: {
-		saveTemplate: 'Guardar plantilla',
-		saveTemplateAria: 'Guardar plantilla de gasto fijo',
+		saveTemplate: 'Guardar gasto fijo',
+		saveTemplateAria: 'Guardar gasto fijo',
 		saveAsExpense: 'Guardar como gasto',
 		save: 'Guardar gasto',
 		saveAria: 'Guardar gasto',
@@ -47,6 +47,8 @@ export default {
 		closeKeep: 'Guardar para después',
 		existingKept: 'Se conserva tu borrador existente.',
 		replaceWith: 'Descartar el borrador y usar “{description}”',
+		kept: 'Borrador, aún sin guardar',
+		clear: 'Vaciar',
 		notSynced: 'Aún sin sincronizar. El cambio se enviará cuando tengas conexión.',
 	},
 	split: {
@@ -67,23 +69,25 @@ export default {
 			'Parte de {name} en {currency, select, EUR {euros} other {{currency}}}, se ha ido del piso. La parte no cambia.',
 		zeroHint: 'Déjalo vacío o escribe {zero} si no tiene parte.',
 		settledShareLocked:
-			'La parte de {name} ({previous}) ya está marcada como pagada y no se puede cambiar{removed, select, yes { ni quitar.} other { (pasaría a ser {next}).}} Reabre primero el pago y después podrás ajustarla.',
+			'La parte de {name} ({previous}) ya está pagada{removed, select, yes {} other { y pasaría a {next}}}. Quita primero la marca junto a {name} en el gasto.',
 		participantsAria: 'Personas implicadas',
-		sum: 'Total:',
-		balanced: 'Cuadra',
-		tooMuch: 'Demasiado',
-		open: 'Pendiente',
 		distribute: 'Repartir el resto',
 	},
 	extras: {
 		addReceipt: 'Añadir',
 		attached: 'Adjunto',
 		receipt: 'Ticket',
-		template: 'Gasto periódico',
 		repeat: 'Repetir',
-		templateHint: 'Recuerda el importe, quién pagó y el reparto.',
-		saveAsTemplate: 'Guardar como gasto fijo',
-		templateSaved: 'Guardado. Lo encontrarás en Gastos fijos.',
+		never: 'Nunca',
+		repeatHint: 'Se vuelve a registrar solo el {date} y queda en Gastos fijos.',
+	},
+	blocked: {
+		settledShare: 'La parte de {name} ya está pagada.',
+		amount: 'El importe aún no es correcto.',
+		open: 'Faltan {amount}',
+		tooMuch: 'Sobran {amount}',
+		ownShare: 'Falta tu parte, porque pagó {payer}.',
+		uploading: 'El ticket aún se está subiendo.',
 	},
 	intervals: {
 		optionMonths: '{count, plural, one {# mes} other {# meses}}',
@@ -112,30 +116,28 @@ export default {
 		conflict:
 			'Este gasto ha cambiado mientras tanto. Recarga la lista y decide qué versión es la correcta.',
 		templateUnavailable:
-			'La plantilla de gasto fijo no está disponible. Actualiza la página e inténtalo de nuevo.',
+			'Este gasto fijo no está disponible ahora. Actualiza la página e inténtalo de nuevo.',
 		saved: 'Gasto guardado.',
 		updated: 'Gasto actualizado.',
 		savedLent:
-			'{count, plural, one {Guardado. Te deben {amount} ({name}).} other {Guardado. Te deben {amount} entre {count} personas.}}',
-		savedOwe: 'Guardado. Debes {amount} a {payer}.',
+			'{count, plural, one {Guardado. Has adelantado {amount} por {name}.} other {Guardado. Has adelantado {amount} por {count} personas.}}',
+		savedOwe: 'Guardado. Tu parte: {amount}.',
 		savedOwn: 'Guardado. Solo para ti, nada que repartir.',
 		noMoneyMoved: 'Los pagos se hacen fuera de la app.',
+		repeatSaved: 'Ya está también en Gastos fijos.',
+		repeatFailed: 'El gasto está guardado, pero no en Gastos fijos. Vuelve a añadirlo allí.',
 		keyUnavailableExpense: 'No se pudo enviar el gasto de forma fiable. Inténtalo de nuevo.',
 		keyUnavailableRecurring: 'No se pudo enviar el gasto fijo de forma fiable. Inténtalo de nuevo.',
-		keyUnavailableTemplate:
-			'No se pudo guardar la plantilla de gasto fijo de forma fiable. Inténtalo de nuevo.',
+		keyUnavailableTemplate: 'No se pudo guardar el gasto fijo de forma fiable. Inténtalo de nuevo.',
 		recurringQueued:
-			'Gasto fijo en cola sin conexión. La plantilla no cambia hasta que se sincronice.',
+			'Gasto en cola sin conexión. El gasto fijo no cambia hasta que vuelvas a tener conexión.',
 		recurringQueueBlocked:
 			'El almacenamiento sin conexión está bloqueado. No se pudo poner el gasto fijo en cola y se deshizo.',
 		recurringBooked: 'Gasto fijo registrado.',
-		templateAlreadyQueued:
-			'La plantilla de gasto fijo ya está en cola sin conexión. Sincroniza o resuelve primero la acción existente.',
-		templateSavedOffline: 'Plantilla de gasto fijo guardada sin conexión.',
-		templateGoneRemoved: 'Esta plantilla de gasto fijo ya no existe y se ha quitado de la lista.',
-		templateUpdated: 'Plantilla de gasto fijo actualizada.',
-		templateSaved: 'Guardado como plantilla ({interval}).',
-		offlineSaved: 'Guardado sin conexión. Se sincronizará cuando vuelvas a tener conexión.',
+		templateSavedOffline: 'El gasto fijo está esperando conexión.',
+		templateGoneRemoved: 'Este gasto fijo ya no existe.',
+		templateUpdated: 'Gasto fijo actualizado.',
+		templateSaved: 'Gasto fijo guardado.',
 		queueBlockedDraft:
 			'El almacenamiento sin conexión está bloqueado. Deja abierto el borrador e inténtalo más tarde.',
 		offlineDraftCleanupFailed:
@@ -151,7 +153,7 @@ export default {
 			'Si añades un gasto en nombre de otra persona, tu propia parte debe ser superior a 0 €.',
 		notTemplateOwner:
 			'Solo quien creó este gasto fijo o un admin del piso puede cambiarlo o eliminarlo.',
-		recurringNotFound: 'Esta plantilla de gasto fijo ya no existe. Recarga los gastos.',
+		recurringNotFound: 'Este gasto fijo ya no existe. Recarga los gastos.',
 		editedExpenseDeleted:
 			'El gasto original se eliminó. Tus cambios sin guardar siguen en el borrador; puedes copiarlos o descartar el borrador.',
 		save: {
@@ -180,29 +182,29 @@ export default {
 			fetchFailed: 'Puede que el gasto se haya guardado: recarga los gastos y revisa la entrada.',
 		},
 		template: {
-			subject: 'No se pudo guardar la plantilla',
-			memberNotInWg: 'Al menos un miembro de la plantilla de gasto fijo ya no está en este piso.',
+			subject: 'No se pudo guardar el gasto fijo',
+			memberNotInWg: 'Al menos un miembro de este gasto fijo ya no está en este piso.',
 			insertFailed: 'Revisa la lista e inténtalo de nuevo.',
-			updateFailed: 'No se pudo actualizar la plantilla: recarga los gastos y revisa la plantilla.',
+			updateFailed: 'No se pudo actualizar el gasto fijo: recarga los gastos y revísalo.',
 			amountInvalid: 'Revisa el importe.',
 			descriptionInvalid: 'Escribe una descripción.',
 			intervalInvalid: 'Elige un intervalo válido.',
 			dueDateInvalid: 'Revisa el próximo vencimiento.',
 			changed:
-				'La plantilla acaba de usarse o modificarse. Recarga los gastos y vuelve a editarla.',
+				'Este gasto fijo acaba de usarse o modificarse. Recarga los gastos y vuelve a editarlo.',
 		},
 		templateDelete: {
-			subject: 'No se pudo eliminar la plantilla',
-			idInvalid: 'No se pudo identificar esta plantilla.',
+			subject: 'No se pudo eliminar el gasto fijo',
+			idInvalid: 'No se pudo identificar este gasto fijo.',
 			deleteFailed: 'Recarga los gastos y comprueba si todavía existe.',
 		},
 		advance: {
 			alreadyAdvanced:
-				'El gasto se registró, pero la plantilla ya había pasado al siguiente vencimiento. Comprueba si este gasto fijo se registró dos veces.',
+				'El gasto se registró, pero el gasto fijo ya había pasado al siguiente vencimiento. Comprueba si se registró dos veces.',
 			updateFailed:
-				'El gasto se registró, pero no se pudo pasar la plantilla de gasto fijo al siguiente vencimiento. Recarga los gastos y revisa el próximo vencimiento.',
+				'El gasto se registró, pero no se pudo pasar el gasto fijo al siguiente vencimiento. Recarga los gastos y revisa el próximo vencimiento.',
 			generic:
-				'El gasto se registró, pero no se pudo pasar la plantilla de gasto fijo al siguiente vencimiento. Vuelve a revisarlo más tarde.',
+				'El gasto se registró, pero no se pudo pasar el gasto fijo al siguiente vencimiento. Vuelve a revisarlo más tarde.',
 		},
 		split: {
 			invalidShare:

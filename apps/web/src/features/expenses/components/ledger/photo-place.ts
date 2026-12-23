@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, SyntheticEvent } from 'react';
 import { fitThing, type Thing } from '@/shared/things';
 
 /** One pixel of the photo: a little less on a narrow ground, which has to be a size container. */
@@ -57,4 +57,12 @@ export function headPhoto(thing: Thing, box: number, top: string): CSSProperties
 		right: units(width * -0.22),
 		top: `max(${top}, ${paper} - ${units(height * 0.9)})`,
 	};
+}
+
+/**
+ * Offline, a photo that was never loaded leaves its place empty instead of a broken picture. Without
+ * a box it does not take off for the flight into the sheet either.
+ */
+export function hideBrokenPhoto({ target }: SyntheticEvent): void {
+	if (target instanceof HTMLImageElement) target.style.display = 'none';
 }

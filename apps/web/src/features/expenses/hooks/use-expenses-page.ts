@@ -9,20 +9,20 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
+import { readOfflineQueue } from '@/core/offline/offline-client';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
 import { ledgerMonths } from '@/features/expenses/components/ledger/ledger-days';
+import { matchesLedgerQuery } from '@/features/expenses/components/ledger/ledger-search';
+import { offsetShareIds } from '@/features/expenses/components/ledger/share-offset';
 import {
 	buildSettlementSummary,
 	computeDirectDebts,
 	computeNetBalances,
 } from '@/features/expenses/debt-reduction';
+import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { AMOUNT_MAX_EUROS, AMOUNT_MIN_EUROS } from '@/features/expenses/expense-constants';
 import { EDITED_EXPENSE_DELETED } from '@/features/expenses/expense-errors';
-import {
-	type ExpenseScope,
-	filterExpenses,
-	matchesExpenseQuery,
-} from '@/features/expenses/expense-filter';
+import { type ExpenseScope, filterExpenses } from '@/features/expenses/expense-filter';
 import { expenseFormTitle } from '@/features/expenses/expense-form-mode';
 import {
 	payerOptions,
@@ -32,6 +32,7 @@ import {
 import { useClearDeepLinkOnClose } from '@/features/expenses/hooks/use-clear-deep-link';
 import { useExpenseForm } from '@/features/expenses/hooks/use-expense-form';
 import type { ActionNotifier, ExpensePageContext } from './expense-page-context';
+import { isUnsent } from './unsent-expense';
 import { useExpenseFormSupport } from './use-expense-form-support';
 import { useExpenseRowActions } from './use-expense-row-actions';
 import { useExpenseSubmit } from './use-expense-submit';
@@ -61,9 +62,9 @@ export function useExpensesPage() {
 	const [actionNotice, setActionNotice] = useState<ActionNotice | null>(null);
 	const notify: ActionNotifier = {
 		error: (message) => {
-			setActionNotice(message ? { message, tone: 'error' } : null);
-			// The banner sits above the list, out of view for a row action further down. The open
-			// form shows its own errors, so only a closed form gets the toast.
+			// The banner sits above the list, out of view for a row action further down: only the
+			// open form shows an error in place.
+			setActionNotice(message && form.showForm ? { message, tone: 'error' } : null);
 			if (message && !form.showForm) toast.error(message);
 		},
 		warning: (message) => setActionNotice({ message, tone: 'warning' }),
@@ -132,7 +133,7 @@ export function useExpensesPage() {
 	};
 	const support = useExpenseFormSupport(ctx, form);
 	const recurring = useRecurringExpenseActions(ctx, form, support);
-	const expenseSubmit = useExpenseSubmit(ctx, form, support, recurring.advanceRecurringTemplate);
+	const expenseSubmit = useExpenseSubmit(ctx, form, support, recurring);
 	const rowActions = useExpenseRowActions(ctx);
 
 	useEffect(() => {
@@ -175,13 +176,16 @@ export function useExpensesPage() {
 	// Render only the newest entries (balances still use all); the "show more" button loads more.
 	const [visibleLimit, setVisibleLimit] = useState(EXPENSE_RENDER_PAGE);
 	const [scope, setScope] = useState<ExpenseScope>('all');
+	const [category, setCategory] = useState<ExpenseCategory | null>(null);
 	const [query, setQuery] = useState('');
 	const shownExpenses = useMemo(
 		() =>
-			filterExpenses(expenses, scope, identity.memberId).filter((expense) =>
-				matchesExpenseQuery(expense, query, stableMemberName, tCategories),
+			filterExpenses(expenses, scope, identity.memberId).filter(
+				(expense) =>
+					(category === null || expense.category === category) &&
+					matchesLedgerQuery(expense, query, stableMemberName, tCategories),
 			),
-		[expenses, scope, identity.memberId, query, stableMemberName, tCategories],
+		[expenses, scope, category, identity.memberId, query, stableMemberName, tCategories],
 	);
 	const highlightIndex = highlightedId
 		? shownExpenses.findIndex((e) => e.id === highlightedId)
@@ -213,6 +217,27 @@ export function useExpensesPage() {
 	const settlementSummary = useMemo(
 		() => buildSettlementSummary(expenses, balanceMembers, payments),
 		[expenses, balanceMembers, payments],
+	);
+	// Nothing is balanced out before the server has the expense.
+	const offsetShares = useMemo(
+		() =>
+			offsetShareIds(
+				expenses.filter((expense) => !isUnsent(expense)),
+				memberBalances,
+			),
+		[expenses, memberBalances],
+	);
+	const { queuedCount } = data;
+	/** Expenses with an edit that still waits for a connection. */
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the count tells that the queue changed
+	const waitingEditIds = useMemo(
+		() =>
+			new Set(
+				readOfflineQueue().flatMap(({ type, payload }) =>
+					type === 'expense.update' ? [String(payload.expenseId)] : [],
+				),
+			),
+		[queuedCount, expenses],
 	);
 
 	const selectedRecurringExpense = useMemo(
@@ -314,8 +339,12 @@ export function useExpensesPage() {
 		shownExpenseCount: shownExpenses.length,
 		scope,
 		setScope,
+		category,
+		setCategory,
 		query,
 		setQuery,
+		offsetShares,
+		waitingEditIds,
 		showMoreExpenses: () => setVisibleLimit(renderLimit + EXPENSE_RENDER_PAGE),
 		directDebts,
 		memberBalances,

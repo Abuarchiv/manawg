@@ -3,15 +3,15 @@ import type de from '../de/expenses-form';
 
 export default {
 	title: {
-		editTemplate: 'Edit fixed-cost template',
-		editQueuedTemplate: 'Edit queued fixed-cost template',
+		editTemplate: 'Edit fixed cost',
+		editQueuedTemplate: 'Edit queued fixed cost',
 		editQueuedExpense: 'Edit queued expense',
 		edit: 'Edit expense',
 		add: 'New expense',
 	},
 	submit: {
-		saveTemplate: 'Save template',
-		saveTemplateAria: 'Save fixed-cost template',
+		saveTemplate: 'Save fixed cost',
+		saveTemplateAria: 'Save fixed cost',
 		saveAsExpense: 'Save as expense',
 		save: 'Save expense',
 		saveAria: 'Save expense',
@@ -47,6 +47,8 @@ export default {
 		closeKeep: 'Keep for later',
 		existingKept: 'Your existing draft is kept.',
 		replaceWith: 'Discard draft and use “{description}”',
+		kept: 'Draft, not saved yet',
+		clear: 'Clear',
 		notSynced: 'Not synced yet. The change is sent once you are online.',
 	},
 	split: {
@@ -67,23 +69,25 @@ export default {
 			'Share of {name} in {currency, select, EUR {euros} other {{currency}}}, moved out. Share stays unchanged.',
 		zeroHint: 'Leave empty or enter {zero} for no share.',
 		settledShareLocked:
-			'The share of {name} ({previous}) is already marked as paid and cannot change{removed, select, yes { or be removed.} other { (it would be {next}).}} Reopen the payment first, then you can adjust it.',
+			'{name}’s share of {previous} is already paid{removed, select, yes {} other {, it would now be {next}}}. Remove the tick next to {name} in the expense first.',
 		participantsAria: 'People involved',
-		sum: 'Total:',
-		balanced: 'Balanced',
-		tooMuch: 'Too much',
-		open: 'Open',
 		distribute: 'Split the rest',
 	},
 	extras: {
 		addReceipt: 'Add',
 		attached: 'Attached',
 		receipt: 'Receipt',
-		template: 'Regular expense',
 		repeat: 'Repeat',
-		templateHint: 'Remembers the amount, the payer and the split.',
-		saveAsTemplate: 'Save as fixed cost',
-		templateSaved: 'Saved. You can find it under Fixed costs.',
+		never: 'Never',
+		repeatHint: 'Adds itself again on {date} and is then listed under Fixed costs.',
+	},
+	blocked: {
+		settledShare: '{name}’s share is already paid.',
+		amount: 'The amount is not right yet.',
+		open: '{amount} left',
+		tooMuch: '{amount} too much',
+		ownShare: 'Your share is missing because {payer} paid.',
+		uploading: 'The receipt is still loading.',
 	},
 	intervals: {
 		optionMonths: '{count, plural, one {# month} other {# months}}',
@@ -112,29 +116,28 @@ export default {
 		conflict:
 			'This expense has been changed in the meantime. Reload the list, then decide which version is right.',
 		templateUnavailable:
-			'The fixed-cost template is not available. Refresh the page and try again.',
+			'This fixed cost is not available right now. Refresh the page and try again.',
 		saved: 'Expense saved.',
 		updated: 'Expense updated.',
 		savedLent:
-			'{count, plural, one {Saved. You get {amount} back ({name}).} other {Saved. You get {amount} back from {count} people.}}',
-		savedOwe: 'Saved. You owe {payer} {amount}.',
+			'{count, plural, one {Saved. You covered {amount} for {name}.} other {Saved. You covered {amount} for {count} people.}}',
+		savedOwe: 'Saved. Your part: {amount}.',
 		savedOwn: 'Saved. Just for you, nothing to split.',
 		noMoneyMoved: 'Payments happen outside the app.',
+		repeatSaved: 'It is now under Fixed costs too.',
+		repeatFailed: 'The expense is saved, but not under Fixed costs. Add it there once more.',
 		keyUnavailableExpense: 'The expense could not be sent reliably. Try again.',
 		keyUnavailableRecurring: 'The fixed-cost expense could not be sent reliably. Try again.',
-		keyUnavailableTemplate: 'The fixed-cost template could not be saved reliably. Try again.',
+		keyUnavailableTemplate: 'The fixed cost could not be saved reliably. Try again.',
 		recurringQueued:
-			'Fixed-cost expense queued offline. The template stays unchanged until it syncs.',
+			'Expense queued offline. The fixed cost only changes once you are back online.',
 		recurringQueueBlocked:
 			'Offline storage is blocked. The fixed-cost expense could not be queued and was rolled back.',
 		recurringBooked: 'Fixed-cost expense recorded.',
-		templateAlreadyQueued:
-			'The fixed-cost template is already queued offline. Sync or resolve the existing action first.',
-		templateSavedOffline: 'Fixed-cost template saved offline.',
-		templateGoneRemoved: 'This fixed-cost template no longer exists and was removed from the list.',
-		templateUpdated: 'Fixed-cost template updated.',
-		templateSaved: 'Saved as a template ({interval}).',
-		offlineSaved: 'Saved offline. It will sync once you are back online.',
+		templateSavedOffline: 'The fixed cost is waiting for a connection.',
+		templateGoneRemoved: 'This fixed cost no longer exists.',
+		templateUpdated: 'Fixed cost updated.',
+		templateSaved: 'Fixed cost saved.',
 		queueBlockedDraft: 'Offline storage is blocked. Keep the draft open and try again later.',
 		offlineDraftCleanupFailed:
 			'Saved offline, but the old draft could not be removed. Check the offline queue.',
@@ -149,7 +152,7 @@ export default {
 			'If you add an expense for someone else, your own share must be more than €0.',
 		notTemplateOwner:
 			'Only the person who created this fixed cost or a flat admin can change or delete it.',
-		recurringNotFound: 'This fixed-cost template no longer exists. Reload the expenses.',
+		recurringNotFound: 'This fixed cost no longer exists. Reload the expenses.',
 		editedExpenseDeleted:
 			'The original expense was deleted. Your unsaved changes stay in the draft; you can copy them or discard the draft.',
 		save: {
@@ -177,29 +180,29 @@ export default {
 			fetchFailed: 'The expense may have been saved: reload the expenses and check the entry.',
 		},
 		template: {
-			subject: 'The template could not be saved',
-			memberNotInWg: 'At least one member of the fixed-cost template is no longer in this flat.',
+			subject: 'The fixed cost could not be saved',
+			memberNotInWg: 'At least one member of this fixed cost is no longer in this flat.',
 			insertFailed: 'Check the list and try again.',
-			updateFailed:
-				'The template could not be updated: reload the expenses and check the template.',
+			updateFailed: 'The fixed cost could not be updated: reload the expenses and check it.',
 			amountInvalid: 'Check the amount.',
 			descriptionInvalid: 'Enter a description.',
 			intervalInvalid: 'Choose a valid interval.',
 			dueDateInvalid: 'Check the next due date.',
-			changed: 'The template has just been used or changed. Reload the expenses and edit it again.',
+			changed:
+				'This fixed cost has just been used or changed. Reload the expenses and edit it again.',
 		},
 		templateDelete: {
-			subject: 'The template could not be deleted',
-			idInvalid: 'This template could not be identified.',
+			subject: 'The fixed cost could not be deleted',
+			idInvalid: 'This fixed cost could not be identified.',
 			deleteFailed: 'Reload the expenses and check whether it still exists.',
 		},
 		advance: {
 			alreadyAdvanced:
-				'The expense was recorded, but the template had already moved to the next due date. Check whether this fixed cost was recorded twice.',
+				'The expense was recorded, but the fixed cost had already moved to the next due date. Check whether it was recorded twice.',
 			updateFailed:
-				'The expense was recorded, but the fixed-cost template could not be moved to the next due date. Reload the expenses and check the next due date.',
+				'The expense was recorded, but the fixed cost could not be moved to the next due date. Reload the expenses and check the next due date.',
 			generic:
-				'The expense was recorded, but the fixed-cost template could not be moved to the next due date. Check it again later.',
+				'The expense was recorded, but the fixed cost could not be moved to the next due date. Check it again later.',
 		},
 		split: {
 			invalidShare:

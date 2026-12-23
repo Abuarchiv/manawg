@@ -127,7 +127,7 @@ test('a shopping prefill opens on the amount; Enter saves and the toast names th
 	// Equal split between two people: the other one owes half.
 	await expect(
 		page.getByText(
-			/Gespeichert\. Du bekommst 4,80\s€ zurück \(Mina\)\. Bezahlt wird außerhalb der App\./,
+			/Gespeichert\. Du hast 4,80\s€ für Mina ausgelegt\. Bezahlt wird außerhalb der App\./,
 		),
 	).toBeVisible();
 });

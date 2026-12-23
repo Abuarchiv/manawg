@@ -37,7 +37,7 @@ export function DescriptionField({
 	const pillRef = useRef<HTMLButtonElement>(null);
 	return (
 		<div className="flex flex-col gap-2">
-			<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 max-[350px]:gap-x-2 rounded-2xl bg-secondary py-2.5 pr-2.5 pl-4 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:ring-2 has-[input[aria-invalid=true]]:ring-destructive">
+			<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 max-[350px]:gap-x-2 rounded-2xl bg-secondary py-2.5 pr-2.5 pl-4 @max-[16rem]:pl-2.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:ring-2 has-[input[aria-invalid=true]]:ring-destructive">
 				<div className="min-w-[min(100%,7rem)] flex-1 max-[350px]:min-w-[min(100%,6.5rem)]">
 					<label htmlFor={id} className="block text-meta font-medium text-muted-foreground">
 						{t('description')}

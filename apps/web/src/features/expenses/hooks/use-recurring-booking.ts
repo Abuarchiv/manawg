@@ -15,6 +15,7 @@ import { isRecurringBookingQueued } from '@/features/expenses/recurring-template
 import { withoutShares } from '@/features/expenses/split-math';
 import { useMessage } from '@/shared/i18n/message';
 import type { ExpensePageContext } from './expense-page-context';
+import { unsentId } from './unsent-expense';
 import type { ExpenseCreateResponse } from './use-expense-submit';
 
 /**
@@ -155,7 +156,7 @@ export function useRecurringBooking(ctx: ExpensePageContext) {
 			expectedRecurringNextDueAt,
 			...(expectedRecurringUpdatedAt ? { expectedRecurringUpdatedAt } : {}),
 		});
-		const optimisticId = `pending:${idempotencyKey}`;
+		const optimisticId = unsentId(idempotencyKey);
 		const rollbackOptimisticExpense = () =>
 			updateExpenses((current) => current.filter((expense) => expense.id !== optimisticId));
 		const optimisticExpense = buildOptimisticExpense({

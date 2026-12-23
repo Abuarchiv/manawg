@@ -6,7 +6,8 @@ import { AmountInput } from '@/features/expenses/components/AmountInput';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
-import { headPhoto } from './photo-place';
+import { headPhoto, hideBrokenPhoto } from './photo-place';
+import { typedAmount } from './typed-amount';
 
 interface AmountFieldProps {
 	id: string;
@@ -44,11 +45,13 @@ export function AmountField({
 	const locale = useLocale();
 	const t = useTranslations('expenses-form.fields');
 	const mine = splits?.find((split) => split.debtorMemberId === identityMemberId);
+	const share = mine && formatEuroCents(mine.amountCents, currency, { locale });
 	const length = Math.max(4, value.length) + (currency === 'EUR' ? 1 : currency.length);
 	// A long amount takes its room from the picture first.
 	const box = Math.max(120, 216 - Math.max(0, length - 6) * 32) * (compact ? 0.76 : 1);
 	return (
 		<div
+			onErrorCapture={hideBrokenPhoto}
 			className={cn(
 				'@container relative shrink-0 overflow-hidden px-5',
 				// Room for the picture under the amount, on phones that have it.
@@ -68,7 +71,7 @@ export function AmountField({
 					id={id}
 					label={t('amount')}
 					value={value}
-					onChange={onChange}
+					onChange={(next) => onChange(typedAmount(next, value, locale))}
 					currency={currency}
 					rem={compact ? 4.25 : 5.2}
 					invalid={Boolean(error)}
@@ -89,11 +92,16 @@ export function AmountField({
 					aria-live="polite"
 					className={cn('relative leading-tight', compact ? 'min-h-6' : 'min-h-12 *:block')}
 				>
-					{mine && (
+					{share && (
 						<>
 							<span className="text-sm font-medium">{t('yourShare')}</span>{' '}
-							<span className={cn('font-bold tracking-tight', compact ? 'text-lg' : 'text-2xl')}>
-								{formatEuroCents(mine.amountCents, currency, { locale })}
+							<span
+								className="font-bold tracking-tight whitespace-nowrap"
+								style={{
+									fontSize: `min(${compact ? 1.125 : 1.5}rem, ${(100 / (share.length * 0.58)).toFixed(1)}cqi)`,
+								}}
+							>
+								{share}
 							</span>
 						</>
 					)}

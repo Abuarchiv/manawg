@@ -259,16 +259,17 @@ test.describe('expense currency edit', () => {
 				.locator('xpath=..');
 			await expect(shareGroup).toContainText(expense.currency);
 			await expect(shareGroup).not.toContainText('€');
-			const manualSummary = dialog.getByText('Summe:').locator('xpath=..');
-			await expect(manualSummary).toContainText(splitCurrencyLabels[expense.currency]);
-			await expect(manualSummary).not.toContainText('€');
+			// The shares add up; one euro more is said above the save button, in the same currency.
+			await dialog.getByLabel(`Du, dein Anteil in ${expense.currency}`).fill('1');
+			const tooMuch = dialog.getByText(`1,00 ${splitCurrencyLabels[expense.currency]} zu viel`);
+			await expect(tooMuch).toBeVisible();
 			for (const theme of ['light', 'dark'] as const) {
 				await page.emulateMedia({ colorScheme: theme });
 				await expect
 					.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
 					.toBe(theme === 'dark');
 				for (const width of [320, 360]) {
-					await expectNoHorizontalOverflow(page, width, [amountGroup, shareGroup, manualSummary]);
+					await expectNoHorizontalOverflow(page, width, [amountGroup, shareGroup, tooMuch]);
 				}
 			}
 			await dialog.getByRole('button', { name: 'Aufteilung: Gleichmäßig', exact: true }).click();

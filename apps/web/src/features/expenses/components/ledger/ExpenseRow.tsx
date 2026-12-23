@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Pencil, ReceiptText, Trash2 } from 'lucide-react';
+import { Check, Clock, Pencil, ReceiptText, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { memo, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -11,6 +11,7 @@ import { parseValidDate } from '@/core/utils/time';
 import { hasSettledShares } from '@/features/expenses/expense-delete-guard';
 import { getExpenseImpact } from '@/features/expenses/expense-impact';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
+import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { ExpensePoster } from './ExpensePoster';
@@ -19,7 +20,7 @@ import { dayLabel } from './ledger-days';
 
 /** An offline-queued expense has only a placeholder id: the server knows nothing to change yet. */
 export function isLocked(expense: Expense, pendingIds: ReadonlySet<string>): boolean {
-	return pendingIds.has(expense.id) || expense.id.startsWith('pending:');
+	return pendingIds.has(expense.id) || isUnsent(expense);
 }
 
 /**
@@ -47,6 +48,10 @@ interface ExpenseRowProps {
 	memberName: (id: string) => string;
 	currentMemberId: string;
 	highlighted: boolean;
+	/** An edit of it has not reached the server yet. */
+	waiting: boolean;
+	/** My open share is already balanced out, so there is nothing left to mark as paid. */
+	offset: boolean;
 	/** Shows as a picture card instead of a row. */
 	large: boolean;
 	onOpen: (id: string) => void;
@@ -62,6 +67,8 @@ export const ExpenseRow = memo(function ExpenseRow({
 	memberName,
 	currentMemberId,
 	highlighted,
+	waiting,
+	offset,
 	large,
 	onOpen,
 	onEdit,
@@ -77,6 +84,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 	const isPayer = expense.paidByMemberId === currentMemberId;
 	const payer = memberName(expense.paidByMemberId);
 	const paidOn = parseValidDate(expense.occurredAt);
+	const waits = waiting || (isUnsent(expense) && !pendingIds.has(expense.id));
 	const paidBy = t('paidOn', {
 		day: message(
 			paidOn ? dayLabel(paidOn, new Date(), locale, true) : { key: 'expenses.history.unknownDate' },
@@ -97,7 +105,11 @@ export const ExpenseRow = memo(function ExpenseRow({
 						? t('paidForOthers')
 						: t('notInvolved');
 
-	const payShare = impact.kind === 'owe' && mine && !pendingIds.has(mine.id) ? mine : undefined;
+	const payShare =
+		impact.kind === 'owe' && mine && !offset && !waits && !pendingIds.has(mine.id)
+			? mine
+			: undefined;
+	const picture = expensePicture(expense.description, expense.category);
 	return (
 		<li
 			id={`expense-${expense.id}`}
@@ -145,7 +157,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 						<ExpensePoster
 							expense={expense}
 							payer={payer}
-							lines={[paidBy, note]}
+							lines={[waits ? t('waiting') : paidBy, note]}
 							titleClassName="line-clamp-3"
 							photoClassName="duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 zoom-in-75"
 						/>
@@ -165,10 +177,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 							)}
 						>
 							<span className="flex size-[56px] items-center justify-center">
-								<ThingPhoto
-									thing={expensePicture(expense.description, expense.category)}
-									box={62}
-								/>
+								<ThingPhoto key={picture} thing={picture} box={62} />
 							</span>
 							<MemberAvatar
 								name={payer}
@@ -193,11 +202,12 @@ export const ExpenseRow = memo(function ExpenseRow({
 								</span>
 							</span>
 							<span className="flex flex-wrap items-center gap-x-3 text-meta text-muted-foreground max-[350px]:gap-x-2 max-[350px]:text-xs">
-								<span className="flex items-center gap-x-1.5">
-									{paidBy}
+								<span className="*:[svg]:inline *:[svg]:size-3.5 *:[svg]:align-[-0.15em]">
+									{waits && <Clock aria-hidden className="mr-1.5" />}
+									{waits ? t('waiting') : paidBy}
 									{expense.imageUrl && (
 										<>
-											<ReceiptText aria-hidden className="size-3.5 shrink-0" />
+											<ReceiptText aria-hidden className="ml-1.5" />
 											<span className="sr-only">{t('receipt')}</span>
 										</>
 									)}

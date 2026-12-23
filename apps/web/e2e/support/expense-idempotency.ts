@@ -141,7 +141,7 @@ export async function sendQueueIfStillPending(
 	page: Page,
 	countQueued: () => Promise<number>,
 ): Promise<void> {
-	const sendButton = page.getByRole('button', { name: 'Offline-Aktionen jetzt senden' }).first();
+	const sendButton = page.getByRole('button', { name: 'Änderungen jetzt senden' }).first();
 	await page.evaluate(() => {
 		Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
 		window.dispatchEvent(new Event('online'));

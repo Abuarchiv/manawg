@@ -4,7 +4,7 @@ import { Banknote, Bell, FileInput, FileText, MoreHorizontal, Search, Users } fr
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
 	DropdownMenu,
@@ -13,6 +13,7 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { useMessage } from '@/shared/i18n/message';
@@ -22,6 +23,7 @@ import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDial
 import { ExpenseRow } from './ExpenseRow';
 import { LedgerSearch } from './LedgerSearch';
 import { type LedgerMonth, posterIds } from './ledger-days';
+import { hideBrokenPhoto } from './photo-place';
 
 const loadDetail = () => import('./ExpenseDetailSheet').then((module) => module.ExpenseDetailSheet);
 const ExpenseDetailSheet = dynamic(loadDetail, { ssr: false });
@@ -37,6 +39,8 @@ interface ExpenseHistoryProps {
 	shownCount: number;
 	scope: ExpenseScope;
 	onScopeChange: (scope: ExpenseScope) => void;
+	category: ExpenseCategory | null;
+	onCategoryChange: (category: ExpenseCategory | null) => void;
 	query: string;
 	onQueryChange: (query: string) => void;
 	/** The search has the page to itself: no sum, no open payments, no pictures. */
@@ -49,11 +53,21 @@ interface ExpenseHistoryProps {
 	highlightedId: string | null;
 	currentMemberId: string;
 	pendingIds: ReadonlySet<string>;
+	/** Expenses with an edit that has not reached the server yet. */
+	waitingEditIds: ReadonlySet<string>;
+	/** Open shares that other expenses and payments already balance out. */
+	offsetShares: ReadonlySet<string>;
+	/** An expense begun earlier, above the first one. */
+	draft: ReactNode;
 	memberIds: readonly string[];
 	memberName: (id: string) => string;
 	onDelete: (id: string) => void;
 	onEdit: (expense: Expense) => void;
-	onToggleSettle: (expenseId: string, split: ExpenseSplit) => void;
+	onToggleSettle: (
+		expenseId: string,
+		split: ExpenseSplit,
+		report?: (message: string) => void,
+	) => void;
 	/** Missing while no cash payment is recorded. */
 	onOpenPayments: (() => void) | undefined;
 	/** Missing in a flat of two, where the stage already says it all. */
@@ -66,6 +80,8 @@ export function ExpenseHistory({
 	shownCount,
 	scope,
 	onScopeChange,
+	category,
+	onCategoryChange,
 	query,
 	onQueryChange,
 	filtering,
@@ -77,6 +93,9 @@ export function ExpenseHistory({
 	highlightedId,
 	currentMemberId,
 	pendingIds,
+	waitingEditIds,
+	offsetShares,
+	draft,
 	memberIds,
 	memberName,
 	onDelete,
@@ -90,6 +109,7 @@ export function ExpenseHistory({
 	const message = useMessage();
 	const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
 	const [question, setQuestion] = useState<ExpenseQuestion | null>(null);
+	const [shareError, setShareError] = useState<{ splitId: string; message: string } | null>(null);
 	const lastDetail = useRef<Expense | null>(null);
 	const current = detail && expenses.find((expense) => expense.id === detail.id);
 	// A deleted expense stays readable while its sheet slides out.
@@ -98,16 +118,17 @@ export function ExpenseHistory({
 	// Stable, because the rows are memoised: the open form re-renders this page on every key.
 	const openDetail = useCallback((id: string) => {
 		deletedRef.current = false;
+		setShareError(null);
 		setDetail({ id, open: true });
 	}, []);
 	const askDelete = useCallback((expense: Expense) => {
 		deletedRef.current = false;
 		setQuestion({ kind: 'delete', expense });
 	}, []);
-	const askSettle = useCallback(
-		(expense: Expense, split: ExpenseSplit) => setQuestion({ kind: 'settle', expense, split }),
-		[],
-	);
+	const askSettle = useCallback((expense: Expense, split: ExpenseSplit) => {
+		setShareError(null);
+		setQuestion({ kind: 'settle', expense, split });
+	}, []);
 	// The row of a deleted expense is gone, so focus would otherwise fall to body.
 	const finalFocus = () =>
 		(deletedRef.current && document.getElementById(EXPENSE_HISTORY_HEADING_ID)) || true;
@@ -167,7 +188,11 @@ export function ExpenseHistory({
 	);
 
 	return (
-		<section className="flex flex-col gap-3" aria-label={t('regionAria')}>
+		<section
+			className="flex flex-col gap-3"
+			aria-label={t('regionAria')}
+			onErrorCapture={hideBrokenPhoto}
+		>
 			{!filtering && <SoloInviteRow />}
 			<div className={cn('flex min-h-11 flex-wrap items-center gap-2', filtering && 'sr-only')}>
 				<h2
@@ -185,10 +210,16 @@ export function ExpenseHistory({
 					onQueryChange={onQueryChange}
 					scope={scope}
 					onScopeChange={onScopeChange}
+					categories={EXPENSE_CATEGORIES.filter((code) =>
+						expenses.some((expense) => expense.category === code),
+					)}
+					category={category}
+					onCategoryChange={onCategoryChange}
 					empty={shownCount === 0}
 					onClose={() => onSearch(false)}
 				/>
 			)}
+			{!filtering && draft}
 			{months.map((month, index) => {
 				const label = message(month.label);
 				return (
@@ -210,6 +241,11 @@ export function ExpenseHistory({
 									memberName={memberName}
 									currentMemberId={currentMemberId}
 									highlighted={highlightedId === expense.id}
+									waiting={waitingEditIds.has(expense.id)}
+									offset={expense.splits.some(
+										(split) =>
+											split.debtorMemberId === currentMemberId && offsetShares.has(split.id),
+									)}
 									large={showPosters && posters.has(expense.id)}
 									onOpen={openDetail}
 									onEdit={onEdit}
@@ -231,6 +267,9 @@ export function ExpenseHistory({
 					expense={lastDetail.current}
 					open={Boolean(detail?.open && current)}
 					pendingIds={pendingIds}
+					waiting={waitingEditIds.has(lastDetail.current.id)}
+					offsetShares={offsetShares}
+					shareError={shareError}
 					memberIds={memberIds}
 					memberName={memberName}
 					currentMemberId={currentMemberId}
@@ -252,7 +291,13 @@ export function ExpenseHistory({
 					setDetail((value) => value && { ...value, open: false });
 					onDelete(expense.id);
 				}}
-				onToggleSettle={onToggleSettle}
+				onToggleSettle={(expenseId, split) =>
+					onToggleSettle(
+						expenseId,
+						split,
+						detail?.open ? (message) => setShareError({ splitId: split.id, message }) : undefined,
+					)
+				}
 			/>
 		</section>
 	);

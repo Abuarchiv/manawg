@@ -22,7 +22,7 @@ export const CATEGORY_GROUNDS: Record<ExpenseCategory, string> = {
 };
 
 /** A long word may break with a hyphen; a shorter one goes to the next line whole. */
-export const wordBreaks = (text: string) => /\S{13}/.test(text) && 'hyphens-auto';
+export const wordBreaks = (text: string) => /\S{10}/.test(text) && 'hyphens-auto';
 
 /** The photo that fits the title, else the one of the category; a newer server may know more of those. */
 export function expensePicture(description: string, category: ExpenseCategory): Thing {

@@ -7,14 +7,19 @@ import { Button } from '@/components/ui/button';
 
 interface ExpenseFormNoticesProps {
 	pendingPrefillDescription: string | null;
+	/** The form opened on entries from an earlier visit. */
+	draftKept: boolean;
+	onClearDraft: () => void;
 	isEditingQueued: boolean;
 	formSaving: boolean;
 	onAskReplace: () => void;
 }
 
-/** Banners above the form fields: a handoff waiting behind an existing draft, a queued edit. */
+/** Above the form fields: a draft, a handoff waiting behind it, a queued edit. */
 export function ExpenseFormNotices({
 	pendingPrefillDescription,
+	draftKept,
+	onClearDraft,
 	isEditingQueued,
 	formSaving,
 	onAskReplace,
@@ -22,6 +27,22 @@ export function ExpenseFormNotices({
 	const t = useTranslations('expenses-form.draft');
 	return (
 		<>
+			{draftKept && !pendingPrefillDescription && (
+				<div className="-my-1 flex flex-wrap items-center justify-between gap-x-3 text-sm">
+					<p className="min-w-[min(100%,10rem)] flex-1 text-pretty text-muted-foreground">
+						{t('kept')}
+					</p>
+					<Button
+						type="button"
+						variant="ghost"
+						className="-mr-3 ml-auto min-h-11 px-3"
+						disabled={formSaving}
+						onClick={onClearDraft}
+					>
+						{t('clear')}
+					</Button>
+				</div>
+			)}
 			{pendingPrefillDescription && (
 				<Alert>
 					<AlertDescription>{t('existingKept')}</AlertDescription>
@@ -61,7 +82,8 @@ export function SaveErrorAlert({
 }) {
 	const t = useTranslations('expenses-form.actions');
 	return (
-		<Alert ref={ref} variant="destructive">
+		// Scrolled into view clear of the soft edge above the save button.
+		<Alert ref={ref} variant="destructive" className="scroll-mb-7">
 			<AlertDescription>{error}</AlertDescription>
 			{conflict && (
 				<div className="flex flex-col gap-2 pt-3">

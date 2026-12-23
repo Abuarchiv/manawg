@@ -5,7 +5,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
 
-const NAME = 'line-clamp-2 w-full text-meta font-medium [overflow-wrap:anywhere]';
+const NAME = 'line-clamp-2 w-full leading-4.5 font-medium hyphens-auto [overflow-wrap:anywhere]';
 
 interface SplitFacesProps {
 	members: ReadonlyArray<{ id: string; name: string }>;
@@ -56,6 +56,11 @@ export function SplitFaces({
 			{members.map((member) => {
 				const name = member.id === identityMemberId ? tFields('you') : member.name;
 				const taking = chosen.has(member.id);
+				// A long name gets slightly smaller type before it breaks.
+				const longest = Math.max(...name.split(/[\s-]/).map((word) => word.length));
+				const nameStyle = {
+					fontSize: `clamp(0.6875rem, ${(100 / (longest * 0.58)).toFixed(1)}cqi, 0.875rem)`,
+				};
 				const share = splits && taking && formatEuroCents(shareOf(member.id), currency, { locale });
 				return (
 					<div
@@ -102,12 +107,15 @@ export function SplitFaces({
 								<label
 									htmlFor={`participant-${member.id}`}
 									className={cn(NAME, !taking && 'text-muted-foreground')}
+									style={nameStyle}
 								>
 									{name}
 								</label>
 							</>
 						) : (
-							<span className={cn(NAME, !taking && 'text-muted-foreground')}>{name}</span>
+							<span className={cn(NAME, !taking && 'text-muted-foreground')} style={nameStyle}>
+								{name}
+							</span>
 						)}
 						{/* What each one really pays: cents that cannot be shared evenly are not hidden. */}
 						<span className="-mt-1 flex min-h-5 items-center font-semibold whitespace-nowrap">
