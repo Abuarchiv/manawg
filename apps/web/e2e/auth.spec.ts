@@ -1,4 +1,4 @@
-// Sign-in / create-or-join entry flow (fixture lane): validation, tabs, code login, account switch.
+// Sign-in / create-or-join entry flow (fixture lane): validation, password and code login, account switch.
 // Live Supabase auth is covered by supabase-auth-live and social-login-live.
 
 import { expect, test } from '@playwright/test';
@@ -11,7 +11,9 @@ test.describe('start credentials auth validation', () => {
 	test.describe('credentials auth form validation fixture', () => {
 		skipUnlessDbDown();
 
-		test('shows the custom error box instead of native browser validation', async ({ page }) => {
+		test('names each invalid field instead of using native browser validation', async ({
+			page,
+		}) => {
 			await page.route('**/api/wg/mine', (route) =>
 				route.fulfill({
 					status: 401,
@@ -20,14 +22,14 @@ test.describe('start credentials auth validation', () => {
 				}),
 			);
 			await page.goto('/login');
-			await page.getByRole('tab', { name: 'Passwort', exact: true }).click();
+			await page.getByRole('button', { name: 'Mit Passwort anmelden', exact: true }).click();
 
 			const email = page.locator('#auth-email');
 			const password = page.locator('#auth-password');
 			await expect(email).toBeVisible();
 
 			// Both fields must skip native constraint validation (noValidate) so an
-			// invalid email or short password reaches the custom, German ErrorBox
+			// invalid email or short password reaches the German message at the field
 			// instead of a silently-swallowed submit or a browser-default tooltip.
 			await expect(page.locator('form').filter({ has: email })).toHaveAttribute('novalidate', '');
 
@@ -35,9 +37,13 @@ test.describe('start credentials auth validation', () => {
 			await password.fill('123');
 			await password.press('Enter');
 
-			await expect(page.locator('#auth-email-error')).toContainText(
-				'Bitte gib eine gültige E-Mail-Adresse und dein Passwort ein.',
+			await expect(page.locator('#auth-email-error')).toHaveText(
+				'Gib eine gültige E-Mail-Adresse ein.',
 			);
+			await expect(page.locator('#auth-password-error')).toHaveText(
+				'Gib dein Passwort ein. Es hat mindestens 6 Zeichen.',
+			);
+			await expect(email).toBeFocused();
 		});
 
 		test('sign-in keeps current-password and links to the registration page', async ({ page }) => {
@@ -45,7 +51,7 @@ test.describe('start credentials auth validation', () => {
 				route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
 			);
 			await page.goto(`/login?invite=${INVITE_TOKEN}&utm=x`);
-			await page.getByRole('tab', { name: 'Passwort', exact: true }).click();
+			await page.getByRole('button', { name: 'Mit Passwort anmelden', exact: true }).click();
 			await expect(page.locator('#auth-password')).toHaveAttribute(
 				'autocomplete',
 				'current-password',
@@ -76,10 +82,10 @@ test.describe('start credentials auth validation', () => {
 			page,
 		}) => {
 			await page.goto('/auth/reset');
-			await expect(page.getByText('Dieser Link ist ungültig oder abgelaufen.')).toBeVisible();
+			await expect(page.getByText('Kein Link oder abgelaufen?')).toBeVisible();
 			await expect(page.getByLabel('E-Mail-Adresse')).toBeVisible();
 			await page.getByRole('button', { name: 'Link senden', exact: true }).click();
-			await expect(page.getByText('Bitte gib eine gültige E-Mail-Adresse ein.')).toBeVisible();
+			await expect(page.getByText('Gib eine gültige E-Mail-Adresse ein.')).toBeVisible();
 		});
 
 		test('registration checks name and address locally, then asks for a code', async ({ page }) => {
@@ -101,13 +107,14 @@ test.describe('start credentials auth validation', () => {
 
 			await email.fill('nicht-gueltig');
 			await submit.click();
-			await expect(page.locator('#auth-code-error')).toContainText('Namen');
+			await expect(page.locator('#signup-name-error')).toContainText('Namen');
 			await expect(name).toHaveAttribute('aria-invalid', 'true');
 			await expect(name).toBeFocused();
 
 			await name.fill('Mina');
 			await submit.click();
-			await expect(page.locator('#auth-code-error')).toContainText('gültige E-Mail-Adresse');
+			await expect(page.locator('#signup-name-error')).toHaveCount(0);
+			await expect(page.locator('#auth-code-email-error')).toContainText('gültige E-Mail-Adresse');
 			await expect(email).toHaveAttribute('aria-invalid', 'true');
 			await expect(email).toBeFocused();
 			expect(requests).toHaveLength(0);
@@ -149,13 +156,23 @@ test.describe('entry accessibility', () => {
 			// Account first: without an invitation the WG is created after sign-in, so no intent is carried.
 			await page.goto('/');
 			await expect(
-				page.getByRole('link', { name: 'Konto erstellen', exact: true }),
+				page.getByRole('link', { name: 'Konto erstellen', exact: true }).first(),
 			).toHaveAttribute('href', '/signup');
 			await expect(page.getByRole('link', { name: 'WG erstellen', exact: true })).toHaveCount(0);
 			await expect(page.getByRole('link', { name: 'Anmelden', exact: true })).toHaveAttribute(
 				'href',
 				'/login',
 			);
+		});
+
+		test('the photos on the stage fill the room below the headline', async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 844 });
+			await page.route('**/api/wg/mine', (route) =>
+				route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
+			);
+			await page.goto('/');
+			const tote = page.locator('.stage [data-flies="tote"]');
+			await expect.poll(async () => (await tote.boundingBox())?.height).toBeGreaterThan(200);
 		});
 
 		test('public start page links the legal pages without an account', async ({ page }) => {
@@ -234,7 +251,7 @@ test.describe('entry accessibility', () => {
 			await expect(page.getByLabel('Dein Anzeigename')).toHaveAttribute('required', '');
 			// The invitation names the WG before joining; the share code never appears.
 			await expect(
-				page.getByRole('heading', { name: 'Tritt der WG „Kastanienallee 12“ bei' }),
+				page.getByRole('heading', { name: 'Kastanienallee 12', exact: true, level: 1 }),
 			).toBeVisible();
 			await expect(page.getByText(FIXTURE_WG.shareCode)).toHaveCount(0);
 		});

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useInvitePreview } from '@/components/entry/use-invite-preview';
 import { hasSessionCookie } from '@/core/auth/session-hint';
 import {
 	type PendingIdempotentRequest,
@@ -10,7 +11,7 @@ import {
 } from '@/core/http/idempotency-key';
 import { anySignal, REQUEST_TIMEOUT_MS, readApiErrorCode } from '@/core/infra/api-client';
 import { INVITE_EXPIRED_MESSAGE, joinErrorMessage } from '@/core/infra/join-flow';
-import { type InvitePreview, isInviteToken } from '@/core/utils/invite-token';
+import { isInviteToken } from '@/core/utils/invite-token';
 import { useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 
@@ -20,21 +21,6 @@ export type InvitePhase =
 	| { kind: 'ready'; wgName: string; code: string }
 	| { kind: 'dead'; reason: 'invalid' | 'expired' | 'unavailable' }
 	| { kind: 'error' };
-
-function parsePreview(body: unknown): InvitePreview | null {
-	if (typeof body !== 'object' || body === null) return null;
-	const { wgName, inviterName, memberCount } = body as {
-		wgName?: unknown;
-		inviterName?: unknown;
-		memberCount?: unknown;
-	};
-	if (typeof wgName !== 'string' || wgName === '') return null;
-	return {
-		wgName,
-		inviterName: typeof inviterName === 'string' && inviterName ? inviterName : null,
-		memberCount: typeof memberCount === 'number' && Number.isInteger(memberCount) ? memberCount : 0,
-	};
-}
 
 /** The WG a 409 lookup answer points at (the account is already a member), or ''. */
 async function readShareCode(res: Response): Promise<string> {
@@ -65,7 +51,6 @@ export function useInviteJoin(token: string) {
 	const render = useMessage();
 	const [phase, setPhase] = useState<InvitePhase>({ kind: 'loading' });
 	const [retryNonce, setRetryNonce] = useState(0);
-	const [preview, setPreview] = useState<InvitePreview | null>(null);
 	const [name, setName] = useState('');
 	const [error, setError] = useState<string | null>(null);
 	const [nameInvalid, setNameInvalid] = useState(false);
@@ -128,24 +113,12 @@ export function useInviteJoin(token: string) {
 		return () => controller.abort();
 	}, [token, retryNonce, router]);
 
-	// A visitor without an account sees who invited them to which WG. A link that cannot be used
-	// ends here instead of after the sign-up; any other failure just leaves the generic page.
+	// A link that cannot be used ends a visit without an account here instead of after the sign-up;
+	// for an account the lookup above decides.
 	const signedOut = phase.kind === 'signed-out';
-	useEffect(() => {
-		if (!signedOut) return;
-		const controller = new AbortController();
-		fetch(`/api/wg/invites/${encodeURIComponent(token)}/preview`, {
-			cache: 'no-store',
-			signal: anySignal([controller.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
-		})
-			.then(async (res) => {
-				if (res.status === 404) return setPhase({ kind: 'dead', reason: 'unavailable' });
-				if (!res.ok) return;
-				setPreview(parsePreview(await res.json()));
-			})
-			.catch(() => undefined);
-		return () => controller.abort();
-	}, [signedOut, token]);
+	const preview = useInvitePreview(signedOut || phase.kind === 'ready' ? token : null, () => {
+		if (signedOut) setPhase({ kind: 'dead', reason: 'unavailable' });
+	});
 
 	async function join(): Promise<void> {
 		if (busyRef.current || phase.kind !== 'ready') return;

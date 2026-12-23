@@ -167,7 +167,7 @@ test.describe('offline page in English', () => {
 					list.getByText('No connection: It will be sent once you are back online.'),
 				).toBeVisible();
 				await expect(list.getByText('The task is no longer in the cleaning rota.')).toBeVisible();
-				await expect(list.getByRole('button', { name: 'Discard Tick off task' })).toBeVisible();
+				await expect(list.getByRole('button', { name: 'Discard: Tick off task' })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Edit entries' })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Send now' })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Back to Fixture flat' })).toBeVisible();

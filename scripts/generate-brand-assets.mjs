@@ -17,22 +17,25 @@ try {
 	process.exit(1);
 }
 const publicDir = resolve(root, 'apps/web/public');
+// The brand yellow and its ink, as in globals.css (--yellow, --on-yellow).
+const GROUND = '#ffd32b';
+const INK = '#17181a';
 
-function mark(hole = 22) {
-	return `<defs><filter id="goo" x="-12%" y="-12%" width="124%" height="124%"><feGaussianBlur stdDeviation="${g.blur}"/><feColorMatrix type="matrix" values="${g.matrix}"/></filter><mask id="hole" maskUnits="userSpaceOnUse" x="0" y="0" width="416" height="346"><g filter="url(#goo)" fill="white">${g.bodies.map((b) => `<circle cx="${b.cx}" cy="${b.cy}" r="${b.r}"/>`).join('')}</g><circle cx="207" cy="175" r="${hole}" fill="black"/></mask></defs><rect width="416" height="346" fill="white" mask="url(#hole)"/>`;
+function mark(hole = 22, fill = INK) {
+	return `<defs><filter id="goo" x="-12%" y="-12%" width="124%" height="124%"><feGaussianBlur stdDeviation="${g.blur}"/><feColorMatrix type="matrix" values="${g.matrix}"/></filter><mask id="hole" maskUnits="userSpaceOnUse" x="0" y="0" width="416" height="346"><g filter="url(#goo)" fill="white">${g.bodies.map((b) => `<circle cx="${b.cx}" cy="${b.cy}" r="${b.r}"/>`).join('')}</g><circle cx="207" cy="175" r="${hole}" fill="black"/></mask></defs><rect width="416" height="346" fill="${fill}" mask="url(#hole)"/>`;
 }
 function tile(hole = 22, fraction = 0.62) {
 	const scale = (512 * fraction) / g.width;
 	const x = (512 - g.width * scale) / 2;
 	const y = (512 - g.height * scale) / 2;
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0a0a0a"/><g transform="translate(${x} ${y}) scale(${scale})">${mark(hole)}</g></svg>`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><title>ManaWG</title><rect width="512" height="512" fill="${GROUND}"/><g transform="translate(${x} ${y}) scale(${scale})">${mark(hole)}</g></svg>`;
 }
 // Android masks a notification badge by its alpha channel, so it is the bare white mark on transparency.
 function badge(size = 96, fraction = 0.8) {
 	const scale = (size * fraction) / g.width;
 	const x = (size - g.width * scale) / 2;
 	const y = (size - g.height * scale) / 2;
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><g transform="translate(${x} ${y}) scale(${scale})">${mark()}</g></svg>`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><g transform="translate(${x} ${y}) scale(${scale})">${mark(22, 'white')}</g></svg>`;
 }
 await writeFile(resolve(publicDir, 'icon.svg'), tile());
 await writeFile(resolve(publicDir, 'favicon.svg'), tile(26));
@@ -47,7 +50,7 @@ for (const [name, size, hole, fraction] of [
 	const destination = resolve(publicDir, name);
 	await sharp(Buffer.from(tile(hole, fraction)), { density: 288 })
 		.resize(size, size)
-		.flatten({ background: '#0a0a0a' })
+		.flatten({ background: GROUND })
 		.png()
 		.toFile(destination);
 	const metadata = await sharp(destination).metadata();

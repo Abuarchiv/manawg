@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { PublicApp } from '@/components/entry/PublicApp';
 import { ogBase, TWITTER_BASE } from '@/shared/lib/og';
-import { EntryClient } from './EntryClient';
 
 // Entry page stays noindex (inherited from the layout) and carries no canonical:
 // a cross-domain canonical on a noindex page is a contradictory signal to Google.
@@ -18,6 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 	};
 }
 
+/**
+ * App entry point. On its own origin the app needs a real `/`: it is the
+ * manifest's start_url, so it is where every PWA launch and every push
+ * notification without a deeper target lands.
+ */
 export default function Entry() {
-	return <EntryClient />;
+	return <PublicApp />;
 }

@@ -26,8 +26,7 @@ import { PostTakers } from './PostTakers';
 import { useCommentDraft } from './use-comment-draft';
 import { tapCounts, usePostActions } from './use-post-actions';
 
-const loadThread = () =>
-	import('./AnnouncementThread').then((module) => module.AnnouncementThread);
+const loadThread = () => import('./AnnouncementThread').then((module) => module.AnnouncementThread);
 const AnnouncementThread = dynamic(loadThread, { ssr: false });
 const loadEdit = () =>
 	import('./AnnouncementEditDrawer').then((module) => module.AnnouncementEditDrawer);

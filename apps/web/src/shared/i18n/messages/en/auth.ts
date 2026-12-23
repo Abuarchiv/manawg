@@ -2,11 +2,11 @@ import type { Catalog } from '../catalog';
 import type de from '../de/auth';
 
 export default {
-	tabs: { code: 'Code by email', password: 'Password' },
 	sections: {
 		signUp: 'Register with email',
 		code: 'Sign in with an email code',
 		password: 'Sign in with a password',
+		reset: 'Reset password',
 	},
 	fields: {
 		email: 'Email address',
@@ -27,30 +27,28 @@ export default {
 		signIn: 'Sign-in could not be completed right now. Try again.',
 		mail: 'The email could not be sent right now. Try again.',
 	},
+	or: 'or',
 	validEmail: 'Enter a valid email address.',
 	mismatch: 'The passwords do not match.',
 	otherEmail: 'Use a different email address',
 	resendIn: 'Resend in {seconds, number} s',
+	spamHint: 'Nothing there? Check your spam folder.',
 	signIn: {
-		invalid: 'Enter a valid email address and your password.',
 		incomplete: 'Sign-in is not complete yet. Check your email and try again.',
 		confirmationResent:
 			'If this address is waiting for confirmation, we have sent the email again. Also check your spam folder.',
-		resetSent:
-			'If an account exists for this email address, you will receive a link to reset your password shortly.',
 		forgot: 'Forgot your password?',
-		requestingLink: 'Requesting link…',
 		resend: 'Resend confirmation email',
 		submit: 'Sign in',
+		password: 'Enter your password. It has at least {min, number} characters.',
 	},
 	code: {
+		title: 'Enter the code',
 		invalid: 'Enter the {length, number}-digit code from the email.',
 		wrong: 'The code is wrong or has expired. Request a new one.',
 		rateLimit: 'Too many attempts. Wait a moment.',
 		send: 'Send code by email',
-		sent: 'If an account exists for {email}, we have sent a code there. Also check your spam folder. No account yet? {create}',
-		createLink: 'Create one now.',
-		hint: 'The code is only valid for a short time.',
+		sent: 'Sent to {email}, provided there is an account.',
 		resent: 'The code has been sent again.',
 		resendIn: 'Resend code in {seconds, number} s',
 		resend: 'Resend code',
@@ -59,7 +57,7 @@ export default {
 	signUp: {
 		name: 'Enter your name.',
 		codeHint: 'We email you a code. You do not need a password.',
-		sent: 'We have sent a code to {email}. Enter it to create your account. If you already have one, the code signs you in. Also check your spam folder.',
+		sent: 'Sent to {email}.',
 		submit: 'Continue',
 		confirm: 'Create account',
 	},
@@ -68,12 +66,14 @@ export default {
 		saved: 'Password saved.',
 		same: 'The new password must be different from the current one.',
 		failed: 'The password could not be changed right now. Request a new link.',
-		invalidLink: 'This link is not valid or has expired. Request a new link.',
-		back: 'Back',
+		back: 'Back to sign-in',
 		hint: 'At least {min, number} characters.',
 		saving: 'Saving password…',
 		save: 'Save password',
 		sendLink: 'Send link',
+		sent: 'If {email} belongs to an account, a link will arrive there shortly. Use it to set a new password.',
+		resend: 'Send the link again',
+		newLink: 'Request a new link',
 	},
 	social: {
 		signIn: 'Sign in with {provider}',

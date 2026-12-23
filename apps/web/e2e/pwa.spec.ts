@@ -309,9 +309,7 @@ test.describe('cold pwa', () => {
 			await expect(page.locator('h1')).not.toHaveText('Verbindung wird geprüft…', {
 				timeout: 15_000,
 			});
-			await expect(
-				page.getByRole('button', { name: 'Offline-Status erneut prüfen' }),
-			).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Erneut prüfen', exact: true })).toBeVisible();
 			expect(failedStaticAssets).toEqual([]);
 		} finally {
 			await context.close();

@@ -1,0 +1,71 @@
+/* A wrong code: the row says no. */
+.shake {
+	animation: shake 0.26s ease-in-out;
+}
+@keyframes shake {
+	25% {
+		transform: translateX(-6px);
+	}
+	50% {
+		transform: translateX(5px);
+	}
+	75% {
+		transform: translateX(-3px);
+	}
+}
+
+img.drop {
+	animation: drop 0.6s linear both;
+}
+@keyframes drop {
+	from {
+		transform: translateY(-130%);
+		animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+	}
+	45% {
+		transform: none;
+		animation-timing-function: ease-out;
+	}
+	65% {
+		transform: translateY(-9%) rotate(-4deg);
+		animation-timing-function: ease-in;
+	}
+	85% {
+		transform: none;
+	}
+	93% {
+		transform: translateY(-1.5%);
+	}
+}
+
+/* The thing on a band of the start page moves in while the band comes into view. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.arrives {
+			animation: arrives 1ms linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 45%;
+		}
+	}
+}
+@keyframes arrives {
+	from {
+		translate: 1.5rem 2.25rem;
+		rotate: 5deg;
+	}
+}
+
+/* A wall with a wooden board across the page; the things stand on it. */
+.shelf {
+	--wall: #f9c4cd;
+	--wood: #ebc391, #cf9a62 0.1875rem, #b97f49;
+	background:
+		radial-gradient(120% 100% at 82% 0%, rgb(255 255 255 / 0.4), transparent 62%) 0 0 / 100% 9rem,
+		linear-gradient(var(--wall), var(--wall)) 0 0 / 100% 9rem,
+		linear-gradient(var(--wood)) 0 9rem / 100% 0.75rem;
+	background-repeat: no-repeat;
+}
+[class~="dark"] .shelf {
+	--wall: #5a2e3a;
+	--wood: #a5784c, #80572f 0.1875rem, #644022;
+}

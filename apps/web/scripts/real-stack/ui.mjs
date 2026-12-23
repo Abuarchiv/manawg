@@ -258,17 +258,14 @@ await step(B, 'pinboard-reply', async (p) => {
 	// The post is server-rendered: wait for hydration, otherwise the click is lost.
 	await p.waitForLoadState('networkidle');
 	await p
-		.getByRole('button', { name: /^Antworten anzeigen:/ })
+		.getByRole('button', { name: /Antwort(en)?: / })
 		.first()
 		.click();
 	await p
 		.getByRole('textbox', { name: /^Antwort verfassen:/ })
 		.first()
 		.fill('Ich!');
-	await p
-		.getByRole('button', { name: /^Antworten:/ })
-		.first()
-		.click();
+	await p.getByRole('button', { name: 'Senden', exact: true }).first().click();
 	await p.getByText('Ich!', { exact: true }).first().waitFor();
 });
 

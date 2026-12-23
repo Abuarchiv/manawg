@@ -6,13 +6,10 @@ import { type Message, useMessage } from '@/shared/i18n/message';
 export { isValidEmail } from './email-format';
 
 /** The request in flight; one at a time across all sign-in forms. */
-export type BusyAction =
-	| 'email-sign-in'
-	| 'email-resend'
-	| 'password-reset'
-	| 'code-request'
-	| 'code-verify'
-	| null;
+export type BusyAction = 'email-sign-in' | 'email-resend' | 'code-request' | 'code-verify' | null;
+
+/** What the sign-in or sign-up form is at; the headline and the photo of the page follow. */
+export type AuthView = 'form' | 'code' | 'reset' | 'reset-sent';
 
 export interface AuthFormProps {
 	busy: BusyAction;

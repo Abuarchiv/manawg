@@ -1,6 +1,5 @@
 'use client';
 
-import { Check, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ErrorBox } from '@/components/app/ErrorBox';
@@ -8,7 +7,6 @@ import { EntryFrame } from '@/components/entry/EntryFrame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { cn } from '@/shared/lib/cn';
 import { useAgentConsent } from './use-agent-consent';
 
 /** OAuth consent for an AI agent: sign in if needed, show who asks and what it may do, decide. */
@@ -21,14 +19,20 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 
 	if (phase.kind === 'signed-out') {
 		return (
-			<EntryFrame title={t('title')} headingId="consent-heading" description={t('signInBody')}>
-				<div className="flex flex-col gap-2">
-					<Link href={`/login?next=${next}`} className={cn(buttonVariants(), 'w-full')}>
+			<EntryFrame
+				title={t('title')}
+				headingId="consent-heading"
+				description={t('signInBody')}
+				photo="entry/phone"
+				tall
+			>
+				<div className="flex flex-col gap-2.5">
+					<Link href={`/login?next=${next}`} className={buttonVariants({ size: 'lg' })}>
 						{t('signIn')}
 					</Link>
 					<Link
 						href={`/signup?next=${next}`}
-						className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}
+						className={buttonVariants({ variant: 'secondary', size: 'lg' })}
 					>
 						{t('createAccount')}
 					</Link>
@@ -43,8 +47,10 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 				title={t('invalidTitle')}
 				headingId="consent-heading"
 				description={t('invalidBody')}
+				photo="entry/phone"
+				tall
 			>
-				<Link href="/login" className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
+				<Link href="/login" className={buttonVariants({ size: 'lg' })}>
 					{t('toApp')}
 				</Link>
 			</EntryFrame>
@@ -53,9 +59,9 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 
 	if (phase.kind === 'error') {
 		return (
-			<EntryFrame title={t('title')} headingId="consent-heading">
+			<EntryFrame title={t('title')} headingId="consent-heading" photo="entry/phone" tall>
 				<ErrorBox>{t('checkFailed')}</ErrorBox>
-				<Button type="button" variant="outline" onClick={retry}>
+				<Button type="button" size="lg" onClick={retry}>
 					{t('recheck')}
 				</Button>
 			</EntryFrame>
@@ -65,10 +71,10 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 	if (phase.kind === 'loading' || phase.kind === 'returning') {
 		const label = phase.kind === 'loading' ? t('checking') : t('returning');
 		return (
-			<EntryFrame title={t('title')} headingId="consent-heading">
-				<output aria-live="polite" aria-label={label} className="flex flex-col gap-3">
-					<Skeleton className="h-9 w-full" />
-					<Skeleton className="h-9 w-full" />
+			<EntryFrame title={t('title')} headingId="consent-heading" photo="entry/phone" tall>
+				<output aria-live="polite" aria-label={label} className="flex flex-col gap-2.5">
+					<Skeleton className="h-13 w-full rounded-full" />
+					<Skeleton className="h-13 w-full rounded-full" />
 					<span className="sr-only">{label}</span>
 				</output>
 			</EntryFrame>
@@ -82,25 +88,27 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 			title={t('consentTitle', { client })}
 			headingId="consent-heading"
 			description={phase.clientHost ? t('from', { host: phase.clientHost }) : undefined}
+			photo="entry/phone"
+			tall
 		>
-			<div className="flex flex-col gap-3 text-sm">
+			<div className="flex flex-col gap-3 text-body text-pretty [overflow-wrap:anywhere]">
 				<p>{t('consentBody', { email: phase.email })}</p>
 				<p className="text-muted-foreground">{t('limits')}</p>
 			</div>
 			{decideFailed && <ErrorBox>{t('decideFailed')}</ErrorBox>}
-			<div className="flex flex-col gap-2">
-				<Button type="button" disabled={busy} onClick={() => void decide(true)} className="w-full">
-					{decision === 'approve' ? <Spinner aria-hidden /> : <Check aria-hidden />}
+			<div className="flex flex-col gap-2.5">
+				<Button type="button" size="lg" disabled={busy} onClick={() => void decide(true)}>
+					{decision === 'approve' && <Spinner aria-hidden />}
 					{decision === 'approve' ? t('approving') : t('approve')}
 				</Button>
 				<Button
 					type="button"
-					variant="outline"
+					variant="secondary"
+					size="lg"
 					disabled={busy}
 					onClick={() => void decide(false)}
-					className="w-full"
 				>
-					{decision === 'deny' ? <Spinner aria-hidden /> : <X aria-hidden />}
+					{decision === 'deny' && <Spinner aria-hidden />}
 					{decision === 'deny' ? t('denying') : t('deny')}
 				</Button>
 			</div>

@@ -18,16 +18,20 @@ const WIDTHS = [320, 390] as const;
 
 // Slug, English title and description of the ten public discovery pages.
 const DISCOVERY_PAGES = [
-	['expenses', 'Expenses', 'Shared costs at a glance.'],
-	['shopping', 'Shopping', 'What needs to be bought.'],
-	['pinboard', 'Noticeboard', 'Information for everyone.'],
-	['chores', 'Cleaning rota', 'Tasks shared fairly.'],
-	['recurring', 'Fixed costs', 'Recurring costs.'],
-	['reminders', 'Reminders', 'Amounts still open.'],
-	['supplies', 'Supplies', 'What is still in stock.'],
-	['calendar', 'Calendar', 'Shared events.'],
-	['activity', 'Activity', 'What happened recently.'],
-	['chat', 'Chat', 'For a quick word.'],
+	['expenses', 'Expenses', 'One person pays, the app splits it and works out who owes whom.'],
+	['shopping', 'Shopping', 'One list for everyone. Whoever is in the shop ticks things off.'],
+	['pinboard', 'Noticeboard', 'News and questions that everyone should see.'],
+	['chores', 'Cleaning rota', 'Every task has a person and a date.'],
+	[
+		'recurring',
+		'Fixed costs',
+		'Set up rent, electricity and internet once and split them every month.',
+	],
+	['reminders', 'Reminders', 'Remind someone of an open amount with one tap instead of asking.'],
+	['supplies', 'Supplies', 'See what is running low before it runs out.'],
+	['calendar', 'Calendar', 'Events, visitors and who is away when.'],
+	['activity', 'Activity', 'Who added or finished what most recently.'],
+	['chat', 'Chat', 'Settle something quickly with everyone in the flat.'],
 ] as const;
 const DISCOVER_SUFFIX = 'The flat app for expenses, cleaning rota, shopping and noticeboard.';
 
@@ -91,11 +95,13 @@ test.describe('entry and auth in English', () => {
 
 				await page.goto('/');
 				await expect(
-					page.getByText('Example: what everyday life in your flat could look like'),
-				).toBeVisible({
-					timeout: 60_000,
-				});
-				await expect(page.getByRole('link', { name: 'Create account' })).toBeVisible();
+					page.getByRole('heading', {
+						name: 'Chores, shopping and money for your flat',
+						level: 1,
+					}),
+				).toBeVisible({ timeout: 60_000 });
+				await expect(page.getByRole('heading', { name: 'What is inside' })).toBeVisible();
+				await expect(page.getByRole('link', { name: 'Create account' }).first()).toBeVisible();
 				// The fixture server is not the official instance, so only the project link shows.
 				await expect(page.getByRole('link', { name: 'About ManaWG' })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Legal notice' })).toBeVisible();
@@ -113,13 +119,16 @@ test.describe('entry and auth in English', () => {
 				await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(page.getByRole('tab', { name: 'Code by email' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Send code by email' })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 				await expect(
 					page.getByText('By signing in, you accept our terms and the privacy policy.'),
 				).toBeVisible();
-				await page.getByRole('tab', { name: 'Password' }).click();
+				await page.getByRole('button', { name: 'Sign in with a password' }).click();
 				await expect(page.getByRole('button', { name: 'Forgot your password?' })).toBeVisible();
+				await expect(
+					page.getByRole('button', { name: 'Sign in with an email code' }),
+				).toBeVisible();
 				await expectEnglishPage(page, width);
 
 				await page.goto('/signup');
@@ -135,11 +144,16 @@ test.describe('entry and auth in English', () => {
 
 				await page.goto(`/invite/${TOKEN}`);
 				await expect(
-					page.getByRole('heading', { name: 'Mika invites you to the flat “Altbau”', level: 1 }),
+					page.getByRole('heading', { name: 'Altbau', exact: true, level: 1 }),
 				).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(page.getByText('Create an account or sign in to join.')).toBeVisible();
+				await expect(page.getByText('Mika invites you', { exact: true })).toBeVisible();
+				await expect(
+					page.getByText(
+						'Shared expenses, chore rota and shopping list. Free, no ads, no password.',
+					),
+				).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Register with Google' })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Create account', exact: true })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'I already have an account' })).toBeVisible();
@@ -149,7 +163,10 @@ test.describe('entry and auth in English', () => {
 				await expect(page.getByRole('heading', { name: 'Reset password', level: 1 })).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(page.getByText('Request a new link below.')).toBeVisible();
+				await expect(
+					page.getByText('No link, or has it expired? We will send you a new one.'),
+				).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Send link' })).toBeVisible();
 				await expectEnglishPage(page, width);
 			});
 
@@ -209,8 +226,10 @@ test.describe('entry and auth in English', () => {
 
 				await page.goto(`/invite/${TOKEN}`);
 				await expect(
-					page.getByRole('heading', { name: 'Join the flat “Altbau”', level: 1 }),
+					page.getByRole('heading', { name: 'Altbau', exact: true, level: 1 }),
 				).toBeVisible({ timeout: 60_000 });
+				await expect(page.getByText('Your flatmates will see you under this name.')).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
 				await expect(page.getByLabel('Your display name')).toBeVisible();
 				await expectEnglishPage(page, width);
 
@@ -288,10 +307,10 @@ test.describe('entry and auth in English', () => {
 				await expectEnglishPage(page, width);
 				await submitSignUp.click();
 				await expect(
-					page.getByText(
-						/^We have sent a code to mina@example\.invalid\. Enter it to create your account/,
-					),
+					page.getByText('Sent to mina@example.invalid.', { exact: true }),
 				).toBeVisible();
+				await expect(page.getByText('Nothing there? Check your spam folder.')).toBeVisible();
+				await expect(page.getByRole('heading', { name: 'Enter the code' })).toBeVisible();
 				await expect(page.getByRole('button', { name: /^Resend code in \d+ s$/ })).toBeDisabled();
 				await expect(
 					page.getByRole('button', { name: 'Create account', exact: true }),
@@ -314,18 +333,15 @@ test.describe('entry and auth in English', () => {
 				const code = page.getByLabel('8-digit code');
 				await expect(code).toBeVisible({ timeout: 60_000 });
 				await expect(
-					page.getByText(
-						/^If an account exists for mina@example\.invalid, we have sent a code there/,
-					),
+					page.getByText('Sent to mina@example.invalid, provided there is an account.'),
 				).toBeVisible();
-				await expect(page.getByRole('link', { name: 'Create one now.' })).toBeVisible();
-				await expect(page.getByText('The code is only valid for a short time.')).toBeVisible();
+				await expect(page.getByText('No account yet?')).toBeVisible();
+				await expect(page.getByRole('link', { name: 'Create account', exact: true })).toBeVisible();
 				await expect(page.getByRole('button', { name: /^Resend code in \d+ s$/ })).toBeDisabled();
 				await code.fill('123');
 				await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 				await expect(page.getByText('Enter the 8-digit code from the email.')).toBeVisible();
 				await code.fill('12345678');
-				await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 				await expect(
 					page.getByText('The code is wrong or has expired. Request a new one.'),
 				).toBeVisible();
@@ -343,11 +359,12 @@ test.describe('entry and auth in English', () => {
 					route.fulfill({ status: 200, json: { ok: true } }),
 				);
 				await page.goto('/login');
-				await page.getByRole('tab', { name: 'Password' }).click();
-				const passwordPanel = page.getByRole('tabpanel', { name: 'Password' });
+				await page.getByRole('button', { name: 'Sign in with a password' }).click();
+				const passwordPanel = page.getByRole('region', { name: 'Sign in with a password' });
 				await passwordPanel.getByRole('button', { name: 'Sign in', exact: true }).click();
+				await expect(page.getByText('Enter a valid email address.')).toBeVisible();
 				await expect(
-					page.getByText('Enter a valid email address and your password.'),
+					page.getByText('Enter your password. It has at least 6 characters.'),
 				).toBeVisible();
 				await passwordPanel.getByLabel('Email address').fill('mina@example.invalid');
 				await passwordPanel.getByLabel('Password', { exact: true }).fill('wrong-password');
@@ -364,17 +381,24 @@ test.describe('entry and auth in English', () => {
 				).toBeVisible();
 				await expectEnglishPage(page, width);
 				await page.getByRole('button', { name: 'Forgot your password?' }).click();
-				await expect(page.getByText(/^If an account exists for this email address/)).toBeVisible();
+				await expect(page.getByText(/^We send you a link/)).toBeVisible();
+				await page.getByRole('button', { name: 'Send link' }).click();
+				await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+				await expect(
+					page.getByText(/^If mina@example\.invalid belongs to an account/),
+				).toBeVisible();
 				await expectEnglishPage(page, width);
 
-				// Reset page without a recovery session: invalid link notice and the request form.
+				// Reset page without a recovery session: the request form.
 				await page.goto('/auth/reset');
 				await expect(
-					page.getByText('This link is not valid or has expired. Request a new link.'),
+					page.getByText('No link, or has it expired? We will send you a new one.'),
 				).toBeVisible({ timeout: 60_000 });
 				await page.getByLabel('Email address').fill('mina@example.invalid');
 				await page.getByRole('button', { name: 'Send link' }).click();
-				await expect(page.getByText(/^If an account exists for this email address/)).toBeVisible();
+				await expect(
+					page.getByText(/^If mina@example\.invalid belongs to an account/),
+				).toBeVisible();
 				await expectEnglishPage(page, width);
 			});
 
@@ -437,8 +461,8 @@ test.describe('entry and auth in English', () => {
 				await expect(page.getByRole('heading', { name: 'Your flats' })).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(page.getByText('Where would you like to continue?')).toBeVisible();
 				await expect(page.getByRole('link', { name: /Altbau/ })).toBeVisible();
+				await expect(page.getByRole('link', { name: /Dachgeschoss/ })).toBeVisible();
 				await expect(page.getByText('Account is being deleted')).toBeVisible();
 				await expect(page.getByText(/^ManaWG has removed your access to all flats/)).toBeVisible();
 				await expect(page.getByText('Flat deleted')).toBeVisible();
@@ -451,9 +475,9 @@ test.describe('entry and auth in English', () => {
 						'You are marked as moved out of flat ABCD2345. An admin can reactivate you.',
 					),
 				).toBeVisible({ timeout: 60_000 });
-				await expect(
-					page.getByText('Open one of your flats, create a new one or join with an invitation.'),
-				).toBeVisible();
+				await expect(page.getByRole('heading', { name: 'Your flats', level: 1 })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Create a new flat' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Join with an invitation' })).toBeVisible();
 				await expectEnglishPage(page, width);
 				await page.goto('/login?next=/wg/ABCD2345');
 				await expect(page.getByText(/^The link to flat ABCD2345 is out of date/)).toBeVisible({
@@ -512,26 +536,21 @@ test.describe('entry and auth in English', () => {
 				await page.getByLabel('Flat name').fill('Altbau');
 				await page.getByLabel('Your display name').fill('Mina');
 				await page.getByRole('button', { name: 'Create flat', exact: true }).click();
-				await expect(page.getByRole('heading', { name: 'Flat created', level: 1 })).toBeVisible({
+				await expect(page.getByRole('heading', { name: 'Altbau', level: 1 })).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(
-					page.getByText('Your flat is created. You can now share the invitation.'),
-				).toBeVisible();
-				await expect(page.getByText('Your flat “Altbau” has been created.')).toBeVisible();
-				await expect(
-					page.getByText('Send your flatmates the invite link. It is valid for 14 days.'),
-				).toBeVisible();
+				await expect(page.getByText('Flat created', { exact: true })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 				await expectEnglishPage(page, width);
 				await page.getByRole('button', { name: 'Try again' }).click();
 				await expect(page.getByRole('button', { name: 'Copy invite link' })).toBeEnabled();
 				await expect(
 					page.getByText(
-						'ManaWG only works with your flatmates: expenses and the cleaning plan need at least two.',
+						'Bring your flatmates in: the cleaning rota and expenses need at least two.',
 					),
 				).toBeVisible();
 				await expect(page.getByText('This is what your flatmates receive:')).toBeVisible();
+				await expect(page.getByText('(The link is valid for 14 days.)')).toBeVisible();
 				// The main action is the share sheet where the browser has one, WhatsApp otherwise.
 				await expect(
 					page

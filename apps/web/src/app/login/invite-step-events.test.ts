@@ -87,10 +87,10 @@ mock.module('@/components/ui/button', {
 // Presentational pieces stay element types: the harness never renders below InviteStep.
 for (const [specifier, names] of [
 	['@/components/app/ErrorBox', ['ErrorBox']],
-	['@/components/ui/badge', ['Badge']],
-	['@/components/ui/card', ['Card', 'CardContent', 'CardDescription', 'CardHeader', 'CardTitle']],
+	['@/components/ui/skeleton', ['Skeleton']],
 	['@/components/ui/spinner', ['Spinner']],
-	['lucide-react', ['AlertTriangle', 'ArrowRight', 'Check', 'Copy', 'MessageCircle', 'Share2']],
+	['@/components/ui/thing', ['ThingPhoto']],
+	['lucide-react', ['AlertTriangle', 'Check', 'Copy', 'MessageCircle', 'Share2']],
 ] as const) {
 	mock.module(specifier, { namedExports: Object.fromEntries(names.map((name) => [name, name])) });
 }
@@ -223,9 +223,8 @@ test('without a share sheet the main action opens WhatsApp with the invite text'
 	assert.equal(elements(tree).filter(shareButton).length, 0);
 });
 
-test('the step says why to invite and previews the message flatmates receive', async () => {
+test('the step previews the message flatmates receive', async () => {
 	const all = elements(await ready());
-	assert.ok(all.some((props) => props.children === 'why'));
 	assert.ok(all.some((props) => props.children === 'shell.inviteShare.text'));
 });
 

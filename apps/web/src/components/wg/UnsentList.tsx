@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
+import { discardEntry, dropEntryPhoto, entryThing } from '@/components/wg/unsent-entry';
 import type { useUnsent } from '@/components/wg/use-unsent';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import {
@@ -18,28 +19,16 @@ import {
 	writeDraft,
 } from '@/core/offline/drafts';
 import {
-	discardQueuedEntry,
 	editQueuedPayload,
 	needsManualOfflineResolution,
 	offlineQueueReplaySupported,
 	updateOfflineQueue,
 } from '@/core/offline/offline-client';
 import { holdsImageReview } from '@/core/offline/offline-failure-copy';
-import { isPendingImageToken, removePendingImage } from '@/core/offline/offline-images';
 import { getOfflineActionSummary, type OfflineAction } from '@/core/offline/offline-queue';
 import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
-import { choreThing, eventThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
-
-/** The photo of what an entry is about, found by the words it carries. */
-function entryThing(type: OfflineAction['type'], words: string): Thing {
-	if (type.startsWith('shopping.')) return groceryThing(words) ?? 'tote';
-	if (type.startsWith('chore.')) return choreThing(words);
-	if (type === 'absence.create') return 'suitcase';
-	if (type === 'announcement.create') return eventThing(words) ?? 'mailbox';
-	return expenseThing(words);
-}
 
 function entryPage(shareCode: string, type: OfflineAction['type']): string {
 	const page = type.startsWith('shopping.')
@@ -82,18 +71,10 @@ export function UnsentList({
 	const nameOf = (entry: OfflineAction) => message(getOfflineActionSummary(entry).detail);
 	const waiting = entries.some((entry) => !needsManualOfflineResolution(entry));
 
-	function dropPhoto(imageUrl: unknown): void {
-		if (typeof imageUrl === 'string' && isPendingImageToken(imageUrl)) {
-			void removePendingImage(imageUrl, memberId).catch(() => undefined);
-		}
-	}
-
 	async function discard(entry: OfflineAction): Promise<void> {
-		if ((await discardQueuedEntry(shareCode, entry.id)) === 'storage_blocked') {
+		if (!(await discardEntry(entry))) {
 			setNote({ id: entry.id, text: { key: 'offline.queue.storageBlocked' } });
-			return;
 		}
-		dropPhoto(entry.payload.imageUrl);
 	}
 
 	async function sendWithoutPhoto(entry: OfflineAction): Promise<void> {
@@ -106,7 +87,7 @@ export function UnsentList({
 			setNote({ id: entry.id, text: { key: 'offline.queue.storageBlocked' } });
 			return;
 		}
-		dropPhoto(entry.payload.imageUrl);
+		dropEntryPhoto(entry);
 		if (online) void send();
 	}
 

@@ -217,6 +217,7 @@ test.describe('chore next assignee', () => {
 	}) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		const title = 'Fenster putzen';
+		const rows = [{ ...chore('removal-pending', viewer.id), title }];
 		let deleteCalls = 0;
 		let releaseFirstDelete: () => void = () => {};
 		const firstDeleteGate = new Promise<void>((resolve) => {
@@ -229,9 +230,11 @@ test.describe('chore next assignee', () => {
 				await firstDeleteGate;
 				return route.fulfill({ status: 500, json: { error: 'server_error' } });
 			}
+			// The plan reloads after a removal and gets the list without the chore.
+			rows.length = 0;
 			return route.fulfill({ json: {} });
 		});
-		await openChores(page, [viewer], [{ ...chore('removal-pending', viewer.id), title }], [], true);
+		await openChores(page, [viewer], rows, [], true);
 
 		const row = page.locator('#chore-removal-pending');
 		const removeForGood = async () => {

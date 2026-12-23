@@ -1,175 +1,18 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ErrorBox } from '@/components/app/ErrorBox';
-import { richArgument } from '@/components/entry/rich-argument';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { EntryField } from '@/components/entry/EntryField';
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
-import { authPageHref } from '@/core/auth/auth-intent';
-import { AUTH_FAILURE_MESSAGES, classifyAuthError } from '@/core/auth/password-errors';
-import { choosePasswordHref } from '@/core/auth/password-pending';
+import { AUTH_FAILURE_MESSAGES } from '@/core/auth/password-errors';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
-import {
-	type AuthFormProps,
-	type BusyAction,
-	isValidEmail,
-	normalizeEmail,
-	useResendCooldown,
-} from './auth-form-shared';
-
-/** Length of the one-time code in the sign-in mail (Supabase project setting). */
-const EMAIL_CODE_LENGTH = 8;
-/** Seconds before the sign-in code can be requested again. */
-const RESEND_COOLDOWN_SECONDS = 30;
-
-type CodeError =
-	| 'name'
-	| 'invalid-email'
-	| 'invalid-code'
-	| 'wrong-code'
-	| 'rate-limit'
-	| 'network'
-	| 'mail'
-	| 'generic'
-	| null;
-
-/**
- * Sign-in with a one-time code mailed to an existing account. With a `signUpName` the code
- * registers a new account instead (an address that already has one is signed in).
- */
-export function useEmailCode({
-	email,
-	setEmail,
-	next,
-	busy,
-	setBusy,
-	onAuthenticated,
-	signUpName,
-}: AuthFormProps & {
-	email: string;
-	setEmail: (value: string) => void;
-	next: string;
-	signUpName?: string;
-}) {
-	const router = useRouter();
-	const [code, setCode] = useState('');
-	const [error, setError] = useState<CodeError>(null);
-	// Counts failed field checks, so a repeated failure with the same error still refocuses the field.
-	const [invalidAttempt, setInvalidAttempt] = useState(0);
-	// The address the code went to; set means the code step is shown.
-	const [sentTo, setSentTo] = useState<string | null>(null);
-	const [cooldown, setCooldown] = useResendCooldown();
-	const [resendNotice, setResendNotice] = useState(false);
-
-	function failureOf(caught: unknown, fallback: 'generic' | 'wrong-code'): CodeError {
-		const failure = classifyAuthError(caught);
-		if (failure === 'rate-limit' || failure === 'network') return failure;
-		// A server fault says nothing about the code, so it must not read as a wrong one.
-		const status =
-			caught !== null && typeof caught === 'object' ? Reflect.get(caught, 'status') : 0;
-		if (typeof status === 'number' && status >= 500) return 'generic';
-		return fallback;
-	}
-
-	async function send(address: string, isResend: boolean): Promise<void> {
-		setBusy('code-request');
-		try {
-			const { requestEmailCode } = await import('@/core/auth/client');
-			await requestEmailCode(address, signUpName?.trim(), isResend);
-			setSentTo(address);
-			setCode('');
-			setCooldown(RESEND_COOLDOWN_SECONDS);
-			setResendNotice(isResend);
-		} catch (caught) {
-			// Anything but rate limit and network means the mail was not sent.
-			const failure = failureOf(caught, 'generic');
-			setError(failure === 'generic' ? 'mail' : failure);
-		} finally {
-			setBusy(null);
-		}
-	}
-
-	async function requestCode(): Promise<void> {
-		if (busy) return;
-		setError(null);
-		if (signUpName !== undefined && signUpName.trim().length === 0) {
-			setError('name');
-			setInvalidAttempt((attempt) => attempt + 1);
-			return;
-		}
-		const address = normalizeEmail(email);
-		if (!isValidEmail(address)) {
-			setError('invalid-email');
-			setInvalidAttempt((attempt) => attempt + 1);
-			return;
-		}
-		await send(address, false);
-	}
-
-	async function resend(): Promise<void> {
-		if (busy || !sentTo || cooldown > 0) return;
-		setError(null);
-		await send(sentTo, true);
-	}
-
-	async function verify(): Promise<void> {
-		if (busy || !sentTo) return;
-		setError(null);
-		setResendNotice(false);
-		const token = code.replace(/\s/g, '');
-		if (!new RegExp(`^\\d{${EMAIL_CODE_LENGTH}}$`).test(token)) {
-			setError('invalid-code');
-			setInvalidAttempt((attempt) => attempt + 1);
-			return;
-		}
-		setBusy('code-verify');
-		try {
-			const { verifyEmailCode } = await import('@/core/auth/client');
-			const result = await verifyEmailCode(sentTo, token, signUpName?.trim());
-			if (result.sessionEstablished) {
-				if (result.passwordPending) router.replace(choosePasswordHref(next));
-				else onAuthenticated();
-				return;
-			}
-			setError('generic');
-		} catch (caught) {
-			setError(failureOf(caught, 'wrong-code'));
-		} finally {
-			setBusy(null);
-		}
-	}
-
-	function changeAddress(): void {
-		setError(null);
-		setResendNotice(false);
-		setSentTo(null);
-		setCode('');
-		setCooldown(0);
-	}
-
-	return {
-		email,
-		setEmail,
-		code,
-		setCode,
-		error,
-		invalidAttempt,
-		sentTo,
-		cooldown,
-		resendNotice,
-		requestCode,
-		resend,
-		verify,
-		changeAddress,
-	};
-}
+import type { BusyAction } from './auth-form-shared';
+import { CodeField } from './CodeField';
+import { type CodeError, EMAIL_CODE_LENGTH, type useEmailCode } from './use-email-code';
 
 const ERROR_MESSAGES: Record<NonNullable<CodeError>, Message> = {
 	name: { key: 'auth.signUp.name' },
@@ -182,43 +25,44 @@ const ERROR_MESSAGES: Record<NonNullable<CodeError>, Message> = {
 	generic: { key: 'auth.failure.signIn' },
 };
 
-function CodeErrorBox({ error }: { error: CodeError }) {
-	const message = useMessage();
-	if (!error) return null;
-	return (
-		<div id="auth-code-error">
-			<ErrorBox>{message(ERROR_MESSAGES[error])}</ErrorBox>
-		</div>
-	);
-}
-
 /** The sign-in form; with `signUp` it is the registration form (name field, other texts). */
 export function EmailCodeForm({
 	auth,
 	busy,
-	intentQuery,
 	signUp,
 }: {
 	auth: ReturnType<typeof useEmailCode>;
 	busy: BusyAction;
-	intentQuery: string;
 	signUp?: { name: string; setName: (value: string) => void };
 }) {
 	const t = useTranslations('auth');
-	const { email, setEmail, code, setCode, error, invalidAttempt, sentTo, cooldown, resendNotice } =
-		auth;
+	const message = useMessage();
+	const {
+		email,
+		setEmail,
+		code,
+		enterCode,
+		error,
+		invalidAttempt,
+		sentTo,
+		cooldown,
+		resendNotice,
+	} = auth;
+	/** The text of the current error if it is one of these. */
+	const errorText = (...errors: CodeError[]) =>
+		error && errors.includes(error) ? message(ERROR_MESSAGES[error]) : null;
+	const formError = errorText('rate-limit', 'network', 'mail', 'generic');
+	const formErrorBox = formError && <ErrorBox id="auth-code-error">{formError}</ErrorBox>;
 	const codeRef = useRef<HTMLInputElement>(null);
 	const emailRef = useRef<HTMLInputElement>(null);
 	const nameRef = useRef<HTMLInputElement>(null);
 	const codeStep = sentTo !== null;
 	const registering = signUp !== undefined;
-	const first = useRef(true);
+	const previousStep = useRef(codeStep);
 	// The form swaps between the two steps, so focus follows the visitor to the field that is needed now.
 	useEffect(() => {
-		if (first.current) {
-			first.current = false;
-			return;
-		}
+		if (previousStep.current === codeStep) return;
+		previousStep.current = codeStep;
 		(codeStep ? codeRef : registering ? nameRef : emailRef).current?.focus();
 	}, [codeStep, registering]);
 	// A failed request keeps the form; send focus back to the field that needs fixing.
@@ -230,8 +74,6 @@ export function EmailCodeForm({
 	}, [error, invalidAttempt]);
 
 	if (!codeStep) {
-		const invalid = error === 'invalid-email';
-		const nameInvalid = error === 'name';
 		return (
 			<form
 				method="post"
@@ -244,50 +86,40 @@ export function EmailCodeForm({
 			>
 				<FieldGroup>
 					{signUp && (
-						<Field data-invalid={nameInvalid}>
-							<FieldLabel htmlFor="signup-name">{t('fields.name')}</FieldLabel>
-							<Input
-								ref={nameRef}
-								id="signup-name"
-								name="name"
-								type="text"
-								value={signUp.name}
-								onChange={(event) => signUp.setName(event.target.value)}
-								readOnly={busy !== null}
-								autoComplete="name"
-								enterKeyHint="next"
-								maxLength={MEMBER_NAME_MAX_LENGTH}
-								required
-								aria-describedby={error ? 'auth-code-error' : undefined}
-								aria-invalid={nameInvalid || undefined}
-								className="text-base"
-							/>
-						</Field>
-					)}
-					<Field data-invalid={invalid}>
-						<FieldLabel htmlFor="auth-code-email">{t('fields.email')}</FieldLabel>
-						<Input
-							ref={emailRef}
-							id="auth-code-email"
-							name="email"
-							type="email"
-							value={email}
-							onChange={(event) => setEmail(event.target.value)}
+						<EntryField
+							ref={nameRef}
+							id="signup-name"
+							label={t('fields.name')}
+							name="name"
+							type="text"
+							value={signUp.name}
+							onChange={(event) => signUp.setName(event.target.value)}
 							readOnly={busy !== null}
-							autoComplete="email"
-							enterKeyHint="go"
-							inputMode="email"
+							autoComplete="name"
+							enterKeyHint="next"
+							maxLength={MEMBER_NAME_MAX_LENGTH}
 							required
-							aria-describedby={error ? 'auth-code-error' : undefined}
-							aria-invalid={invalid || undefined}
-							className="text-base"
+							error={errorText('name')}
 						/>
-						{signUp && (
-							<FieldDescription className="text-xs">{t('signUp.codeHint')}</FieldDescription>
-						)}
-					</Field>
-					<CodeErrorBox error={error} />
-					<Button type="submit" variant="default" disabled={busy !== null}>
+					)}
+					<EntryField
+						ref={emailRef}
+						id="auth-code-email"
+						label={t('fields.email')}
+						hint={signUp && t('signUp.codeHint')}
+						name="email"
+						type="email"
+						value={email}
+						onChange={(event) => setEmail(event.target.value)}
+						readOnly={busy !== null}
+						autoComplete="email"
+						enterKeyHint="go"
+						inputMode="email"
+						required
+						error={errorText('invalid-email')}
+					/>
+					{formErrorBox}
+					<Button type="submit" size="lg" disabled={busy !== null}>
 						{busy === 'code-request' && <Spinner data-icon="inline-start" aria-hidden />}
 						{signUp ? t('signUp.submit') : t('code.send')}
 					</Button>
@@ -296,7 +128,6 @@ export function EmailCodeForm({
 		);
 	}
 
-	const invalid = error === 'invalid-code' || error === 'wrong-code';
 	return (
 		<form
 			method="post"
@@ -308,70 +139,47 @@ export function EmailCodeForm({
 			className="flex flex-col gap-4"
 		>
 			<FieldGroup>
-				<Alert>
-					<AlertDescription className="[overflow-wrap:anywhere]">
-						{signUp
-							? t('signUp.sent', { email: sentTo })
-							: t.rich('code.sent', {
-									email: sentTo,
-									create: richArgument(
-										<Link
-											href={authPageHref('/signup', intentQuery)}
-											className="font-medium underline underline-offset-4"
-										>
-											{t('code.createLink')}
-										</Link>,
-									),
-								})}
-					</AlertDescription>
-				</Alert>
-				<Field data-invalid={invalid}>
-					<FieldLabel htmlFor="auth-code">
-						{t('fields.code', { length: EMAIL_CODE_LENGTH })}
-					</FieldLabel>
-					<Input
-						ref={codeRef}
-						id="auth-code"
-						name="code"
-						type="text"
-						value={code}
-						onChange={(event) => setCode(event.target.value)}
-						readOnly={busy !== null}
-						inputMode="numeric"
-						autoComplete="one-time-code"
-						enterKeyHint="go"
-						maxLength={EMAIL_CODE_LENGTH + 4}
-						required
-						aria-describedby={['auth-code-hint', error ? 'auth-code-error' : undefined]
-							.filter(Boolean)
-							.join(' ')}
-						aria-invalid={invalid || undefined}
-						className="text-base tracking-widest"
-					/>
-					<FieldDescription id="auth-code-hint" className="text-xs">
-						{t('code.hint')}
-					</FieldDescription>
-				</Field>
-				{resendNotice && (
-					<output className="text-sm text-muted-foreground">{t('code.resent')}</output>
-				)}
-				<CodeErrorBox error={error} />
-				<Button type="submit" variant="default" disabled={busy !== null}>
+				<p role="status" className="text-body text-pretty [overflow-wrap:anywhere]">
+					{t(signUp ? 'signUp.sent' : 'code.sent', { email: sentTo })}
+				</p>
+				<CodeField
+					ref={codeRef}
+					id="auth-code"
+					label={t('fields.code', { length: EMAIL_CODE_LENGTH })}
+					hint={t('spamHint')}
+					name="code"
+					value={code}
+					onValueChange={enterCode}
+					readOnly={busy !== null}
+					enterKeyHint="go"
+					required
+					error={errorText('invalid-code', 'wrong-code')}
+				/>
+				{resendNotice && <output className="text-sm">{t('code.resent')}</output>}
+				{formErrorBox}
+				<Button type="submit" size="lg" disabled={busy !== null}>
 					{busy === 'code-verify' && <Spinner data-icon="inline-start" aria-hidden />}
 					{signUp ? t('signUp.confirm') : t('code.submit')}
 				</Button>
-				<Button
-					type="button"
-					variant="outline"
-					onClick={() => void auth.resend()}
-					disabled={busy !== null || cooldown > 0}
-				>
-					{busy === 'code-request' && <Spinner data-icon="inline-start" aria-hidden />}
-					{cooldown > 0 ? t('code.resendIn', { seconds: cooldown }) : t('code.resend')}
-				</Button>
-				<Button type="button" variant="ghost" onClick={auth.changeAddress} disabled={busy !== null}>
-					{t('otherEmail')}
-				</Button>
+				<div className="-mt-2 flex flex-col">
+					<Button
+						type="button"
+						variant="ghost"
+						onClick={() => void auth.resend()}
+						disabled={busy !== null || cooldown > 0}
+					>
+						{busy === 'code-request' && <Spinner data-icon="inline-start" aria-hidden />}
+						{cooldown > 0 ? t('code.resendIn', { seconds: cooldown }) : t('code.resend')}
+					</Button>
+					<Button
+						type="button"
+						variant="ghost"
+						onClick={auth.changeAddress}
+						disabled={busy !== null}
+					>
+						{t('otherEmail')}
+					</Button>
+				</div>
 			</FieldGroup>
 		</form>
 	);

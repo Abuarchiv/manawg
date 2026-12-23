@@ -36,9 +36,15 @@ export function SplashScreen() {
 				transition: `opacity ${SPLASH_FADE_MS}ms ease-out`,
 				opacity: phase === 'fade' ? 0 : 1,
 			}}
-			className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-[#0a0a0a]"
+			className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-(--stage-top)"
 		>
-			<LogoMark size={96} tile={false} grow aria-hidden className="text-white" />
+			<LogoMark
+				size={96}
+				tile={false}
+				grow
+				aria-hidden
+				className="text-on-yellow dark:text-yellow"
+			/>
 		</div>
 	);
 }

@@ -17,6 +17,7 @@ import { getAppUrl } from '@/shared/lib/app-url';
 import { APP_SCHEMA_ID, IS_OFFICIAL_INSTANCE, LANDING_SCHEMA_IDS } from '@/shared/lib/landing-url';
 import { SPLASH_BOOTSTRAP_SCRIPT } from '@/shared/lib/splash';
 import { THEME_BOOTSTRAP_SCRIPT } from '@/shared/lib/theme';
+import { STAGE_COLOR } from '@/shared/lib/theme-color';
 import '@/shared/globals.css';
 
 export const dynamic = 'force-dynamic';
@@ -121,9 +122,9 @@ export const metadata: Metadata = {
 	},
 	appleWebApp: {
 		capable: true,
-		// Opaque bar, not black-translucent: translucent lets light-mode content
-		// show through and washes out the white status-bar icons.
-		statusBarStyle: 'black',
+		// The page starts below the clock. black-translucent would put it underneath, where iOS
+		// lays its own white haze over the stage.
+		statusBarStyle: 'default',
 		title: 'ManaWG',
 	},
 	formatDetection: {
@@ -139,8 +140,11 @@ export const viewport: Viewport = {
 	// keyboard by resizing the whole layout, matching iOS keyboard behavior.
 	// Default 'resizes-visual' would let the keyboard overlay them.
 	interactiveWidget: 'resizes-content',
-	// The app icon and system chrome use the brand's Neutral 950.
-	themeColor: '#0a0a0a',
+	// Every start opens on the stage; ThemeProvider follows the page from there on.
+	themeColor: [
+		{ media: '(prefers-color-scheme: light)', color: STAGE_COLOR.light },
+		{ media: '(prefers-color-scheme: dark)', color: STAGE_COLOR.dark },
+	],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -156,11 +160,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 			lang={htmlLang(locale)}
 			suppressHydrationWarning
 			className={`${mona.variable} ${monaExt.variable}`}
+			// The page scrolls smoothly within itself; this lets a new page start at its top at once.
+			data-scroll-behavior="smooth"
 		>
 			<head>
 				<meta name="apple-mobile-web-app-capable" content="yes" />
 				<meta name="mobile-web-app-capable" content="yes" />
-				<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+				<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 				<meta name="apple-mobile-web-app-title" content="ManaWG" />
 				<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 				{/* Catch the beforeinstallprompt event before React mounts: the browser fires it only once.

@@ -26,20 +26,23 @@ export function useAccountWgs({
 	interactive,
 	step,
 	clearError,
+	expectSession,
 }: {
 	interactive: boolean;
 	step: StartStep;
 	clearError: () => void;
+	/** What the server saw of the session cookie, so the first paint already shows the right page. */
+	expectSession: boolean;
 }) {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const [accountWgs, setAccountWgs] = useState<AccountWg[]>([]);
-	const [authState, setAuthState] = useState<AuthState>('loading');
+	const [authState, setAuthState] = useState<AuthState>(expectSession ? 'loading' : 'signed-out');
 	const [authRetryNonce, setAuthRetryNonce] = useState(0);
 	// A failed-callback notice stays on load; it is dropped only once the visitor signs in here.
 	const [signedInHere, setSignedInHere] = useState(false);
-	// Client-only: a session cookie exists, so the check is for someone already signed in.
-	const [sessionHint, setSessionHint] = useState(false);
+	// A session cookie exists, so the check is for someone already signed in.
+	const [sessionHint, setSessionHint] = useState(expectSession);
 
 	useEffect(() => {
 		if (!interactive) return;

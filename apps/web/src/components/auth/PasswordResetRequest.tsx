@@ -2,90 +2,103 @@
 
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { EntryField } from '@/components/entry/EntryField';
 import { Button } from '@/components/ui/button';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import type { AuthFailure } from '@/core/auth/password-errors';
 import { classifyAuthError } from '@/core/auth/password-errors';
-import { GenericAuthError, isValidEmail, normalizeEmail } from './auth-form-shared';
+import {
+	GenericAuthError,
+	isValidEmail,
+	normalizeEmail,
+	useResendCooldown,
+} from './auth-form-shared';
 
-/** Requests a fresh reset link without leaving the reset page; the answer never reveals an account. */
-export function PasswordResetRequest() {
+const RESEND_COOLDOWN_SECONDS = 60;
+
+/** Mails a link that resets the password; the answer never reveals whether there is an account. */
+export function PasswordResetRequest({
+	email,
+	setEmail,
+	sentTo,
+	onSent,
+}: {
+	email: string;
+	setEmail: (value: string) => void;
+	/** The address the link went to; the page around it says so in its headline. */
+	sentTo: string | null;
+	onSent: (address: string) => void;
+}) {
 	const t = useTranslations('auth');
-	const [email, setEmail] = useState('');
 	const emailRef = useRef<HTMLInputElement>(null);
 	const [busy, setBusy] = useState(false);
-	const [state, setState] = useState<'idle' | 'invalid' | 'sent' | 'failed'>('idle');
-	const [failure, setFailure] = useState<AuthFailure>('other');
+	const [invalid, setInvalid] = useState(false);
+	const [failure, setFailure] = useState<AuthFailure | null>(null);
+	const [cooldown, setCooldown] = useResendCooldown();
 
 	async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
 		event.preventDefault();
-		if (busy) return;
-		const normalizedEmail = normalizeEmail(email);
-		if (!isValidEmail(normalizedEmail)) {
-			setState('invalid');
+		if (busy || cooldown > 0) return;
+		const address = sentTo ?? normalizeEmail(email);
+		if (!isValidEmail(address)) {
+			setInvalid(true);
 			emailRef.current?.focus();
 			return;
 		}
 		setBusy(true);
-		setState('idle');
+		setFailure(null);
 		try {
 			const { requestPasswordReset } = await import('@/core/auth/client');
-			await requestPasswordReset(normalizedEmail);
-			setState('sent');
+			await requestPasswordReset(address);
+			setCooldown(RESEND_COOLDOWN_SECONDS);
+			onSent(address);
 		} catch (error) {
 			setFailure(classifyAuthError(error));
-			setState('failed');
 		} finally {
 			setBusy(false);
 		}
 	}
 
 	return (
-		<form
-			method="post"
-			noValidate
-			onSubmit={(event) => void submit(event)}
-			className="flex flex-col gap-4"
-		>
+		<form method="post" noValidate onSubmit={(event) => void submit(event)}>
 			<FieldGroup>
-				<Field data-invalid={state === 'invalid'}>
-					<FieldLabel htmlFor="reset-request-email">{t('fields.email')}</FieldLabel>
-					<Input
+				{sentTo ? (
+					<div role="status" className="flex flex-col gap-2 text-body text-pretty">
+						<p className="[overflow-wrap:anywhere]">{t('reset.sent', { email: sentTo })}</p>
+						<p className="text-muted-foreground">{t('spamHint')}</p>
+					</div>
+				) : (
+					<EntryField
 						id="reset-request-email"
+						label={t('fields.email')}
 						ref={emailRef}
 						name="email"
 						type="email"
 						value={email}
-						onChange={(event) => setEmail(event.target.value)}
+						onChange={(event) => {
+							setEmail(event.target.value);
+							setInvalid(false);
+						}}
 						readOnly={busy}
 						autoComplete="email"
 						inputMode="email"
 						enterKeyHint="go"
 						required
-						aria-invalid={state === 'invalid' || undefined}
-						aria-describedby={state === 'invalid' ? 'reset-request-error' : undefined}
-						className="text-base"
+						error={invalid ? t('validEmail') : null}
 					/>
-				</Field>
-				{state === 'invalid' && (
-					<p id="reset-request-error" role="alert" className="text-sm text-destructive">
-						{t('validEmail')}
-					</p>
 				)}
-				{state === 'failed' && (
-					<GenericAuthError failure={failure} fallback={{ key: 'auth.failure.mail' }} />
-				)}
-				{state === 'sent' && (
-					<Alert>
-						<AlertDescription>{t('signIn.resetSent')}</AlertDescription>
-					</Alert>
-				)}
-				<Button type="submit" disabled={busy}>
+				{failure && <GenericAuthError failure={failure} fallback={{ key: 'auth.failure.mail' }} />}
+				<Button
+					type="submit"
+					size="lg"
+					variant={sentTo ? 'secondary' : 'default'}
+					disabled={busy || cooldown > 0}
+				>
 					{busy && <Spinner data-icon="inline-start" aria-hidden />}
-					{t('reset.sendLink')}
+					{cooldown > 0
+						? t('resendIn', { seconds: cooldown })
+						: t(sentTo ? 'reset.resend' : 'reset.sendLink')}
 				</Button>
 			</FieldGroup>
 		</form>

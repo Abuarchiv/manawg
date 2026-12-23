@@ -14,27 +14,39 @@ test.describe('live public dashboard entry', () => {
 		await page.goto('/');
 		await expect(page).toHaveURL(new URL('/', process.env.BASE_URL).href);
 		await expect(
-			page.getByRole('heading', { name: 'ManaWG', exact: true, level: 1 }),
+			page.getByRole('heading', { name: 'Putzplan, Einkauf und Geld für eure WG', level: 1 }),
 		).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Konto erstellen', exact: true })).toBeVisible();
+		await expect(
+			page.getByRole('link', { name: 'Konto erstellen', exact: true }).first(),
+		).toBeVisible();
 		await expect(page.getByRole('link', { name: 'WG erstellen', exact: true })).toHaveCount(0);
-		const examples = page.getByRole('region', { name: 'So kann euer Alltag aussehen' });
-		await expect(examples).toBeVisible();
-		await expect(page.locator('[data-liquid-glass]')).toHaveCount(0);
-		for (const label of ['Einkäufe', 'Ausgaben', 'Putzplan', 'Pinnwand']) {
-			await expect(examples.getByRole('article', { name: `${label}, Beispiel-WG` })).toBeVisible();
+		const areas = page.getByRole('region', { name: 'Das ist drin' });
+		await expect(areas).toBeVisible();
+		for (const [label, slug] of [
+			['Putzplan', 'chores'],
+			['Einkauf', 'shopping'],
+			['Ausgaben', 'expenses'],
+			['Pinnwand', 'pinboard'],
+		] as const) {
+			await expect(areas.getByRole('link', { name: new RegExp(`^${label}`) })).toHaveAttribute(
+				'href',
+				`/discover/${slug}`,
+			);
 		}
-		await expect(page.getByText('Weitere Bereiche', { exact: true })).toHaveCount(0);
+		await areas.getByRole('link', { name: /^Einkauf/ }).click();
+		await expect(
+			page.getByRole('heading', { name: 'Einkauf', exact: true, level: 1 }),
+		).toBeVisible();
+		await expect(page.getByRole('article', { name: 'Einkauf, Beispiel-WG' })).toBeVisible();
 		await page
 			.getByRole('navigation', { name: 'Öffentliche Hauptnavigation' })
-			.getByRole('link', { name: 'Finanzen', exact: true })
+			.getByRole('link', { name: 'Geld', exact: true })
 			.click();
 		await expect(
 			page.getByRole('heading', { name: 'Ausgaben', exact: true, level: 1 }),
 		).toBeVisible();
 		await expect(page.getByRole('article', { name: 'Ausgaben, Beispiel-WG' })).toBeVisible();
 		await expect(page.getByText('Pizzaabend', { exact: true })).toBeVisible();
-		await expect(page.locator('[data-liquid-glass]')).toHaveCount(0);
 		await page.reload();
 		await expect(
 			page.getByRole('heading', { name: 'Ausgaben', exact: true, level: 1 }),
@@ -46,14 +58,13 @@ test.describe('live public dashboard entry', () => {
 	}) => {
 		await page.goto('/');
 		// Account first: the guest start page offers registration; sign-in sits in the header.
-		await expect(page.getByRole('link', { name: 'Konto erstellen', exact: true })).toHaveAttribute(
-			'href',
-			'/signup',
-		);
+		await expect(
+			page.getByRole('link', { name: 'Konto erstellen', exact: true }).first(),
+		).toHaveAttribute('href', '/signup');
 		await page.getByRole('link', { name: 'Anmelden', exact: true }).click();
 		await expect(page).toHaveURL(/\/login$/);
 		await expect(page.getByLabel('E-Mail-Adresse')).toBeVisible();
-		await page.getByRole('tab', { name: 'Passwort', exact: true }).click();
+		await page.getByRole('button', { name: 'Mit Passwort anmelden', exact: true }).click();
 		await expect(page.getByRole('textbox', { name: 'Passwort', exact: true })).toBeVisible();
 		await expect(
 			page.getByRole('button', { name: 'Mit Google anmelden', exact: true }),
@@ -81,11 +92,11 @@ test.describe('live public dashboard entry', () => {
 		const token = 'aB3_-xYz09aB3_-xYz09kQ';
 		await page.goto(`/?invite=${token}`);
 		await expect(
-			page.getByRole('link', { name: 'Einladung annehmen', exact: true }),
+			page.getByRole('link', { name: 'Einladung annehmen', exact: true }).first(),
 		).toHaveAttribute('href', `/invite/${token}`);
 		await page
-			.getByRole('navigation', { name: 'Öffentliche Hauptnavigation' })
-			.getByRole('link', { name: 'Haushalt', exact: true })
+			.getByRole('region', { name: 'Das ist drin' })
+			.getByRole('link', { name: /^Putzplan/ })
 			.click();
 		await expect(page).toHaveURL(`/discover/chores?invite=${token}`);
 		await expect(
@@ -109,6 +120,10 @@ test.describe('live public dashboard entry', () => {
 			// biome-ignore lint/suspicious/noDocumentCookie: the page scripts read a plain cookie, so the fixture sets one
 			document.cookie = 'manawg_signed_in=1; path=/';
 		});
+		// The language sync runs at the same time; its answer would clear the mark too early.
+		await page.route('**/api/account', (route) =>
+			route.fulfill({ status: 401, json: { error: 'auth_required' } }),
+		);
 		let attempts = 0;
 		await page.route('**/api/wg/mine', async (route) => {
 			attempts += 1;
@@ -135,16 +150,18 @@ test.describe('live public dashboard entry', () => {
 		});
 		await page.getByRole('button', { name: 'Erneut prüfen', exact: true }).click();
 		await expect.poll(() => attempts).toBeGreaterThan(1);
-		await expect(page.getByRole('article', { name: 'Einkäufe, Beispiel-WG' })).toBeVisible();
+		await expect(
+			page.getByRole('link', { name: 'Konto erstellen', exact: true }).first(),
+		).toBeVisible();
 	});
 
 	test('keeps web navigation opaque in high contrast', async ({ page }) => {
 		await page.emulateMedia({ forcedColors: 'active', contrast: 'more' });
-		await page.goto('/');
+		await page.goto('/discover/chores');
 		const material = page.getByRole('navigation', { name: 'Öffentliche Hauptnavigation' });
 		await expect(material).toBeVisible();
 		const fallback = await material.evaluate((element) => {
-			const layer = element.firstElementChild;
+			const layer = element.querySelector('.glass');
 			if (!(layer instanceof HTMLElement)) return null;
 			const styles = getComputedStyle(layer);
 			return {

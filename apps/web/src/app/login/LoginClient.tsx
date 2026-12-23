@@ -5,34 +5,29 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useAccountNamePrefill } from '@/app/use-account-name-prefill';
 import { ErrorBox } from '@/components/app/ErrorBox';
-import { CredentialsAuth } from '@/components/auth/CredentialsAuth';
-import { useGoogleSignIn } from '@/components/auth/google-sign-in';
-import { SignUpPrompt } from '@/components/auth/SignUpPrompt';
-import { SocialLoginButtons } from '@/components/auth/SocialLoginButtons';
+import type { AuthView } from '@/components/auth/auth-form-shared';
+import { useAuthStage } from '@/components/auth/use-auth-stage';
+import { AccountEnd } from '@/components/entry/AccountEnd';
 import { EntryFrame } from '@/components/entry/EntryFrame';
-import { LegalLinks } from '@/components/entry/LegalLinks';
-import { RetryNotice } from '@/components/entry/RetryNotice';
 import { useConfirmLogoutDiscard } from '@/components/entry/use-confirm-logout-discard';
-import { Button } from '@/components/ui/button';
-import { FieldGroup, FieldSeparator } from '@/components/ui/field';
-import { AccountDeleteSection } from '@/components/wg/settings/AccountDeleteSection';
 import { isAuthPagePath } from '@/core/auth/auth-intent';
 import { safeNextPath, withHash } from '@/core/auth/next-path';
-import { invitePath } from '@/core/utils/invite-token';
+import { extractInviteToken, invitePath } from '@/core/utils/invite-token';
 import { normalizeShareCode } from '@/core/utils/share-code';
 import { useMessage } from '@/shared/i18n/message';
-import { AuthCheckingSkeleton } from './AuthCheckingSkeleton';
+import type { Thing } from '@/shared/things';
 import { ChooseStep } from './ChooseStep';
 import { CreateStep } from './CreateStep';
 import { InviteStep } from './InviteStep';
 import { JoinInviteStep } from './JoinInviteStep';
+import { SignInView } from './SignInView';
 import { StartNotices } from './StartNotices';
 import {
 	CREATED_PARAM,
 	getLoginIntentFromSearch,
 	getWgCodeFromPath,
 	resolveInviteInput,
-	startSocialLogin,
+	type StartStep,
 } from './start-flow';
 import { useAccountWgs } from './use-account-wgs';
 import { useBusyLock } from './use-busy-lock';
@@ -43,9 +38,17 @@ import { useSaveStartDraft, useStartDraft } from './use-start-draft';
 import { useStartError } from './use-start-error';
 import { useStepHistory } from './use-step-history';
 
-export function LoginClient({ appOrigin }: { appOrigin: string }) {
+export function LoginClient({
+	appOrigin,
+	sessionHint,
+}: {
+	appOrigin: string;
+	/** The request came from a browser marked as signed in; everyone else gets the form at once. */
+	sessionHint: boolean;
+}) {
 	const t = useTranslations('entry.start');
 	const te = useTranslations('entry');
+	const ts = useTranslations('entry.share');
 	const render = useMessage();
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -70,8 +73,7 @@ export function LoginClient({ appOrigin }: { appOrigin: string }) {
 	const { error, invalidField, clearError, setFormError, setFieldError } = useStartError();
 	const [accountSwitchError, setAccountSwitchError] = useState<string | null>(null);
 	const [switching, setSwitching] = useState(false);
-	const [credentialsBusy, setCredentialsBusy] = useState(false);
-	const googleSignIn = useGoogleSignIn();
+	const [authView, setAuthView] = useState<AuthView>('form');
 	// Keeps the retry button mounted (and focused) while the check reruns.
 	const [retried, setRetried] = useState(false);
 	const {
@@ -83,7 +85,7 @@ export function LoginClient({ appOrigin }: { appOrigin: string }) {
 		retryAuth,
 		handleAuthenticated,
 		signedInHere,
-	} = useAccountWgs({ interactive, step, clearError });
+	} = useAccountWgs({ interactive, step, clearError, expectSession: sessionHint });
 	const nameSettled = useAccountNamePrefill(authState === 'authenticated', setCreatorName);
 	// The account name can arrive after an early submit; the "name missing" error must not outlive it.
 	useEffect(() => {
@@ -208,18 +210,24 @@ export function LoginClient({ appOrigin }: { appOrigin: string }) {
 		previousStepRef.current = step;
 	}, [step]);
 
-	const title =
-		authState !== 'authenticated'
-			? checkingSession
-				? t('titleChoose')
-				: t('titleSignIn')
-			: step === 'choose'
-				? t('titleChoose')
-				: step === 'create'
-					? t('titleCreate')
-					: step === 'join'
-						? t('titleJoin')
-						: t('titleCreated');
+	const invited =
+		getLoginIntentFromSearch(searchParams.toString()).inviteToken ||
+		extractInviteToken(safeNextPath(searchParams.get('next')));
+	const signedOut = authState !== 'authenticated' && !checkingSession;
+	const authStage = useAuthStage({
+		view: authView,
+		inviteToken: signedOut ? invited : '',
+		title: t('titleSignIn'),
+		photo: 'keys',
+		description: step === 'create' ? t('signInCreate') : invited ? t('signInInvite') : undefined,
+	});
+	const stepTitle = {
+		choose: accountWgs.length > 1 ? te('membership.title') : t('titleChoose'),
+		create: t('titleCreate'),
+		join: t('titleJoin'),
+		invite: t('titleCreated'),
+	}[step];
+	const title = signedOut ? authStage.title : checkingSession ? t('titleChoose') : stepTitle;
 	// The steps share one URL, so the server title cannot follow them.
 	const stepAnnouncement = useDocumentTitle(`${title} — ManaWG`);
 	useClearCallbackError(signedInHere);
@@ -230,84 +238,59 @@ export function LoginClient({ appOrigin }: { appOrigin: string }) {
 		return code && !accountWgs.some((accountWg) => accountWg.code === code) ? code : null;
 	})();
 
+	const announcement = (
+		<p role="status" className="sr-only">
+			{stepAnnouncement}
+		</p>
+	);
+
 	if (authState !== 'authenticated') {
 		return (
-			<EntryFrame
-				title={title}
-				headingId="auth-heading"
-				description={
-					checkingSession
-						? undefined
-						: step === 'create'
-							? t('signInCreate')
-							: getLoginIntentFromSearch(searchParams.toString()).inviteToken
-								? t('signInInvite')
-								: undefined
-				}
+			<SignInView
+				stage={authStage}
+				authState={authState}
+				checkingSession={checkingSession}
+				retried={retried}
+				onRetry={() => {
+					setRetried(true);
+					retryAuth();
+				}}
+				nextPath={loginNextPath()}
 				backHref={explorationHref()}
+				onAuthenticated={handleAuthenticated}
+				onViewChange={setAuthView}
 			>
-				<p role="status" className="sr-only">
-					{stepAnnouncement}
-				</p>
+				{announcement}
 				{accountSwitchError && <ErrorBox>{accountSwitchError}</ErrorBox>}
 				<StartNotices search={searchParams.toString()} signedIn={false} />
-				{(authState === 'error' || (retried && authState === 'loading')) && (
-					<RetryNotice
-						message={t('authCheckFailed')}
-						loading={retried}
-						onRetry={() => {
-							setRetried(true);
-							retryAuth();
-						}}
-					/>
-				)}
-				{authState === 'loading' ? (
-					<AuthCheckingSkeleton checkingSession={checkingSession} />
-				) : (
-					<FieldGroup>
-						{googleSignIn && (
-							<>
-								<SocialLoginButtons
-									next={loginNextPath()}
-									onOAuthStart={startSocialLogin}
-									disabled={credentialsBusy}
-								/>
-								<FieldSeparator>{t('or')}</FieldSeparator>
-							</>
-						)}
-						<CredentialsAuth
-							next={loginNextPath()}
-							onAuthenticated={handleAuthenticated}
-							onBusyChange={setCredentialsBusy}
-						/>
-						<SignUpPrompt intentQuery={loginNextPath().split('?')[1] ?? ''} />
-					</FieldGroup>
-				)}
-				{!checkingSession && <LegalLinks consent />}
-			</EntryFrame>
+			</SignInView>
 		);
 	}
 
+	const hasFlats = accountWgs.length > 0;
+	const view = {
+		choose: {
+			photo: hasFlats ? 'plates' : 'sofa',
+			text: hasFlats ? undefined : t('descChooseNone'),
+		},
+		create: { photo: 'box', text: t('descCreate') },
+		join: { photo: 'suitcase', text: undefined },
+		invite: { photo: 'disco', text: ts('why') },
+	} as const satisfies Record<StartStep, { photo: Thing; text: string | undefined }>;
 	return (
 		<EntryFrame
 			headingId="start-heading"
-			title={title}
-			description={
-				step === 'invite'
-					? t('descCreated')
-					: step === 'create'
-						? t('descCreate')
-						: step === 'join'
-							? t('descJoin')
-							: accountWgs.length > 0
-								? t('descChooseSome')
-								: t('descChooseNone')
-			}
+			// The new flat greets with its name.
+			title={step === 'invite' ? (createdWg?.name ?? title) : title}
+			lead={step === 'invite' && <p className="text-lg font-semibold">{title}</p>}
+			description={view[step].text}
+			photo={view[step].photo}
+			tall={step === 'choose' && !hasFlats}
 			backHref={explorationHref()}
+			onBack={step === 'create' || step === 'join' ? () => goBack('choose') : undefined}
+			backDisabled={busy}
 		>
-			<p role="status" className="sr-only">
-				{stepAnnouncement}
-			</p>
+			{announcement}
 			<StartNotices search={searchParams.toString()} signedIn />
 			{accountSwitchError && <ErrorBox>{accountSwitchError}</ErrorBox>}
 			{deniedWgCode && step === 'choose' && (
@@ -338,7 +321,6 @@ export function LoginClient({ appOrigin }: { appOrigin: string }) {
 					clearError={clearError}
 					busy={busy}
 					onSubmit={() => void createWg()}
-					onBack={() => goBack('choose')}
 				/>
 			)}
 			{step === 'invite' && createdWg && (
@@ -358,22 +340,17 @@ export function LoginClient({ appOrigin }: { appOrigin: string }) {
 					invalidField={invalidField}
 					clearError={clearError}
 					onSubmit={openInvite}
-					onBack={() => goBack('choose')}
 				/>
 			)}
-			{step !== 'invite' && (
-				<Button
-					type="button"
-					variant="link"
-					onClick={() => void switchAccount()}
+			{(step === 'choose' || step === 'create') && (
+				<AccountEnd
+					switching={switching}
 					disabled={busy}
-					className="w-fit px-0 text-left text-muted-foreground underline underline-offset-4"
-				>
-					{switching ? t('wait') : te('signOut.switch')}
-				</Button>
+					onSwitch={() => void switchAccount()}
+					// Without a WG there are no WG settings, so deletion is offered here (GDPR Art. 17).
+					deletable={step === 'choose' && !hasFlats}
+				/>
 			)}
-			{/* Without a WG there are no WG settings, so deletion is offered here (GDPR Art. 17). */}
-			{step === 'choose' && accountWgs.length === 0 && <AccountDeleteSection />}
 			{logoutDiscardDialog}
 		</EntryFrame>
 	);

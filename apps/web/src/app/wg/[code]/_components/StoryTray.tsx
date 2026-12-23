@@ -2,7 +2,6 @@
 
 import { Plus } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { usePreload } from '@/shared/lib/use-preload';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -12,6 +11,7 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import type { DashboardData } from '@/composition/dashboard-data';
 import { buildStories, type MemberStories } from '@/composition/stories';
 import { cn } from '@/shared/lib/cn';
+import { usePreload } from '@/shared/lib/use-preload';
 import type { Replies } from '../_hooks/use-replies';
 import { useSeenStories } from '../_hooks/use-seen-stories';
 import type { OpenStory } from './StoryViewer';
