@@ -16,8 +16,8 @@ import { cn } from '@/shared/lib/cn';
 const TITLE = 'app-header-title min-w-0 flex-1 truncate font-bold';
 
 /** Large, but on a narrow phone or with zoomed text only as large as the room beside the buttons. */
-const fittingSize = (letters: number, hasBack: boolean) =>
-	`min(1.75rem, calc((min(100vw, var(--app-frame-width)) - ${hasBack ? 196 : 142}px) / ${Math.max(letters, 1) * 0.6}))`;
+const fittingSize = (letters: number, taken: number) =>
+	`min(1.75rem, calc((min(100vw, var(--app-frame-width)) - ${taken}px) / ${Math.max(letters, 1) * 0.6}))`;
 
 /**
  * One header for all WG pages: the large title on the left, chat and settings as floating glass
@@ -72,22 +72,29 @@ export function WgAppHeader() {
 				<p
 					aria-hidden
 					className={cn(TITLE, 'text-2xl leading-tight')}
-					style={{ fontSize: fittingSize(titleText.length, Boolean(detail)) }}
+					style={{
+						fontSize: fittingSize(titleText.length, slug === 'settings' ? 86 : detail ? 196 : 142),
+					}}
 				>
 					{titleText}
 				</p>
 			)}
-			<ChatTopBarLink
-				href={`${baseHref}/chat`}
-				className="glass relative flex size-[44px] shrink-0 items-center justify-center rounded-full"
-			/>
-			<Link
-				href={`${baseHref}/settings`}
-				aria-label={t('settingsLabel')}
-				className="glass flex size-[44px] shrink-0 items-center justify-center rounded-full"
-			>
-				<MemberAvatar name={identity.name} size={36} />
-			</Link>
+			{/* The settings are the person's own page: no link to itself, and the title needs the room. */}
+			{slug !== 'settings' && (
+				<>
+					<ChatTopBarLink
+						href={`${baseHref}/chat`}
+						className="glass relative flex size-[44px] shrink-0 items-center justify-center rounded-full"
+					/>
+					<Link
+						href={`${baseHref}/settings`}
+						aria-label={t('settingsLabel')}
+						className="glass flex size-[44px] shrink-0 items-center justify-center rounded-full"
+					>
+						<MemberAvatar name={identity.name} size={36} />
+					</Link>
+				</>
+			)}
 		</header>
 	);
 }
