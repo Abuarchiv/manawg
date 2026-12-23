@@ -173,6 +173,10 @@ test.describe('entry accessibility', () => {
 			await page.goto('/');
 			const tote = page.locator('.stage [data-flies="tote"]');
 			await expect.poll(async () => (await tote.boundingBox())?.height).toBeGreaterThan(200);
+			// Large phones: the coloured stage reaches both edges.
+			await page.setViewportSize({ width: 440, height: 900 });
+			const stage = page.locator('.stage').first();
+			await expect.poll(async () => (await stage.boundingBox())?.width).toBe(440);
 		});
 
 		test('public start page links the legal pages without an account', async ({ page }) => {

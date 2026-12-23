@@ -842,8 +842,9 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	:root {
 		color-scheme: light;
 		/* Phone-only app: every screen size renders the same phone column.
-		   Wider viewports only add backdrop around it, never a desktop layout. */
-		--app-frame-width: 25.125rem;
+		   Phones of any width fill it edge to edge; wider windows only add backdrop around it,
+		   never a desktop layout. */
+		--app-frame-width: 100vw;
 		--app-nav-width: var(--app-frame-width);
 		--app-nav-height: 5.5rem;
 		/* Until WgAppHeader has measured itself. */
@@ -1018,6 +1019,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 
 	@media (min-width: 30rem) {
 		:root {
+			--app-frame-width: 25.125rem;
 			--app-backdrop: #ebeae6;
 		}
 		.dark {
