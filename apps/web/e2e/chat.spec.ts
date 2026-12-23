@@ -547,8 +547,10 @@ test.describe('chat scroll position', () => {
 		});
 		const viewport = page.locator('[data-slot="message-scroller-viewport"]');
 		const button = page.getByRole('button', { name: 'Zum Ende scrollen' });
-		// The scroller can still be settling at the end after the first render and swallow a single jump, so retry until the button is active.
+		// The scroller can still be settling at the end after the first render and swallow a single jump,
+		// so retry until the button is active. Without a gesture it would still follow the end.
 		await expect(async () => {
+			await viewport.dispatchEvent('wheel');
 			await viewport.evaluate((el) => {
 				el.scrollTop = 0;
 			});
