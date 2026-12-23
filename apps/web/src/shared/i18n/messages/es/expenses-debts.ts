@@ -71,7 +71,7 @@ export default {
 		owesYou: '{names} te {count, plural, one {debe} other {deben}}',
 		youOweTotal: 'Debes en total',
 		owedToYouTotal: 'Te deben en total',
-		settled: 'Cuentas saldadas',
+		settled: 'Todo saldado',
 		settledDetail: 'No hay nada pendiente entre tú y los demás.',
 	},
 	open: {
@@ -80,7 +80,6 @@ export default {
 		from: 'De {name}',
 	},
 	balances: {
-		short: 'Saldos',
 		title: 'Saldos del piso',
 		listLabel: 'Saldo por miembro',
 		you: 'Tú',
@@ -95,9 +94,6 @@ export default {
 		buttonAria: 'Saldar: {debtor} a {creditor}, {amount}',
 		checking: 'Comprobando…',
 		checkFailed: 'No se ha podido comprobar el pago. Inténtalo de nuevo en un momento.',
-		keyUnavailable: 'No se ha podido guardar el saldo de forma fiable. Inténtalo de nuevo.',
-		cashKeyUnavailable:
-			'No se ha podido guardar el pago en efectivo de forma fiable. Inténtalo de nuevo.',
 		noDirectSplits:
 			'Este importe no pertenece a ningún gasto concreto. Regístralo como pago en efectivo.',
 		recorded: '{amount} {fromSelf, select, yes {a {to}} other {de {from}}} registrados.',
@@ -110,19 +106,23 @@ export default {
 	},
 	review: {
 		title: 'Registrar pago',
-		fromTo: '{fromSelf, select, yes {Tú} other {{from}}} a {toSelf, select, yes {ti} other {{to}}}',
-		totalOpen: 'Pendiente en total',
-		rest: 'De {total} quedan {rest} pendientes.',
-		restNone: 'Después no queda nada pendiente.',
+		// Read as one sentence, each half next to the face it names.
+		payer: '{fromSelf, select, yes {Tú} other {{from}}} a',
+		payee: '{toSelf, select, yes {ti} other {{to}}}',
+		// Who the debt is with, seen by the reader; the three lines below end with it.
+		where:
+			'{fromSelf, select, yes {con {to}} other {{toSelf, select, yes {con {from}} other {entre {from} y {to}}}}}',
+		open: 'Pendiente {where}',
+		rest: '{paid, select, yes {Ahora} other {Después}} quedan {rest} pendientes {where}',
+		restNone: '{paid, select, yes {Ahora} other {Después}} no queda nada pendiente {where}',
 		recorded: 'Registrado',
-		dragHint: 'Pasa {amount} a {toSelf, select, yes {ti} other {{to}}}',
 		howMuch: '{fromSelf, select, yes {¿Cuánto has pagado?} other {¿Cuánto ha pagado {from}?}}',
 		part: 'Una parte',
-		partDetail: 'Por gastos concretos',
-		all: 'Importe completo',
-		allDetail: 'Como pago en efectivo',
+		partDetail: 'Gastos concretos',
+		all: 'Todo',
+		allDetail: 'En efectivo',
 		shares: '{count, plural, one {# gasto} other {# gastos}}',
-		sharesInPart: '{count, plural, one {# gasto} other {# gastos}} en esa parte',
+		sharesOfPart: '{count, plural, one {# gasto} other {# gastos}} en el importe parcial',
 		sharesToggle:
 			'{open, select, yes {Ocultar} other {Ver}} {count, plural, one {# gasto} other {# gastos}}',
 		show: 'Ver',
@@ -131,17 +131,16 @@ export default {
 		expense: 'Gasto',
 		offset: 'Se descuenta',
 		currentShare: 'Aún pendiente',
-		noShares:
-			'Este importe no pertenece a ningún gasto concreto. Regístralo como pago en efectivo.',
-		note: 'Registra solo lo que ya está pagado. ManaWG no transfiere dinero.',
-		saving: 'Guardando…',
+		noShares: 'Este importe no pertenece a ningún gasto concreto.',
+		note: 'Registra solo lo que ya está pagado.\nManaWG no transfiere dinero.',
 		recordPaid: 'Marcar {amount} como pagado',
 		recordCash: 'Registrar {amount} en efectivo',
+		letGo: 'Suelta para registrar',
 	},
 	cash: {
 		listTitle: 'Pagos en efectivo',
 		title: 'Pago en efectivo',
-		paidAt: 'Pagado el',
+		paidAt: 'Pagado',
 		line: '{fromSelf, select, yes {Tú} other {{from}}} a {toSelf, select, yes {ti} other {{to}}}',
 		void: 'Anular',
 		voidAria: 'Anular: {amount} de {from} a {to}',
@@ -153,8 +152,7 @@ export default {
 	},
 	errors: {
 		sentence: '{subject}.',
-		settleSubject: 'No se ha podido guardar el saldo',
-		cashSubject: 'No se ha podido guardar el pago en efectivo',
+		settleSubject: 'No se ha podido registrar el pago',
 		voidSubject: 'No se ha podido anular el pago en efectivo',
 		settlementChanged:
 			'Los importes pendientes han cambiado. Vuelve a comprobar el pago antes de registrarlo.',

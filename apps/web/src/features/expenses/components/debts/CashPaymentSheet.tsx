@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useDayText } from '@/core/hooks/use-day-text';
 import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatEuroCents } from '@/core/utils/money';
@@ -43,6 +44,7 @@ export function CashPaymentSheet({
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts.cash');
 	const message = useMessage();
+	const dayText = useDayText();
 	const popupRef = useRef<HTMLDivElement>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [voiding, setVoiding] = useState(false);
@@ -114,8 +116,11 @@ export function CashPaymentSheet({
 						</div>
 						{payment.completedAt && (
 							<DetailRow icon={CalendarDays} label={t('paidAt')}>
-								<time dateTime={payment.completedAt}>
-									{formatTimeFull(payment.completedAt, locale)}
+								<time
+									dateTime={payment.completedAt}
+									title={formatTimeFull(payment.completedAt, locale)}
+								>
+									{dayText(new Date(payment.completedAt), 'short')}
 								</time>
 							</DetailRow>
 						)}

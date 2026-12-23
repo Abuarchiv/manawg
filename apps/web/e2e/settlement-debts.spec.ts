@@ -364,7 +364,10 @@ test.describe('debt settle error notice', () => {
 		await dismissOnboarding(page);
 		const settle = page.getByRole('button', { name: /^Ausgleichen: Mina an .+, 10,00\s€$/ });
 		await expect(settle).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Salden' })).toHaveCount(0);
+		await page.getByRole('button', { name: 'Mehr zu Ausgaben' }).click();
+		await expect(page.getByRole('menuitem', { name: 'Abrechnung' })).toBeVisible();
+		await expect(page.getByRole('menuitem', { name: 'Salden der WG' })).toHaveCount(0);
+		await page.keyboard.press('Escape');
 
 		// The sheet opens at once; its confirm button stays disabled until the preview arrived.
 		await settle.click();
@@ -392,21 +395,21 @@ test.describe('debt settle error notice', () => {
 		await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
 		await expect(dialog).not.toBeVisible();
 
-		// A larger net balance adds a choice and starts with the full amount. The button and the slider record the
-		// amount that is shown, and the line below it names what stays open.
+		// A larger net balance adds a choice and starts with the full amount. The button records the amount
+		// that is shown, the line below it names what is open afterwards, and the expenses belong to the part.
 		netCents = 1500;
 		await settle.click();
 		await expect(dialog.getByRole('button', { name: /^15,00\s€ bar eintragen$/ })).toBeVisible();
 		await expect(dialog.getByRole('radio', { name: /Ganzer Betrag.*15,00\s€/ })).toBeChecked();
-		await expect(dialog.getByText('Danach ist nichts mehr offen.')).toBeVisible();
-		await expect(dialog.getByText(/^15,00\s€ zu\sdir schieben$/)).toBeVisible();
+		await expect(dialog.getByText('Danach ist bei Mina nichts mehr offen')).toBeVisible();
+		await expect(dialog.getByText('1 Ausgabe im Teilbetrag')).toBeVisible();
 		await dialog.getByRole('radio', { name: /Teilbetrag.*10,00\s€/ }).check({ force: true });
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();
 		await expect(dialog.getByRole('button', { name: /bar eintragen/ })).toHaveCount(0);
-		await expect(dialog.getByText(/^Von 15,00\s€ bleiben 5,00\s€ offen\.$/)).toBeVisible();
-		await expect(dialog.getByText(/^10,00\s€ zu\sdir schieben$/)).toBeVisible();
+		await expect(dialog.getByText(/^Danach sind bei Mina noch 5,00\s€ offen$/)).toBeVisible();
+		await expect(dialog.getByRole('button', { name: '1 Ausgabe anzeigen' })).toBeVisible();
 	});
 
 	test('closing the payment sheet clears a failed settle attempt error', async ({ page }) => {
@@ -470,13 +473,13 @@ test.describe('debt settle error notice', () => {
 
 		await dialog.getByRole('button', { name: /als bezahlt eintragen/i }).click();
 		await expect(
-			dialog.getByText('Ausgleich konnte nicht gespeichert werden', { exact: false }),
+			dialog.getByText('Zahlung konnte nicht eingetragen werden', { exact: false }),
 		).toBeVisible();
 
 		await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
 		await expect(dialog).not.toBeVisible();
 		await expect(
-			page.getByText('Ausgleich konnte nicht gespeichert werden', { exact: false }),
+			page.getByText('Zahlung konnte nicht eingetragen werden', { exact: false }),
 		).toHaveCount(0);
 	});
 });

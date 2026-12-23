@@ -17,14 +17,15 @@ import type { SettlementPreview } from './use-debt-settlement';
 /** The expenses a payment covers, folded away until someone wants to check them. */
 export function SettlementShares({
 	splits,
-	title,
+	ofPart,
 	currency,
 	expenses,
 	shareCode,
 	onLeave,
 }: {
 	splits: SettlementPreview['splits'];
-	title: string;
+	/** The whole amount can be paid as well, and that one is more than these expenses. */
+	ofPart: boolean;
 	currency: string | undefined;
 	expenses: readonly Expense[];
 	shareCode: string;
@@ -36,8 +37,10 @@ export function SettlementShares({
 	const [open, setOpen] = useState(false);
 	return (
 		<Collapsible open={open} onOpenChange={setOpen}>
-			<div className="flex min-h-13 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-				<span className="min-w-[min(100%,7rem)] flex-1 text-body text-balance">{title}</span>
+			<div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+				<span className="min-w-[min(100%,7rem)] flex-1 text-body text-balance">
+					{t(ofPart ? 'sharesOfPart' : 'shares', { count: splits.length })}
+				</span>
 				<CollapsibleTrigger
 					render={<Button variant="secondary" />}
 					aria-label={t('sharesToggle', { count: splits.length, open: open ? 'yes' : 'no' })}

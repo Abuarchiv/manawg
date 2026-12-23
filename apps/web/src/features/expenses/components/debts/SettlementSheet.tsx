@@ -3,10 +3,10 @@
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Collapsible, CollapsiblePanel } from '@/components/animate-ui/primitives/base/collapsible';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
-import { Spinner } from '@/components/ui/spinner';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { formatEuroCents } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
@@ -15,14 +15,19 @@ import { cn } from '@/shared/lib/cn';
 import { CATEGORY_GROUNDS } from '../ledger/expense-picture';
 import { RollingAmount } from '../ledger/RollingAmount';
 import { TORN } from './MoneyStage';
-import { PayTrack } from './PayTrack';
+import { PayButton, type PayState } from './PayButton';
 import { RemindButton } from './RemindButton';
 import { SettlementShares } from './SettlementShares';
 import { useDebtSettlement } from './use-debt-settlement';
 
+/** What the answer of the server adds unfolds; a choice afterwards leaves every row in its place. */
+const UNFOLD = { duration: 0.25, ease: 'easeOut' } as const;
+/** The unfolding panel clips its edges; focus rings need room inside it. */
+const RING_ROOM = '-m-2 p-2';
+
 /**
- * Records a payment that already happened. The large number is the payment: the slider and the
- * button both record exactly that amount.
+ * Records a payment that already happened. The large number is the payment, and only the button at
+ * the end records it.
  */
 export function SettlementSheet({
 	debt,
@@ -40,16 +45,16 @@ export function SettlementSheet({
 	currentMemberId: string;
 	canRemind: boolean;
 	finalFocus: () => HTMLElement | true;
-	onSettled: (message?: string) => void;
+	onSettled: () => void;
 	/** Fires after the exit animation; the sheet can unmount. */
 	onExited: () => void;
 }) {
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts.review');
 	const tSettle = useTranslations('expenses-debts.settle');
+	const tForm = useTranslations('common.form');
 	const settlement = useDebtSettlement({ debt, shareCode, currentMemberId, onSettled });
-	const { reviewOpen, close, settling, preview, paidCents, error, review, settle, settleCash } =
-		settlement;
+	const { preview, paidCents, error, close, review } = settlement;
 	const [wantsAll, setWantsAll] = useState(true);
 	const popupRef = useRef<HTMLDivElement>(null);
 	const reviewRef = useRef(review);
@@ -62,40 +67,48 @@ export function SettlementSheet({
 	// Expenses cover only a part of some debts; the whole of it can then only be a cash payment.
 	const inCash = partCents === 0 || (hasChoice && wantsAll);
 	const cents = paidCents ?? (inCash ? allCents : partCents);
-	const done = paidCents !== null;
-	const busy = settling || done;
-	const iPay = debt.fromId === currentMemberId;
-	const iGet = debt.toId === currentMemberId;
-	const record = () => void (inCash ? settleCash() : settle());
-
-	let status: string;
-	if (done) status = t('recorded');
-	else if (!preview) status = t('totalOpen');
-	else if (allCents > cents)
-		status = t('rest', { total: money(allCents), rest: money(allCents - cents) });
-	else status = t('restNone');
+	const rest = allCents - cents;
+	const people = {
+		fromSelf: debt.fromId === currentMemberId ? 'yes' : 'no',
+		from: debt.fromName,
+		toSelf: debt.toId === currentMemberId ? 'yes' : 'no',
+		to: debt.toName,
+	};
+	const status = { where: t('where', people), paid: paidCents === null ? 'no' : 'yes' };
+	let state: PayState = 'ready';
+	if (paidCents !== null) state = 'done';
+	else if (settlement.settling) state = 'saving';
+	else if (settlement.checking) state = 'checking';
 
 	return (
 		<Drawer
-			open={reviewOpen}
+			open={settlement.reviewOpen}
 			onOpenChange={(open) => !open && close()}
-			onOpenChangeComplete={(open) => !open && onExited()}
+			onOpenChangeComplete={(open) => {
+				if (open) return;
+				settlement.sayFarewell();
+				onExited();
+			}}
 		>
 			<DrawerContent
 				ref={popupRef}
 				initialFocus={popupRef}
 				finalFocus={finalFocus}
-				aria-busy={!preview}
+				aria-busy={settlement.checking}
 				className={cn(
 					'bg-[radial-gradient(20rem_13rem_at_78%_11rem,rgb(255_255_255/0.6),transparent)] dark:bg-none',
 					CATEGORY_GROUNDS.other,
 				)}
 			>
-				<div className="[--secondary:rgb(255_255_255/0.6)] dark:[--secondary:rgb(255_255_255/0.14)]">
+				{/* A payment on its way cannot be called back, so the sheet stays until the answer is there. */}
+				<div
+					inert={settlement.settling}
+					className="[--secondary:rgb(255_255_255/0.6)] dark:[--secondary:rgb(255_255_255/0.14)] [&_button]:transition-opacity inert:[&_button]:opacity-40"
+				>
 					<SheetBar
 						title={t('title')}
 						action={
-							iGet && canRemind ? (
+							canRemind ? (
 								<RemindButton
 									iconOnly
 									shareCode={shareCode}
@@ -110,94 +123,104 @@ export function SettlementSheet({
 					/>
 				</div>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-					<div className="flex flex-col items-center gap-0.5 px-5 pt-1 pb-8 text-center">
+					<div className="flex flex-col items-center gap-0.5 px-5 pt-1 pb-7 text-center">
 						<p className="text-lg font-semibold [overflow-wrap:anywhere]">
-							{t('fromTo', {
-								fromSelf: iPay ? 'yes' : 'no',
-								from: debt.fromName,
-								toSelf: iGet ? 'yes' : 'no',
-								to: debt.toName,
-							})}
+							<span className="sr-only">{`${t('payer', people)} ${t('payee', people)}`}</span>
+							<span
+								aria-hidden
+								className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
+							>
+								<span className="flex items-center gap-2">
+									<MemberAvatar name={debt.fromName} size={40} />
+									{t('payer', people)}
+								</span>
+								<span className="flex items-center gap-2">
+									<MemberAvatar name={debt.toName} size={40} />
+									{t('payee', people)}
+								</span>
+							</span>
 						</p>
 						<RollingAmount
 							cents={cents}
 							currency={debt.currency}
 							rem={4.5}
-							className="justify-center"
+							// As tall for a long amount as for a short one, so that a choice moves nothing below.
+							className="min-h-[min(5rem,24vw)] content-center justify-center"
 						/>
-						<p aria-live="polite" className="text-body font-medium text-balance">
-							{status}
+						<p
+							aria-live="polite"
+							className="text-body font-medium text-balance [overflow-wrap:anywhere] max-[350px]:min-h-[2lh]"
+						>
+							{!preview
+								? t('open', status)
+								: rest > 0
+									? t('rest', { ...status, rest: money(rest) })
+									: t('restNone', status)}
 						</p>
-						<div className="mt-4 w-full">
-							<PayTrack
-								from={debt.fromName}
-								to={debt.toName}
-								hint={t('dragHint', {
-									amount: money(cents),
-									toSelf: iGet ? 'yes' : 'no',
-									to: debt.toName,
-								})}
-								disabled={!preview || busy}
-								saving={settling}
-								done={done}
-								onArrive={record}
-							/>
-						</div>
 					</div>
 					{/* The shadow keeps the ground white when the scroll area bounces at its end. */}
 					<div
 						className={cn(
-							'relative flex flex-1 flex-col gap-3 bg-popover px-5 pt-4 pb-3 shadow-[0_12rem_0_var(--popover)]',
+							'relative flex flex-1 flex-col gap-3 bg-popover px-5 pt-4 pb-4 shadow-[0_12rem_0_var(--popover)]',
 							TORN,
 						)}
 					>
-						{hasChoice && (
-							<AmountChoice
-								legend={t('howMuch', { fromSelf: iPay ? 'yes' : 'no', from: debt.fromName })}
-								options={[
-									{ label: t('all'), detail: t('allDetail'), amount: money(allCents) },
-									{ label: t('part'), detail: t('partDetail'), amount: money(partCents) },
-								]}
-								chosen={wantsAll ? 0 : 1}
-								onChoose={(index) => setWantsAll(index === 0)}
-								disabled={busy}
-							/>
-						)}
-						{preview && preview.splits.length > 0 && (
-							<SettlementShares
-								splits={preview.splits}
-								title={t(hasChoice ? 'sharesInPart' : 'shares', { count: preview.splits.length })}
-								currency={debt.currency}
-								expenses={expenses}
-								shareCode={shareCode}
-								onLeave={close}
-							/>
-						)}
-						{preview && preview.splits.length === 0 && (
-							<p className="text-body text-pretty">{t('noShares')}</p>
-						)}
-						{error && (
-							<Alert variant="destructive">
-								<AlertDescription>{error}</AlertDescription>
-							</Alert>
-						)}
-						<p className="text-sm text-pretty text-muted-foreground">{t('note')}</p>
+						<Collapsible open={preview !== null} className="empty:hidden">
+							<CollapsiblePanel
+								transition={UNFOLD}
+								className={cn('flex flex-col gap-3', RING_ROOM)}
+							>
+								{hasChoice && (
+									<AmountChoice
+										legend={t('howMuch', people)}
+										options={[
+											{ label: t('all'), detail: t('allDetail'), amount: money(allCents) },
+											{ label: t('part'), detail: t('partDetail'), amount: money(partCents) },
+										]}
+										chosen={wantsAll ? 0 : 1}
+										onChoose={(index) => {
+											setWantsAll(index === 0);
+											settlement.forgetFailure();
+										}}
+										disabled={state !== 'ready'}
+									/>
+								)}
+								{preview && partCents > 0 ? (
+									<SettlementShares
+										splits={preview.splits}
+										ofPart={hasChoice}
+										currency={debt.currency}
+										expenses={expenses}
+										shareCode={shareCode}
+										onLeave={close}
+									/>
+								) : (
+									<p className="text-body text-pretty">{t('noShares')}</p>
+								)}
+							</CollapsiblePanel>
+						</Collapsible>
+						<p className="text-sm text-pretty whitespace-pre-line text-muted-foreground">
+							{t('note')}
+						</p>
 					</div>
 				</div>
-				<div className="relative flex shrink-0 flex-col bg-popover px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-					<Button
-						size="lg"
-						className="max-[350px]:px-3"
-						disabled={!preview || busy}
-						onClick={record}
+				{/* What scrolls fades out above the button. */}
+				<div className="relative flex shrink-0 flex-col gap-3 bg-popover px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-popover">
+					{error && (
+						<Alert variant="destructive">
+							<AlertDescription>{error}</AlertDescription>
+						</Alert>
+					)}
+					<PayButton
+						to={debt.toName}
+						state={state}
+						onPay={() => void (inCash ? settlement.settleCash() : settlement.settle())}
 					>
-						{(!preview || settling) && <Spinner data-icon="inline-start" aria-hidden />}
-						{!preview
-							? tSettle('checking')
-							: settling
-								? t('saving')
-								: t(inCash ? 'recordCash' : 'recordPaid', { amount: money(cents) })}
-					</Button>
+						{state === 'checking' && tSettle('checking')}
+						{state === 'ready' && t(inCash ? 'recordCash' : 'recordPaid', { amount: money(cents) })}
+						{state === 'saving' && tForm('saving')}
+						{state === 'done' && t('recorded')}
+					</PayButton>
 				</div>
 			</DrawerContent>
 		</Drawer>
@@ -227,7 +250,7 @@ function AmountChoice({
 			{options.map(({ label, detail, amount }, index) => (
 				<label
 					key={label}
-					className="group/choice relative flex min-h-17 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl px-4 py-2.5 ring-1 ring-border transition-[background-color,box-shadow] ring-inset has-checked:bg-lemon has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-default"
+					className="group/choice relative flex min-h-16 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl px-4 py-2 max-[350px]:px-3 ring-1 ring-border transition-[background-color,box-shadow] ring-inset has-checked:bg-lemon has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-default"
 				>
 					<input
 						type="radio"

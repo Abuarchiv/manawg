@@ -10,7 +10,6 @@ import { formatEuroCents } from '@/core/utils/money';
 import { getDebtOverview } from '@/features/expenses/debt-overview';
 import type { SettlementSummary, SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
-import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
 import type { MemberBalance } from './BalancesSheet';
 import { BALANCE_HEADING_ID, MoneyStage, TornSheet } from './MoneyStage';
@@ -19,13 +18,11 @@ import { OpenPayments } from './OpenPayments';
 import { RemindButton } from './RemindButton';
 
 const loadSettlement = () => import('./SettlementSheet').then((module) => module.SettlementSheet);
-const SettlementSheet = dynamic(loadSettlement);
-const BalancesSheet = dynamic(() =>
-	import('./BalancesSheet').then((module) => module.BalancesSheet),
+const SettlementSheet = dynamic(loadSettlement, { ssr: false });
+const BalancesSheet = dynamic(
+	() => import('./BalancesSheet').then((module) => module.BalancesSheet),
+	{ ssr: false },
 );
-
-/** A second button on the coloured ground. */
-const ON_STAGE = 'bg-background dark:bg-secondary';
 
 interface MoneyOverviewProps {
 	directDebts: readonly SimplifiedDebt[];
@@ -39,18 +36,18 @@ interface MoneyOverviewProps {
 	/** Also opened from the menu of the ledger. */
 	balancesOpen: boolean;
 	onBalancesOpenChange: (open: boolean) => void;
-	onSettled: (message?: string) => void;
+	onSettled: () => void;
 	/** Takes the place of the sum: loading, failed, nothing entered yet. */
 	stage?: ReactNode;
 	/** The search needs the room: no stage and no open payments. */
 	hidden: boolean;
-	/** First things on the white sheet, above the open payments. */
+	/** First things on the white sheet, above what is to be done about the sum. */
 	lead: ReactNode;
 	/** The rest of the page, inside the same white sheet. */
 	children: ReactNode;
 }
 
-/** The stage with what is open, and the sheets that settle it. */
+/** The stage with what is open, below it the ways to settle it, and the sheets for that. */
 export function MoneyOverview({
 	directDebts,
 	summary,
@@ -94,7 +91,6 @@ export function MoneyOverview({
 		);
 
 	const only = personal.length === 1 ? personal[0] : undefined;
-	const hasBalances = balances.filter((member) => member.active !== false).length > 2;
 	// Several debts have a row each; whoever waits for money gets one way to remind them all.
 	let actions: ReactNode;
 	if (only) {
@@ -102,6 +98,7 @@ export function MoneyOverview({
 			<>
 				<Button
 					size="lg"
+					className="flex-1 px-4"
 					aria-label={t('settle.buttonAria', {
 						debtor: only.fromName,
 						creditor: only.toName,
@@ -119,7 +116,7 @@ export function MoneyOverview({
 						currency={only.currency ?? 'EUR'}
 						currentMemberId={currentMemberId}
 						debtorName={only.fromName}
-						className={cn('min-h-13 border-transparent px-5 text-base text-foreground', ON_STAGE)}
+						className="min-h-13 border-transparent bg-secondary px-4 text-base dark:bg-secondary"
 					/>
 				)}
 			</>
@@ -128,7 +125,7 @@ export function MoneyOverview({
 		actions = (
 			<Button
 				variant="secondary"
-				className={ON_STAGE}
+				className="flex-1"
 				render={<Link href={remindersHref} />}
 				nativeButton={false}
 			>
@@ -137,40 +134,26 @@ export function MoneyOverview({
 			</Button>
 		);
 	}
-	if (!headline || (only && !canRemind(only))) {
-		actions = (
-			<>
-				{actions}
-				<Button
-					size="lg"
-					variant="secondary"
-					className={ON_STAGE}
-					{...(hasBalances
-						? { onClick: () => onBalancesOpenChange(true) }
-						: { render: <Link href={statementHref} />, nativeButton: false })}
-				>
-					{hasBalances ? t('balances.short') : t('balances.statement')}
-				</Button>
-			</>
-		);
-	}
 
 	return (
 		<>
 			{!hidden &&
 				(stage ?? (
-					<MoneyStage headline={headline} complete={headline?.debts.length === personal.length}>
-						{actions}
-					</MoneyStage>
+					<MoneyStage headline={headline} complete={headline?.debts.length === personal.length} />
 				))}
 			<TornSheet>
 				{lead}
-				{!hidden && personal.length > 1 && (
-					<OpenPayments
-						debts={personal}
-						currentMemberId={currentMemberId}
-						onSettle={openSettlement}
-					/>
+				{!hidden && !stage && headline && (
+					<div className="flex flex-col gap-2 border-b border-dashed border-foreground/25 pb-4 dark:border-foreground/30">
+						{personal.length > 1 && (
+							<OpenPayments
+								debts={personal}
+								currentMemberId={currentMemberId}
+								onSettle={openSettlement}
+							/>
+						)}
+						{actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+					</div>
 				)}
 				{children}
 			</TornSheet>

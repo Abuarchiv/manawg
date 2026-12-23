@@ -71,7 +71,7 @@ export default {
 		owesYou: '{names} {count, plural, one {owes} other {owe}} you',
 		youOweTotal: 'You owe in total',
 		owedToYouTotal: 'You are owed in total',
-		settled: 'You’re all square',
+		settled: 'All square',
 		settledDetail: 'Nothing is open between you and the others.',
 	},
 	open: {
@@ -80,7 +80,6 @@ export default {
 		from: 'From {name}',
 	},
 	balances: {
-		short: 'Balances',
 		title: 'Balances in the flat',
 		listLabel: 'Balance per member',
 		you: 'You',
@@ -95,8 +94,6 @@ export default {
 		buttonAria: 'Settle up: {debtor} to {creditor}, {amount}',
 		checking: 'Checking…',
 		checkFailed: 'The payment could not be checked. Try again in a moment.',
-		keyUnavailable: 'The settlement could not be saved reliably. Try again.',
-		cashKeyUnavailable: 'The cash payment could not be saved reliably. Try again.',
 		noDirectSplits: 'This amount belongs to no single expense. Record it as a cash payment.',
 		recorded: '{amount} {fromSelf, select, yes {to {to}} other {from {from}}} recorded.',
 		recordedWithRemaining:
@@ -108,20 +105,23 @@ export default {
 	},
 	review: {
 		title: 'Record payment',
-		fromTo:
-			'{fromSelf, select, yes {You} other {{from}}} to {toSelf, select, yes {you} other {{to}}}',
-		totalOpen: 'Open in total',
-		rest: '{rest} of {total} stays open.',
-		restNone: 'Nothing stays open after this.',
+		// Read as one sentence, each half next to the face it names.
+		payer: '{fromSelf, select, yes {You} other {{from}}} to',
+		payee: '{toSelf, select, yes {you} other {{to}}}',
+		// Who the debt is with, seen by the reader; the three lines below end with it.
+		where:
+			'{fromSelf, select, yes {with {to}} other {{toSelf, select, yes {with {from}} other {between {from} and {to}}}}}',
+		open: 'Open {where}',
+		rest: '{paid, select, yes {Now} other {After this,}} {rest} is still open {where}',
+		restNone: '{paid, select, yes {Now} other {After this,}} nothing is open {where}',
 		recorded: 'Recorded',
-		dragHint: 'Slide {amount} to {toSelf, select, yes {you} other {{to}}}',
 		howMuch: '{fromSelf, select, yes {How much did you pay?} other {How much did {from} pay?}}',
 		part: 'Part of it',
-		partDetail: 'For single expenses',
+		partDetail: 'Single expenses',
 		all: 'Full amount',
-		allDetail: 'As a cash payment',
+		allDetail: 'In cash',
 		shares: '{count, plural, one {# expense} other {# expenses}}',
-		sharesInPart: '{count, plural, one {# expense} other {# expenses}} in the part',
+		sharesOfPart: '{count, plural, one {# expense} other {# expenses}} in the partial amount',
 		sharesToggle:
 			'{open, select, yes {Hide} other {Show}} {count, plural, one {# expense} other {# expenses}}',
 		show: 'Show',
@@ -130,16 +130,16 @@ export default {
 		expense: 'Expense',
 		offset: 'Taken off',
 		currentShare: 'Still open',
-		noShares: 'This amount belongs to no single expense. Record it as a cash payment.',
-		note: 'Only record what has already been paid. ManaWG does not transfer money.',
-		saving: 'Saving…',
+		noShares: 'This amount belongs to no single expense.',
+		note: 'Only record what has already been paid.\nManaWG does not transfer money.',
 		recordPaid: 'Mark {amount} as paid',
 		recordCash: 'Record {amount} in cash',
+		letGo: 'Let go to record',
 	},
 	cash: {
 		listTitle: 'Cash payments',
 		title: 'Cash payment',
-		paidAt: 'Paid on',
+		paidAt: 'Paid',
 		line: '{fromSelf, select, yes {You} other {{from}}} to {toSelf, select, yes {you} other {{to}}}',
 		void: 'Reverse',
 		voidAria: 'Reverse: {amount} from {from} to {to}',
@@ -151,8 +151,7 @@ export default {
 	},
 	errors: {
 		sentence: '{subject}.',
-		settleSubject: 'The settlement could not be saved',
-		cashSubject: 'The cash payment could not be saved',
+		settleSubject: 'The payment could not be recorded',
 		voidSubject: 'The cash payment could not be reversed',
 		settlementChanged:
 			'The open amounts have changed. Check the payment again before you record it.',

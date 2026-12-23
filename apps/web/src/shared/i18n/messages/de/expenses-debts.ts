@@ -77,7 +77,6 @@ export default {
 		from: 'Von {name}',
 	},
 	balances: {
-		short: 'Salden',
 		title: 'Salden der WG',
 		listLabel: 'Saldo pro Mitglied',
 		you: 'Du',
@@ -92,8 +91,6 @@ export default {
 		buttonAria: 'Ausgleichen: {debtor} an {creditor}, {amount}',
 		checking: 'Prüft…',
 		checkFailed: 'Prüfung fehlgeschlagen. Versuche es gleich erneut.',
-		keyUnavailable: 'Ausgleich konnte nicht sicher gespeichert werden. Versuche es erneut.',
-		cashKeyUnavailable: 'Barzahlung konnte nicht sicher gespeichert werden. Versuche es erneut.',
 		noDirectSplits:
 			'Zu diesem Betrag gehören keine einzelnen Ausgaben. Trag ihn als Barzahlung ein.',
 		recorded: '{amount} {fromSelf, select, yes {an {to}} other {von {from}}} eingetragen.',
@@ -105,21 +102,24 @@ export default {
 	},
 	review: {
 		title: 'Zahlung eintragen',
-		fromTo:
-			'{fromSelf, select, yes {Du} other {{from}}} an {toSelf, select, yes {dich} other {{to}}}',
-		totalOpen: 'Insgesamt offen',
-		rest: 'Von {total} bleiben {rest} offen.',
-		restNone: 'Danach ist nichts mehr offen.',
+		// Read as one sentence, each half next to the face it names.
+		payer: '{fromSelf, select, yes {Du} other {{from}}} an',
+		payee: '{toSelf, select, yes {dich} other {{to}}}',
+		// Who the debt is with, seen by the reader; part of the three lines below.
+		where:
+			'{fromSelf, select, yes {bei {to}} other {{toSelf, select, yes {bei {from}} other {zwischen {from} und {to}}}}}',
+		open: 'Offen {where}',
+		rest: '{paid, select, yes {Jetzt} other {Danach}} sind {where} noch {rest} offen',
+		restNone: '{paid, select, yes {Jetzt} other {Danach}} ist {where} nichts mehr offen',
 		recorded: 'Eingetragen',
-		dragHint: '{amount} {toSelf, select, yes {zu\u00a0dir} other {zu\u00a0{to}}} schieben',
 		howMuch:
 			'{fromSelf, select, yes {Wie viel hast du bezahlt?} other {Wie viel hat {from} bezahlt?}}',
 		part: 'Teilbetrag',
-		partDetail: 'Für einzelne Ausgaben',
+		partDetail: 'Einzelne Ausgaben',
 		all: 'Ganzer Betrag',
 		allDetail: 'Als Barzahlung',
 		shares: '{count, plural, one {# Ausgabe} other {# Ausgaben}}',
-		sharesInPart: '{count, plural, one {# Ausgabe} other {# Ausgaben}} im Teilbetrag',
+		sharesOfPart: '{count, plural, one {# Ausgabe} other {# Ausgaben}} im Teilbetrag',
 		sharesToggle:
 			'{count, plural, one {# Ausgabe} other {# Ausgaben}} {open, select, yes {ausblenden} other {anzeigen}}',
 		show: 'Anzeigen',
@@ -128,16 +128,16 @@ export default {
 		expense: 'Ausgabe',
 		offset: 'Wird abgezogen',
 		currentShare: 'Noch offen',
-		noShares: 'Der Betrag gehört zu keiner einzelnen Ausgabe. Trag ihn als Barzahlung ein.',
-		note: 'Trag nur ein, was schon bezahlt ist. ManaWG überweist kein Geld.',
-		saving: 'Speichert…',
-		recordPaid: '{amount} als bezahlt eintragen',
-		recordCash: '{amount} bar eintragen',
+		noShares: 'Der Betrag gehört zu keiner einzelnen Ausgabe.',
+		note: 'Trag nur ein, was schon bezahlt ist.\nManaWG überweist kein Geld.',
+		recordPaid: '{amount}\nals bezahlt eintragen',
+		recordCash: '{amount}\nbar eintragen',
+		letGo: 'Loslassen zum Eintragen',
 	},
 	cash: {
 		listTitle: 'Barzahlungen',
 		title: 'Barzahlung',
-		paidAt: 'Bezahlt am',
+		paidAt: 'Bezahlt',
 		line: '{fromSelf, select, yes {Du} other {{from}}} an {toSelf, select, yes {dich} other {{to}}}',
 		void: 'Stornieren',
 		voidAria: 'Stornieren: {amount} von {from} an {to}',
@@ -150,8 +150,7 @@ export default {
 	},
 	errors: {
 		sentence: '{subject}.',
-		settleSubject: 'Ausgleich konnte nicht gespeichert werden',
-		cashSubject: 'Barzahlung konnte nicht gespeichert werden',
+		settleSubject: 'Zahlung konnte nicht eingetragen werden',
 		voidSubject: 'Barzahlung konnte nicht storniert werden',
 		settlementChanged:
 			'Die offenen Beträge haben sich geändert. Prüfe die Zahlung erneut, bevor du sie einträgst.',

@@ -14,11 +14,14 @@ import type { MoneyHeadline } from './money-headline';
 /** Focus target once a settled debt has taken its button along. */
 export const BALANCE_HEADING_ID = 'balance-heading';
 
+/** As low as the stage of the fixed costs: the tabs between the two pages stay where they are. */
+const LOW = '-mb-5 min-h-25';
+
 /** Before the first answer, and when it failed. */
 export function MoneyStageLoading({ label }: { label: string }) {
 	return (
-		<Stage className="min-h-28 pt-3">
-			<output aria-label={label} aria-busy="true" className="flex flex-col gap-3">
+		<Stage className={LOW}>
+			<output aria-label={label} aria-busy="true" className="flex flex-col gap-2 pt-1">
 				<Skeleton className="h-5 w-40 bg-foreground/10" />
 				<Skeleton className="h-14 w-56 bg-foreground/10" />
 			</output>
@@ -71,32 +74,26 @@ export function MoneyStageMessage({
 export function MoneyStage({
 	headline,
 	complete,
-	children,
 }: {
 	headline: MoneyHeadline | null;
 	/** The sum covers every open debt of the member; other currencies would be missing in it. */
 	complete: boolean;
-	/** Buttons under the amount. */
-	children?: ReactNode;
 }) {
 	const t = useTranslations('expenses-debts.stage');
 	const format = useFormatter();
 	const names = headline?.debts.map((debt) => (headline.iOwe ? debt.toName : debt.fromName)) ?? [];
 	const only = names.length === 1 ? names[0] : undefined;
 	return (
-		<Stage className={cn('pt-3', headline ? 'min-h-28' : 'min-h-52')}>
+		<Stage className={LOW}>
 			<ThingPhoto
 				thing={headline ? 'coins' : 'piggy'}
-				box={headline ? 176 : 196}
-				className={cn(
-					'stage-photo absolute',
-					headline ? cn('-right-14', children ? 'bottom-0' : '-bottom-13') : '-right-8 -bottom-8',
-				)}
+				box={176}
+				className={cn('stage-photo absolute -bottom-13', headline ? '-right-14' : '-right-8')}
 			/>
 			{headline ? (
 				<h2 id={BALANCE_HEADING_ID} tabIndex={-1} className="relative flex flex-col outline-none">
 					<span className="flex items-center gap-2.5 pr-[72px] text-lg font-semibold max-[350px]:pr-[min(2.5rem,12vw)]">
-						{only && <MemberAvatar name={only} size={36} />}
+						{only && <MemberAvatar name={only} size={28} />}
 						<span className={cn('min-w-0 [overflow-wrap:anywhere]', only && 'hyphens-auto')}>
 							{names.length > 1 && complete
 								? t(headline.iOwe ? 'youOweTotal' : 'owedToYouTotal')
@@ -114,18 +111,17 @@ export function MoneyStage({
 					/>
 				</h2>
 			) : (
-				<div className="relative z-1 flex w-[58%] flex-col gap-1">
+				<div className="relative z-1 flex w-[64%] flex-col gap-1.5">
 					<h2
 						id={BALANCE_HEADING_ID}
 						tabIndex={-1}
-						className="text-[min(2.75rem,11vw)] leading-[1.05] font-extrabold tracking-[-0.04em] outline-none"
+						className="text-[min(2.25rem,9.2vw)] leading-none font-extrabold tracking-[-0.04em] outline-none"
 					>
 						{t('settled')}
 					</h2>
 					<p className="text-body font-medium text-pretty">{t('settledDetail')}</p>
 				</div>
 			)}
-			{children && <div className="relative mt-auto flex flex-wrap gap-2 pt-4">{children}</div>}
 		</Stage>
 	);
 }

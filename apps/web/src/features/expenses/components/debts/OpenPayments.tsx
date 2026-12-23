@@ -24,10 +24,7 @@ export function OpenPayments({
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts');
 	return (
-		<section
-			aria-labelledby={HEADING_ID}
-			className="-mt-2 border-b border-dashed border-foreground/25 pb-4 dark:border-foreground/30"
-		>
+		<section aria-labelledby={HEADING_ID} className="-mt-2">
 			<h2 id={HEADING_ID} className="sr-only">
 				{t('open.title')}
 			</h2>
