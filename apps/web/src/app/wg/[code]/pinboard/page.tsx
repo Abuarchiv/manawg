@@ -1,9 +1,13 @@
 'use client';
-import { Megaphone, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
+import { useEffect } from 'react';
+import { MotionFeatures } from '@/components/animate-ui/primitives/base/motion-features';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/Toast';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
@@ -14,17 +18,27 @@ import {
 import { AnnouncementCard } from '@/features/announcements/components/AnnouncementCard';
 import { AnnouncementComposer } from '@/features/announcements/components/AnnouncementComposer';
 import { PINBOARD_HEADING_ID } from '@/features/announcements/components/AnnouncementDeleteDialog';
+import { AnnouncementEmpty } from '@/features/announcements/components/AnnouncementEmpty';
 import { AnnouncementSkeleton } from '@/features/announcements/components/AnnouncementSkeleton';
-import type { Announcement } from '@/features/announcements/components/announcement-types';
-import { EmptyState } from '@/features/announcements/components/EmptyState';
+import type {
+	Announcement,
+	AnnouncementKind,
+} from '@/features/announcements/components/announcement-types';
 import { MyOpenAnnouncements } from '@/features/announcements/components/MyOpenAnnouncements';
+import { QueuedPost, useQueuedPosts } from '@/features/announcements/components/QueuedPost';
 import { useAnnouncementsPage } from '@/features/announcements/hooks/use-announcements-page';
 import { useMessage } from '@/shared/i18n/message';
+import { useUndoClose } from './_hooks/use-undo-close';
+
+/** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
+const POSTS_IN_VIEW = 3;
 
 export default function PinboardPage(): React.ReactElement {
 	const t = useTranslations('pinboard.page');
 	const tCommon = useTranslations('common');
 	const render = useMessage();
+	const toast = useToast();
+	const board = useAnnouncementsPage();
 	const {
 		wg,
 		identity,
@@ -40,7 +54,6 @@ export default function PinboardPage(): React.ReactElement {
 		load,
 		newCount,
 		applyPendingItems,
-		queuedCount,
 		notice,
 		setNotice,
 		highlightedId,
@@ -49,23 +62,48 @@ export default function PinboardPage(): React.ReactElement {
 		isPending,
 		stableDelete,
 		stableTogglePinned,
-		stableToggleStatus,
 		stableEdit,
-		stableToggleReaction,
 		stableAddComment,
 		stableUpdateComment,
 		stableDeleteComment,
 		composer,
-	} = useAnnouncementsPage();
+	} = board;
+	const { toggleStatus, toggleReaction } = useUndoClose(board);
+	const queued = useQueuedPosts(wg.shareCode, identity.memberId);
 
 	const unknownAuthor = { name: tCommon('unknownPerson'), color: null };
+	const authorOf = (a: Announcement) => authorByMemberId.get(a.authorMemberId) ?? unknownAuthor;
+	// The latest pin is the one yellow card; the board sorts it to the top.
+	const featuredId = openItems[0]?.pinnedAt ? openItems[0].id : null;
+	const myItemsBelow = myOpenItems.filter((item) => openItems.indexOf(item) >= POSTS_IN_VIEW);
+
+	// The post is on the board already, marked as waiting. Saying so once is enough.
+	const savedOffline = notice?.key === 'pinboard.notices.savedOffline';
+	const newestQueuedId = queued[0]?.id;
+	useEffect(() => {
+		if (!savedOffline) return;
+		toast.info(render({ key: 'pinboard.notices.savedOffline' }));
+		setNotice(null);
+		if (newestQueuedId) {
+			document
+				.getElementById(`announcement-${newestQueuedId}`)
+				?.scrollIntoView({ block: 'center' });
+		}
+	}, [savedOffline, newestQueuedId, toast, render, setNotice]);
+
+	function openComposer(kind?: AnnouncementKind): void {
+		if (kind) composer.setKind(kind);
+		composer.setOpen(true);
+		setNotice(null);
+	}
 
 	function renderCard(a: Announcement): React.ReactElement {
 		return (
 			<AnnouncementCard
 				key={`${identity.memberId}:${a.id}`}
 				announcement={a}
-				author={authorByMemberId.get(a.authorMemberId) ?? unknownAuthor}
+				author={authorOf(a)}
+				featured={a.id === featuredId}
 				deletePending={isPending(a.id)}
 				pinPending={isPending(`${a.id}:pin`)}
 				statusPending={isPending(`${a.id}:status`)}
@@ -74,9 +112,9 @@ export default function PinboardPage(): React.ReactElement {
 				).join()}
 				onDelete={stableDelete}
 				onTogglePinned={stableTogglePinned}
-				onToggleStatus={stableToggleStatus}
+				onToggleStatus={toggleStatus}
 				onEdit={stableEdit}
-				onToggleReaction={stableToggleReaction}
+				onToggleReaction={toggleReaction}
 				onAddComment={stableAddComment}
 				onUpdateComment={stableUpdateComment}
 				onDeleteComment={stableDeleteComment}
@@ -88,8 +126,12 @@ export default function PinboardPage(): React.ReactElement {
 		);
 	}
 
+	const shown = openItems.slice(0, visibleOpenCount);
+	// The server puts pinned posts first and the newest right below them.
+	const pinnedCount = shown.filter((item) => item.pinnedAt).length;
+
 	return (
-		<div data-exchange-content className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3">
+		<div className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-4 px-4 py-3">
 			<SubNav />
 			<h1 id={PINBOARD_HEADING_ID} tabIndex={-1} className="sr-only">
 				{t('title')}
@@ -98,18 +140,13 @@ export default function PinboardPage(): React.ReactElement {
 			{newCount > 0 && (
 				<Button
 					type="button"
+					size="sm"
 					onClick={applyPendingItems}
-					variant="secondary"
-					className="w-full"
+					className="sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px)+var(--app-header-height,3.625rem)+0.25rem)] z-10 self-center shadow-float"
 					aria-live="polite"
 				>
 					{t('newPosts', { count: newCount })}
 				</Button>
-			)}
-			{queuedCount > 0 && (
-				<Alert>
-					<AlertDescription>{t('queued', { count: queuedCount })}</AlertDescription>
-				</Alert>
 			)}
 			{loadError && (
 				<LoadErrorBanner
@@ -119,9 +156,15 @@ export default function PinboardPage(): React.ReactElement {
 					retryLabel={t('reload')}
 				/>
 			)}
-			{myOpenItems.length > 0 && (
+			{notice && !savedOffline && (
+				<Alert aria-live="polite">
+					<AlertDescription>{render(notice)}</AlertDescription>
+				</Alert>
+			)}
+			{myItemsBelow.length > 0 && (
 				<MyOpenAnnouncements
-					items={myOpenItems}
+					items={myItemsBelow}
+					authorName={(item) => authorOf(item).name}
 					onSelect={(id) => {
 						window.history.replaceState(window.history.state, '', getAnnouncementHash(id));
 						scrollToAnnouncement(id);
@@ -132,7 +175,6 @@ export default function PinboardPage(): React.ReactElement {
 			<AnnouncementComposer
 				open={composer.open}
 				finalFocusRef={composer.buttonRef}
-				authorName={identity.name}
 				submitting={composer.submitting}
 				kind={composer.kind}
 				onKindChange={composer.setKind}
@@ -147,34 +189,31 @@ export default function PinboardPage(): React.ReactElement {
 				onSubmit={composer.submit}
 			/>
 
-			{notice && (
-				<Alert aria-live="polite">
-					<AlertDescription>{render(notice)}</AlertDescription>
-				</Alert>
-			)}
-
 			{showSkeleton ? (
 				<AnnouncementSkeleton />
-			) : loadError && items.length === 0 ? null : items.length === 0 ? (
-				<EmptyState icon={Megaphone} hint={t('emptyHint')}>
-					{t('emptyTitle')}
-				</EmptyState>
+			) : loadError && items.length === 0 ? null : openItems.length + queued.length === 0 ? (
+				<AnnouncementEmpty
+					thing={items.length === 0 ? 'mailbox' : 'coffeecup'}
+					title={t(items.length === 0 ? 'emptyTitle' : 'nothingOpenTitle')}
+					hint={t(items.length === 0 ? 'emptyHint' : 'nothingOpenHint')}
+					onStart={openComposer}
+				/>
 			) : (
 				<>
-					{openItems.length === 0 ? (
-						<EmptyState icon={Megaphone} hint={t('nothingOpenHint')}>
-							{t('nothingOpenTitle')}
-						</EmptyState>
-					) : (
-						<ul
-							className="flex flex-col divide-y overflow-hidden rounded-xl border"
-							aria-label={t('listAria')}
-						>
-							{openItems.slice(0, visibleOpenCount).map(renderCard)}
-						</ul>
-					)}
+					<ul className="-mx-4 flex flex-col" aria-label={t('listAria')}>
+						<MotionFeatures>
+							{/* Done posts collapse, so the eye can follow the rest moving up. */}
+							<AnimatePresence initial={false}>
+								{shown.slice(0, pinnedCount).map(renderCard)}
+								{queued.map((post) => (
+									<QueuedPost key={post.id} post={post} name={identity.name} />
+								))}
+								{shown.slice(pinnedCount).map(renderCard)}
+							</AnimatePresence>
+						</MotionFeatures>
+					</ul>
 					{visibleOpenCount < openItems.length && (
-						<Button variant="outline" onClick={showMoreOpen}>
+						<Button variant="secondary" onClick={showMoreOpen}>
 							{t('showMore', { count: String(openItems.length - visibleOpenCount) })}
 						</Button>
 					)}
@@ -184,19 +223,15 @@ export default function PinboardPage(): React.ReactElement {
 				<Button
 					ref={composer.buttonRef}
 					type="button"
-					className="relative min-h-11 w-full"
 					disabled={composer.submitting}
-					onClick={() => {
-						composer.setOpen(true);
-						setNotice(null);
-					}}
+					onClick={() => openComposer()}
 				>
 					<Plus data-icon="inline-start" aria-hidden />
 					{composer.hasDraft ? t('continueDraft') : t('addPost')}
 					{composer.hasDraft && (
 						<span
 							aria-hidden
-							className="absolute top-1 right-1 size-2.5 rounded-full bg-primary-foreground ring-2 ring-primary"
+							className="absolute top-0.5 right-0.5 size-3.5 rounded-full bg-yellow ring-3 ring-background"
 						/>
 					)}
 				</Button>

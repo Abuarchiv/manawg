@@ -1,4 +1,5 @@
-import { choreThing, eventThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
+import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
+import { postThing } from '@/shared/things/post-thing';
 
 export interface StoryReply {
 	/** Whose story it was. */
@@ -44,12 +45,12 @@ const NOTE_MIN = 40;
  */
 export function storyPicture(subject: string): { ground: StoryGround; thing: Thing | undefined } {
 	const first = subject.split(', ')[0] ?? subject;
-	if (first.length >= NOTE_MIN) return { ground: 'note', thing: eventThing(subject) };
+	if (first.length >= NOTE_MIN) return { ground: 'note', thing: postThing(subject) };
 	const grocery = groceryThing(first);
 	if (grocery) return { ground: 'cloth', thing: grocery };
 	const chore = choreThing(first);
 	if (chore !== 'gloves' && chore !== 'tote') return { ground: 'chore', thing: chore };
 	const expense = expenseThing(first);
 	if (expense !== 'receipt') return { ground: 'expense', thing: expense };
-	return { ground: 'note', thing: eventThing(first) };
+	return { ground: 'note', thing: postThing(first) };
 }

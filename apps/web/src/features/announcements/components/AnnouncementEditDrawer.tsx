@@ -1,32 +1,20 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { SheetBar } from '@/components/wg/SheetBar';
 import {
 	type AnnouncementEditResult,
 	rebaseAnnouncementEdit,
 } from '@/features/announcements/announcement-edits';
-import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
 import type {
 	Announcement,
 	AnnouncementKind,
 } from '@/features/announcements/components/announcement-types';
-import { CONTENT_MAX } from '@/features/announcements/constants';
+import { AnnouncementFields } from './AnnouncementFields';
 
 interface AnnouncementEditDrawerProps {
 	open: boolean;
@@ -49,7 +37,7 @@ export function AnnouncementEditDrawer({
 	announcement,
 	onSave,
 }: AnnouncementEditDrawerProps): ReactElement {
-	const t = useTranslations('pinboard');
+	const t = useTranslations('pinboard.edit');
 	const [base, setBase] = useState(announcement);
 	const [awaitingRebase, setAwaitingRebase] = useState(false);
 	const [content, setContent] = useState(base.content);
@@ -94,84 +82,33 @@ export function AnnouncementEditDrawer({
 				if (!saving) onOpenChange(next);
 			}}
 		>
-			<DrawerContent
-				className="mx-auto w-full max-w-md"
-				initialFocus={textareaRef}
-				aria-busy={saving}
-			>
-				<DrawerHeader>
-					<DrawerTitle>{t('edit.title')}</DrawerTitle>
-					<DrawerDescription className="sr-only">{t('edit.description')}</DrawerDescription>
-				</DrawerHeader>
-				<div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
-					<FieldGroup>
-						<Field>
-							<FieldLabel id={`edit-kind-label-${announcement.id}`} className="sr-only">
-								{t('edit.kindLabel')}
-							</FieldLabel>
-							<ToggleGroup
-								value={[kind]}
-								onValueChange={(values) => {
-									const selected = ANNOUNCEMENT_KINDS.find((option) => option === values[0]);
-									if (selected) setKind(selected);
-								}}
-								disabled={saving}
-								spacing={1}
-								variant="outline"
-								className="flex-wrap"
-								aria-labelledby={`edit-kind-label-${announcement.id}`}
-							>
-								{ANNOUNCEMENT_KINDS.map((option) => (
-									<ToggleGroupItem key={option} value={option} className="px-2">
-										{t(`kind.${option}`)}
-									</ToggleGroupItem>
-								))}
-							</ToggleGroup>
-						</Field>
-						<Field>
-							<FieldLabel htmlFor={`edit-content-${announcement.id}`} className="sr-only">
-								{t('edit.textLabel')}
-							</FieldLabel>
-							<Textarea
-								ref={textareaRef}
-								id={`edit-content-${announcement.id}`}
-								value={content}
-								onChange={(event) => setContent(event.target.value)}
-								readOnly={saving}
-								aria-busy={saving}
-								maxLength={CONTENT_MAX}
-								rows={4}
-								className="min-h-24 text-base read-only:opacity-60"
-							/>
-						</Field>
-					</FieldGroup>
+			<DrawerContent initialFocus={textareaRef} aria-busy={saving}>
+				<SheetBar title={t('title')} />
+				<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-2 pb-5">
+					<AnnouncementFields
+						id={`edit-content-${announcement.id}`}
+						content={content}
+						onContentChange={setContent}
+						kind={kind}
+						onKindChange={setKind}
+						textareaRef={textareaRef}
+						busy={saving}
+						showThing={!announcement.imageUrl}
+					/>
 					{announcement.imageUrl && (
-						<Alert>
-							<AlertDescription>{t('edit.imageKept')}</AlertDescription>
-						</Alert>
+						<p className="text-meta text-muted-foreground">{t('imageKept')}</p>
 					)}
 				</div>
-				<DrawerFooter className="border-t pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+				<DrawerFooter>
 					<Button
 						type="button"
+						size="lg"
 						className="w-full"
 						onClick={() => void save()}
 						disabled={saving || !trimmed}
 					>
-						{saving ? (
-							<Spinner data-icon="inline-start" aria-hidden />
-						) : (
-							<Check data-icon="inline-start" aria-hidden />
-						)}
-						{saving ? t('edit.saving') : t('edit.save')}
-					</Button>
-					<Button
-						type="button"
-						variant="outline"
-						onClick={() => onOpenChange(false)}
-						disabled={saving}
-					>
-						{t('edit.cancel')}
+						{saving && <Spinner data-icon="inline-start" aria-hidden />}
+						{saving ? t('saving') : t('save')}
 					</Button>
 				</DrawerFooter>
 			</DrawerContent>

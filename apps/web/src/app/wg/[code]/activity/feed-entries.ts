@@ -1,6 +1,7 @@
 import { type ActivityItem, groupActivityItemsByDay } from '@/composition/activity';
 import { MS_PER_DAY } from '@/core/utils/time';
-import { eventThing, expenseThing, type Thing } from '@/shared/things';
+import { expenseThing, type Thing } from '@/shared/things';
+import { postThing } from '@/shared/things/post-thing';
 import { type Bundled, type Deed, type Render, titleReader } from './feed-titles';
 
 export interface FeedPerson {
@@ -180,7 +181,7 @@ export function buildFeed(
 			return {
 				item,
 				text: render({ key: 'activity.feed.posted', values: { self } }),
-				thing: eventThing(item.text),
+				thing: postThing(item.text),
 				...(answers && answers.count > 0 && { answers }),
 			};
 		}

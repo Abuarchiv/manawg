@@ -26,6 +26,8 @@ test('the more specific word wins', () => {
 	assert.equal(choreThing('Take out the bins'), 'trashbag');
 	assert.equal(choreThing('Gelbe Tonne rausstellen'), 'yellowbin');
 	assert.equal(choreThing('Papiermüll'), 'bluebin');
+	assert.equal(choreThing('Klopapier auffüllen'), 'toiletpaper');
+	assert.equal(groceryThing('Küchenrolle'), 'kitchenroll');
 	assert.equal(choreThing('Limpiar el baño'), 'spray');
 	assert.equal(choreThing('Steuererklärung'), 'gloves');
 	assert.equal(eventThing('Zwischen 10 und 14 Uhr'), undefined);

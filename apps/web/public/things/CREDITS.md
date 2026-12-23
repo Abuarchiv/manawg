@@ -89,7 +89,6 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `keys.webp`          | Jozsef Hocza                           | https://unsplash.com/photos/three-silver-keys-y5N2HDwagVw                                                     |
 | `kitchenroll.webp`   | Brandon Cormier                        | https://unsplash.com/photos/a-kitchen-counter-with-a-cutting-board-and-knife-holder-OzwR9wlCV8w               |
 | `kiwi.webp`          | Kostiantyn Vierkieiev                  | https://unsplash.com/photos/a-kiwi-cut-in-half-on-a-white-surface-4LPYdS2chNc                                 |
-| `lamp.webp`          | Bhautik Patel                          | https://unsplash.com/photos/a-modern-lamp-with-a-wooden-base-glows-softly-VdrwI_63-Po                         |
 | `laundry.webp`       | Annie Spratt                           | https://unsplash.com/photos/white-plastic-bag-on-blue-plastic-container-41rCpjB6kd0                           |
 | `leaves.webp`        | Wendell Shinn                          | https://unsplash.com/photos/a-red-rake-laying-on-top-of-a-pile-of-leaves-xsAj4IwTYik                          |
 | `leek.webp`          | Maciej Karoń                           | https://unsplash.com/photos/a-close-up-of-a-bunch-of-green-onions-EyY4oLBJu3E                                 |

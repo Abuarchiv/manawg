@@ -115,7 +115,14 @@ test.describe('English noticeboard', () => {
 						source: 'chore_swap',
 						sourcePath: '/chores',
 					}),
-					post('long', LONG_TEXT, { kind: 'decision' }),
+					// Taken on, and too far down to be in view: it gets a shortcut above the board.
+					post('long', LONG_TEXT, {
+						kind: 'request',
+						createdAt: new Date(Date.now() - 10 * MINUTE_MS).toISOString(),
+						myReactions: ['take'],
+						reactionCounts: { take: 1 },
+						takers: [{ memberId: FIXTURE_WG.memberId, name: FIXTURE_WG.memberName, color: null }],
+					}),
 					post('done', 'Resolved topic', {
 						status: 'resolved',
 						resolvedAt: new Date().toISOString(),
@@ -133,13 +140,16 @@ test.describe('English noticeboard', () => {
 				await expect(board.getByText('Problem').first()).toBeVisible();
 				await expect(board.getByText('Cleaning rota')).toBeVisible();
 				await expect(board.getByText('5 min ago').first()).toBeVisible();
-				await expect(board.getByText('Jonas is taking this')).toBeVisible();
+				await expect(board.getByText('You’re taking this').first()).toBeVisible();
 				await expect(board.getByLabel('Pinned')).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'My open items' })).toBeVisible();
 				await expect(
 					board.getByRole('button', {
 						name: 'Reaction “I’ll take it”: Bathroom light is flickering',
 					}),
+				).toBeVisible();
+				await expect(
+					board.getByRole('button', { name: 'Mark as resolved: Bathroom light is flickering' }),
 				).toBeVisible();
 				await expect(
 					board.getByRole('button', { name: /^Reaction “Seen”: Who has the spare key\?/ }),
@@ -149,20 +159,25 @@ test.describe('English noticeboard', () => {
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 
-				await board.getByRole('button', { name: /^Show replies: Who has the spare key\?/ }).click();
+				// The latest reply shows on the board, the whole conversation opens in a sheet.
 				await expect(board.getByText('I have it')).toBeVisible();
+				await board.getByRole('button', { name: '1 reply: Who has the spare key?' }).click();
+				const thread = page.getByRole('dialog', { name: 'Replies' });
+				await expect(thread.getByText('I have it')).toBeVisible();
 				await expect(
-					board.getByRole('textbox', { name: 'Write a reply: Who has the spare key?' }),
+					thread.getByRole('textbox', { name: 'Write a reply: Who has the spare key?' }),
 				).toBeVisible();
-				await expect(board.getByRole('button', { name: 'Edit reply: I have it' })).toBeVisible();
-				await expect(board.getByRole('button', { name: 'Remove reply: I have it' })).toBeVisible();
-				await board.getByRole('button', { name: 'Remove reply: I have it' }).click();
+				await expectNoGermanChrome(page);
+				await thread.getByRole('button', { name: 'Reply actions: I have it' }).click();
+				await expect(page.getByRole('menuitem', { name: 'Edit reply: I have it' })).toBeVisible();
+				await page.getByRole('menuitem', { name: 'Remove reply: I have it' }).click();
 				const replyDialog = page.getByRole('alertdialog');
 				await expect(replyDialog.getByText('Remove reply?')).toBeVisible();
 				await expect(replyDialog.getByText('“I have it” will be removed.')).toBeVisible();
 				await expect(replyDialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await replyDialog.getByRole('button', { name: 'Cancel' }).click();
+				await thread.getByRole('button', { name: 'Close' }).click();
 
 				await board
 					.getByRole('button', { name: 'Post actions: Bathroom light is flickering' })
@@ -173,7 +188,9 @@ test.describe('English noticeboard', () => {
 				await expect(menu.getByRole('menuitem', { name: /^Add as expense/ })).toBeVisible();
 				await expect(menu.getByRole('menuitem', { name: /^Edit post/ })).toBeVisible();
 				await expect(menu.getByRole('menuitem', { name: /^Unpin post/ })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: /^Mark as resolved/ })).toBeVisible();
+				await expect(menu.getByRole('menuitem', { name: /^Copy text/ })).toBeVisible();
+				// The button in the post does it already.
+				await expect(menu.getByRole('menuitem', { name: /^Mark as resolved/ })).toHaveCount(0);
 				await expect(menu.getByRole('menuitem', { name: /^Remove post/ })).toBeVisible();
 				await expectNoGermanChrome(page);
 
@@ -200,7 +217,7 @@ test.describe('English noticeboard', () => {
 				await expect(editor.getByRole('button', { name: 'Problem' })).toBeVisible();
 				await expect(editor.getByRole('textbox')).toHaveValue('Bathroom light is flickering');
 				await expect(editor.getByRole('button', { name: 'Save' })).toBeVisible();
-				await expect(editor.getByRole('button', { name: 'Cancel' })).toBeVisible();
+				await expect(editor.getByRole('button', { name: 'Close' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 			});
@@ -217,7 +234,12 @@ test.describe('English noticeboard', () => {
 				await dismissOnboarding(page);
 
 				await expect(page.getByText('No posts yet')).toBeVisible();
-				await expect(page.getByText('Share a note or a question with your flat.')).toBeVisible();
+				await expect(
+					page.getByText('Everyone in the flat sees what you write here.'),
+				).toBeVisible();
+				for (const start of ['Ask something', 'Ask for help', 'Share something']) {
+					await expect(page.getByRole('button', { name: start })).toBeVisible();
+				}
 				await expectNoGermanChrome(page);
 
 				await page.getByRole('button', { name: 'Add post' }).click();
@@ -226,20 +248,21 @@ test.describe('English noticeboard', () => {
 				for (const kind of ['Info', 'Question', 'Problem', 'Request', 'Decision']) {
 					await expect(composer.getByRole('button', { name: kind })).toBeVisible();
 				}
-				await expect(composer.getByPlaceholder('What’s new, Jonas?')).toBeVisible();
-				await expect(composer.getByRole('button', { name: 'Attach image' })).toBeVisible();
+				await expect(composer.getByPlaceholder('What should your flat know?')).toBeVisible();
+				await expect(composer.getByText('Add photo')).toBeVisible();
 				await expect(composer.getByRole('button', { name: 'Post', exact: true })).toBeDisabled();
 				await expectNoGermanChrome(page);
 
-				await composer.getByPlaceholder('What’s new, Jonas?').fill('Is anyone home tonight?');
+				await composer
+					.getByPlaceholder('What should your flat know?')
+					.fill('Is anyone home tonight?');
 				await composer.getByRole('button', { name: 'Post', exact: true }).click();
 				await expect(
 					composer.getByText('The post could not be saved: Check the noticeboard and try again.'),
 				).toBeVisible();
-				await expect(composer.getByRole('button', { name: 'Cancel' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
-				await composer.getByRole('button', { name: 'Cancel' }).click();
+				await composer.getByRole('button', { name: 'Close' }).click();
 
 				await expect(page.getByRole('button', { name: 'Continue draft' })).toBeVisible();
 			});
@@ -329,7 +352,7 @@ test.describe('English chat', () => {
 		for (const scheme of SCHEMES) {
 			const where = `${width}px ${scheme}`;
 
-			test(`messages, notices, menu and dialogs ${where}`, async ({ page, context, baseURL }) => {
+			test(`messages, notices, sheets and dialogs ${where}`, async ({ page, context, baseURL }) => {
 				await prepare(page, context, baseURL, width, scheme);
 				await page.route(`**${BASE}/chat/read`, (route) => route.fulfill({ json: { ok: true } }));
 				await mockChatMessages(page, [
@@ -382,7 +405,7 @@ test.describe('English chat', () => {
 
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page).toHaveTitle(/Chat/);
-				await expect(page.getByRole('heading', { name: 'Chat', level: 1 })).toBeAttached();
+				await expect(page.getByRole('heading', { name: 'Flat chat', level: 1 })).toBeAttached();
 				const log = page.getByRole('log', { name: 'Chat messages' });
 				// The message scroller exposes exactly one log; the focusable viewport stays a region.
 				await expect(page.getByRole('log')).toHaveCount(1);
@@ -391,15 +414,20 @@ test.describe('English chat', () => {
 				await expect(log.getByText(/^(Today|Yesterday)$/).first()).toBeVisible();
 				// The fixture page lists its own messages first; the mocked page arrives with the next poll.
 				await expect(log.getByText('Mina joined the flat.')).toBeVisible({ timeout: POLL_WAIT_MS });
-				await expect(log.getByText('Mina added Oat milk for €18.90.')).toBeVisible();
-				await expect(log.getByText('Mina added Rice for 4,20 €.')).toBeVisible();
+				await expect(
+					log.getByRole('link', { name: /Added by Mina\s*Oat milk\s*€18\.90/ }),
+				).toBeVisible();
+				await expect(log.getByText('Added by Mina')).toHaveCount(2);
+				await expect(log.getByText('Rice', { exact: true })).toBeVisible();
+				await expect(log.getByText('4,20 €', { exact: true })).toBeVisible();
 				await expect(log.getByText('Mina completed “Bathroom”.')).toBeVisible();
 				await expect(log.getByText('This message was deleted.')).toBeVisible();
-				await expect(log.getByText(/edited · /)).toBeVisible();
+				await expect(log.getByText('edited', { exact: true })).toBeVisible();
 				await expect(log.getByRole('img', { name: 'Read by everyone' }).first()).toBeVisible();
 				await expect(page.getByRole('textbox', { name: 'Chat message' })).toBeVisible();
 				await expect(page.getByPlaceholder('Write a message')).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Send message' })).toBeDisabled();
+				await expect(page.getByRole('button', { name: 'Mention someone' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Send message' })).toBeHidden();
 				await expect(
 					page.getByRole('button', { name: 'Scroll to the end' }).first(),
 				).toBeAttached();
@@ -407,28 +435,32 @@ test.describe('English chat', () => {
 				await expectNoSidewaysScroll(page, width);
 
 				const own = page.locator(`#message-${FIXTURE_MESSAGE_ID}`);
-				await own.getByRole('button', { name: /^Actions for message from / }).click();
-				const menu = page.getByRole('menu');
-				await expect(menu.getByRole('menuitem', { name: 'React with 👍' })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: 'More reactions' })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: 'Reply' })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: 'Copy' })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
-				await expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
+				// Beside the quote, which has its own tap.
+				await own
+					.getByRole('button', { name: /^Actions for message from / })
+					.click({ position: { x: 20, y: 4 } });
+				const sheet = page.getByRole('dialog', { name: 'Your message' });
+				await expect(sheet.getByRole('button', { name: 'React with 👍' })).toBeVisible();
+				await expect(sheet.getByRole('button', { name: 'More reactions' })).toBeVisible();
+				await expect(sheet.getByRole('button', { name: 'Reply' })).toBeVisible();
+				await expect(sheet.getByRole('button', { name: 'Copy' })).toBeVisible();
+				await expect(sheet.getByRole('button', { name: 'Edit' })).toBeVisible();
+				await expect(sheet.getByRole('button', { name: 'Delete' })).toBeVisible();
 				await expectNoGermanChrome(page);
 
-				await menu.getByRole('menuitem', { name: 'More reactions' }).click();
-				const picker = page.getByRole('dialog');
-				await expect(picker.getByText('Choose a reaction')).toBeVisible();
-				await expect(picker.getByText('One emoji for this message.')).toBeVisible();
+				await sheet.getByRole('button', { name: 'More reactions' }).click();
+				const picker = page.getByRole('dialog', { name: 'Reaction', exact: true });
 				await expect(picker.getByRole('button', { name: 'Reaction 👍' })).toBeVisible();
-				await expect(picker.getByRole('textbox', { name: 'Custom emoji' })).toBeVisible();
+				await expect(picker.getByRole('textbox', { name: 'Another emoji' })).toBeVisible();
 				await expect(picker.getByRole('button', { name: 'Close' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await picker.getByRole('button', { name: 'Close' }).click();
 
-				await own.getByRole('button', { name: /^Actions for message from / }).click();
-				await page.getByRole('menuitem', { name: 'Delete' }).click();
+				// Beside the quote, which has its own tap.
+				await own
+					.getByRole('button', { name: /^Actions for message from / })
+					.click({ position: { x: 20, y: 4 } });
+				await sheet.getByRole('button', { name: 'Delete' }).click();
 				const dialog = page.getByRole('alertdialog');
 				await expect(dialog.getByText('Delete message?')).toBeVisible();
 				await expect(
@@ -440,8 +472,11 @@ test.describe('English chat', () => {
 				await expectNoGermanChrome(page);
 				await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-				await own.getByRole('button', { name: /^Actions for message from / }).click();
-				await page.getByRole('menuitem', { name: 'Edit' }).click();
+				// Beside the quote, which has its own tap.
+				await own
+					.getByRole('button', { name: /^Actions for message from / })
+					.click({ position: { x: 20, y: 4 } });
+				await sheet.getByRole('button', { name: 'Edit' }).click();
 				await expect(own.getByRole('textbox', { name: 'Edit message' })).toBeVisible();
 				await expect(own.getByRole('button', { name: 'Save' })).toBeVisible();
 				await expect(own.getByRole('button', { name: 'Cancel' })).toBeVisible();
@@ -462,35 +497,40 @@ test.describe('English chat', () => {
 				await navigateToFeature(page, CHAT);
 				await dismissOnboarding(page);
 
-				await expect(page.getByText('Chat is out of date right now.')).toBeVisible({
+				await expect(page.getByText('New messages could not be loaded.')).toBeVisible({
 					timeout: POLL_WAIT_MS,
 				});
 				await expect(page.getByRole('button', { name: 'Try again' }).first()).toBeVisible();
 				await expectNoGermanChrome(page);
 
 				const own = page.locator(`#message-${FIXTURE_MESSAGE_ID}`);
-				await own.getByRole('button', { name: /^Actions for message from / }).click();
-				await page.getByRole('menuitem', { name: 'Reply' }).click();
-				await expect(page.getByText('Reply to Jonas')).toBeVisible();
+				// Beside the quote, which has its own tap.
+				await own
+					.getByRole('button', { name: /^Actions for message from / })
+					.click({ position: { x: 20, y: 4 } });
+				await page.getByRole('dialog').getByRole('button', { name: 'Reply' }).click();
+				await expect(page.getByText('Reply to you')).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Cancel reply' })).toBeVisible();
 				const composer = page.getByRole('textbox', { name: 'Chat message' });
 				await composer.fill('Hello back');
 				await page.getByRole('button', { name: 'Send message' }).click();
 				await expect(
 					page.getByText(
-						'The message you are replying to no longer exists. Cancel the reply and send again. Your text is still there.',
+						'The message you are replying to no longer exists. Cancel the reply and send again.',
 					),
 				).toBeVisible();
-				await expect(composer).toHaveValue('Hello back');
+				await expect(page.getByRole('button', { name: 'Send again' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
+				await page.getByRole('log').getByRole('button', { name: 'Edit', exact: true }).click();
+				await expect(composer).toHaveValue('Hello back');
 			});
 		}
 	}
 });
 
 const DAY_MS = 24 * 60 * MINUTE_MS;
-const WEEKDAY_PILL = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/;
+const WEEKDAY = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/;
 
 test.describe('English noticeboard extras', () => {
 	skipUnlessFixtures();
@@ -539,7 +579,7 @@ test.describe('English chat extras', () => {
 		[320, 'dark'],
 		[390, 'light'],
 	] as const) {
-		test(`day pills, unread divider, reactions and mentions ${width}px ${scheme}`, async ({
+		test(`day lines, unread divider, reactions and mentions ${width}px ${scheme}`, async ({
 			page,
 			context,
 			baseURL,
@@ -586,8 +626,8 @@ test.describe('English chat extras', () => {
 			await expect(log.getByText('Yesterday', { exact: true })).toBeVisible({
 				timeout: POLL_WAIT_MS,
 			});
-			await expect(log.getByText(WEEKDAY_PILL)).toBeVisible();
-			await expect(log.getByText('New messages')).toBeVisible();
+			await expect(log.getByText(WEEKDAY)).toBeVisible();
+			await expect(log.getByText('2 new messages')).toBeVisible();
 			await expect(
 				log.getByRole('button', { name: /^Add reaction 👍 \(1, from Mina\) on message from / }),
 			).toBeVisible();
@@ -595,7 +635,7 @@ test.describe('English chat extras', () => {
 			await expectNoGermanChrome(page);
 
 			await page.getByRole('textbox', { name: 'Chat message' }).fill('@Mi');
-			await expect(page.getByRole('listbox', { name: 'Mention a flatmate' })).toBeVisible();
+			await expect(page.getByRole('listbox', { name: 'Mention someone' })).toBeVisible();
 			await expectNoGermanChrome(page);
 			await expectNoSidewaysScroll(page, width);
 		});

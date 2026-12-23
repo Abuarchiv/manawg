@@ -2,9 +2,7 @@
 
 import {
 	CheckCircle2,
-	ExternalLink,
-	Eye,
-	Hand,
+	Copy,
 	ListChecks,
 	type LucideIcon,
 	MoreHorizontal,
@@ -13,8 +11,8 @@ import {
 	PinOff,
 	Receipt,
 	Sparkles,
-	ThumbsUp,
 	Trash2,
+	Undo2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -28,18 +26,15 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
+import { useToast } from '@/components/ui/Toast';
+import { copyText } from '@/core/utils/clipboard';
 import {
 	CONVERSION_TARGETS,
 	type ConversionTarget,
 } from '@/features/announcements/announcement-card-model';
 import { getAnnouncementPrefillHref } from '@/features/announcements/announcement-prefill';
+import { REACTION_ICONS } from './AnnouncementActions';
 import type { ReactionKey } from './announcement-types';
-
-export const REACTION_ICONS: Record<ReactionKey, LucideIcon> = {
-	seen: Eye,
-	take: Hand,
-	ok: ThumbsUp,
-};
 
 const CONVERSION_ICONS: Record<ConversionTarget, LucideIcon> = {
 	shopping: ListChecks,
@@ -50,11 +45,14 @@ const CONVERSION_ICONS: Record<ConversionTarget, LucideIcon> = {
 interface AnnouncementActionsMenuProps {
 	actionSubject: string;
 	shareCode: string;
-	sourceHref: string | null;
 	/** Prefill for turning a manual post into a shopping item, chore or expense; null otherwise. */
 	prefill: Parameters<typeof getAnnouncementPrefillHref>[2] | null;
-	hiddenReactions: ReactionKey[];
+	bodyText: string;
+	/** What the post asks for, when its row has no button for it. */
+	reaction: ReactionKey | null;
 	reactionPending: (key: ReactionKey) => boolean;
+	reactionLabel: (key: ReactionKey) => string;
+	isTaker: boolean;
 	isPinned: boolean;
 	canModerate: boolean;
 	canEdit: boolean;
@@ -69,14 +67,16 @@ interface AnnouncementActionsMenuProps {
 	onDelete: () => void;
 }
 
-/** The ⋯ menu of a card: source, conversions, less used reactions and moderation. */
+/** The ⋯ menu of a post: what has no button in its row, moderation and turning it into something else. */
 export function AnnouncementActionsMenu({
 	actionSubject,
 	shareCode,
-	sourceHref,
 	prefill,
-	hiddenReactions,
+	bodyText,
+	reaction,
 	reactionPending,
+	reactionLabel,
+	isTaker,
 	isPinned,
 	canModerate,
 	canEdit,
@@ -91,102 +91,118 @@ export function AnnouncementActionsMenu({
 	onDelete,
 }: AnnouncementActionsMenuProps) {
 	const t = useTranslations('pinboard');
+	const toast = useToast();
+	const ReactionIcon = reaction && REACTION_ICONS[reaction];
+
+	async function copy(): Promise<void> {
+		if (await copyText(bodyText)) toast.success(t('card.copied'));
+		else toast.error(t('card.copyFailed'));
+	}
+
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
-				render={<Button variant="ghost" size="icon" className="-my-1 size-8" />}
+				render={<Button variant="ghost" size="icon" />}
+				className="shrink-0 group-data-featured/post:bg-secondary"
 				aria-label={t('card.actionsAria', { subject: actionSubject })}
 				disabled={deletePending}
 			>
 				<MoreHorizontal aria-hidden />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-2rem)]">
+			<DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
 				<DropdownMenuGroup>
-					{sourceHref && (
+					{reaction && ReactionIcon && (
 						<DropdownMenuItem
-							render={<Link href={sourceHref} />}
-							className="min-h-11"
-							aria-label={t('card.openSourceAria', { subject: actionSubject })}
-						>
-							<ExternalLink aria-hidden /> {t('card.openSource')}
-						</DropdownMenuItem>
-					)}
-					{prefill &&
-						CONVERSION_TARGETS.map((target) => {
-							const Icon = CONVERSION_ICONS[target];
-							return (
-								<DropdownMenuItem
-									key={target}
-									render={<Link href={getAnnouncementPrefillHref(shareCode, target, prefill)} />}
-									className="min-h-11"
-									aria-label={t(`convert.${target}Aria`, { subject: actionSubject })}
-								>
-									<Icon aria-hidden /> {t(`convert.${target}`)}
-								</DropdownMenuItem>
-							);
-						})}
-					{hiddenReactions.map((key) => {
-						const Icon = REACTION_ICONS[key];
-						const label = t(`reaction.${key}`);
-						return (
-							<DropdownMenuItem
-								key={key}
-								onClick={() => onReact(key)}
-								disabled={reactionPending(key)}
-								className="min-h-11"
-								aria-label={t('card.reactAria', { label, subject: actionSubject })}
-							>
-								<Icon aria-hidden /> {label}
-							</DropdownMenuItem>
-						);
-					})}
-				</DropdownMenuGroup>
-				{(canEdit || canModerate || canResolve) && <DropdownMenuSeparator />}
-				<DropdownMenuGroup>
-					{canEdit && (
-						<DropdownMenuItem
-							onClick={onEdit}
-							className="min-h-11"
-							aria-label={t('card.editAria', { subject: actionSubject })}
-						>
-							<Pencil /> {t('card.edit')}
-						</DropdownMenuItem>
-					)}
-					{canModerate && (
-						<DropdownMenuItem
-							onClick={onTogglePinned}
-							disabled={pinPending}
-							className="min-h-11"
-							aria-label={t(isPinned ? 'card.unpinAria' : 'card.pinAria', {
+							onClick={() => onReact(reaction)}
+							disabled={reactionPending(reaction)}
+							aria-label={t('card.reactAria', {
+								label: reactionLabel(reaction),
 								subject: actionSubject,
 							})}
 						>
-							{pinPending ? <Spinner /> : isPinned ? <PinOff /> : <Pin />}
-							{t(isPinned ? 'card.unpin' : 'card.pin')}
+							<ReactionIcon aria-hidden /> {reactionLabel(reaction)}
+						</DropdownMenuItem>
+					)}
+					{/* The pressed button undoes it as well; here it stands in words. */}
+					{isTaker && (
+						<DropdownMenuItem
+							onClick={() => onReact('take')}
+							disabled={reactionPending('take')}
+							aria-label={t('card.untakeAria', { subject: actionSubject })}
+						>
+							<Undo2 aria-hidden /> {t('card.untake')}
 						</DropdownMenuItem>
 					)}
 					{canResolve && (
 						<DropdownMenuItem
 							onClick={onToggleStatus}
 							disabled={statusPending}
-							className="min-h-11"
 							aria-label={t('card.resolveAria', { subject: actionSubject })}
 						>
-							{statusPending ? <Spinner /> : <CheckCircle2 />}
+							{statusPending ? <Spinner /> : <CheckCircle2 aria-hidden />}
 							{t('card.resolve')}
 						</DropdownMenuItem>
 					)}
 					{canModerate && (
 						<DropdownMenuItem
-							variant="destructive"
-							onClick={onDelete}
-							className="min-h-11"
-							aria-label={t('card.removeAria', { subject: actionSubject })}
+							onClick={onTogglePinned}
+							disabled={pinPending}
+							aria-label={t(isPinned ? 'card.unpinAria' : 'card.pinAria', {
+								subject: actionSubject,
+							})}
 						>
-							<Trash2 /> {t('card.remove')}
+							{pinPending ? <Spinner /> : isPinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+							{t(isPinned ? 'card.unpin' : 'card.pin')}
+						</DropdownMenuItem>
+					)}
+					{canEdit && (
+						<DropdownMenuItem
+							onClick={onEdit}
+							aria-label={t('card.editAria', { subject: actionSubject })}
+						>
+							<Pencil aria-hidden /> {t('card.edit')}
+						</DropdownMenuItem>
+					)}
+					{bodyText && (
+						<DropdownMenuItem
+							onClick={() => void copy()}
+							aria-label={t('card.copyAria', { subject: actionSubject })}
+						>
+							<Copy aria-hidden /> {t('card.copy')}
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuGroup>
+				{prefill && (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuGroup>
+							{CONVERSION_TARGETS.map((target) => {
+								const Icon = CONVERSION_ICONS[target];
+								return (
+									<DropdownMenuItem
+										key={target}
+										render={<Link href={getAnnouncementPrefillHref(shareCode, target, prefill)} />}
+										aria-label={t(`convert.${target}Aria`, { subject: actionSubject })}
+									>
+										<Icon aria-hidden /> {t(`convert.${target}`)}
+									</DropdownMenuItem>
+								);
+							})}
+						</DropdownMenuGroup>
+					</>
+				)}
+				{canModerate && (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem
+							variant="destructive"
+							onClick={onDelete}
+							aria-label={t('card.removeAria', { subject: actionSubject })}
+						>
+							<Trash2 aria-hidden /> {t('card.remove')}
+						</DropdownMenuItem>
+					</>
+				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

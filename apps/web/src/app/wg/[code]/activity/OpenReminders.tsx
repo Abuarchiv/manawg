@@ -6,7 +6,8 @@ import { SectionHead } from '@/components/wg/SectionHead';
 import { useText } from '@/components/wg/use-text';
 import { type ActivityReminder, buildActivityInbox } from '@/composition/activity';
 import { cn } from '@/shared/lib/cn';
-import { choreThing, eventThing, groceryThing, thingTone } from '@/shared/things';
+import { choreThing, groceryThing, thingTone } from '@/shared/things';
+import { postThing } from '@/shared/things/post-thing';
 
 /** What has been lying around for days, as cards to swipe through. */
 export function OpenReminders({
@@ -32,7 +33,7 @@ export function OpenReminders({
 					// A flatmate's name; "nobody" arrives as a message.
 					const assignee = typeof item.detail === 'object' && item.detail.values?.assignee;
 					const thing = post
-						? eventThing(what)
+						? postThing(what)
 						: item.kind === 'chore'
 							? choreThing(what)
 							: (groceryThing(what) ?? 'tote');

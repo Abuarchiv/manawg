@@ -85,7 +85,6 @@ export const SIZES = {
 	keys: [480, 345, 0.2],
 	kitchenroll: [182, 380, 0.86],
 	kiwi: [375, 380, 0.59],
-	lamp: [194, 301, 0.56],
 	laundry: [480, 323, 0.77],
 	leaves: [480, 310, 0.76],
 	leek: [254, 380, 0.68],

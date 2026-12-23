@@ -23,10 +23,13 @@ const CHORES: readonly Rule[] = [
 	['shovel', /schnee|\bsnow|\bnieve/],
 	['leaves', /\blaub|rasen|\bleaves\b|\blawn|\brake\b|hojas|cesped/],
 	['yellowbin', /gelbe[nr]? (tonne|sack)|plastik|plastic|recycling|reciclaje|plastico/],
-	['bluebin', /papier|blaue tonne|\bpaper|\bpapel/],
+	[
+		'bluebin',
+		/(?<!klo|toiletten|kuchen|back)papier|blaue tonne|(?<!toilet |kitchen )\bpaper|\bpapel\b(?! higienico)/,
+	],
 	['greenbin', /\bbio|kompost|compost|\borganic/],
 	['sofa', /sperrmull|bulky waste/],
-	['trashbag', /mull|abfall|\btonnen?\b|trash|garbage|rubbish|\bbins?\b|basura/],
+	['trashbag', /mull(?!ers?\b)|abfall|\btonnen?\b|trash|garbage|rubbish|\bbins?\b|basura/],
 	['box', /karton|pappe|cardboard|carton/],
 	['crate', /pfand|leergut|altglas|flasche|bottle|vidrio|botella|envase/],
 	['vacuum', /saug|teppich|carpet|vacuum|hoover|aspira/],
@@ -122,7 +125,7 @@ const GROCERIES: readonly Rule[] = [
 	],
 	['corn', /\bmais\b|(?<!pop)corn\b|\bmaiz/],
 	['cucumber', /gurke|cucumber|pepino/],
-	['mushroom', /pilz|champignon|mushroom|champinon|\bsetas?\b/],
+	['mushroom', /(?<!schimmel)pilz|champignon|mushroom|champinon|\bsetas?\b/],
 	['carrot', /karotte|mohre|carrot|zanahoria/],
 	['lemon', /zitrone|limette|lemon|\blimes?\b|limon/],
 	['avocado', /avocado|aguacate/],
@@ -180,10 +183,9 @@ const GROCERIES: readonly Rule[] = [
 
 const EXPENSES: readonly Rule[] = [
 	['powerstrip', /kabel|steckdose|\bcable|socket|extension (lead|cord)|enchufe/],
-	['bulb', /strom|electric|energi|\bpower\b|\bluz\b/],
-	['lamp', /\blampen?\b|\blamps?\b|lampara/],
+	['bulb', /strom|electric|energi|\bpower\b|\bluz\b|\blampen?\b|\blamps?\b|lampara/],
 	['router', /internet|wlan|wi-?fi|\bdsl\b|telekom|vodafone|\bo2\b|broadband/],
-	['keys', /miete|kaution|schlussel|\brent\b|deposit|alquiler|fianza|llave/],
+	['keys', /miete|kaution|schlussel|\bkeys?\b|\brent\b|deposit|alquiler|fianza|llave/],
 	['radiator', /heiz|thermostat|heating|radiator|calefaccion/],
 	['kettle', /\bgas\b|nebenkosten|utilities/],
 	['washing', /waschmaschine|trockner|washing machine|\bdryer|lavadora|secadora/],
@@ -198,7 +200,7 @@ const EXPENSES: readonly Rule[] = [
 	['remote', /netflix|disney|spotify|streaming|rundfunk|\bgez\b/],
 	['cheese', /raclette|fondue/],
 	['sausages', /grill|\bbbq|barbecue|barbacoa/],
-	['cake', /(?<!pfann)kuchen|torte|\bcake|pastel|tarta/],
+	['cake', /(?<!pfann)kuchen\b|torte|\bcake|pastel|tarta/],
 	['cocktail', /cocktail|\bbar\b/],
 	['popcorn', /kino|cinema|movie|\bfilm|\bcine\b/],
 	['gamepad', /playstation|xbox|nintendo|\bswitch\b|videospiel|video game|videojuego/],
@@ -242,8 +244,8 @@ const EXPENSES: readonly Rule[] = [
 		'travelbag',
 		/reise|urlaub|\w*bahn\b|\bzug\b|\w*ticket|\btrain|billete|\btrip\b|travel|holiday|\bviaje|vacacion/,
 	],
-	['box', /paket|versand|\bpost\b|porto|parcel|amazon|umzug|shipping|mudanza|envio/],
-	['pan', /pfanne|\btopf|kuche|kitchen|cocina/],
+	['box', /paket|paquete|versand|\bpost\b|porto|parcel|amazon|umzug|shipping|mudanza|envio/],
+	['pan', /pfanne|\btopf|kuche(?!nrolle)|kitchen(?! (roll|towel))|cocina/],
 	['netbag', /wochenmarkt|farmers|\bbio(?!mull|tonne|abfall)/],
 	[
 		'tote',
@@ -285,7 +287,8 @@ const find = (rules: readonly Rule[], text: string): Thing | undefined => {
 	return rules.find(([, pattern]) => pattern.test(words))?.[0];
 };
 
-export const choreThing = (title: string): Thing => find(CHORES, title) ?? 'gloves';
+export const choreThing = (title: string): Thing =>
+	find(CHORES, title) ?? find(GROCERIES, title) ?? 'gloves';
 /** Undefined for groceries without a photo. */
 export const groceryThing = (name: string): Thing | undefined => find(GROCERIES, name);
 export const expenseThing = (title: string): Thing =>

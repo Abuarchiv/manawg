@@ -1,30 +1,27 @@
 'use client';
-import { Pencil, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactElement, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Field, FieldGroup } from '@/components/ui/field';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
+import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
 import { formatTimeFull, relativeTimeMessage } from '@/core/utils/time';
-import { isRestorableDraft } from '@/features/announcements/announcement-edits';
 import { COMMENT_MAX } from '@/features/announcements/constants';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 import type { AnnouncementComment } from './announcement-types';
+import { CommentDeleteDialog } from './CommentDeleteDialog';
+import { withLinks } from './PostText';
+import { useCommentDraft } from './use-comment-draft';
 
 export function actionLabelSubject(value: string, fallback: string): string {
 	const normalized = value.trim().replace(/\s+/g, ' ');
@@ -33,44 +30,23 @@ export function actionLabelSubject(value: string, fallback: string): string {
 		: normalized || fallback;
 }
 
-// Comment input survives hiding a thread, filtering a card, and route changes.
-// Keys include the household, member and post/comment; no shared draft context.
-export function useCommentDraft(key: string, initial = '') {
-	const [draft, setDraft] = useState(initial);
-	const [restored, setRestored] = useState(false);
-	useEffect(() => {
-		const saved = readDraft<{ content?: string }>(key);
-		if (isRestorableDraft(saved, initial)) {
-			setDraft(saved.content);
-			setRestored(true);
-		} else if (saved) removeDraft(key);
-	}, [key, initial]);
-	function change(value: string) {
-		setDraft(value);
-		setRestored(Boolean(value));
-		if (value) writeDraft(key, { content: value });
-		else removeDraft(key);
-	}
-	function clear() {
-		setDraft('');
-		setRestored(false);
-		removeDraft(key);
-	}
-	return { draft, change, clear, restored };
-}
+/** Bubble in the colour of the person, mixed as in the chat. */
+const PERSON_BUBBLE =
+	'bg-[color-mix(in_oklab,var(--member)_40%,#fff)] dark:bg-[color-mix(in_oklab,var(--member-ink)_60%,#2a2a28)]';
 
+/** One reply as a bubble: own ones yellow on the right, everyone else's in their colour. */
 export function CommentRow({
 	comment,
-	canEdit,
-	canDelete,
+	own,
+	isAdmin,
 	draftKey,
 	onUpdate,
 	onDelete,
 }: {
 	comment: AnnouncementComment;
-	canEdit: boolean;
-	/** Own replies, or any reply for the WG admin. */
-	canDelete: boolean;
+	own: boolean;
+	/** Admins of the flat may remove any reply, only the author edits one. */
+	isAdmin: boolean;
 	draftKey: string;
 	onUpdate: (content: string) => Promise<boolean>;
 	onDelete: () => Promise<boolean>;
@@ -79,30 +55,29 @@ export function CommentRow({
 	const tCommon = useTranslations('common');
 	const render = useMessage();
 	const locale = useLocale() as Locale;
+	const sending = comment.id.startsWith('temp-');
+	const canEdit = own && !sending;
+	const canDelete = (own || isAdmin) && !sending;
+	const authorName = comment.authorName || tCommon('unknownPerson');
 	const [editing, setEditing] = useState(false);
 	const draft = useCommentDraft(draftKey, comment.content);
 	const editorRef = useRef<HTMLTextAreaElement>(null);
-	const focusEditorOnEditRef = useRef(false);
-	const editButtonRef = useRef<HTMLButtonElement>(null);
-	const focusEditButtonRef = useRef(false);
+	const menuButtonRef = useRef<HTMLButtonElement>(null);
+	const focusMenuButtonRef = useRef(false);
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const pendingRef = useRef(false);
 	const actionSubject = actionLabelSubject(comment.content, t('subject.emptyReply'));
+	const tint = memberTint(comment.authorName || '?');
 	useEffect(() => {
 		if (draft.restored && canEdit) setEditing(true);
 	}, [draft.restored, canEdit]);
+	// After save/cancel the editor is gone: return focus to the menu button.
 	useEffect(() => {
-		if (!editing || !focusEditorOnEditRef.current) return;
-		focusEditorOnEditRef.current = false;
-		editorRef.current?.focus();
-	}, [editing]);
-	// After save/cancel the editor is gone: return focus to the edit button.
-	useEffect(() => {
-		if (editing || pending || !focusEditButtonRef.current) return;
-		focusEditButtonRef.current = false;
-		editButtonRef.current?.focus();
+		if (editing || pending || !focusMenuButtonRef.current) return;
+		focusMenuButtonRef.current = false;
+		menuButtonRef.current?.focus();
 	}, [editing, pending]);
 	async function save() {
 		if (!draft.draft.trim() || pendingRef.current) return;
@@ -112,7 +87,7 @@ export function CommentRow({
 		try {
 			if (await onUpdate(draft.draft.trim())) {
 				draft.clear();
-				focusEditButtonRef.current = true;
+				focusMenuButtonRef.current = true;
 				setEditing(false);
 			} else setError(true);
 		} finally {
@@ -136,78 +111,68 @@ export function CommentRow({
 			setPending(false);
 		}
 	}
+	function startEditing() {
+		if (!draft.restored) draft.change(comment.content);
+		setEditing(true);
+	}
 	return (
-		<li className="flex min-w-0 gap-2" aria-busy={pending || comment.id.startsWith('temp-')}>
-			<MemberAvatar name={comment.authorName || '?'} size={24} />
-			<div className="flex min-w-0 flex-1 flex-col gap-2">
-				<div className="flex flex-wrap items-center gap-2">
-					<span className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
-						{comment.authorName || tCommon('unknownPerson')}
-					</span>
+		<li
+			className={cn('flex min-w-0 flex-col gap-1', own ? 'items-end' : 'items-start')}
+			aria-busy={pending || sending}
+		>
+			<div
+				className={cn(
+					'flex max-w-full min-w-0 flex-wrap items-baseline gap-x-2 text-meta',
+					!own && 'pl-11 @max-[14rem]:pl-0',
+				)}
+			>
+				{!own && (
+					<span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{authorName}</span>
+				)}
+				{own && <span className="sr-only">{authorName}</span>}
+				{sending ? (
+					<output className="inline-flex items-center gap-1.5 text-muted-foreground">
+						<Spinner className="size-3" /> {t('comment.sending')}
+					</output>
+				) : (
 					<time
 						dateTime={comment.createdAt}
 						title={formatTimeFull(comment.createdAt, locale)}
-						className="text-xs text-muted-foreground"
+						className="text-muted-foreground"
 					>
 						{render(relativeTimeMessage(comment.createdAt, Date.now(), locale))}
 					</time>
-					{comment.id.startsWith('temp-') && (
-						<output className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-							<Spinner /> {t('comment.sending')}
-						</output>
-					)}
-					{(canEdit || canDelete) && !editing && (
-						<span className="ml-auto flex gap-1">
-							{canEdit && (
-								<Button
-									ref={editButtonRef}
-									variant="ghost"
-									size="icon-sm"
-									disabled={pending}
-									aria-label={t('comment.editAria', { subject: actionSubject })}
-									onClick={() => {
-										if (!draft.restored) draft.change(comment.content);
-										focusEditorOnEditRef.current = true;
-										setEditing(true);
-									}}
-								>
-									<Pencil aria-hidden />
-								</Button>
-							)}
-							{canDelete && (
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									disabled={pending}
-									aria-label={t('comment.removeAria', { subject: actionSubject })}
-									onClick={() => {
-										setError(false);
-										setConfirmOpen(true);
-									}}
-								>
-									<Trash2 aria-hidden />
-								</Button>
-							)}
-						</span>
-					)}
-				</div>
+				)}
+			</div>
+			<div
+				className={cn(
+					// With large text the menu moves below the words, and they get the whole line.
+					'flex max-w-full min-w-0 items-end gap-2 @max-[14rem]:flex-wrap',
+					own && 'flex-row-reverse',
+					own && !editing && 'pl-6 @max-[14rem]:pl-0',
+					editing && 'w-full',
+				)}
+			>
 				{editing ? (
-					<FieldGroup className="gap-2">
-						<Field data-invalid={error} className="data-[invalid=true]:text-foreground">
-							<Textarea
-								ref={editorRef}
-								value={draft.draft}
-								onChange={(event) => draft.change(event.target.value)}
-								readOnly={pending}
-								aria-busy={pending}
-								maxLength={COMMENT_MAX}
-								rows={2}
-								aria-label={t('comment.editorAria')}
-								aria-invalid={error}
-								aria-describedby={error ? `comment-edit-error-${comment.id}` : undefined}
-								className="text-base read-only:opacity-60"
-							/>
-						</Field>
+					<div className="flex w-full min-w-0 flex-col gap-2">
+						<Textarea
+							ref={editorRef}
+							value={draft.draft}
+							onChange={(event) => draft.change(event.target.value)}
+							readOnly={pending}
+							aria-busy={pending}
+							maxLength={COMMENT_MAX}
+							rows={2}
+							aria-label={t('comment.editorAria')}
+							aria-invalid={error}
+							aria-describedby={error ? `comment-edit-error-${comment.id}` : undefined}
+							className="min-h-18 rounded-xl border-transparent bg-secondary read-only:opacity-60"
+						/>
+						{error && (
+							<Alert id={`comment-edit-error-${comment.id}`} variant="destructive">
+								<AlertDescription>{t('comment.saveFailed')}</AlertDescription>
+							</Alert>
+						)}
 						<div className="flex flex-wrap justify-end gap-2">
 							<Button
 								variant="ghost"
@@ -215,7 +180,8 @@ export function CommentRow({
 								onClick={() => {
 									// Drop the draft so the next edit starts from the current comment text.
 									draft.clear();
-									focusEditButtonRef.current = true;
+									setError(false);
+									focusMenuButtonRef.current = true;
 									setEditing(false);
 								}}
 							>
@@ -226,21 +192,78 @@ export function CommentRow({
 								onClick={() => void save()}
 								aria-label={t('comment.saveAria', { subject: actionSubject })}
 							>
-								{pending && <Spinner data-icon="inline-start" aria-hidden />}{' '}
+								{pending && <Spinner data-icon="inline-start" aria-hidden />}
 								{pending ? t('comment.saving') : t('comment.save')}
 							</Button>
 						</div>
-					</FieldGroup>
+					</div>
 				) : (
-					<p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{comment.content}</p>
+					<>
+						{!own && (
+							<MemberAvatar
+								name={comment.authorName || '?'}
+								size={36}
+								className="@max-[14rem]:hidden"
+							/>
+						)}
+						<p
+							className={cn(
+								'min-w-0 rounded-[1.25rem] px-4 py-2.5 text-body whitespace-pre-wrap [overflow-wrap:anywhere]',
+								own ? 'rounded-br-sm bg-yellow text-on-yellow' : cn('rounded-bl-sm', PERSON_BUBBLE),
+								sending && 'opacity-60',
+							)}
+							style={
+								{ '--member': tint.backgroundColor, '--member-ink': tint.color } as CSSProperties
+							}
+						>
+							{withLinks(comment.content)}
+						</p>
+					</>
 				)}
-				{error && editing && (
-					<Alert id={`comment-edit-error-${comment.id}`} variant="destructive">
-						<AlertDescription>{t('comment.saveFailed')}</AlertDescription>
-					</Alert>
+				{(canEdit || canDelete) && (
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							render={<Button ref={menuButtonRef} variant="ghost" size="icon-xs" />}
+							className={cn(
+								'shrink-0 self-center text-muted-foreground',
+								editing && 'invisible absolute',
+							)}
+							aria-label={t('comment.actionsAria', { subject: actionSubject })}
+							disabled={pending}
+						>
+							<MoreHorizontal aria-hidden />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent
+							align="end"
+							className="w-48 max-w-[calc(100vw-2rem)]"
+							// Its button hides while editing, so the closing menu hands over to the editor.
+							finalFocus={() => editorRef.current ?? true}
+						>
+							{canEdit && (
+								<DropdownMenuItem
+									onClick={startEditing}
+									aria-label={t('comment.editAria', { subject: actionSubject })}
+								>
+									<Pencil aria-hidden /> {t('comment.edit')}
+								</DropdownMenuItem>
+							)}
+							{canDelete && (
+								<DropdownMenuItem
+									variant="destructive"
+									onClick={() => {
+										setError(false);
+										setConfirmOpen(true);
+									}}
+									aria-label={t('comment.removeAria', { subject: actionSubject })}
+								>
+									<Trash2 aria-hidden /> {t('comment.remove')}
+								</DropdownMenuItem>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
 				)}
 			</div>
-			<AlertDialog
+			<CommentDeleteDialog
 				open={confirmOpen}
 				onOpenChange={(open) => {
 					// pendingRef locks synchronously: the built-in close runs before the next render.
@@ -248,40 +271,13 @@ export function CommentRow({
 					setConfirmOpen(open);
 					if (!open) setError(false);
 				}}
-			>
-				<AlertDialogContent>
-					<AlertDialogHeader>
-						<AlertDialogTitle>{t('comment.removeTitle')}</AlertDialogTitle>
-						<AlertDialogDescription>
-							{t('comment.removeBody', {
-								own: canEdit ? 'yes' : 'other',
-								author: comment.authorName || tCommon('unknownPerson'),
-								subject: actionSubject,
-							})}
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					{error && (
-						<Alert variant="destructive">
-							<AlertDescription>{t('comment.removeFailed')}</AlertDescription>
-						</Alert>
-					)}
-					<AlertDialogFooter>
-						<AlertDialogCancel disabled={pending} className="min-h-11">
-							{t('comment.cancel')}
-						</AlertDialogCancel>
-						<AlertDialogAction
-							variant="destructive"
-							disabled={pending}
-							className="min-h-11"
-							aria-label={t('comment.removeConfirmAria', { subject: actionSubject })}
-							onClick={() => void remove()}
-						>
-							{pending && <Spinner data-icon="inline-start" aria-hidden />}
-							{pending ? t('comment.removing') : t('comment.remove')}
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
+				own={own}
+				authorName={authorName}
+				actionSubject={actionSubject}
+				pending={pending}
+				failed={error}
+				onDelete={() => void remove()}
+			/>
 		</li>
 	);
 }

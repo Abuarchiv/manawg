@@ -1,37 +1,25 @@
 'use client';
-import { ChevronDown, ImagePlus, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactElement, type RefObject, useState } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ImageUploader } from '@/components/wg/ImageUploader';
-import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
+import { SheetBar } from '@/components/wg/SheetBar';
 import type { AnnouncementKind } from '@/features/announcements/components/announcement-types';
 import { CONTENT_MAX } from '@/features/announcements/constants';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import { AnnouncementFields } from './AnnouncementFields';
+
+/** The shared upload area as one line: here a picture is an extra, not the point of the form. */
+const IMAGE_LINE =
+	'[&_label]:min-h-11 [&_label]:w-fit [&_label]:flex-row [&_label]:rounded-full [&_label]:border-0 [&_label]:bg-transparent [&_label]:p-0 [&_label]:font-semibold [&_label]:text-muted-foreground [&_label>span+span]:sr-only [&_label>svg]:size-5.5';
 
 interface AnnouncementComposerProps {
 	open: boolean;
 	/** Trigger to which focus returns after closing. */
 	finalFocusRef: RefObject<HTMLElement | null>;
-	authorName: string;
 	submitting: boolean;
 	kind: AnnouncementKind;
 	onKindChange: (kind: AnnouncementKind) => void;
@@ -49,7 +37,6 @@ interface AnnouncementComposerProps {
 export function AnnouncementComposer({
 	open,
 	finalFocusRef,
-	authorName,
 	submitting,
 	kind,
 	onKindChange,
@@ -63,10 +50,8 @@ export function AnnouncementComposer({
 	onClose,
 	onSubmit,
 }: AnnouncementComposerProps): ReactElement {
-	const t = useTranslations('pinboard');
+	const t = useTranslations('pinboard.composer');
 	const render = useMessage();
-	const fieldInvalid = Boolean(error) && (content.trim() === '' || content.length > CONTENT_MAX);
-	const [attachmentOpen, setAttachmentOpen] = useState(Boolean(imageUrl));
 	// Posting while the image still uploads would publish the post without it.
 	const [imageUploading, setImageUploading] = useState(false);
 	return (
@@ -76,88 +61,40 @@ export function AnnouncementComposer({
 				if (!next && !submitting) onClose();
 			}}
 		>
-			<DrawerContent
-				className="mx-auto w-full max-w-md"
-				initialFocus={textareaRef}
-				finalFocus={finalFocusRef}
-				aria-busy={submitting}
-			>
-				<DrawerHeader>
-					<DrawerTitle>{t('composer.title')}</DrawerTitle>
-					<DrawerDescription className="sr-only">{t('composer.description')}</DrawerDescription>
-				</DrawerHeader>
-				<div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
-					<FieldGroup>
-						<Field>
-							<FieldLabel id="announcement-kind-label" className="sr-only">
-								{t('composer.kindLabel')}
-							</FieldLabel>
-							<ToggleGroup
-								value={[kind]}
-								onValueChange={(values) => {
-									const selected = ANNOUNCEMENT_KINDS.find((option) => option === values[0]);
-									if (selected) onKindChange(selected);
-								}}
+			<DrawerContent initialFocus={textareaRef} finalFocus={finalFocusRef} aria-busy={submitting}>
+				<SheetBar title={t('title')} />
+				<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-2 pb-5">
+					<AnnouncementFields
+						id="announcement-content"
+						content={content}
+						onContentChange={onContentChange}
+						kind={kind}
+						onKindChange={onKindChange}
+						textareaRef={textareaRef}
+						busy={submitting}
+						invalid={Boolean(error) && (content.trim() === '' || content.length > CONTENT_MAX)}
+						describedBy={error ? 'announcement-error' : 'announcement-count'}
+						showThing={!imageUrl}
+					>
+						<div className={imageUrl ? undefined : IMAGE_LINE}>
+							<ImageUploader
+								shareCode={shareCode}
+								purpose="announcement"
+								value={imageUrl}
+								onChange={onImageUrlChange}
 								disabled={submitting}
-								spacing={1}
-								variant="outline"
-								className="flex-wrap"
-								aria-labelledby="announcement-kind-label"
-							>
-								{ANNOUNCEMENT_KINDS.map((option) => (
-									<ToggleGroupItem key={option} value={option} className="px-2">
-										{t(`kind.${option}`)}
-									</ToggleGroupItem>
-								))}
-							</ToggleGroup>
-						</Field>
-						<Field data-invalid={fieldInvalid} className="data-[invalid=true]:text-foreground">
-							<FieldLabel htmlFor="announcement-content" className="sr-only">
-								{t('composer.textLabel')}
-							</FieldLabel>
-							<Textarea
-								ref={textareaRef}
-								id="announcement-content"
-								value={content}
-								onChange={(e) => onContentChange(e.target.value)}
-								readOnly={submitting}
-								aria-busy={submitting}
-								maxLength={CONTENT_MAX}
-								rows={3}
-								aria-invalid={fieldInvalid}
-								aria-describedby={error ? 'announcement-error' : 'announcement-count'}
-								placeholder={t('composer.placeholder', { name: authorName })}
-								className="min-h-20 text-base read-only:opacity-60"
+								imageLabel={t('imageLabel')}
+								onUploadingChange={setImageUploading}
 							/>
-						</Field>
-					</FieldGroup>
-					<Collapsible open={attachmentOpen || Boolean(imageUrl)} onOpenChange={setAttachmentOpen}>
-						<CollapsibleTrigger render={<Button variant="outline" />} disabled={submitting}>
-							<ImagePlus data-icon="inline-start" aria-hidden />
-							{imageUrl ? t('composer.attached') : t('composer.attach')}
-							<ChevronDown data-icon="inline-end" aria-hidden />
-						</CollapsibleTrigger>
-						<CollapsiblePanel keepRendered inert={!attachmentOpen && !imageUrl}>
-							<div className="pt-3">
-								<ImageUploader
-									shareCode={shareCode}
-									purpose="announcement"
-									value={imageUrl}
-									onChange={onImageUrlChange}
-									disabled={submitting}
-									imageLabel={t('composer.imageLabel')}
-									onUploadingChange={setImageUploading}
-								/>
-							</div>
-						</CollapsiblePanel>
-					</Collapsible>
+						</div>
+					</AnnouncementFields>
 					{error && (
 						<Alert id="announcement-error" variant="destructive">
 							<AlertDescription>{render(error)}</AlertDescription>
 						</Alert>
 					)}
 				</div>
-				<DrawerFooter className="border-t pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+				<DrawerFooter>
 					<span
 						id="announcement-count"
 						className={`self-end text-xs text-muted-foreground ${content.length < CONTENT_MAX * 0.8 ? 'sr-only' : ''}`}
@@ -166,19 +103,13 @@ export function AnnouncementComposer({
 					</span>
 					<Button
 						type="button"
+						size="lg"
 						className="w-full"
 						onClick={onSubmit}
 						disabled={submitting || imageUploading || content.trim().length === 0}
 					>
-						{submitting ? (
-							<Spinner data-icon="inline-start" aria-hidden />
-						) : (
-							<Send data-icon="inline-start" aria-hidden />
-						)}
-						{submitting ? t('composer.posting') : t('composer.post')}
-					</Button>
-					<Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
-						{t('composer.cancel')}
+						{submitting && <Spinner data-icon="inline-start" aria-hidden />}
+						{submitting ? t('posting') : t('post')}
 					</Button>
 				</DrawerFooter>
 			</DrawerContent>

@@ -9,11 +9,9 @@ export default {
 	page: {
 		title: 'Tablón de anuncios',
 		newPosts: '{count, plural, one {# publicación nueva} other {# publicaciones nuevas}}',
-		queued:
-			'{count, plural, one {# acción sin conexión espera para sincronizarse.} other {# acciones sin conexión esperan para sincronizarse.}}',
 		reload: 'Recargar el tablón',
 		emptyTitle: 'Aún no hay publicaciones',
-		emptyHint: 'Comparte una nota o una pregunta con tu piso.',
+		emptyHint: 'Todo el piso ve lo que escribes aquí.',
 		nothingOpenTitle: 'Nada pendiente',
 		nothingOpenHint: 'Lo resuelto o marcado como hecho desaparece del tablón.',
 		listAria: 'Publicaciones del tablón',
@@ -21,6 +19,19 @@ export default {
 		continueDraft: 'Continuar borrador',
 		addPost: 'Añadir publicación',
 		loadingAria: 'Cargando el tablón',
+	},
+	/** Three ways to begin on an empty board. */
+	start: {
+		question: { title: 'Preguntar algo', example: '¿Quién está en casa el sábado?' },
+		request: { title: 'Pedir ayuda', example: '¿Quién me ayuda a montar la estantería?' },
+		info: { title: 'Avisar de algo', example: 'La llave de repuesto está ahora en el pasillo.' },
+	},
+	/** A post written offline that is not on the server yet. */
+	queued: {
+		waiting: 'Se enviará cuando tengas conexión',
+		sending: 'Enviando',
+		photo: 'La foto se envía también.',
+		stuck: 'No enviada, revísala arriba',
 	},
 	load: { board: 'No se pudo cargar el tablón' },
 	kind: {
@@ -39,8 +50,11 @@ export default {
 	reaction: {
 		seen: 'Visto',
 		take: 'Me encargo',
+		join: 'Yo ayudo',
 		ok: 'Me parece bien',
 	},
+	/** Short enough for the ground beside a row being swiped. */
+	swipe: { reply: 'Responder', seen: 'Visto', take: 'Lo hago', join: 'Ayudo', ok: 'Vale' },
 	convert: {
 		shopping: 'Añadir a la lista de la compra',
 		chore: 'Añadir al plan de limpieza',
@@ -54,11 +68,15 @@ export default {
 	card: {
 		pinned: 'Fijada',
 		actionsAria: 'Acciones de la publicación: {subject}',
-		openSource: 'Abrir origen',
-		openSourceAria: 'Abrir origen: {subject}',
+		openSource: 'Ir a {source}',
+		openSourceAria: 'Ir a {source}: {subject}',
 		reactAria: 'Reaccionar con “{label}”: {subject}',
 		edit: 'Editar',
 		editAria: 'Editar publicación: {subject}',
+		copy: 'Copiar texto',
+		copyAria: 'Copiar texto: {subject}',
+		copied: 'Texto copiado.',
+		copyFailed: 'No se pudo copiar. Selecciona el texto a mano en las respuestas.',
 		pin: 'Fijar',
 		pinAria: 'Fijar publicación: {subject}',
 		unpin: 'Desfijar',
@@ -73,6 +91,10 @@ export default {
 		showMore: 'Mostrar más',
 		imageAria: 'Abrir imagen adjunta: {subject}',
 		takers: '{count, plural, one {{names} se encarga de esto} other {{names} se encargan de esto}}',
+		takersWithYou: '{count, plural, =1 {Te encargas tú} other {Os encargáis {names}}}',
+		you: 'tú',
+		untake: 'Ya no me encargo',
+		untakeAria: 'Ya no me encargo: {subject}',
 		saving: 'Guardando…',
 	},
 	delete: {
@@ -83,29 +105,41 @@ export default {
 		removing: 'Eliminando…',
 		remove: 'Eliminar',
 	},
+	fields: {
+		text: 'Texto de la publicación',
+		placeholder: {
+			info: '¿Qué debería saber tu piso?',
+			question: '¿Qué quieres saber?',
+			problem: '¿Qué no funciona?',
+			request: '¿Con qué necesitas ayuda?',
+			decision: '¿Qué se ha decidido?',
+		},
+		kind: 'Tipo de publicación',
+	},
 	edit: {
 		title: 'Editar publicación',
-		description: 'Cambia el texto y el tipo de tu publicación.',
-		kindLabel: 'Tipo de publicación',
-		textLabel: 'Texto de la publicación',
 		imageKept: 'La imagen adjunta se queda como está.',
 		saving: 'Guardando…',
 		save: 'Guardar',
-		cancel: 'Cancelar',
 	},
 	footer: {
 		reactionAria: 'Reacción “{label}”: {subject}',
-		repliesAria: 'Mostrar respuestas: {subject}',
-		repliesAriaCount: 'Mostrar respuestas: {subject} ({count})',
+		replies: '{count, plural, =0 {Responder} one {# respuesta} other {# respuestas}}',
+		repliesAria: '{label}: {subject}',
+		/** A reply has been started and not sent. */
+		draftAria: '{label}, borrador: {subject}',
 		resolve: 'Resuelta',
 		resolveAria: 'Marcar como resuelta: {subject}',
 		replyFailed:
 			'No se guardó la respuesta. Tu texto se conserva para que puedas enviarlo de nuevo.',
 		replyAria: 'Escribir una respuesta: {subject}',
-		replyPlaceholder: 'Escribe una respuesta',
-		sendAria: 'Responder: {subject}',
+		replyPlaceholder: 'Responder',
+		send: 'Enviar',
 	},
+	thread: { title: 'Respuestas' },
 	comment: {
+		actionsAria: 'Acciones de la respuesta: {subject}',
+		edit: 'Editar',
 		sending: 'Enviando…',
 		editAria: 'Editar respuesta: {subject}',
 		removeAria: 'Eliminar respuesta: {subject}',
@@ -125,16 +159,9 @@ export default {
 	},
 	composer: {
 		title: 'Nueva publicación',
-		description: 'Comparte una pregunta, una nota o un problema con tu piso.',
-		kindLabel: 'Tipo de publicación',
-		textLabel: 'Texto de la publicación',
-		placeholder: '¿Qué hay de nuevo, {name}?',
-		attach: 'Adjuntar imagen',
-		attached: 'Imagen adjunta',
 		imageLabel: 'Imagen de la publicación',
 		posting: 'Publicando…',
 		post: 'Publicar',
-		cancel: 'Cancelar',
 	},
 	errors: {
 		createSubject: 'No se pudo guardar la publicación',
@@ -183,10 +210,10 @@ export default {
 		queueEditAlreadySent: 'La entrada ya se ha enviado. Revisa la lista.',
 	},
 	notices: {
-		savedOffline: 'Guardado sin conexión. Se sincronizará cuando vuelvas a tener conexión.',
+		savedOffline: 'Guardado sin conexión.',
 		published: 'Publicación publicada.',
 		resolved: 'Marcada como resuelta.',
-		archived: 'Marcada como hecha. La publicación desaparece del tablón.',
+		archived: 'Marcada como hecha. La publicación ya no está en tu tablón.',
 		archivedLink: 'Esta publicación está resuelta o marcada como hecha y ya no está en el tablón.',
 		deliveryFailed: 'Guardado. No se pudieron enviar todas las notificaciones push.',
 		deliveryUnknown: 'Guardado. No se pudo confirmar el envío de las notificaciones push.',
