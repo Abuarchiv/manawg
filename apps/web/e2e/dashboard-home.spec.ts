@@ -207,7 +207,7 @@ test.describe('daily overview home', () => {
 		const agenda = page.getByRole('region', { name: 'Diese Woche' });
 		// Overdue entries lead the row and say since when they are open.
 		await expect(agenda.getByRole('listitem').first()).toContainText(
-			/Seit Samstag offen.*Flur reinigen/,
+			/Flur reinigen.*Seit Samstag offen/,
 		);
 		await expect(agenda.getByText('Küche putzen', { exact: true })).toBeVisible();
 		await expect(agenda.getByText('WG-Frühstück', { exact: true })).toBeVisible();

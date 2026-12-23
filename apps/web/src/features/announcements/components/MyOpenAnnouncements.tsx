@@ -28,7 +28,10 @@ export function MyOpenAnnouncements({
 				several ? 'flex-col gap-2' : 'flex-wrap items-center gap-x-3 gap-y-2',
 			)}
 		>
-			<h2 id="my-announcements" className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
+			<h2
+				id="my-announcements"
+				className="min-w-0 text-sm font-semibold font-stretch-normal [overflow-wrap:anywhere]"
+			>
 				{t('title')}
 			</h2>
 			<ul

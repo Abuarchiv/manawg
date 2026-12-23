@@ -36,7 +36,7 @@ function Nothing({
 	return (
 		<div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-balance">
 			<ThingPhoto thing={thing} box={176} className="thing-shadow mb-2" />
-			<p className="text-xl font-bold">{title}</p>
+			<p className="text-2xl font-cut">{title}</p>
 			{children}
 		</div>
 	);
@@ -58,7 +58,7 @@ function DayHead({ date }: { date: string }) {
 			<span className="inline-block first-letter:uppercase">
 				{relation ? t(relation) : format({ weekday: 'long' })}
 			</span>{' '}
-			<span className="inline-block text-meta font-normal tracking-normal text-muted-foreground first-letter:uppercase">
+			<span className="inline-block text-meta font-normal font-stretch-normal tracking-normal text-muted-foreground first-letter:uppercase">
 				{format({ ...(relation && { weekday: 'long' }), day: 'numeric', month: 'long' })}
 			</span>
 		</h2>

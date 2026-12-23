@@ -29,15 +29,15 @@ export function RollingAmount({
 			<span className="sr-only">{text}</span>
 			<span
 				aria-hidden
-				className="flex w-full items-baseline [justify-content:inherit] leading-[1.12] font-extrabold tracking-[-0.045em] whitespace-pre"
-				style={{ fontSize: `min(${rem}rem, ${(100 / (chars.length * 0.56)).toFixed(2)}cqi)` }}
+				className="flex w-full items-baseline [justify-content:inherit] leading-[1.12] font-cut whitespace-pre"
+				style={{ fontSize: `min(${rem}rem, ${(100 / (chars.length * 0.45)).toFixed(2)}cqi)` }}
 			>
 				{chars.map(({ char, key }) => (
 					<span
 						key={key}
 						className={cn(
 							'inline-block animate-in duration-300 ease-out fade-in-0 slide-in-from-bottom-3',
-							!NUMBER.test(char) && 'text-[0.78em] font-bold',
+							!NUMBER.test(char) && 'text-[0.78em]',
 							// The space before the currency sign is narrower than a full one at this size.
 							/\s/.test(char) && 'w-[0.16em]',
 						)}

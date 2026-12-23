@@ -52,7 +52,7 @@ export function TimeFields({
 	if (allDay) return children;
 	return (
 		<div className="@container min-w-0 pt-4">
-			<div className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-3 text-[length:max(1.375rem,min(2.5rem,11.5cqw))] leading-none font-extrabold tracking-[-0.045em]">
+			<div className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-3 text-[length:max(1.375rem,min(2.5rem,11.5cqw))] leading-none font-cut">
 				<PickerText text={clock(startTime)}>
 					<input
 						id={`${idPrefix}-start-time`}

@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { Stage } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
@@ -18,7 +17,7 @@ export function SettingsStage() {
 	const [editing, setEditing] = useState<'member' | 'wg' | null>(null);
 
 	return (
-		<Stage>
+		<div className="px-5 pb-3">
 			<div
 				className={
 					'@container relative flex min-h-26 flex-col items-start pt-1 *:[--face-room:100px] @max-[17rem]:*:[--face-room:0px]'
@@ -69,6 +68,6 @@ export function SettingsStage() {
 					</p>
 				)}
 			</div>
-		</Stage>
+		</div>
 	);
 }

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { memo, useState } from 'react';
 import { CheckIcon, ClockIcon, PencilIcon, ReceiptIcon, TrashIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { formatEuroCents } from '@/core/utils/money';
 import { parseValidDate } from '@/core/utils/time';
@@ -151,7 +152,12 @@ export const ExpenseRow = memo(function ExpenseRow({
 								'delay-300 duration-500 ease-[cubic-bezier(0.25,1.6,0.5,1)] fill-mode-backwards motion-safe:animate-in zoom-in-0 spin-in-[-20deg]',
 						)}
 					>
-						<ThingTile key={picture} thing={picture} size={46} />
+						<ThingTile key={picture} thing={picture} size={48} />
+						<MemberAvatar
+							name={payer}
+							size={20}
+							className="absolute -right-1.5 -bottom-1 ring-2 ring-background"
+						/>
 					</span>
 					{/* Two lines and not two columns: the title gets the room the short amount leaves. */}
 					<span className="flex min-w-0 flex-1 flex-col">

@@ -31,7 +31,7 @@ export function AnnouncementEmpty({
 					box={196}
 					className="thing-shadow absolute -top-3 -right-4 [--turn:9deg] rotate-(--turn) motion-safe:animate-story-thing @max-[14rem]:hidden"
 				/>
-				<h2 className="relative max-w-[9ch] text-[length:clamp(1.5rem,10cqw,2.25rem)] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance">
+				<h2 className="relative max-w-[9ch] text-[length:clamp(1.5rem,10cqw,2.25rem)] leading-[1.05] font-cut text-balance">
 					{title}
 				</h2>
 				<p className="relative max-w-[24ch] text-body font-medium text-pretty">{hint}</p>
@@ -48,7 +48,7 @@ export function AnnouncementEmpty({
 								<ThingPhoto thing={start.thing} box={84} className="thing-shadow" />
 							</span>
 							<span className="flex min-w-0 flex-1 flex-col gap-0.5">
-								<span className="text-xl leading-tight font-bold">{t(`${start.kind}.title`)}</span>
+								<span className="text-2xl leading-tight font-cut">{t(`${start.kind}.title`)}</span>
 								<span className="text-sm text-pretty text-muted-foreground">
 									{t(`${start.kind}.example`)}
 								</span>

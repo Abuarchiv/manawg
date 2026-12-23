@@ -24,7 +24,7 @@ export function FlatList({ flats, labelledBy }: { flats: readonly Flat[]; labell
 							GROUNDS[index % GROUNDS.length],
 						)}
 					>
-						<span className="w-[70%] min-w-0 text-[1.25rem] leading-tight font-extrabold tracking-[-0.03em] hyphens-manual [overflow-wrap:anywhere] @max-[19rem]:text-lg @max-[14rem]:w-full @max-[14rem]:hyphens-auto">
+						<span className="w-[70%] min-w-0 text-[1.25rem] leading-tight font-cut hyphens-manual [overflow-wrap:anywhere] @max-[19rem]:text-lg @max-[14rem]:w-full @max-[14rem]:hyphens-auto">
 							{flat.name}
 						</span>
 						<span

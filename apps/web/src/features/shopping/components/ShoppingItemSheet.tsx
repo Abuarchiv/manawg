@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactElement, ReactNode } from 'react';
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
 import { ShoppingItemForm } from './ShoppingItemForm';
-import type { ShoppingRowProps } from './ShoppingItemRow';
+import type { ShoppingRowProps } from './ShoppingItemTile';
 
 /** The sheet behind a row; `trigger` is the row's own button, `children` its content. */
 export function ShoppingItemSheet({

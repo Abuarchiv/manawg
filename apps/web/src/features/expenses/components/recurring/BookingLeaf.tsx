@@ -27,7 +27,7 @@ export function BookingLeaf({
 		>
 			{iso ? (
 				<>
-					<span className="text-xl leading-none font-bold tracking-tight">
+					<span className="text-2xl leading-none font-cut tracking-tight">
 						{part({ day: 'numeric' })}
 					</span>
 					<span className="pt-1 text-xs leading-none">

@@ -157,7 +157,6 @@ test.describe('English shopping list', () => {
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page).toHaveTitle(/Shopping/);
 				await expect(page.getByRole('heading', { name: 'Shopping', level: 1 })).toBeAttached();
-				await expect(page.getByText('items to buy', { exact: true })).toBeVisible();
 				const list = page.getByRole('region', { name: 'Shopping items' });
 				await expect(list.getByText('2', { exact: true })).toBeVisible();
 				await expect(list.getByText('Added by you')).toBeAttached();
@@ -346,8 +345,6 @@ test.describe('English supplies', () => {
 				await expect(page).toHaveTitle(/Supplies/);
 				await expect(page.getByRole('heading', { name: 'Supplies', level: 1 })).toBeAttached();
 				await expect(page.getByText('3 items in stock')).toBeAttached();
-				await expect(page.getByText('1 item', { exact: true })).toBeVisible();
-				await expect(page.getByText('is running low')).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'Running low' })).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'Kitchen' })).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'Cleaning supplies' })).toBeVisible();
@@ -476,7 +473,6 @@ test.describe('English supplies', () => {
 		await mockInventory(page, []);
 		await navigateToFeature(page, VORRAETE);
 		await dismissOnboarding(page);
-		await expect(page.getByText('No supplies added')).toBeVisible();
 		await expect(
 			page.getByRole('heading', { name: 'What should always be at home?' }),
 		).toBeVisible();

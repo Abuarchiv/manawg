@@ -68,10 +68,10 @@ export function StoryViewer({
 		if (person && story) onSeen(person.memberId, story.timestamp);
 	}, [person, story, onSeen]);
 	useEffect(() => {
-		if (!story) return;
-		const { backgroundColor = '' } = posterStyle(story.kind);
+		if (!person) return;
+		const { backgroundColor = '' } = posterStyle(person.name);
 		document.documentElement.style.setProperty('--story-ground', backgroundColor);
-	}, [story]);
+	}, [person]);
 	// The people next door are mounted already; of this one the next picture gets ready.
 	useEffect(() => {
 		const next = person?.stories[at + 1];
@@ -249,10 +249,10 @@ export function StoryViewer({
 					    saw for an element, so every ground brings strips of its own. */}
 					{['top-0', 'bottom-0'].map((edge) => (
 						<span
-							key={`${edge}:${story.kind}`}
+							key={`${edge}:${person.memberId}`}
 							aria-hidden
 							className={`pointer-events-none fixed inset-x-0 h-1.5 group-data-dragging/story:hidden ${edge}`}
-							style={posterStyle(story.kind)}
+							style={posterStyle(person.name)}
 						/>
 					))}
 					{/* The picture is a touch surface; these two and the arrow keys do the same. */}

@@ -8,9 +8,9 @@ export default function Loading() {
 	const t = useTranslations('expenses.page');
 	return (
 		<div className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col">
-			<MoneyStageLoading label={t('loading')} />
-			<StageSheet className="gap-4">
+			<StageSheet className="gap-5">
 				<SubNav />
+				<MoneyStageLoading label={t('loading')} />
 				<LedgerSkeleton />
 			</StageSheet>
 		</div>

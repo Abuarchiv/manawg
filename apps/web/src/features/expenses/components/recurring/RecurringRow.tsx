@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { PauseIcon, PlayIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
@@ -63,11 +64,20 @@ export function RecurringRow({
 					onClick={() => onOpen(recurringExpense)}
 					className="flex min-h-15 w-full min-w-0 items-center gap-3 @max-[11rem]:flex-wrap rounded-xl px-5 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				>
-					<ThingTile
-						thing={expensePicture(description, recurringExpense.category)}
-						size={46}
-						className={cn(paused && 'opacity-45')}
-					/>
+					<span className="relative shrink-0">
+						<ThingTile
+							thing={expensePicture(description, recurringExpense.category)}
+							size={48}
+							className={cn(paused && 'opacity-45')}
+						/>
+						{payerName && (
+							<MemberAvatar
+								name={payerName}
+								size={20}
+								className="absolute -right-1.5 -bottom-1 ring-2 ring-background"
+							/>
+						)}
+					</span>
 					{/* Large text on a small phone: the words get the full width below the picture. */}
 					<span className="flex min-w-0 flex-1 @max-[11rem]:basis-full flex-wrap items-center justify-between gap-x-3">
 						<span className="flex min-w-[min(100%,4.5rem)] flex-1 flex-col">

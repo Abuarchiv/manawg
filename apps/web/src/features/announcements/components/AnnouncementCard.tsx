@@ -251,7 +251,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				) : (
 					<div
 						className={cn(
-							'relative px-4 pt-2.5 pb-2 transition-colors duration-500',
+							'relative px-5 pt-3 pb-3 transition-colors duration-500',
 							highlighted && 'bg-lemon/50',
 						)}
 					>

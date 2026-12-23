@@ -35,8 +35,6 @@ export default {
 		byYou: '{count, number} of them by you',
 	},
 	row: {
-		swipeBought: 'Bought',
-		swipeEdit: 'Edit',
 		checkReopenAria: 'Reopen {name}',
 		checkCompleteAria: 'Mark {name} as bought',
 		saving: 'Saving…',

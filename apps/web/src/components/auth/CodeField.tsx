@@ -40,7 +40,7 @@ export function CodeField({
 							<span
 								key={place}
 								className={cn(
-									'flex h-15 min-w-0 flex-1 items-center justify-center rounded-[0.625rem] border-2 border-transparent bg-secondary text-[length:min(1.75rem,8cqw)] font-extrabold text-foreground transition-colors duration-150',
+									'flex h-15 min-w-0 flex-1 items-center justify-center rounded-[0.625rem] border-2 border-transparent bg-secondary text-[length:min(1.75rem,8cqw)] font-cut text-foreground transition-colors duration-150',
 									place === 3 && 'mr-1.5',
 									place === next && 'group-focus-within/code:border-ring',
 									invalid && 'border-destructive/60 bg-rose',

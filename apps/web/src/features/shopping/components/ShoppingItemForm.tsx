@@ -27,7 +27,7 @@ import type { MemberInfo } from '@/shared/lib/member-types';
 import { flyPhoto } from '@/shared/lib/photo-flight';
 import { NAME_MAX, QUANTITY_MAX } from './constants';
 import { GroceryPhoto } from './GroceryPhoto';
-import type { ShoppingRowProps } from './ShoppingItemRow';
+import type { ShoppingRowProps } from './ShoppingItemTile';
 
 function Field({
 	label,

@@ -55,7 +55,7 @@ export function AmountField({
 			className={cn(
 				'@container relative shrink-0 overflow-hidden px-5',
 				// Room for the picture under the amount, on phones that have it.
-				picture === 'coins' ? 'pb-6' : compact ? 'pb-9' : 'pb-12 [@media(min-height:44rem)]:pb-17',
+				picture === 'coins' ? 'pb-3' : compact ? 'pb-9' : 'pb-12 [@media(min-height:44rem)]:pb-17',
 			)}
 		>
 			{picture !== 'coins' && (
@@ -64,11 +64,11 @@ export function AmountField({
 					thing={picture}
 					box={box}
 					className="thing-shadow absolute animate-in duration-230 ease-[cubic-bezier(0.22,1,0.36,1)] fade-in-0 zoom-in-[0.88]"
-					style={headPhoto(picture, box, compact ? '4rem' : '5.9rem')}
+					style={headPhoto(picture, box, compact ? '4rem' : '4.75rem')}
 				/>
 			)}
 			{/* Keeps its height while a longer amount gets smaller type. */}
-			<div className={cn('flex items-center', compact ? 'min-h-16' : 'min-h-27')}>
+			<div className={cn('flex items-center', compact ? 'min-h-16' : 'min-h-22')}>
 				<AmountInput
 					id={id}
 					label={t('amount')}
@@ -90,17 +90,14 @@ export function AmountField({
 					{error}
 				</FieldError>
 			) : (
-				<p
-					aria-live="polite"
-					className={cn('relative leading-tight', compact ? 'min-h-6' : 'min-h-12 *:block')}
-				>
+				<p aria-live="polite" className="relative min-h-6 leading-tight">
 					{share && (
 						<>
 							<span className="text-sm font-medium">{t('yourShare')}</span>{' '}
 							<span
 								className="font-bold tracking-tight whitespace-nowrap"
 								style={{
-									fontSize: `min(${compact ? 1.125 : 1.5}rem, ${(100 / (share.length * 0.58)).toFixed(1)}cqi)`,
+									fontSize: `min(1.125rem, ${(100 / (share.length * 0.58)).toFixed(1)}cqi)`,
 								}}
 							>
 								{share}

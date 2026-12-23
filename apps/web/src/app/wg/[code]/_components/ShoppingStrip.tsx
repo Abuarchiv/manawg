@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ThingTile } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
+import { GroceryPhoto } from '@/features/shopping/components/GroceryPhoto';
 import { cn } from '@/shared/lib/cn';
-import { groceryThing } from '@/shared/things';
 
 /** What is missing at home, as a shelf of photos; every tile opens the list. */
 export function ShoppingStrip({
@@ -23,14 +22,17 @@ export function ShoppingStrip({
 			<SectionHead id="shopping-heading" href={href} action={t('all', { count })}>
 				{t('heading')}
 			</SectionHead>
-			<ul className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
+			<ul className="-mx-5 flex gap-0.5 overflow-x-auto px-5 [scrollbar-width:none]">
 				{items.map((name) => (
-					<li key={name} className="w-20 shrink-0">
+					<li
+						key={name}
+						className="w-28 shrink-0 first:*:rounded-l-[1.75rem] last:*:rounded-r-[1.75rem]"
+					>
 						<Link
 							href={href}
-							className="flex flex-col items-center gap-1.5 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"
+							className="flex h-36 flex-col items-center justify-between overflow-hidden bg-secondary px-2 pt-3 pb-2.5 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-70"
 						>
-							<ThingTile thing={groceryThing(name)} size={64} />
+							<GroceryPhoto name={name} box={78} />
 							<ItemName name={name} />
 						</Link>
 					</li>
@@ -48,7 +50,7 @@ function ItemName({ name }: { name: string }) {
 	return (
 		<span
 			className={cn(
-				'text-center leading-tight break-words hyphens-auto',
+				'px-0.5 leading-tight break-words hyphens-auto',
 				long ? 'text-[0.6875rem]' : 'text-xs',
 			)}
 		>

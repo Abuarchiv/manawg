@@ -96,9 +96,9 @@ export default function RecurringPage() {
 					{tCommon('loading')}
 				</output>
 			</header>
-			<RecurringStage monthly={monthly} loading={loading} failed={failed} />
-			<StageSheet className="gap-4">
+			<StageSheet className="gap-5">
 				<SubNav liveCount={!loading && !loadError ? dueCount : undefined} />
+				<RecurringStage monthly={monthly} loading={loading} failed={failed} />
 				{loadError && (
 					<LoadErrorBanner
 						message={loadError}

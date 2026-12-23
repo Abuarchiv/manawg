@@ -8,10 +8,9 @@ import {
 } from './support/helpers';
 
 test.describe('shopping checkbox hitarea', () => {
-	// The check is 28px wide and made for one thumb: an invisible pseudo-element extends it across
-	// the right part of the row. SwipeRow clips at the row, so the area may not depend on space
-	// outside of it, and nothing next to the check (avatar, name) may cover it.
-	test('shopping item checkbox takes taps across the right part of its row', async ({ page }) => {
+	// The check is 24px wide and made for one thumb: an invisible pseudo-element extends it across the
+	// whole picture, and nothing on it (photo, avatar) may cover it.
+	test('shopping item checkbox takes taps across the whole picture', async ({ page }) => {
 		skipUnlessFixtures();
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, async (route) => {
 			if (route.request().method() !== 'GET') {
@@ -52,10 +51,10 @@ test.describe('shopping checkbox hitarea', () => {
 		if (!box) throw new Error('checkbox has no bounding box');
 		const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 		const points = [
-			{ x: box.x - 40, y: middle.y },
-			{ x: box.x + box.width + 12, y: middle.y },
-			{ x: middle.x, y: box.y - 12 },
-			{ x: middle.x, y: box.y + box.height + 12 },
+			{ x: box.x - 80, y: middle.y },
+			{ x: box.x + box.width + 6, y: middle.y },
+			{ x: middle.x, y: box.y - 6 },
+			{ x: middle.x, y: box.y + box.height + 60 },
 		];
 		const hits = await page.evaluate(
 			(targets) =>
@@ -66,72 +65,6 @@ test.describe('shopping checkbox hitarea', () => {
 			points,
 		);
 		expect(hits).toEqual([true, true, true, true]);
-	});
-});
-
-test.describe('shopping swipe pointer capture', () => {
-	// The row drives its swipe with raw pointer events. Unlike touch events, pointer events retarget
-	// to whatever element sits under the finger, so a fast or diagonal swipe that drifts off the row
-	// would never end there and leave the row stuck mid-swipe. setPointerCapture at the start of a
-	// sideways move keeps move/up on the row for the whole gesture, like touch events.
-	test('shopping row captures the pointer when a touch swipe starts', async ({ page }) => {
-		skipUnlessFixtures();
-		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, async (route) => {
-			if (route.request().method() !== 'GET') {
-				await route.continue();
-				return;
-			}
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					items: [
-						{
-							id: 'capture-item',
-							name: 'Milch',
-							quantity: null,
-							addedByMemberId: FIXTURE_WG.memberId,
-							boughtAt: null,
-							boughtByMemberId: null,
-							createdAt: new Date().toISOString(),
-						},
-					],
-				}),
-			});
-		});
-		await setupMember(page);
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
-		await dismissOnboarding(page);
-
-		const row = page.locator('[data-shopping-row]').first();
-		await expect(row).toBeVisible();
-
-		const captured = await row.evaluate((el) => {
-			let seen: number | null = null;
-			// A made-up pointer cannot be captured for real, so only the request counts.
-			Element.prototype.setPointerCapture = function (pointerId: number) {
-				if (this.contains(el)) seen = pointerId;
-			};
-			const box = el.getBoundingClientRect();
-			const touch = (type: string, clientX: number) =>
-				el.dispatchEvent(
-					new PointerEvent(type, {
-						bubbles: true,
-						isPrimary: true,
-						pointerId: 7,
-						pointerType: 'touch',
-						clientX,
-						clientY: box.y + box.height / 2,
-					}),
-				);
-			touch('pointerdown', box.x + 60);
-			const before = seen;
-			touch('pointermove', box.x + 90);
-			return { before, after: seen };
-		});
-
-		// Capturing on pointerdown already would swallow the taps on the check and the name.
-		expect(captured).toEqual({ before: null, after: 7 });
 	});
 });
 

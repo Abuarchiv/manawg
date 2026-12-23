@@ -4,8 +4,8 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
 import { GroceryPhoto } from './GroceryPhoto';
 import { ShoppingCheck } from './ShoppingCheck';
-import { RowDetail, type ShoppingRowProps } from './ShoppingItemRow';
 import { ShoppingItemSheet } from './ShoppingItemSheet';
+import { RowDetail, type ShoppingRowProps } from './ShoppingItemTile';
 
 /**
  * A bought item: done, so quieter than everything still to buy. A tap opens its sheet, a tap on the

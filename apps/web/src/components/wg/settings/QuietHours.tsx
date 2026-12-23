@@ -39,7 +39,7 @@ function HourSelect({
 					value={value}
 					onChange={(event) => onChange(Number(event.target.value))}
 					aria-label={ariaLabel}
-					className="min-h-12 appearance-none rounded-2xl bg-white/12 px-3 text-[min(2.25rem,22cqw)]! font-extrabold outline-none focus-visible:ring-3 focus-visible:ring-yellow"
+					className="min-h-12 appearance-none rounded-2xl bg-white/12 px-3 text-[min(2.25rem,22cqw)]! font-cut outline-none focus-visible:ring-3 focus-visible:ring-yellow"
 				>
 					{HOURS.map((hour) => (
 						<option key={hour} value={hour} className="bg-[Canvas] text-base text-[CanvasText]">

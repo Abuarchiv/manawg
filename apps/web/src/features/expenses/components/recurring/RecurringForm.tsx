@@ -13,10 +13,7 @@ import { SelectRow } from '@/components/wg/SelectRow';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
-import {
-	expensePicture,
-	MONEY_GROUND,
-} from '@/features/expenses/components/ledger/expense-picture';
+import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { AMOUNT_ID, RecurringHead } from '@/features/expenses/components/recurring/RecurringHead';
 import { RecurringSplitFields } from '@/features/expenses/components/recurring/RecurringSplitFields';
 import { EXPENSE_CATEGORIES } from '@/features/expenses/expense-categories';
@@ -85,14 +82,11 @@ export function RecurringForm({
 			ref={form.formRef}
 			onSubmit={form.handleSubmit}
 			noValidate
-			className={cn(
-				// With large text the bar and the foot would leave no room between them: all of it scrolls.
-				'flex flex-col @max-[16rem]:overflow-y-auto transition-colors duration-300',
-				MONEY_GROUND,
-			)}
+			// With large text the bar and the foot would leave no room between them: all of it scrolls.
+			className="flex flex-col bg-popover @max-[16rem]:overflow-y-auto"
 		>
-			{/* Room for the handle, which lies on the ground. */}
-			<div className="shrink-0 pt-3 [--secondary:rgb(255_255_255/0.6)] dark:[--secondary:rgb(255_255_255/0.14)]">
+			{/* Room for the handle. */}
+			<div className="shrink-0 pt-3">
 				<SheetBar title={tModal(initial ? 'editTitle' : 'createTitle')} />
 			</div>
 			<div className="flex min-h-0 flex-1 @max-[16rem]:flex-none @max-[16rem]:overflow-visible @max-[16rem]:mask-none scroll-pt-3 scroll-pb-4 flex-col overflow-y-auto overscroll-contain [mask-image:linear-gradient(transparent,#000_0.75rem)]">

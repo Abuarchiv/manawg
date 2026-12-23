@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ThingPhoto } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
-import { Stage } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
@@ -62,11 +61,9 @@ export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelc
 	const { wg } = useWg();
 	const baseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 	return (
-		<Stage className="gap-5 pt-3">
+		<div className="relative flex min-w-0 flex-col gap-5 pt-1">
 			<div className="relative z-1 flex w-[max(62%,11rem)] max-w-full flex-col gap-1.5">
-				<p className="text-3xl font-extrabold text-balance">
-					{newest ? t('title') : t('titleAlone')}
-				</p>
+				<p className="text-3xl font-cut text-balance">{newest ? t('title') : t('titleAlone')}</p>
 				<p className="text-body font-medium text-pretty">
 					{newest ? t('descriptionRoommateIn', { name: newest.name }) : t('descriptionAlone')}
 				</p>
@@ -74,7 +71,7 @@ export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelc
 			<ThingPhoto
 				thing="keys"
 				box={176}
-				className="stage-photo absolute top-0 -right-4 max-w-[46%] object-top"
+				className="stage-photo absolute -top-2 -right-4 max-w-[46%] object-top"
 			/>
 			{newest ? (
 				<div className="flex flex-wrap gap-2">
@@ -88,7 +85,7 @@ export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelc
 			) : (
 				<InviteCard onLater={dismiss} />
 			)}
-		</Stage>
+		</div>
 	);
 }
 

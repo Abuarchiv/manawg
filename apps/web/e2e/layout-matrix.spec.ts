@@ -375,7 +375,7 @@ test.describe('mobile layout matrix', () => {
 			}
 			const row = page.locator('[data-shopping-row]').first();
 			const title = row.locator('[data-slot="item-title"]');
-			const actions = row.locator('[data-slot="item-actions"]');
+			const actions = row.getByRole('checkbox');
 			const rowBox = await row.boundingBox();
 			const titleBox = await title.boundingBox();
 			const actionsBox = await actions.boundingBox();
@@ -396,11 +396,8 @@ test.describe('mobile layout matrix', () => {
 					});
 				});
 				for (const word of wordLines) expect(word.lineCount, word.word).toBe(1);
-				// Name and actions never overlap: side by side or (at large font sizes) stacked.
-				expect(
-					titleBox.x + titleBox.width <= actionsBox.x + 1 ||
-						titleBox.y + titleBox.height <= actionsBox.y + 1,
-				).toBe(true);
+				// The name stands below the picture with the check.
+				expect(actionsBox.y + actionsBox.height).toBeLessThanOrEqual(titleBox.y + 1);
 				expect(actionsBox.x + actionsBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
 			}
 		} else if (route === 'supplies') {

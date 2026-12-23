@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { memberTint } from '@/components/wg/MemberAvatar';
 import type { Story } from '@/composition/stories';
 import { choreThing, expenseThing, groceryThing, type Thing, thingUrl } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
@@ -40,15 +41,8 @@ export async function decodePhotos(story: Story): Promise<void> {
 export const longestWord = (text: string) =>
 	Math.max(...text.split(/[\s-]+/).map((word) => word.length), 4);
 
-/** The colour of the area it comes from, the same by day and by night. */
-const POSTERS = {
-	chore: ['#b8e986', '#17181a'],
-	expense: ['#ffd32b', '#17181a'],
-	shopping: ['#ff8a3d', '#17181a'],
-	announcement: ['#eceae5', '#17181a'],
-} as const;
-
-export function posterStyle(kind: Story['kind']): CSSProperties {
-	const [backgroundColor, color] = POSTERS[kind];
-	return { backgroundColor, color };
-}
+/** The colour of the person it is about, the same by day and by night. */
+export const posterStyle = (name: string): CSSProperties => ({
+	...memberTint(name),
+	color: '#17181a',
+});

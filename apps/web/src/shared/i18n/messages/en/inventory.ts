@@ -21,14 +21,6 @@ export default {
 		other: 'Other',
 	},
 	unit: '{unit, select, piece {{count, plural, =1 {pc} other {pcs}}} litre {L} kilogram {kg} roll {{count, plural, =1 {roll} other {rolls}}} pack {{count, plural, =1 {pack} other {packs}}} other {{unit}}}',
-	stage: {
-		count: '{count, plural, one {# item} other {# items}}',
-		low: '{count, plural, one {is} other {are}} running low',
-		allThere: 'All stocked',
-		allThereDetail: 'Nothing needs buying',
-		none: 'Nothing yet',
-		noneDetail: 'No supplies added',
-	},
 	list: {
 		low: 'Running low',
 		movedToShelf:

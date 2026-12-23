@@ -1,10 +1,8 @@
 import { CalendarIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
+import { memberTint } from '@/components/wg/MemberAvatar';
 import type { CalendarEntry } from '@/features/events/components/calendar-entries';
 import { choreThing, eventThing } from '@/shared/things';
-
-/** Ground of the one large card and the sheets about an event. */
-export const EVENT_GROUND = 'bg-post-expense text-[#17181a] dark:text-foreground';
 
 /** The photo of an entry; undefined for an event that has none. */
 export const entryPhoto = (entry: CalendarEntry) =>
@@ -23,16 +21,30 @@ export function EventPicture({ title, size }: { title: string; size: number }) {
 /**
  * Picture of an entry: the thing it is about, on the same quiet ground as in every list.
  */
-export function EntryPicture({ entry, size }: { entry: CalendarEntry; size: number }) {
+export function EntryPicture({
+	entry,
+	size,
+	person,
+}: {
+	entry: CalendarEntry;
+	size: number;
+	/** Whose turn a chore is; it wears that colour, as in the plan. */
+	person?: string | undefined;
+}) {
 	const chore = entry.kind === 'chore' ? entry.chore : null;
 	return (
 		<span
 			aria-hidden
 			className="flex shrink-0 items-center justify-center bg-secondary"
-			style={{ width: size, height: size, borderRadius: Math.round(size * 0.29) }}
+			style={{
+				...(person ? memberTint(person) : {}),
+				width: size,
+				height: size,
+				borderRadius: chore ? size : Math.round(size * 0.29),
+			}}
 		>
 			{chore ? (
-				<ThingPhoto thing={choreThing(chore.title)} box={size * 0.8} />
+				<ThingPhoto thing={choreThing(chore.title)} box={size * 0.72} />
 			) : (
 				entry.kind === 'event' && <EventPicture title={entry.occurrence.title} size={size * 0.8} />
 			)}

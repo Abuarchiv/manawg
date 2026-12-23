@@ -33,9 +33,7 @@ export function CalendarPreview() {
 					<span className="text-body font-medium first-letter:uppercase">
 						{format(start, { weekday: 'long' })}
 					</span>
-					<span className="text-[2.75rem] leading-[1.05] font-bold tracking-[-0.045em]">
-						{time(start)}
-					</span>
+					<span className="text-[2.75rem] leading-[1.05] font-cut">{time(start)}</span>
 					<span className="mt-2 max-w-[62%] text-[length:min(1.375rem,7cqw)] leading-[1.15] font-semibold tracking-[-0.035em] break-words hyphens-auto @max-[14rem]:max-w-full">
 						{t(id)}
 					</span>

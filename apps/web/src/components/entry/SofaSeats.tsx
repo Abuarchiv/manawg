@@ -25,7 +25,7 @@ export function SofaSeats({ host, guest }: { host: string | null; guest: string 
 function Seat({ name, className }: { name: string; className: string }) {
 	return (
 		<span className={cn(className, 'shadow-float')}>
-			<MemberAvatar name={name} className="size-full! text-[length:11cqw]! font-extrabold!" />
+			<MemberAvatar name={name} className="size-full! text-[length:11cqw]! font-cut!" />
 		</span>
 	);
 }

@@ -39,8 +39,8 @@ function headlineSize(text: string, wide: boolean): string {
 	}
 	return cn(
 		wide
-			? 'text-[length:min(2rem,8.3vw)] leading-[1.1] @max-[14rem]:text-[length:min(2rem,7.4vw)]'
-			: 'text-[length:min(1.75rem,7.3vw)] leading-[1.1] @max-[14rem]:text-[length:min(1.75rem,9vw)]',
+			? 'text-[length:min(2.75rem,11.4vw)] leading-[1] @max-[14rem]:text-[length:min(2.5rem,10vw)]'
+			: 'text-[length:min(2.5rem,10.4vw)] leading-[1] @max-[14rem]:text-[length:min(2.25rem,11vw)]',
 		longest > (wide ? 16 : 13) && 'hyphens-auto',
 	);
 }
@@ -71,7 +71,7 @@ export function Headline({
 			id={id}
 			tabIndex={id ? -1 : undefined}
 			className={cn(
-				'min-w-0 font-extrabold tracking-[-0.045em] text-balance outline-none [overflow-wrap:anywhere]',
+				'min-w-0 font-cut text-balance outline-none [overflow-wrap:anywhere]',
 				headlineSize(size, wide),
 			)}
 		>
@@ -107,7 +107,7 @@ export function EntryStage({
 	const brand = (
 		<>
 			<LogoMark size={26} tile={false} aria-hidden />
-			<span className="text-xl font-bold tracking-[-0.03em]">ManaWG</span>
+			<span className="text-xl font-cut">ManaWG</span>
 		</>
 	);
 	return (

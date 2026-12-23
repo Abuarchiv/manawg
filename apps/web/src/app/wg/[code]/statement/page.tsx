@@ -100,13 +100,13 @@ export default function StatementPage() {
 	// Which month it is depends on the expenses, so nothing is named before they are there.
 	const nav = (
 		// With very large text the month stands above its two neighbours.
-		<div className="@container relative">
+		<div className="@container relative w-full">
 			<div className="-mx-2 grid min-h-11 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 @max-[16rem]:grid-cols-2">
 				{monthButton(-1)}
 				<h1
 					aria-live="polite"
 					aria-atomic="true"
-					className="text-center text-body font-bold text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
+					className="text-center text-body font-semibold font-stretch-normal text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
 				>
 					{monthTitle(monthKey, locale)}
 				</h1>
@@ -170,13 +170,10 @@ export default function StatementPage() {
 function StatementSkeleton({ label }: { label: string }) {
 	return (
 		<output aria-busy="true" aria-label={label} className="block print:hidden">
-			<StatementStage
-				nav={<Skeleton className="mx-auto my-2 h-7 w-40 rounded-full bg-foreground/10" />}
-				thing="coins"
-			>
-				<Skeleton className="h-14 w-56 bg-foreground/10" />
-			</StatementStage>
 			<StageSheet>
+				<StatementStage nav={<Skeleton className="my-2 h-7 w-40 rounded-full" />}>
+					<Skeleton className="mt-6 h-14 w-56" />
+				</StatementStage>
 				<span className="flex flex-col gap-2">
 					{['100%', '78%', '46%'].map((width) => (
 						<Skeleton key={width} className="h-18 rounded-[1.375rem]" style={{ width }} />

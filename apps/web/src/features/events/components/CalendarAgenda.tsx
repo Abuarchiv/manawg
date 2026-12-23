@@ -131,7 +131,7 @@ export function CalendarAgenda({
 		return (
 			<li key={date.toISOString()} className="flex min-w-0 flex-col">
 				{previous.getMonth() !== date.getMonth() && (
-					<p aria-hidden className="pt-5 pb-1 text-xl font-bold first-letter:uppercase">
+					<p aria-hidden className="pt-5 pb-1 text-2xl font-cut first-letter:uppercase">
 						{dateTimeFormat(locale, { month: 'long' }).format(date)}
 					</p>
 				)}

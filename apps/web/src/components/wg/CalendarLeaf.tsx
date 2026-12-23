@@ -40,9 +40,7 @@ export function CalendarLeaf({
 				</span>
 			</span>
 			<span className="flex flex-1 items-center justify-center pb-[0.03em]">
-				<span className="text-[0.56em] leading-none font-extrabold tracking-[-0.06em]">
-					{date.getDate()}
-				</span>
+				<span className="text-[0.56em] leading-none font-cut">{date.getDate()}</span>
 			</span>
 		</span>
 	);

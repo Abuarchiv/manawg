@@ -52,12 +52,12 @@ export function AmountInput({
 	const sign = currency === 'EUR' ? '€' : currency;
 	// English writes the sign before the number.
 	const signFirst = !/^\d/.test(formatEuroCents(0, currency, { locale }));
-	const fontSize = `min(${rem}rem, ${(100 / ((shown.length + sign.length) * 0.565)).toFixed(2)}cqi)`;
+	const fontSize = `min(${rem}rem, ${(100 / ((shown.length + sign.length) * 0.46)).toFixed(2)}cqi)`;
 	return (
 		<label
 			htmlFor={id}
 			className={cn(
-				'relative -ml-[0.05em] flex w-fit cursor-text items-baseline gap-[0.1em] leading-[1.15] font-extrabold tracking-[-0.045em]',
+				'relative -ml-[0.05em] flex w-fit cursor-text items-baseline gap-[0.1em] leading-[1.15] font-cut',
 				invalid ? 'text-destructive-text' : value ? 'text-foreground' : emptyTone,
 			)}
 			style={{ fontSize }}

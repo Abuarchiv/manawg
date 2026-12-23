@@ -124,7 +124,7 @@ export function StoryPicture({ story }: { story: Story }) {
 				<p
 					className={cn(
 						// The padding keeps a "g" whole and still hides the line after the last one.
-						'line-clamp-6 pb-[0.08em] leading-[0.95] font-extrabold tracking-[-0.045em] [overflow-wrap:anywhere]',
+						'line-clamp-6 pb-[0.08em] leading-[0.95] font-cut [overflow-wrap:anywhere]',
 						// The thing covers the lower edge of the word, like on a magazine cover.
 						cover && '-mb-[0.36em]',
 					)}
@@ -134,7 +134,7 @@ export function StoryPicture({ story }: { story: Story }) {
 				</p>
 				{amount && (
 					<p
-						className="leading-none font-semibold tracking-[-0.045em] whitespace-nowrap"
+						className="leading-none font-cut whitespace-nowrap"
 						style={{ fontSize: `min(3.5rem, 15cqh, ${Math.round(140 / amount.length)}cqw)` }}
 					>
 						{amount}

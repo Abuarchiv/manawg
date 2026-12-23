@@ -7,16 +7,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import { groceryThing } from '@/shared/things';
-import { landOnTable } from './fly-photo';
 import { GroceryPhoto } from './GroceryPhoto';
 import { seat } from './seats';
 
 const SHELF_TILES = 4;
-/** Four across a phone; on a narrow one, or with large text, the row scrolls sideways. */
+/** Three across a phone and the edge of the fourth; on a narrow one, or with large text, the row scrolls sideways. */
 const TILES =
-	'-mx-5 -my-1 grid auto-cols-[max(4.5rem,calc((100%-1.875rem)/4))] grid-flow-col justify-start gap-2.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]';
-const TILE = 'aspect-square rounded-[18px]';
+	'-mx-5 -my-1 grid auto-cols-[max(5.25rem,calc((100%-1.25rem)/3.3))] grid-flow-col justify-start gap-0.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]';
+const TILE = 'aspect-square';
 const SHELF = 'flex flex-col gap-2.5';
 /** A tapped tile keeps its check at least this long, then the next suggestion takes its place. */
 const ADDED_MS = 900;
@@ -29,7 +27,7 @@ export function ShelfSkeleton() {
 				{Array.from({ length: SHELF_TILES }, (_, index) => (
 					// biome-ignore lint/suspicious/noArrayIndexKey: places without content
 					<div key={index} className="flex flex-col gap-1.5">
-						<Skeleton className={TILE} />
+						<Skeleton className={cn(TILE, 'rounded-none')} />
 						<Skeleton className="h-4 w-12" />
 					</div>
 				))}
@@ -54,8 +52,8 @@ export interface Shelf {
 }
 
 /**
- * Four things that are often missing. The whole tile puts its thing on the list: the photo jumps
- * onto the table above, the plus turns into a check, then the next suggestion takes the place.
+ * Four things that are often missing. The whole tile puts its thing on the list: the plus
+ * turns into a check, then the next suggestion takes the place.
  */
 export function SuggestionShelf({
 	label,
@@ -78,17 +76,13 @@ export function SuggestionShelf({
 	});
 	if (tiles.some((name, index) => name !== kept[index])) setKept(tiles);
 
-	function add(name: string, tile: HTMLElement): void {
+	function add(name: string): void {
 		haptic('light');
 		setAdded((current) => [...current, name]);
 		void Promise.all([
 			onAdd(name),
 			new Promise((resolve) => window.setTimeout(resolve, ADDED_MS)),
 		]).finally(() => setAdded((current) => current.filter((other) => other !== name)));
-		// By then the item is on the list and its photo on the table.
-		requestAnimationFrame(() =>
-			landOnTable(tile.querySelector('img, [data-no-photo]'), groceryThing(name)),
-		);
 	}
 
 	if (tiles.every((name) => name === undefined)) return null;
@@ -100,30 +94,33 @@ export function SuggestionShelf({
 					if (name === undefined) return null;
 					const done = added.includes(name);
 					return (
-						// biome-ignore lint/suspicious/noArrayIndexKey: the place is the identity, so it keeps the focus.
-						<li key={index} className="min-w-0">
+						<li
+							// biome-ignore lint/suspicious/noArrayIndexKey: the place is the identity, so it keeps the focus.
+							key={index}
+							className="min-w-0 first:[&_[data-field]]:rounded-l-[1.5rem] last:[&_[data-field]]:rounded-r-[1.5rem]"
+						>
 							<button
 								type="button"
 								// Like all other buttons: without it, Safari skips the tile with Tab.
 								tabIndex={0}
-								onClick={(event) => {
-									if (!done) add(name, event.currentTarget);
+								onClick={() => {
+									if (!done) add(name);
 								}}
 								onFocus={(event) => reveal(event.currentTarget)}
 								aria-label={t('addAria', { name })}
 								className="flex w-full min-w-0 scroll-mx-5 flex-col gap-1.5 rounded-3xl text-left text-sm leading-tight font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.95]"
 							>
-								<span className={cn('relative block w-full bg-secondary', TILE)}>
+								<span data-field className={cn('relative block w-full bg-secondary', TILE)}>
 									{/* Out of the flow: a tall bottle must not stretch its tile. */}
 									<span
 										key={name}
 										className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-300"
 									>
-										<GroceryPhoto name={name} box={58} className="bg-transparent" />
+										<GroceryPhoto name={name} box={74} className="bg-transparent" />
 									</span>
 									<span
 										className={cn(
-											'absolute -right-0.5 -bottom-0.5 flex size-[28px] items-center justify-center rounded-full ring-3 ring-background transition-colors duration-150',
+											'absolute right-2 bottom-2 flex size-[28px] items-center justify-center rounded-full transition-colors duration-150',
 											done ? 'bg-yellow text-on-yellow' : 'bg-primary text-primary-foreground',
 										)}
 									>

@@ -95,7 +95,7 @@ function ExpensesPicture() {
 			<BandThing thing="pizza" box={300} className="-right-14 -bottom-16 rotate-12" />
 			<span className="absolute bottom-6 left-5 flex max-w-[58%] flex-col gap-1">
 				<span className="text-body leading-tight font-medium">{t('pizza')}</span>
-				<span className="text-[2.25rem] leading-none font-bold tracking-[-0.045em] whitespace-nowrap">
+				<span className="text-[2.25rem] leading-none font-cut whitespace-nowrap">
 					{formatEuroCents(PIZZA_CENTS, 'EUR', { locale })}
 				</span>
 				<span className="text-meta">{t('paid', { name: 'Mika' })}</span>
@@ -142,7 +142,7 @@ export function PublicModules({ hrefFor }: { hrefFor: (slug: string) => string }
 								PICTURES[slug].height,
 							)}
 						>
-							<span className="text-[length:min(2.5rem,14cqw)] leading-none font-extrabold tracking-[-0.045em]">
+							<span className="text-[length:min(2.5rem,14cqw)] leading-none font-cut">
 								{t(`modules.${slug}.title`)}
 							</span>
 							<span className="max-w-[min(17.5rem,72%)] text-body font-medium text-pretty @max-[15rem]:max-w-full">

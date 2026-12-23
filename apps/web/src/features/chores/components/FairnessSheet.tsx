@@ -58,7 +58,7 @@ export function MonthFaces({
 				{people.map((member) => (
 					<span key={member.id} className="flex min-w-17 flex-1 flex-col items-center px-1">
 						<MemberAvatar name={member.name} size={46} />
-						<span className="mt-1.5 text-2xl font-extrabold">{member.count}</span>
+						<span className="mt-1.5 text-2xl font-cut">{member.count}</span>
 						<span className="w-full truncate text-meta text-muted-foreground">{member.label}</span>
 					</span>
 				))}
@@ -100,7 +100,7 @@ export function FairnessSheet({
 				<SheetBar title={t('title')} />
 				<div className="flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
 					<p className="flex flex-col items-center text-center">
-						<span className="text-6xl font-extrabold">{total}</span>
+						<span className="text-6xl font-cut">{total}</span>
 						<span className="text-body text-muted-foreground">
 							{t('totalIn', { count: total, month })}
 						</span>

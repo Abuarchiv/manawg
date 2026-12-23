@@ -13,14 +13,6 @@ export default {
 	skeleton: { loadingAria: 'Vorräte werden geladen' },
 	categories: { bathroom: 'Bad', kitchen: 'Küche', cleaning: 'Putzmittel', other: 'Sonstiges' },
 	unit: '{unit, select, piece {Stück} litre {L} kilogram {kg} roll {{count, plural, =1 {Rolle} other {Rollen}}} pack {{count, plural, =1 {Packung} other {Packungen}}} other {{unit}}}',
-	stage: {
-		count: '{count, plural, one {# Vorrat} other {# Vorräte}}',
-		low: '{count, plural, one {ist} other {sind}} bald leer',
-		allThere: 'Alles da',
-		allThereDetail: 'Nichts muss nachgekauft werden',
-		none: 'Noch leer',
-		noneDetail: 'Keine Vorräte eingetragen',
-	},
 	list: {
 		low: 'Bald leer',
 		movedToShelf:

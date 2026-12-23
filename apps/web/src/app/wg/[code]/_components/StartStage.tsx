@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ReloadIcon } from '@/components/ui/icons';
-import { ThingPhoto } from '@/components/ui/thing';
-import { Stage } from '@/components/wg/Stage';
+import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { useText } from '@/components/wg/use-text';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
@@ -16,42 +14,19 @@ import {
 	ChoreCompleteDialog,
 	completeTriggerLabel,
 } from '@/features/chores/components/ChoreCompleteDialog';
+import { titleFit } from '@/features/chores/components/ChoreFace';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import { choreThing, type Thing } from '@/shared/things';
+import { choreThing } from '@/shared/things';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
-import { DoneMoment, StageBadge } from './DoneMoment';
+import { DoneMoment } from './DoneMoment';
 import { dayLabel } from './day-label';
-
-/** Words and the button on the left, the thing large on the right, cut by the sheet below. */
-function StageRow({
-	thing,
-	done = false,
-	children,
-}: {
-	thing: Thing;
-	done?: boolean;
-	children: ReactNode;
-}) {
-	return (
-		<Stage className="@container min-h-26 justify-center">
-			{/* Doubled text needs the whole width for its words. */}
-			<span className="absolute -right-1 -bottom-9 flex @max-[14rem]:hidden">
-				<ThingPhoto thing={thing} box={148} className="stage-photo" />
-				{done && <StageBadge className="right-2 bottom-9 size-9" size="size-5" />}
-			</span>
-			<div className="relative flex w-[58%] min-w-0 flex-col items-start gap-3 @max-[14rem]:w-full">
-				{children}
-			</div>
-		</Stage>
-	);
-}
+import { StartCard } from './StartCard';
 
 const words = 'min-w-0 max-w-full';
-const headline =
-	'pb-[0.08em] text-[clamp(1.375rem,7vw,1.75rem)] leading-[1.08] font-bold tracking-[-0.035em] text-balance break-words hyphens-auto';
+const headline = 'pb-[0.08em] leading-[0.96] font-cut text-balance break-words hyphens-auto';
 
 function whenTurn(t: ReturnType<typeof useTranslations<'home.stage'>>, dueAt: string | undefined) {
 	const days = calendarDayDistance(dueAt ?? '', Date.now());
@@ -61,7 +36,7 @@ function whenTurn(t: ReturnType<typeof useTranslations<'home.stage'>>, dueAt: st
 	return days === 1 ? t('tomorrow') : t('inDays', { count: days });
 }
 
-/** Top of the start page: the member's next chore with its photo, done with one tap. */
+/** The member's next chore with its photo, done with one tap. */
 export function StartStage({
 	chore,
 	later,
@@ -109,22 +84,21 @@ export function StartStage({
 
 	if (!chore) {
 		return (
-			<StageRow
-				thing={doneToday ? choreThing(doneToday) : hasPlan ? 'sofa' : 'spray'}
-				done={Boolean(doneToday)}
-			>
-				<div className={words}>
-					{doneToday && (
-						<p className="text-body leading-tight font-semibold break-words hyphens-auto">
-							{doneToday}
-						</p>
-					)}
-					<p className={headline}>
+			<div className="flex min-w-0 flex-wrap items-center gap-3">
+				<ThingTile
+					thing={doneToday ? choreThing(doneToday) : hasPlan ? 'sofa' : 'spray'}
+					size={56}
+					{...(doneToday && { className: 'bg-yellow' })}
+				/>
+				<div className="min-w-[min(9rem,100%)] flex-1">
+					<p className="text-2xl leading-none font-cut break-words hyphens-auto">
 						{doneToday ? t('doneToday') : hasPlan ? t('noChore') : t('noPlan')}
 					</p>
-					{nextOwn && (
-						<p className="mt-1 text-body leading-tight font-medium text-pretty break-words hyphens-auto">
-							{t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })}
+					{(doneToday || nextOwn) && (
+						<p className="mt-0.5 text-meta text-pretty break-words text-muted-foreground hyphens-auto">
+							{nextOwn
+								? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
+								: doneToday}
 						</p>
 					)}
 				</div>
@@ -133,7 +107,7 @@ export function StartStage({
 						{t('addChore')}
 					</Link>
 				)}
-			</StageRow>
+			</div>
 		);
 	}
 
@@ -141,13 +115,18 @@ export function StartStage({
 	const action = getChoreStatus(chore.expectedNextDueAt ?? '').action;
 	const pending = completion.pendingChoreId === chore.entityId;
 	return (
-		<StageRow key={`${chore.entityId}:${chore.expectedNextDueAt}`} thing={choreThing(title)}>
+		<StartCard key={`${chore.entityId}:${chore.expectedNextDueAt}`} thing={choreThing(title)}>
 			<div className={words}>
 				<p className="text-body leading-tight font-semibold text-balance">
 					{whenTurn(t, chore.expectedNextDueAt)}
 				</p>
-				{/* A chore named in a whole sentence steps back a size instead of filling the stage. */}
-				<p className={cn(headline, 'line-clamp-3', title.length > 36 && 'text-lg leading-tight')}>
+				{/* A chore named in a whole sentence steps back a size, and the longest word always fits the line. */}
+				<p
+					className={cn(headline, 'line-clamp-3')}
+					style={{
+						fontSize: `max(1.25rem, min(${title.length > 20 ? 2 : 2.75}rem, ${titleFit(title, 52)}))`,
+					}}
+				>
 					{title}
 				</p>
 			</div>
@@ -187,7 +166,7 @@ export function StartStage({
 				onCancel={completion.cancel}
 				onConfirm={() => void completion.confirm(chore, 'stage')}
 			/>
-		</StageRow>
+		</StartCard>
 	);
 }
 
@@ -203,7 +182,7 @@ export function FailedStage({
 }) {
 	const t = useTranslations('home.page');
 	return (
-		<Stage className="min-h-18 flex-row flex-wrap items-center gap-3">
+		<div className="flex flex-wrap items-center gap-3 px-5 pt-1">
 			<ThingPhoto thing="router" box={76} className="stage-photo -ml-2" />
 			{/* With enlarged text the words need the whole width and move below the photo. */}
 			<div role="alert" className="flex min-w-0 flex-[1_1_9rem] flex-col items-start gap-3">
@@ -220,6 +199,6 @@ export function FailedStage({
 					{t('reload')}
 				</Button>
 			</div>
-		</Stage>
+		</div>
 	);
 }

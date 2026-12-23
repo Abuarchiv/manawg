@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 import { CalendarIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { memberGround, NOBODY_GROUND } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useText } from '@/components/wg/use-text';
 import type { WeekAgenda, WeekAgendaItem } from '@/composition/dashboard-insights';
@@ -17,7 +19,7 @@ import { choreThing, eventThing } from '@/shared/things';
 
 const AGENDA_VISIBLE = 12;
 
-/** One day's entry as a small poster: when, what, who, and the thing cut by the lower edge. */
+/** One entry as a field in the colour of whoever has it. The fields touch and make one strip. */
 function AgendaCard({
 	item,
 	todayKey,
@@ -48,31 +50,35 @@ function AgendaCard({
 				: dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' }).format(noon);
 	const thing = item.kind === 'chore' ? choreThing(item.title) : eventThing(item.title);
 	return (
-		<li className="w-34 shrink-0 snap-start">
+		<li className="w-38 shrink-0 snap-start first:*:rounded-l-[1.75rem] last:*:rounded-r-[1.75rem]">
 			<Link
 				href={item.href}
-				className="relative isolate flex h-29 flex-col overflow-hidden rounded-2xl bg-secondary p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="studio relative flex h-48 flex-col overflow-hidden p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-85"
+				style={
+					item.kind === 'event'
+						? ({ '--ground': 'var(--yellow)' } as CSSProperties)
+						: item.person
+							? memberGround(item.person)
+							: NOBODY_GROUND
+				}
 			>
+				<span className="line-clamp-2 pb-[0.08em] text-2xl leading-[0.95] font-cut break-words hyphens-auto">
+					{item.title}
+				</span>
 				{/* Spanish writes weekdays small; here the day stands alone. */}
 				<span
 					className={cn(
-						'text-xs font-semibold first-letter:uppercase',
-						overdue && 'text-destructive-text',
+						'mt-0.5 line-clamp-1 text-meta font-medium first-letter:uppercase',
+						overdue && 'font-bold',
 					)}
 				>
-					{day}
+					{day}, {text(item.detail)}
 				</span>
-				<span className="mt-0.5 line-clamp-2 text-body leading-tight font-bold break-words hyphens-auto">
-					{item.title}
-				</span>
-				<span className="mt-auto max-w-[56%] line-clamp-1 text-xs leading-tight">
-					{text(item.detail)}
-				</span>
-				<span aria-hidden className="absolute right-0 -bottom-1 -z-1">
+				<span aria-hidden className="absolute right-3 bottom-3 flex">
 					{thing ? (
-						<ThingPhoto thing={thing} box={44} className="mr-2 mb-2.5" />
+						<ThingPhoto thing={thing} box={98} className="thing-shadow" />
 					) : (
-						<CalendarIcon className="mr-3 mb-3.5 size-6" />
+						<CalendarIcon className="size-10" />
 					)}
 				</span>
 			</Link>
@@ -114,12 +120,15 @@ export function WeekSection({
 
 			{events.loading && !events.loaded && cards.length === 0 && (
 				<div
-					className="-mx-5 flex gap-2 overflow-hidden px-5"
+					className="-mx-5 flex gap-0.5 overflow-hidden px-5"
 					aria-label={t('loading')}
 					role="status"
 				>
 					{['a', 'b', 'c'].map((id) => (
-						<Skeleton key={id} className="h-29 w-34 shrink-0 rounded-2xl" />
+						<Skeleton
+							key={id}
+							className="h-48 w-38 shrink-0 rounded-none first:rounded-l-[1.75rem]"
+						/>
 					))}
 				</div>
 			)}
@@ -142,7 +151,7 @@ export function WeekSection({
 			{showsEventTimes && <TimeZoneNotice scope="dashboard" />}
 
 			{cards.length > 0 && (
-				<ul className="-mx-5 flex snap-x snap-proximity scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
+				<ul className="-mx-5 flex snap-x snap-proximity scroll-px-5 gap-0.5 overflow-x-auto px-5 [scrollbar-width:none]">
 					{cards.map(({ item, overdue }) => (
 						<AgendaCard key={item.key} item={item} todayKey={todayKey} overdue={overdue} />
 					))}

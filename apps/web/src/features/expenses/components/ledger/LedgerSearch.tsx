@@ -130,7 +130,7 @@ export function LedgerSearch({
 			<output
 				className={cn(
 					empty
-						? 'flex flex-col items-center gap-3 pt-3 text-center text-xl font-bold text-balance [overflow-wrap:anywhere]'
+						? 'flex flex-col items-center gap-3 pt-3 text-center text-2xl font-cut text-balance [overflow-wrap:anywhere]'
 						: 'sr-only',
 				)}
 			>

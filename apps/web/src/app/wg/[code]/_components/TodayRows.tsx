@@ -41,12 +41,8 @@ export function TodayRows({
 	return (
 		<AnimatePresence initial={false}>
 			{items.length > 0 && (
-				<motion.div key="rows" {...fold} className="group/rows -mx-5 overflow-clip not-first:-mt-4">
-					<div
-						id={id}
-						tabIndex={-1}
-						className="px-5 outline-none group-[:not(:first-child)]/rows:pt-2"
-					>
+				<motion.div key="rows" {...fold} className="-mx-5 -mt-5 overflow-clip">
+					<div id={id} tabIndex={-1} className="px-5 pt-3 outline-none">
 						<ul className="flex flex-col">
 							<AnimatePresence initial={false}>
 								{shown.map((item) => (

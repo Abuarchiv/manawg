@@ -51,7 +51,7 @@ export function RecurringList({
 			{active.length + paused.length === 0 && (
 				<div className="flex flex-col items-center gap-1 pt-6 text-center">
 					<ThingPhoto thing="router" box={168} className="mb-4" />
-					<p className="text-xl font-bold text-balance">{t('emptyTitle')}</p>
+					<p className="text-2xl font-cut text-balance">{t('emptyTitle')}</p>
 					<p className="max-w-72 text-body text-pretty text-muted-foreground">{t('emptyHint')}</p>
 				</div>
 			)}

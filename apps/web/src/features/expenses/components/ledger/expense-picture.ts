@@ -11,9 +11,6 @@ export const CATEGORY_THINGS: Record<ExpenseCategory, Thing> = {
 	other: 'coins',
 };
 
-/** Ground of the one large card or sheet head about money. */
-export const MONEY_GROUND = 'bg-post-expense text-[#17181a] dark:text-foreground';
-
 /** A long word may break with a hyphen; a shorter one goes to the next line whole. */
 export const wordBreaks = (text: string) => /\S{10}/.test(text) && 'hyphens-auto';
 

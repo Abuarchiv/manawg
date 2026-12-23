@@ -85,7 +85,7 @@ export function ActivityFilters({
 	const [open, setOpen] = useState(false);
 	const sheet = useRef<HTMLDivElement>(null);
 	const chosen = people.find((person) => person.id === who);
-	const section = '@container min-w-0 [&>legend]:mb-3 [&>legend]:text-xl [&>legend]:font-bold';
+	const section = '@container min-w-0 [&>legend]:mb-3 [&>legend]:text-2xl [&>legend]:font-cut';
 
 	function choose(change: () => void) {
 		haptic('selection');

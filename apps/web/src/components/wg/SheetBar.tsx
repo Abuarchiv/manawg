@@ -36,7 +36,7 @@ export function SheetBar({
 						<CloseIcon aria-hidden />
 					</DrawerClose>
 				)}
-				<DrawerTitle className="text-center text-lg text-balance hyphens-auto [overflow-wrap:anywhere] @max-[16rem]:order-last @max-[16rem]:col-span-full">
+				<DrawerTitle className="text-center text-[1.4375rem] leading-[1.1] text-balance hyphens-auto [overflow-wrap:anywhere] @max-[16rem]:order-last @max-[16rem]:col-span-full">
 					{title}
 				</DrawerTitle>
 				<div className="col-start-3 row-start-1">{action}</div>

@@ -15,7 +15,6 @@ import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import type { ExpenseFormState } from '@/features/expenses/hooks/expense-page-context';
 import { missingFields } from '@/features/expenses/hooks/expense-submit-validation';
 import { type Message, useMessage } from '@/shared/i18n/message';
-import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
 import { AmountField } from './AmountField';
 import { CloseDraftDialog, ReplaceDraftDialog } from './ExpenseDraftDialogs';
@@ -25,7 +24,7 @@ import {
 	type ExpenseFormValidation,
 } from './ExpenseFormFields';
 import { ExpenseFormFoot } from './ExpenseFormFoot';
-import { expensePicture, MONEY_GROUND } from './expense-picture';
+import { expensePicture } from './expense-picture';
 import { distributeRemainderCents } from './manual-split-distribute';
 import { type SaveBlocker, saveBlocker } from './save-blocker';
 import { useExpenseFormDirty } from './use-expense-form-dirty';
@@ -210,10 +209,7 @@ function ExpenseForm({
 			>
 				<DrawerContent
 					ref={popupRef}
-					className={cn(
-						'@container transition-[transform,height,opacity,filter,background-color]',
-						MONEY_GROUND,
-					)}
+					className="@container"
 					// A new expense starts with its amount; an edit leaves the keyboard closed.
 					initialFocus={() =>
 						isEditingExpense || editingRecurringExpense
@@ -221,9 +217,7 @@ function ExpenseForm({
 							: document.getElementById(EXPENSE_AMOUNT_FIELD_ID)
 					}
 				>
-					<div className="[--secondary:rgb(255_255_255/0.6)] dark:[--secondary:rgb(255_255_255/0.14)]">
-						<SheetBar title={message(title)} />
-					</div>
+					<SheetBar title={message(title)} />
 					<form
 						ref={formRef}
 						noValidate

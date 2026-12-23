@@ -1,9 +1,9 @@
 import type { Ref } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { MemberAvatar, memberGround } from '@/components/wg/MemberAvatar';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
-import { expensePicture, MONEY_GROUND, wordBreaks } from './expense-picture';
+import { expensePicture, wordBreaks } from './expense-picture';
 import { hideBrokenPhoto, POSTER_BOX, posterPhoto } from './photo-place';
 import { RollingAmount } from './RollingAmount';
 
@@ -31,10 +31,8 @@ export function ExpensePoster({
 		<span
 			ref={ref}
 			onErrorCapture={hideBrokenPhoto}
-			className={cn(
-				'@container relative isolate flex min-h-52 w-full shrink-0 flex-col justify-end overflow-hidden rounded-3xl p-5 text-left',
-				MONEY_GROUND,
-			)}
+			className="studio @container relative isolate flex min-h-52 w-full shrink-0 flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-left"
+			style={memberGround(payer)}
 		>
 			<ThingPhoto
 				key={picture}
@@ -49,11 +47,7 @@ export function ExpensePoster({
 				)}
 				style={posterPhoto(picture)}
 			/>
-			<MemberAvatar
-				name={payer}
-				size={44}
-				className="mb-auto ring-3 ring-white dark:ring-background"
-			/>
+			<MemberAvatar name={payer} size={44} className="mb-auto ring-3 ring-white" />
 			<span
 				className={cn(
 					'mt-3 text-lg font-bold [overflow-wrap:anywhere] @max-[12rem]:hyphens-auto',
@@ -67,7 +61,7 @@ export function ExpensePoster({
 			<RollingAmount
 				cents={expense.amountCents}
 				currency={expense.currency}
-				rem={2.75}
+				rem={3.5}
 				className="max-w-[62%] max-[350px]:max-w-[54%] @max-[12rem]:max-w-full!"
 			/>
 			{lines.map((line) => (

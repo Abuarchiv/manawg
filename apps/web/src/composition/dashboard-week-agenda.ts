@@ -43,6 +43,8 @@ export interface WeekAgendaItem {
 	/** User content (a chore or event title) stays a string. */
 	title: string;
 	detail: string | Message;
+	/** Whose turn a chore is. */
+	person?: string | undefined;
 	href: string;
 	dayKey: string;
 	at: number;
@@ -92,6 +94,7 @@ export function getWeekAgenda(input: {
 			kind: 'chore',
 			title: chore.title,
 			detail: who,
+			person: chore.assignedMemberName ?? undefined,
 			href: `${base}/chores?highlight=${encodeURIComponent(chore.id)}`,
 			dayKey,
 			at,

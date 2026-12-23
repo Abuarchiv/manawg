@@ -209,7 +209,7 @@ export default function RemindersPage() {
 			{loading ? (
 				<RemindersSkeleton label={t('openDebtsLoading')} />
 			) : primaryReminder ? (
-				<div className="-mx-2">{hero(primaryReminder)}</div>
+				hero(primaryReminder)
 			) : rows.length === 0 ? (
 				!expensesLoadFailed && (
 					<ReminderNothing thing="piggy" title={t('emptyTitle')} body={t('emptyBody')} />
@@ -284,7 +284,7 @@ export default function RemindersPage() {
 function RemindersSkeleton({ label }: { label: string }) {
 	return (
 		<output aria-busy="true" aria-label={label} className="flex flex-col gap-6">
-			<Skeleton className="-mx-2 h-[25rem] rounded-[2rem]" />
+			<Skeleton className="h-[25rem] rounded-[2rem]" />
 			<span className="flex flex-col gap-5">
 				{['r1', 'r2'].map((key) => (
 					<span key={key} className="flex items-center gap-3.5">

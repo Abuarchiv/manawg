@@ -12,7 +12,6 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
-import { MONEY_GROUND } from '../ledger/expense-picture';
 import { RollingAmount } from '../ledger/RollingAmount';
 import { PayButton, type PayState } from './PayButton';
 import { RemindButton } from './RemindButton';
@@ -94,12 +93,11 @@ export function SettlementSheet({
 				initialFocus={popupRef}
 				finalFocus={finalFocus}
 				aria-busy={settlement.checking}
-				className={cn(MONEY_GROUND)}
 			>
 				{/* A payment on its way cannot be called back, so the sheet stays until the answer is there. */}
 				<div
 					inert={settlement.settling}
-					className="[--secondary:rgb(255_255_255/0.6)] dark:[--secondary:rgb(255_255_255/0.14)] [&_button]:transition-opacity inert:[&_button]:opacity-40"
+					className="[&_button]:transition-opacity inert:[&_button]:opacity-40"
 				>
 					<SheetBar
 						title={t('title')}
@@ -139,7 +137,7 @@ export function SettlementSheet({
 						<RollingAmount
 							cents={cents}
 							currency={debt.currency}
-							rem={4.5}
+							rem={5.5}
 							// As tall for a long amount as for a short one, so that a choice moves nothing below.
 							className="min-h-[min(5rem,24vw)] content-center justify-center"
 						/>

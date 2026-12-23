@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/components/ui/icons';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { Stage, StageSheet } from '@/components/wg/Stage';
+import { StageSheet } from '@/components/wg/Stage';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { berlinDayKey } from '@/core/utils/berlin-day';
@@ -89,10 +89,10 @@ export default function ChoresPage() {
 			<output aria-live="polite" className="sr-only">
 				{actions.announcement}
 			</output>
-			{empty && !loadError ? (
-				<EmptyStage />
-			) : (
-				<Stage ground="green">
+			<StageSheet className="gap-5">
+				{empty && !loadError ? (
+					<EmptyStage />
+				) : (
 					<ChoreCalendar
 						weeks={plan.weeks}
 						todayKey={berlinDayKey(new Date())}
@@ -102,15 +102,12 @@ export default function ChoresPage() {
 							chore.assignedMemberId ? memberLookup(chore.assignedMemberId).name : null
 						}
 					/>
-				</Stage>
-			)}
-			<StageSheet className="gap-5">
+				)}
 				<div className="flex flex-col gap-3 empty:hidden">
 					{actionErrorVisible && (
 						<Alert
 							variant="destructive"
 							id="chore-action-error"
-							// Up to the top of the page: halfway the stage has already faded and looks empty.
 							className="scroll-mt-[min(24rem,50dvh)]"
 						>
 							<AlertDescription>{actionError}</AlertDescription>

@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
 import { type PlanDay, weekdayIndex } from '@/features/chores/chore-week';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import { formatDay, longDay } from '@/features/chores/components/chore-dates';
@@ -57,8 +57,7 @@ function DayThings({ day, active }: { day: PlanDay<PlanChore>; active: boolean }
 					{state === 'done' && (
 						<span
 							className={cn(
-								'absolute -right-[8px] -bottom-[6px] flex size-[20px] items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-card dark:ring-accent',
-								active && 'bg-on-yellow text-yellow ring-yellow dark:ring-yellow',
+								'absolute -right-[8px] -bottom-[6px] flex size-[20px] items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-background',
 								ENTER,
 							)}
 						>
@@ -75,15 +74,7 @@ function DayThings({ day, active }: { day: PlanDay<PlanChore>; active: boolean }
 }
 
 /** Whose turn it is: the face for one chore, a number for more. A day that is through shows who did it. */
-function DayMark({
-	day,
-	active,
-	nameOf,
-}: {
-	day: PlanDay<PlanChore>;
-	active: boolean;
-	nameOf: NameOf;
-}) {
+function DayMark({ day, nameOf }: { day: PlanDay<PlanChore>; nameOf: NameOf }) {
 	const [first, second] = day.due;
 	const owner = first && !second && nameOf(first);
 	const names = first
@@ -97,7 +88,6 @@ function DayMark({
 				<span
 					className={cn(
 						'flex size-5 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background',
-						active && 'bg-on-yellow text-yellow',
 						ENTER,
 					)}
 				>
@@ -110,6 +100,13 @@ function DayMark({
 			)}
 		</span>
 	);
+}
+
+/** A day belongs to whoever has its one chore, or did the last one. */
+function fieldTint(day: PlanDay<PlanChore>, nameOf: NameOf) {
+	const names = day.due.length ? day.due.map(nameOf) : day.done.map((c) => c.lastCompletedByName);
+	const [name] = names;
+	return name && names.every((other) => other === name) ? memberTint(name) : undefined;
 }
 
 interface CalendarProps {
@@ -130,14 +127,14 @@ function WeekDays({
 	const locale = useLocale() as Locale;
 	const current = selected ?? todayKey;
 	return (
-		<ul className="relative grid grid-cols-7">
+		<ul className="relative grid grid-cols-7 gap-x-0.5">
 			{week.some((day) => day.key === current) && (
 				<li
 					aria-hidden
-					className="absolute inset-y-0 left-0 w-1/7 px-0.5 motion-safe:transition-[translate] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.25,0.5,1)]"
-					style={{ translate: `${weekdayIndex(current) * 100}% 0` }}
+					className="absolute top-0 left-0 h-13 w-[calc((100%-12px)/7)] motion-safe:transition-[translate] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.25,0.5,1)]"
+					style={{ translate: `calc(${weekdayIndex(current)} * (100% + 2px)) 0` }}
 				>
-					<span className="block size-full rounded-2xl bg-yellow" />
+					<span className="block size-full rounded-t-2xl bg-yellow" />
 				</li>
 			)}
 			{week.map((day) => {
@@ -146,7 +143,10 @@ function WeekDays({
 				const today = day.key === todayKey;
 				const label = longDay(noon, locale);
 				return (
-					<li key={day.key} className="relative min-w-0">
+					<li
+						key={day.key}
+						className="relative min-w-0 first:[&_[data-field]]:rounded-l-[1.25rem] last:[&_[data-field]]:rounded-r-[1.25rem]"
+					>
 						<button
 							type="button"
 							aria-pressed={day.key === selected}
@@ -159,25 +159,35 @@ function WeekDays({
 							})}
 							onClick={() => onSelect(day.key === selected ? null : day.key)}
 							className={cn(
-								'flex w-full min-w-0 flex-col items-center rounded-2xl pt-2 pb-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-92',
-								active && 'text-on-yellow',
+								'flex w-full min-w-0 flex-col items-center rounded-2xl pt-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-80',
 							)}
 						>
-							<span className={cn('text-xs font-medium', !active && 'text-muted-foreground')}>
+							<span
+								className={cn(
+									'text-xs font-medium',
+									active ? 'text-on-yellow' : 'text-muted-foreground',
+								)}
+							>
 								{formatDay(noon, locale, { weekday: 'short' }).replace('.', '')}
 							</span>
 							<span
 								className={cn(
-									'mb-1 flex h-6.5 w-[min(1.625rem,100%)] items-center justify-center rounded-full text-[min(1.0625rem,7vw)] font-bold',
+									'mb-1 flex h-6.5 w-[min(1.625rem,100%)] items-center justify-center rounded-full text-[min(1.375rem,7vw)] font-cut',
+									active && 'text-on-yellow',
 									today && !active && 'bg-foreground text-background',
 									day.key < todayKey && day.due.length === 0 && !active && 'text-muted-foreground',
 								)}
 							>
 								{Number(day.key.slice(8))}
 							</span>
-							<span aria-hidden className="w-full">
+							<span
+								aria-hidden
+								data-field
+								className="flex h-21 w-full flex-col items-center justify-center bg-secondary"
+								style={fieldTint(day, nameOf)}
+							>
 								<DayThings day={day} active={active} />
-								<DayMark day={day} active={active} nameOf={nameOf} />
+								<DayMark day={day} nameOf={nameOf} />
 							</span>
 						</button>
 					</li>
@@ -218,11 +228,7 @@ export function ChoreCalendar({
 	}
 
 	return (
-		<section
-			aria-label={t('label')}
-			// Safari on the iPhone clips at the lower edge as well: the shadow needs its room inside.
-			className={cn('relative -mx-5 -mb-5 pb-6', NARROW_WALL, styles.wall)}
-		>
+		<section aria-label={t('label')} className={cn('relative -mx-5', NARROW_WALL, styles.wall)}>
 			<div ref={blockRef} className="relative grid touch-pan-y" {...handlers}>
 				{weeks.map((week, index) => {
 					const front = index === 0;
@@ -233,7 +239,7 @@ export function ChoreCalendar({
 							ref={front ? leafRef : undefined}
 							inert={hidden}
 							className={cn(
-								'col-start-1 row-start-1 min-w-0 rounded-[1.25rem] bg-card pt-3 pb-2 dark:bg-accent',
+								'col-start-1 row-start-1 min-w-0 bg-background',
 								NARROW_LEAF,
 								front && 'z-10',
 								front && styles.leaf,

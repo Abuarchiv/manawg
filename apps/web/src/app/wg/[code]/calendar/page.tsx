@@ -168,7 +168,7 @@ export default function CalendarPage() {
 	return (
 		<div
 			data-household-content
-			className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-5 px-4 py-3"
+			className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-5 px-[min(1.25rem,5vw)] pt-1 pb-3"
 		>
 			<SubNav />
 			{/* The tab above already names the page; title and count stay for screen readers. */}

@@ -14,15 +14,11 @@ import { MoreIcon, PauseIcon, PlayIcon, TrashIcon } from '@/components/ui/icons'
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { MemberAvatar, memberGround } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
-import {
-	expensePicture,
-	MONEY_GROUND,
-	wordBreaks,
-} from '@/features/expenses/components/ledger/expense-picture';
+import { expensePicture, wordBreaks } from '@/features/expenses/components/ledger/expense-picture';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
 import { POSTER_BOX, posterPhoto } from '@/features/expenses/components/ledger/photo-place';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
@@ -125,10 +121,8 @@ export function RecurringDetailSheet({
 				{/* The lines run out softly above the button, so it shows that there is more. */}
 				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pb-4">
 					<div
-						className={cn(
-							'@container relative isolate flex min-h-52 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-3xl p-[min(1.25rem,6.25vw)]',
-							MONEY_GROUND,
-						)}
+						className="studio @container relative isolate flex min-h-52 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-[2rem] p-[min(1.25rem,6.25vw)]"
+						style={memberGround(nameOf(recurringExpense.paidByMemberId))}
 					>
 						<ThingPhoto
 							key={thing}
@@ -144,7 +138,7 @@ export function RecurringDetailSheet({
 						<MemberAvatar
 							name={nameOf(recurringExpense.paidByMemberId)}
 							size={44}
-							className="mb-auto ring-3 ring-white dark:ring-background"
+							className="mb-auto ring-3 ring-white"
 						/>
 						<p
 							className={cn(
@@ -157,7 +151,7 @@ export function RecurringDetailSheet({
 						<RollingAmount
 							cents={amountCents}
 							currency={currency}
-							rem={2.75}
+							rem={3.5}
 							className="max-w-[62%] max-[350px]:max-w-[54%]"
 						/>
 						<p className="text-sm font-medium">

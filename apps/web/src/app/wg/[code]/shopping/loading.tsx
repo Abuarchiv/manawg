@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StageSheet } from '@/components/wg/Stage';
-import { ListSkeleton, StageSkeleton } from '@/features/shopping/components/ListSkeleton';
+import { ListSkeleton } from '@/features/shopping/components/ListSkeleton';
 
 export default function Loading() {
 	const t = useTranslations('common');
@@ -12,8 +12,7 @@ export default function Loading() {
 			aria-label={t('loading')}
 			className="mx-auto flex w-full max-w-4xl flex-col"
 		>
-			<StageSkeleton />
-			<StageSheet className="gap-4 pt-3.5">
+			<StageSheet className="">
 				<Skeleton aria-hidden className="h-11 w-full rounded-full" />
 				<ListSkeleton />
 			</StageSheet>

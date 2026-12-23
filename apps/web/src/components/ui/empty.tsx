@@ -61,7 +61,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
 		<div
 			data-slot="empty-title"
-			className={cn('min-w-0 max-w-full text-xl font-bold [overflow-wrap:break-word]', className)}
+			className={cn('min-w-0 max-w-full text-2xl font-cut [overflow-wrap:break-word]', className)}
 			{...props}
 		/>
 	);

@@ -73,7 +73,7 @@ export function StoryPoster({
 		<div
 			data-poster
 			inert={!front}
-			style={{ ...posterStyle(story.kind), ...style }}
+			style={{ ...posterStyle(person.name), ...style }}
 			className="story absolute inset-0 isolate flex flex-col overflow-clip pt-[env(safe-area-inset-top,0px)] transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.25,1)] group-data-dragging/story:transition-none motion-reduce:transition-none"
 		>
 			{/* Held down, the picture has the screen to itself. */}

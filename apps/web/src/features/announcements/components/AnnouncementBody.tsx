@@ -13,7 +13,7 @@ export function postTextSize(text: string, featured: boolean): string {
 	// One short sentence carries a post on its own, as on X or in a chat.
 	if (!featured) return text.length <= 40 ? 'text-lg leading-snug font-semibold' : 'text-base';
 	if (text.length <= 80)
-		return 'text-[length:clamp(1.125rem,8.6cqw,1.75rem)] leading-[1.18] font-bold tracking-[-0.032em]';
+		return 'text-[length:clamp(1.125rem,8.6cqw,1.75rem)] leading-[1.18] font-cut';
 	if (text.length <= 180)
 		return 'text-[length:clamp(1.125rem,7cqw,1.375rem)] leading-[1.25] font-bold tracking-[-0.025em]';
 	return 'text-lg font-semibold';

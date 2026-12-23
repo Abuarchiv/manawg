@@ -131,7 +131,7 @@ function AlertDialogTitle({
 		<AlertDialogPrimitive.Title
 			data-slot="alert-dialog-title"
 			className={cn(
-				'max-w-full min-w-0 text-xl font-bold hyphens-auto [overflow-wrap:anywhere]',
+				'max-w-full min-w-0 text-2xl font-cut hyphens-auto [overflow-wrap:anywhere]',
 				className,
 			)}
 			{...props}

@@ -102,9 +102,12 @@ export function CalendarEntryRow({
 	const { members, identity } = useWg();
 	const { title } = entry.kind === 'chore' ? entry.chore : entry.occurrence;
 
+	const member =
+		entry.kind === 'chore' &&
+		members.find((candidate) => candidate.id === entry.chore.assignedMemberId);
+
 	function details(): string {
 		if (entry.kind === 'chore') {
-			const member = members.find((candidate) => candidate.id === entry.chore.assignedMemberId);
 			if (!member) return t('agenda.choreBadge');
 			return member.id === identity.memberId ? t('agenda.you') : member.name;
 		}
@@ -132,7 +135,7 @@ export function CalendarEntryRow({
 	const content = (
 		<>
 			{day && <TimeColumn entry={entry} day={day} />}
-			<EntryPicture entry={entry} size={46} />
+			<EntryPicture entry={entry} size={48} person={member ? member.name : undefined} />
 			<span className="@container flex min-w-0 flex-1 flex-col gap-0.5">
 				<span className="text-body font-semibold break-words @max-[10rem]:hyphens-auto">
 					{title}

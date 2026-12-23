@@ -1,21 +1,11 @@
-/* A ticked row folds away, see use-ticked-rows.ts for the moment it stays before. */
+/* A ticked item goes, see use-ticked-rows.ts for the moment it stays before. */
 .leave {
-	display: grid;
-	grid-template-rows: 1fr;
-	animation: fold 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+	animation: leave 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
-/* A swiped row slides out before its place closes. */
-.swiped {
-	animation-delay: 0.18s;
-}
-.leave > * {
-	min-height: 0;
-	overflow: hidden;
-}
-@keyframes fold {
+@keyframes leave {
 	to {
-		grid-template-rows: 0fr;
 		opacity: 0;
+		transform: scale(0.8);
 	}
 }
 
@@ -43,34 +33,5 @@
 	from {
 		opacity: 0;
 		transform: translateY(-0.5rem) scale(0.5);
-	}
-}
-
-/* Things in the still life. */
-.thing {
-	position: absolute;
-	max-width: none;
-	height: auto;
-	transition:
-		left 0.4s cubic-bezier(0.25, 1.2, 0.5, 1),
-		bottom 0.4s cubic-bezier(0.25, 1.2, 0.5, 1),
-		width 0.4s cubic-bezier(0.25, 1.2, 0.5, 1);
-	animation: arrive 0.5s cubic-bezier(0.25, 1.35, 0.5, 1) backwards;
-	pointer-events: none;
-	user-select: none;
-}
-@keyframes arrive {
-	from {
-		opacity: 0;
-		transform: translateY(1.75rem) scale(0.86);
-	}
-}
-/* Down behind the list. */
-.sold {
-	animation: sold 0.4s cubic-bezier(0.5, -0.4, 0.8, 0.6) forwards;
-}
-@keyframes sold {
-	to {
-		transform: translateY(12rem) rotate(14deg);
 	}
 }

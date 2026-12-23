@@ -32,8 +32,6 @@ export default {
 		byYou: '{count, number} davon von dir',
 	},
 	row: {
-		swipeBought: 'Gekauft',
-		swipeEdit: 'Ändern',
 		checkReopenAria: '{name} wieder öffnen',
 		checkCompleteAria: '{name} erledigen',
 		saving: 'Speichert…',

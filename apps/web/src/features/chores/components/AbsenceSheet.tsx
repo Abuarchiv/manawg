@@ -269,7 +269,7 @@ function AbsenceBody({
 				{absences.loaded && absences.items.length === 0 && (
 					<div className="flex flex-col items-center gap-2 py-4 text-center">
 						<ThingPhoto thing="suitcase" box={168} />
-						<p className="text-xl font-bold text-balance">{t('emptyTitle')}</p>
+						<p className="text-2xl font-cut text-balance">{t('emptyTitle')}</p>
 					</div>
 				)}
 				<p className="text-meta text-pretty text-muted-foreground">{t('explain')}</p>

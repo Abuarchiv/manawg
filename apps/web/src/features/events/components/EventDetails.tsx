@@ -65,8 +65,8 @@ export function EventDetails({
 			<div className={SHEET_SCROLL}>
 				<EventStage title={shown.title} date={start} from={picture}>
 					<h3
-						className="max-w-[62%] @max-[14rem]:max-w-full leading-[1.02] font-extrabold tracking-[-0.045em] [overflow-wrap:anywhere]"
-						style={titleSize(shown.title, 0.58, 2.5)}
+						className="max-w-[62%] @max-[14rem]:max-w-full leading-[1.02] font-cut [overflow-wrap:anywhere]"
+						style={titleSize(shown.title, 0.58, 3)}
 					>
 						{shown.title}
 					</h3>
@@ -75,7 +75,7 @@ export function EventDetails({
 						{shown.allDay ? (
 							<span>{until ?? from}</span>
 						) : (
-							<span className="text-[length:max(1.25rem,min(1.5rem,6.4cqw))] leading-tight font-extrabold tracking-tight">
+							<span className="text-[length:max(1.25rem,min(1.5rem,6.4cqw))] leading-tight font-cut tracking-tight">
 								{range ?? from}
 							</span>
 						)}

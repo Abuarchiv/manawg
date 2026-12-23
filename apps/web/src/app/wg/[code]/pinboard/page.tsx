@@ -141,7 +141,7 @@ export default function PinboardPage(): React.ReactElement {
 	const pinnedCount = shown.filter((item) => item.pinnedAt).length;
 
 	return (
-		<div className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-4 px-4 py-3">
+		<div className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-4 px-5 pt-1 pb-3">
 			<SubNav />
 			<h1 id={PINBOARD_HEADING_ID} tabIndex={-1} className="sr-only">
 				{t('title')}
@@ -230,7 +230,7 @@ export default function PinboardPage(): React.ReactElement {
 				/>
 			) : (
 				<>
-					<ul className="-mx-4 flex flex-col" aria-label={t('listAria')}>
+					<ul className="-mx-5 flex flex-col" aria-label={t('listAria')}>
 						<MotionFeatures>
 							{/* Done posts collapse, so the eye can follow the rest moving up. */}
 							<AnimatePresence initial={false}>

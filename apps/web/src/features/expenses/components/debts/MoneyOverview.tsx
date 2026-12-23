@@ -40,13 +40,13 @@ interface MoneyOverviewProps {
 	stage?: ReactNode;
 	/** The search needs the room: no stage and no open payments. */
 	hidden: boolean;
-	/** First things on the white sheet, above what is to be done about the sum. */
+	/** First things on the page, above the sum. */
 	lead: ReactNode;
-	/** The rest of the page, inside the same white sheet. */
+	/** The rest of the page. */
 	children: ReactNode;
 }
 
-/** The stage with what is open, below it the ways to settle it, and the sheets for that. */
+/** What is open, below it the ways to settle it, and the sheets for that. */
 export function MoneyOverview({
 	directDebts,
 	summary,
@@ -97,7 +97,8 @@ export function MoneyOverview({
 		actions = (
 			<>
 				<Button
-					className="flex-1"
+					size="lg"
+					className="min-w-40"
 					aria-label={t('settle.buttonAria', {
 						debtor: only.fromName,
 						creditor: only.toName,
@@ -115,7 +116,6 @@ export function MoneyOverview({
 						currency={only.currency ?? 'EUR'}
 						currentMemberId={currentMemberId}
 						debtorName={only.fromName}
-						className="border-transparent bg-white/50 dark:bg-white/14"
 					/>
 				)}
 			</>
@@ -124,7 +124,7 @@ export function MoneyOverview({
 		actions = (
 			<Button
 				variant="secondary"
-				className="flex-1"
+				size="lg"
 				render={<Link href={remindersHref} />}
 				nativeButton={false}
 			>
@@ -136,14 +136,14 @@ export function MoneyOverview({
 
 	return (
 		<>
-			{!hidden &&
-				(stage ?? (
-					<MoneyStage headline={headline} complete={headline?.debts.length === personal.length}>
-						{actions}
-					</MoneyStage>
-				))}
-			<StageSheet className="gap-4">
+			<StageSheet className="gap-5">
 				{lead}
+				{!hidden &&
+					(stage ?? (
+						<MoneyStage headline={headline} complete={headline?.debts.length === personal.length}>
+							{actions}
+						</MoneyStage>
+					))}
 				{!hidden && !stage && personal.length > 1 && (
 					<OpenPayments
 						debts={personal}

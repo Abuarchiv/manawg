@@ -186,7 +186,7 @@ export function EventForm({
 						style={titleSize(empty ? t('titlePlaceholder') : title, empty ? 0.86 : 0.58, 2.5)}
 						// The padding keeps the first letter and the tails of a "g" inside the field.
 						className={cn(
-							'field-sizing-content -mx-1 min-h-11 max-w-[calc(100%+0.5rem)] resize-none bg-transparent px-1 pb-[0.2em] leading-[1.02] font-extrabold tracking-[-0.045em] outline-none [overflow-wrap:anywhere] placeholder:text-foreground/65',
+							'field-sizing-content -mx-1 min-h-11 max-w-[calc(100%+0.5rem)] resize-none bg-transparent px-1 pb-[0.2em] leading-[1.02] font-cut outline-none [overflow-wrap:anywhere] placeholder:text-foreground/65',
 							empty ? 'w-full' : 'w-[62%] @max-[14rem]:w-full',
 						)}
 					/>

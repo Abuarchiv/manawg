@@ -35,7 +35,7 @@ export function RecurringPreview() {
 				<span className="text-body font-medium">{t('month')}</span>
 				<span
 					key={view}
-					className="text-[length:min(2.75rem,17cqw)] leading-tight font-extrabold tracking-[-0.045em] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-250"
+					className="text-[length:min(2.75rem,17cqw)] leading-tight font-cut motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-250"
 				>
 					{money(COSTS.reduce((sum, [, , cents]) => sum + cents, 0))}
 				</span>

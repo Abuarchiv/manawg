@@ -21,14 +21,6 @@ export default {
 		other: 'Otros',
 	},
 	unit: '{unit, select, piece {{count, plural, =1 {ud.} other {uds.}}} litre {L} kilogram {kg} roll {{count, plural, =1 {rollo} other {rollos}}} pack {{count, plural, =1 {paquete} other {paquetes}}} other {{unit}}}',
-	stage: {
-		count: '{count, plural, one {# cosa} other {# cosas}}',
-		low: '{count, plural, one {se está} other {se están}} acabando',
-		allThere: 'No falta nada',
-		allThereDetail: 'No hay que comprar nada',
-		none: 'Aún vacío',
-		noneDetail: 'No hay suministros añadidos',
-	},
 	list: {
 		low: 'Se están acabando',
 		movedToShelf:

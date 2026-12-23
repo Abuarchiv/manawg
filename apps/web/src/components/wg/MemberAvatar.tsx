@@ -60,6 +60,17 @@ export function memberTint(name: string): CSSProperties {
 	return { backgroundColor: ground, color: `oklch(from ${ground} 0.34 0.09 h)` };
 }
 
+/** The colour of a member as the set of a large picture, see `.studio` in globals.css. */
+export function memberGround(name: string): CSSProperties {
+	const key = personKey(name);
+	return {
+		'--ground': `var(--person-${key}, ${GROUNDS[key % GROUNDS.length]})`,
+	} as CSSProperties;
+}
+
+/** The same for something nobody has yet. */
+export const NOBODY_GROUND = { '--ground': 'var(--post-neutral)' } as CSSProperties;
+
 export function MemberAvatar({ name, size = DEFAULT_SIZE, className = '' }: MemberAvatarProps) {
 	const showInitials = size >= HIDE_INITIALS_BELOW;
 	const fontSize = Math.max(11, Math.round(size * 0.42));

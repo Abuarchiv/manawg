@@ -1,9 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { useDayText } from '@/core/hooks/use-day-text';
 import { MS_PER_DAY } from '@/core/utils/time';
 import type { CalendarEvent } from '@/features/events/calendar-page-model';
-import { EVENT_GROUND } from '@/features/events/components/EntryPicture';
 import { EventObject, titleSize } from '@/features/events/components/EventStage';
 import { recurrenceLabel } from '@/features/events/components/recurrence-label';
 import { useEventTimes } from '@/features/events/components/use-day-text';
@@ -48,10 +48,8 @@ export function NextEventPoster({
 			<button
 				type="button"
 				onClick={(click) => onSelect(occurrence, click.currentTarget.querySelector('img'))}
-				className={cn(
-					'group/poster relative isolate flex min-h-29 w-full min-w-0 items-stretch overflow-hidden rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:duration-200 motion-safe:active:scale-[0.97]',
-					EVENT_GROUND,
-				)}
+				className="studio group/poster relative isolate flex min-h-32 w-full min-w-0 items-stretch overflow-hidden rounded-[2rem] text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:duration-200 motion-safe:active:scale-[0.97]"
+				style={{ '--ground': 'var(--yellow)' } as CSSProperties}
 			>
 				<span className="flex shrink-0 items-center pl-4 @max-[14rem]:hidden">
 					<CalendarLeaf
@@ -73,8 +71,8 @@ export function NextEventPoster({
 							: dayText(start)}
 					</span>
 					<span
-						className="line-clamp-3 pb-[0.1em] leading-[1.1] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]"
-						style={titleSize(title, pictured ? 0.44 : 0.62, 1.5)}
+						className="line-clamp-3 pb-[0.1em] leading-[1.1] font-cut [overflow-wrap:anywhere]"
+						style={titleSize(title, pictured ? 0.44 : 0.62, 2)}
 					>
 						{title}
 					</span>

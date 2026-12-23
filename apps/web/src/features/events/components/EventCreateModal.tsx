@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Drawer, DrawerContent, DrawerDescription } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
 import type { CreateEventPayload } from '@/features/events/calendar-page-model';
 import { EventForm } from '@/features/events/components/EventForm';
-import { EVENT_SHEET, EventSheetBar } from '@/features/events/components/EventStage';
 import { type EventTemplate, EventTemplates } from '@/features/events/components/EventTemplates';
 import { RecurrenceRow } from '@/features/events/components/RecurrenceRow';
 import { EVENING, timePart } from '@/features/events/components/TimeFields';
@@ -96,8 +96,8 @@ export function EventCreateModal({
 				if (!next && !submitting) onClose();
 			}}
 		>
-			<DrawerContent className={EVENT_SHEET}>
-				<EventSheetBar title={t('create.title')} />
+			<DrawerContent className="overflow-hidden">
+				<SheetBar title={t('create.title')} />
 				<DrawerDescription className="sr-only">{t('create.description')}</DrawerDescription>
 				<EventForm
 					idPrefix="event-create"

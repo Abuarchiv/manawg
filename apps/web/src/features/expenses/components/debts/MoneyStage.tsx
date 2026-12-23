@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { Stage } from '@/components/wg/Stage';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 import { RollingAmount } from '../ledger/RollingAmount';
@@ -14,22 +13,22 @@ import type { MoneyHeadline } from './money-headline';
 /** Focus target once a settled debt has taken its button along. */
 export const BALANCE_HEADING_ID = 'balance-heading';
 
-/** As low as the stage of the fixed costs: the tabs between the two pages stay where they are. */
-const LOW = 'min-h-21';
-
 /** Before the first answer, and when it failed. */
 export function MoneyStageLoading({ label }: { label: string }) {
 	return (
-		<Stage className={LOW}>
-			<output aria-label={label} aria-busy="true" className="flex flex-col gap-2 pt-1">
-				<Skeleton className="h-5 w-40 bg-foreground/10" />
-				<Skeleton className="h-11 w-48 bg-foreground/10" />
-			</output>
-		</Stage>
+		<output
+			aria-label={label}
+			aria-busy="true"
+			className="flex flex-col items-center gap-3 pt-5 pb-3"
+		>
+			<Skeleton className="h-5 w-40" />
+			<Skeleton className="h-14 w-56" />
+			<Skeleton className="mt-1 h-11 w-36 rounded-full" />
+		</output>
 	);
 }
 
-/** A stage with words and one large photo: nothing entered yet, or nothing could be loaded. */
+/** Words and one large photo: nothing entered yet, or nothing could be loaded. */
 export function MoneyStageMessage({
 	title,
 	body,
@@ -46,27 +45,21 @@ export function MoneyStageMessage({
 	children?: ReactNode;
 }) {
 	return (
-		<Stage className="min-h-52 pt-3">
-			<div
-				role={failed ? 'alert' : undefined}
-				className="relative z-1 flex w-[56%] flex-col items-start gap-2"
+		<div
+			role={failed ? 'alert' : undefined}
+			className="flex flex-col items-center gap-2 pt-4 pb-2 text-center"
+		>
+			<ThingPhoto thing={thing} box={168} className="stage-photo" />
+			<h2
+				id={BALANCE_HEADING_ID}
+				tabIndex={-1}
+				className="mt-3 text-[min(1.75rem,8vw)] leading-none font-cut text-balance outline-none"
 			>
-				<h2
-					id={BALANCE_HEADING_ID}
-					tabIndex={-1}
-					className="text-[min(2.5rem,10.2vw)] leading-none font-extrabold tracking-[-0.045em] outline-none"
-				>
-					{title}
-				</h2>
-				{body && <p className="text-body font-medium text-pretty">{body}</p>}
-				{children && <div className="pt-2">{children}</div>}
-			</div>
-			<ThingPhoto
-				thing={thing}
-				box={236}
-				className="stage-photo absolute -right-3 -bottom-10 origin-bottom-right max-[350px]:scale-85"
-			/>
-		</Stage>
+				{title}
+			</h2>
+			{body && <p className="max-w-72 text-body text-pretty text-muted-foreground">{body}</p>}
+			{children && <div className="pt-2">{children}</div>}
+		</div>
 	);
 }
 
@@ -87,13 +80,14 @@ export function MoneyStage({
 	const names = headline?.debts.map((debt) => (headline.iOwe ? debt.toName : debt.fromName)) ?? [];
 	const only = names.length === 1 ? names[0] : undefined;
 	return (
-		<Stage className={LOW}>
-			{!headline && (
-				<ThingPhoto thing="piggy" box={148} className="stage-photo absolute -right-5 -bottom-10" />
-			)}
+		<div className="flex flex-col items-center pt-4 pb-3 text-center">
 			{headline ? (
-				<h2 id={BALANCE_HEADING_ID} tabIndex={-1} className="relative flex flex-col outline-none">
-					<span className="flex items-center gap-2.5 pr-[72px] text-body font-semibold max-[350px]:pr-[min(2.5rem,12vw)]">
+				<h2
+					id={BALANCE_HEADING_ID}
+					tabIndex={-1}
+					className="flex w-full flex-col items-center outline-none"
+				>
+					<span className="flex max-w-full items-center gap-2 text-body font-medium font-stretch-normal">
 						{only && <MemberAvatar name={only} size={24} />}
 						<span className={cn('min-w-0 [overflow-wrap:anywhere]', only && 'hyphens-auto')}>
 							{names.length > 1 && complete
@@ -107,23 +101,24 @@ export function MoneyStage({
 					<RollingAmount
 						cents={headline.cents}
 						currency={headline.currency}
-						rem={3.25}
-						className="w-[calc(100%-64px)]"
+						rem={6}
+						className="justify-center"
 					/>
 				</h2>
 			) : (
-				<div className="relative z-1 flex w-[64%] flex-col gap-1.5">
+				<>
+					<ThingPhoto thing="piggy" box={132} className="stage-photo" />
 					<h2
 						id={BALANCE_HEADING_ID}
 						tabIndex={-1}
-						className="text-[min(1.75rem,8vw)] leading-none font-extrabold tracking-[-0.04em] outline-none"
+						className="mt-3 text-[min(1.75rem,8vw)] leading-none font-cut outline-none"
 					>
 						{t('settled')}
 					</h2>
-					<p className="text-body font-medium text-pretty">{t('settledDetail')}</p>
-				</div>
+					<p className="mt-1.5 text-body text-pretty text-muted-foreground">{t('settledDetail')}</p>
+				</>
 			)}
-			{children && <div className="mt-4 flex flex-wrap gap-2">{children}</div>}
-		</Stage>
+			{children && <div className="mt-3 flex flex-wrap justify-center gap-2">{children}</div>}
+		</div>
 	);
 }

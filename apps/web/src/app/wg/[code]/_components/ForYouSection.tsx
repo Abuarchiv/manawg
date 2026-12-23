@@ -3,7 +3,6 @@
 import { useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
-import { StageSheet } from '@/components/wg/Stage';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { calendarDayDistance } from '@/features/chores/chore-status';
@@ -33,9 +32,9 @@ interface ForYouSectionProps {
 	completion: HomeChoreCompletion;
 	/** Takes the place of the next chore at the top (the invitation of a new or one-person flat). */
 	stage?: ReactNode;
-	/** First thing on the white sheet: who did something. */
+	/** First thing on the page: who did something. */
 	tray?: ReactNode;
-	/** The rest of the page, inside the same white sheet. */
+	/** The rest of the page. */
 	children: ReactNode;
 }
 
@@ -74,8 +73,8 @@ function useFocusAfterCompletion(
 }
 
 /**
- * The start page's top: what the member has to do. First chore on the stage, the
- * rest right below the faces.
+ * The start page's top: the faces, then what the member has to do. The first chore as a large card,
+ * the rest as rows below it.
  */
 export function ForYouSection({
 	items,
@@ -101,10 +100,11 @@ export function ForYouSection({
 
 	return (
 		<>
-			<section aria-labelledby={HEADING_ID}>
+			<section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-5 px-5 pt-1">
 				<h2 id={HEADING_ID} tabIndex={-1} className="sr-only">
 					{t('heading')}
 				</h2>
+				{tray}
 				{stage ?? (
 					<StartStage
 						chore={chore}
@@ -125,15 +125,9 @@ export function ForYouSection({
 						completion={completion}
 					/>
 				)}
-				<StageSheet className="gap-4 pb-0 empty:pb-4">
-					{tray}
-					<TodayRows id={ROWS_ID} items={rest} completion={completion} />
-				</StageSheet>
+				<TodayRows id={ROWS_ID} items={rest} completion={completion} />
 			</section>
-			{/* Without faces and rows the sheet above is only its round edge. */}
-			<div className="relative flex min-w-0 flex-col gap-7 px-5 pt-6 pb-4 [section:has(>.stage-sheet:empty)+&]:-mt-4 [section:has(>.stage-sheet:empty)+&]:pt-0">
-				{children}
-			</div>
+			<div className="flex min-w-0 flex-col gap-8 px-5 pt-7 pb-4">{children}</div>
 		</>
 	);
 }

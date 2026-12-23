@@ -86,7 +86,7 @@ function Between({
 					{t('debt', { side: debtSide({ fromId, toId }, viewerId), from: fromName, to: toName })}
 				</p>
 				<div className="flex flex-wrap items-center justify-between gap-2">
-					<p className="text-[clamp(1.125rem,11.8cqw,2.5rem)] leading-none font-extrabold tracking-[-0.04em]">
+					<p className="text-[clamp(1.125rem,11.8cqw,2.5rem)] leading-none font-cut">
 						{formatEuroCents(cents, currency, { locale })}
 					</p>
 					<Link
@@ -199,7 +199,7 @@ export function MemberSheet({
 							{/* The letter of the avatar, as large as the sheet lets it be. */}
 							<span
 								aria-hidden
-								className="motion-safe:animate-story-thing absolute right-5 bottom-0 text-[min(8rem,40cqw)] leading-none font-extrabold opacity-15 @max-[12rem]:hidden"
+								className="motion-safe:animate-story-thing absolute right-5 bottom-0 text-[min(8rem,40cqw)] leading-none font-cut opacity-15 @max-[12rem]:hidden"
 							>
 								{initials(person.name, 1)}
 							</span>
@@ -211,7 +211,7 @@ export function MemberSheet({
 							)}
 							<p
 								aria-hidden
-								className="relative leading-tight font-extrabold tracking-[-0.05em] text-balance [overflow-wrap:anywhere]"
+								className="relative leading-tight font-cut text-balance [overflow-wrap:anywhere]"
 								style={{ fontSize: `min(2.25rem, ${100 / (0.6 * (longestWord + 1.5))}cqw)` }}
 							>
 								{person.name}

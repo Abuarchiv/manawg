@@ -12,7 +12,6 @@ import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { InventoryList } from '@/features/inventory/components/InventoryList';
 import { ListSkeleton } from '@/features/inventory/components/ListSkeleton';
-import { SuppliesStage } from '@/features/inventory/components/SuppliesStage';
 import { useInventoryPage } from '@/features/inventory/hooks/use-inventory-page';
 import { useShoppingMarks } from './_hooks/use-shopping-marks';
 
@@ -63,12 +62,7 @@ export default function SuppliesPage() {
 								: t('count', { count: items.length })}
 				</p>
 			</header>
-			<SuppliesStage
-				items={items}
-				loading={initialLoading && items.length === 0}
-				failed={Boolean(loadError) && items.length === 0}
-			/>
-			<StageSheet className="gap-4 pt-3.5">
+			<StageSheet className="gap-5">
 				<SubNav />
 				{loadError && (
 					<LoadErrorBanner

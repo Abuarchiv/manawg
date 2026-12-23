@@ -88,7 +88,7 @@ export function DayStrip({
 								<span className={small}>
 									{index < 2 ? near.format(index, 'day') : weekday(day)}
 								</span>
-								<span className="text-xl leading-6 font-bold">{day.getDate()}</span>
+								<span className="text-2xl leading-6 font-cut">{day.getDate()}</span>
 							</button>
 						);
 					})}

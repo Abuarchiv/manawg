@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
-import { MONEY_GROUND } from '@/features/expenses/components/ledger/expense-picture';
+import { memberGround } from '@/components/wg/MemberAvatar';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { ReminderReason } from '@/features/expenses/reminder-debts';
 import { cn } from '@/shared/lib/cn';
@@ -51,10 +51,8 @@ export function ReminderHero({
 	return (
 		<section
 			aria-labelledby={REMINDER_HERO_ID}
-			className={cn(
-				'@container relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl p-4 duration-300 animate-in fade-in-0 slide-in-from-bottom-4',
-				MONEY_GROUND,
-			)}
+			className="studio @container relative isolate flex min-w-0 flex-col overflow-hidden rounded-[2rem] p-5 duration-300 animate-in fade-in-0 slide-in-from-bottom-4"
+			style={memberGround(face)}
 		>
 			<div aria-hidden className="relative isolate flex min-h-[72px]">
 				<DebtFaces face={face} badge={badge} size={52} reminded={reminded} />
@@ -69,11 +67,11 @@ export function ReminderHero({
 			<h2
 				id={REMINDER_HERO_ID}
 				tabIndex={-1}
-				className="max-w-full text-body leading-snug font-semibold outline-none [overflow-wrap:anywhere]"
+				className="max-w-full text-body leading-snug font-semibold font-stretch-normal outline-none [overflow-wrap:anywhere]"
 			>
 				{line}
 			</h2>
-			<RollingAmount cents={amountCents} currency={currency} rem={2.75} />
+			<RollingAmount cents={amountCents} currency={currency} rem={3.5} />
 			<p className="text-meta font-medium text-pretty [overflow-wrap:anywhere]">
 				{kind === 'netted' ? t('netted') : t(kind, { names })}
 			</p>

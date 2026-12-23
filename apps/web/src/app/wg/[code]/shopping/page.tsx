@@ -16,10 +16,10 @@ import type { InventoryItemDto } from '@/features/inventory/inventory';
 import { EarlierPurchases } from '@/features/shopping/components/CartTray';
 import { ClearBoughtDialog } from '@/features/shopping/components/ClearBoughtDialog';
 import { QUICK_SHOPPING_ITEMS } from '@/features/shopping/components/constants';
-import { ListSkeleton, StageSkeleton } from '@/features/shopping/components/ListSkeleton';
+import { ListSkeleton } from '@/features/shopping/components/ListSkeleton';
 import { ShoppingDock } from '@/features/shopping/components/ShoppingDock';
 import { ShoppingList } from '@/features/shopping/components/ShoppingList';
-import { ShoppingStage } from '@/features/shopping/components/ShoppingStage';
+import { ShoppingStatus } from '@/features/shopping/components/ShoppingStatus';
 import { ShelfSkeleton, SuggestionShelf } from '@/features/shopping/components/SuggestionShelf';
 import { useFreshPurchases } from '@/features/shopping/components/use-fresh-purchases';
 import { useTickedRows } from '@/features/shopping/components/use-ticked-rows';
@@ -100,29 +100,23 @@ export default function ShoppingPage() {
 	const loading = initialLoading && items.length === 0;
 	const empty = !loading && !listUnknown && items.length === 0;
 
+	const shelfBlock = !loading && !listUnknown && (
+		<>
+			{shelf ? <SuggestionShelf {...shelf} onAdd={add.add} /> : <ShelfSkeleton />}
+			<output className="sr-only">
+				{add.addedSuggestion && tSuggestions('added', { name: add.addedSuggestion })}
+			</output>
+		</>
+	);
+
 	return (
 		<div data-household-content className="mx-auto flex w-full max-w-4xl flex-col">
 			{/* The header already names the page; the title stays for screen readers. */}
 			<h1 ref={headingRef} tabIndex={-1} className="sr-only">
 				{t('title')}
 			</h1>
-			{loading ? (
-				<StageSkeleton />
-			) : (
-				<ShoppingStage
-					openCount={open.length}
-					rows={rows.openRows}
-					purchases={cart.items}
-					hasItems={items.length > 0}
-					failed={listUnknown}
-				/>
-			)}
-			<StageSheet className="gap-4 pt-3.5">
-				{/* The number stands on the stage; the tab only says it to screen readers. */}
-				<SubNav
-					liveCount={!initialLoading && !loadError ? open.length : undefined}
-					className="[&_[aria-current]>[aria-hidden]]:hidden"
-				/>
+			<StageSheet>
+				<SubNav liveCount={!initialLoading && !loadError ? open.length : undefined} />
 				{loadError && (
 					<LoadErrorBanner
 						message={loadError}
@@ -132,14 +126,14 @@ export default function ShoppingPage() {
 					/>
 				)}
 				{loading && <ListSkeleton />}
-				{!loading && !listUnknown && (
-					<>
-						{shelf ? <SuggestionShelf {...shelf} onAdd={add.add} /> : <ShelfSkeleton />}
-						<output className="sr-only">
-							{add.addedSuggestion && tSuggestions('added', { name: add.addedSuggestion })}
-						</output>
-					</>
+				{!loading && !listUnknown && rows.openRows.length === 0 && (
+					<ShoppingStatus
+						openCount={open.length}
+						boughtByMe={cart.items.length}
+						hasItems={items.length > 0}
+					/>
 				)}
+				{empty && shelfBlock}
 				{empty && (
 					<Empty className="p-0 pt-6 pb-6">
 						<SoloInviteRow centered />
@@ -168,6 +162,7 @@ export default function ShoppingPage() {
 						onClearRequest={() => setClearConfirmOpen(true)}
 						queuedCount={shopping.queuedCount}
 					>
+						{shelfBlock}
 						{!shoppingNow && cart.items.length > 0 && <EarlierPurchases purchases={cart} />}
 						{/* Once an item is saved, flatmates have a reason to join. */}
 						{hasSavedItem(items) && (

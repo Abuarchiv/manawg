@@ -2,11 +2,13 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { PlusIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
-import { TickRow } from './parts';
+import { cn } from '@/shared/lib/cn';
+import { TickBox } from './parts';
 
 /** What was bought before. */
 const AGAIN = ['bread', 'butter', 'tomatoes', 'coffee'] as const;
 type Article = (typeof AGAIN)[number];
+const isArticle = (id: string): id is Article => AGAIN.some((other) => other === id);
 
 const LIST = ['oatmilk', 'bananas', 'dishsoap'] as const;
 
@@ -23,8 +25,8 @@ export function ShoppingPreview() {
 		<>
 			{left.length > 0 && (
 				<div className="@container flex flex-col gap-2.5">
-					<h3 className="text-base font-bold">{t('again')}</h3>
-					<ul className="grid grid-cols-4 gap-2.5 @max-[15rem]:grid-cols-2">
+					<h3 className="text-[1.4375rem] leading-none font-cut">{t('again')}</h3>
+					<ul className="grid grid-cols-4 gap-0.5 @max-[15rem]:grid-cols-2">
 						{left.map((id) => (
 							<li key={id} className="min-w-0">
 								<button
@@ -33,9 +35,9 @@ export function ShoppingPreview() {
 									aria-label={t('add', { name: t(id) })}
 									className="group/tile flex w-full min-w-0 flex-col gap-1.5 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
 								>
-									<span className="relative flex aspect-square w-full items-center justify-center rounded-2xl bg-secondary">
+									<span className="relative flex aspect-square w-full items-center justify-center bg-secondary">
 										<ThingPhoto thing={id} box={72} style={{ width: '84%', height: '84%' }} />
-										<span className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full bg-foreground text-background ring-3 ring-background">
+										<span className="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-foreground text-background">
 											<PlusIcon aria-hidden className="size-4" strokeWidth={2.6} />
 										</span>
 									</span>
@@ -46,27 +48,44 @@ export function ShoppingPreview() {
 					</ul>
 				</div>
 			)}
-			<ul className="-mx-5 flex flex-col">
-				{added.map((id) => (
-					<TickRow
-						key={id}
-						thing={id}
-						title={t(id)}
-						detail={t('byYou')}
-						checked={ticked.includes(id)}
-						onToggle={() => toggle(id)}
-					/>
-				))}
-				{LIST.map((id) => (
-					<TickRow
-						key={id}
-						thing={id}
-						title={t(id)}
-						detail={t(`${id}By`)}
-						checked={ticked.includes(id)}
-						onToggle={() => toggle(id)}
-					/>
-				))}
+			<ul className="-mx-5 grid grid-cols-[repeat(auto-fill,minmax(max(6rem,calc((100%-4px)/3)),1fr))] gap-0.5">
+				{[...added, ...LIST].map((id) => {
+					const checked = ticked.includes(id);
+					return (
+						<li key={id} className="motion-safe:animate-in motion-safe:fade-in">
+							<label
+								htmlFor={`preview-${id}`}
+								className={cn(
+									'relative flex h-full cursor-pointer flex-col px-3 pt-4 pb-3 text-meta leading-tight transition-colors duration-150',
+									checked ? 'bg-yellow text-on-yellow' : 'bg-secondary',
+								)}
+							>
+								<span
+									aria-hidden
+									className={cn(
+										'mb-3 flex h-22 items-center justify-center',
+										checked && 'opacity-25',
+									)}
+								>
+									<ThingPhoto thing={id} box={84} />
+								</span>
+								<TickBox
+									id={`preview-${id}`}
+									title={t(id)}
+									checked={checked}
+									onToggle={() => toggle(id)}
+									className="absolute top-2.5 right-2.5 [&>input]:checked:border-on-yellow [&>input]:checked:bg-on-yellow [&>svg]:text-yellow"
+								/>
+								<span className={cn('font-semibold hyphens-auto', checked && 'line-through')}>
+									{t(id)}
+								</span>
+								<span className={cn('text-xs', !checked && 'text-muted-foreground')}>
+									{isArticle(id) ? t('byYou') : t(`${id}By`)}
+								</span>
+							</label>
+						</li>
+					);
+				})}
 			</ul>
 		</>
 	);

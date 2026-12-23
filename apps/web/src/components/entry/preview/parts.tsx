@@ -42,7 +42,10 @@ export function TickRow({
 	return (
 		<li className="@container motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-3 motion-safe:duration-300">
 			<SwipeRow right={{ icon: CheckIcon, label: t('tick'), onCommit: onToggle }}>
-				<label className="flex min-w-0 cursor-pointer items-center gap-3.5 px-5 py-2">
+				<label
+					htmlFor={`preview-${thing}`}
+					className="flex min-w-0 cursor-pointer items-center gap-3.5 px-5 py-2"
+				>
 					<RowPicture thing={thing} />
 					<RowText
 						title={
@@ -51,22 +54,42 @@ export function TickRow({
 					>
 						{detail}
 					</RowText>
-					<span className="relative flex size-7 shrink-0">
-						<input
-							type="checkbox"
-							checked={checked}
-							onChange={onToggle}
-							aria-label={title}
-							className="peer size-7 cursor-pointer appearance-none rounded-full border-[1.5px] border-input outline-none transition-[background-color,border-color,scale] duration-100 checked:border-yellow checked:bg-yellow focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-90"
-						/>
-						<CheckIcon
-							aria-hidden
-							strokeWidth={3.2}
-							className="pointer-events-none absolute inset-0 m-auto size-4 scale-0 text-on-yellow transition-transform duration-200 ease-[cubic-bezier(0.3,1.7,0.5,1)] peer-checked:scale-100"
-						/>
-					</span>
+					<TickBox id={`preview-${thing}`} title={title} checked={checked} onToggle={onToggle} />
 				</label>
 			</SwipeRow>
 		</li>
+	);
+}
+
+/** The round check itself. */
+export function TickBox({
+	id,
+	title,
+	checked,
+	onToggle,
+	className,
+}: {
+	id: string;
+	title: string;
+	checked: boolean;
+	onToggle: () => void;
+	className?: string;
+}) {
+	return (
+		<span className={cn('relative flex size-7 shrink-0', className)}>
+			<input
+				type="checkbox"
+				id={id}
+				checked={checked}
+				onChange={onToggle}
+				aria-label={title}
+				className="peer size-7 cursor-pointer appearance-none rounded-full border-[1.5px] border-input outline-none transition-[background-color,border-color,scale] duration-100 checked:border-yellow checked:bg-yellow focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-90"
+			/>
+			<CheckIcon
+				aria-hidden
+				strokeWidth={3.2}
+				className="pointer-events-none absolute inset-0 m-auto size-4 scale-0 text-on-yellow transition-transform duration-200 ease-[cubic-bezier(0.3,1.7,0.5,1)] peer-checked:scale-100"
+			/>
+		</span>
 	);
 }

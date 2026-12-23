@@ -1,9 +1,8 @@
-import { BasketIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
 import { groceryThing } from '@/shared/things';
 
-/** Cut-out photo of a grocery; a basket when there is none for the name. */
+/** Cut-out photo of a grocery; its first letter when there is none for the name. */
 export function GroceryPhoto({
 	name,
 	box,
@@ -19,13 +18,11 @@ export function GroceryPhoto({
 	return (
 		<span
 			data-no-photo
-			className={cn(
-				'flex shrink-0 items-center justify-center bg-lemon text-foreground/70',
-				className,
-			)}
-			style={{ width: size, height: size, borderRadius: Math.round(size * 0.29) }}
+			className={cn('flex shrink-0 items-center justify-center font-bold', className)}
+			aria-hidden
+			style={{ width: size, height: size, fontSize: size * 0.72 }}
 		>
-			<BasketIcon style={{ width: size * 0.52, height: size * 0.52 }} />
+			{[...name.trim()][0]?.toLocaleUpperCase()}
 		</span>
 	);
 }

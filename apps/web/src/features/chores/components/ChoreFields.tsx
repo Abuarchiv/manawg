@@ -6,6 +6,7 @@ import { NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DayRow } from '@/components/wg/DayRow';
+import { memberGround, NOBODY_GROUND } from '@/components/wg/MemberAvatar';
 import { SelectRow } from '@/components/wg/SelectRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
@@ -30,7 +31,7 @@ const EFFORTS = [
 /** A title starts loud and steps down as it gets longer; `--fit` lets its longest word fit the line. */
 const titleSize = (title: string) =>
 	({
-		'--size': `${title.length <= 18 ? 1.875 : title.length <= 40 ? 1.5 : title.length <= 75 ? 1.25 : 1.0625}rem`,
+		'--size': `${title.length <= 18 ? 2.375 : title.length <= 40 ? 1.75 : title.length <= 75 ? 1.25 : 1.0625}rem`,
 		'--fit': titleFit(title, 54),
 	}) as CSSProperties;
 
@@ -64,6 +65,7 @@ export function ChoreFields({
 	const tDetails = useTranslations('chores.details');
 	const render = useMessage();
 	const thing = choreThing(values.title);
+	const assigned = members.find((member) => member.id === values.assigned);
 	const cadence = `${values.recurrenceType}:${values.interval}`;
 	const presets = CADENCE_PRESETS.some(([interval, type]) => `${type}:${interval}` === cadence)
 		? CADENCE_PRESETS
@@ -74,12 +76,10 @@ export function ChoreFields({
 	return (
 		<>
 			<div
-				className={cn(
-					'@container relative flex min-h-[148px] shrink-0 items-center overflow-hidden rounded-3xl transition-colors duration-300 focus-within:ring-2 focus-within:ring-foreground/20',
-					'bg-post-chore text-[#17181a] dark:text-foreground',
-				)}
+				className="studio @container relative flex min-h-[160px] shrink-0 items-center overflow-hidden rounded-[2rem] focus-within:ring-2 focus-within:ring-foreground/20"
+				style={assigned ? memberGround(assigned.name) : NOBODY_GROUND}
 			>
-				{/* As on the poster of the plan: the thing on the right, cut by the edge. */}
+				{/* As on the poster of the plan, in the colour of the person picked below. */}
 				<span
 					aria-hidden
 					className="absolute inset-y-0 -right-2 flex w-[42%] items-center justify-center-safe @max-[14rem]:hidden"
@@ -95,7 +95,7 @@ export function ChoreFields({
 				<label
 					htmlFor={titleId}
 					className={cn(
-						'relative grid w-[62%] cursor-text content-center self-stretch py-3 pl-4 text-[length:min(var(--size),var(--fit))] leading-[1.1] font-extrabold tracking-[-0.03em] @max-[14rem]:w-full @max-[14rem]:pr-4 @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.15))] *:col-start-1 *:row-start-1 *:py-[0.1em]',
+						'relative grid w-[62%] cursor-text content-center self-stretch py-3 pl-4 text-[length:min(var(--size),var(--fit))] leading-[1.1] font-cut @max-[14rem]:w-full @max-[14rem]:pr-4 @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.15))] *:col-start-1 *:row-start-1 *:py-[0.1em]',
 						hyphenated(values.title),
 					)}
 					style={titleSize(values.title || t('taskPlaceholder'))}

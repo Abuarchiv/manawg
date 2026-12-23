@@ -84,7 +84,7 @@ export function SystemMessage({
 						{title}
 					</span>
 					<span
-						className="leading-[1.1] font-bold tracking-[-0.035em] whitespace-nowrap"
+						className="leading-[1.1] font-cut whitespace-nowrap"
 						style={{ fontSize: `min(2.125rem, ${Math.round(100 / amount.length)}cqw)` }}
 					>
 						{amount}
@@ -112,7 +112,7 @@ export function SystemMessage({
 						{isOwn ? t('choreByYou') : t.rich('choreBy', { actor: name })}
 					</ByLine>
 					<span
-						className="mt-1 line-clamp-3 w-[58%] pb-[0.08em] leading-[1.05] font-bold tracking-[-0.035em] break-words"
+						className="mt-1 line-clamp-3 w-[58%] pb-[0.08em] leading-[1.05] font-cut break-words"
 						style={titleSize(title)}
 					>
 						{title}

@@ -86,7 +86,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 			<div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-6 pb-5">
 				<div className="@container relative shrink-0 rounded-4xl bg-yellow text-on-yellow">
 					<div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
-						<p className="text-[clamp(min(1.0625rem,12cqw),7cqw,1.5rem)] font-extrabold text-balance hyphens-auto [overflow-wrap:anywhere]">
+						<p className="text-[clamp(min(1.0625rem,12cqw),7cqw,1.5rem)] font-cut text-balance hyphens-auto [overflow-wrap:anywhere]">
 							{wg.name}
 						</p>
 						<div aria-hidden className="flex">

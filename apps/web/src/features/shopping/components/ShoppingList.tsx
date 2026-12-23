@@ -6,9 +6,10 @@ import { isQueuedCreateId } from '@/core/offline/offline-queue';
 import { BoughtRow } from '@/features/shopping/components/BoughtRow';
 import { BoughtSection } from '@/features/shopping/components/BoughtSection';
 import {
-	ShoppingItemRow,
+	ITEM_GRID,
+	ShoppingItemTile,
 	type ShoppingRowProps,
-} from '@/features/shopping/components/ShoppingItemRow';
+} from '@/features/shopping/components/ShoppingItemTile';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import type { EditShoppingItem } from '@/features/shopping/hooks/use-shopping-edit';
 import type { Message } from '@/shared/i18n/message';
@@ -135,9 +136,9 @@ export function ShoppingList({
 		<section aria-label={t('sectionLabel')} className="flex flex-col gap-6">
 			{openItems.length > 0 && (
 				<div className="flex flex-col gap-2">
-					<ul className="-mx-5 flex flex-col">
+					<ul className={ITEM_GRID}>
 						{openItems.slice(0, visibleOpenCount).map((item) => (
-							<ShoppingItemRow
+							<ShoppingItemTile
 								key={item.id}
 								{...rowProps(item)}
 								leaving={leaving.includes(item.id)}

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
 import type { CalendarEvent, UpdateEventPayload } from '@/features/events/calendar-page-model';
 import { DiscardChangesDialog } from '@/features/events/components/DiscardChangesDialog';
 import { downloadOccurrenceIcs } from '@/features/events/components/download-ics';
@@ -13,7 +14,6 @@ import {
 import { EventDetails } from '@/features/events/components/EventDetails';
 import { EventEditForm } from '@/features/events/components/EventEditForm';
 import { EventMenu } from '@/features/events/components/EventMenu';
-import { EVENT_SHEET, EventSheetBar } from '@/features/events/components/EventStage';
 import type { EventOccurrence } from '@/features/events/events';
 
 interface Opened {
@@ -117,10 +117,10 @@ export function EventSheet({
 				if (!settled) setOpened(null);
 			}}
 		>
-			<DrawerContent className={EVENT_SHEET} finalFocus={finalFocus}>
+			<DrawerContent className="overflow-hidden" finalFocus={finalFocus}>
 				{opened && (
 					<>
-						<EventSheetBar
+						<SheetBar
 							title={editing ? t('edit.titleEdit') : t('edit.titleEvent')}
 							action={
 								canEdit &&

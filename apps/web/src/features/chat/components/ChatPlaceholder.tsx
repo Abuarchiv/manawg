@@ -70,9 +70,7 @@ export function ChatEmptyPlaceholder({ alone }: { alone: boolean }) {
 				<ThingPhoto thing="mailbox" box={210} className="thing-shadow" />
 			</EmptyMedia>
 			<EmptyHeader>
-				<EmptyTitle className="text-2xl font-extrabold tracking-[-0.03em]">
-					{t('emptyTitle')}
-				</EmptyTitle>
+				<EmptyTitle className="text-2xl font-cut">{t('emptyTitle')}</EmptyTitle>
 				{!alone && <EmptyDescription className="text-base">{t('emptyHint')}</EmptyDescription>}
 			</EmptyHeader>
 			{alone && <SoloInviteRow centered text={t('aloneHint')} />}

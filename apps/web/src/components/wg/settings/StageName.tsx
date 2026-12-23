@@ -69,7 +69,7 @@ export function StageName({
 	const [error, setError] = useState<string | null>(null);
 	const button = useRef<HTMLButtonElement>(null);
 	const field = useRef<HTMLInputElement>(null);
-	const letters = large ? 'leading-[1.12] font-bold tracking-[-0.05em]' : 'text-base font-medium';
+	const letters = large ? 'leading-[1.12] font-cut' : 'text-base font-medium';
 	// The page gets the saved name a moment after the field has closed.
 	useEffect(() => setShown(value), [value]);
 
@@ -174,7 +174,7 @@ export function StageName({
 				aria-invalid={error !== null}
 				aria-describedby={error || hint ? `${id}-note` : undefined}
 				className={cn(
-					'-mx-3 -mt-1 min-h-13 w-[calc(100%+1.5rem)] rounded-[1.25rem] bg-white/65 px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive dark:bg-white/12',
+					'-mx-3 -mt-1 min-h-13 w-[calc(100%+1.5rem)] rounded-[1.25rem] bg-secondary px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive',
 					letters,
 					// The keys lie on this end.
 					large && 'pr-[92px]',

@@ -164,8 +164,8 @@ function OpenRow({
 		>
 			<div
 				className={cn(
-					'flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 transition-colors duration-700',
-					large ? 'py-1.5' : 'py-0.5',
+					'relative flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 transition-colors duration-700',
+					large ? 'py-1.5' : 'py-1',
 					highlighted && 'bg-lemon',
 				)}
 			>

@@ -185,7 +185,7 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 					className="-mt-1.5 -mr-8 ml-6 rotate-2"
 				/>
 			</div>
-			<p className="text-xl font-bold tracking-[-0.01em] text-balance">{t('title')}</p>
+			<p className="text-2xl font-cut tracking-[-0.01em] text-balance">{t('title')}</p>
 			{activationError && (
 				<p role="alert" className="-mt-3 text-sm text-pretty text-destructive-text">
 					{activationError}

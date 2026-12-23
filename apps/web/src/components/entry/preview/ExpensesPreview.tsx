@@ -25,7 +25,7 @@ export function ExpensesPreview() {
 		<div className="@container flex w-full flex-col gap-4">
 			<div className="flex flex-col gap-1">
 				<h3 className="text-lg font-bold">{t('pizza')}</h3>
-				<span className="text-[length:min(3rem,17cqw)] leading-none font-extrabold tracking-[-0.045em]">
+				<span className="text-[length:min(3rem,17cqw)] leading-none font-cut">
 					{money(PIZZA_CENTS)}
 				</span>
 				<span className="text-body">{t('paid', { name: 'Mika' })}</span>

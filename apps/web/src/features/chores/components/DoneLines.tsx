@@ -123,8 +123,8 @@ export function DoneChore({
 	const ref = useSmoothHeight<HTMLLIElement>('done', appear);
 	const Mark = chore.unsent ? ClockIcon : CheckIcon;
 	return (
-		<li ref={ref}>
-			<div className="flex min-w-0 items-center gap-x-3 py-0.5">
+		<li ref={ref} className="-mx-5">
+			<div className="relative flex min-w-0 items-center gap-x-3 px-5 py-1">
 				<LineFace
 					chore={chore}
 					person={chore.lastCompletedByName}
@@ -154,7 +154,7 @@ export function ExpectedChore({ chore, onOpen }: { chore: PlanChore; onOpen: Ope
 	const t = useTranslations('chores.row');
 	const render = useMessage();
 	return (
-		<li className="flex min-w-0 items-center py-0.5">
+		<li className="relative -mx-5 flex min-w-0 items-center px-5 py-1">
 			<LineFace chore={chore} person={null} onOpen={onOpen}>
 				{t('expected', {
 					cadence: render(formatChoreCadence(chore.intervalDays, chore.recurrenceType)),

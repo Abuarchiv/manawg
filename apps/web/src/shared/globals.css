@@ -25,7 +25,6 @@
 	--font-weight-medium: 500;
 	--font-weight-semibold: 560;
 	--font-weight-bold: 620;
-	--font-weight-extrabold: 660;
 
 	/* 12 is the smallest text (tab bar), 13 the smallest in content. */
 	--text-xs: 0.8125rem;
@@ -460,11 +459,31 @@ html:has([data-chat-frame]) [data-app-chrome] {
 		--dim-edge: var(--stage-top);
 	}
 }
-.stage-sheet {
+.stage + .stage-sheet {
 	position: relative;
 	margin-top: -2rem;
+	padding-top: 1.25rem;
 	border-radius: 2rem 2rem 0 0;
 	background: var(--background);
+}
+/* The ground of a large picture, in the colour of a person or an event (`--ground`). At night the same
+   colour, a little darker, still with dark words. */
+.studio {
+	background: var(--ground);
+	color: #17181a;
+}
+.dark .studio {
+	--foreground: #17181a;
+	--primary: #17181a;
+	--primary-foreground: #fff;
+	background: color-mix(in oklab, var(--ground) 90%, black);
+}
+/* The display cut for titles and sums: the narrow end of the width axis, strong and close. Long German
+   words stay in one piece with it. */
+@utility font-cut {
+	font-weight: 700;
+	font-stretch: 75%;
+	letter-spacing: -0.012em;
 }
 /* Shadow of a cut-out photo. Safari cuts a drop shadow at the edge of the image box, so the box is
    wider than the picture and the margin takes that back. When a photo arrives, Safari repaints the
@@ -484,24 +503,6 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	from {
 		opacity: 0;
 		transform: translateY(1.75rem) scale(0.86) rotate(6deg);
-	}
-}
-/* The stage unrolled over the page for a moment. */
-.stage-unroll {
-	background: var(--stage-top);
-	box-shadow: 0 1rem 1.5rem -0.75rem rgb(60 40 0 / 0.3);
-}
-@media (prefers-reduced-motion: no-preference) {
-	.stage-unroll {
-		animation: stage-unroll 0.36s cubic-bezier(0.25, 1, 0.4, 1) both;
-	}
-}
-@keyframes stage-unroll {
-	from {
-		clip-path: inset(0 0 100% 0);
-	}
-	to {
-		clip-path: inset(0 0 -3rem 0);
 	}
 }
 /* Paper strips fly out of the finished thing and fall away. */
@@ -754,7 +755,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--card-shadow:
 			0 0 0 0.5px rgb(23 24 26 / 0.07), 0 1px 2px rgb(23 24 26 / 0.04),
 			0 10px 30px -6px rgb(23 24 26 / 0.12);
-		--float-shadow: 0 1px 3px rgb(23 24 26 / 0.08), 0 8px 26px rgb(23 24 26 / 0.14);
+		--float-shadow: 0 1px 2px rgb(23 24 26 / 0.06), 0 4px 16px rgb(23 24 26 / 0.09);
 		--popover: #fff;
 		--popover-foreground: var(--foreground);
 		--primary: #17181a;
@@ -796,6 +797,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--on-post-chore: #17181a;
 		--post-expense: #ffd32b;
 		--post-shopping: #ff8a3d;
+		--post-neutral: #dedbd3;
 
 		--glass: rgb(255 255 255 / 0.84);
 		--glass-edge: rgb(23 24 26 / 0.12);
@@ -817,7 +819,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--foreground: #f6f5f2;
 		--card: #1c1c1e;
 		--card-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.07);
-		--float-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+		--float-shadow: 0 4px 18px rgb(0 0 0 / 0.4);
 		--popover: #1a1a1c;
 		--primary: #f6f5f2;
 		--primary-foreground: #17181a;
@@ -849,21 +851,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);
 		--glass-active: rgb(255 255 255 / 0.16);
-	}
-
-	/* The colour of an area. Set on the root, because the status bar, the pull to refresh and the
-	   offline card lie outside the stage and wear its colour too. */
-	:root:has([data-ground="green"]) {
-		--stage-top: #b8e986;
-	}
-	:root:has([data-ground="orange"]) {
-		--stage-top: #ff8a3d;
-	}
-	.dark:has([data-ground="green"]) {
-		--stage-top: #1f3a22;
-	}
-	.dark:has([data-ground="orange"]) {
-		--stage-top: #5a2710;
 	}
 
 	@media (min-width: 30rem) {
@@ -903,11 +890,10 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	}
 
 	h1 {
-		@apply text-2xl font-bold text-balance;
-		font-stretch: 104%;
+		@apply font-cut text-[2.125rem] leading-none text-balance;
 	}
 	h2 {
-		@apply text-lg font-bold;
+		@apply font-cut text-[1.4375rem] leading-[1.1];
 	}
 	h3 {
 		@apply text-body font-semibold;

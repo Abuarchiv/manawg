@@ -21,12 +21,12 @@ export function DebtFaces({
 }) {
 	return (
 		<span aria-hidden className="relative flex shrink-0 self-start">
-			<MemberAvatar name={face} size={size} className="ring-3 ring-white dark:ring-background" />
+			<MemberAvatar name={face} size={size} className="ring-3 ring-white" />
 			{badge && (
 				<MemberAvatar
 					name={badge}
 					size={Math.round(size * 0.46)}
-					className="absolute -right-2 -bottom-1 ring-3 ring-white dark:ring-background"
+					className="absolute -right-2 -bottom-1 ring-3 ring-white"
 				/>
 			)}
 			<CheckIcon

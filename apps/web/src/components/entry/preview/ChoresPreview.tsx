@@ -17,7 +17,7 @@ export function ChoresPreview() {
 		<>
 			<div className="@container">
 				<div className="relative isolate flex flex-col items-start overflow-hidden rounded-3xl bg-post-chore px-5 pt-4.5 pb-5 text-on-post-chore">
-					<h3 className="max-w-[62%] text-[length:min(2.25rem,11cqw)] leading-none font-bold tracking-[-0.045em] @max-[14rem]:max-w-full">
+					<h3 className="max-w-[62%] text-[length:min(2.25rem,11cqw)] leading-none font-cut @max-[14rem]:max-w-full">
 						{t('kitchen')}
 					</h3>
 					<p

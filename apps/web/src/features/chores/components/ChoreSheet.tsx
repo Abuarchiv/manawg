@@ -19,7 +19,7 @@ import {
 import { CloseIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { MemberAvatar, memberGround, NOBODY_GROUND } from '@/components/wg/MemberAvatar';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { choreEffort } from '@/features/chores/chore-edit';
 import { getChoreStatus } from '@/features/chores/chore-status';
@@ -66,7 +66,15 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	photo: HTMLElement | null;
 }
 
-function Hero({ title, photo }: { title: string; photo: HTMLElement | null }) {
+function Hero({
+	title,
+	person,
+	photo,
+}: {
+	title: string;
+	person: string | null;
+	photo: HTMLElement | null;
+}) {
 	const thing = choreThing(title);
 	const fly = useCallback(
 		(node: HTMLDivElement | null) => flyPhoto(photo, node?.querySelector('img') ?? null),
@@ -76,12 +84,10 @@ function Hero({ title, photo }: { title: string; photo: HTMLElement | null }) {
 		<div ref={fly} className="relative flex h-[min(240px,40dvh)] shrink-0 items-end justify-center">
 			<span
 				aria-hidden
-				className={cn(
-					'absolute inset-x-0 top-0 h-[84%]',
-					'bg-post-chore text-[#17181a] dark:text-foreground',
-				)}
+				className="studio absolute inset-0"
+				style={person ? memberGround(person) : NOBODY_GROUND}
 			/>
-			<ThingPhoto thing={thing} box={216} className="thing-shadow relative" />
+			<ThingPhoto thing={thing} box={204} className="thing-shadow relative bottom-6" />
 		</div>
 	);
 }
@@ -132,11 +138,11 @@ function SheetBody({
 		<>
 			{/* The lines run out softly above the buttons, so it shows that there is more. */}
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pb-3">
-				<Hero title={chore.title} photo={photo} />
+				<Hero title={chore.title} person={chore.assignedMemberId ? assignee : null} photo={photo} />
 				<div className="flex flex-col gap-2 px-5 pt-3 text-center">
 					<DrawerTitle
 						className={cn(
-							'text-3xl font-extrabold text-balance [overflow-wrap:anywhere]',
+							'text-3xl font-cut text-balance [overflow-wrap:anywhere]',
 							hyphenated(chore.title),
 						)}
 					>
