@@ -21,7 +21,7 @@ export function NotePicture({ story }: { story: Story }) {
 		<span
 			className={cn(
 				ground,
-				'bg-[#ffb3c9] px-4 pt-8 pb-6 dark:bg-[#492837]',
+				'bg-post-note px-4 pt-8 pb-6',
 				long ? 'flex-col' : 'min-h-45 items-center',
 			)}
 		>
@@ -58,7 +58,7 @@ const TABLE: ReadonlyArray<readonly [left: string, top: string, turn: number, bo
 /** What was bought, spread out on the checked cloth. */
 export function ClothPicture({ things }: { things: Thing[] }) {
 	return (
-		<span aria-hidden className={cn(ground, 'h-48 bg-[#f4611b] dark:bg-[#7c2d0e]')}>
+		<span aria-hidden className={cn(ground, 'h-48 bg-post-shopping')}>
 			<span className="story-cloth dark:brightness-75" />
 			{things.slice(0, TABLE.length).map((thing, index) => {
 				const [left, top, turn, box] = TABLE[index] ?? ['0', '0', 0, 0];
@@ -82,7 +82,7 @@ export function ReceiptPicture({ story }: { story: Story }) {
 	const [thing] = storyThings(story);
 	const amount = formatEuroCents(story.amountCents ?? 0, story.currency ?? 'EUR', { locale });
 	return (
-		<span className={cn(ground, 'h-51 items-center bg-[#ffd32b] px-4 dark:bg-[#54400c]')}>
+		<span className={cn(ground, 'h-51 items-center bg-post-expense px-4')}>
 			<span
 				className={cn(
 					'story-receipt relative z-1 flex -rotate-5 flex-col gap-3 px-5 py-6 text-[#17181a] dark:brightness-90',

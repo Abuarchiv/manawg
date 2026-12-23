@@ -270,7 +270,7 @@ function ChorePost({
 	return (
 		<div
 			className={cn(
-				'@container relative isolate flex min-h-31 flex-col justify-center gap-1.5 overflow-hidden rounded-[1.75rem] bg-[#c6efa6] px-5 py-4 text-[#123d22] dark:bg-[#1f3f2c] dark:text-[#d8f7c0]',
+				'@container relative isolate flex min-h-31 flex-col justify-center gap-1.5 overflow-hidden rounded-[1.75rem] bg-post-chore px-5 py-4 text-on-post-chore',
 				pressable,
 				'has-[a:focus-visible]:ring-3',
 			)}

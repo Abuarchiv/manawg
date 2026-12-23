@@ -90,6 +90,12 @@
 	--color-rose: var(--rose);
 	--color-lemon: var(--lemon);
 	--color-leaf: var(--leaf);
+	--color-post-chore: var(--post-chore);
+	--color-on-post-chore: var(--on-post-chore);
+	--color-post-expense: var(--post-expense);
+	--color-post-shopping: var(--post-shopping);
+	--color-post-note: var(--post-note);
+	--color-on-post-note: var(--on-post-note);
 	--shadow-card: var(--card-shadow);
 	--shadow-float: var(--float-shadow);
 	--animate-story: story-bar 6s linear both;
@@ -902,6 +908,13 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--rose: #fbe7e4;
 		--lemon: #fcf2cd;
 		--leaf: #e6f3dc;
+		/* Loud grounds of what happened in the flat: feed, stories in the chat, posters. */
+		--post-chore: #c6efa6;
+		--on-post-chore: #123d22;
+		--post-expense: #ffd32b;
+		--post-shopping: #f4611b;
+		--post-note: #ffb3c9;
+		--on-post-note: #3d0a20;
 
 		--segment-shadow: 0 0 0 0.5px rgb(23 24 26 / 0.05), 0 2px 8px rgb(23 24 26 / 0.12);
 		--glass: rgb(255 255 255 / 0.84);
@@ -955,6 +968,12 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--rose: #4e2f2f;
 		--lemon: #4a4120;
 		--leaf: #2e4424;
+		--post-chore: #1f3f2c;
+		--on-post-chore: #d8f7c0;
+		--post-expense: #54400c;
+		--post-shopping: #7c2d0e;
+		--post-note: #492837;
+		--on-post-note: #ffe3ec;
 		--segment-shadow: none;
 		--glass: rgb(38 38 41 / 0.84);
 		--glass-edge: rgb(255 255 255 / 0.16);
