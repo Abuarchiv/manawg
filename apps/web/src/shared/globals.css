@@ -391,7 +391,8 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 	position: absolute;
 	inset: calc(-1 * env(safe-area-inset-top, 0px)) 0 -0.75rem;
 	z-index: -1;
-	background: linear-gradient(to bottom, var(--background) 62%, transparent);
+	background-color: var(--background);
+	mask-image: linear-gradient(to bottom, #000 62%, transparent);
 	pointer-events: none;
 }
 @supports (animation-timeline: scroll()) {
@@ -437,6 +438,13 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	position: relative;
 	isolation: isolate;
 	view-timeline: --stage-scroll block;
+	/* Leaving starts at the lower edge of the header. */
+	view-timeline-inset: calc(
+			var(--app-header-height, 3.625rem) +
+			env(safe-area-inset-top, 0px) +
+			var(--banner-stack-height, 0px)
+		)
+		0px;
 	padding-bottom: 3.25rem;
 }
 .stage::before {
@@ -547,16 +555,21 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	--primary: var(--yellow);
 	--primary-foreground: var(--on-yellow);
 }
-/* On a stage page the header has no ground until the white sheet slides under it; what lies on
-   the stage fades before it reaches the title. */
+/* On a stage page the header has no ground at the top. As soon as the page moves it takes the colour
+   of the stage, so that words disappear below it instead of running through the title, and turns
+   white when the sheet arrives. */
 @supports (animation-timeline: scroll()) {
 	[data-app-shell]:has([data-stage]) {
 		timeline-scope: --stage-scroll;
 	}
 	[data-app-shell]:has([data-stage]) .app-header::before {
-		animation: stage-edge linear both;
+		animation:
+			header-ground linear both,
+			header-paper linear both;
 		animation-timeline: --stage-scroll;
-		animation-range: exit 0% exit 100%;
+		animation-range:
+			exit 0% exit 1rem,
+			exit calc(100% - 1.25rem) exit 100%;
 	}
 	.stage-content {
 		animation: stage-leave linear both;
@@ -573,22 +586,18 @@ html:has([data-chat-frame]) [data-app-chrome] {
 		display: none;
 	}
 }
-@keyframes stage-edge {
-	0%,
-	58% {
+@keyframes header-ground {
+	from {
 		opacity: 0;
 	}
-	72%,
-	100% {
-		opacity: 1;
+}
+@keyframes header-paper {
+	from {
+		background-color: var(--stage-top);
 	}
 }
 @keyframes stage-leave {
-	0% {
-		opacity: 1;
-	}
-	55%,
-	100% {
+	to {
 		opacity: 0;
 		transform: translateY(3rem) scale(0.96);
 	}

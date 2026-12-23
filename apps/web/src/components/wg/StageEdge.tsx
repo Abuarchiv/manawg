@@ -12,12 +12,13 @@ export function StageEdge() {
 	useEffect(() => {
 		const stage = strip.current?.nextElementSibling;
 		if (!stage) return;
+		const header = document.querySelector('.app-header')?.getBoundingClientRect().bottom ?? 0;
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				if (strip.current && entry) strip.current.hidden = !entry.isIntersecting;
 			},
-			// The white sheet covers the last part of the stage and arrives before it is gone.
-			{ rootMargin: '-72px 0px 0px' },
+			// The moment the header turns white, see `header-paper` in globals.css.
+			{ rootMargin: `-${Math.round(header) + 20}px 0px 0px` },
 		);
 		observer.observe(stage);
 		return () => observer.disconnect();
