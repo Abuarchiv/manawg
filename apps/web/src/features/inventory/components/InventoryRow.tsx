@@ -5,7 +5,6 @@ import { ListPlusIcon, PencilIcon } from '@/components/ui/icons';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useInventoryQuantity } from '@/features/inventory/hooks/use-inventory-quantity';
 import { type InventoryItemDto, normalizeForMatch } from '@/features/inventory/inventory';
-import { useQuantityText } from '@/features/inventory/use-quantity-text';
 import { cn } from '@/shared/lib/cn';
 import type { SupplyProps } from './InventoryShelfItem';
 import { ListedBy } from './ListMark';
@@ -27,7 +26,6 @@ export function InventoryRow({
 	highlighted,
 }: SupplyProps & { onEdit: (item: InventoryItemDto) => void }) {
 	const t = useTranslations('inventory');
-	const quantityText = useQuantityText();
 	const { quantity, tap } = useInventoryQuantity({
 		item,
 		shareCode,
@@ -84,9 +82,6 @@ export function InventoryRow({
 										className="max-[350px]:absolute max-[350px]:bottom-1 max-[350px]:left-3.5"
 									/>
 								)}
-							</span>
-							<span className="text-meta text-balance break-words text-muted-foreground">
-								{t('threshold', { amount: quantityText(item.threshold, item.unit) })}
 							</span>
 						</span>
 					</button>

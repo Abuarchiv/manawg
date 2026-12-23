@@ -352,9 +352,7 @@ test.describe('English supplies', () => {
 					page.locator('[data-inventory-item]').filter({ hasText: name });
 				const entry = (name: string) => page.locator('li').filter({ has: onShelf(name) });
 				await expect(onShelf('Soap')).toContainText('Empty');
-				await expect(onShelf('Soap')).toContainText('Restock at 2');
 				await expect(entry('Soap')).toContainText('0 packs');
-				await expect(onShelf('Rice')).toContainText('Restock at 1 roll');
 				await expect(entry('Rice')).toContainText('2 rolls');
 				await expect(entry('Detergent')).toContainText('1.5 L');
 				await expect(page.getByRole('button', { name: 'Add to list: Soap' })).toBeVisible();

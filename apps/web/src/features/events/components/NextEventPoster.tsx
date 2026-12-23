@@ -72,7 +72,7 @@ export function NextEventPoster({
 					</span>
 					<span
 						className="line-clamp-3 pb-[0.1em] leading-[1.1] font-cut [overflow-wrap:anywhere]"
-						style={titleSize(title, pictured ? 0.44 : 0.62, 2)}
+						style={titleSize(title, pictured ? 0.56 : 0.72, 2.25)}
 					>
 						{title}
 					</span>

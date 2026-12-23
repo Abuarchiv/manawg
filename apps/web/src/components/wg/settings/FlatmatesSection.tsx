@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { CrownIcon, InviteIcon } from '@/components/ui/icons';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { PersonField, PersonStrip } from '@/components/wg/PersonStrip';
 import { Group } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { FLATMATES_ID } from './MemberSheet';
@@ -39,35 +39,23 @@ export function FlatmatesSection({
 				{others.length === 0 ? (
 					<p className="text-body text-muted-foreground">{t('alone')}</p>
 				) : (
-					<ul aria-label={t('label')} className="flex flex-wrap gap-2">
+					<PersonStrip label={t('label')}>
 						{others.map((member) => (
-							// Growing spreads a short row over the width and keeps the last one on the left edge.
-							<li key={member.id} className="min-w-0 grow">
-								<button
-									type="button"
-									onClick={(event) => {
-										// Safari gives a tapped button no focus, and the sheet hands it back on closing.
-										event.currentTarget.focus({ preventScroll: true });
-										onOpen(member.id);
-									}}
-									className="flex min-h-[46px] max-w-full items-center gap-1.5 rounded-[23px_12px_12px_23px] text-left outline-none [@media(any-hover:hover)]:focus-visible:ring-3 [@media(any-hover:hover)]:focus-visible:ring-ring [@media(any-hover:hover)]:focus-visible:ring-offset-2 [@media(any-hover:hover)]:focus-visible:ring-offset-background motion-safe:transition-[scale] motion-safe:duration-150 motion-safe:active:scale-[0.94]"
-								>
-									<span className="relative flex shrink-0">
-										<MemberAvatar name={member.name} size={46} />
-										{member.isAdmin && (
-											<span className="absolute -right-1 -bottom-1 flex size-[20px] items-center justify-center rounded-full bg-background">
-												<CrownIcon className="size-[13px]" aria-hidden />
-												<span className="sr-only">{t('admin')}</span>
-											</span>
-										)}
-									</span>
-									<span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
-										{member.name}
-									</span>
-								</button>
-							</li>
+							<PersonField key={member.id} name={member.name} onOpen={() => onOpen(member.id)}>
+								<span className="min-h-5">
+									{member.isAdmin && (
+										<>
+											<CrownIcon className="size-5" aria-hidden />
+											<span className="sr-only">{t('admin')}</span>
+										</>
+									)}
+								</span>
+								<span className="line-clamp-2 w-full text-xl leading-none font-cut hyphens-auto [overflow-wrap:anywhere]">
+									{member.name}
+								</span>
+							</PersonField>
 						))}
-					</ul>
+					</PersonStrip>
 				)}
 			</div>
 		</Group>

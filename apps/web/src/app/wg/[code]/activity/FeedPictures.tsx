@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { BasketIcon } from '@/components/ui/icons';
-import { ThingPhoto, ThingTile } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { ThingPhoto } from '@/components/ui/thing';
+import { memberTint } from '@/components/wg/MemberAvatar';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { formatEuroCents } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -18,7 +19,7 @@ export function Strip({
 	memberId,
 }: {
 	bundle: readonly BundleItem[];
-	/** Several people brought it together, so each thing carries a face and a name. */
+	/** Several people brought it together, so each thing carries a name. */
 	shared: boolean;
 	/** The reader. */
 	memberId: string;
@@ -31,19 +32,13 @@ export function Strip({
 					<>
 						<span
 							aria-hidden
-							className="relative flex h-[60px] w-full items-center justify-center rounded-[18px] bg-secondary"
+							className="flex size-[64px] items-center justify-center rounded-full"
+							style={memberTint(by.name)}
 						>
 							{thing ? (
-								<ThingPhoto thing={thing} box={52} style={{ maxHeight: 54 }} />
+								<ThingPhoto thing={thing} box={48} />
 							) : (
 								<BasketIcon className="size-6 opacity-60" />
-							)}
-							{shared && (
-								<MemberAvatar
-									name={by.name}
-									size={22}
-									className="absolute right-1 bottom-1 border-2 border-background"
-								/>
 							)}
 						</span>
 						<span className="w-full text-center text-xs leading-tight font-medium">
@@ -90,11 +85,7 @@ export function CostRows({
 			{bundle.map(({ id, name, thing, href, by, amountCents, currency = 'EUR' }) => {
 				const row = (
 					<>
-						{shared ? (
-							<MemberAvatar name={by.name} size={32} />
-						) : (
-							<ThingTile thing={thing} size={36} />
-						)}
+						<PersonThing things={[thing ?? 'receipt']} name={by.name} size={40} />
 						<span className="min-w-[min(100%,6rem)] flex-1">
 							<span className="block font-semibold hyphens-auto [overflow-wrap:anywhere] [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:4] [hyphenate-limit-chars:8_4_3]">
 								{name}
@@ -118,7 +109,7 @@ export function CostRows({
 						key={id}
 						className={cn(
 							shared &&
-								'relative not-last:after:absolute not-last:after:top-[calc(50%+18px)] not-last:after:left-[15px] not-last:after:h-2 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border @max-[15rem]:not-last:after:hidden',
+								'relative not-last:after:absolute not-last:after:top-[calc(50%+21px)] not-last:after:left-[19px] not-last:after:h-2 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border @max-[15rem]:not-last:after:hidden',
 						)}
 					>
 						{href ? (

@@ -106,11 +106,6 @@ export function StoryTray({
 											</span>
 										)}
 									</span>
-									<MemberAvatar
-										name={person.name}
-										size={22}
-										className="absolute -right-1 -bottom-1 box-content border-[2.5px] border-background"
-									/>
 								</span>
 								<span
 									className={cn(

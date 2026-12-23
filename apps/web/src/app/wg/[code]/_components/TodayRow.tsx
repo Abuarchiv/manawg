@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
-import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useText } from '@/components/wg/use-text';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
@@ -53,7 +53,7 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 		absence: 'suitcase',
 		announcement: postThing(title) ?? 'mailbox',
 	};
-	return <ThingTile thing={things[item.kind]} size={44} />;
+	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={44} />;
 }
 
 export function TodayRow({

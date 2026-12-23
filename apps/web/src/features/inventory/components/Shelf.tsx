@@ -123,28 +123,28 @@ function Gap({ thing, box }: { thing: Thing; box: number }) {
 const wallHeight = (box: number) =>
 	({ '--wall-height': `${photosHeight(box) + HEADROOM}px` }) as CSSProperties;
 
+/** A field of the shelf; it holds everything about its thing. */
+export const SHELF_FIELD =
+	'flex min-w-0 snap-start flex-col bg-secondary p-3.5 first:rounded-l-[1.75rem] last:rounded-r-[1.75rem]';
+
 /**
- * One long board from edge to edge. Two things share it; with more, the next one looks in from the
- * right and the row is swiped along like a real shelf. `box` is the photo size of its things.
+ * The things side by side as one strip of fields. Two share the width; with more, the next one
+ * looks in from the right and the strip is swiped along like a real shelf.
  */
 export function Shelf({
-	box,
-	columns = 'grid-cols-none auto-cols-[minmax(max(9.25rem,44%),1fr)]',
+	columns = 'grid-cols-none auto-cols-[minmax(max(min(9.25rem,90vw),44%),1fr)]',
 	children,
 }: {
-	box: number;
 	columns?: string;
 	children: ReactNode;
 }) {
 	return (
 		<ul
-			data-shelf
 			className={cn(
-				'-mx-5 grid snap-x grid-flow-col overflow-x-auto overscroll-x-contain pr-4 [scrollbar-width:none]',
+				'-mx-5 grid snap-x scroll-px-5 grid-flow-col gap-0.5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]',
 				columns,
-				styles.shelf,
+				styles.wall,
 			)}
-			style={{ ...wallHeight(box), paddingTop: HEADROOM }}
 		>
 			{children}
 		</ul>
@@ -163,7 +163,7 @@ export function ShelfStage({
 }) {
 	return (
 		<div
-			className={cn('-mx-5 px-5 pb-6.5', styles.shelf, className)}
+			className={cn('-mx-5 px-5 pb-6.5', styles.wall, styles.band, className)}
 			style={{ ...wallHeight(box), paddingTop: HEADROOM }}
 		>
 			{children}

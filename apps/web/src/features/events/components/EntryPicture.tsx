@@ -1,7 +1,9 @@
 import { CalendarIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { memberTint } from '@/components/wg/MemberAvatar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { CalendarEntry } from '@/features/events/components/calendar-entries';
+import { cn } from '@/shared/lib/cn';
 import { choreThing, eventThing } from '@/shared/things';
 
 /** The photo of an entry; undefined for an event that has none. */
@@ -18,35 +20,28 @@ export function EventPicture({ title, size }: { title: string; size: number }) {
 	);
 }
 
-/**
- * Picture of an entry: the thing it is about, on the same quiet ground as in every list.
- */
-export function EntryPicture({
-	entry,
-	size,
-	person,
-}: {
-	entry: CalendarEntry;
-	size: number;
-	/** Whose turn a chore is; it wears that colour, as in the plan. */
-	person?: string | undefined;
-}) {
+/** Picture of an entry: a chore on the colour of whoever has it, an event on yellow. */
+export function EntryPicture({ entry, size }: { entry: CalendarEntry; size: number }) {
+	const { members } = useWg();
 	const chore = entry.kind === 'chore' ? entry.chore : null;
+	const person = chore && members.find((member) => member.id === chore.assignedMemberId)?.name;
 	return (
 		<span
 			aria-hidden
-			className="flex shrink-0 items-center justify-center bg-secondary"
+			className={cn(
+				'flex shrink-0 items-center justify-center rounded-full',
+				chore ? 'bg-secondary' : 'bg-yellow text-on-yellow',
+			)}
 			style={{
 				...(person ? memberTint(person) : {}),
 				width: size,
 				height: size,
-				borderRadius: chore ? size : Math.round(size * 0.29),
 			}}
 		>
 			{chore ? (
 				<ThingPhoto thing={choreThing(chore.title)} box={size * 0.72} />
 			) : (
-				entry.kind === 'event' && <EventPicture title={entry.occurrence.title} size={size * 0.8} />
+				entry.kind === 'event' && <EventPicture title={entry.occurrence.title} size={size * 0.74} />
 			)}
 		</span>
 	);

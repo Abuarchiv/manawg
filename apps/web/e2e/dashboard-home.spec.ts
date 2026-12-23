@@ -618,8 +618,8 @@ test.describe('member avatar color', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
-		const own = page.locator('span[aria-hidden]', { hasText: /^J$/ }).first();
-		const other = page.locator('span[aria-hidden]', { hasText: /^M$/ }).first();
+		const own = page.locator('span[aria-hidden]', { hasText: /^J\p{L}?$/u }).first();
+		const other = page.locator('span[aria-hidden]', { hasText: /^Mi$/ }).first();
 		await expect(other).toBeVisible();
 
 		const bg = (el: typeof own) => el.evaluate((node) => getComputedStyle(node).backgroundColor);
@@ -637,7 +637,7 @@ test.describe('member avatar color', () => {
 		expect(ownBg).not.toBe(muted);
 		expect(otherBg).not.toBe(muted);
 		// Same person, same color: every avatar of the viewer on the page matches.
-		for (const avatar of await page.locator('span[aria-hidden]', { hasText: /^J$/ }).all()) {
+		for (const avatar of await page.locator('span[aria-hidden]', { hasText: /^J\p{L}?$/u }).all()) {
 			expect(await bg(avatar)).toBe(ownBg);
 		}
 	});

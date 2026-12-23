@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
 import { formatEuroCents } from '@/core/utils/money';
@@ -11,7 +12,6 @@ import type { Locale } from '@/shared/i18n/locale';
 import { type MessageKey, useMessage } from '@/shared/i18n/message';
 import type { Replies } from '../_hooks/use-replies';
 import { FeedAnswers, ReplyRow } from './FeedReply';
-import { FeedTile } from './FeedTile';
 import { NotePost } from './NotePost';
 import { storyThings } from './story-things';
 
@@ -29,12 +29,16 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 		// Its width in rem tells an enlarged text (below 14rem) from a small phone (17.5rem and more).
 		<article className="@container min-w-0">
 			<div className="flex gap-3">
-				<MemberAvatar
-					name={story.memberName}
-					size={40}
-					className="mt-0.5 @max-[14rem]:hidden"
-					aria-hidden
-				/>
+				{story.kind === 'announcement' || things.length === 0 ? (
+					<MemberAvatar name={story.memberName} size={48} className="@max-[14rem]:hidden" />
+				) : (
+					<PersonThing
+						things={things}
+						name={story.memberName}
+						done={story.kind === 'chore'}
+						className="@max-[14rem]:hidden"
+					/>
+				)}
 				<div className="flex min-w-0 flex-1 flex-col">
 					<div className="relative flex min-w-0 gap-3 motion-safe:transition-transform motion-safe:duration-150 motion-safe:has-[a:active]:scale-[0.98]">
 						<div className="min-w-0 flex-1">
@@ -72,13 +76,6 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 							)}
 							<ReplyRow story={story} isMe={isMe} replies={replies} />
 						</div>
-						{story.kind !== 'announcement' && things.length > 0 && (
-							<FeedTile
-								things={things}
-								done={story.kind === 'chore'}
-								className="@max-[14rem]:hidden"
-							/>
-						)}
 					</div>
 					<FeedAnswers story={story} replies={replies} />
 				</div>

@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar, memberGround } from '@/components/wg/MemberAvatar';
+import { memberGround } from '@/components/wg/MemberAvatar';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
 import { expensePicture, wordBreaks } from './expense-picture';
@@ -31,7 +31,7 @@ export function ExpensePoster({
 		<span
 			ref={ref}
 			onErrorCapture={hideBrokenPhoto}
-			className="studio @container relative isolate flex min-h-52 w-full shrink-0 flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-left"
+			className="studio @container relative isolate flex min-h-44 w-full shrink-0 flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-left"
 			style={memberGround(payer)}
 		>
 			<ThingPhoto
@@ -47,10 +47,9 @@ export function ExpensePoster({
 				)}
 				style={posterPhoto(picture)}
 			/>
-			<MemberAvatar name={payer} size={44} className="mb-auto ring-3 ring-white" />
 			<span
 				className={cn(
-					'mt-3 text-lg font-bold [overflow-wrap:anywhere] @max-[12rem]:hyphens-auto',
+					'text-lg font-bold [overflow-wrap:anywhere] @max-[12rem]:hyphens-auto',
 					WORDS,
 					wordBreaks(expense.description),
 					titleClassName,

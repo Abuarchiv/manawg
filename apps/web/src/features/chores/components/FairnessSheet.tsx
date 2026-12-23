@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { PersonField, PersonStrip } from '@/components/wg/PersonStrip';
 import { SheetBar } from '@/components/wg/SheetBar';
 import type { ChoreFairness } from '@/features/chores/chore-fairness';
 import { formatDay } from '@/features/chores/components/chore-dates';
@@ -19,7 +20,7 @@ interface MonthProps {
 const useMonth = () =>
 	formatDay(new Date().toISOString(), useLocale() as Locale, { month: 'long' });
 
-/** Everybody's face with what they did this month; a tap shows how chores are shared out. */
+/** Everybody with what they did this month; a tap shows how chores are shared out. */
 export function MonthFaces({
 	members,
 	completions,
@@ -40,7 +41,7 @@ export function MonthFaces({
 				<h2 id="chores-month" className="min-w-0">
 					{t('doneIn', { month })}
 				</h2>
-				{/* Its target covers the faces as well. */}
+				{/* Its target covers the strip as well. */}
 				<Button
 					variant="ghost"
 					size="sm"
@@ -54,14 +55,15 @@ export function MonthFaces({
 					{t('title')}
 				</Button>
 			</div>
-			<div aria-hidden className="-mx-3 flex flex-wrap gap-y-3 text-center">
-				{people.map((member) => (
-					<span key={member.id} className="flex min-w-17 flex-1 flex-col items-center px-1">
-						<MemberAvatar name={member.name} size={46} />
-						<span className="mt-1.5 text-2xl font-cut">{member.count}</span>
-						<span className="w-full truncate text-meta text-muted-foreground">{member.label}</span>
-					</span>
-				))}
+			<div aria-hidden>
+				<PersonStrip>
+					{people.map((member) => (
+						<PersonField key={member.id} name={member.name}>
+							<span className="w-full truncate text-meta font-semibold">{member.label}</span>
+							<span className="text-5xl leading-[0.85] font-cut">{member.count}</span>
+						</PersonField>
+					))}
+				</PersonStrip>
 			</div>
 		</section>
 	);

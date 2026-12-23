@@ -21,20 +21,21 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 Every page of the flat is built the same way: the title, the tabs of the section directly below it, then the content, all on the plain page ground. No page has a colored head. Colored heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
 
-- **Color is a person.** `memberGround(name)` gives a card, a capsule or a story the color of the member it is about: who has the chore, who paid. A chore nobody has is neutral. Events, today and what is done are yellow.
+- **Color is a person.** `memberGround(name)` gives a card, a capsule or a story the color of the member it is about: who has the chore, who paid. In a list the photo of the thing lies on a round in that color (`PersonThing`), so one picture says who and what and no second face stands next to it; the words name the person. A chore nobody has is neutral. Events, today and what is done are yellow.
 - **The large card** (`.studio`) is that color, flat, with one large photo and large words on it. It is only for a chore that waits; a free day is a row. The color stays the same in dark mode, a little darker, still with dark words.
-- **Things that belong together touch.** The week, the days of the plan, the shopping list and what was bought before are fields 2px apart that form one strip or one grid, rounded only at its ends. Do not turn them back into single rounded tiles with gaps.
+- **Things that belong together touch.** The week, the days of the plan, the shopping list, what was bought before, supplies that run out and the people of the flat (`PersonStrip`) are fields 2px apart that form one strip or one grid, rounded only at its ends. Do not turn them back into single rounded tiles with gaps.
 - **Chores** are the strip of the week and below it a line of capsules, one for each chore, in the order of the days.
 - **Shopping** is a grid of photos from edge to edge, three in a row: a tap on the photo ticks the item, a tap on the name opens it.
-- **Money** is one large centered amount with the button to settle it. Rows show the photo of the expense with the face of the person who paid.
-- **Sheets** have the plain sheet ground.
+- **Money** is one large centered amount with the button to settle it. Rows show the photo of the expense on the color of the person who paid. The page has no statistics.
+- **Events** are yellow: a round in the lists, the card of the next one and the card at the top of their sheet.
+- **Sheets** have the plain sheet ground. One that is about an expense, a fixed cost or an event starts with its card.
 
 ## What the flat does: stories, feed and the done moment
 
 The start page shows what people did, not what the app counted.
 
 - **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
-- **Feed**: posts, purchases, expenses and chores mix by time and share one compact entry: who, what, when with the way to answer, and at the right a 52px tile with the thing (`FeedTile`). A post is only its words. Large pictures belong to the stories. The history uses the same tile.
+- **Feed**: posts, purchases, expenses and chores mix by time and share one compact entry: at the left the thing on the color of the person, then who, what, and when with the way to answer. A post shows the avatar instead and is only its words. Large pictures belong to the stories. The history looks the same.
 - **Done moment**: after the server has confirmed a chore, the card turns yellow and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
 - Every story has the same composition: what happened, its name in large type and one large photo on the color of the member; posts are neutral.
 - A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
@@ -46,7 +47,7 @@ The chat has the whole screen: no tab bar, a plain ground, one color per member.
 
 ## Photos of things
 
-Everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands on the neutral `ThingTile`, never loose; the only badge is the face of a person. On a large card and in stories it lies on the ground with `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
+Everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands on the round of a person or, when nobody is behind it, on the neutral `ThingTile`. On a large card and in stories it lies on the ground with `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
 
 ## Motion
 
@@ -63,7 +64,7 @@ Safari on iOS 27 tints its bars with the background color of a fixed element at 
 
 ## Member avatar color
 
-The color of member avatars is intentional. `MemberAvatar` picks a pastel ground from the member's name, so every avatar of a person (members, chat, noticeboard, balances) matches in light and dark, with at least 4.5:1 contrast for the letter. `memberGround` uses the same colors for cards. Do not reuse these hues for status.
+The color of member avatars is intentional. `MemberAvatar` picks a pastel ground from the member's name, so every avatar of a person (members, chat, noticeboard, balances) matches in light and dark, with at least 4.5:1 contrast for the letters. It shows two of them, because flatmates often share the first one. `memberGround` uses the same colors for cards. Do not reuse these hues for status.
 
 ## Controls
 

@@ -28,7 +28,6 @@ export default {
 		movedToRows:
 			'{count, plural, one {{name} is back in stock and now stands further down.} other {# items are back in stock and now stand further down.}}',
 	},
-	threshold: 'Restock at {amount}',
 	stepper: {
 		decreaseAria: 'Decrease {name} by one',
 		decreaseZeroAria: 'Decrease {name} by one (stock 0)',

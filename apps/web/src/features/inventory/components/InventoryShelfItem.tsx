@@ -1,13 +1,11 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { useInventoryQuantity } from '@/features/inventory/hooks/use-inventory-quantity';
 import type { InventoryItemDto, InventoryMutationItemDto } from '@/features/inventory/inventory';
-import { useQuantityText } from '@/features/inventory/use-quantity-text';
 import { cn } from '@/shared/lib/cn';
 import { ListMark, type ShoppingMarks } from './ListMark';
 import { QuantityStepper } from './QuantityStepper';
-import { ShelfPhotos } from './Shelf';
+import { SHELF_FIELD, ShelfPhotos } from './Shelf';
 
 export interface SupplyProps {
 	item: InventoryItemDto;
@@ -31,8 +29,6 @@ export function InventoryShelfItem({
 	highlighted,
 	box,
 }: SupplyProps & { box: number }) {
-	const t = useTranslations('inventory');
-	const quantityText = useQuantityText();
 	const { quantity, tap } = useInventoryQuantity({
 		item,
 		shareCode,
@@ -41,7 +37,7 @@ export function InventoryShelfItem({
 		onGone: () => onChanged(undefined, item.id),
 	});
 	return (
-		<li className="flex min-w-0 snap-start flex-col pl-5">
+		<li className={SHELF_FIELD}>
 			<button
 				type="button"
 				id={`inventory-${item.id}`}
@@ -61,23 +57,20 @@ export function InventoryShelfItem({
 				/>
 				<span
 					title={item.name}
-					className="mt-6 line-clamp-2 text-body font-semibold break-words hyphens-auto"
+					className="mt-5 line-clamp-2 text-body font-semibold break-words hyphens-auto"
 				>
 					{item.name}
 				</span>
-				<span className="text-meta break-words text-muted-foreground">
-					{t('threshold', { amount: quantityText(item.threshold, item.unit) })}
-				</span>
 			</button>
 			{/* Side by side when the supply has the board to itself. */}
-			<div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2.5">
+			<div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
 				<QuantityStepper
 					name={item.name}
 					quantity={quantity}
 					unit={item.unit}
 					onStep={tap}
 					withUnit
-					className="max-w-40 min-w-34 flex-1"
+					className="min-w-[min(100%,7.5rem)] flex-1 bg-background"
 				/>
 				<ListMark item={item} marks={marks} />
 			</div>

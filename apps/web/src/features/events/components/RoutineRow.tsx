@@ -41,7 +41,7 @@ export function RoutineRow({
 			<span
 				ref={pictureRef}
 				aria-hidden
-				className="mt-1 flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-secondary"
+				className="mt-1 flex size-[52px] shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow"
 			>
 				<EventPicture title={first.title} size={42} />
 			</span>

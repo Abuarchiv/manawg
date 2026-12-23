@@ -20,7 +20,6 @@ export default {
 		movedToRows:
 			'{count, plural, one {{name} ist wieder da und steht jetzt weiter unten.} other {# Vorräte sind wieder da und stehen jetzt weiter unten.}}',
 	},
-	threshold: 'Nachkauf ab {amount}',
 	stepper: {
 		decreaseAria: '{name} um eins verringern',
 		decreaseZeroAria: '{name} um eins verringern (Bestand 0)',

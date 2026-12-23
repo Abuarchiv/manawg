@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ThingTile } from '@/components/ui/thing';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
@@ -52,7 +52,10 @@ export function ExpenseLines({
 							href={`${expensesHref}?highlight=${encodeURIComponent(item.id)}`}
 							className="-mx-5 flex min-h-15 min-w-0 items-center gap-3 rounded-xl px-5 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset max-[350px]:gap-2.5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 						>
-							<ThingTile thing={expensePicture(item.description, item.category)} size={46} />
+							<PersonThing
+								things={[expensePicture(item.description, item.category)]}
+								name={item.payerName ?? undefined}
+							/>
 							<span className="flex min-w-0 flex-1 flex-col gap-0.5">
 								<span className="flex flex-wrap items-baseline gap-x-3">
 									<span className="line-clamp-2 min-w-[min(100%,5rem)] flex-1 text-body font-semibold hyphens-auto [overflow-wrap:anywhere]">

@@ -121,7 +121,7 @@ export function RecurringDetailSheet({
 				{/* The lines run out softly above the button, so it shows that there is more. */}
 				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pb-4">
 					<div
-						className="studio @container relative isolate flex min-h-52 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-[2rem] p-[min(1.25rem,6.25vw)]"
+						className="studio @container relative isolate flex min-h-44 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-[2rem] p-[min(1.25rem,6.25vw)]"
 						style={memberGround(nameOf(recurringExpense.paidByMemberId))}
 					>
 						<ThingPhoto
@@ -135,14 +135,9 @@ export function RecurringDetailSheet({
 							)}
 							style={posterPhoto(thing)}
 						/>
-						<MemberAvatar
-							name={nameOf(recurringExpense.paidByMemberId)}
-							size={44}
-							className="mb-auto ring-3 ring-white"
-						/>
 						<p
 							className={cn(
-								'mt-3 max-w-[min(100%,max(54%,9rem))] text-lg font-bold [overflow-wrap:anywhere]',
+								'max-w-[min(100%,max(54%,9rem))] text-lg font-bold [overflow-wrap:anywhere]',
 								wordBreaks(description),
 							)}
 						>

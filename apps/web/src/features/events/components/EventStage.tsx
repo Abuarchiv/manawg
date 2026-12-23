@@ -61,7 +61,7 @@ export function EventObject({
 }
 
 /**
- * Top of an event sheet: words on the left, the thing cropped at the right edge. It changes
+ * Top of an event sheet, yellow like every event: words on the left, the thing cropped at the right edge. It changes
  * while the title is typed; opened from a row or poster, that photo flies into its place.
  */
 export function EventStage({
@@ -89,18 +89,19 @@ export function EventStage({
 		<div
 			ref={ref}
 			tabIndex={-1}
-			className="@container relative isolate flex min-h-[min(13.5rem,216px)] shrink-0 flex-col overflow-hidden px-5 pt-1 pb-12 outline-none"
+			className="studio @container relative isolate mx-5 flex min-h-44 shrink-0 flex-col overflow-hidden rounded-[2rem] p-5 outline-none"
+			style={{ '--ground': 'var(--yellow)' } as CSSProperties}
 		>
 			{title.trim() && (
 				<span
 					ref={pictureRef}
 					aria-hidden
-					className="absolute top-1 right-0 -z-10 translate-x-[16%] @max-[14rem]:hidden"
+					className="absolute right-0 bottom-0 -z-10 translate-x-[16%] translate-y-[8%] @max-[14rem]:hidden"
 				>
 					<EventObject
 						title={title}
 						date={date}
-						box={210}
+						box={190}
 						base={374}
 						// The photo that flies in is already moving.
 						className={cn(
@@ -115,9 +116,8 @@ export function EventStage({
 	);
 }
 
-/** Lower part of an event sheet; it lies over the edge of the photo. */
-export const SHEET_BODY =
-	'@container relative -mt-7 flex min-w-0 grow flex-col rounded-t-4xl bg-popover px-5 pt-5 pb-4 text-popover-foreground';
+/** Lower part of an event sheet. */
+export const SHEET_BODY = '@container relative flex min-w-0 grow flex-col px-5 pt-4 pb-4';
 /** Scroll area of the sheet. */
 export const SHEET_SCROLL =
 	'flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain';

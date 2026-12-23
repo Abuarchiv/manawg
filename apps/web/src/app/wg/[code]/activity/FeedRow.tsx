@@ -1,15 +1,14 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { formatEuroCents } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import { FeedTile } from '../_components/FeedTile';
 import { Post } from './FeedNote';
 import { CostRows, PRESS, Strip } from './FeedPictures';
 import { type FeedEntry, isShared } from './feed-entries';
@@ -155,13 +154,6 @@ export function FeedRow({
 					)}
 					{(amount || !trail) && facts}
 				</div>
-				{thing && !byApp && (
-					<FeedTile
-						things={[thing]}
-						done={deed === 'done'}
-						className={cn('self-center', item.change === 'deleted' && 'opacity-45')}
-					/>
-				)}
 			</>
 		);
 		const flex = cn(layout, 'flex flex-wrap items-center gap-3 rounded-3xl');
@@ -177,13 +169,19 @@ export function FeedRow({
 	return (
 		<li className="group/row @container">
 			<div className="flex gap-3">
-				<span aria-hidden className="flex w-[36px] shrink-0 flex-col items-center">
-					{byApp ? (
-						<ThingTile thing={thing ?? 'receipt'} size={36} className="mt-2" />
+				<span aria-hidden className="flex w-[44px] shrink-0 flex-col items-center">
+					{byApp || (thing && !things && kind !== 'announcement') ? (
+						<PersonThing
+							things={[thing ?? 'receipt']}
+							name={byApp ? undefined : item.memberName}
+							size={44}
+							done={deed === 'done'}
+							className={cn('mt-2', item.change === 'deleted' && 'opacity-45')}
+						/>
 					) : (
 						<MemberAvatar
 							name={item.memberName}
-							size={small ? 26 : 36}
+							size={small ? 26 : 44}
 							className={small ? 'my-0.5' : 'mt-2'}
 						/>
 					)}
@@ -203,7 +201,7 @@ export function FeedRow({
 					entry={entry}
 					href={href}
 					timeText={timeText}
-					className="pb-2 [--dot:13px] [--words:calc(36px+0.75rem)]"
+					className="pb-2 [--dot:17px] [--words:calc(44px+0.75rem)]"
 				/>
 			)}
 		</li>

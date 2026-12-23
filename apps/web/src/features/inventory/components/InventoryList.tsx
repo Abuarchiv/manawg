@@ -99,7 +99,7 @@ export function InventoryList({
 				{low.length > 0 && (
 					<section aria-labelledby="inventory-low" className="flex flex-col gap-3">
 						<SectionBar id="inventory-low" title={t('list.low')} action={quickButton} />
-						<Shelf box={box}>
+						<Shelf>
 							{low.map((item) => (
 								<InventoryShelfItem key={item.id} {...supply(item)} box={box} />
 							))}

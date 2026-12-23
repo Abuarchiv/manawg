@@ -158,11 +158,11 @@ export function ExpenseDetailSheet({
 						/>
 
 						{carried.length > 1 && (
-							<div aria-hidden className="flex h-3 shrink-0 gap-1">
+							<div aria-hidden className="flex h-4 shrink-0 gap-0.5 overflow-hidden rounded-full">
 								{carried.map((split) => (
 									<span
 										key={split.id}
-										className="min-w-1.5 rounded-full"
+										className="min-w-1.5"
 										style={{
 											flexGrow: split.amountCents,
 											flexBasis: 0,

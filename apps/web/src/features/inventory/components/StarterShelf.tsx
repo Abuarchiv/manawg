@@ -20,7 +20,7 @@ import {
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import { Shelf, ShelfPhotos } from './Shelf';
+import { SHELF_FIELD, Shelf, ShelfPhotos } from './Shelf';
 import { hop } from './shelf-motion';
 
 const BOX = 84;
@@ -102,15 +102,15 @@ export function StarterShelf({
 				<h2 id="inventory-starters">{t('title')}</h2>
 				<p className="text-sm text-pretty text-muted-foreground">{t('description')}</p>
 			</div>
-			<div className="flex flex-col gap-5">
+			<div className="flex flex-col gap-2">
 				{BOARDS.map((board) => (
-					<Shelf key={board[0].key} box={BOX} columns="auto-cols-[minmax(max(6rem,30%),1fr)]">
+					<Shelf key={board[0].key} columns="auto-cols-[minmax(max(6rem,30%),1fr)]">
 						{board.map((starter) => {
 							const name = t(`starters.${starter.key}`);
 							const done = known.has(normalizeForMatch(name));
 							const busy = adding.has(starter.key);
 							return (
-								<li key={starter.key} className="flex min-w-0 snap-start flex-col pl-5">
+								<li key={starter.key} className={SHELF_FIELD}>
 									<button
 										type="button"
 										aria-disabled={done || busy}
@@ -131,7 +131,7 @@ export function StarterShelf({
 										/>
 										<span
 											className={cn(
-												'absolute -right-0.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full ring-3 ring-background transition-colors duration-150',
+												'absolute -right-0.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full ring-3 ring-secondary transition-colors duration-150',
 												done ? 'bg-yellow text-on-yellow' : 'bg-primary text-primary-foreground',
 											)}
 											style={{ top: BOX + 6 }}

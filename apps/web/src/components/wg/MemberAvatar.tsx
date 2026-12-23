@@ -73,20 +73,19 @@ export const NOBODY_GROUND = { '--ground': 'var(--post-neutral)' } as CSSPropert
 
 export function MemberAvatar({ name, size = DEFAULT_SIZE, className = '' }: MemberAvatarProps) {
 	const showInitials = size >= HIDE_INITIALS_BELOW;
-	const fontSize = Math.max(11, Math.round(size * 0.42));
 
 	return (
 		<span
 			aria-hidden
-			className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${className}`}
+			className={`inline-flex shrink-0 items-center justify-center rounded-full font-cut ${className}`}
 			style={{
 				...memberTint(name),
 				width: size,
 				height: size,
-				fontSize,
+				fontSize: Math.max(11, Math.round(size * 0.5)),
 			}}
 		>
-			{showInitials ? initials(name, 1) : null}
+			{showInitials ? initials(name) : null}
 		</span>
 	);
 }

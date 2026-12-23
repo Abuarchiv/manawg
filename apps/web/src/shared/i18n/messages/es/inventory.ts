@@ -28,7 +28,6 @@ export default {
 		movedToRows:
 			'{count, plural, one {Vuelve a haber {name}, ahora está más abajo.} other {Vuelve a haber # artículos, ahora están más abajo.}}',
 	},
-	threshold: 'Reponer con {amount}',
 	stepper: {
 		decreaseAria: 'Reducir {name} en uno',
 		decreaseZeroAria: 'Reducir {name} en uno (existencias 0)',

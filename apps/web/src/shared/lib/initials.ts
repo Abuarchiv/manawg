@@ -19,7 +19,10 @@ export function initials(name: string, letters: 1 | 2 = 2): string {
 		.filter(Boolean);
 	if (parts.length === 0) return '?';
 	const first = parts[0] ?? '';
-	if (letters === 1 || parts.length === 1) return head(first, letters).toLocaleUpperCase('de-DE');
+	const capital = head(first, 1).toLocaleUpperCase('de-DE');
+	if (letters === 1) return capital;
+	// One name keeps its own look, "Le" for Lea; two names give two capitals.
+	if (parts.length === 1) return capital + head(first, 2).slice(head(first, 1).length);
 	const last = parts[parts.length - 1] ?? first;
-	return (head(first, 1) + head(last, 1)).toLocaleUpperCase('de-DE');
+	return capital + head(last, 1).toLocaleUpperCase('de-DE');
 }
