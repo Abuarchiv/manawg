@@ -24,7 +24,7 @@ export function OwnShareRow({ monthly, memberName, next, onOpen }: OwnShareRowPr
 		timeZone: 'Europe/Berlin',
 	}).format(new Date(next.nextDueAt));
 	return (
-		<div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-dashed border-foreground/25 pb-4 dark:border-foreground/30">
+		<div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2">
 			<MemberAvatar name={memberName} size={44} />
 			<p className="flex min-w-min flex-1 flex-col gap-0.5">
 				<span className="text-sm whitespace-nowrap">{t('ownShare')}</span>

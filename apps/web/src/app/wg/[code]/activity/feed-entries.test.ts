@@ -127,10 +127,6 @@ test('what is gone has no link, neither in its last row nor in the older ones', 
 		entries.map(({ href }) => href),
 		[undefined, undefined, '/chores?highlight=bath'],
 	);
-	assert.equal(
-		entries.some((entry) => entry.lead),
-		false,
-	);
 });
 
 test('a search keeps whole entries and finds the words that stand on them', () => {
@@ -142,32 +138,6 @@ test('a search keeps whole entries and finds the words that stand on them', () =
 	assert.deepEqual(found('bad PUTZEN'), [1]);
 	assert.deepEqual(found('gelöscht'), []);
 	assert.deepEqual(buildFeed(items, items, 'jonas', german, 'gelöscht'), []);
-});
-
-test('large pictures of changes have calm rows between them and show every entry once a day', () => {
-	const changes = (id: string, who = jonas) => [
-		edit(`${id}2`, { href: `/chores?highlight=${id}`, ...who }),
-		edit(`${id}1`, { href: `/chores?highlight=${id}`, change: 'created', ...who }),
-	];
-	const twice = (id: string) => [edit(`${id}2`, { href: id }), edit(`${id}1`, { href: id })];
-	const large = (...rows: ActivityItem[][]) =>
-		feed(rows.flat()).map((entry) => Boolean(entry.large));
-	assert.deepEqual(large(changes('a'), changes('b'), changes('c'), changes('d')), [
-		true,
-		false,
-		false,
-		true,
-	]);
-	const again = changes('a', mina);
-	assert.deepEqual(large(changes('a'), changes('b'), changes('c'), again), [
-		true,
-		false,
-		false,
-		false,
-	]);
-	// One kind of change is a plain row, unless it is the newest thing on the page.
-	const [one, other] = [twice('/chores?highlight=e'), twice('/chores?highlight=f')];
-	assert.deepEqual(large(one, changes('b'), changes('c'), other), [true, false, false, false]);
 });
 
 test('a post without known words is named by its kind', () => {
@@ -186,7 +156,7 @@ test('what is open comes after the newest entries, but never within one minute',
 	const above = (...items: ActivityItem[]) => entriesAboveOpen(feed(items));
 	assert.equal(above(chore('c', '12:09:00'), chore('b', '12:05:00'), chore('a', '12:01:00')), 2);
 	assert.equal(above(chore('c', '12:09:00'), chore('b', '12:05:40'), chore('a', '12:05:10')), 3);
-	assert.equal(above(edit('c'), edit('b'), chore('a', '11:00:00')), 1);
+	assert.equal(above(edit('c'), edit('b'), chore('a', '11:00:00')), 2);
 	assert.equal(above(edit('c'), edit('b'), chore('a', '12:00:00')), 2);
 });
 
@@ -224,26 +194,6 @@ test('answers go below the post of their day and count only while they exist', (
 	assert.equal(entries[0]?.detail, 'Wer hat Zeit?');
 	// A post older than the loaded rows still has its words, but not its author.
 	assert.equal(feed([answer('later', 11)])[0]?.text, 'hat auf einen Beitrag geantwortet.');
-});
-
-test('the newest entry leads, and only the biggest expense of a week gets a picture', () => {
-	const expense = (id: string, day: number, text: string, amountCents: number) =>
-		item(id, day, { text, subject: text, change: 'paid', amountCents, currency: 'EUR' });
-	const entries = feed([
-		item('done', 21, { kind: 'chore', subject: 'Bad putzen', change: 'done' }),
-		expense('pizza', 20, 'Pizza', 4250),
-		expense('kino', 18, 'Kino', 3600),
-		expense('brot', 10, 'Brot', 900),
-		expense('pizza-again', 1, 'Pizza', 5000),
-	]);
-	assert.deepEqual(
-		entries.filter((entry) => entry.lead).map((entry) => entry.item.id),
-		['done'],
-	);
-	assert.deepEqual(
-		entries.filter((entry) => entry.picture !== undefined).map((entry) => entry.item.id),
-		['pizza'],
-	);
 });
 
 test('fixed costs in a row are collected with their own amounts and links', () => {

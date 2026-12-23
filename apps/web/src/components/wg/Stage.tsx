@@ -31,7 +31,7 @@ export function Stage({
 /** White sheet with round top corners; the rest of the page belongs inside it. */
 export function StageSheet({ children, className }: { children: ReactNode; className?: string }) {
 	return (
-		<div className={cn('stage-sheet flex min-w-0 flex-col gap-8 px-5 pt-6 pb-4', className)}>
+		<div className={cn('stage-sheet flex min-w-0 flex-col gap-6 px-5 pt-5 pb-4', className)}>
 			{children}
 		</div>
 	);

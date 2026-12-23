@@ -12,7 +12,7 @@ import { TodayRow } from './TodayRow';
 const ROWS_VISIBLE = 3;
 
 /** Money the member still owes; never hidden behind "show more". */
-export const isDebt = (item: TodayImportantItem): boolean => (item.amountCents ?? 0) < 0;
+const isDebt = (item: TodayImportantItem): boolean => (item.amountCents ?? 0) < 0;
 
 /** Rows below each other; what is done closes up, and the last one takes the gap above with it. */
 export function TodayRows({
@@ -41,11 +41,11 @@ export function TodayRows({
 	return (
 		<AnimatePresence initial={false}>
 			{items.length > 0 && (
-				<motion.div key="rows" {...fold} className="group/rows -mx-5 overflow-clip not-first:-mt-5">
+				<motion.div key="rows" {...fold} className="group/rows -mx-5 overflow-clip not-first:-mt-4">
 					<div
 						id={id}
 						tabIndex={-1}
-						className="px-5 outline-none group-[:not(:first-child)]/rows:pt-3"
+						className="px-5 outline-none group-[:not(:first-child)]/rows:pt-2"
 					>
 						<ul className="flex flex-col">
 							<AnimatePresence initial={false}>

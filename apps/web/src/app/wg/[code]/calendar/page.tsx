@@ -207,7 +207,7 @@ export default function CalendarPage() {
 
 			<div
 				key={view}
-				className="flex min-w-0 flex-col gap-6 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:zoom-in-95"
+				className="flex min-w-0 flex-col gap-5 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:zoom-in-95"
 			>
 				{view === 'month' && (
 					<CalendarMonth

@@ -251,17 +251,17 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				) : (
 					<div
 						className={cn(
-							'relative px-4 pt-3.5 pb-4 transition-colors duration-500',
+							'relative px-4 pt-2.5 pb-2 transition-colors duration-500',
 							highlighted && 'bg-lemon/50',
 						)}
 					>
 						{surface}
 						<div className="flex min-w-0 gap-2.5">
 							<div className="flex shrink-0 flex-col items-center gap-1.5">
-								<MemberAvatar name={author.name} size={42} />
+								<MemberAvatar name={author.name} size={38} />
 								{lastReply && <span className="mb-1.5 w-0.5 flex-1 rounded-full bg-border" />}
 							</div>
-							<div className="@container flex min-w-0 flex-1 flex-col gap-2">
+							<div className="@container flex min-w-0 flex-1 flex-col gap-1">
 								<div className="flex min-w-0 flex-wrap items-start gap-2">
 									<p className="flex min-w-0 flex-1 basis-20 flex-wrap items-baseline gap-x-2">
 										<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">

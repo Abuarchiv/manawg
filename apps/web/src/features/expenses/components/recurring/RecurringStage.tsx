@@ -35,7 +35,7 @@ export function RecurringStage({ monthly, next, loading, failed }: RecurringStag
 	const photo = thing && fitThing(thing, PHOTO_BOX);
 	const amounts = monthly.size === 0 ? [['EUR', { totalCents: 0 }] as const] : [...monthly];
 	return (
-		<Stage className="-mb-5 min-h-25">
+		<Stage className="-mb-5 min-h-21">
 			{thing && photo && (
 				// Another entry comes next: its photo pushes in from the side.
 				<span

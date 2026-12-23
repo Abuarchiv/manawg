@@ -48,16 +48,16 @@ function AgendaCard({
 				: dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' }).format(noon);
 	const thing = item.kind === 'chore' ? choreThing(item.title) : eventThing(item.title);
 	return (
-		<li className="w-38 shrink-0 snap-start">
+		<li className="w-34 shrink-0 snap-start">
 			<Link
 				href={item.href}
-				className="relative isolate flex h-38 flex-col overflow-hidden rounded-3xl bg-secondary p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="relative isolate flex h-29 flex-col overflow-hidden rounded-2xl bg-secondary p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				style={thing && { background: thingTone(thing) }}
 			>
 				{/* Spanish writes weekdays small; here the day stands alone. */}
 				<span
 					className={cn(
-						'text-meta font-semibold first-letter:uppercase',
+						'text-xs font-semibold first-letter:uppercase',
 						overdue && 'text-destructive-text',
 					)}
 				>
@@ -66,14 +66,14 @@ function AgendaCard({
 				<span className="mt-0.5 line-clamp-2 text-body leading-tight font-bold break-words hyphens-auto">
 					{item.title}
 				</span>
-				<span className="mt-auto max-w-[52%] line-clamp-2 text-meta leading-tight">
+				<span className="mt-auto max-w-[56%] line-clamp-1 text-xs leading-tight">
 					{text(item.detail)}
 				</span>
 				<span aria-hidden className="absolute right-0 -bottom-1 -z-1">
 					{thing ? (
-						<ThingPhoto thing={thing} box={68} className="-rotate-6 thing-shadow" />
+						<ThingPhoto thing={thing} box={50} className="-rotate-6 thing-shadow" />
 					) : (
-						<CalendarIcon className="mr-4 mb-5 size-9" />
+						<CalendarIcon className="mr-3 mb-3.5 size-6" />
 					)}
 				</span>
 			</Link>
@@ -115,12 +115,12 @@ export function WeekSection({
 
 			{events.loading && !events.loaded && cards.length === 0 && (
 				<div
-					className="-mx-5 flex gap-3 overflow-hidden px-5"
+					className="-mx-5 flex gap-2 overflow-hidden px-5"
 					aria-label={t('loading')}
 					role="status"
 				>
 					{['a', 'b', 'c'].map((id) => (
-						<Skeleton key={id} className="h-38 w-38 shrink-0 rounded-3xl" />
+						<Skeleton key={id} className="h-29 w-34 shrink-0 rounded-2xl" />
 					))}
 				</div>
 			)}
@@ -143,7 +143,7 @@ export function WeekSection({
 			{showsEventTimes && <TimeZoneNotice scope="dashboard" />}
 
 			{cards.length > 0 && (
-				<ul className="-mx-5 flex snap-x snap-proximity scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
+				<ul className="-mx-5 flex snap-x snap-proximity scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
 					{cards.map(({ item, overdue }) => (
 						<AgendaCard key={item.key} item={item} todayKey={todayKey} overdue={overdue} />
 					))}

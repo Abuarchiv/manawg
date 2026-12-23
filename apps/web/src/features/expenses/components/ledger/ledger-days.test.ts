@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Expense } from '@/features/expenses/expense-types';
-import { dayLabel, ledgerMonths, posterIds } from './ledger-days';
+import { dayLabel, ledgerMonths } from './ledger-days';
 
 const now = new Date(2026, 11, 22, 20, 0);
-const expense = (id: string, occurredAt: string, amountCents = 100): Expense => ({
+const expense = (id: string, occurredAt: string): Expense => ({
 	id,
 	paidByMemberId: 'a',
-	amountCents,
+	amountCents: 100,
 	currency: 'EUR',
 	description: id,
 	category: 'other',
@@ -43,22 +43,6 @@ test('expenses fall into their local month, newest first, an unreadable date com
 			['expenses.history.unknownDate', ['c']],
 		],
 	);
-});
-
-test('the largest of about six expenses becomes a picture, and new ones do not move the others', () => {
-	const pictures = (days: number) => {
-		const cents = (day: number) => (day === 3 || day === 9 ? 900 : day * 10);
-		const items = Array.from({ length: days }, (_, index) =>
-			expense(`${index + 1}`, at(12, index + 1, 9), cents(index + 1)),
-		);
-		return [...posterIds(ledgerMonths(items, { locale: 'de', now }))];
-	};
-	assert.deepEqual(pictures(3), []);
-	assert.deepEqual(pictures(4), ['3']);
-	// Three more are too few for a picture of their own.
-	assert.equal(pictures(9).length, 1);
-	assert.deepEqual(pictures(10), ['3', '9']);
-	assert.deepEqual(pictures(15), ['3', '9']);
 });
 
 test('a day is named by today and yesterday, then by its date, another year with its year', () => {

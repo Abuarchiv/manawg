@@ -15,7 +15,7 @@ import type { MoneyHeadline } from './money-headline';
 export const BALANCE_HEADING_ID = 'balance-heading';
 
 /** As low as the stage of the fixed costs: the tabs between the two pages stay where they are. */
-const LOW = '-mb-5 min-h-25';
+const LOW = '-mb-5 min-h-21';
 
 /** Before the first answer, and when it failed. */
 export function MoneyStageLoading({ label }: { label: string }) {
@@ -23,7 +23,7 @@ export function MoneyStageLoading({ label }: { label: string }) {
 		<Stage className={LOW}>
 			<output aria-label={label} aria-busy="true" className="flex flex-col gap-2 pt-1">
 				<Skeleton className="h-5 w-40 bg-foreground/10" />
-				<Skeleton className="h-14 w-56 bg-foreground/10" />
+				<Skeleton className="h-11 w-48 bg-foreground/10" />
 			</output>
 		</Stage>
 	);
@@ -87,13 +87,13 @@ export function MoneyStage({
 		<Stage className={LOW}>
 			<ThingPhoto
 				thing={headline ? 'coins' : 'piggy'}
-				box={176}
-				className={cn('stage-photo absolute -bottom-13', headline ? '-right-14' : '-right-8')}
+				box={148}
+				className={cn('stage-photo absolute -bottom-13', headline ? '-right-10' : '-right-5')}
 			/>
 			{headline ? (
 				<h2 id={BALANCE_HEADING_ID} tabIndex={-1} className="relative flex flex-col outline-none">
-					<span className="flex items-center gap-2.5 pr-[72px] text-lg font-semibold max-[350px]:pr-[min(2.5rem,12vw)]">
-						{only && <MemberAvatar name={only} size={28} />}
+					<span className="flex items-center gap-2.5 pr-[72px] text-body font-semibold max-[350px]:pr-[min(2.5rem,12vw)]">
+						{only && <MemberAvatar name={only} size={24} />}
 						<span className={cn('min-w-0 [overflow-wrap:anywhere]', only && 'hyphens-auto')}>
 							{names.length > 1 && complete
 								? t(headline.iOwe ? 'youOweTotal' : 'owedToYouTotal')
@@ -106,7 +106,7 @@ export function MoneyStage({
 					<RollingAmount
 						cents={headline.cents}
 						currency={headline.currency}
-						rem={4}
+						rem={3.25}
 						className="w-[calc(100%-64px)]"
 					/>
 				</h2>
@@ -115,7 +115,7 @@ export function MoneyStage({
 					<h2
 						id={BALANCE_HEADING_ID}
 						tabIndex={-1}
-						className="text-[min(2.25rem,9.2vw)] leading-none font-extrabold tracking-[-0.04em] outline-none"
+						className="text-[min(1.75rem,8vw)] leading-none font-extrabold tracking-[-0.04em] outline-none"
 					>
 						{t('settled')}
 					</h2>
@@ -135,7 +135,7 @@ export function TornSheet({ children }: { children: ReactNode }) {
 	return (
 		<div
 			className={cn(
-				'relative -mt-4 flex min-w-0 flex-col gap-5 bg-background px-5 pt-5 pb-4',
+				'relative -mt-4 flex min-w-0 flex-col gap-4 bg-background px-5 pt-4 pb-4',
 				TORN,
 			)}
 		>

@@ -197,7 +197,7 @@ export default function RemindersPage() {
 	const loadError = loadErrors.expenses ?? loadErrors.reminders;
 
 	return (
-		<div data-finance-content className="flex w-full min-w-0 flex-col gap-8 px-5 pt-1 pb-6">
+		<div data-finance-content className="flex w-full min-w-0 flex-col gap-6 px-5 pt-1 pb-6">
 			<h1 className="sr-only">{t('title')}</h1>
 			<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
 				{t('loading')}
@@ -287,7 +287,7 @@ export default function RemindersPage() {
 
 function RemindersSkeleton({ label }: { label: string }) {
 	return (
-		<output aria-busy="true" aria-label={label} className="flex flex-col gap-8">
+		<output aria-busy="true" aria-label={label} className="flex flex-col gap-6">
 			<Skeleton className="-mx-2 h-[25rem] rounded-[2rem]" />
 			<span className="flex flex-col gap-5">
 				{['r1', 'r2'].map((key) => (

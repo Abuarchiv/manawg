@@ -32,7 +32,7 @@ const TARGETS = [
 ] as const;
 
 const ROW =
-	'flex min-h-19 w-full items-center gap-4 px-5 py-2 text-left text-body font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/5';
+	'flex min-h-15 w-full items-center gap-4 px-5 py-1.5 text-left text-body font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/5';
 
 const takeFocus = (element: HTMLElement | null) => element?.focus({ preventScroll: true });
 

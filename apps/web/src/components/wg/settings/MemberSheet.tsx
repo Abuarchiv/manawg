@@ -209,11 +209,11 @@ export function MemberSheet({
 								)
 							}
 						/>
-						<div className="@container relative flex min-h-[min(12rem,30dvh)] shrink-0 flex-col justify-end gap-1 overflow-hidden px-5 pt-2 pb-6">
+						<div className="@container relative flex min-h-20 shrink-0 flex-col justify-end gap-1 overflow-hidden px-5 pb-4">
 							{/* The letter of the avatar, as large as the sheet lets it be. */}
 							<span
 								aria-hidden
-								className="motion-safe:animate-story-thing absolute right-5 bottom-0 text-[min(12rem,57cqw)] leading-none font-extrabold opacity-15 @max-[12rem]:hidden"
+								className="motion-safe:animate-story-thing absolute right-5 bottom-0 text-[min(8rem,40cqw)] leading-none font-extrabold opacity-15 @max-[12rem]:hidden"
 							>
 								{initials(person.name, 1)}
 							</span>
@@ -226,7 +226,7 @@ export function MemberSheet({
 							<p
 								aria-hidden
 								className="relative leading-tight font-extrabold tracking-[-0.05em] text-balance [overflow-wrap:anywhere]"
-								style={{ fontSize: `min(3.25rem, ${100 / (0.6 * (longestWord + 1.5))}cqw)` }}
+								style={{ fontSize: `min(2.25rem, ${100 / (0.6 * (longestWord + 1.5))}cqw)` }}
 							>
 								{person.name}
 							</p>

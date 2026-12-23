@@ -7,7 +7,7 @@
 }
 .cloth {
 	position: absolute;
-	inset: calc(100% - 5.75rem) -12% -6rem;
+	inset: calc(100% - 5rem) -12% -6rem;
 	rotate: -9deg;
 	background:
 		linear-gradient(90deg, rgb(236 84 64 / 0.5) 50%, transparent 50%) 0 0 / 2.5rem 100%,

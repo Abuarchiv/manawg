@@ -57,7 +57,7 @@ export function ReminderDebtRow({
 						id={id}
 						type="button"
 						onClick={onSelect}
-						className="flex min-h-19 min-w-0 flex-1 items-center gap-3.5 rounded-xl py-2 pr-2 pl-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+						className="flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 pr-2 pl-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 					>
 						<span aria-hidden className="relative shrink-0">
 							<span className="flex size-[56px] items-center justify-center">

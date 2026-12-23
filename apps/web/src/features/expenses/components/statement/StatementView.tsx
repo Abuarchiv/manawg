@@ -105,9 +105,9 @@ export function StatementView({
 						<SectionHead id="statement-payers">{t('payers')}</SectionHead>
 						<ul className="flex flex-col">
 							{members.map((member) => (
-								<li key={member.id} className="flex min-h-19 min-w-0 items-center gap-3.5 py-2">
-									<MemberAvatar name={member.name} size={48} />
-									<span className="flex min-w-0 flex-1 flex-col gap-1.5">
+								<li key={member.id} className="flex min-h-15 min-w-0 items-center gap-3 py-1.5">
+									<MemberAvatar name={member.name} size={40} />
+									<span className="flex min-w-0 flex-1 flex-col gap-1">
 										<span className="flex flex-wrap items-baseline justify-between gap-x-3">
 											<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
 												{member.id === viewerId ? t('you') : member.name}
@@ -116,7 +116,7 @@ export function StatementView({
 												{money(member.paidCents)}
 											</span>
 										</span>
-										<span aria-hidden className="h-4 overflow-hidden rounded-full bg-secondary">
+										<span aria-hidden className="h-2 overflow-hidden rounded-full bg-secondary">
 											<span
 												className="block h-full rounded-full"
 												style={{
@@ -162,7 +162,11 @@ export function StatementStage({
 }) {
 	return (
 		<Stage className="-mb-3 min-h-36 gap-3">
-			<ThingPhoto thing={thing} box={176} className="stage-photo absolute -right-14 -bottom-11" />
+			<ThingPhoto
+				thing={thing}
+				box={176}
+				className="stage-photo absolute -right-14 -bottom-11 max-[350px]:-right-22"
+			/>
 			{nav}
 			<div className="relative flex flex-col">{children}</div>
 		</Stage>

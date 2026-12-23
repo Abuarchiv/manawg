@@ -15,7 +15,7 @@ export default function Loading() {
 			<Stage ground="green" className="pt-3 pb-3">
 				<Skeleton aria-hidden className="h-42.5 w-full rounded-[1.25rem] bg-foreground/10" />
 			</Stage>
-			<StageSheet className="gap-6">
+			<StageSheet className="gap-5">
 				<ListSkeleton />
 			</StageSheet>
 		</output>

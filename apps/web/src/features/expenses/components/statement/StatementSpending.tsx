@@ -13,7 +13,7 @@ import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
 import { ExpenseLines } from './StatementExpenses';
 
-/** What the month went into: one broad bar per category; a tap shows its expenses below it. */
+/** What the month went into: one bar per category; a tap shows its expenses below it. */
 export function StatementSpending({
 	statement,
 	expenses,
@@ -34,7 +34,7 @@ export function StatementSpending({
 	const largest = Math.max(1, ...categories.map((entry) => entry.cents));
 
 	return (
-		<ul aria-label={t('categories')} className="@container flex flex-col gap-2">
+		<ul aria-label={t('categories')} className="@container flex flex-col">
 			{categories.map(({ category, cents }) => {
 				const open = category === picked;
 				return (
@@ -43,27 +43,30 @@ export function StatementSpending({
 							type="button"
 							aria-expanded={open}
 							onClick={() => setPicked(open ? null : category)}
-							className="relative flex min-h-18 min-w-0 items-center gap-3 overflow-hidden rounded-[1.375rem] py-2 pr-1 pl-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
+							className="flex min-h-15 min-w-0 items-center gap-3 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
 							<span
 								aria-hidden
-								className={cn(
-									'absolute inset-y-0 left-0 min-w-19 rounded-[1.375rem] duration-500 ease-out motion-safe:animate-in motion-safe:slide-in-from-left',
-									CATEGORY_GROUNDS[category],
-								)}
-								style={{ width: `${(cents / largest) * 100}%` }}
-							/>
-							<span
-								aria-hidden
-								className="relative flex size-14 shrink-0 items-center justify-center @max-[12rem]:hidden"
+								className="flex size-11 shrink-0 items-center justify-center @max-[12rem]:hidden"
 							>
-								<ThingPhoto thing={CATEGORY_THINGS[category]} box={58} className="thing-shadow" />
+								<ThingPhoto thing={CATEGORY_THINGS[category]} box={48} className="thing-shadow" />
 							</span>
-							<span className="relative flex min-w-0 flex-1 flex-col pr-3">
-								<span className="min-w-0 text-body leading-tight font-semibold hyphens-auto [overflow-wrap:break-word]">
-									{tCategories(category)}
-								</span>{' '}
-								<span className="text-lg font-bold whitespace-nowrap">{money(cents)}</span>
+							<span className="flex min-w-0 flex-1 flex-col gap-1">
+								<span className="flex flex-wrap items-baseline justify-between gap-x-3 text-body leading-tight font-semibold">
+									<span className="min-w-0 hyphens-auto [overflow-wrap:break-word]">
+										{tCategories(category)}
+									</span>{' '}
+									<span className="ml-auto whitespace-nowrap">{money(cents)}</span>
+								</span>
+								<span aria-hidden className="h-2 overflow-hidden rounded-full bg-secondary">
+									<span
+										className={cn(
+											'block h-full rounded-full dark:brightness-200 duration-500 ease-out motion-safe:animate-in motion-safe:slide-in-from-left',
+											CATEGORY_GROUNDS[category],
+										)}
+										style={{ width: `${(cents / largest) * 100}%` }}
+									/>
+								</span>
 							</span>
 						</button>
 						{open && (

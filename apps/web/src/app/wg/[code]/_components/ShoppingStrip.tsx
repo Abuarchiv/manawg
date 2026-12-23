@@ -23,14 +23,14 @@ export function ShoppingStrip({
 			<SectionHead id="shopping-heading" href={href} action={t('all', { count })}>
 				{t('heading')}
 			</SectionHead>
-			<ul className="-mx-5 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
+			<ul className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
 				{items.map((name) => (
-					<li key={name} className="w-24 shrink-0">
+					<li key={name} className="w-20 shrink-0">
 						<Link
 							href={href}
-							className="flex flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"
+							className="flex flex-col items-center gap-1.5 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"
 						>
-							<ThingTile thing={groceryThing(name)} size={96} />
+							<ThingTile thing={groceryThing(name)} size={64} />
 							<ItemName name={name} />
 						</Link>
 					</li>
@@ -44,12 +44,12 @@ export function ShoppingStrip({
 function ItemName({ name }: { name: string }) {
 	const [, item = name, amount] = name.match(/^(.+) \((.+)\)$/) ?? [];
 	// A word too long for the tile is set smaller before it is broken.
-	const long = item.split(/[\s-]+/).some((word) => word.length > 13);
+	const long = item.split(/[\s-]+/).some((word) => word.length > 11);
 	return (
 		<span
 			className={cn(
 				'text-center leading-tight break-words hyphens-auto',
-				long ? 'text-xs' : 'text-meta',
+				long ? 'text-[0.6875rem]' : 'text-xs',
 			)}
 		>
 			<span className="line-clamp-2 font-medium">{item}</span>{' '}

@@ -48,7 +48,6 @@ test.describe('start page since last visit', () => {
 			openShoppingCount: 0,
 			openShoppingTop: [],
 			dueChores: [],
-			// The newest entry of someone else opens the page, the others follow in the feed.
 			activity: [
 				paid('mina', 'Mina', 'Kinoabend', 10),
 				// Own and newer than Blumen: it must not make Blumen count as already seen.
@@ -89,11 +88,8 @@ test.describe('start page since last visit', () => {
 		await open(page, minutesAgo(60));
 		await expect(line(page)).toBeVisible();
 		await expect(feed(page)).toContainText(
-			/Eigener Einkauf.*Blumen.*Den Rest kennst du schon.*Altes Zeug/,
+			/Kinoabend.*Eigener Einkauf.*Blumen.*Den Rest kennst du schon.*Altes Zeug/,
 		);
-		await expect(feed(page).getByText('Kinoabend')).toHaveCount(0);
-		// It opens the page instead, so the feed does not tell it twice.
-		await expect(page.getByText('Kinoabend')).toBeVisible();
 	});
 
 	test('without a marker nothing is called known and the marker is written', async ({ page }) => {

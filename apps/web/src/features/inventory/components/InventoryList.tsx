@@ -87,7 +87,7 @@ export function InventoryList({
 
 	return (
 		<>
-			<div className="flex flex-col gap-7">
+			<div className="flex flex-col gap-6">
 				{(startedEmpty || items.length === 0) && (
 					<StarterShelf
 						items={items}

@@ -47,7 +47,7 @@ export function RecurringList({
 		/>
 	);
 	return (
-		<div ref={listRef} tabIndex={-1} className="flex min-w-0 flex-col gap-8 outline-none">
+		<div ref={listRef} tabIndex={-1} className="flex min-w-0 flex-col gap-6 outline-none">
 			{active.length + paused.length === 0 && (
 				<div className="flex flex-col items-center gap-1 pt-6 text-center">
 					<ThingPhoto thing="router" box={168} className="mb-4" />

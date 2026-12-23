@@ -47,29 +47,6 @@ export function dayLabel(date: Date, now: Date, locale: Locale, short = false): 
 	return { key: 'common.time.date', values: { date: capitalised(format.format(date), locale) } };
 }
 
-/** So many expenses share one large picture; a run of fewer than the minimum gets none. */
-const POSTER_RUN = 6;
-const POSTER_MIN = 4;
-
-/**
- * The expenses that are shown as a large picture: the largest of every six or so. Counted from the
- * start of the month, so a new expense does not move the pictures further down.
- */
-export function posterIds(months: readonly LedgerMonth[]): ReadonlySet<string> {
-	const ids = new Set<string>();
-	for (const month of months) {
-		const oldestFirst = month.expenses.toReversed();
-		for (let start = 0; oldestFirst.length - start >= POSTER_MIN; start += POSTER_RUN) {
-			const isLast = oldestFirst.length - start - POSTER_RUN < POSTER_MIN;
-			const [largest] = oldestFirst
-				.slice(start, isLast ? undefined : start + POSTER_RUN)
-				.toSorted((a, b) => b.amountCents - a.amountCents);
-			if (largest) ids.add(largest.id);
-		}
-	}
-	return ids;
-}
-
 /** The expenses month by month, newest first. */
 export function ledgerMonths(
 	expenses: readonly Expense[],

@@ -9,11 +9,10 @@ import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 import { StartStage } from './StartStage';
-import { isDebt, TodayRows } from './TodayRows';
+import { TodayRows } from './TodayRows';
 
 const HEADING_ID = 'today-heading';
-const NOW_ID = 'today-now';
-const LATER_ID = 'today-later';
+const ROWS_ID = 'today-rows';
 
 /** Due today or before; an unreadable date counts as due. */
 const isDue = (item: TodayImportantItem) =>
@@ -36,8 +35,6 @@ interface ForYouSectionProps {
 	stage?: ReactNode;
 	/** First thing on the white sheet: who did something. */
 	tray?: ReactNode;
-	/** The entry that opens the feed, below what is due now. */
-	lead?: ReactNode;
 	/** The rest of the page, inside the same white sheet. */
 	children: ReactNode;
 }
@@ -77,8 +74,8 @@ function useFocusAfterCompletion(
 }
 
 /**
- * The start page's top: what the member has to do. First chore on the stage, what else is due now
- * right below the faces, everything that can wait after the first post.
+ * The start page's top: what the member has to do. First chore on the stage, the
+ * rest right below the faces.
  */
 export function ForYouSection({
 	items,
@@ -90,7 +87,6 @@ export function ForYouSection({
 	completion,
 	stage,
 	tray,
-	lead,
 	children,
 }: ForYouSectionProps) {
 	const t = useTranslations('home.forYou');
@@ -102,7 +98,6 @@ export function ForYouSection({
 	const chore =
 		stage || completion.done || (doneToday && first && !isDue(first)) ? undefined : first;
 	const rest = items.filter((item) => item !== chore && item.kind !== 'shopping');
-	const now = rest.filter((item) => isDue(item) || isDebt(item));
 
 	return (
 		<>
@@ -115,7 +110,7 @@ export function ForYouSection({
 						chore={chore}
 						later={rest.filter((item) => item.kind === 'chore')}
 						onShowLater={() => {
-							const rows = document.getElementById(NOW_ID) ?? document.getElementById(LATER_ID);
+							const rows = document.getElementById(ROWS_ID);
 							rows?.scrollIntoView({
 								behavior: reducedMotion ? 'auto' : 'smooth',
 								block: 'center',
@@ -130,19 +125,13 @@ export function ForYouSection({
 						completion={completion}
 					/>
 				)}
-				<StageSheet className="gap-5 pb-0 empty:pb-4">
+				<StageSheet className="gap-4 pb-0 empty:pb-4">
 					{tray}
-					<TodayRows id={NOW_ID} items={now} completion={completion} />
-					{lead}
-					<TodayRows
-						id={LATER_ID}
-						items={rest.filter((item) => !now.includes(item))}
-						completion={completion}
-					/>
+					<TodayRows id={ROWS_ID} items={rest} completion={completion} />
 				</StageSheet>
 			</section>
-			{/* Without a lead and rows the sheet above is only its round edge. */}
-			<div className="relative flex min-w-0 flex-col gap-8 px-5 pt-8 pb-4 [section:has(>.stage-sheet:empty)+&]:-mt-4 [section:has(>.stage-sheet:empty)+&]:pt-0">
+			{/* Without faces and rows the sheet above is only its round edge. */}
+			<div className="relative flex min-w-0 flex-col gap-7 px-5 pt-6 pb-4 [section:has(>.stage-sheet:empty)+&]:-mt-4 [section:has(>.stage-sheet:empty)+&]:pt-0">
 				{children}
 			</div>
 		</>

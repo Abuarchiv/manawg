@@ -40,41 +40,41 @@ export function OpenReminders({
 					return (
 						<li
 							key={item.href}
-							className="@container flex w-[17.25rem] max-w-[85%] shrink-0 snap-start only:w-full only:max-w-full"
+							className="@container flex w-[15rem] max-w-[85%] shrink-0 snap-start only:w-full only:max-w-full"
 						>
 							<Link
 								href={`${baseHref}${item.href}`}
 								style={thing && !post ? { background: thingTone(thing) } : undefined}
 								className={cn(
-									'relative flex min-h-[108px] w-full flex-col gap-0.5 overflow-hidden rounded-3xl px-4 py-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
+									'relative flex min-h-[84px] w-full flex-col gap-0.5 overflow-hidden rounded-2xl px-3.5 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
 									post && 'bg-post-note text-on-post-note',
 									!post && !thing && 'bg-secondary',
-									thing && '@min-[13rem]:pr-[92px]',
+									thing && '@min-[13rem]:pr-[76px]',
 								)}
 							>
 								{/* With large text the words need the whole card. */}
 								{thing && (
 									<span
 										aria-hidden
-										className="absolute inset-y-0 -right-5 hidden items-center @min-[13rem]:flex"
+										className="absolute inset-y-0 -right-3 hidden items-center @min-[13rem]:flex"
 									>
 										<ThingPhoto
 											thing={thing}
-											box={118}
+											box={86}
 											className="thing-shadow rotate-6"
-											style={{ maxHeight: 104 }}
+											style={{ maxHeight: 76 }}
 										/>
 									</span>
 								)}
 								<span className="text-meta">{text(item.title)}</span>
-								<span className="line-clamp-3 text-body leading-tight font-bold text-pretty [overflow-wrap:anywhere] @max-[13rem]:hyphens-auto [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:3] [hyphenate-limit-chars:8_3_3]">
+								<span className="line-clamp-2 text-body leading-tight font-bold text-pretty [overflow-wrap:anywhere] @max-[13rem]:hyphens-auto [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:3] [hyphenate-limit-chars:8_3_3]">
 									{what}
 								</span>
 								{!post && (
-									<span className="mt-auto flex items-center gap-2 pt-1.5 text-meta">
+									<span className="mt-auto flex items-center gap-2 pt-1 text-meta">
 										{typeof assignee === 'string' ? (
 											<>
-												<MemberAvatar name={assignee} size={24} />
+												<MemberAvatar name={assignee} size={20} />
 												{assignee}
 											</>
 										) : (

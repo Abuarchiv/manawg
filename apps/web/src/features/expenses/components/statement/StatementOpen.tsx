@@ -65,7 +65,7 @@ export function StatementOpen({
 				</p>
 			</div>
 			{statement.settled ? (
-				<p className="flex min-h-19 items-center gap-3.5 text-body font-semibold">
+				<p className="flex min-h-15 items-center gap-3 text-body font-semibold">
 					<span
 						aria-hidden
 						className="flex size-13 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow"
@@ -88,7 +88,7 @@ export function StatementOpen({
 						{transfers.map((transfer) => (
 							<li
 								key={`${transfer.fromId}-${transfer.toId}-${transfer.currency}`}
-								className="flex min-h-19 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2"
+								className="flex min-h-15 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 							>
 								<span aria-hidden className="flex shrink-0">
 									<MemberAvatar name={transfer.fromName} size={48} />

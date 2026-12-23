@@ -14,10 +14,7 @@ import { PostText } from './PostText';
 /** Shrinks with the card, so a long word still fits on a narrow phone. */
 export function postTextSize(text: string, featured: boolean): string {
 	// One short sentence carries a post on its own, as on X or in a chat.
-	if (!featured)
-		return text.length <= 40
-			? 'text-xl leading-snug font-semibold @max-[14rem]:text-lg'
-			: 'text-base';
+	if (!featured) return text.length <= 40 ? 'text-lg leading-snug font-semibold' : 'text-base';
 	if (text.length <= 80)
 		return 'text-[length:clamp(1.125rem,8.6cqw,1.75rem)] leading-[1.18] font-bold tracking-[-0.032em]';
 	if (text.length <= 180)
@@ -48,18 +45,18 @@ export function AnnouncementBody({
 	const t = useTranslations('pinboard.card');
 	const thing = boardThing(announcement, bodyText);
 	return (
-		<div className="flow-root min-w-0 [&>*+*]:mt-2.5">
+		<div className="flow-root min-w-0 [&>*+*]:mt-2">
 			{thing && (
 				// With large text the words need the whole line.
 				<span
 					className={cn(
 						'pointer-events-none float-right ml-3 flex items-center justify-center @max-[14rem]:hidden',
-						featured ? 'size-28' : 'size-22',
+						featured ? 'size-24' : 'size-16',
 					)}
 				>
 					<ThingPhoto
 						thing={thing}
-						box={featured ? 112 : 88}
+						box={featured ? 96 : 66}
 						style={{ width: 'auto', height: 'auto' }}
 						className="thing-shadow max-h-full max-w-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.25,1.6,0.5,1)] motion-safe:group-active/post:-rotate-6"
 					/>

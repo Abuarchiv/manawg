@@ -96,7 +96,7 @@ export function EarlierPurchases({ purchases }: { purchases: FreshPurchases }) {
 			<Link
 				href={href}
 				onClick={onOpen}
-				className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl text-base outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl text-base outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 			>
 				<span className="flex w-[52px] shrink-0 items-center justify-center">
 					<PhotoStack items={items} count={2} />

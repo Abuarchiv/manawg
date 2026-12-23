@@ -1056,7 +1056,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		font-stretch: 104%;
 	}
 	h2 {
-		@apply text-xl font-bold;
+		@apply text-lg font-bold;
 	}
 	h3 {
 		@apply text-body font-semibold;

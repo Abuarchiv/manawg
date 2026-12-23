@@ -36,11 +36,11 @@ function StageRow({
 	children: ReactNode;
 }) {
 	return (
-		<Stage className="@container min-h-24 flex-row items-center gap-3">
+		<Stage className="@container min-h-18 flex-row items-center gap-3">
 			{/* Doubled text on the smallest phone needs the whole width for its words. */}
 			<span className="relative shrink-0 @max-[10rem]:hidden">
-				<ThingPhoto thing={thing} box={92} className="stage-photo -ml-6" />
-				{done && <StageBadge className="-right-1 -bottom-1 size-9" size="size-5.5" />}
+				<ThingPhoto thing={thing} box={76} className="stage-photo -ml-2" />
+				{done && <StageBadge className="-right-1 -bottom-1 size-8" size="size-5" />}
 			</span>
 			<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2.5">{children}</div>
 		</Stage>
@@ -49,7 +49,7 @@ function StageRow({
 
 const words = 'min-w-0 flex-[1_1_max-content]';
 const headline =
-	'pb-[0.08em] text-[clamp(1.5rem,7.2vw,1.75rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-balance break-words hyphens-auto';
+	'pb-[0.08em] text-[clamp(1.25rem,6vw,1.5rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-balance break-words hyphens-auto';
 
 function whenTurn(t: ReturnType<typeof useTranslations<'home.stage'>>, dueAt: string | undefined) {
 	const days = calendarDayDistance(dueAt ?? '', Date.now());
@@ -127,7 +127,7 @@ export function StartStage({
 					)}
 				</div>
 				{!hasPlan && !doneToday && (
-					<Link href={choresHref} className={buttonVariants({ className: 'h-12 text-base' })}>
+					<Link href={choresHref} className={buttonVariants({ className: 'h-11' })}>
 						{t('addChore')}
 					</Link>
 				)}
@@ -145,12 +145,12 @@ export function StartStage({
 					{whenTurn(t, chore.expectedNextDueAt)}
 				</p>
 				{/* A chore named in a whole sentence steps back a size instead of filling the stage. */}
-				<p className={cn(headline, 'line-clamp-3', title.length > 36 && 'text-xl leading-tight')}>
+				<p className={cn(headline, 'line-clamp-3', title.length > 36 && 'text-lg leading-tight')}>
 					{title}
 				</p>
 			</div>
 			<Button
-				className="h-12 gap-[8px] px-[16px] text-[min(1rem,7vw)]"
+				className="h-11 gap-[8px] px-[16px] text-[min(1rem,7vw)]"
 				aria-label={text(completeTriggerLabel(title, action))}
 				data-complete={chore.entityId}
 				// aria-disabled instead of disabled: otherwise the button loses focus while saving.
@@ -201,8 +201,8 @@ export function FailedStage({
 }) {
 	const t = useTranslations('home.page');
 	return (
-		<Stage className="min-h-24 flex-row flex-wrap items-center gap-3">
-			<ThingPhoto thing="router" box={92} className="stage-photo -ml-6" />
+		<Stage className="min-h-18 flex-row flex-wrap items-center gap-3">
+			<ThingPhoto thing="router" box={76} className="stage-photo -ml-2" />
 			{/* With enlarged text the words need the whole width and move below the photo. */}
 			<div role="alert" className="flex min-w-0 flex-[1_1_9rem] flex-col items-start gap-3">
 				<p className="text-[min(1.125rem,7.5vw)] leading-snug font-bold text-pretty break-words hyphens-auto">

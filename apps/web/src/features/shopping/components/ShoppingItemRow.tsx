@@ -148,7 +148,7 @@ export const ShoppingItemRow = memo(function ShoppingItemRow({
 							// moves below instead of breaking a word.
 							<button
 								type="button"
-								className="flex min-h-16 min-w-[calc(64px+10ch)] flex-1 items-center gap-3 rounded-2xl text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+								className="flex min-h-14 min-w-[calc(64px+10ch)] flex-1 items-center gap-3 rounded-2xl text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 							/>
 						}
 					>

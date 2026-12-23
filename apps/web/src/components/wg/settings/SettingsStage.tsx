@@ -22,7 +22,7 @@ export function SettingsStage() {
 	return (
 		<Stage>
 			<div
-				className={cn('@container relative flex min-h-36 flex-col items-start pt-5', styles.names)}
+				className={cn('@container relative flex min-h-28 flex-col items-start pt-1', styles.names)}
 			>
 				<KeyRing
 					name={(editing === 'member' && typed.trim()) || identity.name}

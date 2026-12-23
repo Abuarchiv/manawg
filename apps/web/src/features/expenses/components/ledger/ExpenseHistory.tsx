@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
 	DropdownMenu,
@@ -30,7 +30,7 @@ import { usePreload } from '@/shared/lib/use-preload';
 import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDialog';
 import { ExpenseRow } from './ExpenseRow';
 import { LedgerSearch } from './LedgerSearch';
-import { type LedgerMonth, posterIds } from './ledger-days';
+import type { LedgerMonth } from './ledger-days';
 import { hideBrokenPhoto } from './photo-place';
 
 const loadDetail = () => import('./ExpenseDetailSheet').then((module) => module.ExpenseDetailSheet);
@@ -51,7 +51,7 @@ interface ExpenseHistoryProps {
 	onCategoryChange: (category: ExpenseCategory | null) => void;
 	query: string;
 	onQueryChange: (query: string) => void;
-	/** The search has the page to itself: no sum, no open payments, no pictures. */
+	/** The search has the page to itself: no sum, no open payments. */
 	filtering: boolean;
 	onSearch: (open: boolean) => void;
 	months: LedgerMonth[];
@@ -141,10 +141,6 @@ export function ExpenseHistory({
 	const finalFocus = () =>
 		(deletedRef.current && document.getElementById(EXPENSE_HISTORY_HEADING_ID)) || true;
 
-	// One picture between the plain rows of a month; a filtered or linked list stays even.
-	const posters = useMemo(() => posterIds(months), [months]);
-	const showPosters = !filtering && !highlightedId;
-
 	const tools = (
 		<div className="-mr-1.5 ml-auto flex shrink-0 gap-0.5">
 			{expenses.length >= FILTER_MIN_EXPENSES && (
@@ -197,17 +193,13 @@ export function ExpenseHistory({
 
 	return (
 		<section
-			className="flex flex-col gap-3"
+			className="flex flex-col gap-1.5"
 			aria-label={t('regionAria')}
 			onErrorCapture={hideBrokenPhoto}
 		>
 			{!filtering && <SoloInviteRow />}
 			<div className={cn('flex min-h-11 flex-wrap items-center gap-2', filtering && 'sr-only')}>
-				<h2
-					id={EXPENSE_HISTORY_HEADING_ID}
-					tabIndex={-1}
-					className="min-w-min flex-1 text-[1.375rem] leading-tight font-bold tracking-tight outline-none"
-				>
+				<h2 id={EXPENSE_HISTORY_HEADING_ID} tabIndex={-1} className="min-w-min flex-1 outline-none">
 					{t('heading')}
 				</h2>
 				{!filtering && tools}
@@ -233,7 +225,9 @@ export function ExpenseHistory({
 				return (
 					<section key={month.key} aria-label={label} className="flex flex-col gap-1">
 						{/* The heading of the ledger stands over the first month. */}
-						{(index > 0 || filtering) && <h3 className="text-xl font-bold">{label}</h3>}
+						{(index > 0 || filtering) && (
+							<h3 className="pt-2 text-body font-semibold text-muted-foreground">{label}</h3>
+						)}
 						<ul
 							className={cn(
 								'-mx-5 flex flex-col',
@@ -254,7 +248,6 @@ export function ExpenseHistory({
 										(split) =>
 											split.debtorMemberId === currentMemberId && offsetShares.has(split.id),
 									)}
-									large={showPosters && posters.has(expense.id)}
 									onOpen={openDetail}
 									onEdit={onEdit}
 									onAskDelete={askDelete}

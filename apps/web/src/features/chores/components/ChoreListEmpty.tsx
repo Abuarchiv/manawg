@@ -51,9 +51,9 @@ export function ChoreListEmpty({
 										recurrenceType: template.recurrenceType,
 									})
 								}
-								className="flex min-h-19 w-full min-w-0 items-center gap-3.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+								className="flex min-h-15 w-full min-w-0 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 							>
-								<ThingTile thing={choreThing(title)} size={60} tinted />
+								<ThingTile thing={choreThing(title)} size={46} tinted />
 								<span className="flex min-w-0 flex-1 flex-col gap-1">
 									<span className="text-body font-semibold [overflow-wrap:break-word]">
 										{title}

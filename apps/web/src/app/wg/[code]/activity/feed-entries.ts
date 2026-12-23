@@ -9,7 +9,6 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import type { Thing } from '@/shared/things';
 import { type Area, areaOf, type Bundled, type Deed, deedOf, thingOf } from './feed-areas';
-import { placePictures } from './feed-scale';
 
 interface FeedPerson {
 	id: string;
@@ -48,8 +47,6 @@ export interface FeedEntry {
 	detail?: string;
 	/** What one person did to this entry in a row, newest first. */
 	steps?: FeedStep[];
-	/** The steps stand below a full-width picture of the entry. */
-	large?: boolean;
 	/** Bare name of what was done, bought or paid; the words of a post. */
 	name?: string | undefined;
 	deed?: Deed | undefined;
@@ -60,10 +57,6 @@ export interface FeedEntry {
 	since?: string;
 	/** Who answered a post, and how often. */
 	answers?: { count: number; people: FeedPerson[] };
-	/** The newest entry with something to show; it opens the page as a poster. */
-	lead?: boolean;
-	/** The one large picture of its day; the number tells neighbours apart. */
-	picture?: number;
 	/** The next entry is by the same person; a line leads there. */
 	joined?: boolean;
 }
@@ -87,7 +80,7 @@ export function isShared({ deed, bundle = [] }: FeedEntry): boolean {
 }
 
 const authorOf = (entry: FeedEntry | undefined) =>
-	entry && !entry.lead && !entry.large && !isShared(entry) ? entry.item.memberId : undefined;
+	entry && !isShared(entry) ? entry.item.memberId : undefined;
 
 /** An answer arrives as a change of its own that links to the post it belongs to. */
 function countAnswers(items: readonly ActivityItem[]) {
@@ -138,12 +131,12 @@ const SENTENCES: Partial<Record<Deed, MessageKey>> = {
 };
 
 /**
- * How many entries stand above what is still open: the newest one, and the one after it unless
- * steps already fill the screen. What happened within the same minute stays together.
+ * How many entries stand above what is still open: the newest two. What happened within the same
+ * minute stays together.
  */
 export function entriesAboveOpen(entries: readonly FeedEntry[]): number {
 	const minute = (time = '') => time.slice(0, 16);
-	let count = entries[0]?.large ? 1 : 2;
+	let count = 2;
 	for (; count < entries.length; count++) {
 		const above = entries[count - 1];
 		if (minute(above?.since ?? above?.item.timestamp) !== minute(entries[count]?.item.timestamp))
@@ -337,7 +330,6 @@ export function buildFeed(
 		}
 		return entries.length > 0 ? { date, entries } : [];
 	});
-	placePictures(days);
 	for (const { entries } of days)
 		entries.forEach((entry, index) => {
 			const author = entry.steps ? undefined : authorOf(entry);

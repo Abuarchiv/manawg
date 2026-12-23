@@ -55,7 +55,7 @@ function AbsenceRow({
 		<li
 			id={`absence-${absence.id}`}
 			className={cn(
-				'-mx-2 flex min-h-18 flex-wrap items-center justify-end gap-x-3 gap-y-1 rounded-2xl px-2 py-2 transition-colors duration-700',
+				'-mx-2 flex min-h-15 flex-wrap items-center justify-end gap-x-3 gap-y-1 rounded-2xl px-2 py-1.5 transition-colors duration-700',
 				absence.id === absences.flashId && 'bg-lemon',
 			)}
 		>
@@ -306,9 +306,9 @@ export function AwayRow({ absences }: { absences: Absences }) {
 				type="button"
 				aria-haspopup="dialog"
 				onClick={() => absences.setOpen(true)}
-				className="flex min-h-19 w-full min-w-0 flex-wrap items-center gap-3.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="flex min-h-15 w-full min-w-0 flex-wrap items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 			>
-				<MemberAvatar name={first.memberName} size={60} />
+				<MemberAvatar name={first.memberName} size={46} />
 				<span className="flex min-w-[min(8rem,100%)] flex-1 flex-col gap-1">
 					<span className="text-body font-semibold [overflow-wrap:anywhere]">
 						{first.memberName}

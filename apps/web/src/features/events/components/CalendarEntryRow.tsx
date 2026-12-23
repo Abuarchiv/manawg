@@ -42,7 +42,7 @@ export interface CalendarRowContext {
 }
 
 const ROW =
-	'flex min-h-18 w-full min-w-0 items-center gap-x-3.5 gap-y-1 rounded-xl py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
+	'flex min-h-15 w-full min-w-0 items-center gap-x-3 gap-y-1 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
 
 /** Start above end, seen from one day: a night that began yesterday only shows when it ends. */
 function TimeColumn({ entry, day }: { entry: CalendarEntry; day: Date }) {
@@ -132,7 +132,7 @@ export function CalendarEntryRow({
 	const content = (
 		<>
 			{day && <TimeColumn entry={entry} day={day} />}
-			<EntryPicture entry={entry} size={56} named />
+			<EntryPicture entry={entry} size={46} named />
 			<span className="@container flex min-w-0 flex-1 flex-col gap-0.5">
 				<span className="text-body font-semibold break-words @max-[10rem]:hyphens-auto">
 					{title}
@@ -193,7 +193,7 @@ export function CalendarRowsSkeleton({ label }: { label: string }) {
 	return (
 		<div role="status" aria-label={label} className="flex min-w-0 flex-col">
 			{[0, 1, 2, 3].map((index) => (
-				<div key={index} className="flex min-h-18 items-center gap-3.5 py-2">
+				<div key={index} className="flex min-h-15 items-center gap-3 py-1.5">
 					<span className={cn('h-13 w-12 shrink-0 rounded-lg', bone)} />
 					<span className={cn('size-14 shrink-0 rounded-lg', bone)} />
 					<span className="flex flex-1 flex-col gap-2">

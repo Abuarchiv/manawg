@@ -27,7 +27,7 @@ export function ProfileTab({
 	const [helpOpen, setHelpOpen] = useState(false);
 
 	return (
-		<div className="flex flex-col gap-8">
+		<div className="flex flex-col gap-6">
 			<FlatmatesSection onInvite={onInvite} onOpen={onOpenMember} />
 			<Group title={t('appearance')}>
 				<ThemeChoice />

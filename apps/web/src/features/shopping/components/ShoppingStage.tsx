@@ -12,7 +12,7 @@ import styles from './shopping.module.css';
 import type { ShoppingItem } from './shopping-types';
 
 /** With large text the picture moves below the words. */
-const PICTURE = '-mr-4 -mb-6 min-w-0 flex-1 self-end @max-[14rem]:basis-full';
+const PICTURE = '-mr-2 -mb-6 ml-auto min-w-0 max-w-48 flex-1 self-end @max-[14rem]:basis-full';
 
 /** The market table: orange ground with a checked cloth, the words on the left. */
 export function MarketStage({ children, picture }: { children: ReactNode; picture?: ReactNode }) {
@@ -22,7 +22,7 @@ export function MarketStage({ children, picture }: { children: ReactNode; pictur
 				<div className={styles.cloth} />
 			</div>
 			<div className="@container relative">
-				<div className="flex min-h-37 gap-x-4 @max-[14rem]:flex-wrap">
+				<div className="flex min-h-26 gap-x-4 @max-[14rem]:flex-wrap">
 					{children}
 					{picture}
 				</div>
@@ -34,8 +34,8 @@ export function MarketStage({ children, picture }: { children: ReactNode; pictur
 /** Words in place of the number. */
 function StageText({ title, children }: { title: string; children?: ReactNode }) {
 	return (
-		<div aria-live="polite" className="flex w-44 min-w-0 flex-col gap-1.5 self-center pb-5">
-			<p className="text-3xl font-extrabold text-balance">{title}</p>
+		<div aria-live="polite" className="flex w-44 min-w-0 flex-col gap-1.5 self-center pb-3">
+			<p className="text-2xl font-extrabold text-balance">{title}</p>
 			{children && <p className="text-body font-medium text-pretty">{children}</p>}
 		</div>
 	);
@@ -89,9 +89,9 @@ export function ShoppingStage({
 				<p
 					aria-live="polite"
 					aria-atomic="true"
-					className="flex max-w-[46%] min-w-0 flex-col self-center pb-5 @max-[14rem]:max-w-full"
+					className="flex max-w-[46%] min-w-0 flex-col self-center pb-3 @max-[14rem]:max-w-full"
 				>
-					<span className="-my-1 overflow-hidden py-1 text-[4.5rem] leading-[0.86] font-extrabold tracking-[-0.05em]">
+					<span className="-my-1 overflow-hidden py-1 text-[3.25rem] leading-[0.86] font-extrabold tracking-[-0.05em]">
 						<span
 							key={openCount}
 							{...{ [COUNT_ATTRIBUTE]: '' }}
@@ -104,7 +104,7 @@ export function ShoppingStage({
 							{t('count', { count: openCount })}
 						</span>
 					</span>{' '}
-					<span className="mt-1.5 text-lg leading-tight font-semibold [overflow-wrap:break-word]">
+					<span className="mt-1 text-body leading-tight font-semibold [overflow-wrap:break-word]">
 						{t('open', { count: openCount })}
 					</span>
 				</p>
@@ -118,7 +118,7 @@ export function ShoppingStage({
 					<StillLife
 						bag
 						seats={thingsOf(purchases).slice(0, 3)}
-						className={cn(PICTURE, 'max-w-44 ml-auto')}
+						className={cn(PICTURE, 'max-w-32')}
 					/>
 				}
 			>

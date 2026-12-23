@@ -33,7 +33,7 @@ export function EmptyLedger({
 			onErrorCapture={hideBrokenPhoto}
 		>
 			{draft}
-			<h2 id={HEADING_ID} className="text-xl font-bold">
+			<h2 id={HEADING_ID} className="text-lg font-bold">
 				{t('emptyPick')}
 			</h2>
 			<ul

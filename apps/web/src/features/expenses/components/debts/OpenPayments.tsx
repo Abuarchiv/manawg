@@ -42,13 +42,13 @@ export function OpenPayments({
 									onCommit: () => onSettle(debt),
 								}}
 							>
-								<div className="flex min-h-17 flex-wrap items-center gap-x-3 gap-y-2 px-5 py-2">
+								<div className="flex min-h-14.5 flex-wrap items-center gap-x-3 gap-y-1 px-5 py-1.5">
 									<MemberAvatar name={person} size={44} />
-									<span className="flex min-w-min flex-1 flex-col gap-0.5">
-										<span className="text-sm [overflow-wrap:anywhere]">
+									<span className="flex min-w-min flex-1 flex-col">
+										<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
 											{t(iOwe ? 'open.to' : 'open.from', { name: person })}
 										</span>
-										<span className="text-lg font-bold whitespace-nowrap">{amount}</span>
+										<span className="text-body font-semibold whitespace-nowrap">{amount}</span>
 									</span>
 									<Button
 										variant="secondary"

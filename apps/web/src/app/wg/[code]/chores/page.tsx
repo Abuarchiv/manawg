@@ -104,7 +104,7 @@ export default function ChoresPage() {
 					/>
 				</Stage>
 			)}
-			<StageSheet className="gap-6">
+			<StageSheet className="gap-5">
 				<div className="flex flex-col gap-3 empty:hidden">
 					{actionErrorVisible && (
 						<Alert

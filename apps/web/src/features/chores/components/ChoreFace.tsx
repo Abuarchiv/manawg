@@ -50,7 +50,7 @@ const WIDEST_EM = 7.9;
  * all of it where a large text size leaves no room for the photo.
  */
 const POSTER_TITLE =
-	'text-[length:min(2.375rem,var(--fit))] @max-[14rem]:text-[length:min(2.375rem,calc(var(--fit)*1.55))] pb-[0.1em] leading-[0.98] font-extrabold tracking-[-0.045em]';
+	'text-[length:min(1.75rem,var(--fit))] @max-[14rem]:text-[length:min(1.75rem,calc(var(--fit)*1.55))] pb-[0.1em] leading-[0.98] font-extrabold tracking-[-0.045em]';
 /** Font size at which the longest word of a title fills `share` percent of its container. */
 export const titleFit = (title: string, share: number) =>
 	`${(share / Math.min(WIDEST_EM, Math.max(1, ...title.split(/\s+/).map(wordWidth)))).toFixed(1)}cqw`;
@@ -83,7 +83,7 @@ function FaceText({
 				{person && (
 					<MemberAvatar
 						name={person}
-						size={large ? 28 : 22}
+						size={large ? 24 : 18}
 						// The ground of the poster can have the colour of the face.
 						className={large ? 'ring-2 ring-white/80 dark:ring-white/25' : ''}
 					/>
@@ -109,17 +109,17 @@ export function LineFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-19 min-w-[min(4.5rem+11ch,100%)] flex-1 items-center gap-3.5 rounded-xl text-left',
+					'flex min-h-15 min-w-[min(4.5rem+11ch,100%)] flex-1 items-center gap-3 rounded-xl text-left',
 					PRESS,
 				)}
 			>
 				<ThingTile
 					thing={choreThing(chore.title)}
-					size={60}
+					size={46}
 					tinted
 					className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
 				/>
-				<span className="flex min-w-0 flex-1 flex-col gap-1 py-2">
+				<span className="flex min-w-0 flex-1 flex-col gap-0.5 py-1.5">
 					<FaceText chore={chore} {...text} />
 				</span>
 			</button>
@@ -154,13 +154,10 @@ export function PosterFace({
 				type="button"
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
-				className={cn(
-					'flex min-h-52 w-full rounded-3xl p-[min(1.25rem,7cqw)] pb-20 text-left',
-					PRESS,
-				)}
+				className={cn('flex min-h-36 w-full rounded-3xl p-[min(1rem,7cqw)] pb-17 text-left', PRESS)}
 			>
 				{/* Ends where the photo begins: words on a white machine would be unreadable at night. */}
-				<span className="relative z-1 flex w-[55cqw] min-w-0 flex-col gap-2 @max-[14rem]:w-full">
+				<span className="relative z-1 flex w-[55cqw] min-w-0 flex-col gap-1.5 @max-[14rem]:w-full">
 					<FaceText chore={chore} large {...text} />
 				</span>
 				{/* Safe centring: a wide thing runs off the right edge instead of under the title. */}
@@ -170,7 +167,7 @@ export function PosterFace({
 				>
 					<ThingPhoto
 						thing={thing}
-						box={232}
+						box={168}
 						className={cn(
 							'thing-shadow rotate-3',
 							PUSH,
@@ -181,7 +178,7 @@ export function PosterFace({
 			</button>
 			<span
 				data-slot="item-actions"
-				className="absolute inset-x-[min(1.25rem,7cqw)] bottom-5 z-1 flex w-fit @max-[10rem]:**:[svg]:hidden"
+				className="absolute inset-x-[min(1rem,7cqw)] bottom-4 z-1 flex w-fit @max-[10rem]:**:[svg]:hidden"
 			>
 				{action}
 			</span>

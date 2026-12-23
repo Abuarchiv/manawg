@@ -27,12 +27,12 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 	if (item.people) {
 		const several = item.people.length > 1;
 		return (
-			<span className="relative flex size-[52px] shrink-0">
+			<span className="relative flex size-[44px] shrink-0">
 				{item.people.slice(0, 2).map((name, index) => (
 					<MemberAvatar
 						key={name}
 						name={name}
-						size={several ? 32 : 52}
+						size={several ? 28 : 44}
 						// Two people stand diagonally, so both initials stay readable.
 						className={
 							several
@@ -53,7 +53,7 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 		absence: 'suitcase',
 		announcement: postThing(title) ?? 'mailbox',
 	};
-	return <ThingTile thing={things[item.kind]} tinted={item.kind === 'chore'} />;
+	return <ThingTile thing={things[item.kind]} tinted={item.kind === 'chore'} size={44} />;
 }
 
 export function TodayRow({
@@ -84,7 +84,7 @@ export function TodayRow({
 			<div className="flex min-w-0 items-center gap-2 px-5 @max-[14rem]:flex-wrap @max-[14rem]:pb-3">
 				<Link
 					href={item.href}
-					className="flex min-h-17 min-w-0 flex-1 items-center gap-3.5 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98] @max-[14rem]:basis-full"
+					className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98] @max-[14rem]:basis-full"
 				>
 					<span aria-hidden className="flex shrink-0 @max-[14rem]:hidden">
 						<RowPicture item={item} title={title} />

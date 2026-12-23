@@ -49,17 +49,14 @@ const NOTE_SIZES: ReadonlyArray<readonly [upTo: number, rem: number, cqw: number
 export const longestWord = (text: string) =>
 	Math.max(...text.split(/[\s-]+/).map((word) => word.length), 4);
 
-/** Sized by the room of a story, or a step smaller for the feed, where a post is as tall as it needs. */
-export function noteSize(text: string, inFeed = false): CSSProperties {
+/** Sized by the room of a story. */
+export function noteSize(text: string): CSSProperties {
 	const [, rem, width, height] = NOTE_SIZES.find(([upTo]) => text.length <= upTo) ?? [
 		0, 1.375, 5.6, 4.4,
 	];
 	const wide = Math.min(width, Math.round(140 / longestWord(text)));
 	return {
-		fontSize: inFeed
-			? // Enlarged text stops growing as soon as the words fill the slip.
-				`max(min(1.125rem, 9cqw), min(${rem * 0.72}rem, ${wide * 0.9}cqw))`
-			: `max(1.125rem, min(${rem}rem, ${wide}cqw, ${height}cqh))`,
+		fontSize: `max(1.125rem, min(${rem}rem, ${wide}cqw, ${height}cqh))`,
 	};
 }
 

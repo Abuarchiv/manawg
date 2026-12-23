@@ -132,7 +132,7 @@ export function ShoppingList({
 	});
 
 	return (
-		<section aria-label={t('sectionLabel')} className="flex flex-col gap-8">
+		<section aria-label={t('sectionLabel')} className="flex flex-col gap-6">
 			{openItems.length > 0 && (
 				<div className="flex flex-col gap-2">
 					<ul className="-mx-5 flex flex-col">

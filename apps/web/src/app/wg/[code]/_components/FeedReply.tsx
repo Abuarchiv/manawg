@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChatIcon, CloseIcon } from '@/components/ui/icons';
+import { CloseIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
@@ -21,50 +21,50 @@ const CLOSE_AFTER_BLUR_MS = 180;
 const ANSWERS_VISIBLE = 3;
 
 const quiet =
-	'relative z-2 flex min-h-[44px] items-center gap-2 rounded-full px-[8px] text-left text-sm leading-tight font-semibold outline-none active:opacity-60 [@media(any-hover:hover)]:focus-visible:ring-3 [@media(any-hover:hover)]:focus-visible:ring-ring';
+	'relative z-2 -mx-[8px] flex min-h-[44px] items-center rounded-full px-[8px] text-left text-meta leading-tight font-semibold text-muted-foreground outline-none active:opacity-60 [@media(any-hover:hover)]:focus-visible:ring-3 [@media(any-hover:hover)]:focus-visible:ring-ring';
 
-/** Below every entry: the way to answer it and, for a post, the way to all answers. */
+/** Below every entry: when it was, the way to answer it and, for a post, to all answers. */
 export function ReplyRow({
 	story,
 	isMe,
 	replies,
-	className,
 }: {
 	story: Story;
 	isMe: boolean;
 	replies: Replies;
-	className?: string;
 }) {
 	const t = useTranslations('home.stories');
 	const tFeed = useTranslations('home.feed');
 	const post = postId(story);
 	const expanded = replies.openFor === storyKey(story);
 	const count = story.comments ?? 0;
-	// Nobody mentions themselves in the chat; on the own post an answer goes to the others.
-	if (isMe && !post) return null;
 	return (
-		<div className={cn('-my-2 flex flex-wrap items-center justify-between gap-x-3', className)}>
-			<button
-				type="button"
-				aria-expanded={expanded}
-				aria-label={
-					post
-						? t('replyPostLabel', { name: story.memberName, self: isMe ? 'yes' : 'no' })
-						: t('replyLabel', { name: story.memberName })
-				}
-				// The open field would close on blur and the tap would open it again.
-				onPointerDown={(event) => {
-					if (expanded) event.preventDefault();
-				}}
-				onClick={(event) => replies.toggle(story, event.currentTarget)}
-				className={cn(quiet, '-mx-[8px]')}
-			>
-				<ChatIcon className={cn('size-[20px] shrink-0', expanded && 'fill-current')} aria-hidden />
-				{t('reply')}
-			</button>
+		// Its lines stand close to the words although each target is 44 px high.
+		<div className="-mt-1.5 -mb-3 flex min-h-[44px] flex-wrap items-center gap-x-4">
+			<When timestamp={story.timestamp} />
+			{/* Nobody mentions themselves in the chat; on the own post an answer goes to the others. */}
+			{(!isMe || post) && (
+				<button
+					type="button"
+					aria-expanded={expanded}
+					aria-label={
+						post
+							? t('replyPostLabel', { name: story.memberName, self: isMe ? 'yes' : 'no' })
+							: t('replyLabel', { name: story.memberName })
+					}
+					// The open field would close on blur and the tap would open it again.
+					onPointerDown={(event) => {
+						if (expanded) event.preventDefault();
+					}}
+					onClick={(event) => replies.toggle(story, event.currentTarget)}
+					className={cn(quiet, expanded && 'text-foreground')}
+				>
+					{t('reply')}
+				</button>
+			)}
 			{/* All of them stand below already when there are not more. */}
 			{story.href && count > Math.min(replies.answers(story).length, ANSWERS_VISIBLE) && (
-				<Link href={story.href} className={cn(quiet, '-mx-[8px] text-muted-foreground')}>
+				<Link href={story.href} className={quiet}>
 					{tFeed('comments', { count })}
 				</Link>
 			)}
@@ -147,7 +147,11 @@ export function FeedAnswers({ story, replies }: { story: Story; replies: Replies
 	const [opened] = useState(() => new Date().toISOString());
 	return (
 		<>
-			<ul className="contents" aria-live="polite" aria-relevant="additions">
+			<ul
+				className="flex flex-col gap-2 not-empty:pt-2 not-empty:pb-1"
+				aria-live="polite"
+				aria-relevant="additions"
+			>
 				{replies
 					.answers(story)
 					.slice(-ANSWERS_VISIBLE)
@@ -166,9 +170,9 @@ export function FeedAnswers({ story, replies }: { story: Story; replies: Replies
 								}
 								className="flex min-w-0 flex-1 items-start gap-2.5 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring"
 							>
-								<MemberAvatar name={answer.memberName} size={32} className="mt-0.5" />
+								<MemberAvatar name={answer.memberName} size={26} className="mt-0.5" />
 								<span className="flex min-w-0 flex-1 flex-col leading-snug">
-									<span className="line-clamp-3 text-body break-words">
+									<span className="line-clamp-3 text-meta break-words">
 										<b className="font-bold">
 											{answer.memberName === identity.name ? t('you') : answer.memberName}
 										</b>{' '}

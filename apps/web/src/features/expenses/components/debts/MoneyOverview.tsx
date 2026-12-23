@@ -96,8 +96,7 @@ export function MoneyOverview({
 		actions = (
 			<>
 				<Button
-					size="lg"
-					className="flex-1 px-4"
+					className="flex-1"
 					aria-label={t('settle.buttonAria', {
 						debtor: only.fromName,
 						creditor: only.toName,
@@ -115,7 +114,7 @@ export function MoneyOverview({
 						currency={only.currency ?? 'EUR'}
 						currentMemberId={currentMemberId}
 						debtorName={only.fromName}
-						className="min-h-13 border-transparent bg-secondary px-4 text-base dark:bg-secondary"
+						className="border-transparent bg-secondary dark:bg-secondary"
 					/>
 				)}
 			</>
@@ -143,7 +142,7 @@ export function MoneyOverview({
 			<TornSheet>
 				{lead}
 				{!hidden && !stage && headline && (
-					<div className="flex flex-col gap-2 border-b border-dashed border-foreground/25 pb-4 dark:border-foreground/30">
+					<div className="flex flex-col gap-2">
 						{personal.length > 1 && (
 							<OpenPayments
 								debts={personal}

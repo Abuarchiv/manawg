@@ -150,17 +150,11 @@ export default {
 			chore: '{self, select, yes {hast erledigt} other {hat erledigt}}',
 			expense: '{self, select, yes {hast bezahlt} other {hat bezahlt}}',
 			shopping: '{self, select, yes {hast eingekauft} other {hat eingekauft}}',
-			trips: '{self, select, yes {habt eingekauft} other {haben eingekauft}}',
 			info: 'an die WG',
 			question: '{self, select, yes {fragst} other {fragt}}',
 			problem: '{self, select, yes {meldest ein Problem} other {meldet ein Problem}}',
 			request: '{self, select, yes {bittest um Hilfe} other {bittet um Hilfe}}',
 			decision: 'an die WG',
-		},
-		/** Follows the name of the person. */
-		line: {
-			chore: '{self, select, yes {hast} other {hat}} {thing} erledigt',
-			shopping: '{self, select, yes {hast} other {hat}} {thing} gekauft',
 		},
 		more: 'Mehr anzeigen',
 		comments: '{count, plural, one {# Antwort} other {# Antworten}}',

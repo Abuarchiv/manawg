@@ -47,7 +47,7 @@ export function RoutineRow({
 					EVENT_GROUND,
 				)}
 			>
-				<EventPicture title={first.title} size={56} />
+				<EventPicture title={first.title} size={46} />
 			</span>
 			<div className="@container flex min-w-0 flex-1 flex-col gap-0.5">
 				<p className="text-body font-semibold break-words @max-[10rem]:hyphens-auto">

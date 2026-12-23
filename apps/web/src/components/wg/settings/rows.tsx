@@ -44,7 +44,7 @@ export function Group({
 	);
 }
 
-const ROW = 'flex min-h-16 min-w-0 flex-wrap items-center gap-x-3.5 gap-y-1 py-2 text-left';
+const ROW = 'flex min-h-14 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-left';
 
 /** Ground and touch reaction of a row that is one big button; it reaches a little over the text edge. */
 const PRESSABLE =

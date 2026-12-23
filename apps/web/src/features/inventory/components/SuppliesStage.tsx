@@ -37,16 +37,16 @@ export function SuppliesStage({
 		<Stage ground="orange">
 			<div className="@container">
 				{/* With large text the thing moves below the words instead of standing on them. */}
-				<div className="flex min-h-37 gap-x-2 @max-[14rem]:min-h-0 @max-[14rem]:flex-wrap">
-					<div className="flex max-w-46 min-w-0 flex-col gap-1 self-center pb-5 @max-[14rem]:max-w-full @max-[14rem]:basis-full">
+				<div className="flex min-h-26 gap-x-2 @max-[14rem]:min-h-0 @max-[14rem]:flex-wrap">
+					<div className="flex max-w-46 min-w-0 flex-col gap-1 self-center pb-3 @max-[14rem]:max-w-full @max-[14rem]:basis-full">
 						{loading ? (
 							<div aria-hidden className="flex flex-col gap-2.5">
-								<Skeleton className="h-9 w-40 bg-foreground/10" />
+								<Skeleton className="h-7 w-36 bg-foreground/10" />
 								<Skeleton className="h-5 w-28 bg-foreground/10" />
 							</div>
 						) : failed ? null : (
 							<>
-								<p className="overflow-hidden text-[length:min(2.5rem,11.2vw)] leading-none font-extrabold tracking-[-0.045em] @max-[14rem]:text-[length:min(2.5rem,18vw)]">
+								<p className="overflow-hidden text-[length:min(2rem,9vw)] leading-none font-extrabold tracking-[-0.045em] @max-[14rem]:text-[length:min(2rem,18vw)]">
 									<span
 										key={title}
 										className={cn(
@@ -75,16 +75,16 @@ function BigThing({ thing }: { thing: Thing }) {
 	return (
 		<div
 			aria-hidden
-			className="relative min-h-32 min-w-20 flex-1 @max-[14rem]:min-h-[136px] origin-bottom-right max-[350px]:scale-[0.78]"
+			className="relative min-h-24 min-w-20 flex-1 @max-[14rem]:min-h-[136px] origin-bottom-right max-[350px]:scale-[0.78]"
 		>
 			<ThingPhoto
 				thing={thing}
-				box={tall ? 220 : 236}
+				box={tall ? 176 : 188}
 				className="stage-photo absolute"
 				style={
 					tall
 						? { top: -14, right: 0, rotate: '9deg' }
-						: { bottom: -34, right: -52, rotate: '-7deg' }
+						: { bottom: -34, right: -40, rotate: '-7deg' }
 				}
 			/>
 		</div>

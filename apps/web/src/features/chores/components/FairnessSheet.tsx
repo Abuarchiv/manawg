@@ -57,7 +57,7 @@ export function MonthFaces({
 			<div aria-hidden className="-mx-3 flex flex-wrap gap-y-3 text-center">
 				{people.map((member) => (
 					<span key={member.id} className="flex min-w-17 flex-1 flex-col items-center px-1">
-						<MemberAvatar name={member.name} size={60} />
+						<MemberAvatar name={member.name} size={46} />
 						<span className="mt-1.5 text-2xl font-extrabold">{member.count}</span>
 						<span className="w-full truncate text-meta text-muted-foreground">{member.label}</span>
 					</span>
@@ -109,7 +109,7 @@ export function FairnessSheet({
 						{members.map((member) => {
 							const row = fairness.rows.find((entry) => entry.id === member.id);
 							return (
-								<li key={member.id} className="flex min-h-17 min-w-0 items-center gap-3.5">
+								<li key={member.id} className="flex min-h-14.5 min-w-0 items-center gap-3">
 									<MemberAvatar name={member.name} size={48} />
 									<span className="flex min-w-0 flex-1 flex-col gap-1.5">
 										<span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">

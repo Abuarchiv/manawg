@@ -143,7 +143,7 @@ export function QuickRestockSheet({
 										}
 									>
 										{/* The button moves below the text at large font sizes instead of squeezing the name. */}
-										<div className="flex min-h-18 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-[min(1.25rem,6vw)] py-2">
+										<div className="flex min-h-15 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-[min(1.25rem,6vw)] py-1.5">
 											<span
 												id={`quick-photo-${item.id}`}
 												aria-hidden

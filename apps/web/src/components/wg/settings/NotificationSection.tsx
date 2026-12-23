@@ -118,7 +118,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		return (
 			<Row
 				key={key}
-				className="min-h-17"
+				className="min-h-14.5"
 				lead={<RowPhoto thing={thing} on={on} />}
 				label={t(`prefs.${name}`)}
 				detail={
@@ -161,12 +161,12 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 	}
 
 	return (
-		<div id="notification-settings" className="flex min-w-0 flex-col gap-8">
+		<div id="notification-settings" className="flex min-w-0 flex-col gap-6">
 			{loadingStatus && !status && (
 				<div role="status" aria-label={t('loading')} className="grid gap-3">
 					<Skeleton className="h-28 rounded-4xl" />
 					{[0, 1, 2, 3].map((row) => (
-						<div key={row} className="flex min-h-16 items-center gap-3.5">
+						<div key={row} className="flex min-h-14 items-center gap-3">
 							<Skeleton className="size-13 rounded-2xl" />
 							<Skeleton className="h-4 w-32" />
 							<Skeleton className="ml-auto h-8 w-16 rounded-full" />

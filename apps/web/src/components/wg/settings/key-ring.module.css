@@ -6,7 +6,7 @@
 }
 .ring {
 	position: absolute;
-	top: 0.75rem;
+	top: -0.75rem;
 	/* Up to the edge of the page, past the padding of the stage. */
 	right: -1.25rem;
 	width: 150px;
@@ -18,6 +18,12 @@
 	pointer-events: none;
 	/* In front of the text field. */
 	z-index: 1;
+}
+/* Here the title of the page reaches as far as the keys. */
+@media (max-width: 24.75rem) {
+	.ring {
+		top: 0.375rem;
+	}
 }
 @media (max-width: 22.5rem) {
 	.names > * {

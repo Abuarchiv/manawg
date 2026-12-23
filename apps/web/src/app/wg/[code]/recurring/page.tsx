@@ -242,7 +242,7 @@ function RecurringSkeleton() {
 		<output aria-label={t('page.skeletonLabel')} className="flex flex-col gap-2">
 			<Skeleton className="h-6 w-44" />
 			{['s1', 's2', 's3', 's4'].map((key) => (
-				<span key={key} className="flex min-h-19 items-center gap-3.5">
+				<span key={key} className="flex min-h-15 items-center gap-3">
 					<Skeleton className="h-[57px] w-[53px] rounded-lg" />
 					<span className="flex flex-1 flex-col gap-1.5">
 						<Skeleton className="h-4 w-1/2" />

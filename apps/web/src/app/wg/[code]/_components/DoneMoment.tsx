@@ -98,7 +98,7 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 	}, []);
 	return (
 		<>
-			<Stage className="@container min-h-24 justify-center">
+			<Stage className="@container min-h-18 justify-center">
 				{/* On a narrow phone the way back stands below the sentence instead of squeezing it. */}
 				<div className="flex items-center gap-3 @max-[19rem]:flex-wrap">
 					<span

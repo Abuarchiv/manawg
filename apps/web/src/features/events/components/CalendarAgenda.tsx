@@ -208,7 +208,7 @@ export function CalendarAgenda({
 			{later.length > 0 && <ul className="flex min-w-0 flex-col">{later}</ul>}
 			{routines.length > 0 && (
 				<>
-					<h3 className="pt-5 text-xl font-bold">{t('agenda.routines')}</h3>
+					<h3 className="pt-5 text-lg font-bold">{t('agenda.routines')}</h3>
 					<ul className="flex min-w-0 flex-col">
 						{routines.map((dates) => (
 							<li key={dates[0]?.eventId}>

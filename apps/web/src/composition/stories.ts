@@ -65,23 +65,6 @@ export function tellActivity(activity: readonly FeedActivityItem[]): Story[] {
 	return told;
 }
 
-/** Neighbouring shopping trips of one day become one picture; everything else stays alone. */
-export function groupTrips(told: readonly Story[]): Story[][] {
-	const groups: Story[][] = [];
-	const dayOf = (story: Story) => berlinDayKey(new Date(story.timestamp));
-	for (const story of told) {
-		const last = groups.at(-1);
-		if (
-			story.kind === 'shopping' &&
-			last?.[0]?.kind === 'shopping' &&
-			dayOf(last[0]) === dayOf(story)
-		)
-			last.push(story);
-		else groups.push([story]);
-	}
-	return groups;
-}
-
 /** The last days of every member who did something, the reader first. */
 export function buildStories(
 	activity: readonly FeedActivityItem[],

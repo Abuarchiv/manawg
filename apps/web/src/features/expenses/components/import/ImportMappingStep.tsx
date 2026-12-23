@@ -52,7 +52,7 @@ function MappingRow({
 					: null;
 	const Placeholder = skipped ? CloseIcon : PersonIcon;
 	return (
-		<li className="relative -mx-3 flex min-h-19 min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-3 py-2 has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
+		<li className="relative -mx-3 flex min-h-15 min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-3 py-1.5 has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
 			{member ? (
 				<MemberAvatar name={member.name} size={48} />
 			) : (

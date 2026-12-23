@@ -20,7 +20,7 @@ function largeName(text: string, field: boolean): string {
 		? text.length
 		: Math.max(...text.split(/[\s-]+/).map((word) => word.length));
 	const width = field ? '100cqw - 80px' : '100cqw - var(--keys)';
-	const max = !field && text.length > 22 ? '1.875rem' : '2.75rem';
+	const max = !field && text.length > 22 ? '1.875rem' : '2.25rem';
 	return `clamp(min(1.375rem, 10cqw), (${width}) / ${(letters + 1.5) * 0.6}, ${max})`;
 }
 

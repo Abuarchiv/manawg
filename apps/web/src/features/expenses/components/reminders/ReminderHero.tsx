@@ -15,11 +15,12 @@ export const REMINDER_HERO_ID = 'reminder-debt';
 const NAMED = 2;
 /** The largest thing in front, two smaller ones behind it as far as there is room. */
 const PILE = [
-	{ box: 196, className: '-top-7 -right-8' },
-	{ box: 120, className: 'top-5 right-[8rem] -z-10 -rotate-6 @max-[17rem]:hidden' },
+	{ box: 124, className: '-top-5 -right-4' },
+	{ box: 78, className: 'top-2 right-[5.5rem] -z-10 -rotate-6 @max-[17rem]:hidden' },
 	{
-		box: 108,
-		className: '-top-7 right-[6.5rem] -z-20 rotate-6 @max-[17rem]:right-[5rem] @max-[13rem]:hidden',
+		box: 70,
+		className:
+			'-top-5 right-[4.5rem] -z-20 rotate-6 @max-[17rem]:right-[3.5rem] @max-[13rem]:hidden',
 	},
 ];
 
@@ -62,12 +63,12 @@ export function ReminderHero({
 		<section
 			aria-labelledby={REMINDER_HERO_ID}
 			className={cn(
-				'@container relative isolate flex min-w-0 flex-col overflow-hidden rounded-[2rem] p-5 pb-4 duration-300 animate-in fade-in-0 slide-in-from-bottom-4',
+				'@container relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl p-4 duration-300 animate-in fade-in-0 slide-in-from-bottom-4',
 				CATEGORY_GROUNDS[items[0]?.category ?? 'other'],
 			)}
 		>
-			<div aria-hidden className="relative isolate flex min-h-[148px]">
-				<DebtFaces face={face} badge={badge} size={68} reminded={reminded} />
+			<div aria-hidden className="relative isolate flex min-h-[72px]">
+				<DebtFaces face={face} badge={badge} size={52} reminded={reminded} />
 				{things.map((thing, index) => (
 					<span
 						key={thing}
@@ -84,19 +85,19 @@ export function ReminderHero({
 			<h2
 				id={REMINDER_HERO_ID}
 				tabIndex={-1}
-				className="max-w-full text-lg leading-snug font-semibold outline-none [overflow-wrap:anywhere]"
+				className="max-w-full text-body leading-snug font-semibold outline-none [overflow-wrap:anywhere]"
 			>
 				{line}
 			</h2>
-			<RollingAmount cents={amountCents} currency={currency} rem={4} />
-			<p className="text-body font-medium text-pretty [overflow-wrap:anywhere]">
+			<RollingAmount cents={amountCents} currency={currency} rem={2.75} />
+			<p className="text-meta font-medium text-pretty [overflow-wrap:anywhere]">
 				{kind === 'netted' ? t('netted') : t(kind, { names })}
 			</p>
-			{caption && <p className="pt-5 pb-2 text-meta font-semibold">{caption}</p>}
+			{caption && <p className="pt-3 pb-1.5 text-meta font-semibold">{caption}</p>}
 			{text && (
 				<p
 					className={cn(
-						'min-w-0 self-start rounded-[1.375rem] rounded-bl-md bg-card px-4 py-3 text-body leading-snug text-balance text-card-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] [overflow-wrap:anywhere]',
+						'min-w-0 self-start rounded-[1.375rem] rounded-bl-md bg-card px-3.5 py-2.5 text-body leading-snug text-balance text-card-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] [overflow-wrap:anywhere]',
 						reminded && 'motion-safe:-translate-y-0.5 motion-safe:scale-[1.01]',
 					)}
 				>

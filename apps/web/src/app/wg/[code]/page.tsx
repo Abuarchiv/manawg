@@ -8,9 +8,7 @@ import { StageSheet } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { tellActivity } from '@/composition/stories';
 import { calendarDayDistance } from '@/features/chores/chore-status';
-import { FeedPost } from './_components/FeedPost';
 import { ForYouSection } from './_components/ForYouSection';
-import { pickLead } from './_components/pick-lead';
 import { ShoppingStrip } from './_components/ShoppingStrip';
 import { StartSkeleton } from './_components/StartSkeleton';
 import { FailedStage } from './_components/StartStage';
@@ -54,7 +52,6 @@ export default function WgHomePage() {
 	});
 
 	const told = useMemo(() => tellActivity(data?.activity ?? []), [data?.activity]);
-	const lead = pickLead(told, identity.memberId, Date.now());
 	const replies = useReplies(told, home.load);
 	const doneToday = told.find(
 		(story) =>
@@ -113,7 +110,6 @@ export default function WgHomePage() {
 						invites={stillAlone || view.isNewWg}
 					/>
 				}
-				lead={lead && <FeedPost stories={[lead]} replies={replies} lead />}
 				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
 			>
 				{/* Offline with data on screen: the offline bar already says so. */}
@@ -140,12 +136,7 @@ export default function WgHomePage() {
 							count={data.openShoppingCount}
 							items={data.openShoppingTop}
 						/>
-						<WgFeed
-							wgBaseHref={wgBaseHref}
-							told={told.filter((story) => story !== lead)}
-							lastSeen={lastSeen}
-							replies={replies}
-						/>
+						<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
 					</>
 				)}
 				<PushPrimingPrompt code={wg.shareCode} memberId={identity.memberId} />

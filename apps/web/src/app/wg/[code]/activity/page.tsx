@@ -55,7 +55,7 @@ function DayHead({ date }: { date: string }) {
 		berlinDay(locale, `${date}T12:00:00.000Z`, options);
 	return (
 		<h2 className="flex flex-wrap items-baseline justify-between gap-x-3">
-			<span className="inline-block text-[1.625rem] leading-8 font-bold tracking-[-0.04em] first-letter:uppercase">
+			<span className="inline-block first-letter:uppercase">
 				{relation ? t(relation) : format({ weekday: 'long' })}
 			</span>{' '}
 			<span className="inline-block text-meta font-normal tracking-normal text-muted-foreground first-letter:uppercase">
@@ -255,15 +255,14 @@ export default function ActivityPage() {
 						<Skeleton className="h-12 w-26 rounded-full" />
 					</div>
 					<Skeleton className="mt-4 h-7 w-28" />
-					<Skeleton className="h-[169px] rounded-3xl" />
 					{[0, 1, 2, 3, 4].map((row) => (
 						<div key={row} className="flex items-center gap-3 py-2">
-							<Skeleton className="size-11 shrink-0 rounded-full" />
+							<Skeleton className="size-9 shrink-0 rounded-full" />
 							<div className="grid flex-1 gap-2">
 								<Skeleton className="h-4 w-4/5" />
 								<Skeleton className="h-3 w-2/5" />
 							</div>
-							<Skeleton className="size-[72px] shrink-0 rounded-2xl" />
+							<Skeleton className="size-14 shrink-0 rounded-2xl" />
 						</div>
 					))}
 				</div>

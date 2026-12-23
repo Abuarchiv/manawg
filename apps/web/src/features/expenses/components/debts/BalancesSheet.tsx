@@ -59,9 +59,9 @@ export function BalancesSheet({
 							return (
 								<li
 									key={`${member.currency}-${member.memberId}`}
-									className="flex min-h-17 flex-wrap items-center gap-x-3.5 gap-y-1 py-2"
+									className="flex min-h-14.5 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 								>
-									<MemberAvatar name={member.memberName} size={52} />
+									<MemberAvatar name={member.memberName} size={44} />
 									<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col gap-1.5">
 										<span className="flex flex-wrap items-baseline justify-between gap-x-3">
 											<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
@@ -91,7 +91,7 @@ export function BalancesSheet({
 					</ul>
 					{others.length > 0 && (
 						<section aria-labelledby="other-payments-heading" className="flex flex-col gap-1">
-							<h3 id="other-payments-heading" className="text-xl font-bold">
+							<h3 id="other-payments-heading" className="text-lg font-bold">
 								{t('balances.others')}
 							</h3>
 							<ul className="flex flex-col">
