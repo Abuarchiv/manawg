@@ -33,14 +33,13 @@ const test = base.extend({
 test.describe('image upload lifetime', () => {
 	skipUnlessFixtures();
 
-	test('closing the receipt uploader stops its pending SIGN without blocking a new upload', async ({
+	test('closing the form stops its pending SIGN without blocking a new upload', async ({
 		page,
 	}) => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		const image = Buffer.from(
 			await page.evaluate(() => {
 				const canvas = document.createElement('canvas');
@@ -92,13 +91,13 @@ test.describe('image upload lifetime', () => {
 				buffer: image,
 			});
 			await signing;
-			await dialog.getByRole('button', { name: /^Beleg/ }).click();
-			await expect(dialog.getByText('Lädt hoch…')).toHaveCount(0);
+			await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
+			await expect(dialog).toHaveCount(0);
 			release();
 			await completed;
 			await page.waitForLoadState('networkidle');
 			expect(puts).toBe(0);
-			await dialog.getByRole('button', { name: /^Beleg/ }).click();
+			await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 			await dialog.getByLabel('Bild auswählen', { exact: true }).setInputFiles({
 				name: 'fresh.png',
 				mimeType: 'image/png',
@@ -120,7 +119,6 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		const image = Buffer.from(
 			await page.evaluate(() => {
@@ -220,7 +218,6 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		await page.route('**/api/upload/sign', (route) =>
 			route.fulfill({
@@ -247,7 +244,6 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		await page.route('**/api/upload/sign', (route) =>
 			route.fulfill({
@@ -274,7 +270,6 @@ test.describe('image upload lifetime', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen', exact: true }).click();
 		const dialog = page.getByRole('dialog');
-		await dialog.getByRole('button', { name: /^Beleg/ }).click();
 		await page.waitForLoadState('networkidle');
 		try {
 			await context.setOffline(true);

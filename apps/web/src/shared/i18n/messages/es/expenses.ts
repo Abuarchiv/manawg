@@ -10,9 +10,7 @@ export default {
 		formLoading: 'Cargando formulario de gasto…',
 		reload: 'Volver a cargar',
 		add: 'Añadir gasto',
-		errorTitle: 'No se han podido cargar los gastos ahora mismo',
-		errorBody:
-			'Algo ha salido mal en el resumen de gastos. Inténtalo de nuevo o vuelve al inicio del piso.',
+		errorTitle: 'Los gastos no cargan ahora mismo',
 		notLoaded: 'Gastos no cargados',
 		loadRecurringLead: 'No se han podido cargar los gastos fijos',
 	},

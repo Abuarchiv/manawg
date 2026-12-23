@@ -55,7 +55,7 @@ export default {
 		},
 		you: 'Du',
 		interval: '{months, plural, =1 {monatlich} =12 {jährlich} other {alle # Monate}}',
-		ownShare: 'Dein Teil {amount}',
+		ownShare: 'Dein Anteil {amount}',
 		withoutYou: 'Ohne dich',
 		movedOutPaused:
 			'Pausiert, weil ein beteiligtes Mitglied ausgezogen ist. Passe die Anteile an und setze die Fixkosten dann fort.',

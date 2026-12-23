@@ -240,7 +240,7 @@ test.describe('English app shell', () => {
 			route.fulfill({ json: { items: 'broken', reminders: 'broken' } }),
 		);
 		await navigateToFeature(page, `${WG_HREF}/activity`);
-		const heading = page.getByRole('heading', { name: 'Activity could not be loaded right now' });
+		const heading = page.getByRole('heading', { name: 'Activity is not loading right now' });
 		await expect(heading).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Report a problem by email' })).toBeVisible();

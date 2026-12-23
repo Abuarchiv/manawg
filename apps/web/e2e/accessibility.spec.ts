@@ -426,11 +426,9 @@ test.describe('label in name audit', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/recurring`);
 		await page.getByRole('button', { name: /Details öffnen: Musik-Abo/ }).click();
 
-		// WCAG 2.5.3 — "Pausieren"/"Fortsetzen" must lead the accessible name,
-		// disambiguated by the subscription's description.
-		await expect(
-			page.getByRole('button', { name: 'Pausieren: Musik-Abo', exact: true }),
-		).toBeVisible();
+		// The menu says which subscription it belongs to, its entries say what they do.
+		await page.getByRole('button', { name: 'Weitere Aktionen: Musik-Abo' }).click();
+		await expect(page.getByRole('menuitem', { name: 'Pausieren' })).toBeVisible();
 	});
 
 	test('expense settle button names the visible action first, then the debtor', async ({

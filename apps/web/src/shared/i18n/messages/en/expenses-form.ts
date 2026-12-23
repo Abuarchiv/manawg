@@ -90,9 +90,6 @@ export default {
 		uploading: 'The receipt is still loading.',
 	},
 	intervals: {
-		optionMonths: '{count, plural, one {# month} other {# months}}',
-		optionQuarter: '3 months',
-		optionYear: '12 months',
 		monthly: 'monthly',
 		quarterly: 'quarterly',
 		halfYearly: 'every six months',
@@ -121,7 +118,7 @@ export default {
 		updated: 'Expense updated.',
 		savedLent:
 			'{count, plural, one {Saved. You covered {amount} for {name}.} other {Saved. You covered {amount} for {count} people.}}',
-		savedOwe: 'Saved. Your part: {amount}.',
+		savedOwe: 'Saved. Your share: {amount}.',
 		savedOwn: 'Saved. Just for you, nothing to split.',
 		noMoneyMoved: 'Payments happen outside the app.',
 		repeatSaved: 'It is now under Fixed costs too.',

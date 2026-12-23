@@ -321,9 +321,9 @@ test.describe('English shopping list', () => {
 		await page.route(`**${BASE}/shopping`, (route) => route.fulfill({ json: { items: 'broken' } }));
 		await navigateToFeature(page, SHOPPING);
 		await expect(
-			page.getByRole('heading', { name: 'Shopping could not be loaded right now' }),
+			page.getByRole('heading', { name: 'Shopping is not loading right now' }),
 		).toBeVisible();
-		await expect(page.getByText('Something went wrong in the shopping list.')).toBeVisible();
+		await expect(page.getByText('Try again in a moment.')).toBeVisible();
 		await expectNoGermanChrome(page);
 	});
 });
@@ -466,9 +466,9 @@ test.describe('English supplies', () => {
 		);
 		await navigateToFeature(page, VORRAETE);
 		await expect(
-			page.getByRole('heading', { name: 'Supplies could not be loaded right now' }),
+			page.getByRole('heading', { name: 'Supplies are not loading right now' }),
 		).toBeVisible();
-		await expect(page.getByText('Something went wrong in supplies.')).toBeVisible();
+		await expect(page.getByText('Try again in a moment.')).toBeVisible();
 		await expectNoGermanChrome(page);
 	});
 

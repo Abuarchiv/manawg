@@ -226,9 +226,8 @@ test.describe('English sweep', () => {
 			);
 			await navigateToFeature(page, `${WG}/recurring`);
 			await page.getByRole('button', { name: /Open details: Music plan/ }).click();
-			await expect(
-				page.getByRole('button', { name: 'Pause: Music plan', exact: true }),
-			).toBeVisible();
+			await page.getByRole('button', { name: 'More actions: Music plan' }).click();
+			await expect(page.getByRole('menuitem', { name: 'Pause' })).toBeVisible();
 		});
 
 		test('expense settle button leads with the visible action', async ({ page }) => {

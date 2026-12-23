@@ -11,7 +11,6 @@ test('a new template starts today, anchors on that day and is due one interval l
 	const plan = planTemplateSchedule({
 		editingNextDueAt: null,
 		queuedNextDueAt: null,
-		pending: null,
 		intervalMonths: 1,
 		today,
 	});
@@ -23,19 +22,17 @@ test('a new quarterly template is first due three months after today', () => {
 	const plan = planTemplateSchedule({
 		editingNextDueAt: null,
 		queuedNextDueAt: null,
-		pending: null,
 		intervalMonths: 3,
 		today,
 	});
 	assert.equal(plan.nextDueAt.getUTCMonth(), 3);
 });
 
-test('edits, queued edits and retries keep their due date', () => {
+test('edits and queued edits keep their due date', () => {
 	assert.deepEqual(
 		planTemplateSchedule({
 			editingNextDueAt: '2026-03-01T11:00:00.000Z',
 			queuedNextDueAt: null,
-			pending: null,
 			intervalMonths: 3,
 			today,
 		}),
@@ -46,24 +43,10 @@ test('edits, queued edits and retries keep their due date', () => {
 		planTemplateSchedule({
 			editingNextDueAt: null,
 			queuedNextDueAt: queued,
-			pending: null,
 			intervalMonths: 1,
 			today,
 		}),
 		{ startsAt: null, nextDueAt: new Date(queued) },
-	);
-	assert.deepEqual(
-		planTemplateSchedule({
-			editingNextDueAt: null,
-			queuedNextDueAt: null,
-			pending: { anchorAt: '2025-12-31T11:00:00.000Z', nextDueAt: '2026-01-31T11:00:00.000Z' },
-			intervalMonths: 1,
-			today,
-		}),
-		{
-			startsAt: '2025-12-31T11:00:00.000Z',
-			nextDueAt: new Date('2026-01-31T11:00:00.000Z'),
-		},
 	);
 });
 

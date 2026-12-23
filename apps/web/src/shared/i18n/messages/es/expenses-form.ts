@@ -90,9 +90,6 @@ export default {
 		uploading: 'El ticket aún se está subiendo.',
 	},
 	intervals: {
-		optionMonths: '{count, plural, one {# mes} other {# meses}}',
-		optionQuarter: '3 meses',
-		optionYear: '12 meses',
 		monthly: 'mensual',
 		quarterly: 'trimestral',
 		halfYearly: 'cada seis meses',

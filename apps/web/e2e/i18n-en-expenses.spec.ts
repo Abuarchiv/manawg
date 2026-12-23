@@ -93,7 +93,7 @@ test.describe('expenses in English', () => {
 
 				const row = page.locator(`#expense-${EXPENSE_ID}`);
 				await expect(row).toContainText('by you');
-				await expect(row).toContainText('Your part €24.00');
+				await expect(row).toContainText('Your share €24.00');
 				await expect(page.getByRole('heading', { name: /^Lena owes you/ })).toBeVisible();
 				await expectNoGermanChrome(page);
 

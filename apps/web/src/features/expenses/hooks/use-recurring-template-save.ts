@@ -139,7 +139,6 @@ export function useRecurringTemplateSave(
 		const { startsAt, nextDueAt } = planTemplateSchedule({
 			editingNextDueAt: editingRecurringExpense?.nextDueAt ?? null,
 			queuedNextDueAt: form.recurringNextDueAt ? parseTimestamp(form.recurringNextDueAt) : null,
-			pending: null,
 			intervalMonths: recurringIntervalMonths,
 			today: todayAsPickedDate,
 		});

@@ -22,7 +22,7 @@ import type { ExpenseCreateResponse } from './use-expense-submit';
  * Advances a template after its booking. `served` is the template the create response
  * already advanced; the PATCH is only the fallback for a response without it (older replay bodies).
  */
-export type AdvanceRecurringTemplate = (
+type AdvanceRecurringTemplate = (
 	templateId: string,
 	expectedNextDueAt: string | undefined,
 	served?: RecurringExpense,

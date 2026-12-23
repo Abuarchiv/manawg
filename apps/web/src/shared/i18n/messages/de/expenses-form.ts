@@ -88,9 +88,6 @@ export default {
 		uploading: 'Der Beleg lädt noch.',
 	},
 	intervals: {
-		optionMonths: '{count, plural, one {# Monat} other {# Monate}}',
-		optionQuarter: 'Quartal',
-		optionYear: 'Jahr',
 		monthly: 'monatlich',
 		quarterly: 'quartalsweise',
 		halfYearly: 'halbjährlich',
@@ -120,7 +117,7 @@ export default {
 		updated: 'Ausgabe aktualisiert.',
 		savedLent:
 			'{count, plural, one {Gespeichert. Du hast {amount} für {name} ausgelegt.} other {Gespeichert. Du hast {amount} für {count} Personen ausgelegt.}}',
-		savedOwe: 'Gespeichert. Dein Teil: {amount}.',
+		savedOwe: 'Gespeichert. Dein Anteil: {amount}.',
 		savedOwn: 'Gespeichert. Nur für dich, nichts zu verrechnen.',
 		noMoneyMoved: 'Bezahlt wird außerhalb der App.',
 		repeatSaved: 'Steht jetzt auch unter Fixkosten.',

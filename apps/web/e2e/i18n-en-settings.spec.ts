@@ -179,11 +179,9 @@ test.describe('settings in English', () => {
 		// An object as a flatmate's name fails the render, which lands in the route's error.tsx.
 		await mockAdminMembers(page, [MEMBER_ME, { id: 'broken', name: {}, active: true }]);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
-		await expect(page.getByText('Settings could not be loaded right now')).toBeVisible({
+		await expect(page.getByText('Settings are not loading right now')).toBeVisible({
 			timeout: 60_000,
 		});
-		await expect(
-			page.getByText('Something went wrong in settings.', { exact: false }),
-		).toBeVisible();
+		await expect(page.getByText('Try again in a moment.')).toBeVisible();
 	});
 });

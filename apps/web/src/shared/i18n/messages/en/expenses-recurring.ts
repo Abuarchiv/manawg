@@ -56,7 +56,7 @@ export default {
 		},
 		you: 'You',
 		interval: '{months, plural, =1 {every month} =12 {every year} other {every # months}}',
-		ownShare: 'Your part {amount}',
+		ownShare: 'Your share {amount}',
 		withoutYou: 'Without you',
 		movedOutPaused:
 			'Paused because a member who shares these costs has moved out. Adjust the shares, then resume it.',

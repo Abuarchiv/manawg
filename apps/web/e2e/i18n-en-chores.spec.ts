@@ -199,9 +199,9 @@ test.describe('English cleaning rota', () => {
 		);
 		await navigateToFeature(page, CHORES);
 		await expect(
-			page.getByRole('heading', { name: 'The cleaning rota could not be loaded right now' }),
+			page.getByRole('heading', { name: 'The cleaning rota is not loading right now' }),
 		).toBeVisible();
-		await expect(page.getByText('Something went wrong in the cleaning rota.')).toBeVisible();
+		await expect(page.getByText('Try again in a moment.')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 		await expectNoGermanChrome(page);
 	});

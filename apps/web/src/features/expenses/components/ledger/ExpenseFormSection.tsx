@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale } from 'next-intl';
-import { useDeferredValue, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import type { ActionNotice } from '@/components/wg/ActionNoticeBanner';
@@ -107,8 +107,7 @@ function ExpenseForm({
 	const { members, identityMemberId } = people;
 	const { fieldErrors, attempt: validationAttempt, onClear: onClearFieldError } = validation;
 	const isEditingExpense = form.editingExpense !== null || form.invalidEditDraft;
-	// A tap outside the field closes the keyboard: it must reach its button before the head grows.
-	const keyboardOpen = useDeferredValue(useKeyboardOpen());
+	const keyboardOpen = useKeyboardOpen();
 	const [confirmClose, setConfirmClose] = useState(false);
 	const [replaceOpen, setReplaceOpen] = useState(false);
 	const popupRef = useRef<HTMLDivElement>(null);
