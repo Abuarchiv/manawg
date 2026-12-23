@@ -11,11 +11,21 @@ const NAMED_CADENCE: Record<RecurrenceType, Partial<Record<number, Message['key'
 	},
 };
 
-/**
- * Short rhythm label of a chore for the narrow row: a named rhythm when one matches,
- * else "every N days" / "every N months". The catalog texts keep a non-breaking space
- * between the number and its unit.
- */
+/** Rhythms the form offers. 30 and 90 days are fixed cycles; the months follow the calendar. */
+export const CADENCE_PRESETS: ReadonlyArray<readonly [interval: number, type: RecurrenceType]> = [
+	[1, 'days'],
+	[3, 'days'],
+	[7, 'days'],
+	[14, 'days'],
+	[30, 'days'],
+	[90, 'days'],
+	[1, 'months'],
+	[3, 'months'],
+	[6, 'months'],
+	[12, 'months'],
+];
+
+/** Rhythm of a chore: a named one when it matches, else "every N days" or "every N months". */
 export function formatChoreCadence(interval: number, type: RecurrenceType): Message {
 	if (interval <= 0) return { key: 'chores.cadence.oneOff' };
 	const named = NAMED_CADENCE[type][interval];
@@ -25,3 +35,7 @@ export function formatChoreCadence(interval: number, type: RecurrenceType): Mess
 		values: { count: interval },
 	};
 }
+
+/** The catalog keeps rhythms lowercase for the middle of a line; alone they start with a capital. */
+export const capitalised = (text: string): string =>
+	text.charAt(0).toLocaleUpperCase() + text.slice(1);

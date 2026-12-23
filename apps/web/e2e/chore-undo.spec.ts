@@ -89,17 +89,19 @@ test.describe('chore completion with undo', () => {
 	test('one tap completes and Undo brings the task back', async ({ page }) => {
 		const { undoBodies } = await openRota(page, 200);
 		const complete = page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' });
-		const choreRow = page.locator(`#chore-${row.id}`);
-		await expect(choreRow).toContainText('heute fällig');
+		const today = page.getByRole('region', { name: 'Heute' }).locator(`#chore-${row.id}`);
+		const nextWeek = page.getByRole('region', { name: 'Nächste 7 Tage' });
+		await expect(today).toBeVisible();
 		await complete.click();
 
 		await expect(page.getByRole('alertdialog')).toHaveCount(0);
 		await expect(page.getByText(/Bad putzen erledigt\./)).toBeVisible();
-		await expect(choreRow).toContainText('in 7 T.');
+		await expect(nextWeek.locator(`#chore-${row.id}`)).toBeVisible();
+		await expect(today).toHaveCount(0);
 
 		await page.getByRole('button', { name: 'Rückgängig' }).click();
 		await expect(page.getByText('Bad putzen ist wieder offen.')).toBeVisible();
-		await expect(choreRow).toContainText('heute fällig');
+		await expect(today).toBeVisible();
 		expect(undoBodies).toEqual([
 			{
 				completionId: '11111111-1111-4111-8111-111111111111',
@@ -121,7 +123,9 @@ test.describe('chore completion with undo', () => {
 		await expect(
 			page.getByText('Wurde schon geändert, Rückgängig nicht mehr möglich'),
 		).toBeVisible();
-		await expect(page.locator(`#chore-${row.id}`)).toContainText('in 7 T.');
+		await expect(
+			page.getByRole('region', { name: 'Nächste 7 Tage' }).locator(`#chore-${row.id}`),
+		).toBeVisible();
 	});
 
 	test('the Undo toast outlasts the default toast time', async ({ page }) => {

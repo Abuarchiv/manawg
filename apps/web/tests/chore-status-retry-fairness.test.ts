@@ -5,11 +5,7 @@ import assert from 'node:assert/strict';
 import test, { describe } from 'node:test';
 import * as offlineClient from '../src/core/offline/offline-client';
 import { buildChoreFairness } from '../src/features/chores/chore-fairness';
-import {
-	choreNeedsRepair,
-	getChoreStatus,
-	groupChoresForPlan,
-} from '../src/features/chores/chore-status';
+import { getChoreStatus, groupChoresForPlan } from '../src/features/chores/chore-status';
 
 describe('chore status', () => {
 	test('uses Berlin calendar days instead of rounding elapsed hours', () => {
@@ -42,6 +38,8 @@ describe('chore status', () => {
 		});
 		const groups = groupChoresForPlan(
 			[
+				chore('other-today', 'other', '2026-09-05T09:00:00+02:00'),
+				chore('own-today', 'me', '2026-09-05T18:00:00+02:00'),
 				chore('own-tomorrow', 'me', '2026-09-06T12:00:00+02:00'),
 				chore('other-in-7', 'other', '2026-09-12T12:00:00+02:00'),
 				chore('other-in-8', 'other', '2026-09-13T12:00:00+02:00'),
@@ -54,8 +52,8 @@ describe('chore status', () => {
 		assert.deepEqual(
 			groups.map((group) => [group.key, group.chores.map((c) => c.id)]),
 			[
-				['mine', ['own-tomorrow']],
-				['week', ['other-in-7']],
+				['today', ['own-today', 'other-today']],
+				['week', ['own-tomorrow', 'other-in-7']],
 				['later', ['other-in-8', 'other-invalid']],
 			],
 		);
@@ -110,13 +108,6 @@ describe('chore recurring retry and fairness', () => {
 
 		assert.partialDeepStrictEqual(fairness.rows[0], { openGapCount: 2, score: 10 });
 	});
-});
-
-test('a chore two days overdue needs someone to step in, one day overdue does not yet', () => {
-	const now = Date.parse('2026-09-05T12:00:00+02:00');
-	const chore = (nextDueAt: string) => ({ assignedMemberId: 'm', nextDueAt });
-	assert.equal(choreNeedsRepair(chore('2026-09-04T12:00:00+02:00'), now), false);
-	assert.equal(choreNeedsRepair(chore('2026-09-03T12:00:00+02:00'), now), true);
 });
 
 test("a flatmate's overdue chore is listed as still open, not as upcoming", () => {

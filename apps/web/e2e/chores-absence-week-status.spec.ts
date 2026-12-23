@@ -1,7 +1,7 @@
 // Chores: absence cache and week status.
 // Why: Cache and retry paths must not resurrect removed state.
 
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -10,6 +10,14 @@ import {
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
+
+/** The list of absences lives in a sheet behind the row below the plan. */
+async function openAbsences(page: Page) {
+	await page.getByRole('region', { name: 'Abwesend' }).getByRole('button').click();
+	const sheet = page.getByRole('dialog', { name: 'Abwesenheiten' });
+	await expect(sheet).toBeVisible();
+	return sheet;
+}
 
 test.describe('chore absence cache', () => {
 	skipUnlessFixtures();
@@ -62,16 +70,22 @@ test.describe('chore absence cache', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
+		const sheet = await openAbsences(page);
 		const absenceRow = page.locator(`#absence-${absence.id}`);
 		await absenceRow.getByRole('button', { name: /entfernen$/ }).click();
 		await absenceRow.getByRole('button', { name: /^Wirklich entfernen\?/ }).click();
 		await expect(absenceRow).toHaveCount(0);
+		await sheet.getByRole('button', { name: 'Schließen' }).click();
+		const away = page.getByRole('region', { name: 'Abwesend' });
+		await expect(away).toHaveCount(0);
 
 		await page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' }).click();
 		await expect(
 			page.getByText('Die Erledigung konnte nicht gespeichert werden').first(),
 		).toBeVisible();
-		await expect(absenceRow).toHaveCount(0);
+		await expect(away).toHaveCount(0);
+		await page.getByRole('button', { name: 'Abwesenheiten', exact: true }).click();
+		await expect(sheet.getByText('Niemand ist weg')).toBeVisible();
 	});
 
 	test('an armed absence removal can be cancelled without deleting it', async ({ page }) => {
@@ -100,6 +114,7 @@ test.describe('chore absence cache', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
+		await openAbsences(page);
 		const absenceRow = page.locator(`#absence-${absence.id}`);
 		await absenceRow.getByRole('button', { name: /entfernen$/ }).click();
 		await expect(absenceRow.getByRole('button', { name: /^Wirklich entfernen\?/ })).toBeVisible();
@@ -110,7 +125,9 @@ test.describe('chore absence cache', () => {
 		expect(deleteCalls).toBe(0);
 	});
 
-	test('the fairness and absences cards are headings in the page outline', async ({ page }) => {
+	test('the plan, the absences and the month are headings in the page outline', async ({
+		page,
+	}) => {
 		const shareCode = FIXTURE_WG.shareCode;
 		await setupMember(page);
 		await page.route(`**/api/wg/${shareCode}/chores`, (route) =>
@@ -134,13 +151,27 @@ test.describe('chore absence cache', () => {
 			}),
 		);
 		await page.route(`**/api/wg/${shareCode}/absences`, (route) =>
-			route.fulfill({ json: { absences: [] } }),
+			route.fulfill({
+				json: {
+					absences: [
+						{
+							id: 'absence-holiday',
+							memberId: FIXTURE_WG.memberId,
+							memberName: 'Alex',
+							startDate: '2026-01-01T00:00:00.000Z',
+							endDate: '2099-12-31T00:00:00.000Z',
+							reason: null,
+						},
+					],
+				},
+			}),
 		);
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 
-		await expect(page.getByRole('heading', { name: 'Abwesenheiten', level: 2 })).toBeVisible();
-		await expect(page.getByRole('heading', { name: /^Diesen Monat/, level: 2 })).toBeVisible();
+		for (const name of ['Heute', 'Abwesend', /^Im .+ erledigt$/]) {
+			await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
+		}
 	});
 
 	test('an absence removal stays pending until the server answers and is retryable after a failure', async ({
@@ -178,6 +209,7 @@ test.describe('chore absence cache', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
+		await openAbsences(page);
 		const absenceRow = page.locator(`#absence-${absence.id}`);
 		const remove = absenceRow.getByRole('button', { name: /entfernen/ });
 		await remove.click();
@@ -233,6 +265,7 @@ test.describe('chore absence cache', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
+		await openAbsences(page);
 		const foreignRow = page.locator(`#absence-${foreign.id}`);
 		await expect(foreignRow).toBeVisible();
 		await expect(foreignRow.getByRole('button')).toHaveCount(0);

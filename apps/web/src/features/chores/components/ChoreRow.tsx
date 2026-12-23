@@ -1,117 +1,70 @@
 'use client';
 
-import {
-	Check,
-	Hand,
-	MessageSquareMore,
-	MoreHorizontal,
-	Pencil,
-	SkipForward,
-	Trash2,
-} from 'lucide-react';
+import { Check, Hand, SkipForward } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { memo, type ReactElement, useEffect, useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerClose,
-	DrawerContent,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-} from '@/components/ui/drawer';
-import {
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemEntry,
-	ItemTitle,
-} from '@/components/ui/item';
 import { Spinner } from '@/components/ui/spinner';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
-import { formatDayMonthYear, parseValidDate, relativeTimeMessage } from '@/core/utils/time';
-import type { NextAssignee } from '@/features/chores/chore-completion';
-import type { ChoreEditChanges, ChoreEditResult } from '@/features/chores/chore-edit';
-import { choreNeedsRepair, getChoreStatus } from '@/features/chores/chore-status';
-import {
-	ChoreCompleteDialog,
-	completeTriggerLabel,
-} from '@/features/chores/components/ChoreCompleteDialog';
-import { ChoreEditDrawer } from '@/features/chores/components/ChoreEditDrawer';
+import { SwipeRow } from '@/components/wg/SwipeRow';
+import { getChoreStatus } from '@/features/chores/chore-status';
+import { completeTriggerLabel } from '@/features/chores/components/ChoreCompleteDialog';
+import { LineFace, type OpenChore, PosterFace } from '@/features/chores/components/ChoreFace';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
-import type { Chore, ChoreMember, PlanChore } from '@/features/chores/components/chore-types';
+import { rowDay } from '@/features/chores/components/chore-dates';
+import type { PlanChore } from '@/features/chores/components/chore-types';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import type { MemberInfo } from '@/shared/lib/member-types';
+import { haptic } from '@/shared/lib/haptics';
+import styles from './chores.module.css';
 
-interface ChoreRowProps {
-	chore: PlanChore;
-	assignee: MemberInfo;
-	members: ChoreMember[];
-	isMine: boolean;
-	isAdmin: boolean;
-	isPending: boolean;
-	isSwapPending: boolean;
-	isSwapRequested: boolean;
-	isSkipPending: boolean;
-	isTakePending: boolean;
-	isEditPending: boolean;
-	isCompleteArmed: boolean;
-	completeError: string | null;
-	nextAssignee: NextAssignee | null;
-	onCancelComplete: () => void;
-	onComplete: (chore: PlanChore) => void;
-	onSkip: (chore: PlanChore) => void;
-	onSwapRequest: (chore: PlanChore) => void;
-	onTakeOver: (chore: PlanChore) => void;
-	onEdit: (chore: Chore, changes: ChoreEditChanges) => Promise<ChoreEditResult>;
-	onRemove: (id: string) => void;
-	highlighted: boolean;
-}
+/** Quick answers show no spinner, it fades in after 180 ms. */
+export const LATE_SPINNER = 'animate-in fade-in fill-mode-both delay-180 duration-150';
 
-export const ChoreRow = memo(function ChoreRow({
+/**
+ * A chore of the plan. What waits for the viewer carries its action in words, everything else a
+ * round check. A swipe to the right completes, to the left offers the second action; both are also
+ * in the sheet behind a tap.
+ */
+export function ChoreRow({
 	chore,
 	assignee,
-	members,
 	isMine,
-	isAdmin,
-	isPending,
-	isSwapPending,
-	isSwapRequested,
-	isSkipPending,
-	isTakePending,
-	isEditPending,
-	isCompleteArmed,
-	completeError,
-	nextAssignee,
-	onCancelComplete,
-	onComplete,
-	onSkip,
-	onSwapRequest,
-	onTakeOver,
-	onEdit,
-	onRemove,
+	busy,
+	completing,
+	completed,
 	highlighted,
-}: ChoreRowProps): ReactElement {
+	large = false,
+	onOpen,
+	onComplete,
+	onTakeOver,
+	onSkip,
+}: {
+	chore: PlanChore;
+	assignee: string;
+	isMine: boolean;
+	busy: boolean;
+	completing: boolean;
+	/** The server confirmed the completion: the check draws itself and the row folds away. */
+	completed: boolean;
+	highlighted: boolean;
+	/** As a poster: what the viewer has to do now, and every chore of a picked day. */
+	large?: boolean;
+	onOpen: OpenChore;
+	onComplete: (chore: PlanChore) => void;
+	onTakeOver: (chore: PlanChore) => void;
+	onSkip: (chore: PlanChore) => void;
+}) {
 	const t = useTranslations('chores.row');
 	const render = useMessage();
 	const locale = useLocale() as Locale;
-	const [actionsOpen, setActionsOpen] = useState(false);
-	const [editOpen, setEditOpen] = useState(false);
-	// One armed slot per row: the remove button arms `chore.id`, the skip button `skip:<id>`, so arming one disarms the other.
-	const removeConfirm = useConfirmDelete();
-	const skipConfirmId = `skip:${chore.id}`;
-	const skipArmed = removeConfirm.confirmId === skipConfirmId;
-	const confirmedRef = useRef(false);
-	// A completion can move the chore to another section: the row remounts there and focus would fall back to body.
+	const completedRef = useRef(false);
+	// A completion moves the chore to another section: the row remounts there and focus would fall
+	// back to body.
 	useEffect(
 		() => () => {
-			if (!confirmedRef.current) return;
+			if (!completedRef.current) return;
 			requestAnimationFrame(() => {
 				if (document.activeElement !== document.body) return;
 				document.getElementById(CHORES_HEADING_ID)?.focus({ preventScroll: true });
@@ -119,271 +72,168 @@ export const ChoreRow = memo(function ChoreRow({
 		},
 		[],
 	);
-	const status = getChoreStatus(chore.nextDueAt);
-	// Taking over your own chore is a no-op, so the shortcut only shows for others'.
-	const needsTakeOver = !isMine && choreNeedsRepair(chore);
-	const cadence = render(formatChoreCadence(chore.intervalDays, chore.recurrenceType));
-	const statusLabel = render(status.label);
-	const assigneeLabel = isMine ? t('you') : assignee.name;
-	const busy = isPending || isTakePending || isSwapPending || isEditPending || isSkipPending;
-	const dueDate = parseValidDate(chore.nextDueAt);
+	const { state, action, label } = getChoreStatus(chore.nextDueAt);
+	const who = !chore.assignedMemberId
+		? t('unassigned')
+		: isMine
+			? t('you')
+			: chore.assigneeAbsent
+				? t('assigneeAway', { name: assignee })
+				: assignee;
+	const when =
+		state === 'due'
+			? render(formatChoreCadence(chore.intervalDays, chore.recurrenceType))
+			: state === 'overdue'
+				? t('since', { day: rowDay(chore.nextDueAt, locale) })
+				: label.key === 'chores.status.inDays'
+					? rowDay(chore.nextDueAt, locale)
+					: render(label);
+
+	function complete() {
+		if (busy) return;
+		completedRef.current = true;
+		if (action !== 'catchUp') haptic('light');
+		onComplete(chore);
+	}
+
+	const actionProps = {
+		// aria-disabled instead of disabled: the button keeps focus while a request runs.
+		'aria-disabled': busy,
+		className: cn(
+			!completing && 'aria-disabled:opacity-50',
+			completed && !large && 'border-yellow bg-yellow text-on-yellow hover:bg-yellow',
+		),
+	};
+	const completeProps = {
+		...actionProps,
+		'aria-label': render(completeTriggerLabel(chore.title, action)),
+		onClick: complete,
+	};
+
+	const Face = large ? PosterFace : LineFace;
+	// Nobody is on it: no assignee, one who is away, or a day that already passed.
+	const needsSomeone =
+		!isMine && (!chore.assignedMemberId || chore.assigneeAbsent || state === 'overdue');
+	const trigger = needsSomeone ? (
+		<Button
+			{...actionProps}
+			variant={large ? 'default' : 'secondary'}
+			aria-label={t('takeOverAria', { title: chore.title })}
+			onClick={() => {
+				if (!busy) onTakeOver(chore);
+			}}
+		>
+			{busy && <Spinner data-icon="inline-start" aria-hidden />}
+			{t('takeOver')}
+		</Button>
+	) : large || (isMine && state !== 'planned') ? (
+		<Button {...completeProps}>
+			{completing && !completed ? (
+				<Spinner data-icon="inline-start" aria-hidden className={LATE_SPINNER} />
+			) : (
+				<Check aria-hidden strokeWidth={2.6} className={completed ? styles.drawn : undefined} />
+			)}
+			{t('done')}
+		</Button>
+	) : (
+		<Button
+			{...completeProps}
+			variant="outline"
+			size="icon"
+			className={cn(
+				completeProps.className,
+				'mr-1 size-7 border-[1.5px] border-input',
+				completed && 'scale-115 border-yellow',
+			)}
+		>
+			{completed ? (
+				<Check aria-hidden strokeWidth={3} className={cn('size-4', styles.drawn)} />
+			) : (
+				completing && <Spinner aria-hidden className={LATE_SPINNER} />
+			)}
+		</Button>
+	);
+
+	const second = isMine
+		? { icon: SkipForward, label: t('skipSwipe'), onCommit: () => onSkip(chore) }
+		: { icon: Hand, label: t('takeOverSwipe'), onCommit: () => onTakeOver(chore) };
 
 	return (
-		<ItemEntry
+		<li
 			id={`chore-${chore.id}`}
-			className={cn(
-				'scroll-mt-24 rounded-none py-2 pr-1.5 transition-colors duration-700 [contain-intrinsic-size:auto_4.5rem] [content-visibility:auto]',
-				highlighted && 'bg-primary/10',
-			)}
+			data-slot="item"
 			aria-busy={busy}
-		>
-			{chore.assignedMemberId ? (
-				<MemberAvatar name={assignee.name} size={28} />
-			) : (
-				<span
-					aria-hidden
-					className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed text-muted-foreground"
-				>
-					?
-				</span>
+			className={cn(
+				'-mx-5 grid scroll-mt-24 grid-rows-[1fr] transition-[grid-template-rows,opacity] delay-200 duration-260 ease-[cubic-bezier(0.4,0,0.2,1)]',
+				completed && 'grid-rows-[0fr] opacity-0',
 			)}
-			{/* Minimum width in rem: with large text the buttons wrap below the title instead of squashing it. */}
-			<ItemContent className="min-w-[7rem] gap-0.5">
-				<ItemTitle className="line-clamp-none w-auto break-words text-body [overflow-wrap:anywhere]">
-					{chore.title}
-				</ItemTitle>
-				<ItemDescription className="line-clamp-none break-words text-meta leading-snug">
-					<span className="sr-only">{t('assignedSr', { assignee: assigneeLabel })}</span>
-					<span className={cn(status.state === 'overdue' && 'font-medium text-foreground')}>
-						{statusLabel}
-					</span>
-					{' · '}
-					{cadence}
-					{chore.assigneeAbsent && !isMine && ` · ${t('assigneeAway', { name: assignee.name })}`}
-				</ItemDescription>
-				{needsTakeOver && (
-					<Button
-						variant="link"
-						size="sm"
-						onClick={() => onTakeOver(chore)}
-						disabled={busy}
-						aria-label={t('takeOverAria', { title: chore.title })}
-						className="h-auto self-start px-0 text-meta"
-					>
-						{isTakePending && <Spinner data-icon="inline-start" aria-hidden />}
-						{t('takeOver')}
-					</Button>
-				)}
-			</ItemContent>
-			<ItemActions className="ml-auto flex-nowrap gap-3">
-				<Button
-					onClick={() => {
-						if (busy) return;
-						// Without the confirm step the row may leave its section right away.
-						if (status.action !== 'catchUp') confirmedRef.current = true;
-						onComplete(chore);
-					}}
-					aria-disabled={busy}
-					variant={status.state === 'planned' ? 'outline' : 'default'}
-					size="icon"
-					className="size-8 rounded-full aria-disabled:opacity-50"
-					aria-label={render(completeTriggerLabel(chore.title, status.action))}
+		>
+			<div className={cn('min-h-0 min-w-0', completed && 'overflow-hidden')}>
+				<SwipeRow
+					right={
+						busy
+							? undefined
+							: // The row springs back and waits for the answer; sliding out would promise it.
+								{ icon: Check, label: t('done'), onCommit: complete }
+					}
+					left={busy ? undefined : second}
 				>
-					{isPending ? <Spinner aria-hidden /> : <Check aria-hidden />}
-				</Button>
-				<Drawer
-					open={actionsOpen}
-					onOpenChange={(next) => {
-						setActionsOpen(next);
-						removeConfirm.cancel();
-					}}
-				>
-					<DrawerTrigger
-						render={
-							<Button
-								variant="ghost"
-								size="icon"
-								className="size-8"
-								aria-label={t('actionsAria', { title: chore.title })}
-							/>
-						}
+					<div
+						className={cn(
+							'flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 transition-colors duration-700',
+							large ? 'py-1.5' : 'py-0.5',
+							highlighted && 'bg-lemon',
+						)}
 					>
-						<MoreHorizontal aria-hidden />
-					</DrawerTrigger>
-					<DrawerContent className="mx-auto w-full max-w-md data-ending-style:transform-none data-starting-style:transform-none">
-						<DrawerHeader>
-							<DrawerTitle className="break-words">{chore.title}</DrawerTitle>
-						</DrawerHeader>
-						<div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
-							<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm [&>dd]:break-words">
-								<dt className="text-muted-foreground">{t('assigned')}</dt>
-								<dd>{assigneeLabel}</dd>
-								<dt className="text-muted-foreground">{t('due')}</dt>
-								<dd>
-									{t('dueValue', {
-										date: dueDate ? formatDayMonthYear(chore.nextDueAt, locale) : t('dateUnknown'),
-										status: statusLabel,
-									})}
-								</dd>
-								<dt className="text-muted-foreground">{t('rhythm')}</dt>
-								<dd>
-									{cadence}
-									{chore.scheduleMode === 'fixed' && ` · ${t('fixedSchedule')}`}
-								</dd>
-								{chore.notes && (
-									<>
-										<dt className="text-muted-foreground">{t('notes')}</dt>
-										<dd className="whitespace-pre-line">{chore.notes}</dd>
-									</>
-								)}
-								<dt className="text-muted-foreground">{t('after')}</dt>
-								<dd>
-									{nextAssignee
-										? nextAssignee.isSelf
-											? t('you')
-											: nextAssignee.name
-										: t('nobodyAvailable')}
-								</dd>
-								{chore.lastCompletedAt && chore.lastCompletedByName && (
-									<>
-										<dt className="text-muted-foreground">{t('last')}</dt>
-										<dd>
-											{t('lastValue', {
-												when: render(
-													relativeTimeMessage(chore.lastCompletedAt, Date.now(), locale),
-												),
-												name: chore.lastCompletedByName,
-											})}
-										</dd>
-									</>
-								)}
-							</dl>
-							<Button
-								variant="outline"
-								className="min-h-11 shrink-0 py-2"
-								disabled={busy}
-								aria-label={t('editAria', { title: chore.title })}
-								onClick={() => {
-									setActionsOpen(false);
-									setEditOpen(true);
-								}}
-							>
-								<Pencil data-icon="inline-start" aria-hidden />
-								{t('edit')}
-							</Button>
-							{skipArmed && (
-								<Alert className="shrink-0">
-									<AlertDescription>{t('skipWarning')}</AlertDescription>
-								</Alert>
-							)}
-							<Button
-								variant="outline"
-								className="min-h-11 shrink-0 py-2"
-								disabled={busy}
-								aria-label={t(skipArmed ? 'skipConfirmAria' : 'skipAria', { title: chore.title })}
-								onClick={() => {
-									if (removeConfirm.request(skipConfirmId)) {
-										setActionsOpen(false);
-										onSkip(chore);
-									}
-								}}
-							>
-								<SkipForward data-icon="inline-start" aria-hidden />
-								{t(skipArmed ? 'skipConfirm' : 'skip')}
-							</Button>
-							{/* Nothing to take over for the own chore. */}
-							{!isMine && (
-								<Button
-									variant="outline"
-									className="min-h-11 shrink-0 py-2"
-									disabled={busy}
-									onClick={() => {
-										setActionsOpen(false);
-										onTakeOver(chore);
-									}}
-								>
-									<Hand data-icon="inline-start" aria-hidden />
-									{t('takeOver')}
-								</Button>
-							)}
-							<Button
-								variant="outline"
-								className="min-h-11 shrink-0 py-2"
-								disabled={busy || isSwapRequested}
-								aria-label={t(isSwapRequested ? 'swapRequestedAria' : 'swapAria', {
-									title: chore.title,
-								})}
-								onClick={() => {
-									setActionsOpen(false);
-									onSwapRequest(chore);
-								}}
-							>
-								<MessageSquareMore data-icon="inline-start" aria-hidden />
-								{t(isSwapRequested ? 'swapRequested' : 'swap')}
-							</Button>
-							{isAdmin && (
-								<>
-									{removeConfirm.confirmId === chore.id && (
-										<Alert className="shrink-0">
-											<AlertDescription>{t('removeWarning')}</AlertDescription>
-										</Alert>
-									)}
-									<Button
-										variant="destructive"
-										className="min-h-11 shrink-0 py-2"
-										disabled={busy}
-										aria-label={t(
-											removeConfirm.confirmId === chore.id ? 'removeConfirmAria' : 'removeAria',
-											{ title: chore.title },
-										)}
-										onClick={() => {
-											if (removeConfirm.request(chore.id)) {
-												setActionsOpen(false);
-												onRemove(chore.id);
-											}
-										}}
-									>
-										<Trash2 data-icon="inline-start" aria-hidden />
-										{t(removeConfirm.confirmId === chore.id ? 'removeConfirm' : 'remove')}
-									</Button>
-								</>
-							)}
-						</div>
-						<DrawerFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
-							<DrawerClose render={<Button variant="outline" className="min-h-11 py-2" />}>
-								{t('close')}
-							</DrawerClose>
-						</DrawerFooter>
-					</DrawerContent>
-				</Drawer>
-			</ItemActions>
-			<ChoreEditDrawer
-				open={editOpen}
-				onOpenChange={setEditOpen}
-				chore={chore}
-				members={members}
-				pending={isEditPending}
-				error={editOpen ? completeError : null}
-				onSave={async (base, changes) => {
-					const result = await onEdit(base, changes);
-					if (result === 'saved') setEditOpen(false);
-					return result;
-				}}
-			/>
-			<ChoreCompleteDialog
-				open={isCompleteArmed}
-				title={chore.title}
-				action={status.action}
-				busy={busy}
-				error={completeError}
-				nextAssignee={nextAssignee}
-				notes={chore.notes ?? null}
-				onCancel={onCancelComplete}
-				onConfirm={() => {
-					confirmedRef.current = true;
-					onComplete(chore);
-				}}
-			/>
-		</ItemEntry>
+						<Face
+							chore={chore}
+							person={chore.assignedMemberId ? assignee : null}
+							pushed={completed}
+							onOpen={onOpen}
+							action={trigger}
+						>
+							<span className="sr-only">{t('assignedSr')} </span>
+							{who}, {when}
+						</Face>
+					</div>
+				</SwipeRow>
+			</div>
+		</li>
 	);
-});
+}
+
+/** A chore as it was done on a day of the calendar. */
+export function DoneChore({
+	chore,
+	isMine,
+	onOpen,
+}: {
+	chore: PlanChore;
+	isMine: boolean;
+	onOpen: OpenChore;
+}) {
+	const t = useTranslations('chores.row');
+	return (
+		<li className="py-1.5">
+			<PosterFace
+				chore={chore}
+				person={chore.lastCompletedByName}
+				onOpen={onOpen}
+				action={
+					<span
+						aria-hidden
+						className="flex size-10 items-center justify-center rounded-full bg-yellow text-on-yellow"
+					>
+						<Check className="size-5" strokeWidth={3} />
+					</span>
+				}
+			>
+				{isMine
+					? t('doneByYou')
+					: chore.lastCompletedByName
+						? t('doneBy', { name: chore.lastCompletedByName })
+						: t('done')}
+			</PosterFace>
+		</li>
+	);
+}

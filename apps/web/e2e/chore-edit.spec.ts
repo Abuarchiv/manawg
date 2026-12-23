@@ -1,6 +1,6 @@
-// Editing an existing chore from the cleaning rota actions drawer.
+// Editing an existing chore from the menu of its sheet.
 
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { berlinDayKey } from '../src/core/utils/berlin-day';
 import {
 	dismissOnboarding,
@@ -11,6 +11,16 @@ import {
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
+
+/** Row, sheet, menu, form: the way to the edit form of a chore. */
+async function openEditForm(page: Page, chore: { id: string; title: string }) {
+	await page.locator(`#chore-${chore.id}`).getByRole('button').first().click();
+	await page.getByRole('button', { name: `Weitere Aktionen: ${chore.title}` }).click();
+	await page.getByRole('menuitem', { name: 'Bearbeiten' }).click();
+	const form = page.getByRole('dialog', { name: 'Aufgabe bearbeiten' });
+	await expect(form).toBeVisible();
+	return form;
+}
 
 test.describe('chore edit', () => {
 	skipUnlessFixtures();
@@ -85,15 +95,12 @@ test.describe('chore edit', () => {
 		try {
 			await page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' }).click();
 			await refreshing;
-			await page.getByRole('button', { name: `Aufgabenaktionen: ${next.title}` }).click();
-			await page.getByRole('button', { name: `Aufgabe bearbeiten: ${next.title}` }).click();
-			await expect(page.getByLabel('Aufgabe', { exact: true })).toHaveValue(next.title);
-			await expect(page.getByRole('button', { name: 'alle 14 T.', exact: true })).toHaveAttribute(
-				'aria-pressed',
-				'true',
-			);
-			await page.getByLabel('Aufgabe', { exact: true }).fill('Bad gründlich putzen');
-			await page.getByRole('button', { name: 'Speichern' }).click();
+			await expect(page.locator(`#chore-${row.id}`)).toContainText(next.title);
+			const form = await openEditForm(page, next);
+			await expect(form.getByLabel('Aufgabe', { exact: true })).toHaveValue(next.title);
+			await expect(form.getByLabel('Rhythmus')).toHaveValue('days:14');
+			await form.getByLabel('Aufgabe', { exact: true }).fill('Bad gründlich putzen');
+			await form.getByRole('button', { name: 'Änderungen speichern' }).click();
 			await expect
 				.poll(() => patchBody)
 				.toEqual({ title: 'Bad gründlich putzen', expectedUpdatedAt: next.updatedAt });
@@ -137,10 +144,9 @@ test.describe('chore edit', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'Aufgabenaktionen: Aufgabe edit-me' }).click();
-		await page.getByRole('button', { name: 'Aufgabe bearbeiten: Aufgabe edit-me' }).click();
-		await page.getByLabel('Aufgabe', { exact: true }).fill('Bad gründlich putzen');
-		await page.getByRole('button', { name: 'Speichern' }).click();
+		const form = await openEditForm(page, row);
+		await form.getByLabel('Aufgabe', { exact: true }).fill('Bad gründlich putzen');
+		await form.getByRole('button', { name: 'Änderungen speichern' }).click();
 
 		await expect
 			.poll(() => patchBody)
@@ -189,14 +195,15 @@ test.describe('chore edit', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'Aufgabenaktionen: Muell' }).click();
-		await page.getByRole('button', { name: 'Aufgabe bearbeiten: Muell' }).click();
+		const form = await openEditForm(page, v1);
 		served = v2;
 		await page.clock.fastForward(31_000);
 		await expect(page.getByText('Restmuell').first()).toBeVisible();
-		await expect(page.getByLabel('Aufgabe', { exact: true })).toHaveValue('Muell');
-		await page.getByRole('dialog').getByLabel('Zuständig').selectOption(other.id);
-		await page.getByRole('button', { name: 'Speichern' }).click();
+		await expect(form.getByLabel('Aufgabe', { exact: true })).toHaveValue('Muell');
+		// The radio button itself is visually hidden; the face with the name is what people tap.
+		await form.getByText(other.name, { exact: true }).click();
+		await expect(form.getByRole('radio', { name: other.name })).toBeChecked();
+		await form.getByRole('button', { name: 'Änderungen speichern' }).click();
 
 		await expect
 			.poll(() => patchBody)
@@ -248,23 +255,20 @@ test.describe('chore edit', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'Aufgabenaktionen: Muell' }).click();
-		await page.getByRole('button', { name: 'Aufgabe bearbeiten: Muell' }).click();
-		const title = page.getByLabel('Aufgabe', { exact: true });
+		const form = await openEditForm(page, v1);
+		const title = form.getByLabel('Aufgabe', { exact: true });
+		const save = form.getByRole('button', { name: 'Änderungen speichern' });
 		await title.fill('Restmuell');
-		await page.getByRole('button', { name: 'Speichern' }).click();
+		await save.click();
 		await expect(page.getByText(/Eingaben bleiben/).first()).toBeVisible();
 		await expect(title).toHaveValue('Restmuell');
-		await expect(page.getByRole('button', { name: 'alle 14 T.', exact: true })).toHaveAttribute(
-			'aria-pressed',
-			'true',
-		);
+		await expect(form.getByLabel('Rhythmus')).toHaveValue('days:14');
 
-		await page.getByRole('button', { name: 'Speichern' }).click();
+		await save.click();
 		await expect
 			.poll(() => patchBodies[1])
 			.toEqual({ title: 'Restmuell', expectedUpdatedAt: v2.updatedAt });
-		await expect(page.getByLabel('Aufgabe', { exact: true })).toBeHidden();
+		await expect(form).toBeHidden();
 	});
 });
 
@@ -290,10 +294,11 @@ test.describe('chore submission feedback', () => {
 				await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
 				await page.getByLabel('Aufgabe', { exact: true }).fill('Bad putzen');
 			} else {
+				await page.getByRole('button', { name: 'Abwesenheiten', exact: true }).click();
 				await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
 				const day = berlinDayKey(new Date());
-				await page.getByLabel('Abwesenheit von', { exact: true }).fill(day);
-				await page.getByLabel('Abwesenheit bis', { exact: true }).fill(day);
+				await page.getByLabel('Von', { exact: true }).fill(day);
+				await page.getByLabel('Bis', { exact: true }).fill(day);
 			}
 
 			const save = page.getByRole('button', {

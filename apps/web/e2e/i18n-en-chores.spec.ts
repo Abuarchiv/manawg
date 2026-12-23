@@ -1,7 +1,7 @@
-// English cleaning rota: groups, status labels, drawers, dialogs, forms, fairness, toasts and errors.
+// English cleaning rota: groups, rows, sheets, dialogs, forms, fairness, toasts and errors.
 // Why: Every chores string ships in two languages; a missed one would show German chrome in English.
 
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -59,6 +59,7 @@ async function prepare(
 				chores: [
 					chore('mine', 'Clean the bathroom', 0, viewer.id),
 					chore('late', 'Take out the rubbish', -3, anna.id),
+					chore('own-late', 'Water the plants', -2, viewer.id),
 					chore('soon', 'Mop the kitchen', 3, anna.id),
 				],
 				monthCompletions: { [viewer.id]: 3, anna: 1 },
@@ -93,6 +94,19 @@ async function prepare(
 	await page.emulateMedia({ colorScheme });
 }
 
+/** A tap on the row opens everything about the chore. */
+async function openSheet(page: Page, id: string, title: string): Promise<Locator> {
+	await page.locator(`#chore-${id}`).getByRole('button').first().click();
+	const sheet = page.getByRole('dialog', { name: title });
+	await expect(sheet).toBeVisible();
+	return sheet;
+}
+
+const weekday = (offsetDays: number) =>
+	new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'Europe/Berlin' }).format(
+		Date.now() + offsetDays * DAY_MS,
+	);
+
 async function expectNoSidewaysScroll(page: Page, width: number): Promise<void> {
 	if (width === 320) return expectNoHorizontalOverflow(page);
 	const widths = await page.evaluate(() => ({
@@ -109,7 +123,7 @@ test.describe('English cleaning rota', () => {
 		for (const scheme of SCHEMES) {
 			const where = `${width}px ${scheme}`;
 
-			test(`plan, row drawer and dialogs at ${where}`, async ({ page, context, baseURL }) => {
+			test(`plan, sheet and dialogs at ${where}`, async ({ page, context, baseURL }) => {
 				await prepare(page, context, baseURL, width, scheme);
 				await navigateToFeature(page, CHORES);
 				await dismissOnboarding(page);
@@ -118,51 +132,50 @@ test.describe('English cleaning rota', () => {
 				await expect(page.getByRole('heading', { name: 'Cleaning rota', level: 1 })).toHaveText(
 					'Cleaning rota',
 				);
-				for (const group of ['For you', 'Still open', 'Next 7 days']) {
-					await expect(page.getByRole('heading', { name: group, level: 2 })).toBeVisible();
+				for (const heading of ['Today', 'Still open', 'Next 7 days', 'Away', /^Done in /]) {
+					await expect(page.getByRole('heading', { name: heading, level: 2 })).toBeVisible();
 				}
-				await expect(page.getByText('due today', { exact: false }).first()).toBeVisible();
-				await expect(page.getByText('open for 3 days', { exact: false })).toBeVisible();
-				await expect(page.getByText('in 3 days', { exact: false })).toBeVisible();
-				await expect(page.getByText('weekly', { exact: false }).first()).toBeVisible();
-				await expect(page.getByText('Anna is away', { exact: false }).first()).toBeVisible();
+				await expect(page.locator('#chore-mine')).toContainText('You, weekly');
+				await expect(page.locator('#chore-late')).toContainText(
+					`Anna is away, since ${weekday(-3)}`,
+				);
+				await expect(page.locator('#chore-soon')).toContainText(`Anna, ${weekday(3)}`);
 				await expect(
-					page.getByRole('button', { name: 'I’ll take it: Take out the rubbish' }),
+					page.getByRole('button', { name: 'I’ll do it: Take out the rubbish' }),
 				).toBeVisible();
-
-				await expect(page.getByText('This month', { exact: false })).toBeVisible();
-				await expect(page.getByText('Next new task goes best to:', { exact: false })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'Next week' })).toBeVisible();
+				await expect(page.getByRole('button', { name: /^Today, .+, 1 open$/ })).toBeVisible();
+				await expect(page.getByText('Anna and 4 more')).toBeVisible();
 				await expect(page).toHaveTitle(/Cleaning rota/);
-				await expect(page.locator('[data-slot="card-title"]', { hasText: /^Away$/ })).toBeVisible();
-				await expect(page.getByText('1 away now')).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Add cleaning task' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 
-				// Row drawer
-				await page.getByRole('button', { name: 'Task actions: Take out the rubbish' }).click();
-				for (const label of ['Assigned to', 'Due', 'Repeats', 'Next up', 'Last done']) {
-					await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+				// Sheet and its menu
+				const sheet = await openSheet(page, 'late', 'Take out the rubbish');
+				for (const label of ['Assigned to', 'Due', 'Repeats', 'Effort', 'Next up', 'Last done']) {
+					await expect(sheet.getByText(label, { exact: true })).toBeVisible();
 				}
-				await expect(
-					page.getByRole('button', {
-						name: 'Ask for a swap on the noticeboard: Take out the rubbish',
-					}),
-				).toBeVisible();
-				await expect(
-					page.getByRole('button', { name: 'Edit task: Take out the rubbish' }),
-				).toBeVisible();
+				await expect(sheet.getByText('open for 3 days')).toBeVisible();
+				for (const name of ['I’ll do it', 'Skip', 'Mark as done', 'Close']) {
+					await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible();
+				}
+				await expectNoGermanChrome(page);
+				await page.getByRole('button', { name: 'More actions: Take out the rubbish' }).click();
+				await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await page.keyboard.press('Escape');
+				await sheet.getByRole('button', { name: 'Close' }).click();
+				await expect(sheet).toBeHidden();
 
-				// Catch-up dialog for the overdue chore
-				await page.getByRole('button', { name: 'Catch up: Take out the rubbish' }).click();
-				await expect(page.getByText('Mark “Take out the rubbish” as done?')).toBeVisible();
+				// Catch-up dialog for the own overdue chore
+				await page.getByRole('button', { name: 'Done, catch up: Water the plants' }).click();
+				await expect(page.getByText('Mark “Water the plants” as done?')).toBeVisible();
 				await expect(
 					page.getByText('You can undo it right after.', { exact: false }),
 				).toBeVisible();
 				await expect(
-					page.getByRole('button', { name: 'Confirm catch-up: Take out the rubbish' }),
+					page.getByRole('button', { name: 'Confirm catch-up: Water the plants' }),
 				).toBeVisible();
 				await expectNoGermanChrome(page);
 				await page.getByRole('button', { name: 'Cancel' }).click();
@@ -170,8 +183,9 @@ test.describe('English cleaning rota', () => {
 				// New task form
 				await page.getByRole('button', { name: 'Add cleaning task' }).click();
 				await expect(page.getByRole('heading', { name: 'New cleaning task' })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'every 3 days' })).toBeVisible();
-				await expect(page.getByLabel('First due date (optional)')).toBeVisible();
+				const rhythm = page.getByLabel('Repeats', { exact: true });
+				await expect(rhythm.getByRole('option', { name: 'Every 3 days' })).toHaveCount(1);
+				await expect(page.getByLabel('First due', { exact: true })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Save task' })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
@@ -194,11 +208,11 @@ test.describe('English cleaning rota', () => {
 		await expectNoGermanChrome(page);
 	});
 
-	test('the overdue filter strip is English', async ({ page, context, baseURL }) => {
+	test('the overdue filter is English', async ({ page, context, baseURL }) => {
 		await prepare(page, context, baseURL, 390, 'light');
 		await navigateToFeature(page, `${CHORES}?filter=overdue`);
 		await dismissOnboarding(page);
-		await expect(page.getByText('Overdue tasks only')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Overdue', level: 2 })).toBeVisible();
 		await expect(page.getByText('Mop the kitchen')).toHaveCount(0);
 		await expectNoGermanChrome(page);
 		await page.getByRole('button', { name: 'Show all' }).click();
@@ -228,16 +242,17 @@ test.describe('English cleaning rota', () => {
 		await navigateToFeature(page, CHORES);
 		await dismissOnboarding(page);
 
+		await page.getByRole('button', { name: 'Time away', exact: true }).click();
 		await page.getByRole('button', { name: 'Add time away' }).click();
-		for (const label of ['Member who is away', 'From', 'Until', 'Reason (optional)']) {
+		for (const label of ['Who is away?', 'From', 'Until']) {
 			await expect(page.getByText(label, { exact: true })).toBeVisible();
 		}
-		await expect(page.getByPlaceholder('e.g. Holiday')).toBeVisible();
-		await page.getByLabel('Away from').fill('');
-		await expect(page.getByText('Choose a start and end date to save.')).toBeVisible();
-		await page
-			.getByLabel('Away from')
-			.fill(new Date(Date.now() + 2 * DAY_MS).toISOString().slice(0, 10));
+		await expect(page.getByPlaceholder('Reason (optional), e.g. holiday')).toBeVisible();
+		const from = page.getByLabel('From', { exact: true });
+		await from.fill('');
+		await expect(page.getByText('Pick a day')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Save time away' })).toBeDisabled();
+		await from.fill(new Date(Date.now() + 2 * DAY_MS).toISOString().slice(0, 10));
 		await page.getByRole('button', { name: 'Save time away' }).click();
 		await expect(
 			page.getByText(
@@ -247,7 +262,11 @@ test.describe('English cleaning rota', () => {
 		await expectNoGermanChrome(page);
 		await expectNoSidewaysScroll(page, 320);
 
-		await expect(page.getByRole('link', { name: 'Show all (5)' })).toBeVisible();
+		await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+		await expect(
+			page.getByText('People who are away get no new tasks during that time.'),
+		).toBeVisible();
+		await expect(page.locator('li[id^="absence-"]')).toHaveCount(5);
 		const remove = page.getByRole('button', { name: /^Remove time away for Anna/ }).first();
 		await remove.click();
 		await expect(
@@ -278,42 +297,41 @@ test.describe('English cleaning rota', () => {
 		await navigateToFeature(page, CHORES);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'I’ll take it: Take out the rubbish' }).click();
+		await page.getByRole('button', { name: 'I’ll do it: Take out the rubbish' }).click();
 		await expect(
 			page.getByText('The task could not be taken over', { exact: false }),
 		).toBeVisible();
 
-		await page.getByRole('button', { name: 'Task actions: Take out the rubbish' }).click();
-		await page
-			.getByRole('button', { name: 'Ask for a swap on the noticeboard: Take out the rubbish' })
-			.click();
+		const own = await openSheet(page, 'mine', 'Clean the bathroom');
+		await own.getByRole('button', { name: 'Ask for a swap' }).click();
 		await expect(
 			page.getByText('The swap request could not be posted', { exact: false }),
 		).toBeVisible();
-		await page.getByRole('button', { name: 'Edit task: Take out the rubbish' }).click();
-		await expect(page.getByRole('heading', { name: 'Edit task' })).toBeVisible();
-		for (const label of ['Task', 'Assigned to', 'Due on', 'Repeats']) {
-			await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+
+		await openSheet(page, 'late', 'Take out the rubbish');
+		await page.getByRole('button', { name: 'More actions: Take out the rubbish' }).click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+		const form = page.getByRole('dialog', { name: 'Edit task' });
+		for (const label of ['Assigned to', 'Repeats', 'Due on', 'Next due date', 'Effort']) {
+			await expect(form.getByText(label, { exact: true })).toBeVisible();
 		}
-		await page.getByLabel('Task', { exact: true }).fill('Take out the recycling');
-		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await form.getByLabel('Task', { exact: true }).fill('Take out the recycling');
+		await form.getByRole('button', { name: 'Save changes' }).click();
 		await expect(
-			page
-				.getByLabel('Edit task')
-				.getByText('The task could not be edited: Try again in a moment.'),
+			form.getByText('The task could not be edited: Try again in a moment.'),
 		).toBeVisible();
 		await expectNoGermanChrome(page);
-		await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+		await form.getByRole('button', { name: 'Close' }).click();
+		await expect(form).toBeHidden();
 
-		await page.getByRole('button', { name: 'How tasks are shared out' }).click();
-		await expect(
-			page.getByText(
-				'Lightest load first (effort and how often a task comes round count), nobody twice in a row',
-			),
-		).toBeVisible();
-		await expect(
-			page.getByText('Recalculated after each task, people who are away are skipped'),
-		).toBeVisible();
+		await page
+			.getByRole('region', { name: /^Done in / })
+			.getByRole('button')
+			.click();
+		const share = page.getByRole('dialog', { name: 'Who does what' });
+		await expect(share.getByText('A new task is best for you')).toBeVisible();
+		await expect(share.getByText('Whoever has the least to do is up next.')).toBeVisible();
+		await expect(share.getByText('people who are away are skipped')).toBeVisible();
 		await expectNoGermanChrome(page);
 	});
 
@@ -333,8 +351,8 @@ test.describe('English cleaning rota', () => {
 		await page.route(`**${BASE}/chores/mine/complete`, (route) =>
 			route.fulfill({ json: confirmed('mine', 'anna') }),
 		);
-		await page.route(`**${BASE}/chores/late/complete`, (route) =>
-			route.fulfill({ json: confirmed('late', FIXTURE_WG.memberId) }),
+		await page.route(`**${BASE}/chores/own-late/complete`, (route) =>
+			route.fulfill({ json: confirmed('own-late', FIXTURE_WG.memberId) }),
 		);
 		await navigateToFeature(page, CHORES);
 		await dismissOnboarding(page);
@@ -345,12 +363,10 @@ test.describe('English cleaning rota', () => {
 		await expect(page.getByText(/Clean the bathroom is done\. Anna is up next on /)).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
 
-		await page.getByRole('button', { name: 'Catch up: Take out the rubbish' }).click();
-		await expect(page.getByText('You are up next.', { exact: false })).toBeVisible();
-		await page.getByRole('button', { name: 'Confirm catch-up: Take out the rubbish' }).click();
-		await expect(
-			page.getByText(/Take out the rubbish is done\. You are up next on /),
-		).toBeVisible();
+		await page.getByRole('button', { name: 'Done, catch up: Water the plants' }).click();
+		await expect(page.getByText('Anna is up next.', { exact: false })).toBeVisible();
+		await page.getByRole('button', { name: 'Confirm catch-up: Water the plants' }).click();
+		await expect(page.getByText(/Water the plants is done\. You are up next on /)).toBeVisible();
 		await expectNoGermanChrome(page);
 	});
 

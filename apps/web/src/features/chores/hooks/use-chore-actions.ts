@@ -18,6 +18,9 @@ import type { ChorePageContext } from './chore-page-context';
 import { useChoreCompletion } from './use-chore-completion';
 import { useChoreSkip } from './use-chore-skip';
 
+/** The check draws itself (180 ms), the row folds away (260 ms), then the plan moves the chore on. */
+const LEAVE_MS = 460;
+
 /** Completing (a late chore after a confirm tap), swap request, taking over and removing a chore. */
 export function useChoreActions(ctx: ChorePageContext) {
 	const {
@@ -69,22 +72,20 @@ export function useChoreActions(ctx: ChorePageContext) {
 
 	const { handleSkip } = useChoreSkip(ctx, isStillQueued, clearSwapRequested);
 
-	function restore(previousChore: Chore): void {
+	/** Puts this version of the chore into the plan, also when a refresh dropped it meanwhile. */
+	function put(chore: Chore): void {
 		updateChores((current) =>
-			current.some((item) => item.id === previousChore.id)
-				? current.map((item) => (item.id === previousChore.id ? previousChore : item))
-				: [...current, previousChore],
+			current.some((item) => item.id === chore.id)
+				? current.map((item) => (item.id === chore.id ? chore : item))
+				: [...current, chore],
 		);
 	}
 
 	/** The chore stays in the plan offline: move it to its next date and assignee locally. */
 	function advanceLocally(previousChore: Chore): void {
 		const localNextDueAt = predictNextDueAt(previousChore);
-		if (!localNextDueAt) {
-			// Without a valid date there is nothing to move; the row stays as it was.
-			restore(previousChore);
-			return;
-		}
+		// Without a valid date there is nothing to move; the row stays as it was.
+		if (!localNextDueAt) return;
 		const localNextAssignee = chooseNextAvailableMember({
 			members: activeMembers,
 			currentMemberId: previousChore.assignedMemberId,
@@ -101,12 +102,23 @@ export function useChoreActions(ctx: ChorePageContext) {
 		]);
 	}
 
-	async function handleComplete(chore: Chore): Promise<void> {
+	/**
+	 * `leaveSheet` is given when the tap came from the detail sheet: it closes the sheet before the
+	 * plan moves the chore, and learns whether the chore leaves its place.
+	 */
+	async function handleComplete(
+		chore: Chore,
+		leaveSheet?: (completed: boolean) => void,
+	): Promise<void> {
 		if (isPending(chore.id) || isStillQueued(chore)) return;
 
-		// A late chore asks first (tap → arm, second tap → commit); every other one completes at once
-		// and offers an undo.
-		if (getChoreStatus(chore.nextDueAt).action === 'catchUp' && completeConfirmId !== chore.id) {
+		// A late chore asks first (tap → arm, second tap → commit) unless the detail sheet already
+		// showed what is being completed; every other one completes at once and offers an undo.
+		if (
+			!leaveSheet &&
+			getChoreStatus(chore.nextDueAt).action === 'catchUp' &&
+			completeConfirmId !== chore.id
+		) {
 			setActionError(null);
 			setCompleteConfirmId(chore.id);
 			return;
@@ -118,27 +130,31 @@ export function useChoreActions(ctx: ChorePageContext) {
 		const previousChore = items.find((item) => item.id === chore.id) ?? chore;
 		// Nothing in the plan was ever done on this device's list: this is the first completion.
 		const isFirstCompletion = items.every((item) => !item.lastCompletedAt);
-		updateChores((current) => current.filter((item) => item.id !== chore.id));
 
 		const outcome = await completeChore(chore);
+		if (outcome.kind === 'completed') {
+			// Only the answer of the server lets the row say "done".
+			setCompleteConfirmId(null);
+			startPending(pendingKeys.completed(chore.id));
+			await new Promise((resolve) => setTimeout(resolve, LEAVE_MS));
+			endPending(pendingKeys.completed(chore.id));
+		}
+		leaveSheet?.(outcome.kind === 'completed' || outcome.kind === 'queued');
 		switch (outcome.kind) {
 			case 'completed':
 				if (isFirstCompletion) posthog.capture('first_chore_completed');
 				// Completing a chore closes the swap request; a new one is possible for the next occurrence.
 				clearSwapRequested(chore.id);
 				if (outcome.next) {
-					const next = outcome.next;
-					const completed: Chore = {
+					put({
 						...chore,
-						...next,
+						...outcome.next,
 						lastCompletedAt: new Date().toISOString(),
 						lastCompletedByName: identity.name,
-					};
-					updateChores((current) =>
-						current.some((item) => item.id === chore.id)
-							? current.map((item) => (item.id === chore.id ? completed : item))
-							: [...current, completed],
-					);
+					});
+				} else {
+					// The next date is unknown until the reload below brings it.
+					updateChores((current) => current.filter((item) => item.id !== chore.id));
 				}
 				break;
 			case 'queued':
@@ -148,11 +164,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 			case 'not_found':
 				updateChores((current) => current.filter((item) => item.id !== chore.id));
 				break;
-			case 'already_completed':
-			case 'occurrence_changed':
-				break;
-			default:
-				restore(previousChore);
+			// Everything else leaves the chore where it is; the feedback below says why.
 		}
 
 		const feedback = choreCompletionFeedback(
@@ -167,7 +179,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 		);
 		const message = render(feedback.message);
 		const undo = undoAction(outcome, chore, () => {
-			restore(previousChore);
+			put(previousChore);
 			refreshCount();
 			void load(false);
 		});

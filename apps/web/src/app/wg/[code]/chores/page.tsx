@@ -2,26 +2,31 @@
 import { Plus } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { ItemGroup } from '@/components/ui/item';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { OfflineQueueNotice } from '@/components/wg/OfflineQueueNotice';
-import { SubNav } from '@/components/wg/SubNav';
+import { Stage, StageSheet } from '@/components/wg/Stage';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { AbsencePanel } from '@/features/chores/components/AbsencePanel';
+import { berlinDayKey } from '@/core/utils/berlin-day';
+import { getChoreStatus } from '@/features/chores/chore-status';
+import { AbsenceSheet, AwayRow } from '@/features/chores/components/AbsenceSheet';
+import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
+import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
+import { ChoreEditDrawer } from '@/features/chores/components/ChoreEditDrawer';
 import { ChoreForm } from '@/features/chores/components/ChoreForm';
-import { ChoreListEmpty } from '@/features/chores/components/ChoreListEmpty';
-import { ChoreRow } from '@/features/chores/components/ChoreRow';
+import { ChoreListEmpty, EmptyStage } from '@/features/chores/components/ChoreListEmpty';
+import { ChorePlan } from '@/features/chores/components/ChorePlan';
+import { ChoreSheet } from '@/features/chores/components/ChoreSheet';
 import { ChoresHeader } from '@/features/chores/components/ChoresHeader';
-import { FairnessPanel } from '@/features/chores/components/FairnessPanel';
+import type { PlanChore } from '@/features/chores/components/chore-types';
+import { FairnessSheet, MonthFaces } from '@/features/chores/components/FairnessSheet';
 import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
-import { useMessage } from '@/shared/i18n/message';
 
 const ConfirmDialog = dynamic(() =>
 	import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog),
@@ -29,149 +34,249 @@ const ConfirmDialog = dynamic(() =>
 
 export default function ChoresPage() {
 	const t = useTranslations('chores.page');
-	const render = useMessage();
-	const { wg, members, identity, isAdmin } = useWg();
-	const {
-		absenceAddPending,
-		absenceEnd,
-		absenceError,
-		absenceParam,
-		absenceListError,
-		absenceMemberId,
-		absenceReason,
-		absenceStart,
-		absences,
-		absencesPanelActive,
-		absentMemberIds,
-		actionError,
-		actionNotice,
-		activeMembers,
-		add,
-		addAbsence,
-		applyChoreSuggestion,
-		applyQuickChore,
-		cancelComplete,
-		choreAddPending,
-		choreGroups,
-		completeConfirmId,
-		confirmSuggestion,
-		fairness,
-		flashAbsenceId,
-		handleAssignedMemberIdChange,
-		handleComplete,
-		handleEdit,
-		handleIntervalPresetSelect,
-		handleRecurrenceUnitToggle,
-		handleRemove,
-		handleSkip,
-		handleSwapRequest,
-		handleTakeOver,
-		health,
-		hiddenAbsenceCount,
-		highlightedId,
-		initialLoading,
-		isPending,
-		items,
-		load,
-		loadError,
-		memberLookup,
-		monthCompletions,
-		newAssigned,
-		newEffort,
-		newFirstDue,
-		newInterval,
-		newNotes,
-		newRecurrenceType,
-		newScheduleMode,
-		newTitle,
-		nextAssigneeByChoreId,
-		overdueFilter,
-		ownDueCount,
-		pendingSuggestion,
-		queuedCount,
-		refreshing,
-		removeAbsence,
-		setAbsenceEnd,
-		setAbsenceMemberId,
-		setAbsenceReason,
-		setAbsenceStart,
-		setConfirmSuggestion,
-		setNewEffort,
-		setNewFirstDue,
-		setNewNotes,
-		setNewScheduleMode,
-		setNewTitle,
-		setShowForm,
-		showForm,
-		showSkeleton,
-		swapRequestedIds,
-		titleInputRef,
-		visibleAbsences,
-	} = useChoresPage();
-	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
-	const actionErrorVisible = Boolean(actionError) && !showForm && !completeConfirmId;
-	// The error is shown at the top; someone at the absence form below would not see it otherwise.
+	const tRow = useTranslations('chores.row');
+	const { members, identity, isAdmin } = useWg();
+	const plan = useChoresPage();
+	const { actions, actionError, chores, create, memberLookup, loadError } = plan;
+	const [day, setDay] = useState<string | null>(null);
+	const [sheet, setSheet] = useState<{ id: string; open: boolean; photo: HTMLElement | null }>();
+	const [editId, setEditId] = useState<string | null>(null);
+	const [confirm, setConfirm] = useState<{ kind: 'skip' | 'remove'; chore: PlanChore } | null>(
+		null,
+	);
+	const [fairnessOpen, setFairnessOpen] = useState(false);
+	const completedRef = useRef<string | null>(null);
+
+	const find = (id: string | null | undefined) => chores.find((chore) => chore.id === id);
+	const closeSheet = () => setSheet((current) => current && { ...current, open: false });
+	const sheetChore = find(sheet?.id);
+	const late = find(actions.completeConfirmId);
+	const empty = !plan.initialLoading && chores.length === 0;
+	const roster = plan.activeMembers;
+
+	const actionErrorVisible =
+		Boolean(actionError) && !create.showForm && !actions.completeConfirmId && !editId;
+	// The error is shown at the top; someone further down the list would not see it otherwise.
 	useEffect(() => {
 		if (actionErrorVisible) {
 			document.getElementById('chore-action-error')?.scrollIntoView({ block: 'nearest' });
 		}
 	}, [actionErrorVisible]);
 
+	const confirmDialog = confirm && (
+		<ConfirmDialog
+			open
+			onClose={() => setConfirm(null)}
+			onConfirm={() => {
+				closeSheet();
+				if (confirm.kind === 'skip') void actions.handleSkip(confirm.chore);
+				else void actions.handleRemove(confirm.chore.id);
+			}}
+			title={tRow(`${confirm.kind}Title`, { title: confirm.chore.title })}
+			description={tRow(`${confirm.kind}Body`)}
+			confirmLabel={tRow(`${confirm.kind}Confirm`)}
+			variant={confirm.kind === 'remove' ? 'danger' : 'default'}
+		/>
+	);
+
 	return (
-		<div data-household-content className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3">
-			<SubNav liveCount={ownDueCount} />
+		<div className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col">
 			<ChoresHeader
-				itemCount={items.length}
-				loading={showSkeleton}
-				health={!showSkeleton && items.length > 0 ? health : null}
+				itemCount={chores.length}
+				loading={plan.showSkeleton}
+				health={!plan.showSkeleton && chores.length > 0 ? plan.health : null}
+			/>
+			{empty && !loadError ? (
+				<EmptyStage />
+			) : (
+				<Stage ground="green">
+					<ChoreCalendar
+						weeks={plan.weeks}
+						todayKey={berlinDayKey(new Date())}
+						selected={day}
+						onSelect={setDay}
+						nameOf={(chore) =>
+							chore.assignedMemberId ? memberLookup(chore.assignedMemberId).name : null
+						}
+					/>
+				</Stage>
+			)}
+			<StageSheet className="gap-6">
+				<div className="flex flex-col gap-3 empty:hidden">
+					{actionErrorVisible && (
+						<Alert
+							variant="destructive"
+							id="chore-action-error"
+							// Up to the top of the page: halfway the stage has already faded and looks empty.
+							className="scroll-mt-[min(24rem,50dvh)]"
+						>
+							<AlertDescription>{actionError}</AlertDescription>
+						</Alert>
+					)}
+					{plan.actionNotice && (
+						<ActionNoticeBanner notice={{ tone: 'success', message: plan.actionNotice }} />
+					)}
+					{plan.queuedCount > 0 && (
+						<output aria-live="polite">
+							<OfflineQueueNotice queuedCount={plan.queuedCount} />
+						</output>
+					)}
+					{loadError && (
+						<LoadErrorBanner
+							message={loadError}
+							onRetry={() => void plan.load(true)}
+							busy={plan.initialLoading || plan.refreshing}
+							retryLabel={t('reload')}
+						/>
+					)}
+				</div>
+				{plan.showSkeleton ? (
+					<ListSkeleton />
+				) : empty ? (
+					!loadError && <ChoreListEmpty onQuickChore={create.applyQuickChore} />
+				) : (
+					<ChorePlan
+						plan={plan}
+						memberId={identity.memberId}
+						day={plan.weeks.flat().find((entry) => entry.key === day)}
+						onShowAll={() => setDay(null)}
+						onAdd={() => {
+							if (day) create.changeFields({ dueDay: day });
+							create.setShowForm(true);
+						}}
+						onOpen={(id, photo) => {
+							completedRef.current = null;
+							setSheet({ id, open: true, photo });
+						}}
+						onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
+					/>
+				)}
+				{!plan.showSkeleton && !day && <AwayRow absences={plan.absences} />}
+				{!plan.showSkeleton && !empty && !day && (
+					<MonthFaces
+						members={roster}
+						completions={plan.monthCompletions}
+						currentMemberId={identity.memberId}
+						onOpen={() => setFairnessOpen(true)}
+					/>
+				)}
+			</StageSheet>
+
+			<ChoreSheet
+				open={Boolean(sheet?.open)}
+				onClose={closeSheet}
+				chore={sheetChore}
+				photo={sheet?.photo ?? null}
+				gone={() => completedRef.current === sheet?.id}
+				assignee={memberLookup(sheetChore?.assignedMemberId ?? null).name}
+				isMine={sheetChore?.assignedMemberId === identity.memberId}
+				isAdmin={isAdmin}
+				busy={sheetChore ? plan.choreBusy(sheetChore) : false}
+				completing={sheetChore ? plan.isPending(sheetChore.id) : false}
+				completed={sheetChore ? plan.isPending(pendingKeys.completed(sheetChore.id)) : false}
+				swapRequested={sheetChore ? actions.swapRequestedIds.has(sheetChore.id) : false}
+				nextAssignee={(sheetChore && plan.nextAssigneeByChoreId.get(sheetChore.id)) ?? null}
+				onComplete={(chore) =>
+					void actions.handleComplete(chore, (completed) => {
+						if (completed) completedRef.current = chore.id;
+						// While the request ran, the sheet may have moved on to another chore.
+						setSheet((current) =>
+							current?.id === chore.id ? { ...current, open: false } : current,
+						);
+					})
+				}
+				onTakeOver={(chore) => {
+					closeSheet();
+					void actions.handleTakeOver(chore);
+				}}
+				onSwap={(chore) => {
+					closeSheet();
+					void actions.handleSwapRequest(chore);
+				}}
+				onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
+				onRemove={(chore) => setConfirm({ kind: 'remove', chore })}
+				onEdit={(chore) => {
+					closeSheet();
+					setEditId(chore.id);
+				}}
+			>
+				{sheet?.open && confirmDialog}
+			</ChoreSheet>
+			{!sheet?.open && confirmDialog}
+			{late && (
+				<ChoreCompleteDialog
+					open
+					title={late.title}
+					action={getChoreStatus(late.nextDueAt).action}
+					busy={plan.choreBusy(late)}
+					error={actionError}
+					nextAssignee={plan.nextAssigneeByChoreId.get(late.id) ?? null}
+					notes={late.notes ?? null}
+					onCancel={actions.cancelComplete}
+					onConfirm={() => void actions.handleComplete(late)}
+				/>
+			)}
+			<ChoreEditDrawer
+				chore={find(editId)}
+				onClose={() => setEditId(null)}
+				members={roster}
+				pending={editId ? plan.isPending(pendingKeys.edit(editId)) : false}
+				error={editId ? actionError : null}
+				onSave={async (base, changes) => {
+					const result = await actions.handleEdit(base, changes);
+					if (result === 'saved') setEditId(null);
+					return result;
+				}}
+			/>
+			<AbsenceSheet
+				absences={plan.absences}
+				members={isAdmin ? roster : roster.filter((member) => member.id === identity.memberId)}
+				currentMemberId={identity.memberId}
+				isAdmin={isAdmin}
+			/>
+			<FairnessSheet
+				open={fairnessOpen}
+				onClose={() => setFairnessOpen(false)}
+				fairness={plan.fairness}
+				members={members.filter(
+					(member) => member.active || (plan.monthCompletions[member.id] ?? 0) > 0,
+				)}
+				completions={plan.monthCompletions}
+				currentMemberId={identity.memberId}
 			/>
 			<ChoreForm
-				open={showForm}
-				onClose={() => setShowForm(false)}
+				open={create.showForm}
+				onClose={() => create.setShowForm(false)}
 				error={actionError}
-				title={newTitle}
-				onTitleChange={setNewTitle}
-				titleInputRef={titleInputRef}
-				interval={newInterval}
-				recurrenceType={newRecurrenceType}
-				onRecurrenceUnitToggle={handleRecurrenceUnitToggle}
-				onIntervalPresetSelect={handleIntervalPresetSelect}
-				firstDueDate={newFirstDue}
-				onFirstDueDateChange={setNewFirstDue}
-				scheduleMode={newScheduleMode}
-				onScheduleModeChange={setNewScheduleMode}
-				effort={newEffort}
-				onEffortChange={setNewEffort}
-				notes={newNotes}
-				onNotesChange={setNewNotes}
-				assignedMemberId={newAssigned}
-				onAssignedMemberIdChange={handleAssignedMemberIdChange}
-				members={activeMembers}
-				pending={choreAddPending}
-				onSubmit={() => void add()}
+				values={create.values}
+				onChange={create.changeFields}
+				titleInputRef={create.titleInputRef}
+				members={roster}
+				pending={plan.choreAddPending}
+				onSubmit={() => void create.add()}
 			>
-				{pendingSuggestion && (
+				{create.pendingSuggestion && (
 					<Alert>
 						<AlertDescription>
 							<p>{t('draftKept')}</p>
 							<Button
 								type="button"
 								variant="outline"
-								onClick={() => setConfirmSuggestion(true)}
-								disabled={choreAddPending}
-								className="h-auto whitespace-normal text-foreground"
+								onClick={() => create.setConfirmSuggestion(true)}
+								disabled={plan.choreAddPending}
+								className="text-foreground"
 							>
-								{t('discardDraftAndTake', { title: pendingSuggestion.title })}
+								{t('discardDraftAndTake', { title: create.pendingSuggestion.title })}
 							</Button>
 						</AlertDescription>
 					</Alert>
 				)}
-				{confirmSuggestion && (
+				{create.confirmSuggestion && (
 					<ConfirmDialog
 						open
-						onClose={() => setConfirmSuggestion(false)}
+						onClose={() => create.setConfirmSuggestion(false)}
 						onConfirm={() => {
-							if (pendingSuggestion) applyChoreSuggestion(pendingSuggestion);
+							if (create.pendingSuggestion) create.applyChoreSuggestion(create.pendingSuggestion);
 						}}
 						title={t('discardTitle')}
 						description={t('discardBody')}
@@ -180,131 +285,9 @@ export default function ChoresPage() {
 					/>
 				)}
 			</ChoreForm>
-			{actionErrorVisible && (
-				<Alert variant="destructive" id="chore-action-error" className="scroll-mt-24">
-					<AlertDescription>{actionError}</AlertDescription>
-				</Alert>
-			)}
-			{actionNotice && <ActionNoticeBanner notice={{ tone: 'success', message: actionNotice }} />}
-			{queuedCount > 0 && (
-				<output aria-live="polite">
-					<OfflineQueueNotice queuedCount={queuedCount} />
-				</output>
-			)}
-			{loadError && (
-				<LoadErrorBanner
-					message={loadError}
-					onRetry={() => void load(true)}
-					busy={initialLoading || refreshing}
-					retryLabel={t('reload')}
-				/>
-			)}
-
-			{showSkeleton ? (
-				<ListSkeleton />
-			) : loadError && items.length === 0 ? null : items.length === 0 && !initialLoading ? (
-				<ChoreListEmpty onQuickChore={applyQuickChore} />
-			) : (
-				<div id="chore-list" className="flex flex-col gap-4">
-					{overdueFilter.active && (
-						<div className="flex flex-wrap items-center justify-between gap-2">
-							<p className="text-xs text-muted-foreground">{t('overdueOnly')}</p>
-							<Button variant="outline" size="sm" onClick={overdueFilter.showAll}>
-								{t('showAll')}
-							</Button>
-						</div>
-					)}
-					{choreGroups.map((group) => (
-						<section
-							key={group.key}
-							aria-labelledby={`chore-group-${group.key}`}
-							className="flex flex-col gap-2"
-						>
-							<h2
-								id={`chore-group-${group.key}`}
-								className="text-meta font-medium text-muted-foreground"
-							>
-								{render(group.label)}
-							</h2>
-							<ItemGroup
-								aria-label={render(group.label)}
-								className="gap-0 divide-y overflow-hidden rounded-xl border"
-							>
-								{group.chores.map((chore) => (
-									<ChoreRow
-										key={chore.id}
-										chore={chore}
-										isAdmin={isAdmin}
-										assignee={memberLookup(chore.assignedMemberId)}
-										members={activeMembers}
-										isMine={chore.assignedMemberId === identity.memberId}
-										isPending={isPending(chore.id)}
-										isSwapPending={isPending(pendingKeys.swap(chore.id))}
-										isSwapRequested={swapRequestedIds.has(chore.id)}
-										isSkipPending={isPending(pendingKeys.skip(chore.id))}
-										isTakePending={isPending(pendingKeys.take(chore.id))}
-										isEditPending={isPending(pendingKeys.edit(chore.id))}
-										isCompleteArmed={completeConfirmId === chore.id}
-										completeError={actionError}
-										nextAssignee={nextAssigneeByChoreId.get(chore.id) ?? null}
-										onCancelComplete={cancelComplete}
-										onComplete={handleComplete}
-										onSkip={handleSkip}
-										onSwapRequest={handleSwapRequest}
-										onTakeOver={handleTakeOver}
-										onEdit={handleEdit}
-										onRemove={handleRemove}
-										highlighted={highlightedId === chore.id}
-									/>
-								))}
-							</ItemGroup>
-						</section>
-					))}
-				</div>
-			)}
-			{!showSkeleton && items.length > 0 && (
-				<FairnessPanel
-					fairness={fairness}
-					monthCompletions={monthCompletions}
-					members={members.map((member) => ({ id: member.id, name: member.name }))}
-					currentMemberId={identity.memberId}
-				/>
-			)}
-			{!showSkeleton && (items.length > 0 || absences.length > 0 || absencesPanelActive) && (
-				<AbsencePanel
-					active={absencesPanelActive}
-					absentCount={absentMemberIds.length}
-					// The API allows absences only for oneself or as admin.
-					members={
-						isAdmin ? activeMembers : activeMembers.filter((m) => m.id === identity.memberId)
-					}
-					memberId={absenceMemberId}
-					onMemberIdChange={setAbsenceMemberId}
-					start={absenceStart}
-					onStartChange={setAbsenceStart}
-					end={absenceEnd}
-					onEndChange={setAbsenceEnd}
-					reason={absenceReason}
-					onReasonChange={setAbsenceReason}
-					pending={absenceAddPending}
-					onAdd={() => void addAbsence()}
-					hiddenCount={hiddenAbsenceCount}
-					totalCount={absences.length}
-					allAbsencesHref={`${wgBaseHref}/chores?panel=absences`}
-					visibleAbsences={visibleAbsences}
-					currentMemberId={identity.memberId}
-					isAdmin={isAdmin}
-					highlightedAbsenceId={absenceParam}
-					flashedAbsenceId={flashAbsenceId}
-					onRemove={(id) => void removeAbsence(id)}
-					isPending={isPending}
-					error={absenceError}
-					listError={absenceListError}
-				/>
-			)}
 			<ThumbAction>
-				<Button type="button" className="min-h-11 w-full" onClick={() => setShowForm(true)}>
-					<Plus data-icon="inline-start" aria-hidden />
+				<Button type="button" onClick={() => create.setShowForm(true)}>
+					<Plus aria-hidden />
 					{t('add')}
 				</Button>
 			</ThumbAction>
