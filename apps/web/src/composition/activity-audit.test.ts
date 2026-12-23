@@ -7,7 +7,9 @@ mock.module('@/core/infra/observability', {
 	namedExports: { captureException: () => undefined, logApiError: () => undefined },
 });
 
-const { auditActivitySentence, auditDetail } = await import('./activity-audit');
+const { auditActivitySentence, auditDetail, auditEntry, getAuditHref } = await import(
+	'./activity-audit'
+);
 const { buildActivityTimeline } = await import('./activity');
 const { serverRenderContext } = await import('@/core/i18n/render-context');
 
@@ -106,11 +108,44 @@ test('the timeline renders audit rows, system rows and details per locale', () =
 	assert.equal(english?.selfText, undefined);
 	assert.equal(english?.detail, 'with image');
 	assert.equal(englishSystem?.text, 'Miete was taken from a fixed-cost template.');
-	assert.equal(englishSystem?.detail, 'Miete · next due 1 Nov');
+	assert.equal(englishSystem?.detail, 'Miete · next due 1\u00a0Nov');
 });
 
 test('the split count detail pluralises in German', () => {
 	const de = serverRenderContext('de');
-	assert.equal(auditDetail(JSON.stringify({ splitCount: 1 }), de), '1 Aufteilung');
-	assert.equal(auditDetail(JSON.stringify({ splitCount: 3 }), de), '3 Aufteilungen');
+	assert.equal(auditDetail(JSON.stringify({ splitCount: 1 }), de), 'aufgeteilt auf 1 Person');
+	assert.equal(auditDetail(JSON.stringify({ splitCount: 3 }), de), 'aufgeteilt auf 3 Personen');
+});
+
+test('an edit says whether it changed the status or the price', () => {
+	const change = (eventType: string, metadata: object) =>
+		auditEntry({ eventType, metadataJson: JSON.stringify(metadata) }).change;
+	assert.equal(change('announcement.updated', { status: 'open' }), 'edited');
+	assert.equal(
+		change('announcement.updated', { status: 'resolved', statusChanged: true }),
+		'resolved',
+	);
+	assert.equal(change('announcement.updated', { status: 'open', statusChanged: true }), 'reopened');
+	const price = { amountCents: 5000, previousAmountCents: 4000 };
+	assert.equal(change('expense.updated', price), 'repriced');
+	assert.equal(change('expense.updated', { ...price, previousAmountCents: 5000 }), 'edited');
+	assert.equal(change('wg.updated', {}), undefined);
+});
+
+test('an entry keeps the old price and how much was taken out', () => {
+	const entry = (eventType: string, metadata: object) =>
+		auditEntry({ eventType, metadataJson: JSON.stringify(metadata) });
+	assert.equal(
+		entry('expense.updated', { amountCents: 5000, previousAmountCents: 4000 }).previousAmountCents,
+		4000,
+	);
+	const consumed = { name: 'Klopapier', unit: 'roll', appliedDelta: -2 };
+	assert.deepEqual(entry('inventory.consumed', consumed).used, { quantity: 2, unit: 'roll' });
+	assert.equal(entry('inventory.consumed', { name: 'Klopapier' }).used, undefined);
+});
+
+test('a fixed cost links to itself, never to a new expense', () => {
+	const row = { entityType: 'recurring_expense', entityId: 'rent' };
+	for (const eventType of ['recurring.updated', 'recurring.deleted'])
+		assert.equal(getAuditHref({ ...row, eventType }), '/recurring?highlight=rent');
 });

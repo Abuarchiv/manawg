@@ -1,33 +1,28 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
-import {
-	type ActivityFilter,
-	activityDayRelation,
-	activityWindowState,
-	filterActivityItems,
-} from '@/composition/activity';
+import { activityDayRelation, activityWindowState } from '@/composition/activity';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import type { Thing } from '@/shared/things';
 import { ActivityFilters, FILTER_BUTTON_ID } from './ActivityFilters';
 import { FeedRow } from './FeedRow';
-import { buildFeed, type FeedDay, type FeedEntry } from './feed-entries';
+import { type AreaFilter, areaOf } from './feed-areas';
+import { buildFeed, entriesAboveOpen, type FeedDay, type FeedEntry } from './feed-entries';
 import { OpenReminders } from './OpenReminders';
 import { useActivityFeed } from './use-activity-feed';
 
 const PAGE_SIZE = 80;
 const MAX_ITEMS = 320;
-/** What stays above the open things: the newest entry and the one after it. */
-const FIRST = 2;
 
 function Nothing({
 	thing,
@@ -47,15 +42,17 @@ function Nothing({
 	);
 }
 
-/** "Heute" and the date. Days are Berlin calendar days, named in the reader's language. */
+/** Days are Berlin calendar days, named in the reader's language. */
+const berlinDay = (locale: Locale, date: string, options: Intl.DateTimeFormatOptions) =>
+	dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(new Date(date));
+
+/** "Heute" and the date. */
 function DayHead({ date }: { date: string }) {
 	const t = useTranslations('activity.page');
 	const locale = useLocale() as Locale;
 	const relation = activityDayRelation(date);
 	const format = (options: Intl.DateTimeFormatOptions) =>
-		dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(
-			new Date(`${date}T12:00:00.000Z`),
-		);
+		berlinDay(locale, `${date}T12:00:00.000Z`, options);
 	return (
 		<h2 className="flex flex-wrap items-baseline justify-between gap-x-3">
 			<span className="inline-block text-[1.625rem] leading-8 font-bold tracking-[-0.04em] first-letter:uppercase">
@@ -71,7 +68,8 @@ function DayHead({ date }: { date: string }) {
 export default function ActivityPage() {
 	const t = useTranslations('activity.page');
 	const tFeed = useTranslations('activity.feed');
-	const message = useMessage();
+	const render = useMessage();
+	const locale = useLocale() as Locale;
 	const { wg, identity, members } = useWg();
 	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 	// The server returns the newest N entries; "load more" raises N (see the activity route).
@@ -80,45 +78,52 @@ export default function ActivityPage() {
 		items,
 		reminders,
 		loaded,
+		complete,
+		failed,
 		loading,
 		error,
 		reload: reloadActivity,
 	} = useActivityFeed({ shareCode: wg.shareCode, memberId: identity.memberId, limit });
-	const [kind, setKind] = useState<ActivityFilter['kind']>('all');
+	const [area, setArea] = useState<AreaFilter | null>(null);
 	const [query, setQuery] = useState('');
 	const [who, setWho] = useState<string | null>(null);
 
 	// The settings link here for one person; reading it during render would differ from the server.
 	useEffect(() => setWho(new URLSearchParams(window.location.search).get('who')), []);
 
-	const visibleItems = useMemo(
-		() =>
-			filterActivityItems(
-				who ? items.filter((item) => item.memberId === who) : items,
-				{ kind, query, mineOnly: false },
-				identity.name,
-				identity.memberId,
-			),
-		[items, who, kind, query, identity.memberId, identity.name],
+	const chosen = items.filter(
+		(item) => (!who || item.memberId === who) && (!area || (areaOf(item) ?? 'flat') === area),
 	);
-	const days = useMemo(
-		() => buildFeed(visibleItems, items, identity.memberId, message),
-		[visibleItems, items, identity.memberId, message],
+	const days = buildFeed(chosen, items, identity.memberId, { locale, render }, query);
+	// What the two newest days show needs no reminder there. Further down the page a post is history,
+	// and what is still open deserves to be named at the top.
+	const shown = new Set(
+		days
+			.slice(0, 2)
+			.flatMap((day) =>
+				day.entries.flatMap(({ item, area, steps }) =>
+					steps || area === 'pinboard' ? (item.href ?? []) : [],
+				),
+			),
 	);
 
-	const hasActiveFilter = kind !== 'all' || who !== null || query.trim().length > 0;
+	const hasActiveFilter = area !== null || who !== null || query.trim().length > 0;
 	const windowState = activityWindowState(items.length, limit, MAX_ITEMS);
+	const pending = !complete && !failed;
+	// Nobody knows where the feed begins before the older rows are here.
+	const mayHaveMore = !complete || windowState.canLoadMore;
+	const oldest = items.at(-1);
 	const now = Date.now();
 
 	// The button goes away once everything is there; the keyboard stays at the end of the list.
 	const endRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
-		if (limit > PAGE_SIZE && !windowState.canLoadMore && document.activeElement === document.body)
+		if (limit > PAGE_SIZE && !mayHaveMore && document.activeElement === document.body)
 			endRef.current?.focus({ preventScroll: true });
-	}, [limit, windowState.canLoadMore]);
+	}, [limit, mayHaveMore]);
 
 	function resetFilters(): void {
-		setKind('all');
+		setArea(null);
 		setQuery('');
 		setWho(null);
 		// The button disappears with the empty state; the keyboard goes on where filters are chosen.
@@ -147,7 +152,8 @@ export default function ActivityPage() {
 		>
 			<h1 className="sr-only">{t('heading')}</h1>
 
-			{error && (
+			{/* A failed request for older rows speaks up where they are missing, at the end. */}
+			{error && (complete || !loaded) && (
 				<LoadErrorBanner
 					message={error}
 					onRetry={() => reloadActivity()}
@@ -161,11 +167,11 @@ export default function ActivityPage() {
 					people={members.filter((member) => member.active || member.id === who)}
 					who={who}
 					onWho={setWho}
-					kind={kind}
-					onKind={setKind}
+					area={area}
+					onArea={setArea}
 					query={query}
 					onQuery={setQuery}
-					count={visibleItems.length}
+					count={days.reduce((sum, day) => sum + day.entries.length, 0)}
 					active={hasActiveFilter}
 				/>
 			)}
@@ -173,13 +179,17 @@ export default function ActivityPage() {
 			{loaded && (
 				<>
 					{days.map((day, index) => {
-						const open = index === 0 && !hasActiveFilter && (reminders ?? []).length > 0;
-						const later = open ? day.entries.slice(FIRST) : [];
+						const open =
+							index === 0 && !hasActiveFilter
+								? (reminders ?? []).filter(({ href }) => !shown.has(href))
+								: [];
+						const above = open.length > 0 ? entriesAboveOpen(day.entries) : day.entries.length;
+						const later = day.entries.slice(above);
 						return (
 							<section key={day.date} className="flex flex-col gap-1.5">
 								<DayHead date={day.date} />
-								{rows(day, open ? day.entries.slice(0, FIRST) : day.entries)}
-								{open && <OpenReminders reminders={reminders ?? []} baseHref={wgBaseHref} />}
+								{rows(day, day.entries.slice(0, above))}
+								{open.length > 0 && <OpenReminders reminders={open} baseHref={wgBaseHref} />}
 								{later.length > 0 && (
 									<>
 										<SectionHead>{t('earlier')}</SectionHead>
@@ -202,24 +212,36 @@ export default function ActivityPage() {
 							</Nothing>
 						))}
 					<div ref={endRef} tabIndex={-1} className="text-center outline-none empty:hidden">
-						{items.length > 0 && hasActiveFilter && windowState.windowFull && (
+						{oldest && hasActiveFilter && (mayHaveMore || windowState.windowFull) && (
 							<p className="pb-5 text-meta text-muted-foreground">
-								{t('filteredWithin', { count: String(items.length) })}
+								{t('filteredWithin', {
+									date: berlinDay(locale, oldest.timestamp, { day: 'numeric', month: 'long' }),
+								})}
 							</p>
 						)}
-						{windowState.canLoadMore && (
-							<Button
-								type="button"
-								variant="secondary"
-								size="lg"
-								className="w-full"
-								aria-disabled={loading}
-								onClick={() => !loading && setLimit((current) => current + PAGE_SIZE)}
-							>
-								{t('loadOlder')}
-							</Button>
+						{mayHaveMore && (
+							<>
+								<p role="alert" className="pb-4 text-body font-semibold text-balance empty:hidden">
+									{failed && t('olderFailed')}
+								</p>
+								<Button
+									type="button"
+									variant="secondary"
+									size="lg"
+									className="w-full"
+									aria-disabled={pending}
+									onClick={() => {
+										if (pending) return;
+										if (failed) reloadActivity();
+										else setLimit((current) => current + PAGE_SIZE);
+									}}
+								>
+									{pending && <Spinner aria-hidden />}
+									{pending ? render({ key: 'common.loading' }) : t(failed ? 'retry' : 'loadOlder')}
+								</Button>
+							</>
 						)}
-						{items.length > 0 && !hasActiveFilter && !windowState.windowFull && (
+						{oldest && !hasActiveFilter && !mayHaveMore && !windowState.windowFull && (
 							<p className="text-meta text-muted-foreground">{t('start')}</p>
 						)}
 					</div>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
@@ -8,6 +9,7 @@ import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { ChangeBlock, Times, Trail } from './ChangeBlock';
 import { Note, Post } from './FeedNote';
 import { BLOCK, Cloth, CostRows, PRESS, Receipt, Strip, Tile } from './FeedPictures';
 import { type FeedEntry, isShared } from './feed-entries';
@@ -34,10 +36,15 @@ export function FeedRow({
 	const t = useTranslations('activity.feed');
 	const message = useMessage();
 	const locale = useLocale() as Locale;
-	const { item, text, detail, thing, deed, lead, picture, times, joined } = entry;
+	const { item, area, text, name, detail, thing, deed, steps, large, lead, picture, joined } =
+		entry;
 	const { kind } = item;
-	const small = kind === 'audit' && !thing;
-	const href = item.href && `${baseHref}${item.href}`;
+	// The app pauses a fixed cost by itself: the thing stands where otherwise a face is.
+	const byApp = item.memberId === null;
+	// One kind of change reads as a sentence like any other row; several stand below as a trail.
+	const trail = steps !== undefined && steps.length > 1;
+	const small = kind === 'audit' && !thing && !byApp && !trail;
+	const href = entry.href && `${baseHref}${entry.href}`;
 	const bundle = (entry.bundle ?? []).map((thing) => ({
 		...thing,
 		href: thing.href && `${baseHref}${thing.href}`,
@@ -46,21 +53,45 @@ export function FeedRow({
 	const shared = isShared(entry);
 	const costs = deed === 'fixedCosts' || deed === 'charged';
 	const who = item.memberId && item.memberId === memberId ? t('you') : item.memberName;
-	const amount =
+	const cost =
 		!group &&
 		item.amountCents !== undefined &&
 		formatEuroCents(item.amountCents, item.currency ?? 'EUR', { locale });
+	// A cash payment or a new price already stands in the sentence, which steps do not show.
+	const amount = cost && (large || trail || !text.includes(cost)) && cost;
+	const timeText = (iso: string) => {
+		// Below a dated heading the clock says more than "3 days ago".
+		if (!today)
+			return dateTimeFormat(locale, {
+				hour: '2-digit',
+				minute: '2-digit',
+				timeZone: 'Europe/Berlin',
+			}).format(new Date(iso));
+		const ago = message(relativeTimeMessage(iso, now, locale));
+		// It never stands inside a sentence here.
+		return ago.charAt(0).toUpperCase() + ago.slice(1);
+	};
+	const place = area && t(`place.${area}`);
+	if (large)
+		return (
+			<ChangeBlock
+				entry={entry}
+				who={who}
+				place={place}
+				amount={amount}
+				href={href}
+				timeText={timeText}
+			/>
+		);
+
+	const [step] = steps ?? [];
 	const time = (
-		<time dateTime={item.timestamp} className="whitespace-nowrap">
-			{/* Below a dated heading the clock says more than "3 days ago". */}
-			{today
-				? message(relativeTimeMessage(item.timestamp, now, locale))
-				: dateTimeFormat(locale, {
-						hour: '2-digit',
-						minute: '2-digit',
-						timeZone: 'Europe/Berlin',
-					}).format(new Date(item.timestamp))}
-		</time>
+		<>
+			{step && step.count > 1 && <Times count={step.count} />}
+			<time dateTime={item.timestamp} className="whitespace-nowrap">
+				{timeText(item.timestamp)}
+			</time>
+		</>
 	);
 
 	if (lead)
@@ -101,6 +132,7 @@ export function FeedRow({
 		);
 
 	const receipt = picture !== undefined && deed === 'paid' && amount;
+	const title = trail && (name ?? detail);
 	const sentence = (
 		<p
 			className={cn(
@@ -108,15 +140,14 @@ export function FeedRow({
 				small ? 'text-meta' : 'text-body leading-snug',
 			)}
 		>
-			{deed !== 'charged' && <span className="font-bold">{who} </span>}
-			<span>{text}</span>
+			{deed !== 'charged' && !byApp && <span className="font-bold">{who} </span>}
+			<span>{trail ? name && place : text}</span>
 		</p>
 	);
 	const facts = (
-		<p className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
-			{amount && !receipt && <b className="mr-2 text-body font-bold text-foreground">{amount}</b>}
-			{time}
-			{times && `, ${t('times', { count: String(times) })}`}
+		<p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-meta text-muted-foreground">
+			{amount && !receipt && <b className="text-body font-bold text-foreground">{amount}</b>}
+			{!trail && time}
 		</p>
 	);
 	const layout = cn('min-w-0 flex-1', small ? 'py-2' : 'py-2.5');
@@ -147,12 +178,17 @@ export function FeedRow({
 				{/* With large text the picture moves below the words instead of squeezing them. */}
 				<div className="flex min-w-0 flex-1 basis-[8rem] flex-col gap-0.5">
 					{sentence}
-					{detail && (
-						<p className="line-clamp-2 text-meta text-muted-foreground [overflow-wrap:anywhere]">
+					{title && (
+						<p className="line-clamp-4 text-body leading-snug font-semibold hyphens-auto [overflow-wrap:anywhere]">
+							{title}
+						</p>
+					)}
+					{detail && detail !== title && (
+						<p className="line-clamp-2 text-meta text-muted-foreground [overflow-wrap:anywhere] @max-[15rem]:line-clamp-4 @max-[15rem]:hyphens-auto">
 							{detail}
 						</p>
 					)}
-					{facts}
+					{(amount || !trail) && facts}
 					{receipt && (
 						<div className="mt-2">
 							<Receipt
@@ -164,7 +200,7 @@ export function FeedRow({
 						</div>
 					)}
 				</div>
-				{thing && !receipt && (
+				{thing && !receipt && !byApp && (
 					<Tile
 						thing={thing}
 						ground={
@@ -177,6 +213,7 @@ export function FeedRow({
 										: null
 						}
 						done={deed === 'done'}
+						gone={item.change === 'deleted'}
 					/>
 				)}
 			</>
@@ -192,18 +229,37 @@ export function FeedRow({
 	}
 
 	return (
-		<li className="group/row @container flex gap-3">
-			<span aria-hidden className="flex w-[44px] shrink-0 flex-col items-center">
-				<MemberAvatar
-					name={item.memberName}
-					size={small ? 30 : 44}
-					className={small ? 'my-1' : 'mt-2.5'}
+		<li className="group/row @container">
+			<div className="flex gap-3">
+				<span aria-hidden className="flex w-[44px] shrink-0 flex-col items-center">
+					{byApp ? (
+						<ThingTile thing={thing ?? 'receipt'} size={44} className="mt-2.5" />
+					) : (
+						<MemberAvatar
+							name={item.memberName}
+							size={small ? 30 : 44}
+							className={small ? 'my-1' : 'mt-2.5'}
+						/>
+					)}
+					{(joined || trail) && (
+						<span
+							className={cn(
+								'mt-1.5 w-0.5 flex-1 rounded-full bg-border',
+								trail ? '-mb-2.5' : '-mb-1 group-last/row:hidden',
+							)}
+						/>
+					)}
+				</span>
+				{body}
+			</div>
+			{trail && (
+				<Trail
+					entry={entry}
+					href={href}
+					timeText={timeText}
+					className="pb-2 [--dot:16px] [--words:calc(44px+0.75rem)]"
 				/>
-				{joined && (
-					<span className="mt-1.5 -mb-1 w-0.5 flex-1 rounded-full bg-border group-last/row:hidden" />
-				)}
-			</span>
-			{body}
+			)}
 		</li>
 	);
 }

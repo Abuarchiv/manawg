@@ -10,7 +10,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} eine Antwort geschrieben.',
 	},
 	announcementCommentUpdated: {
-		feed: '{self, select, yes {hast} other {hat}} eine Antwort aktualisiert.',
+		feed: '{self, select, yes {hast} other {hat}} eine Antwort bearbeitet.',
 	},
 	announcementCommentDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} {moderated, select, yes {als Admin eine Antwort} other {eine Antwort}} entfernt.',
@@ -25,7 +25,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} einen Pinnwand-Beitrag erstellt.',
 	},
 	announcementUpdated: {
-		feed: '{self, select, yes {hast} other {hat}} {change, select, resolved {einen Pinnwand-Beitrag als geklärt markiert.} open {einen Pinnwand-Beitrag wieder geöffnet.} other {einen Pinnwand-Beitrag aktualisiert.}}',
+		feed: '{self, select, yes {hast} other {hat}} {change, select, resolved {einen Pinnwand-Beitrag als geklärt markiert.} open {einen Pinnwand-Beitrag wieder geöffnet.} other {einen Pinnwand-Beitrag bearbeitet.}}',
 	},
 	announcementDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} einen Pinnwand-Beitrag entfernt.',
@@ -52,7 +52,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} {title} im Putzplan angelegt.',
 	},
 	choreUpdated: {
-		feed: '{self, select, yes {hast} other {hat}} {title} aktualisiert.',
+		feed: '{self, select, yes {hast} other {hat}} {title} geändert.',
 	},
 	choreDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} {title} aus dem Putzplan entfernt.',
@@ -70,7 +70,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} den Termin „{title}“ angelegt.',
 	},
 	eventUpdated: {
-		feed: '{self, select, yes {hast} other {hat}} {occurrence, select, cancel {einen Termin der Serie „{title}“ entfernt.} change {einen Termin der Serie „{title}“ geändert.} other {den Termin „{title}“ aktualisiert.}}',
+		feed: '{self, select, yes {hast} other {hat}} {occurrence, select, cancel {einen Termin der Serie „{title}“ entfernt.} change {einen Termin der Serie „{title}“ geändert.} other {den Termin „{title}“ geändert.}}',
 	},
 	eventDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} den Termin „{title}“ entfernt.',
@@ -79,7 +79,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} {description} eingetragen.',
 	},
 	expenseUpdated: {
-		feed: '{self, select, yes {hast} other {hat}} {description} aktualisiert{amountChange, select, yes { ({from} → {to})} other {}}.',
+		feed: '{self, select, yes {hast} other {hat}} {description}{amountChange, select, yes { von {from} auf {to}} other {}} geändert.',
 	},
 	expenseDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} {description} entfernt.',
@@ -112,7 +112,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} {name} zu den Vorräten hinzugefügt.',
 	},
 	inventoryUpdated: {
-		feed: '{self, select, yes {hast} other {hat}} {name} in den Vorräten aktualisiert.',
+		feed: '{self, select, yes {hast} other {hat}} {name} in den Vorräten geändert.',
 	},
 	inventoryDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} {hasName, select, yes {{name}} other {einen Vorrat}} aus den Vorräten entfernt.',
@@ -160,7 +160,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} die Fixkosten {description} reaktiviert.',
 	},
 	recurringUpdated: {
-		feed: '{self, select, yes {hast} other {hat}} die Fixkosten-Vorlage {description} aktualisiert.',
+		feed: '{self, select, yes {hast} other {hat}} die Fixkosten-Vorlage {description} geändert.',
 	},
 	recurringDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} die Fixkosten-Vorlage {description} gelöscht.',
@@ -211,17 +211,15 @@ export default {
 		choreDone: '{title} erledigt',
 		recurringFromTemplate: '{description} aus den Fixkosten eingetragen',
 		recurringCreated: '{description} bei den Fixkosten eingetragen',
-		recurringLabel: 'Fixkosten',
-		absenceAway: '{self, select, yes {bist} other {ist}} abwesend',
+		absenceAway:
+			'{self, select, yes {bist} other {ist}} {length, select, day {am} other {vom}} {range} weg.',
 	},
 	detail: {
-		kind: 'Typ: {kind}',
 		withImage: 'mit Bild',
-		splitCount: '{count, plural, one {# Aufteilung} other {# Aufteilungen}}',
+		splitCount: 'aufgeteilt auf {count, plural, one {# Person} other {# Personen}}',
 		everyDays: '{days, plural, =1 {täglich} other {alle # Tage}}',
 		everyMonths: '{months, plural, =1 {monatlich} other {alle # Monate}}',
-		away: 'abwesend {range}',
 		nextDue: 'nächste Fälligkeit {date}',
-		shares: '{count, plural, one {# Anteil} other {# Anteile}}',
+		renamed: '„{before}“ heißt jetzt „{after}“',
 	},
 } as const;

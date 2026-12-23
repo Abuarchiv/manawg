@@ -4,7 +4,7 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useText } from '@/components/wg/use-text';
-import { type ActivityReminder, buildActivityInbox } from '@/composition/activity';
+import type { ActivityReminder } from '@/composition/activity';
 import { cn } from '@/shared/lib/cn';
 import { choreThing, groceryThing, thingTone } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
@@ -20,13 +20,13 @@ export function OpenReminders({
 	const t = useTranslations('activity.page');
 	const text = useText();
 	return (
-		<section className="flex flex-col gap-3 py-4">
+		<section className="flex flex-col gap-3 border-t border-border pt-5 pb-4">
 			<SectionHead>{t('open')}</SectionHead>
 			<ul
 				aria-label={t('open')}
 				className="-mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 [scrollbar-width:none]"
 			>
-				{buildActivityInbox({ reminders }).map((item) => {
+				{reminders.map((item) => {
 					const post = item.kind === 'announcement';
 					const { title, name } = item.title.values ?? {};
 					const what = post ? text(item.detail) : String(title ?? name);
@@ -39,8 +39,8 @@ export function OpenReminders({
 							: (groceryThing(what) ?? 'tote');
 					return (
 						<li
-							key={item.id}
-							className="@container flex w-[17.25rem] max-w-[85%] shrink-0 snap-start"
+							key={item.href}
+							className="@container flex w-[17.25rem] max-w-[85%] shrink-0 snap-start only:w-full only:max-w-full"
 						>
 							<Link
 								href={`${baseHref}${item.href}`}
@@ -67,13 +67,19 @@ export function OpenReminders({
 									</span>
 								)}
 								<span className="text-meta">{text(item.title)}</span>
-								<span className="line-clamp-3 text-body leading-tight font-bold text-pretty [overflow-wrap:anywhere] @max-[13rem]:hyphens-auto">
+								<span className="line-clamp-3 text-body leading-tight font-bold text-pretty [overflow-wrap:anywhere] @max-[13rem]:hyphens-auto [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:3] [hyphenate-limit-chars:8_3_3]">
 									{what}
 								</span>
 								{!post && (
 									<span className="mt-auto flex items-center gap-2 pt-1.5 text-meta">
-										{typeof assignee === 'string' && <MemberAvatar name={assignee} size={24} />}
-										{text(item.detail)}
+										{typeof assignee === 'string' ? (
+											<>
+												<MemberAvatar name={assignee} size={24} />
+												{assignee}
+											</>
+										) : (
+											text(item.detail)
+										)}
 									</span>
 								)}
 							</Link>

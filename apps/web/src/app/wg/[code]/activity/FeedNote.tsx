@@ -1,19 +1,22 @@
 import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { cn } from '@/shared/lib/cn';
-import type { Thing } from '@/shared/things';
-import { BLOCK, PRESS } from './FeedPictures';
+import { type Thing, thingRatio } from '@/shared/things';
+import { BLOCK, GLOW, PRESS } from './FeedPictures';
 import type { FeedEntry } from './feed-entries';
 
 const MAX_FACES = 4;
+/** A lined sheet on its pink ground, readable by day and by night. */
+const SLIP =
+	'story-note relative px-3.5 pt-5 pb-4 text-[min(1.125rem,13cqw)] font-bold hyphens-auto text-[#17181a] shadow-md [--tape:min(6rem,50cqw)] dark:brightness-90';
 
 /** Who answered a post, and the way to answer. */
-function Answers({
+export function Answers({
 	answers,
 	href,
 	onNote,
@@ -58,9 +61,8 @@ function Answers({
 				className={cn(
 					buttonVariants({ variant: 'secondary', size: 'sm' }),
 					'min-h-11 px-4',
-					onNote
-						? 'row-start-2 justify-self-start bg-background hover:bg-background/80 @max-[14rem]:px-3 @max-[14rem]:[&_svg]:hidden'
-						: answers && 'ml-auto',
+					onNote &&
+						'row-start-2 justify-self-start bg-background hover:bg-background/80 @max-[14rem]:px-3 @max-[14rem]:[&_svg]:hidden',
 				)}
 			>
 				<MessageCircle aria-hidden />
@@ -74,25 +76,21 @@ function Answers({
 function Words({
 	href,
 	className,
-	style,
 	children,
 }: {
 	href: string | undefined;
 	className: string;
-	style?: CSSProperties;
 	children: ReactNode;
 }) {
 	const text = (
 		<span className="line-clamp-6 text-pretty [overflow-wrap:anywhere]">{children}</span>
 	);
 	return href ? (
-		<Link href={href} className={cn(className, PRESS)} style={style}>
+		<Link href={href} className={cn(className, PRESS)}>
 			{text}
 		</Link>
 	) : (
-		<span className={className} style={style}>
-			{text}
-		</span>
+		<span className={className}>{text}</span>
 	);
 }
 
@@ -113,7 +111,7 @@ export function Post({ text, answers, href }: PostProps) {
 				{text}
 			</Words>
 			{href && (
-				<div className="flex min-h-11 flex-wrap items-center gap-x-3">
+				<div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
 					<Answers answers={answers} href={href} onNote={false} />
 				</div>
 			)}
@@ -134,18 +132,20 @@ export function Note({
 	head?: ReactNode;
 }) {
 	return (
-		<div className={cn(BLOCK, 'flex flex-col bg-post-note px-3.5 pb-3 text-on-post-note')}>
+		<div className={cn(BLOCK, GLOW, 'flex flex-col bg-post-note px-3.5 pb-3 text-on-post-note')}>
 			{/* The whole picture opens the post. */}
 			{href && <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0 -z-1" />}
 			{head && <div className="px-1 pt-4">{head}</div>}
-			<Words
-				href={href}
-				className="story-note relative mt-7 w-full -rotate-1 px-4 pt-5 pb-4 text-[min(1.125rem,13cqw)] font-bold hyphens-auto text-[#17181a] shadow-md dark:brightness-90"
-				style={{ '--tape': 'min(6rem, 50cqw)' } as CSSProperties}
-			>
+			<Words href={href} className={cn(SLIP, 'mt-7 w-full -rotate-1')}>
 				{text}
 			</Words>
-			<div className="relative flex flex-wrap items-center justify-between gap-x-2 @min-[14rem]:grid @min-[14rem]:grid-cols-[auto_1fr] @min-[14rem]:items-end">
+			<div
+				className={cn(
+					'relative flex flex-wrap items-center justify-between gap-x-2 @min-[14rem]:grid @min-[14rem]:grid-cols-[auto_1fr] @min-[14rem]:items-end',
+					// The photo makes room between the tilted slip and the button; without one it is missing.
+					!thing && 'mt-4',
+				)}
+			>
 				{href && <Answers answers={answers} href={href} onNote />}
 				{thing && (
 					<span
@@ -159,6 +159,45 @@ export function Note({
 					</span>
 				)}
 			</div>
+		</div>
+	);
+}
+
+/** The slip with its thing beside it, as the picture above what somebody changed on a post. */
+export function NoteCard({
+	text,
+	thing,
+	href,
+}: Omit<PostProps, 'answers'> & { thing: Thing | undefined }) {
+	return (
+		<div
+			className={cn(
+				BLOCK,
+				GLOW,
+				'flex min-h-[156px] items-center bg-post-note px-3.5 py-6 text-on-post-note',
+			)}
+		>
+			{href && <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0 -z-1" />}
+			<Words
+				href={href}
+				className={cn(SLIP, 'z-1 -rotate-3', thing ? 'w-[66%] @max-[14rem]:w-full' : 'w-full')}
+			>
+				{text}
+			</Words>
+			{thing && (
+				<span
+					aria-hidden
+					className="absolute top-1/2 right-1 flex w-[31%] -translate-y-1/2 justify-center @max-[14rem]:hidden"
+				>
+					{/* A tall thing stands there whole; a wide one runs over the edge. */}
+					<ThingPhoto
+						thing={thing}
+						box={148}
+						className="thing-shadow rotate-3"
+						style={thingRatio(thing) < 1 ? { maxWidth: '31cqw' } : {}}
+					/>
+				</span>
+			)}
 		</div>
 	);
 }

@@ -7,22 +7,22 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
-import type { ActivityFilter } from '@/composition/activity';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import type { Thing } from '@/shared/things';
-
-type Kind = Exclude<ActivityFilter['kind'], 'all'>;
+import type { AreaFilter } from './feed-areas';
 
 /** Every area with the colour its posts have in the feed. */
-const KINDS: ReadonlyArray<readonly [kind: Kind, thing: Thing, ground: string]> = [
-	['chore', 'spray', 'bg-post-chore'],
+const AREAS: ReadonlyArray<readonly [area: AreaFilter, thing: Thing, ground: string]> = [
+	['chores', 'spray', 'bg-post-chore'],
 	['shopping', 'tote', 'bg-post-shopping'],
-	['expense', 'receipt', 'bg-post-expense'],
+	['supplies', 'pasta', 'bg-post-shopping'],
+	['expenses', 'receipt', 'bg-post-expense'],
 	['recurring', 'router', 'bg-post-expense'],
-	['announcement', 'mailbox', 'bg-post-note'],
-	['absence', 'suitcase', 'bg-background'],
-	['audit', 'keys', 'bg-background'],
+	['calendar', 'cake', 'bg-background'],
+	['pinboard', 'mailbox', 'bg-post-note'],
+	['absences', 'suitcase', 'bg-background'],
+	['flat', 'keys', 'bg-background'],
 ];
 
 export const FILTER_BUTTON_ID = 'activity-filter';
@@ -51,10 +51,10 @@ function ActiveFilter({
 				// The chip is gone with the filter; the keyboard goes on where filters are chosen.
 				document.getElementById(FILTER_BUTTON_ID)?.focus({ preventScroll: true });
 			}}
-			className={cn(CHIP, 'bg-secondary pr-3.5', face ? 'pl-1' : 'pl-4')}
+			className={cn(CHIP, 'gap-1.5 bg-secondary pr-2.5', face ? 'pl-1' : 'pl-3.5')}
 		>
 			{face && <MemberAvatar name={name} size={36} />}
-			<span className="min-w-0 truncate">{name}</span>
+			<span className="min-w-0 text-left hyphens-auto [overflow-wrap:anywhere]">{name}</span>
 			<X aria-hidden className="size-4 shrink-0" />
 		</button>
 	);
@@ -65,8 +65,8 @@ export function ActivityFilters({
 	people,
 	who,
 	onWho,
-	kind,
-	onKind,
+	area,
+	onArea,
 	query,
 	onQuery,
 	count,
@@ -75,8 +75,8 @@ export function ActivityFilters({
 	people: ReadonlyArray<{ id: string; name: string }>;
 	who: string | null;
 	onWho: (id: string | null) => void;
-	kind: ActivityFilter['kind'];
-	onKind: (kind: ActivityFilter['kind']) => void;
+	area: AreaFilter | null;
+	onArea: (area: AreaFilter | null) => void;
 	query: string;
 	onQuery: (query: string) => void;
 	/** Entries that fit the choice. */
@@ -88,7 +88,7 @@ export function ActivityFilters({
 	const [open, setOpen] = useState(false);
 	const sheet = useRef<HTMLDivElement>(null);
 	const chosen = people.find((person) => person.id === who);
-	const section = 'min-w-0 [&>legend]:mb-3 [&>legend]:text-xl [&>legend]:font-bold';
+	const section = '@container min-w-0 [&>legend]:mb-3 [&>legend]:text-xl [&>legend]:font-bold';
 
 	function choose(change: () => void) {
 		haptic('selection');
@@ -98,7 +98,7 @@ export function ActivityFilters({
 	return (
 		<div>
 			<div className="flex flex-wrap gap-2.5">
-				<InputGroup className="h-12 w-auto min-w-[9rem] flex-1 rounded-full border-0 bg-secondary">
+				<InputGroup className="h-12 w-auto min-w-[min(100%,9rem)] flex-1 rounded-full border-0 bg-secondary">
 					<InputGroupAddon align="inline-start">
 						<Search className="size-5" aria-hidden />
 					</InputGroupAddon>
@@ -108,7 +108,7 @@ export function ActivityFilters({
 						onChange={(event) => onQuery(event.currentTarget.value)}
 						placeholder={t('searchPlaceholder')}
 						aria-label={t('searchLabel')}
-						className="min-h-11 bg-transparent text-base"
+						className="min-h-11 bg-transparent pr-1 pl-3 text-base"
 					/>
 				</InputGroup>
 				<Drawer open={open} onOpenChange={setOpen}>
@@ -118,7 +118,7 @@ export function ActivityFilters({
 					</DrawerTrigger>
 					<DrawerContent ref={sheet} initialFocus={sheet}>
 						<SheetBar title={t('filter')} />
-						<div className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-5 pt-1 pb-5">
+						<div className="@container flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-5 pt-1">
 							{people.length > 1 && (
 								<fieldset className={section}>
 									<legend>{t('who')}</legend>
@@ -147,67 +147,66 @@ export function ActivityFilters({
 							<fieldset className={section}>
 								<legend>{t('scope')}</legend>
 								<div className="flex flex-wrap gap-2">
-									{KINDS.map(([option, thing, ground]) => (
+									{AREAS.map(([option, thing, ground]) => (
 										<button
 											key={option}
 											type="button"
-											aria-pressed={option === kind}
-											onClick={() => choose(() => onKind(option === kind ? 'all' : option))}
+											aria-pressed={option === area}
+											onClick={() => choose(() => onArea(option === area ? null : option))}
 											className={cn(
 												CHIP,
-												'bg-secondary p-0.5 pr-4 aria-pressed:bg-foreground aria-pressed:text-background',
+												'bg-secondary p-0.5 pr-3 aria-pressed:bg-foreground aria-pressed:text-background @max-[12rem]:px-3',
 											)}
 										>
 											<span
 												aria-hidden
 												className={cn(
-													'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full',
+													'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full @max-[12rem]:hidden',
 													ground,
 												)}
 											>
 												<ThingPhoto thing={thing} box={35} />
 											</span>
-											<span className="min-w-0 text-left [overflow-wrap:anywhere]">
-												{t(`kinds.${option}`)}
+											<span className="min-w-0 text-left hyphens-auto [overflow-wrap:anywhere]">
+												{t(`areas.${option}`)}
 											</span>
 										</button>
 									))}
 								</div>
 							</fieldset>
-						</div>
-						<div className="flex shrink-0 flex-wrap gap-2 px-5 pt-2 pb-5">
-							{(chosen || kind !== 'all') && (
+							{/* Large text needs the whole sheet for the choices, so the buttons come after them. */}
+							<div className="sticky bottom-0 -mx-5 -mt-2 flex flex-wrap gap-2 bg-popover px-5 pt-2 pb-5 @max-[15rem]:static">
+								{(chosen || area) && (
+									<Button
+										variant="secondary"
+										size="lg"
+										className="grow px-5 text-body hyphens-auto"
+										onClick={() =>
+											choose(() => {
+												onWho(null);
+												onArea(null);
+												sheet.current?.focus();
+											})
+										}
+									>
+										{t('reset')}
+									</Button>
+								)}
 								<Button
-									variant="secondary"
 									size="lg"
-									className="grow px-5 text-body whitespace-nowrap"
-									onClick={() =>
-										choose(() => {
-											onWho(null);
-											onKind('all');
-											sheet.current?.focus();
-										})
-									}
+									className="grow-[2] px-4 text-body"
+									onClick={() => setOpen(false)}
 								>
-									{t('reset')}
+									{t('showResults', { count })}
 								</Button>
-							)}
-							<Button
-								size="lg"
-								className="grow-[2] px-4 text-body whitespace-nowrap"
-								onClick={() => setOpen(false)}
-							>
-								{t('showResults', { count })}
-							</Button>
+							</div>
 						</div>
 					</DrawerContent>
 				</Drawer>
 			</div>
 			<div className={cn('flex flex-wrap items-center gap-2', active && 'mt-3')}>
 				{chosen && <ActiveFilter face name={chosen.name} onRemove={() => onWho(null)} />}
-				{kind !== 'all' && (
-					<ActiveFilter name={t(`kinds.${kind}`)} onRemove={() => onKind('all')} />
-				)}
+				{area && <ActiveFilter name={t(`areas.${area}`)} onRemove={() => onArea(null)} />}
 				{/* Always mounted so screen readers announce every change of the result count. */}
 				<output
 					aria-live="polite"

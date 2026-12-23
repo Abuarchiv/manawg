@@ -43,7 +43,7 @@ export default {
 	eventDeleted: { feed: same('removed the event “{title}”.') },
 	expenseCreated: { feed: same('added {description}.') },
 	expenseUpdated: {
-		feed: same('updated {description}{amountChange, select, yes { ({from} → {to})} other {}}.'),
+		feed: same('updated {description}{amountChange, select, yes { from {from} to {to}} other {}}.'),
 	},
 	expenseDeleted: { feed: same('removed {description}.') },
 	expenseSplitSettled: { feed: same('settled a share for {description}.') },
@@ -121,17 +121,15 @@ export default {
 		choreDone: '{title} done',
 		recurringFromTemplate: '{description} added from the fixed costs',
 		recurringCreated: '{description} added to the fixed costs',
-		recurringLabel: 'Fixed costs',
-		absenceAway: '{self, select, yes {are} other {is}} away',
+		absenceAway:
+			'{self, select, yes {are} other {is}} away {length, select, day {on} other {from}} {range}.',
 	},
 	detail: {
-		kind: 'Type: {kind}',
 		withImage: 'with image',
-		splitCount: '{count, plural, one {# split} other {# splits}}',
+		splitCount: 'split between {count, plural, one {# person} other {# people}}',
 		everyDays: '{days, plural, =1 {daily} other {every # days}}',
 		everyMonths: '{months, plural, =1 {monthly} other {every # months}}',
-		away: 'away {range}',
 		nextDue: 'next due {date}',
-		shares: '{count, plural, one {# share} other {# shares}}',
+		renamed: '“{before}” is now called “{after}”',
 	},
 } satisfies Catalog<typeof de>;

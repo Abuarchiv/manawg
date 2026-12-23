@@ -8,21 +8,23 @@ import { cn } from '@/shared/lib/cn';
 import { type Thing, thingRatio } from '@/shared/things';
 import { titleSize } from '../_components/FeedPictures';
 import { Note } from './FeedNote';
-import { BLOCK, Cloth, CostRows, PRESS, Slip, Strip } from './FeedPictures';
+import { BLOCK, Cloth, CostRows, GLOW, PRESS, Slip, Strip } from './FeedPictures';
+import type { Area } from './feed-areas';
 import { type FeedEntry, isShared } from './feed-entries';
-import type { Deed } from './feed-titles';
 
 const SHOPPING = 'bg-post-shopping text-[#271507] dark:text-[#fff6dc]';
-const GROUND: Record<Deed, string> = {
-	done: 'bg-post-chore text-on-post-chore',
+const GROUND: Record<Area, string> = {
+	pinboard: 'bg-post-note text-on-post-note',
 	chores: 'bg-post-chore text-on-post-chore',
-	paid: 'bg-post-expense',
-	fixedCosts: 'bg-post-expense',
-	charged: 'bg-post-expense',
-	bought: SHOPPING,
-	added: SHOPPING,
+	absences: 'bg-secondary',
+	shopping: SHOPPING,
 	supplies: SHOPPING,
+	calendar: 'bg-secondary',
+	expenses: 'bg-post-expense',
+	recurring: 'bg-post-expense',
 };
+const frameOf = (area: Area | undefined) =>
+	cn(BLOCK, GROUND[area ?? 'calendar'], GLOW, 'group/lead flex flex-col gap-5 px-4.5 pt-4 pb-4.5');
 
 /** The photo runs out of the picture at the right; a tall thing keeps its top and loses its foot. */
 function Photo({ thing, box }: { thing: Thing; box: number }) {
@@ -48,10 +50,79 @@ function Photo({ thing, box }: { thing: Thing; box: number }) {
 	);
 }
 
-/**
- * The newest thing that happened, as the one large picture of the page. The ground has the colour
- * of its area.
- */
+/** One entry in the colour of its area with its photo. An expense lies there as a receipt. */
+export function Poster({
+	entry: { area, deed, detail = '', name = detail, thing },
+	amount,
+	href,
+	head,
+	label,
+}: {
+	entry: FeedEntry;
+	amount: string | false;
+	href: string | undefined;
+	/** Who did it. */
+	head?: ReactNode;
+	/** What happened. */
+	label?: ReactNode;
+}) {
+	const photo = thing ?? (area === 'shopping' || area === 'supplies' ? 'tote' : undefined);
+	const receipt = area === 'expenses' && amount;
+	const body = (
+		<>
+			{deed === 'bought' && (
+				<Cloth style={{ inset: '-20% -30% -20% 56%', transform: 'rotate(9deg)' }} />
+			)}
+			{head && <div className={cn(photo && 'max-w-[58%] @max-[15rem]:max-w-full')}>{head}</div>}
+			{receipt ? (
+				<Slip
+					amount={receipt}
+					className={cn('max-w-[64%] gap-2.5 self-start -rotate-3', head ? 'my-1' : 'my-auto')}
+				>
+					<h3 className="line-clamp-2 border-b border-dashed border-current/40 pb-2.5 text-body leading-tight font-bold [overflow-wrap:anywhere]">
+						{name}
+					</h3>
+				</Slip>
+			) : (
+				<div
+					className={cn(
+						'flex flex-col gap-1',
+						head ? 'mt-auto' : 'my-auto',
+						photo && 'w-[65%] @max-[15rem]:w-full',
+					)}
+				>
+					{label}
+					<h3
+						className="line-clamp-3 pb-[0.08em] leading-[1.03] font-extrabold tracking-[-0.04em] hyphens-auto [overflow-wrap:anywhere] [-webkit-hyphenate-limit-after:3] [hyphenate-limit-chars:11_5_3]"
+						style={titleSize(name, 2.125, photo ? 98 : 160)}
+					>
+						{name}
+					</h3>
+					{amount && <span className="text-lg font-bold">{amount}</span>}
+					{detail && detail !== name && (
+						<span className={cn('text-meta', photo && 'max-w-[86%] @max-[15rem]:max-w-full')}>
+							{detail}
+						</span>
+					)}
+				</div>
+			)}
+			{photo && <Photo thing={photo} box={receipt ? 190 : 172} />}
+		</>
+	);
+	const poster = cn(
+		frameOf(area),
+		head ? 'min-h-[169px]' : photo ? 'min-h-[156px]' : 'min-h-[104px]',
+	);
+	return href ? (
+		<Link href={href} className={cn(poster, PRESS)}>
+			{body}
+		</Link>
+	) : (
+		<div className={poster}>{body}</div>
+	);
+}
+
+/** The newest thing that happened, as the one large picture of the page. */
 export function LeadPost({
 	entry,
 	who,
@@ -69,7 +140,7 @@ export function LeadPost({
 	memberId: string;
 }) {
 	const t = useTranslations('activity.feed');
-	const { item, deed, name = '', thing, bundle = [] } = entry;
+	const { item, area, deed, thing, bundle = [] } = entry;
 	const shared = isShared(entry);
 	const head = (
 		<p className="flex items-center gap-2.5 text-body">
@@ -84,11 +155,7 @@ export function LeadPost({
 		return <Note text={item.text} thing={thing} answers={entry.answers} href={href} head={head} />;
 
 	const label = t(`label.${deed}`);
-	const frame = cn(
-		BLOCK,
-		GROUND[deed],
-		'group/lead flex flex-col gap-5 px-4.5 pt-4 pb-4.5 before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(ellipse_at_84%_20%,rgb(255_255_255/0.45),transparent_60%)] dark:before:opacity-20',
-	);
+	const frame = frameOf(area);
 	const costs = deed === 'fixedCosts' || deed === 'charged';
 	// Several people have no common face; they stand at the things.
 	const heading = (
@@ -140,47 +207,22 @@ export function LeadPost({
 			</div>
 		);
 
-	const photo = thing ?? (GROUND[deed] === SHOPPING ? 'tote' : undefined);
-	const body = (
-		<>
-			{deed === 'bought' && (
-				<Cloth style={{ inset: '-20% -30% -20% 56%', transform: 'rotate(9deg)' }} />
-			)}
-			<div className={cn(photo && 'max-w-[58%] @max-[15rem]:max-w-full')}>{head}</div>
-			{deed === 'paid' && amount ? (
-				<Slip amount={amount} className="mt-1 mb-1 max-w-[64%] gap-2.5 self-start -rotate-3">
-					<h3 className="line-clamp-2 border-b border-dashed border-current/40 pb-2.5 text-body leading-tight font-bold [overflow-wrap:anywhere]">
-						{name}
-					</h3>
-				</Slip>
-			) : (
-				<div className={cn('mt-auto flex flex-col gap-1', photo && 'w-[62%] @max-[15rem]:w-full')}>
-					<span className="flex items-center gap-2 text-sm font-semibold">
-						{deed === 'done' && (
-							<span className="flex size-5.5 shrink-0 items-center justify-center rounded-full bg-on-post-chore text-post-chore">
-								<Check aria-hidden className="size-3.5" strokeWidth={3.5} />
-							</span>
-						)}
-						{label}
-					</span>
-					<h3
-						className="line-clamp-3 pb-[0.08em] leading-[1.03] font-extrabold tracking-[-0.04em] [overflow-wrap:anywhere] @max-[15rem]:hyphens-auto"
-						style={titleSize(name, 2.125, photo ? 98 : 160)}
-					>
-						{name}
-					</h3>
-					{amount && <span className="text-lg font-bold">{amount}</span>}
-				</div>
-			)}
-			{photo && <Photo thing={photo} box={deed === 'paid' ? 190 : 172} />}
-		</>
-	);
-	const poster = cn(frame, 'min-h-[169px]');
-	return href ? (
-		<Link href={href} className={cn(poster, PRESS)}>
-			{body}
-		</Link>
-	) : (
-		<div className={poster}>{body}</div>
+	return (
+		<Poster
+			entry={entry}
+			amount={amount}
+			href={href}
+			head={head}
+			label={
+				<span className="flex items-center gap-2 text-sm font-semibold">
+					{deed === 'done' && (
+						<span className="flex size-5.5 shrink-0 items-center justify-center rounded-full bg-on-post-chore text-post-chore">
+							<Check aria-hidden className="size-3.5" strokeWidth={3.5} />
+						</span>
+					)}
+					{label}
+				</span>
+			}
+		/>
 	);
 }

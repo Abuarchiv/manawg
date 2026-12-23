@@ -1,8 +1,15 @@
-import { type ActivityItem, groupActivityItemsByDay } from '@/composition/activity';
-import { MS_PER_DAY } from '@/core/utils/time';
-import { expenseThing, type Thing } from '@/shared/things';
-import { postThing } from '@/shared/things/post-thing';
-import { type Bundled, type Deed, type Render, titleReader } from './feed-titles';
+import {
+	type ActivityChange,
+	type ActivityItem,
+	groupActivityItemsByDay,
+} from '@/composition/activity';
+import type { RenderContext } from '@/core/audit-messages';
+import { formatDecimal } from '@/core/utils/amount';
+import { formatEuroCents } from '@/core/utils/money';
+import type { Message, MessageKey } from '@/shared/i18n/message';
+import type { Thing } from '@/shared/things';
+import { type Area, areaOf, type Bundled, type Deed, deedOf, thingOf } from './feed-areas';
+import { placePictures } from './feed-scale';
 
 interface FeedPerson {
 	id: string;
@@ -19,27 +26,44 @@ export interface BundleItem {
 	currency?: string | undefined;
 }
 
+/** One thing somebody did to an entry; the same again counts up. */
+interface FeedStep {
+	change: ActivityChange;
+	/** "Wieder geöffnet", "3 Stück entnommen". */
+	text: string;
+	/** The newest time it happened. */
+	at: string;
+	count: number;
+}
+
 /** One entry of the feed: a full sentence, and what it was about as a picture. */
 export interface FeedEntry {
 	item: ActivityItem;
+	/** The way to the entry, as long as it exists. */
+	href?: string | undefined;
+	area?: Area | undefined;
 	/** Reads after the name, "hat Brot gekauft."; without the name when the app did it. */
 	text: string;
 	/** What the sentence leaves out. */
 	detail?: string;
-	/** Bare name of what was done, bought or paid. */
-	name?: string;
-	deed?: Deed;
+	/** What one person did to this entry in a row, newest first. */
+	steps?: FeedStep[];
+	/** The steps stand below a full-width picture of the entry. */
+	large?: boolean;
+	/** Bare name of what was done, bought or paid; the words of a post. */
+	name?: string | undefined;
+	deed?: Deed | undefined;
 	thing?: Thing | undefined;
 	/** The same deed several times in a row, newest first, with who did it. */
 	bundle?: BundleItem[];
+	/** When the oldest of several rows behind this entry happened. */
+	since?: string;
 	/** Who answered a post, and how often. */
 	answers?: { count: number; people: FeedPerson[] };
 	/** The newest entry with something to show; it opens the page as a poster. */
 	lead?: boolean;
 	/** The one large picture of its day; the number tells neighbours apart. */
 	picture?: number;
-	/** How often in a row the same thing happened. */
-	times?: number;
 	/** The next entry is by the same person; a line leads there. */
 	joined?: boolean;
 }
@@ -49,8 +73,7 @@ export interface FeedDay {
 	entries: FeedEntry[];
 }
 
-const LARGE_FROM_CENTS = 2500;
-
+const isPost = (item: ActivityItem) => item.kind === 'announcement';
 const personOf = (item: ActivityItem): FeedPerson => ({
 	id: item.memberId ?? '',
 	name: item.memberName,
@@ -64,230 +87,261 @@ export function isShared({ deed, bundle = [] }: FeedEntry): boolean {
 }
 
 const authorOf = (entry: FeedEntry | undefined) =>
-	entry && !isShared(entry) ? entry.item.memberId : undefined;
+	entry && !entry.lead && !entry.large && !isShared(entry) ? entry.item.memberId : undefined;
 
 /** An answer arrives as a change of its own that links to the post it belongs to. */
-function readAnswers(items: readonly ActivityItem[], render: Render) {
-	const added = render({ key: 'audit.announcementCommentCreated.feed', values: { self: 'no' } });
-	const removed = ['no', 'yes'].map((moderated) =>
-		render({
-			key: 'audit.announcementCommentDeleted.feed',
-			values: { self: 'no', moderated },
-		}),
-	);
-	const isAnswer = (item: ActivityItem) => item.kind === 'audit' && item.text === added;
+function countAnswers(items: readonly ActivityItem[]) {
 	const byPost = new Map<string, { count: number; people: FeedPerson[] }>();
 	for (const item of items) {
-		if (!item.href || item.kind !== 'audit') continue;
-		const step = isAnswer(item) ? 1 : removed.includes(item.text) ? -1 : 0;
-		if (step === 0) continue;
-		const answers = byPost.get(item.href) ?? { count: 0, people: [] };
-		answers.count += step;
+		const { href, change } = item;
+		if (!href || (change !== 'answered' && change !== 'answerDeleted')) continue;
+		const answers = byPost.get(href) ?? { count: 0, people: [] };
+		answers.count += change === 'answered' ? 1 : -1;
 		const person = personOf(item);
-		if (step > 0 && !answers.people.some(({ id }) => id === person.id)) answers.people.push(person);
-		byPost.set(item.href, answers);
+		if (change === 'answered' && !answers.people.some(({ id }) => id === person.id))
+			answers.people.push(person);
+		byPost.set(href, answers);
 	}
-	return { isAnswer, byPost };
+	return byPost;
 }
 
+/** Ends in the id of one entry. Links to lists and settings do not say which one it was. */
+const ENTRY_LINK = /(?:highlight=|absence=|#announcement-)./;
+
+/** Puts together what one person did to one entry in a row; `items` are the rows of one day. */
+export function groupChanges(items: readonly ActivityItem[]): ActivityItem[][] {
+	const runs: ActivityItem[][] = [];
+	let before: string | undefined;
+	for (const item of items) {
+		const { memberId, href = '', change } = item;
+		// Without a person or an entry nothing says that two rows belong together. A booked fixed
+		// cost carries the name of who pays, but the app did it.
+		const key =
+			memberId && change && change !== 'charged' && ENTRY_LINK.test(href)
+				? `${memberId} ${href}`
+				: undefined;
+		if (key && key === before) runs.at(-1)?.push(item);
+		else runs.push([item]);
+		before = key;
+	}
+	return runs;
+}
+
+/** The rows of the timeline that only carry a name, as sentences about somebody. */
+const SENTENCES: Partial<Record<Deed, MessageKey>> = {
+	bought: 'audit.shoppingBought.feed',
+	added: 'audit.shoppingCreated.feed',
+	done: 'audit.choreCompleted.feed',
+	paid: 'activity.feed.paid',
+	charged: 'activity.feed.fixedCostCharged',
+	fixedCosts: 'activity.feed.fixedCost',
+};
+
 /**
- * The expenses worth a large picture: from 25 euros, the biggest within a week on either side, and
- * never the same photo twice.
+ * How many entries stand above what is still open: the newest one, and the one after it unless
+ * steps already fill the screen. What happened within the same minute stays together.
  */
-function largeExpenses(items: readonly ActivityItem[]): Set<string> {
-	const expenses = items.filter((item) => item.kind === 'expense');
-	const time = (item: ActivityItem) => Date.parse(item.timestamp);
-	const large = new Set<string>();
-	const photos = new Set<Thing | undefined>();
-	for (const item of expenses) {
-		const cents = item.amountCents ?? 0;
-		const photo = expenseThing(item.text);
-		const beaten = expenses.some(
-			(other) =>
-				other !== item &&
-				other.currency === item.currency &&
-				Math.abs(time(other) - time(item)) <= 7 * MS_PER_DAY &&
-				((other.amountCents ?? 0) > cents ||
-					(other.amountCents === cents && time(other) > time(item))),
-		);
-		if (cents < LARGE_FROM_CENTS || beaten || photos.has(photo)) continue;
-		photos.add(photo);
-		large.add(item.id);
+export function entriesAboveOpen(entries: readonly FeedEntry[]): number {
+	const minute = (time = '') => time.slice(0, 16);
+	let count = entries[0]?.large ? 1 : 2;
+	for (; count < entries.length; count++) {
+		const above = entries[count - 1];
+		if (minute(above?.since ?? above?.item.timestamp) !== minute(entries[count]?.item.timestamp))
+			break;
 	}
-	return large;
+	return count;
 }
 
 /**
- * One loud entry a day, the rest stays calm around it: the newest one that has a picture, unless
- * the day above already shows one of the same kind.
- */
-function placePictures(days: FeedDay[], large: Set<string>): void {
-	const entries = days.flatMap((day) => day.entries);
-	const lead = entries.find((entry) => entry.deed || entry.item.kind === 'announcement');
-	if (lead) lead.lead = true;
-	let before = lead?.item.kind;
-	let count = 0;
-	for (const day of days) {
-		if (lead && day.entries.includes(lead)) continue;
-		const picture = day.entries.find(
-			({ item, deed, thing, bundle = [] }) =>
-				item.kind !== before &&
-				((item.kind === 'announcement' && thing) ||
-					(deed === 'bought' && bundle.length > 1) ||
-					large.has(item.id)),
-		);
-		if (picture) picture.picture = count++;
-		before = picture?.item.kind;
-	}
-}
-
-/** "28.12.-02.01. · Visit" as the days and the reason. */
-function readAbsence(detail: string): { from: string; to: string; reason: string } {
-	const [range = '', ...reason] = detail.split(' · ');
-	const [from = '', to = from] = range
-		.split('-')
-		.map((day) => day.trim().replace(/\b0(?=\d)/g, ''));
-	return { from, to, reason: reason.join(' · ') };
-}
-
-/**
- * Turns the visible part of the timeline into days of sentences. The same deed several times in a
- * row becomes one entry, and the answers of a post go below it; `loaded` knows them even while a
- * filter hides them.
+ * Turns the visible part of the timeline into days of sentences. What one person did to one entry
+ * in a row becomes one entry with steps, the same deed on several things one with pictures, and
+ * the answers of a day go below their post; `loaded` knows them even while a filter hides them.
+ * `search` keeps the entries that show these words.
  */
 export function buildFeed(
 	visible: ActivityItem[],
 	loaded: readonly ActivityItem[],
 	currentMemberId: string,
-	render: Render,
+	{ locale, render }: RenderContext,
+	search = '',
 ): FeedDay[] {
-	const readTitle = titleReader(render);
-	const { isAnswer, byPost } = readAnswers(loaded, render);
-	const isPost = (item: ActivityItem) => item.kind === 'announcement';
-	const shownPosts = new Set(visible.filter(isPost).map((item) => item.href));
+	const answersOf = countAnswers(loaded);
+	const gone = new Set(
+		loaded.flatMap(({ change, href = '' }) =>
+			change === 'deleted' && ENTRY_LINK.test(href) ? href : [],
+		),
+	);
+	const query = search.trim().toLocaleLowerCase(locale);
+	const selfOf = (item: ActivityItem) => (item.memberId === currentMemberId ? 'yes' : 'no');
+	const money = (cents: number, currency?: string) => formatEuroCents(cents, currency, { locale });
 
-	function toEntry(item: ActivityItem): FeedEntry {
-		const self = item.memberId === currentMemberId ? 'yes' : 'no';
-		if (item.kind === 'expense')
-			return {
-				item,
-				text: render({ key: 'activity.feed.paid', values: { self, title: item.text } }),
-				name: item.text,
-				deed: 'paid',
-				thing: expenseThing(item.text),
-			};
-		if (isPost(item)) {
-			const answers = item.href && byPost.get(item.href);
-			return {
-				item,
-				text: render({ key: 'activity.feed.posted', values: { self } }),
-				thing: postThing(item.text),
-				...(answers && answers.count > 0 && { answers }),
-			};
-		}
-		if (item.kind === 'absence' && item.detail) {
-			const { from, to, reason } = readAbsence(item.detail);
-			return {
-				item,
-				text: render({
-					key: 'activity.feed.away',
-					values: { self, from, to, length: from === to ? 'day' : 'range' },
-				}),
-				thing: 'suitcase',
-				...(reason && { detail: reason }),
-			};
-		}
-		if (isAnswer(item)) {
-			const post = loaded.find((other) => isPost(other) && other.href === item.href);
-			if (post)
-				return {
-					item,
-					text: render({
-						key: 'activity.feed.answered',
-						values: {
-							self,
-							whose:
-								post.memberId === currentMemberId
-									? 'yours'
-									: post.memberId === item.memberId
-										? 'own'
-										: 'other',
-							name: post.memberName,
-						},
-					}),
-					detail: post.text,
-				};
-		}
-		const title = readTitle(item.text);
-		if (!title) {
-			const text = item.sentence && self === 'yes' ? (item.selfText ?? item.text) : item.text;
-			// The server joins facts with a middle dot; here they read as a list. Nothing is said twice.
-			const detail =
-				item.detail && !text.includes(item.detail) && item.detail.replaceAll(' · ', ', ');
-			return { item, text, ...(detail && { detail }) };
-		}
-		const { name, sentence, change = 'created', deed } = title;
-		const thing = title.thing(name);
-		return {
-			item,
-			text: render({ key: sentence, values: { self, change, name, title: name, amount: name } }),
-			name,
-			thing,
-			...(deed && { deed }),
-			...(deed &&
-				deed !== 'done' && {
-					bundle: [
-						{
-							id: item.id,
-							name,
-							thing,
-							href: item.href,
-							by: personOf(item),
-							amountCents: item.amountCents,
-							currency: item.currency,
-						},
-					],
-				}),
-		};
+	/** What was taken out in all these rows together, if each of them knows it. */
+	function takenOut(rows: readonly ActivityItem[]) {
+		const count = rows.reduce((sum, { used }) => sum + (used?.quantity ?? Number.NaN), 0);
+		const unit = rows[0]?.used?.unit;
+		return unit === undefined || Number.isNaN(count)
+			? undefined
+			: { count, unit, unitKey: unit, quantity: formatDecimal(count, locale) };
 	}
 
-	const days = groupActivityItemsByDay(
-		visible.filter((item) => !(isAnswer(item) && shownPosts.has(item.href))),
-	).map(({ date, items }) => {
+	/** Every new price is a step of its own; anything else done again only counts. */
+	function stepsOf(run: readonly ActivityItem[]): FeedStep[] {
+		const steps: ActivityItem[][] = [];
+		for (const item of run) {
+			const last = steps.at(-1);
+			if (last?.[0]?.change === item.change && item.change !== 'repriced') last?.push(item);
+			else steps.push([item]);
+		}
+		return steps.flatMap((rows) => {
+			const [item] = rows;
+			// The other two happen to nobody's entry: the app books, and members join the flat.
+			if (!item?.change || item.change === 'charged' || item.change === 'joined') return [];
+			const { change, timestamp: at, amountCents = 0, previousAmountCents: before } = item;
+			const values: Record<string, string> = {};
+			const taken = takenOut(rows);
+			if (change === 'repriced') {
+				values.amount = money(amountCents, item.currency);
+				values.from = before === undefined ? 'none' : money(before, item.currency);
+			}
+			if (change === 'used')
+				values.amount = taken
+					? `${taken.quantity} ${render({ key: 'inventory.unit', values: taken })}`
+					: 'none';
+			const text = render({ key: `activity.feed.step.${change}`, values });
+			return { change, text, at, count: taken ? 1 : rows.length };
+		});
+	}
+
+	function toText(run: readonly ActivityItem[], item: ActivityItem, area?: Area, deed?: Deed) {
+		const { change = 'created', href, subject: name } = item;
+		const self = selfOf(item);
+		const say = (key: MessageKey, values: Message['values'] = {}) =>
+			render({ key, values: { self, ...values } });
+		if (isPost(item)) return say('activity.feed.posted');
+		if (change === 'answered') {
+			const post = loaded.find((other) => isPost(other) && other.href === href);
+			const whose = !post
+				? 'none'
+				: post.memberId === currentMemberId
+					? 'yours'
+					: post.memberId === item.memberId
+						? 'own'
+						: 'other';
+			return say('activity.feed.answered', { whose, name: post?.memberName ?? '' });
+		}
+		const taken = run.length > 1 && takenOut(run);
+		if (name && taken) return say('audit.inventoryConsumed.feed', { name, ...taken });
+		const templateEdit = area === 'recurring' && (change === 'edited' || change === 'deleted');
+		const sentence =
+			item.kind === 'audit' ? templateEdit && 'activity.feed.fixedCost' : deed && SENTENCES[deed];
+		if (name && sentence) return say(sentence, { change, name, title: name });
+		return item.sentence && self === 'yes' ? (item.selfText ?? item.text) : item.text;
+	}
+
+	/** `run` is one row, or several that belong together; the newest one says what it looks like. */
+	function toEntry(run: readonly ActivityItem[], newest: ActivityItem): FeedEntry {
+		// A row knows only its own facts, so each comes from the newest one that has it.
+		const subject = run.find((row) => row.subject)?.subject;
+		const { amountCents, currency } = run.find((row) => row.amountCents !== undefined) ?? newest;
+		const item: ActivityItem = {
+			...newest,
+			...(subject && { subject }),
+			...(amountCents !== undefined && { amountCents }),
+			...(currency && { currency }),
+		};
+		const area = areaOf(item);
+		const deed = deedOf(item, area);
+		const thing = thingOf(item, area, subject);
+		const href = item.change === 'deleted' || gone.has(item.href ?? '') ? undefined : item.href;
+		const text = toText(run, item, area, deed);
+		const post = run.find(isPost);
+		const entry: FeedEntry = { item, href, area, text, name: subject, deed, thing };
+		if (run.length > 1) {
+			entry.steps = stepsOf(run);
+			entry.since = run.at(-1)?.timestamp ?? item.timestamp;
+		} else if (subject && deed && deed !== 'done' && deed !== 'paid')
+			entry.bundle = [
+				{ id: item.id, name: subject, thing, href, by: personOf(item), amountCents, currency },
+			];
+		const answers = answersOf.get(post?.href ?? '');
+		if (answers && answers.count > 0) entry.answers = answers;
+		const detail = post ? '' : detailOf(run, item, area, text);
+		if (detail) entry.detail = detail;
+		return entry;
+	}
+
+	/** The words of the post it is about, or the facts its sentence does not name yet. */
+	function detailOf(
+		run: readonly ActivityItem[],
+		{ subject = '', detail = '' }: ActivityItem,
+		area: Area | undefined,
+		text: string,
+	): string {
+		if (area === 'pinboard' && subject) return subject;
+		// A post that is gone or older than the timeline has no words to show, only its kind.
+		if (area === 'pinboard' && run.length > 1)
+			return render({
+				key: 'activity.feed.post',
+				values: { kind: run.find((row) => row.detail)?.detail ?? 'none' },
+			});
+		const facts = detail
+			.split(' · ')
+			.filter((part) => !text.includes(part))
+			.join(', ');
+		return facts.charAt(0).toUpperCase() + facts.slice(1);
+	}
+
+	/** Whether the entry shows the words somebody looks for. */
+	function matches({ item, area, text, name, detail, deed, steps = [] }: FeedEntry): boolean {
+		if (!query) return true;
+		return [
+			item.memberName,
+			selfOf(item) === 'yes' && render({ key: 'activity.feed.you' }),
+			text,
+			name,
+			detail,
+			item.amountCents !== undefined && money(item.amountCents, item.currency),
+			area && render({ key: `activity.feed.place.${area}` }),
+			deed && render({ key: `activity.feed.label.${deed}` }),
+			...steps.map((step) => step.text),
+		]
+			.filter(Boolean)
+			.join(' ')
+			.toLocaleLowerCase(locale)
+			.includes(query);
+	}
+
+	const days = groupActivityItemsByDay(visible).flatMap(({ date, items }) => {
+		const posts = new Set(items.filter(isPost).map((item) => item.href));
 		const entries: FeedEntry[] = [];
-		for (const item of items) {
-			const entry = toEntry(item);
+		for (const run of groupChanges(
+			items.filter((item) => !(item.change === 'answered' && posts.has(item.href))),
+		)) {
+			const [item] = run;
+			const entry = item && toEntry(run, item);
+			if (!entry || !matches(entry)) continue;
 			const last = entries.at(-1);
 			if (last?.bundle && entry.bundle && last.deed === entry.deed) {
 				last.bundle.push(...entry.bundle);
+				last.since = item.timestamp;
 				if (!isShared(last))
 					last.text = render({
 						key: `activity.feed.many.${last.deed as Exclude<Bundled, 'charged'>}`,
-						values: {
-							self: item.memberId === currentMemberId ? 'yes' : 'no',
-							count: last.bundle.length,
-						},
+						values: { self: selfOf(item), count: last.bundle.length },
 					});
-			} else if (
-				item.sentence &&
-				last?.item.sentence &&
-				last.item.memberId === item.memberId &&
-				last.text === entry.text &&
-				last.detail === entry.detail
-			)
-				last.times = (last.times ?? 1) + 1;
-			else {
-				// The same photo twice in a row looks like a mistake; the second entry goes without.
-				if (entry.thing === last?.thing) delete entry.thing;
-				entries.push(entry);
+				continue;
 			}
+			// The same photo twice in a row looks like a mistake; the second entry goes without.
+			if (!entry.steps && entry.thing === last?.thing) delete entry.thing;
+			entries.push(entry);
 		}
+		return entries.length > 0 ? { date, entries } : [];
+	});
+	placePictures(days);
+	for (const { entries } of days)
 		entries.forEach((entry, index) => {
-			const author = authorOf(entry);
+			const author = entry.steps ? undefined : authorOf(entry);
 			entry.joined = Boolean(author) && author === authorOf(entries[index + 1]);
 		});
-		return { date, entries };
-	});
-	placePictures(days, largeExpenses(visible));
 	return days;
 }

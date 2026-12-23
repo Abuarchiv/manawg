@@ -39,7 +39,7 @@ export default {
 	eventDeleted: { feed: `${v('eliminaste', 'eliminó')} el evento “{title}”.` },
 	expenseCreated: { feed: `${v('añadiste', 'añadió')} {description}.` },
 	expenseUpdated: {
-		feed: `${v('actualizaste', 'actualizó')} {description}{amountChange, select, yes { ({from} → {to})} other {}}.`,
+		feed: `${v('actualizaste', 'actualizó')} {description}{amountChange, select, yes { de {from} a {to}} other {}}.`,
 	},
 	expenseDeleted: { feed: `${v('eliminaste', 'eliminó')} {description}.` },
 	expenseSplitSettled: { feed: `${v('saldaste', 'saldó')} una parte de {description}.` },
@@ -129,17 +129,15 @@ export default {
 		choreDone: 'Completado: {title}',
 		recurringFromTemplate: 'Añadido desde los gastos fijos: {description}',
 		recurringCreated: 'Añadido a los gastos fijos: {description}',
-		recurringLabel: 'Gastos fijos',
-		absenceAway: '{self, select, yes {estás} other {está}} ausente',
+		absenceAway:
+			'{self, select, yes {estás} other {está}} fuera {length, select, day {el {range}} other {({range})}}.',
 	},
 	detail: {
-		kind: 'Tipo: {kind}',
 		withImage: 'con imagen',
-		splitCount: '{count, plural, one {# reparto} other {# repartos}}',
+		splitCount: 'repartido entre {count, plural, one {# persona} other {# personas}}',
 		everyDays: '{days, plural, =1 {a diario} other {cada # días}}',
 		everyMonths: '{months, plural, =1 {cada mes} other {cada # meses}}',
-		away: 'ausente {range}',
 		nextDue: 'próximo vencimiento {date}',
-		shares: '{count, plural, one {# parte} other {# partes}}',
+		renamed: '“{before}” ahora se llama “{after}”',
 	},
 } satisfies Catalog<typeof de>;

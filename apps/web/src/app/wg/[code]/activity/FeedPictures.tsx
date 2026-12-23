@@ -13,20 +13,26 @@ import type { BundleItem } from './feed-entries';
 export const PRESS =
 	'outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]';
 export const BLOCK = '@container relative isolate overflow-hidden rounded-3xl';
+/** Light from above on a coloured ground. */
+export const GLOW =
+	'before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(ellipse_at_84%_20%,rgb(255_255_255/0.45),transparent_60%)] dark:before:opacity-20';
 
 /** The thing at the right edge. Wide things run over their ground, narrow ones stand on it whole. */
 export function Tile({
 	thing,
 	ground,
 	done,
+	gone,
 }: {
 	thing: Thing;
 	ground: string | null;
 	done: boolean;
+	/** Deleted; the row leads nowhere and its picture fades. */
+	gone: boolean;
 }) {
 	const wide = thingRatio(thing) > 1.15;
 	return (
-		<span aria-hidden className="relative shrink-0 self-center">
+		<span aria-hidden className={cn('relative shrink-0 self-center', gone && 'opacity-45')}>
 			<span
 				className={cn(
 					'flex size-[72px] items-center justify-center overflow-hidden rounded-[22px]',
@@ -165,7 +171,7 @@ export function CostRows({
 	const t = useTranslations('activity.feed');
 	const locale = useLocale() as Locale;
 	return (
-		<ul>
+		<ul className="@container">
 			{bundle.map(({ id, name, thing, href, by, amountCents, currency = 'EUR' }) => {
 				const row = (
 					<>
@@ -175,7 +181,9 @@ export function CostRows({
 							<ThingTile thing={thing} size={40} />
 						)}
 						<span className="min-w-[min(100%,6rem)] flex-1">
-							<span className="block font-semibold [overflow-wrap:anywhere]">{name}</span>
+							<span className="block font-semibold hyphens-auto [overflow-wrap:anywhere] [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:4] [hyphenate-limit-chars:8_4_3]">
+								{name}
+							</span>
 							{shared && (
 								<span className="block text-meta text-muted-foreground">
 									{t('by', { self: by.id === memberId ? 'yes' : 'no', name: by.name })}
@@ -195,7 +203,7 @@ export function CostRows({
 						key={id}
 						className={cn(
 							shared &&
-								'relative not-last:after:absolute not-last:after:top-[calc(50%+22px)] not-last:after:left-[17px] not-last:after:h-3 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border',
+								'relative not-last:after:absolute not-last:after:top-[calc(50%+22px)] not-last:after:left-[17px] not-last:after:h-3 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border @max-[15rem]:not-last:after:hidden',
 						)}
 					>
 						{href ? (
@@ -232,7 +240,10 @@ export function Slip({
 			{children}
 			<span
 				className="leading-none font-extrabold tracking-[-0.045em] whitespace-nowrap"
-				style={{ fontSize: `clamp(1.25rem, ${Math.round(82 / amount.length)}cqw, 2.375rem)` }}
+				// Enlarged text grows only as far as the slip still shows the whole amount.
+				style={{
+					fontSize: `clamp(min(1.25rem, ${Math.round(120 / amount.length)}cqw), ${Math.round(82 / amount.length)}cqw, 2.375rem)`,
+				}}
 			>
 				{amount}
 			</span>
@@ -261,19 +272,22 @@ export function Receipt({
 		<div
 			className={cn(
 				BLOCK,
-				'flex items-center bg-post-expense px-4 py-3',
+				'flex items-center bg-post-expense px-4 py-3 @max-[15rem]:px-1.5',
 				photoLeft && 'justify-end',
 			)}
 			style={{ minHeight: height }}
 		>
-			<Slip amount={amount} className={photoLeft ? 'rotate-3' : '-rotate-4'}>
+			<Slip
+				amount={amount}
+				className={cn('@max-[10rem]:px-2', photoLeft ? 'rotate-3' : '-rotate-4')}
+			>
 				{null}
 			</Slip>
 			{thing && (
 				<span
 					aria-hidden
 					className={cn(
-						'absolute top-1/2 -translate-y-1/2',
+						'absolute top-1/2 -translate-y-1/2 @max-[10rem]:hidden',
 						photoLeft ? '-left-5 -rotate-6' : '-right-5 rotate-4',
 					)}
 				>
