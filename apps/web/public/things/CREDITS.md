@@ -9,6 +9,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `bananas.webp`     | Nao Xotl               | https://unsplash.com/photos/yellow-banana-on-white-table-HzFSL3LljOU                                          |
 | `basin.webp`       | Harry Obahor           | https://unsplash.com/photos/two-buckets-and-ladles-on-a-rack-zdcFyXGu6Jk                                      |
 | `beer.webp`        | Soulride Photography   | https://unsplash.com/photos/three-colorful-craft-beer-bottles-on-white-background-RCyi0f1oE34                 |
+| `bluebin.webp`     | Pawel Czerwinski       | https://unsplash.com/photos/four-assorted-color-trash-bins-beside-gray-wall-RkIsyD_AVvc                       |
 | `bowl.webp`        | David Foodphototasty   | https://unsplash.com/photos/corn-and-sliced-tomato-on-white-ceramic-bowl-zhkhwGrqilw                          |
 | `bowling.webp`     | Blend Archive          | https://unsplash.com/photos/a-red-bowling-ball-crashing-into-the-pins-dnTZAN25vjA                             |
 | `box.webp`         | Giorgio Trovato        | https://unsplash.com/photos/a-brown-box-with-a-white-background-bYhDEWgqYLM                                   |
@@ -18,6 +19,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `bulb.webp`        | Jorge Campos           | https://unsplash.com/photos/a-white-led-light-bulb-on-a-yellow-background-2SvyrmjzlKw                         |
 | `burger.webp`      | amirali mirhashemian   | https://unsplash.com/photos/shallow-focus-photo-of-hamburger-pucP6jZSyV4                                      |
 | `butter.webp`      | Jess Bailey            | https://unsplash.com/photos/white-ceramic-bowl-with-white-liquid-tT5ACBfqo0s                                  |
+| `cake.webp`        | Eugene Kuznetsov       | https://unsplash.com/photos/brown-cake-with-assorted-color-candies-Dkenkd-lwkc                                |
 | `can.webp`         | luthfi alfarizi        | https://unsplash.com/photos/a-metallic-can-sits-on-a-colorful-surface-BSHJlurGN4k                             |
 | `candle.webp`      | KaLisa Veer            | https://unsplash.com/photos/red-pillar-candle-on-white-textile-Dk-If92Q7tY                                    |
 | `carrot.webp`      | Armando Arauz          | https://unsplash.com/photos/3-carrots-on-brown-wooden-table-R198mTymEFQ                                       |
@@ -32,6 +34,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `crate.webp`       | Markus Spiske          | https://unsplash.com/photos/blue-and-red-ceramic-mugs-UKkdRPvLpS8                                             |
 | `cucumber.webp`    | Mockup Graphics        | https://unsplash.com/photos/green-cucumber-on-white-surface-UrLT3x0x9sA                                       |
 | `detergent.webp`   | Sufyan                 | https://unsplash.com/photos/a-white-plastic-bottle-with-a-blue-cap-9wCOqpBJRHI                                |
+| `dice.webp`        | Jonathan Petersson     | https://unsplash.com/photos/two-red-and-white-dices-a6N685qLsHQ                                               |
 | `disco.webp`       | Marissa Lewis          | https://unsplash.com/photos/a-disco-ball-sitting-on-top-of-a-chair-GD6aZtARTeo                                |
 | `dishes.webp`      | Monika Borys           | https://unsplash.com/photos/a-stack-of-plates-sitting-on-top-of-a-table-YXksWn0gTNA                           |
 | `dishsoap.webp`    | Brett Jordan           | https://unsplash.com/photos/clear-plastic-bottle-Y-J-f7JkjmU                                                  |
@@ -39,19 +42,21 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `duck.webp`        | Pavol Tančibok         | https://unsplash.com/photos/a-yellow-rubber-duck-sitting-in-a-dishwasher-CQVfXtNwCNM                          |
 | `eggs.webp`        | Fabrizio Bucella       | https://unsplash.com/photos/six-brown-fowl-eggs-in-tray-8-V0kdrwNs4                                           |
 | `fish.webp`        | Abstral Official       | https://unsplash.com/photos/sliced-fish-meat-on-white-surface-dKhkCiD4zEQ                                     |
+| `flour.webp`       | Olga Kudriavtseva      | https://unsplash.com/photos/stainless-steel-cup-with-brown-powder-xw8pttN8MBg                                 |
 | `fridge.webp`      | Alex Tyson             | https://unsplash.com/photos/a-kitchen-with-white-cabinets-and-stainless-steel-appliances-ln0Y-eVnrBc          |
 | `fries.webp`       | Joyce Panda            | https://unsplash.com/photos/french-fries-on-white-ceramic-plate-lpsbMRRqMQw                                   |
 | `garlic.webp`      | Fer Troulik            | https://unsplash.com/photos/a-single-bulb-of-garlic-on-a-white-background-saM2Uqr-0-4                         |
 | `gift.webp`        | Anastasiia Chepinska   | https://unsplash.com/photos/a-white-box-with-a-red-bow-on-a-red-background-NrAv5nwdIrw                        |
 | `gloves.webp`      | Karolina Kołodziejczak | https://unsplash.com/photos/yellow-gloves-on-blue-clothes-hanger-PrdPQcDE8Ag                                  |
 | `grapes.webp`      | Mockup Graphics        | https://unsplash.com/photos/yellow-and-orange-round-fruits-KfX5c9TxYPg                                        |
+| `greenbin.webp`    | Pawel Czerwinski       | https://unsplash.com/photos/four-assorted-color-trash-bins-beside-gray-wall-RkIsyD_AVvc                       |
 | `hand-thumb.webp`  | Annie Spratt           | https://unsplash.com/photos/person-doing-thumbs-up-sign-XzO7hj2M-xI                                           |
 | `honey.webp`       | personalgraphic.com    | https://unsplash.com/photos/a-jar-of-peanut-butter-with-a-white-label-RUqCyjDQZ-A                             |
 | `icecream.webp`    | Courtney Cook          | https://unsplash.com/photos/ice-cream-cone-with-colorful-sprinkles-xtVjWVCiE-U                                |
 | `iron.webp`        | Andrey Matveev         | https://unsplash.com/photos/a-white-and-red-phone-DobNb8cTQ_s                                                 |
 | `jam.webp`         | Rob Wicks              | https://unsplash.com/photos/a-wooden-table-topped-with-lots-of-jars-of-honey-JpcP8aJ5kHo                      |
 | `kettle.webp`      | laura adai             | https://unsplash.com/photos/stainless-steel-kettle-on-brown-wooden-table-lJHhM4D0wCU                          |
-| `keys.webp`        | Jaye Haych             | https://unsplash.com/photos/black-and-silver-padlock-on-white-door-7tkDoo2L_Eg                                |
+| `keys.webp`        | Jozsef Hocza           | https://unsplash.com/photos/three-silver-keys-y5N2HDwagVw                                                     |
 | `laundry.webp`     | Annie Spratt           | https://unsplash.com/photos/white-plastic-bag-on-blue-plastic-container-41rCpjB6kd0                           |
 | `lemon.webp`       | Mockup Graphics        | https://unsplash.com/photos/sliced-orange-fruit-on-white-background-G693X4i3F2I                               |
 | `meat.webp`        | Sergey Kotenev         | https://unsplash.com/photos/a-piece-of-meat-and-a-knife-on-a-table-BgVzX0zSxck                                |
@@ -64,18 +69,21 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `onions.webp`      | Mockup Graphics        | https://unsplash.com/photos/3-white-garlic-on-white-background-bC1fXU1v98U                                    |
 | `orange.webp`      | Abdullah Nazeer        | https://unsplash.com/photos/a-single-orange-sitting-on-top-of-a-white-surface-E3tj-mse3W4                     |
 | `pan.webp`         | Cooker King            | https://unsplash.com/photos/black-frying-pan-on-white-surface-Mv3JygH8eXQ                                     |
-| `pasta.webp`       | Olga Petnyunene        | https://unsplash.com/photos/a-bunch-of-different-types-of-pasta-on-a-table-rksrHcnhc8k                        |
+| `pasta.webp`       | Markus Winkler         | https://unsplash.com/photos/brown-wooden-sticks-on-red-textile-6MgAG3O7XQc                                    |
 | `pepper.webp`      | Kostiantyn Vierkieiev  | https://unsplash.com/photos/a-red-bell-pepper-Z-PEYENQDgM                                                     |
 | `piggy.webp`       | Braňo                  | https://unsplash.com/photos/piggy-bank-with-gold-coins-heYdDdq0cbE                                            |
 | `pizza.webp`       | mostafa mahmoudi       | https://unsplash.com/photos/a-pizza-with-a-slice-taken-out-of-it-mTVU3t89_yU                                  |
+| `plant.webp`       | Paula Brustur          | https://unsplash.com/photos/potted-green-plant-inside-room-ZT5VWmiVAQw                                        |
 | `plates.webp`      | Monika Borys           | https://unsplash.com/photos/a-stack-of-white-dishes-sitting-on-top-of-each-other-BZmA8yenQfc                  |
 | `popcorn.webp`     | personalgraphic.com    | https://unsplash.com/photos/a-yellow-and-white-striped-cup-filled-with-popcorn-CkgqmxCRh5g                    |
 | `potatoes.webp`    | muhammed [paqer        | https://unsplash.com/photos/brown-and-red-oval-stone-jJUuF4hqCQM                                              |
+| `radiator.webp`    | Andrew Bright          | https://unsplash.com/photos/white-radiator-against-a-pale-green-wall-with-shadows-tamZSNzJJYM                 |
 | `receipt.webp`     | Michael Walter         | https://unsplash.com/photos/official-receipt-on-white-surface-iJMitgqRaZ8                                     |
 | `remote.webp`      | Vertex Designs         | https://unsplash.com/photos/two-remote-controls-crossed-on-a-white-background-II0g2jVCaKg                     |
 | `rice.webp`        | Mehmet Keskin          | https://unsplash.com/photos/a-bowl-of-rice-on-a-white-background-3zplOwmV6v0                                  |
 | `router.webp`      | Compare Fibre          | https://unsplash.com/photos/white-router-on-white-table-hXVVNB6Qctg                                           |
 | `salad.webp`       | Gabriel Mihalcea       | https://unsplash.com/photos/a-head-of-lettuce-on-a-white-background-5MU_4hPl67Y                               |
+| `salt.webp`        | Mockup Graphics        | https://unsplash.com/photos/2-brown-wooden-condiment-shaker-Pj2PY-E-LfM                                       |
 | `shampoo.webp`     | pmv chamara            | https://unsplash.com/photos/a-bottle-of-lotion-sitting-on-top-of-a-table-BzrLJzP4q6w                          |
 | `sofa.webp`        | personalgraphic.com    | https://unsplash.com/photos/a-brown-leather-couch-sitting-on-top-of-a-white-floor-4Co4l84sJWg                 |
 | `sponge.webp`      | Viktor Zhulin          | https://unsplash.com/photos/three-sponges-stacked-on-top-of-each-other-1vaqMTDtJRA                            |
@@ -91,7 +99,10 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `trashbag.webp`    | Sven Brandsma          | https://unsplash.com/photos/black-plastic-bag-beside-white-wall-N1iA4RykxtI                                   |
 | `travelbag.webp`   | personalgraphic.com    | https://unsplash.com/photos/a-brown-leather-handbag-on-a-white-background-IFlg3kFbR0E                         |
 | `vacuum.webp`      | Andrey Matveev         | https://unsplash.com/photos/a-floor-sweeper-sitting-on-top-of-a-hard-wood-floor-AKEMh3y86dE                   |
+| `washing.webp`     | PlanetCare             | https://unsplash.com/photos/white-front-load-washing-machine-5cpBWEl6y6c                                      |
 | `water.webp`       | charlesdeluvio         | https://unsplash.com/photos/clear-plastic-bottle-on-white-table-edBR3b2JAuA                                   |
 | `wateringcan.webp` | Willy the Wizard       | https://unsplash.com/photos/a-yellow-watering-can-sitting-in-the-grass-vtuqNYc5xgo                            |
 | `wine.webp`        | Armands Brants         | https://unsplash.com/photos/white-labeled-bottle-beside-clear-wine-glass-tDfILN5dfx4                          |
+| `wrench.webp`      | Recha Oktaviani        | https://unsplash.com/photos/silver-steel-tool-on-white-surface-t__61ap00Mc                                    |
+| `yellowbin.webp`   | Pawel Czerwinski       | https://unsplash.com/photos/four-assorted-color-trash-bins-beside-gray-wall-RkIsyD_AVvc                       |
 | `yoghurt.webp`     | Yulia Khlebnikova      | https://unsplash.com/photos/clear-glass-jar-with-yellow-liquid-inside-txCnH3fmFOo                             |
