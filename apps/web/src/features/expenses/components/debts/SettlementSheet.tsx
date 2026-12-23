@@ -137,7 +137,7 @@ export function SettlementSheet({
 						<RollingAmount
 							cents={cents}
 							currency={debt.currency}
-							rem={5.5}
+							rem={3.75}
 							// As tall for a long amount as for a short one, so that a choice moves nothing below.
 							className="min-h-[min(5rem,24vw)] content-center justify-center"
 						/>
@@ -243,7 +243,7 @@ function AmountChoice({
 			{options.map(({ label, detail, amount }, index) => (
 				<label
 					key={label}
-					className="group/choice relative flex min-h-16 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl px-4 py-2 max-[350px]:px-3 ring-1 ring-border transition-[background-color,box-shadow] ring-inset has-checked:bg-lemon has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-default"
+					className="group/choice relative flex min-h-16 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl px-4 py-2 max-[350px]:px-3 ring-1 ring-border transition-[background-color,box-shadow] ring-inset has-checked:bg-secondary has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-default"
 				>
 					<input
 						type="radio"

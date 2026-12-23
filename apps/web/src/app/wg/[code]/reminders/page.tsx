@@ -284,7 +284,7 @@ export default function RemindersPage() {
 function RemindersSkeleton({ label }: { label: string }) {
 	return (
 		<output aria-busy="true" aria-label={label} className="flex flex-col gap-6">
-			<Skeleton className="h-[25rem] rounded-[2rem]" />
+			<Skeleton className="h-[25rem] rounded-3xl" />
 			<span className="flex flex-col gap-5">
 				{['r1', 'r2'].map((key) => (
 					<span key={key} className="flex items-center gap-3.5">

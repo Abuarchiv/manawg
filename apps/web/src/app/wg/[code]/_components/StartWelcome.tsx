@@ -8,7 +8,6 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import posthog from '@/shared/lib/analytics';
-import { cn } from '@/shared/lib/cn';
 import { InviteCard } from './InviteCard';
 import { isWelcomeHidden, welcomeDismissalValue } from './welcome-dismissal';
 
@@ -90,17 +89,9 @@ export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelc
 }
 
 const STEPS = {
-	chore: { path: 'chores', thing: 'spray', ground: 'bg-post-chore text-on-post-chore' },
-	shopping: {
-		path: 'shopping',
-		thing: 'tote',
-		ground: 'bg-post-shopping text-[#17181a] dark:text-white',
-	},
-	expense: {
-		path: 'expenses?new=1',
-		thing: 'receipt',
-		ground: 'bg-post-expense text-[#17181a] dark:text-white',
-	},
+	chore: { path: 'chores', thing: 'spray' },
+	shopping: { path: 'shopping', thing: 'tote' },
+	expense: { path: 'expenses?new=1', thing: 'receipt' },
 } as const;
 
 type Step = keyof typeof STEPS;
@@ -120,24 +111,21 @@ export function FirstSteps({
 			<SectionHead id="first-steps-heading">{t('heading')}</SectionHead>
 			<ul className="grid gap-3 @min-[15rem]:grid-cols-2">
 				{steps.map((step) => {
-					const { path, thing, ground } = STEPS[step];
+					const { path, thing } = STEPS[step];
 					return (
 						<li key={step} className="flex">
 							<Link
 								href={`${wgBaseHref}/${path}`}
-								className={cn(
-									'flex min-w-0 flex-1 flex-col gap-3 overflow-clip rounded-[28px] p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
-									ground,
-								)}
+								className="flex min-w-0 flex-1 flex-col gap-3 overflow-clip rounded-2xl bg-secondary p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 							>
-								<span aria-hidden className="flex h-32 items-center justify-center">
-									<ThingPhoto thing={thing} box={132} className="-rotate-6 thing-shadow" />
+								<span aria-hidden className="flex h-24 items-center justify-center">
+									<ThingPhoto thing={thing} box={100} className="-rotate-6 thing-shadow" />
 								</span>
 								<span className="flex flex-col gap-0.5">
-									<span className="text-lg leading-tight font-bold text-pretty break-words hyphens-auto">
+									<span className="text-body leading-tight font-semibold text-pretty break-words hyphens-auto">
 										{t(`${step}.title`)}
 									</span>
-									<span className="text-meta leading-snug text-pretty break-words hyphens-auto">
+									<span className="text-meta leading-snug text-pretty text-muted-foreground break-words hyphens-auto">
 										{t(`${step}.detail`)}
 									</span>
 								</span>

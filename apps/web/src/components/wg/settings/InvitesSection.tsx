@@ -89,10 +89,10 @@ export function InvitesSection({
 			aria-labelledby="invites-title"
 			className="flex flex-col gap-2 outline-none"
 		>
-			<div className="@container relative flex min-h-44 flex-col items-start justify-between gap-5 overflow-hidden rounded-4xl bg-secondary p-5">
+			<div className="@container relative flex min-h-38 flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl bg-secondary p-5">
 				<ThingPhoto
 					thing="keys"
-					box={168}
+					box={136}
 					className="motion-safe:animate-story-thing thing-shadow absolute top-2 right-0 max-w-[50cqw] object-top @max-[12rem]:hidden"
 					style={{ '--turn': '14deg' } as React.CSSProperties}
 				/>

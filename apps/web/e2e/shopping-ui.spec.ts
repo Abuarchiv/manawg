@@ -51,7 +51,7 @@ test.describe('shopping checkbox hitarea', () => {
 		if (!box) throw new Error('checkbox has no bounding box');
 		const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 		const points = [
-			{ x: box.x - 80, y: middle.y },
+			{ x: box.x - 70, y: middle.y },
 			{ x: box.x + box.width + 6, y: middle.y },
 			{ x: middle.x, y: box.y - 6 },
 			{ x: middle.x, y: box.y + box.height + 60 },

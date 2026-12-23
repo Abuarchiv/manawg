@@ -163,7 +163,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		<div id="notification-settings" className="flex min-w-0 flex-col gap-6">
 			{loadingStatus && !status && (
 				<div role="status" aria-label={t('loading')} className="grid gap-3">
-					<Skeleton className="h-28 rounded-4xl" />
+					<Skeleton className="h-28 rounded-3xl" />
 					{[0, 1, 2, 3].map((row) => (
 						<div key={row} className="flex min-h-14 items-center gap-3">
 							<Skeleton className="size-13 rounded-2xl" />
@@ -183,7 +183,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 			)}
 			{status && (
 				<>
-					<div className="flex flex-col gap-3 rounded-4xl bg-secondary p-5">
+					<div className="flex flex-col gap-3 rounded-3xl bg-secondary p-5">
 						<div className="flex flex-wrap items-center justify-end gap-3">
 							<div className="min-w-0 flex-1 basis-[6.3rem]">
 								<h2>{t('push')}</h2>

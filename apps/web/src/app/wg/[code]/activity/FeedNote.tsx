@@ -54,7 +54,7 @@ interface PostProps {
 /** A post in its own words, as in any chat. */
 export function Post({ text, answers, href }: PostProps) {
 	const words = <span className="line-clamp-4 text-pretty [overflow-wrap:anywhere]">{text}</span>;
-	const layout = 'block rounded-xl text-body leading-snug font-semibold @max-[15rem]:hyphens-auto';
+	const layout = 'block rounded-xl text-body leading-snug @max-[15rem]:hyphens-auto';
 	return (
 		<>
 			{href ? (

@@ -13,8 +13,8 @@ import { seat } from './seats';
 const SHELF_TILES = 4;
 /** Three across a phone and the edge of the fourth; on a narrow one, or with large text, the row scrolls sideways. */
 const TILES =
-	'-mx-5 -my-1 grid auto-cols-[max(5.25rem,calc((100%-1.25rem)/3.3))] grid-flow-col justify-start gap-0.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]';
-const TILE = 'aspect-square';
+	'-mx-5 -my-1 grid auto-cols-[max(5.25rem,calc((100%-1.25rem)/3.3))] grid-flow-col justify-start gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]';
+const TILE = 'aspect-square rounded-2xl';
 const SHELF = 'flex flex-col gap-2.5';
 /** A tapped tile keeps its check at least this long, then the next suggestion takes its place. */
 const ADDED_MS = 900;
@@ -27,7 +27,7 @@ export function ShelfSkeleton() {
 				{Array.from({ length: SHELF_TILES }, (_, index) => (
 					// biome-ignore lint/suspicious/noArrayIndexKey: places without content
 					<div key={index} className="flex flex-col gap-1.5">
-						<Skeleton className={cn(TILE, 'rounded-none')} />
+						<Skeleton className={TILE} />
 						<Skeleton className="h-4 w-12" />
 					</div>
 				))}
@@ -97,7 +97,7 @@ export function SuggestionShelf({
 						<li
 							// biome-ignore lint/suspicious/noArrayIndexKey: the place is the identity, so it keeps the focus.
 							key={index}
-							className="min-w-0 first:[&_[data-field]]:rounded-l-[1.5rem] last:[&_[data-field]]:rounded-r-[1.5rem]"
+							className="min-w-0"
 						>
 							<button
 								type="button"
@@ -110,7 +110,7 @@ export function SuggestionShelf({
 								aria-label={t('addAria', { name })}
 								className="flex w-full min-w-0 scroll-mx-5 flex-col gap-1.5 rounded-3xl text-left text-sm leading-tight font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.95]"
 							>
-								<span data-field className={cn('relative block w-full bg-secondary', TILE)}>
+								<span className={cn('relative block w-full bg-secondary', TILE)}>
 									{/* Out of the flow: a tall bottle must not stretch its tile. */}
 									<span
 										key={name}

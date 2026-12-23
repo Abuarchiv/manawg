@@ -14,7 +14,7 @@ import { MoreIcon, PauseIcon, PlayIcon, TrashIcon } from '@/components/ui/icons'
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
-import { MemberAvatar, memberGround } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
@@ -120,10 +120,7 @@ export function RecurringDetailSheet({
 				/>
 				{/* The lines run out softly above the button, so it shows that there is more. */}
 				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pb-4">
-					<div
-						className="studio @container relative isolate flex min-h-44 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-[2rem] p-[min(1.25rem,6.25vw)]"
-						style={memberGround(nameOf(recurringExpense.paidByMemberId))}
-					>
+					<div className="@container relative isolate flex min-h-36 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-3xl bg-secondary p-[min(1.25rem,6.25vw)]">
 						<ThingPhoto
 							key={thing}
 							thing={thing}
@@ -137,7 +134,7 @@ export function RecurringDetailSheet({
 						/>
 						<p
 							className={cn(
-								'max-w-[min(100%,max(54%,9rem))] text-lg font-bold [overflow-wrap:anywhere]',
+								'max-w-[min(100%,max(54%,9rem))] text-body font-semibold [overflow-wrap:anywhere]',
 								wordBreaks(description),
 							)}
 						>
@@ -146,10 +143,10 @@ export function RecurringDetailSheet({
 						<RollingAmount
 							cents={amountCents}
 							currency={currency}
-							rem={3.5}
+							rem={2.5}
 							className="max-w-[62%] max-[350px]:max-w-[54%]"
 						/>
-						<p className="text-sm font-medium">
+						<p className="text-meta text-muted-foreground">
 							{paused ? t(`row.status.${status}`) : t('form.every', { months: intervalMonths })}
 						</p>
 					</div>
@@ -194,7 +191,7 @@ export function RecurringDetailSheet({
 						)}
 					</div>
 					<section aria-labelledby="recurring-shares">
-						<h3 id="recurring-shares" className="pb-1 text-lg font-bold">
+						<h3 id="recurring-shares" className="pb-1 text-body font-semibold">
 							{t('split.legend')}
 						</h3>
 						<ul className="flex flex-col">

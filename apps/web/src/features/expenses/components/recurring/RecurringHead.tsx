@@ -65,7 +65,7 @@ export function RecurringHead({
 						value={form.amountStr}
 						onChange={form.changeAmount}
 						currency="EUR"
-						rem={compact ? 2.875 : 4.25}
+						rem={compact ? 2.25 : 3.25}
 						emptyTone="text-inherit opacity-55"
 						invalid={form.amountError !== null}
 						disabled={disabled}

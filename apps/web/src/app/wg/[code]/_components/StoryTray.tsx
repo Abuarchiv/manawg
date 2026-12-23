@@ -12,6 +12,7 @@ import type { DashboardData } from '@/composition/dashboard-data';
 import { buildStories, type MemberStories } from '@/composition/stories';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
+import { thingRatio } from '@/shared/things';
 import type { Replies } from '../_hooks/use-replies';
 import { useSeenStories } from '../_hooks/use-seen-stories';
 import type { OpenStory } from './StoryViewer';
@@ -99,7 +100,13 @@ export function StoryTray({
 										style={memberTint(person.name)}
 									>
 										{thing ? (
-											<ThingPhoto thing={thing} box={50} />
+											<ThingPhoto
+												thing={thing}
+												// A slim thing leans and is larger, so it fills the round as well.
+												{...(thingRatio(thing) < 0.42
+													? { box: 74, className: 'rotate-[28deg]' }
+													: { box: 53 })}
+											/>
 										) : (
 											<span className="text-2xl leading-none font-bold">
 												{story?.postKind === 'question' ? '?' : '…'}

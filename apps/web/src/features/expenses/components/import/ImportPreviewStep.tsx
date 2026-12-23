@@ -44,7 +44,7 @@ export function ImportPreviewStep({
 			</ImportStepHeading>
 			{error}
 			<div aria-live="polite" aria-atomic="true">
-				<RollingAmount cents={selectedCents} currency="EUR" rem={3.25} />
+				<RollingAmount cents={selectedCents} currency="EUR" rem={2.5} />
 				<p className="text-body text-muted-foreground">
 					{t('preview.selected', {
 						count: String(selectedCount),

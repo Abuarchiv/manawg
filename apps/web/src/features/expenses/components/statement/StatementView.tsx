@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { MemberAvatar, memberGround, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { StageSheet } from '@/components/wg/Stage';
@@ -63,13 +63,10 @@ export function StatementView({
 						/>
 					</div>
 				) : (
-					<div
-						className="studio flex min-h-56 w-full flex-col rounded-[2rem] p-5"
-						style={memberGround(viewer?.name ?? '')}
-					>
-						<p className="text-lg font-semibold">{t('total')}</p>
-						<RollingAmount cents={statement.totalCents} currency="EUR" rem={6.5} />
-						<dl className="mt-auto flex flex-wrap items-end gap-x-6 gap-y-3 pt-4">
+					<div className="flex w-full min-w-0 flex-col">
+						<p className="text-body font-medium">{t('total')}</p>
+						<RollingAmount cents={statement.totalCents} currency="EUR" rem={3.25} />
+						<dl className="flex flex-wrap items-end gap-x-6 gap-y-2 pt-3">
 							<Fact label={t('yourShare', { month })}>{money(viewer?.shareCents ?? 0)}</Fact>
 							<Fact label={t('youPaid')}>{money(viewer?.paidCents ?? 0)}</Fact>
 						</dl>
@@ -150,8 +147,8 @@ export function StatementView({
 function Fact({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<div className="flex flex-1 basis-[35%] flex-col">
-			<dt className="text-meta font-medium">{label}</dt>
-			<dd className="text-2xl font-cut whitespace-nowrap">{children}</dd>
+			<dt className="text-meta text-muted-foreground">{label}</dt>
+			<dd className="text-lg font-semibold whitespace-nowrap">{children}</dd>
 		</div>
 	);
 }

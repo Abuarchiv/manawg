@@ -45,7 +45,7 @@ export function PostTakers({
 							name={taker.name}
 							size={32}
 							className={cn(
-								'ring-2 ring-background group-data-field/post:ring-(--ground)',
+								'ring-2 ring-background',
 								// Taken on just now: the face springs into the line.
 								withViewer &&
 									take.touched &&

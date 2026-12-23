@@ -76,7 +76,7 @@ export function SystemMessage({
 				);
 			}
 			return (
-				<Poster href={href} className="min-h-[7.5rem] bg-post-expense">
+				<Poster href={href} className="min-h-[6.5rem] bg-secondary">
 					<ByLine actor={actor}>
 						{isOwn ? t('expenseByYou') : t.rich('expenseBy', { actor: name })}
 					</ByLine>
@@ -107,7 +107,7 @@ export function SystemMessage({
 				);
 			}
 			return (
-				<Poster className="min-h-[7.5rem] bg-post-chore text-on-post-chore">
+				<Poster className="min-h-[6.5rem] bg-secondary">
 					<ByLine actor={actor}>
 						{isOwn ? t('choreByYou') : t.rich('choreBy', { actor: name })}
 					</ByLine>

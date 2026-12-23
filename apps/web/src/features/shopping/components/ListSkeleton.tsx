@@ -11,7 +11,7 @@ export function ListSkeleton() {
 		<div aria-busy="true" role="status" aria-label={t('loadingAria')} className={ITEM_GRID}>
 			{Array.from({ length: TILES }, (_, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: places without content
-				<Skeleton key={index} className={`${ITEM_PHOTO} mb-14 rounded-none`} />
+				<Skeleton key={index} className={`${ITEM_PHOTO} mb-8`} />
 			))}
 		</div>
 	);

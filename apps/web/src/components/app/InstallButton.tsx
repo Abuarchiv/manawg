@@ -133,7 +133,7 @@ function HomeScreen() {
 	return (
 		<div
 			aria-hidden
-			className="h-44 shrink-0 overflow-hidden rounded-[1.75rem] bg-lemon pt-6 @max-[16rem]:hidden [@media(max-height:600px)]:hidden"
+			className="h-44 shrink-0 overflow-hidden rounded-[1.75rem] bg-secondary pt-6 @max-[16rem]:hidden [@media(max-height:600px)]:hidden"
 		>
 			<div className="mx-auto w-64 rounded-t-[2.5rem] border-[6px] border-b-0 border-foreground/85 bg-sky px-4 pt-3">
 				<div className="mx-auto mb-5 h-4 w-16 rounded-full bg-foreground/85" />

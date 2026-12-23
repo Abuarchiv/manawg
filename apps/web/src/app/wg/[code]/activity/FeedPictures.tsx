@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { BasketIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
-import { memberTint } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { formatEuroCents } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
@@ -32,8 +31,7 @@ export function Strip({
 					<>
 						<span
 							aria-hidden
-							className="flex size-[64px] items-center justify-center rounded-full"
-							style={memberTint(by.name)}
+							className="flex size-[64px] items-center justify-center rounded-[1.125rem] bg-secondary"
 						>
 							{thing ? (
 								<ThingPhoto thing={thing} box={48} />

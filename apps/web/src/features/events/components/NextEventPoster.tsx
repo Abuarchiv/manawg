@@ -1,5 +1,4 @@
 import { useLocale, useTranslations } from 'next-intl';
-import type { CSSProperties } from 'react';
 import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { useDayText } from '@/core/hooks/use-day-text';
 import { MS_PER_DAY } from '@/core/utils/time';
@@ -48,8 +47,7 @@ export function NextEventPoster({
 			<button
 				type="button"
 				onClick={(click) => onSelect(occurrence, click.currentTarget.querySelector('img'))}
-				className="studio group/poster relative isolate flex min-h-32 w-full min-w-0 items-stretch overflow-hidden rounded-[2rem] text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:duration-200 motion-safe:active:scale-[0.97]"
-				style={{ '--ground': 'var(--yellow)' } as CSSProperties}
+				className="group/poster relative isolate flex min-h-26 w-full min-w-0 items-stretch overflow-hidden rounded-3xl bg-secondary text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:duration-200 motion-safe:active:scale-[0.97]"
 			>
 				<span className="flex shrink-0 items-center pl-4 @max-[14rem]:hidden">
 					<CalendarLeaf
@@ -65,18 +63,18 @@ export function NextEventPoster({
 						pictured && '@min-[19rem]:pr-24',
 					)}
 				>
-					<span className="text-meta font-semibold first-letter:uppercase">
+					<span className="text-meta text-muted-foreground first-letter:uppercase">
 						{inDays < 7
 							? new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(inDays, 'day')
 							: dayText(start)}
 					</span>
 					<span
-						className="line-clamp-3 pb-[0.1em] leading-[1.1] font-cut [overflow-wrap:anywhere]"
-						style={titleSize(title, pictured ? 0.56 : 0.72, 2.25)}
+						className="line-clamp-3 leading-[1.15] font-cut [overflow-wrap:anywhere]"
+						style={titleSize(title, pictured ? 0.5 : 0.7, 1.375)}
 					>
 						{title}
 					</span>
-					<span className="line-clamp-2 text-meta font-medium break-words first-letter:uppercase">
+					<span className="line-clamp-2 text-meta text-muted-foreground break-words first-letter:uppercase">
 						{[times.range ?? times.from, ...facts].join(', ')}
 					</span>
 				</span>
@@ -88,7 +86,7 @@ export function NextEventPoster({
 						<EventObject
 							title={title}
 							date={start}
-							box={112}
+							box={96}
 							base={370}
 							className="motion-safe:animate-story-thing"
 						/>

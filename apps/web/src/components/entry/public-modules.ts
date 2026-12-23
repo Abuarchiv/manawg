@@ -14,26 +14,21 @@ export type PublicModuleSlug =
 	| 'activity'
 	| 'chat';
 
-const GREEN = '[--stage-top:#b8e986] dark:[--stage-top:#1f3a22]';
-const ORANGE = '[--stage-top:#ff8a3d] dark:[--stage-top:#5a2710]';
-const YELLOW = '[--stage-top:#ffd32b] dark:[--stage-top:#3b3110]';
-const NEUTRAL = '[--stage-top:#eceae5] dark:[--stage-top:#2a2a28]';
-
 /**
- * Colour and photo of an area's stage. The main four stand with the same two on the start page, so
- * the photo can travel from there (StageMotion).
+ * Photo of an area's stage. The main four stand with the same one on the start page, so it can
+ * travel from there (StageMotion).
  */
-export const MODULES: Record<PublicModuleSlug, { ground?: string; photo: Thing }> = {
-	expenses: { ground: YELLOW, photo: 'pizza' },
-	shopping: { ground: ORANGE, photo: 'netbag' },
-	pinboard: { ground: NEUTRAL, photo: 'wateringcan' },
-	chores: { ground: GREEN, photo: 'spray' },
-	recurring: { ground: YELLOW, photo: 'bulb' },
-	reminders: { ground: YELLOW, photo: 'piggy' },
-	supplies: { ground: ORANGE, photo: 'kitchenroll' },
-	calendar: { ground: NEUTRAL, photo: 'gift' },
+export const MODULES: Record<PublicModuleSlug, { photo: Thing }> = {
+	expenses: { photo: 'pizza' },
+	shopping: { photo: 'netbag' },
+	pinboard: { photo: 'wateringcan' },
+	chores: { photo: 'spray' },
+	recurring: { photo: 'bulb' },
+	reminders: { photo: 'piggy' },
+	supplies: { photo: 'kitchenroll' },
+	calendar: { photo: 'gift' },
 	activity: { photo: 'laundry' },
-	chat: { ground: NEUTRAL, photo: 'sofa' },
+	chat: { photo: 'sofa' },
 };
 
 export function isPublicModuleSlug(slug: string): slug is PublicModuleSlug {

@@ -1,9 +1,8 @@
 import { CalendarIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
-import { memberTint } from '@/components/wg/MemberAvatar';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { CalendarEntry } from '@/features/events/components/calendar-entries';
-import { cn } from '@/shared/lib/cn';
 import { choreThing, eventThing } from '@/shared/things';
 
 /** The photo of an entry; undefined for an event that has none. */
@@ -20,29 +19,26 @@ export function EventPicture({ title, size }: { title: string; size: number }) {
 	);
 }
 
-/** Picture of an entry: a chore on the colour of whoever has it, an event on yellow. */
+/** Picture of an entry: its thing, and for a chore the face of whoever has it. */
 export function EntryPicture({ entry, size }: { entry: CalendarEntry; size: number }) {
 	const { members } = useWg();
-	const chore = entry.kind === 'chore' ? entry.chore : null;
-	const person = chore && members.find((member) => member.id === chore.assignedMemberId)?.name;
+	if (entry.kind === 'chore') {
+		const { title, assignedMemberId } = entry.chore;
+		return (
+			<PersonThing
+				things={[choreThing(title)]}
+				name={size < 40 ? undefined : members.find(({ id }) => id === assignedMemberId)?.name}
+				size={size}
+			/>
+		);
+	}
 	return (
 		<span
 			aria-hidden
-			className={cn(
-				'flex shrink-0 items-center justify-center rounded-full',
-				chore ? 'bg-secondary' : 'bg-yellow text-on-yellow',
-			)}
-			style={{
-				...(person ? memberTint(person) : {}),
-				width: size,
-				height: size,
-			}}
+			className="flex shrink-0 items-center justify-center rounded-[0.875rem] bg-secondary"
+			style={{ width: size, height: size }}
 		>
-			{chore ? (
-				<ThingPhoto thing={choreThing(chore.title)} box={size * 0.72} />
-			) : (
-				entry.kind === 'event' && <EventPicture title={entry.occurrence.title} size={size * 0.74} />
-			)}
+			{entry.kind === 'event' && <EventPicture title={entry.occurrence.title} size={size * 0.8} />}
 		</span>
 	);
 }

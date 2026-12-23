@@ -7,8 +7,6 @@ interface Flat {
 	name: string;
 }
 
-/** Neighbours in the list never share a colour. */
-const GROUNDS = ['bg-lilac', 'bg-leaf', 'bg-sky', 'bg-rose', 'bg-sand', 'bg-mint'];
 const TURNS = ['rotate-6', '-rotate-12', 'rotate-20'];
 
 /** Flats as door plates with the keys next to the name, one tap to open each. */
@@ -19,10 +17,7 @@ export function FlatList({ flats, labelledBy }: { flats: readonly Flat[]; labell
 				<li key={flat.code} className="@container min-w-0">
 					<Link
 						href={`/wg/${encodeURIComponent(flat.code)}`}
-						className={cn(
-							'relative flex min-h-26 min-w-0 items-center overflow-hidden rounded-2xl px-5 py-4 outline-none @max-[14rem]:px-3 focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]',
-							GROUNDS[index % GROUNDS.length],
-						)}
+						className="relative flex min-h-20 min-w-0 items-center overflow-hidden rounded-2xl bg-secondary px-5 py-4 outline-none @max-[14rem]:px-3 focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 					>
 						<span className="w-[70%] min-w-0 text-[1.25rem] leading-tight font-cut hyphens-manual [overflow-wrap:anywhere] @max-[19rem]:text-lg @max-[14rem]:w-full @max-[14rem]:hyphens-auto">
 							{flat.name}
@@ -34,7 +29,7 @@ export function FlatList({ flats, labelledBy }: { flats: readonly Flat[]; labell
 								TURNS[index % TURNS.length],
 							)}
 						>
-							<ThingPhoto thing="keys" box={130} className="thing-shadow" />
+							<ThingPhoto thing="keys" box={104} className="thing-shadow" />
 						</span>
 					</Link>
 				</li>

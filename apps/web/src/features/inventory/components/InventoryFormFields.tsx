@@ -65,7 +65,7 @@ export function InventoryFormFields({
 
 	return (
 		<>
-			<ShelfStage box={PREVIEW_BOX} className="shrink-0">
+			<ShelfStage>
 				<ShelfPhotos
 					name={draft.name}
 					quantity={quantity}

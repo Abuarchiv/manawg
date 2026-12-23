@@ -174,7 +174,7 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 			aria-live="polite"
 			aria-label={t('label')}
 			ref={cardRef}
-			className="flex scroll-mb-[calc(var(--app-nav-height,5rem)+0.5rem)] flex-col gap-5 overflow-hidden rounded-[1.75rem] bg-sky p-[20px]"
+			className="flex scroll-mb-[calc(var(--app-nav-height,5rem)+0.5rem)] flex-col gap-5 overflow-hidden rounded-3xl bg-secondary p-[20px]"
 		>
 			{/* What arrives, as it looks on the lock screen. */}
 			<div className="-mt-1 flex flex-col">

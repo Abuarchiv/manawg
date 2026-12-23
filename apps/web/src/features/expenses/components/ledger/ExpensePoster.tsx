@@ -1,6 +1,5 @@
 import type { Ref } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
-import { memberGround } from '@/components/wg/MemberAvatar';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
 import { expensePicture, wordBreaks } from './expense-picture';
@@ -12,14 +11,12 @@ const WORDS = 'max-w-[min(100%,max(54%,9rem))]';
 /** An expense as a picture: the largest ones in the ledger, and the top of its sheet. */
 export function ExpensePoster({
 	expense,
-	payer,
 	lines,
 	photoClassName,
 	titleClassName,
 	ref,
 }: {
 	expense: Expense;
-	payer: string;
 	/** Short facts under the amount. */
 	lines: string[];
 	photoClassName?: string;
@@ -31,8 +28,7 @@ export function ExpensePoster({
 		<span
 			ref={ref}
 			onErrorCapture={hideBrokenPhoto}
-			className="studio @container relative isolate flex min-h-44 w-full shrink-0 flex-col justify-end overflow-hidden rounded-[2rem] p-5 text-left"
-			style={memberGround(payer)}
+			className="@container relative isolate flex min-h-36 w-full shrink-0 flex-col justify-end overflow-hidden rounded-3xl bg-secondary p-5 text-left"
 		>
 			<ThingPhoto
 				key={picture}
@@ -49,7 +45,7 @@ export function ExpensePoster({
 			/>
 			<span
 				className={cn(
-					'text-lg font-bold [overflow-wrap:anywhere] @max-[12rem]:hyphens-auto',
+					'text-body font-semibold [overflow-wrap:anywhere] @max-[12rem]:hyphens-auto',
 					WORDS,
 					wordBreaks(expense.description),
 					titleClassName,
@@ -60,11 +56,11 @@ export function ExpensePoster({
 			<RollingAmount
 				cents={expense.amountCents}
 				currency={expense.currency}
-				rem={3.5}
+				rem={2.5}
 				className="max-w-[62%] max-[350px]:max-w-[54%] @max-[12rem]:max-w-full!"
 			/>
 			{lines.map((line) => (
-				<span key={line} className={cn(WORDS, 'text-sm font-medium')}>
+				<span key={line} className={cn(WORDS, 'text-meta text-muted-foreground')}>
 					{line}
 				</span>
 			))}

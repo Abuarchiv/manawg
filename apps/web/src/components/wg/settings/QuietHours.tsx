@@ -39,7 +39,7 @@ function HourSelect({
 					value={value}
 					onChange={(event) => onChange(Number(event.target.value))}
 					aria-label={ariaLabel}
-					className="min-h-12 appearance-none rounded-2xl bg-white/12 px-3 text-[min(2.25rem,22cqw)]! font-cut outline-none focus-visible:ring-3 focus-visible:ring-yellow"
+					className="min-h-12 appearance-none rounded-xl bg-background px-3 text-[min(1.75rem,20cqw)]! font-cut outline-none focus-visible:ring-3 focus-visible:ring-ring"
 				>
 					{HOURS.map((hour) => (
 						<option key={hour} value={hour} className="bg-[Canvas] text-base text-[CanvasText]">
@@ -108,14 +108,13 @@ export function QuietHours({
 
 	return (
 		<section aria-label={t('title')} className="flex flex-col gap-2">
-			<div className="flex flex-col gap-4 rounded-4xl bg-[#17181a] p-5 text-white dark:bg-secondary">
+			<div className="flex flex-col gap-4 rounded-3xl bg-secondary p-5">
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h2>{t('title')}</h2>
 					<Switch
 						checked={saved !== null}
 						aria-label={t('title')}
 						aria-describedby={saved ? 'notification-quiet-hint' : undefined}
-						className="[--switch-track:rgb(255_255_255/0.3)] data-[checked]:[--switch-track:var(--yellow)] [&_[data-checked]]:bg-[#17181a]"
 						onCheckedChange={(next) =>
 							next ? onSave(DEFAULT_START, DEFAULT_END) : onSave(null, null)
 						}
@@ -152,7 +151,7 @@ export function QuietHours({
 									<span
 										key={hour}
 										data-quiet={quiet || undefined}
-										className="h-5 flex-1 rounded-full bg-white/20 transition-[height,background-color] duration-200 ease-[cubic-bezier(0.25,1.5,0.5,1)] data-quiet:h-14 data-quiet:bg-yellow motion-reduce:transition-none"
+										className="h-5 flex-1 rounded-full bg-foreground/15 transition-[height,background-color] duration-200 ease-[cubic-bezier(0.25,1.5,0.5,1)] data-quiet:h-14 data-quiet:bg-yellow motion-reduce:transition-none"
 									/>
 								);
 							})}

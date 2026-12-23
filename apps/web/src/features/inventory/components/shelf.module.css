@@ -3,12 +3,6 @@
 	--gap: color-mix(in oklab, var(--secondary) 88%, var(--foreground));
 }
 
-/* A quiet band from edge to edge; `--wall-height` is the space for the things on it. */
-.band {
-	background:
-		linear-gradient(var(--wall) 0 0) 0 0 / 100% calc(var(--wall-height) + 0.75rem) no-repeat;
-}
-
 /* The place a missing thing would take. Opaque: overlapping ones must not add up to a dark patch. */
 .gap {
 	display: block;

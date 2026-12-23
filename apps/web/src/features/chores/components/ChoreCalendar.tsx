@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { type PlanDay, weekdayIndex } from '@/features/chores/chore-week';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import { formatDay, longDay } from '@/features/chores/components/chore-dates';
@@ -102,13 +102,6 @@ function DayMark({ day, nameOf }: { day: PlanDay<PlanChore>; nameOf: NameOf }) {
 	);
 }
 
-/** A day belongs to whoever has its one chore, or did the last one. */
-function fieldTint(day: PlanDay<PlanChore>, nameOf: NameOf) {
-	const names = day.due.length ? day.due.map(nameOf) : day.done.map((c) => c.lastCompletedByName);
-	const [name] = names;
-	return name && names.every((other) => other === name) ? memberTint(name) : undefined;
-}
-
 interface CalendarProps {
 	todayKey: string;
 	selected: string | null;
@@ -131,10 +124,10 @@ function WeekDays({
 			{week.some((day) => day.key === current) && (
 				<li
 					aria-hidden
-					className="absolute top-0 left-0 h-13 w-[calc((100%-12px)/7)] motion-safe:transition-[translate] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.25,0.5,1)]"
+					className="absolute top-0 left-0 h-full w-[calc((100%-12px)/7)] motion-safe:transition-[translate] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.25,0.5,1)]"
 					style={{ translate: `calc(${weekdayIndex(current)} * (100% + 2px)) 0` }}
 				>
-					<span className="block size-full rounded-t-2xl bg-yellow" />
+					<span className="block size-full rounded-2xl bg-secondary" />
 				</li>
 			)}
 			{week.map((day) => {
@@ -143,10 +136,7 @@ function WeekDays({
 				const today = day.key === todayKey;
 				const label = longDay(noon, locale);
 				return (
-					<li
-						key={day.key}
-						className="relative min-w-0 first:[&_[data-field]]:rounded-l-[1.25rem] last:[&_[data-field]]:rounded-r-[1.25rem]"
-					>
+					<li key={day.key} className="relative min-w-0">
 						<button
 							type="button"
 							aria-pressed={day.key === selected}
@@ -162,30 +152,19 @@ function WeekDays({
 								'flex w-full min-w-0 flex-col items-center rounded-2xl pt-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-80',
 							)}
 						>
-							<span
-								className={cn(
-									'text-xs font-medium',
-									active ? 'text-on-yellow' : 'text-muted-foreground',
-								)}
-							>
+							<span className="text-xs font-medium text-muted-foreground">
 								{formatDay(noon, locale, { weekday: 'short' }).replace('.', '')}
 							</span>
 							<span
 								className={cn(
-									'mb-1 flex h-6.5 w-[min(1.625rem,100%)] items-center justify-center rounded-full text-[min(1.375rem,7vw)] font-cut',
-									active && 'text-on-yellow',
-									today && !active && 'bg-foreground text-background',
-									day.key < todayKey && day.due.length === 0 && !active && 'text-muted-foreground',
+									'mb-1 flex size-[min(1.75rem,8vw)] items-center justify-center rounded-full text-body font-semibold',
+									today && 'bg-yellow text-on-yellow',
+									day.key < todayKey && day.due.length === 0 && 'text-muted-foreground',
 								)}
 							>
 								{Number(day.key.slice(8))}
 							</span>
-							<span
-								aria-hidden
-								data-field
-								className="flex h-21 w-full flex-col items-center justify-center bg-secondary"
-								style={fieldTint(day, nameOf)}
-							>
+							<span aria-hidden className="flex h-18 w-full flex-col items-center justify-center">
 								<DayThings day={day} active={active} />
 								<DayMark day={day} nameOf={nameOf} />
 							</span>

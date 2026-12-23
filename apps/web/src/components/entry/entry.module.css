@@ -54,8 +54,3 @@ img.drop {
 		rotate: 5deg;
 	}
 }
-
-/* A quiet band across the page; the things stand on its lower edge. */
-.shelf {
-	background: linear-gradient(var(--secondary), var(--secondary)) 0 0 / 100% 9rem no-repeat;
-}

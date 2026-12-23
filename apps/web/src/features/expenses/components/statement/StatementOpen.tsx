@@ -81,7 +81,7 @@ export function StatementOpen({
 						.map((row) => (
 							<div key={row.currency} className="@container flex flex-col">
 								<p className="text-body">{t(row.cents < 0 ? 'youOwe' : 'youGet')}</p>
-								<RollingAmount cents={Math.abs(row.cents)} currency={row.currency} rem={2.75} />
+								<RollingAmount cents={Math.abs(row.cents)} currency={row.currency} rem={2} />
 							</div>
 						))}
 					<ul className="flex flex-col">

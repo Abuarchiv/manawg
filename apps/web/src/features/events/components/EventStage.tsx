@@ -16,7 +16,7 @@ export function titleSize(title: string, share: number, maxRem: number): CSSProp
 	const longest = Math.min(letters, 14);
 	return {
 		hyphens: letters > longest ? 'auto' : 'manual',
-		fontSize: `max(1.15rem, min(${maxRem * (title.length > 34 ? 0.66 : title.length > 20 ? 0.82 : 1)}rem, ${Math.round((share * 205) / longest)}cqw))`,
+		fontSize: `max(1.15rem, min(${maxRem * (title.length > 34 ? 0.66 : title.length > 20 ? 0.82 : 1)}rem, ${Math.round((share * 160) / longest)}cqw))`,
 	};
 }
 
@@ -61,8 +61,7 @@ export function EventObject({
 }
 
 /**
- * Top of an event sheet, yellow like every event: words on the left, the thing cropped at the right edge. It changes
- * while the title is typed; opened from a row or poster, that photo flies into its place.
+ * Top of an event sheet, words on the left, the thing cropped at the right edge. It changes while the title is typed; opened from a row or poster, that photo flies into its place.
  */
 export function EventStage({
 	title,
@@ -89,8 +88,7 @@ export function EventStage({
 		<div
 			ref={ref}
 			tabIndex={-1}
-			className="studio @container relative isolate mx-5 flex min-h-44 shrink-0 flex-col overflow-hidden rounded-[2rem] p-5 outline-none"
-			style={{ '--ground': 'var(--yellow)' } as CSSProperties}
+			className="@container relative isolate mx-5 flex min-h-36 shrink-0 flex-col overflow-hidden rounded-3xl bg-secondary p-5 outline-none"
 		>
 			{title.trim() && (
 				<span
@@ -101,7 +99,7 @@ export function EventStage({
 					<EventObject
 						title={title}
 						date={date}
-						box={190}
+						box={150}
 						base={374}
 						// The photo that flies in is already moving.
 						className={cn(

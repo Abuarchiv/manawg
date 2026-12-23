@@ -30,7 +30,7 @@ export function RollingAmount({
 			<span
 				aria-hidden
 				className="flex w-full items-baseline [justify-content:inherit] leading-[1.12] font-cut whitespace-pre"
-				style={{ fontSize: `min(${rem}rem, ${(100 / (chars.length * 0.45)).toFixed(2)}cqi)` }}
+				style={{ fontSize: `min(${rem}rem, ${(100 / (chars.length * 0.6)).toFixed(2)}cqi)` }}
 			>
 				{chars.map(({ char, key }) => (
 					<span

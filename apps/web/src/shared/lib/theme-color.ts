@@ -1,5 +1,5 @@
 /** What the browser's own bar shows until the page takes over, equal to --stage-top in globals.css. */
-export const STAGE_COLOR = { light: '#ffd32b', dark: '#3b3110' } as const;
+export const STAGE_COLOR = { light: '#f4f4f3', dark: '#1c1c1e' } as const;
 
 /**
  * Keeps that bar (Android, installed windows, iOS before version 26) in the colour of the page's

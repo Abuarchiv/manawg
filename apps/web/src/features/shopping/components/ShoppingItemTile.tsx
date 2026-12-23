@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { memo, type ReactNode, useRef, useState } from 'react';
 import { Spinner } from '@/components/ui/spinner';
-import { memberGround } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { ShoppingCheck } from '@/features/shopping/components/ShoppingCheck';
 import { ShoppingItemSheet } from '@/features/shopping/components/ShoppingItemSheet';
@@ -56,15 +56,15 @@ export function RowDetail({
 	return unsent ? <output aria-live="polite">{t('sentLater')}</output> : children;
 }
 
-/** Three fields across a phone, from edge to edge; large text takes one away before a name breaks. */
+/** Three across a phone; large text takes one away before a name breaks. */
 export const ITEM_GRID =
-	'-mx-5 grid grid-cols-[repeat(auto-fill,minmax(max(6rem,calc((100%-4px)/3)),1fr))] gap-0.5';
+	'grid grid-cols-[repeat(auto-fill,minmax(max(5.5rem,calc((100%-1rem)/3)),1fr))] gap-x-2 gap-y-3';
 /** Optical size of the photo in it. */
-export const ITEM_BOX = 88;
-export const ITEM_PHOTO = 'h-29 w-full';
+export const ITEM_BOX = 84;
+export const ITEM_PHOTO = 'h-27 w-full rounded-2xl';
 
 /**
- * An item on the open list as a picture on the colour of whoever put it there. A tap on the picture ticks it off, a tap on the name opens
+ * An item on the open list as a picture with the face of whoever put it there. A tap on the picture ticks it off, a tap on the name opens
  * its sheet. A ticked item stays until it is `leaving`, then goes and calls `onSettled`.
  */
 export const ShoppingItemTile = memo(function ShoppingItemTile({
@@ -103,12 +103,10 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 			data-shopping-row
 			id={`shopping-${item.id}`}
 			aria-busy={pending}
-			style={memberGround(adder.name)}
 			className={cn(
-				'flex min-w-0 scroll-mt-24 flex-col transition-colors duration-150 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90 motion-safe:duration-200',
-				'studio [--muted-foreground:rgb(23_24_26/0.78)] [--ring:#17181a]',
-				ticked && 'bg-yellow! text-on-yellow!',
-				highlighted && 'ring-3 ring-ring ring-inset',
+				'flex min-w-0 scroll-mt-24 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90 motion-safe:duration-200',
+
+				highlighted && 'rounded-2xl ring-3 ring-ring',
 				ticked && leaving && styles.leave,
 			)}
 			onAnimationEnd={(event) => {
@@ -125,32 +123,36 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 			<div
 				className={cn(
 					ITEM_PHOTO,
-					'relative grid place-items-center transition-[scale] duration-150 motion-safe:has-[[role=checkbox]:active]:scale-[0.95]',
+					'relative grid place-items-center transition-[scale,background-color] duration-150 motion-safe:has-[[role=checkbox]:active]:scale-[0.95]',
+					ticked ? 'bg-yellow' : 'bg-secondary',
 				)}
 			>
 				<span
 					ref={photoRef}
 					className={cn(
 						'col-start-1 row-start-1 flex transition-opacity duration-200 max-[350px]:scale-85',
-						ticked && 'opacity-25',
+						ticked && 'opacity-40',
 					)}
 				>
 					<GroceryPhoto name={item.name} box={ITEM_BOX} />
 				</span>
 				{members.length > 1 && (
-					<span className="sr-only">
-						{t('addedBy', {
-							who: item.addedByMemberId === identity.memberId ? 'self' : 'other',
-							name: adder.name,
-						})}
-					</span>
+					<>
+						<span className="sr-only">
+							{t('addedBy', {
+								who: item.addedByMemberId === identity.memberId ? 'self' : 'other',
+								name: adder.name,
+							})}
+						</span>
+						<MemberAvatar name={adder.name} size={22} className="absolute bottom-2 left-2" />
+					</>
 				)}
 				{/* The tap area reaches over the whole picture. */}
 				<ShoppingCheck
 					item={item}
 					disabled={pending || queued}
 					onToggle={toggle}
-					className="border-current! bg-transparent! data-checked:border-on-yellow! data-checked:bg-on-yellow! data-checked:text-yellow! static col-start-1 row-start-1 m-2.5 size-[24px] self-start justify-self-end after:inset-0 motion-safe:active:scale-none"
+					className="static col-start-1 row-start-1 m-2 size-[24px] data-checked:border-on-yellow data-checked:bg-on-yellow data-checked:text-yellow self-start justify-self-end after:inset-0 motion-safe:active:scale-none"
 				/>
 			</div>
 			<ShoppingItemSheet
@@ -161,7 +163,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 				trigger={
 					<button
 						type="button"
-						className="flex min-h-14 w-full min-w-0 flex-1 flex-col px-3 pt-1 pb-3 text-left text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-60"
+						className="flex min-h-11 w-full min-w-0 flex-1 flex-col rounded-lg px-0.5 pt-1.5 pb-1 text-left text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-60"
 					/>
 				}
 			>

@@ -27,7 +27,7 @@ import { dayLabel } from './day-label';
 import { StartCard } from './StartCard';
 
 const words = 'min-w-0 max-w-full';
-const headline = 'pb-[0.08em] leading-[0.96] font-cut text-balance break-words hyphens-auto';
+const headline = 'leading-[1.1] font-cut text-balance break-words';
 
 function whenTurn(t: ReturnType<typeof useTranslations<'home.stage'>>, dueAt: string | undefined) {
 	const days = calendarDayDistance(dueAt ?? '', Date.now());
@@ -111,21 +111,21 @@ export function StartStage({
 	return (
 		<StartCard key={`${chore.entityId}:${chore.expectedNextDueAt}`} thing={choreThing(title)}>
 			<div className={words}>
-				<p className="text-body leading-tight font-semibold text-balance">
+				<p className="text-meta text-pretty text-muted-foreground">
 					{whenTurn(t, chore.expectedNextDueAt)}
 				</p>
 				{/* A chore named in a whole sentence steps back a size, and the longest word always fits the line. */}
 				<p
 					className={cn(headline, 'line-clamp-4 hyphens-manual', hyphenated(title))}
 					style={{
-						fontSize: `max(1.25rem, min(${title.length > 20 ? 2.25 : 3.5}rem, ${titleFit(title, 52)}))`,
+						fontSize: `max(1.125rem, min(${title.length > 20 ? 1.375 : 1.75}rem, ${titleFit(title, 58)}))`,
 					}}
 				>
 					{title}
 				</p>
 			</div>
 			<Button
-				className="h-11 gap-[8px] px-[16px] text-[min(1rem,7vw)]"
+				className="min-h-11 gap-[8px] px-[16px] text-[min(1rem,7vw)]"
 				aria-label={text(completeTriggerLabel(title, action))}
 				data-complete={chore.entityId}
 				// aria-disabled instead of disabled: otherwise the button loses focus while saving.

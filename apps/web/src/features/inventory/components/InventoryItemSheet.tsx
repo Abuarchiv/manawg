@@ -173,7 +173,7 @@ function SheetBody({
 				}
 			/>
 			<div className="flex min-h-0 flex-col overflow-y-auto px-5">
-				<ShelfStage box={box} className="shrink-0">
+				<ShelfStage>
 					<ShelfPhotos
 						ref={heroRef}
 						name={item.name}

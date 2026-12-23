@@ -59,8 +59,12 @@ export function MonthFaces({
 				<PersonStrip>
 					{people.map((member) => (
 						<PersonField key={member.id} name={member.name}>
-							<span className="w-full truncate text-meta font-semibold">{member.label}</span>
-							<span className="text-5xl leading-[0.85] font-cut">{member.count}</span>
+							<span className="flex w-full min-w-0 flex-col text-xs text-muted-foreground">
+								<span className="text-lg leading-tight font-semibold text-foreground">
+									{member.count}
+								</span>
+								<span className="truncate">{member.label}</span>
+							</span>
 						</PersonField>
 					))}
 				</PersonStrip>

@@ -4,9 +4,8 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThingPhoto } from '@/components/ui/thing';
-import { memberGround } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
-import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 import { RollingAmount } from '../ledger/RollingAmount';
@@ -19,7 +18,7 @@ export const BALANCE_HEADING_ID = 'balance-heading';
 export function MoneyStageLoading({ label }: { label: string }) {
 	return (
 		<output aria-label={label} aria-busy="true">
-			<Skeleton className="h-56 rounded-[2rem]" />
+			<Skeleton className="h-34 rounded-3xl" />
 		</output>
 	);
 }
@@ -53,7 +52,7 @@ export function MoneyStageMessage({
 			<h2
 				id={BALANCE_HEADING_ID}
 				tabIndex={-1}
-				className="mt-3 text-[min(1.75rem,8vw)] leading-none font-cut text-balance outline-none"
+				className="mt-3 text-[min(1.5rem,8vw)] leading-tight font-cut text-balance outline-none"
 			>
 				{title}
 			</h2>
@@ -63,7 +62,7 @@ export function MoneyStageMessage({
 	);
 }
 
-/** What is open between the member and the others, as one sum on the colour of the other person. */
+/** What is open between the member and the others, as one sum with the button to settle it. */
 export function MoneyStage({
 	headline,
 	complete,
@@ -76,7 +75,6 @@ export function MoneyStage({
 	children?: ReactNode;
 }) {
 	const t = useTranslations('expenses-debts.stage');
-	const { identity } = useWg();
 	const format = useFormatter();
 	if (!headline) {
 		return (
@@ -91,15 +89,22 @@ export function MoneyStage({
 		);
 	}
 	const names = headline.debts.map((debt) => (headline.iOwe ? debt.toName : debt.fromName));
-	const only = names.length === 1 ? names[0] : undefined;
 	return (
-		<div
-			className="studio relative isolate flex min-h-56 flex-col overflow-hidden rounded-[2rem] p-5 [--ring:#17181a]"
-			style={memberGround(only ?? identity.name)}
-		>
-			<h2 id={BALANCE_HEADING_ID} tabIndex={-1} className="flex w-full flex-col outline-none">
-				<span className="flex max-w-full items-center text-lg font-semibold font-stretch-normal">
-					<span className={cn('min-w-0 [overflow-wrap:anywhere]', only && 'hyphens-auto')}>
+		<div className="flex min-w-0 flex-col gap-3.5">
+			<h2
+				id={BALANCE_HEADING_ID}
+				tabIndex={-1}
+				className="flex w-full flex-col gap-0.5 outline-none"
+			>
+				<span className="flex max-w-full items-center gap-2 text-body font-medium tracking-normal">
+					<span className="flex shrink-0 -space-x-1.5">
+						{names.slice(0, 3).map((name) => (
+							<MemberAvatar key={name} name={name} size={24} className="ring-2 ring-background" />
+						))}
+					</span>
+					<span
+						className={cn('min-w-0 [overflow-wrap:anywhere]', names.length === 1 && 'hyphens-auto')}
+					>
 						{names.length > 1 && complete
 							? t(headline.iOwe ? 'youOweTotal' : 'owedToYouTotal')
 							: t(headline.iOwe ? 'youOwe' : 'owesYou', {
@@ -108,9 +113,9 @@ export function MoneyStage({
 								})}
 					</span>
 				</span>{' '}
-				<RollingAmount cents={headline.cents} currency={headline.currency} rem={6.5} />
+				<RollingAmount cents={headline.cents} currency={headline.currency} rem={3.25} />
 			</h2>
-			{children && <div className="mt-auto flex flex-wrap gap-2 pt-4">{children}</div>}
+			{children && <div className="flex flex-wrap gap-2">{children}</div>}
 		</div>
 	);
 }

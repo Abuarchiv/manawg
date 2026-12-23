@@ -22,7 +22,7 @@ export function OwnShareRow({ monthly, next, onOpen }: OwnShareRowProps) {
 		timeZone: 'Europe/Berlin',
 	}).format(new Date(next.nextDueAt));
 	return (
-		<div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2">
+		<div className="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-2">
 			<p className="flex min-w-min flex-1 flex-col gap-0.5">
 				<span className="text-sm whitespace-nowrap">{t('ownShare')}</span>
 				{[...monthly].map(([currency, { mineCents }]) => (
@@ -34,7 +34,7 @@ export function OwnShareRow({ monthly, next, onOpen }: OwnShareRowProps) {
 			<button
 				type="button"
 				onClick={() => onOpen(next)}
-				className="-my-1 ml-auto flex max-w-[max(50%,8rem)] flex-col gap-0.5 rounded-lg py-1 text-right outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+				className="-my-1 flex min-w-32 flex-1 flex-col gap-0.5 rounded-lg py-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 			>
 				<span className="line-clamp-2 text-sm [overflow-wrap:anywhere]">
 					{t('next', { name: next.description })}

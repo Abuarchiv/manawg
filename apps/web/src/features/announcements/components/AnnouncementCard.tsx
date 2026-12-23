@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { memo, type ReactElement, useState } from 'react';
 import { ChatIcon, PinIcon } from '@/components/ui/icons';
-import { memberGround } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { buildDraftKey } from '@/core/offline/drafts';
 import type { AnnouncementEditResult } from '@/features/announcements/announcement-edits';
@@ -33,13 +33,6 @@ const loadEdit = () =>
 const AnnouncementEditDrawer = dynamic(loadEdit, { ssr: false });
 const loadReuse = () => import('./PostReuseSheet').then((module) => module.PostReuseSheet);
 const PostReuseSheet = dynamic(loadReuse, { ssr: false });
-
-/**
- * A post as a field in the colour of its author. The colour stays in dark mode, so the tokens its
- * text, pills and focus rings use are set to their values on it. The fields touch and make one strip.
- */
-export const POST_FIELD =
-	'studio @container relative mx-5 flex flex-col gap-3 overflow-hidden p-4 pt-3 group-first/post:rounded-t-[1.75rem] group-last/post:rounded-b-[1.75rem] [--accent:rgb(255_255_255/0.75)] [--border:rgb(23_24_26/0.14)] [--foreground:#17181a] [--muted-foreground:rgb(23_24_26/0.78)] [--muted:rgb(255_255_255/0.32)] [--ring:#17181a] [--secondary-foreground:#17181a] [--secondary:rgb(255_255_255/0.4)]';
 
 interface AnnouncementCardProps {
 	announcement: Announcement;
@@ -145,7 +138,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 		/>
 	);
 	const controls = (
-		<div className="relative -mr-2 ml-auto flex shrink-0 items-center gap-1 self-start group-data-field/post:mr-0">
+		<div className="relative -mr-2 ml-auto flex shrink-0 items-center gap-1 self-start">
 			{isPinned && (
 				<span
 					role="img"
@@ -217,13 +210,12 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	return (
 		<m.li
 			id={`announcement-${announcement.id}`}
-			data-field
 			aria-busy={busy}
 			initial={{ height: 0, opacity: 0 }}
 			animate={{ height: 'auto', opacity: 1 }}
 			exit={{ height: 0, opacity: 0 }}
 			transition={{ duration: 0.24, ease: [0.3, 0, 0.1, 1] }}
-			className="group/post scroll-mt-24 overflow-hidden not-first:pt-0.5"
+			className="scroll-mt-24 overflow-hidden"
 		>
 			<SwipeRow
 				right={actions.mainSwipe()}
@@ -234,23 +226,31 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				}}
 			>
 				<div
-					className={cn(POST_FIELD, highlighted && 'ring-3 ring-ring ring-inset')}
-					style={memberGround(author.name)}
+					className={cn(
+						'relative px-5 pt-3 pb-3 transition-colors duration-500',
+						highlighted && 'bg-lemon/50',
+					)}
 				>
 					{surface}
-					<div className="flex min-w-0 flex-wrap items-start gap-x-2">
-						<p className="flex min-h-11 min-w-0 flex-1 basis-20 flex-wrap content-center items-baseline gap-x-2">
-							<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
-								{author.name}
-							</span>
-							<PostMeta announcement={announcement} />
-						</p>
-						{controls}
+					<div className="flex min-w-0 gap-3">
+						<div className="flex shrink-0 flex-col items-center gap-1.5">
+							<MemberAvatar name={author.name} size={40} />
+							{lastReply && <span className="mb-1.5 w-0.5 flex-1 rounded-full bg-border" />}
+						</div>
+						<div className="@container flex min-w-0 flex-1 flex-col gap-1">
+							<div className="flex min-w-0 flex-wrap items-start gap-2">
+								<p className="flex min-w-0 flex-1 basis-20 flex-wrap items-baseline gap-x-2">
+									<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
+										{author.name}
+									</span>
+									<PostMeta announcement={announcement} />
+								</p>
+								<div className="-my-2.5 ml-auto">{controls}</div>
+							</div>
+							{body}
+						</div>
 					</div>
-					{body}
-					{lastReply && (
-						<LastReply comment={lastReply} className="-mx-4 -mb-4 bg-muted px-2.5 py-3" />
-					)}
+					{lastReply && <LastReply comment={lastReply} className="pt-1 pb-1" />}
 				</div>
 			</SwipeRow>
 			<AnnouncementThread

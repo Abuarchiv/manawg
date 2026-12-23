@@ -10,7 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 import styles from './entry.module.css';
 import { PIZZA_CENTS } from './preview/ExpensesPreview';
-import { MODULES, PRIMARY_MODULE_SLUGS, type PrimaryModuleSlug } from './public-modules';
+import { PRIMARY_MODULE_SLUGS, type PrimaryModuleSlug } from './public-modules';
 
 /** A thing on a band; the photo of the area travels to its page from here (StageMotion). */
 function BandThing({
@@ -43,10 +43,10 @@ function ChoresPicture() {
 		<>
 			<BandThing
 				thing="spray"
-				box={300}
+				box={232}
 				className="-right-4 -bottom-10 origin-bottom-right rotate-6 @max-[22rem]:-bottom-20"
 			/>
-			<span className="absolute bottom-6 left-5 flex max-w-[58%] items-center gap-3">
+			<span className="absolute bottom-5 left-5 flex max-w-[58%] items-center gap-3">
 				<MemberAvatar name={CLEANER} size={52} />
 				<span className="flex min-w-0 flex-col leading-tight">
 					<b className="font-bold">{t('kitchen')}</b>
@@ -63,11 +63,11 @@ function ChoresPicture() {
 const TABLE: ReadonlyArray<
 	readonly [Thing, left: string, bottom: string, turn: number, box: number]
 > = [
-	['oatmilk', '4%', '2.25rem', -7, 176],
-	['bread', '64%', '4.25rem', 5, 140],
-	['netbag', '26%', '-0.5rem', 3, 224],
-	['bananas', '62%', '-1.25rem', 8, 158],
-	['tomatoes', '4%', '-2rem', -6, 124],
+	['oatmilk', '4%', '2.25rem', -7, 146],
+	['bread', '64%', '4.25rem', 5, 116],
+	['netbag', '26%', '-0.5rem', 3, 184],
+	['bananas', '62%', '-1.25rem', 8, 132],
+	['tomatoes', '4%', '-2rem', -6, 104],
 ];
 
 /** The shopping on one heap. */
@@ -92,10 +92,10 @@ function ExpensesPicture() {
 	const locale = useLocale() as Locale;
 	return (
 		<>
-			<BandThing thing="pizza" box={300} className="-right-14 -bottom-16 rotate-12" />
-			<span className="absolute bottom-6 left-5 flex max-w-[58%] flex-col gap-1">
+			<BandThing thing="pizza" box={232} className="-right-14 -bottom-16 rotate-12" />
+			<span className="absolute bottom-5 left-5 flex max-w-[58%] flex-col gap-1">
 				<span className="text-body leading-tight font-medium">{t('pizza')}</span>
-				<span className="text-[2.25rem] leading-none font-cut whitespace-nowrap">
+				<span className="text-3xl leading-none font-cut whitespace-nowrap">
 					{formatEuroCents(PIZZA_CENTS, 'EUR', { locale })}
 				</span>
 				<span className="text-meta">{t('paid', { name: 'Mika' })}</span>
@@ -109,8 +109,8 @@ function PinboardPicture() {
 	const t = useTranslations('entry.preview.pinboard');
 	return (
 		<>
-			<BandThing thing="wateringcan" box={250} className="-right-12 -bottom-10 rotate-6" />
-			<span className="absolute bottom-6 left-5 w-[42%] text-xl leading-snug font-semibold text-pretty">
+			<BandThing thing="wateringcan" box={200} className="-right-12 -bottom-10 rotate-6" />
+			<span className="absolute bottom-5 left-5 w-[42%] text-xl leading-snug font-semibold text-pretty">
 				{t('plants')}
 			</span>
 		</>
@@ -118,34 +118,32 @@ function PinboardPicture() {
 }
 
 const PICTURES: Record<PrimaryModuleSlug, { height: string; picture: ReactNode }> = {
-	chores: { height: 'min-h-72', picture: <ChoresPicture /> },
-	shopping: { height: 'min-h-84', picture: <ShoppingPicture /> },
-	expenses: { height: 'min-h-80', picture: <ExpensesPicture /> },
-	pinboard: { height: 'min-h-70', picture: <PinboardPicture /> },
+	chores: { height: 'min-h-60', picture: <ChoresPicture /> },
+	shopping: { height: 'min-h-72', picture: <ShoppingPicture /> },
+	expenses: { height: 'min-h-60', picture: <ExpensesPicture /> },
+	pinboard: { height: 'min-h-60', picture: <PinboardPicture /> },
 };
 
 /** What the app can do, one picture per area across the whole width; each opens its example. */
 export function PublicModules({ hrefFor }: { hrefFor: (slug: string) => string }) {
 	const t = useTranslations('entry');
 	return (
-		<section aria-labelledby="inside-heading" className="-mx-5 flex flex-col gap-4">
-			<div className="px-5">
-				<SectionHead id="inside-heading">{t('hero.inside')}</SectionHead>
-			</div>
-			<ul className="flex flex-col">
+		<section aria-labelledby="inside-heading" className="flex flex-col gap-3">
+			<SectionHead id="inside-heading">{t('hero.inside')}</SectionHead>
+			<ul className="flex flex-col gap-2">
 				{PRIMARY_MODULE_SLUGS.map((slug) => (
-					<li key={slug} className={cn('@container', MODULES[slug].ground)}>
+					<li key={slug} className="@container">
 						<Link
 							href={hrefFor(slug)}
 							className={cn(
-								'group/area relative isolate flex flex-col gap-1.5 overflow-hidden bg-(--stage-top) px-5 pt-6 pb-6 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset @max-[15rem]:min-h-0',
+								'group/area relative isolate flex flex-col gap-0.5 overflow-hidden rounded-3xl bg-secondary p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset @max-[15rem]:min-h-0',
 								PICTURES[slug].height,
 							)}
 						>
-							<span className="text-[length:min(2.5rem,14cqw)] leading-none font-cut">
+							<span className="text-[length:min(1.75rem,10cqw)] leading-tight font-cut">
 								{t(`modules.${slug}.title`)}
 							</span>
-							<span className="max-w-[min(17.5rem,72%)] text-body font-medium text-pretty @max-[15rem]:max-w-full">
+							<span className="max-w-[min(17.5rem,72%)] text-body text-pretty text-muted-foreground @max-[15rem]:max-w-full">
 								{t(`modules.${slug}.description`)}
 							</span>
 							<span

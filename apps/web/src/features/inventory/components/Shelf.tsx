@@ -1,14 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type CSSProperties, type ReactNode, type Ref, useState } from 'react';
+import { type ReactNode, type Ref, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { shelfFills } from '@/features/inventory/inventory';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, groceryThing, type Thing, thingUrl } from '@/shared/things';
 import styles from './shelf.module.css';
 
-/** Space between the things and the upper edge of their wall. */
+/** Space above the things. */
 const HEADROOM = 22;
 const photosHeight = (box: number) => Math.round(box * 1.04);
 
@@ -120,15 +120,11 @@ function Gap({ thing, box }: { thing: Thing; box: number }) {
 	);
 }
 
-const wallHeight = (box: number) =>
-	({ '--wall-height': `${photosHeight(box) + HEADROOM}px` }) as CSSProperties;
-
 /** A field of the shelf; it holds everything about its thing. */
-export const SHELF_FIELD =
-	'flex min-w-0 snap-start flex-col bg-secondary p-3.5 first:rounded-l-[1.75rem] last:rounded-r-[1.75rem]';
+export const SHELF_FIELD = 'flex min-w-0 snap-start flex-col rounded-2xl bg-secondary p-3.5';
 
 /**
- * The things side by side as one strip of fields. Two share the width; with more, the next one
+ * The things side by side. Two share the width; with more, the next one
  * looks in from the right and the strip is swiped along like a real shelf.
  */
 export function Shelf({
@@ -141,7 +137,7 @@ export function Shelf({
 	return (
 		<ul
 			className={cn(
-				'-mx-5 grid snap-x scroll-px-5 grid-flow-col gap-0.5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]',
+				'-mx-5 grid snap-x scroll-px-5 grid-flow-col gap-2 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]',
 				columns,
 				styles.wall,
 			)}
@@ -151,20 +147,12 @@ export function Shelf({
 	);
 }
 
-/** A single board as wide as the sheet, for the item it is about. */
-export function ShelfStage({
-	box,
-	children,
-	className,
-}: {
-	box: number;
-	children: ReactNode;
-	className?: string;
-}) {
+/** The ground for the item a sheet is about. */
+export function ShelfStage({ children }: { children: ReactNode }) {
 	return (
 		<div
-			className={cn('-mx-5 px-5 pb-6.5', styles.wall, styles.band, className)}
-			style={{ ...wallHeight(box), paddingTop: HEADROOM }}
+			className={cn('mb-4 shrink-0 rounded-3xl bg-secondary px-5 pb-4', styles.wall)}
+			style={{ paddingTop: HEADROOM }}
 		>
 			{children}
 		</div>

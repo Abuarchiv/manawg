@@ -164,7 +164,6 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 		const title = t(`modules.${module}.title`);
 		return (
 			<PublicFrame
-				ground={MODULES[module].ground}
 				nav={
 					<AppBottomNav label={t('public.nav')}>
 						<NavItem
@@ -251,12 +250,10 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 
 function PublicFrame({
 	nav,
-	ground,
 	children,
 }: {
 	nav?: ReactNode;
 	/** Classes that colour the stage. */
-	ground?: string | undefined;
 	children: ReactNode;
 }) {
 	const hasNav = Boolean(nav);
@@ -271,7 +268,7 @@ function PublicFrame({
 	}, [hasNav]);
 	return (
 		<div
-			className={cn('flex min-h-svh flex-col bg-background', ground)}
+			className="flex min-h-svh flex-col bg-background"
 			style={{
 				paddingBottom: nav
 					? 'calc(var(--app-nav-height, 5rem) + 0.5rem)'

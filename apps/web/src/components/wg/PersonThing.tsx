@@ -1,12 +1,12 @@
 import { CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
-import { memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 
 /**
- * What somebody did, on the colour of that person: one picture says both, so no face stands next to
- * it. The words beside it name the person. Two of several things share the round.
+ * Leading picture of a row about something a person did: the thing on a light ground and that person
+ * as a small face on its corner. Two of several things share the ground.
  */
 export function PersonThing({
 	things,
@@ -16,7 +16,7 @@ export function PersonThing({
 	className,
 }: {
 	things: readonly Thing[];
-	/** Without one the ground stays grey. */
+	/** Without one there is no face. */
 	name?: string | undefined;
 	size?: number;
 	done?: boolean;
@@ -27,23 +27,31 @@ export function PersonThing({
 		<span
 			aria-hidden
 			className={cn(
-				'relative flex shrink-0 items-center justify-center rounded-full bg-secondary',
+				'relative flex shrink-0 items-center justify-center rounded-[0.875rem] bg-secondary dark:bg-accent',
 				className,
 			)}
-			style={{ ...(name ? memberTint(name) : {}), width: size, height: size }}
+			style={{ width: size, height: size }}
 		>
 			{things.slice(0, 2).map((thing, index) => (
 				<ThingPhoto
 					key={thing}
 					thing={thing}
-					box={size * (pair ? 0.62 : 0.92)}
+					box={size * (pair ? 0.58 : 0.8)}
 					className={cn(pair && (index ? 'mt-2.5 -ml-3' : '-mt-2.5'))}
 				/>
 			))}
-			{done && (
-				<span className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full border-2 border-background bg-foreground text-background">
-					<CheckIcon className="size-2.5" strokeWidth={3.5} />
+			{done ? (
+				<span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-background">
+					<CheckIcon className="size-2.5" strokeWidth={4} />
 				</span>
+			) : (
+				name && (
+					<MemberAvatar
+						name={name}
+						size={20}
+						className="absolute -right-1 -bottom-1 ring-2 ring-background"
+					/>
+				)
 			)}
 		</span>
 	);

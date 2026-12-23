@@ -52,7 +52,7 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 		>
 			<p
 				role="status"
-				className="text-2xl leading-none font-cut text-pretty break-words hyphens-auto"
+				className="text-xl leading-tight font-cut text-pretty break-words hyphens-auto"
 			>
 				{done.message}
 			</p>

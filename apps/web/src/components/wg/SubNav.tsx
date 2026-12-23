@@ -152,7 +152,7 @@ function SegmentList({
 			aria-label={navText(label ?? t('fallbackLabel'), message)}
 			className={cn('min-w-0', className)}
 		>
-			<ul className="flex flex-wrap gap-0.5 shadow-[inset_0_-1px_0_var(--border)]">
+			<ul className="-mx-1 flex flex-wrap">
 				{links.map(
 					({ href, label: itemLabel, count, countHint, countState, countOverflow, countExact }) => {
 						const target = new URL(href, 'https://manawg.invalid').pathname.replace(/\/+$/, '');
@@ -166,7 +166,7 @@ function SegmentList({
 							exactCount: countExact,
 						});
 						return (
-							<li key={href} className="min-w-max flex-1">
+							<li key={href} className="min-w-max">
 								<Link
 									href={href}
 									prefetch
@@ -181,10 +181,10 @@ function SegmentList({
 											: undefined
 									}
 									className={cn(
-										"relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 text-body font-semibold after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
+										"relative isolate flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-[1.125rem] text-body font-semibold before:absolute before:inset-x-1 before:inset-y-1 before:-z-10 before:rounded-full before:transition-colors before:content-[''] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
 										active
-											? 'text-foreground before:absolute before:inset-x-3 before:bottom-0 before:h-[2.5px] before:rounded-full before:bg-foreground'
-											: 'text-muted-foreground hover:text-foreground active:bg-foreground/5',
+											? 'before:bg-secondary forced-colors:text-[HighlightText] forced-colors:before:bg-[Highlight]'
+											: 'text-muted-foreground hover:text-foreground active:before:bg-secondary',
 									)}
 								>
 									<span className="truncate">{navText(itemLabel, message)}</span>
@@ -192,10 +192,7 @@ function SegmentList({
 									{count !== undefined && count > 0 && (
 										<span
 											aria-hidden
-											className={cn(
-												'text-meta leading-none font-medium',
-												active ? 'text-foreground/80' : 'text-muted-foreground',
-											)}
+											className="text-meta leading-none font-medium text-muted-foreground"
 										>
 											{countOverflow || count > 99 || (countExact ?? 0) > 99 ? '99+' : count}
 										</span>

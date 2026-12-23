@@ -142,10 +142,10 @@ export function DataTab({
 			<OfflineQueueSection shareCode={wg.shareCode} memberId={identity.memberId} />
 
 			<Group title={t('exportTitle')}>
-				<div className="@container relative flex min-h-52 flex-col items-start justify-between gap-6 overflow-hidden rounded-4xl bg-secondary p-5">
+				<div className="@container relative flex min-h-42 flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-secondary p-5">
 					<ThingPhoto
 						thing="box"
-						box={230}
+						box={184}
 						className="motion-safe:animate-story-thing thing-shadow absolute -right-10 -bottom-9 @max-[12rem]:hidden"
 						style={{ '--turn': '-6deg' } as React.CSSProperties}
 					/>

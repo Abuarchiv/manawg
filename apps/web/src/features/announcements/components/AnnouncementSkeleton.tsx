@@ -5,12 +5,20 @@ import { Skeleton } from '@/components/ui/skeleton';
 export function AnnouncementSkeleton() {
 	const t = useTranslations('pinboard.page');
 	return (
-		<output className="flex flex-col gap-0.5" aria-label={t('loadingAria')} aria-busy="true">
+		<output
+			className="flex flex-col gap-6 px-5 pt-3"
+			aria-label={t('loadingAria')}
+			aria-busy="true"
+		>
 			{['first', 'second', 'third'].map((key) => (
-				<Skeleton
-					key={key}
-					className="h-44 rounded-none first:rounded-t-[1.75rem] last:rounded-b-[1.75rem]"
-				/>
+				<span key={key} className="flex gap-3">
+					<Skeleton className="size-10 shrink-0 rounded-full" />
+					<span className="flex min-w-0 flex-1 flex-col gap-2 pt-1">
+						<Skeleton className="h-4 w-28 max-w-full" />
+						<Skeleton className="h-4 w-full" />
+						<Skeleton className="h-4 w-2/3" />
+					</span>
+				</span>
 			))}
 		</output>
 	);

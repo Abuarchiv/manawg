@@ -637,7 +637,9 @@ test.describe('member avatar color', () => {
 		expect(ownBg).not.toBe(muted);
 		expect(otherBg).not.toBe(muted);
 		// Same person, same color: every avatar of the viewer on the page matches.
-		for (const avatar of await page.locator('span[aria-hidden]', { hasText: /^J\p{L}?$/u }).all()) {
+		for (const avatar of await page
+			.locator('span[aria-hidden].rounded-full', { hasText: /^J\p{L}?$/u })
+			.all()) {
 			expect(await bg(avatar)).toBe(ownBg);
 		}
 	});

@@ -48,7 +48,7 @@ export function NotePost({ story }: { story: Story }) {
 	return (
 		<div className="mt-0.5">
 			{/* Lies above the link that covers the whole post, and lets taps through to it. */}
-			<div className="pointer-events-none relative z-1 text-body leading-snug font-semibold break-words whitespace-pre-line hyphens-auto">
+			<div className="pointer-events-none relative z-1 text-body leading-snug break-words whitespace-pre-line hyphens-auto">
 				<span id={textId}>
 					<MarkedTimes>{text}</MarkedTimes>
 				</span>

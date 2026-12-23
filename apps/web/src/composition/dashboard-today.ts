@@ -169,7 +169,8 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 		ranked.push({
 			item: {
 				kind: 'announcement',
-				title: announcement.content,
+				// The first line is the heading of a post; run together, two lines read as one sentence.
+				title: announcement.content.trim().split('\n', 1)[0] ?? '',
 				detail: {
 					key:
 						announcement.kind === 'request'

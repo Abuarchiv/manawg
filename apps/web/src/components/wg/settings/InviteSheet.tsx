@@ -84,7 +84,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 		<>
 			<SheetBar title={t('newLink')} />
 			<div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-6 pb-5">
-				<div className="@container relative shrink-0 rounded-4xl bg-yellow text-on-yellow">
+				<div className="@container relative shrink-0 rounded-3xl bg-secondary">
 					<div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
 						<p className="text-[clamp(min(1.0625rem,12cqw),7cqw,1.5rem)] font-cut text-balance hyphens-auto [overflow-wrap:anywhere]">
 							{wg.name}
@@ -95,7 +95,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 									key={member.id}
 									name={member.name}
 									size={36}
-									className="-ml-2 border-2 border-yellow first:ml-0"
+									className="-ml-2 border-2 border-secondary first:ml-0"
 								/>
 							))}
 						</div>
@@ -123,7 +123,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 								<p className="text-body font-semibold text-balance">{render(error)}</p>
 								<Button
 									type="button"
-									className="min-h-11 bg-on-yellow px-5 text-yellow hover:bg-on-yellow active:bg-on-yellow"
+									className="min-h-11 px-5"
 									onClick={(event) => {
 										// The button gives way to the loading code; the focus stays in the sheet.
 										event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus();

@@ -227,7 +227,7 @@ export default function SettingsPage() {
 								key={tab.id}
 								value={tab.id}
 								id={`tab-${tab.id}`}
-								className="min-h-11 flex-none px-[clamp(0.375rem,10.5vw-1.7rem,0.875rem)] text-[length:min(var(--text-meta),7vw)] whitespace-nowrap text-muted-foreground not-forced-colors:data-active:bg-transparent! not-forced-colors:data-active:text-foreground! data-active:shadow-none! after:inset-x-2! after:bottom-0! after:rounded-full data-active:after:opacity-100"
+								className="min-h-11 flex-none px-[clamp(0.375rem,10.5vw-1.7rem,0.875rem)] text-[length:min(var(--text-meta),7vw)] whitespace-nowrap text-muted-foreground not-forced-colors:data-active:bg-secondary! not-forced-colors:data-active:text-foreground! data-active:shadow-none! after:hidden"
 							>
 								{m({ key: tab.label })}
 							</TabsTrigger>

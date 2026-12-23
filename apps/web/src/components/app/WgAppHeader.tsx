@@ -18,7 +18,7 @@ const TITLE = 'app-header-title min-w-0 flex-1 truncate font-cut';
 
 /** Large, but on a narrow phone or with zoomed text only as large as the room beside the buttons. */
 const fittingSize = (letters: number, taken: number) =>
-	`min(2.25rem, calc((min(100vw, var(--app-frame-width)) - ${taken}px) / ${Math.max(letters, 1) * 0.42}))`;
+	`min(1.75rem, calc((min(100vw, var(--app-frame-width)) - ${taken}px) / ${Math.max(letters, 1) * 0.56}))`;
 
 /**
  * One header for all WG pages: the large title on the left, chat and settings as floating glass
@@ -74,7 +74,7 @@ export function WgAppHeader() {
 			) : (
 				<p
 					aria-hidden
-					className={cn(TITLE, 'text-[min(2.25rem,11vw)] leading-tight')}
+					className={cn(TITLE, 'leading-tight')}
 					style={{
 						fontSize: fittingSize(titleText.length, slug === 'settings' ? 86 : detail ? 196 : 142),
 					}}

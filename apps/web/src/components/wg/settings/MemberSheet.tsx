@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ThingTile } from '@/components/ui/thing';
-import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import {
 	debtSide,
 	MemberDeactivateDialog,
@@ -37,7 +37,6 @@ import { isRateLimited } from '@/core/http/error-codes';
 import { formatEuroCents } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
-import { initials } from '@/shared/lib/initials';
 import type { Thing } from '@/shared/things';
 
 /** The faces in the profile tab. */
@@ -77,7 +76,9 @@ function Between({
 			(fromId === viewerId && toId === personId) || (fromId === personId && toId === viewerId),
 	);
 	if (open.length === 0)
-		return <p className="flex min-h-18.25 items-center text-2xl font-bold">{t('members.even')}</p>;
+		return (
+			<p className="flex min-h-18.25 items-center text-lg font-semibold">{t('members.even')}</p>
+		);
 	return open.map(({ fromId, fromName, toId, toName, cents, currency }) => {
 		const youOwe = fromId === viewerId;
 		return (
@@ -86,7 +87,7 @@ function Between({
 					{t('debt', { side: debtSide({ fromId, toId }, viewerId), from: fromName, to: toName })}
 				</p>
 				<div className="flex flex-wrap items-center justify-between gap-2">
-					<p className="text-[clamp(1.125rem,11.8cqw,2.5rem)] leading-none font-cut">
+					<p className="text-[clamp(1.125rem,10cqw,2rem)] leading-none font-cut">
 						{formatEuroCents(cents, currency, { locale })}
 					</p>
 					<Link
@@ -104,7 +105,7 @@ function Between({
 	});
 }
 
-/** A flatmate as a sheet in their colour: what is open between you, what they did, and for admins handover and move-out. */
+/** A flatmate as a sheet: what is open between you, what they did, and for admins handover and move-out. */
 export function MemberSheet({
 	member,
 	debts,
@@ -133,7 +134,7 @@ export function MemberSheet({
 	// The sheet keeps its person while it slides out.
 	const [person, setPerson] = useState(member);
 	if (member && member !== person) setPerson(member);
-	const longestWord = Math.max(...(person?.name ?? '').split(/[\s-]+/).map((word) => word.length));
+	const _longestWord = Math.max(...(person?.name ?? '').split(/[\s-]+/).map((word) => word.length));
 
 	async function transferAdmin(person: Member): Promise<void> {
 		if (promoting) return;
@@ -179,7 +180,6 @@ export function MemberSheet({
 			>
 				{person && (
 					<DrawerContent
-						style={memberTint(person.name)}
 						finalFocus={() => (goneRef.current && document.getElementById(FLATMATES_ID)) || true}
 					>
 						<SheetBar
@@ -195,29 +195,19 @@ export function MemberSheet({
 								)
 							}
 						/>
-						<div className="@container relative flex min-h-20 shrink-0 flex-col justify-end gap-1 overflow-hidden px-5 pb-4">
-							{/* The letter of the avatar, as large as the sheet lets it be. */}
-							<span
-								aria-hidden
-								className="motion-safe:animate-story-thing absolute right-5 bottom-0 text-[min(8rem,40cqw)] leading-none font-cut opacity-15 @max-[12rem]:hidden"
-							>
-								{initials(person.name, 1)}
-							</span>
-							{person.isAdmin && (
-								<p className="flex items-center gap-1.5 text-body font-semibold">
-									<CrownIcon className="size-4.5" aria-hidden />
-									{t('admin')}
+						<div className="flex shrink-0 flex-col items-center gap-2 px-5 pb-2 text-center">
+							<MemberAvatar name={person.name} size={72} />
+							<div>
+								<p
+									aria-hidden
+									className="text-2xl leading-tight font-cut text-balance hyphens-auto [overflow-wrap:anywhere]"
+								>
+									{person.name}
 								</p>
-							)}
-							<p
-								aria-hidden
-								className="relative leading-tight font-cut text-balance [overflow-wrap:anywhere]"
-								style={{ fontSize: `min(2.25rem, ${100 / (0.6 * (longestWord + 1.5))}cqw)` }}
-							>
-								{person.name}
-							</p>
+								{person.isAdmin && <p className="text-meta text-muted-foreground">{t('admin')}</p>}
+							</div>
 						</div>
-						<div className="@container min-h-0 overflow-y-auto rounded-t-4xl bg-popover px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground">
+						<div className="@container min-h-0 overflow-y-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 							<div className="mb-3 empty:hidden">
 								{debts === undefined && <Skeleton className="h-18.25 rounded-3xl" />}
 								{debts && (

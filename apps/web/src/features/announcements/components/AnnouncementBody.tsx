@@ -8,13 +8,9 @@ import { PostDate } from './PostDate';
 import { PostImage } from './PostImage';
 import { PostText } from './PostText';
 
-/** The shorter a post, the larger its type. It shrinks with the field, so a long word still fits. */
+/** A short post is set a little larger. */
 export function postTextSize(text: string): string {
-	if (text.length <= 90)
-		return 'text-[length:clamp(1.125rem,8.6cqw,1.75rem)] leading-[1.08] font-cut';
-	if (text.length <= 180)
-		return 'text-[length:clamp(1.125rem,7cqw,1.375rem)] leading-[1.15] font-cut';
-	return 'text-lg font-semibold';
+	return text.length <= 90 ? 'text-lg' : 'text-body';
 }
 
 /** Text (collapsible when long), date, picture and who takes care of it. */

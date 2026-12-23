@@ -45,17 +45,17 @@
 	--text-xl: 1.25rem;
 	--text-xl--line-height: 1.5625rem;
 	--text-xl--letter-spacing: -0.022em;
-	--text-2xl: 1.75rem;
-	--text-2xl--line-height: 2.0625rem;
+	--text-2xl: 1.375rem;
+	--text-2xl--line-height: 1.6875rem;
 	--text-2xl--letter-spacing: -0.032em;
-	--text-3xl: 2.125rem;
-	--text-3xl--line-height: 2.3125rem;
+	--text-3xl: 1.625rem;
+	--text-3xl--line-height: 1.9375rem;
 	--text-3xl--letter-spacing: -0.04em;
-	--text-4xl: 2.5rem;
-	--text-4xl--line-height: 2.5rem;
+	--text-4xl: 2rem;
+	--text-4xl--line-height: 2.25rem;
 	--text-4xl--letter-spacing: -0.045em;
-	--text-5xl: 3.25rem;
-	--text-5xl--line-height: 3.375rem;
+	--text-5xl: 2.625rem;
+	--text-5xl--line-height: 2.875rem;
 	--text-5xl--letter-spacing: -0.055em;
 
 	--color-background: var(--background);
@@ -89,10 +89,6 @@
 	--color-rose: var(--rose);
 	--color-lemon: var(--lemon);
 	--color-leaf: var(--leaf);
-	--color-post-chore: var(--post-chore);
-	--color-on-post-chore: var(--on-post-chore);
-	--color-post-expense: var(--post-expense);
-	--color-post-shopping: var(--post-shopping);
 	--shadow-card: var(--card-shadow);
 	--shadow-float: var(--float-shadow);
 	--animate-story: story-bar 6s linear both;
@@ -101,11 +97,11 @@
 	/* Nested corners: outer radius minus the inset. */
 	--radius-sm: 0.5rem;
 	--radius-md: 0.75rem;
-	--radius-lg: 1rem;
-	--radius-xl: 1.375rem;
-	--radius-2xl: 1.625rem;
-	--radius-3xl: 1.875rem;
-	--radius-4xl: 2.125rem;
+	--radius-lg: 0.875rem;
+	--radius-xl: 1rem;
+	--radius-2xl: 1.25rem;
+	--radius-3xl: 1.5rem;
+	--radius-4xl: 1.75rem;
 }
 
 /* ─── RESPONSIVE FOUNDATIONS ───────────────────────────────────────────────
@@ -406,7 +402,7 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	padding-block: 0;
 	overflow: hidden;
 }
-/* Coloured top of a page. The colour runs up behind the header and the status bar; the
+/* Light top of a page outside the flat. Its ground runs up behind the header and the status bar; the
    white sheet below covers the last 2rem. */
 .stage {
 	position: relative;
@@ -466,29 +462,16 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	border-radius: 2rem 2rem 0 0;
 	background: var(--background);
 }
-/* The ground of a large picture, in the colour of a person or an event (`--ground`). At night the same
-   colour, a little darker, still with dark words. */
-.studio {
-	background: var(--ground);
-	color: #17181a;
-}
-.dark .studio {
-	--foreground: #17181a;
-	--primary: #17181a;
-	--primary-foreground: #fff;
-}
-/* The display cut for titles and sums: the narrow end of the width axis, strong and close. Long German
-   words stay in one piece with it. */
+/* Titles and sums: the normal cut, a little stronger and set close. */
 @utility font-cut {
-	font-weight: 700;
-	font-stretch: 75%;
-	letter-spacing: -0.012em;
+	font-weight: 640;
+	letter-spacing: -0.03em;
 }
 /* Shadow of a cut-out photo. Safari cuts a drop shadow at the edge of the image box, so the box is
    wider than the picture and the margin takes that back. When a photo arrives, Safari repaints the
    picture only and leaves the shadow half drawn; a layer of its own is always drawn whole. */
 @utility thing-shadow {
-	filter: drop-shadow(0 0.75rem 0.75rem rgb(40 30 0 / 0.25));
+	filter: drop-shadow(0 0.5rem 0.625rem rgb(23 24 26 / 0.16));
 	padding: 1.5rem;
 	margin: -1.5rem;
 	box-sizing: content-box;
@@ -759,7 +742,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--popover-foreground: var(--foreground);
 		--primary: #17181a;
 		--primary-foreground: #fff;
-		--secondary: #f3f3f1;
+		--secondary: #f4f4f3;
 		--secondary-foreground: var(--foreground);
 		--muted: var(--secondary);
 		/* 5.0:1 on --secondary, 5.6:1 on white. */
@@ -781,7 +764,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--yellow: #ffd32b;
 		--on-yellow: #17181a;
 		--gold: #ffe27a;
-		--stage-top: #ffd32b;
+		--stage-top: #f4f4f3;
 		/* Quiet grounds behind photos of things. */
 		--lilac: #ece7fb;
 		--mint: #dff3ec;
@@ -791,12 +774,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--rose: #fbe7e4;
 		--lemon: #fcf2cd;
 		--leaf: #e6f3dc;
-		/* Loud grounds of what happened in the flat: feed, stories in the chat, posters. */
-		--post-chore: #b8e986;
-		--on-post-chore: #17181a;
-		--post-expense: #ffd32b;
-		--post-shopping: #ff8a3d;
-		--post-neutral: #dedbd3;
 
 		--glass: rgb(255 255 255 / 0.84);
 		--glass-edge: rgb(23 24 26 / 0.12);
@@ -833,7 +810,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--destructive-text: #ff9c8d;
 		--settled: #63d29a;
 		--gold: #5b4a10;
-		--stage-top: #3b3110;
+		--stage-top: #1c1c1e;
 		--lilac: #3a3357;
 		--mint: #21453b;
 		--sand: #4a3f2a;
@@ -842,10 +819,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--rose: #4e2f2f;
 		--lemon: #4a4120;
 		--leaf: #2e4424;
-		--post-chore: #1f3a22;
-		--on-post-chore: var(--foreground);
-		--post-expense: #3b3110;
-		--post-shopping: #5a2710;
 		--glass: rgb(38 38 41 / 0.84);
 		--glass-edge: rgb(255 255 255 / 0.16);
 		--glass-rim: rgb(255 255 255 / 0.14);
@@ -889,10 +862,10 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	}
 
 	h1 {
-		@apply font-cut text-[2.125rem] leading-none text-balance;
+		@apply font-cut text-[1.75rem] leading-[1.15] text-balance;
 	}
 	h2 {
-		@apply font-cut text-[1.4375rem] leading-[1.1];
+		@apply font-cut text-xl;
 	}
 	h3 {
 		@apply text-body font-semibold;

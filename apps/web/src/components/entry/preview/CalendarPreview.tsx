@@ -28,12 +28,12 @@ export function CalendarPreview() {
 			<div aria-live="polite" className="@container">
 				<div
 					key={id}
-					className="relative isolate flex min-h-48 flex-col overflow-hidden rounded-3xl bg-post-expense px-5 pt-4.5 pb-5 text-[#17181a] dark:text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300"
+					className="relative isolate flex min-h-42 flex-col overflow-hidden rounded-3xl bg-secondary p-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300"
 				>
 					<span className="text-body font-medium first-letter:uppercase">
 						{format(start, { weekday: 'long' })}
 					</span>
-					<span className="text-[2.75rem] leading-[1.05] font-cut">{time(start)}</span>
+					<span className="text-4xl font-cut">{time(start)}</span>
 					<span className="mt-2 max-w-[62%] text-[length:min(1.375rem,7cqw)] leading-[1.15] font-semibold tracking-[-0.035em] break-words hyphens-auto @max-[14rem]:max-w-full">
 						{t(id)}
 					</span>
@@ -48,7 +48,7 @@ export function CalendarPreview() {
 						aria-hidden
 						className="absolute -right-10 -bottom-6 -z-10 origin-bottom-right @max-[14rem]:hidden @max-[19rem]:scale-80 motion-safe:animate-story-thing"
 					>
-						<ThingPhoto thing={thing} box={208} className="thing-shadow" />
+						<ThingPhoto thing={thing} box={168} className="thing-shadow" />
 					</span>
 				</div>
 			</div>

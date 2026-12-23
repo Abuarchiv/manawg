@@ -1,14 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import type { CSSProperties } from 'react';
 import { CalendarIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThingPhoto } from '@/components/ui/thing';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { memberGround, NOBODY_GROUND } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
+import { CARD_PICTURE, CARD_ROW, CARD_WIDTH, ThingCard } from '@/components/wg/ThingCard';
 import { useText } from '@/components/wg/use-text';
 import type { WeekAgenda, WeekAgendaItem } from '@/composition/dashboard-insights';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
@@ -19,7 +17,7 @@ import { choreThing, eventThing } from '@/shared/things';
 
 const AGENDA_VISIBLE = 12;
 
-/** One entry as a field in the colour of whoever has it. The fields touch and make one strip. */
+/** One entry of the week: its thing, the face of whoever has it, and the day. */
 function AgendaCard({
 	item,
 	todayKey,
@@ -50,39 +48,28 @@ function AgendaCard({
 				: dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' }).format(noon);
 	const thing = item.kind === 'chore' ? choreThing(item.title) : eventThing(item.title);
 	return (
-		<li className="w-38 shrink-0 snap-start first:*:rounded-l-[1.75rem] last:*:rounded-r-[1.75rem]">
-			<Link
-				href={item.href}
-				className="studio relative flex h-52 flex-col overflow-hidden p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-85"
-				style={
-					item.kind === 'event'
-						? ({ '--ground': 'var(--yellow)' } as CSSProperties)
-						: item.person
-							? memberGround(item.person)
-							: NOBODY_GROUND
-				}
+		<ThingCard
+			href={item.href}
+			picture={
+				thing ? (
+					<ThingPhoto thing={thing} box={84} />
+				) : (
+					<CalendarIcon className="size-8 opacity-60" />
+				)
+			}
+			person={item.person}
+			title={item.title}
+		>
+			{/* Spanish writes weekdays small; here the day stands alone. */}
+			<span
+				className={cn(
+					'inline-block first-letter:uppercase',
+					overdue && 'font-semibold text-destructive-text',
+				)}
 			>
-				<span className="line-clamp-2 pb-[0.08em] text-2xl leading-[0.95] font-cut break-words hyphens-auto">
-					{item.title}
-				</span>
-				{/* Spanish writes weekdays small; here the day stands alone. */}
-				<span
-					className={cn(
-						'mt-0.5 line-clamp-1 text-meta font-medium first-letter:uppercase',
-						overdue && 'font-bold',
-					)}
-				>
-					{day}, {text(item.detail)}
-				</span>
-				<span aria-hidden className="absolute -right-3 -bottom-4 flex">
-					{thing ? (
-						<ThingPhoto thing={thing} box={136} className="thing-shadow" />
-					) : (
-						<CalendarIcon className="size-10" />
-					)}
-				</span>
-			</Link>
-		</li>
+				{day}, {text(item.detail)}
+			</span>
+		</ThingCard>
 	);
 }
 
@@ -119,16 +106,9 @@ export function WeekSection({
 			</SectionHead>
 
 			{events.loading && !events.loaded && cards.length === 0 && (
-				<div
-					className="-mx-5 flex gap-0.5 overflow-hidden px-5"
-					aria-label={t('loading')}
-					role="status"
-				>
+				<div className={CARD_ROW} aria-label={t('loading')} role="status">
 					{['a', 'b', 'c'].map((id) => (
-						<Skeleton
-							key={id}
-							className="h-52 w-38 shrink-0 rounded-none first:rounded-l-[1.75rem]"
-						/>
+						<Skeleton key={id} className={cn(CARD_WIDTH, CARD_PICTURE)} />
 					))}
 				</div>
 			)}
@@ -151,7 +131,7 @@ export function WeekSection({
 			{showsEventTimes && <TimeZoneNotice scope="dashboard" />}
 
 			{cards.length > 0 && (
-				<ul className="-mx-5 flex snap-x snap-proximity scroll-px-5 gap-0.5 overflow-x-auto px-5 [scrollbar-width:none]">
+				<ul className={CARD_ROW}>
 					{cards.map(({ item, overdue }) => (
 						<AgendaCard key={item.key} item={item} todayKey={todayKey} overdue={overdue} />
 					))}

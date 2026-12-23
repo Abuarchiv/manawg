@@ -16,8 +16,8 @@ export function ChoresPreview() {
 	return (
 		<>
 			<div className="@container">
-				<div className="relative isolate flex flex-col items-start overflow-hidden rounded-3xl bg-post-chore px-5 pt-4.5 pb-5 text-on-post-chore">
-					<h3 className="max-w-[62%] text-[length:min(2.25rem,11cqw)] leading-none font-cut @max-[14rem]:max-w-full">
+				<div className="relative isolate flex flex-col items-start overflow-hidden rounded-3xl bg-secondary p-5">
+					<h3 className="max-w-[62%] text-[length:min(1.75rem,10cqw)] leading-tight font-cut @max-[14rem]:max-w-full">
 						{t('kitchen')}
 					</h3>
 					<p
@@ -40,11 +40,7 @@ export function ChoresPreview() {
 							{done ? t('next', { name: 'Emma' }) : t('today')}
 						</span>
 					</p>
-					<Button
-						type="button"
-						onClick={() => setDone(!done)}
-						className="mt-5 bg-[#17181a] text-white hover:bg-[#17181a]/90 dark:bg-white dark:text-[#17181a]"
-					>
+					<Button type="button" onClick={() => setDone(!done)} className="mt-4">
 						{done ? t('undo') : t('markDone')}
 					</Button>
 					<span
@@ -52,7 +48,7 @@ export function ChoresPreview() {
 						aria-hidden
 						className="absolute -right-8 -bottom-5 -z-10 @max-[14rem]:hidden motion-safe:animate-story-thing"
 					>
-						<ThingPhoto thing="dishes" box={196} className="thing-shadow" />
+						<ThingPhoto thing="dishes" box={156} className="thing-shadow" />
 					</span>
 				</div>
 			</div>

@@ -102,6 +102,8 @@ test.describe('shopping retry', () => {
 				'Konnte nicht hinzugefügt werden. Prüfe kurz die Liste, ob der Artikel schon drin ist, und versuche es noch einmal.',
 			),
 		).toBeVisible();
+		// The text comes back once the list behind the message is loaded again.
+		await expect(page.getByLabel('Artikel-Name')).toHaveValue('Rettich');
 		await page.getByRole('button', { name: 'Artikel hinzufügen', exact: true }).click();
 		await expect.poll(() => keys.length).toBe(2);
 		expect(keys[0]).toBeTruthy();

@@ -6,7 +6,6 @@ import { NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { ThingPhoto } from '@/components/ui/thing';
 import { DayRow } from '@/components/wg/DayRow';
-import { memberGround, NOBODY_GROUND } from '@/components/wg/MemberAvatar';
 import { SelectRow } from '@/components/wg/SelectRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
@@ -31,7 +30,7 @@ const EFFORTS = [
 /** A title starts loud and steps down as it gets longer; `--fit` lets its longest word fit the line. */
 const titleSize = (title: string) =>
 	({
-		'--size': `${title.length <= 18 ? 2.375 : title.length <= 40 ? 1.75 : title.length <= 75 ? 1.25 : 1.0625}rem`,
+		'--size': `${title.length <= 18 ? 1.75 : title.length <= 40 ? 1.375 : 1.0625}rem`,
 		'--fit': titleFit(title, 54),
 	}) as CSSProperties;
 
@@ -65,7 +64,7 @@ export function ChoreFields({
 	const tDetails = useTranslations('chores.details');
 	const render = useMessage();
 	const thing = choreThing(values.title);
-	const assigned = members.find((member) => member.id === values.assigned);
+	const _assigned = members.find((member) => member.id === values.assigned);
 	const cadence = `${values.recurrenceType}:${values.interval}`;
 	const presets = CADENCE_PRESETS.some(([interval, type]) => `${type}:${interval}` === cadence)
 		? CADENCE_PRESETS
@@ -75,11 +74,8 @@ export function ChoreFields({
 	const effort = EFFORTS.find(({ value }) => value === values.effort) ?? EFFORTS[0];
 	return (
 		<>
-			<div
-				className="studio @container relative flex min-h-[160px] shrink-0 items-center overflow-hidden rounded-[2rem] focus-within:ring-2 focus-within:ring-foreground/20"
-				style={assigned ? memberGround(assigned.name) : NOBODY_GROUND}
-			>
-				{/* As on the poster of the plan, in the colour of the person picked below. */}
+			<div className="@container relative flex min-h-[132px] shrink-0 items-center overflow-hidden rounded-3xl bg-secondary focus-within:ring-2 focus-within:ring-foreground/20">
+				{/* As on the poster of the plan. */}
 				<span
 					aria-hidden
 					className="absolute inset-y-0 -right-2 flex w-[42%] items-center justify-center-safe @max-[14rem]:hidden"
@@ -87,7 +83,7 @@ export function ChoreFields({
 					<ThingPhoto
 						key={thing}
 						thing={thing}
-						box={158}
+						box={120}
 						className="thing-shadow motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:slide-in-from-bottom-4 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.5,0.5,1)]"
 					/>
 				</span>

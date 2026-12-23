@@ -17,7 +17,7 @@ function shape(thing: Thing, box: number) {
 	return { width, height, kind, size: { width: units(width), height: units(height) } } as const;
 }
 
-export const POSTER_BOX = 212;
+export const POSTER_BOX = 164;
 
 /** On a poster: the photo stands on the lower edge, beside the words. `--tilt` is its final angle. */
 export function posterPhoto(thing: Thing): CSSProperties {

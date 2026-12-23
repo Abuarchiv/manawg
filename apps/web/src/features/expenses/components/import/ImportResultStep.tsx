@@ -123,7 +123,7 @@ export function ImportResultStep({
 					<RollingAmount
 						cents={known.reduce((sum, expense) => sum + expense.amountCents, 0)}
 						currency="EUR"
-						rem={3.5}
+						rem={2.5}
 						className="justify-center"
 					/>
 				)}

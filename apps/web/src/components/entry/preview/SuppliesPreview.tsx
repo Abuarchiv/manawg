@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { CheckIcon, MinusIcon, PlusIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { cn } from '@/shared/lib/cn';
-import styles from '../entry.module.css';
 
 const SUPPLIES = [
 	['toiletpaper', 2, 92],
@@ -25,15 +24,15 @@ export function SuppliesPreview() {
 	const [stock, setStock] = useState<Record<Supply, number>>({ toiletpaper: 2, coffee: 1 });
 	const [listed, setListed] = useState<readonly Supply[]>([]);
 	return (
-		<ul className={cn('@container -mx-5 grid grid-cols-2 px-2.5', styles.shelf)}>
+		<ul className="@container grid grid-cols-2 gap-2">
 			{SUPPLIES.map(([id, , box]) => {
 				const count = stock[id];
 				const onList = listed.includes(id);
 				const step = (by: number) =>
 					setStock((now) => ({ ...now, [id]: Math.max(0, now[id] + by) }));
 				return (
-					<li key={id} className="flex min-w-0 flex-col gap-1 px-2.5 pb-4">
-						<span aria-hidden className="flex h-36 items-end">
+					<li key={id} className="flex min-w-0 flex-col gap-1 rounded-2xl bg-secondary p-3.5">
+						<span aria-hidden className="flex h-30 items-end">
 							{Array.from({ length: Math.min(count, VISIBLE) }, (_, place) => (
 								<span
 									// biome-ignore lint/suspicious/noArrayIndexKey: the place on the shelf is the identity.
@@ -47,13 +46,13 @@ export function SuppliesPreview() {
 								</span>
 							))}
 						</span>
-						<h3 className="mt-6 text-base font-bold break-words hyphens-auto @max-[14rem]:text-meta">
+						<h3 className="mt-3 text-base font-bold break-words hyphens-auto @max-[14rem]:text-meta">
 							{t(id)}
 						</h3>
 						<p aria-live="polite" className="text-meta text-muted-foreground">
 							{count === 0 ? t('empty') : count <= LOW ? t('low') : t('threshold', { count: LOW })}
 						</p>
-						<div className="mt-1.5 flex max-w-40 items-center justify-between rounded-full bg-secondary">
+						<div className="mt-1.5 flex max-w-40 items-center justify-between rounded-full bg-background">
 							<button
 								type="button"
 								aria-disabled={count === 0}
@@ -89,7 +88,7 @@ export function SuppliesPreview() {
 									aria-hidden
 									className={cn(
 										'flex size-6 items-center justify-center rounded-full',
-										onList ? 'bg-yellow text-on-yellow' : 'bg-secondary',
+										onList ? 'bg-yellow text-on-yellow' : 'bg-background',
 									)}
 								>
 									{onList ? (

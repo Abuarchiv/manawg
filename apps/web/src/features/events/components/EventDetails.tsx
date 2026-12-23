@@ -65,19 +65,17 @@ export function EventDetails({
 			<div className={SHEET_SCROLL}>
 				<EventStage title={shown.title} date={start} from={picture}>
 					<h3
-						className="leading-[1.02] font-cut [overflow-wrap:anywhere]"
-						style={titleSize(shown.title, 0.74, 3)}
+						className="leading-[1.1] font-cut [overflow-wrap:anywhere]"
+						style={titleSize(shown.title, 0.62, 1.75)}
 					>
 						{shown.title}
 					</h3>
-					<p className="mt-auto flex max-w-[62%] @max-[14rem]:max-w-full flex-col pt-4 text-lg leading-snug font-semibold *:first-letter:uppercase">
+					<p className="mt-auto flex max-w-[62%] @max-[14rem]:max-w-full flex-col pt-3 text-body leading-snug font-medium *:first-letter:uppercase">
 						<span>{dayText(start)}</span>
 						{shown.allDay ? (
 							<span>{until ?? from}</span>
 						) : (
-							<span className="text-[length:max(1.25rem,min(1.5rem,6.4cqw))] leading-tight font-cut tracking-tight">
-								{range ?? from}
-							</span>
+							<span className="text-muted-foreground">{range ?? from}</span>
 						)}
 					</p>
 				</EventStage>

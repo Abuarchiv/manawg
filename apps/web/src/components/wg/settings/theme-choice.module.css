@@ -54,12 +54,12 @@
 	clip-path: inset(0 0 0 50%);
 }
 .day {
-	--floor: #d39b66;
-	background: #ffd32b;
+	--floor: #e4e3df;
+	background: #f4f4f3;
 }
 .night {
-	--floor: #494239;
-	background: #3b3110;
+	--floor: #2b2b2e;
+	background: #161617;
 }
 .scene::after {
 	content: "";

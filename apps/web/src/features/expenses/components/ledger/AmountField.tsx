@@ -75,7 +75,7 @@ export function AmountField({
 					value={value}
 					onChange={(next) => onChange(typedAmount(next, value, locale))}
 					currency={currency}
-					rem={compact ? 4.25 : 5.2}
+					rem={compact ? 3.25 : 4}
 					invalid={Boolean(error)}
 					disabled={disabled}
 					enterKeyHint={enterKeyHint}

@@ -2,11 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { CrownIcon, InviteIcon } from '@/components/ui/icons';
+import { InviteIcon } from '@/components/ui/icons';
 import { PersonField, PersonStrip } from '@/components/wg/PersonStrip';
 import { Group } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { cn } from '@/shared/lib/cn';
 import { FLATMATES_ID } from './MemberSheet';
 
 /** The others in the flat, one tap away from their sheet. You are on the stage above. */
@@ -28,7 +27,7 @@ export function FlatmatesSection({
 				<Button
 					type="button"
 					variant="secondary"
-					className="min-h-11 bg-yellow/35 px-4 text-meta hover:bg-yellow/35 active:bg-yellow/60"
+					className="min-h-11 px-4 text-meta"
 					onClick={onInvite}
 				>
 					<InviteIcon className="size-5" aria-hidden />
@@ -43,21 +42,13 @@ export function FlatmatesSection({
 					<PersonStrip label={t('label')}>
 						{others.map((member) => (
 							<PersonField key={member.id} name={member.name} onOpen={() => onOpen(member.id)}>
-								<span className="min-h-5">
+								<span className="flex w-full min-w-0 flex-col text-sm leading-tight font-medium">
+									<span className="line-clamp-2 hyphens-auto [overflow-wrap:anywhere]">
+										{member.name}
+									</span>
 									{member.isAdmin && (
-										<>
-											<CrownIcon className="size-5" aria-hidden />
-											<span className="sr-only">{t('admin')}</span>
-										</>
+										<span className="text-xs font-normal text-muted-foreground">{t('admin')}</span>
 									)}
-								</span>
-								<span
-									className={cn(
-										member.name.length > 6 ? 'text-xl' : 'text-[2.25rem]',
-										'line-clamp-2 w-full pb-[0.1em] leading-none font-cut hyphens-auto [overflow-wrap:anywhere]',
-									)}
-								>
-									{member.name}
 								</span>
 							</PersonField>
 						))}

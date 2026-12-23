@@ -8,12 +8,11 @@ import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/shared/lib/cn';
 import type { Announcement, ReactionKey } from './announcement-types';
 
-/** Icon and words without a ground; pressed it fills. On the yellow card every control is a pill. */
+/** Icon and words without a ground; pressed it fills. */
 const QUIET =
-	'px-2 text-sm font-medium [&_svg]:size-5 aria-pressed:bg-lemon aria-pressed:font-semibold group-data-field/post:bg-secondary group-data-field/post:px-3 group-data-field/post:aria-pressed:bg-[#17181a] group-data-field/post:aria-pressed:text-white';
+	'px-2 text-sm font-medium [&_svg]:size-5 aria-pressed:bg-lemon aria-pressed:font-semibold';
 /** Taking something on is the one loud control of a post. */
-const TAKE =
-	'ml-auto bg-yellow px-3.5 text-sm text-on-yellow hover:bg-yellow active:bg-yellow group-data-field/post:bg-[#17181a] group-data-field/post:text-white';
+const TAKE = 'ml-auto bg-yellow px-3.5 text-sm text-on-yellow hover:bg-yellow active:bg-yellow';
 
 export interface PostReactionProps {
 	reaction: ReactionKey;
@@ -81,11 +80,7 @@ function PostReaction({
 					<Icon
 						data-icon="inline-start"
 						strokeWidth={active ? 2.4 : 2}
-						className={cn(
-							active && touched && 'motion-safe:animate-story-check',
-							// With large text word and number fill the pill.
-							count > 0 && 'group-data-field/post:@max-[14rem]:hidden',
-						)}
+						className={active && touched ? 'motion-safe:animate-story-check' : undefined}
 						aria-hidden
 					/>
 				)
@@ -167,7 +162,7 @@ export function AnnouncementActions({
 	const beside = reactions.length + (hasMain ? 1 : 0);
 	return (
 		// Above the surface that opens the replies.
-		<div className="relative flex min-w-0 flex-wrap items-center gap-x-1 gap-y-2 not-group-data-field/post:-ml-2 group-data-field/post:gap-x-2">
+		<div className="relative flex min-w-0 flex-wrap items-center gap-x-1 gap-y-2 -ml-3.5">
 			<Button
 				variant="ghost"
 				size="sm"
