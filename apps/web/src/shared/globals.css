@@ -404,6 +404,27 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	padding-block: 0;
 	overflow: hidden;
 }
+/* Paper behind the conversation: household things as faint lines. */
+.chat-paper {
+	--paper: #f1ece1;
+	--paper-line: rgb(107 93 63 / 0.14);
+	position: relative;
+	isolation: isolate;
+	background-color: var(--paper);
+}
+.dark .chat-paper {
+	--paper: #171612;
+	--paper-line: rgb(243 230 196 / 0.09);
+}
+.chat-paper::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-color: var(--paper-line);
+	mask: url("/chat-paper.svg");
+}
 /* Coloured top of a page. The colour runs up behind the header and the status bar; the
    white sheet below covers the last 2rem. */
 .stage {
