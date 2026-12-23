@@ -1,10 +1,27 @@
 /* The yellow of own messages; overlays render outside the frame and carry the class themselves. */
 .room {
-	--own: #ffdf60;
+	--own: #ffdb4a;
+	--ground: #f7f1df;
 }
-/* Bubble ground and name colour of a person, both derived from their avatar. */
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .room {
+	--ground: #14130f;
+}
+/* The wall behind the talk. It runs behind the header and the field, which float over it as glass. */
+.wall {
+	position: relative;
+	isolation: isolate;
+	background:
+		radial-gradient(120% 60% at 100% 100%, #ffe79a 0%, transparent 100%), var(--ground);
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .wall {
+	background:
+		radial-gradient(120% 60% at 100% 100%, #3a3010 0%, transparent 100%), var(--ground);
+}
+/* The bubbles of the others are plain; the name carries the colour of the person. */
 .person {
-	--bubble: color-mix(in oklab, var(--member) 40%, #fff);
+	--bubble: #fff;
 	--name: var(--member-ink);
 }
 @supports (color: oklch(from red l c h)) {
@@ -14,7 +31,7 @@
 }
 /* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
 :global(.dark) .person {
-	--bubble: color-mix(in oklab, var(--member-ink) 60%, #2a2a28);
+	--bubble: #2b2b2d;
 	--name: var(--member);
 }
 /* Own bubbles are yellow with dark text in both modes, and so are the people named in them. */

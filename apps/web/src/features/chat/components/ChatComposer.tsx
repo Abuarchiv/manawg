@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { AtIcon, CloseIcon } from '@/components/ui/icons';
+import { AtIcon, CloseIcon, SendIcon } from '@/components/ui/icons';
 import { Textarea } from '@/components/ui/textarea';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { removeDraft } from '@/core/offline/drafts';
@@ -270,7 +270,7 @@ export function ChatComposer({
 			ref={rootRef}
 			data-chat-composer
 			className={cn(
-				'@container relative flex shrink-0 flex-col gap-2 bg-background px-3 pt-2.5',
+				'@container pointer-events-none absolute inset-x-0 bottom-0 z-2 flex flex-col gap-2 px-3 pt-2 *:pointer-events-auto',
 				keyboardOpen ? 'pb-2' : 'pb-[calc(var(--safe-area-bottom,0px)+0.625rem)]',
 			)}
 		>
@@ -288,8 +288,8 @@ export function ChatComposer({
 						<Button
 							key={starter}
 							type="button"
-							variant="outline"
-							className="min-h-11 shrink-0 rounded-full px-4"
+							variant="ghost"
+							className="glass min-h-11 shrink-0 rounded-full px-4"
 							onClick={() => startWith(t(starter))}
 						>
 							{t(starter)}
@@ -309,7 +309,7 @@ export function ChatComposer({
 					style={personStyle(replyName)}
 					className={cn(
 						styles.person,
-						'flex items-center gap-2.5 ps-1 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-duration:150ms]',
+						'glass flex items-center gap-2.5 rounded-[1.5rem] p-1.5 ps-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-duration:150ms]',
 					)}
 				>
 					<MemberAvatar name={replyName} size={32} className="@max-[16rem]:hidden" />
@@ -333,40 +333,29 @@ export function ChatComposer({
 			)}
 			<div
 				className={cn(
-					'flex min-h-13 items-end justify-end gap-1 rounded-[1.625rem] bg-secondary p-1 has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-foreground/20',
+					'flex items-end justify-end gap-2',
 					// With very large text the words get the full width and the button a line of its own.
-					hasText && '@max-[16rem]:flex-wrap @max-[16rem]:*:data-[slot=textarea]:basis-full',
+					hasText && '@max-[16rem]:flex-wrap @max-[16rem]:*:first:basis-full',
 				)}
 			>
-				<Textarea
-					ref={textareaRef}
-					value={draft}
-					disabled={!draftHydrated}
-					onChange={handleChange}
-					onKeyDown={onKey}
-					placeholder={t('placeholder')}
-					maxLength={CHAT_BODY_MAX}
-					rows={1}
-					aria-label={t('inputAria')}
-					aria-autocomplete="list"
-					aria-controls={mentionOpen ? mentionListboxId : undefined}
-					aria-activedescendant={activeOptionId}
-					// One line while empty: with large text the wrapped placeholder would take the history's place.
-					className="max-h-[min(8rem,20dvh)] min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent px-3.5 py-[0.6875rem] text-base leading-[1.375rem] placeholder:truncate placeholder-shown:h-11 placeholder-shown:overflow-hidden focus-visible:ring-0 disabled:bg-transparent"
-				/>
-				{hasText ? (
-					<Button
-						type="button"
-						// Keeps the focus, and with it the keyboard, in the field.
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={submit}
-						aria-label={t('sendAria')}
-						className="h-11 shrink-0 rounded-full px-4.5 text-sm font-semibold motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:[animation-duration:150ms]"
-					>
-						{t('send')}
-					</Button>
-				) : (
-					visibleMembers.length > 0 && (
+				<div className="glass flex min-h-12 min-w-0 flex-1 items-end rounded-[1.5rem] p-0.5 has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-foreground/20">
+					<Textarea
+						ref={textareaRef}
+						value={draft}
+						disabled={!draftHydrated}
+						onChange={handleChange}
+						onKeyDown={onKey}
+						placeholder={t('placeholder')}
+						maxLength={CHAT_BODY_MAX}
+						rows={1}
+						aria-label={t('inputAria')}
+						aria-autocomplete="list"
+						aria-controls={mentionOpen ? mentionListboxId : undefined}
+						aria-activedescendant={activeOptionId}
+						// One line while empty: with large text the wrapped placeholder would take the history's place.
+						className="max-h-[min(8rem,20dvh)] min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent px-3.5 py-[0.6875rem] text-base leading-[1.375rem] placeholder:truncate placeholder-shown:h-11 placeholder-shown:overflow-hidden focus-visible:ring-0 disabled:bg-transparent"
+					/>
+					{!hasText && visibleMembers.length > 0 && (
 						<Button
 							type="button"
 							variant="ghost"
@@ -375,11 +364,23 @@ export function ChatComposer({
 							onClick={startMention}
 							disabled={!draftHydrated}
 							aria-label={t('mentionAria')}
-							className="size-11 shrink-0 bg-background shadow-[0_1px_2px_rgb(70_50_10/0.12)] hover:bg-background"
+							className="size-11 shrink-0"
 						>
 							<AtIcon aria-hidden className="size-5.5" />
 						</Button>
-					)
+					)}
+				</div>
+				{hasText && (
+					<Button
+						type="button"
+						// Keeps the focus, and with it the keyboard, in the field.
+						onMouseDown={(event) => event.preventDefault()}
+						onClick={submit}
+						aria-label={t('sendAria')}
+						className="size-12 shrink-0 rounded-full bg-yellow p-0 text-on-yellow hover:bg-yellow active:bg-yellow motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:[animation-duration:180ms]"
+					>
+						<SendIcon aria-hidden className="size-6" />
+					</Button>
 				)}
 			</div>
 		</div>

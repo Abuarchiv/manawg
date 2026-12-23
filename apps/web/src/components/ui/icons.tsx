@@ -209,5 +209,5 @@ export const RobotIcon = solid(
 	`M7 7h10q4.5 0 4.5 4.5v5Q21.5 21 17 21H7q-4.5 0-4.5-4.5v-5Q2.5 7 7 7Z${dot(8.5, 14, 1.6)}${dot(15.5, 14, 1.6)}`,
 	'M12 7V3',
 );
-export const SendIcon = line('M12 20V4.5M5.5 10.5 12 4l6.5 6.5');
+export const SendIcon = solid('M20.8 4.6 4.2 10.2q-1.6.6 0 1.4l5.6 2.6 2.6 5.6q.8 1.6 1.4 0Z');
 export const ArrowDownIcon = line('M12 4v15.5M5.5 13.5 12 20l6.5-6.5');

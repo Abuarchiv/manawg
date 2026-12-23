@@ -121,19 +121,21 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 	) : null;
 
 	return (
-		<div ref={chatRootRef} className="relative flex min-h-0 flex-1 flex-col bg-background">
+		<div ref={chatRootRef} className="relative flex min-h-0 flex-1 flex-col">
 			{isStale && (
-				<ChatBanner
-					message={t('stale')}
-					actionLabel={t('retry')}
-					onAction={() => void chat.refresh()}
-				/>
+				<div className="absolute inset-x-0 top-[64px] z-1">
+					<ChatBanner
+						message={t('stale')}
+						actionLabel={t('retry')}
+						onAction={() => void chat.refresh()}
+					/>
+				</div>
 			)}
 			{placeholder ? (
 				<div className="min-h-0 flex-1">
 					<div
 						className={cn(
-							'absolute inset-0 flex flex-col overflow-y-auto',
+							'absolute inset-0 flex flex-col overflow-y-auto pt-[64px] pb-(--thumb-action-space,4.5rem)',
 							isLoading && 'justify-end overflow-hidden',
 						)}
 					>
@@ -152,12 +154,13 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 							ref={chat.scrollRef}
 							preserveScrollOnPrepend
 							aria-label={t('logAria')}
-							className="[scroll-behavior:auto]!"
+							// Messages pass behind the header and the field; what is scrolled to stays clear of both.
+							className="scroll-pt-[64px] scroll-pb-(--thumb-action-space,4.5rem) [scroll-behavior:auto]!"
 						>
 							<MessageScrollerContent
 								aria-label={t('logAria')}
 								// Bubbles grow from the bottom.
-								className="justify-end gap-0 pb-3.5"
+								className="justify-end gap-0 pt-[64px] pb-(--thumb-action-space,4.5rem)"
 							>
 								<MessageList
 									messages={shown}

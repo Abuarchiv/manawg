@@ -76,7 +76,7 @@ export function SystemMessage({
 				);
 			}
 			return (
-				<Poster href={href} className="min-h-[6.5rem] bg-secondary">
+				<Poster href={href} className="min-h-[6.5rem] bg-card">
 					<ByLine actor={actor}>
 						{isOwn ? t('expenseByYou') : t.rich('expenseBy', { actor: name })}
 					</ByLine>
@@ -107,7 +107,7 @@ export function SystemMessage({
 				);
 			}
 			return (
-				<Poster className="min-h-[6.5rem] bg-secondary">
+				<Poster className="min-h-[6.5rem] bg-card">
 					<ByLine actor={actor}>
 						{isOwn ? t('choreByYou') : t.rich('choreBy', { actor: name })}
 					</ByLine>
@@ -151,7 +151,7 @@ function Poster({
 	children: ReactNode;
 }) {
 	const look = cn(
-		'@container relative isolate mx-[23px] flex flex-col items-start overflow-hidden rounded-[1.5rem] p-4 pb-3.5',
+		'@container relative isolate mx-auto flex w-[min(19rem,calc(100%-1.5rem))] flex-col items-start overflow-hidden rounded-[1.5rem] p-4 pb-3.5',
 		className,
 	);
 	return href ? (
@@ -206,7 +206,7 @@ function SystemPill({
 	children: ReactNode;
 }) {
 	const look =
-		'relative mx-auto flex min-h-8 w-fit max-w-[calc(100%-2rem)] items-center gap-2 rounded-2xl bg-background py-1 ps-1.5 pe-3 text-meta text-muted-foreground shadow-[0_1px_1.5px_rgb(70_50_10/0.12)] dark:shadow-none';
+		'relative mx-auto flex min-h-8 w-fit max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-background/75 py-1 ps-1.5 pe-3 text-meta text-foreground/80 dark:bg-background/60';
 	const content = (
 		<>
 			{picture}

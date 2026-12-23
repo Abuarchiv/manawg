@@ -6,6 +6,7 @@ export default {
 		title: 'The chat is not loading right now',
 	},
 	page: {
+		people: 'See members',
 		title: 'Flat chat',
 		you: 'you',
 		alone: 'Just you',

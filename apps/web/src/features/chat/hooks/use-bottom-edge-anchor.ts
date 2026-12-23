@@ -11,16 +11,24 @@ export function useBottomEdgeAnchor(scrollRef: RefObject<HTMLElement | null>): v
 		const view = scrollRef.current;
 		if (!view || typeof ResizeObserver === 'undefined') return;
 		let top = view.scrollTop;
-		let height = view.clientHeight;
+		// The field lies over the end of the history, which leaves that much room free there.
+		const free = () =>
+			view.clientHeight -
+			(view.firstElementChild
+				? Number.parseFloat(getComputedStyle(view.firstElementChild).paddingBottom)
+				: 0);
+		let whole = view.clientHeight;
+		let height = free();
 		let total = view.scrollHeight;
 		const observer = new ResizeObserver(() => {
 			// Exactly at the end of what was there before, even when a send went there only just now.
 			// Further down means older messages came in above and the scroller moved on with them.
-			if (Math.abs(view.scrollTop + height - total) <= 1) view.scrollTop = view.scrollHeight;
+			if (Math.abs(view.scrollTop + whole - total) <= 1) view.scrollTop = view.scrollHeight;
 			// Any other position that changed in the same frame was chosen by a jump or the browser.
-			else if (view.scrollTop === top) view.scrollTop = top + height - view.clientHeight;
+			else if (view.scrollTop === top) view.scrollTop = top + height - free();
 			top = view.scrollTop;
-			height = view.clientHeight;
+			whole = view.clientHeight;
+			height = free();
 			total = view.scrollHeight;
 		});
 		// Only the position: the history may have grown already when the scroll is reported.
@@ -28,7 +36,10 @@ export function useBottomEdgeAnchor(scrollRef: RefObject<HTMLElement | null>): v
 			top = view.scrollTop;
 		};
 		observer.observe(view);
-		if (view.firstElementChild) observer.observe(view.firstElementChild);
+		if (view.firstElementChild) {
+			// With the padding: it changes with the height of the field.
+			observer.observe(view.firstElementChild, { box: 'border-box' });
+		}
 		view.addEventListener('scroll', onScroll, { passive: true });
 		return () => {
 			observer.disconnect();

@@ -6,6 +6,7 @@ export default {
 		title: 'El chat no carga ahora mismo',
 	},
 	page: {
+		people: 'Ver miembros',
 		title: 'Chat del piso',
 		you: 'tú',
 		alone: 'Solo tú',

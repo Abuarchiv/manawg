@@ -96,7 +96,7 @@ export function BubbleBody({
 					isEmoji
 						? [styles.quiet, isOwn && '[--edge:80%] [--fill:32%]']
 						: [
-								'shadow-[0_1px_1.5px_rgb(70_50_10/0.16)] dark:shadow-none',
+								'shadow-[0_1px_1px_rgb(70_50_10/0.08)] dark:shadow-none',
 								isOwn ? [styles.own, 'bg-(--own) text-on-yellow'] : 'bg-(--bubble)',
 							],
 				)}

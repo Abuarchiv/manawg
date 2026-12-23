@@ -65,7 +65,7 @@ const POSTERS_IN_A_ROW = 2;
 const POSTER_KINDS: ReadonlySet<string> = new Set(['expense.created', 'chore.completed']);
 /** On the paper: the day, and where the new messages begin. */
 const PAPER_PILL =
-	'w-fit min-w-0 rounded-2xl bg-background px-3 py-1 text-center text-meta text-muted-foreground shadow-[0_1px_1.5px_rgb(70_50_10/0.12)] [overflow-wrap:anywhere] dark:shadow-none';
+	'w-fit min-w-0 rounded-full bg-background/75 px-3 py-1 text-center text-meta text-foreground/80 [overflow-wrap:anywhere] dark:bg-background/60';
 
 /** Same person within a few minutes: the bubbles belong together, unless a quote stands between them. */
 function continuesRun(

@@ -50,7 +50,7 @@ function ChatPageContent({
 	return (
 		<div
 			data-chat-frame
-			className={`${styles.room} flex min-h-0 flex-col`}
+			className={`${styles.room} ${styles.wall} flex min-h-0 flex-col`}
 			style={CHAT_FRAME_STYLE}
 		>
 			<ChatHeader />

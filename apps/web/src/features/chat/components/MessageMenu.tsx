@@ -59,7 +59,7 @@ interface MessageMenuProps {
 }
 
 /**
- * Everything one can do with a message, at the message: it lifts off the blurred history with the
+ * Everything one can do with a message, at the message: it lifts off the history with the
  * reactions above it and the actions below.
  */
 export function MessageMenu({
@@ -83,7 +83,7 @@ export function MessageMenu({
 			}}
 		>
 			<DialogPrimitive.Portal>
-				<DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-[#3c3a34]/35 backdrop-blur-[6px] transition-opacity duration-[180ms] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/55" />
+				<DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/20 transition-opacity duration-[180ms] data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/50" />
 				<DialogPrimitive.Viewport className="fixed inset-0 z-50 overflow-y-auto overscroll-contain pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,var(--safe-area-bottom,0px))]">
 					<DialogPrimitive.Popup
 						finalFocus={finalFocus}
@@ -194,7 +194,7 @@ function MenuParts({
 				role="group"
 				aria-label={t('menu.reactGroup')}
 				className={cn(
-					'grid shrink-0 grid-cols-[repeat(7,44px)] gap-x-[clamp(0px,(100vw-348px)/6,4px)] rounded-[30px] bg-popover p-2 shadow-float transition-[opacity,transform] group-data-ending-style/menu:scale-75 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-50 group-data-starting-style/menu:opacity-0 max-[359px]:grid-cols-[repeat(4,44px)] max-[359px]:gap-1',
+					'grid shrink-0 grid-cols-[repeat(7,44px)] gap-x-[clamp(0px,(100vw-348px)/6,4px)] glass rounded-[30px] p-2 transition-[opacity,transform] group-data-ending-style/menu:scale-75 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-50 group-data-starting-style/menu:opacity-0 max-[359px]:grid-cols-[repeat(4,44px)] max-[359px]:gap-1',
 					spring,
 					leaving,
 					isOwn ? 'origin-bottom-right' : 'origin-bottom-left',
@@ -241,7 +241,7 @@ function MenuParts({
 			<div
 				ref={cardRef}
 				className={cn(
-					'isolate w-[14.75rem] max-w-full shrink-0 overflow-hidden rounded-[1.5rem] bg-popover px-[16px] py-0.5 shadow-float transition-[opacity,transform] group-data-ending-style/menu:scale-90 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-75 group-data-starting-style/menu:opacity-0',
+					'isolate w-[14.75rem] max-w-full shrink-0 overflow-hidden glass rounded-[1.5rem] px-[16px] py-0.5 transition-[opacity,transform] group-data-ending-style/menu:scale-90 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-75 group-data-starting-style/menu:opacity-0',
 					spring,
 					leaving,
 					isOwn ? 'origin-top-right' : 'origin-top-left',
@@ -320,7 +320,7 @@ function ActionRow({
 			onClick={onClick}
 			className={cn(
 				// Sides and icon keep their size with large text, so that "Bearbeiten" fits on one line.
-				'relative flex min-h-13 w-full items-center justify-between gap-[12px] text-start text-base font-medium outline-none before:absolute before:inset-x-[-16px] before:inset-y-0 before:-z-1 active:before:bg-secondary focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
+				'relative flex min-h-13 w-full items-center justify-between gap-[12px] text-start text-base font-medium outline-none before:absolute before:inset-x-[-16px] before:inset-y-0 before:-z-1 active:before:bg-foreground/8 focus-visible:before:inset-ring-2 focus-visible:before:inset-ring-ring',
 				className,
 			)}
 		>
