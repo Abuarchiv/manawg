@@ -132,19 +132,19 @@ export function ImportWizard() {
 				{step === 'source' && (
 					<section className="@container relative flex flex-col gap-5">
 						{/* What was in the old app moves in; with very large text the words need the room. */}
-						<span aria-hidden className="absolute top-12 -right-7 @max-[16rem]:hidden">
+						<span aria-hidden className="absolute top-10 right-0 @max-[16rem]:hidden">
 							<ThingPhoto
 								thing="coins"
-								box={92}
-								className="absolute -top-[52px] left-2.5 duration-500 animate-in fade-in-0 slide-in-from-bottom-12"
+								box={64}
+								className="absolute -top-[34px] left-2 duration-500 animate-in fade-in-0 slide-in-from-bottom-12"
 							/>
 							<ThingPhoto
 								thing="box"
-								box={152}
+								box={100}
 								className="relative duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16"
 							/>
 						</span>
-						<div className="max-w-[72%] @max-[16rem]:max-w-none">
+						<div className="max-w-[66%] @max-[16rem]:max-w-none">
 							<ImportStepHeading headingRef={stepHeadingRef} hint={t('source.hint')}>
 								{t('source.heading')}
 							</ImportStepHeading>

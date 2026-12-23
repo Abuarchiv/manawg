@@ -160,7 +160,7 @@ export default function CalendarPage() {
 	return (
 		<div
 			data-household-content
-			className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-5 px-[min(1.25rem,5vw)] pt-1 pb-3"
+			className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-[min(1.25rem,5vw)] pt-1 pb-3"
 		>
 			<SubNav />
 			{/* The tab above already names the page; title and count stay for screen readers. */}
@@ -199,7 +199,7 @@ export default function CalendarPage() {
 
 			<div
 				key={view}
-				className="flex min-w-0 flex-col gap-5 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:zoom-in-95"
+				className="flex min-w-0 flex-col gap-6 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:zoom-in-95"
 			>
 				{view === 'month' && (
 					<CalendarMonth

@@ -183,11 +183,11 @@ export function EventForm({
 						enterKeyHint="done"
 						aria-invalid={error?.field === 'title' || undefined}
 						aria-describedby={error?.field === 'title' ? errorId : undefined}
-						style={titleSize(empty ? t('titlePlaceholder') : title, empty ? 0.86 : 0.58, 1.75)}
+						style={titleSize(empty ? t('titlePlaceholder') : title, empty ? 0.86 : 0.54)}
 						// The padding keeps the first letter and the tails of a "g" inside the field.
 						className={cn(
-							'field-sizing-content -mx-1 min-h-11 max-w-[calc(100%+0.5rem)] resize-none bg-transparent px-1 pb-[0.2em] leading-[1.1] font-cut outline-none [overflow-wrap:anywhere] placeholder:text-foreground/65',
-							empty ? 'w-full' : 'w-[62%] @max-[14rem]:w-full',
+							'field-sizing-content -mx-1 min-h-11 max-w-[calc(100%+0.5rem)] resize-none bg-transparent px-1 pb-[0.2em] leading-[1.15] font-cut outline-none [overflow-wrap:anywhere] placeholder:text-foreground/65',
+							empty ? 'w-full' : 'w-[58%] @max-[14rem]:w-full',
 						)}
 					/>
 					{error?.field === 'title' && (

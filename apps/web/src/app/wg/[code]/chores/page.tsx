@@ -89,7 +89,7 @@ export default function ChoresPage() {
 			<output aria-live="polite" className="sr-only">
 				{actions.announcement}
 			</output>
-			<StageSheet className="gap-5">
+			<StageSheet>
 				{empty && !loadError ? (
 					<EmptyStage />
 				) : (

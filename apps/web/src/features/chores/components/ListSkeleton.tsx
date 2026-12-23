@@ -12,7 +12,7 @@ export function ListSkeleton() {
 			<Skeleton className="my-1.5 h-38 rounded-3xl" />
 			{TITLE_WIDTHS.map((width) => (
 				<div key={width} className="flex min-h-16 items-center gap-3">
-					<Skeleton className="size-12 shrink-0 rounded-[0.875rem]" />
+					<Skeleton className="size-12 shrink-0 rounded-xl" />
 					<div className="flex flex-1 flex-col gap-2">
 						<Skeleton className={`h-4 ${width}`} />
 						<Skeleton className="h-3.5 w-24" />

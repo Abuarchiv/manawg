@@ -118,7 +118,7 @@ export function StartStage({
 				<p
 					className={cn(headline, 'line-clamp-4 hyphens-manual', hyphenated(title))}
 					style={{
-						fontSize: `max(1.125rem, min(${title.length > 20 ? 1.375 : 1.75}rem, ${titleFit(title, 58)}))`,
+						fontSize: `max(1.125rem, min(1.5rem, ${titleFit(title, 56)}))`,
 					}}
 				>
 					{title}
@@ -180,7 +180,7 @@ export function FailedStage({
 			<ThingPhoto thing="router" box={76} className="stage-photo -ml-2" />
 			{/* With enlarged text the words need the whole width and move below the photo. */}
 			<div role="alert" className="flex min-w-0 flex-[1_1_9rem] flex-col items-start gap-3">
-				<p className="text-[min(1.125rem,7.5vw)] leading-snug font-bold text-pretty break-words hyphens-auto">
+				<p className="text-[min(1rem,7.5vw)] leading-snug font-bold text-pretty break-words hyphens-auto">
 					{message}
 				</p>
 				<Button

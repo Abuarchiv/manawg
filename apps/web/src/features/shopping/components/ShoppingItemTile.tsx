@@ -60,8 +60,8 @@ export function RowDetail({
 export const ITEM_GRID =
 	'grid grid-cols-[repeat(auto-fill,minmax(max(5.5rem,calc((100%-1rem)/3)),1fr))] gap-x-2 gap-y-3';
 /** Optical size of the photo in it. */
-export const ITEM_BOX = 84;
-export const ITEM_PHOTO = 'h-27 w-full rounded-2xl';
+export const ITEM_BOX = 80;
+export const ITEM_PHOTO = 'aspect-square w-full rounded-2xl';
 
 /**
  * An item on the open list as a picture with the face of whoever put it there. A tap on the picture ticks it off, a tap on the name opens
@@ -144,7 +144,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 								name: adder.name,
 							})}
 						</span>
-						<MemberAvatar name={adder.name} size={22} className="absolute bottom-2 left-2" />
+						<MemberAvatar name={adder.name} size={20} className="absolute bottom-2 left-2" />
 					</>
 				)}
 				{/* The tap area reaches over the whole picture. */}
@@ -163,7 +163,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 				trigger={
 					<button
 						type="button"
-						className="flex min-h-11 w-full min-w-0 flex-1 flex-col rounded-lg px-0.5 pt-1.5 pb-1 text-left text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-60"
+						className="flex min-h-11 w-full min-w-0 flex-1 flex-col rounded-lg pt-1.5 pb-1 text-left text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-60"
 					/>
 				}
 			>

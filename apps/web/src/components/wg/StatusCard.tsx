@@ -43,7 +43,7 @@ export function StatusCard({
 			{...props}
 		>
 			<div className="@container min-h-0 overflow-hidden">
-				<div className="mx-[clamp(0.5rem,3vw,0.75rem)] mt-2 mb-1.5 flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5 rounded-[1.75rem] bg-secondary p-1.5 pr-2 text-foreground group-has-[.stage-edge:not([hidden])]/wg-shell:bg-card">
+				<div className="mx-[clamp(0.5rem,3vw,0.75rem)] mt-2 mb-1.5 flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5 rounded-2xl bg-secondary p-1.5 pr-2 text-foreground group-has-[.stage-edge:not([hidden])]/wg-shell:bg-card">
 					{/* With enlarged text the button moves below; photo and words stay together. */}
 					<div className="flex min-w-0 flex-[1_1_10rem] items-center gap-2">
 						<span

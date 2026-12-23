@@ -83,7 +83,7 @@ export function InventoryList({
 		},
 	});
 	// A thing that stands alone gets more room.
-	const box = low.length === 1 ? 132 : 104;
+	const box = 104;
 
 	return (
 		<>

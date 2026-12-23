@@ -24,12 +24,7 @@ export function FlatmatesSection({
 		<Group
 			title={t('title')}
 			action={
-				<Button
-					type="button"
-					variant="secondary"
-					className="min-h-11 px-4 text-meta"
-					onClick={onInvite}
-				>
+				<Button type="button" variant="secondary" className="px-4 text-meta" onClick={onInvite}>
 					<InviteIcon className="size-5" aria-hidden />
 					{t('invite')}
 				</Button>

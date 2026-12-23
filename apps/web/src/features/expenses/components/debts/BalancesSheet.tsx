@@ -61,7 +61,7 @@ export function BalancesSheet({
 									key={`${member.currency}-${member.memberId}`}
 									className="flex min-h-14.5 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 								>
-									<MemberAvatar name={member.memberName} size={44} />
+									<MemberAvatar name={member.memberName} size={48} />
 									<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col gap-1.5">
 										<span className="flex flex-wrap items-baseline justify-between gap-x-3">
 											<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
@@ -101,10 +101,10 @@ export function BalancesSheet({
 										className="flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 									>
 										<span aria-hidden className="flex shrink-0 -space-x-2">
-											<MemberAvatar name={debt.fromName} size={36} />
+											<MemberAvatar name={debt.fromName} size={32} />
 											<MemberAvatar
 												name={debt.toName}
-												size={36}
+												size={32}
 												className="ring-[2.5px] ring-popover"
 											/>
 										</span>

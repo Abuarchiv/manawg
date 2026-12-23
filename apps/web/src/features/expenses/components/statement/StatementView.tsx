@@ -101,7 +101,7 @@ export function StatementView({
 					<ul className="flex flex-col">
 						{members.map((member) => (
 							<li key={member.id} className="flex min-h-15 min-w-0 items-center gap-3 py-1.5">
-								<MemberAvatar name={member.name} size={40} />
+								<MemberAvatar name={member.name} size={48} />
 								<span className="flex min-w-0 flex-1 flex-col gap-1">
 									<span className="flex flex-wrap items-baseline justify-between gap-x-3">
 										<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">

@@ -25,6 +25,7 @@ import { cn } from '@/shared/lib/cn';
 import { flyPhoto } from '@/shared/lib/photo-flight';
 import { ExpensePoster } from './ExpensePoster';
 import { canDeleteExpense, isLocked } from './ExpenseRow';
+import { expensePicture } from './expense-picture';
 import { dayLabel } from './ledger-days';
 import { meFirst } from './people-order';
 
@@ -151,8 +152,11 @@ export function ExpenseDetailSheet({
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
 					<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-5 @max-[16rem]:flex-none @max-[16rem]:overflow-visible">
 						<ExpensePoster
-							expense={expense}
-							lines={[isPayer ? t('paidByYou') : t('paidBy', { name: payer })]}
+							thing={expensePicture(expense.description, expense.category)}
+							title={expense.description}
+							cents={expense.amountCents}
+							currency={expense.currency}
+							fact={isPayer ? t('paidByYou') : t('paidBy', { name: payer })}
 							ref={posterRef}
 						/>
 
@@ -332,7 +336,7 @@ function ShareRow({
 	const who = isMe ? t('you') : name;
 	return (
 		<li className="flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
-			<MemberAvatar name={name} size={44} />
+			<MemberAvatar name={name} size={48} />
 			<span className="flex min-w-[min(100%,6rem)] flex-1 flex-col">
 				<span className="text-body font-semibold [overflow-wrap:anywhere]">{who}</span>
 				<span className="text-meta text-muted-foreground">{status}</span>

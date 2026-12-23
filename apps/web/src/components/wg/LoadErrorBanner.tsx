@@ -23,10 +23,7 @@ export function LoadErrorBanner({ message, onRetry, busy, retryLabel }: LoadErro
 	const t = useMessage();
 	const text = (value: string | Message) => (typeof value === 'string' ? value : t(value));
 	return (
-		<Alert
-			role="alert"
-			className="flex items-center gap-4 rounded-[1.75rem] py-4 pr-5 text-foreground"
-		>
+		<Alert role="alert" className="flex items-center gap-4 rounded-2xl py-4 pr-5 text-foreground">
 			<span
 				aria-hidden
 				className="flex size-16 shrink-0 items-center justify-center self-start rounded-full bg-rose"

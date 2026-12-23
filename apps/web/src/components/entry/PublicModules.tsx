@@ -1,130 +1,20 @@
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
-import type { CSSProperties, ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { LEAD_BOX, LEAD_CARD, LEAD_TITLE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { SectionHead } from '@/components/wg/SectionHead';
-import { formatEuroCents } from '@/core/utils/money';
-import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
-import styles from './entry.module.css';
-import { PIZZA_CENTS } from './preview/ExpensesPreview';
 import { PRIMARY_MODULE_SLUGS, type PrimaryModuleSlug } from './public-modules';
 
-/** A thing on a band; the photo of the area travels to its page from here (StageMotion). */
-function BandThing({
-	thing,
-	box,
-	className,
-	style,
-}: {
-	thing: Thing;
-	box: number;
-	className?: string;
-	style?: CSSProperties;
-}) {
-	return (
-		<span data-flies={thing} className={cn('absolute', className)} style={style}>
-			<span className={cn('block', styles.arrives)}>
-				<ThingPhoto thing={thing} box={box} className="thing-shadow" />
-			</span>
-		</span>
-	);
-}
-
-/** Whose turn it is in the example. */
-const CLEANER = 'Lea';
-
-/** Whose turn it is, next to what has to be cleaned. */
-function ChoresPicture() {
-	const t = useTranslations('entry.preview.chores');
-	return (
-		<>
-			<BandThing
-				thing="spray"
-				box={232}
-				className="-right-4 -bottom-10 origin-bottom-right rotate-6 @max-[22rem]:-bottom-20"
-			/>
-			<span className="absolute bottom-5 left-5 flex max-w-[58%] items-center gap-3">
-				<MemberAvatar name={CLEANER} size={52} />
-				<span className="flex min-w-0 flex-col leading-tight">
-					<b className="font-bold">{t('kitchen')}</b>
-					<span className="font-medium">
-						{CLEANER}, {t('today')}
-					</span>
-				</span>
-			</span>
-		</>
-	);
-}
-
-/** Left, bottom, turn and size of the shopping. */
-const TABLE: ReadonlyArray<
-	readonly [Thing, left: string, bottom: string, turn: number, box: number]
-> = [
-	['oatmilk', '4%', '2.25rem', -7, 146],
-	['bread', '64%', '4.25rem', 5, 116],
-	['netbag', '26%', '-0.5rem', 3, 184],
-	['bananas', '62%', '-1.25rem', 8, 132],
-	['tomatoes', '4%', '-2rem', -6, 104],
-];
-
-/** The shopping on one heap. */
-function ShoppingPicture() {
-	return (
-		<>
-			{TABLE.map(([thing, left, bottom, turn, box]) => (
-				<BandThing
-					key={thing}
-					thing={thing}
-					box={box}
-					style={{ left, bottom, rotate: `${turn}deg` }}
-				/>
-			))}
-		</>
-	);
-}
-
-/** What was paid and by whom. */
-function ExpensesPicture() {
-	const t = useTranslations('entry.preview.expenses');
-	const locale = useLocale() as Locale;
-	return (
-		<>
-			<BandThing thing="pizza" box={232} className="-right-14 -bottom-16 rotate-12" />
-			<span className="absolute bottom-5 left-5 flex max-w-[58%] flex-col gap-1">
-				<span className="text-body leading-tight font-medium">{t('pizza')}</span>
-				<span className="text-3xl leading-none font-cut whitespace-nowrap">
-					{formatEuroCents(PIZZA_CENTS, 'EUR', { locale })}
-				</span>
-				<span className="text-meta">{t('paid', { name: 'Mika' })}</span>
-			</span>
-		</>
-	);
-}
-
-/** A question to everyone. */
-function PinboardPicture() {
-	const t = useTranslations('entry.preview.pinboard');
-	return (
-		<>
-			<BandThing thing="wateringcan" box={200} className="-right-12 -bottom-10 rotate-6" />
-			<span className="absolute bottom-5 left-5 w-[42%] text-xl leading-snug font-semibold text-pretty">
-				{t('plants')}
-			</span>
-		</>
-	);
-}
-
-const PICTURES: Record<PrimaryModuleSlug, { height: string; picture: ReactNode }> = {
-	chores: { height: 'min-h-60', picture: <ChoresPicture /> },
-	shopping: { height: 'min-h-72', picture: <ShoppingPicture /> },
-	expenses: { height: 'min-h-60', picture: <ExpensesPicture /> },
-	pinboard: { height: 'min-h-60', picture: <PinboardPicture /> },
+const PICTURES: Record<PrimaryModuleSlug, Thing> = {
+	chores: 'spray',
+	shopping: 'netbag',
+	expenses: 'pizza',
+	pinboard: 'wateringcan',
 };
 
-/** What the app can do, one picture per area across the whole width; each opens its example. */
+/** What the app can do, one card per area; each opens its example. */
 export function PublicModules({ hrefFor }: { hrefFor: (slug: string) => string }) {
 	const t = useTranslations('entry');
 	return (
@@ -132,26 +22,24 @@ export function PublicModules({ hrefFor }: { hrefFor: (slug: string) => string }
 			<SectionHead id="inside-heading">{t('hero.inside')}</SectionHead>
 			<ul className="flex flex-col gap-2">
 				{PRIMARY_MODULE_SLUGS.map((slug) => (
-					<li key={slug} className="@container">
+					<li key={slug}>
 						<Link
 							href={hrefFor(slug)}
 							className={cn(
-								'group/area relative isolate flex flex-col gap-0.5 overflow-hidden rounded-3xl bg-secondary p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset @max-[15rem]:min-h-0',
-								PICTURES[slug].height,
+								LEAD_CARD,
+								'justify-center gap-1 bg-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]',
 							)}
 						>
-							<span className="text-[length:min(1.75rem,10cqw)] leading-tight font-cut">
-								{t(`modules.${slug}.title`)}
-							</span>
-							<span className="max-w-[min(17.5rem,72%)] text-body text-pretty text-muted-foreground @max-[15rem]:max-w-full">
+							<span className={cn(LEAD_TITLE, LEAD_WORDS)}>{t(`modules.${slug}.title`)}</span>
+							<span className={cn(LEAD_WORDS, 'text-meta text-pretty text-muted-foreground')}>
 								{t(`modules.${slug}.description`)}
 							</span>
-							<span
-								aria-hidden
-								className="absolute inset-0 -z-1 transition-transform duration-300 ease-out @max-[15rem]:hidden motion-safe:group-active/area:scale-[1.03]"
-							>
-								{PICTURES[slug].picture}
-							</span>
+							<LeadPhoto>
+								{/* Travels to the page of the area from here (StageMotion). */}
+								<span data-flies={PICTURES[slug]}>
+									<ThingPhoto thing={PICTURES[slug]} box={LEAD_BOX} className="thing-shadow" />
+								</span>
+							</LeadPhoto>
 						</Link>
 					</li>
 				))}

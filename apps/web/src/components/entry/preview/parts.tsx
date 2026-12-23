@@ -8,7 +8,7 @@ import type { Thing } from '@/shared/things';
 
 /** The thing of a row, as on the pages of a flat. */
 export function RowPicture({ thing }: { thing: Thing }) {
-	return <ThingTile thing={thing} size={46} className="@max-[13rem]:hidden" />;
+	return <ThingTile thing={thing} size={48} className="@max-[13rem]:hidden" />;
 }
 
 /** What a row says: the name, and below it who or when. */

@@ -174,7 +174,7 @@ function StatementSkeleton({ label }: { label: string }) {
 				</div>
 				<span className="flex flex-col gap-2">
 					{['100%', '78%', '46%'].map((width) => (
-						<Skeleton key={width} className="h-18 rounded-[1.375rem]" style={{ width }} />
+						<Skeleton key={width} className="h-18 rounded-2xl" style={{ width }} />
 					))}
 				</span>
 			</StageSheet>

@@ -237,8 +237,8 @@ export default function ActivityPage() {
 			{!loaded && loading && (
 				<div role="status" aria-label={t('loadingLabel')} className="flex flex-col gap-3">
 					<div className="flex gap-2.5">
-						<Skeleton className="h-12 flex-1 rounded-full" />
-						<Skeleton className="h-12 w-26 rounded-full" />
+						<Skeleton className="h-11 flex-1 rounded-full" />
+						<Skeleton className="h-11 w-26 rounded-full" />
 					</div>
 					<Skeleton className="mt-4 h-7 w-28" />
 					{[0, 1, 2, 3, 4].map((row) => (

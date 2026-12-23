@@ -35,7 +35,7 @@ function RowPhoto({ thing, on }: { thing: Thing | null; on: boolean }) {
 		<span
 			aria-hidden
 			className={cn(
-				'flex size-11.5 shrink-0 items-center justify-center rounded-[0.8rem] bg-secondary transition-[filter,opacity] duration-300',
+				'flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary transition-[filter,opacity] duration-300',
 				!on && 'opacity-45 grayscale',
 			)}
 		>

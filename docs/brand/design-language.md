@@ -6,16 +6,34 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 - One phone column on every screen size, within `--app-frame-width`. No desktop layout.
 - shadcn `base-nova` with CSS variables is the base; the primitives in `apps/web/src/components/ui/` carry the look. Reuse them before writing a new one.
-- Mona Sans at its normal width for everything. Hierarchy comes from weight and a short scale: 13px details, 16px rows, 20px section headings, 28px page titles and one large sum of 52px. Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels and no second typeface. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
+- Mona Sans at its normal width for everything. Hierarchy comes from weight and the short type scale under [The size raster](#the-size-raster). Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels and no second typeface. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
 - White paper, near-black ink and one brand color, yellow (`--yellow`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
 - The interface is white, black and one neutral grey; the photos and the faces bring the color. Lists are plain rows on the page. Yellow means today, done or selected. Sections are separated by space and a 20px heading (`SectionHead`).
-- Compact and easy to scan: a list row is about 60px high with a photo and two lines, sections are 24 to 32px apart, and the first screen of a page shows its content. A page has at most one card that is larger than a few rows.
+- Compact and easy to scan: a list row is about 60px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one card that is larger than a few rows.
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
 - No decorative gradients, glows, borders around cards or textures, and no props such as paper, cloth, tickets or shelves. A photo of a real thing on the neutral ground is enough.
-- Radius grows with the size: 12 to 14px for pictures in rows, 20px for tiles, 24px for cards, 28px for sheets, full for buttons.
+- Radius: 14px for pictures in rows, 20px for tiles and cards, 28px for sheets, full for buttons.
 - Plain language, no guilt, no jokes, no decorative status colors. Visible focus and invalid states.
 - Text on destructive tints uses `--destructive-text` (at least 4.5:1 contrast in light and dark), never the raw `destructive` fill. The armed confirm step of a destructive action uses the `destructive-solid` button variant.
 - Pending labels are present tense with an ellipsis character: "Speichert…", "Löscht…", "Lädt…".
+
+## The size raster
+
+Every size comes from this table. A new screen picks from it instead of adding a value; two things of the same kind are the same size on every page.
+
+| What | Sizes in px |
+| --- | --- |
+| Text | 14 details, 16 rows, 20 headings and sheet titles, 24 card titles, 28 page titles, 52 the one large sum |
+| Faces | 20 on a picture, 32 in a reply, 48 in a row, 56 in a strip, 84 as a portrait |
+| Picture in a row | 48 square, radius 14 |
+| Tile | a third of the content width, square, 8 between tiles |
+| Leading card | at least 152 high, 20 inside, photo in a box of 116 |
+| Buttons and fields | 40 inside content, 44 round header buttons and search, 52 main action and form field |
+| Lines | content starts at 20, the words of every row start at 80 |
+| Between sections | 24, in the settings 32 |
+
+- Photos are never cut off. `fitThing` sizes them so that a banana and a bottle look equally large in the same box.
+- Text may shrink below its step only to keep a long word in one piece on a narrow phone.
 
 ## The page
 
@@ -23,7 +41,7 @@ Every page of the flat is built the same way: the title, the tabs of the section
 
 - **One neutral ground.** Everything that needs a surface lies on `bg-secondary`: pictures in rows, tiles, cards, fields. There is no second grey and no colored card.
 - **Color is a person, and small.** A member is a face (`MemberAvatar`). Next to a thing it is a badge on the corner of the picture (`PersonThing`), so one picture says who and what; the words name the person. A chore nobody has gets no face. Only the rounds of the stories and the bubbles of the chat are filled with the color of a person.
-- **The leading card** is neutral, with the words on the left, one photo on the right and one button. It leads the start page and the chores.
+- **The leading card** is one frame for the whole app (`lead-card.tsx`): neutral, the words on the left, one photo at the same place on the right, at most one button. It leads the start page, the chores, the next event, empty pages and the sheets about a thing.
 - **Nothing to do** looks the same everywhere: `QuietCard`, neutral and compact, with a photo on the right and at most one button. Suggestions to begin with follow below it.
 - **Tiles** (`ThingCard`, `ShoppingItemTile`, the supplies) stand 8px apart, with the words below or inside. People stand next to each other as faces without a tile (`PersonStrip`).
 - **Chores** are the week as a calendar, the card of the chore that is due, and below it one row for each further chore.
@@ -31,7 +49,7 @@ Every page of the flat is built the same way: the title, the tabs of the section
 - **Money** starts with one large sum on the plain page, the faces it is about and the button to settle it. The fixed costs and the monthly statement start the same way. Rows show the photo of the expense with the face of the person who paid. The page has no statistics.
 - **Noticeboard** posts are a feed on the plain page: the face on the left, the text beside it, and a line down to the last reply.
 - **Events** are neutral like everything else; only the day that is today is yellow.
-- **Sheets** have the plain sheet ground. One that is about a thing starts with a neutral card that shows its photo.
+- **Sheets** have the plain sheet ground. One that is about a thing starts with the leading card.
 
 ## What the flat does: stories, feed and the done moment
 
@@ -71,7 +89,7 @@ The color of member avatars is intentional. `MemberAvatar` picks one of eight st
 
 ## Controls
 
-- Buttons are pills of 36, 40 or 52px, fields are 52px high with 16px text. Hit regions are at least 44px and grow when text wraps; adjacent controls never overlap.
+- Buttons are pills of 40 or 52px, form fields are 52px high with 16px text. Hit regions are at least 44px and grow when text wraps; adjacent controls never overlap.
 - Do not use zoom or transforms to simulate smaller fields, and never clip focus rings.
 - Icon-only actions keep an accessible name.
 - Sheets come from below, with the close button on the left, the title in the middle and one primary button at the bottom.

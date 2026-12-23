@@ -65,7 +65,7 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 				/>
 				<MemberAvatar
 					name={payer}
-					size={24}
+					size={20}
 					className="absolute -right-1 -bottom-0.5 ring-[2.5px] ring-background"
 				/>
 			</span>
@@ -95,7 +95,7 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 					>
 						{[...shareOf].map(([personId, { name, cents }]) => (
 							<li key={personId} className="flex items-center gap-1">
-								<MemberAvatar name={name} size={22} className="ring-2 ring-background" />
+								<MemberAvatar name={name} size={20} className="ring-2 ring-background" />
 								<span className="sr-only">{name}</span>
 								<span className={cn(equal && 'sr-only')}>{money(cents)}</span>
 							</li>

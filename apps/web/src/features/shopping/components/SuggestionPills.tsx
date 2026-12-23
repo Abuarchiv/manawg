@@ -26,7 +26,7 @@ export function SuggestionPills({
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => onAdd(name)}
 						aria-label={t('addAria', { name })}
-						className="min-h-11 gap-2 border-border bg-background pr-3 pl-2"
+						className="gap-2 border-border bg-background pr-3 pl-2"
 					>
 						<span className="flex w-[30px] shrink-0 items-center justify-center">
 							<GroceryPhoto name={name} box={30} />

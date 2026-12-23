@@ -31,10 +31,10 @@ export function Strip({
 					<>
 						<span
 							aria-hidden
-							className="flex size-[64px] items-center justify-center rounded-[1.125rem] bg-secondary"
+							className="flex size-12 items-center justify-center rounded-xl bg-secondary"
 						>
 							{thing ? (
-								<ThingPhoto thing={thing} box={48} />
+								<ThingPhoto thing={thing} box={38} />
 							) : (
 								<BasketIcon className="size-6 opacity-60" />
 							)}
@@ -51,7 +51,7 @@ export function Strip({
 				);
 				const tile = cn('flex flex-col items-center gap-1.5 rounded-2xl', PRESS);
 				return (
-					<li key={id} className="w-18 shrink-0">
+					<li key={id} className="w-16 shrink-0">
 						{href ? (
 							<Link href={href} className={tile}>
 								{picture}
@@ -83,7 +83,7 @@ export function CostRows({
 			{bundle.map(({ id, name, thing, href, by, amountCents, currency = 'EUR' }) => {
 				const row = (
 					<>
-						<PersonThing things={[thing ?? 'receipt']} name={by.name} size={40} />
+						<PersonThing things={[thing ?? 'receipt']} name={by.name} size={48} />
 						<span className="min-w-[min(100%,6rem)] flex-1">
 							<span className="block font-semibold hyphens-auto [overflow-wrap:anywhere] [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:4] [hyphenate-limit-chars:8_4_3]">
 								{name}
@@ -107,7 +107,7 @@ export function CostRows({
 						key={id}
 						className={cn(
 							shared &&
-								'relative not-last:after:absolute not-last:after:top-[calc(50%+21px)] not-last:after:left-[19px] not-last:after:h-2 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border @max-[15rem]:not-last:after:hidden',
+								'relative not-last:after:absolute not-last:after:top-[calc(50%+25px)] not-last:after:left-[23px] not-last:after:h-2 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border @max-[15rem]:not-last:after:hidden',
 						)}
 					>
 						{href ? (

@@ -116,7 +116,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 				<span aria-hidden className="flex pl-2 @max-[16rem]:hidden">
 					{taking.slice(0, AVATARS_SHOWN).map((member) => (
 						<span key={member.id} className="-ml-2 rounded-full bg-popover p-0.5">
-							<MemberAvatar name={member.name} size={26} />
+							<MemberAvatar name={member.name} size={32} />
 						</span>
 					))}
 				</span>
@@ -174,7 +174,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 									orientation="horizontal"
 									className="min-h-14 flex-wrap gap-x-3 gap-y-1 py-1"
 								>
-									<MemberAvatar name={member.name} size={36} />
+									<MemberAvatar name={member.name} size={32} />
 									<FieldLabel
 										htmlFor={fieldId}
 										className="min-w-[6ch] flex-1 text-body font-medium break-words"

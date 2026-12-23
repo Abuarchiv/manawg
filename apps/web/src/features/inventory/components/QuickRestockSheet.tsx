@@ -149,7 +149,7 @@ export function QuickRestockSheet({
 												aria-hidden
 												className="mr-1.5 flex shrink-0"
 											>
-												<ThingTile thing={groceryThing(item.name) ?? 'box'} size={46} />
+												<ThingTile thing={groceryThing(item.name) ?? 'box'} size={48} />
 											</span>
 											<span className="flex min-w-[min(6.5rem,50%)] flex-1 flex-col">
 												<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto">

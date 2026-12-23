@@ -223,7 +223,7 @@ function Notice({ title, from, className }: { title: string; from: string; class
 	return (
 		<div
 			className={cn(
-				'flex items-center gap-3 rounded-[1.25rem] bg-card p-3 pl-10 shadow-[0_8px_24px_rgb(0_0_0/0.1)]',
+				'flex items-center gap-3 rounded-2xl bg-card p-3 pl-10 shadow-[0_8px_24px_rgb(0_0_0/0.1)]',
 				className,
 			)}
 		>

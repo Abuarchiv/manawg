@@ -38,7 +38,7 @@ interface InviteStepProps {
 /** The link as a messenger draws it. */
 function LinkCard({ title, url }: { title: string; url: string }) {
 	return (
-		<span className="flex min-w-0 items-center gap-3 rounded-[1.375rem] bg-white/70 p-2.5">
+		<span className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/70 p-2.5">
 			<span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-yellow @max-[14rem]:hidden">
 				<ThingPhoto thing="sofa" box={56} />
 			</span>

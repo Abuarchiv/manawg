@@ -72,7 +72,7 @@ function DayMarks({ day }: { day: DayCell }) {
 			{entries.slice(0, shown).map((entry) => (
 				<span key={entry.key} className="relative @max-[22rem]:not-first:-ml-1">
 					{entryPhoto(entry) ? (
-						<EntryPicture entry={entry} size={24} />
+						<EntryPicture entry={entry} size={20} />
 					) : (
 						<span className="mx-0.5 block size-2 rounded-full bg-[#2272c9]" />
 					)}

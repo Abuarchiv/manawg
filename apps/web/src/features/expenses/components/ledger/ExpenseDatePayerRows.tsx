@@ -43,7 +43,7 @@ export function ExpenseDatePayerRows({
 				display={
 					payer && (
 						<>
-							<MemberAvatar name={payer.name} size={30} />
+							<MemberAvatar name={payer.name} size={32} />
 							<span className="min-w-0 [overflow-wrap:anywhere]">
 								{payer.id === identityMemberId ? t('you') : payer.name}
 							</span>

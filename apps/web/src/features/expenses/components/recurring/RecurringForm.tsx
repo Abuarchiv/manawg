@@ -195,7 +195,7 @@ export function RecurringForm({
 							label={t('paidBy')}
 							display={
 								<>
-									{payer && <MemberAvatar name={payer.name} size={28} />}
+									{payer && <MemberAvatar name={payer.name} size={32} />}
 									<span className="min-w-0 break-words">
 										{form.paidByMemberId === identity.memberId ? t('you') : payer?.name}
 									</span>

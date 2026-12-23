@@ -47,7 +47,7 @@ export function SystemMessage({
 		case 'member.left': {
 			const member = asString(data.name, t('someone'));
 			return (
-				<SystemPill picture={<MemberAvatar name={member} size={24} />}>
+				<SystemPill picture={<MemberAvatar name={member} size={20} />}>
 					{t(systemKind === 'member.joined' ? 'joined' : 'left', { name: member })}
 				</SystemPill>
 			);
@@ -64,7 +64,7 @@ export function SystemMessage({
 			if (compact || !title || !amount) {
 				const description = title || t('anExpense');
 				return (
-					<SystemPill href={href} picture={<ThingTile thing={thing} size={26} />}>
+					<SystemPill href={href} picture={<ThingTile thing={thing} size={32} />}>
 						{amount
 							? t.rich('expenseCreated', {
 									actor,
@@ -101,7 +101,7 @@ export function SystemMessage({
 			const thing = choreThing(title);
 			if (compact || !title) {
 				return (
-					<SystemPill picture={<ThingTile thing={thing} size={26} />}>
+					<SystemPill picture={<ThingTile thing={thing} size={32} />}>
 						{title ? t('choreCompleted', { actor, title }) : t('choreCompletedNoTitle', { actor })}
 					</SystemPill>
 				);
@@ -166,7 +166,7 @@ function Poster({
 function ByLine({ actor, children }: { actor: string; children: ReactNode }) {
 	return (
 		<span className="flex max-w-[62%] items-center gap-2 text-sm leading-[1.125rem]">
-			<MemberAvatar name={actor} size={26} />
+			<MemberAvatar name={actor} size={32} />
 			<span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
 		</span>
 	);

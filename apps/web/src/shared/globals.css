@@ -22,41 +22,41 @@
 
 	/* Weights sit between the usual steps: the face is drawn for them. */
 	--font-weight-normal: 420;
-	--font-weight-medium: 500;
+	--font-weight-medium: 560;
 	--font-weight-semibold: 560;
-	--font-weight-bold: 620;
+	--font-weight-bold: 640;
 
-	/* 12 is the smallest text (tab bar), 13 the smallest in content. */
-	--text-xs: 0.8125rem;
-	--text-xs--line-height: 1.0625rem;
+	/* Four sizes carry the content: 14 beside, 16 for text, 20 for sections, 24 for the lead card. */
+	--text-xs: 0.875rem;
+	--text-xs--line-height: 1.125rem;
 	--text-meta: 0.875rem;
 	--text-meta--line-height: 1.125rem;
-	--text-sm: 0.9375rem;
+	--text-sm: 0.875rem;
 	--text-sm--line-height: 1.25rem;
 	--text-body: 1rem;
 	--text-body--line-height: 1.3125rem;
 	--text-body--letter-spacing: -0.014em;
-	--text-base: 1.0625rem;
-	--text-base--line-height: 1.4375rem;
-	--text-base--letter-spacing: -0.016em;
-	--text-lg: 1.125rem;
-	--text-lg--line-height: 1.4375rem;
-	--text-lg--letter-spacing: -0.02em;
+	--text-base: 1rem;
+	--text-base--line-height: 1.3125rem;
+	--text-base--letter-spacing: -0.014em;
+	--text-lg: 1rem;
+	--text-lg--line-height: 1.3125rem;
+	--text-lg--letter-spacing: -0.014em;
 	--text-xl: 1.25rem;
 	--text-xl--line-height: 1.5625rem;
 	--text-xl--letter-spacing: -0.022em;
-	--text-2xl: 1.375rem;
-	--text-2xl--line-height: 1.6875rem;
-	--text-2xl--letter-spacing: -0.032em;
-	--text-3xl: 1.625rem;
-	--text-3xl--line-height: 1.9375rem;
-	--text-3xl--letter-spacing: -0.04em;
-	--text-4xl: 2rem;
-	--text-4xl--line-height: 2.25rem;
-	--text-4xl--letter-spacing: -0.045em;
-	--text-5xl: 2.625rem;
-	--text-5xl--line-height: 2.875rem;
-	--text-5xl--letter-spacing: -0.055em;
+	--text-2xl: 1.5rem;
+	--text-2xl--line-height: 1.75rem;
+	--text-2xl--letter-spacing: -0.03em;
+	--text-3xl: 1.75rem;
+	--text-3xl--line-height: 2rem;
+	--text-3xl--letter-spacing: -0.035em;
+	--text-4xl: 1.75rem;
+	--text-4xl--line-height: 2rem;
+	--text-4xl--letter-spacing: -0.035em;
+	--text-5xl: 2.5rem;
+	--text-5xl--line-height: 2.75rem;
+	--text-5xl--letter-spacing: -0.045em;
 
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
@@ -98,9 +98,9 @@
 	--radius-sm: 0.5rem;
 	--radius-md: 0.75rem;
 	--radius-lg: 0.875rem;
-	--radius-xl: 1rem;
+	--radius-xl: 0.875rem;
 	--radius-2xl: 1.25rem;
-	--radius-3xl: 1.5rem;
+	--radius-3xl: 1.25rem;
 	--radius-4xl: 1.75rem;
 }
 

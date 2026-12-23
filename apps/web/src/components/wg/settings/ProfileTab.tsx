@@ -51,7 +51,7 @@ export function ProfileTab({
 				<Button
 					type="button"
 					variant="secondary"
-					className="ml-auto min-h-11 px-5"
+					className="ml-auto px-5"
 					onClick={() => setHelpOpen(true)}
 				>
 					{t('help')}

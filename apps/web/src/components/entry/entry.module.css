@@ -37,20 +37,3 @@ img.drop {
 		transform: translateY(-1.5%);
 	}
 }
-
-/* The thing on a band of the start page moves in while the band comes into view. */
-@media (prefers-reduced-motion: no-preference) {
-	@supports (animation-timeline: view()) {
-		.arrives {
-			animation: arrives 1ms linear both;
-			animation-timeline: view();
-			animation-range: entry 0% cover 45%;
-		}
-	}
-}
-@keyframes arrives {
-	from {
-		translate: 1.5rem 2.25rem;
-		rotate: 5deg;
-	}
-}

@@ -128,7 +128,7 @@ export const SHELF_FIELD = 'flex min-w-0 snap-start flex-col rounded-2xl bg-seco
  * looks in from the right and the strip is swiped along like a real shelf.
  */
 export function Shelf({
-	columns = 'grid-cols-none auto-cols-[minmax(max(min(9.25rem,90vw),44%),1fr)]',
+	columns = 'grid-cols-none auto-cols-[max(min(9.25rem,90vw),calc((100%-0.5rem)/2))]',
 	children,
 }: {
 	columns?: string;

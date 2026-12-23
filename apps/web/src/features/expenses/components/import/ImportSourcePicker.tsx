@@ -44,11 +44,11 @@ export function ImportSourcePicker({ value, onChange }: Props) {
 				>
 					<span
 						className={cn(
-							'flex size-12 shrink-0 items-center justify-center rounded-[0.875rem]',
+							'flex size-12 shrink-0 items-center justify-center rounded-xl',
 							'bg-secondary',
 						)}
 					>
-						<SourcePicture source={id} size={38} />
+						<SourcePicture source={id} size={32} />
 					</span>
 					<span className="min-w-0 flex-1">
 						<span className="block text-body font-semibold hyphens-auto [overflow-wrap:break-word]">

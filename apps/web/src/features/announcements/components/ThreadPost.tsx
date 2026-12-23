@@ -32,7 +32,7 @@ export function ThreadPostSummary({
 			onClick={onExpand}
 			className="flex w-full min-w-0 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 		>
-			<MemberAvatar name={authorName} size={42} className="self-start @max-[14rem]:hidden" />
+			<MemberAvatar name={authorName} size={48} className="self-start @max-[14rem]:hidden" />
 			<span className="flex min-w-0 flex-1 flex-col">
 				<span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
 					<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">

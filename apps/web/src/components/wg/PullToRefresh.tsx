@@ -104,7 +104,7 @@ export function PullToRefresh() {
 			style={{ height: busy ? THRESHOLD * 0.85 : pull }}
 		>
 			<LogoMark
-				size={38}
+				size={32}
 				tile={false}
 				loading={busy}
 				className={cn(

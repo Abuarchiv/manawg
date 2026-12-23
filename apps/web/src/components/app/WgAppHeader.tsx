@@ -57,7 +57,7 @@ export function WgAppHeader() {
 		<header
 			ref={ref}
 			data-app-chrome
-			className="app-header pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 mx-auto flex w-full max-w-[var(--app-frame-width)] items-center gap-[10px] px-[16px] pt-2 pb-1.5 [&>a]:pointer-events-auto"
+			className="app-header pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 mx-auto flex w-full max-w-[var(--app-frame-width)] items-center gap-[10px] px-[20px] pt-2 pb-1.5 [&>a]:pointer-events-auto"
 		>
 			{detail && (
 				<BackLink href={`${baseHref}${detail.back}`} label={navText(detail.backLabel, message)} />

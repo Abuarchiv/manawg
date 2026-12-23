@@ -146,6 +146,7 @@ export default {
 		undoAria: 'Rückgängig: {title}',
 	},
 	sheet: {
+		title: 'Putzaufgabe',
 		assigned: 'Zuständig',
 		due: 'Fällig',
 		today: 'Heute, {date}',

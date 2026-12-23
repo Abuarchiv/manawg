@@ -97,7 +97,7 @@ export function ShoppingItemForm({
 
 	const person = (id: string | null, info: MemberInfo) => (
 		<>
-			<MemberAvatar name={info.name} size={26} />
+			<MemberAvatar name={info.name} size={32} />
 			<span className="min-w-0 truncate">{id === identity.memberId ? t('you') : info.name}</span>
 		</>
 	);

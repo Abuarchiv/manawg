@@ -12,16 +12,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MoreIcon, PauseIcon, PlayIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
-import { ThingPhoto } from '@/components/ui/thing';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
-import { expensePicture, wordBreaks } from '@/features/expenses/components/ledger/expense-picture';
+import { ExpensePoster } from '@/features/expenses/components/ledger/ExpensePoster';
+import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
-import { POSTER_BOX, posterPhoto } from '@/features/expenses/components/ledger/photo-place';
-import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import { BookingLeaf } from '@/features/expenses/components/recurring/BookingLeaf';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
 import {
@@ -120,36 +118,13 @@ export function RecurringDetailSheet({
 				/>
 				{/* The lines run out softly above the button, so it shows that there is more. */}
 				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pb-4">
-					<div className="@container relative isolate flex min-h-36 shrink-0 flex-col justify-end gap-0.5 overflow-hidden rounded-3xl bg-secondary p-[min(1.25rem,6.25vw)]">
-						<ThingPhoto
-							key={thing}
-							thing={thing}
-							box={POSTER_BOX}
-							className={cn(
-								'thing-shadow absolute -z-10 [rotate:var(--tilt,0deg)] duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 slide-in-from-right-16',
-								// Large text fills the lower half: the photo moves up beside the face.
-								'@max-[12rem]:top-4! @max-[12rem]:right-4! @max-[12rem]:bottom-auto! @max-[12rem]:origin-top-right @max-[12rem]:scale-70 @max-[12rem]:[rotate:0deg]',
-							)}
-							style={posterPhoto(thing)}
-						/>
-						<p
-							className={cn(
-								'max-w-[min(100%,max(54%,9rem))] text-body font-semibold [overflow-wrap:anywhere]',
-								wordBreaks(description),
-							)}
-						>
-							{description}
-						</p>
-						<RollingAmount
-							cents={amountCents}
-							currency={currency}
-							rem={2.5}
-							className="max-w-[62%] max-[350px]:max-w-[54%]"
-						/>
-						<p className="text-meta text-muted-foreground">
-							{paused ? t(`row.status.${status}`) : t('form.every', { months: intervalMonths })}
-						</p>
-					</div>
+					<ExpensePoster
+						thing={thing}
+						title={description}
+						cents={amountCents}
+						currency={currency}
+						fact={paused ? t(`row.status.${status}`) : t('form.every', { months: intervalMonths })}
+					/>
 					{(status === 'pausedMovedOut' || status === 'notBooked') && (
 						<p className="rounded-xl bg-lemon px-4 py-3 text-sm font-medium text-pretty">
 							{t(status === 'notBooked' ? 'row.movedOutBlocked' : 'row.movedOutPaused')}
@@ -157,7 +132,7 @@ export function RecurringDetailSheet({
 					)}
 					<div>
 						<DetailRow label={t('form.paidBy')}>
-							<MemberAvatar name={nameOf(recurringExpense.paidByMemberId)} size={28} />
+							<MemberAvatar name={nameOf(recurringExpense.paidByMemberId)} size={32} />
 							<span className="min-w-0 break-words">
 								{labelOf(recurringExpense.paidByMemberId)}
 							</span>
@@ -200,7 +175,7 @@ export function RecurringDetailSheet({
 									key={split.debtorMemberId}
 									className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-3 py-1"
 								>
-									<MemberAvatar name={nameOf(split.debtorMemberId)} size={40} />
+									<MemberAvatar name={nameOf(split.debtorMemberId)} size={48} />
 									<span className="min-w-[min(100%,6rem)] flex-1 text-body font-semibold [overflow-wrap:anywhere]">
 										{labelOf(split.debtorMemberId)}
 									</span>

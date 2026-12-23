@@ -169,12 +169,12 @@ export function FeedRow({
 	return (
 		<li className="group/row @container">
 			<div className="flex gap-3">
-				<span aria-hidden className="flex w-[44px] shrink-0 flex-col items-center">
+				<span aria-hidden className="flex w-12 shrink-0 flex-col items-center">
 					{byApp || (thing && !things && kind !== 'announcement') ? (
 						<PersonThing
 							things={[thing ?? 'receipt']}
 							name={byApp ? undefined : item.memberName}
-							size={44}
+							size={48}
 							done={deed === 'done'}
 							className={cn('mt-2', item.change === 'deleted' && 'opacity-45')}
 						/>
@@ -201,7 +201,7 @@ export function FeedRow({
 					entry={entry}
 					href={href}
 					timeText={timeText}
-					className="pb-2 [--dot:17px] [--words:calc(44px+0.75rem)]"
+					className="pb-2 [--dot:19px] [--words:calc(3rem+0.75rem)]"
 				/>
 			)}
 		</li>

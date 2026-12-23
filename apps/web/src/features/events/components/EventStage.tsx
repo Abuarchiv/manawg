@@ -1,67 +1,38 @@
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
+import { LEAD_BOX, LEAD_CARD, LeadPhoto } from '@/components/wg/lead-card';
 import { cn } from '@/shared/lib/cn';
 import { flyPhoto } from '@/shared/lib/photo-flight';
-import { eventThing, fitThing } from '@/shared/things';
+import { eventThing } from '@/shared/things';
 
 /**
  * As large as the longest word allows, so that only a very long one is broken; `share` is the part
  * of the container the title may fill.
  */
-export function titleSize(title: string, share: number, maxRem: number): CSSProperties {
+export function titleSize(title: string, share: number): CSSProperties {
 	// "WG-Essen" stays in one piece, a longer compound may break at its hyphen.
 	const words = title.split(/\s+/).flatMap((word) => (word.length > 12 ? word.split('-') : word));
 	const letters = Math.max(...words.map((word) => word.length), 5);
 	const longest = Math.min(letters, 14);
 	return {
 		hyphens: letters > longest ? 'auto' : 'manual',
-		fontSize: `max(1.15rem, min(${maxRem * (title.length > 34 ? 0.66 : title.length > 20 ? 0.82 : 1)}rem, ${Math.round((share * 160) / longest)}cqw))`,
+		fontSize: `max(1.125rem, min(1.5rem, ${Math.round((share * 160) / longest)}cqw))`,
 	};
 }
 
-/** The thing itself, large: its photo, else a calendar leaf with the day. */
-export function EventObject({
-	title,
-	date,
-	box,
-	base,
-	className,
-}: {
-	title: string;
-	date: Date;
-	/** Optical size in a container of `base` pixels; a narrower one shrinks it. */
-	box: number;
-	base: number;
-	className?: string;
-}) {
+/** The thing itself: its photo, else a calendar leaf with the day. */
+export function EventObject({ title, date }: { title: string; date: Date }) {
 	const thing = eventThing(title);
-	const fit = (width: number) => `min(${width}px, ${Math.round((width / base) * 100)}cqw)`;
 	return thing ? (
-		<ThingPhoto
-			key={thing}
-			thing={thing}
-			box={box}
-			className={cn('thing-shadow', className)}
-			style={
-				{
-					width: fit(fitThing(thing, box).width),
-					height: 'auto',
-					'--turn': '-6deg',
-				} as CSSProperties
-			}
-		/>
+		<ThingPhoto key={thing} thing={thing} box={LEAD_BOX} className="thing-shadow" />
 	) : (
-		<CalendarLeaf
-			date={date}
-			width={fit(Math.round(box * 0.72))}
-			className={cn('rotate-6', className)}
-		/>
+		<CalendarLeaf date={date} width="5.25rem" />
 	);
 }
 
 /**
- * Top of an event sheet, words on the left, the thing cropped at the right edge. It changes while the title is typed; opened from a row or poster, that photo flies into its place.
+ * Top of an event sheet, words on the left, the thing on the right. It changes while the title is typed; opened from a row or poster, that photo flies into its place.
  */
 export function EventStage({
 	title,
@@ -85,29 +56,19 @@ export function EventStage({
 		return flyPhoto(from, hero);
 	}, [from]);
 	return (
-		<div
-			ref={ref}
-			tabIndex={-1}
-			className="@container relative isolate mx-5 flex min-h-36 shrink-0 flex-col overflow-hidden rounded-3xl bg-secondary p-5 outline-none"
-		>
+		<div ref={ref} tabIndex={-1} className={cn(LEAD_CARD, 'mx-5 bg-secondary outline-none')}>
 			{title.trim() && (
-				<span
-					ref={pictureRef}
-					aria-hidden
-					className="absolute right-0 bottom-0 -z-10 translate-x-[16%] translate-y-[8%] @max-[14rem]:hidden"
-				>
-					<EventObject
-						title={title}
-						date={date}
-						box={150}
-						base={374}
-						// The photo that flies in is already moving.
+				<LeadPhoto>
+					<span
+						ref={pictureRef}
 						className={cn(
-							'rotate-(--turn)',
-							!(from && thing === openedWith) && 'motion-safe:animate-story-thing',
+							'contents',
+							!(from && thing === openedWith) && 'motion-safe:*:animate-story-thing',
 						)}
-					/>
-				</span>
+					>
+						<EventObject title={title} date={date} />
+					</span>
+				</LeadPhoto>
 			)}
 			{children}
 		</div>

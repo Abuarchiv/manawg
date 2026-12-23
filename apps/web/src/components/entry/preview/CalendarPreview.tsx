@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { ThingPhoto } from '@/components/ui/thing';
+import { LEAD_CARD, LeadPhoto } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -28,28 +28,26 @@ export function CalendarPreview() {
 			<div aria-live="polite" className="@container">
 				<div
 					key={id}
-					className="relative isolate flex min-h-42 flex-col overflow-hidden rounded-3xl bg-secondary p-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300"
+					className={cn(
+						LEAD_CARD,
+						'bg-secondary motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300',
+					)}
 				>
-					<span className="text-body font-medium first-letter:uppercase">
+					<span className="text-meta text-muted-foreground first-letter:uppercase">
 						{format(start, { weekday: 'long' })}
 					</span>
-					<span className="text-4xl font-cut">{time(start)}</span>
-					<span className="mt-2 max-w-[62%] text-[length:min(1.375rem,7cqw)] leading-[1.15] font-semibold tracking-[-0.035em] break-words hyphens-auto @max-[14rem]:max-w-full">
+					<span className="text-2xl font-cut">{time(start)}</span>
+					<span className="max-w-[58%] text-body font-semibold break-words hyphens-auto @max-[14rem]:max-w-full">
 						{t(id)}
 					</span>
-					<span className="max-w-[62%] text-body font-medium @max-[14rem]:max-w-full">
+					<span className="max-w-[58%] text-meta text-muted-foreground @max-[14rem]:max-w-full">
 						{t(`${id}Where`)}
 					</span>
-					<span className="mt-auto flex max-w-[62%] items-center gap-2 pt-3 text-meta font-medium @max-[14rem]:max-w-full">
-						<MemberAvatar name={person} size={26} />
+					<span className="mt-auto flex max-w-[58%] items-center gap-2 pt-3 text-meta font-medium @max-[14rem]:max-w-full">
+						<MemberAvatar name={person} size={32} />
 						{t('by', { name: person })}
 					</span>
-					<span
-						aria-hidden
-						className="absolute -right-10 -bottom-6 -z-10 origin-bottom-right @max-[14rem]:hidden @max-[19rem]:scale-80 motion-safe:animate-story-thing"
-					>
-						<ThingPhoto thing={thing} box={168} className="thing-shadow" />
-					</span>
+					<LeadPhoto thing={thing} className="motion-safe:animate-story-thing" />
 				</div>
 			</div>
 			<ul className="-mx-2 flex flex-col">
@@ -63,13 +61,13 @@ export function CalendarPreview() {
 								aria-pressed={key === id}
 								onClick={() => setOpen(event)}
 								className={cn(
-									'flex w-full min-w-0 items-center gap-3.5 rounded-2xl px-2 py-2 text-left @max-[14rem]:gap-2.5 @max-[9rem]:flex-wrap outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring',
+									'flex w-full min-w-0 items-center gap-3 rounded-2xl px-2 py-2 text-left @max-[14rem]:gap-2.5 @max-[9rem]:flex-wrap outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring',
 									key === id && 'bg-secondary',
 								)}
 							>
 								<span
 									className={cn(
-										'flex size-13 shrink-0 flex-col items-center justify-center rounded-xl leading-none @max-[14rem]:size-11',
+										'flex size-12 shrink-0 flex-col items-center justify-center rounded-xl leading-none @max-[14rem]:size-11',
 										key === id ? 'bg-yellow text-on-yellow' : 'bg-secondary',
 									)}
 								>

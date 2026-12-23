@@ -99,7 +99,7 @@ export function MoneyStage({
 				<span className="flex max-w-full items-center gap-2 text-body font-medium tracking-normal">
 					<span className="flex shrink-0 -space-x-1.5">
 						{names.slice(0, 3).map((name) => (
-							<MemberAvatar key={name} name={name} size={24} className="ring-2 ring-background" />
+							<MemberAvatar key={name} name={name} size={20} className="ring-2 ring-background" />
 						))}
 					</span>
 					<span

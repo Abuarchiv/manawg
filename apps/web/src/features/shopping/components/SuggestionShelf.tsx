@@ -11,11 +11,11 @@ import { GroceryPhoto } from './GroceryPhoto';
 import { seat } from './seats';
 
 const SHELF_TILES = 4;
-/** Three across a phone and the edge of the fourth; on a narrow one, or with large text, the row scrolls sideways. */
+/** Three across a phone like the list above; the fourth is swiped in. */
 const TILES =
-	'-mx-5 -my-1 grid auto-cols-[max(5.25rem,calc((100%-1.25rem)/3.3))] grid-flow-col justify-start gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]';
+	'-mx-5 -my-1 grid auto-cols-[max(min(5.5rem,50%),calc((100%-1rem)/3))] grid-flow-col justify-start gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]';
 const TILE = 'aspect-square rounded-2xl';
-const SHELF = 'flex flex-col gap-2.5';
+const SHELF = 'flex flex-col gap-3';
 /** A tapped tile keeps its check at least this long, then the next suggestion takes its place. */
 const ADDED_MS = 900;
 /** Holds the place of the shelf, so the list below does not move under the finger. */
@@ -108,7 +108,7 @@ export function SuggestionShelf({
 								}}
 								onFocus={(event) => reveal(event.currentTarget)}
 								aria-label={t('addAria', { name })}
-								className="flex w-full min-w-0 scroll-mx-5 flex-col gap-1.5 rounded-3xl text-left text-sm leading-tight font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.95]"
+								className="flex w-full min-w-0 scroll-mx-5 flex-col gap-1.5 rounded-2xl text-left text-sm leading-tight font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.95]"
 							>
 								<span className={cn('relative block w-full bg-secondary', TILE)}>
 									{/* Out of the flow: a tall bottle must not stretch its tile. */}
@@ -116,7 +116,7 @@ export function SuggestionShelf({
 										key={name}
 										className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-300"
 									>
-										<GroceryPhoto name={name} box={74} className="bg-transparent" />
+										<GroceryPhoto name={name} box={80} className="bg-transparent" />
 									</span>
 									<span
 										className={cn(

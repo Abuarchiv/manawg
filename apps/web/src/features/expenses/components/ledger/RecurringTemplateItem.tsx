@@ -12,8 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
-import { ThingPhoto } from '@/components/ui/thing';
-import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { formatEuroCents } from '@/core/utils/money';
 import { parseTimestamp } from '@/core/utils/time';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
@@ -133,18 +132,11 @@ export function RecurringTemplateItem({
 				highlighted && 'rounded-xl bg-lemon shadow-[0_0_0_0.375rem_var(--lemon)]',
 			)}
 		>
-			<span className="relative flex size-15 shrink-0 items-center justify-center">
-				<ThingPhoto
-					thing={expensePicture(item.description, item.category)}
-					box={60}
-					className={cn(paused && 'opacity-55 grayscale')}
-				/>
-				<MemberAvatar
-					name={payer}
-					size={26}
-					className="absolute -right-1 -bottom-0.5 ring-[2.5px] ring-background"
-				/>
-			</span>
+			<PersonThing
+				things={[expensePicture(item.description, item.category)]}
+				name={payer}
+				className={cn(paused && 'opacity-55 grayscale')}
+			/>
 			<span className="flex min-w-[min(100%,8.5rem)] flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
 				<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col gap-0.5">
 					<span className="line-clamp-2 text-body font-semibold hyphens-auto [overflow-wrap:break-word]">

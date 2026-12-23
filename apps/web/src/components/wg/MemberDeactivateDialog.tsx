@@ -184,7 +184,7 @@ export function MemberDeactivateDialog({
 		>
 			<AlertDialogContent size="default">
 				<AlertDialogHeader>
-					<MemberAvatar name={member.name} size={64} className="mb-2" />
+					<MemberAvatar name={member.name} size={56} className="mb-2" />
 					<AlertDialogTitle>{t('title', { mode, name: member.name })}</AlertDialogTitle>
 					<AlertDialogDescription>
 						{t('description', { mode, name: member.name })}
@@ -212,7 +212,7 @@ export function MemberDeactivateDialog({
 										key={`${currency}-${fromId}-${toId}`}
 										className="flex min-h-13 flex-wrap items-center gap-x-3 py-1.5"
 									>
-										<MemberAvatar name={fromId === member.id ? toName : fromName} size={36} />
+										<MemberAvatar name={fromId === member.id ? toName : fromName} size={32} />
 										<span className="min-w-0 flex-1 basis-[7rem] text-sm [overflow-wrap:anywhere]">
 											{tSettings('debt', {
 												side: debtSide({ fromId, toId }, viewerMemberId),

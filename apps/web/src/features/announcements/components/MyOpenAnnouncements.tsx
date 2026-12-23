@@ -50,7 +50,7 @@ export function MyOpenAnnouncements({
 								several ? 'max-w-56' : 'w-full',
 							)}
 						>
-							<MemberAvatar name={authorName(item)} size={28} />
+							<MemberAvatar name={authorName(item)} size={32} />
 							<span className="min-w-0 truncate">{item.content}</span>
 						</button>
 					</li>

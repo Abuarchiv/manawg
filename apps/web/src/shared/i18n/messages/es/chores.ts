@@ -150,6 +150,7 @@ export default {
 		undoAria: 'Deshacer: {title}',
 	},
 	sheet: {
+		title: 'Tarea',
 		assigned: 'Asignada a',
 		due: 'Vence',
 		today: 'Hoy, {date}',

@@ -46,7 +46,7 @@ export function PostAuthor({
 	return (
 		// With large text the controls move below instead of squeezing the name.
 		<div className="flex min-w-0 flex-wrap items-center gap-3">
-			<MemberAvatar name={name} size={42} />
+			<MemberAvatar name={name} size={48} />
 			<div className="flex min-w-0 flex-1 basis-20 flex-col">
 				<span className="text-body font-semibold [overflow-wrap:anywhere]">{name}</span>
 				<PostMeta announcement={announcement} />

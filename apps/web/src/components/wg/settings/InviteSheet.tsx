@@ -94,7 +94,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 								<MemberAvatar
 									key={member.id}
 									name={member.name}
-									size={36}
+									size={32}
 									className="-ml-2 border-2 border-secondary first:ml-0"
 								/>
 							))}
@@ -123,7 +123,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 								<p className="text-body font-semibold text-balance">{render(error)}</p>
 								<Button
 									type="button"
-									className="min-h-11 px-5"
+									className="px-5"
 									onClick={(event) => {
 										// The button gives way to the loading code; the focus stays in the sheet.
 										event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus();
@@ -173,7 +173,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 						<Button
 							type="button"
 							variant="ghost"
-							className="min-h-11 px-5 text-meta text-muted-foreground"
+							className="px-5 text-meta text-muted-foreground"
 							onClick={() => void renew()}
 						>
 							{t('renew')}

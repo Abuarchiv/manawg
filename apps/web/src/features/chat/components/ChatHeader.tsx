@@ -52,7 +52,7 @@ export function ChatHeader() {
 						))}
 					</span>
 					<div className="min-w-0 flex-1">
-						<h1 className="truncate text-[1.1875rem] leading-6 font-bold tracking-[-0.02em]">
+						<h1 className="truncate text-xl leading-6 font-bold tracking-[-0.02em]">
 							{t('title')}
 						</h1>
 						<p className="truncate text-xs text-muted-foreground">

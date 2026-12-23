@@ -22,7 +22,7 @@ export function Answers({ answers, href }: { answers: FeedEntry['answers']; href
 							<MemberAvatar
 								key={person.id}
 								name={person.name}
-								size={24}
+								size={20}
 								className="-ml-2 border-2 border-background first:ml-0"
 							/>
 						))}

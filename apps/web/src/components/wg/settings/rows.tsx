@@ -211,7 +211,7 @@ export function RowIcon({ children }: { children: ReactNode }) {
 	return (
 		<span
 			aria-hidden
-			className="flex size-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-secondary [&_svg]:size-5.5"
+			className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary [&_svg]:size-5.5"
 		>
 			{children}
 		</span>

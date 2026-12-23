@@ -26,7 +26,7 @@ const buttonVariantsRaw = cva(
 				default:
 					'min-h-10 h-auto gap-1.5 px-4 py-1.5 has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5',
 				xs: "min-h-7 h-auto gap-1 px-2.5 py-0.5 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-				sm: "min-h-9 h-auto gap-1.5 px-3.5 py-1 text-meta has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4",
+				sm: "min-h-10 h-auto gap-1.5 px-3.5 py-1 text-meta has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4",
 				lg: 'min-h-13 h-auto gap-2 px-6 py-2 text-base',
 				icon: "size-10 [&_svg:not([class*='size-'])]:size-5",
 				'icon-xs': "size-7 [&_svg:not([class*='size-'])]:size-4",

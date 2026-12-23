@@ -52,7 +52,7 @@ export function JustDone({
 					)}
 				>
 					<span className="relative flex shrink-0">
-						<ThingTile thing={choreThing(before.title)} size={46} className="bg-white/55" />
+						<ThingTile thing={choreThing(before.title)} size={48} className="bg-white/55" />
 						<span
 							aria-hidden
 							className="absolute -right-1.5 -bottom-1.5 flex size-5.5 items-center justify-center rounded-full bg-on-yellow text-yellow ring-2 ring-yellow"
@@ -72,7 +72,7 @@ export function JustDone({
 						</span>
 						{after && (
 							<span className="flex min-w-0 items-center gap-1.5 text-meta">
-								{next && !after.unsent && <MemberAvatar name={next} size={22} />}
+								{next && !after.unsent && <MemberAvatar name={next} size={20} />}
 								<span className="min-w-0 [overflow-wrap:break-word]">
 									{after.unsent
 										? t('unsent')

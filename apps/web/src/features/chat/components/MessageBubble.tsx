@@ -355,7 +355,7 @@ export const MessageBubble = memo(function MessageBubble({
 							<MemberAvatar
 								key={name}
 								name={name}
-								size={18}
+								size={20}
 								className="ring-2 ring-background not-first:-ms-1"
 							/>
 						))}

@@ -26,7 +26,7 @@ export function StoryQuote({ id, story, toViewer, isOwn }: StoryQuoteProps) {
 					: 'border-s-2 ps-2.5 [--inward:0.625rem]',
 			)}
 		>
-			{thing && <ThingTile thing={thing} size={52} />}
+			{thing && <ThingTile thing={thing} size={56} />}
 			{/* With large text the words move below the photo instead of breaking beside it. */}
 			<div className="min-w-24 flex-1 basis-0">
 				<p className="text-xs leading-[1.125rem] text-muted-foreground">

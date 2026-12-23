@@ -170,7 +170,7 @@ export function FeedAnswers({ story, replies }: { story: Story; replies: Replies
 								}
 								className="flex min-w-0 flex-1 items-start gap-2.5 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring"
 							>
-								<MemberAvatar name={answer.memberName} size={26} className="mt-0.5" />
+								<MemberAvatar name={answer.memberName} size={32} className="mt-0.5" />
 								<span className="flex min-w-0 flex-1 flex-col leading-snug">
 									<span className="line-clamp-3 text-meta break-words">
 										<b className="font-bold">

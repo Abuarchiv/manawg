@@ -51,7 +51,7 @@ function Latest({ things }: { things: readonly Thing[] }) {
 	return (
 		<span aria-hidden className={cn(LATEST_PLACE, 'flex gap-1')}>
 			{things.slice(0, MAX_LATEST).map((thing) => (
-				<ThingTile key={thing} thing={thing} size={36} />
+				<ThingTile key={thing} thing={thing} size={32} />
 			))}
 		</span>
 	);
@@ -92,10 +92,7 @@ function Between({
 					</p>
 					<Link
 						href={moneyHref}
-						className={cn(
-							buttonVariants({ variant: youOwe ? 'default' : 'secondary' }),
-							'min-h-11 px-5',
-						)}
+						className={cn(buttonVariants({ variant: youOwe ? 'default' : 'secondary' }), 'px-5')}
 					>
 						{t(youOwe ? 'members.settle' : 'members.toMoney')}
 					</Link>
@@ -196,7 +193,7 @@ export function MemberSheet({
 							}
 						/>
 						<div className="flex shrink-0 flex-col items-center gap-2 px-5 pb-2 text-center">
-							<MemberAvatar name={person.name} size={72} />
+							<MemberAvatar name={person.name} size={84} />
 							<div>
 								<p
 									aria-hidden
@@ -265,7 +262,7 @@ export function MemberSheet({
 				>
 					<AlertDialogContent>
 						<AlertDialogHeader>
-							<MemberAvatar name={person.name} size={64} className="mb-2" />
+							<MemberAvatar name={person.name} size={56} className="mb-2" />
 							<AlertDialogTitle>{t('promoteDialog.title')}</AlertDialogTitle>
 							<AlertDialogDescription>
 								{t('promoteDialog.body', { name: person.name })}

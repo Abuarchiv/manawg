@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
-import { ThingPhoto } from '@/components/ui/thing';
+import { ThingTile } from '@/components/ui/thing';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { OfflineQueueSection } from '@/components/wg/settings/OfflineQueueSection';
 import { Group, RowLink, TopicPhoto } from '@/components/wg/settings/rows';
 import { exportErrorMessage } from '@/components/wg/settings/settings-errors';
+import { CARD_PICTURE, CARD_ROW, CARD_WIDTH } from '@/components/wg/ThingCard';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import { getLocalAccount, type SessionMember } from '@/core/auth/local-account';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
@@ -19,6 +21,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
 import type de from '@/shared/i18n/messages/de';
+import { cn } from '@/shared/lib/cn';
 import { legalUrl } from '@/shared/lib/landing-url';
 import { memberContextHeader } from '@/shared/lib/member-header';
 import type { Thing } from '@/shared/things';
@@ -142,18 +145,12 @@ export function DataTab({
 			<OfflineQueueSection shareCode={wg.shareCode} memberId={identity.memberId} />
 
 			<Group title={t('exportTitle')}>
-				<div className="@container relative flex min-h-42 flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-secondary p-5">
-					<ThingPhoto
-						thing="box"
-						box={184}
-						className="motion-safe:animate-story-thing thing-shadow absolute -right-10 -bottom-9 @max-[12rem]:hidden"
-						style={{ '--turn': '-6deg' } as React.CSSProperties}
-					/>
-					<p className="relative max-w-[13.5rem] text-body font-medium">{t('exportHint')}</p>
+				<div className={cn(LEAD_CARD, 'items-start justify-between gap-4 bg-secondary')}>
+					<LeadPhoto thing="box" />
+					<p className={cn(LEAD_WORDS, 'text-body font-medium')}>{t('exportHint')}</p>
 					<div className="relative grid justify-items-start gap-2">
 						<Button
 							type="button"
-							className="min-h-11"
 							onClick={() => void downloadExport('json')}
 							disabled={exportPending !== null}
 							aria-label={exportPending === 'json' ? t('jsonPendingAria') : t('jsonAria')}
@@ -178,12 +175,12 @@ export function DataTab({
 					exportSummaryError ? t('summaryError', { error: m(exportSummaryError) }) : t('csvHint')
 				}
 			>
-				<ul className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+				<ul className={CARD_ROW}>
 					{exportSummary.map(({ key, count }) => {
 						const label = t(`sections.${key}`);
 						const pending = exportPending === key;
 						return (
-							<li key={key} className="w-26 shrink-0 snap-start">
+							<li key={key} className={CARD_WIDTH}>
 								<button
 									type="button"
 									disabled={exportPending !== null && !pending}
@@ -192,8 +189,13 @@ export function DataTab({
 									onClick={() => void downloadExport(key)}
 									className="flex w-full flex-col gap-1.5 rounded-3xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
 								>
-									<span className="relative flex size-26 items-center justify-center overflow-hidden rounded-3xl bg-secondary">
-										<TopicPhoto thing={SECTION_THINGS[key]} box={94} />
+									<span
+										className={cn(
+											CARD_PICTURE,
+											'relative flex items-center justify-center overflow-hidden bg-secondary',
+										)}
+									>
+										<TopicPhoto thing={SECTION_THINGS[key]} box={80} />
 										{(pending || exported === key) && (
 											<span className="motion-safe:animate-story-check absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-yellow text-on-yellow">
 												{pending ? (
@@ -222,11 +224,7 @@ export function DataTab({
 			<Group title={t('importTitle')}>
 				<RowLink
 					href={`/wg/${encodedShareCode}/import`}
-					lead={
-						<span className="flex size-13 shrink-0 items-center justify-center">
-							<ThingPhoto thing="receipt" box={56} />
-						</span>
-					}
+					lead={<ThingTile thing="receipt" size={48} />}
 					label={t('importExpenses')}
 					detail={t('importHint')}
 				/>

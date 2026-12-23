@@ -263,7 +263,7 @@ export function CommentRow({
 						{!own && (
 							<MemberAvatar
 								name={comment.authorName || '?'}
-								size={36}
+								size={32}
 								className={cn('@max-[14rem]:hidden', continues && 'invisible h-0!')}
 							/>
 						)}
@@ -279,7 +279,7 @@ export function CommentRow({
 							}}
 							className={cn(
 								// No text selection or callout: holding the bubble opens its menu.
-								'min-w-0 rounded-[1.25rem] px-4 py-2.5 text-body whitespace-pre-wrap select-none [-webkit-touch-callout:none] [overflow-wrap:anywhere]',
+								'min-w-0 rounded-2xl px-4 py-2.5 text-body whitespace-pre-wrap select-none [-webkit-touch-callout:none] [overflow-wrap:anywhere]',
 								own ? 'rounded-br-sm bg-yellow text-on-yellow' : cn('rounded-bl-sm', PERSON_BUBBLE),
 								sending && 'opacity-60',
 							)}

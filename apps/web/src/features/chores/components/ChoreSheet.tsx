@@ -3,27 +3,21 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerClose,
-	DrawerContent,
-	DrawerFooter,
-	DrawerTitle,
-} from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerFooter, DrawerTitle } from '@/components/ui/drawer';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { CloseIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
-import { ThingPhoto } from '@/components/ui/thing';
+import { MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { DetailRow } from '@/components/wg/DetailRow';
+import { LEAD_CARD, LEAD_TITLE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SheetBar } from '@/components/wg/SheetBar';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { choreEffort } from '@/features/chores/chore-edit';
 import { getChoreStatus } from '@/features/chores/chore-status';
-import { hyphenated } from '@/features/chores/components/ChoreFace';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
@@ -66,16 +60,26 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	photo: HTMLElement | null;
 }
 
-function Hero({ title, photo }: { title: string; photo: HTMLElement | null }) {
-	const thing = choreThing(title);
+/** The chore on its card, as in the plan. */
+function Hero({ chore, photo }: { chore: PlanChore; photo: HTMLElement | null }) {
 	const fly = useCallback(
 		(node: HTMLDivElement | null) => flyPhoto(photo, node?.querySelector('img') ?? null),
 		[photo],
 	);
 	return (
-		<div ref={fly} className="relative flex h-[min(168px,30dvh)] shrink-0 items-end justify-center">
-			<span aria-hidden className="absolute inset-x-5 top-3 bottom-0 rounded-3xl bg-secondary" />
-			<ThingPhoto thing={thing} box={136} className="thing-shadow relative bottom-4" />
+		<div ref={fly} className={cn(LEAD_CARD, 'mx-5 justify-center gap-1 bg-secondary')}>
+			<LeadPhoto thing={choreThing(chore.title)} />
+			<DrawerTitle className={cn(LEAD_TITLE, LEAD_WORDS, 'text-left')}>{chore.title}</DrawerTitle>
+			{chore.notes && (
+				<p
+					className={cn(
+						LEAD_WORDS,
+						'text-meta whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]',
+					)}
+				>
+					{chore.notes}
+				</p>
+			)}
 		</div>
 	);
 }
@@ -124,29 +128,49 @@ function SheetBody({
 	const effort = EFFORT_KEYS[choreEffort(chore) as keyof typeof EFFORT_KEYS] ?? 'light';
 	return (
 		<>
+			<SheetBar
+				named={false}
+				title={t('title')}
+				action={
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							render={
+								<Button
+									variant="secondary"
+									size="icon"
+									aria-label={t('actionsAria', { title: chore.title })}
+								/>
+							}
+						>
+							<MoreIcon aria-hidden />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
+							<DropdownMenuItem disabled={busy} onClick={() => actions.onEdit(chore)}>
+								<PencilIcon aria-hidden />
+								{t('edit')}
+							</DropdownMenuItem>
+							{isAdmin && (
+								<DropdownMenuItem
+									variant="destructive"
+									disabled={busy}
+									onClick={() => actions.onRemove(chore)}
+								>
+									<TrashIcon aria-hidden />
+									{t('remove')}
+								</DropdownMenuItem>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				}
+			/>
 			{/* The lines run out softly above the buttons, so it shows that there is more. */}
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pb-3">
-				<Hero title={chore.title} photo={photo} />
-				<div className="flex flex-col gap-2 px-5 pt-3 text-center">
-					<DrawerTitle
-						className={cn(
-							'text-2xl font-cut text-balance [overflow-wrap:anywhere]',
-							hyphenated(chore.title),
-						)}
-					>
-						{chore.title}
-					</DrawerTitle>
-					{chore.notes && (
-						<p className="text-body whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]">
-							{chore.notes}
-						</p>
-					)}
-				</div>
+				<Hero chore={chore} photo={photo} />
 				<div className="flex flex-col px-5 py-3">
 					<DetailRow label={t('assigned')}>
 						{chore.assignedMemberId ? (
 							<>
-								<MemberAvatar name={assignee} size={30} />
+								<MemberAvatar name={assignee} size={32} />
 								{isMine
 									? tRow('you')
 									: chore.assigneeAbsent
@@ -167,7 +191,7 @@ function SheetBody({
 					<DetailRow label={t('after')}>
 						{nextAssignee ? (
 							<>
-								<MemberAvatar name={nextAssignee.name} size={30} />
+								<MemberAvatar name={nextAssignee.name} size={32} />
 								{nextAssignee.isSelf ? tRow('you') : nextAssignee.name}
 							</>
 						) : (
@@ -176,7 +200,7 @@ function SheetBody({
 					</DetailRow>
 					{chore.lastCompletedAt && chore.lastCompletedByName && (
 						<DetailRow label={t('last')}>
-							<MemberAvatar name={chore.lastCompletedByName} size={30} />
+							<MemberAvatar name={chore.lastCompletedByName} size={32} />
 							{t('lastValue', {
 								name: chore.lastCompletedByName,
 								date: shortDay(chore.lastCompletedAt, locale),
@@ -184,51 +208,6 @@ function SheetBody({
 						</DetailRow>
 					)}
 				</div>
-			</div>
-			{/* Over the hero, outside the scroll area: closing stays in reach however long the notes are. */}
-			<div className="absolute inset-x-4 top-4 flex justify-between">
-				<DrawerClose
-					render={
-						<Button
-							variant="outline"
-							size="icon"
-							className="border-transparent dark:bg-background"
-							aria-label={t('close')}
-						/>
-					}
-				>
-					<CloseIcon aria-hidden />
-				</DrawerClose>
-				<DropdownMenu>
-					<DropdownMenuTrigger
-						render={
-							<Button
-								variant="outline"
-								size="icon"
-								className="border-transparent dark:bg-background"
-								aria-label={t('actionsAria', { title: chore.title })}
-							/>
-						}
-					>
-						<MoreIcon aria-hidden />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
-						<DropdownMenuItem disabled={busy} onClick={() => actions.onEdit(chore)}>
-							<PencilIcon aria-hidden />
-							{t('edit')}
-						</DropdownMenuItem>
-						{isAdmin && (
-							<DropdownMenuItem
-								variant="destructive"
-								disabled={busy}
-								onClick={() => actions.onRemove(chore)}
-							>
-								<TrashIcon aria-hidden />
-								{t('remove')}
-							</DropdownMenuItem>
-						)}
-					</DropdownMenuContent>
-				</DropdownMenu>
 			</div>
 			<DrawerFooter className="@container gap-3 px-[min(1.25rem,5vw)] pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 				<div className="flex flex-wrap gap-3">

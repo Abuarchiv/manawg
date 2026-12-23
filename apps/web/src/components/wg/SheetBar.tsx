@@ -12,14 +12,18 @@ export function SheetBar({
 	title,
 	action,
 	back,
+	named = true,
 }: {
 	title: ReactNode;
 	action?: ReactNode;
+	/** False when the sheet is named by something below the bar. */
+	named?: boolean;
 	back?: { label: string; onClick: () => void; disabled?: boolean };
 }) {
 	const t = useTranslations('shell.ui');
+	const Title = named ? DrawerTitle : 'p';
 	return (
-		<div className="@container shrink-0 px-4 pt-2 pb-3">
+		<div className="@container shrink-0 px-5 pt-2 pb-3">
 			<div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2">
 				{back ? (
 					<Button
@@ -36,9 +40,9 @@ export function SheetBar({
 						<CloseIcon aria-hidden />
 					</DrawerClose>
 				)}
-				<DrawerTitle className="text-center text-[1.4375rem] leading-[1.1] text-balance hyphens-auto [overflow-wrap:anywhere] @max-[16rem]:order-last @max-[16rem]:col-span-full">
+				<Title className="text-center text-xl leading-[1.1] font-cut text-balance hyphens-auto [overflow-wrap:anywhere] @max-[16rem]:order-last @max-[16rem]:col-span-full">
 					{title}
-				</DrawerTitle>
+				</Title>
 				<div className="col-start-3 row-start-1">{action}</div>
 			</div>
 		</div>

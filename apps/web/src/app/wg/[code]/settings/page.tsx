@@ -39,9 +39,9 @@ const tabFallback = () => (
 		</div>
 		<Skeleton className="mt-6 h-6 w-32" />
 		<div className="grid grid-cols-3 gap-2.5">
-			<Skeleton className="h-[90px] rounded-[17px]" />
-			<Skeleton className="h-[90px] rounded-[17px]" />
-			<Skeleton className="h-[90px] rounded-[17px]" />
+			<Skeleton className="h-[90px] rounded-2xl" />
+			<Skeleton className="h-[90px] rounded-2xl" />
+			<Skeleton className="h-[90px] rounded-2xl" />
 		</div>
 	</div>
 );
@@ -227,7 +227,7 @@ export default function SettingsPage() {
 								key={tab.id}
 								value={tab.id}
 								id={`tab-${tab.id}`}
-								className="min-h-11 flex-none px-[clamp(0.375rem,10.5vw-1.7rem,0.875rem)] text-[length:min(var(--text-meta),7vw)] whitespace-nowrap text-muted-foreground not-forced-colors:data-active:bg-secondary! not-forced-colors:data-active:text-foreground! data-active:shadow-none! after:hidden"
+								className="min-h-10 flex-none px-[clamp(0.375rem,10.5vw-1.7rem,0.875rem)] text-[length:min(var(--text-meta),7vw)] whitespace-nowrap text-muted-foreground not-forced-colors:data-active:bg-secondary! not-forced-colors:data-active:text-foreground! data-active:shadow-none! after:hidden"
 							>
 								{m({ key: tab.label })}
 							</TabsTrigger>
@@ -236,7 +236,7 @@ export default function SettingsPage() {
 
 					<TabsContent
 						value={activeTab}
-						className="mt-1 flex min-w-0 flex-col gap-9 outline-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
+						className="mt-1 flex min-w-0 flex-col gap-8 outline-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
 						key={activeTab}
 					>
 						{activeTab === 'profile' && (

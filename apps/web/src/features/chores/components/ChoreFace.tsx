@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { ThingPhoto } from '@/components/ui/thing';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { PersonThing } from '@/components/wg/PersonThing';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { cn } from '@/shared/lib/cn';
@@ -71,7 +71,7 @@ function FaceText({
 				style={
 					large
 						? ({
-								'--size': chore.title.length > 20 ? '1.375rem' : '1.75rem',
+								'--size': '1.5rem',
 								'--fit': titleFit(chore.title, 53),
 							} as CSSProperties)
 						: undefined
@@ -132,11 +132,11 @@ export function PosterFace({
 	action,
 	children,
 }: Omit<FaceProps, 'person'> & { action: ReactNode }) {
-	const thing = choreThing(chore.title);
 	return (
 		<div
 			className={cn(
-				'@container relative w-full min-w-0 overflow-hidden rounded-3xl transition-colors duration-200',
+				LEAD_CARD,
+				'w-full p-0 transition-colors duration-200',
 				pushed ? 'bg-yellow text-on-yellow' : 'bg-secondary',
 			)}
 		>
@@ -145,35 +145,23 @@ export function PosterFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-38 w-full rounded-3xl p-[min(1.25rem,7cqw)] pb-18 text-left',
+					'flex min-h-38 w-full rounded-2xl p-[min(1.25rem,6cqw)] pb-19 text-left',
 					PRESS,
 				)}
 			>
-				{/* Ends where the photo begins: words on a white machine would be unreadable at night. */}
-				<span className="relative z-1 flex w-[55cqw] min-w-0 flex-col gap-0.5 @max-[14rem]:w-full">
+				<span className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
 					<FaceText chore={chore} large>
 						{children}
 					</FaceText>
 				</span>
-				{/* Safe centring: a wide thing runs off the right edge instead of under the title. */}
-				<span
-					aria-hidden
-					className="absolute inset-y-0 right-0 flex w-[44%] items-center justify-center-safe motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-300 @max-[14rem]:hidden"
-				>
-					<ThingPhoto
-						thing={thing}
-						box={140}
-						className={cn(
-							'thing-shadow',
-							PUSH,
-							pushed && 'motion-safe:scale-110 motion-safe:-rotate-6',
-						)}
-					/>
-				</span>
+				<LeadPhoto
+					thing={choreThing(chore.title)}
+					className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
+				/>
 			</button>
 			<span
 				data-slot="item-actions"
-				className="absolute inset-x-[min(1.25rem,7cqw)] bottom-4 z-1 flex w-fit @max-[10rem]:**:[svg]:hidden"
+				className="absolute inset-x-[min(1.25rem,6cqw)] bottom-5 z-1 flex w-fit @max-[10rem]:**:[svg]:hidden"
 			>
 				{action}
 			</span>

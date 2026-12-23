@@ -24,7 +24,7 @@ export function ChatPreview() {
 					const { backgroundColor, color } = memberTint(name);
 					return (
 						<li key={text} className="flex items-end gap-2">
-							<MemberAvatar name={name} size={36} />
+							<MemberAvatar name={name} size={32} />
 							<p
 								style={{ '--tint': backgroundColor, '--shade': color } as CSSProperties}
 								className="flex max-w-[80%] flex-col rounded-3xl rounded-bl-md bg-[color-mix(in_oklab,var(--tint)_55%,#fff)] px-4 py-2.5 dark:bg-[color-mix(in_oklab,var(--tint)_28%,#1b1b19)]"

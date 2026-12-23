@@ -313,9 +313,8 @@ export const thingRatio = (thing: Thing) => SIZES[thing][0] / SIZES[thing][1];
 /** Width and height that make a flat pan and a tall bottle look equally big in a square of `box` pixels. */
 export function fitThing(thing: Thing, box: number): { width: number; height: number } {
 	const [width, height, covered] = SIZES[thing];
-	const scale = Math.min(
-		Math.sqrt((0.46 * box * box) / (width * height * Math.max(covered, 0.45))),
-		(box * 1.04) / Math.max(width, height),
-	);
+	const equalArea = Math.sqrt((0.46 * box * box) / (width * height * Math.max(covered, 0.45)));
+	const equalLength = (box * 0.96) / Math.max(width, height);
+	const scale = Math.min(Math.sqrt(equalArea * equalLength), equalLength);
 	return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }

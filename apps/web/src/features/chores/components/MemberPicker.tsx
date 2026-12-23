@@ -70,7 +70,7 @@ export function MemberPicker({
 							{member.id ? (
 								<MemberAvatar
 									name={member.name}
-									size={52}
+									size={56}
 									className={away.includes(member.id) ? 'opacity-45' : ''}
 								/>
 							) : (

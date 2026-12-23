@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DrawerDescription, DrawerFooter } from '@/components/ui/drawer';
+import { LEAD_WORDS } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useDayText } from '@/core/hooks/use-day-text';
@@ -18,6 +19,7 @@ import { recurrenceLabel } from '@/features/events/components/recurrence-label';
 import { useEventTimes } from '@/features/events/components/use-day-text';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
 	return (
@@ -65,12 +67,17 @@ export function EventDetails({
 			<div className={SHEET_SCROLL}>
 				<EventStage title={shown.title} date={start} from={picture}>
 					<h3
-						className="leading-[1.1] font-cut [overflow-wrap:anywhere]"
-						style={titleSize(shown.title, 0.62, 1.75)}
+						className={cn(LEAD_WORDS, 'leading-[1.15] font-cut [overflow-wrap:anywhere]')}
+						style={titleSize(shown.title, 0.56)}
 					>
 						{shown.title}
 					</h3>
-					<p className="mt-auto flex max-w-[62%] @max-[14rem]:max-w-full flex-col pt-3 text-body leading-snug font-medium *:first-letter:uppercase">
+					<p
+						className={cn(
+							LEAD_WORDS,
+							'mt-auto flex flex-col pt-3 text-meta *:first-letter:uppercase',
+						)}
+					>
 						<span>{dayText(start)}</span>
 						{shown.allDay ? (
 							<span>{until ?? from}</span>
@@ -96,7 +103,7 @@ export function EventDetails({
 					{shown.description && <Fact label={t('form.note')}>{shown.description}</Fact>}
 					{creator && (
 						<p className="flex min-h-13 min-w-0 items-center gap-2.5 pt-3 text-body text-muted-foreground">
-							<MemberAvatar name={creator.name} size={28} className="-ml-1" />
+							<MemberAvatar name={creator.name} size={32} className="-ml-1" />
 							<span className="min-w-0 break-words @max-[14rem]:hyphens-auto">
 								{t('edit.createdBy', { name: creator.name })}
 							</span>

@@ -66,11 +66,11 @@ export function ImportHistory() {
 							{kind && (
 								<span
 									className={cn(
-										'flex size-12 shrink-0 items-center justify-center rounded-[0.875rem]',
+										'flex size-12 shrink-0 items-center justify-center rounded-xl',
 										'bg-secondary',
 									)}
 								>
-									<SourcePicture source={kind} size={36} />
+									<SourcePicture source={kind} size={32} />
 								</span>
 							)}
 							<span className="flex min-w-[min(100%,6.5rem)] flex-1 flex-col">

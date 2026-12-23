@@ -74,7 +74,7 @@ export function SplitFaces({
 						<span className="relative">
 							<MemberAvatar
 								name={member.name}
-								size={52}
+								size={56}
 								className={cn(
 									'transition-[opacity,filter,scale] duration-250 ease-[cubic-bezier(0.3,1.6,0.5,1)]',
 									!taking && 'scale-80 opacity-45 grayscale',

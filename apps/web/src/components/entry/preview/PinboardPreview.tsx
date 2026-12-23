@@ -24,7 +24,7 @@ function Post({
 	return (
 		<li className="@container -mx-5 px-5 py-4">
 			<div className="flex gap-3">
-				<MemberAvatar name={name} size={44} className="@max-[14rem]:hidden" />
+				<MemberAvatar name={name} size={48} className="@max-[14rem]:hidden" />
 				<div className="flex min-w-0 flex-1 flex-col gap-2">
 					<p className="text-body">
 						<b className="font-bold">{name}</b>{' '}
@@ -63,7 +63,7 @@ export function PinboardPreview() {
 				}
 			>
 				<p className="flex items-center gap-2 text-body">
-					<MemberAvatar name={HELPER} size={26} />
+					<MemberAvatar name={HELPER} size={32} />
 					<span className="min-w-0">
 						<b className="font-bold">{HELPER}</b> {t('answer')}
 					</span>

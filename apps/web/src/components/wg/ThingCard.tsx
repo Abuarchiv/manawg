@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { cn } from '@/shared/lib/cn';
 
-/** Cards side by side, three across a phone and the edge of the next one. */
+/** Cards side by side, three across a phone like the tiles of the shopping list. */
 export const CARD_ROW =
 	'-mx-5 flex snap-x snap-proximity scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none]';
-export const CARD_WIDTH = 'w-28 shrink-0 snap-start';
-export const CARD_PICTURE = 'h-26 w-full rounded-2xl';
+export const CARD_WIDTH = 'w-[max(5.5rem,calc((100%-1rem)/3))] shrink-0 snap-start';
+export const CARD_PICTURE = 'aspect-square w-full rounded-2xl';
 
 /** A thing to open: its photo on a light ground, below it in words what it is. */
 export function ThingCard({
@@ -36,12 +36,12 @@ export function ThingCard({
 					className={cn(CARD_PICTURE, 'relative flex items-center justify-center bg-secondary')}
 				>
 					{picture}
-					{person && <MemberAvatar name={person} size={24} className="absolute right-2 bottom-2" />}
+					{person && <MemberAvatar name={person} size={20} className="absolute right-2 bottom-2" />}
 				</span>
-				<span className="mt-1.5 line-clamp-2 px-0.5 text-sm leading-tight font-semibold break-words hyphens-auto">
+				<span className="mt-1.5 line-clamp-2 text-sm leading-tight font-semibold break-words hyphens-auto">
 					{title}
 				</span>
-				<span className="mt-0.5 line-clamp-2 px-0.5 text-xs text-muted-foreground empty:hidden">
+				<span className="mt-0.5 line-clamp-2 text-xs text-muted-foreground empty:hidden">
 					{children}
 				</span>
 			</Link>

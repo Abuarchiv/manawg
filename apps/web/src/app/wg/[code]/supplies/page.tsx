@@ -62,7 +62,7 @@ export default function SuppliesPage() {
 								: t('count', { count: items.length })}
 				</p>
 			</header>
-			<StageSheet className="gap-5">
+			<StageSheet>
 				<SubNav />
 				{loadError && (
 					<LoadErrorBanner

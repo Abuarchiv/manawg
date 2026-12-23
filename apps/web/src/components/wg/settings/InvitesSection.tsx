@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { InviteIcon, LinkOffIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
-import { ThingPhoto } from '@/components/ui/thing';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { inviteDate } from '@/components/wg/settings/InviteSheet';
@@ -24,6 +24,7 @@ import { INVITE_VALID_DAYS } from '@/core/utils/invite-token';
 import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 
 const FIRST_ROWS = 3;
 
@@ -89,20 +90,15 @@ export function InvitesSection({
 			aria-labelledby="invites-title"
 			className="flex flex-col gap-2 outline-none"
 		>
-			<div className="@container relative flex min-h-38 flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl bg-secondary p-5">
-				<ThingPhoto
-					thing="keys"
-					box={136}
-					className="motion-safe:animate-story-thing thing-shadow absolute top-2 right-0 max-w-[50cqw] object-top @max-[12rem]:hidden"
-					style={{ '--turn': '14deg' } as React.CSSProperties}
-				/>
-				<div className="relative grid gap-1 @min-[12rem]:max-w-[62%]">
+			<div className={cn(LEAD_CARD, 'items-start justify-between gap-4 bg-secondary')}>
+				<LeadPhoto thing="keys" />
+				<div className={cn(LEAD_WORDS, 'grid gap-1')}>
 					<SectionHead id="invites-title">{t('title')}</SectionHead>
-					<p className="text-meta text-balance text-muted-foreground">
+					<p className="text-meta text-pretty text-muted-foreground">
 						{t('hint', { days: INVITE_VALID_DAYS })}
 					</p>
 				</div>
-				<Button type="button" className="relative min-h-11" onClick={link.start}>
+				<Button type="button" onClick={link.start}>
 					<InviteIcon aria-hidden />
 					{t('create')}
 				</Button>
@@ -163,7 +159,7 @@ export function InvitesSection({
 				<Button
 					type="button"
 					variant="secondary"
-					className="min-h-11 self-start px-5"
+					className="self-start px-5"
 					onClick={() => {
 						setShowAll(true);
 						list.current?.focus({ preventScroll: true });

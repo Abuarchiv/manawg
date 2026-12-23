@@ -43,7 +43,7 @@ export function ListedBy({
 		>
 			{/* Pixels like the avatar, so the check does not grow over the face with large text. */}
 			<span className="flex shrink-0 items-center">
-				{member && <MemberAvatar name={member.name} size={24} />}
+				{member && <MemberAvatar name={member.name} size={20} />}
 				<span
 					className={`flex size-[20px] items-center justify-center rounded-full bg-yellow text-on-yellow motion-safe:animate-in motion-safe:zoom-in-50 ${member ? '-ml-[4px] ring-2 ring-background' : ''}`}
 				>

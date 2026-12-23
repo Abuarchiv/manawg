@@ -43,7 +43,7 @@ export function RoutineRow({
 				aria-hidden
 				className="mt-1 flex size-[52px] shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow"
 			>
-				<EventPicture title={first.title} size={42} />
+				<EventPicture title={first.title} size={48} />
 			</span>
 			<div className="@container flex min-w-0 flex-1 flex-col gap-0.5">
 				<p className="text-body font-semibold break-words @max-[10rem]:hyphens-auto">

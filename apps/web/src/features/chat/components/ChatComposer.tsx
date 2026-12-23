@@ -361,7 +361,7 @@ export function ChatComposer({
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={submit}
 						aria-label={t('sendAria')}
-						className="h-11 shrink-0 rounded-full px-4.5 text-[0.9375rem] font-semibold motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:[animation-duration:150ms]"
+						className="h-11 shrink-0 rounded-full px-4.5 text-sm font-semibold motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:[animation-duration:150ms]"
 					>
 						{t('send')}
 					</Button>

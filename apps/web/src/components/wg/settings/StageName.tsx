@@ -21,8 +21,7 @@ function largeName(text: string, field: boolean): string {
 		? text.length
 		: Math.max(...text.split(/[\s-]+/).map((word) => word.length));
 	const width = field ? '100cqw - 80px' : '100cqw - var(--face-room)';
-	const max = !field && text.length > 22 ? '1.875rem' : '2.25rem';
-	return `clamp(min(1.375rem, 10cqw), (${width}) / ${(letters + 1.5) * 0.6}, ${max})`;
+	return `clamp(min(1.375rem, 10cqw), (${width}) / ${(letters + 1.5) * 0.6}, 1.75rem)`;
 }
 
 /** A name on the stage. A tap turns it into a text field at the same place and in the same letters. */
@@ -174,7 +173,7 @@ export function StageName({
 				aria-invalid={error !== null}
 				aria-describedby={error || hint ? `${id}-note` : undefined}
 				className={cn(
-					'-mx-3 -mt-1 min-h-13 w-[calc(100%+1.5rem)] rounded-[1.25rem] bg-secondary px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive',
+					'-mx-3 -mt-1 min-h-13 w-[calc(100%+1.5rem)] rounded-2xl bg-secondary px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive',
 					letters,
 					// The keys lie on this end.
 					large && 'pr-[92px]',
@@ -193,17 +192,11 @@ export function StageName({
 				)
 			)}
 			<div className="flex flex-wrap gap-2">
-				<Button type="submit" className="min-h-11 px-5" aria-busy={pending}>
+				<Button type="submit" className="px-5" aria-busy={pending}>
 					{pending && <Spinner aria-hidden />}
 					{t('save')}
 				</Button>
-				<Button
-					type="button"
-					variant="ghost"
-					className="min-h-11 px-5"
-					disabled={pending}
-					onClick={close}
-				>
+				<Button type="button" variant="ghost" className="px-5" disabled={pending} onClick={close}>
 					{t('cancel')}
 				</Button>
 			</div>

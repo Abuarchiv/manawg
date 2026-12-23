@@ -227,7 +227,7 @@ export function ChoreCalendar({
 						>
 							<div className="mb-1 grid grid-cols-[2.25rem_1fr_2.25rem] items-center">
 								{/* The month most days of the week belong to. */}
-								<p className="col-start-2 text-center text-[0.9375rem] font-semibold">
+								<p className="col-start-2 text-center text-body font-semibold">
 									{week[3] &&
 										capitalised(
 											formatDay(`${week[3].key}T12:00:00Z`, locale, {

@@ -17,24 +17,6 @@ function shape(thing: Thing, box: number) {
 	return { width, height, kind, size: { width: units(width), height: units(height) } } as const;
 }
 
-export const POSTER_BOX = 164;
-
-/** On a poster: the photo stands on the lower edge, beside the words. `--tilt` is its final angle. */
-export function posterPhoto(thing: Thing): CSSProperties {
-	const { width, height, kind, size } = shape(thing, POSTER_BOX);
-	if (kind === 'stick') {
-		const lean = { '--tilt': '-24deg', right: units(POSTER_BOX * 0.26), top: '-0.5rem' };
-		return { ...size, ...lean } as CSSProperties;
-	}
-	if (kind === 'tall') {
-		const upright = { '--tilt': '9deg', right: '1rem', bottom: units(height * -0.16) };
-		return { ...size, ...upright } as CSSProperties;
-	}
-	// Wider than the room beside the words, so it lies above them.
-	if (kind === 'flat') return { ...size, right: units(width * -0.2), top: '1.25rem' };
-	return { ...size, right: units(width * -0.22), bottom: units(height * -0.07) };
-}
-
 /** In the head of the form: below the digits, which end at `top`, and cropped by the white sheet. */
 export function headPhoto(thing: Thing, box: number, top: string): CSSProperties {
 	const { width, height, kind, size } = shape(thing, box);

@@ -169,14 +169,14 @@ export function InstallPrompt() {
 				<section
 					aria-live="polite"
 					aria-label={t('label')}
-					className="@container flex items-center gap-1 rounded-[1.75rem] bg-card p-[8px] shadow-[0_8px_30px_rgb(0_0_0/0.16)] dark:ring-1 dark:ring-foreground/10"
+					className="@container flex items-center gap-1 rounded-2xl bg-card p-[8px] shadow-[0_8px_30px_rgb(0_0_0/0.16)] dark:ring-1 dark:ring-foreground/10"
 				>
 					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-2">
 						{/* With enlarged text the button moves below; icon and words stay together. */}
 						<div className="flex min-w-0 flex-[1_1_7rem] items-center gap-2.5">
 							{/* The icon exactly as it will sit on the home screen. */}
 							{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
-							<img src="/icon-192.png" alt="" className="size-[44px] shrink-0 rounded-[13px]" />
+							<img src="/icon-192.png" alt="" className="size-[44px] shrink-0 rounded-xl" />
 							<div className="min-w-0 flex-1 leading-tight">
 								<p className="text-sm font-semibold text-balance @min-[21.5rem]:whitespace-nowrap">
 									{t('title')}

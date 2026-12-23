@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import type { CSSProperties, RefObject } from 'react';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { ThingPhoto } from '@/components/ui/thing';
 import { DayRow } from '@/components/wg/DayRow';
+import { LEAD_CARD, LeadPhoto } from '@/components/wg/lead-card';
 import { SelectRow } from '@/components/wg/SelectRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
@@ -74,24 +74,21 @@ export function ChoreFields({
 	const effort = EFFORTS.find(({ value }) => value === values.effort) ?? EFFORTS[0];
 	return (
 		<>
-			<div className="@container relative flex min-h-[132px] shrink-0 items-center overflow-hidden rounded-3xl bg-secondary focus-within:ring-2 focus-within:ring-foreground/20">
-				{/* As on the poster of the plan. */}
-				<span
-					aria-hidden
-					className="absolute inset-y-0 -right-2 flex w-[42%] items-center justify-center-safe @max-[14rem]:hidden"
-				>
-					<ThingPhoto
-						key={thing}
-						thing={thing}
-						box={120}
-						className="thing-shadow motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:slide-in-from-bottom-4 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.5,0.5,1)]"
-					/>
-				</span>
+			<div
+				className={cn(
+					LEAD_CARD,
+					'justify-center bg-secondary py-3 focus-within:ring-2 focus-within:ring-foreground/20',
+				)}
+			>
+				<LeadPhoto
+					thing={thing}
+					className="motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-300"
+				/>
 				{/* The invisible words behind the field give it its height, so a long title is never cut. */}
 				<label
 					htmlFor={titleId}
 					className={cn(
-						'relative grid w-[62%] cursor-text content-center self-stretch py-3 pl-4 text-[length:min(var(--size),var(--fit))] leading-[1.1] font-cut @max-[14rem]:w-full @max-[14rem]:pr-4 @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.15))] *:col-start-1 *:row-start-1 *:py-[0.1em]',
+						'relative grid w-[58%] flex-1 cursor-text content-center text-[length:min(var(--size),var(--fit))] leading-[1.1] font-cut @max-[14rem]:w-full @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.15))] *:col-start-1 *:row-start-1 *:py-[0.1em]',
 						hyphenated(values.title),
 					)}
 					style={titleSize(values.title || t('taskPlaceholder'))}

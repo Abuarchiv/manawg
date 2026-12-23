@@ -7,7 +7,7 @@ export const ROW_FOCUS =
 
 /** Ground under the value of a row that can be changed; a value that can only be read has none. */
 export const FIELD_VALUE =
-	'flex min-h-9 min-w-0 items-center gap-2 rounded-[1.125rem] bg-secondary px-[min(0.875rem,3.5vw)] [overflow-wrap:anywhere] hyphens-auto dark:bg-accent';
+	'flex min-h-9 min-w-0 items-center gap-2 rounded-xl bg-secondary px-[min(0.875rem,3.5vw)] [overflow-wrap:anywhere] hyphens-auto dark:bg-accent';
 
 /** One fact in a sheet: label on the left, value or control on the right. */
 export function DetailRow({

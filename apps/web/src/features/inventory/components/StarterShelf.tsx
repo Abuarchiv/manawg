@@ -23,7 +23,7 @@ import { haptic } from '@/shared/lib/haptics';
 import { SHELF_FIELD, Shelf, ShelfPhotos } from './Shelf';
 import { hop } from './shelf-motion';
 
-const BOX = 84;
+const BOX = 80;
 
 /** What most flats keep at home, board by board. */
 const BOARDS = [
@@ -104,7 +104,7 @@ export function StarterShelf({
 			</div>
 			<div className="flex flex-col gap-2">
 				{BOARDS.map((board) => (
-					<Shelf key={board[0].key} columns="auto-cols-[minmax(max(6rem,30%),1fr)]">
+					<Shelf key={board[0].key} columns="auto-cols-[max(5.5rem,calc((100%-1rem)/3))]">
 						{board.map((starter) => {
 							const name = t(`starters.${starter.key}`);
 							const done = known.has(normalizeForMatch(name));

@@ -35,7 +35,7 @@ export function EntryPicture({ entry, size }: { entry: CalendarEntry; size: numb
 	return (
 		<span
 			aria-hidden
-			className="flex shrink-0 items-center justify-center rounded-[0.875rem] bg-secondary"
+			className="flex shrink-0 items-center justify-center rounded-xl bg-secondary"
 			style={{ width: size, height: size }}
 		>
 			{entry.kind === 'event' && <EventPicture title={entry.occurrence.title} size={size * 0.8} />}

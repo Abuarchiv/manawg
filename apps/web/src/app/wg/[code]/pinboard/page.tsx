@@ -174,10 +174,10 @@ export default function PinboardPage(): React.ReactElement {
 					type="button"
 					disabled={composer.submitting}
 					onClick={() => openComposer()}
-					className="flex min-w-0 items-center gap-2.5 rounded-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
+					className="flex min-w-0 items-center gap-3 rounded-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 				>
-					<MemberAvatar name={identity.name} size={42} />
-					<span className="flex min-h-11 min-w-0 flex-1 items-center rounded-[1.375rem] bg-secondary px-4 text-body text-muted-foreground">
+					<MemberAvatar name={identity.name} size={48} />
+					<span className="flex min-h-11 min-w-0 flex-1 items-center rounded-full bg-secondary px-4 text-body text-muted-foreground">
 						<span className="min-w-0 truncate">
 							{composer.content.trim()
 								? t('draft', { text: composer.content.trim() })

@@ -50,7 +50,7 @@ function ActiveFilter({
 			}}
 			className={cn(CHIP, 'gap-1.5 bg-secondary pr-2.5', face ? 'pl-1' : 'pl-3.5')}
 		>
-			{face && <MemberAvatar name={name} size={36} />}
+			{face && <MemberAvatar name={name} size={32} />}
 			<span className="min-w-0 text-left hyphens-auto [overflow-wrap:anywhere]">{name}</span>
 			<CloseIcon aria-hidden className="size-4 shrink-0" />
 		</button>
@@ -95,7 +95,7 @@ export function ActivityFilters({
 	return (
 		<div>
 			<div className="flex flex-wrap gap-2.5">
-				<InputGroup className="h-12 w-auto min-w-[min(100%,9rem)] flex-1 rounded-full border-0 bg-secondary">
+				<InputGroup className="h-11 w-auto min-w-[min(100%,9rem)] flex-1 rounded-full border-0 bg-secondary">
 					<InputGroupAddon align="inline-start">
 						<SearchIcon className="size-5" aria-hidden />
 					</InputGroupAddon>
@@ -111,7 +111,7 @@ export function ActivityFilters({
 				<Drawer open={open} onOpenChange={setOpen}>
 					<DrawerTrigger
 						render={
-							<Button id={FILTER_BUTTON_ID} variant="secondary" className="min-h-12 px-4.5" />
+							<Button id={FILTER_BUTTON_ID} variant="secondary" className="min-h-11 px-4.5" />
 						}
 					>
 						<FilterIcon aria-hidden />
@@ -134,7 +134,7 @@ export function ActivityFilters({
 											>
 												<MemberAvatar
 													name={person.name}
-													size={58}
+													size={56}
 													className="outline-3 outline-transparent outline-offset-2 transition-[outline-color] duration-200 group-aria-pressed:outline-foreground"
 												/>
 												<span className="w-full truncate px-1 text-center text-sm font-semibold">

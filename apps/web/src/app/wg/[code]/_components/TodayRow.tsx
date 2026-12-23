@@ -27,7 +27,7 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 	if (item.people) {
 		const several = item.people.length > 1;
 		return (
-			<span className="relative flex size-[44px] shrink-0">
+			<span className="relative flex size-12 shrink-0">
 				{item.people.slice(0, 2).map((name, index) => (
 					<MemberAvatar
 						key={name}
@@ -53,7 +53,7 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 		absence: 'suitcase',
 		announcement: postThing(title) ?? 'mailbox',
 	};
-	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={44} />;
+	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={48} />;
 }
 
 export function TodayRow({

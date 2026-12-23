@@ -101,7 +101,7 @@ export function MovedOutSection() {
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<MemberAvatar name={toConfirm?.name ?? ''} size={64} className="mb-2" />
+						<MemberAvatar name={toConfirm?.name ?? ''} size={56} className="mb-2" />
 						<AlertDialogTitle>
 							{t('reactivateDialog.title', { name: toConfirm?.name ?? '' })}
 						</AlertDialogTitle>

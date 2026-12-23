@@ -61,7 +61,7 @@ export function SettlementShares({
 									thing={
 										expense ? expensePicture(expense.description, expense.category) : 'receipt'
 									}
-									size={40}
+									size={48}
 								/>
 								<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
 									<span className="text-sm font-semibold [overflow-wrap:break-word]">

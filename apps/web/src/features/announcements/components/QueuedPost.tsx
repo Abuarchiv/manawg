@@ -53,7 +53,7 @@ export function QueuedPost({ post, name }: { post: QueuedAnnouncement; name: str
 	return (
 		<li id={`announcement-${post.id}`} className="min-w-0 scroll-mt-24 opacity-60">
 			<div className="flex min-w-0 gap-3 px-5 py-3">
-				<MemberAvatar name={name} size={40} />
+				<MemberAvatar name={name} size={48} />
 				<div className="@container flex min-w-0 flex-1 flex-col gap-1">
 					<p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
 						<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">{name}</span>

@@ -13,7 +13,7 @@ export default function Loading() {
 			className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col"
 		>
 			<StageSheet className="gap-5">
-				<Skeleton aria-hidden className="h-44 w-full rounded-[1.75rem]" />
+				<Skeleton aria-hidden className="h-44 w-full rounded-2xl" />
 				<ListSkeleton />
 			</StageSheet>
 		</output>

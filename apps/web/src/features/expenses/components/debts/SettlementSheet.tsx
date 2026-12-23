@@ -125,11 +125,11 @@ export function SettlementSheet({
 								className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
 							>
 								<span className="flex items-center gap-2">
-									<MemberAvatar name={debt.fromName} size={40} />
+									<MemberAvatar name={debt.fromName} size={48} />
 									{t('payer', people)}
 								</span>
 								<span className="flex items-center gap-2">
-									<MemberAvatar name={debt.toName} size={40} />
+									<MemberAvatar name={debt.toName} size={48} />
 									{t('payee', people)}
 								</span>
 							</span>

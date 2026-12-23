@@ -53,7 +53,7 @@ export function AnnouncementFields({
 	return (
 		<>
 			<div className="flex min-w-0 gap-2.5">
-				<MemberAvatar name={authorName} size={42} className="@max-[14rem]:hidden" />
+				<MemberAvatar name={authorName} size={48} className="@max-[14rem]:hidden" />
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
 						<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
@@ -79,7 +79,7 @@ export function AnnouncementFields({
 								'min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent p-0 read-only:opacity-60 focus-visible:ring-0',
 								// Important: the global minimum size for form fields is not in a layer.
 								content.length > 160
-									? 'text-[1.0625rem]! leading-[1.5rem]'
+									? 'text-base! leading-[1.5rem]'
 									: 'text-xl! leading-[1.75rem] font-semibold',
 							)}
 						/>

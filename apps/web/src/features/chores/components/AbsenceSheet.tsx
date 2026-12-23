@@ -305,7 +305,7 @@ export function AwayRow({ absences }: { absences: Absences }) {
 				onClick={() => absences.setOpen(true)}
 				className="flex min-h-15 w-full min-w-0 flex-wrap items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 			>
-				<MemberAvatar name={first.memberName} size={46} />
+				<MemberAvatar name={first.memberName} size={48} />
 				<span className="flex min-w-[min(8rem,100%)] flex-1 flex-col gap-1">
 					<span className="text-body font-semibold [overflow-wrap:anywhere]">
 						{first.memberName}
@@ -317,7 +317,7 @@ export function AwayRow({ absences }: { absences: Absences }) {
 				</span>
 				<span className="flex shrink-0 -space-x-2.5">
 					{others.slice(0, 3).map((name) => (
-						<MemberAvatar key={name} name={name} size={36} className="ring-2 ring-background" />
+						<MemberAvatar key={name} name={name} size={32} className="ring-2 ring-background" />
 					))}
 				</span>
 			</button>

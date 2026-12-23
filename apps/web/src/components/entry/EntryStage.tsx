@@ -106,7 +106,7 @@ export function EntryStage({
 }) {
 	const brand = (
 		<>
-			<LogoMark size={26} tile={false} aria-hidden />
+			<LogoMark size={32} tile={false} aria-hidden />
 			<span className="text-xl font-cut">ManaWG</span>
 		</>
 	);

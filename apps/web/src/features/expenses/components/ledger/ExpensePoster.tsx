@@ -1,69 +1,41 @@
 import type { Ref } from 'react';
-import { ThingPhoto } from '@/components/ui/thing';
-import type { Expense } from '@/features/expenses/expense-types';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { cn } from '@/shared/lib/cn';
-import { expensePicture, wordBreaks } from './expense-picture';
-import { hideBrokenPhoto, POSTER_BOX, posterPhoto } from './photo-place';
+import type { Thing } from '@/shared/things';
+import { wordBreaks } from './expense-picture';
+import { hideBrokenPhoto } from './photo-place';
 import { RollingAmount } from './RollingAmount';
 
-const WORDS = 'max-w-[min(100%,max(54%,9rem))]';
-
-/** An expense as a picture: the largest ones in the ledger, and the top of its sheet. */
+/** What was paid, how much and one fact: the top of the sheet of an expense or a fixed cost. */
 export function ExpensePoster({
-	expense,
-	lines,
-	photoClassName,
-	titleClassName,
+	thing,
+	title,
+	cents,
+	currency,
+	fact,
 	ref,
 }: {
-	expense: Expense;
-	/** Short facts under the amount. */
-	lines: string[];
-	photoClassName?: string;
-	titleClassName?: string;
-	ref?: Ref<HTMLSpanElement>;
+	thing: Thing;
+	title: string;
+	cents: number;
+	currency: string | undefined;
+	fact: string;
+	ref?: Ref<HTMLDivElement>;
 }) {
-	const picture = expensePicture(expense.description, expense.category);
 	return (
-		<span
+		<div
 			ref={ref}
 			onErrorCapture={hideBrokenPhoto}
-			className="@container relative isolate flex min-h-36 w-full shrink-0 flex-col justify-end overflow-hidden rounded-3xl bg-secondary p-5 text-left"
+			className={cn(LEAD_CARD, 'justify-between gap-3 bg-secondary')}
 		>
-			<ThingPhoto
-				key={picture}
-				thing={picture}
-				box={POSTER_BOX}
-				className={cn(
-					// Upright until a flight from the row has landed, then it leans over.
-					'thing-shadow absolute -z-10 [rotate:var(--tilt,0deg)] [transition:rotate_450ms_cubic-bezier(0.3,1.5,0.5,1)_360ms] starting:[rotate:0deg]',
-					// Large text fills the lower half: the photo moves up beside the face.
-					'@max-[12rem]:top-4! @max-[12rem]:right-4! @max-[12rem]:bottom-auto! @max-[12rem]:origin-top-right @max-[12rem]:scale-70 @max-[12rem]:[rotate:0deg]',
-					photoClassName,
-				)}
-				style={posterPhoto(picture)}
-			/>
-			<span
-				className={cn(
-					'text-body font-semibold [overflow-wrap:anywhere] @max-[12rem]:hyphens-auto',
-					WORDS,
-					wordBreaks(expense.description),
-					titleClassName,
-				)}
-			>
-				{expense.description}
-			</span>
-			<RollingAmount
-				cents={expense.amountCents}
-				currency={expense.currency}
-				rem={2.5}
-				className="max-w-[62%] max-[350px]:max-w-[54%] @max-[12rem]:max-w-full!"
-			/>
-			{lines.map((line) => (
-				<span key={line} className={cn(WORDS, 'text-meta text-muted-foreground')}>
-					{line}
-				</span>
-			))}
-		</span>
+			<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
+				<p className={cn('text-body font-semibold [overflow-wrap:anywhere]', wordBreaks(title))}>
+					{title}
+				</p>
+				<p className="text-meta text-muted-foreground">{fact}</p>
+			</div>
+			<LeadPhoto thing={thing} />
+			<RollingAmount cents={cents} currency={currency} rem={1.75} className={LEAD_WORDS} />
+		</div>
 	);
 }

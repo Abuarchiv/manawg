@@ -145,6 +145,7 @@ export default {
 		undoAria: 'Undo: {title}',
 	},
 	sheet: {
+		title: 'Chore',
 		assigned: 'Assigned to',
 		due: 'Due',
 		today: 'Today, {date}',

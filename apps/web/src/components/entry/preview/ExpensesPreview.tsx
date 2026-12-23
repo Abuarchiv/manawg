@@ -5,7 +5,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 
-export const PIZZA_CENTS = 2840;
+const PIZZA_CENTS = 2840;
 const PEOPLE = ['Mika', 'Lea', 'Emma', 'Ben'] as const;
 
 /** One receipt, split among whoever is tapped; every cent finds its person. */
@@ -49,7 +49,7 @@ export function ExpensesPreview() {
 									on ? 'bg-yellow text-on-yellow' : 'bg-secondary text-muted-foreground',
 								)}
 							>
-								<MemberAvatar name={name} size={36} />
+								<MemberAvatar name={name} size={32} />
 								{name}
 							</button>
 						);

@@ -27,7 +27,7 @@ export function PersonThing({
 		<span
 			aria-hidden
 			className={cn(
-				'relative flex shrink-0 items-center justify-center rounded-[0.875rem] bg-secondary dark:bg-accent',
+				'relative flex shrink-0 items-center justify-center rounded-xl bg-secondary dark:bg-accent',
 				className,
 			)}
 			style={{ width: size, height: size }}

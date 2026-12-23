@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ImportIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
+import { CARD_PICTURE } from '@/components/wg/ThingCard';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import { cn } from '@/shared/lib/cn';
 import { CATEGORY_THINGS } from './expense-picture';
@@ -33,29 +34,22 @@ export function EmptyLedger({
 			onErrorCapture={hideBrokenPhoto}
 		>
 			{draft}
-			<h2 id={HEADING_ID} className="">
-				{t('emptyPick')}
-			</h2>
+			<h2 id={HEADING_ID}>{t('emptyPick')}</h2>
 			<ul
 				aria-labelledby={HEADING_ID}
-				className="mb-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.5rem),1fr))] gap-2"
+				className="mb-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.5rem),1fr))] gap-x-2 gap-y-3"
 			>
 				{EXPENSE_CATEGORIES.map((category) => (
 					<li key={category} className="flex">
 						<button
 							type="button"
 							onClick={() => onAdd(category)}
-							className={cn(
-								'relative isolate flex min-h-[104px] min-w-0 rounded-2xl flex-1 items-start overflow-hidden p-3 text-left text-xs font-semibold hyphens-auto outline-none [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:auto_5] [overflow-wrap:anywhere] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-70',
-								'bg-secondary',
-							)}
+							className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl text-left text-sm leading-tight font-semibold hyphens-auto outline-none [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:auto_5] [overflow-wrap:anywhere] focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.96]"
 						>
+							<span className={cn(CARD_PICTURE, 'flex items-center justify-center bg-secondary')}>
+								<ThingPhoto thing={CATEGORY_THINGS[category]} box={80} />
+							</span>
 							{tCategories(category)}
-							<ThingPhoto
-								thing={CATEGORY_THINGS[category]}
-								box={72}
-								className="thing-shadow absolute -right-3 -bottom-4 -z-10"
-							/>
 						</button>
 					</li>
 				))}

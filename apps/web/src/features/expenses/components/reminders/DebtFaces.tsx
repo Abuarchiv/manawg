@@ -21,18 +21,18 @@ export function DebtFaces({
 }) {
 	return (
 		<span aria-hidden className="relative flex shrink-0 self-start">
-			<MemberAvatar name={face} size={size} className="ring-3 ring-white" />
+			<MemberAvatar name={face} size={size} />
 			{badge && (
 				<MemberAvatar
 					name={badge}
-					size={Math.round(size * 0.46)}
-					className="absolute -right-2 -bottom-1 ring-3 ring-white"
+					size={20}
+					className="absolute -right-2 -bottom-1 ring-2 ring-background"
 				/>
 			)}
 			<CheckIcon
 				strokeWidth={3.2}
 				className={cn(
-					'absolute -top-1.5 -right-2 size-8 rounded-full bg-yellow p-1.5 text-on-yellow ring-3 ring-white transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] dark:ring-background',
+					'absolute -top-1.5 -right-2 size-5 rounded-full bg-yellow p-1 text-on-yellow ring-2 ring-background transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)]',
 					!reminded && 'scale-0 opacity-0',
 				)}
 			/>

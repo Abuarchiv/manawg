@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CheckIcon, type Icon } from '@/components/ui/icons';
-import { ThingPhoto } from '@/components/ui/thing';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 
@@ -27,26 +27,24 @@ export function StartCard({
 	return (
 		<div
 			className={cn(
-				'@container relative flex min-h-42 min-w-0 flex-col overflow-hidden rounded-3xl p-[min(1.25rem,6cqw)] transition-colors duration-300',
+				LEAD_CARD,
+				'transition-colors duration-300',
 				done
 					? 'bg-yellow text-on-yellow [--primary-foreground:#fff] [--primary:#17181a]'
 					: 'bg-secondary',
 			)}
 		>
-			{/* Doubled text needs the whole width for its words. */}
-			<span
-				aria-hidden
-				className="absolute inset-y-0 right-0 flex w-[40%] items-center justify-center @max-[14rem]:hidden"
-			>
-				<ThingPhoto thing={thing} box={148} className="stage-photo" />
+			<LeadPhoto thing={thing} className="stage-photo">
 				{done && (
-					<span className="motion-safe:animate-story-check absolute right-4 bottom-3 flex size-10 items-center justify-center rounded-full bg-[#17181a] text-white">
-						<Mark className="size-5.5" strokeWidth={3} aria-hidden />
+					<span className="motion-safe:animate-story-check absolute right-5 bottom-5 flex size-8 items-center justify-center rounded-full bg-[#17181a] text-white">
+						<Mark className="size-4.5" strokeWidth={3} aria-hidden />
 					</span>
 				)}
 				{overlay}
-			</span>
-			<div className="relative flex w-[60%] min-w-0 flex-1 flex-col items-start justify-between gap-4 @max-[14rem]:w-full">
+			</LeadPhoto>
+			<div
+				className={cn(LEAD_WORDS, 'flex min-w-0 flex-1 flex-col items-start justify-between gap-4')}
+			>
 				{children}
 			</div>
 		</div>

@@ -44,7 +44,7 @@ export function StatementSpending({
 						>
 							<ThingTile
 								thing={CATEGORY_THINGS[category]}
-								size={46}
+								size={48}
 								className="@max-[12rem]:hidden"
 							/>
 							<span className="flex min-w-0 flex-1 flex-col gap-1">
