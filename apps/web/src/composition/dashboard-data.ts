@@ -12,7 +12,7 @@ import {
 	summarizeDashboardSpend,
 } from './dashboard-spend';
 
-interface ChoreDue {
+export interface ChoreDue {
 	id: string;
 	title: string;
 	assignedMemberId: string | null;

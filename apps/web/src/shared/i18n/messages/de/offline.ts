@@ -27,12 +27,7 @@ export default {
 		synced: '{count, plural, one {# Aktion synchronisiert.} other {# Aktionen synchronisiert.}}',
 		remaining: '{count, plural, one {# Aktion wartet weiter.} other {# Aktionen warten weiter.}}',
 		syncedAndRemaining: '{synced} {remaining}',
-		syncedOffline:
-			'{count, plural, one {# Offline-Aktion synchronisiert.} other {# Offline-Aktionen synchronisiert.}}',
-		queued:
-			'{count, plural, one {# Offline-Aktion wartet auf Synchronisierung.} other {# Offline-Aktionen warten auf Synchronisierung.}}',
-		reviewNeeded:
-			'{count, plural, one {# Aktion braucht deine Prüfung.} other {# Aktionen brauchen deine Prüfung.}}',
+		syncedOffline: '{count, plural, one {# Änderung gesendet.} other {# Änderungen gesendet.}}',
 		replayUnsupported:
 			'Dieser Browser kann die Warteschlange hier nicht senden. Öffne die App über https in einer aktuellen Browser-Version, damit die Aktionen übertragen werden.',
 		nothingLeft: 'Keine wartenden Aktionen mehr.',
@@ -140,7 +135,7 @@ export default {
 			'{count, plural, =0 {Keine wartenden Aktionen} one {# Aktion wartet} other {# Aktionen warten}}',
 		queueLabel: 'Wartende Offline-Aktionen',
 		hidden:
-			'+{count, plural, one {# weitere Aktion} other {# weitere Aktionen}} in der Warteschlange. {link} öffnet die vollständige Liste.',
+			'+{count, plural, one {# weitere Aktion} other {# weitere Aktionen}} in der Warteschlange.',
 		hiddenLink: 'Alle Aktionen prüfen',
 		age: {
 			unclear: 'Zeitpunkt unklar',
@@ -149,13 +144,6 @@ export default {
 			minutes: 'vor {count} Min.',
 			hours: 'vor {count} Std.',
 			days: 'vor {count, plural, one {# Tag} other {# Tagen}}',
-		},
-		label: {
-			checking: 'Prüft…',
-			browserOffline: 'Offline-Modus',
-			serverUnreachable: 'Server nicht erreichbar',
-			unauthenticated: 'Anmeldung nötig',
-			ready: 'Wieder online',
 		},
 		title: {
 			checking: 'Verbindung wird geprüft…',
@@ -167,45 +155,28 @@ export default {
 		description: {
 			checking: 'Einen Moment, wir prüfen deine Verbindung und dein Konto.',
 			browserOffline:
-				'Deine lokal gespeicherten Aktionen bleiben sichtbar. Sobald du wieder online bist, kannst du sie synchronisieren.',
+				'Deine Einträge sind auf diesem Gerät gespeichert. Sobald du wieder online bist, kannst du sie synchronisieren.',
+			browserOfflineEmpty: 'Sobald du wieder online bist, geht es hier weiter.',
 			serverUnreachable:
-				'Der Server antwortet gerade nicht. Deine lokal gespeicherten Aktionen bleiben erhalten; versuche es später erneut.',
-			unauthenticated: 'Offline-Aktionen und gemerkte WGs hängen an deinem Konto.',
-			readyWithFlat:
-				'Deine Verbindung steht. Synchronisiere wartende Aktionen oder geh zurück in deine WG.',
-			readyWithoutFlat:
-				'Deine Verbindung steht. Wartende Aktionen kannst du jetzt synchronisieren.',
+				'Der Server antwortet gerade nicht. Was du eingetragen hast, bleibt auf diesem Gerät gespeichert.',
 		},
 		recheckLabel: 'Offline-Status erneut prüfen',
-		recheck: 'Prüfen',
+		recheck: 'Erneut prüfen',
 		backTo: 'Zurück zu {name}',
 		signIn: 'Anmelden',
 		syncingLabel: 'Offline-Aktionen werden synchronisiert',
 		syncNowLabel: 'Offline-Aktionen jetzt synchronisieren',
 		syncNow: 'Jetzt synchronisieren',
-		syncTitle: 'Synchronisation',
 		otherAccount: 'Aktionen eines anderen Kontos auf diesem Gerät werden hier nicht angezeigt.',
 		signInFirst: 'Melde dich an, bevor du Offline-Aktionen synchronisierst.',
 		noMatchingFlat: 'Für diese Aktionen fehlt die passende Konto-WG. Sie bleiben gespeichert.',
-		stays: '{modules} bleibt lokal gespeichert.',
-		reloadOnline: 'Lade die Seite neu, sobald du online bist.',
 		flats: {
-			titleNone: 'Deine WGs',
-			titleSome: 'Zurück in deine WG',
+			title: 'Deine WGs',
 			openLater:
 				'{count, plural, one {Deine WG öffnet sich erst, sobald du wieder online bist.} other {Deine WGs öffnen sich erst, sobald du wieder online bist.}}',
-			looking: 'Gemerkte WGs werden gesucht…',
 			codeMissing:
-				'Auf diesem Gerät bist du angemeldet, aber deine WG ist hier nicht gespeichert. Öffne die Anmeldeseite und wähle sie aus deinen WGs aus.',
-			codeMissingOffline:
-				'Auf diesem Gerät bist du in einer WG angemeldet, aber sie ist hier nicht gespeichert. Sobald du wieder online bist, lade die Seite neu, dann kannst du deine WG wieder öffnen.',
-			noneRemembered:
-				'Noch keine WG auf diesem Gerät gemerkt. Öffne die Anmeldeseite und tritt mit einem Einladungslink bei.',
-			noneRememberedOffline:
-				'Noch keine WG auf diesem Gerät gemerkt. Sobald du wieder online bist, kannst du mit einem Einladungslink erneut beitreten.',
-			listLabel: 'Bekannte WGs',
-			open: '{name} öffnen',
-			checkActions: 'Aktionen prüfen',
+				'Deine WG ist auf diesem Gerät nicht gespeichert. Nach der Anmeldung öffnest du sie aus deiner Liste.',
+			noneRemembered: 'Auf diesem Gerät ist noch keine WG gespeichert.',
 			signIn: 'Zur Anmeldung',
 		},
 	},

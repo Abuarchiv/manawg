@@ -9,6 +9,8 @@ import type { Thing } from '@/shared/things';
 import { MarkedTimes } from './MarkedTimes';
 import { storyThings } from './story-things';
 
+// The post is asked for its width below 14rem, everything inside a picture, which is 0.5rem wider
+// between its edges, below 14.5rem: both mean enlarged text.
 const ground =
 	'@container relative isolate flex w-full overflow-hidden before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(ellipse_at_70%_20%,rgb(255_255_255/0.35),transparent_65%)] dark:before:opacity-20';
 
@@ -22,13 +24,13 @@ export function NotePicture({ story }: { story: Story }) {
 			className={cn(
 				ground,
 				'bg-post-note px-4 pt-8 pb-6',
-				long ? 'flex-col' : 'min-h-45 items-center',
+				long ? 'flex-col' : 'min-h-45 items-center @max-[14rem]:flex-col @max-[14rem]:pr-4',
 			)}
 		>
 			<span
 				className={cn(
-					'story-note relative z-1 block -rotate-3 px-5 pt-6 pb-5 text-[1.125rem] font-bold break-words text-[#17181a] shadow-float dark:brightness-90',
-					thing && !long ? 'w-[64%]' : 'w-full',
+					'story-note relative z-1 block -rotate-3 px-5 pt-6 pb-5 text-[min(1.125rem,9cqw)] font-bold break-words @max-[14.5rem]:hyphens-auto @max-[14.5rem]:[--tape:5rem] text-[#17181a] shadow-float dark:brightness-90',
+					thing && !long ? 'w-[64%] @max-[14.5rem]:w-full' : 'w-full',
 				)}
 			>
 				<MarkedTimes>{text}</MarkedTimes>
@@ -37,7 +39,9 @@ export function NotePicture({ story }: { story: Story }) {
 				<span
 					aria-hidden
 					className={cn(
-						long ? '-mt-5 -mr-2 self-end' : 'absolute top-1/2 right-1 -translate-y-1/2',
+						long
+							? '-mt-5 -mr-2 self-end'
+							: 'absolute top-1/2 right-1 -translate-y-1/2 @max-[14.5rem]:static @max-[14.5rem]:-mt-5 @max-[14.5rem]:translate-y-0 @max-[14.5rem]:self-end',
 					)}
 				>
 					<ThingPhoto thing={thing} box={long ? 150 : 152} className="rotate-6 thing-shadow" />
@@ -82,14 +86,14 @@ export function ReceiptPicture({ story }: { story: Story }) {
 	const [thing] = storyThings(story);
 	const amount = formatEuroCents(story.amountCents ?? 0, story.currency ?? 'EUR', { locale });
 	return (
-		<span className={cn(ground, 'h-51 items-center bg-post-expense px-4')}>
+		<span className={cn(ground, 'min-h-51 items-center bg-post-expense px-4 py-6')}>
 			<span
 				className={cn(
 					'story-receipt relative z-1 flex -rotate-5 flex-col gap-3 px-5 py-6 text-[#17181a] dark:brightness-90',
-					thing ? 'w-[58%]' : 'w-[78%]',
+					thing ? 'w-[58%] @max-[14.5rem]:w-full' : 'w-[78%] @max-[14.5rem]:w-full',
 				)}
 			>
-				<span className="line-clamp-2 text-body leading-tight font-semibold break-words">
+				<span className="line-clamp-2 text-body leading-tight font-semibold break-words hyphens-auto">
 					{story.subjects.join(', ')}
 				</span>
 				<span
@@ -100,7 +104,10 @@ export function ReceiptPicture({ story }: { story: Story }) {
 				</span>
 			</span>
 			{thing && (
-				<span aria-hidden className="absolute top-1/2 -right-4 -translate-y-1/2 rotate-4">
+				<span
+					aria-hidden
+					className="absolute top-1/2 -right-4 -translate-y-1/2 rotate-4 @max-[14.5rem]:hidden"
+				>
 					<ThingPhoto thing={thing} box={206} className="thing-shadow" />
 				</span>
 			)}

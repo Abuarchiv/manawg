@@ -3,9 +3,9 @@
 import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { richArgument } from '@/components/entry/rich-argument';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -16,8 +16,9 @@ import type { Locale } from '@/shared/i18n/locale';
 import { type MessageKey, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
+import type { FeedReply } from '../_hooks/use-feed-reply';
 import { ClothPicture, NotePicture, ReceiptPicture, titleSize } from './FeedPictures';
-import { StoryReply } from './StoryReply';
+import { FeedReplies, ReplyTrigger } from './FeedReply';
 import { storyThings } from './story-things';
 
 const pressable =
@@ -56,26 +57,13 @@ function PostHead({ story, isMe }: { story: Story; isMe: boolean }) {
 	return (
 		<header className="flex items-center gap-3">
 			<MemberAvatar name={story.memberName} size={40} />
-			<h3 className="min-w-0 flex-1 text-body leading-tight font-normal">
-				<WhoDid story={story} isMe={isMe} />
-			</h3>
-			<When timestamp={story.timestamp} />
+			<div className="flex min-w-0 flex-1 items-center gap-x-3 @max-[14rem]:flex-col @max-[14rem]:items-start">
+				<h3 className="min-w-0 flex-1 text-body leading-tight font-normal break-words">
+					<WhoDid story={story} isMe={isMe} />
+				</h3>
+				<When timestamp={story.timestamp} />
+			</div>
 		</header>
-	);
-}
-
-function ReplyIcon({ story, onReply }: { story: Story; onReply: (story: Story) => void }) {
-	const t = useTranslations('home.stories');
-	return (
-		<Button
-			variant="secondary"
-			size="icon"
-			className="size-11 shrink-0"
-			aria-label={t('replyLabel', { name: story.memberName })}
-			onClick={() => onReply(story)}
-		>
-			<MessageCircle className="size-5" aria-hidden />
-		</Button>
 	);
 }
 
@@ -104,11 +92,13 @@ function Answers({ story }: { story: Story & { href: string } }) {
 	);
 	if (!answer) return <div className="flex">{open}</div>;
 	return (
-		<div className="flex items-center gap-2.5">
+		<div className="flex items-center gap-2.5 @max-[14rem]:flex-wrap">
 			<MemberAvatar name={answer.memberName} size={32} />
-			<p className="min-w-0 flex-1 leading-tight">
+			<p className="min-w-0 flex-1 leading-tight @max-[14rem]:basis-[calc(100%-32px-0.625rem)]">
 				<span className="block truncate text-meta text-muted-foreground">{answer.memberName}</span>
-				<span className="line-clamp-2 text-body break-words">{answer.text}</span>
+				<span className="line-clamp-2 text-body break-words @max-[14rem]:line-clamp-4">
+					{answer.text}
+				</span>
 			</p>
 			{open}
 		</div>
@@ -145,20 +135,20 @@ function ThingLine({
 	story,
 	isMe,
 	thing,
-	onReply,
+	reply,
 }: {
 	story: Story;
 	isMe: boolean;
 	thing: Thing | undefined;
-	onReply: (story: Story) => void;
+	reply: FeedReply;
 }) {
 	const t = useTranslations('home.feed');
 	const tStories = useTranslations('home.stories');
 	return (
-		<div className="flex items-center gap-3">
+		<div className="flex items-center gap-[12px]">
 			<MemberAvatar name={story.memberName} size={40} />
 			<div className="min-w-0 flex-1">
-				<h3 className="line-clamp-4 text-body leading-tight font-normal break-words">
+				<h3 className="line-clamp-4 text-body leading-tight font-normal break-words @max-[14rem]:line-clamp-none @max-[14rem]:hyphens-auto">
 					{t.rich(story.kind === 'chore' ? 'finished' : 'bought', {
 						who: richArgument(
 							<b key="who" className="font-bold">
@@ -171,8 +161,15 @@ function ThingLine({
 				</h3>
 				<When timestamp={story.timestamp} />
 			</div>
-			{thing && <ThingPhoto thing={thing} box={76} className="-my-2" />}
-			{!isMe && <ReplyIcon story={story} onReply={onReply} />}
+			{/* On a small phone the words need the room more than the thing does, enlarged even all of it. */}
+			{thing && (
+				<ThingPhoto
+					thing={thing}
+					box={76}
+					className="-my-2 @max-[19rem]:-mx-1 @max-[19rem]:max-w-12 @max-[14rem]:hidden"
+				/>
+			)}
+			{!isMe && <ReplyTrigger variant="icon" story={story} reply={reply} />}
 		</div>
 	);
 }
@@ -181,11 +178,11 @@ function ThingLine({
 function ShoppingPost({
 	trips,
 	memberId,
-	onReply,
+	reply,
 }: {
 	trips: Story[];
 	memberId: string;
-	onReply: (story: Story) => void;
+	reply: FeedReply;
 }) {
 	const t = useTranslations('home.feed');
 	const tStories = useTranslations('home.stories');
@@ -195,16 +192,11 @@ function ShoppingPost({
 	const things = trips.flatMap((trip) => storyThings(trip));
 	if (trips.length === 1 && first.subjects.length === 1)
 		return (
-			<ThingLine
-				story={first}
-				isMe={first.memberId === memberId}
-				thing={things[0]}
-				onReply={onReply}
-			/>
+			<ThingLine story={first} isMe={first.memberId === memberId} thing={things[0]} reply={reply} />
 		);
 	return (
 		<>
-			<header className="flex items-baseline justify-between gap-3">
+			<header className="flex flex-wrap items-baseline justify-between gap-x-3">
 				<h3 className="text-xl font-bold">{t('trip')}</h3>
 				<When timestamp={first.timestamp} />
 			</header>
@@ -217,7 +209,7 @@ function ShoppingPost({
 					'grid gap-x-3 gap-y-2',
 					trips.length === 2 &&
 						trips.every((trip) => trip.subjects.length === 1) &&
-						'min-[24rem]:grid-cols-2',
+						'@min-[21rem]:grid-cols-2',
 				)}
 			>
 				{trips.map((trip) => {
@@ -233,7 +225,7 @@ function ShoppingPost({
 									{isMe ? tStories('you') : trip.memberName}
 								</span>
 							</p>
-							{!isMe && <ReplyIcon story={trip} onReply={onReply} />}
+							{!isMe && <ReplyTrigger variant="icon" story={trip} reply={reply} />}
 						</li>
 					);
 				})}
@@ -242,35 +234,13 @@ function ShoppingPost({
 	);
 }
 
-function ReplyText({ story, onReply }: { story: Story; onReply: (story: Story) => void }) {
-	const t = useTranslations('home.stories');
-	return (
-		<button
-			type="button"
-			className="relative z-2 -my-2 flex min-h-11 group-has-[form]/post:hidden items-center gap-2 self-start rounded-full text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring active:opacity-60"
-			onClick={() => onReply(story)}
-		>
-			<MessageCircle className="size-5" aria-hidden />
-			{t('replyPlaceholder')}
-		</button>
-	);
-}
-
-function ChorePost({
-	story,
-	isMe,
-	onReply,
-}: {
-	story: Story;
-	isMe: boolean;
-	onReply: (story: Story) => void;
-}) {
+function ChorePost({ story, isMe, reply }: { story: Story; isMe: boolean; reply: FeedReply }) {
 	const title = story.subjects.join(', ');
 	const [thing] = storyThings(story);
 	return (
 		<div
 			className={cn(
-				'@container relative isolate flex min-h-31 flex-col justify-center gap-1.5 overflow-hidden rounded-[1.75rem] bg-post-chore px-5 py-4 text-on-post-chore',
+				'@container relative isolate flex min-h-31 flex-col justify-center gap-1.5 overflow-hidden rounded-[28px] bg-post-chore px-[20px] py-4 text-on-post-chore',
 				pressable,
 				'has-[a:focus-visible]:ring-3',
 			)}
@@ -283,8 +253,8 @@ function ChorePost({
 			</p>
 			<h3
 				className={cn(
-					'line-clamp-3 pb-[0.08em] leading-[1.05] font-extrabold tracking-[-0.03em]',
-					thing && 'w-[62%]',
+					'line-clamp-3 pb-[0.08em] leading-[1.05] font-extrabold tracking-[-0.03em] break-words hyphens-auto',
+					thing && 'w-[62%] @max-[14rem]:w-full',
 				)}
 				style={titleSize(title, 1.75, thing ? 104 : 160)}
 			>
@@ -299,16 +269,18 @@ function ChorePost({
 			{isMe ? (
 				<When timestamp={story.timestamp} className="text-current" />
 			) : (
-				<ReplyText story={story} onReply={onReply} />
+				<ReplyTrigger
+					variant="text"
+					story={story}
+					reply={reply}
+					// The words stay in their column; the thing next to them is not covered.
+					className={cn('-mt-1', thing && 'max-w-[70%] @max-[14rem]:max-w-full')}
+				/>
 			)}
 			{thing && (
 				<span
 					aria-hidden
-					className={cn(
-						'absolute inset-y-3 right-3 -z-1 flex w-[32%] rotate-4 items-center justify-center',
-						// On a narrow phone the reply line needs the whole width.
-						!isMe && '@max-[19rem]:bottom-11',
-					)}
+					className="absolute inset-y-3 right-3 -z-1 flex w-[32%] rotate-4 items-center justify-center @max-[14rem]:hidden"
 				>
 					{/* Fits into its column whole, a tall vacuum cleaner as well as a wide can. */}
 					<ThingPhoto
@@ -329,16 +301,17 @@ function ChorePost({
  */
 export function FeedPost({
 	stories,
+	reply,
 	lead = false,
 	plain = false,
 }: {
 	stories: Story[];
+	reply: FeedReply;
 	lead?: boolean;
 	/** A line instead of a card: the entry above already is one. */
 	plain?: boolean;
 }) {
 	const { identity } = useWg();
-	const [replyTo, setReplyTo] = useState<Story | null>(null);
 	const [story] = stories;
 	if (!story) return null;
 	const isMe = story.memberId === identity.memberId;
@@ -346,12 +319,12 @@ export function FeedPost({
 	let post: ReactNode;
 	if (story.kind === 'announcement') post = <PinboardPost story={story} isMe={isMe} lead={lead} />;
 	else if (story.kind === 'shopping')
-		post = <ShoppingPost trips={stories} memberId={identity.memberId} onReply={setReplyTo} />;
+		post = <ShoppingPost trips={stories} memberId={identity.memberId} reply={reply} />;
 	else if (story.kind === 'chore')
 		post = plain ? (
-			<ThingLine story={story} isMe={isMe} thing={storyThings(story)[0]} onReply={setReplyTo} />
+			<ThingLine story={story} isMe={isMe} thing={storyThings(story)[0]} reply={reply} />
 		) : (
-			<ChorePost story={story} isMe={isMe} onReply={setReplyTo} />
+			<ChorePost story={story} isMe={isMe} reply={reply} />
 		);
 	else
 		post = (
@@ -364,20 +337,14 @@ export function FeedPost({
 				) : (
 					<div className="-mx-5 flex">{picture}</div>
 				)}
-				{!isMe && <ReplyText story={story} onReply={setReplyTo} />}
+				{!isMe && <ReplyTrigger variant="text" story={story} reply={reply} />}
 			</>
 		);
 	return (
-		<article className="group/post flex min-w-0 flex-col gap-3">
+		// Its width in rem tells an enlarged text (below 14rem) from a small phone (17.5rem and more).
+		<article className="@container flex min-w-0 flex-col gap-3">
 			{post}
-			{replyTo && (
-				<StoryReply
-					key={replyTo.memberId}
-					person={{ memberId: replyTo.memberId, name: replyTo.memberName }}
-					story={replyTo}
-					onSent={() => setReplyTo(null)}
-				/>
-			)}
+			<FeedReplies stories={stories} reply={reply} />
 		</article>
 	);
 }

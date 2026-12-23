@@ -2,10 +2,16 @@ import { parseAuditMetadata } from '@/core/audit-messages';
 import { ACTIVITY_LIMIT, type FeedActivityItem as ActivityItem } from './activity-types';
 import type { PrimaryRows, SecondaryRows } from './dashboard-queries';
 
-// Code points, not UTF-16 units: slicing mid-surrogate leaves a broken "�".
+// Code points, not UTF-16 units: slicing mid-surrogate leaves a broken "�". Ends after a whole word;
+// one that is longer than the limit itself is cut where it is.
 function clip(text: string, max: number): string {
 	const chars = Array.from(text);
-	return chars.length > max ? `${chars.slice(0, max).join('')}…` : text;
+	if (chars.length <= max) return text;
+	const whole = chars
+		.slice(0, max + 1)
+		.join('')
+		.replace(/[,;:–-]*\s+\S*$/, '');
+	return `${whole.length > max / 2 ? whole : chars.slice(0, max).join('')}…`;
 }
 
 export type { ActivityItem };

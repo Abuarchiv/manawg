@@ -1,12 +1,13 @@
 'use client';
 
-import { AlertCircle, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
+import { StatusCard } from '@/components/wg/StatusCard';
+import { useOfflinePhotos } from '@/components/wg/use-offline-photos';
 import { usePublishHeight } from '@/components/wg/use-publish-height';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { subscribeConnectivity, useOnlineStatus } from '@/core/hooks/use-online-status';
@@ -23,12 +24,14 @@ import {
 import {
 	manualSyncResultMessage,
 	OFFLINE_REPLAY_UNSUPPORTED_MESSAGE,
-	offlineQueueCountMessage,
-	offlineReviewNeededMessage,
-	queuedOfflineActionsMessage,
 	SYNC_NOT_STARTED_MESSAGE,
 } from '@/core/offline/offline-copy';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
+
+/** How long "back online" stays before the card folds away. */
+const BACK_MS = 1800;
+const FOLD_MS = 300;
 
 function isScopedSyncEventForOtherWg(event: Event, shareCode: string): boolean {
 	if (!(event instanceof CustomEvent)) return false;
@@ -47,7 +50,7 @@ export function OfflineBanner() {
 	const settingsDataHref = `/wg/${encodeURIComponent(wg.shareCode)}/settings#data`;
 	const online = useOnlineStatus();
 	const [queueCount, setQueueCount] = useState(0);
-	// Actions sync will not retry; "Jetzt senden" cannot help with them.
+	// Actions sync will not retry; "Senden" cannot help with them.
 	const [reviewCount, setReviewCount] = useState(0);
 	const [syncing, setSyncing] = useState(false);
 	// Only a warning stays in the bar; a finished sync is a toast so the page below never shifts.
@@ -55,7 +58,10 @@ export function OfflineBanner() {
 	const toast = useToast();
 	const syncingRef = useRef(false);
 
-	// The bar wraps instead of truncating, so its real height (small phones, large text) feeds
+	const [back, setBack] = useState<'shown' | 'leaving' | null>(null);
+	useOfflinePhotos(online);
+
+	// The card wraps instead of truncating, so its real height (small phones, large text) feeds
 	// the sticky offsets of settings tabs and the chat frame via --offline-banner-height.
 	const bannerRef = usePublishHeight('--offline-banner-height');
 
@@ -96,20 +102,30 @@ export function OfflineBanner() {
 		};
 	}, [identity, wg.shareCode, toast]);
 
-	const offlineText = t('offline', {
-		detail: queueCount > 0 ? render(offlineQueueCountMessage(queueCount)) : t('pending'),
-	});
+	const waiting = t('waiting', { count: queueCount });
+	const offlineDetail = queueCount > 0 ? waiting : t('later');
 	// A live region only announces text written after it is mounted, so it stays mounted in every
 	// state and receives text only when connectivity changes.
 	const [announcement, setAnnouncement] = useState('');
-	const offlineTextRef = useRef(offlineText);
-	offlineTextRef.current = offlineText;
+	const offlineTextRef = useRef('');
+	offlineTextRef.current = `${t('offline')}. ${offlineDetail}.`;
 	const wasOnlineRef = useRef(online);
 	const backOnlineText = t('backOnline');
 	useEffect(() => {
 		if (wasOnlineRef.current === online) return;
 		wasOnlineRef.current = online;
-		setAnnouncement(online ? backOnlineText : offlineTextRef.current);
+		setAnnouncement(online ? `${backOnlineText}.` : offlineTextRef.current);
+		if (!online) {
+			setBack(null);
+			return;
+		}
+		setBack('shown');
+		const fold = setTimeout(() => setBack('leaving'), BACK_MS);
+		const gone = setTimeout(() => setBack(null), BACK_MS + FOLD_MS);
+		return () => {
+			clearTimeout(fold);
+			clearTimeout(gone);
+		};
 	}, [online, backOnlineText]);
 	const statusRegion = (
 		<output className="sr-only" data-offline-banner-status>
@@ -142,29 +158,29 @@ export function OfflineBanner() {
 		}
 	}
 
-	if (!online) {
+	if (!online || back) {
 		return (
 			<>
 				{statusRegion}
-				<div
+				<StatusCard
 					ref={bannerRef}
 					data-offline-banner
-					className="bg-muted text-foreground border-border sticky top-0 z-20 grid min-h-[calc(44px+1rem+1px)] grid-cols-[minmax(0,1fr)] content-center border-b px-4 py-2 text-meta font-medium"
-				>
-					<div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3">
-						<div className="flex min-w-0 flex-[1_1_8rem] items-center gap-2">
-							<WifiOff className="h-4 w-4 shrink-0" aria-hidden />
-							<span>{offlineText}</span>
-						</div>
-						<Link
-							href="/offline"
-							aria-label={t('reviewLabel')}
-							className="focus-visible:ring-ring inline-flex min-h-11 shrink-0 items-center rounded-md px-2 underline underline-offset-2 focus-visible:ring-2 focus-visible:outline-none"
-						>
-							{t('review')}
-						</Link>
-					</div>
-				</div>
+					leaving={back === 'leaving'}
+					{...(online ? {} : { thing: 'router' as const })}
+					title={online ? backOnlineText : t('offline')}
+					detail={online ? queueCount > 0 && t('sending') : offlineDetail}
+					action={
+						!online && (
+							<Link
+								href="/offline"
+								aria-label={t('reviewLabel')}
+								className={cn(buttonVariants({ variant: 'ghost' }), 'shrink-0 bg-foreground/6')}
+							>
+								{t('review')}
+							</Link>
+						)
+					}
+				/>
 			</>
 		);
 	}
@@ -176,41 +192,42 @@ export function OfflineBanner() {
 	return (
 		<>
 			{statusRegion}
-			<output
+			<StatusCard
+				as="output"
 				ref={bannerRef}
 				data-offline-banner
-				className="bg-card text-foreground border-border sticky top-0 z-20 grid min-h-[calc(44px+1rem+1px)] grid-cols-[minmax(0,1fr)] content-center border-b px-4 py-2 text-meta font-medium"
 				aria-live="polite"
-			>
-				<div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3">
-					<Link
-						href={settingsDataHref}
-						className="flex min-h-11 min-w-0 flex-[1_1_8rem] items-center leading-snug text-pretty"
-					>
-						{render(
-							notice ??
-								(replayUnsupported
-									? OFFLINE_REPLAY_UNSUPPORTED_MESSAGE
-									: nothingToRetry
-										? offlineReviewNeededMessage(reviewCount)
-										: queuedOfflineActionsMessage(queueCount)),
-						)}
-					</Link>
-					{nothingToRetry ? null : (
+				thing="box"
+				title={nothingToRetry && !replayUnsupported ? t('check', { count: reviewCount }) : waiting}
+				detail={render(
+					notice ??
+						(replayUnsupported
+							? OFFLINE_REPLAY_UNSUPPORTED_MESSAGE
+							: { key: 'shell.offlineBanner.unsent' }),
+				)}
+				action={
+					nothingToRetry ? (
+						<Link
+							href={settingsDataHref}
+							aria-label={t('reviewLabel')}
+							className={cn(buttonVariants(), 'shrink-0')}
+						>
+							{t('review')}
+						</Link>
+					) : (
 						<Button
 							type="button"
-							variant="outline"
 							onClick={() => void retry()}
 							disabled={syncing}
 							aria-label={syncing ? t('sendingLabel') : t('sendNowLabel')}
-							className="min-h-11 shrink-0 text-meta"
+							className="shrink-0"
 						>
-							{syncing ? <Spinner aria-hidden /> : notice ? <AlertCircle aria-hidden /> : null}
+							{syncing && <Spinner aria-hidden />}
 							{t('sendNow')}
 						</Button>
-					)}
-				</div>
-			</output>
+					)
+				}
+			/>
 		</>
 	);
 }

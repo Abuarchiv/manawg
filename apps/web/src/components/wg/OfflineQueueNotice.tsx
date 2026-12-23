@@ -1,16 +1,16 @@
 'use client';
 
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { queuedOfflineActionsMessage } from '@/core/offline/offline-copy';
-import { useMessage } from '@/shared/i18n/message';
+import { Clock } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 /** Notice that queued changes are waiting to sync; renders nothing while the offline queue is empty. */
 export function OfflineQueueNotice({ queuedCount }: { queuedCount: number }) {
-	const render = useMessage();
+	const t = useTranslations('shell.offlineBanner');
 	if (queuedCount <= 0) return null;
 	return (
-		<Alert>
-			<AlertDescription>{render(queuedOfflineActionsMessage(queuedCount))}</AlertDescription>
-		</Alert>
+		<p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+			<Clock className="size-4 shrink-0" aria-hidden />
+			{t('waiting', { count: queuedCount })}
+		</p>
 	);
 }

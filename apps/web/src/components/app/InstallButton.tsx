@@ -1,26 +1,11 @@
 'use client';
 
-import { Download, X } from 'lucide-react';
+import { Check, EllipsisVertical, MonitorDown, Share, Smartphone, SquarePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
-import { richArgument } from '@/components/entry/rich-argument';
-import { Badge } from '@/components/ui/badge';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog';
-import {
-	ItemContent,
-	ItemDescription,
-	ItemEntry,
-	ItemGroup,
-	ItemMedia,
-} from '@/components/ui/item';
+import { Drawer, DrawerClose, DrawerContent } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
 import { cn } from '@/shared/lib/cn';
 import {
 	type BeforeInstallEvent,
@@ -30,10 +15,23 @@ import {
 	triggerInstall,
 } from '@/shared/lib/pwa-install';
 
-type Platform = 'desktop' | 'android' | 'ios' | 'unknown';
-
-const bold = (text: string) =>
-	richArgument(<span className="font-medium text-foreground">{text}</span>);
+// Each step shows the sign the browser itself uses, so it can be found by eye.
+const STEPS = {
+	ios: [
+		{ icon: Share, title: 'ios.share.title', detail: 'ios.share.detail' },
+		{ icon: SquarePlus, title: 'ios.home.title', detail: 'ios.home.detail' },
+		{ icon: Check, title: 'ios.add.title', detail: 'ios.add.detail' },
+	],
+	android: [
+		{ icon: EllipsisVertical, title: 'android.menu.title', detail: 'android.menu.detail' },
+		{ icon: Smartphone, title: 'android.install.title', detail: 'android.install.detail' },
+		{ icon: Check, title: 'android.confirm.title', detail: null },
+	],
+	desktop: [
+		{ icon: MonitorDown, title: 'desktop.install.title', detail: 'desktop.install.detail' },
+		{ icon: Check, title: 'desktop.confirm.title', detail: null },
+	],
+} as const;
 
 type Props = {
 	variant?: 'primary' | 'outline';
@@ -44,11 +42,9 @@ type Props = {
 export function InstallButton({ variant = 'outline', className, label }: Props) {
 	const t = useTranslations('shell.install');
 	const [event, setEvent] = useState<BeforeInstallEvent | null>(null);
-	const [platform, setPlatform] = useState<Platform>('unknown');
+	const [platform, setPlatform] = useState<keyof typeof STEPS>('desktop');
 	const [installed, setInstalled] = useState(false);
-	const [showFallback, setShowFallback] = useState(false);
-	const installButtonRef = useRef<HTMLButtonElement>(null);
-	const closeButtonRef = useRef<HTMLButtonElement>(null);
+	const [stepsOpen, setStepsOpen] = useState(false);
 
 	useEffect(() => {
 		if (isAppInstalled()) {
@@ -59,125 +55,101 @@ export function InstallButton({ variant = 'outline', className, label }: Props) 
 		const ua = window.navigator.userAgent.toLowerCase();
 		if (isIosLikeDevice(window.navigator)) setPlatform('ios');
 		else if (/android/.test(ua)) setPlatform('android');
-		else setPlatform('desktop');
 
-		const unsub = subscribeInstall((ev) => {
+		return subscribeInstall((ev) => {
 			setEvent(ev);
 			if (!ev && isAppInstalled()) setInstalled(true);
 		});
-
-		return unsub;
 	}, []);
 
 	if (installed) return null;
 
 	const click = async () => {
-		// iOS has no native install API: fall back to the instructions modal
-		if (platform === 'ios') {
-			setShowFallback(true);
-			return;
-		}
-
-		if (event) {
-			const result = await triggerInstall();
-			if (result === 'accepted') {
-				setInstalled(true);
-			} else if (result === 'unavailable') {
-				setShowFallback(true);
-			}
-			return;
-		}
-
-		// No native event available: show the instructions
-		setShowFallback(true);
+		// iOS has no install API and other browsers may not offer one now: show the steps instead.
+		const result = event && platform !== 'ios' ? await triggerInstall() : 'unavailable';
+		if (result === 'accepted') setInstalled(true);
+		else if (result === 'unavailable') setStepsOpen(true);
 	};
 
 	return (
-		<Dialog open={showFallback} onOpenChange={setShowFallback}>
+		<>
 			<Button
-				ref={installButtonRef}
 				type="button"
 				onClick={click}
 				variant={variant === 'primary' ? 'default' : 'outline'}
-				className={cn('h-auto whitespace-normal py-2', className)}
+				className={className}
 			>
-				<Download data-icon="inline-start" aria-hidden />
 				{label}
 			</Button>
-			<DialogContent
-				initialFocus={closeButtonRef}
-				finalFocus={installButtonRef}
-				showCloseButton={false}
+			<Drawer open={stepsOpen} onOpenChange={setStepsOpen}>
+				<DrawerContent>
+					<SheetBar title={t('title')} />
+					<div className="@container flex flex-col gap-5 overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+						<HomeScreen />
+						<ol className="flex flex-col gap-4">
+							<Steps platform={platform} />
+						</ol>
+						<DrawerClose render={<Button size="lg" className="w-full" />}>{t('done')}</DrawerClose>
+					</div>
+				</DrawerContent>
+			</Drawer>
+		</>
+	);
+}
+
+function Steps({ platform }: { platform: keyof typeof STEPS }) {
+	const t = useTranslations('shell.install');
+	return STEPS[platform].map(({ icon: Icon, title, detail }) => (
+		<li key={title} className="flex items-center gap-3.5">
+			<span
+				aria-hidden
+				className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary"
 			>
-				<DialogHeader className="pr-12">
-					<DialogTitle>{t('title')}</DialogTitle>
-					<DialogDescription>{t(`platform.${platform}`)}</DialogDescription>
-				</DialogHeader>
-				<Button
-					ref={closeButtonRef}
-					type="button"
-					onClick={() => setShowFallback(false)}
-					variant="ghost"
-					size="icon"
-					aria-label={t('close')}
-					className="absolute top-2 right-2 size-9"
-				>
-					<X aria-hidden="true" />
-				</Button>
-				{platform === 'ios' && <IosSteps />}
-				{platform === 'android' && <AndroidSteps />}
-				{(platform === 'desktop' || platform === 'unknown') && <DesktopSteps />}
-				<DialogFooter>
-					<p className="text-sm text-muted-foreground">{t('footer')}</p>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
-	);
+				<Icon className="size-6" />
+			</span>
+			<span className="min-w-0 flex-1 leading-snug">
+				<span className="block text-body font-semibold text-pretty">{t(title)}</span>
+				{detail && (
+					<span className="block text-sm text-pretty text-muted-foreground">{t(detail)}</span>
+				)}
+			</span>
+		</li>
+	));
 }
 
-function Step({ num, children }: { num: number; children: React.ReactNode }) {
+/**
+ * The upper part of a phone whose home screen has just received the app. It makes room for the steps
+ * on a low screen and next to enlarged text.
+ */
+function HomeScreen() {
+	const other = 'aspect-square rounded-[0.85rem] bg-card/75';
 	return (
-		<ItemEntry variant="muted" size="sm" className="flex-nowrap items-start">
-			<ItemMedia>
-				<Badge variant="secondary">{num}</Badge>
-			</ItemMedia>
-			<ItemContent className="min-w-0">
-				<ItemDescription className="line-clamp-none">{children}</ItemDescription>
-			</ItemContent>
-		</ItemEntry>
-	);
-}
-
-function IosSteps() {
-	const t = useTranslations('shell.install.ios');
-	return (
-		<ItemGroup aria-label={t('label')}>
-			<Step num={1}>{t.rich('step1', { share: bold(t('share')) })}</Step>
-			<Step num={2}>{t.rich('step2', { addToHome: bold(t('addToHome')) })}</Step>
-			<Step num={3}>{t.rich('step3', { add: bold(t('add')) })}</Step>
-			<Step num={4}>{t('step4')}</Step>
-		</ItemGroup>
-	);
-}
-
-function AndroidSteps() {
-	const t = useTranslations('shell.install.android');
-	return (
-		<ItemGroup aria-label={t('label')}>
-			<Step num={1}>{t.rich('step1', { menu: bold(t('menu')) })}</Step>
-			<Step num={2}>{t.rich('step2', { install: bold(t('install')) })}</Step>
-			<Step num={3}>{t('step3')}</Step>
-		</ItemGroup>
-	);
-}
-
-function DesktopSteps() {
-	const t = useTranslations('shell.install.desktop');
-	return (
-		<ItemGroup aria-label={t('label')}>
-			<Step num={1}>{t.rich('step1', { install: bold(t('install')) })}</Step>
-			<Step num={2}>{t.rich('step2', { menu: bold(t('menu')) })}</Step>
-			<Step num={3}>{t('step3')}</Step>
-		</ItemGroup>
+		<div
+			aria-hidden
+			className="h-44 shrink-0 overflow-hidden rounded-[1.75rem] bg-lemon pt-6 @max-[16rem]:hidden [@media(max-height:600px)]:hidden"
+		>
+			<div className="mx-auto w-64 rounded-t-[2.5rem] border-[6px] border-b-0 border-foreground/85 bg-sky px-4 pt-3">
+				<div className="mx-auto mb-5 h-4 w-16 rounded-full bg-foreground/85" />
+				<div className="grid grid-cols-4 gap-x-3.5 gap-y-5">
+					<div className={other} />
+					<div className={other} />
+					<div className="relative">
+						{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
+						<img
+							src="/icon-192.png"
+							alt=""
+							className={cn(
+								'aspect-square w-full scale-135 rounded-[0.85rem] shadow-[0_6px_16px_rgb(0_0_0/0.22)]',
+								'transition-[scale,opacity] delay-200 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none starting:scale-0 starting:opacity-0',
+							)}
+						/>
+					</div>
+					<div className={other} />
+					{['a', 'b', 'c', 'd'].map((id) => (
+						<div key={id} className={other} />
+					))}
+				</div>
+			</div>
+		</div>
 	);
 }

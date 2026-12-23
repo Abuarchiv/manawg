@@ -89,7 +89,7 @@ test.describe('marker mobile overflow', () => {
 	for (const width of [320, 360] as const) {
 		for (const colorScheme of ['light', 'dark'] as const) {
 			if (width !== 320) continue;
-			test(`chat date separator fits a ${width}px viewport at 200% text (${colorScheme})`, async ({
+			test(`chat date separator and start navigation fit a ${width}px viewport at 200% text (${colorScheme})`, async ({
 				page,
 			}) => {
 				await page.setViewportSize({ width, height: 844 });
@@ -120,6 +120,9 @@ test.describe('marker mobile overflow', () => {
 				if (!bounds) throw new Error('chat date marker has no visible bounds');
 				expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
 
+				await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}`);
+				await dismissOnboarding(page);
+				await setTextScale(page);
 				const nav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
 				await expect(nav).toBeVisible();
 				const navTargets = await nav.locator('a[data-bottom-nav-item]').evaluateAll((items) =>
@@ -137,9 +140,6 @@ test.describe('marker mobile overflow', () => {
 					expect(target.height).toBeGreaterThanOrEqual(44);
 				}
 
-				await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}`);
-				await dismissOnboarding(page);
-				await setTextScale(page);
 				const settingsLink = page.getByRole('link', { name: 'Konto und WG-Einstellungen öffnen' });
 				await expect(settingsLink).toBeVisible();
 				const header = page.locator('header', { has: settingsLink });

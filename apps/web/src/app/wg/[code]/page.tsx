@@ -4,15 +4,19 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { StageSheet } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { pickLead, tellActivity } from '@/composition/stories';
 import { FeedPost } from './_components/FeedPost';
 import { ForYouSection } from './_components/ForYouSection';
 import { ShoppingStrip } from './_components/ShoppingStrip';
+import { StartSkeleton } from './_components/StartSkeleton';
+import { FailedStage } from './_components/StartStage';
 import { FirstSteps, StartWelcome, useStartWelcome } from './_components/StartWelcome';
 import { StoryTray } from './_components/StoryTray';
 import { WeekSection } from './_components/WeekSection';
 import { WgFeed } from './_components/WgFeed';
+import { useFeedReply } from './_hooks/use-feed-reply';
 import { useHomeChoreCompletion } from './_hooks/use-home-chore-completion';
 import { useHomeData } from './_hooks/use-home-data';
 import { useHomeView } from './_hooks/use-home-view';
@@ -29,7 +33,14 @@ export default function WgHomePage() {
 	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 	const home = useHomeData(wg.shareCode, identity);
 	const { data, error, eventRead } = home;
-	const completion = useHomeChoreCompletion({ wg, identity, members, reload: home.load });
+	const completion = useHomeChoreCompletion({
+		wg,
+		identity,
+		members,
+		readAt: data?.generatedAt,
+		reload: home.load,
+	});
+	const reply = useFeedReply();
 	const lastSeen = useLastSeen(wg.id, identity.memberId, data?.generatedAt);
 	const view = useHomeView({
 		data,
@@ -38,6 +49,7 @@ export default function WgHomePage() {
 		shareCode: wg.shareCode,
 		memberId: identity.memberId,
 		hiddenOccurrences: completion.hiddenOccurrences,
+		queuedOccurrences: completion.queuedOccurrences,
 	});
 
 	const told = useMemo(() => tellActivity(data?.activity ?? []), [data?.activity]);
@@ -49,59 +61,80 @@ export default function WgHomePage() {
 	const welcome = useStartWelcome();
 	const showsWelcome = (view.isNewWg || stillAlone) && welcome.visible;
 
+	const week = (
+		<WeekSection
+			wgBaseHref={wgBaseHref}
+			agenda={view.weekAgenda}
+			todayKey={home.berlinTodayKey}
+			online={home.online}
+			events={{
+				loading: eventRead.isLoading,
+				loaded: Boolean(eventRead.data),
+				failed: Boolean(eventRead.error),
+				retry: () => void eventRead.refresh(),
+			}}
+			choresLoaded={Boolean(data)}
+		/>
+	);
+	const frame = 'mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col';
+
+	if (!data) {
+		if (!error) return <StartSkeleton />;
+		return (
+			<div className={frame}>
+				<FailedStage message={error} busy={home.loading} onRetry={() => void home.load()} />
+				<StageSheet>{view.weekAgenda.upcoming.length > 0 && week}</StageSheet>
+			</div>
+		);
+	}
+
 	return (
-		<div className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col">
+		<div className={frame}>
 			<ForYouSection
 				items={view.forYouItems}
-				loaded={Boolean(data)}
-				failed={Boolean(error)}
+				nextOwnChore={view.nextOwnChore}
+				waitingChore={view.waitingChore}
+				hasPlan={view.hasPlan}
+				choresHref={`${wgBaseHref}/chores`}
 				completion={completion}
 				lead={
-					data && (
-						<>
-							<StoryTray activity={data.activity} />
-							{lead && <FeedPost stories={[lead]} lead />}
-						</>
-					)
+					<>
+						<StoryTray activity={data.activity} />
+						{lead && <FeedPost stories={[lead]} reply={reply} lead />}
+					</>
 				}
 				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
 			>
 				{/* Offline with data on screen: the offline bar already says so. */}
-				{error && !(data && !home.online) && (
+				{error && home.online && (
 					<LoadErrorBanner
-						message={data ? t('staleData', { error }) : error}
+						message={t('staleData', { error })}
 						onRetry={() => void home.load()}
 						busy={home.loading}
 						retryLabel={t('reload')}
 					/>
 				)}
-				{view.isNewWg && <FirstSteps wgBaseHref={wgBaseHref} />}
-				{!view.isNewWg && (
+				{view.isNewWg ? (
+					<FirstSteps
+						wgBaseHref={wgBaseHref}
+						alone={stillAlone}
+						// The welcome leads with the invitation or the first expense; without it the stage
+						// asks for the cleaning rota.
+						onStage={showsWelcome ? (stillAlone ? 'invite' : 'expense') : 'chore'}
+					/>
+				) : (
 					<>
-						<WeekSection
-							wgBaseHref={wgBaseHref}
-							agenda={view.weekAgenda}
-							todayKey={home.berlinTodayKey}
-							online={home.online}
-							events={{
-								loading: eventRead.isLoading,
-								loaded: Boolean(eventRead.data),
-								failed: Boolean(eventRead.error),
-								retry: () => void eventRead.refresh(),
-							}}
-							choresLoaded={Boolean(data)}
-							choresFailed={Boolean(error)}
-						/>
+						{week}
 						<ShoppingStrip
 							wgBaseHref={wgBaseHref}
-							count={data?.openShoppingCount ?? 0}
-							items={data?.openShoppingTop ?? []}
+							count={data.openShoppingCount}
+							items={data.openShoppingTop}
 						/>
 						<WgFeed
 							wgBaseHref={wgBaseHref}
-							told={data ? told.filter((story) => story !== lead) : undefined}
-							failed={Boolean(error)}
+							told={told.filter((story) => story !== lead)}
 							lastSeen={lastSeen}
+							reply={reply}
 						/>
 					</>
 				)}

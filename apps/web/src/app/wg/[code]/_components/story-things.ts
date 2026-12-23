@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 import type { Story } from '@/composition/stories';
-import { choreThing, eventThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
+import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
+import { postThing } from '@/shared/things/post-thing';
 
 const MATCH = {
 	chore: choreThing,
 	expense: expenseThing,
 	shopping: groceryThing,
-	announcement: eventThing,
+	announcement: postThing,
 } as const;
 
 /** The photos that tell a story; a post without a matching object has none. */

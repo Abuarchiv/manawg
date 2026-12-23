@@ -54,10 +54,16 @@ function AgendaCard({
 				className="relative isolate flex h-36 flex-col overflow-hidden rounded-3xl bg-secondary p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				style={thing && { background: thingTone(thing) }}
 			>
-				<span className={cn('text-meta font-semibold', overdue && 'text-destructive-text')}>
+				{/* Spanish writes weekdays small; here the day stands alone. */}
+				<span
+					className={cn(
+						'text-meta font-semibold first-letter:uppercase',
+						overdue && 'text-destructive-text',
+					)}
+				>
 					{day}
 				</span>
-				<span className="mt-0.5 line-clamp-2 text-body leading-tight font-bold break-words">
+				<span className="mt-0.5 line-clamp-2 text-body leading-tight font-bold break-words hyphens-auto">
 					{item.title}
 				</span>
 				<span className="mt-auto max-w-[52%] line-clamp-2 text-meta leading-tight">
@@ -65,11 +71,7 @@ function AgendaCard({
 				</span>
 				<span aria-hidden className="absolute right-0 -bottom-1 -z-1">
 					{thing ? (
-						<ThingPhoto
-							thing={thing}
-							box={76}
-							className="-rotate-6 drop-shadow-[0_0.5rem_0.5rem_rgb(0_0_0/0.18)]"
-						/>
+						<ThingPhoto thing={thing} box={76} className="-rotate-6 thing-shadow" />
 					) : (
 						<CalendarDays className="mr-4 mb-5 size-9" strokeWidth={1.5} />
 					)}
@@ -85,9 +87,8 @@ interface WeekSectionProps {
 	todayKey: string;
 	online: boolean;
 	events: { loading: boolean; loaded: boolean; failed: boolean; retry: () => void };
-	/** Dashboard read state: chores come from it, events from their own read. */
+	/** Chores come with the start page, events from their own read; one may fail without the other. */
 	choresLoaded: boolean;
-	choresFailed: boolean;
 }
 
 export function WeekSection({
@@ -97,7 +98,6 @@ export function WeekSection({
 	online,
 	events,
 	choresLoaded,
-	choresFailed,
 }: WeekSectionProps) {
 	const t = useTranslations('home.week');
 	const cards = [
@@ -113,10 +113,15 @@ export function WeekSection({
 				{t('heading')}
 			</SectionHead>
 
-			{((events.loading && !events.loaded) || (!choresLoaded && !choresFailed)) && (
-				<div className="flex min-w-0 flex-col gap-2" aria-label={t('loading')} role="status">
-					<Skeleton className="h-13 w-full" />
-					<Skeleton className="h-13 w-full" />
+			{events.loading && !events.loaded && cards.length === 0 && (
+				<div
+					className="-mx-5 flex gap-3 overflow-hidden px-5"
+					aria-label={t('loading')}
+					role="status"
+				>
+					{['a', 'b', 'c'].map((id) => (
+						<Skeleton key={id} className="h-36 w-38 shrink-0 rounded-3xl" />
+					))}
 				</div>
 			)}
 
@@ -125,9 +130,7 @@ export function WeekSection({
 					message={
 						events.loaded
 							? t('eventsStale')
-							: choresLoaded
-								? t('eventsFailedChoresShown')
-								: t('eventsFailed')
+							: t(cards.length > 0 ? 'eventsFailedChoresShown' : 'eventsFailed')
 					}
 					onRetry={events.retry}
 					busy={events.loading}
@@ -135,9 +138,7 @@ export function WeekSection({
 				/>
 			)}
 
-			{!choresLoaded && choresFailed && (
-				<p className="text-sm text-muted-foreground">{t('choresFailed')}</p>
-			)}
+			{!choresLoaded && <p className="text-sm text-muted-foreground">{t('choresFailed')}</p>}
 
 			{showsEventTimes && <TimeZoneNotice scope="dashboard" />}
 
@@ -149,7 +150,7 @@ export function WeekSection({
 				</ul>
 			)}
 
-			{choresLoaded && !choresFailed && !events.failed && events.loaded && cards.length === 0 && (
+			{choresLoaded && !events.failed && events.loaded && cards.length === 0 && (
 				<p className="text-muted-foreground">{t('nothingPlanned')}</p>
 			)}
 		</section>

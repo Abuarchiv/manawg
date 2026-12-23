@@ -1,6 +1,5 @@
 'use client';
 
-import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -23,6 +22,7 @@ import {
 import { formatPushActivationError } from '@/core/notifications/web-push-errors';
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 
 function rememberDismissed(): void {
 	try {
@@ -167,40 +167,62 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 			aria-live="polite"
 			aria-label={t('label')}
 			ref={cardRef}
-			className="flex w-full scroll-mb-[calc(var(--app-nav-height,5rem)+0.5rem)] flex-wrap items-center gap-3 rounded-xl border p-3"
+			className="flex scroll-mb-[calc(var(--app-nav-height,5rem)+0.5rem)] flex-col gap-5 overflow-hidden rounded-[1.75rem] bg-sky p-[20px]"
 		>
-			<div className="min-w-0 flex-1 basis-48">
-				<p className="text-sm font-medium">{t('title')}</p>
-				<p className="text-meta text-muted-foreground">{t('description')}</p>
-				{activationError && (
-					<p role="alert" className="text-sm text-destructive">
-						{activationError}
-					</p>
-				)}
+			{/* What arrives, as it looks on the lock screen. */}
+			<div className="-mt-1 flex flex-col">
+				<Notice title={t('example.due')} from={t('example.dueFrom')} className="-ml-8 -rotate-3" />
+				<Notice
+					title={t('example.message')}
+					from={t('example.messageFrom')}
+					className="-mt-1.5 -mr-8 ml-6 rotate-2"
+				/>
 			</div>
-			<div className="flex items-center gap-2">
+			<p className="text-xl font-bold tracking-[-0.01em] text-balance">{t('title')}</p>
+			{activationError && (
+				<p role="alert" className="-mt-3 text-sm text-pretty text-destructive-text">
+					{activationError}
+				</p>
+			)}
+			<div className="flex flex-wrap items-center gap-2">
 				<Button
 					type="button"
-					variant="outline"
-					size="sm"
+					size="lg"
 					onClick={() => void enable()}
 					aria-disabled={busy}
-					className="aria-disabled:opacity-50"
+					className="flex-[3_1_auto] px-[16px] text-[min(1rem,7vw)] aria-disabled:opacity-60"
 				>
 					{busy && <Spinner data-icon="inline-start" aria-hidden />}
 					{t('enable')}
 				</Button>
 				<Button
 					variant="ghost"
-					size="icon"
+					size="lg"
 					type="button"
 					onClick={hideCard}
-					aria-label={t('dismiss')}
-					className="text-muted-foreground"
+					className="flex-auto px-[16px] text-[min(1rem,7vw)] whitespace-nowrap"
 				>
-					<X aria-hidden />
+					{t('dismiss')}
 				</Button>
 			</div>
+		</div>
+	);
+}
+
+function Notice({ title, from, className }: { title: string; from: string; className: string }) {
+	return (
+		<div
+			className={cn(
+				'flex items-center gap-3 rounded-[1.25rem] bg-card p-3 pl-10 shadow-[0_8px_24px_rgb(0_0_0/0.1)]',
+				className,
+			)}
+		>
+			{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
+			<img src="/icon-192.png" alt="" className="size-10 rounded-[0.7rem]" />
+			<p className="min-w-0 leading-tight">
+				<span className="block text-body font-semibold">{title}</span>
+				<span className="text-meta text-muted-foreground">{from}</span>
+			</p>
 		</div>
 	);
 }

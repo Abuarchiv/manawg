@@ -158,7 +158,6 @@ test.describe('offline page in English', () => {
 				await expect(page.getByRole('heading', { name: 'You are connected again.' })).toBeVisible({
 					timeout: 60_000,
 				});
-				await expect(page.getByText('Back online', { exact: true })).toBeVisible();
 				await expect(page.getByRole('heading', { name: 'Queue', level: 2 })).toBeVisible();
 				await expect(page.getByText('6 actions waiting.')).toBeVisible();
 				await expect(page.getByText('Cleaning rota task', { exact: true })).toBeVisible();
@@ -180,11 +179,9 @@ test.describe('offline page in English', () => {
 				await expect(page.getByText('just now').first()).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Sync offline actions now' })).toBeVisible();
 				await expect(
-					page.getByRole('button', { name: 'Check offline status again' }),
+					page.getByRole('button', { name: 'Check again if you are online' }),
 				).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Back to Fixture flat' })).toBeVisible();
-				await expect(page.getByRole('heading', { name: 'Back to your flat' })).toBeVisible();
-				await expect(page.getByRole('link', { name: 'Go to sign-in' })).toBeVisible();
 				await expectEnglishPage(page, width);
 			});
 		}
@@ -204,22 +201,18 @@ test.describe('offline page in English', () => {
 		await expect(page.getByRole('heading', { name: 'You are connected again.' })).toBeVisible({
 			timeout: 60_000,
 		});
-		await expect(
-			page.getByText('Your connection is back. Sync waiting actions or go back to your flat.'),
-		).toBeVisible();
+		await expect(page.getByText('No actions waiting.')).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Back to Fixture flat' })).toBeVisible();
 
 		await page.unroute('**/api/wg/mine');
 		await context.setOffline(true);
 		await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 		await expect(page.getByRole('heading', { name: 'You are offline right now.' })).toBeVisible();
-		await expect(page.getByText('Offline mode', { exact: true })).toBeVisible();
-		await expect(
-			page.getByText(
-				'Your locally saved actions stay visible. Once you are back online, you can sync them.',
-			),
-		).toBeVisible();
+		await expect(page.getByText('Once you are back online, you can carry on here.')).toBeVisible();
+		// WG pages are never cached: offline the way back is shown but locked.
+		await expect(page.getByRole('button', { name: 'Back to Fixture flat' })).toBeDisabled();
 		await expect(page.getByText('Your flat opens once you are back online.')).toBeVisible();
-		await expect(page.getByText('Reload the page once you are online.')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Check again if you are online' })).toBeVisible();
 		await expectEnglishPage(page, 320);
 	});
 
@@ -240,7 +233,6 @@ test.describe('offline page in English', () => {
 		await expect(
 			page.getByText('After you sign in, you will see your waiting actions.'),
 		).toBeVisible();
-		await expect(page.getByText('Sign-in needed', { exact: true })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
 		await expectEnglishPage(page, 320);
 
@@ -250,8 +242,12 @@ test.describe('offline page in English', () => {
 		await expect(
 			page.getByRole('heading', { name: 'The server is unreachable right now.' }),
 		).toBeVisible({ timeout: 60_000 });
-		await expect(page.getByText('Server unreachable', { exact: true })).toBeVisible();
-		await expect(page.getByText('Saved on this device: Shopping.')).toBeVisible();
+		await expect(
+			page.getByText(
+				'The server is not responding right now. What you entered stays saved on this device.',
+			),
+		).toBeVisible();
+		await expect(page.getByText('Oat milk')).toBeVisible();
 		await expectEnglishPage(page, 320);
 	});
 

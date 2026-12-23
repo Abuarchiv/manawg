@@ -16,6 +16,8 @@ interface HomeViewInput {
 	memberId: string;
 	/** Chore occurrences completed here, offline or just now; they stay hidden until the server has them. */
 	hiddenOccurrences: ReadonlySet<string>;
+	/** Those of them that still wait for the connection. */
+	queuedOccurrences: ReadonlySet<string>;
 }
 
 /** Derives the start page sections from the dashboard read. */
@@ -26,6 +28,7 @@ export function useHomeView({
 	shareCode,
 	memberId,
 	hiddenOccurrences,
+	queuedOccurrences,
 }: HomeViewInput) {
 	const locale = useLocale() as Locale;
 	const dueChores = useMemo(
@@ -65,6 +68,14 @@ export function useHomeView({
 			}),
 		[dueChores, eventOccurrences, agendaNow, locale, memberId, shareCode],
 	);
+	/** The member's own next chore, also when it is days away; the read delivers them by date. */
+	const nextOwnChore = dueChores.find((chore) => chore.assignedMemberId === memberId);
+	/** The member's own chore that is done and still has to reach the server. */
+	const waitingChore = data?.dueChores.find(
+		(chore) =>
+			chore.assignedMemberId === memberId && queuedOccurrences.has(completionRequestKey(chore)),
+	);
+	const hasPlan = !data || data.setup.choreCount > 0;
 	const isNewWg = Boolean(
 		data &&
 			!data.setup.hasExpense &&
@@ -73,5 +84,5 @@ export function useHomeView({
 			data.setup.choreCount === 0 &&
 			forYouItems.length === 0,
 	);
-	return { forYouItems, weekAgenda, isNewWg };
+	return { forYouItems, weekAgenda, nextOwnChore, waitingChore, hasPlan, isNewWg };
 }

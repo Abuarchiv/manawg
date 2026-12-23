@@ -299,7 +299,7 @@ test.describe('alert dialog responsive', () => {
 		await page.keyboard.press('Shift+Tab');
 		await expect(
 			choreDialog.getByRole('button', {
-				name: `Nachholen bestätigen: ${title}`,
+				name: `Ja, erledigt: ${title}`,
 			}),
 		).toBeFocused();
 		// Closing goes back in history; a navigation before that has happened would be aborted.

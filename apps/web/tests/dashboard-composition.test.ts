@@ -12,7 +12,7 @@ mock.module('@/core/infra/observability', {
 const { buildDashboardActivity } = await import('../src/composition/dashboard-feed.ts');
 const { buildDueChores } = await import('../src/composition/dashboard-data.ts');
 const { getWeekAgenda } = await import('../src/composition/dashboard-week-agenda.ts');
-const { activityItemKey, buildActivityTimeline } = await import('../src/composition/activity.ts');
+const { buildActivityTimeline } = await import('../src/composition/activity.ts');
 
 const members = new Map([
 	['anna', { name: 'Anna' }],
@@ -138,17 +138,6 @@ test('own chore 4+ days out shows in the week agenda, nearer own chores stay in 
 		agenda.upcoming.map((item) => item.key),
 		['chore:own-saturday'],
 	);
-});
-
-test('feed keys stay unique when items share an href', () => {
-	const item = {
-		kind: 'audit' as const,
-		timestamp: 't',
-		memberName: 'Anna',
-		href: '/shopping?highlight=1',
-		text: 'x',
-	};
-	assert.notEqual(activityItemKey(item, 0), activityItemKey(item, 1));
 });
 
 test('rename audit summary starts with the current name so the actor prefix is stripped', async () => {

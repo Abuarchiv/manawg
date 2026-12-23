@@ -1,19 +1,11 @@
 'use client';
 
-import { TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-} from '@/components/ui/empty';
+import { ThingPhoto } from '@/components/ui/thing';
 import { captureException } from '@/core/infra/capture-client';
 import { isChunkLoadError, reloadOnStaleChunk } from '@/core/infra/stale-chunk';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
@@ -68,71 +60,52 @@ export function WgRouteErrorBoundary({
 		<div
 			ref={rootRef}
 			tabIndex={-1}
-			className="flex items-center justify-center bg-background px-4 py-8 focus:outline-none"
+			className="flex w-full flex-col items-start gap-5 px-5 pt-4 pb-8 focus:outline-none"
 		>
-			<Card className="w-full max-w-md">
-				<CardContent className="pt-6">
-					<Empty>
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<TriangleAlert aria-hidden />
-							</EmptyMedia>
-							<h1
-								data-slot="empty-title"
-								className="min-w-0 max-w-full text-base font-semibold [overflow-wrap:anywhere]"
-							>
-								{title}
-							</h1>
-							<EmptyDescription>{body}</EmptyDescription>
-						</EmptyHeader>
-						<EmptyContent>
-							{process.env.NODE_ENV === 'development' && (
-								// biome-ignore lint/a11y/useSemanticElements: <pre> must stay a preformatted block; role="region" names its scroll area.
-								<pre
-									// biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable error details must be focusable so keyboard users can scroll them.
-									tabIndex={0}
-									role="region"
-									aria-label={t('details')}
-									className="max-w-full overflow-auto rounded-lg border border-border bg-muted px-3 py-2 text-left text-xs text-foreground/75"
-								>
-									{error.message}
-								</pre>
-							)}
-							<div className="flex w-full flex-col items-stretch gap-2">
-								<Button
-									type="button"
-									size="lg"
-									onClick={() => (isChunkLoadError(error) ? window.location.reload() : retry())}
-									className="w-full"
-								>
-									{t('tryAgain')}
-								</Button>
-								<Button
-									variant="outline"
-									size="lg"
-									render={<Link href={homeHref ?? `/wg/${code}`} />}
-									nativeButton={false}
-									className="w-full"
-								>
-									{homeLabel ?? t('overview')}
-								</Button>
-								{SUPPORT_MAILTO && (
-									<a
-										href={SUPPORT_MAILTO}
-										className={buttonVariants({
-											variant: 'outline',
-											size: 'lg',
-											className: 'w-full',
-										})}
-									>
-										{t('report')}
-									</a>
-								)}
-							</div>
-						</EmptyContent>
-					</Empty>
-				</CardContent>
-			</Card>
+			<span
+				aria-hidden
+				className="flex size-34 items-center justify-center rounded-full bg-rose motion-safe:animate-in motion-safe:duration-300 motion-safe:zoom-in-90"
+			>
+				<ThingPhoto thing="router" box={116} />
+			</span>
+			<div className="flex w-full min-w-0 flex-col gap-1.5">
+				<h1 className="text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.03em] text-balance break-words hyphens-auto">
+					{title}
+				</h1>
+				<p className="text-body text-pretty text-muted-foreground">{body}</p>
+			</div>
+			{process.env.NODE_ENV === 'development' && (
+				// biome-ignore lint/a11y/useSemanticElements: <pre> must stay a preformatted block; role="region" names its scroll area.
+				<pre
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable error details must be focusable so keyboard users can scroll them.
+					tabIndex={0}
+					role="region"
+					aria-label={t('details')}
+					className="max-h-40 max-w-full overflow-auto rounded-xl bg-secondary px-4 py-3 text-xs"
+				>
+					{error.message}
+				</pre>
+			)}
+			<div className="flex w-full flex-col gap-2.5">
+				<Button
+					type="button"
+					size="lg"
+					onClick={() => (isChunkLoadError(error) ? window.location.reload() : retry())}
+				>
+					{t('tryAgain')}
+				</Button>
+				<Link
+					href={homeHref ?? `/wg/${code}`}
+					className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+				>
+					{homeLabel ?? t('overview')}
+				</Link>
+				{SUPPORT_MAILTO && (
+					<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'ghost' })}>
+						{t('report')}
+					</a>
+				)}
+			</div>
 		</div>
 	);
 }

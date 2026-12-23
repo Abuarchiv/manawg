@@ -22,6 +22,8 @@ export interface OpenStory {
 	story: number;
 	/** Where the finger was, so the viewer grows out of the avatar. */
 	origin: string;
+	/** Gets the focus back; Safari does not focus a button on tap, so it has to be named. */
+	trigger: HTMLElement;
 }
 
 /** Faces of everyone who did something this week; a yellow ring means there is something new. */
@@ -65,12 +67,13 @@ export function StoryTray({ activity }: { activity: DashboardData['activity'] })
 										member: index,
 										story: first,
 										origin: `${box.left + box.width / 2}px ${box.top + 38}px`,
+										trigger: event.currentTarget,
 									});
 								}}
 							>
 								<span
 									className={cn(
-										'relative flex size-19 items-center justify-center rounded-full border-[3px] p-[3px] transition-colors duration-300',
+										'relative flex size-[76px] items-center justify-center rounded-full border-[3px] p-[3px] transition-colors duration-300',
 										fresh && !isMe ? 'border-yellow' : 'border-border',
 									)}
 								>

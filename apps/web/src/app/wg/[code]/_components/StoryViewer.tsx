@@ -13,6 +13,7 @@ import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { onVisibleArea, visibleArea } from '@/shared/lib/visible-area';
 import { StoryPicture } from './StoryPicture';
 import { StoryReply } from './StoryReply';
 import type { OpenStory } from './StoryTray';
@@ -56,6 +57,21 @@ export function StoryViewer({
 	useEffect(() => {
 		if (memberId && timestamp) onSeen(memberId, timestamp);
 	}, [memberId, timestamp, onSeen]);
+	const ground = story && posterStyle(story.kind).backgroundColor;
+	useEffect(() => {
+		if (ground) document.documentElement.style.setProperty('--story-ground', ground);
+	}, [ground]);
+
+	// Above the keyboard the story keeps its names and its picture; both would slide out of view.
+	useEffect(
+		() =>
+			onVisibleArea(() => {
+				const { top, height } = visibleArea();
+				if (popup.current)
+					Object.assign(popup.current.style, { top: `${top}px`, height: `${height}px` });
+			}),
+		[],
+	);
 
 	if (!person || !story) return null;
 	const isMe = person.memberId === currentMemberId;
@@ -97,24 +113,47 @@ export function StoryViewer({
 	return (
 		<Dialog
 			open={open}
-			onOpenChange={setOpen}
+			onOpenChange={(next, details) => {
+				// The first Escape only leaves the field, so the words in it are not lost.
+				// Asked by the event: the key is reported twice, the second time with the focus moved.
+				if (details.reason === 'escape-key' && details.event.target instanceof HTMLInputElement) {
+					details.cancel();
+					// Otherwise a browser with close watchers closes the story on its own.
+					details.event.preventDefault();
+					popup.current?.focus();
+					return;
+				}
+				setOpen(next);
+			}}
 			onOpenChangeComplete={(isOpen) => {
 				if (!isOpen) onClosed();
 			}}
 		>
 			<DialogPrimitive.Portal>
-				<DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+				{/* One layer below the notices: whether a reply was sent has to show on top of the story. */}
+				<DialogPrimitive.Backdrop className="fixed inset-0 z-49 bg-black transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
 				<DialogPrimitive.Popup
 					ref={popup}
+					finalFocus={() => start.trigger}
 					data-paused={held || writing || paused || undefined}
 					style={{ ...posterStyle(story.kind), transformOrigin: start.origin }}
-					className="story group/story fixed inset-y-0 left-1/2 z-50 -ml-[calc(min(100vw,var(--app-frame-width))/2)] flex w-[min(100vw,var(--app-frame-width))] flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] outline-none transition-[transform,opacity,border-radius,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.25,1)] data-ending-style:scale-[0.12] data-ending-style:rounded-[50%] data-ending-style:opacity-0 data-starting-style:scale-[0.12] data-starting-style:rounded-[50%] data-starting-style:opacity-0 motion-reduce:transition-none"
+					className="story group/story fixed inset-y-0 left-1/2 z-49 -ml-[calc(min(100vw,var(--app-frame-width))/2)] flex w-[min(100vw,var(--app-frame-width))] flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] outline-none transition-[transform,opacity,border-radius,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.25,1)] data-ending-style:scale-[0.12] data-ending-style:rounded-[50%] data-ending-style:opacity-0 data-starting-style:scale-[0.12] data-starting-style:rounded-[50%] data-starting-style:opacity-0 motion-reduce:transition-none"
 					onKeyDown={(event) => {
 						if (event.target instanceof HTMLInputElement) return;
 						if (event.key === 'ArrowRight') changeStory(1);
 						if (event.key === 'ArrowLeft') changeStory(-1);
 					}}
 				>
+					{/* Safari colours its bars after what is fixed at the edges and keeps the first colour it
+					    saw for an element, so every ground brings strips of its own. */}
+					{['top-0', 'bottom-0'].map((edge) => (
+						<span
+							key={`${edge}:${story.kind}`}
+							aria-hidden
+							className={cn('pointer-events-none fixed inset-x-0 h-1.5', edge)}
+							style={posterStyle(story.kind)}
+						/>
+					))}
 					<div className="flex gap-1 px-3 pt-3" aria-hidden>
 						{person.stories.map((entry, index) => (
 							<span
@@ -188,7 +227,8 @@ export function StoryViewer({
 							pull(null);
 						}}
 					>
-						<div aria-live="polite" className="flex min-h-0 flex-1 flex-col">
+						{/* A size container: the picture measures itself against the room that is really left. */}
+						<div aria-live="polite" className="flex min-h-0 flex-1 flex-col [container-type:size]">
 							<StoryPicture key={`${at.member}:${at.story}`} story={story} />
 						</div>
 						<button type="button" className="sr-only" onClick={() => changeStory(-1)}>
@@ -202,9 +242,9 @@ export function StoryViewer({
 						{!isMe && (
 							<StoryReply
 								key={`${at.member}:${at.story}`}
-								person={person}
 								story={story}
 								onWriting={setWriting}
+								onSent={() => popup.current?.focus()}
 							/>
 						)}
 						{story.href && (

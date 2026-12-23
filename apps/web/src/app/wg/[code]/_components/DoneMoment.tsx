@@ -1,11 +1,11 @@
-import { Check } from 'lucide-react';
+import { Check, Clock, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ThingPhoto } from '@/components/ui/thing';
 import { Stage } from '@/components/wg/Stage';
 import { cn } from '@/shared/lib/cn';
-import { choreThing } from '@/shared/things';
+import { choreThing, type Thing } from '@/shared/things';
 import type { DoneChore } from '../_hooks/use-home-chore-completion';
 
 /** How long the large picture hangs over the page. The line with the way back is there all along. */
@@ -27,7 +27,15 @@ const PAPER: ReadonlyArray<readonly [x: number, y: number, turn: number, colour:
 	[168, 26, 0, '#17181a'],
 ];
 
-function CheckBadge({ className, size }: { className: string; size: string }) {
+function Badge({
+	icon: Icon = Check,
+	className,
+	size,
+}: {
+	icon?: LucideIcon;
+	className: string;
+	size: string;
+}) {
 	return (
 		<span
 			className={cn(
@@ -35,18 +43,53 @@ function CheckBadge({ className, size }: { className: string; size: string }) {
 				className,
 			)}
 		>
-			<Check className={size} strokeWidth={3} aria-hidden />
+			<Icon className={size} strokeWidth={3} aria-hidden />
 		</span>
+	);
+}
+
+/** The large picture on its cloth, with paper flying off it. */
+function Unrolled({ thing, large }: { thing: Thing; large: boolean }) {
+	const t = useTranslations('home.stage');
+	return (
+		<div aria-hidden className="pointer-events-none relative z-10 h-0 motion-reduce:hidden">
+			<div
+				className={cn(
+					'stage-unroll absolute inset-x-0 -top-8 flex h-62 flex-col items-center justify-center rounded-b-4xl transition-[opacity,translate] duration-200',
+					!large && '-translate-y-4 opacity-0',
+				)}
+			>
+				<span className="relative flex h-40 items-center justify-center">
+					{PAPER.map(([x, y, turn, colour]) => (
+						<span
+							key={`${x}:${y}`}
+							className="stage-paper absolute top-1/2 left-1/2 h-4 w-1.5 rounded-xs"
+							style={
+								{
+									'--x': `${x}px`,
+									'--y': `${y}px`,
+									'--turn': `${turn}deg`,
+									background: colour,
+								} as CSSProperties
+							}
+						/>
+					))}
+					<ThingPhoto thing={thing} box={164} className="animate-story-thing thing-shadow" />
+					<Badge className="-right-3 bottom-1 size-13" size="size-7" />
+				</span>
+				<span className="text-5xl font-extrabold tracking-[-0.04em]">{t('done')}</span>
+			</div>
+		</div>
 	);
 }
 
 /**
  * The outcome and the way back take the place of the chore. The large picture unrolls below it over
- * the page, so nothing the reader is looking at moves.
+ * the page, so nothing the reader is looking at moves. A chore that still waits for the connection is
+ * not celebrated yet: it stands there with a clock until it is sent.
  */
 export function DoneMoment({ done }: { done: DoneChore }) {
-	const t = useTranslations('home.stage');
-	const [large, setLarge] = useState(true);
+	const [large, setLarge] = useState(!done.waiting);
 	const thing = choreThing(done.title);
 	useEffect(() => {
 		const timer = setTimeout(() => setLarge(false), LARGE_MS);
@@ -64,7 +107,11 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 						)}
 					>
 						<ThingPhoto thing={thing} box={72} />
-						<CheckBadge className="-right-2 -bottom-1 size-8" size="size-5" />
+						<Badge
+							icon={done.waiting ? Clock : Check}
+							className="-right-2 -bottom-1 size-8"
+							size="size-5"
+						/>
 					</span>
 					<p
 						role="status"
@@ -83,34 +130,7 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 					)}
 				</div>
 			</Stage>
-			<div aria-hidden className="pointer-events-none relative z-10 h-0 motion-reduce:hidden">
-				<div
-					className={cn(
-						'stage-unroll absolute inset-x-0 -top-8 flex h-62 flex-col items-center justify-center rounded-b-4xl transition-[opacity,translate] duration-200',
-						!large && '-translate-y-4 opacity-0',
-					)}
-				>
-					<span className="relative flex h-40 items-center justify-center">
-						{PAPER.map(([x, y, turn, colour]) => (
-							<span
-								key={`${x}:${y}`}
-								className="stage-paper absolute top-1/2 left-1/2 h-4 w-1.5 rounded-xs"
-								style={
-									{
-										'--x': `${x}px`,
-										'--y': `${y}px`,
-										'--turn': `${turn}deg`,
-										background: colour,
-									} as CSSProperties
-								}
-							/>
-						))}
-						<ThingPhoto thing={thing} box={164} className="animate-story-thing thing-shadow" />
-						<CheckBadge className="-right-3 bottom-1 size-13" size="size-7" />
-					</span>
-					<span className="text-5xl font-extrabold tracking-[-0.04em]">{t('done')}</span>
-				</div>
-			</div>
+			{!done.waiting && <Unrolled thing={thing} large={large} />}
 		</>
 	);
 }

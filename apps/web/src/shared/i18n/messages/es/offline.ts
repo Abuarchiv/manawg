@@ -30,12 +30,7 @@ export default {
 		remaining:
 			'{count, plural, one {# acción sigue en espera.} other {# acciones siguen en espera.}}',
 		syncedAndRemaining: '{synced} {remaining}',
-		syncedOffline:
-			'{count, plural, one {# acción sin conexión sincronizada.} other {# acciones sin conexión sincronizadas.}}',
-		queued:
-			'{count, plural, one {# acción sin conexión espera para sincronizarse.} other {# acciones sin conexión esperan para sincronizarse.}}',
-		reviewNeeded:
-			'{count, plural, one {# acción necesita tu revisión.} other {# acciones necesitan tu revisión.}}',
+		syncedOffline: '{count, plural, one {# cambio enviado.} other {# cambios enviados.}}',
 		replayUnsupported:
 			'Este navegador no puede enviar la cola desde aquí. Abre la app por https en un navegador actual para que se puedan transferir las acciones.',
 		nothingLeft: 'Ya no hay acciones en espera.',
@@ -146,8 +141,7 @@ export default {
 		wgQueued:
 			'{count, plural, =0 {No hay acciones en espera} one {# acción en espera} other {# acciones en espera}}',
 		queueLabel: 'Acciones sin conexión en espera',
-		hidden:
-			'+{count, plural, one {# acción más} other {# acciones más}} en la cola. {link} abre la lista completa.',
+		hidden: '+{count, plural, one {# acción más} other {# acciones más}} en la cola.',
 		hiddenLink: 'Revisar todas las acciones',
 		age: {
 			unclear: 'Hora poco clara',
@@ -156,13 +150,6 @@ export default {
 			minutes: 'hace {count} min',
 			hours: 'hace {count} h',
 			days: 'hace {count, plural, one {# día} other {# días}}',
-		},
-		label: {
-			checking: 'Comprobando…',
-			browserOffline: 'Modo sin conexión',
-			serverUnreachable: 'Servidor no disponible',
-			unauthenticated: 'Inicio de sesión necesario',
-			ready: 'De nuevo en línea',
 		},
 		title: {
 			checking: 'Comprobando tu conexión…',
@@ -174,43 +161,28 @@ export default {
 		description: {
 			checking: 'Un momento, estamos comprobando tu conexión y tu cuenta.',
 			browserOffline:
-				'Tus acciones guardadas en el dispositivo siguen visibles. Cuando vuelvas a tener conexión, podrás sincronizarlas.',
+				'Lo que has anotado está guardado en este dispositivo. Cuando vuelvas a tener conexión, podrás sincronizarlo.',
+			browserOfflineEmpty: 'Cuando vuelvas a tener conexión, podrás seguir aquí.',
 			serverUnreachable:
-				'El servidor no responde ahora mismo. Tus acciones guardadas en el dispositivo se conservan; inténtalo de nuevo más tarde.',
-			unauthenticated: 'Las acciones sin conexión y los pisos recordados pertenecen a tu cuenta.',
-			readyWithFlat: 'Tu conexión ha vuelto. Sincroniza las acciones en espera o vuelve a tu piso.',
-			readyWithoutFlat: 'Tu conexión ha vuelto. Ya puedes sincronizar las acciones en espera.',
+				'El servidor no responde ahora mismo. Lo que has anotado sigue guardado en este dispositivo.',
 		},
 		recheckLabel: 'Comprobar de nuevo el estado sin conexión',
-		recheck: 'Comprobar',
+		recheck: 'Comprobar de nuevo',
 		backTo: 'Volver a {name}',
 		signIn: 'Iniciar sesión',
 		syncingLabel: 'Sincronizando acciones sin conexión',
 		syncNowLabel: 'Sincronizar ahora las acciones sin conexión',
 		syncNow: 'Sincronizar ahora',
-		syncTitle: 'Sincronizar',
 		otherAccount: 'Aquí no se muestran las acciones de otra cuenta en este dispositivo.',
 		signInFirst: 'Inicia sesión antes de sincronizar las acciones sin conexión.',
 		noMatchingFlat: 'El piso de estas acciones no está en tu cuenta. Siguen guardadas.',
-		stays: 'Guardado en este dispositivo: {modules}.',
-		reloadOnline: 'Vuelve a cargar la página cuando tengas conexión.',
 		flats: {
-			titleNone: 'Tus pisos',
-			titleSome: 'Volver a tu piso',
+			title: 'Tus pisos',
 			openLater:
 				'{count, plural, one {Tu piso se abrirá cuando vuelvas a tener conexión.} other {Tus pisos se abrirán cuando vuelvas a tener conexión.}}',
-			looking: 'Buscando pisos recordados…',
 			codeMissing:
-				'Has iniciado sesión en este dispositivo, pero tu piso no está guardado aquí. Abre la página de inicio de sesión y elígelo entre tus pisos.',
-			codeMissingOffline:
-				'Has iniciado sesión en un piso en este dispositivo, pero no está guardado aquí. Cuando vuelvas a tener conexión, recarga la página y podrás abrir tu piso de nuevo.',
-			noneRemembered:
-				'Todavía no hay ningún piso recordado en este dispositivo. Abre la página de inicio de sesión para unirte con un enlace de invitación.',
-			noneRememberedOffline:
-				'Todavía no hay ningún piso recordado en este dispositivo. Cuando vuelvas a tener conexión, podrás unirte de nuevo con un enlace de invitación.',
-			listLabel: 'Pisos conocidos',
-			open: 'Abrir {name}',
-			checkActions: 'Revisar acciones',
+				'Tu piso no está guardado en este dispositivo. Inicia sesión y ábrelo desde tu lista.',
+			noneRemembered: 'Todavía no hay ningún piso guardado en este dispositivo.',
 			signIn: 'Ir al inicio de sesión',
 		},
 	},

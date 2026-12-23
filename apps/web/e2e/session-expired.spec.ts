@@ -25,8 +25,8 @@ test.describe('session expired banner', () => {
 		await page.goto(path);
 
 		const banner = page.locator('[data-session-banner]');
-		await expect(banner).toContainText('Deine Sitzung ist abgelaufen');
-		await expect(banner.getByRole('link', { name: 'Neu anmelden' })).toHaveAttribute(
+		await expect(banner).toContainText('Du bist abgemeldet');
+		await expect(banner.getByRole('link', { name: 'Anmelden' })).toHaveAttribute(
 			'href',
 			`/login?next=${encodeURIComponent(path)}`,
 		);

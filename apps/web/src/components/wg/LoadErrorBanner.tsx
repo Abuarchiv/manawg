@@ -4,6 +4,7 @@ import { RotateCw } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { ThingPhoto } from '@/components/ui/thing';
 import { type Message, useMessage } from '@/shared/i18n/message';
 
 interface LoadErrorBannerProps {
@@ -23,22 +24,32 @@ export function LoadErrorBanner({ message, onRetry, busy, retryLabel }: LoadErro
 	const t = useMessage();
 	const text = (value: string | Message) => (typeof value === 'string' ? value : t(value));
 	return (
-		<Alert variant="destructive" className="flex flex-wrap items-center gap-x-3 gap-y-2">
-			<AlertDescription className="min-w-0 flex-1 basis-48 text-current">
-				{text(message)}
-			</AlertDescription>
-			<Button
-				variant="outline"
-				size="sm"
-				type="button"
-				// aria-disabled instead of disabled: a disabled button drops keyboard focus mid-retry.
-				onClick={busy ? undefined : onRetry}
-				aria-disabled={busy}
-				className="max-w-full shrink-0 whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50"
+		<Alert
+			role="alert"
+			className="flex items-center gap-4 rounded-[1.75rem] py-4 pr-5 text-foreground"
+		>
+			<span
+				aria-hidden
+				className="flex size-16 shrink-0 items-center justify-center self-start rounded-full bg-rose"
 			>
-				{busy ? <Spinner aria-hidden /> : <RotateCw data-icon="inline-start" aria-hidden />}
-				{busy ? t({ key: 'common.loading' }) : text(retryLabel)}
-			</Button>
+				<ThingPhoto thing="router" box={54} />
+			</span>
+			<div className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
+				<AlertDescription className="text-body font-semibold text-pretty text-current">
+					{text(message)}
+				</AlertDescription>
+				<Button
+					size="sm"
+					type="button"
+					// aria-disabled instead of disabled: a disabled button drops keyboard focus mid-retry.
+					onClick={busy ? undefined : onRetry}
+					aria-disabled={busy}
+					className="aria-disabled:pointer-events-none aria-disabled:opacity-60"
+				>
+					{busy ? <Spinner aria-hidden /> : <RotateCw data-icon="inline-start" aria-hidden />}
+					{busy ? t({ key: 'common.loading' }) : text(retryLabel)}
+				</Button>
+			</div>
 		</Alert>
 	);
 }

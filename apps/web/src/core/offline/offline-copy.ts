@@ -26,16 +26,6 @@ export function manualSyncResultMessage(
 
 export const SYNC_NOT_STARTED_MESSAGE: Message = { key: 'offline.copy.syncNotStarted' };
 
-/** Banner line while actions wait for the sync. */
-export function queuedOfflineActionsMessage(count: number): Message {
-	return { key: 'offline.copy.queued', values: { count } };
-}
-
-/** Actions that sync will not retry on its own: the person has to look at them first. */
-export function offlineReviewNeededMessage(count: number): Message {
-	return { key: 'offline.copy.reviewNeeded', values: { count } };
-}
-
 /** Shown when this browser can hold the queue but never replay it (no Web Locks). */
 export const OFFLINE_REPLAY_UNSUPPORTED_MESSAGE: Message = {
 	key: 'offline.copy.replayUnsupported',

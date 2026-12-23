@@ -1,11 +1,12 @@
 'use client';
 
-import { Check, Loader2, Megaphone } from 'lucide-react';
+import { Check, Megaphone } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useText } from '@/components/wg/use-text';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { formatEuroCents } from '@/core/utils/money';
@@ -14,8 +15,10 @@ import {
 	ChoreCompleteDialog,
 	completeTriggerLabel,
 } from '@/features/chores/components/ChoreCompleteDialog';
+import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
+import { haptic } from '@/shared/lib/haptics';
 import { choreThing, expenseThing, type Thing } from '@/shared/things';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 
@@ -23,13 +26,21 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 	if (item.people) {
 		const several = item.people.length > 1;
 		return (
-			<span className="flex w-13 shrink-0">
+			<span className="relative flex size-[52px] shrink-0">
 				{item.people.slice(0, 2).map((name, index) => (
 					<MemberAvatar
 						key={name}
 						name={name}
-						size={several ? 34 : 52}
-						className={several ? cn('ring-2 ring-background', index > 0 && '-ml-3.5') : ''}
+						size={several ? 32 : 52}
+						// Two people stand diagonally, so both initials stay readable.
+						className={
+							several
+								? cn(
+										'absolute',
+										index > 0 ? 'right-0 bottom-0 ring-2 ring-background' : 'top-0 left-0',
+									)
+								: ''
+						}
 					/>
 				))}
 			</span>
@@ -37,7 +48,7 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 	}
 	if (item.kind === 'announcement') {
 		return (
-			<span className="flex size-13 shrink-0 items-center justify-center rounded-lg bg-lemon">
+			<span className="flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-lemon">
 				<Megaphone className="size-5.5" aria-hidden />
 			</span>
 		);
@@ -45,9 +56,9 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 	const things: Partial<Record<TodayImportantItem['kind'], Thing>> = {
 		chore: choreThing(title),
 		recurring: expenseThing(title),
-		absence: 'travelbag',
+		absence: 'suitcase',
 	};
-	return <ThingTile thing={things[item.kind]} name={title} tinted={item.kind === 'chore'} />;
+	return <ThingTile thing={things[item.kind]} tinted={item.kind === 'chore'} />;
 }
 
 export function TodayRow({
@@ -57,28 +68,34 @@ export function TodayRow({
 	item: TodayImportantItem;
 	completion: HomeChoreCompletion;
 }) {
-	const t = useTranslations('home.forYou');
+	const tStage = useTranslations('home.stage');
 	const text = useText();
 	const locale = useLocale() as Locale;
 	const title = text(item.title);
 	const checkable = item.kind === 'chore' && item.isPersonal && Boolean(item.entityId);
 	const action = getChoreStatus(item.expectedNextDueAt ?? '').action;
 	const pending = completion.pendingChoreId === item.entityId;
-	return (
-		<li className="flex min-w-0 items-center gap-2">
+	const checked = checkable && completion.checkedChoreId === item.entityId;
+
+	function complete() {
+		if (pending) return;
+		if (action !== 'catchUp') haptic('light');
+		completion.check(item, 'row');
+	}
+
+	const row = (
+		<div className="flex min-w-0 items-center gap-2 px-5">
 			<Link
 				href={item.href}
-				className="flex min-h-17 min-w-0 flex-1 items-center gap-3.5 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-[0.98] motion-safe:transition-transform motion-safe:duration-150"
+				className="flex min-h-17 min-w-0 flex-1 items-center gap-3.5 rounded-xl py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 			>
 				<RowPicture item={item} title={title} />
 				<span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-					<span className="flex min-w-28 flex-1 flex-col">
+					<span className="flex min-w-[min(7rem,100%)] flex-1 flex-col">
 						<span className="line-clamp-2 text-body font-semibold break-words">{title}</span>
-						<span className="text-meta text-muted-foreground">
-							{pending ? t('saving') : text(item.detail)}
-						</span>
+						<span className="text-meta text-muted-foreground">{text(item.detail)}</span>
 					</span>
-					{item.amountCents !== undefined && !pending && (
+					{item.amountCents !== undefined && (
 						<span className="text-body font-semibold whitespace-nowrap">
 							{formatEuroCents(Math.abs(item.amountCents), item.currency, { locale })}
 						</span>
@@ -90,19 +107,18 @@ export function TodayRow({
 					<Button
 						variant="outline"
 						size="icon"
-						className="shrink-0"
+						className={cn(
+							'shrink-0',
+							checked &&
+								'border-yellow bg-yellow text-on-yellow hover:bg-yellow motion-safe:scale-110 dark:bg-yellow',
+						)}
 						aria-label={text(completeTriggerLabel(title, action))}
+						data-complete={item.entityId}
 						// aria-disabled instead of disabled: otherwise the button loses focus while saving.
 						aria-disabled={pending}
-						onClick={() => {
-							if (!pending) completion.check(item);
-						}}
+						onClick={complete}
 					>
-						{pending ? (
-							<Loader2 className="animate-spin" aria-hidden />
-						) : (
-							<Check strokeWidth={2.4} aria-hidden />
-						)}
+						<CompletionMark completing={pending} completed={checked} />
 					</Button>
 					<ChoreCompleteDialog
 						open={completion.confirmItem?.entityId === item.entityId}
@@ -111,10 +127,14 @@ export function TodayRow({
 						busy={pending}
 						error={completion.completeError}
 						onCancel={completion.cancel}
-						onConfirm={() => void completion.confirm(item)}
+						onConfirm={() => void completion.confirm(item, 'row')}
 					/>
 				</>
 			)}
-		</li>
+		</div>
+	);
+	if (!checkable) return row;
+	return (
+		<SwipeRow right={{ icon: Check, label: tStage('done'), onCommit: complete }}>{row}</SwipeRow>
 	);
 }

@@ -81,7 +81,11 @@ test.describe('solo invite row', () => {
 		await setupMember(page);
 	});
 
-	for (const path of ['/expenses', '/shopping', '/chores']) {
+	for (const [path, emptyText] of [
+		['/expenses', 'Noch keine Ausgaben'],
+		['/shopping', 'Die Liste ist leer'],
+		['/chores', 'Noch keine Aufgaben'],
+	] as const) {
 		test(`a solo WG shows the invite on the empty ${path} page`, async ({ page }) => {
 			await mockEmptyLists(page, SOLO_BASE);
 			await open(page, SOLO_WG.shareCode, path);
@@ -94,7 +98,7 @@ test.describe('solo invite row', () => {
 		test(`a WG with flatmates shows no invite on the empty ${path} page`, async ({ page }) => {
 			await mockEmptyLists(page, DUO_BASE);
 			await open(page, FIXTURE_WG.shareCode, path);
-			await expect(page.locator('[data-slot="empty"]')).toBeVisible();
+			await expect(page.getByText(emptyText)).toBeVisible();
 			await expect(page.getByText(SOLO_TEXT)).toHaveCount(0);
 		});
 	}
@@ -174,9 +178,9 @@ test.describe('Start card', () => {
 	test('dismissing while solo snoozes the card for three days', async ({ page }) => {
 		await mockEmptyLists(page, SOLO_BASE);
 		await open(page, SOLO_WG.shareCode);
-		const card = page.getByRole('heading', { name: 'Eure WG ist bereit' });
+		const card = page.getByText('Hol deine WG dazu');
 		await expect(card).toBeVisible();
-		await page.getByRole('button', { name: 'Später erinnern' }).click();
+		await page.getByRole('button', { name: 'Später' }).click();
 		await expect(card).toHaveCount(0);
 
 		const stored = await page.evaluate((key) => localStorage.getItem(key), SOLO_KEY);
@@ -184,7 +188,7 @@ test.describe('Start card', () => {
 
 		await page.reload();
 		await dismissOnboarding(page);
-		await expect(page.getByRole('heading', { name: 'Eure WG ist bereit' })).toHaveCount(0);
+		await expect(page.getByText('Hol deine WG dazu')).toHaveCount(0);
 
 		// After three days it returns, as does the legacy permanent value.
 		for (const value of [String(Date.now() - 4 * DAY_MS), '1']) {
@@ -194,7 +198,7 @@ test.describe('Start card', () => {
 			});
 			await page.reload();
 			await dismissOnboarding(page);
-			await expect(page.getByRole('heading', { name: 'Eure WG ist bereit' })).toBeVisible();
+			await expect(page.getByText('Hol deine WG dazu')).toBeVisible();
 		}
 	});
 
@@ -604,7 +608,9 @@ test.describe('Start card', () => {
 			value: String(Date.now()),
 		});
 		await open(page, SOLO_WG.shareCode);
-		await expect(page.getByRole('heading', { name: 'Diese Woche' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'So fangt ihr an' })).toBeVisible();
+		// The invitation stays in reach: it leads the list instead of the page.
+		await expect(page.getByRole('link', { name: /^Mitbewohner einladen/ })).toBeVisible();
 		await page.waitForTimeout(1000);
 		await expect(page.locator('[data-invite-card-link]')).toHaveCount(0);
 		expect(requested).toBe(0);
@@ -703,83 +709,19 @@ test.describe('Start card', () => {
 		await expect(
 			page.getByText('Mina ist dabei. Startet mit der ersten Ausgabe oder dem Einkauf.'),
 		).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Ausgabe hinzufügen' })).toHaveAttribute(
-			'href',
-			`/wg/${FIXTURE_WG.shareCode}/expenses?new=1`,
-		);
-		await expect(page.getByRole('link', { name: 'Einkauf öffnen' })).toBeVisible();
 		await expect(
-			page.getByRole('button', { name: 'Mitbewohner einladen', exact: true }),
-		).toBeVisible();
+			page.getByRole('link', { name: 'Ausgabe eintragen', exact: true }),
+		).toHaveAttribute('href', `/wg/${FIXTURE_WG.shareCode}/expenses?new=1`);
+		await expect(page.getByRole('link', { name: /^Mitbewohner einladen/ })).toHaveAttribute(
+			'href',
+			`/wg/${FIXTURE_WG.shareCode}/settings#access`,
+		);
 
-		await page.getByRole('button', { name: 'Einstiegshinweis dauerhaft ausblenden' }).click();
+		await page.getByRole('button', { name: 'Ausblenden', exact: true }).click();
+		await expect(page.getByText('Eure WG ist bereit')).toHaveCount(0);
 		await page.reload();
 		await dismissOnboarding(page);
-		await expect(page.getByRole('heading', { name: 'Eure WG ist bereit' })).toHaveCount(0);
-	});
-
-	test('with a flatmate a link whose creation spent the tap goes out on the next tap', async ({
-		page,
-	}) => {
-		const readCalls = await strictBrowser(page);
-		await mockEmptyLists(page, DUO_BASE);
-		const created = createdLinks(page, DUO_BASE);
-		await open(page, FIXTURE_WG.shareCode);
-		const invite = page.getByRole('button', { name: 'Mitbewohner einladen', exact: true });
-		await invite.click();
-		await expect(page.getByText('Link erstellt. Tippe nochmal zum Teilen.')).toBeVisible();
-		expect(await readCalls()).toEqual([]);
-		await invite.click();
-		await expect.poll(async () => (await readCalls()).length).toBe(1);
-		const [call] = await readCalls();
-		expect(call).toMatchObject({ via: 'copy', inClick: true });
-		expect(call?.text).toContain('/invite/fixture-invite-token01');
-		// The second tap shared the kept link instead of asking for another one.
-		expect(created).toHaveLength(1);
-	});
-
-	test('a welcome invitation revoked between taps is never shared', async ({ page }) => {
-		const readCalls = await strictBrowser(page);
-		await mockEmptyLists(page, DUO_BASE);
-		const created = createdLinks(page, DUO_BASE);
-		await page.route(`**${DUO_BASE}/invites`, (route) =>
-			route.request().method() === 'GET'
-				? route.fulfill({ json: { invites: [] } })
-				: route.fallback(),
-		);
-		await open(page, FIXTURE_WG.shareCode);
-		const invite = page.getByRole('button', { name: 'Mitbewohner einladen', exact: true });
-		await invite.click();
-		await expect(page.getByText('Link erstellt. Tippe nochmal zum Teilen.')).toBeVisible();
-		await invite.click();
-		await expect(page.getByText('Einladung konnte nicht geteilt werden.')).toBeVisible();
-		expect(await readCalls()).toEqual([]);
-		expect(created).toHaveLength(1);
-	});
-
-	test('an expired welcome invitation is never shared even if it appears in the list', async ({
-		page,
-	}) => {
-		const readCalls = await strictBrowser(page);
-		await mockEmptyLists(page, DUO_BASE);
-		await page.route(`**${DUO_BASE}/invites`, (route) => {
-			if (route.request().method() === 'POST') {
-				return route.fulfill({
-					json: {
-						id: OLD_INVITE_ID,
-						url: 'https://example.test/invite/old',
-						expiresAt: new Date(Date.now() - 1000).toISOString(),
-					},
-				});
-			}
-			return route.fulfill({ json: { invites: [{ id: OLD_INVITE_ID }] } });
-		});
-		await open(page, FIXTURE_WG.shareCode);
-		const invite = page.getByRole('button', { name: 'Mitbewohner einladen', exact: true });
-		await invite.click();
-		await expect(page.getByText('Link erstellt. Tippe nochmal zum Teilen.')).toBeVisible();
-		await invite.click();
-		await expect(page.getByText('Einladung konnte nicht geteilt werden.')).toBeVisible();
-		expect(await readCalls()).toEqual([]);
+		await expect(page.getByRole('heading', { name: 'So fangt ihr an' })).toBeVisible();
+		await expect(page.getByText('Eure WG ist bereit')).toHaveCount(0);
 	});
 });
