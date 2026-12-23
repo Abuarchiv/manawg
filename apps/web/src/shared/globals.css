@@ -238,13 +238,16 @@ body {
 	overscroll-behavior-y: none;
 	touch-action: manipulation;
 }
-button,
-[role="button"],
-a[href],
-label[for],
-input[type="checkbox"],
-input[type="radio"] {
-	touch-action: manipulation;
+/* In the base layer, so that a control that is dragged can switch it off. */
+@layer base {
+	button,
+	[role="button"],
+	a[href],
+	label[for],
+	input[type="checkbox"],
+	input[type="radio"] {
+		touch-action: manipulation;
+	}
 }
 
 /* 2b. App-chrome elements never selectable — nav bars, headers, FABs, modal
