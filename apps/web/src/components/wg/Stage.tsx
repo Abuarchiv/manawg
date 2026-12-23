@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/cn';
 import { StageEdge } from './StageEdge';
 
 /**
- * Coloured top of a page: the one thing that matters now. It runs up behind the header and the
+ * Coloured top of a page: the one thing that matters now, or what its content adds up to. It runs up behind the header and the
  * status bar, and the white StageSheet below slides over it. At most one per page.
  */
 export function Stage({ children, className }: { children: ReactNode; className?: string }) {

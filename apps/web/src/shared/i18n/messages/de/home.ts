@@ -158,10 +158,8 @@ export default {
 			request: '{self, select, yes {bittest um Hilfe} other {bittet um Hilfe}}',
 			decision: 'an die WG',
 		},
-		bought:
-			'{self, select, yes {<b>Du</b> hast {thing} gekauft} other {<b>{name}</b> hat {thing} gekauft}}',
-		finished:
-			'{self, select, yes {<b>Du</b> hast {thing} erledigt} other {<b>{name}</b> hat {thing} erledigt}}',
+		bought: '{who} {self, select, yes {hast} other {hat}} {thing} gekauft',
+		finished: '{who} {self, select, yes {hast} other {hat}} {thing} erledigt',
 		trip: 'Eingekauft',
 		comments: '{count, plural, =0 {Antworten} one {# Antwort} other {# Antworten}}',
 	},

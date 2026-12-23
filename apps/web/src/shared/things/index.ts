@@ -41,7 +41,8 @@ const GROCERIES: readonly Rule[] = [
 	['tissue', /taschentuch|tissue|panuelo/],
 	['detergent', /waschmittel|weichspuler|detergent|softener|suavizante/],
 	['shampoo', /shampoo|duschgel|haarspulung|conditioner|shower gel|champu|gel de ducha/],
-	['spray', /reiniger|cleaner|limpiador/],
+	['spray', /reiniger|putzmittel|cleaner|limpiador/],
+	['detergent', /spulmaschine|\btabs?\b|dishwasher|lavaplatos/],
 	[
 		'oatmilk',
 		/(hafer|soja|mandel)(milch|drink)|(oat|soy|almond) ?(milk|drink)|(leche|bebida) de (avena|soja|almendra)/,
@@ -119,6 +120,12 @@ const EXPENSES: readonly Rule[] = [
 	],
 ];
 
+const EVENTS: readonly Rule[] = [
+	['coffeecup', /kaffee|coffee|\bcafe\b|plenum|meeting|besprechung|treffen|reunion|\bjunta\b/],
+	['travelbag', /besuch|\bvisit|\bvisita|eltern|parents|padres/],
+	['gift', /weihnacht|christmas|\bxmas|navidad|wichtel/],
+];
+
 const plain = (text: string) =>
 	text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 
@@ -134,7 +141,7 @@ export const expenseThing = (title: string): Thing =>
 	find(EXPENSES, title) ?? find(GROCERIES, title) ?? 'receipt';
 /** Undefined for events without a photo. */
 export const eventThing = (title: string): Thing | undefined =>
-	find(EXPENSES, title) ?? find(CHORES, title);
+	find(EVENTS, title) ?? find(EXPENSES, title) ?? find(CHORES, title) ?? find(GROCERIES, title);
 
 export const thingUrl = (thing: Thing) => `/things/${thing}.webp`;
 export const thingRatio = (thing: Thing) => SIZES[thing][0] / SIZES[thing][1];

@@ -395,7 +395,7 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 		animation-range: 0 4rem;
 	}
 }
-/* Coloured top of start and money. The colour runs up behind the header and the status bar; the
+/* Coloured top of a page. The colour runs up behind the header and the status bar; the
    white sheet below covers the last 2rem. */
 .stage {
 	position: relative;
@@ -713,10 +713,12 @@ html:has([data-page-primary-action="round"]) .tab-capsule {
 }
 
 /* 4. Responsive media — never overflow their container */
-img,
-video {
-	max-width: 100%;
-	height: auto;
+@layer base {
+	img,
+	video {
+		max-width: 100%;
+		height: auto;
+	}
 }
 
 /* Preflight supplies inherited form fonts in @layer base, so font-mono

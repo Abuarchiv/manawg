@@ -163,10 +163,8 @@ export default {
 			request: '{self, select, yes {pides ayuda} other {pide ayuda}}',
 			decision: 'al piso',
 		},
-		bought:
-			'{self, select, yes {<b>Tú</b> has comprado {thing}} other {<b>{name}</b> ha comprado {thing}}}',
-		finished:
-			'{self, select, yes {<b>Tú</b> has terminado {thing}} other {<b>{name}</b> ha terminado {thing}}}',
+		bought: '{who} {self, select, yes {has} other {ha}} comprado {thing}',
+		finished: '{who} {self, select, yes {has} other {ha}} terminado {thing}',
 		trip: 'Comprado',
 		comments: '{count, plural, =0 {Responder} one {# respuesta} other {# respuestas}}',
 	},

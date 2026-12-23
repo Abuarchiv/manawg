@@ -97,7 +97,7 @@ export function StartStage({
 				<p className={headline}>{title}</p>
 			</div>
 			<Button
-				className="h-12 px-4 aria-disabled:opacity-60"
+				className="h-12 gap-[8px] px-[16px] text-[min(1rem,7vw)] aria-disabled:opacity-60"
 				aria-label={text(completeTriggerLabel(title, action))}
 				// aria-disabled instead of disabled: otherwise the button loses focus while saving.
 				aria-disabled={pending}

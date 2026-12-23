@@ -15,6 +15,10 @@ import { cn } from '@/shared/lib/cn';
 
 const TITLE = 'app-header-title min-w-0 flex-1 truncate font-bold';
 
+/** Large, but on a narrow phone or with zoomed text only as large as the room beside the buttons. */
+const fittingSize = (letters: number, hasBack: boolean) =>
+	`min(1.75rem, calc((min(100vw, var(--app-frame-width)) - ${hasBack ? 196 : 142}px) / ${Math.max(letters, 1) * 0.6}))`;
+
 /**
  * One header for all WG pages: the large title on the left, chat and settings as floating glass
  * buttons on the right. The start page's title is the page <h1>; every other page has its own <h1>,
@@ -29,6 +33,7 @@ export function WgAppHeader() {
 	const slug = pathname.split('/')[3] ?? '';
 	const detail = DETAIL_PAGES[slug];
 	const title = detail?.title ?? getWgSection(pathname)?.label;
+	const titleText = title ? navText(title, message) : '';
 	const ref = useRef<HTMLElement>(null);
 	// The chat computes its frame height from the viewport and needs the header height.
 	useLayoutEffect(() => {
@@ -50,7 +55,7 @@ export function WgAppHeader() {
 		<header
 			ref={ref}
 			data-app-chrome
-			className="app-header pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 mx-auto flex w-full max-w-[var(--app-frame-width)] items-center gap-2.5 px-4 pt-2 pb-1.5 [&>a]:pointer-events-auto"
+			className="app-header pointer-events-none sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px))] z-20 mx-auto flex w-full max-w-[var(--app-frame-width)] items-center gap-[10px] px-[16px] pt-2 pb-1.5 [&>a]:pointer-events-auto"
 		>
 			{detail && (
 				<BackLink href={`${baseHref}${detail.back}`} label={navText(detail.backLabel, message)} />
@@ -64,18 +69,22 @@ export function WgAppHeader() {
 					{wg.name}
 				</h1>
 			) : (
-				<p aria-hidden className={cn(TITLE, 'text-2xl')}>
-					{title ? navText(title, message) : null}
+				<p
+					aria-hidden
+					className={cn(TITLE, 'text-2xl leading-tight')}
+					style={{ fontSize: fittingSize(titleText.length, Boolean(detail)) }}
+				>
+					{titleText}
 				</p>
 			)}
 			<ChatTopBarLink
 				href={`${baseHref}/chat`}
-				className="glass relative flex size-11 shrink-0 items-center justify-center rounded-full"
+				className="glass relative flex size-[44px] shrink-0 items-center justify-center rounded-full"
 			/>
 			<Link
 				href={`${baseHref}/settings`}
 				aria-label={t('settingsLabel')}
-				className="glass flex size-11 shrink-0 items-center justify-center rounded-full"
+				className="glass flex size-[44px] shrink-0 items-center justify-center rounded-full"
 			>
 				<MemberAvatar name={identity.name} size={36} />
 			</Link>

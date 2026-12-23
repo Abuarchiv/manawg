@@ -18,7 +18,7 @@ export function BackLink({ href, label }: BackLinkProps) {
 		<Link
 			href={href}
 			aria-label={t('label', { label })}
-			className="glass flex size-11 shrink-0 items-center justify-center rounded-full"
+			className="glass flex size-[44px] shrink-0 items-center justify-center rounded-full"
 		>
 			<ChevronLeft aria-hidden className="size-6" />
 			<span className="sr-only">{t('label', { label })}</span>

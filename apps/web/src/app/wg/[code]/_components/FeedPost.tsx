@@ -4,6 +4,7 @@ import { MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
+import { richArgument } from '@/components/entry/rich-argument';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -152,16 +153,20 @@ function ThingLine({
 	onReply: (story: Story) => void;
 }) {
 	const t = useTranslations('home.feed');
+	const tStories = useTranslations('home.stories');
 	return (
 		<div className="flex items-center gap-3">
 			<MemberAvatar name={story.memberName} size={40} />
 			<div className="min-w-0 flex-1">
-				<h3 className="line-clamp-3 text-body leading-tight font-normal break-words">
+				<h3 className="line-clamp-4 text-body leading-tight font-normal break-words hyphens-auto">
 					{t.rich(story.kind === 'chore' ? 'finished' : 'bought', {
+						who: richArgument(
+							<b key="who" className="font-bold">
+								{isMe ? tStories('you') : story.memberName}
+							</b>,
+						),
 						self: isMe ? 'yes' : 'no',
-						name: story.memberName,
 						thing: story.subjects.join(', '),
-						b: (chunks) => <b className="font-bold">{chunks}</b>,
 					})}
 				</h3>
 				<When timestamp={story.timestamp} />
@@ -296,7 +301,7 @@ function ChorePost({
 					<ThingPhoto
 						thing={thing}
 						box={138}
-						className="drop-shadow-[0_0.75rem_0.75rem_rgb(0_0_0/0.22)]"
+						className="max-w-full drop-shadow-[0_0.75rem_0.75rem_rgb(0_0_0/0.22)]"
 					/>
 				</span>
 			)}

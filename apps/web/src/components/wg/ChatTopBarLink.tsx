@@ -87,7 +87,7 @@ export function ChatTopBarLink({ href, className }: ChatTopBarLinkProps) {
 			{showBadge && (
 				<Badge
 					aria-hidden
-					className="absolute -top-1 -right-1 h-auto min-h-5.5 min-w-5.5 bg-[#17181a] px-1.5 py-0.5 leading-none font-bold text-white ring-2 ring-background dark:bg-yellow dark:text-on-yellow"
+					className="absolute top-0 -right-1.5 h-auto min-h-5.5 min-w-5.5 bg-[#17181a] px-1.5 py-0.5 leading-none font-bold text-white ring-2 ring-background dark:bg-yellow dark:text-on-yellow"
 				>
 					{badge}
 				</Badge>

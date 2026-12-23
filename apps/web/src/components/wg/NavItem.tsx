@@ -140,7 +140,7 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 				<svg
 					viewBox="0 0 24 24"
 					aria-hidden="true"
-					className="size-6"
+					className="size-[min(1.5rem,28px)]"
 					fill="none"
 					stroke="currentColor"
 					strokeWidth={1.8}
@@ -149,7 +149,7 @@ export function NavItem({ href, label, iconKey, activePrefixes, slugs }: NavItem
 				>
 					{isActive ? FILLED[iconKey] : <path d={OUTLINES[iconKey]} />}
 				</svg>
-				<span className="max-w-full text-center text-[length:clamp(11px,0.6875rem,13px)] leading-3.5 font-semibold tracking-[-0.01em] whitespace-nowrap">
+				<span className="max-w-full text-center text-[length:clamp(11px,0.6875rem,max(11px,3.3vw))] leading-3.5 font-semibold tracking-[-0.01em] whitespace-nowrap">
 					{labelText}
 				</span>
 			</Link>

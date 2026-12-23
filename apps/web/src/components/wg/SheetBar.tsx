@@ -12,7 +12,9 @@ export function SheetBar({ title, action }: { title: ReactNode; action?: ReactNo
 			<DrawerClose render={<Button variant="secondary" size="icon" aria-label={t('close')} />}>
 				<X aria-hidden />
 			</DrawerClose>
-			<DrawerTitle className="text-center text-lg text-balance">{title}</DrawerTitle>
+			<DrawerTitle className="text-center text-[length:min(1.125rem,7vw)] text-balance hyphens-auto [overflow-wrap:anywhere]">
+				{title}
+			</DrawerTitle>
 			{action ?? <span />}
 		</div>
 	);

@@ -106,7 +106,7 @@ export function SwipeRow({
 			>
 				<span
 					className={cn(
-						'flex flex-col items-center gap-0.5 text-xs font-semibold transition-transform duration-200 ease-[cubic-bezier(0.25,1.6,0.5,1)] group-data-armed/swipe:scale-110',
+						'flex max-w-20 flex-col items-center gap-0.5 text-center text-xs leading-tight font-semibold hyphens-auto transition-transform duration-200 ease-[cubic-bezier(0.25,1.6,0.5,1)] group-data-armed/swipe:scale-110',
 						side === 'right' ? 'origin-left' : 'origin-right',
 					)}
 				>
