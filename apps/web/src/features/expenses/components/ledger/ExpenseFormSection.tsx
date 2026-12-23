@@ -352,7 +352,8 @@ function ExpenseForm({
 						</div>
 						<div
 							className={cn(
-								'flex shrink-0 flex-col gap-2 bg-popover px-5 pt-2',
+								// The fields run out softly above the button, so it shows that there is more.
+								"relative flex shrink-0 flex-col gap-2 bg-popover px-5 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-popover before:to-transparent before:content-['']",
 								// The keyboard covers the safe area, so more of the form stays visible.
 								keyboardOpen ? 'pb-2' : 'pb-[max(1.25rem,env(safe-area-inset-bottom))]',
 							)}

@@ -53,7 +53,6 @@ export function SubmitButton({
 				size="lg"
 				onClick={onClick}
 				disabled={pending || disabled}
-				aria-disabled={missing ? true : undefined}
 				aria-busy={pending}
 				aria-label={pending ? undefined : ariaLabel}
 				aria-describedby={missing ? id : undefined}
