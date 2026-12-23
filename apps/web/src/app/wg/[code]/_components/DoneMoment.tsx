@@ -105,11 +105,7 @@ export function DoneMoment({ done }: { done: DoneChore }) {
 								}
 							/>
 						))}
-						<ThingPhoto
-							thing={thing}
-							box={164}
-							className="animate-story-thing drop-shadow-[0_0.75rem_0.75rem_rgb(60_40_0/0.28)]"
-						/>
+						<ThingPhoto thing={thing} box={164} className="animate-story-thing thing-shadow" />
 						<CheckBadge className="-right-3 bottom-1 size-13" size="size-7" />
 					</span>
 					<span className="text-5xl font-extrabold tracking-[-0.04em]">{t('done')}</span>

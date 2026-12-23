@@ -474,12 +474,18 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	border-radius: 2rem 2rem 0 0;
 	background: var(--background);
 }
-.stage-photo {
-	filter: drop-shadow(0 0.75rem 0.75rem rgb(60 40 0 / 0.28));
-	/* Safari cuts a drop shadow at the edge of the image box. */
-	padding: 1.25rem;
-	margin: -1.25rem;
+/* Shadow of a cut-out photo. Safari cuts a drop shadow at the edge of the image box, so the box is
+   wider than the picture and the margin takes that back. When a photo arrives, Safari repaints the
+   picture only and leaves the shadow half drawn; a layer of its own is always drawn whole. */
+@utility thing-shadow {
+	filter: drop-shadow(0 0.75rem 0.75rem rgb(40 30 0 / 0.25));
+	padding: 1.5rem;
+	margin: -1.5rem;
 	box-sizing: content-box;
+	will-change: transform;
+}
+.stage-photo {
+	@apply thing-shadow;
 	animation: stage-photo-in 0.55s cubic-bezier(0.25, 1.35, 0.5, 1) both;
 }
 @keyframes stage-photo-in {

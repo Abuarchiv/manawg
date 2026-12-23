@@ -45,7 +45,7 @@ function BigThing({ thing, box, turn = 0 }: { thing: Thing; box: number; turn?: 
 		<ThingPhoto
 			thing={thing}
 			box={box}
-			className="motion-safe:animate-story-thing drop-shadow-[0_1.5rem_1.5rem_rgb(0_0_0/0.22)]"
+			className="motion-safe:animate-story-thing thing-shadow"
 			// Whole things: the spout of the can and the handles of the bag stay in the picture.
 			style={{ ...turned(turn), maxWidth: '84%', maxHeight: '88%' }}
 		/>
@@ -157,11 +157,7 @@ export function StoryPicture({ story }: { story: Story }) {
 								className="motion-safe:animate-story-thing absolute"
 								style={{ ...turned(turn, index * 70), left, top }}
 							>
-								<ThingPhoto
-									thing={thing}
-									box={box}
-									className="drop-shadow-[0_1.5rem_1.5rem_rgb(0_0_0/0.22)]"
-								/>
+								<ThingPhoto thing={thing} box={box} className="thing-shadow" />
 							</span>
 						);
 					})

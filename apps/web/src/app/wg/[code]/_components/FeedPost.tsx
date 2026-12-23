@@ -315,7 +315,7 @@ function ChorePost({
 						thing={thing}
 						box={138}
 						style={{ width: '100%', height: '100%', maxHeight: '8.5rem' }}
-						className="drop-shadow-[0_0.75rem_0.75rem_rgb(0_0_0/0.22)]"
+						className="thing-shadow"
 					/>
 				</span>
 			)}

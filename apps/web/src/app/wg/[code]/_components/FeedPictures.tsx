@@ -9,7 +9,6 @@ import type { Thing } from '@/shared/things';
 import { MarkedTimes } from './MarkedTimes';
 import { storyThings } from './story-things';
 
-const shadow = 'drop-shadow-[0_0.75rem_0.75rem_rgb(0_0_0/0.22)]';
 const ground =
 	'@container relative isolate flex w-full overflow-hidden before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(ellipse_at_70%_20%,rgb(255_255_255/0.35),transparent_65%)] dark:before:opacity-20';
 
@@ -41,7 +40,7 @@ export function NotePicture({ story }: { story: Story }) {
 						long ? '-mt-5 -mr-2 self-end' : 'absolute top-1/2 right-1 -translate-y-1/2',
 					)}
 				>
-					<ThingPhoto thing={thing} box={long ? 150 : 152} className={cn('rotate-6', shadow)} />
+					<ThingPhoto thing={thing} box={long ? 150 : 152} className="rotate-6 thing-shadow" />
 				</span>
 			)}
 		</span>
@@ -69,7 +68,7 @@ export function ClothPicture({ things }: { things: Thing[] }) {
 						className="absolute"
 						style={{ left, top, transform: `rotate(${turn}deg)` }}
 					>
-						<ThingPhoto thing={thing} box={box} className={shadow} />
+						<ThingPhoto thing={thing} box={box} className="thing-shadow" />
 					</span>
 				);
 			})}
@@ -102,7 +101,7 @@ export function ReceiptPicture({ story }: { story: Story }) {
 			</span>
 			{thing && (
 				<span aria-hidden className="absolute top-1/2 -right-4 -translate-y-1/2 rotate-4">
-					<ThingPhoto thing={thing} box={206} className={shadow} />
+					<ThingPhoto thing={thing} box={206} className="thing-shadow" />
 				</span>
 			)}
 		</span>
