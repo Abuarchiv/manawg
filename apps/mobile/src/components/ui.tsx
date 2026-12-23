@@ -322,5 +322,9 @@ const styles = StyleSheet.create({
 		borderWidth: 2,
 		fontFamily: FONT.regular,
 		fontSize: 17,
+		// iOS reuses the native view of the large amount field, and without values of its own the
+		// placeholder keeps the letter spacing and line height from there.
+		letterSpacing: 0,
+		lineHeight: 22,
 	},
 });

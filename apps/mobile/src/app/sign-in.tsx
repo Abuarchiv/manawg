@@ -116,7 +116,9 @@ export default function SignIn() {
 		>
 			{sentTo ? (
 				<>
+					{/* Without a key, React reuses the name field here and autoFocus does nothing. */}
 					<Field
+						key="code"
 						ref={codeInput}
 						label={t('auth.fields.code', { length: CODE_LENGTH })}
 						hint={t('native.codeSpam')}
@@ -127,7 +129,7 @@ export default function SignIn() {
 						textContentType="oneTimeCode"
 						autoComplete="one-time-code"
 						autoFocus
-						style={{ fontSize: 24, letterSpacing: 6 }}
+						style={{ fontSize: 24, lineHeight: 30, letterSpacing: 6 }}
 					/>
 					<Button
 						label={registering ? t('auth.signUp.confirm') : t('auth.code.submit')}

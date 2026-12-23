@@ -189,6 +189,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		fontFamily: FONT.regular,
 		fontSize: 17,
+		letterSpacing: 0,
+		lineHeight: 22,
 	},
 	aisle: {
 		flexDirection: 'row',

@@ -67,6 +67,10 @@ export function EntryLayout({
 						ref={scroll}
 						keyboardShouldPersistTaps="handled"
 						bounces={false}
+						// Android makes room for the keyboard only after `keyboardDidShow`.
+						onLayout={() => {
+							if (Keyboard.isVisible()) scroll.current?.scrollToEnd();
+						}}
 						contentContainerStyle={{ flexGrow: 1 }}
 					>
 						<View
