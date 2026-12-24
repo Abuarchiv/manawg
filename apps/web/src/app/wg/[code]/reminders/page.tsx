@@ -216,7 +216,7 @@ export default function RemindersPage() {
 			) : (
 				!remindersLoadFailed && (
 					<ReminderNothing
-						thing="coffeecup"
+						thing="coffee"
 						title={remindable.length > 0 ? t('waitTitle') : t('nobodyTitle')}
 						body={remindable.length > 0 ? t('waitBody') : t('nobodyBody')}
 					/>

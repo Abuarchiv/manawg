@@ -255,7 +255,7 @@ export function Board({
 			) : loadError && items.length === 0 && alone ? null : isEmpty ? (
 				alone && (
 					<AnnouncementEmpty
-						thing={items.length === 0 ? 'mailbox' : 'coffeecup'}
+						thing={items.length === 0 ? 'mailbox' : 'coffee'}
 						title={t(items.length === 0 ? 'emptyTitle' : 'nothingOpenTitle')}
 						hint={t(items.length === 0 ? 'emptyHint' : 'nothingOpenHint')}
 						onStart={openComposer}

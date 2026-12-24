@@ -206,7 +206,7 @@ test.describe('open payments and balances', () => {
 				});
 				const metrics = await chfBalance.evaluate((row) => {
 					const [name, amount] = row.querySelectorAll<HTMLElement>(
-						':scope > span:last-child > span:first-child > span',
+						':scope > span:last-child > span',
 					);
 					if (!name || !amount) throw new Error('Balance row layout is incomplete');
 					const nameRect = name.getBoundingClientRect();

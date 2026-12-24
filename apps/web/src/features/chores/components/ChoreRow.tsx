@@ -5,10 +5,11 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, HandIcon, SkipIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
+import { PersonPanel } from '@/components/wg/lead-card';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
 import { completeTriggerLabel } from '@/features/chores/components/ChoreCompleteDialog';
-import { LineFace, type OpenChore, PosterFace } from '@/features/chores/components/ChoreFace';
+import { LineFace, type OpenChore } from '@/features/chores/components/ChoreFace';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
@@ -34,8 +35,8 @@ interface ChoreRowProps {
 	/** Done a moment ago: the row says who is next and offers the undo. */
 	finished?: (FinishedChore & { after: PlanChore | undefined; next: string | null }) | undefined;
 	highlighted: boolean;
-	/** As a poster: the chore that counts now. */
-	large?: boolean;
+	/** On a strip in the color of its person: the chore that counts now. */
+	lead?: boolean;
 	/** The day already stands beside the row, so it says the rhythm instead. */
 	dated?: boolean;
 	/** The row turns up in a plan that is already on screen. */
@@ -45,9 +46,6 @@ interface ChoreRowProps {
 	onTakeOver: (chore: PlanChore) => void;
 	onSkip: (chore: PlanChore) => void;
 }
-
-/** What the poster offers besides the one black button of the page. */
-const QUIET = 'bg-primary text-primary-foreground hover:bg-primary/90';
 
 /**
  * What waits for the viewer carries its action in words, everything else a round check. A swipe to
@@ -61,7 +59,7 @@ function OpenRow({
 	completing,
 	completed,
 	highlighted,
-	large = false,
+	lead = false,
 	dated = false,
 	onOpen,
 	onComplete,
@@ -69,7 +67,6 @@ function OpenRow({
 	onSkip,
 }: ChoreRowProps) {
 	const t = useTranslations('chores.row');
-	const tSheet = useTranslations('chores.sheet');
 	const render = useMessage();
 	const locale = useLocale() as Locale;
 	const { state, action, label } = getChoreStatus(chore.nextDueAt);
@@ -99,12 +96,11 @@ function OpenRow({
 		// aria-disabled instead of disabled: the button keeps focus while a request runs.
 		'aria-disabled': busy,
 		className: cn(
-			large && !(isMine && state !== 'planned') && QUIET,
 			!completing && 'aria-disabled:opacity-50',
 			completing && 'motion-safe:scale-[0.97]',
-			completed && !large && 'border-yellow bg-yellow text-on-yellow hover:bg-yellow',
+			completed && 'border-yellow bg-yellow text-on-yellow hover:bg-yellow',
 		),
-		size: large ? ('default' as const) : ('sm' as const),
+		size: lead ? ('default' as const) : ('sm' as const),
 	};
 	const completeProps = {
 		...actionProps,
@@ -113,48 +109,62 @@ function OpenRow({
 	};
 	const mark = { completing, completed };
 
-	const trigger =
-		open || (large && !isMine) ? (
-			<Button
-				{...actionProps}
-				variant="secondary"
-				aria-label={t('takeOverAria', { title: chore.title })}
-				onClick={() => {
-					if (!busy) onTakeOver(chore);
-				}}
-			>
-				{busy && <Spinner data-icon="inline-start" aria-hidden />}
-				{t('takeOver')}
-			</Button>
-		) : isMine && state !== 'planned' ? (
-			<Button {...completeProps}>
-				<CompletionMark {...mark} />
-				{t('done')}
-			</Button>
-		) : large ? (
-			<Button {...completeProps} variant="secondary">
-				{completing && <CompletionMark {...mark} />}
-				{tSheet('complete')}
-			</Button>
-		) : (
-			<Button
-				{...completeProps}
-				variant="outline"
-				size="icon"
-				className={cn(
-					completeProps.className,
-					'mr-1 size-7 border-[1.5px] border-input',
-					completed && 'scale-115 border-yellow',
-				)}
-			>
-				{completing && <CompletionMark {...mark} strokeWidth={3} className="[&_svg]:size-4" />}
-			</Button>
-		);
+	const trigger = open ? (
+		<Button
+			{...actionProps}
+			variant={lead ? 'default' : 'secondary'}
+			aria-label={t('takeOverAria', { title: chore.title })}
+			onClick={() => {
+				if (!busy) onTakeOver(chore);
+			}}
+		>
+			{busy && <Spinner data-icon="inline-start" aria-hidden />}
+			{t('takeOver')}
+		</Button>
+	) : isMine && state !== 'planned' ? (
+		<Button {...completeProps}>
+			<CompletionMark {...mark} />
+			{t('done')}
+		</Button>
+	) : (
+		<Button
+			{...completeProps}
+			variant="outline"
+			size="icon"
+			className={cn(
+				completeProps.className,
+				'mr-1 size-7 border-[1.5px] border-input',
+				completed && 'scale-115 border-yellow',
+			)}
+		>
+			{completing && <CompletionMark {...mark} strokeWidth={3} className="[&_svg]:size-4" />}
+		</Button>
+	);
 
-	const Face = large ? PosterFace : LineFace;
 	const second = isMine
 		? { icon: SkipIcon, label: t('skipSwipe'), onCommit: () => onSkip(chore) }
 		: { icon: HandIcon, label: t('takeOverSwipe'), onCommit: () => onTakeOver(chore) };
+	const face = (
+		<LineFace
+			chore={chore}
+			// On the strip the color says whose it is.
+			person={chore.assignedMemberId && !lead ? assignee : null}
+			pushed={completed}
+			onOpen={onOpen}
+			action={trigger}
+		>
+			{chore.assignedMemberId ? (
+				<>
+					<span className="sr-only">{t('assignedSr')} </span>
+					{who}, {when}
+				</>
+			) : since ? (
+				t('freeSince', { day: rowDay(chore.nextDueAt, locale) })
+			) : (
+				`${t('free')}, ${when}`
+			)}
+		</LineFace>
+	);
 	return (
 		<SwipeRow
 			right={
@@ -165,40 +175,35 @@ function OpenRow({
 			}
 			left={busy ? undefined : second}
 		>
-			<div
-				className={cn(
-					'relative flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 transition-colors duration-700',
-					large ? 'py-2' : 'py-1',
-					highlighted && 'bg-lemon',
-				)}
-			>
-				<Face
-					chore={chore}
-					person={chore.assignedMemberId ? assignee : null}
-					pushed={completed}
-					onOpen={onOpen}
-					action={trigger}
-				>
-					{chore.assignedMemberId ? (
-						<>
-							<span className="sr-only">{t('assignedSr')} </span>
-							{who}, {when}
-						</>
-					) : since ? (
-						t('freeSince', { day: rowDay(chore.nextDueAt, locale) })
-					) : (
-						`${t('free')}, ${when}`
+			{lead ? (
+				<div className={cn('px-5 py-1 transition-colors duration-700', highlighted && 'bg-lemon')}>
+					{/* The same strip as `JustDone`, so it only turns yellow when the chore is done. */}
+					<PersonPanel
+						name={chore.assignedMemberId ? assignee : null}
+						done={completed}
+						className="flex min-h-18 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-2xl p-2.5"
+					>
+						{face}
+					</PersonPanel>
+				</div>
+			) : (
+				<div
+					className={cn(
+						'relative flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 py-1 transition-colors duration-700',
+						highlighted && 'bg-lemon',
 					)}
-				</Face>
-			</div>
+				>
+					{face}
+				</div>
+			)}
 		</SwipeRow>
 	);
 }
 
-/** A chore of the plan: a line, the poster, or for a few seconds what was just done. */
+/** A chore of the plan: a line, the strip of the one that counts now, or for a few seconds what was just done. */
 export function ChoreRow(props: ChoreRowProps) {
-	const { chore, finished, large, appear } = props;
-	const view = finished ? 'done' : large ? 'poster' : 'line';
+	const { chore, finished, lead, appear } = props;
+	const view = finished ? 'done' : lead ? 'lead' : 'line';
 	const ref = useSmoothHeight<HTMLLIElement>(finished?.leaving ? 'gone' : view, appear);
 	const first = useRef(view);
 	const changed = appear || first.current !== view;

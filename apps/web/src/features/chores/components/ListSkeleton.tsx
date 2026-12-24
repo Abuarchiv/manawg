@@ -3,13 +3,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 const TITLE_WIDTHS = ['w-32', 'w-40', 'w-28'];
 
-/** Same shape as the plan: the poster of the own chore, then rows. */
+/** Same shape as the plan: the strip of the own chore, then rows. */
 export function ListSkeleton() {
 	const t = useTranslations('chores.skeleton');
 	return (
 		<div aria-busy="true" role="status" aria-label={t('loading')} className="flex flex-col gap-2">
 			<Skeleton className="h-6 w-24" />
-			<Skeleton className="my-1.5 h-38 rounded-3xl" />
+			<Skeleton className="my-1.5 h-18 rounded-2xl" />
 			{TITLE_WIDTHS.map((width) => (
 				<div key={width} className="flex min-h-16 items-center gap-3">
 					<Skeleton className="size-12 shrink-0 rounded-xl" />

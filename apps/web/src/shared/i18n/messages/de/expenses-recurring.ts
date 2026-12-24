@@ -2,7 +2,7 @@ export default {
 	page: {
 		title: 'Fixkosten',
 		counter: '{active, number} aktiv, {total, number} insgesamt',
-		perMonth: 'Fixkosten pro Monat',
+		perMonth: 'Pro Monat',
 		add: 'Fixkosten hinzufügen',
 		skeletonLabel: 'Fixkosten werden geladen',
 		loadError: {
@@ -67,7 +67,7 @@ export default {
 			'Nur wer die Fixkosten angelegt hat oder Admin der WG ist, kann sie ändern, pausieren oder löschen.',
 	},
 	detail: {
-		bookings: 'Buchungen',
+		nextBooking: 'Nächste Buchung',
 		perMonth: 'Pro Monat',
 		edit: 'Bearbeiten',
 		more: 'Weitere Aktionen: {description}',

@@ -64,7 +64,7 @@ const PAID: readonly Guess[] = [
 			'fries',
 			'sushi',
 			'bowl',
-			'coffeecup',
+			'coffee',
 			'cocktail',
 			'beer',
 		],

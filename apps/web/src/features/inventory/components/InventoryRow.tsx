@@ -63,26 +63,17 @@ export function InventoryRow({
 							single
 							name={item.name}
 							quantity={quantity}
-							threshold={item.threshold}
 							box={48}
 							className="size-12! shrink-0 items-center justify-center"
 						/>
 						<span className="flex min-w-0 flex-1 flex-col gap-0.5">
-							<span className="flex min-w-0 items-center gap-1.5">
-								<span
-									title={item.name}
-									className="line-clamp-2 min-w-0 text-body font-semibold break-words hyphens-auto"
-								>
-									{item.name}
-								</span>
-								{listedBy !== undefined && (
-									// On the narrowest phones it sits on the photo, so the name keeps its line.
-									<ListedBy
-										memberId={listedBy}
-										className="max-[350px]:absolute max-[350px]:bottom-1 max-[350px]:left-3.5"
-									/>
-								)}
+							<span
+								title={item.name}
+								className="line-clamp-2 min-w-0 text-body font-semibold break-words hyphens-auto"
+							>
+								{item.name}
 							</span>
+							{listedBy !== undefined && <ListedBy memberId={listedBy} label={t('shelf.listed')} />}
 						</span>
 					</button>
 					<QuantityStepper name={item.name} quantity={quantity} unit={item.unit} onStep={tap} />

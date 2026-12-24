@@ -41,8 +41,7 @@ All photos come from Unsplash and are used under the [Unsplash License](https://
 | `cinnamon.webp`      | Tijana Drndarski                       | https://unsplash.com/photos/brown-wooden-stick-with-white-background-HJfUAiy488A                              |
 | `cloth.webp`         | GoGoNano                               | https://unsplash.com/photos/gray-microfiber-cloth-resting-on-a-red-car-bDBiGYkr3h8                            |
 | `cocktail.webp`      | James Jeremy Beckers                   | https://unsplash.com/photos/a-glass-filled-with-a-drink-and-a-slice-of-lemon-NKiJFRm8Wyw                      |
-| `coffee.webp`        | mockupbee                              | https://unsplash.com/photos/a-roll-of-toilet-paper-ghsa1586bVU                                                |
-| `coffeecup.webp`     | Mockup Graphics                        | https://unsplash.com/photos/white-ceramic-mug-with-brown-liquid-gkzFuyAeXeY                                   |
+| `coffee.webp`        | Mockup Graphics                        | https://unsplash.com/photos/white-ceramic-mug-with-brown-liquid-gkzFuyAeXeY                                   |
 | `coins.webp`         | Roman Wimmers                          | https://unsplash.com/photos/silver-and-gold-round-coins-9qr4XioEtz4                                           |
 | `cookies.webp`       | Snappr                                 | https://unsplash.com/photos/two-chocolate-chip-cookies-on-a-white-plate-Tk3oXazXd10                           |
 | `corn.webp`          | 大侠 郭                                | https://unsplash.com/photos/two-yellow-corn-cobs-on-a-white-background-pjQwAeJTT5M                            |

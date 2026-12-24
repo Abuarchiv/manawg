@@ -125,7 +125,6 @@ export function StarterShelf({
 											single
 											name={name}
 											quantity={1}
-											threshold={0}
 											box={BOX}
 											className="origin-bottom justify-center"
 										/>

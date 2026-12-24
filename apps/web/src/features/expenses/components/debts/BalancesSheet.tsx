@@ -47,7 +47,6 @@ export function BalancesSheet({
 	const rows = listedMemberBalances(balances, (member) => member.active !== false).sort(
 		(a, b) => Number(isMe(b)) - Number(isMe(a)) || b.balanceCents - a.balanceCents,
 	);
-	const largest = Math.max(1, ...rows.map((row) => Math.abs(row.balanceCents)));
 	return (
 		<Drawer open={open} onOpenChange={onOpenChange}>
 			<DrawerContent ref={popupRef} initialFocus={popupRef}>
@@ -62,28 +61,26 @@ export function BalancesSheet({
 									className="flex min-h-14.5 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 								>
 									<MemberAvatar name={member.memberName} size={48} />
-									<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col gap-1.5">
-										<span className="flex flex-wrap items-baseline justify-between gap-x-3">
-											<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
-												{isMe(member) ? t('balances.you') : member.memberName}
-											</span>
-											<span
-												className={cn(
-													'ml-auto text-body font-semibold',
-													balanceCents === 0 && 'font-normal text-muted-foreground',
-												)}
-											>
-												{balanceCents === 0
-													? t('balances.settled')
-													: t(balanceCents > 0 ? 'balances.gets' : 'balances.owes', {
-															self: isMe(member) ? 'yes' : 'no',
-															amount: formatEuroCents(Math.abs(balanceCents), member.currency, {
-																locale,
-															}),
-														})}
-											</span>
+									<span className="flex min-w-[min(100%,7rem)] flex-1 flex-wrap items-baseline justify-between gap-x-3">
+										<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
+											{isMe(member) ? t('balances.you') : member.memberName}
 										</span>
-										<BalanceBar share={balanceCents / largest} />
+										<span
+											className={cn(
+												'ml-auto text-body font-semibold',
+												balanceCents > 0 && 'text-settled',
+												balanceCents === 0 && 'font-normal text-muted-foreground',
+											)}
+										>
+											{balanceCents === 0
+												? t('balances.settled')
+												: t(balanceCents > 0 ? 'balances.gets' : 'balances.owes', {
+														self: isMe(member) ? 'yes' : 'no',
+														amount: formatEuroCents(Math.abs(balanceCents), member.currency, {
+															locale,
+														}),
+													})}
+										</span>
 									</span>
 								</li>
 							);
@@ -138,21 +135,5 @@ export function BalancesSheet({
 				</div>
 			</DrawerContent>
 		</Drawer>
-	);
-}
-
-/** Behind to the left of the middle, ahead to the right, all on one scale. */
-function BalanceBar({ share }: { share: number }) {
-	return (
-		<span aria-hidden className="relative block h-4 rounded-full bg-secondary">
-			<span
-				className={cn(
-					'absolute inset-y-0 min-w-4 rounded-full',
-					share > 0 ? 'left-1/2 bg-settled' : 'right-1/2 bg-yellow',
-					share === 0 && 'hidden',
-				)}
-				style={{ width: `${Math.abs(share) * 50}%` }}
-			/>
-		</span>
 	);
 }

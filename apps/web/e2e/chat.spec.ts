@@ -542,7 +542,8 @@ test.describe('chat scroll position', () => {
 		);
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await dismissOnboarding(page);
-		await expect(page.getByText('Scroll-Nachricht 39')).toBeVisible({
+		// The time follows the words directly: from 9 to 10 o'clock message 3 reads "39:14" as well.
+		await expect(page.getByText('Scroll-Nachricht 39').last()).toBeVisible({
 			timeout: 15_000,
 		});
 		const viewport = page.locator('[data-slot="message-scroller-viewport"]');

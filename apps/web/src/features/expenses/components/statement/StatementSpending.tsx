@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { ChevronDownIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
 import { CATEGORY_THINGS } from '@/features/expenses/components/ledger/expense-picture';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
@@ -10,7 +11,7 @@ import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
 import { ExpenseLines } from './StatementExpenses';
 
-/** What the month went into: one bar per category; a tap shows its expenses below it. */
+/** What the month went into: one row per category; a tap shows its expenses below it. */
 export function StatementSpending({
 	statement,
 	expenses,
@@ -28,12 +29,12 @@ export function StatementSpending({
 	const tCategories = useTranslations('statement.document.category');
 	const { categories, items } = statement;
 	const [picked, setPicked] = useState<ExpenseCategory | null>(null);
-	const largest = Math.max(1, ...categories.map((entry) => entry.cents));
 
 	return (
 		<ul aria-label={t('categories')} className="@container flex flex-col">
 			{categories.map(({ category, cents }) => {
 				const open = category === picked;
+				const spent = items.filter((item) => item.category === category);
 				return (
 					<li key={category} className="flex min-w-0 flex-col">
 						<button
@@ -47,28 +48,29 @@ export function StatementSpending({
 								size={48}
 								className="@max-[12rem]:hidden"
 							/>
-							<span className="flex min-w-0 flex-1 flex-col gap-1">
-								<span className="flex flex-wrap items-baseline justify-between gap-x-3 text-body leading-tight font-semibold">
-									<span className="min-w-0 hyphens-auto [overflow-wrap:break-word]">
-										{tCategories(category)}
-									</span>{' '}
-									<span className="ml-auto whitespace-nowrap">{money(cents)}</span>
+							<span className="flex min-w-0 flex-1 flex-col">
+								<span className="text-body font-semibold hyphens-auto [overflow-wrap:break-word]">
+									{tCategories(category)}
 								</span>
-								<span aria-hidden className="h-2 overflow-hidden rounded-full bg-secondary">
-									<span
-										className={cn(
-											'block h-full rounded-full bg-yellow duration-500 ease-out motion-safe:animate-in motion-safe:slide-in-from-left',
-										)}
-										style={{ width: `${(cents / largest) * 100}%` }}
-									/>
+								<span className="text-meta text-muted-foreground">
+									{t('count', { count: spent.length })}
 								</span>
 							</span>
+							<span className="text-body font-semibold whitespace-nowrap">{money(cents)}</span>
+							<ChevronDownIcon
+								aria-hidden
+								strokeWidth={2.5}
+								className={cn(
+									'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
+									open && 'rotate-180',
+								)}
+							/>
 						</button>
 						{open && (
 							<div className="pt-1 pb-2 duration-200 animate-in fade-in-0 slide-in-from-top-2">
 								<ExpenseLines
 									label={tCategories(category)}
-									items={items.filter((item) => item.category === category).reverse()}
+									items={spent.reverse()}
 									expenses={expenses}
 									viewerId={viewerId}
 									money={money}

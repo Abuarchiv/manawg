@@ -219,7 +219,7 @@ const EXPENSES: readonly Rule[] = [
 	['sushi', /sushi/],
 	['icecream', /\beis\b|ice cream|helado/],
 	['bowl', /restaurant|\bessen|mittag|dinner|lunch|\bcomida|\bcena\b|lieferando/],
-	['coffeecup', /\bcafe\b|fruhstuck|brunch|breakfast|desayuno/],
+	['coffee', /\bcafe\b|fruhstuck|brunch|breakfast|desayuno/],
 	['plaster', /apotheke|pharmacy|farmacia|\barzt|doctor|medico/],
 	['shampoo', /^dm\b|rossmann|^muller\b|drogerie|drugstore/],
 	['sofa', /mobel|ikea|sofa|couch|furniture|mueble/],
@@ -279,7 +279,7 @@ const EVENTS: readonly Rule[] = [
 		'wrench',
 		/schornstein|zahler|ableser|meter read|\bcontador|hausmeister|techniker|wartung|chimney|caretaker|technician/,
 	],
-	['coffeecup', /kaffee|coffee|\bcafe\b|plenum|meeting|besprechung|treffen|reunion|\bjunta\b/],
+	['coffee', /kaffee|coffee|\bcafe\b|plenum|meeting|besprechung|treffen|reunion|\bjunta\b/],
 	['suitcase', /\bbesuch|\bvisit|\bvisita|eltern|parents|padres/],
 ];
 

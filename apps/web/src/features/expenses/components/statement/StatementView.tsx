@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { StageSheet } from '@/components/wg/Stage';
@@ -46,7 +46,6 @@ export function StatementView({
 	const money = (cents: number, currency = 'EUR') => formatEuroCents(cents, currency, { locale });
 	const viewer = members.find((member) => member.id === viewerId);
 	const month = monthTitle(monthKey, locale, { month: 'long' });
-	const mostPaid = Math.max(...members.map((member) => member.paidCents), 1);
 
 	return (
 		<StageSheet className="print:hidden">
@@ -102,27 +101,16 @@ export function StatementView({
 						{members.map((member) => (
 							<li key={member.id} className="flex min-h-15 min-w-0 items-center gap-3 py-1.5">
 								<MemberAvatar name={member.name} size={48} />
-								<span className="flex min-w-0 flex-1 flex-col gap-1">
-									<span className="flex flex-wrap items-baseline justify-between gap-x-3">
-										<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
-											{member.id === viewerId ? t('you') : member.name}
-										</span>
-										<span className="ml-auto text-body font-semibold whitespace-nowrap">
-											{money(member.paidCents)}
-										</span>
-									</span>
-									<span aria-hidden className="h-2 overflow-hidden rounded-full bg-secondary">
-										<span
-											className="block h-full rounded-full"
-											style={{
-												width: `${(member.paidCents / mostPaid) * 100}%`,
-												background: memberTint(member.name).backgroundColor,
-											}}
-										/>
+								<span className="flex min-w-0 flex-1 flex-col">
+									<span className="text-body font-semibold [overflow-wrap:anywhere]">
+										{member.id === viewerId ? t('you') : member.name}
 									</span>
 									<span className="text-meta text-muted-foreground">
 										{t('share', { amount: money(member.shareCents) })}
 									</span>
+								</span>
+								<span className="text-body font-semibold whitespace-nowrap">
+									{money(member.paidCents)}
 								</span>
 							</li>
 						))}

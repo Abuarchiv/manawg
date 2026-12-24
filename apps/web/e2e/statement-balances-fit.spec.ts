@@ -149,11 +149,6 @@ test.describe('Statement at 320px', () => {
 
 	test('the page shows what is owed and the transfer from debtor to creditor', async ({ page }) => {
 		await openStatement(page);
-		const owed = page
-			.getByText('Du bekommst insgesamt', { exact: true })
-			.locator('xpath=following-sibling::*');
-		await expect(owed).toContainText(/15,00\s€/);
-
 		const transfers = page
 			.getByRole('region', { name: 'Offen aus allen Monaten' })
 			.getByRole('listitem');
@@ -164,7 +159,6 @@ test.describe('Statement at 320px', () => {
 
 	test('open amounts in two currencies show one line each', async ({ page }) => {
 		await openStatement(page, undefined, [dollars]);
-		await expect(page.getByText('Du bekommst insgesamt', { exact: true })).toHaveCount(2);
 		await expect(
 			page.getByRole('region', { name: 'Offen aus allen Monaten' }).getByRole('listitem'),
 		).toHaveCount(2);

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
-import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonField, PersonStrip } from '@/components/wg/PersonStrip';
 import { SheetBar } from '@/components/wg/SheetBar';
 import type { ChoreFairness } from '@/features/chores/chore-fairness';
@@ -92,9 +92,6 @@ export function FairnessSheet({
 	const t = useTranslations('chores.fairness');
 	const tRow = useTranslations('chores.row');
 	const month = useMonth();
-	const count = (id: string) => completions[id] ?? 0;
-	const total = members.reduce((sum, member) => sum + count(member.id), 0);
-	const most = Math.max(1, ...members.map((member) => count(member.id)));
 	return (
 		<Drawer
 			open={open}
@@ -105,21 +102,16 @@ export function FairnessSheet({
 			<DrawerContent>
 				<SheetBar title={t('title')} />
 				<div className="flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-					<p className="flex flex-col items-center text-center">
-						<span className="text-6xl font-cut">{total}</span>
-						<span className="text-body text-muted-foreground">
-							{t('totalIn', { count: total, month })}
-						</span>
-					</p>
-					<ul className="flex flex-col gap-1">
-						{members.map((member) => {
-							const row = fairness.rows.find((entry) => entry.id === member.id);
-							return (
-								<li key={member.id} className="flex min-h-14.5 min-w-0 items-center gap-3">
-									<MemberAvatar name={member.name} size={48} />
-									<span className="flex min-w-0 flex-1 flex-col gap-1.5">
-										<span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
-											<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
+					<section aria-labelledby="fairness-done" className="flex flex-col gap-1">
+						<h3 id="fairness-done">{t('doneIn', { month })}</h3>
+						<ul className="flex flex-col">
+							{members.map((member) => {
+								const row = fairness.rows.find((entry) => entry.id === member.id);
+								return (
+									<li key={member.id} className="flex min-h-14.5 min-w-0 items-center gap-3">
+										<MemberAvatar name={member.name} size={48} />
+										<span className="flex min-w-0 flex-1 flex-col">
+											<span className="text-body font-semibold [overflow-wrap:anywhere]">
 												{member.id === currentMemberId ? tRow('you') : member.name}
 											</span>
 											<span className="text-meta text-muted-foreground">
@@ -127,24 +119,13 @@ export function FairnessSheet({
 													t('current', { count: row.assignedCount, away: String(!row.available) })}
 											</span>
 										</span>
-										<span className="flex items-center gap-2.5">
-											<span
-												aria-hidden
-												className="h-5 min-w-5 rounded-full"
-												style={{
-													width: `${(count(member.id) / most) * 100}%`,
-													backgroundColor: memberTint(member.name).backgroundColor,
-													opacity: count(member.id) ? 1 : 0.25,
-												}}
-											/>
-											<span className="text-body font-bold">{count(member.id)}</span>
-										</span>
-									</span>
-								</li>
-							);
-						})}
-					</ul>
-					<div className="flex items-center gap-3.5">
+										<span className="text-lg font-semibold">{completions[member.id] ?? 0}</span>
+									</li>
+								);
+							})}
+						</ul>
+					</section>
+					<div className="flex items-center gap-3">
 						{suggested && <MemberAvatar name={suggested.name} size={48} />}
 						<p className="flex min-w-0 flex-1 flex-col gap-0.5">
 							{suggested && (

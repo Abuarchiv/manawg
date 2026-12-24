@@ -1,5 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { LEAD_CARD, LEAD_WORDS, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
+import type { ReactNode } from 'react';
 import { PersonThing } from '@/components/wg/PersonThing';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { cn } from '@/shared/lib/cn';
@@ -8,7 +7,7 @@ import { choreThing } from '@/shared/things';
 /** Opens the sheet; the tapped photo travels along. */
 export type OpenChore = (id: string, photo: HTMLElement | null) => void;
 
-export interface FaceProps {
+interface FaceProps {
 	chore: PlanChore;
 	person: string | null;
 	/** The photo gives a short push when the chore is done. */
@@ -44,47 +43,9 @@ const wordWidth = (word: string) =>
 /** From here on a word is long enough to be hyphenated. */
 const WIDEST_EM = 7.9;
 
-/**
- * A poster title gets as large as its longest word allows: 55 % of the poster are for the words,
- * all of it where a large text size leaves no room for the photo.
- */
-const POSTER_TITLE =
-	'text-[length:max(1.125rem,min(var(--size),var(--fit)))] @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.55))] leading-[1.1] font-cut';
 /** Font size at which the longest word of a title fills `share` percent of its container. */
 export const titleFit = (title: string, share: number) =>
 	`${(share / Math.min(WIDEST_EM, Math.max(1, ...title.split(/\s+/).map(wordWidth)))).toFixed(1)}cqw`;
-
-function FaceText({
-	chore,
-	large = false,
-	children,
-}: Pick<FaceProps, 'chore' | 'children'> & { large?: boolean }) {
-	return (
-		<>
-			<span
-				data-slot="item-title"
-				className={cn(
-					'[overflow-wrap:break-word]',
-					hyphenated(chore.title),
-					large ? POSTER_TITLE : 'line-clamp-2 text-body font-semibold',
-				)}
-				style={
-					large
-						? ({
-								'--size': '1.75rem',
-								'--fit': titleFit(chore.title, 53),
-							} as CSSProperties)
-						: undefined
-				}
-			>
-				{chore.title}
-			</span>
-			<span className="min-w-0 text-meta text-muted-foreground [overflow-wrap:break-word]">
-				{children}
-			</span>
-		</>
-	);
-}
 
 /** A chore as a row: its thing with the face of whoever has it, the words, and the action on the right. */
 export function LineFace({
@@ -102,7 +63,7 @@ export function LineFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-14 min-w-[min(4.5rem+11ch,100%)] flex-1 items-center gap-3 rounded-2xl text-left',
+					'flex min-h-14 min-w-[min(4.5rem+11ch,100%)] max-[350px]:min-w-[min(4.5rem+6ch,100%)] flex-1 items-center gap-3 rounded-2xl text-left',
 					PRESS,
 				)}
 			>
@@ -112,7 +73,18 @@ export function LineFace({
 					className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
 				/>
 				<span className="flex min-w-0 flex-1 flex-col gap-0.5 py-1.5">
-					<FaceText chore={chore}>{children}</FaceText>
+					<span
+						data-slot="item-title"
+						className={cn(
+							'line-clamp-2 text-body font-semibold [overflow-wrap:break-word]',
+							hyphenated(chore.title),
+						)}
+					>
+						{chore.title}
+					</span>
+					<span className="min-w-0 text-meta text-muted-foreground [overflow-wrap:break-word]">
+						{children}
+					</span>
 				</span>
 			</button>
 			{action && (
@@ -121,48 +93,5 @@ export function LineFace({
 				</span>
 			)}
 		</>
-	);
-}
-
-/** The one chore that counts now, with its large photo; yellow the moment it is done. */
-export function PosterFace({
-	chore,
-	person,
-	pushed,
-	onOpen,
-	action,
-	children,
-}: FaceProps & { action: ReactNode }) {
-	return (
-		<PersonPanel name={person} done={pushed ?? false} className="w-full">
-			<div className={LEAD_CARD}>
-				<button
-					type="button"
-					aria-haspopup="dialog"
-					onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
-					className={cn(
-						'flex min-h-38 w-full items-end rounded-2xl pb-16 text-left @max-[14rem]:min-h-0 @max-[14rem]:pb-3',
-						PRESS,
-					)}
-				>
-					<span className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
-						<FaceText chore={chore} large>
-							{children}
-						</FaceText>
-					</span>
-					<LeadPhoto
-						thing={choreThing(chore.title)}
-						className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
-					/>
-				</button>
-				<span
-					data-slot="item-actions"
-					// With doubled text it grows, so it stands below the words instead of over them.
-					className="absolute bottom-2 left-0 z-1 flex w-fit @max-[14rem]:static @max-[10rem]:**:[svg]:hidden"
-				>
-					{action}
-				</span>
-			</div>
-		</PersonPanel>
 	);
 }

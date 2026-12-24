@@ -196,7 +196,6 @@ export default {
 		title: 'Reparto',
 		openAria: 'Ver reparto: {list}',
 		doneIn: 'Hecho en {month}',
-		totalIn: '{count, plural, one {tarea hecha} other {tareas hechas}} en {month}',
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarea prevista} other {# tareas previstas}}}}',
 		bestFor: 'Una tarea nueva, mejor para {who, select, self {ti} other {{name}}}',

@@ -5,7 +5,7 @@ export default {
 	page: {
 		title: 'Fixed costs',
 		counter: '{active, number} active, {total, number} in total',
-		perMonth: 'Fixed costs per month',
+		perMonth: 'Per month',
 		add: 'Add fixed cost',
 		skeletonLabel: 'Loading fixed costs',
 		loadError: {
@@ -68,7 +68,7 @@ export default {
 			'Only the person who created this fixed cost or a flat admin can change, pause or delete it.',
 	},
 	detail: {
-		bookings: 'Payments',
+		nextBooking: 'Next payment',
 		perMonth: 'Per month',
 		edit: 'Edit',
 		more: 'More actions: {description}',

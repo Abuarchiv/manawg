@@ -97,13 +97,7 @@ export function RecurringForm({
 					compact={keyboardOpen}
 					onEnter={() => onEnter(DESCRIPTION_ID, form.description)}
 				/>
-				{/* The shadow keeps the ground white when the scroll area bounces at its end. */}
-				<div
-					className={cn(
-						'relative -mt-7 flex flex-1 flex-col gap-4 rounded-t-[1.75rem] bg-popover px-5 pb-4 text-foreground shadow-[0_12rem_0_var(--popover)]',
-						keyboardOpen ? 'pt-3' : 'pt-5.5',
-					)}
-				>
+				<div className={cn('flex flex-1 flex-col gap-4 px-5 pb-4', keyboardOpen ? 'pt-1' : 'pt-2')}>
 					<div className="flex flex-col gap-1.5">
 						<div
 							className={cn(

@@ -76,8 +76,14 @@ export function StatementOpen({
 				</p>
 			) : (
 				<>
+					{/* With a single payment the list says the same. */}
 					{statement.open
-						.filter((row) => row.memberId === viewerId)
+						.filter(
+							(row) =>
+								row.memberId === viewerId &&
+								transfers.filter((entry) => isMine(entry) && entry.currency === row.currency)
+									.length > 1,
+						)
 						.map((row) => (
 							<div key={row.currency} className="@container flex flex-col">
 								<p className="text-body">{t(row.cents < 0 ? 'youOwe' : 'youGet')}</p>

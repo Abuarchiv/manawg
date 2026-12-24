@@ -85,7 +85,7 @@ export const NOTIFICATION_PREFERENCES: readonly NotificationPreference[] = [
 	{ key: 'notifyStatementEmail', name: 'statementEmail', hint: 'statementEmail', thing: 'piggy' },
 	{ key: 'notifyEvents', name: 'events', thing: 'disco' },
 	{ key: 'notifyAnnouncements', name: 'announcements', thing: null },
-	{ key: 'chatLevel', name: 'chat', thing: 'coffeecup' },
+	{ key: 'chatLevel', name: 'chat', thing: 'coffee' },
 ];
 
 interface NotificationSettingsInput {

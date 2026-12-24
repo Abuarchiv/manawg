@@ -5,7 +5,7 @@ export default {
 	page: {
 		title: 'Gastos fijos',
 		counter: '{active, number} activos, {total, number} en total',
-		perMonth: 'Gastos fijos al mes',
+		perMonth: 'Al mes',
 		add: 'Añadir gasto fijo',
 		skeletonLabel: 'Cargando gastos fijos',
 		loadError: {
@@ -69,7 +69,7 @@ export default {
 			'Solo quien creó este gasto fijo o un administrador del piso puede modificarlo, pausarlo o eliminarlo.',
 	},
 	detail: {
-		bookings: 'Pagos',
+		nextBooking: 'Próximo pago',
 		perMonth: 'Al mes',
 		edit: 'Editar',
 		more: 'Más acciones: {description}',

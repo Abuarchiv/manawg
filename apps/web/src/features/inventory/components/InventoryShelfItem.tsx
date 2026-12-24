@@ -48,13 +48,7 @@ export function InventoryShelfItem({
 					highlighted && 'ring-3 ring-ring',
 				)}
 			>
-				<ShelfPhotos
-					name={item.name}
-					quantity={quantity}
-					threshold={item.threshold}
-					box={box}
-					className="origin-bottom"
-				/>
+				<ShelfPhotos name={item.name} quantity={quantity} box={box} className="origin-bottom" />
 				<span
 					title={item.name}
 					className="mt-5 line-clamp-2 text-body font-semibold break-words hyphens-auto"

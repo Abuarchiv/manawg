@@ -191,7 +191,6 @@ export default {
 		title: 'Who does what',
 		openAria: 'Who does what: {list}',
 		doneIn: 'Done in {month}',
-		totalIn: '{count, plural, one {task} other {tasks}} done in {month}',
 		current:
 			'{away, select, true {away} other {{count, plural, =0 {nothing planned} one {# task planned} other {# tasks planned}}}}',
 		bestFor: 'A new task is best for {who, select, self {you} other {{name}}}',

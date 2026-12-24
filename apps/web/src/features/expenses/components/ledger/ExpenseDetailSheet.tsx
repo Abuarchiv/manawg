@@ -13,7 +13,7 @@ import {
 import { CheckIcon, ClockIcon, MoreIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
-import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { isPendingImageToken } from '@/core/offline/offline-images';
 import { formatEuroCents } from '@/core/utils/money';
@@ -111,7 +111,6 @@ export function ExpenseDetailSheet({
 		memberIds,
 		currentMemberId,
 	);
-	const carried = splits.filter((split) => split.amountCents > 0);
 
 	return (
 		<Drawer open={open} onOpenChange={(next) => !next && onClose()}>
@@ -160,22 +159,6 @@ export function ExpenseDetailSheet({
 							fact={isPayer ? t('paidByYou') : t('paidBy', { name: payer })}
 							ref={posterRef}
 						/>
-
-						{carried.length > 1 && (
-							<div aria-hidden className="flex h-4 shrink-0 gap-0.5 overflow-hidden rounded-full">
-								{carried.map((split) => (
-									<span
-										key={split.id}
-										className="min-w-1.5"
-										style={{
-											flexGrow: split.amountCents,
-											flexBasis: 0,
-											background: memberTint(memberName(split.debtorMemberId)).backgroundColor,
-										}}
-									/>
-								))}
-							</div>
-						)}
 
 						{splits.length === 0 ? (
 							<p className="text-sm text-muted-foreground">{t('noShares')}</p>

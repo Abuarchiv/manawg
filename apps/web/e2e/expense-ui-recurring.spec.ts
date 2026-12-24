@@ -58,7 +58,7 @@ test.describe('subscription summary responsive', () => {
 						route.fulfill({ json: { recurringExpenses: [recurringExpense] } }),
 					);
 					await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/recurring`);
-					const label = page.getByText('Fixkosten pro Monat', { exact: true });
+					const label = page.getByText('Pro Monat', { exact: true });
 					await expect(label).toBeVisible();
 
 					if (textScale === '200%') {

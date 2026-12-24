@@ -1,7 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import { FieldError } from '@/components/ui/field';
-import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
 import { AmountInput } from '@/features/expenses/components/AmountInput';
@@ -11,7 +10,7 @@ import { cn } from '@/shared/lib/cn';
 
 export const AMOUNT_ID = 'recurring-amount';
 
-/** Top of the form: what one booking costs and the day it comes next. */
+/** Top of the form: what one booking costs. */
 export function RecurringHead({
 	form,
 	disabled,
@@ -37,8 +36,8 @@ export function RecurringHead({
 			ref={ref}
 			className={cn(
 				'flex shrink-0 items-start justify-between gap-2 px-5',
-				compact ? 'pt-2 pb-8' : 'pt-5 pb-9',
-				tight && 'pt-2.5 max-[350px]:pt-1.5 max-[350px]:pb-7',
+				compact ? 'pt-2 pb-1' : 'pt-3 pb-2',
+				tight && 'pt-2.5 max-[350px]:pt-1.5',
 			)}
 		>
 			<div className="@container flex min-w-0 flex-1 flex-col">
@@ -53,12 +52,7 @@ export function RecurringHead({
 					{t('form.amount')}
 				</label>
 				{/* Keeps its height while a longer amount gets smaller type. */}
-				<div
-					className={cn(
-						'flex items-center',
-						compact ? 'min-h-13' : 'min-h-[78px] max-[350px]:min-h-[64px]',
-					)}
-				>
+				<div className={cn('flex items-center', compact ? 'min-h-13' : 'min-h-16')}>
 					<AmountInput
 						id={AMOUNT_ID}
 						label={t('form.amount')}
@@ -90,16 +84,6 @@ export function RecurringHead({
 						{own &&
 							t('row.ownShare', { amount: formatEuroCents(own.amountCents, 'EUR', { locale }) })}
 					</p>
-				)}
-			</div>
-			{/* Large text and a message need the width; the row below names the day as well. */}
-			<div className={cn('@max-[16rem]:hidden', tight && 'hidden')}>
-				{form.nextDueAt && (
-					<CalendarLeaf
-						date={new Date(`${form.nextDueAt}T00:00`)}
-						width={compact ? '4rem' : '5.5rem'}
-						className="mt-1"
-					/>
 				)}
 			</div>
 		</div>

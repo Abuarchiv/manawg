@@ -192,7 +192,6 @@ export default {
 		title: 'Verteilung',
 		openAria: 'Verteilung ansehen: {list}',
 		doneIn: 'Im {month} erledigt',
-		totalIn: '{count, plural, one {Aufgabe} other {Aufgaben}} im {month} erledigt',
 		current:
 			'{away, select, true {abwesend} other {{count, plural, =0 {gerade frei} one {# Aufgabe im Plan} other {# Aufgaben im Plan}}}}',
 		bestFor: 'Neue Aufgabe am besten für {who, select, self {dich} other {{name}}}',

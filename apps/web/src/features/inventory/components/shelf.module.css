@@ -1,12 +1,5 @@
 .wall {
 	--wall: var(--background);
-	--gap: color-mix(in oklab, var(--secondary) 96%, var(--foreground));
-}
-
-/* The place a missing thing would take. Opaque: overlapping ones must not add up to a dark patch. */
-.gap {
-	display: block;
-	background: var(--gap);
 }
 
 /* A thing standing on the board throws a small shadow right under itself. */

@@ -20,14 +20,12 @@ import { formatEuroCents } from '@/core/utils/money';
 import { ExpensePoster } from '@/features/expenses/components/ledger/ExpensePoster';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
-import { BookingLeaf } from '@/features/expenses/components/recurring/BookingLeaf';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
 import {
 	canManageRecurringTemplate,
 	previewNextOccurrences,
 } from '@/features/expenses/recurring-expenses';
 import { recurringDay, recurringStatus } from '@/features/expenses/recurring-status';
-import { cn } from '@/shared/lib/cn';
 
 interface RecurringDetailSheetProps {
 	open: boolean;
@@ -42,7 +40,7 @@ interface RecurringDetailSheetProps {
 	children: ReactNode;
 }
 
-/** Everything about one fixed cost: next bookings, who pays, who owes which share, and its actions. */
+/** Everything about one fixed cost: next booking, who pays, who owes which share, and its actions. */
 export function RecurringDetailSheet({
 	open,
 	recurringExpense,
@@ -73,9 +71,9 @@ export function RecurringDetailSheet({
 		members.map((member) => member.id),
 		identity.memberId,
 	);
-	const bookings =
+	const [booking] =
 		status === 'next' || status === 'overdue'
-			? previewNextOccurrences({ nextDueAt, intervalMonths, anchorAt }, 3)
+			? previewNextOccurrences({ nextDueAt, intervalMonths, anchorAt }, 1)
 			: [];
 	return (
 		<Drawer
@@ -138,26 +136,9 @@ export function RecurringDetailSheet({
 								{labelOf(recurringExpense.paidByMemberId)}
 							</span>
 						</DetailRow>
-						{bookings.length > 0 && (
-							<DetailRow label={t('detail.bookings')}>
-								<span className="flex flex-wrap justify-end gap-1.5 font-normal">
-									{bookings.map((date, index) => (
-										<BookingLeaf
-											key={date.toISOString()}
-											iso={date.toISOString()}
-											withYear={intervalMonths >= 12}
-											className={cn(
-												'max-[350px]:min-w-12',
-												index === 0 && 'bg-yellow text-on-yellow',
-											)}
-										/>
-									))}
-								</span>
-								<span className="sr-only">
-									{bookings
-										.map((date) => recurringDay(date.toISOString(), intervalMonths, locale))
-										.join(', ')}
-								</span>
+						{booking && (
+							<DetailRow label={t('detail.nextBooking')}>
+								{recurringDay(booking.toISOString(), intervalMonths, locale)}
 							</DetailRow>
 						)}
 						{intervalMonths > 1 && !paused && (

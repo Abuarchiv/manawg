@@ -58,7 +58,7 @@ const SECTION_THINGS: Record<ExportSectionKey, Thing | null> = {
 	announcements: null,
 	announcementComments: null,
 	events: 'disco',
-	chatMessages: 'coffeecup',
+	chatMessages: 'coffee',
 	auditEvents: 'drill',
 };
 

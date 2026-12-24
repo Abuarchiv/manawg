@@ -39,7 +39,7 @@ export function JustDone({
 	const day = after ? rowDay(after.nextDueAt, locale) : '';
 	return (
 		<div className="h-full px-5 py-1">
-			{/* As high as the row, which shrinks from the poster to this line. */}
+			{/* As high as the strip it replaces. */}
 			<div className="flex h-full min-h-18 min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-2xl bg-yellow p-2.5 text-on-yellow">
 				<button
 					type="button"
@@ -52,7 +52,7 @@ export function JustDone({
 					)}
 				>
 					<span className="relative flex shrink-0">
-						<ThingTile thing={choreThing(before.title)} size={48} className="bg-white/55" />
+						<ThingTile thing={choreThing(before.title)} size={48} />
 						<span
 							aria-hidden
 							className="absolute -right-1.5 -bottom-1.5 flex size-5.5 items-center justify-center rounded-full bg-on-yellow text-yellow ring-2 ring-yellow"

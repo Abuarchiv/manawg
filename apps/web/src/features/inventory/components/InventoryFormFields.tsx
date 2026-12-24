@@ -69,7 +69,6 @@ export function InventoryFormFields({
 				<ShelfPhotos
 					name={draft.name}
 					quantity={quantity}
-					threshold={threshold}
 					box={PREVIEW_BOX}
 					className="justify-center"
 				/>

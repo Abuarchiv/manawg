@@ -26,7 +26,7 @@ test.describe('fab summary overlay', () => {
 
 	/** Boxes of the month's label, amount and share at the top of the fixed costs. */
 	function summaryRects(page: Page) {
-		return page.getByText('Fixkosten pro Monat', { exact: true }).evaluate((label) => {
+		return page.getByText('Pro Monat', { exact: true }).evaluate((label) => {
 			const range = document.createRange();
 			range.selectNodeContents(label.parentElement ?? label);
 			return Array.from(range.getClientRects(), ({ top, right, bottom, left }) => ({
@@ -51,7 +51,7 @@ test.describe('fab summary overlay', () => {
 				await enableLargeText(page);
 				await dismissOnboarding(page);
 				await expect(page.getByRole('heading', { name: 'Fixkosten', exact: true })).toBeVisible();
-				await expect(page.getByText('Fixkosten pro Monat', { exact: true })).toBeVisible();
+				await expect(page.getByText('Pro Monat', { exact: true })).toBeVisible();
 				const actionButton = page.getByRole('button', {
 					name: 'Fixkosten hinzufügen',
 					exact: true,

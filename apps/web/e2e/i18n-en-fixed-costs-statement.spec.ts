@@ -83,7 +83,7 @@ test.describe('English fixed costs and statement', () => {
 
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { level: 1, name: 'Fixed costs' })).toBeAttached();
-				await expect(page.getByText('Fixed costs per month')).toBeVisible();
+				await expect(page.getByText('Per month', { exact: true })).toBeVisible();
 				await expect(page.getByText('Your share €12.99', { exact: true }).first()).toBeVisible();
 				await expect(page.getByText('€12.99', { exact: true }).first()).toBeVisible();
 				await expect(page.getByText('12,99')).toHaveCount(0);
@@ -95,7 +95,7 @@ test.describe('English fixed costs and statement', () => {
 				await expect(page.getByRole('button', { name: 'Add fixed cost' })).toBeVisible();
 
 				await firstRow.click();
-				await expect(page.getByText('Payments', { exact: true })).toBeVisible();
+				await expect(page.getByText('Next payment', { exact: true })).toBeVisible();
 				await expect(page.getByText('Every month', { exact: true })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'More actions: Music plan' })).toBeVisible();
 
@@ -125,7 +125,6 @@ test.describe('English fixed costs and statement', () => {
 					'Groceries',
 				);
 				await expect(page.getByText('Your share in September')).toBeVisible();
-				await expect(page.getByText('You get back in total')).toBeVisible();
 				const transfers = page.getByRole('region', { name: 'Open from all months' });
 				await expect(transfers).toContainText(/As of \d+ \w+/);
 				await expect(transfers.getByRole('listitem')).toContainText('Mina to you');

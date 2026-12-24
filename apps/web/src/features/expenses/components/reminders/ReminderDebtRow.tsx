@@ -56,12 +56,10 @@ export function ReminderDebtRow({
 					>
 						<MemberAvatar name={debtor} size={48} />
 						<span className="flex min-w-0 flex-1 flex-col">
-							<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
-								{line}
-							</span>
-							<span className="text-body font-semibold whitespace-nowrap">{amount}</span>
+							<span className="text-body font-semibold [overflow-wrap:anywhere]">{line}</span>
 							{note && <span className="text-meta text-muted-foreground">{note}</span>}
 						</span>
+						<span className="text-body font-semibold whitespace-nowrap">{amount}</span>
 					</button>
 					{action ? (
 						<span ref={actionRef} className="shrink-0">

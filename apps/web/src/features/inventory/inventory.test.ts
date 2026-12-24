@@ -9,7 +9,7 @@ import {
 	quantityInputText,
 	quickRestockCandidates,
 	restockAmount,
-	shelfFills,
+	shelfCount,
 } from './inventory';
 
 const stock = (name: string, quantity: number, threshold: number, decrementCount30d = 0) => ({
@@ -24,14 +24,8 @@ test('restockAmount lifts a scarce item above its threshold, otherwise adds one'
 	assert.equal(restockAmount(stock('Salz', 5, 2)), 1);
 });
 
-test('the shelf shows one photo per unit and the missing ones of a scarce item', () => {
-	assert.deepEqual(shelfFills(stock('Klopapier', 2, 4)), [1, 1, 0, 0, 0]);
-	assert.deepEqual(shelfFills(stock('Olivenöl', 0.5, 1)), [0.5, 0]);
-	assert.deepEqual(shelfFills(stock('Seife', 0, 0)), [0]);
-	assert.deepEqual(shelfFills(stock('Salz', 2, 1)), [1, 1]);
-	// More than five places: one photo stands for the whole stock.
-	assert.deepEqual(shelfFills(stock('Müllbeutel', 6, 10)), [1]);
-	assert.deepEqual(shelfFills(stock('Müllbeutel', 18, 10)), [1]);
+test('the shelf shows one photo per unit, never none and never more than five', () => {
+	assert.deepEqual([0, 0.5, 2, 5, 6].map(shelfCount), [1, 1, 2, 5, 1]);
 });
 
 test('quick restock lists scarce items first and skips idle full ones', () => {

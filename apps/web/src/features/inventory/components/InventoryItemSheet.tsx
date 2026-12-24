@@ -178,7 +178,6 @@ function SheetBody({
 						ref={heroRef}
 						name={item.name}
 						quantity={quantity}
-						threshold={item.threshold}
 						box={box}
 						className="justify-center"
 					/>

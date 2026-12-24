@@ -16,6 +16,7 @@ export default {
 			'{current, select, yes {Todavía no hay gastos en {month}} other {En {month} no hubo gastos}}',
 		total: 'Gastos del piso',
 		categories: 'Gastos por categoría',
+		count: '{count, plural, one {# gasto} other {# gastos}}',
 		yourShare: 'Tu parte en {month}',
 		youPaid: 'Pagado por ti',
 		youOwe: 'Debes en total',

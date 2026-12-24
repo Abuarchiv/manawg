@@ -83,17 +83,10 @@ const fillLevel = (item: InventoryItemDto) => item.quantity / (item.threshold + 
 /** The emptiest first. */
 export const byUrgency = (a: InventoryItemDto, b: InventoryItemDto) => fillLevel(a) - fillLevel(b);
 
-/**
- * How an item stands on the shelf: one photo per unit, 1 = there, 0 = missing, in between = partly
- * used up. A scarce item also gets the places that have to be filled to stop being scarce. With too
- * many places one photo stands for all of them and the number beside it says how many.
- */
-export function shelfFills(item: InventoryItemForThresholdCheck): number[] {
-	const places = Math.ceil(item.quantity + (isBelowThreshold(item) ? restockAmount(item) : 0));
-	if (places > SHELF_PHOTOS_MAX) return [1];
-	return Array.from({ length: places }, (_, index) =>
-		Math.min(1, Math.max(0, roundQuantity(item.quantity - index))),
-	);
+/** Photos an item gets on the shelf: one per unit; with too many, one stands for all of them. */
+export function shelfCount(quantity: number): number {
+	const units = Math.max(1, Math.ceil(quantity));
+	return units > SHELF_PHOTOS_MAX ? 1 : units;
 }
 
 /** Scarce items whose name matches something just bought: the stock was not raised by the purchase. */
