@@ -22,9 +22,9 @@ settled.
 
 ### Changed
 
-- The app has a new design on every page. Start leads with your next task, Money with your balance
+- The app has a new design on every page. Home leads with your next task, Money with your balance
   as one large number, and everyday things are shown as photos. The five sections sit in a floating
-  bar: Start, Chores, Shopping, Money, Chat, with the main action of each page next to it. Forms and
+  bar: Home, Plan, Shopping, Money, Chat, with the main action of each page next to it. Forms and
   details open as sheets from below, the settings are grouped anew, and dark mode was drawn
   separately. All data, links and API paths stay the same. Nothing to do on a self-hosted
   instance.
