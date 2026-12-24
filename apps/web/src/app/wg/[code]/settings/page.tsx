@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StageSheet } from '@/components/wg/Stage';
@@ -74,7 +73,6 @@ const DataTab = dynamic(() => loadDataTab().then((m) => m.DataTab), {
 
 export default function SettingsPage() {
 	const { wg, members, identity, refreshMembers } = useWg();
-	const _t = useTranslations('settings');
 	const m = useMessage();
 	const inviteLink = useInviteLink(wg.shareCode, identity.memberId);
 	const encodedShareCode = encodeURIComponent(wg.shareCode);

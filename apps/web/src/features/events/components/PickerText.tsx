@@ -8,12 +8,10 @@ export const PICKER_OVERLAY =
 /** A value in words; a tap on it reaches the native control in `children`. */
 export function PickerText({
 	text,
-	quiet = false,
 	invalid = false,
 	children,
 }: {
 	text: ReactNode;
-	quiet?: boolean;
 	invalid?: boolean;
 	children: ReactNode;
 }) {
@@ -21,7 +19,6 @@ export function PickerText({
 		<span
 			className={cn(
 				'relative -mx-1.5 flex min-h-11 min-w-11 items-center justify-end gap-1 rounded-lg px-1.5 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
-				quiet && 'font-normal text-muted-foreground',
 				invalid && 'text-destructive-text ring-2 ring-destructive',
 			)}
 		>

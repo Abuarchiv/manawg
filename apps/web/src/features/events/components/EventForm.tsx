@@ -95,7 +95,6 @@ export function EventForm({
 	submitLabel,
 	busyLabel,
 	onSubmit,
-	picture,
 	templates,
 	scope,
 	startsSeries = false,
@@ -113,8 +112,6 @@ export function EventForm({
 	submitLabel: string;
 	busyLabel: string;
 	onSubmit: () => void;
-	/** The tapped photo, which grows into the one of the stage. */
-	picture?: HTMLElement | null;
 	/** Stands under the empty title of a new event. */
 	templates?: ReactNode;
 	/** One date or the whole series. */
@@ -165,7 +162,6 @@ export function EventForm({
 					title={title}
 					person={identity.name}
 					date={startDay ? new Date(`${startDay}T00:00`) : new Date()}
-					from={picture}
 				>
 					<textarea
 						id={`${idPrefix}-title`}

@@ -26,7 +26,7 @@ export interface PairBalance {
 /**
  * Pair maths without netting: aggregate unsettled splits per
  * (debtor, creditor) pair, subtract payments, flip a negative residual into its
- * reverse pair. Netting and cycle cancellation are deliberately left out —
+ * reverse pair. Netting and cycle cancellation are deliberately left out:
  * `computeBalances` adds them, `computeDirectDebts` must not.
  */
 export function aggregatePairTotals(
@@ -95,7 +95,7 @@ export function aggregatePairTotals(
 /**
  * Aggregate unsettled debts per (debtor, creditor) pair.
  *
- * The result is reduced — if Alice paid for Ben twice (10€ + 5€) and Ben never
+ * The result is reduced: if Alice paid for Ben twice (10€ + 5€) and Ben never
  * paid Alice back, we return a single { debtor: Ben, creditor: Alice, 15€ } row.
  * Pairs with zero balance are omitted.
  */

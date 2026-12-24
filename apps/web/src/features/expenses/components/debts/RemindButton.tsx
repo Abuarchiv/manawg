@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { BellIcon, CheckIcon } from '@/components/ui/icons';
@@ -27,14 +27,9 @@ interface RemindButtonProps {
 	creditorMemberId: string;
 	currency: string;
 	currentMemberId: string;
-	cooldownActive?: boolean;
-	cooldownLabel?: string | null;
-	debtorOptedOut?: boolean;
 	onSent?: (reminderId: string) => void;
 	/** The server rejected the request (429/403): the page reloads or remembers the person so it is not offered again. */
 	onRejected?: (kind: 'cooldown' | 'optedOut') => void;
-	onOptimistic?: (() => (() => void) | undefined) | undefined;
-	size?: 'sm' | 'md';
 	primary?: boolean;
 	label?: string;
 	/** For the confirmation: "Reminder sent to Jona". */
@@ -80,13 +75,8 @@ export function RemindButton({
 	creditorMemberId,
 	currency,
 	currentMemberId,
-	cooldownActive,
-	cooldownLabel,
-	debtorOptedOut,
 	onSent,
 	onRejected,
-	onOptimistic,
-	size = 'md',
 	primary = false,
 	label: idleLabel,
 	debtorName,
@@ -96,30 +86,10 @@ export function RemindButton({
 	const toast = useToast();
 	const t = useTranslations('expenses-debts.remind');
 	const message = useMessage();
-	const [status, setStatus] = useState<RemindButtonStatus>(
-		debtorOptedOut ? 'optedOut' : cooldownActive ? 'cooldown' : 'idle',
-	);
+	const [status, setStatus] = useState<RemindButtonStatus>('idle');
 	const [feedback, setFeedback] = useState<Message | null>(null);
 	const sendingRef = useRef(false);
 	const requestKeyRef = useRef<string | null>(null);
-
-	useEffect(() => {
-		// A request is genuinely in flight: its own result sets the status.
-		if (sendingRef.current) return;
-		const nextStatus: RemindButtonStatus = debtorOptedOut
-			? 'optedOut'
-			: cooldownActive
-				? 'cooldown'
-				: 'idle';
-		setStatus((current) => {
-			// 'sent' holds until the reloaded history reports the cooldown; a leftover
-			// 'sending' without an in-flight request must not stick, otherwise the
-			// button stays on its sending label forever with no way to retry.
-			if (current === 'sent' && nextStatus !== 'cooldown') return current;
-			return nextStatus;
-		});
-		if (nextStatus === 'idle') setFeedback(null);
-	}, [cooldownActive, debtorOptedOut]);
 
 	const disabled =
 		status === 'sending' || status === 'cooldown' || status === 'optedOut' || status === 'sent';
@@ -129,10 +99,8 @@ export function RemindButton({
 		sendingRef.current = true;
 		setStatus('sending');
 		setFeedback(null);
-		const rollbackOptimistic = onOptimistic?.();
 		const idempotencyKey = requestKeyRef.current ?? createIdempotencyKey();
 		if (!idempotencyKey) {
-			rollbackOptimistic?.();
 			const unavailable: Message = { key: 'expenses-debts.remind.keyUnavailable' };
 			setStatus('error');
 			setFeedback(unavailable);
@@ -163,7 +131,6 @@ export function RemindButton({
 				onSent?.(res.data.reminder.id);
 				return;
 			}
-			rollbackOptimistic?.();
 			if (shouldReleaseIdempotencyKey(res.status, res.error)) requestKeyRef.current = null;
 			if (res.status === 429 && res.error === 'reminder_cooldown') {
 				setStatus('cooldown');
@@ -185,7 +152,7 @@ export function RemindButton({
 	let label = idleLabel ?? t('idle');
 	if (status === 'sending') label = t('sending');
 	else if (status === 'sent') label = t('sent');
-	else if (status === 'cooldown') label = cooldownLabel ?? t('cooldown');
+	else if (status === 'cooldown') label = t('cooldown');
 	else if (status === 'optedOut') label = t('optedOut');
 
 	const icon =
@@ -221,7 +188,6 @@ export function RemindButton({
 			<Button
 				type="button"
 				variant={status === 'sent' ? 'secondary' : primary ? 'default' : 'outline'}
-				size={size === 'sm' ? 'sm' : 'default'}
 				className={cn(
 					primary ? 'h-auto min-h-11 w-full whitespace-normal py-2' : 'h-auto whitespace-normal',
 					className,
@@ -230,9 +196,6 @@ export function RemindButton({
 				disabled={disabled}
 			>
 				{icon}
-				{status === 'cooldown' && cooldownLabel && (
-					<span className="sr-only">{t('cooldownSr')} </span>
-				)}
 				{label}
 			</Button>
 			{/* Errors and hints already appear in the toast; inline only on the primary button, never twice in one row. */}

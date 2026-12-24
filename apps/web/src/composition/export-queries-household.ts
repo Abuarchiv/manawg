@@ -15,7 +15,7 @@ import type { ExportPage } from './export-queries-types';
 
 export async function fetchMemberRows(wgId: string) {
 	// Always the FULL roster: members are join-capped (small) and double as
-	// the name directory for every other section — paging is only applied to
+	// the name directory for every other section: paging is only applied to
 	// the potentially unbounded sections below.
 	return db
 		.select({

@@ -39,7 +39,6 @@ export default {
 		who: '¿Quién ha comido?',
 	},
 	pinboard: {
-		plants: '¿Quién riega las plantas?',
 		question: 'Estoy fuera hasta el domingo. ¿Quién riega las plantas?',
 		questionMeta: 'hace 2 h',
 		answer: 'Yo puedo el viernes.',

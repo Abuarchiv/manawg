@@ -219,23 +219,12 @@ export function RowIcon({ children }: { children: ReactNode }) {
 }
 
 /** Photo of the thing a row or tile is about; without one it is a note from the pinboard. */
-export function TopicPhoto({
-	thing,
-	box,
-	className,
-}: {
-	thing: Thing | null;
-	box: number;
-	className?: string;
-}) {
-	if (thing) return <ThingPhoto thing={thing} box={box} {...(className && { className })} />;
+export function TopicPhoto({ thing, box }: { thing: Thing | null; box: number }) {
+	if (thing) return <ThingPhoto thing={thing} box={box} />;
 	return (
 		<span
 			aria-hidden
-			className={cn(
-				'flex shrink-0 -rotate-6 flex-col justify-center gap-[12%] rounded-[14%] bg-brand px-[2%] text-on-brand/45',
-				className,
-			)}
+			className="flex shrink-0 -rotate-6 flex-col justify-center gap-[12%] rounded-[14%] bg-brand px-[2%] text-on-brand/45"
 			style={{ width: box * 0.68, height: box * 0.68 }}
 		>
 			<span className="mx-[16%] h-[7%] rounded-full bg-current" />

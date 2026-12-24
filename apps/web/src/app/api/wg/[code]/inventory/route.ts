@@ -28,7 +28,7 @@ import {
 	inventoryUnitSchema,
 } from '@/features/inventory/server/inventory-value-schemas';
 
-/** Hard ceiling for `INVENTORY_LIST_LIMIT` — env can lower or raise, never unbound. */
+/** Hard ceiling for `INVENTORY_LIST_LIMIT`: env can lower or raise, never unbound. */
 const INVENTORY_LIST_LIMIT_MAX = 5000;
 
 const createInventorySchema = z.object({

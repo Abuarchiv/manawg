@@ -32,7 +32,6 @@ export default {
 		sending: 'Sendet…',
 		sent: 'Gesendet',
 		cooldown: 'Wieder später möglich',
-		cooldownSr: 'Wieder möglich',
 		optedOut: 'Mag keine Erinnerungen',
 		about: '{debtor} an {amount} {creditorSelf, select, yes {} other {für {creditor} }}erinnern',
 		preview: 'So liest es {debtor}',

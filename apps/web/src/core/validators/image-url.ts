@@ -135,7 +135,7 @@ export function isAllowedImageUrlForWg(url: string | null | undefined, wgId: str
  * Zod schema for user-supplied image URLs stored in expenses, announcements and chat messages.
  *
  * Empty string is treated as "no image" (legacy clients send '' instead of null).
- * Non-empty strings must be this app's private image URL (`/api/upload/read`) — blocks
+ * Non-empty strings must be this app's private image URL (`/api/upload/read`); blocks
  * `javascript:`, `data:`, and attacker-controlled hosts that the CSP `img-src`
  * already restricts but which we never want to persist.
  */

@@ -50,7 +50,7 @@ interface ChoreGapInput {
 /**
  * Counts, per assignee, how many of their currently assigned chores are
  * overdue ("open gaps"). This is the single source of truth for
- * `openGapCountForAssignee` — both GET /api/wg/[code]/chores (which shows the
+ * `openGapCountForAssignee`: both GET /api/wg/[code]/chores (which shows the
  * count in the UI) and the chore completion route (which feeds it into
  * `chooseNextAvailableMember` for the "Nächste:r" rotation) must call this
  * so the fairness prediction the UI shows never diverges from what the

@@ -56,7 +56,7 @@ interface WgContextValue {
 	members: Member[];
 	identity: SessionMember;
 	refreshMembers: () => Promise<void>;
-	// Whether the caller is the WG admin — UI gating only (deactivate/
+	// Whether the caller is the WG admin: UI gating only (deactivate/
 	// reactivate buttons, chat admin-delete). Every mutation re-checks
 	// server-side, so this being stale/spoofed can't grant real access.
 	isAdmin: boolean;
@@ -197,8 +197,8 @@ export function WgContextProvider({
 	if (!memberLoaded || (!hydrated && !serverVerified)) {
 		// Static skeleton shell instead of null: the SSR/first-paint output keeps
 		// the document structure (<main> landmark, app background) while the
-		// client hydrates. Fully static markup — no dynamic
-		// values — so hydration cannot mismatch.
+		// client hydrates. Fully static markup, no dynamic
+		// values, so hydration cannot mismatch.
 		return (
 			<div className="min-h-svh bg-background" aria-busy="true">
 				<main id="main" tabIndex={-1} className="focus:outline-none">

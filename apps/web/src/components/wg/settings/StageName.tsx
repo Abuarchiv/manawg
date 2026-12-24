@@ -37,7 +37,6 @@ export function StageName({
 	editing,
 	onEditing,
 	locked = false,
-	onType,
 	large = false,
 }: {
 	id: string;
@@ -56,7 +55,6 @@ export function StageName({
 	onEditing: (editing: boolean) => void;
 	/** Another name is being edited: one at a time, so no half-typed name gets lost. */
 	locked?: boolean;
-	onType?: (name: string) => void;
 	large?: boolean;
 }) {
 	const t = useTranslations('settings.actions');
@@ -75,7 +73,6 @@ export function StageName({
 	function type(next: string): void {
 		setName(next);
 		setError(null);
-		onType?.(next);
 	}
 
 	function open(): void {

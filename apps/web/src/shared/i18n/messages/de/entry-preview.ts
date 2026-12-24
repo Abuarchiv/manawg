@@ -37,7 +37,6 @@ export default {
 		who: 'Wer hat mitgegessen?',
 	},
 	pinboard: {
-		plants: 'Wer gießt die Pflanzen?',
 		question: 'Bin bis Sonntag weg. Wer gießt die Pflanzen?',
 		questionMeta: 'vor 2 Std.',
 		answer: 'Ich kann am Freitag.',

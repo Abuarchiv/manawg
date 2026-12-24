@@ -25,7 +25,7 @@ export function mentionOptionId(listboxId: string, index: number): string {
 	return `${listboxId}-opt-${index}`;
 }
 
-/** Filter members by query — exposed so the parent combobox can drive activeIndex/keyboard. */
+/** Filter members by query, exposed so the parent combobox can drive activeIndex/keyboard. */
 export function filterMentionMembers(members: MentionMember[], query: string): MentionMember[] {
 	const needle = query.toLowerCase();
 	return members
@@ -65,7 +65,7 @@ export function MentionAutocomplete({
 			{items.map((member, index) => {
 				const isActive = index === activeIndex;
 				return (
-					// biome-ignore lint/a11y/useFocusableInteractive: WAI-ARIA combobox option — selection is driven by the textarea's aria-activedescendant, so options are intentionally not in the tab order.
+					// biome-ignore lint/a11y/useFocusableInteractive: WAI-ARIA combobox option, selection is driven by the textarea's aria-activedescendant, so options are intentionally not in the tab order.
 					<li
 						key={member.id}
 						id={mentionOptionId(listboxId, index)}

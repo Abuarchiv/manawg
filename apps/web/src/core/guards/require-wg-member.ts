@@ -57,7 +57,7 @@ export async function requireWgMembership(
 }
 
 /**
- * Resolve a share code to its WG and verify the caller is a member — the
+ * Resolve a share code to its WG and verify the caller is a member, the
  * standard guard for every `/api/wg/[code]/...` route handler.
  *
  * Expects `code` to already be normalized and validated via
@@ -65,8 +65,8 @@ export async function requireWgMembership(
  * cheap check before parsing the body so error precedence stays stable.
  *
  * Returns either:
- *   - `{ ok: true, wg, member }` — the WG row plus the caller's membership
- *   - `{ ok: false, response }` — a 404 (`wg_not_found`) or the failure from
+ *   - `{ ok: true, wg, member }`: the WG row plus the caller's membership
+ *   - `{ ok: false, response }`: a 404 (`wg_not_found`) or the failure from
  *     {@link requireAccount}, ready to be returned as-is
  */
 export function requireWgMember(

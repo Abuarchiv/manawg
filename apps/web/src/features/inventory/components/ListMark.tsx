@@ -8,7 +8,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { type InventoryItemDto, normalizeForMatch } from '@/features/inventory/inventory';
-import { cn } from '@/shared/lib/cn';
 import { hop, photoOf } from './shelf-motion';
 
 /** What the supplies know about the shopping list. */
@@ -22,25 +21,12 @@ export interface ShoppingMarks {
 }
 
 /** Green check that draws itself, with the face of the person who put the thing on the list. */
-export function ListedBy({
-	memberId,
-	label,
-	className,
-}: {
-	memberId: string;
-	label?: string;
-	className?: string;
-}) {
+export function ListedBy({ memberId, label }: { memberId: string; label?: string }) {
 	const t = useTranslations('inventory.shelf');
 	const { members, identity } = useWg();
 	const member = members.length > 1 ? members.find((other) => other.id === memberId) : undefined;
 	return (
-		<span
-			className={cn(
-				'inline-flex min-w-0 items-center gap-1 text-meta font-semibold motion-safe:animate-in motion-safe:fade-in-0',
-				className,
-			)}
-		>
+		<span className="inline-flex min-w-0 items-center gap-1 text-meta font-semibold motion-safe:animate-in motion-safe:fade-in-0">
 			{/* Pixels like the avatar, so the check does not grow over the face with large text. */}
 			<span className="flex shrink-0 items-center">
 				{member && <MemberAvatar name={member.name} size={20} />}

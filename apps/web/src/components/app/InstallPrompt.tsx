@@ -47,7 +47,7 @@ function dismissedRecently(): boolean {
 }
 
 /**
- * Floating install prompt — shown on the start page of every app start until
+ * Floating install prompt: shown on the start page of every app start until
  * ManaWG is installed.
  * Dismissing hides it for two weeks. Browsers without a native prompt
  * (iOS, Firefox) get the manual steps from `InstallButton`. Reads the
@@ -55,7 +55,7 @@ function dismissedRecently(): boolean {
  * (`@/shared/lib/pwa-install`) so it cannot race the `InstallButton` in the
  * settings.
  *
- * Implementation note: rendered as a normal div (not <dialog>) — toggling the
+ * Implementation note: rendered as a normal div (not <dialog>): toggling the
  * `open` attribute on a native dialog flips `display:none` and breaks the
  * slide-in animation. The prompt sits above the BottomNav and respects the
  * iOS safe-area-bottom so it doesn't sit under the home-indicator bar.

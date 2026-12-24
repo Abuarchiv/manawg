@@ -23,7 +23,7 @@ export function setPushOptOut(memberId: string, optedOut: boolean): void {
 		if (optedOut) ls.setItem(PUSH_OPTOUT_KEY_PREFIX + memberId, '1');
 		else ls.removeItem(PUSH_OPTOUT_KEY_PREFIX + memberId);
 	} catch {
-		// Storage blocked — the opt-out then only lives on the server this session.
+		// Storage blocked; the opt-out then only lives on the server this session.
 	}
 }
 
@@ -31,7 +31,7 @@ export function setPushOptOut(memberId: string, optedOut: boolean): void {
  * Unlike the install-prompt's 14-day cooldown, the push priming offer is a
  * one-time question: once a member has answered (dismissed the card, or
  * `Notification.permission` moved off 'default'), it never comes back. Any
- * stored value at all — timestamp or otherwise — counts as "already asked".
+ * stored value at all, timestamp or otherwise, counts as "already asked".
  */
 export function isPushPrimingDismissed(value: string | null): boolean {
 	return value !== null;
@@ -40,7 +40,7 @@ export function isPushPrimingDismissed(value: string | null): boolean {
 interface PushCapability {
 	/** `Notification`, `serviceWorker` and `PushManager` all exist in this browser. */
 	supported: boolean;
-	/** `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is set — without it, subscribing always fails. */
+	/** `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is set; without it, subscribing always fails. */
 	configured: boolean;
 	/** `Notification.permission`, or `null` when Notification isn't supported at all. */
 	permission: NotificationPermission | null;

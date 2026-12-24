@@ -204,7 +204,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 			</head>
 			<body suppressHydrationWarning>
 				<NextIntlClientProvider messages={pickMessages(messages, ROOT_CLIENT_NAMESPACES)}>
-					{/* WCAG 2.4.1 Bypass Blocks — keyboard-only skip link.
+					{/* WCAG 2.4.1 Bypass Blocks: keyboard-only skip link.
 					    Targets the <main id="main"> rendered by per-route layouts. */}
 					<a href="#main" className="skip-link">
 						{t('skipToContent')}

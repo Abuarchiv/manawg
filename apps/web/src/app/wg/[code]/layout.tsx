@@ -182,7 +182,7 @@ function WgShell({
 					<SessionExpiredBanner />
 					<RouteFocusOnNavigate />
 					<WgAppHeader />
-					{/* WCAG 1.3.1 / 2.4.1 — single <main> landmark.
+					{/* WCAG 1.3.1 / 2.4.1: single <main> landmark.
 				    tabIndex={-1} lets the skip-link target receive programmatic focus. */}
 					<main id="main" tabIndex={-1} className="focus:outline-none">
 						{children}

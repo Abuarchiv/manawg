@@ -35,7 +35,6 @@ export default {
 		sending: 'Enviando…',
 		sent: 'Enviado',
 		cooldown: 'Disponible de nuevo más tarde',
-		cooldownSr: 'Disponible de nuevo',
 		optedOut: 'Prefiere no recibir recordatorios',
 		about: 'Recordar a {debtor} {amount}{creditorSelf, select, yes {} other { para {creditor}}}',
 		preview: 'Así lo lee {debtor}',

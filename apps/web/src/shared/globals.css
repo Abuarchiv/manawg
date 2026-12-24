@@ -61,7 +61,6 @@
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
-	--color-card-foreground: var(--card-foreground);
 	--color-popover: var(--popover);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
@@ -81,11 +80,7 @@
 	--color-brand: var(--brand);
 	--color-on-brand: var(--on-brand);
 	--color-brand-soft: var(--brand-soft);
-	--color-lilac: var(--lilac);
-	--color-mint: var(--mint);
-	--color-sand: var(--sand);
 	--color-sky: var(--sky);
-	--color-steel: var(--steel);
 	--color-rose: var(--rose);
 	--color-leaf: var(--leaf);
 	--shadow-card: var(--card-shadow);
@@ -103,19 +98,13 @@
 	--radius-4xl: 1.75rem;
 }
 
-/* ─── RESPONSIVE FOUNDATIONS ───────────────────────────────────────────────
-   Added: iOS text-size fix, reduced-motion, media defaults, form fonts,
-   body baseline, and container helper.
-   Do NOT remove — these correct cross-device rendering bugs.
-   ────────────────────────────────────────────────────────────────────────── */
-
-/* 1. Prevent iOS Safari from auto-scaling text when orientation changes */
+/* Prevent iOS Safari from auto-scaling text when orientation changes */
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }
 
-/* 1a. WCAG 2.4.11 — while the sticky offline banner is shown, keep focused and
+/* WCAG 2.4.11: while the sticky offline banner is shown, keep focused and
       scrolled-to content (and other sticky bars) below it. The banner height is
       its 44px target + py-2 + border. Scoped: a global padding shifts every
       scroll-into-view and pushes bottom actions behind the navigation. */
@@ -140,17 +129,7 @@ html {
 	);
 }
 
-/* The sticky settings tab strip masks the band above it (status bar + gap) so nothing shows
-   through while scrolling. Banners are opaque themselves: then only the gap remains, otherwise
-   the mask would already cover header and title before any scroll. */
-:root {
-	--sticky-tabs-mask: calc(env(safe-area-inset-top, 0px) + 0.5rem);
-}
-html:has([data-offline-banner], [data-session-banner]) {
-	--sticky-tabs-mask: 0.5rem;
-}
-
-/* 1c. The fixed install prompt (InstallPrompt) publishes its height as
+/* The fixed install prompt (InstallPrompt) publishes its height as
       --install-prompt-space. The frame's page content gives that room up so legal
       links and the last content can scroll above it, and focus/scrollIntoView
       does not land under it. */
@@ -165,7 +144,7 @@ html:has([data-install-prompt]) {
 	);
 }
 
-/* 1d. Toasts sit above modal dialogs and sheets. There they move to the top, so
+/* Toasts sit above modal dialogs and sheets. There they move to the top, so
       they neither hide the dialog's footer buttons nor end up behind the overlay. The
       distance leaves the close button in the bar of a full-height sheet free. */
 body:has(
@@ -179,7 +158,7 @@ body:has(
 	bottom: auto;
 }
 
-/* 1e. A dropdown menu taller than the room it has (200 % text, many entries) scrolls.
+/* A dropdown menu taller than the room it has (200 % text, many entries) scrolls.
       Scroll shadows show that: the "local" layers cover the shadows once the end is
       reached, so a menu that fits shows neither. */
 [data-slot="dropdown-menu-content"] {
@@ -194,13 +173,13 @@ body:has(
 		var(--popover);
 }
 
-/* 2. Mobile tap highlight suppressed globally (html already has it for legacy,
+/* Mobile tap highlight suppressed globally (html already has it for legacy,
       but * catches SVGs, custom elements, and pseudo-elements) */
 * {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* 2a. Native-app feel primitives — kill 300ms tap delay + browser overscroll bounce.
+/* Native-app feel primitives: kill 300ms tap delay + browser overscroll bounce.
       touch-action:manipulation prevents double-tap zoom (the 300ms wait gone).
       overscroll-behavior:none on html stops the rubber-band that reveals the URL
       bar / browser chrome and makes the app feel like a webpage instead of an app. */
@@ -223,7 +202,7 @@ body {
 	}
 }
 
-/* 2b. App-chrome elements never selectable — nav bars, headers, FABs, modal
+/* App-chrome elements never selectable: nav bars, headers, FABs, modal
       handles. Body content (text, inputs, textareas) stays selectable. */
 nav,
 header,
@@ -240,7 +219,7 @@ textarea,
 	-webkit-user-select: text;
 }
 
-/* 3. Respect reduced-motion OS preference — squash all animations/transitions */
+/* Respect reduced-motion OS preference: squash all animations/transitions */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -646,7 +625,7 @@ body:has(.story input:focus) [data-app-frame] {
 	}
 }
 
-/* 4. Responsive media — never overflow their container */
+/* Responsive media: never overflow their container */
 @layer base {
 	img,
 	video {
@@ -658,7 +637,7 @@ body:has(.story input:focus) [data-app-frame] {
 /* Preflight supplies inherited form fonts in @layer base, so font-mono
    utilities on amount inputs can override them. */
 
-/* 6. Body text; everything is in rem and follows the browser's text size. */
+/* Body text; everything is in rem and follows the browser's text size. */
 body {
 	/* Where hyphens are on, they part long words only and never leave a stub behind. */
 	-webkit-hyphenate-limit-before: 5;
@@ -670,7 +649,7 @@ body {
 	letter-spacing: -0.005em;
 }
 
-/* 6a. Form fields stay at 16px or more — below that iOS zooms in on focus
+/* Form fields stay at 16px or more: below that iOS zooms in on focus
        and the page stays zoomed. */
 input:not([type="checkbox"], [type="radio"]),
 /* biome-ignore lint/style/noDescendingSpecificity: the earlier [data-app-chrome] rule sets user-select only, so the two never compete */
@@ -679,7 +658,7 @@ select {
 	font-size: max(16px, 1rem);
 }
 
-/* 6b. iOS Safari sizes native date/time inputs by their intrinsic picker
+/* iOS Safari sizes native date/time inputs by their intrinsic picker
        width, so they can poke out of a narrow form column. */
 input[type="date"],
 input[type="time"],
@@ -711,8 +690,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 	flex-shrink: 0;
 }
 
-/* ─── END RESPONSIVE FOUNDATIONS ────────────────────────────────────────── */
-
 @layer base {
 	:root {
 		color-scheme: light;
@@ -736,7 +713,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--background: #fff;
 		--foreground: #17181a;
 		--card: #fff;
-		--card-foreground: var(--foreground);
 		--card-shadow:
 			0 0 0 0.5px rgb(23 24 26 / 0.07), 0 1px 2px rgb(23 24 26 / 0.04),
 			0 10px 30px -6px rgb(23 24 26 / 0.12);
@@ -752,8 +728,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--muted-foreground: #66686b;
 		--accent: #eaeae7;
 		--accent-foreground: var(--foreground);
-		/* Ground of a form field; a card or drawer section on --secondary flips it. */
-		--field: var(--secondary);
 		--border: #e8e7e3;
 		/* Outlines that carry meaning (check circle, switch track): 3.2:1 on white. */
 		--input: #908f8a;
@@ -770,11 +744,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--brand-soft: #e2efe7;
 		--stage-top: #0a6938;
 		/* Quiet grounds behind photos of things. */
-		--lilac: #ece7fb;
-		--mint: #dff3ec;
-		--sand: #f3ead9;
 		--sky: #e3edfa;
-		--steel: #e9ecef;
 		--rose: #fbe7e4;
 		--leaf: #e6f3dc;
 
@@ -783,12 +753,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--glass-rim: rgb(255 255 255 / 0.9);
 		--glass-active: rgb(23 24 26 / 0.09);
 
-		--success-fg: var(--foreground);
-		--success-bg: var(--leaf);
-		--success-border: transparent;
-		--warning-fg: var(--foreground);
-		--warning-bg: var(--sand);
-		--warning-border: transparent;
 		--radius: 1rem;
 	}
 
@@ -813,11 +777,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--settled: #63d29a;
 		--brand: #118348;
 		--brand-soft: #173224;
-		--lilac: #3a3357;
-		--mint: #21453b;
-		--sand: #4a3f2a;
 		--sky: #2a3b54;
-		--steel: #3a3f45;
 		--rose: #4e2f2f;
 		--leaf: #2e4424;
 		--glass: rgb(46 46 49 / 0.68);
@@ -888,7 +848,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		outline-offset: 2px;
 	}
 
-	/* WCAG 2.4.1 — keyboard-accessible skip link.
+	/* WCAG 2.4.1: keyboard-accessible skip link.
 	   Hidden off-screen by default; revealed on focus for keyboard users. */
 	.skip-link {
 		position: absolute;

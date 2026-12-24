@@ -87,7 +87,7 @@ test('all-day event pushes show the Berlin date without a clock time', () => {
 });
 
 test('chore.due copy follows the Berlin day distance to nextDueAt', (t) => {
-	// 2026-09-29 23:30 Berlin (21:30 UTC) — still the 29th on the Berlin wall clock.
+	// 2026-09-29 23:30 Berlin (21:30 UTC): still the 29th on the Berlin wall clock.
 	t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-09-29T21:30:00.000Z') });
 	const body = (nextDueAt: string | undefined) =>
 		formatNotificationMessage('chore.due', { wgName: 'WG', title: 'Bad putzen', nextDueAt }).body;

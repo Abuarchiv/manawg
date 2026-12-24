@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { useToast } from '@/components/ui/Toast';
 import { ThingPhoto } from '@/components/ui/thing';
+import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -22,7 +23,6 @@ import {
 import { useCalendarEntry } from '@/features/announcements/hooks/use-calendar-entry';
 import type { Locale } from '@/shared/i18n/locale';
 import { AppointmentFields } from './AppointmentFields';
-import { DateLeaf } from './PostDate';
 import { SheetBody } from './SheetBody';
 
 const TARGETS = [
@@ -135,7 +135,10 @@ export function PostReuseSheet({
 									aria-label={t('calendarAria', { subject: actionSubject })}
 									className={ROW}
 								>
-									<Row picture={<DateLeaf date={appointmentDate(guess)} />} label={t('calendar')} />
+									<Row
+										picture={<CalendarLeaf date={appointmentDate(guess)} width="2.75rem" />}
+										label={t('calendar')}
+									/>
 								</button>
 							</li>
 						)}

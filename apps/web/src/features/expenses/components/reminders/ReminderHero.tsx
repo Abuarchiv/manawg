@@ -7,13 +7,14 @@ import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmou
 import type { ReminderReason } from '@/features/expenses/reminder-debts';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
-import { DebtFaces, type DebtFacesProps } from './DebtFaces';
+import { DebtFaces } from './DebtFaces';
 
 export const REMINDER_HERO_ID = 'reminder-debt';
 
 /** Named in the sentence; the rest is counted. */
 const NAMED = 2;
-interface ReminderHeroProps extends Omit<DebtFacesProps, 'badge'> {
+interface ReminderHeroProps {
+	face: string;
 	line: string;
 	amountCents: number;
 	currency: string;

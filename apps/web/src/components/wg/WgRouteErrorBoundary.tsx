@@ -14,7 +14,7 @@ import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 interface WgRouteErrorBoundaryProps {
 	error: Error & { digest?: string };
 	retry: () => void;
-	/** Identifies the failing route in the error log — e.g. `wg-chat`, `wg-supplies`. */
+	/** Identifies the failing route in the error log, e.g. `wg-chat`, `wg-supplies`. */
 	boundary: string;
 	/** Heading shown to the user. */
 	title: string;

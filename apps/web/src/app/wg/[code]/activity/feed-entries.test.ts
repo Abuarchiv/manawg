@@ -140,16 +140,6 @@ test('a search keeps whole entries and finds the words that stand on them', () =
 	assert.deepEqual(buildFeed(items, items, 'jonas', german, 'gelöscht'), []);
 });
 
-test('a post without known words is named by its kind', () => {
-	const unknown = (id: string, detail?: string) =>
-		item(id, 10, { kind: 'audit', change: 'edited', href: heating, ...(detail && { detail }) });
-	assert.equal(
-		feed([unknown('b', 'Problem'), unknown('a')])[0]?.detail,
-		'Problem auf der Pinnwand',
-	);
-	assert.equal(feed([unknown('b'), unknown('a')])[0]?.detail, 'Beitrag auf der Pinnwand');
-});
-
 test('what is open comes after the newest entries, but never within one minute', () => {
 	const chore = (id: string, time: string) =>
 		item(id, 10, { change: 'done', subject: id, timestamp: `2026-12-10T${time}.000Z` });

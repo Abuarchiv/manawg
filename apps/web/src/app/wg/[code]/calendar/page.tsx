@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,6 @@ import { EventSheet } from '@/features/events/components/EventSheet';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
-import type { Locale } from '@/shared/i18n/locale';
 import { haptic } from '@/shared/lib/haptics';
 import { useOwnChoreCompletion } from './use-own-chore-completion';
 
@@ -34,7 +33,6 @@ const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(
 export default function CalendarPage() {
 	const t = useTranslations('events');
 	const tCommon = useTranslations('common');
-	const _locale = useLocale() as Locale;
 	const { wg, identity, isAdmin } = useWg();
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const todayValue = useTodayInputValue();

@@ -134,7 +134,7 @@ export const GET = withCronLogging(
 		if (denied) return denied;
 
 		const now = new Date();
-		// "Today" by the Berlin wall clock, not the UTC day the server runs in —
+		// "Today" by the Berlin wall clock, not the UTC day the server runs in;
 		// otherwise chores due "today" and completions since midnight are judged
 		// against a day that starts 1-2 hours late for every member.
 		const startOfDay = startOfBerlinDay(now);
@@ -174,7 +174,7 @@ export const GET = withCronLogging(
 					),
 					isNotNull(chores.assignedMemberId),
 					or(isNull(chores.lastReminderAt), lte(chores.lastReminderAt, throttleCutoff)),
-					// Moved-out assignees are skipped entirely — the rotation
+					// Moved-out assignees are skipped entirely; the rotation
 					// handles reassignment, this only guards stale reminders.
 					isNull(wgMembers.deactivatedAt),
 					// Only chores that can actually be delivered are candidates: an
@@ -270,7 +270,7 @@ export const GET = withCronLogging(
 						claimed.map(({ chore }) => chore),
 					);
 					// Only stamp chores whose dispatch actually delivered at least one
-					// push — a fulfilled promise with sent: 0 (e.g. no VAPID keys) would
+					// push; a fulfilled promise with sent: 0 (e.g. no VAPID keys) would
 					// otherwise silently swallow the reminder until the throttle window
 					// passes. Failed pushes release their claim and retry next run.
 					if (dispatched.sent > 0) {

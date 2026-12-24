@@ -89,7 +89,7 @@ type PreparedRow =
 /**
  * Turns one parsed row into what the insert needs, or into the reason why it
  * cannot be inserted. A rejected row is reported back to the user and does not
- * abort the import — only a failing database call does.
+ * abort the import; only a failing database call does.
  */
 function prepareRow(input: CommitInput, parsed: ParsedExpense): PreparedRow {
 	const paidByMemberId = input.mapping[parsed.paidByName];

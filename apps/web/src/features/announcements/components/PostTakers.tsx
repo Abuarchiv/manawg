@@ -15,13 +15,11 @@ export function PostTakers({
 	takers,
 	currentMemberId,
 	take,
-	className,
 }: {
 	takers: Announcement['takers'];
 	currentMemberId: string;
 	/** The viewer's own part in it; the line offers the way back. */
 	take: PostReactionProps;
-	className?: string | undefined;
 }) {
 	const t = useTranslations('pinboard.card');
 	const locale = useLocale() as Locale;
@@ -34,9 +32,7 @@ export function PostTakers({
 	const faces = [...others.slice(0, MAX_FACES - viewer.length), ...viewer];
 	return (
 		// Below the photo, so the names and the way back share one line.
-		<div
-			className={cn('clear-right flex min-w-0 flex-wrap items-center gap-x-2 text-sm', className)}
-		>
+		<div className="clear-right flex min-w-0 flex-wrap items-center gap-x-2 text-sm">
 			<span className="flex min-w-0 items-center gap-x-2 @max-[14rem]:flex-wrap">
 				<span className="flex shrink-0 -space-x-2">
 					{faces.map((taker) => (

@@ -11,7 +11,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog';
-import type { Icon } from '@/components/ui/icons';
 
 type ConfirmDialogVariant = 'default' | 'danger';
 
@@ -24,7 +23,6 @@ interface ConfirmDialogProps {
 	confirmLabel?: string;
 	cancelLabel?: string;
 	variant?: ConfirmDialogVariant;
-	icon?: Icon;
 }
 
 export function ConfirmDialog({
@@ -36,7 +34,6 @@ export function ConfirmDialog({
 	confirmLabel,
 	cancelLabel,
 	variant = 'default',
-	icon: Icon,
 }: ConfirmDialogProps) {
 	const t = useTranslations('shell.ui');
 	const cancelBtnRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +53,6 @@ export function ConfirmDialog({
 			<DialogContent initialFocus={cancelBtnRef} finalFocus={true}>
 				<DialogHeader className="@container">
 					<DialogTitle className="flex items-start gap-2">
-						{Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
 						<span className="min-w-0 hyphens-manual wrap-break-word @max-[15rem]:hyphens-auto">
 							{title}
 						</span>
