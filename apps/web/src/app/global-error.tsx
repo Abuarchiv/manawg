@@ -1,7 +1,7 @@
 'use client';
 
 import { COPY } from '@/app/global-error-copy';
-import { ENTRY_PAGE, EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
+import { EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { StageSheet } from '@/components/wg/Stage';
 import { captureException } from '@/core/infra/capture-client';
@@ -60,11 +60,10 @@ export default function GlobalError({
 					data-app-frame
 					className={cn(
 						'relative mx-auto min-h-svh w-full max-w-(--app-frame-width) overflow-x-clip',
-						ENTRY_PAGE,
 						STAGE_COLUMN,
 					)}
 				>
-					<EntryStage photo="bulb" tall>
+					<EntryStage photo="lyre" tall>
 						<Headline wide size={copy.wrong}>
 							{copy.wrong}
 						</Headline>

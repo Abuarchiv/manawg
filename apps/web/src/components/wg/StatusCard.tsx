@@ -7,7 +7,7 @@ import type { Thing } from '@/shared/things';
 /**
  * A state of the app (offline, unsent changes, signed out) as a card that hangs below the clock,
  * like a system notification. It takes its room in the page instead of covering it; the band
- * behind it has the colour of the page's top, so a yellow stage still runs up to the edge.
+ * behind it has the colour of the page's top, so a green stage still runs up to the edge.
  */
 export function StatusCard({
 	as = 'div',
@@ -51,7 +51,7 @@ export function StatusCard({
 							className={cn(
 								// On the narrowest phones the words need the room of the picture.
 								'flex size-[44px] shrink-0 items-center justify-center rounded-full transition-colors duration-300 @max-[21rem]:hidden',
-								thing ? 'bg-sky' : 'bg-yellow text-on-yellow',
+								thing ? 'bg-sky' : 'bg-brand text-on-brand',
 							)}
 						>
 							{thing ? (

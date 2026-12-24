@@ -52,7 +52,7 @@ export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 			node: (
 				<p className="flex items-center gap-3 px-5 py-3 text-sm font-semibold before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
 					<span className="flex items-center gap-2">
-						<span className="flex size-5 items-center justify-center rounded-full bg-yellow text-on-yellow">
+						<span className="flex size-5 items-center justify-center rounded-full bg-brand text-on-brand">
 							<CheckIcon className="size-3" strokeWidth={3} aria-hidden />
 						</span>
 						{t('caughtUp')}

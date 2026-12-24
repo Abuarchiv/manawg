@@ -21,7 +21,7 @@ export interface ShoppingMarks {
 	href: string;
 }
 
-/** Yellow check that draws itself, with the face of the person who put the thing on the list. */
+/** Green check that draws itself, with the face of the person who put the thing on the list. */
 export function ListedBy({
 	memberId,
 	label,
@@ -45,7 +45,7 @@ export function ListedBy({
 			<span className="flex shrink-0 items-center">
 				{member && <MemberAvatar name={member.name} size={20} />}
 				<span
-					className={`flex size-[20px] items-center justify-center rounded-full bg-yellow text-on-yellow motion-safe:animate-in motion-safe:zoom-in-50 ${member ? '-ml-[4px] ring-2 ring-background' : ''}`}
+					className={`flex size-[20px] items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50 ${member ? '-ml-[4px] ring-2 ring-background' : ''}`}
 				>
 					<CheckIcon
 						aria-hidden

@@ -68,7 +68,7 @@ export function StatementOpen({
 				<p className="flex min-h-15 items-center gap-3 text-body font-semibold">
 					<span
 						aria-hidden
-						className="flex size-13 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow"
+						className="flex size-13 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"
 					>
 						<CheckIcon className="size-6" strokeWidth={2.8} />
 					</span>

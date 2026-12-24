@@ -40,7 +40,7 @@ export function JustDone({
 	return (
 		<div className="h-full px-5 py-1">
 			{/* As high as the strip it replaces. */}
-			<div className="flex h-full min-h-18 min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-2xl bg-yellow p-2.5 text-on-yellow">
+			<div className="flex h-full min-h-18 min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-2xl bg-brand p-2.5 text-on-brand">
 				<button
 					type="button"
 					aria-haspopup="dialog"
@@ -55,7 +55,7 @@ export function JustDone({
 						<ThingTile thing={choreThing(before.title)} size={48} />
 						<span
 							aria-hidden
-							className="absolute -right-1.5 -bottom-1.5 flex size-5.5 items-center justify-center rounded-full bg-on-yellow text-yellow ring-2 ring-yellow"
+							className="absolute -right-1.5 -bottom-1.5 flex size-5.5 items-center justify-center rounded-full bg-on-brand text-brand ring-2 ring-brand"
 						>
 							<Mark
 								className={after?.unsent ? 'size-3.5' : 'size-3'}
@@ -95,7 +95,7 @@ export function JustDone({
 							variant="ghost"
 							size="sm"
 							aria-label={t('undoAria', { title: before.title })}
-							className="bg-white/65 px-3 text-on-yellow hover:bg-white/85 hover:text-on-yellow active:bg-white"
+							className="bg-white px-3 text-[#0a6938] hover:bg-white/85 hover:text-[#0a6938] active:bg-white"
 							onClick={undo}
 						>
 							{tShell('undo')}
@@ -132,7 +132,7 @@ export function DoneChore({
 					action={
 						<span
 							aria-hidden
-							className="mr-1 flex size-7 items-center justify-center rounded-full bg-yellow text-on-yellow"
+							className="mr-1 flex size-7 items-center justify-center rounded-full bg-brand text-on-brand"
 						>
 							<Mark className="size-4" strokeWidth={3} />
 						</span>

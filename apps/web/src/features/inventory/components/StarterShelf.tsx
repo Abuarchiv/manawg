@@ -131,7 +131,7 @@ export function StarterShelf({
 										<span
 											className={cn(
 												'absolute right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-full ring-3 ring-background transition-colors duration-150',
-												done ? 'bg-yellow text-on-yellow' : 'bg-primary text-primary-foreground',
+												done ? 'bg-brand text-on-brand' : 'bg-secondary text-foreground',
 											)}
 											style={{ top: BOX - 8 }}
 										>

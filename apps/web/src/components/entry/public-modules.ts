@@ -1,4 +1,4 @@
-import type { Thing } from '@/shared/things';
+import type { StagePicture } from './StagePhoto';
 
 /** What the start page shows below the sentence, in the order of the app's tabs. */
 export const PRIMARY_MODULE_SLUGS = ['chores', 'shopping', 'expenses', 'pinboard'] as const;
@@ -14,21 +14,18 @@ export type PublicModuleSlug =
 	| 'activity'
 	| 'chat';
 
-/**
- * Photo of an area's stage. The main four stand with the same one on the start page, so it can
- * travel from there (StageMotion).
- */
-export const MODULES: Record<PublicModuleSlug, { photo: Thing }> = {
-	expenses: { photo: 'pizza' },
-	shopping: { photo: 'netbag' },
-	pinboard: { photo: 'plant' },
-	chores: { photo: 'spray' },
-	recurring: { photo: 'bulb' },
-	reminders: { photo: 'piggy' },
-	supplies: { photo: 'kitchenroll' },
-	calendar: { photo: 'gift' },
-	activity: { photo: 'laundry' },
-	chat: { photo: 'sofa' },
+/** Engraving on an area's stage. */
+export const MODULES: Record<PublicModuleSlug, { photo: StagePicture }> = {
+	expenses: { photo: 'scales' },
+	shopping: { photo: 'market' },
+	pinboard: { photo: 'theatre' },
+	chores: { photo: 'bath' },
+	recurring: { photo: 'loom' },
+	reminders: { photo: 'messenger' },
+	supplies: { photo: 'cornucopia' },
+	calendar: { photo: 'loom' },
+	activity: { photo: 'frieze' },
+	chat: { photo: 'lyre' },
 };
 
 /** Pages of an area that have no tab, offered below its example. */

@@ -233,7 +233,7 @@ export function TopicPhoto({
 		<span
 			aria-hidden
 			className={cn(
-				'flex shrink-0 -rotate-6 flex-col justify-center gap-[12%] rounded-[14%] bg-yellow px-[2%] text-on-yellow/45',
+				'flex shrink-0 -rotate-6 flex-col justify-center gap-[12%] rounded-[14%] bg-brand px-[2%] text-on-brand/45',
 				className,
 			)}
 			style={{ width: box * 0.68, height: box * 0.68 }}

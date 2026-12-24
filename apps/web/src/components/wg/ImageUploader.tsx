@@ -179,7 +179,7 @@ export function ImageUploader({
 						</span>
 						<span
 							aria-hidden
-							className="flex size-10 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow"
+							className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"
 						>
 							<PlusIcon className="size-5" strokeWidth={2.5} />
 						</span>

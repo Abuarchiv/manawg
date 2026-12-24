@@ -8,17 +8,17 @@ import { StartCard } from './StartCard';
 /** Strips of paper: where each lands (px from the middle), its turn and its colour. */
 const PAPER: ReadonlyArray<readonly [x: number, y: number, turn: number, colour: string]> = [
 	[-150, -26, 40, '#ee4a0c'],
-	[-118, 40, -30, '#17181a'],
+	[-118, 40, -30, '#ffd32b'],
 	[-104, -64, 70, '#fff'],
-	[-72, -78, 12, '#17784a'],
+	[-72, -78, 12, '#67b4ff'],
 	[-166, 18, 80, '#fff'],
 	[-34, -84, -50, '#ee4a0c'],
 	[36, -80, 24, '#fff'],
-	[78, -70, -64, '#17181a'],
-	[112, -44, 50, '#17784a'],
+	[78, -70, -64, '#ffd32b'],
+	[112, -44, 50, '#67b4ff'],
 	[152, -18, -20, '#ee4a0c'],
 	[128, 44, 60, '#fff'],
-	[168, 26, 0, '#17181a'],
+	[168, 26, 0, '#ffd32b'],
 ];
 
 /**

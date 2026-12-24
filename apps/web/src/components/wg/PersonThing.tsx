@@ -38,7 +38,7 @@ export function PersonThing({
 				/>
 			))}
 			{done ? (
-				<span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-background">
+				<span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-brand text-on-brand ring-2 ring-background">
 					<CheckIcon className="size-2.5" strokeWidth={4} />
 				</span>
 			) : (

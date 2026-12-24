@@ -69,7 +69,7 @@ export function ReminderDebtRow({
 						reminded && (
 							<span
 								aria-hidden
-								className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow duration-300 animate-in zoom-in-50"
+								className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-brand text-on-brand duration-300 animate-in zoom-in-50"
 							>
 								<CheckIcon className="size-5" strokeWidth={3} />
 							</span>

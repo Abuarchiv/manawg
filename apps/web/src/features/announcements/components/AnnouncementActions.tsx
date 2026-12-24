@@ -10,9 +10,9 @@ import type { Announcement, ReactionKey } from './announcement-types';
 
 /** Icon and words without a ground; pressed it fills. */
 const QUIET =
-	'px-2 text-sm font-medium [&_svg]:size-5 aria-pressed:bg-lemon aria-pressed:font-semibold';
+	'px-2 text-sm font-medium [&_svg]:size-5 aria-pressed:bg-brand-soft aria-pressed:font-semibold';
 /** Taking something on is the one loud control of a post. */
-const TAKE = 'ml-auto bg-yellow px-3.5 text-sm text-on-yellow hover:bg-yellow active:bg-yellow';
+const TAKE = 'ml-auto bg-brand px-3.5 text-sm text-on-brand hover:bg-brand active:bg-brand';
 
 export interface PostReactionProps {
 	reaction: ReactionKey;
@@ -180,7 +180,7 @@ export function AnnouncementActions({
 					{hasReplyDraft && (
 						<span
 							aria-hidden
-							className="absolute -top-0.75 -right-0.75 size-2 rounded-full bg-yellow ring-[1.5px] ring-foreground"
+							className="absolute -top-0.75 -right-0.75 size-2 rounded-full bg-brand ring-[1.5px] ring-foreground"
 						/>
 					)}
 				</span>

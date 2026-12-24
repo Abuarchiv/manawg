@@ -39,7 +39,7 @@ interface InviteStepProps {
 function LinkCard({ title, url }: { title: string; url: string }) {
 	return (
 		<span className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/70 p-2.5">
-			<span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-yellow @max-[14rem]:hidden">
+			<span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand @max-[14rem]:hidden">
 				<ThingPhoto thing="sofa" box={56} />
 			</span>
 			<span className="flex min-w-0 flex-col">
@@ -203,7 +203,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 					<figure className="flex flex-col gap-2 [@media(max-height:43rem)]:order-last">
 						<figcaption className="text-meta text-muted-foreground">{t('previewLabel')}</figcaption>
 						{message && invite ? (
-							<blockquote className="@container ml-auto flex w-full max-w-[19rem] flex-col gap-2 rounded-3xl rounded-br-md bg-yellow p-2 pb-3 text-on-yellow motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300">
+							<blockquote className="@container ml-auto flex w-full max-w-[19rem] flex-col gap-2 rounded-3xl rounded-br-md bg-brand p-2 pb-3 text-on-brand motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300">
 								<LinkCard title={wgName} url={invite.url} />
 								<p className="line-clamp-6 px-2 text-meta whitespace-pre-line">
 									{message.replace(`: ${invite.url}`, '')}

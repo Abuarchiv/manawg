@@ -15,7 +15,7 @@ import type { FreshPurchases } from './use-fresh-purchases';
 const PRELOAD_MS = 2000;
 
 /**
- * Thumb reach of the page: the input, and on top of it the yellow cart with what was just bought.
+ * Thumb reach of the page: the input, and on top of it the green cart with what was just bought.
  * While the input is in use, the cart makes room for the list and suggestions wait right above it.
  * Errors show here too, because the top of the list may be far away.
  */
@@ -96,7 +96,7 @@ export function ShoppingDock({
 					)}
 					<div
 						{...{ [CART_ATTRIBUTE]: '' }}
-						className={cn('rounded-4xl', tray && 'bg-yellow p-1.5 text-on-yellow shadow-float')}
+						className={cn('rounded-4xl', tray && 'bg-brand p-1.5 text-on-brand shadow-float')}
 					>
 						{tray && <CartTray purchases={tray} />}
 						<ShoppingAddBar {...addBar} inUse={inUse} invalid={addError !== null} />

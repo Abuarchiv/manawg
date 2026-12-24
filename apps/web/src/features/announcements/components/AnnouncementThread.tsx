@@ -314,7 +314,7 @@ function Conversation({
 						{(replyDraft.draft.trim() || pending) && (
 							<Button
 								size="icon"
-								className="size-[44px] shrink-0 bg-yellow text-on-yellow hover:bg-yellow active:bg-yellow motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:[animation-duration:180ms]"
+								className="size-[44px] shrink-0 bg-brand text-on-brand hover:bg-brand active:bg-brand motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:[animation-duration:180ms]"
 								disabled={pending || !online}
 								aria-label={t('footer.send')}
 								onClick={() => void submit()}

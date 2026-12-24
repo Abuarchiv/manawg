@@ -10,7 +10,7 @@ import { HOME_NAV_LABEL, HOME_RELATED, WG_SECTIONS } from '@/components/app/navi
 import { RouteFocusOnNavigate } from '@/components/app/RouteFocusOnNavigate';
 import { EntryHero } from '@/components/entry/EntryHero';
 import { EntryNotices } from '@/components/entry/EntryNotices';
-import { ENTRY_PAGE, EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
+import { EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
 import { FlatList } from '@/components/entry/FlatList';
 import { LegalLinks } from '@/components/entry/LegalLinks';
 import { PublicModulePreview } from '@/components/entry/PublicModulePreview';
@@ -46,7 +46,7 @@ export function PublicApp({ activeModule }: { activeModule?: string }) {
 	);
 }
 
-/** Yellow stage and empty sheet: what every page behind it starts with, so nothing flashes. */
+/** Green stage and empty sheet: what every page behind it starts with, so nothing flashes. */
 function EntryLoading() {
 	const t = useTranslations('entry');
 	return (
@@ -54,7 +54,7 @@ function EntryLoading() {
 			id="main"
 			tabIndex={-1}
 			aria-busy="true"
-			className={cn('min-h-svh bg-background', ENTRY_PAGE, STAGE_COLUMN)}
+			className={cn('min-h-svh bg-background', STAGE_COLUMN)}
 		>
 			<EntryStage home={{ href: '/', label: t('frame.home') }}>{null}</EntryStage>
 			<StageSheet className="min-h-42">
@@ -207,7 +207,7 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	if (multi) {
 		return (
 			<PublicFrame>
-				<EntryStage {...stageProps} photo="plates">
+				<EntryStage {...stageProps} photo="banquet">
 					<EntryNotices search={searchParams} />
 					<Headline id="flats-heading" size={t('membership.title')}>
 						{t('membership.title')}
@@ -275,7 +275,7 @@ function PublicFrame({
 			<main
 				id="main"
 				tabIndex={-1}
-				className={cn('flex w-full min-w-0 flex-1 flex-col focus:outline-none', ENTRY_PAGE)}
+				className="flex w-full min-w-0 flex-1 flex-col focus:outline-none"
 			>
 				{children}
 			</main>

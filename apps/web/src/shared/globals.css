@@ -78,16 +78,15 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
-	--color-yellow: var(--yellow);
-	--color-on-yellow: var(--on-yellow);
-	--color-gold: var(--gold);
+	--color-brand: var(--brand);
+	--color-on-brand: var(--on-brand);
+	--color-brand-soft: var(--brand-soft);
 	--color-lilac: var(--lilac);
 	--color-mint: var(--mint);
 	--color-sand: var(--sand);
 	--color-sky: var(--sky);
 	--color-steel: var(--steel);
 	--color-rose: var(--rose);
-	--color-lemon: var(--lemon);
 	--color-leaf: var(--leaf);
 	--shadow-card: var(--card-shadow);
 	--shadow-float: var(--float-shadow);
@@ -390,7 +389,7 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	padding-block: 0;
 	overflow: hidden;
 }
-/* Yellow top of a page outside the flat. Its ground runs up behind the header and the status bar; the
+/* Green top of a page outside the flat. Its ground runs up behind the header and the status bar; the
    white sheet below covers the last 2rem. */
 .stage {
 	position: relative;
@@ -443,7 +442,7 @@ html:has([data-chat-frame]) [data-app-chrome] {
 		--dim-edge: var(--stage-top);
 	}
 }
-.stage + .stage-sheet {
+:is(.stage, :has(> .stage)) + .stage-sheet {
 	position: relative;
 	margin-top: -2rem;
 	padding-top: 1.25rem;
@@ -468,6 +467,16 @@ html:has([data-chat-frame]) [data-app-chrome] {
 .stage-photo {
 	@apply thing-shadow;
 	animation: stage-photo-in 0.55s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+}
+/* An engraving on the stage. */
+.stage-plate {
+	animation: stage-plate-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes stage-plate-in {
+	from {
+		opacity: 0;
+		transform: translateY(1rem);
+	}
 }
 /* Black things would vanish on the dark ground. */
 .dark img[src*="trashbag"] {
@@ -503,17 +512,17 @@ html:has([data-chat-frame]) [data-app-chrome] {
 			rotate(calc(var(--turn) + 60deg));
 	}
 }
-/* The ground is the brand yellow in light and dark, so its words and buttons are dark in both. */
+/* The ground is the brand green in light and dark, so its words and buttons are white in both. */
 .stage,
 :root:has(.stage-edge:not([hidden])) .app-header {
-	--foreground: #17181a;
-	--muted-foreground: #17181ac7;
-	--primary: #17181a;
-	--primary-foreground: #fff;
-	--ring: #17181a;
-	--glass: rgb(255 255 255 / 0.7);
-	--glass-edge: rgb(23 24 26 / 0.12);
-	--glass-rim: rgb(255 255 255 / 0.9);
+	--foreground: #fff;
+	--muted-foreground: #ffffffd9;
+	--primary: #fff;
+	--primary-foreground: #0a6938;
+	--ring: #fff;
+	--glass: rgb(255 255 255 / 0.16);
+	--glass-edge: rgb(255 255 255 / 0.2);
+	--glass-rim: rgb(255 255 255 / 0.25);
 	color: var(--foreground);
 }
 /* On a stage page the header has no ground at the top. As soon as the page moves it takes the colour
@@ -579,7 +588,7 @@ body:has(.story input:focus) [data-app-frame] {
 	padding: 0.05em 0.2em;
 	margin: 0 -0.2em;
 	border-radius: 0.3em 0.1em 0.35em 0.15em;
-	background: #ffd32b;
+	background: rgb(255 255 255 / 0.6);
 	color: inherit;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;
@@ -734,7 +743,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--float-shadow: 0 1px 2px rgb(23 24 26 / 0.06), 0 4px 16px rgb(23 24 26 / 0.09);
 		--popover: #fff;
 		--popover-foreground: var(--foreground);
-		--primary: #17181a;
+		--primary: var(--brand);
 		--primary-foreground: #fff;
 		--secondary: #f4f4f3;
 		--secondary-foreground: var(--foreground);
@@ -755,10 +764,11 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--settled: #17784a;
 
 		/* The one brand colour: finished things and the cart. */
-		--yellow: #ffd32b;
-		--on-yellow: #17181a;
-		--gold: #ffe27a;
-		--stage-top: #ffd32b;
+		--brand: #0a6938;
+		--on-brand: #fff;
+		/* Ground of what was just opened or changed. */
+		--brand-soft: #e2efe7;
+		--stage-top: #0a6938;
 		/* Quiet grounds behind photos of things. */
 		--lilac: #ece7fb;
 		--mint: #dff3ec;
@@ -766,7 +776,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--sky: #e3edfa;
 		--steel: #e9ecef;
 		--rose: #fbe7e4;
-		--lemon: #fcf2cd;
 		--leaf: #e6f3dc;
 
 		--glass: rgb(255 255 255 / 0.7);
@@ -778,7 +787,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--success-bg: var(--leaf);
 		--success-border: transparent;
 		--warning-fg: var(--foreground);
-		--warning-bg: var(--lemon);
+		--warning-bg: var(--sand);
 		--warning-border: transparent;
 		--radius: 1rem;
 	}
@@ -791,8 +800,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--card-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.07);
 		--float-shadow: 0 4px 18px rgb(0 0 0 / 0.4);
 		--popover: #1a1a1c;
-		--primary: #f6f5f2;
-		--primary-foreground: #17181a;
+
 		--secondary: #222224;
 		/* 6.2:1 on --secondary. */
 		--muted-foreground: #a4a5a8;
@@ -803,14 +811,14 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--destructive: #ff8573;
 		--destructive-text: #ff9c8d;
 		--settled: #63d29a;
-		--gold: #5b4a10;
+		--brand: #118348;
+		--brand-soft: #173224;
 		--lilac: #3a3357;
 		--mint: #21453b;
 		--sand: #4a3f2a;
 		--sky: #2a3b54;
 		--steel: #3a3f45;
 		--rose: #4e2f2f;
-		--lemon: #4a4120;
 		--leaf: #2e4424;
 		--glass: rgb(46 46 49 / 0.68);
 		--glass-edge: rgb(255 255 255 / 0.16);

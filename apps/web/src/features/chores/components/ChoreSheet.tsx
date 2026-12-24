@@ -265,7 +265,7 @@ function SheetBody({
 					aria-disabled={busy}
 					className={cn(
 						'px-[min(1.5rem,5vw)]',
-						completed && 'bg-yellow text-on-yellow hover:bg-yellow',
+						completed && 'bg-brand text-on-brand hover:bg-brand',
 						!completing && 'aria-disabled:opacity-50',
 						completing && 'motion-safe:scale-[0.98]',
 					)}

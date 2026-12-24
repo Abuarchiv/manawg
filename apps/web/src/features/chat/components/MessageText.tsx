@@ -55,7 +55,7 @@ export function MessageText({ body, names, ownName }: MessageTextProps) {
 				className={cn(
 					'font-bold',
 					part.mention === ownName
-						? 'rounded-[0.375rem] bg-yellow px-[3px] text-on-yellow'
+						? 'rounded-[0.375rem] bg-brand px-[3px] text-on-brand'
 						: [styles.person, 'text-(--name)'],
 				)}
 			>

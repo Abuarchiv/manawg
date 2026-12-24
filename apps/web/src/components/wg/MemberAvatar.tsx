@@ -17,7 +17,7 @@ const GROUNDS = [
 	'#ff86b6',
 	'#ff6f52',
 	'#67b4ff',
-	'#86d94f',
+	'#f7d95c',
 	'#a98dff',
 	'#ff9a3c',
 	'#35cdb3',

@@ -43,7 +43,7 @@ export function MessageEditForm({
 }: MessageEditFormProps) {
 	const t = useTranslations('chat.bubble');
 	return (
-		<div className="col-span-full mt-0.5 mb-1 flex w-full min-w-0 flex-col gap-1 rounded-[1.625rem] bg-background p-1.5 shadow-float ring-2 ring-yellow">
+		<div className="col-span-full mt-0.5 mb-1 flex w-full min-w-0 flex-col gap-1 rounded-[1.625rem] bg-background p-1.5 shadow-float ring-2 ring-brand">
 			<Textarea
 				ref={textareaRef}
 				value={draft}
@@ -78,7 +78,7 @@ export function MessageEditForm({
 }
 
 interface ReplyQuoteProps {
-	onYellow: boolean;
+	onOwn: boolean;
 	/** Null when the quoted message is older than the loaded pages. */
 	replyTo: BubbleMessage | null;
 	names: readonly string[];
@@ -88,7 +88,7 @@ interface ReplyQuoteProps {
 }
 
 /** The message a reply answers, with a bar in the colour of who wrote it; a tap jumps to it. */
-export function ReplyQuote({ onYellow, replyTo, names, senderName, onJump }: ReplyQuoteProps) {
+export function ReplyQuote({ onOwn, replyTo, names, senderName, onJump }: ReplyQuoteProps) {
 	const t = useTranslations('chat');
 	return (
 		<button
@@ -99,7 +99,7 @@ export function ReplyQuote({ onYellow, replyTo, names, senderName, onJump }: Rep
 			className={cn(
 				styles.person,
 				'relative z-1 mx-2 mt-2 block w-[calc(100%-1rem)] min-w-0 overflow-hidden rounded-[0.625rem] py-1.5 ps-3 pe-2.5 text-start text-sm leading-[1.125rem] outline-none before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-(--name) focus-visible:ring-3 focus-visible:ring-ring',
-				onYellow ? 'bg-black/7' : 'bg-black/5 dark:bg-white/9',
+				onOwn ? 'bg-white/15' : 'bg-black/5 dark:bg-white/9',
 			)}
 		>
 			<span className="sr-only">{t('menu.jumpToQuote')} </span>

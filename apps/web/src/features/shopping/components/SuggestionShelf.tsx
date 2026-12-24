@@ -121,7 +121,7 @@ export function SuggestionShelf({
 									<span
 										className={cn(
 											'absolute right-1 bottom-1 flex size-[28px] items-center justify-center rounded-full transition-colors duration-150',
-											done ? 'bg-yellow text-on-yellow' : 'bg-primary text-primary-foreground',
+											done ? 'bg-brand text-on-brand' : 'bg-secondary text-foreground',
 										)}
 									>
 										{done ? (

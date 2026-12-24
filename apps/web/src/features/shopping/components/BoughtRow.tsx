@@ -30,7 +30,7 @@ export const BoughtRow = memo(function BoughtRow(row: ShoppingRowProps) {
 			aria-busy={pending}
 			className={cn(
 				'relative -mx-5 flex min-w-0 scroll-mt-24 items-center gap-3 px-5 transition-colors duration-200',
-				highlighted && 'bg-lemon',
+				highlighted && 'bg-brand-soft',
 			)}
 		>
 			<ShoppingItemSheet

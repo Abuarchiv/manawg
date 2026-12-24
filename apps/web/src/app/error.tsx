@@ -34,7 +34,7 @@ export default function ErrorBoundary({
 			mainRef={mainRef}
 			title={t('somethingWrong')}
 			description={t('tryAgainBody')}
-			photo="bulb"
+			photo="lyre"
 			tall
 		>
 			{process.env.NODE_ENV === 'development' && (

@@ -229,7 +229,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				<div
 					className={cn(
 						'relative px-5 pt-3 pb-3 transition-colors duration-500',
-						highlighted && 'bg-lemon/50',
+						highlighted && 'bg-brand-soft/50',
 					)}
 				>
 					{surface}

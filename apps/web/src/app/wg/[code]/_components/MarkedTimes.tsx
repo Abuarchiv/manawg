@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { splitTimes } from './split-times';
 
-/** Text with its times gone over with a yellow marker. */
+/** Text with its times gone over with a green marker. */
 export function MarkedTimes({ children }: { children: string }) {
 	return splitTimes(children).map((part, index) =>
 		index % 2 ? (

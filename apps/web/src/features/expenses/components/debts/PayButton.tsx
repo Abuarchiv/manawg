@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 
 export type PayState = 'checking' | 'ready' | 'saving' | 'done';
 
-/** Main button of the payment sheet: turns yellow once the payment is recorded. */
+/** Main button of the payment sheet: turns green once the payment is recorded. */
 export function PayButton({
 	state,
 	onPay,
@@ -26,7 +26,7 @@ export function PayButton({
 			className={cn(
 				'w-full text-balance transition-colors duration-240 aria-disabled:pointer-events-none',
 				state === 'checking' && 'bg-muted text-muted-foreground dark:bg-accent',
-				state === 'done' && 'bg-yellow text-on-yellow',
+				state === 'done' && 'bg-brand text-on-brand',
 			)}
 		>
 			{(state === 'checking' || state === 'saving') && <Spinner aria-hidden />}

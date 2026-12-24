@@ -40,7 +40,7 @@ export function RemindersPreview() {
 									sent ? now.filter((person) => person !== name) : [...now, name],
 								)
 							}
-							className="ml-auto aria-pressed:bg-yellow aria-pressed:text-on-yellow"
+							className="ml-auto aria-pressed:bg-brand aria-pressed:text-on-brand"
 						>
 							{sent && <CheckIcon data-icon="inline-start" aria-hidden />}
 							{t(sent ? 'reminded' : 'remind')}

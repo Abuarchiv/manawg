@@ -6,9 +6,9 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 - One phone column on every screen size, within `--app-frame-width`. No desktop layout.
 - shadcn `base-nova` with CSS variables is the base; the primitives in `apps/web/src/components/ui/` carry the look. Reuse them before writing a new one.
-- Mona Sans at its normal width for everything. Hierarchy comes from weight and the short type scale under [The size raster](#the-size-raster). Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels and no second typeface. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
-- White paper, near-black ink and one brand color, yellow (`--yellow`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
-- The page is white, black and one neutral grey. Its color comes from the people: the one large surface of a page has the color of the person it is about. Lists are plain rows on the page. Yellow means today, done or selected, and it is the ground of the pages outside the flat. Sections are separated by space and a 20px heading (`SectionHead`).
+- Mona Sans at its normal width for everything. Hierarchy comes from weight and the short type scale under [The size raster](#the-size-raster). Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels. The only second typeface is Newsreader, the serif of the website, for the headline of the pages outside the flat. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
+- White paper, near-black ink and one brand color, the green of the website (`--brand`, a little lighter at night). It is the primary action, today, done and selected, always with white on it; buttons on the color of a person are black. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
+- The page is white, black and one neutral grey. Its color comes from the people: the one large surface of a page has the color of the person it is about. Lists are plain rows on the page. Green is also the ground of the pages outside the flat. Sections are separated by space and a 20px heading (`SectionHead`).
 - Compact and easy to scan: a list row is about 60px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one lead that is larger than a few rows.
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
 - No decorative gradients, glows, borders around cards or textures, and no props such as paper, cloth, tickets or shelves. A photo of a real thing on the neutral ground is enough.
@@ -38,18 +38,18 @@ Every size comes from this table. A new screen picks from it instead of adding a
 
 ## The page
 
-Every page of the flat is built the same way: the title, one large surface in the color of a person, then rows on the plain page ground. Yellow heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
+Every page of the flat is built the same way: the title, one large surface in the color of a person, then rows on the plain page ground. Green heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
 
-- **Color is a person.** `PersonPanel` is the one large surface: your chore in your color, a debt in the color of the other person, an expense in the color of whoever paid. It turns yellow the moment the thing is done and is grey (`bg-secondary`) while it is nobody's. Its words and its button are dark in both themes. In rows the person is a small face on the corner of the picture (`PersonThing`).
+- **Color is a person.** `PersonPanel` is the one large surface: your chore in your color, a debt in the color of the other person, an expense in the color of whoever paid. It turns green with white words the moment the thing is done and is grey (`bg-secondary`) while it is nobody's. Until then its words and its button are dark in both themes. In rows the person is a small face on the corner of the picture (`PersonThing`).
 - **No other boxes.** Photos stand directly on the page, in rows and grids. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons and the strip that leads to a page behind this one (`PlaceStrip`). There is no second grey. A value that is chosen in a form row has no ground, only an arrow behind it (`FieldValue`), and icons of rows have none either.
 - **The content of the panel** is the same everywhere (`lead-card.tsx`): the words on the left, one large photo at the same place on the right, at most one button. Sheets about a thing start with it too.
-- **A large surface has something to do.** The colored panel of a page is a chore of today, a debt or the thing a sheet is about. The same thing is large in one place only: Start shows the chore of today as a panel, the plan as a strip of 72px (`ChoreRow` with `lead`) that turns yellow when it is done. A free day is a `PlaceStrip`, and a chore of another day is a row. The panel of a sheet also says who, when and how often, so the rows below it only hold what is left.
+- **A large surface has something to do.** The colored panel of a page is a chore of today, a debt or the thing a sheet is about. The same thing is large in one place only: Start shows the chore of today as a panel, the plan as a strip of 72px (`ChoreRow` with `lead`) that turns green when it is done. A free day is a `PlaceStrip`, and a chore of another day is a row. The panel of a sheet also says who, when and how often, so the rows below it only hold what is left.
 - **Nothing to do** is `QuietCard`: the same content with one photo and at most one button. Suggestions to begin with follow below it.
 - **What looks like a button is one.** A date or a number that can only be read is text, never a grey field.
 - **Grids and strips** (`ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
 - **Start** is one stream: the stories, your chore, what is open for you, and then everything the flat posts and does, with the field to write something at its top.
 - **Plan** holds chores and events together: a slim week, today, then one list by day with the day on the left. The month is a page of its own.
-- **Shopping** is a grid of photos, three in a row. The face of whoever put a thing on the list is in the corner, the name below. A ticked tile turns yellow. A tap on the photo ticks the item, a tap on the name opens it.
+- **Shopping** is a grid of photos, three in a row. The face of whoever put a thing on the list is in the corner, the name below. A ticked tile turns green. A tap on the photo ticks the item, a tap on the name opens it.
 - **Money** starts with one large sum in the color of the other person and the button to settle it. Rows show the photo of the expense with the face of the person who paid. No money page has bars or charts: a name, a second line and the amount on the right are enough, also in the statement, the balances and the distribution of chores.
 - **Settings** start with your own panel and the people of the flat. Each further area is a row that opens a page.
 
@@ -63,7 +63,7 @@ The start page shows what people did, not what the app counted.
 
 - **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
 - **Feed**: posts, purchases, expenses and chores mix by time and are built like a post: the face, who did what and when, then the words of a post or the thing as a photo on the color of the person, and the way to answer. The history shows the same as short rows.
-- **Done moment**: after the server has confirmed a chore, the lead turns yellow and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
+- **Done moment**: after the server has confirmed a chore, the lead turns green and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
 - Every story has the same composition: what happened, its name in large type and one large photo on the color of the member; posts are neutral.
 - A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
 - The replies to a post are a comment list, not a second chat: face, name and time in one line, the words below, the same for everybody. Above the field a row of emojis goes into the text with one tap.
@@ -71,11 +71,15 @@ The start page shows what people did, not what the app counted.
 
 ## The conversation
 
-The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and yellow ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. The header reads from the left: back, then the flat with its people. Everything about the message being written sits in one capsule: mention, field, quoted message and send button. Messages of one person in a row share one name and one tail, and the reactions to a message share one pill with their total. Chores and expenses appear in it as small cards with their thing.
+The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and green ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. The header reads from the left: back, then the flat with its people. Everything about the message being written sits in one capsule: mention, field, quoted message and send button. Messages of one person in a row share one name and one tail, and the reactions to a message share one pill with their total. Chores and expenses appear in it as small cards with their thing.
 
 ## Photos of things
 
-Everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands freely (`PersonThing`, or `ThingTile` when nobody is behind it). At the top of a page and in stories it is large and has `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
+Inside the flat everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands freely (`PersonThing`, or `ThingTile` when nobody is behind it). At the top of a page and in stories it is large and has `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
+
+## Engravings on the pages outside the flat
+
+Sign-in, sign-up, invitations, the public pages and the error pages look like the website: green ground, a Newsreader headline and one white engraving across the page (`StagePhoto`, files in `apps/web/public/entry/`, the same plates as on manawg.com). Pages that follow each other keep the same picture. Engravings never appear inside the flat, and photos of things never stand on the green ground.
 
 ## Motion
 
@@ -111,7 +115,7 @@ The color of member avatars is intentional. `MemberAvatar` picks one of eight st
 
 ## Icons and favicon
 
-The tab icons are drawn for the app (`NavItem`): outlined at rest, filled when active. Everything else comes from the app's own set in `src/components/ui/icons.tsx`: solid shapes with cut-outs, or round 2.4px lines, only where a word or a photo does not do the job better. Do not add an icon library. The mark is eight circles merged by a blur and threshold filter, with an off-center aperture; the favicon keeps all eight.
+The tab icons are drawn for the app (`NavItem`): outlined at rest, filled when active. Everything else comes from the app's own set in `src/components/ui/icons.tsx`: solid shapes with cut-outs, or round 2.4px lines, only where a word or a photo does not do the job better. Do not add an icon library. The mark is eight circles merged by a blur and threshold filter, with an off-center aperture; the favicon keeps all eight. The mark, its proportions and the black app icon stay as they are; on the green ground the mark is white.
 
 ## English copy
 

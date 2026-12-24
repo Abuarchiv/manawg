@@ -197,7 +197,7 @@ export function DataTab({
 									>
 										<TopicPhoto thing={SECTION_THINGS[key]} box={96} />
 										{(pending || exported === key) && (
-											<span className="motion-safe:animate-story-check absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-yellow text-on-yellow">
+											<span className="motion-safe:animate-story-check absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-brand text-on-brand">
 												{pending ? (
 													<Spinner aria-hidden />
 												) : (

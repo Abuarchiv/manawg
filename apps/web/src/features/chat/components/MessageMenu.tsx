@@ -207,7 +207,7 @@ function MenuParts({
 							key={emoji}
 							variant="ghost"
 							aria-label={t(mine ? 'menu.reactionRemove' : 'menu.reactWith', { emoji })}
-							className={cn(EMOJI_BUTTON, 'text-[30px]', mine && 'bg-yellow hover:bg-yellow')}
+							className={cn(EMOJI_BUTTON, 'text-[30px]', mine && 'bg-brand hover:bg-brand')}
 							onClick={() => onReact(emoji, mine)}
 						>
 							{emoji}

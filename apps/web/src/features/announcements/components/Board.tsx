@@ -167,7 +167,7 @@ export function Board({
 	const draftDot = composer.hasDraft && (
 		<span
 			aria-hidden
-			className="absolute top-0.5 right-0.5 size-3.5 rounded-full bg-yellow ring-3 ring-background"
+			className="absolute top-0.5 right-0.5 size-3.5 rounded-full bg-brand ring-3 ring-background"
 		/>
 	);
 

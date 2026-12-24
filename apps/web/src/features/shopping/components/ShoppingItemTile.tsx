@@ -124,7 +124,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 				className={cn(
 					ITEM_PHOTO,
 					'relative grid place-items-center transition-[scale,background-color] duration-150 motion-safe:has-[[role=checkbox]:active]:scale-[0.95]',
-					ticked && 'bg-yellow',
+					ticked && 'bg-brand',
 				)}
 			>
 				<span
@@ -152,7 +152,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 					item={item}
 					disabled={pending || queued}
 					onToggle={toggle}
-					className="static z-1 col-start-1 row-start-1 m-1 size-[24px] data-checked:border-on-yellow data-checked:bg-on-yellow data-checked:text-yellow self-start justify-self-end after:-inset-x-1 after:-top-1 after:bottom-0 motion-safe:active:scale-none"
+					className="static z-1 col-start-1 row-start-1 m-1 size-[24px] data-checked:border-on-brand data-checked:bg-on-brand data-checked:text-brand self-start justify-self-end after:-inset-x-1 after:-top-1 after:bottom-0 motion-safe:active:scale-none"
 				/>
 			</div>
 			<ShoppingItemSheet

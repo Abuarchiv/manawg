@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 
 /**
- * The top of the start page, yellow once something is done: words and the button on the left,
+ * The top of the start page, green once something is done: words and the button on the left,
  * the thing large on the right.
  */
 export function StartCard({
@@ -31,7 +31,7 @@ export function StartCard({
 			<div className={LEAD_CARD}>
 				<LeadPhoto thing={thing} className="stage-photo">
 					{done && (
-						<span className="motion-safe:animate-story-check absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-full bg-[#17181a] text-white">
+						<span className="motion-safe:animate-story-check absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-full bg-on-brand text-brand">
 							<Mark className="size-4.5" strokeWidth={3} aria-hidden />
 						</span>
 					)}

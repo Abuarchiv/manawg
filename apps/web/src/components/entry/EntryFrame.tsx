@@ -1,12 +1,12 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode, Ref } from 'react';
-import { ENTRY_PAGE, EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
+import { EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
 import { StageSheet } from '@/components/wg/Stage';
 import { cn } from '@/shared/lib/cn';
 import type { StagePicture } from './StagePhoto';
 
 /**
- * Page outside a flat: the title large on the yellow stage with one photo, everything to read or do
+ * Page outside a flat: the title large on the green stage with one engraving, everything to read or do
  * on the white sheet over it. The sheet ends at the bottom of the screen, so its main action is in
  * reach of the thumb.
  */
@@ -17,7 +17,6 @@ export function EntryFrame({
 	description,
 	photo,
 	tall = false,
-	photoOverlay,
 	backHref = '/',
 	backLabel,
 	onBack,
@@ -35,7 +34,6 @@ export function EntryFrame({
 	description?: string | undefined;
 	photo: StagePicture;
 	tall?: boolean;
-	photoOverlay?: ReactNode;
 	backHref?: string;
 	backLabel?: string;
 	/** Step back within the page. */
@@ -54,14 +52,13 @@ export function EntryFrame({
 			ref={mainRef}
 			id="main"
 			tabIndex={-1}
-			className={cn('min-h-svh w-full bg-background focus:outline-none', ENTRY_PAGE, STAGE_COLUMN)}
+			className={cn('min-h-svh w-full bg-background focus:outline-none', STAGE_COLUMN)}
 		>
 			<EntryStage
 				home={{ href: backHref, label: backLabel ?? t('home') }}
 				back={onBack && { label: shell('back'), onClick: onBack, disabled: backDisabled }}
 				photo={photo}
 				tall={tall}
-				photoOverlay={photoOverlay}
 			>
 				{lead}
 				<Headline

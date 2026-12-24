@@ -1,23 +1,23 @@
-/* The yellow of own messages; overlays render outside the frame and carry the class themselves. */
+/* The green of own messages; overlays render outside the frame and carry the class themselves. */
 .room {
-	--own: #ffdb4a;
-	--ground: #f7f1df;
+	--own: var(--brand);
+	--ground: #eef3ee;
 	--chip: #fff;
 }
 /* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
 :global(.dark) .room {
-	--ground: #14130f;
+	--ground: #0d1210;
 	--chip: #2b2b2d;
 }
 /* The wall behind the talk. It runs behind the header and the field, which float over it as glass. */
 .wall {
 	position: relative;
 	isolation: isolate;
-	background: radial-gradient(120% 60% at 100% 100%, #ffe79a 0%, transparent 100%), var(--ground);
+	background: radial-gradient(120% 60% at 100% 100%, #d3e6d9 0%, transparent 100%), var(--ground);
 }
 /* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
 :global(.dark) .wall {
-	background: radial-gradient(120% 60% at 100% 100%, #3a3010 0%, transparent 100%), var(--ground);
+	background: radial-gradient(120% 60% at 100% 100%, #12301f 0%, transparent 100%), var(--ground);
 }
 /* The bubbles of the others are plain; the name carries the colour of the person. */
 .person {
@@ -34,10 +34,10 @@
 	--bubble: #2b2b2d;
 	--name: var(--member);
 }
-/* Own bubbles are yellow with dark text in both modes, and so are the people named in them. */
-/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
-:global(.dark) .own .person {
-	--name: var(--member-ink);
+/* On the green of own messages the names are white in both modes. */
+/* biome-ignore lint/style/noDescendingSpecificity: has to win over the dark rule above */
+.own .person {
+	--name: var(--on-brand);
 }
 
 /* The last bubble of a run points at who said it. */
@@ -60,7 +60,7 @@
 	transform: scaleX(-1);
 }
 
-/* `--tone` is yellow for own messages, else the colour of the sender. */
+/* `--tone` is green for own messages, else the colour of the sender. */
 .quote {
 	border-color: color-mix(in oklab, var(--tone) 25%, #7d776b);
 }

@@ -29,7 +29,7 @@ export function AskForNewLink() {
 	}
 	return (
 		<>
-			<p className="ml-auto max-w-[88%] rounded-3xl rounded-br-md bg-yellow px-4 py-3 text-body text-on-yellow select-all">
+			<p className="ml-auto max-w-[88%] rounded-3xl rounded-br-md bg-brand px-4 py-3 text-body text-on-brand select-all">
 				{t('expiredMessage')}
 			</p>
 			<div className="flex flex-col gap-2.5">

@@ -226,7 +226,7 @@ export function WgContextProvider({
 				mainRef={focusOnMount}
 				title={t('notLoaded')}
 				description={online ? t('loadFailed') : t('offlineWaiting')}
-				photo="entry/router"
+				photo="lyre"
 				tall
 			>
 				<Button
@@ -256,7 +256,7 @@ export function WgContextProvider({
 				mainRef={focusOnMount}
 				title={t(`${state}.title`)}
 				description={t(`${state}.body`)}
-				photo="keys"
+				photo="labyrinth"
 				tall
 			>
 				<a href={href} className={buttonVariants({ size: 'lg' })}>

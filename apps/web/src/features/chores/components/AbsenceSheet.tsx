@@ -56,7 +56,7 @@ function AbsenceRow({
 			id={`absence-${absence.id}`}
 			className={cn(
 				'-mx-2 flex min-h-15 flex-wrap items-center justify-end gap-x-3 gap-y-1 rounded-2xl px-2 py-1.5 transition-colors duration-700',
-				absence.id === absences.flashId && 'bg-lemon',
+				absence.id === absences.flashId && 'bg-brand-soft',
 			)}
 		>
 			{/* With large text the words stand below the face instead of breaking a date. */}

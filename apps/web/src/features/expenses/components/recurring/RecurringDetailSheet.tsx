@@ -125,7 +125,7 @@ export function RecurringDetailSheet({
 						fact={paused ? t(`row.status.${status}`) : t('form.every', { months: intervalMonths })}
 					/>
 					{(status === 'pausedMovedOut' || status === 'notBooked') && (
-						<p className="rounded-xl bg-lemon px-4 py-3 text-sm font-medium text-pretty">
+						<p className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-pretty">
 							{t(status === 'notBooked' ? 'row.movedOutBlocked' : 'row.movedOutPaused')}
 						</p>
 					)}

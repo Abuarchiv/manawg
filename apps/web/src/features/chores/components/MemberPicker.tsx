@@ -82,7 +82,7 @@ export function MemberPicker({
 						</span>
 						<span
 							aria-hidden
-							className="absolute top-1 left-[calc(50%+0.7rem)] flex size-5.5 scale-0 items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-popover transition-transform duration-200 peer-checked:scale-100"
+							className="absolute top-1 left-[calc(50%+0.7rem)] flex size-5.5 scale-0 items-center justify-center rounded-full bg-brand text-on-brand ring-2 ring-popover transition-transform duration-200 peer-checked:scale-100"
 						>
 							<CheckIcon className="size-3" strokeWidth={4} />
 						</span>

@@ -1,3 +1,4 @@
+import localFont from 'next/font/local';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ChevronLeftIcon } from '@/components/ui/icons';
@@ -5,20 +6,18 @@ import { LogoMark } from '@/components/ui/LogoMark';
 import { Stage } from '@/components/wg/Stage';
 import { cn } from '@/shared/lib/cn';
 import { StageMotion } from './StageMotion';
-import {
-	PhotoRoom,
-	pictureHeight,
-	pictureRatio,
-	StagePhoto,
-	type StagePicture,
-} from './StagePhoto';
+import { StagePhoto, type StagePicture } from './StagePhoto';
+
+/** The headings of the website, only on these pages. */
+const display = localFont({
+	src: '../../shared/fonts/newsreader-latin.woff2',
+	weight: '400',
+	display: 'swap',
+	adjustFontFallback: 'Times New Roman',
+});
 
 /** Lets the stage take all the room the sheet below leaves; for the flex column that holds both. */
 export const STAGE_COLUMN = 'flex flex-col [&>.stage]:flex [&>.stage]:flex-1 [&>.stage]:flex-col';
-
-/** At night the main action carries the yellow of the stage, here on the sheet too. */
-export const ENTRY_PAGE =
-	'dark:[--primary-foreground:var(--on-yellow)] dark:[--primary:var(--yellow)]';
 
 /**
  * Size of the one large sentence: the longest word decides, so it fits the column in one piece.
@@ -45,14 +44,6 @@ function headlineSize(text: string, wide: boolean): string {
 	);
 }
 
-/** As large as the free room allows, but never too small to be seen or wider than the page. */
-function photoHeight(photo: StagePicture, tall: boolean): string {
-	const small = pictureHeight(photo, 190);
-	const large = pictureHeight(photo, tall ? 440 : 330);
-	const width = Math.round(108 / pictureRatio(photo));
-	return `clamp(min(${small}px, ${small / 3.9}vw), 100cqh + ${tall ? 0.5 : 2.25}rem, min(${large}px, ${width}cqw))`;
-}
-
 export function Headline({
 	id,
 	wide = false,
@@ -71,7 +62,8 @@ export function Headline({
 			id={id}
 			tabIndex={id ? -1 : undefined}
 			className={cn(
-				'min-w-0 font-cut text-balance outline-none [overflow-wrap:anywhere]',
+				display.className,
+				'min-w-0 text-balance outline-none [overflow-wrap:anywhere]',
 				headlineSize(size, wide),
 			)}
 		>
@@ -81,8 +73,7 @@ export function Headline({
 }
 
 /**
- * Yellow top of a page outside a flat: brand bar, headline and a photo standing behind the sheet,
- * as large as the free room allows. No header lies over it, so nothing fades on scroll.
+ * Green top of a page outside a flat: brand bar, headline and an engraving standing behind the sheet. No header lies over it, so nothing fades on scroll.
  */
 export function EntryStage({
 	home,
@@ -90,7 +81,6 @@ export function EntryStage({
 	action,
 	photo,
 	tall = false,
-	photoOverlay,
 	children,
 }: {
 	/** Without a target the brand is plain text (the page above the router has no links). */
@@ -100,8 +90,6 @@ export function EntryStage({
 	photo?: StagePicture | undefined;
 	/** The photo gets its own room below the headline instead of sitting beside it. */
 	tall?: boolean;
-	/** Lies on the photo and grows with it; positions in per cent. */
-	photoOverlay?: ReactNode;
 	children: ReactNode;
 }) {
 	const brand = (
@@ -148,19 +136,7 @@ export function EntryStage({
 			</div>
 			{photo && (
 				<div className={cn('relative flex-1', tall ? 'min-h-44' : 'min-h-20 @max-[14rem]:hidden')}>
-					<PhotoRoom>
-						<StagePhoto
-							key={photo}
-							picture={photo}
-							className={cn(
-								'bottom-[-3rem]',
-								tall ? 'left-1/2 -translate-x-1/2' : 'right-[-0.75rem]',
-							)}
-							style={{ height: photoHeight(photo, tall) }}
-						>
-							{photoOverlay}
-						</StagePhoto>
-					</PhotoRoom>
+					<StagePhoto key={photo} picture={photo} />
 				</div>
 			)}
 			<StageMotion />

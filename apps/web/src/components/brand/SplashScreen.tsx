@@ -38,7 +38,7 @@ export function SplashScreen() {
 			}}
 			className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-(--stage-top)"
 		>
-			<LogoMark size={96} tile={false} grow aria-hidden className="text-on-yellow" />
+			<LogoMark size={96} tile={false} grow aria-hidden className="text-on-brand" />
 		</div>
 	);
 }

@@ -165,14 +165,14 @@ test.describe('entry accessibility', () => {
 			);
 		});
 
-		test('the photos on the stage fill the room below the headline', async ({ page }) => {
+		test('the engraving on the stage fills the room below the headline', async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			await page.route('**/api/wg/mine', (route) =>
 				route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }),
 			);
 			await page.goto('/');
-			const tote = page.locator('.stage [data-flies="tote"]');
-			await expect.poll(async () => (await tote.boundingBox())?.height).toBeGreaterThan(200);
+			const picture = page.locator('.stage [data-flies]').first();
+			await expect.poll(async () => (await picture.boundingBox())?.height).toBeGreaterThan(200);
 			// Large phones: the coloured stage reaches both edges.
 			await page.setViewportSize({ width: 440, height: 900 });
 			const stage = page.locator('.stage').first();

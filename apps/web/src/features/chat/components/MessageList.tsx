@@ -54,7 +54,7 @@ interface MessageListProps {
 }
 const NO_REACTIONS: ReactionSummary[] = [];
 const HIGHLIGHT_MS = 2500;
-const HIGHLIGHT = 'color-mix(in oklab, var(--yellow) 45%, transparent)';
+const HIGHLIGHT = 'color-mix(in oklab, var(--brand) 45%, transparent)';
 // Lets a freshly loaded page lay out before one of its messages is scrolled to.
 const JUMP_DELAY_MS = 120;
 /** Room between the edge of the history and a message jumped to. */

@@ -136,10 +136,10 @@ function InviteTicket({ link }: { link: InviteLink }) {
 						) : (
 							<>
 								<Skeleton
-									className="rounded-2xl bg-on-yellow/10"
+									className="rounded-2xl bg-on-brand/10"
 									style={{ width: QR_SIZE + 24, height: QR_SIZE + 24 }}
 								/>
-								<Skeleton className="my-0.5 h-3.5 w-28 bg-on-yellow/10" />
+								<Skeleton className="my-0.5 h-3.5 w-28 bg-on-brand/10" />
 							</>
 						)}
 					</div>

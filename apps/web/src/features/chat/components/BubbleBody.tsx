@@ -99,7 +99,7 @@ export function BubbleBody({
 						: [
 								'shadow-[0_1px_1px_rgb(70_50_10/0.08)] dark:shadow-none',
 								endsRun && !message.imageUrl && styles.tail,
-								isOwn ? [styles.own, 'bg-(--own) text-on-yellow'] : 'bg-(--bubble)',
+								isOwn ? [styles.own, 'bg-(--own) text-on-brand'] : 'bg-(--bubble)',
 							],
 				)}
 			>
@@ -116,7 +116,7 @@ export function BubbleBody({
 				)}
 				{quote && (
 					<ReplyQuote
-						onYellow={isOwn && !isEmoji}
+						onOwn={isOwn && !isEmoji}
 						replyTo={quote.message}
 						names={memberNames}
 						senderName={quote.senderName}
@@ -188,7 +188,7 @@ function BubbleMeta({
 			className={cn(
 				'flex w-fit items-center gap-1 text-xs leading-4 whitespace-nowrap',
 				META[on],
-				on === 'bubble' && (isOwn ? 'text-on-yellow/75' : 'text-foreground/75'),
+				on === 'bubble' && (isOwn ? 'text-on-brand/75' : 'text-foreground/75'),
 			)}
 		>
 			{editedAt && <span>{t('edited')}</span>}

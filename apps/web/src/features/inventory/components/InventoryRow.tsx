@@ -47,7 +47,7 @@ export function InventoryRow({
 				<div
 					className={cn(
 						'flex min-h-14.5 flex-wrap items-center justify-end gap-x-2 gap-y-1 px-5 py-1.5 transition-colors duration-200',
-						highlighted && 'bg-lemon',
+						highlighted && 'bg-brand-soft',
 					)}
 				>
 					{/* The minimum width keeps eight letters on one line: with large text the stepper moves

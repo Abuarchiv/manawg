@@ -68,7 +68,7 @@ test('no mail shouts: subjects and texts carry no exclamation mark', () => {
 test('every mail renders a full HTML document and a text body', () => {
 	for (const mail of ALL) {
 		assert.match(mail.html, /<!DOCTYPE html>/);
-		assert.ok(mail.html.includes('manawg-mark-96.png'), 'mark in the head');
+		assert.ok(mail.html.includes('manawg-mark-96-light.png'), 'mark in the head');
 		assert.ok(mail.text.length > 40);
 	}
 });
@@ -117,7 +117,7 @@ test('every mail renders a dark mode: colour-scheme meta, dark block, both mark 
 	for (const mail of ALL) {
 		assert.ok(mail.html.includes('content="light dark"'), mail.subject);
 		assert.ok(mail.html.includes(MAIL_DARK_STYLE), mail.subject);
-		assert.ok(mail.html.includes('manawg-mark-96.png'), mail.subject);
+		assert.ok(mail.html.includes('manawg-mark-96-light.png'), mail.subject);
 	}
 });
 
@@ -127,7 +127,7 @@ test('the Supabase auth templates carry the same dark block as the app mails', (
 		const html = readFileSync(new URL(name, dir), 'utf8');
 		assert.ok(html.includes(MAIL_DARK_STYLE), name);
 		assert.ok(html.includes('content="light dark"'), name);
-		assert.ok(html.includes('manawg-mark-96.png'), name);
+		assert.ok(html.includes('manawg-mark-96-light.png'), name);
 	}
 });
 

@@ -55,7 +55,7 @@ export function CalendarDay({
 							<li
 								key={entry.key}
 								id={linked ? `event-${highlightEventId}` : undefined}
-								className={linked ? '-mx-2 scroll-mb-4 rounded-2xl bg-lemon px-2' : undefined}
+								className={linked ? '-mx-2 scroll-mb-4 rounded-2xl bg-brand-soft px-2' : undefined}
 							>
 								<CalendarEntryRow entry={entry} day={day} todayStart={today} {...row} />
 							</li>

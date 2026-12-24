@@ -42,8 +42,8 @@ export function LeadPhoto({
 }
 
 /**
- * The one large surface of a page, in the colour of the person it is about; yellow the moment it is
- * done, grey while it is nobody's. Its words and its button are dark in both themes.
+ * The one large surface of a page, in the colour of the person it is about; green the moment it is
+ * done, grey while it is nobody's. Its colors are the same in both themes.
  */
 export function PersonPanel({
 	name,
@@ -61,14 +61,16 @@ export function PersonPanel({
 			data-person-panel
 			className={cn(
 				'min-w-0 rounded-3xl px-5 py-3 transition-[background-color] duration-300',
-				(name || done) &&
-					'text-[#17181a] **:data-face:ring-2 **:data-face:ring-white/80 [--foreground:#17181a] [--muted-foreground:#17181ac7] [--primary-foreground:#fff] [--primary:#17181a]',
+				done
+					? 'text-on-brand [--foreground:var(--on-brand)] [--muted-foreground:#ffffffd9] [--primary-foreground:#0a6938] [--primary:#fff]'
+					: name &&
+							'text-[#17181a] **:data-face:ring-2 **:data-face:ring-white/80 [--foreground:#17181a] [--muted-foreground:#17181ac7] [--primary-foreground:#fff] [--primary:#17181a]',
 				!name && !done && 'bg-secondary',
 				className,
 			)}
 			style={
 				done
-					? { backgroundColor: 'var(--yellow)' }
+					? { backgroundColor: 'var(--brand)' }
 					: name
 						? { backgroundColor: memberTint(name).backgroundColor }
 						: undefined

@@ -9,13 +9,13 @@ import type { AuthView } from '@/components/auth/auth-form-shared';
 import { useAuthStage } from '@/components/auth/use-auth-stage';
 import { AccountEnd } from '@/components/entry/AccountEnd';
 import { EntryFrame } from '@/components/entry/EntryFrame';
+import type { StagePicture } from '@/components/entry/StagePhoto';
 import { useConfirmLogoutDiscard } from '@/components/entry/use-confirm-logout-discard';
 import { isAuthPagePath } from '@/core/auth/auth-intent';
 import { safeNextPath, withHash } from '@/core/auth/next-path';
 import { extractInviteToken, invitePath } from '@/core/utils/invite-token';
 import { normalizeShareCode } from '@/core/utils/share-code';
 import { useMessage } from '@/shared/i18n/message';
-import type { Thing } from '@/shared/things';
 import { ChooseStep } from './ChooseStep';
 import { CreateStep } from './CreateStep';
 import { InviteStep } from './InviteStep';
@@ -218,7 +218,7 @@ export function LoginClient({
 		view: authView,
 		inviteToken: signedOut ? invited : '',
 		title: t('titleSignIn'),
-		photo: 'keys',
+		photo: 'house',
 		description: step === 'create' ? t('signInCreate') : invited ? t('signInInvite') : undefined,
 	});
 	const stepTitle = {
@@ -270,13 +270,13 @@ export function LoginClient({
 	const hasFlats = accountWgs.length > 0;
 	const view = {
 		choose: {
-			photo: hasFlats ? 'plates' : 'sofa',
+			photo: 'house',
 			text: hasFlats ? undefined : t('descChooseNone'),
 		},
-		create: { photo: 'box', text: t('descCreate') },
-		join: { photo: 'suitcase', text: undefined },
-		invite: { photo: 'disco', text: ts('why') },
-	} as const satisfies Record<StartStep, { photo: Thing; text: string | undefined }>;
+		create: { photo: 'ship', text: t('descCreate') },
+		join: { photo: 'sandal', text: undefined },
+		invite: { photo: 'banquet', text: ts('why') },
+	} as const satisfies Record<StartStep, { photo: StagePicture; text: string | undefined }>;
 	return (
 		<EntryFrame
 			headingId="start-heading"

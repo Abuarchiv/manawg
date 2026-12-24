@@ -45,7 +45,7 @@ export function JumpToNewest({
 			{missed > 0 && (
 				<span
 					aria-hidden
-					className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow px-1.5 text-xs leading-none text-on-yellow"
+					className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs leading-none text-on-brand"
 				>
 					{missed > 99 ? '99+' : missed}
 				</span>

@@ -42,7 +42,7 @@ export function ChatPreview() {
 					<li
 						// biome-ignore lint/suspicious/noArrayIndexKey: messages are only ever added at the end.
 						key={index}
-						className="flex max-w-[80%] flex-col self-end rounded-3xl rounded-br-md bg-yellow px-4 py-2.5 text-on-yellow motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:slide-in-from-bottom-4 motion-safe:duration-250"
+						className="flex max-w-[80%] flex-col self-end rounded-3xl rounded-br-md bg-brand px-4 py-2.5 text-on-brand motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:slide-in-from-bottom-4 motion-safe:duration-250"
 					>
 						<span className="text-body [overflow-wrap:anywhere]">{text}</span>
 						<span className="self-end text-xs opacity-75">{time}</span>

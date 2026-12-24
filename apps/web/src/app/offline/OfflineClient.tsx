@@ -23,7 +23,6 @@ import {
 import type { OfflineAction } from '@/core/offline/offline-queue';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
-import { cn } from '@/shared/lib/cn';
 import { getAccountMemberships } from './offline-page-helpers';
 import { UnsentEntries } from './UnsentEntries';
 
@@ -152,7 +151,6 @@ export function OfflineClient() {
 		(latest, wg) => (!latest || wg.lastVisitedAt > latest.lastVisitedAt ? wg : latest),
 		null,
 	);
-	const plugged = online || status === 'guest';
 	const checking = rechecking || status === 'checking';
 	const title = t(`title.${status}`);
 	// While something waits online, the list says it.
@@ -166,19 +164,7 @@ export function OfflineClient() {
 			title={<span aria-live="polite">{title}</span>}
 			sizeOf={title}
 			description={description}
-			photo="entry/router"
-			photoOverlay={
-				// biome-ignore lint/performance/noImgElement: a cut-out in its final size, like ThingPhoto.
-				<img
-					src="/entry/cable.webp"
-					alt=""
-					draggable={false}
-					className={cn(
-						'pointer-events-none absolute top-[61.5%] left-[54.5%] w-[40%] max-w-none motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.3,1.4,0.5,1)]',
-						!plugged && '-translate-x-[30%] translate-y-[50%] -rotate-6',
-					)}
-				/>
-			}
+			photo="lyre"
 			tall
 		>
 			{waiting && (

@@ -13,7 +13,7 @@ export interface ActionNotice {
 
 const TONES = {
 	success: { ground: 'bg-leaf', icon: CheckIcon },
-	warning: { ground: 'bg-lemon', icon: ClockIcon },
+	warning: { ground: 'bg-brand-soft', icon: ClockIcon },
 	error: { ground: 'bg-rose', icon: AlertIcon },
 } as const;
 

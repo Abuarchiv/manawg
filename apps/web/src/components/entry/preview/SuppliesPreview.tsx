@@ -88,7 +88,7 @@ export function SuppliesPreview() {
 									aria-hidden
 									className={cn(
 										'flex size-6 items-center justify-center rounded-full',
-										onList ? 'bg-yellow text-on-yellow' : 'bg-background',
+										onList ? 'bg-brand text-on-brand' : 'bg-background',
 									)}
 								>
 									{onList ? (

@@ -61,7 +61,7 @@ export function ShoppingPreview() {
 									aria-hidden
 									className={cn(
 										'mb-1.5 flex h-27 items-center justify-center rounded-2xl transition-colors duration-150',
-										checked && 'bg-yellow',
+										checked && 'bg-brand',
 									)}
 								>
 									<ThingPhoto thing={id} box={96} className={cn(checked && 'opacity-40')} />
@@ -71,7 +71,7 @@ export function ShoppingPreview() {
 									title={t(id)}
 									checked={checked}
 									onToggle={() => toggle(id)}
-									className="absolute top-2 right-2 [&>input]:checked:border-on-yellow [&>input]:checked:bg-on-yellow [&>svg]:text-yellow"
+									className="absolute top-2 right-2 [&>input]:checked:border-on-brand [&>input]:checked:bg-on-brand [&>svg]:text-brand"
 								/>
 								<span className={cn('font-semibold hyphens-auto', checked && 'line-through')}>
 									{t(id)}

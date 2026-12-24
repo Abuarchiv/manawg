@@ -18,7 +18,7 @@ export function DateLeaf({ date, className }: { date: Date; className?: string }
 				className,
 			)}
 		>
-			<span className="bg-yellow py-px text-[0.6875rem] leading-tight font-bold first-letter:uppercase">
+			<span className="bg-brand py-px text-on-brand text-[0.6875rem] leading-tight font-bold first-letter:uppercase">
 				{dateTimeFormat(locale, { month: 'short' }).format(date).replace('.', '')}
 			</span>
 			<span className="flex flex-1 items-center justify-center text-xl leading-none font-cut">

@@ -26,8 +26,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
 		scope: '/',
 		prefer_related_applications: false,
 		display: 'standalone',
-		// The ground of the icon, so the launch screen is one surface from the icon to the start page.
-		background_color: '#ffd32b',
+		background_color: STAGE_COLOR,
 		theme_color: STAGE_COLOR,
 		categories: ['lifestyle', 'productivity', 'social'],
 		icons: [

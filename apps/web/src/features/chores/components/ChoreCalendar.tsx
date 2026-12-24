@@ -65,7 +65,7 @@ function DayMark({
 				done && (
 					<span
 						className={cn(
-							'flex size-5 items-center justify-center rounded-full bg-yellow text-on-yellow',
+							'flex size-5 items-center justify-center rounded-full bg-brand text-on-brand',
 							ENTER,
 						)}
 					>
@@ -146,7 +146,7 @@ function WeekDays({
 							<span
 								className={cn(
 									'flex size-[min(1.75rem,8vw)] items-center justify-center rounded-full text-body font-semibold',
-									today && 'bg-yellow text-on-yellow',
+									today && 'bg-brand text-on-brand',
 									day.key < todayKey && day.due.length === 0 && 'text-muted-foreground',
 								)}
 							>

@@ -4,7 +4,7 @@ import { CheckIcon } from '@/components/ui/icons';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { cn } from '@/shared/lib/cn';
 
-/** Round check of an item: turns yellow at once, without the drawn-in tick of the shared checkbox. */
+/** Round check of an item: turns green at once, without the drawn-in tick of the shared checkbox. */
 export function ShoppingCheck({
 	item,
 	disabled,
@@ -26,7 +26,7 @@ export function ShoppingCheck({
 			disabled={disabled}
 			aria-label={t(bought ? 'checkReopenAria' : 'checkCompleteAria', { name: item.name })}
 			className={cn(
-				"group/check relative flex shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-background text-on-yellow outline-none transition-[background-color,border-color,scale] duration-100 after:absolute after:content-[''] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 data-checked:border-yellow data-checked:bg-yellow motion-safe:active:scale-90",
+				"group/check relative flex shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-background text-on-brand outline-none transition-[background-color,border-color,scale] duration-100 after:absolute after:content-[''] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 data-checked:border-brand data-checked:bg-brand motion-safe:active:scale-90",
 				className,
 			)}
 		>

@@ -98,7 +98,7 @@ function OpenRow({
 		className: cn(
 			!completing && 'aria-disabled:opacity-50',
 			completing && 'motion-safe:scale-[0.97]',
-			completed && 'border-yellow bg-yellow text-on-yellow hover:bg-yellow',
+			completed && 'border-brand bg-brand text-on-brand hover:bg-brand',
 		),
 		size: lead ? ('default' as const) : ('sm' as const),
 	};
@@ -134,7 +134,7 @@ function OpenRow({
 			className={cn(
 				completeProps.className,
 				'mr-1 size-7 border-[1.5px] border-input',
-				completed && 'scale-115 border-yellow',
+				completed && 'scale-115 border-brand',
 			)}
 		>
 			{completing && <CompletionMark {...mark} strokeWidth={3} className="[&_svg]:size-4" />}
@@ -176,8 +176,10 @@ function OpenRow({
 			left={busy ? undefined : second}
 		>
 			{lead ? (
-				<div className={cn('px-5 py-1 transition-colors duration-700', highlighted && 'bg-lemon')}>
-					{/* The same strip as `JustDone`, so it only turns yellow when the chore is done. */}
+				<div
+					className={cn('px-5 py-1 transition-colors duration-700', highlighted && 'bg-brand-soft')}
+				>
+					{/* The same strip as `JustDone`, so it only turns green when the chore is done. */}
 					<PersonPanel
 						name={chore.assignedMemberId ? assignee : null}
 						done={completed}
@@ -190,7 +192,7 @@ function OpenRow({
 				<div
 					className={cn(
 						'relative flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 py-1 transition-colors duration-700',
-						highlighted && 'bg-lemon',
+						highlighted && 'bg-brand-soft',
 					)}
 				>
 					{face}

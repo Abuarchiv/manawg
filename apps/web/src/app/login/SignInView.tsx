@@ -47,7 +47,7 @@ export function SignInView({
 	return (
 		<EntryFrame
 			{...(checkingSession
-				? { title: t('titleChoose'), photo: 'sofa' as const, tall: true }
+				? { title: t('titleChoose'), photo: 'house' as const, tall: true }
 				: stage)}
 			headingId="auth-heading"
 			backHref={backHref}

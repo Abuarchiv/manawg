@@ -54,14 +54,14 @@ const SANS =
 const INK = '#0A0A0A';
 const MUTED = '#737373';
 const LINE = '#E5E5E5';
-// The yellow head stays yellow in dark mode, so its ink is a value the dark rules never touch.
-const HEAD_BG = '#FFD32B';
-const HEAD_INK = '#17181A';
+// The green head stays green in dark mode, so its ink is a value the dark rules never touch.
+const HEAD_BG = '#0A6938';
+const HEAD_INK = '#FFFFFF';
 const BODY = '#404040';
 const SURFACE = '#FAFAFA';
 const PAGE_BG = '#F5F5F5';
 const CARD_BG = '#FFFFFF';
-const BUTTON_BG = '#171717';
+const BUTTON_BG = '#0A6938';
 // The two semantic colors of the design: debt (`destructive`) and `settled`.
 const OWES_COLOR = '#E7000B';
 const SETTLED_COLOR = '#14874E';

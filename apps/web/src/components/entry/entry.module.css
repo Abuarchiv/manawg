@@ -13,27 +13,3 @@
 		transform: translateX(-3px);
 	}
 }
-
-img.drop {
-	animation: drop 0.6s linear both;
-}
-@keyframes drop {
-	from {
-		transform: translateY(-130%);
-		animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
-	}
-	45% {
-		transform: none;
-		animation-timing-function: ease-out;
-	}
-	65% {
-		transform: translateY(-9%) rotate(-4deg);
-		animation-timing-function: ease-in;
-	}
-	85% {
-		transform: none;
-	}
-	93% {
-		transform: translateY(-1.5%);
-	}
-}

@@ -117,7 +117,7 @@ export function TodayRow({
 							className={cn(
 								'shrink-0 @max-[14rem]:h-auto @max-[14rem]:w-auto @max-[14rem]:gap-2 @max-[14rem]:px-4 @max-[14rem]:py-2',
 								checked &&
-									'border-yellow bg-yellow text-on-yellow hover:bg-yellow motion-safe:scale-110 dark:bg-yellow',
+									'border-brand bg-brand text-on-brand hover:bg-brand motion-safe:scale-110 dark:bg-brand',
 							)}
 							aria-label={text(completeTriggerLabel(title, action))}
 							data-complete={item.entityId}

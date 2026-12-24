@@ -27,7 +27,7 @@ export interface SwipeAction {
 }
 
 /**
- * List row with messenger swipes: `right` for the main action on yellow ground, `left` for a second
+ * List row with messenger swipes: `right` for the main action on green ground, `left` for a second
  * one. Touch and pen only, and only a shortcut: every action also has its button in the row or its
  * sheet. The row moves through its style, so a drag does not re-render the list.
  */
@@ -100,7 +100,7 @@ export function SwipeRow({
 				className={cn(
 					'absolute inset-0 hidden items-center px-2 transition-colors duration-150',
 					side === 'right'
-						? 'bg-gold text-on-yellow group-data-[side=right]/swipe:flex group-data-armed/swipe:bg-yellow dark:text-foreground dark:group-data-armed/swipe:text-on-yellow'
+						? 'bg-brand-soft group-data-[side=right]/swipe:flex group-data-armed/swipe:bg-brand group-data-armed/swipe:text-on-brand'
 						: 'justify-end bg-secondary group-data-[side=left]/swipe:flex group-data-armed/swipe:bg-[#17181a] group-data-armed/swipe:text-white dark:group-data-armed/swipe:bg-white dark:group-data-armed/swipe:text-[#17181a]',
 				)}
 			>

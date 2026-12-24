@@ -55,7 +55,7 @@ export function PinboardPreview() {
 						type="button"
 						aria-pressed={helping}
 						onClick={() => setHelping(!helping)}
-						className="bg-yellow text-on-yellow hover:bg-yellow/85 active:bg-yellow/85 aria-pressed:bg-secondary aria-pressed:text-foreground"
+						className="bg-brand text-on-brand hover:bg-brand/85 active:bg-brand/85 aria-pressed:bg-secondary aria-pressed:text-foreground"
 					>
 						{helping && <CheckIcon data-icon="inline-start" aria-hidden />}
 						{helping ? t('helping') : t('help')}
@@ -79,7 +79,7 @@ export function PinboardPreview() {
 						variant="secondary"
 						aria-pressed={fine}
 						onClick={() => setFine(!fine)}
-						className="aria-pressed:bg-yellow aria-pressed:text-on-yellow"
+						className="aria-pressed:bg-brand aria-pressed:text-on-brand"
 					>
 						<CheckIcon data-icon="inline-start" aria-hidden />
 						{t('fine', { count: fine ? 2 : 1 })}

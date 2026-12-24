@@ -70,7 +70,7 @@ export function CalendarPreview() {
 								<span
 									className={cn(
 										'flex size-12 shrink-0 flex-col items-center justify-center rounded-xl leading-none @max-[14rem]:size-11',
-										key === id ? 'bg-yellow text-on-yellow' : 'bg-secondary',
+										key === id ? 'bg-brand text-on-brand' : 'bg-secondary',
 									)}
 								>
 									<span className="text-xs font-medium">{format(date, { weekday: 'short' })}</span>

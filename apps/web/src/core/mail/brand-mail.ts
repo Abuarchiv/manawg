@@ -1,6 +1,6 @@
 /**
- * The e-mail shell: 600 px wide, mark and wordmark on a yellow head, a quiet context line, one
- * large title, 15 px body, one black button (yellow in dark mode) and a footer that names the
+ * The e-mail shell: 600 px wide, mark and wordmark on a green head, a quiet context line, one
+ * large title, 15 px body, one green button and a footer that names the
  * reason for the mail. Every mail is rendered as HTML and text, in light and dark.
  */
 
@@ -19,9 +19,9 @@ const INK = '#0A0A0A';
 const BODY = '#404040';
 const MUTED = '#737373';
 const LINE = '#E5E5E5';
-// The yellow head stays yellow in dark mode, so its ink is a value the dark rules never touch.
-const HEAD_BG = '#FFD32B';
-const HEAD_INK = '#17181A';
+// The green head stays green in dark mode, so its ink is a value the dark rules never touch.
+const HEAD_BG = '#0A6938';
+const HEAD_INK = '#FFFFFF';
 const OWES_COLOR = '#E7000B';
 const SETTLED_COLOR = '#14874E';
 
@@ -184,7 +184,7 @@ function button(spec: BrandMailSpec, t: ShellT): string {
 	const secondary = spec.secondaryButton
 		? `<tr><td style="padding:12px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid ${LINE};border-radius:999px;"><a href="${escapeHtml(spec.secondaryButton.url)}" style="display:inline-block;padding:14px 23px;font-family:${SANS};font-size:16px;line-height:1.3;font-weight:600;color:${INK};text-decoration:none;border-radius:999px;">${escapeHtml(spec.secondaryButton.label)}</a></td></tr></table></td></tr>`
 		: '';
-	return `<tr><td style="padding:4px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#171717" style="background-color:#171717;border-radius:999px;"><a href="${escapeHtml(spec.button.url)}" style="display:inline-block;padding:15px 24px;font-family:${SANS};font-size:16px;line-height:1.3;font-weight:600;color:#FAFAFA;text-decoration:none;border-radius:999px;">${escapeHtml(spec.button.label)}</a></td></tr></table></td></tr>${secondary}${fallback}`;
+	return `<tr><td style="padding:4px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#0A6938" style="background-color:#0A6938;border-radius:999px;"><a href="${escapeHtml(spec.button.url)}" style="display:inline-block;padding:15px 24px;font-family:${SANS};font-size:16px;line-height:1.3;font-weight:600;color:#FAFAFA;text-decoration:none;border-radius:999px;">${escapeHtml(spec.button.label)}</a></td></tr></table></td></tr>${secondary}${fallback}`;
 }
 
 export function renderBrandMail(spec: BrandMailSpec): RenderedMail {

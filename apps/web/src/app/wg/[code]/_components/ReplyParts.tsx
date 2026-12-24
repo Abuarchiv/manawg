@@ -52,7 +52,7 @@ export function SendButton({ sending }: { sending: boolean }) {
 			aria-disabled={sending}
 			// The field keeps the focus, and with it the keyboard, until the reply is out.
 			onPointerDown={(event) => event.preventDefault()}
-			className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:animate-in motion-safe:duration-150 motion-safe:zoom-in-50 aria-disabled:opacity-60"
+			className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-brand text-on-brand outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:animate-in motion-safe:duration-150 motion-safe:zoom-in-50 aria-disabled:opacity-60"
 		>
 			<SendIcon className="size-[20px]" aria-hidden />
 		</button>

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ThingPhoto } from '@/components/ui/thing';
-import { LEAD_BOX, LEAD_CARD, LEAD_TITLE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_CARD, LEAD_TITLE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
@@ -34,12 +33,7 @@ export function PublicModules({ hrefFor }: { hrefFor: (slug: string) => string }
 							<span className={cn(LEAD_WORDS, 'text-meta text-pretty text-muted-foreground')}>
 								{t(`modules.${slug}.description`)}
 							</span>
-							<LeadPhoto>
-								{/* Travels to the page of the area from here (StageMotion). */}
-								<span data-flies={PICTURES[slug]}>
-									<ThingPhoto thing={PICTURES[slug]} box={LEAD_BOX} className="thing-shadow" />
-								</span>
-							</LeadPhoto>
+							<LeadPhoto thing={PICTURES[slug]} />
 						</Link>
 					</li>
 				))}

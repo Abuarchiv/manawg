@@ -31,7 +31,7 @@ const column =
 
 const PLACES = [1, 2, 3];
 
-/** Faces of everyone who did something this week; a yellow ring means there is something new. */
+/** Faces of everyone who did something this week; a green ring means there is something new. */
 export function StoryTray({
 	activity,
 	replies,
@@ -94,7 +94,7 @@ export function StoryTray({
 									});
 								}}
 							>
-								<span className={cn(ring, fresh ? 'border-yellow' : 'border-border')}>
+								<span className={cn(ring, fresh ? 'border-brand' : 'border-border')}>
 									<span
 										className="flex size-full items-center justify-center overflow-hidden rounded-full"
 										style={memberTint(person.name)}

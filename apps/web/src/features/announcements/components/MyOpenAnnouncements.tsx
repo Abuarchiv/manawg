@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import type { Announcement } from './announcement-types';
 
 /**
- * Shortcuts to posts the viewer took on that sit further down the board, in the pale yellow of the
+ * Shortcuts to posts the viewer took on that sit further down the board, in the pale green of the
  * pressed button there. One shares its line with the title, several scroll below it.
  */
 export function MyOpenAnnouncements({
@@ -46,7 +46,7 @@ export function MyOpenAnnouncements({
 							type="button"
 							onClick={() => onSelect(item.id)}
 							className={cn(
-								'flex min-h-11 items-center gap-2 rounded-full bg-lemon py-1.5 pr-4 pl-2 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
+								'flex min-h-11 items-center gap-2 rounded-full bg-brand-soft py-1.5 pr-4 pl-2 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
 								several ? 'max-w-56' : 'w-full',
 							)}
 						>

@@ -13,7 +13,6 @@ import { EntryField } from '@/components/entry/EntryField';
 import { EntryFrame } from '@/components/entry/EntryFrame';
 import { KnownName } from '@/components/entry/KnownName';
 import { LegalLinks } from '@/components/entry/LegalLinks';
-import { SofaSeats } from '@/components/entry/SofaSeats';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -58,9 +57,8 @@ export function InviteClient({ token }: { token: string }) {
 				lead={preview && lead}
 				headingId="invite-heading"
 				description={preview ? t('invite.guestReason') : t('invite.signInBody')}
-				photo="sofa"
+				photo="banquet"
 				tall
-				photoOverlay={preview && <SofaSeats host={preview.inviterName} guest="" />}
 				stage={
 					preview &&
 					preview.memberCount >= 2 && (
@@ -92,11 +90,7 @@ export function InviteClient({ token }: { token: string }) {
 
 	if (phase.kind === 'dead') {
 		return (
-			<EntryFrame
-				title={t('invite.invalidTitle')}
-				headingId="invite-heading"
-				photo="entry/envelope"
-			>
+			<EntryFrame title={t('invite.invalidTitle')} headingId="invite-heading" photo="messenger">
 				<p role="alert" className="text-body text-pretty">
 					{deadMessage}
 				</p>
@@ -110,7 +104,7 @@ export function InviteClient({ token }: { token: string }) {
 
 	if (phase.kind === 'error') {
 		return (
-			<EntryFrame title={t('invite.heading')} headingId="invite-heading" photo="sofa" tall>
+			<EntryFrame title={t('invite.heading')} headingId="invite-heading" photo="banquet" tall>
 				<ErrorBox>{t('invite.checkFailed')}</ErrorBox>
 				<Button type="button" size="lg" onClick={retry}>
 					{t('invite.recheck')}
@@ -121,7 +115,7 @@ export function InviteClient({ token }: { token: string }) {
 
 	if (phase.kind === 'loading') {
 		return (
-			<EntryFrame title={t('invite.heading')} headingId="invite-heading" photo="sofa" tall>
+			<EntryFrame title={t('invite.heading')} headingId="invite-heading" photo="banquet" tall>
 				<output
 					aria-live="polite"
 					aria-label={t('invite.checking')}
@@ -141,11 +135,8 @@ export function InviteClient({ token }: { token: string }) {
 			lead={lead}
 			headingId="invite-heading"
 			description={t('invite.joinBody')}
-			photo="sofa"
+			photo="banquet"
 			tall
-			photoOverlay={
-				<SofaSeats host={preview?.inviterName ?? null} guest={nameLookedUp ? name.trim() : ''} />
-			}
 			onBack={() => router.push('/login')}
 			backDisabled={busy}
 		>

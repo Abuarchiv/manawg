@@ -30,7 +30,7 @@ export function CalendarLeaf({
 			)}
 			style={{ width, fontSize: width }}
 		>
-			<span className="bg-yellow py-[0.045em]">
+			<span className="bg-brand text-on-brand py-[0.045em]">
 				<span
 					className="block leading-tight font-bold first-letter:uppercase tracking-[-0.02em]"
 					// "Donnerstag" has to fit where "Montag" does.

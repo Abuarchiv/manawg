@@ -73,14 +73,14 @@ export function CartTray({ purchases }: { purchases: FreshPurchases }) {
 					onClick={onOpen}
 					className={cn(
 						buttonVariants(),
-						'ml-2 min-w-0 bg-white px-2.5 text-sm text-on-yellow hover:bg-white/85 active:bg-white/85 @min-[13rem]:whitespace-nowrap max-[350px]:text-xs @max-[13rem]:flex-1 @max-[13rem]:py-1 @max-[13rem]:text-xs',
+						'ml-2 min-w-0 bg-white px-2.5 text-sm text-[#0a6938] hover:bg-white/85 active:bg-white/85 @min-[13rem]:whitespace-nowrap max-[350px]:text-xs @max-[13rem]:flex-1 @max-[13rem]:py-1 @max-[13rem]:text-xs',
 					)}
 				>
 					{t('cta')}
 				</Link>
 				<DismissButton
 					onClick={dismiss}
-					className="-mr-1 hover:bg-on-yellow/10 hover:text-on-yellow active:bg-on-yellow/10"
+					className="-mr-1 hover:bg-on-brand/10 hover:text-on-brand active:bg-on-brand/10"
 				/>
 			</div>
 		</div>

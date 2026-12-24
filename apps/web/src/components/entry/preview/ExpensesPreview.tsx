@@ -61,7 +61,7 @@ export function ExpensesPreview() {
 										aria-hidden
 										strokeWidth={3}
 										className={cn(
-											'absolute -right-2 -bottom-1 size-[22px] rounded-full bg-yellow p-1 text-on-yellow ring-2 ring-background transition-[scale] duration-200',
+											'absolute -right-2 -bottom-1 size-[22px] rounded-full bg-brand p-1 text-on-brand ring-2 ring-background transition-[scale] duration-200',
 											!on && 'scale-0',
 										)}
 									/>

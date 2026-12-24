@@ -68,7 +68,7 @@ function FilePick({
 					{accepted && (
 						<span
 							aria-hidden
-							className="absolute -right-4 -bottom-3 flex size-[48px] items-center justify-center rounded-full bg-yellow text-on-yellow shadow-float duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] animate-in zoom-in-0"
+							className="absolute -right-4 -bottom-3 flex size-[48px] items-center justify-center rounded-full bg-brand text-on-brand shadow-float duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] animate-in zoom-in-0"
 						>
 							<CheckIcon className="size-[24px]" strokeWidth={3} />
 						</span>

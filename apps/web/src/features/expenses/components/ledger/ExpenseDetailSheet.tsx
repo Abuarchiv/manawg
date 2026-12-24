@@ -334,7 +334,7 @@ function ShareRow({
 					aria-label={t(settled ? 'markOpenAria' : 'markPaidAria', { name: who })}
 					className={cn(
 						"relative flex size-8 shrink-0 items-center justify-center rounded-full outline-none transition-colors duration-200 after:absolute after:-inset-1.5 after:content-[''] focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-90 motion-safe:transition-transform",
-						settled ? 'bg-yellow text-on-yellow' : 'border-[1.5px] border-input',
+						settled ? 'bg-brand text-on-brand' : 'border-[1.5px] border-input',
 					)}
 				>
 					{saving ? (

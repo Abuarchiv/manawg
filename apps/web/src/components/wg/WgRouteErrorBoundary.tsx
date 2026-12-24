@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
-import { PhotoRoom, StagePhoto } from '@/components/entry/StagePhoto';
+import { StagePhoto } from '@/components/entry/StagePhoto';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Stage, StageSheet } from '@/components/wg/Stage';
 import { captureException } from '@/core/infra/capture-client';
@@ -55,13 +55,7 @@ export function WgRouteErrorBoundary({ error, retry, boundary, title }: WgRouteE
 					{title}
 				</Headline>
 				<div className="relative min-h-44 flex-1">
-					<PhotoRoom>
-						<StagePhoto
-							picture="entry/router"
-							className="bottom-[-3.5rem] left-1/2 -translate-x-1/2"
-							style={{ height: 'min(22rem, 100cqh + 3rem, 86cqw)' }}
-						/>
-					</PhotoRoom>
+					<StagePhoto picture="lyre" />
 				</div>
 			</Stage>
 			<StageSheet className="gap-5">

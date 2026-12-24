@@ -48,7 +48,7 @@ export function MailLinkSheet({
 				{sent ? (
 					<>
 						<output className="flex flex-col items-center gap-4 overflow-y-auto px-6 pt-4 pb-8 text-center text-body text-balance [overflow-wrap:anywhere]">
-							<span className="motion-safe:animate-story-check flex size-18 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow">
+							<span className="motion-safe:animate-story-check flex size-18 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand">
 								<CheckIcon className="size-9" strokeWidth={2.6} aria-hidden />
 							</span>
 							{sent}

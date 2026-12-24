@@ -32,7 +32,7 @@ export function DebtFaces({
 			<CheckIcon
 				strokeWidth={3.2}
 				className={cn(
-					'absolute -top-1.5 -right-2 size-5 rounded-full bg-yellow p-1 text-on-yellow ring-2 ring-background transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)]',
+					'absolute -top-1.5 -right-2 size-5 rounded-full bg-brand p-1 text-on-brand ring-2 ring-background transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)]',
 					!reminded && 'scale-0 opacity-0',
 				)}
 			/>

@@ -33,7 +33,7 @@ export function SignupClient({ intentQuery }: { intentQuery: string }) {
 		view,
 		inviteToken,
 		title: t('register.title'),
-		photo: 'tote',
+		photo: 'house',
 		description: inviteToken
 			? t('register.inviteIntent')
 			: intent.get('action') === 'create'

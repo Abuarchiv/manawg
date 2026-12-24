@@ -31,7 +31,7 @@ export function ResetClient({
 				sentTo ? undefined : requesting ? t('newLink') : choosing ? t('chooseHint') : t('recovery')
 			}
 			headingId="password-reset-heading"
-			photo={sentTo ? 'mailbox' : 'keys'}
+			photo={sentTo ? 'messenger' : 'sphinx'}
 			backHref="/login"
 			backLabel={frame('backToSignIn')}
 		>

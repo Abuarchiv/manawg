@@ -85,7 +85,7 @@ export function SplitFaces({
 									aria-hidden
 									className={cn(
 										// Far enough out to leave the letter alone.
-										'absolute -right-[9px] -bottom-[5px] flex size-[22px] items-center justify-center rounded-full bg-yellow text-on-yellow ring-2 ring-popover transition-[scale,opacity] duration-250 ease-[cubic-bezier(0.3,1.6,0.5,1)]',
+										'absolute -right-[9px] -bottom-[5px] flex size-[22px] items-center justify-center rounded-full bg-brand text-on-brand ring-2 ring-popover transition-[scale,opacity] duration-250 ease-[cubic-bezier(0.3,1.6,0.5,1)]',
 										!taking && 'scale-0 opacity-0',
 									)}
 								>

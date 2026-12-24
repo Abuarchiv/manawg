@@ -167,7 +167,7 @@ export function QuickRestockSheet({
 													>
 														{isDone ? (
 															<span className="flex items-center gap-1.5 font-semibold text-foreground">
-																<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-yellow text-on-yellow motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200">
+																<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200">
 																	<CheckIcon
 																		role="img"
 																		aria-label={t('done')}

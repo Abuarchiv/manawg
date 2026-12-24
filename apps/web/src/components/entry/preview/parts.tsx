@@ -83,12 +83,12 @@ export function TickBox({
 				checked={checked}
 				onChange={onToggle}
 				aria-label={title}
-				className="peer size-7 cursor-pointer appearance-none rounded-full border-[1.5px] border-input outline-none transition-[background-color,border-color,scale] duration-100 checked:border-yellow checked:bg-yellow focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-90"
+				className="peer size-7 cursor-pointer appearance-none rounded-full border-[1.5px] border-input outline-none transition-[background-color,border-color,scale] duration-100 checked:border-brand checked:bg-brand focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-90"
 			/>
 			<CheckIcon
 				aria-hidden
 				strokeWidth={3.2}
-				className="pointer-events-none absolute inset-0 m-auto size-4 scale-0 text-on-yellow transition-transform duration-200 ease-[cubic-bezier(0.3,1.7,0.5,1)] peer-checked:scale-100"
+				className="pointer-events-none absolute inset-0 m-auto size-4 scale-0 text-on-brand transition-transform duration-200 ease-[cubic-bezier(0.3,1.7,0.5,1)] peer-checked:scale-100"
 			/>
 		</span>
 	);

@@ -23,7 +23,7 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 				title={t('title')}
 				headingId="consent-heading"
 				description={t('signInBody')}
-				photo="entry/phone"
+				photo="sphinx"
 				tall
 			>
 				<div className="flex flex-col gap-2.5">
@@ -47,7 +47,7 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 				title={t('invalidTitle')}
 				headingId="consent-heading"
 				description={t('invalidBody')}
-				photo="entry/phone"
+				photo="sphinx"
 				tall
 			>
 				<Link href="/login" className={buttonVariants({ size: 'lg' })}>
@@ -59,7 +59,7 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 
 	if (phase.kind === 'error') {
 		return (
-			<EntryFrame title={t('title')} headingId="consent-heading" photo="entry/phone" tall>
+			<EntryFrame title={t('title')} headingId="consent-heading" photo="sphinx" tall>
 				<ErrorBox>{t('checkFailed')}</ErrorBox>
 				<Button type="button" size="lg" onClick={retry}>
 					{t('recheck')}
@@ -71,7 +71,7 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 	if (phase.kind === 'loading' || phase.kind === 'returning') {
 		const label = phase.kind === 'loading' ? t('checking') : t('returning');
 		return (
-			<EntryFrame title={t('title')} headingId="consent-heading" photo="entry/phone" tall>
+			<EntryFrame title={t('title')} headingId="consent-heading" photo="sphinx" tall>
 				<output aria-live="polite" aria-label={label} className="flex flex-col gap-2.5">
 					<Skeleton className="h-13 w-full rounded-full" />
 					<Skeleton className="h-13 w-full rounded-full" />
@@ -88,7 +88,7 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 			title={t('consentTitle', { client })}
 			headingId="consent-heading"
 			description={phase.clientHost ? t('from', { host: phase.clientHost }) : undefined}
-			photo="entry/phone"
+			photo="sphinx"
 			tall
 		>
 			<div className="flex flex-col gap-3 text-body text-pretty [overflow-wrap:anywhere]">
