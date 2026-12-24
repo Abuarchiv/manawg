@@ -3,8 +3,6 @@ export default {
 		title: 'Fixkosten',
 		counter: '{active, number} aktiv, {total, number} insgesamt',
 		perMonth: 'Fixkosten pro Monat',
-		ownShare: 'Dein Anteil',
-		next: 'Als Nächstes {name}',
 		add: 'Fixkosten hinzufügen',
 		skeletonLabel: 'Fixkosten werden geladen',
 		loadError: {

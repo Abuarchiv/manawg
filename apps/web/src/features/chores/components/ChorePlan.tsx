@@ -83,7 +83,7 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 
 /**
  * The chores and events by when they are due, or only those of the day picked on the calendar. One stands out
- * as a poster: the viewer's own next one, otherwise the first that needs somebody.
+ * as a poster: what the viewer has to do today, otherwise the first that needs somebody.
  */
 export function ChorePlan({
 	plan,
@@ -242,7 +242,7 @@ export function ChorePlan({
 		label: tAbsence('title'),
 		onClick: () => plan.absences.setOpen(true),
 	};
-	const poster = next && <ul className="flex flex-col">{row(next)}</ul>;
+	const poster = next && <ul className="flex flex-col">{row(next, false)}</ul>;
 	const showToday = !quiet || nothingForMe;
 	const overdue = group('overdue');
 	const planned = group('next');

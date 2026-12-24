@@ -55,7 +55,6 @@ export default {
 		allDayDate: '{weekday} {date}, ganztägig',
 		until: 'bis {when}',
 		clock: '{time}\u00a0Uhr',
-		due: 'fällig',
 		plain: '{text}',
 		range: '{from} bis {to}',
 	},

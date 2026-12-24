@@ -6,8 +6,6 @@ export default {
 		title: 'Fixed costs',
 		counter: '{active, number} active, {total, number} in total',
 		perMonth: 'Fixed costs per month',
-		ownShare: 'Your share',
-		next: 'Next {name}',
 		add: 'Add fixed cost',
 		skeletonLabel: 'Loading fixed costs',
 		loadError: {

@@ -14,7 +14,7 @@ export function titleSize(title: string, share: number): CSSProperties {
 	// "WG-Essen" stays in one piece, a longer compound may break at its hyphen.
 	const words = title.split(/\s+/).flatMap((word) => (word.length > 12 ? word.split('-') : word));
 	const letters = Math.max(...words.map((word) => word.length), 5);
-	const longest = Math.min(letters, 14);
+	const longest = Math.min(letters, 12);
 	return {
 		hyphens: letters > longest ? 'auto' : 'manual',
 		fontSize: `max(1.125rem, min(1.75rem, ${Math.round((share * 160) / longest)}cqw))`,

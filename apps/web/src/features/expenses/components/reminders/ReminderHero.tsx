@@ -13,7 +13,7 @@ export const REMINDER_HERO_ID = 'reminder-debt';
 
 /** Named in the sentence; the rest is counted. */
 const NAMED = 2;
-interface ReminderHeroProps extends DebtFacesProps {
+interface ReminderHeroProps extends Omit<DebtFacesProps, 'badge'> {
 	line: string;
 	amountCents: number;
 	currency: string;
@@ -30,7 +30,6 @@ interface ReminderHeroProps extends DebtFacesProps {
 /** The debt the page's main button is about: what it is for and what the reminder will say. */
 export function ReminderHero({
 	face,
-	badge,
 	line,
 	amountCents,
 	currency,
@@ -54,26 +53,27 @@ export function ReminderHero({
 			className="flex min-w-0 flex-col duration-300 animate-in fade-in-0 slide-in-from-bottom-4"
 		>
 			<PersonPanel name={face} done={reminded}>
-				<div className={cn(LEAD_CARD, 'justify-center gap-3')}>
-					<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
-						<h2
-							id={REMINDER_HERO_ID}
-							tabIndex={-1}
-							className="flex max-w-full items-center gap-3 text-body leading-snug font-semibold outline-none [overflow-wrap:anywhere]"
-						>
-							<DebtFaces face={face} badge={badge} size={32} reminded={reminded} />
-							<span className="min-w-0 flex-1">{line}</span>
-						</h2>
-						<p className="text-meta text-pretty text-muted-foreground [overflow-wrap:anywhere]">
-							{kind === 'netted' ? t('netted') : t(kind, { names })}
-						</p>
-					</div>
-					<RollingAmount
-						cents={amountCents}
-						currency={currency}
-						rem={1.75}
-						className={LEAD_WORDS}
-					/>
+				<div className={cn(LEAD_CARD, 'justify-center gap-1.5 py-2')}>
+					<h2
+						id={REMINDER_HERO_ID}
+						tabIndex={-1}
+						className={cn(
+							LEAD_WORDS,
+							'flex items-center gap-2.5 text-body leading-snug font-semibold outline-none [overflow-wrap:anywhere]',
+						)}
+					>
+						<DebtFaces face={face} size={32} reminded={reminded} />
+						<span className="min-w-0 flex-1">{line}</span>
+					</h2>
+					<RollingAmount cents={amountCents} currency={currency} rem={2} className={LEAD_WORDS} />
+					<p
+						className={cn(
+							LEAD_WORDS,
+							'text-meta text-pretty text-muted-foreground [overflow-wrap:anywhere]',
+						)}
+					>
+						{kind === 'netted' ? t('netted') : t(kind, { names })}
+					</p>
 					<LeadPhoto thing={thing ?? 'receipt'} />
 				</div>
 			</PersonPanel>

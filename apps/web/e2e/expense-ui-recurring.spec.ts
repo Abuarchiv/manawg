@@ -69,8 +69,7 @@ test.describe('subscription summary responsive', () => {
 
 					const summary = label.locator('xpath=..');
 					await expect(summary).toContainText(/1\.234,56\s€/);
-					const ownShare = page.getByText('Dein Anteil', { exact: true }).locator('xpath=..');
-					await expect(ownShare).toContainText(/1\.234,56\s€/);
+					await expect(summary).toContainText(/Dein Anteil 1\.234,56\s€/);
 					const metrics = await summary.evaluate((element) => ({
 						rootFontSize: getComputedStyle(document.documentElement).fontSize,
 						// The amount shrinks to the width instead of being cut off at its edge; only the photo

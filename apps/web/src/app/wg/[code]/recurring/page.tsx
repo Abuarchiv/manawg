@@ -20,7 +20,6 @@ import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
 import { ThumbAction } from '@/components/wg/ThumbAction';
-import { OwnShareRow } from '@/features/expenses/components/recurring/OwnShareRow';
 import { RecurringDetailSheet } from '@/features/expenses/components/recurring/RecurringDetailSheet';
 import { RecurringFormSheet } from '@/features/expenses/components/recurring/RecurringFormSheet';
 import { RecurringList } from '@/features/expenses/components/recurring/RecurringList';
@@ -96,9 +95,7 @@ export default function RecurringPage() {
 			</header>
 			<StageSheet>
 				{(loading || recurringExpenses.length > 0) && (
-					<RecurringStage monthly={monthly} loading={loading} failed={failed}>
-						{active[0] && <OwnShareRow monthly={monthly} next={active[0]} onOpen={openDetails} />}
-					</RecurringStage>
+					<RecurringStage monthly={monthly} loading={loading} failed={failed} />
 				)}
 				{loadError && (
 					<LoadErrorBanner

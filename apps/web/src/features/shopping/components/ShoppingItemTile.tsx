@@ -147,12 +147,12 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 						<MemberAvatar name={adder.name} size={20} className="absolute bottom-1 left-1" />
 					</>
 				)}
-				{/* The tap area reaches over the whole picture. */}
+				{/* The tap area reaches over the whole picture and half of the gap around it. */}
 				<ShoppingCheck
 					item={item}
 					disabled={pending || queued}
 					onToggle={toggle}
-					className="static z-1 col-start-1 row-start-1 m-2 size-[24px] data-checked:border-on-yellow data-checked:bg-on-yellow data-checked:text-yellow self-start justify-self-end after:inset-0 motion-safe:active:scale-none"
+					className="static z-1 col-start-1 row-start-1 m-1 size-[24px] data-checked:border-on-yellow data-checked:bg-on-yellow data-checked:text-yellow self-start justify-self-end after:-inset-x-1 after:-top-1 after:bottom-0 motion-safe:active:scale-none"
 				/>
 			</div>
 			<ShoppingItemSheet

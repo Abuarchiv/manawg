@@ -158,8 +158,11 @@ test.describe('English cleaning rota', () => {
 
 				// Sheet and its menu
 				const sheet = await openSheet(page, 'late', 'Take out the rubbish');
-				for (const label of ['Assigned to', 'Due', 'Repeats', 'Effort', 'Next up', 'Last done']) {
+				for (const label of ['Effort', 'Next up', 'Last done']) {
 					await expect(sheet.getByText(label, { exact: true })).toBeVisible();
+				}
+				for (const label of ['Assigned to:', 'Due:', 'Repeats:']) {
+					await expect(sheet.getByText(label, { exact: true })).toBeAttached();
 				}
 				await expect(sheet.getByText('open for 3 days')).toBeVisible();
 				for (const name of ['I’ll do it', 'Skip', 'Mark as done', 'Close']) {

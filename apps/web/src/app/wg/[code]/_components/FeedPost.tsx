@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ComponentProps } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { PersonThing } from '@/components/wg/PersonThing';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
 import { formatEuroCents } from '@/core/utils/money';
@@ -19,10 +21,21 @@ import { When } from './When';
 const TAP =
 	'relative isolate flex min-w-0 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]';
 
-/** What cost money stands on the colour of who paid, the thing looks out over its top edge. */
-const PANEL = 'mt-6 items-center min-h-30 rounded-2xl pl-4';
+/** The place a story leads to; some have none. */
+function Tap({ href, ...props }: { href: string | undefined } & ComponentProps<'div'>) {
+	return href ? (
+		<Link href={href} className={cn(TAP, props.className)} style={props.style}>
+			{props.children}
+		</Link>
+	) : (
+		<div {...props} className={cn(TAP, props.className)} />
+	);
+}
 
-/** What somebody did, as a post. Chores and shopping are a line with the thing, an expense a picture. */
+/**
+ * What somebody did, between the posts. A chore or a purchase is a row like everywhere else, an
+ * expense a picture on the colour of who paid, with the thing looking out over its top edge.
+ */
 export function FeedPost({ story, replies }: { story: Story; replies: Replies }) {
 	const t = useTranslations('home.stories');
 	const message = useMessage();
@@ -30,83 +43,81 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 	const { identity } = useWg();
 	const isMe = story.memberId === identity.memberId;
 	const things = storyThings(story).slice(0, 2);
-	const paid = story.amountCents !== undefined;
-	const words = (
-		<>
-			<span className={cn('flex min-w-0 flex-1 flex-col', paid && 'gap-0.5 py-4')}>
-				<span
-					className={cn(
-						'line-clamp-3 text-body leading-snug font-semibold break-words hyphens-auto',
-					)}
-				>
-					{listFormat(locale).format(story.subjects)}
-				</span>
-				{story.amountCents !== undefined && (
-					<span className="text-2xl leading-tight font-cut whitespace-nowrap">
-						{formatEuroCents(story.amountCents, story.currency ?? 'EUR', { locale })}
-					</span>
-				)}
-			</span>
-			<span
-				aria-hidden
-				className={cn(
-					'flex shrink-0 items-center justify-center @max-[11rem]:hidden',
-					paid ? '-mt-8 w-[48%] self-stretch pr-2' : cn('-mt-6', !isMe && '-mb-4'),
-				)}
-			>
-				{things.map((thing, index) => (
-					<ThingPhoto
-						key={thing}
-						thing={thing}
-						box={paid ? 148 : things.length > 1 ? 52 : 72}
-						className={cn(
-							'thing-shadow origin-bottom @max-[16rem]:scale-80',
-							index > 0 && '-ml-5',
-							paid && 'rotate-6',
-						)}
-					/>
-				))}
-			</span>
-		</>
-	);
+	const title = listFormat(locale).format(story.subjects);
+	const did = message({
+		key: `home.feed.did.${story.kind}` as MessageKey,
+		values: { self: isMe ? 'yes' : 'no' },
+	});
+	const name = isMe ? t('you') : story.memberName;
+	const reply = !isMe && <ReplyRow story={story} replies={replies} />;
+
+	if (story.amountCents === undefined)
+		return (
+			<article className="@container flex min-w-0 flex-col px-5 py-1">
+				<div className="flex min-w-0 items-center gap-1">
+					<Tap href={story.href} className="min-h-14 flex-1 items-center gap-3 rounded-xl">
+						<PersonThing things={things} name={story.memberName} className="@max-[14rem]:hidden" />
+						<div className="flex min-w-0 flex-1 flex-col">
+							<h3 className="line-clamp-2 text-body leading-snug font-semibold break-words hyphens-auto">
+								{title}
+							</h3>
+							<p className="text-meta break-words text-muted-foreground">
+								{name} {did}, <When timestamp={story.timestamp} />
+							</p>
+						</div>
+					</Tap>
+					{reply}
+				</div>
+				<div className="pl-15 @max-[14rem]:pl-0">
+					<FeedAnswers story={story} replies={replies} />
+				</div>
+			</article>
+		);
+
 	return (
 		// Its width in rem tells an enlarged text (below 14rem) from a small phone (17.5rem and more).
-		<article className="@container flex min-w-0 gap-3 px-5 pt-3 pb-2">
+		<article className="@container flex min-w-0 gap-3 px-5 pt-3 pb-3">
 			<MemberAvatar name={story.memberName} size={48} className="@max-[14rem]:hidden" />
 			<div className="@container flex min-w-0 flex-1 flex-col">
-				<h3
-					className={cn(
-						'text-body leading-tight font-normal break-words',
-						// The thing of a line stands beside both of its lines.
-						!paid && 'pr-22 @max-[11rem]:pr-0',
-					)}
+				<div className="flex min-h-11 min-w-0 items-center justify-between gap-1">
+					<h3 className="min-w-0 text-body leading-tight font-normal break-words">
+						<b className="font-semibold">{name}</b>{' '}
+						<span className="text-meta text-muted-foreground">
+							{did}, <When timestamp={story.timestamp} />
+						</span>
+					</h3>
+					{reply}
+				</div>
+				<Tap
+					href={story.href}
+					className="mt-4 min-h-30 items-center rounded-2xl pl-4"
+					style={posterStyle(story.memberName)}
 				>
-					<b className="font-semibold">{isMe ? t('you') : story.memberName}</b>{' '}
-					<span className="text-meta text-muted-foreground">
-						{message({
-							key: `home.feed.did.${story.kind}` as MessageKey,
-							values: { self: isMe ? 'yes' : 'no' },
-						})}
-						, <When timestamp={story.timestamp} />
+					<span className="flex min-w-0 flex-1 flex-col gap-0.5 py-4">
+						<span className="line-clamp-3 text-body leading-snug font-semibold break-words hyphens-auto">
+							{title}
+						</span>
+						<span className="text-2xl leading-tight font-cut whitespace-nowrap">
+							{formatEuroCents(story.amountCents, story.currency ?? 'EUR', { locale })}
+						</span>
 					</span>
-				</h3>
-				{story.href ? (
-					<Link
-						href={story.href}
-						className={cn(TAP, paid && PANEL)}
-						style={paid ? posterStyle(story.memberName) : undefined}
+					<span
+						aria-hidden
+						className="-mt-8 flex w-[48%] shrink-0 items-center justify-center self-stretch pr-2 @max-[11rem]:hidden"
 					>
-						{words}
-					</Link>
-				) : (
-					<div
-						className={cn(TAP, paid && PANEL)}
-						style={paid ? posterStyle(story.memberName) : undefined}
-					>
-						{words}
-					</div>
-				)}
-				{!isMe && <ReplyRow story={story} replies={replies} />}
+						{things.map((thing, index) => (
+							<ThingPhoto
+								key={thing}
+								thing={thing}
+								box={132}
+								className={cn(
+									'thing-shadow origin-bottom rotate-6 @max-[16rem]:scale-80',
+									index > 0 && '-ml-5',
+								)}
+							/>
+						))}
+					</span>
+				</Tap>
 				<FeedAnswers story={story} replies={replies} />
 			</div>
 		</article>

@@ -20,7 +20,7 @@ const CLOSE_AFTER_BLUR_MS = 180;
 /** More of them are one tap away, in the thread. */
 const ANSWERS_VISIBLE = 3;
 
-/** The way to answer an entry; how many answers there are stands beside it. */
+/** The way to answer an entry; how many answers there are stands in it. */
 export function ReplyRow({ story, replies }: { story: Story; replies: Replies }) {
 	const t = useTranslations('home.stories');
 	const expanded = replies.openFor === storyKey(story);
@@ -28,7 +28,6 @@ export function ReplyRow({ story, replies }: { story: Story; replies: Replies })
 	return (
 		<Button
 			variant="ghost"
-			size="sm"
 			aria-expanded={expanded}
 			aria-label={t('replyLabel', { name: story.memberName })}
 			// The open field would close on blur and the tap would open it again.
@@ -36,10 +35,10 @@ export function ReplyRow({ story, replies }: { story: Story; replies: Replies })
 				if (expanded) event.preventDefault();
 			}}
 			onClick={(event) => replies.toggle(story, event.currentTarget)}
-			className="-ml-3.5 self-start px-2 text-sm font-medium [&_svg]:size-5"
+			className="-mr-2.5 h-11 min-w-11 shrink-0 gap-1.5 px-2.5 text-sm font-medium text-muted-foreground [&_svg]:size-5"
 		>
-			<ChatIcon data-icon="inline-start" aria-hidden />
-			{count > 0 ? count : t('reply')}
+			<ChatIcon aria-hidden />
+			{count > 0 && count}
 		</Button>
 	);
 }

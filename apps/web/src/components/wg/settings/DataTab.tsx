@@ -158,7 +158,7 @@ export function DataTab({
 							{exportPending === 'json' && <Spinner aria-hidden />}
 							{t('json')}
 						</Button>
-						<span className="pl-1 text-xs text-muted-foreground">{t('jsonFormat')}</span>
+						<span className="text-meta text-muted-foreground">{t('jsonFormat')}</span>
 					</div>
 				</div>
 				{exportError && (

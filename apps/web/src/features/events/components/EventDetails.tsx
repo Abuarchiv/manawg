@@ -67,7 +67,7 @@ export function EventDetails({
 			<div className={SHEET_SCROLL}>
 				<EventStage title={shown.title} person={creator?.name ?? null} date={start} from={picture}>
 					<h3
-						className={cn(LEAD_WORDS, 'leading-[1.15] font-cut [overflow-wrap:anywhere]')}
+						className={cn(LEAD_WORDS, 'mt-auto leading-[1.1] font-cut [overflow-wrap:anywhere]')}
 						style={titleSize(shown.title, 0.56)}
 					>
 						{shown.title}
@@ -75,7 +75,7 @@ export function EventDetails({
 					<p
 						className={cn(
 							LEAD_WORDS,
-							'mt-auto flex flex-col pt-3 text-meta *:first-letter:uppercase',
+							'mb-auto flex flex-col pt-1.5 text-meta *:first-letter:uppercase',
 						)}
 					>
 						<span>{dayText(start)}</span>

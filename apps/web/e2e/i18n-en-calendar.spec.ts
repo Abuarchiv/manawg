@@ -164,7 +164,6 @@ test.describe('English calendar', () => {
 				await expect(dayList.getByRole('link', { name: 'Clean the bathroom' })).toContainText(
 					'Cleaning rota',
 				);
-				await expect(dayList.getByText('due', { exact: true })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 

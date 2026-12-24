@@ -157,7 +157,6 @@ export default function RemindersPage() {
 			<ReminderHero
 				key={reminderKey(row)}
 				face={memberName(row.debtorId)}
-				badge={row.creditorId === identity.memberId ? undefined : creditor}
 				line={line(row)}
 				amountCents={row.amountCents}
 				currency={row.currency}

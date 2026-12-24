@@ -79,6 +79,12 @@ export function TodayRow({
 	const pending = completion.pendingChoreId === item.entityId;
 	const checked = checkable && completion.checkedChoreId === item.entityId;
 
+	// Who and how much belong together: "Du schuldest Mika", the sum below.
+	const sum =
+		item.amountCents !== undefined
+			? formatEuroCents(Math.abs(item.amountCents), item.currency, { locale })
+			: undefined;
+
 	function complete() {
 		if (pending) return;
 		if (action !== 'catchUp') haptic('light');
@@ -96,18 +102,11 @@ export function TodayRow({
 					<span aria-hidden className="flex shrink-0 @max-[14rem]:hidden">
 						<RowPicture item={item} title={title} />
 					</span>
-					<span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-						<span className="flex min-w-[min(7rem,100%)] flex-1 flex-col">
-							<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto @max-[14rem]:line-clamp-none">
-								{title}
-							</span>
-							<span className="text-meta text-muted-foreground">{text(item.detail)}</span>
+					<span className="flex min-w-0 flex-1 flex-col">
+						<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto @max-[14rem]:line-clamp-none">
+							{sum ? `${title} ${text(item.detail)}` : title}
 						</span>
-						{item.amountCents !== undefined && (
-							<span className="text-body font-semibold whitespace-nowrap">
-								{formatEuroCents(Math.abs(item.amountCents), item.currency, { locale })}
-							</span>
-						)}
+						<span className="text-meta text-muted-foreground">{sum ?? text(item.detail)}</span>
 					</span>
 				</Link>
 				{checkable && (

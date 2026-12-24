@@ -167,7 +167,7 @@ test.describe('English app shell', () => {
 					page.getByRole('heading', { name: 'New in your flat', level: 2 }),
 				).toBeVisible();
 				await expect(page.getByText('Your turn today')).toBeVisible();
-				await expect(page.getByText('You owe', { exact: true })).toBeVisible();
+				await expect(page.getByText(/^You owe \S/)).toBeVisible();
 				await expect(page.getByText('€12.50').first()).toBeVisible();
 
 				const nav = page.getByRole('navigation', { name: 'Flat main navigation' });

@@ -58,7 +58,6 @@ export default {
 		allDayDate: '{weekday} {date}, all day',
 		until: 'until {when}',
 		clock: '{time}',
-		due: 'due',
 		plain: '{text}',
 		range: '{from} to {to}',
 	},

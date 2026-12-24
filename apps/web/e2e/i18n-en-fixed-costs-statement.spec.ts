@@ -84,9 +84,8 @@ test.describe('English fixed costs and statement', () => {
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { level: 1, name: 'Fixed costs' })).toBeAttached();
 				await expect(page.getByText('Fixed costs per month')).toBeVisible();
-				await expect(page.getByText('Your share', { exact: true })).toBeVisible();
+				await expect(page.getByText('Your share €12.99', { exact: true }).first()).toBeVisible();
 				await expect(page.getByText('€12.99', { exact: true }).first()).toBeVisible();
-				await expect(page.getByRole('button', { name: /^Next Music plan/ })).toBeVisible();
 				await expect(page.getByText('12,99')).toHaveCount(0);
 				await expect(page.getByRole('heading', { name: 'Next payments' })).toBeVisible();
 				const firstRow = page.getByRole('button', { name: /Open details:/ }).first();

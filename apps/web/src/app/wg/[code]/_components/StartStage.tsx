@@ -5,10 +5,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ReloadIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
-import { PersonPanel } from '@/components/wg/lead-card';
+import { PlaceStrip } from '@/components/wg/PlaceStrip';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { useText } from '@/components/wg/use-text';
-import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
@@ -69,7 +68,6 @@ export function StartStage({
 	const text = useText();
 	const locale = useLocale() as Locale;
 
-	const { identity } = useWg();
 	const { queuedUndo } = completion;
 	const done =
 		completion.done ??
@@ -87,32 +85,32 @@ export function StartStage({
 	if (done) return <DoneMoment done={done} />;
 
 	if (!chore) {
-		const quiet = (
-			<QuietCard
-				as="p"
-				thing={doneToday ? choreThing(doneToday) : hasPlan ? 'sofa' : 'spray'}
-				title={doneToday ? t('doneToday') : hasPlan ? t('noChore') : t('noPlan')}
-				action={
-					!hasPlan &&
-					!doneToday && (
+		if (!hasPlan && !doneToday)
+			return (
+				<QuietCard
+					as="p"
+					thing="spray"
+					title={t('noPlan')}
+					action={
 						<Link href={choresHref} className={buttonVariants({ className: 'h-11' })}>
 							{t('addChore')}
 						</Link>
-					)
+					}
+				/>
+			);
+		// A free day needs no large surface: the page goes on with what the flat did.
+		return (
+			<PlaceStrip
+				href={choresHref}
+				title={t(doneToday ? 'doneToday' : 'noChore')}
+				detail={
+					nextOwn
+						? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
+						: doneToday
 				}
 			>
-				{nextOwn
-					? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
-					: doneToday}
-			</QuietCard>
-		);
-		// Without a plan there is nothing yet that could be somebody's.
-		return hasPlan || doneToday ? (
-			<PersonPanel name={identity.name} done={Boolean(doneToday)}>
-				{quiet}
-			</PersonPanel>
-		) : (
-			quiet
+				<ThingPhoto thing={doneToday ? choreThing(doneToday) : 'sofa'} box={84} />
+			</PlaceStrip>
 		);
 	}
 

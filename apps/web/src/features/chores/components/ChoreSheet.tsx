@@ -71,10 +71,13 @@ function Hero({
 	chore,
 	person,
 	photo,
+	children,
 }: {
 	chore: PlanChore;
 	person: string | null;
 	photo: HTMLElement | null;
+	/** Who, when and how often. */
+	children: ReactNode;
 }) {
 	const fly = useCallback(
 		(node: HTMLDivElement | null) => flyPhoto(photo, node?.querySelector('img') ?? null),
@@ -82,9 +85,12 @@ function Hero({
 	);
 	return (
 		<PersonPanel name={person} className="mx-5 shrink-0">
-			<div ref={fly} className={cn(LEAD_CARD, 'justify-center gap-1')}>
+			<div ref={fly} className={cn(LEAD_CARD, 'justify-center gap-2 py-2')}>
 				<LeadPhoto thing={choreThing(chore.title)} />
 				<DrawerTitle className={cn(LEAD_TITLE, LEAD_WORDS, 'text-left')}>{chore.title}</DrawerTitle>
+				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col text-meta [overflow-wrap:anywhere]')}>
+					{children}
+				</div>
 				{chore.notes && (
 					<p
 						className={cn(
@@ -115,10 +121,9 @@ function DueValue({ iso }: { iso: string }) {
 				: capitalised(formatDay(iso, locale, { weekday: 'long', day: 'numeric', month: 'short' }));
 	if (state !== 'overdue') return day;
 	return (
-		<span className="flex flex-col">
-			{day}
-			<span className="text-meta font-medium text-destructive-text">{render(label)}</span>
-		</span>
+		<>
+			{day}, <b className="font-semibold">{render(label)}</b>
+		</>
 	);
 }
 
@@ -181,28 +186,27 @@ function SheetBody({
 			/>
 			{/* The lines run out softly above the buttons, so it shows that there is more. */}
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pb-3">
-				<Hero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo} />
-				<div className="flex flex-col px-5 py-3">
-					<DetailRow label={t('assigned')}>
-						{chore.assignedMemberId ? (
-							<>
-								<MemberAvatar name={assignee} size={32} />
-								{isMine
-									? tRow('you')
-									: chore.assigneeAbsent
-										? tRow('assigneeAway', { name: assignee })
-										: assignee}
-							</>
-						) : (
-							tRow('unassigned')
-						)}
-					</DetailRow>
-					<DetailRow label={t('due')}>
+				<Hero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo}>
+					<span className="font-semibold">
+						<span className="sr-only">{t('assigned')}: </span>
+						{!chore.assignedMemberId
+							? tRow('unassigned')
+							: isMine
+								? tRow('you')
+								: chore.assigneeAbsent
+									? tRow('assigneeAway', { name: assignee })
+									: assignee}
+					</span>
+					<span>
+						<span className="sr-only">{t('due')}: </span>
 						<DueValue iso={chore.nextDueAt} />
-					</DetailRow>
-					<DetailRow label={t('rhythm')}>
+					</span>
+					<span className="text-muted-foreground">
+						<span className="sr-only">{t('rhythm')}: </span>
 						{chore.scheduleMode === 'fixed' ? t('fixedSchedule', { cadence }) : cadence}
-					</DetailRow>
+					</span>
+				</Hero>
+				<div className="flex flex-col px-5 py-3">
 					<DetailRow label={tDetails('effort')}>{tDetails(`effortLevel.${effort}`)}</DetailRow>
 					<DetailRow label={t('after')}>
 						{nextAssignee ? (

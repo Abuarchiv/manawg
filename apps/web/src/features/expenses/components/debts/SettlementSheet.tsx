@@ -18,7 +18,7 @@ import { RemindButton } from './RemindButton';
 import { SettlementShares } from './SettlementShares';
 import { useDebtSettlement } from './use-debt-settlement';
 
-/** What the answer of the server adds unfolds; a choice afterwards leaves every row in its place. */
+/** What the answer of the server adds unfolds. */
 const UNFOLD = { duration: 0.25, ease: 'easeOut' } as const;
 /** The unfolding panel clips its edges; focus rings need room inside it. */
 const RING_ROOM = '-m-2 p-2';
@@ -179,7 +179,7 @@ export function SettlementSheet({
 										disabled={state !== 'ready'}
 									/>
 								)}
-								{preview && partCents > 0 ? (
+								{hasChoice && wantsAll ? null : preview && partCents > 0 ? (
 									<SettlementShares
 										splits={preview.splits}
 										ofPart={hasChoice}

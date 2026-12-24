@@ -6,8 +6,6 @@ export default {
 		title: 'Gastos fijos',
 		counter: '{active, number} activos, {total, number} en total',
 		perMonth: 'Gastos fijos al mes',
-		ownShare: 'Tu parte',
-		next: 'Después {name}',
 		add: 'Añadir gasto fijo',
 		skeletonLabel: 'Cargando gastos fijos',
 		loadError: {

@@ -43,6 +43,7 @@ Every page of the flat is built the same way: the title, one large surface in th
 - **Color is a person.** `PersonPanel` is the one large surface: your chore in your color, a debt in the color of the other person, an expense in the color of whoever paid. It turns yellow the moment the thing is done and is grey (`bg-secondary`) while it is nobody's. Its words and its button are dark in both themes. In rows the person is a small face on the corner of the picture (`PersonThing`).
 - **No other boxes.** Photos stand directly on the page, in rows and grids. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons and the strip that leads to a page behind this one (`PlaceStrip`). There is no second grey. A value that is chosen in a form row has no ground, only an arrow behind it (`FieldValue`), and icons of rows have none either.
 - **The content of the panel** is the same everywhere (`lead-card.tsx`): the words on the left, one large photo at the same place on the right, at most one button. Sheets about a thing start with it too.
+- **A large surface has something to do.** The colored panel of a page is a chore of today, a debt or the thing a sheet is about. A free day is a `PlaceStrip`, and a chore of another day is a row. The panel of a sheet also says who, when and how often, so the rows below it only hold what is left.
 - **Nothing to do** is `QuietCard`: the same content with one photo and at most one button. Suggestions to begin with follow below it.
 - **Grids and strips** (`ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
 - **Start** is one stream: the stories, your chore, what is open for you, and then everything the flat posts and does, with the field to write something at its top.
@@ -53,7 +54,7 @@ Every page of the flat is built the same way: the title, one large surface in th
 
 ## What the flat does: stories, feed and the done moment
 
-In the feed only an expense gets a colored picture. A finished chore and a purchase are two lines with their thing on the right, so that the stream has a rhythm.
+In the feed only an expense gets a colored picture. A finished chore and a purchase are rows like everywhere else (`PersonThing`), so that the stream has a rhythm. The way to answer them is one quiet speech bubble at the right edge; only posts spell it out.
 
 The start page shows what people did, not what the app counted.
 
