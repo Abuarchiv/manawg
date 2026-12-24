@@ -99,10 +99,11 @@ test.describe('pwa platform', () => {
 		const prompt = page.locator('section[aria-label="App installieren"]');
 		await expect(prompt).toBeVisible();
 		await expect(prompt.getByRole('button', { name: 'Installieren' })).toBeVisible();
-		const tabs = ['Start', 'Putzplan', 'Einkauf', 'Geld', 'WG'];
+		const tabs = ['Start', 'Plan', 'Einkauf', 'Geld', 'Chat'];
 		const bottomNav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
 		for (const label of tabs) {
-			await expect(bottomNav.getByRole('link', { name: label })).toBeVisible();
+			// A badge count may follow a tab's name.
+			await expect(bottomNav.getByRole('link', { name: new RegExp(`^${label}\\b`) })).toBeVisible();
 		}
 
 		const measurements: Array<{
@@ -520,8 +521,11 @@ test.describe('offline banner focus', () => {
 	skipUnlessFixtures();
 
 	// WCAG 2.4.11: the sticky offline banner must not cover focused content or the
-	// sticky settings tabs.
-	test('offline banner keeps focused content and sticky tabs clear', async ({ page, context }) => {
+	// sticky page header.
+	test('offline banner keeps focused content and the sticky header clear', async ({
+		page,
+		context,
+	}) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await setupMember(page);
@@ -543,13 +547,13 @@ test.describe('offline banner focus', () => {
 
 		const bannerBox = await banner.boundingBox();
 		const targetBox = await target.boundingBox();
-		const tabsBox = await page.getByRole('tablist').boundingBox();
-		if (!bannerBox || !targetBox || !tabsBox) throw new Error('banner parts not measurable');
+		const headerBox = await page.getByRole('banner').boundingBox();
+		if (!bannerBox || !targetBox || !headerBox) throw new Error('banner parts not measurable');
 		const bannerBottom = bannerBox.y + bannerBox.height;
 		expect(bannerBox.height).toBeGreaterThanOrEqual(44);
 		expect(bannerBox.x + bannerBox.width).toBeLessThanOrEqual(320);
-		expect(tabsBox.y).toBeGreaterThanOrEqual(bannerBottom);
-		expect(targetBox.y).toBeGreaterThanOrEqual(bannerBottom);
+		expect(headerBox.y).toBeGreaterThanOrEqual(bannerBottom);
+		expect(targetBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
 
 		await context.setOffline(false);
 	});

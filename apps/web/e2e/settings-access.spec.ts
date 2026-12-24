@@ -1,5 +1,5 @@
-// Settings access/admin, data summary, legal links, pending switches and tab focus.
-// Why: Every tab must stay reachable and readable at 320px / 200% text, and no quick tap on a switch may get lost.
+// Settings access/admin, data summary, legal links, pending switches and header focus.
+// Why: Every page must stay reachable and readable at 320px / 200% text, and no quick tap on a switch may get lost.
 
 import { expect, type Page, test } from '@playwright/test';
 import {
@@ -31,9 +31,9 @@ test.describe('settings access responsive', () => {
 		});
 	}
 
-	/** The person's sheet, opened from their face in the profile tab. */
+	/** The person's sheet, opened from their face on the first page of the settings. */
 	async function openFlatmate(page: Page, name: string): Promise<void> {
-		await page.getByRole('tab', { name: 'Profil', exact: true }).click();
+		await page.getByRole('link', { name: 'Zurück zu Einstellungen' }).click();
 		await page
 			.getByRole('list', { name: 'Wer hier wohnt' })
 			.getByRole('button', { name, exact: true })
@@ -63,7 +63,7 @@ test.describe('settings access responsive', () => {
 		await expect(page.getByRole('button', { name: 'Mira', exact: true })).toBeFocused();
 
 		viewerIsAdmin = true;
-		await page.getByRole('tab', { name: 'Zugang', exact: true }).click();
+		await page.getByRole('link', { name: 'Zugang', exact: true }).click();
 		await page.reload();
 		await expect(deleteWg).toBeEnabled();
 		await expect(leaveWg).toHaveCount(0);
@@ -229,7 +229,7 @@ test.describe('settings legal links responsive', () => {
 		await page.emulateMedia({ colorScheme: 'light' });
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
-		await page.getByRole('tab', { name: 'Daten', exact: true }).click();
+		await page.getByRole('link', { name: 'Daten', exact: true }).click();
 
 		const privacyLink = page.getByRole('link', {
 			name: 'Datenschutz (öffnet in neuem Tab)',
@@ -393,13 +393,12 @@ test.describe('settings pending switches', () => {
 	});
 });
 
-test.describe('settings tabs focus obscured', () => {
+test.describe('settings header focus obscured', () => {
 	skipUnlessFixtures();
 
-	// WCAG 2.4.11: the settings page's sticky tab strip (TabsList) must not cover
-	// content that gets scrolled/focused into view right beneath it, e.g. when a
-	// user tabs backward (Shift+Tab) into the panel.
-	test('sticky settings tab strip keeps focused content clear', async ({ page }) => {
+	// WCAG 2.4.11: the sticky header with the back link must not cover content that gets
+	// scrolled/focused into view right beneath it, e.g. when a user tabs backward (Shift+Tab).
+	test('sticky settings header keeps focused content clear', async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await setupMember(page);
@@ -410,16 +409,15 @@ test.describe('settings tabs focus obscured', () => {
 		await expect(target).toBeVisible();
 		await page.waitForLoadState('networkidle');
 
-		// Park the target right under the tab strip: still inside the viewport, so
-		// focus only scrolls it clear if scroll-padding marks the strip as obscured.
+		// Park the target right under the header: still inside the viewport, so
+		// focus only scrolls it clear if scroll-padding marks the header as obscured.
 		await target.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 10));
 		await target.focus();
 
-		const tabsBox = await page.getByRole('tablist').boundingBox();
+		const headerBox = await page.getByRole('banner').boundingBox();
 		const targetBox = await target.boundingBox();
-		if (!tabsBox || !targetBox) throw new Error('tab strip or target not measurable');
-		const tabsBottom = tabsBox.y + tabsBox.height;
-		expect(targetBox.y).toBeGreaterThanOrEqual(tabsBottom);
+		if (!headerBox || !targetBox) throw new Error('header or target not measurable');
+		expect(targetBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
 	});
 });
 

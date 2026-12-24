@@ -6,6 +6,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -67,6 +68,7 @@ test.describe('calendar edit conflict', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
 
+		await pickCalendarDay(page, v1.startsAt);
 		await page.getByRole('button', { name: 'WG-Meeting' }).first().click();
 		const drawer = page.getByRole('dialog');
 		await drawer.getByRole('button', { name: 'Bearbeiten', exact: true }).click();

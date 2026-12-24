@@ -6,6 +6,7 @@ export default {
 		title: 'El tablón no carga ahora mismo',
 	},
 	page: {
+		feedTitle: 'Novedades del piso',
 		title: 'Tablón de anuncios',
 		newPosts: '{count, plural, one {# publicación nueva} other {# publicaciones nuevas}}',
 		reload: 'Recargar el tablón',

@@ -173,7 +173,7 @@ export function StageName({
 				aria-invalid={error !== null}
 				aria-describedby={error || hint ? `${id}-note` : undefined}
 				className={cn(
-					'-mx-3 -mt-1 min-h-13 w-[calc(100%+1.5rem)] rounded-2xl bg-secondary px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive',
+					'-mx-3 -mt-1 min-h-13 w-[calc(100%+1.5rem)] rounded-2xl bg-white/80 px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-destructive',
 					letters,
 					// The keys lie on this end.
 					large && 'pr-[92px]',
@@ -181,7 +181,7 @@ export function StageName({
 				style={large ? { fontSize: largeName(name, true) } : undefined}
 			/>
 			{error ? (
-				<p id={`${id}-note`} role="alert" className="text-meta font-medium text-destructive-text">
+				<p id={`${id}-note`} role="alert" className="text-meta font-semibold">
 					{error}
 				</p>
 			) : (

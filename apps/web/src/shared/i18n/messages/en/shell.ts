@@ -64,14 +64,11 @@ export default {
 	nav: {
 		label: 'Flat main navigation',
 		home: 'Home',
-		cleaning: 'Chores',
+		plan: 'Plan',
 		shopping: 'Shopping',
-		shoppingList: 'List',
 		supplies: 'Supplies',
 		finance: 'Money',
-		expenses: 'Expenses',
 		fixedCosts: 'Fixed costs',
-		community: 'Flat',
 		noticeboard: 'Noticeboard',
 		chat: 'Chat',
 		calendar: 'Calendar',
@@ -79,18 +76,23 @@ export default {
 		activity: 'Activity',
 		reminders: 'Reminders',
 		statement: 'Statement',
+		notifications: 'Notifications',
+		access: 'Access',
+		data: 'Data',
+	},
+	create: {
+		label: 'New',
+		post: 'Post',
+		chore: 'Chore',
+		event: 'Event',
+		expense: 'Expense',
+		shopping: 'Shopping',
 	},
 	counter: {
 		status:
-			'{state, select, loading {Count loading} unavailable {Count unavailable} other {{overflow, select, yes {more than 99} other {{count}}} {hint, select, unread {unread} due {due} yourDue {due for you} other {open}}{stale, select, yes {, may be out of date} other {}}}}',
+			'{state, select, loading {Count loading} unavailable {Count unavailable} other {{overflow, select, yes {more than 99} other {{count}}} {hint, select, unread {unread} other {due for you}}{stale, select, yes {, may be out of date} other {}}}}',
 		labelled: '{label}, {status}',
 	},
-	chatLink: {
-		label: 'Open chat, {status}',
-		unreadMessages:
-			'{overflow, select, yes {More than 99 unread messages} other {{count, plural, one {# unread message} other {# unread messages}}}}',
-	},
-	subNav: { fallbackLabel: 'Subsections' },
 	backLink: { label: 'Back to {label}' },
 	imagePreview: {
 		dialog: '{label} preview',

@@ -87,6 +87,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	usePreload(loadEdit);
 	usePreload(loadReuse);
 	const t = useTranslations('pinboard');
+	const tFeed = useTranslations('home.stories');
 	const content = announcement.content.trim();
 	const { text: bodyText, appointment } = splitAppointment(content);
 	const [deleteOpen, setDeleteOpen] = useState(false);
@@ -241,7 +242,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 							<div className="flex min-w-0 flex-wrap items-start gap-2">
 								<p className="flex min-w-0 flex-1 basis-20 flex-wrap items-baseline gap-x-2">
 									<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
-										{author.name}
+										{actions.isAuthor ? tFeed('you') : author.name}
 									</span>
 									<PostMeta announcement={announcement} />
 								</p>

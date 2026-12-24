@@ -5,13 +5,9 @@ export default {
 	page: {
 		title: 'Kalender',
 		count: '{count, plural, one {# WG-Termin} other {# WG-Termine}}',
+		month: 'Monat',
 		reload: 'Kalender erneut laden',
 		today: 'Heute',
-		inMonth: 'Im {month}',
-		agenda: 'Agenda',
-		month: 'Monat',
-		nextEvent: 'Nächster Termin',
-		next30Days: 'Nächste 30 Tage',
 		loading: 'Termine werden geladen',
 		add: 'Termin hinzufügen',
 		timeZoneNotice:
@@ -30,23 +26,10 @@ export default {
 		deleting: 'Löscht…',
 	},
 	agenda: {
-		emptyTitle: 'Nichts geplant',
-		emptyBody: 'Trag ein, was ansteht: Besuch, Ableser oder Geburtstage.',
 		you: 'Du',
 		choreBadge: 'Putzplan',
 		done: 'Erledigt',
 		recurring: 'wiederkehrend',
-		routines: 'Regelmäßig',
-		sameTime: 'Zur gleichen Zeit',
-		onWeekday: {
-			mon: 'montags',
-			tue: 'dienstags',
-			wed: 'mittwochs',
-			thu: 'donnerstags',
-			fri: 'freitags',
-			sat: 'samstags',
-			sun: 'sonntags',
-		},
 	},
 	month: {
 		previous: 'Vorheriger Monat, {month}',

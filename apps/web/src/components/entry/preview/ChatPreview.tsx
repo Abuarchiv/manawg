@@ -18,7 +18,7 @@ export function ChatPreview() {
 	const [own, setOwn] = useState<ReadonlyArray<{ text: string; time: string }>>([]);
 	const [draft, setDraft] = useState('');
 	return (
-		<div className="-mx-5 flex flex-col gap-3 px-5 py-4">
+		<div className="-mx-2 flex flex-col gap-3 rounded-3xl bg-[#faf3dc] p-3 dark:bg-[#1b180f]">
 			<ul aria-live="polite" className="flex flex-col gap-3">
 				{MESSAGES.map(([name, text, time]) => {
 					const { backgroundColor, color } = memberTint(name);
@@ -27,7 +27,7 @@ export function ChatPreview() {
 							<MemberAvatar name={name} size={32} />
 							<p
 								style={{ '--tint': backgroundColor, '--shade': color } as CSSProperties}
-								className="flex max-w-[80%] flex-col rounded-3xl rounded-bl-md bg-[color-mix(in_oklab,var(--tint)_55%,#fff)] px-4 py-2.5 dark:bg-[color-mix(in_oklab,var(--tint)_28%,#1b1b19)]"
+								className="flex max-w-[80%] flex-col rounded-3xl rounded-bl-md bg-white px-4 py-2 dark:bg-[#2a2a2d]"
 							>
 								<span className="text-meta font-bold text-(--shade) dark:text-(--tint)">
 									{name}
@@ -58,7 +58,7 @@ export function ChatPreview() {
 					setOwn((now) => [...now, { text, time: time.format(new Date()) }]);
 					setDraft('');
 				}}
-				className="flex items-center gap-2 rounded-full bg-secondary p-1.5 focus-within:ring-2 focus-within:ring-ring"
+				className="flex items-center gap-2 rounded-full bg-background p-1.5 focus-within:ring-2 focus-within:ring-ring"
 			>
 				<input
 					value={draft}

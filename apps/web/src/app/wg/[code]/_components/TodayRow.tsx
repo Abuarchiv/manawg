@@ -16,6 +16,7 @@ import {
 	completeTriggerLabel,
 } from '@/features/chores/components/ChoreCompleteDialog';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
+import { EventPicture } from '@/features/events/components/EntryPicture';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
@@ -47,6 +48,12 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 			</span>
 		);
 	}
+	if (item.kind === 'event')
+		return (
+			<span className="flex size-12 shrink-0 items-center justify-center">
+				<EventPicture title={title} size={48} />
+			</span>
+		);
 	const things: Partial<Record<TodayImportantItem['kind'], Thing>> = {
 		chore: choreThing(title),
 		recurring: expenseThing(title),

@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThingPhoto } from '@/components/ui/thing';
+import { PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { cn } from '@/shared/lib/cn';
@@ -90,7 +91,10 @@ export function MoneyStage({
 	}
 	const names = headline.debts.map((debt) => (headline.iOwe ? debt.toName : debt.fromName));
 	return (
-		<div className="flex min-w-0 flex-col gap-3.5">
+		<PersonPanel
+			name={names.length === 1 ? (names[0] ?? null) : null}
+			className="flex flex-col gap-4 py-5"
+		>
 			<h2
 				id={BALANCE_HEADING_ID}
 				tabIndex={-1}
@@ -99,7 +103,7 @@ export function MoneyStage({
 				<span className="flex max-w-full items-center gap-2 text-body font-medium tracking-normal">
 					<span className="flex shrink-0 -space-x-1.5">
 						{names.slice(0, 3).map((name) => (
-							<MemberAvatar key={name} name={name} size={20} className="ring-2 ring-background" />
+							<MemberAvatar key={name} name={name} size={32} />
 						))}
 					</span>
 					<span
@@ -116,6 +120,6 @@ export function MoneyStage({
 				<RollingAmount cents={headline.cents} currency={headline.currency} rem={3.25} />
 			</h2>
 			{children && <div className="flex flex-wrap gap-2">{children}</div>}
-		</div>
+		</PersonPanel>
 	);
 }

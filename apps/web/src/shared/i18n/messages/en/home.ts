@@ -26,10 +26,9 @@ export default {
 		until: 'until {date}',
 	},
 	agenda: {
-		you: 'You',
 		allDay: 'all day',
 		ongoing: 'ongoing',
-		endedAt: 'Ended today at {time}',
+		on: '{day, select, today {Today} other {Tomorrow}}, {time}',
 		withLocation: '{when}, {location}',
 	},
 	loadError: { lead: 'The home page could not be loaded' },
@@ -83,11 +82,6 @@ export default {
 		addChore: 'Add a chore',
 		loading: 'Loading what is up for you',
 	},
-	shopping: {
-		heading: 'Missing at home',
-		names:
-			'{more, plural, =-2 {{names}} =-1 {{names}} =0 {{names}} one {{names} and # more} other {{names} and # more}}',
-	},
 	firstSteps: {
 		heading: 'How to get started',
 		chore: { title: 'Set up a rota', detail: 'Who cleans what, and how often' },
@@ -126,25 +120,7 @@ export default {
 		sharing: 'Sharing invitation…',
 		invite: 'Invite flatmates',
 	},
-	week: {
-		today: 'Today',
-		tomorrow: 'Tomorrow',
-		heading: 'This week',
-		calendar: 'Calendar',
-		loading: 'Loading events and cleaning rota tasks',
-		eventsStale: 'Events could not be refreshed. The entries shown may be out of date.',
-		eventsFailedChoresShown: 'Events could not be loaded. Cleaning rota tasks stay visible.',
-		eventsFailed: 'Events could not be loaded.',
-		retryEvents: 'Reload events',
-		choresFailed: 'Cleaning rota tasks could not be loaded.',
-		since: 'Open since {day}',
-		nothingPlanned: 'Nothing planned until Sunday.',
-		timeZoneNotice:
-			'This device uses the time zone {zone}. Times and days in this list follow Berlin time.',
-	},
 	feed: {
-		heading: 'New in your flat',
-		all: 'See all',
 		older: 'See older entries',
 		caughtUp: 'You have seen the rest',
 		did: {

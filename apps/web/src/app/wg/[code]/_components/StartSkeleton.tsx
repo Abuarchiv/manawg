@@ -1,8 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StageSheet } from '@/components/wg/Stage';
-import { CARD_PICTURE, CARD_ROW, CARD_WIDTH } from '@/components/wg/ThingCard';
-import { cn } from '@/shared/lib/cn';
 
 /** The start page before its first answer, with everything where it will stay. */
 export function StartSkeleton() {
@@ -31,12 +29,15 @@ export function StartSkeleton() {
 						</span>
 					))}
 				</div>
-				<Skeleton className="mt-2 h-5 w-32" />
-				<div className={CARD_ROW}>
-					{['a', 'b', 'c'].map((id) => (
-						<Skeleton key={id} className={cn(CARD_WIDTH, CARD_PICTURE)} />
-					))}
-				</div>
+				{['a', 'b'].map((id) => (
+					<span key={id} className="flex gap-3">
+						<Skeleton className="size-12 shrink-0 rounded-full" />
+						<span className="flex flex-1 flex-col gap-2 pt-1">
+							<Skeleton className="h-4 w-1/2" />
+							<Skeleton className="h-30 rounded-2xl" />
+						</span>
+					</span>
+				))}
 			</StageSheet>
 		</output>
 	);

@@ -151,25 +151,6 @@ html:has([data-offline-banner], [data-session-banner]) {
 	--sticky-tabs-mask: 0.5rem;
 }
 
-/* 1b. WCAG 2.4.11 — the settings page's sticky tab strip (TabsList) must not
-      hide content scrolled/focused into view beneath it (e.g. Shift+Tab
-      landing right under it). Scoped via :has() to pages that render this
-      one marked tab list, not every page — a global scroll-padding-top broke
-      the responsive import-wizard e2e before. --settings-tabs-height is
-      measured in JS (ResizeObserver) so it holds at larger text sizes too;
-      the calc mirrors the strip's own `top` offset so it composes correctly
-      with the offline banner rule above when both are present. */
-html:has([data-sticky-tabs]) {
-	scroll-padding-top: calc(
-		env(safe-area-inset-top, 0px) +
-		var(--banner-stack-height, 0px) +
-		var(--app-header-height, 0px) +
-		0.25rem +
-		var(--settings-tabs-height, 3.5rem) +
-		0.5rem
-	);
-}
-
 /* 1c. The fixed install prompt (InstallPrompt) publishes its height as
       --install-prompt-space. The frame's page content gives that room up so legal
       links and the last content can scroll above it, and focus/scrollIntoView
@@ -409,7 +390,7 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	padding-block: 0;
 	overflow: hidden;
 }
-/* Light top of a page outside the flat. Its ground runs up behind the header and the status bar; the
+/* Yellow top of a page outside the flat. Its ground runs up behind the header and the status bar; the
    white sheet below covers the last 2rem. */
 .stage {
 	position: relative;
@@ -518,10 +499,18 @@ html:has([data-chat-frame]) [data-app-chrome] {
 			rotate(calc(var(--turn) + 60deg));
 	}
 }
-/* At night the main action carries the yellow instead of the ground. */
-.dark .stage {
-	--primary: var(--yellow);
-	--primary-foreground: var(--on-yellow);
+/* The ground is the brand yellow in light and dark, so its words and buttons are dark in both. */
+.stage,
+:root:has(.stage-edge:not([hidden])) .app-header {
+	--foreground: #17181a;
+	--muted-foreground: #17181ac7;
+	--primary: #17181a;
+	--primary-foreground: #fff;
+	--ring: #17181a;
+	--glass: rgb(255 255 255 / 0.7);
+	--glass-edge: rgb(23 24 26 / 0.12);
+	--glass-rim: rgb(255 255 255 / 0.9);
+	color: var(--foreground);
 }
 /* On a stage page the header has no ground at the top. As soon as the page moves it takes the colour
    of the stage, so that words disappear below it instead of running through the title, and turns
@@ -637,16 +626,10 @@ body:has(.story input:focus) [data-app-frame] {
    selected one fills with Highlight. forced-color-adjust is inherited, so descendants (the count
    badge) take the text colour. */
 @media (forced-colors: active) {
-	[data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][aria-selected="true"],
-	[data-slot="toggle-group-item"][data-variant="segmented"][aria-pressed="true"],
-	[data-slot="subnav-link"][aria-current] {
+	[data-slot="toggle-group-item"][data-variant="segmented"][aria-pressed="true"] {
 		background-color: Highlight;
 		color: HighlightText;
 		forced-color-adjust: none;
-	}
-
-	[data-slot="subnav-link"][aria-current] * {
-		color: inherit;
 	}
 }
 
@@ -771,7 +754,7 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--yellow: #ffd32b;
 		--on-yellow: #17181a;
 		--gold: #ffe27a;
-		--stage-top: #f4f4f3;
+		--stage-top: #ffd32b;
 		/* Quiet grounds behind photos of things. */
 		--lilac: #ece7fb;
 		--mint: #dff3ec;
@@ -817,7 +800,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--destructive-text: #ff9c8d;
 		--settled: #63d29a;
 		--gold: #5b4a10;
-		--stage-top: #1c1c1e;
 		--lilac: #3a3357;
 		--mint: #21453b;
 		--sand: #4a3f2a;

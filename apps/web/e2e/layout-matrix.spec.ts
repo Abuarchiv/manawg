@@ -135,8 +135,10 @@ test.describe('mobile layout matrix', () => {
 			{
 				kind: 'expense',
 				timestamp: '2026-09-21T08:00:00.000Z',
+				memberId: MEMBER_ID,
 				memberName: 'Jonas',
 				text: 'Internet',
+				subject: 'Internet',
 				amountCents: 3290,
 			},
 		],
@@ -183,10 +185,10 @@ test.describe('mobile layout matrix', () => {
 		expect(navBox.x).toBeGreaterThanOrEqual(0);
 		expect(navBox.x + navBox.width).toBeLessThanOrEqual(width + 1);
 
-		const labels = ['Start', 'Putzplan', 'Einkauf', 'Geld', 'WG'] as const;
+		const labels = ['Start', 'Plan', 'Einkauf', 'Geld', 'Chat'] as const;
 		expect(await nav.getByRole('link').count()).toBe(labels.length);
 		for (const label of labels) {
-			// A badge count may follow a tab's name.
+			// A badge count may follow a tab's name ("Plan , 1 für dich fällig").
 			const link = nav.getByRole('link', { name: new RegExp(`^${label}\\b`) });
 			await expect(link).toHaveCount(1);
 			const linkBox = await link.boundingBox();

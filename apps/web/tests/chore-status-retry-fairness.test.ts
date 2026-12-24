@@ -57,8 +57,7 @@ describe('chore status', () => {
 			groups.map((group) => [group.key, group.chores.map((c) => c.id)]),
 			[
 				['today', ['own-today', 'other-today']],
-				['week', ['own-tomorrow', 'other-in-7']],
-				['later', ['other-in-8', 'other-invalid']],
+				['next', ['own-tomorrow', 'other-in-7', 'other-in-8', 'other-invalid']],
 			],
 		);
 	});

@@ -64,14 +64,11 @@ export default {
 	nav: {
 		label: 'Navegación principal del piso',
 		home: 'Inicio',
-		cleaning: 'Limpieza',
+		plan: 'Plan',
 		shopping: 'Compra',
-		shoppingList: 'Lista',
 		supplies: 'Suministros',
 		finance: 'Dinero',
-		expenses: 'Gastos',
 		fixedCosts: 'Gastos fijos',
-		community: 'Piso',
 		noticeboard: 'Tablón',
 		chat: 'Chat',
 		calendar: 'Calendario',
@@ -79,18 +76,23 @@ export default {
 		activity: 'Actividad',
 		reminders: 'Recordatorios',
 		statement: 'Resumen',
+		notifications: 'Notificaciones',
+		access: 'Acceso',
+		data: 'Datos',
+	},
+	create: {
+		label: 'Nuevo',
+		post: 'Nota',
+		chore: 'Tarea',
+		event: 'Evento',
+		expense: 'Gasto',
+		shopping: 'Compra',
 	},
 	counter: {
 		status:
-			'{state, select, loading {Cargando el recuento} unavailable {Recuento no disponible} other {{overflow, select, yes {más de 99} other {{count}}} {hint, select, unread {sin leer} due {con vencimiento} yourDue {con vencimiento para ti} other {pendientes}}{stale, select, yes {, puede estar desactualizado} other {}}}}',
+			'{state, select, loading {Cargando el recuento} unavailable {Recuento no disponible} other {{overflow, select, yes {más de 99} other {{count}}} {hint, select, unread {sin leer} other {con vencimiento para ti}}{stale, select, yes {, puede estar desactualizado} other {}}}}',
 		labelled: '{label}, {status}',
 	},
-	chatLink: {
-		label: 'Abrir el chat, {status}',
-		unreadMessages:
-			'{overflow, select, yes {Más de 99 mensajes sin leer} other {{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}}}',
-	},
-	subNav: { fallbackLabel: 'Subsecciones' },
 	backLink: { label: 'Volver a {label}' },
 	imagePreview: {
 		dialog: 'Vista previa de {label}',

@@ -45,7 +45,9 @@ test.describe('settings notifications responsive', () => {
 		});
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
-		await expect(page.getByRole('tablist')).toBeVisible({ timeout: 60_000 });
+		await expect(page.getByRole('heading', { name: 'Benachrichtigungen', level: 1 })).toBeAttached({
+			timeout: 60_000,
+		});
 
 		const card = page.locator('#notification-settings');
 		const startHour = page.getByRole('combobox', { name: 'Ruhezeit von' });
@@ -184,7 +186,9 @@ test.describe('settings notifications responsive', () => {
 		});
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
-		await expect(page.getByRole('tablist')).toBeVisible({ timeout: 60_000 });
+		await expect(page.getByRole('heading', { name: 'Benachrichtigungen', level: 1 })).toBeAttached({
+			timeout: 60_000,
+		});
 
 		const pushSwitch = page
 			.locator('#notification-settings')
@@ -236,7 +240,9 @@ test.describe('settings notifications responsive', () => {
 		});
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
-		await expect(page.getByRole('tablist')).toBeVisible({ timeout: 60_000 });
+		await expect(page.getByRole('heading', { name: 'Benachrichtigungen', level: 1 })).toBeAttached({
+			timeout: 60_000,
+		});
 
 		const settings = page.locator('#notification-settings');
 		await expect(page.locator('#notification-push-hint')).toContainText(
@@ -374,10 +380,12 @@ test.describe('settings theme responsive', () => {
 		expect(
 			await page.locator('html').evaluate((element) => getComputedStyle(element).fontSize),
 		).toBe('32px');
-		// The strip stays one line and scrolls: every tab has to come fully into view.
-		for (const tab of await page.getByRole('tab').all()) {
-			await tab.scrollIntoViewIfNeeded();
-			const box = await tab.boundingBox();
+		// The rows to the other pages of the settings have to fit as well.
+		const pages = page.getByRole('navigation', { name: 'Weitere Einstellungen' }).getByRole('link');
+		await expect(pages).toHaveCount(3);
+		for (const link of await pages.all()) {
+			await link.scrollIntoViewIfNeeded();
+			const box = await link.boundingBox();
 			expect(box?.x).toBeGreaterThanOrEqual(0);
 			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
 		}

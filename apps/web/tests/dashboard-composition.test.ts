@@ -11,7 +11,6 @@ mock.module('@/core/infra/observability', {
 
 const { buildDashboardActivity } = await import('../src/composition/dashboard-feed.ts');
 const { buildDueChores } = await import('../src/composition/dashboard-data.ts');
-const { getWeekAgenda } = await import('../src/composition/dashboard-week-agenda.ts');
 const { buildActivityTimeline } = await import('../src/composition/activity.ts');
 
 const members = new Map([
@@ -110,33 +109,6 @@ test('overdue follows the Berlin calendar day, not the instant', () => {
 			['yesterday', true],
 			['earlier-today', false],
 		],
-	);
-});
-
-test('own chore 4+ days out shows in the week agenda, nearer own chores stay in "Für dich"', () => {
-	// Tuesday 2026-09-01 12:00 Berlin
-	const now = Date.parse('2026-09-01T10:00:00Z');
-	const chore = (id: string, nextDueAt: string) => ({
-		id,
-		title: id,
-		nextDueAt,
-		overdue: false,
-		assignedMemberId: 'me',
-		assignedMemberName: 'Abu',
-	});
-	const agenda = getWeekAgenda({
-		shareCode: 'C',
-		currentMemberId: 'me',
-		now,
-		events: [],
-		dueChores: [
-			chore('own-saturday', '2026-09-05T09:00:00+02:00'),
-			chore('own-tomorrow', '2026-09-02T09:00:00+02:00'),
-		],
-	});
-	assert.deepEqual(
-		agenda.upcoming.map((item) => item.key),
-		['chore:own-saturday'],
 	);
 });
 

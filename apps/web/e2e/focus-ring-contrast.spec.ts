@@ -36,12 +36,6 @@ test.describe('focus ring contrast', () => {
 	const base = `/wg/${FIXTURE_WG.shareCode}`;
 	const targets = [
 		{
-			name: 'sub navigation link',
-			path: `${base}/shopping`,
-			locator: (page: Page) =>
-				page.locator('[data-slot="subnav-link"]:not([aria-current])').first(),
-		},
-		{
 			name: 'shopping item checkbox',
 			path: `${base}/shopping`,
 			locator: (page: Page) => page.getByRole('checkbox').first(),
@@ -53,12 +47,9 @@ test.describe('focus ring contrast', () => {
 				page.getByRole('button', { name: 'Deutsch', exact: true, pressed: false }),
 		},
 		{
-			name: 'section heading link',
-			path: base,
-			locator: (page: Page) =>
-				page
-					.getByRole('region', { name: 'Diese Woche' })
-					.getByRole('link', { name: 'Kalender', exact: true }),
+			name: 'link to the supplies',
+			path: `${base}/shopping`,
+			locator: (page: Page) => page.getByRole('main').getByRole('link', { name: /^Vorräte/ }),
 		},
 		{
 			name: 'today row link',

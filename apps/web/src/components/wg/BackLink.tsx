@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ChevronLeftIcon } from '@/components/ui/icons';
+import { PageLink } from '@/components/wg/PageLink';
 
 interface BackLinkProps {
 	href: string;
@@ -15,13 +15,13 @@ interface BackLinkProps {
 export function BackLink({ href, label }: BackLinkProps) {
 	const t = useTranslations('shell.backLink');
 	return (
-		<Link
+		<PageLink
 			href={href}
 			aria-label={t('label', { label })}
 			className="glass flex size-[44px] shrink-0 items-center justify-center rounded-full"
 		>
 			<ChevronLeftIcon aria-hidden className="size-[min(1.5rem,30px)]" />
 			<span className="sr-only">{t('label', { label })}</span>
-		</Link>
+		</PageLink>
 	);
 }

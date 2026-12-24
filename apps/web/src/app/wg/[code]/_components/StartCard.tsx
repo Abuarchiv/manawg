@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CheckIcon, type Icon } from '@/components/ui/icons';
-import { LEAD_CARD, LEAD_DONE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 
@@ -23,29 +24,28 @@ export function StartCard({
 	overlay?: ReactNode;
 	children: ReactNode;
 }) {
+	const { identity } = useWg();
 	const Mark = Badge ?? CheckIcon;
 	return (
-		<div
-			className={cn(
-				LEAD_CARD,
-				'transition-[background-color,box-shadow] duration-300',
-				done && LEAD_DONE,
-				done && '[--primary-foreground:#fff] [--primary:#17181a]',
-			)}
-		>
-			<LeadPhoto thing={thing} className="stage-photo">
-				{done && (
-					<span className="motion-safe:animate-story-check absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-full bg-[#17181a] text-white">
-						<Mark className="size-4.5" strokeWidth={3} aria-hidden />
-					</span>
-				)}
-				{overlay}
-			</LeadPhoto>
-			<div
-				className={cn(LEAD_WORDS, 'flex min-w-0 flex-1 flex-col items-start justify-center gap-4')}
-			>
-				{children}
+		<PersonPanel name={identity.name} done={done}>
+			<div className={LEAD_CARD}>
+				<LeadPhoto thing={thing} className="stage-photo">
+					{done && (
+						<span className="motion-safe:animate-story-check absolute right-3 bottom-3 flex size-8 items-center justify-center rounded-full bg-[#17181a] text-white">
+							<Mark className="size-4.5" strokeWidth={3} aria-hidden />
+						</span>
+					)}
+					{overlay}
+				</LeadPhoto>
+				<div
+					className={cn(
+						LEAD_WORDS,
+						'flex min-w-0 flex-1 flex-col items-start justify-center gap-4',
+					)}
+				>
+					{children}
+				</div>
 			</div>
-		</div>
+		</PersonPanel>
 	);
 }

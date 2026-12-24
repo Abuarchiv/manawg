@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { type CSSProperties, type ReactNode, Suspense, useEffect } from 'react';
 import { AppBottomNav } from '@/components/app/AppBottomNav';
 import { ErrorBox } from '@/components/app/ErrorBox';
-import { HOME_NAV_LABEL, WG_SECTIONS } from '@/components/app/navigation';
+import { HOME_NAV_LABEL, HOME_RELATED, WG_SECTIONS } from '@/components/app/navigation';
 import { RouteFocusOnNavigate } from '@/components/app/RouteFocusOnNavigate';
 import { EntryHero } from '@/components/entry/EntryHero';
 import { EntryNotices } from '@/components/entry/EntryNotices';
@@ -19,6 +19,7 @@ import {
 	isPublicModuleSlug,
 	MODULES,
 	type PublicModuleSlug,
+	RELATED_MODULES,
 } from '@/components/entry/public-modules';
 import { RetryNotice } from '@/components/entry/RetryNotice';
 import { SignOutActions } from '@/components/entry/SignOutActions';
@@ -28,9 +29,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NavItem } from '@/components/wg/NavItem';
 import { StageSheet } from '@/components/wg/Stage';
-import { SubNav } from '@/components/wg/SubNav';
 import { invitePath, isInviteToken } from '@/core/utils/invite-token';
-import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 
 /** Room the sheet of the start page gets before scrolling, for the main action and what goes with it. */
@@ -69,7 +68,6 @@ function EntryLoading() {
 
 function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	const t = useTranslations('entry');
-	const message = useMessage();
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const {
@@ -156,12 +154,8 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	);
 
 	if (module) {
-		const section = WG_SECTIONS.find(
-			(item) =>
-				item.pages.some((page) => page.slug === module) ||
-				item.related.some((slug) => slug === module),
-		);
 		const title = t(`modules.${module}.title`);
+		const related = RELATED_MODULES[module] ?? [];
 		return (
 			<PublicFrame
 				nav={
@@ -170,17 +164,15 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 							href={publicHref('/')}
 							label={HOME_NAV_LABEL}
 							iconKey="home"
-							activePrefixes={[discoveryHref('activity')]}
+							activePrefixes={HOME_RELATED.map(discoveryHref)}
 						/>
 						{WG_SECTIONS.map((item) => (
 							<NavItem
 								key={item.label}
-								href={discoveryHref(item.pages[0].slug)}
+								href={discoveryHref(item.slug)}
 								label={item.label}
 								iconKey={item.iconKey}
-								activePrefixes={[...item.pages.map((page) => page.slug), ...item.related].map(
-									discoveryHref,
-								)}
+								activePrefixes={item.related.map(discoveryHref)}
 							/>
 						))}
 					</AppBottomNav>
@@ -191,16 +183,20 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 					<p className="text-body font-medium text-pretty">{t(`modules.${module}.description`)}</p>
 				</EntryStage>
 				<StageSheet className="gap-6">
-					{section && (
-						<SubNav
-							label={t('public.discover', { section: message({ key: section.label }) })}
-							items={section.pages.map((page) => ({
-								href: discoveryHref(page.slug),
-								label: page.label,
-							}))}
-						/>
-					)}
 					<PublicModulePreview key={module} slug={module} />
+					{related.length > 0 && (
+						<nav aria-label={t('public.more')} className="flex flex-wrap gap-2">
+							{related.map((slug) => (
+								<Link
+									key={slug}
+									href={discoveryHref(slug)}
+									className={buttonVariants({ variant: 'secondary' })}
+								>
+									{t(`modules.${slug}.title`)}
+								</Link>
+							))}
+						</nav>
+					)}
 					{account}
 					<LegalLinks />
 				</StageSheet>

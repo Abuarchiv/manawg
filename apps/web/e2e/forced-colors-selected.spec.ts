@@ -1,4 +1,4 @@
-// Forced colors: the selected tab, segment and sub-nav link stay distinguishable from their siblings.
+// Forced colors: the selected picture, segment and calendar day stay distinguishable from their siblings.
 // Why: forced colors drops background fills, rings and shadows, which are the only selected-state cue.
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
@@ -45,15 +45,6 @@ test.describe('forced colors selected state', () => {
 		await page.emulateMedia({ forcedColors: 'active' });
 	});
 
-	test('fills the selected settings tab', async ({ page }) => {
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#profile`);
-		await expectSelectedFilled(
-			page,
-			page.locator('[role="tab"][aria-selected="true"]'),
-			page.locator('[role="tab"][aria-selected="false"]').first(),
-		);
-	});
-
 	test('outlines the chosen appearance picture', async ({ page }) => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#profile`);
 		// Each radio lies over a picture of a room; the chosen one carries an outline.
@@ -77,19 +68,12 @@ test.describe('forced colors selected state', () => {
 		);
 	});
 
-	test('fills the chosen calendar day and the active sub-nav link', async ({ page }) => {
+	test('fills the chosen calendar day', async ({ page }) => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
-		await page.getByRole('button', { name: 'Monat', exact: true }).click();
 		await expectSelectedFilled(
 			page,
 			page.locator('[role="gridcell"][aria-selected="true"] > button'),
 			page.locator('[role="gridcell"][aria-selected="false"] > button').first(),
-		);
-		const subNav = page.locator('main nav ul');
-		await expectSelectedFilled(
-			page,
-			subNav.locator('a[aria-current]'),
-			subNav.locator('a:not([aria-current])').first(),
 		);
 	});
 });

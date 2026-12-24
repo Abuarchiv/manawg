@@ -1,10 +1,10 @@
 export default {
 	title: 'Einstellungen',
-	tabs: {
-		profile: 'Profil',
-		notifications: 'Benachrichtigungen',
-		access: 'Zugang',
-		data: 'Daten',
+	more: {
+		label: 'Weitere Einstellungen',
+		notifications: 'Push, Mails und Ruhezeit',
+		access: 'Einladungen, Anmeldung und Konto',
+		data: 'Export, Import und Rechtliches',
 	},
 	error: {
 		title: 'Die Einstellungen laden gerade nicht',

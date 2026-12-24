@@ -3,6 +3,7 @@ export default {
 		title: 'Die Pinnwand lädt gerade nicht',
 	},
 	page: {
+		feedTitle: 'Neu in deiner WG',
 		title: 'Pinnwand',
 		newPosts: '{count, plural, one {# neuer Beitrag} other {# neue Beiträge}}',
 		reload: 'Pinnwand erneut laden',

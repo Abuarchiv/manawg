@@ -1,5 +1,5 @@
-// Calendar agenda window and month grid in a tab that stays open across midnight.
-// Why: "Nächste 30 Tage" must reach 30 days ahead of today, and the month grid must mark today,
+// The events of the next 30 days and the month grid in a tab that stays open across midnight.
+// Why: "Demnächst" on the Plan page must reach 30 days ahead of today, and the month grid must mark today,
 // not the day the tab was opened.
 
 import { expect, test } from '@playwright/test';
@@ -11,7 +11,7 @@ import {
 	skipUnlessFixtures,
 } from './support/helpers';
 
-test.describe('calendar agenda window', () => {
+test.describe('calendar day change', () => {
 	test('moves the events request window forward when the day changes in an open tab', async ({
 		page,
 	}) => {
@@ -28,7 +28,7 @@ test.describe('calendar agenda window', () => {
 			route.fulfill({ json: { chores: [] } }),
 		);
 
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chores`);
 		await dismissOnboarding(page);
 		await expect.poll(() => requestedTo.length).toBeGreaterThan(0);
 		expect(requestedTo[0]?.startsWith('2026-11-13T')).toBe(true);
@@ -56,7 +56,6 @@ test.describe('calendar agenda window', () => {
 
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 			await dismissOnboarding(page);
-			await page.getByRole('button', { name: 'Monat', exact: true }).click();
 			const today = page.locator('[data-day-cell][aria-current="date"]');
 			await expect(today).toHaveAttribute('aria-label', /14\. Oktober/);
 

@@ -192,7 +192,7 @@ test.describe('fab summary overlay', () => {
 			['calendar', 'Termin hinzufügen'],
 			['supplies', 'Vorrat hinzufügen'],
 			['pinboard', 'Beitrag hinzufügen'],
-			['chores', 'Putzaufgabe hinzufügen'],
+			['chores', 'Neu'],
 			['expenses', 'Ausgabe hinzufügen'],
 		] as const) {
 			await navigateToFeature(page, `/wg/${SHARE_CODE}/${feature}`);
@@ -484,7 +484,6 @@ test.describe('date integrity ui', () => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${SHARE_CODE}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Monat', exact: true }).click();
 		await page
 			.getByRole('button', { name: 'Donnerstag, 10. September 2026', exact: false })
 			.click();
@@ -525,9 +524,9 @@ test.describe('date integrity ui', () => {
 	});
 
 	for (const timezoneId of ['America/Los_Angeles', 'Pacific/Kiritimati']) {
-		test.describe(`agenda in ${timezoneId}`, () => {
+		test.describe(`events of the plan in ${timezoneId}`, () => {
 			test.use({ timezoneId });
-			test('today all-day event remains in the agenda after browsing a future month', async ({
+			test('an all-day event stands on its own day, the last of 30 days included', async ({
 				page,
 			}) => {
 				await page.clock.setFixedTime(
@@ -561,19 +560,10 @@ test.describe('date integrity ui', () => {
 					);
 					return route.fulfill({ json: { events } });
 				});
-				await navigateToFeature(page, `/wg/${SHARE_CODE}/calendar`);
-				await expect(page.getByText(event.title, { exact: true })).toBeVisible();
-				await expect(page.getByText(finalDay.title, { exact: true })).toBeVisible();
-				await page.getByRole('button', { name: 'Monat', exact: true }).click();
-				const loaded = page.waitForResponse((response) => response.url().includes('/events?'));
-				await page.getByRole('button', { name: /^Nächster Monat, / }).click();
-				await loaded;
-				await page.getByRole('button', { name: 'Agenda', exact: true }).click();
-				await page.getByRole('button', { name: 'Heute', exact: true }).click();
-				// The event of today opens the agenda as its poster.
-				const poster = page.getByRole('region', { name: 'Nächster Termin' });
-				await expect(poster.getByText(event.title, { exact: true })).toBeVisible();
-				await expect(poster.getByText('ganztägig', { exact: true })).toBeVisible();
+				await navigateToFeature(page, `/wg/${SHARE_CODE}/chores`);
+				await dismissOnboarding(page);
+				const today = page.getByRole('region', { name: 'Heute' });
+				await expect(today.getByText(event.title, { exact: true })).toBeVisible();
 				await expect(page.getByText(finalDay.title, { exact: true })).toBeVisible();
 			});
 		});

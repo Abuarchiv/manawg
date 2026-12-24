@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
-import { LEAD_BOX, LEAD_CARD, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_BOX, LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { cn } from '@/shared/lib/cn';
 import { flyPhoto } from '@/shared/lib/photo-flight';
 import { eventThing } from '@/shared/things';
@@ -22,7 +22,7 @@ export function titleSize(title: string, share: number): CSSProperties {
 }
 
 /** The thing itself: its photo, else a calendar leaf with the day. */
-export function EventObject({ title, date }: { title: string; date: Date }) {
+function EventObject({ title, date }: { title: string; date: Date }) {
 	const thing = eventThing(title);
 	return thing ? (
 		<ThingPhoto key={thing} thing={thing} box={LEAD_BOX} className="thing-shadow" />
@@ -36,6 +36,7 @@ export function EventObject({ title, date }: { title: string; date: Date }) {
  */
 export function EventStage({
 	title,
+	person,
 	date,
 	from,
 	children,
@@ -43,6 +44,8 @@ export function EventStage({
 }: {
 	/** Empty for a new event without a title: there is nothing to show yet. */
 	title: string;
+	/** Who entered it: the stage has their colour. */
+	person: string | null;
 	date: Date;
 	from?: HTMLElement | null | undefined;
 	children: ReactNode;
@@ -56,22 +59,27 @@ export function EventStage({
 		return flyPhoto(from, hero);
 	}, [from]);
 	return (
-		<div ref={ref} tabIndex={-1} className={cn(LEAD_CARD, 'mx-5 outline-none')}>
-			{title.trim() && (
-				<LeadPhoto>
-					<span
-						ref={pictureRef}
-						className={cn(
-							'contents',
-							!(from && thing === openedWith) && 'motion-safe:*:animate-story-thing',
-						)}
-					>
-						<EventObject title={title} date={date} />
-					</span>
-				</LeadPhoto>
-			)}
-			{children}
-		</div>
+		<PersonPanel
+			name={title.trim() ? person : null}
+			className={cn('mx-5 shrink-0', !title.trim() && 'bg-transparent px-0 py-0')}
+		>
+			<div ref={ref} tabIndex={-1} className={cn(LEAD_CARD, 'outline-none')}>
+				{title.trim() && (
+					<LeadPhoto>
+						<span
+							ref={pictureRef}
+							className={cn(
+								'contents',
+								!(from && thing === openedWith) && 'motion-safe:*:animate-story-thing',
+							)}
+						>
+							<EventObject title={title} date={date} />
+						</span>
+					</LeadPhoto>
+				)}
+				{children}
+			</div>
+		</PersonPanel>
 	);
 }
 

@@ -141,10 +141,7 @@ export const viewport: Viewport = {
 	// Default 'resizes-visual' would let the keyboard overlay them.
 	interactiveWidget: 'resizes-content',
 	// Every start opens on the stage; ThemeProvider follows the page from there on.
-	themeColor: [
-		{ media: '(prefers-color-scheme: light)', color: STAGE_COLOR.light },
-		{ media: '(prefers-color-scheme: dark)', color: STAGE_COLOR.dark },
-	],
+	themeColor: STAGE_COLOR,
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

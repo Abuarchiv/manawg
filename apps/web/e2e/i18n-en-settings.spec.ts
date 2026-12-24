@@ -1,4 +1,4 @@
-// English settings: every tab renders English chrome at phone widths.
+// English settings: every page renders English chrome at phone widths.
 // Why: The settings screens are the only place a member sees account, access and data actions.
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
@@ -11,16 +11,16 @@ import {
 } from './support/helpers';
 import { expectNoGermanChrome, expectNoHorizontalOverflow, setEnglishLocale } from './support/i18n';
 
-const TABS = [
-	{ hash: '#profile', tab: 'Profile', landmark: 'Appearance' },
-	{ hash: '#notifications', tab: 'Notifications', landmark: 'Quiet hours' },
-	{ hash: '#access', tab: 'Access', landmark: 'Sign-in' },
-	{ hash: '#data', tab: 'Data', landmark: 'Data export' },
+const PAGES = [
+	{ hash: '#profile', title: 'Settings', landmark: 'Appearance' },
+	{ hash: '#notifications', title: 'Notifications', landmark: 'Quiet hours' },
+	{ hash: '#access', title: 'Access', landmark: 'Sign-in' },
+	{ hash: '#data', title: 'Data', landmark: 'Data export' },
 ] as const;
 
 // Elements other packages own and translate: the page banner and the invite-by-mail form.
 // Removing them is the last step before the check, because React fails on a later update of a
-// removed node; the next tab therefore loads on a fresh document.
+// removed node; the next page therefore loads on a fresh document.
 const FOREIGN_CHROME = ['header:not(section > header)', 'button[aria-label^="Einladung"]'];
 
 async function dropForeignChrome(page: Page): Promise<void> {
@@ -55,7 +55,7 @@ async function expectNoGermanSettingsText(scope: Locator): Promise<void> {
 	);
 }
 
-/** Opens a destructive dialog from the Access tab, checks its English copy and closes it again. */
+/** Opens a destructive dialog of the settings, checks its English copy and closes it again. */
 async function checkDialog(page: Page, trigger: string, title: string): Promise<void> {
 	await page.getByRole('button', { name: trigger }).click();
 	const dialog = page.getByRole('alertdialog', { name: title });
@@ -101,7 +101,7 @@ test.describe('settings in English', () => {
 
 	for (const colorScheme of ['light', 'dark'] as const) {
 		for (const width of [320, 390]) {
-			test(`all tabs render English at ${width}px (${colorScheme})`, async ({
+			test(`all pages render English at ${width}px (${colorScheme})`, async ({
 				context,
 				page,
 				baseURL,
@@ -118,14 +118,24 @@ test.describe('settings in English', () => {
 				);
 				await setupMember(page);
 
-				for (const { hash, tab, landmark } of TABS) {
+				for (const { hash, title, landmark } of PAGES) {
 					await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings${hash}`);
 					await dismissOnboarding(page);
 					await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
-					await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible({
+					await expect(page.getByRole('heading', { name: title, level: 1 })).toBeAttached({
 						timeout: 60_000,
 					});
-					await expect(page.getByRole('tab', { name: tab })).toBeVisible();
+					const back = page.getByRole('link', { name: 'Back to Settings' });
+					if (hash === '#profile') {
+						const others = page.getByRole('navigation', { name: 'More settings' });
+						for (const name of ['Notifications', 'Access', 'Data']) {
+							await expect(others.getByRole('link', { name, exact: true })).toBeVisible();
+						}
+						await expect(back).toHaveCount(0);
+					} else {
+						await expect(back).toBeVisible();
+						await expect(page.getByRole('banner').getByText(title, { exact: true })).toBeVisible();
+					}
 					await expect(page.getByText(landmark, { exact: true }).first()).toBeVisible({
 						timeout: 30_000,
 					});
@@ -154,7 +164,7 @@ test.describe('settings in English', () => {
 		await expect(page.getByRole('heading', { name: 'Leave and delete', level: 2 })).toBeVisible({
 			timeout: 60_000,
 		});
-		await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+		await page.getByRole('link', { name: 'Back to Settings' }).click();
 		await page
 			.getByRole('list', { name: 'Who lives here' })
 			.getByRole('button', { name: 'Mira', exact: true })
@@ -165,7 +175,7 @@ test.describe('settings in English', () => {
 		await checkDialog(page, 'Hand over admin: Mira', 'Hand over the admin role?');
 		await sheet.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(sheet).toBeHidden();
-		await page.getByRole('tab', { name: 'Access', exact: true }).click();
+		await page.getByRole('link', { name: 'Access', exact: true }).click();
 		await checkDialog(page, 'Bring back: Jonas', 'Bring Jonas back anyway?');
 		await checkDialog(page, 'Delete the whole flat for everyone', 'Delete flat permanently?');
 		await checkDialog(page, 'Delete account permanently', 'Delete account permanently?');

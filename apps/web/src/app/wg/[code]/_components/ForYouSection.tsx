@@ -96,7 +96,10 @@ export function ForYouSection({
 	// day that is done stays done: a chore of tomorrow does not take its place.
 	const chore =
 		stage || completion.done || (doneToday && first && !isDue(first)) ? undefined : first;
-	const rest = items.filter((item) => item !== chore && item.kind !== 'shopping');
+	// The list has its own tab, and posts stand in the stream below.
+	const rest = items.filter(
+		(item) => item !== chore && item.kind !== 'shopping' && item.kind !== 'announcement',
+	);
 
 	return (
 		<>

@@ -44,7 +44,7 @@ export default {
 	},
 	public: {
 		nav: 'Navegación principal pública',
-		discover: 'Descubrir {section}',
+		more: 'Más sobre esto',
 		signIn: 'Iniciar sesión',
 		checking: 'Comprobando tus pisos',
 		loadFailed: 'No se han podido cargar tus pisos ahora mismo.',

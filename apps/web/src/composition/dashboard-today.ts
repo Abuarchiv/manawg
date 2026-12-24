@@ -6,7 +6,14 @@ import { listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
-type TodayImportantKind = 'chore' | 'shopping' | 'announcement' | 'debt' | 'recurring' | 'absence';
+type TodayImportantKind =
+	| 'chore'
+	| 'shopping'
+	| 'announcement'
+	| 'debt'
+	| 'recurring'
+	| 'absence'
+	| 'event';
 
 export interface TodayImportantItem {
 	kind: TodayImportantKind;
@@ -78,7 +85,7 @@ function dueLabel(iso: string, now: number): Message {
 	return { key: 'home.due.inDays', values: { count: days } };
 }
 
-export function choreUrgency(iso: string, now: number): number {
+function choreUrgency(iso: string, now: number): number {
 	const days = calendarDayDistance(iso, now);
 	if (days === null) return 4;
 	if (days < 0) return 0;

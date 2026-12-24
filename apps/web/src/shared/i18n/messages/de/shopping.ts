@@ -3,6 +3,12 @@ export default {
 		title: 'Der Einkauf lädt gerade nicht',
 	},
 	page: {
+		supplies: {
+			title: 'Vorräte',
+			empty: 'Was zu Hause da ist, auf einen Blick',
+			full: '{count, plural, one {# Sache} other {# Sachen}}, nichts wird knapp',
+			low: '{more, plural, =0 {{name} wird knapp} one {{name} und # weitere Sache werden knapp} other {{name} und # weitere Sachen werden knapp}}',
+		},
 		title: 'Einkäufe',
 		reload: 'Liste erneut laden',
 	},

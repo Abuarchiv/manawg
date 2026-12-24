@@ -12,12 +12,11 @@ export default {
 	groups: {
 		today: 'Today',
 		overdue: 'Still open',
-		week: 'Next 7 days',
-		later: 'Later',
+		next: 'Coming up',
 	},
 	week: {
 		label: 'Calendar',
-		day: '{day}, {open, plural, =0 {nothing open} other {# open}}{done, plural, =0 {} other {, # done}}{expected, plural, =0 {} other {, # expected}}',
+		day: '{day}, {open, plural, =0 {nothing open} other {# open}}{done, plural, =0 {} other {, # done}}{expected, plural, =0 {} other {, # expected}}{event, select, yes {, event} other {}}',
 		today: 'Today, {day}',
 		next: 'Next week',
 		previous: 'This week',

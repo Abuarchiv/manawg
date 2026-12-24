@@ -26,10 +26,9 @@ export default {
 		until: 'hasta el {date}',
 	},
 	agenda: {
-		you: 'Tú',
 		allDay: 'todo el día',
 		ongoing: 'en curso',
-		endedAt: 'Terminó hoy a las {time}',
+		on: '{day, select, today {Hoy} other {Mañana}}, {time}',
 		withLocation: '{when}, {location}',
 	},
 	loadError: { lead: 'No se pudo cargar el inicio' },
@@ -84,11 +83,6 @@ export default {
 		addChore: 'Crear una tarea',
 		loading: 'Cargando lo que te toca',
 	},
-	shopping: {
-		heading: 'Falta en casa',
-		names:
-			'{more, plural, =-2 {{names}} =-1 {{names}} =0 {{names}} one {{names} y # más} other {{names} y # más}}',
-	},
 	firstSteps: {
 		heading: 'Para empezar',
 		chore: { title: 'Crear el plan de limpieza', detail: 'Quién limpia qué y cada cuánto' },
@@ -128,27 +122,7 @@ export default {
 		sharing: 'Compartiendo invitación…',
 		invite: 'Invitar a compañeros de piso',
 	},
-	week: {
-		today: 'Hoy',
-		tomorrow: 'Mañana',
-		heading: 'Esta semana',
-		calendar: 'Calendario',
-		loading: 'Cargando eventos y tareas del plan de limpieza',
-		eventsStale:
-			'No se pudieron actualizar los eventos. Es posible que las entradas mostradas estén desactualizadas.',
-		eventsFailedChoresShown:
-			'No se pudieron cargar los eventos. Las tareas del plan de limpieza siguen visibles.',
-		eventsFailed: 'No se pudieron cargar los eventos.',
-		retryEvents: 'Recargar eventos',
-		choresFailed: 'No se pudieron cargar las tareas del plan de limpieza.',
-		since: 'Pendiente desde el {day}',
-		nothingPlanned: 'No hay nada planeado hasta el domingo.',
-		timeZoneNotice:
-			'Este dispositivo usa la zona horaria {zone}. Las horas y los días de esta lista siguen la hora de Berlín.',
-	},
 	feed: {
-		heading: 'Novedades del piso',
-		all: 'Ver todo',
 		older: 'Ver entradas anteriores',
 		caughtUp: 'El resto ya lo has visto',
 		did: {

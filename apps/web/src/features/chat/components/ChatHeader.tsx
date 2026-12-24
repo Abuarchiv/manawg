@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
-import { CalendarIcon, ChevronLeftIcon, PinIcon } from '@/components/ui/icons';
+import { ChevronLeftIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { listFormat } from '@/shared/i18n/intl';
@@ -12,18 +12,12 @@ import { cn } from '@/shared/lib/cn';
 import { stepsBackFromChat } from '../chat-return';
 
 const MAX_AVATARS = 4;
-/** The other pages of the section, which has no tabs of its own in here. */
-const PLACES = [
-	{ slug: 'pinboard', label: 'noticeboard', Icon: PinIcon },
-	{ slug: 'calendar', label: 'calendar', Icon: CalendarIcon },
-] as const;
 const GLASS =
 	'glass flex min-h-[48px] items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:active:scale-[0.96]';
 
 /** Who one is talking to, and the way back to where one came from. */
 export function ChatHeader() {
 	const t = useTranslations('chat.page');
-	const tNav = useTranslations('shell.nav');
 	const locale = useLocale() as Locale;
 	const { wg, members, identity } = useWg();
 	const active = members.filter((member) => member.active);
@@ -47,7 +41,7 @@ export function ChatHeader() {
 			/>
 			<div className="relative flex items-center gap-2 bg-linear-to-b from-(--ground) from-30% to-transparent px-3 pt-2 pb-4 *:pointer-events-auto">
 				<Link
-					href={`${baseHref}/pinboard`}
+					href={baseHref}
 					onClick={close}
 					aria-label={t('close')}
 					className={cn(GLASS, 'w-[48px] shrink-0 justify-center')}
@@ -74,22 +68,6 @@ export function ChatHeader() {
 						</span>
 					</span>
 				</Link>
-				{/* With very large text the names need the room. */}
-				<nav
-					aria-label={tNav('community')}
-					className={cn(GLASS, 'ms-auto shrink-0 px-1 @max-[16rem]:hidden')}
-				>
-					{PLACES.map(({ slug, label, Icon }) => (
-						<Link
-							key={slug}
-							href={`${baseHref}/${slug}`}
-							aria-label={tNav(label)}
-							className="flex size-[44px] items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring active:opacity-60"
-						>
-							<Icon aria-hidden className="size-[22px]" />
-						</Link>
-					))}
-				</nav>
 			</div>
 		</header>
 	);

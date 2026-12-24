@@ -7,6 +7,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	openFromCreateMenu,
 	reportDataChangedOnEveryPoll,
 	setupMember,
 	skipUnlessFixtures,
@@ -291,7 +292,7 @@ test.describe('chore submission feedback', () => {
 			await dismissOnboarding(page);
 
 			if (kind === 'task') {
-				await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+				await openFromCreateMenu(page, 'Aufgabe');
 				await page.getByLabel('Aufgabe', { exact: true }).fill('Bad putzen');
 			} else {
 				await page.getByRole('button', { name: 'Abwesenheiten', exact: true }).click();

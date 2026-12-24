@@ -6,15 +6,21 @@ import { InstallButton } from '@/components/app/InstallButton';
 import { LanguageSwitch } from '@/components/app/LanguageSwitch';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { BellIcon, DownloadIcon, KeyIcon } from '@/components/ui/icons';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { FlatmatesSection } from '@/components/wg/settings/FlatmatesSection';
-import { Group, RowLink } from '@/components/wg/settings/rows';
+import { Group, RowIcon, RowLink } from '@/components/wg/settings/rows';
 import { ThemeChoice } from '@/components/wg/settings/ThemeChoice';
+import { SETTINGS_TABS } from '@/core/guards/settings-tabs';
 import type { Locale } from '@/shared/i18n/locale';
+import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { faqUrl } from '@/shared/lib/landing-url';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 
+const ICONS = { notifications: BellIcon, access: KeyIcon, data: DownloadIcon } as const;
+
+/** First page of the settings: who lives here, the way to the other pages, and how the app looks. */
 export function ProfileTab({
 	onInvite,
 	onOpenMember,
@@ -23,12 +29,33 @@ export function ProfileTab({
 	onOpenMember: (memberId: string) => void;
 }) {
 	const t = useTranslations('settings.profile');
+	const tMore = useTranslations('settings.more');
+	const m = useMessage();
 	const locale = useLocale() as Locale;
 	const [helpOpen, setHelpOpen] = useState(false);
 
 	return (
 		<div className="flex flex-col gap-6">
 			<FlatmatesSection onInvite={onInvite} onOpen={onOpenMember} />
+			<nav aria-label={tMore('label')} className="flex flex-col">
+				{SETTINGS_TABS.map(({ id, label, hash }) => {
+					if (id === 'profile') return null;
+					const Icon = ICONS[id];
+					return (
+						<RowLink
+							key={id}
+							href={hash}
+							lead={
+								<RowIcon>
+									<Icon />
+								</RowIcon>
+							}
+							label={m({ key: label })}
+							detail={tMore(id)}
+						/>
+					);
+				})}
+			</nav>
 			<Group title={t('appearance')}>
 				<ThemeChoice />
 			</Group>

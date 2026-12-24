@@ -9,12 +9,11 @@ export default {
 	groups: {
 		today: 'Heute',
 		overdue: 'Noch offen',
-		week: 'Nächste 7 Tage',
-		later: 'Später',
+		next: 'Demnächst',
 	},
 	week: {
 		label: 'Kalender',
-		day: '{day}, {open, plural, =0 {nichts offen} other {# offen}}{done, plural, =0 {} other {, # erledigt}}{expected, plural, =0 {} other {, # voraussichtlich}}',
+		day: '{day}, {open, plural, =0 {nichts offen} other {# offen}}{done, plural, =0 {} other {, # erledigt}}{expected, plural, =0 {} other {, # voraussichtlich}}{event, select, yes {, Termin} other {}}',
 		today: 'Heute, {day}',
 		next: 'Nächste Woche',
 		previous: 'Diese Woche',

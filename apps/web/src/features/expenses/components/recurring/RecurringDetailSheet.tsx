@@ -119,6 +119,7 @@ export function RecurringDetailSheet({
 				{/* The lines run out softly above the button, so it shows that there is more. */}
 				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pb-4">
 					<ExpensePoster
+						payer={nameOf(recurringExpense.paidByMemberId)}
 						thing={thing}
 						title={description}
 						cents={amountCents}

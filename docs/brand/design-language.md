@@ -8,7 +8,7 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 - shadcn `base-nova` with CSS variables is the base; the primitives in `apps/web/src/components/ui/` carry the look. Reuse them before writing a new one.
 - Mona Sans at its normal width for everything. Hierarchy comes from weight and the short type scale under [The size raster](#the-size-raster). Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels and no second typeface. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
 - White paper, near-black ink and one brand color, yellow (`--yellow`). Black is the primary action in light mode, yellow in dark mode. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
-- The interface is white, black and one neutral grey; the photos and the faces bring the color. Lists are plain rows on the page. Yellow means today, done or selected. Sections are separated by space and a 20px heading (`SectionHead`).
+- The page is white, black and one neutral grey. Its color comes from the people: the one large surface of a page has the color of the person it is about. Lists are plain rows on the page. Yellow means today, done or selected, and it is the ground of the pages outside the flat. Sections are separated by space and a 20px heading (`SectionHead`).
 - Compact and easy to scan: a list row is about 60px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one lead that is larger than a few rows.
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
 - No decorative gradients, glows, borders around cards or textures, and no props such as paper, cloth, tickets or shelves. A photo of a real thing on the neutral ground is enough.
@@ -37,26 +37,25 @@ Every size comes from this table. A new screen picks from it instead of adding a
 
 ## The page
 
-Every page of the flat is built the same way: the title, the tabs of the section directly below it, then the content, all on the plain page ground. No page has a head with a ground of its own. Heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
+Every page of the flat is built the same way: the title, one large surface in the color of a person, then rows on the plain page ground. Yellow heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
 
-- **No boxes around things.** Photos stand directly on the page, in rows, grids and at the top of a page. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons. There is no second grey and no colored card.
-- **Color is a person, and small.** A member is a face (`MemberAvatar`). Next to a thing it is a badge on the corner of the picture (`PersonThing`), so one picture says who and what; the words name the person. A chore nobody has gets no face. Only the rounds of the stories are filled with the color of a person.
-- **The page lead** is the same everywhere (`lead-card.tsx`): no ground, the words on the left, one large photo at the same place on the right, at most one button. It leads the start page, the chores, the next event, empty pages and the sheets about a thing.
-- **Nothing to do** looks the same everywhere: `QuietCard`, a page lead with a photo on the right and at most one button. Suggestions to begin with follow below it.
-- **Grids and strips** (`ThingCard`, `ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
-- **Chores** are the week as a calendar, the chore that is due as the page lead, and below it one row for each further chore.
+- **Color is a person.** `PersonPanel` is the one large surface: your chore in your color, a debt in the color of the other person, an expense in the color of whoever paid. It turns yellow the moment the thing is done and is grey (`bg-secondary`) while it is nobody's. Its words and its button are dark in both themes. In rows the person is a small face on the corner of the picture (`PersonThing`).
+- **No other boxes.** Photos stand directly on the page, in rows and grids. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons and the strip that leads to a page behind this one (`PlaceStrip`). There is no second grey.
+- **The content of the panel** is the same everywhere (`lead-card.tsx`): the words on the left, one large photo at the same place on the right, at most one button. Sheets about a thing start with it too.
+- **Nothing to do** is `QuietCard`: the same content with one photo and at most one button. Suggestions to begin with follow below it.
+- **Grids and strips** (`ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
+- **Start** is one stream: the stories, your chore, what is open for you, and then everything the flat posts and does, with the field to write something at its top.
+- **Plan** holds chores and events together: a slim week, today, then one list by day with the day on the left. The month is a page of its own.
 - **Shopping** is a grid of photos, three in a row. The face of whoever put a thing on the list is in the corner, the name below. A ticked tile turns yellow. A tap on the photo ticks the item, a tap on the name opens it.
-- **Money** starts with one large sum on the plain page, the faces it is about and the button to settle it. The fixed costs and the monthly statement start the same way. Rows show the photo of the expense with the face of the person who paid. The page has no statistics.
-- **Noticeboard** posts are a feed on the plain page: the face on the left, the text beside it, and a line down to the last reply.
-- **Events** are neutral like everything else; only the day that is today is yellow.
-- **Sheets** have the plain sheet ground. One that is about a thing starts with the page lead.
+- **Money** starts with one large sum in the color of the other person and the button to settle it. Rows show the photo of the expense with the face of the person who paid. The page has no statistics.
+- **Settings** start with your own panel and the people of the flat. Each further area is a row that opens a page.
 
 ## What the flat does: stories, feed and the done moment
 
 The start page shows what people did, not what the app counted.
 
 - **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
-- **Feed**: posts, purchases, expenses and chores mix by time and share one compact entry: at the left the thing with the face of the person, then who, what, and when with the way to answer. A post shows the avatar instead and is only its words. Large pictures belong to the stories. The history looks the same.
+- **Feed**: posts, purchases, expenses and chores mix by time and are built like a post: the face, who did what and when, then the words of a post or the thing as a photo on the color of the person, and the way to answer. The history shows the same as short rows.
 - **Done moment**: after the server has confirmed a chore, the lead turns yellow and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
 - Every story has the same composition: what happened, its name in large type and one large photo on the color of the member; posts are neutral.
 - A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
@@ -65,7 +64,7 @@ The start page shows what people did, not what the app counted.
 
 ## The conversation
 
-The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and yellow ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. The header reads from the left: back, the flat with its people, and on the right the two other pages of the section. Everything about the message being written sits in one capsule: mention, field, quoted message and send button. Messages of one person in a row share one name and one tail, and the reactions to a message share one pill with their total. Chores and expenses appear in it as small cards with their thing.
+The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and yellow ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. The header reads from the left: back, then the flat with its people. Everything about the message being written sits in one capsule: mention, field, quoted message and send button. Messages of one person in a row share one name and one tail, and the reactions to a message share one pill with their total. Chores and expenses appear in it as small cards with their thing.
 
 ## Photos of things
 
@@ -80,7 +79,7 @@ Everyday things are shown as cut-out photos instead of icons: `choreThing`, `gro
 
 ## Navigation
 
-`AppBottomNav` is a floating capsule with five sections: Start, Chores, Shopping, Money, Flat. It shows icons only, with the name for screen readers, and gets smaller while the page scrolls down. The capsule, the round header buttons and what floats over the chat are the only translucent surfaces; reduced transparency and forced colors make them solid. `SubNav` switches between the pages of a section: plain words, the current one on a grey pill. The header shows the title, the chat and the own avatar; pages below a section show a back button.
+`AppBottomNav` is a floating capsule with five sections: Start, Plan, Shopping, Money, Chat. It shows icons only, with the name for screen readers, and gets smaller while the page scrolls down. The capsule, the round header buttons and what floats over the chat are the only translucent surfaces; reduced transparency and forced colors make them solid. There are no tabs inside a section: a page behind another one is reached from its content and shows a back button. The round button next to the capsule creates something; where a page can create several things it opens `CreateMenu`. The header shows the title and the own face, which leads to the settings.
 
 Safari on iOS 27 tints its bars with the background color of a fixed element at the edge of the page that is at least 6px high. `StageEdge` and the strip below the tab capsule exist for that; keep the top 6px free of content.
 

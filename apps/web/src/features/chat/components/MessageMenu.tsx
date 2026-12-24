@@ -194,7 +194,7 @@ function MenuParts({
 				role="group"
 				aria-label={t('menu.reactGroup')}
 				className={cn(
-					'grid shrink-0 grid-cols-[repeat(7,44px)] gap-x-[clamp(0px,(100vw-348px)/6,4px)] glass rounded-[30px] p-2 transition-[opacity,transform] group-data-ending-style/menu:scale-75 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-50 group-data-starting-style/menu:opacity-0 max-[359px]:grid-cols-[repeat(4,44px)] max-[359px]:gap-1',
+					'grid shrink-0 grid-cols-[repeat(7,44px)] gap-x-[clamp(0px,(100vw-348px)/6,4px)] glass [--glass:color-mix(in_oklab,var(--popover)_92%,transparent)] rounded-[30px] p-2 transition-[opacity,transform] group-data-ending-style/menu:scale-75 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-50 group-data-starting-style/menu:opacity-0 max-[359px]:grid-cols-[repeat(4,44px)] max-[359px]:gap-1',
 					spring,
 					leaving,
 					isOwn ? 'origin-bottom-right' : 'origin-bottom-left',
@@ -241,7 +241,7 @@ function MenuParts({
 			<div
 				ref={cardRef}
 				className={cn(
-					'isolate w-[14.75rem] max-w-full shrink-0 overflow-hidden glass rounded-[1.5rem] px-[16px] py-0.5 transition-[opacity,transform] group-data-ending-style/menu:scale-90 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-75 group-data-starting-style/menu:opacity-0',
+					'isolate w-[14.75rem] max-w-full shrink-0 overflow-hidden glass [--glass:color-mix(in_oklab,var(--popover)_92%,transparent)] rounded-[1.5rem] px-[16px] py-0.5 transition-[opacity,transform] group-data-ending-style/menu:scale-90 group-data-ending-style/menu:opacity-0 group-data-starting-style/menu:scale-75 group-data-starting-style/menu:opacity-0',
 					spring,
 					leaving,
 					isOwn ? 'origin-top-right' : 'origin-top-left',

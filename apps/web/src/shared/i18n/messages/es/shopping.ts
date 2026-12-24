@@ -6,6 +6,12 @@ export default {
 		title: 'La compra no carga ahora mismo',
 	},
 	page: {
+		supplies: {
+			title: 'Suministros',
+			empty: 'Mira de un vistazo lo que hay en casa',
+			full: '{count, plural, one {# cosa} other {# cosas}}, no falta nada',
+			low: '{more, plural, =0 {Queda poco de {name}} one {Queda poco de {name} y # cosa más} other {Queda poco de {name} y # cosas más}}',
+		},
 		title: 'Compras',
 		reload: 'Recargar lista',
 	},

@@ -12,7 +12,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { DetailRow } from '@/components/wg/DetailRow';
-import { LEAD_CARD, LEAD_TITLE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
+import {
+	LEAD_CARD,
+	LEAD_TITLE,
+	LEAD_WORDS,
+	LeadPhoto,
+	PersonPanel,
+} from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import type { NextAssignee } from '@/features/chores/chore-completion';
@@ -60,27 +66,37 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	photo: HTMLElement | null;
 }
 
-/** The chore on its card, as in the plan. */
-function Hero({ chore, photo }: { chore: PlanChore; photo: HTMLElement | null }) {
+/** The chore on its card, in the colour of whose turn it is. */
+function Hero({
+	chore,
+	person,
+	photo,
+}: {
+	chore: PlanChore;
+	person: string | null;
+	photo: HTMLElement | null;
+}) {
 	const fly = useCallback(
 		(node: HTMLDivElement | null) => flyPhoto(photo, node?.querySelector('img') ?? null),
 		[photo],
 	);
 	return (
-		<div ref={fly} className={cn(LEAD_CARD, 'mx-5 justify-center gap-1')}>
-			<LeadPhoto thing={choreThing(chore.title)} />
-			<DrawerTitle className={cn(LEAD_TITLE, LEAD_WORDS, 'text-left')}>{chore.title}</DrawerTitle>
-			{chore.notes && (
-				<p
-					className={cn(
-						LEAD_WORDS,
-						'text-meta whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]',
-					)}
-				>
-					{chore.notes}
-				</p>
-			)}
-		</div>
+		<PersonPanel name={person} className="mx-5 shrink-0">
+			<div ref={fly} className={cn(LEAD_CARD, 'justify-center gap-1')}>
+				<LeadPhoto thing={choreThing(chore.title)} />
+				<DrawerTitle className={cn(LEAD_TITLE, LEAD_WORDS, 'text-left')}>{chore.title}</DrawerTitle>
+				{chore.notes && (
+					<p
+						className={cn(
+							LEAD_WORDS,
+							'text-meta whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]',
+						)}
+					>
+						{chore.notes}
+					</p>
+				)}
+			</div>
+		</PersonPanel>
 	);
 }
 
@@ -165,7 +181,7 @@ function SheetBody({
 			/>
 			{/* The lines run out softly above the buttons, so it shows that there is more. */}
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pb-3">
-				<Hero chore={chore} photo={photo} />
+				<Hero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo} />
 				<div className="flex flex-col px-5 py-3">
 					<DetailRow label={t('assigned')}>
 						{chore.assignedMemberId ? (

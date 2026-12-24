@@ -163,25 +163,34 @@ test.describe('English app shell', () => {
 
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
 				await expect(page.getByRole('heading', { name: 'For you', level: 2 })).toBeVisible();
-				await expect(page.getByRole('heading', { name: 'This week', level: 2 })).toBeVisible();
+				await expect(
+					page.getByRole('heading', { name: 'New in your flat', level: 2 }),
+				).toBeVisible();
 				await expect(page.getByText('Your turn today')).toBeVisible();
 				await expect(page.getByText('You owe', { exact: true })).toBeVisible();
-				await expect(
-					page.getByRole('heading', { name: 'Missing at home', level: 2 }),
-				).toBeVisible();
 				await expect(page.getByText('€12.50').first()).toBeVisible();
-				await expect(page.getByText('Can be taken over', { exact: true })).toBeVisible();
 
 				const nav = page.getByRole('navigation', { name: 'Flat main navigation' });
-				for (const label of ['Home', 'Chores', 'Shopping', 'Money', 'Flat']) {
-					await expect(nav.getByRole('link', { name: label })).toBeVisible();
+				for (const name of [
+					/^Home$/,
+					/^Plan\s*, 1 due for you$/,
+					/^Shopping$/,
+					/^Money$/,
+					/^Chat\s*, 3 unread$/,
+				]) {
+					await expect(nav.getByRole('link', { name })).toBeVisible();
 				}
-				await expect(
-					page.getByRole('link', { name: 'Open chat, 3 unread', exact: true }),
-				).toBeVisible();
 				await expect(
 					page.getByRole('link', { name: 'Open account and flat settings' }),
 				).toBeVisible();
+
+				await page.getByRole('button', { name: 'New', exact: true }).click();
+				const create = page.getByRole('menu');
+				for (const name of ['Post', 'Expense', 'Chore', 'Event', 'Shopping']) {
+					await expect(create.getByRole('menuitem', { name, exact: true })).toBeVisible();
+				}
+				await expectNoGermanChrome(page);
+				await page.keyboard.press('Escape');
 
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);

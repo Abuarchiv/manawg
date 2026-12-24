@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
@@ -9,7 +10,7 @@ import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits'
 import { BESIDE_FACE, StageName } from './StageName';
 import { useRename } from './use-rename';
 
-/** Top of the settings: your name, the name of the flat and your role, and your face. */
+/** Top of the settings, in your colour: your name, the name of the flat and your role, and your face. */
 export function SettingsStage() {
 	const t = useTranslations('settings');
 	const { wg, identity, isAdmin } = useWg();
@@ -17,17 +18,17 @@ export function SettingsStage() {
 	const [editing, setEditing] = useState<'member' | 'wg' | null>(null);
 
 	return (
-		<div className="px-5 pb-3">
+		<PersonPanel name={identity.name} className="mx-5 mt-1.5 mb-3 py-5">
 			<div
 				className={
-					'@container relative flex min-h-26 flex-col items-start pt-1 *:[--face-room:100px] @max-[17rem]:*:[--face-room:0px]'
+					'@container relative flex min-h-21 flex-col items-start justify-center *:[--face-room:100px] @max-[14rem]:*:[--face-room:0px]'
 				}
 			>
 				{editing === null && (
 					<MemberAvatar
 						name={identity.name}
 						size={84}
-						className="absolute top-2 right-0 @max-[17rem]:hidden"
+						className="absolute top-0 right-0 @max-[14rem]:hidden"
 					/>
 				)}
 				<StageName
@@ -68,6 +69,6 @@ export function SettingsStage() {
 					</p>
 				)}
 			</div>
-		</div>
+		</PersonPanel>
 	);
 }

@@ -36,6 +36,8 @@ interface ChoreRowProps {
 	highlighted: boolean;
 	/** As a poster: the chore that counts now. */
 	large?: boolean;
+	/** The day already stands beside the row, so it says the rhythm instead. */
+	dated?: boolean;
 	/** The row turns up in a plan that is already on screen. */
 	appear?: boolean;
 	onOpen: OpenChore;
@@ -60,6 +62,7 @@ function OpenRow({
 	completed,
 	highlighted,
 	large = false,
+	dated = false,
 	onOpen,
 	onComplete,
 	onTakeOver,
@@ -75,7 +78,7 @@ function OpenRow({
 	const since = state === 'overdue' && t('since', { day: rowDay(chore.nextDueAt, locale) });
 	const when =
 		since ||
-		(state === 'due'
+		(state === 'due' || dated
 			? render(formatChoreCadence(chore.intervalDays, chore.recurrenceType))
 			: label.key === 'chores.status.inDays'
 				? rowDay(chore.nextDueAt, locale)
@@ -165,8 +168,7 @@ function OpenRow({
 			<div
 				className={cn(
 					'relative flex min-w-0 flex-wrap items-center justify-end gap-x-3 px-5 transition-colors duration-700',
-					// The row cuts off what leaves it, so the shadow of the large photo needs room below.
-					large ? 'pt-3 pb-5' : 'py-1',
+					large ? 'py-2' : 'py-1',
 					highlighted && 'bg-lemon',
 				)}
 			>

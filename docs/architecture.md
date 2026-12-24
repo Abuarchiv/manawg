@@ -453,7 +453,7 @@ These behaviors are deliberate.
   a current member wants is renamed to "Name (2)", numbered, with no language in the stored name. The cap of 20 counts active members only.
 - **Time zones.** Event times are entered and shown in the device's zone; repeats, reminders and the
   calendar feed follow Berlin wall time. A device elsewhere gets a notice on the calendar page
-  (`TimeZoneNotice`). Pinning every display to Berlin would change the month grid, the agenda and
+  (`TimeZoneNotice`). Pinning every display to Berlin would change the month grid, the plan and
   all-day handling together and is not planned.
 - **One date of a series.** A repeating event keeps its removed dates as `EXDATE=` in the rule
   (`features/events/event-recurrence-rule.ts`, capped by `MAX_EXDATES`); changing one date removes it

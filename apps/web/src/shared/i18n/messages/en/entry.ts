@@ -44,7 +44,7 @@ export default {
 	},
 	public: {
 		nav: 'Public main navigation',
-		discover: 'Discover {section}',
+		more: 'More on this',
 		signIn: 'Sign in',
 		checking: 'Checking your flats',
 		loadFailed: 'Your flats could not be loaded right now.',

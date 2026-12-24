@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 import { Button } from '@/components/ui/button';
@@ -11,9 +10,13 @@ import {
 import { type Icon, MoreIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
+import { PageLink } from '@/components/wg/PageLink';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
+
+/** Hidden heading of the open settings page; it takes the focus when its button goes away. */
+export const SETTINGS_TITLE_ID = 'settings-title';
 
 /** One group of settings: a heading with an optional action, a line of context and plain rows. */
 export function Group({
@@ -134,7 +137,7 @@ export function RowLink({
 	const id = useId();
 	const name = external ? t('opensInNewTab', { label: String(body.label) }) : undefined;
 	return (
-		<Link
+		<PageLink
 			href={href}
 			{...(external && { target: '_blank', rel: 'noopener noreferrer', 'aria-label': name })}
 			{...namedByLabel(id, body.detail, name)}
@@ -143,7 +146,7 @@ export function RowLink({
 			<RowBody id={id} {...body}>
 				{body.children}
 			</RowBody>
-		</Link>
+		</PageLink>
 	);
 }
 

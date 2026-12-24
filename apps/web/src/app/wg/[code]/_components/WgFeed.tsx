@@ -5,14 +5,15 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
-import { SectionHead } from '@/components/wg/SectionHead';
+import { CreateMenu } from '@/components/wg/CreateMenu';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
+import { Board, type BoardEntry } from '@/features/announcements/components/Board';
 import { cn } from '@/shared/lib/cn';
 import type { Replies } from '../_hooks/use-replies';
 import { FeedPost } from './FeedPost';
 
-const POSTS_VISIBLE = 8;
+const STORIES_VISIBLE = 10;
 
 interface WgFeedProps {
 	wgBaseHref: string;
@@ -23,32 +24,33 @@ interface WgFeedProps {
 	replies: Replies;
 }
 
-/** What the flat did lately, as posts; a line marks where the last visit ended. */
+/** Everything new in the flat in one stream: posts, and what somebody did, paid or bought. */
 export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 	const t = useTranslations('home.feed');
+	const tNew = useTranslations('shell.create');
 	const { identity } = useWg();
-	const [fresh, known] = useMemo(() => {
-		const posts = told.slice(0, POSTS_VISIBLE);
-		// Only time decides what is known: an own entry may be newer than posts nobody has read.
-		const older = lastSeen ? posts.findIndex((post) => Date.parse(post.timestamp) <= lastSeen) : -1;
-		// Own entries alone are no news, so they get no line.
-		const news = posts.slice(0, older).some((post) => post.memberId !== identity.memberId);
-		const seen = news ? older : -1;
-		return seen < 1 ? [posts, []] : [posts.slice(0, seen), posts.slice(seen)];
-	}, [told, lastSeen, identity.memberId]);
-	if (told.length === 0) return null;
-	const list = (posts: Story[]) =>
-		posts.map((story) => (
-			<FeedPost key={`${story.memberId}:${story.timestamp}`} story={story} replies={replies} />
-		));
-	return (
-		<section aria-labelledby="wg-now-heading" className="flex min-w-0 flex-col gap-5">
-			<SectionHead id="wg-now-heading" href={`${wgBaseHref}/activity`} action={t('all')}>
-				{t('heading')}
-			</SectionHead>
-			{list(fresh)}
-			{known.length > 0 && (
-				<p className="flex items-center gap-3 text-sm font-semibold before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+	const entries = useMemo((): BoardEntry[] => {
+		const news = told.filter((story) => lastSeen && Date.parse(story.timestamp) > lastSeen);
+		const stories = told
+			.filter((story) => story.kind !== 'announcement')
+			.slice(0, STORIES_VISIBLE)
+			.map((story) => ({
+				key: `${story.memberId}:${story.timestamp}`,
+				at: story.timestamp,
+				node: <FeedPost story={story} replies={replies} />,
+			}));
+		// Own entries alone are no news, and without older ones there is nothing to divide.
+		if (
+			!lastSeen ||
+			news.length === told.length ||
+			news.every((story) => story.memberId === identity.memberId)
+		)
+			return stories;
+		const caughtUp = {
+			key: 'caught-up',
+			at: new Date(lastSeen).toISOString(),
+			node: (
+				<p className="flex items-center gap-3 px-5 py-3 text-sm font-semibold before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
 					<span className="flex items-center gap-2">
 						<span className="flex size-5 items-center justify-center rounded-full bg-yellow text-on-yellow">
 							<CheckIcon className="size-3" strokeWidth={3} aria-hidden />
@@ -56,14 +58,37 @@ export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 						{t('caughtUp')}
 					</span>
 				</p>
+			),
+		};
+		return [...stories, caughtUp];
+	}, [told, lastSeen, replies, identity.memberId, t]);
+	return (
+		<section aria-labelledby="pinboard-heading" className="flex min-w-0 flex-col gap-3">
+			<Board
+				entries={entries}
+				action={(open, draft) => (
+					<CreateMenu
+						label={tNew('label')}
+						choices={[
+							{ thing: 'books', label: tNew('post'), onSelect: open },
+							{ thing: 'piggy', label: tNew('expense'), href: `${wgBaseHref}/expenses?new=1` },
+							{ thing: 'spray', label: tNew('chore'), href: `${wgBaseHref}/chores?new=chore` },
+							{ thing: 'gift', label: tNew('event'), href: `${wgBaseHref}/chores?new=event` },
+							{ thing: 'tote', label: tNew('shopping'), href: `${wgBaseHref}/shopping` },
+						]}
+					>
+						{draft}
+					</CreateMenu>
+				)}
+			/>
+			{told.length > 0 && (
+				<Link
+					href={`${wgBaseHref}/activity`}
+					className={cn(buttonVariants({ variant: 'secondary' }), 'w-full')}
+				>
+					{t('older')}
+				</Link>
 			)}
-			{list(known)}
-			<Link
-				href={`${wgBaseHref}/activity`}
-				className={cn(buttonVariants({ variant: 'secondary' }), 'w-full')}
-			>
-				{t('older')}
-			</Link>
 		</section>
 	);
 }

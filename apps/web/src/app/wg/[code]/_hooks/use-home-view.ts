@@ -3,7 +3,7 @@
 import { useLocale } from 'next-intl';
 import { useMemo } from 'react';
 import type { DashboardData } from '@/composition/dashboard-data';
-import { getForYouItems, getWeekAgenda } from '@/composition/dashboard-insights';
+import { getForYouItems, getNextEvents } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
 import type { EventOccurrence } from '@/features/events/events';
 import type { Locale } from '@/shared/i18n/locale';
@@ -56,17 +56,9 @@ export function useHomeView({
 				: [],
 		[data, dueChores, locale, memberId, shareCode],
 	);
-	const weekAgenda = useMemo(
-		() =>
-			getWeekAgenda({
-				shareCode,
-				currentMemberId: memberId,
-				dueChores,
-				events: eventOccurrences,
-				now: agendaNow,
-				locale,
-			}),
-		[dueChores, eventOccurrences, agendaNow, locale, memberId, shareCode],
+	const nextEvents = useMemo(
+		() => getNextEvents({ shareCode, events: eventOccurrences, now: agendaNow, locale }),
+		[eventOccurrences, agendaNow, locale, shareCode],
 	);
 	/** The member's own next chore, also when it is days away; the read delivers them by date. */
 	const nextOwnChore = dueChores.find((chore) => chore.assignedMemberId === memberId);
@@ -84,5 +76,5 @@ export function useHomeView({
 			data.setup.choreCount === 0 &&
 			forYouItems.length === 0,
 	);
-	return { forYouItems, weekAgenda, nextOwnChore, waitingChore, hasPlan, isNewWg };
+	return { forYouItems, nextEvents, nextOwnChore, waitingChore, hasPlan, isNewWg };
 }

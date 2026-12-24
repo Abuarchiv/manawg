@@ -5,16 +5,9 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { countOwnDueChores, type DueChoreRef } from './own-due-chores';
 
-/** The part of the dashboard read (`GET /api/wg/<code>/dashboard`) the segment counts use. */
-interface DashboardCountsRead {
-	openShoppingCount: number;
-	dueChores: DueChoreRef[];
-	dueRecurringExpenses: unknown[];
-}
-
 export type SegmentCountState = 'ready' | 'loading' | 'unavailable' | 'stale';
 
-export type CountHint = 'open' | 'due' | 'yourDue' | 'unread';
+export type CountHint = 'yourDue' | 'unread';
 
 export interface SegmentCount {
 	count: number | undefined;
@@ -85,29 +78,16 @@ export function countState<T>(data: T | undefined, error: unknown): SegmentCount
 	return error ? 'unavailable' : 'loading';
 }
 
-/** Shared, member-scoped dashboard reads for household and finance counts. */
-export function useDashboardCounts(): Record<string, SegmentCount> {
+/** The viewer's chores that are due, from the dashboard read every page shares. */
+export function useDueChoresCount(): SegmentCount {
 	const { wg, identity } = useWg();
-	const encodedShareCode = encodeURIComponent(wg.shareCode);
-	const dashboard = useCachedFetch<DashboardCountsRead>(`/api/wg/${encodedShareCode}/dashboard`, {
-		memberId: identity.memberId,
-	});
-
-	const dashboardState = countState(dashboard.data, dashboard.error);
-	const ownDueCount = dashboard.data
-		? countOwnDueChores(dashboard.data.dueChores, identity.memberId)
-		: undefined;
+	const { data, error } = useCachedFetch<{ dueChores: DueChoreRef[] }>(
+		`/api/wg/${encodeURIComponent(wg.shareCode)}/dashboard`,
+		{ memberId: identity.memberId },
+	);
 	return {
-		shopping: {
-			count: dashboard.data?.openShoppingCount,
-			hint: 'open',
-			state: dashboardState,
-		},
-		chores: { count: ownDueCount, hint: 'yourDue', state: dashboardState },
-		recurring: {
-			count: dashboard.data?.dueRecurringExpenses.length,
-			hint: 'due',
-			state: dashboardState,
-		},
+		count: data && countOwnDueChores(data.dueChores, identity.memberId),
+		hint: 'yourDue',
+		state: countState(data, error),
 	};
 }

@@ -1,15 +1,17 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { PlusIcon, ReloadIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
+import { ThingPhoto } from '@/components/ui/thing';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { SubNav } from '@/components/wg/SubNav';
+import { PlaceStrip } from '@/components/wg/PlaceStrip';
 import { ThumbAction } from '@/components/wg/ThumbAction';
+import { formatEuroCents } from '@/core/utils/money';
 import { MoneyOverview } from '@/features/expenses/components/debts/MoneyOverview';
 import {
 	MoneyStageLoading,
@@ -23,9 +25,12 @@ import { recordedPayments } from '@/features/expenses/components/ledger/ledger-d
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { useExpensesPage } from '@/features/expenses/hooks/use-expenses-page';
+import { monthlyLoad } from '@/features/expenses/monthly-load';
+import type { Locale } from '@/shared/i18n/locale';
 import { haptic } from '@/shared/lib/haptics';
 import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
 import { usePreload } from '@/shared/lib/use-preload';
+import { expenseThing } from '@/shared/things';
 
 function ExpenseFormLoading() {
 	const t = useTranslations('expenses');
@@ -64,6 +69,8 @@ export default function ExpensesPage() {
 	usePreload(loadPayments);
 	const t = useTranslations('expenses');
 	const tCommon = useTranslations('common');
+	const format = useFormatter();
+	const locale = useLocale() as Locale;
 	const page = useExpensesPage();
 	const { wg, members, identity, isAdmin, data, form, support, recurring, submit, notify } = page;
 	const { expenses, recurringExpenses, initialLoading, refreshing, loadError } = data;
@@ -109,6 +116,16 @@ export default function ExpensesPage() {
 	const payments = recordedPayments(data.payments);
 	const empty = expenses.length === 0 && payments.length === 0;
 	const severalMembers = page.memberBalances.filter((member) => member.active).length > 2;
+	const fixedCosts = [...monthlyLoad(recurringExpenses, identity.memberId)].map(
+		([currency, { totalCents }]) => formatEuroCents(Math.round(totalCents), currency, { locale }),
+	);
+	const fixedThings = [
+		...new Set(
+			recurringExpenses.length > 0
+				? recurringExpenses.map((item) => expenseThing(item.description))
+				: (['router', 'bulb'] as const),
+		),
+	].slice(0, 3);
 	const statementHref = `${page.wgBaseHref}/statement`;
 
 	function openForm(category?: ExpenseCategory): void {
@@ -241,7 +258,6 @@ export default function ExpensesPage() {
 				hidden={filtering}
 				lead={
 					<>
-						{!filtering && <SubNav />}
 						{page.actionNotice && !showForm && <ActionNoticeBanner notice={page.actionNotice} />}
 						{/* Screen readers only: a visible notice would flash on every poll. */}
 						<output aria-live="polite" aria-hidden={!refreshing} className="sr-only">
@@ -281,6 +297,21 @@ export default function ExpensesPage() {
 						onDeleteTemplate={(item) => void recurring.deleteRecurringTemplate(item)}
 						onPrepareNewExpense={() => setShowForm(true)}
 					/>
+				)}
+				{!filtering && !page.showSkeleton && !(empty && loadError) && (
+					<PlaceStrip
+						href={`${page.wgBaseHref}/recurring`}
+						title={t('fixedCosts.title')}
+						detail={
+							fixedCosts.length > 0
+								? t('fixedCosts.monthly', { amount: format.list(fixedCosts) })
+								: t('fixedCosts.empty')
+						}
+					>
+						{fixedThings.map((thing) => (
+							<ThingPhoto key={thing} thing={thing} box={48} />
+						))}
+					</PlaceStrip>
 				)}
 				{page.showSkeleton && <LedgerSkeleton />}
 				{!empty && (

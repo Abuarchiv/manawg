@@ -10,6 +10,7 @@ import {
 	mockNoWgs,
 	mockUnreadCount,
 	navigateToFeature,
+	openFromCreateMenu,
 	SOLO_WG,
 	setupMember,
 	skipUnlessFixtures,
@@ -100,7 +101,6 @@ test.describe('contrast tokens', () => {
 			);
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 			await dismissOnboarding(page);
-			await page.getByRole('button', { name: 'Monat', exact: true }).click();
 			const today = page.locator('[aria-current=date]');
 			await expect(today).toBeVisible();
 
@@ -363,7 +363,7 @@ test.describe('label in name audit', () => {
 		await dismissOnboarding(page);
 
 		const nav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
-		await nav.getByRole('link', { name: /^Putzplan/ }).click();
+		await nav.getByRole('link', { name: 'Plan', exact: true }).click();
 
 		// Without RouteFocusOnNavigate, the just-activated <a> keeps focus because
 		// the shared <main> never remounts across sibling `/wg/[code]/*` routes.
@@ -557,7 +557,7 @@ test.describe('enter key hint forms', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen', exact: true }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 
 		await expect(page.locator('#chore-title')).toHaveAttribute('enterkeyhint', 'done');
 	});

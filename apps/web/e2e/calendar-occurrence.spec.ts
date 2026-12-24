@@ -5,6 +5,7 @@ import {
 	dismissOnboarding,
 	FIXTURE_WG,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -57,6 +58,7 @@ test.describe('single occurrence of a series', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
+		await pickCalendarDay(page, startsAt);
 		await page.getByRole('button', { name: 'Plenum' }).first().click();
 	}
 
@@ -123,7 +125,7 @@ const emptyCalendar = async (page: import('@playwright/test').Page) => {
 	);
 	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 	await dismissOnboarding(page);
-	await expect(page.getByRole('button', { name: 'Monat', exact: true })).toBeVisible();
+	await expect(page.getByRole('grid')).toBeVisible();
 };
 
 test.describe('device time zone notice outside Berlin', () => {

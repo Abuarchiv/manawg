@@ -1,4 +1,4 @@
-// English calendar: agenda, month grid, event drawers, feed section and load errors.
+// English calendar: event rows of the Plan page, month grid, event drawers, feed section and load errors.
 // Why: Every calendar string ships in two languages; a missed one would show German chrome in English.
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
@@ -7,8 +7,8 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
-	showMonthOf,
 	skipUnlessFixtures,
 } from './support/helpers';
 import { expectNoGermanChrome, expectNoHorizontalOverflow, setEnglishLocale } from './support/i18n';
@@ -88,6 +88,14 @@ async function prepare(
 						id: 'bathroom',
 						title: 'Clean the bathroom',
 						nextDueAt: CLEANING_ROTA_DUE_AT.toISOString(),
+						// The Plan page reads the whole chore.
+						intervalDays: 7,
+						recurrenceType: 'days',
+						assignedMemberId: null,
+						lastCompletedAt: null,
+						lastCompletedByName: null,
+						openGapCountForAssignee: 0,
+						updatedAt: CLEANING_ROTA_DUE_AT.toISOString(),
 					},
 				],
 			},
@@ -116,8 +124,20 @@ test.describe('English calendar', () => {
 		for (const scheme of SCHEMES) {
 			const where = `${width}px ${scheme}`;
 
-			test(`agenda, month grid and drawers ${where}`, async ({ page, context, baseURL }) => {
+			test(`plan rows, month grid and drawers ${where}`, async ({ page, context, baseURL }) => {
 				await prepare(page, context, baseURL, width, scheme);
+				// The events of the next 30 days are rows of the Plan page.
+				await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chores`);
+				await dismissOnboarding(page);
+				await expect(page.getByRole('button', { name: 'Flat meeting' }).first()).toContainText(
+					'weekly',
+				);
+				await expect(page.getByRole('button', { name: 'Lena’s birthday' }).first()).toContainText(
+					'all day',
+				);
+				await expectNoGermanChrome(page);
+				await expectNoSidewaysScroll(page, width);
+
 				await navigateToFeature(page, CALENDAR);
 				await dismissOnboarding(page);
 
@@ -126,33 +146,18 @@ test.describe('English calendar', () => {
 					'Calendar',
 				);
 				await expect(page.getByText('2 flat events')).toBeAttached();
-				await expect(page.getByRole('heading', { name: 'Next event', level: 2 })).toBeAttached();
-				await expect(page.getByRole('heading', { name: 'Next 30 days', level: 2 })).toBeVisible();
-				await expect(page.getByRole('button', { name: 'Flat meeting' }).first()).toContainText(
-					'weekly',
-				);
-				await expect(page.getByRole('button', { name: 'Lena’s birthday' }).first()).toContainText(
-					'all day',
-				);
-				await expect(
-					page.getByRole('link', {
-						name: 'Clean the bathroom',
-					}),
-				).toContainText('Cleaning rota');
 				await expect(page.getByRole('button', { name: 'Add event' })).toBeVisible();
 				await expect(page.getByText('Subscribe to calendar')).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 
-				await page.getByRole('button', { name: 'Month', exact: true }).click();
 				const grid = page.getByRole('grid');
 				await expect(grid.getByRole('columnheader').first()).toHaveText('Mon');
 				await expect(grid.getByRole('columnheader').nth(6)).toHaveText('Sun');
 				await expect(page.getByRole('button', { name: 'Previous month' })).toBeVisible();
 				await expect(page.getByRole('button', { name: 'Next month' })).toBeVisible();
-				await showMonthOf(page, new Date(noonIn(2)).toISOString(), 'Next month');
+				await pickCalendarDay(page, CLEANING_ROTA_DUE_AT.toISOString(), 'en-GB');
 				await expect(page.locator('[data-day-cell][aria-label$=", cleaning rota"]')).toHaveCount(1);
-				await page.locator('[data-day-cell][aria-label$=", cleaning rota"]').click();
 				const dayList = page.getByRole('region', {
 					name: 'Events on the selected day',
 				});
@@ -163,7 +168,7 @@ test.describe('English calendar', () => {
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 
-				await page.getByRole('button', { name: 'Agenda', exact: true }).click();
+				await pickCalendarDay(page, new Date(noonIn(1)).toISOString(), 'en-GB');
 				await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 				const sheet = page.getByRole('dialog');
 				await expect(sheet.getByRole('heading', { name: 'Event', exact: true })).toBeVisible();
@@ -291,6 +296,7 @@ test.describe('English calendar', () => {
 		await page.setViewportSize({ width: 390, height: 640 });
 		await navigateToFeature(page, CALENDAR);
 		await dismissOnboarding(page);
+		await pickCalendarDay(page, new Date(noonIn(1)).toISOString(), 'en-GB');
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 		const edit = page.getByRole('dialog');
 		await edit.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -320,15 +326,12 @@ test.describe('English calendar', () => {
 		await expectNoGermanChrome(page);
 	});
 
-	test('a failed load and the empty agenda are English', async ({ page, context, baseURL }) => {
+	test('a failed load and an empty day are English', async ({ page, context, baseURL }) => {
 		await prepare(page, context, baseURL, 390, 'light', []);
 		await page.route(`**${BASE}/chores*`, (route) => route.fulfill({ json: { chores: [] } }));
 		await navigateToFeature(page, CALENDAR);
 		await dismissOnboarding(page);
-		await expect(page.getByText('Nothing planned', { exact: true })).toBeVisible();
-		await expect(
-			page.getByText('Add what is coming up: visitors, meter readings or birthdays.'),
-		).toBeVisible();
+		await expect(page.getByText('Nothing planned.', { exact: true })).toBeVisible();
 		await expectNoGermanChrome(page);
 
 		await page.route(`**${BASE}/events*`, (route) =>
@@ -396,6 +399,7 @@ test.describe('English calendar', () => {
 		await navigateToFeature(page, CALENDAR);
 		await dismissOnboarding(page);
 
+		await pickCalendarDay(page, new Date(noonIn(1)).toISOString(), 'en-GB');
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 		await page.getByRole('dialog').getByRole('button', { name: 'More actions' }).click();
 		await page.getByRole('menuitem', { name: 'Delete this date only' }).click();

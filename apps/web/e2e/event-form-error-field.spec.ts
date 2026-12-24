@@ -7,6 +7,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -110,6 +111,7 @@ test.describe('event form error field', () => {
 		baseURL,
 	}) => {
 		await openCalendar(page, context, baseURL, { width: 390, height: 480 });
+		await pickCalendarDay(page, meeting().startsAt, 'en-GB');
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 		const drawer = page.getByRole('dialog');
 		await drawer.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -149,6 +151,7 @@ test.describe('event form error field', () => {
 				? route.fulfill({ status: 500, json: { error: 'server_error' } })
 				: route.fallback(),
 		);
+		await pickCalendarDay(page, meeting().startsAt, 'en-GB');
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 		const drawer = page.getByRole('dialog');
 		await drawer.getByRole('button', { name: 'Edit', exact: true }).click();

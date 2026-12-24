@@ -3,11 +3,11 @@ import type de from '../de/settings';
 
 export default {
 	title: 'Ajustes',
-	tabs: {
-		profile: 'Perfil',
-		notifications: 'Notificaciones',
-		access: 'Acceso',
-		data: 'Datos',
+	more: {
+		label: 'Más ajustes',
+		notifications: 'Push, correos y horas de silencio',
+		access: 'Invitaciones, inicio de sesión y cuenta',
+		data: 'Exportar, importar y avisos legales',
 	},
 	error: {
 		title: 'Los ajustes no cargan ahora mismo',

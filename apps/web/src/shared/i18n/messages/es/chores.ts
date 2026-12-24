@@ -12,12 +12,11 @@ export default {
 	groups: {
 		today: 'Hoy',
 		overdue: 'Aún pendientes',
-		week: 'Próximos 7 días',
-		later: 'Más adelante',
+		next: 'Próximamente',
 	},
 	week: {
 		label: 'Calendario',
-		day: '{day}, {open, plural, =0 {nada pendiente} one {# pendiente} other {# pendientes}}{done, plural, =0 {} one {, # hecha} other {, # hechas}}{expected, plural, =0 {} one {, # prevista} other {, # previstas}}',
+		day: '{day}, {open, plural, =0 {nada pendiente} one {# pendiente} other {# pendientes}}{done, plural, =0 {} one {, # hecha} other {, # hechas}}{expected, plural, =0 {} one {, # prevista} other {, # previstas}}{event, select, yes {, evento} other {}}',
 		today: 'Hoy, {day}',
 		next: 'Próxima semana',
 		previous: 'Esta semana',

@@ -105,7 +105,7 @@ test.describe('start page since last visit', () => {
 		await open(page, MARKER_NOW);
 		await expect(feed(page).getByText('Altes Zeug')).toBeVisible();
 		await expect(line(page)).toHaveCount(0);
-		await expect(feed(page).getByRole('link', { name: 'Alle ansehen' })).toHaveAttribute(
+		await expect(feed(page).getByRole('link', { name: 'Ältere Einträge ansehen' })).toHaveAttribute(
 			'href',
 			`/wg/${FIXTURE_WG.shareCode}/activity`,
 		);
@@ -137,7 +137,7 @@ test.describe('start page since last visit', () => {
 		await open(page, minutesAgo(60));
 		await expect(line(page)).toBeVisible();
 		await page.clock.runFor(6_000);
-		await feed(page).getByRole('link', { name: 'Alle ansehen' }).click();
+		await feed(page).getByRole('link', { name: 'Ältere Einträge ansehen' }).click();
 		await page.waitForURL(/\/activity$/);
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(MARKER_NOW);
 		await page.goBack();

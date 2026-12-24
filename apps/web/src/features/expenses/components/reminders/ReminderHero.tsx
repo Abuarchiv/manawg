@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { ReminderReason } from '@/features/expenses/reminder-debts';
@@ -53,23 +53,30 @@ export function ReminderHero({
 			aria-labelledby={REMINDER_HERO_ID}
 			className="flex min-w-0 flex-col duration-300 animate-in fade-in-0 slide-in-from-bottom-4"
 		>
-			<div className={cn(LEAD_CARD, 'justify-center gap-3')}>
-				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
-					<h2
-						id={REMINDER_HERO_ID}
-						tabIndex={-1}
-						className="flex max-w-full items-center gap-3 text-body leading-snug font-semibold outline-none [overflow-wrap:anywhere]"
-					>
-						<DebtFaces face={face} badge={badge} size={32} reminded={reminded} />
-						<span className="min-w-0 flex-1">{line}</span>
-					</h2>
-					<p className="text-meta text-pretty text-muted-foreground [overflow-wrap:anywhere]">
-						{kind === 'netted' ? t('netted') : t(kind, { names })}
-					</p>
+			<PersonPanel name={face} done={reminded}>
+				<div className={cn(LEAD_CARD, 'justify-center gap-3')}>
+					<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
+						<h2
+							id={REMINDER_HERO_ID}
+							tabIndex={-1}
+							className="flex max-w-full items-center gap-3 text-body leading-snug font-semibold outline-none [overflow-wrap:anywhere]"
+						>
+							<DebtFaces face={face} badge={badge} size={32} reminded={reminded} />
+							<span className="min-w-0 flex-1">{line}</span>
+						</h2>
+						<p className="text-meta text-pretty text-muted-foreground [overflow-wrap:anywhere]">
+							{kind === 'netted' ? t('netted') : t(kind, { names })}
+						</p>
+					</div>
+					<RollingAmount
+						cents={amountCents}
+						currency={currency}
+						rem={1.75}
+						className={LEAD_WORDS}
+					/>
+					<LeadPhoto thing={thing ?? 'receipt'} />
 				</div>
-				<RollingAmount cents={amountCents} currency={currency} rem={1.75} className={LEAD_WORDS} />
-				<LeadPhoto thing={thing ?? 'receipt'} />
-			</div>
+			</PersonPanel>
 			{caption && <p className="pt-4 pb-2 text-meta font-semibold">{caption}</p>}
 			{text && (
 				<p

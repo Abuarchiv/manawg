@@ -8,6 +8,7 @@ import {
 	mockUnreadCount,
 	navigateToFeature,
 	nextHistoryPop,
+	openFromCreateMenu,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -18,7 +19,8 @@ test.describe('drawer mobile zoom', () => {
 	const { id: wgId, memberId, memberName, shareCode } = FIXTURE_WG;
 
 	const drawers = [
-		{ feature: 'chores', openButton: 'Putzaufgabe hinzufügen' },
+		// The Plan page asks what to create first.
+		{ feature: 'chores', openButton: 'Neu', choice: 'Aufgabe' },
 		{ feature: 'supplies', openButton: 'Vorrat hinzufügen' },
 		{ feature: 'calendar', openButton: 'Termin hinzufügen' },
 	] as const;
@@ -63,7 +65,12 @@ test.describe('drawer mobile zoom', () => {
 			await page.setViewportSize({ width: 320, height: 640 });
 			await navigateToFeature(page, `/wg/${shareCode}/${drawerCase.feature}`);
 			await dismissOnboarding(page);
-			await page.getByRole('button', { name: drawerCase.openButton, exact: true }).first().click();
+			if ('choice' in drawerCase) await openFromCreateMenu(page, drawerCase.choice);
+			else
+				await page
+					.getByRole('button', { name: drawerCase.openButton, exact: true })
+					.first()
+					.click();
 
 			const drawer = page.getByRole('dialog');
 			await expect(drawer).toBeVisible();
@@ -375,8 +382,8 @@ test.describe('overlay back dismiss', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 
-		const trigger = page.getByRole('button', { name: 'Putzaufgabe hinzufügen', exact: true });
-		await trigger.click();
+		const trigger = page.getByRole('button', { name: 'Neu', exact: true });
+		await openFromCreateMenu(page, 'Aufgabe');
 		const drawer = page.getByRole('dialog');
 		await expect(drawer).toBeVisible();
 

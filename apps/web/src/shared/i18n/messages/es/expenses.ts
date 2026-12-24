@@ -2,6 +2,11 @@ import type { Catalog } from '../catalog';
 import type de from '../de/expenses';
 
 export default {
+	fixedCosts: {
+		title: 'Gastos fijos',
+		monthly: '{amount} al mes',
+		empty: 'Reparte alquiler, luz e internet automáticamente',
+	},
 	page: {
 		title: 'Gastos',
 		entryCount:

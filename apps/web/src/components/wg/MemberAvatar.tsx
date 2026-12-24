@@ -66,6 +66,7 @@ export function MemberAvatar({ name, size = DEFAULT_SIZE, className = '' }: Memb
 	return (
 		<span
 			aria-hidden
+			data-face
 			className={`inline-flex shrink-0 items-center justify-center rounded-full font-cut ${className}`}
 			style={{
 				...memberTint(name),

@@ -38,7 +38,6 @@ test.describe('month navigation announcement', () => {
 		);
 		await navigateToFeature(page, `${PAGE}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Monat', exact: true }).click();
 		await expect(page.getByRole('grid')).toBeVisible();
 
 		const now = new Date();

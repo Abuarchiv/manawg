@@ -2,8 +2,7 @@
 // Why: The first screen aggregates every feature; cards must stay correct with large data.
 
 import { expect, type Page, test } from '@playwright/test';
-import { getBerlinWeekWindow } from '../src/composition/dashboard-insights';
-import { instantAtBerlinWallTime } from '../src/core/utils/berlin-day';
+import { berlinDayKey, instantAtBerlinWallTime } from '../src/core/utils/berlin-day';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -22,12 +21,6 @@ test.describe('daily overview home', () => {
 		return new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, (day ?? 1) + offset))
 			.toISOString()
 			.slice(0, 10);
-	}
-
-	function nextAgendaDay(todayKey: string): string {
-		const weekday = new Date(`${todayKey}T00:00:00.000Z`).getUTCDay();
-		const daysUntilSunday = (7 - weekday) % 7;
-		return dayKeyOffset(todayKey, Math.min(1, daysUntilSunday));
 	}
 
 	function atBerlin(dayKey: string, minutes: number): string {
@@ -117,19 +110,19 @@ test.describe('daily overview home', () => {
 		await mockUnreadCount(page, BASE);
 	}
 
-	test('shows personal actions and a separate Berlin week agenda', async ({ page }, testInfo) => {
+	test('shows personal actions and the events up to tomorrow', async ({ page }) => {
 		const fixtureNow = Date.parse('2026-09-27T10:00:00.000Z');
 		await page.clock.install({ time: new Date(fixtureNow) });
 		await setupMember(page);
-		const window = getBerlinWeekWindow(fixtureNow);
-		const agendaDay = nextAgendaDay(window.todayKey);
+		const today = berlinDayKey(new Date(fixtureNow));
+		const agendaDay = dayKeyOffset(today, 1);
 		const previousWeek = dayKeyOffset(agendaDay, -7);
-		const yesterday = dayKeyOffset(window.todayKey, -1);
+		const yesterday = dayKeyOffset(today, -1);
 		const chores = [
 			{
 				id: 'mine',
 				title: 'Bad putzen',
-				nextDueAt: atBerlin(window.todayKey, 23 * 60),
+				nextDueAt: atBerlin(today, 23 * 60),
 				overdue: false,
 				assignedMemberId: FIXTURE_WG.memberId,
 				assignedMemberName: FIXTURE_WG.memberName,
@@ -192,7 +185,6 @@ test.describe('daily overview home', () => {
 		await expect(personal.getByText('Bad putzen', { exact: true })).toBeVisible();
 		await expect(personal.getByText('Flur reinigen', { exact: true })).toHaveCount(0);
 		await expect(personal.getByRole('link', { name: /Internet.*Fixkosten.*29,90/ })).toBeVisible();
-		await expect(personal.getByRole('link', { name: /Paket abholen/ })).toBeVisible();
 		// Each currency keeps its own row, and the words say which way the money goes.
 		await expect(
 			personal.getByRole('link', { name: /Du schuldest\s*Anna\s*12,50\s*€/ }),
@@ -200,146 +192,41 @@ test.describe('daily overview home', () => {
 		await expect(
 			personal.getByRole('link', { name: /Du bekommst\s*von Anna\s*3,00\s*CHF/ }),
 		).toBeVisible();
-		const missing = page.getByRole('region', { name: 'Fehlt zu Hause' });
-		await expect(missing.getByRole('link', { name: /Milch/ })).toBeVisible();
 
-		const agenda = page.getByRole('region', { name: 'Diese Woche' });
-		// Overdue entries lead the row and say since when they are open.
-		await expect(agenda.getByRole('listitem').first()).toContainText(
-			/Flur reinigen.*Seit Samstag offen/,
-		);
-		await expect(agenda.getByText('Küche putzen', { exact: true })).toBeVisible();
-		await expect(agenda.getByText('WG-Frühstück', { exact: true })).toBeVisible();
-		await expect(agenda.getByText('WG-Abendessen', { exact: true })).toBeVisible();
-		await expect(agenda.getByText('Bad putzen', { exact: true })).toHaveCount(0);
+		// Beyond three rows the rest is folded; debts always stay in view.
+		await personal.getByRole('button', { name: 'Weitere anzeigen (1)' }).click();
+		await expect(personal.getByRole('link', { name: /WG-Frühstück\s*Morgen/ })).toBeVisible();
+		await expect(
+			personal.getByRole('link', { name: /WG-Abendessen\s*Morgen, 18:00/ }),
+		).toBeVisible();
 
-		const weekHeader = agenda.locator(':scope > div').first();
-		const weekHeading = agenda.getByRole('heading', { name: 'Diese Woche' });
-		const calendarLink = agenda.getByRole('link', { name: 'Kalender' });
-		for (const theme of ['light', 'dark'] as const) {
-			for (const width of [320, 360, 390]) {
+		for (const fontSize of ['', '32px']) {
+			await page.locator('html').evaluate((node, size) => {
+				node.style.fontSize = size;
+			}, fontSize);
+			for (const width of [320, 390]) {
 				await page.setViewportSize({ width, height: 844 });
-				await page.emulateMedia({ colorScheme: theme });
-				await expect
-					.poll(() => page.locator('html').evaluate((node) => node.classList.contains('dark')))
-					.toBe(theme === 'dark');
-				await page.evaluate(() => globalThis.scrollTo(0, 0));
-				// The dev server's overlay script can be wider than a phone; it is not part of the page.
-				await page.evaluate(() => document.querySelector('[data-nextjs-dev-overlay]')?.remove());
 				const layout = await page.evaluate(() => ({
 					viewport: document.documentElement.clientWidth,
 					page: document.documentElement.scrollWidth,
 				}));
 				expect(layout.page).toBeLessThanOrEqual(layout.viewport);
-				await expect(calendarLink).toBeVisible();
-				const [rootFontSize, hitTarget] = await Promise.all([
-					page
-						.locator('html')
-						.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize)),
-					calendarLink.evaluate((node) => {
-						const target = getComputedStyle(node, '::after');
-						return {
-							height: Number.parseFloat(target.height),
-							minWidth: Number.parseFloat(target.minWidth),
-						};
-					}),
-				]);
-				expect(rootFontSize).toBeLessThan(32);
-				expect(hitTarget.height).toBeGreaterThanOrEqual(44);
-				expect(hitTarget.minWidth).toBeGreaterThanOrEqual(44);
-				await calendarLink.focus();
-				await expect(calendarLink).toBeFocused();
-				await weekHeader.screenshot({
-					path: testInfo.outputPath(`week-header-${width}-${theme}.png`),
-					animations: 'disabled',
-				});
-				await page.screenshot({
-					path: testInfo.outputPath(`home-${width}-${theme}.png`),
-					animations: 'disabled',
-				});
-
-				const lastRow = missing.getByRole('link', { name: 'Milch' });
-				// Scroll all the way down like a user: the page reserves room at the bottom for the navigation.
-				// `instant`: html has scroll-behavior:smooth, so a plain scrollTo would still be animating.
-				await page.evaluate(() =>
-					globalThis.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
-				);
-				const [rowBounds, navBounds] = await Promise.all([
-					lastRow.evaluate((node) => node.getBoundingClientRect().toJSON()),
-					page
-						.locator('nav[data-app-chrome]')
-						.evaluate((node) => node.getBoundingClientRect().toJSON()),
-				]);
-				expect(rowBounds.bottom).toBeLessThanOrEqual(navBounds.top);
-				await page.screenshot({
-					path: testInfo.outputPath(`home-agenda-${width}-${theme}.png`),
-					animations: 'disabled',
-				});
-			}
-		}
-
-		for (const theme of ['light', 'dark'] as const) {
-			for (const width of [320, 360, 390]) {
-				await page.setViewportSize({ width, height: 844 });
-				await page.emulateMedia({ colorScheme: theme });
-				await expect
-					.poll(() => page.locator('html').evaluate((node) => node.classList.contains('dark')))
-					.toBe(theme === 'dark');
-				await page.locator('html').evaluate((node) => {
-					node.style.fontSize = '32px';
-				});
-				await page.evaluate(() => globalThis.scrollTo(0, 0));
-
-				await expect(calendarLink).toBeVisible();
-				const [rootFontSize, headingFontSize, hitTarget] = await Promise.all([
-					page
-						.locator('html')
-						.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize)),
-					weekHeading.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize)),
-					calendarLink.evaluate((node) => {
-						const target = getComputedStyle(node, '::after');
-						return {
-							height: Number.parseFloat(target.height),
-							minWidth: Number.parseFloat(target.minWidth),
-						};
-					}),
-				]);
-				expect(rootFontSize).toBe(32);
-				expect(headingFontSize).toBeGreaterThanOrEqual(26);
-				expect(hitTarget.height).toBeGreaterThanOrEqual(44);
-				expect(hitTarget.minWidth).toBeGreaterThanOrEqual(44);
-				await calendarLink.focus();
-				await expect(calendarLink).toBeFocused();
-
-				const layout = await page.evaluate(() => ({
-					viewport: document.documentElement.clientWidth,
-					page: document.documentElement.scrollWidth,
-				}));
-				expect(layout.page).toBeLessThanOrEqual(layout.viewport);
-				await weekHeader.screenshot({
-					path: testInfo.outputPath(`week-header-32px-${width}-${theme}.png`),
-					animations: 'disabled',
-				});
-				await page.screenshot({
-					path: testInfo.outputPath(`home-32px-${width}-${theme}.png`),
-					animations: 'disabled',
-				});
 			}
 		}
 	});
 
 	test('keeps chores visible when the independent event read fails', async ({ page }) => {
 		await setupMember(page);
-		const window = getBerlinWeekWindow(Date.now());
-		const agendaDay = nextAgendaDay(window.todayKey);
+		const today = berlinDayKey(new Date(Date.now()));
+		const agendaDay = dayKeyOffset(today, 1);
 		await mockChoresDashboard(page, [
 			{
 				id: 'other',
 				title: 'Küche putzen',
 				nextDueAt: atBerlin(agendaDay, 11 * 60),
 				overdue: false,
-				assignedMemberId: 'anna',
-				assignedMemberName: 'Anna',
+				assignedMemberId: FIXTURE_WG.memberId,
+				assignedMemberName: FIXTURE_WG.memberName,
 				assignedColor: null,
 			},
 		]);
@@ -350,19 +237,18 @@ test.describe('daily overview home', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}`);
 		await dismissOnboarding(page);
 
-		const agenda = page.getByRole('region', { name: 'Diese Woche' });
-		await expect(agenda.getByText('Küche putzen', { exact: true })).toBeVisible();
-		await expect(agenda.getByText('Termine konnten nicht geladen werden.')).toBeVisible();
-		await expect(agenda.getByText(/keine Termine oder Putzaufgaben/i)).toHaveCount(0);
+		const personal = page.getByRole('region', { name: 'Für dich' });
+		await expect(personal.getByText('Küche putzen', { exact: true })).toBeVisible();
+		await expect(page.getByText('Termine konnten nicht geladen werden.')).toBeVisible();
 	});
 
 	test('keeps one completion key across 5xx, 429, and offline retries', async ({ page }) => {
 		await setupMember(page);
-		const window = getBerlinWeekWindow(Date.now());
+		const today = berlinDayKey(new Date(Date.now()));
 		const chore = {
 			id: 'mine',
 			title: 'Bad putzen',
-			nextDueAt: atBerlin(window.todayKey, 23 * 60),
+			nextDueAt: atBerlin(today, 23 * 60),
 			overdue: false,
 			assignedMemberId: FIXTURE_WG.memberId,
 			assignedMemberName: FIXTURE_WG.memberName,

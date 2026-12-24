@@ -8,13 +8,9 @@ export default {
 	page: {
 		title: 'Calendario',
 		count: '{count, plural, one {# evento del piso} other {# eventos del piso}}',
+		month: 'Mes',
 		reload: 'Recargar calendario',
 		today: 'Hoy',
-		inMonth: 'En {month}',
-		agenda: 'Agenda',
-		month: 'Mes',
-		nextEvent: 'Próximo evento',
-		next30Days: 'Próximos 30 días',
 		loading: 'Cargando eventos',
 		add: 'Añadir evento',
 		timeZoneNotice:
@@ -33,23 +29,10 @@ export default {
 		deleting: 'Eliminando…',
 	},
 	agenda: {
-		emptyTitle: 'Nada previsto',
-		emptyBody: 'Añade lo que viene: visitas, lecturas de contador o cumpleaños.',
 		you: 'Tú',
 		choreBadge: 'Plan de limpieza',
 		done: 'Hecho',
 		recurring: 'recurrente',
-		routines: 'Eventos habituales',
-		sameTime: 'A la misma hora',
-		onWeekday: {
-			mon: 'los lunes',
-			tue: 'los martes',
-			wed: 'los miércoles',
-			thu: 'los jueves',
-			fri: 'los viernes',
-			sat: 'los sábados',
-			sun: 'los domingos',
-		},
 	},
 	month: {
 		previous: 'Mes anterior, {month}',

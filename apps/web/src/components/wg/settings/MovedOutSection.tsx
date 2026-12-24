@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { Group, Row } from '@/components/wg/settings/rows';
+import { Group, Row, SETTINGS_TITLE_ID } from '@/components/wg/settings/rows';
 import { type Member, useWg } from '@/components/wg/WgContextProvider';
 import { isRateLimited } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
@@ -45,8 +45,8 @@ export function MovedOutSection() {
 		);
 		if (res.ok) {
 			toast.success(t('reactivated', { name: member.name }));
-			// The row goes away with its button; the keyboard stays in this tab.
-			document.querySelector<HTMLElement>('[role="tabpanel"]')?.focus({ preventScroll: true });
+			// The row goes away with its button; the keyboard stays on this page.
+			document.getElementById(SETTINGS_TITLE_ID)?.focus({ preventScroll: true });
 			void refreshMembers();
 		} else {
 			toast.error(

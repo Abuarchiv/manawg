@@ -6,12 +6,14 @@ import {
 	dismissOnboarding,
 	FIXTURE_WG,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
 
 /** Opens the form of a series from its next event; it starts with only that date. */
-async function editSeries(page: Page, title: string): Promise<void> {
+async function editSeries(page: Page, title: string, startsAt: string): Promise<void> {
+	await pickCalendarDay(page, startsAt);
 	await page.getByRole('button', { name: title }).first().click();
 	await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
 	await page.getByRole('button', { name: 'Ganze Serie', exact: true }).click();
@@ -62,7 +64,6 @@ test.describe('calendar month grid and recurrence', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Monat', exact: true }).click();
 		const occupiedDays = page.locator('[data-day-cell][aria-label$=", 1 Termin"]');
 		await expect(occupiedDays).toHaveCount(3);
 		await page.getByRole('button', { name: selectedDayLabel }).click();
@@ -88,7 +89,6 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Monat', exact: true }).click();
 
 		const grid = page.getByRole('grid');
 		const rows = grid.getByRole('row');
@@ -125,10 +125,11 @@ test.describe('calendar month grid and recurrence', () => {
 					),
 				)
 				.toBeGreaterThanOrEqual(44);
-			// The month, its neighbours and the way to the agenda share a row and wrap when it gets narrow.
+			// The month menu and its two neighbours share a row and wrap when it gets narrow.
 			const controls = await page
 				.locator('main')
-				.getByRole('button', { name: /^(Nächster Monat, .+|Vorheriger Monat, .+|Agenda)$/ })
+				.getByRole('button', { name: /^(Nächster|Vorheriger) Monat, .+$/ })
+				.or(page.locator('#calendar-month-heading button'))
 				.evaluateAll((buttons) =>
 					buttons.map((button) => ({
 						// Both widths are rounded, so a fraction of a pixel can count as one.
@@ -221,7 +222,7 @@ test.describe('calendar month grid and recurrence', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await editSeries(page, 'WG-Meeting');
+		await editSeries(page, 'WG-Meeting', startsAt);
 
 		const recurrence = page.locator('#event-edit-recurrence');
 		await expect(recurrence).toHaveValue('WEEKLY');
@@ -271,6 +272,7 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
+		await pickCalendarDay(page, event.startsAt);
 		const eventButtons = page.getByRole('button', {
 			name: event.title,
 			includeHidden: true,
@@ -334,7 +336,7 @@ test.describe('calendar month grid and recurrence', () => {
 		).toBeVisible();
 	});
 
-	test('push link to an event beyond the agenda window opens that event', async ({ page }) => {
+	test('push link to an event beyond the next 30 days opens that event', async ({ page }) => {
 		skipUnlessFixtures();
 		const startsAt = new Date(Date.now() + 120 * 86_400_000).toISOString();
 		const event = {
@@ -412,7 +414,7 @@ test.describe('calendar month grid and recurrence', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await editSeries(page, 'WG-Meeting');
+		await editSeries(page, 'WG-Meeting', startsAt);
 
 		const recurrence = page.locator('#event-edit-recurrence');
 		await expect(recurrence).toHaveValue('__keep__');
@@ -424,7 +426,7 @@ test.describe('calendar month grid and recurrence', () => {
 		await page.addInitScript(() => localStorage.setItem('manawg-theme', 'dark'));
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await dismissOnboarding(page);
-		await editSeries(page, 'WG-Meeting');
+		await editSeries(page, 'WG-Meeting', startsAt);
 		await expect(page.locator('html')).toHaveClass(/dark/);
 		await expect(recurrence).toHaveValue('__keep__');
 		await recurrence.scrollIntoViewIfNeeded();
@@ -434,7 +436,7 @@ test.describe('calendar month grid and recurrence', () => {
 		await expect.poll(() => patches).toHaveLength(1);
 		expect(patches[0]?.recurrence).toBe(complexRule);
 
-		await editSeries(page, 'WG-Meeting umbenannt');
+		await editSeries(page, 'WG-Meeting umbenannt', startsAt);
 		await recurrence.selectOption('WEEKLY');
 		await page.getByRole('button', { name: 'Speichern', exact: true }).click();
 		await expect.poll(() => patches).toHaveLength(2);
@@ -463,6 +465,7 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
+		await pickCalendarDay(page, event.startsAt);
 		await page.getByRole('button', { name: event.title }).first().click();
 		await expect(page.getByRole('heading', { name: 'Termin', exact: true })).toBeVisible();
 		await expect(

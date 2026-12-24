@@ -21,7 +21,7 @@ export type PublicModuleSlug =
 export const MODULES: Record<PublicModuleSlug, { photo: Thing }> = {
 	expenses: { photo: 'pizza' },
 	shopping: { photo: 'netbag' },
-	pinboard: { photo: 'wateringcan' },
+	pinboard: { photo: 'plant' },
 	chores: { photo: 'spray' },
 	recurring: { photo: 'bulb' },
 	reminders: { photo: 'piggy' },
@@ -29,6 +29,14 @@ export const MODULES: Record<PublicModuleSlug, { photo: Thing }> = {
 	calendar: { photo: 'gift' },
 	activity: { photo: 'laundry' },
 	chat: { photo: 'sofa' },
+};
+
+/** Pages of an area that have no tab, offered below its example. */
+export const RELATED_MODULES: Partial<Record<PublicModuleSlug, readonly PublicModuleSlug[]>> = {
+	chores: ['calendar'],
+	shopping: ['supplies'],
+	expenses: ['recurring', 'reminders'],
+	pinboard: ['activity'],
 };
 
 export function isPublicModuleSlug(slug: string): slug is PublicModuleSlug {

@@ -65,7 +65,7 @@ export function EventDetails({
 	return (
 		<div className="flex min-h-0 flex-col">
 			<div className={SHEET_SCROLL}>
-				<EventStage title={shown.title} date={start} from={picture}>
+				<EventStage title={shown.title} person={creator?.name ?? null} date={start} from={picture}>
 					<h3
 						className={cn(LEAD_WORDS, 'leading-[1.15] font-cut [overflow-wrap:anywhere]')}
 						style={titleSize(shown.title, 0.56)}

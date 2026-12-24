@@ -23,10 +23,9 @@ export default {
 		until: 'bis {date}',
 	},
 	agenda: {
-		you: 'Du',
 		allDay: 'ganztägig',
 		ongoing: 'läuft',
-		endedAt: 'Endete heute um {time}',
+		on: '{day, select, today {Heute} other {Morgen}}, {time}',
 		withLocation: '{when}, {location}',
 	},
 	loadError: { lead: 'Die Startseite konnte nicht geladen werden' },
@@ -81,11 +80,6 @@ export default {
 		addChore: 'Aufgabe anlegen',
 		loading: 'Für dich wird geladen',
 	},
-	shopping: {
-		heading: 'Fehlt zu Hause',
-		names:
-			'{more, plural, =-2 {{names}} =-1 {{names}} =0 {{names}} one {{names} und # weiteres} other {{names} und # weitere}}',
-	},
 	firstSteps: {
 		heading: 'So fangt ihr an',
 		chore: { title: 'Putzplan anlegen', detail: 'Wer putzt was und wie oft' },
@@ -124,27 +118,7 @@ export default {
 		sharing: 'Einladung wird geteilt…',
 		invite: 'Mitbewohner einladen',
 	},
-	week: {
-		today: 'Heute',
-		tomorrow: 'Morgen',
-		heading: 'Diese Woche',
-		calendar: 'Kalender',
-		loading: 'Termine und Putzplan-Aufgaben werden geladen',
-		eventsStale:
-			'Termine konnten nicht aktualisiert werden. Angezeigte Einträge können veraltet sein.',
-		eventsFailedChoresShown:
-			'Termine konnten nicht geladen werden. Putzplan-Aufgaben bleiben sichtbar.',
-		eventsFailed: 'Termine konnten nicht geladen werden.',
-		retryEvents: 'Termine erneut laden',
-		choresFailed: 'Putzplan-Aufgaben konnten nicht geladen werden.',
-		since: 'Seit {day} offen',
-		nothingPlanned: 'Bis Sonntag nichts geplant.',
-		timeZoneNotice:
-			'Dieses Gerät nutzt die Zeitzone {zone}. Uhrzeiten und Tage in dieser Liste folgen der Berliner Zeit.',
-	},
 	feed: {
-		heading: 'Neu in deiner WG',
-		all: 'Alle ansehen',
 		older: 'Ältere Einträge ansehen',
 		caughtUp: 'Den Rest kennst du schon',
 		did: {

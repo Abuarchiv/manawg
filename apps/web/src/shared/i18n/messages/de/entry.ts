@@ -41,7 +41,7 @@ export default {
 	},
 	public: {
 		nav: 'Öffentliche Hauptnavigation',
-		discover: '{section} – entdecken',
+		more: 'Mehr dazu',
 		signIn: 'Anmelden',
 		checking: 'Deine WGs werden geprüft',
 		loadFailed: 'Deine WGs konnten gerade nicht geladen werden.',

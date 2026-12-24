@@ -1,55 +1,33 @@
-/** Labels are `shell.nav.*` catalog keys; `NavItem` and `SubNav` render them. */
+/** Labels are `shell.nav.*` catalog keys; `NavItem` renders them. */
 export const HOME_NAV_LABEL = 'shell.nav.home';
 
+/** The tabs next to the start page. `related` pages belong to a tab without having one. */
 export const WG_SECTIONS = [
-	{
-		label: 'shell.nav.cleaning',
-		iconKey: 'chores',
-		pages: [{ slug: 'chores', label: 'shell.nav.cleaning' }],
-		related: [],
-	},
-	{
-		label: 'shell.nav.shopping',
-		iconKey: 'shopping',
-		pages: [
-			{ slug: 'shopping', label: 'shell.nav.shoppingList' },
-			{ slug: 'supplies', label: 'shell.nav.supplies' },
-		],
-		related: [],
-	},
+	{ label: 'shell.nav.plan', iconKey: 'plan', slug: 'chores', related: ['calendar'] },
+	{ label: 'shell.nav.shopping', iconKey: 'shopping', slug: 'shopping', related: ['supplies'] },
 	{
 		label: 'shell.nav.finance',
 		iconKey: 'finances',
-		pages: [
-			{ slug: 'expenses', label: 'shell.nav.expenses' },
-			{ slug: 'recurring', label: 'shell.nav.fixedCosts' },
-		],
-		// Finance actions with their own page: no segment, but the tab stays active.
-		related: ['reminders', 'import', 'statement'],
+		slug: 'expenses',
+		related: ['recurring', 'reminders', 'import', 'statement'],
 	},
-	{
-		label: 'shell.nav.community',
-		iconKey: 'community',
-		pages: [
-			{ slug: 'pinboard', label: 'shell.nav.noticeboard' },
-			{ slug: 'chat', label: 'shell.nav.chat' },
-			{ slug: 'calendar', label: 'shell.nav.calendar' },
-		],
-		related: [],
-	},
+	{ label: 'shell.nav.chat', iconKey: 'chat', slug: 'chat', related: [] },
 ] as const;
+
+/** Pages that belong to the start page and keep its tab active. */
+export const HOME_RELATED = ['activity', 'pinboard'] as const;
+
+const toExpenses = { back: '/expenses', backLabel: 'shell.nav.finance' };
+const toStart = { back: '', backLabel: 'shell.nav.home' };
 
 /** Pages outside the tab bar: the header shows their title and the way back. */
 export const DETAIL_PAGES: Record<string, { title: string; back: string; backLabel: string }> = {
-	settings: { title: 'shell.nav.settings', back: '', backLabel: 'shell.nav.home' },
-	activity: { title: 'shell.nav.activity', back: '', backLabel: 'shell.nav.home' },
-	reminders: { title: 'shell.nav.reminders', back: '/expenses', backLabel: 'shell.nav.expenses' },
-	statement: { title: 'shell.nav.statement', back: '/expenses', backLabel: 'shell.nav.expenses' },
+	settings: { title: 'shell.nav.settings', ...toStart },
+	activity: { title: 'shell.nav.activity', ...toStart },
+	pinboard: { title: 'shell.nav.noticeboard', ...toStart },
+	calendar: { title: 'shell.nav.calendar', back: '/chores', backLabel: 'shell.nav.plan' },
+	supplies: { title: 'shell.nav.supplies', back: '/shopping', backLabel: 'shell.nav.shopping' },
+	recurring: { title: 'shell.nav.fixedCosts', ...toExpenses },
+	reminders: { title: 'shell.nav.reminders', ...toExpenses },
+	statement: { title: 'shell.nav.statement', ...toExpenses },
 };
-
-export function getWgSection(pathname: string) {
-	const match = pathname.match(/^(\/wg\/[^/]+)\/([^/]+)/);
-	if (!match) return null;
-	const section = WG_SECTIONS.find((item) => item.pages.some((page) => page.slug === match[2]));
-	return section ? { ...section, baseHref: match[1] } : null;
-}

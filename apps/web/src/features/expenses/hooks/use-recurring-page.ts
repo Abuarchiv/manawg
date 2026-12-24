@@ -12,12 +12,12 @@ import { apiFetch } from '@/core/infra/api-client';
 import { hideStaleNetworkError } from '@/core/sync/collection-overlay';
 import { useSyncedCollection } from '@/core/sync/use-synced-collection';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
+import { monthlyLoad } from '@/features/expenses/monthly-load';
 import {
 	recurringActionError,
 	recurringDeleteError,
 	recurringSaveError,
 } from '@/features/expenses/recurring-errors';
-import { getDueRecurringExpenses } from '@/features/expenses/recurring-expenses';
 import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
@@ -311,21 +311,7 @@ export function useRecurringPage() {
 		setPendingId(null);
 	}
 
-	const dueCount = getDueRecurringExpenses(
-		recurringExpenses.filter((recurringExpense) => recurringExpense.pausedAt === null),
-	).length;
-	// Monthly load of active fixed costs: yearly ones count with 1/12.
-	const monthly = new Map<string, { totalCents: number; mineCents: number }>();
-	for (const recurringExpense of recurringExpenses) {
-		if (recurringExpense.pausedAt !== null) continue;
-		const months = Math.max(1, recurringExpense.intervalMonths);
-		const entry = monthly.get(recurringExpense.currency) ?? { totalCents: 0, mineCents: 0 };
-		entry.totalCents += recurringExpense.amountCents / months;
-		entry.mineCents +=
-			(recurringExpense.splits.find((split) => split.debtorMemberId === identity.memberId)
-				?.amountCents ?? 0) / months;
-		monthly.set(recurringExpense.currency, entry);
-	}
+	const monthly = monthlyLoad(recurringExpenses, identity.memberId);
 
 	return {
 		identity,
@@ -349,7 +335,6 @@ export function useRecurringPage() {
 		handleEdit,
 		handleTogglePause,
 		handleDelete,
-		dueCount,
 		monthly,
 	};
 }

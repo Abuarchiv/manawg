@@ -6,6 +6,7 @@ export default {
 		title: 'The pinboard is not loading right now',
 	},
 	page: {
+		feedTitle: 'New in your flat',
 		title: 'Noticeboard',
 		newPosts: '{count, plural, one {# new post} other {# new posts}}',
 		reload: 'Reload noticeboard',

@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/components/ui/icons';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
-import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { InventoryList } from '@/features/inventory/components/InventoryList';
@@ -63,7 +62,6 @@ export default function SuppliesPage() {
 				</p>
 			</header>
 			<StageSheet>
-				<SubNav />
 				{loadError && (
 					<LoadErrorBanner
 						message={loadError}

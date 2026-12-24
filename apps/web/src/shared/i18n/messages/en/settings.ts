@@ -3,11 +3,11 @@ import type de from '../de/settings';
 
 export default {
 	title: 'Settings',
-	tabs: {
-		profile: 'Profile',
-		notifications: 'Notifications',
-		access: 'Access',
-		data: 'Data',
+	more: {
+		label: 'More settings',
+		notifications: 'Push, emails and quiet hours',
+		access: 'Invitations, sign-in and account',
+		data: 'Export, import and legal',
 	},
 	error: {
 		title: 'Settings are not loading right now',

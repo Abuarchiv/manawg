@@ -5,8 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ReloadIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
+import { PersonPanel } from '@/components/wg/lead-card';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { useText } from '@/components/wg/use-text';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
@@ -67,6 +69,7 @@ export function StartStage({
 	const text = useText();
 	const locale = useLocale() as Locale;
 
+	const { identity } = useWg();
 	const { queuedUndo } = completion;
 	const done =
 		completion.done ??
@@ -84,7 +87,7 @@ export function StartStage({
 	if (done) return <DoneMoment done={done} />;
 
 	if (!chore) {
-		return (
+		const quiet = (
 			<QuietCard
 				as="p"
 				thing={doneToday ? choreThing(doneToday) : hasPlan ? 'sofa' : 'spray'}
@@ -102,6 +105,14 @@ export function StartStage({
 					? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
 					: doneToday}
 			</QuietCard>
+		);
+		// Without a plan there is nothing yet that could be somebody's.
+		return hasPlan || doneToday ? (
+			<PersonPanel name={identity.name} done={Boolean(doneToday)}>
+				{quiet}
+			</PersonPanel>
+		) : (
+			quiet
 		);
 	}
 

@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DrawerFooter } from '@/components/ui/drawer';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { SubmitButton } from '@/components/wg/SubmitButton';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { DayStrip } from '@/features/events/components/DayStrip';
 import {
 	EventStage,
@@ -124,6 +125,7 @@ export function EventForm({
 	stageRef?: Ref<HTMLDivElement>;
 }) {
 	const t = useTranslations('events.form');
+	const { identity } = useWg();
 	const errorId = `${idPrefix}-error`;
 	const { title, startsAt, endsAt, allDay } = values;
 	const startDay = datePart(startsAt);
@@ -161,6 +163,7 @@ export function EventForm({
 				<EventStage
 					ref={stageRef}
 					title={title}
+					person={identity.name}
 					date={startDay ? new Date(`${startDay}T00:00`) : new Date()}
 					from={picture}
 				>

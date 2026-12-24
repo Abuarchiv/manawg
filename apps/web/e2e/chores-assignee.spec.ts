@@ -10,6 +10,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	openFromCreateMenu,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -508,16 +509,16 @@ test.describe('chore next assignee', () => {
 	test('restores the automatic assignee for a titled draft and posts it', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
 		const assignee = page.getByRole('radio', { name: 'Du', exact: true });
 		await title.fill('Automatisch zugewiesener Entwurf');
 		await expect(assignee).toBeChecked();
 		await page.reload();
-		// A draft does not expand the form by itself; only „Putzaufgabe hinzufügen“ reveals it.
+		// A draft does not expand the form by itself; only the + menu reveals it.
 		await expect(title).toBeHidden();
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await expect(title).toBeVisible();
 		await expect(title).toHaveValue('Automatisch zugewiesener Entwurf');
 		await expect(assignee).toBeChecked();
@@ -538,7 +539,7 @@ test.describe('chore next assignee', () => {
 	test('names a rate limit as retryable instead of a generic save failure', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await page.getByPlaceholder('z. B. Müll rausbringen').fill('Zu schnell');
 		// The middleware answers with `rate_limited`, not `too_many_requests`.
 		await page.route(`**/api/wg/${SHARE_CODE}/chores`, async (route) => {
@@ -559,7 +560,7 @@ test.describe('chore next assignee', () => {
 	test('names an expired session and maintenance mode and keeps the draft', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
 		await title.fill('Entwurf bleibt');
 		let failure: { status: number; json: Record<string, string> } = {
@@ -594,7 +595,7 @@ test.describe('chore next assignee', () => {
 	test('preserves explicit and legacy unassigned chore drafts', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
 		const assignee = page.getByRole('radio', { name: 'Du', exact: true });
@@ -613,9 +614,9 @@ test.describe('chore next assignee', () => {
 			)
 			.toBe(true);
 		await page.reload();
-		// A draft does not expand the form by itself; only „Putzaufgabe hinzufügen“ reveals it.
+		// A draft does not expand the form by itself; only the + menu reveals it.
 		await expect(title).toBeHidden();
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await expect(title).toBeVisible();
 		await expect(nobody).toBeChecked();
 
@@ -633,9 +634,9 @@ test.describe('chore next assignee', () => {
 			draftKey,
 		);
 		await page.reload();
-		// A draft does not expand the form by itself; only „Putzaufgabe hinzufügen“ reveals it.
+		// A draft does not expand the form by itself; only the + menu reveals it.
 		await expect(title).toBeHidden();
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await expect(title).toBeVisible();
 		await expect(title).toHaveValue('Legacy empty assignee');
 		await expect(nobody).toBeChecked();
@@ -644,7 +645,7 @@ test.describe('chore next assignee', () => {
 	test('does not reopen an untouched empty chore form after reload', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
 		await expect(title).toBeVisible();
 		await page.reload();

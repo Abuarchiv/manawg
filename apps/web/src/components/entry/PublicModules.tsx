@@ -11,7 +11,7 @@ const PICTURES: Record<PrimaryModuleSlug, Thing> = {
 	chores: 'spray',
 	shopping: 'netbag',
 	expenses: 'pizza',
-	pinboard: 'wateringcan',
+	pinboard: 'plant',
 };
 
 /** What the app can do, one card per area; each opens its example. */

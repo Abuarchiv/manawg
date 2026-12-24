@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { LEAD_CARD, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -26,29 +26,31 @@ export function CalendarPreview() {
 	return (
 		<>
 			<div aria-live="polite" className="@container">
-				<div
-					key={id}
-					className={cn(
-						LEAD_CARD,
-						'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300',
-					)}
-				>
-					<span className="text-meta text-muted-foreground first-letter:uppercase">
-						{format(start, { weekday: 'long' })}
-					</span>
-					<span className="text-2xl font-cut">{time(start)}</span>
-					<span className="max-w-[58%] text-body font-semibold break-words hyphens-auto @max-[14rem]:max-w-full">
-						{t(id)}
-					</span>
-					<span className="max-w-[58%] text-meta text-muted-foreground @max-[14rem]:max-w-full">
-						{t(`${id}Where`)}
-					</span>
-					<span className="mt-auto flex max-w-[58%] items-center gap-2 pt-3 text-meta font-medium @max-[14rem]:max-w-full">
-						<MemberAvatar name={person} size={32} />
-						{t('by', { name: person })}
-					</span>
-					<LeadPhoto thing={thing} className="motion-safe:animate-story-thing" />
-				</div>
+				<PersonPanel name={person}>
+					<div
+						key={id}
+						className={cn(
+							LEAD_CARD,
+							'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300',
+						)}
+					>
+						<span className="text-meta text-muted-foreground first-letter:uppercase">
+							{format(start, { weekday: 'long' })}
+						</span>
+						<span className="text-2xl font-cut">{time(start)}</span>
+						<span className="max-w-[58%] text-body font-semibold break-words hyphens-auto @max-[14rem]:max-w-full">
+							{t(id)}
+						</span>
+						<span className="max-w-[58%] text-meta text-muted-foreground @max-[14rem]:max-w-full">
+							{t(`${id}Where`)}
+						</span>
+						<span className="mt-auto flex max-w-[58%] items-center gap-2 pt-3 text-meta font-medium @max-[14rem]:max-w-full">
+							<MemberAvatar name={person} size={32} />
+							{t('by', { name: person })}
+						</span>
+						<LeadPhoto thing={thing} className="motion-safe:animate-story-thing" />
+					</div>
+				</PersonPanel>
 			</div>
 			<ul className="-mx-2 flex flex-col">
 				{EVENTS.map((event) => {

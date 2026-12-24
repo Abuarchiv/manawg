@@ -20,6 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ThingTile } from '@/components/ui/thing';
+import { PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import {
 	debtSide,
@@ -131,7 +132,6 @@ export function MemberSheet({
 	// The sheet keeps its person while it slides out.
 	const [person, setPerson] = useState(member);
 	if (member && member !== person) setPerson(member);
-	const _longestWord = Math.max(...(person?.name ?? '').split(/[\s-]+/).map((word) => word.length));
 
 	async function transferAdmin(person: Member): Promise<void> {
 		if (promoting) return;
@@ -192,9 +192,9 @@ export function MemberSheet({
 								)
 							}
 						/>
-						<div className="flex shrink-0 flex-col items-center gap-2 px-5 pb-2 text-center">
-							<MemberAvatar name={person.name} size={84} />
-							<div>
+						<PersonPanel name={person.name} className="mx-5 flex shrink-0 items-center gap-4 py-5">
+							<MemberAvatar name={person.name} size={56} />
+							<div className="min-w-0 flex-1">
 								<p
 									aria-hidden
 									className="text-2xl leading-tight font-cut text-balance hyphens-auto [overflow-wrap:anywhere]"
@@ -203,7 +203,7 @@ export function MemberSheet({
 								</p>
 								{person.isAdmin && <p className="text-meta text-muted-foreground">{t('admin')}</p>}
 							</div>
-						</div>
+						</PersonPanel>
 						<div className="@container min-h-0 overflow-y-auto px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 							<div className="mb-3 empty:hidden">
 								{debts === undefined && <Skeleton className="h-18.25 rounded-3xl" />}

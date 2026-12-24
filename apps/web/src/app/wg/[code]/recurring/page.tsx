@@ -19,7 +19,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
-import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { OwnShareRow } from '@/features/expenses/components/recurring/OwnShareRow';
 import { RecurringDetailSheet } from '@/features/expenses/components/recurring/RecurringDetailSheet';
@@ -52,7 +51,6 @@ export default function RecurringPage() {
 		handleEdit,
 		handleTogglePause,
 		handleDelete,
-		dueCount,
 		monthly,
 	} = useRecurringPage();
 	const t = useTranslations('expenses-recurring');
@@ -97,7 +95,6 @@ export default function RecurringPage() {
 				</output>
 			</header>
 			<StageSheet>
-				<SubNav liveCount={!loading && !loadError ? dueCount : undefined} />
 				{(loading || recurringExpenses.length > 0) && (
 					<RecurringStage monthly={monthly} loading={loading} failed={failed}>
 						{active[0] && <OwnShareRow monthly={monthly} next={active[0]} onOpen={openDetails} />}

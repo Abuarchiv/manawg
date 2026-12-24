@@ -97,16 +97,14 @@ export function needsSomeone(
 	);
 }
 
-export type ChoreGroupKey = 'today' | 'overdue' | 'week' | 'later';
+export type ChoreGroupKey = 'today' | 'overdue' | 'next';
 
-const GROUP_KEYS: ChoreGroupKey[] = ['today', 'overdue', 'week', 'later'];
-const WEEK_DAYS = 7;
+const GROUP_KEYS: ChoreGroupKey[] = ['today', 'overdue', 'next'];
 
 function getChoreGroup(nextDueAt: string, now: number): ChoreGroupKey {
 	const days = calendarDayDistance(nextDueAt, now);
-	if (days === null || days > WEEK_DAYS) return 'later';
 	if (days === 0) return 'today';
-	return days < 0 ? 'overdue' : 'week';
+	return days !== null && days < 0 ? 'overdue' : 'next';
 }
 
 /** Sorted by due date, what is due now with the own chores first; empty groups are dropped. */

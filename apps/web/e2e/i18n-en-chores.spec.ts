@@ -7,6 +7,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	openFromCreateMenu,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -132,12 +133,18 @@ test.describe('English cleaning rota', () => {
 				await expect(page.getByRole('heading', { name: 'Cleaning rota', level: 1 })).toHaveText(
 					'Cleaning rota',
 				);
-				for (const heading of ['Today', 'Still open', 'Next 7 days', 'Away', /^Done in /]) {
+				for (const heading of ['Today', 'Still open', 'Coming up', 'Away', /^Done in /]) {
 					await expect(page.getByRole('heading', { name: heading, level: 2 })).toBeVisible();
 				}
 				await expect(page.locator('#chore-mine')).toContainText('You, weekly');
 				await expect(page.locator('#chore-late')).toContainText(`Anna away, since ${weekday(-3)}`);
-				await expect(page.locator('#chore-soon')).toContainText(`Anna, ${weekday(3)}`);
+				await expect(page.locator('#chore-soon')).toContainText('Anna, weekly');
+				// The day stands once beside everything that happens on it.
+				await expect(
+					page
+						.getByRole('region', { name: 'Coming up' })
+						.getByRole('heading', { level: 3, name: new RegExp(`^${weekday(3)}`) }),
+				).toBeAttached();
 				await expect(
 					page.getByRole('button', { name: 'I’ll do it: Take out the rubbish' }),
 				).toBeVisible();
@@ -145,7 +152,7 @@ test.describe('English cleaning rota', () => {
 				await expect(page.getByRole('button', { name: /^Today, .+, 1 open$/ })).toBeVisible();
 				await expect(page.getByText('Anna and 4 more')).toBeVisible();
 				await expect(page).toHaveTitle(/Cleaning rota/);
-				await expect(page.getByRole('button', { name: 'Add cleaning task' })).toBeVisible();
+				await expect(page.getByRole('button', { name: 'New', exact: true })).toBeVisible();
 				await expectNoGermanChrome(page);
 				await expectNoSidewaysScroll(page, width);
 
@@ -179,7 +186,7 @@ test.describe('English cleaning rota', () => {
 				await page.getByRole('button', { name: 'Cancel' }).click();
 
 				// New task form
-				await page.getByRole('button', { name: 'Add cleaning task' }).click();
+				await openFromCreateMenu(page, 'Chore', 'New');
 				await expect(page.getByRole('heading', { name: 'New cleaning task' })).toBeVisible();
 				const rhythm = page.getByLabel('Repeats', { exact: true });
 				await expect(rhythm.getByRole('option', { name: 'Every 3 days' })).toHaveCount(1);
@@ -392,7 +399,7 @@ test.describe('English cleaning rota', () => {
 		await navigateToFeature(page, CHORES);
 		await dismissOnboarding(page);
 
-		await page.getByRole('button', { name: 'Add cleaning task' }).click();
+		await openFromCreateMenu(page, 'Chore', 'New');
 		await page.getByLabel('Task', { exact: true }).fill('Water the plants');
 		await page.getByRole('button', { name: 'Save task' }).click();
 		await expect(

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { LEAD_CARD, LEAD_DONE, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { PersonThing } from '@/components/wg/PersonThing';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { cn } from '@/shared/lib/cn';
@@ -127,45 +127,42 @@ export function LineFace({
 /** The one chore that counts now, with its large photo; yellow the moment it is done. */
 export function PosterFace({
 	chore,
+	person,
 	pushed,
 	onOpen,
 	action,
 	children,
-}: Omit<FaceProps, 'person'> & { action: ReactNode }) {
+}: FaceProps & { action: ReactNode }) {
 	return (
-		<div
-			className={cn(
-				LEAD_CARD,
-				'w-full transition-[background-color,box-shadow] duration-200',
-				pushed && LEAD_DONE,
-			)}
-		>
-			<button
-				type="button"
-				aria-haspopup="dialog"
-				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
-				className={cn(
-					'flex min-h-38 w-full items-end rounded-2xl pb-18 text-left @max-[14rem]:min-h-0 @max-[14rem]:pb-3',
-					PRESS,
-				)}
-			>
-				<span className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
-					<FaceText chore={chore} large>
-						{children}
-					</FaceText>
+		<PersonPanel name={person} done={pushed ?? false} className="w-full">
+			<div className={LEAD_CARD}>
+				<button
+					type="button"
+					aria-haspopup="dialog"
+					onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
+					className={cn(
+						'flex min-h-38 w-full items-end rounded-2xl pb-16 text-left @max-[14rem]:min-h-0 @max-[14rem]:pb-3',
+						PRESS,
+					)}
+				>
+					<span className={cn(LEAD_WORDS, 'flex min-w-0 flex-col gap-0.5')}>
+						<FaceText chore={chore} large>
+							{children}
+						</FaceText>
+					</span>
+					<LeadPhoto
+						thing={choreThing(chore.title)}
+						className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
+					/>
+				</button>
+				<span
+					data-slot="item-actions"
+					// With doubled text it grows, so it stands below the words instead of over them.
+					className="absolute bottom-2 left-0 z-1 flex w-fit @max-[14rem]:static @max-[10rem]:**:[svg]:hidden"
+				>
+					{action}
 				</span>
-				<LeadPhoto
-					thing={choreThing(chore.title)}
-					className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
-				/>
-			</button>
-			<span
-				data-slot="item-actions"
-				// With doubled text it grows, so it stands below the words instead of over them.
-				className="absolute bottom-4 left-0 z-1 flex w-fit @max-[14rem]:static @max-[10rem]:**:[svg]:hidden"
-			>
-				{action}
-			</span>
-		</div>
+			</div>
+		</PersonPanel>
 	);
 }

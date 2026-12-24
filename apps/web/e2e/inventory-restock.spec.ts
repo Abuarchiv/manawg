@@ -340,9 +340,7 @@ test.describe('inventory restock retry', () => {
 		await expect(onShelf(page, 'Reis')).toHaveCount(0);
 	});
 
-	test('a quantity tap shows at once, rolls back on failure and refreshes the shopping count', async ({
-		page,
-	}) => {
+	test('a quantity tap shows at once, and rolls back on failure', async ({ page }) => {
 		const item = {
 			id: '11111111-1111-4111-8111-111111111111',
 			wgId: FIXTURE_WG.id,
@@ -357,7 +355,6 @@ test.describe('inventory restock retry', () => {
 			updatedAt: '2026-09-23T10:00:00.000Z',
 		};
 		let serverQuantity = item.quantity;
-		let shoppingCount = 0;
 		let failNext = true;
 		let releaseConsume: () => void = () => {};
 		const consumeGate = new Promise<void>((resolve) => {
@@ -365,11 +362,6 @@ test.describe('inventory restock retry', () => {
 		});
 
 		await setupMember(page);
-		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/dashboard*`, (route) =>
-			route.fulfill({
-				json: { openShoppingCount: shoppingCount, dueChores: [], dueRecurringExpenses: [] },
-			}),
-		);
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/inventory`, async (route) => {
 			if (route.request().method() !== 'GET') return route.continue();
 			const current = { ...item, quantity: serverQuantity };
@@ -389,7 +381,6 @@ test.describe('inventory restock retry', () => {
 					return route.fulfill({ status: 500, json: { error: 'boom' } });
 				}
 				serverQuantity = 2;
-				shoppingCount = 1;
 				await route.fulfill({
 					json: {
 						item: { ...item, quantity: 2 },
@@ -417,8 +408,6 @@ test.describe('inventory restock retry', () => {
 
 		await minus.click();
 		await expect(stock).toContainText('2 Packungen');
-		await closeSheet(sheet);
-		await expect(page.getByRole('link', { name: /^Liste, 1 offen/ })).toBeVisible();
 	});
 
 	test('an inventory delete can be cancelled without deleting the item', async ({ page }) => {

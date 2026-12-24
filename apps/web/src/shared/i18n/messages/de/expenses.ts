@@ -1,4 +1,9 @@
 export default {
+	fixedCosts: {
+		title: 'Fixkosten',
+		monthly: '{amount} im Monat',
+		empty: 'Miete, Strom und Internet automatisch teilen',
+	},
 	page: {
 		title: 'Ausgaben',
 		entryCount:

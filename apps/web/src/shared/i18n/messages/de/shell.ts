@@ -61,14 +61,11 @@ export default {
 	nav: {
 		label: 'WG Hauptnavigation',
 		home: 'Start',
-		cleaning: 'Putzplan',
+		plan: 'Plan',
 		shopping: 'Einkauf',
-		shoppingList: 'Liste',
 		supplies: 'Vorräte',
 		finance: 'Geld',
-		expenses: 'Ausgaben',
 		fixedCosts: 'Fixkosten',
-		community: 'WG',
 		noticeboard: 'Pinnwand',
 		chat: 'Chat',
 		calendar: 'Kalender',
@@ -76,18 +73,23 @@ export default {
 		activity: 'Verlauf',
 		reminders: 'Erinnerungen',
 		statement: 'Abrechnung',
+		notifications: 'Benachrichtigungen',
+		access: 'Zugang',
+		data: 'Daten',
+	},
+	create: {
+		label: 'Neu',
+		post: 'Beitrag',
+		chore: 'Aufgabe',
+		event: 'Termin',
+		expense: 'Ausgabe',
+		shopping: 'Einkauf',
 	},
 	counter: {
 		status:
-			'{state, select, loading {Zähler wird geladen} unavailable {Zähler nicht verfügbar} other {{overflow, select, yes {mehr als 99} other {{count}}} {hint, select, unread {ungelesen} due {fällig} yourDue {für dich fällig} other {offen}}{stale, select, yes {, Stand möglicherweise veraltet} other {}}}}',
+			'{state, select, loading {Zähler wird geladen} unavailable {Zähler nicht verfügbar} other {{overflow, select, yes {mehr als 99} other {{count}}} {hint, select, unread {ungelesen} other {für dich fällig}}{stale, select, yes {, Stand möglicherweise veraltet} other {}}}}',
 		labelled: '{label}, {status}',
 	},
-	chatLink: {
-		label: 'Chat öffnen, {status}',
-		unreadMessages:
-			'{overflow, select, yes {Mehr als 99 ungelesene Nachrichten} other {{count, plural, one {# ungelesene Nachricht} other {# ungelesene Nachrichten}}}}',
-	},
-	subNav: { fallbackLabel: 'Unterbereiche' },
 	backLink: { label: 'Zurück zu {label}' },
 	imagePreview: {
 		dialog: '{label}-Vorschau',

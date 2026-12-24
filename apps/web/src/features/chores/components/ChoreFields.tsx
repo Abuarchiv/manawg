@@ -5,7 +5,7 @@ import type { CSSProperties, RefObject } from 'react';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { DayRow } from '@/components/wg/DayRow';
-import { LEAD_CARD, LeadPhoto } from '@/components/wg/lead-card';
+import { LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { SelectRow } from '@/components/wg/SelectRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
@@ -64,7 +64,7 @@ export function ChoreFields({
 	const tDetails = useTranslations('chores.details');
 	const render = useMessage();
 	const thing = choreThing(values.title);
-	const _assigned = members.find((member) => member.id === values.assigned);
+	const assigned = members.find((member) => member.id === values.assigned);
 	const cadence = `${values.recurrenceType}:${values.interval}`;
 	const presets = CADENCE_PRESETS.some(([interval, type]) => `${type}:${interval}` === cadence)
 		? CADENCE_PRESETS
@@ -74,50 +74,52 @@ export function ChoreFields({
 	const effort = EFFORTS.find(({ value }) => value === values.effort) ?? EFFORTS[0];
 	return (
 		<>
-			<div className={cn(LEAD_CARD, 'justify-center')}>
-				<LeadPhoto
-					thing={thing}
-					className="motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-300"
-				/>
-				{/* The invisible words behind the field give it its height, so a long title is never cut. */}
-				<label
-					htmlFor={titleId}
-					className={cn(
-						'relative grid w-[58%] flex-1 cursor-text content-center text-[length:min(var(--size),var(--fit))] leading-[1.1] font-cut @max-[14rem]:w-full @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.15))] *:col-start-1 *:row-start-1 *:py-[0.1em]',
-						hyphenated(values.title),
-					)}
-					style={titleSize(values.title || t('taskPlaceholder'))}
-				>
-					<span
-						aria-hidden
-						className="invisible overflow-hidden whitespace-pre-wrap [overflow-wrap:anywhere]"
-					>
-						{values.title || t('taskPlaceholder')}
-					</span>
-					<textarea
-						id={titleId}
-						ref={titleInputRef}
-						aria-label={t('task')}
-						rows={1}
-						value={values.title}
-						// One line of text that may wrap; blanks alone stay an empty title.
-						onChange={(event) =>
-							onChange({ title: event.target.value.replace(/\s*\n\s*/g, ' ').trimStart() })
-						}
-						onKeyDown={(event) => {
-							if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-							event.preventDefault();
-							event.currentTarget.blur();
-						}}
-						maxLength={CHORE_TITLE_MAX}
-						placeholder={t('taskPlaceholder')}
-						required
-						disabled={pending}
-						enterKeyHint="done"
-						className="w-full min-w-0 resize-none bg-transparent text-[length:inherit]! outline-none [overflow-wrap:anywhere] placeholder:text-current/70"
+			<PersonPanel name={assigned?.name ?? null}>
+				<div className={cn(LEAD_CARD, 'justify-center')}>
+					<LeadPhoto
+						thing={thing}
+						className="motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-300"
 					/>
-				</label>
-			</div>
+					{/* The invisible words behind the field give it its height, so a long title is never cut. */}
+					<label
+						htmlFor={titleId}
+						className={cn(
+							'relative grid w-[58%] flex-1 cursor-text content-center text-[length:min(var(--size),var(--fit))] leading-[1.1] font-cut @max-[14rem]:w-full @max-[14rem]:text-[length:min(var(--size),calc(var(--fit)*1.15))] *:col-start-1 *:row-start-1 *:py-[0.1em]',
+							hyphenated(values.title),
+						)}
+						style={titleSize(values.title || t('taskPlaceholder'))}
+					>
+						<span
+							aria-hidden
+							className="invisible overflow-hidden whitespace-pre-wrap [overflow-wrap:anywhere]"
+						>
+							{values.title || t('taskPlaceholder')}
+						</span>
+						<textarea
+							id={titleId}
+							ref={titleInputRef}
+							aria-label={t('task')}
+							rows={1}
+							value={values.title}
+							// One line of text that may wrap; blanks alone stay an empty title.
+							onChange={(event) =>
+								onChange({ title: event.target.value.replace(/\s*\n\s*/g, ' ').trimStart() })
+							}
+							onKeyDown={(event) => {
+								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+								event.preventDefault();
+								event.currentTarget.blur();
+							}}
+							maxLength={CHORE_TITLE_MAX}
+							placeholder={t('taskPlaceholder')}
+							required
+							disabled={pending}
+							enterKeyHint="done"
+							className="w-full min-w-0 resize-none bg-transparent text-[length:inherit]! outline-none [overflow-wrap:anywhere] placeholder:text-current/70"
+						/>
+					</label>
+				</div>
+			</PersonPanel>
 			<MemberPicker
 				name={`${idPrefix}-assigned`}
 				label={t('assigned')}

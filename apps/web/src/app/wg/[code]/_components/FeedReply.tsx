@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { CloseIcon } from '@/components/ui/icons';
+import { ChatIcon, CloseIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
@@ -20,55 +20,27 @@ const CLOSE_AFTER_BLUR_MS = 180;
 /** More of them are one tap away, in the thread. */
 const ANSWERS_VISIBLE = 3;
 
-const quiet =
-	'relative z-2 -mx-[8px] flex min-h-[44px] items-center rounded-full px-[8px] text-left text-meta leading-tight font-semibold text-muted-foreground outline-none active:opacity-60 [@media(any-hover:hover)]:focus-visible:ring-3 [@media(any-hover:hover)]:focus-visible:ring-ring';
-
-/** Below every entry: when it was, the way to answer it and, for a post, to all answers. */
-export function ReplyRow({
-	story,
-	isMe,
-	replies,
-}: {
-	story: Story;
-	isMe: boolean;
-	replies: Replies;
-}) {
+/** The way to answer an entry; how many answers there are stands beside it. */
+export function ReplyRow({ story, replies }: { story: Story; replies: Replies }) {
 	const t = useTranslations('home.stories');
-	const tFeed = useTranslations('home.feed');
-	const post = postId(story);
 	const expanded = replies.openFor === storyKey(story);
-	const count = story.comments ?? 0;
+	const count = replies.answers(story).length;
 	return (
-		// Its lines stand close to the words although each target is 44 px high.
-		<div className="-mt-1.5 -mb-3 flex min-h-[44px] flex-wrap items-center gap-x-4">
-			<When timestamp={story.timestamp} />
-			{/* Nobody mentions themselves in the chat; on the own post an answer goes to the others. */}
-			{(!isMe || post) && (
-				<button
-					type="button"
-					aria-expanded={expanded}
-					aria-label={
-						post
-							? t('replyPostLabel', { name: story.memberName, self: isMe ? 'yes' : 'no' })
-							: t('replyLabel', { name: story.memberName })
-					}
-					// The open field would close on blur and the tap would open it again.
-					onPointerDown={(event) => {
-						if (expanded) event.preventDefault();
-					}}
-					onClick={(event) => replies.toggle(story, event.currentTarget)}
-					className={cn(quiet, expanded && 'text-foreground')}
-				>
-					{t('reply')}
-				</button>
-			)}
-			{/* All of them stand below already when there are not more. */}
-			{story.href && count > Math.min(replies.answers(story).length, ANSWERS_VISIBLE) && (
-				<Link href={story.href} className={quiet}>
-					{tFeed('comments', { count })}
-				</Link>
-			)}
-		</div>
+		<Button
+			variant="ghost"
+			size="sm"
+			aria-expanded={expanded}
+			aria-label={t('replyLabel', { name: story.memberName })}
+			// The open field would close on blur and the tap would open it again.
+			onPointerDown={(event) => {
+				if (expanded) event.preventDefault();
+			}}
+			onClick={(event) => replies.toggle(story, event.currentTarget)}
+			className="-ml-3.5 self-start px-2 text-sm font-medium [&_svg]:size-5"
+		>
+			<ChatIcon data-icon="inline-start" aria-hidden />
+			{count > 0 ? count : t('reply')}
+		</Button>
 	);
 }
 

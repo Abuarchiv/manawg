@@ -1,14 +1,14 @@
 'use client';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { PlusIcon } from '@/components/ui/icons';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
+import { CreateMenu } from '@/components/wg/CreateMenu';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
-import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { AbsenceSheet, AwayRow } from '@/features/chores/components/AbsenceSheet';
@@ -25,7 +25,9 @@ import { FairnessSheet, MonthFaces } from '@/features/chores/components/Fairness
 import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
+import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
+import { usePlanEvents } from './_hooks/use-plan-events';
 
 const loadConfirm = () =>
 	import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog);
@@ -35,8 +37,11 @@ export default function ChoresPage() {
 	usePreload(loadConfirm);
 	const t = useTranslations('chores.page');
 	const tRow = useTranslations('chores.row');
-	const { members, identity, isAdmin } = useWg();
+	const { wg, members, identity, isAdmin } = useWg();
 	const plan = useChoresPage();
+	const events = usePlanEvents();
+	const tEvents = useTranslations('events.page');
+	const tNew = useTranslations('shell.create');
 	const { actions, actionError, chores, create, memberLookup, loadError } = plan;
 	const [day, setDay] = useState<string | null>(null);
 	const [sheet, setSheet] = useState<{ id: string; open: boolean; photo: HTMLElement | null }>();
@@ -47,11 +52,18 @@ export default function ChoresPage() {
 	const [fairnessOpen, setFairnessOpen] = useState(false);
 	const completedRef = useRef<string | null>(null);
 
+	useNewParam((kind) => {
+		if (kind === 'event') events.create(null);
+		else create.setShowForm(true);
+	});
+
 	const find = (id: string | null | undefined) => chores.find((chore) => chore.id === id);
 	const closeSheet = () => setSheet((current) => current && { ...current, open: false });
 	const sheetChore = find(sheet?.id);
 	const late = find(actions.completeConfirmId);
 	const empty = !plan.initialLoading && chores.length === 0;
+	// Without chores the plan still shows what is on the calendar.
+	const bare = empty && events.byDay.size === 0;
 	const roster = plan.activeMembers;
 
 	const actionErrorVisible =
@@ -90,11 +102,20 @@ export default function ChoresPage() {
 				{actions.announcement}
 			</output>
 			<StageSheet>
-				{empty && !loadError ? (
+				{bare && !loadError ? (
 					<EmptyStage />
 				) : (
 					<ChoreCalendar
 						weeks={plan.weeks}
+						eventDays={events.days}
+						action={
+							<Link
+								href={`/wg/${encodeURIComponent(wg.shareCode)}/calendar`}
+								className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+							>
+								{tEvents('month')}
+							</Link>
+						}
 						todayKey={berlinDayKey(new Date())}
 						selected={day}
 						onSelect={setDay}
@@ -104,6 +125,7 @@ export default function ChoresPage() {
 					/>
 				)}
 				<div className="flex flex-col gap-3 empty:hidden">
+					{events.notice}
 					{actionErrorVisible && (
 						<Alert
 							variant="destructive"
@@ -116,6 +138,14 @@ export default function ChoresPage() {
 					{plan.actionNotice && (
 						<ActionNoticeBanner notice={{ tone: 'success', message: plan.actionNotice }} />
 					)}
+					{!loadError && events.loadError && (
+						<LoadErrorBanner
+							message={events.loadError}
+							onRetry={() => void events.reload()}
+							busy={events.loading}
+							retryLabel={t('reload')}
+						/>
+					)}
 					{loadError && (
 						<LoadErrorBanner
 							message={loadError}
@@ -127,11 +157,10 @@ export default function ChoresPage() {
 				</div>
 				{plan.showSkeleton ? (
 					<ListSkeleton />
-				) : empty ? (
-					!loadError && <ChoreListEmpty onQuickChore={create.applyQuickChore} />
-				) : (
+				) : bare ? null : (
 					<ChorePlan
 						plan={plan}
+						events={events.byDay}
 						memberId={identity.memberId}
 						day={plan.weeks.flat().find((entry) => entry.key === day)}
 						onShowAll={() => setDay(null)}
@@ -145,6 +174,9 @@ export default function ChoresPage() {
 						}}
 						onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
 					/>
+				)}
+				{!plan.showSkeleton && empty && !loadError && !day && (
+					<ChoreListEmpty onQuickChore={create.applyQuickChore} />
 				)}
 				{!plan.showSkeleton && !day && <AwayRow absences={plan.absences} />}
 				{!plan.showSkeleton && !empty && !day && (
@@ -283,12 +315,14 @@ export default function ChoresPage() {
 					/>
 				)}
 			</ChoreForm>
-			<ThumbAction>
-				<Button type="button" onClick={() => create.setShowForm(true)}>
-					<PlusIcon aria-hidden />
-					{t('add')}
-				</Button>
-			</ThumbAction>
+			{events.sheets}
+			<CreateMenu
+				label={tNew('label')}
+				choices={[
+					{ thing: 'spray', label: tNew('chore'), onSelect: () => create.setShowForm(true) },
+					{ thing: 'gift', label: tNew('event'), onSelect: () => events.create(day) },
+				]}
+			/>
 		</div>
 	);
 }

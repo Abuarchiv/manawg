@@ -112,7 +112,11 @@ test.describe('entry and auth in English', () => {
 					timeout: 60_000,
 				});
 				await expect(page.getByText('Example', { exact: true })).toBeVisible();
-				await expect(page.getByRole('navigation', { name: 'Discover Money' })).toBeVisible();
+				await expect(
+					page
+						.getByRole('navigation', { name: 'Public main navigation' })
+						.getByRole('link', { name: 'Money' }),
+				).toHaveAttribute('aria-current', 'page');
 				await expectEnglishPage(page, width);
 
 				await page.goto('/login');

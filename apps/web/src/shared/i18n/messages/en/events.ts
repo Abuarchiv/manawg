@@ -8,13 +8,9 @@ export default {
 	page: {
 		title: 'Calendar',
 		count: '{count, plural, one {# flat event} other {# flat events}}',
+		month: 'Month',
 		reload: 'Reload calendar',
 		today: 'Today',
-		inMonth: 'In {month}',
-		agenda: 'Agenda',
-		month: 'Month',
-		nextEvent: 'Next event',
-		next30Days: 'Next 30 days',
 		loading: 'Loading events',
 		add: 'Add event',
 		timeZoneNotice:
@@ -33,23 +29,10 @@ export default {
 		deleting: 'Deleting…',
 	},
 	agenda: {
-		emptyTitle: 'Nothing planned',
-		emptyBody: 'Add what is coming up: visitors, meter readings or birthdays.',
 		you: 'You',
 		choreBadge: 'Cleaning rota',
 		done: 'Done',
 		recurring: 'repeating',
-		routines: 'Regular events',
-		sameTime: 'At the same time',
-		onWeekday: {
-			mon: 'Mondays',
-			tue: 'Tuesdays',
-			wed: 'Wednesdays',
-			thu: 'Thursdays',
-			fri: 'Fridays',
-			sat: 'Saturdays',
-			sun: 'Sundays',
-		},
 	},
 	month: {
 		previous: 'Previous month, {month}',

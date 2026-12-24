@@ -6,6 +6,12 @@ export default {
 		title: 'Shopping is not loading right now',
 	},
 	page: {
+		supplies: {
+			title: 'Supplies',
+			empty: 'See at a glance what is at home',
+			full: '{count, plural, one {# item} other {# items}}, nothing running low',
+			low: '{more, plural, =0 {{name} is running low} one {{name} and # more item are running low} other {{name} and # more items are running low}}',
+		},
 		title: 'Shopping',
 		reload: 'Reload list',
 	},

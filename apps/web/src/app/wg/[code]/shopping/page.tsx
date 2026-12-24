@@ -5,17 +5,18 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
 import { Empty } from '@/components/ui/empty';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { PlaceStrip } from '@/components/wg/PlaceStrip';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { StageSheet } from '@/components/wg/Stage';
-import { SubNav } from '@/components/wg/SubNav';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { InventoryRestockPrompt } from '@/features/inventory/components/InventoryRestockPrompt';
-import type { InventoryItemDto } from '@/features/inventory/inventory';
+import { type InventoryItemDto, isBelowThreshold } from '@/features/inventory/inventory';
 import { EarlierPurchases } from '@/features/shopping/components/CartTray';
 import { ClearBoughtDialog } from '@/features/shopping/components/ClearBoughtDialog';
 import { QUICK_SHOPPING_ITEMS } from '@/features/shopping/components/constants';
+import { GroceryPhoto } from '@/features/shopping/components/GroceryPhoto';
 import { ListSkeleton } from '@/features/shopping/components/ListSkeleton';
 import { ShoppingDock } from '@/features/shopping/components/ShoppingDock';
 import { ShoppingList } from '@/features/shopping/components/ShoppingList';
@@ -62,6 +63,7 @@ export default function ShoppingPage() {
 	// Derived directly instead of mirrored via an effect: otherwise one frame
 	// renders with an empty pantry and the suggestions jump.
 	const inventory = cachedInventory?.items ?? NO_INVENTORY;
+	const low = inventory.filter(isBelowThreshold);
 	const { open, done, openItems, doneItems } = useMemo(() => splitShoppingItems(items), [items]);
 	const rows = useTickedRows(openItems, doneItems, shopping.toggleBought);
 	const purchases = useFreshPurchases({
@@ -116,7 +118,6 @@ export default function ShoppingPage() {
 				{t('title')}
 			</h1>
 			<StageSheet>
-				<SubNav liveCount={!initialLoading && !loadError ? open.length : undefined} />
 				{loadError && (
 					<LoadErrorBanner
 						message={loadError}
@@ -124,6 +125,23 @@ export default function ShoppingPage() {
 						busy={initialLoading}
 						retryLabel={t('reload')}
 					/>
+				)}
+				{!inventoryPending && (
+					<PlaceStrip
+						href={`/wg/${encodeURIComponent(wg.shareCode)}/supplies`}
+						title={t('supplies.title')}
+						detail={
+							inventory.length === 0
+								? t('supplies.empty')
+								: low.length === 0
+									? t('supplies.full', { count: inventory.length })
+									: t('supplies.low', { name: low[0]?.name ?? '', more: low.length - 1 })
+						}
+					>
+						{(low.length > 0 ? low : inventory).slice(0, 3).map(({ id, name }) => (
+							<GroceryPhoto key={id} name={name} box={48} />
+						))}
+					</PlaceStrip>
 				)}
 				{loading && <ListSkeleton />}
 				{!loading && !listUnknown && rows.openRows.length === 0 && (

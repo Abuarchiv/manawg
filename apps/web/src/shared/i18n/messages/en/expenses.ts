@@ -2,6 +2,11 @@ import type { Catalog } from '../catalog';
 import type de from '../de/expenses';
 
 export default {
+	fixedCosts: {
+		title: 'Fixed costs',
+		monthly: '{amount} a month',
+		empty: 'Split rent, power and internet automatically',
+	},
 	page: {
 		title: 'Expenses',
 		entryCount:

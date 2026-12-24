@@ -114,7 +114,7 @@ test.describe('wg cached fetch', () => {
 				await requestStarted;
 				try {
 					if (leaveWg) {
-						await page.getByRole('tab', { name: 'Zugang', exact: true }).click();
+						await page.getByRole('link', { name: 'Zugang', exact: true }).click();
 						await page.locator('a[href="/login"]:visible').click();
 						await expect
 							.poll(() => page.evaluate(() => sessionStorage.getItem('test:announcement-aborted')))
@@ -214,15 +214,11 @@ test.describe('wg cached fetch', () => {
 		const item = page.getByRole('checkbox', { name: 'Ungesüßte Hafermilch erledigen' });
 		await expect(item).toBeVisible();
 
-		const inventoryLink = page.locator(
-			`nav[aria-label="Einkauf"] a[href="/wg/${SHARE_CODE}/supplies"]:visible`,
-		);
+		const inventoryLink = page.getByRole('main').getByRole('link', { name: /^Vorräte/ });
 		await inventoryLink.click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${SHARE_CODE}/supplies$`));
 		await expect(page.getByRole('heading', { name: 'Vorräte' })).toBeVisible();
-		const shoppingLink = page.locator(
-			`nav[aria-label="Einkauf"] a[href="/wg/${SHARE_CODE}/shopping"]:visible`,
-		);
+		const shoppingLink = page.getByRole('link', { name: 'Zurück zu Einkauf' });
 		holdNextShoppingRead = true;
 		await shoppingLink.click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${SHARE_CODE}/shopping$`));
@@ -277,7 +273,7 @@ test.describe('wg cached fetch', () => {
 		const tabs = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
 		await tabs.getByRole('link', { name: 'Einkauf', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Einkäufe' })).toBeVisible();
-		await tabs.getByRole('link', { name: /^Putzplan/ }).click();
+		await tabs.getByRole('link', { name: /^Plan/ }).click();
 
 		await expect(page.getByText('Putzplan konnte nicht geladen werden')).toBeVisible();
 		await expect(row).toBeVisible();
