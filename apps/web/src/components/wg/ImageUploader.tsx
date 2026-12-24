@@ -82,6 +82,7 @@ export function ImageUploader({
 					{previewSrc ? (
 						<button
 							type="button"
+							tabIndex={0}
 							onClick={(event) => {
 								// Safari does not focus a tapped button, and the preview returns focus to it.
 								event.currentTarget.focus({ preventScroll: true });

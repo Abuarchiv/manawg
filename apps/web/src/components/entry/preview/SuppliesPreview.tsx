@@ -55,6 +55,7 @@ export function SuppliesPreview() {
 						<div className="mt-1.5 flex max-w-40 items-center justify-between rounded-full bg-secondary">
 							<button
 								type="button"
+								tabIndex={0}
 								aria-disabled={count === 0}
 								aria-label={t('less', { name: t(id) })}
 								onClick={() => step(-1)}
@@ -67,6 +68,7 @@ export function SuppliesPreview() {
 							</span>
 							<button
 								type="button"
+								tabIndex={0}
 								aria-label={t('more', { name: t(id) })}
 								onClick={() => step(1)}
 								className={STEP}

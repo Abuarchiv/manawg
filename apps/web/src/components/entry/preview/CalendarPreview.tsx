@@ -59,6 +59,7 @@ export function CalendarPreview() {
 						<li key={key} className="@container">
 							<button
 								type="button"
+								tabIndex={0}
 								data-slot="item"
 								aria-pressed={key === id}
 								onClick={() => setOpen(event)}

@@ -64,6 +64,7 @@ export function DescriptionField({
 				<button
 					ref={pillRef}
 					type="button"
+					tabIndex={0}
 					aria-label={`${t('category')}: ${tCategories(category)}`}
 					aria-expanded={choosing}
 					aria-controls={choosing ? stripId : undefined}

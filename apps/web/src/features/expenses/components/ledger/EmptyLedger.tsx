@@ -43,8 +43,9 @@ export function EmptyLedger({
 					<li key={category} className="flex">
 						<button
 							type="button"
+							tabIndex={0}
 							onClick={() => onAdd(category)}
-							className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl text-center text-sm leading-tight font-semibold hyphens-auto outline-none [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:auto_5] [overflow-wrap:anywhere] focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.96]"
+							className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl text-center text-sm leading-tight font-semibold hyphens-auto outline-none [hyphenate-limit-chars:auto_5] [overflow-wrap:anywhere] focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.96]"
 						>
 							<span className={cn(CARD_PICTURE, 'flex items-center justify-center')}>
 								<ThingPhoto thing={CATEGORY_THINGS[category]} box={96} />

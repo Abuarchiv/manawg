@@ -40,6 +40,7 @@ export function InventoryShelfItem({
 		<li className={SHELF_FIELD}>
 			<button
 				type="button"
+				tabIndex={0}
 				id={`inventory-${item.id}`}
 				data-inventory-item
 				onClick={() => onOpen(item)}

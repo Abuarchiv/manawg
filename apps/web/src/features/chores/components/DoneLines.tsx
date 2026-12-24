@@ -43,6 +43,7 @@ export function JustDone({
 			<div className="flex h-full min-h-18 min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-2xl bg-brand p-2.5 text-on-brand">
 				<button
 					type="button"
+					tabIndex={0}
 					aria-haspopup="dialog"
 					disabled={!after}
 					onClick={(event) => onOpen(before.id, event.currentTarget.querySelector('img'))}

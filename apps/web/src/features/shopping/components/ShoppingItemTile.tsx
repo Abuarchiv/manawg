@@ -163,6 +163,7 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
 				trigger={
 					<button
 						type="button"
+						tabIndex={0}
 						className="flex min-h-11 w-full min-w-0 flex-1 flex-col rounded-lg pt-1.5 pb-1 text-center text-sm leading-tight outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:opacity-60"
 					/>
 				}

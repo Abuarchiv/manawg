@@ -119,6 +119,7 @@ export function StageName({
 			<button
 				ref={button}
 				type="button"
+				tabIndex={0}
 				disabled={locked}
 				onClick={open}
 				className={cn(

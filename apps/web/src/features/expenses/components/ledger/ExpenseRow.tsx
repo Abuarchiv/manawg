@@ -140,6 +140,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 			>
 				<button
 					type="button"
+					tabIndex={0}
 					aria-haspopup="dialog"
 					onClick={() => onOpen(expense.id)}
 					className={cn(LEDGER_ROW, highlighted && 'bg-brand-soft')}

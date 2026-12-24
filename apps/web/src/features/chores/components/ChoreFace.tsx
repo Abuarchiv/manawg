@@ -60,6 +60,7 @@ export function LineFace({
 		<>
 			<button
 				type="button"
+				tabIndex={0}
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(

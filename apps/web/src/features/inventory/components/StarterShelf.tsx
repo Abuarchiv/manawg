@@ -113,6 +113,7 @@ export function StarterShelf({
 								<li key={starter.key} className={SHELF_FIELD}>
 									<button
 										type="button"
+										tabIndex={0}
 										aria-disabled={done || busy}
 										aria-busy={busy}
 										aria-label={t(done ? 'addedAria' : 'addAria', { name })}

@@ -43,7 +43,7 @@ export function Trail({
 								index === 0 && 'before:border-foreground before:bg-foreground',
 							)}
 						>
-							<span className="min-w-0 font-semibold hyphens-auto [overflow-wrap:anywhere] [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:4] [hyphenate-limit-chars:8_4_3]">
+							<span className="min-w-0 font-semibold hyphens-auto [overflow-wrap:anywhere] [hyphenate-limit-chars:8_4_3]">
 								{step.text}
 							</span>
 							{step.count > 1 && <Times count={step.count} />}

@@ -82,7 +82,7 @@ export function CostRows({
 					<>
 						<PersonThing things={[thing ?? 'receipt']} name={by.name} size={48} />
 						<span className="min-w-[min(100%,6rem)] flex-1">
-							<span className="block font-semibold hyphens-auto [overflow-wrap:anywhere] [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:4] [hyphenate-limit-chars:8_4_3]">
+							<span className="block font-semibold hyphens-auto [overflow-wrap:anywhere] [hyphenate-limit-chars:8_4_3]">
 								{name}
 							</span>
 							{shared && (

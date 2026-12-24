@@ -24,7 +24,7 @@ settled.
 
 - The app has a new design on every page. Start leads with your next task, Money with your balance
   as one large number, and everyday things are shown as photos. The five sections sit in a floating
-  bar: Start, Chores, Shopping, Money, Flat, with the main action of each page next to it. Forms and
+  bar: Start, Chores, Shopping, Money, Chat, with the main action of each page next to it. Forms and
   details open as sheets from below, the settings are grouped anew, and dark mode was drawn
   separately. All data, links and API paths stay the same. Nothing to do on a self-hosted
   instance.
@@ -39,9 +39,17 @@ settled.
 - The invite card on the home screen of a flat with one member leads with a large button that sends
   the invitation in one tap: the share sheet where the device has one, WhatsApp otherwise. Copying
   the link is always available right below. Nothing to do on a self-hosted instance.
+- Someone who opens an invitation link without being signed in sees who invited them to which flat,
+  one sentence about ManaWG and one large "Join the flat" button. It leads to the registration page
+  with Google and email, and from there back to the invitation. Nothing to do on a self-hosted
+  instance.
 
 ### Fixed
 
+- The shopping list reads more German packaging words as part of the amount: "2 Tüten Chips" is
+  saved as "Chips" with the amount "2 Tüten", and the same goes for Becher, Kiste, Kasten, Tafel,
+  Netz, Stange, Tube, Sack, Paket and Päckchen. When the packaging is the item itself, as in
+  "20 Becher mit Deckel", the name stays whole. Nothing to do on a self-hosted instance.
 - The Docker image installs the patched busybox packages (CVE-2026-124747) on amd64. Alpine has not
   published the patch for arm64 yet, so arm64 images keep the old version until it does.
 

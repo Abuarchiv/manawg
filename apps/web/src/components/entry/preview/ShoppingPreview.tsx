@@ -31,6 +31,7 @@ export function ShoppingPreview() {
 							<li key={id} className="min-w-0">
 								<button
 									type="button"
+									tabIndex={0}
 									onClick={() => setAdded((now) => [id, ...now])}
 									aria-label={t('add', { name: t(id) })}
 									className="group/tile flex w-full min-w-0 flex-col gap-1.5 rounded-2xl text-center outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"

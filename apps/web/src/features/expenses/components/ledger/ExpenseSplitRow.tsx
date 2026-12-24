@@ -179,7 +179,7 @@ export function ExpenseSplitRow({
 										<MemberAvatar name={member.name} size={48} />
 										<label
 											htmlFor={id}
-											className="min-w-[min(100%,6ch)] flex-1 text-body font-medium hyphens-auto [overflow-wrap:anywhere]"
+											className="min-w-[min(100%,6ch)] flex-1 text-body font-medium [overflow-wrap:anywhere]"
 										>
 											{self === 'yes' ? tFields('you') : member.name}
 											{movedOut && (

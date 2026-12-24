@@ -70,7 +70,7 @@ function RowBody({ lead, label, detail, children, id }: RowProps & { id?: string
 			<span className="min-w-0 flex-1 basis-[6.3rem] text-balance">
 				<span
 					{...(id && { id })}
-					className="block text-body font-semibold hyphens-auto [overflow-wrap:anywhere] [-webkit-hyphenate-limit-before:6] [hyphenate-limit-chars:14_6_4]"
+					className="block text-body font-semibold hyphens-auto [overflow-wrap:anywhere] [hyphenate-limit-chars:14_6_4]"
 				>
 					{label}
 				</span>
@@ -116,6 +116,7 @@ export function RowButton({
 	return (
 		<button
 			type="button"
+			tabIndex={0}
 			className={cn(ROW, PRESSABLE, className)}
 			{...namedByLabel(id, detail, props['aria-label'])}
 			{...props}

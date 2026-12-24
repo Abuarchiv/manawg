@@ -44,6 +44,7 @@ export function ExpensesPreview() {
 							<button
 								key={name}
 								type="button"
+								tabIndex={0}
 								aria-pressed={on}
 								onClick={() => toggle(name)}
 								className="flex min-w-0 flex-col items-center gap-1 rounded-xl py-1 text-meta outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"

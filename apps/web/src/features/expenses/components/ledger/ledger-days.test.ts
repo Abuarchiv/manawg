@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Expense } from '@/features/expenses/expense-types';
-import { ledgerMonths } from './ledger-days';
+import { dayLabel, ledgerMonths } from './ledger-days';
 
 const now = new Date(2026, 11, 22, 20, 0);
 const expense = (id: string, occurredAt: string): Expense => ({
@@ -43,4 +43,16 @@ test('expenses fall into their local month, newest first, an unreadable date com
 			['expenses.history.unknownDate', ['c']],
 		],
 	);
+});
+
+test('a day is named by today and yesterday, then by its date, another year with its year', () => {
+	const label = (iso: string, short: boolean) => {
+		const { key, values } = dayLabel(new Date(iso), now, 'de', short);
+		return values?.date ?? key;
+	};
+	assert.equal(label(at(12, 22, 9), true), 'expenses.history.today');
+	assert.equal(label(at(12, 21, 9), true), 'expenses.history.yesterday');
+	assert.equal(label(at(12, 18, 12), true), '18. Dez.');
+	assert.equal(label(at(12, 18, 12), false), 'Freitag, 18. Dezember');
+	assert.equal(label(at(12, 18, 12, 2025), false), 'Donnerstag, 18. Dezember 2025');
 });

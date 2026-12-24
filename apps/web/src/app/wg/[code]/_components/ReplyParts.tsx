@@ -22,6 +22,7 @@ export function QuickReactions({
 				<button
 					key={emoji}
 					type="button"
+					tabIndex={0}
 					aria-label={t('reactWith', { emoji })}
 					aria-disabled={sending}
 					// Keeps the field focused, or this row would be gone before the click arrives.
@@ -48,6 +49,7 @@ export function SendButton({ sending }: { sending: boolean }) {
 	return (
 		<button
 			type="submit"
+			tabIndex={0}
 			aria-label={t('replySend')}
 			aria-disabled={sending}
 			// The field keeps the focus, and with it the keyboard, until the reply is out.

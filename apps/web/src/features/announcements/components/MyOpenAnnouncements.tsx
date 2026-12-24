@@ -44,6 +44,7 @@ export function MyOpenAnnouncements({
 					<li key={item.id} className={several ? 'shrink-0' : 'min-w-0 flex-1'}>
 						<button
 							type="button"
+							tabIndex={0}
 							onClick={() => onSelect(item.id)}
 							className={cn(
 								'flex min-h-11 items-center gap-2 rounded-full bg-brand-soft py-1.5 pr-4 pl-2 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',

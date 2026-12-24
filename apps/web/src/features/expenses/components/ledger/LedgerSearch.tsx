@@ -119,7 +119,7 @@ export function LedgerSearch({
 							>
 								<ThingPhoto thing={CATEGORY_THINGS[code]} box={38} />
 							</span>
-							<span className="w-full text-center leading-tight hyphens-auto [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:auto_5] [overflow-wrap:break-word]">
+							<span className="w-full text-center leading-tight hyphens-auto [hyphenate-limit-chars:auto_5] [overflow-wrap:break-word]">
 								{tCategories(code)}
 							</span>
 						</ToggleGroupItem>

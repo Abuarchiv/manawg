@@ -152,6 +152,7 @@ export function StartStage({
 				// A row of its own, so that the button stays next to the chore it belongs to.
 				<button
 					type="button"
+					tabIndex={0}
 					onClick={onShowLater}
 					className="relative flex min-w-0 basis-full flex-wrap gap-x-1.5 rounded-md text-left text-meta leading-snug font-medium outline-none after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:ring-3 focus-visible:ring-ring"
 				>

@@ -32,7 +32,7 @@ export function StoryQuote({ id, story, toViewer, isOwn }: StoryQuoteProps) {
 				<p className="text-xs leading-[1.125rem] text-muted-foreground">
 					{toViewer ? t('replyToYou') : t('replyTo', { name: story.name })}
 				</p>
-				<p className="mt-0.5 line-clamp-2 text-body font-semibold text-balance break-words hyphens-auto [-webkit-hyphenate-limit-before:4] [hyphenate-limit-chars:8_4_4]">
+				<p className="mt-0.5 line-clamp-2 text-body font-semibold text-balance break-words hyphens-auto [hyphenate-limit-chars:8_4_4]">
 					{story.subject}
 				</p>
 			</div>

@@ -41,6 +41,7 @@ function ActiveFilter({
 	return (
 		<button
 			type="button"
+			tabIndex={0}
 			aria-label={t('removeFilter', { name })}
 			onClick={() => {
 				haptic('selection');
@@ -128,6 +129,7 @@ export function ActivityFilters({
 											<button
 												key={person.id}
 												type="button"
+												tabIndex={0}
 												aria-pressed={person.id === who}
 												onClick={() => choose(() => onWho(person.id === who ? null : person.id))}
 												className="group flex w-1/4 min-w-[4rem] flex-col items-center gap-2 rounded-2xl pt-1 outline-none transition-transform duration-200 focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-[0.94]"
@@ -152,6 +154,7 @@ export function ActivityFilters({
 										<button
 											key={option}
 											type="button"
+											tabIndex={0}
 											aria-pressed={option === area}
 											onClick={() => choose(() => onArea(option === area ? null : option))}
 											className={cn(

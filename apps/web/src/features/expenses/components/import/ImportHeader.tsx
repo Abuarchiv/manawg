@@ -35,6 +35,7 @@ export function ImportHeader({
 				{onBack ? (
 					<button
 						type="button"
+						tabIndex={0}
 						className={cn(BACK, 'px-4 text-sm font-semibold disabled:opacity-50')}
 						disabled={disabled}
 						onClick={onBack}

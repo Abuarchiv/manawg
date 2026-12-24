@@ -41,6 +41,7 @@ export const BoughtRow = memo(function BoughtRow(row: ShoppingRowProps) {
 				trigger={
 					<button
 						type="button"
+						tabIndex={0}
 						className="flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-2xl text-left text-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 					/>
 				}

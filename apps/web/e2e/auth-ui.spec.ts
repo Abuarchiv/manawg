@@ -3,7 +3,7 @@
 
 import { expect, type Page, type Route, test } from '@playwright/test';
 
-import { mockNoWgs, skipUnlessDbDown } from './support/helpers';
+import { FIXTURE_WG, mockNoWgs, skipUnlessDbDown } from './support/helpers';
 
 // These specs answer the Supabase /auth/v1 and /api/auth requests through page routes.
 // They run on the second fixture server, built with a fake Supabase project
@@ -212,6 +212,69 @@ test.describe('auth registration code', () => {
 		await page.getByRole('button', { name: 'Andere E-Mail-Adresse verwenden' }).click();
 		await expect(page.getByLabel('Dein Name')).toHaveValue('Mina');
 		await expect(page.getByLabel('E-Mail-Adresse')).toHaveValue('Neu@Example.invalid');
+	});
+});
+
+test.describe('invitation for someone new', () => {
+	skipUnlessDbDown();
+
+	test('leads from the link over the join button and a new account into the flat', async ({
+		page,
+	}) => {
+		const token = 'fixture-invite-token01';
+		await page.setViewportSize({ width: 360, height: 640 });
+		await page.route(`**/api/wg/invites/${token}/preview`, (route) =>
+			route.fulfill({ json: { wgName: 'Altbau', inviterName: 'Mika', memberCount: 1 } }),
+		);
+		await page.route(`**/api/wg/invites/${token}`, (route) =>
+			route.fulfill({ json: { wg: { name: 'Altbau', shareCode: FIXTURE_WG.shareCode } } }),
+		);
+		await page.route('**/api/wg/mine', (route) => route.fulfill({ json: { wgs: [] } }));
+		await page.route('**/api/auth/code-request', (route) => route.fulfill({ json: { ok: true } }));
+		await page.route('**/api/auth/code-verify', async (route) => {
+			// The real route sets the session cookies and this hint; the middleware keeps the hint only
+			// next to a session cookie. The other project name stops the server from checking it.
+			const url = new URL(route.request().url()).origin;
+			await page.context().addCookies([
+				{ name: 'sb-mock-auth-token', value: 'mock', url },
+				{ name: 'manawg_signed_in', value: '1', url },
+			]);
+			await route.fulfill({ json: { sessionEstablished: true } });
+		});
+		await page.route('**/api/auth/identities', (route) =>
+			route.fulfill({
+				json: { email: 'neu@example.invalid', hasPassword: false, hasGoogle: false, name: 'Neu' },
+			}),
+		);
+		let joinedWith: unknown;
+		await page.route('**/api/wg/*/members', (route) => {
+			joinedWith = route.request().postDataJSON();
+			return route.fulfill({ json: { member: { id: 'm1', name: 'Neu', role: 'member' } } });
+		});
+
+		await page.goto(`/invite/${token}`);
+		await expect(
+			page.getByRole('heading', { name: 'Altbau', exact: true, level: 1 }),
+		).toBeVisible();
+		await expect(page.getByText('Mika lädt dich ein', { exact: true })).toBeVisible();
+		await page.getByRole('link', { name: 'WG beitreten', exact: true }).click();
+
+		await expect(page).toHaveURL(`/signup?next=${encodeURIComponent(`/invite/${token}`)}`);
+		await expect(page.getByText('Mika lädt dich in die WG „Altbau“ ein')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Mit Google registrieren' })).toBeVisible();
+		await page.getByLabel('Dein Name').fill('Neu');
+		await page.getByLabel('E-Mail-Adresse').fill('neu@example.invalid');
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		// The last digit submits the form.
+		await page.getByLabel('8-stelliger Code').fill('12345678');
+
+		await expect(page).toHaveURL(`/invite/${token}`);
+		const flat = page.waitForRequest((request) =>
+			new URL(request.url()).pathname.endsWith(`/wg/${FIXTURE_WG.shareCode}`),
+		);
+		await page.getByRole('button', { name: 'Beitreten als Neu', exact: true }).click();
+		await flat;
+		expect(joinedWith).toEqual({ name: 'Neu', inviteToken: token });
 	});
 });
 

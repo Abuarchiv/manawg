@@ -64,7 +64,7 @@ export function OpenReminders({
 									</span>
 								)}
 								<span className="text-meta">{text(item.title)}</span>
-								<span className="line-clamp-2 text-body leading-tight font-bold text-pretty [overflow-wrap:anywhere] @max-[13rem]:hyphens-auto [-webkit-hyphenate-limit-after:3] [-webkit-hyphenate-limit-before:3] [hyphenate-limit-chars:8_3_3]">
+								<span className="line-clamp-2 text-body leading-tight font-bold text-pretty [overflow-wrap:anywhere] @max-[13rem]:hyphens-auto [hyphenate-limit-chars:8_3_3]">
 									{what}
 								</span>
 								{!post && (

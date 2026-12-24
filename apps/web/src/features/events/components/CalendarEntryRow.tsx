@@ -111,6 +111,7 @@ export function CalendarEntryRow({
 		return (
 			<button
 				type="button"
+				tabIndex={0}
 				onClick={(event) => onSelect(entry.occurrence, event.currentTarget.querySelector('img'))}
 				className={ROW}
 			>

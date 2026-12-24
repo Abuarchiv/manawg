@@ -131,6 +131,7 @@ export function PostReuseSheet({
 							<li>
 								<button
 									type="button"
+									tabIndex={0}
 									onClick={() => setAppointment(guess)}
 									aria-label={t('calendarAria', { subject: actionSubject })}
 									className={ROW}

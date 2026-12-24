@@ -79,6 +79,7 @@ export function StoryTray({
 						<li key={person.memberId}>
 							<button
 								type="button"
+								tabIndex={0}
 								aria-label={t(isMe ? 'openOwn' : fresh ? 'openNew' : 'open', {
 									name: person.name,
 								})}

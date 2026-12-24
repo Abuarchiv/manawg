@@ -329,6 +329,7 @@ function ShareRow({
 			{!isPayerShare && canSettle && split.amountCents > 0 && (
 				<button
 					type="button"
+					tabIndex={0}
 					onClick={onAsk}
 					disabled={disabled}
 					aria-label={t(settled ? 'markOpenAria' : 'markPaidAria', { name: who })}

@@ -53,6 +53,7 @@ function PasswordInput({ className, ...props }: React.ComponentProps<'input'>) {
 			/>
 			<button
 				type="button"
+				tabIndex={0}
 				data-password-toggle
 				aria-pressed={visible}
 				aria-label={visible ? t('hidePassword') : t('showPassword')}

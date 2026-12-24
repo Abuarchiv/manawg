@@ -88,7 +88,7 @@ export function EntryStage({
 	back?: { label: string; onClick: () => void; disabled?: boolean } | undefined;
 	action?: ReactNode;
 	photo?: StagePicture | undefined;
-	/** The photo gets its own room below the headline instead of sitting beside it. */
+	/** The photo gets its own room below the headline instead of sitting beside it. On a very low screen it yields to the main action. */
 	tall?: boolean;
 	children: ReactNode;
 }) {
@@ -104,6 +104,7 @@ export function EntryStage({
 				{back && (
 					<button
 						type="button"
+						tabIndex={0}
 						onClick={back.onClick}
 						disabled={back.disabled}
 						aria-label={back.label}
@@ -135,7 +136,12 @@ export function EntryStage({
 				{children}
 			</div>
 			{photo && (
-				<div className={cn('relative flex-1', tall ? 'min-h-44' : 'min-h-20 @max-[14rem]:hidden')}>
+				<div
+					className={cn(
+						'relative flex-1',
+						tall ? 'min-h-44 [@media(max-height:600px)]:min-h-0' : 'min-h-20 @max-[14rem]:hidden',
+					)}
+				>
 					<StagePhoto key={photo} picture={photo} />
 				</div>
 			)}

@@ -256,10 +256,10 @@ export function StoryViewer({
 						/>
 					))}
 					{/* The picture is a touch surface; these two and the arrow keys do the same. */}
-					<button type="button" className="sr-only" onClick={() => changeStory(-1)}>
+					<button type="button" tabIndex={0} className="sr-only" onClick={() => changeStory(-1)}>
 						{t('previous')}
 					</button>
-					<button type="button" className="sr-only" onClick={() => changeStory(1)}>
+					<button type="button" tabIndex={0} className="sr-only" onClick={() => changeStory(1)}>
 						{t('next')}
 					</button>
 					<p aria-live="polite" className="sr-only">

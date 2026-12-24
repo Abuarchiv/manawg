@@ -88,7 +88,7 @@ export function FeedRow({
 	const sentence = (
 		<p
 			className={cn(
-				'[overflow-wrap:anywhere] @max-[15rem]:hyphens-auto [-webkit-hyphenate-limit-before:4] [hyphenate-limit-chars:8_4_4]',
+				'[overflow-wrap:anywhere] @max-[15rem]:hyphens-auto [hyphenate-limit-chars:8_4_4]',
 				small ? 'text-meta' : 'text-body leading-snug',
 			)}
 		>

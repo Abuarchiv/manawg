@@ -183,6 +183,7 @@ export function DataTab({
 							<li key={key} className={CARD_WIDTH}>
 								<button
 									type="button"
+									tabIndex={0}
 									disabled={exportPending !== null && !pending}
 									aria-disabled={pending}
 									aria-label={pending ? t('csvPendingAria', { label }) : t('csvAria', { label })}

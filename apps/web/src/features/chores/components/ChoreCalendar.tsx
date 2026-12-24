@@ -125,6 +125,7 @@ function WeekDays({
 					<li key={day.key} className="relative min-w-0">
 						<button
 							type="button"
+							tabIndex={0}
 							aria-pressed={day.key === selected}
 							aria-current={today ? 'date' : undefined}
 							aria-label={t('day', {

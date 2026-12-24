@@ -80,6 +80,7 @@ export function DayStrip({
 							<button
 								key={day.getTime()}
 								type="button"
+								tabIndex={0}
 								aria-pressed={pressed}
 								aria-label={dayText(day)}
 								onClick={() => onChange(inputValue(day))}

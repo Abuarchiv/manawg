@@ -27,7 +27,13 @@ export function DraftRow({
 	const picture = expensePicture(description, category);
 	return (
 		<div className="-mx-5">
-			<button type="button" aria-haspopup="dialog" onClick={onOpen} className={LEDGER_ROW}>
+			<button
+				type="button"
+				tabIndex={0}
+				aria-haspopup="dialog"
+				onClick={onOpen}
+				className={LEDGER_ROW}
+			>
 				<span className="flex size-[56px] shrink-0 items-center justify-center rounded-2xl border-2 border-dashed border-input">
 					<ThingPhoto key={picture} thing={picture} box={42} />
 				</span>

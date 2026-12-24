@@ -54,6 +54,7 @@ export function InventoryRow({
 					    below the name instead of breaking it. */}
 					<button
 						type="button"
+						tabIndex={0}
 						id={`inventory-${item.id}`}
 						data-inventory-item
 						onClick={() => onOpen(item)}

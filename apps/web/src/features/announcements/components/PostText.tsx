@@ -1,13 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Fragment, type ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { isLongAnnouncementBody } from '@/features/announcements/announcement-card-model';
 import { cn } from '@/shared/lib/cn';
 
-/** Web addresses without the punctuation behind them, and words that may not fit one line. */
-const PARTS = /(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]}])|([\p{L}]{16,})/giu;
+/** Web addresses without the punctuation behind them. */
+const ADDRESSES = /(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]}])/gi;
 
 function WebLink({ href }: { href: string }) {
 	const tCommon = useTranslations('common');
@@ -26,25 +26,17 @@ function WebLink({ href }: { href: string }) {
 	);
 }
 
-/** Addresses as links, and long words that may break at a syllable. */
+/** Addresses as links. */
 export function withLinks(text: string): ReactNode[] {
-	// Two groups: every address sits at index 1, 4, 7 …, every long word right behind it.
-	return text.split(PARTS).map((part, index) => {
-		if (!part) return null;
-		const kind = index % 3;
-		return (
+	// One group: every second part is an address.
+	return text.split(ADDRESSES).map((part, index) =>
+		index % 2 ? (
 			// biome-ignore lint/suspicious/noArrayIndexKey: the parts of a text are static
-			<Fragment key={index}>
-				{kind === 1 ? (
-					<WebLink href={part} />
-				) : kind === 2 ? (
-					<span className="hyphens-auto">{part}</span>
-				) : (
-					part
-				)}
-			</Fragment>
-		);
-	});
+			<WebLink key={index} href={part} />
+		) : (
+			part
+		),
+	);
 }
 
 /** Text of a post. Addresses can be tapped, and a long text starts shortened. */

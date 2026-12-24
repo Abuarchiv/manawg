@@ -317,6 +317,7 @@ function ActionRow({
 	return (
 		<button
 			type="button"
+			tabIndex={0}
 			onClick={onClick}
 			className={cn(
 				// Sides and icon keep their size with large text, so that "Bearbeiten" fits on one line.

@@ -117,6 +117,7 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 									</a>
 									<button
 										type="button"
+										tabIndex={0}
 										disabled={feed.busy}
 										onClick={() => feed.setConfirm('rotate')}
 										className={ACTION_ROW}
@@ -125,6 +126,7 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 									</button>
 									<button
 										type="button"
+										tabIndex={0}
 										disabled={feed.busy}
 										onClick={() => feed.setConfirm('revoke')}
 										className={ACTION_ROW}

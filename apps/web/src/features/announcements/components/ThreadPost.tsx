@@ -27,6 +27,7 @@ export function ThreadPostSummary({
 	return (
 		<button
 			type="button"
+			tabIndex={0}
 			aria-expanded={false}
 			aria-label={t('showPost', { subject: actionSubject })}
 			onClick={onExpand}

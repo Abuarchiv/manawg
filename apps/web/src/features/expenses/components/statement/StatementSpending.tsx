@@ -39,6 +39,7 @@ export function StatementSpending({
 					<li key={category} className="flex min-w-0 flex-col">
 						<button
 							type="button"
+							tabIndex={0}
 							aria-expanded={open}
 							onClick={() => setPicked(open ? null : category)}
 							className="flex min-h-15 min-w-0 items-center gap-3 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"

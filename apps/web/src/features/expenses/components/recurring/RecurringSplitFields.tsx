@@ -123,6 +123,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 				<span>{mode === 'equal' ? t('equalSummary', { count: taking.length }) : t(mode)}</span>
 				<button
 					type="button"
+					tabIndex={0}
 					aria-expanded={open}
 					aria-label={t('open')}
 					onClick={() => setOpen((current) => !current)}

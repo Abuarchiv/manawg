@@ -43,6 +43,7 @@ export function QuantityStepper({
 		>
 			<button
 				type="button"
+				tabIndex={0}
 				// Stays focusable at 0, so keyboard users do not lose their place.
 				aria-disabled={empty}
 				onClick={() => !empty && step(-1)}
@@ -67,6 +68,7 @@ export function QuantityStepper({
 			</p>
 			<button
 				type="button"
+				tabIndex={0}
 				onClick={() => step(1)}
 				aria-label={t('stepper.increaseAria', { name })}
 				className={STEP}

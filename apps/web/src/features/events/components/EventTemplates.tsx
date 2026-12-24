@@ -53,6 +53,7 @@ export function EventTemplates({
 					<button
 						key={choice.id}
 						type="button"
+						tabIndex={0}
 						onClick={() => onPick(choice)}
 						className="flex w-21.5 shrink-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1 text-center text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
 					>

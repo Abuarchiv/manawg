@@ -639,9 +639,8 @@ body:has(.story input:focus) [data-app-frame] {
 
 /* Body text; everything is in rem and follows the browser's text size. */
 body {
-	/* Where hyphens are on, they part long words only and never leave a stub behind. */
-	-webkit-hyphenate-limit-before: 5;
-	-webkit-hyphenate-limit-after: 4;
+	/* Where hyphens are on, they part long words only and never leave a stub behind. Without the
+	   -webkit- limits: with them Safari lets long words run out of their box. */
 	hyphenate-limit-chars: 11 5 4;
 	font-size: 0.9375rem;
 	line-height: 1.25rem;

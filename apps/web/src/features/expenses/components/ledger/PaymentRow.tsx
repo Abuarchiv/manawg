@@ -28,6 +28,7 @@ export function PaymentRow({
 		<li>
 			<button
 				type="button"
+				tabIndex={0}
 				aria-haspopup="dialog"
 				onClick={() => onOpen(payment)}
 				className={LEDGER_ROW}

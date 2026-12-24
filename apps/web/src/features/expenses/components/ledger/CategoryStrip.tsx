@@ -81,7 +81,7 @@ export function CategoryStrip({
 							className="transition-[scale] duration-300 ease-[cubic-bezier(0.3,1.8,0.5,1)] group-has-checked/tile:scale-120"
 						/>
 					</span>
-					<span className="w-full text-xs text-muted-foreground hyphens-auto [-webkit-hyphenate-limit-before:5] [hyphenate-limit-chars:auto_5] [overflow-wrap:break-word] group-has-checked/tile:font-semibold group-has-checked/tile:text-foreground">
+					<span className="w-full text-xs text-muted-foreground hyphens-auto [hyphenate-limit-chars:auto_5] [overflow-wrap:break-word] group-has-checked/tile:font-semibold group-has-checked/tile:text-foreground">
 						{tCategories(code)}
 					</span>
 				</label>

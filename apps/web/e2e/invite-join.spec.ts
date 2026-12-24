@@ -419,9 +419,7 @@ test.describe('invitation link', () => {
 					page.getByRole('heading', { name: LONG_NAME, exact: true, level: 1 }),
 				).toBeVisible({ timeout: 60_000 });
 				await expect(page.getByText('Mika lädt dich ein', { exact: true })).toBeVisible();
-				await expect(
-					page.getByRole('link', { name: 'Konto erstellen', exact: true }),
-				).toBeVisible();
+				await expect(page.getByRole('link', { name: 'WG beitreten', exact: true })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Ich habe schon ein Konto' })).toHaveAttribute(
 					'href',
 					`/login?next=${encodeURIComponent(`/invite/${TOKEN}`)}`,
@@ -451,10 +449,29 @@ test.describe('invitation link', () => {
 				await expect(
 					page.getByRole('heading', { name: 'Einladung nicht gültig', level: 1 }),
 				).toBeVisible({ timeout: 60_000 });
-				await expect(page.getByRole('link', { name: 'Konto erstellen' })).toHaveCount(0);
+				await expect(page.getByRole('link', { name: 'WG beitreten' })).toHaveCount(0);
 				await expectNoOverflow(page);
 			});
 		}
+
+		// 360 x 560 is a small phone with the browser's own bars taken off.
+		test('shows the flat and one join button without scrolling on a 360px phone', async ({
+			page,
+		}) => {
+			await openAsGuest(page, 360, {
+				status: 200,
+				json: { wgName: LONG_NAME, inviterName: 'Mika', memberCount: 3 },
+			});
+			await page.setViewportSize({ width: 360, height: 560 });
+			const join = page.getByRole('link', { name: 'WG beitreten', exact: true });
+			await expect(page.getByRole('heading', { level: 1 })).toContainText(LONG_NAME, {
+				timeout: 60_000,
+			});
+			await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+			await expect(join).toBeInViewport({ ratio: 1 });
+			await expect(page.locator('main').getByRole('button', { name: 'Google' })).toHaveCount(0);
+			await expectNoOverflow(page);
+		});
 
 		test('gives a reason to join and shows how many flatmates are in', async ({ page }) => {
 			await openAsGuest(page, 390, {
@@ -462,7 +479,9 @@ test.describe('invitation link', () => {
 				json: { wgName: 'Altbau', inviterName: 'Mika', memberCount: 3 },
 			});
 			await expect(
-				page.getByText('Gemeinsame Ausgaben, Putzplan und Einkaufsliste.', { exact: false }),
+				page.getByText('Mit ManaWG teilt ihr euch Ausgaben, Putzplan und Einkaufsliste', {
+					exact: false,
+				}),
 			).toBeVisible({ timeout: 60_000 });
 			await expect(page.getByText('3 Mitbewohner sind schon dabei')).toBeVisible();
 		});
@@ -536,7 +555,7 @@ test.describe('invitation link', () => {
 					timeout: 60_000,
 				},
 			);
-			await expect(page.getByRole('link', { name: 'Konto erstellen', exact: true })).toBeVisible();
+			await expect(page.getByRole('link', { name: 'WG beitreten', exact: true })).toBeVisible();
 		});
 	});
 });

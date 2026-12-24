@@ -301,6 +301,7 @@ export function AwayRow({ absences }: { absences: Absences }) {
 			<h2 id="chores-away">{t('away')}</h2>
 			<button
 				type="button"
+				tabIndex={0}
 				aria-haspopup="dialog"
 				onClick={() => absences.setOpen(true)}
 				className="flex min-h-15 w-full min-w-0 flex-wrap items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
