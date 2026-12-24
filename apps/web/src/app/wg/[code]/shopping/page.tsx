@@ -139,7 +139,7 @@ export default function ShoppingPage() {
 						}
 					>
 						{(low.length > 0 ? low : inventory).slice(0, 3).map(({ id, name }) => (
-							<GroceryPhoto key={id} name={name} box={48} />
+							<GroceryPhoto key={id} name={name} box={68} />
 						))}
 					</PlaceStrip>
 				)}

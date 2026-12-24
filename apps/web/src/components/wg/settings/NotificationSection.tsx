@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Switch } from '@/components/animate-ui/components/base/switch';
 import { InstallButton } from '@/components/app/InstallButton';
 import { Button } from '@/components/ui/button';
-import { BellOffIcon } from '@/components/ui/icons';
+import { BellOffIcon, ChevronDownIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
@@ -35,16 +35,16 @@ function RowPhoto({ thing, on }: { thing: Thing | null; on: boolean }) {
 		<span
 			aria-hidden
 			className={cn(
-				'flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary transition-[filter,opacity] duration-300',
+				'flex size-12 shrink-0 items-center justify-center transition-[filter,opacity] duration-300',
 				!on && 'opacity-45 grayscale',
 			)}
 		>
-			<TopicPhoto thing={thing} box={37} />
+			<TopicPhoto thing={thing} box={48} />
 		</span>
 	);
 }
 
-/** A choice as the second line of its row, on a light ground. The native picker lies over it, a full 44 px high. */
+/** A choice as the second line of its row, with the arrow of a value that can be changed. The native picker lies over it, a full 44 px high. */
 function ValueSelect<Value extends string | number>({
 	label,
 	value,
@@ -57,8 +57,13 @@ function ValueSelect<Value extends string | number>({
 	onChange: (value: Value) => void;
 }) {
 	return (
-		<span className="relative mt-0.5 inline-flex max-w-full rounded-lg bg-secondary px-2 py-0.5 font-medium text-foreground has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
+		<span className="relative mt-0.5 inline-flex max-w-full items-center gap-1 rounded-lg font-medium text-foreground has-[select:focus-visible]:ring-3 has-[select:focus-visible]:ring-ring">
 			<span aria-hidden>{options.find((option) => option.value === value)?.label}</span>
+			<ChevronDownIcon
+				aria-hidden
+				className="size-3.5 shrink-0 text-muted-foreground"
+				strokeWidth={2.5}
+			/>
 			<select
 				value={value}
 				onChange={(event) => {

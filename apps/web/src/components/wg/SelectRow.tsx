@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { DetailRow, FIELD_VALUE, ROW_FOCUS } from './DetailRow';
+import { DetailRow, FieldValue, ROW_FOCUS } from './DetailRow';
 
 /** A form row that is a native select as a whole: the select lies invisibly over it. */
 export function SelectRow({
@@ -27,9 +27,7 @@ export function SelectRow({
 			label={<label htmlFor={id}>{label}</label>}
 			className={cn(ROW_FOCUS, disabled && 'opacity-50')}
 		>
-			<span aria-hidden className={FIELD_VALUE}>
-				{display}
-			</span>
+			<FieldValue>{display}</FieldValue>
 			<select
 				id={id}
 				data-slot="native-select"

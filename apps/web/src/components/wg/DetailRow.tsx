@@ -1,13 +1,26 @@
 import type { ReactNode } from 'react';
+import { ChevronDownIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 
 /** Focus ring of a form row whose own control is invisible or has no border. */
 export const ROW_FOCUS =
 	'relative has-[:is(select,input,button):focus-visible]:rounded-lg has-[:is(select,input,button):focus-visible]:ring-3 has-[:is(select,input,button):focus-visible]:ring-ring';
 
-/** Ground under the value of a row that can be changed; a value that can only be read has none. */
-export const FIELD_VALUE =
-	'flex min-h-9 min-w-0 items-center gap-2 rounded-xl bg-secondary px-[min(0.875rem,3.5vw)] [overflow-wrap:anywhere] hyphens-auto dark:bg-accent';
+/** Value of a row that can be changed: the arrow says so, a value that can only be read has none. */
+export function FieldValue({ className, children }: { className?: string; children: ReactNode }) {
+	return (
+		<span
+			aria-hidden
+			className={cn(
+				'flex min-h-9 min-w-0 items-center gap-2 [overflow-wrap:anywhere] hyphens-auto',
+				className,
+			)}
+		>
+			{children}
+			<ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" strokeWidth={2.5} />
+		</span>
+	);
+}
 
 /** One fact in a sheet: label on the left, value or control on the right. */
 export function DetailRow({

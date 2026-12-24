@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useDayText } from '@/core/hooks/use-day-text';
 import { cn } from '@/shared/lib/cn';
-import { DetailRow, FIELD_VALUE, ROW_FOCUS } from './DetailRow';
+import { DetailRow, FieldValue, ROW_FOCUS } from './DetailRow';
 
 /**
  * A form row that is the platform's date picker as a whole: the native field lies invisibly over
@@ -47,16 +47,11 @@ export function DayRow({
 			label={<label htmlFor={id}>{label}</label>}
 			className={cn(ROW_FOCUS, disabled && 'opacity-50')}
 		>
-			<span
-				aria-hidden
-				className={cn(
-					FIELD_VALUE,
-					quiet && 'text-muted-foreground',
-					errorId && 'text-destructive-text',
-				)}
+			<FieldValue
+				className={cn(quiet && 'text-muted-foreground', errorId && 'text-destructive-text')}
 			>
 				{shown ?? (day && !Number.isNaN(day.getTime()) ? dayText(day, 'short') : empty)}
-			</span>
+			</FieldValue>
 			<input
 				id={id}
 				type="date"

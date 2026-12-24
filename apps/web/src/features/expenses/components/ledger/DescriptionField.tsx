@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 import { FieldError } from '@/components/ui/field';
+import { ChevronDownIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
@@ -68,9 +69,14 @@ export function DescriptionField({
 					aria-controls={choosing ? stripId : undefined}
 					disabled={disabled}
 					onClick={() => setChoosing(!choosing)}
-					className="min-h-11 max-w-36 rounded-3xl bg-primary px-4 max-[350px]:px-2.5 max-[350px]:text-[0.8125rem] py-1.5 text-sm leading-4 font-semibold text-balance text-primary-foreground outline-none hyphens-auto focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-secondary disabled:opacity-50 motion-safe:transition-transform motion-safe:active:scale-95"
+					className="flex min-h-11 max-w-40 shrink-0 items-center gap-2 rounded-lg pl-2 text-left text-body leading-tight font-semibold text-balance outline-none hyphens-auto max-[350px]:text-sm focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50 motion-safe:transition-transform motion-safe:active:scale-95"
 				>
 					{tCategories(category)}
+					<ChevronDownIcon
+						aria-hidden
+						className="size-4 shrink-0 text-muted-foreground"
+						strokeWidth={2.5}
+					/>
 				</button>
 			</div>
 			{error && <FieldError id={`${id}-error`}>{error}</FieldError>}

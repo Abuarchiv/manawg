@@ -32,6 +32,7 @@ Every size comes from this table. A new screen picks from it instead of adding a
 | Lines | content starts at 20, the words of every row start at 80 |
 | Between sections | 24, in the settings 32 |
 
+- On a colored surface the thing is a little too large for it and looks out over the top edge (`LeadPhoto`, `FeedPost`, `PlaceStrip`). It never covers words.
 - Photos are never cut off. `fitThing` sizes them so that a banana and a bottle look equally large in the same box.
 - Text may shrink below its step only to keep a long word in one piece on a narrow phone.
 
@@ -40,7 +41,7 @@ Every size comes from this table. A new screen picks from it instead of adding a
 Every page of the flat is built the same way: the title, one large surface in the color of a person, then rows on the plain page ground. Yellow heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
 
 - **Color is a person.** `PersonPanel` is the one large surface: your chore in your color, a debt in the color of the other person, an expense in the color of whoever paid. It turns yellow the moment the thing is done and is grey (`bg-secondary`) while it is nobody's. Its words and its button are dark in both themes. In rows the person is a small face on the corner of the picture (`PersonThing`).
-- **No other boxes.** Photos stand directly on the page, in rows and grids. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons and the strip that leads to a page behind this one (`PlaceStrip`). There is no second grey.
+- **No other boxes.** Photos stand directly on the page, in rows and grids. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons and the strip that leads to a page behind this one (`PlaceStrip`). There is no second grey. A value that is chosen in a form row has no ground, only an arrow behind it (`FieldValue`), and icons of rows have none either.
 - **The content of the panel** is the same everywhere (`lead-card.tsx`): the words on the left, one large photo at the same place on the right, at most one button. Sheets about a thing start with it too.
 - **Nothing to do** is `QuietCard`: the same content with one photo and at most one button. Suggestions to begin with follow below it.
 - **Grids and strips** (`ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
@@ -51,6 +52,8 @@ Every page of the flat is built the same way: the title, one large surface in th
 - **Settings** start with your own panel and the people of the flat. Each further area is a row that opens a page.
 
 ## What the flat does: stories, feed and the done moment
+
+In the feed only an expense gets a colored picture. A finished chore and a purchase are two lines with their thing on the right, so that the stream has a rhythm.
 
 The start page shows what people did, not what the app counted.
 

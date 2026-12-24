@@ -12,7 +12,7 @@ export const LEAD_TITLE = 'text-[1.75rem] leading-[1.1] font-cut break-words hyp
 /** Optical size of the photo in it. */
 export const LEAD_BOX = 148;
 
-/** Place of the photo; it never runs over the edge. */
+/** Place of the photo. In a `PersonPanel` the thing is larger and looks out over the top edge. */
 export function LeadPhoto({
 	thing,
 	className,
@@ -26,7 +26,7 @@ export function LeadPhoto({
 	return (
 		<span
 			aria-hidden
-			className="absolute inset-y-0 right-0 -z-10 flex w-[42%] items-center justify-center @max-[14rem]:hidden [&_img]:max-w-full"
+			className="absolute inset-y-0 right-0 -z-10 flex w-[42%] items-center justify-center @max-[14rem]:hidden [&_img]:max-w-full in-data-person-panel:-top-6 in-data-person-panel:-right-2 in-data-person-panel:[&_img]:scale-[1.16]"
 		>
 			{thing && (
 				<ThingPhoto
@@ -58,6 +58,7 @@ export function PersonPanel({
 }) {
 	return (
 		<div
+			data-person-panel
 			className={cn(
 				'min-w-0 rounded-3xl px-5 py-3 transition-[background-color] duration-300',
 				(name || done) &&

@@ -309,7 +309,7 @@ export default function ExpensesPage() {
 						}
 					>
 						{fixedThings.map((thing) => (
-							<ThingPhoto key={thing} thing={thing} box={48} />
+							<ThingPhoto key={thing} thing={thing} box={68} />
 						))}
 					</PlaceStrip>
 				)}

@@ -209,13 +209,10 @@ export function RemoveMenu({
 	);
 }
 
-/** Picture ground for rows without a person or a thing; a circle would stand for a person. */
+/** Icon in the place of the picture, for rows without a person or a thing. */
 export function RowIcon({ children }: { children: ReactNode }) {
 	return (
-		<span
-			aria-hidden
-			className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary [&_svg]:size-5.5"
-		>
+		<span aria-hidden className="flex size-12 shrink-0 items-center justify-center [&_svg]:size-7">
 			{children}
 		</span>
 	);

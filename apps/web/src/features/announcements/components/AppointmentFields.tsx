@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { DayRow } from '@/components/wg/DayRow';
-import { DetailRow, FIELD_VALUE, ROW_FOCUS } from '@/components/wg/DetailRow';
+import { DetailRow, FieldValue, ROW_FOCUS } from '@/components/wg/DetailRow';
 import { todayInputValue } from '@/core/utils/local-date';
 import type { Appointment } from '@/features/announcements/appointment';
 import { cn } from '@/shared/lib/cn';
@@ -35,9 +35,9 @@ export function AppointmentFields({
 				label={<label htmlFor={`${id}-time`}>{t('timeLabel')}</label>}
 				className={cn(ROW_FOCUS, disabled && 'opacity-50')}
 			>
-				<span aria-hidden className={cn(FIELD_VALUE, !value.time && 'text-muted-foreground')}>
+				<FieldValue className={cn(!value.time && 'text-muted-foreground')}>
 					{value.time ? t('time', { time: value.time }) : t('allDay')}
-				</span>
+				</FieldValue>
 				<input
 					id={`${id}-time`}
 					type="time"
