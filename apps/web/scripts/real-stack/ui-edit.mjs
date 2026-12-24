@@ -102,6 +102,14 @@ const confirm = async (p) => {
 			.click();
 	else if (await armed.count()) await armed.first().click();
 };
+/** Rare actions of an open sheet live behind its three dots. */
+const more = async (p, entry) => {
+	await p
+		.getByRole('dialog')
+		.getByRole('button', { name: /^Weitere Aktionen/ })
+		.click();
+	await p.getByRole('menuitem', { name: entry }).click();
+};
 const sheet = (p, name) => p.getByRole('dialog', { name });
 const button = (p, name) => p.getByRole('button', { name, exact: true });
 /** Toasts may repeat the name, so only list rows count. */
@@ -125,7 +133,7 @@ await step(a, 'shopping-edit-long', async (p) => {
 });
 await step(a, 'shopping-delete-empty', async (p) => {
 	await actions(p, new RegExp(`^Artikelaktionen: ${SHORT}`));
-	await pick(p, /entfernen|löschen/i);
+	await more(p, /entfernen|löschen/i);
 	await confirm(p);
 	await gone(p, SHORT);
 });
@@ -147,11 +155,7 @@ await step(a, 'supply-edit-long', async (p) => {
 	await p.getByText(SHORT).first().waitFor();
 });
 await step(a, 'supply-remove-empty', async (p) => {
-	await p
-		.getByRole('button', { name: / entfernen$/ })
-		.filter({ visible: true })
-		.first()
-		.click();
+	await more(p, /entfernen|löschen/i);
 	await confirm(p);
 	await gone(p, SHORT);
 });
@@ -243,7 +247,7 @@ await step(a, 'expense-delete-empty', async (p) => {
 	const ask = p.getByRole('alertdialog');
 	await button(ask, 'Wieder als offen markieren').click();
 	await ask.waitFor({ state: 'detached' });
-	await button(sheet(p, 'Ausgabe'), 'Löschen').click();
+	await more(p, /löschen/i);
 	await confirm(p);
 	await p.getByRole('button', { name: /^Details öffnen:/ }).waitFor({ state: 'detached' });
 });
@@ -252,33 +256,29 @@ await step(a, 'expense-delete-empty', async (p) => {
 await step(a, 'recurring-details', async (p) => {
 	await open(p, '/recurring');
 	await p.getByRole('button', { name: /^Details öffnen: Internet/ }).click();
-	await p.getByRole('button', { name: 'Internet löschen' }).waitFor();
+	await sheet(p, 'Fixkosten').waitFor();
 });
 await step(a, 'recurring-pause', async (p) => {
-	await p.getByRole('button', { name: /^Pausieren: Internet/ }).click();
+	await more(p, /^Pausieren/);
 	await wait(800);
 });
 await step(a, 'recurring-delete-empty', async (p) => {
-	await p.getByRole('button', { name: 'Internet löschen' }).click();
+	await open(p, '/recurring');
+	await p.getByRole('button', { name: /^Details öffnen: Internet/ }).click();
+	await more(p, /löschen/i);
 	await confirm(p);
 	await p.getByRole('button', { name: /^Details öffnen: Internet/ }).waitFor({ state: 'detached' });
 });
 
-// ---- Statement: month navigation
-await step(a, 'statement-prev', async (p) => {
-	await open(p, '/statement');
-	await p.getByRole('button', { name: 'Vorheriger Monat' }).click();
-	await wait(600);
-});
-await step(a, 'statement-next', async (p) => {
-	await p.getByRole('button', { name: 'Nächster Monat' }).click();
-	await p.getByRole('button', { name: 'Nächster Monat' }).click();
-	await wait(600);
-});
-
+const eventDay = (p) =>
+	p
+		.getByRole('button', { name: /, 1 Termin/ })
+		.first()
+		.click();
 // ---- Calendar: event sheet, edit, month view, delete
 await step(a, 'calendar-event', async (p) => {
 	await open(p, '/calendar');
+	await eventDay(p);
 	await p
 		.getByRole('button', { name: /Hausversammlung/ })
 		.first()
@@ -295,15 +295,15 @@ await step(a, 'calendar-edit-long', async (p) => {
 });
 await step(a, 'calendar-month', async (p) => {
 	await open(p, '/calendar');
-	await button(p, 'Monat').click();
+	await p.getByRole('button', { name: /^Nächster Monat/ }).click();
 	await p.getByRole('grid').waitFor();
 });
 await step(a, 'calendar-delete-empty', async (p) => {
 	const event = p.getByRole('button').filter({ hasText: LONG });
-	await button(p, 'Agenda').click();
+	await open(p, '/calendar');
+	await eventDay(p);
 	await event.first().click();
-	await button(sheet(p, 'Termin'), 'Weitere Aktionen').click();
-	await pick(p, /löschen/i);
+	await more(p, /löschen/i);
 	await confirm(p);
 	await event.first().waitFor({ state: 'detached' });
 });
@@ -350,29 +350,31 @@ await step(a, 'chat-delete', async (p) => {
 });
 
 // ---- Settings tabs + dark mode
+const look = (p, name) => p.getByRole('radio', { name, exact: true }).click();
 await step(a, 'settings-notifications', async (p) => {
 	await open(p, '/settings');
-	await p.getByRole('tab', { name: 'Benachrichtigungen', exact: true }).click();
+	await p.getByRole('link', { name: /^Benachrichtigungen/ }).click();
 	await wait(500);
 });
 await step(a, 'settings-access', async (p) => {
-	await p.getByRole('tab', { name: 'Zugang' }).click();
+	await open(p, '/settings');
+	await p.getByRole('link', { name: /^Zugang/ }).click();
 	await wait(500);
 });
 await step(a, 'settings-data', async (p) => {
-	await p.getByRole('tab', { name: 'Daten' }).click();
+	await open(p, '/settings');
+	await p.getByRole('link', { name: /^Daten/ }).click();
 	await wait(500);
 });
 await step(a, 'dark-on', async (p) => {
-	await p.getByRole('tab', { name: 'Profil' }).click();
-	// The three looks are radios under their pictures.
-	await p.getByRole('radio', { name: 'Dunkel' }).check({ force: true });
+	await open(p, '/settings');
+	await look(p, 'Dunkel');
 	await wait(400);
 });
 await step(a, 'dark-dashboard', async (p) => open(p, ''));
 await step(b, 'dark-b-chat', async (p) => {
 	await open(p, '/settings');
-	await p.getByRole('radio', { name: 'Dunkel' }).check({ force: true });
+	await look(p, 'Dunkel');
 	await open(p, '/chat');
 });
 await step(b, 'dark-b-activity', async (p) => {
@@ -382,7 +384,7 @@ await step(b, 'dark-b-activity', async (p) => {
 });
 await step(a, 'light-back', async (p) => {
 	await open(p, '/settings');
-	await p.getByRole('radio', { name: 'Hell' }).check({ force: true });
+	await look(p, 'Hell');
 	await wait(300);
 });
 

@@ -98,7 +98,7 @@ await step(A, 'login', async (p) => {
 	await p.getByLabel('WG-Name').fill('Echte WG');
 	await p.getByRole('button', { name: 'WG erstellen', exact: true }).click();
 	// An early submit races the account-name prefill; the stale "fehlt" error must clear by itself.
-	const live = p.getByRole('heading', { name: 'WG erstellt', exact: true });
+	const live = p.getByRole('heading', { name: 'Echte WG', exact: true });
 	const stale = p.getByText('Dein Anzeigename fehlt.');
 	await live.or(stale).first().waitFor({ timeout: 15_000 });
 	if (await stale.count()) {
@@ -109,25 +109,16 @@ await step(A, 'login', async (p) => {
 });
 let inviteUrl = '';
 await step(A, 'invite-link', async (p) => {
-	const text = await p.getByRole('button', { name: 'Einladungslink kopieren' }).innerText();
-	inviteUrl = text.match(/https?:\/\/\S+\/invite\/\S+/)?.[0] ?? '';
-	if (!inviteUrl) throw new Error(`no invite link: ${text}`);
-	await p.getByRole('button', { name: 'Zur WG', exact: true }).click();
+	const share = await p.getByRole('link', { name: /^Per WhatsApp teilen/ }).getAttribute('href');
+	inviteUrl = decodeURIComponent(share ?? '').match(/https?:\/\/\S+\/invite\/[\w-]+/)?.[0] ?? '';
+	if (!inviteUrl) throw new Error(`no invite link: ${share}`);
+	await p.getByRole('button', { name: 'Später einladen', exact: true }).click();
 	await p.waitForURL(/\/wg\//);
 	wgPath = new URL(p.url()).pathname.replace(/\/$/, '');
 });
 await step(B, 'join', async (p) => {
 	await p.goto(inviteUrl);
-	const nameField = p.getByLabel('Dein Anzeigename');
-	await nameField.waitFor();
-	// The account name arrives asynchronously; a real person does not click within milliseconds.
-	await p
-		.waitForFunction(() => document.querySelector('input')?.value !== '', null, {
-			timeout: 5000,
-		})
-		.catch(() => {});
-	if (!(await nameField.inputValue())) bug('B join: display name not prefilled');
-	await p.getByRole('button', { name: 'Beitreten', exact: true }).click();
+	await p.getByRole('button', { name: 'Beitreten als Ben', exact: true }).click();
 	await p.waitForURL(/\/wg\//, { timeout: 15_000 });
 });
 
@@ -136,7 +127,7 @@ await step(A, 'shopping-add', async (p) => {
 	await p.goto(`${wgPath}/shopping`);
 	// WebKit hydrates later than Chromium; typing before hydration is lost.
 	await p.waitForLoadState('networkidle');
-	await p.getByPlaceholder(/Reis/).fill('Hafermilch');
+	await p.getByRole('textbox', { name: 'Artikel-Name' }).fill('Hafermilch');
 	await p.keyboard.press('Enter');
 	await p.getByText('Hafermilch').first().waitFor();
 });
@@ -160,12 +151,11 @@ await step(A, 'supply-add', async (p) => {
 		.getByLabel(/Name|Bezeichnung/)
 		.first()
 		.fill('Klopapier');
-	await dialog.getByRole('button', { name: 'Speichern', exact: true }).click();
+	await dialog.getByRole('button', { name: 'Vorrat speichern', exact: true }).click();
 	await p.getByText('Klopapier').first().waitFor();
 });
 await step(B, 'supply-plus', async (p) => {
 	await p.goto(`${wgPath}/supplies`);
-	await p.locator('[data-inventory-item]', { hasText: 'Klopapier' }).click();
 	await p.getByRole('button', { name: 'Klopapier um eins erhöhen' }).click();
 	await wait(800);
 });
@@ -189,7 +179,7 @@ await step(A, 'recurring-add', async (p) => {
 	await p.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 	const d = p.getByRole('dialog');
 	await d.getByLabel('Beschreibung', { exact: true }).fill('Internet');
-	await d.getByLabel('Betrag', { exact: true }).fill('40');
+	await d.getByLabel('Betrag je Buchung', { exact: true }).fill('40');
 	await d.getByRole('button', { name: 'Fixkosten anlegen', exact: true }).click();
 	await p.getByText('Internet').first().waitFor();
 });
@@ -205,7 +195,8 @@ await step(A, 'reminders', async (p) => {
 // ---- Chores
 await step(A, 'chores-add', async (p) => {
 	await p.goto(`${wgPath}/chores`);
-	await p.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+	await p.getByRole('button', { name: 'Neu', exact: true }).click();
+	await p.getByRole('menuitem', { name: /Aufgabe/ }).click();
 	const d = p.getByRole('dialog');
 	await d.getByLabel('Aufgabe', { exact: true }).fill('Bad putzen');
 	await d.getByRole('button', { name: 'Speichern' }).click();
@@ -236,9 +227,10 @@ await step(A, 'calendar-add', async (p) => {
 	await p.getByRole('button', { name: 'Termin speichern' }).click();
 	await p.getByText('Hausversammlung').first().waitFor();
 });
-await step(B, 'calendar-agenda', async (p) => {
+await step(B, 'calendar-next-month', async (p) => {
 	await p.goto(`${wgPath}/calendar`);
-	await p.getByRole('tab', { name: 'Agenda' }).click();
+	await p.waitForLoadState('networkidle');
+	await p.getByRole('button', { name: /^Nächster Monat/ }).click();
 	await wait(500);
 });
 

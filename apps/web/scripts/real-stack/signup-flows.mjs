@@ -81,8 +81,8 @@ expect(
 	'mail follows the browser language',
 	mail?.HTML?.slice(0, 60),
 );
+// The eighth digit sends the code.
 await p.locator('#auth-code').fill('00000000');
-await p.getByRole('button', { name: 'Konto erstellen', exact: true }).click();
 await p.locator('#auth-code-error').waitFor({ timeout: 10_000 });
 expect(
 	/falsch|abgelaufen/i.test(await p.locator('#auth-code-error').innerText()),
@@ -90,7 +90,6 @@ expect(
 );
 expect(userRow(fresh, 'email_confirmed_at') === '', 'wrong code does not confirm the address');
 await p.locator('#auth-code').fill(code ?? '');
-await p.getByRole('button', { name: 'Konto erstellen', exact: true }).click();
 await p.waitForURL((url) => !url.pathname.startsWith('/signup'), { timeout: 15_000 });
 const hint = (await ctx.cookies()).some((c) => c.name === 'manawg_signed_in' && c.value === '1');
 expect(hint, 'signed in after the code (hint cookie)');
@@ -342,7 +341,6 @@ await lp.getByLabel('Dein Name').fill('Ohne WG');
 await lp.getByLabel('E-Mail-Adresse').fill(leaving);
 await lp.getByRole('button', { name: 'Weiter', exact: true }).click();
 await lp.locator('#auth-code').fill(codeOf(await mailAt(leaving, CONFIRM)) ?? '');
-await lp.getByRole('button', { name: 'Konto erstellen', exact: true }).click();
 await lp.waitForURL((url) => url.pathname === '/login', { timeout: 15_000 });
 await lp.getByRole('button', { name: 'Konto dauerhaft löschen' }).click();
 await lp.getByLabel('Tippe LÖSCHEN').fill('LÖSCHEN');
