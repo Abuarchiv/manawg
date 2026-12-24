@@ -41,7 +41,14 @@ export default {
 		monthlyPart:
 			'{name} counts with {amount} per month.{involved, select, yes { Your share of that is {own}.} other {}}',
 		emptyTitle: 'No fixed costs yet',
-		emptyHint: 'Add rent, electricity or Netflix. ManaWG adds them as expenses when they are due.',
+		emptyHint: 'Add what comes every month. ManaWG adds it as an expense when it is due.',
+		suggestions: 'Suggestions',
+		suggestion: {
+			rent: 'Rent',
+			electricity: 'Electricity',
+			internet: 'Internet',
+			streaming: 'Netflix',
+		},
 	},
 	row: {
 		openDetails: 'Open details:',

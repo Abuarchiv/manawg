@@ -37,6 +37,7 @@ const NO_MEMBERS_ERROR: Message = { key: 'expenses-recurring.form.error.noMember
 interface RecurringFormInput {
 	members: MemberOption[];
 	initial: RecurringFormValues | undefined;
+	suggestion: string | undefined;
 	defaultPaidByMemberId: string;
 	onSubmit: (values: RecurringFormValues) => void;
 }
@@ -45,6 +46,7 @@ interface RecurringFormInput {
 export function useRecurringForm({
 	members,
 	initial,
+	suggestion = '',
 	defaultPaidByMemberId,
 	onSubmit,
 }: RecurringFormInput) {
@@ -54,7 +56,7 @@ export function useRecurringForm({
 	// drops or reassigns a participant.
 	const activeMembers = useMemo(() => members.filter((member) => member.active), [members]);
 
-	const [description, setDescription] = useState(initial?.description ?? '');
+	const [description, setDescription] = useState(initial?.description ?? suggestion);
 	// null until the resident picks one: the words decide, and without a hint in them a fixed cost
 	// is most likely about the flat itself.
 	const [pickedCategory, setCategory] = useState<ExpenseCategory | null>(initial?.category ?? null);

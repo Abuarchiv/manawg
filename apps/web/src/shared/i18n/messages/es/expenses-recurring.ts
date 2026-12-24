@@ -42,7 +42,14 @@ export default {
 		monthlyPart:
 			'{name} cuenta con {amount} al mes.{involved, select, yes { Tu parte es de {own}.} other {}}',
 		emptyTitle: 'Aún no hay gastos fijos',
-		emptyHint: 'Añade el alquiler, la luz o Netflix. ManaWG los registra como gasto cuando vencen.',
+		emptyHint: 'Añade lo que se paga cada mes. ManaWG lo registra como gasto cuando vence.',
+		suggestions: 'Sugerencias',
+		suggestion: {
+			rent: 'Alquiler',
+			electricity: 'Luz',
+			internet: 'Internet',
+			streaming: 'Netflix',
+		},
 	},
 	row: {
 		openDetails: 'Abrir detalles:',

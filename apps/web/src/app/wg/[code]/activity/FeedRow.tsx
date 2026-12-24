@@ -4,10 +4,8 @@ import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { formatEuroCents } from '@/core/utils/money';
-import { relativeTimeMessage } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
-import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { Post } from './FeedNote';
 import { CostRows, PRESS, Strip } from './FeedPictures';
@@ -19,18 +17,13 @@ export function FeedRow({
 	entry,
 	memberId,
 	baseHref,
-	now,
-	today,
 }: {
 	entry: FeedEntry;
 	/** The reader. */
 	memberId: string;
 	baseHref: string;
-	now: number;
-	today: boolean;
 }) {
 	const t = useTranslations('activity.feed');
-	const message = useMessage();
 	const locale = useLocale() as Locale;
 	const { item, area, text, name, detail, thing, deed, steps, joined } = entry;
 	const { kind } = item;
@@ -54,18 +47,13 @@ export function FeedRow({
 		formatEuroCents(item.amountCents, item.currency ?? 'EUR', { locale });
 	// A cash payment or a new price already stands in the sentence, which steps do not show.
 	const amount = cost && (trail || !text.includes(cost)) && cost;
-	const timeText = (iso: string) => {
-		// Below a dated heading the clock says more than "3 days ago".
-		if (!today)
-			return dateTimeFormat(locale, {
-				hour: '2-digit',
-				minute: '2-digit',
-				timeZone: 'Europe/Berlin',
-			}).format(new Date(iso));
-		const ago = message(relativeTimeMessage(iso, now, locale));
-		// It never stands inside a sentence here.
-		return ago.charAt(0).toUpperCase() + ago.slice(1);
-	};
+	// Every day has its heading, so the clock is enough.
+	const timeText = (iso: string) =>
+		dateTimeFormat(locale, {
+			hour: '2-digit',
+			minute: '2-digit',
+			timeZone: 'Europe/Berlin',
+		}).format(new Date(iso));
 	const place = area && t(`place.${area}`);
 
 	const [step] = steps ?? [];

@@ -10,7 +10,12 @@ import { calendarDayDistance } from '@/features/chores/chore-status';
 import { ForYouSection } from './_components/ForYouSection';
 import { StartSkeleton } from './_components/StartSkeleton';
 import { FailedStage } from './_components/StartStage';
-import { FirstSteps, StartWelcome, useStartWelcome } from './_components/StartWelcome';
+import {
+	type FirstStep,
+	FirstSteps,
+	StartWelcome,
+	useStartWelcome,
+} from './_components/StartWelcome';
 import { StoryTray } from './_components/StoryTray';
 import { WgFeed } from './_components/WgFeed';
 import { useHomeChoreCompletion } from './_hooks/use-home-chore-completion';
@@ -64,6 +69,18 @@ export default function WgHomePage() {
 	const welcome = useStartWelcome();
 	const showsWelcome = (view.isNewWg || stillAlone) && welcome.visible;
 
+	// The stage above already asks for one of them: the welcome for the invitation or the first
+	// expense, without it for the cleaning rota.
+	const onStage = showsWelcome ? (stillAlone ? 'invite' : 'expense') : 'chore';
+	const started = {
+		chore: view.hasPlan,
+		shopping: data?.setup.hasShoppingItem,
+		expense: data?.setup.hasExpense,
+	};
+	const steps = (['chore', 'shopping', 'expense'] satisfies FirstStep[]).filter(
+		(step) => !started[step] && step !== onStage,
+	);
+
 	const frame = 'mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col';
 
 	if (!data) {
@@ -111,15 +128,11 @@ export default function WgHomePage() {
 						retryLabel={t('reload')}
 					/>
 				)}
-				{view.isNewWg ? (
-					<FirstSteps
-						wgBaseHref={wgBaseHref}
-						// The welcome leads with the invitation or the first expense; without it the stage
-						// asks for the cleaning rota.
-						onStage={showsWelcome ? (stillAlone ? 'invite' : 'expense') : 'chore'}
-					/>
-				) : (
+				{!view.isNewWg && (
 					<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
+				)}
+				{(view.isNewWg || told.length === 0) && steps.length > 0 && (
+					<FirstSteps wgBaseHref={wgBaseHref} steps={steps} />
 				)}
 				<PushPrimingPrompt code={wg.shareCode} memberId={identity.memberId} />
 			</ForYouSection>

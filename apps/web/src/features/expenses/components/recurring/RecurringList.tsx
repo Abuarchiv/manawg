@@ -2,14 +2,21 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
+import { PlusIcon } from '@/components/ui/icons';
+import { ThingTile } from '@/components/ui/thing';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
+import { RowButton } from '@/components/wg/settings/rows';
 import { formatEuroCents } from '@/core/utils/money';
+import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { RecurringRow } from '@/features/expenses/components/recurring/RecurringRow';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
 
 /** More calculations than this below the list would be a wall of text. */
 const CALCULATIONS_SHOWN = 2;
+
+/** Typical fixed costs of a flat; each opens the form with its name filled in. */
+const SUGGESTIONS = ['rent', 'electricity', 'internet', 'streaming'] as const;
 
 interface RecurringListProps {
 	/** Booked by the daily run, the next one first. */
@@ -23,6 +30,7 @@ interface RecurringListProps {
 	listRef: Ref<HTMLDivElement>;
 	onOpen: (recurringExpense: RecurringExpense) => void;
 	onTogglePause: (recurringExpense: RecurringExpense) => void;
+	onSuggest: (description: string) => void;
 }
 
 export function RecurringList({
@@ -34,6 +42,7 @@ export function RecurringList({
 	listRef,
 	onOpen,
 	onTogglePause,
+	onSuggest,
 }: RecurringListProps) {
 	const t = useTranslations('expenses-recurring.list');
 	const row = (item: RecurringExpense) => (
@@ -49,9 +58,30 @@ export function RecurringList({
 	return (
 		<div ref={listRef} tabIndex={-1} className="flex min-w-0 flex-col gap-6 outline-none">
 			{active.length + paused.length === 0 && (
-				<QuietCard thing="bulb" title={t('emptyTitle')}>
-					{t('emptyHint')}
-				</QuietCard>
+				<>
+					<QuietCard thing="bulb" title={t('emptyTitle')}>
+						{t('emptyHint')}
+					</QuietCard>
+					<section aria-labelledby="recurring-suggestions" className="flex min-w-0 flex-col gap-1">
+						<SectionHead id="recurring-suggestions">{t('suggestions')}</SectionHead>
+						<ul className="flex flex-col">
+							{SUGGESTIONS.map((key) => {
+								const name = t(`suggestion.${key}`);
+								return (
+									<li key={key}>
+										<RowButton
+											lead={<ThingTile thing={expensePicture(name, 'housing')} size={48} />}
+											label={name}
+											onClick={() => onSuggest(name)}
+										>
+											<PlusIcon className="ml-auto size-6 shrink-0" aria-hidden />
+										</RowButton>
+									</li>
+								);
+							})}
+						</ul>
+					</section>
+				</>
 			)}
 			{active.length > 0 && (
 				<section aria-labelledby="recurring-next" className="flex min-w-0 flex-col gap-1">

@@ -25,7 +25,6 @@ export default {
 		emptyTitle: 'Noch keine Ausgaben',
 		emptyBody: 'Trag die erste ein, dann rechnet ManaWG mit.',
 		emptyPick: 'Wofür war die Ausgabe?',
-		addFirst: 'Erste Ausgabe eintragen',
 		import: 'Ausgaben importieren',
 		moreAria: 'Mehr zu Ausgaben',
 		balances: 'Salden der WG',

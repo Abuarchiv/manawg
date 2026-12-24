@@ -71,6 +71,13 @@ export default function RecurringPage() {
 		setOpenId(item.id);
 	};
 
+	const [suggestion, setSuggestion] = useState('');
+	const openCreate = (description: string) => {
+		setNotice(null);
+		setSuggestion(description);
+		setShowCreate(true);
+	};
+
 	const active = recurringExpenses.filter((item) => item.pausedAt === null);
 	const paused = recurringExpenses.filter((item) => item.pausedAt !== null);
 	const failed = Boolean(loadError) && recurringExpenses.length === 0;
@@ -119,12 +126,14 @@ export default function RecurringPage() {
 							listRef={listRef}
 							onOpen={openDetails}
 							onTogglePause={(item) => void handleTogglePause(item)}
+							onSuggest={openCreate}
 						/>
 					)
 				)}
 			</StageSheet>
 			<RecurringFormSheet
 				open={showCreate}
+				suggestion={suggestion}
 				members={memberOptions}
 				defaultPaidByMemberId={identity.memberId}
 				submitting={submitting}
@@ -209,13 +218,7 @@ export default function RecurringPage() {
 				</RecurringDetailSheet>
 			)}
 			<ThumbAction>
-				<Button
-					type="button"
-					onClick={() => {
-						setNotice(null);
-						setShowCreate(true);
-					}}
-				>
+				<Button type="button" onClick={() => openCreate('')}>
 					<PlusIcon aria-hidden />
 					{t('page.add')}
 				</Button>

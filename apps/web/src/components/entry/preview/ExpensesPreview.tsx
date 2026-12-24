@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { CheckIcon } from '@/components/ui/icons';
 import { PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
@@ -36,7 +37,7 @@ export function ExpensesPreview() {
 				<span aria-hidden className="text-meta font-medium">
 					{t('who')}
 				</span>
-				<div className="flex flex-wrap gap-2">
+				<div className="grid grid-cols-4 gap-2 @max-[15rem]:grid-cols-2">
 					{PEOPLE.map((name) => {
 						const on = sharing.includes(name);
 						return (
@@ -45,31 +46,33 @@ export function ExpensesPreview() {
 								type="button"
 								aria-pressed={on}
 								onClick={() => toggle(name)}
-								className={cn(
-									'flex min-h-11 items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm font-semibold outline-none transition-[background-color,opacity,scale] duration-150 focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-95',
-									on ? 'bg-yellow text-on-yellow' : 'bg-secondary text-muted-foreground',
-								)}
+								className="flex min-w-0 flex-col items-center gap-1 rounded-xl py-1 text-meta outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95"
 							>
-								<MemberAvatar name={name} size={32} />
-								{name}
+								<span className="relative">
+									<MemberAvatar
+										name={name}
+										size={56}
+										className={cn(
+											'transition-[opacity,filter,scale] duration-200',
+											!on && 'scale-80 opacity-45 grayscale',
+										)}
+									/>
+									<CheckIcon
+										aria-hidden
+										strokeWidth={3}
+										className={cn(
+											'absolute -right-2 -bottom-1 size-[22px] rounded-full bg-yellow p-1 text-on-yellow ring-2 ring-background transition-[scale] duration-200',
+											!on && 'scale-0',
+										)}
+									/>
+								</span>
+								<span className="font-medium">{name}</span>
+								<b className="min-h-5 font-bold">{on && money(shareOf(sharing.indexOf(name)))}</b>
 							</button>
 						);
 					})}
 				</div>
 			</fieldset>
-			<ul aria-live="polite" className="flex flex-col gap-1.5 text-body">
-				{sharing.map((name, index) => (
-					<li key={name} className="flex flex-wrap justify-between gap-x-3">
-						<span>{name === 'Mika' ? t('own', { name }) : t('owes', { name, to: 'Mika' })}</span>
-						<b
-							key={sharing.length}
-							className="font-bold motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-200"
-						>
-							{money(shareOf(index))}
-						</b>
-					</li>
-				))}
-			</ul>
 		</div>
 	);
 }

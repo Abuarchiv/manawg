@@ -147,7 +147,7 @@ export function DataTab({
 			<Group title={t('exportTitle')}>
 				<div className={cn(LEAD_CARD, 'items-start justify-between gap-4')}>
 					<LeadPhoto thing="box" />
-					<p className={cn(LEAD_WORDS, 'text-body font-medium')}>{t('exportHint')}</p>
+					<p className={cn(LEAD_WORDS, 'text-body')}>{t('exportHint')}</p>
 					<div className="relative grid justify-items-start gap-2">
 						<Button
 							type="button"

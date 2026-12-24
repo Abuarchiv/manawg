@@ -16,7 +16,7 @@ import { useMessage } from '@/shared/i18n/message';
 import { ActivityFilters, FILTER_BUTTON_ID } from './ActivityFilters';
 import { FeedRow } from './FeedRow';
 import { type AreaFilter, areaOf } from './feed-areas';
-import { buildFeed, entriesAboveOpen, type FeedDay, type FeedEntry } from './feed-entries';
+import { buildFeed, entriesAboveOpen, type FeedEntry } from './feed-entries';
 import { OpenReminders } from './OpenReminders';
 import { useActivityFeed } from './use-activity-feed';
 
@@ -94,7 +94,6 @@ export default function ActivityPage() {
 	// Nobody knows where the feed begins before the older rows are here.
 	const mayHaveMore = !complete || windowState.canLoadMore;
 	const oldest = items.at(-1);
-	const now = Date.now();
 
 	// The button goes away once everything is there; the keyboard stays at the end of the list.
 	const endRef = useRef<HTMLDivElement>(null);
@@ -111,7 +110,7 @@ export default function ActivityPage() {
 		document.getElementById(FILTER_BUTTON_ID)?.focus({ preventScroll: true });
 	}
 
-	const rows = (day: FeedDay, entries: FeedEntry[]) => (
+	const rows = (entries: FeedEntry[]) => (
 		<ul aria-label={tFeed('history')}>
 			{entries.map((entry) => (
 				<FeedRow
@@ -119,8 +118,6 @@ export default function ActivityPage() {
 					entry={entry}
 					memberId={identity.memberId}
 					baseHref={wgBaseHref}
-					now={now}
-					today={activityDayRelation(day.date) === 'today'}
 				/>
 			))}
 		</ul>
@@ -169,12 +166,12 @@ export default function ActivityPage() {
 						return (
 							<section key={day.date} className="flex flex-col gap-1.5">
 								<DayHead date={day.date} />
-								{rows(day, day.entries.slice(0, above))}
+								{rows(day.entries.slice(0, above))}
 								{open.length > 0 && <OpenReminders reminders={open} baseHref={wgBaseHref} />}
 								{later.length > 0 && (
 									<>
 										<SectionHead>{t('earlier')}</SectionHead>
-										{rows(day, later)}
+										{rows(later)}
 									</>
 								)}
 							</section>

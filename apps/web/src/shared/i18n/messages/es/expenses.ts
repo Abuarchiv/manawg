@@ -28,7 +28,6 @@ export default {
 		emptyTitle: 'Aún no hay gastos',
 		emptyBody: 'Añade el primero y ManaWG hará las cuentas.',
 		emptyPick: '¿Para qué fue el gasto?',
-		addFirst: 'Registrar el primer gasto',
 		import: 'Importar gastos',
 		moreAria: 'Más sobre los gastos',
 		balances: 'Saldos del piso',

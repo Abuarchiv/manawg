@@ -194,7 +194,7 @@ export default {
 		title: 'Leave and delete',
 		adminLastMember:
 			'You are admin and the last one living here. Invite someone or bring someone back, hand over the admin role, then leave. Or delete the flat below.',
-		adminHandover: 'Hand over the admin role first. To do that, tap a member under “Profile”.',
+		adminHandover: 'Hand over the admin role first. To do that, tap a member under “Your flat”.',
 		leaveTitle: 'Leave flat',
 		leaveHint: 'You move out. Entries and open amounts stay.',
 		leaveLastMember:

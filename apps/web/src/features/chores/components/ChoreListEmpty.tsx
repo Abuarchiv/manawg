@@ -4,6 +4,7 @@ import { PlusIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
+import { RowButton } from '@/components/wg/settings/rows';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { QUICK_CHORE_TEMPLATES } from '@/features/chores/components/constants';
 import type { ChoreSuggestion } from '@/features/chores/hooks/use-chore-create';
@@ -36,8 +37,7 @@ export function ChoreListEmpty({
 					const title = render(template.title);
 					return (
 						<li key={template.title.key}>
-							<button
-								type="button"
+							<RowButton
 								onClick={() =>
 									onQuickChore({
 										title,
@@ -45,21 +45,14 @@ export function ChoreListEmpty({
 										recurrenceType: template.recurrenceType,
 									})
 								}
-								className="flex min-h-15 w-full min-w-0 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+								lead={<ThingTile thing={choreThing(title)} size={48} />}
+								label={title}
+								detail={capitalised(
+									render(formatChoreCadence(template.intervalDays, template.recurrenceType)),
+								)}
 							>
-								<ThingTile thing={choreThing(title)} size={48} />
-								<span className="flex min-w-0 flex-1 flex-col gap-1">
-									<span className="text-body font-semibold [overflow-wrap:break-word]">
-										{title}
-									</span>
-									<span className="text-meta text-muted-foreground">
-										{capitalised(
-											render(formatChoreCadence(template.intervalDays, template.recurrenceType)),
-										)}
-									</span>
-								</span>
-								<PlusIcon className="mr-2 size-6 shrink-0" aria-hidden />
-							</button>
+								<PlusIcon className="ml-auto size-6 shrink-0" aria-hidden />
+							</RowButton>
 						</li>
 					);
 				})}

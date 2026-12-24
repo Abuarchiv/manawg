@@ -22,8 +22,8 @@ export function EmptyLedger({
 	importHref: string;
 	/** An expense begun earlier. */
 	draft: ReactNode;
-	/** Opens the form, on a tapped picture with its category already chosen. */
-	onAdd: (category?: ExpenseCategory) => void;
+	/** Opens the form with the category of the tapped picture. */
+	onAdd: (category: ExpenseCategory) => void;
 }) {
 	const t = useTranslations('expenses.history');
 	const tCategories = useTranslations('expenses.categories');
@@ -54,9 +54,6 @@ export function EmptyLedger({
 					</li>
 				))}
 			</ul>
-			<Button size="lg" onClick={() => onAdd()}>
-				{t('addFirst')}
-			</Button>
 			<Button
 				size="lg"
 				variant="secondary"

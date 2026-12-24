@@ -55,6 +55,8 @@ Every page of the flat is built the same way: the title, one large surface in th
 
 ## What the flat does: stories, feed and the done moment
 
+A page without entries starts with a `QuietCard` and, where it helps, a few typical entries as rows with a plus. A tap opens the form with the name filled in. The start page of a new flat lists in the same rows what has not been started yet. Settings are plain rows on the page as well: a heading with a switch, and below it values to pick.
+
 In the feed only an expense gets a colored picture. A finished chore and a purchase are rows like everywhere else (`PersonThing`), so that the stream has a rhythm. The way to answer them is one quiet speech bubble at the right edge; only posts spell it out.
 
 The start page shows what people did, not what the app counted.

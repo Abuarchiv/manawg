@@ -6,6 +6,7 @@ import { DetailRow, FieldValue, ROW_FOCUS } from './DetailRow';
 export function SelectRow({
 	id,
 	label,
+	name,
 	display,
 	value,
 	onChange,
@@ -14,6 +15,8 @@ export function SelectRow({
 }: {
 	id: string;
 	label: string;
+	/** Spoken name where the label alone says too little; starts or ends with the label. */
+	name?: string;
 	/** What the row shows for the chosen option. */
 	display: ReactNode;
 	value: string | number;
@@ -31,6 +34,7 @@ export function SelectRow({
 			<select
 				id={id}
 				data-slot="native-select"
+				{...(name && { 'aria-label': name })}
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
 				disabled={disabled}

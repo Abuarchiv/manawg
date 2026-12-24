@@ -245,16 +245,11 @@ test.describe('settings notifications responsive', () => {
 		});
 
 		const settings = page.locator('#notification-settings');
+		// An iPhone browser has no push either, but there the way out is the home screen.
 		await expect(page.locator('#notification-push-hint')).toContainText(
-			'Auf diesem Gerät kommen keine Push-Nachrichten an.',
+			/Dieser Browser unterstützt kein Push\.|wenn ManaWG auf dem Home-Bildschirm liegt\./,
 			{ timeout: 30_000 },
 		);
-		// An iPhone browser has no push either, but there the way out is the home screen.
-		await expect(
-			settings.getByText(
-				/Dieser Browser unterstützt kein Push\.|wenn ManaWG auf dem Home-Bildschirm liegt\./,
-			),
-		).toBeVisible();
 		await expect(settings.getByRole('switch', { name: 'Push auf diesem Gerät' })).toHaveCount(0);
 		await expect(settings.getByRole('switch', { name: 'Einkäufe', exact: true })).toBeEnabled();
 	});

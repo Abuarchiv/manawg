@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { ThingPhoto } from '@/components/ui/thing';
+import { PlusIcon } from '@/components/ui/icons';
+import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
+import { RowLink } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
 import posthog from '@/shared/lib/analytics';
 import { InviteCard } from './InviteCard';
@@ -94,42 +96,27 @@ const STEPS = {
 	expense: { path: 'expenses?new=1', thing: 'receipt' },
 } as const;
 
-type Step = keyof typeof STEPS;
+export type FirstStep = keyof typeof STEPS;
 
-/** What an empty flat can start with: two large cards, without what the stage above already offers. */
-export function FirstSteps({
-	wgBaseHref,
-	onStage,
-}: {
-	wgBaseHref: string;
-	onStage: Step | 'invite';
-}) {
+/** What the flat has not started with yet, one row each. */
+export function FirstSteps({ wgBaseHref, steps }: { wgBaseHref: string; steps: FirstStep[] }) {
 	const t = useTranslations('home.firstSteps');
-	const steps = (Object.keys(STEPS) as Step[]).filter((step) => step !== onStage).slice(0, 2);
 	return (
-		<section aria-labelledby="first-steps-heading" className="@container flex flex-col gap-4">
+		<section aria-labelledby="first-steps-heading" className="flex flex-col gap-2">
 			<SectionHead id="first-steps-heading">{t('heading')}</SectionHead>
-			<ul className="grid gap-3 @min-[15rem]:grid-cols-2">
+			<ul className="flex flex-col">
 				{steps.map((step) => {
 					const { path, thing } = STEPS[step];
 					return (
-						<li key={step} className="flex">
-							<Link
+						<li key={step}>
+							<RowLink
 								href={`${wgBaseHref}/${path}`}
-								className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+								lead={<ThingTile thing={thing} size={48} />}
+								label={t(`${step}.title`)}
+								detail={t(`${step}.detail`)}
 							>
-								<span aria-hidden className="flex h-28 items-center">
-									<ThingPhoto thing={thing} box={112} className="-rotate-6 thing-shadow" />
-								</span>
-								<span className="flex flex-col gap-0.5">
-									<span className="text-body leading-tight font-semibold text-pretty break-words hyphens-auto">
-										{t(`${step}.title`)}
-									</span>
-									<span className="text-meta leading-snug text-pretty text-muted-foreground break-words hyphens-auto">
-										{t(`${step}.detail`)}
-									</span>
-								</span>
-							</Link>
+								<PlusIcon className="ml-auto size-6 shrink-0" aria-hidden />
+							</RowLink>
 						</li>
 					);
 				})}

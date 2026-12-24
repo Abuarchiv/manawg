@@ -192,7 +192,7 @@ export default {
 		title: 'Verlassen und löschen',
 		adminLastMember:
 			'Du bist Admin und wohnst hier als Letzte oder Letzter. Hol erst jemanden dazu oder zurück, übergib die Admin-Rolle und verlass dann die WG. Oder lösche die WG unten.',
-		adminHandover: 'Übergib zuerst die Admin-Rolle. Tippe dafür unter „Profil“ auf ein Mitglied.',
+		adminHandover: 'Übergib zuerst die Admin-Rolle. Tippe dafür unter „Deine WG“ auf ein Mitglied.',
 		leaveTitle: 'WG verlassen',
 		leaveHint: 'Du ziehst aus. Einträge und offene Beträge bleiben.',
 		leaveLastMember:

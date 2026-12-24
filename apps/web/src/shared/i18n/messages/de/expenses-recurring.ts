@@ -40,7 +40,14 @@ export default {
 		monthlyPart:
 			'{name} zählt mit {amount} pro Monat.{involved, select, yes { Davon entfallen {own} auf dich.} other {}}',
 		emptyTitle: 'Noch keine Fixkosten',
-		emptyHint: 'Lege Miete, Strom oder Netflix an. ManaWG bucht sie zum Termin als Ausgabe.',
+		emptyHint: 'Lege an, was jeden Monat anfällt. ManaWG bucht es zum Termin als Ausgabe.',
+		suggestions: 'Vorschläge',
+		suggestion: {
+			rent: 'Miete',
+			electricity: 'Strom',
+			internet: 'Internet',
+			streaming: 'Netflix',
+		},
 	},
 	row: {
 		openDetails: 'Details öffnen:',

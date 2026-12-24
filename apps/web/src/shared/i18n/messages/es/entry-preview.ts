@@ -37,8 +37,6 @@ export default {
 		pizza: 'Noche de pizza',
 		paid: 'Pagó {name}',
 		who: '¿Quién ha comido?',
-		owes: '{name} le debe a {to}',
-		own: 'Parte de {name}',
 	},
 	pinboard: {
 		plants: '¿Quién riega las plantas?',

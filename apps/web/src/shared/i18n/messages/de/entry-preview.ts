@@ -35,8 +35,6 @@ export default {
 		pizza: 'Pizzaabend',
 		paid: '{name} hat bezahlt',
 		who: 'Wer hat mitgegessen?',
-		owes: '{name} schuldet {to}',
-		own: 'Anteil von {name}',
 	},
 	pinboard: {
 		plants: 'Wer gießt die Pflanzen?',

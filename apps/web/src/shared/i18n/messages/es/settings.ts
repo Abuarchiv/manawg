@@ -196,7 +196,7 @@ export default {
 		title: 'Salir y eliminar',
 		adminLastMember:
 			'Eres admin y la última persona que queda en el piso. Invita o readmite a alguien, cede el rol de admin y luego sal. O elimina el piso más abajo.',
-		adminHandover: 'Primero cede el rol de admin. Para eso, toca a un miembro en “Perfil”.',
+		adminHandover: 'Primero cede el rol de admin. Para eso, toca a un miembro en “Tu piso”.',
 		leaveTitle: 'Salir del piso',
 		leaveHint: 'Te vas del piso. Los registros y los importes pendientes se quedan.',
 		leaveLastMember:

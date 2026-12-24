@@ -28,7 +28,6 @@ export default {
 		emptyTitle: 'No expenses yet',
 		emptyBody: 'Add the first one and ManaWG will do the sums.',
 		emptyPick: 'What was it for?',
-		addFirst: 'Enter the first expense',
 		import: 'Import expenses',
 		moreAria: 'More about expenses',
 		balances: 'Balances in the flat',

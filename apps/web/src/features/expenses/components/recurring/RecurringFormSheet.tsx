@@ -21,6 +21,8 @@ interface RecurringFormSheetProps {
 	open: boolean;
 	/** The entry to edit; without one the sheet creates a new entry. */
 	recurringExpense?: RecurringExpense;
+	/** Name a new entry starts with. */
+	suggestion?: string;
 	members: MemberOption[];
 	defaultPaidByMemberId: string;
 	submitting: boolean;
@@ -33,6 +35,7 @@ interface RecurringFormSheetProps {
 export function RecurringFormSheet({
 	open,
 	recurringExpense,
+	suggestion,
 	members,
 	defaultPaidByMemberId,
 	submitting,
@@ -101,9 +104,10 @@ export function RecurringFormSheet({
 					onClickCapture={trackChange}
 				>
 					<RecurringForm
-						key={recurringExpense?.id}
+						key={recurringExpense?.id ?? suggestion}
 						members={members}
 						initial={initial}
+						suggestion={suggestion}
 						defaultPaidByMemberId={defaultPaidByMemberId}
 						submitting={submitting}
 						saveError={saveError}
