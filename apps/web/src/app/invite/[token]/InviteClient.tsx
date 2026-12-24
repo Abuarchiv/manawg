@@ -82,7 +82,9 @@ export function InviteClient({ token }: { token: string }) {
 					>
 						{t('invite.joinFlat')}
 					</Link>
-					<p className="text-center text-sm text-muted-foreground">{t('invite.accountNext')}</p>
+					<p className="text-center text-sm text-balance text-muted-foreground">
+						{t('invite.accountNext')}
+					</p>
 					<Link href={`/login?next=${next}`} className={buttonVariants({ variant: 'ghost' })}>
 						{t('invite.haveAccount')}
 					</Link>

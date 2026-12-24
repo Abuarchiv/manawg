@@ -25,6 +25,7 @@ export type StagePicture = keyof typeof PLATES;
 /**
  * An engraving across the stage. It stands on the lower edge; where the room is too low for it, it
  * begins below the words and the sheet covers the rest, so its lines never get too fine to read.
+ * With hardly any room it stays away instead of showing a cut-off edge.
  * The next page showing the same one takes it over from here (StageMotion).
  */
 export function StagePhoto({ picture }: { picture: StagePicture }) {
@@ -36,7 +37,7 @@ export function StagePhoto({ picture }: { picture: StagePicture }) {
 			<div
 				aria-hidden
 				data-flies={picture}
-				className="absolute left-1/2 -translate-x-1/2"
+				className="absolute left-1/2 -translate-x-1/2 [@container(max-height:4.9rem)]:invisible"
 				style={
 					{
 						'--h': `${Math.round((ratio < 1 ? 74 : 112) / ratio)}cqw`,

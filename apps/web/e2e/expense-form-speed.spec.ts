@@ -116,9 +116,14 @@ test('a shopping prefill opens on the amount; Enter saves and the toast names th
 	await expect(amount).toBeFocused();
 
 	// Amount sits above the category, the category above the payer.
-	const amountBox = await amount.boundingBox();
-	const chipBox = await category.boundingBox();
-	expect(amountBox && chipBox && amountBox.y < chipBox.y).toBe(true);
+	// The sheet may still be moving up, so the two are measured until it stands.
+	await expect
+		.poll(async () => {
+			const amountBox = await amount.boundingBox();
+			const chipBox = await category.boundingBox();
+			return amountBox && chipBox && amountBox.y < chipBox.y;
+		})
+		.toBe(true);
 
 	await amount.fill('9,60');
 	await amount.press('Enter');
