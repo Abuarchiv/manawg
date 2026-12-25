@@ -33,7 +33,7 @@ export default {
 		noContents: ['met', 'zonder', 'voor', 'van', 'en'],
 		preserved: /passata|tomatenpuree|gepelde tomaten|tomatenblokjes|tomaten in blik/,
 	},
-	money: { currencyWords: ['euro', 'euros', "euro's", 'eur'] },
+	money: { currencyWords: ['euro', 'euros', "euro's", 'eur'], totalOpeners: ['samen'] },
 	dates: {
 		today: ['vandaag', 'vanochtend', 'vanmorgen', 'vanmiddag', 'vanavond', 'vannacht'],
 		tomorrow: [
@@ -115,7 +115,7 @@ export default {
 		durationAfter: ['uur lang', 'uur weg', 'uur over'],
 	},
 	receipts: {
-		total: ['totaal', 'totaalbedrag', 'totaal te betalen', 'te betalen', 'samen', 'bij elkaar'],
+		total: ['totaal', 'totaalbedrag', 'totaal te betalen', 'te betalen', 'bij elkaar'],
 		subtotal: ['subtotaal'],
 		ignore: [
 			...['contant', 'wisselgeld', 'terug', 'gegeven', 'ontvangen', 'btw'],

@@ -26,7 +26,14 @@ export interface Lexicon {
 		 */
 		preserved: RegExp | null;
 	};
-	money: { currencyWords: Words };
+	money: {
+		currencyWords: Words;
+		/**
+		 * Label the total of a post only where they open a clause right before the amount, written in
+		 * lowercase: Dutch "samen" is also the German noun "Samen" (seeds).
+		 */
+		totalOpeners?: Words;
+	};
 	dates: {
 		today: Words;
 		tomorrow: Words;
@@ -39,6 +46,11 @@ export interface Lexicon {
 		 * capital and a time right behind: "Sat 8pm".
 		 */
 		weekdayShort: readonly [Words, Words, Words, Words, Words, Words, Words];
+		/**
+		 * Of `weekdayShort`, those that only this language's `at` words may follow: Spanish "Sal a las
+		 * 20:00" means "leave at eight".
+		 */
+		weekdayOwnAt?: Words;
 		/** Dotted short names that are no ordinary word, so they count in lowercase: "vie.". */
 		weekdayLowercase: Words;
 		/** Introduces a time: "at 7". */
@@ -104,6 +116,8 @@ export interface Lexicon {
 		subtotal: Words;
 		/** Labels a line that is no purchase: cash, change, tax. */
 		ignore: Words;
+		/** Like `ignore`, but only on a line of its own: a Dutch "blik" is a can. */
+		ignoreAlone?: Words;
 		paidBy: Words;
 		/** How something was paid, so "paid by card" names no person. */
 		paymentMeans: Words;

@@ -557,3 +557,84 @@ test('a header line with a payment word only names the shop without a better one
 	}
 	assert.equal(receipt('it', 'Bar Roma\nVia Roma 1\nTOTALE 3,00').merchant, 'Bar Roma');
 });
+
+// "Samen" is German for seeds, so the Dutch "samen" labels no total on a receipt.
+test('a German receipt keeps its seed items', () => {
+	assert.deepEqual(receipt('de', 'REWE\nChia Samen 2,99\nMilch 1,09'), {
+		amountCents: 299,
+		merchant: 'REWE',
+		lines: ['Chia Samen', 'Milch'],
+	});
+	assert.deepEqual(receipt('de', 'OBI\nKresse Samen 1,49\nBlumenerde 5,99').lines, [
+		'Kresse Samen',
+		'Blumenerde',
+	]);
+});
+
+test('"samen" names the total of a post only where it opens the clause', () => {
+	for (const ui of ['nl', 'de'] as const) {
+		for (const [input, amount] of [
+			['Cadeau Lisa: 5 euro de man, samen 25 euro', '25'],
+			['5 euro p.p. en samen 25 euro', '5'],
+			['Blumenerde 12 € und Kresse Samen 3 €', '12'],
+			['Blumenerde 12 €, Samen 3 €', '12'],
+		] as const) {
+			assert.equal(buildAnnouncementPrefill(input, ui).amountStr, amount, `${ui}: ${input}`);
+		}
+	}
+});
+
+// Polish BLIK is a payment, a Dutch "blik" is a can.
+test('"BLIK" is a payment only on a line of its own', () => {
+	for (const ui of ['nl', 'pl', 'de'] as const) {
+		assert.deepEqual(
+			receipt(ui, 'Jumbo\nBLIK TOMATEN 0,89\nBrood 2,00\nTotaal 2,89').lines,
+			['BLIK TOMATEN', 'Brood', 'Jumbo'],
+			ui,
+		);
+		for (const payment of ['BLIK 18,98', 'BLIK: 18,98 PLN', 'BLIK 18,98 zł']) {
+			assert.deepEqual(receipt(ui, `Żabka\nMleko 3,49\n${payment}`).lines, ['Mleko'], payment);
+		}
+	}
+});
+
+// Spanish "Sal" means "leave", not Turkish Tuesday.
+test('a Spanish imperative is no Turkish weekday', () => {
+	for (const ui of ['es', 'tr', 'de'] as const) {
+		assert.equal(when('Sal a las 20:00', ui), '2026-12-23 20:00', ui);
+		assert.equal(when('Sal 18:00', ui), '2026-12-29 18:00', ui);
+		assert.equal(when('Sal saat 18:00', ui), '2026-12-29 18:00', ui);
+	}
+});
+
+test('cents before a full stop are read where they can be no day of the month', () => {
+	for (const ui of ['fr', 'de'] as const) {
+		assert.deepEqual(buildAnnouncementPrefill('J’ai payé 5 euro 50.', ui), {
+			title: 'J’ai payé',
+			amountStr: '5,50',
+		});
+		assert.equal(buildAnnouncementPrefill('Kasse 20 euro 31.', ui).amountStr, '20');
+	}
+});
+
+test('a plain space groups thousands only where the interface writes it so', () => {
+	for (const ui of ['fr', 'pl', 'pt'] as const) {
+		assert.equal(buildAnnouncementPrefill('Loyer 1 250 €', ui).amountStr, '1250', ui);
+	}
+	for (const ui of ['de', 'en'] as const) {
+		for (const input of ['Zimmer 2 150 € Kaution', 'Room 4 200 euros']) {
+			assert.deepEqual(buildAnnouncementPrefill(input, ui), { title: input, amountStr: null });
+		}
+		// No number starts with a zero, and a no-break space is only ever typed inside one.
+		assert.equal(buildAnnouncementPrefill('Czynsz 2 000 zł', ui).amountStr, '2000', ui);
+		assert.equal(buildAnnouncementPrefill('Miete 1\u00A0250 €', ui).amountStr, '1250', ui);
+	}
+});
+
+test('the French subtotal without a hyphen is not the total', () => {
+	const probe =
+		'MONOPRIX\n2 x COCA 3,00\nCHIPS 1,80\nSOUS TOTAL 4,80\nREMISE FIDELITE -0,50\nTOTAL A PAYER 4,30\nCARTE BLEUE 4,30\nTVA 20% 0,72';
+	for (const ui of ['fr', 'de'] as const) {
+		assert.equal(receipt(ui, probe).amountCents, 430, ui);
+	}
+});

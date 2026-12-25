@@ -57,6 +57,7 @@ export default {
 			['cumartesiye', 'cumartesiden', 'cumartesileri', ...phrases('cumartesi')],
 		],
 		weekdayShort: [['paz'], ['pzt'], ['sal'], ['çar'], ['per', 'perş'], ['cum'], ['cmt']],
+		weekdayOwnAt: ['sal'],
 		weekdayLowercase: ['pzt.', 'perş.', 'cmt.'],
 		at: ['saat', 'akşam', 'akşamı', 'sabah', 'sabahı', 'gece'],
 		dayPartAt: ['akşam', 'akşamı', 'sabah', 'sabahı', 'gece'],

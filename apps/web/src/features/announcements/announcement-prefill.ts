@@ -1,15 +1,17 @@
-import { decimalSeparator } from '@/shared/i18n/intl';
+import { decimalSeparator, groupsBySpace } from '@/shared/i18n/intl';
 import { lexiconOrder } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
 
-// French and Polish group thousands with a space; only well-formed groups count. So "Room 2 150 €"
-// reads as 2150; the amount is only a prefill the user can edit.
+// French and Polish group thousands with a space; only well-formed groups count.
 const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+(?:[,.]\d{2})?`;
 // The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a
 // point. The way of the other languages counts too, but only with exactly two decimals.
 const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:,\d{3})+\.\d{2}|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
 const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:\.\d{3})+,\d{2}|\d{1,5},\d{2}|[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`;
+
+// A plain space, no decimals and no group with a leading zero: "Room 2 150 €" may also be room 2.
+const AMBIGUOUS_GROUPS = /^\d{1,3}(?: [1-9]\d{2})+$/;
 
 // Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number, between
 // euros and cents ("12€50"), or left out as in the Dutch "45,-".
@@ -21,9 +23,9 @@ function amountPattern(locale: Locale): RegExp {
 		.join('|');
 	const amounts = [
 		String.raw`(?:€|₺)\s*(?<prefixed>${number})`,
-		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12, and a full
-		// stop may belong to a date: "10 € 24.12.".
-		String.raw`(?<euros>\d{1,5})(?:€(?=\d)| ?(?:€|${words}) (?=\d{2}(?:$|[,;!?)](?!\d))))(?<cents>\d{2})`,
+		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12. A full
+		// stop may belong to a date ("10 € 24.12."), so it ends only cents above 31.
+		String.raw`(?<euros>\d{1,5})(?:€(?=\d)| ?(?:€|${words}) (?=\d{2}(?:$|[,;!?)](?!\d))|(?:3[2-9]|[4-9]\d)\.(?!\s?\d)))(?<cents>\d{2})`,
 		String.raw`(?<suffixed>${number})\s*(?:€|${words})`,
 		`(?<dashed>${number}),[-–]`,
 	];
@@ -53,12 +55,19 @@ function pickAmount(text: string, locale: Locale): RegExpMatchArray | undefined 
 	// Directly behind an amount it is that amount's label, not the next one's.
 	const trailing = new RegExp(String.raw`^\s*${total}`, 'u');
 	const behind = new RegExp(`^\\W*${total}`, 'u');
+	const openers = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.totalOpeners ?? []);
+	// Matched as written, so the capitalised German noun stays out.
+	const opening = new RegExp(String.raw`[,.;!?(]\s*${wordPattern(openers)}\s*:?\s*$`, 'u');
 	const end = (match: RegExpMatchArray) => (match.index ?? 0) + match[0].length;
 	return (
 		matches.find((match, i) => {
 			const previous = matches[i - 1];
-			const gap = foldText(text.slice(previous ? end(previous) : 0, match.index));
-			return before.test(previous ? gap.replace(trailing, '') : gap);
+			const written = text.slice(previous ? end(previous) : 0, match.index);
+			const gap = foldText(written);
+			return (
+				before.test(previous ? gap.replace(trailing, '') : gap) ||
+				(!!previous && opening.test(written))
+			);
 		}) ??
 		matches.find((match) => behind.test(foldText(text.slice(end(match))))) ??
 		matches[0]
@@ -100,7 +109,11 @@ export function buildAnnouncementPrefill(content: string, locale: Locale): Annou
 		.filter(Boolean)
 		.join(' ')
 		.slice(0, 120);
-	const match = pickAmount(compact, locale);
+	const picked = pickAmount(compact, locale);
+	// Better no amount than a wrong one: such a number stays in the title as written.
+	const unclear =
+		!groupsBySpace(locale) && AMBIGUOUS_GROUPS.test((picked && readAmount(picked)) ?? '');
+	const match = unclear ? undefined : picked;
 	const amount = match && readAmount(match);
 	const amountStr = amount ? normalizeAmountStr(amount, locale) : null;
 	const title = (match ? withoutAmount(compact, match) : compact)

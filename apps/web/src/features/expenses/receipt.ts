@@ -56,7 +56,7 @@ function readDate(line: string, now: Date): string | null {
 
 function receiptPatterns(locale: Locale) {
 	const words = (key: keyof Lexicon['receipts']) =>
-		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts[key]);
+		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts[key] ?? []);
 	const folded = (key: keyof Lexicon['receipts']) =>
 		wordPattern(words(key).map((w) => foldText(w)));
 	const paidBy = `${wordPattern(words('paidBy'))}\\s*`;
@@ -64,7 +64,15 @@ function receiptPatterns(locale: Locale) {
 	const payment = wordPattern(
 		[...words('paidBy'), ...words('paymentMeans')].map((word) => foldText(word)),
 	);
+	const alone = lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.ignoreAlone ?? []);
+	const currencies = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.currencyWords);
+	const currency = wordPattern(currencies.map((word) => foldText(word)));
 	return {
+		// Such a word with nothing but its amount and currency beside it.
+		ignoredAlone: new RegExp(
+			`^[^\\p{L}]*${wordPattern(alone.map((word) => foldText(word)))}(?:[^\\p{L}]+${currency})?[^\\p{L}]*$`,
+			'u',
+		),
 		subtotal: new RegExp(folded('subtotal'), 'u'),
 		paymentWords: new RegExp(payment, 'gu'),
 		total: new RegExp(folded('total'), 'u'),
@@ -191,7 +199,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 		receiptDate ??= lineDate;
 		rowDate = lineDate ?? rowDate;
 
-		const ignored = patterns.ignored.test(folded);
+		const ignored = patterns.ignored.test(folded) || patterns.ignoredAlone.test(folded);
 		const isSubtotal = !ignored && patterns.subtotal.test(folded);
 		const isTotal = isSubtotal || (!ignored && patterns.total.test(folded));
 		// On an item line "2 150,00" may as well be a count and its price, so no grouping there.

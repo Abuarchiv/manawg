@@ -159,9 +159,17 @@ function shortWeekday(
 	const suffix = `(?:${hourWordPattern(lexicons)}|[ap]\\.?m)(?![\\p{L}\\p{N}])`;
 	const time = `\\d{1,2}(?:[:h]\\d{2}| ?${suffix})`;
 	const pattern = `${wordPattern([...words.keys()])}(?=,? ?(?:${at} )?${time})`;
+	const ownAt = new Map(
+		lexicons.flatMap(({ dates }) =>
+			(dates.weekdayOwnAt ?? []).map((word) => [foldText(word), alternation(dates.at)] as const),
+		),
+	);
 	for (const match of text.matchAll(new RegExp(pattern, 'gu'))) {
 		const written = original(match.index)[0];
 		if (written === written?.toLowerCase()) continue;
+		const own = ownAt.get(match[0]);
+		const rest = text.slice(match.index + match[0].length);
+		if (own && !new RegExp(`^,? ?(?:${own} )?\\d`, 'u').test(rest)) continue;
 		const value = words.get(match[0]) as number;
 		return { value, span: [match.index, match.index + match[0].length] };
 	}

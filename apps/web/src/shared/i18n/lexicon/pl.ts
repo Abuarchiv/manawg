@@ -112,8 +112,9 @@ export default {
 		ignore: [
 			...['gotówka', 'gotówką', 'reszta', 'wpłacono', 'karta płatnicza', 'kartą', 'płatność'],
 			...['ptu', 'vat', 'podatek', 'sprzedaż opodatkowana', 'sprzed. opod', 'rabat', 'opust'],
-			...['w tym', 'reszty', 'wydano reszty', 'blik'],
+			...['w tym', 'reszty', 'wydano reszty'],
 		],
+		ignoreAlone: ['blik'],
 		paidBy: [
 			...['zapłacone przez', 'opłacone przez', 'zapłacił', 'zapłaciła'],
 			...['płacił', 'płaciła', 'płatnik:'],

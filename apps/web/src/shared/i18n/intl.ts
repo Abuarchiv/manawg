@@ -35,6 +35,12 @@ export function decimalSeparator(locale: Locale): ',' | '.' {
 	return parts.some((part) => part.type === 'decimal' && part.value === ',') ? ',' : '.';
 }
 
+/** French, Polish and Portuguese write "1 250" where others write "1.250" or "1,250". */
+export function groupsBySpace(locale: Locale): boolean {
+	const parts = numberFormat(locale).formatToParts(10_000);
+	return parts.some((part) => part.type === 'group' && /\s/.test(part.value));
+}
+
 /** "Mina, Leo und Aylin" */
 export function listFormat(locale: Locale): Intl.ListFormat {
 	return new Intl.ListFormat(intlTag(locale), { type: 'conjunction' });

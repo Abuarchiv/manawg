@@ -63,7 +63,8 @@ function find(rules: readonly Rule[], text: string, ui: Locale): Thing | undefin
 		if (patterns[ui]?.test(words) || own?.[ui]?.test(words)) return thing;
 		for (const pattern of Object.values(patterns)) {
 			const match = pattern?.exec(words);
-			if (match) return rules.find(([, own]) => covers(own[ui], words, match))?.[0] ?? thing;
+			if (match)
+				return rules.find(([, patterns]) => covers(patterns[ui], words, match))?.[0] ?? thing;
 		}
 	}
 	return undefined;
