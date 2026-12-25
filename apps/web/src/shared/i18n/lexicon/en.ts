@@ -13,6 +13,7 @@ export default {
 		connectors: ['of'],
 		bareConnectors: ['of'],
 		noContents: ['with', 'without', 'for', 'and', 'or'],
+		preserved: /passata|tomato (paste|puree)|(canned|tinned|chopped) tomato/,
 	},
 	money: { currencyWords: ['euro', 'euros', 'eur'] },
 	dates: {

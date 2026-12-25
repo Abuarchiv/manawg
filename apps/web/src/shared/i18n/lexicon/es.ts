@@ -23,6 +23,7 @@ export default {
 		connectors: ['de'],
 		bareConnectors: [],
 		noContents: ['con', 'sin', 'para', 'y'],
+		preserved: /passata|tomate (frito|triturado)|concentrado de tomate/,
 	},
 	money: { currencyWords: ['euro', 'euros', 'eur'] },
 	dates: {

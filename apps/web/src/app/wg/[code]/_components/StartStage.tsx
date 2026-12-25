@@ -11,11 +11,12 @@ import { useText } from '@/components/wg/use-text';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
-import { calendarDayDistance, getChoreStatus } from '@/features/chores/chore-status';
 import {
-	ChoreCompleteDialog,
+	calendarDayDistance,
 	completeTriggerLabel,
-} from '@/features/chores/components/ChoreCompleteDialog';
+	getChoreStatus,
+} from '@/features/chores/chore-status';
+import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import { hyphenated, titleFit } from '@/features/chores/components/ChoreFace';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import type { Locale } from '@/shared/i18n/locale';
@@ -41,19 +42,15 @@ function whenTurn(t: ReturnType<typeof useTranslations<'home.stage'>>, dueAt: st
 /** The member's next chore with its photo, done with one tap. */
 export function StartStage({
 	chore,
-	later,
-	onShowLater,
 	nextOwn,
 	waiting,
 	doneToday,
 	hasPlan,
+	freeDue,
 	choresHref,
 	completion,
 }: {
 	chore: TodayImportantItem | undefined;
-	/** The member's other chores, listed as rows further down. */
-	later: TodayImportantItem[];
-	onShowLater: () => void;
 	/** Shown while `chore` is missing. */
 	nextOwn: ChoreDue | undefined;
 	/** Done here, but not sent yet. */
@@ -61,6 +58,8 @@ export function StartStage({
 	/** Title of the chore finished last today; without one, the day never had any. */
 	doneToday: string | undefined;
 	hasPlan: boolean;
+	/** A chore nobody is on waits in the rows below. */
+	freeDue: boolean;
 	choresHref: string;
 	completion: HomeChoreCompletion;
 }) {
@@ -98,6 +97,8 @@ export function StartStage({
 					}
 				/>
 			);
+		// "Nothing today" would contradict the free chore below.
+		if (freeDue && !doneToday) return null;
 		// A free day needs no large surface: the page goes on with what the flat did.
 		return (
 			<PlaceStrip
@@ -151,20 +152,6 @@ export function StartStage({
 				<CompletionMark completing={pending} completed={false} />
 				{t('done')}
 			</Button>
-			{later[0] && (
-				// A row of its own, so that the button stays next to the chore it belongs to.
-				<button
-					type="button"
-					tabIndex={0}
-					onClick={onShowLater}
-					className="relative flex min-w-0 basis-full flex-wrap gap-x-1.5 rounded-md text-left text-meta leading-snug font-medium outline-none after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:ring-3 focus-visible:ring-ring"
-				>
-					<span className="shrink-0">{t('afterwards', { count: later.length })}</span>
-					<span className="min-w-0 flex-[1_1_6rem] truncate font-semibold">
-						{text(later[0].title)}
-					</span>
-				</button>
-			)}
 			<ChoreCompleteDialog
 				open={completion.confirmItem?.entityId === chore.entityId}
 				title={title}

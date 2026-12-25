@@ -1,0 +1,258 @@
+import type { Catalog } from '../catalog';
+import type de from '../de/shell';
+import standalone from './standalone';
+
+export default {
+	back: 'Wstecz',
+	install: {
+		title: 'ManaWG jako aplikacja',
+		done: 'Rozumiem',
+		ios: {
+			push: 'Na iPhonie i iPadzie ManaWG może ci przypominać tylko z ekranu początkowego.',
+			share: {
+				title: 'Stuknij „Udostępnij”',
+				detail: 'W nowszych wersjach Safari ta opcja jest w menu paska adresu.',
+			},
+			home: {
+				title: 'Wybierz „Dodaj do ekranu początkowego”',
+				detail: 'Niżej na liście, w niektórych wersjach pod „Pokaż więcej”.',
+			},
+			add: {
+				title: 'Stuknij „Dodaj”',
+				detail: 'Przy pierwszym otwarciu aplikacji zalogujesz się jeszcze raz.',
+			},
+		},
+		android: {
+			menu: { title: 'Otwórz menu', detail: 'Trzy kropki w prawym górnym rogu Chrome.' },
+			install: {
+				title: 'Wybierz „Zainstaluj aplikację”',
+				detail: 'W niektórych wersjach: „Dodaj do ekranu głównego”.',
+			},
+			confirm: { title: 'Stuknij „Zainstaluj”' },
+		},
+		desktop: {
+			install: {
+				title: 'Kliknij ikonę na pasku adresu',
+				detail:
+					'Albo wybierz „Zainstaluj ManaWG” w menu przeglądarki. W Safari na Macu: Plik, „Dodaj do Docka”.',
+			},
+			confirm: { title: 'Kliknij „Zainstaluj”' },
+		},
+	},
+	installPrompt: {
+		label: 'Zainstaluj aplikację',
+		title: 'ManaWG jako aplikacja',
+		description: 'Bez paska przeglądarki',
+		reminds: 'Aby dostawać przypomnienia z ManaWG',
+		dismiss: 'Ukryj podpowiedź o instalacji',
+		install: 'Zainstaluj',
+	},
+	pushPriming: {
+		enabled: 'Powiadomienia są włączone.',
+		label: 'Włącz powiadomienia',
+		title: 'Chcesz wiedzieć, kiedy twoja kolej albo ktoś pisze?',
+		example: {
+			due: 'Dziś twoja kolej',
+			dueFrom: 'Sprzątanie',
+			message: 'Nowa wiadomość',
+			messageFrom: 'Czat',
+		},
+		enable: 'Włącz',
+		dismiss: 'Nie teraz',
+	},
+	header: {
+		startLabel: '{name} – Start',
+		settingsLabel: 'Otwórz ustawienia konta i mieszkania',
+	},
+	nav: {
+		label: 'Główna nawigacja mieszkania',
+		home: 'Start',
+		plan: 'Plan',
+		shopping: 'Zakupy',
+		supplies: 'Zapasy',
+		finance: 'Finanse',
+		fixedCosts: 'Stałe opłaty',
+		noticeboard: 'Tablica',
+		chat: 'Czat',
+		calendar: 'Kalendarz',
+		settings: 'Ustawienia',
+		activity: 'Aktywność',
+		reminders: 'Przypomnienia',
+		statement: 'Bilans',
+		notifications: 'Powiadomienia',
+		access: 'Dostęp',
+		data: 'Dane',
+	},
+	create: {
+		label: 'Nowe',
+		post: 'Wpis',
+		chore: 'Zadanie',
+		event: 'Wydarzenie',
+		expense: 'Wydatek',
+		shopping: 'Zakupy',
+	},
+	counter: {
+		status:
+			'{state, select, loading {Wczytywanie licznika} unavailable {Licznik niedostępny} other {{hint, select, unread {Nieprzeczytane} other {Czeka na ciebie}}: {overflow, select, yes {ponad 99} other {{count}}}{stale, select, yes {, dane mogą być nieaktualne} other {}}}}',
+		labelled: '{label}, {status}',
+	},
+	backLink: { label: 'Wróć: {label}' },
+	imagePreview: {
+		dialog: 'Podgląd: {label}',
+		close: 'Zamknij podgląd: {label}',
+		alt: '{label} w powiększeniu',
+		zoomIn: 'Powiększ: {label}',
+		zoomOut: 'Pomniejsz: {label}',
+	},
+	ui: {
+		confirm: 'Potwierdź',
+		cancel: 'Anuluj',
+		close: 'Zamknij',
+		loading: 'Wczytywanie',
+		showPassword: 'Pokaż hasło',
+		hidePassword: 'Ukryj hasło',
+		dismissToast: 'Zamknij powiadomienie',
+		undo: 'Cofnij',
+		toasts: 'Powiadomienia',
+		scrollToEnd: 'Przewiń na koniec',
+		scrollToStart: 'Przewiń na początek',
+	},
+	upload: {
+		missingPending:
+			'Nie można już znaleźć tego zdjęcia na urządzeniu. Usuń puste miejsce i wybierz zdjęcie ponownie.',
+		failed: 'Nie udało się przesłać zdjęcia',
+		failedRetry: 'Nie udało się przesłać zdjęcia. Spróbuj ponownie.',
+		invalidFile: 'Plik lub typ pliku jest nieprawidłowy.',
+		invalidType: 'Wybierz plik JPG, PNG, WebP lub HEIC.',
+		tooLarge: 'Zdjęcie jest za duże.',
+		notConfigured: 'Przesyłanie zdjęć nie jest jeszcze skonfigurowane.',
+		rateLimited: 'Zbyt wiele przesłanych plików. Spróbuj ponownie za chwilę.',
+		invalidRequest: 'Żądanie było nieprawidłowe.',
+		rejected: 'Plik został odrzucony. Usuń zdjęcie i wybierz je ponownie.',
+		networkUnstable:
+			'Zdjęcie gotowe. Przesyłanie rozpocznie się samo, gdy połączenie znów będzie stabilne.',
+		retryWhenStable: 'Zdjęcie gotowe. Zostanie przesłane ponownie, gdy połączenie będzie stabilne.',
+		chooseImage: 'Wybierz zdjęcie.',
+		chooseType: 'Wybierz plik JPG, PNG, WebP lub HEIC.',
+		heicUnsupported: 'To urządzenie nie potrafi przekonwertować HEIC. Wybierz plik JPG.',
+		processFailed: 'Nie udało się przetworzyć zdjęcia.',
+		tooBig: 'Zdjęcie jest za duże (maks. {max} MB). Wybierz mniejsze.',
+		cacheFailed: 'Nie udało się zapisać zdjęcia na później. Spróbuj ponownie później.',
+		offlineQueued: 'Zdjęcie gotowe. Przesyłanie rozpocznie się samo, gdy wróci połączenie.',
+		receiptImage: 'Zdjęcie paragonu',
+		postImage: 'Zdjęcie do wpisu',
+		altPrepared: '{label}: gotowe',
+		altUploaded: '{label}: przesłane',
+		preparing: 'Przygotowywanie zdjęcia…',
+		offlineReady: 'Prześle się później',
+		enlarge: 'Zobacz w powiększeniu: {label}',
+		removeImage: 'Usuń: {label}',
+		uploading: 'Przesyłanie…',
+		addImage: 'Dodaj zdjęcie',
+		formats: 'JPG, PNG, WebP lub HEIC, do {max} MB',
+		chooseLabel: 'Wybierz zdjęcie',
+	},
+	inviteShare: {
+		limitReached:
+			'Limit aktywnych zaproszeń ({max, number}) jest już wykorzystany. Unieważnij jedno, zanim utworzysz nowe.',
+		rateLimited: 'Zbyt wiele zaproszeń naraz. Spróbuj ponownie za chwilę.',
+		createFailed: 'Nie udało się utworzyć zaproszenia',
+		createFailedRetry: 'Nie udało się utworzyć zaproszenia. Spróbuj ponownie.',
+		text: 'Dołącz do naszego mieszkania „{wgName}” w ManaWG: {url}\nWspólne wydatki, grafik sprzątania i lista zakupów. Za darmo, bez reklam.\n(Link jest ważny przez {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}.)',
+	},
+	inviteMail: {
+		emailInvalid: 'To nie wygląda na adres e-mail.',
+		limitReached:
+			'Limit aktywnych zaproszeń ({max, number}) jest już wykorzystany. Unieważnij jedno, zanim wyślesz nowe.',
+		rateLimited: 'Zbyt wiele zaproszeń naraz. Spróbuj ponownie za godzinę.',
+		mailUnavailable: 'Nie udało się wysłać e-maila. Zamiast tego udostępnij link.',
+		failed: 'Nie udało się. Spróbuj ponownie.',
+		duplicate: 'Na ten adres wysłano już dziś zaproszenie.',
+		unconfirmed:
+			'Zaproszenie prawdopodobnie jest w drodze, ale nie ma potwierdzenia wysłania. Jeśli nie dotrze, udostępnij link z zaproszeniem.',
+		sent: 'Zaproszenie jest w drodze.',
+		label: 'Zaproś e-mailem',
+		placeholder: 'imie@example.com',
+		sending: 'Wysyłanie zaproszenia…',
+		send: 'Wyślij zaproszenie',
+		submit: 'Wyślij',
+		privacy: 'Adres posłuży tylko do wysłania tego jednego e-maila.',
+	},
+	sessionBanner: {
+		title: 'Wylogowano cię',
+		detail: 'Zaloguj się i działaj dalej w tym miejscu',
+		signIn: 'Zaloguj się',
+	},
+	offlineBanner: {
+		offline: 'Jesteś offline',
+		waiting:
+			'{count, plural, one {# zmiana czeka} few {# zmiany czekają} many {# zmian czeka} other {# zmiany czeka}}',
+		unsent: 'Jeszcze niewysłane',
+		notSent: 'Nie udało się, nadal zapisane',
+		backOnline: 'Znów online',
+		sending: 'Wysyłanie zmian',
+		check:
+			'{count, plural, one {# zmiana do sprawdzenia} few {# zmiany do sprawdzenia} many {# zmian do sprawdzenia} other {# zmiany do sprawdzenia}}',
+		reviewLabel: 'Zobacz oczekujące zmiany',
+		review: 'Zobacz',
+		sendingLabel: 'Wysyłanie zmian',
+		sendNowLabel: 'Wyślij zmiany teraz',
+		sendNow: 'Wyślij',
+	},
+	deactivate: {
+		adminRequired:
+			'{mode, select, leave {Najpierw przekaż rolę admina aktywnej osobie z mieszkania, potem możesz je opuścić. Jeśli chcesz tylko wylogować to urządzenie, użyj powyżej opcji „Wyloguj się z konta”.} other {Tylko aktywni admini mogą dezaktywować innych członków. Członkostwa adminów nie można dezaktywować. Zwróć się do aktywnego admina.}}',
+		saveFailed:
+			'{mode, select, leave {Nie udało się opuścić mieszkania. Twoje członkostwo pozostaje bez zmian. Spróbuj ponownie.} other {Nie udało się zapisać wyprowadzki. Spróbuj ponownie.}}',
+		title: '{mode, select, leave {Opuścić to mieszkanie?} other {Oznaczyć wyprowadzkę: {name}?}}',
+		description:
+			'{mode, select, leave {Twoje członkostwo w tym mieszkaniu zostanie dezaktywowane. Twoje wpisy i otwarte salda zostaną zachowane. Aktywny admin może później przywrócić ci dostęp.} other {{name} traci dostęp do tego mieszkania. Historia i otwarte salda zostaną zachowane. Aktywny admin może później przywrócić dostęp.}}',
+		checking: 'Sprawdzanie otwartych sald…',
+		loadFailed:
+			'Nie udało się wczytać otwartych sald. {mode, select, leave {Mimo to możesz opuścić mieszkanie.} other {Mimo to można zapisać wyprowadzkę.}}',
+		none: 'Brak otwartych sald.',
+		remain: 'Otwarte salda pozostają po {mode, select, leave {opuszczeniu} other {wyprowadzce}}:',
+		finalMail:
+			'{mode, select, leave {Dostaniesz e-mailem ostatnie zestawienie swoich otwartych sald.} other {{name} dostanie e-mailem ostatnie zestawienie otwartych sald.}}',
+		cancelLeaveLabel: 'Anuluj opuszczanie mieszkania',
+		confirmLeaveLabel: 'Opuść mieszkanie',
+		confirm: '{mode, select, leave {Opuść} other {Oznacz wyprowadzkę}}',
+	},
+	wgProvider: {
+		loading: 'Wczytywanie',
+		notLoaded: 'Mieszkanie się teraz nie wczytuje',
+		loadFailed: 'Spróbuj ponownie za chwilę.',
+		offlineWaiting: 'Wczyta się samo, gdy wróci połączenie.',
+		retrying: 'Wczytywanie…',
+		retry: 'Odśwież',
+		sessionEnded: {
+			title: 'Wylogowano cię',
+			body: 'Zaloguj się, aby działać dalej w tym miejscu.',
+			action: 'Zaloguj się',
+		},
+		noAccess: {
+			title: 'Nie należysz już do tego mieszkania',
+			body: 'Masz zapisaną wyprowadzkę albo mieszkanie zostało usunięte.',
+			action: 'Do moich mieszkań',
+		},
+	},
+	errorPage: {
+		...standalone.errorPage,
+		details: 'Szczegóły błędu',
+		reload: 'Odśwież',
+		tryAgainBody: 'Spróbuj ponownie.',
+		wgTitle: 'Strona główna się teraz nie wczytuje',
+		body: 'Spróbuj ponownie za chwilę.',
+	},
+	notFound: {
+		title: 'Nie znaleziono strony',
+		description: 'Sprawdź link lub wróć na stronę główną.',
+		toHome: 'Przejdź na stronę główną',
+	},
+	wgNotFound: {
+		title: 'Nie znaleziono mieszkania',
+		description: '8-znakowy kod jest błędny albo mieszkanie zostało usunięte.',
+		create: 'Utwórz mieszkanie lub dołącz',
+	},
+	loading: { wgPage: 'Wczytywanie strony mieszkania' },
+} satisfies Catalog<typeof de>;

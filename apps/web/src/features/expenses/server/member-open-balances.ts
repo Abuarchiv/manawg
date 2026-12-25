@@ -1,7 +1,8 @@
 import 'server-only';
 import { eq } from 'drizzle-orm';
 import { db, wgMembers } from '@/core/db';
-import { computeBalances } from '../debts';
+import { normalizeCurrency } from '@/core/utils/money';
+import { buildSettlementSummary } from '../debt-reduction';
 import { loadExpensesWithSplits } from './expense-ledger';
 import { loadCompletedExpensePayments } from './expense-payments';
 
@@ -17,34 +18,34 @@ export interface OpenBalanceDto {
 	direction: 'owes' | 'owed';
 }
 
-/** The member's open pairwise balances, sorted by currency and then by amount, largest first. */
+/**
+ * The payments the app shows that involve the member, set off across the whole WG, sorted by
+ * currency and then by amount, largest first. Moved-out members stay in the roster: they still owe.
+ */
 export async function loadMemberOpenBalances(
 	wgId: string,
 	memberId: string,
 ): Promise<OpenBalanceDto[]> {
-	const [openExpenses, payments] = await Promise.all([
+	const [openExpenses, payments, roster] = await Promise.all([
 		loadExpensesWithSplits(wgId),
 		loadCompletedExpensePayments(wgId),
+		db
+			.select({ id: wgMembers.id, name: wgMembers.name, color: wgMembers.color })
+			.from(wgMembers)
+			.where(eq(wgMembers.wgId, wgId)),
 	]);
-	const balances = computeBalances(openExpenses, payments);
-	const involved = balances.filter((b) => b.debtorId === memberId || b.creditorId === memberId);
-	if (involved.length === 0) return [];
-	const roster = await db
-		.select({ id: wgMembers.id, name: wgMembers.name })
-		.from(wgMembers)
-		.where(eq(wgMembers.wgId, wgId));
-	const nameById = new Map(roster.map((row) => [row.id, row.name]));
-	const open = involved.map((pair): OpenBalanceDto => {
-		const owes = pair.debtorId === memberId;
-		const counterpartyId = owes ? pair.creditorId : pair.debtorId;
-		return {
-			member_id: counterpartyId,
-			name: nameById.get(counterpartyId) ?? null,
-			amount_cents: pair.amountCents,
-			currency: pair.currency,
-			direction: owes ? 'owes' : 'owed',
-		};
-	});
+	const open = buildSettlementSummary(openExpenses, roster, payments)
+		.simplified.filter((debt) => debt.fromId === memberId || debt.toId === memberId)
+		.map((debt): OpenBalanceDto => {
+			const owes = debt.fromId === memberId;
+			return {
+				member_id: owes ? debt.toId : debt.fromId,
+				name: owes ? debt.toName : debt.fromName,
+				amount_cents: debt.cents,
+				currency: normalizeCurrency(debt.currency),
+				direction: owes ? 'owes' : 'owed',
+			};
+		});
 	return open.sort(
 		(a, b) => a.currency.localeCompare(b.currency) || b.amount_cents - a.amount_cents,
 	);

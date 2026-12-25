@@ -1,0 +1,258 @@
+import type { Catalog } from '../catalog';
+import type de from '../de/shell';
+import standalone from './standalone';
+
+export default {
+	back: 'Indietro',
+	install: {
+		title: 'ManaWG come app',
+		done: 'Ho capito',
+		ios: {
+			push: 'Su iPhone e iPad, ManaWG può inviarti promemoria solo dalla schermata Home.',
+			share: {
+				title: 'Tocca «Condividi»',
+				detail: 'Nelle versioni recenti di Safari è nel menu della barra degli indirizzi.',
+			},
+			home: {
+				title: 'Scegli «Aggiungi alla schermata Home»',
+				detail: 'Più in basso, in alcune versioni sotto «Visualizza altro».',
+			},
+			add: {
+				title: 'Tocca «Aggiungi»',
+				detail: 'Alla prima apertura dell’app accedi di nuovo.',
+			},
+		},
+		android: {
+			menu: { title: 'Apri il menu', detail: 'I tre puntini in alto a destra in Chrome.' },
+			install: {
+				title: 'Scegli «Installa app»',
+				detail: 'In alcune versioni si chiama «Aggiungi a schermata Home».',
+			},
+			confirm: { title: 'Tocca «Installa»' },
+		},
+		desktop: {
+			install: {
+				title: 'Fai clic sul simbolo nella barra degli indirizzi',
+				detail:
+					'Oppure scegli «Installa ManaWG» nel menu del browser. In Safari su Mac: File, «Aggiungi al Dock».',
+			},
+			confirm: { title: 'Fai clic su «Installa»' },
+		},
+	},
+	installPrompt: {
+		label: 'Installa l’app',
+		title: 'ManaWG come app',
+		description: 'Senza la barra del browser',
+		reminds: 'Così ManaWG può inviarti promemoria',
+		dismiss: 'Nascondi l’invito a installare',
+		install: 'Installa',
+	},
+	pushPriming: {
+		enabled: 'Le notifiche sono attive.',
+		label: 'Attiva le notifiche',
+		title: 'Vuoi un avviso quando tocca a te o qualcuno scrive?',
+		example: {
+			due: 'Oggi tocca a te',
+			dueFrom: 'Pulizie',
+			message: 'Nuovo messaggio',
+			messageFrom: 'Chat',
+		},
+		enable: 'Attiva',
+		dismiss: 'Non ora',
+	},
+	header: {
+		startLabel: '{name} – Home',
+		settingsLabel: 'Apri le impostazioni dell’account e della casa',
+	},
+	nav: {
+		label: 'Navigazione principale della casa',
+		home: 'Home',
+		plan: 'Piano',
+		shopping: 'Spesa',
+		supplies: 'Scorte',
+		finance: 'Soldi',
+		fixedCosts: 'Spese fisse',
+		noticeboard: 'Bacheca',
+		chat: 'Chat',
+		calendar: 'Calendario',
+		settings: 'Impostazioni',
+		activity: 'Attività',
+		reminders: 'Promemoria',
+		statement: 'Riepilogo',
+		notifications: 'Notifiche',
+		access: 'Accesso',
+		data: 'Dati',
+	},
+	create: {
+		label: 'Nuovo',
+		post: 'Post',
+		chore: 'Compito',
+		event: 'Evento',
+		expense: 'Spesa',
+		shopping: 'Acquisto',
+	},
+	counter: {
+		status:
+			'{state, select, loading {Conteggio in caricamento} unavailable {Conteggio non disponibile} other {{overflow, select, yes {più di 99} other {{count}}} {hint, select, unread {da leggere} other {in scadenza per te}}{stale, select, yes {, forse non aggiornato} other {}}}}',
+		labelled: '{label}, {status}',
+	},
+	backLink: { label: 'Torna a {label}' },
+	imagePreview: {
+		dialog: 'Anteprima: {label}',
+		close: 'Chiudi anteprima: {label}',
+		alt: 'Ingrandimento: {label}',
+		zoomIn: 'Ingrandisci: {label}',
+		zoomOut: 'Riduci: {label}',
+	},
+	ui: {
+		confirm: 'Conferma',
+		cancel: 'Annulla',
+		close: 'Chiudi',
+		loading: 'Caricamento',
+		showPassword: 'Mostra password',
+		hidePassword: 'Nascondi password',
+		dismissToast: 'Chiudi notifica',
+		undo: 'Annulla',
+		toasts: 'Notifiche',
+		scrollToEnd: 'Scorri fino alla fine',
+		scrollToStart: 'Scorri fino all’inizio',
+	},
+	upload: {
+		missingPending:
+			'L’immagine non si trova più su questo dispositivo. Rimuovi il segnaposto e sceglila di nuovo.',
+		failed: 'Impossibile caricare l’immagine',
+		failedRetry: 'Impossibile caricare l’immagine. Riprova.',
+		invalidFile: 'Il file o il tipo di file non è valido.',
+		invalidType: 'Scegli un file JPG, PNG, WebP o HEIC.',
+		tooLarge: 'L’immagine è troppo grande.',
+		notConfigured: 'Il caricamento delle immagini non è ancora configurato.',
+		rateLimited: 'Troppi caricamenti. Riprova tra un momento.',
+		invalidRequest: 'La richiesta non era valida.',
+		rejected: 'Il file è stato rifiutato. Rimuovi l’immagine e sceglila di nuovo.',
+		networkUnstable:
+			'Immagine pronta. Il caricamento parte automaticamente quando la connessione torna stabile.',
+		retryWhenStable: 'Immagine pronta. Verrà caricata di nuovo quando la connessione sarà stabile.',
+		chooseImage: 'Scegli un’immagine.',
+		chooseType: 'Scegli un file JPG, PNG, WebP o HEIC.',
+		heicUnsupported: 'Questo dispositivo non può convertire HEIC. Scegli un JPG.',
+		processFailed: 'Impossibile elaborare l’immagine.',
+		tooBig: 'Immagine troppo grande (max {max} MB). Scegline una più piccola.',
+		cacheFailed: 'Impossibile salvare l’immagine per dopo. Riprova più tardi.',
+		offlineQueued: 'Immagine pronta. Il caricamento parte automaticamente quando torni online.',
+		receiptImage: 'Immagine della ricevuta',
+		postImage: 'Immagine del post',
+		altPrepared: '{label}: pronta',
+		altUploaded: '{label}: caricata',
+		preparing: 'Preparazione dell’immagine…',
+		offlineReady: 'Si carica più tardi',
+		enlarge: 'Ingrandisci: {label}',
+		removeImage: 'Rimuovi: {label}',
+		uploading: 'Caricamento…',
+		addImage: 'Aggiungi foto',
+		formats: 'JPG, PNG, WebP o HEIC, fino a {max} MB',
+		chooseLabel: 'Scegli immagine',
+	},
+	inviteShare: {
+		limitReached:
+			'Ci sono già {max, number} inviti attivi. Revocane uno prima di crearne un altro.',
+		rateLimited: 'Troppi inviti insieme. Riprova tra un momento.',
+		createFailed: 'Impossibile creare l’invito',
+		createFailedRetry: 'Impossibile creare l’invito. Riprova.',
+		text: 'Entra nella nostra casa «{wgName}» su ManaWG: {url}\nSpese condivise, piano pulizie e lista della spesa. Gratis, senza pubblicità.\n(Il link è valido per {days, plural, one {# giorno} other {# giorni}}.)',
+	},
+	inviteMail: {
+		emailInvalid: 'Non sembra un indirizzo e-mail.',
+		limitReached:
+			'Ci sono già {max, number} inviti attivi. Revocane uno prima di inviarne un altro.',
+		rateLimited: 'Troppi inviti insieme. Riprova tra un’ora.',
+		mailUnavailable: 'Impossibile inviare l’e-mail. Condividi il link.',
+		failed: 'Non ha funzionato. Riprova.',
+		duplicate: 'Questo indirizzo ha già ricevuto un invito oggi.',
+		unconfirmed:
+			'L’invito è probabilmente in arrivo, ma la consegna non è stata confermata. Se non arriva, condividi il link di invito.',
+		sent: 'L’invito è in arrivo.',
+		label: 'Invita per e-mail',
+		placeholder: 'nome@esempio.com',
+		sending: 'Invio dell’invito…',
+		send: 'Invia invito',
+		submit: 'Invia',
+		privacy: 'L’indirizzo viene usato solo per questa e-mail.',
+	},
+	sessionBanner: {
+		title: 'Hai effettuato l’uscita',
+		detail: 'Accedi e continua da qui',
+		signIn: 'Accedi',
+	},
+	offlineBanner: {
+		offline: 'Sei offline',
+		waiting: '{count, plural, one {# modifica in attesa} other {# modifiche in attesa}}',
+		unsent: 'Non ancora inviato',
+		notSent: 'Non ha funzionato, è ancora salvato',
+		backOnline: 'Di nuovo online',
+		sending: 'Invio delle modifiche',
+		check: '{count, plural, one {# modifica da controllare} other {# modifiche da controllare}}',
+		reviewLabel: 'Vedi le modifiche in attesa',
+		review: 'Vedi',
+		sendingLabel: 'Invio delle modifiche',
+		sendNowLabel: 'Invia subito le modifiche',
+		sendNow: 'Invia',
+	},
+	deactivate: {
+		adminRequired:
+			'{mode, select, leave {Prima passa il ruolo di admin a un membro attivo, poi potrai lasciare la casa. Se vuoi solo uscire su questo dispositivo, usa «Esci dall’account» qui sopra.} other {Solo gli admin attivi possono disattivare altri membri. Gli admin non si possono disattivare. Chiedi a un admin attivo.}}',
+		saveFailed:
+			'{mode, select, leave {Impossibile lasciare la casa. Fai ancora parte della casa. Riprova.} other {Impossibile salvare l’uscita dalla casa. Riprova.}}',
+		title:
+			'{mode, select, leave {Lasciare questa casa?} other {Segnare che {name} ha lasciato la casa?}}',
+		description:
+			'{mode, select, leave {Il tuo accesso a questa casa verrà disattivato. Le tue voci e gli importi da saldare restano. Un admin attivo potrà riammetterti più avanti.} other {{name} perde l’accesso a questa casa. Cronologia e importi da saldare restano. Un admin attivo potrà riammettere {name} più avanti.}}',
+		checking: 'Controllo degli importi da saldare…',
+		loadFailed:
+			'Impossibile caricare gli importi da saldare. {mode, select, leave {Puoi lasciare la casa comunque.} other {Puoi registrare l’uscita comunque.}}',
+		none: 'Nessun importo da saldare.',
+		remain:
+			'Gli importi da saldare restano anche dopo {mode, select, leave {la tua uscita} other {l’uscita}}:',
+		finalMail:
+			'{mode, select, leave {Ricevi per e-mail un ultimo riepilogo dei tuoi importi da saldare.} other {{name} riceve per e-mail un ultimo riepilogo degli importi da saldare.}}',
+		cancelLeaveLabel: 'Annulla l’uscita dalla casa',
+		confirmLeaveLabel: 'Lascia la casa',
+		confirm: '{mode, select, leave {Lascia} other {Segna uscita}}',
+	},
+	wgProvider: {
+		loading: 'Caricamento',
+		notLoaded: 'La casa non si carica in questo momento',
+		loadFailed: 'Riprova tra un momento.',
+		offlineWaiting: 'Si caricherà da sola quando torni online.',
+		retrying: 'Caricamento…',
+		retry: 'Ricarica',
+		sessionEnded: {
+			title: 'Hai effettuato l’uscita',
+			body: 'Accedi per continuare qui.',
+			action: 'Accedi',
+		},
+		noAccess: {
+			title: 'Non fai più parte di questa casa',
+			body: 'Hai lasciato la casa oppure è stata eliminata.',
+			action: 'Alle mie case',
+		},
+	},
+	errorPage: {
+		...standalone.errorPage,
+		details: 'Dettagli dell’errore',
+		reload: 'Ricarica',
+		tryAgainBody: 'Riprova.',
+		wgTitle: 'La pagina iniziale non si carica in questo momento',
+		body: 'Riprova tra un momento.',
+	},
+	notFound: {
+		title: 'Pagina non trovata',
+		description: 'Controlla il link o torna alla pagina iniziale.',
+		toHome: 'Vai alla pagina iniziale',
+	},
+	wgNotFound: {
+		title: 'Casa non trovata',
+		description: 'Il codice di 8 caratteri è sbagliato oppure la casa è stata eliminata.',
+		create: 'Crea una casa o entra in una',
+	},
+	loading: { wgPage: 'Caricamento della pagina della casa' },
+} satisfies Catalog<typeof de>;

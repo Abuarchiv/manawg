@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
@@ -25,6 +25,7 @@ import {
 	canManageRecurringTemplate,
 	previewNextOccurrences,
 } from '@/features/expenses/recurring-expenses';
+import { missingFromTemplate } from '@/features/expenses/recurring-missing';
 import { recurringDay, recurringStatus } from '@/features/expenses/recurring-status';
 
 interface RecurringDetailSheetProps {
@@ -54,7 +55,8 @@ export function RecurringDetailSheet({
 }: RecurringDetailSheetProps) {
 	const t = useTranslations('expenses-recurring');
 	const locale = useLocale();
-	const { identity, isAdmin } = useWg();
+	const format = useFormatter();
+	const { identity, isAdmin, members: housemates } = useWg();
 	const { description, amountCents, currency, intervalMonths, nextDueAt, anchorAt } =
 		recurringExpense;
 	const money = (cents: number) => formatEuroCents(cents, currency, { locale });
@@ -63,6 +65,12 @@ export function RecurringDetailSheet({
 	const canManage = canManageRecurringTemplate(recurringExpense, identity.memberId, isAdmin);
 	const nameOf = (id: string) =>
 		members.find((member) => member.id === id)?.name ?? t('row.unknownPayer');
+	// Moved in after this was set up: say who can change that.
+	const leftOut = missingFromTemplate(recurringExpense, housemates).includes(identity.memberId);
+	const canAdd = housemates.filter(
+		(member) =>
+			member.active && (member.isAdmin || member.id === recurringExpense.createdByMemberId),
+	);
 	const labelOf = (id: string) => (id === identity.memberId ? t('row.you') : nameOf(id));
 	const thing = expensePicture(description, recurringExpense.category, locale);
 	const splits = meFirst(
@@ -170,7 +178,14 @@ export function RecurringDetailSheet({
 					</section>
 					{!canManage && (
 						<p className="pb-[var(--safe-area-bottom)] text-center text-meta text-pretty text-muted-foreground">
-							{t('row.notAllowed')}
+							{leftOut && canAdd.length > 0
+								? t('missing.you', {
+										names: format.list(
+											canAdd.map((member) => member.name),
+											{ type: 'disjunction' },
+										),
+									})
+								: t('row.notAllowed')}
 						</p>
 					)}
 				</div>

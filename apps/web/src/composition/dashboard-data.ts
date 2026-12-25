@@ -20,6 +20,7 @@ export interface ChoreDue {
 	assignedColor: string | null;
 	nextDueAt: string;
 	overdue: boolean;
+	updatedAt?: string;
 }
 
 interface DashboardSetup {
@@ -79,6 +80,7 @@ export function buildDueChores(
 		title: string;
 		nextDueAt: Date;
 		assignedMemberId: string | null;
+		updatedAt?: Date;
 	}>,
 	memberById: Map<string, { name: string; color: string | null }>,
 	now: Date,
@@ -93,6 +95,7 @@ export function buildDueChores(
 				assignedMemberName: assigned?.name ?? null,
 				assignedColor: assigned?.color ?? null,
 				nextDueAt: c.nextDueAt.toISOString(),
+				...(c.updatedAt && { updatedAt: c.updatedAt.toISOString() }),
 				// Calendar-day based like the chore pages: due earlier today is not a gap yet.
 				overdue: getChoreStatus(c.nextDueAt.toISOString(), now.getTime()).state === 'overdue',
 			};

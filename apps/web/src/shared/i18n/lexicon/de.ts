@@ -53,6 +53,7 @@ export default {
 		connectors: [],
 		bareConnectors: [],
 		noContents: ['mit', 'ohne', 'für', 'aus', 'von', 'zum', 'zur', 'und', 'oder'],
+		preserved: /passiert|passata|tomatenmark|dosentomate|geschalte/,
 	},
 	money: { currencyWords: ['euro', 'eur'] },
 	dates: {

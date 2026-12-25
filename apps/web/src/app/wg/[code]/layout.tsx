@@ -148,6 +148,7 @@ function WgShell({
 		active: boolean;
 		isAdmin?: boolean;
 		hasAccount?: boolean;
+		joinedAt?: string;
 	}>;
 	changeVersions: WgChangeVersions | null;
 	initialIdentity?: SessionMember;

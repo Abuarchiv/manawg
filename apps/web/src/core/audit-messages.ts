@@ -162,6 +162,7 @@ const EVENTS: Readonly<Record<string, AuditEventDef>> = {
 	'shopping.reopened': NAME,
 	'shopping.deleted': NAME,
 	'shopping.cleared_bought': { keys: ['count'] },
+	'shopping.trip_announced': NONE,
 	'wg.created': NONE,
 	'wg.updated': NONE,
 	'wg.invite_created': NONE,

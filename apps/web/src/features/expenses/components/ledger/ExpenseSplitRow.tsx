@@ -122,7 +122,9 @@ export function ExpenseSplitRow({
 	}
 
 	// Alone in the flat there is nobody to share with.
-	if (splitCandidates.length < 2 && splitMode === 'equal') return null;
+	if (splitCandidates.length < 2 && splitMode === 'equal') {
+		return <p className="pb-4 text-sm text-pretty text-muted-foreground">{t('alone')}</p>;
+	}
 	return (
 		<div ref={rowRef} className="flex scroll-mt-3 flex-col gap-1 pb-4">
 			<FormDisclosure

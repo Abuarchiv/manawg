@@ -16,7 +16,9 @@ const NUMBER_OR_TIMES = /^(?:\d+(?:[.,]\d+)?[x×]?|[x×])$/i;
 
 type Parsed = { name: string; quantity: string | null };
 
-function isWord(word: string, kind: keyof Lexicon['shopping'], locale: Locale): boolean {
+type WordKind = Exclude<keyof Lexicon['shopping'], 'preserved'>;
+
+function isWord(word: string, kind: WordKind, locale: Locale): boolean {
 	const folded = foldText(word, locale);
 	return lexiconOrder(locale).some((lexicon) =>
 		lexicon.shopping[kind].some((entry) => foldText(entry) === folded),

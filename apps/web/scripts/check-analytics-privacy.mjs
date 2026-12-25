@@ -313,7 +313,8 @@ assert.deepEqual(captureCalls, [
 ]);
 
 // The guest's join button is a link: nothing but this handler reports its tap.
-assert.match(invitePage, /onClick=\{reportJoinClick\}/);
+assert.match(invitePage, /onClick=\{joinAsGuest\}/);
+assert.match(joinFlow, /function joinAsGuest\(\): void \{\s*reportJoinClick\(\);/);
 
 // Minimal analytics contract: only $pageview (autocaptured via
 // capture_pageview, never an explicit capture call) plus the permitted

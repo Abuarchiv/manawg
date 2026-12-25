@@ -13,6 +13,16 @@ export default {
 		reload: 'Liste erneut laden',
 	},
 	load: { list: 'Einkaufsliste konnte nicht geladen werden' },
+	trip: {
+		action: 'Ich gehe einkaufen',
+		told: 'Die anderen wissen Bescheid',
+		nobody: 'Die Mitteilung bekommt gerade niemand. Frag die anderen am besten direkt.',
+		unsure: 'Ob die Nachricht angekommen ist, ist nicht sicher.',
+		offline: 'Dafür brauchst du eine Verbindung.',
+		failed: 'Konnte nicht gesendet werden. Versuche es gleich erneut.',
+		behind:
+			'{self, select, yes {Mit Bezahlen wärst du dran.} other {Mit Bezahlen wäre {name} dran.}}',
+	},
 	suggestions: {
 		lowStock: 'Bald leer',
 		frequent: 'Oft gekauft',

@@ -8,21 +8,19 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useText } from '@/components/wg/use-text';
-import type { TodayImportantItem } from '@/composition/dashboard-insights';
+import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-insights';
 import { formatEuroCents } from '@/core/utils/money';
-import { getChoreStatus } from '@/features/chores/chore-status';
-import {
-	ChoreCompleteDialog,
-	completeTriggerLabel,
-} from '@/features/chores/components/ChoreCompleteDialog';
+import { completeTriggerLabel, getChoreStatus } from '@/features/chores/chore-status';
+import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { EventPicture } from '@/features/events/components/EntryPicture';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import { choreThing, expenseThing, type Thing } from '@/shared/things';
+import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
+import { TakeOverButton } from './TakeOverButton';
 
 function RowPicture({ item, title }: { item: TodayImportantItem; title: string }) {
 	const locale = useLocale() as Locale;
@@ -61,6 +59,8 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 		absence: 'suitcase',
 		announcement: postThing(title, locale) ?? 'mailbox',
 	};
+	if (item.kind === 'shopping')
+		return <PersonThing things={[groceryThing(title, locale) ?? 'tote']} size={48} />;
 	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={48} />;
 }
 
@@ -110,6 +110,7 @@ export function TodayRow({
 						<span className="text-meta text-muted-foreground">{sum ?? text(item.detail)}</span>
 					</span>
 				</Link>
+				{isFreeDueChore(item) && <TakeOverButton item={item} title={title} />}
 				{checkable && (
 					<>
 						<Button

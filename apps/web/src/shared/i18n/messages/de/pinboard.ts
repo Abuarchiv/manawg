@@ -134,7 +134,7 @@ export default {
 		save: 'Speichern',
 	},
 	footer: {
-		reactionAria: 'Reaktion „{label}“: {subject}',
+		reactionAria: 'Reaktion „{label}“{count, plural, =0 {} other { (#)}}: {subject}',
 		replies: '{count, plural, =0 {Antworten} one {# Antwort} other {# Antworten}}',
 		repliesAria: '{label}: {subject}',
 		/** A reply has been started and not sent. */

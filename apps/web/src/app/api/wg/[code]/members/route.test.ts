@@ -8,6 +8,7 @@ const invite = { id: 'inv-1', expiresAt: future, revokedAt: null, useCount: 0, m
 const member = { id: 'm-1', name: 'Mina' };
 let fake = queryFake([]);
 const dispatched: Array<Record<string, unknown>> = [];
+const chatNotices: Array<Record<string, unknown>> = [];
 const offsets: unknown[] = [];
 const listing: object = new Proxy(function listingRoot() {}, {
 	get: (_target, key) => {
@@ -22,6 +23,13 @@ const listing: object = new Proxy(function listingRoot() {}, {
 	},
 });
 
+mock.module('@/core/activity-feed', {
+	namedExports: {
+		postChatSystemMessage: async (input: Record<string, unknown>) => {
+			chatNotices.push(input);
+		},
+	},
+});
 mock.module('@/core/audit', { namedExports: { recordAuditEvent: async () => undefined } });
 mock.module('@/core/db', {
 	namedExports: {
@@ -83,6 +91,14 @@ mock.module('@/core/rate-limit', {
 		wgWriteLimiter: null,
 	},
 });
+const secondMemberMails: unknown[] = [];
+mock.module('@/core/mail/second-member', {
+	namedExports: {
+		sendSecondMemberMail: async (input: unknown) => {
+			secondMemberMails.push(input);
+		},
+	},
+});
 const { GET, POST } = await import('./route');
 
 async function join(headers: Record<string, string>) {
@@ -118,6 +134,7 @@ test('a German request stores German', async () => {
 
 test('a join tells the existing members, never the joiner', async () => {
 	dispatched.length = 0;
+	chatNotices.length = 0;
 	const res = await join({});
 	assert.equal(res.status, 200);
 	assert.equal(dispatched.length, 1);
@@ -127,6 +144,23 @@ test('a join tells the existing members, never the joiner', async () => {
 		payload: { actorName: 'Mina' },
 		excludeMemberId: 'm-1',
 	});
+	// The chat says so too; `actorMemberId` keeps it from counting as unread for the joiner.
+	assert.deepEqual(chatNotices, [
+		{ wgId: 'wg-1', kind: 'member.joined', payload: { name: 'Mina', actorMemberId: 'm-1' } },
+	]);
+});
+
+test('a join hands the mail for a second member what it needs', async () => {
+	secondMemberMails.length = 0;
+	const res = await join({});
+	assert.equal(res.status, 200);
+	assert.deepEqual(secondMemberMails, [
+		{
+			wg: { id: 'wg-1', name: 'Altbau', shareCode: 'ABCD2345' },
+			joinerId: 'm-1',
+			joinerName: 'Mina',
+		},
+	]);
 });
 
 test('a huge offset is clamped to the member row cap instead of reaching the database', async () => {

@@ -16,11 +16,9 @@ const isDebt = (item: TodayImportantItem): boolean => (item.amountCents ?? 0) < 
 
 /** Rows below each other; what is done closes up, and the last one takes the gap above with it. */
 export function TodayRows({
-	id,
 	items,
 	completion,
 }: {
-	id: string;
 	items: TodayImportantItem[];
 	completion: HomeChoreCompletion;
 }) {
@@ -42,8 +40,8 @@ export function TodayRows({
 		<AnimatePresence initial={false}>
 			{items.length > 0 && (
 				<motion.div key="rows" {...fold} className="-mx-5 -mt-5 overflow-clip">
-					<div id={id} tabIndex={-1} className="px-5 pt-3 outline-none">
-						<ul className="flex flex-col">
+					<div className="px-5 pt-3">
+						<ul id="today-rows" className="flex flex-col">
 							<AnimatePresence initial={false}>
 								{shown.map((item) => (
 									<motion.li
@@ -61,7 +59,7 @@ export function TodayRows({
 								variant="secondary"
 								className="mt-2 mb-1 w-full"
 								aria-expanded={moreOpen}
-								aria-controls={id}
+								aria-controls="today-rows"
 								onClick={() => setMoreOpen((open) => !open)}
 							>
 								{moreOpen ? t('showLess') : t('showMore', { count: String(surplus.length) })}

@@ -16,6 +16,16 @@ export default {
 		reload: 'Reload list',
 	},
 	load: { list: 'Shopping list could not be loaded' },
+	trip: {
+		action: 'I am going shopping',
+		told: 'The others know',
+		nobody: 'Nobody gets this notification right now. Best ask the others directly.',
+		unsure: 'It is not certain that the message arrived.',
+		offline: 'You need a connection for this.',
+		failed: 'Could not be sent. Try again in a moment.',
+		behind:
+			'{self, select, yes {It would be your turn to pay.} other {It would be {name}’s turn to pay.}}',
+	},
 	suggestions: {
 		lowStock: 'Running low',
 		frequent: 'Often bought',

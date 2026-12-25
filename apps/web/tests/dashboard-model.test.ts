@@ -110,6 +110,37 @@ describe('daily overview model', () => {
 		});
 	});
 
+	test('offers up to three due free chores after the own ones, unless the member is away', () => {
+		const chore = (id: string, nextDueAt: string, assignedMemberId: string | null = null) => ({
+			id,
+			title: id,
+			nextDueAt,
+			overdue: false,
+			assignedMemberId,
+		});
+		const dueChores = [
+			chore('late', '2026-09-01T09:00:00+02:00'),
+			chore('yesterday', '2026-09-05T09:00:00+02:00'),
+			chore('today', '2026-09-06T09:00:00+02:00'),
+			chore('fourth', '2026-09-06T10:00:00+02:00'),
+			chore('tomorrow', '2026-09-07T09:00:00+02:00'),
+			chore('mine', '2026-09-06T11:00:00+02:00', 'member-me'),
+		];
+		const ids = (overrides: Record<string, unknown> = {}) =>
+			getForYouItems(overview({ openShoppingCount: 0, dueChores, ...overrides }))
+				.filter((item) => item.kind === 'chore')
+				.map((item) => item.entityId);
+
+		assert.deepEqual(ids(), ['mine', 'late', 'yesterday', 'today']);
+		const away = {
+			memberId: 'member-me',
+			name: 'Abu',
+			endDate: '2026-09-08T00:00:00Z',
+			isCurrentMember: true,
+		};
+		assert.deepEqual(ids({ absentMembers: [away] }), ['mine']);
+	});
+
 	test('adds up open debts per direction and currency and names everyone in them', () => {
 		const balances = [
 			{

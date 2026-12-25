@@ -18,7 +18,7 @@ export default {
 			title: 'Hinweise zum Einrichten abbestellen',
 			question: 'Hinweise zum Einrichten der WG abbestellen?',
 			explain:
-				'Du bekommst dann keine E-Mail mehr, die dich ans Einladen deiner Mitbewohner erinnert. In der App ändert sich nichts.',
+				'Du bekommst dann keine E-Mail mehr, die dich ans Einladen deiner Mitbewohner erinnert oder dir sagt, dass die erste Person eingezogen ist. In der App ändert sich nichts.',
 			done: 'Du bekommst keine Hinweise zum Einrichten mehr per E-Mail.',
 		},
 		submit: 'Abbestellen',

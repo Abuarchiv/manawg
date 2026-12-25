@@ -15,6 +15,8 @@ const schema = z.object({
 	token: z.string().regex(/^\d{4,12}$/),
 	// The name typed into the registration form; see `applyRegisteredName`.
 	name: nameField.optional(),
+	/** The sign-in leads to an invitation; see `queueWelcomeMail`. */
+	invited: z.boolean().optional(),
 });
 
 /**
@@ -47,7 +49,7 @@ export const POST = authPost(
 			if (data.name && (await applyRegisteredName(supabase.auth, data.name).catch(() => false))) {
 				user = { ...user, user_metadata: { ...user.user_metadata, full_name: data.name } };
 			}
-			queueWelcomeMail(user, requestLocale(request));
+			queueWelcomeMail(user, requestLocale(request), data.invited === true);
 			// A code that confirms an unconfirmed address drops the password stored before.
 			choosePassword = await passwordPending(supabase.auth);
 			if (choosePassword) {

@@ -216,7 +216,8 @@ export function checkEnv(env: EnvSource): EnvCheckResult {
 		degraded.push({
 			feature: 'email',
 			missing: ['SMTP_HOST or usable RESEND_API_KEY and STATEMENT_EMAIL_FROM'],
-			impact: 'Invitation, welcome, reminder, solo invite and statement emails cannot be sent.',
+			impact:
+				'Invitation, welcome, reminder, solo invite, new flatmate and statement emails cannot be sent.',
 		});
 	}
 	if (imageStorage.missing.length > 0 && !isProduction) {

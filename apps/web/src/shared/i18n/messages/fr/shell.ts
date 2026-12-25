@@ -1,0 +1,258 @@
+import type { Catalog } from '../catalog';
+import type de from '../de/shell';
+import standalone from './standalone';
+
+export default {
+	back: 'Retour',
+	install: {
+		title: 'ManaWG en appli',
+		done: 'Compris',
+		ios: {
+			push: 'Sur iPhone et iPad, ManaWG ne peut t’envoyer des rappels que depuis l’écran d’accueil.',
+			share: {
+				title: 'Touche «\u00a0Partager\u00a0»',
+				detail: 'Dans les versions récentes de Safari, c’est dans le menu de la barre d’adresse.',
+			},
+			home: {
+				title: 'Choisis «\u00a0Sur l’écran d’accueil\u00a0»',
+				detail: 'Plus bas, sous «\u00a0En voir plus\u00a0» dans certaines versions.',
+			},
+			add: {
+				title: 'Touche «\u00a0Ajouter\u00a0»',
+				detail: 'À la première ouverture de l’appli, tu te connectes encore une fois.',
+			},
+		},
+		android: {
+			menu: { title: 'Ouvre le menu', detail: 'Les trois points en haut à droite dans Chrome.' },
+			install: {
+				title: 'Choisis «\u00a0Installer l’application\u00a0»',
+				detail: 'Certaines versions disent «\u00a0Ajouter à l’écran d’accueil\u00a0».',
+			},
+			confirm: { title: 'Touche «\u00a0Installer\u00a0»' },
+		},
+		desktop: {
+			install: {
+				title: 'Clique sur l’icône dans la barre d’adresse',
+				detail:
+					'Ou choisis «\u00a0Installer ManaWG\u00a0» dans le menu du navigateur. Dans Safari sur Mac\u00a0: Fichier, «\u00a0Ajouter au Dock\u00a0».',
+			},
+			confirm: { title: 'Clique sur «\u00a0Installer\u00a0»' },
+		},
+	},
+	installPrompt: {
+		label: 'Installer l’appli',
+		title: 'ManaWG en appli',
+		description: 'Sans la barre du navigateur',
+		reminds: 'Pour que ManaWG puisse t’envoyer des rappels',
+		dismiss: 'Masquer l’invite d’installation',
+		install: 'Installer',
+	},
+	pushPriming: {
+		enabled: 'Les notifications sont activées.',
+		label: 'Activer les notifications',
+		title: 'Recevoir une alerte quand c’est ton tour ou qu’on écrit\u00a0?',
+		example: {
+			due: 'C’est ton tour aujourd’hui',
+			dueFrom: 'Ménage',
+			message: 'Nouveau message',
+			messageFrom: 'Chat',
+		},
+		enable: 'Activer',
+		dismiss: 'Plus tard',
+	},
+	header: {
+		startLabel: '{name} – Accueil',
+		settingsLabel: 'Ouvrir les réglages du compte et de la coloc',
+	},
+	nav: {
+		label: 'Navigation principale de la coloc',
+		home: 'Accueil',
+		plan: 'Planning',
+		shopping: 'Courses',
+		supplies: 'Réserves',
+		finance: 'Argent',
+		fixedCosts: 'Frais fixes',
+		noticeboard: 'Annonces',
+		chat: 'Chat',
+		calendar: 'Calendrier',
+		settings: 'Réglages',
+		activity: 'Activité',
+		reminders: 'Rappels',
+		statement: 'Bilan',
+		notifications: 'Notifications',
+		access: 'Accès',
+		data: 'Données',
+	},
+	create: {
+		label: 'Ajouter',
+		post: 'Annonce',
+		chore: 'Tâche',
+		event: 'Événement',
+		expense: 'Dépense',
+		shopping: 'Courses',
+	},
+	counter: {
+		status:
+			'{state, select, loading {Chargement du compteur} unavailable {Compteur indisponible} other {{hint, select, unread {non lus} other {à faire pour toi}}\u00a0: {overflow, select, yes {plus de 99} other {{count}}}{stale, select, yes {, peut-être pas à jour} other {}}}}',
+		labelled: '{label}, {status}',
+	},
+	backLink: { label: 'Retour\u00a0: {label}' },
+	imagePreview: {
+		dialog: 'Aperçu\u00a0: {label}',
+		close: 'Fermer l’aperçu\u00a0: {label}',
+		alt: '{label} en grand',
+		zoomIn: 'Agrandir\u00a0: {label}',
+		zoomOut: 'Réduire\u00a0: {label}',
+	},
+	ui: {
+		confirm: 'Confirmer',
+		cancel: 'Annuler',
+		close: 'Fermer',
+		loading: 'Chargement',
+		showPassword: 'Afficher le mot de passe',
+		hidePassword: 'Masquer le mot de passe',
+		dismissToast: 'Fermer la notification',
+		undo: 'Annuler',
+		toasts: 'Notifications',
+		scrollToEnd: 'Défiler jusqu’à la fin',
+		scrollToStart: 'Défiler jusqu’au début',
+	},
+	upload: {
+		missingPending:
+			'L’image est introuvable sur cet appareil. Retire l’emplacement réservé et choisis-la à nouveau.',
+		failed: 'Impossible d’envoyer l’image',
+		failedRetry: 'Impossible d’envoyer l’image. Réessaie.',
+		invalidFile: 'Le fichier ou son type n’est pas valide.',
+		invalidType: 'Choisis un fichier JPG, PNG, WebP ou HEIC.',
+		tooLarge: 'L’image est trop volumineuse.',
+		notConfigured: 'L’envoi d’images n’est pas encore configuré.',
+		rateLimited: 'Trop d’envois. Réessaie dans un instant.',
+		invalidRequest: 'La requête n’était pas valide.',
+		rejected: 'Le fichier a été refusé. Retire l’image et choisis-la à nouveau.',
+		networkUnstable:
+			'Image prête. L’envoi démarre automatiquement dès que la connexion est à nouveau stable.',
+		retryWhenStable: 'Image prête. Elle sera renvoyée dès que la connexion sera stable.',
+		chooseImage: 'Choisis une image.',
+		chooseType: 'Choisis un fichier JPG, PNG, WebP ou HEIC.',
+		heicUnsupported: 'Cet appareil ne peut pas convertir le format HEIC. Choisis un JPG.',
+		processFailed: 'Impossible de traiter l’image.',
+		tooBig: 'Image trop volumineuse (max. {max} Mo). Choisis une image plus petite.',
+		cacheFailed: 'Impossible de garder l’image pour plus tard. Réessaie plus tard.',
+		offlineQueued: 'Image prête. L’envoi démarre automatiquement dès ton retour en ligne.',
+		receiptImage: 'Image du justificatif',
+		postImage: 'Image de l’annonce',
+		altPrepared: '{label}\u00a0: prête',
+		altUploaded: '{label}\u00a0: envoyée',
+		preparing: 'Préparation de l’image…',
+		offlineReady: 'Envoi plus tard',
+		enlarge: 'Voir en grand\u00a0: {label}',
+		removeImage: 'Retirer\u00a0: {label}',
+		uploading: 'Envoi…',
+		addImage: 'Ajouter une photo',
+		formats: 'JPG, PNG, WebP ou HEIC, jusqu’à {max} Mo',
+		chooseLabel: 'Choisir une image',
+	},
+	inviteShare: {
+		limitReached:
+			'Il y a déjà {max, number} invitations actives. Révoques-en une avant d’en créer une autre.',
+		rateLimited: 'Trop d’invitations à la fois. Réessaie dans un instant.',
+		createFailed: 'Impossible de créer l’invitation',
+		createFailedRetry: 'Impossible de créer l’invitation. Réessaie.',
+		text: 'Rejoins notre coloc «\u00a0{wgName}\u00a0» sur ManaWG\u00a0: {url}\nDépenses partagées, planning ménage et liste de courses. Gratuit, sans pub.\n(Le lien est valable {days, plural, one {# jour} other {# jours}}.)',
+	},
+	inviteMail: {
+		emailInvalid: 'Cela ne ressemble pas à une adresse e-mail.',
+		limitReached:
+			'Il y a déjà {max, number} invitations actives. Révoques-en une avant d’en envoyer une autre.',
+		rateLimited: 'Trop d’invitations à la fois. Réessaie dans une heure.',
+		mailUnavailable: 'Impossible d’envoyer l’e-mail. Partage plutôt le lien.',
+		failed: 'Cela n’a pas fonctionné. Réessaie.',
+		duplicate: 'Cette adresse a déjà reçu une invitation aujourd’hui.',
+		unconfirmed:
+			'L’invitation est probablement en route, mais sa remise n’a pas été confirmée. Si elle n’arrive pas, partage le lien d’invitation.',
+		sent: 'L’invitation est en route.',
+		label: 'Inviter par e-mail',
+		placeholder: 'nom@exemple.fr',
+		sending: 'Envoi de l’invitation…',
+		send: 'Envoyer l’invitation',
+		submit: 'Envoyer',
+		privacy: 'L’adresse n’est utilisée que pour cet e-mail.',
+	},
+	sessionBanner: {
+		title: 'Ta session est fermée',
+		detail: 'Connecte-toi et continue ici',
+		signIn: 'Se connecter',
+	},
+	offlineBanner: {
+		offline: 'Tu es hors ligne',
+		waiting: '{count, plural, one {# modification en attente} other {# modifications en attente}}',
+		unsent: 'Pas encore envoyé',
+		notSent: 'Échec, mais toujours enregistré',
+		backOnline: 'De retour en ligne',
+		sending: 'Envoi des modifications',
+		check: '{count, plural, one {# modification à vérifier} other {# modifications à vérifier}}',
+		reviewLabel: 'Voir les modifications en attente',
+		review: 'Voir',
+		sendingLabel: 'Envoi des modifications',
+		sendNowLabel: 'Envoyer les modifications maintenant',
+		sendNow: 'Envoyer',
+	},
+	deactivate: {
+		adminRequired:
+			'{mode, select, leave {Confie d’abord le rôle d’admin à un membre actif, puis tu pourras quitter la coloc. Si tu veux seulement déconnecter cet appareil, utilise «\u00a0Se déconnecter du compte\u00a0» ci-dessus.} other {Seuls les admins actifs peuvent désactiver d’autres membres. Les membres admin ne peuvent pas être désactivés. Demande à un admin actif.}}',
+		saveFailed:
+			'{mode, select, leave {Impossible de quitter la coloc. Tu en es toujours membre. Réessaie.} other {Impossible d’enregistrer le départ. Réessaie.}}',
+		title:
+			'{mode, select, leave {Quitter cette coloc\u00a0?} other {{name} quitte la coloc\u00a0?}}',
+		description:
+			'{mode, select, leave {Ton accès à cette coloc sera désactivé. Tes saisies et les soldes à régler sont conservés. Un admin actif pourra te réactiver plus tard.} other {{name} perd l’accès à cette coloc. L’historique et les soldes à régler sont conservés. Un admin actif pourra rétablir l’accès plus tard.}}',
+		checking: 'Vérification des soldes à régler…',
+		loadFailed:
+			'Impossible de charger les soldes à régler. {mode, select, leave {Tu peux quand même quitter la coloc.} other {Le départ reste possible.}}',
+		none: 'Aucun solde à régler.',
+		remain:
+			'Des soldes restent à régler après {mode, select, leave {ton départ} other {ce départ}}\u00a0:',
+		finalMail:
+			'{mode, select, leave {Tu reçois par e-mail un dernier récapitulatif de tes soldes à régler.} other {{name} reçoit par e-mail un dernier récapitulatif des soldes à régler.}}',
+		cancelLeaveLabel: 'Annuler le départ de la coloc',
+		confirmLeaveLabel: 'Quitter la coloc',
+		confirm: '{mode, select, leave {Quitter} other {Valider le départ}}',
+	},
+	wgProvider: {
+		loading: 'Chargement',
+		notLoaded: 'La coloc ne se charge pas pour le moment',
+		loadFailed: 'Réessaie dans un instant.',
+		offlineWaiting: 'Elle se chargera toute seule dès ton retour en ligne.',
+		retrying: 'Chargement…',
+		retry: 'Recharger',
+		sessionEnded: {
+			title: 'Ta session est fermée',
+			body: 'Connecte-toi pour continuer ici.',
+			action: 'Se connecter',
+		},
+		noAccess: {
+			title: 'Tu ne fais plus partie de cette coloc',
+			body: 'Tu l’as quittée ou la coloc a été supprimée.',
+			action: 'Voir mes colocations',
+		},
+	},
+	errorPage: {
+		...standalone.errorPage,
+		details: 'Détails de l’erreur',
+		reload: 'Recharger',
+		tryAgainBody: 'Réessaie.',
+		wgTitle: 'La page d’accueil ne se charge pas pour le moment',
+		body: 'Réessaie dans un instant.',
+	},
+	notFound: {
+		title: 'Page introuvable',
+		description: 'Vérifie le lien ou retourne à l’accueil.',
+		toHome: 'Aller à l’accueil',
+	},
+	wgNotFound: {
+		title: 'Coloc introuvable',
+		description: 'Le code à 8 caractères est erroné ou la coloc a été supprimée.',
+		create: 'Créer ou rejoindre une coloc',
+	},
+	loading: { wgPage: 'Chargement de la page de la coloc' },
+} satisfies Catalog<typeof de>;

@@ -18,6 +18,11 @@ export interface Lexicon {
 		bareConnectors: Words;
 		/** After a container these make it the item itself: "20 cups with lids". */
 		noContents: Words;
+		/**
+		 * Preserved forms of fresh produce: they show its photo but stand in the pantry aisle ("passierte
+		 * Tomaten"). Matched against folded text.
+		 */
+		preserved: RegExp | null;
 	};
 	money: { currencyWords: Words };
 	dates: {

@@ -28,7 +28,7 @@ export type StagePicture = keyof typeof PLATES;
  * With hardly any room it stays away instead of showing a cut-off edge.
  * The next page showing the same one takes it over from here (StageMotion).
  */
-export function StagePhoto({ picture }: { picture: StagePicture }) {
+export function StagePhoto({ picture, lazy = false }: { picture: StagePicture; lazy?: boolean }) {
 	const ratio = PLATES[picture];
 	// Out of the flow, because Chromium resolves `cqh` to 0 when the size container itself grows as
 	// an item of nested flex columns.
@@ -52,6 +52,7 @@ export function StagePhoto({ picture }: { picture: StagePicture }) {
 					<img
 						src={`/entry/${picture}.avif`}
 						alt=""
+						loading={lazy ? 'lazy' : undefined}
 						draggable={false}
 						className="stage-plate pointer-events-none size-full max-w-none object-contain"
 					/>

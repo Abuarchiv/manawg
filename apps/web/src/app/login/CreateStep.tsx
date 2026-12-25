@@ -66,7 +66,7 @@ export function CreateStep({
 					autoFocus
 					required
 					error={invalidField === 'wgName' ? error : null}
-					enterKeyHint="next"
+					enterKeyHint={showNameField ? 'next' : 'done'}
 				/>
 				{showNameField ? (
 					<EntryField

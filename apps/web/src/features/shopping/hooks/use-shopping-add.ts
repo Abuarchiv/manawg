@@ -122,7 +122,7 @@ export function useShoppingAdd({
 	}
 
 	/** Suggestions pass their text directly; only input from the field clears the field afterwards. */
-	async function add(text?: string): Promise<void> {
+	async function add(text?: string, amount: string | null = null): Promise<void> {
 		const fromInput = text === undefined;
 		const submittedName = text ?? newName;
 		// Double Enter or double tap on the same text: it is already running, and a second attempt
@@ -136,7 +136,7 @@ export function useShoppingAdd({
 		// A suggestion carries a complete item name ("7 Up"), so only typed input is split into amount and name.
 		const { name, quantity } = fromInput
 			? parseShoppingInput(submittedName, locale)
-			: { name: submittedName.trim(), quantity: null };
+			: { name: submittedName.trim(), quantity: amount };
 		if (name.length === 0) return;
 		// The edited queue entry may have been synced meanwhile; a new create would duplicate it.
 		if (fromInput && queueEditId && !isOfflineActionQueued(queueEditId)) {

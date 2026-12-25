@@ -45,6 +45,14 @@ export default {
 		footer:
 			'Erinnerungen kommen höchstens alle zwei Tage von derselben Person und nur, wenn du sie eingeschaltet hast.',
 	},
+	secondMember: {
+		subject: '{name} wohnt jetzt mit in {wgName}',
+		preheader: 'Ab jetzt seid ihr zu zweit.',
+		title: '{name} wohnt jetzt mit in {wgName}.',
+		body: 'Ab jetzt könnt ihr Ausgaben, Putzplan und Einkauf gemeinsam führen.',
+		button: 'WG öffnen',
+		footer: 'Diese E-Mail kommt nur einmal, wenn in deiner WG die zweite Person dazukommt.',
+	},
 	soloInvite: {
 		subject: 'Noch allein in {wgName}',
 		preheader: 'Ein Link reicht, dann sind deine Mitbewohner dabei.',

@@ -8,11 +8,13 @@ import { AlertIcon, ChatIcon, CheckIcon, CopyIcon, ShareIcon } from '@/component
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
+import { InviteQrButton } from '@/components/wg/InviteQrButton';
 import {
 	type CreatedInvite,
 	canShareNatively,
 	createInvite,
 	inviteShareMessage,
+	rememberInviteShared,
 	shareInvite,
 	whatsappShareUrl,
 } from '@/components/wg/invite-share';
@@ -38,7 +40,7 @@ interface InviteStepProps {
 /** The link as a messenger draws it. */
 function LinkCard({ title, url }: { title: string; url: string }) {
 	return (
-		<span className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/70 p-2.5">
+		<span className="flex min-w-0 items-center gap-3 rounded-2xl bg-black/15 p-2.5">
 			<span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand @max-[14rem]:hidden">
 				<ThingPhoto thing="sofa" box={56} />
 			</span>
@@ -120,10 +122,15 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 		}
 	}
 
-	/** Only a link that left the step counts: a cancelled share sheet or a failed copy sends nothing. */
-	function reportShared(method: ShareMethod): void {
+	function markShared(): void {
 		sharedRef.current = true;
 		setShared(true);
+		rememberInviteShared(memberId);
+	}
+
+	/** Only a link that left the step counts: a cancelled share sheet or a failed copy sends nothing. */
+	function reportShared(method: ShareMethod): void {
+		markShared();
 		posthog.capture('invite_step_shared', { method });
 	}
 
@@ -248,25 +255,35 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 								{t('whatsapp')}
 							</a>
 						)}
-						<Button
-							type="button"
-							variant="secondary"
-							size="lg"
-							onClick={() => void onCopyLink()}
-							disabled={!ready}
-							aria-label={t('copyLink')}
-						>
-							{!invite ? (
-								<Spinner data-icon="inline-start" aria-hidden />
-							) : state === 'linkCopied' ? (
-								<CheckIcon data-icon="inline-start" aria-hidden />
-							) : (
-								<CopyIcon data-icon="inline-start" aria-hidden />
-							)}
-							{invite
-								? t(state === 'linkCopied' ? 'linkCopied' : 'copyLinkShort')
-								: t('creatingLink')}
-						</Button>
+						<div className="flex flex-wrap gap-2.5">
+							<Button
+								type="button"
+								variant="secondary"
+								size="lg"
+								className="grow"
+								onClick={() => void onCopyLink()}
+								disabled={!ready}
+								aria-label={t('copyLink')}
+							>
+								{!invite ? (
+									<Spinner data-icon="inline-start" aria-hidden />
+								) : state === 'linkCopied' ? (
+									<CheckIcon data-icon="inline-start" aria-hidden />
+								) : (
+									<CopyIcon data-icon="inline-start" aria-hidden />
+								)}
+								{invite
+									? t(state === 'linkCopied' ? 'linkCopied' : 'copyLinkShort')
+									: t('creatingLink')}
+							</Button>
+							<InviteQrButton
+								url={invite?.url}
+								variant="secondary"
+								size="lg"
+								className="grow"
+								onShown={markShared}
+							/>
+						</div>
 						{state === 'failed' && (
 							<p className="text-center text-meta text-destructive-text">{t('failedBadge')}</p>
 						)}

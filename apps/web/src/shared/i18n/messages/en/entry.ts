@@ -186,6 +186,10 @@ export default {
 		why: 'Bring your flatmates in: the cleaning rota and expenses need at least two.',
 		previewLabel: 'This is what your flatmates receive:',
 		copyLinkShort: 'Copy link',
+		qr: 'QR code',
+		qrTitle: 'Scan to join',
+		qrAlt: 'QR code of the invitation link',
+		qrHint: 'Is someone here right now? They just point their camera at the code.',
 	},
 	invite: {
 		title: 'Accept invitation',

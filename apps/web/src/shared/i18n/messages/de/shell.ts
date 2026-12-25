@@ -6,6 +6,7 @@ export default {
 		title: 'ManaWG als App',
 		done: 'Verstanden',
 		ios: {
+			push: 'Auf iPhone und iPad kann ManaWG dich nur vom Home-Bildschirm aus erinnern.',
 			share: {
 				title: 'Auf „Teilen“ tippen',
 				detail: 'Steckt in neueren Safari-Versionen im Menü der Adresszeile.',
@@ -40,6 +41,7 @@ export default {
 		label: 'App installieren',
 		title: 'ManaWG als App',
 		description: 'Ohne Browserleiste',
+		reminds: 'Damit ManaWG dich erinnern kann',
 		dismiss: 'Installationshinweis ausblenden',
 		install: 'Installieren',
 	},

@@ -16,8 +16,14 @@ export const longDay = (iso: string, locale: Locale): string =>
 export const shortDay = (iso: string, locale: Locale): string =>
 	formatDay(iso, locale, { day: 'numeric', month: 'short' }).replace(/ /g, '\u00a0');
 
+/** Whether rowDay gives a weekday or a date; many languages word "since Monday" and "since 8 Dec" differently. */
+export function rowDayKind(iso: string): 'weekday' | 'date' {
+	return Math.abs(calendarDayDistance(iso, Date.now()) ?? 0) < 7 ? 'weekday' : 'date';
+}
+
 /** Day of a chore in a row: the weekday where it is clear which one, else the date. */
 export function rowDay(iso: string, locale: Locale): string {
-	const days = calendarDayDistance(iso, Date.now()) ?? 0;
-	return Math.abs(days) < 7 ? formatDay(iso, locale, { weekday: 'long' }) : shortDay(iso, locale);
+	return rowDayKind(iso) === 'weekday'
+		? formatDay(iso, locale, { weekday: 'long' })
+		: shortDay(iso, locale);
 }

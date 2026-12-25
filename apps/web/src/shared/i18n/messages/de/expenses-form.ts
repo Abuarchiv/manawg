@@ -49,6 +49,7 @@ export default {
 		notSynced: 'Noch nicht synchronisiert. Die Änderung wird gesendet, sobald du online bist.',
 	},
 	split: {
+		alone: 'Du bist noch allein. Die Ausgabe zählt nur für dich, du kannst sie später ändern.',
 		toggleAria: 'Aufteilung',
 		equal: 'Gleichmäßig',
 		equalAria: 'Aufteilung: Gleichmäßig',

@@ -1,0 +1,157 @@
+import type { Catalog } from '../catalog';
+import type de from '../de/shopping';
+
+export default {
+	errorPage: {
+		title: 'Nie można teraz wczytać zakupów',
+	},
+	page: {
+		supplies: {
+			title: 'Zapasy',
+			empty: 'Wszystko, co jest w domu, w jednym miejscu',
+			full: '{count, plural, one {# rzecz} few {# rzeczy} many {# rzeczy} other {# rzeczy}}, niczego nie zaczyna brakować',
+			low: '{more, plural, =0 {{name} się kończy} one {{name} i jeszcze # rzecz się kończą} few {{name} i jeszcze # rzeczy się kończą} many {{name} i jeszcze # rzeczy się kończą} other {{name} i jeszcze # rzeczy się kończą}}',
+		},
+		title: 'Zakupy',
+		reload: 'Wczytaj listę ponownie',
+	},
+	load: { list: 'Nie udało się wczytać listy zakupów' },
+	trip: {
+		action: 'Idę na zakupy',
+		told: 'Inni już wiedzą',
+		nobody: 'Teraz nikt nie dostanie tego powiadomienia. Najlepiej zapytaj innych bezpośrednio.',
+		unsure: 'Nie ma pewności, czy wiadomość dotarła.',
+		offline: 'Do tego potrzebne jest połączenie.',
+		failed: 'Nie udało się wysłać. Spróbuj ponownie za chwilę.',
+		behind:
+			'{self, select, yes {Teraz wypadałaby twoja kolej na płacenie.} other {Teraz wypadałaby kolej na płacenie: {name}.}}',
+	},
+	suggestions: {
+		lowStock: 'Kończy się',
+		frequent: 'Często kupowane',
+		earlier: 'Kupowane wcześniej',
+		staples: 'Propozycje',
+		quick: { milk: 'Mleko', bread: 'Chleb', coffee: 'Kawa', toiletPaper: 'Papier toaletowy' },
+		addAria: 'Dodaj: {name}',
+		added: 'Dodano: {name}.',
+	},
+	list: {
+		sectionLabel: 'Rzeczy do kupienia',
+		showMore: 'Pokaż więcej ({count, number})',
+		bought: 'Kupione: {count, number}',
+		clearBought: 'Usuń wszystkie',
+		clearBoughtAria: 'Usuń wszystkie (kupione: {count, number})',
+	},
+	stage: {
+		count: '{count, number}',
+		open: '{count, plural, one {rzecz do kupienia} few {rzeczy do kupienia} many {rzeczy do kupienia} other {rzeczy do kupienia}}',
+		allBought: 'Wszystko kupione',
+		empty: 'Lista jest pusta',
+		next: 'Czego jeszcze brakuje?',
+		byYou: 'W tym twoje: {count, number}',
+	},
+	row: {
+		checkReopenAria: 'Przywróć: {name}',
+		checkCompleteAria: 'Oznacz jako kupione: {name}',
+		saving: 'Zapisywanie…',
+		sentLater: 'Zostanie wysłane później',
+		addedBy: '{who, select, self {Dodane przez ciebie} other {Dodane przez: {name}}}',
+		boughtBy: '{who, select, self {kupione przez ciebie} other {kupione przez: {name}}}',
+		actionsAria: 'Działania: {name}',
+	},
+	sheet: {
+		name: 'Nazwa',
+		quantity: 'Ilość (opcjonalnie)',
+		addedBy: 'Dodane przez',
+		boughtBy: 'Kupione przez',
+		you: 'Ciebie',
+		save: 'Zapisz',
+		saving: 'Zapisywanie…',
+		markBought: 'Oznacz jako kupione',
+		reopen: 'Przywróć na listę',
+		addAsExpense: 'Dodaj jako wydatek',
+		menuAria: 'Więcej działań: {name}',
+		remove: 'Usuń pozycję',
+		removeTitle: 'Usunąć „{name}” na stałe?',
+		removeBody: 'Tego nie można cofnąć.',
+		removeConfirm: 'Usuń na stałe',
+		removing: 'Usuwanie…',
+		cannotRemove:
+			'{known, select, yes {Usunąć może tylko {name} lub admin.} other {Usunąć może tylko admin.}}',
+	},
+	addBar: {
+		placeholder: 'Dodaj rzecz',
+		example: 'np. 2 awokado',
+		nameAria: 'Nazwa rzeczy',
+		addAria: 'Dodaj rzecz',
+	},
+	receipt: {
+		inCart: 'Kupione: {count, number}',
+		cta: 'Dodaj wydatek',
+		dismiss: 'Nie teraz',
+		description: 'Zakupy: {names}',
+	},
+	skeleton: { loadingAria: 'Wczytywanie listy zakupów' },
+	clearDialog: {
+		title: 'Usunąć kupione rzeczy?',
+		description:
+			'{count, plural, one {# kupiona rzecz zostanie trwale usunięta} few {# kupione rzeczy zostaną trwale usunięte} many {# kupionych rzeczy zostanie trwale usuniętych} other {# kupionej rzeczy zostanie trwale usunięte}} dla całego mieszkania. Rzeczy do kupienia zostaną na liście.',
+		cancel: 'Anuluj',
+		confirm: 'Usuń',
+	},
+	errors: {
+		sentence: '{subject}.',
+		addSubject: 'Nie udało się zapisać pozycji',
+		nameInvalid: 'Dozwolona liczba znaków w nazwie: 1–{max}.',
+		quantityInvalid: 'Maksymalna liczba znaków w polu ilości: {max}.',
+		statusInvalid: 'Status jest nieprawidłowy.',
+		requestInvalid: 'Żądanie było nieprawidłowe.',
+		insertFailed: 'Sprawdź listę zakupów i spróbuj ponownie.',
+		addFallback: 'Nie udało się dodać pozycji. Spróbuj ponownie za chwilę.',
+		idInvalid: 'Nie można już zidentyfikować tej pozycji.',
+		subjectChecked: 'Nie udało się odhaczyć „{name}”',
+		subjectReopened: 'Nie udało się przywrócić „{name}”',
+		subjectRemoved: 'Nie udało się usunąć „{name}”',
+		subjectChanged: 'Nie udało się zmienić „{name}”',
+		actionFallback: '{subject}. Spróbuj ponownie za chwilę.',
+		duplicate: '„{name}” już jest na liście.',
+		duplicateWithQuantity: '„{name}” już jest na liście. Stuknij pozycję, aby zmienić ilość.',
+		clearNotAdmin: 'Tylko admini mogą usuwać kupione rzeczy dla całego mieszkania.',
+		clearSubject: 'Nie udało się usunąć kupionych rzeczy',
+	},
+	toggle: {
+		itemGone: 'Tej pozycji już nie ma i została usunięta z twojej listy.',
+		queueBlocked:
+			'Ta przeglądarka nie może nic zapisać bez internetu. Zmiana nie została wprowadzona.',
+		statusChanged: 'Status zakupów się zmienił. Sprawdź zaktualizowaną listę.',
+		pendingChange:
+			'„{name}” ma niewysłaną jeszcze zmianę. Znajdziesz ją w ustawieniach w sekcji „Dane”.',
+		versionMissing: 'Pozycja się aktualizuje. Sprawdź listę i spróbuj ponownie.',
+		keyUnavailable: 'Nie udało się bezpiecznie zapisać statusu zakupów. Spróbuj ponownie.',
+	},
+	removal: {
+		storageBlocked: 'Przeglądarka blokuje pamięć dla tej strony. Nie udało się usunąć pozycji.',
+		notAllowed: 'Usunąć może tylko autor pozycji lub admin mieszkania.',
+		cleared: 'Usunięto kupione rzeczy.',
+	},
+	edit: {
+		nameEmpty: 'Nazwa nie może być pusta.',
+		waitingForSync: 'Ta pozycja nie została jeszcze wysłana. Potem będzie można ją edytować.',
+		versionMissing: 'Pozycja się aktualizuje. Spróbuj ponownie za chwilę.',
+		changed: 'Pozycja się zmieniła. Sprawdź aktualną wersję i spróbuj ponownie.',
+		needsConnection: 'Do edycji potrzebne jest połączenie.',
+	},
+	add: {
+		keyUnavailable: 'Nie udało się bezpiecznie zapisać pozycji. Spróbuj ponownie.',
+		retryHint:
+			'Nie udało się dodać pozycji. Sprawdź, czy nie ma jej już na liście, i spróbuj ponownie.',
+		queueBlocked:
+			'Ta przeglądarka nie może nic zapisać bez internetu. Zostaw tekst i spróbuj ponownie później.',
+		draftCleanupFailedOffline:
+			'Zapisano, ale nie udało się usunąć starego szkicu. Znajdziesz go w ustawieniach w sekcji „Dane”.',
+		draftCleanupFailed: 'Zapisano, ale nie udało się usunąć starego szkicu.',
+		queueEditAlreadySent: 'Pozycja została już wysłana. Sprawdź listę.',
+		deliveryFailed: 'Zapisano. Nie udało się wysłać wszystkich powiadomień push.',
+		deliveryUnknown: 'Zapisano. Nie udało się potwierdzić wysłania powiadomień push.',
+	},
+} satisfies Catalog<typeof de>;
