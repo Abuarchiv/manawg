@@ -23,6 +23,7 @@ import { ShoppingDock } from '@/features/shopping/components/ShoppingDock';
 import { ShoppingList } from '@/features/shopping/components/ShoppingList';
 import { ShoppingStatus } from '@/features/shopping/components/ShoppingStatus';
 import { ShelfSkeleton, SuggestionShelf } from '@/features/shopping/components/SuggestionShelf';
+import { useAisleOrder } from '@/features/shopping/components/use-aisle-order';
 import { useFreshPurchases } from '@/features/shopping/components/use-fresh-purchases';
 import { useTickedRows } from '@/features/shopping/components/use-ticked-rows';
 import { useShoppingPage } from '@/features/shopping/hooks/use-shopping-page';
@@ -67,6 +68,7 @@ export default function ShoppingPage() {
 	const low = inventory.filter(isBelowThreshold);
 	const { open, done, openItems, doneItems } = useMemo(() => splitShoppingItems(items), [items]);
 	const rows = useTickedRows(openItems, doneItems, shopping.toggleBought);
+	const openRows = useAisleOrder(rows.openRows, shopping.settled);
 	const purchases = useFreshPurchases({
 		doneItems,
 		memberId: identity.memberId,
@@ -167,7 +169,7 @@ export default function ShoppingPage() {
 				)}
 				{items.length > 0 && (
 					<ShoppingList
-						openItems={rows.openRows}
+						openItems={openRows}
 						doneItems={rows.doneRows}
 						members={members}
 						memberId={identity.memberId}

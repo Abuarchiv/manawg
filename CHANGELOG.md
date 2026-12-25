@@ -29,6 +29,9 @@ settled.
   on a self-hosted instance.
 - While you type, the shopping list searches everything the flat has bought, most frequent first,
   with the amount used last. Nothing to do on a self-hosted instance.
+- From six open items on, the shopping list is ordered the way through a supermarket. Items added
+  while the page is open join at the end, so nothing moves under your finger. Nothing to do on a
+  self-hosted instance.
 - The app has a new design on every page. Home leads with your next task, Money with your balance
   as one large number, and everyday things are shown as photos. The five sections sit in a floating
   bar: Home, Plan, Shopping, Money, Chat, with the main action of each page next to it. Forms and
