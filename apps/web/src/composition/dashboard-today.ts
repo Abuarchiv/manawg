@@ -15,6 +15,9 @@ type TodayImportantKind =
 	| 'absence'
 	| 'event';
 
+/** Names the shopping row lists; the count below says how many there are. */
+const SHOPPING_NAMES = 3;
+
 export interface TodayImportantItem {
 	kind: TodayImportantKind;
 	/** User content (a chore or post title) stays a string; generated copy is a message. */
@@ -156,9 +159,10 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 		ranked.push({
 			item: {
 				kind: 'shopping',
-				title: input.openShoppingTop[0]
-					? { key: 'home.today.itemMissing', values: { name: input.openShoppingTop[0] } }
-					: { key: 'home.today.shoppingOpen' },
+				title:
+					input.openShoppingCount === 1
+						? { key: 'home.today.itemMissing', values: { name: input.openShoppingTop[0] ?? '' } }
+						: input.openShoppingTop.slice(0, SHOPPING_NAMES).join(', '),
 				detail: { key: 'home.today.shoppingDetail', values: { count: input.openShoppingCount } },
 				href: `${base}/shopping`,
 				tone: 'neutral',

@@ -13,7 +13,6 @@ export default {
 		unassigned: 'Not assigned yet',
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} is still missing',
-		shoppingOpen: 'Items to buy',
 		shoppingDetail: '{count, plural, one {# open item} other {# open items}}',
 		takeoverOpen: 'Can be taken over',
 		noticeboardOpen: 'Noticeboard post open',

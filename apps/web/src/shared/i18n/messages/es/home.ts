@@ -13,7 +13,6 @@ export default {
 		unassigned: 'Sin asignar',
 		choreDetail: '{owner}, {due}',
 		itemMissing: 'Falta {name}',
-		shoppingOpen: 'Cosas por comprar',
 		shoppingDetail: '{count, plural, one {# artículo pendiente} other {# artículos pendientes}}',
 		takeoverOpen: 'Se puede asumir',
 		noticeboardOpen: 'Publicación del tablón pendiente',

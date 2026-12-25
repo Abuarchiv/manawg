@@ -10,7 +10,6 @@ export default {
 		unassigned: 'Noch nicht zugewiesen',
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} fehlt noch',
-		shoppingOpen: 'Einkauf offen',
 		shoppingDetail: '{count, plural, one {# offener Artikel} other {# offene Artikel}}',
 		takeoverOpen: 'Übernahme offen',
 		noticeboardOpen: 'Pinnwand offen',

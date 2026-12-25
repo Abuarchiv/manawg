@@ -189,6 +189,7 @@ export default {
 	shoppingDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} {name} aus der Einkaufsliste entfernt.',
 	},
+	shoppingTripAnnounced: { feed: '{self, select, yes {gehst} other {geht}} einkaufen.' },
 	shoppingClearedBought: {
 		feed: '{self, select, yes {hast} other {hat}} {count, plural, one {# erledigten Einkaufseintrag} other {# erledigte Einkaufseinträge}} entfernt.',
 	},

@@ -194,7 +194,9 @@ test.describe('daily overview home', () => {
 		).toBeVisible();
 
 		// Beyond three rows the rest is folded; debts always stay in view.
-		await personal.getByRole('button', { name: 'Weitere anzeigen (1)' }).click();
+		await personal.getByRole('button', { name: 'Weitere anzeigen (2)' }).click();
+		// The open shopping list stands last.
+		await expect(personal.getByRole('link', { name: /Milch\s*3 offene Artikel/ })).toBeVisible();
 		await expect(personal.getByRole('link', { name: /WG-Frühstück\s*Morgen/ })).toBeVisible();
 		await expect(
 			personal.getByRole('link', { name: /WG-Abendessen\s*Morgen, 18:00/ }),

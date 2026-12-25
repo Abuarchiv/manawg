@@ -16,12 +16,14 @@ import { type InventoryItemDto, isBelowThreshold } from '@/features/inventory/in
 import { EarlierPurchases } from '@/features/shopping/components/CartTray';
 import { ClearBoughtDialog } from '@/features/shopping/components/ClearBoughtDialog';
 import { QUICK_SHOPPING_ITEMS } from '@/features/shopping/components/constants';
+import { GoingShopping } from '@/features/shopping/components/GoingShopping';
 import { GroceryPhoto } from '@/features/shopping/components/GroceryPhoto';
 import { ListSkeleton } from '@/features/shopping/components/ListSkeleton';
 import { ShoppingDock } from '@/features/shopping/components/ShoppingDock';
 import { ShoppingList } from '@/features/shopping/components/ShoppingList';
 import { ShoppingStatus } from '@/features/shopping/components/ShoppingStatus';
 import { ShelfSkeleton, SuggestionShelf } from '@/features/shopping/components/SuggestionShelf';
+import { useAisleOrder } from '@/features/shopping/components/use-aisle-order';
 import { useFreshPurchases } from '@/features/shopping/components/use-fresh-purchases';
 import { useTickedRows } from '@/features/shopping/components/use-ticked-rows';
 import { useShoppingPage } from '@/features/shopping/hooks/use-shopping-page';
@@ -66,6 +68,7 @@ export default function ShoppingPage() {
 	const low = inventory.filter(isBelowThreshold);
 	const { open, done, openItems, doneItems } = useMemo(() => splitShoppingItems(items), [items]);
 	const rows = useTickedRows(openItems, doneItems, shopping.toggleBought);
+	const openRows = useAisleOrder(rows.openRows, shopping.settled);
 	const purchases = useFreshPurchases({
 		doneItems,
 		memberId: identity.memberId,
@@ -143,6 +146,13 @@ export default function ShoppingPage() {
 						))}
 					</PlaceStrip>
 				)}
+				{members.filter((member) => member.active).length >= 2 && hasSavedItem(open) && (
+					<GoingShopping
+						shareCode={wg.shareCode}
+						memberId={identity.memberId}
+						onListChanged={() => void shopping.load(true)}
+					/>
+				)}
 				{loading && <ListSkeleton />}
 				{!loading && !listUnknown && rows.openRows.length === 0 && (
 					<ShoppingStatus
@@ -159,7 +169,7 @@ export default function ShoppingPage() {
 				)}
 				{items.length > 0 && (
 					<ShoppingList
-						openItems={rows.openRows}
+						openItems={openRows}
 						doneItems={rows.doneRows}
 						members={members}
 						memberId={identity.memberId}
@@ -211,8 +221,9 @@ export default function ShoppingPage() {
 			</StageSheet>
 			<ShoppingDock
 				cart={shoppingNow ? cart : null}
+				items={items}
 				suggestions={shelf?.names ?? NO_NAMES}
-				onSuggestion={(name) => void add.add(name)}
+				onSuggestion={(name, quantity) => void add.add(name, quantity)}
 				value={add.newName}
 				onChange={add.changeName}
 				onSubmit={add.submit}

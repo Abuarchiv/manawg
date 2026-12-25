@@ -92,6 +92,10 @@ export default {
 		bodyMany:
 			'{actorName} hat {count, plural, one {1 Artikel} other {{count, number, ::group-off} Artikel}} zur Einkaufsliste hinzugefügt.',
 	},
+	shoppingTrip: {
+		title: 'Einkaufsliste',
+		body: '{actorName} geht einkaufen. {count, plural, one {1 Sache steht} other {{count, number, ::group-off} Sachen stehen}} drauf. Fehlt noch etwas?',
+	},
 	eventCreated: {
 		title: 'Neuer Termin',
 		body: '{actorName} hat in {wgName} „{title}“ am {when} eingetragen.',

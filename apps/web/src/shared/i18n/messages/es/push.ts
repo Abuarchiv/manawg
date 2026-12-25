@@ -95,6 +95,10 @@ export default {
 		bodyMany:
 			'{actorName} añadió {count, plural, one {1 artículo} other {{count, number, ::group-off} artículos}} a la lista de la compra.',
 	},
+	shoppingTrip: {
+		title: 'Lista de la compra',
+		body: '{actorName} va a hacer la compra. {count, plural, one {Hay 1 cosa apuntada} other {Hay {count, number, ::group-off} cosas apuntadas}}. ¿Falta algo?',
+	},
 	eventCreated: {
 		title: 'Evento nuevo',
 		body: '{actorName} añadió “{title}” en {wgName} para el {when}.',
