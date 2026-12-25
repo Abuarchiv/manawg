@@ -110,5 +110,6 @@ test('apple vinegar is vinegar, not an apple', () => {
 		assert.equal(groceryThing(name, 'de'), 'vinegar', name);
 	}
 	assert.equal(groceryThing('apple cider vinegar', 'en'), 'vinegar');
+	assert.equal(groceryThing('apple-cider vinegar', 'en'), 'vinegar');
 	assert.equal(groceryThing('Apple vinegar', 'de'), 'vinegar');
 });

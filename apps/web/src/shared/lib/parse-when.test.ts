@@ -360,8 +360,19 @@ test('gives no time where a spoken hour is ambiguous', () => {
 		['heute viertel 8 Uhr', 'de', '2026-12-28'],
 		['heute dreiviertel 8 Uhr', 'de', '2026-12-28'],
 		['today half 8pm', 'en', '2026-12-28'],
+		['quarter to 1 tonight', 'en', '2026-12-28'],
 		['halb 2 Liter Milch', 'de', null],
 		['hoy a las 10 y 30 personas', 'es', '2026-12-28 10:00'],
+	]);
+});
+
+test('reads a clear time behind "Viertel" or "half"', () => {
+	check([
+		['Flohmarkt im Viertel 14 Uhr', 'de', '2026-12-28 14:00'],
+		['Kneipe im Viertel 20:00', 'de', '2026-12-28 20:00'],
+		['Treffen im Viertel 19.30 Uhr', 'de', '2026-12-28 19:30'],
+		['the other half 19:00', 'en', '2026-12-28 19:00'],
+		['second half 20:45', 'en', '2026-12-28 20:45'],
 	]);
 });
 

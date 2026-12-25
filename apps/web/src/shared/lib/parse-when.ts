@@ -280,8 +280,9 @@ function timeOfDay(
 	const suffix = `(?:(?<space> ?)(?<half>[ap])\\.?m| ?(?<word>${hourWords}))?`;
 	// halb 8, quarter to 8pm
 	const spokenBefore = `(?<before>${before}) ${hour}${until}${suffix}${hourEnds}`;
-	// viertel 8: no telling which time, so nothing else may read these digits
-	const unclearHour = `${unclear} (?<hour>\\d{1,2})`;
+	// viertel 8: no telling which time, so nothing else may read these digits. "im Viertel 20:00"
+	// names a clear one.
+	const unclearHour = `${unclear} (?<hour>1[0-2]|0?[1-9])(?![\\p{N}]|[:.]\\d)`;
 	// a las 8 y media
 	const spokenAfter = `${at} ${hour} (?<after>${after})`;
 	// a las 10 y 30
@@ -348,7 +349,9 @@ function timeOfDay(
 				// A small bare number is a time only next to such a word, and "2h" never is.
 				const small = bare && hours < FIRST_BARE_HOUR && (word === 'h' || !(evening || night));
 				if (pattern === range && !inEvening(head, tail) && !night) return [];
-				if (hours > 23 || Number(minute) > 59 || small) {
+				// "quarter to 1 tonight" is shortly before 1 at night, not before 13:00.
+				const beforeOne = evening && hours === 1 && (offset ?? 0) < 0;
+				if (hours > 23 || Number(minute) > 59 || small || beforeOne) {
 					// "viertel nach 3 Uhr" must not be read again as 3 o'clock.
 					if (offset !== undefined) claimed.add(from);
 					return [];

@@ -144,7 +144,7 @@ export default {
 			bananas: /banan/,
 			juice: /\bjuice|smoothie/,
 			pineapple: /pineapple/,
-			apple: /(?<!pine)apple(?!( cider)?[- ]vinegar)/,
+			apple: /(?<!pine)apple(?!([- ]cider)?[- ]vinegar)/,
 			pear: /\bpears?\b/,
 			strawberry: /strawberr/,
 			blueberries: /blueberr/,
