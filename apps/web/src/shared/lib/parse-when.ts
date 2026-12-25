@@ -51,10 +51,20 @@ function vocabulary<T>(entries: Iterable<readonly [string, T]>): Map<string, T> 
 	return words;
 }
 
-/** The first of the words in the text; the longest one where several start at the same place. */
-function findWord<T>(text: string, words: Map<string, T>): Found<T> | null {
+/**
+ * The first of the words in the text; the longest one where several start at the same place. A
+ * word with a dot counts only where `afterDot` follows it.
+ */
+function findWord<T>(text: string, words: Map<string, T>, afterDot = ''): Found<T> | null {
 	if (words.size === 0) return null;
-	const match = new RegExp(wordPattern([...words.keys()]), 'u').exec(text);
+	const keys = [...words.keys()];
+	const dotted = afterDot ? keys.filter((word) => word.endsWith('.')) : [];
+	const plain = keys.filter((word) => !dotted.includes(word));
+	const pattern = [
+		plain.length ? wordPattern(plain) : '(?!)',
+		dotted.length ? `${wordPattern(dotted)}(?=${afterDot})` : '(?!)',
+	].join('|');
+	const match = new RegExp(pattern, 'u').exec(text);
 	if (!match) return null;
 	return {
 		value: words.get(match[0]) as T,
@@ -123,13 +133,15 @@ function explicitDate(
 	now: Date,
 	months: Map<string, number>,
 	lexicons: readonly Lexicon[],
+	original: (index: number) => string,
 ): Found<Date> | null {
 	const name = `(?:${alternation([...months.keys()])})`;
 	const of = alternation(lexicons.flatMap(({ dates }) => dates.of));
 	const measure = alternation(
 		lexicons.flatMap(({ shopping }) => [...shopping.units, ...shopping.packaging]),
 	);
-	const ordinal = '(?:\\.|st|nd|rd|th|º)?';
+	const suffixes = lexicons.flatMap(({ dates }) => dates.ordinals);
+	const ordinal = `(?:${suffixes.map((suffix) => foldText(suffix).replace('.', '\\.')).join('|')})?`;
 	const year = '(?:,? ?(?<year>20\\d{2})(?![\\d:]))?';
 	const patterns = [
 		// 3.1. and 3.1.2027
@@ -139,12 +151,16 @@ function explicitDate(
 		// 5. Januar, 3 January, 5 de enero
 		`(?<![\\d.,:])(?<day>\\d{1,2})${ordinal} ?(?:${of} )?(?<name>${name})${year}`,
 		// January 3rd
-		`(?<name>${name})\\.? (?<day>\\d{1,2})(?:st|nd|rd|th)?(?![\\p{L}\\p{N}]|[.:]\\d)${year}`,
+		`(?<name>${name})\\.? (?<day>\\d{1,2})${ordinal}(?![\\p{L}\\p{N}]|[.:]\\d)${year}`,
 	];
 	const found = patterns.flatMap((pattern) =>
 		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap((match): Found<Date>[] => {
 			const groups = match.groups ?? {};
 			if (NOT_A_DATE.has(match[0])) return [];
+			// "may" is an English verb far more often than a month written in lowercase.
+			if (groups.name === 'may' && original(match.index + match[0].indexOf('may'))[0] === 'm') {
+				return [];
+			}
 			const written = groups.year ? Number(groups.year) : undefined;
 			const date = calendarDay(
 				now,
@@ -170,21 +186,29 @@ function namedDay(
 	const weekdays = [...weekdayNames(locales, lexicons)];
 	// A written out name beats an abbreviation: "I think so. See you Thursday".
 	const short = ([word]: [string, number]) => word.length <= 3 || word.endsWith('.');
+	// "so.", "do." or "sat." also end a sentence, so a dot needs a number to follow: "Fr. 19 Uhr".
+	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
 	const weekday =
 		findWord(text, new Map(weekdays.filter((entry) => !short(entry)))) ??
-		findWord(text, new Map(weekdays.filter(short)));
+		findWord(text, new Map(weekdays.filter(short)), `,? ?(?:${at} )?\\d`);
 	// The weekday of today means the one next week.
 	if (weekday) {
 		return { value: inDays((weekday.value - now.getDay() + 7) % 7 || 7), span: weekday.span };
 	}
 
-	const relative = vocabulary(
-		lexicons.flatMap(({ dates }) =>
-			[dates.today, dates.tomorrow, dates.dayAfterTomorrow].flatMap((words, offset) =>
-				words.map((word) => [word, offset] as const),
-			),
+	const fromLexicons = lexicons.flatMap(({ dates }) =>
+		[dates.today, dates.tomorrow, dates.dayAfterTomorrow].flatMap((words, offset) =>
+			words.map((word) => [word, offset] as const),
 		),
 	);
+	// "in 3 Tagen", "dentro de 3 días", up to a week ahead.
+	const fromIntl = locales.flatMap((locale) => {
+		const format = new Intl.RelativeTimeFormat(intlTag(locale), { numeric: 'auto' });
+		return Array.from({ length: 8 }, (_, offset) => {
+			return [format.format(offset, 'day'), offset] as const;
+		});
+	});
+	const relative = vocabulary([...fromLexicons, ...fromIntl]);
 	// Blanked out, not removed, so that positions stay.
 	const greetings = lexicons.flatMap(({ dates }) => dates.notTomorrow);
 	const rest = text.replace(new RegExp(alternation(greetings), 'gu'), (phrase) =>
@@ -212,11 +236,13 @@ function timeOfDay(
 		]),
 	);
 	const hour = '(?<![\\d.,:/])(?<hour>\\d{1,2})';
+	// "19-21 Uhr" starts at 19.
+	const until = '(?: ?[-–] ?(?<until>\\d{1,2})(?:[:.]\\d{2})?)?';
 	const patterns = [
 		// 7pm, 7:30 p.m.
-		`${hour}(?:[:.](?<minute>\\d{2}))?(?<space> ?)(?<half>[ap])\\.?m(?![\\p{L}\\p{N}])`,
+		`${hour}(?:[:.](?<minute>\\d{2}))?${until}(?<space> ?)(?<half>[ap])\\.?m(?![\\p{L}\\p{N}])`,
 		// 19 Uhr, 19.30 Uhr, 19h
-		`${hour}(?:[:.](?<minute>\\d{2}))? ?(?<word>${hourWords.join('|')})(?![\\p{L}\\p{N}])`,
+		`${hour}(?:[:.](?<minute>\\d{2}))?${until} ?(?<word>${hourWords.join('|')})(?![\\p{L}\\p{N}])`,
 		// 19h30
 		`${hour}h(?<minute>\\d{2})(?![\\p{L}\\p{N}])`,
 		// 19:30
@@ -227,14 +253,17 @@ function timeOfDay(
 	const found = patterns.flatMap((pattern, rank) =>
 		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap(
 			(match): (Found<string> & { rank: number })[] => {
-				const { hour: digits, minute = '00', half, space, word } = match.groups ?? {};
+				const { hour: digits, minute = '00', half, space, word, until } = match.groups ?? {};
 				const end = match.index + match[0].length;
 				let hours = Number(digits);
 				if (half) {
 					// "um 8 am Bahnhof": there "am" is German and a noun follows.
 					if (space && half === 'a' && /^ \p{Lu}/u.test(original(end))) return [];
 					if (hours < 1 || hours > 12) return [];
-					hours = (hours % 12) + (half === 'p' ? 12 : 0);
+					hours %= 12;
+					// "11-1pm" starts in the other half of the day.
+					const crosses = until !== undefined && hours > Number(until) % 12;
+					if ((half === 'p') !== crosses) hours += 12;
 				}
 				const bare = !match.groups?.minute && !half && (!word || word === 'h');
 				if (hours > 23 || Number(minute) > 59 || (bare && hours < FIRST_BARE_HOUR)) return [];
@@ -259,8 +288,9 @@ export function parseWhen(text: string, now: Date, ui: Locale): When | null {
 	const position = (index: number) => origin[index] ?? text.length;
 
 	const day =
-		explicitDate(folded, now, monthNames(locales), lexicons) ??
-		namedDay(folded, now, locales, lexicons);
+		explicitDate(folded, now, monthNames(locales), lexicons, (index) =>
+			text.slice(position(index)),
+		) ?? namedDay(folded, now, locales, lexicons);
 	const time = timeOfDay(folded, lexicons, (index) => text.slice(position(index)));
 	const span = (day ?? time)?.span;
 	if (!span) return null;

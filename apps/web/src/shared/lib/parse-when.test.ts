@@ -76,6 +76,54 @@ test('reads times in the usual notations', () => {
 	]);
 });
 
+test('takes a dotted abbreviation as a day only before a number', () => {
+	check([
+		['Machen wir so. Morgen 19 Uhr', 'de', '2026-12-29 19:00'],
+		['I think so. Party tomorrow', 'en', '2026-12-29'],
+		['Das sehe ich auch so.', 'de', null],
+		['what should we do.', 'en', null],
+		['We sat in the sun.', 'en', null],
+		['nos vemos en el mar.', 'es', null],
+		['Machen wir so. Ab jetzt ohne mich', 'de', null],
+		['Fr., ab 19 Uhr', 'de', '2027-01-01 19:00'],
+		['Sat. at 7pm', 'en', '2027-01-02 19:00'],
+	]);
+});
+
+test('reads distances in days as Intl words them', () => {
+	check([
+		['Plenum in 3 Tagen', 'de', '2026-12-31'],
+		['in 7 Tagen', 'en', '2027-01-04'],
+		['party in 3 days', 'de', '2026-12-31'],
+		['cena dentro de 3 días', 'es', '2026-12-31'],
+	]);
+});
+
+test('reads repeating weekdays', () => {
+	check([
+		['Samstags ist Putztag', 'de', '2027-01-02'],
+		['Fridays we cook', 'en', '2027-01-01'],
+	]);
+});
+
+test('takes "may" as the month only with a capital', () => {
+	check([
+		['may 3 people join?', 'en', null],
+		['only 2 may come', 'en', null],
+		['dinner on 3 May', 'en', '2027-05-03'],
+		['May 3rd', 'en', '2027-05-03'],
+	]);
+});
+
+test('takes the start of a time range', () => {
+	check([
+		['heute 19-21 Uhr Plenum', 'de', '2026-12-28 19:00'],
+		['heute 19 – 21 Uhr', 'de', '2026-12-28 19:00'],
+		['today 7-9pm', 'en', '2026-12-28 19:00'],
+		['today 11-1pm', 'en', '2026-12-28 11:00'],
+	]);
+});
+
 test('points at the words it read', () => {
 	const text = 'Große Sause: übermorgen!';
 	const found = parseWhen(text, now, 'de');
