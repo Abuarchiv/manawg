@@ -10,6 +10,7 @@ import {
 	uniqueIndex,
 	uuid,
 } from 'drizzle-orm/pg-core';
+import { LOCALES } from '../../../shared/i18n/locale';
 
 export const wgs = pgTable(
 	'wgs',
@@ -83,7 +84,11 @@ export const wgMembers = pgTable(
 			.on(t.wgId)
 			.where(sql`${t.role} = 'admin'`),
 		roleCheck: check('wg_members_role_check', sql`${t.role} in ('admin', 'member')`),
-		localeCheck: check('wg_members_locale_check', sql`${t.locale} in ('de', 'en', 'es')`),
+		localeCheck: check(
+			'wg_members_locale_check',
+			// Raw, because a check constraint cannot take bind parameters.
+			sql`${t.locale} in (${sql.raw(LOCALES.map((l) => `'${l}'`).join(', '))})`,
+		),
 	}),
 );
 
