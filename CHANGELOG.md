@@ -19,6 +19,9 @@ settled.
   line below the list saying flatmates can add items too, with the existing invite button. It
   never moves focus away from the add field, can be closed for good, and disappears when a second
   member joins. Nothing to do on a self-hosted instance.
+- When the second person joins a flat and the first one has no push notifications, they get one
+  email saying who moved in, with a button that opens the flat. Once per flat, with the same opt-out
+  as the other setup emails. Nothing to do on a self-hosted instance.
 
 ### Changed
 
