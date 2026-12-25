@@ -28,8 +28,8 @@ export function LogoutNotice() {
 	}, []);
 	if (!message) return null;
 	return (
-		<Alert className="mb-3 bg-background/85">
-			<AlertDescription className="text-foreground">{message}</AlertDescription>
+		<Alert className="mb-3">
+			<AlertDescription>{message}</AlertDescription>
 		</Alert>
 	);
 }

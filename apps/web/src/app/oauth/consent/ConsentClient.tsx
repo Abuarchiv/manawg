@@ -27,7 +27,10 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 				tall
 			>
 				<div className="flex flex-col gap-2.5">
-					<Link href={`/login?next=${next}`} className={buttonVariants({ size: 'lg' })}>
+					<Link
+						href={`/login?next=${next}`}
+						className={buttonVariants({ variant: 'plate', size: 'lg' })}
+					>
 						{t('signIn')}
 					</Link>
 					<Link
@@ -50,7 +53,7 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 				photo="sphinx"
 				tall
 			>
-				<Link href="/login" className={buttonVariants({ size: 'lg' })}>
+				<Link href="/login" className={buttonVariants({ variant: 'plate', size: 'lg' })}>
 					{t('toApp')}
 				</Link>
 			</EntryFrame>
@@ -61,7 +64,7 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 		return (
 			<EntryFrame title={t('title')} headingId="consent-heading" photo="sphinx" tall>
 				<ErrorBox>{t('checkFailed')}</ErrorBox>
-				<Button type="button" size="lg" onClick={retry}>
+				<Button type="button" variant="plate" size="lg" onClick={retry}>
 					{t('recheck')}
 				</Button>
 			</EntryFrame>
@@ -97,7 +100,13 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 			</div>
 			{decideFailed && <ErrorBox>{t('decideFailed')}</ErrorBox>}
 			<div className="flex flex-col gap-2.5">
-				<Button type="button" size="lg" disabled={busy} onClick={() => void decide(true)}>
+				<Button
+					type="button"
+					variant="plate"
+					size="lg"
+					disabled={busy}
+					onClick={() => void decide(true)}
+				>
 					{decision === 'approve' && <Spinner aria-hidden />}
 					{decision === 'approve' ? t('approving') : t('approve')}
 				</Button>

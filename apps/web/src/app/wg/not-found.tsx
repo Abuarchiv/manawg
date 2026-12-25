@@ -15,7 +15,7 @@ export default async function WgNotFound() {
 	const t = await getTranslations('shell.wgNotFound');
 	return (
 		<EntryFrame title={t('title')} description={t('description')} photo="labyrinth" tall lazyPhoto>
-			<Link href="/login" className={buttonVariants({ size: 'lg' })}>
+			<Link href="/login" className={buttonVariants({ variant: 'plate', size: 'lg' })}>
 				{t('create')}
 			</Link>
 		</EntryFrame>
