@@ -141,16 +141,21 @@ export async function requestEmailCode(
 	if (name !== undefined && !isResend) posthog.capture('signup_submitted');
 }
 
-/** The `name` of a registration lets the owner of the address replace one a stranger stored first. */
+/**
+ * The `name` of a registration lets the owner of the address replace one a stranger stored first.
+ * `invited` marks a sign-in on the way to an invitation: no mail about setting up a WG then.
+ */
 export async function verifyEmailCode(
 	email: string,
 	token: string,
-	name?: string,
+	{ name, invited }: { name?: string | undefined; invited: boolean },
 ): Promise<AuthSessionResult> {
-	const result = await authRequest<AuthSessionResult>(
-		'/api/auth/code-verify',
-		name ? { email, token, name } : { email, token },
-	);
+	const result = await authRequest<AuthSessionResult>('/api/auth/code-verify', {
+		email,
+		token,
+		...(name ? { name } : {}),
+		...(invited ? { invited } : {}),
+	});
 	return trackSession(result, name !== undefined);
 }
 

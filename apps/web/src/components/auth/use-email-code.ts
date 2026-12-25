@@ -1,7 +1,9 @@
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { unwrapSignInNext } from '@/core/auth/auth-intent';
 import { classifyAuthError } from '@/core/auth/password-errors';
 import { choosePasswordHref } from '@/core/auth/password-pending';
+import { extractInviteToken } from '@/core/utils/invite-token';
 import {
 	type AuthFormProps,
 	isValidEmail,
@@ -13,6 +15,36 @@ import {
 export const EMAIL_CODE_LENGTH = 8;
 /** Seconds before the sign-in code can be requested again. */
 const RESEND_COOLDOWN_SECONDS = 30;
+
+/** The code step of this tab, so that a phone reloading the page on the way back from the mail app keeps it. */
+const CODE_STEP_KEY = 'manawg:code-step';
+/** How long a mailed code works (Supabase project setting). */
+const CODE_VALID_MS = 60 * 60 * 1000;
+
+interface CodeStep {
+	email: string;
+	/** Only a registration has a name; it tells the two forms apart. */
+	name?: string | undefined;
+	sentAt: number;
+}
+
+function readCodeStep(): CodeStep | null {
+	try {
+		const step = JSON.parse(sessionStorage.getItem(CODE_STEP_KEY) ?? 'null') as CodeStep | null;
+		return step && Date.now() - step.sentAt < CODE_VALID_MS ? step : null;
+	} catch {
+		return null;
+	}
+}
+
+function storeCodeStep(step: CodeStep | null): void {
+	try {
+		if (step) sessionStorage.setItem(CODE_STEP_KEY, JSON.stringify(step));
+		else sessionStorage.removeItem(CODE_STEP_KEY);
+	} catch {
+		// Without storage a reload starts over.
+	}
+}
 
 export type CodeError =
 	| 'name'
@@ -37,11 +69,13 @@ export function useEmailCode({
 	setBusy,
 	onAuthenticated,
 	signUpName,
+	setSignUpName,
 }: AuthFormProps & {
 	email: string;
 	setEmail: (value: string) => void;
 	next: string;
 	signUpName?: string;
+	setSignUpName?: (value: string) => void;
 }) {
 	const router = useRouter();
 	const [code, setCode] = useState('');
@@ -52,6 +86,17 @@ export function useEmailCode({
 	const [sentTo, setSentTo] = useState<string | null>(null);
 	const [cooldown, setCooldown] = useResendCooldown();
 	const [resendNotice, setResendNotice] = useState(false);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: restores the step once, on load.
+	useEffect(() => {
+		const step = readCodeStep();
+		if (!step || (step.name === undefined) !== (signUpName === undefined)) return;
+		setEmail(step.email);
+		if (step.name !== undefined) setSignUpName?.(step.name);
+		setSentTo(step.email);
+		const elapsed = Math.floor((Date.now() - step.sentAt) / 1000);
+		setCooldown(Math.max(0, RESEND_COOLDOWN_SECONDS - elapsed));
+	}, []);
 
 	function failureOf(caught: unknown, fallback: 'generic' | 'wrong-code'): CodeError {
 		const failure = classifyAuthError(caught);
@@ -69,6 +114,7 @@ export function useEmailCode({
 			const { requestEmailCode } = await import('@/core/auth/client');
 			await requestEmailCode(address, signUpName?.trim(), isResend);
 			setSentTo(address);
+			storeCodeStep({ email: address, name: signUpName?.trim(), sentAt: Date.now() });
 			setCode('');
 			setCooldown(RESEND_COOLDOWN_SECONDS);
 			setResendNotice(isResend);
@@ -123,8 +169,12 @@ export function useEmailCode({
 		setBusy('code-verify');
 		try {
 			const { verifyEmailCode } = await import('@/core/auth/client');
-			const result = await verifyEmailCode(sentTo, token, signUpName?.trim());
+			const result = await verifyEmailCode(sentTo, token, {
+				name: signUpName?.trim(),
+				invited: extractInviteToken(unwrapSignInNext(next)) !== '',
+			});
 			if (result.sessionEstablished) {
+				storeCodeStep(null);
 				if (result.passwordPending) router.replace(choosePasswordHref(next));
 				else onAuthenticated();
 				return;
@@ -144,6 +194,7 @@ export function useEmailCode({
 		setError(null);
 		setResendNotice(false);
 		setSentTo(null);
+		storeCodeStep(null);
 		setCode('');
 		setCooldown(0);
 	}

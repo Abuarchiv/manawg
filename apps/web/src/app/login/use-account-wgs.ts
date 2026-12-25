@@ -18,6 +18,22 @@ import {
 
 export type AuthState = 'loading' | 'signed-out' | 'authenticated' | 'error';
 
+/** Where a signed-in visitor goes: a path, the picker, or nowhere (this page has its own step or message). */
+function onwardFrom(search: string, accountWgs: readonly AccountWg[]): string {
+	const intent = getLoginIntentFromSearch(search);
+	// The invitation page asks for the name; it also sends existing members on to their WG.
+	if (intent.inviteToken) return invitePath(intent.inviteToken);
+	if (intent.create) return 'stay';
+	const params = new URLSearchParams(search);
+	// A failed callback stays on this page so its message is seen, not skipped by the redirect.
+	if (params.get('error') === 'auth_callback') return 'stay';
+	const next = safeNextPath(params.get('next'));
+	if (next === '/' || isAuthPagePath(next)) return 'picker';
+	const nextWgCode = getWgCodeFromPath(next);
+	if (nextWgCode && !accountWgs.some((accountWg) => accountWg.code === nextWgCode)) return 'stay';
+	return next;
+}
+
 /**
  * Sign-in state and the account's WGs from /api/wg/mine, plus the redirect
  * to `next` (or the only WG) once the account is known.
@@ -82,30 +98,22 @@ export function useAccountWgs({
 		});
 	}, [authState, interactive]);
 
+	const onward =
+		authState === 'authenticated' ? onwardFrom(searchParams.toString(), accountWgs) : 'stay';
 	useEffect(() => {
-		if (authState !== 'authenticated') return;
-		const intent = getLoginIntentFromSearch(searchParams.toString());
-		// The invitation page asks for the name; it also sends existing members on to their WG.
-		if (intent.inviteToken) {
-			router.replace(invitePath(intent.inviteToken));
+		if (onward === 'stay') return;
+		if (onward !== 'picker') {
+			router.replace(withHash(onward, window.location.hash));
 			return;
 		}
-		if (intent.create) return;
-		// A failed callback stays on this page so its message is seen, not skipped by the redirect.
-		if (searchParams.get('error') === 'auth_callback') return;
-		const next = safeNextPath(searchParams.get('next'));
-		const [onlyWg] = accountWgs;
 		// One WG: skip the picker, like the public start page does.
-		if (next === '/' || isAuthPagePath(next)) {
-			if (consumeJustSignedIn() && accountWgs.length === 1 && onlyWg && step === 'choose') {
-				router.replace(`/wg/${encodeURIComponent(onlyWg.code)}`);
-			}
-			return;
+		const [onlyWg] = accountWgs;
+		if (consumeJustSignedIn() && accountWgs.length === 1 && onlyWg && step === 'choose') {
+			router.replace(`/wg/${encodeURIComponent(onlyWg.code)}`);
 		}
-		const nextWgCode = getWgCodeFromPath(next);
-		if (nextWgCode && !accountWgs.some((accountWg) => accountWg.code === nextWgCode)) return;
-		router.replace(withHash(next, window.location.hash));
-	}, [accountWgs, authState, router, searchParams, step]);
+	}, [accountWgs, onward, router, step]);
+	// On the way to another page the check stays on screen, not a picker nobody asked for.
+	const leaving = onward !== 'stay' && onward !== 'picker';
 
 	function retryAuth(): void {
 		setAuthRetryNonce((value) => value + 1);
@@ -122,8 +130,8 @@ export function useAccountWgs({
 	return {
 		accountWgs,
 		setAccountWgs,
-		authState,
-		checkingSession: authState === 'loading' && sessionHint,
+		authState: leaving ? ('loading' as const) : authState,
+		checkingSession: leaving || (authState === 'loading' && sessionHint),
 		setAuthState,
 		retryAuth,
 		handleAuthenticated,

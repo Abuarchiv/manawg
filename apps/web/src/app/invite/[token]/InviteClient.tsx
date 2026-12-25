@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useAccountNamePrefill } from '@/app/use-account-name-prefill';
 import { ErrorBox } from '@/components/app/ErrorBox';
 import { EntryField } from '@/components/entry/EntryField';
@@ -34,7 +34,8 @@ export function InviteClient({ token }: { token: string }) {
 		nameInvalid,
 		busy,
 		join,
-		reportJoinClick,
+		joinAsGuest,
+		joinOnReturn,
 		retry,
 		deadMessage,
 	} = useInviteJoin(token);
@@ -47,6 +48,10 @@ export function InviteClient({ token }: { token: string }) {
 	useEffect(() => {
 		if (nameLookedUp && noName) document.getElementById('join-name')?.focus();
 	}, [nameLookedUp, noName]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once, when the account name is known, and before the paint, so the button never asks for a tap it does not need.
+	useLayoutEffect(() => {
+		if (nameLookedUp) joinOnReturn();
+	}, [nameLookedUp]);
 	const next = encodeURIComponent(invitePath(token));
 	const lead = (
 		<p className="min-w-0 text-lg font-semibold text-balance [overflow-wrap:anywhere]">
@@ -77,7 +82,7 @@ export function InviteClient({ token }: { token: string }) {
 				<div className="flex flex-col gap-2.5">
 					<Link
 						href={`/signup?next=${next}`}
-						onClick={reportJoinClick}
+						onClick={joinAsGuest}
 						className={buttonVariants({ size: 'lg' })}
 					>
 						{t('invite.joinFlat')}

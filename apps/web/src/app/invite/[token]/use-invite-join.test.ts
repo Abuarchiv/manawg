@@ -75,8 +75,9 @@ const IPHONE =
 	'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1';
 const page = Object.assign(new EventTarget(), { visibilityState: 'visible', getElementById() {} });
 const browser = { userAgent: IPHONE };
+const stored = new Map<string, string>();
 const originals = new Map(
-	(['document', 'navigator', 'fetch'] as const).map((name) => [
+	(['document', 'navigator', 'fetch', 'sessionStorage'] as const).map((name) => [
 		name,
 		Object.getOwnPropertyDescriptor(globalThis, name),
 	]),
@@ -89,12 +90,18 @@ beforeEach(() => {
 	cleanups = new Map();
 	pushed = [];
 	signedIn = false;
+	stored.clear();
 	page.visibilityState = 'visible';
 	browser.userAgent = IPHONE;
 	previewAnswer = () => Response.json({ wgName: 'Altbau', inviterName: 'Mika', memberCount: 1 });
 	const stubs = {
 		document: page,
 		navigator: browser,
+		sessionStorage: {
+			getItem: (key: string) => stored.get(key) ?? null,
+			setItem: (key: string, value: string) => stored.set(key, value),
+			removeItem: (key: string) => stored.delete(key),
+		},
 		fetch: async (url: string, init?: RequestInit) => {
 			if (url.endsWith('/preview')) {
 				return previewAnswer();
@@ -120,8 +127,8 @@ test('a guest who opens the link and taps join is counted once for each', async 
 	const view = await settle();
 	assert.equal(view.phase.kind, 'signed-out');
 	assert.deepEqual(captured, ['invite_opened']);
-	view.reportJoinClick();
-	render().reportJoinClick();
+	view.joinAsGuest();
+	render().joinAsGuest();
 	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked']);
 });
 
@@ -131,6 +138,38 @@ test('joining with an account goes from opened over the tap to joined', async ()
 	await render().join();
 	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked', 'wg_joined']);
 	assert.deepEqual(pushed, ['/wg/MTE8PZAT']);
+});
+
+test('the join tapped before the sign-up finishes by itself and counts once', async () => {
+	(await settle()).joinAsGuest();
+	slots = [];
+	signedIn = true;
+	(await settle()).setName('Mira');
+	render().joinOnReturn();
+	await settle();
+	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked', 'wg_joined']);
+	assert.deepEqual(pushed, ['/wg/MTE8PZAT']);
+});
+
+test('nobody joins by opening a link: neither a new visit nor one after the join of another link', async () => {
+	signedIn = true;
+	(await settle()).setName('Mira');
+	render().joinOnReturn();
+	stored.set('manawg:join-intent', 'another-invite-token01');
+	slots = [];
+	(await settle()).setName('Mira');
+	render().joinOnReturn();
+	await settle();
+	assert.deepEqual(pushed, []);
+});
+
+test('back from the sign-up without a name, the form waits for the button', async () => {
+	(await settle()).joinAsGuest();
+	slots = [];
+	signedIn = true;
+	(await settle()).joinOnReturn();
+	await settle();
+	assert.deepEqual(pushed, []);
 });
 
 test('a tap without a name counts as a tap, and the next try is not a second one', async () => {
