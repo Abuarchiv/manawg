@@ -38,28 +38,44 @@ test.describe('contrast tokens', () => {
 	};
 
 	for (const scheme of ['light', 'dark'] as const) {
-		test(`text input border meets 3:1 non-text contrast in ${scheme}`, async ({ page }) => {
+		// Fields are filled boxes, so the circle to tick is what guards the --input token now.
+		test(`the empty circle of a shopping item has a border of at least 3:1 in ${scheme}`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ colorScheme: scheme });
+			await setupMember(page);
+			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
+			await expect(page.getByRole('checkbox', { checked: false }).first()).toBeVisible();
+
+			const border = await page.evaluate(sampleBoundaryContrast, {
+				selector: '[role=checkbox][aria-checked=false]',
+				prop: 'borderTopColor' as const,
+			});
+			expect(border.ratio, JSON.stringify(border)).toBeGreaterThanOrEqual(3);
+		});
+
+		test(`a focused text input has a border of at least 3:1 in ${scheme}`, async ({ page }) => {
 			await page.emulateMedia({ colorScheme: scheme });
 			await setupMember(page);
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 			await dismissOnboarding(page);
-			// The capsule fields are filled; the bordered default input guards the --input token.
 			await page.getByRole('button', { name: 'Konto dauerhaft löschen' }).click();
-			const input = page.locator('#delete-account-confirm');
+			// At rest every field is a filled box without a border; its visible label names it.
+			const input = page.getByLabel('Tippe LÖSCHEN');
 			await expect(input).toBeVisible();
 
-			const resting = await page.evaluate(sampleBoundaryContrast, {
-				selector: '#delete-account-confirm',
-				prop: 'borderTopColor' as const,
-			});
-			expect(resting.ratio, JSON.stringify(resting)).toBeGreaterThanOrEqual(3);
-
 			await input.focus();
-			const focused = await page.evaluate(sampleBoundaryContrast, {
-				selector: '#delete-account-confirm',
-				prop: 'borderTopColor' as const,
-			});
-			expect(focused.ratio, JSON.stringify(focused)).toBeGreaterThanOrEqual(3);
+			await expect
+				.poll(
+					async () =>
+						(
+							await page.evaluate(sampleBoundaryContrast, {
+								selector: '#delete-account-confirm',
+								prop: 'borderTopColor' as const,
+							})
+						).ratio,
+				)
+				.toBeGreaterThanOrEqual(3);
 		});
 
 		test(`destructive alert description meets 4.5:1 text contrast in ${scheme}`, async ({
