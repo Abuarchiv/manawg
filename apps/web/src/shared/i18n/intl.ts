@@ -1,10 +1,4 @@
-import type { Locale } from './locale';
-
-const INTL_TAGS: Record<Locale, string> = { de: 'de-DE', en: 'en-GB', es: 'es-ES' };
-
-export function intlTag(locale: Locale): string {
-	return INTL_TAGS[locale];
-}
+import { intlTag, type Locale } from './locale';
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
@@ -33,6 +27,12 @@ export function dateTimeFormat(
 		dateTimeFormats.set(key, format);
 	}
 	return format;
+}
+
+/** The mark between whole and fraction, as Intl writes it for the language. */
+export function decimalSeparator(locale: Locale): ',' | '.' {
+	const parts = numberFormat(locale).formatToParts(1.5);
+	return parts.some((part) => part.type === 'decimal' && part.value === ',') ? ',' : '.';
 }
 
 /** "Mina, Leo und Aylin" */

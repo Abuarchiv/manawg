@@ -1,3 +1,5 @@
+import standalone from './standalone';
+
 export default {
 	back: 'Zurück',
 	install: {
@@ -232,12 +234,9 @@ export default {
 		},
 	},
 	errorPage: {
+		...standalone.errorPage,
 		details: 'Fehlerdetails',
-		tryAgain: 'Erneut versuchen',
 		reload: 'Erneut laden',
-		toHome: 'Zur Startseite',
-		report: 'Fehler per E-Mail melden',
-		somethingWrong: 'Etwas ist schiefgelaufen',
 		tryAgainBody: 'Bitte versuche es erneut.',
 		wgTitle: 'Die Startseite lädt gerade nicht',
 		body: 'Versuch es gleich noch mal.',

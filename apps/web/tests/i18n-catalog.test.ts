@@ -4,6 +4,8 @@ import { type MessageFormatElement, parse, TYPE } from '@formatjs/icu-messagefor
 import { createTranslator } from 'use-intl/core';
 
 const { default: messages } = await import('@/shared/i18n/messages');
+const { STANDALONE } = await import('@/shared/i18n/standalone');
+const { LOCALES } = await import('@/shared/i18n/locale');
 
 type Tree = { [key: string]: string | Tree };
 type Translate = (key: string, values?: Record<string, number>) => string;
@@ -126,4 +128,16 @@ test('the account deletion dialog names accounts as the condition for deleting a
 	const key = 'settings.accountDelete.dialogBody';
 	assert.match(en.get(key) ?? '', /no other member has an account/);
 	assert.match(de.get(key) ?? '', /kein anderes Mitglied ein Konto hat/);
+});
+
+test('provider-less copy is the same as the catalog wording', () => {
+	for (const locale of LOCALES) {
+		const { errorPage, time } = STANDALONE[locale];
+		const catalog = messages[locale];
+		for (const key of ['somethingWrong', 'tryAgain', 'toHome', 'report', 'reloadHint'] as const) {
+			assert.equal(errorPage[key], catalog.shell.errorPage[key], `${locale}:${key}`);
+		}
+		assert.equal(time.unknownTime, catalog.common.time.unknown, locale);
+		assert.equal(time.unknownDate, catalog.expenses.history.unknownDate, locale);
+	}
 });

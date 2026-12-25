@@ -2,7 +2,7 @@
  * i18n rules for scripts/check-architecture.mjs, built on the TypeScript AST.
  *
  *   i18n-literal         a source file with user-facing German copy outside the message catalogs
- *   i18n-catalog-import  a value import of the message catalogs outside the two server modules
+ *   i18n-catalog-import  a value import of the message catalogs outside the allowed modules
  *
  * A line is exempt when it carries `i18n-ignore <reason>` (as `// i18n-ignore`, or inside a JSX
  * `{/* i18n-ignore *\/}`), or when the line above holds nothing but that marker comment.
@@ -84,7 +84,12 @@ const GERMAN_UI_WORDS = [
 const GERMAN_UI_RE = new RegExp(`\\b(?:${GERMAN_UI_WORDS.join('|')})\\b`);
 
 const CATALOG_DIR = join('shared', 'i18n', 'messages');
-const CATALOG_IMPORTERS = new Set(['src/i18n/request.ts', 'src/core/i18n/server-t.ts']);
+const CATALOG_IMPORTERS = new Set([
+	'src/i18n/request.ts',
+	'src/core/i18n/server-t.ts',
+	// Reads only the small standalone.ts file of each language.
+	'src/shared/i18n/standalone.ts',
+]);
 const LITERAL_EXEMPT_PREFIXES = ['src/shared/i18n/messages/', 'src/fixtures/'];
 const LITERAL_EXEMPT_FILES = new Set(['src/app/opengraph-image.tsx']);
 

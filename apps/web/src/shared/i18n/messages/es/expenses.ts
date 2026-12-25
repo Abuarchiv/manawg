@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/expenses';
+import standalone from './standalone';
 
 export default {
 	fixedCosts: {
@@ -24,7 +25,7 @@ export default {
 		heading: 'Últimos gastos',
 		today: 'Hoy',
 		yesterday: 'Ayer',
-		unknownDate: 'Fecha desconocida',
+		unknownDate: standalone.time.unknownDate,
 		emptyTitle: 'Aún no hay gastos',
 		emptyBody: 'Añade el primero y ManaWG hará las cuentas.',
 		emptyPick: '¿Para qué fue el gasto?',

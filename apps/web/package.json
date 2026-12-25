@@ -24,6 +24,7 @@
 		"analyze": "ANALYZE=true next build",
 		"bundle:check": "node scripts/check-bundle-budget.mjs",
 		"analytics:check": "node scripts/check-analytics-privacy.mjs",
+		"i18n:generate": "node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./tests/support/register.mjs scripts/i18n-generate.mjs",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "node scripts/db-migrate.mjs",
 		"db:check": "node scripts/db-migrate.mjs --check"

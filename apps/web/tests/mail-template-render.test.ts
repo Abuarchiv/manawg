@@ -6,6 +6,7 @@ import {
 	selectLocale,
 	selectRegistration,
 } from '../../../supabase/templates/render.mjs';
+import { LOCALES, type Locale } from '../src/shared/i18n/locale';
 
 const footer =
 	'<a href="https://app.manawg.com" style="x">app.manawg.com</a> &middot; ' +
@@ -31,13 +32,18 @@ test('the password-changed mail only promises what the app does', () => {
 		'utf8',
 	);
 	assert.match(html, /<a href="\{\{ \.SiteURL \}\}\/login"/);
-	for (const locale of ['de', 'en', 'es']) {
+	for (const locale of LOCALES) {
 		const text = selectLocale(html, locale);
 		assert.doesNotMatch(text, /sign out all sessions|sperren wir alle Sitzungen/i);
 	}
-	assert.match(selectLocale(html, 'de'), /„Passwort vergessen\?“/);
-	assert.match(selectLocale(html, 'en'), /“Forgot your password\?”/);
-	assert.match(selectLocale(html, 'es'), /«¿Has olvidado tu contraseña\?»/);
+	const forgotPassword: Record<Locale, RegExp> = {
+		de: /„Passwort vergessen\?“/,
+		en: /“Forgot your password\?”/,
+		es: /«¿Has olvidado tu contraseña\?»/,
+	};
+	for (const locale of LOCALES) {
+		assert.match(selectLocale(html, locale), forgotPassword[locale]);
+	}
 });
 
 test('the email-change mail names both addresses and says both links are needed', () => {
@@ -48,15 +54,12 @@ test('the email-change mail names both addresses and says both links are needed'
 	const subjects = JSON.parse(
 		readFileSync(new URL('../../../supabase/templates/subjects.json', import.meta.url), 'utf8'),
 	);
-	for (const [locale, both] of [
-		['de', /beide/],
-		['en', /both/],
-		['es', /los dos/],
-	] as const) {
+	const both: Record<Locale, RegExp> = { de: /beide/, en: /both/, es: /los dos/ };
+	for (const locale of LOCALES) {
 		const text = selectLocale(html, locale);
 		assert.match(text, /\{\{ \.Email \}\}/);
 		assert.match(text, /\{\{ \.NewEmail \}\}/);
-		assert.match(text, both);
+		assert.match(text, both[locale]);
 	}
 	assert.doesNotMatch(
 		subjects.email_change,
@@ -72,7 +75,7 @@ test('the confirmation mail of a code registration has the code and no link that
 	const subjects = JSON.parse(
 		readFileSync(new URL('../../../supabase/templates/subjects.json', import.meta.url), 'utf8'),
 	);
-	for (const locale of ['de', 'en', 'es']) {
+	for (const locale of LOCALES) {
 		const code = selectLocale(selectRegistration(html, 'code'), locale);
 		assert.match(code, /\{\{ \.Token \}\}/);
 		assert.doesNotMatch(code, /ConfirmationURL/);

@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { dateTimeFormat, intlTag, numberFormat } = await import('./intl');
-
-test('intl tags are de-DE, en-GB and es-ES', () => {
-	assert.equal(intlTag('de'), 'de-DE');
-	assert.equal(intlTag('en'), 'en-GB');
-	assert.equal(intlTag('es'), 'es-ES');
-});
+const { dateTimeFormat, decimalSeparator, numberFormat } = await import('./intl');
 
 test('de-DE formats like the existing call sites', () => {
 	const euro = { style: 'currency', currency: 'EUR' } as const;
@@ -52,4 +46,10 @@ test('formatters are memoized per locale and options', () => {
 		numberFormat('de', { style: 'percent' }),
 	);
 	assert.equal(dateTimeFormat('de'), dateTimeFormat('de'));
+});
+
+test('decimalSeparator is the mark Intl writes for the locale', () => {
+	assert.equal(decimalSeparator('en'), '.');
+	assert.equal(decimalSeparator('de'), ',');
+	assert.equal(decimalSeparator('es'), ',');
 });

@@ -1,9 +1,9 @@
 import { serverT } from '@/core/i18n/server-t';
 import { formatDecimal } from '@/core/utils/amount';
 import { formatEuroCents } from '@/core/utils/money';
-import { dayMonthOptions, formatShortDate } from '@/core/utils/time';
+import { formatShortDate } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import { choreDueBody } from './chore-due-message';
 
 export type NotificationEvent =

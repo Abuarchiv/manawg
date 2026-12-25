@@ -1,7 +1,6 @@
 import { todayInputValue } from '@/core/utils/local-date';
 import { previewBody } from '@/core/utils/preview-body';
-import { intlTag } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { intlTag, type Locale } from '@/shared/i18n/locale';
 
 /** `YYYY-MM-DD`, and `HH:MM` unless it lasts the whole day. */
 export interface Appointment {

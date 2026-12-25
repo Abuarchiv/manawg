@@ -2,10 +2,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
-import { dayMonthOptions, formatDayMonthYear } from '@/core/utils/time';
+import { formatDayMonthYear } from '@/core/utils/time';
 import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { monthTitle } from './statement-month';
 

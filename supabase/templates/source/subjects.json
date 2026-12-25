@@ -1,0 +1,7 @@
+{
+	"confirmation": "{{ if eq .Data.registration \"code\" }}[[authMail.confirmation.subjectCode]]{{ else }}[[authMail.confirmation.subject]]{{ end }}",
+	"recovery": "[[authMail.recovery.subject]]",
+	"magic_link": "[[authMail.magicLink.subject]]",
+	"email_change": "[[authMail.emailChange.subject]]",
+	"password_changed": "[[authMail.passwordChanged.subject]]"
+}
