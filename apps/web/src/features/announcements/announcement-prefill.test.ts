@@ -18,8 +18,8 @@ test('recognises the amount with € / EUR / Euro after or € before the number
 	}
 });
 
-test('German does not take the English plural "euros" as a unit', () => {
-	assert.equal(buildAnnouncementPrefill('Pay 35 euros', 'de').amountStr, null);
+test('currency words of every language count, whatever the interface says', () => {
+	assert.equal(buildAnnouncementPrefill('Pay 35 euros', 'de').amountStr, '35');
 });
 
 test('does not mistake other words or numbers for an amount', () => {
@@ -44,5 +44,47 @@ test('reads English amounts with comma grouping and a decimal point', () => {
 	];
 	for (const [input, amountStr, title] of cases) {
 		assert.deepEqual(buildAnnouncementPrefill(input, 'en'), { title, amountStr }, input);
+	}
+});
+
+test('reads both decimal marks when two digits follow and writes the one of the interface', () => {
+	const cases: ['de' | 'en' | 'es', string, string][] = [
+		['en', 'Pizza 12,50 euro', '12.50'],
+		['en', 'Rent 1.234,50 €', '1234.50'],
+		['de', 'Pizza 12.50 euro', '12,50'],
+		['de', 'Rent €1,234.50', '1234,50'],
+		['es', 'Pizza 12.50 €', '12,50'],
+	];
+	for (const [locale, input, amountStr] of cases) {
+		assert.equal(buildAnnouncementPrefill(input, locale).amountStr, amountStr, input);
+	}
+	assert.equal(buildAnnouncementPrefill('Lamp 12,5 EUR', 'en').amountStr, null);
+});
+
+test('brackets and slashes bound an amount and leave no remnants in the title', () => {
+	const cases: [string, string, string][] = [
+		['Pizza (25€)', '25', 'Pizza'],
+		['Pizza kostet ca. 12€/Person', '12', 'Pizza kostet ca.'],
+		['Pizza: 25€', '25', 'Pizza'],
+		['25€: Pizza', '25', 'Pizza'],
+		['Pizza - 25 €, lecker', '25', 'Pizza - lecker'],
+		['Pizza (Salami, 25€)', '25', 'Pizza (Salami)'],
+	];
+	for (const [input, amountStr, title] of cases) {
+		assert.deepEqual(buildAnnouncementPrefill(input, 'de'), { title, amountStr }, input);
+	}
+	assert.equal(buildAnnouncementPrefill('Nimm 1/2 € Münze', 'de').amountStr, null);
+});
+
+test('takes the amount that is called the total, in any language', () => {
+	const cases: [string, string][] = [
+		['20€ pro Person, insgesamt 60€', '60'],
+		['20€ pro Person, 60€ insgesamt', '60'],
+		['20 € each, total: € 60', '60'],
+		['20€ cada uno, total a pagar 60€', '60'],
+		['20€ Pizza, 8€ Bier', '20'],
+	];
+	for (const [input, amountStr] of cases) {
+		assert.equal(buildAnnouncementPrefill(input, 'de').amountStr, amountStr, input);
 	}
 });

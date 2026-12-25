@@ -1,27 +1,60 @@
 import { decimalSeparator } from '@/shared/i18n/intl';
+import { lexiconOrder } from '@/shared/i18n/lexicon';
+import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
 
-// The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a point.
-const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
-const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`;
-
-// The plural "euros" is accepted in English and Spanish; German keeps "Euro" and "EUR".
-const EURO_WORD: Record<Locale, string> = { de: 'euro?|eur', en: 'euros?|eur', es: 'euros?|eur' };
+// The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a
+// point. The way of the other languages counts too, but only with exactly two decimals.
+const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:,\d{3})+\.\d{2}|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
+const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:\.\d{3})+,\d{2}|\d{1,5},\d{2}|[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`;
 
 // Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number.
 function amountPattern(locale: Locale): RegExp {
 	const number = decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA;
+	const words = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.currencyWords);
+	// A slash bounds an amount ("12€/Person"), but not behind a digit: "1/2 €" is a fraction.
 	return new RegExp(
-		String.raw`(?:^|\s)(?:€\s*(${number})|(${number})\s*(?:€|${EURO_WORD[locale]}))(?=[\s.,;:!?)]|$)`,
-		'i',
+		String.raw`(?<=^|[\s(]|(?<!\d)\/)(?:€\s*(${number})|(${number})\s*(?:€|${words.join('|')}))(?=[\s.,;:!?()/]|$)`,
+		'gi',
 	);
 }
 
+/** The first amount called the total ("insgesamt 60€", "60€ total"), otherwise the first one. */
+function pickAmount(text: string, locale: Locale): RegExpMatchArray | undefined {
+	const matches = [...text.matchAll(amountPattern(locale))];
+	const total = wordPattern(
+		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.total.map((word) => foldText(word))),
+	);
+	const before = new RegExp(total, 'u');
+	const behind = new RegExp(`^\\W*${total}`, 'u');
+	const end = (match: RegExpMatchArray) => (match.index ?? 0) + match[0].length;
+	return (
+		matches.find((match, i) => {
+			const previous = matches[i - 1];
+			return before.test(foldText(text.slice(previous ? end(previous) : 0, match.index)));
+		}) ??
+		matches.find((match) => behind.test(foldText(text.slice(end(match))))) ??
+		matches[0]
+	);
+}
+
+/** Without grouping, and with the decimal mark of the interface, as its amount field reads it. */
 function normalizeAmountStr(raw: string, locale: Locale): string {
-	if (decimalSeparator(locale) === '.') return raw.replace(/,/g, '');
-	if (raw.includes(',')) return raw.replace(/\./g, '');
-	if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(raw)) return raw.replace(/\./g, '');
-	return raw;
+	const decimals = /[.,](\d{1,2})$/.exec(raw);
+	const whole = raw.slice(0, decimals?.index).replace(/[.,]/g, '');
+	return decimals ? `${whole}${decimalSeparator(locale)}${decimals[1]}` : whole;
+}
+
+/** The text without the amount and without the punctuation that only belonged to it. */
+function withoutAmount(text: string, match: RegExpMatchArray): string {
+	const start = match.index ?? 0;
+	// "/Person" says what the price is for, so it goes with the price.
+	const rest = text.slice(start + match[0].length).replace(/^\/\p{L}+/u, '');
+	return `${text.slice(0, start)} ${rest}`
+		.replace(/\(\s*\)/g, ' ')
+		.replace(/[\s,;:]+\)/g, ')')
+		.replace(/\s+[.,;:!?](?=\s|$)/g, ' ')
+		.replace(/^[\s.,;:!?–-]+|[\s,;:–-]+$/g, '');
 }
 
 interface AnnouncementPrefill {
@@ -36,13 +69,10 @@ export function buildAnnouncementPrefill(content: string, locale: Locale): Annou
 		.filter(Boolean)
 		.join(' ')
 		.slice(0, 120);
-	const pattern = amountPattern(locale);
-	const match = compact.match(pattern);
+	const match = pickAmount(compact, locale);
 	const amount = match?.[1] ?? match?.[2];
 	const amountStr = amount ? normalizeAmountStr(amount, locale) : null;
-	const title = compact
-		.replace(pattern, ' ')
-		.replace(/\s+[.,;:!?)](?=\s|$)/g, ' ')
+	const title = (match ? withoutAmount(compact, match) : compact)
 		.replace(/\s+/g, ' ')
 		.trim()
 		.slice(0, 80);
