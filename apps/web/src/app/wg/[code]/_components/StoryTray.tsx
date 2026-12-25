@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { PlusIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -10,6 +10,7 @@ import { MemberAvatar, memberTint } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { DashboardData } from '@/composition/dashboard-data';
 import { buildStories, type MemberStories } from '@/composition/stories';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
 import { thingRatio } from '@/shared/things';
@@ -42,6 +43,7 @@ export function StoryTray({
 	/** A flat that is still filling up: free places next to the faces, each a way to invite. */
 	invites: boolean;
 }) {
+	const locale = useLocale() as Locale;
 	usePreload(loadViewer);
 	const t = useTranslations('home.stories');
 	const tInvite = useTranslations('home.invite');
@@ -74,7 +76,7 @@ export function StoryTray({
 					const isMe = person.memberId === identity.memberId;
 					const fresh = seen !== null && !isMe && firstUnseen(person) >= 0;
 					const story = person.stories[opensWith(person)];
-					const thing = story && storyThings(story)[0];
+					const thing = story && storyThings(story, locale)[0];
 					return (
 						<li key={person.memberId}>
 							<button

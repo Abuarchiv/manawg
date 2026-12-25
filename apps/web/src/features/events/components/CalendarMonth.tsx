@@ -41,6 +41,7 @@ const runsOn = (occurrence: EventOccurrence, date: Date, days: number) =>
  * over several days is a band through them and shows its photo once a week.
  */
 function DayMarks({ day }: { day: DayCell }) {
+	const locale = useLocale() as Locale;
 	const before = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, -1));
 	const after = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, 1));
 	const entries = calendarEntries(
@@ -48,7 +49,7 @@ function DayMarks({ day }: { day: DayCell }) {
 			(occurrence) => day.date.getDay() === 1 || !runsOn(occurrence, day.date, -1),
 		),
 		day.chores,
-	).sort((a, b) => Number(!entryPhoto(a)) - Number(!entryPhoto(b)));
+	).sort((a, b) => Number(!entryPhoto(a, locale)) - Number(!entryPhoto(b, locale)));
 	const shown = entries.length > MAX_MARKS ? 1 : entries.length;
 	return (
 		<span
@@ -71,7 +72,7 @@ function DayMarks({ day }: { day: DayCell }) {
 			)}
 			{entries.slice(0, shown).map((entry) => (
 				<span key={entry.key} className="relative @max-[22rem]:not-first:-ml-1">
-					{entryPhoto(entry) ? (
+					{entryPhoto(entry, locale) ? (
 						<EntryPicture entry={entry} size={20} />
 					) : (
 						<span className="mx-0.5 block size-2 rounded-full bg-[#2272c9]" />

@@ -3,6 +3,7 @@ import type {
 	AnnouncementKind,
 	ReactionKey,
 } from '@/features/announcements/components/announcement-types';
+import type { Locale } from '@/shared/i18n/locale';
 import type { Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 
@@ -24,9 +25,10 @@ const PRIMARY_REACTION: Record<AnnouncementKind, ReactionKey> = {
 export function boardThing(
 	post: Pick<Announcement, 'kind' | 'imageUrl'>,
 	text: string,
+	ui: Locale,
 ): Thing | undefined {
 	if (post.imageUrl) return undefined;
-	const thing = postThing(text);
+	const thing = postThing(text, ui);
 	// The rubber duck stands for a shower that gets cleaned, not for one that is broken.
 	return thing === 'duck' && post.kind === 'problem' ? 'wrench' : thing;
 }

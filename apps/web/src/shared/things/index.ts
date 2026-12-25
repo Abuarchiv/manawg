@@ -1,6 +1,7 @@
 import { foldText } from '../i18n/lexicon/fold';
 import { LEXICONS } from '../i18n/lexicon/index';
 import type { Lexicon } from '../i18n/lexicon/types';
+import { LOCALES, type Locale } from '../i18n/locale';
 import { CHORE_RULES, EVENT_RULES, EXPENSE_RULES, GROCERY_RULES } from './rules';
 import { SIZES } from './sizes';
 
@@ -14,7 +15,7 @@ import { SIZES } from './sizes';
  * their sources are in `public/things/CREDITS.md`.
  */
 export type Thing = keyof typeof SIZES;
-type Rule = readonly [thing: Thing, patterns: readonly RegExp[]];
+type Rule = readonly [thing: Thing, patterns: Record<Locale, RegExp | null>];
 
 const compile = <Id extends string>(
 	rules: readonly (readonly [Id, Thing])[],
@@ -22,7 +23,7 @@ const compile = <Id extends string>(
 ): readonly Rule[] =>
 	rules.map(([id, thing]) => [
 		thing,
-		Object.values(LEXICONS).flatMap((lexicon) => words(lexicon)[id] ?? []),
+		Object.fromEntries(LOCALES.map((locale) => [locale, words(LEXICONS[locale])[id]])) as Rule[1],
 	]);
 
 const CHORES = compile(CHORE_RULES, (lexicon) => lexicon.things.chores);
@@ -30,20 +31,44 @@ const GROCERIES = compile(GROCERY_RULES, (lexicon) => lexicon.things.groceries);
 const EXPENSES = compile(EXPENSE_RULES, (lexicon) => lexicon.things.expenses);
 const EVENTS = compile(EVENT_RULES, (lexicon) => lexicon.things.events);
 
-const find = (rules: readonly Rule[], text: string): Thing | undefined => {
-	const words = foldText(text);
-	return rules.find(([, patterns]) => patterns.some((pattern) => pattern.test(words)))?.[0];
-};
+/** Whether the match of `pattern` holds all of `match`. */
+function covers(pattern: RegExp | null, text: string, match: RegExpExecArray): boolean {
+	const own = pattern?.exec(text);
+	return (
+		!!own && own.index <= match.index && own.index + own[0].length >= match.index + match[0].length
+	);
+}
 
-export const choreThing = (title: string): Thing =>
-	find(CHORES, title) ?? find(GROCERIES, title) ?? 'gloves';
+/**
+ * The first rule that matches in any language wins, as flats write in more than one. The language
+ * of the interface overrules it only where its word covers that match: the Spanish "electricista"
+ * is no "electric", but the "butter" of "peanut butter" stays a part of it in a German interface.
+ */
+function find(rules: readonly Rule[], text: string, ui: Locale): Thing | undefined {
+	const words = foldText(text);
+	for (const [thing, patterns] of rules) {
+		if (patterns[ui]?.test(words)) return thing;
+		for (const pattern of Object.values(patterns)) {
+			const match = pattern?.exec(words);
+			if (match) return rules.find(([, own]) => covers(own[ui], words, match))?.[0] ?? thing;
+		}
+	}
+	return undefined;
+}
+
+export const choreThing = (title: string, ui: Locale): Thing =>
+	find(CHORES, title, ui) ?? find(GROCERIES, title, ui) ?? 'gloves';
 /** Undefined for groceries without a photo. */
-export const groceryThing = (name: string): Thing | undefined => find(GROCERIES, name);
-export const expenseThing = (title: string): Thing =>
-	find(EXPENSES, title) ?? find(GROCERIES, title) ?? 'receipt';
+export const groceryThing = (name: string, ui: Locale): Thing | undefined =>
+	find(GROCERIES, name, ui);
+export const expenseThing = (title: string, ui: Locale): Thing =>
+	find(EXPENSES, title, ui) ?? find(GROCERIES, title, ui) ?? 'receipt';
 /** Undefined for events without a photo. */
-export const eventThing = (title: string): Thing | undefined =>
-	find(EVENTS, title) ?? find(EXPENSES, title) ?? find(CHORES, title) ?? find(GROCERIES, title);
+export const eventThing = (title: string, ui: Locale): Thing | undefined =>
+	find(EVENTS, title, ui) ??
+	find(EXPENSES, title, ui) ??
+	find(CHORES, title, ui) ??
+	find(GROCERIES, title, ui);
 
 /**
  * The photo for a thing drawn at `box` pixels. A small file may have only 330 pixels, enough for 100 on

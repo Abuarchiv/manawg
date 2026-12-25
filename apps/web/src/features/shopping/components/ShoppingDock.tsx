@@ -1,6 +1,8 @@
+import { useLocale } from 'next-intl';
 import { type ComponentProps, useEffect, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ThumbAction } from '@/components/wg/ThumbAction';
+import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { groceryThing, type Thing, thingUrl } from '@/shared/things';
@@ -36,13 +38,14 @@ export function ShoppingDock({
 	actionError: Message | null;
 	notice: Message | null;
 }) {
+	const locale = useLocale() as Locale;
 	const render = useMessage();
 	const [inUse, setInUse] = useState(false);
 	const tray = inUse ? null : cart;
 	const typed = addBar.value.trim().toLocaleLowerCase();
 	const matching = suggestions.filter((name) => name.toLocaleLowerCase().includes(typed));
 	const photos = suggestions
-		.map(groceryThing)
+		.map((name) => groceryThing(name, locale))
 		.filter((thing) => thing !== undefined)
 		.join();
 	useEffect(() => {

@@ -147,7 +147,7 @@ export default function RemindersPage() {
 	/** What most of the debt is for. */
 	const picture = (row: ReminderRow) => {
 		const [item] = reminderReason(row, expenses).items;
-		return item && expensePicture(item.description, item.category);
+		return item && expensePicture(item.description, item.category, locale);
 	};
 
 	function hero(row: ReminderRow) {

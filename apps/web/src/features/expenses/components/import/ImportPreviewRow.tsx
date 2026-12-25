@@ -59,7 +59,7 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 		<li className="flex min-w-0 gap-3.5 py-3 [contain-intrinsic-size:auto_6rem] [content-visibility:auto]">
 			<span className="relative flex size-13 shrink-0 items-center justify-center">
 				<ThingPhoto
-					thing={expensePicture(expense.description, 'other')}
+					thing={expensePicture(expense.description, 'other', locale)}
 					box={52}
 					className={cn(skipped && 'opacity-50 grayscale')}
 				/>

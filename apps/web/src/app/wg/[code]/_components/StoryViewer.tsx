@@ -1,10 +1,11 @@
 'use client';
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import type { MemberStories } from '@/composition/stories';
+import type { Locale } from '@/shared/i18n/locale';
 import { onVisibleArea, visibleArea } from '@/shared/lib/visible-area';
 import type { Replies } from '../_hooks/use-replies';
 import { StoryPoster } from './StoryPoster';
@@ -47,6 +48,7 @@ export function StoryViewer({
 	onSeen: (memberId: string, timestamp: string) => void;
 	onClosed: () => void;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('home.stories');
 	const [open, setOpen] = useState(true);
 	// What comes in meanwhile would move the story away under the finger; it is there next time.
@@ -75,8 +77,8 @@ export function StoryViewer({
 	// The people next door are mounted already; of this one the next picture gets ready.
 	useEffect(() => {
 		const next = person?.stories[at + 1];
-		if (next) void decodePhotos(next);
-	}, [person, at]);
+		if (next) void decodePhotos(next, locale);
+	}, [person, at, locale]);
 
 	// Above the keyboard the story keeps its names and its picture; both would slide out of view.
 	useEffect(

@@ -27,6 +27,7 @@ import {
 	recurringSplitError,
 	type SplitMode,
 } from '@/features/expenses/recurring-form-model';
+import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
 const DESCRIPTION_ERROR: Message = { key: 'expenses-recurring.form.error.description' };
@@ -50,7 +51,7 @@ export function useRecurringForm({
 	defaultPaidByMemberId,
 	onSubmit,
 }: RecurringFormInput) {
-	const locale = useLocale();
+	const locale = useLocale() as Locale;
 	// Only active members are offered for new selections. `payerOptions` and `splitCandidatesFor`
 	// add moved-out members an existing template still references, so editing never silently
 	// drops or reassigns a participant.
@@ -67,6 +68,7 @@ export function useRecurringForm({
 			expenses: [],
 			memberId: defaultPaidByMemberId,
 			lastCategory: 'housing',
+			ui: locale,
 		});
 	const [amountStr, setAmountStr] = useState(
 		initial ? formatCentsInput(initial.amountCents, locale) : '',

@@ -240,7 +240,7 @@ function ExpenseForm({
 								currency={currency}
 								splits={previewSplits}
 								identityMemberId={identityMemberId}
-								picture={expensePicture(description, category)}
+								picture={expensePicture(description, category, locale)}
 								compact={keyboardOpen}
 								error={fieldErrors.amount && message(fieldErrors.amount)}
 								disabled={saving}

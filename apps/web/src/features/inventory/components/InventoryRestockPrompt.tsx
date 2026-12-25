@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -13,6 +13,7 @@ import {
 } from '@/features/inventory/inventory';
 import { restockItem } from '@/features/inventory/restock-request';
 import { useQuantityText } from '@/features/inventory/use-quantity-text';
+import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { groceryThing } from '@/shared/things';
 
@@ -39,6 +40,7 @@ export function InventoryRestockPrompt({
 	memberId: string;
 	onRestocked: () => void;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('inventory.restockPrompt');
 	const render = useMessage();
 	const quantityText = useQuantityText();
@@ -116,7 +118,7 @@ export function InventoryRestockPrompt({
 		<div role="status" className="flex min-w-0 flex-col gap-4 rounded-2xl bg-secondary p-4">
 			{visible.map((match) => (
 				<div key={match.id} className="flex min-w-0 items-start gap-3.5">
-					<ThingTile thing={groceryThing(match.item.name)} className="bg-background" />
+					<ThingTile thing={groceryThing(match.item.name, locale)} className="bg-background" />
 					<div className="flex min-w-0 flex-1 flex-col gap-2.5">
 						<p className="text-sm font-semibold break-words hyphens-auto">
 							{t('question', {

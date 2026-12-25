@@ -182,7 +182,7 @@ export function UnsentList({
 									// Without a connection a photo may be missing; a plain tile then keeps its place.
 									className="flex size-16 shrink-0 items-center justify-center rounded-2xl has-[img[style*=hidden]]:bg-secondary @max-[13rem]:hidden"
 								>
-									<ThingPhoto thing={entryThing(entry.type, name)} box={70} />
+									<ThingPhoto thing={entryThing(entry.type, name, locale)} box={70} />
 								</span>
 								<div className="flex min-w-0 flex-1 flex-col gap-0.5 [overflow-wrap:anywhere]">
 									<span className="line-clamp-2 text-body font-semibold">{name}</span>

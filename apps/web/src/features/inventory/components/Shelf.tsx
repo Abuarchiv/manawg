@@ -1,9 +1,10 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, type Ref, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { shelfCount } from '@/features/inventory/inventory';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, groceryThing } from '@/shared/things';
 import styles from './shelf.module.css';
@@ -30,8 +31,9 @@ export function ShelfPhotos({
 	className?: string;
 	ref?: Ref<HTMLSpanElement>;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('inventory.shelf');
-	const own = groceryThing(name);
+	const own = groceryThing(name, locale);
 	const thing = own ?? 'box';
 	// One box says "something without a photo"; a row of boxes would say nothing more.
 	const count = own && !single ? shelfCount(quantity) : 1;

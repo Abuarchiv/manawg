@@ -1,3 +1,4 @@
+import type { Locale } from '@/shared/i18n/locale';
 import { STANDALONE } from '@/shared/i18n/standalone';
 import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
@@ -48,14 +49,14 @@ export function writtenText(body: string | null, names: readonly string[]): stri
 const NOTE_MIN = 40;
 
 /** The photo for a story. The message carries only its text, so it is read off the things named there. */
-export function storyPicture(subject: string): Thing | undefined {
+export function storyPicture(subject: string, ui: Locale): Thing | undefined {
 	const first = subject.split(', ')[0] ?? subject;
-	if (first.length >= NOTE_MIN) return postThing(subject);
-	const chore = choreThing(first);
-	const expense = expenseThing(first);
+	if (first.length >= NOTE_MIN) return postThing(subject, ui);
+	const chore = choreThing(first, ui);
+	const expense = expenseThing(first, ui);
 	return (
-		groceryThing(first) ??
+		groceryThing(first, ui) ??
 		(chore !== 'gloves' && chore !== 'tote' ? chore : undefined) ??
-		(expense !== 'receipt' ? expense : postThing(first))
+		(expense !== 'receipt' ? expense : postThing(first, ui))
 	);
 }

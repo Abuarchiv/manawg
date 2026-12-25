@@ -1,5 +1,6 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ThingTile } from '@/components/ui/thing';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { type StoryReply, storyPicture } from '../chat-story';
 import styles from './chat.module.css';
@@ -13,8 +14,9 @@ interface StoryQuoteProps {
 
 /** What an answer from the start page is about, above its bubble; the line ties it to the sender's side. */
 export function StoryQuote({ id, story, toViewer, isOwn }: StoryQuoteProps) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('chat.composer');
-	const thing = storyPicture(story.subject);
+	const thing = storyPicture(story.subject, locale);
 	return (
 		<div
 			id={id}

@@ -49,7 +49,7 @@ export function UnsentEntries({
 								aria-hidden
 								className="flex size-16 shrink-0 items-center justify-center @max-[13rem]:hidden"
 							>
-								<ThingPhoto thing={entryThing(entry.type, name)} box={70} />
+								<ThingPhoto thing={entryThing(entry.type, name, locale)} box={70} />
 							</span>
 							<div className="flex min-h-16 min-w-0 flex-1 flex-col justify-center [overflow-wrap:anywhere]">
 								<span className="line-clamp-2 text-body font-semibold">{name}</span>

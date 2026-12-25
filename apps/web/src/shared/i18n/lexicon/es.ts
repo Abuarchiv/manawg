@@ -196,7 +196,7 @@ export default {
 			router: /internet|wi-?fi|vodafone/,
 			keys: /alquiler|fianza|llave/,
 			radiator: /calefaccion/,
-			'kettle:gas': /\bgas\b/,
+			'kettle:gas': /\bgas\b|(factura|recibo) del? agua/,
 			washing: /lavadora|secadora/,
 			wrench: /fontanero|electricista/,
 			flowers: /\bflores/,

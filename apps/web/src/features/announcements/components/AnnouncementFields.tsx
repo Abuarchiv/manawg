@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { ThingPhoto } from '@/components/ui/thing';
@@ -9,6 +9,7 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { boardThing } from '@/features/announcements/announcement-card-model';
 import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
 import { CONTENT_MAX } from '@/features/announcements/constants';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import type { AnnouncementKind } from './announcement-types';
 
@@ -40,6 +41,7 @@ export function AnnouncementFields({
 	/** What else belongs to the post itself, between the text and the kind. */
 	children?: ReactNode;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('pinboard');
 	const kindsRef = useRef<HTMLDivElement>(null);
 	// The chosen kind can lie beyond the edge of its line. Only the line scrolls, never the sheet.
@@ -49,7 +51,7 @@ export function AnnouncementFields({
 		if (line && chosen)
 			line.scrollLeft = chosen.offsetLeft - (line.clientWidth - chosen.clientWidth) / 2;
 	}, [kind]);
-	const thing = hasImage ? undefined : boardThing({ kind, imageUrl: null }, content);
+	const thing = hasImage ? undefined : boardThing({ kind, imageUrl: null }, content, locale);
 	return (
 		<>
 			<div className="flex min-w-0 gap-2.5">

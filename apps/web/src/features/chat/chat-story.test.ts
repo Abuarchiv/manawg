@@ -41,7 +41,7 @@ test('other messages stay as they were written', () => {
 });
 
 test('the picture follows what the story named', () => {
-	assert.equal(storyPicture('Brot, Butter'), 'bread');
-	assert.equal(storyPicture('Pflanzen gießen'), 'wateringcan');
-	assert.equal(storyPicture('Wocheneinkauf'), 'tote');
+	assert.equal(storyPicture('Brot, Butter', 'de'), 'bread');
+	assert.equal(storyPicture('Pflanzen gießen', 'de'), 'wateringcan');
+	assert.equal(storyPicture('Wocheneinkauf', 'de'), 'tote');
 });

@@ -64,7 +64,7 @@ export function RecurringForm({
 	const form = useRecurringForm({ members, initial, suggestion, defaultPaidByMemberId, onSubmit });
 	const { split, intervalMonths } = form;
 	const payer = members.find((member) => member.id === form.paidByMemberId);
-	const thing = expensePicture(form.description, form.category);
+	const thing = expensePicture(form.description, form.category, locale);
 	// A failed attempt is history once the next one runs.
 	const footerError = form.formError ? message(form.formError) : !submitting && saveError;
 	const keyboardOpen = useKeyboardOpen();

@@ -91,7 +91,7 @@ export function StoryPicture({ story }: { story: Story }) {
 	const t = useTranslations('home.stories');
 	const locale = useLocale() as Locale;
 	const { kind, subjects } = story;
-	const things = storyThings(story).slice(0, THINGS_SHOWN);
+	const things = storyThings(story, locale).slice(0, THINGS_SHOWN);
 	const [first] = things;
 	const title = subjects.join(', ');
 	const amount =

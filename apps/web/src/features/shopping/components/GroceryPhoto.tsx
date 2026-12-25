@@ -1,4 +1,6 @@
+import { useLocale } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { groceryThing } from '@/shared/things';
 
@@ -12,7 +14,8 @@ export function GroceryPhoto({
 	box: number;
 	className?: string;
 }) {
-	const thing = groceryThing(name);
+	const locale = useLocale() as Locale;
+	const thing = groceryThing(name, locale);
 	if (thing) return <ThingPhoto thing={thing} box={box} {...(className ? { className } : {})} />;
 	const size = Math.round(box * 0.8);
 	return (

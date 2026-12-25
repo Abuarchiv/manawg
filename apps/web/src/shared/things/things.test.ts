@@ -2,45 +2,71 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { choreThing, eventThing, expenseThing, groceryThing, type Thing, thingUrl } from './index';
+import { postThing } from './post-thing';
 import { SIZES } from './sizes';
 
 test('the more specific word wins', () => {
-	assert.equal(groceryThing('Zahnpasta'), 'toothpaste');
-	assert.equal(groceryThing('2 Pasta'), 'pasta');
-	assert.equal(groceryThing('Hafermilch'), 'oatmilk');
-	assert.equal(groceryThing('Schokomilch'), 'chocolate');
-	assert.equal(groceryThing('Erdnussbutter'), 'peanutbutter');
-	assert.equal(groceryThing('Beeren'), 'raspberries');
-	assert.equal(groceryThing('Erdbeeren'), 'strawberry');
-	assert.equal(groceryThing('Eistee'), 'icedtea');
-	assert.equal(groceryThing('Knoblauch'), 'garlic');
-	assert.equal(groceryThing('Popcorn'), 'popcorn');
-	assert.equal(groceryThing('Backpulver'), undefined);
-	assert.equal(groceryThing('Müllbeutel 35 l'), 'trashbag');
-	assert.equal(groceryThing('Patatas fritas'), 'chips');
-	assert.equal(choreThing('Flur saugen'), 'vacuum');
-	assert.equal(choreThing('Staub wischen'), 'cloth');
-	assert.equal(choreThing('Wasserkocher entkalken'), 'kettle');
-	assert.equal(choreThing('Küche wischen'), 'mop');
-	assert.equal(choreThing('Kühlschrank ausräumen'), 'fridge');
-	assert.equal(choreThing('Take out the bins'), 'trashbag');
-	assert.equal(choreThing('Gelbe Tonne rausstellen'), 'yellowbin');
-	assert.equal(choreThing('Papiermüll'), 'bluebin');
-	assert.equal(choreThing('Klopapier auffüllen'), 'toiletpaper');
-	assert.equal(groceryThing('Küchenrolle'), 'kitchenroll');
-	assert.equal(choreThing('Limpiar el baño'), 'spray');
-	assert.equal(choreThing('Steuererklärung'), 'gloves');
-	assert.equal(eventThing('Zwischen 10 und 14 Uhr'), undefined);
-	assert.equal(eventThing('Heizungsableser'), 'radiator');
-	assert.equal(eventThing('Spieleabend'), 'dice');
-	assert.equal(eventThing('Yoga'), 'mat');
-	assert.equal(expenseThing('Strom Dezember'), 'bulb');
-	assert.equal(expenseThing('dm'), 'shampoo');
-	assert.equal(expenseThing('Verlängerungskabel'), 'powerstrip');
-	assert.equal(expenseThing('Kaffee und Kuchen'), 'cake');
-	assert.equal(expenseThing('Getränke für die Party'), 'disco');
-	assert.equal(expenseThing('Spülmittel und Schwämme'), 'dishsoap');
-	assert.equal(expenseThing('Irgendwas'), 'receipt');
+	assert.equal(groceryThing('Zahnpasta', 'de'), 'toothpaste');
+	assert.equal(groceryThing('2 Pasta', 'de'), 'pasta');
+	assert.equal(groceryThing('Hafermilch', 'de'), 'oatmilk');
+	assert.equal(groceryThing('Schokomilch', 'de'), 'chocolate');
+	assert.equal(groceryThing('Erdnussbutter', 'de'), 'peanutbutter');
+	assert.equal(groceryThing('Beeren', 'de'), 'raspberries');
+	assert.equal(groceryThing('Erdbeeren', 'de'), 'strawberry');
+	assert.equal(groceryThing('Eistee', 'de'), 'icedtea');
+	assert.equal(groceryThing('Knoblauch', 'de'), 'garlic');
+	assert.equal(groceryThing('Popcorn', 'de'), 'popcorn');
+	assert.equal(groceryThing('Backpulver', 'de'), undefined);
+	assert.equal(groceryThing('Müllbeutel 35 l', 'de'), 'trashbag');
+	assert.equal(groceryThing('Patatas fritas', 'de'), 'chips');
+	assert.equal(choreThing('Flur saugen', 'de'), 'vacuum');
+	assert.equal(choreThing('Staub wischen', 'de'), 'cloth');
+	assert.equal(choreThing('Wasserkocher entkalken', 'de'), 'kettle');
+	assert.equal(choreThing('Küche wischen', 'de'), 'mop');
+	assert.equal(choreThing('Kühlschrank ausräumen', 'de'), 'fridge');
+	assert.equal(choreThing('Take out the bins', 'de'), 'trashbag');
+	assert.equal(choreThing('Gelbe Tonne rausstellen', 'de'), 'yellowbin');
+	assert.equal(choreThing('Papiermüll', 'de'), 'bluebin');
+	assert.equal(choreThing('Klopapier auffüllen', 'de'), 'toiletpaper');
+	assert.equal(groceryThing('Küchenrolle', 'de'), 'kitchenroll');
+	assert.equal(choreThing('Limpiar el baño', 'de'), 'spray');
+	assert.equal(choreThing('Steuererklärung', 'de'), 'gloves');
+	assert.equal(eventThing('Zwischen 10 und 14 Uhr', 'de'), undefined);
+	assert.equal(eventThing('Heizungsableser', 'de'), 'radiator');
+	assert.equal(eventThing('Spieleabend', 'de'), 'dice');
+	assert.equal(eventThing('Yoga', 'de'), 'mat');
+	assert.equal(expenseThing('Strom Dezember', 'de'), 'bulb');
+	assert.equal(expenseThing('dm', 'de'), 'shampoo');
+	assert.equal(expenseThing('Verlängerungskabel', 'de'), 'powerstrip');
+	assert.equal(expenseThing('Kaffee und Kuchen', 'de'), 'cake');
+	assert.equal(expenseThing('Getränke für die Party', 'de'), 'disco');
+	assert.equal(expenseThing('Spülmittel und Schwämme', 'de'), 'dishsoap');
+	assert.equal(expenseThing('Irgendwas', 'de'), 'receipt');
+});
+
+test('the interface language decides where it reads the whole word', () => {
+	// English "electric" is only a part of the Spanish word for the electrician.
+	assert.equal(expenseThing('Electricista', 'es'), 'wrench');
+	assert.equal(expenseThing('Electricista', 'de'), 'bulb');
+	assert.equal(postThing('Viene el electricista', 'es'), 'wrench');
+});
+
+test('a short word of the interface language does not beat a whole word of another', () => {
+	assert.equal(groceryThing('peanut butter', 'de'), 'peanutbutter');
+	assert.equal(groceryThing('pasta de dientes', 'en'), 'toothpaste');
+	assert.equal(groceryThing('Zahnpasta', 'es'), 'toothpaste');
+	assert.equal(expenseThing('regalo', 'de'), 'gift');
+	assert.equal(groceryThing('2 bottles of water', 'de'), 'water');
+});
+
+test('a word that only starts like another thing gets no photo of it', () => {
+	assert.equal(groceryThing('Apfelessig', 'de'), 'vinegar');
+	assert.equal(groceryThing('Nudelsieb', 'de'), undefined);
+	assert.equal(groceryThing('Butternut Kürbis', 'de'), undefined);
+	assert.equal(groceryThing('Butternut squash', 'en'), undefined);
+	assert.equal(groceryThing('Apfel', 'de'), 'apple');
+	assert.equal(groceryThing('Nudeln', 'de'), 'pasta');
+	assert.equal(groceryThing('Buttermilch', 'de'), 'milk');
 });
 
 test('every object has a small and a large photo', () => {

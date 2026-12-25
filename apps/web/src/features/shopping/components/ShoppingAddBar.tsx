@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { memo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/components/ui/icons';
@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { NAME_MAX } from '@/features/shopping/components/constants';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { groceryThing } from '@/shared/things';
 
@@ -33,9 +34,10 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 	inUse: boolean;
 	invalid: boolean;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('shopping.addBar');
 	const inputRef = useRef<HTMLInputElement>(null);
-	const thing = groceryThing(parseShoppingInput(value).name);
+	const thing = groceryThing(parseShoppingInput(value).name, locale);
 	return (
 		<form
 			id="shopping-add-form"

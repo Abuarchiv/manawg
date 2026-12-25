@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { LOCALES, type Locale } from '../i18n/locale';
 import { choreThing, eventThing, expenseThing, groceryThing } from './index';
 import { postThing } from './post-thing';
 
@@ -13,18 +14,25 @@ const golden: Record<string, unknown> = JSON.parse(
 	readFileSync(new URL('./golden.json', import.meta.url), 'utf8'),
 );
 
-test('every pinned input still gets the same photos', () => {
-	const actual = Object.fromEntries(
-		Object.keys(golden).map((input) => [
-			input,
-			[
-				choreThing(input),
-				groceryThing(input) ?? null,
-				expenseThing(input),
-				eventThing(input) ?? null,
-				postThing(input) ?? null,
-			],
-		]),
-	);
-	assert.deepEqual(actual, golden);
+/** Inputs that another interface language than the pinned one reads differently, on purpose. */
+const READ_DIFFERENTLY: Partial<Record<Locale, Record<string, unknown>>> = {
+	es: { electricista: ['gloves', null, 'wrench', 'wrench', 'wrench'] },
+};
+
+test('every pinned input still gets the same photos in every interface language', () => {
+	for (const ui of LOCALES) {
+		const actual = Object.fromEntries(
+			Object.keys(golden).map((input) => [
+				input,
+				[
+					choreThing(input, ui),
+					groceryThing(input, ui) ?? null,
+					expenseThing(input, ui),
+					eventThing(input, ui) ?? null,
+					postThing(input, ui) ?? null,
+				],
+			]),
+		);
+		assert.deepEqual(actual, { ...golden, ...READ_DIFFERENTLY[ui] }, ui);
+	}
 });

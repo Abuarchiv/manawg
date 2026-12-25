@@ -42,7 +42,7 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 	const locale = useLocale() as Locale;
 	const { identity } = useWg();
 	const isMe = story.memberId === identity.memberId;
-	const things = storyThings(story).slice(0, 2);
+	const things = storyThings(story, locale).slice(0, 2);
 	const title = listFormat(locale).format(story.subjects);
 	const did = message({
 		key: `home.feed.did.${story.kind}` as MessageKey,

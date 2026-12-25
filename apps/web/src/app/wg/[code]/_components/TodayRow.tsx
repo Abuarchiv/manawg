@@ -25,6 +25,7 @@ import { postThing } from '@/shared/things/post-thing';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 
 function RowPicture({ item, title }: { item: TodayImportantItem; title: string }) {
+	const locale = useLocale() as Locale;
 	if (item.people) {
 		const several = item.people.length > 1;
 		return (
@@ -55,10 +56,10 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 			</span>
 		);
 	const things: Partial<Record<TodayImportantItem['kind'], Thing>> = {
-		chore: choreThing(title),
-		recurring: expenseThing(title),
+		chore: choreThing(title, locale),
+		recurring: expenseThing(title, locale),
 		absence: 'suitcase',
-		announcement: postThing(title) ?? 'mailbox',
+		announcement: postThing(title, locale) ?? 'mailbox',
 	};
 	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={48} />;
 }

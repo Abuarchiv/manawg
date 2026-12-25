@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
 	DEFAULT_EXPENSE_CATEGORY,
@@ -10,17 +11,19 @@ import {
 	resolveDefaultCategory,
 } from '@/features/expenses/expense-default-category';
 import type { Expense } from '@/features/expenses/expense-types';
+import type { Locale } from '@/shared/i18n/locale';
 
 /**
  * The category of the expense form. A new expense starts on the category of the member's last
- * expense with the same description, else on what the description says, else on the last category
- * saved in this flat, else "other".
+ * expense with the same description, else on what the flat last chose for these words, else on
+ * what the description says, else on the last category saved in this flat, else "other".
  * Once the resident picks one (or a record or link names it), the default never replaces it.
  */
 export function useExpenseCategory(
 	memberId: string,
 	expenses: readonly Pick<Expense, 'description' | 'category' | 'paidByMemberId'>[],
 ) {
+	const locale = useLocale() as Locale;
 	const [category, setCategoryState] = useState<ExpenseCategory>(DEFAULT_EXPENSE_CATEGORY);
 	const [lastCategory, setLastCategory] = useState<ExpenseCategory | null>(null);
 	const lastCategoryRef = useRef<ExpenseCategory | null>(null);
@@ -37,8 +40,9 @@ export function useExpenseCategory(
 				expenses: expensesRef.current,
 				memberId,
 				lastCategory: lastCategoryRef.current,
+				ui: locale,
 			}),
-		[memberId],
+		[memberId, locale],
 	);
 
 	/** A category fixed by the resident, a link, or the record being edited. */
@@ -81,9 +85,10 @@ export function useExpenseCategory(
 				memberId,
 				hint: hint.category,
 				lastCategory: null,
+				ui: locale,
 			}),
 		);
-	}, [hint, expenses, memberId]);
+	}, [hint, expenses, memberId, locale]);
 	const restore = useCallback((draft: { category?: unknown; lastCategory?: unknown }): void => {
 		const last = parseExpenseCategory(draft.lastCategory);
 		lastCategoryRef.current = last;

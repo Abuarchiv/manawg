@@ -109,7 +109,7 @@ export function StartStage({
 						: doneToday
 				}
 			>
-				<ThingPhoto thing={doneToday ? choreThing(doneToday) : 'sofa'} box={84} />
+				<ThingPhoto thing={doneToday ? choreThing(doneToday, locale) : 'sofa'} box={84} />
 			</PlaceStrip>
 		);
 	}
@@ -118,7 +118,10 @@ export function StartStage({
 	const action = getChoreStatus(chore.expectedNextDueAt ?? '').action;
 	const pending = completion.pendingChoreId === chore.entityId;
 	return (
-		<StartCard key={`${chore.entityId}:${chore.expectedNextDueAt}`} thing={choreThing(title)}>
+		<StartCard
+			key={`${chore.entityId}:${chore.expectedNextDueAt}`}
+			thing={choreThing(title, locale)}
+		>
 			<div className={words}>
 				<p className="text-meta text-pretty text-muted-foreground">
 					{whenTurn(t, chore.expectedNextDueAt)}

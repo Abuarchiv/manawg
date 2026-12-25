@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { CSSProperties, RefObject } from 'react';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,6 +17,7 @@ import {
 } from '@/features/chores/components/chore-cadence';
 import type { ChoreMember, RecurrenceType } from '@/features/chores/components/chore-types';
 import { MemberPicker } from '@/features/chores/components/MemberPicker';
+import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { choreThing } from '@/shared/things';
@@ -60,10 +61,11 @@ export function ChoreFields({
 	due,
 	pending,
 }: ChoreFieldsProps) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('chores.form');
 	const tDetails = useTranslations('chores.details');
 	const render = useMessage();
-	const thing = choreThing(values.title);
+	const thing = choreThing(values.title, locale);
 	const assigned = members.find((member) => member.id === values.assigned);
 	const cadence = `${values.recurrenceType}:${values.interval}`;
 	const presets = CADENCE_PRESETS.some(([interval, type]) => `${type}:${interval}` === cadence)

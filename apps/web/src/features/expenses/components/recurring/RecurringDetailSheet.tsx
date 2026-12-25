@@ -64,7 +64,7 @@ export function RecurringDetailSheet({
 	const nameOf = (id: string) =>
 		members.find((member) => member.id === id)?.name ?? t('row.unknownPayer');
 	const labelOf = (id: string) => (id === identity.memberId ? t('row.you') : nameOf(id));
-	const thing = expensePicture(description, recurringExpense.category);
+	const thing = expensePicture(description, recurringExpense.category, locale);
 	const splits = meFirst(
 		recurringExpense.splits,
 		(split) => split.debtorMemberId,

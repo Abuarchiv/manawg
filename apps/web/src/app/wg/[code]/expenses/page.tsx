@@ -122,7 +122,7 @@ export default function ExpensesPage() {
 	const fixedThings = [
 		...new Set(
 			recurringExpenses.length > 0
-				? recurringExpenses.map((item) => expenseThing(item.description))
+				? recurringExpenses.map((item) => expenseThing(item.description, locale))
 				: (['router', 'bulb'] as const),
 		),
 	].slice(0, 3);

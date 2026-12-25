@@ -79,6 +79,7 @@ function Hero({
 	/** Who, when and how often. */
 	children: ReactNode;
 }) {
+	const locale = useLocale() as Locale;
 	const fly = useCallback(
 		(node: HTMLDivElement | null) => flyPhoto(photo, node?.querySelector('img') ?? null),
 		[photo],
@@ -86,7 +87,7 @@ function Hero({
 	return (
 		<PersonPanel name={person} className="mx-5 shrink-0">
 			<div ref={fly} className={cn(LEAD_CARD, 'justify-center gap-2 py-2')}>
-				<LeadPhoto thing={choreThing(chore.title)} />
+				<LeadPhoto thing={choreThing(chore.title, locale)} />
 				<DrawerTitle className={cn(LEAD_TITLE, LEAD_WORDS, 'text-left')}>{chore.title}</DrawerTitle>
 				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col text-meta [overflow-wrap:anywhere]')}>
 					{children}

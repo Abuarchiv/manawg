@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useText } from '@/components/wg/use-text';
 import type { ActivityReminder } from '@/composition/activity';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { choreThing, groceryThing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
@@ -17,6 +18,7 @@ export function OpenReminders({
 	reminders: ActivityReminder[];
 	baseHref: string;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('activity.page');
 	const text = useText();
 	return (
@@ -33,10 +35,10 @@ export function OpenReminders({
 					// A flatmate's name; "nobody" arrives as a message.
 					const assignee = typeof item.detail === 'object' && item.detail.values?.assignee;
 					const thing = post
-						? postThing(what)
+						? postThing(what, locale)
 						: item.kind === 'chore'
-							? choreThing(what)
-							: (groceryThing(what) ?? 'tote');
+							? choreThing(what, locale)
+							: (groceryThing(what, locale) ?? 'tote');
 					return (
 						<li
 							key={item.href}

@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Empty } from '@/components/ui/empty';
 import { PlusIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
@@ -8,6 +8,7 @@ import { RowButton } from '@/components/wg/settings/rows';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { QUICK_CHORE_TEMPLATES } from '@/features/chores/components/constants';
 import type { ChoreSuggestion } from '@/features/chores/hooks/use-chore-create';
+import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { choreThing } from '@/shared/things';
 
@@ -27,6 +28,7 @@ export function ChoreListEmpty({
 }: {
 	onQuickChore: (template: ChoreSuggestion) => void;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('chores.empty');
 	const render = useMessage();
 	return (
@@ -45,7 +47,7 @@ export function ChoreListEmpty({
 										recurrenceType: template.recurrenceType,
 									})
 								}
-								lead={<ThingTile thing={choreThing(title)} size={48} />}
+								lead={<ThingTile thing={choreThing(title, locale)} size={48} />}
 								label={title}
 								detail={capitalised(
 									render(formatChoreCadence(template.intervalDays, template.recurrenceType)),
