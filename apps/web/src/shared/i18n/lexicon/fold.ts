@@ -25,11 +25,18 @@ const WORD_CHARACTER = /[\p{L}\p{N}]$/u;
  */
 export function wordPattern(words: readonly string[]): string {
 	if (words.length === 0) return '(?!)';
-	const alternatives = [...words]
-		.sort((a, b) => b.length - a.length)
-		.map((word) => {
-			const escaped = word.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&');
-			return WORD_CHARACTER.test(word) ? `${escaped}(?![\\p{L}\\p{N}])` : escaped;
-		});
+	// One boundary check for a whole run of words: "\p{L}" is large, and repeating it behind every
+	// word of nine lexicons makes V8 take seconds to compile a pattern.
+	const runs: { bounded: boolean; words: string[] }[] = [];
+	for (const word of [...words].sort((a, b) => b.length - a.length)) {
+		const bounded = WORD_CHARACTER.test(word);
+		const escaped = word.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&');
+		const run = runs.at(-1);
+		if (run?.bounded === bounded) run.words.push(escaped);
+		else runs.push({ bounded, words: [escaped] });
+	}
+	const alternatives = runs.map(({ bounded, words }) =>
+		bounded ? `(?:${words.join('|')})(?![\\p{L}\\p{N}])` : words.join('|'),
+	);
 	return `(?<![\\p{L}\\p{N}])(?:${alternatives.join('|')})`;
 }

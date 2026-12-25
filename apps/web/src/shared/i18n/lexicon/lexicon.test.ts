@@ -23,6 +23,15 @@ test('matches listed words only as whole words', () => {
 	assert.ok(!pattern.test('1st. floor'));
 });
 
+// V8 needs seconds to compile a pattern that repeats "\p{L}" behind every word of nine lexicons.
+test('checks the word boundary once for a whole run of words', () => {
+	const source = wordPattern(['abend', 'ab', 'um']);
+	assert.equal(source.split('(?!').length - 1, 1);
+	const pattern = new RegExp(source, 'u');
+	assert.equal(pattern.exec('ab 8')?.[0], 'ab');
+	assert.ok(!pattern.test('abends'));
+});
+
 test('an empty word list matches nothing', () => {
 	assert.ok(!new RegExp(wordPattern([]), 'u').test('anything'));
 });
