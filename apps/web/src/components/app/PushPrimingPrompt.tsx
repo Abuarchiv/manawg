@@ -50,7 +50,7 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 	const toast = useToast();
 	const message = useMessage();
 
-	// The card sits at the page end: the error line makes it taller, so bring it fully back
+	// The card can sit at the page end: the error line makes it taller, so bring it fully back
 	// into view (above the bottom navigation, see scroll-mb on the card).
 	useEffect(() => {
 		if (activationError || blocked) cardRef.current?.scrollIntoView({ block: 'nearest' });

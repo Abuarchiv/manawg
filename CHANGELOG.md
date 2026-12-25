@@ -45,6 +45,8 @@ settled.
   instance.
 - On iPhone and iPad, the hint to install ManaWG and its steps now say why: reminders only arrive in
   the app on the home screen. Instances without push notifications show neither sentence.
+- If you have a chore in the plan, the question about notifications now sits right below your tasks
+  on the home page instead of at the very end.
 
 ### Fixed
 
