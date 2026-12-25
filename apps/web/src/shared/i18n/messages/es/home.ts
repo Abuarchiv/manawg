@@ -94,6 +94,7 @@ export default {
 		title: 'Tu piso está listo',
 		descriptionAlone: 'Envía el enlace y todos veréis lo mismo.',
 		dismiss: 'Ocultar',
+		descriptionSelfIn: 'Ya estás dentro. Empezad con el primer gasto o la primera compra.',
 		descriptionRoommateIn:
 			'{name} ya está dentro. Empezad con el primer gasto o la primera compra.',
 		addExpense: 'Añadir gasto',
@@ -103,6 +104,7 @@ export default {
 		share: 'Compartir enlace',
 		shareLabel: 'Compartir enlace: invitación a {wgName}',
 		validUntil: 'Válido hasta el {date}',
+		sharedOn: 'Compartido el {date}. Todavía no se ha unido nadie.',
 		shared: 'Invitación compartida',
 		copied: 'Enlace de invitación copiado',
 		failed: 'No se pudo compartir',

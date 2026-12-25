@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ChatIcon, CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
+import { InviteQrButton } from '@/components/wg/InviteQrButton';
 import {
 	canShareNatively,
 	inviteShareMessage,
@@ -27,7 +28,7 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 	const locale = useLocale() as Locale;
 	const render = useMessage();
 	const { wg } = useWg();
-	const { state, shared, sharing, copying, share, copyLink, openWhatsApp, retry } =
+	const { state, shared, sharedAt, sharing, copying, share, copyLink, openWhatsApp, retry } =
 		useCurrentInviteShare('card');
 
 	if (state.status === 'failed') {
@@ -87,11 +88,11 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 					{tShare('whatsapp')}
 				</a>
 			)}
-			<div className="-mx-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+			<div className="-mx-2 flex flex-wrap items-center justify-between gap-1">
 				<Button
 					type="button"
 					variant="ghost"
-					className="px-3"
+					className="px-2"
 					disabled={!ready}
 					aria-label={tShare('copyLink')}
 					onClick={() => void copyLink()}
@@ -105,7 +106,8 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 					)}
 					{tShare(invite ? 'copyLinkShort' : 'creatingLink')}
 				</Button>
-				<Button variant="ghost" className="px-3" onClick={onLater}>
+				<InviteQrButton url={invite?.url} variant="ghost" className="px-2" />
+				<Button variant="ghost" className="px-2" onClick={onLater}>
 					{t('later')}
 				</Button>
 			</div>
@@ -115,7 +117,11 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 					{shared ? t(shared) : ''}
 				</output>
 				{!shared && invite && (
-					<p>{t('validUntil', { date: dayLabel(invite.expiresAt, locale) })}</p>
+					<p>
+						{sharedAt
+							? t('sharedOn', { date: dayLabel(sharedAt, locale) })
+							: t('validUntil', { date: dayLabel(invite.expiresAt, locale) })}
+					</p>
 				)}
 			</div>
 			{/* Nobody types an address like this one; it is there to be read out. */}

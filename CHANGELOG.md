@@ -19,8 +19,19 @@ settled.
   line below the list saying flatmates can add items too, with the existing invite button. It
   never moves focus away from the add field, can be closed for good, and disappears when a second
   member joins. Nothing to do on a self-hosted instance.
+- The invite step after creating a flat and the invite card on the home screen can show the
+  invitation as a QR code, for flatmates who are in the same room. Nothing to do on a self-hosted
+  instance.
+- After sharing the invitation, the invite card says on which day that was and that nobody has
+  joined yet. Nothing to do on a self-hosted instance.
 
 ### Changed
+
+- Someone who taps "Join the flat" on an invitation without being signed in is in the flat right
+  after signing up; the second tap on "Join as ..." is gone. Opening a link alone never adds
+  anyone to a flat. Nothing to do on a self-hosted instance.
+- Someone who signs up through an invitation no longer gets the welcome email about setting up a
+  flat of their own. Nothing to do on a self-hosted instance.
 
 - The app has a new design on every page. Home leads with your next task, Money with your balance
   as one large number, and everyday things are shown as photos. The five sections sit in a floating
@@ -46,6 +57,15 @@ settled.
 
 ### Fixed
 
+- Reloading the page while entering the emailed code keeps the code step, the name and the address
+  for as long as the code works. Before, a phone that reloaded on the way back from the mail app
+  started over. Nothing to do on a self-hosted instance.
+- After dismissing the invite card, the home screen of a flat with one member still offers the
+  invite button. Nothing to do on a self-hosted instance.
+- "Next" on the keyboard creates the flat when only its name is asked. Nothing to do on a
+  self-hosted instance.
+- After signing in on the way to an invitation, the list of flats no longer flashes up. Nothing to
+  do on a self-hosted instance.
 - The shopping list reads more German packaging words as part of the amount: "2 Tüten Chips" is
   saved as "Chips" with the amount "2 Tüten", and the same goes for Becher, Kiste, Kasten, Tafel,
   Netz, Stange, Tube, Sack, Paket and Päckchen. When the packaging is the item itself, as in

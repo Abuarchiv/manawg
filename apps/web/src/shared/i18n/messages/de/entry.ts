@@ -194,6 +194,10 @@ export default {
 		why: 'Hol deine Mitbewohner dazu: Putzplan und Ausgaben brauchen mindestens zwei.',
 		previewLabel: 'Das bekommen deine Mitbewohner:',
 		copyLinkShort: 'Link kopieren',
+		qr: 'QR-Code',
+		qrTitle: 'Zum Beitreten scannen',
+		qrAlt: 'QR-Code des Einladungslinks',
+		qrHint: 'Ist gerade jemand da? Einfach die Kamera auf den Code halten.',
 	},
 	invite: {
 		title: 'Einladung annehmen',

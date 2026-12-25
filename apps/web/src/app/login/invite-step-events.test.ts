@@ -72,6 +72,7 @@ mock.module('@/components/wg/invite-share', {
 					}
 				: { ok: false, message: { key: 'shell.inviteShare.createFailed' } },
 		inviteShareMessage: () => ({ key: 'shell.inviteShare.text' }),
+		rememberInviteShared: () => undefined,
 		shareInvite: async () => reply.share,
 		canShareNatively: () => reply.nativeShare,
 		whatsappShareUrl: (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`,
@@ -87,6 +88,7 @@ mock.module('@/components/ui/button', {
 // Presentational pieces stay element types: the harness never renders below InviteStep.
 for (const [specifier, names] of [
 	['@/components/app/ErrorBox', ['ErrorBox']],
+	['@/components/wg/InviteQrButton', ['InviteQrButton']],
 	['@/components/ui/skeleton', ['Skeleton']],
 	['@/components/ui/spinner', ['Spinner']],
 	['@/components/ui/thing', ['ThingPhoto']],
@@ -161,6 +163,15 @@ test('the step is reported as shown once, when its invite link is ready', async 
 	await ready();
 	await render();
 	assert.deepEqual(captured, [{ event: 'invite_step_shown' }]);
+});
+
+test('showing the QR code hands the link on, so the step was not skipped', async () => {
+	const qr = elements(await ready()).find((props) => 'onShown' in props);
+	assert.ok(qr);
+	(qr.onShown as () => void)();
+	tap(await render(), flatButton);
+	assert.deepEqual(captured, [{ event: 'invite_step_shown' }]);
+	assert.equal(skips, 1);
 });
 
 test('each way of handing the link on reports its method and nothing else', async () => {

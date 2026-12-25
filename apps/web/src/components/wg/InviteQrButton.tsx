@@ -1,0 +1,40 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import type { ComponentProps } from 'react';
+import QRCode from 'react-qr-code';
+import { Button } from '@/components/ui/button';
+import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
+
+const QR_SIZE = 248;
+
+/** Shows the invitation link as a code, for flatmates who are in the same room. */
+export function InviteQrButton({
+	url,
+	onShown,
+	...button
+}: { url: string | undefined; onShown?: () => void } & Pick<
+	ComponentProps<typeof Button>,
+	'variant' | 'size' | 'className'
+>) {
+	const t = useTranslations('entry.share');
+	return (
+		<Drawer onOpenChange={(open) => open && onShown?.()}>
+			<DrawerTrigger render={<Button type="button" disabled={!url} {...button} />}>
+				{t('qr')}
+			</DrawerTrigger>
+			<DrawerContent>
+				<SheetBar title={t('qrTitle')} />
+				<div className="flex flex-col items-center gap-5 px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
+					{url && (
+						<div role="img" aria-label={t('qrAlt')} className="rounded-3xl bg-white p-4">
+							<QRCode value={url} size={QR_SIZE} level="M" className="h-auto max-w-full" />
+						</div>
+					)}
+					<p className="max-w-72 text-center text-body text-balance">{t('qrHint')}</p>
+				</div>
+			</DrawerContent>
+		</Drawer>
+	);
+}

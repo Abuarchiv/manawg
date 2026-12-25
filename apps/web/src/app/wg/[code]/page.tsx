@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
+import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { tellActivity } from '@/composition/stories';
 import { calendarDayDistance } from '@/features/chores/chore-status';
@@ -128,6 +129,7 @@ export default function WgHomePage() {
 						retryLabel={t('reload')}
 					/>
 				)}
+				{stillAlone && !showsWelcome && <SoloInviteRow />}
 				{!view.isNewWg && (
 					<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
 				)}
