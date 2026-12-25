@@ -214,7 +214,7 @@ export default {
 			wrap: /\blavas|\byufka|\bbazlama/,
 			croissant: /kruvasan|\bpogaca/,
 			bread:
-				/\bekmek|\bekmeg|\bsimit\b|\bpide\b(?! (?:cita|hora|el|la|los|las|un|una|pizza|al|a)\b)/,
+				/\bekmek|\bekmeg|\bsimit\b|\bpide\b(?! (?:cita|hora|el|la|los|las|un|una|pizza)\b)(?! (?:al|a) [a-z])/,
 			bananas: /\bmuz(lar|u)?\b/,
 			juice: /meyve suyu|(portakal|elma|visne|seftali|nar) suyu/,
 			pineapple: /\bananas/,

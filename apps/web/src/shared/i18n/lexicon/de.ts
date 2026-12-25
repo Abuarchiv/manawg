@@ -154,7 +154,7 @@ export default {
 			duck: /dusche|wanne(?!er)/,
 			// "bad" alone is English, so it needs German around it.
 			'spray:bathroom':
-				/^bad$|\b(?:das|im|ins|unser|furs|und|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen|sauber|machen|aufraumen|und\b)|badezimmer|fenster|spiegel/,
+				/(?<!\b(?:my|not|so|too)[ -])(?:-bad\b|\bbad$)|\b(?:das|im|ins|unser|furs|und|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen|schrubben|sauber|machen|aufraumen|dreckig|dran\b|ist\b|und\b)|badezimmer|fenster|spiegel/,
 			cloth: /(\b|ess|couch|kuchen|schreib)tisch|arbeitsplatte|\bstaub(?!saug)/,
 			mop: /(?<!z)wisch|\bmop|(?<!ver|ge)boden/,
 			dishes: /kuche(?!nk[aei]\b)|geschirr|spul(?=[a-z])(?!len\b|letjes?\b)|abwasch|waschbecken/,
@@ -253,7 +253,7 @@ export default {
 			coffee: /kaffee|espresso/,
 			icedtea: /\bmate\b|eistee/,
 			// Named blends only: French "-tée" folds to "tee", and "guarantee" ends in it too.
-			tea: /\btee\b|(?:minz|kamillen|krauter|fenchel|fruchte?|grun|schwarz|ingwer|rooibos|salbei|husten|brennnessel|lavendel|melissen|zitronen|hagebutten|erkaltungs|yogi|eis)tee\b/,
+			tea: /\btee\b|(?:minz|kamillen|krauter|fenchel|fruchte?|grun|schwarz|ingwer|rooibos|salbei|husten|brennnessel|lavendel|melissen|zitronen|hagebutten|erkaltungs|yogi|eis|weiss|magen|ostfriesen|apfel|gewurz)tee\b/,
 			pesto: /\bpesto/,
 			ketchup: /ketchup|\bcurrysauce/,
 			mustard: /\bsenf|\bmayo/,
@@ -267,7 +267,7 @@ export default {
 			salami: /salami|aufschnitt|chorizo/,
 			ham: /schinken|\bspeck|bacon/,
 			sausages: /wurst|wurstchen|bratwurst/,
-			meat: /fleisch|steak|\bhack(?:fleisch\w*)?\b(?![- ](?:night|day|the)\b)/,
+			meat: /fleisch|steak|\bhack(?:fleisch\w*|braten|ballchen|steak|epeter)?\b(?![- ](?:night|day|the)\b)/,
 			honey: /honig/,
 			jam: /marmelade|konfiture/,
 			cookies: /keks|platzchen|cookie/,
@@ -342,13 +342,13 @@ export default {
 			mat: /teppich/,
 			linen: /bettwasche|kissen|\bdecke\b/,
 			towels: /handtuch|handtucher/,
-			duck: /dusch|^bad$|\b(?:das|im|ins|unser|furs|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen)/,
+			duck: /dusch|(?<!\b(?:my|not|so|too)[ -])(?:-bad\b|\bbad$)|\b(?:das|im|ins|unser|furs|und|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen|schrubben|sauber|machen|aufraumen|dreckig|dran\b|ist\b|und\b)/,
 			drill: /baumarkt|\bobi\b|bauhaus|hornbach|bohr|werkzeug|schraub|\bregal/,
 			swimring: /schwimm|freibad|\bstrand|badesee|\bpool/,
 			fuel: /tanken|benzin|diesel/,
 			bike: /fahrrad|\brad\b/,
 			'suitcase:stay': /airbnb|hotel|hostel|\bflug/,
-			car: /\btaxi|\buber\b|\bbolt\b|\b(?:falsch)?parken\b|carsharing|mietwagen|\bauto\b(?![- ](?:renew|pay|debit|top))|\bkfz|auto(versicherung|haftpflicht)/,
+			car: /\btaxi|\buber\b|\bbolt\b|(?:\b|ein|wohner|dauer|falsch)parken\b|carsharing|mietwagen|\bauto\b(?![- ](?:renew|pay|debit|top))|\bkfz|auto(versicherung|haftpflicht)/,
 			books: /\bbuch(?!i\b)|bucher/,
 			'suitcase:travel':
 				/reise|urlaub|\w*bahn\b|\bzug\b|\w*ticket(?!s? (?:resto|restaurant|de caisse))/,

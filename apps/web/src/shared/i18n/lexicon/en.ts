@@ -261,7 +261,7 @@ export default {
 			plant: /potting soil|\bplants\b|^plant$|\b(?:a|the|new|my) plant\b/,
 			christmastree: /christmas tree/,
 			stethoscope:
-				/\bvet (?:bill|visit|fees?|appointment|costs?)\b|\b(?:the|to the|our|cat|dog) vet\b|^vet$|veterinari/,
+				/\bvet (?:bills?|visits?|fees?|appointments?|costs?)\b|\b(?:the|to the|our|cat|dog) vet\b|^vet$|veterinari/,
 			cat: /\bcat\b/,
 			dog: /(?<!\bhot[ -])\bdog\b/,
 			paint: /\bpaint/,

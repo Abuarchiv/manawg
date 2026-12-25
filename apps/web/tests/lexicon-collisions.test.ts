@@ -681,6 +681,12 @@ yaş pasta @tr g=- c=gloves e=cake v=cake ; Şok @tr c=gloves g=- e=tote ; fişi
 canı çeken yesin @tr c=gloves g=- e=receipt v=- ; cani @it c=dog g=dog ; i cani @de c=dog ; maça gidiyoruz @tr v=football c=gloves g=- ; maçã @pt g=apple ; maçãs @de g=apple
 maca @pt g=apple ; çorba kasesi @tr c=gloves g=- e=receipt v=- ; yeni kase @tr g=- e=receipt ; video kaset @tr g=- e=receipt ; Meet the neighbours @en v=- ; thé @fr g=tea
 thé vert @de g=tea ; du thé @en g=tea ; Meet the neighbours @de v=-
+Pide al @tr g=bread c=bread e=bread ; 2 pide al @tr g=bread ; Pide cita al médico @tr g=- ; Kira payı @tr e=keys ; Kira Mart @tr e=keys ; Kira ocak ayı @tr e=keys
+Bad schrubben @de c=spray e=duck ; Bad ist dran @de c=spray e=duck ; Bad dreckig @de c=spray e=duck ; Gäste-Bad @de c=spray e=duck ; Bad und Klo @de e=duck ; Bad sauber machen @de c=spray e=duck
+Bin out @en c=trashbag ; Bin is full @en c=trashbag ; New bin @en c=trashbag ; Outside bin @en c=trashbag ; Kitchen bin @en c=trashbag
+Vet bills @en e=stethoscope ; Vet bills @de e=stethoscope ; Vet tomorrow @en e=stethoscope v=stethoscope ; Pay vet @en e=stethoscope ; Plant food @en c=wateringcan e=plant ; Plant care @en c=wateringcan ; Plant watering @en c=wateringcan
+Poes voeren @nl c=cat v=cat ; Poes voeren @de c=cat ; Hackbraten @de g=meat ; Hackbällchen @de g=meat ; Hackepeter @de g=meat ; Weißtee @de g=tea ; Magentee @de g=tea ; Ostfriesentee @de g=tea
+Einparken @de e=car ; Anwohnerparken @de e=car
 `;
 
 const PHOTO_OF = { c: choreThing, g: groceryThing, e: expenseThing, v: eventThing, p: postThing };

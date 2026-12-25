@@ -143,7 +143,7 @@ export default {
 	things: {
 		chores: {
 			// "kat" alone is a floor in Turkish and half a Kit Kat, Portuguese "pões" folds to "poes".
-			cat: /^(?:kat|poes)$|\b(?:de|mijn|onze) (?:kat|poes)\b|\bkat (?:voeren|eten|voer|verzorgen)\b|\bkatten|\bpoezen/,
+			cat: /^(?:kat|poes)$|\b(?:de|mijn|onze) (?:kat|poes)\b|\b(?:kat|poes) (?:voeren|eten|voer|verzorgen)\b|\bkatten|\bpoezen/,
 			dog: /\bhond(en\w*|je\w*)?\b|uitlaten/,
 			toilet: /\bwc\b|\bplee\b/,
 			fridge: /koelkast|\bvriezer|\bdiepvries\b/,
@@ -202,7 +202,7 @@ export default {
 				/schoonmaakspullen|allesreiniger|glasreiniger|schoonmaakmiddel|ontkalker|\bchloor\b|bleekmiddel|wc[ -]?eend|wc[ -]?blok/,
 			'detergent:dishwasher': /vaatwas|glansspoelmiddel|spoelglans/,
 			dog: /\bhonden(voer|brok|snack)|\bhond(je|jes)?\b/,
-			cat: /\bkatten(voer|brok|grit|bakvulling|snoep)|^(?:\d+ )?kat$|\b(?:de|mijn|onze) kat\b|\bkat (?:voeren|eten|voer)\b/,
+			cat: /\bkatten(voer|brok|grit|bakvulling|snoep)|^(?:\d+ )?kat$|\b(?:de|mijn|onze) kat\b|\b(?:kat|poes) (?:voeren|eten|voer|verzorgen)\b/,
 			oatmilk: /(haver|soja|amandel)(melk|drink)/,
 			chocspread: /chocopasta|choco(lade)?pasta|hazelnootpasta|nutella/,
 			chocolate: /(?<!pains? au )(?<!pains? aux )chocola|hagelslag|\bcacao(?:poeder|melk)?\b/,
@@ -314,7 +314,7 @@ export default {
 			plant: /kamerplant|\bplanten\b|^plant$|\b(?:een|nieuwe|de) plant\b|potgrond/,
 			christmastree: /kerstboom/,
 			stethoscope: /dierenarts/,
-			cat: /^(?:kat|poes)$|\b(?:de|mijn|onze) (?:kat|poes)\b|\bkat (?:voeren|eten|voer)\b|\bkatten/,
+			cat: /^(?:kat|poes)$|\b(?:de|mijn|onze) (?:kat|poes)\b|\b(?:kat|poes) (?:voeren|eten|voer|verzorgen)\b|\bkatten/,
 			dog: /\bhond(en\w*|je\w*)?\b/,
 			paint: /\bverf\b|\bverven\b|\bkwast|schilder(en\b|werk|sbedrijf)|\bde schilder\b/,
 			'disco:music': /spotify|muziek/,

@@ -24,6 +24,13 @@ export const OWN_WORDS: Partial<Record<Locale, OwnWords>> = {
 	},
 	en: {
 		groceries: { can: /(?<!\ben )\bcola\b/ },
+		// "bin" alone is German "I am", "plant" German "plans" and "vet" Dutch "fat".
+		chores: {
+			trashbag:
+				/\b(?:kitchen|bathroom|outside|outdoor|indoor|food|new|old|big|small) bin\b|(?<!\bich )\bbin (?:out|is|full|needs|smells)\b/,
+			wateringcan: /\bplant (?:food|care|feed|watering)\b/,
+		},
+		expenses: { plant: /\bplant (?:food|care|feed|watering)\b/, stethoscope: /\bvet\b/ },
 	},
 	es: {
 		groceries: {
@@ -84,7 +91,7 @@ export const OWN_WORDS: Partial<Record<Locale, OwnWords>> = {
 		expenses: {
 			'disco:party': /\bparti\b/,
 			duck: /\bdus\b(?! jeli)/,
-			keys: /^kira$/,
+			keys: /^kira\b/,
 			tote: /^sok$/,
 		},
 	},
