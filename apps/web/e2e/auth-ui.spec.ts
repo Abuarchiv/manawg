@@ -218,16 +218,19 @@ test.describe('auth registration code', () => {
 test.describe('invitation for someone new', () => {
 	skipUnlessDbDown();
 
+	// The flat of the fixture invitation, which the server names before the page mocks can.
+	const WG_NAME = 'Kastanienallee 12';
+
 	test('leads from the link over the join button and a new account into the flat', async ({
 		page,
 	}) => {
 		const token = 'fixture-invite-token01';
 		await page.setViewportSize({ width: 360, height: 640 });
 		await page.route(`**/api/wg/invites/${token}/preview`, (route) =>
-			route.fulfill({ json: { wgName: 'Altbau', inviterName: 'Mika', memberCount: 1 } }),
+			route.fulfill({ json: { wgName: WG_NAME, inviterName: 'Mika', memberCount: 2 } }),
 		);
 		await page.route(`**/api/wg/invites/${token}`, (route) =>
-			route.fulfill({ json: { wg: { name: 'Altbau', shareCode: FIXTURE_WG.shareCode } } }),
+			route.fulfill({ json: { wg: { name: WG_NAME, shareCode: FIXTURE_WG.shareCode } } }),
 		);
 		await page.route('**/api/wg/mine', (route) => route.fulfill({ json: { wgs: [] } }));
 		await page.route('**/api/auth/code-request', (route) => route.fulfill({ json: { ok: true } }));
@@ -253,28 +256,52 @@ test.describe('invitation for someone new', () => {
 		});
 
 		await page.goto(`/invite/${token}`);
-		await expect(
-			page.getByRole('heading', { name: 'Altbau', exact: true, level: 1 }),
-		).toBeVisible();
+		await expect(page.getByRole('heading', { name: WG_NAME, exact: true, level: 1 })).toBeVisible();
 		await expect(page.getByText('Mika lädt dich ein', { exact: true })).toBeVisible();
 		await page.getByRole('link', { name: 'WG beitreten', exact: true }).click();
 
 		await expect(page).toHaveURL(`/signup?next=${encodeURIComponent(`/invite/${token}`)}`);
-		await expect(page.getByText('Mika lädt dich in die WG „Altbau“ ein')).toBeVisible();
+		await expect(page.getByText(`Mika lädt dich in die WG „${WG_NAME}“ ein`)).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Mit Google registrieren' })).toBeVisible();
 		await page.getByLabel('Dein Name').fill('Neu');
 		await page.getByLabel('E-Mail-Adresse').fill('neu@example.invalid');
 		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-		// The last digit submits the form.
-		await page.getByLabel('8-stelliger Code').fill('12345678');
-
-		await expect(page).toHaveURL(`/invite/${token}`);
 		const flat = page.waitForRequest((request) =>
 			new URL(request.url()).pathname.endsWith(`/wg/${FIXTURE_WG.shareCode}`),
 		);
-		await page.getByRole('button', { name: 'Beitreten als Neu', exact: true }).click();
+		// The last digit submits the form; back on the invitation the join follows by itself.
+		await page.getByLabel('8-stelliger Code').fill('12345678');
 		await flat;
 		expect(joinedWith).toEqual({ name: 'Neu', inviteToken: token });
+	});
+
+	// The server renders the page complete for a visitor without a session cookie only.
+	test('without scripts the invitation names the flat and its button leads to the sign-up', async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			javaScriptEnabled: false,
+			...(baseURL ? { baseURL } : {}),
+		});
+		const page = await context.newPage();
+		await page.goto('/invite/fixture-invite-token01');
+		await expect(page.getByRole('heading', { name: WG_NAME, exact: true, level: 1 })).toBeVisible();
+		await expect(page.getByText('Mika lädt dich ein', { exact: true })).toBeVisible();
+		await page.getByRole('link', { name: 'WG beitreten', exact: true }).click();
+		await expect(page).toHaveURL('/signup?next=%2Finvite%2Ffixture-invite-token01');
+		await context.close();
+	});
+
+	test('a session cookie or a dead link leaves the page to the browser', async ({ request }) => {
+		const joinLink = 'href="/signup?next=';
+		const html = async (token: string, headers: Record<string, string> = {}) =>
+			(await request.get(`/invite/${token}`, { headers })).text();
+		expect(await html('fixture-invite-token01')).toContain(joinLink);
+		expect(
+			await html('fixture-invite-token01', { cookie: 'sb-mock-auth-token=mock' }),
+		).not.toContain(joinLink);
+		expect(await html('expired-invite-token-1')).not.toContain(joinLink);
 	});
 });
 

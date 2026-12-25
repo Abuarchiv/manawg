@@ -50,9 +50,11 @@ mock.module('@/shared/lib/analytics', {
 const { useInviteJoin: inviteJoin } = await import('./use-invite-join');
 const TOKEN = 'fixture-invite-token01';
 
+let guest: Parameters<typeof inviteJoin>[1] = null;
+
 function render() {
 	cursor = 0;
-	const result = inviteJoin(TOKEN);
+	const result = inviteJoin(TOKEN, guest);
 	for (const { slot, run } of effects.splice(0)) {
 		cleanups.get(slot)?.();
 		cleanups.delete(slot);
@@ -90,6 +92,7 @@ beforeEach(() => {
 	cleanups = new Map();
 	pushed = [];
 	signedIn = false;
+	guest = null;
 	stored.clear();
 	page.visibilityState = 'visible';
 	browser.userAgent = IPHONE;
@@ -161,6 +164,19 @@ test('nobody joins by opening a link: neither a new visit nor one after the join
 	render().joinOnReturn();
 	await settle();
 	assert.deepEqual(pushed, []);
+});
+
+test('a join tapped more than an hour ago, or stored without a time, is forgotten', async () => {
+	signedIn = true;
+	for (const value of [`${TOKEN} ${Date.now() - 61 * 60 * 1000}`, TOKEN]) {
+		stored.set('manawg:join-intent', value);
+		slots = [];
+		(await settle()).setName('Mira');
+		render().joinOnReturn();
+		await settle();
+		assert.deepEqual(pushed, []);
+		assert.equal(stored.size, 0);
+	}
 });
 
 test('back from the sign-up without a name, the form waits for the button', async () => {
@@ -249,4 +265,19 @@ test('a preview that fails leaves the join button, a link that is gone does not'
 	slots = [];
 	previewAnswer = () => new Response(null, { status: 404 });
 	assert.equal((await settle()).phase.kind, 'dead');
+});
+
+test('a preview from the server is there at the first render, without asking again', async () => {
+	guest = { wgName: 'Altbau', inviterName: 'Mika', memberCount: 1 };
+	previewAnswer = () => assert.fail('the preview was asked for again');
+	const first = render();
+	assert.equal(first.phase.kind, 'signed-out');
+	assert.equal(first.preview, guest);
+	const view = await settle();
+	view.joinAsGuest();
+	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked']);
+	// Back without signing up: the same visit, not a second open.
+	slots = [];
+	await settle();
+	assert.deepEqual(captured, ['invite_opened', 'invite_join_clicked']);
 });

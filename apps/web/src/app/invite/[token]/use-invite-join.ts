@@ -11,7 +11,7 @@ import {
 } from '@/core/http/idempotency-key';
 import { anySignal, REQUEST_TIMEOUT_MS, readApiErrorCode } from '@/core/infra/api-client';
 import { INVITE_EXPIRED_MESSAGE, joinErrorMessage } from '@/core/infra/join-flow';
-import { isInviteToken } from '@/core/utils/invite-token';
+import { type InvitePreview, isInviteToken } from '@/core/utils/invite-token';
 import { useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 
@@ -45,10 +45,12 @@ function reportJoinFailure(code: string): void {
  * tap. It lives in this tab only and never in the URL: a prepared link must not add anyone to a WG.
  */
 const JOIN_INTENT_KEY = 'manawg:join-intent';
+/** As long as the e-mail code works; later, whoever signs in in this tab taps for themselves. */
+const JOIN_INTENT_TTL_MS = 60 * 60 * 1000;
 
 function rememberJoinIntent(token: string): void {
 	try {
-		sessionStorage.setItem(JOIN_INTENT_KEY, token);
+		sessionStorage.setItem(JOIN_INTENT_KEY, `${token} ${Date.now()}`);
 	} catch {
 		// Without storage the invitation simply asks for the tap again.
 	}
@@ -56,7 +58,9 @@ function rememberJoinIntent(token: string): void {
 
 function consumeJoinIntent(token: string): boolean {
 	try {
-		const intended = sessionStorage.getItem(JOIN_INTENT_KEY) === token;
+		const [intent, at] = sessionStorage.getItem(JOIN_INTENT_KEY)?.split(' ') ?? [];
+		// A value without a time gives NaN here and counts as expired.
+		const intended = intent === token && Date.now() - Number(at) < JOIN_INTENT_TTL_MS;
 		sessionStorage.removeItem(JOIN_INTENT_KEY);
 		return intended;
 	} catch {
@@ -77,10 +81,10 @@ function focusNameField(): void {
 }
 
 /** Looks the invitation up for the signed-in account, then joins the WG with the typed name. */
-export function useInviteJoin(token: string) {
+export function useInviteJoin(token: string, guest: InvitePreview | null = null) {
 	const router = useRouter();
 	const render = useMessage();
-	const [phase, setPhase] = useState<InvitePhase>({ kind: 'loading' });
+	const [phase, setPhase] = useState<InvitePhase>({ kind: guest ? 'signed-out' : 'loading' });
 	const [retryNonce, setRetryNonce] = useState(0);
 	const [name, setName] = useState('');
 	const [error, setError] = useState<string | null>(null);
@@ -182,9 +186,13 @@ export function useInviteJoin(token: string) {
 	// A link that cannot be used ends a visit without an account here instead of after the sign-up;
 	// for an account the lookup above decides.
 	const signedOut = phase.kind === 'signed-out';
-	const preview = useInvitePreview(signedOut || phase.kind === 'ready' ? token : null, () => {
-		if (signedOut) setPhase({ kind: 'dead', reason: 'unavailable' });
-	});
+	const preview = useInvitePreview(
+		signedOut || phase.kind === 'ready' ? token : null,
+		() => {
+			if (signedOut) setPhase({ kind: 'dead', reason: 'unavailable' });
+		},
+		guest,
+	);
 
 	async function join(): Promise<void> {
 		if (busyRef.current || phase.kind !== 'ready') return;
