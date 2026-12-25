@@ -365,6 +365,21 @@ const SHOPPING: readonly (readonly [string, Locale, string, string | null])[] = 
 	['2 file soğan', 'tr', 'soğan', '2 file'],
 	['2 bos wortels', 'nl', 'wortels', '2 bos'],
 	['2 sac pommes', 'fr', 'pommes', '2 sac'],
+	['2 chili di patate', 'it', 'patate', '2 chili'],
+	['2 chili di patate', 'de', 'patate', '2 chili'],
+	['2 chili patate', 'it', 'patate', '2 chili'],
+	['Patate 2 chili', 'it', 'Patate', '2 chili'],
+	['1 chili con carne', 'it', 'chili con carne', '1'],
+	['1 chili sin carne', 'it', 'chili sin carne', '1'],
+	['1 chili sin carne', 'de', 'chili sin carne', '1'],
+	['1 brick de leche', 'es', 'leche', '1 brick'],
+	['1 brick de lait', 'fr', 'lait', '1 brick'],
+	['1 brick of cheese', 'en', 'cheese', '1 brick'],
+	['1 net de citrons', 'fr', 'citrons', '1 net'],
+	['1 net of lemons', 'en', 'lemons', '1 net'],
+	['1 net of onions', 'en', 'onions', '1 net'],
+	['1 cassette de fruits', 'fr', 'fruits', '1 cassette'],
+	['1 pond of fish food', 'en', 'fish food', '1 pond'],
 ];
 
 for (const [text, ui, expected, now = 'fri'] of WHEN) {
@@ -483,6 +498,38 @@ for (const [text, uis, cents, shop, count, payer] of RECEIPTS) {
 			if (count) assert.equal(found.lines.length, count);
 			if (payer) assert.equal(found.lines.at(-1)?.paidByName, payer);
 		});
+	}
+}
+
+// Payment, change and tax labels, by interface languages: the line is no purchase.
+const LABELS: Readonly<Record<string, readonly string[]>> = {
+	'nl de': [
+		'PIN transactie',
+		'PIN-transactie',
+		'PINTRANSACTIE',
+		'PIN-betaling',
+		'BEDRAG PIN',
+		'PIN VPAY',
+		'PIN V PAY',
+		'PIN Mastercard',
+		'PIN akkoord',
+		'Pin chip',
+	],
+	de: ['Bar gezahlt', 'BAR Zahlung', 'Bar entrichtet', 'Bar beglichen'],
+	'en de': ['VAT inc', 'VAT Analysis', 'VAT charged', 'V.A.T.'],
+	it: ['Resto in contanti'],
+	es: ['Cambio devuelto', 'Cambio entregado', 'Su cambio'],
+};
+
+for (const [uis, labels] of Object.entries(LABELS)) {
+	for (const ui of uis.split(' ') as Locale[]) {
+		for (const label of labels) {
+			test(`parseReceipt ignores ${label} in ${ui}`, () => {
+				const found = parseReceipt(`Brood 12,00\nMelk 2,00\n${label} 20,00`, NOW.fri, ui);
+				assert.equal(found.amountCents, 1200);
+				assert.equal(found.lines.length, 2);
+			});
+		}
 	}
 }
 

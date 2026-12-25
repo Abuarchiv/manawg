@@ -47,8 +47,14 @@ function hasNoContents(rest: string, container: string, locale: Locale): boolean
 	return first === first.toLowerCase() && isWord(first, 'noContents', locale, container);
 }
 
+function isWeak(word: string, locale: Locale): boolean {
+	const folded = foldText(word, locale);
+	return lexiconOrder(locale).some((lexicon) => lexicon.shopping.weakUnits?.includes(folded));
+}
+
 // "2 packs of oat milk", "2 kg de arroz". Lowercase only, so a brand ("De Cecco") keeps its name.
-// Without a `container` the name follows a bare amount.
+// Without a `container` the name follows a bare amount. A weak word is borrowed from another
+// language, so the connector of any language may follow it: "1 brick de lait".
 function withoutConnector(name: string, locale: Locale, container?: string): string {
 	const kind = container ? 'connectors' : 'bareConnectors';
 	// "d'eau": an elided connector is written onto the name.
@@ -58,7 +64,8 @@ function withoutConnector(name: string, locale: Locale, container?: string): str
 	if (elided) return name.slice(elided.length);
 	const [, first, rest] = TWO_PARTS.exec(name) ?? [];
 	if (!first || !rest || first !== first.toLowerCase()) return name;
-	return isWord(first, kind, locale, container) ? rest : name;
+	const narrowed = container && !isWeak(container, locale) ? container : undefined;
+	return isWord(first, kind, locale, narrowed) ? rest : name;
 }
 
 function startsWith(rest: string, key: 'halves' | 'compounds', locale: Locale): boolean {

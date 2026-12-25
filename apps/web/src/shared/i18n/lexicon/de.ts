@@ -122,6 +122,7 @@ export default {
 			// "bar" alone counts only at home, these labels in every language.
 			...['bar bezahlt', 'bar erhalten', 'bar zurück', 'bar-zahlung'],
 			...['bar euro', 'bar kasse', 'bar/ec'],
+			...['bar gezahlt', 'bar zahlung', 'bar entrichtet', 'bar beglichen'],
 			...['mwst', 'mehrwertsteuer', 'steuer', 'ust-id', 'ust-idnr', 'ust.-id', 'ust-betrag'],
 		],
 		ignoreAtHome: ['bar'],

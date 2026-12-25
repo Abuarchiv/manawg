@@ -25,14 +25,16 @@ export default {
 			...['panetto', 'panetti', 'cassetta', 'cassette'],
 			...['tanica', 'taniche'],
 			...['rete', 'reti', 'cassa', 'casse', 'fetta', 'fette'],
+			// Plural of "chilo"; elsewhere the pepper.
+			'chili',
 		],
 		connectors: ['di', "d'", 'd’'],
 		bareConnectors: [],
-		weakUnits: ['fette', 'brick', 'cassette'],
+		weakUnits: ['fette', 'brick', 'cassette', 'chili'],
 		compounds: ['box doccia', 'box auto', 'pc portatile', 'barra led', 'tubo flessibile'],
 		// The later words make "fette biscottate" or "sacchi spazzatura" one item.
 		noContents: [
-			...['con', 'senza', 'per', 'da', 'e', 'o'],
+			...['con', 'senza', 'sin', 'per', 'da', 'e', 'o'],
 			...['biscottate', 'spazzatura', 'immondizia', 'gelo', 'freezer'],
 		],
 		preserved: /passata|pelati|polpa di pomodoro|concentrato di pomodoro|pomodori in scatola/,
@@ -71,7 +73,7 @@ export default {
 			...['per cento', 'secondi', 'minuto', 'minuti', 'min'],
 			...['giorno', 'giorni', 'settimana', 'settimane', 'mese', 'mesi', 'anno', 'anni'],
 			...['persona', 'persone', 'gradi', 'volte'],
-			// Plural of "chilo"; elsewhere the pepper, so no shopping unit.
+			// Plural of "chilo"; elsewhere the pepper.
 			'chili',
 		],
 		ownCountedNouns: ['chili'],
@@ -123,6 +125,7 @@ export default {
 		subtotal: ['subtotale'],
 		ignore: [
 			...['contanti', 'contante', 'iva', 'di cui iva', 'resto contanti', 'resto contante'],
+			'resto in contanti',
 			...['bancomat', 'pagamento contante', 'pagamento elettronico', 'non riscosso'],
 			...['carta di credito', 'carta di debito'],
 		],

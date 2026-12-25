@@ -75,6 +75,7 @@ export default {
 		ignore: [
 			...['cash', 'change', 'tax', 'vat amount', 'vat total', 'vat incl'],
 			...['vat included', 'vat summary', 'vat rate', 'vat standard', 'vat @'],
+			...['vat inc', 'vat analysis', 'vat charged', 'v.a.t'],
 		],
 		taxLabels: ['vat'],
 		paidBy: ['paid by'],

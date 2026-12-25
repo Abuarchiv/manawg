@@ -74,7 +74,10 @@ export default {
 	receipts: {
 		total: ['total', 'importe total', 'total a pagar'],
 		subtotal: ['subtotal'],
-		ignore: ['efectivo', 'entregado', 'iva', 'nif'],
+		ignore: [
+			...['efectivo', 'entregado', 'iva', 'nif'],
+			...['cambio devuelto', 'cambio entregado', 'su cambio'],
+		],
 		// "Cambio olio" is an oil change.
 		ignoreAlone: ['cambio'],
 		paidBy: ['pagado por'],
