@@ -1,5 +1,6 @@
 import { readDraft, writeDraft } from '@/core/offline/drafts';
 import { isRecord } from '@/core/utils/is-record';
+import { CHAT_BODY_MAX } from './chat-pure';
 import type { PendingChatSendRequest } from './chat-send';
 
 /** Storage key of the composer draft; `buildDraftKey` only covers the modules with a queue-edit route. */
@@ -54,4 +55,12 @@ export function writeChatDraft(draftKey: string, draft: ChatDraft): boolean {
 		replyToMessageId: draft.replyToMessageId,
 		...(pendingSend ? { pendingSend } : {}),
 	});
+}
+
+/** Puts a line into the composer draft without losing what is already there; nothing is sent. */
+export function appendToChatDraft(draftKey: string, line: string): void {
+	const draft = readChatDraft(draftKey, CHAT_BODY_MAX);
+	const body = draft.body ? `${draft.body}\n${line}` : line;
+	if (body.length > CHAT_BODY_MAX) return;
+	writeChatDraft(draftKey, { body, replyToMessageId: draft.replyToMessageId });
 }

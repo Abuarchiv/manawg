@@ -10,6 +10,9 @@ settled.
 
 ### Added
 
+- An expense has an "Ask about it" button. It opens the flat chat with a line naming the expense
+  already in the input, below anything typed before; nothing is sent by itself. Nothing to do on a
+  self-hosted instance.
 - When one person in the flat is clearly furthest behind on money (10 € or more, from three
   expenses on), the shopping list says so in one line. No notification. Nothing to do on a
   self-hosted instance.

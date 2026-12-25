@@ -82,6 +82,8 @@ export default {
 		statusOpenToYou: 'Still owes you this',
 		statusOpen: 'Still open',
 		edit: 'Edit',
+		ask: 'Ask about it',
+		askDraft: 'About “{description}” from {date} ({amount}): ',
 		menuAria: 'More actions: {description}',
 		delete: 'Delete',
 		cancel: 'Cancel',

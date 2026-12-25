@@ -26,7 +26,7 @@ const storage: Storage = {
 mock.module('@/core/utils/browser', {
 	namedExports: { safeLocalStorage: () => storage },
 });
-const { readChatDraft, writeChatDraft } = await import('./chat-draft');
+const { appendToChatDraft, readChatDraft, writeChatDraft } = await import('./chat-draft');
 
 test('composer draft writes keep a pending send key', () => {
 	const key = 'manawg:draft:MTE8PZAT:member-a:chat';
@@ -69,4 +69,14 @@ test('an invalid stored key never counts as a safe retry', () => {
 	);
 	const draft = readChatDraft(key, 4000);
 	assert.equal(draft.pendingSend?.key, 'not-a-uuid');
+});
+
+test('a reference goes below an existing draft and keeps its reply target', () => {
+	const key = 'manawg:draft:MTE8PZAT:member-b:chat';
+	appendToChatDraft(key, 'Zu „Rewe“: ');
+	assert.equal(readChatDraft(key, 4000).body, 'Zu „Rewe“: ');
+	writeChatDraft(key, { body: 'Hallo', replyToMessageId: 'reply-1' });
+	appendToChatDraft(key, 'Zu „Rewe“: ');
+	assert.equal(readChatDraft(key, 4000).body, 'Hallo\nZu „Rewe“: ');
+	assert.equal(readChatDraft(key, 4000).replyToMessageId, 'reply-1');
 });

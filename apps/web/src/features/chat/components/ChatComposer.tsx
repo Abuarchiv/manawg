@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
 	type ChangeEvent,
@@ -72,6 +73,8 @@ export function ChatComposer({
 	const t = useTranslations('chat.composer');
 	const tCommon = useTranslations('common');
 	const keyboardOpen = useKeyboardOpen();
+	/** Another page put something into the draft for the member to finish. */
+	const comingToWrite = useSearchParams().has('write');
 	const rootRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const draftRef = useRef('');
@@ -130,6 +133,13 @@ export function ChatComposer({
 		const cursor = textarea.value.length;
 		textarea.setSelectionRange(cursor, cursor);
 	}, [draftHydrated, replyFocusRequest]);
+
+	useEffect(() => {
+		const textarea = textareaRef.current;
+		if (!comingToWrite || !draftHydrated || !textarea) return;
+		textarea.focus({ preventScroll: true });
+		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+	}, [comingToWrite, draftHydrated]);
 
 	useEffect(() => {
 		if (!draftHydrated) return;
