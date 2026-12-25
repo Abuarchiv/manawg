@@ -87,7 +87,8 @@ function readPayer(line: string, patterns: ReceiptPatterns): string | null {
 
 /** Nothing but payment words and a masked card number: "Paid by Visa *1234". */
 function isPaymentLine(folded: string, patterns: ReceiptPatterns): boolean {
-	const unmasked = folded.replace(/(?:[*x•#]+[\s-]*)+\d{4}/g, ' ');
+	// One mask character per round: a nested "+" backtracks exponentially on a "*****" separator.
+	const unmasked = folded.replace(/(?:[*x•#][\s-]*)+\d{4}/g, ' ');
 	const rest = unmasked.replace(patterns.paymentWords, ' ');
 	return rest !== unmasked && !/\p{L}/u.test(rest);
 }

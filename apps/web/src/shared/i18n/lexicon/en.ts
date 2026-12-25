@@ -70,7 +70,15 @@ export default {
 		ignore: ['cash', 'change', 'vat', 'tax'],
 		paidBy: ['paid by'],
 		paymentMeans: [
-			...['paid with', 'card', 'credit card', 'debit card', 'contactless'],
+			...[
+				'paid with',
+				'card',
+				'credit card',
+				'debit card',
+				'visa debit',
+				'visa credit',
+				'contactless',
+			],
 			...['visa', 'mastercard', 'maestro', 'paypal', 'apple pay', 'google pay'],
 		],
 	},

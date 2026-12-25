@@ -412,8 +412,19 @@ test('a payment line never becomes the shop', () => {
 		'Visa **** **** **** 1234',
 		'EC-Karte XXXX1234',
 		'Kredi kartı ile ödendi',
+		'VISA DEBIT XXXX1234',
+		'VISA CREDIT ****1234',
 	]) {
 		assert.equal(receipt(`${line}\nPizza 12,00\nTotal 12,00`).merchant, null, line);
 	}
 	assert.equal(receipt('Visa Center\nTotal 12,00').merchant, 'Visa Center');
+});
+
+test('a separator line of mask characters does not stall the parser', () => {
+	for (const mask of ['*', 'x', '#']) {
+		const started = performance.now();
+		const read = receipt(`REWE\n${mask.repeat(48)}\nPizza 12,00\nTotal 12,00`);
+		assert.equal(read.amountCents, 1200, mask);
+		assert.ok(performance.now() - started < 1000, mask);
+	}
 });
