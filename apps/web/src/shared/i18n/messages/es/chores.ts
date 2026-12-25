@@ -66,6 +66,7 @@ export default {
 		notOwner: 'Solo la propia persona o un admin del piso puede añadir esto.',
 		reasonInvalid: 'El motivo puede tener como máximo {max} caracteres.',
 		handoverSubject: 'No se pudieron pasar las tareas',
+		restartSubject: 'No se pudo replanificar',
 		createSubject: 'No se ha podido guardar la tarea de limpieza',
 		createFallback: 'No se ha podido añadir la tarea. Inténtalo de nuevo en un momento.',
 		editSubject: 'No se ha podido editar la tarea',
@@ -255,6 +256,16 @@ export default {
 		confirm: 'Pasar',
 		keep: 'Me las quedo',
 		done: '{count, plural, one {# tarea pasada.} other {# tareas pasadas.}}',
+		skipped:
+			'{count, plural, one {Una tarea cambió mientras tanto y se queda como está.} other {# tareas cambiaron mientras tanto y se quedan como están.}}',
+	},
+	restart: {
+		lying: '{count, plural, one {# tarea está atrasada} other {# tareas están atrasadas}}',
+		action: 'Replanificar',
+		explain: 'Las fechas vuelven a empezar desde hoy. Cada tarea sigue con la misma persona y nada cuenta como hecho.',
+		row: '{day}, {name}',
+		confirm: 'Mover las fechas',
+		done: '{count, plural, one {# fecha movida.} other {# fechas movidas.}}',
 		skipped:
 			'{count, plural, one {Una tarea cambió mientras tanto y se queda como está.} other {# tareas cambiaron mientras tanto y se quedan como están.}}',
 	},

@@ -40,6 +40,9 @@ settled.
 - After saving your own absence, the plan asks whether your chores due in that time should go to
   flatmates, and shows who would take each. Nothing changes without that tap, and nothing is handed
   back afterwards. Nothing to do on a self-hosted instance.
+- Once three chores have been overdue for a week or longer, the plan offers to start again: it
+  shows new dates from today for everything overdue, the most frequent chores first, and moves them
+  after a tap. Assignees stay and nothing counts as done. Nothing to do on a self-hosted instance.
 
 ### Changed
 

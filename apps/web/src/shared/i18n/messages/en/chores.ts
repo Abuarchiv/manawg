@@ -66,6 +66,7 @@ export default {
 		notOwner: 'Only the person themselves or a flat admin can add this.',
 		reasonInvalid: 'The reason can be at most {max} characters long.',
 		handoverSubject: 'The chores could not be handed over',
+		restartSubject: 'The plan could not be started again',
 		createSubject: 'The cleaning task could not be saved',
 		createFallback: 'The task could not be added. Try again in a moment.',
 		editSubject: 'The task could not be edited',
@@ -250,6 +251,16 @@ export default {
 		confirm: 'Hand over',
 		keep: 'Keep them',
 		done: '{count, plural, one {# chore handed over.} other {# chores handed over.}}',
+		skipped:
+			'{count, plural, one {One chore changed in the meantime and stays as it is.} other {# chores changed in the meantime and stay as they are.}}',
+	},
+	restart: {
+		lying: '{count, plural, one {# chore is overdue} other {# chores are overdue}}',
+		action: 'Plan again',
+		explain: 'The dates start over from today. Assignees stay, and nothing counts as done.',
+		row: '{day}, {name}',
+		confirm: 'Move the dates',
+		done: '{count, plural, one {# date moved.} other {# dates moved.}}',
 		skipped:
 			'{count, plural, one {One chore changed in the meantime and stays as it is.} other {# chores changed in the meantime and stay as they are.}}',
 	},

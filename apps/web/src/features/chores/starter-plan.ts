@@ -5,8 +5,15 @@ import { dueAtForDay } from '@/features/chores/chore-due-date';
 
 type Absences = Array<Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate'>>;
 
-/** Chores created together start today and are spread over this many days. */
-const SPREAD_DAYS = 7;
+/** Chores created or planned together start today and are spread over this many days. */
+export const SPREAD_DAYS = 7;
+
+/** The Berlin day `offset` days from today. */
+export function dayFromToday(offset: number, now: Date): string {
+	// Noon UTC of the Berlin day: whole days can be added without hitting a clock change.
+	const today = Date.parse(`${berlinDayKey(now)}T12:00:00Z`);
+	return new Date(today + offset * MS_PER_DAY).toISOString().slice(0, 10);
+}
 
 /**
  * Whose turn the chore is that stands at `turn` of the ring: the next member from there who is
@@ -39,12 +46,10 @@ export function planStarterChores({
 	absences: Absences;
 	now?: Date;
 }): { nextDueAt: string; assignedMemberId: string | null }[] {
-	// Noon UTC of the Berlin day: whole days can be added without hitting a clock change.
-	const today = Date.parse(`${berlinDayKey(now)}T12:00:00Z`);
 	let turn = created;
 	return Array.from({ length: count }, (_, index) => {
-		const day = new Date(today + ((created + index) % SPREAD_DAYS) * MS_PER_DAY);
-		const nextDueAt = dueAtForDay(day.toISOString().slice(0, 10)) ?? now.toISOString();
+		const day = dayFromToday((created + index) % SPREAD_DAYS, now);
+		const nextDueAt = dueAtForDay(day) ?? now.toISOString();
 		const picked = memberAtTurn(memberIds, turn, absences, Date.parse(nextDueAt));
 		turn = picked?.next ?? turn + 1;
 		return { nextDueAt, assignedMemberId: picked?.id ?? null };

@@ -27,6 +27,7 @@ import { useAbsenceFormState, useAbsences } from './use-absences';
 import { useChoreActions } from './use-chore-actions';
 import { useChoreCreate } from './use-chore-create';
 import { useChoreDivide } from './use-chore-divide';
+import { useChoreRestart } from './use-chore-restart';
 import { useChoreStarter } from './use-chore-starter';
 import { useChoresData } from './use-chores-data';
 import { useHandover } from './use-handover';
@@ -110,6 +111,7 @@ export function useChoresPage() {
 	const create = useChoreCreate(ctx, absenceForm, prefillTitle, neverDone);
 	const starter = useChoreStarter(ctx);
 	const divide = useChoreDivide(ctx);
+	const restart = useChoreRestart(ctx);
 	const handover = useHandover(ctx);
 	const absenceActions = useAbsences(ctx, absenceForm, create.queueEdit, handover.ask);
 	const choreActions = useChoreActions(ctx);
@@ -250,6 +252,7 @@ export function useChoresPage() {
 		nextAssigneeByChoreId,
 		overdueFilter,
 		refreshing: data.refreshing,
+		restart,
 		showSkeleton,
 		starter,
 		weeks: planWeeks(chores),
