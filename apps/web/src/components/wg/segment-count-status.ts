@@ -3,7 +3,7 @@ import type { CountHint, SegmentCountState } from './use-wg-counts';
 
 interface SegmentCountStatusInput {
 	count: number | undefined;
-	hint?: CountHint | undefined;
+	hint: CountHint;
 	state: SegmentCountState | undefined;
 	overflow?: boolean | undefined;
 	exactCount?: number | undefined;
@@ -20,7 +20,7 @@ export function segmentCountStatus(input: SegmentCountStatusInput): Message | nu
 			state: shown ?? 'ready',
 			overflow: exactCount === undefined && overflow ? 'yes' : 'no',
 			count: exactCount ?? count ?? 0,
-			hint: input.hint ?? 'open',
+			hint: input.hint,
 			stale: shown === 'stale' ? 'yes' : 'no',
 		},
 	};

@@ -5,46 +5,44 @@ import { buttonVariants } from '@/components/ui/button';
 import { invitePath } from '@/core/utils/invite-token';
 import { cn } from '@/shared/lib/cn';
 
-type WgWelcomeProps = (
-	| { variant: 'create'; outline?: boolean }
-	| { variant: 'invitation'; token: string }
-) & {
-	/** Signed-out visitors also get a way to register instead of only signing in. */
-	guest?: boolean;
-};
-
-/** Tells the visitor an invitation is waiting; the WG name is only shown once signed in. */
-export function InvitationNotice() {
+/**
+ * The one main action of the public pages. Account first: a signed-out visitor registers, then
+ * creates or joins a WG from /login. Only an invitation keeps its intent through sign-in, so the
+ * link is not lost; the WG name is only shown once signed in.
+ */
+export function WgWelcome({
+	inviteToken,
+	guest,
+	again = false,
+}: {
+	inviteToken: string;
+	guest: boolean;
+	/** Below what the app can do only the button is repeated. */
+	again?: boolean;
+}) {
 	const t = useTranslations('entry.welcome');
-	return <p className="text-sm">{t('invited')}</p>;
-}
-
-export function WgWelcome(props: WgWelcomeProps) {
-	const t = useTranslations('entry.welcome');
-	const invitation = props.variant === 'invitation';
-	// Account first: a signed-out visitor registers, then creates or joins a WG from /login.
-	// Only an invitation keeps its intent through sign-in, so the link is not lost.
-	const guestCreate = !invitation && props.guest === true;
-	const actionHref = invitation
-		? invitePath(props.token)
-		: guestCreate
-			? '/signup'
-			: '/login?action=create';
-
+	const action = inviteToken
+		? { href: invitePath(inviteToken), label: t('acceptInvite') }
+		: guest
+			? { href: '/signup', label: t('createAccount') }
+			: { href: '/login?action=create', label: t('createFlat') };
+	const button = (
+		<Link href={action.href} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+			{action.label}
+		</Link>
+	);
+	if (again) return button;
 	return (
-		<div className="flex flex-col gap-2">
-			<Link
-				href={actionHref}
-				className={cn(
-					buttonVariants({ variant: !invitation && props.outline ? 'outline' : 'default' }),
-					'w-full',
-				)}
-			>
-				{invitation ? t('acceptInvite') : guestCreate ? t('createAccount') : t('createFlat')}
-			</Link>
-			{guestCreate && <p className="text-sm text-muted-foreground">{t('afterAccount')}</p>}
-			{props.guest && invitation && (
-				<SignUpPrompt intentQuery={`next=${encodeURIComponent(invitePath(props.token))}`} />
+		<div className="flex flex-col gap-3">
+			{inviteToken && <p className="text-body">{t('invited')}</p>}
+			{button}
+			{guest && !inviteToken && (
+				<p className="px-4 text-center text-meta text-balance text-muted-foreground">
+					{t('afterAccount')}
+				</p>
+			)}
+			{guest && inviteToken && (
+				<SignUpPrompt intentQuery={`next=${encodeURIComponent(invitePath(inviteToken))}`} />
 			)}
 		</div>
 	);

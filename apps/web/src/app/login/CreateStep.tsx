@@ -1,13 +1,13 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { BackButton } from '@/components/app/BackButton';
 import { ErrorBox } from '@/components/app/ErrorBox';
-import { TextField } from '@/components/app/TextField';
+import { EntryField } from '@/components/entry/EntryField';
+import { KnownName } from '@/components/entry/KnownName';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { NAME_MAX, type StartField, WG_NAME_MAX } from './start-flow';
 
@@ -23,7 +23,6 @@ interface CreateStepProps {
 	clearError: () => void;
 	busy: boolean;
 	onSubmit: () => void;
-	onBack: () => void;
 }
 
 export function CreateStep({
@@ -37,7 +36,6 @@ export function CreateStep({
 	clearError,
 	busy,
 	onSubmit,
-	onBack,
 }: CreateStepProps) {
 	const t = useTranslations('entry.start');
 	// A known name needs no field: only the flat name is asked, the name opens on request or on an error.
@@ -51,73 +49,58 @@ export function CreateStep({
 				event.preventDefault();
 				onSubmit();
 			}}
-			className="flex flex-col gap-5"
+			className="flex flex-col gap-6"
 		>
 			<FieldGroup>
-				<TextField
+				<EntryField
 					id="wg-name"
 					label={t('flatName')}
 					placeholder={t('flatNamePlaceholder')}
 					value={wgName}
-					onChange={(value) => {
+					onChange={(event) => {
 						if (error) clearError();
-						onWgNameChange(value);
+						onWgNameChange(event.target.value);
 					}}
 					maxLength={WG_NAME_MAX}
 					autoComplete="organization"
 					autoFocus
 					required
-					invalid={invalidField === 'wgName'}
-					describedBy={invalidField === 'wgName' ? 'create-wg-error' : undefined}
+					error={invalidField === 'wgName' ? error : null}
 					enterKeyHint="next"
 				/>
-				{error && invalidField === 'wgName' && <ErrorBox id="create-wg-error">{error}</ErrorBox>}
 				{showNameField ? (
-					<TextField
+					<EntryField
 						id="creator-name"
 						label={t('displayName')}
 						placeholder={t('displayNamePlaceholder')}
 						value={creatorName}
-						onChange={(value) => {
+						onChange={(event) => {
 							setEditingName(true);
 							if (error) clearError();
-							onCreatorNameChange(value);
+							onCreatorNameChange(event.target.value);
 						}}
 						maxLength={NAME_MAX}
 						autoComplete="given-name"
 						autoFocus={editingName}
 						required
-						invalid={invalidField === 'creatorName'}
-						describedBy={invalidField === 'creatorName' ? 'create-wg-error' : undefined}
+						error={invalidField === 'creatorName' ? error : null}
 						enterKeyHint="done"
 					/>
 				) : hasName ? (
-					<button
-						type="button"
-						onClick={() => setEditingName(true)}
-						className="relative min-h-8 self-start text-left text-sm text-muted-foreground underline underline-offset-4 after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']"
-					>
-						{t('displayNameKnown', { name: creatorName.trim() })}
-					</button>
-				) : null}
-				{error && invalidField === 'creatorName' && (
-					<ErrorBox id="create-wg-error">{error}</ErrorBox>
+					<KnownName
+						name={creatorName.trim()}
+						onEdit={() => setEditingName(true)}
+						disabled={busy}
+					/>
+				) : (
+					<Skeleton className="h-12 w-full rounded-full" />
 				)}
 			</FieldGroup>
-			{error && invalidField !== 'wgName' && invalidField !== 'creatorName' && (
-				<ErrorBox id="create-wg-form-error">{error}</ErrorBox>
-			)}
-			<div className="flex flex-wrap items-center gap-2">
-				<BackButton onClick={onBack} disabled={busy} />
-				<Button type="submit" disabled={busy} className="flex-1">
-					{busy ? (
-						<Spinner data-icon="inline-start" aria-hidden />
-					) : (
-						<ArrowRight data-icon="inline-start" aria-hidden />
-					)}
-					{busy ? t('creating') : t('create')}
-				</Button>
-			</div>
+			{error && !invalidField && <ErrorBox id="create-wg-form-error">{error}</ErrorBox>}
+			<Button type="submit" size="lg" disabled={busy}>
+				{busy && <Spinner data-icon="inline-start" aria-hidden />}
+				{busy ? t('creating') : t('create')}
+			</Button>
 		</form>
 	);
 }

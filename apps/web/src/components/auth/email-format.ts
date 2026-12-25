@@ -2,6 +2,7 @@
 // import zod. email-format.test.ts runs the same addresses through `emailField`, so a zod update
 // that changes the rule fails that test.
 export const EMAIL_PATTERN =
+	// biome-ignore lint/complexity/noUselessEscapeInRegex: kept as zod writes it; a test compares the two sources.
 	/^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
 
 /**

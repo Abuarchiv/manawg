@@ -44,7 +44,7 @@ export default {
 		title: 'Erinnerung',
 		body: 'Noch offen bei {creditor}: {amount}.',
 		bodyAged:
-			'Noch offen bei {creditor}: {amount} (ältester Posten {days, plural, one {{days, number, ::group-off} Tag} other {{days, number, ::group-off} Tage}} alt).',
+			'Noch offen bei {creditor}: {amount}, seit {days, plural, one {einem Tag} other {{days, number, ::group-off} Tagen}}.',
 	},
 	debtSettled: {
 		title: 'Ausgleich eingetragen',
@@ -123,7 +123,7 @@ export default {
 		bodyDetail: 'Bald leer: {itemName} ({quantity} von {threshold}) in {wgName}.',
 	},
 	chatMessage: {
-		title: 'Chat – {wgName}',
+		title: 'Chat in {wgName}',
 		body: '{sender}: {preview}',
 	},
 	chatMention: {

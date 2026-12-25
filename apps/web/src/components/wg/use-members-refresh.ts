@@ -74,7 +74,7 @@ export function useMembersRefresh({
 			}
 		} catch (err) {
 			setMembersRefreshFailures((failures) => failures + 1);
-			// Network blip — the paused interval/focus listener retries. Log it
+			// Network blip; the paused interval/focus listener retries. Log it
 			// so silently stale member lists stay diagnosable instead of
 			// vanishing into an empty catch block.
 			captureException(err, { action: 'refreshMembers', shareCode: encodedShareCode });

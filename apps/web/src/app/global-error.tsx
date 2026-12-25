@@ -1,22 +1,17 @@
 'use client';
 
 import { COPY } from '@/app/global-error-copy';
+import { EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
 import { Button, buttonVariants } from '@/components/ui/button';
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-} from '@/components/ui/empty';
+import { StageSheet } from '@/components/wg/Stage';
 import { captureException } from '@/core/infra/capture-client';
 import { isChunkLoadError, reloadOnStaleChunk } from '@/core/infra/stale-chunk';
 import { htmlLang, isLocale, LOCALE_COOKIE, type Locale } from '@/shared/i18n/locale';
+import { cn } from '@/shared/lib/cn';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 import { applyStoredTheme, THEME_BOOTSTRAP_SCRIPT } from '@/shared/lib/theme';
 import '@/shared/globals.css';
-import { TriangleAlert } from 'lucide-react';
-import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 
 function readLocale(): Locale {
 	const lang = document.documentElement.lang.toLowerCase().split('-')[0];
@@ -27,6 +22,12 @@ function readLocale(): Locale {
 		?.slice(LOCALE_COOKIE.length + 1);
 	return isLocale(stored) ? stored : 'de';
 }
+
+/** The root layout loads the app font; without it the font stack starts at the system font. */
+const SYSTEM_FONT = {
+	'--font-mona': 'ui-sans-serif',
+	'--font-mona-ext': 'system-ui',
+} as CSSProperties;
 
 const subscribeNever = () => () => {};
 
@@ -49,27 +50,26 @@ export default function GlobalError({
 	}, [error]);
 
 	return (
-		<html lang={htmlLang(locale)} suppressHydrationWarning>
+		<html lang={htmlLang(locale)} style={SYSTEM_FONT} suppressHydrationWarning>
 			<head>
 				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: static constant, no dynamic data */}
 				<script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
 			</head>
 			<body className="min-h-[100dvh] bg-background text-foreground antialiased">
-				<main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center justify-center px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-					<Empty>
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<TriangleAlert aria-hidden />
-							</EmptyMedia>
-							<h1
-								data-slot="empty-title"
-								className="min-w-0 max-w-full text-base font-semibold [overflow-wrap:anywhere]"
-							>
-								{copy.wrong}
-							</h1>
-							<EmptyDescription>{copy.reload}</EmptyDescription>
-						</EmptyHeader>
-						<EmptyContent>
+				<main
+					data-app-frame
+					className={cn(
+						'relative mx-auto min-h-svh w-full max-w-(--app-frame-width) overflow-x-clip',
+						STAGE_COLUMN,
+					)}
+				>
+					<EntryStage photo="lyre" tall>
+						<Headline wide size={copy.wrong}>
+							{copy.wrong}
+						</Headline>
+					</EntryStage>
+					<StageSheet className="gap-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+						<div className="flex flex-col gap-2.5">
 							<Button
 								type="button"
 								size="lg"
@@ -78,19 +78,16 @@ export default function GlobalError({
 								{copy.retry}
 							</Button>
 							{/* No next/link: this error sits above the root layout, so only a hard page load helps. */}
-							<a href="/" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+							<a href="/" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
 								{copy.home}
 							</a>
 							{SUPPORT_MAILTO && (
-								<a
-									href={SUPPORT_MAILTO}
-									className={buttonVariants({ variant: 'outline', size: 'lg' })}
-								>
+								<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'ghost' })}>
 									{copy.report}
 								</a>
 							)}
-						</EmptyContent>
-					</Empty>
+						</div>
+					</StageSheet>
 				</main>
 			</body>
 		</html>

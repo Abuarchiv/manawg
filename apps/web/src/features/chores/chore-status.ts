@@ -19,13 +19,6 @@ interface ChoreHealthInput {
 	nextDueAt: string;
 }
 
-interface ChoreRepairInput {
-	assignedMemberId: string | null;
-	nextDueAt: string;
-	/** The assignee is away on the due day (or today if overdue); the rotation only moves the chore on completion. */
-	assigneeAbsent?: boolean;
-}
-
 interface ChorePlanHealth {
 	gaps: number;
 	dueToday: number;
@@ -90,59 +83,43 @@ export function getChorePlanHealth(items: ChoreHealthInput[], now = Date.now()):
 	};
 }
 
-/** True when the chore needs someone to step in: no assignee, an absent assignee, or escalated overdue. */
-export function choreNeedsRepair(item: ChoreRepairInput, now = Date.now()): boolean {
-	if (!item.assignedMemberId || item.assigneeAbsent) return true;
-	return getChoreStatus(item.nextDueAt, now).escalated;
-}
-
-export type ChoreGroupKey = 'mine' | 'overdue' | 'week' | 'later';
-
-const CHORE_GROUPS: { key: ChoreGroupKey; label: Message }[] = [
-	{ key: 'mine', label: { key: 'chores.groups.mine' } },
-	{ key: 'overdue', label: { key: 'chores.groups.overdue' } },
-	{ key: 'week', label: { key: 'chores.groups.week' } },
-	{ key: 'later', label: { key: 'chores.groups.later' } },
-];
-
-/** Own chores due by tomorrow come first, others follow by urgency. */
-function getChoreGroup(
-	chore: ChoreRepairInput,
+/** Nobody is on it: no assignee, one who is away, or a flatmate's day that already passed. */
+export function needsSomeone(
+	chore: { assignedMemberId: string | null; nextDueAt: string; assigneeAbsent?: boolean },
 	currentMemberId: string,
 	now = Date.now(),
-): ChoreGroupKey {
-	const days = calendarDayDistance(chore.nextDueAt, now);
-	if (days === null) return 'later';
-	if (chore.assignedMemberId === currentMemberId && days <= 1) return 'mine';
-	if (days < 0) return 'overdue';
-	return days <= 7 ? 'week' : 'later';
+): boolean {
+	return (
+		chore.assignedMemberId !== currentMemberId &&
+		(!chore.assignedMemberId ||
+			Boolean(chore.assigneeAbsent) ||
+			getChoreStatus(chore.nextDueAt, now).state === 'overdue')
+	);
 }
 
-/** Chores in need of repair come first within each group; empty groups are dropped. */
-export function groupChoresForPlan<T extends ChoreRepairInput>(
-	chores: T[],
-	currentMemberId: string,
-	now = Date.now(),
-): { key: ChoreGroupKey; label: Message; chores: T[] }[] {
-	const needsRepair = (chore: T) => (choreNeedsRepair(chore, now) ? 0 : 1);
-	const sorted = [...chores].sort((a, b) => needsRepair(a) - needsRepair(b));
-	return CHORE_GROUPS.map((group) => ({
-		...group,
-		chores: sorted.filter((chore) => getChoreGroup(chore, currentMemberId, now) === group.key),
-	})).filter((group) => group.chores.length > 0);
+export type ChoreGroupKey = 'today' | 'overdue' | 'next';
+
+const GROUP_KEYS: ChoreGroupKey[] = ['today', 'overdue', 'next'];
+
+function getChoreGroup(nextDueAt: string, now: number): ChoreGroupKey {
+	const days = calendarDayDistance(nextDueAt, now);
+	if (days === 0) return 'today';
+	return days !== null && days < 0 ? 'overdue' : 'next';
 }
 
-/** Keeps only overdue chores (for `?filter=overdue`); groups left empty are dropped. */
-export function filterOverdueGroups<T extends { nextDueAt: string }>(
-	groups: { key: ChoreGroupKey; label: Message; chores: T[] }[],
-	now = Date.now(),
-): { key: ChoreGroupKey; label: Message; chores: T[] }[] {
-	return groups
-		.map((group) => ({
-			...group,
-			chores: group.chores.filter(
-				(chore) => getChoreStatus(chore.nextDueAt, now).state === 'overdue',
-			),
-		}))
-		.filter((group) => group.chores.length > 0);
+/** Sorted by due date, what is due now with the own chores first; empty groups are dropped. */
+export function groupChoresForPlan<
+	T extends { assignedMemberId: string | null; nextDueAt: string },
+>(chores: T[], currentMemberId: string, now = Date.now()): { key: ChoreGroupKey; chores: T[] }[] {
+	const dueAt = (chore: T) => parseTimestamp(chore.nextDueAt) ?? Number.POSITIVE_INFINITY;
+	const others = (chore: T) => (chore.assignedMemberId === currentMemberId ? 0 : 1);
+	const sorted = [...chores].sort((a, b) => dueAt(a) - dueAt(b));
+	return GROUP_KEYS.map((key) => {
+		const group = sorted.filter((chore) => getChoreGroup(chore.nextDueAt, now) === key);
+		return {
+			key,
+			chores:
+				key === 'today' || key === 'overdue' ? group.sort((a, b) => others(a) - others(b)) : group,
+		};
+	}).filter((group) => group.chores.length > 0);
 }

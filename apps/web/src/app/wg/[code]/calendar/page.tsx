@@ -1,62 +1,79 @@
 'use client';
 
-import { CalendarDays, List, Plus } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PlusIcon } from '@/components/ui/icons';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { SubNav } from '@/components/wg/SubNav';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
 import { apiFetch } from '@/core/infra/api-client';
+import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
+import type { ChoreOccurrence } from '@/features/events/calendar-grid';
+import type { CreateEventPayload } from '@/features/events/calendar-page-model';
+import { CalendarDay } from '@/features/events/components/CalendarDay';
+import { CalendarRowsSkeleton } from '@/features/events/components/CalendarEntryRow';
+import { CalendarHeader } from '@/features/events/components/CalendarHeader';
 import { CalendarMonth } from '@/features/events/components/CalendarMonth';
 import { CalendarSubscriptionSection } from '@/features/events/components/CalendarSubscriptionSection';
-import {
-	CalendarUpcomingList,
-	downloadOccurrenceIcs,
-} from '@/features/events/components/CalendarUpcomingList';
+import { calendarEntries, entriesOfDay } from '@/features/events/components/calendar-entries';
 import { EventCreateModal } from '@/features/events/components/EventCreateModal';
-import { CALENDAR_HEADING_ID } from '@/features/events/components/EventEditDialogs';
-import { EventEditModal } from '@/features/events/components/EventEditModal';
+import { EventSheet } from '@/features/events/components/EventSheet';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
+import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
 import { haptic } from '@/shared/lib/haptics';
+import { useOwnChoreCompletion } from './use-own-chore-completion';
 
-type ViewMode = 'month' | 'list';
+const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
 export default function CalendarPage() {
-	const t = useTranslations('events.page');
+	const t = useTranslations('events');
 	const tCommon = useTranslations('common');
 	const { wg, identity, isAdmin } = useWg();
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
-	const wgBaseHref = `/wg/${encodedShareCode}`;
-	const [month, setMonth] = useState<Date>(() => {
-		const now = new Date();
-		return new Date(now.getFullYear(), now.getMonth(), 1);
-	});
+	const todayValue = useTodayInputValue();
+	const today = useMemo(() => new Date(`${todayValue}T00:00`), [todayValue]);
+	const [month, setMonth] = useState<Date>(() => firstOfMonth(new Date()));
+	const [pickedDay, setPickedDay] = useState<Date | null>(null);
+	// The tapped photo grows into the hero of the event's sheet.
+	const [picture, setPicture] = useState<HTMLElement | null>(null);
+	const rowRef = useRef<Element | null>(null);
+	const headingRef = useRef<HTMLHeadingElement>(null);
 	const calendar = useCalendarPage(month);
+	const chores = useOwnChoreCompletion(() => void calendar.reload());
 	const highlightEventId = useSearchParams().get('highlight');
 	const { loading, loadError, actionError, editingOccurrence, editing } = calendar;
 	// Mirrors the API rule (creator or WG admin) so others are not offered buttons that end in a 403.
 	const canEditEvent =
 		editing === null || isAdmin || editing.createdByMemberId === identity.memberId;
-	// List as default: a WG rarely has more than a handful of events per
-	// month, so the grid is the exception view, not the entry point.
-	const [view, setView] = useState<ViewMode>('list');
-	const [selectedDay, setSelectedDay] = useState<Date | null>(null);
 
-	// A push link to an event beyond the agenda window has nothing to highlight in the list:
-	// open that event directly instead of landing on an unrelated page.
+	function showDay(day: Date): void {
+		// The same month keeps its object: the grid slides only when the month really changes.
+		setMonth((current) =>
+			firstOfMonth(day).getTime() === current.getTime() ? current : firstOfMonth(day),
+		);
+		setPickedDay(day);
+	}
+
+	// A push link leads to the day of its event. An event beyond the loaded window has no day to
+	// show yet: it opens directly instead of landing on an unrelated page.
 	const openedLinkedEventRef = useRef<string | null>(null);
 	const { upcomingOccurrences, openEvent } = calendar;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: showDay only sets state
 	useEffect(() => {
 		if (!highlightEventId || loading || openedLinkedEventRef.current === highlightEventId) return;
 		openedLinkedEventRef.current = highlightEventId;
-		if (upcomingOccurrences.some((occurrence) => occurrence.eventId === highlightEventId)) return;
+		const linked = upcomingOccurrences.find(({ eventId }) => eventId === highlightEventId);
+		if (linked) {
+			const start = eventDateForDisplay(linked.startsAt, linked.allDay);
+			if (start < today) showDay(today);
+			else showDay(start);
+			return;
+		}
 		void apiFetch<{ event: Parameters<typeof openEvent>[0] }>(
 			`/api/wg/${encodedShareCode}/events/${encodeURIComponent(highlightEventId)}`,
 			{ memberId: identity.memberId },
@@ -72,52 +89,64 @@ export default function CalendarPage() {
 		openEvent,
 		encodedShareCode,
 		identity.memberId,
+		today,
 	]);
 
-	function changeMonth(delta: number): void {
-		setMonth((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
-		setSelectedDay(null);
-	}
-
-	function handlePrevMonth(): void {
+	function changeMonth(next: Date): void {
 		haptic('light');
-		changeMonth(-1);
+		setMonth(next);
+		setPickedDay(null);
 	}
 
-	function handleNextMonth(): void {
-		haptic('light');
-		changeMonth(1);
+	async function createEvent(payload: CreateEventPayload): Promise<void> {
+		await calendar.createEvent(payload);
+		showDay(eventDateForDisplay(payload.startsAt, payload.allDay));
+		// The page got shorter: back to where the month is named.
+		requestAnimationFrame(() => {
+			document.getElementById('calendar-month-heading')?.scrollIntoView({ block: 'nearest' });
+		});
 	}
 
-	function handleDaySelect(day: Date): void {
-		haptic('light');
-		setSelectedDay(day);
-	}
-
-	function handleFabClick(): void {
-		haptic('light');
-		calendar.openCreate();
-	}
-
-	const now = new Date();
-	const isCurrentMonth =
-		month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth();
-
-	function handleJumpToToday(): void {
-		haptic('light');
-		setMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-		setSelectedDay(null);
-	}
+	const isThisMonth = month.getTime() === firstOfMonth(today).getTime();
+	const shownDay = pickedDay ?? (isThisMonth ? today : null);
+	const open = (occurrences: readonly ChoreOccurrence[]) =>
+		occurrences.filter((chore) => !chores.isDone(chore));
+	const monthEntries = calendarEntries(
+		calendar.monthOccurrences,
+		open(calendar.monthChoreOccurrences),
+	);
+	const rows = {
+		wgBaseHref: `/wg/${encodedShareCode}`,
+		eventsById: calendar.eventsById,
+		today,
+		checkOff: chores.checkOff,
+		onSelect: (occurrence: EventOccurrence, tapped: HTMLElement | null) => {
+			setPicture(tapped);
+			rowRef.current = document.activeElement;
+			calendar.selectOccurrence(occurrence);
+		},
+	};
+	const backToToday = !isThisMonth && (
+		<Button
+			variant="secondary"
+			className="shrink-0"
+			onClick={() => changeMonth(firstOfMonth(today))}
+		>
+			{t('page.today')}
+		</Button>
+	);
 
 	return (
-		<div data-household-content className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3">
-			<SubNav />
+		<div
+			data-household-content
+			className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-[min(1.25rem,5vw)] pt-1 pb-3"
+		>
 			{/* The tab above already names the page; title and count stay for screen readers. */}
 			<header className="sr-only">
-				<h1 id={CALENDAR_HEADING_ID} tabIndex={-1}>
-					{t('title')}
+				<h1 ref={headingRef} tabIndex={-1}>
+					{t('page.title')}
 				</h1>
-				<p>{loading ? tCommon('loading') : t('count', { count: calendar.eventCount })}</p>
+				<p>{loading ? tCommon('loading') : t('page.count', { count: calendar.eventCount })}</p>
 			</header>
 
 			{actionError && (
@@ -125,111 +154,93 @@ export default function CalendarPage() {
 					<AlertDescription>{actionError}</AlertDescription>
 				</Alert>
 			)}
-
-			<TimeZoneNotice />
-
 			{loadError && (
 				<LoadErrorBanner
 					message={loadError}
 					onRetry={() => void calendar.reload()}
 					busy={loading}
-					retryLabel={t('reload')}
+					retryLabel={t('page.reload')}
 				/>
 			)}
 
-			<Tabs
-				value={view}
-				onValueChange={(value) => {
-					haptic('light');
-					setView(value as ViewMode);
-				}}
-				className="gap-2"
-			>
-				<div className="flex flex-wrap items-center justify-end gap-2">
-					{view === 'month' && !isCurrentMonth && (
-						<Button variant="outline" size="sm" className="mr-auto" onClick={handleJumpToToday}>
-							{t('today')}
-						</Button>
-					)}
-					<TabsList className="w-fit shrink-0">
-						<TabsTrigger value="list" className="min-w-max whitespace-nowrap">
-							<List data-icon="inline-start" aria-hidden />
-							{t('agenda')}
-						</TabsTrigger>
-						<TabsTrigger value="month" className="min-w-max whitespace-nowrap">
-							<CalendarDays data-icon="inline-start" aria-hidden />
-							{t('month')}
-						</TabsTrigger>
-					</TabsList>
-				</div>
-				<TabsContent value="list" className="flex flex-col gap-3">
-					<section aria-labelledby="calendar-upcoming-heading" className="flex flex-col gap-3">
-						<h2 id="calendar-upcoming-heading" className="sr-only">
-							{t('next30Days')}
-						</h2>
-						{loading ? (
-							<div
-								role="status"
-								aria-label={t('agendaLoading')}
-								className="flex flex-col divide-y overflow-hidden rounded-xl border"
-							>
-								{[0, 1, 2].map((index) => (
-									<Skeleton key={index} className="h-12 w-full rounded-none" />
-								))}
-								<span className="sr-only">{t('agendaLoadingText')}</span>
-							</div>
-						) : loadError ? null : (
-							<CalendarUpcomingList
-								occurrences={calendar.upcomingOccurrences}
-								choreOccurrences={calendar.upcomingChoreOccurrences}
-								onSelect={calendar.selectOccurrence}
-								wgBaseHref={wgBaseHref}
-								recurrenceByEventId={calendar.recurrenceByEventId}
-								highlightEventId={highlightEventId}
-							/>
-						)}
-					</section>
-				</TabsContent>
-				<TabsContent value="month" className="flex flex-col gap-2">
-					<CalendarMonth
-						month={month}
-						occurrences={calendar.monthOccurrences}
-						onPrev={handlePrevMonth}
-						onNext={handleNextMonth}
-						onSelectDay={handleDaySelect}
-						onSelectOccurrence={calendar.selectOccurrence}
-						selectedDay={selectedDay}
-						choreOccurrences={calendar.monthChoreOccurrences}
-						wgBaseHref={wgBaseHref}
-						status={loading ? 'loading' : loadError ? 'error' : undefined}
+			<CalendarHeader month={month} today={today} onMonthChange={changeMonth} />
+			<TimeZoneNotice />
+
+			<div className="flex min-w-0 flex-col gap-6">
+				<CalendarMonth
+					month={month}
+					today={today}
+					occurrences={calendar.monthOccurrences}
+					choreOccurrences={open(calendar.monthChoreOccurrences)}
+					selectedDay={shownDay}
+					onStep={(months) =>
+						changeMonth(new Date(month.getFullYear(), month.getMonth() + months, 1))
+					}
+					onSelectDay={(day) => {
+						haptic('light');
+						showDay(day);
+					}}
+					loading={loading}
+				/>
+				{loading ? (
+					<CalendarRowsSkeleton label={t('page.loading')} />
+				) : shownDay ? (
+					<CalendarDay
+						day={shownDay}
+						entries={entriesOfDay(monthEntries, shownDay)}
+						failed={Boolean(loadError)}
+						highlightEventId={highlightEventId}
+						action={backToToday}
+						{...rows}
 					/>
-				</TabsContent>
-			</Tabs>
+				) : (
+					backToToday
+				)}
+			</div>
 
 			<CalendarSubscriptionSection encodedShareCode={encodedShareCode} />
 
 			<EventCreateModal
 				open={calendar.createOpen}
 				onClose={() => calendar.setCreateOpen(false)}
-				onSubmit={calendar.createEvent}
-				defaultDate={selectedDay ?? undefined}
+				onSubmit={createEvent}
+				defaultDate={pickedDay ?? new Date(Math.max(month.getTime(), today.getTime()))}
 			/>
-			<EventEditModal
-				event={calendar.editing}
+			<EventSheet
+				event={editing}
+				occurrence={editingOccurrence}
+				picture={picture}
+				canEdit={canEditEvent}
+				actionError={actionError}
+				// A deleted or moved event leaves no row to return to.
+				finalFocus={() => rowRef.current?.isConnected || (headingRef.current ?? true)}
 				onClose={() => calendar.setEditing(null)}
 				onUpdate={calendar.updateEvent}
 				onDelete={calendar.deleteEvent}
-				occurrence={editingOccurrence}
 				onUpdateOccurrence={calendar.updateOccurrence}
 				onDeleteOccurrence={calendar.deleteOccurrence}
-				actionError={actionError}
-				readOnly={!canEditEvent}
-				onExportIcs={editingOccurrence ? () => downloadOccurrenceIcs(editingOccurrence) : undefined}
+			/>
+			<ChoreCompleteDialog
+				open={chores.asking !== null}
+				title={chores.asking?.title ?? ''}
+				busy={chores.busy}
+				error={chores.error}
+				onCancel={chores.cancel}
+				onConfirm={() => {
+					if (chores.asking) void chores.confirm(chores.asking);
+				}}
 			/>
 			<ThumbAction>
-				<Button type="button" onClick={handleFabClick} className="min-h-11 w-full">
-					<Plus data-icon="inline-start" aria-hidden />
-					{t('add')}
+				<Button
+					type="button"
+					onClick={() => {
+						haptic('light');
+						calendar.openCreate();
+					}}
+					className="min-h-11 w-full"
+				>
+					<PlusIcon data-icon="inline-start" aria-hidden />
+					{t('page.add')}
 				</Button>
 			</ThumbAction>
 		</div>

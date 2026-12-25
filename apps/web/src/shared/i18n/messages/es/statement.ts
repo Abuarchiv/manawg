@@ -3,17 +3,35 @@ import type de from '../de/statement';
 
 export default {
 	page: {
-		title: 'Resumen mensual',
-		backLabel: 'gastos',
-		previousMonth: 'Mes anterior',
-		nextMonth: 'Mes siguiente',
+		previousMonth: 'Mes anterior, {month}',
+		nextMonth: 'Mes siguiente, {month}',
 		asPdf: 'Guardar como PDF',
-		reload: 'Recargar',
 		loading: 'Cargando resumen',
 		boundary: {
-			title: 'No se pudo cargar el resumen ahora mismo',
-			body: 'Algo salió mal en la página del resumen. Inténtalo de nuevo o vuelve al inicio del piso.',
+			title: 'El resumen no carga ahora mismo',
 		},
+	},
+	view: {
+		empty:
+			'{current, select, yes {Todavía no hay gastos en {month}} other {En {month} no hubo gastos}}',
+		total: 'Gastos del piso',
+		categories: 'Gastos por categoría',
+		count: '{count, plural, one {# gasto} other {# gastos}}',
+		yourShare: 'Tu parte en {month}',
+		youPaid: 'Pagado por ti',
+		youOwe: 'Debes en total',
+		youGet: 'Te deben en total',
+		open: 'Pendiente de todos los meses',
+		asOf: 'A fecha de {date}',
+		transfer:
+			'{from, select, you {Tú} other {{fromName}}} a {to, select, you {ti} other {{toName}}}',
+		openHint: 'Después de estos pagos todo queda saldado.',
+		settled: 'Todo está saldado',
+		payers: 'Quién ha pagado',
+		you: 'Tú',
+		share: 'Parte {amount}',
+		showAll: 'Ver los {count, number}',
+		showLess: 'Ver menos',
 	},
 	document: {
 		pdfFilename: 'ManaWG-resumen-{month}.pdf',
@@ -22,7 +40,7 @@ export default {
 		period: 'Periodo',
 		preparedFor: 'Preparado para',
 		periodRange: '{start} – {end}',
-		eyebrow: 'Resumen mensual · {wgName}',
+		eyebrow: 'Resumen mensual de {wgName}',
 		total: 'Total',
 		expenses: 'Gastos',
 		yourShare: 'Tu parte',
@@ -66,6 +84,6 @@ export default {
 			'Cada gasto se reparte tal como se introdujo. Pendiente es todo lo que aún no está saldado, sumando todos los meses y tras los pagos confirmados. Un valor positivo significa que te deben dinero.',
 		note: 'Nota',
 		noteBody:
-			'Este resumen no es una factura a efectos fiscales. Los recibos y las fotos están en cada gasto dentro de la app. Puedes exportarlo como CSV en Ajustes → Datos.',
+			'Este resumen no es una factura a efectos fiscales. Los recibos y las fotos están en cada gasto dentro de la app. Puedes exportarlo como CSV en los ajustes.',
 	},
 } satisfies Catalog<typeof de>;

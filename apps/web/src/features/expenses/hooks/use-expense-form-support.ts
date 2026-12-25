@@ -11,6 +11,7 @@ import {
 import type { ExpenseFormField, ExpenseFormFieldErrors } from '@/features/expenses/expense-types';
 import { useMessage } from '@/shared/i18n/message';
 import type { ExpenseFormState, ExpensePageContext } from './expense-page-context';
+import { splitRotation } from './unsent-expense';
 
 /** Field validation state and the queue/split helpers the expense and template save paths share. */
 export function useExpenseFormSupport(
@@ -31,7 +32,10 @@ export function useExpenseFormSupport(
 		setValidationAttempt((attempt) => attempt + 1);
 	}
 
+	/** A change of `field` clears what the last attempt said about it. */
 	function clearFieldError(field: ExpenseFormField): void {
+		// These two are about the record behind the form, not about a field.
+		if (!form.conflictExpenseId && !form.invalidEditDraft) form.setFormError(null);
 		setFieldErrors((current) => {
 			if (!current[field]) return current;
 			const next = { ...current };
@@ -50,7 +54,7 @@ export function useExpenseFormSupport(
 			locale,
 			// Cycles the "+1 cent" recipient across expenses so the same person
 			// doesn't always eat the leftover cent on uneven splits.
-			rotationOffset: expenses.length,
+			rotationOffset: splitRotation(expenses),
 			// Editing keeps the saved per-member shares when nothing that
 			// affects them changed, so a settled share is not reopened.
 			previousSplits: form.editingExpense

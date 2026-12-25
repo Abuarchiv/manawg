@@ -18,6 +18,7 @@ import {
 	THEME_STORAGE_KEY,
 	type Theme,
 } from '@/shared/lib/theme';
+import { syncThemeColor } from '@/shared/lib/theme-color';
 
 interface ThemeContextValue {
 	theme: Theme;
@@ -79,8 +80,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	useEffect(() => {
-		if (ready) applyResolved(resolvedTheme);
+		if (!ready) return;
+		applyResolved(resolvedTheme);
+		syncThemeColor();
 	}, [ready, resolvedTheme]);
+
+	// A page change or a stage that scrolls away changes what lies at the top edge.
+	useEffect(() => {
+		const observer = new MutationObserver(syncThemeColor);
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true,
+			attributeFilter: ['hidden'],
+		});
+		return () => observer.disconnect();
+	}, []);
 
 	useEffect(() => {
 		if (theme !== 'system') return;

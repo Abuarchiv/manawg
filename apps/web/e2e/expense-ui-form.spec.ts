@@ -8,7 +8,6 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
-	nextHistoryPop,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -66,11 +65,12 @@ test.describe('manual split validation', () => {
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Internet');
 		await dialog.getByLabel('Betrag', { exact: true }).fill('10');
+		await dialog.getByRole('button', { name: /^Aufteilung Gleichmäßig/ }).click();
 		await dialog.getByRole('button', { name: 'Aufteilung: Manuell', exact: true }).click();
-		const firstShare = dialog.getByLabel('Anteil Alexandra Beispielfamilienname in Euro');
+		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');
 		const invalidShare = dialog.getByLabel('Anteil Maximilian Mustermann-Langname in Euro');
 		await firstShare.fill('10');
-		await invalidShare.fill('-5');
+		await invalidShare.fill('1,2,3');
 		await dialog.getByRole('button', { name: 'Ausgabe speichern', exact: true }).click();
 		await expect(dialog.getByText(INVALID_SPLIT_MESSAGE, { exact: true })).toBeVisible();
 		await expect(invalidShare).toHaveAttribute('aria-invalid', 'true');
@@ -115,9 +115,10 @@ test.describe('manual split validation', () => {
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Internet');
-		await dialog.getByLabel('Betrag', { exact: true }).fill('10');
+		await dialog.getByLabel('Betrag je Buchung', { exact: true }).fill('10');
+		await dialog.getByRole('button', { name: 'Aufteilung ändern' }).click();
 		await dialog.getByRole('button', { name: 'Manuell', exact: true }).click();
-		const firstShare = dialog.getByLabel('Anteil Alexandra Beispielfamilienname in Euro');
+		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');
 		const invalidShare = dialog.getByLabel('Anteil Maximilian Mustermann-Langname in Euro');
 		await firstShare.fill('10');
 		await invalidShare.fill('unbekannt');
@@ -161,11 +162,14 @@ test.describe('manual split validation', () => {
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Internet');
-		await dialog.getByLabel('Betrag', { exact: true }).fill('10');
+		await dialog.getByLabel('Betrag je Buchung', { exact: true }).fill('10');
+		await dialog.getByRole('button', { name: 'Aufteilung ändern' }).click();
 		await dialog.getByRole('button', { name: 'Manuell', exact: true }).click();
-		const firstShare = dialog.getByLabel('Anteil Alexandra Beispielfamilienname in Euro');
+		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');
 		const optOutShare = dialog.getByLabel('Anteil Maximilian Mustermann-Langname in Euro');
 		await firstShare.fill('10');
+		// The fields start with equal shares.
+		await optOutShare.fill('');
 		await dialog.getByRole('button', { name: 'Fixkosten anlegen', exact: true }).click();
 		await expect.poll(() => postCount).toBe(1);
 		expect(submitted?.splits).toEqual([{ debtorMemberId: FIXTURE_WG.memberId, amountCents: 1000 }]);
@@ -185,14 +189,10 @@ test.describe('manual split validation', () => {
 test.describe('finance dialog mobile', () => {
 	skipUnlessFixtures();
 
-	async function expectManualSplitLayout(
-		page: Page,
-		dialog: Locator,
-		shareInputPrefix: 'share-' | 'recurring-share-',
-	): Promise<void> {
-		const rows = dialog.locator(`[data-slot="field"]:has(input[id^="${shareInputPrefix}"])`);
+	async function expectManualSplitLayout(page: Page, dialog: Locator): Promise<void> {
+		const rows = dialog.locator('[data-split-row]:has(input[id^="share-"])');
 		await expect(rows).toHaveCount(2);
-		const cancelButton = page.getByRole('button', { name: 'Abbrechen', exact: true });
+		const closeButton = dialog.getByRole('button', { name: 'Schließen', exact: true });
 		for (const rootFontSize of [16, 32]) {
 			await page.evaluate((size) => {
 				document.documentElement.style.fontSize = `${size}px`;
@@ -215,21 +215,20 @@ test.describe('finance dialog mobile', () => {
 					expect(
 						await page.evaluate(() => document.documentElement.scrollWidth),
 					).toBeLessThanOrEqual(width);
-					const cancelBounds = await cancelButton.boundingBox();
-					expect(cancelBounds).not.toBeNull();
-					if (cancelBounds) expect(cancelBounds.x + cancelBounds.width).toBeLessThanOrEqual(width);
+					const closeBounds = await closeButton.boundingBox();
+					expect(closeBounds).not.toBeNull();
+					if (closeBounds) expect(closeBounds.x + closeBounds.width).toBeLessThanOrEqual(width);
 					const metrics = await rows.evaluateAll((elements) =>
 						elements.map((element) => {
 							const row = element as HTMLElement;
-							const label = row.querySelector<HTMLElement>('[data-slot="field-label"]');
-							const amount = row.querySelector<HTMLElement>('[data-slot="input-group"]');
+							const label = row.querySelector('label');
+							const amount = row.querySelector('input');
 							if (!label || !amount) return null;
 							const labelBounds = label.getBoundingClientRect();
 							const amountBounds = amount.getBoundingClientRect();
 							return {
 								clientWidth: row.clientWidth,
 								scrollWidth: row.scrollWidth,
-								direction: getComputedStyle(row).flexDirection,
 								labelWidth: labelBounds.width,
 								labelRight: labelBounds.right,
 								labelTop: labelBounds.top,
@@ -237,7 +236,7 @@ test.describe('finance dialog mobile', () => {
 								amountLeft: amountBounds.left,
 								amountTop: amountBounds.top,
 								amountBottom: amountBounds.bottom,
-								amountWidth: amountBounds.width,
+								amountRight: amountBounds.right,
 							};
 						}),
 					);
@@ -248,7 +247,7 @@ test.describe('finance dialog mobile', () => {
 							metric.labelWidth,
 							JSON.stringify({ width, rootFontSize, metric }),
 						).toBeGreaterThan(0);
-						expect(metric.direction).toBe('column');
+						expect(metric.amountRight).toBeLessThanOrEqual(width);
 						expect(metric.scrollWidth).toBeLessThanOrEqual(metric.clientWidth + 1);
 						const overlaps =
 							metric.labelRight > metric.amountLeft + 1 &&
@@ -263,19 +262,19 @@ test.describe('finance dialog mobile', () => {
 			document.documentElement.style.fontSize = '16px';
 		});
 		await page.setViewportSize({ width: 1440, height: 900 });
-		// Wide screens keep the 28rem phone dialog, so split rows stay stacked with a full-width amount.
+		// Wide screens keep the phone sheet, with every amount at its right edge.
 		await expect
 			.poll(() =>
 				rows.first().evaluate((row) => {
-					const amount = row.querySelector<HTMLElement>('[data-slot="input-group"]');
+					const sheet = row.closest('[role="dialog"]')?.getBoundingClientRect();
+					const amount = row.querySelector('input')?.getBoundingClientRect();
 					return {
-						dialogWidth: Math.round(row.closest('[role="dialog"]')?.clientWidth ?? 0),
-						direction: getComputedStyle(row).flexDirection,
-						amountWidth: Math.round(amount?.getBoundingClientRect().width ?? 0),
+						sheetWidth: Math.round(sheet?.width ?? 0),
+						edge: Math.round((sheet?.right ?? 0) - (amount?.right ?? 0)),
 					};
 				}),
 			)
-			.toEqual({ dialogWidth: 448, direction: 'column', amountWidth: 416 });
+			.toEqual({ sheetWidth: 386, edge: 20 });
 	}
 
 	test('keeps finance forms in narrow viewports at 200% text size', async ({ page }) => {
@@ -308,21 +307,12 @@ test.describe('finance dialog mobile', () => {
 		await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
 		const expenseDialog = page.getByRole('dialog');
 		await expect(expenseDialog).toBeVisible();
+		await expenseDialog.getByRole('button', { name: /^Aufteilung Gleichmäßig/ }).click();
 		await expenseDialog.getByText('Manuell', { exact: true }).click();
-		await expectManualSplitLayout(page, expenseDialog, 'share-');
-		await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
-		await page.getByRole('alertdialog').getByRole('button', { name: 'Entwurf verwerfen' }).click();
+		await expectManualSplitLayout(page, expenseDialog);
+		await expenseDialog.getByRole('button', { name: 'Schließen', exact: true }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Verwerfen' }).click();
 		await expect(expenseDialog).toBeHidden();
-		await nextHistoryPop(page);
-		await page.goto(`/wg/${shareCode}/recurring`);
-		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
-		const recurringDialog = page.getByRole('dialog');
-		await expect(recurringDialog).toBeVisible();
-		await recurringDialog.getByText('Manuell', { exact: true }).click();
-		await expectManualSplitLayout(page, recurringDialog, 'recurring-share-');
-		await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
-		await expect(recurringDialog).toBeHidden();
 	});
 });
 
@@ -462,7 +452,7 @@ test.describe('ocr runtime', () => {
 		await page
 			.getByRole('button', { name: locale === 'es' ? /Captura de pantalla/i : /Screenshot/i })
 			.click();
-		await expect(page.locator('#import-screenshot')).toBeVisible();
+		await expect(page.locator('#import-screenshot-file')).toBeVisible();
 		return response;
 	}
 
@@ -492,7 +482,7 @@ test.describe('ocr runtime', () => {
 			return canvas.toDataURL('image/png').split(',')[1] ?? '';
 		}, receiptLines);
 		if (!base64) throw new Error('Synthetic receipt PNG was not generated');
-		await page.locator('#import-screenshot').setInputFiles({
+		await page.locator('#import-screenshot-file').setInputFiles({
 			name: 'synthetic-receipt.png',
 			mimeType: 'image/png',
 			buffer: Buffer.from(base64, 'base64'),
@@ -591,7 +581,7 @@ test.describe('ocr runtime', () => {
 		const recoveryText = (await recovery.textContent()) ?? '';
 		expect(recoveryText).toMatch(/Internetverbindung/);
 		expect(recoveryText).toMatch(/lade die Seite neu|versuche es erneut/i);
-		await expect(page.locator('#import-screenshot')).toBeEnabled();
+		await expect(page.locator('#import-screenshot-file')).toBeEnabled();
 		await expect(
 			page.getByText('Bild wird ausgewertet. Das kann 30 Sekunden dauern.', { exact: true }),
 		).toHaveCount(0);

@@ -63,7 +63,6 @@ async function enterRegistrationCode(p, u, tag) {
 	}
 	note(`${tag} Mail subject: ${ms[0].Subject}`);
 	await p.getByLabel('8-stelliger Code').fill(code);
-	await p.getByRole('button', { name: 'Konto erstellen', exact: true }).click();
 	await wait(2500);
 	note(`${tag} after the code: ${p.url()}`);
 	return true;
@@ -82,21 +81,19 @@ await wait(1500);
 note(`A /login: ${(await a.p.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 200)}`);
 // create WG
 await a.p.getByRole('button', { name: 'Neue WG erstellen', exact: true }).click();
-const nameVal = await a.p.getByLabel('Dein Anzeigename').inputValue();
-note(`A display name prefilled: ${JSON.stringify(nameVal)}`);
-if (nameVal !== 'Anna') bug(`Name from sign-up not prefilled: ${nameVal}`);
+if (!(await a.p.locator('main').innerText()).includes('Anna'))
+	bug('Name from sign-up not taken over');
 await a.p.getByLabel('WG-Name').fill('Testwohnung');
 await a.p.getByRole('button', { name: 'WG erstellen', exact: true }).click();
 await a.p
-	.waitForSelector('text=wurde erstellt', { timeout: 20000 })
+	.waitForSelector('text=WG erstellt', { timeout: 20000 })
 	.catch(() => bug('A WG creation: no success screen'));
-const linkBtn = a.p.getByRole('button', { name: 'Einladungslink kopieren' });
-await a.p
-	.waitForFunction(() => /invite\/[\w-]{22}/.test(document.body.innerText), null, {
-		timeout: 15000,
-	})
-	.catch(() => {});
-const inviteUrl = ((await linkBtn.textContent().catch(() => '')) ?? '').trim();
+const share = await a.p
+	.getByRole('link', { name: /^Per WhatsApp teilen/ })
+	.getAttribute('href')
+	.catch(() => '');
+const inviteUrl =
+	decodeURIComponent(share ?? '').match(/https?:\/\/\S+\/invite\/[\w-]+/)?.[0] ?? '';
 note(`A invite link: ${inviteUrl}`);
 if (!/invite\/[\w-]{22}/.test(inviteUrl)) bug('Invite link missing/invalid');
 const token = inviteUrl.split('/').pop();
@@ -134,7 +131,7 @@ note(`WG path: ${wgPath}`);
 // ---- Create data via UI: shopping
 await a.p.goto(`${wgPath}/shopping`);
 await wait(1500);
-await a.p.getByPlaceholder(/Reis/).fill('Hafermilch');
+await a.p.getByRole('textbox', { name: 'Artikel-Name' }).fill('Hafermilch');
 await a.p.keyboard.press('Enter');
 await wait(1500);
 note(`A shopping: ${(await a.p.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 160)}`);
@@ -202,7 +199,6 @@ note(`A code mail: ${codeMail ? codeMail.Subject : 'NONE'} code=${code}`);
 if (!code) bug('Code login: no 8-digit code mail');
 else {
 	await a.p.getByLabel(/stelliger Code/).fill(code);
-	await a.p.getByRole('button', { name: 'Anmelden', exact: true }).click();
 	await wait(2500);
 	note(`A after code login: ${a.p.url()}`);
 }

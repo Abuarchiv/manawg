@@ -7,7 +7,7 @@ const { cashVoidError, settlementError } = await import('./settlement-errors');
 const de = serverRootT('de');
 const en = serverRootT('en');
 
-test('a failed void names the void, not saving a settlement', () => {
+test('a failed void names the void, not recording a payment', () => {
 	assert.equal(
 		renderMessage(de, cashVoidError('not_party_to_debt')),
 		'Barzahlung konnte nicht storniert werden: Du bist an dieser Zahlung nicht beteiligt.',
@@ -25,15 +25,15 @@ test('a failed void names the void, not saving a settlement', () => {
 test('settlement codes keep their German texts', () => {
 	assert.equal(
 		renderMessage(de, settlementError('amount_invalid')),
-		'Barzahlung konnte nicht gespeichert werden: Der Betrag ist ungültig.',
+		'Zahlung konnte nicht eingetragen werden: Der Betrag ist ungültig.',
 	);
 	assert.equal(
 		renderMessage(de, settlementError('same_member')),
-		'Ausgleich konnte nicht gespeichert werden: Die Anfrage war ungültig.',
+		'Zahlung konnte nicht eingetragen werden: Die Anfrage war ungültig.',
 	);
 	assert.equal(
 		renderMessage(de, settlementError('rate_limited')),
-		'Ausgleich konnte nicht gespeichert werden: Zu viele Anfragen. Warte kurz und versuche es dann erneut.',
+		'Zahlung konnte nicht eingetragen werden: Zu viele Anfragen. Warte kurz und versuche es dann erneut.',
 	);
 });
 
@@ -44,6 +44,6 @@ test('the same codes render English', () => {
 	);
 	assert.equal(
 		renderMessage(en, settlementError('something_else')),
-		'The settlement could not be saved.',
+		'The payment could not be recorded.',
 	);
 });

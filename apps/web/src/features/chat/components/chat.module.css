@@ -1,0 +1,160 @@
+/* The green of own messages; overlays render outside the frame and carry the class themselves. */
+.room {
+	--own: var(--brand);
+	--ground: #eef3ee;
+	--chip: #fff;
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .room {
+	--ground: #0d1210;
+	--chip: #2b2b2d;
+}
+/* The wall behind the talk. It runs behind the header and the field, which float over it as glass. */
+.wall {
+	position: relative;
+	isolation: isolate;
+	background: radial-gradient(120% 60% at 100% 100%, #d3e6d9 0%, transparent 100%), var(--ground);
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .wall {
+	background: radial-gradient(120% 60% at 100% 100%, #12301f 0%, transparent 100%), var(--ground);
+}
+/* The bubbles of the others are plain; the name carries the colour of the person. */
+.person {
+	--bubble: #fff;
+	--name: var(--member-ink);
+}
+@supports (color: oklch(from red l c h)) {
+	.person {
+		--name: oklch(from var(--member-ink) 0.42 0.13 h);
+	}
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .person {
+	--bubble: #2b2b2d;
+	--name: var(--member);
+}
+/* On the green of own messages the names are white in both modes. */
+/* biome-ignore lint/style/noDescendingSpecificity: has to win over the dark rule above */
+.own .person {
+	--name: var(--on-brand);
+}
+
+/* The last bubble of a run points at who said it. */
+.tail::after {
+	content: "";
+	position: absolute;
+	right: -9px;
+	bottom: -1px;
+	z-index: -1;
+	width: 24px;
+	height: 20px;
+	background: inherit;
+	clip-path: path(
+		"M16 0V9C16 14 19 17.5 24 19.5C19 20.5 14.5 19.5 11.5 17.5C8.5 19.2 5 20 0 20V0Z"
+	);
+}
+.person:not(:has(.own)) .tail::after {
+	right: auto;
+	left: -9px;
+	transform: scaleX(-1);
+}
+
+/* `--tone` is green for own messages, else the colour of the sender. */
+.quote {
+	border-color: color-mix(in oklab, var(--tone) 25%, #7d776b);
+}
+/* Lifted for the menu, the words of the quote would lie on the messages behind them. They get a card,
+   and move inwards so that its outer edge is in line with the bubble. */
+.menu .quote {
+	position: relative;
+	left: var(--inward);
+	transition: left 0.19s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.menu .quote::before {
+	content: "";
+	position: absolute;
+	inset: -0.375rem -0.625rem -0.125rem;
+	z-index: -1;
+	border-radius: 1rem;
+	background: var(--popover);
+	transition: opacity 0.14s;
+}
+.menu:is([data-starting-style], [data-ending-style]) .quote {
+	left: 0;
+}
+.menu:is([data-starting-style], [data-ending-style]) .quote::before {
+	opacity: 0;
+}
+/* As far as the card reaches above the quote. */
+.lifted:has(.quote):not([data-short]) {
+	margin-top: 0.375rem;
+}
+.lifted[data-short] .quote {
+	display: none;
+}
+/* An emoji alone is a picture itself; its bubble only hints at the colour. */
+.quiet {
+	background: color-mix(in oklab, var(--tone) var(--fill, 16%), var(--background));
+	border-color: color-mix(in oklab, var(--tone) var(--edge, 50%), var(--background));
+	color: color-mix(in oklab, var(--tone) 35%, var(--foreground));
+}
+/* biome-ignore lint/correctness/noUnknownPseudoClass: the CSS Modules way to name the theme class on <html> */
+:global(.dark) .quiet {
+	background: color-mix(in oklab, var(--tone) 7%, var(--background));
+	border-color: color-mix(in oklab, var(--tone) 24%, var(--background));
+}
+
+/* A new reaction springs onto the edge of the bubble. */
+.chip {
+	animation: chip 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes chip {
+	from {
+		transform: scale(0.5);
+	}
+	60% {
+		transform: scale(1.12);
+	}
+}
+
+/* Base UI removes the menu when the popup's own animations end; its parts leave on their own. */
+.menu[data-ending-style] {
+	animation: menu-hold 0.15s;
+}
+@keyframes menu-hold {
+	to {
+		opacity: 1;
+	}
+}
+
+/* The heart that answers a double tap. */
+.heart {
+	animation: heart 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes heart {
+	0% {
+		opacity: 0;
+		transform: scale(0.3);
+	}
+	35% {
+		opacity: 1;
+		transform: scale(1.15);
+	}
+	65% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(1) translateY(-0.75rem);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.heart {
+		display: none;
+	}
+	.chip {
+		animation: none;
+	}
+}

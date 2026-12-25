@@ -27,7 +27,7 @@ function toMs(value: string | Date): number {
 /**
  * Returns whether a new reminder may be sent from `creditor` to `debtor`.
  *
- * Cooldown is 48 h per (currency, debtor, creditor) ordered pair — reversing the
+ * Cooldown is 48 h per (currency, debtor, creditor) ordered pair; reversing the
  * roles or changing currency is a different reminder. The most recent matching
  * entry in `history` wins; entries for other pairs are ignored.
  */

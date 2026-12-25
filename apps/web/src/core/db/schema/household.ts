@@ -141,7 +141,7 @@ export const memberAbsences = pgTable(
 export type ShoppingItem = typeof shoppingItems.$inferSelect;
 export type Chore = typeof chores.$inferSelect;
 // Declared as a tuple (not readonly array) so `z.enum(CHORE_RECURRENCE_TYPES)`
-// type-checks — zod requires `[string, ...string[]]`.
+// type-checks: zod requires `[string, ...string[]]`.
 export const CHORE_RECURRENCE_TYPES = ['days', 'months'] as const;
 export type ChoreRecurrenceType = (typeof CHORE_RECURRENCE_TYPES)[number];
 /** Mirrored by CHORE_SCHEDULE_MODES in features/chores/chore-limits.ts, which the write routes validate against. */

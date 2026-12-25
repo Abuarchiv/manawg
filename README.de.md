@@ -99,7 +99,7 @@ Deutsch, Englisch und Spanisch, passend zur Sprache des Geräts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/features-de-dark.webp">
-  <img src="docs/screenshots/features-de-light.webp" alt="Neun Handy-Bildschirme: Startseite mit dem, was für dich ansteht, Ausgaben mit Salden und Ausgleichsvorschlägen, Putzplan, Einkaufsliste, Vorräte, WG-Kalender, Pinnwand, Chat und Fixkosten.">
+  <img src="docs/screenshots/features-de-light.webp" alt="Neun Handy-Bildschirme: Startseite mit deiner nächsten Aufgabe, Geld mit Salden und Ausgleichsvorschlägen, Plan mit dem Putzplan, Einkaufsliste, Vorräte, WG-Kalender, Pinnwand, Chat und Fixkosten.">
 </picture>
 
 | Bereich | Was es kann |
@@ -117,7 +117,7 @@ dazu.
 ### Umzug von Splitwise, Splid, Tricount oder Settle Up
 
 Exportiere eine CSV-Datei aus Splitwise, Splid oder Settle Up und importiere sie unter
-*Ausgaben → Import*. Tricount hat den Export mit Version 8 (2024) entfernt; eine Datei aus einer
+*Geld → … → Ausgaben importieren*. Tricount hat den Export mit Version 8 (2024) entfernt; eine Datei aus einer
 früheren Version lässt sich weiter importieren (einen Excel-Export vorher als CSV speichern).
 ManaWG ordnet die Namen deinen Mitbewohnern zu, überspringt Zeilen, die es schon gibt, und kann
 einen ganzen Import rückgängig machen. Ausgaben lassen sich auch aus einem Screenshot lesen; die

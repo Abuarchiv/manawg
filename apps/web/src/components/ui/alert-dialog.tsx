@@ -5,6 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/shared/lib/cn';
 import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
+import { DimEdges } from './dim-edges';
 
 function AlertDialog({
 	open: openProp,
@@ -42,14 +43,19 @@ function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
 
 function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {
 	return (
-		<AlertDialogPrimitive.Backdrop
-			data-slot="alert-dialog-overlay"
-			className={cn(
-				'fixed inset-0 isolate z-50 bg-black/40 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-				className,
-			)}
-			{...props}
-		/>
+		<>
+			<AlertDialogPrimitive.Backdrop
+				data-slot="alert-dialog-overlay"
+				// Also inside a sheet, which would otherwise stay as bright as the dialog on it.
+				forceRender
+				className={cn(
+					'fixed inset-0 isolate z-50 bg-black/35 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+					className,
+				)}
+				{...props}
+			/>
+			<DimEdges />
+		</>
 	);
 }
 
@@ -69,7 +75,7 @@ function AlertDialogContent({
 				// duration-[220ms] times the enter/exit keyframes. Without transition-none it would also
 				// animate width and max-width for 220ms whenever the viewport or root font size changes.
 				className={cn(
-					'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] w-full min-w-0 max-w-[calc(100%-2rem)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-foreground/10 transition-none duration-[220ms] outline-none *:min-w-0 data-[size=default]:max-w-[min(calc(100%-2rem),24rem)] data-[size=sm]:max-w-[min(calc(100%-2rem),20rem)] data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0',
+					'group/alert-dialog-content fixed bottom-2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] w-full min-w-0 max-w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] -translate-x-1/2 gap-5 overflow-y-auto rounded-4xl bg-popover p-5 text-popover-foreground transition-none duration-[220ms] outline-none *:min-w-0 data-[size=default]:max-w-[min(calc(100%-1rem),24.125rem)] data-[size=sm]:max-w-[min(calc(100%-1rem),24.125rem)] data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-10 data-closed:animate-out data-closed:fade-out-0',
 					className,
 				)}
 				{...props}
@@ -96,7 +102,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>)
 		<div
 			data-slot="alert-dialog-footer"
 			className={cn(
-				'-mx-4 -mb-4 flex min-w-0 flex-col gap-2 rounded-b-xl border-t bg-muted/50 p-4 *:min-w-0 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2',
+				'flex min-w-0 flex-col gap-2 *:min-h-13 *:min-w-0 *:hyphens-auto *:text-base group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2',
 				className,
 			)}
 			{...props}
@@ -109,7 +115,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) 
 		<div
 			data-slot="alert-dialog-media"
 			className={cn(
-				"mb-2 inline-flex size-10 items-center justify-center rounded-md bg-muted *:[svg:not([class*='size-'])]:size-6",
+				"mb-2 inline-flex size-14 items-center justify-center rounded-xl bg-muted *:[svg:not([class*='size-'])]:size-6",
 				className,
 			)}
 			{...props}
@@ -125,7 +131,7 @@ function AlertDialogTitle({
 		<AlertDialogPrimitive.Title
 			data-slot="alert-dialog-title"
 			className={cn(
-				'max-w-full min-w-0 font-heading text-base font-medium [overflow-wrap:anywhere]',
+				'max-w-full min-w-0 text-2xl font-cut hyphens-auto [overflow-wrap:anywhere]',
 				className,
 			)}
 			{...props}
@@ -141,7 +147,7 @@ function AlertDialogDescription({
 		<AlertDialogPrimitive.Description
 			data-slot="alert-dialog-description"
 			className={cn(
-				'max-w-full min-w-0 text-sm text-balance text-muted-foreground [overflow-wrap:anywhere] *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
+				'max-w-full min-w-0 text-sm text-balance text-muted-foreground hyphens-auto [overflow-wrap:anywhere] *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
 				className,
 			)}
 			{...props}
@@ -168,7 +174,7 @@ function AlertDialogAction({
 
 function AlertDialogCancel({
 	className,
-	variant = 'outline',
+	variant = 'secondary',
 	size = 'default',
 	...props
 }: AlertDialogPrimitive.Close.Props &

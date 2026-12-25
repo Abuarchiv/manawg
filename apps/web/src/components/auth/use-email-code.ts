@@ -1,0 +1,166 @@
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { classifyAuthError } from '@/core/auth/password-errors';
+import { choosePasswordHref } from '@/core/auth/password-pending';
+import {
+	type AuthFormProps,
+	isValidEmail,
+	normalizeEmail,
+	useResendCooldown,
+} from './auth-form-shared';
+
+/** Length of the one-time code in the sign-in mail (Supabase project setting). */
+export const EMAIL_CODE_LENGTH = 8;
+/** Seconds before the sign-in code can be requested again. */
+const RESEND_COOLDOWN_SECONDS = 30;
+
+export type CodeError =
+	| 'name'
+	| 'invalid-email'
+	| 'invalid-code'
+	| 'wrong-code'
+	| 'rate-limit'
+	| 'network'
+	| 'mail'
+	| 'generic'
+	| null;
+
+/**
+ * Sign-in with a one-time code mailed to an existing account. With a `signUpName` the code
+ * registers a new account instead (an address that already has one is signed in).
+ */
+export function useEmailCode({
+	email,
+	setEmail,
+	next,
+	busy,
+	setBusy,
+	onAuthenticated,
+	signUpName,
+}: AuthFormProps & {
+	email: string;
+	setEmail: (value: string) => void;
+	next: string;
+	signUpName?: string;
+}) {
+	const router = useRouter();
+	const [code, setCode] = useState('');
+	const [error, setError] = useState<CodeError>(null);
+	// Counts failed field checks, so a repeated failure with the same error still refocuses the field.
+	const [invalidAttempt, setInvalidAttempt] = useState(0);
+	// The address the code went to; set means the code step is shown.
+	const [sentTo, setSentTo] = useState<string | null>(null);
+	const [cooldown, setCooldown] = useResendCooldown();
+	const [resendNotice, setResendNotice] = useState(false);
+
+	function failureOf(caught: unknown, fallback: 'generic' | 'wrong-code'): CodeError {
+		const failure = classifyAuthError(caught);
+		if (failure === 'rate-limit' || failure === 'network') return failure;
+		// A server fault says nothing about the code, so it must not read as a wrong one.
+		const status =
+			caught !== null && typeof caught === 'object' ? Reflect.get(caught, 'status') : 0;
+		if (typeof status === 'number' && status >= 500) return 'generic';
+		return fallback;
+	}
+
+	async function send(address: string, isResend: boolean): Promise<void> {
+		setBusy('code-request');
+		try {
+			const { requestEmailCode } = await import('@/core/auth/client');
+			await requestEmailCode(address, signUpName?.trim(), isResend);
+			setSentTo(address);
+			setCode('');
+			setCooldown(RESEND_COOLDOWN_SECONDS);
+			setResendNotice(isResend);
+		} catch (caught) {
+			// Anything but rate limit and network means the mail was not sent.
+			const failure = failureOf(caught, 'generic');
+			setError(failure === 'generic' ? 'mail' : failure);
+		} finally {
+			setBusy(null);
+		}
+	}
+
+	async function requestCode(): Promise<void> {
+		if (busy) return;
+		setError(null);
+		if (signUpName !== undefined && signUpName.trim().length === 0) {
+			setError('name');
+			setInvalidAttempt((attempt) => attempt + 1);
+			return;
+		}
+		const address = normalizeEmail(email);
+		if (!isValidEmail(address)) {
+			setError('invalid-email');
+			setInvalidAttempt((attempt) => attempt + 1);
+			return;
+		}
+		await send(address, false);
+	}
+
+	async function resend(): Promise<void> {
+		if (busy || !sentTo || cooldown > 0) return;
+		setError(null);
+		await send(sentTo, true);
+	}
+
+	/** Takes what was typed, pasted or filled in from the mail; the last digit sends the code. */
+	function enterCode(digits: string): void {
+		setCode(digits);
+		setError(null);
+		if (digits.length === EMAIL_CODE_LENGTH) void verify(digits);
+	}
+
+	async function verify(token = code): Promise<void> {
+		if (busy || !sentTo) return;
+		setError(null);
+		setResendNotice(false);
+		if (token.length !== EMAIL_CODE_LENGTH) {
+			setError('invalid-code');
+			setInvalidAttempt((attempt) => attempt + 1);
+			return;
+		}
+		setBusy('code-verify');
+		try {
+			const { verifyEmailCode } = await import('@/core/auth/client');
+			const result = await verifyEmailCode(sentTo, token, signUpName?.trim());
+			if (result.sessionEstablished) {
+				if (result.passwordPending) router.replace(choosePasswordHref(next));
+				else onAuthenticated();
+				return;
+			}
+			setError('generic');
+		} catch (caught) {
+			const failure = failureOf(caught, 'wrong-code');
+			setError(failure);
+			// A wrong code is typed anew; after any other fault the same one can be sent again.
+			if (failure === 'wrong-code') setCode('');
+		} finally {
+			setBusy(null);
+		}
+	}
+
+	function changeAddress(): void {
+		setError(null);
+		setResendNotice(false);
+		setSentTo(null);
+		setCode('');
+		setCooldown(0);
+	}
+
+	return {
+		email,
+		setEmail,
+		code,
+		enterCode,
+		error,
+		invalidAttempt,
+		sentTo,
+		cooldown,
+		resendNotice,
+		requestCode,
+		resend,
+		verify,
+		changeAddress,
+	};
+}

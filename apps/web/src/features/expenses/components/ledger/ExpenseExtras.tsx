@@ -1,193 +1,137 @@
 'use client';
 
-import { Check, ChevronDown, Receipt, Repeat2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { Spinner } from '@/components/ui/spinner';
+import { useLocale, useTranslations } from 'next-intl';
+import { type Dispatch, type RefObject, type SetStateAction, useRef } from 'react';
+import { FieldDescription } from '@/components/ui/field';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
+import { DetailRow } from '@/components/wg/DetailRow';
 import { ImageUploader } from '@/components/wg/ImageUploader';
-import {
-	RECURRING_INTERVAL_OPTIONS,
-	recurringIntervalOption,
-} from '@/features/expenses/expense-constants';
-import type { RecurringExpense } from '@/features/expenses/expense-types';
-import { useMessage } from '@/shared/i18n/message';
+import { SelectRow } from '@/components/wg/SelectRow';
+import { RECURRING_INTERVAL_OPTIONS } from '@/features/expenses/expense-constants';
+import { nextRepeat } from '@/features/expenses/hooks/next-repeat';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import { cn } from '@/shared/lib/cn';
 
-interface ExpenseExtrasProps {
-	shareCode: string;
-	imageUrl: string | null;
-	setImageUrl: Dispatch<SetStateAction<string | null>>;
-	recurringIntervalMonths: number;
-	setRecurringIntervalMonths: Dispatch<SetStateAction<number>>;
-	editingRecurringExpense: RecurringExpense | null;
-	isEditingQueuedExpense: boolean;
-	isEditingQueuedRecurring: boolean;
-	onSaveRecurringTemplate: () => void;
-	/** Number of known templates: if it grows while saving, the save succeeded. */
-	recurringTemplateCount: number;
-	formSaving: boolean;
-	onImageUploadingChange: (uploading: boolean) => void;
-}
+const INTERVALS: number[] = RECURRING_INTERVAL_OPTIONS.map(({ value }) => value);
+/** The option for an expense that does not repeat. */
+const NEVER = 0;
 
-/** Optional parts of an expense: the receipt image and the recurring template. */
-export function ExpenseExtras({
+/** The receipt: a tap on the row opens the file picker, the picture appears below it. */
+export function ReceiptRow({
 	shareCode,
 	imageUrl,
 	setImageUrl,
-	recurringIntervalMonths,
-	setRecurringIntervalMonths,
-	editingRecurringExpense,
-	isEditingQueuedExpense,
-	isEditingQueuedRecurring,
-	onSaveRecurringTemplate,
-	recurringTemplateCount,
-	formSaving,
-	onImageUploadingChange,
-}: ExpenseExtrasProps) {
+	uploading,
+	onUploadingChange,
+	disabled,
+}: {
+	shareCode: string;
+	imageUrl: string | null;
+	setImageUrl: Dispatch<SetStateAction<string | null>>;
+	uploading: boolean;
+	onUploadingChange: (uploading: boolean) => void;
+	disabled: boolean;
+}) {
 	const t = useTranslations('expenses-form.extras');
-	const message = useMessage();
-	const [showRecurring, setShowRecurring] = useState(false);
-	const [showReceipt, setShowReceipt] = useState(Boolean(imageUrl));
-	const [templateSaved, setTemplateSaved] = useState(false);
-	const templateCountAtStart = useRef(recurringTemplateCount);
-	const wasSavingTemplate = useRef(false);
-	// Only a click on the template button makes a save a template save; the main submit shares `formSaving`.
-	const templateRequested = useRef(false);
-	const [templateSaving, setTemplateSaving] = useState(false);
-	// The form scrolls and a toast would sit beneath the fullscreen sheet, so a line right at the button confirms instead.
-	useEffect(() => {
-		if (formSaving) {
-			if (!wasSavingTemplate.current) templateCountAtStart.current = recurringTemplateCount;
-			wasSavingTemplate.current = true;
-			setTemplateSaved(false);
-			return;
-		}
-		if (!wasSavingTemplate.current) return;
-		wasSavingTemplate.current = false;
-		const wasTemplateSave = templateRequested.current;
-		templateRequested.current = false;
-		setTemplateSaving(false);
-		if (wasTemplateSave && recurringTemplateCount > templateCountAtStart.current) {
-			setTemplateSaved(true);
-		}
-	}, [formSaving, recurringTemplateCount]);
-	// A click that fails validation never starts a save; drop the request so it cannot mark a later submit.
-	useEffect(() => {
-		if (!templateSaving || formSaving) return;
-		templateRequested.current = false;
-		setTemplateSaving(false);
-	}, [templateSaving, formSaving]);
-	useEffect(() => {
-		if (!templateSaved) return;
-		const timer = window.setTimeout(() => setTemplateSaved(false), 6000);
-		return () => window.clearTimeout(timer);
-	}, [templateSaved]);
-	const recurringOpen =
-		showRecurring || editingRecurringExpense !== null || isEditingQueuedRecurring;
+	const rowRef = useRef<HTMLDivElement>(null);
 	return (
-		<>
-			<Collapsible open={showReceipt} onOpenChange={setShowReceipt}>
-				<CollapsibleTrigger
-					render={<Button type="button" variant="ghost" className="w-full justify-start" />}
-					disabled={formSaving}
-				>
-					<Receipt data-icon="inline-start" />
-					<span className="min-w-0 flex-1 text-left">{t('addReceipt')}</span>
-					{imageUrl && (
-						<Badge variant="secondary" className="shrink-0">
-							{t('attached')}
-						</Badge>
-					)}
-					<ChevronDown
-						data-icon="inline-end"
-						className="shrink-0 transition-transform group-aria-expanded/button:rotate-180"
-					/>
-				</CollapsibleTrigger>
-				<CollapsiblePanel>
-					<div className="pt-3">
-						<ImageUploader
-							shareCode={shareCode}
-							purpose="expense"
-							value={imageUrl}
-							onChange={setImageUrl}
-							disabled={formSaving}
-							imageLabel={t('receipt')}
-							onUploadingChange={onImageUploadingChange}
-						/>
-					</div>
-				</CollapsiblePanel>
-			</Collapsible>
-			<Collapsible open={recurringOpen} onOpenChange={setShowRecurring}>
-				<CollapsibleTrigger
-					render={<Button type="button" variant="ghost" className="w-full justify-start" />}
-					disabled={formSaving || editingRecurringExpense !== null || isEditingQueuedRecurring}
-				>
-					<Repeat2 data-icon="inline-start" />
-					<span className="min-w-0 flex-1 text-left">{t('template')}</span>
-					<ChevronDown
-						data-icon="inline-end"
-						className="shrink-0 transition-transform group-aria-expanded/button:rotate-180"
-					/>
-				</CollapsibleTrigger>
-				<CollapsiblePanel>
-					<FieldGroup className="pt-3">
-						<Field>
-							<FieldLabel htmlFor="expense-interval">{t('repeat')}</FieldLabel>
-							<NativeSelect
-								id="expense-interval"
-								value={recurringIntervalMonths}
-								onChange={(event) => setRecurringIntervalMonths(Number(event.target.value))}
-								disabled={formSaving}
-								className="w-full"
-							>
-								{RECURRING_INTERVAL_OPTIONS.map(({ value }) => (
-									<NativeSelectOption key={value} value={value}>
-										{message(recurringIntervalOption(value))}
-									</NativeSelectOption>
-								))}
-							</NativeSelect>
-							<FieldDescription>{t('templateHint')}</FieldDescription>
-						</Field>
-						{!isEditingQueuedExpense && !isEditingQueuedRecurring && !editingRecurringExpense && (
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => {
-									templateRequested.current = true;
-									setTemplateSaving(true);
-									onSaveRecurringTemplate();
-								}}
-								disabled={formSaving}
-							>
-								{templateSaving && <Spinner data-icon="inline-start" aria-hidden />}
-								{t('saveAsTemplate')}
-							</Button>
-						)}
-						<output
-							className={cn(
-								'flex items-center gap-1.5 text-sm text-foreground',
-								!templateSaved && 'sr-only',
-							)}
-						>
-							{templateSaved && (
-								<>
-									<Check className="size-4 shrink-0" aria-hidden />
-									{t('templateSaved')}
-								</>
-							)}
-						</output>
-					</FieldGroup>
-				</CollapsiblePanel>
-			</Collapsible>
-		</>
+		<div
+			ref={rowRef}
+			className={cn(
+				'relative scroll-mb-7 has-[input:focus-visible]:rounded-lg has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring motion-safe:transition-transform motion-safe:has-[label:active]:scale-[0.98]',
+				// The picker of the uploader lies invisibly over the row.
+				'[&>div>label]:absolute [&>div>label]:inset-0 [&>div>label]:overflow-hidden [&>div>label]:opacity-0',
+				(imageUrl || uploading) && 'pb-4',
+				'has-[[role=alert],output]:pb-3',
+			)}
+		>
+			<DetailRow label={t('receipt')}>
+				{imageUrl ? (
+					<>
+						<CheckIcon aria-hidden strokeWidth={3} className="size-4 text-settled" />
+						{t('attached')}
+					</>
+				) : (
+					!uploading && (
+						<>
+							<PlusIcon aria-hidden className="size-4.5" />
+							{t('addReceipt')}
+						</>
+					)
+				)}
+			</DetailRow>
+			<ImageUploader
+				shareCode={shareCode}
+				purpose="expense"
+				value={imageUrl}
+				onChange={setImageUrl}
+				disabled={disabled}
+				imageLabel={t('receipt')}
+				onUploadingChange={(next) => {
+					onUploadingChange(next);
+					// The picture, or why it could not be added.
+					if (next || uploading) showLater(rowRef);
+				}}
+			/>
+		</div>
+	);
+}
+
+/** The last rows of the form: what appears in them would lie below its edge. */
+function showLater(row: RefObject<HTMLDivElement | null>): void {
+	requestAnimationFrame(() => row.current?.scrollIntoView({ block: 'nearest' }));
+}
+
+/** How often the expense comes again; a new one can also be entered once only. */
+export function RepeatRow({
+	months,
+	onChange,
+	day,
+	disabled,
+}: {
+	/** Null while the expense does not repeat. */
+	months: number | null;
+	onChange: (months: number | null) => void;
+	/** The day of a new expense, from which the next one follows; missing for a saved fixed cost. */
+	day: string | undefined;
+	disabled: boolean;
+}) {
+	const locale = useLocale();
+	const t = useTranslations('expenses-form.extras');
+	const tRecurring = useTranslations('expenses-recurring.form');
+	const rowRef = useRef<HTMLDivElement>(null);
+	const next = day && months ? new Date(nextRepeat(day, months).nextDueAt) : null;
+	return (
+		<div ref={rowRef} className="scroll-mb-7">
+			<SelectRow
+				id="expense-repeat"
+				label={t('repeat')}
+				display={months ? tRecurring('every', { months }) : t('never')}
+				value={months ?? NEVER}
+				onChange={(value) => {
+					onChange(Number(value) || null);
+					showLater(rowRef);
+				}}
+				disabled={disabled}
+			>
+				{day !== undefined && <option value={NEVER}>{t('never')}</option>}
+				{[...new Set(months ? [...INTERVALS, months] : INTERVALS)].map((value) => (
+					<option key={value} value={value}>
+						{tRecurring('every', { months: value })}
+					</option>
+				))}
+			</SelectRow>
+			{next && (
+				<FieldDescription className="pb-3">
+					{t('repeatHint', {
+						date: dateTimeFormat(locale, {
+							day: 'numeric',
+							month: 'long',
+							...(next.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+						}).format(next),
+					})}
+				</FieldDescription>
+			)}
+		</div>
 	);
 }

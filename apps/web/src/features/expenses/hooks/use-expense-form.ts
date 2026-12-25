@@ -50,10 +50,7 @@ interface UseExpenseFormOptions {
 	recurringId: string | null;
 	/** The loaded expenses, newest first; the default category is read from them. */
 	expenses: readonly Pick<Expense, 'description' | 'category' | 'paidByMemberId'>[];
-	/**
-	 * Needed to resolve `recurringId`, which names a template that may not be
-	 * loaded yet. The effect below re-runs until it appears.
-	 */
+	/** Resolves `recurringId`, whose template may not be loaded yet. */
 	recurringExpenses: readonly RecurringExpense[];
 }
 
@@ -62,10 +59,7 @@ interface UseExpenseFormOptions {
  * being edited, the inline error, and the localStorage draft that survives a
  * reload or an accidental navigation.
  *
- * Its boundary is the `start*`/`reset` entry points below; it needs no loaded data.
- *
- * Deliberately NOT included: `submitting` and the submit handlers. Those talk
- * to the API and to the offline queue, so they belong to a separate seam.
+ * Its boundary is the `start*`/`reset` entry points below; saving is not part of it.
  */
 export function useExpenseForm({
 	shareCode,
@@ -103,10 +97,14 @@ export function useExpenseForm({
 	const [invalidEditDraft, setInvalidEditDraft] = useState(false);
 	const [pendingPrefill, setPendingPrefill] = useState<ExpenseSuggestion | null>(null);
 	const [recurringSourceId, setRecurringSourceId] = useState<string | null>(null);
+	/** The form holds entries from an earlier visit, which the resident may have forgotten. */
+	const [draftKept, setDraftKept] = useState(false);
 	const extras = useExpenseFormExtras();
 	const { restore: restoreCategory } = categoryState;
 
 	const draftKey = buildDraftKey(shareCode, identityMemberId, 'expense');
+	/** Where a kept draft waits while the form edits something else. */
+	const asideKey = `${draftKey}:aside`;
 	// Lets the once-per-draft restore read the current members.
 	const membersRef = useRef(members);
 	membersRef.current = members;
@@ -119,60 +117,52 @@ export function useExpenseForm({
 		}
 	}
 
+	const { restore: restoreExtras, setParticipantIds } = extras;
+	const restoreDraft = useCallback(
+		(draft: ExpenseDraft): void => {
+			const empty = isEmptyModuleDraft('expense', draft, identityMemberId);
+			setDraftKept(!empty && !draft.queueEditId);
+			// Only editing from the offline queue opens the form directly.
+			if (draft.queueEditId && !empty) setShowForm(true);
+			const target = parseDraftEditTarget(draft.editingExpense);
+			if (target.kind === 'valid') {
+				setEditingExpense(target.reference);
+			} else if (target.kind === 'invalid') {
+				setInvalidEditDraft(true);
+				setShowForm(true);
+				setFormError({ key: 'expenses-form.notices.draftBrokenKept' });
+			}
+			if (draft.description) setDescriptionState(draft.description);
+			// A draft is untrusted storage; only known category codes are restored.
+			restoreCategory(draft);
+			if (draft.amountStr) setAmountStr(draft.amountStr);
+			if (draft.imageUrl !== undefined) setImageUrl(draft.imageUrl);
+			if (draft.paidByMemberId) setPaidByMemberId(draft.paidByMemberId);
+			// Queued expenses always carry per-person amounts; an equal split stays an equal split.
+			const queuedParticipants =
+				draft.queueEditId !== undefined && draft.splitMode === 'manual'
+					? queuedEqualParticipants(draft, membersRef.current, locale)
+					: null;
+			if (draft.splitMode) setSplitMode(queuedParticipants ? 'equal' : draft.splitMode);
+			if (draft.manualSplits && !queuedParticipants) setManualSplits(draft.manualSplits);
+			// An untouched form opens on today, not on the day it was last open.
+			restoreExtras(empty ? { ...draft, occurredOn: null } : draft);
+			if (queuedParticipants) {
+				setParticipantIds(participantsOrAll(queuedParticipants, membersRef.current));
+			}
+			if (typeof draft.recurringSourceId === 'string')
+				setRecurringSourceId(draft.recurringSourceId);
+			restoreQueued(draft);
+		},
+		[identityMemberId, locale, restoreCategory, restoreExtras, restoreQueued, setParticipantIds],
+	);
+
 	// Restore the stored draft once; `draftHydrated` keeps the empty initial state from overwriting it.
 	useEffect(() => {
 		const draft = readDraft<ExpenseDraft>(draftKey);
-		if (!draft) {
-			setDraftHydrated(true);
-			return;
-		}
-		// A stored draft restores silently and shows when the add form opens; only editing from the offline queue opens it directly.
-		if (draft.queueEditId && !isEmptyModuleDraft('expense', draft, identityMemberId)) {
-			setShowForm(true);
-		}
-		const target = parseDraftEditTarget(draft.editingExpense);
-		if (target.kind === 'valid') {
-			setEditingExpense(target.reference);
-		} else if (target.kind === 'invalid') {
-			setInvalidEditDraft(true);
-			setShowForm(true);
-			setFormError({ key: 'expenses-form.notices.draftBrokenKept' });
-		}
-		if (draft.description) setDescriptionState(draft.description);
-		// A draft is untrusted storage; only known category codes are restored.
-		restoreCategory(draft);
-		if (draft.amountStr) setAmountStr(draft.amountStr);
-		if (draft.imageUrl !== undefined) setImageUrl(draft.imageUrl);
-		if (draft.paidByMemberId) setPaidByMemberId(draft.paidByMemberId);
-		// Queued expenses always carry per-person amounts; an equal split stays an equal split.
-		const queuedParticipants =
-			draft.queueEditId !== undefined && draft.splitMode === 'manual'
-				? queuedEqualParticipants(draft, membersRef.current, locale)
-				: null;
-		const queuedEqual = queuedParticipants !== null;
-		if (draft.splitMode) setSplitMode(queuedEqual ? 'equal' : draft.splitMode);
-		if (draft.manualSplits && !queuedEqual) setManualSplits(draft.manualSplits);
-		// An untouched form opens on today, not on the day it was last open.
-		extras.restore(
-			isEmptyModuleDraft('expense', draft, identityMemberId)
-				? { ...draft, occurredOn: null }
-				: draft,
-		);
-		if (queuedParticipants) {
-			extras.setParticipantIds(participantsOrAll(queuedParticipants, membersRef.current));
-		}
-		if (typeof draft.recurringSourceId === 'string') setRecurringSourceId(draft.recurringSourceId);
-		restoreQueued(draft);
+		if (draft) restoreDraft(draft);
 		setDraftHydrated(true);
-	}, [
-		draftKey,
-		identityMemberId,
-		extras.restore,
-		extras.setParticipantIds,
-		locale,
-		restoreCategory,
-		restoreQueued,
-	]);
+	}, [draftKey, restoreDraft]);
 
 	useEffect(() => {
 		if (!draftHydrated) return;
@@ -209,9 +199,8 @@ export function useExpenseForm({
 		splitMode,
 	]);
 
-	// A draft can name a member who has since left, or was written while a
-	// different identity was active. Falling back to the current user keeps the
-	// payer select from showing an empty value.
+	// A draft can name a member who has since left or come from another identity; without this the
+	// payer select would show an empty value.
 	useEffect(() => {
 		if (!draftHydrated) return;
 		if (members.some((m) => m.id === paidByMemberId)) return;
@@ -238,6 +227,7 @@ export function useExpenseForm({
 			setEditingRecurringExpense(null);
 			setFormError(null);
 			setPendingPrefill(null);
+			setDraftKept(false);
 			setShowForm(true);
 		},
 		[draftKey, extras.reset, applyCategoryPrefill, clearQueued],
@@ -284,9 +274,22 @@ export function useExpenseForm({
 		setEditingRecurringExpense(null);
 		clearQueued();
 		setPendingPrefill(null);
+		setDraftKept(false);
+		const aside = readDraft<ExpenseDraft>(asideKey);
+		if (!aside) return;
+		removeDraft(asideKey);
+		restoreDraft(aside);
+	}
+
+	/** Editing takes over the form: a draft kept in it waits until that is done. */
+	function setDraftAside(): void {
+		const draft = draftKept && readDraft<ExpenseDraft>(draftKey);
+		if (draft) writeDraft(asideKey, draft);
+		setDraftKept(false);
 	}
 
 	function startEdit(expense: Expense): void {
+		setDraftAside();
 		setRecurringSourceId(null);
 		setPendingPrefill(null);
 		setDescriptionState(expense.description);
@@ -294,9 +297,8 @@ export function useExpenseForm({
 		setAmountStr(formatCentsInput(expense.amountCents, locale));
 		setImageUrl(expense.imageUrl);
 		setPaidByMemberId(expense.paidByMemberId);
-		// "Equal" only if every share is an equal part among active members (all or a subset), as
-		// largest-remainder rounding produces it; shares that differ by a cent, or a moved-out
-		// member's share, make it a manual split.
+		// "Equal" only as largest-remainder rounding produces it among active members (all or a
+		// subset); a share that differs by a cent or of someone who moved out makes it a manual split.
 		const participants = equalSplitParticipants(expense.amountCents, expense.splits, members);
 		extras.load({
 			occurredOn: isoToInputDate(expense.occurredAt),
@@ -324,6 +326,7 @@ export function useExpenseForm({
 	}
 
 	function startRecurringEdit(template: RecurringExpense): void {
+		setDraftAside();
 		setRecurringSourceId(null);
 		setPendingPrefill(null);
 		setDescriptionState(template.description);
@@ -379,6 +382,12 @@ export function useExpenseForm({
 		draftKey,
 		pendingPrefill,
 		recurringSourceId,
+		draftKept,
+		/** Closes the form with what is in it, for a later visit. */
+		keepDraft: () => {
+			setDraftKept(true);
+			setShowForm(false);
+		},
 		acceptPendingPrefill: () => {
 			if (pendingPrefill) applyPrefill(pendingPrefill);
 		},

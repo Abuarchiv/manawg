@@ -68,7 +68,7 @@ test('no mail shouts: subjects and texts carry no exclamation mark', () => {
 test('every mail renders a full HTML document and a text body', () => {
 	for (const mail of ALL) {
 		assert.match(mail.html, /<!DOCTYPE html>/);
-		assert.ok(mail.html.includes('manawg-mark-96.png'), 'mark in the head');
+		assert.ok(mail.html.includes('manawg-mark-96-light.png'), 'mark in the head');
 		assert.ok(mail.text.length > 40);
 	}
 });
@@ -88,7 +88,7 @@ test('reminder names the creditor and amount in the subject and lists the items'
 	const mail = ALL[2];
 	assert.ok(mail);
 	assert.equal(mail.subject, `Noch offen bei Jonas: ${formatEuroCents(2340)}`);
-	assert.equal(mail.preheader, 'Ältester Posten 9 Tage alt.');
+	assert.equal(mail.preheader, 'Offen seit 9 Tagen.');
 	assert.ok(mail.text.includes(`Einkauf Edeka (25.09.) ${formatEuroCents(1420)}`));
 	assert.ok(mail.html.includes('#E7000B'), 'owed amount uses the debt colour');
 	assert.ok(mail.text.includes(`Abbestellen: ${APP_ORIGIN}/api/email/unsubscribe?t=y`));
@@ -224,7 +224,7 @@ test('English invitation and reminder use the English wording and formats', () =
 		reminder?.subject,
 		`${formatEuroCents(2340, 'EUR', { locale: 'en' })} to Jonas, still open`,
 	);
-	assert.equal(reminder?.preheader, 'The oldest item is 9 days old.');
+	assert.equal(reminder?.preheader, 'Open for 9 days.');
 	assert.ok(reminder?.text.includes('−€23.40'));
 });
 
@@ -299,8 +299,8 @@ test('the invitation people block keeps emoji and short names well-formed', () =
 	});
 	assert.ok(mail.html.isWellFormed());
 	assert.ok(!mail.html.includes('\uFFFD'));
-	assert.ok(mail.html.includes('>😀M<'));
-	assert.ok(mail.html.includes('>AN<'));
+	assert.ok(mail.html.includes('>😀<'));
+	assert.ok(mail.html.includes('>A<'));
 });
 
 test('German stays the default and an explicit de renders the same mail', () => {

@@ -12,13 +12,14 @@ const checkboxVariants = cva(
 	{
 		variants: {
 			variant: {
-				default: 'bg-background border',
+				default:
+					'bg-background border-[1.5px] border-input [&[data-checked],&[data-indeterminate]]:border-primary',
 				accent: 'bg-input',
 			},
 			size: {
-				default: 'size-5 rounded-sm',
-				sm: 'size-4.5 rounded-[5px]',
-				lg: 'size-6 rounded-[7px]',
+				default: 'size-6 rounded-full',
+				sm: 'size-5 rounded-full',
+				lg: 'size-7.5 rounded-full',
 			},
 		},
 		defaultVariants: {
@@ -31,9 +32,9 @@ const checkboxVariants = cva(
 const checkboxIndicatorVariants = cva('', {
 	variants: {
 		size: {
-			default: 'size-3.5',
+			default: 'size-4',
 			sm: 'size-3',
-			lg: 'size-4',
+			lg: 'size-4.5',
 		},
 	},
 	defaultVariants: {

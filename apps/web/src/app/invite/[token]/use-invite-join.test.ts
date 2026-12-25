@@ -11,6 +11,7 @@ let effects: Array<{ slot: number; run: Effect }> = [];
 let cleanups = new Map<number, () => void>();
 let signedIn = false;
 let pushed: string[] = [];
+let previewAnswer: () => Response;
 
 mock.module('react', {
 	namedExports: {
@@ -90,12 +91,13 @@ beforeEach(() => {
 	signedIn = false;
 	page.visibilityState = 'visible';
 	browser.userAgent = IPHONE;
+	previewAnswer = () => Response.json({ wgName: 'Altbau', inviterName: 'Mika', memberCount: 1 });
 	const stubs = {
 		document: page,
 		navigator: browser,
 		fetch: async (url: string, init?: RequestInit) => {
 			if (url.endsWith('/preview')) {
-				return Response.json({ wgName: 'Altbau', inviterName: 'Mika', memberCount: 1 });
+				return previewAnswer();
 			}
 			if (init?.method === 'POST') return Response.json({ member: { id: 'm1' } });
 			return Response.json({ wg: { name: 'Altbau', shareCode: 'MTE8PZAT' } });
@@ -184,3 +186,28 @@ for (const [name, userAgent] of [
 		assert.deepEqual(captured, ['invite_opened']);
 	});
 }
+
+for (const [name, answer, preview] of [
+	[
+		'a whole answer',
+		{ wgName: 'Altbau', inviterName: 'Mika', memberCount: 3 },
+		['Altbau', 'Mika', 3],
+	],
+	['no inviter and no count', { wgName: 'Altbau' }, ['Altbau', null, 0]],
+	['no flat', { inviterName: 'Mika' }, null],
+	['nothing', null, null],
+] as const) {
+	test(`the invitation shows only what the server names: ${name}`, async () => {
+		previewAnswer = () => Response.json(answer);
+		const shown = (await settle()).preview;
+		assert.deepEqual(shown && [shown.wgName, shown.inviterName, shown.memberCount], preview);
+	});
+}
+
+test('a preview that fails leaves the join button, a link that is gone does not', async () => {
+	previewAnswer = () => new Response(null, { status: 503 });
+	assert.equal((await settle()).phase.kind, 'signed-out');
+	slots = [];
+	previewAnswer = () => new Response(null, { status: 404 });
+	assert.equal((await settle()).phase.kind, 'dead');
+});

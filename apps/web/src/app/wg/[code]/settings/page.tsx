@@ -1,10 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { StageSheet } from '@/components/wg/Stage';
+import { InviteSheet } from '@/components/wg/settings/InviteSheet';
+import { MemberSheet } from '@/components/wg/settings/MemberSheet';
+import { SETTINGS_TITLE_ID } from '@/components/wg/settings/rows';
+import { SettingsStage } from '@/components/wg/settings/SettingsStage';
+import { useInviteLink } from '@/components/wg/settings/use-invite-link';
 import { useWg } from '@/components/wg/WgContextProvider';
 import {
 	buildEmptyExportSummary,
@@ -12,21 +16,29 @@ import {
 	type ExportSectionCounts,
 } from '@/composition/export';
 import { wgLoadError } from '@/core/guards/load-errors';
-import type { SettingsTab } from '@/core/guards/settings-tabs';
-import { getSettingsTabFromHash, SETTINGS_TABS } from '@/core/guards/settings-tabs';
+import { SETTINGS_TABS } from '@/core/guards/settings-tabs';
+import { useSettingsTab } from '@/core/hooks/use-settings-tab';
 import { apiFetch } from '@/core/infra/api-client';
 import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
+import { storyThings } from '../_components/story-things';
+import { useMemberFacts } from './use-member-facts';
 
-// Mimics title row plus card so the tab content barely jumps.
+// Heading, faces and the theme pictures, the shape of the first tab, so the content barely jumps.
 const tabFallback = () => (
-	<div className="grid gap-2.5" aria-hidden>
-		{[0, 1, 2].map((i) => (
-			<div key={i} className="grid gap-1">
-				<Skeleton className="h-3 w-24" />
-				<Skeleton className="h-32 w-full rounded-xl" />
-			</div>
-		))}
+	<div className="grid gap-3" aria-hidden>
+		<Skeleton className="my-2 h-7 w-32" />
+		<div className="flex gap-12">
+			<Skeleton className="size-[46px] rounded-full" />
+			<Skeleton className="size-[46px] rounded-full" />
+			<Skeleton className="size-[46px] rounded-full" />
+		</div>
+		<Skeleton className="mt-6 h-6 w-32" />
+		<div className="grid grid-cols-3 gap-2.5">
+			<Skeleton className="h-[90px] rounded-2xl" />
+			<Skeleton className="h-[90px] rounded-2xl" />
+			<Skeleton className="h-[90px] rounded-2xl" />
+		</div>
 	</div>
 );
 
@@ -60,17 +72,35 @@ const DataTab = dynamic(() => loadDataTab().then((m) => m.DataTab), {
 });
 
 export default function SettingsPage() {
-	const { wg, members, identity } = useWg();
-	const t = useTranslations('settings');
+	const { wg, members, identity, refreshMembers } = useWg();
 	const m = useMessage();
+	const inviteLink = useInviteLink(wg.shareCode, identity.memberId);
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const [exportSummary, setExportSummary] =
 		useState<ReturnType<typeof buildExportSummaryFromCounts>>(buildEmptyExportSummary);
 	const [exportSummaryError, setExportSummaryError] = useState<Message | null>(null);
-	// The summary starts with zero counts so the CSV select has its sections; they are shown only once loaded.
+	// The summary starts with zero counts so the CSV tiles are there at once; they are shown only once loaded.
 	const [exportCountsLoaded, setExportCountsLoaded] = useState(false);
-	// The hash is read in the mount effect below: reading it here would differ from the server render.
-	const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+	const activeTab = useSettingsTab();
+	const [openMemberId, setOpenMemberId] = useState<string | null>(null);
+	const openMember = members.find((member) => member.id === openMemberId) ?? null;
+	// For a flatmate's sheet and for leaving, which is on the access tab.
+	const facts = useMemberFacts(
+		wg.shareCode,
+		identity.memberId,
+		openMember !== null || activeTab === 'access',
+	);
+	const debts = facts === null ? null : facts?.debts;
+	const latest = new Set(
+		facts?.stories
+			.filter((story) => story.memberId === openMemberId)
+			.flatMap((story) => storyThings(story)),
+	);
+
+	// The layout's roster has no roles; load them so that the admin badge is right from the start.
+	useEffect(() => {
+		void refreshMembers();
+	}, [refreshMembers]);
 
 	// Preload tab chunks: offline, every tab switch would otherwise fail, and the import stays cached.
 	useEffect(() => {
@@ -107,115 +137,64 @@ export default function SettingsPage() {
 		};
 	}, [activeTab, encodedShareCode, identity.memberId]);
 
-	// After a tab switch, scroll to the start of the new content, not into the middle (scroll padding keeps the bar clear).
+	// Another page of the settings starts at its top, and a screen reader hears its name.
 	const previousTab = useRef(activeTab);
 	useEffect(() => {
 		if (previousTab.current === activeTab) return;
 		previousTab.current = activeTab;
-		const frame = requestAnimationFrame(() => {
-			const strip = document.querySelector<HTMLElement>('[data-sticky-tabs]');
-			const panel = document.querySelector<HTMLElement>('[role="tabpanel"]');
-			if (!strip || !panel) return;
-			if (panel.getBoundingClientRect().top < strip.getBoundingClientRect().bottom)
-				panel.scrollIntoView({ block: 'start' });
-		});
-		return () => cancelAnimationFrame(frame);
+		window.scrollTo({ top: 0 });
+		document.getElementById(SETTINGS_TITLE_ID)?.focus({ preventScroll: true });
 	}, [activeTab]);
 
-	useEffect(() => {
-		const update = () => setActiveTab(getSettingsTabFromHash(window.location.hash));
-		window.addEventListener('hashchange', update);
-		update();
-		return () => window.removeEventListener('hashchange', update);
-	}, []);
-
-	// WCAG 2.4.11: measure the sticky tab strip so the scroll-padding rule in
-	// globals.css (html:has([data-sticky-tabs])) clears exactly its height,
-	// including when text scaling wraps it onto a second line.
-	useEffect(() => {
-		const tabsList = document.querySelector<HTMLElement>('[data-sticky-tabs]');
-		if (!tabsList) return;
-		const setHeight = () => {
-			document.documentElement.style.setProperty(
-				'--settings-tabs-height',
-				`${tabsList.getBoundingClientRect().height}px`,
-			);
-		};
-		setHeight();
-		const observer = new ResizeObserver(setHeight);
-		observer.observe(tabsList);
-		return () => observer.disconnect();
-	}, []);
-
 	return (
-		<div
-			data-household-content
-			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
-		>
-			<h1 className="font-heading min-w-0 flex-1 text-base font-semibold tracking-tight break-words text-foreground">
-				{t('title')}
+		<div data-household-content className="mx-auto flex w-full min-w-0 flex-1 flex-col">
+			<h1 id={SETTINGS_TITLE_ID} tabIndex={-1} className="sr-only">
+				{m({
+					key: SETTINGS_TABS.find(({ id }) => id === activeTab)?.label ?? 'shell.nav.settings',
+				})}
 			</h1>
-			<div className="min-w-0">
-				<Tabs
-					className="min-w-0"
-					value={activeTab}
-					onValueChange={(next) => {
-						const tabId = next as SettingsTab;
-						const target = SETTINGS_TABS.find((t) => t.id === tabId);
-						if (target) window.history.replaceState(null, '', target.hash);
-						setActiveTab(tabId);
-					}}
+			{activeTab === 'profile' && <SettingsStage />}
+			<StageSheet className="flex-1 gap-0">
+				<div
+					key={activeTab}
+					className="flex min-w-0 flex-col gap-8 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
 				>
-					<TabsList
-						data-sticky-tabs
-						className="sticky z-20 flex flex-wrap before:absolute before:-inset-x-4 before:-top-[var(--sticky-tabs-mask)] before:h-[var(--sticky-tabs-mask)] before:bg-background before:content-[''] h-auto min-w-0 max-w-full w-full gap-1 rounded-xl p-1"
-						style={{
-							top: 'calc(env(safe-area-inset-top, 0px) + var(--banner-stack-height, 0px) + 0.5rem)',
-						}}
-					>
-						{SETTINGS_TABS.map((tab) => (
-							<TabsTrigger
-								key={tab.id}
-								value={tab.id}
-								id={`tab-${tab.id}`}
-								className="min-w-fit flex-[1_1_auto] px-1 text-center text-xs [overflow-wrap:normal]"
-							>
-								{m({ key: tab.label })}
-							</TabsTrigger>
-						))}
-					</TabsList>
+					{activeTab === 'profile' && (
+						<ProfileTab onInvite={inviteLink.start} onOpenMember={setOpenMemberId} />
+					)}
 
-					<TabsContent
-						value={activeTab}
-						className="mt-2 grid min-w-0 max-w-full gap-2.5 outline-none"
-					>
-						{activeTab === 'profile' && (
-							<ProfileTab
-								memberName={identity.name}
-								wgName={wg.name}
-								shareCode={wg.shareCode}
-								memberId={identity.memberId}
-							/>
-						)}
+					{activeTab === 'notifications' && (
+						<NotificationSection code={wg.shareCode} memberId={identity.memberId} />
+					)}
 
-						{activeTab === 'notifications' && (
-							<NotificationSection code={wg.shareCode} memberId={identity.memberId} />
-						)}
+					{activeTab === 'access' && (
+						<AccessTab
+							wg={wg}
+							members={members}
+							identity={identity}
+							inviteLink={inviteLink}
+							debts={debts}
+						/>
+					)}
 
-						{activeTab === 'access' && <AccessTab wg={wg} members={members} identity={identity} />}
-
-						{activeTab === 'data' && (
-							<DataTab
-								wg={wg}
-								identity={identity}
-								exportSummary={exportSummary}
-								exportSummaryError={exportSummaryError}
-								exportCountsLoaded={exportCountsLoaded}
-							/>
-						)}
-					</TabsContent>
-				</Tabs>
-			</div>
+					{activeTab === 'data' && (
+						<DataTab
+							wg={wg}
+							identity={identity}
+							exportSummary={exportSummary}
+							exportSummaryError={exportSummaryError}
+							exportCountsLoaded={exportCountsLoaded}
+						/>
+					)}
+				</div>
+			</StageSheet>
+			<InviteSheet link={inviteLink} />
+			<MemberSheet
+				member={openMember}
+				debts={debts}
+				latest={[...latest]}
+				onClose={() => setOpenMemberId(null)}
+			/>
 		</div>
 	);
 }

@@ -1,20 +1,23 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
 	MessageScroller,
-	MessageScrollerButton,
 	MessageScrollerContent,
 	MessageScrollerProvider,
 	MessageScrollerViewport,
 } from '@/components/ui/message-scroller';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
-import { haptic } from '@/shared/lib/haptics';
+import { cn } from '@/shared/lib/cn';
 import { chatDraftKey } from '../chat-draft';
+import type { OutboxItem } from '../chat-outbox';
 import { previewBody } from '../chat-pure';
+import type { ChatMessageInput, PendingChatSendRequest } from '../chat-send';
+import { writtenText } from '../chat-story';
+import { useChatOutbox } from '../hooks/use-chat-outbox';
 import { type ChatMessageDto, type ChatReactionRow, useChatRoom } from '../hooks/use-chat-room';
 import { useChatViewportFit } from '../hooks/use-chat-viewport-fit';
 import { ChatBanner } from './ChatBanner';
@@ -24,12 +27,8 @@ import {
 	ChatLoadErrorPlaceholder,
 	ChatLoadingPlaceholder,
 } from './ChatPlaceholder';
+import { JumpToNewest } from './JumpToNewest';
 import { MessageList } from './MessageList';
-
-const HIGHLIGHT_MS = 2500;
-// Lets the first page lay out before the deep-linked message is scrolled to.
-const HASH_JUMP_DELAY_MS = 120;
-const SCROLL_AFTER_SEND_DELAY_MS = 100;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -51,6 +50,15 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 	const { members, identity, isAdmin } = useWg();
 	const chat = useChatRoom({ wgId, shareCode, initialMessages, initialReactions });
 	const { messages } = chat;
+	const draftKey = chatDraftKey(shareCode, identity.memberId);
+	const outbox = useChatOutbox({
+		draftKey,
+		memberId: identity.memberId,
+		messages,
+		deliver: chat.sendMessage,
+	});
+	const shown = useMemo(() => [...messages, ...outbox.outgoing], [messages, outbox.outgoing]);
+	const online = useOnlineStatus();
 	// An explicit scroll behavior overrides the reduced-motion CSS rule, so the button reads the preference itself.
 	const reducedMotion = useSyncExternalStore(
 		subscribeReducedMotion,
@@ -60,6 +68,7 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 	const chatRootRef = useRef<HTMLDivElement | null>(null);
 	const [replyToId, setReplyToId] = useState<string | null>(null);
 	const [replyFocusRequest, setReplyFocusRequest] = useState(0);
+	const [returned, setReturned] = useState<OutboxItem | null>(null);
 	useChatViewportFit(chatRootRef);
 
 	const readerIds = useMemo(
@@ -70,53 +79,6 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 		() => members.filter((m) => m.active).map((m) => ({ id: m.id, name: m.name })),
 		[members],
 	);
-	const listMembers = useMemo(
-		() => members.map((m) => ({ id: m.id, name: m.name, color: m.color ?? null })),
-		[members],
-	);
-
-	// A mention push opens `/chat#message-<id>`: bring that message into view once it is rendered.
-	const jumpedToHashRef = useRef(false);
-	const messageCount = messages.length;
-	const { hasMoreOlder, loadingOlder, olderError } = chat;
-	const loadOlderForHash = useStableCallback(() => void chat.loadOlder());
-	// A mention opened while the chat is already showing changes only the fragment: run the jump again.
-	const [hashVersion, setHashVersion] = useState(0);
-	useEffect(() => {
-		const onHashChange = () => {
-			jumpedToHashRef.current = false;
-			setHashVersion((version) => version + 1);
-		};
-		window.addEventListener('hashchange', onHashChange);
-		return () => window.removeEventListener('hashchange', onHashChange);
-	}, []);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: hashVersion restarts the jump when the fragment changes
-	useEffect(() => {
-		if (jumpedToHashRef.current || messageCount === 0) return;
-		const target = /^#(message-[\w-]+)$/.exec(window.location.hash)?.[1];
-		if (!target) {
-			jumpedToHashRef.current = true;
-			return;
-		}
-		const timer = window.setTimeout(() => {
-			const element = document.getElementById(target);
-			if (!element) {
-				// An older message is not in the first page: page backwards until it appears or the
-				// history is exhausted.
-				if (hasMoreOlder && !loadingOlder && !olderError) loadOlderForHash();
-				else if (!hasMoreOlder) jumpedToHashRef.current = true;
-				return;
-			}
-			jumpedToHashRef.current = true;
-			element.scrollIntoView({ block: 'center' });
-			element.classList.add('ring-2', 'ring-inset', 'ring-ring');
-			window.setTimeout(
-				() => element.classList.remove('ring-2', 'ring-inset', 'ring-ring'),
-				HIGHLIGHT_MS,
-			);
-		}, HASH_JUMP_DELAY_MS);
-		return () => window.clearTimeout(timer);
-	}, [messageCount, hasMoreOlder, loadingOlder, olderError, loadOlderForHash, hashVersion]);
 
 	const replyTo = replyToId ? (messages.find((m) => m.id === replyToId) ?? null) : null;
 	const replyToSender = replyTo?.senderMemberId
@@ -128,65 +90,82 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 	const stableUnreact = useStableCallback(chat.unreact);
 	const stableEdit = useStableCallback(chat.editMessage);
 	const stableDelete = useStableCallback(chat.deleteMessage);
-	// Always bring the own message to the end of the list, even when scrolled up.
-	const send = useStableCallback(async (...args: Parameters<typeof chat.sendMessage>) => {
-		const ok = await chat.sendMessage(...args);
-		if (ok) {
-			setTimeout(() => {
-				const el = chat.scrollRef.current;
-				if (el) el.scrollTop = el.scrollHeight;
-			}, SCROLL_AFTER_SEND_DELAY_MS);
-		}
-		return ok;
-	});
+	function send(input: ChatMessageInput, pending: PendingChatSendRequest | null) {
+		outbox.send(input, pending);
+		// Always bring the own message to the end of the list, even when scrolled up.
+		requestAnimationFrame(() => {
+			const view = chat.scrollRef.current;
+			if (view) view.scrollTop = view.scrollHeight;
+		});
+	}
+	const { takeBack } = outbox;
+	const onTakeBack = useCallback((id: string) => setReturned(takeBack(id)), [takeBack]);
 	const onReply = useCallback((id: string) => {
 		setReplyToId(id);
 		setReplyFocusRequest((request) => request + 1);
 	}, []);
 
+	const isEmpty =
+		shown.length === 0 && !chat.bootstrapping && !chat.bootstrapError && !chat.hasMoreOlder;
+	const loadFailed = chat.bootstrapError && shown.length === 0;
+	const isLoading = chat.bootstrapping && messages.length === 0;
+	// Offline, the banner above the chat already says it.
+	const isStale = chat.refreshError && !chat.bootstrapping && !loadFailed && online;
+	// Outside the scroller, which would open a tall placeholder at its end.
+	const placeholder = isLoading ? (
+		<ChatLoadingPlaceholder />
+	) : loadFailed ? (
+		<ChatLoadErrorPlaceholder onRetry={() => void chat.loadInitialMessages()} />
+	) : isEmpty ? (
+		<ChatEmptyPlaceholder alone={readerIds.length === 0} />
+	) : null;
+
 	return (
-		<div ref={chatRootRef} className="relative flex min-h-0 flex-1 flex-col bg-background">
-			{chat.readError && (
-				<ChatBanner
-					message={t('readError')}
-					actionLabel={t('readRetry')}
-					onAction={chat.markLatestRead}
-				/>
+		<div ref={chatRootRef} className="relative flex min-h-0 flex-1 flex-col">
+			{isStale && (
+				<div className="absolute inset-x-0 top-[64px] z-1">
+					<ChatBanner
+						message={t('stale')}
+						actionLabel={t('retry')}
+						onAction={() => void chat.refresh()}
+					/>
+				</div>
 			)}
-			{chat.refreshError && !chat.bootstrapError && !chat.bootstrapping && (
-				<ChatBanner
-					message={t('stale')}
-					actionLabel={t('retry')}
-					onAction={() => void chat.refresh()}
-				/>
-			)}
-			<MessageScrollerProvider
-				autoScroll
-				defaultScrollPosition="end"
-				scrollEdgeThreshold={120}
-				scrollPreviousItemPeek={0}
-			>
-				<MessageScroller className="flex-1">
-					<MessageScrollerViewport
-						ref={chat.scrollRef}
-						preserveScrollOnPrepend
-						aria-label={t('logAria')}
-						className="[scroll-behavior:auto]!"
+			{placeholder ? (
+				<div className="min-h-0 flex-1">
+					<div
+						className={cn(
+							'absolute inset-0 flex flex-col overflow-y-auto pt-[64px] pb-(--thumb-action-space,4.5rem)',
+							isLoading && 'justify-end overflow-hidden',
+						)}
 					>
-						<MessageScrollerContent
+						{placeholder}
+					</div>
+				</div>
+			) : (
+				<MessageScrollerProvider
+					autoScroll
+					defaultScrollPosition="end"
+					scrollEdgeThreshold={120}
+					scrollPreviousItemPeek={0}
+				>
+					<MessageScroller className="flex-1">
+						<MessageScrollerViewport
+							ref={chat.scrollRef}
+							preserveScrollOnPrepend
 							aria-label={t('logAria')}
-							className="mx-auto w-full max-w-3xl gap-2 px-3 py-2"
+							// Messages pass behind the header and the field; what is scrolled to stays clear of both.
+							className="scroll-pt-[64px] scroll-pb-(--thumb-action-space,4.5rem) [scroll-behavior:auto]!"
 						>
-							{chat.bootstrapping ? (
-								<ChatLoadingPlaceholder />
-							) : chat.bootstrapError ? (
-								<ChatLoadErrorPlaceholder onRetry={() => void chat.loadInitialMessages()} />
-							) : messages.length === 0 && !chat.hasMoreOlder ? (
-								<ChatEmptyPlaceholder />
-							) : (
+							<MessageScrollerContent
+								aria-label={t('logAria')}
+								// Bubbles grow from the bottom.
+								className="justify-end gap-0 pt-[64px] pb-(--thumb-action-space,4.5rem)"
+							>
 								<MessageList
-									messages={messages}
-									members={listMembers}
+									messages={shown}
+									listKey={outbox.bubbleKey}
+									members={members}
 									currentMemberId={identity.memberId}
 									shareCode={shareCode}
 									firstUnreadId={chat.firstUnreadId}
@@ -204,41 +183,46 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 									onEdit={stableEdit}
 									onDelete={stableDelete}
 									onReply={onReply}
+									onRetry={outbox.retry}
+									onTakeBack={onTakeBack}
 								/>
-							)}
-							{/* No MessageScrollerItem: an item before the real messages would consume the one-time start position "end" on an empty list. */}
-							<div ref={chat.readSentinelRef} className="h-px shrink-0" aria-hidden />
-						</MessageScrollerContent>
-					</MessageScrollerViewport>
-					<MessageScrollerButton
-						direction="end"
-						aria-label={t('scrollEnd')}
-						behavior={reducedMotion ? 'auto' : 'smooth'}
-						className="inset-s-auto end-3 translate-x-0 rounded-full shadow-md rtl:translate-x-0"
-						onClick={() => haptic('selection')}
-					>
-						<ChevronDown aria-hidden />
-						<span className="sr-only">{t('scrollEnd')}</span>
-					</MessageScrollerButton>
-				</MessageScroller>
-			</MessageScrollerProvider>
+								{/* No MessageScrollerItem, which would count as a message. */}
+								<div ref={chat.readSentinelRef} className="h-px shrink-0" aria-hidden />
+							</MessageScrollerContent>
+						</MessageScrollerViewport>
+						<JumpToNewest
+							messages={messages}
+							currentMemberId={identity.memberId}
+							reducedMotion={reducedMotion}
+						/>
+					</MessageScroller>
+				</MessageScrollerProvider>
+			)}
 			<ChatComposer
 				key={`${shareCode}:${identity.memberId}`}
-				draftKey={chatDraftKey(shareCode, identity.memberId)}
-				error={chat.sendError}
+				draftKey={draftKey}
 				members={composerMembers}
 				currentMemberId={identity.memberId}
 				replyToMessageId={replyToId}
 				replyFocusRequest={replyFocusRequest}
 				replyToPreview={
 					replyTo
-						? previewBody(replyTo.body ?? (replyTo.imageUrl ? t('imagePreview') : ''), 80)
+						? previewBody(
+								writtenText(
+									replyTo.body,
+									members.map((m) => m.name),
+								) ?? (replyTo.imageUrl ? t('imagePreview') : ''),
+								80,
+							)
 						: null
 				}
 				replyToSenderName={replyToSender?.name ?? null}
+				replyToOwn={replyTo?.senderMemberId === identity.memberId}
 				onClearReply={() => setReplyToId(null)}
 				onRestoreReply={setReplyToId}
+				returned={returned}
 				onSend={send}
+				showStarters={isEmpty && readerIds.length > 0}
 			/>
 		</div>
 	);

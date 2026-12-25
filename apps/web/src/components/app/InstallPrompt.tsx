@@ -1,15 +1,14 @@
 'use client';
 
-import { Download, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardTitle } from '@/components/ui/card';
-import { LogoMark } from '@/components/ui/LogoMark';
+import { CloseIcon } from '@/components/ui/icons';
 import { useHasToasts } from '@/components/ui/Toast';
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
+import { cn } from '@/shared/lib/cn';
 import {
 	type BeforeInstallEvent,
 	isAppInstalled,
@@ -17,8 +16,8 @@ import {
 	triggerInstall,
 } from '@/shared/lib/pwa-install';
 
-// The manual-steps dialog pulls in the whole dialog stack, so it loads only when the prompt shows
-// it. The fallback is a disabled button of the same size, so the prompt does not jump.
+// The sheet with the manual steps pulls in the whole drawer stack, so it loads only when the
+// prompt shows it. The fallback is a disabled button of the same size, so the prompt does not jump.
 const InstallButton = dynamic(() => import('./InstallButton').then((m) => m.InstallButton), {
 	loading: InstallButtonPlaceholder,
 });
@@ -26,9 +25,8 @@ const InstallButton = dynamic(() => import('./InstallButton').then((m) => m.Inst
 function InstallButtonPlaceholder() {
 	const t = useTranslations('shell.installPrompt');
 	return (
-		<Button type="button" disabled className="h-auto w-full whitespace-normal py-2">
-			<Download data-icon="inline-start" aria-hidden />
-			{t('howTo')}
+		<Button type="button" disabled>
+			{t('install')}
 		</Button>
 	);
 }
@@ -39,7 +37,9 @@ const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 /** Delay before the prompt appears, so it does not compete with the first paint. */
 const SHOW_DELAY_MS = 1200;
 /** Gap in px between the prompt and the content that ends above it. */
-const PROMPT_GAP_PX = 8;
+const PROMPT_GAP_PX = 6;
+/** One request at a time: the invitation of a new flat goes first. */
+const WAITS_FOR_INVITE = '[html:has([data-invite-card])_&]:hidden';
 
 function dismissedRecently(): boolean {
 	const at = Number(safeLocalStorage()?.getItem(DISMISSED_KEY));
@@ -47,7 +47,7 @@ function dismissedRecently(): boolean {
 }
 
 /**
- * Floating install prompt — shown on the start page of every app start until
+ * Floating install prompt: shown on the start page of every app start until
  * ManaWG is installed.
  * Dismissing hides it for two weeks. Browsers without a native prompt
  * (iOS, Firefox) get the manual steps from `InstallButton`. Reads the
@@ -55,7 +55,7 @@ function dismissedRecently(): boolean {
  * (`@/shared/lib/pwa-install`) so it cannot race the `InstallButton` in the
  * settings.
  *
- * Implementation note: rendered as a normal div (not <dialog>) — toggling the
+ * Implementation note: rendered as a normal div (not <dialog>): toggling the
  * `open` attribute on a native dialog flips `display:none` and breaks the
  * slide-in animation. The prompt sits above the BottomNav and respects the
  * iOS safe-area-bottom so it doesn't sit under the home-indicator bar.
@@ -141,48 +141,71 @@ export function InstallPrompt() {
 	if (!visible) return null;
 
 	return (
-		<div
-			ref={promptRef}
-			data-install-prompt
-			className={`fixed inset-x-0 z-40 mx-auto w-[calc(100%-1rem)] max-w-[calc(var(--app-frame-width)-1rem)] animate-in fade-in slide-in-from-bottom-2 duration-[220ms] ${toastOpen ? 'invisible' : ''}`}
-			// Use the measured BottomNav height so wrapped labels and zoomed text leave room.
-			style={{ bottom: 'calc(var(--app-nav-height, 5rem) + 0.5rem)' }}
-		>
-			<section aria-live="polite" aria-label={t('label')}>
-				{/* Compact instead of a tall card: covers as little content above the navigation as possible. */}
-				<Card size="sm" className="gap-2 px-3 py-2.5">
-					<div className="flex min-w-0 items-center gap-2.5">
-						<LogoMark
-							size={28}
-							radius={10}
-							tileFill="var(--primary)"
-							markFill="var(--primary-foreground)"
-							className="shrink-0"
-						/>
-						<div className="min-w-0 flex-1">
-							<CardTitle className="text-sm">{t('title')}</CardTitle>
-							<CardDescription className="text-meta">{t('description')}</CardDescription>
+		<>
+			{/* What scrolls by ends behind the card instead of showing up between it and the tab bar. */}
+			<div
+				aria-hidden
+				className={cn(
+					'pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[var(--app-frame-width)] animate-in fade-in duration-300',
+					toastOpen && 'invisible',
+					WAITS_FOR_INVITE,
+				)}
+				style={{
+					height: 'calc(var(--app-nav-height, 5rem) + var(--install-prompt-space, 0px))',
+					background: 'linear-gradient(to top, var(--background) calc(100% - 2.5rem), transparent)',
+				}}
+			/>
+			<div
+				ref={promptRef}
+				data-install-prompt
+				className={cn(
+					'fixed inset-x-0 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[calc(var(--app-frame-width)-1.5rem)] animate-in fade-in slide-in-from-bottom-4 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+					toastOpen && 'invisible',
+					WAITS_FOR_INVITE,
+				)}
+				// Use the measured BottomNav height so wrapped labels and zoomed text leave room.
+				style={{ bottom: `calc(var(--app-nav-height, 5rem) + ${PROMPT_GAP_PX}px)` }}
+			>
+				<section
+					aria-live="polite"
+					aria-label={t('label')}
+					className="@container flex items-center gap-1 rounded-2xl bg-card p-[8px] shadow-[0_8px_30px_rgb(0_0_0/0.16)] dark:ring-1 dark:ring-foreground/10"
+				>
+					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-2">
+						{/* With enlarged text the button moves below; icon and words stay together. */}
+						<div className="flex min-w-0 flex-[1_1_7rem] items-center gap-2.5">
+							{/* The icon exactly as it will sit on the home screen. */}
+							{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
+							<img src="/icon-192.png" alt="" className="size-[44px] shrink-0 rounded-xl" />
+							<div className="min-w-0 flex-1 leading-tight">
+								<p className="text-sm font-semibold text-balance @min-[21.5rem]:whitespace-nowrap">
+									{t('title')}
+								</p>
+								<p className="hidden text-meta text-muted-foreground @min-[23rem]:block">
+									{t('description')}
+								</p>
+							</div>
 						</div>
-						<Button
-							type="button"
-							onClick={dismiss}
-							variant="ghost"
-							size="icon-sm"
-							aria-label={t('dismiss')}
-							className="shrink-0"
-						>
-							<X aria-hidden="true" />
-						</Button>
+						{event ? (
+							<Button type="button" onClick={install} className="shrink-0">
+								{t('install')}
+							</Button>
+						) : (
+							<InstallButton variant="primary" label={t('install')} className="shrink-0" />
+						)}
 					</div>
-					{event ? (
-						<Button type="button" size="sm" onClick={install} className="w-full">
-							{t('install')}
-						</Button>
-					) : (
-						<InstallButton variant="primary" label={t('howTo')} className="w-full" />
-					)}
-				</Card>
-			</section>
-		</div>
+					<Button
+						type="button"
+						onClick={dismiss}
+						variant="ghost"
+						size="icon-sm"
+						aria-label={t('dismiss')}
+						className="mt-[4px] size-[36px] shrink-0 self-start text-muted-foreground"
+					>
+						<CloseIcon aria-hidden="true" />
+					</Button>
+				</section>
+			</div>
+		</>
 	);
 }

@@ -36,7 +36,7 @@ export function parseEuroAmount(value: string, locale: Locale = 'de'): number | 
 			/^([1-9]\d{0,2})((?:[\s  ]\d{3})+)(?=,|$)/,
 			(_, head: string, rest: string) => head + rest.replace(/\s/g, '').replace(/[  ]/g, ''),
 		);
-	// German thousands dots ("1.234,56", "1.200") — only in the strict 3-digit-group form.
+	// German thousands dots ("1.234,56", "1.200"), only in the strict 3-digit-group form.
 	const normalized = /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{0,2})?$/.test(trimmed)
 		? trimmed.replace(/\./g, '').replace(',', '.')
 		: trimmed.replace(',', '.');

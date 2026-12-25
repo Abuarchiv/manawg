@@ -10,8 +10,8 @@ import { logApiError } from '@/core/infra/observability';
  * Strict UUID v4 shape check: version nibble `4` plus the RFC 4122 variant
  * bits `8|9|a|b`. Every id this app validates is generated as v4
  * (`gen_random_uuid()`, `crypto.randomUUID()`, Supabase auth ids), so
- * requiring the version keeps predictable v1 ids — timestamp and node derived
- * — out of path params and body-supplied member ids, where a guessable id
+ * requiring the version keeps predictable v1 ids: timestamp and node derived
+ * out of path params and body-supplied member ids, where a guessable id
  * would address another member's row. Garbage is still rejected before the
  * database.
  */

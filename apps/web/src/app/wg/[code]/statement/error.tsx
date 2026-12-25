@@ -16,7 +16,6 @@ export default function StatementError({ error, retry }: StatementErrorProps) {
 			retry={retry}
 			boundary="wg-statement"
 			title={t('page.boundary.title')}
-			body={t('page.boundary.body')}
 		/>
 	);
 }

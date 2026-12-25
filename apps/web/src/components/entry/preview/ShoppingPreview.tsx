@@ -1,0 +1,90 @@
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { PlusIcon } from '@/components/ui/icons';
+import { ThingPhoto } from '@/components/ui/thing';
+import { cn } from '@/shared/lib/cn';
+import { TickBox } from './parts';
+
+/** What was bought before. */
+const AGAIN = ['bread', 'butter', 'tomatoes', 'coffee'] as const;
+type Article = (typeof AGAIN)[number];
+const isArticle = (id: string): id is Article => AGAIN.some((other) => other === id);
+
+const LIST = ['oatmilk', 'bananas', 'dishsoap'] as const;
+
+/** A tap on something bought before puts it on the list. */
+export function ShoppingPreview() {
+	const t = useTranslations('entry.preview.shopping');
+	const [added, setAdded] = useState<readonly Article[]>([]);
+	// The last article is already in the trolley.
+	const [ticked, setTicked] = useState<readonly string[]>(['dishsoap']);
+	const toggle = (id: string) =>
+		setTicked((now) => (now.includes(id) ? now.filter((other) => other !== id) : [...now, id]));
+	const left = AGAIN.filter((id) => !added.includes(id));
+	return (
+		<>
+			{left.length > 0 && (
+				<div className="@container flex flex-col gap-2.5">
+					<h3 className="text-xl font-cut">{t('again')}</h3>
+					<ul className="grid grid-cols-4 gap-2 @max-[15rem]:grid-cols-2">
+						{left.map((id) => (
+							<li key={id} className="min-w-0">
+								<button
+									type="button"
+									tabIndex={0}
+									onClick={() => setAdded((now) => [id, ...now])}
+									aria-label={t('add', { name: t(id) })}
+									className="group/tile flex w-full min-w-0 flex-col gap-1.5 rounded-2xl text-center outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
+								>
+									<span className="relative flex aspect-square w-full items-center justify-center">
+										<ThingPhoto thing={id} box={72} style={{ width: '100%', height: '100%' }} />
+										<span className="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-foreground text-background">
+											<PlusIcon aria-hidden className="size-4" strokeWidth={2.6} />
+										</span>
+									</span>
+									<span className="truncate text-meta font-medium">{t(id)}</span>
+								</button>
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
+			<ul className="grid grid-cols-[repeat(auto-fill,minmax(max(5.5rem,calc((100%-1rem)/3)),1fr))] gap-x-2 gap-y-3">
+				{[...added, ...LIST].map((id) => {
+					const checked = ticked.includes(id);
+					return (
+						<li key={id} className="motion-safe:animate-in motion-safe:fade-in">
+							<label
+								htmlFor={`preview-${id}`}
+								className="relative flex h-full cursor-pointer flex-col text-center text-meta leading-tight"
+							>
+								<span
+									aria-hidden
+									className={cn(
+										'mb-1.5 flex h-27 items-center justify-center rounded-2xl transition-colors duration-150',
+										checked && 'bg-brand',
+									)}
+								>
+									<ThingPhoto thing={id} box={96} className={cn(checked && 'opacity-40')} />
+								</span>
+								<TickBox
+									id={`preview-${id}`}
+									title={t(id)}
+									checked={checked}
+									onToggle={() => toggle(id)}
+									className="absolute top-2 right-2 [&>input]:checked:border-on-brand [&>input]:checked:bg-on-brand [&>svg]:text-brand"
+								/>
+								<span className={cn('font-semibold hyphens-auto', checked && 'line-through')}>
+									{t(id)}
+								</span>
+								<span className="text-xs text-muted-foreground">
+									{isArticle(id) ? t('byYou') : t(`${id}By`)}
+								</span>
+							</label>
+						</li>
+					);
+				})}
+			</ul>
+		</>
+	);
+}

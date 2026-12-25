@@ -7,8 +7,8 @@ const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 /**
  * The push services browsers actually hand out endpoints for. A subscription
- * endpoint is a server-side fetch target — `notification-dispatch.ts` POSTs to
- * whatever is stored here on every WG event — so an unrestricted URL would let
+ * endpoint is a server-side fetch target: `notification-dispatch.ts` POSTs to
+ * whatever is stored here on every WG event, so an unrestricted URL would let
  * any member point the server at an internal address (cloud metadata, an
  * internal service) and trigger the request at will. Same reasoning as
  * `image-url.ts`, which only accepts this app's own image route for the same class of problem.

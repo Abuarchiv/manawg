@@ -47,7 +47,7 @@ export default {
 		title: 'Reminder',
 		body: '{amount} to {creditor}, still open.',
 		bodyAged:
-			'{amount} to {creditor}, still open (oldest item {days, plural, one {{days, number, ::group-off} day} other {{days, number, ::group-off} days}} old).',
+			'{amount} to {creditor}, open for {days, plural, one {a day} other {{days, number, ::group-off} days}}.',
 	},
 	debtSettled: {
 		title: 'Settlement recorded',
@@ -126,7 +126,7 @@ export default {
 		bodyDetail: 'Running low in {wgName}: {itemName} ({quantity} of {threshold}).',
 	},
 	chatMessage: {
-		title: 'Chat – {wgName}',
+		title: 'Chat in {wgName}',
 		body: '{sender}: {preview}',
 	},
 	chatMention: {

@@ -1,9 +1,8 @@
 'use client';
 
-import { TriangleAlert as AlertTriangle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -11,11 +10,11 @@ import {
 	AlertDialogDescription,
 	AlertDialogFooter,
 	AlertDialogHeader,
-	AlertDialogMedia,
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { isRateLimited } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatEuroCents } from '@/core/utils/money';
@@ -29,6 +28,21 @@ interface OpenBalanceDto {
 	amount_cents: number;
 	currency: string;
 	direction: 'owes' | 'owed';
+}
+
+/** A debt as the money page works it out. */
+export interface OpenDebt {
+	fromId: string;
+	fromName: string;
+	toId: string;
+	toName: string;
+	cents: number;
+	currency?: string;
+}
+
+/** From whose view the sentence about a debt is told: yours, or that of someone looking on. */
+export function debtSide({ fromId, toId }: Pick<OpenDebt, 'fromId' | 'toId'>, viewerId: string) {
+	return fromId === viewerId ? 'youOwe' : toId === viewerId ? 'owesYou' : 'others';
 }
 
 interface MemberDeactivateResponse {
@@ -50,6 +64,8 @@ interface MemberDeactivateDialogProps {
 	viewerMemberId: string;
 	/** Use the same balance review for a member leaving their own WG. */
 	selfLeave?: boolean | undefined;
+	/** Everything open in the flat; without it the dialog lists what the server knows about the member. */
+	debts?: readonly OpenDebt[] | null | undefined;
 	onClose: () => void;
 	onDeactivated: (name: string) => void;
 }
@@ -66,20 +82,20 @@ export function MemberDeactivateDialog({
 	member,
 	viewerMemberId,
 	selfLeave = false,
+	debts,
 	onClose,
 	onDeactivated,
 }: MemberDeactivateDialogProps) {
-	const t = useTranslations('shell.deactivate');
+	const t = useTranslations('settings.deactivate');
+	const tSettings = useTranslations('settings');
 	const tCommon = useTranslations('common.errors');
 	const tPerson = useTranslations('common');
-	const tUi = useTranslations('shell.ui');
 	const mode = selfLeave ? 'leave' : 'moveOut';
 	const message = useMessage();
 	const locale = useLocale() as Locale;
 	// Copy that only varies by `mode` has no typed placeholders, so it goes through `Message`.
-	const byMode = (
-		key: 'adminRequired' | 'saveFailed' | 'loadFailed' | 'remain' | 'confirm',
-	): string => message({ key: `shell.deactivate.${key}`, values: { mode } });
+	const byMode = (key: 'adminRequired' | 'saveFailed' | 'loadFailed' | 'confirm'): string =>
+		message({ key: `settings.deactivate.${key}`, values: { mode } });
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadError] = useState(false);
 	const [openBalances, setOpenBalances] = useState<OpenBalanceDto[]>([]);
@@ -144,6 +160,21 @@ export function MemberDeactivateDialog({
 		setSubmitting(false);
 	}
 
+	const open: OpenDebt[] = debts
+		? debts.filter(({ fromId, toId }) => fromId === member.id || toId === member.id)
+		: openBalances.map((balance) => {
+				const other = balance.name ?? tPerson('unknownPerson');
+				const owes = balance.direction === 'owes';
+				return {
+					fromId: owes ? member.id : balance.member_id,
+					fromName: owes ? member.name : other,
+					toId: owes ? balance.member_id : member.id,
+					toName: owes ? other : member.name,
+					cents: balance.amount_cents,
+					currency: balance.currency,
+				};
+			});
+
 	return (
 		<AlertDialog
 			open
@@ -153,9 +184,7 @@ export function MemberDeactivateDialog({
 		>
 			<AlertDialogContent size="default">
 				<AlertDialogHeader>
-					<AlertDialogMedia>
-						<AlertTriangle aria-hidden />
-					</AlertDialogMedia>
+					<MemberAvatar name={member.name} size={56} className="mb-2" />
 					<AlertDialogTitle>{t('title', { mode, name: member.name })}</AlertDialogTitle>
 					<AlertDialogDescription>
 						{t('description', { mode, name: member.name })}
@@ -172,32 +201,32 @@ export function MemberDeactivateDialog({
 						<Alert>
 							<AlertDescription>{byMode('loadFailed')}</AlertDescription>
 						</Alert>
-					) : openBalances.length === 0 ? (
+					) : open.length === 0 ? (
 						<p className="text-muted-foreground text-meta">{t('none')}</p>
 					) : (
-						<Alert>
-							<AlertTitle>{byMode('remain')}</AlertTitle>
-							<AlertDescription>
-								<ul className="mt-1.5 grid gap-1">
-									{openBalances.map((balance) => (
-										<li
-											key={`${balance.currency}-${balance.direction}-${balance.member_id}`}
-											className="flex items-center justify-between gap-2 text-meta"
-										>
-											<span className="text-muted-foreground truncate">
-												{t('balanceOwner', {
-													direction: balance.direction,
-													name: balance.name ?? tPerson('unknownPerson'),
-												})}
-											</span>
-											<span className="text-foreground shrink-0 font-medium tabular-nums">
-												{formatEuroCents(balance.amount_cents, balance.currency, { locale })}
-											</span>
-										</li>
-									))}
-								</ul>
-							</AlertDescription>
-						</Alert>
+						<>
+							<h3>{t('remain')}</h3>
+							<ul>
+								{open.map(({ fromId, fromName, toId, toName, cents, currency }) => (
+									<li
+										key={`${currency}-${fromId}-${toId}`}
+										className="flex min-h-13 flex-wrap items-center gap-x-3 py-1.5"
+									>
+										<MemberAvatar name={fromId === member.id ? toName : fromName} size={32} />
+										<span className="min-w-0 flex-1 basis-[7rem] text-sm [overflow-wrap:anywhere]">
+											{tSettings('debt', {
+												side: debtSide({ fromId, toId }, viewerMemberId),
+												from: fromName,
+												to: toName,
+											})}
+										</span>
+										<span className="ml-auto shrink-0 text-body font-semibold">
+											{formatEuroCents(cents, currency, { locale })}
+										</span>
+									</li>
+								))}
+							</ul>
+						</>
 					)}
 
 					{!loading && !loadError && finalMail && (
@@ -218,7 +247,7 @@ export function MemberDeactivateDialog({
 						disabled={submitting}
 						aria-label={selfLeave ? t('cancelLeaveLabel') : undefined}
 					>
-						{tUi('cancel')}
+						{tSettings('actions.cancel')}
 					</AlertDialogCancel>
 					<Button
 						variant="destructive"

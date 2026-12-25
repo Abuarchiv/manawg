@@ -59,6 +59,16 @@ async function openShopping(page: Page, items: Item[], viewerIsAdmin = false) {
 	await dismissOnboarding(page);
 }
 
+async function removeMilk(page: Page) {
+	await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
+	await page.getByRole('button', { name: 'Weitere Aktionen: Milch' }).click();
+	await page.getByRole('menuitem', { name: 'Artikel entfernen' }).click();
+	await page
+		.getByRole('dialog', { name: '„Milch“ endgültig entfernen?' })
+		.getByRole('button', { name: 'Endgültig entfernen' })
+		.click();
+}
+
 test.describe('shopping toggle outcomes', () => {
 	test('a rejected check-off puts the row back and a final answer releases its key', async ({
 		page,
@@ -85,13 +95,13 @@ test.describe('shopping toggle outcomes', () => {
 		await expect.poll(() => keys.length).toBe(1);
 		// A server error is not saved: the row is unchecked again and the failure is explained.
 		await expect(open).not.toBeChecked();
-		await expect(page.getByText('Erledigt (1)', { exact: true })).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: '1 gekauft' })).toHaveCount(0);
 
 		await open.click();
 		await expect.poll(() => keys.length).toBe(2);
 		await expect(page.getByText('Der Einkaufsstatus hat sich geändert.')).toBeVisible();
 		await expect(open).not.toBeChecked();
-		await expect(page.getByText('Erledigt (1)', { exact: true })).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: '1 gekauft' })).toHaveCount(0);
 		// A 5xx answer is unclear and keeps its key; the 409 before this tap was final, so it must not be replayed.
 		expect(keys[1]).toBe(keys[0]);
 		await open.click();
@@ -169,13 +179,12 @@ test.describe('shopping removal outcomes', () => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${shareCode}/shopping`);
 		await dismissOnboarding(page);
-		await page.getByText('Erledigt (1)', { exact: true }).click();
 		const getsBefore = gets;
-		await page.getByRole('button', { name: 'Erledigte entfernen (1 Artikel)' }).click();
+		await page.getByRole('button', { name: 'Alle entfernen (1 gekaufte Artikel)' }).click();
 		await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
 		// Before the reload answers, the list already shows what the server kept.
 		await expect(page.getByRole('checkbox', { name: 'Milch erledigen' })).toBeVisible();
-		await expect(page.getByText('Kaffee')).toHaveCount(0);
+		await expect(page.locator('[data-shopping-row]')).toHaveCount(1);
 		releaseReload();
 		await expect.poll(() => gets).toBeGreaterThan(getsBefore);
 	});
@@ -192,9 +201,7 @@ test.describe('shopping removal outcomes', () => {
 			return route.fulfill({ status: 404, json: { error: 'item_not_found' } });
 		});
 		await openShopping(page, [milk]);
-		await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
-		await page.getByRole('button', { name: /entfernen: Milch$/ }).click();
-		await page.getByRole('button', { name: 'Endgültig entfernen: Milch' }).click();
+		await removeMilk(page);
 		await expect.poll(() => deletes).toBe(1);
 		await expect(page.getByText('Dieser Einkaufsartikel existiert nicht mehr')).toBeVisible();
 		await expect(page.getByRole('checkbox', { name: /Milch/ })).toHaveCount(0);
@@ -209,9 +216,7 @@ test.describe('shopping removal outcomes', () => {
 				: route.fallback(),
 		);
 		await openShopping(page, [milk]);
-		await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
-		await page.getByRole('button', { name: /entfernen: Milch$/ }).click();
-		await page.getByRole('button', { name: 'Endgültig entfernen: Milch' }).click();
+		await removeMilk(page);
 		await expect(
 			page.getByText('Nur wer den Artikel hinzugefügt hat oder ein WG-Admin kann ihn entfernen.'),
 		).toBeVisible();
@@ -249,10 +254,9 @@ test.describe('shopping removal and the offline queue', () => {
 			await expect.poll(queued).toBe(1);
 			expect(patches).toBeGreaterThan(0);
 
-			await page.getByText('Erledigt (1)', { exact: true }).click();
-			await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
-			await page.getByRole('button', { name: /entfernen: Milch$/ }).click();
-			await page.getByRole('button', { name: 'Endgültig entfernen: Milch' }).click();
+			// The ticked row folds away first; its sheet opens from the bought items.
+			await expect(page.getByRole('heading', { name: '1 gekauft' })).toBeVisible();
+			await removeMilk(page);
 			// A check-off for a deleted item could only fail on replay.
 			await expect.poll(queued).toBe(0);
 			await expect(page.locator('[data-offline-banner]')).toHaveCount(0);

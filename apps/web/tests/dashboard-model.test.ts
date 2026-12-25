@@ -9,10 +9,10 @@ import {
 	groupActivityItemsByDay,
 } from '../src/composition/activity';
 import {
-	getBerlinWeekWindow,
 	getForYouItems,
+	getNextEvents,
 	getTodayImportantItems,
-	getWeekAgenda,
+	nextEventsWindow,
 } from '../src/composition/dashboard-insights';
 import { formatShortDate, relativeTimeMessage, weekLabelMessage } from '../src/core/utils/time';
 import { previewBody } from '../src/features/chat/chat-pure';
@@ -110,7 +110,7 @@ describe('daily overview model', () => {
 		});
 	});
 
-	test('keeps personal settlements distinct by counterparty and currency', () => {
+	test('adds up open debts per direction and currency and names everyone in them', () => {
 		const balances = [
 			{
 				memberId: 'member-me',
@@ -127,33 +127,14 @@ describe('daily overview model', () => {
 		const settlements = getForYouItems(overview({ openShoppingCount: 0, balances })).filter(
 			(item) => item.kind === 'debt',
 		);
-		const expected = simplifyDebts(
-			balances.map(({ balanceCents, ...balance }) => ({ ...balance, cents: balanceCents })),
-		).filter((debt) => debt.fromId === 'member-me' || debt.toId === 'member-me');
-
-		assert.equal(settlements.length, 3);
 		assert.deepEqual(
-			settlements.map((item) => item.entityId),
+			settlements.map((item) => [item.title, item.amountCents, item.currency, item.people]),
 			[
-				'settlement:member-me:anna:EUR',
-				'settlement:member-me:ben:EUR',
-				'settlement:anna:member-me:CHF',
+				[{ key: 'home.today.youOwe' }, -1000, 'EUR', ['Anna', 'Ben']],
+				[{ key: 'home.today.youGet' }, 300, 'CHF', ['Anna']],
 			],
 		);
-		const actualByIdentity = settlements
-			.map((item) => [item.entityId, item.title, item.amountCents, item.currency])
-			.sort(([left], [right]) => String(left).localeCompare(String(right)));
-		const expectedByIdentity = expected
-			.map((debt) => [
-				`settlement:${debt.fromId}:${debt.toId}:${debt.currency ?? 'EUR'}`,
-				debt.fromId === 'member-me'
-					? { key: 'home.today.debtTitle', values: { direction: 'outgoing', name: debt.toName } }
-					: { key: 'home.today.debtTitle', values: { direction: 'incoming', name: debt.fromName } },
-				debt.fromId === 'member-me' ? -debt.cents : debt.cents,
-				debt.currency,
-			])
-			.sort(([left], [right]) => String(left).localeCompare(String(right)));
-		assert.deepEqual(actualByIdentity, expectedByIdentity);
+		assert.equal(new Set(settlements.map((item) => item.entityId)).size, 2);
 	});
 
 	test('keeps settlement partners stable when tied balances and members are reordered', () => {
@@ -219,14 +200,7 @@ describe('daily overview model', () => {
 				currency,
 			}));
 		const summary = (roster: typeof members) => buildSettlementSummary(expenses, roster).simplified;
-		const expectedHomeRows = [
-			[
-				'settlement:debtor-a:creditor-a:EUR',
-				{ key: 'home.today.debtTitle', values: { direction: 'outgoing', name: 'Clara' } },
-				-500,
-				'EUR',
-			],
-		];
+		const expectedHomeRows = [[{ key: 'home.today.youOwe' }, -500, 'EUR', ['Clara']]];
 		const homeRows = (rows: typeof balances) =>
 			getForYouItems(
 				overview({
@@ -235,7 +209,7 @@ describe('daily overview model', () => {
 				}),
 			)
 				.filter((item) => item.kind === 'debt')
-				.map((item) => [item.entityId, item.title, item.amountCents, item.currency]);
+				.map((item) => [item.title, item.amountCents, item.currency, item.people]);
 
 		assert.deepEqual(simplify(balances), expectedTransfers);
 		assert.deepEqual(simplify(reorderedBalances), expectedTransfers);
@@ -245,183 +219,59 @@ describe('daily overview model', () => {
 		assert.deepEqual(homeRows(reorderedBalances), expectedHomeRows);
 	});
 
-	test('builds the Berlin week agenda with separate overdue context and no own duplicates', () => {
-		const window = getBerlinWeekWindow(NOW);
-		const rawWeekly: EventInput = {
-			id: 'weekly',
-			title: 'Sonntagsbrunch',
-			description: null,
-			startsAt: '2026-08-30T16:00:00.000Z',
-			endsAt: null,
-			allDay: false,
-			location: null,
-			recurrence: 'FREQ=WEEKLY',
-		};
+	test('the start page names the next events up to tomorrow evening, without ended ones', () => {
 		const events = [
 			event({
-				eventId: 'all-day',
-				title: 'WG-Putzaktion',
-				startsAt: '2026-09-06T00:00:00.000Z',
-				allDay: true,
+				eventId: 'tomorrow',
+				title: 'Ableser',
+				startsAt: '2026-09-07T08:00:00.000Z',
+			}),
+			event({
+				eventId: 'ended-overnight',
+				title: 'Party',
+				startsAt: '2026-09-04T20:00:00.000Z',
+				endsAt: '2026-09-05T06:00:00.000Z',
 			}),
 			event({
 				eventId: 'ongoing',
 				title: 'Wochenendgäste',
 				startsAt: '2026-09-05T20:00:00.000Z',
-				endsAt: '2026-09-06T08:00:00.000Z',
+				endsAt: '2026-09-06T21:00:00.000Z',
 			}),
-			...expandRecurrence(rawWeekly, window.from, window.to),
 			event({
-				eventId: 'next-week',
-				title: 'Nicht diese Woche',
-				startsAt: '2026-09-07T08:00:00.000Z',
+				eventId: 'in-two-days',
+				title: 'Zu weit weg',
+				startsAt: '2026-09-08T08:00:00.000Z',
 			}),
 		];
-		const agenda = getWeekAgenda({
-			shareCode: 'WG/1',
-			currentMemberId: 'member-me',
-			now: NOW,
-			events,
-			dueChores: [
-				{
-					id: 'overdue-other',
-					title: 'Flur',
-					nextDueAt: '2026-09-05T10:00:00+02:00',
-					overdue: true,
-					assignedMemberId: 'member-other',
-					assignedMemberName: 'Mina',
-				},
-				{
-					id: 'own-today',
-					title: 'Bad',
-					nextDueAt: '2026-09-06T09:00:00+02:00',
-					overdue: false,
-					assignedMemberId: 'member-me',
-					assignedMemberName: 'Abu',
-				},
-				{
-					id: 'sunday-other',
-					title: 'Küche',
-					nextDueAt: '2026-09-06T18:00:00+02:00',
-					overdue: false,
-					assignedMemberId: 'member-other',
-					assignedMemberName: 'Mina',
-				},
-				{
-					id: 'next-monday',
-					title: 'Keller',
-					nextDueAt: '2026-09-07T09:00:00+02:00',
-					overdue: false,
-					assignedMemberId: 'member-other',
-					assignedMemberName: 'Mina',
-				},
-			],
+		const rows = getNextEvents({ shareCode: 'WG/1', events, now: NOW });
+		assert.deepEqual(
+			rows.map((row) => row.entityId),
+			['ongoing:0', 'tomorrow:0'],
+		);
+		assert.partialDeepStrictEqual(rows[0]?.detail, {
+			key: 'home.agenda.on',
+			values: { time: { key: 'home.agenda.ongoing' } },
 		});
+		assert.equal(rows[1]?.href, '/wg/WG%2F1/chores?event=tomorrow');
+	});
 
-		assert.partialDeepStrictEqual(window, {
-			todayKey: '2026-09-06',
-			weekStartKey: '2026-08-31',
-			sundayKey: '2026-09-06',
-		});
-		assert.equal(window.from.toISOString(), '2026-09-05T22:00:00.000Z');
-		assert.equal(window.to.toISOString(), '2026-09-06T21:59:59.999Z');
-		assert.deepEqual(
-			agenda.overdue.map((item) => item.key),
-			['chore:overdue-other'],
-		);
-		assert.deepEqual(
-			agenda.upcoming.map((item) => item.key).sort(),
-			['event:all-day:0', 'event:ongoing:0', 'event:weekly:1', 'chore:sunday-other'].sort(),
-		);
+	test('the window of the next events follows Berlin days over DST changes', () => {
+		const hours = (iso: string) => {
+			const { from, to } = nextEventsWindow(Date.parse(iso));
+			return (to.getTime() + 1 - from.getTime()) / (60 * 60 * 1000);
+		};
+		assert.equal(hours('2026-03-29T01:30:00.000Z'), 47);
+		assert.equal(hours('2026-10-25T01:30:00.000Z'), 49);
 		assert.equal(
-			agenda.upcoming.every((item) => item.dayKey === '2026-09-06'),
-			true,
+			nextEventsWindow(Date.parse('2026-10-25T23:30:00.000Z')).from.toISOString(),
+			'2026-10-25T23:00:00.000Z',
 		);
-		assert.partialDeepStrictEqual(
-			agenda.upcoming.find((item) => item.key === 'event:ongoing:0')?.detail,
-			{
-				key: 'home.agenda.ongoing',
-			},
-		);
-	});
-
-	test('does not label an ended overnight event as running', () => {
-		const agenda = getWeekAgenda({
-			shareCode: 'WG/1',
-			currentMemberId: 'member-me',
-			dueChores: [],
-			events: [
-				event({
-					eventId: 'ended-overnight',
-					title: 'Wochenendgäste',
-					startsAt: '2026-09-05T20:00:00.000Z',
-					endsAt: '2026-09-06T06:00:00.000Z',
-				}),
-			],
-			now: Date.parse('2026-09-06T15:00:00.000Z'),
-		});
-
-		assert.partialDeepStrictEqual(agenda.upcoming, [
-			{
-				key: 'event:ended-overnight:0',
-				dayKey: '2026-09-06',
-				detail: { key: 'home.agenda.endedAt', values: { time: '08:00' } },
-			},
-		]);
-	});
-
-	test('tells an empty week apart from one whose own chores are listed in "Für dich"', () => {
-		const agendaFor = (assignedMemberId: string, nextDueAt: string) =>
-			getWeekAgenda({
-				shareCode: 'WG/1',
-				currentMemberId: 'member-me',
-				now: Date.parse('2026-09-02T10:00:00.000Z'),
-				events: [],
-				dueChores: [{ id: 'bad', title: 'Bad', nextDueAt, overdue: false, assignedMemberId }],
-			});
-
-		assert.partialDeepStrictEqual(agendaFor('member-me', '2026-09-03T09:00:00+02:00'), {
-			overdue: [],
-			upcoming: [],
-			ownChoresElsewhere: true,
-		});
-		assert.equal(agendaFor('member-me', '2026-09-07T09:00:00+02:00').ownChoresElsewhere, false);
-		assert.equal(agendaFor('member-other', '2026-09-03T09:00:00+02:00').ownChoresElsewhere, false);
-	});
-
-	test('uses Berlin dates across Sundays, Mondays, year boundaries, and DST changes', () => {
-		const spring = getBerlinWeekWindow(Date.parse('2026-03-29T01:30:00.000Z'));
-		const fall = getBerlinWeekWindow(Date.parse('2026-10-25T01:30:00.000Z'));
-		const monday = getBerlinWeekWindow(Date.parse('2026-10-25T23:30:00.000Z'));
-		const newYear = getBerlinWeekWindow(Date.parse('2027-01-01T12:00:00.000Z'));
-
-		assert.partialDeepStrictEqual(spring, {
-			todayKey: '2026-03-29',
-			weekStartKey: '2026-03-23',
-			sundayKey: '2026-03-29',
-		});
-		assert.equal(spring.to.getTime() + 1 - spring.from.getTime(), 23 * 60 * 60 * 1000);
-		assert.partialDeepStrictEqual(fall, {
-			todayKey: '2026-10-25',
-			weekStartKey: '2026-10-19',
-			sundayKey: '2026-10-25',
-		});
-		assert.equal(fall.to.getTime() + 1 - fall.from.getTime(), 25 * 60 * 60 * 1000);
-		assert.partialDeepStrictEqual(monday, {
-			todayKey: '2026-10-26',
-			weekStartKey: '2026-10-26',
-			sundayKey: '2026-11-01',
-		});
-		assert.partialDeepStrictEqual(newYear, {
-			todayKey: '2027-01-01',
-			weekStartKey: '2026-12-28',
-			sundayKey: '2027-01-03',
-		});
 	});
 
 	test('keeps recurring events at their Berlin wall time over both DST transitions', () => {
-		const springWindow = getBerlinWeekWindow(Date.parse('2026-03-29T01:30:00.000Z'));
-		const fallWindow = getBerlinWeekWindow(Date.parse('2026-10-25T01:30:00.000Z'));
+		const springWindow = nextEventsWindow(Date.parse('2026-03-29T01:30:00.000Z'));
+		const fallWindow = nextEventsWindow(Date.parse('2026-10-25T01:30:00.000Z'));
 		const recurringEvent = (startsAt: string): EventInput => ({
 			id: 'weekly',
 			title: 'Abendessen',

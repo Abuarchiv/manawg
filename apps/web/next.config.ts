@@ -130,7 +130,7 @@ const nextConfig: NextConfig = {
 		// motion/react pulls in the complete feature bundle via `const motion = fm.motion`;
 		// optimizePackageImports resolves the imports to the single modules (LazyMotion loads nothing
 		// extra otherwise).
-		optimizePackageImports: ['lucide-react', 'motion/react'],
+		optimizePackageImports: ['motion/react'],
 	},
 };
 

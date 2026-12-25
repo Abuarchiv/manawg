@@ -83,7 +83,7 @@ function createHarness(
 			wg: { id: 'wg-1', shareCode: 'ABCD2345' },
 			identity: { memberId: 'member-1', name: 'M' },
 			members: [],
-			toast: { info() {}, success() {}, error() {} },
+			toast: { info: () => () => {}, success: () => () => {}, error: () => () => {} },
 			encodedShareCode: 'ABCD2345',
 			isPending: () => false,
 			start() {},

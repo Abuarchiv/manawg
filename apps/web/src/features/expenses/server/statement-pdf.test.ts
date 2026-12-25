@@ -15,6 +15,7 @@ function statement(overrides: Partial<MonthlyStatement> = {}): MonthlyStatement 
 				occurredAt: '2026-09-03T10:00:00Z',
 				description: 'Strom & Gas €',
 				payerName: 'Jürgen',
+				category: 'housing',
 				amountCents: 12345,
 			},
 		],
@@ -68,6 +69,7 @@ test('a long expense list continues on further pages', async () => {
 		occurredAt: '2026-09-03T10:00:00Z',
 		description: `Einkauf ${index} ${'sehr langer Text '.repeat(12)}`,
 		payerName: 'Jürgen',
+		category: 'groceries' as const,
 		amountCents: 100,
 	}));
 	const bytes = await renderStatementPdf({ ...input, statement: statement({ items }) });

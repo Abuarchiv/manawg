@@ -39,68 +39,7 @@ async function queuedRecurringExpenseCount(page: Page): Promise<number> {
 	});
 }
 
-test('recurring template retries preserve key, due date, and splits after refreshed data', async ({
-	page,
-}) => {
-	await setupMember(page);
-	await reportDataChangedOnEveryPoll(page, `/api/wg/${FIXTURE_WG.shareCode}`);
-	let serverCommitted = false;
-	let committedTemplate: ReturnType<typeof recurringExpense> | null = null;
-	await mockReads(
-		page,
-		[],
-		() => (serverCommitted ? [expense('committed-expense', 'Strom')] : []),
-		() => (committedTemplate ? [committedTemplate] : []),
-	);
-	const attempts: RequestAttempt[] = [];
-	await page.route(`**${API}/recurring-expenses`, async (route) => {
-		if (route.request().method() !== 'POST') return route.fallback();
-		const attempt = recordAttempt(route);
-		attempts.push(attempt);
-		if (attempts.length === 1) {
-			serverCommitted = true;
-			await page.evaluate(() => {
-				Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
-			});
-			const body = attempt.body as { nextDueAt: string };
-			committedTemplate = recurringExpense({
-				description: 'Internet',
-				amountCents: 1235,
-				nextDueAt: body.nextDueAt,
-			});
-			return route.fulfill({ status: 500, json: { error: 'temporarily_unavailable' } });
-		}
-		return route.fulfill({
-			json: { recurringExpense: recurringExpense({ description: 'Internet' }) },
-		});
-	});
-
-	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses?new=1&filter=recurring`);
-	await dismissOnboarding(page);
-	const form = page.getByRole('dialog');
-	await form.getByLabel('Beschreibung').fill('Internet');
-	await form.getByLabel('Betrag').fill('12,35');
-	await form.getByRole('button', { name: /Fixkosten-Vorlage/ }).click();
-	const saveTemplate = form.getByRole('button', { name: 'Als Vorlage merken' });
-	await saveTemplate.click();
-	await expect.poll(() => attempts.length).toBe(1);
-	await expect(form).toBeVisible();
-	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-	await expect(page.getByText('1 Eintrag', { exact: true })).toBeVisible();
-	await saveTemplate.click();
-	await expect.poll(() => attempts.length).toBe(2);
-	await expect(saveTemplate).toBeEnabled();
-	await expect(page.locator('[id="recurring-recurring-rent"]')).toHaveCount(1);
-
-	expect(attempts[0]?.key).toBeTruthy();
-	expect(attempts[1]?.key).toBe(attempts[0]?.key);
-	expect(attempts[1]?.body).toEqual(attempts[0]?.body);
-	await saveTemplate.click();
-	await expect.poll(() => attempts.length).toBe(3);
-	expect(attempts[2]?.key).not.toBe(attempts[1]?.key);
-});
-
-test('malformed recurring-template success queues once across split rotation, draft restore, and replay', async ({
+test('an expense that repeats queues its unanswered fixed cost once and replays it with the original key', async ({
 	page,
 }) => {
 	await setupMember(page);
@@ -111,50 +50,41 @@ test('malformed recurring-template success queues once across split rotation, dr
 	await page.route(`**${API}/members`, (route) =>
 		route.fulfill({ json: { members, viewerIsAdmin: false } }),
 	);
-
-	let serverCommitted = false;
+	const savedExpense = { ...expense('saved-expense', 'Internet'), amountCents: 1201 };
+	const expenseAttempts: RequestAttempt[] = [];
 	let committedTemplate: ReturnType<typeof recurringExpense> | null = null;
-	const concurrentExpense = expense('committed-expense', 'Bürobedarf');
-	await mockReads(
-		page,
-		[],
-		() => (serverCommitted ? [concurrentExpense] : []),
-		() => (committedTemplate ? [committedTemplate] : []),
-	);
+	const readExpenses = () => (expenseAttempts.length > 0 ? [savedExpense] : []);
+	const readRecurring = () => (committedTemplate ? [committedTemplate] : []);
+	await mockReads(page, [], readExpenses, readRecurring);
+	await page.route(`**${API}/expenses`, async (route) => {
+		if (route.request().method() !== 'POST') return route.fallback();
+		expenseAttempts.push(recordAttempt(route));
+		return route.fulfill({ json: { expense: savedExpense, warning: null } });
+	});
 	const attempts: RequestAttempt[] = [];
 	await page.route(`**${API}/recurring-expenses`, async (route) => {
 		if (route.request().method() !== 'POST') return route.fallback();
 		const attempt = recordAttempt(route);
 		attempts.push(attempt);
-		if (attempts.length === 1) {
-			serverCommitted = true;
-			await page.evaluate(() => {
-				Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
-			});
-			const body = attempt.body as {
-				description: string;
-				amountCents: number;
-				nextDueAt: string;
-				splits: Array<{ debtorMemberId: string; amountCents: number }>;
-			};
-			committedTemplate = {
-				...recurringExpense({
-					description: body.description,
-					amountCents: body.amountCents,
-					nextDueAt: body.nextDueAt,
-				}),
-				splits: body.splits,
-			};
-			return route.fulfill({
-				status: 200,
-				headers: { 'content-type': 'application/json' },
-				body: '{"recurringExpense":',
-			});
-		}
+		await page.evaluate(() => {
+			Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+		});
+		const body = attempt.body as {
+			nextDueAt: string;
+			splits: Array<{ debtorMemberId: string; amountCents: number }>;
+		};
+		committedTemplate = {
+			...recurringExpense({
+				description: 'Internet',
+				amountCents: 1201,
+				nextDueAt: body.nextDueAt,
+			}),
+			splits: body.splits,
+		};
 		return route.fulfill({
-			json: {
-				recurringExpense: committedTemplate ?? recurringExpense({ description: 'Internet' }),
-			},
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+			body: '{"recurringExpense":',
 		});
 	});
 
@@ -163,107 +93,75 @@ test('malformed recurring-template success queues once across split rotation, dr
 	const form = page.getByRole('dialog');
 	await form.getByLabel('Beschreibung').fill('Internet');
 	await form.getByLabel('Betrag').fill('12,01');
-	await form.getByRole('button', { name: /Fixkosten-Vorlage/ }).click();
-	const saveTemplate = form.getByRole('button', { name: 'Als Vorlage merken' });
-
-	await saveTemplate.click();
-	await expect.poll(() => attempts.length).toBe(1);
-	await expect(form).toBeVisible();
+	await form.getByLabel('Wiederholen').selectOption('1');
+	await expect(
+		form.getByText(/von selbst wieder ein und steht dann unter Fixkosten/),
+	).toBeVisible();
+	await form.getByRole('button', { name: 'Ausgabe speichern' }).click();
+	await expect(form).toBeHidden();
 	await expect.poll(() => queuedActionCount(page, 'recurring.create')).toBe(1);
+	// Nothing says that it is among the fixed costs before the server has confirmed it.
+	await expect(page.getByText(/Steht jetzt auch unter Fixkosten/)).toHaveCount(0);
 
+	expect(expenseAttempts).toHaveLength(1);
+	// The app may send it again by itself at once, but never as a second fixed cost.
+	expect(new Set(attempts.map(({ key }) => key)).size).toBe(1);
+	attempts.length = 1;
+	// Such a try starts a waiting time, which the second page would have to sit out.
+	await page.evaluate(() => {
+		const queue = JSON.parse(localStorage.getItem('manawg:offline-actions') ?? '[]');
+		const fresh = queue.map((action: object) => ({ ...action, attempts: 0, lastAttemptAt: null }));
+		localStorage.setItem('manawg:offline-actions', JSON.stringify(fresh));
+	});
 	const originalBody = attempts[0]?.body as {
 		amountCents: number;
+		intervalMonths: number;
 		splits: Array<{ debtorMemberId: string; amountCents: number }>;
 	};
-	expect(originalBody.amountCents).toBe(1201);
+	expect(originalBody).toMatchObject({ amountCents: 1201, intervalMonths: 1 });
+	expect(expenseAttempts[0]?.body).toMatchObject({ splits: originalBody.splits });
 	expect(originalBody.splits.map((split) => split.amountCents).sort()).toEqual([600, 601]);
-	expect(originalBody.splits.map((split) => split.debtorMemberId)).toEqual([
-		FIXTURE_WG.memberId,
-		FIXTURE_WG.id,
-	]);
 
-	await saveTemplate.click();
-	await expect(page.getByText(/Fixkosten-Vorlage ist bereits offline vorgemerkt/)).toBeVisible();
-	await expect.poll(() => queuedActionCount(page, 'recurring.create')).toBe(1);
-	expect(attempts).toHaveLength(1);
-
-	const restoredPage = await page.context().newPage();
-	await restoredPage.addInitScript(() => {
+	const replayPage = await page.context().newPage();
+	await replayPage.addInitScript(() => {
 		Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
 	});
-	await mockReads(
-		restoredPage,
-		[],
-		() => [concurrentExpense],
-		() => (committedTemplate ? [committedTemplate] : []),
-	);
-	await restoredPage.route(`**${API}/members`, (route) =>
+	await mockReads(replayPage, [], readExpenses, readRecurring);
+	await replayPage.route(`**${API}/members`, (route) =>
 		route.fulfill({ json: { members, viewerIsAdmin: false } }),
 	);
-	await restoredPage.route(`**${API}/shopping`, (route) =>
-		route.request().method() === 'GET' ? route.fulfill({ json: { items: [] } }) : route.fallback(),
-	);
-	await restoredPage.route(`**${API}/inventory`, (route) => route.fulfill({ json: { items: [] } }));
 	let replayEnabled = false;
 	const blockedAttempts: RequestAttempt[] = [];
-	await restoredPage.route(`**${API}/recurring-expenses`, async (route) => {
+	await replayPage.route(`**${API}/recurring-expenses`, async (route) => {
 		if (route.request().method() !== 'POST') return route.fallback();
 		if (!replayEnabled) {
 			blockedAttempts.push(recordAttempt(route));
 			return route.abort();
 		}
 		attempts.push(recordAttempt(route));
-		return route.fulfill({
-			json: {
-				recurringExpense: committedTemplate ?? recurringExpense({ description: 'Internet' }),
-			},
-		});
+		return route.fulfill({ json: { recurringExpense: committedTemplate } });
 	});
-	await navigateToFeature(restoredPage, `/wg/${FIXTURE_WG.shareCode}/expenses?filter=recurring`);
-	await dismissOnboarding(restoredPage);
-	const restoredForm = restoredPage.getByRole('dialog');
-	// A draft does not open the form by itself; only „Ausgabe hinzufügen“ reveals it.
-	await expect(restoredForm).toBeHidden();
-	await restoredPage.getByRole('button', { name: 'Ausgabe hinzufügen' }).click();
-	await expect(restoredForm).toBeVisible();
-	await expect(restoredForm.getByLabel('Beschreibung')).toHaveValue('Internet');
-	await expect(restoredForm.getByLabel('Betrag')).toHaveValue('12,01');
+	await navigateToFeature(replayPage, `/wg/${FIXTURE_WG.shareCode}/expenses?filter=recurring`);
+	await dismissOnboarding(replayPage);
 	await expectOfflineAutoSyncBackoff(
-		restoredPage,
+		replayPage,
 		'recurring.create',
 		blockedAttempts,
 		attempts[0]?.key ?? null,
 	);
-	const blockedAttemptCountBeforeClick = blockedAttempts.length;
-	await restoredForm.getByRole('button', { name: /Fixkosten-Vorlage/ }).click();
-	await restoredForm.getByRole('button', { name: 'Als Vorlage merken' }).click();
-	await expect(
-		restoredPage.getByText(/Fixkosten-Vorlage ist bereits offline vorgemerkt/),
-	).toBeVisible();
-	await expect.poll(() => queuedActionCount(restoredPage, 'recurring.create')).toBe(1);
-	expect(
-		blockedAttempts
-			.slice(blockedAttemptCountBeforeClick)
-			.every((attempt) => attempt.key === attempts[0]?.key),
-	).toBe(true);
-	expect(attempts).toHaveLength(1);
+	await expect(replayPage.locator('[data-offline-banner]')).toContainText('1 Änderung wartet');
 
-	await navigateToFeature(restoredPage, `/wg/${FIXTURE_WG.shareCode}/shopping`);
-	await expect.poll(() => queuedActionCount(restoredPage, 'recurring.create')).toBe(1);
-	await expect(restoredPage.locator('[data-offline-banner]')).toContainText(
-		'Offline. 1 Aktion wartet.',
-	);
 	replayEnabled = true;
-	await sendQueueIfStillPending(restoredPage, () =>
-		queuedActionCount(restoredPage, 'recurring.create'),
+	await sendQueueIfStillPending(replayPage, () =>
+		queuedActionCount(replayPage, 'recurring.create'),
 	);
 	await expect.poll(() => attempts.length).toBe(2);
-	await expect.poll(() => queuedActionCount(restoredPage, 'recurring.create')).toBe(0);
+	await expect.poll(() => queuedActionCount(replayPage, 'recurring.create')).toBe(0);
 	expect(attempts).toHaveLength(2);
-
 	expect(attempts[0]?.key).toBeTruthy();
 	expect(attempts[1]?.key).toBe(attempts[0]?.key);
 	expect(attempts[1]?.body).toEqual(attempts[0]?.body);
+	expect(expenseAttempts).toHaveLength(1);
 });
 
 test('creating an expense from a recurring template reuses its key after a server error', async ({
@@ -365,7 +263,7 @@ test('a malformed recurring-expense success replays the queued request with its 
 	await create.click();
 	await expect(
 		page.getByText(
-			'Fixkosten-Ausgabe offline vorgemerkt. Die Vorlage bleibt bis zur Synchronisierung unverändert.',
+			'Ausgabe offline vorgemerkt. Die Fixkosten ändern sich erst, wenn du wieder online bist.',
 		),
 	).toBeVisible();
 	await expect.poll(() => queuedRecurringExpenseCount(page)).toBe(1);
@@ -406,9 +304,7 @@ test('a malformed recurring-expense success replays the queued request with its 
 		blockedAttempts,
 		attempts[0]?.key ?? null,
 	);
-	await expect(replayPage.locator('[data-offline-banner]')).toContainText(
-		'Offline. 1 Aktion wartet.',
-	);
+	await expect(replayPage.locator('[data-offline-banner]')).toContainText('1 Änderung wartet');
 
 	replayEnabled = true;
 	await sendQueueIfStillPending(replayPage, () => queuedRecurringExpenseCount(replayPage));
@@ -647,7 +543,7 @@ test('an accepted offline recurring expense is not queued again after reload', a
 	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses?filter=recurring`);
 	await dismissOnboarding(page);
 	await page.getByRole('button', { name: 'Erfassen: Miete' }).click();
-	await expect(page.getByText(/Fixkosten-Ausgabe offline vorgemerkt/)).toBeVisible();
+	await expect(page.getByText(/Ausgabe offline vorgemerkt/)).toBeVisible();
 	await expect.poll(() => queuedRecurringExpenseCount(page)).toBe(1);
 
 	// A fresh page in the same context preserves localStorage without the

@@ -79,7 +79,9 @@ test.describe('wg cached fetch', () => {
 				});
 				await navigateToFeature(page, `/wg/${SHARE_CODE}/settings`);
 				const name = page.getByLabel('Name eurer WG');
-				await expect(name).toBeVisible();
+				// The name in the stage turns into a field on tap.
+				const rename = page.getByRole('button', { name: /WG umbenennen$/ });
+				await expect(rename).toBeVisible();
 				await page.evaluate(() => {
 					const originalFetch = window.fetch;
 					window.fetch = (input, init) => {
@@ -112,7 +114,7 @@ test.describe('wg cached fetch', () => {
 				await requestStarted;
 				try {
 					if (leaveWg) {
-						await page.getByRole('tab', { name: 'Zugang', exact: true }).click();
+						await page.getByRole('link', { name: 'Zugang', exact: true }).click();
 						await page.locator('a[href="/login"]:visible').click();
 						await expect
 							.poll(() => page.evaluate(() => sessionStorage.getItem('test:announcement-aborted')))
@@ -120,6 +122,7 @@ test.describe('wg cached fetch', () => {
 						await expect(page).toHaveURL(/\/login$/);
 					} else {
 						const readsBeforeRefresh = memberReads;
+						await rename.click();
 						await name.fill('Refreshed fixture WG');
 						await name.press('Enter');
 						await expect(page.getByText('WG-Name gespeichert.')).toBeVisible();
@@ -211,15 +214,11 @@ test.describe('wg cached fetch', () => {
 		const item = page.getByRole('checkbox', { name: 'Ungesüßte Hafermilch erledigen' });
 		await expect(item).toBeVisible();
 
-		const inventoryLink = page.locator(
-			`nav[aria-label="Haushalt"] a[href="/wg/${SHARE_CODE}/supplies"]:visible`,
-		);
+		const inventoryLink = page.getByRole('main').getByRole('link', { name: /^Vorräte/ });
 		await inventoryLink.click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${SHARE_CODE}/supplies$`));
 		await expect(page.getByRole('heading', { name: 'Vorräte' })).toBeVisible();
-		const shoppingLink = page.locator(
-			`nav[aria-label="Haushalt"] a[href="/wg/${SHARE_CODE}/shopping"]:visible`,
-		);
+		const shoppingLink = page.getByRole('link', { name: 'Zurück zu Einkauf' });
 		holdNextShoppingRead = true;
 		await shoppingLink.click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${SHARE_CODE}/shopping$`));
@@ -262,8 +261,8 @@ test.describe('wg cached fetch', () => {
 		await page.route(`**/api/wg/${SHARE_CODE}/absences`, (route) =>
 			route.fulfill({ json: { absences: [] } }),
 		);
-		await page.route(`**/api/wg/${SHARE_CODE}/inventory*`, (route) =>
-			route.fulfill({ json: { items: [], grouped: {} } }),
+		await page.route(`**/api/wg/${SHARE_CODE}/shopping*`, (route) =>
+			route.fulfill({ json: { items: [] } }),
 		);
 
 		await navigateToFeature(page, `/wg/${SHARE_CODE}/chores`);
@@ -271,13 +270,10 @@ test.describe('wg cached fetch', () => {
 		const row = page.locator(`#chore-${chore.id}`);
 		await expect(row).toBeVisible();
 
-		await page
-			.locator(`nav[aria-label="Haushalt"] a[href="/wg/${SHARE_CODE}/supplies"]:visible`)
-			.click();
-		await expect(page.getByRole('heading', { name: 'Vorräte' })).toBeVisible();
-		await page
-			.locator(`nav[aria-label="Haushalt"] a[href="/wg/${SHARE_CODE}/chores"]:visible`)
-			.click();
+		const tabs = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
+		await tabs.getByRole('link', { name: 'Einkauf', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Einkäufe' })).toBeVisible();
+		await tabs.getByRole('link', { name: /^Plan/ }).click();
 
 		await expect(page.getByText('Putzplan konnte nicht geladen werden')).toBeVisible();
 		await expect(row).toBeVisible();
@@ -294,9 +290,7 @@ test.describe('wg cached fetch', () => {
 		await navigateToFeature(page, `/wg/${SHARE_CODE}`);
 
 		await expect(
-			page.getByText(
-				'Du bist in dieser WG nicht (mehr) Mitglied, z. B. weil du ausgezogen bist, entfernt wurdest oder die WG gelöscht wurde.',
-			),
+			page.getByRole('heading', { name: 'Du bist nicht mehr in dieser WG' }),
 		).toBeVisible();
 		await expect(page.getByRole('link', { name: /Chat öffnen/ })).toHaveCount(0);
 	});
@@ -309,9 +303,7 @@ test.describe('wg optimistic actions', () => {
 	const SHARE_CODE = FIXTURE_WG.shareCode;
 	const CHORE_ID = 'chore-bath';
 
-	test('failed chore completion rolls back the row and shows its dialog error', async ({
-		page,
-	}) => {
+	test('a failed chore completion keeps the row and says why', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
 		await setupMember(page);
@@ -350,17 +342,15 @@ test.describe('wg optimistic actions', () => {
 
 		await navigateToFeature(page, `/wg/${SHARE_CODE}/chores`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' }).click();
-		await failureStarted;
-
 		const row = page.locator(`#chore-${CHORE_ID}`);
-		try {
-			await expect(row).toHaveCount(0);
-		} finally {
-			releaseFailure();
-		}
+		const done = page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' });
+		await done.click();
+		await failureStarted;
+		await expect(row).toBeVisible();
+		releaseFailure();
 
 		await expect(row).toBeVisible();
+		await expect(done).toBeEnabled();
 		await expect(page.locator('#chore-action-error')).toContainText(
 			'Die Erledigung konnte nicht vollständig gespeichert werden: Lade den Plan neu und prüfe den Verlauf.',
 		);
@@ -385,7 +375,7 @@ test.describe('offline status announcement', () => {
 
 		await context.setOffline(true);
 		await page.evaluate(() => window.dispatchEvent(new Event('offline')));
-		await expect(status).toHaveText(/Offline/);
+		await expect(status).toHaveText('Du bist offline.');
 		// The visible bar is not a second live region, so the text is read once.
 		await expect(page.locator('[data-offline-banner]')).not.toHaveAttribute('aria-live', /.*/);
 		expect(

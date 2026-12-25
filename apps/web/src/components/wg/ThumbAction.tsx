@@ -2,11 +2,18 @@
 
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
 
 /** Quiet time after the last scroll before a focus scroll counts as finished. */
 const FOCUS_SCROLL_SETTLE_MS = 150;
 
-export function ThumbAction({ children }: { children: ReactNode }) {
+/**
+ * The page's main action in thumb reach. By default its button becomes the round button next to the
+ * tab capsule and its text stays as the accessible name; `bar` keeps wide content (an input, a
+ * labelled button) above the capsule.
+ */
+export function ThumbAction({ children, bar = false }: { children: ReactNode; bar?: boolean }) {
+	const keyboardOpen = useKeyboardOpen();
 	const spacerRef = useRef<HTMLDivElement>(null);
 	const actionRef = useRef<HTMLDivElement>(null);
 
@@ -17,6 +24,11 @@ export function ThumbAction({ children }: { children: ReactNode }) {
 
 		// Toasts read --thumb-action-space so they stack above this bar instead of covering it.
 		const syncHeight = () => {
+			// The round button shares the row with the tab bar, so it takes no height of its own.
+			if (!bar) {
+				root.style.scrollPaddingBottom = 'calc(var(--app-nav-height, 5rem) + 0.5rem)';
+				return;
+			}
 			const height = action.getBoundingClientRect().height;
 			root.style.setProperty('--thumb-action-space', `${height + 8}px`);
 			// Focus/scrollIntoView would otherwise leave fields and ⋯ menus under the fixed button.
@@ -63,29 +75,21 @@ export function ThumbAction({ children }: { children: ReactNode }) {
 			root.style.removeProperty('--thumb-action-space');
 			root.style.removeProperty('scroll-padding-bottom');
 		};
-	}, []);
+	}, [bar]);
 
 	return (
 		<>
-			<div ref={spacerRef} aria-hidden className="h-14 shrink-0" />
+			{bar && <div ref={spacerRef} aria-hidden className="h-14 shrink-0" />}
 			<div
 				ref={actionRef}
-				data-page-primary-action
+				data-page-primary-action={bar ? 'bar' : 'round'}
 				className={cn(
-					'pointer-events-none [&>*]:pointer-events-auto fixed inset-x-0 bottom-[calc(var(--app-nav-height,5rem)+0.5rem)] z-20 mx-auto w-full max-w-[var(--app-nav-width)] px-4',
-					// Covers the 8 px between action and tab bar, otherwise the list shows through.
-					'after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2 after:bg-background',
-					'[&>button:has(svg.lucide-plus)]:flex',
-					'[&>button:has(svg.lucide-plus)]:size-[44px]',
-					'[&>button:has(svg.lucide-plus)]:min-h-[44px]',
-					'[&>button:has(svg.lucide-plus)]:ml-auto',
-					'[&>button:has(svg.lucide-plus)]:gap-0',
-					'[&>button:has(svg.lucide-plus)]:p-0',
-					'[&>button:has(svg.lucide-plus)]:text-[0px]',
-					'[&>button:has(svg.lucide-plus)]:leading-none',
-					'[&>button:has(svg.lucide-plus)]:after:h-[44px]',
-					'[&>button:has(svg.lucide-plus)]:after:w-[44px]',
-					'[&>button:has(svg.lucide-plus)]:after:min-w-[44px]',
+					'pointer-events-none fixed inset-x-0 z-40 mx-auto w-full max-w-[var(--app-nav-width)] [&>*]:pointer-events-auto',
+					bar
+						? // The page fades out from a little above the bar down to the tab capsule, so no line of
+							// text shows in the gap between the two.
+							"bottom-[calc(var(--app-nav-height,5rem)+0.25rem)] px-5 before:absolute before:inset-x-0 before:-top-4 before:-bottom-3 before:-z-1 before:bg-[linear-gradient(to_top,var(--background)_calc(100%-2rem),transparent)] before:content-['']"
+						: ['thumb-round flex justify-end', keyboardOpen && 'invisible'],
 				)}
 			>
 				{children}

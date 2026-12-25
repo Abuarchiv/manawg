@@ -12,17 +12,10 @@ export interface OfflineActionSummary {
 	detail: Message;
 }
 
-export interface OfflineActionRisk {
-	title: Message;
-	detail: Message;
-}
-
 /** Per-type behaviour of the offline queue. A Record keyed by OfflineActionType makes `tsc` fail when a new action type has no handler. */
 interface OfflineActionHandler {
 	buildRequest(action: OfflineAction): OfflineActionRequest;
 	summary(action: OfflineAction): OfflineActionSummary;
-	/** "Check before resending" hint shown once an action is stale or has already failed once. */
-	risk(action: OfflineAction): OfflineActionRisk;
 }
 
 function pathSegment(value: unknown): string {
@@ -36,27 +29,6 @@ function written(value: unknown, fallback: Message): Message {
 		: { key: 'offline.summary.verbatim', values: { text: String(value) } };
 }
 
-function risk(
-	name:
-		| 'stale'
-		| 'shoppingUpdate'
-		| 'announcement'
-		| 'absence'
-		| 'chore'
-		| 'choreComplete'
-		| 'expense'
-		| 'expenseUpdate'
-		| 'recurring'
-		| 'recurringAdvance',
-): OfflineActionRisk {
-	return {
-		title: { key: `offline.risk.${name}.title` },
-		detail: { key: `offline.risk.${name}.detail` },
-	};
-}
-
-const STALE_ACTION_RISK = risk('stale');
-
 export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandler> = {
 	'shopping.create': {
 		buildRequest: (action) => ({
@@ -68,8 +40,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.shopping.title' },
 			detail: written(action.payload.name, { key: 'offline.summary.shopping.fallback' }),
 		}),
-		// No type-specific risk hint for this action; falls back to the generic staleness warning.
-		risk: () => STALE_ACTION_RISK,
 	},
 
 	'shopping.update': {
@@ -93,7 +63,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 				},
 			},
 		}),
-		risk: () => risk('shoppingUpdate'),
 	},
 
 	'announcement.create': {
@@ -109,7 +78,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.announcement.title' },
 			detail: written(action.payload.content, { key: 'offline.summary.announcement.fallback' }),
 		}),
-		risk: () => risk('announcement'),
 	},
 
 	'absence.create': {
@@ -124,7 +92,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.absence.title' },
 			detail: { key: 'offline.summary.absence.detail' },
 		}),
-		risk: () => risk('absence'),
 	},
 
 	'chore.create': {
@@ -137,7 +104,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.chore.title' },
 			detail: written(action.payload.title, { key: 'offline.summary.chore.fallback' }),
 		}),
-		risk: () => risk('chore'),
 	},
 
 	'chore.complete': {
@@ -154,7 +120,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.choreComplete.title' },
 			detail: { key: 'offline.summary.choreComplete.detail' },
 		}),
-		risk: () => risk('choreComplete'),
 	},
 
 	'expense.create': {
@@ -172,7 +137,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.expense.title' },
 			detail: written(action.payload.description, { key: 'offline.summary.expense.fallback' }),
 		}),
-		risk: () => risk('expense'),
 	},
 
 	'expense.update': {
@@ -190,7 +154,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 				key: 'offline.summary.expenseUpdate.fallback',
 			}),
 		}),
-		risk: () => risk('expenseUpdate'),
 	},
 
 	'recurring.create': {
@@ -203,7 +166,6 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.recurring.title' },
 			detail: written(action.payload.description, { key: 'offline.summary.recurring.fallback' }),
 		}),
-		risk: () => risk('recurring'),
 	},
 
 	'recurring.advance': {
@@ -221,6 +183,5 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			title: { key: 'offline.summary.recurringAdvance.title' },
 			detail: { key: 'offline.summary.recurringAdvance.detail' },
 		}),
-		risk: () => risk('recurringAdvance'),
 	},
 };

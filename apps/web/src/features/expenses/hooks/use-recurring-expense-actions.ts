@@ -67,6 +67,7 @@ export function useRecurringExpenseActions(
 	return {
 		advanceRecurringTemplate: booking.advanceRecurringTemplate,
 		saveRecurringTemplate: templateSave.saveRecurringTemplate,
+		repeatExpense: templateSave.repeatExpense,
 		createFromRecurringTemplate: booking.createFromRecurringTemplate,
 		deleteRecurringTemplate,
 		savingRecurringTemplate: templateSave.savingRecurringTemplate,

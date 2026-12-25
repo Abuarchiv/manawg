@@ -18,17 +18,18 @@ test.describe('invitation link', () => {
 		await page.getByRole('button', { name: 'Neue WG erstellen', exact: true }).click();
 		await page.getByLabel('WG-Name').fill('Fixture WG');
 		await page.getByLabel('Dein Anzeigename').fill('Anna');
+		const inviteResponse = page.waitForResponse(
+			(response) => response.url().endsWith('/invites') && response.request().method() === 'POST',
+		);
 		await page.getByRole('button', { name: 'WG erstellen', exact: true }).click();
-
-		const linkButton = page.getByRole('button', { name: 'Einladungslink kopieren' });
-		await expect(linkButton).toContainText('/invite/', { timeout: 30_000 });
-		await expect(page.getByText('Er gilt 14 Tage.')).toBeVisible();
-		const link = (await linkButton.textContent())?.trim() ?? '';
+		const { url: link } = (await (await inviteResponse).json()) as { url: string };
 		expect(link).toMatch(/\/invite\/[A-Za-z0-9_-]{22}$/);
+		await expect(page.getByText('(Der Link gilt 14 Tage.)')).toBeVisible({ timeout: 30_000 });
+		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeEnabled();
 
 		await page.goto(link);
 		await expect(
-			page.getByRole('heading', { name: 'Tritt der WG „Kastanienallee 12“ bei' }),
+			page.getByRole('heading', { name: 'Kastanienallee 12', exact: true, level: 1 }),
 		).toBeVisible();
 		await page.getByLabel('Dein Anzeigename').fill('Mira Neu');
 		await page.getByRole('button', { name: 'Beitreten', exact: true }).click();
@@ -86,14 +87,13 @@ test.describe('invitation link', () => {
 			creator: { id: string };
 		};
 
-		await expect(page.getByRole('heading', { name: 'WG erstellt', level: 1 })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Fixture WG', level: 1 })).toBeVisible();
+		await expect(page.getByText('WG erstellt', { exact: true })).toBeVisible();
 		await expect(page).toHaveTitle('WG erstellt — ManaWG');
 		await expect(page.getByRole('status').filter({ hasText: 'WG erstellt — ManaWG' })).toHaveCount(
 			1,
 		);
-		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toContainText(
-			'/invite/',
-		);
+		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeEnabled();
 
 		// After the reload the account lists the new WG; the invite step must come back.
 		await page.route('**/api/wg/mine', (route) =>
@@ -112,14 +112,13 @@ test.describe('invitation link', () => {
 		);
 		await page.reload();
 		// A cold reload waits for the session check and the account's WG list.
-		await expect(page.getByRole('heading', { name: 'WG erstellt', level: 1 })).toBeVisible({
+		await expect(page.getByRole('heading', { name: 'Fixture WG', level: 1 })).toBeVisible({
 			timeout: 30_000,
 		});
 		await expect(page).toHaveTitle('WG erstellt — ManaWG');
-		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toContainText(
-			'/invite/',
-			{ timeout: 30_000 },
-		);
+		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeEnabled({
+			timeout: 30_000,
+		});
 		await page.getByRole('button', { name: 'Später einladen', exact: true }).click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${created.wg.shareCode}$`));
 	});
@@ -221,10 +220,12 @@ test.describe('invitation link', () => {
 			expect(sentName).toBe('Mira');
 		});
 
-		test('"Namen ändern" opens the field, focused, with the name filled in', async ({ page }) => {
+		test('"Anzeigenamen ändern" opens the field, focused, with the name filled in', async ({
+			page,
+		}) => {
 			await openJoinPage(page, 'Mira');
 			await page
-				.getByRole('button', { name: 'Namen ändern', exact: true })
+				.getByRole('button', { name: 'Anzeigenamen ändern', exact: true })
 				.click({ timeout: 60_000 });
 			const field = page.getByLabel('Dein Anzeigename');
 			await expect(field).toHaveValue('Mira');
@@ -260,7 +261,8 @@ test.describe('invitation link', () => {
 			await page.getByRole('button', { name: 'Neue WG erstellen', exact: true }).click();
 			await expect(page.getByLabel('WG-Name')).toBeFocused({ timeout: 60_000 });
 			await expect(page.getByLabel('Dein Anzeigename')).toHaveCount(0);
-			await page.getByRole('button', { name: 'Du heißt Anna · ändern' }).click();
+			await expect(page.getByText('Anna', { exact: true })).toBeVisible();
+			await page.getByRole('button', { name: 'Anzeigenamen ändern', exact: true }).click();
 			const field = page.getByLabel('Dein Anzeigename');
 			await expect(field).toHaveValue('Anna');
 			await expect(field).toBeFocused();
@@ -269,7 +271,7 @@ test.describe('invitation link', () => {
 		test('shows the field at once when the account has no name', async ({ page }) => {
 			await openJoinPage(page, null);
 			await expect(page.getByLabel('Dein Anzeigename')).toBeVisible({ timeout: 60_000 });
-			await expect(page.getByRole('button', { name: 'Namen ändern' })).toHaveCount(0);
+			await expect(page.getByRole('button', { name: 'Anzeigenamen ändern' })).toHaveCount(0);
 		});
 	});
 
@@ -348,9 +350,7 @@ test.describe('invitation link', () => {
 
 				failing = false;
 				await page.getByRole('button', { name: 'Erneut prüfen', exact: true }).click();
-				await expect(
-					page.getByRole('heading', { name: `Tritt der WG „${WG}“ bei`, level: 1 }),
-				).toBeVisible();
+				await expect(page.getByRole('heading', { name: WG, exact: true, level: 1 })).toBeVisible();
 				await page.route('**/api/wg/*/members', (route) =>
 					route.request().method() === 'POST'
 						? route.fulfill({ json: { member: { id: 'm1', name: 'Lea', role: 'member' } } })
@@ -416,11 +416,9 @@ test.describe('invitation link', () => {
 					json: { wgName: LONG_NAME, inviterName: 'Mika' },
 				});
 				await expect(
-					page.getByRole('heading', {
-						name: `Mika lädt dich in die WG „${LONG_NAME}“ ein`,
-						level: 1,
-					}),
+					page.getByRole('heading', { name: LONG_NAME, exact: true, level: 1 }),
 				).toBeVisible({ timeout: 60_000 });
+				await expect(page.getByText('Mika lädt dich ein', { exact: true })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'WG beitreten', exact: true })).toBeVisible();
 				await expect(page.getByRole('link', { name: 'Ich habe schon ein Konto' })).toHaveAttribute(
 					'href',
@@ -429,7 +427,7 @@ test.describe('invitation link', () => {
 				await expectNoOverflow(page);
 			});
 
-			test(`falls back to the nameless title without an inviter at ${width}px`, async ({
+			test(`falls back to a line without a name when the inviter is unknown at ${width}px`, async ({
 				page,
 			}) => {
 				await openAsGuest(page, width, {
@@ -437,11 +435,9 @@ test.describe('invitation link', () => {
 					json: { wgName: LONG_NAME, inviterName: null },
 				});
 				await expect(
-					page.getByRole('heading', {
-						name: `Du bist in die WG „${LONG_NAME}“ eingeladen`,
-						level: 1,
-					}),
+					page.getByRole('heading', { name: LONG_NAME, exact: true, level: 1 }),
 				).toBeVisible({ timeout: 60_000 });
+				await expect(page.getByText('Du bist eingeladen', { exact: true })).toBeVisible();
 				await expectNoOverflow(page);
 			});
 
@@ -526,7 +522,7 @@ test.describe('invitation link', () => {
 			]);
 		});
 
-		test('shows the message to copy by hand when copying fails', async ({ page }) => {
+		test('says how to copy the message by hand when copying fails', async ({ page }) => {
 			await page.addInitScript(() => {
 				Object.defineProperty(navigator, 'clipboard', {
 					value: { writeText: async () => Promise.reject(new Error('denied')) },
@@ -542,10 +538,14 @@ test.describe('invitation link', () => {
 				.getByRole('button', { name: 'Nachricht kopieren', exact: true })
 				.click({ timeout: 60_000 });
 			await expect(
+				page.getByRole('alert').filter({ hasText: 'Kopieren hat nicht geklappt.' }),
+			).toBeVisible();
+			await expect(
 				page.getByText(
 					'Mein ManaWG-Link funktioniert nicht mehr, schickst du mir bitte einen neuen?',
 				),
 			).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Kopiert', exact: true })).toHaveCount(0);
 		});
 
 		test('keeps the generic guest page when the preview is rate limited', async ({ page }) => {

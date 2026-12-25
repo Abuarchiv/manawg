@@ -9,7 +9,7 @@ export interface CalendarFeedOccurrence extends EventOccurrence {
 }
 
 /**
- * RFC 5545 TEXT escaping — backslash first, or the escapes it inserts below
+ * RFC 5545 TEXT escaping: backslash first, or the escapes it inserts below
  * would themselves get escaped. Unicode line separators become `\n` and the
  * other control characters (tab stays) are dropped, since parsers that split on
  * them would cut the line.
@@ -151,7 +151,7 @@ function serializeCalendar(
 
 /**
  * Serializes one resolved occurrence (not the recurring series) to a single
- * VEVENT — calendar apps get one concrete instance to import, no RRULE
+ * VEVENT: calendar apps get one concrete instance to import, no RRULE
  * translation needed.
  */
 export function occurrenceToIcs(occ: EventOccurrence): string {

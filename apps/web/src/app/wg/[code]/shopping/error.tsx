@@ -11,12 +11,6 @@ interface ShoppingErrorProps {
 export default function ShoppingError({ error, retry }: ShoppingErrorProps) {
 	const t = useTranslations('shopping.errorPage');
 	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-shopping"
-			title={t('title')}
-			body={t('body')}
-		/>
+		<WgRouteErrorBoundary error={error} retry={retry} boundary="wg-shopping" title={t('title')} />
 	);
 }

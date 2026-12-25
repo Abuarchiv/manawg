@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { htmlLang, LOCALE_COOKIE, resolveLocale } from '@/shared/i18n/locale';
+import { STAGE_COLOR } from '@/shared/lib/theme-color';
 
 // The language comes from the request, so the manifest is rendered per request.
 export const dynamic = 'force-dynamic';
@@ -25,8 +26,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
 		scope: '/',
 		prefer_related_applications: false,
 		display: 'standalone',
-		background_color: '#FFFFFF',
-		theme_color: '#0A0A0A',
+		background_color: STAGE_COLOR,
+		theme_color: STAGE_COLOR,
 		categories: ['lifestyle', 'productivity', 'social'],
 		icons: [
 			{ src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

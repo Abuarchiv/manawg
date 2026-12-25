@@ -9,20 +9,20 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
+import { readOfflineQueue } from '@/core/offline/offline-client';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
-import { parseValidDate, startOfWeek, weekLabelMessage } from '@/core/utils/time';
+import { ledgerMonths } from '@/features/expenses/components/ledger/ledger-days';
+import { matchesLedgerQuery } from '@/features/expenses/components/ledger/ledger-search';
+import { offsetShareIds } from '@/features/expenses/components/ledger/share-offset';
 import {
 	buildSettlementSummary,
 	computeDirectDebts,
 	computeNetBalances,
 } from '@/features/expenses/debt-reduction';
+import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { AMOUNT_MAX_EUROS, AMOUNT_MIN_EUROS } from '@/features/expenses/expense-constants';
 import { EDITED_EXPENSE_DELETED } from '@/features/expenses/expense-errors';
-import {
-	type ExpenseScope,
-	filterExpenses,
-	matchesExpenseQuery,
-} from '@/features/expenses/expense-filter';
+import { type ExpenseScope, filterExpenses } from '@/features/expenses/expense-filter';
 import { expenseFormTitle } from '@/features/expenses/expense-form-mode';
 import {
 	payerOptions,
@@ -31,8 +31,8 @@ import {
 } from '@/features/expenses/expense-split-input';
 import { useClearDeepLinkOnClose } from '@/features/expenses/hooks/use-clear-deep-link';
 import { useExpenseForm } from '@/features/expenses/hooks/use-expense-form';
-import type { Message } from '@/shared/i18n/message';
 import type { ActionNotifier, ExpensePageContext } from './expense-page-context';
+import { isUnsent } from './unsent-expense';
 import { useExpenseFormSupport } from './use-expense-form-support';
 import { useExpenseRowActions } from './use-expense-row-actions';
 import { useExpenseSubmit } from './use-expense-submit';
@@ -62,9 +62,9 @@ export function useExpensesPage() {
 	const [actionNotice, setActionNotice] = useState<ActionNotice | null>(null);
 	const notify: ActionNotifier = {
 		error: (message) => {
-			setActionNotice(message ? { message, tone: 'error' } : null);
-			// The banner sits above the list, out of view for a row action further down. The open
-			// form shows its own errors, so only a closed form gets the toast.
+			// The banner sits above the list, out of view for a row action further down: only the
+			// open form shows an error in place.
+			setActionNotice(message && form.showForm ? { message, tone: 'error' } : null);
 			if (message && !form.showForm) toast.error(message);
 		},
 		warning: (message) => setActionNotice({ message, tone: 'warning' }),
@@ -133,7 +133,7 @@ export function useExpensesPage() {
 	};
 	const support = useExpenseFormSupport(ctx, form);
 	const recurring = useRecurringExpenseActions(ctx, form, support);
-	const expenseSubmit = useExpenseSubmit(ctx, form, support, recurring.advanceRecurringTemplate);
+	const expenseSubmit = useExpenseSubmit(ctx, form, support, recurring);
 	const rowActions = useExpenseRowActions(ctx);
 
 	useEffect(() => {
@@ -167,57 +167,35 @@ export function useExpensesPage() {
 		return members.find((m) => m.id === id)?.name ?? '?';
 	}
 
-	const [expanded, setExpanded] = useState<Set<string>>(new Set());
-	function toggleExpand(id: string): void {
-		setExpanded((prev) => {
-			const next = new Set(prev);
-			if (next.has(id)) next.delete(id);
-			else next.add(id);
-			return next;
-		});
-	}
-
-	const stableToggleExpand = useStableCallback(toggleExpand);
 	const stableDelete = useStableCallback(rowActions.deleteExpense);
 	const stableEdit = useStableCallback(form.startEdit);
 	const stableToggleSettle = useStableCallback(rowActions.toggleSettle);
 	const stableMemberName = useStableCallback(memberName);
 
-	// History by calendar week; the API returns newest first.
+	// History by month; the API returns newest first.
 	// Render only the newest entries (balances still use all); the "show more" button loads more.
 	const [visibleLimit, setVisibleLimit] = useState(EXPENSE_RENDER_PAGE);
 	const [scope, setScope] = useState<ExpenseScope>('all');
+	const [category, setCategory] = useState<ExpenseCategory | null>(null);
 	const [query, setQuery] = useState('');
 	const shownExpenses = useMemo(
 		() =>
-			filterExpenses(expenses, scope, identity.memberId).filter((expense) =>
-				matchesExpenseQuery(expense, query, stableMemberName, tCategories),
+			filterExpenses(expenses, scope, identity.memberId).filter(
+				(expense) =>
+					(category === null || expense.category === category) &&
+					matchesLedgerQuery(expense, query, stableMemberName, tCategories),
 			),
-		[expenses, scope, identity.memberId, query, stableMemberName, tCategories],
+		[expenses, scope, category, identity.memberId, query, stableMemberName, tCategories],
 	);
 	const highlightIndex = highlightedId
 		? shownExpenses.findIndex((e) => e.id === highlightedId)
 		: -1;
 	const renderLimit = Math.max(visibleLimit, highlightIndex + 1);
-	const expenseWeeks = useMemo(() => {
-		const weeks: Array<{ label: Message; items: typeof expenses }> = [];
-		const now = new Date();
-		for (const expense of shownExpenses.slice(0, renderLimit)) {
-			const date = parseValidDate(expense.occurredAt);
-			const label: Message = date
-				? weekLabelMessage(startOfWeek(date), now, locale)
-				: { key: 'expenses.history.unknownDate' };
-			const current = weeks.at(-1);
-			if (current && JSON.stringify(current.label) === JSON.stringify(label)) {
-				current.items.push(expense);
-			} else {
-				weeks.push({ label, items: [expense] });
-			}
-		}
-		return weeks;
-	}, [shownExpenses, renderLimit, locale]);
-
 	const { payments } = data;
+	const months = useMemo(
+		() => ledgerMonths(shownExpenses.slice(0, renderLimit), { locale }),
+		[shownExpenses, renderLimit, locale],
+	);
 	const balanceMembers = useMemo(
 		() =>
 			members.map((member) => ({ id: member.id, name: member.name, color: member.color ?? null })),
@@ -239,6 +217,27 @@ export function useExpensesPage() {
 	const settlementSummary = useMemo(
 		() => buildSettlementSummary(expenses, balanceMembers, payments),
 		[expenses, balanceMembers, payments],
+	);
+	// Nothing is balanced out before the server has the expense.
+	const offsetShares = useMemo(
+		() =>
+			offsetShareIds(
+				expenses.filter((expense) => !isUnsent(expense)),
+				memberBalances,
+			),
+		[expenses, memberBalances],
+	);
+	const { queuedCount } = data;
+	/** Expenses with an edit that still waits for a connection. */
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the count tells that the queue changed
+	const waitingEditIds = useMemo(
+		() =>
+			new Set(
+				readOfflineQueue().flatMap(({ type, payload }) =>
+					type === 'expense.update' ? [String(payload.expenseId)] : [],
+				),
+			),
+		[queuedCount, expenses],
 	);
 
 	const selectedRecurringExpense = useMemo(
@@ -335,15 +334,17 @@ export function useExpensesPage() {
 		notify,
 		pending,
 		showSkeleton: data.initialLoading && expenses.length === 0,
-		expanded,
-		expenseWeeks,
-		hasMoreExpenses: renderLimit < shownExpenses.length,
+		months,
 		hiddenExpenseCount: Math.max(0, shownExpenses.length - renderLimit),
 		shownExpenseCount: shownExpenses.length,
 		scope,
 		setScope,
+		category,
+		setCategory,
 		query,
 		setQuery,
+		offsetShares,
+		waitingEditIds,
 		showMoreExpenses: () => setVisibleLimit(renderLimit + EXPENSE_RENDER_PAGE),
 		directDebts,
 		memberBalances,
@@ -366,7 +367,6 @@ export function useExpensesPage() {
 		clearPendingCreateRequests,
 		memberName,
 		stable: {
-			toggleExpand: stableToggleExpand,
 			deleteExpense: stableDelete,
 			edit: stableEdit,
 			toggleSettle: stableToggleSettle,

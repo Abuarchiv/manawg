@@ -4,6 +4,7 @@ import type de from '../de/common';
 export default {
 	skipToContent: 'Skip to main content',
 	loading: 'Loading…',
+	reload: 'Reload',
 	opensInNewTab: '{label} (opens in a new tab)',
 	unknownPerson: 'Unknown',
 	errors: {
@@ -31,6 +32,19 @@ export default {
 			expenses: 'Expenses could not be loaded',
 		},
 	},
+	form: {
+		missing: {
+			title: 'Title missing.',
+			text: 'Text missing.',
+			name: 'Name missing.',
+			days: 'Dates missing.',
+			amount: 'Amount missing.',
+			description: 'Description missing.',
+			amountDescription: 'Amount and description missing.',
+			split: 'The split does not add up yet.',
+		},
+		saving: 'Saving…',
+	},
 	time: {
 		unknown: 'Time unknown',
 		justNow: 'just now',
@@ -43,6 +57,9 @@ export default {
 		tomorrow: 'tomorrow',
 		daysAhead: 'in {count, plural, one {# day} other {# days}}',
 		date: '{date}',
+		todayDate: 'Today, {date}',
+		tomorrowDate: 'Tomorrow, {date}',
+		yesterdayDate: 'Yesterday, {date}',
 		thisWeek: 'This week',
 		lastWeek: 'Last week',
 		weekOf: 'Week of {date}',

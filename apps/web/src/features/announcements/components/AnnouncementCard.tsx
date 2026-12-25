@@ -1,36 +1,38 @@
 'use client';
 
-import { Pin } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import * as m from 'motion/react-m';
+import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 import { memo, type ReactElement, useState } from 'react';
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card';
+import { ChatIcon, PinIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SwipeRow } from '@/components/wg/SwipeRow';
 import { buildDraftKey } from '@/core/offline/drafts';
-import { formatTimeFull, relativeTimeMessage } from '@/core/utils/time';
-import {
-	pickReactionOptions,
-	REACTION_OPTIONS,
-} from '@/features/announcements/announcement-card-model';
 import type { AnnouncementEditResult } from '@/features/announcements/announcement-edits';
-import { buildAnnouncementPrefill } from '@/features/announcements/announcement-prefill';
-import type { Locale } from '@/shared/i18n/locale';
-import { type Message, useMessage } from '@/shared/i18n/message';
+import { splitAppointment } from '@/features/announcements/appointment';
+import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import type { MemberInfo } from '@/shared/lib/member-types';
+import { usePreload } from '@/shared/lib/use-preload';
+import { AnnouncementActions, type PostMain } from './AnnouncementActions';
 import { AnnouncementActionsMenu } from './AnnouncementActionsMenu';
 import { AnnouncementBody } from './AnnouncementBody';
 import { AnnouncementDeleteDialog } from './AnnouncementDeleteDialog';
-import { AnnouncementEditDrawer } from './AnnouncementEditDrawer';
-import { AnnouncementFooter } from './AnnouncementFooter';
 import type { Announcement, AnnouncementKind, ReactionKey } from './announcement-types';
 import { actionLabelSubject } from './CommentRow';
+import { LastReply } from './LastReply';
+import { PostMeta } from './PostAuthor';
+import { PostTakers } from './PostTakers';
+import { useCommentDraft } from './use-comment-draft';
+import { tapCounts, usePostActions } from './use-post-actions';
+
+const loadThread = () => import('./AnnouncementThread').then((module) => module.AnnouncementThread);
+const AnnouncementThread = dynamic(loadThread, { ssr: false });
+const loadEdit = () =>
+	import('./AnnouncementEditDrawer').then((module) => module.AnnouncementEditDrawer);
+const AnnouncementEditDrawer = dynamic(loadEdit, { ssr: false });
+const loadReuse = () => import('./PostReuseSheet').then((module) => module.PostReuseSheet);
+const PostReuseSheet = dynamic(loadReuse, { ssr: false });
 
 interface AnnouncementCardProps {
 	announcement: Announcement;
@@ -42,7 +44,7 @@ interface AnnouncementCardProps {
 	pendingReactions: string;
 	onDelete: (announcement: Announcement) => Promise<Message | null>;
 	onTogglePinned: (announcement: Announcement) => void;
-	onToggleStatus: (announcement: Announcement) => void;
+	onResolve: (announcement: Announcement) => void;
 	onEdit: (
 		announcement: Announcement,
 		next: { content: string; kind: AnnouncementKind },
@@ -70,7 +72,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	pendingReactions,
 	onDelete,
 	onTogglePinned,
-	onToggleStatus,
+	onResolve,
 	onEdit,
 	onToggleReaction,
 	onAddComment,
@@ -81,134 +83,218 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	shareCode,
 	highlighted,
 }: AnnouncementCardProps): ReactElement {
+	usePreload(loadThread);
+	usePreload(loadEdit);
+	usePreload(loadReuse);
 	const t = useTranslations('pinboard');
-	const render = useMessage();
-	const locale = useLocale() as Locale;
-	const reactionPending = (key: ReactionKey): boolean => pendingReactions.includes(key);
-	const bodyText = announcement.content.trim();
+	const tFeed = useTranslations('home.stories');
+	const content = announcement.content.trim();
+	const { text: bodyText, appointment } = splitAppointment(content);
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [editOpen, setEditOpen] = useState(false);
-	const [touchedReactions, setTouchedReactions] = useState<ReactionKey[]>([]);
+	// Every opening is a fresh form, and the last one stays mounted while its sheet slides out.
+	const [editCount, setEditCount] = useState(0);
+	const [reuseOpen, setReuseOpen] = useState(false);
+	const [reuseCount, setReuseCount] = useState(0);
+	const [threadOpen, setThreadOpen] = useState(false);
 	const draftKey = `${buildDraftKey(shareCode, currentMemberId, 'announcement')}:${announcement.id}`;
+	const replyDraft = useCommentDraft(`${draftKey}:reply`);
+	const lastReply = announcement.comments.at(-1);
 
 	const isPinned = Boolean(announcement.pinnedAt);
-	const isAuthor = announcement.authorMemberId === currentMemberId;
-	const canModerate = isAuthor || isAdmin;
-	// Author or admin rewrite a post, but only one typed by hand (not system posts).
-	const canEdit = canModerate && announcement.source === 'manual';
-	const canResolve = isAuthor || isAdmin || announcement.myReactions.includes('take');
-	const sourceLabel = announcement.source === 'manual' ? null : t(`source.${announcement.source}`);
-	const sourceHref = announcement.sourcePath
-		? `/wg/${encodeURIComponent(shareCode)}${announcement.sourcePath}`
-		: null;
+	const isManual = announcement.source === 'manual';
+	const source =
+		announcement.source !== 'manual' && announcement.sourcePath
+			? {
+					href: `/wg/${encodeURIComponent(shareCode)}${announcement.sourcePath}`,
+					label: t(`source.${announcement.source}`),
+				}
+			: null;
 	const actionSubject = actionLabelSubject(bodyText, t('subject.emptyPost'));
-	const reactions = pickReactionOptions(announcement, touchedReactions);
-	const busy =
-		deletePending ||
-		pinPending ||
-		statusPending ||
-		REACTION_OPTIONS.some(({ key }) => reactionPending(key));
-
-	function react(key: ReactionKey) {
-		setTouchedReactions((current) => (current.includes(key) ? current : [...current, key]));
-		onToggleReaction(announcement, key);
-	}
+	const actions = usePostActions({
+		announcement,
+		actionSubject,
+		hasSource: source !== null,
+		currentMemberId,
+		pendingReactions,
+		statusPending,
+		onToggleReaction,
+		onResolve,
+	});
+	const canModerate = actions.isAuthor || isAdmin;
+	const busy = deletePending || pinPending || statusPending || pendingReactions !== '';
+	const resolve = { pending: statusPending, onResolve: actions.resolve };
+	const main: PostMain = {
+		take: actions.offersTake ? actions.take : null,
+		// Whoever took it on finds this in the menu and in the replies: on the board it would stand
+		// where a moment ago the button was that they tapped.
+		resolve: actions.isAuthor && actions.isTopic ? resolve : null,
+		source,
+	};
+	const takers = (
+		<PostTakers
+			takers={announcement.takers}
+			currentMemberId={currentMemberId}
+			take={actions.take}
+		/>
+	);
+	const controls = (
+		<div className="relative -mr-2 ml-auto flex shrink-0 items-center gap-1 self-start">
+			{isPinned && (
+				<span
+					role="img"
+					aria-label={t('card.pinned')}
+					className="flex size-8 items-center justify-center"
+				>
+					<PinIcon className="size-5 rotate-45" aria-hidden />
+				</span>
+			)}
+			<AnnouncementActionsMenu
+				actionSubject={actionSubject}
+				content={content}
+				reaction={actions.hidden}
+				isPinned={isPinned}
+				canModerate={canModerate}
+				// Author or admin rewrite a post, but only one typed by hand (not system posts).
+				canEdit={canModerate && isManual}
+				canResolve={(canModerate || actions.isTaker) && !main.resolve}
+				canReuse={isManual && bodyText !== ''}
+				deletePending={deletePending}
+				pinPending={pinPending}
+				statusPending={statusPending}
+				onTogglePinned={() => actions.act(() => onTogglePinned(announcement))}
+				onResolve={actions.resolve}
+				onEdit={() => {
+					setEditCount((count) => count + 1);
+					setEditOpen(true);
+				}}
+				onReuse={() => {
+					setReuseCount((count) => count + 1);
+					setReuseOpen(true);
+				}}
+				onDelete={() => setDeleteOpen(true)}
+			/>
+		</div>
+	);
+	const body = (
+		<>
+			<AnnouncementBody
+				announcement={announcement}
+				bodyText={bodyText}
+				appointment={appointment}
+				actionSubject={actionSubject}
+				busy={busy}
+			>
+				{takers}
+			</AnnouncementBody>
+			<AnnouncementActions
+				replies={announcement.comments.length}
+				hasReplyDraft={replyDraft.restored}
+				actionSubject={actionSubject}
+				reactions={actions.quiet}
+				main={main}
+				onOpenThread={() => setThreadOpen(true)}
+			/>
+		</>
+	);
+	// Tapping the post itself opens its replies. A shortcut for fingers: the button says it in words.
+	const surface = (
+		<button
+			type="button"
+			aria-hidden
+			tabIndex={-1}
+			onClick={() => tapCounts() && setThreadOpen(true)}
+			className="absolute inset-0 transition-colors duration-150 active:bg-foreground/5"
+		/>
+	);
 
 	return (
-		<li
+		<m.li
 			id={`announcement-${announcement.id}`}
-			className={cn(
-				'scroll-mt-24 [contain-intrinsic-size:auto_9rem] [content-visibility:auto]',
-				highlighted && 'ring-2 ring-inset ring-ring',
-			)}
+			aria-busy={busy}
+			initial={{ height: 0, opacity: 0 }}
+			animate={{ height: 'auto', opacity: 1 }}
+			exit={{ height: 0, opacity: 0 }}
+			transition={{ duration: 0.24, ease: [0.3, 0, 0.1, 1] }}
+			className="scroll-mt-24 overflow-hidden"
 		>
-			{/* Borderless: the list draws borders and dividers so the board reads like a feed. */}
-			<Card
-				size="sm"
-				aria-busy={busy}
-				className="gap-1.5 rounded-none border-0 bg-transparent pt-2.5"
+			<SwipeRow
+				right={actions.mainSwipe()}
+				left={{
+					icon: ChatIcon,
+					label: t('swipe.reply'),
+					onCommit: () => setThreadOpen(true),
+				}}
 			>
-				<CardHeader>
-					<CardTitle className="flex min-w-0 items-center gap-2 font-sans font-normal">
-						<MemberAvatar name={author.name} size={28} />
-						<span className="min-w-0 break-words text-meta leading-snug text-muted-foreground">
-							<span className="font-medium text-foreground">{author.name}</span> ·{' '}
-							<time
-								dateTime={announcement.createdAt}
-								title={formatTimeFull(announcement.createdAt, locale)}
-							>
-								{render(relativeTimeMessage(announcement.createdAt, Date.now(), locale))}
-							</time>{' '}
-							· {t(`kind.${announcement.kind}`)}
-							{sourceLabel && ` · ${sourceLabel}`}
-						</span>
-						{isPinned && (
-							<Pin
-								aria-label={t('card.pinned')}
-								className="size-3.5 shrink-0 text-muted-foreground"
-							/>
-						)}
-					</CardTitle>
-					<CardAction>
-						<AnnouncementActionsMenu
-							actionSubject={actionSubject}
-							shareCode={shareCode}
-							sourceHref={sourceHref}
-							prefill={
-								announcement.source === 'manual' ? buildAnnouncementPrefill(bodyText, locale) : null
-							}
-							hiddenReactions={reactions.hidden}
-							reactionPending={reactionPending}
-							isPinned={isPinned}
-							canModerate={canModerate}
-							canEdit={canEdit}
-							canResolve={canResolve}
-							deletePending={deletePending}
-							pinPending={pinPending}
-							statusPending={statusPending}
-							onReact={react}
-							onTogglePinned={() => onTogglePinned(announcement)}
-							onToggleStatus={() => onToggleStatus(announcement)}
-							onEdit={() => setEditOpen(true)}
-							onDelete={() => setDeleteOpen(true)}
-						/>
-					</CardAction>
-				</CardHeader>
-				<CardContent className="flex flex-col gap-2">
-					<AnnouncementBody
-						announcement={announcement}
-						bodyText={bodyText}
-						actionSubject={actionSubject}
-						busy={busy}
-					/>
-				</CardContent>
-				<CardFooter className="flex-col items-stretch gap-2 border-t-0 bg-transparent px-1.5 pt-0 pb-1">
-					<AnnouncementFooter
-						announcement={announcement}
-						actionSubject={actionSubject}
-						currentMemberId={currentMemberId}
-						isAdmin={isAdmin}
-						draftKey={draftKey}
-						visibleReactions={reactions.visible}
-						reactionPending={reactionPending}
-						canResolve={canResolve}
-						statusPending={statusPending}
-						onReact={react}
-						onToggleStatus={() => onToggleStatus(announcement)}
-						onAddComment={(content) => onAddComment(announcement, content)}
-						onUpdateComment={(commentId, content) =>
-							onUpdateComment(announcement, commentId, content)
-						}
-						onDeleteComment={(commentId) => onDeleteComment(announcement, commentId)}
-					/>
-				</CardFooter>
-			</Card>
-			{editOpen && (
+				<div
+					className={cn(
+						'relative px-5 pt-3 pb-3 transition-colors duration-500',
+						highlighted && 'bg-brand-soft/50',
+					)}
+				>
+					{surface}
+					<div className="flex min-w-0 gap-3">
+						<div className="flex shrink-0 flex-col items-center gap-1.5">
+							<MemberAvatar name={author.name} size={48} />
+							{lastReply && <span className="mb-1.5 w-0.5 flex-1 rounded-full bg-border" />}
+						</div>
+						<div className="@container flex min-w-0 flex-1 flex-col gap-1">
+							<div className="flex min-w-0 flex-wrap items-start gap-2">
+								<p className="flex min-w-0 flex-1 basis-20 flex-wrap items-baseline gap-x-2">
+									<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
+										{actions.isAuthor ? tFeed('you') : author.name}
+									</span>
+									<PostMeta announcement={announcement} />
+								</p>
+								<div className="-my-2.5 ml-auto">{controls}</div>
+							</div>
+							{body}
+						</div>
+					</div>
+					{lastReply && <LastReply comment={lastReply} className="pt-1 pb-1" />}
+				</div>
+			</SwipeRow>
+			<AnnouncementThread
+				open={threadOpen}
+				onOpenChange={setThreadOpen}
+				announcement={announcement}
+				bodyText={bodyText}
+				appointment={appointment}
+				authorName={author.name}
+				actionSubject={actionSubject}
+				currentMemberId={currentMemberId}
+				isAdmin={isAdmin}
+				draftKey={draftKey}
+				replyDraft={replyDraft}
+				takers={announcement.takers.length > 0 ? takers : null}
+				main={{
+					...main,
+					resolve: (actions.isAuthor || actions.isTaker) && actions.isTopic ? resolve : null,
+				}}
+				onAddComment={(text) => onAddComment(announcement, text)}
+				onUpdateComment={(commentId, text) => onUpdateComment(announcement, commentId, text)}
+				onDeleteComment={(commentId) => onDeleteComment(announcement, commentId)}
+			/>
+			{editCount > 0 && (
 				<AnnouncementEditDrawer
-					open
+					key={editCount}
+					open={editOpen}
 					onOpenChange={setEditOpen}
 					announcement={announcement}
-					onSave={(base, next) => onEdit(base, next)}
+					authorName={author.name}
+					actionSubject={actionSubject}
+					draftKey={`${draftKey}:edit`}
+					onSave={onEdit}
+				/>
+			)}
+			{reuseCount > 0 && (
+				<PostReuseSheet
+					key={`reuse-${reuseCount}`}
+					open={reuseOpen}
+					onOpenChange={setReuseOpen}
+					text={bodyText}
+					hasAppointment={appointment !== null}
+					actionSubject={actionSubject}
 				/>
 			)}
 			<AnnouncementDeleteDialog
@@ -218,6 +304,6 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 				deletePending={deletePending}
 				onDelete={() => onDelete(announcement)}
 			/>
-		</li>
+		</m.li>
 	);
 });

@@ -35,7 +35,9 @@ export function ReplaceDraftDialog({
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter className="flex-col">
-					<AlertDialogCancel className="min-h-11">{t('replaceKeep')}</AlertDialogCancel>
+					<AlertDialogCancel className="min-h-11 hyphens-auto">
+						{t('replaceKeep')}
+					</AlertDialogCancel>
 					<AlertDialogAction variant="destructive" className="min-h-11" onClick={onReplace}>
 						{t('replaceDiscard')}
 					</AlertDialogAction>
@@ -66,7 +68,9 @@ export function CloseDraftDialog({
 					<AlertDialogDescription>{t('closeBody')}</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter className="flex-col">
-					<AlertDialogCancel className="min-h-11">{t('closeContinue')}</AlertDialogCancel>
+					<AlertDialogCancel className="min-h-11 hyphens-auto">
+						{t('closeContinue')}
+					</AlertDialogCancel>
 					<AlertDialogAction variant="destructive" className="min-h-11" onClick={onDiscard}>
 						{t('closeDiscard')}
 					</AlertDialogAction>

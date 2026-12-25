@@ -16,8 +16,8 @@ const PAGE_HEADERS = {
 function page(locale: Locale, title: string, body: string, status = 200): NextResponse {
 	const html = `<!DOCTYPE html>
 <html lang="${htmlLang(locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title>
-<style>body{margin:0;background:#f5f5f5;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0a0a0a}main{box-sizing:border-box;max-width:480px;margin:48px auto;padding:32px;background:#fff;border:1px solid #e5e5e5}h1{margin:0 0 12px;font-size:24px;letter-spacing:-0.02em}p{margin:0 0 24px;font-size:15px;line-height:1.6;color:#404040}button{padding:13px 20px;border:0;border-radius:10px;background:#171717;color:#fafafa;font:500 15px Inter,sans-serif;cursor:pointer}small{display:block;margin-top:24px;font-size:12px;color:#737373}</style></head>
-<body><main><div style="font-weight:600;margin-bottom:24px">ManaWG</div>${body}</main></body></html>`;
+<style>:root{color-scheme:light dark}body{margin:0;background:light-dark(#f4f4f1,#0f0f10);font-family:'Mona Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:light-dark(#17181a,#f6f6f4)}main{box-sizing:border-box;max-width:402px;margin:24px auto;padding:32px;background:light-dark(#fff,#1b1b1d);border-radius:30px}h1{margin:0 0 12px;font-size:28px;line-height:1.12;letter-spacing:-0.03em}p{margin:0 0 24px;font-size:16px;line-height:1.5}button{width:100%;min-height:52px;border:0;border-radius:999px;background:light-dark(#0a6938,#118348);color:#fff;font:inherit;font-weight:600;cursor:pointer}small{display:block;margin-top:24px;font-size:13px;line-height:1.4;color:light-dark(#66676b,#a5a5a8)}</style></head>
+<body><main><div style="font-weight:700;margin-bottom:24px">ManaWG</div>${body}</main></body></html>`;
 	return new NextResponse(html, { status, headers: PAGE_HEADERS });
 }
 

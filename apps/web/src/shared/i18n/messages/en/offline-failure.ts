@@ -3,206 +3,187 @@ import type de from '../de/offline-failure';
 
 export default {
 	noConnection: {
-		title: 'No connection yet',
-		detail: 'The action stays saved and is tried again once you are back online.',
+		title: 'No connection',
+		detail: 'It will be sent once you are back online.',
 	},
 	rateLimited: {
-		title: 'Too many requests',
-		detail: 'The action stays in the queue and is sent again automatically in a moment.',
+		title: 'Wait a moment',
+		detail: 'That was too much at once, it will be tried again in a moment.',
 	},
 	tooLarge: {
-		title: 'Image or entry is too large',
-		detail: 'Remove the attachment or choose a smaller image, then try again.',
+		title: 'Too large',
+		detail: 'The photo or the text is too large.',
 	},
 	accessMissing: {
-		title: 'Access missing',
-		detail: 'Open the flat again or check that your membership still has access.',
+		title: 'No access',
+		detail: 'You have no access to this flat right now.',
 	},
 	sessionExpired: {
-		title: 'Session expired',
-		detail: 'Sign in again, then retry the action.',
+		title: 'Signed out',
+		detail: 'Sign in and it will be sent.',
 	},
 	targetGone: {
-		title: 'Entry not found',
-		detail:
-			'The entry or the flat has changed in the meantime. Check the action before trying again.',
+		title: 'No longer there',
+		detail: 'This entry no longer exists in the flat.',
 	},
 	serverNotReady: {
-		title: 'Server not ready',
-		detail: 'The action stays in the queue. Try again in a moment.',
+		title: 'Unreachable right now',
+		detail: 'ManaWG is unreachable right now, it will be tried again in a moment.',
 	},
 	syncFailed: {
-		title: 'Sync failed',
-		detail: 'The action stays in the queue. Try again later.',
+		title: 'Not sent',
+		detail: 'That did not work, it will be tried again later.',
 	},
 	rejected: {
-		title: 'Rejected by the server',
-		detail: 'The action is not sent again. Edit or discard it here.',
+		title: 'Not accepted',
+		detail: 'The entry was not accepted like this.',
 	},
 	maintenance: {
-		title: 'App under maintenance',
-		detail: 'The action stays in the queue and is sent once maintenance is over.',
+		title: 'Maintenance',
+		detail: 'ManaWG is under maintenance, it will be sent afterwards.',
 	},
 	memberInvalid: {
-		title: 'Membership no longer valid',
-		detail: 'Open the flat again or join with a current invite link before you send this action.',
+		title: 'No longer in the flat',
+		detail: 'You are no longer in this flat.',
 	},
 	movedOut: {
-		title: 'You have moved out',
-		detail:
-			'Your membership is marked as moved out in this flat. Signing in again does not help. Ask an admin to reactivate you before you send this action.',
+		title: 'Moved out',
+		detail: 'You are listed as moved out in this flat.',
 	},
 	memberInAction: {
-		title: 'Check people involved',
-		detail:
-			'A member involved is no longer in the flat. Edit the assignment or split before sending again.',
+		title: 'Someone moved out',
+		detail: 'Someone in this entry is no longer in the flat.',
 	},
 	flatLinkInvalid: {
-		title: 'Flat link no longer valid',
-		detail: 'Check the invite link or ask for a new one before you send this action.',
+		title: 'Link no longer valid',
+		detail: 'The link to this flat is no longer valid.',
 	},
 	templateMissing: {
-		title: 'Fixed-cost template missing',
-		detail:
-			'The template no longer exists. Remove this offline action or create the fixed cost again.',
+		title: 'Fixed cost deleted',
+		detail: 'This fixed cost no longer exists.',
 	},
 	recurringPaused: {
 		title: 'Fixed cost paused',
-		detail:
-			'The fixed cost has been paused in the meantime. Remove this offline action or resume the fixed cost.',
+		detail: 'This fixed cost has been paused in the meantime.',
 	},
 	shoppingMissing: {
-		title: 'Shopping item missing',
-		detail: 'The item no longer exists. Remove this offline action or add the item again.',
+		title: 'No longer on the list',
+		detail: 'This is no longer on the shopping list.',
 	},
 	templateChanged: {
-		title: 'Fixed-cost template changed',
-		detail:
-			'Someone has changed the template in the meantime. Remove this offline action and record the fixed cost with the current values.',
+		title: 'Fixed cost changed',
+		detail: 'Someone has changed this fixed cost in the meantime.',
 	},
 	shoppingChanged: {
-		title: 'Shopping status changed',
-		detail:
-			'Someone has changed the item in the meantime. Check the current state before you queue the action again.',
+		title: 'Item changed',
+		detail: 'Someone has changed this on the shopping list in the meantime.',
 	},
 	choreChanged: {
-		title: 'Cleaning task changed',
-		detail:
-			'The task has been completed or reassigned in the meantime. Check the current rota before you queue the action again.',
+		title: 'Task changed',
+		detail: 'The task is done by now or someone else’s turn.',
 	},
 	choreMissing: {
-		title: 'Cleaning rota task missing',
-		detail: 'The task no longer exists. Remove this offline action or add the task again.',
+		title: 'Task deleted',
+		detail: 'The task is no longer in the cleaning rota.',
 	},
 	expenseChanged: {
 		title: 'Expense changed',
-		detail:
-			'Someone has changed the expense in the meantime. Check the current values before you queue the change again.',
+		detail: 'Someone has changed the expense in the meantime.',
 	},
 	expenseSettled: {
-		title: 'Share already settled',
-		detail:
-			'A share has been settled in the meantime. Discard the change and edit the expense again.',
+		title: 'Already settled',
+		detail: 'Part of the expense is already settled.',
 	},
 	recurringAdvanced: {
-		title: 'Fixed cost already recorded',
-		detail:
-			'This fixed cost was already recorded for this due date. Remove this offline action and check the expenses.',
+		title: 'Already added',
+		detail: 'This fixed cost is already in the expenses.',
 	},
 	expenseMissing: {
-		title: 'Expense missing',
-		detail: 'The expense no longer exists. Remove this offline action or record the expense again.',
+		title: 'Expense deleted',
+		detail: 'The expense no longer exists.',
 	},
 	splitMissing: {
-		title: 'Expense share missing',
-		detail: 'The share no longer exists. Remove this offline action or check the expense again.',
+		title: 'Share deleted',
+		detail: 'The share no longer exists.',
 	},
 	imageInvalid: {
-		title: 'Check attachment',
-		detail: 'Remove the attachment or choose a valid image before you send again.',
+		title: 'Check the photo',
+		detail: 'The photo cannot be uploaded.',
 	},
 	amountInvalid: {
-		title: 'Check amount',
-		detail: 'Edit the amount and split before you send this action again.',
+		title: 'Check the amount',
+		detail: 'The amount is not right.',
 	},
 	currencyInvalid: {
-		title: 'Check currency',
-		detail: 'Record the expense again in euros.',
+		title: 'Check the currency',
+		detail: 'Expenses only work in euros.',
 	},
 	splitsInvalid: {
-		title: 'Check split',
-		detail: 'Edit the amount and split before you send this action again.',
+		title: 'Check the split',
+		detail: 'The split does not match the amount.',
 	},
 	entryInvalid: {
-		title: 'Check entry',
-		detail: 'Edit the highlighted fields before you send this action again.',
+		title: 'Check the entry',
+		detail: 'Something in the entry is missing or not right.',
 	},
 	kindInvalid: {
-		title: 'Check category',
-		detail: 'Choose a current noticeboard category before you send the post again.',
+		title: 'Check the category',
+		detail: 'The noticeboard does not have this category.',
 	},
 	sourceInvalid: {
-		title: 'Check source link',
-		detail: 'Remove the old source link or write the noticeboard post again.',
+		title: 'Check the link',
+		detail: 'The link in the post is no longer valid.',
 	},
 	quantityInvalid: {
-		title: 'Check quantity',
-		detail: 'Shorten or remove the quantity before you send this shopping item again.',
+		title: 'Check the quantity',
+		detail: 'The quantity is too long.',
 	},
 	dateInvalid: {
-		title: 'Check date',
-		detail: 'Edit the date or period before you send this action again.',
+		title: 'Check the date',
+		detail: 'The date is not right.',
 	},
 	absenceOverlaps: {
-		title: 'Time away overlaps',
-		detail:
-			'This person is already away in that period. Remove this offline action or adjust the period.',
+		title: 'Already away',
+		detail: 'This person is already down as away at that time.',
 	},
 	actionInvalid: {
-		title: 'Check offline action',
-		detail:
-			'The saved action no longer matches the current version of the app. Remove it and record the entry again.',
+		title: 'Check the entry',
+		detail: 'The entry does not fit the new app version, please add it again.',
 	},
 	targetInvalid: {
-		title: 'Check entry',
-		detail:
-			'The saved entry reference is not valid. Remove this offline action and open the entry again.',
+		title: 'Check the entry',
+		detail: 'The entry it belongs to was not found.',
 	},
 	statusInvalid: {
-		title: 'Check status',
-		detail: 'Check the shopping status before you send this action again.',
+		title: 'Check the status',
+		detail: 'Ticking it off did not work.',
 	},
 	intervalInvalid: {
-		title: 'Check interval',
-		detail: 'Edit the interval before you send this action again.',
+		title: 'Check the interval',
+		detail: 'The time between the dates is not right.',
 	},
 	reasonInvalid: {
-		title: 'Check reason',
-		detail: 'Shorten or remove the reason for the time away before you send this action again.',
+		title: 'Check the reason',
+		detail: 'The reason is too long.',
 	},
 	choreIncomplete: {
-		title: 'Cleaning rota only partly saved',
-		detail:
-			'The task may have rotated but was not logged in the history. Reload the cleaning rota and check the history before you send again.',
+		title: 'Maybe already done',
+		detail: 'The task may already be ticked off, check the cleaning rota.',
 	},
 	expenseIncomplete: {
-		title: 'Expense only partly saved',
-		detail:
-			'The expense or its split was not saved completely. Reload the expenses and check the entry before you send again.',
+		title: 'Maybe already saved',
+		detail: 'The expense may already be saved, check the expenses.',
 	},
 	saveUnconfirmed: {
-		title: 'Save not confirmed',
-		detail:
-			'The server did not confirm the entry. Reload the flat and check whether the action has already arrived.',
+		title: 'Maybe already saved',
+		detail: 'The entry may already be saved, check in the flat.',
 	},
 	removeUnconfirmed: {
-		title: 'Removal not confirmed',
-		detail:
-			'The server did not confirm the removal. Reload the flat and check the entry before you send again.',
+		title: 'Maybe already deleted',
+		detail: 'The entry may already be deleted, check in the flat.',
 	},
 	updateUnconfirmed: {
-		title: 'Update not confirmed',
-		detail:
-			'The server did not confirm the change. Reload the flat and check the current state before you send again.',
+		title: 'Maybe already changed',
+		detail: 'The change may already be saved, check in the flat.',
 	},
 } satisfies Catalog<typeof de>;

@@ -24,7 +24,8 @@ export function useKeyboardOpen(): boolean {
 			if (!typing && event?.type !== 'focusout') base = pageHeight();
 			setOpen(typing && base - vv.height > KEYBOARD_MIN_HEIGHT);
 		};
-		// On a field switch, activeElement is briefly body during focusout; measure only afterwards.
+		// On a field switch, activeElement is briefly body during focusout. A tap next to a field moves the
+		// focus before its click: a layout that changed at once would move the button away from the finger.
 		let timer: number | undefined;
 		const syncLater = (event: Event) => {
 			window.clearTimeout(timer);
@@ -35,14 +36,14 @@ export function useKeyboardOpen(): boolean {
 		vv.addEventListener('scroll', sync);
 		window.addEventListener('resize', sync);
 		window.addEventListener('orientationchange', sync);
-		document.addEventListener('focusin', sync);
+		document.addEventListener('focusin', syncLater);
 		document.addEventListener('focusout', syncLater);
 		return () => {
 			vv.removeEventListener('resize', sync);
 			vv.removeEventListener('scroll', sync);
 			window.removeEventListener('resize', sync);
 			window.removeEventListener('orientationchange', sync);
-			document.removeEventListener('focusin', sync);
+			document.removeEventListener('focusin', syncLater);
 			document.removeEventListener('focusout', syncLater);
 			window.clearTimeout(timer);
 		};

@@ -1,14 +1,23 @@
 // Calendar month grid, recurrence editing, deletion and push links in the browser.
 // Why: A calendar day must be identical for every device time zone.
 
-import { expect, type Route, test } from '@playwright/test';
+import { expect, type Page, type Route, test } from '@playwright/test';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
+
+/** Opens the form of a series from its next event; it starts with only that date. */
+async function editSeries(page: Page, title: string, startsAt: string): Promise<void> {
+	await pickCalendarDay(page, startsAt);
+	await page.getByRole('button', { name: title }).first().click();
+	await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
+	await page.getByRole('button', { name: 'Ganze Serie', exact: true }).click();
+}
 
 test.describe('calendar month grid and recurrence', () => {
 	test('shows a fetched multi-day event on every overlapping month-grid day', async ({ page }) => {
@@ -55,7 +64,6 @@ test.describe('calendar month grid and recurrence', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('tab', { name: 'Monat' }).click();
 		const occupiedDays = page.locator('[data-day-cell][aria-label$=", 1 Termin"]');
 		await expect(occupiedDays).toHaveCount(3);
 		await page.getByRole('button', { name: selectedDayLabel }).click();
@@ -81,7 +89,6 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('tab', { name: 'Monat' }).click();
 
 		const grid = page.getByRole('grid');
 		const rows = grid.getByRole('row');
@@ -110,14 +117,31 @@ test.describe('calendar month grid and recurrence', () => {
 			expect(pageState.fontSize).toBe(fontSize);
 			expect(pageState.prefersDark).toBe(colorScheme === 'dark');
 			expect(pageState.darkClass).toBe(colorScheme === 'dark');
-			const widths = await dayButtons.evaluateAll((buttons) =>
-				buttons.map((button) => button.getBoundingClientRect().width),
-			);
-			expect(Math.min(...widths)).toBeGreaterThanOrEqual(44);
-			const tabsFit = await page
-				.getByRole('tab')
-				.evaluateAll((tabs) => tabs.every((tab) => tab.scrollWidth <= tab.clientWidth));
-			expect(tabsFit).toBe(true);
+			// The month grows into place, so its days are measured at rest.
+			await expect
+				.poll(() =>
+					dayButtons.evaluateAll((buttons) =>
+						Math.min(...buttons.map((button) => button.getBoundingClientRect().width)),
+					),
+				)
+				.toBeGreaterThanOrEqual(44);
+			// The month menu and its two neighbours share a row and wrap when it gets narrow.
+			const controls = await page
+				.locator('main')
+				.getByRole('button', { name: /^(Nächster|Vorheriger) Monat, .+$/ })
+				.or(page.locator('#calendar-month-heading button'))
+				.evaluateAll((buttons) =>
+					buttons.map((button) => ({
+						// Both widths are rounded, so a fraction of a pixel can count as one.
+						fits: button.scrollWidth <= button.clientWidth + 1,
+						right: button.getBoundingClientRect().right,
+					})),
+				);
+			expect(controls).toHaveLength(3);
+			for (const control of controls) {
+				expect(control.fits).toBe(true);
+				expect(control.right).toBeLessThanOrEqual(pageState.viewport);
+			}
 		};
 		const baseFontSize = await page.evaluate(() =>
 			Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -157,8 +181,6 @@ test.describe('calendar month grid and recurrence', () => {
 				await assertPhoneLayout(colorScheme, 32);
 			}
 		}
-		await expect(page.getByRole('tab', { name: 'Agenda' })).toBeVisible();
-		await expect(page.getByRole('tab', { name: 'Monat' })).toBeVisible();
 	});
 
 	test('edit recurrence uses the canonical select and sends an RFC rule', async ({ page }) => {
@@ -200,7 +222,7 @@ test.describe('calendar month grid and recurrence', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'WG-Meeting' }).first().click();
+		await editSeries(page, 'WG-Meeting', startsAt);
 
 		const recurrence = page.locator('#event-edit-recurrence');
 		await expect(recurrence).toHaveValue('WEEKLY');
@@ -250,28 +272,28 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		const eventButton = page.getByRole('button', {
+		await pickCalendarDay(page, event.startsAt);
+		const eventButtons = page.getByRole('button', {
 			name: event.title,
 			includeHidden: true,
 		});
-		await eventButton.click();
-		await page.getByRole('button', { name: 'Termin löschen', exact: true }).click();
+		await eventButtons.first().click();
+		await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
+		await page.getByRole('menuitem', { name: 'Termin löschen', exact: true }).click();
 		await page
 			.getByRole('alertdialog')
 			.getByRole('button', { name: 'Löschen', exact: true })
 			.click();
 		await deleteStarted;
 		try {
-			await expect(eventButton).toHaveCount(0);
+			await expect(eventButtons).toHaveCount(0);
 			await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-			await expect(eventButton).toHaveCount(1);
+			await expect(eventButtons).toHaveCount(1);
 		} finally {
 			releaseDelete();
 		}
-		await expect(page.getByRole('heading', { name: 'Termin bearbeiten', exact: true })).toHaveCount(
-			0,
-		);
-		await expect(eventButton).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: 'Termin', exact: true })).toHaveCount(0);
+		await expect(eventButtons).toHaveCount(0);
 		await expect(page.getByText('Termin gelöscht.')).toBeVisible();
 	});
 
@@ -303,7 +325,8 @@ test.describe('calendar month grid and recurrence', () => {
 		await dismissOnboarding(page);
 		await expect(page.locator(`#event-${event.id}`)).toBeVisible();
 		await page.getByRole('button', { name: event.title }).click();
-		await page.getByRole('button', { name: 'Termin löschen', exact: true }).click();
+		await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
+		await page.getByRole('menuitem', { name: 'Termin löschen', exact: true }).click();
 		await page
 			.getByRole('alertdialog')
 			.getByRole('button', { name: 'Löschen', exact: true })
@@ -313,7 +336,7 @@ test.describe('calendar month grid and recurrence', () => {
 		).toBeVisible();
 	});
 
-	test('push link to an event beyond the agenda window opens that event', async ({ page }) => {
+	test('push link to an event beyond the next 30 days opens that event', async ({ page }) => {
 		skipUnlessFixtures();
 		const startsAt = new Date(Date.now() + 120 * 86_400_000).toISOString();
 		const event = {
@@ -342,8 +365,9 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar?highlight=${event.id}`);
 		await dismissOnboarding(page);
-		await expect(page.getByRole('heading', { name: 'Termin bearbeiten' })).toBeVisible();
-		await expect(page.locator(`input[value="${event.title}"]`)).toBeVisible();
+		const sheet = page.getByRole('dialog');
+		await expect(sheet.getByRole('heading', { name: 'Termin', exact: true })).toBeVisible();
+		await expect(sheet.getByRole('heading', { name: event.title })).toBeVisible();
 	});
 
 	test('keeps complex recurrence on title-only save and replaces it explicitly', async ({
@@ -390,8 +414,7 @@ test.describe('calendar month grid and recurrence', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		const openEdit = (title: string) => page.getByRole('button', { name: title }).first();
-		await openEdit('WG-Meeting').click();
+		await editSeries(page, 'WG-Meeting', startsAt);
 
 		const recurrence = page.locator('#event-edit-recurrence');
 		await expect(recurrence).toHaveValue('__keep__');
@@ -403,7 +426,7 @@ test.describe('calendar month grid and recurrence', () => {
 		await page.addInitScript(() => localStorage.setItem('manawg-theme', 'dark'));
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await dismissOnboarding(page);
-		await openEdit('WG-Meeting').click();
+		await editSeries(page, 'WG-Meeting', startsAt);
 		await expect(page.locator('html')).toHaveClass(/dark/);
 		await expect(recurrence).toHaveValue('__keep__');
 		await recurrence.scrollIntoViewIfNeeded();
@@ -413,7 +436,7 @@ test.describe('calendar month grid and recurrence', () => {
 		await expect.poll(() => patches).toHaveLength(1);
 		expect(patches[0]?.recurrence).toBe(complexRule);
 
-		await openEdit('WG-Meeting umbenannt').click();
+		await editSeries(page, 'WG-Meeting umbenannt', startsAt);
 		await recurrence.selectOption('WEEKLY');
 		await page.getByRole('button', { name: 'Speichern', exact: true }).click();
 		await expect.poll(() => patches).toHaveLength(2);
@@ -442,9 +465,14 @@ test.describe('calendar month grid and recurrence', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: event.title }).click();
+		await pickCalendarDay(page, event.startsAt);
+		await page.getByRole('button', { name: event.title }).first().click();
 		await expect(page.getByRole('heading', { name: 'Termin', exact: true })).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Speichern', exact: true })).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'Termin löschen', exact: true })).toHaveCount(0);
+		await expect(
+			page.getByText('Nur wer den Termin angelegt hat und WG-Admins können ihn ändern.'),
+		).toBeVisible();
+		await expect(page.getByRole('dialog').getByRole('textbox')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Bearbeiten', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Weitere Aktionen' })).toHaveCount(0);
 	});
 });

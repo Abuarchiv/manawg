@@ -1,3 +1,4 @@
+import type { ChoreOccurrence } from '@/features/events/calendar-grid';
 import type { EventInput } from '@/features/events/events';
 
 export interface CalendarEvent {
@@ -14,10 +15,15 @@ export interface CalendarEvent {
 	updatedAt?: string | undefined;
 }
 
+export type CreateEventPayload = Omit<CalendarEvent, 'id' | 'createdByMemberId' | 'updatedAt'>;
+
+export type UpdateEventPayload = CreateEventPayload & { expectedUpdatedAt?: string | undefined };
+
 export interface ChoreSummary {
 	id: string;
 	title: string;
 	nextDueAt: string;
+	assignedMemberId?: string | null;
 }
 
 export function eventToInput(event: CalendarEvent): EventInput {
@@ -37,7 +43,7 @@ export function buildChoreOccurrences(
 	chores: ChoreSummary[],
 	from: Date,
 	to: Date,
-): Array<{ choreId: string; title: string; startsAt: string }> {
+): ChoreOccurrence[] {
 	const fromMs = from.getTime();
 	const toMs = to.getTime();
 	return chores
@@ -45,6 +51,11 @@ export function buildChoreOccurrences(
 			const ts = Date.parse(chore.nextDueAt);
 			return ts >= fromMs && ts <= toMs;
 		})
-		.map((chore) => ({ choreId: chore.id, title: chore.title, startsAt: chore.nextDueAt }))
+		.map((chore) => ({
+			choreId: chore.id,
+			title: chore.title,
+			startsAt: chore.nextDueAt,
+			assignedMemberId: chore.assignedMemberId ?? null,
+		}))
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }

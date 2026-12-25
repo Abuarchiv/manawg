@@ -106,6 +106,7 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 	query: new Set([
 		'announcements',
 		'auditEvents',
+		'choreAudits',
 		'currentMemberPushOptIn',
 		'memberAbsences',
 		'myOpenAnnouncements',

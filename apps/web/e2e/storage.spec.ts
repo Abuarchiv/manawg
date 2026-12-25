@@ -118,7 +118,6 @@ test.describe('private attachment draft recovery', () => {
 		let form = page.getByRole('dialog');
 		await form.getByLabel('Beschreibung').fill('Beleg-Entwurf');
 		await form.getByLabel('Betrag').fill('12,35');
-		await form.getByRole('button', { name: 'Beleg hinzufügen' }).click();
 		await form.getByLabel('Bild auswählen').setInputFiles({
 			name: 'beleg.png',
 			mimeType: 'image/png',

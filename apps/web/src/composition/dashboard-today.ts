@@ -2,16 +2,18 @@ import { formatEuroCents } from '@/core/utils/money';
 import { formatShortDate, parseTimestamp } from '@/core/utils/time';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import { simplifyDebts } from '@/features/expenses/debt-reduction';
+import { listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
-export type TodayImportantKind =
+type TodayImportantKind =
 	| 'chore'
 	| 'shopping'
 	| 'announcement'
 	| 'debt'
 	| 'recurring'
-	| 'absence';
+	| 'absence'
+	| 'event';
 
 export interface TodayImportantItem {
 	kind: TodayImportantKind;
@@ -26,6 +28,8 @@ export interface TodayImportantItem {
 	expectedAssignedMemberId?: string | null;
 	amountCents?: number;
 	currency?: string;
+	/** Whom an open amount concerns. */
+	people?: string[];
 }
 
 export interface TodayImportantInput {
@@ -72,7 +76,7 @@ export interface TodayImportantInput {
 	locale?: Locale;
 }
 
-export function dueLabel(iso: string, now: number): Message {
+function dueLabel(iso: string, now: number): Message {
 	const days = calendarDayDistance(iso, now);
 	if (days === null) return { key: 'home.due.checkDate' };
 	if (days < 0) return { key: 'home.due.overdue', values: { count: Math.abs(days) } };
@@ -81,7 +85,7 @@ export function dueLabel(iso: string, now: number): Message {
 	return { key: 'home.due.inDays', values: { count: days } };
 }
 
-export function choreUrgency(iso: string, now: number): number {
+function choreUrgency(iso: string, now: number): number {
 	const days = calendarDayDistance(iso, now);
 	if (days === null) return 4;
 	if (days < 0) return 0;
@@ -172,7 +176,8 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 		ranked.push({
 			item: {
 				kind: 'announcement',
-				title: announcement.content,
+				// The first line is the heading of a post; run together, two lines read as one sentence.
+				title: announcement.content.trim().split('\n', 1)[0] ?? '',
 				detail: {
 					key:
 						announcement.kind === 'request'
@@ -211,6 +216,8 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 				tone: urgency === 0 ? 'danger' : 'accent',
 				isPersonal: false,
 				entityId: recurring.id,
+				amountCents: recurring.amountCents,
+				currency: recurring.currency ?? 'EUR',
 			},
 			urgency,
 			isPersonal: false,
@@ -226,26 +233,36 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 		...balance,
 		cents: balanceCents,
 	}));
-	for (const [index, debt] of simplifyDebts(balances).entries()) {
+	// Debts in one direction and currency share a row; the money page keeps the people apart.
+	const debts = new Map<
+		string,
+		{ outgoing: boolean; currency: string; cents: number; people: string[] }
+	>();
+	for (const debt of simplifyDebts(balances)) {
 		const outgoing = debt.fromId === input.currentMemberId;
 		if (!outgoing && debt.toId !== input.currentMemberId) continue;
+		const currency = debt.currency ?? 'EUR';
+		const key = `settlement:${outgoing}:${currency}`;
+		const sum = debts.get(key) ?? { outgoing, currency, cents: 0, people: [] };
+		sum.cents += debt.cents;
+		sum.people.push(outgoing ? debt.toName : debt.fromName);
+		debts.set(key, sum);
+	}
+	for (const [index, [key, { outgoing, currency, cents, people }]] of [...debts].entries()) {
 		ranked.push({
 			item: {
 				kind: 'debt',
-				title: {
-					key: 'home.today.debtTitle',
-					values: {
-						direction: outgoing ? 'outgoing' : 'incoming',
-						name: outgoing ? debt.toName : debt.fromName,
-					},
-				},
-				detail: { key: outgoing ? 'home.today.youPay' : 'home.today.youReceive' },
+				title: { key: outgoing ? 'home.today.youOwe' : 'home.today.youGet' },
+				detail: outgoing
+					? listFormat(locale).format(people)
+					: { key: 'home.today.fromPeople', values: { names: listFormat(locale).format(people) } },
 				href: `${base}/expenses`,
 				tone: outgoing ? 'danger' : 'neutral',
 				isPersonal: true,
-				entityId: `settlement:${debt.fromId}:${debt.toId}:${debt.currency ?? 'EUR'}`,
-				amountCents: outgoing ? -debt.cents : debt.cents,
-				currency: debt.currency ?? 'EUR',
+				entityId: key,
+				amountCents: outgoing ? -cents : cents,
+				currency,
+				people,
 			},
 			urgency: outgoing ? 2 : 3,
 			isPersonal: true,

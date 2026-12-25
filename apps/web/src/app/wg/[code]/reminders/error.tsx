@@ -11,12 +11,6 @@ interface RemindersErrorProps {
 export default function RemindersError({ error, retry }: RemindersErrorProps) {
 	const t = useTranslations('expenses-debts.page.boundary');
 	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-reminders"
-			title={t('title')}
-			body={t('body')}
-		/>
+		<WgRouteErrorBoundary error={error} retry={retry} boundary="wg-reminders" title={t('title')} />
 	);
 }

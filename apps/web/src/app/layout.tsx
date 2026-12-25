@@ -17,31 +17,35 @@ import { getAppUrl } from '@/shared/lib/app-url';
 import { APP_SCHEMA_ID, IS_OFFICIAL_INSTANCE, LANDING_SCHEMA_IDS } from '@/shared/lib/landing-url';
 import { SPLASH_BOOTSTRAP_SCRIPT } from '@/shared/lib/splash';
 import { THEME_BOOTSTRAP_SCRIPT } from '@/shared/lib/theme';
+import { STAGE_COLOR } from '@/shared/lib/theme-color';
 import '@/shared/globals.css';
 
 export const dynamic = 'force-dynamic';
 
-const inter = localFont({
-	src: '../shared/fonts/inter-latin.woff2',
-	weight: '100 900',
-	variable: '--font-inter',
+const mona = localFont({
+	src: '../shared/fonts/mona-sans-latin.woff2',
+	weight: '200 900',
+	variable: '--font-mona',
 	display: 'swap',
+	declarations: [{ prop: 'font-stretch', value: '75% 125%' }],
 });
 
-const interTight = localFont({
-	src: '../shared/fonts/inter-tight-latin.woff2',
-	weight: '100 900',
-	variable: '--font-inter-tight',
+// Names such as Şeyma or Łukasz: the browser fetches this file only when such a letter appears.
+const monaExt = localFont({
+	src: '../shared/fonts/mona-sans-latin-ext.woff2',
+	weight: '200 900',
+	variable: '--font-mona-ext',
 	display: 'swap',
-});
-
-const jetbrainsMono = localFont({
-	src: '../shared/fonts/jetbrains-mono-latin.woff2',
-	weight: '100 800',
-	variable: '--font-jetbrains-mono',
-	display: 'swap',
-	// Amounts only: not worth 31 kB on the critical path of every first paint.
 	preload: false,
+	adjustFontFallback: false,
+	declarations: [
+		{ prop: 'font-stretch', value: '75% 125%' },
+		{
+			prop: 'unicode-range',
+			value:
+				'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF',
+		},
+	],
 });
 
 const INSTALL_PROMPT_CATCHER_SCRIPT = `(function(){window.__manawgDeferredInstallEvent=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__manawgDeferredInstallEvent=e;window.dispatchEvent(new CustomEvent('manawg:install-ready'));});})();`;
@@ -118,9 +122,9 @@ export const metadata: Metadata = {
 	},
 	appleWebApp: {
 		capable: true,
-		// Opaque bar, not black-translucent: translucent lets light-mode content
-		// show through and washes out the white status-bar icons.
-		statusBarStyle: 'black',
+		// The page starts below the clock. black-translucent would put it underneath, where iOS
+		// lays its own white haze over the stage.
+		statusBarStyle: 'default',
 		title: 'ManaWG',
 	},
 	formatDetection: {
@@ -136,8 +140,8 @@ export const viewport: Viewport = {
 	// keyboard by resizing the whole layout, matching iOS keyboard behavior.
 	// Default 'resizes-visual' would let the keyboard overlay them.
 	interactiveWidget: 'resizes-content',
-	// The app icon and system chrome use the brand's Neutral 950.
-	themeColor: '#0a0a0a',
+	// Every start opens on the stage; ThemeProvider follows the page from there on.
+	themeColor: STAGE_COLOR,
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -152,12 +156,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 		<html
 			lang={htmlLang(locale)}
 			suppressHydrationWarning
-			className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable}`}
+			className={`${mona.variable} ${monaExt.variable}`}
+			// The page scrolls smoothly within itself; this lets a new page start at its top at once.
+			data-scroll-behavior="smooth"
 		>
 			<head>
 				<meta name="apple-mobile-web-app-capable" content="yes" />
 				<meta name="mobile-web-app-capable" content="yes" />
-				<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+				<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 				<meta name="apple-mobile-web-app-title" content="ManaWG" />
 				<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 				{/* Catch the beforeinstallprompt event before React mounts: the browser fires it only once.
@@ -198,7 +204,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 			</head>
 			<body suppressHydrationWarning>
 				<NextIntlClientProvider messages={pickMessages(messages, ROOT_CLIENT_NAMESPACES)}>
-					{/* WCAG 2.4.1 Bypass Blocks — keyboard-only skip link.
+					{/* WCAG 2.4.1 Bypass Blocks: keyboard-only skip link.
 					    Targets the <main id="main"> rendered by per-route layouts. */}
 					<a href="#main" className="skip-link">
 						{t('skipToContent')}

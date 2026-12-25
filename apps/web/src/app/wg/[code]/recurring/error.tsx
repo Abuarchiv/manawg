@@ -16,7 +16,6 @@ export default function RecurringError({ error, retry }: RecurringErrorProps) {
 			retry={retry}
 			boundary="wg-recurring"
 			title={t('page.boundary.title')}
-			body={t('page.boundary.body')}
 		/>
 	);
 }

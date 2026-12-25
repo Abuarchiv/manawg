@@ -1,213 +1,187 @@
 /** Why a queued offline action could not be sent: a title and a detail per cause. */
 export default {
 	noConnection: {
-		title: 'Noch keine Verbindung',
-		detail: 'Die Aktion bleibt gespeichert und wird erneut versucht, sobald das Netz zurück ist.',
+		title: 'Keine Verbindung',
+		detail: 'Wird gesendet, sobald du wieder Internet hast.',
 	},
 	rateLimited: {
-		title: 'Zu viele Anfragen',
-		detail: 'Die Aktion bleibt in der Warteschlange und wird gleich automatisch erneut gesendet.',
+		title: 'Kurz warten',
+		detail: 'Gerade war es zu viel auf einmal, gleich wird es noch mal versucht.',
 	},
 	tooLarge: {
-		title: 'Bild oder Eintrag ist zu groß',
-		detail: 'Entferne den Anhang oder wähle ein kleineres Bild und versuche es erneut.',
+		title: 'Zu groß',
+		detail: 'Das Foto oder der Text ist zu groß.',
 	},
 	accessMissing: {
-		title: 'Zugriff fehlt',
-		detail: 'Öffne die WG erneut oder prüfe, ob dein Mitglied noch Zugriff hat.',
+		title: 'Kein Zugriff',
+		detail: 'Du hast gerade keinen Zugriff auf diese WG.',
 	},
 	sessionExpired: {
-		title: 'Sitzung abgelaufen',
-		detail: 'Melde dich neu an und versuche die Aktion danach erneut.',
+		title: 'Abgemeldet',
+		detail: 'Melde dich an, dann wird es gesendet.',
 	},
 	targetGone: {
-		title: 'Ziel nicht mehr gefunden',
-		detail:
-			'Der Eintrag oder die WG wurde inzwischen geändert. Prüfe die Aktion vor dem erneuten Versuch.',
+		title: 'Nicht mehr da',
+		detail: 'Den Eintrag gibt es in der WG nicht mehr.',
 	},
 	serverNotReady: {
-		title: 'Server gerade nicht bereit',
-		detail: 'Die Aktion bleibt in der Warteschlange. Versuche es gleich erneut.',
+		title: 'Gerade nicht erreichbar',
+		detail: 'ManaWG ist gerade nicht erreichbar, gleich wird es noch mal versucht.',
 	},
 	syncFailed: {
-		title: 'Synchronisierung fehlgeschlagen',
-		detail: 'Die Aktion bleibt in der Warteschlange. Versuche es später noch einmal.',
+		title: 'Nicht gesendet',
+		detail: 'Das hat nicht geklappt, später wird es noch mal versucht.',
 	},
 	rejected: {
-		title: 'Vom Server abgelehnt',
-		detail: 'Die Aktion wird nicht erneut gesendet. Bearbeite oder verwirf sie hier.',
+		title: 'Nicht angenommen',
+		detail: 'So wurde der Eintrag nicht angenommen.',
 	},
 	maintenance: {
-		title: 'App in Wartung',
-		detail:
-			'Die Aktion bleibt in der Warteschlange und wird gesendet, sobald die Wartung vorbei ist.',
+		title: 'Wartung',
+		detail: 'ManaWG wird gerade gewartet, danach wird es gesendet.',
 	},
 	memberInvalid: {
-		title: 'Mitglied nicht mehr gültig',
-		detail:
-			'Öffne die WG erneut oder tritt mit einem aktuellen Einladungslink bei, bevor du diese Aktion sendest.',
+		title: 'Nicht mehr in der WG',
+		detail: 'Du bist nicht mehr in dieser WG.',
 	},
 	movedOut: {
-		title: 'Du bist ausgezogen',
-		detail:
-			'Dein Mitglied ist in dieser WG als ausgezogen markiert. Neu anmelden hilft nicht. Frag die WG, ob sie dich wieder aufnimmt, bevor du diese Aktion sendest.',
+		title: 'Ausgezogen',
+		detail: 'Du bist in dieser WG als ausgezogen eingetragen.',
 	},
 	memberInAction: {
-		title: 'Mitglied in Aktion prüfen',
-		detail:
-			'Ein beteiligtes Mitglied ist nicht mehr in der WG. Bearbeite Zuweisung oder Aufteilung vor dem erneuten Senden.',
+		title: 'Jemand ist ausgezogen',
+		detail: 'Jemand aus dem Eintrag ist nicht mehr in der WG.',
 	},
 	flatLinkInvalid: {
-		title: 'WG-Link nicht mehr gültig',
-		detail:
-			'Prüfe den Einladungslink oder lass dir einen neuen Einladungslink geben, bevor du diese Aktion sendest.',
+		title: 'Link ungültig',
+		detail: 'Der Link zu dieser WG gilt nicht mehr.',
 	},
 	templateMissing: {
-		title: 'Fixkosten-Vorlage fehlt',
-		detail:
-			'Die Vorlage existiert nicht mehr. Entferne diese Offline-Aktion oder erstelle die Fixkosten neu.',
+		title: 'Fixkosten gelöscht',
+		detail: 'Diese Fixkosten gibt es nicht mehr.',
 	},
 	recurringPaused: {
 		title: 'Fixkosten pausiert',
-		detail:
-			'Die Fixkosten sind inzwischen pausiert. Entferne diese Offline-Aktion oder setze die Fixkosten fort.',
+		detail: 'Diese Fixkosten sind inzwischen pausiert.',
 	},
 	shoppingMissing: {
-		title: 'Einkauf fehlt',
-		detail:
-			'Der Artikel existiert nicht mehr. Entferne diese Offline-Aktion oder lege den Einkauf neu an.',
+		title: 'Nicht mehr auf der Liste',
+		detail: 'Das steht nicht mehr auf der Einkaufsliste.',
 	},
 	templateChanged: {
-		title: 'Fixkosten-Vorlage geändert',
-		detail:
-			'Jemand hat die Vorlage inzwischen geändert. Entferne diese Offline-Aktion und buche die Fixkosten mit dem aktuellen Stand.',
+		title: 'Fixkosten geändert',
+		detail: 'Jemand hat diese Fixkosten inzwischen geändert.',
 	},
 	shoppingChanged: {
-		title: 'Einkaufsstatus geändert',
-		detail:
-			'Jemand hat den Artikel inzwischen geändert. Prüfe den aktuellen Stand, bevor du die Aktion neu anlegst.',
+		title: 'Einkauf geändert',
+		detail: 'Jemand hat das auf der Einkaufsliste inzwischen geändert.',
 	},
 	choreChanged: {
-		title: 'Putztermin geändert',
-		detail:
-			'Der Termin wurde inzwischen erledigt oder neu zugewiesen. Prüfe den aktuellen Plan, bevor du die Aktion neu anlegst.',
+		title: 'Aufgabe geändert',
+		detail: 'Die Aufgabe ist inzwischen erledigt oder jemand anderes ist dran.',
 	},
 	choreMissing: {
-		title: 'Putzplan-Aufgabe fehlt',
-		detail:
-			'Die Aufgabe existiert nicht mehr. Entferne diese Offline-Aktion oder lege die Aufgabe neu an.',
+		title: 'Aufgabe gelöscht',
+		detail: 'Die Aufgabe steht nicht mehr im Putzplan.',
 	},
 	expenseChanged: {
 		title: 'Ausgabe geändert',
-		detail:
-			'Jemand hat die Ausgabe inzwischen geändert. Prüfe die aktuellen Werte, bevor du die Änderung erneut vormerkst.',
+		detail: 'Jemand hat die Ausgabe inzwischen geändert.',
 	},
 	expenseSettled: {
-		title: 'Anteil schon beglichen',
-		detail:
-			'Ein Anteil wurde inzwischen beglichen. Verwirf die Änderung und bearbeite die Ausgabe neu.',
+		title: 'Schon ausgeglichen',
+		detail: 'Ein Teil der Ausgabe ist schon ausgeglichen.',
 	},
 	recurringAdvanced: {
-		title: 'Fixkosten schon übernommen',
-		detail:
-			'Diese Fixkosten wurden für diese Fälligkeit schon übernommen. Entferne diese Offline-Aktion und prüfe die Ausgaben.',
+		title: 'Schon eingetragen',
+		detail: 'Diese Fixkosten stehen schon in den Ausgaben.',
 	},
 	expenseMissing: {
-		title: 'Ausgabe fehlt',
-		detail:
-			'Die Ausgabe existiert nicht mehr. Entferne diese Offline-Aktion oder erfasse die Ausgabe neu.',
+		title: 'Ausgabe gelöscht',
+		detail: 'Die Ausgabe gibt es nicht mehr.',
 	},
 	splitMissing: {
-		title: 'Ausgabenanteil fehlt',
-		detail:
-			'Der Anteil existiert nicht mehr. Entferne diese Offline-Aktion oder prüfe die Ausgabe erneut.',
+		title: 'Anteil gelöscht',
+		detail: 'Den Anteil gibt es nicht mehr.',
 	},
 	imageInvalid: {
-		title: 'Anhang prüfen',
-		detail: 'Entferne den Anhang oder wähle ein gültiges Bild, bevor du erneut sendest.',
+		title: 'Foto prüfen',
+		detail: 'Das Foto lässt sich nicht hochladen.',
 	},
 	amountInvalid: {
 		title: 'Betrag prüfen',
-		detail: 'Bearbeite Betrag und Aufteilung, bevor du diese Aktion erneut sendest.',
+		detail: 'Der Betrag passt nicht.',
 	},
 	currencyInvalid: {
 		title: 'Währung prüfen',
-		detail: 'Erfasse die Ausgabe neu mit der aktuellen Euro-Währung.',
+		detail: 'Ausgaben gehen nur in Euro.',
 	},
 	splitsInvalid: {
 		title: 'Aufteilung prüfen',
-		detail: 'Bearbeite Betrag und Aufteilung, bevor du diese Aktion erneut sendest.',
+		detail: 'Die Aufteilung passt nicht zum Betrag.',
 	},
 	entryInvalid: {
 		title: 'Eintrag prüfen',
-		detail: 'Bearbeite die markierten Felder, bevor du diese Aktion erneut sendest.',
+		detail: 'Im Eintrag fehlt etwas oder etwas passt nicht.',
 	},
 	kindInvalid: {
 		title: 'Kategorie prüfen',
-		detail: 'Wähle eine aktuelle Pinnwand-Kategorie, bevor du den Beitrag erneut sendest.',
+		detail: 'Diese Kategorie gibt es an der Pinnwand nicht.',
 	},
 	sourceInvalid: {
-		title: 'Quelllink prüfen',
-		detail: 'Entferne den alten Quelllink oder erfasse den Pinnwand-Beitrag neu.',
+		title: 'Link prüfen',
+		detail: 'Der Link im Beitrag gilt nicht mehr.',
 	},
 	quantityInvalid: {
 		title: 'Menge prüfen',
-		detail: 'Kürze oder entferne die Mengenangabe, bevor du diesen Einkauf erneut sendest.',
+		detail: 'Die Menge ist zu lang.',
 	},
 	dateInvalid: {
 		title: 'Datum prüfen',
-		detail: 'Bearbeite Datum oder Zeitraum, bevor du diese Aktion erneut sendest.',
+		detail: 'Das Datum passt nicht.',
 	},
 	absenceOverlaps: {
-		title: 'Abwesenheit überschneidet sich',
-		detail:
-			'Für diese Person gibt es im Zeitraum schon eine Abwesenheit. Entferne diese Offline-Aktion oder passe den Zeitraum an.',
+		title: 'Schon abwesend',
+		detail: 'In dieser Zeit ist die Person schon als abwesend eingetragen.',
 	},
 	actionInvalid: {
-		title: 'Offline-Aktion prüfen',
-		detail:
-			'Die gespeicherte Aktion passt nicht mehr zur aktuellen App. Entferne sie und erfasse den Eintrag neu.',
+		title: 'Eintrag prüfen',
+		detail: 'Der Eintrag passt nicht mehr zur neuen App-Version, trag ihn noch mal ein.',
 	},
 	targetInvalid: {
-		title: 'Ziel prüfen',
-		detail:
-			'Die gespeicherte Ziel-ID ist ungültig. Entferne diese Offline-Aktion und öffne den Eintrag neu.',
+		title: 'Eintrag prüfen',
+		detail: 'Der Eintrag dazu wurde nicht gefunden.',
 	},
 	statusInvalid: {
 		title: 'Status prüfen',
-		detail: 'Prüfe den Einkaufsstatus, bevor du diese Aktion erneut sendest.',
+		detail: 'Das Abhaken hat nicht geklappt.',
 	},
 	intervalInvalid: {
-		title: 'Intervall prüfen',
-		detail: 'Bearbeite das Intervall, bevor du diese Aktion erneut sendest.',
+		title: 'Abstand prüfen',
+		detail: 'Der Abstand zwischen den Terminen passt nicht.',
 	},
 	reasonInvalid: {
 		title: 'Grund prüfen',
-		detail: 'Kürze oder entferne den Abwesenheitsgrund, bevor du diese Aktion erneut sendest.',
+		detail: 'Der Grund ist zu lang.',
 	},
 	choreIncomplete: {
-		title: 'Putzplan unvollständig gespeichert',
-		detail:
-			'Die Aufgabe wurde möglicherweise rotiert, aber nicht im Verlauf protokolliert. Lade den Putzplan neu und prüfe den Verlauf vor dem erneuten Senden.',
+		title: 'Vielleicht schon abgehakt',
+		detail: 'Die Aufgabe ist vielleicht schon abgehakt, sieh im Putzplan nach.',
 	},
 	expenseIncomplete: {
-		title: 'Ausgabe unvollständig gespeichert',
-		detail:
-			'Die Ausgabe oder ihre Aufteilung wurde nicht vollständig gespeichert. Lade die Ausgaben neu und prüfe den Eintrag vor dem erneuten Senden.',
+		title: 'Vielleicht schon gespeichert',
+		detail: 'Die Ausgabe ist vielleicht schon gespeichert, sieh bei den Ausgaben nach.',
 	},
 	saveUnconfirmed: {
-		title: 'Speichern nicht bestätigt',
-		detail:
-			'Der Server hat den Eintrag nicht bestätigt. Lade die WG neu und prüfe, ob die Aktion bereits angekommen ist.',
+		title: 'Vielleicht schon gespeichert',
+		detail: 'Der Eintrag ist vielleicht schon gespeichert, sieh in der WG nach.',
 	},
 	removeUnconfirmed: {
-		title: 'Entfernen nicht bestätigt',
-		detail:
-			'Der Server hat das Entfernen nicht bestätigt. Lade die WG neu und prüfe den Eintrag vor dem erneuten Senden.',
+		title: 'Vielleicht schon gelöscht',
+		detail: 'Der Eintrag ist vielleicht schon gelöscht, sieh in der WG nach.',
 	},
 	updateUnconfirmed: {
-		title: 'Aktualisierung nicht bestätigt',
-		detail:
-			'Der Server hat die Änderung nicht bestätigt. Lade die WG neu und prüfe den aktuellen Stand vor dem erneuten Senden.',
+		title: 'Vielleicht schon geändert',
+		detail: 'Die Änderung ist vielleicht schon gespeichert, sieh in der WG nach.',
 	},
 } as const;

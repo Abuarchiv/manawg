@@ -297,7 +297,7 @@ export function buildEventsWindowFilter(from: Date | null, to: Date | null) {
 }
 
 /**
- * "Tomorrow" in Europe/Berlin — the timezone users schedule events in. A UTC
+ * "Tomorrow" in Europe/Berlin, the timezone users schedule events in. A UTC
  * day boundary misclassifies events between 00:00 and 02:00 Berlin time
  * (CET is UTC+1, CEST UTC+2), reminding a day early or late.
  */

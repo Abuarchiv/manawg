@@ -1,0 +1,83 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { type ReactNode, useRef } from 'react';
+import { BellIcon, CheckIcon } from '@/components/ui/icons';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SwipeRow } from '@/components/wg/SwipeRow';
+
+interface ReminderDebtRowProps {
+	/** Takes the focus when its reminder button is gone after sending. */
+	id: string;
+	debtor: string;
+	line: string;
+	amount: string;
+	/** Since when the debt is open, or when the next reminder is possible. */
+	note: string | null;
+	/** The reminder button of this row; without one nothing can be sent right now. */
+	action?: ReactNode;
+	reminded: boolean;
+	/** Shows the debt at the top with everything about it. */
+	onSelect: () => void;
+}
+
+/** One open debt: the face of who owes it. */
+export function ReminderDebtRow({
+	id,
+	debtor,
+	line,
+	amount,
+	note,
+	action,
+	reminded,
+	onSelect,
+}: ReminderDebtRowProps) {
+	const t = useTranslations('expenses-debts.remind');
+	const actionRef = useRef<HTMLSpanElement>(null);
+	return (
+		<li>
+			<SwipeRow
+				right={
+					action
+						? {
+								icon: BellIcon,
+								label: t('idle'),
+								onCommit: () => actionRef.current?.querySelector('button')?.click(),
+							}
+						: undefined
+				}
+			>
+				<div className="flex min-w-0 items-center pr-5">
+					<button
+						id={id}
+						type="button"
+						tabIndex={0}
+						onClick={onSelect}
+						className="flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 pr-2 pl-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+					>
+						<MemberAvatar name={debtor} size={48} />
+						<span className="flex min-w-0 flex-1 flex-col">
+							<span className="text-body font-semibold [overflow-wrap:anywhere]">{line}</span>
+							{note && <span className="text-meta text-muted-foreground">{note}</span>}
+						</span>
+						<span className="text-body font-semibold whitespace-nowrap">{amount}</span>
+					</button>
+					{action ? (
+						<span ref={actionRef} className="shrink-0">
+							{action}
+						</span>
+					) : (
+						reminded && (
+							<span
+								aria-hidden
+								className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-brand text-on-brand duration-300 animate-in zoom-in-50"
+							>
+								<CheckIcon className="size-5" strokeWidth={3} />
+							</span>
+						)
+					)}
+				</div>
+			</SwipeRow>
+		</li>
+	);
+}

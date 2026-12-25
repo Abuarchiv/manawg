@@ -1,14 +1,7 @@
 'use client';
 
-import { ChevronDown, Repeat2 } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
+import { useRef, useState } from 'react';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -19,18 +12,10 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from '@/components/ui/empty';
-import { ItemGroup } from '@/components/ui/item';
+import { Button } from '@/components/ui/button';
+import { ThingPhoto } from '@/components/ui/thing';
+import { SectionHead } from '@/components/wg/SectionHead';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
-import { cn } from '@/shared/lib/cn';
 import { RecurringTemplateItem } from './RecurringTemplateItem';
 
 interface RecurringExpensesSectionProps {
@@ -73,75 +58,60 @@ export function RecurringExpensesSection({
 	isAdmin,
 }: RecurringExpensesSectionProps): React.ReactElement {
 	const t = useTranslations('expenses.recurring');
-	const [open, setOpen] = useState(recurringFilterActive || recurringId !== null);
 	const [deleteCandidate, setDeleteCandidate] = useState<RecurringExpense | null>(null);
 	// The dialog has no trigger; after deletion the row that focus would return to is gone.
-	const triggerRef = useRef<HTMLButtonElement>(null);
+	const sectionRef = useRef<HTMLElement>(null);
 	const deletedRef = useRef(false);
-	useEffect(() => {
-		if (recurringFilterActive || recurringId) setOpen(true);
-	}, [recurringFilterActive, recurringId]);
 	return (
 		<>
-			<Collapsible
+			<section
+				ref={sectionRef}
 				id="recurring-expenses"
-				open={open}
-				onOpenChange={setOpen}
-				className="scroll-mt-24"
+				tabIndex={-1}
+				aria-labelledby="recurring-expenses-heading"
+				className="flex scroll-mt-24 flex-col gap-2 outline-none"
 			>
-				{recurringFilterActive && <h2 className="text-base font-semibold">{t('focusHeading')}</h2>}
-				<CollapsibleTrigger
-					ref={triggerRef}
-					render={<Button variant="outline" className="w-full justify-start" />}
+				<SectionHead
+					id="recurring-expenses-heading"
+					{...(hiddenRecurringCount > 0
+						? {
+								href: `${wgBaseHref}/expenses?filter=recurring`,
+								action: t('showAll', { count: String(recurringExpenses.length) }),
+							}
+						: {})}
 				>
-					<Repeat2 data-icon="inline-start" />
-					{t('toggle')}
-					<Badge variant="secondary">{recurringExpenses.length}</Badge>
-					<ChevronDown data-icon="inline-end" className={cn('ml-auto', open && 'rotate-180')} />
-				</CollapsibleTrigger>
-				<CollapsiblePanel>
-					<div className="flex flex-col gap-3 pt-3">
-						{hiddenRecurringCount > 0 && (
-							<Link
-								href={`${wgBaseHref}/expenses?filter=recurring`}
-								className={cn(buttonVariants({ variant: 'outline' }), 'min-h-11')}
-							>
-								{t('showAll', { count: String(recurringExpenses.length) })}
-							</Link>
-						)}
-						{recurringExpenses.length === 0 ? (
-							<Empty>
-								<EmptyHeader>
-									<EmptyTitle>{t('emptyTitle')}</EmptyTitle>
-									<EmptyDescription>{t('emptyBody')}</EmptyDescription>
-								</EmptyHeader>
-								<EmptyContent>
-									<Button onClick={onPrepareNewExpense}>{t('prepare')}</Button>
-								</EmptyContent>
-							</Empty>
-						) : (
-							<ItemGroup>
-								{visibleRecurringExpenses.map((item) => (
-									<RecurringTemplateItem
-										key={item.id}
-										item={item}
-										shareCode={shareCode}
-										highlighted={item.id === recurringId}
-										pending={recurringActionPending || isPending(item.id)}
-										creating={creatingRecurringId === item.id}
-										memberName={memberName}
-										currentMemberId={currentMemberId}
-										isAdmin={isAdmin}
-										onCreate={onCreateFromTemplate}
-										onEdit={onEditTemplate}
-										onRequestDelete={setDeleteCandidate}
-									/>
-								))}
-							</ItemGroup>
-						)}
+					{recurringFilterActive ? t('focusHeading') : t('toggle')}
+				</SectionHead>
+				{recurringExpenses.length === 0 ? (
+					<div className="flex flex-col items-center gap-1 py-4 text-center">
+						<ThingPhoto thing="router" box={150} className="mb-3" />
+						<p className="text-lg font-bold text-balance">{t('emptyTitle')}</p>
+						<p className="text-body text-pretty text-muted-foreground">{t('emptyBody')}</p>
+						<Button className="mt-3" onClick={onPrepareNewExpense}>
+							{t('prepare')}
+						</Button>
 					</div>
-				</CollapsiblePanel>
-			</Collapsible>
+				) : (
+					<ul className="flex flex-col">
+						{visibleRecurringExpenses.map((item) => (
+							<RecurringTemplateItem
+								key={item.id}
+								item={item}
+								shareCode={shareCode}
+								highlighted={item.id === recurringId}
+								pending={recurringActionPending || isPending(item.id)}
+								creating={creatingRecurringId === item.id}
+								memberName={memberName}
+								currentMemberId={currentMemberId}
+								isAdmin={isAdmin}
+								onCreate={onCreateFromTemplate}
+								onEdit={onEditTemplate}
+								onRequestDelete={setDeleteCandidate}
+							/>
+						))}
+					</ul>
+				)}
+			</section>
 			<AlertDialog
 				open={deleteCandidate !== null}
 				onOpenChange={(next) => {
@@ -152,7 +122,7 @@ export function RecurringExpensesSection({
 					finalFocus={() => {
 						if (!deletedRef.current) return true;
 						deletedRef.current = false;
-						return triggerRef.current;
+						return sectionRef.current;
 					}}
 				>
 					<AlertDialogHeader>

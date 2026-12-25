@@ -23,7 +23,7 @@ export function useStartDraft() {
 	const [inviteLink, setInviteLink] = useState('');
 	const [interactive, setInteractive] = useState(false);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: mount-only initializer — reads the saved draft and initial URL params once; adding searchParams would re-run on navigation and clobber in-progress step/draft state.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: mount-only initializer that reads the saved draft and initial URL params once; adding searchParams would re-run on navigation and clobber in-progress step/draft state.
 	useEffect(() => {
 		const initialSearch =
 			typeof window === 'undefined' ? searchParams.toString() : window.location.search;

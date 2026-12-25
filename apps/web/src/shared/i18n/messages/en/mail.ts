@@ -12,9 +12,9 @@ export default {
 	welcome: {
 		subject: 'Welcome to ManaWG',
 		preheader: 'Three steps, then your flat is up and running.',
-		title: 'Different people, one shared everyday life.',
+		title: 'Your account is ready.',
 		intro:
-			'{named, select, yes {Hello {firstName}, your account is ready.} other {Your account is ready.}} ManaWG keeps expenses, the cleaning rota, shopping and events for everyone in the flat in one place.',
+			'{named, select, yes {Hello {firstName}. } other {}}ManaWG keeps expenses, the cleaning rota, shopping and events for everyone in the flat in one place.',
 		stepCreate: 'Create a flat or join with an invitation',
 		stepInvite: 'Invite your flatmates',
 		stepFirstExpense: 'Add the first expense',
@@ -37,9 +37,8 @@ export default {
 	reminder: {
 		subject: '{amount} to {creditor}, still open',
 		title: 'Still open to {creditor}.',
-		amountLabel: 'Still open to {creditor}',
-		eyebrow: 'Reminder',
-		age: '{days, plural, =0 {The oldest item is from today.} one {The oldest item is # day old.} other {The oldest item is # days old.}}',
+		amountLabel: 'Open amount',
+		age: '{days, plural, =0 {Open since today.} one {Open for one day.} other {Open for # days.}}',
 		netted:
 			'The newest items. Payments and expenses going the other way are already offset against the amount above.',
 		oneClick:
@@ -80,7 +79,6 @@ export default {
 		subject: 'Your move-out from {wgName}',
 		preheaderOpen: 'Your open balances at move-out.',
 		preheaderSettled: 'All settled.',
-		eyebrow: 'Move-out',
 		title: 'You moved out of {wgName}.',
 		intro:
 			'Here is your final overview from {wgName}. Your entries stay in the flat so the amounts still add up for everyone else.',

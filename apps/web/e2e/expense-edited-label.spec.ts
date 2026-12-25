@@ -1,5 +1,5 @@
 // Expense details: the "edited" note.
-// Why: A debtor who got a push about a changed expense must see in the row that it was edited,
+// Why: A debtor who got a push about a changed expense must see in its details that it was edited,
 // and an expense that was never edited must show no note.
 
 import { expect, test } from '@playwright/test';
@@ -71,15 +71,20 @@ test.describe('edited expenses', () => {
 			await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 			await dismissOnboarding(page);
 
-			const note = locale === 'de' ? /Bearbeitet am/ : /Edited/;
-			const edited = page.locator(`#expense-${EDITED_ID}`);
-			await edited.getByRole('button').first().click();
-			await expect(edited.getByText(note)).toBeVisible();
+			const note = locale === 'de' ? /^Bearbeitet am/ : /^Edited/;
+			const sheet = page.getByRole('dialog', {
+				name: locale === 'de' ? 'Ausgabe' : 'Expense',
+				exact: true,
+			});
+			await page.locator(`#expense-${EDITED_ID}`).getByRole('button').click();
+			await expect(sheet.getByText('Wocheneinkauf')).toBeVisible();
+			await expect(sheet.getByText(note)).toBeVisible();
+			await sheet.getByRole('button', { name: locale === 'de' ? 'Schließen' : 'Close' }).click();
+			await expect(sheet).toBeHidden();
 
-			const fresh = page.locator(`#expense-${FRESH_ID}`);
-			await fresh.getByRole('button').first().click();
-			await expect(fresh.getByText(/Spülmittel/).first()).toBeVisible();
-			await expect(fresh.getByText(note)).toHaveCount(0);
+			await page.locator(`#expense-${FRESH_ID}`).getByRole('button').click();
+			await expect(sheet.getByText('Spülmittel')).toBeVisible();
+			await expect(sheet.getByText(note)).toHaveCount(0);
 			await expect
 				.poll(() =>
 					page.evaluate(

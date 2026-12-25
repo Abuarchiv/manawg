@@ -41,7 +41,7 @@ export function amountError(euros: number | null, raw = ''): Message {
 	return { key: AMOUNT_ERROR_KEYS[amountErrorReason(euros, raw)] };
 }
 
-/** Picker values in order; the labels come from `recurringIntervalOption`. */
+/** Picker values in order. */
 export const RECURRING_INTERVAL_OPTIONS = [
 	{ value: 1 },
 	{ value: 2 },
@@ -58,11 +58,4 @@ export function recurringIntervalLabel(intervalMonths: number): Message {
 	if (months === 6) return { key: 'expenses-form.intervals.halfYearly' };
 	if (months === 12) return { key: 'expenses-form.intervals.yearly' };
 	return { key: 'expenses-form.intervals.everyMonths', values: { count: months } };
-}
-
-/** Picker text of one interval option, as data. */
-export function recurringIntervalOption(intervalMonths: number): Message {
-	if (intervalMonths === 3) return { key: 'expenses-form.intervals.optionQuarter' };
-	if (intervalMonths === 12) return { key: 'expenses-form.intervals.optionYear' };
-	return { key: 'expenses-form.intervals.optionMonths', values: { count: intervalMonths } };
 }

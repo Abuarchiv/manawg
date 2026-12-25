@@ -1,262 +1,120 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactElement, useEffect, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { Spinner } from '@/components/ui/spinner';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { dueDayKey } from '@/features/chores/chore-due-date';
+import { useEffect, useState } from 'react';
+import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
+import { type AbsenceInput, getAbsentMemberIds } from '@/features/chores/absence';
+import { dueDayKey, formDueAt } from '@/features/chores/chore-due-date';
 import {
 	type ChoreEditChanges,
+	type ChoreEditForm,
 	type ChoreEditResult,
 	choreEffort,
 	choreScheduleMode,
 	diffChoreEdit,
 	rebaseChoreEdit,
 } from '@/features/chores/chore-edit';
-import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
-import { ChoreDetailFields } from '@/features/chores/components/ChoreDetailFields';
+import { ChoreFields } from '@/features/chores/components/ChoreFields';
 import type { Chore, ChoreMember } from '@/features/chores/components/chore-types';
-import {
-	INTERVAL_PRESETS_DAYS,
-	INTERVAL_PRESETS_MONTHS,
-} from '@/features/chores/components/constants';
-import { useMessage } from '@/shared/i18n/message';
+import { SheetForm } from '@/features/chores/components/SheetForm';
 
-interface ChoreEditDrawerProps {
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
+interface EditFieldsProps {
 	chore: Chore;
 	members: ChoreMember[];
+	absences: AbsenceInput[];
 	pending: boolean;
 	error: string | null;
 	onSave: (base: Chore, changes: ChoreEditChanges) => Promise<ChoreEditResult>;
+	onClose: () => void;
 }
-
-const PRESETS = [...INTERVAL_PRESETS_DAYS, ...INTERVAL_PRESETS_MONTHS];
-const presetValue = (interval: number, unit: string): string => `${unit}:${interval}`;
 
 function EditFields({
 	chore,
 	members,
+	absences,
 	pending,
 	error,
 	onSave,
 	onClose,
-}: Omit<ChoreEditDrawerProps, 'open' | 'onOpenChange'> & { onClose: () => void }): ReactElement {
-	const t = useTranslations('chores.editDrawer');
-	const render = useMessage();
+}: EditFieldsProps) {
+	const t = useTranslations('chores.form');
 	// The version the form opened on: edits are diffed against it and saved on top of it, so a
 	// refresh that lands while the drawer is open cannot leak into the request. Only a version
 	// conflict moves it, once the reloaded chore arrived.
 	const [base, setBase] = useState(chore);
 	const [awaitingRebase, setAwaitingRebase] = useState(false);
-	const [title, setTitle] = useState(base.title);
-	const [assigned, setAssigned] = useState(base.assignedMemberId ?? '');
-	const [dueDay, setDueDay] = useState(dueDayKey(base.nextDueAt));
-	const [interval, setInterval] = useState(base.intervalDays);
-	const [recurrenceType, setRecurrenceType] = useState(base.recurrenceType);
-	const [scheduleMode, setScheduleMode] = useState(choreScheduleMode(base));
-	const [notes, setNotes] = useState(base.notes ?? '');
-	const [effort, setEffort] = useState(choreEffort(base));
-	const changes = diffChoreEdit(base, {
-		title,
-		assigned,
-		dueDay,
-		interval,
-		recurrenceType,
-		scheduleMode,
-		notes,
-		effort,
+	const [values, setValues] = useState<ChoreEditForm>({
+		title: base.title,
+		assigned: base.assignedMemberId ?? '',
+		dueDay: dueDayKey(base.nextDueAt),
+		interval: base.intervalDays,
+		recurrenceType: base.recurrenceType,
+		scheduleMode: choreScheduleMode(base),
+		notes: base.notes ?? '',
+		effort: choreEffort(base),
 	});
-	const canSave = Object.keys(changes).length > 0 && title.trim().length > 0 && !pending;
+	const changes = diffChoreEdit(base, values);
 
 	useEffect(() => {
 		if (!awaitingRebase || chore.updatedAt === base.updatedAt) return;
-		const next = rebaseChoreEdit(base, chore, {
-			title,
-			assigned,
-			dueDay,
-			interval,
-			recurrenceType,
-			scheduleMode,
-			notes,
-			effort,
-		});
-		setTitle(next.title);
-		setAssigned(next.assigned);
-		setDueDay(next.dueDay);
-		setInterval(next.interval);
-		setRecurrenceType(next.recurrenceType);
-		setScheduleMode(next.scheduleMode);
-		setNotes(next.notes);
-		setEffort(next.effort);
+		setValues(rebaseChoreEdit(base, chore, values));
 		setBase(chore);
 		setAwaitingRebase(false);
-	}, [
-		awaitingRebase,
-		base,
-		chore,
-		title,
-		assigned,
-		dueDay,
-		interval,
-		recurrenceType,
-		scheduleMode,
-		notes,
-		effort,
-	]);
+	}, [awaitingRebase, base, chore, values]);
 
 	return (
-		<form
-			onSubmit={(event) => {
-				event.preventDefault();
-				if (!canSave) return;
+		<SheetForm
+			id="edit-chore-form"
+			saveLabel={t('saveChanges')}
+			missing={values.title.trim() ? null : 'title'}
+			pending={pending}
+			error={error}
+			onSubmit={() => {
+				if (Object.keys(changes).length === 0) return onClose();
 				void onSave(base, changes).then((result) => {
 					if (result === 'conflict') setAwaitingRebase(true);
 				});
 			}}
-			className="flex min-h-0 flex-col"
 		>
-			<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
-				<FieldGroup>
-					<Field data-disabled={pending}>
-						<FieldLabel htmlFor={`chore-edit-title-${chore.id}`}>{t('task')}</FieldLabel>
-						<Input
-							id={`chore-edit-title-${chore.id}`}
-							value={title}
-							onChange={(event) => setTitle(event.target.value)}
-							maxLength={CHORE_TITLE_MAX}
-							disabled={pending}
-							enterKeyHint="done"
-							className="text-base"
-						/>
-					</Field>
-					<Field data-disabled={pending}>
-						<FieldLabel htmlFor={`chore-edit-assigned-${chore.id}`}>{t('assigned')}</FieldLabel>
-						<NativeSelect
-							id={`chore-edit-assigned-${chore.id}`}
-							value={assigned}
-							onChange={(event) => setAssigned(event.target.value)}
-							disabled={pending}
-							className="w-full [&_select]:min-h-11 [&_select]:text-base"
-						>
-							<NativeSelectOption value="">{t('nobody')}</NativeSelectOption>
-							{members.map((member) => (
-								<NativeSelectOption key={member.id} value={member.id}>
-									{member.name}
-								</NativeSelectOption>
-							))}
-						</NativeSelect>
-					</Field>
-					<Field data-disabled={pending}>
-						<FieldLabel htmlFor={`chore-edit-due-${chore.id}`}>{t('dueOn')}</FieldLabel>
-						<Input
-							id={`chore-edit-due-${chore.id}`}
-							type="date"
-							value={dueDay}
-							onChange={(event) => setDueDay(event.target.value)}
-							disabled={pending}
-							className="min-w-0 text-base"
-						/>
-					</Field>
-					<Field data-disabled={pending}>
-						<FieldLabel id={`chore-edit-rhythm-${chore.id}`}>{t('rhythm')}</FieldLabel>
-						<ToggleGroup
-							value={[presetValue(interval, recurrenceType)]}
-							onValueChange={(values) => {
-								const preset = PRESETS.find(
-									(entry) => presetValue(entry.interval, entry.unit) === values[0],
-								);
-								if (!preset) return;
-								setInterval(preset.interval);
-								setRecurrenceType(preset.unit);
-							}}
-							variant="outline"
-							aria-labelledby={`chore-edit-rhythm-${chore.id}`}
-							className="w-full flex-wrap"
-						>
-							{PRESETS.map((preset) => (
-								<ToggleGroupItem
-									key={presetValue(preset.interval, preset.unit)}
-									value={presetValue(preset.interval, preset.unit)}
-									disabled={pending}
-								>
-									{render(preset.label)}
-								</ToggleGroupItem>
-							))}
-						</ToggleGroup>
-					</Field>
-					<ChoreDetailFields
-						idPrefix={`chore-edit-${chore.id}`}
-						scheduleMode={scheduleMode}
-						onScheduleModeChange={setScheduleMode}
-						effort={effort}
-						onEffortChange={setEffort}
-						notes={notes}
-						onNotesChange={setNotes}
-						pending={pending}
-					/>
-				</FieldGroup>
-			</div>
-			{error && (
-				<div className="max-h-[35dvh] shrink-0 overflow-y-auto px-4 pb-3">
-					<Alert variant="destructive">
-						<AlertDescription>{error}</AlertDescription>
-					</Alert>
-				</div>
-			)}
-			<DrawerFooter className="flex-row flex-wrap border-t pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-				<Button type="submit" disabled={!canSave} className="min-h-11 flex-1">
-					{pending && <Spinner data-icon="inline-start" aria-hidden />}
-					{pending ? t('saving') : t('save')}
-				</Button>
-				<Button
-					type="button"
-					variant="outline"
-					onClick={onClose}
-					disabled={pending}
-					className="min-h-11 flex-1"
-				>
-					{t('cancel')}
-				</Button>
-			</DrawerFooter>
-		</form>
+			<ChoreFields
+				idPrefix={`chore-edit-${chore.id}`}
+				titleId={`chore-edit-title-${chore.id}`}
+				values={values}
+				onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
+				members={members}
+				awayIds={getAbsentMemberIds(absences, formDueAt(values).getTime())}
+				due={{ label: t('due'), empty: t('noDate') }}
+				pending={pending}
+			/>
+		</SheetForm>
 	);
 }
 
 /** Fix a typo, the rhythm, the due day or the assignee of an existing chore. */
 export function ChoreEditDrawer({
-	open,
-	onOpenChange,
+	chore,
+	onClose,
 	...fields
-}: ChoreEditDrawerProps): ReactElement {
-	const t = useTranslations('chores.editDrawer');
+}: Omit<EditFieldsProps, 'chore'> & {
+	/** The chore to edit; without one the sheet is closed. */
+	chore: Chore | undefined;
+}) {
+	const t = useTranslations('chores.form');
+	// Keeps the form on screen while the sheet slides away.
+	const [shown, setShown] = useState(chore);
+	if (chore && chore !== shown) setShown(chore);
 	return (
 		<Drawer
-			open={open}
+			open={Boolean(chore)}
 			onOpenChange={(next) => {
-				if (!next && fields.pending) return;
-				onOpenChange(next);
+				if (!next && !fields.pending) onClose();
 			}}
 		>
-			<DrawerContent className="mx-auto w-full max-w-md">
-				<DrawerHeader>
-					<DrawerTitle>{t('title')}</DrawerTitle>
-				</DrawerHeader>
-				{/* Mounted only while open so every opening starts from the stored chore. */}
-				{open && <EditFields {...fields} onClose={() => onOpenChange(false)} />}
+			<DrawerContent>
+				<SheetBar title={t('editTitle')} />
+				{/* The popup unmounts when closed, so every opening starts from the stored chore. */}
+				{shown && <EditFields key={shown.id} chore={shown} onClose={onClose} {...fields} />}
 			</DrawerContent>
 		</Drawer>
 	);

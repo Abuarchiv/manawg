@@ -6,6 +6,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -67,13 +68,14 @@ test.describe('calendar edit conflict', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);
 
-		await page.getByRole('tab', { name: 'Agenda' }).click();
+		await pickCalendarDay(page, v1.startsAt);
 		await page.getByRole('button', { name: 'WG-Meeting' }).first().click();
 		const drawer = page.getByRole('dialog');
+		await drawer.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
 		await drawer.getByLabel('Titel', { exact: true }).fill('WG-Abend');
 		await drawer.getByRole('button', { name: 'Speichern', exact: true }).click();
 		await expect(drawer.getByRole('alert')).toContainText(/inzwischen geändert/);
-		await expect(drawer.getByLabel('Ort (optional)')).toHaveValue('Balkon');
+		await expect(drawer.getByLabel('Ort', { exact: true })).toHaveValue('Balkon');
 
 		await drawer.getByRole('button', { name: 'Speichern', exact: true }).click();
 		await expect.poll(() => patchBodies.length).toBe(2);

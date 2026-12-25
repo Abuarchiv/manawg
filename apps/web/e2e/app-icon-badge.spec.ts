@@ -1,4 +1,4 @@
-// App icon unread badge: set by the chat link, cleared when the WG shell goes away.
+// App icon unread badge: set on every page of the flat, cleared when the WG shell goes away.
 // Why: the badge is device-global, so a stale count would outlive the page that set it.
 
 import { expect, test } from '@playwright/test';
@@ -32,7 +32,7 @@ test.describe('app icon badge', () => {
 		await dismissOnboarding(page);
 		await expect.poll(calls).toContain('set:4');
 
-		// A client-side navigation out of the WG shell unmounts the chat link without a page unload.
+		// A client-side navigation out of the WG shell unmounts the header without a page unload.
 		await page.evaluate(() =>
 			(window as unknown as { next: { router: { push(href: string): void } } }).next.router.push(
 				'/login',

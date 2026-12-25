@@ -11,12 +11,6 @@ interface SettingsErrorProps {
 export default function SettingsError({ error, retry }: SettingsErrorProps) {
 	const t = useTranslations('settings.error');
 	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-settings"
-			title={t('title')}
-			body={t('body')}
-		/>
+		<WgRouteErrorBoundary error={error} retry={retry} boundary="wg-settings" title={t('title')} />
 	);
 }

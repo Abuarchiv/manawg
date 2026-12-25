@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { dueAtForDay, dueDayKey } = await import('../src/features/chores/chore-due-date.ts');
+const { dueAtForDay, dueDayKey, formDueAt } = await import(
+	'../src/features/chores/chore-due-date.ts'
+);
 
 test('a new chore due on a picked day is due at noon Berlin time', () => {
 	assert.equal(dueAtForDay('2026-10-12'), '2026-10-12T10:00:00.000Z');
@@ -110,4 +112,14 @@ test('an unassigned chore stays untouched until someone is picked', () => {
 	assert.deepEqual(diffChoreEdit(unassigned, { ...untouched, assigned: 'ben' }), {
 		assignedMemberId: 'ben',
 	});
+});
+
+test('a form without a day falls due one interval from now', () => {
+	const now = new Date('2026-12-23T12:00:00+01:00');
+	const form = { dueDay: '', interval: 7, recurrenceType: 'days' as const };
+	assert.equal(dueDayKey(formDueAt(form, now).toISOString()), '2026-12-30');
+	assert.equal(
+		dueDayKey(formDueAt({ ...form, dueDay: '2027-01-04' }, now).toISOString()),
+		'2027-01-04',
+	);
 });

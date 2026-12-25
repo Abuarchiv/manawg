@@ -28,7 +28,13 @@ function chain(fields?: Record<string, unknown>): unknown {
 }
 
 mock.module('@/core/db', {
-	namedExports: { ...schema, db: { select: (fields?: Record<string, unknown>) => chain(fields) } },
+	namedExports: {
+		...schema,
+		db: {
+			select: (fields?: Record<string, unknown>) => chain(fields),
+			$count: () => chain(),
+		},
+	},
 });
 
 const { loadPrimaryRows } = await import('../src/composition/dashboard-queries.ts');

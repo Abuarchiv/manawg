@@ -1,40 +1,24 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { RefObject } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import {
-	Attachment,
-	AttachmentContent,
-	AttachmentDescription,
-	AttachmentMedia,
-	AttachmentTitle,
-	AttachmentTrigger,
-} from '@/components/ui/attachment';
-import { BubbleReactions } from '@/components/ui/bubble';
+import { type ReactNode, type RefObject, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Field, FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { ImagePreviewDialog } from '@/components/wg/ImagePreviewDialog';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { type Message, useMessage } from '@/shared/i18n/message';
-import { CHAT_BODY_MAX } from '../chat-pure';
+import type { Message } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
+import { personStyle } from '../chat-person';
 import { reactorNames } from '../chat-reactions';
-import type { ReactionSummary } from '../chat-types';
+import { writtenText } from '../chat-story';
+import type { BubbleMessage, ReactionSummary } from '../chat-types';
+import styles from './chat.module.css';
 
 interface MessageEditFormProps {
 	messageId: string;
 	draft: string;
+	maxLength: number;
 	error: Message | null;
 	pending: boolean;
 	textareaRef: RefObject<HTMLTextAreaElement | null>;
@@ -48,6 +32,7 @@ interface MessageEditFormProps {
 export function MessageEditForm({
 	messageId,
 	draft,
+	maxLength,
 	error,
 	pending,
 	textareaRef,
@@ -58,77 +43,123 @@ export function MessageEditForm({
 }: MessageEditFormProps) {
 	const t = useTranslations('chat.bubble');
 	return (
-		<FieldGroup className="gap-2">
-			<Field data-invalid={Boolean(error)} className="data-[invalid=true]:text-foreground">
-				<Textarea
-					ref={textareaRef}
-					value={draft}
-					onChange={(event) => onChange(event.target.value)}
-					onKeyDown={(event) => {
-						if (event.nativeEvent.isComposing) return;
-						if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-							event.preventDefault();
-							onSave();
-						}
-						if (event.key === 'Escape' && canCancel()) onCancel();
-					}}
-					rows={3}
-					disabled={pending}
-					maxLength={CHAT_BODY_MAX}
-					aria-label={t('editAria')}
-					aria-invalid={Boolean(error)}
-					aria-describedby={error ? `message-edit-error-${messageId}` : undefined}
-					className="min-h-24 text-base"
-				/>
-			</Field>
-			<div className="flex flex-wrap justify-end gap-2">
-				<Button variant="outline" disabled={pending} onClick={onCancel}>
+		<div className="col-span-full mt-0.5 mb-1 flex w-full min-w-0 flex-col gap-1 rounded-[1.625rem] bg-background p-1.5 shadow-float ring-2 ring-brand">
+			<Textarea
+				ref={textareaRef}
+				value={draft}
+				onChange={(event) => onChange(event.target.value)}
+				onKeyDown={(event) => {
+					if (event.nativeEvent.isComposing) return;
+					if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+						event.preventDefault();
+						onSave();
+					}
+					if (event.key === 'Escape' && canCancel()) onCancel();
+				}}
+				rows={2}
+				disabled={pending}
+				maxLength={maxLength}
+				aria-label={t('editAria')}
+				aria-invalid={Boolean(error)}
+				aria-describedby={error ? `message-edit-error-${messageId}` : undefined}
+				className="min-h-16 resize-none border-0 bg-transparent px-3 py-2 focus-visible:ring-0"
+			/>
+			<div className="flex flex-wrap justify-end gap-1">
+				<Button variant="ghost" className="min-h-11" disabled={pending} onClick={onCancel}>
 					{t('cancel')}
 				</Button>
-				<Button disabled={pending || !draft.trim()} onClick={onSave}>
+				<Button className="min-h-11" disabled={pending || !draft.trim()} onClick={onSave}>
 					{pending && <Spinner data-icon="inline-start" aria-hidden />}
 					{pending ? t('saving') : t('save')}
 				</Button>
 			</div>
-		</FieldGroup>
+		</div>
+	);
+}
+
+interface ReplyQuoteProps {
+	onOwn: boolean;
+	/** Null when the quoted message is older than the loaded pages. */
+	replyTo: BubbleMessage | null;
+	names: readonly string[];
+	senderName: string;
+	/** Missing in the copy of a bubble that lifts for its menu. */
+	onJump?: (() => void) | undefined;
+}
+
+/** The message a reply answers, with a bar in the colour of who wrote it; a tap jumps to it. */
+export function ReplyQuote({ onOwn, replyTo, names, senderName, onJump }: ReplyQuoteProps) {
+	const t = useTranslations('chat');
+	return (
+		<button
+			type="button"
+			tabIndex={0}
+			onClick={onJump}
+			style={personStyle(senderName)}
+			className={cn(
+				styles.person,
+				'relative z-1 mx-2 mt-2 block w-[calc(100%-1rem)] min-w-0 overflow-hidden rounded-[0.625rem] py-1.5 ps-3 pe-2.5 text-start text-sm leading-[1.125rem] outline-none before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-(--name) focus-visible:ring-3 focus-visible:ring-ring',
+				onOwn ? 'bg-white/15' : 'bg-black/5 dark:bg-white/9',
+			)}
+		>
+			<span className="sr-only">{t('menu.jumpToQuote')} </span>
+			<span className="block font-bold text-(--name) [overflow-wrap:anywhere]">
+				{replyTo ? senderName : t('menu.olderMessage')}
+			</span>
+			{replyTo && (
+				<span className="line-clamp-3 [overflow-wrap:anywhere]">
+					{replyTo.deletedAt
+						? t('deleted')
+						: (writtenText(replyTo.body, names) ??
+							(replyTo.imageUrl ? t('view.imagePreview') : '…'))}
+				</span>
+			)}
+		</button>
 	);
 }
 
 interface MessageReactionsProps {
 	reactions: ReactionSummary[];
-	align: 'start' | 'end';
 	senderName: string;
-	disabled: boolean;
+	/** The emoji whose change is on its way; it shows at once, faded until the server has it. */
 	pendingEmoji: string | null;
-	onToggle: (emoji: string, mine: boolean) => void;
+	onToggle?: (emoji: string, mine: boolean) => void;
+	isOwn: boolean;
 }
 
+const EMOJI = 'h-6 min-h-0 w-[1.375rem] min-w-0 rounded-full p-0 text-base leading-none';
+
+/** One pill with all reactions and their number over the lower edge of the bubble; a tap on one joins in or takes the own one back. */
 export function MessageReactions({
 	reactions,
-	align,
 	senderName,
-	disabled,
 	pendingEmoji,
 	onToggle,
+	isOwn,
 }: MessageReactionsProps) {
 	const t = useTranslations('chat.bubble');
 	const { members, identity } = useWg();
 	const words = { you: t('you'), former: t('formerMember') };
+	const isNew = pendingEmoji && !reactions.some((reaction) => reaction.emoji === pendingEmoji);
+	if (reactions.length === 0 && !isNew) return null;
+	const total = reactions.reduce((sum, reaction) => sum + reaction.count, isNew ? 1 : 0);
 	return (
-		<BubbleReactions
-			align={align}
-			className="static max-w-full flex-wrap translate-y-0 gap-1 bg-transparent p-0 ring-0 group-data-[align=end]/bubble:self-end has-[button]:p-0"
+		<div
+			className={cn(
+				'relative z-1 -mt-3 flex min-h-[1.6875rem] max-w-[calc(100%-0.75rem)] flex-wrap items-center rounded-full border border-transparent bg-(--chip) px-1.5 text-meta leading-none font-semibold shadow-[0_1px_2.5px_rgb(70_50_10/0.24)] dark:shadow-[0_0_0_1px_var(--border)]',
+				isOwn ? 'me-2.5' : 'ms-2.5',
+			)}
 		>
 			{reactions.map((reaction) => {
 				const who = reactorNames(reaction.memberIds, members, identity.memberId, words);
 				return (
 					<Button
 						key={reaction.emoji}
-						variant={reaction.mine ? 'secondary' : 'outline'}
+						variant="ghost"
 						size="xs"
-						className="rounded-full"
-						onClick={() => onToggle(reaction.emoji, reaction.mine)}
-						disabled={disabled}
+						className={cn(EMOJI, styles.chip, pendingEmoji === reaction.emoji && 'opacity-60')}
+						onClick={() => onToggle?.(reaction.emoji, reaction.mine)}
+						disabled={pendingEmoji !== null}
 						aria-pressed={reaction.mine}
 						title={who}
 						aria-label={t(reaction.mine ? 'reactionRemoveAria' : 'reactionAddAria', {
@@ -138,88 +169,65 @@ export function MessageReactions({
 							sender: senderName,
 						})}
 					>
-						{pendingEmoji === reaction.emoji ? <Spinner /> : <span>{reaction.emoji}</span>}
-						<span className="tabular-nums">{reaction.count}</span>
+						{reaction.emoji}
 					</Button>
 				);
 			})}
-		</BubbleReactions>
+			{isNew && (
+				<span
+					aria-hidden
+					className={cn(EMOJI, styles.chip, 'inline-flex items-center justify-center opacity-60')}
+				>
+					{pendingEmoji}
+				</span>
+			)}
+			{total > 1 && (
+				<span aria-hidden className="px-1 text-muted-foreground">
+					{total}
+				</span>
+			)}
+		</div>
 	);
 }
 
-export function MessageImage({ imageUrl, senderName }: { imageUrl: string; senderName: string }) {
+/** A picture in the chat; a tap shows it full size. `swallowsClick` drops the tap that ends a long press. */
+export function MessageImage({
+	imageUrl,
+	senderName,
+	swallowsClick,
+	children,
+}: {
+	imageUrl: string;
+	senderName: string;
+	swallowsClick: () => boolean;
+	/** Lies on the picture. */
+	children?: ReactNode;
+}) {
 	const t = useTranslations('chat.bubble');
-	const tCommon = useTranslations('common');
-	const openLabel = tCommon('opensInNewTab', { label: t('imageFullAria') });
+	const [open, setOpen] = useState(false);
+	const label = t('imageAlt', { name: senderName });
 	return (
-		<Attachment state="done" className="min-w-0 max-w-full">
-			<AttachmentMedia variant="image" className="size-20">
+		<>
+			<button
+				type="button"
+				tabIndex={0}
+				onClick={() => {
+					if (!swallowsClick()) setOpen(true);
+				}}
+				className="relative z-1 m-[5px] block max-w-[calc(100%-10px)] overflow-hidden rounded-[0.9375rem] bg-secondary outline-none last:mb-[5px] not-last:mb-0 focus-visible:ring-3 focus-visible:ring-ring"
+			>
+				<span className="sr-only">{t('imageFullAria')}</span>
 				{/* biome-ignore lint/performance/noImgElement: user-uploaded storage URL, next/image is not used for these */}
-				<img src={imageUrl} alt={t('imageAlt', { name: senderName })} loading="lazy" />
-			</AttachmentMedia>
-			<AttachmentContent>
-				<AttachmentTitle>{t('imageTitle')}</AttachmentTitle>
-				<AttachmentDescription>{t('imageOpen')}</AttachmentDescription>
-			</AttachmentContent>
-			<AttachmentTrigger
-				aria-label={openLabel}
-				render={
-					<a href={imageUrl} target="_blank" rel="noopener noreferrer">
-						<span className="sr-only">{openLabel}</span>
-					</a>
-				}
-			/>
-		</Attachment>
-	);
-}
-
-interface MessageDeleteDialogProps {
-	open: boolean;
-	pending: boolean;
-	error: Message | null;
-	onOpenChange: (open: boolean) => void;
-	onConfirm: () => void;
-	/** Where focus goes after closing; true = default (the trigger). */
-	finalFocus?: () => HTMLElement | true;
-}
-
-export function MessageDeleteDialog({
-	open,
-	pending,
-	error,
-	onOpenChange,
-	onConfirm,
-	finalFocus,
-}: MessageDeleteDialogProps) {
-	const t = useTranslations('chat.bubble');
-	const render = useMessage();
-	return (
-		<AlertDialog open={open} onOpenChange={onOpenChange}>
-			<AlertDialogContent finalFocus={finalFocus}>
-				<AlertDialogHeader>
-					<AlertDialogTitle>{t('deleteTitle')}</AlertDialogTitle>
-					<AlertDialogDescription>{t('deleteBody')}</AlertDialogDescription>
-				</AlertDialogHeader>
-				{error && (
-					<Alert variant="destructive">
-						<AlertDescription>{render(error)}</AlertDescription>
-					</Alert>
-				)}
-				<AlertDialogFooter>
-					<AlertDialogCancel disabled={pending} className="min-h-11">
-						{t('cancel')}
-					</AlertDialogCancel>
-					<AlertDialogAction
-						disabled={pending}
-						variant="destructive"
-						className="min-h-11"
-						onClick={onConfirm}
-					>
-						{pending && <Spinner data-icon="inline-start" aria-hidden />}
-						{pending ? t('deleting') : t('deleteConfirm')}
-					</AlertDialogAction>
-				</AlertDialogFooter>
-			</AlertDialogContent>
-		</AlertDialog>
+				<img
+					src={imageUrl}
+					alt={label}
+					loading="lazy"
+					draggable={false}
+					className="max-h-80 min-h-32 w-[17.5rem] object-cover"
+				/>
+				{children}
+			</button>
+			{open && <ImagePreviewDialog src={imageUrl} label={label} onClose={() => setOpen(false)} />}
+		</>
 	);
 }

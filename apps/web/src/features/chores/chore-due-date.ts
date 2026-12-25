@@ -4,6 +4,8 @@ import {
 	instantAtBerlinWallTimeOrAfterGap,
 } from '@/core/utils/berlin-day';
 import { parseValidDate } from '@/core/utils/time';
+import { computeNextDueAt } from '@/features/chores/chore-recurrence';
+import type { RecurrenceType } from '@/features/chores/components/chore-types';
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 /** Noon keeps a freshly chosen day away from midnight and DST gaps. */
@@ -25,4 +27,13 @@ export function dueAtForDay(dayKey: string, previousDueAt?: string): string | nu
 export function dueDayKey(iso: string): string {
 	const date = parseValidDate(iso);
 	return date ? berlinDayKey(date) : '';
+}
+
+/** When the chore in a form falls due: on the picked day, else one interval from now. */
+export function formDueAt(
+	form: { dueDay: string; interval: number; recurrenceType: RecurrenceType },
+	now = new Date(),
+): Date {
+	const picked = parseValidDate(dueAtForDay(form.dueDay) ?? '');
+	return picked ?? computeNextDueAt(now, form.interval, now, form.recurrenceType);
 }

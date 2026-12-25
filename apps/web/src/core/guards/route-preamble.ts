@@ -14,7 +14,7 @@ type ShareCodeResult<P> = ({ ok: true; code: string } & P) | { ok: false; respon
  * from the same call: `const { code, id } = result`.
  *
  * Deliberately kept separate from {@link requireWgMember} so routes can run
- * this cheap syntactic check before parsing a request body — that ordering is
+ * this cheap syntactic check before parsing a request body: that ordering is
  * what makes `invalid_share_code` win over body validation errors, and several
  * tests assert exactly that precedence.
  */

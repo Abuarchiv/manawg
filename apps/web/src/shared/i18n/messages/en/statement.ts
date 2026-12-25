@@ -3,17 +3,35 @@ import type de from '../de/statement';
 
 export default {
 	page: {
-		title: 'Monthly statement',
-		backLabel: 'expenses',
-		previousMonth: 'Previous month',
-		nextMonth: 'Next month',
+		previousMonth: 'Previous month, {month}',
+		nextMonth: 'Next month, {month}',
 		asPdf: 'Save as PDF',
-		reload: 'Reload',
 		loading: 'Loading statement',
 		boundary: {
-			title: 'The statement could not be loaded right now',
-			body: 'Something went wrong on the statement page. Try again or go back to the flat overview.',
+			title: 'The statement is not loading right now',
 		},
+	},
+	view: {
+		empty:
+			'{current, select, yes {No expenses in {month} yet} other {There were no expenses in {month}}}',
+		total: 'Spent together',
+		categories: 'Spending by category',
+		count: '{count, plural, one {# expense} other {# expenses}}',
+		yourShare: 'Your share in {month}',
+		youPaid: 'Paid by you',
+		youOwe: 'You owe in total',
+		youGet: 'You get back in total',
+		open: 'Open from all months',
+		asOf: 'As of {date}',
+		transfer:
+			'{from, select, you {You} other {{fromName}}} to {to, select, you {you} other {{toName}}}',
+		openHint: 'After these payments everyone is settled up.',
+		settled: 'Everyone is settled up',
+		payers: 'Who paid',
+		you: 'You',
+		share: 'Share {amount}',
+		showAll: 'Show all {count, number}',
+		showLess: 'Show less',
 	},
 	document: {
 		pdfFilename: 'ManaWG-statement-{month}.pdf',
@@ -22,7 +40,7 @@ export default {
 		period: 'Period',
 		preparedFor: 'Prepared for',
 		periodRange: '{start} – {end}',
-		eyebrow: 'Monthly statement · {wgName}',
+		eyebrow: 'Monthly statement for {wgName}',
 		total: 'Total',
 		expenses: 'Expenses',
 		yourShare: 'Your share',
@@ -66,6 +84,6 @@ export default {
 			'Each expense is split the way it was entered. Open is everything not yet settled, across all months and after confirmed payments. Positive means you get money back.',
 		note: 'Note',
 		noteBody:
-			'This overview is not an invoice for tax purposes. Receipts and photos are on each expense in the app. You can export it as CSV under Settings → Data.',
+			'This overview is not an invoice for tax purposes. Receipts and photos are on each expense in the app. You can export it as CSV in the settings.',
 	},
 } satisfies Catalog<typeof de>;

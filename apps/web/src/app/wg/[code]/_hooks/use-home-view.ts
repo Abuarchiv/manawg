@@ -2,9 +2,8 @@
 
 import { useLocale } from 'next-intl';
 import { useMemo } from 'react';
-import { ACTIVITY_LIMIT } from '@/composition/activity-types';
 import type { DashboardData } from '@/composition/dashboard-data';
-import { getForYouItems, getWeekAgenda } from '@/composition/dashboard-insights';
+import { getForYouItems, getNextEvents } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
 import type { EventOccurrence } from '@/features/events/events';
 import type { Locale } from '@/shared/i18n/locale';
@@ -15,10 +14,10 @@ interface HomeViewInput {
 	agendaNow: number;
 	shareCode: string;
 	memberId: string;
-	/** Server time of the last start-page visit in ms; `null` without a marker, `undefined` while unread. */
-	lastSeen: number | null | undefined;
 	/** Chore occurrences completed here, offline or just now; they stay hidden until the server has them. */
 	hiddenOccurrences: ReadonlySet<string>;
+	/** Those of them that still wait for the connection. */
+	queuedOccurrences: ReadonlySet<string>;
 }
 
 /** Derives the start page sections from the dashboard read. */
@@ -28,8 +27,8 @@ export function useHomeView({
 	agendaNow,
 	shareCode,
 	memberId,
-	lastSeen,
 	hiddenOccurrences,
+	queuedOccurrences,
 }: HomeViewInput) {
 	const locale = useLocale() as Locale;
 	const dueChores = useMemo(
@@ -57,33 +56,18 @@ export function useHomeView({
 				: [],
 		[data, dueChores, locale, memberId, shareCode],
 	);
-	const weekAgenda = useMemo(
-		() =>
-			getWeekAgenda({
-				shareCode,
-				currentMemberId: memberId,
-				dueChores,
-				events: eventOccurrences,
-				now: agendaNow,
-				locale,
-			}),
-		[dueChores, eventOccurrences, agendaNow, locale, memberId, shareCode],
+	const nextEvents = useMemo(
+		() => getNextEvents({ shareCode, events: eventOccurrences, now: agendaNow, locale }),
+		[eventOccurrences, agendaNow, locale, shareCode],
 	);
-	const pendingHrefs = useMemo(() => new Set(forYouItems.map((item) => item.href)), [forYouItems]);
-	// Others' entries since the last visit, newest first; what "Für dich" already lists stays out.
-	const { newItems, newItemsTruncated } = useMemo(() => {
-		if (!data || !lastSeen) return { newItems: [], newItemsTruncated: false };
-		const isNew = (item: DashboardData['activity'][number]) =>
-			Date.parse(item.timestamp) > lastSeen;
-		return {
-			newItems: data.activity.filter(
-				(item) =>
-					item.memberId !== memberId && isNew(item) && (!item.href || !pendingHrefs.has(item.href)),
-			),
-			// A full payload that is new all the way down may have left further new entries out.
-			newItemsTruncated: data.activity.length >= ACTIVITY_LIMIT && data.activity.every(isNew),
-		};
-	}, [data, lastSeen, memberId, pendingHrefs]);
+	/** The member's own next chore, also when it is days away; the read delivers them by date. */
+	const nextOwnChore = dueChores.find((chore) => chore.assignedMemberId === memberId);
+	/** The member's own chore that is done and still has to reach the server. */
+	const waitingChore = data?.dueChores.find(
+		(chore) =>
+			chore.assignedMemberId === memberId && queuedOccurrences.has(completionRequestKey(chore)),
+	);
+	const hasPlan = !data || data.setup.choreCount > 0;
 	const isNewWg = Boolean(
 		data &&
 			!data.setup.hasExpense &&
@@ -92,5 +76,5 @@ export function useHomeView({
 			data.setup.choreCount === 0 &&
 			forYouItems.length === 0,
 	);
-	return { forYouItems, weekAgenda, newItems, newItemsTruncated, isNewWg };
+	return { forYouItems, nextEvents, nextOwnChore, waitingChore, hasPlan, isNewWg };
 }

@@ -111,7 +111,7 @@ export function isLateCompletion(prevDueAt: Date, completedAt: Date): boolean {
  * @param anchorAt       original cadence anchor; keeps the month-end
  *                       day-of-month stable across clamps (31.01 → 28.02 →
  *                       31.03). Omitted for a chore
- *                       that is not stored yet — prevDueAt is the anchor then.
+ *                       that is not stored yet: prevDueAt is the anchor then.
  * @param scheduleMode   `'floating'` (default) re-anchors a late completion on
  *                       `completedAt`; `'fixed'` keeps the cadence (see above)
  */

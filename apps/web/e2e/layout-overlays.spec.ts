@@ -7,6 +7,8 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	nextHistoryPop,
+	openFromCreateMenu,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -17,7 +19,8 @@ test.describe('drawer mobile zoom', () => {
 	const { id: wgId, memberId, memberName, shareCode } = FIXTURE_WG;
 
 	const drawers = [
-		{ feature: 'chores', openButton: 'Putzaufgabe hinzufügen' },
+		// The Plan page asks what to create first.
+		{ feature: 'chores', openButton: 'Neu', choice: 'Aufgabe' },
 		{ feature: 'supplies', openButton: 'Vorrat hinzufügen' },
 		{ feature: 'calendar', openButton: 'Termin hinzufügen' },
 	] as const;
@@ -62,7 +65,12 @@ test.describe('drawer mobile zoom', () => {
 			await page.setViewportSize({ width: 320, height: 640 });
 			await navigateToFeature(page, `/wg/${shareCode}/${drawerCase.feature}`);
 			await dismissOnboarding(page);
-			await page.getByRole('button', { name: drawerCase.openButton, exact: true }).first().click();
+			if ('choice' in drawerCase) await openFromCreateMenu(page, drawerCase.choice);
+			else
+				await page
+					.getByRole('button', { name: drawerCase.openButton, exact: true })
+					.first()
+					.click();
 
 			const drawer = page.getByRole('dialog');
 			await expect(drawer).toBeVisible();
@@ -246,6 +254,7 @@ test.describe('alert dialog responsive', () => {
 		const recurringExpense = {
 			id: 'alert-layout-recurring',
 			description: 'Musik-Abo',
+			category: 'leisure',
 			amountCents: 123456,
 			currency: 'EUR',
 			paidByMemberId: viewer.id,
@@ -297,10 +306,13 @@ test.describe('alert dialog responsive', () => {
 		await page.keyboard.press('Shift+Tab');
 		await expect(
 			choreDialog.getByRole('button', {
-				name: `Nachholen bestätigen: ${title}`,
+				name: `Ja, erledigt: ${title}`,
 			}),
 		).toBeFocused();
+		// Closing goes back in history; a navigation before that has happened would be aborted.
+		const popped = nextHistoryPop(page);
 		await page.keyboard.press('Escape');
+		await popped;
 		await expect(choreDialog).toBeHidden();
 		await expect(completeTrigger).toBeFocused();
 
@@ -309,10 +321,11 @@ test.describe('alert dialog responsive', () => {
 		await page.goto(`/wg/${shareCode}/recurring`);
 		await dismissOnboarding(page);
 		await page.getByRole('button', { name: /Details öffnen: Musik-Abo/ }).click();
-		const deleteTrigger = page.getByRole('button', { name: 'Musik-Abo löschen' });
+		const deleteTrigger = page.getByRole('button', { name: 'Weitere Aktionen: Musik-Abo' });
 		await expect(deleteTrigger).toBeVisible();
 		await deleteTrigger.focus();
 		await page.keyboard.press('Enter');
+		await page.getByRole('menuitem', { name: 'Löschen' }).press('Enter');
 		const recurringDialog = page.getByRole('alertdialog');
 		await expect(recurringDialog).toBeVisible();
 		await expectAlertDialogLayout(page, recurringDialog);
@@ -369,8 +382,8 @@ test.describe('overlay back dismiss', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 
-		const trigger = page.getByRole('button', { name: 'Putzaufgabe hinzufügen', exact: true });
-		await trigger.click();
+		const trigger = page.getByRole('button', { name: 'Neu', exact: true });
+		await openFromCreateMenu(page, 'Aufgabe');
 		const drawer = page.getByRole('dialog');
 		await expect(drawer).toBeVisible();
 
@@ -441,12 +454,14 @@ test.describe('overlay back dismiss', () => {
 		await page.getByRole('button', { name: /Splitwise CSV/ }).click();
 		await page.getByText('Oder Inhalt einfügen', { exact: true }).click();
 		await page.getByRole('textbox', { name: 'Inhalt des Exports' }).fill('fixture export');
-		await page.getByRole('button', { name: 'Vorschau erstellen', exact: true }).click();
-		await expect(
-			page.getByRole('heading', { name: 'Namen WG-Mitgliedern zuordnen' }),
-		).toBeVisible();
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Wer ist wer?' })).toBeVisible();
 
-		await page.getByRole('link', { name: 'Ausgaben' }).first().click();
+		const back = page.getByRole('button', { name: 'Zurück', exact: true });
+		await back.click();
+		await expect(page.getByRole('heading', { name: 'Datei aus Splitwise' })).toBeVisible();
+		await back.click();
+		await page.getByRole('link', { name: 'Zurück zu Ausgaben' }).click();
 		await page.getByRole('button', { name: 'Verwerfen' }).click();
 
 		await expect(page).toHaveURL(new RegExp(`/wg/${shareCode}/expenses$`));
@@ -470,6 +485,7 @@ test.describe('toast pause on hover', () => {
 		const recurringExpense = {
 			id: 'recurring-netflix',
 			description: 'Netflix',
+			category: 'leisure',
 			amountCents: 1499,
 			currency: 'EUR',
 			paidByMemberId: FIXTURE_WG.memberId,
@@ -500,13 +516,14 @@ test.describe('toast pause on hover', () => {
 		await dismissOnboarding(page);
 
 		await page.getByRole('button', { name: /^Details öffnen: Netflix/ }).click();
-		await page.getByRole('button', { name: 'Netflix löschen' }).click();
-		await page.getByRole('button', { name: 'Löschen' }).last().click();
+		await page.getByRole('button', { name: 'Weitere Aktionen: Netflix' }).click();
+		await page.getByRole('menuitem', { name: 'Löschen' }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
 
 		const toast = page
 			.getByRole('region', { name: 'Benachrichtigungen' })
 			.getByRole('alert')
-			.filter({ hasText: 'Fixkosten konnten nicht gelöscht werden' });
+			.filter({ hasText: 'Netflix konnte nicht gelöscht werden' });
 		await expect(toast).toBeVisible();
 		const closeButton = toast.getByRole('button', { name: 'Benachrichtigung schließen' });
 
