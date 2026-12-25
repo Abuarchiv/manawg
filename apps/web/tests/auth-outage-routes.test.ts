@@ -56,7 +56,6 @@ mock.module('@/core/db', {
 		mailLog: {},
 		wgInvites: {},
 		pushSubscriptions: {},
-		wgChatMessages: {},
 	},
 });
 mock.module('@/core/guards/api-auth', {
