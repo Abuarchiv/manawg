@@ -18,14 +18,14 @@ are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
 
 ## Native app
 
-The app in [apps/mobile/](apps/mobile/) uses the font Figtree, Copyright 2022 The Figtree Project
-Authors (https://github.com/erikdkennedy/figtree), under the SIL Open Font License 1.1. It is
-installed by pnpm as `@expo-google-fonts/figtree`, which contains the licence text.
+The app in [apps/mobile/](apps/mobile/) uses the fonts Mona Sans (Copyright 2022 The Mona Sans
+Project Authors, https://github.com/github/mona-sans) and Newsreader (Copyright 2020 The Newsreader
+Project Authors, https://github.com/productiontype/Newsreader), both under the SIL Open Font License
+1.1. They are installed by pnpm as `@expo-google-fonts/mona-sans` and
+`@expo-google-fonts/newsreader`, which contain the licence texts.
 
-The icon paths in
-[apps/mobile/src/components/glyph-paths.ts](apps/mobile/src/components/glyph-paths.ts) come from
-[Phosphor Icons](https://github.com/phosphor-icons/core), licensed under the MIT License, Copyright
-(c) 2023 Phosphor Icons. The MIT License text below applies to them as well.
+The app shows the photos in [apps/web/public/things/](apps/web/public/things/). Their credits and
+licence are in [CREDITS.md](apps/web/public/things/CREDITS.md).
 
 ## shadcn/ui
 

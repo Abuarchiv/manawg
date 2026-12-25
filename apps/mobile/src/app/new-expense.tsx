@@ -1,16 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import {
-	ScrollView,
-	type ScrollViewInstance,
-	StyleSheet,
-	type TextInputInstance,
-	View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, type ScrollViewInstance, type TextInputInstance, View } from 'react-native';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
-import type { ExpenseCategory } from '@/features/expenses/expense-categories';
+import { formatEuroCents } from '@/core/utils/money';
+import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import {
 	AMOUNT_MAX_CENTS,
 	AMOUNT_MIN_CENTS,
@@ -20,25 +15,19 @@ import {
 import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
 import { expenseSaveError, splitInputError } from '@/features/expenses/expense-errors';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
-import {
-	AmountInput,
-	CategoryPicker,
-	Labelled,
-	ParticipantRow,
-	PayerPicker,
-} from '~/components/expense-form';
-import { Sheet } from '~/components/sheet';
+import { AmountInput, CategoryStrip, PayerPicker, SplitFaces } from '~/components/expense-form';
+import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
-import { Button, Card, ErrorText, Field } from '~/components/ui';
+import { Button, ErrorText, Field, Labelled } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
 import { equalSplits, expenseRequest } from '~/lib/expense-request';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
-import { guessCategory } from '~/lib/item-glyph';
+import { guessCategory } from '~/lib/item-category';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath, useExpenses } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { GUTTER, useColors } from '~/lib/theme';
+import { GUTTER } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
 
 /** Each message stands at the part of the form it is about; `form` is the server's answer. */
@@ -53,14 +42,17 @@ export default function NewExpense() {
 	const idempotent = useIdempotent();
 	const expenses = useExpenses().data?.expenses ?? [];
 	const members = usePeople().people.filter((person) => person.active);
-	const colors = useColors();
 
-	const suggested = useLocalSearchParams<{ description?: string }>().description ?? '';
-	const [description, setDescription] = useState(suggested.slice(0, DESCRIPTION_MAX_LENGTH));
+	const params = useLocalSearchParams<{ description?: string; category?: string }>();
+	const [description, setDescription] = useState(
+		(params.description ?? '').slice(0, DESCRIPTION_MAX_LENGTH),
+	);
 	const [amount, setAmount] = useState('');
 	const [payerId, setPayerId] = useState(flat.memberId);
 	const [excluded, setExcluded] = useState<readonly string[]>([]);
-	const [chosenCategory, setChosenCategory] = useState<ExpenseCategory | null>(null);
+	const [chosenCategory, setChosenCategory] = useState<ExpenseCategory | null>(
+		EXPENSE_CATEGORIES.find((category) => category === params.category) ?? null,
+	);
 	const [errors, setErrors] = useState<Errors>({});
 	// Fixed while the form is open, so a reload does not move the leftover cent under the reader.
 	const [rotation] = useState(expenses.length);
@@ -83,6 +75,9 @@ export default function NewExpense() {
 
 	const participantIds = participants.map((member) => member.id);
 	const splits = equalSplits(amountCents, participantIds, rotation);
+	const cents = (id: string) =>
+		splits.find((split) => split.debtorMemberId === id)?.amountCents ?? 0;
+	const own = cents(flat.memberId);
 
 	const clear = (...fields: (keyof Errors)[]) =>
 		setErrors((current) => {
@@ -152,16 +147,34 @@ export default function NewExpense() {
 	}
 
 	return (
-		<Sheet title={t('native.newExpense')} close={t('native.cancel')}>
+		<Sheet
+			title={t('native.newExpense')}
+			close={t('native.cancel')}
+			footer={
+				<View style={{ gap: 12 }}>
+					<ErrorText>{errors.form ?? null}</ErrorText>
+					<Button
+						size="large"
+						label={t('expenses-form.submit.save')}
+						busy={busy}
+						disabled={members.length === 0}
+						incomplete={amountCents < AMOUNT_MIN_CENTS || !description.trim()}
+						onPress={() => void save()}
+					/>
+				</View>
+			}
+		>
 			<ScrollView
 				ref={scroll}
 				keyboardShouldPersistTaps="handled"
-				contentContainerStyle={{ padding: GUTTER, paddingBottom: 28, gap: 24 }}
+				contentContainerStyle={SHEET_BODY}
 			>
 				<AmountInput
 					ref={amountField}
 					value={amount}
 					error={errors.amount ?? null}
+					picture={expensePicture(description, chosenCategory ?? suggestedCategory)}
+					share={own > 0 ? formatEuroCents(own, 'EUR', { locale }) : null}
 					onSubmitEditing={() => descriptionField.current?.focus()}
 					onChangeText={(text) => {
 						setAmount(text);
@@ -180,11 +193,28 @@ export default function NewExpense() {
 						clear('description');
 					}}
 					maxLength={DESCRIPTION_MAX_LENGTH}
-					style={{ backgroundColor: colors.card }}
 				/>
+				<CategoryStrip value={chosenCategory ?? suggestedCategory} onChange={setChosenCategory} />
+				<View
+					onLayout={({ nativeEvent }) => {
+						splitTop.current = nativeEvent.layout.y;
+					}}
+				>
+					<Labelled label={t('expenses-form.split.toggleAria')}>
+						<SplitFaces
+							people={members}
+							meId={flat.memberId}
+							included={(id) => !excluded.includes(id)}
+							cents={cents}
+							onToggle={toggleParticipant}
+						/>
+						<ErrorText>{errors.split ?? null}</ErrorText>
+					</Labelled>
+				</View>
 				<Labelled label={t('expenses-form.fields.paidBy')}>
 					<PayerPicker
 						people={members}
+						meId={flat.memberId}
 						value={payerId}
 						onChange={(id) => {
 							setPayerId(id);
@@ -192,49 +222,7 @@ export default function NewExpense() {
 						}}
 					/>
 				</Labelled>
-				<View
-					onLayout={({ nativeEvent }) => {
-						splitTop.current = nativeEvent.layout.y;
-					}}
-				>
-					<Labelled label={t('native.sharedWith')}>
-						<Card>
-							{members.map((member, index) => (
-								<ParticipantRow
-									key={member.id}
-									person={member}
-									first={index === 0}
-									included={!excluded.includes(member.id)}
-									cents={
-										splits.find((split) => split.debtorMemberId === member.id)?.amountCents ?? 0
-									}
-									onToggle={() => toggleParticipant(member.id)}
-								/>
-							))}
-						</Card>
-						<ErrorText>{errors.split ?? null}</ErrorText>
-					</Labelled>
-				</View>
-				<CategoryPicker value={chosenCategory ?? suggestedCategory} onChange={setChosenCategory} />
 			</ScrollView>
-			<SafeAreaView
-				edges={['bottom']}
-				style={{
-					paddingHorizontal: GUTTER,
-					paddingVertical: 12,
-					gap: 12,
-					borderTopWidth: StyleSheet.hairlineWidth,
-					borderTopColor: colors.border,
-				}}
-			>
-				<ErrorText>{errors.form ?? null}</ErrorText>
-				<Button
-					label={t('expenses-form.submit.save')}
-					busy={busy}
-					disabled={members.length === 0}
-					onPress={() => void save()}
-				/>
-			</SafeAreaView>
 		</Sheet>
 	);
 }

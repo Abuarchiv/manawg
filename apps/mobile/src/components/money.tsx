@@ -2,11 +2,10 @@ import { Text } from 'react-native';
 import { formatEuroCents } from '@/core/utils/money';
 import { Typography } from '~/components/ui';
 import { locale } from '~/lib/i18n';
-import { FONT, useColors } from '~/lib/theme';
 
-const SIZES = { display: 52, figure: 28 };
+const SIZES = { display: 52, title: 28 };
 
-/** A large amount: the currency sign is smaller and quieter, so the digits are what one reads. */
+/** A large amount with a smaller currency sign, so the digits are what one reads. */
 export function Money({
 	cents,
 	currency = 'EUR',
@@ -16,7 +15,6 @@ export function Money({
 	currency?: string | undefined;
 	variant: keyof typeof SIZES;
 }) {
-	const colors = useColors();
 	const text = formatEuroCents(cents, currency, { locale });
 	return (
 		<Typography
@@ -30,14 +28,7 @@ export function Money({
 				/\d/.test(part) ? (
 					part
 				) : (
-					<Text
-						key={part}
-						style={{
-							fontFamily: FONT.semibold,
-							fontSize: SIZES[variant] * 0.62,
-							color: colors.mutedForeground,
-						}}
-					>
+					<Text key={part} style={{ fontSize: SIZES[variant] * 0.78, letterSpacing: 0 }}>
 						{part}
 					</Text>
 				),

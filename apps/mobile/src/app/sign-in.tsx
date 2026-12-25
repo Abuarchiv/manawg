@@ -4,10 +4,12 @@ import { isValidEmail } from '@/components/auth/email-format';
 import type { MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { EntryLayout } from '~/components/entry-layout';
-import { Button, ErrorText, Field, Typography } from '~/components/ui';
+import { PlateButton } from '~/components/plate-button';
+import { Button, ErrorText, Field, Typography, underlined } from '~/components/ui';
 import { ApiError, api } from '~/lib/api';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useSession } from '~/lib/session';
+import { FONT, useColors } from '~/lib/theme';
 import { useNextField } from '~/lib/use-next-field';
 
 const CODE_LENGTH = 8;
@@ -104,7 +106,7 @@ export default function SignIn() {
 		<EntryLayout
 			title={sentTo ? t('native.enterCode') : title}
 			hint={sentTo ? t('native.codeSentTo', { email: sentTo }) : t('native.tagline')}
-			brand={!sentTo}
+			plate="house"
 			{...(sentTo
 				? {
 						onBack: () => {
@@ -131,7 +133,7 @@ export default function SignIn() {
 						autoFocus
 						style={{ fontSize: 24, lineHeight: 30, letterSpacing: 6 }}
 					/>
-					<Button
+					<PlateButton
 						label={registering ? t('auth.signUp.confirm') : t('auth.code.submit')}
 						busy={busy}
 						onPress={() => void verify(code)}
@@ -150,6 +152,7 @@ export default function SignIn() {
 					{registering ? (
 						<Field
 							label={t('auth.fields.name')}
+							placeholder={t('entry.start.displayNamePlaceholder')}
 							value={name}
 							onChangeText={setName}
 							maxLength={MEMBER_NAME_MAX_LENGTH}
@@ -173,20 +176,17 @@ export default function SignIn() {
 						onSubmitEditing={() => void requestCode()}
 					/>
 					<Typography variant="meta" color="mutedForeground">
-						{t('auth.signUp.codeHint')}
+						{keepTail(t('auth.signUp.codeHint'))}
 					</Typography>
 					<ErrorText>{error}</ErrorText>
-					<Button
+					<PlateButton
 						label={registering ? t('auth.signUp.submit') : t('auth.code.send')}
 						busy={busy}
 						onPress={() => void requestCode()}
 					/>
 					<TextLink
-						label={
-							registering
-								? `${t('entry.register.hasAccount')} ${t('entry.register.signIn')}`
-								: `${t('auth.prompt.noAccount')} ${t('auth.prompt.create')}`
-						}
+						prompt={registering ? t('entry.register.hasAccount') : t('auth.prompt.noAccount')}
+						action={registering ? t('entry.register.signIn') : t('auth.prompt.create')}
 						onPress={() => {
 							setRegistering(!registering);
 							setError(null);
@@ -198,19 +198,43 @@ export default function SignIn() {
 	);
 }
 
-function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+/** The last words of a sentence stay together, so no single word is left on a line of its own. */
+const keepTail = (text: string) =>
+	text.replace(/ (?=\S+ \S+$)/, '\u00a0').replace(/ (?=\S+$)/, '\u00a0');
+
+/** A question in plain grey and the answer as the link: only that part is dark and underlined. */
+function TextLink({
+	prompt,
+	action,
+	onPress,
+}: {
+	prompt: string;
+	action: string;
+	onPress: () => void;
+}) {
+	const colors = useColors();
 	return (
 		<Pressable
 			accessibilityRole="button"
+			accessibilityLabel={`${prompt} ${action}`}
 			onPress={onPress}
-			style={{ minHeight: 44, justifyContent: 'center' }}
+			style={{
+				minHeight: 44,
+				flexDirection: 'row',
+				flexWrap: 'wrap',
+				alignItems: 'center',
+				justifyContent: 'center',
+				columnGap: 4,
+			}}
 		>
+			<Typography variant="meta" color="mutedForeground">
+				{prompt}
+			</Typography>
 			<Typography
 				variant="meta"
-				color="mutedForeground"
-				style={{ textAlign: 'center', textDecorationLine: 'underline' }}
+				style={[underlined(colors.foreground), { fontFamily: FONT.semibold }]}
 			>
-				{label}
+				{action}
 			</Typography>
 		</Pressable>
 	);

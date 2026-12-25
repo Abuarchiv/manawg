@@ -1,33 +1,28 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
-import { CHECK_SIZE } from '~/components/check-circle';
+import { useAisleOrder } from '@/features/shopping/components/use-aisle-order';
 import { Glyph } from '~/components/glyph';
+import { GroceryPhoto } from '~/components/grocery-photo';
+import { QuietCard } from '~/components/lead';
 import { Moving } from '~/components/motion';
-import { EmptyState, Screen, Section } from '~/components/screen';
-import { ShoppingRow } from '~/components/shopping-row';
+import { Screen } from '~/components/screen';
+import { SectionHead } from '~/components/section-head';
+import { ADD_BAR_ROOM, ShoppingAddBar } from '~/components/shopping-add-bar';
+import { ShoppingGrid, Tile } from '~/components/shopping-grid';
+import { BoughtRow, ShoppingTile } from '~/components/shopping-row';
 import { ShoppingSkeleton } from '~/components/skeleton';
-import { AddButton, Card, Tappable, Typography } from '~/components/ui';
-import { type NativeKey, useT } from '~/lib/i18n';
-import { AISLE_GLYPHS, AISLES, type Aisle, shoppingAisle } from '~/lib/item-glyph';
+import { Tappable, Typography } from '~/components/ui';
+import { useT } from '~/lib/i18n';
 import { useMembers, useShopping } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { FONT, TOUCH, useColors } from '~/lib/theme';
+import { useColors } from '~/lib/theme';
 import { isPendingItem, useShoppingActions } from '~/lib/use-shopping-actions';
 
 const BOUGHT_PREVIEW = 20;
-
-const AISLE_NAMES: Record<Aisle, NativeKey> = {
-	produce: 'native.aisleProduce',
-	bakery: 'native.aisleBakery',
-	chilled: 'native.aisleChilled',
-	meat: 'native.aisleMeat',
-	frozen: 'native.aisleFrozen',
-	drinks: 'native.aisleDrinks',
-	household: 'native.aisleHousehold',
-	other: 'native.aisleOther',
-};
+/** So few bought items are shown right away; more fold away behind their heading. */
+const ALWAYS_SHOWN = 3;
 
 export default function Shopping() {
 	const t = useT();
@@ -36,24 +31,21 @@ export default function Shopping() {
 	const members = useMembers();
 	const { add, toggle, remove, busyIds, settlingIds, rowKey } = useShoppingActions();
 	const items = shopping.data?.items ?? [];
-	const open = items.filter((item) => !item.boughtAt || settlingIds.has(item.id));
+	const open = useAisleOrder(
+		items.filter((item) => !item.boughtAt || settlingIds.has(item.id)),
+		shopping.data !== undefined,
+	);
 	const bought = items
 		.filter((item) => item.boughtAt && !settlingIds.has(item.id))
 		.sort((a, b) => Date.parse(b.boughtAt ?? '') - Date.parse(a.boughtAt ?? ''));
 
-	const rows = (list: ShoppingItem[]) =>
-		list.map((item, index) => (
-			<Moving key={rowKey(item.id)}>
-				<ShoppingRow
-					item={item}
-					first={index === 0}
-					busy={busyIds.has(item.id) || isPendingItem(item)}
-					removable={item.addedByMemberId === flat.memberId || members.data?.viewerIsAdmin === true}
-					onToggle={() => void toggle(item)}
-					onRemove={() => void remove(item)}
-				/>
-			</Moving>
-		));
+	const props = (item: ShoppingItem) => ({
+		item,
+		busy: busyIds.has(item.id) || isPendingItem(item),
+		removable: item.addedByMemberId === flat.memberId || members.data?.viewerIsAdmin === true,
+		onToggle: () => void toggle(item),
+		onRemove: () => void remove(item),
+	});
 
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -62,150 +54,151 @@ export default function Shopping() {
 				queries={[shopping]}
 				loadError={{ key: 'shopping.load.list' }}
 				skeleton={<ShoppingSkeleton />}
-				header={<AddBar onAdd={add} />}
 			>
 				{() => (
 					<LayoutAnimationConfig skipEntering>
 						{open.length > 0 ? (
 							<Moving>
-								<Card style={{ paddingBottom: 8 }}>
-									{AISLES.map((aisle) => {
-										const list = open.filter((item) => shoppingAisle(item.name) === aisle);
-										return list.length > 0 ? (
-											<Moving key={aisle}>
-												<AisleHeading aisle={aisle} />
-												{rows(list)}
+								<View style={{ gap: 12 }}>
+									<ShoppingGrid>
+										{open.map((item) => (
+											<Moving key={rowKey(item.id)}>
+												<ShoppingTile {...props(item)} />
 											</Moving>
-										) : null;
-									})}
-								</Card>
+										))}
+									</ShoppingGrid>
+									{open.some((item) => props(item).removable) ? (
+										<Typography variant="meta" color="mutedForeground">
+											{t('native.removeHint')}
+										</Typography>
+									) : null}
+								</View>
 							</Moving>
 						) : (
-							<EmptyState title={t('native.shoppingEmpty')} hint={t('native.shoppingEmptyHint')}>
+							<View style={{ gap: 24 }}>
+								<QuietCard
+									thing="bread"
+									title={t('native.shoppingEmpty')}
+									detail={t('native.shoppingEmptyHint')}
+								/>
 								<Suggestions onAdd={add} />
-							</EmptyState>
+							</View>
 						)}
 						{bought.length > 0 ? (
 							<Moving>
-								<Section title={t('native.bought')} detail={String(bought.length)}>
-									<Card>{rows(bought.slice(0, BOUGHT_PREVIEW))}</Card>
-								</Section>
+								<Bought
+									items={bought.slice(0, BOUGHT_PREVIEW)}
+									count={bought.length}
+									props={props}
+								/>
 							</Moving>
 						) : null}
+						<View style={{ height: ADD_BAR_ROOM - 24 }} />
 					</LayoutAnimationConfig>
 				)}
 			</Screen>
+			<ShoppingAddBar onAdd={add} />
 		</KeyboardAvoidingView>
 	);
 }
 
-function AisleHeading({ aisle }: { aisle: Aisle }) {
+/** What is already bought: with more than a few, one heading with a few photos folds the rows. */
+function Bought({
+	items,
+	count,
+	props,
+}: {
+	items: ShoppingItem[];
+	count: number;
+	props: (item: ShoppingItem) => Parameters<typeof BoughtRow>[0];
+}) {
 	const t = useT();
 	const colors = useColors();
+	const [open, setOpen] = useState(false);
+	const folds = count > ALWAYS_SHOWN;
+	const title = t('shopping.list.bought', { count });
 	return (
-		<View style={styles.aisle}>
-			<View style={{ width: CHECK_SIZE, alignItems: 'center' }}>
-				<Glyph name={AISLE_GLYPHS[aisle]} size={20} color={colors.mutedForeground} />
-			</View>
-			<Typography
-				variant="meta"
-				color="mutedForeground"
-				accessibilityRole="header"
-				style={{ fontFamily: FONT.semibold }}
-			>
-				{t(AISLE_NAMES[aisle])}
-			</Typography>
+		<View style={{ gap: 4 }}>
+			{folds ? (
+				<Tappable
+					accessibilityRole="button"
+					accessibilityState={{ expanded: open }}
+					onPress={() => setOpen(!open)}
+					scale={0.98}
+					style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}
+				>
+					<Typography variant="heading" accessibilityRole="header">
+						{title}
+					</Typography>
+					<View style={open ? { transform: [{ rotate: '180deg' }] } : null}>
+						<Glyph name="chevronDown" size={20} color={colors.mutedForeground} />
+					</View>
+					{open ? null : (
+						<View
+							accessibilityElementsHidden
+							importantForAccessibility="no-hide-descendants"
+							style={{ flexDirection: 'row', marginLeft: 'auto', paddingLeft: 16, opacity: 0.8 }}
+						>
+							{items.slice(0, 3).map((item) => (
+								<View key={item.id} style={{ width: 36, marginLeft: -16, alignItems: 'center' }}>
+									<GroceryPhoto name={item.name} box={38} />
+								</View>
+							))}
+						</View>
+					)}
+				</Tappable>
+			) : (
+				<SectionHead>{title}</SectionHead>
+			)}
+			{open || !folds ? (
+				<View>
+					{items.map((item) => (
+						<Moving key={item.id}>
+							<BoughtRow {...props(item)} />
+						</Moving>
+					))}
+				</View>
+			) : null}
 		</View>
 	);
 }
 
+/** Typical first items of a new list: a tap puts one on it. */
 function Suggestions({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
 	const t = useT();
 	const colors = useColors();
 	return (
-		<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-			{t('native.suggestions')
-				.split(', ')
-				.map((name) => (
-					<Tappable
-						key={name}
-						accessibilityRole="button"
-						accessibilityLabel={`${t('shopping.addBar.addAria')}: ${name}`}
-						onPress={() => void onAdd(name)}
-						style={[styles.suggestion, { backgroundColor: colors.card }]}
-					>
-						<Glyph name="plus" size={16} color={colors.foreground} />
-						<Typography variant="strong">{name}</Typography>
-					</Tappable>
-				))}
+		<View style={{ gap: 12 }}>
+			<SectionHead>{t('shopping.suggestions.staples')}</SectionHead>
+			<ShoppingGrid>
+				{t('native.suggestions')
+					.split(', ')
+					.map((name) => (
+						<Tile
+							key={name}
+							name={name}
+							label={t('shopping.suggestions.addAria', { name })}
+							onPress={() => void onAdd(name)}
+							corner={
+								<View
+									style={{
+										position: 'absolute',
+										right: 4,
+										bottom: 4,
+										width: 28,
+										height: 28,
+										borderRadius: 14,
+										alignItems: 'center',
+										justifyContent: 'center',
+										backgroundColor: colors.secondary,
+									}}
+								>
+									<Glyph name="plus" size={17} color={colors.foreground} strokeWidth={2.4} />
+								</View>
+							}
+						/>
+					))}
+			</ShoppingGrid>
 		</View>
 	);
 }
-
-function AddBar({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
-	const t = useT();
-	const colors = useColors();
-	const [text, setText] = useState('');
-
-	async function submit() {
-		const value = text.trim();
-		if (!value) return;
-		// Cleared at once so the next item can be typed while this one is saved.
-		setText('');
-		if (!(await onAdd(value))) setText((current) => current || value);
-	}
-
-	return (
-		<View style={[styles.addBar, { backgroundColor: colors.card }]}>
-			<TextInput
-				accessibilityLabel={t('shopping.addBar.nameAria')}
-				placeholder={t('shopping.addBar.placeholder')}
-				placeholderTextColor={colors.mutedForeground}
-				selectionColor={colors.foreground}
-				value={text}
-				onChangeText={setText}
-				onSubmitEditing={() => void submit()}
-				submitBehavior="submit"
-				returnKeyType="done"
-				maxLength={160}
-				style={[styles.input, { color: colors.foreground }]}
-			/>
-			<AddButton label={t('shopping.addBar.addAria')} onPress={() => void submit()} />
-		</View>
-	);
-}
-
-const styles = StyleSheet.create({
-	addBar: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		padding: 4,
-		borderRadius: 26,
-	},
-	input: {
-		flex: 1,
-		minWidth: 0,
-		minHeight: TOUCH,
-		paddingHorizontal: 16,
-		fontFamily: FONT.regular,
-		fontSize: 17,
-		letterSpacing: 0,
-		lineHeight: 22,
-	},
-	aisle: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 12,
-		paddingHorizontal: 16,
-		paddingTop: 16,
-		paddingBottom: 4,
-	},
-	suggestion: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 8,
-		minHeight: TOUCH,
-		paddingHorizontal: 16,
-		borderRadius: TOUCH / 2,
-	},
-});

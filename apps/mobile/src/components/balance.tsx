@@ -2,123 +2,154 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { formatEuroCents } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
-import { Glyph } from '~/components/glyph';
+import { listFormat } from '@/shared/i18n/intl';
+import { PersonPanel, QuietCard } from '~/components/lead';
 import { Money } from '~/components/money';
 import { Moving } from '~/components/motion';
-import { Avatar, Card, DISC, DISC_INSET, Row, RowPressable, Typography } from '~/components/ui';
+import { FacePair } from '~/components/payment-row';
+import { Button, MemberAvatar, Row, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import type { ownBalances } from '~/lib/own-balance';
-import { usePeople } from '~/lib/people';
-import { useColors } from '~/lib/theme';
+import { FACE, FONT, useColors } from '~/lib/theme';
+import type { OwnDebt } from '~/lib/use-settle';
 
 type Balance = ReturnType<typeof ownBalances>['own'][number];
 
-/** The one figure this tab is about, and who it is made of. */
-export function OwnBalance({ own }: { own: Balance[] }) {
-	const t = useT();
-	if (own.length === 0) {
-		return (
-			<View style={{ gap: 4 }}>
-				<Typography variant="title">{t('native.expenseSettledTitle')}</Typography>
-				<Typography color="mutedForeground">{t('native.expenseSettledHint')}</Typography>
-			</View>
-		);
-	}
-	return own.map((balance) => (
-		<View key={balance.currency} style={{ gap: 12 }}>
-			<View>
-				<Typography color="mutedForeground">
-					{t(balance.owed ? 'native.owed' : 'native.owe')}
-				</Typography>
-				<Money variant="display" cents={balance.cents} currency={balance.currency} />
-			</View>
-			<Card>
-				{balance.parts.length > 1 ? <Proportions parts={balance.parts} /> : null}
-				{balance.parts.map((part, index) => (
-					<Moving key={part.id}>
-						<DebtRow balance={balance} part={part} first={index === 0} />
-					</Moving>
-				))}
-			</Card>
-		</View>
-	));
+function useSettleDebt() {
+	const router = useRouter();
+	return (debt: OwnDebt) =>
+		router.push({
+			pathname: '/settle/[memberId]',
+			params: { memberId: debt.memberId, currency: debt.currency },
+		});
 }
 
-/** The top edge of the card, split by how much of the sum each person stands for. */
-function Proportions({ parts }: { parts: Balance['parts'] }) {
-	const { colorOf } = usePeople();
+/**
+ * What is open between the signed-in person and the others: one large sum on the colour of the
+ * other person with the button to settle it, or several payments as rows below a grey sum.
+ */
+export function MoneyStage({ own }: { own: Balance[] }) {
+	const t = useT();
+	const settle = useSettleDebt();
+	const debts = own.flatMap((balance) =>
+		balance.parts.map(
+			(part): OwnDebt => ({
+				memberId: part.id,
+				name: part.name,
+				cents: part.cents,
+				currency: balance.currency,
+				owed: balance.owed,
+			}),
+		),
+	);
+	const [headline] = [...own].sort((a, b) => b.cents - a.cents);
+	if (!headline) {
+		return (
+			<QuietCard
+				thing="piggy"
+				title={t('expenses-debts.stage.settled')}
+				detail={t('expenses-debts.stage.settledDetail')}
+			/>
+		);
+	}
+	const only = debts.length === 1 ? debts[0] : undefined;
+	const names = headline.parts.map((part) => part.name);
+	const sum = formatEuroCents(headline.cents, headline.currency, { locale });
+	const line =
+		names.length > 1 && headline.parts.length === debts.length
+			? t(
+					headline.owed
+						? 'expenses-debts.stage.owedToYouTotal'
+						: 'expenses-debts.stage.youOweTotal',
+				)
+			: t(headline.owed ? 'expenses-debts.stage.owesYou' : 'expenses-debts.stage.youOwe', {
+					names: listFormat(locale).format(names),
+					count: names.length,
+				});
 	return (
-		<View
-			accessibilityElementsHidden
-			importantForAccessibility="no-hide-descendants"
-			style={{ flexDirection: 'row', gap: 2, height: 8 }}
-		>
-			{parts.map((part) => (
+		<View style={{ gap: 24 }}>
+			<PersonPanel name={only?.name ?? null} figure style={{ gap: 16 }}>
 				<View
-					key={part.id}
-					style={{ flex: part.cents, minWidth: 8, backgroundColor: colorOf(part.id) }}
-				/>
-			))}
+					accessible
+					accessibilityRole="header"
+					accessibilityLabel={`${line}, ${sum}`}
+					style={{ gap: 6 }}
+				>
+					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+						<View style={{ flexDirection: 'row' }}>
+							{names.slice(0, 3).map((name, index) => (
+								<View key={name} style={index ? { marginLeft: -6 } : null}>
+									<MemberAvatar name={name} size={FACE.reply} />
+								</View>
+							))}
+						</View>
+						<Typography style={{ flexShrink: 1 }}>{line}</Typography>
+					</View>
+					<Money variant="display" cents={headline.cents} currency={headline.currency} />
+				</View>
+				{only ? (
+					<Button
+						label={t('expenses-debts.settle.button')}
+						size="large"
+						onPress={() => settle(only)}
+						style={{ alignSelf: 'flex-start', minWidth: 160 }}
+					/>
+				) : null}
+			</PersonPanel>
+			{debts.length > 1 ? (
+				<View>
+					{debts.map((debt) => (
+						<Moving key={`${debt.currency}:${debt.memberId}`}>
+							<OpenPayment debt={debt} onSettle={() => settle(debt)} />
+						</Moving>
+					))}
+				</View>
+			) : null}
 		</View>
 	);
 }
 
-/** What one flatmate owes or gets; a tap leads to settling it. */
-function DebtRow({
-	balance,
-	part,
-	first,
-}: {
-	balance: Balance;
-	part: Balance['parts'][number];
-	first: boolean;
-}) {
+/** One person the signed-in person owes or is owed by; a tap leads to settling it. */
+function OpenPayment({ debt, onSettle }: { debt: OwnDebt; onSettle: () => void }) {
 	const t = useT();
 	const colors = useColors();
-	const router = useRouter();
-	const { colorOf } = usePeople();
-	const title = t('native.debtTitle', {
-		direction: balance.owed ? 'incoming' : 'outgoing',
-		name: part.name,
+	const title = t(debt.owed ? 'expenses-debts.open.from' : 'expenses-debts.open.to', {
+		name: debt.name,
 	});
-	const amount = formatEuroCents(part.cents, balance.currency, { locale });
+	const amount = formatEuroCents(debt.cents, debt.currency, { locale });
 	return (
-		<RowPressable
-			accessibilityRole="button"
-			accessibilityLabel={`${title}, ${amount}`}
-			accessibilityHint={t('expenses-debts.settle.button')}
-			onPress={() =>
-				router.push({
-					pathname: '/settle/[memberId]',
-					params: { memberId: part.id, currency: balance.currency },
-				})
-			}
-		>
-			<Row first={first} inset={DISC_INSET}>
-				<Avatar name={part.name} color={colorOf(part.id)} size={DISC} />
-				<Typography variant="strong" style={{ flex: 1 }}>
+		<Row label={`${title}, ${amount}`} hint={t('expenses-debts.settle.button')} onPress={onSettle}>
+			<MemberAvatar name={debt.name} size={FACE.row} />
+			<View style={{ flex: 1, minWidth: 0 }}>
+				<Typography variant="meta" color="mutedForeground">
 					{title}
 				</Typography>
 				<Typography variant="amount">{amount}</Typography>
-				<Glyph name="caretRight" size={16} color={colors.mutedForeground} />
-			</Row>
-		</RowPressable>
+			</View>
+			<View
+				style={{
+					minHeight: 40,
+					borderRadius: 999,
+					paddingHorizontal: 16,
+					justifyContent: 'center',
+					backgroundColor: colors.secondary,
+				}}
+			>
+				<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
+					{t('expenses-debts.settle.button')}
+				</Typography>
+			</View>
+		</Row>
 	);
 }
 
-/** A payment between two flatmates. */
-export function SettleRow({ debt, first }: { debt: SimplifiedDebt; first: boolean }) {
+/** A payment between two other flatmates. */
+export function SettleRow({ debt }: { debt: SimplifiedDebt }) {
 	const t = useT();
-	const colors = useColors();
-	const { colorOf } = usePeople();
 	return (
-		<Row first={first}>
-			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-				<Avatar name={debt.fromName} color={colorOf(debt.fromId)} size={32} />
-				<Glyph name="arrowRight" size={14} color={colors.mutedForeground} />
-				<Avatar name={debt.toName} color={colorOf(debt.toId)} size={32} />
-			</View>
-			<Typography style={{ flex: 1 }}>
+		<Row>
+			<FacePair from={debt.fromName} to={debt.toName} />
+			<Typography variant="strong" style={{ flex: 1 }}>
 				{t('expenses-debts.debtLine', {
 					debtorSelf: 'no',
 					debtor: debt.fromName,

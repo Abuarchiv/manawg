@@ -10,8 +10,8 @@ import {
 import { AccessibilityInfo, Keyboard, Platform, Pressable } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Typography } from '~/components/ui';
-import { FONT, RADIUS, useColors } from '~/lib/theme';
+import { Typography, underlined } from '~/components/ui';
+import { FONT, GUTTER, RADIUS, useColors } from '~/lib/theme';
 
 type Notice = { text: string; action?: { label: string; onPress: () => void } };
 
@@ -19,6 +19,16 @@ const SHOW_MS = 6_000;
 const TAB_BAR_HEIGHT = 72;
 
 const SnackbarContext = createContext<(notice: Notice | null) => void>(() => {});
+const LiftContext = createContext<(height: number) => void>(() => {});
+
+/** Keeps notices above something fixed at the bottom of the page, such as a field. */
+export function useSnackbarLift(height: number) {
+	const lift = use(LiftContext);
+	useEffect(() => {
+		lift(height);
+		return () => lift(0);
+	}, [lift, height]);
+}
 
 /** Shows one short notice above the tab bar; a new one replaces the old one, null removes it. */
 export function useSnackbar() {
@@ -28,6 +38,7 @@ export function useSnackbar() {
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [notice, setNotice] = useState<(Notice & { id: number }) | null>(null);
 	const [keyboard, setKeyboard] = useState(0);
+	const [lift, setLift] = useState(0);
 	const count = useRef(0);
 	const colors = useColors();
 	const insets = useSafeAreaInsets();
@@ -62,7 +73,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const action = notice?.action;
 	return (
 		<SnackbarContext value={show}>
-			{children}
+			<LiftContext value={setLift}>{children}</LiftContext>
 			{notice ? (
 				<Animated.View
 					key={notice.id}
@@ -70,19 +81,19 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 					exiting={FadeOutDown.duration(140)}
 					style={{
 						position: 'absolute',
-						left: 16,
-						right: 16,
-						bottom: Math.max(keyboard + 12, insets.bottom + TAB_BAR_HEIGHT),
+						left: GUTTER,
+						right: GUTTER,
+						bottom: Math.max(keyboard + 12, insets.bottom + TAB_BAR_HEIGHT) + lift,
 						flexDirection: 'row',
 						alignItems: 'center',
 						gap: 12,
 						paddingHorizontal: 16,
 						paddingVertical: 16,
 						borderRadius: RADIUS.card,
-						backgroundColor: colors.foreground,
+						backgroundColor: colors.primary,
 					}}
 				>
-					<Typography variant="meta" color="background" style={{ flex: 1 }}>
+					<Typography variant="meta" color="primaryForeground" style={{ flex: 1 }}>
 						{notice.text}
 					</Typography>
 					{action ? (
@@ -96,8 +107,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 						>
 							<Typography
 								variant="meta"
-								color="background"
-								style={{ fontFamily: FONT.bold, textDecorationLine: 'underline' }}
+								color="primaryForeground"
+								style={[underlined(colors.primaryForeground), { fontFamily: FONT.semibold }]}
 							>
 								{action.label}
 							</Typography>

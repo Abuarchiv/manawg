@@ -19,6 +19,8 @@ export type Member = {
 /** The part of the dashboard answer the start tab shows; the server type would pull in its database code. */
 type Dashboard = Omit<TodayImportantInput, 'shareCode' | 'currentMemberId' | 'now' | 'locale'> & {
 	activity: FeedActivityItem[];
+	/** What the flat has started with. */
+	setup?: { choreCount: number; hasExpense: boolean; hasShoppingItem: boolean };
 };
 
 /** Refresh interval of the visible screen, so entries from flatmates show up by themselves. */

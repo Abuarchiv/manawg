@@ -157,6 +157,13 @@ expenses; everything else opens in the browser.
 - `@/` points to `apps/web/src`: the app reuses pure logic and the message catalogs from there.
   A module it imports must not pull in the database, Next.js or the DOM. `~/` is the app's own `src`.
   Texts only the app needs are in `src/lib/native-messages.ts`, also in all three languages.
+- The look is the web app's ([Native app](brand/design-language.md#native-app) in the design language).
+  Colours and radii are in `src/lib/theme.ts` under the names of `globals.css`; person colours come
+  from `apps/web/src/shared/lib/member-color.ts`, which the web `MemberAvatar` uses as well. The
+  photos of things are read from `apps/web/public/things` (Metro watches that folder) and matched
+  by `@/shared/things`. Fonts are Mona Sans and Newsreader from `@expo-google-fonts`, imported
+  per weight so that only three files ship. The tab bar icons in `assets/tabs` are drawn by
+  `node scripts/generate-tab-icons.mjs` (it uses the `sharp` that comes with Next.js in the web package).
 - `.github/workflows/mobile.yml` checks it. That workflow is separate from `ci.yml`, so a problem
   in the app never blocks a web release.
 
@@ -168,6 +175,12 @@ pnpm typecheck
 pnpm test                         # unit tests of the money and retry logic
 pnpm bundle                       # the JavaScript for both platforms, as in CI
 ```
+
+To look at screens without a device, export the web build and serve it as a single-page app:
+`EXPO_PUBLIC_API_URL=<api> CI=1 npx expo export --platform web --output-dir <dir>`. The development
+server's web preview works too, but it can keep serving old chunks after files change. The preview
+draws the tab bar as a pill at the top and cannot scale text; the iOS Simulator and an Android
+emulator are the reference for the tab bar, sheets, the system date picker and large text.
 
 Add packages with `npx expo install <name>`, which picks the version for the SDK in use.
 

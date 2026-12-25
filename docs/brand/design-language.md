@@ -129,6 +129,16 @@ English copy follows the same persona as German: it states, it does not demand, 
 - "ManaWG" is never translated and never takes an article. "WG" in prose is "flat"; onboarding explains it once as "WG (shared flat)".
 - The rule of one German everyday noun per concept becomes one everyday English noun from the [English glossary](glossary-en.md).
 
+## Native app
+
+`apps/mobile` is the same product on the phone and takes its look from this contract, not from a second one. Tokens, sizes and rules are the ones above; `apps/mobile/src/lib/theme.ts` carries the values under the names of `globals.css`.
+
+- **Taken over as it is**: the white page and the dark ground, ink, the one grey and the brand green; Mona Sans, and Newsreader for the headline of the pages outside the flat; the size raster (text, faces, pictures, buttons, fields, the 20 gutter and the words at 80); radii 14, 20 and 28; the person colours and letters, which both apps take from `shared/lib/member-color.ts`; the photos of things, matched by the same `shared/things`; the green pages with the white mark, one engraving and a white sheet, whose main button is the engraved plate of the website; the pill buttons inside the flat; plain rows without lines; the wording from the message catalogs.
+- **The page**: title with the own face, one `PersonPanel`, then rows. Start, Plan, Shopping and Money are the four tabs; the one main action is the round green button above the tab bar, or the add bar on the shopping list. Sheets have the round close button on the left, the title in the middle and one large button at the bottom. A failed load is a heading, one sentence and a grey "Try again" button, on a tab and in a sheet alike.
+- **What the platform decides**: the tab bar (the system's, with the icons of `assets/tabs`, outlined at rest and filled when active), the height, grabber and corners of sheets, the system date picker, the keyboard and its accessory, the share sheet, the browser for what only the web has, the status bar, haptics and the splash screen (the white mark on the green ground). Press feedback is the 0.97 scale and turns off with reduced motion.
+- **Not in the native app**: chat, stories, events, supplies, fixed costs, the post composer, import and the month page. They stay on the web.
+- A change to the web look is made in the native app as well, in the same pull request, and a new size is added to the raster here first.
+
 ## Sources in code
 
 `apps/web/src/shared/globals.css` owns colors, type roles, radius, the head of the entry pages and basic motion. `apps/web/components.json` owns the shadcn registry configuration. `src/shared/lib/brand-mark.json` holds the mark geometry; `src/components/ui/LogoMark.tsx` renders it. `scripts/generate-brand-assets.mjs` derives the browser and PWA icons from it (`node scripts/generate-brand-assets.mjs`).

@@ -1,145 +1,127 @@
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
+import { choreThing } from '@/shared/things';
 import { CheckCircle } from '~/components/check-circle';
 import { Glyph } from '~/components/glyph';
-import { DISC_INSET, Disc, Row, Tappable, Typography } from '~/components/ui';
-import { cadenceText, choreDueText } from '~/lib/chore-text';
-import { shortDay } from '~/lib/day-label';
+import { PersonPanel } from '~/components/lead';
+import { PersonThing } from '~/components/person-thing';
+import { Thing } from '~/components/thing';
+import { Button, Row, RowWords, Tappable } from '~/components/ui';
+import { choreWhen, rowDay } from '~/lib/chore-text';
 import { useT } from '~/lib/i18n';
-import { choreGlyph } from '~/lib/item-glyph';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
-import { FONT, GUTTER, TOUCH, useColors } from '~/lib/theme';
+import { TOUCH, useColors } from '~/lib/theme';
 
 type ChoreRowProps = {
 	chore: Chore;
-	first: boolean;
 	done: boolean;
 	onComplete: () => void;
+	/** The chore that counts now: a strip in the colour of its person, turning green when done. */
+	lead?: boolean;
+	/** The day already stands beside the row, so it says the rhythm instead. */
+	dated?: boolean;
 };
 
-function useAssignee(chore: Chore) {
+/** What is due and whose turn it is; the ring on the right completes it. */
+export function ChoreRow({ chore, done, onComplete, lead = false, dated = false }: ChoreRowProps) {
 	const t = useT();
 	const flat = useFlat();
 	const { find } = usePeople();
+	const { fontScale } = useWindowDimensions();
 	const assignee = find(chore.assignedMemberId);
-	const own = assignee?.id === flat.memberId;
-	return {
-		own,
-		who: own ? t('native.you') : (assignee?.name ?? t('chores.shared.nobody')),
-	};
+	const overdue = getChoreStatus(chore.nextDueAt).state === 'overdue';
+	const when = choreWhen(chore, dated, t);
+	const detail = assignee
+		? `${assignee.id === flat.memberId ? t('native.you') : assignee.name}, ${when}`
+		: overdue
+			? t('chores.row.freeSince', { day: rowDay(chore.nextDueAt) })
+			: `${t('chores.row.free')}, ${when}`;
+	const words = <RowWords title={chore.title} detail={detail} />;
+	if (lead) {
+		return (
+			<PersonPanel
+				name={assignee?.name ?? null}
+				done={done}
+				style={{
+					paddingHorizontal: 10,
+					paddingVertical: 10,
+					minHeight: 72,
+					justifyContent: 'center',
+				}}
+			>
+				<View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+					<View
+						style={{
+							flex: 1,
+							// Large text needs the line for itself; the button moves below it.
+							flexBasis: 160 * fontScale,
+							flexDirection: 'row',
+							alignItems: 'center',
+							gap: 12,
+							minWidth: 0,
+						}}
+					>
+						<View style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+							<Thing thing={choreThing(chore.title)} box={48} />
+						</View>
+						{words}
+					</View>
+					<DoneButton chore={chore} onPress={onComplete} />
+				</View>
+			</PersonPanel>
+		);
+	}
+	return (
+		<Row>
+			<PersonThing things={[choreThing(chore.title)]} name={assignee?.name} done={done} />
+			{words}
+			<CompleteRing chore={chore} done={done} onPress={onComplete} />
+		</Row>
+	);
 }
 
-/**
- * What is due and whose turn it is; the ring on the right completes it. Where the day is already
- * clear only a late chore says when it was due; `showCadence` adds the due day and the rhythm.
- */
-export function ChoreRow({
-	chore,
-	first,
-	done,
-	showCadence = false,
-	onComplete,
-}: ChoreRowProps & { showCadence?: boolean }) {
+function useCompleteLabel(chore: Chore) {
+	const t = useT();
+	const { action } = getChoreStatus(chore.nextDueAt);
+	return t(`chores.completeDialog.trigger.${action}`, { title: chore.title });
+}
+
+function DoneButton({ chore, onPress }: { chore: Chore; onPress: () => void }) {
 	const t = useT();
 	const colors = useColors();
-	const { colorOf } = usePeople();
-	const { own, who } = useAssignee(chore);
-	const overdue = getChoreStatus(chore.nextDueAt).state === 'overdue';
+	const label = useCompleteLabel(chore);
 	return (
-		<Row first={first} inset={DISC_INSET} style={{ paddingRight: 8, gap: 4 }}>
-			<Disc glyph={choreGlyph(chore.title)} color={colorOf(chore.assignedMemberId)} />
-			<View style={{ flex: 1, marginLeft: 8 }}>
-				<Typography variant="strong">{chore.title}</Typography>
-				<View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 }}>
-					<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
-						{who}
-						{overdue || showCadence ? (
-							<Typography variant="meta" color={overdue ? 'destructiveText' : 'mutedForeground'}>
-								{` · ${choreDueText(chore.nextDueAt, t)}`}
-							</Typography>
-						) : null}
-					</Typography>
-					{showCadence ? (
-						<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-							<Glyph name="repeat" size={14} color={colors.mutedForeground} />
-							<Typography variant="meta" color="mutedForeground">
-								{cadenceText(chore, t)}
-							</Typography>
-						</View>
-					) : null}
-				</View>
-			</View>
-			<CompleteButton chore={chore} done={done} strong={own} onPress={onComplete} />
-		</Row>
+		<Button
+			label={t('chores.row.done')}
+			accessibilityLabel={label}
+			onPress={onPress}
+			leading={<Glyph name="check" size={16} color={colors.primaryForeground} strokeWidth={3} />}
+		/>
 	);
 }
 
-/** One line for a chore that is weeks away: icon in the colour of the person, title and date. */
-export function LaterChoreRow({ chore, first, done, onComplete }: ChoreRowProps) {
-	const { colorOf } = usePeople();
-	const { who } = useAssignee(chore);
-	const date = shortDay(chore.nextDueAt);
-	return (
-		<Row
-			first={first}
-			inset={GUTTER + LATER_DISC + 12}
-			style={{ minHeight: 48, paddingVertical: 2, paddingRight: 8, gap: 4 }}
-		>
-			<View
-				accessible
-				accessibilityLabel={`${chore.title}, ${who}, ${date}`}
-				style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
-			>
-				<Disc
-					glyph={choreGlyph(chore.title)}
-					color={colorOf(chore.assignedMemberId)}
-					size={LATER_DISC}
-				/>
-				<Typography numberOfLines={1} style={{ flex: 1, fontSize: 16 }}>
-					{chore.title}
-				</Typography>
-				<Typography
-					variant="meta"
-					color="mutedForeground"
-					style={{ fontVariant: ['tabular-nums'] }}
-				>
-					{date}
-				</Typography>
-			</View>
-			<CompleteButton chore={chore} done={done} onPress={onComplete} />
-		</Row>
-	);
-}
-
-const LATER_DISC = 28;
-
-function CompleteButton({
+function CompleteRing({
 	chore,
 	done,
-	strong = false,
 	onPress,
 }: {
 	chore: Chore;
 	done: boolean;
-	strong?: boolean;
 	onPress: () => void;
 }) {
-	const t = useT();
-	const flat = useFlat();
-	const { colorOf } = usePeople();
-	const { action } = getChoreStatus(chore.nextDueAt);
+	const label = useCompleteLabel(chore);
 	return (
 		<Tappable
 			accessibilityRole="button"
-			accessibilityLabel={t(`chores.completeDialog.trigger.${action}`, { title: chore.title })}
+			accessibilityLabel={label}
 			accessibilityState={{ busy: done, disabled: done }}
 			disabled={done}
 			onPress={onPress}
 			style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
 		>
-			<CheckCircle checked={done} strong={strong} color={colorOf(flat.memberId)} />
+			<CheckCircle checked={done} />
 		</Tappable>
 	);
 }

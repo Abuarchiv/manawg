@@ -1,24 +1,27 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import { joinErrorMessage } from '@/core/infra/join-flow';
 import { extractInviteToken } from '@/core/utils/invite-token';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { EntryLayout } from '~/components/entry-layout';
-import { Glyph } from '~/components/glyph';
-import { Button, ErrorText, Field, Tappable, Typography } from '~/components/ui';
+import { PlateButton } from '~/components/plate-button';
+import { ThingTile } from '~/components/thing';
+import { Button, ErrorText, Field, Row, RowWords } from '~/components/ui';
 import { ApiError, api, errorCode } from '~/lib/api';
 import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
-import { RADIUS, useColors } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
 import { useNextField } from '~/lib/use-next-field';
 
 type Mode = 'choose' | 'create' | 'join';
 
+/** Each flat's keys lie a little differently. */
+const TURNS = [6, -12, 20];
+
 export default function Flats() {
 	const t = useT();
-	const colors = useColors();
 	const { state, openFlat, signOut } = useSession();
 	const [mode, setMode] = useState<Mode>('choose');
 	const [signOutFailed, setSignOutFailed] = useState(false);
@@ -35,42 +38,40 @@ export default function Flats() {
 	return (
 		<EntryLayout
 			title={t(flats.length > 0 ? 'native.yourFlats' : 'native.noFlat')}
+			plate="house"
+			tall={flats.length === 0}
 			{...(hint ? { hint } : {})}
 		>
-			{flats.map((flat) => (
-				<Tappable
-					key={flat.id}
-					accessibilityRole="button"
-					onPress={() => openFlat(flat)}
-					style={{
-						flexDirection: 'row',
-						alignItems: 'center',
-						gap: 12,
-						minHeight: 64,
-						paddingHorizontal: 18,
-						borderRadius: RADIUS.control,
-						borderCurve: 'continuous',
-						borderWidth: 1,
-						borderColor: colors.ring,
-					}}
-				>
-					<Glyph name="houseLine" size={24} color={colors.foreground} />
-					<Typography variant="strong" style={{ flex: 1 }}>
-						{flat.name}
-					</Typography>
-					<Glyph name="caretRight" size={16} color={colors.mutedForeground} />
-				</Tappable>
-			))}
-			<Button
-				variant={flats.length > 0 ? 'secondary' : 'primary'}
-				label={t('entry.start.createNew')}
-				onPress={() => setMode('create')}
-			/>
-			<Button
-				variant="secondary"
-				label={t('entry.start.joinInvite')}
-				onPress={() => setMode('join')}
-			/>
+			{flats.length > 0 ? (
+				<View>
+					{flats.map((flat, index) => (
+						<Row key={flat.id} onPress={() => openFlat(flat)}>
+							<View style={{ transform: [{ rotate: `${TURNS[index % TURNS.length]}deg` }] }}>
+								<ThingTile thing="keys" size={48} />
+							</View>
+							<RowWords title={flat.name} />
+						</Row>
+					))}
+				</View>
+			) : null}
+			<View style={{ gap: 10 }}>
+				{flats.length > 0 ? (
+					<Button
+						size="large"
+						variant="secondary"
+						label={t('entry.start.createNew')}
+						onPress={() => setMode('create')}
+					/>
+				) : (
+					<PlateButton label={t('entry.start.createNew')} onPress={() => setMode('create')} />
+				)}
+				<Button
+					size="large"
+					variant="secondary"
+					label={t('entry.start.joinInvite')}
+					onPress={() => setMode('join')}
+				/>
+			</View>
 			<ErrorText>{signOutFailed ? t('native.signOutFailed') : null}</ErrorText>
 			<Button
 				variant="plain"
@@ -121,7 +122,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	}
 
 	return (
-		<EntryLayout title={t('entry.start.titleCreate')} onBack={onBack}>
+		<EntryLayout title={t('entry.start.titleCreate')} plate="ship" onBack={onBack}>
 			<Field
 				label={t('entry.start.flatName')}
 				placeholder={t('entry.start.flatNamePlaceholder')}
@@ -141,7 +142,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 				onSubmitEditing={() => void submit()}
 			/>
 			<ErrorText>{error}</ErrorText>
-			<Button label={t('entry.start.create')} busy={busy} onPress={() => void submit()} />
+			<PlateButton label={t('entry.start.create')} busy={busy} onPress={() => void submit()} />
 		</EntryLayout>
 	);
 }
@@ -188,7 +189,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 	}
 
 	return (
-		<EntryLayout title={t('entry.start.titleJoin')} onBack={onBack}>
+		<EntryLayout title={t('entry.start.titleJoin')} plate="sandal" onBack={onBack}>
 			<Field
 				label={t('entry.start.inviteLink')}
 				placeholder={t('native.linkPlaceholder')}
@@ -210,7 +211,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 				onSubmitEditing={() => void submit()}
 			/>
 			<ErrorText>{error}</ErrorText>
-			<Button label={t('entry.invite.join')} busy={busy} onPress={() => void submit()} />
+			<PlateButton label={t('entry.invite.join')} busy={busy} onPress={() => void submit()} />
 		</EntryLayout>
 	);
 }

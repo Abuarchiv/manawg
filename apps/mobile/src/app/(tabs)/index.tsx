@@ -1,36 +1,31 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
-import Animated, { FadeIn, LayoutAnimationConfig, LinearTransition } from 'react-native-reanimated';
-import { getTodayImportantItems } from '@/composition/dashboard-today';
-import { ChoreRow } from '~/components/chore-row';
-import { FirstSteps } from '~/components/first-steps';
-import { ActivityRow, NoticeRow } from '~/components/home-rows';
-import { BalanceTile, ShoppingTile } from '~/components/home-tiles';
-import { Moving } from '~/components/motion';
-import { Screen, Section } from '~/components/screen';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { getTodayImportantItems, isFreeDueChore } from '@/composition/dashboard-today';
+import { tellActivity } from '@/composition/stories';
+import { calendarDayDistance } from '@/features/chores/chore-status';
+import type { Chore } from '@/features/chores/components/chore-types';
+import { type FirstStep, FirstSteps } from '~/components/first-steps';
+import { FeedRows, TodayRows } from '~/components/home-rows';
+import { ChoreStage, DoneStage, FreeStage, WelcomeStage } from '~/components/home-stage';
+import { Screen } from '~/components/screen';
 import { HomeSkeleton } from '~/components/skeleton';
-import { Avatar, Card, Tappable, Typography } from '~/components/ui';
-import { choresOfDay, dayTitle, WeekStrip } from '~/components/week-strip';
-import { locale, useT } from '~/lib/i18n';
+import { locale } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useDashboard, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { GUTTER, TOUCH } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
 
-const NEWS_LIMIT = 4;
-
 export default function Home() {
-	const t = useT();
 	const flat = useFlat();
-	const router = useRouter();
 	const dashboard = useDashboard();
 	const chores = useChores();
 	const members = useMembers();
-	const { people, find, colorOf } = usePeople();
+	const { people, find } = usePeople();
 	const { complete, doneIds } = useCompleteChore();
-	const [day, setDay] = useState(0);
+	// The chore just done keeps the green panel until the page is left; a failed one does not.
+	const [finished, setFinished] = useState<Chore | null>(null);
+	useFocusEffect(useCallback(() => () => setFinished(null), []));
+	const own = find(flat.memberId)?.name ?? flat.name;
 
 	return (
 		<Screen
@@ -38,106 +33,103 @@ export default function Home() {
 			queries={[dashboard, chores, members]}
 			loadError={{ key: 'home.loadError.lead' }}
 			skeleton={<HomeSkeleton />}
-			action={
-				<Tappable
-					accessibilityRole="button"
-					accessibilityLabel={t('shell.header.settingsLabel')}
-					onPress={() => router.push('/account')}
-					style={{ width: TOUCH, height: TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}
-				>
-					<Avatar name={find(flat.memberId)?.name ?? ''} color={colorOf(flat.memberId)} size={38} />
-				</Tappable>
-			}
 		>
 			{() => {
 				const data = dashboard.data;
 				if (!data) return null;
 				const plan = chores.data?.chores ?? [];
-				const due = choresOfDay(plan, day);
-				// Chores, shopping and balance have their own place on this screen.
-				const notices = getTodayImportantItems({
+				const now = Date.now();
+				const items = getTodayImportantItems({
 					...data,
 					shareCode: flat.code,
 					currentMemberId: flat.memberId,
 					locale,
-				}).filter(({ kind }) => !['chore', 'shopping', 'debt'].includes(kind));
-				const absenceShown = notices.some(({ kind }) => kind === 'absence');
-				const news = data.activity.filter(({ kind }) => kind !== 'absence' || !absenceShown);
-				const fresh = plan.length === 0 && day === 0;
-				const money = (data.balances ?? []).some(({ balanceCents }) => balanceCents !== 0);
-				const noticeRow = (item: (typeof notices)[number], index: number) => {
-					const absence = data.absentMembers?.find(({ id }) => id && id === item.entityId);
-					return (
-						<NoticeRow
-							key={`${item.kind}:${item.entityId ?? index}`}
-							item={item}
-							memberId={absence?.memberId}
-							until={absence?.endDate}
-							first={fresh && index === 0}
-						/>
-					);
+				});
+				const told = tellActivity(data.activity);
+				const doneToday = told.find(
+					({ kind, memberId, timestamp }) =>
+						kind === 'chore' &&
+						memberId === flat.memberId &&
+						calendarDayDistance(timestamp, now) === 0,
+				)?.subjects[0];
+
+				const justDone =
+					finished &&
+					(doneIds.has(finished.id) ||
+						plan.find(({ id }) => id === finished.id)?.nextDueAt !== finished.nextDueAt)
+						? finished
+						: null;
+				const first = items.find(
+					(item) =>
+						item.kind === 'chore' && item.isPersonal && plan.some(({ id }) => id === item.entityId),
+				);
+				const isDue = (calendarDayDistance(first?.expectedNextDueAt ?? '', now) ?? 0) <= 0;
+				const chore = justDone || (doneToday && !isDue) ? undefined : first;
+				const rows = items
+					.filter(
+						(item) =>
+							item !== chore &&
+							!(justDone && item.entityId === justDone.id) &&
+							item.kind !== 'event',
+					)
+					.sort((a, b) => Number(a.kind === 'shopping') - Number(b.kind === 'shopping'));
+				const next = plan
+					.filter(({ assignedMemberId }) => assignedMemberId === flat.memberId)
+					.filter(({ nextDueAt }) => (calendarDayDistance(nextDueAt, now) ?? 0) > 0)
+					.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))[0];
+
+				const hasPlan = plan.length > 0;
+				const alone = people.filter((person) => person.active).length < 2;
+				const welcome = alone && !hasPlan;
+				const started = {
+					chore: hasPlan,
+					shopping: data.setup?.hasShoppingItem ?? true,
+					expense: data.setup?.hasExpense ?? true,
 				};
+				// The stage already asks for the rota, unless it asks for the invitation.
+				const steps = (['chore', 'shopping', 'expense'] satisfies FirstStep[]).filter(
+					(step) => !started[step] && (step !== 'chore' || welcome),
+				);
+				const absentees = new Map(
+					(data.absentMembers ?? []).flatMap(({ id, memberId }) => (id ? [[id, memberId]] : [])),
+				);
+				const takeable = items.some((item) => isFreeDueChore(item));
+
 				return (
 					<>
-						<View style={{ gap: 16 }}>
-							<WeekStrip chores={plan} selected={day} onSelect={setDay} />
-							{fresh ? (
-								<FirstSteps alone={people.filter((person) => person.active).length < 2} />
-							) : (
-								<Animated.View layout={LinearTransition.duration(220)}>
-									<Card>
-										<Animated.View key={day} entering={FadeIn.duration(140)}>
-											<LayoutAnimationConfig skipEntering>
-												{day === 0 ? null : (
-													<Typography
-														variant="meta"
-														color="mutedForeground"
-														style={{ paddingHorizontal: GUTTER, paddingTop: 14 }}
-													>
-														{dayTitle(day)}
-													</Typography>
-												)}
-												{due.length === 0 ? (
-													<Typography
-														color="mutedForeground"
-														style={{ paddingHorizontal: GUTTER, paddingVertical: 20 }}
-													>
-														{t(day === 0 ? 'native.freeToday' : 'native.freeDay')}
-													</Typography>
-												) : (
-													due.map((chore, index) => (
-														<Moving key={chore.id}>
-															<ChoreRow
-																chore={chore}
-																first={index === 0}
-																done={doneIds.has(chore.id)}
-																onComplete={() => void complete(chore)}
-															/>
-														</Moving>
-													))
-												)}
-												{day === 0 ? notices.map(noticeRow) : null}
-											</LayoutAnimationConfig>
-										</Animated.View>
-									</Card>
-								</Animated.View>
-							)}
-						</View>
-						{fresh && notices.length > 0 ? <Card>{notices.map(noticeRow)}</Card> : null}
-						{fresh && !money && data.openShoppingCount === 0 ? null : (
-							<View style={{ flexDirection: 'row', gap: 12 }}>
-								<ShoppingTile count={data.openShoppingCount} names={data.openShoppingTop} />
-								<BalanceTile balances={data.balances ?? []} />
-							</View>
+						{justDone ? (
+							<DoneStage name={own} title={justDone.title} />
+						) : welcome ? (
+							<WelcomeStage />
+						) : chore ? (
+							<ChoreStage
+								name={own}
+								item={chore}
+								onComplete={() => {
+									const target = plan.find(({ id }) => id === chore.entityId);
+									if (!target) return;
+									setFinished(target);
+									void complete(target);
+								}}
+							/>
+						) : takeable && !doneToday && hasPlan ? null : (
+							<FreeStage
+								hasPlan={hasPlan}
+								doneToday={doneToday}
+								next={next && { title: next.title, dueAt: next.nextDueAt }}
+							/>
 						)}
-						{news.length > 0 ? (
-							<Section title={t('native.news')}>
-								<View style={{ gap: 16 }}>
-									{news.slice(0, NEWS_LIMIT).map((entry) => (
-										<ActivityRow key={`${entry.timestamp}:${entry.text}`} entry={entry} />
-									))}
-								</View>
-							</Section>
+						<TodayRows
+							items={rows}
+							chores={plan}
+							absentees={absentees}
+							doneIds={doneIds}
+							onComplete={(target) => void complete(target)}
+							nameOf={(id) => find(id)?.name}
+						/>
+						{told.length > 0 ? <FeedRows stories={told} /> : null}
+						{(!hasPlan || told.length === 0) && steps.length > 0 ? (
+							<FirstSteps steps={steps} />
 						) : null}
 					</>
 				);

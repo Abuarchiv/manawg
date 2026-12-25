@@ -13,8 +13,10 @@ settled.
 - First version of a native app for iPhone and Android in `apps/mobile`: sign-in, creating and
   joining a flat, inviting flatmates, start screen, shopping list, cleaning plan with new chores,
   and expenses with details, deleting, settling up and reminders. Every flatmate has one colour
-  that marks their chores, items and expenses throughout the app. It is not in the app stores
-  yet. Nothing to do on a self-hosted instance.
+  that marks their chores, items and expenses throughout the app, the same colour and letters as
+  on the web. It looks like the web app: a white page with one colour surface per page, photos of
+  things instead of icons, Mona Sans, and the green sign-in pages with the engraving. It is not in
+  the app stores yet. Nothing to do on a self-hosted instance.
 - An expense has an "Ask about it" button. It opens the flat chat with a line naming the expense
   already in the input, below anything typed before; nothing is sent by itself. Nothing to do on a
   self-hosted instance.

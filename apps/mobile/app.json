@@ -31,7 +31,11 @@
 			"expo-localization",
 			[
 				"expo-splash-screen",
-				{ "image": "./assets/icon.png", "imageWidth": 96, "backgroundColor": "#0a0a0a" }
+				{
+					"image": "./assets/icon-foreground.png",
+					"imageWidth": 200,
+					"backgroundColor": "#0a6938"
+				}
 			]
 		],
 		"experiments": { "typedRoutes": true, "reactCompiler": true }

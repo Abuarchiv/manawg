@@ -1,119 +1,138 @@
-import type { ReactNode, Ref } from 'react';
-import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+import type { Ref } from 'react';
+import { ScrollView, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 import { formatEuroCents } from '@/core/utils/money';
+import { CATEGORY_THINGS } from '@/features/expenses/components/ledger/expense-picture';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
-import { CheckCircle } from '~/components/check-circle';
+import type { Thing as ThingName } from '@/shared/things';
+import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph } from '~/components/glyph';
-import {
-	Avatar,
-	DISC,
-	DISC_INSET,
-	ErrorText,
-	Row,
-	RowPressable,
-	Tappable,
-	Typography,
-} from '~/components/ui';
+import { Thing } from '~/components/thing';
+import { ErrorText, Labelled, MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
-import { categoryGlyph } from '~/lib/item-glyph';
 import type { Person } from '~/lib/people';
-import { FONT, TOUCH, useColors } from '~/lib/theme';
+import { FACE, FONT, GUTTER, useColors } from '~/lib/theme';
 
 const AMOUNT_MAX_LENGTH = 12;
-/** The currency sign next to the digits, in the proportion of `Money`. */
-const SIGN_SCALE = 0.62;
+/** The currency sign next to the digits, as in the amount field of the web app. */
+const SIGN_SCALE = 0.66;
+/** Ascent and descent of Mona Sans: at this height the field and the text that sizes it share a baseline. */
+const MONA_HEIGHT = 1.41;
 
-/** The field is as wide as its text, so amount and currency sign stay centred as one figure. */
+/**
+ * The amount as the largest thing of the sheet, with a picture of what it was for beside it and
+ * the own share below. The field is as wide as its text, so amount and currency sign stay one figure.
+ */
 export function AmountInput({
 	value,
 	onChangeText,
 	onSubmitEditing,
 	error,
+	picture,
+	share,
 	ref,
 }: {
 	value: string;
 	onChangeText: (text: string) => void;
 	onSubmitEditing: () => void;
 	error?: string | null;
+	/** What the money went on; nothing for the fallback. */
+	picture: ThingName;
+	/** The own share, once the amount is a number. */
+	share: string | null;
 	ref?: Ref<TextInputInstance>;
 }) {
 	const t = useT();
 	const colors = useColors();
 	const placeholder = t('expenses-form.fields.amountPlaceholder');
-	const size = value.length > 8 ? 42 : value.length > 6 ? 50 : 60;
-	const figure = { fontSize: size, lineHeight: size + 10 };
+	const size = value.length > 8 ? 42 : 52;
+	// No line height: iOS would lift the field off the baseline of the sign beside it.
+	const figure = { fontSize: size, lineHeight: undefined, letterSpacing: -size * 0.045 };
+	const box = Math.max(72, 120 - Math.max(0, value.length - 4) * 12);
 	const sign = (
 		<Typography
 			allowFontScaling={false}
 			style={{ fontFamily: FONT.semibold, fontSize: size * SIGN_SCALE, lineHeight: size }}
-			color={value ? 'mutedForeground' : 'faint'}
+			color={value ? 'foreground' : 'input'}
 		>
 			€
 		</Typography>
 	);
 	return (
 		<View style={{ gap: 4 }}>
-			<View style={styles.amountLine}>
-				{locale === 'en' ? sign : null}
-				<View>
-					<Typography
+			<View style={{ minHeight: 96, justifyContent: 'center' }}>
+				{picture === 'coins' ? null : (
+					<View
+						pointerEvents="none"
 						accessibilityElementsHidden
-						importantForAccessibility="no"
-						allowFontScaling={false}
-						numberOfLines={1}
-						style={[styles.amount, figure, { opacity: 0, paddingHorizontal: 4 }]}
+						importantForAccessibility="no-hide-descendants"
+						style={{ position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' }}
 					>
-						{value || placeholder}
-					</Typography>
-					<TextInput
-						ref={ref}
-						accessibilityLabel={t('expenses-form.fields.amount')}
-						accessibilityHint={error ?? undefined}
-						placeholder={placeholder}
-						placeholderTextColor={colors.faint}
-						selectionColor={colors.foreground}
-						allowFontScaling={false}
-						value={value}
-						onChangeText={onChangeText}
-						onSubmitEditing={onSubmitEditing}
-						submitBehavior="submit"
-						returnKeyType="next"
-						keyboardType="decimal-pad"
-						maxLength={AMOUNT_MAX_LENGTH}
-						autoFocus
-						style={[
-							StyleSheet.absoluteFill,
-							styles.amount,
-							figure,
-							styles.amountField,
-							{ color: colors.foreground },
-						]}
-					/>
+						<Thing thing={picture} box={box} shadow />
+					</View>
+				)}
+				<View style={styles.amountLine}>
+					{locale === 'en' ? sign : null}
+					<View>
+						<Typography
+							accessibilityElementsHidden
+							importantForAccessibility="no"
+							allowFontScaling={false}
+							numberOfLines={1}
+							style={[
+								styles.amount,
+								figure,
+								{ opacity: 0, paddingHorizontal: 4, lineHeight: size * MONA_HEIGHT },
+							]}
+						>
+							{value || placeholder}
+						</Typography>
+						<TextInput
+							ref={ref}
+							accessibilityLabel={t('expenses-form.fields.amount')}
+							accessibilityHint={error ?? undefined}
+							placeholder={placeholder}
+							placeholderTextColor={colors.input}
+							selectionColor={colors.foreground}
+							allowFontScaling={false}
+							value={value}
+							onChangeText={onChangeText}
+							onSubmitEditing={onSubmitEditing}
+							submitBehavior="submit"
+							returnKeyType="next"
+							keyboardType="decimal-pad"
+							maxLength={AMOUNT_MAX_LENGTH}
+							autoFocus
+							style={[
+								StyleSheet.absoluteFill,
+								styles.amount,
+								figure,
+								styles.amountField,
+								{ color: colors.foreground },
+							]}
+						/>
+					</View>
+					{locale === 'en' ? null : sign}
 				</View>
-				{locale === 'en' ? null : sign}
 			</View>
 			{error ? (
-				<View style={{ alignItems: 'center' }}>
-					<ErrorText>{error}</ErrorText>
-				</View>
-			) : null}
+				<ErrorText>{error}</ErrorText>
+			) : share ? (
+				<Typography variant="meta" style={{ minHeight: 18 }}>
+					{`${t('expenses-form.fields.yourShare')} `}
+					<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
+						{share}
+					</Typography>
+				</Typography>
+			) : (
+				<View style={{ minHeight: 18 }} />
+			)}
 		</View>
 	);
 }
 
-export function Labelled({ label, children }: { label: string; children: ReactNode }) {
-	return (
-		<View style={{ gap: 8 }}>
-			<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
-				{label}
-			</Typography>
-			{children}
-		</View>
-	);
-}
-
-export function CategoryPicker({
+/** The categories as photos to swipe through; the chosen one has a dark ring. */
+export function CategoryStrip({
 	value,
 	onChange,
 }: {
@@ -124,157 +143,236 @@ export function CategoryPicker({
 	const colors = useColors();
 	return (
 		<Labelled label={t('expenses-form.fields.category')}>
-			<View
+			<ScrollView
+				horizontal
+				showsHorizontalScrollIndicator={false}
+				keyboardShouldPersistTaps="handled"
 				accessibilityRole="radiogroup"
 				accessibilityLabel={t('expenses-form.fields.category')}
-				style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
+				style={{ marginHorizontal: -GUTTER, flexGrow: 0 }}
+				contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 4 }}
 			>
 				{EXPENSE_CATEGORIES.map((category) => {
 					const selected = category === value;
-					const color = selected ? 'background' : 'foreground';
 					return (
 						<Tappable
 							key={category}
 							accessibilityRole="radio"
 							accessibilityState={{ checked: selected }}
+							accessibilityLabel={t(`expenses.categories.${category}`)}
 							onPress={() => {
 								tapFeedback();
 								onChange(category);
 							}}
-							style={[
-								styles.category,
-								{ backgroundColor: selected ? colors.foreground : colors.card },
-							]}
+							style={{ width: 88, alignItems: 'center', gap: 6 }}
 						>
-							<Glyph name={categoryGlyph(category)} size={18} color={colors[color]} />
-							<Typography variant="meta" color={color} style={{ fontFamily: FONT.semibold }}>
+							<View
+								style={[
+									styles.categoryPhoto,
+									{
+										backgroundColor: colors.secondary,
+										borderColor: selected ? colors.foreground : 'transparent',
+									},
+								]}
+							>
+								<Thing thing={CATEGORY_THINGS[category]} box={50} />
+							</View>
+							<Typography
+								variant="meta"
+								style={{ textAlign: 'center', fontFamily: selected ? FONT.semibold : FONT.regular }}
+							>
 								{t(`expenses.categories.${category}`)}
 							</Typography>
 						</Tappable>
 					);
 				})}
-			</View>
+			</ScrollView>
 		</Labelled>
 	);
 }
 
+/** One person as a face of 56 with the name below and, once in, what they pay. */
+function FaceTile({
+	person,
+	name,
+	caption,
+	dimmed = false,
+	selected = false,
+	badge = false,
+	role,
+	label,
+	onPress,
+}: {
+	person: Person;
+	name: string;
+	caption?: string | null;
+	dimmed?: boolean;
+	selected?: boolean;
+	badge?: boolean;
+	role: 'radio' | 'checkbox';
+	label: string;
+	onPress: () => void;
+}) {
+	const colors = useColors();
+	const width = useFaceTile();
+	return (
+		<Tappable
+			accessibilityRole={role}
+			accessibilityState={{ checked: selected || badge }}
+			accessibilityLabel={label}
+			onPress={() => {
+				tapFeedback();
+				onPress();
+			}}
+			style={[styles.tile, width ? { width } : null]}
+		>
+			<View
+				style={[
+					styles.ring,
+					{ borderColor: selected ? colors.foreground : 'transparent' },
+					dimmed && { opacity: 0.45, transform: [{ scale: 0.85 }] },
+				]}
+			>
+				<MemberAvatar name={person.name} size={FACE.strip} />
+				{badge ? (
+					<View
+						style={[
+							styles.badge,
+							{ backgroundColor: colors.brand, boxShadow: `0 0 0 2px ${colors.background}` },
+						]}
+					>
+						<Glyph name="check" size={10} color={colors.onBrand} strokeWidth={4} />
+					</View>
+				) : null}
+			</View>
+			<Typography
+				variant="meta"
+				numberOfLines={2}
+				style={{
+					fontFamily: selected ? FONT.semibold : FONT.regular,
+					maxWidth: '100%',
+					textAlign: 'center',
+				}}
+			>
+				{name}
+			</Typography>
+			{caption ? (
+				<Typography
+					variant="meta"
+					numberOfLines={1}
+					adjustsFontSizeToFit
+					minimumFontScale={0.7}
+					style={{ fontFamily: FONT.semibold, width: '100%', textAlign: 'center' }}
+				>
+					{caption}
+				</Typography>
+			) : null}
+		</Tappable>
+	);
+}
+
+/** Who pays: one face, with a ring. */
 export function PayerPicker({
 	people,
+	meId,
 	value,
 	onChange,
 }: {
 	people: Person[];
+	meId: string;
 	value: string;
 	onChange: (id: string) => void;
 }) {
 	const t = useT();
-	const colors = useColors();
 	return (
-		<View
+		<FaceGrid
+			count={people.length}
 			accessibilityRole="radiogroup"
 			accessibilityLabel={t('expenses-form.fields.paidBy')}
-			style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginLeft: -8 }}
 		>
-			{people.map((person) => {
-				const selected = person.id === value;
-				return (
-					<Tappable
-						key={person.id}
-						accessibilityRole="radio"
-						accessibilityState={{ checked: selected }}
-						accessibilityLabel={person.name}
-						onPress={() => {
-							tapFeedback();
-							onChange(person.id);
-						}}
-						style={styles.payer}
-					>
-						<View
-							style={[
-								styles.payerRing,
-								{ borderColor: selected ? colors.foreground : 'transparent' },
-							]}
-						>
-							<Avatar name={person.name} color={person.color} size={48} />
-						</View>
-						<Typography
-							variant="meta"
-							numberOfLines={1}
-							color={selected ? 'foreground' : 'mutedForeground'}
-							style={{ fontFamily: selected ? FONT.bold : FONT.regular }}
-						>
-							{person.name}
-						</Typography>
-					</Tappable>
-				);
-			})}
-		</View>
+			{people.map((person) => (
+				<FaceTile
+					key={person.id}
+					person={person}
+					name={person.id === meId ? t('expenses-form.fields.you') : person.name}
+					label={person.name}
+					role="radio"
+					selected={person.id === value}
+					onPress={() => onChange(person.id)}
+				/>
+			))}
+		</FaceGrid>
 	);
 }
 
-export function ParticipantRow({
-	person,
-	first,
+/** Who shares the expense: a tap takes a face out or back in, and each shows its part. */
+export function SplitFaces({
+	people,
+	meId,
 	included,
 	cents,
 	onToggle,
 }: {
-	person: Person;
-	first: boolean;
-	included: boolean;
-	cents: number;
-	onToggle: () => void;
+	people: Person[];
+	meId: string;
+	included: (id: string) => boolean;
+	cents: (id: string) => number;
+	onToggle: (id: string) => void;
 }) {
-	const share = included && cents > 0 ? formatEuroCents(cents, 'EUR', { locale }) : null;
+	const t = useT();
 	return (
-		<RowPressable
-			accessibilityRole="checkbox"
-			accessibilityState={{ checked: included }}
-			accessibilityLabel={share ? `${person.name}, ${share}` : person.name}
-			onPress={() => {
-				tapFeedback();
-				onToggle();
-			}}
+		<FaceGrid
+			count={people.length}
+			accessibilityRole="list"
+			accessibilityLabel={t('expenses-form.split.participantsAria')}
 		>
-			<Row first={first} inset={DISC_INSET} style={{ minHeight: 60 }}>
-				<Avatar name={person.name} color={person.color} size={DISC} />
-				<Typography
-					variant="strong"
-					color={included ? 'foreground' : 'mutedForeground'}
-					numberOfLines={1}
-					style={{ flex: 1 }}
-				>
-					{person.name}
-				</Typography>
-				{share ? <Typography variant="amount">{share}</Typography> : null}
-				<CheckCircle checked={included} color={person.color} />
-			</Row>
-		</RowPressable>
+			{people.map((person) => {
+				const taking = included(person.id);
+				const name = person.id === meId ? t('expenses-form.fields.you') : person.name;
+				const share =
+					taking && cents(person.id) > 0
+						? formatEuroCents(cents(person.id), 'EUR', { locale })
+						: null;
+				return (
+					<FaceTile
+						key={person.id}
+						person={person}
+						name={name}
+						caption={share}
+						label={share ? `${name}, ${share}` : name}
+						role="checkbox"
+						badge={taking}
+						dimmed={!taking}
+						onPress={() => onToggle(person.id)}
+					/>
+				);
+			})}
+		</FaceGrid>
 	);
 }
 
 const styles = StyleSheet.create({
-	amountLine: {
-		flexDirection: 'row',
-		justifyContent: 'center',
-		alignItems: 'baseline',
-		gap: 4,
-		paddingTop: 12,
-	},
-	amount: {
-		fontFamily: FONT.heavy,
-		letterSpacing: -2,
-		fontVariant: ['tabular-nums'],
-	},
-	amountField: { padding: 0, paddingHorizontal: 4, textAlign: 'center' },
-	category: {
-		flexDirection: 'row',
+	amountLine: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+	amount: { fontFamily: FONT.semibold },
+	amountField: { padding: 0, paddingHorizontal: 4 },
+	categoryPhoto: {
+		width: 68,
+		height: 68,
+		borderRadius: 34,
+		borderWidth: 2.5,
 		alignItems: 'center',
-		gap: 8,
-		minHeight: TOUCH,
-		paddingHorizontal: 16,
-		borderRadius: TOUCH / 2,
+		justifyContent: 'center',
 	},
-	payer: { width: 72, alignItems: 'center', gap: 6 },
-	payerRing: { padding: 3, borderWidth: 2.5, borderRadius: 32 },
+	tile: { width: 72, alignItems: 'center', gap: 2 },
+	ring: { padding: 3, borderWidth: 2.5, borderRadius: 34, marginBottom: 4 },
+	badge: {
+		position: 'absolute',
+		right: -2,
+		bottom: -2,
+		width: FACE.picture,
+		height: FACE.picture,
+		borderRadius: FACE.picture / 2,
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
 });

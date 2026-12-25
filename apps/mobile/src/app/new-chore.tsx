@@ -1,29 +1,25 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet, type TextInputInstance, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, type TextInputInstance, View } from 'react-native';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { dueAtForDay } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
-import { CadencePicker, ChoreSuggestions, StarterPicker } from '~/components/chore-form';
-import { Labelled } from '~/components/expense-form';
-import { Sheet } from '~/components/sheet';
+import { CadencePicker, ChoreTitle, isPreset, StarterPicker } from '~/components/chore-form';
+import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
-import { Button, Disc, ErrorText, Field, Typography } from '~/components/ui';
+import { Button, ErrorText, Labelled, Typography } from '~/components/ui';
 import { WeekStrip } from '~/components/week-strip';
 import { api, errorCode } from '~/lib/api';
-import { type Cadence, cadenceFields, everyText } from '~/lib/chore-text';
+import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf, everyText } from '~/lib/chore-text';
 import { errorFeedback, successFeedback, tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
-import { choreGlyph } from '~/lib/item-glyph';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { useColors } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
 
 type Part = 'title' | 'starter' | 'cadence' | 'day' | 'form';
@@ -48,6 +44,15 @@ function dayKeyAt(offset: number): string {
 	return new Date(today + offset * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
+/** The rhythm a suggestion of the empty plan brings along, if it is one the form can set. */
+function suggestedCadence(intervalDays?: string, recurrenceType?: string): Cadence | null {
+	const days = Number(intervalDays);
+	if (!Number.isInteger(days) || days < 1) return null;
+	if (recurrenceType !== 'days' && recurrenceType !== 'months') return null;
+	const cadence = cadenceOf({ intervalDays: days, recurrenceType });
+	return cadence.count <= CADENCE_MAX[cadence.unit] ? cadence : null;
+}
+
 export default function NewChore() {
 	const t = useT();
 	const flat = useFlat();
@@ -55,15 +60,19 @@ export default function NewChore() {
 	const client = useQueryClient();
 	const show = useSnackbar();
 	const idempotent = useIdempotent();
-	const colors = useColors();
-	const { people, find, colorOf } = usePeople();
-	const params = useLocalSearchParams<{ title?: string }>();
+	const { people, find } = usePeople();
+	const params = useLocalSearchParams<{
+		title?: string;
+		intervalDays?: string;
+		recurrenceType?: string;
+	}>();
 	const prefilled = typeof params.title === 'string' ? params.title.slice(0, CHORE_TITLE_MAX) : '';
+	const suggested = suggestedCadence(params.intervalDays, params.recurrenceType);
 
 	const [title, setTitle] = useState(prefilled);
 	const [starterId, setStarterId] = useState<string | null>(flat.memberId);
-	const [cadence, setCadence] = useState<Cadence>({ count: 1, unit: 'weeks' });
-	const [custom, setCustom] = useState(false);
+	const [cadence, setCadence] = useState<Cadence>(suggested ?? { count: 1, unit: 'weeks' });
+	const [custom, setCustom] = useState(suggested ? !isPreset(suggested) : false);
 	const [day, setDay] = useState(0);
 	const [error, setError] = useState<{ part: Part; text: string } | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -137,36 +146,42 @@ export default function NewChore() {
 	].join('\n');
 
 	return (
-		<Sheet title={t('native.newChore')} close={t('native.cancel')}>
+		<Sheet
+			title={t('chores.form.title')}
+			close={t('native.cancel')}
+			footer={
+				<View style={{ gap: 12 }}>
+					<ErrorText>{errorOf('form')}</ErrorText>
+					<Button
+						size="large"
+						label={t('chores.form.saveAria')}
+						busy={busy}
+						onPress={() => void save()}
+					/>
+				</View>
+			}
+		>
 			<ScrollView
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode="on-drag"
-				contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 24 }}
+				contentContainerStyle={SHEET_BODY}
 			>
-				<View style={{ gap: 12 }}>
-					<Field
+				<View style={{ gap: 8 }}>
+					<ChoreTitle
 						ref={titleField}
+						value={title}
+						onChange={changeTitle}
+						name={find(starterId)?.name ?? null}
 						label={t('chores.form.task')}
 						placeholder={t('chores.form.taskPlaceholder')}
-						value={title}
-						onChangeText={changeTitle}
-						error={errorOf('title')}
-						maxLength={CHORE_TITLE_MAX}
 						autoFocus={!prefilled}
-						returnKeyType="done"
-						style={{ backgroundColor: colors.card }}
 					/>
-					<ChoreSuggestions
-						value={title}
-						onPick={(picked) => {
-							changeTitle(picked);
-							Keyboard.dismiss();
-						}}
-					/>
+					<ErrorText>{errorOf('title')}</ErrorText>
 				</View>
-				<Labelled label={t('native.choreWho')}>
+				<Labelled label={t('chores.form.assigned')}>
 					<StarterPicker
 						people={people.filter((person) => person.active)}
+						you={flat.memberId}
 						value={starterId}
 						onChange={(id) => {
 							setStarterId(id);
@@ -175,7 +190,7 @@ export default function NewChore() {
 					/>
 					<ErrorText>{errorOf('starter')}</ErrorText>
 				</Labelled>
-				<Labelled label={t('native.choreHowOften')}>
+				<Labelled label={t('chores.form.rhythm')}>
 					<CadencePicker
 						value={cadence}
 						custom={custom}
@@ -187,9 +202,10 @@ export default function NewChore() {
 					/>
 					<ErrorText>{errorOf('cadence')}</ErrorText>
 				</Labelled>
-				<Labelled label={t('native.choreFirstTime')}>
+				<Labelled label={t('chores.form.firstDue')}>
 					<WeekStrip
 						chores={[]}
+						counts={false}
 						selected={day}
 						onSelect={(offset) => {
 							tapFeedback();
@@ -199,27 +215,10 @@ export default function NewChore() {
 					/>
 					<ErrorText>{errorOf('day')}</ErrorText>
 				</Labelled>
+				<Typography variant="meta" color="mutedForeground">
+					{summary}
+				</Typography>
 			</ScrollView>
-			<SafeAreaView
-				edges={['bottom']}
-				style={{
-					paddingHorizontal: 16,
-					paddingTop: 12,
-					paddingBottom: 12,
-					gap: 12,
-					borderTopWidth: StyleSheet.hairlineWidth,
-					borderTopColor: colors.border,
-				}}
-			>
-				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-					<Disc glyph={choreGlyph(title)} color={colorOf(starterId)} />
-					<Typography variant="meta" style={{ flex: 1 }}>
-						{summary}
-					</Typography>
-				</View>
-				<ErrorText>{errorOf('form')}</ErrorText>
-				<Button label={t('native.save')} busy={busy} onPress={() => void save()} />
-			</SafeAreaView>
 		</Sheet>
 	);
 }

@@ -4,11 +4,12 @@
 name: Mobile
 
 on:
-  # The app shares logic and texts with the web app, so changes there can break it too.
+  # The app shares logic, texts and photos with the web app, so changes there can break it too.
   pull_request:
     paths:
       - apps/mobile/**
       - apps/web/src/**
+      - apps/web/public/things/**
       - .github/actions/setup/**
       - .github/workflows/mobile.yml
   push:
@@ -16,6 +17,7 @@ on:
     paths:
       - apps/mobile/**
       - apps/web/src/**
+      - apps/web/public/things/**
       - .github/actions/setup/**
       - .github/workflows/mobile.yml
 

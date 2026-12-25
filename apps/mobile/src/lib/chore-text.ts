@@ -1,20 +1,30 @@
 import { CHORE_INTERVAL_MAX_DAYS, CHORE_INTERVAL_MAX_MONTHS } from '@/features/chores/chore-limits';
-import { calendarDayDistance } from '@/features/chores/chore-status';
+import { calendarDayDistance, getChoreStatus } from '@/features/chores/chore-status';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { shortDay } from '~/lib/day-label';
-import type { useT } from '~/lib/i18n';
+import { locale, type useT } from '~/lib/i18n';
 
 type Translate = ReturnType<typeof useT>;
 
-/** Up to a week ahead people count days, after that they look for the date. */
-export function choreDueText(nextDueAt: string, t: Translate): string {
-	const days = calendarDayDistance(nextDueAt, Date.now());
-	if (days === null) return t('home.due.checkDate');
-	if (days < 0) return t('home.due.overdue', { count: -days });
-	if (days === 0) return t('home.due.today');
-	if (days === 1) return t('chores.status.tomorrow');
-	return days > 7 ? shortDay(nextDueAt) : t('home.due.inDays', { count: days });
+const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' });
+
+/** The weekday where it is clear which one, else the date. */
+export function rowDay(iso: string): string {
+	const days = calendarDayDistance(iso, Date.now()) ?? 0;
+	const date = new Date(iso);
+	return Math.abs(days) < 7 && !Number.isNaN(date.getTime()) ? weekday.format(date) : shortDay(iso);
+}
+
+/**
+ * The second half of a row's detail line: since when a late chore waits, else its rhythm where
+ * the day already stands beside it (`dated`) or it is due today, else the day.
+ */
+export function choreWhen(chore: Chore, dated: boolean, t: Translate): string {
+	const { state, label } = getChoreStatus(chore.nextDueAt);
+	if (state === 'overdue') return t('chores.row.since', { day: rowDay(chore.nextDueAt) });
+	if (state === 'due' || dated) return cadenceText(chore, t);
+	return label.key === 'chores.status.inDays' ? rowDay(chore.nextDueAt) : t(label);
 }
 
 type Unit = 'days' | 'weeks' | 'months';
@@ -51,26 +61,16 @@ export function cadenceText(
 	const known = formatChoreCadence(intervalDays, recurrenceType);
 	// The catalog abbreviates its counted rhythms; a phone row has room for the whole word.
 	if (!known.values) return t(known);
-	if (recurrenceType === 'months') return everyText({ count: intervalDays, unit: 'months' }, t);
-	return intervalDays % 7 === 0
-		? everyText({ count: intervalDays / 7, unit: 'weeks' }, t)
-		: everyText({ count: intervalDays, unit: 'days' }, t);
+	return everyText(cadenceOf({ intervalDays, recurrenceType }), t);
 }
 
-/** What is due now, within a week and later. Own chores stand out by their ring, not by a group. */
-export function groupChores(chores: Chore[]) {
-	const sorted = [...chores].sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt));
-	const within = (from: number, to: number) =>
-		sorted.filter((chore) => {
-			const days = calendarDayDistance(chore.nextDueAt, Date.now()) ?? 0;
-			return days >= from && days <= to;
-		});
-	return [
-		{ key: 'native.dueNow', chores: within(Number.NEGATIVE_INFINITY, 0) },
-		{ key: 'native.choresThisWeek', chores: within(1, 7) },
-		{ key: 'native.choresLater', chores: within(8, Number.POSITIVE_INFINITY) },
-	].filter((group) => group.chores.length > 0) as {
-		key: 'native.dueNow' | 'native.choresThisWeek' | 'native.choresLater';
-		chores: Chore[];
-	}[];
+/** The rhythm of a chore as the form offers it: whole weeks count as weeks. */
+export function cadenceOf({
+	intervalDays,
+	recurrenceType,
+}: Pick<Chore, 'intervalDays' | 'recurrenceType'>): Cadence {
+	if (recurrenceType === 'months') return { count: intervalDays, unit: 'months' };
+	return intervalDays % 7 === 0
+		? { count: intervalDays / 7, unit: 'weeks' }
+		: { count: intervalDays, unit: 'days' };
 }

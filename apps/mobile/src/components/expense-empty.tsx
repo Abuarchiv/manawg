@@ -1,56 +1,46 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { Glyph } from '~/components/glyph';
-import { EmptyState } from '~/components/screen';
-import { Button, Tappable, Typography } from '~/components/ui';
+import { View } from 'react-native';
+import { CATEGORY_THINGS } from '@/features/expenses/components/ledger/expense-picture';
+import { EXPENSE_CATEGORIES } from '@/features/expenses/expense-categories';
+import { QuietCard } from '~/components/lead';
+import { SectionHead } from '~/components/section-head';
+import { Thing } from '~/components/thing';
+import { Tappable, Typography } from '~/components/ui';
 import { useT } from '~/lib/i18n';
-import { expenseGlyph, guessCategory } from '~/lib/item-glyph';
-import { TOUCH, useColors } from '~/lib/theme';
+import { FONT } from '~/lib/theme';
 
-/** The first expense: start from a common one or from an empty form. */
+/** The first expense: pick what it was for, and the form opens with that category. */
 export function NoExpenses() {
 	const t = useT();
-	const colors = useColors();
 	const router = useRouter();
 	return (
-		<EmptyState title={t('expenses.history.emptyTitle')} hint={t('native.expenseEmptyHint')}>
-			<View style={{ gap: 24 }}>
-				<View style={styles.chips}>
-					{t('native.expenseSuggestions')
-						.split(', ')
-						.map((name) => (
-							<Tappable
-								key={name}
-								accessibilityRole="button"
-								accessibilityLabel={`${t('expenses.page.add')}: ${name}`}
-								onPress={() =>
-									router.push({ pathname: '/new-expense', params: { description: name } })
-								}
-								style={[styles.chip, { backgroundColor: colors.card }]}
-							>
-								<Glyph
-									name={expenseGlyph(name, guessCategory(name))}
-									size={18}
-									color={colors.foreground}
-								/>
-								<Typography variant="strong">{name}</Typography>
-							</Tappable>
-						))}
+		<View style={{ gap: 24 }}>
+			<QuietCard
+				thing="tote"
+				title={t('expenses.history.emptyTitle')}
+				detail={t('expenses.history.emptyBody')}
+			/>
+			<View style={{ gap: 12 }}>
+				<SectionHead>{t('expenses.history.emptyPick')}</SectionHead>
+				<View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, rowGap: 12 }}>
+					{EXPENSE_CATEGORIES.map((category) => (
+						<Tappable
+							key={category}
+							accessibilityRole="button"
+							accessibilityLabel={`${t('expenses.page.add')}: ${t(`expenses.categories.${category}`)}`}
+							onPress={() => router.push({ pathname: '/new-expense', params: { category } })}
+							style={{ width: '33.333%', paddingHorizontal: 4, alignItems: 'center', gap: 6 }}
+						>
+							<View style={{ height: 96, justifyContent: 'center' }}>
+								<Thing thing={CATEGORY_THINGS[category]} box={96} />
+							</View>
+							<Typography variant="meta" style={{ fontFamily: FONT.semibold, textAlign: 'center' }}>
+								{t(`expenses.categories.${category}`)}
+							</Typography>
+						</Tappable>
+					))}
 				</View>
-				<Button label={t('expenses.page.add')} onPress={() => router.push('/new-expense')} />
 			</View>
-		</EmptyState>
+		</View>
 	);
 }
-
-const styles = StyleSheet.create({
-	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-	chip: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 8,
-		minHeight: TOUCH,
-		paddingHorizontal: 16,
-		borderRadius: TOUCH / 2,
-	},
-});

@@ -1,136 +1,183 @@
-import { type ReactNode, useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
+import { choreThing } from '@/shared/things';
+import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph, type GlyphName } from '~/components/glyph';
-import { Avatar, Card, Tappable, Typography } from '~/components/ui';
+import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
+import { MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { CADENCE_MAX, type Cadence, everyText } from '~/lib/chore-text';
 import { tapFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
-import { choreGlyph } from '~/lib/item-glyph';
 import type { Person } from '~/lib/people';
-import { FONT, TOUCH, useColors } from '~/lib/theme';
-
-/** The usual chores of a flat: a short name for the chip and the title it stands for. */
-const SUGGESTIONS = [
-	{ label: 'native.choreBathroom', title: 'chores.templates.bathroom' },
-	{ label: 'native.choreKitchen', title: 'chores.templates.kitchen' },
-	{ label: 'native.choreRubbish', title: 'chores.templates.rubbish' },
-	{ label: 'native.choreHallway', title: 'chores.templates.stairwell' },
-] as const;
+import { BUTTON, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
 
 function Chip({
 	label,
-	accessibilityLabel,
-	glyph,
 	selected,
-	role,
 	onPress,
 }: {
 	label: string;
-	accessibilityLabel?: string;
-	glyph?: GlyphName;
 	selected: boolean;
-	role: 'radio' | 'button';
 	onPress: () => void;
 }) {
 	const colors = useColors();
-	const color = selected ? 'background' : 'foreground';
 	return (
 		<Tappable
-			accessibilityRole={role}
-			accessibilityLabel={accessibilityLabel ?? label}
-			accessibilityState={role === 'radio' ? { checked: selected } : { selected }}
+			accessibilityRole="radio"
+			accessibilityLabel={label}
+			accessibilityState={{ checked: selected }}
+			hitSlop={{ top: 2, bottom: 2 }}
 			onPress={() => {
 				tapFeedback();
 				onPress();
 			}}
-			style={[styles.chip, { backgroundColor: selected ? colors.foreground : colors.card }]}
+			style={[styles.chip, { backgroundColor: selected ? colors.brand : colors.secondary }]}
 		>
-			{glyph ? <Glyph name={glyph} size={18} color={colors[color]} /> : null}
-			<Typography variant="meta" color={color} style={{ fontFamily: FONT.semibold }}>
+			<Typography
+				variant="meta"
+				color={selected ? 'onBrand' : 'foreground'}
+				style={{ fontFamily: FONT.semibold }}
+			>
 				{label}
 			</Typography>
 		</Tappable>
 	);
 }
 
-/** Tapping one hands over the full title; the icon follows from the title everywhere. */
-export function ChoreSuggestions({
+/** The title of the chore typed on the colour of whoever has the first turn; the photo follows the words. */
+export function ChoreTitle({
+	name,
 	value,
-	onPick,
+	...field
 }: {
-	value?: string;
-	onPick: (title: string) => void;
+	ref?: Ref<TextInputInstance>;
+	value: string;
+	onChange: (title: string) => void;
+	/** Whose turn it is first; without one the panel is grey. */
+	name: string | null;
+	placeholder: string;
+	label: string;
+	autoFocus: boolean;
 }) {
-	const t = useT();
 	return (
-		<View style={styles.chips}>
-			{SUGGESTIONS.map((suggestion) => {
-				const title = t(suggestion.title);
-				return (
-					<Chip
-						key={suggestion.title}
-						role="button"
-						label={t(suggestion.label)}
-						accessibilityLabel={title}
-						glyph={choreGlyph(title)}
-						selected={value === title}
-						onPress={() => onPick(title)}
-					/>
-				);
-			})}
-		</View>
+		<PersonPanel name={name}>
+			<LeadCard center>
+				<LeadPhoto thing={choreThing(value)} />
+				<LeadWords>
+					<TitleField value={value} {...field} />
+				</LeadWords>
+			</LeadCard>
+		</PersonPanel>
+	);
+}
+
+/** Inside the panel, so the words and the cursor have the colours of the panel. */
+function TitleField({
+	ref,
+	value,
+	onChange,
+	placeholder,
+	label,
+	autoFocus,
+}: {
+	ref?: Ref<TextInputInstance> | undefined;
+	value: string;
+	onChange: (title: string) => void;
+	placeholder: string;
+	label: string;
+	autoFocus: boolean;
+}) {
+	const colors = useColors();
+	const [width, setWidth] = useState(0);
+	const text = value || placeholder;
+	// A title starts loud and steps down as it gets longer, and until its longest word fits the line.
+	const loud = text.length <= 18 ? 28 : text.length <= 40 ? 24 : 20;
+	const longest = Math.max(...text.split(' ').map((word) => word.length));
+	const size = width ? Math.min(loud, Math.max(16, Math.floor(width / (longest * 0.56)))) : loud;
+	return (
+		<TextInput
+			ref={ref}
+			accessibilityLabel={label}
+			value={value}
+			onChangeText={(text) => onChange(text.replace(/\s*\n\s*/g, ' ').trimStart())}
+			placeholder={placeholder}
+			placeholderTextColor={colors.mutedForeground}
+			selectionColor={colors.foreground}
+			maxLength={CHORE_TITLE_MAX}
+			autoFocus={autoFocus}
+			onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+			multiline
+			submitBehavior="blurAndSubmit"
+			returnKeyType="done"
+			style={{
+				minHeight: TOUCH,
+				padding: 0,
+				color: colors.foreground,
+				fontFamily: FONT.semibold,
+				fontSize: size,
+				lineHeight: Math.round(size * 1.14),
+				letterSpacing: -size * 0.035,
+			}}
+		/>
 	);
 }
 
 /** Who has the first turn; null leaves it open. */
 export function StarterPicker({
 	people,
+	you,
 	value,
 	onChange,
 }: {
 	people: Person[];
+	/** The member who is looking; shown as "you". */
+	you: string;
 	value: string | null;
 	onChange: (id: string | null) => void;
 }) {
 	const t = useT();
 	const colors = useColors();
 	return (
-		<View accessibilityRole="radiogroup" style={styles.starters}>
+		<FaceGrid count={people.length + 1} accessibilityRole="radiogroup">
 			{people.map((person) => (
 				<Starter
 					key={person.id}
 					name={person.name}
+					label={person.id === you ? t('native.you') : person.name}
 					selected={person.id === value}
 					onPress={() => onChange(person.id)}
 				>
-					<Avatar name={person.name} color={person.color} size={48} />
+					<MemberAvatar name={person.name} size={FACE.strip} />
 				</Starter>
 			))}
 			<Starter
 				name={t('chores.form.nobody')}
+				label={t('chores.form.nobody')}
 				selected={value === null}
 				onPress={() => onChange(null)}
 			>
-				<View style={[styles.nobody, { borderColor: colors.ring }]}>
-					<Glyph name="minus" size={20} color={colors.mutedForeground} />
-				</View>
+				<View style={[styles.nobody, { borderColor: colors.input }]} />
 			</Starter>
-		</View>
+		</FaceGrid>
 	);
 }
 
 function Starter({
 	name,
+	label,
 	selected,
 	onPress,
 	children,
 }: {
 	name: string;
+	label: string;
 	selected: boolean;
 	onPress: () => void;
 	children: ReactNode;
 }) {
 	const colors = useColors();
+	const width = useFaceTile();
 	return (
 		<Tappable
 			accessibilityRole="radio"
@@ -140,20 +187,30 @@ function Starter({
 				tapFeedback();
 				onPress();
 			}}
-			style={styles.starter}
+			style={[styles.starter, width ? { width } : null]}
 		>
 			<View
 				style={[styles.starterRing, { borderColor: selected ? colors.foreground : 'transparent' }]}
 			>
 				{children}
+				{selected ? (
+					<View
+						style={[
+							styles.picked,
+							{ backgroundColor: colors.brand, boxShadow: `0 0 0 2px ${colors.background}` },
+						]}
+					>
+						<Glyph name="check" size={12} color={colors.onBrand} strokeWidth={4} />
+					</View>
+				) : null}
 			</View>
 			<Typography
 				variant="meta"
-				numberOfLines={1}
+				numberOfLines={2}
 				color={selected ? 'foreground' : 'mutedForeground'}
-				style={{ fontFamily: selected ? FONT.bold : FONT.regular }}
+				style={{ fontFamily: selected ? FONT.semibold : FONT.regular, textAlign: 'center' }}
 			>
-				{name}
+				{label}
 			</Typography>
 		</Tappable>
 	);
@@ -173,6 +230,10 @@ const UNITS = [
 /** The stepper starts past the presets, so it opens on something they do not offer. */
 const CUSTOM_START = 3;
 const CUSTOM_MIN = 2;
+
+/** The rhythms the chips offer; any other one is set with the stepper. */
+export const isPreset = (value: Cadence) =>
+	PRESETS.some(({ count, unit }) => count === value.count && unit === value.unit);
 
 /** `custom` shows the stepper for every rhythm the presets leave out. */
 export function CadencePicker({
@@ -196,14 +257,12 @@ export function CadencePicker({
 				{PRESETS.map((preset) => (
 					<Chip
 						key={`${preset.count}${preset.unit}`}
-						role="radio"
 						label={preset.count === 1 ? named[preset.unit] : everyText(preset, t)}
 						selected={!custom && preset.count === value.count && preset.unit === value.unit}
 						onPress={() => onChange(preset, false)}
 					/>
 				))}
 				<Chip
-					role="radio"
 					label={t('native.choreOtherRhythm')}
 					selected={custom}
 					onPress={() => {
@@ -233,7 +292,7 @@ function CadenceStepper({
 		onChange({ ...value, count });
 	};
 	return (
-		<Card style={{ padding: 8, gap: 8 }}>
+		<View style={{ gap: 12 }}>
 			<View style={styles.stepper}>
 				<StepButton
 					glyph="minus"
@@ -244,7 +303,7 @@ function CadenceStepper({
 				<Typography
 					variant="strong"
 					accessibilityLiveRegion="polite"
-					style={{ flex: 1, textAlign: 'center', fontVariant: ['tabular-nums'] }}
+					style={{ flex: 1, textAlign: 'center' }}
 				>
 					{everyText(value, t)}
 				</Typography>
@@ -257,7 +316,7 @@ function CadenceStepper({
 			</View>
 			<View
 				accessibilityRole="radiogroup"
-				style={[styles.units, { backgroundColor: colors.background }]}
+				style={[styles.units, { backgroundColor: colors.secondary }]}
 			>
 				{UNITS.map(({ unit, label }) => {
 					const selected = unit === value.unit;
@@ -270,11 +329,11 @@ function CadenceStepper({
 								tapFeedback();
 								onChange({ unit, count: Math.min(value.count, CADENCE_MAX[unit]) });
 							}}
-							style={[styles.unit, selected && { backgroundColor: colors.foreground }]}
+							style={[styles.unit, selected && { backgroundColor: colors.brand }]}
 						>
 							<Typography
 								variant="meta"
-								color={selected ? 'background' : 'foreground'}
+								color={selected ? 'onBrand' : 'foreground'}
 								style={{ fontFamily: FONT.semibold }}
 							>
 								{t(label)}
@@ -283,7 +342,7 @@ function CadenceStepper({
 					);
 				})}
 			</View>
-		</Card>
+		</View>
 	);
 }
 
@@ -321,7 +380,7 @@ function StepButton({
 				timer.current = setInterval(() => latest.current(), REPEAT_MS);
 			}}
 			onPressOut={stop}
-			style={[styles.step, { backgroundColor: colors.muted, opacity: disabled ? 0.45 : 1 }]}
+			style={[styles.step, { backgroundColor: colors.secondary, opacity: disabled ? 0.45 : 1 }]}
 		>
 			<Glyph name={glyph} size={20} color={colors.foreground} />
 		</Tappable>
@@ -331,24 +390,29 @@ function StepButton({
 const styles = StyleSheet.create({
 	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 	chip: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 8,
-		minHeight: TOUCH,
-		paddingHorizontal: 12,
-		borderRadius: TOUCH / 2,
+		justifyContent: 'center',
+		minHeight: BUTTON,
+		paddingHorizontal: 16,
+		borderRadius: BUTTON / 2,
 	},
-	starters: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginLeft: -5 },
-	starter: { width: 68, alignItems: 'center', gap: 4 },
-	starterRing: { padding: 3, borderWidth: 2.5, borderRadius: 32 },
-	nobody: {
-		width: 48,
-		height: 48,
-		borderRadius: 24,
-		borderWidth: 1.5,
-		borderStyle: 'dashed',
+	starter: { width: 68, alignItems: 'center', gap: 4, paddingVertical: 4 },
+	starterRing: { padding: 3, borderWidth: 2, borderColor: 'transparent', borderRadius: 40 },
+	picked: {
+		position: 'absolute',
+		top: -2,
+		right: -4,
+		width: 22,
+		height: 22,
+		borderRadius: 11,
 		alignItems: 'center',
 		justifyContent: 'center',
+	},
+	nobody: {
+		width: FACE.strip,
+		height: FACE.strip,
+		borderRadius: FACE.strip / 2,
+		borderWidth: 2,
+		borderStyle: 'dashed',
 	},
 	stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 	step: {

@@ -8,26 +8,13 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { Glyph } from '~/components/glyph';
-import { strokeColor } from '~/lib/people';
-import { useColors, useScheme } from '~/lib/theme';
+import { useColors } from '~/lib/theme';
 
-export const CHECK_SIZE = 28;
+const CHECK_SIZE = 28;
 
-/**
- * The ring that fills in the colour of whoever ticks it; the tick lands with a small overshoot.
- * `strong` marks the rings the signed-in person is meant to tick.
- */
-export function CheckCircle({
-	checked,
-	color,
-	strong = false,
-}: {
-	checked: boolean;
-	color: string;
-	strong?: boolean;
-}) {
+/** An empty ring that fills with the brand green when ticked; the tick lands with a small overshoot. */
+export function CheckCircle({ checked }: { checked: boolean }) {
 	const colors = useColors();
-	const scheme = useScheme();
 	const reducedMotion = useReducedMotion();
 	const progress = useSharedValue(checked ? 1 : 0);
 
@@ -48,14 +35,11 @@ export function CheckCircle({
 		<View
 			style={[
 				styles.ring,
-				{
-					borderWidth: strong ? 2.5 : 1.5,
-					borderColor: checked ? 'transparent' : strong ? strokeColor(color, scheme) : colors.ring,
-				},
+				{ borderColor: checked ? 'transparent' : colors.input, backgroundColor: colors.background },
 			]}
 		>
-			<Animated.View style={[styles.fill, { backgroundColor: color }, fill]}>
-				<Glyph name="check" size={17} color="#ffffff" />
+			<Animated.View style={[styles.fill, { backgroundColor: colors.brand }, fill]}>
+				<Glyph name="check" size={17} color={colors.onBrand} strokeWidth={3} />
 			</Animated.View>
 		</View>
 	);
@@ -66,6 +50,7 @@ const styles = StyleSheet.create({
 		width: CHECK_SIZE,
 		height: CHECK_SIZE,
 		borderRadius: CHECK_SIZE / 2,
+		borderWidth: 1.5,
 		flexShrink: 0,
 		alignItems: 'center',
 		justifyContent: 'center',

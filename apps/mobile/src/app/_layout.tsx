@@ -1,13 +1,9 @@
 import '~/lib/polyfills';
-import {
-	Figtree_400Regular,
-	Figtree_500Medium,
-	Figtree_600SemiBold,
-	Figtree_700Bold,
-	Figtree_800ExtraBold,
-	useFonts,
-} from '@expo-google-fonts/figtree';
+import { MonaSans_400Regular } from '@expo-google-fonts/mona-sans/400Regular';
+import { MonaSans_600SemiBold } from '@expo-google-fonts/mona-sans/600SemiBold';
+import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -25,11 +21,9 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
 	const [fontsLoaded, fontError] = useFonts({
-		Figtree_400Regular,
-		Figtree_500Medium,
-		Figtree_600SemiBold,
-		Figtree_700Bold,
-		Figtree_800ExtraBold,
+		MonaSans_400Regular,
+		MonaSans_600SemiBold,
+		Newsreader_400Regular,
 	});
 	const scheme = useScheme();
 	const colors = useColors();

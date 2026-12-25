@@ -1,17 +1,38 @@
 import { Alert, View } from 'react-native';
 import { formatEuroCents } from '@/core/utils/money';
+import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
-import { DISC_INSET, Disc, Row, RowPressable, Typography } from '~/components/ui';
+import { MemberAvatar, Row, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
+import { FACE, useColors } from '~/lib/theme';
 import { useUndoPayment } from '~/lib/use-undo-payment';
 
+/** In the place of a picture: the person who pays, with the one who gets it as a small face on the corner. */
+export function FacePair({ from, to }: { from: string; to?: string }) {
+	const colors = useColors();
+	return (
+		<View
+			accessibilityElementsHidden
+			importantForAccessibility="no-hide-descendants"
+			style={{ width: FACE.row, height: FACE.row, flexShrink: 0 }}
+		>
+			<MemberAvatar name={from} size={FACE.row} />
+			{to ? (
+				<View style={{ position: 'absolute', right: -4, bottom: -4 }}>
+					<MemberAvatar name={to} size={FACE.picture} ring={colors.background} />
+				</View>
+			) : null}
+		</View>
+	);
+}
+
 /** A recorded payment between two people; the two of them can take it back. */
-export function PaymentRow({ payment, first }: { payment: ExpensePaymentInput; first: boolean }) {
+export function PaymentRow({ payment }: { payment: ExpensePaymentInput }) {
 	const t = useT();
 	const flat = useFlat();
-	const { find, colorOf } = usePeople();
+	const { find } = usePeople();
 	const undo = useUndoPayment();
 	const { id, fromMemberId, toMemberId } = payment;
 	const from = find(fromMemberId)?.name ?? t('common.unknownPerson');
@@ -23,25 +44,36 @@ export function PaymentRow({ payment, first }: { payment: ExpensePaymentInput; f
 		toSelf: toMemberId === flat.memberId ? 'yes' : 'no',
 		to,
 	});
+	const paidAt = payment.completedAt ? new Date(payment.completedAt) : null;
+	const day =
+		paidAt && !Number.isNaN(paidAt.getTime()) ? t(dayLabel(paidAt, new Date(), locale)) : '';
 	const own = fromMemberId === flat.memberId || toMemberId === flat.memberId;
 
 	const content = (
-		<Row first={first} inset={DISC_INSET}>
-			<Disc glyph="wallet" color={colorOf(fromMemberId)} />
-			<View style={{ flex: 1 }}>
+		<>
+			<FacePair from={from} to={to} />
+			<View style={{ flex: 1, minWidth: 0 }}>
 				<Typography variant="strong">{line}</Typography>
-				<Typography variant="meta" color="mutedForeground">
-					{t('native.payment')}
-				</Typography>
+				{day ? (
+					<Typography variant="meta" color="mutedForeground">
+						{day}
+					</Typography>
+				) : null}
 			</View>
 			<Typography variant="amount">{amount}</Typography>
-		</Row>
+		</>
 	);
-	if (!own || !id) return <View accessible>{content}</View>;
+	if (!own || !id)
+		return (
+			<Row>
+				<View accessible style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+					{content}
+				</View>
+			</Row>
+		);
 	return (
-		<RowPressable
-			accessibilityRole="button"
-			accessibilityLabel={[t('native.payment'), line, amount].join(', ')}
+		<Row
+			label={[t('expenses-debts.cash.title'), line, amount].join(', ')}
 			onPress={() =>
 				Alert.alert(
 					t('expenses-debts.cash.voidTitle'),
@@ -58,6 +90,6 @@ export function PaymentRow({ payment, first }: { payment: ExpensePaymentInput; f
 			}
 		>
 			{content}
-		</RowPressable>
+		</Row>
 	);
 }

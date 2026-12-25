@@ -7,8 +7,8 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from 'react-native-reanimated';
-import { Card, DISC, DISC_INSET, Row } from '~/components/ui';
-import { GUTTER, useColors } from '~/lib/theme';
+import { Row } from '~/components/ui';
+import { RADIUS, useColors } from '~/lib/theme';
 
 /** Fades its shapes in and out while the first answer is on the way. */
 function Pulse({ children }: { children: ReactNode }) {
@@ -21,7 +21,7 @@ function Pulse({ children }: { children: ReactNode }) {
 	const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));
 	return (
 		<Animated.View
-			style={[{ gap: 28 }, pulse]}
+			style={[{ gap: 24 }, pulse]}
 			accessibilityElementsHidden
 			importantForAccessibility="no-hide-descendants"
 		>
@@ -40,45 +40,37 @@ function Shape({
 	radius?: number;
 }) {
 	const colors = useColors();
-	return <View style={{ width, height, borderRadius: radius, backgroundColor: colors.muted }} />;
+	return (
+		<View style={{ width, height, borderRadius: radius, backgroundColor: colors.secondary }} />
+	);
+}
+
+/** The large surface of a page. */
+function Lead() {
+	return <Shape width="100%" height={152} radius={RADIUS.card} />;
 }
 
 function Rows({ widths }: { widths: DimensionValue[] }) {
 	return (
-		<Card>
-			{widths.map((width, index) => (
-				<Row key={String(width)} first={index === 0} inset={DISC_INSET}>
-					<Shape width={DISC} height={DISC} />
+		<View>
+			{widths.map((width) => (
+				<Row key={String(width)}>
+					<Shape width={48} height={48} radius={RADIUS.control} />
 					<View style={{ flex: 1, gap: 8 }}>
 						<Shape width={width} height={14} />
 						<Shape width="30%" height={10} />
 					</View>
 				</Row>
 			))}
-		</Card>
+		</View>
 	);
 }
 
 export function HomeSkeleton() {
 	return (
 		<Pulse>
-			<View style={{ gap: 16 }}>
-				<View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 28 }}>
-					{['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((day) => (
-						<Shape key={day} width={40} height={40} />
-					))}
-				</View>
-				<Rows widths={['48%', '62%', '54%']} />
-			</View>
-			<View style={{ flexDirection: 'row', gap: 12 }}>
-				{['left', 'right'].map((side) => (
-					<Card key={side} style={{ flex: 1, padding: 16, gap: 16 }}>
-						<Shape width="60%" height={12} />
-						<Shape width="75%" height={28} radius={8} />
-						<Shape width="50%" height={12} />
-					</Card>
-				))}
-			</View>
+			<Lead />
+			<Rows widths={['48%', '62%', '54%']} />
 		</Pulse>
 	);
 }
@@ -86,14 +78,16 @@ export function HomeSkeleton() {
 export function ShoppingSkeleton() {
 	return (
 		<Pulse>
-			<Card>
-				{(['44%', '32%', '56%', '38%', '50%', '28%'] as const).map((width, index) => (
-					<Row key={width} first={index === 0} inset={GUTTER + 40} style={{ minHeight: 52 }}>
-						<Shape width={28} height={28} />
-						<Shape width={width} height={14} />
-					</Row>
-				))}
-			</Card>
+			{['top', 'bottom'].map((line) => (
+				<View key={line} style={{ flexDirection: 'row', gap: 12 }}>
+					{['a', 'b', 'c'].map((tile) => (
+						<View key={tile} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+							<Shape width={96} height={96} radius={RADIUS.card} />
+							<Shape width="50%" height={12} />
+						</View>
+					))}
+				</View>
+			))}
 		</Pulse>
 	);
 }
@@ -101,12 +95,10 @@ export function ShoppingSkeleton() {
 export function ChoresSkeleton() {
 	return (
 		<Pulse>
+			<Shape width="100%" height={40} radius={RADIUS.card} />
+			<Lead />
 			<View style={{ gap: 12 }}>
 				<Shape width="34%" height={18} />
-				<Rows widths={['48%', '60%']} />
-			</View>
-			<View style={{ gap: 12 }}>
-				<Shape width="42%" height={18} />
 				<Rows widths={['52%', '44%', '58%']} />
 			</View>
 		</Pulse>
@@ -116,12 +108,11 @@ export function ChoresSkeleton() {
 export function ExpensesSkeleton() {
 	return (
 		<Pulse>
-			<View style={{ gap: 16 }}>
-				<Shape width="28%" height={14} />
-				<Shape width="58%" height={44} radius={12} />
-				<Rows widths={['36%', '30%']} />
+			<Lead />
+			<View style={{ gap: 12 }}>
+				<Shape width="42%" height={18} />
+				<Rows widths={['52%', '44%', '60%']} />
 			</View>
-			<Rows widths={['52%', '44%', '60%']} />
 		</Pulse>
 	);
 }

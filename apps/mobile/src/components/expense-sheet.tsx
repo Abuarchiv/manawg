@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Message } from '@/shared/i18n/message';
+import { LoadError } from '~/components/screen';
+import { SHEET_BODY, SheetHeader, useSheetHeaderTop } from '~/components/sheet';
 import { Button, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
@@ -16,25 +17,27 @@ export function useCloseSheet() {
 }
 
 /**
- * The body of a sheet that is as tall as its content. It scrolls only when the content is taller
- * than the screen, so the height is capped here instead of filled.
+ * A sheet that is as tall as its content: the round close button on the left and the title in the
+ * middle, then the content. It scrolls only when the content is taller than the screen, so the
+ * height is capped here instead of filled.
  */
-export function ExpenseSheet({ children }: { children: ReactNode }) {
+export function ExpenseSheet({ title, children }: { title: string; children: ReactNode }) {
+	const t = useT();
+	const close = useCloseSheet();
 	const { height } = useWindowDimensions();
 	const insets = useSafeAreaInsets();
+	const headerTop = useSheetHeaderTop();
 	return (
-		<ScrollView
-			style={{ flexGrow: 0, maxHeight: height * 0.88 }}
-			alwaysBounceVertical={false}
-			contentContainerStyle={{
-				padding: 20,
-				paddingTop: 32,
-				paddingBottom: Math.max(insets.bottom, 20),
-				gap: 24,
-			}}
-		>
-			{children}
-		</ScrollView>
+		<View>
+			<SheetHeader title={title} close={t('shell.ui.close')} onClose={close} top={headerTop} />
+			<ScrollView
+				style={{ flexGrow: 0, maxHeight: height * 0.8 }}
+				alwaysBounceVertical={false}
+				contentContainerStyle={{ ...SHEET_BODY, paddingBottom: Math.max(insets.bottom, 24) }}
+			>
+				{children}
+			</ScrollView>
+		</View>
 	);
 }
 
@@ -43,35 +46,31 @@ export function SheetFallback({ queries, gone }: { queries: Loadable[]; gone: Na
 	const t = useT();
 	const colors = useColors();
 	const close = useCloseSheet();
-	const failed = queries.some((query) => query.error);
-	if (!failed && queries.some((query) => query.isPending)) {
+	if (!queries.some((query) => query.error) && queries.some((query) => query.isPending)) {
 		return (
 			<View style={{ minHeight: 160, justifyContent: 'center' }}>
 				<ActivityIndicator color={colors.mutedForeground} />
 			</View>
 		);
 	}
-	const lead: Message = { key: 'common.loadError.lead.expenses' };
+	const error = queries.find((query) => query.error)?.error;
+	if (error) {
+		return (
+			<LoadError
+				lead={{ key: 'common.loadError.lead.expenses' }}
+				error={error}
+				onRetry={() => {
+					for (const query of queries) void query.refetch();
+				}}
+			/>
+		);
+	}
 	return (
 		<>
 			<Typography accessibilityRole="alert" variant="heading">
-				{failed
-					? t({
-							key: 'common.loadError.withDetail',
-							values: { lead, detail: { key: 'common.errors.retry' } },
-						})
-					: t(gone)}
+				{t(gone)}
 			</Typography>
-			{failed ? (
-				<Button
-					label={t('shell.errorPage.tryAgain')}
-					onPress={() => {
-						for (const query of queries) void query.refetch();
-					}}
-				/>
-			) : (
-				<Button variant="secondary" label={t('native.done')} onPress={close} />
-			)}
+			<Button variant="secondary" label={t('native.done')} onPress={close} />
 		</>
 	);
 }
