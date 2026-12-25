@@ -219,8 +219,9 @@ export default function ShoppingPage() {
 			</StageSheet>
 			<ShoppingDock
 				cart={shoppingNow ? cart : null}
+				items={items}
 				suggestions={shelf?.names ?? NO_NAMES}
-				onSuggestion={(name) => void add.add(name)}
+				onSuggestion={(name, quantity) => void add.add(name, quantity)}
 				value={add.newName}
 				onChange={add.changeName}
 				onSubmit={add.submit}
