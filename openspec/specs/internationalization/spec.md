@@ -18,7 +18,7 @@ The app SHALL render in the locale from the `manawg_locale` cookie when it holds
 - **THEN** the page SHALL render in English
 
 #### Scenario: Language without a translation
-- **WHEN** a request carries an invalid cookie and `Accept-Language: fr-FR`
+- **WHEN** a request carries an invalid cookie and `Accept-Language: sv-SE`
 - **THEN** the page SHALL render in English
 
 #### Scenario: No language at all
@@ -35,14 +35,14 @@ Introducing English SHALL NOT change any German text, metadata or OG data. OG lo
 
 ### Requirement: The language choice persists for the person
 
-Switching the language SHALL set the `manawg_locale` cookie for one year. When the person is signed in, the server SHALL store the locale on every membership of that account and in the account metadata. `PATCH /api/account` SHALL accept only `de` or `en`, SHALL answer `400` with a code for other values and `401` without a session. Failure to store the choice SHALL NOT undo the switch on this device. Creating, joining or claiming a membership SHALL store the request locale.
+Switching the language SHALL set the `manawg_locale` cookie for one year. When the person is signed in, the server SHALL store the locale on every membership of that account and in the account metadata. `PATCH /api/account` SHALL accept only `de`, `en` or `es`, SHALL answer `400` with a code for other values and `401` without a session. Failure to store the choice SHALL NOT undo the switch on this device. Creating, joining or claiming a membership SHALL store the request locale.
 
 #### Scenario: Switch while signed in
 - **WHEN** a signed-in member switches to English
 - **THEN** all their memberships SHALL store `en` and the page SHALL reload in English
 
 #### Scenario: Invalid locale
-- **WHEN** a client sends `PATCH /api/account { "locale": "fr" }`
+- **WHEN** a client sends `PATCH /api/account { "locale": "sv" }`
 - **THEN** the server SHALL answer `400`
 
 #### Scenario: Switch while signed out

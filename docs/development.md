@@ -135,13 +135,14 @@ WG store that account as `manawg_account` first (`seedLocalAccount` in `e2e/supp
 
 ## Texts and translations
 
-User-facing text lives in `apps/web/src/shared/i18n/messages/{de,en,es}/*.ts`, never in components,
+User-facing text lives in `apps/web/src/shared/i18n/messages/<locale>/*.ts`, never in components,
 and every key needs every locale. English wording follows the
 [English](brand/glossary-en.md) and [Spanish](brand/glossary-es.md) glossaries. The `i18n-literal` check in
 `apps/web/scripts/check-architecture.mjs` fails on German UI copy outside the catalogs;
 `// i18n-ignore <reason>` is only for technical literals such as stored keys. Server texts (push,
 mail, export, activity feed) are written in the recipient's language. `tests/i18n-catalog.test.ts`
 (part of `pnpm test:unit`) enforces equal keys and ICU argument names in every locale.
+To add a language, follow [Adding a language](../CONTRIBUTING.md#adding-a-language).
 
 ## Commands
 
@@ -200,7 +201,7 @@ These tests skip themselves unless their variable is set. `pnpm test:unit` and `
 | `ACCOUNT_DELETE_TEST_URL` | `e2e/account-delete-db-*.spec.ts` (account deletion against real data) | `ACCOUNT_DELETE_TEST_URL=postgresql://postgres@127.0.0.1:55432/manawg_test pnpm --filter @manawg/web test:e2e:account-delete-db` (loopback host and explicit port required) | Yes, in `database.yml` |
 | `OCR_RUNTIME_E2E` | The real Tesseract worker proof in `e2e/expense-ui-form.spec.ts` | `OCR_RUNTIME_E2E=true pnpm --filter @manawg/web test:e2e:fixtures e2e/expense-ui-form.spec.ts` | No, run by hand. It needs no network (the worker, WASM core and models come from the app's `public/tesseract`, copied from `node_modules` by `next.config.ts`) but loads the real OCR engine, which is slow |
 
-Receipt scanning (OCR) ships the German, English and Spanish Tesseract models. The browser fetches only the models the interface language needs: `deu` and `eng` for German and English, plus `spa` when the interface is Spanish (`OCR_LANGS` in `apps/web/src/features/expenses/ocr.ts`), so Spanish receipts keep `ñ` and accents without making the other languages download the extra model. The Spanish setting still loads `deu` and `eng`, so a German receipt scanned with a Spanish interface reads as before.
+Receipt scanning (OCR) ships the German, English and Spanish Tesseract models. The browser fetches only the models the interface language needs: `deu` and `eng` for German and English, plus `spa` when the interface is Spanish (`ocrLanguages` in `apps/web/src/shared/i18n/locale.ts`), so Spanish receipts keep `ñ` and accents without making the other languages download the extra model. The Spanish setting still loads `deu` and `eng`, so a German receipt scanned with a Spanish interface reads as before.
 
 `test:e2e:fixtures` and `dev:fixtures` set the fixture-mode variables themselves, so you never export them: `E2E_FIXTURE_MODE` and `NEXT_PUBLIC_E2E_FIXTURE_MODE` (`true`) and `NEXT_PUBLIC_DB_DOWN` (`true`, see [Fixture mode](#fixture-mode-no-database)). `E2E_PORT` (default `3101`) is the port of the fixture suite; set it to run the suite next to another server, for example `E2E_PORT=3221 pnpm --filter @manawg/web test:e2e:fixtures`. `BASE_URL` defaults to `http://localhost:$E2E_PORT`.
 

@@ -19,6 +19,7 @@ import {
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LANGUAGES } from '../src/shared/i18n/locale.ts';
 
 const APP_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(APP_DIR, 'public', 'tesseract');
@@ -29,7 +30,8 @@ const CORE_FILES = [
 	'tesseract-core-simd-lstm.wasm.js',
 	'tesseract-core-relaxedsimd-lstm.wasm.js',
 ];
-const LANGUAGES = ['deu', 'eng', 'spa'];
+// German and English are loaded next to the interface language (see ocrLanguages).
+const MODELS = [...new Set(['deu', 'eng', ...Object.values(LANGUAGES).map((l) => l.ocr)])];
 const README = `These files are served unmodified from the following open-source projects. Each is
 licensed under the Apache License 2.0. worker.min.js also bundles small MIT and BSD libraries,
 listed in worker.min.js.LICENSE.txt.
@@ -99,7 +101,7 @@ export function copyTesseractAssets() {
 	);
 	copyIfChanged(path.join(coreDir, 'LICENSE'), path.join(OUT_DIR, 'LICENSE.tesseract.js-core.txt'));
 	writeIfChanged(path.join(OUT_DIR, 'README.txt'), README);
-	for (const lang of LANGUAGES) {
+	for (const lang of MODELS) {
 		const file = `${lang}.traineddata.gz`;
 		const packageDir = path.dirname(require.resolve(`@tesseract.js-data/${lang}/package.json`));
 		copyIfChanged(path.join(packageDir, MODEL_DIR, file), path.join(OUT_DIR, 'lang', file));

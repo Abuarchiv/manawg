@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PDFDocument, PDFPage } from 'pdf-lib';
+import { LOCALES } from '@/shared/i18n/locale';
 import type { MonthlyStatement } from '../monthly-statement';
 import { renderStatementPdf, statementPdfFilename } from './statement-pdf';
 import { CONTENT_WIDTH, createSheet, MARGIN, OWES, SETTLED } from './statement-pdf-sheet';
@@ -212,7 +213,7 @@ test('every line stays inside the page margins for a 100-character WG name', asy
 		return original.call(this, value, options);
 	};
 	try {
-		for (const locale of ['de', 'en', 'es'] as const) {
+		for (const locale of LOCALES) {
 			await renderStatementPdf({
 				...input,
 				wgName: 'W'.repeat(100),

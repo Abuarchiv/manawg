@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import de from '@/shared/i18n/messages/de/home';
-import en from '@/shared/i18n/messages/en/home';
-import es from '@/shared/i18n/messages/es/home';
+import { LOCALES } from '@/shared/i18n/locale';
+import messages from '@/shared/i18n/messages';
 import { parseStoryReply, storyPicture, writtenText } from './chat-story';
 
 const NAMES = ['Mina', 'Anna', 'Anna Lena'];
 
-for (const [locale, catalog] of Object.entries({ de, en, es })) {
+for (const locale of LOCALES) {
+	const catalog = messages[locale].home;
 	test(`a story reply written in ${locale} is taken apart again`, () => {
 		const body = catalog.stories.replyBody
 			.replace('{name}', 'Anna Lena')
