@@ -1,4 +1,4 @@
-import { lexiconOrder } from '@/shared/i18n/lexicon';
+import { lexiconOrder, spelledAs } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
 import type { Locale } from '@/shared/i18n/locale';
@@ -20,8 +20,11 @@ type WordKind = Exclude<keyof Lexicon['shopping'], 'preserved' | 'halves'>;
 
 function isWord(word: string, kind: WordKind, locale: Locale): boolean {
 	const folded = foldText(word, locale);
-	return lexiconOrder(locale).some((lexicon) =>
-		lexicon.shopping[kind].some((entry) => foldText(entry) === folded),
+	return (
+		spelledAs(word, locale) &&
+		lexiconOrder(locale).some((lexicon) =>
+			lexicon.shopping[kind].some((entry) => foldText(entry) === folded),
+		)
 	);
 }
 

@@ -31,7 +31,7 @@ export default {
 		],
 		connectors: [],
 		bareConnectors: [],
-		noContents: ['ile', 'için', 've', 'veya', 'kapağı', 'açacağı'],
+		noContents: ['ile', 'için', 've', 'veya', 'kapağı', 'açacağı', 'suyu', 'simidi', 'eriği'],
 		preserved: /passata|\bsalca|domates pures|konserve domates/,
 	},
 	money: {
@@ -56,8 +56,8 @@ export default {
 			['cumaya', 'cumadan', 'cumaları', ...phrases('cuma')],
 			['cumartesiye', 'cumartesiden', 'cumartesileri', ...phrases('cumartesi')],
 		],
-		weekdayShort: [['paz'], ['pzt'], ['sal'], ['çar'], ['per', 'perş'], ['cum'], ['cmt']],
-		weekdayOwnAt: ['sal'],
+		weekdayShort: [['paz'], ['pzt'], ['sal'], ['çar'], ['perş'], ['cum'], ['cmt']],
+		weekdayOwnAt: ['sal', 'paz'],
 		weekdayLowercase: ['pzt.', 'perş.', 'cmt.'],
 		at: ['saat', 'akşam', 'akşamı', 'sabah', 'sabahı', 'gece'],
 		dayPartAt: ['akşam', 'akşamı', 'sabah', 'sabahı', 'gece'],
@@ -69,7 +69,23 @@ export default {
 		countedHours: [],
 		countedNouns: [
 			...['dakika', 'dk', 'saat', 'saatlik', 'gün', 'günlük', 'hafta', 'haftalık'],
-			...['ay', 'aylık', 'yıl', 'yaş', 'kişi', 'kişilik', 'derece', 'kere', 'kez', 'kuruş'],
+			...[
+				'ay',
+				'aylık',
+				'yıl',
+				'yaş',
+				'kişi',
+				'kişilik',
+				'kişiyiz',
+				'kişiydik',
+				'kişiler',
+				'kişiyle',
+				'kişilerle',
+				'derece',
+				'kere',
+				'kez',
+				'kuruş',
+			],
 		],
 		until: ['ile', 'ila'],
 		// "19 ile 21 arası" puts "between" behind the hours, so there is no word to put in front.
@@ -113,6 +129,7 @@ export default {
 		// "8'i çeyrek geçe", "8'e 5 kala": the suffix hangs on the digits.
 		unclearAfter: /'?(?:yi|i|u|yu|e|a|ye|ya) (?:ceyrek |\d+ )?(?:gece|kala|var)(?![a-z])/,
 	},
+	spelling: { accented: ['çar'], unaccented: ['avro'] },
 	receipts: {
 		total: [
 			...['toplam', 'genel toplam', 'toplam tutar', 'ödenecek tutar', 'ödenecek'],

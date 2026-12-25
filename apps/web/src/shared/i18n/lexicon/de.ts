@@ -68,9 +68,11 @@ export default {
 			['mi.', 'mittwochs', ...compounds('mittwoch')],
 			['do.', 'donnerstags', ...compounds('donnerstag')],
 			['fr.', 'freitags', ...compounds('freitag')],
-			['sa', 'sa.', 'sonnabend', 'samstags', ...compounds('samstag')],
+			['sa.', 'sonnabend', 'samstags', ...compounds('samstag')],
 		],
-		weekdayShort: [[], ['mo'], ['di'], ['mi'], ['do'], ['fr'], []],
+		weekdayShort: [[], ['mo'], ['di'], ['mi'], ['do'], ['fr'], ['sa']],
+		weekdayShortOwnUi: ['mo', 'di', 'mi', 'do'],
+		weekdayOwnAt: ['mo', 'di', 'mi', 'do', 'sa'],
 		weekdayLowercase: [],
 		at: ['um', 'ab', 'gegen'],
 		of: [],
@@ -102,6 +104,7 @@ export default {
 		notPm: ['guten abend', 'gute nacht'],
 		capitalizedMonths: [],
 	},
+	spelling: { unaccented: ['sa'] },
 	receipts: {
 		total: [
 			...['summe', 'gesamt', 'gesamtsumme', 'gesamtbetrag', 'insgesamt', 'total', 'zu zahlen'],

@@ -41,6 +41,7 @@ export default {
 			['sáb.', 'sábados'],
 		],
 		weekdayShort: [[], [], [], ['mié'], [], [], []],
+		weakUntil: ['hasta'],
 		weekdayLowercase: ['dom.', 'lun.', 'mié.', 'jue.', 'vie.', 'sáb.'],
 		at: ['a las', 'a la'],
 		of: ['de'],

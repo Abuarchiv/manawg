@@ -1,4 +1,4 @@
-import { lexiconOrder } from '@/shared/i18n/lexicon';
+import { lexiconOrder, spelledAs } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
 import { intlTag, LOCALES, type Locale } from '@/shared/i18n/locale';
@@ -31,8 +31,11 @@ function isoDay(date: Date): string {
 	return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
 
-/** The folded text, and for each of its positions the position in the original. */
-function fold(text: string) {
+/**
+ * The folded text, and for each of its positions the position in the original. A word whose
+ * accents tell it apart from the entries it folds to is masked.
+ */
+function fold(text: string, ui: Locale) {
 	let folded = '';
 	const origin: number[] = [];
 	let index = 0;
@@ -43,7 +46,12 @@ function fold(text: string) {
 		index += character.length;
 	}
 	origin.push(index);
-	return { folded, origin };
+	const masked = folded.replace(/\p{L}+/gu, (word, at: number) =>
+		spelledAs(text.slice(origin[at], origin[at + word.length]), ui)
+			? word
+			: '¤'.repeat(word.length),
+	);
+	return { folded: masked, origin };
 }
 
 /**
@@ -101,7 +109,11 @@ function explicitDate(
 		lexicons.flatMap(({ shopping }) => [...shopping.units, ...shopping.packaging]),
 	);
 	const suffixes = lexicons.flatMap(({ dates }) => dates.ordinals);
-	const ordinal = `(?:${suffixes.map((suffix) => foldText(suffix).replace('.', '\\.')).join('|')})?`;
+	// French "1er" only: German "3er" is three of a kind.
+	const ordinal = `(?:${suffixes
+		.map((suffix) => foldText(suffix).replace('.', '\\.'))
+		.map((suffix) => (suffix === 'er' ? '(?<=(?<!\\d)1)er' : suffix))
+		.join('|')})?`;
 	// "mar. 19 h" is Tuesday at 19, not 19 March.
 	const anHour = ` ?${hourWordPattern(lexicons)}(?![\\p{L}\\p{N}])`;
 	// "Jan 2 Kisten", "Jan 5 Euro" count something.
@@ -111,6 +123,15 @@ function explicitDate(
 	const dayFirst = lexicons
 		.flatMap(({ dates }) => dates.dayFirstMonths ?? [])
 		.map((w) => foldText(w));
+	// Months that only some interface languages read.
+	const restricted = (field: 'ownMonths' | 'dayFirstAbroad') => {
+		const own = lexicons[0]?.dates[field] ?? [];
+		return new Set(
+			lexicons.flatMap(({ dates }) => dates[field] ?? []).filter((word) => !own.includes(word)),
+		);
+	};
+	const foreignMonths = restricted('ownMonths');
+	const dayFirstAbroad = restricted('dayFirstAbroad');
 	const patterns = [
 		// 3.1. and 3.1.2027
 		'(?<![\\d.,])(?<day>\\d{1,2})\\.(?<month>\\d{1,2})\\.(?<year>\\d{4}|\\d{2})?(?!\\d)',
@@ -125,6 +146,9 @@ function explicitDate(
 		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap((match): Found<Date>[] => {
 			const groups = match.groups ?? {};
 			if (NOT_A_DATE.has(match[0])) return [];
+			const name = groups.name ?? '';
+			if (foreignMonths.has(name)) return [];
+			if (dayFirstAbroad.has(name) && !/^\d/.test(match[0])) return [];
 			// "may" is an English verb far more often than a month written in lowercase.
 			const lowercaseCounts = /^\d/.test(match[0]) && dayFirst.includes(groups.name ?? '');
 			if (groups.name && capitalized.includes(groups.name) && !lowercaseCounts) {
@@ -144,34 +168,63 @@ function explicitDate(
 	return found.sort((a, b) => a.span[0] - b.span[0])[0] ?? null;
 }
 
+/** What must follow the short names that one lexicon restricts; null where anything may. */
+function shortNameRules(lexicons: readonly Lexicon[]) {
+	const allHourWords = lexicons.flatMap(({ dates }) => dates.hourWords);
+	return lexicons.map(({ dates }, index) => {
+		const at = alternation(dates.at);
+		const hours = dates.hourWords.map((word) => foldText(word));
+		const others = allHourWords
+			.map((word) => foldText(word))
+			.filter((word) => !hours.includes(word));
+		// "Dom alle 8", not "Di 2 ore": no other language's words.
+		const notOthers = others.length ? `(?! ?(?:${others.join('|')})(?!\\p{L}))` : '';
+		const ownAt = new RegExp(`^,? ?(?:${at} )?\\d{1,2}(?!\\d)${notOthers}`, 'u');
+		// Abroad "Sal 8pm" is English too, so am and pm do not mark the name's language.
+		const ownAtAbroad = new RegExp(`${ownAt.source}(?!(?:[:.]\\d{2})? ?[ap]\\.?m(?!\\p{L}))`, 'u');
+		// "Mo 19 Uhr" is German under any interface; "h" says nothing about the language.
+		const marked = hours.filter((word) => word !== 'h');
+		const abroad = new RegExp(
+			`^,? ?(?:${at} \\d|\\d{1,2}(?:[:.]\\d{2})? ?(?:${marked.join('|') || '(?!)'})(?!\\p{L}))`,
+			'u',
+		);
+		return (name: string): RegExp | null => {
+			if (index > 0 && dates.weekdayShortOwnUi?.some((word) => foldText(word) === name)) {
+				return abroad;
+			}
+			if (!dates.weekdayOwnAt?.some((word) => foldText(word) === name)) return null;
+			return index > 0 ? ownAtAbroad : ownAt;
+		};
+	});
+}
+
 /** A short weekday that counts only as written with a capital and followed by a time. */
 function shortWeekday(
 	text: string,
 	lexicons: readonly Lexicon[],
 	original: (index: number) => string,
 ): Found<number> | null {
-	const words = vocabulary(
-		lexicons.flatMap(({ dates }) =>
-			dates.weekdayShort.flatMap((names, weekday) => names.map((name) => [name, weekday] as const)),
+	const rules = shortNameRules(lexicons);
+	const entries = lexicons.flatMap(({ dates }, index) =>
+		dates.weekdayShort.flatMap((names, weekday) =>
+			names.map((name) => ({ name: foldText(name), weekday, rule: rules[index] })),
 		),
 	);
 	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
 	const suffix = `(?:${hourWordPattern(lexicons)}|[ap]\\.?m)(?![\\p{L}\\p{N}])`;
 	const time = `\\d{1,2}(?:[:h]\\d{2}| ?${suffix})`;
-	const pattern = `${wordPattern([...words.keys()])}(?=,? ?(?:${at} )?${time})`;
-	const ownAt = new Map(
-		lexicons.flatMap(({ dates }) =>
-			(dates.weekdayOwnAt ?? []).map((word) => [foldText(word), alternation(dates.at)] as const),
-		),
-	);
+	const names = entries.map(({ name }) => name);
+	const pattern = `${wordPattern(names)}(?=,? ?(?:${at} )?${time})`;
 	for (const match of text.matchAll(new RegExp(pattern, 'gu'))) {
 		const written = original(match.index)[0];
 		if (written === written?.toLowerCase()) continue;
-		const own = ownAt.get(match[0]);
 		const rest = text.slice(match.index + match[0].length);
-		if (own && !new RegExp(`^,? ?(?:${own} )?\\d`, 'u').test(rest)) continue;
-		const value = words.get(match[0]) as number;
-		return { value, span: [match.index, match.index + match[0].length] };
+		const entry = entries.find(
+			({ name, rule }) => name === match[0] && (rule?.(name)?.test(rest) ?? true),
+		);
+		if (entry) {
+			return { value: entry.weekday, span: [match.index, match.index + match[0].length] };
+		}
 	}
 	return null;
 }
@@ -234,7 +287,7 @@ function namedDay(
  * comes before a weekday, a weekday before "tomorrow". A time without a day means today.
  */
 export function parseWhen(text: string, now: Date, ui: Locale): When | null {
-	const { folded, origin } = fold(text);
+	const { folded, origin } = fold(text, ui);
 	const locales = [ui, ...LOCALES.filter((locale) => locale !== ui)];
 	const lexicons = lexiconOrder(ui);
 	const months = new Map([

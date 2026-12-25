@@ -90,6 +90,10 @@ export default {
 		// "Dom" is left out: it is the German cathedral.
 		weekdayShort: [[], ['seg'], ['ter'], ['qua'], ['qui'], ['sex'], ['sáb']],
 		// "ter." is also the verb "to have".
+		weekdayShortOwnUi: ['qui'],
+		weekdayOwnAt: ['qua', 'qui'],
+		ordinaryAt: ['um'],
+		ownMonths: ['set', 'out'],
 		weekdayLowercase: ['seg.', 'qua.', 'qui.', 'sex.', 'sáb.'],
 		at: ['às', 'pelas'],
 		of: ['de'],
@@ -126,6 +130,7 @@ export default {
 		dayMarkers: ['dia'],
 		capitalizedMonths: ['ago', 'set', 'out'],
 	},
+	spelling: { accented: ['às', 'mês'] },
 	receipts: {
 		total: ['total', 'total a pagar', 'valor a pagar', 'valor total', 'a pagar', 'ao todo'],
 		subtotal: ['subtotal'],

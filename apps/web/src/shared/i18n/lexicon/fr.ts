@@ -42,6 +42,10 @@ export default {
 		],
 		// "sam" is a first name, "dim" an English word; both still count with their dot.
 		weekdayShort: [[], ['lun'], ['mar'], ['mer'], ['jeu'], ['ven'], []],
+		weekdayShortOwnUi: ['mar'],
+		weekdayOwnAt: ['mar', 'ven'],
+		weakAt: ['vers'],
+		ownCountedNouns: ['ans', 'mn'],
 		weekdayLowercase: ['lun.', 'mer.', 'jeu.', 'ven.', 'sam.'],
 		// No bare "à": folded it is "a". "19h" and "19 h" come through the hour words.
 		at: ['vers', 'à partir de', 'rdv à', 'rendez-vous à'],
@@ -52,7 +56,7 @@ export default {
 		countedNouns: [
 			...['pour cent', 'minute', 'minutes', 'min', 'mn'],
 			...['jour', 'jours', 'semaine', 'semaines', 'mois', 'ans', 'personne', 'personnes'],
-			...['degrés', 'fois', 'km'],
+			...['degrés', 'fois', 'cm', 'km'],
 		],
 		until: ['à', "jusqu'à"],
 		and: ['et'],

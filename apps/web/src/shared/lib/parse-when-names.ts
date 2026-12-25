@@ -60,16 +60,21 @@ export function weekdayNames(locales: readonly Locale[], lexicons: readonly Lexi
 	return vocabulary([...fromIntl, ...extra]);
 }
 
-/** What makes the number before it a count and not an hour: "10 Leute", "20 Euro". */
-export function countedPattern(lexicons: readonly Lexicon[]): string {
-	return alternation(
-		lexicons.flatMap(({ dates, money, shopping }) => [
-			...dates.countedNouns,
+/**
+ * What makes the number before it a count and not an hour: "10 Leute", "20 Euro". Measures and
+ * containers of the `measured` lexicons; the interface language comes first in `lexicons`.
+ */
+export function countedPattern(
+	lexicons: readonly Lexicon[],
+	measured: readonly Lexicon[] = lexicons,
+): string {
+	return alternation([
+		...lexicons.flatMap(({ dates, money }, index) => [
+			...dates.countedNouns.filter((word) => index === 0 || !dates.ownCountedNouns?.includes(word)),
 			...money.currencyWords,
-			...shopping.units,
-			...shopping.packaging,
 		]),
-	);
+		...measured.flatMap(({ shopping }) => [...shopping.units, ...shopping.packaging]),
+	]);
 }
 
 /** Regex source for the words right behind an hour: no word boundary before them, "19h". */

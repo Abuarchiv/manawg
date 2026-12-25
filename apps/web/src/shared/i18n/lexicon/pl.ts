@@ -61,6 +61,8 @@ export default {
 		],
 		weekdayShort: [['ndz', 'nd'], ['pon', 'pn'], ['wt'], ['śr'], ['czw'], ['pt'], ['sob']],
 		// "pt." is also "part": "Film pt. 2".
+		weekdayShortOwnUi: ['pt'],
+		weekdayOwnAt: ['pon'],
 		weekdayLowercase: ['niedz.', 'nd.', 'ndz.', 'pn.', 'pon.', 'wt.', 'śr.', 'czw.', 'sob.'],
 		at: ['o', 'od', 'o godz', 'o godz.', 'godz', 'o godzinie', 'godz.', 'godzina', 'około', 'ok.'],
 		of: [],
@@ -95,6 +97,7 @@ export default {
 		notPm: ['dobry wieczór', 'dobranoc', 'dobrej nocy'],
 		capitalizedMonths: [],
 	},
+	spelling: { accented: ['śr'], unaccented: ['dag'] },
 	receipts: {
 		total: [
 			'suma',

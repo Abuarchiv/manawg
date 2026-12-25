@@ -51,6 +51,26 @@ export interface Lexicon {
 		 * 20:00" means "leave at eight".
 		 */
 		weekdayOwnAt?: Words;
+		/**
+		 * Of `weekdayShort`, those that are ordinary words or names elsewhere ("Mo", "Dom"). Under
+		 * another interface language they count only before this language's `at` or hour words.
+		 */
+		weekdayShortOwnUi?: Words;
+		/**
+		 * Of `at`, words that mean something else elsewhere (Italian "alle"). Under another interface
+		 * language a bare number behind them is an hour only from 13 on, or behind a day of theirs.
+		 */
+		weakAt?: Words;
+		/** Words of another language's `at` that are ordinary words here: Portuguese "um". */
+		ordinaryAt?: Words;
+		/** Of `until`, those that under another interface language need a clock or `rangeFrom`. */
+		weakUntil?: Words;
+		/** Of `countedNouns`, those that count only for this interface language: "7 man". */
+		ownCountedNouns?: Words;
+		/** Of `capitalizedMonths`, those that count only for this interface language: "1 Set". */
+		ownMonths?: Words;
+		/** Month names that under another interface language count only behind a day: "3 mag". */
+		dayFirstAbroad?: Words;
 		/** Dotted short names that are no ordinary word, so they count in lowercase: "vie.". */
 		weekdayLowercase: Words;
 		/** Introduces a time: "at 7". */
@@ -108,6 +128,13 @@ export interface Lexicon {
 		dayPartFollowers?: Words;
 		/** Behind the digits of an hour, a form that gives no certain time; matched folded. */
 		unclearAfter?: RegExp;
+	};
+	/** Words whose accents decide what they are. */
+	spelling?: {
+		/** Under another interface language they count only as written here: "çar" is not "car". */
+		accented?: Words;
+		/** Never written with an accent: "są" is not "sa". */
+		unaccented?: Words;
 	};
 	receipts: {
 		/** Labels the sum of a receipt. */

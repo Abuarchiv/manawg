@@ -58,6 +58,12 @@ export default {
 		weekdayExtra: [['domeniche'], [], [], [], [], [], ['sab', 'sabati']],
 		// "ven" is left out: Spanish "Ven a las 20:00" means "come at eight".
 		weekdayShort: [['dom'], ['lun'], ['mar'], ['mer'], ['gio'], [], ['sab']],
+		weekdayShortOwnUi: ['dom', 'mar'],
+		weekdayOwnAt: ['dom', 'mar'],
+		weakAt: ['alle'],
+		weakUntil: ['alle'],
+		ownMonths: ['set'],
+		dayFirstAbroad: ['mag'],
 		weekdayLowercase: ['dom.', 'lun.', 'mer.', 'gio.', 'ven.', 'sab.'],
 		at: [
 			...['alle', 'alle ore', 'ore', 'dalle', 'dalle ore', 'verso le'],
@@ -110,6 +116,7 @@ export default {
 		dayMarkers: ['il'],
 		capitalizedMonths: ['set', 'ago', 'mag'],
 	},
+	spelling: { unaccented: ['alle'] },
 	receipts: {
 		total: [
 			...['totale', 'totale complessivo', 'totale euro', 'totale eur', 'importo'],

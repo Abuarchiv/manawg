@@ -24,14 +24,14 @@ export default {
 		// "sun", "sat" and "wed" are words of their own, so they need the dot.
 		weekdayExtra: [
 			['sun.', 'sundays'],
-			['mon', 'mondays'],
-			['tue', 'tues', 'tuesdays'],
+			['mon.', 'mondays'],
+			['tue.', 'tues', 'tuesdays'],
 			['wed.', 'wednesdays'],
 			['thu', 'thur', 'thurs', 'thursdays'],
 			['fri', 'fridays'],
 			['sat.', 'saturdays'],
 		],
-		weekdayShort: [['sun'], [], [], ['wed'], [], [], ['sat']],
+		weekdayShort: [['sun'], ['mon'], ['tue'], ['wed'], [], [], ['sat']],
 		weekdayLowercase: [],
 		at: ['at', 'from'],
 		of: ['of'],

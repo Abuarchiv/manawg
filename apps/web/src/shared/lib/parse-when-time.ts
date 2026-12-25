@@ -13,6 +13,44 @@ import {
 /** Bare hours below this ("um 3", "2h") are more likely a count or a duration. */
 const FIRST_BARE_HOUR = 7;
 
+/**
+ * Whether the `at` word at a position is too weak to make a bare number an hour: "Wir sind alle 9"
+ * is no Italian, "um 18" no German in a Portuguese flat.
+ */
+function doubtedAt(text: string, locales: readonly Locale[], lexicons: readonly Lexicon[]) {
+	const own = lexicons[0]?.dates;
+	const checks = lexicons.flatMap(({ dates }, index) => {
+		const weak = index ? (dates.weakAt ?? []).filter((word) => !own?.weakAt?.includes(word)) : [];
+		const ordinary = dates.at.filter((word) => own?.ordinaryAt?.includes(word));
+		if (!weak.length && !ordinary.length) return [];
+		const times = alternation([
+			...dates.today,
+			...dates.tomorrow,
+			...dates.dayAfterTomorrow,
+			...dates.pm,
+			...dates.night,
+			...[...weekdayNames(locales.slice(index, index + 1), [{ dates } as Lexicon]).keys()],
+		]);
+		// "Sabato sera alle 8", "alle 9 di stasera".
+		const theirs = {
+			before: new RegExp(`${times},? $`, 'u'),
+			after: new RegExp(`^[\\p{L} ]+? \\d{1,2} ${times}`, 'u'),
+		};
+		return [
+			{ words: weak, from: 13, theirs },
+			{ words: ordinary, from: Number.POSITIVE_INFINITY, theirs },
+		].filter(({ words }) => words.length);
+	});
+	return (index: number, hour: number) =>
+		checks.some(
+			({ words, from, theirs }) =>
+				hour < from &&
+				new RegExp(`^${alternation(words)} `, 'u').test(text.slice(index)) &&
+				!theirs.before.test(text.slice(0, index)) &&
+				!theirs.after.test(text.slice(index)),
+		);
+}
+
 /** The first hour the folded text names, as "HH:MM"; `original` gives the text from a position on. */
 export function timeOfDay(
 	text: string,
@@ -23,16 +61,26 @@ export function timeOfDay(
 	const hourWords = hourWordPattern(lexicons);
 	const counted = lexicons.flatMap(({ dates }) => dates.countedHours);
 	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
-	const notAnHour = countedPattern(lexicons);
+	// Another language's containers are ordinary words: "um 19 net", "a las 9 barra libre".
+	const notAnHour = countedPattern(lexicons, lexicons.slice(0, 1));
 	// Behind a number that is an hour: no other word, no further digits, nothing counted.
-	const hourEnds = `(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${notAnHour}))`;
+	const ends = (counted: string) => `(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${counted}))`;
+	const hourEnds = ends(notAnHour);
 	const hour = '(?<![\\d.,:/])(?<hour>\\d{1,2})';
 	// "19-21 Uhr" and "19 bis 21 Uhr" start at 19. "und" needs "zwischen" right before the hour.
-	const joiners = alternation(lexicons.flatMap(({ dates }) => dates.until));
+	// Abroad, a weak joiner needs a clock or an opening word: "8 alle 19 Uhr" names one hour.
+	const ownUntil = lexicons[0]?.dates.weakUntil ?? [];
+	const weakUntil = lexicons
+		.flatMap(({ dates }) => dates.weakUntil ?? [])
+		.filter((word) => !ownUntil.includes(word));
+	const untilWords = lexicons.flatMap(({ dates }) => dates.until);
+	const joiners = alternation(untilWords.filter((word) => !weakUntil.includes(word)));
+	const weakJoiners = alternation(weakUntil);
+	const rangeFrom = alternation(lexicons.flatMap(({ dates }) => dates.rangeFrom));
 	const and = alternation(lexicons.flatMap(({ dates }) => dates.and));
 	const between = alternation(lexicons.flatMap(({ dates }) => dates.between));
 	const dayMarkers = alternation(lexicons.flatMap(({ dates }) => dates.dayMarkers ?? []));
-	const joiner = `(?<!${dayMarkers} \\d{1,2})(?: ?[-–] ?| ${joiners} |(?<=${between} \\d{1,2}) ${and} )`;
+	const joiner = `(?<!${dayMarkers} \\d{1,2})(?: ?[-–] ?| ${joiners} |(?<=${between} \\d{1,2}) ${and} |(?<=(?:${rangeFrom} \\d{1,2}|[:.h]\\d{2})) ${weakJoiners} )`;
 	const until = `(?:${joiner}(?<until>\\d{1,2})(?:[:.]\\d{2})?)?`;
 	// "19 Uhr 30" and "19 h 30", but not "2h 30" or "19 Uhr 30 Euro".
 	const spoken = `(?:(?:(?<=\\p{L}{3})|(?<=\\d h)) (?<spoken>[0-5]\\d)(?![\\p{L}\\p{N}]|[.,:]\\d| ?(?:[%€$]|${notAnHour})))?`;
@@ -67,7 +115,6 @@ export function timeOfDay(
 	const unclear = alternation(
 		lexicons.flatMap(({ dates }) => dates.unclearClock).filter((word) => !own.has(word)),
 	);
-	const rangeFrom = alternation(lexicons.flatMap(({ dates }) => dates.rangeFrom));
 	const before = alternation([...offsetsBefore.keys()]);
 	const after = alternation([...offsetsAfter.keys()]);
 	// As written: folded, French "à" is an "a".
@@ -98,9 +145,19 @@ export function timeOfDay(
 	// a las 10 y 30
 	const spokenMinutes = `${at} ${hour} ${minuteJoiner} (?<spoken>[0-5]\\d)${hourEnds}`;
 	// from 6 to 8 in the evening
-	const range = `${rangeFrom} ${hour} ${joiners} (?<until>\\d{1,2})${hourEnds}`;
+	const range = `${rangeFrom} ${hour} ${alternation(untilWords)} (?<until>\\d{1,2})${hourEnds}`;
 	// 8 h moins le quart: the words behind an hour word need nothing in front.
 	const spokenBehindWord = `${hour} ?(?:${hourWords}) (?<after>${after})`;
+	// um 19, um 18.30; other dotted numbers are dates or prices. Behind an `at` word, its own
+	// language says what is counted: "om 8 glas wegbrengen" under a German interface.
+	const ownAtWords = lexicons[0]?.dates.at ?? [];
+	const bareAt = lexicons.flatMap((lexicon, index) => {
+		const words = lexicon.dates.at.filter((word) => !index || !ownAtWords.includes(word));
+		if (!words.length) return [];
+		const counted = countedPattern(lexicons, [lexicon]);
+		return [`${alternation(words)} ${hour}(?:\\.(?<minute>00|15|30|45))?${ends(counted)}`];
+	});
+	const doubted = doubtedAt(text, locales, lexicons);
 	const patterns = [
 		spokenBefore,
 		unclearHour,
@@ -117,8 +174,7 @@ export function timeOfDay(
 		`${hour}[hu](?<minute>\\d{2})(?![\\p{L}\\p{N}])`,
 		// 19:30
 		`${hour}:(?<minute>\\d{2})(?![\\d:])`,
-		// um 19, um 18.30; other dotted numbers are dates or prices
-		`${at} ${hour}(?:\\.(?<minute>00|15|30|45))?${hourEnds}`,
+		...bareAt,
 	];
 	/** Digits that one reading knows to give no time, so no other may take them. */
 	const claimed = new Set<number>();
@@ -133,6 +189,7 @@ export function timeOfDay(
 					claimed.add(from);
 					return [];
 				}
+				if (bareAt.includes(pattern) && doubted(match.index, Number(digits))) return [];
 				const minute = match.groups?.minute ?? spoken ?? '00';
 				const end = match.index + match[0].length;
 				let hours = Number(digits);
