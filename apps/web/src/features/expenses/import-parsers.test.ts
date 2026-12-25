@@ -118,11 +118,110 @@ test('parseSplitwiseCsv reads UK slash dates day first for an English importer',
 		['2026-12-25T12:00:00.000Z', '2026-01-03T12:00:00.000Z'],
 	);
 	assert.deepEqual(rejected, []);
+});
 
-	const german: RejectedRow[] = [];
-	parseSplitwiseCsv(csv, german);
-	assert.equal(german.length, 1);
-	assert.equal(german[0]?.reason, 'date_invalid');
+test('slash dates follow what the file shows, the UI language only settles an undecided one', () => {
+	const splitwise = [
+		'Date,Description,Cost,Currency,Anna,Bob',
+		'03/04/2026,Pizza,30.00,EUR,15.00,-15.00',
+		'25/04/2026,Rent,30.00,EUR,15.00,-15.00',
+	].join('\n');
+	const splid = [
+		'Datum,Beschreibung,Betrag,Bezahlt von',
+		'03/04/2026,Pizza,30,Anna',
+		'25/04/2026,Rent,30,Anna',
+	].join('\n');
+	for (const [parse, csv] of [
+		[parseSplitwiseCsv, splitwise],
+		[parseSplidCsv, splid],
+	] as const) {
+		const rejected: RejectedRow[] = [];
+		assert.deepEqual(
+			parse(csv, rejected, 'de').map((expense) => expense.date),
+			['2026-04-03T12:00:00.000Z', '2026-04-25T12:00:00.000Z'],
+		);
+		assert.deepEqual(rejected, []);
+	}
+	const monthFirst = splitwise.replace('25/04/2026', '04/25/2026');
+	assert.equal(parseSplitwiseCsv(monthFirst, [], 'en')[0]?.date, '2026-03-04T12:00:00.000Z');
+	const undecided = splitwise.replace('25/04/2026', '05/04/2026');
+	assert.equal(parseSplitwiseCsv(undecided, [], 'de')[0]?.date, '2026-03-04T12:00:00.000Z');
+	assert.equal(parseSplitwiseCsv(undecided, [], 'en')[0]?.date, '2026-04-03T12:00:00.000Z');
+});
+
+test('parseSplitwiseCsv reads unknown column names from the fixed column layout', () => {
+	const csv = [
+		'Data,Descrizione,Categorie,Costo totale,Valuta,Anna,Bob',
+		'2026-01-15,Affitto,Casa,30.00,EUR,20.00,-20.00',
+		'2026-01-16,Dollari,Casa,5.00,USD,2.50,-2.50',
+		'2026-01-17,Saldo totale, , ,EUR,5.00,-5.00',
+	].join('\n');
+	const rejected: RejectedRow[] = [];
+	const parsed = parseSplitwiseCsv(csv, rejected, 'en');
+	assert.deepEqual(
+		parsed.map((e) => [e.date, e.description, e.amountCents, e.paidByName]),
+		[['2026-01-15T12:00:00.000Z', 'Affitto', 3000, 'Anna']],
+	);
+	assert.deepEqual(parsed[0]?.splits, [
+		{ memberName: 'Anna', amountCents: 1000 },
+		{ memberName: 'Bob', amountCents: 2000 },
+	]);
+	assert.deepEqual(rejected, [
+		{ line: 3, reason: 'currency_unsupported', description: 'Dollari (USD)' },
+	]);
+});
+
+test('parseSplitwiseCsv never reads a foreign-currency column it cannot name as euros', () => {
+	const csv = [
+		'Date,Description,Category,Cost,Devise,Anna,Bob',
+		'2026-01-16,Dollar,Food,5.00,USD,2.50,-2.50',
+	].join('\n');
+	const rejected: RejectedRow[] = [];
+	assert.deepEqual(parseSplitwiseCsv(csv, rejected), []);
+	assert.equal(rejected[0]?.reason, 'currency_unsupported');
+});
+
+test('parseSplitwiseCsv does not guess columns when the layout does not fit', () => {
+	// Plain amounts per person do not balance to zero, so these are not Splitwise net columns.
+	const shares = [
+		'Quando,Cosa,Tipo,Quanto,Valuta,Anna,Bob',
+		'2026-01-15,Pizza,Food,30.00,EUR,15.00,15.00',
+	].join('\n');
+	const reordered = ['Cosa,Quando,Quanto,Valuta,Anna', 'Pizza,2026-01-15,30.00,EUR,0'].join('\n');
+	for (const csv of [shares, reordered]) assert.deepEqual(parseSplitwiseCsv(csv), []);
+});
+
+test('parseSplidCsv finds the header row below a title line', () => {
+	const csv = [
+		'Summer flat',
+		'',
+		'Datum;Beschreibung;Betrag;Bezahlt von;Teilnehmer',
+		'15.01.2026;Pizza;12,00;Anna;Anna, Bob',
+		'kaputt;Strom;12,00;Anna;Anna',
+	].join('\n');
+	const rejected: RejectedRow[] = [];
+	assert.equal(parseSplidCsv(csv, rejected)[0]?.amountCents, 1200);
+	assert.deepEqual(rejected, [{ line: 5, reason: 'date_invalid', description: 'Strom' }]);
+});
+
+test('matchMembers ignores letters that only differ by Turkish or Polish marks', () => {
+	const members = [
+		{ id: 'isil', name: 'Isil' },
+		{ id: 'bak', name: 'Bak' },
+	];
+	const matched = matchMembers(['Işıl', 'Bąk'], members);
+	assert.equal(matched.get('Işıl'), 'isil');
+	assert.equal(matched.get('Bąk'), 'bak');
+});
+
+test('matchMembers keeps members apart who differ only by such a mark', () => {
+	const members = [
+		{ id: 'plain', name: 'Bak' },
+		{ id: 'accented', name: 'Bąk' },
+	];
+	assert.equal(matchMembers(['Bąk'], members).get('Bąk'), 'accented');
+	assert.equal(matchMembers(['bak'], members).get('bak'), 'plain');
+	assert.equal(matchMembers(['Bák'], members).get('Bák'), null);
 });
 
 test('matchMembers does not guess between short names that differ by one letter', () => {

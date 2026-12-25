@@ -2,91 +2,95 @@ import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { DESCRIPTION_MAX_LENGTH } from './expense-constants';
 import { MAX_IMPORT_ROWS } from './import-body';
 import {
-	detectDelimiter,
+	detectDayFirst,
 	distributeRemainder,
 	findColumnIndex,
 	parseAmountToCents,
-	parseCsv,
-	parseDateIso,
+	parseExportDate,
+	readCsvTable,
 	rejectForeignCurrencyRow,
-	stripBom,
 } from './import-csv-helpers';
 import type { ParsedExpense, ParsedSplit, RejectedRow } from './import-types';
 
 const PARTICIPANT_HEADERS = ['teilnehmer', 'participants', 'participantes', 'für']; // i18n-ignore import parser column names
+
+function readColumns(header: readonly string[]) {
+	const columns = {
+		date: findColumnIndex(header, ['datum', 'date', 'fecha']),
+		description: findColumnIndex(header, [
+			'beschreibung',
+			'titel',
+			'description',
+			'descripcion',
+			'titulo',
+		]),
+		amount: findColumnIndex(header, ['betrag', 'kosten', 'amount', 'importe', 'coste', 'costo']),
+		paidBy: findColumnIndex(header, [
+			'bezahlt von',
+			'zahler',
+			'payer',
+			'paid by',
+			'pagado por',
+			'pagador',
+		]),
+		participants: findColumnIndex(header, PARTICIPANT_HEADERS),
+		currency: findColumnIndex(header, ['währung', 'wahrung', 'currency', 'moneda']), // i18n-ignore import parser column names
+	};
+	const required = [columns.date, columns.description, columns.amount, columns.paidBy];
+	return required.includes(-1) ? null : columns;
+}
 
 export function parseSplidCsv(
 	csv: string,
 	rejected?: RejectedRow[],
 	locale: Locale = DEFAULT_LOCALE,
 ): ParsedExpense[] {
-	const firstNewline = csv.indexOf('\n');
-	const headerLine = firstNewline === -1 ? csv : csv.slice(0, firstNewline);
-	const delimiter = detectDelimiter(stripBom(headerLine));
-	const rows = parseCsv(csv, delimiter);
-	if (rows.length < 2) return [];
-	const header = rows[0]?.fields ?? [];
-	const idxDate = findColumnIndex(header, ['datum', 'date', 'fecha']);
-	const idxDesc = findColumnIndex(header, [
-		'beschreibung',
-		'titel',
-		'description',
-		'descripcion',
-		'titulo',
-	]);
-	const idxAmount = findColumnIndex(header, [
-		'betrag',
-		'kosten',
-		'amount',
-		'importe',
-		'coste',
-		'costo',
-	]);
-	const idxPaidBy = findColumnIndex(header, [
-		'bezahlt von',
-		'zahler',
-		'payer',
-		'paid by',
-		'pagado por',
-		'pagador',
-	]);
-	const idxParticipants = findColumnIndex(header, PARTICIPANT_HEADERS);
-	const idxCurrency = findColumnIndex(header, ['währung', 'wahrung', 'currency', 'moneda']); // i18n-ignore import parser column names
-	if (idxDate === -1 || idxDesc === -1 || idxAmount === -1 || idxPaidBy === -1) return [];
+	const table = readCsvTable(csv, (fields) => readColumns(fields) !== null);
+	if (!table) return [];
+	const columns = readColumns(table.header);
+	if (!columns) return [];
+	const { rows } = table;
+	// German exports of an undecided file read month first, as `parseDateIso` does.
+	const dayFirst = detectDayFirst(
+		rows.map((row) => row.fields[columns.date] ?? ''),
+		locale !== 'de',
+	);
 
 	const out: ParsedExpense[] = [];
-	for (let r = 1; r < rows.length; r += 1) {
+	for (const row of rows) {
 		// The routes answer too_many_rows past the limit, so parsing further is wasted work.
 		if (out.length > MAX_IMPORT_ROWS || (rejected?.length ?? 0) > MAX_IMPORT_ROWS) break;
-		const fields = rows[r]?.fields ?? [];
-		const line = rows[r]?.lineNumber ?? r + 1;
+		const { fields, lineNumber: line } = row;
 		const warnings: string[] = [];
-		const descRaw = (fields[idxDesc] ?? '').trim().slice(0, DESCRIPTION_MAX_LENGTH).trimEnd();
+		const descRaw = (fields[columns.description] ?? '')
+			.trim()
+			.slice(0, DESCRIPTION_MAX_LENGTH)
+			.trimEnd();
 		if (!descRaw) continue;
-		const date = parseDateIso(fields[idxDate] ?? '', locale);
+		const date = parseExportDate(fields[columns.date] ?? '', dayFirst);
 		if (!date) {
 			rejected?.push({ line, reason: 'date_invalid', description: descRaw });
 			continue;
 		}
-		const totalCents = parseAmountToCents(fields[idxAmount] ?? '');
+		const totalCents = parseAmountToCents(fields[columns.amount] ?? '');
 		if (totalCents === null || totalCents <= 0) {
 			rejected?.push({ line, reason: 'amount_invalid', description: descRaw });
 			continue;
 		}
-		const paidByName = (fields[idxPaidBy] ?? '').trim();
+		const paidByName = (fields[columns.paidBy] ?? '').trim();
 		if (!paidByName) {
 			rejected?.push({ line, reason: 'payer_missing', description: descRaw });
 			continue;
 		}
-		if (idxCurrency !== -1) {
-			const currencyRaw = (fields[idxCurrency] ?? 'EUR').trim().toUpperCase();
+		if (columns.currency !== -1) {
+			const currencyRaw = (fields[columns.currency] ?? 'EUR').trim().toUpperCase();
 			if (currencyRaw && currencyRaw !== 'EUR') {
 				rejectForeignCurrencyRow(rejected, line, currencyRaw, descRaw);
 				continue;
 			}
 		}
 		const participantsRaw =
-			idxParticipants === -1 ? paidByName : (fields[idxParticipants] ?? '').trim();
+			columns.participants === -1 ? paidByName : (fields[columns.participants] ?? '').trim();
 		const participants = participantsRaw
 			.split(/[,;|]/)
 			.map((s) => s.trim())

@@ -146,3 +146,14 @@ test('Tricount: negative share cells, year-first slash dates and a comma-joined 
 		[[3, 'multiple_payers']],
 	);
 });
+
+test('Tricount: French share columns are recognised', () => {
+	const csv = [
+		'Titre,Montant,Devise,Date,Payé par,Impacté à Anna,Impacté à Ben',
+		'Courses,20.00,EUR,2026-09-12,Anna,10.00,10.00',
+	].join('\n');
+	assert.deepEqual(parseTricountCsv(csv)[0]?.splits, [
+		{ memberName: 'Anna', amountCents: 1000 },
+		{ memberName: 'Ben', amountCents: 1000 },
+	]);
+});

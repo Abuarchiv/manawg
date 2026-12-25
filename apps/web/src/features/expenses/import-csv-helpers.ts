@@ -1,5 +1,6 @@
 import { eurosToCents } from '@/core/utils/amount';
 import { AMOUNT_MAX_CENTS } from '@/features/expenses/expense-constants';
+import { foldText } from '@/shared/i18n/lexicon/fold';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { type ParsedSplit, type RejectedRow, UNKNOWN_NAME } from './import-types';
 
@@ -8,12 +9,7 @@ const MAX_PLAUSIBLE_YEAR = 2100;
 const BOM = '﻿';
 
 export function normalizeMemberName(name: string): string {
-	return name
-		.normalize('NFD')
-		.replace(/̀|́|̂|̃|̄|̆|̇|̈|̊|̋|̌|̧/g, '')
-		.toLowerCase()
-		.trim()
-		.replace(/\s+/g, ' ');
+	return foldText(name).trim().replace(/\s+/g, ' ');
 }
 
 export function stripBom(input: string): string {
@@ -259,16 +255,16 @@ const NUMERIC_DATE = /^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})(?!\d)/;
 
 /**
  * Whether slash dates in one file read day first. The file decides (a first number above 12 means
- * day first, a second one means month first); an undecided file reads day first, like both apps.
+ * day first, a second one means month first); an undecided file reads as `undecided` says.
  */
-export function detectDayFirst(values: readonly string[]): boolean {
+export function detectDayFirst(values: readonly string[], undecided = true): boolean {
 	for (const value of values) {
 		const match = value.trim().match(NUMERIC_DATE);
 		if (!match) continue;
 		if (Number(match[1]) > 12) return true;
 		if (Number(match[2]) > 12) return false;
 	}
-	return true;
+	return undecided;
 }
 
 /** `parseDateIso` for exports whose slash and dash dates follow the file, not the UI language. */

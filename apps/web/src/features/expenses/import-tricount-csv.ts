@@ -20,7 +20,8 @@ const COLUMN_CURRENCY = ['currency', 'währung', 'wahrung', 'devise']; // i18n-i
 const COLUMN_DATE = ['date & time', 'date and time', 'date', 'datum', 'transaction date'];
 const COLUMN_PAID_BY = ['paid by', 'payer', 'bezahlt von', 'paye par'];
 const COLUMN_TYPE = ['transaction type', 'type', 'transaktionstyp'];
-const SHARE_COLUMN = /^(?:impacted(?: to| for)?|paid for|bezahlt für|share(?: of)?)[\s:]+(.+)$/i; // i18n-ignore import parser column names
+const SHARE_COLUMN =
+	/^(?:impacted(?: to| for)?|paid for|bezahlt für|impact[ée] [àa]|share(?: of)?)[\s:]+(.+)$/i; // i18n-ignore import parser column names
 // "Money transfer", "Reimbursement" and "Balance" repay a debt instead of buying something.
 const TRANSFER_TYPE = /transfer|reimburs|remboursement|balance|settle|payment|überweis|erstattung/i; // i18n-ignore import parser column names
 // Income is money the group received; an expense here cannot go backwards.

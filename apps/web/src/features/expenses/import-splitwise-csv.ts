@@ -2,13 +2,15 @@ import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { DESCRIPTION_MAX_LENGTH } from './expense-constants';
 import { MAX_IMPORT_COLUMNS, MAX_IMPORT_ROWS } from './import-body';
 import {
+	type CsvRow,
+	detectDayFirst,
 	detectDelimiter,
 	distributeRemainder,
 	findColumnIndex,
 	lowerKey,
 	parseAmountToCents,
 	parseCsv,
-	parseDateIso,
+	parseExportDate,
 	rejectForeignCurrencyRow,
 	stripBom,
 } from './import-csv-helpers';
@@ -48,6 +50,27 @@ const SPLITWISE_KNOWN_COLS = new Set([
 	'last modified by',
 ]);
 
+// Splitwise writes Date, Description, Category, Cost, Currency and then one column per person, in
+// this order in every language. That reads an export whose column names are not listed above.
+const LAYOUT = { date: 0, description: 1, category: 2, cost: 3, currency: 4, members: 5 };
+
+/** Whether most rows with a cost have a date, a currency code and net balances adding up to zero. */
+function hasSplitwiseLayout(header: readonly string[], rows: readonly CsvRow[]): boolean {
+	if (header.length <= LAYOUT.members) return false;
+	const priced = rows.filter((row) => (row.fields[LAYOUT.cost] ?? '').trim() !== '');
+	const fitting = priced.filter(({ fields }) => {
+		const nets = fields.slice(LAYOUT.members).map((value) => parseAmountToCents(value) ?? 0);
+		return (
+			parseExportDate(fields[LAYOUT.date] ?? '', true) !== null &&
+			parseAmountToCents(fields[LAYOUT.cost] ?? '') !== null &&
+			/^[A-Z]{3}$/.test((fields[LAYOUT.currency] ?? '').trim()) &&
+			nets.some((net) => net !== 0) &&
+			Math.abs(nets.reduce((acc, net) => acc + net, 0)) <= nets.length
+		);
+	});
+	return fitting.length * 2 > priced.length;
+}
+
 export function parseSplitwiseCsv(
 	csv: string,
 	rejected?: RejectedRow[],
@@ -60,9 +83,9 @@ export function parseSplitwiseCsv(
 	if (rows.length < 2) return [];
 	const header = rows[0]?.fields ?? [];
 	if (header.length > MAX_IMPORT_COLUMNS) return [];
-	const idxDate = findColumnIndex(header, ['date', 'datum', 'fecha']);
-	const idxDesc = findColumnIndex(header, ['description', 'beschreibung', 'descripcion']);
-	const idxCost = findColumnIndex(header, [
+	let idxDate = findColumnIndex(header, ['date', 'datum', 'fecha']);
+	let idxDesc = findColumnIndex(header, ['description', 'beschreibung', 'descripcion']);
+	let idxCost = findColumnIndex(header, [
 		'cost',
 		'kosten',
 		'coste',
@@ -71,17 +94,35 @@ export function parseSplitwiseCsv(
 		'betrag',
 		'importe',
 	]);
-	const idxCurrency = findColumnIndex(header, ['currency', 'währung', 'wahrung', 'moneda']); // i18n-ignore import parser column names
-	const idxCategory = findColumnIndex(header, ['category', 'kategorie', 'categoria']);
+	let idxCurrency = findColumnIndex(header, ['currency', 'währung', 'wahrung', 'moneda']); // i18n-ignore import parser column names
+	let idxCategory = findColumnIndex(header, ['category', 'kategorie', 'categoria']);
+	// A missing currency name counts too: a foreign-currency column must not pass as euros.
+	const byLayout =
+		[idxDate, idxDesc, idxCost, idxCurrency].includes(-1) &&
+		hasSplitwiseLayout(header, rows.slice(1));
+	if (byLayout) {
+		({
+			date: idxDate,
+			description: idxDesc,
+			category: idxCategory,
+			cost: idxCost,
+			currency: idxCurrency,
+		} = LAYOUT);
+	}
 	if (idxDate === -1 || idxDesc === -1 || idxCost === -1) return [];
+	// German exports of an undecided file read month first, as `parseDateIso` does.
+	const dayFirst = detectDayFirst(
+		rows.slice(1).map((row) => row.fields[idxDate] ?? ''),
+		locale !== 'de',
+	);
 
 	const memberColumns: { index: number; name: string }[] = [];
 	const ignoredColumns: string[] = [];
-	for (let i = 0; i < header.length; i += 1) {
+	for (let i = byLayout ? LAYOUT.members : 0; i < header.length; i += 1) {
 		const raw = (header[i] ?? '').trim();
 		const key = lowerKey(raw);
 		if (!key) continue;
-		if (SPLITWISE_KNOWN_COLS.has(key) || key.startsWith('wahrung')) continue;
+		if (!byLayout && (SPLITWISE_KNOWN_COLS.has(key) || key.startsWith('wahrung'))) continue;
 		const hasAmount = rows.slice(1).some((row) => {
 			const value = (row.fields[i] ?? '').trim();
 			return value !== '' && parseAmountToCents(value) !== null;
@@ -112,7 +153,11 @@ export function parseSplitwiseCsv(
 		}
 		const descRaw = (fields[idxDesc] ?? '').trim().slice(0, DESCRIPTION_MAX_LENGTH).trimEnd();
 		if (!descRaw || /^(total balance|gesamtsaldo|saldo total)$/i.test(descRaw)) continue;
-		const date = parseDateIso(fields[idxDate] ?? '', locale);
+		// The balance footer, whose label is only known in some languages.
+		if (byLayout && !(fields[idxCategory] ?? '').trim() && !(fields[idxCost] ?? '').trim()) {
+			continue;
+		}
+		const date = parseExportDate(fields[idxDate] ?? '', dayFirst);
 		if (!date) {
 			rejected?.push({ line, reason: 'date_invalid', description: descRaw });
 			continue;
