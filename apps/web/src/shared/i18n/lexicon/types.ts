@@ -1,3 +1,5 @@
+import type { ChoreRule, EventRule, ExpenseRule, GroceryRule } from '../../things/rules';
+
 type Words = readonly string[];
 
 /**
@@ -36,5 +38,22 @@ export interface Lexicon {
 		/** Labels a line that is no purchase: cash, change, tax. */
 		ignore: Words;
 		paidBy: Words;
+	};
+	/**
+	 * Words that pick the photo of a text, one pattern per rule of `shared/things/rules.ts`, matched
+	 * against folded text. Null where the language has no word for it.
+	 */
+	things: {
+		chores: Record<ChoreRule, RegExp | null>;
+		groceries: Record<GroceryRule, RegExp | null>;
+		expenses: Record<ExpenseRule, RegExp | null>;
+		events: Record<EventRule, RegExp | null>;
+	};
+	/** Stripped from a post, as written, before it is matched; flags `iu`. */
+	post: {
+		/** Only looks like a thing: German "ich bin" is no bin. */
+		noThing: RegExp | null;
+		/** Where something happens, which is not what a post is about: the lamp "im Flur". */
+		place: RegExp | null;
 	};
 }
