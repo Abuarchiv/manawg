@@ -1,10 +1,4 @@
-import type { Locale } from './locale';
-
-const INTL_TAGS: Record<Locale, string> = { de: 'de-DE', en: 'en-GB', es: 'es-ES' };
-
-export function intlTag(locale: Locale): string {
-	return INTL_TAGS[locale];
-}
+import { intlTag, type Locale } from './locale';
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();

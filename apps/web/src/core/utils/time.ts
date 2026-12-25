@@ -1,5 +1,5 @@
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
 const MS_PER_MINUTE = 60_000;
@@ -37,17 +37,6 @@ const FORMATTER_WORDS: Record<
 	en: { unknownDate: 'Date unknown', unknownTime: 'Time unknown', rangeTo: 'to' },
 	es: { unknownDate: 'Fecha desconocida', unknownTime: 'Hora desconocida', rangeTo: 'a' },
 };
-
-/**
- * Day and month options: padded numbers in German ("06.10."), day plus short month name in
- * English ("6 Oct"), unpadded numbers in Spanish ("6/10").
- */
-export function dayMonthOptions(locale: Locale, withYear = false): Intl.DateTimeFormatOptions {
-	const year = withYear ? { year: 'numeric' as const } : {};
-	if (locale === 'de') return { day: '2-digit', month: '2-digit', ...year };
-	if (locale === 'es') return { day: 'numeric', month: 'numeric', ...year };
-	return { day: 'numeric', month: 'short', ...year };
-}
 
 function shortDateTime(locale: Locale): Intl.DateTimeFormatOptions {
 	return { ...dayMonthOptions(locale), hour: '2-digit', minute: '2-digit' };

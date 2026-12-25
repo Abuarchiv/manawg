@@ -1,5 +1,4 @@
-import { intlTag } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { intlTag, type Locale } from '@/shared/i18n/locale';
 
 export const INVENTORY_LIST_LIMIT = 1000;
 

@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { dateTimeFormat, intlTag, numberFormat } = await import('./intl');
-
-test('intl tags are de-DE, en-GB and es-ES', () => {
-	assert.equal(intlTag('de'), 'de-DE');
-	assert.equal(intlTag('en'), 'en-GB');
-	assert.equal(intlTag('es'), 'es-ES');
-});
+const { dateTimeFormat, numberFormat } = await import('./intl');
 
 test('de-DE formats like the existing call sites', () => {
 	const euro = { style: 'currency', currency: 'EUR' } as const;

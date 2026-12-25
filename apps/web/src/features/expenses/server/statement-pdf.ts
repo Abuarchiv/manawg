@@ -1,9 +1,9 @@
 import 'server-only';
 import { serverT } from '@/core/i18n/server-t';
 import { formatEuroCents } from '@/core/utils/money';
-import { dayMonthOptions, formatDayMonthYear } from '@/core/utils/time';
+import { formatDayMonthYear } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import type { MonthlyStatement } from '../monthly-statement';
 import {
 	CONTENT_WIDTH,
