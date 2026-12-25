@@ -37,6 +37,9 @@ settled.
 - When the second person joins a flat and the first one has no push notifications, they get one
   email saying who moved in, with a button that opens the flat. Once per flat, with the same opt-out
   as the other setup emails. Nothing to do on a self-hosted instance.
+- After saving your own absence, the plan asks whether your chores due in that time should go to
+  flatmates, and shows who would take each. Nothing changes without that tap, and nothing is handed
+  back afterwards. Nothing to do on a self-hosted instance.
 
 ### Changed
 

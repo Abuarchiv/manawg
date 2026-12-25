@@ -65,6 +65,7 @@ export default {
 		absenceOverlaps: 'This person already has time away in that period.',
 		notOwner: 'Only the person themselves or a flat admin can add this.',
 		reasonInvalid: 'The reason can be at most {max} characters long.',
+		handoverSubject: 'The chores could not be handed over',
 		createSubject: 'The cleaning task could not be saved',
 		createFallback: 'The task could not be added. Try again in a moment.',
 		editSubject: 'The task could not be edited',
@@ -241,6 +242,16 @@ export default {
 		removeForbidden: 'Only the person themselves or a flat admin can remove this time away.',
 		removedNamed: 'Time away for {name} removed.',
 		removed: 'Time away removed.',
+	},
+	handover: {
+		title: 'Hand over chores?',
+		body: '{count, plural, one {Absence saved. One of your chores is due during that time.} other {Absence saved. # of your chores are due during that time.}}',
+		row: 'To {name}, due {day}',
+		confirm: 'Hand over',
+		keep: 'Keep them',
+		done: '{count, plural, one {# chore handed over.} other {# chores handed over.}}',
+		skipped:
+			'{count, plural, one {One chore changed in the meantime and stays as it is.} other {# chores changed in the meantime and stay as they are.}}',
 	},
 	divide: {
 		all: '{who, select, self {All {count, number} chores are yours} other {All {count, number} chores are with {name}}}',
