@@ -1,5 +1,12 @@
+import dynamic from 'next/dynamic';
 import { useId } from 'react';
-import { Checkbox } from '@/components/animate-ui/components/base/checkbox';
+
+/** Few chores have such a note, so the box stays out of the first load. */
+const Checkbox = dynamic(
+	() =>
+		import('@/components/animate-ui/components/base/checkbox').then((module) => module.Checkbox),
+	{ ssr: false, loading: () => <span className="size-5 shrink-0" /> },
+);
 
 /** The lines of a note to tick while at it. Nothing is stored and nothing waits for a tick. */
 export function NoteChecklist({ lines }: { lines: string[] }) {

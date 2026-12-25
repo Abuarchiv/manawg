@@ -13,9 +13,6 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { AbsenceSheet, AwayRow } from '@/features/chores/components/AbsenceSheet';
 import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
-import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
-import { ChoreEditDrawer } from '@/features/chores/components/ChoreEditDrawer';
-import { ChoreForm } from '@/features/chores/components/ChoreForm';
 import {
 	ChoreListEmpty,
 	EmptyStage,
@@ -38,9 +35,25 @@ import { usePlanEvents } from './_hooks/use-plan-events';
 const loadConfirm = () =>
 	import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog);
 const ConfirmDialog = dynamic(loadConfirm, { ssr: false });
+const loadComplete = () =>
+	import('@/features/chores/components/ChoreCompleteDialog').then(
+		(module) => module.ChoreCompleteDialog,
+	);
+const ChoreCompleteDialog = dynamic(loadComplete, { ssr: false });
+// Closed on arrival, so the forms load after the plan is on screen.
+const ChoreForm = dynamic(
+	() => import('@/features/chores/components/ChoreForm').then((module) => module.ChoreForm),
+	{ ssr: false },
+);
+const ChoreEditDrawer = dynamic(
+	() =>
+		import('@/features/chores/components/ChoreEditDrawer').then((module) => module.ChoreEditDrawer),
+	{ ssr: false },
+);
 
 export default function ChoresPage() {
 	usePreload(loadConfirm);
+	usePreload(loadComplete);
 	const t = useTranslations('chores.page');
 	const tRow = useTranslations('chores.row');
 	const { wg, members, identity, isAdmin } = useWg();

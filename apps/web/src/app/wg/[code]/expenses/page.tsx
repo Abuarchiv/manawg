@@ -23,7 +23,6 @@ import { ExpenseHistory } from '@/features/expenses/components/ledger/ExpenseHis
 import { LedgerSkeleton } from '@/features/expenses/components/ledger/LedgerSkeleton';
 import { recordedPayments } from '@/features/expenses/components/ledger/ledger-days';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
-import { MissingPeople } from '@/features/expenses/components/recurring/MissingPeople';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { useExpensesPage } from '@/features/expenses/hooks/use-expenses-page';
 import { monthlyLoad } from '@/features/expenses/monthly-load';
@@ -50,6 +49,15 @@ const loadExpenseForm = () =>
 	);
 
 const ExpenseFormSection = dynamic(loadExpenseForm, { ssr: false, loading: ExpenseFormLoading });
+
+/** Only there while a fixed cost leaves someone out. */
+const MissingPeople = dynamic(
+	() =>
+		import('@/features/expenses/components/recurring/MissingPeople').then(
+			(module) => module.MissingPeople,
+		),
+	{ ssr: false },
+);
 
 /** Only there when a link opens one template. */
 const RecurringExpensesSection = dynamic(

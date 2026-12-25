@@ -10,11 +10,8 @@ import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useText } from '@/components/wg/use-text';
 import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-insights';
 import { formatEuroCents } from '@/core/utils/money';
-import { getChoreStatus } from '@/features/chores/chore-status';
-import {
-	ChoreCompleteDialog,
-	completeTriggerLabel,
-} from '@/features/chores/components/ChoreCompleteDialog';
+import { completeTriggerLabel, getChoreStatus } from '@/features/chores/chore-status';
+import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { EventPicture } from '@/features/events/components/EntryPicture';
 import type { Locale } from '@/shared/i18n/locale';

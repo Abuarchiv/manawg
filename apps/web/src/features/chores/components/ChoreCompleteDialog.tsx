@@ -15,23 +15,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { NextAssignee } from '@/features/chores/chore-completion';
-import type { ChoreAction } from '@/features/chores/chore-status';
 import { noteChecklist } from '@/features/chores/note-checklist';
-import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { hyphenated } from './ChoreFace';
 import { NoteChecklist } from './NoteChecklist';
-
-/** Trigger wording: Start and cleaning plan use the same labels. */
-export function completeTriggerLabel(title: string, action: ChoreAction): Message {
-	return {
-		key:
-			action === 'catchUp'
-				? 'chores.completeDialog.trigger.catchUp'
-				: 'chores.completeDialog.trigger.complete',
-		values: { title },
-	};
-}
 
 /** Second step when completing, shared by Start and cleaning plan. */
 export function ChoreCompleteDialog({

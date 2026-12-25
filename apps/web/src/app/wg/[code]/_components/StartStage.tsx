@@ -11,11 +11,12 @@ import { useText } from '@/components/wg/use-text';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
-import { calendarDayDistance, getChoreStatus } from '@/features/chores/chore-status';
 import {
-	ChoreCompleteDialog,
+	calendarDayDistance,
 	completeTriggerLabel,
-} from '@/features/chores/components/ChoreCompleteDialog';
+	getChoreStatus,
+} from '@/features/chores/chore-status';
+import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import { hyphenated, titleFit } from '@/features/chores/components/ChoreFace';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import type { Locale } from '@/shared/i18n/locale';
