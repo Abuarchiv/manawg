@@ -27,7 +27,6 @@ export function renderWelcomeMail(input: {
 		locale,
 		subject: t('welcome.subject'),
 		preheader: t('welcome.preheader'),
-		eyebrow: 'ManaWG',
 		title: t('welcome.title'),
 		blocks: [
 			{
@@ -72,9 +71,9 @@ export function renderInvitationMail(input: {
 		locale,
 		subject: t('invitation.subject', title),
 		preheader: t('invitation.preheader', { count: names.length }),
-		eyebrow: t('invitation.eyebrow'),
 		title: t('invitation.title', title),
-		blocks: [{ kind: 'people', names, caption }],
+		plate: 'banquet',
+		blocks: [{ kind: 'people', names, caption, order: input.memberNames }],
 		button: { label: t('invitation.button'), url: joinUrl },
 		linkFallback: joinUrl,
 		footerNote: t('invitation.footer', {
@@ -159,7 +158,6 @@ export function renderSoloInviteMail(input: {
 		locale,
 		subject: t('soloInvite.subject', wg),
 		preheader: t('soloInvite.preheader'),
-		eyebrow: t('soloInvite.eyebrow'),
 		title: t('soloInvite.title', wg),
 		blocks: [{ kind: 'paragraph', text: t('soloInvite.body') }],
 		button: { label: t('soloInvite.button'), url: WG_PATH(input.shareCode) },
@@ -194,7 +192,6 @@ export function renderSoloInviteFollowUpMail(input: {
 		locale,
 		subject: t('soloInviteFollowUp.subject', wg),
 		preheader: t('soloInviteFollowUp.preheader'),
-		eyebrow: t('soloInvite.eyebrow'),
 		title: t('soloInviteFollowUp.title', wg),
 		blocks: [
 			{ kind: 'paragraph', text: t('soloInviteFollowUp.body') },
@@ -241,7 +238,6 @@ export function renderAccountDeletedMail(locale: Locale = DEFAULT_LOCALE): Rende
 		locale,
 		subject: t('accountDeleted.subject'),
 		preheader: t('accountDeleted.preheader'),
-		eyebrow: 'ManaWG',
 		title: t('accountDeleted.title'),
 		blocks: [
 			{ kind: 'paragraph', text: t('accountDeleted.removed') },

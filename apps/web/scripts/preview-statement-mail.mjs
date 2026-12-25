@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { APP_ORIGIN } from '../src/core/mail/brand-mail.ts';
 import { buildMonthlyStatement } from '../src/features/expenses/monthly-statement.ts';
 import { renderStatementMail } from '../src/features/expenses/statement-mail.ts';
 
@@ -67,10 +68,15 @@ for (const [name, variant] of Object.entries(variants)) {
 		...variant,
 	});
 	const file = resolve(out, `${name}.html`);
-	await writeFile(file, mail.html.replaceAll('https://app.manawg.com/email/', `${markDir}/`));
+	await writeFile(file, mail.html.replaceAll(`${APP_ORIGIN}/email/`, `${markDir}/`));
 	await writeFile(resolve(out, `${name}.txt`), mail.text);
 	await page.goto(pathToFileURL(file).href);
 	await page.screenshot({ path: resolve(out, `${name}.png`), fullPage: true });
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.screenshot({ path: resolve(out, `${name}-dark.png`), fullPage: true });
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.setViewportSize({ width: 680, height: 800 });
 	log(`${name}: ${mail.subject} | ${mail.preheader}`);
 }
 await browser.close();
