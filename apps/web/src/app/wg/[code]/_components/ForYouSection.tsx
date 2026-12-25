@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
 import type { ChoreDue } from '@/composition/dashboard-data';
-import type { TodayImportantItem } from '@/composition/dashboard-insights';
+import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-insights';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 import { StartStage } from './StartStage';
@@ -112,6 +112,7 @@ export function ForYouSection({
 						waiting={waitingChore}
 						doneToday={doneToday}
 						hasPlan={hasPlan}
+						freeDue={items.some((item) => isFreeDueChore(item))}
 						choresHref={choresHref}
 						completion={completion}
 					/>

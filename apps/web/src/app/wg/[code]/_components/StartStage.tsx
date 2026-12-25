@@ -45,6 +45,7 @@ export function StartStage({
 	waiting,
 	doneToday,
 	hasPlan,
+	freeDue,
 	choresHref,
 	completion,
 }: {
@@ -56,6 +57,8 @@ export function StartStage({
 	/** Title of the chore finished last today; without one, the day never had any. */
 	doneToday: string | undefined;
 	hasPlan: boolean;
+	/** A chore nobody is on waits in the rows below. */
+	freeDue: boolean;
 	choresHref: string;
 	completion: HomeChoreCompletion;
 }) {
@@ -93,6 +96,8 @@ export function StartStage({
 					}
 				/>
 			);
+		// "Nothing today" would contradict the free chore below.
+		if (freeDue && !doneToday) return null;
 		// A free day needs no large surface: the page goes on with what the flat did.
 		return (
 			<PlaceStrip

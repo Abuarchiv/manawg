@@ -10,7 +10,7 @@ export default {
 		inDays: 'in {count, plural, one {# day} other {# days}}',
 	},
 	today: {
-		unassigned: 'Not assigned yet',
+		unassigned: 'Not taken',
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} is still missing',
 		shoppingDetail: '{count, plural, one {# open item} other {# open items}}',

@@ -84,6 +84,9 @@ settled.
   chores. Before, the reminders stopped after the day after.
 - Adding an expense while you are alone in the flat now says that it counts only for you and can be
   changed later, where nothing about the split was shown before.
+- The home screen lists up to three chores nobody is assigned to that are due today or overdue,
+  with a button to take one over, instead of saying that there is no chore. Members marked as away
+  do not see them. Nothing to do on a self-hosted instance.
 
 ### Fixed
 
