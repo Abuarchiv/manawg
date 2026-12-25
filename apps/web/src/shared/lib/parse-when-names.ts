@@ -27,8 +27,11 @@ export function monthNames(locales: readonly Locale[]): Map<string, number> {
 				return Array.from({ length: 12 }, (_, month) => {
 					const date = new Date(Date.UTC(2026, month, 15));
 					const part = inDate.formatToParts(date).find((p) => p.type === 'month')?.value;
-					return [alone.format(date), part ?? ''].map(
-						(name) => [name.replace(/\.$/, ''), month + 1] as const,
+					return (
+						[alone.format(date), part ?? '']
+							// Portuguese abbreviates a month in a date to its number: "06".
+							.filter((name) => !/\d/.test(name))
+							.map((name) => [name.replace(/\.$/, ''), month + 1] as const)
 					);
 				}).flat();
 			}),
@@ -73,4 +76,15 @@ export function countedPattern(lexicons: readonly Lexicon[]): string {
 export function hourWordPattern(lexicons: readonly Lexicon[]): string {
 	const words = lexicons.flatMap(({ dates }) => dates.hourWords).map((word) => foldText(word));
 	return `(?:${words.join('|')})`;
+}
+
+type Span = [number, number];
+/** A find in the folded text. */
+export type Found<T> = { value: T; span: Span };
+
+/** Blanked out, not removed, so that positions stay. */
+export function blank(text: string, phrases: readonly string[]): string {
+	return text.replace(new RegExp(alternation(phrases), 'gu'), (phrase) =>
+		' '.repeat(phrase.length),
+	);
 }

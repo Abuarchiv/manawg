@@ -11,7 +11,7 @@ export default {
 		units: [
 			...['x', '×', 'l', 'lt', 'litro', 'litri', 'ml', 'cl'],
 			...['g', 'gr', 'grammo', 'grammi', 'hg', 'etto', 'etti', 'kg', 'kilo', 'chilo', 'chili'],
-			...['pz', 'pz.', 'pezzo', 'pezzi', 'dozzina', 'dozzine'],
+			...['pz', 'pz.', 'gr.', 'lt.', 'kg.', 'ml.', 'pezzo', 'pezzi', 'dozzina', 'dozzine'],
 		],
 		packaging: [
 			...['confezione', 'confezioni', 'conf', 'conf.', 'pacco', 'pacchi'],
@@ -34,7 +34,7 @@ export default {
 			...['tanica', 'taniche'],
 			...['rete', 'reti', 'cassa', 'casse', 'fetta', 'fette'],
 		],
-		connectors: ['di'],
+		connectors: ['di', "d'", 'd’'],
 		bareConnectors: [],
 		// The later words make "fette biscottate" or "sacchi spazzatura" one item.
 		noContents: [
@@ -48,8 +48,14 @@ export default {
 		today: ['oggi', 'stamattina', 'stamani', 'stasera', 'stanotte'],
 		tomorrow: ['domani', 'domattina'],
 		dayAfterTomorrow: ['dopodomani', 'dopo domani'],
+		// "tra 3 giorni" comes from `Intl`, "fra" and written numbers do not.
+		inDays: ['due', 'tre', 'quattro', 'cinque', 'sei', 'sette'].flatMap((word, index) =>
+			[`fra ${word} giorni`, `tra ${word} giorni`, `fra ${index + 2} giorni`].map(
+				(phrase) => [phrase, index + 2] as const,
+			),
+		),
 		next: ['prossimo', 'prossima', 'prossimi', 'prossime', 'che viene'],
-		weekdayExtra: [['domeniche'], [], [], [], [], [], ['sabati']],
+		weekdayExtra: [['domeniche'], [], [], [], [], [], ['sab', 'sabati']],
 		// "ven" is left out: Spanish "Ven a las 20:00" means "come at eight".
 		weekdayShort: [['dom'], ['lun'], ['mar'], ['mer'], ['gio'], [], ['sab']],
 		weekdayLowercase: ['dom.', 'lun.', 'mer.', 'gio.', 'ven.', 'sab.'],
@@ -66,10 +72,10 @@ export default {
 			...['giorno', 'giorni', 'settimana', 'settimane', 'mese', 'mesi', 'anno', 'anni'],
 			...['persona', 'persone', 'gradi', 'volte'],
 		],
-		until: ['a', 'alle', 'fino a', 'fino alle'],
+		until: ['a', 'alle', 'e le', 'fino a', 'fino alle'],
 		and: ['e', 'e le'],
 		between: ['tra', 'fra', 'tra le', 'fra le'],
-		rangeFrom: ['dalle', 'dalle ore'],
+		rangeFrom: ['dalle', 'dalle ore', 'tra le', 'fra le'],
 		minutesBefore: [],
 		minutesAfter: [
 			['e mezza', 30],
@@ -77,6 +83,15 @@ export default {
 			['e un quarto', 15],
 			['e tre quarti', 45],
 			['meno un quarto', -15],
+			['e cinque', 5],
+			['e dieci', 10],
+			['e venti', 20],
+			['meno cinque', -5],
+			['meno 5', -5],
+			['meno dieci', -10],
+			['meno 10', -10],
+			['meno venti', -20],
+			['meno 20', -20],
 		],
 		minuteJoiner: ['e'],
 		unclearClock: [],
@@ -84,18 +99,22 @@ export default {
 		// No bare "sera": it is the Spanish "será".
 		pm: [
 			...['stasera', 'questa sera', 'di sera', 'della sera', 'la sera', 'in serata'],
+			...['di stasera', 'di questa sera', 'di domani sera'],
+			...DAYS.map((day) => `di ${day} sera`),
 			...['pomeriggio', 'di pomeriggio', 'del pomeriggio', 'nel pomeriggio'],
 			...DAYS.flatMap((day) => [`${day} sera`, `${day} pomeriggio`]),
 		],
 		night: ['notte', 'stanotte', 'di notte'],
 		notPm: ['buona sera', 'buona serata', 'buon pomeriggio', 'buona notte'],
 		// "set", "ago" and the German "mag" are words of their own.
+		dayMarkers: ['il'],
 		capitalizedMonths: ['set', 'ago', 'mag'],
 	},
 	receipts: {
 		total: [
 			...['totale', 'totale complessivo', 'totale euro', 'totale eur', 'importo'],
 			...['importo totale', 'importo pagato', 'totale da pagare', 'da pagare'],
+			...['in totale', 'in tutto'],
 		],
 		subtotal: ['subtotale'],
 		ignore: [
@@ -131,7 +150,8 @@ export default {
 				/(?<!con la |con )\bcarta\b(?! (?:igienica|assorbente|forno|da forno|(?:da )?cucina|di credito|d['’]identita|prepagata))|cartacce/,
 			greenbin: /\bumido\b|rifiuti organici|l['’]organico\b|bidone dell['’]organico/,
 			'sofa:bulky': /ingombranti/,
-			trashbag: /spazzatura|immondizia|pattumiera|\bpattume\b|\brifiuti\b|mondezza|\bbidon[ei]\b/,
+			trashbag:
+				/spazzatura|immondizia|pattumiera|\bpattume\b|\brifiuti\b|mondezza|\bbidon[ei]\b|\bcestin[oi]\b/,
 			box: /\bcartoni?\b(?! animat)|scatolon/,
 			crate: /\bvetro\b|bottigli|\bvuoti\b|vuoto a rendere/,
 			vacuum: /aspirapolvere|\baspirare\b|tappet[oi]\b/,
@@ -163,7 +183,7 @@ export default {
 			toothpaste: /dentifrici/,
 			toothbrush: /spazzolin[oi]/,
 			dishsoap: /(?:detersiv[oi]|sapone) (?:(?:per|dei|da) )?(?:i )?piatti/,
-			soap: /\bsapon[ei]\b|saponett/,
+			soap: /\bsapon[ei]\b|saponett|latte detergente/,
 			sponge: /\bspugn|pagliett/,
 			trashbag:
 				/(?:sacchi|sacco|sacchetti|sacchetto|buste) (?:(?:della|dell['’]|per la|per l['’]|per) ?)?(?:spazzatura|immondizia|pattumiera|rifiuti|umido|differenziata)|sacchi neri/,
@@ -257,7 +277,7 @@ export default {
 			honey:
 				/\bmiele\b(?! (?:waschmaschine|trockner|staubsauger|spulmaschine|washing|dishwasher|vacuum))/,
 			jam: /marmellat|confettur/,
-			cookies: /biscott[oi]|frollini/,
+			cookies: /biscott[oi]|frollini|fette biscottate|merendin[ae]/,
 			nuts: /\bnoci\b|nocciole|mandorle|arachidi|pistacchi|anacardi|frutta secca/,
 			gummybears: /caramelle|gommose|dolciumi/,
 			chips: /patatine(?! (?:fritte|surgelate))/,
@@ -286,7 +306,8 @@ export default {
 				/\bfibra\b|fastweb|\biliad\b|windtre|\badsl\b|bolletta (?:del )?telefono|ricarica telefonic/,
 			keys: /affitto|cauzione|caparra|\bchiav[ei]\b|\btari\b|tassa (?:sui |dei )?rifiuti|assicurazione|condominial|\bcondominio\b/,
 			radiator: /riscaldamento|\bcaldaia|termosifon|termostato/,
-			'kettle:gas': /bolletta (?:del |dell['’])?(?:gas|acqua)|\butenze\b|\bmetano\b/,
+			'kettle:gas':
+				/bolletta (?:del |dell['’])?(?:gas|acqua)|\butenze\b|\bmetano\b|\bbollett[ae]\b/,
 			washing: /lavatrice|asciugatrice/,
 			wrench: /idraulico|elettricista|riparazion|muratore|\bfabbro\b|\btecnico\b|manutenzione/,
 			flowers: /\bfiori\b/,
@@ -313,8 +334,8 @@ export default {
 			fries: /rosticceria|paninoteca|friggitoria|patatine fritte/,
 			sushi: /\bsushi\b/,
 			icecream: /\bgelat(?:o|i|eria)\b/,
-			bowl: /ristorante|trattoria|osteria|pizzeria|\bcena\b|\bpranzo\b|apericena|\bmangiare\b|\bglovo\b|deliveroo|just ?eat/,
-			coffee: /\bcaffe\b|colazione/,
+			bowl: /(?<!pizza d['’])\basporto\b|ristorante|trattoria|osteria|pizzeria|\bcena\b|\bpranzo\b|apericena|\bmangiare\b|\bglovo\b|deliveroo|just ?eat/,
+			coffee: /(?:colazione|caffe) al bar|\bcaffe\b|colazione/,
 			plaster: /farmacia|\bmedic[oi]\b|dottor|medicin|ticket sanitario/,
 			shampoo: /tigota|acqua (?:e|&) sapone|profumeria|drogheria/,
 			sofa: /\bmobili\b|mobiletto|arredament|\bdivano\b/,

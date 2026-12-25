@@ -20,6 +20,10 @@ export default {
 		units: [
 			...['x', '×', 'adet', 'tane', 'l', 'lt', 'litre', 'ml', 'cl'],
 			...['g', 'gr', 'gram', 'kg', 'kilo', 'kilogram', 'düzine'],
+			// "2 litrelik su", "3 kg'lık deterjan"
+			...['litrelik', 'kiloluk', 'kilogramlık', 'gramlık'],
+			...["kg'lık", "gr'lık", "g'lık", "l'lik", "lt'lik", "ml'lik"],
+			...['kg’lık', 'gr’lık', 'g’lık', 'l’lik', 'lt’lik', 'ml’lik'],
 		],
 		packaging: [
 			...['paket', 'kutu', 'koli', 'şişe', 'kavanoz', 'poşet', 'torba', 'rulo'],
@@ -30,7 +34,13 @@ export default {
 		noContents: ['ile', 'için', 've', 'veya', 'kapağı', 'açacağı'],
 		preserved: /passata|\bsalca|domates pures|konserve domates/,
 	},
-	money: { currencyWords: ['lira', 'liralık', 'tl', 'kuruş', 'euro', 'euroluk', 'avro', '₺'] },
+	money: {
+		currencyWords: [
+			// Capitals apart: the regex flag does not match "İ" to "i".
+			...['lira', 'liralık', 'LİRA', 'LİRALIK', 'lirası', 'türk lirası', 'tl'],
+			...['euro', 'euroluk', 'avro', '₺'],
+		],
+	},
 	dates: {
 		today: ['bugün', 'bugüne', 'bugünkü', 'bu sabah', 'bu akşam', 'bu gece'],
 		tomorrow: ['yarın', 'yarına', 'yarınki'],
@@ -42,13 +52,13 @@ export default {
 			['pazartesiye', 'pazartesiden', 'pazartesileri', ...phrases('pazartesi')],
 			['salıya', 'salıdan', 'salıları', ...phrases('salı')],
 			['çarşambaya', 'çarşambadan', 'çarşambaları', ...phrases('çarşamba')],
-			['perşembeye', 'perşembeden', 'perşembeleri', ...phrases('perşembe')],
+			['perş.', 'perşembeye', 'perşembeden', 'perşembeleri', ...phrases('perşembe')],
 			['cumaya', 'cumadan', 'cumaları', ...phrases('cuma')],
 			['cumartesiye', 'cumartesiden', 'cumartesileri', ...phrases('cumartesi')],
 		],
-		weekdayShort: [[], ['pzt'], [], [], [], [], ['cmt']],
-		weekdayLowercase: ['pzt.', 'cmt.'],
-		at: ['saat'],
+		weekdayShort: [['paz'], ['pzt'], ['sal'], ['çar'], ['per', 'perş'], ['cum'], ['cmt']],
+		weekdayLowercase: ['pzt.', 'perş.', 'cmt.'],
+		at: ['saat', 'akşam', 'akşamı', 'sabah', 'sabahı', 'gece'],
 		of: [],
 		ordinals: ['.'],
 		// The locative behind a number: "8'de", "19'da", "15'te".
@@ -56,7 +66,7 @@ export default {
 		countedHours: [],
 		countedNouns: [
 			...['dakika', 'dk', 'saat', 'saatlik', 'gün', 'günlük', 'hafta', 'haftalık'],
-			...['ay', 'aylık', 'yıl', 'yaş', 'kişi', 'kişilik', 'derece', 'kere', 'kez'],
+			...['ay', 'aylık', 'yıl', 'yaş', 'kişi', 'kişilik', 'derece', 'kere', 'kez', 'kuruş'],
 		],
 		until: ['ile', 'ila'],
 		// "19 ile 21 arası" puts "between" behind the hours, so there is no word to put in front.
@@ -74,19 +84,40 @@ export default {
 		notTomorrow: [],
 		pm: [
 			...['akşam', 'akşamı', 'akşamları', 'akşamleyin', 'akşamüstü', 'akşam üstü'],
-			...['akşamüzeri', 'akşam üzeri', 'ikindi', 'öğleden sonra'],
+			...['akşamüzeri', 'akşam üzeri', 'akşama', 'ikindi', 'öğleden sonra'],
 		],
 		night: ['gece', 'gecesi', 'geceleri'],
 		notPm: ['iyi akşamlar', 'iyi geceler'],
 		// Stove, sowing, gap; short: break, muscle, suffix. The parser compares the folded name,
 		// hence "aralik" as well.
 		capitalizedMonths: ['ocak', 'ekim', 'aralık', 'aralik', 'ara', 'kas', 'eki'],
+		dayFirstMonths: ['ocak', 'ekim', 'aralık'],
+		// The locative without an apostrophe: "5 ocakta".
+		monthExtra: [
+			['ocakta', 1],
+			['şubatta', 2],
+			['martta', 3],
+			['nisanda', 4],
+			['mayısta', 5],
+			['haziranda', 6],
+			['temmuzda', 7],
+			['ağustosta', 8],
+			['eylülde', 9],
+			['ekimde', 10],
+			['kasımda', 11],
+			['aralıkta', 12],
+		],
+		// "8'i çeyrek geçe", "8'e 5 kala": the suffix hangs on the digits.
+		unclearAfter: /'?(?:yi|i|u|yu|e|a|ye|ya) (?:ceyrek |\d+ )?(?:gece|kala|var)(?![a-z])/,
 	},
 	receipts: {
-		total: ['toplam', 'genel toplam', 'toplam tutar', 'ödenecek tutar', 'ödenecek'],
-		subtotal: ['ara toplam'],
+		total: [
+			...['toplam', 'genel toplam', 'toplam tutar', 'ödenecek tutar', 'ödenecek'],
+			...['toplamı', 'hesap toplamı', 'toplam tutarı'],
+		],
+		subtotal: ['ara toplam', 'ara toplamı'],
 		ignore: [
-			...['nakit', 'para üstü', 'alınan para'],
+			...['nakit', 'para üstü', 'paraüstü', 'alınan para', 'kredi kartı', 'banka kartı'],
 			...['kdv', 'topkdv', 'toplam kdv', 'kdv toplamı', 'indirim', 'toplam indirim'],
 		],
 		paidBy: ['ödeyen', 'ödemeyi yapan'],
@@ -134,7 +165,7 @@ export default {
 			pan: /yemek (yap|pisir|hazirla)|\bpisir/,
 			tote: /alisveris|\bmarket(e|ten)\b/,
 			'spray:clean': /temizl/,
-			'sofa:tidy': /\bkoltu[kg]|kanepe|toparla|duzenle|oturma odasi/,
+			'sofa:tidy': /\bkoltu[kg]|kanepe|toparla|\bortali[gk]|duzenle|oturma odasi/,
 		},
 		groceries: {
 			kitchenroll: /kagit havlu|havlu kagi[td]/,
@@ -185,7 +216,7 @@ export default {
 			melon: /karpuz|\bkavun/,
 			orange: /portakal|mandalina/,
 			grapes: /\buzum/,
-			tomatoes: /domates/,
+			tomatoes: /domates|(?<!biber )\bsalca(si)?\b/,
 			potatoes: /\bpatates(?! (kizartma|cips))/,
 			onions: /\bsogan(lar|i)?\b/,
 			garlic: /sarimsa[kg]|sarmisa[kg]/,
@@ -315,7 +346,7 @@ export default {
 			box: /\bkargo|nakliye|tasinma|\bkoli\b|trendyol|hepsiburada/,
 			pan: /mutfak/,
 			netbag: /\bpazar(?! (gunu|gunleri|gecesi|aksami|sabahi))(i|a|da|dan)?\b|\bmanav/,
-			tote: /\bbim\b|\ba ?101\b|\bmigros|\bsok\b|carrefoursa|\bbakkal|\bmarket(e|te|ten)\b|market alisveris|alisveris/,
+			tote: /\bbim\b|\ba ?101\b|\bmigros|\bsok\b|carrefoursa|\bbakkal|\bmarket(e|te|ten)\b|market alisveris|alisveris|^market$/,
 		},
 		events: {
 			cake: /dogum gunu|\byas gunu/,
@@ -323,7 +354,7 @@ export default {
 			mat: /\byoga\b/,
 			dumbbell: /spor salonu|\bspora\b|spor yap|antrenman/,
 			books: /\bsinav|ders calis/,
-			toothbrush: /\bdisci(ye)?\b|dis hekimi/,
+			toothbrush: /\bdisci(ye)?\b|dis hekimi|\bdis (randevu|doktor|kontrol)/,
 			stethoscope: /\bdoktor|hastane/,
 			backpack: /\bkamp(a|i)?\b|\bpiknik|doga yuruyusu/,
 			eastereggs: /paskalya/,

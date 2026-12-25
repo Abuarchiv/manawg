@@ -15,19 +15,32 @@ import { SIZES } from './sizes';
  * their sources are in `public/things/CREDITS.md`.
  */
 export type Thing = keyof typeof SIZES;
-type Rule = readonly [thing: Thing, patterns: Record<Locale, RegExp | null>];
+type Rule = readonly [
+	thing: Thing,
+	patterns: Record<Locale, RegExp | null>,
+	own?: Partial<Record<Locale, RegExp>> | undefined,
+];
 
 const compile = <Id extends string>(
 	rules: readonly (readonly [Id, Thing])[],
 	words: (lexicon: Lexicon) => Record<Id, RegExp | null>,
+	own?: (lexicon: Lexicon) => Partial<Record<Id, RegExp>> | undefined,
 ): readonly Rule[] =>
 	rules.map(([id, thing]) => [
 		thing,
 		Object.fromEntries(LOCALES.map((locale) => [locale, words(LEXICONS[locale])[id]])) as Rule[1],
+		own &&
+			(Object.fromEntries(
+				LOCALES.map((locale) => [locale, own(LEXICONS[locale])?.[id]]),
+			) as Rule[2]),
 	]);
 
 const CHORES = compile(CHORE_RULES, (lexicon) => lexicon.things.chores);
-const GROCERIES = compile(GROCERY_RULES, (lexicon) => lexicon.things.groceries);
+const GROCERIES = compile(
+	GROCERY_RULES,
+	(lexicon) => lexicon.things.groceries,
+	(lexicon) => lexicon.things.ownGroceries,
+);
 const EXPENSES = compile(EXPENSE_RULES, (lexicon) => lexicon.things.expenses);
 const EVENTS = compile(EVENT_RULES, (lexicon) => lexicon.things.events);
 
@@ -46,8 +59,8 @@ function covers(pattern: RegExp | null, text: string, match: RegExpExecArray): b
  */
 function find(rules: readonly Rule[], text: string, ui: Locale): Thing | undefined {
 	const words = foldText(text);
-	for (const [thing, patterns] of rules) {
-		if (patterns[ui]?.test(words)) return thing;
+	for (const [thing, patterns, own] of rules) {
+		if (patterns[ui]?.test(words) || own?.[ui]?.test(words)) return thing;
 		for (const pattern of Object.values(patterns)) {
 			const match = pattern?.exec(words);
 			if (match) return rules.find(([, own]) => covers(own[ui], words, match))?.[0] ?? thing;

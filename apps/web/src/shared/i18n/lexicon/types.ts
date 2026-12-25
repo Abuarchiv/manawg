@@ -18,6 +18,8 @@ export interface Lexicon {
 		bareConnectors: Words;
 		/** After a container these make it the item itself: "20 cups with lids". */
 		noContents: Words;
+		/** Behind a measure these keep the input whole, as the half belongs to it: "1 litre et demi". */
+		halves?: Words;
 		/**
 		 * Preserved forms of fresh produce: they show its photo but stand in the pantry aisle ("passierte
 		 * Tomaten"). Matched against folded text.
@@ -76,6 +78,20 @@ export interface Lexicon {
 		notPm: Words;
 		/** Months that are an ordinary word unless written with a capital: "may". */
 		capitalizedMonths: Words;
+		/** Of `capitalizedMonths`, those that also count in lowercase behind a day: "3 ocak". */
+		dayFirstMonths?: Words;
+		/** Inflected month names that `Intl` does not give, with their number. */
+		monthExtra?: readonly (readonly [string, number])[];
+		/** Phrases for a day ahead that `Intl` does not give, with their offset: "fra due giorni". */
+		inDays?: readonly (readonly [string, number])[];
+		/** Before a day of the month, so the number behind it starts no range: "le 15 à 19h". */
+		dayMarkers?: Words;
+		/** As written, right before an hour: "à 8 heures" is a time although "8 heures" is not. */
+		hourIntroducers?: Words;
+		/** An hour word with what follows it in a duration: "8 uur lang". */
+		durationAfter?: Words;
+		/** Behind the digits of an hour, a form that gives no certain time; matched folded. */
+		unclearAfter?: RegExp;
 	};
 	receipts: {
 		/** Labels the sum of a receipt. */
@@ -97,6 +113,8 @@ export interface Lexicon {
 		groceries: Record<GroceryRule, RegExp | null>;
 		expenses: Record<ExpenseRule, RegExp | null>;
 		events: Record<EventRule, RegExp | null>;
+		/** Grocery words that count only for this interface language: French "pommes" are no fries. */
+		ownGroceries?: Partial<Record<GroceryRule, RegExp>>;
 	};
 	/** Stripped from a post, as written, before it is matched; flags `iu`. */
 	post: {

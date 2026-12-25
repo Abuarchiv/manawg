@@ -4,7 +4,7 @@ const WEEKDAYS = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrij
 
 /** Dutch writes the time of day onto the weekday: "zaterdagavond". */
 function compounds(day: string): string[] {
-	return ['ochtend', 'morgen', 'middag', 'avond', 'nacht'].map((part) => day + part);
+	return ['ochtend', 'morgen', 'middag', 'namiddag', 'avond', 'nacht'].map((part) => day + part);
 }
 
 /** "morgenavond", "zaterdagmiddag": the day with the part of the day. */
@@ -21,19 +21,9 @@ export default {
 			...['fles', 'flessen', 'flesje', 'flesjes', 'blik', 'blikken', 'blikje', 'blikjes'],
 			...['zak', 'zakken', 'zakje', 'zakjes', 'doos', 'dozen', 'doosje', 'doosjes'],
 			...['pot', 'potten', 'potje', 'potjes', 'rol', 'rollen', 'krat', 'kratten', 'kratje'],
-			...['bos', 'bosje', 'bosjes', 'net', 'netje', 'netjes', 'tube', 'tubes'],
-			...[
-				'bak',
-				'bakken',
-				'bakje',
-				'bakjes',
-				'beker',
-				'bekers',
-				'reep',
-				'repen',
-				'tros',
-				'trossen',
-			],
+			...['bos', 'bossen', 'bosje', 'bosjes', 'net', 'netje', 'netjes', 'tube', 'tubes'],
+			...['bak', 'bakken', 'bakje', 'bakjes', 'beker', 'bekers'],
+			...['reep', 'repen', 'tros', 'trossen'],
 			...['kuip', 'kuipje', 'kuipjes', 'tray', 'trays', 'rolletje', 'rolletjes', 'krop', 'kroppen'],
 			...['teen', 'tenen', 'teentje', 'teentjes', 'plak', 'plakken', 'plakje', 'plakjes'],
 		],
@@ -48,10 +38,11 @@ export default {
 		today: ['vandaag', 'vanochtend', 'vanmorgen', 'vanmiddag', 'vanavond', 'vannacht'],
 		tomorrow: [
 			...['morgen', 'morgenochtend', 'morgenvroeg', 'morgenmiddag'],
-			...['morgenavond', 'morgennacht'],
+			...['morgennamiddag', 'morgenavond', 'morgennacht'],
 		],
 		dayAfterTomorrow: [
 			...['overmorgen', 'overmorgenochtend', 'overmorgenmiddag', 'overmorgenavond'],
+			'overmorgennamiddag',
 		],
 		next: ['volgende', 'volgend', 'komende', 'komend', 'aanstaande', 'aankomende'],
 		weekdayExtra: [
@@ -109,7 +100,7 @@ export default {
 		pm: [
 			...["'s middags", "'s avonds", 'vanmiddag', 'vanavond', 'in de middag', 'in de avond'],
 			...['deze middag', 'deze avond', 'namiddag'],
-			...DAYS.flatMap((day) => [`${day}middag`, `${day}avond`]),
+			...DAYS.flatMap((day) => [`${day}middag`, `${day}namiddag`, `${day}avond`]),
 		],
 		night: [
 			...["'s nachts", 'vannacht', 'in de nacht'],
@@ -121,13 +112,23 @@ export default {
 			...['goeie middag', 'goeie avond', 'goeie nacht'],
 		],
 		capitalizedMonths: [],
+		durationAfter: ['uur lang', 'uur weg', 'uur over'],
 	},
 	receipts: {
-		total: ['totaal', 'totaalbedrag', 'totaal te betalen', 'te betalen'],
+		total: ['totaal', 'totaalbedrag', 'totaal te betalen', 'te betalen', 'samen', 'bij elkaar'],
 		subtotal: ['subtotaal'],
 		ignore: [
 			...['contant', 'wisselgeld', 'terug', 'gegeven', 'ontvangen', 'btw'],
 			...['pin', 'pinnen', 'pinbetaling', 'bancontact', 'maestro', 'v pay', 'vpay'],
+			...[
+				'bankpas',
+				'pinpas',
+				'betaalpas',
+				'betaald met',
+				'korting',
+				'uw voordeel',
+				'jouw voordeel',
+			],
 		],
 		paidBy: ['betaald door', 'voorgeschoten door'],
 		paymentMeans: [
@@ -200,13 +201,13 @@ export default {
 			plaster: /pleister|verbanddoos/,
 			cloth: /vaatdoek|theedoek|schoonmaakdoek|microvezel|\bdoekjes\b/,
 			spray:
-				/allesreiniger|glasreiniger|schoonmaakmiddel|ontkalker|\bchloor\b|bleekmiddel|wc[ -]?eend|wc[ -]?blok/,
+				/schoonmaakspullen|allesreiniger|glasreiniger|schoonmaakmiddel|ontkalker|\bchloor\b|bleekmiddel|wc[ -]?eend|wc[ -]?blok/,
 			'detergent:dishwasher': /vaatwas|glansspoelmiddel|spoelglans/,
 			dog: /\bhonden(voer|brok|snack)|\bhond(je|jes)?\b/,
 			cat: /\bkatten(voer|brok|grit|bakvulling|snoep)|\bkat\b/,
 			oatmilk: /(haver|soja|amandel)(melk|drink)/,
 			chocspread: /chocopasta|choco(lade)?pasta|hazelnootpasta|nutella/,
-			chocolate: /chocola|hagelslag|cacao/,
+			chocolate: /(?<!pains? au )(?<!pains? aux )chocola|hagelslag|cacao/,
 			'tin:coconut': /kokosmelk/,
 			milk: /melk|slagroom|kookroom|zure room/,
 			yoghurt: /yoghurt|kwark|\bvla\b/,
@@ -275,7 +276,7 @@ export default {
 			salami: /salami|vleeswaren|chorizo|cervelaat|(lever|boterham|smeer|snij)worst/,
 			ham: /\bham\b|hamblokjes|achterham|\bspek\b|ontbijtspek/,
 			sausages: /rookworst|knakworst|braadworst|worstjes|\bworsten\b|frikandel/,
-			meat: /vlees|gehakt|biefstuk|speklap|hamburger|schnitzel/,
+			meat: /vlees|gehakt|biefstuk|speklap|hamburger|schnitzel|karbonade/,
 			honey: /honing/,
 			jam: /\bjam\b|confituur/,
 			cookies: /(?<!pannen)koek(je|jes|en)?\b|speculaas|stroopwafel|kaakjes|pepernoten|kruidnoten/,
@@ -306,7 +307,7 @@ export default {
 				/internet|\bwifi\b|glasvezel|\bkpn\b|ziggo|\bodido\b|telenet|proximus|telefoonrekening/,
 			keys: /\bhuur(?!auto)|\bborg\b|sleutel|servicekosten|verzekering|afvalstoffenheffing/,
 			radiator: /verwarming|stookkosten|thermostaat|cv[ -]?ketel/,
-			'kettle:gas': /gasrekening|\bgas\b|waterrekening|waterschap/,
+			'kettle:gas': /gasrekening|(?<!(com|con) )\bgas\b|waterrekening|waterschap/,
 			washing: /wasmachine|\bdroger\b/,
 			wrench: /loodgieter|elektricien|reparatie|monteur|klusjesman/,
 			flowers: /\bbloemen\b|boeket/,
@@ -326,7 +327,7 @@ export default {
 			gamepad: /spelcomputer|videogame|playstation|nintendo/,
 			dice: /bordspel|\bspel(len|letje|letjes)?\b/,
 			gift: /cadeau|\bkado|verjaardag/,
-			'disco:party': /\bfeest|concert|housewarming|oud en nieuw|festival/,
+			'disco:party': /feest(je|jes|en)?\b|concert|housewarming|oud en nieuw|festival/,
 			beer: /^drank$|\b(de|sterke) drank\b|\bdrank (en|voor)\b|\bdrankjes?\b|\bkroeg|\bborrel/,
 			bowling: /bowlen|bowling|kegelen/,
 			burger: /burger|mcdonald/,

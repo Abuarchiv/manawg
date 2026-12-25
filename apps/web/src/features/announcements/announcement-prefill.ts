@@ -3,24 +3,41 @@ import { lexiconOrder } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
 
-// French and Polish group thousands with a space; only well-formed groups before decimals count.
-// So "Room 2 150,00 €" reads as 2150,00; the amount is only a prefill the user can edit.
-const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+[,.]\d{2}`;
+// French and Polish group thousands with a space; only well-formed groups count. So "Room 2 150 €"
+// reads as 2150; the amount is only a prefill the user can edit.
+const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+(?:[,.]\d{2})?`;
 // The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a
 // point. The way of the other languages counts too, but only with exactly two decimals.
 const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:,\d{3})+\.\d{2}|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
 const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:\.\d{3})+,\d{2}|\d{1,5},\d{2}|[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`;
 
-// Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number.
+// Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number, between
+// euros and cents ("12€50"), or left out as in the Dutch "45,-".
 function amountPattern(locale: Locale): RegExp {
 	const marked = decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA;
 	const number = `${SPACED}|${marked}`;
-	const words = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.currencyWords);
+	const words = lexiconOrder(locale)
+		.flatMap((lexicon) => lexicon.money.currencyWords)
+		.join('|');
+	const amounts = [
+		String.raw`(?:€|₺)\s*(?<prefixed>${number})`,
+		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12.
+		String.raw`(?<euros>\d{1,5})(?:€(?=\d)| ?(?:€|${words}) (?=\d{2}(?:$|[.,;!?)])))(?<cents>\d{2})`,
+		String.raw`(?<suffixed>${number})\s*(?:€|${words})`,
+		`(?<dashed>${number}),[-–]`,
+	];
 	// A slash bounds an amount ("12€/Person"), but not behind a digit: "1/2 €" is a fraction.
+	// A suffix hangs on with an apostrophe in Turkish: "15 TL'lik".
 	return new RegExp(
-		String.raw`(?<=^|[\s(]|(?<!\d)\/)(?:€\s*(${number})|(${number})\s*(?:€|${words.join('|')}))(?=[\s.,;:!?()/]|$)`,
-		'gi',
+		String.raw`(?<=^|[\s(]|(?<!\d)\/)(?:${amounts.join('|')})(?:['’]\p{L}+)?(?=[\s.,;:!?()/]|$)`,
+		'giu',
 	);
+}
+
+/** The amount as written, without its currency; euros and cents get a decimal mark. */
+function readAmount(match: RegExpMatchArray): string | undefined {
+	const { prefixed, euros, cents, suffixed, dashed } = match.groups ?? {};
+	return euros ? `${euros},${cents}` : (prefixed ?? suffixed ?? dashed);
 }
 
 /** The first amount called the total ("insgesamt 60€", "60€ total"), otherwise the first one. */
@@ -83,7 +100,7 @@ export function buildAnnouncementPrefill(content: string, locale: Locale): Annou
 		.join(' ')
 		.slice(0, 120);
 	const match = pickAmount(compact, locale);
-	const amount = match?.[1] ?? match?.[2];
+	const amount = match && readAmount(match);
 	const amountStr = amount ? normalizeAmountStr(amount, locale) : null;
 	const title = (match ? withoutAmount(compact, match) : compact)
 		.replace(/\s+/g, ' ')

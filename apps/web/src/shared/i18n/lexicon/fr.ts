@@ -15,9 +15,10 @@ export default {
 			...['botte', 'bottes', 'filet', 'filets'],
 			...['plaquette', 'plaquettes', 'flacon', 'flacons', 'bidon', 'bidons', 'carton', 'cartons'],
 		],
-		connectors: ['de'],
+		connectors: ['de', "d'", 'd’'],
 		bareConnectors: [],
 		noContents: ['avec', 'sans', 'pour', 'à', 'en', 'et', 'ou', 'poubelle', 'poubelles'],
+		halves: ['et demi', 'et demie'],
 		preserved:
 			/passata|(coulis|concentre|puree) de tomates?|tomates? (pelees|concassees)|tomates en conserve/,
 	},
@@ -41,8 +42,7 @@ export default {
 		],
 		// "sam" is a first name, "dim" an English word; both still count with their dot.
 		weekdayShort: [[], ['lun'], ['mar'], ['mer'], ['jeu'], ['ven'], []],
-		// Lowercase "jeu.", "ven." and "sam." are ordinary words.
-		weekdayLowercase: ['lun.', 'mer.'],
+		weekdayLowercase: ['lun.', 'mer.', 'jeu.', 'ven.', 'sam.'],
 		// No bare "à": folded it is "a". "19h" and "19 h" come through the hour words.
 		at: ['vers', 'à partir de', 'rdv à', 'rendez-vous à'],
 		of: [],
@@ -80,16 +80,20 @@ export default {
 		night: ['nuit', 'de la nuit', 'cette nuit'],
 		notPm: ['bonne soirée', 'bonne nuit', 'bon après-midi'],
 		capitalizedMonths: [],
+		dayMarkers: ['le'],
+		hourIntroducers: ['à'],
 	},
 	receipts: {
 		total: [
 			...['total', 'total ttc', 'montant total', 'montant ttc', 'montant dû', 'somme totale'],
 			...['total à payer', 'net à payer', 'à payer', 'ttc'],
+			...['au total', 'en tout'],
 		],
 		subtotal: ['sous-total', 'sous total'],
 		ignore: [
 			...['espèces', 'rendu', 'rendu monnaie', 'monnaie', 'tva', 'total ht'],
 			...['carte bancaire', 'cb', 'monnaie rendue'],
+			...['carte bleue', 'sans contact'],
 		],
 		paidBy: ['payé par', 'payée par', 'réglé par', 'réglée par'],
 		paymentMeans: [
@@ -104,6 +108,7 @@ export default {
 		],
 	},
 	things: {
+		ownGroceries: { apple: /^pommes$/ },
 		chores: {
 			// "chat" alone is the English chat.
 			cat: /\blitiere|\bchatons?\b|\b(?:le|les|du|au|aux|mon|notre) chats?\b/,
@@ -350,7 +355,7 @@ export default {
 			christmastree: /(?<!pere )\bnoel\b/,
 			gift: /pere noel secret|secret santa/,
 			tote: /vide.?grenier|brocante|marche aux puces/,
-			keys: /etat des lieux|proprietaire|bailleur|remise des cles|visites? (?:de l['’]|d['’]|du )(?:appart|logement)/,
+			keys: /etat des lieux|proprietaire|\bproprio\b|bailleur|remise des cles|visites? (?:de l['’]|d['’]|du )(?:appart|logement)/,
 			sofa: /casting/,
 			box: /emmenagement|demenagement/,
 			dice: /\bjeux?\b/,

@@ -10,12 +10,14 @@ import { UNKNOWN_NAME } from './import-types';
 
 // The first alternative is a space between thousands groups, as in "1 234,50".
 const AMOUNT_PATTERN =
-	/(?<![\p{L}\d.,/+−$£¥-])(?<!\d[\u00A0\u202F'’])([1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+[.,]\d{2}|\d+(?:[.,]\d+)*)(?:\s*(?:€|EUR))?(?![\p{L}\d.,/+−$£¥%\u00A0\u202F'’-]|\s*(?:USD|CHF|GBP)\b|\s*[$£¥%])/giu;
+	/(?<![\p{L}\d.,/+−$£¥-])(?<!\d[\u00A0\u202F'’])([1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+[.,]\d{2}|\d+(?:[.,]\d+)*)(?:\s*(?:€|EUR|TL|₺))?(?![\p{L}\d.,/+−$£¥%\u00A0\u202F'’-]|\s*(?:USD|CHF|GBP)\b|\s*[$£¥%])/giu;
 // Receipt lines are short; longer lines are noise and would make the boundary regexes expensive.
 const MAX_OCR_LINE_LENGTH = 1000;
 const BOUNDARY_LOOKBEHIND = 40;
 const DATE_PATTERN = /(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/;
 const ISO_DATE_PATTERN = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/;
+// A tax class letter printed onto the price: "4,99C".
+const GLUED_TAX_CLASS = /(?<=\d[.,]\d{2})[A-G](?![\p{L}\d])/gu;
 const DAY_MS = 86_400_000;
 
 function parseOcrAmount(raw: string): number | null {
@@ -110,7 +112,7 @@ function hasWholeAmountBoundary(line: string, match: RegExpMatchArray): boolean 
 	const before = line.slice(Math.max(0, start - BOUNDARY_LOOKBEHIND), start);
 	const after = line.slice(start + match[0].length);
 	const precedingNumber = before.match(
-		/(?:^|[^\p{L}\d])(\d+(?:[.,]\d+)*)(?:[\s\u00A0\u202F'’]+)$/u,
+		/(?:^|[^\p{L}\d.,])(\d+(?:[.,]\d+)*)(?:[\s\u00A0\u202F'’]+)$/u,
 	)?.[1];
 	if (
 		precedingNumber &&
@@ -136,7 +138,7 @@ function readAmount(line: string, spacedGroups = true): number | null {
 
 /** An amount with nothing but the currency around it, as below a label of its own. */
 function readBareAmount(line: string, patterns: ReceiptPatterns): number | null {
-	const rest = cleanDescription(line, patterns).replace(/€|EUR/gi, '');
+	const rest = cleanDescription(line, patterns).replace(/€|EUR|TL|₺/gi, '');
 	return rest.trim() ? null : readAmount(line);
 }
 
@@ -179,7 +181,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 	let endOfPurchases: number | null = null;
 
 	for (let index = 0; index < lines.length; index += 1) {
-		const line = lines[index] ?? '';
+		const line = (lines[index] ?? '').replace(GLUED_TAX_CLASS, '');
 		const folded = foldText(line);
 		const linePayer = readPayer(line, patterns);
 		payer = linePayer ?? payer;
@@ -197,8 +199,8 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 			if (amountCents !== null) index += 1;
 		}
 		if (amountCents === null) {
+			// A payment word only disqualifies a line with an amount: "Bar Roma" is a shop.
 			const isName =
-				!ignored &&
 				!isTotal &&
 				!linePayer &&
 				!lineDate &&

@@ -1,5 +1,5 @@
 import { lexiconOrder } from '@/shared/i18n/lexicon';
-import { foldText } from '@/shared/i18n/lexicon/fold';
+import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
 import type { Locale } from '@/shared/i18n/locale';
 import { QUANTITY_MAX } from './components/constants';
@@ -16,7 +16,7 @@ const NUMBER_OR_TIMES = /^(?:\d+(?:[.,]\d+)?[x×]?|[x×])$/i;
 
 type Parsed = { name: string; quantity: string | null };
 
-type WordKind = Exclude<keyof Lexicon['shopping'], 'preserved'>;
+type WordKind = Exclude<keyof Lexicon['shopping'], 'preserved' | 'halves'>;
 
 function isWord(word: string, kind: WordKind, locale: Locale): boolean {
 	const folded = foldText(word, locale);
@@ -28,8 +28,7 @@ function isWord(word: string, kind: WordKind, locale: Locale): boolean {
 // Before one of these the packaging is the item itself: "20 Becher mit Deckel", "20 Becher (groß)".
 function hasNoContents(rest: string, locale: Locale): boolean {
 	if (/^(?:[&+]|\([^)]*\)$)/.test(rest)) return true;
-	const first = TWO_PARTS.exec(rest)?.[1];
-	return first !== undefined && isWord(first, 'noContents', locale);
+	return isWord(TWO_PARTS.exec(rest)?.[1] ?? rest, 'noContents', locale);
 }
 
 // "2 packs of oat milk", "2 kg de arroz". Lowercase only, so a brand ("De Cecco") keeps its name.
@@ -38,9 +37,20 @@ function withoutConnector(
 	locale: Locale,
 	kind: 'connectors' | 'bareConnectors' = 'connectors',
 ): string {
+	// "d'eau": an elided connector is written onto the name.
+	const elided = lexiconOrder(locale)
+		.flatMap((lexicon) => lexicon.shopping[kind])
+		.find((word) => /['’]$/.test(word) && name.startsWith(word) && name.length > word.length);
+	if (elided) return name.slice(elided.length);
 	const [, first, rest] = TWO_PARTS.exec(name) ?? [];
 	if (!first || !rest || first !== first.toLowerCase()) return name;
 	return isWord(first, kind, locale) ? rest : name;
+}
+
+function startsWithHalf(rest: string, locale: Locale): boolean {
+	const halves = lexiconOrder(locale).flatMap((lexicon) => lexicon.shopping.halves ?? []);
+	const pattern = new RegExp(`^${wordPattern(halves.map((word) => foldText(word)))}`, 'u');
+	return pattern.test(foldText(rest, locale));
 }
 
 function parseLeading(value: string, locale: Locale): Parsed | null {
@@ -48,6 +58,7 @@ function parseLeading(value: string, locale: Locale): Parsed | null {
 	// "3,5 % Milch" describes the product.
 	if (!amount || !rest || rest.startsWith('%')) return null;
 	const [, word, after] = TWO_PARTS.exec(rest) ?? [];
+	if (after && startsWithHalf(after, locale)) return null;
 	if (
 		word &&
 		after &&
