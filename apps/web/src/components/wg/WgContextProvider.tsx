@@ -49,6 +49,7 @@ export interface Member {
 	isAdmin?: boolean;
 	// false when the account behind the member is gone (e.g. deleted account).
 	hasAccount?: boolean;
+	joinedAt?: string;
 }
 
 interface WgContextValue {

@@ -23,6 +23,8 @@ export default {
 		unsure: 'No es seguro que el aviso haya llegado.',
 		offline: 'Para esto necesitas conexión.',
 		failed: 'No se pudo enviar. Vuelve a intentarlo en un momento.',
+		behind:
+			'{self, select, yes {Tienes} other {{name} tiene}} ahora mismo el saldo más bajo ({amount} en negativo).',
 	},
 	suggestions: {
 		lowStock: 'Se está acabando',

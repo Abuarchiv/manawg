@@ -23,6 +23,8 @@ export default {
 		unsure: 'It is not certain that the message arrived.',
 		offline: 'You need a connection for this.',
 		failed: 'Could not be sent. Try again in a moment.',
+		behind:
+			'{self, select, yes {You are} other {{name} is}} furthest behind on money right now ({amount}).',
 	},
 	suggestions: {
 		lowStock: 'Running low',

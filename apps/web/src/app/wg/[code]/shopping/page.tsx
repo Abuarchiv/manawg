@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
@@ -29,6 +30,11 @@ import { useTickedRows } from '@/features/shopping/components/use-ticked-rows';
 import { useShoppingPage } from '@/features/shopping/hooks/use-shopping-page';
 import { hasSavedItem, splitShoppingItems } from '@/features/shopping/shopping-view';
 import { buildShelf } from './shopping-suggestions';
+
+/** Reads the expenses, so it stays out of the first load. */
+const NextPayer = dynamic(() => import('./NextPayer').then((module) => module.NextPayer), {
+	ssr: false,
+});
 
 const NO_INVENTORY: InventoryItemDto[] = [];
 const NO_NAMES: string[] = [];
@@ -146,13 +152,19 @@ export default function ShoppingPage() {
 						))}
 					</PlaceStrip>
 				)}
-				{members.filter((member) => member.active).length >= 2 && hasSavedItem(open) && (
-					<GoingShopping
-						shareCode={wg.shareCode}
-						memberId={identity.memberId}
-						onListChanged={() => void shopping.load(true)}
-					/>
-				)}
+				{members.filter((member) => member.active).length >= 2 &&
+					(hasSavedItem(open) || cart.items.length > 0) && (
+						<div className="flex flex-col gap-2 empty:hidden">
+							{hasSavedItem(open) && (
+								<GoingShopping
+									shareCode={wg.shareCode}
+									memberId={identity.memberId}
+									onListChanged={() => void shopping.load(true)}
+								/>
+							)}
+							<NextPayer />
+						</div>
+					)}
 				{loading && <ListSkeleton />}
 				{!loading && !listUnknown && rows.openRows.length === 0 && (
 					<ShoppingStatus

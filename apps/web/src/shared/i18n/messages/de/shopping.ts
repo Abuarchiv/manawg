@@ -20,6 +20,8 @@ export default {
 		unsure: 'Ob die Nachricht angekommen ist, ist nicht sicher.',
 		offline: 'Dafür brauchst du eine Verbindung.',
 		failed: 'Konnte nicht gesendet werden. Versuche es gleich erneut.',
+		behind:
+			'{self, select, yes {Du liegst} other {{name} liegt}} beim Geld gerade am weitesten im Minus ({amount}).',
 	},
 	suggestions: {
 		lowStock: 'Bald leer',

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { leaveLineForChat } from '@/core/offline/chat-handoff';
 import { isPendingImageToken } from '@/core/offline/offline-images';
 import { formatEuroCents } from '@/core/utils/money';
 import { formatShortDate, formatTimeFull, parseValidDate } from '@/core/utils/time';
@@ -79,6 +82,7 @@ export function ExpenseDetailSheet({
 	const tCategories = useTranslations('expenses.categories');
 	const message = useMessage();
 	const popupRef = useRef<HTMLDivElement>(null);
+	const { wg } = useWg();
 	const locked = isLocked(expense, pendingIds);
 	const isPayer = expense.paidByMemberId === currentMemberId;
 	const payer = memberName(expense.paidByMemberId);
@@ -94,6 +98,10 @@ export function ExpenseDetailSheet({
 					!offsetShares.has(split.id),
 			);
 	const waits = waiting || (isUnsent(expense) && !pendingIds.has(expense.id));
+	// Nobody to ask about an own expense that nobody else shares.
+	const canAsk =
+		!isPayer || expense.splits.some((split) => split.debtorMemberId !== currentMemberId);
+	const primary = isPayer || Boolean(myOpenShare && !waits);
 	const anyOffset = expense.splits.some((split) => offsetShares.has(split.id));
 	const { id } = expense;
 	const posterRef = useCallback(
@@ -252,8 +260,8 @@ export function ExpenseDetailSheet({
 							</p>
 						)}
 					</div>
-					{(isPayer || (myOpenShare && !waits)) && (
-						<div className="flex shrink-0 flex-col px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+					{(primary || canAsk) && (
+						<div className="flex shrink-0 flex-col gap-1 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 							{isPayer ? (
 								<Button
 									size="lg"
@@ -266,6 +274,7 @@ export function ExpenseDetailSheet({
 									{t('edit')}
 								</Button>
 							) : (
+								primary &&
 								myOpenShare && (
 									<Button
 										size="lg"
@@ -280,6 +289,29 @@ export function ExpenseDetailSheet({
 										})}
 									</Button>
 								)
+							)}
+							{canAsk && (
+								<Button
+									size="lg"
+									variant={primary ? 'ghost' : 'secondary'}
+									nativeButton={false}
+									render={<Link href={`/wg/${encodeURIComponent(wg.shareCode)}/chat`} />}
+									onClick={() =>
+										leaveLineForChat(
+											wg.shareCode,
+											currentMemberId,
+											t('askDraft', {
+												description: expense.description,
+												date: formatShortDate(expense.occurredAt, undefined, locale),
+												amount: formatEuroCents(expense.amountCents, expense.currency, {
+													locale,
+												}),
+											}),
+										)
+									}
+								>
+									{t('ask')}
+								</Button>
 							)}
 						</div>
 					)}
@@ -321,7 +353,7 @@ function ShareRow({
 	return (
 		<li className="flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
 			<MemberAvatar name={name} size={48} />
-			<span className="flex min-w-[min(100%,6rem)] flex-1 flex-col">
+			<span className="flex min-w-[min(100%,5rem)] flex-1 basis-20 flex-col">
 				<span className="text-body font-semibold [overflow-wrap:anywhere]">{who}</span>
 				<span className="text-meta text-muted-foreground">{status}</span>
 			</span>

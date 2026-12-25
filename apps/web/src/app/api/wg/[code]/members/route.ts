@@ -76,6 +76,7 @@ export const GET = withWgRoute('members GET', async (req, { code }) => {
 				deactivatedAt: wgMembers.deactivatedAt,
 				role: wgMembers.role,
 				authUserId: wgMembers.authUserId,
+				createdAt: wgMembers.createdAt,
 			})
 			.from(wgMembers)
 			.where(eq(wgMembers.wgId, wgId))
@@ -86,8 +87,9 @@ export const GET = withWgRoute('members GET', async (req, { code }) => {
 	]);
 
 	// Role and account link are exposed as flags only; ids of accounts stay server-side.
-	const members = rows.map(({ deactivatedAt, role, authUserId, ...member }) => ({
+	const members = rows.map(({ deactivatedAt, role, authUserId, createdAt, ...member }) => ({
 		...member,
+		joinedAt: createdAt.toISOString(),
 		active: deactivatedAt === null,
 		isAdmin: role === 'admin' && deactivatedAt === null,
 		hasAccount: authUserId !== null,
