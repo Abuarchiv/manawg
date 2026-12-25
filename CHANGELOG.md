@@ -52,6 +52,8 @@ settled.
   "20 Becher mit Deckel", the name stays whole. Nothing to do on a self-hosted instance.
 - The Docker image installs the patched busybox packages (CVE-2026-124747) on amd64. Alpine has not
   published the patch for arm64 yet, so arm64 images keep the old version until it does.
+- The hint to install ManaWG comes back after you have typed in a field, for example after signing
+  in. It used to stay away until the next reload.
 
 ## [0.4.0] - 2026-12-11
 
