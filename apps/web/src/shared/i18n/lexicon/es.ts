@@ -38,7 +38,7 @@ export default {
 			['vie.'],
 			['sáb.', 'sábados'],
 		],
-		weekdayShort: [[], [], [], [], [], [], []],
+		weekdayShort: [[], [], [], ['mié'], [], [], []],
 		at: ['a las', 'a la'],
 		of: ['de'],
 		ordinals: ['º'],
@@ -46,7 +46,7 @@ export default {
 		countedHours: ['horas'],
 		countedNouns: [
 			...['por ciento', 'minuto', 'minutos', 'min'],
-			...['días', 'semanas', 'personas'],
+			...['días', 'semanas', 'meses', 'años', 'personas', 'grados'],
 		],
 		until: ['a', 'hasta'],
 		and: ['y'],

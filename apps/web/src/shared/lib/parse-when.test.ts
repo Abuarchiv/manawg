@@ -298,3 +298,39 @@ test('does not take an hour or a verb as a day of a month', () => {
 		['March 3rd', 'en', '2027-03-03'],
 	]);
 });
+
+test('keeps the evening of one day away from the hour of another', () => {
+	check([
+		['Heute Abend Kino, morgen um 8 Handwerker', 'de', '2026-12-28 08:00'],
+		['Heute Abend Pizza, morgen um 9 putzen', 'de', '2026-12-28 09:00'],
+		['Freitagabend Party, Samstag um 10 aufräumen', 'de', '2027-01-01 10:00'],
+		['Movie tonight, tomorrow at 9 plumber', 'en', '2026-12-28 09:00'],
+		['Cena esta noche, mañana a las 9 limpieza', 'es', '2026-12-29 09:00'],
+		['Heute Abend, Kino um 8', 'de', '2026-12-28 20:00'],
+	]);
+});
+
+test('takes a number of hours, years, degrees or dollars as no hour', () => {
+	check([
+		['um 1 Stunde verschoben', 'de', null],
+		['um 10 Stunden verschoben', 'de', null],
+		['ab 10 Jahre', 'de', null],
+		['ab 18 Jahren', 'de', null],
+		['ab 8 Monate', 'de', null],
+		['ab 8 Monaten', 'de', null],
+		['um 10 Grad wärmer', 'de', null],
+		['from 8 hours on', 'en', null],
+		['from 18 years', 'en', null],
+		['from 8 months on', 'en', null],
+		['at 20 degrees', 'en', null],
+		['at 10 dollars', 'en', null],
+		['a las 10 años', 'es', null],
+		['a las 8 meses', 'es', null],
+		['a las 20 grados', 'es', null],
+		['today at 8, two hours of cleaning', 'en', '2026-12-28 08:00'],
+	]);
+});
+
+test('takes "Mié" before a time as Wednesday', () => {
+	check([['Mié 21h peli', 'es', '2026-12-30 21:00']]);
+});

@@ -37,7 +37,8 @@ export default {
 		countedHours: [],
 		countedNouns: [
 			...['percent', 'minute', 'minutes', 'min', 'mins'],
-			...['days', 'weeks', 'people', 'persons'],
+			...['hours', 'days', 'weeks', 'months', 'years', 'people', 'persons'],
+			...['degrees', 'dollars'],
 		],
 		until: ['to', 'until'],
 		and: ['and'],

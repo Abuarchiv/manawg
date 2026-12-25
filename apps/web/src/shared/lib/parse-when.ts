@@ -255,9 +255,10 @@ function timeOfDay(
 		]),
 		...[...weekdayNames(locales, lexicons).keys()].filter((word) => !word.endsWith('.')),
 	]);
+	// Before the hour, no day may stand in between: "heute Abend Kino, morgen um 8".
 	const around = (words: readonly string[]) => {
 		const any = alternation(words);
-		const before = new RegExp(`${any}(?:,? [\\p{L}-]+){0,2},? ?$`, 'u');
+		const before = new RegExp(`${any}(?:,? (?!${days})[\\p{L}-]+){0,2},? ?$`, 'u');
 		const after = new RegExp(`^ ?(?:${days} )?${any}`, 'u');
 		return (head: string, tail: string) => before.test(head) || after.test(tail);
 	};
