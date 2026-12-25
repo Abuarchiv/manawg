@@ -72,7 +72,10 @@ export default {
 	receipts: {
 		total: ['total', 'in total', 'grand total', 'amount due', 'balance due'],
 		subtotal: ['subtotal', 'sub total', 'sub-total'],
-		ignore: ['cash', 'change', 'tax', 'vat amount'],
+		ignore: [
+			...['cash', 'change', 'tax', 'vat amount', 'vat total', 'vat incl'],
+			...['vat included', 'vat summary', 'vat rate', 'vat standard', 'vat @'],
+		],
 		taxLabels: ['vat'],
 		paidBy: ['paid by'],
 		paymentMeans: [

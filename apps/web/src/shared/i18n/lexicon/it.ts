@@ -122,7 +122,7 @@ export default {
 		],
 		subtotal: ['subtotale'],
 		ignore: [
-			...['contanti', 'contante', 'iva', 'di cui iva'],
+			...['contanti', 'contante', 'iva', 'di cui iva', 'resto contanti', 'resto contante'],
 			...['bancomat', 'pagamento contante', 'pagamento elettronico', 'non riscosso'],
 			...['carta di credito', 'carta di debito'],
 		],

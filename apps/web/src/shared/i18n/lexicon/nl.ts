@@ -126,6 +126,8 @@ export default {
 			...['contant', 'wisselgeld', 'terug', 'gegeven', 'ontvangen', 'btw'],
 			...['pinnen', 'pinbetaling', 'bancontact', 'v pay', 'vpay'],
 			...['bankpas', 'pinpas', 'betaalpas', 'betaald met'],
+			...['pin betaling', 'pin contactloos', 'pin bedrag', 'pin maestro', 'pin debit'],
+			'maestro contactloos',
 			...['korting', 'uw voordeel', 'jouw voordeel'],
 		],
 		// A pin badge and "Maestro Limpio" are purchases.
