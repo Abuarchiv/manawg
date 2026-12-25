@@ -378,7 +378,11 @@ test.describe('calendar month grid and recurrence', () => {
 		await page.addInitScript(() => localStorage.setItem('manawg-theme', 'light'));
 
 		const complexRule = 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR;COUNT=4';
-		const startsAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+		// The rule names Monday and Friday, so the series has to start on one of them.
+		const monday = new Date();
+		monday.setUTCDate(monday.getUTCDate() + ((8 - monday.getUTCDay()) % 7 || 7));
+		monday.setUTCHours(12, 0, 0, 0);
+		const startsAt = monday.toISOString();
 		let event = {
 			id: '22222222-2222-4222-8222-222222222222',
 			title: 'WG-Meeting',
