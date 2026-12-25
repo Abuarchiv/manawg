@@ -68,7 +68,13 @@ export default {
 			['mi.', 'mittwochs', ...compounds('mittwoch')],
 			['do.', 'donnerstags', ...compounds('donnerstag')],
 			['fr.', 'freitags', ...compounds('freitag')],
-			['sa.', 'sonnabend', 'samstags', ...compounds('samstag')],
+			[
+				...['sa.', 'sonnabend', 'samstags', ...compounds('samstag')],
+				// Bare "sa" is Polish, French and Italian too, so only as part of these.
+				...['am sa', 'ab sa', 'bis sa', 'diesen sa', 'nächsten sa', 'kommenden sa'],
+				...['sa früh', 'sa morgen', 'sa vormittag', 'sa mittag', 'sa nachmittag'],
+				...['sa abend', 'sa nacht'],
+			],
 		],
 		weekdayShort: [[], ['mo'], ['di'], ['mi'], ['do'], ['fr'], ['sa']],
 		weekdayShortOwnUi: ['mo', 'di', 'mi', 'do'],

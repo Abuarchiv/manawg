@@ -24,8 +24,8 @@ export default {
 		// "sun", "sat" and "wed" are words of their own, so they need the dot.
 		weekdayExtra: [
 			['sun.', 'sundays'],
-			['mon.', 'mondays'],
-			['tue.', 'tues', 'tuesdays'],
+			['mon.', 'mondays', 'next mon', 'this mon', 'on mon', 'see you mon'],
+			['tue.', 'tues', 'tuesdays', 'next tue', 'this tue', 'see you tue'],
 			['wed.', 'wednesdays'],
 			['thu', 'thur', 'thurs', 'thursdays'],
 			['fri', 'fridays'],

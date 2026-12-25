@@ -198,7 +198,10 @@ function shortNameRules(lexicons: readonly Lexicon[]) {
 	});
 }
 
-/** A short weekday that counts only as written with a capital and followed by a time. */
+/**
+ * A short weekday that counts only as written with a capital and followed by a time. Behind the
+ * interface language's own names, its `at` word and a bare hour are enough: "Sa um 10".
+ */
 function shortWeekday(
 	text: string,
 	lexicons: readonly Lexicon[],
@@ -207,20 +210,30 @@ function shortWeekday(
 	const rules = shortNameRules(lexicons);
 	const entries = lexicons.flatMap(({ dates }, index) =>
 		dates.weekdayShort.flatMap((names, weekday) =>
-			names.map((name) => ({ name: foldText(name), weekday, rule: rules[index] })),
+			names.map((name) => ({
+				name: foldText(name),
+				weekday,
+				own: index === 0,
+				rule: rules[index],
+			})),
 		),
 	);
 	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
 	const suffix = `(?:${hourWordPattern(lexicons)}|[ap]\\.?m)(?![\\p{L}\\p{N}])`;
 	const time = `\\d{1,2}(?:[:h]\\d{2}| ?${suffix})`;
-	const names = entries.map(({ name }) => name);
-	const pattern = `${wordPattern(names)}(?=,? ?(?:${at} )?${time})`;
+	const timed = new RegExp(`^,? ?(?:${at} )?${time}`, 'u');
+	const ownAt = alternation(lexicons[0]?.dates.at ?? []);
+	const bare = new RegExp(`^,? ?${ownAt} \\d{1,2}(?!\\d|[.,:/]\\d)`, 'u');
+	const pattern = wordPattern(entries.map(({ name }) => name));
 	for (const match of text.matchAll(new RegExp(pattern, 'gu'))) {
 		const written = original(match.index)[0];
 		if (written === written?.toLowerCase()) continue;
 		const rest = text.slice(match.index + match[0].length);
 		const entry = entries.find(
-			({ name, rule }) => name === match[0] && (rule?.(name)?.test(rest) ?? true),
+			({ name, own, rule }) =>
+				name === match[0] &&
+				(timed.test(rest) || (own && bare.test(rest))) &&
+				(rule?.(name)?.test(rest) ?? true),
 		);
 		if (entry) {
 			return { value: entry.weekday, span: [match.index, match.index + match[0].length] };
