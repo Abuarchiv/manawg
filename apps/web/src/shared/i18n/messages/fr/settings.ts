@@ -224,9 +224,9 @@ export default {
 	},
 	accountDelete: {
 		hint: 'Supprime ton compte et tes identifiants. Tu quittes toutes les colocations\u00a0; les saisies et les soldes à régler restent pour les autres.',
-		trigger: 'Supprimer définitivement le compte',
+		trigger: 'Supprimer le compte définitivement',
 		confirmWord: 'SUPPRIMER',
-		dialogTitle: 'Supprimer définitivement le compte\u00a0?',
+		dialogTitle: 'Supprimer le compte définitivement\u00a0?',
 		dialogBody:
 			'Ton compte sera retiré de toutes les colocations. Si tu es admin, le membre avec un compte présent depuis le plus longtemps prend le relais. Les colocations où aucun autre membre n’a de compte sont entièrement supprimées, avec leurs saisies et leurs soldes. Cette action est irréversible.',
 		typeWord: 'Saisis {word}',

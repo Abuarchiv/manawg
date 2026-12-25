@@ -350,7 +350,7 @@ export default {
 			recurringExpenses: 'Sabit giderler',
 			shoppingItems: 'Alışveriş',
 			chores: 'Temizlik çizelgesi',
-			choreCompletions: 'Tamamlanan temizlik görevleri',
+			choreCompletions: 'Biten temizlik işleri',
 			inventory: 'Stoklar',
 			absences: 'Evde olmama kayıtları',
 			announcements: 'Pano',

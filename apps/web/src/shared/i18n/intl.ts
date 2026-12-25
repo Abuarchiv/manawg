@@ -45,3 +45,9 @@ export function groupsBySpace(locale: Locale): boolean {
 export function listFormat(locale: Locale): Intl.ListFormat {
 	return new Intl.ListFormat(intlTag(locale), { type: 'conjunction' });
 }
+
+/** The weekday as narrow as a column of the week; Portuguese spells the whole word as its "short". */
+export function shortWeekday(date: Date, locale: Locale, timeZone?: string): string {
+	const day = dateTimeFormat(locale, { weekday: 'short', timeZone }).format(date).replace('.', '');
+	return locale === 'pt' ? day.slice(0, 3) : day;
+}

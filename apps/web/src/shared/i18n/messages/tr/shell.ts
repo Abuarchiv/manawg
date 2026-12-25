@@ -5,7 +5,7 @@ import standalone from './standalone';
 export default {
 	back: 'Geri',
 	install: {
-		title: 'Uygulama olarak ManaWG',
+		title: 'ManaWG uygulaması',
 		done: 'Anladım',
 		ios: {
 			push: 'iPhone ve iPad’de ManaWG sana yalnızca Ana Ekran’dan açıldığında hatırlatma gönderebilir.',
@@ -41,7 +41,7 @@ export default {
 	},
 	installPrompt: {
 		label: 'Uygulamayı yükle',
-		title: 'Uygulama olarak ManaWG',
+		title: 'ManaWG uygulaması',
 		description: 'Tarayıcı çubuğu olmadan',
 		reminds: 'ManaWG sana hatırlatma gönderebilsin diye',
 		dismiss: 'Yükleme önerisini gizle',

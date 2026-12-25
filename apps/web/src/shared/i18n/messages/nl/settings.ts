@@ -353,7 +353,7 @@ export default {
 			expenses: 'Uitgaven',
 			expensePayments: 'Contante betalingen',
 			recurringExpenses: 'Vaste lasten',
-			shoppingItems: 'Boodschappen',
+			shoppingItems: 'Bood\u00adschappen',
 			chores: 'Schoonmaakrooster',
 			choreCompletions: 'Gedane schoonmaaktaken',
 			inventory: 'Voorraad',

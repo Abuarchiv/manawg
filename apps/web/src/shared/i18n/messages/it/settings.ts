@@ -243,7 +243,7 @@ export default {
 		loading: 'Caricamento delle notifiche…',
 		reload: 'Ricarica',
 		loadLead: 'Impossibile caricare le notifiche',
-		push: 'Push su questo dispositivo',
+		push: 'Push sul dispositivo',
 		notHere: 'Su questo dispositivo non arrivano notifiche push.',
 		reasons: {
 			notConfigured: 'Le notifiche push non sono configurate sul server di questa app.',

@@ -5,7 +5,7 @@ import standalone from './standalone';
 export default {
 	back: 'Wstecz',
 	install: {
-		title: 'ManaWG jako aplikacja',
+		title: 'Aplikacja ManaWG',
 		done: 'Rozumiem',
 		ios: {
 			push: 'Na iPhonie i iPadzie ManaWG może ci przypominać tylko z ekranu początkowego.',
@@ -41,7 +41,7 @@ export default {
 	},
 	installPrompt: {
 		label: 'Zainstaluj aplikację',
-		title: 'ManaWG jako aplikacja',
+		title: 'Aplikacja ManaWG',
 		description: 'Bez paska przeglądarki',
 		reminds: 'Aby dostawać przypomnienia z ManaWG',
 		dismiss: 'Ukryj podpowiedź o instalacji',

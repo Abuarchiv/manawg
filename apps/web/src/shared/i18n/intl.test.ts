@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { dateTimeFormat, decimalSeparator, numberFormat } = await import('./intl');
+const { dateTimeFormat, decimalSeparator, numberFormat, shortWeekday } = await import('./intl');
 
 test('de-DE formats like the existing call sites', () => {
 	const euro = { style: 'currency', currency: 'EUR' } as const;
@@ -52,4 +52,17 @@ test('decimalSeparator is the mark Intl writes for the locale', () => {
 	assert.equal(decimalSeparator('en'), '.');
 	assert.equal(decimalSeparator('de'), ',');
 	assert.equal(decimalSeparator('es'), ',');
+});
+
+test('shortWeekday stays narrow where Intl spells the day out', () => {
+	const week = Array.from(
+		{ length: 7 },
+		(_, index) => new Date(Date.UTC(2026, 11, 28 + index, 12)),
+	);
+	assert.deepEqual(
+		week.map((day) => shortWeekday(day, 'pt', 'Europe/Berlin')),
+		['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'],
+	);
+	// Polish "niedz." keeps its own length.
+	assert.equal(shortWeekday(new Date(Date.UTC(2027, 0, 3, 12)), 'pl', 'Europe/Berlin'), 'niedz');
 });

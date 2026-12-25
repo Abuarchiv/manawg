@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { dateTimeFormat } from '@/shared/i18n/intl';
+import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { RowText } from './parts';
@@ -74,7 +74,7 @@ export function CalendarPreview() {
 										key === id ? 'bg-brand text-on-brand' : 'bg-secondary',
 									)}
 								>
-									<span className="text-xs font-medium">{format(date, { weekday: 'short' })}</span>
+									<span className="text-xs font-medium">{shortWeekday(date, locale)}</span>
 									<b className="text-lg font-bold">{date.getDate()}</b>
 								</span>
 								<RowText title={t(key)}>{time(date)}</RowText>
