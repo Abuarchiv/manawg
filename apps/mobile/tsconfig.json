@@ -11,6 +11,11 @@
 			"use-intl": ["./node_modules/use-intl"]
 		}
 	},
-	"include": ["src/**/*.ts", "src/**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+	"include": [
+		"src/**/*.ts",
+		"src/**/*.tsx",
+		".expo/types/**/*.ts",
+		"node_modules/expo/types/index.d.ts"
+	],
 	"exclude": ["src/**/*.test.ts"]
 }
