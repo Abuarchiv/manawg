@@ -18,6 +18,7 @@ import { formatShortDateRange } from '@/core/utils/time';
 import { type AbsenceInput, canRemoveAbsence } from '@/features/chores/absence';
 import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
 import type { ChoreMember } from '@/features/chores/components/chore-types';
+import { HandoverStep } from '@/features/chores/components/HandoverStep';
 import { MemberPicker } from '@/features/chores/components/MemberPicker';
 import { SheetForm } from '@/features/chores/components/SheetForm';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
@@ -230,6 +231,10 @@ function AbsenceBody({
 		setFormOpen(open);
 	}
 
+	if (!formOpen && absences.handover.offer) {
+		return <HandoverStep handover={absences.handover} />;
+	}
+
 	if (formOpen) {
 		return (
 			<>
@@ -328,12 +333,14 @@ export function AwayRow({ absences }: { absences: Absences }) {
 
 /** Who is away and when; the form for a new entry opens in the same sheet. */
 export function AbsenceSheet(props: AbsenceSheetProps) {
-	const { open, setOpen, adding } = props.absences;
+	const { open, setOpen, adding, handover } = props.absences;
 	return (
 		<Drawer
 			open={open}
 			onOpenChange={(next) => {
-				if (!next && adding) return;
+				if (!next && (adding || handover.busy)) return;
+				// Closing the sheet leaves the chores as they are.
+				if (!next) handover.dismiss();
 				setOpen(next);
 			}}
 		>

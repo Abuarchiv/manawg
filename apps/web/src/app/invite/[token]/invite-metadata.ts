@@ -1,5 +1,8 @@
 import 'server-only';
 import type { Metadata } from 'next';
+import { cache } from 'react';
+import { SESSION_HINT_COOKIE } from '@/core/auth/cookie-options';
+import { isAuthTokenCookie } from '@/core/auth/session-hint-cookie';
 import { findInvitePreview } from '@/core/db/invite-preview';
 import { serverT } from '@/core/i18n/server-t';
 import { logApiError } from '@/core/infra/observability';
@@ -8,7 +11,8 @@ import { fixtureInvitePreview } from '@/fixtures/invites';
 import { DEFAULT_LOCALE, isLocale } from '@/shared/i18n/locale';
 import { ogBase, TWITTER_BASE } from '@/shared/lib/og';
 
-async function lookup(token: string): Promise<InvitePreview | null> {
+/** Read once per request: the metadata and the page share the answer. */
+const lookup = cache(async (token: string): Promise<InvitePreview | null> => {
 	const fixture = fixtureInvitePreview(token);
 	if (fixture !== undefined) return fixture;
 	try {
@@ -17,6 +21,22 @@ async function lookup(token: string): Promise<InvitePreview | null> {
 		logApiError('[invite metadata] preview lookup failed', err);
 		return null;
 	}
+});
+
+/**
+ * The preview the page can render at once, for a visitor without a session cookie: they are signed
+ * out whatever else happens. Null leaves the lookup to the browser: with a cookie the join state
+ * depends on the account, and a link that cannot be used or a failed read are told apart there.
+ */
+export async function guestPreview(
+	token: string,
+	cookieNames: readonly string[],
+): Promise<InvitePreview | null> {
+	// The same answer as `hasSessionCookie` in the browser, which has none to look for without Supabase.
+	if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return null;
+	if (cookieNames.some((name) => name === SESSION_HINT_COOKIE || isAuthTokenCookie(name)))
+		return null;
+	return lookup(token);
 }
 
 /**

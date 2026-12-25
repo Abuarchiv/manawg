@@ -116,6 +116,7 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 				title: chores.title,
 				nextDueAt: chores.nextDueAt,
 				assignedMemberId: chores.assignedMemberId,
+				updatedAt: chores.updatedAt,
 			})
 			.from(chores)
 			.where(eq(chores.wgId, wgId)),

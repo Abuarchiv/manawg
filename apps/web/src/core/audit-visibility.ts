@@ -11,8 +11,9 @@ const PRIVATE_METADATA_KEYS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
- * Events the shared feeds leave out entirely: one person's own notification choice, and
- * noticeboard reactions, which the post itself already shows and which would flood the feed.
+ * Events the shared feeds leave out entirely: one person's own notification choice, noticeboard
+ * reactions, which the post itself already shows and which would flood the feed, and "going
+ * shopping", a signal of the moment.
  */
 export const HIDDEN_FROM_FEED_EVENT_TYPES: readonly string[] = [
 	'notification.push.subscribed',
@@ -20,6 +21,7 @@ export const HIDDEN_FROM_FEED_EVENT_TYPES: readonly string[] = [
 	'notification.settings.updated',
 	'announcement.reaction.added',
 	'announcement.reaction.removed',
+	'shopping.trip_announced',
 ];
 
 /** The metadata JSON of an audit event as the whole WG may see it. */

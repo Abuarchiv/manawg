@@ -216,6 +216,14 @@ test('PATCH to another member closes the swap request and notifies when due soon
 	assert.equal(calls.dispatched[0]?.event, 'chore.due');
 });
 
+test('PATCH with notify false hands a due chore over without a push', async () => {
+	setup(actorId, inHours(2));
+	const response = await patch({ assignedMemberId: otherId, notify: false });
+	assert.equal(response.status, 200);
+	assert.equal(calls.resolved.length, 1);
+	assert.equal(calls.dispatched.length, 0);
+});
+
 test('PATCH to another member does not notify when the chore is due later', async () => {
 	setup(actorId, inHours(24 * 10));
 	await patch({ assignedMemberId: otherId });

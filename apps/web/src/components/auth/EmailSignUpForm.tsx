@@ -12,7 +12,13 @@ import { useEmailCode } from './use-email-code';
 export function useEmailSignUp(props: AuthFormProps & { next: string }) {
 	const [name, setName] = useState('');
 	const [email, setEmail] = useState('');
-	const code = useEmailCode({ ...props, email, setEmail, signUpName: name });
+	const code = useEmailCode({
+		...props,
+		email,
+		setEmail,
+		signUpName: name,
+		setSignUpName: setName,
+	});
 	return { code, name, setName };
 }
 

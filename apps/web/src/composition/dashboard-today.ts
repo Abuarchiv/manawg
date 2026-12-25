@@ -15,6 +15,12 @@ type TodayImportantKind =
 	| 'absence'
 	| 'event';
 
+/** Names the shopping row lists; the count below says how many there are. */
+const SHOPPING_NAMES = 3;
+
+/** Unassigned chores named on the start page; the cleaning plan has the rest. */
+const FREE_CHORES = 3;
+
 export interface TodayImportantItem {
 	kind: TodayImportantKind;
 	/** User content (a chore or post title) stays a string; generated copy is a message. */
@@ -26,6 +32,8 @@ export interface TodayImportantItem {
 	entityId?: string;
 	expectedNextDueAt?: string;
 	expectedAssignedMemberId?: string | null;
+	/** Version of the chore, so taking it over does not overwrite a newer save. */
+	expectedUpdatedAt?: string;
 	amountCents?: number;
 	currency?: string;
 	/** Whom an open amount concerns. */
@@ -44,6 +52,7 @@ export interface TodayImportantInput {
 		overdue: boolean;
 		assignedMemberId?: string | null;
 		assignedMemberName?: string | null;
+		updatedAt?: string;
 	}>;
 	myOpenAnnouncements: Array<{
 		id: string;
@@ -134,6 +143,7 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 					entityId: chore.id,
 					expectedNextDueAt: chore.nextDueAt,
 					expectedAssignedMemberId: chore.assignedMemberId ?? null,
+					...(chore.updatedAt && { expectedUpdatedAt: chore.updatedAt }),
 				},
 				urgency,
 				isPersonal,
@@ -156,9 +166,10 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 		ranked.push({
 			item: {
 				kind: 'shopping',
-				title: input.openShoppingTop[0]
-					? { key: 'home.today.itemMissing', values: { name: input.openShoppingTop[0] } }
-					: { key: 'home.today.shoppingOpen' },
+				title:
+					input.openShoppingCount === 1
+						? { key: 'home.today.itemMissing', values: { name: input.openShoppingTop[0] ?? '' } }
+						: input.openShoppingTop.slice(0, SHOPPING_NAMES).join(', '),
 				detail: { key: 'home.today.shoppingDetail', values: { count: input.openShoppingCount } },
 				href: `${base}/shopping`,
 				tone: 'neutral',
@@ -311,8 +322,24 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 		.map(({ item }) => item);
 }
 
+/** A chore nobody is on that is due today or overdue; the member can take it over. */
+export function isFreeDueChore(item: TodayImportantItem, now = Date.now()): boolean {
+	if (item.kind !== 'chore' || item.expectedAssignedMemberId !== null) return false;
+	const days = calendarDayDistance(item.expectedNextDueAt ?? '', now);
+	return days !== null && days <= 0;
+}
+
+/**
+ * What concerns the member. Free chores follow their own ones; while they are away, nobody asks
+ * them to take one.
+ */
 export function getForYouItems(input: TodayImportantInput): TodayImportantItem[] {
-	return getTodayImportantItems(input).filter(
+	const all = getTodayImportantItems(input);
+	const items = all.filter(
 		(item) => item.isPersonal || item.kind === 'shopping' || item.kind === 'recurring',
 	);
+	if (input.absentMembers?.some((absence) => absence.isCurrentMember)) return items;
+	const free = all.filter((item) => isFreeDueChore(item, input.now)).slice(0, FREE_CHORES);
+	const afterOwn = items.findLastIndex((item) => item.kind === 'chore') + 1;
+	return items.toSpliced(afterOwn, 0, ...free);
 }

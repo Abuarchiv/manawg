@@ -91,7 +91,7 @@ function SoloInviteContent({
 			<Button
 				type="button"
 				variant="ghost"
-				className={cn('h-auto whitespace-normal', !centered && '-ml-2.5')}
+				className={cn('h-auto whitespace-normal text-foreground', !centered && '-ml-3 px-3')}
 				disabled={sharing || state.status === 'loading'}
 				onClick={state.status === 'failed' ? retry : () => void share()}
 			>

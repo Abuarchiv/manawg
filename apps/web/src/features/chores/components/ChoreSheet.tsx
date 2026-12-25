@@ -24,12 +24,15 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { choreEffort } from '@/features/chores/chore-edit';
 import { getChoreStatus } from '@/features/chores/chore-status';
+import { ChoreRemindButton } from '@/features/chores/components/ChoreRemindButton';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { formatDay, shortDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
+import { NoteChecklist } from '@/features/chores/components/NoteChecklist';
 import { undoButtonId } from '@/features/chores/hooks/use-finished-chores';
+import { noteChecklist } from '@/features/chores/note-checklist';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
@@ -91,7 +94,7 @@ function Hero({
 				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col text-meta [overflow-wrap:anywhere]')}>
 					{children}
 				</div>
-				{chore.notes && (
+				{chore.notes && !noteChecklist(chore.notes) && (
 					<p
 						className={cn(
 							LEAD_WORDS,
@@ -146,6 +149,7 @@ function SheetBody({
 	const render = useMessage();
 	const locale = useLocale() as Locale;
 	const cadence = capitalised(render(formatChoreCadence(chore.intervalDays, chore.recurrenceType)));
+	const checklist = noteChecklist(chore.notes);
 	const effort = EFFORT_KEYS[choreEffort(chore) as keyof typeof EFFORT_KEYS] ?? 'light';
 	return (
 		<>
@@ -207,6 +211,12 @@ function SheetBody({
 					</span>
 				</Hero>
 				<div className="flex flex-col px-5 py-3">
+					{checklist && (
+						<div className="flex flex-col pb-2">
+							<p className="text-meta text-muted-foreground">{tDetails('notes')}</p>
+							<NoteChecklist lines={checklist} />
+						</div>
+					)}
 					<DetailRow label={tDetails('effort')}>{tDetails(`effortLevel.${effort}`)}</DetailRow>
 					<DetailRow label={t('after')}>
 						{nextAssignee ? (
@@ -230,6 +240,7 @@ function SheetBody({
 				</div>
 			</div>
 			<DrawerFooter className="@container gap-3 px-[min(1.25rem,5vw)] pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+				{!isMine && <ChoreRemindButton chore={chore} name={assignee} />}
 				<div className="flex flex-wrap gap-3">
 					{isMine ? (
 						<Button

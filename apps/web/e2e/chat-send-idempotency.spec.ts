@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { chatDraftKey } from '../src/core/offline/chat-handoff';
 import { OFFLINE_REPLAY_MAX_AGE_MS } from '../src/core/offline/replay-retention';
-import { chatDraftKey } from '../src/features/chat/chat-draft';
 import { outboxKey } from '../src/features/chat/chat-outbox';
 import {
 	dismissOnboarding,

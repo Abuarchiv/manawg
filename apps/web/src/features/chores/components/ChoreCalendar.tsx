@@ -216,9 +216,9 @@ export function ChoreCalendar({
 								front && turned && styles.turned,
 							)}
 						>
-							<div className={cn('mb-1 flex min-w-0 items-center', TEXT_EDGE)}>
+							<div className={cn('mb-1 flex min-w-0 flex-wrap items-center', TEXT_EDGE)}>
 								{/* The month most days of the week belong to. */}
-								<p className="-ml-0.5 min-w-0 flex-1 text-body font-semibold">
+								<p className="-ml-0.5 text-body font-semibold">
 									{week[3] &&
 										capitalised(
 											formatDay(`${week[3].key}T12:00:00Z`, locale, {
@@ -227,16 +227,19 @@ export function ChoreCalendar({
 											}),
 										)}
 								</p>
-								{action}
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label={t(front ? 'next' : 'previous')}
-									data-turn
-									onClick={() => turnByArrow(front)}
-								>
-									{front ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
-								</Button>
+								{/* Kept together: with large text both move to a line of their own. */}
+								<div className="ml-auto flex items-center">
+									{action}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={t(front ? 'next' : 'previous')}
+										data-turn
+										onClick={() => turnByArrow(front)}
+									>
+										{front ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
+									</Button>
+								</div>
 							</div>
 							<WeekDays week={week} {...days} />
 						</div>

@@ -73,6 +73,31 @@ test.describe('pwa platform', () => {
 		await expect(install).toBeVisible();
 	});
 
+	test('the install prompt comes back after typing, a closed one does not', async ({ page }) => {
+		await page.goto('/');
+		await fireInstallEvent(page);
+		const install = page.getByRole('button', { name: 'Installieren', exact: true });
+		await expect(install).toBeVisible();
+
+		const field = () =>
+			page.evaluate(() => {
+				const input = document.body.appendChild(document.createElement('input'));
+				input.focus();
+			});
+		const leave = () => page.evaluate(() => (document.activeElement as HTMLElement).blur());
+		await field();
+		await expect(install).toHaveCount(0);
+		await leave();
+		await expect(install).toBeVisible();
+
+		await page.getByRole('button', { name: 'Installationshinweis ausblenden' }).click();
+		await field();
+		await leave();
+		// Longer than the pause after leaving a field.
+		await page.waitForTimeout(600);
+		await expect(install).toHaveCount(0);
+	});
+
 	test('browsers without a native prompt get the manual install steps', async ({ page }) => {
 		await page.addInitScript(() => {
 			delete (window as { onbeforeinstallprompt?: unknown }).onbeforeinstallprompt;

@@ -1,6 +1,7 @@
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { postChatSystemMessage } from '@/core/activity-feed';
 import { recordAuditEvent } from '@/core/audit';
 import { db, wgInvites, wgMembers, wgs } from '@/core/db';
 import { assertAccountCanAcquireMembership } from '@/core/db/account-deletion';
@@ -24,6 +25,8 @@ import {
 import { parseBody } from '@/core/http/parse-body';
 import { requestLocale } from '@/core/i18n/request-locale';
 import { readIdempotencyKey } from '@/core/idempotency-store';
+import { afterResponse } from '@/core/infra/after-response';
+import { sendSecondMemberMail } from '@/core/mail/second-member';
 import { inheritedMailPrefs } from '@/core/mail/unsubscribe';
 import { dispatchNotificationSafely } from '@/core/notifications/notification-dispatch';
 import { checkRateLimit, clientIpKey, wgWriteLimiter } from '@/core/rate-limit';
@@ -73,6 +76,7 @@ export const GET = withWgRoute('members GET', async (req, { code }) => {
 				deactivatedAt: wgMembers.deactivatedAt,
 				role: wgMembers.role,
 				authUserId: wgMembers.authUserId,
+				createdAt: wgMembers.createdAt,
 			})
 			.from(wgMembers)
 			.where(eq(wgMembers.wgId, wgId))
@@ -83,8 +87,9 @@ export const GET = withWgRoute('members GET', async (req, { code }) => {
 	]);
 
 	// Role and account link are exposed as flags only; ids of accounts stay server-side.
-	const members = rows.map(({ deactivatedAt, role, authUserId, ...member }) => ({
+	const members = rows.map(({ deactivatedAt, role, authUserId, createdAt, ...member }) => ({
 		...member,
+		joinedAt: createdAt.toISOString(),
 		active: deactivatedAt === null,
 		isAdmin: role === 'admin' && deactivatedAt === null,
 		hasAccount: authUserId !== null,
@@ -294,6 +299,11 @@ export const POST = withWgRoute('members POST', async (req, { code }) => {
 			actorName: member.name,
 			metadata: { name: member.name, inviteId },
 		});
+		await postChatSystemMessage({
+			wgId: wg.id,
+			kind: 'member.joined',
+			payload: { name: member.name, actorMemberId: member.id },
+		});
 		// The existing members hear about it; the joiner does not. A failed push never fails the join.
 		await dispatchNotificationSafely({
 			wg: { id: wg.id, name: wg.name, shareCode: code },
@@ -301,6 +311,13 @@ export const POST = withWgRoute('members POST', async (req, { code }) => {
 			payload: { actorName: member.name },
 			excludeMemberId: member.id,
 		});
+		afterResponse(() =>
+			sendSecondMemberMail({
+				wg: { id: wg.id, name: wg.name, shareCode: code },
+				joinerId: member.id,
+				joinerName: member.name,
+			}),
+		);
 		return NextResponse.json({ member });
 	} catch (err) {
 		if (err instanceof TransactionAbort && err.code === 'account_deletion_pending') {

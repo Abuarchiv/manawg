@@ -1,5 +1,6 @@
 'use client';
 
+import { CODE_STEP_KEY } from '@/core/auth/auth-intent';
 import { getLocalAccount } from '@/core/auth/local-account';
 import { anySignal, apiFetch } from '@/core/infra/api-client';
 import { retireWebPushEndpoint } from '@/core/notifications/push-subscribe';
@@ -141,16 +142,21 @@ export async function requestEmailCode(
 	if (name !== undefined && !isResend) posthog.capture('signup_submitted');
 }
 
-/** The `name` of a registration lets the owner of the address replace one a stranger stored first. */
+/**
+ * The `name` of a registration lets the owner of the address replace one a stranger stored first.
+ * `invited` marks a sign-in on the way to an invitation: no mail about setting up a WG then.
+ */
 export async function verifyEmailCode(
 	email: string,
 	token: string,
-	name?: string,
+	{ name, invited }: { name?: string | undefined; invited: boolean },
 ): Promise<AuthSessionResult> {
-	const result = await authRequest<AuthSessionResult>(
-		'/api/auth/code-verify',
-		name ? { email, token, name } : { email, token },
-	);
+	const result = await authRequest<AuthSessionResult>('/api/auth/code-verify', {
+		email,
+		token,
+		...(name ? { name } : {}),
+		...(invited ? { invited } : {}),
+	});
 	return trackSession(result, name !== undefined);
 }
 
@@ -233,6 +239,8 @@ export async function clearLocalAccountData(
 			if (key !== 'manawg_account' && (key.startsWith('manawg:') || key.startsWith('manawg_')))
 				localStorage.removeItem(key);
 		}
+		// Signed in another way after asking for a code: the address must not outlive the account here.
+		sessionStorage.removeItem(CODE_STEP_KEY);
 	} catch {
 		// Blocked storage has nothing to leak.
 	}

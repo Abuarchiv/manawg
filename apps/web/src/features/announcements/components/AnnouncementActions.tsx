@@ -71,7 +71,7 @@ function PostReaction({
 			data-take={loud ? announcement.id : undefined}
 			aria-disabled={pending || offline || undefined}
 			aria-pressed={active}
-			aria-label={t('reactionAria', { label, subject: actionSubject })}
+			aria-label={t('reactionAria', { label, subject: actionSubject, count: leaves ? 0 : count })}
 		>
 			{pending ? (
 				<Spinner data-icon="inline-start" aria-hidden />
