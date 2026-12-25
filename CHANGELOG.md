@@ -43,6 +43,8 @@ settled.
   one sentence about ManaWG and one large "Join the flat" button. It leads to the registration page
   with Google and email, and from there back to the invitation. Nothing to do on a self-hosted
   instance.
+- On iPhone and iPad, the hint to install ManaWG and its steps now say why: reminders only arrive in
+  the app on the home screen. Instances without push notifications show neither sentence.
 
 ### Fixed
 
