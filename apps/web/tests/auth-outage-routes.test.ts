@@ -122,6 +122,9 @@ mock.module('@/core/auth/supabase-env', {
 mock.module('@/core/db/delete-account', {
 	namedExports: { removeAccountFromWgs: unreachable('removeAccountFromWgs') },
 });
+mock.module('@/core/activity-feed', {
+	namedExports: { postChatSystemMessage: unreachable('postChatSystemMessage') },
+});
 mock.module('@/core/audit', {
 	namedExports: { recordAuditEvent: unreachable('recordAuditEvent') },
 });
