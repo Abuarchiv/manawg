@@ -25,6 +25,11 @@ export default {
 		title: 'ManaWG test',
 		body: 'Notifications are working for {wgName}.',
 	},
+	choreReminder: {
+		title: 'Reminder',
+		sinceDay: '{actorName} is reminding you: {title} has been due since {day}.',
+		sinceDate: '{actorName} is reminding you: {title} has been due since {date}.',
+	},
 	expenseCreated: {
 		title: 'New expense',
 		body: '{actorName} added {title} for {amount} in {wgName}.',

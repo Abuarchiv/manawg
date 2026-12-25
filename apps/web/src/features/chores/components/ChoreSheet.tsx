@@ -24,6 +24,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { choreEffort } from '@/features/chores/chore-edit';
 import { getChoreStatus } from '@/features/chores/chore-status';
+import { ChoreRemindButton } from '@/features/chores/components/ChoreRemindButton';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
@@ -230,6 +231,7 @@ function SheetBody({
 				</div>
 			</div>
 			<DrawerFooter className="@container gap-3 px-[min(1.25rem,5vw)] pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+				{!isMine && <ChoreRemindButton chore={chore} name={assignee} />}
 				<div className="flex flex-wrap gap-3">
 					{isMine ? (
 						<Button

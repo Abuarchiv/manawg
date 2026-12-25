@@ -4,7 +4,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import { dayMonthOptions, formatShortDate } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
-import { choreDueBody } from './chore-due-message';
+import { choreDueBody, choreReminderText } from './chore-due-message';
 
 export type NotificationEvent =
 	| 'expense.created'
@@ -21,6 +21,7 @@ export type NotificationEvent =
 	| 'announcement.resolved'
 	| 'member.joined'
 	| 'chore.due'
+	| 'chore.reminder'
 	| 'shopping.added'
 	| 'event.created'
 	| 'event.moved'
@@ -274,6 +275,8 @@ export function formatNotificationMessage(
 				body: choreDueBody(t, locale, payload, wgName),
 				urlPath: Array.isArray(payload.titles) ? '/chores' : choreUrlPath(payload),
 			};
+		case 'chore.reminder':
+			return { ...choreReminderText(t, locale, payload), urlPath: choreUrlPath(payload) };
 		case 'shopping.added': {
 			// A burst of adds by one member shows its running count instead of the last item.
 			const count = typeof payload.addedCount === 'number' ? payload.addedCount : 1;

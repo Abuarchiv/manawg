@@ -224,6 +224,7 @@ test('every event has a complete message in every locale', () => {
 		'announcement.resolved',
 		'member.joined',
 		'chore.due',
+		'chore.reminder',
 		'shopping.added',
 		'event.created',
 		'event.moved',

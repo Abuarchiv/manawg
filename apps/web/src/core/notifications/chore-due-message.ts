@@ -1,5 +1,6 @@
 import { berlinCalendarDayDistance } from '@/core/utils/berlin-day';
 import { formatShortDate } from '@/core/utils/time';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { PushT } from './notifications';
 
@@ -46,4 +47,30 @@ function choreDueSentence(
 	if (diffDays === 1) return t('choreDue.tomorrow', { title, wgName });
 	const date = formatShortDate(dueAt.toISOString(), 'Europe/Berlin', locale);
 	return t('choreDue.onDate', { title, wgName, date });
+}
+
+/** A flatmate's reminder of an overdue chore: the weekday within the last week, else the date. */
+export function choreReminderText(
+	t: PushT,
+	locale: Locale,
+	payload: Record<string, unknown>,
+): { title: string; body: string } {
+	const value = (raw: unknown, fallback: string) =>
+		typeof raw === 'string' && raw.trim() ? raw.trim() : fallback;
+	const values = {
+		actorName: value(payload.actorName, t('fallback.someone')),
+		title: value(payload.title, t('fallback.task')),
+	};
+	const dueAt = new Date(value(payload.nextDueAt, new Date().toISOString()));
+	const body =
+		-berlinCalendarDayDistance(new Date(), dueAt) < 7
+			? t('choreReminder.sinceDay', {
+					...values,
+					day: dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' }).format(dueAt),
+				})
+			: t('choreReminder.sinceDate', {
+					...values,
+					date: formatShortDate(dueAt.toISOString(), 'Europe/Berlin', locale),
+				});
+	return { title: t('choreReminder.title'), body };
 }
