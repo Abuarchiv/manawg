@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
-import { chores, db, memberAbsences, wgMembers } from '@/core/db';
+import { chores, db, idempotencyResponses, memberAbsences, wgMembers } from '@/core/db';
 import { type Prepared, responseCodec, withIdempotentWrite } from '@/core/db/idempotent-write';
 import { UUID_PATTERN } from '@/core/guards/api-auth';
 import { requireWgMember } from '@/core/guards/require-wg-member';
@@ -105,10 +105,12 @@ export const POST = withWgRoute<{ id: string }>('chores remind', async (req, { c
 		return { input: { assigneeId, title: chore.title, nextDueAt } };
 	};
 
+	const scope = `chore-reminder:${wg.id}:${id}`;
+	const key = berlinDayKey(new Date());
 	const result = await withIdempotentWrite(
 		{
-			scope: `chore-reminder:${wg.id}:${id}`,
-			key: berlinDayKey(new Date()),
+			scope,
+			key,
 			codec: responseCodec(),
 			prepare,
 		},
@@ -125,5 +127,11 @@ export const POST = withWgRoute<{ id: string }>('chores remind', async (req, { c
 		payload: { actorName: member.name, choreId: id, title, nextDueAt },
 		targetMemberIds: [assigneeId],
 	});
+	// Nobody got it for certain: the day stays free for another try. After a timeout it may have arrived.
+	if (sent === 0 && warning !== 'notification_delivery_unknown') {
+		await db
+			.delete(idempotencyResponses)
+			.where(and(eq(idempotencyResponses.scope, scope), eq(idempotencyResponses.key, key)));
+	}
 	return NextResponse.json({ delivered: sent > 0, warning });
 });

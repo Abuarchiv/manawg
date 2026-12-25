@@ -1,6 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { unwrapSignInNext } from '@/core/auth/auth-intent';
+import { CODE_STEP_KEY, unwrapSignInNext } from '@/core/auth/auth-intent';
 import { classifyAuthError } from '@/core/auth/password-errors';
 import { choosePasswordHref } from '@/core/auth/password-pending';
 import { extractInviteToken } from '@/core/utils/invite-token';
@@ -16,8 +16,6 @@ export const EMAIL_CODE_LENGTH = 8;
 /** Seconds before the sign-in code can be requested again. */
 const RESEND_COOLDOWN_SECONDS = 30;
 
-/** The code step of this tab, so that a phone reloading the page on the way back from the mail app keeps it. */
-const CODE_STEP_KEY = 'manawg:code-step';
 /** How long a mailed code works (Supabase project setting). */
 const CODE_VALID_MS = 60 * 60 * 1000;
 

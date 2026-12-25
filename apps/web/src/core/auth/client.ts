@@ -1,5 +1,6 @@
 'use client';
 
+import { CODE_STEP_KEY } from '@/core/auth/auth-intent';
 import { getLocalAccount } from '@/core/auth/local-account';
 import { anySignal, apiFetch } from '@/core/infra/api-client';
 import { retireWebPushEndpoint } from '@/core/notifications/push-subscribe';
@@ -238,6 +239,8 @@ export async function clearLocalAccountData(
 			if (key !== 'manawg_account' && (key.startsWith('manawg:') || key.startsWith('manawg_')))
 				localStorage.removeItem(key);
 		}
+		// Signed in another way after asking for a code: the address must not outlive the account here.
+		sessionStorage.removeItem(CODE_STEP_KEY);
 	} catch {
 		// Blocked storage has nothing to leak.
 	}

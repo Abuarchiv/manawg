@@ -43,6 +43,8 @@ export function useChoreDivide(ctx: ChorePageContext) {
 		setActionError(null);
 		setActionNotice(null);
 		let failed = false;
+		// The plan is in the order of the due dates: one push per person, about the first chore.
+		const told = new Set<string>();
 		for (const { chore, assignedMemberId } of plan.changes) {
 			const result = await apiFetch<{ chore: Chore }>(
 				`/api/wg/${encodedShareCode}/chores/${encodeURIComponent(chore.id)}`,
@@ -51,6 +53,7 @@ export function useChoreDivide(ctx: ChorePageContext) {
 					memberId: identity.memberId,
 					body: JSON.stringify({
 						assignedMemberId,
+						notify: !told.has(assignedMemberId),
 						...(chore.updatedAt && { expectedUpdatedAt: chore.updatedAt }),
 					}),
 				},
@@ -62,6 +65,7 @@ export function useChoreDivide(ctx: ChorePageContext) {
 				);
 				break;
 			}
+			told.add(assignedMemberId);
 			const { updatedAt } = result.data.chore;
 			updateChores((current) =>
 				current.map((item) =>
