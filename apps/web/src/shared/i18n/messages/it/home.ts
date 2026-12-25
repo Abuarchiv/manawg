@@ -19,7 +19,7 @@ export default {
 		noticeboardOpen: 'Post aperto in bacheca',
 		recurringDue: 'Spesa fissa, {due}',
 		recurring: 'Spesa fissa',
-		youOwe: 'Devi',
+		youOwe: 'Devi a',
 		youGet: 'Ricevi',
 		fromPeople: 'da {names}',
 		absent: '{self, select, yes {Risulti assente} other {{name} è assente}}',

@@ -21,7 +21,7 @@ export default {
 		recurring: 'Frais fixes',
 		youOwe: 'Tu dois à',
 		youGet: 'Tu reçois',
-		fromPeople: 'de\u00a0: {names}',
+		fromPeople: 'de la part de {names}',
 		absent: '{self, select, yes {Tu n’es pas là} other {{name} n’est pas là}}',
 		until: 'jusqu’au {date}',
 	},

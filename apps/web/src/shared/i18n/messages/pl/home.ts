@@ -20,7 +20,7 @@ export default {
 		noticeboardOpen: 'Otwarty wpis na tablicy',
 		recurringDue: 'Stała opłata, {due}',
 		recurring: 'Stała opłata',
-		youOwe: 'Do oddania',
+		youOwe: 'Do oddania:',
 		youGet: 'Do odzyskania',
 		fromPeople: 'od: {names}',
 		absent: '{self, select, yes {Masz oznaczoną nieobecność} other {{name} jest poza domem}}',
