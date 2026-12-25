@@ -11,7 +11,7 @@ import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { berlinDayKey } from '@/core/utils/berlin-day';
-import { AbsenceSheet, AwayRow } from '@/features/chores/components/AbsenceSheet';
+import { AwayRow } from '@/features/chores/components/AwayRow';
 import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
 import {
 	ChoreListEmpty,
@@ -50,10 +50,14 @@ const ChoreEditDrawer = dynamic(
 		import('@/features/chores/components/ChoreEditDrawer').then((module) => module.ChoreEditDrawer),
 	{ ssr: false },
 );
+const loadAbsences = () =>
+	import('@/features/chores/components/AbsenceSheet').then((module) => module.AbsenceSheet);
+const AbsenceSheet = dynamic(loadAbsences, { ssr: false });
 
 export default function ChoresPage() {
 	usePreload(loadConfirm);
 	usePreload(loadComplete);
+	usePreload(loadAbsences);
 	const t = useTranslations('chores.page');
 	const tRow = useTranslations('chores.row');
 	const { wg, members, identity, isAdmin } = useWg();
