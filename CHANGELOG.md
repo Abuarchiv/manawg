@@ -118,6 +118,9 @@ settled.
 
 ### Fixed
 
+- A token an agent receives through the MCP server's sign-in works only as a bearer token for the
+  flat API. Copied into the browser's session cookie, it used to reach the account and auth routes
+  too, including account deletion. Nothing to do on a self-hosted instance.
 - The mail with the sign-up or sign-in code fits a phone screen; the code used to make it wider than
   the screen. The Docker setup takes the new template on its next start; with a hosted Supabase
   project, run `scripts/supabase-auth-templates.mjs` once.
