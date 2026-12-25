@@ -1,3 +1,4 @@
+import { useLocale } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
@@ -22,6 +23,7 @@ import type { ShoppingItem } from '@/features/shopping/components/shopping-types
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { shoppingAddError, shoppingDuplicateError } from '@/features/shopping/shopping-errors';
 import { TEMP_ITEM_ID_PREFIX } from '@/features/shopping/shopping-view';
+import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 
@@ -62,6 +64,7 @@ export function useShoppingAdd({
 	onDuplicate,
 	onAdded,
 }: UseShoppingAddOptions) {
+	const locale = useLocale() as Locale;
 	const toast = useToast();
 	const render = useMessage();
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
@@ -132,7 +135,7 @@ export function useShoppingAdd({
 		while (addingRef.current && inFlightRef.current) await inFlightRef.current;
 		// A suggestion carries a complete item name ("7 Up"), so only typed input is split into amount and name.
 		const { name, quantity } = fromInput
-			? parseShoppingInput(submittedName)
+			? parseShoppingInput(submittedName, locale)
 			: { name: submittedName.trim(), quantity: null };
 		if (name.length === 0) return;
 		// The edited queue entry may have been synced meanwhile; a new create would duplicate it.

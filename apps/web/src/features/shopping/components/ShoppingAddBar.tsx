@@ -37,7 +37,7 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 	const locale = useLocale() as Locale;
 	const t = useTranslations('shopping.addBar');
 	const inputRef = useRef<HTMLInputElement>(null);
-	const thing = groceryThing(parseShoppingInput(value).name, locale);
+	const thing = groceryThing(parseShoppingInput(value, locale).name, locale);
 	return (
 		<form
 			id="shopping-add-form"

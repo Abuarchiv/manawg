@@ -4,11 +4,11 @@ export default {
 	shopping: {
 		units: [
 			...['x', '×', 'pc', 'pcs', 'l', 'litre', 'litres', 'liter', 'liters', 'ml'],
-			...['g', 'kg', 'kilo', 'kilos', 'lb', 'lbs', 'oz'],
+			...['g', 'kg', 'kilo', 'kilos', 'lb', 'lbs', 'oz', 'dozen'],
 		],
 		packaging: [
 			...['pack', 'packs', 'roll', 'rolls', 'can', 'cans', 'bottle', 'bottles'],
-			...['bag', 'bags', 'box', 'boxes', 'jar', 'jars'],
+			...['bag', 'bags', 'box', 'boxes', 'jar', 'jars', 'carton', 'cartons'],
 		],
 		connectors: ['of'],
 		noContents: ['with', 'without', 'for', 'and', 'or'],
