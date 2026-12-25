@@ -7,12 +7,14 @@ export default {
 		tryAgain: 'Opnieuw proberen',
 		toHome: 'Naar de startpagina',
 		report: 'Probleem melden per e-mail',
-		reloadHint: 'Laad de pagina opnieuw.',
 	},
 	time: {
 		unknownDate: 'Datum onbekend',
 		unknownTime: 'Tijd onbekend',
 		rangeTo: 't/m',
+	},
+	story: {
+		replyBody: '@{name} over “{subject}”: {reply}',
 	},
 	push: {
 		unreadable: 'De melding kon niet worden gelezen.',

@@ -7,12 +7,14 @@ export default {
 		tryAgain: 'Spróbuj ponownie',
 		toHome: 'Przejdź na stronę główną',
 		report: 'Zgłoś problem e-mailem',
-		reloadHint: 'Odśwież stronę.',
 	},
 	time: {
 		unknownDate: 'Data nieznana',
 		unknownTime: 'Czas nieznany',
 		rangeTo: '–',
+	},
+	story: {
+		replyBody: '@{name} w sprawie „{subject}”: {reply}',
 	},
 	push: {
 		unreadable: 'Nie udało się odczytać powiadomienia.',

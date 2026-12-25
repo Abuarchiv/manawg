@@ -7,12 +7,14 @@ export default {
 		tryAgain: 'Tekrar dene',
 		toHome: 'Ana sayfaya git',
 		report: 'Sorunu e-postayla bildir',
-		reloadHint: 'Lütfen sayfayı yeniden yükle.',
 	},
 	time: {
 		unknownDate: 'Tarih bilinmiyor',
 		unknownTime: 'Zaman bilinmiyor',
 		rangeTo: '–',
+	},
+	story: {
+		replyBody: '@{name} “{subject}” hakkında: {reply}',
 	},
 	push: {
 		unreadable: 'Bildirim okunamadı.',

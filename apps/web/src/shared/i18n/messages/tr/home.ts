@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/home';
+import standalone from './standalone';
 
 export default {
 	due: {
@@ -61,7 +62,7 @@ export default {
 		replyPostPlaceholder: 'Panoda yanıtla',
 		pause: 'Duraklat',
 		resume: 'Devam ettir',
-		replyBody: '@{name} “{subject}” hakkında: {reply}',
+		replyBody: standalone.story.replyBody,
 		replyClose: 'Yanıtı kapat',
 		replySend: 'Gönder',
 		replySent: 'Ev sohbetine gönderildi',

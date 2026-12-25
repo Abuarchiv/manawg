@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/home';
+import standalone from './standalone';
 
 export default {
 	due: {
@@ -61,7 +62,7 @@ export default {
 		replyPostPlaceholder: 'Antwoord op het prikbord',
 		pause: 'Pauzeren',
 		resume: 'Hervatten',
-		replyBody: '@{name} over “{subject}”: {reply}',
+		replyBody: standalone.story.replyBody,
 		replyClose: 'Antwoord sluiten',
 		replySend: 'Versturen',
 		replySent: 'Verstuurd naar de huischat',
