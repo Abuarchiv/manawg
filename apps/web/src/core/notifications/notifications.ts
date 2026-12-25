@@ -5,6 +5,7 @@ import { dayMonthOptions, formatShortDate } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { choreDueBody } from './chore-due-message';
+import { shoppingTripMessage } from './shopping-trip-message';
 
 export type NotificationEvent =
 	| 'expense.created'
@@ -22,6 +23,7 @@ export type NotificationEvent =
 	| 'member.joined'
 	| 'chore.due'
 	| 'shopping.added'
+	| 'shopping.trip'
 	| 'event.created'
 	| 'event.moved'
 	| 'event.cancelled'
@@ -294,6 +296,8 @@ export function formatNotificationMessage(
 				urlPath: shoppingUrlPath(payload),
 			};
 		}
+		case 'shopping.trip':
+			return shoppingTripMessage(t, actorName, payload);
 		case 'event.created':
 			return {
 				title: t('eventCreated.title'),

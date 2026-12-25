@@ -78,6 +78,7 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 		'member.joined',
 		'chore.due',
 		'shopping.added',
+		'shopping.trip',
 		'event.created',
 		'event.moved',
 		'event.cancelled',

@@ -10,6 +10,9 @@ settled.
 
 ### Added
 
+- "I am going shopping" on the shopping list: one tap sends the others a push with the number of
+  open items, so they can add what is missing. At most once per person every two hours; their
+  shopping notification setting and quiet hours apply. Nothing to do on a self-hosted instance.
 - A flat that is still alone three days after it was created gets a second and last reminder
   email (72 to 120 hours after creation, once per flat). Its button opens WhatsApp with the
   invitation text and a working invite link (a fresh one if the newest has expired), and a second

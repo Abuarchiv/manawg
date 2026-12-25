@@ -107,6 +107,7 @@ export default {
 	shoppingBought: { feed: same('bought {name}.') },
 	shoppingReopened: { feed: same('reopened {name}.') },
 	shoppingDeleted: { feed: same('removed {name} from the shopping list.') },
+	shoppingTripAnnounced: { feed: same('went shopping.') },
 	shoppingClearedBought: {
 		feed: same('removed {count, plural, one {# bought item} other {# bought items}}.'),
 	},

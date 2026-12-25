@@ -16,6 +16,7 @@ import { type InventoryItemDto, isBelowThreshold } from '@/features/inventory/in
 import { EarlierPurchases } from '@/features/shopping/components/CartTray';
 import { ClearBoughtDialog } from '@/features/shopping/components/ClearBoughtDialog';
 import { QUICK_SHOPPING_ITEMS } from '@/features/shopping/components/constants';
+import { GoingShopping } from '@/features/shopping/components/GoingShopping';
 import { GroceryPhoto } from '@/features/shopping/components/GroceryPhoto';
 import { ListSkeleton } from '@/features/shopping/components/ListSkeleton';
 import { ShoppingDock } from '@/features/shopping/components/ShoppingDock';
@@ -142,6 +143,13 @@ export default function ShoppingPage() {
 							<GroceryPhoto key={id} name={name} box={68} />
 						))}
 					</PlaceStrip>
+				)}
+				{members.filter((member) => member.active).length >= 2 && hasSavedItem(open) && (
+					<GoingShopping
+						shareCode={wg.shareCode}
+						memberId={identity.memberId}
+						onListChanged={() => void shopping.load(true)}
+					/>
 				)}
 				{loading && <ListSkeleton />}
 				{!loading && !listUnknown && rows.openRows.length === 0 && (

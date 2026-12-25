@@ -113,6 +113,7 @@ const GERMAN_SUMMARIES: Case[] = [
 	],
 
 	['shopping.cleared_bought', { count: 1 }, 'Anna hat 1 erledigten Einkaufseintrag entfernt.'],
+	['shopping.trip_announced', {}, 'Anna geht einkaufen.'],
 	['member.invited', {}, 'Anna hat eine Einladung per E-Mail verschickt.'],
 	['member.joined', {}, 'Anna ist der WG per Einladung beigetreten.'],
 	['member.reactivated', { name: 'Ben' }, 'Anna hat Ben wieder aktiviert.'],

@@ -16,6 +16,14 @@ export default {
 		reload: 'Reload list',
 	},
 	load: { list: 'Shopping list could not be loaded' },
+	trip: {
+		action: 'I am going shopping',
+		told: 'The others know',
+		nobody: 'The message reaches nobody right now. Say it in the chat.',
+		unsure: 'It is not certain that the message arrived.',
+		offline: 'You need a connection for this.',
+		failed: 'Could not be sent. Try again in a moment.',
+	},
 	suggestions: {
 		lowStock: 'Running low',
 		frequent: 'Often bought',
