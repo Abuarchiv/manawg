@@ -13,16 +13,19 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { AbsenceSheet, AwayRow } from '@/features/chores/components/AbsenceSheet';
 import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
-import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
-import { ChoreEditDrawer } from '@/features/chores/components/ChoreEditDrawer';
-import { ChoreForm } from '@/features/chores/components/ChoreForm';
-import { ChoreListEmpty, EmptyStage } from '@/features/chores/components/ChoreListEmpty';
+import {
+	ChoreListEmpty,
+	EmptyStage,
+	StarterBar,
+} from '@/features/chores/components/ChoreListEmpty';
 import { ChorePlan } from '@/features/chores/components/ChorePlan';
 import { ChoreSheet } from '@/features/chores/components/ChoreSheet';
 import { ChoresHeader } from '@/features/chores/components/ChoresHeader';
 import type { PlanChore } from '@/features/chores/components/chore-types';
+import { DivideRow } from '@/features/chores/components/DivideRow';
 import { FairnessSheet, MonthFaces } from '@/features/chores/components/FairnessSheet';
 import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
+import { RestartPlan } from '@/features/chores/components/RestartPlan';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import { useNewParam } from '@/shared/lib/use-new-param';
@@ -32,9 +35,25 @@ import { usePlanEvents } from './_hooks/use-plan-events';
 const loadConfirm = () =>
 	import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog);
 const ConfirmDialog = dynamic(loadConfirm, { ssr: false });
+const loadComplete = () =>
+	import('@/features/chores/components/ChoreCompleteDialog').then(
+		(module) => module.ChoreCompleteDialog,
+	);
+const ChoreCompleteDialog = dynamic(loadComplete, { ssr: false });
+// Closed on arrival, so the forms load after the plan is on screen.
+const ChoreForm = dynamic(
+	() => import('@/features/chores/components/ChoreForm').then((module) => module.ChoreForm),
+	{ ssr: false },
+);
+const ChoreEditDrawer = dynamic(
+	() =>
+		import('@/features/chores/components/ChoreEditDrawer').then((module) => module.ChoreEditDrawer),
+	{ ssr: false },
+);
 
 export default function ChoresPage() {
 	usePreload(loadConfirm);
+	usePreload(loadComplete);
 	const t = useTranslations('chores.page');
 	const tRow = useTranslations('chores.row');
 	const { wg, members, identity, isAdmin } = useWg();
@@ -64,6 +83,7 @@ export default function ChoresPage() {
 	const empty = !plan.initialLoading && chores.length === 0;
 	// Without chores the plan still shows what is on the calendar.
 	const bare = empty && events.byDay.size === 0;
+	const starting = !plan.showSkeleton && (empty || plan.starter.active) && !loadError && !day;
 	const roster = plan.activeMembers;
 
 	const actionErrorVisible =
@@ -155,6 +175,12 @@ export default function ChoresPage() {
 						/>
 					)}
 				</div>
+				{!plan.showSkeleton && !empty && !day && !plan.starter.active && (
+					<>
+						<RestartPlan restart={plan.restart} nameOf={(id) => memberLookup(id).name} />
+						<DivideRow divide={plan.divide} />
+					</>
+				)}
 				{plan.showSkeleton ? (
 					<ListSkeleton />
 				) : bare ? null : (
@@ -175,8 +201,8 @@ export default function ChoresPage() {
 						onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
 					/>
 				)}
-				{!plan.showSkeleton && empty && !loadError && !day && (
-					<ChoreListEmpty onQuickChore={create.applyQuickChore} />
+				{starting && (
+					<ChoreListEmpty starter={plan.starter} onOwn={() => create.setShowForm(true)} />
 				)}
 				{!plan.showSkeleton && !day && <AwayRow absences={plan.absences} />}
 				{!plan.showSkeleton && !empty && !day && (
@@ -316,13 +342,17 @@ export default function ChoresPage() {
 				)}
 			</ChoreForm>
 			{events.sheets}
-			<CreateMenu
-				label={tNew('label')}
-				choices={[
-					{ thing: 'spray', label: tNew('chore'), onSelect: () => create.setShowForm(true) },
-					{ thing: 'gift', label: tNew('event'), onSelect: () => events.create(day) },
-				]}
-			/>
+			{starting && plan.starter.count > 0 ? (
+				<StarterBar starter={plan.starter} />
+			) : (
+				<CreateMenu
+					label={tNew('label')}
+					choices={[
+						{ thing: 'spray', label: tNew('chore'), onSelect: () => create.setShowForm(true) },
+						{ thing: 'gift', label: tNew('event'), onSelect: () => events.create(day) },
+					]}
+				/>
+			)}
 		</div>
 	);
 }

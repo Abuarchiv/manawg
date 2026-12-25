@@ -1,13 +1,14 @@
 import { berlinCalendarDayDistance } from '@/core/utils/berlin-day';
 import { formatShortDate } from '@/core/utils/time';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { PushT } from './notifications';
 
 /** A bundled chore reminder names this many chores and counts the rest. */
 const CHORE_TITLES_SHOWN = 2;
 
-// Reminders fire on the due day and the day after, so the single-chore copy follows the Berlin
-// calendar distance to nextDueAt. A bundle lists several chores without a day, so its wording
+// Reminders fire around the due day and once a week later, so the single-chore copy follows the
+// Berlin calendar distance to nextDueAt. A bundle lists several chores without a day, so its wording
 // stays neutral about when each was due.
 export function choreDueBody(
 	t: PushT,
@@ -46,4 +47,30 @@ function choreDueSentence(
 	if (diffDays === 1) return t('choreDue.tomorrow', { title, wgName });
 	const date = formatShortDate(dueAt.toISOString(), 'Europe/Berlin', locale);
 	return t('choreDue.onDate', { title, wgName, date });
+}
+
+/** A flatmate's reminder of an overdue chore: the weekday within the last week, else the date. */
+export function choreReminderText(
+	t: PushT,
+	locale: Locale,
+	payload: Record<string, unknown>,
+): { title: string; body: string } {
+	const value = (raw: unknown, fallback: string) =>
+		typeof raw === 'string' && raw.trim() ? raw.trim() : fallback;
+	const values = {
+		actorName: value(payload.actorName, t('fallback.someone')),
+		title: value(payload.title, t('fallback.task')),
+	};
+	const dueAt = new Date(value(payload.nextDueAt, new Date().toISOString()));
+	const body =
+		-berlinCalendarDayDistance(new Date(), dueAt) < 7
+			? t('choreReminder.sinceDay', {
+					...values,
+					day: dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' }).format(dueAt),
+				})
+			: t('choreReminder.sinceDate', {
+					...values,
+					date: formatShortDate(dueAt.toISOString(), 'Europe/Berlin', locale),
+				});
+	return { title: t('choreReminder.title'), body };
 }

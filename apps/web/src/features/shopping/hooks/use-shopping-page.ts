@@ -42,6 +42,8 @@ export function useShoppingPage({
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const render = useMessage();
 	const [doneOpen, setDoneOpen] = useState(false);
+	/** The first read after opening the page is through (or has failed). */
+	const [settled, setSettled] = useState(false);
 	const [addNotice, setAddNotice] = useState<Message | null>(null);
 	const [toggleError, setToggleError] = useState<Message | null>(null);
 	const { isPending, start, end } = usePendingSet();
@@ -79,6 +81,7 @@ export function useShoppingPage({
 	const load = useCallback(
 		async (silent = false, afterMutation = false): Promise<void> => {
 			const result = await loadCollection({ silent, afterMutation });
+			if (result) setSettled(true);
 			if (result?.ok) void refreshInventory();
 		},
 		[loadCollection, refreshInventory],
@@ -166,6 +169,7 @@ export function useShoppingPage({
 
 	return {
 		flashId,
+		settled,
 		items,
 		initialLoading: shopping.initialLoading,
 		loadError: shopping.loadError,

@@ -54,6 +54,8 @@ const patchSchema = z
 		effort: z.number().int().min(CHORE_EFFORT_MIN).max(CHORE_EFFORT_MAX).optional(),
 		// The version the editor was opened on; a newer one means someone saved meanwhile.
 		expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
+		// `false` for all but one of several chores handed to the same person in one go.
+		notify: z.boolean().optional(),
 	})
 	.superRefine((data, ctx) => {
 		// Only validate the interval cap when intervalDays is being changed;
@@ -264,6 +266,7 @@ export const PATCH = withWgRoute<{ id: string }>('chores PATCH', async (req, { c
 	// Taking over a chore yourself needs no push; handing a due chore to someone else does.
 	if (
 		assigneeChanged &&
+		parsed.data.notify !== false &&
 		updated.assignedMemberId &&
 		updated.assignedMemberId !== auth.member.memberId &&
 		updated.nextDueAt.getTime() <= Date.now() + MS_PER_DAY

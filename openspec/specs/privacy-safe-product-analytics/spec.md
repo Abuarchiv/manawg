@@ -20,7 +20,7 @@ The app SHALL capture successful WG creation and successful WG joining. Event pr
 - **THEN** no successful creation event is captured
 
 ### Requirement: Funnel events
-The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`, `first_expense_created` and `first_shopping_item_added`, each once per occurrence. `invite_opened` counts a page a person has seen, a dead link included; `invite_join_clicked` means the first tap on a join button of that page load, signed in or not, so someone who signs up on the way sends both events twice; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline; `first_shopping_item_added` follows the same rule for the shopping list. `signup_started` means the sign-up form was shown, counted once per page session without storing anything. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
+The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`, `first_expense_created` and `first_shopping_item_added`, each once per occurrence. `invite_opened` counts a page a person has seen, a dead link included; `invite_join_clicked` means the first tap on a join button of that page load, signed in or not; someone who taps it, signs up and comes back sends neither event again; `invite_join_failed` means a join was attempted and rejected. `first_expense_created` means the first expense as this device sees the WG (an empty list), so it can repeat per device and is missed for expenses queued offline; `first_shopping_item_added` follows the same rule for the shopping list. `signup_started` means the sign-up form was shown, counted once per page session without storing anything. The only event property is the API error code of `invite_join_failed`; it MUST be a lowercase snake-case code and is replaced by `other` otherwise.
 
 #### Scenario: Invite join is rejected
 - **WHEN** joining a WG through an invitation fails
@@ -52,6 +52,10 @@ The invite step shown right after creating a WG SHALL capture `invite_step_shown
 #### Scenario: The creator goes to the flat after sharing
 - **WHEN** the creator taps "to the flat" after a successful share in the same step
 - **THEN** `invite_step_skipped` is not captured
+
+#### Scenario: The creator shows the QR code
+- **WHEN** the creator opens the QR code of the invitation in the step
+- **THEN** no event is captured, and going to the flat afterwards does not capture `invite_step_skipped`
 
 ### Requirement: Invite card events
 The invite card on the WG home SHALL capture `invite_card_shared` for every successful hand-on of the link. Its only property is the `method`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard) or `whatsapp` (WhatsApp link tapped); any other value is sent as `copy`.

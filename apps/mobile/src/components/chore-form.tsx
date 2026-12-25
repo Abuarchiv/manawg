@@ -14,7 +14,7 @@ const SUGGESTIONS = [
 	{ label: 'native.choreBathroom', title: 'chores.templates.bathroom' },
 	{ label: 'native.choreKitchen', title: 'chores.templates.kitchen' },
 	{ label: 'native.choreRubbish', title: 'chores.templates.rubbish' },
-	{ label: 'native.choreHallway', title: 'chores.templates.hallway' },
+	{ label: 'native.choreHallway', title: 'chores.templates.stairwell' },
 ] as const;
 
 function Chip({

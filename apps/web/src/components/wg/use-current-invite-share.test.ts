@@ -80,6 +80,8 @@ mock.module('@/components/wg/invite-share', {
 			return answers.shift() ?? ready();
 		},
 		inviteShareMessage: (_name: string, url: string) => ({ text: url }),
+		inviteSharedAt: () => null,
+		rememberInviteShared: () => undefined,
 		shareInvite: async () => outcome,
 		copyWhenReady: async (promise: Promise<string | null>) => {
 			copiedText = await promise;

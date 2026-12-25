@@ -5,7 +5,9 @@ import {
 	type CreatedInvite,
 	copyWhenReady,
 	currentInvite,
+	inviteSharedAt,
 	inviteShareMessage,
+	rememberInviteShared,
 	type ShareOutcome,
 	shareInvite,
 } from '@/components/wg/invite-share';
@@ -47,6 +49,8 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 	const copyNextRef = useRef(false);
 	const [busy, setBusy] = useState<'share' | 'copy' | null>(null);
 	const shownRef = useRef(false);
+	const [sharedAt, setSharedAt] = useState<string | null>(null);
+	useEffect(() => setSharedAt(inviteSharedAt(identity.memberId)), [identity.memberId]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` re-runs the request after a failure.
 	useEffect(() => {
@@ -196,6 +200,7 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 
 	/** Only a link that left the page counts: a cancelled share sheet or a failed copy sends nothing. */
 	function reportShared(method: 'share' | 'copy' | 'whatsapp'): void {
+		rememberInviteShared(identity.memberId);
 		if (source === 'card') posthog.capture('invite_card_shared', { method });
 		else posthog.capture('solo_invite_shared', { method });
 	}
@@ -260,6 +265,8 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 	return {
 		state,
 		shared,
+		/** When this member last handed the invitation on, as of opening the page. */
+		sharedAt,
 		sharing: busy !== null,
 		copying: busy === 'copy',
 		share: () => send('share'),

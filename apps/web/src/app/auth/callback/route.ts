@@ -14,6 +14,7 @@ import { queueWelcomeMail } from '@/core/auth/welcome-mail';
 import { requestOrigin } from '@/core/http/request-origin';
 import { requestLocale } from '@/core/i18n/request-locale';
 import { logApiError } from '@/core/infra/observability';
+import { extractInviteToken } from '@/core/utils/invite-token';
 
 function callbackError(request: NextRequest, response?: NextResponse): NextResponse {
 	const url = new URL('/login', requestOrigin(request));
@@ -69,7 +70,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 			}
 			return callbackError(request, response);
 		}
-		queueWelcomeMail(data.session.user, requestLocale(request));
+		queueWelcomeMail(data.session.user, requestLocale(request), extractInviteToken(next) !== '');
 		const funnelMarker = funnelMarkerForSession({
 			user: data.session.user,
 			next,

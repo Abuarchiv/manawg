@@ -7,6 +7,7 @@ export default {
 		title: 'ManaWG as an app',
 		done: 'Got it',
 		ios: {
+			push: 'On iPhone and iPad, ManaWG can only remind you from the Home Screen.',
 			share: {
 				title: 'Tap “Share”',
 				detail: 'Newer versions of Safari keep it in the menu of the address bar.',
@@ -41,6 +42,7 @@ export default {
 		label: 'Install app',
 		title: 'ManaWG as an app',
 		description: 'Without the browser bar',
+		reminds: 'So ManaWG can remind you',
 		dismiss: 'Hide the install prompt',
 		install: 'Install',
 	},

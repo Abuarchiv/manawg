@@ -17,6 +17,7 @@ export function EntryFrame({
 	description,
 	photo,
 	tall = false,
+	lazyPhoto = false,
 	backHref = '/',
 	backLabel,
 	onBack,
@@ -34,6 +35,8 @@ export function EntryFrame({
 	description?: string | undefined;
 	photo: StagePicture;
 	tall?: boolean;
+	/** For a page whose boundary is rendered with every route: no preload of its picture there. */
+	lazyPhoto?: boolean;
 	backHref?: string;
 	backLabel?: string;
 	/** Step back within the page. */
@@ -59,6 +62,7 @@ export function EntryFrame({
 				back={onBack && { label: shell('back'), onClick: onBack, disabled: backDisabled }}
 				photo={photo}
 				tall={tall}
+				lazyPhoto={lazyPhoto}
 			>
 				{lead}
 				<Headline

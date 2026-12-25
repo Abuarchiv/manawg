@@ -35,6 +35,8 @@ export interface RecurringExpense {
 	intervalMonths: number;
 	nextDueAt: string;
 	createdByMemberId?: string;
+	/** Absent on pending offline rows. */
+	createdAt?: string;
 	lastCreatedAt: string | null;
 	/** Row version for the optimistic edit check; absent on pending offline rows. */
 	updatedAt?: string;

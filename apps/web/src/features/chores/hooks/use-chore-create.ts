@@ -1,12 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-	type PendingIdempotentRequest,
-	resolveIdempotencyKey,
-	shouldReleaseIdempotencyKey,
-} from '@/core/http/idempotency-key';
-import { apiFetch } from '@/core/infra/api-client';
-import type { NotificationWarning } from '@/core/notifications/notification-warning';
+import { type PendingIdempotentRequest, resolveIdempotencyKey } from '@/core/http/idempotency-key';
 import {
 	buildDraftKey,
 	isEmptyModuleDraft,
@@ -14,23 +8,19 @@ import {
 	removeDraft,
 	writeDraft,
 } from '@/core/offline/drafts';
-import {
-	enqueueOfflineAction,
-	isOfflineActionQueued,
-	removeQueuedAction,
-} from '@/core/offline/offline-client';
-import { createQueuedChore, type OfflineActionType } from '@/core/offline/offline-queue';
+import { isOfflineActionQueued, removeQueuedAction } from '@/core/offline/offline-client';
+import type { OfflineActionType } from '@/core/offline/offline-queue';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { getAbsentMemberIds } from '@/features/chores/absence';
 import { dueAtForDay, formDueAt } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { buildChoreFairness } from '@/features/chores/chore-fairness';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
-import { computeNextDueAt } from '@/features/chores/chore-recurrence';
 import type { RecurrenceType } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import { useMessage } from '@/shared/i18n/message';
 import type { ChorePageContext } from './chore-page-context';
+import { createChore } from './create-chore';
 import type { AbsenceFormState } from './use-absences';
 import { useChoreDraftSync, useChoreFormFields } from './use-chore-draft';
 
@@ -39,7 +29,6 @@ export type ChoreSuggestion = {
 	intervalDays: number;
 	recurrenceType: RecurrenceType;
 };
-type ChoreCreateResponse = { chore: unknown; warning: NotificationWarning };
 
 /** The offline queue entry the draft is currently editing. */
 export interface QueueEdit {
@@ -53,6 +42,8 @@ export function useChoreCreate(
 	ctx: ChorePageContext,
 	absenceForm: AbsenceFormState,
 	prefillTitle: string | null,
+	/** The plan is loaded and no chore in it was ever done: the next one is due today. */
+	neverDone: boolean,
 ) {
 	const {
 		wg,
@@ -60,16 +51,13 @@ export function useChoreCreate(
 		activeMembers,
 		items,
 		absences,
-		encodedShareCode,
 		isPending,
 		startPending,
 		endPending,
 		setActionError,
 		setActionNotice,
 		toast,
-		updateChores,
 		load,
-		refreshCount,
 	} = ctx;
 	const t = useTranslations('chores');
 	const render = useMessage();
@@ -94,6 +82,9 @@ export function useChoreCreate(
 		assigneeTouchedRef,
 		resetFields,
 	} = fields;
+	// The stored field stays empty until someone picks a day, so the draft does not pin "today".
+	const firstDue = newFirstDue || (neverDone ? berlinDayKey(new Date()) : '');
+	const values = { ...fields.values, dueDay: firstDue };
 	const [showForm, setShowForm] = useState(false);
 	const [pendingSuggestion, setPendingSuggestion] = useState<ChoreSuggestion | null>(null);
 	const [confirmSuggestion, setConfirmSuggestion] = useState(false);
@@ -221,9 +212,9 @@ export function useChoreCreate(
 			return;
 		}
 		let firstDueAt: string | undefined;
-		if (newFirstDue) {
-			const picked = dueAtForDay(newFirstDue);
-			if (!picked || newFirstDue < berlinDayKey(new Date())) {
+		if (firstDue) {
+			const picked = dueAtForDay(firstDue);
+			if (!picked || firstDue < berlinDayKey(new Date())) {
 				setActionError(t('create.firstDueInPast'));
 				return;
 			}
@@ -251,97 +242,51 @@ export function useChoreCreate(
 		choreCreateRequestRef.current = { fingerprint, key: idempotencyKey };
 
 		try {
-			const result = await apiFetch<ChoreCreateResponse>(`/api/wg/${encodedShareCode}/chores`, {
-				method: 'POST',
-				memberId: identity.memberId,
-				headers: { 'Idempotency-Key': idempotencyKey },
-				body: JSON.stringify({
+			const result = await createChore(
+				ctx,
+				{
 					title,
 					intervalDays: newInterval,
 					recurrenceType: newRecurrenceType,
 					scheduleMode: newScheduleMode,
 					effort: newEffort,
-					...(newNotes.trim() && { notes: newNotes.trim() }),
+					notes: newNotes.trim(),
 					assignedMemberId: newAssigned || null,
 					...(firstDueAt && { nextDueAt: firstDueAt }),
-				}),
-			});
+				},
+				idempotencyKey,
+			);
 
-			if (!result.ok) {
-				if (shouldReleaseIdempotencyKey(result.status, result.error)) {
-					choreCreateRequestRef.current = null;
-				}
-				if (result.status === 0) {
-					// The replay posts the payload unchanged, so the due date is fixed here, at creation.
-					const now = new Date();
-					const nextDueAt =
-						firstDueAt ?? computeNextDueAt(now, newInterval, now, newRecurrenceType).toISOString();
-					const queued = createQueuedChore({
-						wgId: wg.id,
-						shareCode: wg.shareCode,
-						memberId: identity.memberId,
-						idempotencyKey,
-						title,
-						intervalDays: newInterval,
-						recurrenceType: newRecurrenceType,
-						scheduleMode: newScheduleMode,
-						notes: newNotes.trim() || null,
-						effort: newEffort,
-						assignedMemberId: newAssigned || null,
-						nextDueAt,
-						...(!firstDueAt && { anchorAt: now.toISOString() }),
-					});
-					if ((await enqueueOfflineAction(queued)) === 0) {
-						setActionError(t('offline.queueBlocked'));
-						return;
-					}
-					choreCreateRequestRef.current = null;
-					refreshCount();
-					updateChores((current) => [
-						{
-							id: queued.id,
-							title,
-							intervalDays: newInterval,
-							recurrenceType: newRecurrenceType,
-							scheduleMode: newScheduleMode,
-							notes: newNotes.trim() || null,
-							effort: newEffort,
-							assignedMemberId: newAssigned || null,
-							nextDueAt,
-							lastCompletedAt: null,
-							lastCompletedByName: null,
-							openGapCountForAssignee: 0,
-						},
-						...current,
-					]);
-					resetFields();
-					setNewFirstDue('');
-					if (!(await clearEditedQueueItem(['chore.create']))) {
-						setActionError(t('offline.draftCleanupFailed'));
-						return;
-					}
-					closeSavedForm();
-					setActionNotice(t('offline.saved'));
-					return;
-				}
-				setActionError(render(choreCreateErrorMessage(result.error)));
+			if (result.kind === 'failed' || result.kind === 'queueBlocked') {
+				if (result.release) choreCreateRequestRef.current = null;
+				setActionError(
+					result.kind === 'failed'
+						? render(choreCreateErrorMessage(result.error))
+						: t('offline.queueBlocked'),
+				);
 				return;
 			}
 
+			const queued = result.kind === 'queued';
 			choreCreateRequestRef.current = null;
 			resetFields();
 			setNewFirstDue('');
 			if (!(await clearEditedQueueItem(['chore.create']))) {
-				setActionError(t('offline.onlineDraftCleanupFailed'));
+				setActionError(
+					t(queued ? 'offline.draftCleanupFailed' : 'offline.onlineDraftCleanupFailed'),
+				);
 				return;
 			}
 			closeSavedForm();
+			if (result.kind === 'queued') {
+				setActionNotice(t('offline.saved'));
+				return;
+			}
 			void load(false);
-			const warning = result.data.warning;
-			if (warning) {
+			if (result.warning) {
 				setActionNotice(
 					t(
-						warning === 'notification_delivery_failed'
+						result.warning === 'notification_delivery_failed'
 							? 'create.deliveryFailed'
 							: 'create.deliveryUnknown',
 					),
@@ -353,7 +298,7 @@ export function useChoreCreate(
 	}
 
 	/** Who is away on the day the new chore falls due, and who has the least to do of the others. */
-	const awayIds = getAbsentMemberIds(absences, formDueAt(fields.values).getTime());
+	const awayIds = getAbsentMemberIds(absences, formDueAt(values).getTime());
 	const { suggestedAssignee } = buildChoreFairness({
 		members: activeMembers,
 		chores: items,
@@ -368,24 +313,18 @@ export function useChoreCreate(
 		setNewAssigned(suggestedId);
 	}, [draftHydrated, suggestedId, newAssigned, pendingSuggestion, showForm]);
 
-	function applyQuickChore(template: ChoreSuggestion): void {
-		suggestChore(template);
-		window.setTimeout(() => titleInputRef.current?.focus(), 0);
-	}
-
 	return {
 		showForm,
 		setShowForm,
 		pendingSuggestion,
 		confirmSuggestion,
 		setConfirmSuggestion,
-		values: fields.values,
+		values,
 		changeFields: fields.changeFields,
 		titleInputRef,
 		awayIds,
 		suggestedAssignee,
 		applyChoreSuggestion,
-		applyQuickChore,
 		add,
 		queueEdit: { setQueueEditId, clearEditedQueueItem, editedQueueItemWasSent } satisfies QueueEdit,
 	};

@@ -47,6 +47,14 @@ export default {
 		footer:
 			'Reminders come at most once every two days from the same person, and only if you have turned them on.',
 	},
+	secondMember: {
+		subject: '{name} now lives with you in {wgName}',
+		preheader: 'There are two of you now.',
+		title: '{name} now lives with you in {wgName}.',
+		body: 'From now on you can manage expenses, the cleaning plan and shopping together.',
+		button: 'Open flat',
+		footer: 'This email comes only once, when a second person joins your flat.',
+	},
 	soloInvite: {
 		subject: 'Still on your own in {wgName}',
 		preheader: 'One link and your flatmates are in.',

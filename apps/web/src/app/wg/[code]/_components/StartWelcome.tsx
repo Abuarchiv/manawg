@@ -53,11 +53,13 @@ export function useStartWelcome() {
 		dismiss,
 		// The roster is ordered by joining date: the last other active member joined most recently.
 		newest: roommates.at(-1),
+		justJoined:
+			hasRoommates && members.findLast((member) => member.active)?.id === identity.memberId,
 	};
 }
 
 /** Top of the start page while the flat gets going: invite the others, or make the first entry. */
-export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelcome>) {
+export function StartWelcome({ newest, justJoined, dismiss }: ReturnType<typeof useStartWelcome>) {
 	const t = useTranslations('home.welcome');
 	const { wg } = useWg();
 	const baseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
@@ -66,7 +68,11 @@ export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelc
 			<div className="relative z-1 flex w-[max(62%,11rem)] max-w-full flex-col gap-1.5">
 				<p className="text-3xl font-cut text-balance">{newest ? t('title') : t('titleAlone')}</p>
 				<p className="text-body font-medium text-pretty">
-					{newest ? t('descriptionRoommateIn', { name: newest.name }) : t('descriptionAlone')}
+					{justJoined
+						? t('descriptionSelfIn')
+						: newest
+							? t('descriptionRoommateIn', { name: newest.name })
+							: t('descriptionAlone')}
 				</p>
 			</div>
 			<ThingPhoto

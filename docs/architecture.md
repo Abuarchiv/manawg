@@ -239,6 +239,11 @@ reads (a detail view, a lookup next to a list), never for a second copy of a col
 pages through its history, so its refresh loop is a separate framework-free module
 (`features/chat/chat-refresh.ts`).
 
+The start page is the one page whose first HTML already carries its data: on a page load the server
+reads the dashboard and `CachedFetchSeed` (`core/hooks/cached-fetch-seed.tsx`) puts it into that
+cache. Tab changes render from the cache and skip the read. What the server renders there must not
+depend on the device's time zone; events, which do, still load in the browser.
+
 Other client hooks that several features share live in `core/hooks/` (`use-confirm-delete.ts`,
 `use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
 `core/offline/use-offline-queue-sync.ts`. Hook files are kebab-case (`use-*.ts`), enforced by
@@ -309,7 +314,8 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   WhatsApp tap, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
   once its link is ready, `invite_step_shared` for each completed share sheet, copy (also the share
   sheet's clipboard fallback) or WhatsApp tap, and `invite_step_skipped` when the creator goes to
-  the flat without one; a cancelled share sheet or failed copy sends nothing. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
+  the flat without one; a cancelled share sheet or failed copy sends nothing. Showing the QR code
+  sends nothing either, but the step then no longer counts as skipped. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
   cookie that holds only the step name; `FunnelBeacon` reads it once, deletes it and sends the
   event. Events wait for the SDK's idle-time init instead of being dropped, so the path of an event sent early can be the page the visitor has moved on to (fine for step counts, not for per-path breakdowns). `first_expense_created` means the first expense this device sees (empty list), `first_shopping_item_added` the first item on a loaded, empty shopping list and `first_chore_completed` the first completion on a plan where no chore shows a last completion yet; all three can repeat per device and miss entries queued offline. `signup_started` fires once per page session when the sign-up form is first shown. Preview deployments,
   loopback hosts and automated browsers (`navigator.webdriver`) send nothing.
@@ -432,6 +438,7 @@ Route folders under `app/wg/[code]/`, with the code names behind them. The first
 
 "Erinnerungen" for chores and events are push notifications sent by the `chore-reminders` and
 `event-reminders` crons, not the `reminders` API.
+A flatmate can also nudge the assignee of a chore by hand, once per chore and day.
 
 ## Decisions on trust, retention and exposure
 

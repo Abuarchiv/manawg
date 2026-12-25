@@ -36,7 +36,12 @@ export function useAbsenceFormState(initialMemberId: string) {
 }
 export type AbsenceFormState = ReturnType<typeof useAbsenceFormState>;
 
-export function useAbsences(ctx: ChorePageContext, form: AbsenceFormState, queueEdit: QueueEdit) {
+export function useAbsences(
+	ctx: ChorePageContext,
+	form: AbsenceFormState,
+	queueEdit: QueueEdit,
+	askHandover: (absence: AbsenceInput) => boolean,
+) {
 	const {
 		wg,
 		identity,
@@ -182,7 +187,10 @@ export function useAbsences(ctx: ChorePageContext, form: AbsenceFormState, queue
 				return;
 			}
 			setQueueEditId(null);
-			toast.success(t('absence.saved'));
+			// The question that follows says itself that the absence is saved.
+			if (!result.data.absence || !askHandover(result.data.absence)) {
+				toast.success(t('absence.saved'));
+			}
 			void load(false);
 		} finally {
 			endPending(pendingKey);

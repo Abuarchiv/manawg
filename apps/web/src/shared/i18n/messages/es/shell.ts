@@ -7,6 +7,7 @@ export default {
 		title: 'ManaWG como app',
 		done: 'Entendido',
 		ios: {
+			push: 'En el iPhone y el iPad, ManaWG solo puede avisarte desde la pantalla de inicio.',
 			share: {
 				title: 'Toca “Compartir”',
 				detail: 'En las versiones nuevas de Safari está en el menú de la barra de direcciones.',
@@ -41,6 +42,7 @@ export default {
 		label: 'Instalar la app',
 		title: 'ManaWG como app',
 		description: 'Sin la barra del navegador',
+		reminds: 'Para que ManaWG pueda avisarte',
 		dismiss: 'Ocultar el aviso de instalación',
 		install: 'Instalar',
 	},

@@ -11,7 +11,7 @@ import {
 } from '@/core/http/idempotency-key';
 import { anySignal, REQUEST_TIMEOUT_MS, readApiErrorCode } from '@/core/infra/api-client';
 import { INVITE_EXPIRED_MESSAGE, joinErrorMessage } from '@/core/infra/join-flow';
-import { isInviteToken } from '@/core/utils/invite-token';
+import { type InvitePreview, isInviteToken } from '@/core/utils/invite-token';
 import { useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 
@@ -41,6 +41,34 @@ function reportJoinFailure(code: string): void {
 }
 
 /**
+ * Set when a guest taps "join" before signing up, so the way back ends in the WG without a second
+ * tap. It lives in this tab only and never in the URL: a prepared link must not add anyone to a WG.
+ */
+const JOIN_INTENT_KEY = 'manawg:join-intent';
+/** As long as the e-mail code works; later, whoever signs in in this tab taps for themselves. */
+const JOIN_INTENT_TTL_MS = 60 * 60 * 1000;
+
+function rememberJoinIntent(token: string): void {
+	try {
+		sessionStorage.setItem(JOIN_INTENT_KEY, `${token} ${Date.now()}`);
+	} catch {
+		// Without storage the invitation simply asks for the tap again.
+	}
+}
+
+function consumeJoinIntent(token: string): boolean {
+	try {
+		const [intent, at] = sessionStorage.getItem(JOIN_INTENT_KEY)?.split(' ') ?? [];
+		// A value without a time gives NaN here and counts as expired.
+		const intended = intent === token && Date.now() - Number(at) < JOIN_INTENT_TTL_MS;
+		sessionStorage.removeItem(JOIN_INTENT_KEY);
+		return intended;
+	} catch {
+		return false;
+	}
+}
+
+/**
  * Messengers fetching a link for its preview card: WhatsApp, Telegram, Slack and iMessage, which
  * names itself after the Facebook and Twitter crawlers. In-app browsers are people: they start
  * with `Mozilla/` and carry other tokens (`Telegram-Android`, `FBAN`).
@@ -53,10 +81,10 @@ function focusNameField(): void {
 }
 
 /** Looks the invitation up for the signed-in account, then joins the WG with the typed name. */
-export function useInviteJoin(token: string) {
+export function useInviteJoin(token: string, guest: InvitePreview | null = null) {
 	const router = useRouter();
 	const render = useMessage();
-	const [phase, setPhase] = useState<InvitePhase>({ kind: 'loading' });
+	const [phase, setPhase] = useState<InvitePhase>({ kind: guest ? 'signed-out' : 'loading' });
 	const [retryNonce, setRetryNonce] = useState(0);
 	const [name, setName] = useState('');
 	const [error, setError] = useState<string | null>(null);
@@ -75,14 +103,21 @@ export function useInviteJoin(token: string) {
 		}
 	}, [name, nameInvalid]);
 
+	// The guest who tapped "join" is back from the sign-up. Read before the effects below use it.
+	const returningRef = useRef(false);
+	useEffect(() => {
+		returningRef.current ||= consumeJoinIntent(token);
+	}, [token]);
+
 	// Once per page load, as soon as a person sees the invitation or that it failed (a dead link
 	// counts as opened): never for the loading state, a page still in the background or a preview
-	// bot, and not again when the lookup is retried.
+	// bot, and not again when the lookup is retried or the guest comes back from the sign-up.
 	const openedRef = useRef(false);
 	useEffect(() => {
 		if (phase.kind === 'loading' || LINK_PREVIEW_BOT.test(navigator.userAgent)) return;
 		const reportOpened = () => {
-			if (openedRef.current || document.visibilityState !== 'visible') return;
+			if (openedRef.current || returningRef.current || document.visibilityState !== 'visible')
+				return;
 			openedRef.current = true;
 			posthog.capture('invite_opened');
 		};
@@ -98,6 +133,18 @@ export function useInviteJoin(token: string) {
 		if (clickedRef.current) return;
 		clickedRef.current = true;
 		posthog.capture('invite_join_clicked');
+	}
+
+	/** The tap of a visitor without a session: the sign-up comes first, the join follows by itself. */
+	function joinAsGuest(): void {
+		reportJoinClick();
+		rememberJoinIntent(token);
+	}
+
+	/** Finishes the join tapped before the sign-up. Without a usable name the form asks for one. */
+	function joinOnReturn(): void {
+		if (!returningRef.current || !name.trim()) return;
+		void submit();
 	}
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `retryNonce` re-runs the lookup after a transient error.
@@ -139,13 +186,22 @@ export function useInviteJoin(token: string) {
 	// A link that cannot be used ends a visit without an account here instead of after the sign-up;
 	// for an account the lookup above decides.
 	const signedOut = phase.kind === 'signed-out';
-	const preview = useInvitePreview(signedOut || phase.kind === 'ready' ? token : null, () => {
-		if (signedOut) setPhase({ kind: 'dead', reason: 'unavailable' });
-	});
+	const preview = useInvitePreview(
+		signedOut || phase.kind === 'ready' ? token : null,
+		() => {
+			if (signedOut) setPhase({ kind: 'dead', reason: 'unavailable' });
+		},
+		guest,
+	);
 
 	async function join(): Promise<void> {
 		if (busyRef.current || phase.kind !== 'ready') return;
 		reportJoinClick();
+		await submit();
+	}
+
+	async function submit(): Promise<void> {
+		if (busyRef.current || phase.kind !== 'ready') return;
 		const trimmed = name.trim();
 		if (trimmed.length === 0) {
 			invalidNameRef.current = name;
@@ -168,6 +224,7 @@ export function useInviteJoin(token: string) {
 			return;
 		}
 		requestRef.current = { fingerprint, key };
+		let leaving = false;
 		const target = `/wg/${encodeURIComponent(phase.code)}`;
 		try {
 			const res = await fetch(`/api/wg/${encodeURIComponent(phase.code)}/members`, {
@@ -196,14 +253,18 @@ export function useInviteJoin(token: string) {
 				return;
 			}
 			requestRef.current = null;
+			leaving = true;
 			posthog.capture('wg_joined');
 			router.push(target);
 		} catch {
 			reportJoinFailure('network_error');
 			setError(render(joinErrorMessage(0, '')));
 		} finally {
-			busyRef.current = false;
-			setBusy(false);
+			// Once joined, the button stays busy until the WG is on screen.
+			if (!leaving) {
+				busyRef.current = false;
+				setBusy(false);
+			}
 		}
 	}
 
@@ -216,7 +277,8 @@ export function useInviteJoin(token: string) {
 		nameInvalid,
 		busy,
 		join,
-		reportJoinClick,
+		joinAsGuest,
+		joinOnReturn,
 		retry: () => setRetryNonce((n) => n + 1),
 		deadMessage: render(
 			phase.kind === 'dead' && phase.reason === 'invalid'
