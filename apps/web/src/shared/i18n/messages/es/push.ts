@@ -25,6 +25,11 @@ export default {
 		title: 'Prueba de ManaWG',
 		body: 'Las notificaciones funcionan para {wgName}.',
 	},
+	choreReminder: {
+		title: 'Recordatorio',
+		sinceDay: '{actorName} te recuerda: {title} está pendiente desde el {day}.',
+		sinceDate: '{actorName} te recuerda: {title} está pendiente desde el {date}.',
+	},
 	expenseCreated: {
 		title: 'Gasto nuevo',
 		body: '{actorName} añadió {title} por {amount} en {wgName}.',

@@ -21,6 +21,7 @@ import { ChorePlan } from '@/features/chores/components/ChorePlan';
 import { ChoreSheet } from '@/features/chores/components/ChoreSheet';
 import { ChoresHeader } from '@/features/chores/components/ChoresHeader';
 import type { PlanChore } from '@/features/chores/components/chore-types';
+import { DivideRow } from '@/features/chores/components/DivideRow';
 import { FairnessSheet, MonthFaces } from '@/features/chores/components/FairnessSheet';
 import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
@@ -155,6 +156,9 @@ export default function ChoresPage() {
 						/>
 					)}
 				</div>
+				{!plan.showSkeleton && !empty && !day && !plan.starter.active && (
+					<DivideRow divide={plan.divide} />
+				)}
 				{plan.showSkeleton ? (
 					<ListSkeleton />
 				) : bare ? null : (
@@ -175,8 +179,8 @@ export default function ChoresPage() {
 						onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
 					/>
 				)}
-				{!plan.showSkeleton && empty && !loadError && !day && (
-					<ChoreListEmpty onQuickChore={create.applyQuickChore} />
+				{!plan.showSkeleton && (empty || plan.starter.active) && !loadError && !day && (
+					<ChoreListEmpty starter={plan.starter} onOwn={() => create.setShowForm(true)} />
 				)}
 				{!plan.showSkeleton && !day && <AwayRow absences={plan.absences} />}
 				{!plan.showSkeleton && !empty && !day && (

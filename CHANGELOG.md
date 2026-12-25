@@ -13,6 +13,13 @@ settled.
 - "I am going shopping" on the shopping list: one tap sends the others a push with the number of
   open items, so they can add what is missing. At most once per person every two hours; their
   shopping notification setting and quiet hours apply. Nothing to do on a self-hosted instance.
+- An empty chore plan offers twelve usual chores to tick and create in one go. They start today,
+  one per day, and the flatmates take turns. Nothing to do on a self-hosted instance.
+- While every chore is assigned to the same person in a flat of two or more, the plan offers to
+  divide them up. Nothing to do on a self-hosted instance.
+- An overdue chore of a flatmate has a "Remind" button that sends them one push notification, at
+  most once per chore and day for the whole flat. It respects their chore notification setting and
+  quiet hours. Nothing to do on a self-hosted instance.
 - A flat that is still alone three days after it was created gets a second and last reminder
   email (72 to 120 hours after creation, once per flat). Its button opens WhatsApp with the
   invitation text and a working invite link (a fresh one if the newest has expired), and a second
@@ -35,7 +42,6 @@ settled.
   anyone to a flat. Nothing to do on a self-hosted instance.
 - Someone who signs up through an invitation no longer gets the welcome email about setting up a
   flat of their own. Nothing to do on a self-hosted instance.
-
 - The home page shows open shopping items again, as one row with names and count. Nothing to do
   on a self-hosted instance.
 - While you type, the shopping list searches everything the flat has bought, most frequent first,
@@ -43,6 +49,8 @@ settled.
 - From six open items on, the shopping list is ordered the way through a supermarket. Items added
   while the page is open join at the end, so nothing moves under your finger. Nothing to do on a
   self-hosted instance.
+- A new chore is due today, not one interval later, as long as no chore of the flat was ever
+  done. The date can still be changed.
 - The app has a new design on every page. Home leads with your next task, Money with your balance
   as one large number, and everyday things are shown as photos. The five sections sit in a floating
   bar: Home, Plan, Shopping, Money, Chat, with the main action of each page next to it. Forms and

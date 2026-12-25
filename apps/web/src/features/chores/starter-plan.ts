@@ -1,0 +1,88 @@
+import { berlinDayKey, toBerlinDayKey } from '@/core/utils/berlin-day';
+import { MS_PER_DAY, parseTimestamp } from '@/core/utils/time';
+import { type AbsenceInput, getAbsentMemberIds } from '@/features/chores/absence';
+import { dueAtForDay } from '@/features/chores/chore-due-date';
+
+type Absences = Array<Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate'>>;
+
+/** Chores created together start today and are spread over this many days. */
+const SPREAD_DAYS = 7;
+
+/**
+ * Whose turn the chore is that stands at `turn` of the ring: the next member from there who is
+ * around at `at`. Null when everybody is away.
+ */
+function memberAtTurn(memberIds: string[], turn: number, absences: Absences, at: number) {
+	const away = new Set(getAbsentMemberIds(absences, at));
+	for (let offset = 0; offset < memberIds.length; offset += 1) {
+		const index = (turn + offset) % memberIds.length;
+		const id = memberIds[index];
+		if (id && !away.has(id)) return { id, next: index + 1 };
+	}
+	return null;
+}
+
+/**
+ * First due date and assignee for chores created in one go: one per day from today, round the
+ * week, and the flatmates take turns. `created` continues the turns after an interrupted run.
+ */
+export function planStarterChores({
+	count,
+	created = 0,
+	memberIds,
+	absences,
+	now = new Date(),
+}: {
+	count: number;
+	created?: number;
+	memberIds: string[];
+	absences: Absences;
+	now?: Date;
+}): { nextDueAt: string; assignedMemberId: string | null }[] {
+	// Noon UTC of the Berlin day: whole days can be added without hitting a clock change.
+	const today = Date.parse(`${berlinDayKey(now)}T12:00:00Z`);
+	let turn = created;
+	return Array.from({ length: count }, (_, index) => {
+		const day = new Date(today + ((created + index) % SPREAD_DAYS) * MS_PER_DAY);
+		const nextDueAt = dueAtForDay(day.toISOString().slice(0, 10)) ?? now.toISOString();
+		const picked = memberAtTurn(memberIds, turn, absences, Date.parse(nextDueAt));
+		turn = picked?.next ?? turn + 1;
+		return { nextDueAt, assignedMemberId: picked?.id ?? null };
+	});
+}
+
+interface DividableChore {
+	id: string;
+	assignedMemberId: string | null;
+	nextDueAt: string;
+	unsent?: boolean;
+}
+
+/**
+ * When every chore lies with one and the same of at least two members: who should take which
+ * so that they take turns in the order of the due dates. Only the chores that change hands are
+ * returned; null when there is nothing to divide.
+ */
+export function planDivide<T extends DividableChore>(
+	chores: T[],
+	memberIds: string[],
+	absences: Absences,
+	now = Date.now(),
+): { holderId: string; changes: { chore: T; assignedMemberId: string }[] } | null {
+	const holderId = chores[0]?.assignedMemberId;
+	const start = holderId ? memberIds.indexOf(holderId) : -1;
+	if (!holderId || start < 0 || memberIds.length < 2 || chores.length < 2) return null;
+	if (chores.some((chore) => chore.assignedMemberId !== holderId || chore.unsent)) return null;
+	const dueAt = (chore: T) => parseTimestamp(chore.nextDueAt) ?? now;
+	let turn = start;
+	const changes: { chore: T; assignedMemberId: string }[] = [];
+	for (const chore of [...chores].sort((a, b) => dueAt(a) - dueAt(b))) {
+		// An overdue chore is judged on today, as the plan does.
+		const at = toBerlinDayKey(chore.nextDueAt) ? Math.max(dueAt(chore), now) : now;
+		const picked = memberAtTurn(memberIds, turn, absences, at);
+		if (!picked) continue;
+		turn = picked.next;
+		if (picked.id !== holderId) changes.push({ chore, assignedMemberId: picked.id });
+	}
+	return changes.length > 0 ? { holderId, changes } : null;
+}

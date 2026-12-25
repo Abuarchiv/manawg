@@ -1,14 +1,17 @@
 import { useTranslations } from 'next-intl';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Empty } from '@/components/ui/empty';
-import { PlusIcon } from '@/components/ui/icons';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
+import { Spinner } from '@/components/ui/spinner';
 import { ThingTile } from '@/components/ui/thing';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
-import { RowButton } from '@/components/wg/settings/rows';
+import { RowButton, RowIcon } from '@/components/wg/settings/rows';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
-import { QUICK_CHORE_TEMPLATES } from '@/features/chores/components/constants';
-import type { ChoreSuggestion } from '@/features/chores/hooks/use-chore-create';
+import type { ChoreStarter } from '@/features/chores/hooks/use-chore-starter';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 import { choreThing } from '@/shared/things';
 
 /** Top of a plan without chores. */
@@ -21,42 +24,70 @@ export function EmptyStage() {
 	);
 }
 
-/** Typical chores to start with; each opens the form with title and rhythm filled in. */
-export function ChoreListEmpty({
-	onQuickChore,
-}: {
-	onQuickChore: (template: ChoreSuggestion) => void;
-}) {
+/** Usual chores to tick and create in one go; the own one opens the form. */
+export function ChoreListEmpty({ starter, onOwn }: { starter: ChoreStarter; onOwn: () => void }) {
 	const t = useTranslations('chores.empty');
 	const render = useMessage();
 	return (
 		<Empty className="items-stretch justify-start gap-3 p-0 text-left">
 			<h2>{t('suggestions')}</h2>
 			<ul className="flex flex-col">
-				{QUICK_CHORE_TEMPLATES.map((template) => {
+				<li>
+					<RowButton
+						onClick={onOwn}
+						lead={
+							<RowIcon>
+								<PlusIcon />
+							</RowIcon>
+						}
+						label={t('own')}
+					/>
+				</li>
+				{starter.open.map((template) => {
+					const { key } = template.title;
 					const title = render(template.title);
+					const ticked = starter.ticked.has(key);
 					return (
-						<li key={template.title.key}>
+						<li key={key}>
 							<RowButton
-								onClick={() =>
-									onQuickChore({
-										title,
-										intervalDays: template.intervalDays,
-										recurrenceType: template.recurrenceType,
-									})
-								}
+								role="checkbox"
+								aria-checked={ticked}
+								disabled={starter.busy}
+								onClick={() => starter.toggle(key)}
 								lead={<ThingTile thing={choreThing(title)} size={48} />}
 								label={title}
 								detail={capitalised(
 									render(formatChoreCadence(template.intervalDays, template.recurrenceType)),
 								)}
 							>
-								<PlusIcon className="ml-auto size-6 shrink-0" aria-hidden />
+								<span
+									aria-hidden
+									className={cn(
+										'ml-auto flex size-6 shrink-0 items-center justify-center rounded-full',
+										ticked ? 'bg-brand text-on-brand' : 'border-2 border-muted-foreground/50',
+									)}
+								>
+									{ticked && <CheckIcon strokeWidth={3} className="size-3.5" />}
+								</span>
 							</RowButton>
 						</li>
 					);
 				})}
 			</ul>
+			{starter.error && (
+				<Alert variant="destructive">
+					<AlertDescription>{starter.error}</AlertDescription>
+				</Alert>
+			)}
+			<Button
+				type="button"
+				size="lg"
+				disabled={starter.busy || starter.count === 0}
+				onClick={() => void starter.submit()}
+			>
+				{starter.busy && <Spinner data-icon="inline-start" aria-hidden />}
+				{t('add', { count: starter.count })}
+			</Button>
 			<SoloInviteRow centered />
 		</Empty>
 	);
