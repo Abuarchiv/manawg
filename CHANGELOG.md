@@ -43,6 +43,9 @@ settled.
 - Once three chores have been overdue for a week or longer, the plan offers to start again: it
   shows new dates from today for everything overdue, the most frequent chores first, and moves them
   after a tap. Assignees stay and nothing counts as done. Nothing to do on a self-hosted instance.
+- A chore note with two or more lines shows them as boxes to tick in the chore's sheet and in the
+  completion dialog. The ticks are not saved and never block "Done". Nothing to do on a
+  self-hosted instance.
 
 ### Changed
 
