@@ -19,7 +19,7 @@ export default {
 		tomorrow: ['tomorrow'],
 		dayAfterTomorrow: ['day after tomorrow'],
 		next: ['next'],
-		// "sun", "sat" and "wed" are words of their own, so the first two need the dot.
+		// "sun", "sat" and "wed" are words of their own, so they need the dot.
 		weekdayExtra: [
 			['sun.', 'sundays'],
 			['mon', 'mondays'],

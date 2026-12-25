@@ -10,6 +10,7 @@ test('folds case and accents, including the letters NFD leaves alone', () => {
 	assert.equal(foldText('Bąk'), 'bak');
 	assert.equal(foldText('Łódź'), 'lodz');
 	assert.equal(foldText('Straße'), 'strasse');
+	assert.equal(foldText('STRAẞE'), 'strasse');
 	assert.equal(foldText('Smørrebrød Æble Œuf'), 'smorrebrod aeble oeuf');
 });
 
@@ -20,6 +21,10 @@ test('matches listed words only as whole words', () => {
 	assert.ok(!pattern.test('stadt'));
 	assert.ok(!pattern.test('pkgs'));
 	assert.ok(!pattern.test('1st. floor'));
+});
+
+test('an empty word list matches nothing', () => {
+	assert.ok(!new RegExp(wordPattern([]), 'u').test('anything'));
 });
 
 test('prefers the longest listed word and lets a colon end one', () => {
