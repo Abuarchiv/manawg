@@ -52,6 +52,8 @@ export default {
 		notSynced: 'Not synced yet. The change is sent once you are online.',
 	},
 	split: {
+		alone:
+			'You are still on your own. This expense counts only for you, and you can change it later.',
 		toggleAria: 'Split',
 		equal: 'Equally',
 		equalAria: 'Split: equally',

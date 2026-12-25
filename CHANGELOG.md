@@ -52,6 +52,8 @@ settled.
   on the home page instead of at the very end.
 - An overdue chore is mentioned once more about a week after it was due, together with your other
   chores. Before, the reminders stopped after the day after.
+- Adding an expense while you are alone in the flat now says that it counts only for you and can be
+  changed later, where nothing about the split was shown before.
 
 ### Fixed
 
