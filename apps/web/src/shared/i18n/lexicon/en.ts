@@ -111,7 +111,7 @@ export default {
 			'sofa:bulky': /bulky waste/,
 			// "bin" alone is German "I am" and Turkish "thousand".
 			trashbag:
-				/trash|garbage|rubbish|\bbins\b|^bin$|\b(?:the|a|recycling|wheelie|green|black) bin\b|\bbin (?:day|night|bags?|collection|liners?)\b|\b(?:take|takes|taking|empty|empties|emptying|put|putting)\b.*\bbin\b/,
+				/trash|garbage|rubbish|\bbins\b|^bin$|\b(?:the|a|recycling|wheelie|green|black) bin\b|\bbin (?:day|night|duty|rota|schedule|bags?|collection|liners?)\b|\b(?:take|takes|taking|empty|empties|emptying|put|putting)\b.*\bbin\b/,
 			box: /cardboard|carton/,
 			crate: /bottle/,
 			vacuum: /carpet|vacuum|hoover/,

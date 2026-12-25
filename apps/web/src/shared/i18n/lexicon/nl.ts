@@ -218,7 +218,8 @@ export default {
 			eggs: /eieren|\beitjes\b|scharrelei/,
 			wrap: /\bwraps?\b|platbrood|tortilla/,
 			croissant: /croissant/,
-			bread: /brood(?!rooster)|boterham(?!worst)|beschuit|\bpistolets?\b(?! (?:a|do|na|de)\b)/,
+			bread:
+				/brood(?!rooster)|boterham(?!worst)|beschuit|\bpistolet(?:s|je|jes)?\b(?! (?:a|do|na|de)\b)/,
 			bananas: /banaan|bananen/,
 			juice:
 				/\bsap\b|\bsapjes?\b|(appel|sinaasappel|sinas|druiven|tomaten|vruchten|multi|peren|ananas)sap|jus d'orange/,
@@ -359,7 +360,7 @@ export default {
 			car: /\btaxi|parkeer|parkeren|huurauto|autohuur|deelauto|\bauto\b(?![- ](?:renew|pay|debit|top))/,
 			books: /\bboek(en)?\b/,
 			'suitcase:travel':
-				/\breis(kosten|je|jes)\b|\breis (?:naar|voor|door)\b|\breizen\b|vakantie|\btrein(?:en|reis|kaartje|ticket|abonnement)?\b|ov-?chipkaart|\w*ticket(?!s? (?:resto|restaurant|de caisse))|treinkaartje/,
+				/\breis(kosten|je|jes)\b|\breis (?:naar|voor|door)\b|\breizen\b|vakantie|\btrein(?:en|reis|retour|kosten|kaartje|ticket|abonnement)?\b|ov-?chipkaart|\w*ticket(?!s? (?:resto|restaurant|de caisse))|treinkaartje/,
 			box: /pakket|verzendkosten|postzegel|verhuizing|verhuis|amazon|\bbol\.com\b/,
 			pan: /koekenpan|braadpan|\bpannen\b|keuken(?! ?rol| ?papier)/,
 			netbag: /\bmarkt\b|weekmarkt|boerenmarkt/,

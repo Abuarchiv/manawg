@@ -27,10 +27,15 @@ export const OWN_WORDS: Partial<Record<Locale, OwnWords>> = {
 		// "bin" alone is German "I am", "plant" German "plans" and "vet" Dutch "fat".
 		chores: {
 			trashbag:
-				/\b(?:kitchen|bathroom|outside|outdoor|indoor|food|new|old|big|small) bin\b|(?<!\bich )\bbin (?:out|is|full|needs|smells)\b/,
-			wateringcan: /\bplant (?:food|care|feed|watering)\b/,
+				/\b(?:kitchen|bathroom|outside|outdoor|indoor|food|new|old|big|small|glass) bin\b|(?<!\bich )\bbin (?:out|is|full|needs|smells)\b/,
+			wateringcan:
+				/\bplant (?:food|care|feed|watering|pots?)\b|\bhouse ?plant|\bbuy (?:a )?plant\b/,
 		},
-		expenses: { plant: /\bplant (?:food|care|feed|watering)\b/, stethoscope: /\bvet\b/ },
+		expenses: {
+			plant: /\bplant (?:food|care|feed|watering|pots?)\b|\bhouse ?plant|\bbuy (?:a )?plant\b/,
+			sofa: /\bcouches\b/,
+			stethoscope: /\bvet\b/,
+		},
 	},
 	es: {
 		groceries: {
@@ -38,12 +43,19 @@ export const OWN_WORDS: Partial<Record<Locale, OwnWords>> = {
 			can: /(?<!\ben )\bcola\b/,
 			oil: /\baceite\b/,
 			salt: /\bsal\b/,
+			tea: /\bbolsas? de te\b/,
 		},
 		chores: { duck: /\bducha\b/ },
-		expenses: { duck: /\bducha\b/ },
+		expenses: { bowling: /\bbolos\b/, duck: /\bducha\b/, tote: /^super\b/ },
 	},
 	fr: {
 		groceries: { apple: /^pommes$/ },
+		chores: { 'sofa:tidy': /^ranger\b/ },
+		expenses: {
+			books: /^(?:achat|nouveau) livres?\b/,
+			bowl: /^resto\b/,
+			keys: /\bcaution rendue\b/,
+		},
 	},
 	it: {
 		groceries: {
@@ -53,16 +65,21 @@ export const OWN_WORDS: Partial<Record<Locale, OwnWords>> = {
 			plaster: /\bbende\b/,
 		},
 		chores: {
-			bluebin: /(?<!con )\bcarta\b(?! (?:igienica|assorbente|forno|da|di credito))/,
+			bluebin:
+				/(?<!con )\bcarta\b(?! (?:igienica|assorbente|forno|da|di credito))|\bcarta da buttare\b/,
 			dog: /\bcani\b/,
 			leaves: /\bprato\b/,
 		},
 		expenses: { dog: /\bcani\b/ },
 	},
 	nl: {
-		groceries: { cat: /\bkat\b/, corn: /\bmais\b/ },
+		groceries: { cat: /\bkat\b/, corn: /\bmais\b/, nuts: /\bnoten\b/ },
 		chores: { cat: /\bkat\b/ },
-		expenses: { cat: /\bkat\b/, pan: /\b(?:nieuwe|een|oude|onze|grote|kleine) pan\b/ },
+		expenses: {
+			cat: /\bkat\b/,
+			drill: /\bpraxis\b/,
+			pan: /\b(?:nieuwe|een|oude|onze|grote|kleine) pan\b/,
+		},
 	},
 	pl: {
 		groceries: { cat: /\bkotu\b/, juice: /\bsok\b/, salt: /\bsoli\b/ },
@@ -79,6 +96,7 @@ export const OWN_WORDS: Partial<Record<Locale, OwnWords>> = {
 			salt: /\bsal\b/,
 		},
 		chores: { broom: /\bcave\b/ },
+		expenses: { box: /\bportes\b/ },
 	},
 	tr: {
 		groceries: {

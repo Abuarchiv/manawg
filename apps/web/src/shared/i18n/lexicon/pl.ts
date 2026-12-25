@@ -309,7 +309,7 @@ export default {
 			'kettle:gas':
 				/\bgaz(u|em)?\b|(rachunek|oplata|oplaty) za (wode|media)|za wode|\bmedia za\b|wod(a|y) i (sciek|kanaliz)\w*/,
 			washing: /pralk|suszark/,
-			wrench: /hydraulik|\belektryk|fachowiec|fachowc|\bnapraw|\bremont(?:u|y|ow|em|owy)?\b/,
+			wrench: /hydraulik|\belektryk|fachowiec|fachowc|\bnapraw|\bremont(?:u|y|ow|em|owy|owe)?\b/,
 			flowers: /\bkwiat|bukiet/,
 			plant: /\broslin|doniczk/,
 			christmastree: /choink/,

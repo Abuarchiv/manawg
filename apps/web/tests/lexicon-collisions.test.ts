@@ -685,6 +685,11 @@ Pide al @tr g=bread c=bread e=bread ; 2 pide al @tr g=bread ; Pide cita al médi
 Bad schrubben @de c=spray e=duck ; Bad ist dran @de c=spray e=duck ; Bad dreckig @de c=spray e=duck ; Gäste-Bad @de c=spray e=duck ; Bad und Klo @de e=duck ; Bad sauber machen @de c=spray e=duck
 Bin out @en c=trashbag ; Bin is full @en c=trashbag ; New bin @en c=trashbag ; Outside bin @en c=trashbag ; Kitchen bin @en c=trashbag
 Vet bills @en e=stethoscope ; Vet bills @de e=stethoscope ; Vet tomorrow @en e=stethoscope v=stethoscope ; Pay vet @en e=stethoscope ; Plant food @en c=wateringcan e=plant ; Plant care @en c=wateringcan ; Plant watering @en c=wateringcan
+Bin duty @en c=trashbag ; Bin rota @en c=trashbag ; Glass bin @en c=trashbag ; House plant @en c=wateringcan e=plant ; Plant pot @en c=wateringcan e=plant ; Plant pots @en c=wateringcan e=plant ; Buy plant @en c=wateringcan e=plant ; Couches @en e=sofa
+Bad-Dienst @de c=spray e=duck ; Bad Dienst @de c=spray e=duck ; Bad diese Woche @de c=spray e=duck ; Wer macht Bad? @de c=spray e=duck ; Bad: Lisa @de c=spray e=duck ; Bad & Küche putzen @de c=spray e=duck ; Bad Reiniger @de e=duck ; Bad-Plan @de c=spray ; Bad nächste Woche @de c=spray
+Resto samedi @fr e=bowl ; Resto italien @fr e=bowl ; Resto 45€ @fr e=bowl ; Resto hier soir @fr e=bowl ; Achat livre @fr e=books ; Nouveau livre @fr e=books ; Caution rendue @fr e=keys ; Ranger chambre @fr c=sofa ; Carnet de timbres @fr g=- e=box
+Noche de bolos @es e=bowling ; Partida de bolos @es e=bowling ; Bolos con el piso @es e=bowling ; Bolsas de té @es g=tea ; Súper 30€ @es e=tote
+Treinkosten @nl e=suitcase ; Treinretour @nl e=suitcase ; Pistoletjes @nl g=bread ; Noten @nl g=nuts ; Praxis @nl e=drill ; Carta da buttare @it c=bluebin ; Remontowe @pl e=wrench ; Pagar portes @pt e=box ; Portes CTT @pt e=box
 Poes voeren @nl c=cat v=cat ; Poes voeren @de c=cat ; Hackbraten @de g=meat ; Hackbällchen @de g=meat ; Hackepeter @de g=meat ; Weißtee @de g=tea ; Magentee @de g=tea ; Ostfriesentee @de g=tea
 Einparken @de e=car ; Anwohnerparken @de e=car
 `;

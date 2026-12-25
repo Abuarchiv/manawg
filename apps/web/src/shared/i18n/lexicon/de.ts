@@ -154,7 +154,7 @@ export default {
 			duck: /dusche|wanne(?!er)/,
 			// "bad" alone is English, so it needs German around it.
 			'spray:bathroom':
-				/(?<!\b(?:my|not|so|too)[ -])(?:-bad\b|\bbad$)|\b(?:das|im|ins|unser|furs|und|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen|schrubben|sauber|machen|aufraumen|dreckig|dran\b|ist\b|und\b)|badezimmer|fenster|spiegel/,
+				/(?<!\b(?:my|not|so|too)[ -])(?:-bad\b|\bbad$)|\bbad[ -](?:dienst|plan|reiniger)\b|\bmacht (?:das )?bad\b|^bad(?=:| diese| nachste| ?&)|\b(?:das|im|ins|unser|furs|und|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen|schrubben|sauber|machen|aufraumen|dreckig|dran\b|ist\b|und\b)|badezimmer|fenster|spiegel/,
 			cloth: /(\b|ess|couch|kuchen|schreib)tisch|arbeitsplatte|\bstaub(?!saug)/,
 			mop: /(?<!z)wisch|\bmop|(?<!ver|ge)boden/,
 			dishes: /kuche(?!nk[aei]\b)|geschirr|spul(?=[a-z])(?!len\b|letjes?\b)|abwasch|waschbecken/,
@@ -342,7 +342,7 @@ export default {
 			mat: /teppich/,
 			linen: /bettwasche|kissen|\bdecke\b/,
 			towels: /handtuch|handtucher/,
-			duck: /dusch|(?<!\b(?:my|not|so|too)[ -])(?:-bad\b|\bbad$)|\b(?:das|im|ins|unser|furs|und|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen|schrubben|sauber|machen|aufraumen|dreckig|dran\b|ist\b|und\b)/,
+			duck: /dusch|(?<!\b(?:my|not|so|too)[ -])(?:-bad\b|\bbad$)|\bbad[ -](?:dienst|plan|reiniger)\b|\bmacht (?:das )?bad\b|^bad(?=:| diese| nachste| ?&)|\b(?:das|im|ins|unser|furs|und|putzen|wischen) bad\b|\bbad (?=putzen|wischen|reinigen|schrubben|sauber|machen|aufraumen|dreckig|dran\b|ist\b|und\b)/,
 			drill: /baumarkt|\bobi\b|bauhaus|hornbach|bohr|werkzeug|schraub|\bregal/,
 			swimring: /schwimm|freibad|\bstrand|badesee|\bpool/,
 			fuel: /tanken|benzin|diesel/,
