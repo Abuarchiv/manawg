@@ -10,6 +10,26 @@ settled.
 
 ### Added
 
+- An expense has an "Ask about it" button. It opens the flat chat with a line naming the expense
+  already in the input, below anything typed before; nothing is sent by itself. Nothing to do on a
+  self-hosted instance.
+- When one person in the flat is clearly furthest behind on money (10 € or more, from three
+  expenses on), the shopping list says that it would be their turn to pay, without an amount and
+  without a notification. Nothing to do on a self-hosted instance.
+- Fixed costs that leave out someone who moved in later are named in one row to whoever may change
+  them. It shows each share before and after and takes them in from the next booking on; booked
+  expenses stay as they are. Custom amounts are changed by hand. Nothing to do on a self-hosted
+  instance.
+- "I am going shopping" on the shopping list: one tap sends the others a push with the number of
+  open items, so they can add what is missing. At most once per person every two hours; their
+  shopping notification setting and quiet hours apply. Nothing to do on a self-hosted instance.
+- An empty chore plan offers twelve usual chores to tick and create in one go. They start today,
+  one per day, and the flatmates take turns. Nothing to do on a self-hosted instance.
+- While every chore is assigned to the same person in a flat of two or more, the plan offers to
+  divide them up. Nothing to do on a self-hosted instance.
+- An overdue chore of a flatmate has a "Remind" button that sends them one push notification, at
+  most once per chore and day for the whole flat. It respects their chore notification setting and
+  quiet hours. Nothing to do on a self-hosted instance.
 - A flat that is still alone three days after it was created gets a second and last reminder
   email (72 to 120 hours after creation, once per flat). Its button opens WhatsApp with the
   invitation text and a working invite link (a fresh one if the newest has expired), and a second
@@ -19,9 +39,50 @@ settled.
   line below the list saying flatmates can add items too, with the existing invite button. It
   never moves focus away from the add field, can be closed for good, and disappears when a second
   member joins. Nothing to do on a self-hosted instance.
+- The invite step after creating a flat and the invite card on the home screen can show the
+  invitation as a QR code, for flatmates who are in the same room. Nothing to do on a self-hosted
+  instance.
+- After sharing the invitation, the invite card says on which day that was and that nobody has
+  joined yet. Nothing to do on a self-hosted instance.
+- When the second person joins a flat and the first one has no push notifications, they get one
+  email saying who moved in, with a button that opens the flat. Once per flat, with the same opt-out
+  as the other setup emails. Nothing to do on a self-hosted instance.
+- After saving your own absence, the plan asks whether your chores due in that time should go to
+  flatmates, and shows who would take each. Nothing changes without that tap, and nothing is handed
+  back afterwards. Nothing to do on a self-hosted instance.
+- Once three chores have been overdue for a week or longer, the plan offers to start again: it
+  shows new dates from today for everything overdue, the most frequent chores first, and moves them
+  after a tap. Assignees stay and nothing counts as done. Nothing to do on a self-hosted instance.
+- A chore note with two or more lines shows them as boxes to tick in the chore's sheet and in the
+  completion dialog. The ticks are not saved and never block "Done". Nothing to do on a
+  self-hosted instance.
 
 ### Changed
 
+- The page behind an invitation link names who invites you and offers "Join the flat" as soon as
+  it appears, without waiting or jumping, when you are not signed in yet. Nothing to do on a
+  self-hosted instance.
+- The preview picture of a shared invitation shows the name in the middle, without a
+  German sentence, so a square crop no longer cuts it.
+- Pages no longer download the picture of the "page not found" screen in advance.
+- The home page arrives with its content instead of grey placeholders that wait for the scripts. On
+  a slow phone connection it is readable about five seconds earlier. Nothing to do on a self-hosted
+  instance.
+- The chat says when someone has joined the flat. Nothing to do on a self-hosted instance.
+- Someone who taps "Join the flat" on an invitation without being signed in is in the flat right
+  after signing up; the second tap on "Join as ..." is gone. The tap counts for an hour, and
+  opening a link alone never adds anyone to a flat. Nothing to do on a self-hosted instance.
+- Someone who signs up through an invitation no longer gets the welcome email about setting up a
+  flat of their own. Nothing to do on a self-hosted instance.
+- The home page shows open shopping items again, as one row with names and count. Nothing to do
+  on a self-hosted instance.
+- While you type, the shopping list searches everything the flat has bought, most frequent first,
+  with the amount used last. Nothing to do on a self-hosted instance.
+- From six open items on, the shopping list is ordered the way through a supermarket. Items added
+  while the page is open join at the end, so nothing moves under your finger. Nothing to do on a
+  self-hosted instance.
+- A new chore is due today, not one interval later, as long as no chore of the flat was ever
+  done. The date can still be changed.
 - The app has a new design on every page. Home leads with your next task, Money with your balance
   as one large number, and everyday things are shown as photos. The five sections sit in a floating
   bar: Home, Plan, Shopping, Money, Chat, with the main action of each page next to it. Forms and
@@ -43,15 +104,43 @@ settled.
   one sentence about ManaWG and one large "Join the flat" button. It leads to the registration page
   with Google and email, and from there back to the invitation. Nothing to do on a self-hosted
   instance.
+- On iPhone and iPad, the hint to install ManaWG and its steps now say why: reminders only arrive in
+  the app on the home screen. Instances without push notifications show neither sentence.
+- If you have a chore in the plan, the question about notifications now sits right below your tasks
+  on the home page instead of at the very end.
+- An overdue chore is mentioned once more about a week after it was due, together with your other
+  chores. Before, the reminders stopped after the day after.
+- Adding an expense while you are alone in the flat now says that it counts only for you and can be
+  changed later, where nothing about the split was shown before.
+- The home screen lists up to three chores nobody is assigned to that are due today or overdue,
+  with a button to take one over, instead of saying that there is no chore. Members marked as away
+  do not see them. Nothing to do on a self-hosted instance.
 
 ### Fixed
 
+- The mail with the sign-up or sign-in code fits a phone screen; the code used to make it wider than
+  the screen. The Docker setup takes the new template on its next start; with a hosted Supabase
+  project, run `scripts/supabase-auth-templates.mjs` once.
+- Reloading the page while entering the emailed code keeps the code step, the name and the address
+  for as long as the code works. Before, a phone that reloaded on the way back from the mail app
+  started over. Nothing to do on a self-hosted instance.
+- After dismissing the invite card, the home screen of a flat with one member still offers the
+  invite button. Nothing to do on a self-hosted instance.
+- "Next" on the keyboard creates the flat when only its name is asked. Nothing to do on a
+  self-hosted instance.
+- After signing in on the way to an invitation, the list of flats no longer flashes up. Nothing to
+  do on a self-hosted instance.
 - The shopping list reads more German packaging words as part of the amount: "2 Tüten Chips" is
   saved as "Chips" with the amount "2 Tüten", and the same goes for Becher, Kiste, Kasten, Tafel,
   Netz, Stange, Tube, Sack, Paket and Päckchen. When the packaging is the item itself, as in
   "20 Becher mit Deckel", the name stays whole. Nothing to do on a self-hosted instance.
 - The Docker image installs the patched busybox packages (CVE-2026-124747) on amd64. Alpine has not
   published the patch for arm64 yet, so arm64 images keep the old version until it does.
+- The hint to install ManaWG comes back after you have typed in a field, for example after signing
+  in. It used to stay away until the next reload.
+- The overview mailed after moving out, and the open balances in the move-out dialog, list the same
+  payments as the Money page. In a chain of debts they could name amounts the app showed as settled,
+  so somebody could pay twice.
 
 ## [0.4.0] - 2026-12-11
 

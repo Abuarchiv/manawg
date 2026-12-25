@@ -20,6 +20,7 @@ import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
 import { ThumbAction } from '@/components/wg/ThumbAction';
+import { MissingPeople } from '@/features/expenses/components/recurring/MissingPeople';
 import { RecurringDetailSheet } from '@/features/expenses/components/recurring/RecurringDetailSheet';
 import { RecurringFormSheet } from '@/features/expenses/components/recurring/RecurringFormSheet';
 import { RecurringList } from '@/features/expenses/components/recurring/RecurringList';
@@ -113,6 +114,11 @@ export default function RecurringPage() {
 					/>
 				)}
 				{notice && <ActionNoticeBanner notice={notice} />}
+				<MissingPeople
+					templates={recurringExpenses}
+					onChanged={() => void load(false)}
+					onEdit={openDetails}
+				/>
 				{loading ? (
 					<RecurringSkeleton />
 				) : (

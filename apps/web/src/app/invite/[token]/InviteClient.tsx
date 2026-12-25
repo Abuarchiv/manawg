@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useAccountNamePrefill } from '@/app/use-account-name-prefill';
 import { ErrorBox } from '@/components/app/ErrorBox';
 import { EntryField } from '@/components/entry/EntryField';
@@ -14,14 +14,21 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { invitePath } from '@/core/utils/invite-token';
+import { type InvitePreview, invitePath } from '@/core/utils/invite-token';
 import { cn } from '@/shared/lib/cn';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { AskForNewLink } from './AskForNewLink';
 import { useInviteJoin } from './use-invite-join';
 
 /** The page behind an invitation link: sign in if needed, show the WG, ask for a name, join. */
-export function InviteClient({ token }: { token: string }) {
+export function InviteClient({
+	token,
+	guest,
+}: {
+	token: string;
+	/** Read by the server for a visitor without a session cookie, so the page starts complete. */
+	guest: InvitePreview | null;
+}) {
 	const t = useTranslations('entry');
 	const ts = useTranslations('entry.start');
 	const router = useRouter();
@@ -34,10 +41,11 @@ export function InviteClient({ token }: { token: string }) {
 		nameInvalid,
 		busy,
 		join,
-		reportJoinClick,
+		joinAsGuest,
+		joinOnReturn,
 		retry,
 		deadMessage,
-	} = useInviteJoin(token);
+	} = useInviteJoin(token, guest);
 	const nameLookedUp = useAccountNamePrefill(phase.kind === 'ready', setName);
 	// With the account name known, joining is one tap; the field only opens on request or on a name
 	// error. It waits for the name lookup, so it neither flashes open nor opens the keyboard early.
@@ -47,6 +55,10 @@ export function InviteClient({ token }: { token: string }) {
 	useEffect(() => {
 		if (nameLookedUp && noName) document.getElementById('join-name')?.focus();
 	}, [nameLookedUp, noName]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once, when the account name is known, and before the paint, so the button never asks for a tap it does not need.
+	useLayoutEffect(() => {
+		if (nameLookedUp) joinOnReturn();
+	}, [nameLookedUp]);
 	const next = encodeURIComponent(invitePath(token));
 	const lead = (
 		<p className="min-w-0 text-lg font-semibold text-balance [overflow-wrap:anywhere]">
@@ -77,7 +89,7 @@ export function InviteClient({ token }: { token: string }) {
 				<div className="flex flex-col gap-2.5">
 					<Link
 						href={`/signup?next=${next}`}
-						onClick={reportJoinClick}
+						onClick={joinAsGuest}
 						className={buttonVariants({ size: 'lg' })}
 					>
 						{t('invite.joinFlat')}

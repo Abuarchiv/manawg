@@ -1,6 +1,8 @@
 import { type ComponentProps, useEffect, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ThumbAction } from '@/components/wg/ThumbAction';
+import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
+import { matchNames } from '@/features/shopping/shopping-history';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { groceryThing, type Thing, thingUrl } from '@/shared/things';
@@ -9,6 +11,7 @@ import { CART_ATTRIBUTE } from './fly-photo';
 import { ADD_ERROR_ID, ShoppingAddBar } from './ShoppingAddBar';
 import { ITEM_BOX } from './ShoppingItemTile';
 import { SuggestionPills } from './SuggestionPills';
+import type { ShoppingItem } from './shopping-types';
 import type { FreshPurchases } from './use-fresh-purchases';
 
 /** The photos of all suggestions are loaded once the page is quiet, so they are there offline. */
@@ -21,6 +24,7 @@ const PRELOAD_MS = 2000;
  */
 export function ShoppingDock({
 	cart,
+	items,
 	suggestions,
 	onSuggestion,
 	addError,
@@ -30,8 +34,10 @@ export function ShoppingDock({
 }: Omit<ComponentProps<typeof ShoppingAddBar>, 'invalid' | 'inUse'> & {
 	/** Null until something was ticked off. */
 	cart: FreshPurchases | null;
+	/** The loaded list with its history, searched while typing. */
+	items: readonly ShoppingItem[];
 	suggestions: readonly string[];
-	onSuggestion: (name: string) => void;
+	onSuggestion: (name: string, quantity: string | null) => void;
 	addError: Message | null;
 	actionError: Message | null;
 	notice: Message | null;
@@ -39,8 +45,13 @@ export function ShoppingDock({
 	const render = useMessage();
 	const [inUse, setInUse] = useState(false);
 	const tray = inUse ? null : cart;
-	const typed = addBar.value.trim().toLocaleLowerCase();
-	const matching = suggestions.filter((name) => name.toLocaleLowerCase().includes(typed));
+	// An amount typed in front ("2 Milch") is not part of the name and beats the remembered one.
+	const typed = parseShoppingInput(addBar.value);
+	const matching = !inUse
+		? []
+		: typed.name
+			? matchNames(items, suggestions, typed.name)
+			: suggestions.map((name) => ({ name, quantity: null }));
 	const photos = suggestions
 		.map(groceryThing)
 		.filter((thing) => thing !== undefined)
@@ -87,10 +98,10 @@ export function ShoppingDock({
 					)}
 					{inUse && matching.length > 0 && (
 						<SuggestionPills
-							names={matching}
-							onAdd={(name) => {
+							entries={matching}
+							onAdd={(name, quantity) => {
 								addBar.onChange('');
-								onSuggestion(name);
+								onSuggestion(name, typed.quantity ?? quantity);
 							}}
 						/>
 					)}

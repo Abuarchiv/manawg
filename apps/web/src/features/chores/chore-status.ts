@@ -123,3 +123,14 @@ export function groupChoresForPlan<
 		};
 	}).filter((group) => group.chores.length > 0);
 }
+
+/** Trigger wording: Start and cleaning plan use the same labels. */
+export function completeTriggerLabel(title: string, action: ChoreAction): Message {
+	return {
+		key:
+			action === 'catchUp'
+				? 'chores.completeDialog.trigger.catchUp'
+				: 'chores.completeDialog.trigger.complete',
+		values: { title },
+	};
+}

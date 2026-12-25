@@ -47,6 +47,14 @@ export default {
 		footer:
 			'La misma persona puede enviarte un recordatorio como máximo una vez cada dos días, y solo si los has activado.',
 	},
+	secondMember: {
+		subject: '{name} ya vive contigo en {wgName}',
+		preheader: 'Ya sois dos.',
+		title: '{name} ya vive contigo en {wgName}.',
+		body: 'A partir de ahora podéis llevar juntos los gastos, el plan de limpieza y la compra.',
+		button: 'Abrir el piso',
+		footer: 'Este correo solo llega una vez, cuando entra la segunda persona en tu piso.',
+	},
 	soloInvite: {
 		subject: 'Aún no hay nadie más en {wgName}',
 		preheader: 'Con un enlace, tus compañeros de piso ya están dentro.',

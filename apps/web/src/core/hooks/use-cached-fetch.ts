@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react';
+import { CachedFetchSeedContext } from './cached-fetch-seed';
 import {
 	type CachedDataUpdate,
 	type CachedFetchOptions,
@@ -26,10 +27,11 @@ export function useCachedFetch<T>(url: string, options: CachedFetchOptions = {})
 		(listener: () => void) => subscribeCachedSnapshot(key, listener),
 		[key],
 	);
+	const seed = useContext(CachedFetchSeedContext);
 	const snapshot = useSyncExternalStore(
 		subscribeToUrl,
 		getSnapshot,
-		() => emptyCachedSnapshot as CachedSnapshot<T>,
+		() => (seed?.key === key ? seed.snapshot : emptyCachedSnapshot) as CachedSnapshot<T>,
 	);
 
 	const refresh = useCallback(

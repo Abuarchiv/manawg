@@ -50,6 +50,15 @@ const loadExpenseForm = () =>
 
 const ExpenseFormSection = dynamic(loadExpenseForm, { ssr: false, loading: ExpenseFormLoading });
 
+/** Only there while a fixed cost leaves someone out. */
+const MissingPeople = dynamic(
+	() =>
+		import('@/features/expenses/components/recurring/MissingPeople').then(
+			(module) => module.MissingPeople,
+		),
+	{ ssr: false },
+);
+
 /** Only there when a link opens one template. */
 const RecurringExpensesSection = dynamic(
 	() =>
@@ -297,6 +306,9 @@ export default function ExpensesPage() {
 						onDeleteTemplate={(item) => void recurring.deleteRecurringTemplate(item)}
 						onPrepareNewExpense={() => setShowForm(true)}
 					/>
+				)}
+				{!filtering && (
+					<MissingPeople templates={recurringExpenses} onChanged={() => void data.load(false)} />
 				)}
 				{!filtering && !page.showSkeleton && !(empty && loadError) && (
 					<PlaceStrip

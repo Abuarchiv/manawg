@@ -12,6 +12,25 @@ export interface CreatedInvite {
 	expiresAt: string;
 }
 
+const sharedAtKey = (memberId: string): string => `manawg:invite-shared:${memberId}`;
+
+/** Remembers on this device that the member handed an invitation on. */
+export function rememberInviteShared(memberId: string): void {
+	try {
+		localStorage.setItem(sharedAtKey(memberId), new Date().toISOString());
+	} catch {
+		// Without storage the card simply does not name the day.
+	}
+}
+
+export function inviteSharedAt(memberId: string): string | null {
+	try {
+		return localStorage.getItem(sharedAtKey(memberId));
+	} catch {
+		return null;
+	}
+}
+
 export type ShareOutcome = 'shared' | 'copied' | 'failed' | 'cancelled';
 
 const CREATE_ERRORS: Record<string, Message> = {

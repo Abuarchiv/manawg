@@ -34,7 +34,7 @@ function rememberDismissed(): void {
 
 /**
  * One-time inline offer to enable push. Mounted for every member with a resolved identity
- * (see app/wg/[code]/page.tsx), so it shows up on a fresh device without join/create flows
+ * (see app/wg/[code]/_components/WgHome.tsx), so it shows up on a fresh device without join/create flows
  * knowing about it. `Notification.requestPermission()` runs only from the member's tap on the
  * card, never automatically.
  */
@@ -50,7 +50,7 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 	const toast = useToast();
 	const message = useMessage();
 
-	// The card sits at the page end: the error line makes it taller, so bring it fully back
+	// The card can sit at the page end: the error line makes it taller, so bring it fully back
 	// into view (above the bottom navigation, see scroll-mb on the card).
 	useEffect(() => {
 		if (activationError || blocked) cardRef.current?.scrollIntoView({ block: 'nearest' });

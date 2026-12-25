@@ -81,6 +81,8 @@ export default {
 		statusOpenToYou: 'Schuldet dir das noch',
 		statusOpen: 'Noch offen',
 		edit: 'Bearbeiten',
+		ask: 'Nachfragen',
+		askDraft: 'Zu „{description}“ vom {date} ({amount}): ',
 		menuAria: 'Weitere Aktionen: {description}',
 		delete: 'Löschen',
 		cancel: 'Abbrechen',

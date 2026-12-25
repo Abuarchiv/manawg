@@ -13,6 +13,18 @@ mock.module('@/core/mail/send-mail', {
 		},
 	},
 });
+let memberships: Array<{ id: string }> = [];
+mock.module('@/core/db', {
+	namedExports: {
+		db: {
+			select: () => ({ from: () => ({ where: () => ({ limit: async () => memberships }) }) }),
+		},
+		wgMembers: {},
+	},
+});
+mock.module('drizzle-orm', {
+	namedExports: { and: () => null, eq: () => null, isNull: () => null },
+});
 const { queueWelcomeMail } = await import('./welcome-mail');
 const { renderWelcomeMail } = await import('@/core/mail/templates');
 
@@ -25,26 +37,39 @@ const newUser = (locale: unknown, createdAt = new Date()): User =>
 		user_metadata: { full_name: 'Anna', locale },
 	}) as unknown as User;
 
-test('the welcome mail uses the language stored at sign-up, not the one of the opening browser', () => {
+test('the welcome mail uses the language stored at sign-up, not the one of the opening browser', async () => {
 	sent.length = 0;
-	queueWelcomeMail(newUser('en'), 'de');
+	queueWelcomeMail(newUser('en'), 'de', false);
+	await new Promise(setImmediate);
 	assert.equal(
 		sent[0]?.mail.subject,
 		renderWelcomeMail({ firstName: 'Anna', locale: 'en' }).subject,
 	);
 });
 
-test('the request language is the fallback when the account stores none', () => {
+test('the request language is the fallback when the account stores none', async () => {
 	sent.length = 0;
-	queueWelcomeMail(newUser(undefined), 'en');
+	queueWelcomeMail(newUser(undefined), 'en', false);
+	await new Promise(setImmediate);
 	assert.equal(
 		sent[0]?.mail.subject,
 		renderWelcomeMail({ firstName: 'Anna', locale: 'en' }).subject,
 	);
 });
 
-test('a sign-up confirmed days later still gets the welcome mail', () => {
+test('a sign-up confirmed days later still gets the welcome mail', async () => {
 	sent.length = 0;
-	queueWelcomeMail(newUser('de', new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)), 'de');
+	queueWelcomeMail(newUser('de', new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)), 'de', false);
+	await new Promise(setImmediate);
 	assert.equal(sent.length, 1);
+});
+
+test('no mail about setting up a WG on the way to an invitation or once living in one', async () => {
+	sent.length = 0;
+	queueWelcomeMail(newUser('de'), 'de', true);
+	memberships = [{ id: 'm1' }];
+	queueWelcomeMail(newUser('de'), 'de', false);
+	await new Promise(setImmediate);
+	memberships = [];
+	assert.equal(sent.length, 0);
 });

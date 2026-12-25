@@ -26,7 +26,11 @@ import type { ChorePageContext } from './chore-page-context';
 import { useAbsenceFormState, useAbsences } from './use-absences';
 import { useChoreActions } from './use-chore-actions';
 import { useChoreCreate } from './use-chore-create';
+import { useChoreDivide } from './use-chore-divide';
+import { useChoreRestart } from './use-chore-restart';
+import { useChoreStarter } from './use-chore-starter';
 import { useChoresData } from './use-chores-data';
+import { useHandover } from './use-handover';
 
 /** Delay before a deep-linked row is scrolled into view, so the list has laid out. */
 const SCROLL_DELAY_MS = 80;
@@ -103,8 +107,13 @@ export function useChoresPage() {
 		absentMemberIds,
 	});
 	const absenceForm = useAbsenceFormState(identity.memberId);
-	const create = useChoreCreate(ctx, absenceForm, prefillTitle);
-	const absenceActions = useAbsences(ctx, absenceForm, create.queueEdit);
+	const neverDone = !initialLoading && !loadError && items.every((item) => !item.lastCompletedAt);
+	const create = useChoreCreate(ctx, absenceForm, prefillTitle, neverDone);
+	const starter = useChoreStarter(ctx);
+	const divide = useChoreDivide(ctx);
+	const restart = useChoreRestart(ctx);
+	const handover = useHandover(ctx);
+	const absenceActions = useAbsences(ctx, absenceForm, create.queueEdit, handover.ask);
 	const choreActions = useChoreActions(ctx);
 
 	// The highlight is a brief hint, not a selection state: it fades after FLASH_MS.
@@ -220,6 +229,7 @@ export function useChoresPage() {
 			removing: (id: string) => isPending(pendingKeys.absenceRemove(id)),
 			error: absenceActions.absenceError,
 			listError: absenceActions.absenceListError,
+			handover,
 		},
 		actionError,
 		actionNotice,
@@ -229,6 +239,7 @@ export function useChoresPage() {
 		choreGroups: groupChoresForPlan(listed, identity.memberId),
 		chores,
 		create,
+		divide,
 		fairness,
 		health: getChorePlanHealth(items),
 		highlightedId: flashId,
@@ -241,7 +252,9 @@ export function useChoresPage() {
 		nextAssigneeByChoreId,
 		overdueFilter,
 		refreshing: data.refreshing,
+		restart,
 		showSkeleton,
+		starter,
 		weeks: planWeeks(chores),
 	};
 }

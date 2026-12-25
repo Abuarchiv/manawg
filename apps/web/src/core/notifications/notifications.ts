@@ -4,7 +4,8 @@ import { formatEuroCents } from '@/core/utils/money';
 import { formatShortDate } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
-import { choreDueBody } from './chore-due-message';
+import { choreDueBody, choreReminderText } from './chore-due-message';
+import { shoppingAddedMessage, shoppingTripMessage } from './shopping-message';
 
 export type NotificationEvent =
 	| 'expense.created'
@@ -21,7 +22,9 @@ export type NotificationEvent =
 	| 'announcement.resolved'
 	| 'member.joined'
 	| 'chore.due'
+	| 'chore.reminder'
 	| 'shopping.added'
+	| 'shopping.trip'
 	| 'event.created'
 	| 'event.moved'
 	| 'event.cancelled'
@@ -98,11 +101,6 @@ function expenseUrlPath(payload: Record<string, unknown>): string {
 function choreUrlPath(payload: Record<string, unknown>): string {
 	const id = typeof payload.choreId === 'string' ? payload.choreId.trim() : '';
 	return id ? `/chores?highlight=${encodeURIComponent(id)}` : '/chores';
-}
-
-function shoppingUrlPath(payload: Record<string, unknown>): string {
-	const id = typeof payload.shoppingItemId === 'string' ? payload.shoppingItemId.trim() : '';
-	return id ? `/shopping?highlight=${encodeURIComponent(id)}` : '/shopping';
 }
 
 function eventUrlPath(payload: Record<string, unknown>): string {
@@ -274,26 +272,12 @@ export function formatNotificationMessage(
 				body: choreDueBody(t, locale, payload, wgName),
 				urlPath: Array.isArray(payload.titles) ? '/chores' : choreUrlPath(payload),
 			};
-		case 'shopping.added': {
-			// A burst of adds by one member shows its running count instead of the last item.
-			const count = typeof payload.addedCount === 'number' ? payload.addedCount : 1;
-			if (count > 1) {
-				return {
-					title: t('shoppingAdded.title'),
-					body: t('shoppingAdded.bodyMany', { actorName, count }),
-					urlPath: '/shopping',
-				};
-			}
-			return {
-				title: t('shoppingAdded.title'),
-				body: t('shoppingAdded.body', {
-					actorName,
-					wgName,
-					title: text(payload.title, t('fallback.shoppingItem')),
-				}),
-				urlPath: shoppingUrlPath(payload),
-			};
-		}
+		case 'chore.reminder':
+			return { ...choreReminderText(t, locale, payload), urlPath: choreUrlPath(payload) };
+		case 'shopping.added':
+			return shoppingAddedMessage(t, { actorName, wgName }, payload);
+		case 'shopping.trip':
+			return shoppingTripMessage(t, actorName, payload);
 		case 'event.created':
 			return {
 				title: t('eventCreated.title'),

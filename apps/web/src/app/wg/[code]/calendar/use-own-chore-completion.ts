@@ -9,8 +9,7 @@ import {
 	choreCompletionFeedback,
 	completionRequestKey,
 } from '@/features/chores/chore-completion';
-import { getChoreStatus } from '@/features/chores/chore-status';
-import { completeTriggerLabel } from '@/features/chores/components/ChoreCompleteDialog';
+import { completeTriggerLabel, getChoreStatus } from '@/features/chores/chore-status';
 import { useChoreCompletion } from '@/features/chores/hooks/use-chore-completion';
 import type { ChoreOccurrence as CalendarChore } from '@/features/events/calendar-grid';
 import type { CheckOff } from '@/features/events/components/CalendarEntryRow';

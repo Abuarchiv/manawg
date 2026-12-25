@@ -21,7 +21,7 @@ export default {
 			title: 'Darse de baja de los consejos para empezar',
 			question: '¿Darte de baja de los consejos para configurar el piso?',
 			explain:
-				'Ya no recibirás ningún correo que te recuerde invitar a tus compañeros de piso. En la app no cambia nada.',
+				'Ya no recibirás ningún correo que te recuerde invitar a tus compañeros de piso ni que te avise de que ha entrado el primero. En la app no cambia nada.',
 			done: 'Ya no recibirás consejos para configurar el piso por correo.',
 		},
 		submit: 'Darme de baja',

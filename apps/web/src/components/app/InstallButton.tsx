@@ -93,6 +93,9 @@ export function InstallButton({ variant = 'outline', className, label }: Props) 
 					<SheetBar title={t('title')} />
 					<div className="@container flex flex-col gap-5 overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 						<HomeScreen />
+						{platform === 'ios' && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && (
+							<p className="text-body text-pretty">{t('ios.push')}</p>
+						)}
 						<ol className="flex flex-col gap-4">
 							<Steps platform={platform} />
 						</ol>

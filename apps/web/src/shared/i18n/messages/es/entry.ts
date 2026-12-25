@@ -196,6 +196,10 @@ export default {
 		why: 'Trae a tus compañeros: el plan de limpieza y los gastos necesitan al menos dos personas.',
 		previewLabel: 'Esto es lo que recibirán tus compañeros:',
 		copyLinkShort: 'Copiar enlace',
+		qr: 'Código QR',
+		qrTitle: 'Escanear para unirse',
+		qrAlt: 'Código QR del enlace de invitación',
+		qrHint: '¿Hay alguien contigo? Solo tiene que apuntar la cámara al código.',
 	},
 	invite: {
 		title: 'Aceptar invitación',

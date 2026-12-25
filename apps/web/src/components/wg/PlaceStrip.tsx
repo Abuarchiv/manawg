@@ -21,7 +21,7 @@ export function PlaceStrip({
 		>
 			<span className="flex min-w-0 flex-1 flex-col gap-0.5">
 				<span className="text-body font-semibold break-words hyphens-auto">{title}</span>
-				<span className="line-clamp-2 text-meta text-muted-foreground">{detail}</span>
+				<span className="line-clamp-3 text-meta text-muted-foreground">{detail}</span>
 			</span>
 			<span
 				aria-hidden

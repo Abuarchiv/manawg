@@ -29,7 +29,7 @@ mock.module('@/core/infra/observability', {
 	},
 });
 
-const { inviteMetadata } = await import('./invite-metadata');
+const { guestPreview, inviteMetadata } = await import('./invite-metadata');
 
 function reset(preview: Preview | null = null): void {
 	state.preview = preview;
@@ -152,4 +152,33 @@ test('an unknown locale falls back to the default locale', async () => {
 	reset({ wgName: 'Lindenstraße', inviterName: 'Mika', memberCount: 1 });
 	const meta = await inviteMetadata(TOKEN, 'xx');
 	assert.equal(meta.title, 'Mika lädt dich in die WG „Lindenstraße“ ein');
+});
+
+test('the page starts with the preview only for a visitor without a session cookie', async () => {
+	const preview = { wgName: 'Lindenstraße', inviterName: 'Mika', memberCount: 3 };
+	const before = process.env.NEXT_PUBLIC_SUPABASE_URL;
+	process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://project.supabase.example';
+	try {
+		reset(preview);
+		assert.deepEqual(await guestPreview(TOKEN, ['NEXT_LOCALE']), preview);
+		for (const cookie of ['manawg_signed_in', 'sb-abc-auth-token', 'sb-abc-auth-token.1']) {
+			reset(preview);
+			assert.equal(await guestPreview(TOKEN, [cookie]), null, cookie);
+			assert.deepEqual(state.lookups, [], cookie);
+		}
+		// Expired, revoked, used up or unknown: the browser path finds out which text to show.
+		reset(null);
+		assert.equal(await guestPreview(TOKEN, []), null);
+		reset(preview);
+		state.fails = true;
+		assert.equal(await guestPreview(TOKEN, []), null);
+		assert.equal(state.errors, 1);
+		// Without Supabase the browser takes every visitor for one with a session.
+		process.env.NEXT_PUBLIC_SUPABASE_URL = '';
+		reset(preview);
+		assert.equal(await guestPreview(TOKEN, []), null);
+	} finally {
+		if (before === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+		else process.env.NEXT_PUBLIC_SUPABASE_URL = before;
+	}
 });
