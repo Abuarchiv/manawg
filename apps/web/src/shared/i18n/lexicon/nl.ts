@@ -134,6 +134,7 @@ export default {
 		],
 		// A pin badge and "Maestro Limpio" are purchases.
 		ignoreAlone: ['pin', 'maestro'],
+		ownIgnore: ['pin', 'maestro'],
 		paidBy: ['betaald door', 'voorgeschoten door'],
 		paymentMeans: [
 			...['betaald met', 'pin', 'pinpas', 'betaalpas', 'creditcard'],

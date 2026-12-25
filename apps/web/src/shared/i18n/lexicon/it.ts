@@ -73,8 +73,7 @@ export default {
 			...['per cento', 'secondi', 'minuto', 'minuti', 'min'],
 			...['giorno', 'giorni', 'settimana', 'settimane', 'mese', 'mesi', 'anno', 'anni'],
 			...['persona', 'persone', 'gradi', 'volte'],
-			// Plural of "chilo"; elsewhere the pepper.
-			'chili',
+			'chili', // Plural of "chilo"; elsewhere the pepper.
 		],
 		ownCountedNouns: ['chili'],
 		until: ['a', 'alle', 'e le', 'fino a', 'fino alle'],
@@ -130,6 +129,7 @@ export default {
 			...['carta di credito', 'carta di debito'],
 		],
 		ignoreAtHome: ['resto'],
+		ownIgnore: ['resto'],
 		paidBy: ['pagato da', 'pagata da', 'anticipato da'],
 		paymentMeans: [
 			...['pagato con', 'carta', 'carta di credito', 'bancomat'],

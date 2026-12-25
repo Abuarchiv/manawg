@@ -127,6 +127,7 @@ export default {
 		],
 		ignoreAtHome: ['bar'],
 		taxLabels: ['ust'],
+		ownIgnore: ['ust'],
 		paidBy: ['bezahlt von', 'von:'],
 		paymentMeans: ['bezahlt mit', 'karte', 'kreditkarte', 'girocard', 'ec', 'kartenzahlung', 'bar'],
 	},

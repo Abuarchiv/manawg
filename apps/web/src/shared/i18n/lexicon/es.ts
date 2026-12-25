@@ -19,9 +19,12 @@ export default {
 		packaging: [
 			...['paquete', 'paquetes', 'lata', 'latas', 'botella', 'botellas'],
 			...['bolsa', 'bolsas', 'caja', 'cajas', 'bote', 'botes', 'frasco', 'frascos'],
+			...['brick', 'barra', 'barras'],
 		],
 		connectors: ['de'],
 		bareConnectors: [],
+		// "A las 9 barra libre" is an open bar.
+		uncounted: ['barra'],
 		noContents: ['con', 'sin', 'para', 'y'],
 		preserved: /passata|tomate (frito|triturado)|concentrado de tomate/,
 	},
@@ -80,6 +83,7 @@ export default {
 		],
 		// "Cambio olio" is an oil change.
 		ignoreAlone: ['cambio'],
+		ownIgnore: ['cambio'],
 		paidBy: ['pagado por'],
 		paymentMeans: ['pagado con', 'tarjeta', 'bizum'],
 	},

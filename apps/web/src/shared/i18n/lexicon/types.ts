@@ -25,6 +25,8 @@ export interface Lexicon {
 		 * another interface language they count only glued to the amount or before a connector.
 		 */
 		weakUnits?: Words;
+		/** Of `units` and `packaging`, those that make the number before them no count in a date. */
+		uncounted?: Words;
 		/** Names that open with a unit or container word, so it stays in the name: "pot noodles". */
 		compounds?: Words;
 		/**
@@ -157,6 +159,11 @@ export interface Lexicon {
 		 * this interface language or beside another label of this language.
 		 */
 		ignoreAtHome?: Words;
+		/**
+		 * Words that collide abroad and count like `ignore` under this interface language: a Dutch
+		 * "PIN bon". Matched as written, so Turkish "ÜST" is no German "USt".
+		 */
+		ownIgnore?: Words;
 		/**
 		 * Tax abbreviations that are ordinary words elsewhere (Dutch "vat" is a keg): they label a
 		 * line only beside a rate or with no other word on it.

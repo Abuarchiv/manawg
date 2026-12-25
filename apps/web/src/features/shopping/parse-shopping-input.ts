@@ -1,4 +1,4 @@
-import { lexiconOrder, spelledAs } from '@/shared/i18n/lexicon';
+import { LEXICONS, lexiconOrder, spelledAs } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
 import type { Locale } from '@/shared/i18n/locale';
@@ -78,8 +78,11 @@ function startsWith(rest: string, key: 'halves' | 'compounds', locale: Locale): 
 function isWeakHere(word: string, gap: string, after: string, locale: Locale): boolean {
 	const folded = foldText(word, locale);
 	const [, ...foreign] = lexiconOrder(locale);
+	const own = LEXICONS[locale];
 	return (
 		gap !== '' &&
+		!lists(own, 'units', folded) &&
+		!lists(own, 'packaging', folded) &&
 		foreign.some((lexicon) => lexicon.shopping.weakUnits?.includes(folded)) &&
 		withoutConnector(after, locale, word) === after
 	);

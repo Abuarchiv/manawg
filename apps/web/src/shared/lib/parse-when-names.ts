@@ -73,7 +73,11 @@ export function countedPattern(
 			...dates.countedNouns.filter((word) => index === 0 || !dates.ownCountedNouns?.includes(word)),
 			...money.currencyWords,
 		]),
-		...measured.flatMap(({ shopping }) => [...shopping.units, ...shopping.packaging]),
+		...measured.flatMap(({ shopping }) =>
+			[...shopping.units, ...shopping.packaging].filter(
+				(word) => !shopping.uncounted?.includes(word),
+			),
+		),
 	]);
 }
 

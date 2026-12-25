@@ -382,6 +382,10 @@ const SHOPPING: readonly (readonly [string, Locale, string, string | null])[] = 
 	['1 net of onions', 'en', 'onions', '1 net'],
 	['1 cassette de fruits', 'fr', 'fruits', '1 cassette'],
 	['1 pond of fish food', 'en', 'fish food', '1 pond'],
+	// A weak unit needs no connector under an interface that knows it.
+	['2 brick leche', 'es', 'leche', '2 brick'],
+	['2 barras pan', 'es', 'pan', '2 barras'],
+	['2 brick leche', 'de', 'brick leche', '2'],
 ];
 
 for (const [text, ui, expected, now = 'fri'] of WHEN) {
@@ -489,6 +493,10 @@ const RECEIPTS: readonly (readonly [string, string, number, string | null, numbe
 	['Bread 12.00\nMilk 2.00\nVat @ Standard 1.74', 'en de', 1200, null, 2],
 	['Pane 12,00\nLatte 2,00\nResto contanti 4,00', 'it de', 1200, null, 2],
 	['Pane 12,00\nLatte 2,00\nResto contante 4,00', 'it de', 1200, null, 2],
+	// A total that names how it was paid yields to a plain one.
+	['Brood 12,00\nMelk 2,00\nTotaal 14,00\nTotaal PIN 50,00', 'nl de', 1400, null, 3],
+	['Bread 12.00\nMilk 2.00\nTotal 14.00\nTotal Visa 50.00', 'en de', 1400, null, 3],
+	['Brood 12,00\nMelk 2,00\nTotaal PIN 14,00', 'nl de', 1400, null, 3],
 ];
 
 for (const [text, uis, cents, shop, count, payer] of RECEIPTS) {
@@ -517,10 +525,12 @@ const LABELS: Readonly<Record<string, readonly string[]>> = {
 		'PIN akkoord',
 		'Pin chip',
 	],
-	de: ['Bar gezahlt', 'BAR Zahlung', 'Bar entrichtet', 'Bar beglichen'],
 	'en de': ['VAT inc', 'VAT Analysis', 'VAT charged', 'V.A.T.'],
-	it: ['Resto in contanti'],
-	es: ['Cambio devuelto', 'Cambio entregado', 'Su cambio'],
+	it: ['Resto in contanti', 'Resto contanti'],
+	es: ['Cambio devuelto', 'Cambio entregado', 'Su cambio', 'Cambio en efectivo'],
+	// Words that collide abroad count in full at home.
+	nl: ['PIN bon', 'PIN Kaart', 'Maestro Card', 'MAESTRO EMV'],
+	de: ['Bar gezahlt', 'BAR Zahlung', 'Bar entrichtet', 'Bar beglichen', 'USt Betrag'],
 };
 
 for (const [uis, labels] of Object.entries(LABELS)) {
@@ -692,6 +702,15 @@ Noche de bolos @es e=bowling ; Partida de bolos @es e=bowling ; Bolos con el pis
 Treinkosten @nl e=suitcase ; Treinretour @nl e=suitcase ; Pistoletjes @nl g=bread ; Noten @nl g=nuts ; Praxis @nl e=drill ; Carta da buttare @it c=bluebin ; Remontowe @pl e=wrench ; Pagar portes @pt e=box ; Portes CTT @pt e=box
 Poes voeren @nl c=cat v=cat ; Poes voeren @de c=cat ; Hackbraten @de g=meat ; Hackbällchen @de g=meat ; Hackepeter @de g=meat ; Weißtee @de g=tea ; Magentee @de g=tea ; Ostfriesentee @de g=tea
 Einparken @de e=car ; Anwohnerparken @de e=car
+Bin men @en c=trashbag ; Change bin @en c=trashbag ; Feed plant @en c=wateringcan e=plant ; Plant sitting @en c=wateringcan e=plant ; Power 40 @en e=bulb
+Plant kopen @nl c=wateringcan e=plant ; Plant verpotten @nl c=wateringcan e=plant ; Kamerplant @nl c=wateringcan e=plant ; Nieuwe plant @nl c=wateringcan e=plant ; Poes @nl c=cat ; Bierzelt @nl g=beer
+Bad (Lisa) @de c=spray e=duck ; Bad gründlich @de c=spray e=duck ; Bad, Küche, Flur @de c=spray ; Spül machen @de c=dishes ; Spül erledigen @de c=dishes ; Limokiste @de g=can ; Käsetoast @de g=cheese
+Morgentee @de g=tea ; Ei Dotter @de g=eggs ; Tiefgaragenparken @de e=car ; Kurzparken @de e=car ; Quittung Aldi @de e=tote ; Zeltstangen @de v=backpack ; Bierzelt @de g=beer ; Caution Lisa @fr e=keys
+Duchas @es c=duck e=duck ; Planchas @es c=iron ; Regarlas @es c=wateringcan ; Té Earl Grey @es g=tea ; Carnes @es g=meat ; Pastelitos @es e=cake ; 2 pere mature @it g=pear
+Remontować łazienkę @pl e=wrench ; Nowe gary @pl e=pan ; Çöpe @tr c=trashbag ; Caution Lisa @de e=receipt ; Bad gründlich @nl c=gloves ; Spül machen @en c=gloves ; Plant kopen @de e=receipt
+Hoy te toca a ti @es g=- ; Plantillas @en c=gloves ; Hallo, bin unterwegs. @en c=gloves ; Plant planting @en c=wateringcan
+Chocolattee @de g=tea ; chocolatée @de g=chocolate ; portée @de g=- ; kaset @de g=- ; bierze @de g=- ; bierze @nl g=- ; regarder @es c=gloves ; planche @es c=gloves ; tê-lo @es g=-
+grand-père @it g=- ; treinta @nl e=receipt ; treino @nl e=receipt ; remonter @pl e=receipt
 `;
 
 const PHOTO_OF = { c: choreThing, g: groceryThing, e: expenseThing, v: eventThing, p: postThing };

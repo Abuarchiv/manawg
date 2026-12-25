@@ -57,7 +57,7 @@ const EVENTS = compile(
 );
 
 /** Whether the match of `pattern` holds all of `match`. */
-function covers(pattern: RegExp | null, text: string, match: RegExpExecArray): boolean {
+function covers(pattern: RegExp | null | undefined, text: string, match: RegExpExecArray): boolean {
 	const own = pattern?.exec(text);
 	return (
 		!!own && own.index <= match.index && own.index + own[0].length >= match.index + match[0].length
@@ -66,8 +66,9 @@ function covers(pattern: RegExp | null, text: string, match: RegExpExecArray): b
 
 /**
  * The first rule that matches in any language wins, as flats write in more than one. The language
- * of the interface overrules it only where its word covers that match: the Spanish "electricista"
- * is no "electric", but the "butter" of "peanut butter" stays a part of it in a German interface.
+ * of the interface overrules it only where its word, shared or own, covers that match: the Spanish
+ * "electricista" is no "electric", but the "butter" of "peanut butter" stays a part of it in a
+ * German interface.
  */
 function find(rules: readonly Rule[], text: string, ui: Locale): Thing | undefined {
 	const words = foldText(text);
@@ -75,8 +76,11 @@ function find(rules: readonly Rule[], text: string, ui: Locale): Thing | undefin
 		if (patterns[ui]?.test(words) || own[ui]?.test(words)) return thing;
 		for (const pattern of Object.values(patterns)) {
 			const match = pattern?.exec(words);
-			if (match)
-				return rules.find(([, patterns]) => covers(patterns[ui], words, match))?.[0] ?? thing;
+			if (!match) continue;
+			const covering = rules.find(
+				([, patterns, own]) => covers(patterns[ui], words, match) || covers(own[ui], words, match),
+			);
+			return covering?.[0] ?? thing;
 		}
 	}
 	return undefined;

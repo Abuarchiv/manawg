@@ -78,6 +78,7 @@ export default {
 			...['vat inc', 'vat analysis', 'vat charged', 'v.a.t'],
 		],
 		taxLabels: ['vat'],
+		ownIgnore: ['vat'],
 		paidBy: ['paid by'],
 		paymentMeans: [
 			...[

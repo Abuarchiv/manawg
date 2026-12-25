@@ -94,7 +94,9 @@ function receiptPatterns(locale: Locale, foldedText: string) {
 	// Polish "do ust" is "for the lips".
 	const taxes = lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.taxLabels ?? []);
 	const tax = `(?<!do )${wordPattern(taxes.map((word) => foldText(word)))}`;
-	const anyWord = [...words('ignore'), ...atHome, ...taxes].map((word) => foldText(word));
+	const [own] = lexiconOrder(locale);
+	// A total that names a means of payment is what was paid, not the sum.
+	const qualifying = [...words('ignore'), ...words('paymentMeans'), ...atHome, ...taxes];
 	return {
 		taxLine: new RegExp(
 			// Beside a rate, or with only tax class letters and the currency.
@@ -109,7 +111,12 @@ function receiptPatterns(locale: Locale, foldedText: string) {
 		subtotal: new RegExp(folded('subtotal'), 'u'),
 		paymentWords: new RegExp(payment, 'gu'),
 		total: new RegExp(folded('total'), 'u'),
-		anyIgnore: new RegExp(wordPattern(anyWord), 'u'),
+		qualifying: new RegExp(wordPattern(qualifying.map((word) => foldText(word))), 'u'),
+		// Matched against the line as written, at its start.
+		ownIgnored: new RegExp(
+			`^[^\\p{L}]*(?:\\p{L}[^\\p{L}]+)?${wordPattern(own?.receipts.ownIgnore ?? [])}`,
+			'u',
+		),
 		// At the start of a line, behind at most a tax class letter, or beside a tax rate. Further
 		// back these words are part of a name ("Sushi Bar"). An item that starts with one of them
 		// ("Bar of soap") is dropped: what follows a real label is too varied to tell them apart.
@@ -190,7 +197,7 @@ interface AmountRow {
 	payer: string | null;
 	isTotal: boolean;
 	isSubtotal: boolean;
-	/** The total label also names tax or cash, so a plain total beats it. */
+	/** The total label also names tax or a means of payment, so a plain total beats it. */
 	isQualified: boolean;
 }
 
@@ -234,6 +241,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 
 		const ignored =
 			patterns.ignored.test(folded) ||
+			patterns.ownIgnored.test(line.toLowerCase()) ||
 			patterns.ignoredAlone.test(folded) ||
 			patterns.taxLine.test(folded);
 		const isSubtotal = !ignored && patterns.subtotal.test(folded);
@@ -272,7 +280,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 			payer,
 			isTotal,
 			isSubtotal,
-			isQualified: patterns.anyIgnore.test(folded),
+			isQualified: patterns.qualifying.test(folded),
 		});
 	}
 
