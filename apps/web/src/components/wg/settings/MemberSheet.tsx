@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
-import { ClockIcon, CrownIcon, LeaveIcon } from '@/components/ui/icons';
+import { LeaveIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
@@ -32,7 +32,7 @@ import {
 	type PendingAdminTransfer,
 	postAdminTransfer,
 } from '@/components/wg/settings/admin-transfer';
-import { RemoveMenu, RowButton, RowIcon, RowLink } from '@/components/wg/settings/rows';
+import { RemoveMenu, RowButton, RowLink } from '@/components/wg/settings/rows';
 import { type Member, useWg } from '@/components/wg/WgContextProvider';
 import { isRateLimited } from '@/core/http/error-codes';
 import { formatEuroCents } from '@/core/utils/money';
@@ -218,11 +218,6 @@ export function MemberSheet({
 							</div>
 							<RowLink
 								href={`/wg/${encodedShareCode}/activity?who=${encodeURIComponent(person.id)}`}
-								lead={
-									<RowIcon>
-										<ClockIcon />
-									</RowIcon>
-								}
 								label={t('history')}
 								detail={t('historyDetail', { name: person.name })}
 							>
@@ -239,11 +234,6 @@ export function MemberSheet({
 										setPromoteError(null);
 										setDialog('promote');
 									}}
-									lead={
-										<RowIcon>
-											<CrownIcon />
-										</RowIcon>
-									}
 									label={t('transferAdmin')}
 									detail={t('transferAdminDetail')}
 								/>

@@ -20,7 +20,7 @@ export function AccountEnd({
 	const t = useTranslations('entry.signOut');
 	return (
 		<div className="mt-auto flex flex-col gap-1 pt-6 [&>button]:text-muted-foreground!">
-			<Button type="button" variant="ghost" onClick={onSwitch} disabled={disabled}>
+			<Button type="button" variant="quiet" onClick={onSwitch} disabled={disabled}>
 				{switching ? t('signingOut') : t('switch')}
 			</Button>
 			{deletable && <AccountDeleteSection />}

@@ -90,14 +90,14 @@ export function InviteClient({
 					<Link
 						href={`/signup?next=${next}`}
 						onClick={joinAsGuest}
-						className={buttonVariants({ size: 'lg' })}
+						className={buttonVariants({ variant: 'plate', size: 'lg' })}
 					>
 						{t('invite.joinFlat')}
 					</Link>
 					<p className="text-center text-sm text-balance text-muted-foreground">
 						{t('invite.accountNext')}
 					</p>
-					<Link href={`/login?next=${next}`} className={buttonVariants({ variant: 'ghost' })}>
+					<Link href={`/login?next=${next}`} className={buttonVariants({ variant: 'quiet' })}>
 						{t('invite.haveAccount')}
 					</Link>
 				</div>
@@ -113,7 +113,7 @@ export function InviteClient({
 					{deadMessage}
 				</p>
 				<AskForNewLink />
-				<Link href="/login" className={cn(buttonVariants({ variant: 'ghost' }), 'mt-auto')}>
+				<Link href="/login" className={cn(buttonVariants({ variant: 'quiet' }), 'mt-auto')}>
 					{t('invite.toFlats')}
 				</Link>
 			</EntryFrame>
@@ -124,7 +124,7 @@ export function InviteClient({
 		return (
 			<EntryFrame title={t('invite.heading')} headingId="invite-heading" photo="banquet" tall>
 				<ErrorBox>{t('invite.checkFailed')}</ErrorBox>
-				<Button type="button" size="lg" onClick={retry}>
+				<Button type="button" variant="plate" size="lg" onClick={retry}>
 					{t('invite.recheck')}
 				</Button>
 			</EntryFrame>
@@ -191,7 +191,7 @@ export function InviteClient({
 					<KnownName name={name.trim()} onEdit={() => setEditing(true)} disabled={busy} />
 				)}
 				{error && !nameInvalid && <ErrorBox id="join-name-form-error">{error}</ErrorBox>}
-				<Button type="submit" size="lg" disabled={busy || !nameLookedUp}>
+				<Button type="submit" variant="plate" size="lg" disabled={busy || !nameLookedUp}>
 					{busy && <Spinner data-icon="inline-start" aria-hidden />}
 					{busy
 						? t('invite.joining')

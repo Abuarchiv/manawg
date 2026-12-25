@@ -97,7 +97,7 @@ export function CreateStep({
 				)}
 			</FieldGroup>
 			{error && !invalidField && <ErrorBox id="create-wg-form-error">{error}</ErrorBox>}
-			<Button type="submit" size="lg" disabled={busy}>
+			<Button type="submit" variant="plate" size="lg" disabled={busy}>
 				{busy && <Spinner data-icon="inline-start" aria-hidden />}
 				{busy ? t('creating') : t('create')}
 			</Button>

@@ -40,7 +40,13 @@ function statement(overrides: Partial<MonthlyStatement> = {}): MonthlyStatement 
 	};
 }
 
-const input = { wgName: 'Kastanienallee 🙂', shareCode: 'KST4821X', locale: 'de' as const };
+const input = {
+	wgName: 'Kastanienallee 🙂',
+	shareCode: 'KST4821X',
+	locale: 'de' as const,
+	viewerId: 'a',
+	viewerName: 'Jürgen',
+};
 
 test('the PDF is a readable document with names outside the font', async () => {
 	const bytes = await renderStatementPdf({ ...input, statement: statement() });
@@ -94,6 +100,9 @@ test('names from Central and Eastern Europe, Turkey, Greece and Cyrillic keep th
 		'Νίκος',
 		'Дмитрий Ёлкин',
 		'Олена Ґудзь',
+		'Ɓaba µ',
+		'Nguyễn Văn ₫',
+		'Ọlá ₦ ₴ ₽',
 	]) {
 		assert.equal(safe(name), name);
 	}
@@ -140,6 +149,15 @@ async function drawnTexts(
 
 const texts = (drawn: DrawnText[], value: string) => drawn.filter((entry) => entry.text === value);
 
+/** The text drawn right before and two places after the one `connector` of the transfer row. */
+function transferParties(
+	drawn: DrawnText[],
+	connector: string,
+): [string | undefined, string | undefined] {
+	const at = drawn.findIndex((entry) => entry.text === connector);
+	return [drawn[at - 1]?.text, drawn[at + 2]?.text];
+}
+
 test('the PDF draws the statement number, the period and the totals', async () => {
 	const drawn = await drawnTexts(statement());
 	assert.equal(texts(drawn, 'MWG-2609-KST').length, 1);
@@ -148,14 +166,14 @@ test('the PDF draws the statement number, the period and the totals', async () =
 	assert.equal(texts(drawn, '100 %').length, 1);
 });
 
-test('a negative balance is drawn red with a minus sign and a positive one green with a plus sign', async () => {
+test('a negative balance is drawn red with the minus sign of the app and a positive one green with a plus sign', async () => {
 	const drawn = await drawnTexts(statement());
 	assert.deepEqual(
-		texts(drawn, '-41,15 €').map((entry) => entry.color),
+		texts(drawn, '\u221241,15 €').map((entry) => entry.color),
 		[OWES],
 	);
 	assert.deepEqual(
-		texts(drawn, '-41,15 $').map((entry) => entry.color),
+		texts(drawn, '\u221241,15 $').map((entry) => entry.color),
 		[OWES],
 	);
 	assert.deepEqual(
@@ -177,10 +195,41 @@ test('the open status is red and the settled status green', async () => {
 	assert.ok(!texts(settled, 'Offen').some((entry) => entry.color === OWES));
 });
 
+test('the PDF is made for one person: their name after "Erstellt für" and their share', async () => {
+	const drawn = await drawnTexts(statement());
+	assert.equal(texts(drawn, 'Erstellt für').length, 1);
+	assert.equal(texts(drawn, 'Dein Anteil').length, 1);
+	const share = drawn.findIndex((entry) => entry.text === 'Dein Anteil') + 1;
+	assert.equal(drawn[share]?.text, '41,15 €');
+});
+
+test('every person is a face with two letters', async () => {
+	const drawn = await drawnTexts(statement());
+	assert.ok(texts(drawn, 'Jü').length >= 3);
+	assert.ok(texts(drawn, 'Zo').length >= 1);
+});
+
+test('names in Cyrillic and Greek are drawn in the fallback font and stay readable', async () => {
+	const names = ['Дмитрий Ёлкин', 'Νίκος Παπαδόπουλος'];
+	const drawn = await drawnTexts(
+		statement({
+			members: names.map((name, index) => ({
+				id: `n${index}`,
+				name,
+				paidCents: 0,
+				shareCents: 0,
+			})),
+			open: [],
+			transfers: [],
+		}),
+	);
+	for (const name of names) assert.ok(texts(drawn, name).length >= 1, name);
+	assert.ok(drawn.every((entry) => !/\?{2}/.test(entry.text)));
+});
+
 test('the transfer names who pays whom', async () => {
 	const drawn = await drawnTexts(statement());
-	assert.equal(texts(drawn, 'Zoë an Jürgen').length, 1);
-	assert.equal(texts(drawn, 'Jürgen an Zoë').length, 0);
+	assert.deepEqual(transferParties(drawn, 'an'), ['Zoë', 'Jürgen']);
 });
 
 test('the transfer keeps both parties when a name is only emoji', async () => {
@@ -189,11 +238,11 @@ test('the transfer keeps both parties when a name is only emoji', async () => {
 	const emojiTo = await drawnTexts(
 		statement({ transfers: [{ ...transfer, fromName: 'Ben', toName: '🙂' }] }),
 	);
-	assert.equal(texts(emojiTo, 'Ben an ?').length, 1);
+	assert.deepEqual(transferParties(emojiTo, 'an'), ['Ben', '?']);
 	const emojiFrom = await drawnTexts(
 		statement({ transfers: [{ ...transfer, fromName: '🙂', toName: 'Ben' }] }),
 	);
-	assert.equal(texts(emojiFrom, '? an Ben').length, 1);
+	assert.deepEqual(transferParties(emojiFrom, 'an'), ['?', 'Ben']);
 });
 
 test('an expense without a payer shows the former member label', async () => {

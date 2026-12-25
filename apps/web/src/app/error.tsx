@@ -52,6 +52,7 @@ export default function ErrorBoundary({
 			<div className="flex flex-col gap-2.5">
 				<Button
 					type="button"
+					variant="plate"
 					size="lg"
 					onClick={() => (isChunkLoadError(error) ? window.location.reload() : retry())}
 				>
@@ -61,7 +62,7 @@ export default function ErrorBoundary({
 					{t('toHome')}
 				</Link>
 				{SUPPORT_MAILTO && (
-					<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'ghost' })}>
+					<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'quiet' })}>
 						{t('report')}
 					</a>
 				)}

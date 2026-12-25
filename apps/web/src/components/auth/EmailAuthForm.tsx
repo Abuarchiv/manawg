@@ -222,13 +222,13 @@ export function EmailAuthForm({
 						{resendCooldown > 0 ? t('resendIn', { seconds: resendCooldown }) : t('signIn.resend')}
 					</Button>
 				)}
-				<Button type="submit" size="lg" disabled={busy !== null}>
+				<Button type="submit" variant="plate" size="lg" disabled={busy !== null}>
 					{busy === 'email-sign-in' && <Spinner data-icon="inline-start" aria-hidden />}
 					{t('signIn.submit')}
 				</Button>
 				<Button
 					type="button"
-					variant="ghost"
+					variant="quiet"
 					onClick={onForgot}
 					disabled={busy !== null}
 					className="-my-3"

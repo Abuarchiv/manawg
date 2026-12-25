@@ -46,7 +46,7 @@ export function LedgerSearch({
 		<>
 			{/* The strip above it closes the gap to the header, where results would show through. */}
 			<div className="@container sticky top-[calc(env(safe-area-inset-top,0px)+var(--banner-stack-height,0px)+var(--app-header-height,3.625rem))] z-10 -mx-5 flex items-center gap-2 bg-background px-5 pt-1 pb-2 before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-background">
-				<InputGroup className="min-w-0 flex-1 rounded-full border-transparent bg-secondary">
+				<InputGroup className="min-w-0 flex-1 rounded-full">
 					<InputGroupAddon align="inline-start" className="@max-[16rem]:hidden">
 						<SearchIcon aria-hidden />
 					</InputGroupAddon>

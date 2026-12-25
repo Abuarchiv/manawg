@@ -122,7 +122,7 @@ export function CredentialsAuth({
 			{!signingUp && !codeSent && (
 				<Button
 					type="button"
-					variant="ghost"
+					variant="quiet"
 					disabled={isBusy}
 					className="-my-1"
 					onClick={() => show(method === 'code' ? 'password' : 'code')}

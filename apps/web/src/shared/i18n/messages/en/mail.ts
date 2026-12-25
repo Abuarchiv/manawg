@@ -24,7 +24,6 @@ export default {
 	invitation: {
 		subject: '{inviter} has invited you to join {wgName}',
 		title: '{inviter} has invited you to join {wgName}.',
-		eyebrow: 'Invitation',
 		preheader:
 			'{count, plural, one {One person is already a member.} other {# people are already members.}}',
 		captionOne: '{name} is already a member.',
@@ -58,7 +57,6 @@ export default {
 	soloInvite: {
 		subject: 'Still on your own in {wgName}',
 		preheader: 'One link and your flatmates are in.',
-		eyebrow: 'Invite',
 		title: 'You are still on your own in {wgName}.',
 		body: 'Share the invitation link from the app by WhatsApp, Signal or email, and everyone adds their own expenses.',
 		button: 'Invite flatmates',

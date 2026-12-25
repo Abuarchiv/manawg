@@ -152,12 +152,6 @@ export const EyeOffIcon = solid(
 	'M4 3.5 20.5 20',
 	2,
 );
-export const CrownIcon = solid(
-	'M12 3.5c.6 0 1 .3 1.3.8l3.2 5 3.6-2.6c1-.7 2.2.1 2 1.3l-1.6 8.5Q20 19 17.5 19h-11Q4 19 3.5 16.5L1.9 8c-.2-1.2 1-2 2-1.3l3.6 2.6 3.2-5c.3-.5.7-.8 1.3-.8Z',
-);
-export const KeyIcon = solid(
-	`M15.5 2a6.5 6.5 0 1 1-2 12.7L11.7 16.5H9.5v2.2H7.3V21q-.2 1-1.2 1H3q-1 0-1-1v-3q0-.8.6-1.4l6.7-6.7A6.5 6.5 0 0 1 15.5 2Z${dot(16.7, 7.3, 1.7)}`,
-);
 const HEAD = dot(9.5, 7.3, 5);
 const SHOULDERS = 'M9.5 13.8c4.7 0 8 2.4 8 5.5 0 3.6-16 3.6-16 0 0-3.1 3.3-5.5 8-5.5Z';
 export const PeopleIcon = solid(
@@ -165,7 +159,6 @@ export const PeopleIcon = solid(
 	'M17 3.7a4 4 0 0 1 0 7.2M19.5 14.7q2.5 1.3 2.5 4',
 );
 export const InviteIcon = solid(`${HEAD}${SHOULDERS}`, 'M19 5.5v6.5M15.8 8.7h6.5');
-export const RemovePersonIcon = solid(`${HEAD}${SHOULDERS}`, 'M16.7 6.5l5 5M21.7 6.5l-5 5');
 export const PersonIcon = solid(
 	`${dot(12, 7.3, 5)}M12 13.8c4.9 0 8.5 2.4 8.5 5.5 0 3.6-17 3.6-17 0 0-3.1 3.6-5.5 8.5-5.5Z`,
 );
@@ -197,17 +190,6 @@ export const PhotoIcon = solid(
 );
 export const PhotoOffIcon = solid(
 	`${PICTURE}M8.2 8.2a1.2 1.2 0 0 0 0 1.7l2.1 2.1-2.1 2.1a1.2 1.2 0 0 0 1.7 1.7l2.1-2.1 2.1 2.1a1.2 1.2 0 0 0 1.7-1.7L13.7 12l2.1-2.1a1.2 1.2 0 0 0-1.7-1.7L12 10.3 9.9 8.2a1.2 1.2 0 0 0-1.7 0Z`,
-);
-export const MailIcon = solid(
-	'M6 4h12q3 0 3.8 2.5L13 12q-1 .6-2 0L2.2 6.5Q3 4 6 4ZM2 9l8 5q2 1.2 4 0l8-5v7q0 4-4 4H6q-4 0-4-4Z',
-);
-export const PhoneIcon = solid(
-	`M9 1.5h6q4 0 4 4v13q0 4-4 4H9q-4 0-4-4v-13q0-4 4-4Z${bar(10.5, 18.7, 3)}`,
-);
-export const ScreenIcon = solid(`M6 3h12q4 0 4 4v7q0 4-4 4H6q-4 0-4-4V7q0-4 4-4Z`, 'M8 21h8');
-export const RobotIcon = solid(
-	`M7 7h10q4.5 0 4.5 4.5v5Q21.5 21 17 21H7q-4.5 0-4.5-4.5v-5Q2.5 7 7 7Z${dot(8.5, 14, 1.6)}${dot(15.5, 14, 1.6)}`,
-	'M12 7V3',
 );
 export const SendIcon = solid('M20.8 4.6 4.2 10.2q-1.6.6 0 1.4l5.6 2.6 2.6 5.6q.8 1.6 1.4 0Z');
 export const ArrowDownIcon = line('M12 4v15.5M5.5 13.5 12 20l6.5-6.5');

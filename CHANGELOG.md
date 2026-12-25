@@ -69,8 +69,6 @@ settled.
 - The page behind an invitation link names who invites you and offers "Join the flat" as soon as
   it appears, without waiting or jumping, when you are not signed in yet. Nothing to do on a
   self-hosted instance.
-- The preview picture of a shared invitation shows the name in the middle, without a
-  German sentence, so a square crop no longer cuts it.
 - Pages no longer download the picture of the "page not found" screen in advance.
 - The home page arrives with its content instead of grey placeholders that wait for the scripts. On
   a slow phone connection it is readable about five seconds earlier. Nothing to do on a self-hosted
@@ -122,9 +120,35 @@ settled.
 - The home screen lists up to three chores nobody is assigned to that are due today or overdue,
   with a button to take one over, instead of saying that there is no chore. Members marked as away
   do not see them. Nothing to do on a self-hosted instance.
+- Sign-in, sign-up, invitation, error and offline pages and the unsubscribe page look like the
+  website: green ground, a headline in Newsreader, one white engraving and the engraved button.
+  Secondary actions next to the main button are underlined words. Nothing to do on a self-hosted
+  instance.
+- The preview picture of a shared link shows the mark and wordmark with the house engraving rising
+  from the lower edge, without words, so a square crop no longer cuts it. Nothing to do on a
+  self-hosted instance.
+- Every email has the same look as those pages: the green head with mark, wordmark and engraving,
+  the title in Newsreader, and a white sheet with the engraved button. The auth emails of Supabase
+  (code, confirmation, password reset, email change, password changed) were redrawn and no longer
+  have a small heading above the text. On a self-hosted instance, apply the auth mail templates of
+  Supabase again: the Docker setup takes them on its next start; with a hosted Supabase project,
+  run `scripts/supabase-auth-templates.mjs` once.
+- The monthly statement email shows each person named in a transfer with their coloured face, as the
+  PDF and the print view do. Nothing to do on a self-hosted instance.
+- The statement PDF and the print view are set in Mona Sans with coloured faces, and each PDF is
+  made for the person who gets it: it says for whom it was made and shows their share. Nothing to do
+  on a self-hosted instance.
 
 ### Fixed
 
+- A token an agent receives through the MCP server's sign-in works only as a bearer token for the
+  flat API. Copied into the browser's session cookie, it used to reach the account and auth routes
+  too, including account deletion. Nothing to do on a self-hosted instance.
+- The print view of the monthly statement no longer leaves a section heading alone at the bottom of
+  a page; it moves to the next page together with its table. Nothing to do on a self-hosted
+  instance.
+- The statement PDF shows long names in the "From" column in full where the page has room. Nothing to
+  do on a self-hosted instance.
 - The mail with the sign-up or sign-in code fits a phone screen; the code used to make it wider than
   the screen. The Docker setup takes the new template on its next start; with a hosted Supabase
   project, run `scripts/supabase-auth-templates.mjs` once.

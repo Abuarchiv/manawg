@@ -104,12 +104,12 @@ export function PasswordResetForm({
 					/>
 				))}
 				{failed && <ErrorBox>{t('reset.failed')}</ErrorBox>}
-				<Button type="submit" size="lg" disabled={busy}>
+				<Button type="submit" variant="plate" size="lg" disabled={busy}>
 					{busy && <Spinner data-icon="inline-start" aria-hidden />}
 					{busy ? t('reset.saving') : t('reset.save')}
 				</Button>
 				{failed && (
-					<Button type="button" variant="ghost" onClick={onNewLink}>
+					<Button type="button" variant="quiet" onClick={onNewLink}>
 						{t('reset.newLink')}
 					</Button>
 				)}

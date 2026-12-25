@@ -3,9 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CopyIcon, LinkOffIcon, RobotIcon } from '@/components/ui/icons';
+import { CopyIcon, LinkOffIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
-import { Group, RemoveMenu, Row, RowIcon } from '@/components/wg/settings/rows';
+import { Group, RemoveMenu, Row } from '@/components/wg/settings/rows';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { apiFetch } from '@/core/infra/api-client';
 import { copyText } from '@/core/utils/clipboard';
@@ -106,11 +106,6 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 						return (
 							<li key={agent.clientId}>
 								<Row
-									lead={
-										<RowIcon>
-											<RobotIcon />
-										</RowIcon>
-									}
 									label={name}
 									detail={t('connectedAt', { date: grantedDate(agent.grantedAt, locale) })}
 								>

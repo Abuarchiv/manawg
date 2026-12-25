@@ -21,7 +21,6 @@ export default {
 	invitation: {
 		subject: '{inviter} lädt dich in die WG {wgName} ein',
 		title: '{inviter} lädt dich in die WG {wgName} ein.',
-		eyebrow: 'Einladung',
 		preheader:
 			'{count, plural, one {Eine Person ist schon dabei.} other {# Leute sind schon dabei.}}',
 		captionOne: '{name} ist schon dabei.',
@@ -56,7 +55,6 @@ export default {
 	soloInvite: {
 		subject: 'Noch allein in {wgName}',
 		preheader: 'Ein Link reicht, dann sind deine Mitbewohner dabei.',
-		eyebrow: 'Einladen',
 		title: 'Du bist noch allein in {wgName}.',
 		body: 'Teile den Einladungslink aus der App per WhatsApp, Signal oder E-Mail, dann tragen alle ihre Ausgaben selbst ein.',
 		button: 'Mitbewohner einladen',

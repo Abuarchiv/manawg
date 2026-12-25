@@ -25,7 +25,7 @@ export function RetryNotice({
 			<ErrorBox>{message}</ErrorBox>
 			<Button
 				type="button"
-				variant={main ? 'default' : 'secondary'}
+				variant={main ? 'plate' : 'secondary'}
 				size={main ? 'lg' : 'default'}
 				focusableWhenDisabled
 				disabled={loading}

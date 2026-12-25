@@ -22,10 +22,7 @@
 
 <p align="center">
   <a href="https://manawg.com">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/cover-de-dark.webp">
-      <img src="docs/screenshots/cover-de-light.webp" alt="ManaWG: WG-Leben, geregelt. Drei Handy-Bildschirme zeigen die Ausgaben, die Startseite und den Putzplan.">
-    </picture>
+    <img src="docs/screenshots/cover-de.webp" alt="ManaWG: WG-Leben, geregelt. Drei Handy-Bildschirme zeigen die Ausgaben, die Startseite und den Putzplan.">
   </a>
 </p>
 
