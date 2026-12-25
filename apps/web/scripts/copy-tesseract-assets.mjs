@@ -44,7 +44,7 @@ tesseract-core-*.wasm.js, LICENSE.tesseract.js-core.txt
 
 lang/*.traineddata.gz
   Trained models from tessdata_best, https://github.com/tesseract-ocr/tessdata_best,
-  packaged by @tesseract.js-data/deu, @tesseract.js-data/eng and @tesseract.js-data/spa.
+  packaged by ${MODELS.map((model) => `@tesseract.js-data/${model}`).join(', ')}.
 
 The licence texts of the code are in the LICENSE.* files next to this one.
 Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
