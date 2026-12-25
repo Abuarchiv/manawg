@@ -260,7 +260,8 @@ export default {
 	restart: {
 		lying: '{count, plural, one {# Aufgabe ist überfällig} other {# Aufgaben sind überfällig}}',
 		action: 'Neu planen',
-		explain: 'Die Termine beginnen ab heute neu. Wer zuständig ist, bleibt, und nichts gilt als erledigt.',
+		explain:
+			'Die Termine beginnen ab heute neu. Wer zuständig ist, bleibt, und nichts gilt als erledigt.',
 		row: '{day}, {name}',
 		confirm: 'Termine verschieben',
 		done: '{count, plural, one {# Termin verschoben.} other {# Termine verschoben.}}',

@@ -2,7 +2,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import { chores, db, memberAbsences } from '@/core/db';
+import { chores, memberAbsences } from '@/core/db';
 import { lockActiveMember } from '@/core/db/member-departure';
 import { withTransaction } from '@/core/db/transaction';
 import { UUID_PATTERN } from '@/core/guards/api-auth';

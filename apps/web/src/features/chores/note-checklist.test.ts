@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { noteChecklist } from './chore-notes';
+import { noteChecklist } from './note-checklist';
 
 test('a checklist needs two lines with something on them', () => {
 	assert.equal(noteChecklist(null), null);

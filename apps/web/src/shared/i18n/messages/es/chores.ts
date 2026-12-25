@@ -262,7 +262,8 @@ export default {
 	restart: {
 		lying: '{count, plural, one {# tarea está atrasada} other {# tareas están atrasadas}}',
 		action: 'Replanificar',
-		explain: 'Las fechas vuelven a empezar desde hoy. Cada tarea sigue con la misma persona y nada cuenta como hecho.',
+		explain:
+			'Las fechas vuelven a empezar desde hoy. Cada tarea sigue con la misma persona y nada cuenta como hecho.',
 		row: '{day}, {name}',
 		confirm: 'Mover las fechas',
 		done: '{count, plural, one {# fecha movida.} other {# fechas movidas.}}',

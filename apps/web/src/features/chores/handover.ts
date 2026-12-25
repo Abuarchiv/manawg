@@ -10,9 +10,7 @@ type Period = Pick<AbsenceInput, 'startDate' | 'endDate'>;
 export function isDueWithin(nextDueAt: string, period: Period): boolean {
 	const day = toBerlinDayKey(nextDueAt);
 	return (
-		day !== '' &&
-		toBerlinDayKey(period.startDate) <= day &&
-		day <= toBerlinDayKey(period.endDate)
+		day !== '' && toBerlinDayKey(period.startDate) <= day && day <= toBerlinDayKey(period.endDate)
 	);
 }
 

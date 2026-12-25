@@ -15,8 +15,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { NextAssignee } from '@/features/chores/chore-completion';
-import { noteChecklist } from '@/features/chores/chore-notes';
 import type { ChoreAction } from '@/features/chores/chore-status';
+import { noteChecklist } from '@/features/chores/note-checklist';
 import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { hyphenated } from './ChoreFace';
