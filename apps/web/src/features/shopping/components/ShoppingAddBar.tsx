@@ -59,7 +59,7 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 				aria-invalid={invalid}
 				aria-describedby={invalid ? ADD_ERROR_ID : undefined}
 				className={cn(
-					'h-[52px] rounded-full border-transparent text-ellipsis bg-secondary pr-[60px] text-foreground in-[.bg-brand]:bg-background motion-safe:transition-[padding] motion-safe:duration-150',
+					'h-[52px] rounded-full text-ellipsis pr-[60px] text-foreground in-[.bg-brand]:bg-background motion-safe:transition-[padding] motion-safe:duration-150',
 					thing ? 'pl-[62px]' : 'pl-[20px]',
 				)}
 			/>

@@ -164,7 +164,7 @@ export function CommentRow({
 							aria-label={t('comment.editorAria')}
 							aria-invalid={error}
 							aria-describedby={error ? `comment-edit-error-${comment.id}` : undefined}
-							className="min-h-18 rounded-xl border-transparent bg-secondary read-only:opacity-60"
+							className="min-h-18 rounded-xl read-only:opacity-60"
 						/>
 						{error && (
 							<Alert id={`comment-edit-error-${comment.id}`} variant="destructive">

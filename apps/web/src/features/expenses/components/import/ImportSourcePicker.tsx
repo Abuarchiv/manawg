@@ -3,8 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { CheckIcon } from '@/components/ui/icons';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { cn } from '@/shared/lib/cn';
-import { SourcePicture } from './SourcePicture';
 
 /** Every source with the key of its texts, in the order of the list. */
 export const SOURCE_KEYS = {
@@ -42,14 +40,6 @@ export function ImportSourcePicker({ value, onChange }: Props) {
 					onClick={() => onChange(id)}
 					className="h-auto min-h-16 w-auto justify-start gap-3.5 rounded-2xl py-2 text-left whitespace-normal hover:bg-transparent active:scale-[0.97] group-data-[spacing=0]/toggle-group:rounded-2xl group-data-[spacing=0]/toggle-group:px-3 aria-pressed:bg-secondary"
 				>
-					<span
-						className={cn(
-							'flex size-12 shrink-0 items-center justify-center rounded-xl',
-							'bg-secondary',
-						)}
-					>
-						<SourcePicture source={id} size={32} />
-					</span>
 					<span className="min-w-0 flex-1">
 						<span className="block text-body font-semibold hyphens-auto [overflow-wrap:break-word]">
 							{t(`${SOURCE_KEYS[id]}.title`)}

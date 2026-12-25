@@ -2,9 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { KeyIcon } from '@/components/ui/icons';
 import { MailLinkSheet } from '@/components/wg/settings/MailLinkSheet';
-import { RowButton, RowIcon, RowPill } from '@/components/wg/settings/rows';
+import { RowButton, RowPill } from '@/components/wg/settings/rows';
 import { authFailureMessage } from '@/components/wg/settings/settings-errors';
 import { classifyAuthError } from '@/core/auth/password-errors';
 import { useMessage } from '@/shared/i18n/message';
@@ -35,11 +34,6 @@ export function PasswordChangeRow({ email }: { email: string }) {
 	return (
 		<>
 			<RowButton
-				lead={
-					<RowIcon>
-						<KeyIcon />
-					</RowIcon>
-				}
 				label={t('passwordChange.row')}
 				detail={t('passwordChange.optional')}
 				onClick={() => {

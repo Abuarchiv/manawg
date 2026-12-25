@@ -30,7 +30,6 @@ export default {
 	},
 	agenda: {
 		you: 'Tú',
-		choreBadge: 'Plan de limpieza',
 		done: 'Hecho',
 		recurring: 'recurrente',
 	},

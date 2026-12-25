@@ -7,23 +7,21 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { ThingPhoto } from '@/components/ui/thing';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { cn } from '@/shared/lib/cn';
 import { type ImportSourceKind, SOURCE_KEYS } from './ImportSourcePicker';
 import { ImportStepHeading } from './ImportStepHeading';
-import { SourcePicture } from './SourcePicture';
 import type { ImportInput } from './use-import-input';
 
 /** The native file input stays invisible; the large area is its label and until a file is there the main action. */
 function FilePick({
 	kind,
-	source,
 	input,
 	disabled,
 	refused,
 }: {
 	kind: 'csv' | 'screenshot';
-	source: ImportSourceKind;
 	input: ImportInput;
 	disabled: boolean;
 	refused: boolean;
@@ -60,10 +58,10 @@ function FilePick({
 				)}
 			>
 				<span className="relative mb-3">
-					<SourcePicture
-						source={source}
-						size="min(160px, 19dvh)"
-						className="duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 zoom-in-50 slide-in-from-bottom-10"
+					<ThingPhoto
+						thing="receipt"
+						box={150}
+						className="thing-shadow duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 zoom-in-50 slide-in-from-bottom-10"
 					/>
 					{accepted && (
 						<span
@@ -186,7 +184,7 @@ export function ImportInputStep({
 			</ImportStepHeading>
 			{error}
 			<div className="flex flex-col gap-3">
-				<FilePick kind={kind} source={source} input={input} disabled={locked} refused={refused} />
+				<FilePick kind={kind} input={input} disabled={locked} refused={refused} />
 				{(kind === 'csv' || (input.pickedFileName && inputStatus !== 'reading')) && (
 					<ManualInput
 						kind={kind}

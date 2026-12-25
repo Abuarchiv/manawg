@@ -5,9 +5,7 @@ import { useState } from 'react';
 import { rememberLogoutNotice } from '@/components/entry/LogoutNotice';
 import { useConfirmLogoutDiscard } from '@/components/entry/use-confirm-logout-discard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { LeaveIcon, ScreenIcon } from '@/components/ui/icons';
-import { Spinner } from '@/components/ui/spinner';
-import { RowButton, RowIcon } from '@/components/wg/settings/rows';
+import { RowButton } from '@/components/wg/settings/rows';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
 
@@ -56,24 +54,16 @@ export function AccountSignOutSection({
 		}
 	}
 
-	const icon = (everywhere: boolean) => {
-		const running = accountSignOutPending === (everywhere ? 'everywhere' : 'here');
-		const Icon = everywhere ? ScreenIcon : LeaveIcon;
-		return <RowIcon>{running ? <Spinner /> : <Icon />}</RowIcon>;
-	};
-
 	return (
 		<div>
 			<RowButton
 				onClick={() => void handleAccountSignOut(false)}
 				disabled={accountSignOutPending !== null}
-				lead={icon(false)}
 				label={accountSignOutPending === 'here' ? t('pending') : t('account')}
 			/>
 			<RowButton
 				onClick={() => void handleAccountSignOut(true)}
 				disabled={accountSignOutPending !== null}
-				lead={icon(true)}
 				label={accountSignOutPending === 'everywhere' ? t('pending') : t('everywhere')}
 			/>
 			{accountSignOutError && (

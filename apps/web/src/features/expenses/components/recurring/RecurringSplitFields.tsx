@@ -215,7 +215,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 												aria-invalid={invalid}
 												aria-describedby={invalid ? ERROR_ID : undefined}
 												className={cn(
-													'h-11 border-transparent bg-secondary font-semibold',
+													'h-11 font-semibold',
 													mode === 'shares'
 														? 'w-14 px-2 text-center'
 														: 'w-32 max-w-full pr-8 text-right',
