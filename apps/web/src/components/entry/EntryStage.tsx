@@ -14,6 +14,27 @@ const display = localFont({
 	weight: '400',
 	display: 'swap',
 	adjustFontFallback: 'Times New Roman',
+	variable: '--font-display',
+});
+
+/**
+ * Letters such as ą ł ś ğ ş İ, which the Latin file lacks. It comes first in the stack, so its
+ * unicode-range decides: other text skips it, and it loads only when a heading needs it.
+ */
+const displayExt = localFont({
+	src: '../../shared/fonts/newsreader-latin-ext.woff2',
+	weight: '400',
+	display: 'swap',
+	preload: false,
+	adjustFontFallback: false,
+	variable: '--font-display-ext',
+	declarations: [
+		{
+			prop: 'unicode-range',
+			value:
+				'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF',
+		},
+	],
 });
 
 /** Lets the stage take all the room the sheet below leaves; for the flex column that holds both. */
@@ -62,7 +83,9 @@ export function Headline({
 			id={id}
 			tabIndex={id ? -1 : undefined}
 			className={cn(
-				display.className,
+				display.variable,
+				displayExt.variable,
+				'font-[family-name:var(--font-display-ext),var(--font-display)]',
 				'min-w-0 text-balance outline-none [overflow-wrap:anywhere]',
 				headlineSize(size, wide),
 			)}

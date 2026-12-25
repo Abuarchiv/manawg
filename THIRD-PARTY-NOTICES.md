@@ -8,12 +8,14 @@ image.
 
 ## Fonts
 
-Mona Sans and Inter are licensed under the SIL Open Font License 1.1. The Latin subsets of Mona Sans
-are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
+Mona Sans, Newsreader and Inter are licensed under the SIL Open Font License 1.1. The Latin and
+Latin Extended subsets of Mona Sans and Newsreader are in
+[apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
 
 | Font | Copyright | Licence text |
 | --- | --- | --- |
 | Mona Sans | Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona" | [Mona-Sans-OFL.txt](apps/web/public/licenses/Mona-Sans-OFL.txt) |
+| Newsreader | Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader) | [Newsreader-OFL.txt](apps/web/public/licenses/Newsreader-OFL.txt) |
 | Inter | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | [Inter-OFL.txt](apps/web/public/licenses/Inter-OFL.txt) |
 
 ## shadcn/ui
