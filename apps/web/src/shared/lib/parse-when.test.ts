@@ -187,6 +187,66 @@ test('leaves the hour alone when the evening is not about it', () => {
 	]);
 });
 
+test('reads a small hour in the afternoon or evening', () => {
+	check([
+		['heute Abend um 6', 'de', '2026-12-28 18:00'],
+		['morgen Nachmittag um 3', 'de', '2026-12-29 15:00'],
+		['Freitagabend um 6 Grillen', 'de', '2027-01-01 18:00'],
+		['tonight at 6', 'en', '2026-12-28 18:00'],
+		['this evening at 6', 'en', '2026-12-28 18:00'],
+		['El sábado por la tarde a las 5', 'es', '2027-01-02 17:00'],
+		['hoy a las 6 de la tarde', 'es', '2026-12-28 18:00'],
+		['mañana a la 1 de la tarde', 'es', '2026-12-29 13:00'],
+		['heute abend 2h kochen', 'de', '2026-12-28'],
+	]);
+});
+
+test('reads late hours at night as evening and small ones as they are', () => {
+	check([
+		['Friday night drinks at 9', 'en', '2027-01-01 21:00'],
+		['Friday night at 9', 'en', '2027-01-01 21:00'],
+		['heute Nacht um 11', 'de', '2026-12-28 23:00'],
+		['heute Nacht um 1', 'de', '2026-12-28 01:00'],
+		['Samstagnacht um 10', 'de', '2027-01-02 22:00'],
+		['hoy a las 9 de la noche', 'es', '2026-12-28 21:00'],
+		['esta noche a la 1', 'es', '2026-12-28 01:00'],
+		['Good night! Tomorrow at 9', 'en', '2026-12-29 09:00'],
+		['Gute Nacht, morgen um 9', 'de', '2026-12-29 09:00'],
+	]);
+});
+
+test('reads the evening behind the day word', () => {
+	check([
+		['Meet 6:30 tomorrow evening', 'en', '2026-12-29 18:30'],
+		['um 8 morgen abend', 'de', '2026-12-29 20:00'],
+		['at 9 Friday night', 'en', '2027-01-01 21:00'],
+		['morgen um 11 Brunch abends Kino', 'de', '2026-12-29 11:00'],
+	]);
+});
+
+test('takes a short weekday without a dot right before a time', () => {
+	check([
+		['Party on Sat 8pm', 'en', '2027-01-02 20:00'],
+		['Sun at 11:00 brunch', 'en', '2027-01-03 11:00'],
+		['Treffen am Di, 19h', 'de', '2026-12-29 19:00'],
+		['Wer kommt Mi 19:30', 'de', '2026-12-30 19:30'],
+		['Am Do, 19 Uhr', 'de', '2026-12-31 19:00'],
+		['we sat 8pm to midnight', 'en', '2026-12-28 20:00'],
+		['Sat 3 of us down', 'en', null],
+		['Do 3 Leute reichen?', 'de', null],
+	]);
+});
+
+test('reads "horas" without a clock cue as a duration', () => {
+	check([
+		['limpiar 8 horas', 'es', null],
+		['Tardamos 10 horas en limpiar', 'es', null],
+		['hoy a las 20 horas', 'es', '2026-12-28 20:00'],
+		['hoy 20:00 horas', 'es', '2026-12-28 20:00'],
+		['hoy de 19 a 21 horas', 'es', '2026-12-28 19:00'],
+	]);
+});
+
 test('points at the words it read', () => {
 	const text = 'Große Sause: übermorgen!';
 	const found = parseWhen(text, now, 'de');

@@ -25,10 +25,17 @@ export interface Lexicon {
 		next: Words;
 		/** Sunday to Saturday: abbreviations and inflections that `Intl` does not give. */
 		weekdayExtra: readonly [Words, Words, Words, Words, Words, Words, Words];
+		/**
+		 * Sunday to Saturday: short names that are a word of their own, so they count only with a
+		 * capital and a time right behind: "Sat 8pm".
+		 */
+		weekdayShort: readonly [Words, Words, Words, Words, Words, Words, Words];
 		/** Introduces a time: "at 7". */
 		at: Words;
 		/** Follows the hour: "19 Uhr". */
 		hourWords: Words;
+		/** Hour words that alone rather count hours: they need minutes or a range. */
+		countedHours: Words;
 		/** Joins the two hours of a range: "19 bis 21 Uhr". */
 		until: Words;
 		/** Like `until`, but only between two bare hours: "zwischen 18 und 20 Uhr". */
@@ -41,7 +48,9 @@ export interface Lexicon {
 		notTomorrow: Words;
 		/** Afternoon or evening: next to an hour below 12 they mean the 24-hour one after noon. */
 		pm: Words;
-		/** Greetings that hold a word of `pm` but say nothing about an hour. */
+		/** Night: like `pm` for hours from 6 to 11, smaller ones stay in the morning. */
+		night: Words;
+		/** Greetings that hold a word of `pm` or `night` but say nothing about an hour. */
 		notPm: Words;
 		/** Months that are an ordinary word unless written with a capital: "may". */
 		capitalizedMonths: Words;

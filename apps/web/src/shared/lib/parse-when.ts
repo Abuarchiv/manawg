@@ -176,11 +176,42 @@ function explicitDate(
 	return found.sort((a, b) => a.span[0] - b.span[0])[0] ?? null;
 }
 
+/** Regex source for the words right behind an hour: no word boundary before them, "19h". */
+function hourWordPattern(lexicons: readonly Lexicon[]): string {
+	const words = lexicons.flatMap(({ dates }) => dates.hourWords).map((word) => foldText(word));
+	return `(?:${words.join('|')})`;
+}
+
+/** A short weekday that counts only as written with a capital and followed by a time. */
+function shortWeekday(
+	text: string,
+	lexicons: readonly Lexicon[],
+	original: (index: number) => string,
+): Found<number> | null {
+	const words = vocabulary(
+		lexicons.flatMap(({ dates }) =>
+			dates.weekdayShort.flatMap((names, weekday) => names.map((name) => [name, weekday] as const)),
+		),
+	);
+	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
+	const suffix = `(?:${hourWordPattern(lexicons)}|[ap]\\.?m)(?![\\p{L}\\p{N}])`;
+	const time = `\\d{1,2}(?:[:h]\\d{2}| ?${suffix})`;
+	const pattern = `${wordPattern([...words.keys()])}(?=,? ?(?:${at} )?${time})`;
+	for (const match of text.matchAll(new RegExp(pattern, 'gu'))) {
+		const written = original(match.index)[0];
+		if (written === written?.toLowerCase()) continue;
+		const value = words.get(match[0]) as number;
+		return { value, span: [match.index, match.index + match[0].length] };
+	}
+	return null;
+}
+
 function namedDay(
 	text: string,
 	now: Date,
 	locales: readonly Locale[],
 	lexicons: readonly Lexicon[],
+	original: (index: number) => string,
 ): Found<Date> | null {
 	const inDays = (offset: number) =>
 		new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
@@ -192,7 +223,8 @@ function namedDay(
 	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
 	const weekday =
 		findWord(text, new Map(weekdays.filter((entry) => !short(entry)))) ??
-		findWord(text, new Map(weekdays.filter(short)), `,? ?(?:${at} )?\\d`);
+		findWord(text, new Map(weekdays.filter(short)), `,? ?(?:${at} )?\\d`) ??
+		shortWeekday(text, lexicons, original);
 	// The weekday of today means the one next week.
 	if (weekday) {
 		return { value: inDays((weekday.value - now.getDay() + 7) % 7 || 7), span: weekday.span };
@@ -229,13 +261,12 @@ function blank(text: string, phrases: readonly string[]): string {
 
 function timeOfDay(
 	text: string,
+	locales: readonly Locale[],
 	lexicons: readonly Lexicon[],
 	original: (index: number) => string,
 ): Found<string> | null {
-	const hourWords = lexicons
-		.flatMap(({ dates }) => dates.hourWords)
-		.filter((word) => word !== 'am' && word !== 'pm')
-		.map((word) => foldText(word));
+	const hourWords = hourWordPattern(lexicons);
+	const counted = lexicons.flatMap(({ dates }) => dates.countedHours);
 	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
 	const notAnHour = alternation(
 		lexicons.flatMap(({ money, shopping }) => [
@@ -253,9 +284,23 @@ function timeOfDay(
 	// "19 Uhr 30", but not "2h 30" or "19 Uhr 30 Euro".
 	const spoken = `(?:(?<=\\p{L}{3}) (?<spoken>[0-5]\\d)(?![\\p{L}\\p{N}]|[.,:]\\d| ?(?:[%€$]|${notAnHour})))?`;
 	// "abend um 8", "Samstagabend Kino um 8", "7 tonight": the words stand right by the hour.
-	const pm = alternation(lexicons.flatMap(({ dates }) => dates.pm));
-	const pmBefore = new RegExp(`${pm}(?:,? [\\p{L}-]+){0,2},? ?$`, 'u');
-	const pmAfter = new RegExp(`^ ?${pm}`, 'u');
+	// Behind it, only a day may stand in between: "6:30 tomorrow evening".
+	const days = alternation([
+		...lexicons.flatMap(({ dates }) => [
+			...dates.today,
+			...dates.tomorrow,
+			...dates.dayAfterTomorrow,
+		]),
+		...[...weekdayNames(locales, lexicons).keys()].filter((word) => !word.endsWith('.')),
+	]);
+	const around = (words: readonly string[]) => {
+		const any = alternation(words);
+		const before = new RegExp(`${any}(?:,? [\\p{L}-]+){0,2},? ?$`, 'u');
+		const after = new RegExp(`^ ?(?:${days} )?${any}`, 'u');
+		return (head: string, tail: string) => before.test(head) || after.test(tail);
+	};
+	const inEvening = around(lexicons.flatMap(({ dates }) => dates.pm));
+	const atNight = around(lexicons.flatMap(({ dates }) => dates.night));
 	const ungreeted = blank(
 		text,
 		lexicons.flatMap(({ dates }) => dates.notPm),
@@ -264,7 +309,7 @@ function timeOfDay(
 		// 7pm, 7:30 p.m.
 		`${hour}(?:[:.](?<minute>\\d{2}))?${until}(?<space> ?)(?<half>[ap])\\.?m(?![\\p{L}\\p{N}])`,
 		// 19 Uhr, 19.30 Uhr, 19h
-		`${hour}(?:[:.](?<minute>\\d{2}))?${until} ?(?<word>${hourWords.join('|')})(?![\\p{L}\\p{N}])${spoken}`,
+		`${hour}(?:[:.](?<minute>\\d{2}))?${until} ?(?<word>${hourWords})(?![\\p{L}\\p{N}])${spoken}`,
 		// 19h30
 		`${hour}h(?<minute>\\d{2})(?![\\p{L}\\p{N}])`,
 		// 19:30
@@ -290,13 +335,19 @@ function timeOfDay(
 				}
 				const bare = !match.groups?.minute && !half && (!word || word === 'h');
 				const from = match.index + match[0].indexOf(digits ?? '');
-				if (hours > 23 || Number(minute) > 59 || (bare && hours < FIRST_BARE_HOUR)) return [];
+				if (word && counted.includes(word) && !until && !match.groups?.minute) return [];
+				const head = ungreeted.slice(0, match.index);
+				const tail = ungreeted.slice(end);
+				const night = !half && atNight(head, tail);
 				// "08:00" is already on the 24-hour clock.
 				const evening =
 					!half &&
 					hours < 12 &&
 					!digits?.startsWith('0') &&
-					(pmBefore.test(ungreeted.slice(0, match.index)) || pmAfter.test(ungreeted.slice(end)));
+					(inEvening(head, tail) || (night && hours >= 6));
+				// A small bare number is a time only next to such a word, and "2h" never is.
+				const small = bare && hours < FIRST_BARE_HOUR && (word === 'h' || !(evening || night));
+				if (hours > 23 || Number(minute) > 59 || small) return [];
 				if (evening) hours += 12;
 				const value = `${String(hours).padStart(2, '0')}:${minute}`;
 				return [{ value, span: [match.index, end], rank, from }];
@@ -321,8 +372,8 @@ export function parseWhen(text: string, now: Date, ui: Locale): When | null {
 	const day =
 		explicitDate(folded, now, monthNames(locales), lexicons, (index) =>
 			text.slice(position(index)),
-		) ?? namedDay(folded, now, locales, lexicons);
-	const time = timeOfDay(folded, lexicons, (index) => text.slice(position(index)));
+		) ?? namedDay(folded, now, locales, lexicons, (index) => text.slice(position(index)));
+	const time = timeOfDay(folded, locales, lexicons, (index) => text.slice(position(index)));
 	const span = (day ?? time)?.span;
 	if (!span) return null;
 	return {
