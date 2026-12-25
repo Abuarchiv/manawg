@@ -117,7 +117,13 @@ export const POST = withWgRoute<{ id: string }>(
 		});
 		if (!written) return notFound('absence_not_found');
 
-		for (const chore of written.changed) {
+		const told = new Set<string>();
+		for (const chore of written.changed.sort(
+			(a, b) => a.nextDueAt.getTime() - b.nextDueAt.getTime(),
+		)) {
+			// One push per person, for the first chore that falls due.
+			const first = chore.assignedMemberId !== null && !told.has(chore.assignedMemberId);
+			if (chore.assignedMemberId) told.add(chore.assignedMemberId);
 			await recordAuditEvent({
 				wgId,
 				memberId: callerId,
@@ -134,7 +140,7 @@ export const POST = withWgRoute<{ id: string }>(
 				},
 			});
 			// As on an edit: handing over a chore that is due soon needs a push.
-			if (chore.assignedMemberId && chore.nextDueAt.getTime() <= Date.now() + MS_PER_DAY) {
+			if (first && chore.assignedMemberId && chore.nextDueAt.getTime() <= Date.now() + MS_PER_DAY) {
 				await dispatchNotificationSafely({
 					wg: auth.wg,
 					event: 'chore.due',

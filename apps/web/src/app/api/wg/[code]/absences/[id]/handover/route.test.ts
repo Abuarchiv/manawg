@@ -26,7 +26,9 @@ const absence = (id: string, memberId: string, start: string, end: string) => ({
 });
 
 let absences: ReturnType<typeof absence>[];
-let chore: { id: string; title: string; assignedMemberId: string; nextDueAt: Date };
+type Row = { id: string; title: string; assignedMemberId: string; nextDueAt: Date };
+let chore: Row;
+let more: Row[] = [];
 let activeMembers: Set<string>;
 let writes: Record<string, unknown>[];
 let pushes: Record<string, unknown>[];
@@ -36,6 +38,7 @@ function setup() {
 	absences = [absence(absenceId, me, '2027-02-01', '2027-02-07')];
 	chore = { id: choreId, title: 'Bad', assignedMemberId: me, nextDueAt: day('2027-02-03') };
 	activeMembers = new Set([me, mina, tom]);
+	more = [];
 	writes = [];
 	pushes = [];
 	audits = 0;
@@ -47,16 +50,18 @@ const tx = {
 			where: () =>
 				table === memberAbsences
 					? Promise.resolve(absences)
-					: { orderBy: () => ({ for: async () => [chore] }) },
+					: { orderBy: () => ({ for: async () => [chore, ...more] }) },
 		}),
 	}),
 	update: () => ({
 		set: (values: Record<string, unknown>) => ({
 			where: () => ({
 				returning: async () => {
+					// The route updates the rows in the order it read them.
+					const row = [chore, ...more][writes.length] ?? chore;
 					writes.push(values);
-					chore = { ...chore, assignedMemberId: values.assignedMemberId as string };
-					return [chore];
+					row.assignedMemberId = values.assignedMemberId as string;
+					return [row];
 				},
 			}),
 		}),
@@ -121,12 +126,12 @@ mock.module('drizzle-orm', {
 
 const { POST } = await import('./route');
 
-async function handOver(toMemberId = mina, id = absenceId) {
+async function handOver(toMemberId = mina, id = absenceId, choreIds = [choreId]) {
 	const response = await POST(
 		new Request('https://example.invalid/x', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ handovers: [{ choreId, toMemberId }] }),
+			body: JSON.stringify({ handovers: choreIds.map((each) => ({ choreId: each, toMemberId })) }),
 		}) as never,
 		{ params: Promise.resolve({ code: 'MTE8PZAT', id }) } as never,
 	);
@@ -182,4 +187,15 @@ test('a push goes out only for a chore that is due soon', async (t) => {
 	setup();
 	await handOver();
 	assert.deepEqual(pushes[0]?.targetMemberIds, [mina]);
+});
+
+test('several chores for one person send a single push, for the first that falls due', async (t) => {
+	t.mock.timers.enable({ apis: ['Date'], now: day('2027-02-03').getTime() });
+	setup();
+	const earlier = '77777777-7777-4777-8777-777777777777';
+	more = [{ id: earlier, title: 'Flur', assignedMemberId: me, nextDueAt: day('2027-02-02') }];
+	await handOver(mina, absenceId, [choreId, earlier]);
+	assert.equal(writes.length, 2);
+	assert.equal(pushes.length, 1);
+	assert.equal((pushes[0]?.payload as { choreId: string }).choreId, earlier);
 });
