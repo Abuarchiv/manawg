@@ -1,4 +1,4 @@
-// Forced colors: the selected picture, segment and calendar day stay distinguishable from their siblings.
+// Forced colors: the selected picture, toggle segment and calendar day stay distinguishable from their siblings.
 // Why: forced colors drops background fills, rings and shadows, which are the only selected-state cue.
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
@@ -59,8 +59,8 @@ test.describe('forced colors selected state', () => {
 		expect(await outline(false)).toBe('none');
 	});
 
-	test('fills the selected language segment', async ({ page }) => {
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#profile`);
+	test('fills the selected toggle segment', async ({ page }) => {
+		await page.goto('/discover/recurring');
 		await expectSelectedFilled(
 			page,
 			page.locator('[data-variant="segmented"][aria-pressed="true"]').first(),
