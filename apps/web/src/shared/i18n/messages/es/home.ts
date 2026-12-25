@@ -77,7 +77,6 @@ export default {
 		noChore: 'Hoy no te toca limpiar',
 		doneToday: 'Listo por hoy',
 		nextTurn: 'Te toca el {day}: {title}',
-		afterwards: '{count, plural, one {Después:} other {Después # más:}}',
 		noPlan: 'Aún no hay plan de limpieza',
 		addChore: 'Crear una tarea',
 		loading: 'Cargando lo que te toca',

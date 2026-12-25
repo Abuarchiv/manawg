@@ -76,7 +76,6 @@ export default {
 		noChore: 'No chores today',
 		doneToday: 'Done for today',
 		nextTurn: 'Your turn on {day}: {title}',
-		afterwards: '{count, plural, one {Then:} other {Then # more:}}',
 		noPlan: 'No cleaning rota yet',
 		addChore: 'Add a chore',
 		loading: 'Loading what is up for you',

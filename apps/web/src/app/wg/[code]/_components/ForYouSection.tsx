@@ -1,6 +1,5 @@
 'use client';
 
-import { useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
 import type { ChoreDue } from '@/composition/dashboard-data';
@@ -11,7 +10,6 @@ import { StartStage } from './StartStage';
 import { TodayRows } from './TodayRows';
 
 const HEADING_ID = 'today-heading';
-const ROWS_ID = 'today-rows';
 
 /** Due today or before; an unreadable date counts as due. */
 const isDue = (item: TodayImportantItem) =>
@@ -89,7 +87,6 @@ export function ForYouSection({
 	children,
 }: ForYouSectionProps) {
 	const t = useTranslations('home.forYou');
-	const reducedMotion = useReducedMotion();
 	useFocusAfterCompletion(completion.settled, items);
 	const first = items.find((item) => item.kind === 'chore' && item.isPersonal && item.entityId);
 	// While the stage still shows the chore just done, the next one keeps its place in the rows. A
@@ -111,15 +108,6 @@ export function ForYouSection({
 				{stage ?? (
 					<StartStage
 						chore={chore}
-						later={rest.filter((item) => item.kind === 'chore')}
-						onShowLater={() => {
-							const rows = document.getElementById(ROWS_ID);
-							rows?.scrollIntoView({
-								behavior: reducedMotion ? 'auto' : 'smooth',
-								block: 'center',
-							});
-							rows?.focus({ preventScroll: true });
-						}}
 						nextOwn={nextOwnChore}
 						waiting={waitingChore}
 						doneToday={doneToday}
@@ -128,7 +116,7 @@ export function ForYouSection({
 						completion={completion}
 					/>
 				)}
-				<TodayRows id={ROWS_ID} items={rest} completion={completion} />
+				<TodayRows items={rest} completion={completion} />
 			</section>
 			<div className="flex min-w-0 flex-col gap-8 px-5 pt-7 pb-4">{children}</div>
 		</>

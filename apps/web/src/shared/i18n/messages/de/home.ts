@@ -74,7 +74,6 @@ export default {
 		noChore: 'Heute keine Putzaufgabe',
 		doneToday: 'Für heute erledigt',
 		nextTurn: 'Am {day} bist du dran: {title}',
-		afterwards: '{count, plural, one {Danach:} other {Danach noch #:}}',
 		noPlan: 'Noch kein Putzplan',
 		addChore: 'Aufgabe anlegen',
 		loading: 'Für dich wird geladen',

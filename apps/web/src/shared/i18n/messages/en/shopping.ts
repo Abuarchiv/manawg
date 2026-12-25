@@ -19,7 +19,7 @@ export default {
 	trip: {
 		action: 'I am going shopping',
 		told: 'The others know',
-		nobody: 'The message reaches nobody right now. Say it in the chat.',
+		nobody: 'Nobody gets this notification right now. Best ask the others directly.',
 		unsure: 'It is not certain that the message arrived.',
 		offline: 'You need a connection for this.',
 		failed: 'Could not be sent. Try again in a moment.',

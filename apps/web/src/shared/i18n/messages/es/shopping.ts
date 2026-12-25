@@ -19,7 +19,7 @@ export default {
 	trip: {
 		action: 'Voy a hacer la compra',
 		told: 'Los demás ya lo saben',
-		nobody: 'Ahora mismo el aviso no llega a nadie. Dilo en el chat.',
+		nobody: 'Ahora mismo nadie recibe este aviso. Mejor pregunta a los demás directamente.',
 		unsure: 'No es seguro que el aviso haya llegado.',
 		offline: 'Para esto necesitas conexión.',
 		failed: 'No se pudo enviar. Vuelve a intentarlo en un momento.',
