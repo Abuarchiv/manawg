@@ -247,8 +247,7 @@ export default {
 		push: 'Push sur cet appareil',
 		notHere: 'Aucune notification push n’arrive sur cet appareil.',
 		reasons: {
-			notConfigured:
-				'Les notifications push ne sont pas configurées sur le serveur de cette appli.',
+			notConfigured: 'Le push n’est pas configuré sur le serveur de cette appli.',
 			blocked:
 				'Les notifications sont bloquées. Autorise-les dans les réglages de ton navigateur ou de ton téléphone.',
 			unsupported: 'Ce navigateur ne prend pas en charge les notifications push.',

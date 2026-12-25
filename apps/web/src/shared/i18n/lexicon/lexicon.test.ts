@@ -34,5 +34,22 @@ test('prefers the longest listed word and lets a colon end one', () => {
 });
 
 test('searches the interface language first, then every other one', () => {
-	assert.deepEqual(lexiconOrder('es'), [LEXICONS.es, LEXICONS.de, LEXICONS.en]);
+	const order = lexiconOrder('es');
+	assert.equal(order[0], LEXICONS.es);
+	assert.deepEqual(new Set(order), new Set(Object.values(LEXICONS)));
+	assert.equal(order.length, Object.keys(LEXICONS).length);
+});
+
+test('no shopping word is a connector in one language and ends the contents in another', () => {
+	const words = (kind: 'connectors' | 'noContents') =>
+		new Set(
+			Object.values(LEXICONS).flatMap((lexicon) =>
+				lexicon.shopping[kind].map((word) => foldText(word)),
+			),
+		);
+	const noContents = words('noContents');
+	assert.deepEqual(
+		[...words('connectors')].filter((word) => noContents.has(word)),
+		[],
+	);
 });

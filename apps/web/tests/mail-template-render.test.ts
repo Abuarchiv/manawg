@@ -7,6 +7,7 @@ import {
 	selectRegistration,
 } from '../../../supabase/templates/render.mjs';
 import { LOCALES, type Locale } from '../src/shared/i18n/locale';
+import messages from '../src/shared/i18n/messages';
 
 const footer =
 	'<a href="https://app.manawg.com" style="x">app.manawg.com</a> &middot; ' +
@@ -36,13 +37,10 @@ test('the password-changed mail only promises what the app does', () => {
 		const text = selectLocale(html, locale);
 		assert.doesNotMatch(text, /sign out all sessions|sperren wir alle Sitzungen/i);
 	}
-	const forgotPassword: Record<Locale, RegExp> = {
-		de: /„Passwort vergessen\?“/,
-		en: /“Forgot your password\?”/,
-		es: /«¿Has olvidado tu contraseña\?»/,
-	};
+	const spaces = (text: string) => text.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' ');
 	for (const locale of LOCALES) {
-		assert.match(selectLocale(html, locale), forgotPassword[locale]);
+		const button = spaces(messages[locale].auth.signIn.forgot);
+		assert.ok(spaces(selectLocale(html, locale)).includes(button), `${locale}: ${button}`);
 	}
 });
 
@@ -54,7 +52,17 @@ test('the email-change mail names both addresses and says both links are needed'
 	const subjects = JSON.parse(
 		readFileSync(new URL('../../../supabase/templates/subjects.json', import.meta.url), 'utf8'),
 	);
-	const both: Record<Locale, RegExp> = { de: /beide/, en: /both/, es: /los dos/ };
+	const both: Record<Locale, RegExp> = {
+		de: /beide/,
+		en: /both/,
+		es: /los dos/,
+		fr: /les deux/,
+		it: /entrambi/,
+		nl: /beide/,
+		pl: /obu/,
+		pt: /os dois/,
+		tr: /ikisi de/,
+	};
 	for (const locale of LOCALES) {
 		const text = selectLocale(html, locale);
 		assert.match(text, /\{\{ \.Email \}\}/);

@@ -116,7 +116,7 @@ test('the device locale reads navigator.languages in order', () => {
 });
 
 test('the register lists the languages in order', () => {
-	assert.deepEqual(LOCALES, ['de', 'en', 'es']);
+	assert.deepEqual(LOCALES, ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'tr']);
 });
 
 test('intl tags are de-DE, en-GB and es-ES', () => {

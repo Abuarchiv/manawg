@@ -19,6 +19,12 @@ export const LANGUAGES = {
 	de: { name: 'Deutsch', html: 'de', intl: 'de-DE', ocr: 'deu', dayMonth: 'padded' },
 	en: { name: 'English', html: 'en-GB', intl: 'en-GB', ocr: 'eng', dayMonth: 'short-month' },
 	es: { name: 'Español', html: 'es-ES', intl: 'es-ES', ocr: 'spa', dayMonth: 'numeric' },
+	fr: { name: 'Français', html: 'fr', intl: 'fr-FR', ocr: 'fra', dayMonth: 'short-month' },
+	it: { name: 'Italiano', html: 'it', intl: 'it-IT', ocr: 'ita', dayMonth: 'short-month' },
+	nl: { name: 'Nederlands', html: 'nl', intl: 'nl-NL', ocr: 'nld', dayMonth: 'short-month' },
+	pl: { name: 'Polski', html: 'pl', intl: 'pl-PL', ocr: 'pol', dayMonth: 'short-month' },
+	pt: { name: 'Português', html: 'pt-PT', intl: 'pt-PT', ocr: 'por', dayMonth: 'numeric' },
+	tr: { name: 'Türkçe', html: 'tr', intl: 'tr-TR', ocr: 'tur', dayMonth: 'short-month' },
 } as const satisfies Record<string, LanguageInfo>;
 
 export type Locale = keyof typeof LANGUAGES;

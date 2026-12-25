@@ -109,7 +109,9 @@ function copyLetters(text) {
 	return letterCount(text.replace(ENTITY_RE, ' ').replace(ALLOWLIST_RE, ' '));
 }
 
-function isGerman(text) {
+function isGerman(literal) {
+	// A language name like "Türkçe" is no German copy for its umlaut.
+	const text = literal.replace(ALLOWLIST_RE, ' ');
 	if (UMLAUT_RE.test(text) || GERMAN_UI_RE.test(text)) return true;
 	return /\s/.test(text.trim()) && GERMAN_WORD_RE.test(text);
 }

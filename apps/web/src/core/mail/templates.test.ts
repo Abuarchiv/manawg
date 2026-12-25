@@ -18,7 +18,7 @@ const {
 	renderWelcomeMail,
 } = await import('./templates');
 
-const followUp = (locale: 'de' | 'en' | 'es') =>
+const followUp = (locale: Locale) =>
 	renderSoloInviteFollowUpMail({
 		wgName: 'Kastanienallee',
 		shareCode: 'KST48210',
@@ -442,5 +442,5 @@ test('the last solo reminder shares the invite on WhatsApp and keeps the way int
 		assert.ok(mail.text.includes(whatsapp), `${locale}: WhatsApp link in the text body`);
 		assert.ok(mail.text.includes(`${APP_ORIGIN}/wg/KST48210`), `${locale}: app link in the text`);
 	}
-	assert.equal(subjects.size, 3, 'each language has its own subject');
+	assert.equal(subjects.size, LOCALES.length, 'each language has its own subject');
 });
