@@ -26,6 +26,8 @@ import type { ChorePageContext } from './chore-page-context';
 import { useAbsenceFormState, useAbsences } from './use-absences';
 import { useChoreActions } from './use-chore-actions';
 import { useChoreCreate } from './use-chore-create';
+import { useChoreDivide } from './use-chore-divide';
+import { useChoreStarter } from './use-chore-starter';
 import { useChoresData } from './use-chores-data';
 
 /** Delay before a deep-linked row is scrolled into view, so the list has laid out. */
@@ -103,7 +105,10 @@ export function useChoresPage() {
 		absentMemberIds,
 	});
 	const absenceForm = useAbsenceFormState(identity.memberId);
-	const create = useChoreCreate(ctx, absenceForm, prefillTitle);
+	const neverDone = !initialLoading && !loadError && items.every((item) => !item.lastCompletedAt);
+	const create = useChoreCreate(ctx, absenceForm, prefillTitle, neverDone);
+	const starter = useChoreStarter(ctx);
+	const divide = useChoreDivide(ctx);
 	const absenceActions = useAbsences(ctx, absenceForm, create.queueEdit);
 	const choreActions = useChoreActions(ctx);
 
@@ -229,6 +234,7 @@ export function useChoresPage() {
 		choreGroups: groupChoresForPlan(listed, identity.memberId),
 		chores,
 		create,
+		divide,
 		fairness,
 		health: getChorePlanHealth(items),
 		highlightedId: flashId,
@@ -242,6 +248,7 @@ export function useChoresPage() {
 		overdueFilter,
 		refreshing: data.refreshing,
 		showSkeleton,
+		starter,
 		weeks: planWeeks(chores),
 	};
 }
