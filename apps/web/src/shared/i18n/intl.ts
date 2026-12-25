@@ -29,6 +29,12 @@ export function dateTimeFormat(
 	return format;
 }
 
+/** The mark between whole and fraction, as Intl writes it for the language. */
+export function decimalSeparator(locale: Locale): ',' | '.' {
+	const parts = numberFormat(locale).formatToParts(1.5);
+	return parts.some((part) => part.type === 'decimal' && part.value === ',') ? ',' : '.';
+}
+
 /** "Mina, Leo und Aylin" */
 export function listFormat(locale: Locale): Intl.ListFormat {
 	return new Intl.ListFormat(intlTag(locale), { type: 'conjunction' });

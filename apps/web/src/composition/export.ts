@@ -1,3 +1,4 @@
+import { decimalSeparator } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
 export type ExportRow = Record<string, unknown>;
@@ -206,17 +207,16 @@ function neutralizeCsvFormula(text: string): string {
 	return /^[\s]*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 }
 
-/** German and Spanish Excel read `;` and `,`; English Excel reads `,` and `.`. */
+/** Excel reads `;` between cells where the comma is the decimal mark, and `,` otherwise. */
 interface CsvFormat {
 	separator: string;
 	decimalMark: string;
 }
 
-const CSV_FORMATS: Record<Locale, CsvFormat> = {
-	de: { separator: ';', decimalMark: ',' },
-	en: { separator: ',', decimalMark: '.' },
-	es: { separator: ';', decimalMark: ',' },
-};
+function csvFormat(locale: Locale): CsvFormat {
+	const decimalMark = decimalSeparator(locale);
+	return { separator: decimalMark === ',' ? ';' : ',', decimalMark };
+}
 
 function escapeCsv(value: unknown, { separator }: CsvFormat): string {
 	const raw = formatCsvValue(value);
@@ -281,8 +281,8 @@ function csvCell(header: string, value: unknown, row: ExportRow, format: CsvForm
 }
 
 /**
- * The CSV follows the reader's spreadsheet conventions: German uses `;` and a decimal comma,
- * English `,` and a decimal point. Both start with a UTF-8 BOM so umlauts survive; `*Cents`
+ * The CSV follows the reader's spreadsheet conventions: `;` with a decimal comma (German,
+ * Spanish), `,` with a decimal point (English). Both start with a UTF-8 BOM so umlauts survive; `*Cents`
  * columns are written as `*` amounts, timestamps as Berlin local time and splits as readable text.
  */
 export function toCsv(
@@ -292,7 +292,7 @@ export function toCsv(
 ): string {
 	const headers = fallbackHeaders.length > 0 ? fallbackHeaders : Object.keys(rows[0] ?? {});
 	if (headers.length === 0) return '';
-	const format = CSV_FORMATS[locale];
+	const format = csvFormat(locale);
 	const lines = [headers.map((header) => header.replace(CENTS_SUFFIX, '')).join(format.separator)];
 	for (const row of rows) {
 		lines.push(

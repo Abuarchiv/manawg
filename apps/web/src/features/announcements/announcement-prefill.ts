@@ -1,19 +1,16 @@
+import { decimalSeparator } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
-// German and Spanish: "." groups thousands, "," is the decimal mark. English: the reverse.
+// The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a point.
 const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
-const AMOUNT_NUMBER: Record<Locale, string> = {
-	de: DECIMAL_COMMA,
-	en: String.raw`[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`,
-	es: DECIMAL_COMMA,
-};
+const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`;
 
 // The plural "euros" is accepted in English and Spanish; German keeps "Euro" and "EUR".
 const EURO_WORD: Record<Locale, string> = { de: 'euro?|eur', en: 'euros?|eur', es: 'euros?|eur' };
 
 // Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number.
 function amountPattern(locale: Locale): RegExp {
-	const number = AMOUNT_NUMBER[locale];
+	const number = decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA;
 	return new RegExp(
 		String.raw`(?:^|\s)(?:€\s*(${number})|(${number})\s*(?:€|${EURO_WORD[locale]}))(?=[\s.,;:!?)]|$)`,
 		'i',
@@ -21,7 +18,7 @@ function amountPattern(locale: Locale): RegExp {
 }
 
 function normalizeAmountStr(raw: string, locale: Locale): string {
-	if (locale === 'en') return raw.replace(/,/g, '');
+	if (decimalSeparator(locale) === '.') return raw.replace(/,/g, '');
 	if (raw.includes(',')) return raw.replace(/\./g, '');
 	if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(raw)) return raw.replace(/\./g, '');
 	return raw;
