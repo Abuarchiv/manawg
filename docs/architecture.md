@@ -433,6 +433,7 @@ Route folders under `app/wg/[code]/`, with the code names behind them. The first
 
 "Erinnerungen" for chores and events are push notifications sent by the `chore-reminders` and
 `event-reminders` crons, not the `reminders` API.
+A flatmate can also nudge the assignee of a chore by hand, once per chore and day.
 
 ## Decisions on trust, retention and exposure
 
