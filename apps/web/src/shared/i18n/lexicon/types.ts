@@ -90,6 +90,10 @@ export interface Lexicon {
 		hourIntroducers?: Words;
 		/** An hour word with what follows it in a duration: "8 uur lang". */
 		durationAfter?: Words;
+		/** Words of `at` that name a part of the day: behind them "3 friends" is a count. */
+		dayPartAt?: Words;
+		/** What may follow a bare hour from 1 to 6 behind `dayPartAt`. */
+		dayPartFollowers?: Words;
 		/** Behind the digits of an hour, a form that gives no certain time; matched folded. */
 		unclearAfter?: RegExp;
 	};

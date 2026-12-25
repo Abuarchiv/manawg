@@ -59,6 +59,8 @@ export default {
 		weekdayShort: [['paz'], ['pzt'], ['sal'], ['çar'], ['per', 'perş'], ['cum'], ['cmt']],
 		weekdayLowercase: ['pzt.', 'perş.', 'cmt.'],
 		at: ['saat', 'akşam', 'akşamı', 'sabah', 'sabahı', 'gece'],
+		dayPartAt: ['akşam', 'akşamı', 'sabah', 'sabahı', 'gece'],
+		dayPartFollowers: ['de', 'da', 'te', 'ta', 'gibi', 'civarı', 'civarında', 'sularında'],
 		of: [],
 		ordinals: ['.'],
 		// The locative behind a number: "8'de", "19'da", "15'te".

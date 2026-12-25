@@ -21,8 +21,9 @@ function amountPattern(locale: Locale): RegExp {
 		.join('|');
 	const amounts = [
 		String.raw`(?:€|₺)\s*(?<prefixed>${number})`,
-		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12.
-		String.raw`(?<euros>\d{1,5})(?:€(?=\d)| ?(?:€|${words}) (?=\d{2}(?:$|[.,;!?)])))(?<cents>\d{2})`,
+		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12, and a full
+		// stop may belong to a date: "10 € 24.12.".
+		String.raw`(?<euros>\d{1,5})(?:€(?=\d)| ?(?:€|${words}) (?=\d{2}(?:$|[,;!?)](?!\d))))(?<cents>\d{2})`,
 		String.raw`(?<suffixed>${number})\s*(?:€|${words})`,
 		`(?<dashed>${number}),[-–]`,
 	];

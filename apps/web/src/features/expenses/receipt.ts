@@ -174,6 +174,8 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 		.filter((l) => l.length > 0 && l.length <= MAX_OCR_LINE_LENGTH);
 	const rows: AmountRow[] = [];
 	let merchant: string | null = null;
+	// A header with a payment or tax word names the shop only without a better one.
+	let ignoredHeader: string | null = null;
 	let receiptDate: string | null = null;
 	let rowDate: string | null = null;
 	let payer: string | null = null;
@@ -207,7 +209,10 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 				!isPaymentLine(folded, patterns) &&
 				/\p{L}{2}/u.test(line);
 			if (isName && !anyAmount) {
-				merchant ??= line.slice(0, DESCRIPTION_MAX_LENGTH).trimEnd();
+				const name = line.slice(0, DESCRIPTION_MAX_LENGTH).trimEnd();
+				if (ignored) ignoredHeader ??= name;
+				// Below such a header a line with a number is an address: "Bar Roma", "Via Roma 1".
+				else if (!ignoredHeader || !/\d/.test(line)) merchant ??= name;
 			}
 			continue;
 		}
@@ -238,13 +243,14 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 		if (!total || gain > 0 || (gain === 0 && row.isSubtotal)) total = row;
 	}
 
+	const shop = merchant ?? ignoredHeader;
 	const fallbackDate = receiptDate ?? now.toISOString();
 	const expenses: ParsedExpense[] = [];
 	for (const row of rows) {
 		const isChosen = row === total;
 		// Other total labels repeat a sum, they are no purchase.
 		if (row.isTotal && !isChosen) continue;
-		const description = (isChosen && row.isTotal && merchant) || row.description;
+		const description = (isChosen && row.isTotal && shop) || row.description;
 		if (!description) continue;
 		// The payer is often printed below the total.
 		const paidByName = row.payer ?? (isChosen ? payer : null) ?? UNKNOWN_NAME;
@@ -260,7 +266,12 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 		});
 	}
 
-	return { amountCents: total?.amountCents ?? null, merchant, date: receiptDate, lines: expenses };
+	return {
+		amountCents: total?.amountCents ?? null,
+		merchant: shop,
+		date: receiptDate,
+		lines: expenses,
+	};
 }
 
 /** A screenshot in the import wizard, read like a receipt. */

@@ -78,6 +78,12 @@ export function timeOfDay(
 	const durations = lexicons.flatMap(({ dates }) => dates.durationAfter ?? []);
 	const duration = new RegExp(`^ ?${alternation(durations)}`, 'u');
 	const afterAt = new RegExp(`${at} $`, 'u');
+	const dayPart = new RegExp(
+		`(?<!\\p{L})${alternation(lexicons.flatMap(({ dates }) => dates.dayPartAt ?? []))} $`,
+		'u',
+	);
+	const followers = alternation(lexicons.flatMap(({ dates }) => dates.dayPartFollowers ?? []));
+	const countedThing = new RegExp(`^ (?!${followers})\\p{L}`, 'u');
 	const unclearBehind = lexicons.flatMap(({ dates }) =>
 		dates.unclearAfter ? [`${hour}(?:${dates.unclearAfter.source})`] : [],
 	);
@@ -162,6 +168,15 @@ export function timeOfDay(
 					!match.groups?.minute &&
 					!half &&
 					(offset !== undefined || !word || word === 'h' || word.startsWith("'") || introduced);
+				// "akşam 3 arkadaş" counts friends, "akşam 3 de" names the hour.
+				const counting =
+					bare &&
+					offset === undefined &&
+					!word &&
+					hours < FIRST_BARE_HOUR &&
+					dayPart.test(text.slice(0, from)) &&
+					countedThing.test(text.slice(end));
+				if (counting) return [];
 				// "12 at night" is midnight and of either day, so it is no suggestion.
 				if (!half && hours === 12 && (night || pm)) claimed.add(from);
 				// "08:00" is already on the 24-hour clock.

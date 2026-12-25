@@ -73,7 +73,7 @@ export default {
 	receipts: {
 		total: ['total', 'importe total', 'total a pagar'],
 		subtotal: ['subtotal'],
-		ignore: ['efectivo', 'entregado', 'cambio', 'iva'],
+		ignore: ['efectivo', 'entregado', 'cambio', 'iva', 'nif'],
 		paidBy: ['pagado por'],
 		paymentMeans: ['pagado con', 'tarjeta', 'bizum'],
 	},
@@ -138,7 +138,7 @@ export default {
 			chocspread: /nutella|crema de cacao/,
 			chocolate: /(?<!pains? au )(?<!pains? aux )chocolat/,
 			'tin:coconut': /leche de coco/,
-			milk: /\bleche|(?<!de )\bnata\b/,
+			milk: /\bleche|(?<!past(el|eis|eles) de )\bnata\b/,
 			yoghurt: /yog(h?urt|ur)/,
 			muesli: /muesli|granola|cereal/,
 			'muesli:oats': /avena/,

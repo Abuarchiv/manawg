@@ -274,6 +274,8 @@ const PROBES: Partial<Record<Locale, Partial<Cases>>> = {
 			['expense', 'Passaporto', 'receipt'],
 			['expense', 'Bollette', 'kettle'],
 			['expense', 'Bolletta luce', 'bulb'],
+			['expense', 'Colazione al bar', 'coffee'],
+			['expense', 'Caffè al bar', 'coffee'],
 			['chore', 'Svuotare i cestini', 'trashbag'],
 			['chore', 'Buttare il cestino', 'trashbag'],
 			['grocery', 'fette biscottate', 'cookies'],
@@ -333,6 +335,7 @@ const PROBES: Partial<Record<Locale, Partial<Cases>>> = {
 			['sobota godz 15.30', '2026-12-26 15:30'],
 			['godz 18', '2026-12-23 18:00'],
 			['o 20 groszy drożej', null],
+			['Film pt. 2 schauen', null],
 		],
 		amounts: [
 			['Czynsz 2 000 zł', '2000'],
@@ -382,6 +385,13 @@ const PROBES: Partial<Record<Locale, Partial<Cases>>> = {
 			['bu akşam 9 buçukta film', '2026-12-23 21:30'],
 			['YARIN AKŞAM 8', '2026-12-24 20:00'],
 			['akşam 2 kişi', null],
+			['akşam 3 arkadaş geliyor', null],
+			['Akşam 2 pizza söyleyelim', null],
+			['gece 2 film', null],
+			['akşam 3', '2026-12-23 15:00'],
+			['akşam 3 de evde olun', '2026-12-23 15:00'],
+			['akşam 3 gibi', '2026-12-23 15:00'],
+			['akşam 3 buçukta film', '2026-12-23 15:30'],
 			["No:8 daire 5'te tamir var", null],
 			["kat 3'te", null],
 			["öğleden sonra 3'te", '2026-12-23 15:00'],
@@ -513,4 +523,37 @@ test('receipts of the new languages', () => {
 		).lines,
 		['Ekmek', 'BİM'],
 	);
+});
+
+// A following date is no cents value.
+test('a date behind an amount is not read as cents', () => {
+	for (const [ui, input, amount] of [
+		['de', 'Wichteln 10 € 24.12.', '10'],
+		['de', 'Geschenk 15€ 24.', '15'],
+		['en', 'Secret Santa 10 euro 24.', '10'],
+		['de', 'Kasse 20 euro 10.', '20'],
+		['fr', 'J’ai payé 5 euro 50, merci', '5,50'],
+	] as const) {
+		assert.equal(buildAnnouncementPrefill(input, ui).amountStr, amount, input);
+	}
+});
+
+test('German and Spanish words next to the new exclusions keep their photo', () => {
+	for (const input of ['Brik de nata', 'Bote de nata', '2 briks de nata']) {
+		assert.equal(groceryThing(input, 'es'), 'milk', input);
+	}
+	for (const input of ['Portokosten', 'Portogebühr', 'Nachporto']) {
+		assert.equal(expenseThing(input, 'de'), 'box', input);
+	}
+	for (const input of ['Küchenkacheln putzen', 'Küchenkasten']) {
+		assert.equal(choreThing(input, 'de'), 'dishes', input);
+	}
+});
+
+// A payment or tax line above the shop name is not the shop.
+test('a header line with a payment word only names the shop without a better one', () => {
+	for (const header of ['Bancontact', 'Barzahlung', 'EC-Cash', 'MwSt-Nr DE', 'NIF / IVA']) {
+		assert.equal(receipt('de', `${header}\nAUCHAN\nTOTAL 3,00`).merchant, 'AUCHAN', header);
+	}
+	assert.equal(receipt('it', 'Bar Roma\nVia Roma 1\nTOTALE 3,00').merchant, 'Bar Roma');
 });
