@@ -35,6 +35,10 @@ export default {
 		ordinals: ['st', 'nd', 'rd', 'th'],
 		hourWords: ["o'clock"],
 		countedHours: [],
+		countedNouns: [
+			...['percent', 'minute', 'minutes', 'min', 'mins'],
+			...['days', 'weeks', 'people', 'persons'],
+		],
 		until: ['to', 'until'],
 		and: ['and'],
 		notTomorrow: [],
@@ -44,7 +48,7 @@ export default {
 		],
 		night: ['night'],
 		notPm: ['good evening', 'good afternoon', 'good night'],
-		capitalizedMonths: ['may'],
+		capitalizedMonths: ['may', 'march'],
 	},
 	receipts: {
 		total: ['total', 'grand total', 'amount due', 'balance due'],

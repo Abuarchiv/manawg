@@ -74,6 +74,10 @@ export default {
 		ordinals: ['.'],
 		hourWords: ['uhr', 'h'],
 		countedHours: [],
+		countedNouns: [
+			...['prozent', 'minute', 'minuten', 'min'],
+			...['tage', 'tagen', 'wochen', 'leute', 'leuten', 'personen'],
+		],
 		until: ['bis'],
 		and: ['und'],
 		notTomorrow: ['guten morgen', 'am morgen', 'heute morgen'],

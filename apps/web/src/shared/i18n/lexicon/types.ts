@@ -36,6 +36,8 @@ export interface Lexicon {
 		hourWords: Words;
 		/** Hour words that alone rather count hours: they need minutes or a range. */
 		countedHours: Words;
+		/** Make a number before them a count, not an hour: "um 10 Minuten", "ab 10 Leute". */
+		countedNouns: Words;
 		/** Joins the two hours of a range: "19 bis 21 Uhr". */
 		until: Words;
 		/** Like `until`, but only between two bare hours: "zwischen 18 und 20 Uhr". */

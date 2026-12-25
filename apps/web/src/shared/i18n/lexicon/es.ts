@@ -44,6 +44,10 @@ export default {
 		ordinals: ['º'],
 		hourWords: ['h', 'horas'],
 		countedHours: ['horas'],
+		countedNouns: [
+			...['por ciento', 'minuto', 'minutos', 'min'],
+			...['días', 'semanas', 'personas'],
+		],
 		until: ['a', 'hasta'],
 		and: ['y'],
 		notTomorrow: ['por la mañana', 'de la mañana', 'en la mañana', 'esta mañana'],

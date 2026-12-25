@@ -252,3 +252,49 @@ test('points at the words it read', () => {
 	const found = parseWhen(text, now, 'de');
 	assert.equal(found && text.slice(...found.range), 'übermorgen');
 });
+
+test('does not take a sentence-final word as a weekday before a number', () => {
+	check([
+		['Machen wir so. Ab 19 Uhr bin ich da', 'de', '2026-12-28 19:00'],
+		['Mach ich so. Um 8 bin ich weg', 'de', '2026-12-28 08:00'],
+		['Ich seh das auch so. 2 Kisten fehlen noch', 'de', null],
+		['That is what we do. At 7 we eat', 'en', '2026-12-28 07:00'],
+		['We sat. At 8pm we left', 'en', '2026-12-28 20:00'],
+		['Vamos al mar. A las 8 salimos', 'es', '2026-12-28 08:00'],
+		['Ich seh das so. So. 19 Uhr Plenum', 'de', '2027-01-03 19:00'],
+	]);
+});
+
+test('gives no time for 12 at night or in the evening', () => {
+	check([
+		['Freitag um 12 Uhr nachts', 'de', '2027-01-01'],
+		['heute Abend um 12 Uhr', 'de', '2026-12-28'],
+		['Silvester um 12 nachts', 'de', null],
+		['tonight at 12', 'en', '2026-12-28'],
+		['a las 12 de la noche el viernes', 'es', '2027-01-01'],
+		['morgen um 12 Uhr', 'de', '2026-12-29 12:00'],
+		['tonight 12am', 'en', '2026-12-28 00:00'],
+	]);
+});
+
+test('takes a number before a counted noun as no hour', () => {
+	check([
+		['um 15 Prozent teurer', 'de', null],
+		['um 10 Minuten verschoben', 'de', null],
+		['um 20 Tage verschoben', 'de', null],
+		['ab 10 Leute', 'de', null],
+		['from 10 people on', 'en', null],
+		['at 20 percent off', 'en', null],
+		['a las 10 personas', 'es', null],
+	]);
+});
+
+test('does not take an hour or a verb as a day of a month', () => {
+	check([
+		['mar. 19 h', 'es', '2026-12-29 19:00'],
+		['Mar. 19 h cena', 'es', '2026-12-29 19:00'],
+		['We march 3 miles', 'en', null],
+		['Let us march 5 times', 'en', null],
+		['March 3rd', 'en', '2027-03-03'],
+	]);
+});
