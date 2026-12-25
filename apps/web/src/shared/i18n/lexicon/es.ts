@@ -21,6 +21,7 @@ export default {
 			...['bolsa', 'bolsas', 'caja', 'cajas', 'bote', 'botes', 'frasco', 'frascos'],
 		],
 		connectors: ['de'],
+		bareConnectors: [],
 		noContents: ['con', 'sin', 'para', 'y'],
 	},
 	money: { currencyWords: ['euro', 'euros', 'eur'] },

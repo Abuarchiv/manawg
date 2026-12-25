@@ -31,10 +31,14 @@ function hasNoContents(rest: string, locale: Locale): boolean {
 }
 
 // "2 packs of oat milk", "2 kg de arroz". Lowercase only, so a brand ("De Cecco") keeps its name.
-function withoutConnector(name: string, locale: Locale): string {
+function withoutConnector(
+	name: string,
+	locale: Locale,
+	kind: 'connectors' | 'bareConnectors' = 'connectors',
+): string {
 	const [, first, rest] = TWO_PARTS.exec(name) ?? [];
 	if (!first || !rest || first !== first.toLowerCase()) return name;
-	return isWord(first, 'connectors', locale) ? rest : name;
+	return isWord(first, kind, locale) ? rest : name;
 }
 
 function parseLeading(value: string, locale: Locale): Parsed | null {
@@ -50,7 +54,7 @@ function parseLeading(value: string, locale: Locale): Parsed | null {
 	) {
 		return { name: withoutConnector(after, locale), quantity: `${amount}${gap}${word}` };
 	}
-	return gap ? { name: rest, quantity: amount } : null;
+	return gap ? { name: withoutConnector(rest, locale, 'bareConnectors'), quantity: amount } : null;
 }
 
 function parseTrailing(value: string, locale: Locale): Parsed | null {

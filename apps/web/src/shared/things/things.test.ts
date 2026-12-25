@@ -91,3 +91,24 @@ test('every object has a small and a large photo', () => {
 			);
 	assert.notEqual(thingUrl('keys', 100), thingUrl('keys', 101));
 });
+
+test('car insurance is a car expense, not a housing one', () => {
+	for (const title of ['Kfz-Versicherung', 'Kfz Versicherung', 'Kfzversicherung']) {
+		assert.equal(expenseThing(title, 'de'), 'car', title);
+	}
+	for (const title of ['Auto Versicherung', 'Auto-Versicherung', 'Autoversicherung']) {
+		assert.equal(expenseThing(title, 'de'), 'car', title);
+	}
+	for (const title of ['Hausratversicherung', 'Haftpflichtversicherung', 'Versicherung']) {
+		assert.equal(expenseThing(title, 'de'), 'keys', title);
+	}
+	assert.equal(expenseThing('Versicherungskarte', 'de'), 'receipt');
+});
+
+test('apple vinegar is vinegar, not an apple', () => {
+	for (const name of ['Apfel-Essig', 'Apfel Essig']) {
+		assert.equal(groceryThing(name, 'de'), 'vinegar', name);
+	}
+	assert.equal(groceryThing('apple cider vinegar', 'en'), 'vinegar');
+	assert.equal(groceryThing('Apple vinegar', 'de'), 'vinegar');
+});

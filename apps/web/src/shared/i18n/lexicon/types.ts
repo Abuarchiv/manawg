@@ -14,6 +14,8 @@ export interface Lexicon {
 		packaging: Words;
 		/** Joins an amount to the item and is not part of its name: "2 packs of oat milk". */
 		connectors: Words;
+		/** Connectors that are also dropped behind an amount without a unit: "2 of oat milk". */
+		bareConnectors: Words;
 		/** After a container these make it the item itself: "20 cups with lids". */
 		noContents: Words;
 	};
