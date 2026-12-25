@@ -55,13 +55,17 @@ const SPLITWISE_KNOWN_COLS = new Set([
 const LAYOUT = { date: 0, description: 1, category: 2, cost: 3, currency: 4, members: 5 };
 
 /** Whether most rows with a cost have a date, a currency code and net balances adding up to zero. */
-function hasSplitwiseLayout(header: readonly string[], rows: readonly CsvRow[]): boolean {
+function hasSplitwiseLayout(
+	header: readonly string[],
+	rows: readonly CsvRow[],
+	dayFirst: boolean,
+): boolean {
 	if (header.length <= LAYOUT.members) return false;
 	const priced = rows.filter((row) => (row.fields[LAYOUT.cost] ?? '').trim() !== '');
 	const fitting = priced.filter(({ fields }) => {
 		const nets = fields.slice(LAYOUT.members).map((value) => parseAmountToCents(value) ?? 0);
 		return (
-			parseExportDate(fields[LAYOUT.date] ?? '', true) !== null &&
+			parseExportDate(fields[LAYOUT.date] ?? '', dayFirst) !== null &&
 			parseAmountToCents(fields[LAYOUT.cost] ?? '') !== null &&
 			/^[A-Z]{3}$/.test((fields[LAYOUT.currency] ?? '').trim()) &&
 			nets.some((net) => net !== 0) &&
@@ -96,10 +100,16 @@ export function parseSplitwiseCsv(
 	]);
 	let idxCurrency = findColumnIndex(header, ['currency', 'währung', 'wahrung', 'moneda']); // i18n-ignore import parser column names
 	let idxCategory = findColumnIndex(header, ['category', 'kategorie', 'categoria']);
+	// German exports of an undecided file read month first, as `parseDateIso` does.
+	const dayFirstIn = (column: number) =>
+		detectDayFirst(
+			rows.slice(1).map((row) => row.fields[column] ?? ''),
+			locale !== 'de',
+		);
 	// A missing currency name counts too: a foreign-currency column must not pass as euros.
 	const byLayout =
 		[idxDate, idxDesc, idxCost, idxCurrency].includes(-1) &&
-		hasSplitwiseLayout(header, rows.slice(1));
+		hasSplitwiseLayout(header, rows.slice(1), dayFirstIn(LAYOUT.date));
 	if (byLayout) {
 		({
 			date: idxDate,
@@ -110,11 +120,7 @@ export function parseSplitwiseCsv(
 		} = LAYOUT);
 	}
 	if (idxDate === -1 || idxDesc === -1 || idxCost === -1) return [];
-	// German exports of an undecided file read month first, as `parseDateIso` does.
-	const dayFirst = detectDayFirst(
-		rows.slice(1).map((row) => row.fields[idxDate] ?? ''),
-		locale !== 'de',
-	);
+	const dayFirst = dayFirstIn(idxDate);
 
 	const memberColumns: { index: number; name: string }[] = [];
 	const ignoredColumns: string[] = [];

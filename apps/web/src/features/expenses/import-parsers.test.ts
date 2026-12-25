@@ -171,6 +171,19 @@ test('parseSplitwiseCsv reads unknown column names from the fixed column layout'
 	]);
 });
 
+test('parseSplitwiseCsv recognises the layout and reads its dates with one decision', () => {
+	const read = (date: string, locale: 'de' | 'en') =>
+		parseSplitwiseCsv(
+			`Data,Opis,Kategoria,Koszt,Waluta,Anna,Bob\n${date},Zakupy,Inne,30.00,EUR,15.00,-15.00`,
+			[],
+			locale,
+		)[0]?.date;
+	assert.equal(read('04-25-2026', 'en'), '2026-04-25T12:00:00.000Z');
+	assert.equal(read('25-04-2026', 'de'), '2026-04-25T12:00:00.000Z');
+	assert.equal(read('05-04-2026', 'de'), '2026-05-04T12:00:00.000Z');
+	assert.equal(read('05-04-2026', 'en'), '2026-04-05T12:00:00.000Z');
+});
+
 test('parseSplitwiseCsv never reads a foreign-currency column it cannot name as euros', () => {
 	const csv = [
 		'Date,Description,Category,Cost,Devise,Anna,Bob',
