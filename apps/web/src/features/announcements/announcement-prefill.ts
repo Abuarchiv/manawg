@@ -4,6 +4,7 @@ import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
 
 // French and Polish group thousands with a space; only well-formed groups before decimals count.
+// So "Room 2 150,00 €" reads as 2150,00; the amount is only a prefill the user can edit.
 const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+[,.]\d{2}`;
 // The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a
 // point. The way of the other languages counts too, but only with exactly two decimals.

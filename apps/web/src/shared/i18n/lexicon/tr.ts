@@ -90,7 +90,10 @@ export default {
 			...['kdv', 'topkdv', 'toplam kdv', 'kdv toplamı', 'indirim', 'toplam indirim'],
 		],
 		paidBy: ['ödeyen', 'ödemeyi yapan'],
-		paymentMeans: ['kart', 'kredi kartı', 'banka kartı', 'temassız', 'papara', 'paypal'],
+		paymentMeans: [
+			...['kart', 'kredi kartı', 'banka kartı', 'temassız', 'papara', 'paypal'],
+			...['ile ödendi', 'ile ödeme'],
+		],
 	},
 	things: {
 		chores: {

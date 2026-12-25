@@ -131,5 +131,7 @@ test('reads a space between well-formed thousands groups', () => {
 	assert.equal(buildAnnouncementPrefill('Prąd 1 234,50 zł', 'pl').amountStr, '1234,50');
 	assert.equal(buildAnnouncementPrefill('Loyer € 1 234,50', 'fr').amountStr, '1234,50');
 	assert.equal(buildAnnouncementPrefill('Zimmer 2 3,50 €', 'de').amountStr, '3,50');
+	// A well-formed group is one number, even where a count may have been meant.
+	assert.equal(buildAnnouncementPrefill('Zimmer 2 150,00 €', 'de').amountStr, '2150,00');
 	assert.equal(buildAnnouncementPrefill('Nr 12345 678,00 €', 'de').amountStr, '678,00');
 });

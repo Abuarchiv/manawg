@@ -227,11 +227,12 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 	const totals = rows.filter((row) => row.isTotal && !row.isSubtotal);
 	const plainTotals = totals.filter((row) => !row.isQualified);
 	let candidates = plainTotals.length > 0 ? plainTotals : totals;
-	if (candidates.length === 0) candidates = rows.filter((row) => row.isSubtotal);
 	if (candidates.length === 0) candidates = rows.slice(0, endOfPurchases || rows.length);
 	let total: AmountRow | null = null;
 	for (const row of candidates) {
-		if (!total || row.amountCents > total.amountCents) total = row;
+		// A subtotal may lose to a total under a label no lexicon knows, but it wins a tie.
+		const gain = row.amountCents - (total?.amountCents ?? 0);
+		if (!total || gain > 0 || (gain === 0 && row.isSubtotal)) total = row;
 	}
 
 	const fallbackDate = receiptDate ?? now.toISOString();

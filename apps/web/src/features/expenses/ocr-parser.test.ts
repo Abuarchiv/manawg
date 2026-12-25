@@ -391,6 +391,19 @@ test('a subtotal is not the total when a total follows', () => {
 	assert.equal(receipt('Brot 2,00\nMilch 1,00\nZwischensumme 3,00').amountCents, 300);
 });
 
+test('a subtotal never beats a larger total under an unknown label', () => {
+	for (const label of ['Endbetrag', 'Rechnungsbetrag', 'Zu begleichen']) {
+		const text = `Pizza 20,00\nZwischensumme 20,00\nTrinkgeld 2,00\n${label} 22,00`;
+		assert.equal(receipt(text).amountCents, 2200, label);
+	}
+	// On a tie the sum wins over the item that costs the same.
+	const read = receipt('REWE\nPizza 20,00\nZwischensumme 20,00');
+	assert.deepEqual(
+		read.lines.filter((line) => !line.unselected).map((line) => line.description),
+		['REWE'],
+	);
+});
+
 test('a payment line never becomes the shop', () => {
 	for (const line of [
 		'Paid by Visa *1234',
@@ -398,6 +411,7 @@ test('a payment line never becomes the shop', () => {
 		'Payé par carte',
 		'Visa **** **** **** 1234',
 		'EC-Karte XXXX1234',
+		'Kredi kartı ile ödendi',
 	]) {
 		assert.equal(receipt(`${line}\nPizza 12,00\nTotal 12,00`).merchant, null, line);
 	}

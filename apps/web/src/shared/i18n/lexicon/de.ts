@@ -103,7 +103,10 @@ export default {
 		capitalizedMonths: [],
 	},
 	receipts: {
-		total: ['summe', 'gesamt', 'gesamtsumme', 'gesamtbetrag', 'insgesamt', 'total', 'zu zahlen'],
+		total: [
+			...['summe', 'gesamt', 'gesamtsumme', 'gesamtbetrag', 'insgesamt', 'total', 'zu zahlen'],
+			...['endbetrag', 'rechnungsbetrag'],
+		],
 		subtotal: ['zwischensumme'],
 		ignore: ['bar', 'gegeben', 'rückgeld', 'mwst', 'ust', 'mehrwertsteuer', 'steuer'],
 		paidBy: ['bezahlt von', 'von:'],
