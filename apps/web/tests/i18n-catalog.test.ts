@@ -5,7 +5,7 @@ import { createTranslator } from 'use-intl/core';
 
 const { default: messages } = await import('@/shared/i18n/messages');
 const { STANDALONE } = await import('@/shared/i18n/standalone');
-const { DEFAULT_LOCALE, LOCALES } = await import('@/shared/i18n/locale');
+const { DEFAULT_LOCALE, LOCALES, intlTag } = await import('@/shared/i18n/locale');
 type Locale = (typeof LOCALES)[number];
 
 type Tree = { [key: string]: string | Tree };
@@ -43,6 +43,32 @@ function argumentNames(message: string): string[] {
 	const names = new Set<string>();
 	collectArguments(parse(message), names);
 	return [...names].sort();
+}
+
+type Branches = Map<string, { plural: boolean; keys: string[] }>;
+
+function collectBranches(elements: MessageFormatElement[], out: Branches): void {
+	for (const element of elements) {
+		if (element.type === TYPE.tag) collectBranches(element.children, out);
+		const cardinal = element.type === TYPE.plural && element.pluralType === 'cardinal';
+		if (element.type !== TYPE.select && !cardinal) continue;
+		out.set(element.value, { plural: cardinal, keys: Object.keys(element.options).sort() });
+		for (const option of Object.values(element.options)) collectBranches(option.value, out);
+	}
+}
+
+/** Branch names of each select and cardinal plural in a message, by argument. */
+function branches(message: string): Branches {
+	const out: Branches = new Map();
+	collectBranches(parse(message), out);
+	return out;
+}
+
+/** Plural categories that whole numbers below 1000 reach, plus the "other" ICU requires. */
+function countCategories(locale: Locale): string[] {
+	const rules = new Intl.PluralRules(intlTag(locale));
+	const reached = new Set(['other', ...Array.from({ length: 1000 }, (_, n) => rules.select(n))]);
+	return [...reached].sort();
 }
 
 const catalogs = new Map(LOCALES.map((locale) => [locale, flatten(messages[locale] as Tree)]));
@@ -94,6 +120,38 @@ test('every message renders with dummy arguments and leaves no brace behind', ()
 			const rendered = t(key, values);
 			assert.equal(typeof rendered, 'string', `${locale}:${key}`);
 			assert.doesNotMatch(rendered, /[{}]/, `${locale}:${key} rendered ${rendered}`);
+		}
+	}
+});
+
+test('no catalog value holds an ASCII apostrophe, which ICU reads as quoting', () => {
+	for (const [locale, catalog] of catalogs) {
+		for (const [key, text] of catalog) assert.doesNotMatch(text, /'/, `${locale}:${key}`);
+	}
+});
+
+test('a select offers the German branches, or only "other" where a language needs none', () => {
+	for (const [locale, catalog] of catalogs) {
+		for (const [key, text] of de) {
+			const german = branches(text);
+			for (const [name, { plural, keys }] of branches(catalog.get(key) ?? '')) {
+				if (plural || keys.join() === 'other') continue;
+				assert.deepEqual(keys, german.get(name)?.keys, `${locale}:${key} ${name}`);
+			}
+		}
+	}
+});
+
+test('a plural that changes words covers every count form of its language', () => {
+	for (const [locale, catalog] of catalogs) {
+		const forms = countCategories(locale);
+		for (const [key, text] of de) {
+			const german = branches(text);
+			for (const [name, { plural, keys }] of branches(catalog.get(key) ?? '')) {
+				if (!plural || !german.get(name)?.keys.includes('one')) continue;
+				const missing = forms.filter((form) => !keys.includes(form));
+				assert.deepEqual(missing, [], `${locale}:${key} ${name}`);
+			}
 		}
 	}
 });
