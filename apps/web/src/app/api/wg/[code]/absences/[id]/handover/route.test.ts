@@ -197,5 +197,5 @@ test('several chores for one person send a single push, for the first that falls
 	await handOver(mina, absenceId, [choreId, earlier]);
 	assert.equal(writes.length, 2);
 	assert.equal(pushes.length, 1);
-	assert.equal((pushes[0]?.payload as { choreId: string }).choreId, earlier);
+	assert.equal((pushes[0] as { payload: { choreId: string } }).payload.choreId, earlier);
 });

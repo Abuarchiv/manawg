@@ -13,6 +13,9 @@ import { choreActionErrorMessage } from '@/features/chores/chore-errors';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { useMessage } from '@/shared/i18n/message';
 
+/** A little longer than a row takes to fold away. */
+const FOLD_MS = 300;
+
 /** Puts a free chore on the member, as the cleaning plan does, with the way back in the toast. */
 export function TakeOverButton({ item, title }: { item: TodayImportantItem; title: string }) {
 	const { wg, identity } = useWg();
@@ -57,10 +60,11 @@ export function TakeOverButton({ item, title }: { item: TodayImportantItem; titl
 			action: { label: tShell('undo'), onAction: () => void assign(null, saved.updatedAt) },
 		});
 		// The row has become the member's own chore; focus follows it to its check.
-		requestAnimationFrame(() => {
+		// Once the row has folded away.
+		setTimeout(() => {
 			if (document.activeElement !== document.body) return;
 			document.querySelector<HTMLElement>(`[data-complete="${CSS.escape(choreId)}"]`)?.focus();
-		});
+		}, FOLD_MS);
 	}
 
 	return (
