@@ -69,6 +69,19 @@ test('a word that only starts like another thing gets no photo of it', () => {
 	assert.equal(groceryThing('Buttermilch', 'de'), 'milk');
 });
 
+test('vinegar is found at the start and at the end of a word, but not in "stressig"', () => {
+	assert.equal(groceryThing('Essigessenz', 'de'), 'vinegar');
+	assert.equal(groceryThing('Weißweinessig', 'de'), 'vinegar');
+	assert.equal(postThing('Die Woche war echt stressig', 'de'), undefined);
+});
+
+test('a waste collection day stays a trash bag, the fee for it is a housing cost', () => {
+	assert.equal(eventThing('Müllabfuhr', 'de'), 'trashbag');
+	assert.equal(postThing('Müllabfuhr kommt Donnerstag', 'de'), 'trashbag');
+	assert.equal(expenseThing('Müllgebühren', 'de'), 'keys');
+	assert.equal(expenseThing('Müllabfuhrgebühren', 'de'), 'keys');
+});
+
 test('every object has a small and a large photo', () => {
 	for (const name of Object.keys(SIZES) as Thing[])
 		for (const url of [thingUrl(name, 100), thingUrl(name, 101)])

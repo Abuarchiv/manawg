@@ -156,7 +156,7 @@ export default {
 			ketchup: /ketchup|\bcurrysauce/,
 			mustard: /\bsenf|\bmayo/,
 			soysauce: /soja(sosse|sauce)/,
-			vinegar: /essig\b|balsamic/,
+			vinegar: /\bessig|essig\b(?<!stressig)|balsamic/,
 			hummus: /hummus/,
 			oil: /\bol\b|olivenol|rapsol|sonnenblumenol/,
 			fish: /fisch|lachs/,
@@ -193,7 +193,7 @@ export default {
 			bulb: /strom|energi|\blampen?\b/,
 			router:
 				/internet|wlan|wi-?fi|\bdsl\b|telekom|vodafone|\bo2\b|handy(rechnung|vertrag)|mobilfunk/,
-			keys: /miete|kaution|schlussel|mull(gebuhr|abfuhr)|\b(hausrat)?versicherung|haftpflicht/,
+			keys: /miete|kaution|schlussel|mull(abfuhr)?gebuhr|\b(hausrat)?versicherung|haftpflicht/,
 			radiator: /heiz|thermostat/,
 			'kettle:gas':
 				/\bgas(rechnung|kosten|abschlag)?\b|nebenkosten|\b(ab)?wasser(rechnung|kosten|abschlag|gebuhr)/,
