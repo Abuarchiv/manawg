@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-	appointmentEvent,
-	appointmentFromText,
-	splitAppointment,
-	withAppointment,
-} from './appointment';
+import { appointmentFromText } from '@/features/announcements/appointment-from-text';
+import { appointmentEvent, splitAppointment, withAppointment } from './appointment';
 
 test('an appointment survives the way through the text of a post', () => {
 	for (const appointment of [

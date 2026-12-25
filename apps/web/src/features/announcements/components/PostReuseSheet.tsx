@@ -15,11 +15,8 @@ import {
 	buildAnnouncementPrefill,
 	getAnnouncementPrefillHref,
 } from '@/features/announcements/announcement-prefill';
-import {
-	type Appointment,
-	appointmentDate,
-	appointmentFromText,
-} from '@/features/announcements/appointment';
+import { type Appointment, appointmentDate } from '@/features/announcements/appointment';
+import { appointmentFromText } from '@/features/announcements/appointment-from-text';
 import { useCalendarEntry } from '@/features/announcements/hooks/use-calendar-entry';
 import type { Locale } from '@/shared/i18n/locale';
 import { AppointmentFields } from './AppointmentFields';

@@ -1,7 +1,4 @@
-import { todayInputValue } from '@/core/utils/local-date';
 import { previewBody } from '@/core/utils/preview-body';
-import type { Locale } from '@/shared/i18n/locale';
-import { parseWhen } from '@/shared/lib/parse-when';
 
 /** `YYYY-MM-DD`, and `HH:MM` unless it lasts the whole day. */
 export interface Appointment {
@@ -56,10 +53,4 @@ export function appointmentEvent(text: string, appointment: Appointment) {
 			? appointmentDate(appointment).toISOString()
 			: `${appointment.day}T00:00:00.000Z`,
 	};
-}
-
-/** The day and time a text names ("morgen 19 Uhr"), otherwise today and the whole day. */
-export function appointmentFromText(text: string, now: Date, locale: Locale): Appointment {
-	const when = parseWhen(text, now, locale);
-	return { day: when?.day ?? todayInputValue(now), time: when?.time ?? '' };
 }
