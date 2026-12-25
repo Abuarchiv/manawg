@@ -16,9 +16,11 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import type { ChoreAction } from '@/features/chores/chore-status';
+import { noteChecklist } from '@/features/chores/note-checklist';
 import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { hyphenated } from './ChoreFace';
+import { NoteChecklist } from './NoteChecklist';
 
 /** Trigger wording: Start and cleaning plan use the same labels. */
 export function completeTriggerLabel(title: string, action: ChoreAction): Message {
@@ -53,6 +55,7 @@ export function ChoreCompleteDialog({
 	onConfirm: () => void;
 }): ReactElement {
 	const t = useTranslations('chores.completeDialog');
+	const checklist = noteChecklist(notes);
 	const upNext =
 		nextAssignee === undefined
 			? 'unknown'
@@ -79,7 +82,13 @@ export function ChoreCompleteDialog({
 						{t('description', { upNext, name: nextAssignee?.name ?? '' })}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
-				{notes && (
+				{checklist && (
+					<div className="flex max-h-[35dvh] shrink-0 flex-col overflow-y-auto rounded-lg bg-muted px-3 py-2">
+						<p className="text-sm font-medium">{t('notesLabel')}</p>
+						<NoteChecklist lines={checklist} />
+					</div>
+				)}
+				{notes && !checklist && (
 					<p className="whitespace-pre-line break-words rounded-lg bg-muted px-3 py-2 text-sm">
 						<span className="font-medium">{t('notesLabel')}</span> {notes}
 					</p>

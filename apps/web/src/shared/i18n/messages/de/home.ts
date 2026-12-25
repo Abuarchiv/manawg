@@ -7,7 +7,7 @@ export default {
 		inDays: 'in {count} Tagen',
 	},
 	today: {
-		unassigned: 'Noch nicht zugewiesen',
+		unassigned: 'Noch frei',
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} fehlt noch',
 		shoppingDetail: '{count, plural, one {# offener Artikel} other {# offene Artikel}}',

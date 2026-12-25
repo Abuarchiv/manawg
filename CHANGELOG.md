@@ -37,6 +37,15 @@ settled.
 - When the second person joins a flat and the first one has no push notifications, they get one
   email saying who moved in, with a button that opens the flat. Once per flat, with the same opt-out
   as the other setup emails. Nothing to do on a self-hosted instance.
+- After saving your own absence, the plan asks whether your chores due in that time should go to
+  flatmates, and shows who would take each. Nothing changes without that tap, and nothing is handed
+  back afterwards. Nothing to do on a self-hosted instance.
+- Once three chores have been overdue for a week or longer, the plan offers to start again: it
+  shows new dates from today for everything overdue, the most frequent chores first, and moves them
+  after a tap. Assignees stay and nothing counts as done. Nothing to do on a self-hosted instance.
+- A chore note with two or more lines shows them as boxes to tick in the chore's sheet and in the
+  completion dialog. The ticks are not saved and never block "Done". Nothing to do on a
+  self-hosted instance.
 
 ### Changed
 
@@ -93,6 +102,9 @@ settled.
   chores. Before, the reminders stopped after the day after.
 - Adding an expense while you are alone in the flat now says that it counts only for you and can be
   changed later, where nothing about the split was shown before.
+- The home screen lists up to three chores nobody is assigned to that are due today or overdue,
+  with a button to take one over, instead of saying that there is no chore. Members marked as away
+  do not see them. Nothing to do on a self-hosted instance.
 
 ### Fixed
 

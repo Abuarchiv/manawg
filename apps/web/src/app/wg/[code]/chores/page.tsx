@@ -28,6 +28,7 @@ import type { PlanChore } from '@/features/chores/components/chore-types';
 import { DivideRow } from '@/features/chores/components/DivideRow';
 import { FairnessSheet, MonthFaces } from '@/features/chores/components/FairnessSheet';
 import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
+import { RestartPlan } from '@/features/chores/components/RestartPlan';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import { useNewParam } from '@/shared/lib/use-new-param';
@@ -162,7 +163,10 @@ export default function ChoresPage() {
 					)}
 				</div>
 				{!plan.showSkeleton && !empty && !day && !plan.starter.active && (
-					<DivideRow divide={plan.divide} />
+					<>
+						<RestartPlan restart={plan.restart} nameOf={(id) => memberLookup(id).name} />
+						<DivideRow divide={plan.divide} />
+					</>
 				)}
 				{plan.showSkeleton ? (
 					<ListSkeleton />

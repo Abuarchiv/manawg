@@ -62,6 +62,8 @@ export default {
 		absenceOverlaps: 'Für diese Person gibt es im Zeitraum schon eine Abwesenheit.',
 		notOwner: 'Nur die Person selbst oder ein WG-Admin darf das eintragen.',
 		reasonInvalid: 'Der Grund darf höchstens {max} Zeichen haben.',
+		handoverSubject: 'Aufgaben konnten nicht abgegeben werden',
+		restartSubject: 'Plan konnte nicht neu gestartet werden',
 		createSubject: 'Putzaufgabe konnte nicht gespeichert werden',
 		createFallback: 'Hinzufügen fehlgeschlagen. Versuche es gleich erneut.',
 		editSubject: 'Aufgabe konnte nicht bearbeitet werden',
@@ -244,6 +246,27 @@ export default {
 			'Nur die Person selbst oder ein Admin der WG kann diese Abwesenheit entfernen.',
 		removedNamed: 'Abwesenheit von {name} entfernt.',
 		removed: 'Abwesenheit entfernt.',
+	},
+	handover: {
+		title: 'Aufgaben abgeben?',
+		body: '{count, plural, one {Abwesenheit gespeichert. Eine Aufgabe von dir wird in der Zeit fällig.} other {Abwesenheit gespeichert. # Aufgaben von dir werden in der Zeit fällig.}}',
+		row: 'An {name}, fällig am {day}',
+		confirm: 'Abgeben',
+		keep: 'Bei mir lassen',
+		done: '{count, plural, one {# Aufgabe abgegeben.} other {# Aufgaben abgegeben.}}',
+		skipped:
+			'{count, plural, one {Eine Aufgabe wurde inzwischen geändert und bleibt, wie sie ist.} other {# Aufgaben wurden inzwischen geändert und bleiben, wie sie sind.}}',
+	},
+	restart: {
+		lying: '{count, plural, one {# Aufgabe ist überfällig} other {# Aufgaben sind überfällig}}',
+		action: 'Neu planen',
+		explain:
+			'Die Termine beginnen ab heute neu. Wer zuständig ist, bleibt, und nichts gilt als erledigt.',
+		row: '{day}, {name}',
+		confirm: 'Termine verschieben',
+		done: '{count, plural, one {# Termin verschoben.} other {# Termine verschoben.}}',
+		skipped:
+			'{count, plural, one {Eine Aufgabe wurde inzwischen geändert und bleibt, wie sie ist.} other {# Aufgaben wurden inzwischen geändert und bleiben, wie sie sind.}}',
 	},
 	divide: {
 		all: '{who, select, self {Alle {count, number} Aufgaben liegen bei dir} other {Alle {count, number} Aufgaben liegen bei {name}}}',
