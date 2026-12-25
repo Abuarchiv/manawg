@@ -1,5 +1,11 @@
 import type { Lexicon } from './types';
 
+/** The ways to write a weekday that Portuguese numbers: "2ª feira", "seg.", "segunda". */
+function feira(number: number, short: string, name: string): string[] {
+	const numbered = ['ª feira', 'ª-feira', '.ª feira', '.ª-feira'].map((end) => `${number}${end}`);
+	return [...numbered, short, name, `${name}s`, `${name} feira`, `${name}s-feiras`];
+}
+
 export default {
 	shopping: {
 		units: [
@@ -30,61 +36,11 @@ export default {
 		next: ['próximo', 'próxima', 'que vem'],
 		weekdayExtra: [
 			['dom.', 'domingos'],
-			[
-				'2ª feira',
-				'2ª-feira',
-				'2.ª feira',
-				'2.ª-feira',
-				'seg.',
-				'segunda',
-				'segundas',
-				'segunda feira',
-				'segundas-feiras',
-			],
-			[
-				'3ª feira',
-				'3ª-feira',
-				'3.ª feira',
-				'3.ª-feira',
-				'ter.',
-				'terça',
-				'terças',
-				'terça feira',
-				'terças-feiras',
-			],
-			[
-				'4ª feira',
-				'4ª-feira',
-				'4.ª feira',
-				'4.ª-feira',
-				'qua.',
-				'quarta',
-				'quartas',
-				'quarta feira',
-				'quartas-feiras',
-			],
-			[
-				'5ª feira',
-				'5ª-feira',
-				'5.ª feira',
-				'5.ª-feira',
-				'qui.',
-				'quinta',
-				'quintas',
-				'quinta feira',
-				'quintas-feiras',
-			],
-			[
-				'6ª feira',
-				'6ª-feira',
-				'6.ª feira',
-				'6.ª-feira',
-				'sex.',
-				'sexta',
-				'sextas',
-				'sexta feira',
-				'sextas-feiras',
-			],
+			feira(2, 'seg.', 'segunda'),
+			feira(3, 'ter.', 'terça'),
+			feira(4, 'qua.', 'quarta'),
+			feira(5, 'qui.', 'quinta'),
+			feira(6, 'sex.', 'sexta'),
 			['sáb.', 'sábados'],
 		],
 		// "Dom" is left out: it is the German cathedral.

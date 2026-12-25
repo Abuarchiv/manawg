@@ -74,10 +74,9 @@ export default {
 		and: ['en'],
 		between: ['tussen'],
 		rangeFrom: ['van'],
-		// "half 8" is 7:30 in Dutch.
+		// "half 8" is 7:30 in Dutch, "vijf voor half 8" 7:25; Flemish says "na" for "over".
 		minutesBefore: [
 			['half', -30],
-			// "vijf voor half 8" is 7:25.
 			['tien voor half', -40],
 			['vijf voor half', -35],
 			['vijf over half', -25],
@@ -88,7 +87,6 @@ export default {
 			['vijf voor', -5],
 			['tien over', 10],
 			['tien voor', -10],
-			// Flemish says "na" for "over".
 			['kwart na', 15],
 			['vijf na', 5],
 			['tien na', 10],
