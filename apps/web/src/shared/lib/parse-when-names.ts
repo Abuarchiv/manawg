@@ -56,3 +56,21 @@ export function weekdayNames(locales: readonly Locale[], lexicons: readonly Lexi
 	);
 	return vocabulary([...fromIntl, ...extra]);
 }
+
+/** What makes the number before it a count and not an hour: "10 Leute", "20 Euro". */
+export function countedPattern(lexicons: readonly Lexicon[]): string {
+	return alternation(
+		lexicons.flatMap(({ dates, money, shopping }) => [
+			...dates.countedNouns,
+			...money.currencyWords,
+			...shopping.units,
+			...shopping.packaging,
+		]),
+	);
+}
+
+/** Regex source for the words right behind an hour: no word boundary before them, "19h". */
+export function hourWordPattern(lexicons: readonly Lexicon[]): string {
+	const words = lexicons.flatMap(({ dates }) => dates.hourWords).map((word) => foldText(word));
+	return `(?:${words.join('|')})`;
+}

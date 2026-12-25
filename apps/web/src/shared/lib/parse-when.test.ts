@@ -334,3 +334,70 @@ test('takes a number of hours, years, degrees or dollars as no hour', () => {
 test('takes "Mié" before a time as Wednesday', () => {
 	check([['Mié 21h peli', 'es', '2026-12-30 21:00']]);
 });
+
+test('reads spoken half and quarter hours', () => {
+	check([
+		['heute um halb 8', 'de', '2026-12-28 07:30'],
+		['heute halb 8 abends', 'de', '2026-12-28 19:30'],
+		['heute abend um halb 8', 'de', '2026-12-28 19:30'],
+		['heute viertel nach 7 Uhr', 'de', '2026-12-28 07:15'],
+		['heute viertel vor 8', 'de', '2026-12-28 07:45'],
+		['heute halb 8 bis 9 Uhr abends', 'de', '2026-12-28 19:30'],
+		['hoy a las 8 y media', 'es', '2026-12-28 08:30'],
+		['hoy a las 8 y cuarto', 'es', '2026-12-28 08:15'],
+		['hoy a las 8 menos cuarto de la tarde', 'es', '2026-12-28 19:45'],
+		['hoy a las 10 y 30', 'es', '2026-12-28 10:30'],
+		['today half past 7pm', 'en', '2026-12-28 19:30'],
+		['today at quarter past 8', 'en', '2026-12-28 08:15'],
+		['quarter to 8 tonight', 'en', '2026-12-28 19:45'],
+	]);
+});
+
+test('gives no time where a spoken hour is ambiguous', () => {
+	check([
+		['heute um halb 3', 'de', '2026-12-28'],
+		['heute viertel nach 3 Uhr', 'de', '2026-12-28'],
+		['heute viertel 8 Uhr', 'de', '2026-12-28'],
+		['heute dreiviertel 8 Uhr', 'de', '2026-12-28'],
+		['today half 8pm', 'en', '2026-12-28'],
+		['halb 2 Liter Milch', 'de', null],
+		['hoy a las 10 y 30 personas', 'es', '2026-12-28 10:00'],
+	]);
+});
+
+test('joins two hours with "and" only after a between word', () => {
+	check([
+		['Tisch 3 und 18 Uhr', 'de', '2026-12-28 18:00'],
+		['room 4 and 7pm dinner', 'en', '2026-12-28 19:00'],
+		['hoy entre 19 y 21 h', 'es', '2026-12-28 19:00'],
+	]);
+});
+
+test('reads a word range with a spelled-out evening', () => {
+	check([
+		['today from 6 to 8 in the evening', 'en', '2026-12-28 18:00'],
+		['today from 7 to 9 in the evening', 'en', '2026-12-28 19:00'],
+		['hoy de 5 a 7 de la tarde', 'es', '2026-12-28 17:00'],
+		['heute von 6 bis 8 abends', 'de', '2026-12-28 18:00'],
+		['today from 6 to 8 people tonight', 'en', '2026-12-28'],
+		['today from 6 to 8', 'en', '2026-12-28'],
+	]);
+});
+
+test('takes lowercase dotted Spanish weekdays inside a text', () => {
+	check([
+		['el vie. 21h', 'es', '2027-01-01 21:00'],
+		['el lun. a las 7', 'es', '2027-01-04 07:00'],
+		['cena el jue. 20h', 'es', '2026-12-31 20:00'],
+		['nos vemos en el mar. 20h', 'es', '2026-12-28 20:00'],
+	]);
+});
+
+test('takes no month before a number that counts something', () => {
+	check([
+		['Jan 2 Kisten Bier holen', 'de', null],
+		['Jan 5 Euro', 'de', null],
+		['January 3 people', 'en', null],
+		['Jan 5, Kino', 'de', '2027-01-05'],
+	]);
+});

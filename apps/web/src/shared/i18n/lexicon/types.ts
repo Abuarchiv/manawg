@@ -32,6 +32,8 @@ export interface Lexicon {
 		 * capital and a time right behind: "Sat 8pm".
 		 */
 		weekdayShort: readonly [Words, Words, Words, Words, Words, Words, Words];
+		/** Dotted short names that are no ordinary word, so they count in lowercase: "vie.". */
+		weekdayLowercase: Words;
 		/** Introduces a time: "at 7". */
 		at: Words;
 		/** Follows the hour: "19 Uhr". */
@@ -42,8 +44,19 @@ export interface Lexicon {
 		countedNouns: Words;
 		/** Joins the two hours of a range: "19 bis 21 Uhr". */
 		until: Words;
-		/** Like `until`, but only between two bare hours: "zwischen 18 und 20 Uhr". */
+		/** Like `until`, but only behind a `between` word: "zwischen 18 und 20 Uhr". */
 		and: Words;
+		between: Words;
+		/** Opens a range that names no clock, so it needs the evening: "from 6 to 8 at night". */
+		rangeFrom: Words;
+		/** Words before an hour and the minutes they add to it: "quarter to 8". */
+		minutesBefore: readonly (readonly [string, number])[];
+		/** Words behind an hour after `at`, and the minutes they add to it: "a las 8 y media". */
+		minutesAfter: readonly (readonly [string, number])[];
+		/** Joins an hour after `at` to its minutes: "a las 10 y 30". */
+		minuteJoiner: Words;
+		/** Before a number they leave open which time is meant: "half 8". */
+		unclearClock: Words;
 		/** Joins a day to its month: "5 de enero", "3rd of May". */
 		of: Words;
 		/** Follows the day of the month in a date: "3rd", "3.". */

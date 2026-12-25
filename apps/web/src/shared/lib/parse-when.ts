@@ -2,7 +2,14 @@ import { lexiconOrder } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
 import { intlTag, LOCALES, type Locale } from '@/shared/i18n/locale';
-import { alternation, monthNames, vocabulary, weekdayNames } from './parse-when-names';
+import {
+	alternation,
+	countedPattern,
+	hourWordPattern,
+	monthNames,
+	vocabulary,
+	weekdayNames,
+} from './parse-when-names';
 
 export interface When {
 	/** `YYYY-MM-DD` */
@@ -44,13 +51,13 @@ function fold(text: string) {
 
 /**
  * The first of the words in the text; the longest one where several start at the same place. A
- * word with a dot counts only where `dot.before` follows it and, unless it opens the text, as
- * written with a capital: "so.", "do." or "mar." also end a sentence.
+ * word with a dot counts only where `dot.before` follows it and, unless it opens the text or is in
+ * `dot.lowercase`, as written with a capital: "so.", "do." or "mar." also end a sentence.
  */
 function findWord<T>(
 	text: string,
 	words: Map<string, T>,
-	dot?: { before: string; original: (index: number) => string },
+	dot?: { before: string; lowercase: Set<string>; original: (index: number) => string },
 ): Found<T> | null {
 	if (words.size === 0) return null;
 	const keys = [...words.keys()];
@@ -61,7 +68,7 @@ function findWord<T>(
 		dot && dotted.length ? `${wordPattern(dotted)}(?=${dot.before})` : '(?!)',
 	].join('|');
 	for (const match of text.matchAll(new RegExp(pattern, 'gu'))) {
-		if (dot && match.index > 0 && match[0].endsWith('.')) {
+		if (dot && match.index > 0 && match[0].endsWith('.') && !dot.lowercase.has(match[0])) {
 			const written = dot.original(match.index)[0];
 			if (written === written?.toLowerCase()) continue;
 		}
@@ -100,6 +107,8 @@ function explicitDate(
 	const ordinal = `(?:${suffixes.map((suffix) => foldText(suffix).replace('.', '\\.')).join('|')})?`;
 	// "mar. 19 h" is Tuesday at 19, not 19 March.
 	const anHour = ` ?${hourWordPattern(lexicons)}(?![\\p{L}\\p{N}])`;
+	// "Jan 2 Kisten", "Jan 5 Euro" count something.
+	const aCount = ` ?(?:[%€$]|${countedPattern(lexicons)})`;
 	const year = '(?:,? ?(?<year>20\\d{2})(?![\\d:]))?';
 	const capitalized = lexicons.flatMap(({ dates }) => dates.capitalizedMonths);
 	const patterns = [
@@ -110,7 +119,7 @@ function explicitDate(
 		// 5. Januar, 3 January, 5 de enero
 		`(?<![\\d.,:])(?<day>\\d{1,2})${ordinal} ?(?:${of} )?(?<name>${name})${year}`,
 		// January 3rd
-		`(?<name>${name})\\.? (?<day>\\d{1,2})${ordinal}(?![\\p{L}\\p{N}]|[.:]\\d|${anHour})${year}`,
+		`(?<name>${name})\\.? (?<day>\\d{1,2})${ordinal}(?![\\p{L}\\p{N}]|[.:]\\d|${anHour}|${aCount})${year}`,
 	];
 	const found = patterns.flatMap((pattern) =>
 		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap((match): Found<Date>[] => {
@@ -132,12 +141,6 @@ function explicitDate(
 		}),
 	);
 	return found.sort((a, b) => a.span[0] - b.span[0])[0] ?? null;
-}
-
-/** Regex source for the words right behind an hour: no word boundary before them, "19h". */
-function hourWordPattern(lexicons: readonly Lexicon[]): string {
-	const words = lexicons.flatMap(({ dates }) => dates.hourWords).map((word) => foldText(word));
-	return `(?:${words.join('|')})`;
 }
 
 /** A short weekday that counts only as written with a capital and followed by a time. */
@@ -183,6 +186,9 @@ function namedDay(
 		findWord(text, new Map(weekdays.filter((entry) => !short(entry)))) ??
 		findWord(text, new Map(weekdays.filter(short)), {
 			before: `,? ?(?:${at} )?\\d`,
+			lowercase: new Set(
+				lexicons.flatMap(({ dates }) => dates.weekdayLowercase.map((word) => foldText(word))),
+			),
 			original,
 		}) ??
 		shortWeekday(text, lexicons, original);
@@ -229,19 +235,15 @@ function timeOfDay(
 	const hourWords = hourWordPattern(lexicons);
 	const counted = lexicons.flatMap(({ dates }) => dates.countedHours);
 	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
-	const notAnHour = alternation(
-		lexicons.flatMap(({ dates, money, shopping }) => [
-			...dates.countedNouns,
-			...money.currencyWords,
-			...shopping.units,
-			...shopping.packaging,
-		]),
-	);
+	const notAnHour = countedPattern(lexicons);
+	// Behind a number that is an hour: no other word, no further digits, nothing counted.
+	const hourEnds = `(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${notAnHour}))`;
 	const hour = '(?<![\\d.,:/])(?<hour>\\d{1,2})';
-	// "19-21 Uhr" and "19 bis 21 Uhr" start at 19. "und" joins bare hours only, so no minutes before.
+	// "19-21 Uhr" and "19 bis 21 Uhr" start at 19. "und" needs "zwischen" right before the hour.
 	const joiners = alternation(lexicons.flatMap(({ dates }) => dates.until));
 	const and = alternation(lexicons.flatMap(({ dates }) => dates.and));
-	const joiner = `(?: ?[-–] ?| ${joiners} |(?<![:.]\\d{2}) ${and} )`;
+	const between = alternation(lexicons.flatMap(({ dates }) => dates.between));
+	const joiner = `(?: ?[-–] ?| ${joiners} |(?<=${between} \\d{1,2}) ${and} )`;
 	const until = `(?:${joiner}(?<until>\\d{1,2})(?:[:.]\\d{2})?)?`;
 	// "19 Uhr 30", but not "2h 30" or "19 Uhr 30 Euro".
 	const spoken = `(?:(?<=\\p{L}{3}) (?<spoken>[0-5]\\d)(?![\\p{L}\\p{N}]|[.,:]\\d| ?(?:[%€$]|${notAnHour})))?`;
@@ -268,7 +270,30 @@ function timeOfDay(
 		text,
 		lexicons.flatMap(({ dates }) => dates.notPm),
 	);
+	const offsetsBefore = vocabulary(lexicons.flatMap(({ dates }) => dates.minutesBefore));
+	const offsetsAfter = vocabulary(lexicons.flatMap(({ dates }) => dates.minutesAfter));
+	const minuteJoiner = alternation(lexicons.flatMap(({ dates }) => dates.minuteJoiner));
+	const unclear = alternation(lexicons.flatMap(({ dates }) => dates.unclearClock));
+	const rangeFrom = alternation(lexicons.flatMap(({ dates }) => dates.rangeFrom));
+	const before = alternation([...offsetsBefore.keys()]);
+	const after = alternation([...offsetsAfter.keys()]);
+	const suffix = `(?:(?<space> ?)(?<half>[ap])\\.?m| ?(?<word>${hourWords}))?`;
+	// halb 8, quarter to 8pm
+	const spokenBefore = `(?<before>${before}) ${hour}${until}${suffix}${hourEnds}`;
+	// viertel 8: no telling which time, so nothing else may read these digits
+	const unclearHour = `${unclear} (?<hour>\\d{1,2})`;
+	// a las 8 y media
+	const spokenAfter = `${at} ${hour} (?<after>${after})`;
+	// a las 10 y 30
+	const spokenMinutes = `${at} ${hour} ${minuteJoiner} (?<spoken>[0-5]\\d)${hourEnds}`;
+	// from 6 to 8 in the evening
+	const range = `${rangeFrom} ${hour} ${joiners} (?<until>\\d{1,2})${hourEnds}`;
 	const patterns = [
+		spokenBefore,
+		unclearHour,
+		spokenAfter,
+		spokenMinutes,
+		range,
 		// 7pm, 7:30 p.m.
 		`${hour}(?:[:.](?<minute>\\d{2}))?${until}(?<space> ?)(?<half>[ap])\\.?m(?![\\p{L}\\p{N}])`,
 		// 19 Uhr, 19.30 Uhr, 19h
@@ -278,14 +303,21 @@ function timeOfDay(
 		// 19:30
 		`${hour}:(?<minute>\\d{2})(?![\\d:])`,
 		// um 19, um 18.30; other dotted numbers are dates or prices
-		`${at} ${hour}(?:\\.(?<minute>00|15|30|45))?(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${notAnHour}))`,
+		`${at} ${hour}(?:\\.(?<minute>00|15|30|45))?${hourEnds}`,
 	];
-	/** Digits that one reading knows to be midnight, so no other may take them. */
-	const midnight = new Set<number>();
+	/** Digits that one reading knows to give no time, so no other may take them. */
+	const claimed = new Set<number>();
 	const found = patterns.flatMap((pattern, rank) =>
 		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap(
 			(match): (Found<string> & { rank: number; from: number })[] => {
 				const { hour: digits, half, space, word, until, spoken } = match.groups ?? {};
+				const { before, after } = match.groups ?? {};
+				const offset = offsetsBefore.get(before ?? '') ?? offsetsAfter.get(after ?? '');
+				const from = match.index + match[0].indexOf(digits ?? '');
+				if (pattern === unclearHour) {
+					claimed.add(from);
+					return [];
+				}
 				const minute = match.groups?.minute ?? spoken ?? '00';
 				const end = match.index + match[0].length;
 				let hours = Number(digits);
@@ -298,14 +330,15 @@ function timeOfDay(
 					const crosses = until !== undefined && hours > Number(until) % 12;
 					if ((half === 'p') !== crosses) hours += 12;
 				}
-				const bare = !match.groups?.minute && !half && (!word || word === 'h');
-				const from = match.index + match[0].indexOf(digits ?? '');
+				// A spoken half or quarter says nothing about morning or evening.
+				const bare =
+					!match.groups?.minute && !half && (offset !== undefined || !word || word === 'h');
 				if (word && counted.includes(word) && !until && !match.groups?.minute) return [];
 				const head = ungreeted.slice(0, match.index);
 				const tail = ungreeted.slice(end);
 				const night = !half && atNight(head, tail);
 				// "12 at night" is midnight and of either day, so it is no suggestion.
-				if (!half && hours === 12 && (night || inEvening(head, tail))) midnight.add(from);
+				if (!half && hours === 12 && (night || inEvening(head, tail))) claimed.add(from);
 				// "08:00" is already on the 24-hour clock.
 				const evening =
 					!half &&
@@ -314,16 +347,23 @@ function timeOfDay(
 					(inEvening(head, tail) || (night && hours >= 6));
 				// A small bare number is a time only next to such a word, and "2h" never is.
 				const small = bare && hours < FIRST_BARE_HOUR && (word === 'h' || !(evening || night));
-				if (hours > 23 || Number(minute) > 59 || small) return [];
+				if (pattern === range && !inEvening(head, tail) && !night) return [];
+				if (hours > 23 || Number(minute) > 59 || small) {
+					// "viertel nach 3 Uhr" must not be read again as 3 o'clock.
+					if (offset !== undefined) claimed.add(from);
+					return [];
+				}
 				if (evening) hours += 12;
-				const value = `${String(hours).padStart(2, '0')}:${minute}`;
+				const total = (hours * 60 + Number(minute) + (offset ?? 0) + 1440) % 1440;
+				const two = (part: number) => String(part).padStart(2, '0');
+				const value = `${two(Math.floor(total / 60))}:${two(total % 60)}`;
 				return [{ value, span: [match.index, end], rank, from }];
 			},
 		),
 	);
 	// The earliest hour; of two readings of the same digits, the one of the earlier pattern.
 	found.sort((a, b) => a.from - b.from || a.rank - b.rank);
-	return found.find(({ from }) => !midnight.has(from)) ?? null;
+	return found.find(({ from }) => !claimed.has(from)) ?? null;
 }
 
 /**
