@@ -95,7 +95,12 @@ const CATALOG_IMPORTERS = new Set([
 	// Reads only the small standalone.ts file of each language.
 	'src/shared/i18n/standalone.ts',
 ]);
-const LITERAL_EXEMPT_PREFIXES = ['src/shared/i18n/messages/', 'src/fixtures/'];
+const LITERAL_EXEMPT_PREFIXES = [
+	'src/shared/i18n/messages/',
+	// Words the text recognition reads, not copy that is shown.
+	'src/shared/i18n/lexicon/',
+	'src/fixtures/',
+];
 const LITERAL_EXEMPT_FILES = new Set(['src/app/opengraph-image.tsx']);
 
 const letterCount = (text) => (text.match(/\p{L}/gu) ?? []).length;
