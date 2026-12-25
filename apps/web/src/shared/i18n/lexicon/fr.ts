@@ -117,7 +117,6 @@ export default {
 		],
 	},
 	things: {
-		ownGroceries: { apple: /^pommes$/ },
 		chores: {
 			// "chat" alone is the English chat.
 			cat: /\blitiere|\bchatons?\b|\b(?:le|les|du|au|aux|mon|notre) chats?\b/,
@@ -152,14 +151,14 @@ export default {
 			towels: /\bserviettes? de (?:bain|toilette)|\b(?:laver|changer) les serviettes\b/,
 			laundry: /\blinge\b|\blessive\b|\bdraps?\b/,
 			iron: /repass(?:er|age)\b/,
-			wateringcan: /arros|\bplantes\b|\bjardin|\b(?:le|du|au) balcon\b/,
+			wateringcan: /\barros|\bplantes\b|\bjardin|\b(?:le|du|au) balcon\b/,
 			broom: /balayer|\bbalai|escaliers?\b|\bcouloir|\bla cave\b/,
 			pan: /\bcuisiner\b|faire a manger|preparer le (?:repas|diner)/,
 			// "courses" alone is an English plural.
 			tote: /\b(?:les|des|aux|de) courses\b|^courses\b/,
 			'spray:clean': /nettoy|\bmenage\b|recurer|detartr/,
 			'sofa:tidy':
-				/\brangement\b|\branger (?:l['’]|(?:le|la|les|son|sa|ses|mon|ma|mes|ton|ta|notre|nos)\b)|^ranger\b|\bsalon\b|canape/,
+				/\brangement\b|\branger (?:l['’]|(?:le|la|les|son|sa|ses|mon|ma|mes|ton|ta|notre|nos)\b)|^ranger$|(?<!(?:friseur|nagel|kosmetik|hair|nail|beauty|tanning) )\bsalon\b(?! (?:appointment|visit|termin)\b)|canape/,
 		},
 		groceries: {
 			kitchenroll: /essuie.tout|sopalin|papier absorbant/,
@@ -206,7 +205,7 @@ export default {
 			// Bare "pommes" is left to the German fries.
 			// The words before "pommes" stay outside the match, so German "2 Pommes" stays fries.
 			apple:
-				/\bpomme\b(?! de terre)|(?<=\b(?:des|de|les|kg|kilos?) |\d ?)pommes\b(?! de terre| frites| noisettes?)|\bpommes (?=(?:golden|gala|bio|rouges|vertes)\b)/,
+				/\bpomme\b(?! de terre)|(?<=\b(?:des|de|aux|les|kg|kilos?) |\d ?)pommes\b(?! de terre| frites| noisettes?)|\bpommes (?=(?:golden|gala|bio|rouges|vertes)\b)/,
 			pear: /\bpoires?\b/,
 			strawberry: /\bfraises?\b/,
 			blueberries: /myrtilles?/,
@@ -272,7 +271,7 @@ export default {
 			wine: /\bvins?\b|\bchampagne\b/,
 			beer: /\bbieres?\b/,
 			cocktail: /cocktail|\bpastis\b|\brhum\b/,
-			can: /\bsodas?\b|\bcoca\b|canettes?\b|limonade/,
+			can: /\bsodas?\b|\bcoca\b(?! de (?:san(?:t)?\b|llanda|verdura|recapte))|canettes?\b|limonade/,
 			water: /\beaux?\b/,
 			popcorn: /pop.?corn/,
 			pizza: /pizza/,
@@ -290,7 +289,7 @@ export default {
 			bulb: /electricite|\bedf\b|\bengie\b|\blampes?\b|\blumiere\b/,
 			router:
 				/box internet|freebox|livebox|bbox|bouygues|\bsfr\b|forfait (?:mobile|telephone|internet)/,
-			keys: /\bloyers?\b|\b(?:la|de) caution\b|^caution\b(?![:!])|depot de garantie|\bcles?\b|\bclefs?\b|assurance (?:habitation|logement)|charges locatives/,
+			keys: /\bloyers?\b|\b(?:la|de) caution\b|^caution(?=$| (?:de|du|appart\w*|logement|loyer|\d))|depot de garantie|\bcles?\b|\bclefs?\b|assurance (?:habitation|logement)|charges locatives/,
 			radiator: /chauffage|radiateur/,
 			'kettle:gas':
 				/\bgaz\b|(facture|note) d['’ ]?eau|\bcharges\b(?= (?:de copro|d['’ ]eau|de l))|^charges\b(?! (?:for|from|of)\b)/,
@@ -320,7 +319,7 @@ export default {
 			fries: /kebab|\bfrites\b|fast.?food/,
 			sushi: /sushi/,
 			icecream: /\bglaces?\b/,
-			bowl: /restaurant|\bau resto\b|^resto\b|\bdiner\b|(?<!petit.)dejeuner|\brepas\b|deliveroo/,
+			bowl: /restaurant|\bau resto\b|^resto$|^resto (?:du|avec|entre)\b|\bdiner\b|(?<!petit.)dejeuner|\brepas\b|deliveroo/,
 			coffee: /\bcafe\b|petit.?dej|brunch/,
 			plaster: /\bpharmacie|medecin|docteur|medicaments?/,
 			shampoo: /droguerie|parapharmacie/,
@@ -338,18 +337,18 @@ export default {
 			duck: /\bdouche|baignoire/,
 			drill: /bricolage|leroy merlin|castorama|brico ?depot|perceuse|\boutils?\b|etagere/,
 			swimring: /\bpiscine|\bplage\b|baignade/,
-			fuel: /\bessence\b|gazole|gasoil|carburant/,
+			fuel: /(?<!(?:vanilla|almond) )\bessence\b|gazole|gasoil|carburant/,
 			bike: /\bvelos?\b/,
 			'suitcase:stay':
 				/auberge|\bvols? (?:pour|vers|aller|retour)|billets? d['’ ]?avion|location de vacances/,
 			car: /parking|\bpeage\b|\bvoiture\b|covoiturage|blablacar/,
-			books: /\blivres?\b|bouquins?/,
+			books: /^(?:\d+ )?livres?\b|\b(?:un|le|les|des|mes|nos|de|acheter) livres?\b|bouquins?/,
 			'suitcase:travel':
 				/billets? (?:de )?train|\bsncf\b|\bnavigo\b|\bvoyage|\bvacances\b|week.?end (?:a|au|en)\b/,
-			box: /\bcolis\b|demenagement|\benvoi\b|\bla poste\b|\btimbres?\b/,
+			box: /\bcolis\b|demenagement|\benvoi\b|\bla poste\b|\btimbres\b|\b(?:un|des|de) timbres?\b|^timbres?$/,
 			pan: /casseroles?\b|\bpoele\b|ustensiles|\bcuisine\b/,
 			netbag: /\b(?:au|du) marche\b/,
-			tote: /leclerc|carrefour|\blidl\b|\baldi\b|intermarche|biocoop|\b(?:super|hyper) u\b|grand frais|monoprix|franprix|auchan|supermarche|epicerie|\b(?:les|des|aux|de) courses\b|^courses\b/,
+			tote: /leclerc|carrefour|\blidl\b|^aldi\b|\b(?:bei|von|vom|at|from|chez|en|bij|al) aldi\b|\baldi (?:sud|nord|einkauf)\b|intermarche|biocoop|\b(?:super|hyper) u\b|grand frais|monoprix|franprix|auchan|supermarche|epicerie|\b(?:les|des|aux|de) courses\b|^courses\b/,
 		},
 		events: {
 			cake: /anniversaire|\banniv\b/,
@@ -364,7 +363,7 @@ export default {
 			christmastree: /(?<!pere )\bnoel\b/,
 			gift: /pere noel secret|secret santa/,
 			tote: /vide.?grenier|brocante|marche aux puces/,
-			keys: /etat des lieux|proprietaire|\bproprio\b|bailleur|remise des cles|visites? (?:de l['’]|d['’]|du )(?:appart|logement)/,
+			keys: /etat des lieux|proprietaire|^proprio\b|\b(?:au|du|le|mon|notre) proprio\b|bailleur|remise des cles|visites? (?:de l['’]|d['’]|du )(?:appart|logement)/,
 			sofa: /casting/,
 			box: /emmenagement|demenagement/,
 			dice: /\bjeux?\b/,

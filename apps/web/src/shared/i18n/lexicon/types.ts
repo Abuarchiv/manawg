@@ -175,8 +175,6 @@ export interface Lexicon {
 		groceries: Record<GroceryRule, RegExp | null>;
 		expenses: Record<ExpenseRule, RegExp | null>;
 		events: Record<EventRule, RegExp | null>;
-		/** Grocery words that count only for this interface language: French "pommes" are no fries. */
-		ownGroceries?: Partial<Record<GroceryRule, RegExp>>;
 	};
 	/** Stripped from a post, as written, before it is matched; flags `iu`. */
 	post: {

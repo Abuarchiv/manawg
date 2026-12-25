@@ -145,16 +145,19 @@ export default {
 			kettle: /su isitici|caydanli[kg]|cay makine/,
 			mailbox: /\bposta(yi|lari)?\b|posta kutu|mektup/,
 			shovel: /\bkar (kure|temizl)|\bkarlari (kure|temizl)/,
-			leaves: /\byapraklar|\bcimen|\bcim(ler)?i? bic/,
+			leaves: /\byapraklar|\bcimen(ler|leri|i)?\b|\bcim(ler)?i? bic/,
 			yellowbin: /geri donusum|\bplastik/,
 			bluebin: /(?<!(tuvalet|havlu) )\bkagi[td](?! (havlu|mendil))|\bkagitlar/,
 			greenbin: /organik atik|\bkompost/,
 			'sofa:bulky': /kaba atik|\bmoloz|eski esya/,
-			trashbag: /\bcop(u|e|un|unu|ler|leri|lerini)?\b|\bcop (kutu|kova|poset|torba)/,
+			// Bare "cop" and "cope" are English.
+			trashbag:
+				/^cop$|\bcop(u|un|unu|ler|leri|lerini)\b|\bcop (kutu|kova|poset|torba|at\b|dok|cikar|gunu|nobeti)|\bcope at\b|\b(?:mutfak|banyo|aksam|sabah) cop\b/,
 			box: /\bkoli(ler|leri|yi)?\b|mukavva|\bkarton/,
 			crate: /depozito|\bsise(ler)?(i|yi)?\b|cam atik/,
 			vacuum: /supurge|\bhali(lar)?(i|yi)?\b/,
-			duck: /\bdus(u|a|un)?\b|dusakabin|\bkuvet/,
+			// "dus" alone is Dutch "so".
+			duck: /^dus$|\bdus(u|a|un)\b|\bdus (kabini|perdesi|temizl|al)|dusakabin|\bkuvet/,
 			'spray:bathroom':
 				/\bbanyo|pencere|\bayna|\bcamlar|\bcam(i)? sil|\blavabo(yu|lar|su|sunu|yi)\b/,
 			cloth:
@@ -210,7 +213,8 @@ export default {
 			eggs: /yumurta/,
 			wrap: /\blavas|\byufka|\bbazlama/,
 			croissant: /kruvasan|\bpogaca/,
-			bread: /\bekmek|\bekmeg|\bsimit\b|\bpide\b/,
+			bread:
+				/\bekmek|\bekmeg|\bsimit\b|\bpide\b(?! (?:cita|hora|el|la|los|las|un|una|pizza|al|a)\b)/,
 			bananas: /\bmuz(lar|u)?\b/,
 			juice: /meyve suyu|(portakal|elma|visne|seftali|nar) suyu/,
 			pineapple: /\bananas/,
@@ -246,7 +250,7 @@ export default {
 			cinnamon: /tarcin/,
 			// "un" alone is the Spanish article, so it counts only as the whole name.
 			flour: /(bugday|misir|pirinc) unu|^(\d+ ?(kg|kilo|paket) )?un$/,
-			salt: /\btuz(u)?\b|\bseker(i)?\b|baharat|karabiber|pul biber|\bkimyon|\bkekik/,
+			salt: /^(?:\d+ ?(kg|paket) )?tuz$|\btuzu\b|\bseker(i)?\b|baharat|karabiber|pul biber|\bkimyon|\bkekik/,
 			pasta: /makarna|\beriste|sehriye|spagetti|\bmanti\b/,
 			lentils: /mercimek/,
 			'tin:beans': /\bnohut|fasulye|barbunya|\bkonserve(si)?\b/,
@@ -267,7 +271,9 @@ export default {
 			ham: /pastirma|\bjambon/,
 			sausages: /\bsosis/,
 			meat: /\bkiyma|\bkofte|\bbiftek|(kirmizi|dana|kuzu) eti?\b|^(\d+ ?(kg|kilo|gr|g) )?et$/,
-			honey: /\bbal\b/,
+			// "bal" alone is a ball or a dance elsewhere.
+			honey:
+				/^(?:\d+ ?(kg|g|gr|kavanoz) )?bal$|\b(suzme|cicek|cam|petek) bali?\b|\bbal (kavanozu|al)\b/,
 			jam: /\brecel/,
 			cookies: /biskuvi|kurabiye|\bgofret|\bkraker|kedi dili/,
 			nuts: /\bfindi[kg]|\bfisti[kg]|\bceviz|\bbadem|kuruyemis/,
@@ -277,7 +283,7 @@ export default {
 			wine: /\bsarap|\bsarab/,
 			beer: /\bbira(lar|si)?\b/,
 			cocktail: /kokteyl|\bvotka|\braki\b/,
-			can: /\bkola\b|\bgazoz|mesrubat/,
+			can: /^(?:\d+ )?kola$|\bgazoz|mesrubat/,
 			// "su" alone is the Spanish "his", so it counts only as the whole name or with its container.
 			water:
 				/^(\d+ ?((lt|l|litre|sise) )?)?su$|(maden|icme) suyu|maden sodasi|damacana|\bsise su\b/,
@@ -286,7 +292,7 @@ export default {
 			bulb: /\bampul(u|ler)?\b/,
 			// "mum" alone is the English mother.
 			candle: /\bmumlar|^(\d+ )?mum$/,
-			battery: /\bpil(ler|leri|i)?\b/,
+			battery: /\bpil(ler|leri)\b|\bkalem pil|^(\d+ )?pil$/,
 			matches: /\bkibrit/,
 			lighter: /\bcakmak|\bcakmag/,
 			flowers: /\bcice[kg]/,
@@ -294,11 +300,11 @@ export default {
 			fries: /patates kizartmasi|kizarmis patates/,
 		},
 		expenses: {
-			powerstrip: /\bpriz|\bkablo(?!suz|lu)/,
+			powerstrip: /\bpriz(?!es?\b)|\bkablo(?!suz|lu)/,
 			bulb: /\belektrik(?!ci|er|li)|\bampul(u|ler)?\b|\blamba/,
 			router:
 				/\binternet|\bmodem|turk ?telekom|superonline|turknet|turkcell|telefon (faturasi|paketi)/,
-			keys: /\bkira(si|yi|lar)\b|^kira\b|(ev|oda|\d) kira\b|kiramiz|depozito|\baidat|anahtar|(ev|konut) sigorta|\bdask\b/,
+			keys: /\bkira(si|yi|lar)\b|^kira (?:odemesi|parasi|bedeli|faturasi|\d)|\bkira (?:odemesi|parasi|bedeli|faturasi)\b|(ev|oda|\d) kira\b|kiramiz|depozito|\baidat|anahtar|(ev|konut) sigorta|\bdask\b/,
 			radiator: /isinma|kalorifer|^kombi$|\bkombi(yi|nin| (bakim|fatura|tamir|servis|ariza|ayar))/,
 			'kettle:gas': /dogal ?gaz|\bsu (faturasi|parasi)|\bigdas\b|\biski\b/,
 			washing: /camasir makine|kurutma makine/,
@@ -320,7 +326,9 @@ export default {
 			gamepad: /oyun konsolu|video oyunu/,
 			dice: /\boyun(u|lar)?\b|\btavla\b/,
 			gift: /hediye|dogum gunu/,
-			'disco:party': /\bparti(si)?\b|\bkonser(i)?\b|senlik/,
+			// "parti" alone is "parts" in Italian and "I broke" in Portuguese.
+			'disco:party':
+				/^parti$|\bpartisi\b|\b(ev|dogum gunu|yilbasi|veda) parti\b|\bparti (icin|malzeme)|\bkonser(i)?\b|senlik/,
 			beer: /icecek|\bbira(lar|si)?\b/,
 			bowling: /\bbovling/,
 			burger: /\bhamburger/,
@@ -329,7 +337,7 @@ export default {
 			icecream: /dondurma/,
 			bowl: /restoran|lokanta|\byemek|\byemegi/,
 			coffee: /\bkahve|kahvalti/,
-			plaster: /eczane|\bdoktor|\bilac/,
+			plaster: /eczane|\bdoktor(?!arbeit|and|titel|hut)|\bilac/,
 			shampoo: null,
 			sofa: /\bkoltu[kg]|kanepe|mobilya/,
 			microwave: /mikrodalga/,
@@ -342,7 +350,7 @@ export default {
 			mat: /\bhali(lar)?(i|yi)?\b(?! saha)|\bkilim/,
 			linen: /carsaf|nevresim/,
 			towels: /(?<!kagit )\bhavlu(?! kagi)/,
-			duck: /\bdus(u|a|un)?\b(?! jeli)|dusakabin/,
+			duck: /^dus$|\bdus(u|a|un)\b|\bdus (kabini|perdesi|temizl|al)|dusakabin/,
 			drill: /\bnalbur|hirdavat|matkap/,
 			swimring: /\bhavuz|\bplaj/,
 			fuel: /\bbenzin|\bmazot|akaryakit/,
@@ -354,16 +362,16 @@ export default {
 			box: /\bkargo|nakliye|tasinma|\bkoli\b|trendyol|hepsiburada/,
 			pan: /mutfak/,
 			netbag: /\bpazar(?! (gunu|gunleri|gecesi|aksami|sabahi))(i|a|da|dan)?\b|\bmanav/,
-			tote: /\bbim\b|\ba ?101\b|\bmigros|\bsok\b|carrefoursa|\bbakkal|\bmarket(e|te|ten)\b|market alisveris|alisveris|^market$/,
+			tote: /\bbim\b|\ba ?101\b|\bmigros|\bsok(?= market|'?t[ae]n?\b| alisveris)|carrefoursa|\bbakkal|\bmarket(e|te|ten)\b|market alisveris|alisveris|^market$/,
 		},
 		events: {
 			cake: /dogum gunu|\byas gunu/,
-			football: /\bfutbol|\bmaci\b|\bmac (izle|var)|\bmaca git|hali saha/,
+			football: /\bfutbol|\bmaci\b|\bmac (izle|var)|\bmaca gi[dt]|hali saha/,
 			mat: /\byoga\b/,
 			dumbbell: /spor salonu|\bspora\b|spor yap|antrenman/,
 			books: /\bsinav|ders calis/,
 			toothbrush: /\bdisci(ye)?\b|dis hekimi|\bdis (randevu|doktor|kontrol)/,
-			stethoscope: /\bdoktor|hastane/,
+			stethoscope: /\bdoktor(?!arbeit|and|titel|hut)|hastane/,
 			backpack: /\bkamp(a|i)?\b|\bpiknik|doga yuruyusu/,
 			eastereggs: /paskalya/,
 			christmastree: /yilbasi|\bnoel\b/,

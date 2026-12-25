@@ -1,5 +1,6 @@
 import { foldText } from '../i18n/lexicon/fold';
 import { LEXICONS } from '../i18n/lexicon/index';
+import { OWN_WORDS, type OwnWords } from '../i18n/lexicon/own-words';
 import type { Lexicon } from '../i18n/lexicon/types';
 import { LOCALES, type Locale } from '../i18n/locale';
 import { CHORE_RULES, EVENT_RULES, EXPENSE_RULES, GROCERY_RULES } from './rules';
@@ -18,31 +19,42 @@ export type Thing = keyof typeof SIZES;
 type Rule = readonly [
 	thing: Thing,
 	patterns: Record<Locale, RegExp | null>,
-	own?: Partial<Record<Locale, RegExp>> | undefined,
+	own: Partial<Record<Locale, RegExp>>,
 ];
 
 const compile = <Id extends string>(
 	rules: readonly (readonly [Id, Thing])[],
 	words: (lexicon: Lexicon) => Record<Id, RegExp | null>,
-	own?: (lexicon: Lexicon) => Partial<Record<Id, RegExp>> | undefined,
+	own: (words: OwnWords) => Partial<Record<Id, RegExp>> | undefined,
 ): readonly Rule[] =>
 	rules.map(([id, thing]) => [
 		thing,
 		Object.fromEntries(LOCALES.map((locale) => [locale, words(LEXICONS[locale])[id]])) as Rule[1],
-		own &&
-			(Object.fromEntries(
-				LOCALES.map((locale) => [locale, own(LEXICONS[locale])?.[id]]),
-			) as Rule[2]),
+		Object.fromEntries(
+			LOCALES.map((locale) => [locale, own(OWN_WORDS[locale] ?? {})?.[id]]),
+		) as Rule[2],
 	]);
 
-const CHORES = compile(CHORE_RULES, (lexicon) => lexicon.things.chores);
+const CHORES = compile(
+	CHORE_RULES,
+	(lexicon) => lexicon.things.chores,
+	(words) => words.chores,
+);
 const GROCERIES = compile(
 	GROCERY_RULES,
 	(lexicon) => lexicon.things.groceries,
-	(lexicon) => lexicon.things.ownGroceries,
+	(words) => words.groceries,
 );
-const EXPENSES = compile(EXPENSE_RULES, (lexicon) => lexicon.things.expenses);
-const EVENTS = compile(EVENT_RULES, (lexicon) => lexicon.things.events);
+const EXPENSES = compile(
+	EXPENSE_RULES,
+	(lexicon) => lexicon.things.expenses,
+	(words) => words.expenses,
+);
+const EVENTS = compile(
+	EVENT_RULES,
+	(lexicon) => lexicon.things.events,
+	(words) => words.events,
+);
 
 /** Whether the match of `pattern` holds all of `match`. */
 function covers(pattern: RegExp | null, text: string, match: RegExpExecArray): boolean {
@@ -60,7 +72,7 @@ function covers(pattern: RegExp | null, text: string, match: RegExpExecArray): b
 function find(rules: readonly Rule[], text: string, ui: Locale): Thing | undefined {
 	const words = foldText(text);
 	for (const [thing, patterns, own] of rules) {
-		if (patterns[ui]?.test(words) || own?.[ui]?.test(words)) return thing;
+		if (patterns[ui]?.test(words) || own[ui]?.test(words)) return thing;
 		for (const pattern of Object.values(patterns)) {
 			const match = pattern?.exec(words);
 			if (match)

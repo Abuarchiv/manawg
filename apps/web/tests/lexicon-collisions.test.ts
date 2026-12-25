@@ -5,6 +5,8 @@ import { parseReceipt } from '../src/features/expenses/receipt';
 import { parseShoppingInput } from '../src/features/shopping/parse-shopping-input';
 import type { Locale } from '../src/shared/i18n/locale';
 import { parseWhen } from '../src/shared/lib/parse-when';
+import { choreThing, eventThing, expenseThing, groceryThing } from '../src/shared/things/index';
+import { postThing } from '../src/shared/things/post-thing';
 
 // A word one lexicon adds must not fire on text written in another language.
 
@@ -544,4 +546,151 @@ for (const [text, ui, amount] of AMOUNTS) {
 	test(`buildAnnouncementPrefill(${text}) in ${ui}`, () => {
 		assert.equal(buildAnnouncementPrefill(text, ui).amountStr, amount);
 	});
+}
+
+// Photos. Each entry is `input @ui function=photo`, several to a line, separated by ` ; `: the text
+// that hit a word of another language, then the reading the word was added for. The functions are
+// c(hore), g(rocery), e(xpense), (e)v(ent) and p(ost); "-" is no photo.
+const PHOTOS = `
+Bin ich dran mit Putzen? @de c=spray v=spray ; Take out the bins @en c=trashbag ; bin @en c=trashbag ; Bin day @en c=trashbag ; Empty the bin @de c=trashbag ; Put the bin out @en c=trashbag
+Recycling bin @en c=yellowbin ; Hallo sagen bei den Nachbarn @de c=gloves v=- ; Sweep the hall @en c=broom ; Hallway @en c=broom ; Halls @de c=broom ; Halloween Deko @de c=gloves v=-
+Fahrt nach Halle @de c=gloves v=- ; Turnhalle Miete @de c=gloves ; Marshall Lautsprecher kaufen @de c=gloves v=- ; Doktorarbeit drucken @de e=receipt v=- ; Doktor @tr e=plaster v=stethoscope
+doktora gidiyoruz @de v=stethoscope ; Doktor parası @tr e=plaster ; Paket schicken @de c=gloves g=- ; Chicken @en g=chicken ; chickens @de g=chicken
+Wer plant die Party? @de c=gloves e=disco v=disco ; Water the plant @en c=wateringcan ; plants @de c=wateringcan e=plant ; plant @en c=wateringcan e=plant ; a new plant @en e=plant
+een plant @nl e=plant ; nieuwe plant @de e=plant ; Putzen geplant @de c=spray ; Anna aus Washington kommt @de v=- c=gloves ; wash bedding @en c=laundry ; washing @de c=laundry
+Gift gegen Ratten @de e=receipt v=- ; gift @en e=gift v=gift ; birthday gift @de e=gift ; Cop Kostüm Karneval @de c=gloves v=- ; çöp @tr c=trashbag ; Çöpü at @de c=trashbag
+çöp kutusu @de c=trashbag ; Çöpleri çıkar @tr c=trashbag ; mutfak çöpü @de c=trashbag ; Geld an Gary @de e=receipt v=- c=gloves ; gary @pl c=dishes ; umyć gary @de c=dishes
+Pozmywać gary @en c=dishes ; Training Beitrag @de e=receipt v=- ; train @en e=suitcase ; train tickets @de e=suitcase ; trains @de e=suitcase ; Zusammen trainieren @de v=- e=receipt
+Trainer bezahlen @de e=receipt ; Wer trainiert mit? @de v=- ; Praxis @de e=receipt v=- ; bij de praxis @nl e=drill ; bij praxis @de e=drill ; Noten @de e=receipt v=- ; zakje noten @nl g=nuts
+notenmix @de g=nuts ; Dustere Keller aufräumen @de c=broom v=broom ; dusting @en c=cloth ; dust the shelves @de c=cloth ; dusty @en c=cloth ; Ich leite das Treffen @de c=gloves g=- e=receipt
+leite @pt g=milk ; Comprar leite @de g=milk ; 2 leite @de g=milk ; Kira Geburtstag @de e=gift ; kira @tr e=keys ; Ocak kira ödemesi @de e=keys ; kirası @de e=keys ; ev kira @tr e=keys
+kira parası @de e=keys ; Geld von Mel @de e=receipt c=gloves v=- ; mel @pt g=honey ; frasco de mel @de g=honey ; mel de abelha @de g=honey ; Ranger-Tour im Nationalpark @de v=- c=gloves
+Ranger @fr c=sofa ; ranger la chambre @de c=sofa ; Friseursalon Termin @de v=- c=gloves ; salón @es c=sofa ; salon @fr c=sofa ; salon @pl c=sofa ; ordenar el salón @de c=sofa
+sprzątanie salonu @de c=spray ; Friseur Salon @de v=- c=gloves ; Hot Dog Brötchen @de g=bread c=bread e=bread ; Walk the dog @en c=dog ; dog food @de g=dog e=dog
+Snowboard Verleih @de c=gloves v=- ; shovel snow @en c=shovel ; snow @de c=shovel ; Björn Borg Unterwäsche @de e=receipt v=laundry ; borg @nl e=keys ; de borg terug @de e=keys
+Ironman Startgebühr @de c=gloves v=- ; iron @en c=iron ; ironing @de c=iron ; Ironie Abend @de c=gloves ; Power Riegel kaufen @de e=receipt v=- ; power @en e=bulb ; power bill @de e=bulb
+Hausordnung beachten @de e=receipt v=- ; beach @en e=swimring ; beach day @de e=swimring ; Throw out bad food @en c=gloves ; Bad putzen @en c=spray ; Bad @de c=spray ; das Bad @en c=spray
+Putzen Bad @de c=spray ; Fenster im Bad @de c=spray ; Throw out bad food @de c=gloves ; Bad weather umbrella @en e=receipt v=- ; Bad @de e=duck ; neues fürs Bad @de e=duck
+Bad weather umbrella @de e=receipt v=- ; Present for brother @en c=gloves g=- e=receipt v=- ; Brot @de g=bread ; Vollkornbrot @en g=bread ; brothers @en g=- ; brother-in-law @de g=-
+Snacks especially for Sam @en c=gloves e=receipt v=- ; especias @es g=salt ; especia @de g=salt ; Call the cop @en c=gloves v=- ; Cope with mess @en c=gloves v=-
+Cope with mess @de c=gloves v=- ; Pay hundred back @en c=gloves g=- e=receipt v=- ; Hund füttern @en c=dog ; Hundefutter @en g=dog e=dog ; hundreds @de c=gloves ; Call Gary @en c=gloves
+Gary owes @en e=receipt v=- ; garnek @pl e=pan ; garnki @de e=pan ; Raffle prize @en e=receipt v=- ; priz @tr e=powerstrip ; yeni prizler @de e=powerstrip ; Raffle prizes @de e=receipt v=-
+Extended guarantee @en e=receipt g=- ; Tee @en g=tea ; Pfefferminztee @en g=tea ; Kräutertee @de g=tea ; Kamillentee @de g=tea ; Schwarztee @de g=tea ; Früchtetee @de g=tea
+Grüntee @de g=tea ; Rooibostee @de g=tea ; Salbeitee @de g=tea ; Hustentee @de g=tea ; Fencheltee @de g=tea ; Residents committee fee @en e=receipt g=- ; New settee @en g=- e=receipt
+Cave tour @en c=gloves v=- ; cave @pt c=broom ; limpar a cave @de c=broom ; arrumar a cave @en c=broom ; New pan @en e=receipt g=- c=gloves ; pan @es g=bread ; pan integral @es g=bread
+Frying pan @de e=receipt g=- ; Mel owes for pizza @en e=pizza c=pizza ; Call Mel @en e=receipt c=gloves ; Meeting regarding rent @en c=gloves ; regar @es c=wateringcan
+regar las plantas @de c=wateringcan ; Regards @de c=gloves ; Regardless @en c=gloves ; Hack night @en c=gloves g=- e=receipt v=- ; Hackfleisch @en g=meat ; Hack @de g=meat
+500g Hack @en g=meat ; Account got hacked @en g=- e=receipt ; Muslim feast @en e=receipt v=- g=- ; Müsli @en g=muesli ; Muslimischung @de g=muesli ; Essential supplies @en e=receipt v=-
+Essen @en e=bowl ; Auto renewal @en e=receipt v=- ; Auto @de e=car ; auto @nl e=car ; Auto Versicherung @en e=car ; Biology homework @en c=gloves ; Biomüll @en c=greenbin
+Bio rausbringen @de c=greenbin ; Biology textbook @en e=receipt v=- ; Biomarkt @en e=netbag ; Sal owes @en e=receipt c=gloves v=- ; sal @es g=salt ; sal @pt g=salt
+Call Sal @de e=receipt c=gloves ; Kira birthday @en e=gift ; Vaccine dose @en e=receipt v=- g=- ; Dose Mais @en g=corn ; eine Dose @de g=can ; 2 Dosen @en g=can ; Limo hire @en e=receipt v=-
+Limo @en g=can ; Zitronenlimo @de g=lemon ; Limonade @de g=can ; Vanilla essence @en e=receipt v=- ; essence @fr e=fuel ; l'essence @de e=fuel ; plein d'essence @en e=fuel
+Cha cha class @en v=- e=receipt c=gloves ; chá @pt g=tea ; chá verde @de g=tea ; Walking cane @en c=gloves g=- e=receipt v=- ; cane @it c=dog ; il cane @de c=dog ; i cani @en c=dog
+Hair salon @en c=gloves v=- ; Salon appointment @en c=gloves v=- ; Kat owes @en c=gloves g=- e=receipt v=- ; kat @nl c=cat g=cat e=cat ; de kat voeren @de c=cat ; onze kat @en c=cat e=cat
+katten @de c=cat ; kattenvoer @en g=cat ; Kit Kat @en c=gloves g=- e=receipt ; Caution tape @en e=receipt v=- ; caution @fr e=keys ; la caution @de e=keys ; caution appartement @de e=keys
+caution 500 @en e=keys ; Bin bags are empty @en p=trashbag ; ich bin da @de p=- ; Bin gleich da @de p=- ; Bin bags are empty @de p=trashbag ; Salsa @es g=- ; salsa @pt g=basil
+ramo de salsa @de g=basil ; 2 salsa @es g=- ; 2 salsa @pt g=basil ; Recoger la carta certificada @es c=mailbox ; carta @it c=bluebin ; buttare la carta @de c=bluebin
+Enviar la carta @es c=mailbox ; Viaje a Cabo de Gata @es v=suitcase e=suitcase ; cabo @pt e=powerstrip ; cabos @de e=powerstrip ; novo cabo HDMI @en e=powerstrip
+Resto de la compra @es e=tote v=tote ; resto @fr e=bowl ; Pide cita al médico @es c=gloves ; pide @tr g=bread ; kıymalı pide @de g=bread ; Limpiar la planta de arriba @es c=spray
+Fregar la planta baja @es c=gloves ; Carro de la compra @es e=tote v=tote ; carro @pt e=car ; carro novo @de e=car ; Depósito de gasolina @es e=fuel v=fuel ; deposit @en e=keys
+depósito da casa @de e=receipt ; Llenar el depósito @es e=fuel ; Preparativos de la fiesta @es e=disco v=disco ; Reparatur @en e=wrench ; Fahrradreparatur @de e=wrench
+Moviendo muebles @es e=sofa v=sofa ; movie night @en e=popcorn ; movies @de e=popcorn ; Disfraz de Halloween @es v=- ; Altavoz Marshall @es v=- ; Coca de San Juan @es g=- e=receipt
+coca @fr g=can ; coca @it g=can ; Arreglar el timbre @es e=receipt v=- ; timbre @fr e=box ; timbres @de e=box ; des timbres @en e=box ; un timbre @de e=box
+Cambiar la contraseña del wifi @es c=gloves ; Rasen mähen @en c=leaves ; Kunstrasen @de c=leaves ; Burro de ropa @es e=receipt g=- ; burro @it g=butter ; comprare il burro @de g=butter
+Disfraz de burro @es g=- ; Cartucho de tinta @es e=printer v=printer ; tinta @pt e=paint ; tintas @de e=paint ; Tinta para la impresora @es e=printer ; Film transparente @es e=receipt v=-
+Film @de e=popcorn ; film @en e=popcorn ; film @it e=popcorn ; film @nl e=popcorn ; Papel film @es e=receipt v=- ; Manga pastelera @es g=- e=receipt ; manga @pt g=mango ; mangas @de g=mango
+Cómic manga @es g=- e=receipt ; Camiseta de manga corta @es g=- e=receipt ; Consulta con el casero @es v=keys ; consulta @pt v=stethoscope ; consulta no dentista @de v=toothbrush
+Batería de cocina @es g=- ; bateria @pl g=battery ; 2 baterie @de g=battery ; Los treinta de Laura @es v=- e=receipt ; trein @nl e=suitcase ; met de trein @de e=suitcase
+treinkaartje @en e=suitcase ; Appeler le proprio @fr c=gloves ; Forfait appels @fr g=- c=gloves ; appel @nl g=apple ; appels @de g=apple ; 6 appeltjes @de g=apple ; handappel @nl g=apple
+Appel au syndic @fr g=- c=gloves ; Vaccin rappel @fr g=- c=gloves ; Plombier appelé @fr g=- c=gloves ; La fenêtre est restée ouverte @fr g=- ; Table achetée @fr g=-
+Chambre d'amie invitée @fr g=- ; Montée d'escalier @fr g=- ; Demande rejetée @fr g=- ; Regarder le compteur @fr c=gloves ; Laver le plancher @fr c=gloves ; planchar @es c=iron
+plancha la ropa @de c=laundry ; Planche à découper @fr c=gloves ; tabla de planchar @de c=iron ; plancha @es c=iron ; Prélèvement automatique @fr e=receipt ; tomates @es g=tomatoes
+Tomaten @en g=tomatoes ; tomato @de g=tomatoes ; automate @fr g=- ; cherrytomaten @nl g=tomatoes ; Kirschtomaten @en g=tomatoes ; Halloween @fr v=- ; Courses au magasin biologique @fr c=tote
+Bio @de c=greenbin ; Huile essentielle de lavande @fr e=oil ; Location limousine @fr e=receipt ; limo @de g=can ; Limonade @en e=lemon ; Dose de levure @fr g=-
+Une tonne de linge @fr c=laundry ; Tonne rausstellen @en c=trashbag ; die Tonnen @de c=trashbag ; Tickets resto @fr e=receipt ; Zugticket @en e=suitcase ; tickets @en e=suitcase
+Ticket @de e=suitcase ; Ticket de caisse @fr e=receipt ; Couches bébé @fr e=receipt ; couch @en e=sofa ; neue Couch @de e=sofa ; Couchtisch @de c=cloth ; Sac de coucher @fr e=receipt
+Cours d'accouchement @fr e=receipt ; Tarte aux pommes @fr g=apple ; 2 Pommes @de g=fries ; Pommes @fr e=apple ; Pommes @de e=fries ; Pommes frites @fr e=fries ; Pommes rot weiß @de e=fries
+Aider le père de Julie @fr c=gloves ; pere @it g=pear ; pera @de g=pear ; 1 kg di pere @de g=pear ; le pere @en g=pear ; Je te dois 10 balles @fr e=receipt ; te @es g=tea ; 2 té @es g=tea
+té verde @de g=tea ; Crêpes minces @fr g=- ; mince @en g=meat ; minced beef @de g=meat ; Bal de promo @fr v=- ; bal @tr g=honey ; 1 kavanoz bal @de g=honey ; süzme bal @en g=honey
+Vis et chevilles @fr g=- ; vis @nl g=fish ; verse vis @de g=fish ; Des vis @fr g=- ; Pistolet à colle @fr g=- ; pistolets @nl g=bread ; pistolet @nl g=bread
+Réparer les portes @fr e=receipt ; portes @pt e=box ; portes de envio @de e=box ; Poignées de portes @fr e=receipt ; Séance psy @fr v=- ; Cotisation club de tennis @fr e=receipt
+Club @de e=disco ; club @en e=disco ; Carnet de santé @fr c=gloves ; carne @es g=meat ; Peindre le pan de mur @fr e=receipt ; Super week-end entre colocs @fr e=receipt
+supermarket @en e=tote ; supermercado @es e=tote ; al super @es e=tote ; super @de e=tote ; super @en e=tote ; super @es e=tote ; Plein de Super 98 @fr e=receipt
+Les courses car c'est mon tour @fr e=tote ; car @en e=car ; car wash @de e=car ; Forfait remontées mécaniques @fr e=receipt ; remont @pl e=wrench ; remontu łazienki @de e=wrench
+Nous irons à la déchetterie @fr c=gloves ; Te lo ricordo @it c=gloves ; Per te: la spesa @it g=- ; Il mio proprio turno @it v=- ; au proprio @fr v=keys ; le proprio @de v=keys
+proprio @fr v=keys ; Le mie cose @it g=- c=gloves e=receipt ; mie @nl g=pasta ; bami mie @de g=pasta ; Resto a casa @it v=- ; Gita al porto @it e=receipt ; Porto @de e=box
+Briefporto @en e=box ; Rapporto spese @it e=receipt ; Non sopporto il disordine @it e=receipt ; Riporto le bottiglie al super @it e=tote ; Porto giù la spazzatura @it v=trashbag
+Dividere in parti uguali @it e=receipt ; parti @tr e=disco ; ev partisi @de e=disco ; Siamo soli stasera @it v=- ; sól @pl g=salt ; paczka soli @de g=salt ; Super serata @it v=-
+Preparato la cena @it e=bowl ; Regalo per Gary @it c=gloves ; È nata Sofia @it v=- ; nata @es g=milk ; nata montada @de g=milk ; 2 nata @es g=milk ; Fegato di vitello @it v=- c=gloves
+fegen @en c=broom ; Feg den Flur @de c=broom ; Visite mediche @it v=stethoscope ; visit @en v=suitcase ; Decorazioni di Halloween @it c=gloves ; Cassa Marshall @it c=gloves
+Leggere attentamente il contratto @it v=- ; tentamen @nl v=books ; Pregare @it c=gloves ; Fregare le piastrelle @it c=gloves ; Seconda dose di vaccino @it v=-
+Birra bionda @it e=beer c=beer ; Tinta bionda @it c=gloves ; Ricambio grilletto @it e=receipt ; Grillen @en e=sausages ; grill @en e=sausages ; grilling @de e=sausages ; Hot dog @it g=-
+Essendo il mio turno @it v=- ; Olio essenziale @it e=oil v=oil ; Comprare i post-it @it c=tote ; Post holen @en c=mailbox ; post @en e=box ; Pulizia post festa @it c=spray
+Comprare un calibro @it e=tote ; libro @es e=books ; libros @de e=books ; Tappare i buchi @it e=receipt ; Buch @de e=books ; Bücher @en e=books ; Noleggio limousine @it e=receipt
+Lavare i capi di seta @it c=gloves ; setas @es g=mushroom ; seta @es g=mushroom ; Cibo per la tartaruga @it e=receipt ; tarta @es e=cake ; Nog te betalen @nl e=receipt ; Te doen @nl c=gloves
+Nog te betalen @de e=receipt ; Dus even opruimen @nl c=sofa ; duş @tr c=duck ; duşu temizle @de c=duck ; duşakabin @de c=duck ; küvet @de c=duck ; Hallo zeggen nieuwe buren @nl c=gloves
+Halloween versiering @nl c=gloves ; Wanneer opruimen @nl c=sofa ; Wanne @de c=duck ; Badewanne @en c=duck ; Reis naar Parijs @nl e=suitcase ; Reis @de g=rice e=rice
+Bal voor de kinderen @nl e=receipt ; Spul opruimen @nl c=sofa ; Spülen @en c=dishes ; Geschirr spül @de c=dishes ; Papieren regelen @nl c=gloves ; Papier @de c=bluebin
+Altpapier @en c=bluebin ; Papierwerk doen @nl c=gloves ; Wat een bende @nl c=gloves ; bende @it g=plaster ; bende elastiche @de g=plaster ; Verboden spullen weghalen @nl c=gloves
+Boden wischen @en c=mop ; Fußboden @de c=mop ; Aangeboden spullen ophalen @nl c=gloves ; Bioscoop kaartjes regelen @nl c=gloves ; Biologische boodschappen halen @nl c=tote
+Goedkoper abonnement @nl e=receipt ; koper @pl g=basil ; koperek @de g=basil ; Verkoper betalen @nl e=receipt ; Storten op de rekening @nl e=receipt ; Torte @en e=cake ; Torten @de e=cake
+Vet leuke avond @nl e=receipt v=- ; vet @en e=stethoscope ; vet bill @de e=stethoscope ; the vet @de e=stethoscope ; Vet voor de fiets @nl e=bike ; Training betalen @nl e=receipt
+Trainer betalen @nl e=receipt ; Pil halen @nl g=- ; pil @tr g=battery ; 4 pil @de g=battery ; kalem pil @de g=battery ; Nieuwe pan @nl e=pan ; Automatisch incasso @nl e=receipt
+Giftig afval @nl e=receipt ; gifts @en e=gift ; Limonade @nl g=can ; limon @tr g=lemon ; limón @es g=lemon ; limones @de g=lemon ; limonlar @de g=lemon ; Massage rug @nl e=receipt
+rug @en e=mat ; new rug @de e=mat ; Gesprek over de betrekking @nl v=- ; trekking @it v=backpack ; Wasrek inklappen @nl c=gloves ; Lappen @en g=cloth ; Putzlappen @de g=cloth
+Pan hydraulik @pl c=gloves g=- ; Pan Marek @pl c=gloves g=- ; Wyrzucić te śmieci @pl g=- e=receipt ; Te rachunki @pl g=- e=receipt ; Za te bilety @pl c=gloves
+Kocham pizzę @pl c=pizza v=pizza ; Kochen @en c=pan ; Koch heute @de c=pan ; kochst du @de c=pan ; Kochanie kup mleko @pl c=milk ; Kochamy porządek @pl c=sofa v=sofa
+Sklep tuż obok @pl c=gloves g=- e=receipt v=- ; tuz @tr g=salt ; 1 kg tuz @tr e=salt ; Paczka tuż po świętach @pl g=- ; Powiesić panno @pl c=gloves ; panno @it g=cloth
+Kupić panno na ścianę @pl e=receipt ; Zrzutka panna młoda @pl c=gloves e=receipt ; panna @it g=milk ; panna da cucina @de g=milk ; Wieczór panieński, panna młoda @pl v=- e=receipt
+Bierz klucze @pl c=gloves ; Bier @en g=beer ; bier @nl g=beer ; Bierzemy kredyt na lodówkę @pl g=- ; Kto bierze śmieci @pl e=receipt ; Bierzcie pizzę @pl c=pizza g=pizza
+Oddać kasę @pl c=gloves g=- e=receipt ; Käse @en g=cheese ; Frischkäse @en g=cheese ; kase @de g=cheese ; Käsekuchen @en e=cake ; Oddać kasę za prąd @pl c=gloves g=- e=bulb
+Biorę pranie @pl c=laundry e=receipt ; Bio @en c=greenbin ; Bioabfall @de c=greenbin ; Biorą śmieci w piątek @pl c=trashbag ; Biorą gabaryty @pl e=receipt
+Naostrzyć nóż @pl c=gloves g=- e=receipt ; noz @pt g=nuts ; nozes @de g=nuts ; 1 kg de nozes @en g=nuts ; Seans wywoływania ducha @pl c=gloves v=- e=receipt ; ducha @es c=duck e=duck
+limpiar la ducha @de c=duck ; Pistolet do silikonu @pl c=gloves g=- e=receipt ; Pistolet na klej @pl g=- ; Cena biletu @pl e=suitcase v=suitcase ; cena @es e=bowl ; cena @it e=bowl
+la cena @de e=bowl ; cena con amigos @de e=bowl ; Sprawdzić cena @pl e=receipt v=- ; Cena biletów @pl e=suitcase ; Toast za Anię @pl c=gloves g=- e=receipt ; toast @de g=bread
+toast @en g=bread ; Toast kaufen @de g=bread ; Toast noworoczny @pl c=gloves g=- e=receipt ; Szampan na toast @pl g=- e=receipt ; Klej super glue @pl e=receipt v=-
+Super słuchawki @pl e=receipt v=- ; Kupić sok @pl e=juice ; şok market @de e=tote ; ŞOK'tan @tr e=tote ; Sok pomarańczowy @pl e=juice v=juice ; Wymiana koła @pl c=gloves g=- e=receipt v=-
+kola @tr g=can ; 2 şişe kola @tr g=can ; Posprzątać kąt @pl c=spray g=- e=receipt v=spray ; Kąt padania @pl g=- ; Wyjść na papierosa @pl c=gloves v=- ; Zapłacić za papierosy @pl c=gloves v=-
+Dekoracje na Halloween @pl c=gloves v=- ; Głośnik Marshall @pl c=gloves v=- ; Wyjazd na snowboard @pl c=gloves v=- ; Não te esqueças da reunião @pt c=gloves e=receipt
+Importas-te de limpar @pt g=- e=receipt ; Dar-te a chave @pt c=gloves ; Mais fruta @pt c=gloves g=- e=receipt v=- ; Mais @de g=corn ; 2 Mais @de g=corn ; mais @it g=corn ; maïs @nl g=corn
+Dose Mais @de g=corn ; maiskolf @nl g=corn ; Pagar mais tarde @pt e=receipt ; Mais sacos @pt g=- ; Mais guardanapos @pt g=- ; Ei pessoal @pt c=gloves g=- e=receipt v=- ; Ei @de g=eggs
+1 Ei @en g=eggs ; 6 Eier @en g=eggs ; ein Ei @de g=eggs ; Ei malta, o condomínio @pt c=gloves ; Jantar no próprio dia @pt v=bowl ; Algo especial @pt c=gloves g=- e=receipt v=-
+Consulta de especialista @pt c=gloves e=receipt ; Cervejas especiais @pt g=beer ; Resto das obras @pt e=receipt ; Entrada livre @pt v=- e=receipt ; livre @fr e=books ; un livre @de e=books
+des livres @en e=books ; 2 livres @en e=books ; Quarto livre @pt e=receipt v=- ; Dia livre @pt e=receipt v=- ; Entregar o IRS @pt c=gloves ; Carregar o passe @pt c=gloves
+Descarregar a máquina @pt c=gloves ; Lavar os carros @pt c=gloves ; arroser @fr c=wateringcan ; arrosage @de c=wateringcan ; Comprar cigarros @pt c=tote
+Passeio na floresta @pt c=gloves e=receipt ; flores @es g=flowers e=flowers ; Mensalidade do treino @pt e=receipt ; trein @nl e=suitcase ; treinreis @de e=suitcase ; Super Bock @pt e=beer
+Super-Homem @pt e=receipt v=- ; Vinho do Porto @pt e=wine v=wine ; Importo @pt e=receipt ; Comando dos portões @pt e=receipt ; Proposta aceite @pt c=gloves g=- e=receipt v=-
+aceite @es g=oil ; aceite de oliva @de g=oil ; 1 l de aceite @es g=oil ; comprar aceite @de g=oil ; Carta de condução @pt c=gloves v=- ; Carta registada @pt c=gloves v=-
+Enviar carta ao senhorio @pt c=mailbox v=keys ; Aquela cena da porta @pt e=receipt v=- ; Lavar o prato @pt c=gloves ; il prato @it c=leaves ; Comprar medicação @pt g=-
+cacao @nl g=chocolate ; cacaopoeder @de g=chocolate ; Explicação de matemática @pt c=gloves e=receipt v=- ; Pões a mesa @pt c=cloth e=receipt v=cloth ; de poes @nl c=cat
+poes @nl c=cat e=cat ; poezen @de c=cat ; Tu pões o lixo @pt c=trashbag ; Parti o vidro @pt e=receipt v=- ; Vacina 2ª dose @pt c=gloves g=- e=receipt v=- ; Meia dose @pt g=-
+Comprar cola @pt g=- ; cola @de g=can ; cola @en g=can ; cola @es g=can ; coca-cola @pt g=can ; Coca Cola @de g=can ; Comprar bolos @pt e=tote ; bolera @es e=bowling
+jugar a los bolos @de e=bowling ; bowling @es e=bowling ; Chávenas novas @pt c=gloves g=- e=receipt v=- ; avena @es g=muesli ; Comida da tartaruga @pt e=bowl v=bowl
+Compras essenciais @pt e=tote ; Bolo de Reis @pt g=- c=gloves ; Reis @en g=rice ; Dia de Reis @pt g=- c=gloves ; Joga o Benfica @pt v=- ; joga @pl v=mat ; na jogę @de v=mat
+zajęcia jogi @de v=mat ; Coluna Marshall @pt c=gloves v=- ; Halloween @pt c=gloves v=- ; Depósito de gasolina @pt e=fuel ; Pasta de documentos @pt e=receipt c=gloves g=-
+Pasta @de g=pasta e=pasta ; pasta @en g=pasta ; pasta @it g=pasta ; Ir à Junta de Freguesia @pt v=- ; junta de piso @es v=coffee ; Saco de cimento @pt c=gloves v=- ; çimen @tr c=leaves
+çimenleri biç @de c=leaves ; Partilhas com o herdeiro @pt c=gloves v=- ; Herd reinigen @en c=brush ; Herdplatte @de c=brush ; 3. kat merdivenleri süpür @tr c=broom g=- e=receipt v=broom
+Kat temizliği @tr c=spray g=- ; Kat aidatı @tr c=gloves g=- e=keys ; Kat temizliği @de c=spray ; kötü koku @tr c=gloves g=- e=receipt v=- ; kot @pl c=cat g=cat e=cat
+nakarmić kota @de c=cat ; kötü peynirleri at @tr c=cheese g=cheese ; ekmek bende @tr c=bread g=bread e=bread ; market bende @tr c=gloves g=- ; bende kalan para @tr c=gloves e=receipt
+bin lira borç @tr c=gloves v=- ; bin liralık depozito @tr c=crate v=keys ; parti için hazır ol @tr g=- c=gloves ; Öl @de g=oil ; 1 l Öl @en g=oil ; Olivenöl @en g=oil
+Ali süt aldı @tr e=milk v=milk ; Aldi @de e=tote ; Aldi Süd @en e=tote ; bei Aldi @de e=tote ; at Aldi @en e=tote ; ekmek aldı @tr e=bread ; süper lig maçı @tr e=receipt
+faturayı hallederim @tr c=gloves v=- ; internet düştü @tr c=gloves ; düştü @tr c=gloves ; alışveriş yaparken @tr e=tote v=tote ; parken @de e=car ; Falschparken @de e=car
+Koç üniversitesi kitap @tr e=books v=books ; koce @pl e=linen ; kocyk @de e=linen ; koc @pl e=linen ; sahne kurulumu @tr c=gloves v=- e=receipt ; Sahne @de g=milk ; Schlagsahne @en g=milk
+ev toplantısı @tr c=gloves v=coffee ; rafı düzeltmek @tr v=- ; zelten @de v=backpack ; Zelt @de v=backpack ; Zeltlager @en v=backpack ; otomatik ödeme talimatı @tr c=gloves g=- e=receipt v=-
+yaş pasta @tr g=- c=gloves e=cake v=cake ; Şok @tr c=gloves g=- e=tote ; fişi prize sok @tr g=- c=gloves ; sok @pl g=juice ; soki @de g=juice
+canı çeken yesin @tr c=gloves g=- e=receipt v=- ; cani @it c=dog g=dog ; i cani @de c=dog ; maça gidiyoruz @tr v=football c=gloves g=- ; maçã @pt g=apple ; maçãs @de g=apple
+maca @pt g=apple ; çorba kasesi @tr c=gloves g=- e=receipt v=- ; yeni kase @tr g=- e=receipt ; video kaset @tr g=- e=receipt ; Meet the neighbours @en v=- ; thé @fr g=tea
+thé vert @de g=tea ; du thé @en g=tea ; Meet the neighbours @de v=-
+`;
+
+const PHOTO_OF = { c: choreThing, g: groceryThing, e: expenseThing, v: eventThing, p: postThing };
+
+for (const entry of PHOTOS.trim().split(/ ; |\n/)) {
+	const [, input = '', ui, checks = ''] = /^(.*) @(\w\w) (.*)$/.exec(entry) ?? [];
+	for (const check of checks.split(' ')) {
+		const [name, expected] = check.split('=') as [keyof typeof PHOTO_OF, string];
+		test(`${PHOTO_OF[name].name}(${input}) in ${ui}`, () => {
+			assert.equal(PHOTO_OF[name](input, ui as Locale) ?? '-', expected);
+		});
+	}
 }

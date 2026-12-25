@@ -18,7 +18,7 @@ const golden: Record<string, unknown> = JSON.parse(
 const READ_DIFFERENTLY: Partial<Record<Locale, Record<string, unknown>>> = {
 	es: { electricista: ['gloves', null, 'wrench', 'wrench', 'wrench'] },
 	// French "pommes" are apples; `golden.json` pins the German fries.
-	fr: { Pommes: ['apple', 'apple', 'fries', 'fries', 'fries'] },
+	fr: { Pommes: ['apple', 'apple', 'apple', 'apple', 'apple'] },
 };
 
 test('every pinned input still gets the same photos in every interface language', () => {

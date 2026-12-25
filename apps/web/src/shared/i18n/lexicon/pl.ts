@@ -135,8 +135,8 @@ export default {
 	},
 	things: {
 		chores: {
-			cat: /\bkot(a|u|y|em|ek|ka|ki|ku|ow|om)?\b|\bkuwet|zwirek|zwirku/,
-			dog: /\bps(a|u|em|y|ow|ami)\b|\bpies(ek|ka|kiem|ki|kow)\b|\bz pieskiem\b|\bpies (na spacer|do weterynarza)\b/,
+			cat: /\bkot(a|y|em|ek|ka|ki|ku|ow|om)?\b|\bkuwet|zwirek|zwirku/,
+			dog: /\bps(a|u|em|ow|ami)\b|\b(?:moje|nasze|wyprowadzic|nakarmic) psy\b|\bpies(ek|ka|kiem|ki|kow)\b|\bz pieskiem\b|\bpies (na spacer|do weterynarza)\b/,
 			toilet: /toalet(a|y|e|ach)?\b|toalecie|\bkib(el|elek|la|le)\b|\bsedes|\bwc\b/,
 			fridge: /lodow(k|ek)|zamrazar|zamrazal/,
 			microwave: /mikrofal/,
@@ -162,7 +162,7 @@ export default {
 				/\bstol(u|y|ow)?\b|\bblat(y|u|ow)?\b|(zetrzec|scierac|scieranie|wytrzec|wycieranie|starcie) kurz|\bkurzu\b/,
 			mop: /\bmop|podlog/,
 			dishes:
-				/kuchni|\bnaczyn|\b(po|u|wy)?zmy(c|j|wac|waj|wanie)\b|zmywark|\bzlew(u|ie|y|ozmywak)?\b|\bgar(y|ki|nki|nkow)\b/,
+				/kuchni|\bnaczyn|\b(po|u|wy)?zmy(c|j|wac|waj|wanie)\b|zmywark|\bzlew(u|ie|y|ozmywak)?\b|\bgar(ki|nki|nkow)\b|\b(?:umyc|zmyc|brudne) gary\b|^gary$/,
 			brush: /piekarnik|kuchenk|plyt(a|e|y) (grzew|indukcyj|gazow)/,
 			washing: /pralk|suszark/,
 			radiator: /grzejnik|kaloryfer|ogrzewani|termostat/,
@@ -175,7 +175,8 @@ export default {
 			pan: /\b(u|na|po)?gotowa(c|nie)\b|\bugotuj/,
 			tote: /zakup/,
 			'spray:clean': /sprzat|czyszcz|wyczysc|\bumy(c|j)\b|odkamien|\bmycie\b/,
-			'sofa:tidy': /porzad(ek|ki|kow)|\bsalon|\bkanap(a|e|y|ie)\b|poukladac|\bogarn(ac|ij|ianie)\b/,
+			'sofa:tidy':
+				/porzad(ek|ki|kow)|(?<!(?:friseur|nagel|kosmetik|hair|nail|beauty|tanning) )\bsalon(?:u|ie|em|y)?\b(?! (?:appointment|visit|termin)\b)|\bkanap(a|e|y|ie)\b|poukladac|\bogarn(ac|ij|ianie)\b/,
 		},
 		groceries: {
 			kitchenroll: /reczni(k|ki|kow|ka) (papierow|kuchenn)\w*|papier(owe|owy)? (reczni|kuchenn)\w*/,
@@ -197,7 +198,7 @@ export default {
 				/(plyn|plynu|mleczko|zel|proszek|srodek|srodki) do (mycia )?(szyb|podlog|czyszczenia|wc|toalety|lazienki)|srod(ek|ki|kow) czystosci|odkamieniacz|udrazniacz|domestos/,
 			'detergent:dishwasher': /do zmywarki/,
 			dog: /\bps(a|u|em|ow)\b|\bpies(ek|ka|kow)\b/,
-			cat: /\bkot(a|u|y|em|ek|ka|ki|ow|om)?\b|zwirek|zwirku/,
+			cat: /\bkot(a|y|em|ek|ka|ki|ow|om)?\b|zwirek|zwirku/,
 			oatmilk:
 				/(mlek(o|a)|napoj(u)?) (owsian|sojow|migdalow|ryzow)\w*|(owsiane|sojowe|migdalowe|ryzowe) mleko/,
 			chocspread: /nutell|krem(u)? (czekoladow|orzechow|kakaow)/,
@@ -219,7 +220,9 @@ export default {
 			bread:
 				/\bchleb|\bbul(ka|ki|ek|ke|eczka|eczki|eczek)\b|bagietk|kajzerk|pieczyw(o|a)\b|\btost(y|ow)\b/,
 			bananas: /\bbanan(y|ow|a)?\b/,
-			juice: /\bsok(i|u|ow|iem)?\b/,
+			// "sok" alone is also the Turkish shop "Şok" and "plug in".
+			juice:
+				/\bsok(i|u|ow|iem)\b|\bsok (?:pomaranczow|jablkow|owocow|malinow|pomidorow|marchew|wieloowoc|cytrynow|grejpfrut|z )/,
 			pineapple: /\bananas(y|a|ow)?\b/,
 			apple: /\bjabl(ko|ka|ek|kami|kiem)\b/,
 			pear: /\bgrusz(ka|ki|ke|ek)\b/,
@@ -241,7 +244,7 @@ export default {
 			broccoli: /brokul/,
 			cauliflower: /kalafior/,
 			leek: /\bpory\b|\bporow\b|^por$/,
-			basil: /bazyli(a|i|e)\b|pietruszk|koper(ek|ku)?\b|kolendr|szczypior|\bziola\b/,
+			basil: /bazyli(a|i|e)\b|pietruszk|\bkoper(ek|ku)?\b|kolendr|szczypior|\bziola\b/,
 			corn: /kukurydz/,
 			cucumber: /\bogor(ek|ki|ka|kow|kami)\b/,
 			mushroom: /pieczar(ka|ki|ke|ek)\b|\bgrzyb(y|ow)\b/,
@@ -253,7 +256,7 @@ export default {
 			cinnamon: /cynamon/,
 			flour:
 				/\bmaka\b|\bmaki (pszenn|zytni|orkiszow|tortow|krupczat)|(kg|kilo|paczka|torebka) maki\b/,
-			salt: /^sol$|\bsol (kuchenn|morsk|himalaj|drobn|gruboziarn|i pieprz)|\bsoli\b|\bpieprz|przypraw|\bcuk(ier|ru)\b/,
+			salt: /^sol$|\bsol (kuchenn|morsk|himalaj|drobn|gruboziarn|i pieprz)|\b(?:szczypta|paczka|kg|opakowanie) soli\b|\bpieprz|przypraw|\bcuk(ier|ru)\b/,
 			pasta: /makaron/,
 			lentils: /soczewic/,
 			'tin:beans': /ciecierzyc|\bfasol(a|i|e|ka|ki|ke)\b|konserw/,
@@ -290,7 +293,7 @@ export default {
 			pizza: /\bpizz(a|e|y)\b/,
 			bulb: /zarow(ka|ki|ke|ek)\b/,
 			candle: /\bswie(ca|ce)\b|swiecz(ka|ki|ke|ek)\b|\bznicz/,
-			battery: /\bbateri(a|e|i|ami)\b|bateryjk/,
+			battery: /\bbateri(a|e|i|ami)\b(?! de cocina)|bateryjk/,
 			matches: /zapal(ki|ek|ka|ke)\b/,
 			lighter: /zapalniczk|zapalniczek/,
 			flowers: /(?<!do )\bkwiat(y|ow|ki|ek|ka)?\b|bukiet/,
@@ -306,12 +309,12 @@ export default {
 			'kettle:gas':
 				/\bgaz(u|em)?\b|(rachunek|oplata|oplaty) za (wode|media)|za wode|\bmedia za\b|wod(a|y) i (sciek|kanaliz)\w*/,
 			washing: /pralk|suszark/,
-			wrench: /hydraulik|\belektryk|fachowiec|fachowc|\bnapraw|remont/,
+			wrench: /hydraulik|\belektryk|fachowiec|fachowc|\bnapraw|\bremont(?:u|y|ow|em|owy)?\b/,
 			flowers: /\bkwiat|bukiet/,
 			plant: /\broslin|doniczk/,
 			christmastree: /choink/,
 			stethoscope: /weterynar/,
-			cat: /\bkot(a|u|y|em|ek|ka|ki|ow|om)?\b|zwirek|zwirku/,
+			cat: /\bkot(a|y|em|ek|ka|ki|ow|om)?\b|zwirek|zwirku/,
 			dog: /\bps(a|u|em|ow)\b|\bpies(ek|ka|kow)\b/,
 			paint: /\bfarb(a|y|e)\b|malowani|\bpedz(el|le|li)\b/,
 			'disco:music': /\bmuzyk(a|i|e)\b/,
@@ -345,7 +348,7 @@ export default {
 			vacuum: /odkurzacz/,
 			printer: /drukark|\btoner|tusz(e)? do druk/,
 			mat: /dywan/,
-			linen: /posciel|poduszk|poduszek|koldr|przescieradl|\bkoc(e|yk|yki)?\b/,
+			linen: /posciel|poduszk|poduszek|koldr|przescieradl|\bkoc(e|yk|yki)\b|^koc$/,
 			towels: /\brecznik(?!(i|ow|a)? (papierow|kuchenn))/,
 			duck: /prysznic/,
 			drill:
@@ -358,14 +361,15 @@ export default {
 			books: /ksiazk|ksiazek|podrecznik/,
 			'suitcase:travel': /\bbilet|pociag|podroz|wycieczk|wakacj|\burlop/,
 			box: /paczkomat|przesyl(ka|ke|ki|ek)|\bkurier|przeprowadzk|wysylk|\bpoczt(a|y|e)\b|allegro|za paczk/,
-			pan: /patelni|\bgar(nek|nki|nkow|y)\b|kuchni/,
+			pan: /patelni|\bgar(nek|nki|nkow)\b|kuchni/,
 			netbag: /\btarg(u)?\b|targowisk|warzywniak|bazar(ek|ku)?\b/,
 			tote: /zakup|supermarket|\bspozywcz|biedron(ka|ki|ce|ke)\b|\bbiedr(a|e|ze|y)\b|\bzab(ka|ki|ce|ke)\b|\blidl|kaufland|auchan|lewiatan|carrefour/,
 		},
 		events: {
 			cake: /urodzin|imienin/,
 			football: /pilk(a|e|i) nozn|\bmecz(u|e|ow)?\b|ekstraklas/,
-			mat: /\bjog(a|e)\b|pilates/,
+			// "joga" alone in a Portuguese sentence is "plays".
+			mat: /^joga$|\b(?:na|zajecia|poranna|wieczorna) jog[aei]\b|\bjoga w\b|pilates/,
 			dumbbell: /silown|\btrening|\bbiegani|fitness|cwiczeni/,
 			books: /egzamin|kolokwium|\bsesj(a|e|i)\b|\bnauk(a|e|i)\b|zaliczeni|uczeln/,
 			toothbrush: /dentyst|stomatolog/,
