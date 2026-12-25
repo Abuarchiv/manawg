@@ -233,6 +233,70 @@ test.describe('import wizard responsive', () => {
 	}
 });
 
+test.describe('import default selection', () => {
+	skipUnlessFixtures();
+
+	test('the unticked receipt lines stay unticked when the same input is read again', async ({
+		page,
+	}) => {
+		const row = {
+			date: '2026-09-25T00:00:00.000Z',
+			currency: 'EUR',
+			paidByName: FIXTURE_WG.memberName,
+			warnings: [],
+		};
+		await setupMember(page);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/imports/preview`, (route) =>
+			route.fulfill({
+				json: {
+					parsed: [
+						{
+							...row,
+							description: 'Milch',
+							amountCents: 119,
+							splits: [{ memberName: FIXTURE_WG.memberName, amountCents: 119 }],
+							unselected: true,
+						},
+						{
+							...row,
+							description: 'REWE',
+							amountCents: 368,
+							splits: [{ memberName: FIXTURE_WG.memberName, amountCents: 368 }],
+						},
+					],
+					payloadHash: 'receipt-selection-payload',
+					memberMapping: { [FIXTURE_WG.memberName]: FIXTURE_WG.memberId },
+					conflicts: [],
+					members: [{ id: FIXTURE_WG.memberId, name: FIXTURE_WG.memberName }],
+				},
+			}),
+		);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/import`);
+		await dismissOnboarding(page);
+		await page.getByRole('button', { name: /Splitwise CSV/ }).click();
+		await page.getByText('Oder Inhalt einfügen', { exact: true }).click();
+		const field = page.getByRole('textbox', { name: 'Inhalt des Exports' });
+		const next = page.getByRole('button', { name: 'Weiter', exact: true });
+		const onlyTheTotal = page.getByRole('button', { name: '1 Ausgabe importieren', exact: true });
+
+		await field.fill('receipt text');
+		await next.click();
+		await next.click();
+		await expect(onlyTheTotal).toBeVisible();
+
+		await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+		await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+		// Editing and reverting discards the preview; the payload ends up unchanged.
+		if (!(await field.isVisible()))
+			await page.getByText('Oder Inhalt einfügen', { exact: true }).click();
+		await field.fill('receipt text edited');
+		await field.fill('receipt text');
+		await next.click();
+		await next.click();
+		await expect(onlyTheTotal).toBeVisible();
+	});
+});
+
 test.describe('import undo', () => {
 	skipUnlessFixtures();
 

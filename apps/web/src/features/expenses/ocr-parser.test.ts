@@ -344,3 +344,22 @@ test('a payment card is not a payer', () => {
 	}
 	assert.equal(receipt('Pizza 12,00\nPaid by Cara').lines[0]?.paidByName, 'Cara');
 });
+
+test('without a total label every row of a list of expenses stays selected', () => {
+	const read = receipt(
+		'12.12.2026 Pizza 12,00\n13.12.2026 Getränke 8,00\n14.12.2026 Putzmittel 5,50',
+	);
+	assert.equal(read.amountCents, 1200);
+	assert.deepEqual(
+		read.lines.map((line) => [line.amountCents, !line.unselected]),
+		[
+			[1200, true],
+			[800, true],
+			[550, true],
+		],
+	);
+});
+
+test('a payment word read without its accent is not a payer', () => {
+	assert.equal(receipt('Pizza 12,00\nBezahlt von RUCKGELD').lines[0]?.paidByName, '\u001F');
+});

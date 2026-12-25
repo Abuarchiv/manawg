@@ -61,14 +61,13 @@ function receiptPatterns(locale: Locale) {
 		total: new RegExp(folded('total'), 'u'),
 		anyIgnore: new RegExp(ignore, 'u'),
 		// At the start of a line, behind at most a tax class letter, or beside a tax rate. Further
-		// back these words are part of a name ("Sushi Bar").
+		// back these words are part of a name ("Sushi Bar"). An item that starts with one of them
+		// ("Bar of soap") is dropped: what follows a real label is too varied to tell them apart.
 		ignored: new RegExp(`^[^\\p{L}]*(?:\\p{L}[^\\p{L}]+)?${ignore}|%.*${ignore}|${ignore}.*%`, 'u'),
 		payer: new RegExp(`${paidBy}(\\p{L}[\\p{L}\\s-]{1,40})`, 'iu'),
 		payerText: new RegExp(`${paidBy}[\\p{L}\\s-]+`, 'iu'),
-		paymentMeans: new RegExp(
-			`^${wordPattern([...words('paymentMeans'), ...words('ignore')])}`,
-			'iu',
-		),
+		// Matched against the folded name: receipts print capitals and OCR drops accents.
+		paymentMeans: new RegExp(`^(?:${folded('paymentMeans')}|${ignore})`, 'u'),
 	};
 }
 
@@ -76,7 +75,7 @@ type ReceiptPatterns = ReturnType<typeof receiptPatterns>;
 
 function readPayer(line: string, patterns: ReceiptPatterns): string | null {
 	const name = line.match(patterns.payer)?.[1]?.trim();
-	return name && !patterns.paymentMeans.test(name) ? name : null;
+	return name && !patterns.paymentMeans.test(foldText(name)) ? name : null;
 }
 
 function cleanDescription(raw: string, patterns: ReceiptPatterns): string {
@@ -144,8 +143,9 @@ interface Receipt {
 
 /**
  * Reads the text of one receipt: its total, shop and date. `lines` holds every purchase line and
- * the total, with all but the total marked as unselected. Without a total label the largest amount
- * above the tax and change block counts.
+ * the total. Without a total label the largest amount above the tax and change block counts.
+ * Only a labelled total leaves the other rows unselected: without one the text may as well be a
+ * list of separate expenses.
  */
 export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 	const patterns = receiptPatterns(locale);
@@ -226,7 +226,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 			paidByName,
 			splits: [{ memberName: paidByName, amountCents: row.amountCents }],
 			warnings: ['ocr_heuristic'],
-			...(isChosen ? {} : { unselected: true }),
+			...(total?.isTotal && !isChosen ? { unselected: true } : {}),
 		});
 	}
 

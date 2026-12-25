@@ -64,6 +64,7 @@ export function useImportWizard() {
 		setMapping({});
 		setMappingValidated(false);
 		setSkipIndexes(new Set());
+		previewPayloadRef.current = null;
 		setCommitState('idle');
 		setCommitResult(null);
 	}
