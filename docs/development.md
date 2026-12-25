@@ -235,17 +235,20 @@ The `e2e-preview` job of the Preview workflow (`.github/workflows/preview.yml`) 
 
 CI (`.github/workflows/ci.yml`, job `validate`) runs, in this order:
 
-1. `pnpm install --frozen-lockfile`
-2. `pnpm audit --prod --audit-level high`
-3. `pnpm lint` (Biome, repository files, release notes, and the architecture and WG authorisation rules in `apps/web/scripts/`)
-4. `pnpm knip` (unused files, exports and dependencies; config in `knip.json`)
-5. `pnpm --dir apps/web analytics:check`
-6. Schema drift check: `db:generate` must not produce a new migration from the committed schema
-7. `pnpm typecheck` (app, plus `tsconfig.e2e.json` for `e2e/`, `tests/*.test.ts` and Playwright configs)
-8. `pnpm --filter @manawg/web test:unit`
-9. `TZ=Pacific/Kiritimati pnpm --filter @manawg/web test:unit` (the same unit tests in UTC+14, so date code must not depend on the host time zone)
-10. `pnpm build`
-11. `pnpm --filter @manawg/web bundle:check`
+1. Commit policy (`.github/commit-policy.sh`), on same-repository pull requests other than Dependabot's: commit authors, committers and their linked accounts, commit messages, the branch name and the pull request title and body must not match the `COMMIT_POLICY_PATTERN` repository variable
+2. `pnpm install --frozen-lockfile`
+3. `pnpm audit --prod --audit-level high`
+4. `pnpm lint` (Biome, repository files, release notes, and the architecture and WG authorisation rules in `apps/web/scripts/`)
+5. `pnpm knip` (unused files, exports and dependencies; config in `knip.json`)
+6. `pnpm --dir apps/web analytics:check`
+7. Schema drift check: `db:generate` must not produce a new migration from the committed schema
+8. `pnpm typecheck` (app, plus `tsconfig.e2e.json` for `e2e/`, `tests/*.test.ts` and Playwright configs)
+9. `pnpm --filter @manawg/web test:unit`
+10. `TZ=Pacific/Kiritimati pnpm --filter @manawg/web test:unit` (the same unit tests in UTC+14, so date code must not depend on the host time zone)
+11. `pnpm build`
+12. `pnpm --filter @manawg/web bundle:check`
+
+Workflow `commit-policy.yml` runs the same script on `pull_request_target`, from `main` and without checking out the pull request: for pull requests from forks, which get no repository variables in `validate`, and again whenever a title or body is edited.
 
 `validate` runs on every PR (drafts and docs-only PRs included) and every push to `main`. Job
 `e2e-fixtures` (`test:e2e:fixtures`, Chromium) runs on every non-draft PR and every push to
