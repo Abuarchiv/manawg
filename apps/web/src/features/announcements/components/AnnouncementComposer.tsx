@@ -8,7 +8,7 @@ import { CalendarPlusIcon, CloseIcon } from '@/components/ui/icons';
 import { ImageUploader } from '@/components/wg/ImageUploader';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
-import { type Appointment, dayFromText } from '@/features/announcements/appointment';
+import { type Appointment, appointmentFromText } from '@/features/announcements/appointment';
 import type { AnnouncementKind } from '@/features/announcements/components/announcement-types';
 import { CONTENT_MAX } from '@/features/announcements/constants';
 import type { Locale } from '@/shared/i18n/locale';
@@ -128,9 +128,7 @@ export function AnnouncementComposer({
 								disabled={submitting}
 								onClick={() =>
 									onAppointmentChange(
-										appointment
-											? null
-											: { day: dayFromText(content, new Date(), locale), time: '' },
+										appointment ? null : appointmentFromText(content, new Date(), locale),
 									)
 								}
 								// Looks like the picture button beside it.

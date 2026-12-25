@@ -1,6 +1,7 @@
 import { todayInputValue } from '@/core/utils/local-date';
 import { previewBody } from '@/core/utils/preview-body';
-import { intlTag, type Locale } from '@/shared/i18n/locale';
+import type { Locale } from '@/shared/i18n/locale';
+import { parseWhen } from '@/shared/lib/parse-when';
 
 /** `YYYY-MM-DD`, and `HH:MM` unless it lasts the whole day. */
 export interface Appointment {
@@ -57,20 +58,8 @@ export function appointmentEvent(text: string, appointment: Appointment) {
 	};
 }
 
-/** The first day a text names ("morgen", "am Samstag"), otherwise today. */
-export function dayFromText(text: string, now: Date, locale: Locale): string {
-	const relative = new Intl.RelativeTimeFormat(intlTag(locale), { numeric: 'auto' });
-	const dayIn = (offset: number) =>
-		new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-	// The day after tomorrow first: Spanish says it with the word for tomorrow in it.
-	const named = [0, 2, 1, 3, 4, 5, 6, 7].find((offset) =>
-		[
-			relative.format(offset, 'day'),
-			// The weekday of today means the one next week.
-			...(offset > 0
-				? [dayIn(offset).toLocaleDateString(intlTag(locale), { weekday: 'long' })]
-				: []),
-		].some((name) => new RegExp(`(?<!\\p{L})${name}`, 'iu').test(text)),
-	);
-	return todayInputValue(dayIn(named ?? 0));
+/** The day and time a text names ("morgen 19 Uhr"), otherwise today and the whole day. */
+export function appointmentFromText(text: string, now: Date, locale: Locale): Appointment {
+	const when = parseWhen(text, now, locale);
+	return { day: when?.day ?? todayInputValue(now), time: when?.time ?? '' };
 }

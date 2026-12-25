@@ -1,5 +1,12 @@
 import type { Lexicon } from './types';
 
+/** German writes the time of day onto the weekday: "Samstagabend". */
+function compounds(day: string): string[] {
+	return ['morgen', 'vormittag', 'mittag', 'nachmittag', 'abend', 'nacht'].map(
+		(part) => day + part,
+	);
+}
+
 export default {
 	shopping: {
 		units: [
@@ -48,15 +55,16 @@ export default {
 		dayAfterTomorrow: ['übermorgen'],
 		next: ['nächste', 'nächsten', 'nächster', 'nächstes'],
 		weekdayExtra: [
-			['so.'],
-			['mo.'],
-			['di.'],
-			['mi.'],
-			['do.'],
-			['fr.'],
-			['sa', 'sa.', 'sonnabend'],
+			['so.', ...compounds('sonntag')],
+			['mo.', ...compounds('montag')],
+			['di.', ...compounds('dienstag')],
+			['mi.', ...compounds('mittwoch')],
+			['do.', ...compounds('donnerstag')],
+			['fr.', ...compounds('freitag')],
+			['sa', 'sa.', 'sonnabend', ...compounds('samstag')],
 		],
 		at: ['um', 'ab', 'gegen'],
+		of: [],
 		hourWords: ['uhr', 'h'],
 		notTomorrow: ['guten morgen', 'am morgen', 'heute morgen'],
 	},

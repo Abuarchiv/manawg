@@ -18,7 +18,7 @@ import {
 import {
 	type Appointment,
 	appointmentDate,
-	dayFromText,
+	appointmentFromText,
 } from '@/features/announcements/appointment';
 import { useCalendarEntry } from '@/features/announcements/hooks/use-calendar-entry';
 import type { Locale } from '@/shared/i18n/locale';
@@ -67,10 +67,7 @@ export function PostReuseSheet({
 	const toast = useToast();
 	const { wg, identity } = useWg();
 	const addToCalendar = useCalendarEntry(wg.shareCode, identity.memberId);
-	const [guess] = useState<Appointment>(() => ({
-		day: dayFromText(text, new Date(), locale),
-		time: '',
-	}));
+	const [guess] = useState<Appointment>(() => appointmentFromText(text, new Date(), locale));
 	const [appointment, setAppointment] = useState<Appointment | null>(null);
 	const [pending, setPending] = useState(false);
 	const [failed, setFailed] = useState(false);

@@ -29,6 +29,8 @@ export interface Lexicon {
 		at: Words;
 		/** Follows the hour: "19 Uhr". */
 		hourWords: Words;
+		/** Joins a day to its month: "5 de enero", "3rd of May". */
+		of: Words;
 		/** Phrases that hold the word for tomorrow but mean the morning. */
 		notTomorrow: Words;
 	};

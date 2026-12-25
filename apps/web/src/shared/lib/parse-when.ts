@@ -1,0 +1,272 @@
+import { lexiconOrder } from '@/shared/i18n/lexicon';
+import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
+import type { Lexicon } from '@/shared/i18n/lexicon/types';
+import { intlTag, LOCALES, type Locale } from '@/shared/i18n/locale';
+
+export interface When {
+	/** `YYYY-MM-DD` */
+	day: string;
+	/** `HH:MM`, or null if the text names none. */
+	time: string | null;
+	/** Where the text names the day, or the time if it names no day. */
+	range: [number, number];
+}
+
+type Span = [number, number];
+/** A find in the folded text. */
+type Found<T> = { value: T; span: Span };
+
+/** Bare hours below this ("um 3", "2h") are more likely a count or a duration. */
+const FIRST_BARE_HOUR = 7;
+/** Slashed numbers that are no date. */
+const NOT_A_DATE = new Set(['1/2', '1/3', '1/4', '3/4', '24/7']);
+
+function isoDay(date: Date): string {
+	const two = (value: number) => String(value).padStart(2, '0');
+	return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
+/** The folded text, and for each of its positions the position in the original. */
+function fold(text: string) {
+	let folded = '';
+	const origin: number[] = [];
+	let index = 0;
+	for (const character of text) {
+		const part = foldText(character === '’' ? "'" : character);
+		for (let i = 0; i < part.length; i++) origin.push(index);
+		folded += part;
+		index += character.length;
+	}
+	origin.push(index);
+	return { folded, origin };
+}
+
+/** Folded word to value; the first entry of a word wins, so give the interface language first. */
+function vocabulary<T>(entries: Iterable<readonly [string, T]>): Map<string, T> {
+	const words = new Map<string, T>();
+	for (const [word, value] of entries) {
+		const folded = foldText(word);
+		if (folded && !words.has(folded)) words.set(folded, value);
+	}
+	return words;
+}
+
+/** The first of the words in the text; the longest one where several start at the same place. */
+function findWord<T>(text: string, words: Map<string, T>): Found<T> | null {
+	if (words.size === 0) return null;
+	const match = new RegExp(wordPattern([...words.keys()]), 'u').exec(text);
+	if (!match) return null;
+	return {
+		value: words.get(match[0]) as T,
+		span: [match.index, match.index + match[0].length],
+	};
+}
+
+function alternation(words: readonly string[]): string {
+	return words.length ? wordPattern(words.map((word) => foldText(word))) : '(?!)';
+}
+
+/** Month names as they stand alone and inside a date, long and short, without their dot. */
+function monthNames(locales: readonly Locale[]): Map<string, number> {
+	return vocabulary(
+		locales.flatMap((locale) =>
+			(['long', 'short'] as const).flatMap((width) => {
+				const options = { month: width, timeZone: 'UTC' } as const;
+				const alone = new Intl.DateTimeFormat(intlTag(locale), options);
+				const inDate = new Intl.DateTimeFormat(intlTag(locale), { ...options, day: 'numeric' });
+				return Array.from({ length: 12 }, (_, month) => {
+					const date = new Date(Date.UTC(2026, month, 15));
+					const part = inDate.formatToParts(date).find((p) => p.type === 'month')?.value;
+					return [alone.format(date), part ?? ''].map(
+						(name) => [name.replace(/\.$/, ''), month + 1] as const,
+					);
+				}).flat();
+			}),
+		),
+	);
+}
+
+/**
+ * Weekdays, 0 = Sunday. The short names of `Intl` count only with a dot, as "so", "do" or "mar"
+ * are words of their own; the lexicon lists those that are safe without one.
+ */
+function weekdayNames(locales: readonly Locale[], lexicons: readonly Lexicon[]) {
+	const fromIntl = locales.flatMap((locale) =>
+		(['long', 'short'] as const).flatMap((width) => {
+			const format = new Intl.DateTimeFormat(intlTag(locale), { weekday: width, timeZone: 'UTC' });
+			// 4 January 2026 is a Sunday.
+			return Array.from({ length: 7 }, (_, weekday) => {
+				const name = format.format(new Date(Date.UTC(2026, 0, 4 + weekday)));
+				return [width === 'short' ? `${name.replace(/\.$/, '')}.` : name, weekday] as const;
+			});
+		}),
+	);
+	const extra = lexicons.flatMap(({ dates }) =>
+		dates.weekdayExtra.flatMap((words, weekday) => words.map((word) => [word, weekday] as const)),
+	);
+	return vocabulary([...fromIntl, ...extra]);
+}
+
+/** The day, in the year given or else the next time it comes; null for a day that never is. */
+function calendarDay(now: Date, day: number, month: number, year?: number): Date | null {
+	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+	for (const candidate of year ? [year] : [now.getFullYear(), now.getFullYear() + 1]) {
+		const date = new Date(candidate, month - 1, day);
+		const exists = date.getMonth() === month - 1 && date.getDate() === day;
+		if (exists && (year || date >= today)) return date;
+	}
+	return null;
+}
+
+function explicitDate(
+	text: string,
+	now: Date,
+	months: Map<string, number>,
+	lexicons: readonly Lexicon[],
+): Found<Date> | null {
+	const name = `(?:${alternation([...months.keys()])})`;
+	const of = alternation(lexicons.flatMap(({ dates }) => dates.of));
+	const measure = alternation(
+		lexicons.flatMap(({ shopping }) => [...shopping.units, ...shopping.packaging]),
+	);
+	const ordinal = '(?:\\.|st|nd|rd|th|º)?';
+	const year = '(?:,? ?(?<year>20\\d{2})(?![\\d:]))?';
+	const patterns = [
+		// 3.1. and 3.1.2027
+		'(?<![\\d.,])(?<day>\\d{1,2})\\.(?<month>\\d{1,2})\\.(?<year>\\d{4}|\\d{2})?(?!\\d)',
+		// 3/1 and 3/1/2027, unless an amount: "1/8 l"
+		`(?<![\\d/.,])(?<day>\\d{1,2})/(?<month>\\d{1,2})(?:/(?<year>\\d{4}|\\d{2}))?(?![\\d/])(?! ?${measure})`,
+		// 5. Januar, 3 January, 5 de enero
+		`(?<![\\d.,:])(?<day>\\d{1,2})${ordinal} ?(?:${of} )?(?<name>${name})${year}`,
+		// January 3rd
+		`(?<name>${name})\\.? (?<day>\\d{1,2})(?:st|nd|rd|th)?(?![\\p{L}\\p{N}]|[.:]\\d)${year}`,
+	];
+	const found = patterns.flatMap((pattern) =>
+		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap((match): Found<Date>[] => {
+			const groups = match.groups ?? {};
+			if (NOT_A_DATE.has(match[0])) return [];
+			const written = groups.year ? Number(groups.year) : undefined;
+			const date = calendarDay(
+				now,
+				Number(groups.day),
+				groups.name ? (months.get(groups.name) ?? 0) : Number(groups.month),
+				written !== undefined && written < 100 ? 2000 + written : written,
+			);
+			return date ? [{ value: date, span: [match.index, match.index + match[0].length] }] : [];
+		}),
+	);
+	return found.sort((a, b) => a.span[0] - b.span[0])[0] ?? null;
+}
+
+function namedDay(
+	text: string,
+	now: Date,
+	locales: readonly Locale[],
+	lexicons: readonly Lexicon[],
+): Found<Date> | null {
+	const inDays = (offset: number) =>
+		new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+
+	const weekdays = [...weekdayNames(locales, lexicons)];
+	// A written out name beats an abbreviation: "I think so. See you Thursday".
+	const short = ([word]: [string, number]) => word.length <= 3 || word.endsWith('.');
+	const weekday =
+		findWord(text, new Map(weekdays.filter((entry) => !short(entry)))) ??
+		findWord(text, new Map(weekdays.filter(short)));
+	// The weekday of today means the one next week.
+	if (weekday) {
+		return { value: inDays((weekday.value - now.getDay() + 7) % 7 || 7), span: weekday.span };
+	}
+
+	const relative = vocabulary(
+		lexicons.flatMap(({ dates }) =>
+			[dates.today, dates.tomorrow, dates.dayAfterTomorrow].flatMap((words, offset) =>
+				words.map((word) => [word, offset] as const),
+			),
+		),
+	);
+	// Blanked out, not removed, so that positions stay.
+	const greetings = lexicons.flatMap(({ dates }) => dates.notTomorrow);
+	const rest = text.replace(new RegExp(alternation(greetings), 'gu'), (phrase) =>
+		' '.repeat(phrase.length),
+	);
+	const word = findWord(rest, relative);
+	return word && { value: inDays(word.value), span: word.span };
+}
+
+function timeOfDay(
+	text: string,
+	lexicons: readonly Lexicon[],
+	original: (index: number) => string,
+): Found<string> | null {
+	const hourWords = lexicons
+		.flatMap(({ dates }) => dates.hourWords)
+		.filter((word) => word !== 'am' && word !== 'pm')
+		.map((word) => foldText(word));
+	const at = alternation(lexicons.flatMap(({ dates }) => dates.at));
+	const notAnHour = alternation(
+		lexicons.flatMap(({ money, shopping }) => [
+			...money.currencyWords,
+			...shopping.units,
+			...shopping.packaging,
+		]),
+	);
+	const hour = '(?<![\\d.,:/])(?<hour>\\d{1,2})';
+	const patterns = [
+		// 7pm, 7:30 p.m.
+		`${hour}(?:[:.](?<minute>\\d{2}))?(?<space> ?)(?<half>[ap])\\.?m(?![\\p{L}\\p{N}])`,
+		// 19 Uhr, 19.30 Uhr, 19h
+		`${hour}(?:[:.](?<minute>\\d{2}))? ?(?<word>${hourWords.join('|')})(?![\\p{L}\\p{N}])`,
+		// 19h30
+		`${hour}h(?<minute>\\d{2})(?![\\p{L}\\p{N}])`,
+		// 19:30
+		`${hour}:(?<minute>\\d{2})(?![\\d:])`,
+		// um 19
+		`${at} ${hour}(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${notAnHour}))`,
+	];
+	const found = patterns.flatMap((pattern, rank) =>
+		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap(
+			(match): (Found<string> & { rank: number })[] => {
+				const { hour: digits, minute = '00', half, space, word } = match.groups ?? {};
+				const end = match.index + match[0].length;
+				let hours = Number(digits);
+				if (half) {
+					// "um 8 am Bahnhof": there "am" is German and a noun follows.
+					if (space && half === 'a' && /^ \p{Lu}/u.test(original(end))) return [];
+					if (hours < 1 || hours > 12) return [];
+					hours = (hours % 12) + (half === 'p' ? 12 : 0);
+				}
+				const bare = !match.groups?.minute && !half && (!word || word === 'h');
+				if (hours > 23 || Number(minute) > 59 || (bare && hours < FIRST_BARE_HOUR)) return [];
+				const value = `${String(hours).padStart(2, '0')}:${minute}`;
+				return [{ value, span: [match.index, end], rank }];
+			},
+		),
+	);
+	// The earliest; of two readings of the same digits, the one of the earlier pattern.
+	found.sort((a, b) => a.span[0] - b.span[0] || a.rank - b.rank);
+	return found[0] ?? null;
+}
+
+/**
+ * The day and time a text names, in any language we offer; null if it names neither. A date
+ * comes before a weekday, a weekday before "tomorrow". A time without a day means today.
+ */
+export function parseWhen(text: string, now: Date, ui: Locale): When | null {
+	const { folded, origin } = fold(text);
+	const locales = [ui, ...LOCALES.filter((locale) => locale !== ui)];
+	const lexicons = lexiconOrder(ui);
+	const position = (index: number) => origin[index] ?? text.length;
+
+	const day =
+		explicitDate(folded, now, monthNames(locales), lexicons) ??
+		namedDay(folded, now, locales, lexicons);
+	const time = timeOfDay(folded, lexicons, (index) => text.slice(position(index)));
+	const span = (day ?? time)?.span;
+	if (!span) return null;
+	return {
+		day: isoDay(day?.value ?? now),
+		time: time?.value ?? null,
+		range: [position(span[0]), position(span[1])],
+	};
+}

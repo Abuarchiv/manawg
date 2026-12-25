@@ -31,6 +31,7 @@ export default {
 		next: ['próximo', 'próxima', 'que viene'],
 		weekdayExtra: [['dom.'], ['lun.'], ['mar.'], ['mié.'], ['jue.'], ['vie.'], ['sáb.']],
 		at: ['a las', 'a la'],
+		of: ['de'],
 		hourWords: ['h', 'horas'],
 		notTomorrow: ['por la mañana', 'de la mañana', 'en la mañana', 'esta mañana'],
 	},

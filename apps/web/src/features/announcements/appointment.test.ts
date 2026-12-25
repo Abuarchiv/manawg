@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { appointmentEvent, dayFromText, splitAppointment, withAppointment } from './appointment';
+import {
+	appointmentEvent,
+	appointmentFromText,
+	splitAppointment,
+	withAppointment,
+} from './appointment';
 
 test('an appointment survives the way through the text of a post', () => {
 	for (const appointment of [
@@ -53,8 +58,14 @@ test('the day comes from the text', () => {
 		['Heute Abend Pizza?', 'de', '2026-12-23'],
 		['Movie night on Friday', 'en', '2026-12-25'],
 		['Cena pasado mañana', 'es', '2026-12-25'],
-		['Sonntagsbraten', 'de', '2026-12-27'],
+		['Sonntagsbraten', 'de', '2026-12-23'],
 		['Neue Lampe im Flur', 'de', '2026-12-23'],
 	] as const;
-	for (const [text, locale, day] of cases) assert.equal(dayFromText(text, now, locale), day, text);
+	for (const [text, locale, day] of cases) {
+		assert.deepEqual(appointmentFromText(text, now, locale), { day, time: '' }, text);
+	}
+	assert.deepEqual(appointmentFromText('Morgen 19 Uhr Plenum', now, 'de'), {
+		day: '2026-12-24',
+		time: '19:00',
+	});
 });

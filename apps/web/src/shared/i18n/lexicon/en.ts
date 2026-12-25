@@ -30,6 +30,7 @@ export default {
 			['sat.'],
 		],
 		at: ['at', 'from'],
+		of: ['of'],
 		hourWords: ['am', 'pm', "o'clock"],
 		notTomorrow: [],
 	},
