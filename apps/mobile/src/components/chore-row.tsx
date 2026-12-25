@@ -27,7 +27,7 @@ function useAssignee(chore: Chore) {
 	const own = assignee?.id === flat.memberId;
 	return {
 		own,
-		who: own ? t('home.agenda.you') : (assignee?.name ?? t('chores.shared.nobody')),
+		who: own ? t('native.you') : (assignee?.name ?? t('chores.shared.nobody')),
 	};
 }
 

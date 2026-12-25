@@ -152,7 +152,7 @@ export default function NewExpense() {
 	}
 
 	return (
-		<Sheet title={t('native.newExpense')} close={t('expenses-form.actions.cancel')}>
+		<Sheet title={t('native.newExpense')} close={t('native.cancel')}>
 			<ScrollView
 				ref={scroll}
 				keyboardShouldPersistTaps="handled"

@@ -131,7 +131,7 @@ export default function Home() {
 							</View>
 						)}
 						{news.length > 0 ? (
-							<Section title={t('home.news.heading')}>
+							<Section title={t('native.news')}>
 								<View style={{ gap: 16 }}>
 									{news.slice(0, NEWS_LIMIT).map((entry) => (
 										<ActivityRow key={`${entry.timestamp}:${entry.text}`} entry={entry} />

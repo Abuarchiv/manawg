@@ -137,7 +137,7 @@ export default function NewChore() {
 	].join('\n');
 
 	return (
-		<Sheet title={t('native.newChore')} close={t('expenses-form.actions.cancel')}>
+		<Sheet title={t('native.newChore')} close={t('native.cancel')}>
 			<ScrollView
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode="on-drag"
@@ -218,7 +218,7 @@ export default function NewChore() {
 					</Typography>
 				</View>
 				<ErrorText>{errorOf('form')}</ErrorText>
-				<Button label={t('chores.form.save')} busy={busy} onPress={() => void save()} />
+				<Button label={t('native.save')} busy={busy} onPress={() => void save()} />
 			</SafeAreaView>
 		</Sheet>
 	);

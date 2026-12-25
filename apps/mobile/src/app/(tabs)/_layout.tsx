@@ -38,12 +38,12 @@ export default function TabsLayout() {
 				/>
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger name="chores">
-				<NativeTabs.Trigger.Label>{t('shell.nav.cleaning')}</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t('native.cleaning')}</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
 				{due > 0 ? <NativeTabs.Trigger.Badge>{String(due)}</NativeTabs.Trigger.Badge> : null}
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger name="expenses">
-				<NativeTabs.Trigger.Label>{t('shell.nav.expenses')}</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t('native.expenses')}</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
 					sf={{ default: 'eurosign.circle', selected: 'eurosign.circle.fill' }}
 					md="euro"

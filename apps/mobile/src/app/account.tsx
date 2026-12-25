@@ -57,7 +57,7 @@ export default function Account() {
 									numberOfLines={1}
 									style={person.id === flat.memberId ? { fontFamily: FONT.bold } : null}
 								>
-									{person.id === flat.memberId ? t('home.agenda.you') : person.name}
+									{person.id === flat.memberId ? t('native.you') : person.name}
 								</Typography>
 							</View>
 						))}

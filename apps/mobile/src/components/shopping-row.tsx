@@ -35,7 +35,7 @@ export function ShoppingRow({
 	const personId = bought ? item.boughtByMemberId : item.addedByMemberId;
 	const who = personId === flat.memberId ? 'self' : 'other';
 	const name = find(personId)?.name ?? t('common.unknownPerson');
-	const detail = t(bought ? 'shopping.row.boughtBy' : 'shopping.row.addedByShort', { who, name });
+	const detail = t(bought ? 'native.boughtBy' : 'native.addedBy', { who, name });
 	const canRemove = removable && !busy;
 	// Letting go after a swipe can still count as a press; until the row is closed again, a press
 	// must not check the item off.

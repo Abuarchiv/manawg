@@ -1,4 +1,3 @@
-import { dueLabel } from '@/composition/dashboard-today';
 import { CHORE_INTERVAL_MAX_DAYS, CHORE_INTERVAL_MAX_MONTHS } from '@/features/chores/chore-limits';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
@@ -11,9 +10,11 @@ type Translate = ReturnType<typeof useT>;
 /** Up to a week ahead people count days, after that they look for the date. */
 export function choreDueText(nextDueAt: string, t: Translate): string {
 	const days = calendarDayDistance(nextDueAt, Date.now());
-	if (days !== null && days > 7) return shortDay(nextDueAt);
+	if (days === null) return t('home.due.checkDate');
+	if (days < 0) return t('home.due.overdue', { count: -days });
+	if (days === 0) return t('home.due.today');
 	if (days === 1) return t('chores.status.tomorrow');
-	return t(dueLabel(nextDueAt, Date.now()));
+	return days > 7 ? shortDay(nextDueAt) : t('home.due.inDays', { count: days });
 }
 
 type Unit = 'days' | 'weeks' | 'months';
@@ -66,10 +67,10 @@ export function groupChores(chores: Chore[]) {
 		});
 	return [
 		{ key: 'native.dueNow', chores: within(Number.NEGATIVE_INFINITY, 0) },
-		{ key: 'chores.groups.week', chores: within(1, 7) },
-		{ key: 'chores.groups.later', chores: within(8, Number.POSITIVE_INFINITY) },
+		{ key: 'native.choresThisWeek', chores: within(1, 7) },
+		{ key: 'native.choresLater', chores: within(8, Number.POSITIVE_INFINITY) },
 	].filter((group) => group.chores.length > 0) as {
-		key: 'native.dueNow' | 'chores.groups.week' | 'chores.groups.later';
+		key: 'native.dueNow' | 'native.choresThisWeek' | 'native.choresLater';
 		chores: Chore[];
 	}[];
 }

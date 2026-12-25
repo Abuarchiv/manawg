@@ -28,7 +28,7 @@ export function OwnBalance({ own }: { own: Balance[] }) {
 		<View key={balance.currency} style={{ gap: 12 }}>
 			<View>
 				<Typography color="mutedForeground">
-					{t(balance.owed ? 'expenses-debts.summary.owed' : 'expenses-debts.summary.owe')}
+					{t(balance.owed ? 'native.owed' : 'native.owe')}
 				</Typography>
 				<Money variant="display" cents={balance.cents} currency={balance.currency} />
 			</View>
@@ -77,7 +77,7 @@ function DebtRow({
 	const colors = useColors();
 	const router = useRouter();
 	const { colorOf } = usePeople();
-	const title = t('home.today.debtTitle', {
+	const title = t('native.debtTitle', {
 		direction: balance.owed ? 'incoming' : 'outgoing',
 		name: part.name,
 	});

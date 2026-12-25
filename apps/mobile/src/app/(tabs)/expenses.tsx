@@ -50,7 +50,7 @@ export default function Expenses() {
 					<LayoutAnimationConfig skipEntering>
 						<OwnBalance own={own} />
 						{others.length > 0 ? (
-							<Section title={t('expenses-debts.summary.otherPayments')}>
+							<Section title={t('native.otherPayments')}>
 								<Card>
 									{others.map((debt, index) => (
 										<Moving key={`${debt.currency}:${debt.fromId}:${debt.toId}`}>
@@ -60,7 +60,7 @@ export default function Expenses() {
 								</Card>
 							</Section>
 						) : null}
-						<Section title={t('expenses.history.heading')}>
+						<Section title={t('native.history')}>
 							<History days={historyByDay(list, expenses.data?.payments ?? [], HISTORY_LIMIT)} />
 							{list.length > HISTORY_LIMIT ? (
 								<View style={{ marginTop: 6 }}>

@@ -166,9 +166,9 @@ const PRESETS: Cadence[] = [
 	{ count: 1, unit: 'months' },
 ];
 const UNITS = [
-	{ unit: 'days', label: 'chores.form.days' },
+	{ unit: 'days', label: 'native.choreDays' },
 	{ unit: 'weeks', label: 'native.choreWeeks' },
-	{ unit: 'months', label: 'chores.form.months' },
+	{ unit: 'months', label: 'native.choreMonths' },
 ] as const;
 /** The stepper starts past the presets, so it opens on something they do not offer. */
 const CUSTOM_START = 3;

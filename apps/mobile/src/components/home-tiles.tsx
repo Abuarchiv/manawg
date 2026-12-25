@@ -89,9 +89,7 @@ export function BalanceTile({
 		balances.map(({ balanceCents, ...entry }) => ({ ...entry, cents: balanceCents })),
 		flat.memberId,
 	).own;
-	const label = first
-		? t(first.owed ? 'expenses-debts.summary.owed' : 'expenses-debts.summary.owe')
-		: t('shell.nav.expenses');
+	const label = first ? t(first.owed ? 'native.owed' : 'native.owe') : t('native.expenses');
 	return (
 		<Tile glyph="wallet" label={label} onPress={() => router.navigate('/expenses')}>
 			<Money variant="figure" cents={first?.cents ?? 0} currency={first?.currency} />

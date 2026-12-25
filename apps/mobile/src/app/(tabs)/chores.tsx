@@ -24,7 +24,7 @@ export default function Chores() {
 
 	return (
 		<Screen
-			title={t('shell.nav.cleaning')}
+			title={t('native.cleaning')}
 			action={
 				groups.length > 0 ? (
 					<AddButton label={t('chores.page.add')} onPress={() => router.push('/new-chore')} />
@@ -62,7 +62,7 @@ export default function Chores() {
 											};
 											return (
 												<Moving key={chore.id}>
-													{group.key === 'chores.groups.later' ? (
+													{group.key === 'native.choresLater' ? (
 														<LaterChoreRow {...row} />
 													) : (
 														<ChoreRow {...row} showCadence />

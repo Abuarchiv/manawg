@@ -8,7 +8,7 @@ import { Glyph, type GlyphName } from '~/components/glyph';
 import { Avatar, DISC_INSET, Disc, Row, RowPressable, Typography } from '~/components/ui';
 import { API_URL } from '~/lib/config';
 import { shortDay } from '~/lib/day-label';
-import { locale, useT } from '~/lib/i18n';
+import { locale, type NativeKey, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { FONT, useColors } from '~/lib/theme';
@@ -70,6 +70,13 @@ export function NoticeRow({
 	);
 }
 
+/** The server names only the thing; who did what with it is said here. */
+const DEEDS: Partial<Record<FeedActivityItem['kind'], NativeKey>> = {
+	expense: 'native.newsPaid',
+	shopping: 'native.newsBought',
+	chore: 'native.newsDone',
+};
+
 /** News is there to read, not to tap, so it sits on the canvas without a card. */
 export function ActivityRow({ entry }: { entry: FeedActivityItem }) {
 	const t = useT();
@@ -77,26 +84,26 @@ export function ActivityRow({ entry }: { entry: FeedActivityItem }) {
 	const { colorOf } = usePeople();
 	const own = entry.memberId === flat.memberId;
 	const who = own ? t('activity.feed.you') : entry.memberName;
-	const paid = entry.kind === 'expense' && !entry.sentence;
+	const deed = entry.sentence ? undefined : DEEDS[entry.kind];
 	const when = t(relativeTimeMessage(entry.timestamp, Date.now(), locale));
 	return (
 		<View style={{ flexDirection: 'row', gap: 12 }}>
 			<Avatar name={entry.memberName} color={colorOf(entry.memberId)} size={32} />
 			<View style={{ flex: 1 }}>
 				<Typography variant="meta" style={{ fontSize: 15, lineHeight: 20 }}>
-					{entry.sentence || paid ? (
+					{entry.sentence || deed ? (
 						<Typography variant="meta" style={{ fontSize: 15, fontFamily: FONT.semibold }}>
 							{`${who} `}
 						</Typography>
 					) : null}
-					{paid
-						? t('native.newsPaid', { who: own ? 'self' : 'other', title: entry.text })
+					{deed
+						? t(deed, { who: own ? 'self' : 'other', title: entry.text })
 						: own
 							? (entry.selfText ?? entry.text)
 							: entry.text}
 				</Typography>
 				<Typography variant="meta" color="mutedForeground">
-					{entry.sentence || paid ? when : `${who} · ${when}`}
+					{entry.sentence || deed ? when : `${who} · ${when}`}
 				</Typography>
 			</View>
 			{entry.amountCents === undefined ? null : (
