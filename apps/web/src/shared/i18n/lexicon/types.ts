@@ -29,6 +29,10 @@ export interface Lexicon {
 		at: Words;
 		/** Follows the hour: "19 Uhr". */
 		hourWords: Words;
+		/** Joins the two hours of a range: "19 bis 21 Uhr". */
+		until: Words;
+		/** Like `until`, but only between two bare hours: "zwischen 18 und 20 Uhr". */
+		and: Words;
 		/** Joins a day to its month: "5 de enero", "3rd of May". */
 		of: Words;
 		/** Follows the day of the month in a date: "3rd", "3.". */

@@ -204,9 +204,10 @@ function namedDay(
 	// "in 3 Tagen", "dentro de 3 días", up to a week ahead.
 	const fromIntl = locales.flatMap((locale) => {
 		const format = new Intl.RelativeTimeFormat(intlTag(locale), { numeric: 'auto' });
-		return Array.from({ length: 8 }, (_, offset) => {
-			return [format.format(offset, 'day'), offset] as const;
-		});
+		const counted = new Intl.RelativeTimeFormat(intlTag(locale), { numeric: 'always' });
+		return Array.from({ length: 8 }, (_, offset) => offset).flatMap((offset) =>
+			[format, counted].map((words) => [words.format(offset, 'day'), offset] as const),
+		);
 	});
 	const relative = vocabulary([...fromLexicons, ...fromIntl]);
 	// Blanked out, not removed, so that positions stay.
@@ -236,24 +237,30 @@ function timeOfDay(
 		]),
 	);
 	const hour = '(?<![\\d.,:/])(?<hour>\\d{1,2})';
-	// "19-21 Uhr" starts at 19.
-	const until = '(?: ?[-–] ?(?<until>\\d{1,2})(?:[:.]\\d{2})?)?';
+	// "19-21 Uhr" and "19 bis 21 Uhr" start at 19. "und" joins bare hours only, so no minutes before.
+	const joiners = alternation(lexicons.flatMap(({ dates }) => dates.until));
+	const and = alternation(lexicons.flatMap(({ dates }) => dates.and));
+	const joiner = `(?: ?[-–] ?| ${joiners} |(?<![:.]\\d{2}) ${and} )`;
+	const until = `(?:${joiner}(?<until>\\d{1,2})(?:[:.]\\d{2})?)?`;
+	// "19 Uhr 30", but not "2h 30" or "19 Uhr 30 Euro".
+	const spoken = `(?:(?<=\\p{L}{3}) (?<spoken>[0-5]\\d)(?![\\p{L}\\p{N}]|[.,:]\\d| ?(?:[%€$]|${notAnHour})))?`;
 	const patterns = [
 		// 7pm, 7:30 p.m.
 		`${hour}(?:[:.](?<minute>\\d{2}))?${until}(?<space> ?)(?<half>[ap])\\.?m(?![\\p{L}\\p{N}])`,
 		// 19 Uhr, 19.30 Uhr, 19h
-		`${hour}(?:[:.](?<minute>\\d{2}))?${until} ?(?<word>${hourWords.join('|')})(?![\\p{L}\\p{N}])`,
+		`${hour}(?:[:.](?<minute>\\d{2}))?${until} ?(?<word>${hourWords.join('|')})(?![\\p{L}\\p{N}])${spoken}`,
 		// 19h30
 		`${hour}h(?<minute>\\d{2})(?![\\p{L}\\p{N}])`,
 		// 19:30
 		`${hour}:(?<minute>\\d{2})(?![\\d:])`,
-		// um 19
-		`${at} ${hour}(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${notAnHour}))`,
+		// um 19, um 18.30; other dotted numbers are dates or prices
+		`${at} ${hour}(?:\\.(?<minute>00|15|30|45))?(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${notAnHour}))`,
 	];
 	const found = patterns.flatMap((pattern, rank) =>
 		[...text.matchAll(new RegExp(pattern, 'gu'))].flatMap(
-			(match): (Found<string> & { rank: number })[] => {
-				const { hour: digits, minute = '00', half, space, word, until } = match.groups ?? {};
+			(match): (Found<string> & { rank: number; from: number })[] => {
+				const { hour: digits, half, space, word, until, spoken } = match.groups ?? {};
+				const minute = match.groups?.minute ?? spoken ?? '00';
 				const end = match.index + match[0].length;
 				let hours = Number(digits);
 				if (half) {
@@ -266,14 +273,15 @@ function timeOfDay(
 					if ((half === 'p') !== crosses) hours += 12;
 				}
 				const bare = !match.groups?.minute && !half && (!word || word === 'h');
+				const from = match.index + match[0].indexOf(digits ?? '');
 				if (hours > 23 || Number(minute) > 59 || (bare && hours < FIRST_BARE_HOUR)) return [];
 				const value = `${String(hours).padStart(2, '0')}:${minute}`;
-				return [{ value, span: [match.index, end], rank }];
+				return [{ value, span: [match.index, end], rank, from }];
 			},
 		),
 	);
-	// The earliest; of two readings of the same digits, the one of the earlier pattern.
-	found.sort((a, b) => a.span[0] - b.span[0] || a.rank - b.rank);
+	// The earliest hour; of two readings of the same digits, the one of the earlier pattern.
+	found.sort((a, b) => a.from - b.from || a.rank - b.rank);
 	return found[0] ?? null;
 }
 

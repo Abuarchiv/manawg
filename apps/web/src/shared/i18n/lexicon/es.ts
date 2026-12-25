@@ -34,6 +34,8 @@ export default {
 		of: ['de'],
 		ordinals: ['º'],
 		hourWords: ['h', 'horas'],
+		until: ['a', 'hasta'],
+		and: ['y'],
 		notTomorrow: ['por la mañana', 'de la mañana', 'en la mañana', 'esta mañana'],
 	},
 	receipts: {

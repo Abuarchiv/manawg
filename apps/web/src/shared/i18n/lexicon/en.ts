@@ -33,6 +33,8 @@ export default {
 		of: ['of'],
 		ordinals: ['st', 'nd', 'rd', 'th'],
 		hourWords: ['am', 'pm', "o'clock"],
+		until: ['to', 'until'],
+		and: ['and'],
 		notTomorrow: [],
 	},
 	receipts: {

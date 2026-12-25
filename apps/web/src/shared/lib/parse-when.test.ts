@@ -46,6 +46,7 @@ test('reads weekdays and relative days as whole words only', () => {
 		['Fri 7pm', 'de', '2027-01-01 19:00'],
 		['Sa 19 Uhr', 'en', '2027-01-02 19:00'],
 		['Samstagabend Kino', 'de', '2027-01-02'],
+		['Sonntagfrüh joggen', 'de', '2027-01-03'],
 		['Montag WG-Abend', 'de', '2027-01-04'],
 		['I think so. Party on Thursday', 'en', '2026-12-31'],
 		['Morgens bitte lüften, ab Freitag', 'de', '2027-01-01'],
@@ -96,6 +97,9 @@ test('reads distances in days as Intl words them', () => {
 		['in 7 Tagen', 'en', '2027-01-04'],
 		['party in 3 days', 'de', '2026-12-31'],
 		['cena dentro de 3 días', 'es', '2026-12-31'],
+		['in two days', 'en', null],
+		['party in 2 days', 'en', '2026-12-30'],
+		['Plenum in 2 Tagen', 'de', '2026-12-30'],
 	]);
 });
 
@@ -121,6 +125,32 @@ test('takes the start of a time range', () => {
 		['heute 19 – 21 Uhr', 'de', '2026-12-28 19:00'],
 		['today 7-9pm', 'en', '2026-12-28 19:00'],
 		['today 11-1pm', 'en', '2026-12-28 11:00'],
+	]);
+});
+
+test('takes the start of a range written in words', () => {
+	check([
+		['heute von 19 bis 21 Uhr Plenum', 'de', '2026-12-28 19:00'],
+		['heute zwischen 18 und 20 Uhr', 'de', '2026-12-28 18:00'],
+		['heute von 19.30 bis 21 Uhr', 'de', '2026-12-28 19:30'],
+		['today from 6 to 8pm', 'en', '2026-12-28 18:00'],
+		['today from 7 to 9pm', 'en', '2026-12-28 19:00'],
+		['today between 6 and 8pm', 'en', '2026-12-28 18:00'],
+		['today 11 until 1pm', 'en', '2026-12-28 11:00'],
+		['hoy de 19 a 21 h', 'es', '2026-12-28 19:00'],
+		['hoy entre 19 y 21 h', 'es', '2026-12-28 19:00'],
+		['heute 19.30 und 21 Uhr', 'de', '2026-12-28 21:00'],
+	]);
+});
+
+test('reads minutes after the hour word and dotted after "um"', () => {
+	check([
+		['heute 19 Uhr 30', 'de', '2026-12-28 19:30'],
+		['heute um 18.30', 'de', '2026-12-28 18:30'],
+		['heute 19 Uhr 30 Euro mitbringen', 'de', '2026-12-28 19:00'],
+		['morgen 2h 30 putzen', 'de', '2026-12-29'],
+		['ab 10.12. bin ich weg', 'de', '2027-12-10'],
+		['morgen um 18.30 Euro', 'de', '2026-12-29'],
 	]);
 });
 

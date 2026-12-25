@@ -2,7 +2,7 @@ import type { Lexicon } from './types';
 
 /** German writes the time of day onto the weekday: "Samstagabend". */
 function compounds(day: string): string[] {
-	return ['morgen', 'vormittag', 'mittag', 'nachmittag', 'abend', 'nacht'].map(
+	return ['früh', 'morgen', 'vormittag', 'mittag', 'nachmittag', 'abend', 'nacht'].map(
 		(part) => day + part,
 	);
 }
@@ -67,6 +67,8 @@ export default {
 		of: [],
 		ordinals: ['.'],
 		hourWords: ['uhr', 'h'],
+		until: ['bis'],
+		and: ['und'],
 		notTomorrow: ['guten morgen', 'am morgen', 'heute morgen'],
 	},
 	receipts: {
