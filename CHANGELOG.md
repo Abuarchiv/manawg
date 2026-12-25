@@ -46,6 +46,9 @@ settled.
 - The preview picture of a shared invitation shows the name in the middle, without a
   German sentence, so a square crop no longer cuts it.
 - Pages no longer download the picture of the "page not found" screen in advance.
+- The home page arrives with its content instead of grey placeholders that wait for the scripts. On
+  a slow phone connection it is readable about five seconds earlier. Nothing to do on a self-hosted
+  instance.
 - The chat says when someone has joined the flat. Nothing to do on a self-hosted instance.
 - Someone who taps "Join the flat" on an invitation without being signed in is in the flat right
   after signing up; the second tap on "Join as ..." is gone. The tap counts for an hour, and
