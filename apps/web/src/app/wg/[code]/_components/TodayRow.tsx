@@ -20,7 +20,7 @@ import { EventPicture } from '@/features/events/components/EntryPicture';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import { choreThing, expenseThing, type Thing } from '@/shared/things';
+import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 
@@ -60,6 +60,8 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 		absence: 'suitcase',
 		announcement: postThing(title) ?? 'mailbox',
 	};
+	if (item.kind === 'shopping')
+		return <PersonThing things={[groceryThing(title) ?? 'tote']} size={48} />;
 	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={48} />;
 }
 

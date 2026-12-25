@@ -25,6 +25,8 @@ settled.
 
 ### Changed
 
+- The home page shows open shopping items again, as one row with names and count. Nothing to do
+  on a self-hosted instance.
 - The app has a new design on every page. Home leads with your next task, Money with your balance
   as one large number, and everyday things are shown as photos. The five sections sit in a floating
   bar: Home, Plan, Shopping, Money, Chat, with the main action of each page next to it. Forms and
