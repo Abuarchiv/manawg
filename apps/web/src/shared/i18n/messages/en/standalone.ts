@@ -7,12 +7,14 @@ export default {
 		tryAgain: 'Try again',
 		toHome: 'Go to home page',
 		report: 'Report a problem by email',
-		reloadHint: 'Please reload the page.',
 	},
 	time: {
 		unknownDate: 'Date unknown',
 		unknownTime: 'Time unknown',
 		rangeTo: 'to',
+	},
+	story: {
+		replyBody: '@{name} about “{subject}”: {reply}',
 	},
 	push: {
 		unreadable: 'The notification could not be read.',

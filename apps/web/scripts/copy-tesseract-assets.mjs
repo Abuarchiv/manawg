@@ -1,5 +1,5 @@
 /**
- * The OCR worker, its WASM core and the German, English and Spanish models are served by the app
+ * The OCR worker, its WASM core and the model of every language in LANGUAGES are served by the app
  * itself from public/tesseract (see features/expenses/ocr.ts), so the CSP names no third-party host
  * and OCR works on instances without public internet access. The files come from the installed
  * packages and are not committed. next.config.ts calls this on every config load: next dev,

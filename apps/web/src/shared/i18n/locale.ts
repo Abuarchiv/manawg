@@ -22,7 +22,7 @@ export const LANGUAGES = {
 } as const satisfies Record<string, LanguageInfo>;
 
 export type Locale = keyof typeof LANGUAGES;
-export const LOCALES = Object.keys(LANGUAGES) as [Locale, ...Locale[]];
+export const LOCALES = Object.keys(LANGUAGES) as unknown as readonly [Locale, ...Locale[]];
 export const DEFAULT_LOCALE: Locale = 'de';
 /** For devices set to a language we do not offer: English is the usual second language. */
 const FALLBACK_LOCALE: Locale = 'en';

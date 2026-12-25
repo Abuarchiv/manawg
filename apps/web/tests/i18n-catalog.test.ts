@@ -134,7 +134,7 @@ test('provider-less copy is the same as the catalog wording', () => {
 	for (const locale of LOCALES) {
 		const { errorPage, time } = STANDALONE[locale];
 		const catalog = messages[locale];
-		for (const key of ['somethingWrong', 'tryAgain', 'toHome', 'report', 'reloadHint'] as const) {
+		for (const key of ['somethingWrong', 'tryAgain', 'toHome', 'report'] as const) {
 			assert.equal(errorPage[key], catalog.shell.errorPage[key], `${locale}:${key}`);
 		}
 		assert.equal(time.unknownTime, catalog.common.time.unknown, locale);

@@ -30,10 +30,11 @@ apps/web/
   components.json shadcn registry configuration
   vercel.json     cron schedule and settings for Vercel deployments
   playwright*.ts  Playwright configs: default, and WebKit against the fixture build
-docs/             architecture, self-hosting, backup and recovery, brand/ (design language, English and Spanish glossaries)
+docs/             architecture, self-hosting, backup and recovery, brand/ (design language, glossaries per language)
 docker/           self-hosting stack: setup, gateway, backup, restore and smoke test (with compose.yaml),
                   `portainer/` (the same stack as a Portainer stack, with a drift check)
-supabase/templates/  Auth mail templates (HTML, subjects) used by the Docker stack and hosted Supabase
+supabase/templates/  Auth mail templates (HTML, subjects) used by the Docker stack and hosted Supabase;
+                     generated from `source/` and the `auth-mail.ts` catalogs by `pnpm --dir apps/web i18n:generate`
 scripts/          maintenance scripts: `generate-brand-assets.mjs` (icons from the brand mark),
                   `supabase-auth-templates.mjs` (push the mail templates to a hosted Supabase project),
                   `check-repo-files.mjs` (allowed top-level entries, no local files; part of `pnpm lint`)
@@ -186,8 +187,11 @@ module, fuzzing, load) are described in
 [`apps/web/scripts/real-stack/README.md`](../apps/web/scripts/real-stack/README.md). They are
 not part of CI.
 
-To look at the Auth mail templates while you change them, run `node supabase/templates/preview.mjs`
-(usage in the first lines of the file).
+The Auth mail templates, their subjects, the Compose subject lines and the push fallback in
+`apps/web/public/sw.js` are generated: edit `supabase/templates/source/` and the
+`messages/<locale>/auth-mail.ts` and `standalone.ts` catalogs, then run
+`pnpm --dir apps/web i18n:generate`. `test:unit` fails while a generated file is stale. To look at
+the templates, run `node supabase/templates/preview.mjs` (usage in the first lines of the file).
 
 ### Opt-in test gates
 

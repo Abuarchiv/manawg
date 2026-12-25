@@ -6,12 +6,14 @@ export default {
 		tryAgain: 'Erneut versuchen',
 		toHome: 'Zur Startseite',
 		report: 'Fehler per E-Mail melden',
-		reloadHint: 'Bitte lade die Seite neu.',
 	},
 	time: {
 		unknownDate: 'Datum unbekannt',
 		unknownTime: 'Zeit unbekannt',
 		rangeTo: 'bis',
+	},
+	story: {
+		replyBody: '@{name} zu „{subject}“: {reply}',
 	},
 	push: {
 		unreadable: 'Benachrichtigung konnte nicht gelesen werden.',

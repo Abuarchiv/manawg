@@ -40,7 +40,15 @@ export function renderSkeleton(skeleton, catalogs) {
 			if (root !== 'authMail' || typeof value !== 'string') {
 				throw new Error(`${marker} has no text in ${locale}`);
 			}
-			return [locale, value.replace(/\{(\w+)\}/g, (_, name) => PLACEHOLDERS[name])];
+			return [
+				locale,
+				value.replace(/\{(\w+)\}/g, (_, name) => {
+					if (!Object.hasOwn(PLACEHOLDERS, name)) {
+						throw new Error(`${marker} in ${locale} uses unknown placeholder {${name}}`);
+					}
+					return PLACEHOLDERS[name];
+				}),
+			];
 		});
 		return goLocaleChain(Object.fromEntries(values));
 	});

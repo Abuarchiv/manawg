@@ -8,6 +8,11 @@ const NAMES = ['Mina', 'Anna', 'Anna Lena'];
 
 for (const locale of LOCALES) {
 	const catalog = messages[locale].home;
+	test(`the ${locale} story reply starts with the name and holds subject and reply`, () => {
+		const template = catalog.stories.replyBody;
+		assert.ok(template.startsWith('@{name} '), template);
+		assert.ok(template.includes('{subject}') && template.includes('{reply}'), template);
+	});
 	test(`a story reply written in ${locale} is taken apart again`, () => {
 		const body = catalog.stories.replyBody
 			.replace('{name}', 'Anna Lena')
