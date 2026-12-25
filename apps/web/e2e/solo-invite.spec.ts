@@ -596,12 +596,7 @@ test.describe('Start card', () => {
 		await expect(page.locator('[data-invite-card-link]')).toHaveCount(0);
 	});
 
-	test('a snoozed card asks for no link', async ({ page }) => {
-		let requested = 0;
-		await page.route(`**${SOLO_BASE}/invites/current`, (route) => {
-			requested++;
-			return route.fallback();
-		});
+	test('a snoozed card leaves a small invite button in its place', async ({ page }) => {
 		await mockEmptyLists(page, SOLO_BASE);
 		await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
 			key: SOLO_KEY,
@@ -609,11 +604,8 @@ test.describe('Start card', () => {
 		});
 		await open(page, SOLO_WG.shareCode);
 		await expect(page.getByRole('heading', { name: 'So fangt ihr an' })).toBeVisible();
-		// The invitation stays in reach: it leads the list instead of the page.
-		await expect(page.getByRole('link', { name: /^Mitbewohner einladen/ })).toBeVisible();
-		await page.waitForTimeout(1000);
 		await expect(page.locator('[data-invite-card-link]')).toHaveCount(0);
-		expect(requested).toBe(0);
+		await expect(page.getByRole('button', { name: 'Mitbewohner einladen' })).toBeEnabled();
 	});
 
 	test('the card gives way once a second member has joined', async ({ page }) => {
