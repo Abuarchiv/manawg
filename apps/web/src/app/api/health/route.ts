@@ -10,12 +10,12 @@ import { checkRateLimit, clientIpKey, healthLimiter } from '@/core/rate-limit';
  *
  * Deliberately says nothing an attacker could use: no variable values, no
  * connection strings, no error text from the database. It answers one question
- * — can this instance serve traffic correctly — plus the names of features that
+ * (can this instance serve traffic correctly) plus the names of features that
  * are switched off, so a deploy that silently lost its Redis or VAPID config is
  * visible without reading logs.
  *
  * It carries its own rate limit because `/api/health` is not in the proxy
- * matcher — without one, an unauthenticated caller could drive a database query
+ * matcher; without one, an unauthenticated caller could drive a database query
  * per request.
  *
  * A healthy answer may sit in a shared cache for four minutes, so an uptime monitor polling every
@@ -65,7 +65,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 		{
 			status: healthy ? 'ok' : 'degraded',
 			database,
-			// Count only — variable names would enable config enumeration.
+			// Count only: variable names would enable config enumeration.
 			missingRequiredCount: env.missingRequired.length,
 			degradedFeatures: env.degraded.map((entry) => entry.feature),
 			// The repository is public; the release workflow waits for this commit to serve.

@@ -1,11 +1,11 @@
 import type { AnnouncementKind } from '@/features/announcements/announcement-workflow';
 import type {
 	Announcement,
-	AnnouncementComment,
 	ReactionKey,
 } from '@/features/announcements/components/announcement-types';
+import type { Message } from '@/shared/i18n/message';
 
-// Optimistic card edits; pure so the board can apply and roll them back field by field.
+// Card edits; pure so the board can apply them and roll them back field by field.
 
 interface Reactor {
 	memberId: string;
@@ -41,20 +41,6 @@ export function withToggledReaction(
 	};
 }
 
-/** The card with one comment replaced (or removed), comments kept in creation order. */
-export function withReplacedComment(
-	item: Announcement,
-	commentId: string,
-	replacement: AnnouncementComment | null,
-): Announcement {
-	const others = item.comments.filter((comment) => comment.id !== commentId);
-	const comments = replacement ? [...others, replacement] : others;
-	return {
-		...item,
-		comments: comments.sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
-	};
-}
-
 /** `item` with the given fields taken from `before`; other fields keep their newer values. */
 export function withRestoredFields<K extends keyof Announcement>(
 	item: Announcement,
@@ -72,8 +58,8 @@ export function isRestorableDraft(saved: unknown, initial: string): saved is { c
 	return typeof content === 'string' && content.length > 0 && content !== initial;
 }
 
-/** How a post edit save ended; a conflict means another change landed first and the list reloads. */
-export type AnnouncementEditResult = 'saved' | 'conflict' | 'failed';
+/** How saving an edited post ended; a conflict means another change landed first and the list reloads. */
+export type AnnouncementEditResult = 'saved' | { conflict: boolean; error: Message };
 
 /** After a version conflict: untouched fields follow `latest`, touched fields keep what was typed. */
 export function rebaseAnnouncementEdit(

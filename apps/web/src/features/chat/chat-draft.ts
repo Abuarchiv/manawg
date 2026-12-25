@@ -18,7 +18,7 @@ export interface ChatDraft {
 	pendingSend?: PendingChatSendRequest | null;
 }
 
-function parsePendingSend(value: unknown): PendingChatSendRequest | null {
+export function parsePendingSend(value: unknown): PendingChatSendRequest | null {
 	if (!isRecord(value) || typeof value.fingerprint !== 'string' || typeof value.key !== 'string') {
 		return null;
 	}

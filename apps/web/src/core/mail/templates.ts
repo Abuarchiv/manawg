@@ -1,7 +1,7 @@
 import { serverT } from '@/core/i18n/server-t';
 import { INVITE_VALID_DAYS, invitePath } from '@/core/utils/invite-token';
 import { formatEuroCents } from '@/core/utils/money';
-import { intlTag } from '@/shared/i18n/intl';
+import { listFormat } from '@/shared/i18n/intl';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { APP_ORIGIN, type MailBlock, type RenderedMail, renderBrandMail } from './brand-mail';
 
@@ -13,7 +13,7 @@ import { APP_ORIGIN, type MailBlock, type RenderedMail, renderBrandMail } from '
 const WG_PATH = (shareCode: string) => `${APP_ORIGIN}/wg/${encodeURIComponent(shareCode)}`;
 
 function joinNames(names: readonly string[], locale: Locale): string {
-	return new Intl.ListFormat(intlTag(locale), { type: 'conjunction' }).format(names);
+	return listFormat(locale).format(names);
 }
 
 /** Welcome mail, sent after the address is confirmed or on the first social sign-in. */
@@ -104,7 +104,7 @@ export function renderReminderMail(input: {
 	const blocks: MailBlock[] = [
 		{
 			kind: 'amount',
-			label: t('reminder.amountLabel', creditor),
+			label: t('reminder.amountLabel'),
 			value: `−${amount}`,
 			tone: 'owes',
 		},
@@ -130,7 +130,7 @@ export function renderReminderMail(input: {
 		locale,
 		subject: t('reminder.subject', { ...creditor, amount }),
 		preheader: t('reminder.age', { days: Math.max(0, input.oldestDebtAgeDays) }),
-		eyebrow: `${t('reminder.eyebrow')} · ${input.wgName}`,
+		eyebrow: input.wgName,
 		title: t('reminder.title', creditor),
 		blocks,
 		button: { label: t('reminder.button'), url: `${WG_PATH(input.shareCode)}/expenses` },
@@ -269,7 +269,7 @@ export function renderMoveOutMail(input: {
 		locale,
 		subject: t('moveOut.subject', wg),
 		preheader: t(settled ? 'moveOut.preheaderSettled' : 'moveOut.preheaderOpen'),
-		eyebrow: `${t('moveOut.eyebrow')} · ${input.wgName}`,
+		eyebrow: input.wgName,
 		title: t('moveOut.title', wg),
 		blocks,
 		footerNote: t('moveOut.footer'),

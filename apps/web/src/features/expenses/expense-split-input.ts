@@ -13,7 +13,7 @@ import type { Locale } from '@/shared/i18n/locale';
  * Turns the expense form's state into the splits array the API expects.
  *
  * The counterpart to `split-math.ts`: that module owns the arithmetic, this
- * one owns the step before it — reading euro strings out of the form, deciding
+ * one owns the step before it: reading euro strings out of the form, deciding
  * who takes part, and reporting why an input cannot become a valid split.
  */
 
@@ -230,7 +230,7 @@ function keepPreviousEqualSplits(
  * Who to offer in the payer select.
  *
  * A member who moved out drops out of every picker, but the currently selected
- * payer is added back when they are one — otherwise the select would show no
+ * payer is added back when they are one; otherwise the select would show no
  * option matching its own value. That happens when editing an old expense, or
  * on a moved-out device that still has write access.
  */
@@ -259,7 +259,7 @@ export function splitCandidates<T extends SplitMemberLike>(
 /**
  * Who "Rest aufteilen" may assign cents to: active members only, in every
  * form mode. A moved-out member keeps a historical share they already carry,
- * but must never receive new cents — the API rejects that with
+ * but must never receive new cents; the API rejects that with
  * `member_not_in_wg`.
  */
 export function remainderCandidates<T extends SplitMemberLike>(members: readonly T[]): T[] {

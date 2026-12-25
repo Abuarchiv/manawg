@@ -1,9 +1,9 @@
-// E-mail code login, password tab and registration inbox state against a fake Supabase
+// E-mail code login, password sign-in and registration inbox state against a fake Supabase
 // project served by the second fixture server. Live Supabase auth is covered by supabase-auth-live and social-login-live.
 
 import { expect, type Page, type Route, test } from '@playwright/test';
 
-import { mockNoWgs, skipUnlessDbDown } from './support/helpers';
+import { FIXTURE_WG, mockNoWgs, skipUnlessDbDown } from './support/helpers';
 
 // These specs answer the Supabase /auth/v1 and /api/auth requests through page routes.
 // They run on the second fixture server, built with a fake Supabase project
@@ -60,13 +60,11 @@ test.describe('auth e-mail code flow', () => {
 			);
 
 			await page.goto('/login');
-			await expect(page.getByRole('tab', { name: 'Code per E-Mail' })).toHaveAttribute(
-				'aria-selected',
-				'true',
-			);
+			await expect(page.getByRole('region', { name: 'Mit E-Mail-Code anmelden' })).toBeVisible();
 			await page.getByLabel('E-Mail-Adresse').fill('Mina@Example.invalid');
 			await page.getByRole('button', { name: 'Code per E-Mail senden' }).click();
 
+			await expect(page.getByRole('heading', { name: 'Code eingeben' })).toBeVisible();
 			const code = page.getByLabel('8-stelliger Code');
 			await expect(code).toBeFocused();
 			await expect(code).toHaveAttribute('autocomplete', 'one-time-code');
@@ -79,31 +77,36 @@ test.describe('auth e-mail code flow', () => {
 			await expect(code).toHaveAttribute('aria-invalid', 'true');
 			expect(verifyBodies).toHaveLength(0);
 
+			// The last digit sends the code; a wrong one leaves an empty field for the next.
 			await code.fill('12345678');
-			await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
 			await expect(
 				page.getByText('Code falsch oder abgelaufen. Fordere einen neuen an.'),
 			).toBeVisible();
+			await expect(code).toHaveValue('');
+			await expect(code).toBeFocused();
 
 			// The second attempt is accepted and lands on the start page with the account name known.
-			await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+			await code.fill('87654321');
 			await page.getByRole('button', { name: 'Neue WG erstellen', exact: true }).click();
 			expect(verifyBodies.at(-1)).toEqual({
 				email: 'mina@example.invalid',
-				token: '12345678',
+				token: '87654321',
 			});
-			await page.getByRole('button', { name: 'Du heißt Mina Muster · ändern' }).click();
+			await expect(page.getByText('Mina Muster', { exact: true })).toBeVisible();
+			await page.getByRole('button', { name: 'Anzeigenamen ändern' }).click();
 			await expect(page.getByLabel('Dein Anzeigename')).toHaveValue('Mina Muster');
 		});
 	});
 });
 
-test.describe('auth tab responsive', () => {
-	test.describe('password tab at large text', () => {
+test.describe('auth method responsive', () => {
+	test.describe('password button at large text', () => {
 		skipUnlessDbDown();
 
 		for (const scheme of ['light', 'dark'] as const) {
-			test(`keeps the password tab label intact at 320px in ${scheme} mode`, async ({ page }) => {
+			test(`keeps the password button label intact at 320px in ${scheme} mode`, async ({
+				page,
+			}) => {
 				await page.setViewportSize({ width: 320, height: 780 });
 				await page.emulateMedia({ colorScheme: scheme });
 				await page.addInitScript((theme) => localStorage.setItem('manawg-theme', theme), scheme);
@@ -134,11 +137,14 @@ test.describe('auth tab responsive', () => {
 					{ dark: scheme === 'dark' },
 				);
 
-				const passwordTab = page.getByRole('tab', { name: 'Passwort', exact: true });
-				await expect(passwordTab).toBeVisible();
-				const geometry = await passwordTab.evaluate((tab) => {
-					const rect = tab.getBoundingClientRect();
-					const walker = document.createTreeWalker(tab, NodeFilter.SHOW_TEXT);
+				const passwordButton = page.getByRole('button', {
+					name: 'Mit Passwort anmelden',
+					exact: true,
+				});
+				await expect(passwordButton).toBeVisible();
+				const geometry = await passwordButton.evaluate((button) => {
+					const rect = button.getBoundingClientRect();
+					const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
 					let wordRects: Array<{ right: number }> = [];
 					while (walker.nextNode()) {
 						const text = walker.currentNode.nodeValue ?? '';
@@ -153,7 +159,7 @@ test.describe('auth tab responsive', () => {
 					return {
 						rootFontSize: getComputedStyle(document.documentElement).fontSize,
 						documentWidth: document.documentElement.scrollWidth,
-						tabRight: rect.right,
+						buttonRight: rect.right,
 						wordRects,
 					};
 				});
@@ -161,7 +167,7 @@ test.describe('auth tab responsive', () => {
 				expect(geometry.rootFontSize).toBe('32px');
 				expect(geometry.documentWidth).toBe(320);
 				expect(geometry.wordRects).toHaveLength(1);
-				expect(geometry.wordRects[0]?.right).toBeLessThanOrEqual(geometry.tabRight);
+				expect(geometry.wordRects[0]?.right).toBeLessThanOrEqual(geometry.buttonRight);
 			});
 		}
 	});
@@ -195,17 +201,80 @@ test.describe('auth registration code', () => {
 		await expect(code).toBeFocused();
 		expect(requestBody).toEqual({ email: 'neu@example.invalid', name: 'Mina' });
 		await expect(
-			page.getByText('Wir haben einen Code an neu@example.invalid geschickt'),
+			page.getByRole('status').filter({ hasText: 'Geschickt an neu@example.invalid.' }),
 		).toBeVisible();
 		await expect(page.getByRole('button', { name: /Code erneut senden in \d+ s/ })).toBeDisabled();
 
+		await expect(page.getByRole('button', { name: 'Konto erstellen', exact: true })).toBeVisible();
 		await code.fill('12345678');
-		await page.getByRole('button', { name: 'Konto erstellen', exact: true }).click();
 		await expect(page.locator('#auth-code-error')).toContainText('Code falsch oder abgelaufen');
 
 		await page.getByRole('button', { name: 'Andere E-Mail-Adresse verwenden' }).click();
 		await expect(page.getByLabel('Dein Name')).toHaveValue('Mina');
 		await expect(page.getByLabel('E-Mail-Adresse')).toHaveValue('Neu@Example.invalid');
+	});
+});
+
+test.describe('invitation for someone new', () => {
+	skipUnlessDbDown();
+
+	test('leads from the link over the join button and a new account into the flat', async ({
+		page,
+	}) => {
+		const token = 'fixture-invite-token01';
+		await page.setViewportSize({ width: 360, height: 640 });
+		await page.route(`**/api/wg/invites/${token}/preview`, (route) =>
+			route.fulfill({ json: { wgName: 'Altbau', inviterName: 'Mika', memberCount: 1 } }),
+		);
+		await page.route(`**/api/wg/invites/${token}`, (route) =>
+			route.fulfill({ json: { wg: { name: 'Altbau', shareCode: FIXTURE_WG.shareCode } } }),
+		);
+		await page.route('**/api/wg/mine', (route) => route.fulfill({ json: { wgs: [] } }));
+		await page.route('**/api/auth/code-request', (route) => route.fulfill({ json: { ok: true } }));
+		await page.route('**/api/auth/code-verify', async (route) => {
+			// The real route sets the session cookies and this hint; the middleware keeps the hint only
+			// next to a session cookie. The other project name stops the server from checking it.
+			const url = new URL(route.request().url()).origin;
+			await page.context().addCookies([
+				{ name: 'sb-mock-auth-token', value: 'mock', url },
+				{ name: 'manawg_signed_in', value: '1', url },
+			]);
+			await route.fulfill({ json: { sessionEstablished: true } });
+		});
+		await page.route('**/api/auth/identities', (route) =>
+			route.fulfill({
+				json: { email: 'neu@example.invalid', hasPassword: false, hasGoogle: false, name: 'Neu' },
+			}),
+		);
+		let joinedWith: unknown;
+		await page.route('**/api/wg/*/members', (route) => {
+			joinedWith = route.request().postDataJSON();
+			return route.fulfill({ json: { member: { id: 'm1', name: 'Neu', role: 'member' } } });
+		});
+
+		await page.goto(`/invite/${token}`);
+		await expect(
+			page.getByRole('heading', { name: 'Altbau', exact: true, level: 1 }),
+		).toBeVisible();
+		await expect(page.getByText('Mika lädt dich ein', { exact: true })).toBeVisible();
+		await page.getByRole('link', { name: 'WG beitreten', exact: true }).click();
+
+		await expect(page).toHaveURL(`/signup?next=${encodeURIComponent(`/invite/${token}`)}`);
+		await expect(page.getByText('Mika lädt dich in die WG „Altbau“ ein')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Mit Google registrieren' })).toBeVisible();
+		await page.getByLabel('Dein Name').fill('Neu');
+		await page.getByLabel('E-Mail-Adresse').fill('neu@example.invalid');
+		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		// The last digit submits the form.
+		await page.getByLabel('8-stelliger Code').fill('12345678');
+
+		await expect(page).toHaveURL(`/invite/${token}`);
+		const flat = page.waitForRequest((request) =>
+			new URL(request.url()).pathname.endsWith(`/wg/${FIXTURE_WG.shareCode}`),
+		);
+		await page.getByRole('button', { name: 'Beitreten als Neu', exact: true }).click();
+		await flat;
+		expect(joinedWith).toEqual({ name: 'Neu', inviteToken: token });
 	});
 });
 
@@ -289,7 +358,7 @@ test.describe('auth invalid field focus', () => {
 		page,
 	}) => {
 		await page.goto('/login');
-		await page.getByRole('tab', { name: 'Passwort', exact: true }).click();
+		await page.getByRole('button', { name: 'Mit Passwort anmelden', exact: true }).click();
 		await page
 			.locator('form')
 			.filter({ has: page.locator('#auth-email') })
@@ -303,7 +372,7 @@ test.describe('auth invalid field focus', () => {
 		page,
 	}) => {
 		await page.goto('/login');
-		await page.getByRole('tab', { name: 'Passwort', exact: true }).click();
+		await page.getByRole('button', { name: 'Mit Passwort anmelden', exact: true }).click();
 		const submit = page
 			.locator('form')
 			.filter({ has: page.locator('#auth-email') })
@@ -317,14 +386,16 @@ test.describe('auth invalid field focus', () => {
 		await expect(page.locator('#auth-password')).toBeFocused();
 	});
 
-	test('forgot-password moves focus to the e-mail field when the address is empty', async ({
-		page,
-	}) => {
+	test('forgot-password asks for the address with the typed one filled in', async ({ page }) => {
 		await page.goto('/login');
-		await page.getByRole('tab', { name: 'Passwort', exact: true }).click();
+		await page.getByRole('button', { name: 'Mit Passwort anmelden', exact: true }).click();
+		await page.locator('#auth-email').fill('mina@example.invalid');
 		await page.getByRole('button', { name: 'Passwort vergessen?' }).click();
-		await expect(page.locator('#auth-email')).toHaveAttribute('aria-invalid', 'true');
-		await expect(page.locator('#auth-email')).toBeFocused();
+		await expect(
+			page.getByRole('heading', { name: 'Passwort zurücksetzen', level: 1 }),
+		).toBeVisible();
+		await expect(page.getByLabel('E-Mail-Adresse')).toHaveValue('mina@example.invalid');
+		await expect(page.getByRole('button', { name: 'Link senden', exact: true })).toBeVisible();
 	});
 
 	test('reset request page focuses the e-mail field on every invalid submit', async ({ page }) => {

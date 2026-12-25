@@ -57,7 +57,7 @@ async function saveServerPushOptIn(
 	createdSubscription = false,
 ): Promise<void> {
 	// `toJSON()` already returns `PushSubscriptionJSON`, so the DOM types are
-	// the contract here — no cast that could silently accept a different
+	// the contract here: no cast that could silently accept a different
 	// serialization shape.
 	const json = subscription.toJSON();
 	if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) {

@@ -24,7 +24,7 @@
   <a href="https://manawg.com/en">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/cover-dark.webp">
-      <img src="docs/screenshots/cover-light.webp" alt="ManaWG: life in a shared flat, sorted. Three phone screens show the expenses, the home overview and the cleaning rota.">
+      <img src="docs/screenshots/cover-light.webp" alt="ManaWG: life in a shared flat, sorted. Three phone screens show the expenses, the home page and the cleaning rota.">
     </picture>
   </a>
 </p>
@@ -98,7 +98,7 @@ browser and installs on Android and iPhone as a progressive web app. *WG* is sho
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/features-dark.webp">
-  <img src="docs/screenshots/features-light.webp" alt="Nine phone screens: Home with what is due for you, Expenses with balances and settle-up suggestions, the cleaning rota, the shopping list, household supplies, the flat calendar, the noticeboard, the chat and the fixed costs.">
+  <img src="docs/screenshots/features-light.webp" alt="Nine phone screens: Home with your next chore, Money with balances and settle-up suggestions, the plan with the cleaning rota, the shopping list, household supplies, the flat calendar, the noticeboard, the chat and the fixed costs.">
 </picture>
 
 | Area | What it does |
@@ -114,7 +114,7 @@ ManaWG is built for one flat of up to 20 people. Trips, offices and landlords ar
 
 ### Moving from Splitwise, Splid, Tricount or Settle Up
 
-Export a CSV from Splitwise, Splid or Settle Up and import it under *Expenses → Import*. Tricount
+Export a CSV from Splitwise, Splid or Settle Up and import it under *Money → … → Import expenses*. Tricount
 removed its export in version 8 (2024); a file exported from an earlier version still imports (save
 an Excel export as CSV first). ManaWG matches the names to your flatmates, skips rows it already
 has and can undo a whole import. It can also read expenses from a screenshot; the text recognition

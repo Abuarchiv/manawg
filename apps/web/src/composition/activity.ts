@@ -1,34 +1,24 @@
 import { KEY_RENDER_CONTEXT, type RenderContext } from '@/core/audit-messages';
 import { berlinDayKey, prevBerlinDayStart, startOfBerlinDay } from '@/core/utils/berlin-day';
-import { formatShortDate } from '@/core/utils/time';
+import { formatShortDateRange } from '@/core/utils/time';
 import type { MessageKey } from '@/shared/i18n/message';
 import {
 	ACTIVITY_HIDDEN_AUDIT_EVENT_TYPES,
 	auditActivitySentence,
 	auditDetail,
+	auditEntry,
 	getAuditHref,
+	recurringExpenseHref,
 } from './activity-audit';
-import type { ActivityFilter, ActivityItem, ActivityKind } from './activity-types';
+import type { ActivityChange, ActivityItem } from './activity-types';
 
 export {
 	type ActivityReminder,
-	buildActivityInbox,
 	getActivityReminders,
 	REMINDER_ANNOUNCEMENT_KINDS,
 } from './activity-reminders';
-export type { ActivityFilter, ActivityItem, ActivityKind };
+export type { ActivityChange, ActivityItem };
 export { ACTIVITY_HIDDEN_AUDIT_EVENT_TYPES };
-
-export function activityItemKey(
-	item: Pick<ActivityItem, 'kind' | 'timestamp' | 'memberName' | 'text' | 'href'> & {
-		id?: string;
-	},
-	index: number,
-): string {
-	// Dashboard items have no id and hrefs repeat (several events per entity),
-	// so the key must always carry the index.
-	return item.id ?? `${item.kind}:${item.timestamp}:${item.href ?? item.text}:${index}`;
-}
 
 interface MemberInput {
 	id: string;
@@ -106,19 +96,6 @@ function memberName(members: Map<string, MemberInput>, id: string): string {
 	return members.get(id)?.name ?? '—';
 }
 
-function isCurrentMemberActivity(
-	item: ActivityItem,
-	currentMemberName: string,
-	currentMemberId?: string | null,
-): boolean {
-	if (currentMemberId && item.memberId) return item.memberId === currentMemberId;
-	return item.memberName === currentMemberName;
-}
-
-function shortDateRange(startIso: string, endIso: string, locale: RenderContext['locale']): string {
-	return `${formatShortDate(startIso, 'Europe/Berlin', locale)}-${formatShortDate(endIso, 'Europe/Berlin', locale)}`;
-}
-
 /** Sentences are rendered in the reader's locale; without a translator the keys stay and audit rows keep their stored summary. */
 export function buildActivityTimeline(
 	input: ActivityTimelineInput,
@@ -138,6 +115,8 @@ export function buildActivityTimeline(
 			memberId: item.paidByMemberId,
 			memberName: memberName(members, item.paidByMemberId),
 			text: item.description,
+			subject: item.description,
+			change: 'paid',
 			amountCents: item.amountCents,
 			currency: item.currency ?? 'EUR',
 			href: `/expenses?highlight=${encodeURIComponent(item.id)}`,
@@ -158,11 +137,17 @@ export function buildActivityTimeline(
 			text: say(item.boughtAt ? 'audit.timeline.shoppingBought' : 'audit.timeline.shoppingAdded', {
 				name: item.name,
 			}),
+			subject: item.name,
+			change: item.boughtAt ? 'bought' : 'added',
 			href: `/shopping?highlight=${encodeURIComponent(item.id)}`,
 		});
 	}
 
+	// An edit or an answer only carries the id of its post; the words come from the post itself.
+	const posts = new Map<string, string>();
 	for (const item of input.announcements) {
+		const href = `/pinboard#announcement-${encodeURIComponent(item.id)}`;
+		posts.set(href, item.content);
 		items.push({
 			id: item.id,
 			kind: 'announcement',
@@ -170,7 +155,9 @@ export function buildActivityTimeline(
 			memberId: item.authorMemberId,
 			memberName: memberName(members, item.authorMemberId),
 			text: item.content,
-			href: `/pinboard#announcement-${encodeURIComponent(item.id)}`,
+			subject: item.content,
+			change: 'posted',
+			href,
 		});
 	}
 
@@ -182,6 +169,8 @@ export function buildActivityTimeline(
 			memberId: item.completedByMemberId,
 			memberName: memberName(members, item.completedByMemberId),
 			text: say('audit.timeline.choreDone', { title: item.choreTitle }),
+			subject: item.choreTitle,
+			change: 'done',
 			href: `/chores?highlight=${encodeURIComponent(item.choreId)}`,
 		});
 	}
@@ -199,26 +188,34 @@ export function buildActivityTimeline(
 					: 'audit.timeline.recurringCreated',
 				{ description: item.description },
 			),
-			detail: say('audit.timeline.recurringLabel'),
+			subject: item.description,
+			change: item.lastCreatedAt ? 'charged' : 'created',
 			amountCents: item.amountCents,
 			currency: item.currency ?? 'EUR',
-			href: `/expenses?recurring=${encodeURIComponent(item.id)}`,
+			href: recurringExpenseHref(item.id),
 		});
 	}
 
 	for (const item of input.absences ?? []) {
+		const away = (self: string) =>
+			say('audit.timeline.absenceAway', {
+				self,
+				range: formatShortDateRange(item.startDate, item.endDate, locale),
+				length:
+					berlinDayKey(new Date(item.startDate)) === berlinDayKey(new Date(item.endDate))
+						? 'day'
+						: 'range',
+			});
 		items.push({
 			id: item.id,
 			kind: 'absence',
 			timestamp: item.createdAt,
 			memberId: item.memberId,
 			memberName: memberName(members, item.memberId),
-			text: say('audit.timeline.absenceAway', { self: 'no' }),
-			selfText: say('audit.timeline.absenceAway', { self: 'yes' }),
+			text: away('no'),
+			selfText: away('yes'),
 			sentence: true,
-			detail: item.reason
-				? `${shortDateRange(item.startDate, item.endDate, locale)} · ${item.reason}`
-				: shortDateRange(item.startDate, item.endDate, locale),
+			...(item.reason ? { detail: item.reason } : {}),
 			href: `/chores?panel=absences&absence=${encodeURIComponent(item.id)}`,
 		});
 	}
@@ -230,6 +227,7 @@ export function buildActivityTimeline(
 			? memberName(members, item.memberId)
 			: say('audit.timeline.system');
 		const { text, selfText } = auditActivitySentence(item, actorName, ctx);
+		const post = href && posts.get(href);
 		items.push({
 			id: item.id,
 			kind: 'audit',
@@ -240,29 +238,13 @@ export function buildActivityTimeline(
 			...(selfText ? { selfText } : {}),
 			sentence: true,
 			...(detail ? { detail } : {}),
+			...auditEntry(item),
+			...(post ? { subject: post } : {}),
 			...(href ? { href } : {}),
 		});
 	}
 
 	return items.sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, input.limit ?? 50);
-}
-
-export function filterActivityItems(
-	items: ActivityItem[],
-	filter: ActivityFilter,
-	currentMemberName: string,
-	currentMemberId?: string | null,
-): ActivityItem[] {
-	const query = filter.query.trim().toLocaleLowerCase('de-DE');
-	return items.filter((item) => {
-		if (filter.kind !== 'all' && item.kind !== filter.kind) return false;
-		if (filter.mineOnly && !isCurrentMemberActivity(item, currentMemberName, currentMemberId))
-			return false;
-		if (!query) return true;
-		return `${item.memberName} ${item.text} ${item.detail ?? ''}`
-			.toLocaleLowerCase('de-DE')
-			.includes(query);
-	});
 }
 
 /** Groups items by Berlin calendar day, newest day first; the page labels the days in the reader's language. */

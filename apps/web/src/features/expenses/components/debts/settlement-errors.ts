@@ -4,7 +4,6 @@ import type { Message, MessageKey } from '@/shared/i18n/message';
 type ErrorKey = Extract<MessageKey, `expenses-debts.errors.${string}`>;
 
 const SETTLE_SUBJECT: Message = { key: 'expenses-debts.errors.settleSubject' };
-const CASH_SUBJECT: Message = { key: 'expenses-debts.errors.cashSubject' };
 const VOID_SUBJECT: Message = { key: 'expenses-debts.errors.voidSubject' };
 
 function detail(subject: Message, key: ErrorKey): Message {
@@ -27,13 +26,13 @@ const ERRORS: Record<string, Message> = {
 	member_ids_invalid: detail(SETTLE_SUBJECT, 'expenses-debts.errors.invalidRequest'),
 	invalid_json: detail(SETTLE_SUBJECT, 'expenses-debts.errors.invalidRequest'),
 	invalid_body: detail(SETTLE_SUBJECT, 'expenses-debts.errors.invalidRequest'),
-	amount_invalid: detail(CASH_SUBJECT, 'expenses-debts.errors.amountInvalid'),
-	currency_invalid: detail(CASH_SUBJECT, 'expenses-debts.errors.amountInvalid'),
+	amount_invalid: detail(SETTLE_SUBJECT, 'expenses-debts.errors.amountInvalid'),
+	currency_invalid: detail(SETTLE_SUBJECT, 'expenses-debts.errors.amountInvalid'),
 	payment_not_found: PAYMENT_NOT_FOUND,
 	payment_voided: PAYMENT_VOIDED,
 };
 
-/** Copy for a failed manual settlement (`POST /expenses/settle-batch`). */
+/** Copy for a payment that was not recorded (`POST /expenses/settle-batch`, `POST /payments/manual`). */
 export function settlementError(error: string): Message {
 	return mutationError(SETTLE_SUBJECT, error, ERRORS, sentence(SETTLE_SUBJECT));
 }

@@ -1,11 +1,10 @@
 'use client';
 
-import { PackagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { ThingTile } from '@/components/ui/thing';
 import {
 	boughtRestockMatches,
 	type InventoryItemDto,
@@ -15,6 +14,7 @@ import {
 import { restockItem } from '@/features/inventory/restock-request';
 import { useQuantityText } from '@/features/inventory/use-quantity-text';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import { groceryThing } from '@/shared/things';
 
 const MAX_ROWS = 3;
 const DISMISS_MS = 24 * 60 * 60 * 1000;
@@ -113,20 +113,19 @@ export function InventoryRestockPrompt({
 	}
 
 	return (
-		<Alert>
-			<PackagePlus aria-hidden />
-			<AlertDescription className="flex flex-col gap-2 text-xs">
-				{visible.map((match) => (
-					<span key={match.id} className="flex flex-col gap-2">
-						<span>
+		<div role="status" className="flex min-w-0 flex-col gap-4 rounded-2xl bg-secondary p-4">
+			{visible.map((match) => (
+				<div key={match.id} className="flex min-w-0 items-start gap-3.5">
+					<ThingTile thing={groceryThing(match.item.name)} className="bg-background" />
+					<div className="flex min-w-0 flex-1 flex-col gap-2.5">
+						<p className="text-sm font-semibold break-words hyphens-auto">
 							{t('question', {
 								name: match.item.name,
 								amount: quantityText(restockAmount(match.item), match.item.unit),
 							})}
-						</span>
-						<span className="flex flex-wrap gap-2">
+						</p>
+						<div className="flex flex-wrap gap-2">
 							<Button
-								variant="outline"
 								size="sm"
 								onClick={() => void restock(match)}
 								disabled={pendingId !== null}
@@ -145,15 +144,15 @@ export function InventoryRestockPrompt({
 							>
 								{t('dismiss')}
 							</Button>
-						</span>
-					</span>
-				))}
-				{error && (
-					<span role="alert" className="text-xs text-destructive">
-						{render(error)}
-					</span>
-				)}
-			</AlertDescription>
-		</Alert>
+						</div>
+					</div>
+				</div>
+			))}
+			{error && (
+				<p role="alert" className="text-sm text-destructive-text">
+					{render(error)}
+				</p>
+			)}
+		</div>
 	);
 }

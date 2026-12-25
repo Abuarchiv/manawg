@@ -61,10 +61,10 @@ export async function restockItem(args: {
 	return {
 		kind: 'error',
 		message: mutationError(
-			{ key: 'inventory.update.failed' },
+			{ key: 'inventory.quick.failed', values: { name: item.name } },
 			res.error,
 			{},
-			{ key: 'inventory.update.failedRetry' },
+			{ key: 'inventory.quick.failedRetry', values: { name: item.name } },
 		),
 	};
 }

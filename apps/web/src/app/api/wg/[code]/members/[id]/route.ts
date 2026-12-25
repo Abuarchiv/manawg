@@ -32,7 +32,7 @@ import { isUniqueMemberNameViolation } from '../unique-name-violation';
 /**
  * GET returns the member plus their open balances, so the "Auszug" (move-out)
  * confirmation can warn about money that would be left hanging. This does not
- * block anything — the decision is to allow the move-out and merely surface it.
+ * block anything; the decision is to allow the move-out and merely surface it.
  */
 export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, { code, id }) => {
 	if (!UUID_PATTERN.test(id)) return badRequest('id_invalid');

@@ -5,14 +5,14 @@ import {
 	parseAuditMetadata,
 	type RenderContext,
 } from '@/core/audit-messages';
-import { formatEuroCents } from '@/core/utils/money';
-import { formatShortDate, formatShortDateRange } from '@/core/utils/time';
+import { formatShortDateRange } from '@/core/utils/time';
 import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
+import type { ActivityChange, ActivityItem } from './activity-types';
 
 /** Chat audits carry no content worth a feed row and would crowd out real events. */
-export const CHAT_AUDIT_EVENT_TYPES = [
+const CHAT_AUDIT_EVENT_TYPES = [
 	'chat.message.created',
 	'chat.message.edited',
 	'chat.message.deleted',
@@ -35,7 +35,78 @@ export const ACTIVITY_HIDDEN_AUDIT_EVENT_TYPES = [
 	'absence.created',
 ] as const;
 
-/** Short facts of an event ("Typ: Info · mit Bild"), rendered from its metadata in the reader's locale. */
+const CHANGES: Readonly<Record<string, ActivityChange>> = {
+	'announcement.updated': 'edited',
+	'announcement.deleted': 'deleted',
+	'announcement.comment.created': 'answered',
+	'announcement.comment.updated': 'answerEdited',
+	'announcement.comment.deleted': 'answerDeleted',
+	'absence.deleted': 'deleted',
+	'shopping.updated': 'edited',
+	'shopping.reopened': 'relisted',
+	'shopping.deleted': 'deleted',
+	'chore.created': 'created',
+	'chore.updated': 'edited',
+	'chore.deleted': 'deleted',
+	'chore.completion_undone': 'undone',
+	'chore.skipped': 'skipped',
+	'event.created': 'created',
+	'event.updated': 'edited',
+	'event.deleted': 'deleted',
+	'inventory.created': 'created',
+	'inventory.updated': 'edited',
+	'inventory.consumed': 'used',
+	'inventory.deleted': 'deleted',
+	'expense.updated': 'edited',
+	'expense.deleted': 'deleted',
+	'expense.split.settled': 'settled',
+	'expense.split.reopened': 'unsettled',
+	'recurring.updated': 'edited',
+	'recurring.paused': 'paused',
+	'recurring.auto_paused': 'paused',
+	'recurring.resumed': 'resumed',
+	'recurring.deleted': 'deleted',
+	'member.joined': 'joined',
+};
+
+/** The entry an event belongs to and what happened to it, as far as its metadata tells. */
+export function auditEntry(event: {
+	eventType: string;
+	metadataJson?: string | null;
+}): Pick<
+	ActivityItem,
+	'change' | 'subject' | 'amountCents' | 'previousAmountCents' | 'currency' | 'used'
+> {
+	const { eventType } = event;
+	const metadata = parseAuditMetadata(event.metadataJson) ?? {};
+	const { amountCents, previousAmountCents, currency, appliedDelta, unit } = metadata;
+	const repriced =
+		typeof amountCents === 'number' &&
+		typeof previousAmountCents === 'number' &&
+		previousAmountCents !== amountCents;
+	let change = CHANGES[eventType];
+	if (eventType === 'announcement.updated' && metadata.statusChanged === true)
+		change = metadata.status === 'resolved' ? 'resolved' : 'reopened';
+	else if (repriced) change = 'repriced';
+	const subject =
+		change &&
+		[metadata.title, metadata.name, metadata.description].find(
+			(name): name is string => typeof name === 'string' && name.length > 0,
+		);
+	return {
+		...(change && { change }),
+		...(subject && { subject }),
+		...(typeof amountCents === 'number' && {
+			amountCents,
+			currency: typeof currency === 'string' ? currency : 'EUR',
+		}),
+		...(repriced && { previousAmountCents }),
+		...(typeof appliedDelta === 'number' &&
+			typeof unit === 'string' && { used: { quantity: Math.abs(appliedDelta), unit } }),
+	};
+}
+
+/** Short facts of an event ("Problem · mit Bild"), rendered from its metadata in the reader's locale. */
 export function auditDetail(
 	metadataJson?: string | null,
 	ctx: RenderContext = KEY_RENDER_CONTEXT,
@@ -59,7 +130,7 @@ export function auditDetail(
 		// Only known pinboard kinds: chat audits carry kind 'text'/'image', which is not user text.
 		const kind = ANNOUNCEMENT_KINDS.find((known) => known === metadata.kind);
 		if (kind) {
-			parts.push(say('audit.detail.kind', { kind: { key: `pinboard.kind.${kind}` } }));
+			parts.push(say(`pinboard.kind.${kind}`));
 		}
 		if (metadata.hasImage === true) {
 			parts.push(say('audit.detail.withImage'));
@@ -67,16 +138,14 @@ export function auditDetail(
 		if (typeof metadata.reason === 'string' && metadata.reason.length > 0) {
 			parts.push(metadata.reason);
 		}
-		if (typeof metadata.amountCents === 'number') {
-			const currency = typeof metadata.currency === 'string' ? metadata.currency : 'EUR';
-			parts.push(formatEuroCents(metadata.amountCents, currency, { locale }));
-		}
 		if (typeof metadata.splitCount === 'number') {
 			parts.push(say('audit.detail.splitCount', { count: metadata.splitCount }));
 		}
 		if (typeof metadata.nameBefore === 'string' && typeof metadata.nameAfter === 'string') {
 			if (metadata.nameBefore !== metadata.nameAfter) {
-				parts.push(`${metadata.nameBefore} → ${metadata.nameAfter}`);
+				parts.push(
+					say('audit.detail.renamed', { before: metadata.nameBefore, after: metadata.nameAfter }),
+				);
 			}
 		}
 		if (typeof metadata.intervalDays === 'number') {
@@ -86,21 +155,13 @@ export function auditDetail(
 			parts.push(say('audit.detail.everyMonths', { months: metadata.intervalMonths }));
 		}
 		if (typeof metadata.startDate === 'string' && typeof metadata.endDate === 'string') {
-			parts.push(
-				say('audit.detail.away', {
-					range: formatShortDateRange(metadata.startDate, metadata.endDate, locale),
-				}),
-			);
+			parts.push(formatShortDateRange(metadata.startDate, metadata.endDate, locale));
 		}
 		if (typeof metadata.nextDueAt === 'string') {
+			const { nextDueAt } = metadata;
 			parts.push(
-				say('audit.detail.nextDue', {
-					date: formatShortDate(metadata.nextDueAt, 'Europe/Berlin', locale),
-				}),
+				say('audit.detail.nextDue', { date: formatShortDateRange(nextDueAt, nextDueAt, locale) }),
 			);
-		}
-		if (Array.isArray(metadata.splitIds)) {
-			parts.push(say('audit.detail.shares', { count: metadata.splitIds.length }));
 		}
 		return parts.length > 0 ? parts.join(' · ') : undefined;
 	} catch {
@@ -132,19 +193,20 @@ export function getAuditHref(event: {
 	if (event.entityType === 'member_absence' && event.entityId) {
 		return `/chores?panel=absences&absence=${encodeURIComponent(event.entityId)}`;
 	}
-	if (event.entityType === 'recurring_expense' && event.eventType === 'recurring.deleted') {
-		return '/expenses?filter=recurring';
-	}
 	if (event.entityType === 'recurring_expense' && event.entityId) {
 		return recurringExpenseHref(event.entityId);
 	}
-	if (
-		event.entityType === 'expense' ||
-		event.entityType === 'expense_split' ||
-		event.entityType === 'expense_debt'
-	) {
-		return event.entityType === 'expense' && event.entityId
-			? `/expenses?highlight=${encodeURIComponent(event.entityId)}`
+	if (event.entityType === 'wg_event' && event.entityId) {
+		return `/calendar?highlight=${encodeURIComponent(event.entityId)}`;
+	}
+	if (event.entityType === 'inventory_item' && event.entityId) {
+		return `/supplies?highlight=${encodeURIComponent(event.entityId)}`;
+	}
+	// A settled share belongs to its expense; payments, reminders and imports have no page of their own.
+	if (event.entityType?.startsWith('expense')) {
+		const expenseId = event.entityType === 'expense' ? event.entityId : metadata?.expenseId;
+		return typeof expenseId === 'string' && expenseId.length > 0
+			? `/expenses?highlight=${encodeURIComponent(expenseId)}`
 			: '/expenses';
 	}
 	if (event.entityType === 'member' && event.eventType.startsWith('notification.')) {
@@ -202,6 +264,7 @@ function announcementHref(announcementId: string): string {
 	return `/pinboard#announcement-${encodeURIComponent(announcementId)}`;
 }
 
-function recurringExpenseHref(recurringId: string): string {
-	return `/expenses?recurring=${encodeURIComponent(recurringId)}`;
+/** The fixed cost itself; `/expenses?recurring=` would open a filled-in new expense instead. */
+export function recurringExpenseHref(recurringId: string): string {
+	return `/recurring?highlight=${encodeURIComponent(recurringId)}`;
 }

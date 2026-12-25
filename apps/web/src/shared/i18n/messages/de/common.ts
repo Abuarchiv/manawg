@@ -1,6 +1,7 @@
 export default {
 	skipToContent: 'Zum Hauptinhalt springen',
 	loading: 'Lädt…',
+	reload: 'Erneut laden',
 	opensInNewTab: '{label} (öffnet in neuem Tab)',
 	unknownPerson: 'Unbekannt',
 	errors: {
@@ -28,6 +29,19 @@ export default {
 			expenses: 'Ausgaben konnten nicht geladen werden',
 		},
 	},
+	form: {
+		missing: {
+			title: 'Titel fehlt.',
+			text: 'Text fehlt.',
+			name: 'Name fehlt.',
+			days: 'Zeitraum fehlt.',
+			amount: 'Betrag fehlt.',
+			description: 'Beschreibung fehlt.',
+			amountDescription: 'Betrag und Beschreibung fehlen.',
+			split: 'Die Aufteilung geht noch nicht auf.',
+		},
+		saving: 'Speichert…',
+	},
 	time: {
 		unknown: 'Zeit unbekannt',
 		justNow: 'gerade eben',
@@ -40,6 +54,9 @@ export default {
 		tomorrow: 'morgen',
 		daysAhead: 'in {count} Tagen',
 		date: '{date}',
+		todayDate: 'Heute, {date}',
+		tomorrowDate: 'Morgen, {date}',
+		yesterdayDate: 'Gestern, {date}',
 		thisWeek: 'Diese Woche',
 		lastWeek: 'Letzte Woche',
 		weekOf: 'Woche ab {date}',

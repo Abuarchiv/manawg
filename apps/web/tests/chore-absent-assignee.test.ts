@@ -2,9 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const { getAbsentAssigneeChoreIds } = await import('../src/features/chores/absence.ts');
-const { filterOverdueGroups, choreNeedsRepair, groupChoresForPlan } = await import(
-	'../src/features/chores/chore-status.ts'
-);
 
 const NOW = Date.parse('2026-10-09T10:00:00.000Z');
 const day = (offset: number) => new Date(NOW + offset * 86_400_000).toISOString();
@@ -28,46 +25,4 @@ test('an overdue chore is judged by today, not by its past due day', () => {
 	const awayToday = [{ memberId: 'anna', startDate: day(-1), endDate: day(2) }];
 	assert.equal(getAbsentAssigneeChoreIds(chores, absences, NOW).size, 0);
 	assert.equal(getAbsentAssigneeChoreIds(chores, awayToday, NOW).size, 1);
-});
-
-test('an absent assignee gets a take-over hint before the chore is escalated', () => {
-	const chore = { assignedMemberId: 'anna', nextDueAt: day(1), assigneeAbsent: true };
-	assert.equal(choreNeedsRepair(chore, NOW), true);
-	assert.equal(choreNeedsRepair({ ...chore, assigneeAbsent: false }, NOW), false);
-});
-
-test('chores with an absent assignee sort ahead within their group', () => {
-	const groups = groupChoresForPlan(
-		[
-			{ id: 'a', assignedMemberId: 'ben', nextDueAt: day(3), assigneeAbsent: false },
-			{ id: 'b', assignedMemberId: 'anna', nextDueAt: day(3), assigneeAbsent: true },
-		],
-		'me',
-		NOW,
-	);
-	assert.deepEqual(
-		groups[0]?.chores.map((chore) => chore.id),
-		['b', 'a'],
-	);
-});
-
-test('the overdue filter keeps only overdue chores and drops empty groups', () => {
-	const groups = groupChoresForPlan(
-		[
-			{ id: 'late', assignedMemberId: 'ben', nextDueAt: day(-3) },
-			{ id: 'soon', assignedMemberId: 'ben', nextDueAt: day(3) },
-			{ id: 'mine-late', assignedMemberId: 'me', nextDueAt: day(-1) },
-		],
-		'me',
-		NOW,
-	);
-	const filtered = filterOverdueGroups(groups, NOW);
-	assert.deepEqual(filtered.flatMap((group) => group.chores.map((chore) => chore.id)).sort(), [
-		'late',
-		'mine-late',
-	]);
-	assert.equal(
-		filtered.every((group) => group.chores.length > 0),
-		true,
-	);
 });

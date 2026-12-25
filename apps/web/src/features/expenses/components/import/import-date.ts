@@ -1,4 +1,3 @@
-import { dayMonthOptions } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
@@ -7,7 +6,9 @@ export function formatImportDate(iso: string, locale: Locale, timeZone?: string)
 	const date = new Date(iso);
 	if (Number.isNaN(date.getTime())) return iso;
 	return dateTimeFormat(locale, {
-		...dayMonthOptions(locale, true),
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
 		...(timeZone ? { timeZone } : {}),
 	}).format(date);
 }

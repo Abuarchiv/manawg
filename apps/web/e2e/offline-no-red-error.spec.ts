@@ -111,7 +111,7 @@ const PAGES = [
 ] as const;
 
 /** The destructive alert of the load-error banner; Next's empty route announcer also has role alert. */
-const loadError = (page: Page) => page.locator('[data-slot="alert"][role="alert"]');
+const loadError = (page: Page) => page.locator('main [role="alert"]');
 
 type Mode = 'ok' | 'offline' | 'server-error';
 

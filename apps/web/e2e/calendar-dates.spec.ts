@@ -3,7 +3,6 @@
 
 import { expect, test } from '@playwright/test';
 import { inputDateToIso } from '../src/core/utils/local-date';
-import { detectMention } from '../src/features/chat/chat-text';
 import {
 	type EventInput,
 	eventDateForDisplay,
@@ -301,24 +300,28 @@ test.describe('calendar date and recurrence regressions', () => {
 		const open = page.getByRole('button', { name: 'Termin hinzufügen', exact: true }).first();
 		await open.click();
 		await page.locator('#event-create-title').fill('Entwurf bleibt');
-		await page.locator('#event-create-start').fill('2026-09-25T18:00');
-		await page.locator('#event-create-end').fill('2026-09-25T20:00');
-		await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen', exact: true }).click();
+		await page.locator('#event-create-start').fill('2026-09-25');
+		await page.locator('#event-create-start-time').fill('18:00');
+		await page.locator('#event-create-end-time').fill('20:00');
+		await page.getByRole('dialog').getByRole('button', { name: 'Schließen', exact: true }).click();
 		await open.click();
 		await expect(page.locator('#event-create-title')).toHaveValue('Entwurf bleibt');
-		await expect(page.locator('#event-create-start')).toHaveValue('2026-09-25T18:00');
-		await expect(page.locator('#event-create-end')).toHaveValue('2026-09-25T20:00');
+		await expect(page.locator('#event-create-start')).toHaveValue('2026-09-25');
+		await expect(page.locator('#event-create-start-time')).toHaveValue('18:00');
+		await expect(page.locator('#event-create-end-time')).toHaveValue('20:00');
 		await page.locator('#event-create-start').fill('');
-		await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen', exact: true }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Schließen', exact: true }).click();
 		await open.click();
 		await expect(page.locator('#event-create-start')).toHaveValue('');
-		await expect(page.locator('#event-create-end')).toHaveValue('2026-09-25T20:00');
-		await page.locator('#event-create-start').fill('2026-09-25T18:00');
+		await expect(page.locator('#event-create-end')).toHaveValue('2026-09-25');
+		await expect(page.locator('#event-create-end-time')).toHaveValue('20:00');
+		await page.locator('#event-create-start').fill('2026-09-25');
+		await page.locator('#event-create-start-time').fill('18:00');
 		await page.getByRole('button', { name: 'Termin speichern', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Neuer Termin', exact: true })).toBeHidden();
 		await open.click();
 		await expect(page.locator('#event-create-title')).toHaveValue('');
-		await expect(page.locator('#event-create-end')).toHaveValue('');
+		await expect(page.locator('#event-create-end-time')).toHaveValue('');
 		await expect(page.locator('#event-create-start')).not.toHaveValue('');
 	});
 
@@ -343,21 +346,13 @@ test.describe('calendar date and recurrence regressions', () => {
 		await open.click();
 		await expect(page.locator('#event-create-title')).toHaveValue('Zurück behält Entwurf');
 		// Closing through the UI removes the marker entry: back now leaves the page.
-		await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen', exact: true }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Schließen', exact: true }).click();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await expect
 			.poll(() => page.evaluate(() => window.history.state?.overlayId ?? null))
 			.toBeNull();
 		await page.goBack();
 		await expect(page).not.toHaveURL(url);
-	});
-
-	test('mention autocomplete does not open for an isolated at-sign', () => {
-		expect(detectMention('@', 1)).toBeNull();
-		expect(detectMention('@ ', 1)).toBeNull();
-		expect(detectMention('Hallo @M', 8)).toEqual({ query: 'M', startIndex: 6 });
-		// Names containing letters outside the umlaut set stay selectable up to the end of the name.
-		expect(detectMention('Hi @René', 8)).toEqual({ query: 'René', startIndex: 3 });
 	});
 
 	test('theme changes received from another tab update the document class', async ({ page }) => {

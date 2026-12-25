@@ -9,7 +9,7 @@ import {
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
-import { expectNoGermanChrome, expectNoHorizontalOverflow, setEnglishLocale } from './support/i18n';
+import { expectNoHorizontalOverflow, setEnglishLocale } from './support/i18n';
 
 test.describe('shell language', () => {
 	test('cookie en renders an English shell', async ({ context, page, baseURL }) => {
@@ -24,11 +24,6 @@ test.describe('shell language', () => {
 		await page.goto('/login');
 		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 		await expect(page.locator('a.skip-link')).toHaveText('Zum Hauptinhalt springen');
-	});
-
-	test('the German chrome check finds German words', async ({ page }) => {
-		await page.goto('/login');
-		await expect(expectNoGermanChrome(page)).rejects.toThrow();
 	});
 });
 

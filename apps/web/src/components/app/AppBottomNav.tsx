@@ -1,12 +1,17 @@
 'use client';
 
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
+import { useTheme } from './ThemeProvider';
+
+/** Less than this is no change of direction. */
+const TURN_PX = 12;
 
 /**
- * One floating bottom navigation for the public shell and the WG shell: same
- * frame, same spacing, children are the NavItems. Reserves the actual height
- * as --app-nav-height, including wrapped/zoomed labels.
+ * Floating glass tab bar for the public shell and the WG shell; children are the NavItems. The page
+ * scrolls underneath. When a page has a round main action (ThumbAction), the capsule leaves room for
+ * it on the right. Publishes its height as --app-nav-height, including the safe area.
  */
 export function AppBottomNav({ label, children }: { label: string; children: ReactNode }) {
 	const ref = useRef<HTMLElement>(null);
@@ -34,15 +39,43 @@ export function AppBottomNav({ label, children }: { label: string; children: Rea
 			root.style.removeProperty('--app-nav-height');
 		};
 	}, []);
+	// Reading down, the bar steps back; the way up brings it to full size again.
+	useEffect(() => {
+		const root = document.documentElement;
+		let last = window.scrollY;
+		const onScroll = () => {
+			const y = window.scrollY;
+			if (y > 0 && Math.abs(y - last) < TURN_PX) return;
+			root.toggleAttribute('data-nav-small', y > last && y > TURN_PX);
+			last = y;
+		};
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			root.removeAttribute('data-nav-small');
+		};
+	}, []);
 	return (
 		<nav
 			ref={ref}
 			aria-label={label}
 			data-app-chrome
-			className={`fixed inset-x-0 bottom-0 z-30 mx-auto bg-background w-full min-w-0 max-w-[var(--app-nav-width)] px-2 ${keyboardOpen ? 'invisible h-0 overflow-hidden pb-0' : 'pb-[max(0.5rem,var(--safe-area-bottom,0px))]'}`}
+			className={cn(
+				'scroll-edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full min-w-0 max-w-[var(--app-nav-width)] px-(--tab-row-inset)',
+				keyboardOpen
+					? 'invisible h-0 overflow-hidden pb-0'
+					: 'pt-2 pb-[max(0.75rem,calc(var(--safe-area-bottom,0px)-0.375rem))]',
+			)}
 		>
-			<div className="rounded-[20px] border border-border bg-background text-foreground">
-				<ul className="flex flex-wrap gap-0.5 p-0.5 [&>li]:min-w-fit [&>li]:flex-1">{children}</ul>
+			{/* Safari tints its toolbar with the colour at this edge. It turns the gradient into grey
+			    and ignores strips thinner than 6px, and keeps the first colour it saw for an element. */}
+			<span
+				key={useTheme().resolvedTheme}
+				aria-hidden
+				className="pointer-events-none fixed inset-x-0 bottom-0 z-1 h-1.5 bg-background"
+			/>
+			<div className="tab-capsule glass pointer-events-auto rounded-full p-[4px]">
+				<ul className="tab-list relative grid auto-cols-fr grid-flow-col">{children}</ul>
 			</div>
 		</nav>
 	);

@@ -4,6 +4,7 @@ import type de from '../de/common';
 export default {
 	skipToContent: 'Saltar al contenido principal',
 	loading: 'Cargando…',
+	reload: 'Recargar',
 	opensInNewTab: '{label} (se abre en una pestaña nueva)',
 	unknownPerson: 'Desconocido',
 	errors: {
@@ -31,6 +32,19 @@ export default {
 			expenses: 'No se pudieron cargar los gastos',
 		},
 	},
+	form: {
+		missing: {
+			title: 'Falta el título.',
+			text: 'Falta el texto.',
+			name: 'Falta el nombre.',
+			days: 'Faltan las fechas.',
+			amount: 'Falta el importe.',
+			description: 'Falta la descripción.',
+			amountDescription: 'Faltan el importe y la descripción.',
+			split: 'El reparto todavía no cuadra.',
+		},
+		saving: 'Guardando…',
+	},
 	time: {
 		unknown: 'Hora desconocida',
 		justNow: 'ahora mismo',
@@ -43,6 +57,9 @@ export default {
 		tomorrow: 'mañana',
 		daysAhead: 'en {count, plural, one {# día} other {# días}}',
 		date: '{date}',
+		todayDate: 'Hoy, {date}',
+		tomorrowDate: 'Mañana, {date}',
+		yesterdayDate: 'Ayer, {date}',
 		thisWeek: 'Esta semana',
 		lastWeek: 'La semana pasada',
 		weekOf: 'Semana del {date}',

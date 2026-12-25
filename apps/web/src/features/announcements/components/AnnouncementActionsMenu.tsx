@@ -1,22 +1,5 @@
 'use client';
 
-import {
-	CheckCircle2,
-	ExternalLink,
-	Eye,
-	Hand,
-	ListChecks,
-	type LucideIcon,
-	MoreHorizontal,
-	Pencil,
-	Pin,
-	PinOff,
-	Receipt,
-	Sparkles,
-	ThumbsUp,
-	Trash2,
-} from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,166 +10,149 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Spinner } from '@/components/ui/spinner';
 import {
-	CONVERSION_TARGETS,
-	type ConversionTarget,
-} from '@/features/announcements/announcement-card-model';
-import { getAnnouncementPrefillHref } from '@/features/announcements/announcement-prefill';
-import type { ReactionKey } from './announcement-types';
-
-export const REACTION_ICONS: Record<ReactionKey, LucideIcon> = {
-	seen: Eye,
-	take: Hand,
-	ok: ThumbsUp,
-};
-
-const CONVERSION_ICONS: Record<ConversionTarget, LucideIcon> = {
-	shopping: ListChecks,
-	chore: Sparkles,
-	expense: Receipt,
-};
+	CopyIcon,
+	DoneIcon,
+	ForwardIcon,
+	MoreIcon,
+	PencilIcon,
+	PinIcon,
+	TrashIcon,
+	UnpinIcon,
+} from '@/components/ui/icons';
+import { Spinner } from '@/components/ui/spinner';
+import type { PostReactionProps } from './AnnouncementActions';
+import { useCopyText } from './use-copy-text';
 
 interface AnnouncementActionsMenuProps {
 	actionSubject: string;
-	shareCode: string;
-	sourceHref: string | null;
-	/** Prefill for turning a manual post into a shopping item, chore or expense; null otherwise. */
-	prefill: Parameters<typeof getAnnouncementPrefillHref>[2] | null;
-	hiddenReactions: ReactionKey[];
-	reactionPending: (key: ReactionKey) => boolean;
+	/** The whole text as it was written. */
+	content: string;
+	/** What the post asks for, when its row has no button for it. */
+	reaction: PostReactionProps | null;
 	isPinned: boolean;
 	canModerate: boolean;
 	canEdit: boolean;
 	canResolve: boolean;
+	canReuse: boolean;
 	deletePending: boolean;
 	pinPending: boolean;
 	statusPending: boolean;
-	onReact: (key: ReactionKey) => void;
 	onTogglePinned: () => void;
-	onToggleStatus: () => void;
+	onResolve: () => void;
 	onEdit: () => void;
+	onReuse: () => void;
 	onDelete: () => void;
 }
 
-/** The ⋯ menu of a card: source, conversions, less used reactions and moderation. */
+/** The ⋯ menu of a post: what has no button in its row, and moderation. */
 export function AnnouncementActionsMenu({
 	actionSubject,
-	shareCode,
-	sourceHref,
-	prefill,
-	hiddenReactions,
-	reactionPending,
+	content,
+	reaction,
 	isPinned,
 	canModerate,
 	canEdit,
 	canResolve,
+	canReuse,
 	deletePending,
 	pinPending,
 	statusPending,
-	onReact,
 	onTogglePinned,
-	onToggleStatus,
+	onResolve,
 	onEdit,
+	onReuse,
 	onDelete,
 }: AnnouncementActionsMenuProps) {
-	const t = useTranslations('pinboard');
+	const t = useTranslations('pinboard.card');
+	const copy = useCopyText();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
-				render={<Button variant="ghost" size="icon" className="-my-1 size-8" />}
-				aria-label={t('card.actionsAria', { subject: actionSubject })}
+				render={<Button variant="ghost" size="icon" />}
+				className="shrink-0"
+				aria-label={t('actionsAria', { subject: actionSubject })}
 				disabled={deletePending}
 			>
-				<MoreHorizontal aria-hidden />
+				<MoreIcon aria-hidden />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-2rem)]">
+			<DropdownMenuContent
+				align="end"
+				className="w-64 max-w-[calc(100vw-0.5rem)] hyphens-auto [overflow-wrap:anywhere]"
+			>
 				<DropdownMenuGroup>
-					{sourceHref && (
+					{reaction && (
 						<DropdownMenuItem
-							render={<Link href={sourceHref} />}
-							className="min-h-11"
-							aria-label={t('card.openSourceAria', { subject: actionSubject })}
+							onClick={() => reaction.onReact(reaction.reaction)}
+							disabled={reaction.pending}
+							aria-label={t('reactAria', { label: reaction.label, subject: actionSubject })}
 						>
-							<ExternalLink aria-hidden /> {t('card.openSource')}
+							<reaction.icon aria-hidden /> {reaction.label}
 						</DropdownMenuItem>
 					)}
-					{prefill &&
-						CONVERSION_TARGETS.map((target) => {
-							const Icon = CONVERSION_ICONS[target];
-							return (
-								<DropdownMenuItem
-									key={target}
-									render={<Link href={getAnnouncementPrefillHref(shareCode, target, prefill)} />}
-									className="min-h-11"
-									aria-label={t(`convert.${target}Aria`, { subject: actionSubject })}
-								>
-									<Icon aria-hidden /> {t(`convert.${target}`)}
-								</DropdownMenuItem>
-							);
-						})}
-					{hiddenReactions.map((key) => {
-						const Icon = REACTION_ICONS[key];
-						const label = t(`reaction.${key}`);
-						return (
-							<DropdownMenuItem
-								key={key}
-								onClick={() => onReact(key)}
-								disabled={reactionPending(key)}
-								className="min-h-11"
-								aria-label={t('card.reactAria', { label, subject: actionSubject })}
-							>
-								<Icon aria-hidden /> {label}
-							</DropdownMenuItem>
-						);
-					})}
-				</DropdownMenuGroup>
-				{(canEdit || canModerate || canResolve) && <DropdownMenuSeparator />}
-				<DropdownMenuGroup>
-					{canEdit && (
+					{canResolve && (
 						<DropdownMenuItem
-							onClick={onEdit}
-							className="min-h-11"
-							aria-label={t('card.editAria', { subject: actionSubject })}
+							onClick={onResolve}
+							disabled={statusPending}
+							aria-label={t('resolveAria', { subject: actionSubject })}
 						>
-							<Pencil /> {t('card.edit')}
+							{statusPending ? <Spinner /> : <DoneIcon aria-hidden />}
+							{t('resolve')}
 						</DropdownMenuItem>
 					)}
 					{canModerate && (
 						<DropdownMenuItem
 							onClick={onTogglePinned}
 							disabled={pinPending}
-							className="min-h-11"
-							aria-label={t(isPinned ? 'card.unpinAria' : 'card.pinAria', {
-								subject: actionSubject,
-							})}
+							aria-label={t(isPinned ? 'unpinAria' : 'pinAria', { subject: actionSubject })}
 						>
-							{pinPending ? <Spinner /> : isPinned ? <PinOff /> : <Pin />}
-							{t(isPinned ? 'card.unpin' : 'card.pin')}
+							{pinPending ? (
+								<Spinner />
+							) : isPinned ? (
+								<UnpinIcon aria-hidden />
+							) : (
+								<PinIcon aria-hidden />
+							)}
+							{t(isPinned ? 'unpin' : 'pin')}
 						</DropdownMenuItem>
 					)}
-					{canResolve && (
+					{canEdit && (
 						<DropdownMenuItem
-							onClick={onToggleStatus}
-							disabled={statusPending}
-							className="min-h-11"
-							aria-label={t('card.resolveAria', { subject: actionSubject })}
+							onClick={onEdit}
+							aria-label={t('editAria', { subject: actionSubject })}
 						>
-							{statusPending ? <Spinner /> : <CheckCircle2 />}
-							{t('card.resolve')}
+							<PencilIcon aria-hidden /> {t('edit')}
 						</DropdownMenuItem>
 					)}
-					{canModerate && (
+					{canReuse && (
 						<DropdownMenuItem
-							variant="destructive"
-							onClick={onDelete}
-							className="min-h-11"
-							aria-label={t('card.removeAria', { subject: actionSubject })}
+							onClick={onReuse}
+							aria-label={t('reuseAria', { subject: actionSubject })}
 						>
-							<Trash2 /> {t('card.remove')}
+							<ForwardIcon aria-hidden /> {t('reuse')}
+						</DropdownMenuItem>
+					)}
+					{content && (
+						<DropdownMenuItem
+							onClick={() => void copy(content)}
+							aria-label={t('copyAria', { subject: actionSubject })}
+						>
+							<CopyIcon aria-hidden /> {t('copy')}
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuGroup>
+				{canModerate && (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem
+							variant="destructive"
+							onClick={onDelete}
+							aria-label={t('removeAria', { subject: actionSubject })}
+						>
+							<TrashIcon aria-hidden /> {t('remove')}
+						</DropdownMenuItem>
+					</>
+				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

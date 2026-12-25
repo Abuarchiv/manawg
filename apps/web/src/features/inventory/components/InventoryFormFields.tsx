@@ -1,8 +1,14 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { FieldError } from '@/components/ui/field';
+import { MinusIcon, PlusIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { NativeSelectOption } from '@/components/ui/native-select';
+import { DetailRow } from '@/components/wg/DetailRow';
+import { SelectRow } from '@/components/wg/SelectRow';
 import {
+	clampQuantity,
 	decimalQuantityText,
 	INVENTORY_CATEGORIES,
 	INVENTORY_LIMITS,
@@ -10,144 +16,200 @@ import {
 	type InventoryCategory,
 	type InventoryUnit,
 	isBelowThreshold,
+	quantityInputText,
 } from '@/features/inventory/inventory';
+import { useQuantityText } from '@/features/inventory/use-quantity-text';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import { ShelfPhotos, ShelfStage } from './Shelf';
 
-interface InventoryFormFieldsProps {
-	mode: 'create' | 'edit';
+const PREVIEW_BOX = 104;
+
+/** The form as typed; quantities stay text so a field can be empty for a moment. */
+export interface InventoryDraft {
 	name: string;
 	quantityText: string;
 	thresholdText: string;
 	unit: InventoryUnit;
 	category: InventoryCategory;
-	quantity: number;
-	threshold: number;
-	nameError: Message | null;
-	disabled: boolean;
-	onNameChange: (value: string) => void;
-	onQuantityTextChange: (value: string) => void;
-	onThresholdTextChange: (value: string) => void;
-	onUnitChange: (value: InventoryUnit) => void;
-	onCategoryChange: (value: InventoryCategory) => void;
 }
 
+interface InventoryFormFieldsProps {
+	draft: InventoryDraft;
+	quantity: number;
+	threshold: number;
+	isNew: boolean;
+	nameError: Message | null;
+	disabled: boolean;
+	onChange: (patch: Partial<InventoryDraft>) => void;
+}
+
+/** The shelf on top shows what the entries mean: the thing, how many, and the gap to the minimum. */
 export function InventoryFormFields({
-	mode,
-	name,
-	quantityText,
-	thresholdText,
-	unit,
-	category,
+	draft,
 	quantity,
 	threshold,
+	isNew,
 	nameError,
 	disabled,
-	onNameChange,
-	onQuantityTextChange,
-	onThresholdTextChange,
-	onUnitChange,
-	onCategoryChange,
+	onChange,
 }: InventoryFormFieldsProps) {
 	const t = useTranslations('inventory');
 	const render = useMessage();
-	const locale = useLocale() as Locale;
+	const quantityText = useQuantityText();
+	const nameRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		if (nameError) nameRef.current?.focus();
+	}, [nameError]);
+
 	return (
-		<FieldGroup>
-			<Field data-invalid={Boolean(nameError)}>
-				<FieldLabel htmlFor="inventory-name">{t('form.name')}</FieldLabel>
-				<Input
-					id="inventory-name"
-					type="text"
-					value={name}
-					onChange={(event) => {
-						onNameChange(event.target.value);
-					}}
-					maxLength={INVENTORY_LIMITS.NAME_MAX}
-					required
-					aria-required="true"
-					aria-invalid={Boolean(nameError)}
-					aria-describedby={nameError ? 'inventory-name-error' : undefined}
-					placeholder={t('form.namePlaceholder')}
-					disabled={disabled}
-					enterKeyHint="next"
-					className="text-base"
+		<>
+			<ShelfStage>
+				<ShelfPhotos
+					name={draft.name}
+					quantity={quantity}
+					box={PREVIEW_BOX}
+					className="justify-center"
 				/>
+			</ShelfStage>
+			<div className="flex shrink-0 flex-col gap-1.5">
+				<div className="rounded-lg bg-secondary px-4 pt-2.5 focus-within:ring-2 focus-within:ring-ring has-aria-invalid:ring-2 has-aria-invalid:ring-destructive">
+					<label htmlFor="inventory-name" className="block text-meta text-muted-foreground">
+						{t('form.name')}
+					</label>
+					<Input
+						ref={nameRef}
+						id="inventory-name"
+						type="text"
+						value={draft.name}
+						onChange={(event) => onChange({ name: event.target.value })}
+						maxLength={INVENTORY_LIMITS.NAME_MAX}
+						required
+						aria-required="true"
+						aria-invalid={Boolean(nameError)}
+						aria-describedby={nameError ? 'inventory-name-error' : undefined}
+						placeholder={t('form.namePlaceholder')}
+						disabled={disabled}
+						enterKeyHint="next"
+						className="h-11 border-0 bg-transparent px-0 text-lg font-semibold placeholder:font-normal focus-visible:ring-0 aria-invalid:ring-0"
+					/>
+				</div>
 				{nameError && <FieldError id="inventory-name-error">{render(nameError)}</FieldError>}
-			</Field>
-			<div className="grid grid-cols-1 gap-2">
-				<Field className="min-w-0">
-					<FieldLabel htmlFor="inventory-qty">{t('form.quantity')}</FieldLabel>
-					<Input
+			</div>
+			<div className="mt-3 shrink-0">
+				<DetailRow label={<label htmlFor="inventory-qty">{t('form.quantity')}</label>}>
+					<AmountStepper
 						id="inventory-qty"
-						type="text"
-						inputMode="decimal"
-						maxLength={String(INVENTORY_LIMITS.QUANTITY_MAX).length + 3}
-						value={quantityText}
-						onChange={(event) =>
-							onQuantityTextChange(decimalQuantityText(event.target.value, locale))
-						}
-						onFocus={(event) => event.currentTarget.select()}
+						label={t('form.quantity')}
+						text={draft.quantityText}
+						value={quantity}
 						disabled={disabled}
-						className="text-base"
+						onChange={(quantityText) => onChange({ quantityText })}
 					/>
-				</Field>
-				<Field className="min-w-0">
-					<FieldLabel htmlFor="inventory-threshold">{t('form.threshold')}</FieldLabel>
-					<Input
+				</DetailRow>
+				<SelectRow
+					id="inventory-unit"
+					label={t('form.unit')}
+					display={t('unit', { unit: draft.unit, count: 1 })}
+					value={draft.unit}
+					disabled={disabled}
+					onChange={(unit) => onChange({ unit: unit as InventoryUnit })}
+				>
+					{INVENTORY_UNITS.map((unit) => (
+						<NativeSelectOption key={unit} value={unit}>
+							{t('unit', { unit, count: 1 })}
+						</NativeSelectOption>
+					))}
+				</SelectRow>
+				<DetailRow label={<label htmlFor="inventory-threshold">{t('form.threshold')}</label>}>
+					<AmountStepper
 						id="inventory-threshold"
-						type="text"
-						inputMode="decimal"
-						maxLength={String(INVENTORY_LIMITS.THRESHOLD_MAX).length + 3}
-						value={thresholdText}
-						onChange={(event) =>
-							onThresholdTextChange(decimalQuantityText(event.target.value, locale))
-						}
-						onFocus={(event) => event.currentTarget.select()}
+						label={t('form.threshold')}
+						text={draft.thresholdText}
+						value={threshold}
 						disabled={disabled}
-						className="text-base"
+						onChange={(thresholdText) => onChange({ thresholdText })}
 					/>
-				</Field>
+				</DetailRow>
+				<SelectRow
+					id="inventory-category"
+					label={t('form.category')}
+					display={t(`categories.${draft.category}`)}
+					value={draft.category}
+					disabled={disabled}
+					onChange={(category) => onChange({ category: category as InventoryCategory })}
+				>
+					{INVENTORY_CATEGORIES.map((category) => (
+						<NativeSelectOption key={category} value={category}>
+							{t(`categories.${category}`)}
+						</NativeSelectOption>
+					))}
+				</SelectRow>
 			</div>
-			<div className="grid grid-cols-1 gap-2">
-				<Field className="min-w-0">
-					<FieldLabel htmlFor="inventory-unit">{t('form.unit')}</FieldLabel>
-					<NativeSelect
-						id="inventory-unit"
-						value={unit}
-						onChange={(event) => onUnitChange(event.target.value as InventoryUnit)}
-						disabled={disabled}
-						className="w-full [&_select]:min-h-11 [&_select]:text-base"
-					>
-						{INVENTORY_UNITS.map((u) => (
-							<NativeSelectOption key={u} value={u}>
-								{t('unit', { unit: u, count: 1 })}
-							</NativeSelectOption>
-						))}
-					</NativeSelect>
-				</Field>
-				<Field className="min-w-0">
-					<FieldLabel htmlFor="inventory-category">{t('form.category')}</FieldLabel>
-					<NativeSelect
-						id="inventory-category"
-						value={category}
-						onChange={(event) => onCategoryChange(event.target.value as InventoryCategory)}
-						disabled={disabled}
-						className="w-full [&_select]:min-h-11 [&_select]:text-base"
-					>
-						{INVENTORY_CATEGORIES.map((cat) => (
-							<NativeSelectOption key={cat} value={cat}>
-								{t(`categories.${cat}`)}
-							</NativeSelectOption>
-						))}
-					</NativeSelect>
-				</Field>
-			</div>
-			<FieldDescription aria-live="polite">
-				{mode === 'create' && isBelowThreshold({ quantity, threshold })
+			<p aria-live="polite" className="mt-3 shrink-0 text-sm text-muted-foreground">
+				{isNew && isBelowThreshold({ quantity, threshold })
 					? t('form.hintCreateLow')
-					: t('form.hint')}
-			</FieldDescription>
-		</FieldGroup>
+					: t('form.hint', { amount: quantityText(threshold, draft.unit) })}
+			</p>
+		</>
+	);
+}
+
+function AmountStepper({
+	id,
+	label,
+	text,
+	value,
+	disabled,
+	onChange,
+}: {
+	id: string;
+	label: string;
+	text: string;
+	value: number;
+	disabled: boolean;
+	onChange: (text: string) => void;
+}) {
+	const t = useTranslations('inventory.form');
+	const locale = useLocale() as Locale;
+	const step = (delta: number) => onChange(quantityInputText(clampQuantity(value + delta), locale));
+	return (
+		<>
+			<Button
+				type="button"
+				variant="secondary"
+				size="icon"
+				disabled={disabled || value === 0}
+				// The field itself takes typed amounts, so "next" on the keyboard goes from field to field.
+				tabIndex={-1}
+				aria-label={t('lessAria', { label })}
+				onClick={() => step(-1)}
+			>
+				<MinusIcon aria-hidden />
+			</Button>
+			<Input
+				id={id}
+				type="text"
+				inputMode="decimal"
+				maxLength={String(INVENTORY_LIMITS.QUANTITY_MAX).length + 3}
+				value={text}
+				onChange={(event) => onChange(decimalQuantityText(event.target.value, locale))}
+				onFocus={(event) => event.currentTarget.select()}
+				disabled={disabled}
+				className="h-11 w-[4.5ch] rounded-md border-0 bg-transparent px-0 text-center text-lg font-semibold"
+			/>
+			<Button
+				type="button"
+				variant="secondary"
+				size="icon"
+				disabled={disabled}
+				tabIndex={-1}
+				aria-label={t('moreAria', { label })}
+				onClick={() => step(1)}
+			>
+				<PlusIcon aria-hidden />
+			</Button>
+		</>
 	);
 }

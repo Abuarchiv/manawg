@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { appointmentEvent, dayFromText, splitAppointment, withAppointment } from './appointment';
+
+test('an appointment survives the way through the text of a post', () => {
+	for (const appointment of [
+		{ day: '2026-12-27', time: '19:00' },
+		{ day: '2026-12-27', time: '' },
+	]) {
+		const content = withAppointment('Filmabend\nBringt Decken mit', appointment);
+		assert.deepEqual(splitAppointment(content), {
+			text: 'Filmabend\nBringt Decken mit',
+			appointment,
+		});
+	}
+	assert.equal(withAppointment('Filmabend', null), 'Filmabend');
+});
+
+test('only a last line that is a real date counts as an appointment', () => {
+	for (const content of [
+		'Müll ist am 27.12.2026 dran',
+		'Filmabend\n31.02.2026',
+		'Filmabend\n27.12.2026, abends',
+		'27.12.2026\nFilmabend',
+	]) {
+		assert.deepEqual(splitAppointment(content), { text: content, appointment: null });
+	}
+});
+
+test('the calendar entry takes the first line as title and keeps a longer text', () => {
+	const evening = { day: '2026-12-27', time: '19:00' };
+	assert.deepEqual(appointmentEvent('Filmabend', evening), {
+		title: 'Filmabend',
+		allDay: false,
+		startsAt: new Date('2026-12-27T19:00').toISOString(),
+	});
+	assert.deepEqual(appointmentEvent('Filmabend\nBringt Decken mit', { ...evening, time: '' }), {
+		title: 'Filmabend',
+		description: 'Filmabend\nBringt Decken mit',
+		allDay: true,
+		startsAt: '2026-12-27T00:00:00.000Z',
+	});
+});
+
+test('the day comes from the text', () => {
+	// A Wednesday.
+	const now = new Date(2026, 11, 23, 10);
+	const cases = [
+		['Wer hilft Samstag beim Umzug?', 'de', '2026-12-26'],
+		['Morgen kommt der Techniker', 'de', '2026-12-24'],
+		['Übermorgen Putztag', 'de', '2026-12-25'],
+		['Nächsten Mittwoch WG-Abend', 'de', '2026-12-30'],
+		['Heute Abend Pizza?', 'de', '2026-12-23'],
+		['Movie night on Friday', 'en', '2026-12-25'],
+		['Cena pasado mañana', 'es', '2026-12-25'],
+		['Sonntagsbraten', 'de', '2026-12-27'],
+		['Neue Lampe im Flur', 'de', '2026-12-23'],
+	] as const;
+	for (const [text, locale, day] of cases) assert.equal(dayFromText(text, now, locale), day, text);
+});

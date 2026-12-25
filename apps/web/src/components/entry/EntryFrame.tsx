@@ -1,56 +1,79 @@
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
-import { LogoMark } from '@/components/ui/LogoMark';
+import type { ReactNode, Ref } from 'react';
+import { EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
+import { StageSheet } from '@/components/wg/Stage';
+import { cn } from '@/shared/lib/cn';
+import type { StagePicture } from './StagePhoto';
 
+/**
+ * Page outside a flat: the title large on the green stage with one engraving, everything to read or do
+ * on the white sheet over it. The sheet ends at the bottom of the screen, so its main action is in
+ * reach of the thumb.
+ */
 export function EntryFrame({
 	title,
+	lead,
+	sizeOf,
 	description,
+	photo,
+	tall = false,
 	backHref = '/',
 	backLabel,
+	onBack,
+	backDisabled = false,
 	headingId,
-	actions,
+	stage,
+	mainRef,
 	children,
 }: {
-	title: string;
+	title: ReactNode;
+	/** Small line above the title. */
+	lead?: ReactNode;
+	/** Text that decides the size of a `title` that is not a plain string. */
+	sizeOf?: string;
 	description?: string | undefined;
+	photo: StagePicture;
+	tall?: boolean;
 	backHref?: string;
 	backLabel?: string;
+	/** Step back within the page. */
+	onBack?: (() => void) | undefined;
+	backDisabled?: boolean;
 	headingId?: string;
-	actions?: ReactNode;
+	/** More on the stage, below the title. */
+	stage?: ReactNode;
+	mainRef?: Ref<HTMLElement>;
 	children: ReactNode;
 }) {
 	const t = useTranslations('entry.frame');
+	const shell = useTranslations('shell');
 	return (
 		<main
+			ref={mainRef}
 			id="main"
 			tabIndex={-1}
-			className="flex min-h-svh w-full flex-col gap-6 bg-background px-4 py-3 focus:outline-none"
-			style={{
-				paddingTop: 'calc(0.75rem + env(safe-area-inset-top, 0px))',
-				paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
-			}}
+			className={cn('min-h-svh w-full bg-background focus:outline-none', STAGE_COLUMN)}
 		>
-			<Link
-				href={backHref}
-				className="relative flex min-h-9 items-center gap-2 self-start after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"
-				aria-label={backLabel ?? t('home')}
+			<EntryStage
+				home={{ href: backHref, label: backLabel ?? t('home') }}
+				back={onBack && { label: shell('back'), onClick: onBack, disabled: backDisabled }}
+				photo={photo}
+				tall={tall}
 			>
-				<LogoMark size={24} tile={false} aria-hidden />
-				<span className="font-heading text-xl font-semibold tracking-[-0.03em]">ManaWG</span>
-			</Link>
-			<header className="flex flex-col gap-2">
-				<h1
+				{lead}
+				<Headline
 					id={headingId}
-					tabIndex={headingId ? -1 : undefined}
-					className="break-words font-heading text-lg leading-6 font-semibold tracking-tight focus:outline-none"
+					wide={tall}
+					size={sizeOf ?? (typeof title === 'string' ? title : '')}
 				>
 					{title}
-				</h1>
-				{description && <p className="text-sm text-muted-foreground">{description}</p>}
-				{actions}
-			</header>
-			{children}
+				</Headline>
+				{stage}
+			</EntryStage>
+			<StageSheet className="gap-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+				{description && <p className="text-body text-pretty">{description}</p>}
+				{children}
+			</StageSheet>
 		</main>
 	);
 }

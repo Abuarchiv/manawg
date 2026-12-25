@@ -2,16 +2,27 @@
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { tellActivity } from '@/composition/stories';
+import { calendarDayDistance } from '@/features/chores/chore-status';
 import { ForYouSection } from './_components/ForYouSection';
-import { StartWelcome } from './_components/StartWelcome';
-import { WeekSection } from './_components/WeekSection';
-import { WgNewsSection } from './_components/WgNewsSection';
+import { StartSkeleton } from './_components/StartSkeleton';
+import { FailedStage } from './_components/StartStage';
+import {
+	type FirstStep,
+	FirstSteps,
+	StartWelcome,
+	useStartWelcome,
+} from './_components/StartWelcome';
+import { StoryTray } from './_components/StoryTray';
+import { WgFeed } from './_components/WgFeed';
 import { useHomeChoreCompletion } from './_hooks/use-home-chore-completion';
 import { useHomeData } from './_hooks/use-home-data';
 import { useHomeView } from './_hooks/use-home-view';
 import { useLastSeen } from './_hooks/use-last-seen';
+import { useReplies } from './_hooks/use-replies';
 
 const PushPrimingPrompt = dynamic(
 	() => import('@/components/app/PushPrimingPrompt').then((m) => m.PushPrimingPrompt),
@@ -20,11 +31,18 @@ const PushPrimingPrompt = dynamic(
 
 export default function WgHomePage() {
 	const t = useTranslations('home.page');
+	const tEvents = useTranslations('events');
 	const { wg, identity, members } = useWg();
 	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 	const home = useHomeData(wg.shareCode, identity);
-	const { data, error, eventRead } = home;
-	const completion = useHomeChoreCompletion({ wg, identity, members, reload: home.load });
+	const { data, error } = home;
+	const completion = useHomeChoreCompletion({
+		wg,
+		identity,
+		members,
+		readAt: data?.generatedAt,
+		reload: home.load,
+	});
 	const lastSeen = useLastSeen(wg.id, identity.memberId, data?.generatedAt);
 	const view = useHomeView({
 		data,
@@ -32,83 +50,92 @@ export default function WgHomePage() {
 		agendaNow: home.agendaNow,
 		shareCode: wg.shareCode,
 		memberId: identity.memberId,
-		lastSeen,
 		hiddenOccurrences: completion.hiddenOccurrences,
+		queuedOccurrences: completion.queuedOccurrences,
 	});
 
+	const told = useMemo(() => tellActivity(data?.activity ?? []), [data?.activity]);
+	const replies = useReplies(told, home.load);
+	const doneToday = told.find(
+		(story) =>
+			story.kind === 'chore' &&
+			story.memberId === identity.memberId &&
+			calendarDayDistance(story.timestamp, Date.now()) === 0,
+	)?.subjects[0];
+
 	// Entries do not make the WG complete: until a second person lives in it, the invitation
-	// card stays (until dismissed) instead of vanishing with the first expense.
+	// stays at the top (until dismissed) instead of vanishing with the first expense.
 	const stillAlone = Boolean(data) && members.filter((member) => member.active).length < 2;
+	const welcome = useStartWelcome();
+	const showsWelcome = (view.isNewWg || stillAlone) && welcome.visible;
+
+	// The stage above already asks for one of them: the welcome for the invitation or the first
+	// expense, without it for the cleaning rota.
+	const onStage = showsWelcome ? (stillAlone ? 'invite' : 'expense') : 'chore';
+	const started = {
+		chore: view.hasPlan,
+		shopping: data?.setup.hasShoppingItem,
+		expense: data?.setup.hasExpense,
+	};
+	const steps = (['chore', 'shopping', 'expense'] satisfies FirstStep[]).filter(
+		(step) => !started[step] && step !== onStage,
+	);
+
+	const frame = 'mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col';
+
+	if (!data) {
+		if (!error) return <StartSkeleton />;
+		return (
+			<div className={frame}>
+				<FailedStage message={error} busy={home.loading} onRetry={() => void home.load()} />
+			</div>
+		);
+	}
 
 	return (
-		<div
-			data-home-content
-			className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col gap-3 px-4 py-3"
-		>
-			{(view.isNewWg || stillAlone) && (
-				<div>
-					<StartWelcome
-						dismissedFallback={
-							view.isNewWg ? (
-								<ForYouSection
-									items={view.forYouItems}
-									loaded={Boolean(data)}
-									failed={Boolean(error)}
-									completion={completion}
-								/>
-							) : null
-						}
+		<div className={frame}>
+			<ForYouSection
+				items={[...view.forYouItems, ...view.nextEvents]}
+				nextOwnChore={view.nextOwnChore}
+				waitingChore={view.waitingChore}
+				hasPlan={view.hasPlan}
+				choresHref={`${wgBaseHref}/chores`}
+				completion={completion}
+				doneToday={doneToday}
+				tray={
+					<StoryTray
+						activity={data.activity}
+						replies={replies}
+						invites={stillAlone || view.isNewWg}
 					/>
-				</div>
-			)}
-			{/* Offline with data on screen: the offline bar already says so. */}
-			{error && !(data && !home.online) && (
-				<div>
+				}
+				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
+			>
+				{/* Offline with data on screen: the offline bar already says so. */}
+				{error && home.online && (
 					<LoadErrorBanner
-						message={data ? t('staleData', { error }) : error}
+						message={t('staleData', { error })}
 						onRetry={() => void home.load()}
 						busy={home.loading}
 						retryLabel={t('reload')}
 					/>
-				</div>
-			)}
-
-			{!view.isNewWg && (
-				<ForYouSection
-					items={view.forYouItems}
-					loaded={Boolean(data)}
-					failed={Boolean(error)}
-					completion={completion}
-				/>
-			)}
-
-			<div className="flex min-w-0 flex-col gap-3">
-				<WeekSection
-					wgBaseHref={wgBaseHref}
-					agenda={view.weekAgenda}
-					todayKey={home.berlinTodayKey}
-					online={home.online}
-					events={{
-						loading: eventRead.isLoading,
-						loaded: Boolean(eventRead.data),
-						failed: Boolean(eventRead.error),
-						retry: () => void eventRead.refresh(),
-					}}
-					choresLoaded={Boolean(data)}
-					choresFailed={Boolean(error)}
-				/>
-				<WgNewsSection
-					wgBaseHref={wgBaseHref}
-					loaded={Boolean(data)}
-					failed={Boolean(error)}
-					newItems={view.newItems}
-					newItemsTruncated={view.newItemsTruncated}
-					lastSeen={lastSeen}
-				/>
-			</div>
-			<div>
+				)}
+				{!error && home.eventsFailed && home.online && (
+					<LoadErrorBanner
+						message={tEvents('load.events')}
+						onRetry={() => void home.load()}
+						busy={home.loading}
+						retryLabel={t('reload')}
+					/>
+				)}
+				{!view.isNewWg && (
+					<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
+				)}
+				{(view.isNewWg || told.length === 0) && steps.length > 0 && (
+					<FirstSteps wgBaseHref={wgBaseHref} steps={steps} />
+				)}
 				<PushPrimingPrompt code={wg.shareCode} memberId={identity.memberId} />
-			</div>
+			</ForYouSection>
 		</div>
 	);
 }

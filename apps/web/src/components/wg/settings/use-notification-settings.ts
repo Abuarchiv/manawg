@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useToast } from '@/components/ui/Toast';
 import {
 	notificationSaveErrorMessage,
 	notificationTestErrorMessage,
@@ -28,6 +29,7 @@ import {
 } from '@/core/notifications/web-push-errors';
 import { useMessage } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
+import type { Thing } from '@/shared/things';
 
 export interface NotificationStatus {
 	pushOptIn: boolean;
@@ -46,20 +48,19 @@ export interface NotificationStatus {
 	pushConfigured: boolean;
 }
 
-export type NotificationPreferenceKey =
-	| 'notifyAnnouncements'
-	| 'notifyChores'
-	| 'notifyExpenses'
-	| 'notifyReminders'
-	| 'notifyShopping'
-	| 'notifyInventory'
-	| 'notifyEvents'
-	| 'notifyStatementEmail';
-
 /** `name` picks the label in `settings.notifications.prefs`, `hint` the line in `prefHints`. */
-export const NOTIFICATION_PREFERENCES: ReadonlyArray<{
+export interface NotificationPreference {
 	/** `chatLevel` is a three-way select, every other key a switch. */
-	key: NotificationPreferenceKey | 'chatLevel';
+	key:
+		| 'notifyAnnouncements'
+		| 'notifyChores'
+		| 'notifyExpenses'
+		| 'notifyReminders'
+		| 'notifyShopping'
+		| 'notifyInventory'
+		| 'notifyEvents'
+		| 'notifyStatementEmail'
+		| 'chatLevel';
 	name:
 		| 'announcements'
 		| 'chores'
@@ -71,16 +72,20 @@ export const NOTIFICATION_PREFERENCES: ReadonlyArray<{
 		| 'events'
 		| 'statementEmail';
 	hint?: 'reminders' | 'inventory' | 'statementEmail';
-}> = [
-	{ key: 'notifyAnnouncements', name: 'announcements' },
-	{ key: 'notifyChores', name: 'chores' },
-	{ key: 'notifyExpenses', name: 'expenses' },
-	{ key: 'notifyReminders', name: 'reminders', hint: 'reminders' },
-	{ key: 'notifyShopping', name: 'shopping' },
-	{ key: 'notifyInventory', name: 'inventory', hint: 'inventory' },
-	{ key: 'chatLevel', name: 'chat' },
-	{ key: 'notifyEvents', name: 'events' },
-	{ key: 'notifyStatementEmail', name: 'statementEmail', hint: 'statementEmail' },
+	/** Its photo; the pinboard has none and shows a note instead. */
+	thing: Thing | null;
+}
+
+export const NOTIFICATION_PREFERENCES: readonly NotificationPreference[] = [
+	{ key: 'notifyChores', name: 'chores', thing: 'spray' },
+	{ key: 'notifyShopping', name: 'shopping', thing: 'tote' },
+	{ key: 'notifyInventory', name: 'inventory', hint: 'inventory', thing: 'fridge' },
+	{ key: 'notifyExpenses', name: 'expenses', thing: 'receipt' },
+	{ key: 'notifyReminders', name: 'reminders', hint: 'reminders', thing: 'coins' },
+	{ key: 'notifyStatementEmail', name: 'statementEmail', hint: 'statementEmail', thing: 'piggy' },
+	{ key: 'notifyEvents', name: 'events', thing: 'disco' },
+	{ key: 'notifyAnnouncements', name: 'announcements', thing: null },
+	{ key: 'chatLevel', name: 'chat', thing: 'coffee' },
 ];
 
 interface NotificationSettingsInput {
@@ -88,24 +93,31 @@ interface NotificationSettingsInput {
 	memberId: string;
 }
 
+/** Changes go out one after another, also across a quick switch to another tab and back. */
+let saveQueue: Promise<void> = Promise.resolve();
+
 /**
  * Notification settings of the member: push subscription, per-area switches and quiet hours.
- * One request at a time; each change carries an idempotency key that survives a retry.
+ * A change shows at once and waits in line; each carries an idempotency key that survives a retry.
  */
 export function useNotificationSettings({ code, memberId }: NotificationSettingsInput) {
 	const t = useTranslations('settings.notifications');
 	const m = useMessage();
+	const toast = useToast();
 	// `loadStatus` must keep its identity across renders, so it reads the renderer from a ref.
 	const renderRef = useRef(m);
 	renderRef.current = m;
 	const [status, setStatus] = useState<NotificationStatus | null>(null);
-	const [pending, setPending] = useState<'push' | 'save' | 'test' | null>(null);
+	const [pending, setPending] = useState<'push' | 'test' | null>(null);
 	const [pushTarget, setPushTarget] = useState<boolean | null>(null);
-	const [message, setMessage] = useState<string | null>(null);
+	/** Why the settings could not be loaded; every change answers with a toast. */
 	const [error, setError] = useState<string | null>(null);
 	const [loadingStatus, setLoadingStatus] = useState(true);
 	const [device, setDevice] = useState<PushDeviceState | null>(null);
 	const pendingRef = useRef(false);
+	/** What the server has, and which change to a setting was the last: what an error goes back to. */
+	const confirmedRef = useRef<NotificationStatus | null>(null);
+	const lastChangeRef = useRef(new Map<string, object>());
 	const notificationRequestKeysRef = useRef(new Map<string, string>());
 	const loadStatusRequestIdRef = useRef(0);
 	const pushResyncAttemptedKeyRef = useRef<string | null>(null);
@@ -115,12 +127,14 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		const requestId = loadStatusRequestIdRef.current + 1;
 		loadStatusRequestIdRef.current = requestId;
 		setLoadingStatus(true);
+		await saveQueue;
 		const res = await apiFetch<NotificationStatus>(`/api/wg/${encodedCode}/notifications`, {
 			memberId,
 		});
 		if (requestId !== loadStatusRequestIdRef.current) return;
 
 		if (res.ok) {
+			confirmedRef.current = res.data;
 			setStatus(res.data);
 			setError(null);
 		} else {
@@ -205,27 +219,25 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 					prev && prev.pushOptIn === false ? { ...prev, pushOptIn: true } : prev,
 				);
 			} catch (err) {
-				if (!cancelled) setError(renderRef.current(formatPushActivationError(err)));
+				if (!cancelled) toast.error(renderRef.current(formatPushActivationError(err)));
 			}
 		}
 		void syncPushSubscriptionState();
 		return () => {
 			cancelled = true;
 		};
-	}, [code, memberId, status?.pushOptIn]);
+	}, [code, memberId, status?.pushOptIn, toast]);
 
 	async function activatePush() {
 		if (pendingRef.current) return;
 		pendingRef.current = true;
 		setPending('push');
-		setError(null);
-		setMessage(null);
 		try {
 			await subscribeWebPush(code, memberId);
 			setStatus((prev) => (prev ? { ...prev, pushOptIn: true } : prev));
-			setMessage(t('pushOn'));
+			toast.success(t('pushOn'));
 		} catch (err) {
-			setError(m(formatPushActivationError(err)));
+			toast.error(m(formatPushActivationError(err)));
 		} finally {
 			pendingRef.current = false;
 			setPending(null);
@@ -237,15 +249,13 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		if (pendingRef.current) return;
 		pendingRef.current = true;
 		setPending('push');
-		setError(null);
-		setMessage(null);
 		try {
 			await unsubscribeWebPush(code, memberId);
 			pushResyncAttemptedKeyRef.current = `${code}:${memberId}`;
 			setStatus((prev) => (prev ? { ...prev, pushOptIn: false } : prev));
-			setMessage(t('pushOff'));
+			toast.success(t('pushOff'));
 		} catch (err) {
-			setError(m(formatPushDeactivationError(err)));
+			toast.error(m(formatPushDeactivationError(err)));
 		} finally {
 			pendingRef.current = false;
 			setPending(null);
@@ -253,92 +263,78 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		}
 	}
 
-	/** Optimistic PATCH of some preferences; rolls back to `previous` when the server refuses. */
-	async function patchPreferences(
-		body: Partial<NotificationStatus>,
-		previous: NotificationStatus,
+	/** Sends one change; if the server refuses, only this change goes back. */
+	async function send(
+		change: Partial<NotificationStatus>,
 		keyUnavailableError: string,
 	): Promise<void> {
-		pendingRef.current = true;
-		setPending('save');
-		setError(null);
-		setMessage(null);
-		const requestKeyId = `patch:${JSON.stringify(body)}`;
+		const undo = (): void =>
+			setStatus((current) => {
+				const confirmed = confirmedRef.current;
+				if (!current || !confirmed) return current;
+				// A later tap on the same setting is still in line and decides.
+				const keys = (Object.keys(change) as Array<keyof NotificationStatus>).filter(
+					(key) => lastChangeRef.current.get(key) === change,
+				);
+				return { ...current, ...Object.fromEntries(keys.map((key) => [key, confirmed[key]])) };
+			});
+		const requestKeyId = `patch:${JSON.stringify(change)}`;
 		const idempotencyKey =
 			notificationRequestKeysRef.current.get(requestKeyId) ?? createIdempotencyKey();
 		if (!idempotencyKey) {
-			pendingRef.current = false;
-			setPending(null);
-			setError(keyUnavailableError);
+			undo();
+			toast.error(keyUnavailableError);
 			return;
 		}
 		notificationRequestKeysRef.current.set(requestKeyId, idempotencyKey);
-		try {
-			setStatus({ ...previous, ...body });
-			const res = await apiFetch<{ ok: true }>(`/api/wg/${encodedCode}/notifications`, {
-				method: 'PATCH',
-				memberId,
-				headers: { 'Idempotency-Key': idempotencyKey },
-				body: JSON.stringify(body),
-			});
-			if (!res.ok) {
-				if (shouldReleaseIdempotencyKey(res.status, res.error)) {
-					notificationRequestKeysRef.current.delete(requestKeyId);
-				}
-				setStatus(previous);
-				setError(m(notificationSaveErrorMessage(res.status, res.error)));
-			} else {
-				notificationRequestKeysRef.current.delete(requestKeyId);
-			}
-		} finally {
-			pendingRef.current = false;
-			setPending(null);
+		const res = await apiFetch<{ ok: true }>(`/api/wg/${encodedCode}/notifications`, {
+			method: 'PATCH',
+			memberId,
+			headers: { 'Idempotency-Key': idempotencyKey },
+			body: JSON.stringify(change),
+		});
+		if (res.ok || shouldReleaseIdempotencyKey(res.status, res.error)) {
+			notificationRequestKeysRef.current.delete(requestKeyId);
 		}
-	}
-
-	async function togglePreference(key: NotificationPreferenceKey): Promise<void> {
-		if (!status || pendingRef.current) return;
-		haptic('selection');
-		await patchPreferences({ [key]: !status[key] }, status, t('errors.keyPreference'));
-	}
-
-	/** One-off choices (chat level, chore lead time) share the optimistic save of the switches. */
-	async function setChoice(body: Partial<NotificationStatus>): Promise<void> {
-		if (!status || pendingRef.current) return;
-		haptic('selection');
-		await patchPreferences(body, status, t('errors.keyPreference'));
-	}
-
-	const setChatLevel = (level: ChatNotifyLevel) => setChoice({ notifyChatLevel: level });
-	const setChoreLeadDays = (days: ChoreReminderLeadDays) =>
-		setChoice({ choreReminderLeadDays: days });
-
-	async function saveQuietHours(startHour: number | null, endHour: number | null): Promise<void> {
-		if (!status || pendingRef.current) return;
-		if (startHour !== null && startHour === endHour) {
-			setError(t('quietEqual'));
+		if (res.ok) {
+			if (confirmedRef.current) confirmedRef.current = { ...confirmedRef.current, ...change };
 			return;
 		}
-		await patchPreferences(
-			{ quietStartHour: startHour, quietEndHour: endHour },
-			status,
-			t('errors.keyQuiet'),
-		);
+		undo();
+		toast.error(m(notificationSaveErrorMessage(res.status, res.error)));
+	}
+
+	function save(change: Partial<NotificationStatus>, keyUnavailableError: string): void {
+		for (const key of Object.keys(change)) lastChangeRef.current.set(key, change);
+		setStatus((current) => current && { ...current, ...change });
+		saveQueue = saveQueue.then(() => send(change, keyUnavailableError)).catch(() => {});
+	}
+
+	/** Switches, chat level and chore lead time. */
+	function setPreference(change: Partial<NotificationStatus>): void {
+		haptic('selection');
+		save(change, t('errors.keyPreference'));
+	}
+
+	function saveQuietHours(startHour: number | null, endHour: number | null): void {
+		if (startHour !== null && startHour === endHour) {
+			toast.error(t('quietEqual'));
+			return;
+		}
+		save({ quietStartHour: startHour, quietEndHour: endHour }, t('errors.keyQuiet'));
 	}
 
 	async function sendTestNotification(): Promise<void> {
 		if (pendingRef.current) return;
 		pendingRef.current = true;
 		setPending('test');
-		setError(null);
-		setMessage(null);
 		const requestKeyId = 'test_notification';
 		const idempotencyKey =
 			notificationRequestKeysRef.current.get(requestKeyId) ?? createIdempotencyKey();
 		if (!idempotencyKey) {
 			pendingRef.current = false;
 			setPending(null);
-			setError(t('errors.keyTest'));
+			toast.error(t('errors.keyTest'));
 			return;
 		}
 		notificationRequestKeysRef.current.set(requestKeyId, idempotencyKey);
@@ -351,12 +347,12 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 			});
 			if (res.ok) {
 				notificationRequestKeysRef.current.delete(requestKeyId);
-				setMessage(t('testSent'));
+				toast.success(t('testSent'));
 			} else {
 				if (shouldReleaseIdempotencyKey(res.status, res.error)) {
 					notificationRequestKeysRef.current.delete(requestKeyId);
 				}
-				setError(m(notificationTestErrorMessage(res.status, res.error)));
+				toast.error(m(notificationTestErrorMessage(res.status, res.error)));
 				// The server drops dead subscriptions on send; the switch must show that.
 				if (res.error === 'no_push_subscription') void loadStatus();
 			}
@@ -385,14 +381,11 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		pushUnsupported,
 		pending,
 		pushTarget,
-		message,
 		error,
 		loadingStatus,
 		loadStatus,
 		setPushEnabled,
-		togglePreference,
-		setChatLevel,
-		setChoreLeadDays,
+		setPreference,
 		saveQuietHours,
 		sendTestNotification,
 	};

@@ -1,7 +1,7 @@
 /**
  * This file has to live in `src/`, not in the package root.
  *
- * Next.js looks for `instrumentation.ts` next to the app directory — and this
+ * Next.js looks for `instrumentation.ts` next to the app directory, and this
  * app lives in `src/app`. In the package root the file is silently ignored: no
  * build artifact, no error, no boot log.
  */

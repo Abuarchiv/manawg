@@ -65,7 +65,6 @@ export function useChatRoom({
 	const [refreshError, setRefreshError] = useState(false);
 	// Where the "Neue Nachrichten" divider goes; set once at the first load and kept until the chat closes.
 	const [firstUnreadId, setFirstUnreadId] = useState<string | null>(null);
-	const [sendError, setSendError] = useState<Message | null>(null);
 	const loadingOlderRef = useRef(false);
 	const messagesRef = useRef(messages);
 	messagesRef.current = messages;
@@ -184,8 +183,7 @@ export function useChatRoom({
 		input: ChatMessageInput,
 		pending: PendingChatSend,
 		persistPending: PersistPendingChatSend,
-	): Promise<boolean> {
-		setSendError(null);
+	): Promise<{ id: string } | { error: Message }> {
 		const result = await postChatMessage(input, {
 			messagesUrl,
 			memberId: identity.memberId,
@@ -193,14 +191,14 @@ export function useChatRoom({
 			persistPending,
 		});
 		if (!result.ok) {
-			setSendError(
-				result.reason === 'key_unavailable'
-					? { key: 'chat.errors.keyUnavailable' }
-					: result.reason === 'replay_expired'
-						? { key: 'chat.errors.replayExpired' }
-						: explainChatError('send', result.error),
-			);
-			return false;
+			return {
+				error:
+					result.reason === 'key_unavailable'
+						? { key: 'chat.errors.keyUnavailable' }
+						: result.reason === 'replay_expired'
+							? { key: 'chat.errors.replayExpired' }
+							: explainChatError('send', result.error),
+			};
 		}
 		const sent = result.message;
 		markLively();
@@ -216,7 +214,7 @@ export function useChatRoom({
 			unknown: 'chat.warning.deliveryUnknown',
 		});
 		if (warning) toast.info(render(warning));
-		return true;
+		return { id: sent.id };
 	}
 
 	async function editMessage(messageId: string, next: string): Promise<Message | null> {
@@ -269,11 +267,8 @@ export function useChatRoom({
 		loadingOlder,
 		olderError,
 		refreshError,
-		readError: receipt.readError,
-		sendError,
 		scrollRef: receipt.scrollRef,
 		readSentinelRef: receipt.readSentinelRef,
-		markLatestRead: receipt.markLatestRead,
 		refresh,
 		loadInitialMessages,
 		loadOlder,

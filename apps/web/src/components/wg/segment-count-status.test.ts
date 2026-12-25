@@ -4,14 +4,14 @@ import { segmentCountStatus } from './segment-count-status';
 
 test('a missing count names the loading or unavailable state, never a number', () => {
 	assert.deepEqual(
-		segmentCountStatus({ count: undefined, state: 'loading' })?.values?.state,
+		segmentCountStatus({ count: undefined, hint: 'yourDue', state: 'loading' })?.values?.state,
 		'loading',
 	);
 	assert.equal(
-		segmentCountStatus({ count: undefined, state: 'unavailable' })?.values?.state,
+		segmentCountStatus({ count: undefined, hint: 'yourDue', state: 'unavailable' })?.values?.state,
 		'unavailable',
 	);
-	assert.equal(segmentCountStatus({ count: undefined, state: 'ready' }), null);
+	assert.equal(segmentCountStatus({ count: undefined, hint: 'yourDue', state: 'ready' }), null);
 });
 
 test('an exact total wins over the overflow marker and a stale read is flagged', () => {
@@ -28,7 +28,13 @@ test('an exact total wins over the overflow marker and a stale read is flagged',
 		hint: 'unread',
 		stale: 'no',
 	});
-	const exact = segmentCountStatus({ count: 99, state: 'stale', overflow: true, exactCount: 134 });
+	const exact = segmentCountStatus({
+		count: 99,
+		hint: 'unread',
+		state: 'stale',
+		overflow: true,
+		exactCount: 134,
+	});
 	assert.equal(exact?.values?.overflow, 'no');
 	assert.equal(exact?.values?.count, 134);
 	assert.equal(exact?.values?.stale, 'yes');

@@ -124,7 +124,10 @@ test('an offline completion is a notice and needs no reload', () => {
 		names,
 	);
 	assert.equal(feedback.tone, 'notice');
-	assert.equal(feedback.message, CHORE_COMPLETION_COPY.queued);
+	assert.deepEqual(feedback.message, {
+		key: 'chores.completion.queued',
+		values: { title: chore.title },
+	});
 	assert.equal(feedback.reload, false);
 });
 

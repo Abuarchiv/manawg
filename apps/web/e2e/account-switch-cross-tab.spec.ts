@@ -84,16 +84,12 @@ test.describe('Kontowechsel zwischen Tabs', () => {
 				localStorage.setItem('manawg_account', newUserId);
 			}, OTHER_AUTH_USER_ID);
 			await expect.poll(() => memberLookups).toBe(2);
-			await expect(
-				page.getByText('Deine WG konnte nicht geladen werden. Bitte versuche es erneut.'),
-			).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Die WG lädt gerade nicht' })).toBeVisible();
 		} finally {
 			releaseOldLookup();
 		}
 		await oldLookupResponse;
-		await expect(
-			page.getByText('Deine WG konnte nicht geladen werden. Bitte versuche es erneut.'),
-		).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Die WG lädt gerade nicht' })).toBeVisible();
 		await expect(page.getByLabel('Artikel-Name')).toHaveCount(0);
 	});
 

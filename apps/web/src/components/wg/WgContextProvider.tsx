@@ -12,7 +12,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { EntryFrame } from '@/components/entry/EntryFrame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
@@ -23,7 +23,8 @@ import {
 	subscribeVisibility,
 	useOnlineStatus,
 } from '@/core/hooks/use-online-status';
-import { cn } from '@/shared/lib/cn';
+import { memberColors } from './MemberAvatar';
+import { SkeletonRows } from './SkeletonRows';
 import { useMembersPolling, useMembersRefresh } from './use-members-refresh';
 import { useMembershipLost } from './use-membership-lost';
 import { useOfflineAutoSync, useSyncOnFocusAndOnline } from './use-offline-auto-sync';
@@ -55,7 +56,7 @@ interface WgContextValue {
 	members: Member[];
 	identity: SessionMember;
 	refreshMembers: () => Promise<void>;
-	// Whether the caller is the WG admin — UI gating only (deactivate/
+	// Whether the caller is the WG admin: UI gating only (deactivate/
 	// reactivate buttons, chat admin-delete). Every mutation re-checks
 	// server-side, so this being stale/spoofed can't grant real access.
 	isAdmin: boolean;
@@ -120,6 +121,16 @@ export function WgContextProvider({
 		setMembers,
 		dispatch,
 	});
+
+	const colors = useMemo(() => memberColors(members.map((member) => member.name)), [members]);
+	// Sheets and dialogs hang at the body, outside the element that carries the colours.
+	useEffect(() => {
+		const { style } = document.documentElement;
+		for (const [name, color] of Object.entries(colors)) style.setProperty(name, color);
+		return () => {
+			for (const name of Object.keys(colors)) style.removeProperty(name);
+		};
+	}, [colors]);
 
 	const value = useMemo<WgContextValue | null>(() => {
 		if (!identity) return null;
@@ -186,63 +197,72 @@ export function WgContextProvider({
 	if (!memberLoaded || (!hydrated && !serverVerified)) {
 		// Static skeleton shell instead of null: the SSR/first-paint output keeps
 		// the document structure (<main> landmark, app background) while the
-		// client hydrates. Fully static markup — no dynamic
-		// values — so hydration cannot mismatch.
+		// client hydrates. Fully static markup, no dynamic
+		// values, so hydration cannot mismatch.
 		return (
 			<div className="min-h-svh bg-background" aria-busy="true">
 				<main id="main" tabIndex={-1} className="focus:outline-none">
 					<div
-						className="mx-auto w-full max-w-[var(--app-frame-width)] px-4 pt-6"
+						className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+0.75rem)]"
 						aria-label={t('loading')}
 						role="status"
 					>
-						<Skeleton className="h-7 w-40 max-w-full" />
-						<Skeleton className="mt-4 h-24 rounded-xl" />
-						<Skeleton className="mt-4 h-24 rounded-xl" />
+						{/* The bar at the top: title, chat and the own face. */}
+						<span aria-hidden className="flex items-center gap-2.5">
+							<Skeleton className="mr-auto h-7 w-36 rounded-full" />
+							<Skeleton className="size-10.5 rounded-full" />
+							<Skeleton className="size-10.5 rounded-full" />
+						</span>
+						<SkeletonRows />
 					</div>
 				</main>
 			</div>
 		);
 	}
 
-	const backToWgs = <ShellLink href="/login">{t('backToWgs')}</ShellLink>;
-
 	if (memberLoadError || retrying) {
 		return (
-			<ShellAlert
+			<EntryFrame
+				mainRef={focusOnMount}
 				title={t('notLoaded')}
 				description={online ? t('loadFailed') : t('offlineWaiting')}
+				photo="lyre"
+				tall
 			>
 				<Button
 					type="button"
-					variant="outline"
 					size="lg"
-					className="mt-3 w-full aria-disabled:opacity-50"
+					className="aria-disabled:opacity-50"
 					aria-disabled={retrying}
 					onClick={() => void retryMemberLoad()}
 				>
 					{retrying && <Spinner data-icon="inline-start" aria-hidden />}
 					{retrying ? t('retrying') : t('retry')}
 				</Button>
-				{backToWgs}
-			</ShellAlert>
-		);
-	}
-
-	if (sessionEnded && !identity) {
-		const next = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
-		return (
-			<ShellAlert title={t('sessionEnded')} description={t('sessionEndedBody')}>
-				<ShellLink href={`/login?next=${next}`}>{t('signIn')}</ShellLink>
-			</ShellAlert>
+			</EntryFrame>
 		);
 	}
 
 	if (!identity) {
+		// Full loads: whatever this tab still holds of the flat goes with them.
+		const [state, href] = sessionEnded
+			? ([
+					'sessionEnded',
+					`/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`,
+				] as const)
+			: (['noAccess', '/login'] as const);
 		return (
-			<ShellAlert title={t('noAccess')} description={t('noAccessBody')}>
-				{backToWgs}
-			</ShellAlert>
+			<EntryFrame
+				mainRef={focusOnMount}
+				title={t(`${state}.title`)}
+				description={t(`${state}.body`)}
+				photo="labyrinth"
+				tall
+			>
+				<a href={href} className={buttonVariants({ size: 'lg' })}>
+					{t(`${state}.action`)}
+				</a>
+			</EntryFrame>
 		);
 	}
 
@@ -251,46 +271,15 @@ export function WgContextProvider({
 			key={JSON.stringify([identity.authUserId ?? null, identity.memberId])}
 			value={value}
 		>
-			{children}
+			<div className="contents" style={colors}>
+				{children}
+			</div>
 		</WgContext.Provider>
 	);
 }
 
-// No WG header or bottom nav around the shell alerts, so the status bar inset is theirs.
-const STANDALONE_MAIN =
-	'mx-auto max-w-md px-6 pb-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] focus:outline-none';
-
-/** Full-page alert shown instead of the app when the WG shell cannot render its content. */
-function ShellAlert({
-	title,
-	description,
-	children,
-}: {
-	title: string;
-	description: string;
-	children: ReactNode;
-}) {
-	return (
-		<main id="main" tabIndex={-1} className={STANDALONE_MAIN}>
-			<Alert variant="destructive">
-				<AlertTitle>{title}</AlertTitle>
-				<AlertDescription className="text-current">{description}</AlertDescription>
-				{children}
-			</Alert>
-		</main>
-	);
-}
-
-function ShellLink({ href, children }: { href: string; children: ReactNode }) {
-	return (
-		<a
-			href={href}
-			className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-3 w-full')}
-		>
-			{children}
-		</a>
-	);
-}
+/** The page is gone from under the reader, so the focus moves to what replaced it. */
+const focusOnMount = (main: HTMLElement | null) => main?.focus();
 
 export function useWg(): WgContextValue {
 	const ctx = useContext(WgContext);

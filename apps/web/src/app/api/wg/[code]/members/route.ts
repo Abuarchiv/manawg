@@ -59,7 +59,7 @@ export const GET = withWgRoute('members GET', async (req, { code }) => {
 	const wgId = auth.wg.id;
 
 	// Display-only listing for every member of the WG, including deactivated
-	// ("moved-out") ones — they still need to resolve names/balances in
+	// ("moved-out") ones; they still need to resolve names/balances in
 	// history, and choice UIs (identity picker, split/payer dropdowns, chore
 	// rotation) filter on the `active` flag instead of the server dropping
 	// rows here.
@@ -90,7 +90,7 @@ export const GET = withWgRoute('members GET', async (req, { code }) => {
 		hasAccount: authUserId !== null,
 	}));
 	// Client-side UI gating only (deactivate/reactivate buttons, chat
-	// admin-delete) — every actual mutation re-checks the admin role
+	// admin-delete); every actual mutation re-checks the admin role
 	// server-side, so a stale value here can't grant real access.
 	const viewerIsAdmin = await isWgAdmin(wgId, auth.member.memberId);
 

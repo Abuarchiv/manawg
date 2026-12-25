@@ -12,8 +12,6 @@ const PAIRS: ReadonlyArray<readonly [string, string, string]> = [
 	['settings.notifications', 'sendTest', 'sendingTestAria'],
 	['settings.data', 'json', 'jsonAria'],
 	['settings.data', 'json', 'jsonPendingAria'],
-	['settings.data', 'csv', 'csvAria'],
-	['settings.data', 'csv', 'csvPendingAria'],
 	['expenses.recurring', 'edit', 'editAria'],
 	['expenses.recurring', 'manual', 'manualAria'],
 ];

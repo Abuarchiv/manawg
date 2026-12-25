@@ -3,26 +3,6 @@
    Kept in the repo so the shadcn CLI is not a dependency; run it with pnpm dlx.
    Licence and notice: THIRD-PARTY-NOTICES.md at the repository root. */
 
-@theme inline {
-	@keyframes accordion-down {
-		from {
-			height: 0;
-		}
-		to {
-			height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto));
-		}
-	}
-
-	@keyframes accordion-up {
-		from {
-			height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto));
-		}
-		to {
-			height: 0;
-		}
-	}
-}
-
 /* Custom variants */
 @custom-variant data-open {
 	&:where([data-state="open"]),

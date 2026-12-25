@@ -1,112 +1,77 @@
 'use client';
 
-import { Copy, Plus, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import QRCode from 'react-qr-code';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { InviteIcon, LinkOffIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
-import { InviteByMailForm } from '@/components/wg/InviteByMailForm';
-import { createInvite, inviteShareMessage, shareInvite } from '@/components/wg/invite-share';
-import { Section } from '@/components/wg/settings/Section';
+import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { SectionHead } from '@/components/wg/SectionHead';
+import { inviteDate } from '@/components/wg/settings/InviteSheet';
+import { RemoveMenu, Row, RowIcon } from '@/components/wg/settings/rows';
+import {
+	type InviteLink,
+	type InviteList,
+	inviteListUrl,
+} from '@/components/wg/settings/use-invite-link';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { apiFetch } from '@/core/infra/api-client';
-import { copyText } from '@/core/utils/clipboard';
 import { INVITE_VALID_DAYS } from '@/core/utils/invite-token';
-import { dateTimeFormat } from '@/shared/i18n/intl';
+import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 
-interface InviteListItem {
-	id: string;
-	expiresAt: string;
-	maxUses: number;
-	useCount: number;
-	createdByName: string | null;
-}
+const FIRST_ROWS = 3;
 
-function expiryDate(expiresAt: string, locale: Locale): string {
-	return dateTimeFormat(locale, {
-		day: 'numeric',
-		month: 'short',
-		timeZone: 'Europe/Berlin',
-	}).format(new Date(expiresAt));
-}
-
-/** Invitation links of the WG: create and share one, see the active ones, revoke them. */
-export function InvitesSection({ wg, identity }: { wg: WgSummary; identity: SessionMember }) {
+/** The key to the flat: make an invitation, see the active ones, revoke them. */
+export function InvitesSection({
+	wg,
+	identity,
+	link,
+}: {
+	wg: WgSummary;
+	identity: SessionMember;
+	link: InviteLink;
+}) {
 	const t = useTranslations('settings.invites');
-	const locale = useLocale();
-	const toast = useToast();
+	const locale = useLocale() as Locale;
 	const render = useMessage();
-	const encodedCode = encodeURIComponent(wg.shareCode);
-	const listUrl = `/api/wg/${encodedCode}/invites`;
+	const now = Date.now();
+	const toast = useToast();
+	const listUrl = inviteListUrl(wg.shareCode);
 	const {
 		data,
 		error: loadError,
 		refresh,
-	} = useCachedFetch<{ invites: InviteListItem[]; mailConfigured: boolean }>(listUrl, {
-		memberId: identity.memberId,
-	});
-	const [creating, setCreating] = useState(false);
+	} = useCachedFetch<InviteList>(listUrl, { memberId: identity.memberId });
 	const [revokingId, setRevokingId] = useState<string | null>(null);
-	const [fresh, setFresh] = useState<{ id: string; url: string } | null>(null);
-	const [message, setMessage] = useState<string | null>(null);
-	const [error, setError] = useState<string | null>(null);
+	const [showAll, setShowAll] = useState(false);
 	const busyRef = useRef(false);
-
-	async function create(): Promise<void> {
-		if (busyRef.current) return;
-		busyRef.current = true;
-		setCreating(true);
-		setError(null);
-		setMessage(null);
-		try {
-			const result = await createInvite(wg.shareCode, identity.memberId);
-			if (!result.ok) {
-				setError(render(result.message));
-				return;
-			}
-			setFresh({ id: result.invite.id, url: result.invite.url });
-			void refresh({ afterMutation: true });
-		} finally {
-			busyRef.current = false;
-			setCreating(false);
-		}
-	}
-
-	async function share(url: string): Promise<void> {
-		const outcome = await shareInvite(render(inviteShareMessage(wg.name, url)));
-		if (outcome === 'copied') toast.success(t('shared'));
-		if (outcome === 'failed') toast.error(t('shareFailed'));
-	}
-
-	async function copy(url: string): Promise<void> {
-		if (await copyText(url)) toast.success(t('copied'));
-		else toast.error(t('copyFailed'));
-	}
+	const section = useRef<HTMLElement>(null);
+	const list = useRef<HTMLUListElement>(null);
 
 	async function revoke(id: string): Promise<void> {
 		if (busyRef.current) return;
 		busyRef.current = true;
 		setRevokingId(id);
-		setError(null);
-		setMessage(null);
 		try {
 			const res = await apiFetch<{ revoked: true }>(`${listUrl}/${encodeURIComponent(id)}`, {
 				method: 'DELETE',
 				memberId: identity.memberId,
 			});
 			if (!res.ok && res.status !== 404) {
-				setError(t('revokeFailed'));
+				toast.error(t('revokeFailed'));
 				return;
 			}
-			setMessage(t('revoked'));
-			setFresh((current) => (current?.id === id ? null : current));
+			toast.success(t('revoked'));
+			// The row goes away with its menu, with the last one the list too.
+			section.current?.focus({ preventScroll: true });
+			link.forget(id);
 			void refresh({ afterMutation: true });
 		} finally {
 			busyRef.current = false;
@@ -115,125 +80,94 @@ export function InvitesSection({ wg, identity }: { wg: WgSummary; identity: Sess
 	}
 
 	const invites = data?.invites ?? [];
+	const shown = showAll ? invites : invites.slice(0, FIRST_ROWS);
 
 	return (
-		<>
-			<Section id="invites" title={t('title')} hint={t('hint', { days: INVITE_VALID_DAYS })}>
-				{/* minmax(0,1fr): otherwise a non-wrapping button widens the whole card at 200 % text. */}
-				<div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3">
-					<Button
-						type="button"
-						onClick={() => void create()}
-						disabled={creating || revokingId !== null}
-						aria-busy={creating}
-						className="h-auto min-h-11 w-full whitespace-normal"
-					>
-						{creating ? <Spinner aria-hidden /> : <Plus aria-hidden />}
-						{t('create')}
-					</Button>
-					{fresh && (
-						<div className="grid gap-2 rounded-lg border border-border p-3">
-							<p className="text-muted-foreground text-xs">{t('newLink')}</p>
-							<div
-								role="img"
-								aria-label={t('qrAlt')}
-								className="mx-auto w-fit rounded-lg bg-white p-3"
-							>
-								<QRCode value={fresh.url} size={148} level="M" />
-							</div>
-							<p className="text-foreground break-all text-sm">{fresh.url}</p>
-							<div className="flex gap-2">
-								<Button
-									type="button"
-									variant="outline"
-									className="flex-1"
-									onClick={() => void share(fresh.url)}
-								>
-									<Share2 aria-hidden />
-									{t('share')}
-								</Button>
-								<Button
-									type="button"
-									variant="outline"
-									className="flex-1"
-									aria-label={t('copyAria')}
-									onClick={() => void copy(fresh.url)}
-								>
-									<Copy aria-hidden />
-									{t('copy')}
-								</Button>
-							</div>
-						</div>
-					)}
-					{message && (
-						<Alert>
-							<AlertDescription>{message}</AlertDescription>
-						</Alert>
-					)}
-					{(error || loadError) && (
-						<Alert variant="destructive">
-							<AlertDescription>{error ?? t('loadFailed')}</AlertDescription>
-						</Alert>
-					)}
-					<ul className="grid grid-cols-[minmax(0,1fr)] gap-2" aria-label={t('listLabel')}>
-						{invites.map((invite) => (
-							<li
-								key={invite.id}
-								className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"
-							>
-								<div className="min-w-0">
-									<p className="text-foreground text-sm font-medium">
-										{t('createdBy', {
-											creator: invite.createdByName ? 'named' : 'former',
-											name: invite.createdByName ?? '',
-										})}
-									</p>
-									<p className="text-muted-foreground text-xs">
-										{t('usage', {
-											date: expiryDate(invite.expiresAt, locale),
-											used: String(invite.useCount),
-											max: String(invite.maxUses),
-										})}
-									</p>
-								</div>
-								<Button
-									type="button"
-									variant="outline"
-									className="shrink-0"
-									disabled={creating || revokingId !== null}
-									aria-label={t('revokeAria', {
-										creator: invite.createdByName ? 'named' : 'former',
-										name: invite.createdByName ?? '',
-									})}
-									onClick={() => void revoke(invite.id)}
-								>
-									{revokingId === invite.id && <Spinner aria-hidden />}
-									{t('revoke')}
-								</Button>
-							</li>
-						))}
-					</ul>
-					{data && invites.length === 0 && (
-						<p className="text-muted-foreground text-sm">{t('empty')}</p>
-					)}
-					{data?.mailConfigured && (
-						<InviteByMailForm
-							shareCode={wg.shareCode}
-							memberId={identity.memberId}
-							onSent={() => void refresh({ afterMutation: true })}
-						/>
-					)}
-				</div>
-			</Section>
-
-			<Section title={t('addressTitle')}>
-				<div className="p-3">
-					<p className="text-foreground font-mono text-base font-medium tracking-[0.05em]">
-						{wg.shareCode}
+		<section
+			ref={section}
+			tabIndex={-1}
+			id="invites"
+			aria-labelledby="invites-title"
+			className="flex flex-col gap-2 outline-none"
+		>
+			<div className={cn(LEAD_CARD, 'items-start justify-between gap-4')}>
+				<LeadPhoto thing="keys" />
+				<div className={cn(LEAD_WORDS, 'grid gap-1')}>
+					<SectionHead id="invites-title">{t('title')}</SectionHead>
+					<p className="text-meta text-pretty text-muted-foreground">
+						{t('hint', { days: INVITE_VALID_DAYS })}
 					</p>
-					<p className="text-muted-foreground mt-1 text-xs">{t('addressHint')}</p>
 				</div>
-			</Section>
-		</>
+				<Button type="button" onClick={link.start}>
+					<InviteIcon aria-hidden />
+					{t('create')}
+				</Button>
+			</div>
+			{loadError && (
+				<Alert variant="destructive">
+					<AlertDescription>{t('loadFailed')}</AlertDescription>
+				</Alert>
+			)}
+			{invites.length > 0 && (
+				<ul ref={list} tabIndex={-1} aria-label={t('listLabel')} className="outline-none">
+					{shown.map((invite) => {
+						const creator = {
+							creator: invite.createdByName ? 'named' : 'former',
+							name: invite.createdByName ?? '',
+						};
+						return (
+							<li key={invite.id}>
+								<Row
+									lead={
+										invite.createdByName ? (
+											<MemberAvatar name={invite.createdByName} size={48} />
+										) : (
+											<RowIcon>
+												<InviteIcon />
+											</RowIcon>
+										)
+									}
+									label={
+										<>
+											{t('createdBy', creator)}{' '}
+											<span className="text-meta font-normal text-muted-foreground">
+												{render(relativeTimeMessage(invite.createdAt, now, locale))}
+											</span>
+										</>
+									}
+									detail={t('usage', {
+										date: inviteDate(invite.expiresAt, locale),
+										used: String(invite.useCount),
+										max: String(invite.maxUses),
+									})}
+								>
+									<RemoveMenu
+										label={t('actionsAria', creator)}
+										action={t('revoke')}
+										icon={LinkOffIcon}
+										onSelect={() => void revoke(invite.id)}
+										busy={revokingId === invite.id}
+										disabled={revokingId !== null}
+									/>
+								</Row>
+							</li>
+						);
+					})}
+				</ul>
+			)}
+			{invites.length > shown.length && (
+				<Button
+					type="button"
+					variant="secondary"
+					className="self-start px-5"
+					onClick={() => {
+						setShowAll(true);
+						list.current?.focus({ preventScroll: true });
+					}}
+				>
+					{t('showAll', { count: String(invites.length) })}
+				</Button>
+			)}
+		</section>
 	);
 }

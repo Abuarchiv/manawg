@@ -31,11 +31,9 @@ const c = await browser.newContext({ ...devices['iPhone 13'], baseURL: BASE, loc
 const p = await c.newPage();
 // 1 password login wrong/right
 await p.goto('/login');
-await p.getByRole('tab', { name: 'Passwort' }).click();
-await p
-	.getByRole('tabpanel', { name: 'Passwort', exact: true })
-	.getByLabel('E-Mail-Adresse')
-	.fill(email);
+await p.getByRole('button', { name: 'Mit Passwort anmelden' }).click();
+await p.locator('#auth-password').waitFor();
+await p.getByLabel('E-Mail-Adresse').fill(email);
 await p.locator('#auth-password').fill('falsch-falsch-1');
 await p.getByRole('button', { name: 'Anmelden', exact: true }).click();
 await wait(1500);
@@ -70,12 +68,11 @@ const p2 = await (
 	await browser.newContext({ ...devices['iPhone 13'], baseURL: BASE, locale: 'de-DE' })
 ).newPage();
 await p2.goto('/login');
-await p2.getByRole('tab', { name: 'Passwort' }).click();
-await p2
-	.getByRole('tabpanel', { name: 'Passwort', exact: true })
-	.getByLabel('E-Mail-Adresse')
-	.fill(email);
+await p2.getByRole('button', { name: 'Mit Passwort anmelden' }).click();
+await p2.locator('#auth-password').waitFor();
+await p2.getByLabel('E-Mail-Adresse').fill(email);
 await p2.getByRole('button', { name: 'Passwort vergessen?' }).click();
+await p2.getByRole('button', { name: 'Link senden', exact: true }).click();
 await wait(2500);
 let rm;
 for (let i = 0; i < 15 && !rm; i++) {

@@ -2,193 +2,88 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
-import { Field, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelect } from '@/components/ui/native-select';
-import { Spinner } from '@/components/ui/spinner';
-import { EventFormFields, focusEventField } from '@/features/events/components/EventFormFields';
-import { RecurrenceOptions } from '@/features/events/components/RecurrenceOptions';
+import { Drawer, DrawerContent, DrawerDescription } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
+import type { CreateEventPayload } from '@/features/events/calendar-page-model';
+import { EventForm } from '@/features/events/components/EventForm';
+import { type EventTemplate, EventTemplates } from '@/features/events/components/EventTemplates';
+import { RecurrenceRow } from '@/features/events/components/RecurrenceRow';
+import { EVENING, timePart } from '@/features/events/components/TimeFields';
+import { EMPTY_EVENT, useEventForm } from '@/features/events/components/use-event-form';
 import {
 	formatRecurrenceRule,
 	type RecurrenceFreq,
 	toDatetimeLocalValue,
-	validateEventForm,
 } from '@/features/events/events';
-import { type Message, useMessage } from '@/shared/i18n/message';
+import { suggestedStart } from '@/features/events/suggested-start';
+import { useMessage } from '@/shared/i18n/message';
 
-interface EventCreateModalProps {
+export function EventCreateModal({
+	open,
+	onClose,
+	onSubmit,
+	defaultDate,
+}: {
 	open: boolean;
 	onClose: () => void;
 	onSubmit: (payload: CreateEventPayload) => Promise<void>;
-	defaultDate?: Date | undefined;
-}
-
-export interface CreateEventPayload {
-	title: string;
-	description: string | null;
-	startsAt: string;
-	endsAt: string | null;
-	allDay: boolean;
-	location: string | null;
-	recurrence: string | null;
-}
-
-const QUICK_TEMPLATES: ReadonlyArray<{
-	id: string;
-	label: Message;
-	title: Message;
-	freq: RecurrenceFreq | '';
-	allDay: boolean;
-}> = [
-	{
-		id: 'birthday',
-		label: { key: 'events.create.template.birthday.label' },
-		title: { key: 'events.create.template.birthday.title' },
-		freq: 'YEARLY',
-		allDay: true,
-	},
-	{
-		id: 'heating',
-		label: { key: 'events.create.template.heating.label' },
-		title: { key: 'events.create.template.heating.title' },
-		freq: 'YEARLY',
-		allDay: true,
-	},
-	{
-		id: 'meter',
-		label: { key: 'events.create.template.meter.label' },
-		title: { key: 'events.create.template.meter.title' },
-		freq: '',
-		allDay: false,
-	},
-	// The form only knows the frequency; a BYDAY would have been silently dropped.
-	{
-		id: 'meeting',
-		label: { key: 'events.create.template.meeting.label' },
-		title: { key: 'events.create.template.meeting.title' },
-		freq: 'WEEKLY',
-		allDay: false,
-	},
-	{
-		id: 'rubbish',
-		label: { key: 'events.create.template.rubbish.label' },
-		title: { key: 'events.create.template.rubbish.title' },
-		freq: 'WEEKLY',
-		allDay: false,
-	},
-];
-
-export function EventCreateModal({ open, onClose, onSubmit, defaultDate }: EventCreateModalProps) {
+	defaultDate: Date;
+}) {
 	const t = useTranslations('events');
 	const render = useMessage();
-	const [title, setTitle] = useState('');
-	const [description, setDescription] = useState('');
-	const [startsAt, setStartsAt] = useState('');
-	const [endsAt, setEndsAt] = useState('');
-	const [allDay, setAllDay] = useState(false);
-	const [location, setLocation] = useState('');
-	const [recurrenceFreq, setRecurrenceFreq] = useState<string>('');
+	const form = useEventForm('event-create', EMPTY_EVENT);
+	const { values, change } = form;
 	const [submitting, setSubmitting] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const [errorField, setErrorField] = useState<'title' | 'startsAt' | 'endsAt' | null>(null);
-	// Most recently tapped template; while set, another template may replace the title.
-	const [activeTemplate, setActiveTemplate] = useState<string | null>(null);
-	function clearErrorFor(...fields: Array<'title' | 'startsAt' | 'endsAt'>): void {
-		if (errorField && fields.includes(errorField)) {
-			setErrorField(null);
-			setError(null);
-		}
-	}
-	const draftInitializedRef = useRef(false);
-	// Day the draft was last prefilled with.
-	const lastSeedDayRef = useRef('');
+	const [serverError, setServerError] = useState<string | null>(null);
+	const stageRef = useRef<HTMLDivElement>(null);
+	// The start the form came up with; as long as it stands, another day may bring another time.
+	const suggestedRef = useRef('');
 
+	const suggest = (day: Date) => {
+		suggestedRef.current = toDatetimeLocalValue(suggestedStart(day));
+		return suggestedRef.current;
+	};
+
+	const defaultDay = defaultDate.getTime();
+	// By time value: the page hands over a new Date object with every render, and a run in between
+	// would take back the message of a failed save.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: prefill only on open or a new day, not on every keystroke.
 	useEffect(() => {
 		if (!open) return;
-		const day = defaultDate?.toDateString() ?? '';
+		setServerError(null);
 		// An untouched draft follows the newly chosen day, a started one is kept.
-		const pristine = !title && !description && !location && !endsAt && !allDay && !recurrenceFreq;
-		if (draftInitializedRef.current && !(pristine && day !== lastSeedDayRef.current)) return;
-		draftInitializedRef.current = true;
-		lastSeedDayRef.current = day;
-		setActiveTemplate(null);
-		setError(null);
-		setErrorField(null);
-		// Start at the next full hour; a picked day keeps that time of day
-		// (including a day picked in the past — the calendar lets you select
-		// one, so silently discarding it back to "today" would be confusing).
-		const nextHour = new Date();
-		nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
-		const seeded = new Date(defaultDate ?? nextHour);
-		seeded.setHours(nextHour.getHours(), 0, 0, 0);
-		// Today after 23:00 would seed 00:00 of today, which has already passed.
-		const pickedToday = seeded.toDateString() === new Date().toDateString();
-		setStartsAt(toDatetimeLocalValue(pickedToday && seeded < nextHour ? nextHour : seeded));
-		setEndsAt('');
-	}, [open, defaultDate]);
+		const untouched = { ...values, startsAt: '' };
+		const pristine = Object.values(untouched).every((value) => !value);
+		if (pristine) form.reset({ ...values, startsAt: suggest(defaultDate) });
+	}, [open, defaultDay]);
 
-	function applyTemplate(template: (typeof QUICK_TEMPLATES)[number]): void {
-		// A self-typed title is kept; only empty titles or ones from a template are replaced.
-		const previous = QUICK_TEMPLATES.find((candidate) => candidate.id === activeTemplate);
-		if (!title || (previous && title === render(previous.title))) setTitle(render(template.title));
-		setActiveTemplate(template.id);
-		clearErrorFor('title');
-		setAllDay(template.allDay);
-		setRecurrenceFreq(template.freq);
+	function startOn(day: string): string {
+		return values.startsAt === suggestedRef.current
+			? suggest(new Date(`${day}T00:00`))
+			: `${day}T${timePart(values.startsAt) || EVENING}`;
 	}
 
-	async function handleSubmit(e: React.FormEvent): Promise<void> {
-		e.preventDefault();
+	function applyTemplate(template: EventTemplate): void {
+		change({ title: render(template.title), allDay: template.allDay, recurrence: template.freq });
+		// The tapped tile makes room for the thing itself; focus must not fall out of the sheet.
+		stageRef.current?.focus();
+	}
+
+	async function submit(): Promise<void> {
 		if (submitting) return;
-		setError(null);
-		setErrorField(null);
-		const validation = validateEventForm({ title, startsAt, endsAt, allDay });
-		if (!validation.ok) {
-			setError(render(validation.error));
-			setErrorField(validation.field);
-			focusEventField('event-create', validation.field);
-			return;
-		}
-		const trimmedTitle = title.trim();
-		const startDate = validation.startsAt;
-		const endDate = validation.endsAt;
-		const recurrence = recurrenceFreq
-			? formatRecurrenceRule({ freq: recurrenceFreq as RecurrenceFreq, interval: 1 })
-			: null;
+		setServerError(null);
+		const event = form.submission();
+		if (!event) return;
+		const freq = values.recurrence as RecurrenceFreq | '';
 		setSubmitting(true);
 		try {
 			await onSubmit({
-				title: trimmedTitle,
-				description: description.trim() || null,
-				startsAt: startDate.toISOString(),
-				endsAt: endDate ? endDate.toISOString() : null,
-				allDay,
-				location: location.trim() || null,
-				recurrence,
+				...event,
+				recurrence: freq ? formatRecurrenceRule({ freq, interval: 1 }) : null,
 			});
-			draftInitializedRef.current = false;
-			lastSeedDayRef.current = '';
-			setActiveTemplate(null);
-			setStartsAt('');
-			setEndsAt('');
-			setTitle('');
-			setDescription('');
-			setLocation('');
-			setAllDay(false);
-			setRecurrenceFreq('');
-		} catch (err) {
-			setError(err instanceof Error ? err.message : t('create.saveFailed'));
-			setErrorField(null);
+			form.reset(EMPTY_EVENT);
+		} catch (error) {
+			setServerError(error instanceof Error ? error.message : t('create.saveFailed'));
 		} finally {
 			setSubmitting(false);
 		}
@@ -201,94 +96,31 @@ export function EventCreateModal({ open, onClose, onSubmit, defaultDate }: Event
 				if (!next && !submitting) onClose();
 			}}
 		>
-			<DrawerContent className="mx-auto w-full max-w-md">
-				<DrawerHeader className="border-b pb-3">
-					<DrawerTitle>{t('create.title')}</DrawerTitle>
-					<DrawerDescription className="sr-only">{t('create.description')}</DrawerDescription>
-				</DrawerHeader>
-				<form noValidate onSubmit={handleSubmit} className="flex min-h-0 flex-col">
-					<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
-						<FieldSet disabled={submitting}>
-							<FieldLegend variant="label">{t('create.templates')}</FieldLegend>
-							<div className="flex flex-wrap gap-2">
-								{QUICK_TEMPLATES.map((template) => (
-									<Button
-										key={template.id}
-										type="button"
-										variant={activeTemplate === template.id ? 'secondary' : 'outline'}
-										aria-pressed={activeTemplate === template.id}
-										className="shrink-0"
-										onClick={() => applyTemplate(template)}
-										disabled={submitting}
-									>
-										{render(template.label)}
-									</Button>
-								))}
-							</div>
-						</FieldSet>
-						<EventFormFields
-							idPrefix="event-create"
-							title={title}
-							onTitleChange={(value) => {
-								setTitle(value);
-								setActiveTemplate(null);
-								clearErrorFor('title');
-							}}
-							startsAt={startsAt}
-							onStartsAtChange={(value) => {
-								setStartsAt(value);
-								clearErrorFor('startsAt', 'endsAt');
-							}}
-							endsAt={endsAt}
-							onEndsAtChange={(value) => {
-								setEndsAt(value);
-								clearErrorFor('startsAt', 'endsAt');
-							}}
-							allDay={allDay}
-							onAllDayChange={(value) => {
-								setAllDay(value);
-								clearErrorFor('startsAt', 'endsAt');
-							}}
-							location={location}
-							onLocationChange={setLocation}
-							description={description}
-							onDescriptionChange={setDescription}
+			<DrawerContent className="overflow-hidden">
+				<SheetBar title={t('create.title')} />
+				<DrawerDescription className="sr-only">{t('create.description')}</DrawerDescription>
+				<EventForm
+					idPrefix="event-create"
+					values={values}
+					onChange={change}
+					startOn={startOn}
+					error={form.error}
+					serverError={serverError}
+					busy={submitting}
+					submitLabel={t('create.submit')}
+					busyLabel={t('actions.saving')}
+					onSubmit={() => void submit()}
+					stageRef={stageRef}
+					templates={<EventTemplates onPick={applyTemplate} disabled={submitting} />}
+					recurrence={
+						<RecurrenceRow
+							id="event-recurrence"
+							value={values.recurrence}
+							onChange={(recurrence) => change({ recurrence })}
 							disabled={submitting}
-							errorField={errorField}
-							errorId="event-create-error"
-							recurrenceField={
-								<Field data-disabled={submitting}>
-									<FieldLabel htmlFor="event-recurrence">{t('recurrence.label')}</FieldLabel>
-									<NativeSelect
-										id="event-recurrence"
-										value={recurrenceFreq}
-										onChange={(event) => setRecurrenceFreq(event.target.value)}
-										disabled={submitting}
-										className="w-full [&_select]:min-h-11 [&_select]:text-base"
-									>
-										<RecurrenceOptions />
-									</NativeSelect>
-								</Field>
-							}
 						/>
-					</div>
-					{error && (
-						<div className="max-h-[35dvh] shrink-0 overflow-y-auto px-4 pb-3">
-							<Alert variant="destructive" id="event-create-error">
-								<AlertDescription>{error}</AlertDescription>
-							</Alert>
-						</div>
-					)}
-					<DrawerFooter className="border-t pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-						<Button type="submit" disabled={submitting}>
-							{submitting && <Spinner data-icon="inline-start" aria-hidden />}
-							{submitting ? t('actions.saving') : t('create.submit')}
-						</Button>
-						<Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
-							{t('actions.cancel')}
-						</Button>
-					</DrawerFooter>
-				</form>
+					}
+				/>
 			</DrawerContent>
 		</Drawer>
 	);

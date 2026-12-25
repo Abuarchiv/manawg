@@ -1,10 +1,10 @@
 'use client';
 
-import { CheckCircle, Info, X, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { AlertIcon, CloseIcon, DoneIcon, InfoIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { pushToast } from './toast-queue';
@@ -17,11 +17,16 @@ export interface ToastAction {
 	onAction: () => void;
 }
 
-interface Toast {
+interface ToastOptions {
+	action?: ToastAction;
+	/** What the toast is about; a newer one about the same thing takes its place. */
+	key?: string;
+}
+
+interface Toast extends ToastOptions {
 	id: string;
 	message: string;
 	variant: ToastVariant;
-	action?: ToastAction;
 	/** Fading out; removed from the store once the exit animation has run. */
 	leaving?: boolean;
 }
@@ -54,18 +59,17 @@ function subscribe(listener: () => void): () => void {
 // More than two stacked toasts cover the list and sit next to the FAB; the oldest non-error gives way.
 const MAX_TOASTS = 2;
 
-function addToast(message: string, variant: ToastVariant, action?: ToastAction): void {
+/** Returns a way to take the toast back, e.g. once its undo has nothing left to undo. */
+function addToast(message: string, variant: ToastVariant, options: ToastOptions = {}): () => void {
 	const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 	// The same message again restarts one toast (new id = fresh timer) instead of stacking copies.
-	const rest = toasts.filter((t) => !(t.message === message && t.variant === variant));
-	setToasts(
-		pushToast(
-			rest,
-			action ? { id, message, variant, action } : { id, message, variant },
-			MAX_TOASTS,
-		),
+	const rest = toasts.filter(
+		(t) =>
+			!(t.message === message && t.variant === variant) && !(options.key && t.key === options.key),
 	);
+	setToasts(pushToast(rest, { id, message, variant, ...options }, MAX_TOASTS));
 	haptic(variant === 'error' ? 'heavy' : variant === 'success' ? 'medium' : 'light');
+	return () => removeToast(id);
 }
 
 function removeToast(id: string): void {
@@ -75,11 +79,9 @@ function removeToast(id: string): void {
 }
 
 const toastApi = {
-	success: (message: string, options?: { action?: ToastAction }) =>
-		addToast(message, 'success', options?.action),
-	error: (message: string) => addToast(message, 'error'),
-	info: (message: string, options?: { action?: ToastAction }) =>
-		addToast(message, 'info', options?.action),
+	success: (message: string, options?: ToastOptions) => addToast(message, 'success', options),
+	error: (message: string, options?: ToastOptions) => addToast(message, 'error', options),
+	info: (message: string, options?: ToastOptions) => addToast(message, 'info', options),
 };
 
 // A keyboard user cannot reach a toast at the end of the page within its few seconds, so a toast
@@ -104,10 +106,10 @@ export function useToast() {
 	return toastApi;
 }
 
-const variantIcons: Record<ToastVariant, typeof CheckCircle> = {
-	success: CheckCircle,
-	error: XCircle,
-	info: Info,
+const variantIcons: Record<ToastVariant, typeof DoneIcon> = {
+	success: DoneIcon,
+	error: AlertIcon,
+	info: InfoIcon,
 };
 
 function ToastItem({ toast }: { toast: Toast }) {
@@ -157,7 +159,12 @@ function ToastItem({ toast }: { toast: Toast }) {
 			variant={toast.variant === 'error' ? 'destructive' : 'default'}
 			// Non-errors keep Alert's polite role=status; errors interrupt as alerts.
 			role={toast.variant === 'error' ? 'alert' : undefined}
-			className="flex flex-wrap items-center gap-x-3 gap-y-1"
+			className={cn(
+				'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl py-1.5 pr-1.5 pl-4 shadow-float',
+				toast.variant === 'error'
+					? 'bg-popover text-destructive-text'
+					: 'bg-primary text-primary-foreground *:data-[slot=alert-description]:text-primary-foreground [&_button]:hover:bg-primary-foreground/10 [&_button]:hover:text-primary-foreground',
+			)}
 			// Mouse only: a tap fires emulated mouseenter but mouseleave comes after the next tap
 			// elsewhere, which would pin the toast on touch screens.
 			onPointerEnter={(e) => e.pointerType === 'mouse' && clearTimer()}
@@ -170,13 +177,16 @@ function ToastItem({ toast }: { toast: Toast }) {
 				// With an action the message keeps a readable width; narrow screens move the buttons below it.
 				className={cn(
 					'min-w-[10ch] flex-1 wrap-break-word',
-					toast.action ? 'basis-[16ch]' : 'basis-[10ch]',
+					toast.action ? 'basis-[13ch]' : 'basis-[10ch]',
 				)}
 			>
 				{toast.message}
 			</AlertDescription>
 			{/* Action and dismiss wrap together, so a narrow toast never strands the close button. */}
-			<div ref={actionRef} className="ml-auto flex shrink-0 items-center gap-1">
+			<div
+				ref={actionRef}
+				className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1"
+			>
 				{toast.action && (
 					<Button
 						type="button"
@@ -198,7 +208,7 @@ function ToastItem({ toast }: { toast: Toast }) {
 					className="size-11"
 					aria-label={t('dismissToast')}
 				>
-					<X aria-hidden="true" />
+					<CloseIcon aria-hidden="true" />
 				</Button>
 			</div>
 		</Alert>
@@ -217,7 +227,7 @@ export function ToastContainer() {
 		// biome-ignore lint/a11y/useSemanticElements: role="region" names the fixed toast stack; <section> would add another landmark.
 		<div
 			data-toast-stack
-			className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--app-nav-height,5rem)+0.5rem+var(--thumb-action-space,0px))] z-50 mx-auto flex max-h-[60svh] w-full max-w-[var(--app-frame-width)] flex-col-reverse gap-2 overflow-y-auto overscroll-contain px-4"
+			className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--app-nav-height,5rem)+0.5rem+var(--thumb-action-space,0px))] z-50 mx-auto flex max-h-[60svh] w-full max-w-[var(--app-frame-width)] -mb-6 flex-col-reverse gap-2 overflow-y-auto overscroll-contain px-4 pt-6 pb-6"
 			aria-label={t('toasts')}
 			// Mounted while empty: a live region that appears together with its content is often not announced.
 			aria-live="polite"

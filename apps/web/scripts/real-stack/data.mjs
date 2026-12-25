@@ -147,7 +147,7 @@ expect(
 	'Statement October: Oct 1 00:30 Berlin and import in',
 	oct.slice(0, 300),
 );
-const septSum = sept.match(/Gesamt\s+([\d.,]+)\s*€/)?.[1];
+const septSum = sept.match(/Ausgaben der WG\s+([\d.,]+)\s*€/)?.[1];
 expect(septSum === '20,00', 'Statement September: total 20,00 €', septSum ?? sept.slice(0, 200));
 
 await import('./data-load.mjs').then((m) =>

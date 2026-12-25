@@ -6,11 +6,11 @@ import { authPageHref } from '@/core/auth/auth-intent';
 export function SignUpPrompt({ intentQuery }: { intentQuery: string }) {
 	const t = useTranslations('auth.prompt');
 	return (
-		<p className="text-sm text-muted-foreground">
+		<p className="text-center text-sm text-muted-foreground">
 			{t('noAccount')}{' '}
 			<Link
 				href={authPageHref('/signup', intentQuery)}
-				className="-my-3 inline-block py-3 font-medium text-foreground underline underline-offset-4"
+				className="-my-3 inline-block py-3 font-semibold text-foreground underline underline-offset-4"
 			>
 				{t('create')}
 			</Link>

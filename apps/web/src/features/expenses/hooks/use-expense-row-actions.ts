@@ -35,7 +35,7 @@ export function useExpenseRowActions({
 		});
 
 		// A 404 means someone else already deleted it, so the row has to go
-		// either way — the only difference from success is that we say so.
+		// either way. The only difference from success is that we say so.
 		const alreadyGone = !res.ok && res.status === 404 && res.error === 'expense_not_found';
 		if (!res.ok && !alreadyGone) {
 			if (previousExpense) {
@@ -66,7 +66,12 @@ export function useExpenseRowActions({
 		void reload();
 	}
 
-	async function toggleSettle(expenseId: string, split: ExpenseSplit): Promise<void> {
+	/** `report` takes a failure to where the share is shown; without it a toast does. */
+	async function toggleSettle(
+		expenseId: string,
+		split: ExpenseSplit,
+		report: (message: string) => void = toast.error,
+	): Promise<void> {
 		// Double-click guard: sync check before any async work
 		if (pending.isPending(split.id)) return;
 		pending.start(split.id);
@@ -102,10 +107,10 @@ export function useExpenseRowActions({
 				res.status === 404 &&
 				(res.error === 'split_not_found' || res.error === 'expense_not_found')
 			) {
-				notify.error(t({ key: 'expenses.notices.paymentGone' }));
+				report(t({ key: 'expenses.notices.paymentGone' }));
 				void reload();
 			} else {
-				notify.error(t(expenseActionError(res.error)));
+				report(t(expenseActionError(res.error)));
 				if (res.error === 'split_already_offset') void reload();
 			}
 		} else {

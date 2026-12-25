@@ -56,7 +56,7 @@ export function useOfflineQueueSync({
 }: UseOfflineQueueSyncOptions): OfflineQueueSync {
 	const [queuedCount, setQueuedCount] = useState(0);
 	// `refreshCount` is handed to pages, which call it from their own `.then()`
-	// handlers after a sync — possibly long after this component unmounted.
+	// handlers after a sync, possibly long after this component unmounted.
 	const mountedRef = useRef(true);
 
 	const refreshCount = useCallback((): void => {

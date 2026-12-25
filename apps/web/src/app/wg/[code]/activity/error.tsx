@@ -11,12 +11,6 @@ interface ActivityErrorProps {
 export default function ActivityError({ error, retry }: ActivityErrorProps) {
 	const t = useTranslations('activity.error');
 	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-activity"
-			title={t('title')}
-			body={t('body')}
-		/>
+		<WgRouteErrorBoundary error={error} retry={retry} boundary="wg-activity" title={t('title')} />
 	);
 }

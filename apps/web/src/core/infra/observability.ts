@@ -124,7 +124,7 @@ function sanitizeLabel(label: string): string {
  * propagates. Without this, a crashing cron job surfaces only as an opaque 500
  * with no indication of which job failed.
  *
- * The error is rethrown so the framework still returns 500 — this only adds
+ * The error is rethrown so the framework still returns 500; this only adds
  * visibility, it never swallows the failure.
  */
 export function withCronLogging<T extends (...args: never[]) => Promise<unknown>>(

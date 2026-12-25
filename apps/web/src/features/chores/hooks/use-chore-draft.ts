@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isEmptyModuleDraft, readDraft, writeDraft } from '@/core/offline/drafts';
 import { toBerlinDayKey } from '@/core/utils/berlin-day';
+import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import type { RecurrenceType, ScheduleMode } from '@/features/chores/components/chore-types';
 import type { AbsenceFormState } from './use-absences';
 
@@ -29,23 +30,30 @@ export function useChoreFormFields() {
 		setNewFirstDue('');
 	}
 
-	function handleAssignedMemberIdChange(value: string): void {
-		assigneeTouchedRef.current = true;
-		setNewAssigned(value);
-	}
+	/** The same values the edit form holds, for the fields both forms share. */
+	const values: ChoreEditForm = {
+		title: newTitle,
+		assigned: newAssigned,
+		dueDay: newFirstDue,
+		interval: newInterval,
+		recurrenceType: newRecurrenceType,
+		scheduleMode: newScheduleMode,
+		notes: newNotes,
+		effort: newEffort,
+	};
 
-	function handleRecurrenceUnitToggle(unit: RecurrenceType): void {
-		setNewRecurrenceType(unit);
-		// Snap to a sensible default for the new unit so the number doesn't
-		// become semantically meaningless (e.g. "30 Monate" after switching
-		// from "30 Tage").
-		if (unit === 'months') setNewInterval(1);
-		else setNewInterval(7);
-	}
-
-	function handleIntervalPresetSelect(interval: number, unit: RecurrenceType): void {
-		setNewInterval(interval);
-		setNewRecurrenceType(unit);
+	function changeFields(patch: Partial<ChoreEditForm>): void {
+		if (patch.title !== undefined) setNewTitle(patch.title);
+		if (patch.assigned !== undefined) {
+			assigneeTouchedRef.current = true;
+			setNewAssigned(patch.assigned);
+		}
+		if (patch.dueDay !== undefined) setNewFirstDue(patch.dueDay);
+		if (patch.interval !== undefined) setNewInterval(patch.interval);
+		if (patch.recurrenceType !== undefined) setNewRecurrenceType(patch.recurrenceType);
+		if (patch.scheduleMode !== undefined) setNewScheduleMode(patch.scheduleMode);
+		if (patch.notes !== undefined) setNewNotes(patch.notes);
+		if (patch.effort !== undefined) setNewEffort(patch.effort);
 	}
 
 	return {
@@ -67,9 +75,8 @@ export function useChoreFormFields() {
 		setNewFirstDue,
 		assigneeTouchedRef,
 		resetFields,
-		handleAssignedMemberIdChange,
-		handleRecurrenceUnitToggle,
-		handleIntervalPresetSelect,
+		values,
+		changeFields,
 	};
 }
 
@@ -165,8 +172,8 @@ export function useChoreDraftSync({
 				typeof savedAssigneeTouched === 'boolean' ? savedAssigneeTouched : true;
 			// A stored draft is restored silently and shows once "Putzaufgabe hinzufügen" is
 			// tapped, so the form does not pop open on every visit. Only "Bearbeiten" from the
-			// offline queue opens it directly (a user action).
-			if (formDraft.queueEditId) setShowForm(true);
+			// offline queue opens it directly (a user action); a queued absence opens its own sheet.
+			if (formDraft.queueEditId && !formDraft.openAbsencesPanel) setShowForm(true);
 		}
 		if (draft.title) setNewTitle(draft.title);
 		if (draft.intervalDays) setNewInterval(draft.intervalDays);

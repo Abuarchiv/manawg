@@ -1,55 +1,83 @@
 'use client';
 
-import { ChevronRight, Plus } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Item, ItemContent, ItemGroup, ItemGroupEntry, ItemTitle } from '@/components/ui/item';
-import { Section } from '@/components/wg/settings/Section';
+import { CheckIcon, CopyIcon } from '@/components/ui/icons';
+import { useToast } from '@/components/ui/Toast';
+import { ThingPhoto, ThingTile } from '@/components/ui/thing';
+import { Group, Row, RowLink } from '@/components/wg/settings/rows';
+import type { WgSummary } from '@/components/wg/WgContextProvider';
 import { type AccountWg, fetchAccountWgs } from '@/core/infra/account-wgs';
+import { copyText } from '@/core/utils/clipboard';
 
-/** The account's other WGs, so switching never needs the browser's back button. */
-export function AccountWgsSection({ currentCode }: { currentCode: string }) {
+/** This flat with its code and the account's other ones, so switching never needs the browser's back button. */
+export function AccountWgsSection({ wg }: { wg: WgSummary }) {
 	const t = useTranslations('settings.accountWgs');
+	const toast = useToast();
 	const [others, setOthers] = useState<AccountWg[]>([]);
+	const [copied, setCopied] = useState(false);
+
+	async function copyCode(): Promise<void> {
+		if (await copyText(wg.shareCode)) {
+			setCopied(true);
+			toast.success(t('codeCopied'));
+		} else toast.error(t('codeCopyFailed'));
+	}
 
 	useEffect(() => {
 		let active = true;
 		void fetchAccountWgs().then((res) => {
 			if (!active || !res.ok) return;
-			setOthers(res.wgs.filter((wg) => wg.code !== currentCode));
+			setOthers(res.wgs.filter((other) => other.code !== wg.shareCode));
 		});
 		return () => {
 			active = false;
 		};
-	}, [currentCode]);
+	}, [wg.shareCode]);
 
 	return (
-		<Section title={t('title')}>
-			<div className="flex flex-col gap-2 p-3">
-				{others.length > 0 && (
-					<ItemGroup>
-						{others.map((wg) => (
-							<ItemGroupEntry key={wg.id} className="w-full min-w-0">
-								<Item
-									variant="outline"
-									render={<Link href={`/wg/${encodeURIComponent(wg.code)}`} />}
-								>
-									<ItemContent className="min-w-0">
-										<ItemTitle className="line-clamp-none break-words">{wg.name}</ItemTitle>
-									</ItemContent>
-									<ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-								</Item>
-							</ItemGroupEntry>
-						))}
-					</ItemGroup>
-				)}
-				<Button variant="outline" nativeButton={false} render={<Link href="/login" />}>
-					<Plus aria-hidden />
-					{t('addAnother')}
-				</Button>
+		<Group title={t('title')} hint={t('codeHint')}>
+			<div>
+				<Row
+					lead={<ThingTile thing="keys" size={48} />}
+					label={wg.name}
+					detail={<span className="font-mono tracking-[0.05em]">{wg.shareCode}</span>}
+				>
+					<Button
+						type="button"
+						variant="secondary"
+						size="icon"
+						className="ml-auto size-11"
+						aria-label={t('copyCode')}
+						onClick={() => void copyCode()}
+					>
+						{copied ? (
+							<CheckIcon className="motion-safe:animate-story-check" aria-hidden />
+						) : (
+							<CopyIcon aria-hidden />
+						)}
+					</Button>
+				</Row>
+				{others.map((other) => (
+					<RowLink
+						key={other.id}
+						href={`/wg/${encodeURIComponent(other.code)}`}
+						lead={<ThingTile thing="keys" size={48} />}
+						label={other.name}
+						detail={<span className="font-mono tracking-[0.05em]">{other.code}</span>}
+					/>
+				))}
+				<RowLink
+					href="/login"
+					lead={
+						<span className="flex size-12 shrink-0 items-center justify-center">
+							<ThingPhoto thing="box" box={52} />
+						</span>
+					}
+					label={t('addAnother')}
+				/>
 			</div>
-		</Section>
+		</Group>
 	);
 }

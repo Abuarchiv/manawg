@@ -44,8 +44,8 @@ await p.locator('#auth-code').waitFor({ timeout: 15_000 });
 const m = await mailFor(email);
 const code = m?.Text?.match(/\b(\d{8})\b/)?.[1] ?? m?.HTML?.match(/\b(\d{8})\b/)?.[1];
 expect(!!code, 'code mail with 8 digits arrived', m?.Subject ?? 'no mail');
+// The eighth digit sends the code.
 await p.locator('#auth-code').fill('00000000');
-await p.getByRole('button', { name: 'Anmelden', exact: true }).click();
 await wait(1500);
 const wrong = await p.locator('main').innerText();
 expect(
@@ -54,7 +54,6 @@ expect(
 	wrong.slice(0, 80),
 );
 await p.locator('#auth-code').fill(code ?? '');
-await p.getByRole('button', { name: 'Anmelden', exact: true }).click();
 await p
 	.getByText(/WG erstellen|Neue WG|Deine WGs/i)
 	.first()

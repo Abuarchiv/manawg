@@ -2,29 +2,43 @@
 
 import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
-import { resolveIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
+import {
+	createIdempotencyKey,
+	resolveIdempotencyKey,
+	shouldReleaseIdempotencyKey,
+} from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
-import { removeDraft } from '@/core/offline/drafts';
-import { enqueueOfflineAction, readOfflineQueue } from '@/core/offline/offline-client';
+import { enqueueOfflineAction } from '@/core/offline/offline-client';
 import { createQueuedRecurring } from '@/core/offline/offline-queue';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
 import { todayAsPickedDate } from '@/core/utils/local-date';
 import { parseTimestamp } from '@/core/utils/time';
-import { recurringIntervalLabel } from '@/features/expenses/expense-constants';
 import { recurringTemplateSaveError, splitInputError } from '@/features/expenses/expense-errors';
 import { manualSplitsFingerprint } from '@/features/expenses/expense-split-input';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
-import { findQueuedRecurringTemplate } from '@/features/expenses/queued-recurring-template';
 import { planTemplateSchedule } from '@/features/expenses/recurring-template-plan';
-import type { DebtorShare } from '@/features/expenses/split-math';
 import { useMessage } from '@/shared/i18n/message';
 import type { ExpenseFormState, ExpensePageContext } from './expense-page-context';
 import { validateDescriptionAndAmount } from './expense-submit-validation';
+import { nextRepeat } from './next-repeat';
 import type { ExpenseFormSupport } from './use-expense-form-support';
 
+type TemplateValues = Pick<
+	RecurringExpense,
+	| 'description'
+	| 'category'
+	| 'amountCents'
+	| 'paidByMemberId'
+	| 'intervalMonths'
+	| 'nextDueAt'
+	| 'splits'
+> & { anchorAt?: string };
+
+type TemplateResult = { ok: true; queued: boolean } | { ok: false; status: number; error: string };
+
 /**
- * Saving a fixed-cost template from the expense form: create (idempotent, queued offline) or
- * edit (compare-and-set on the due date).
+ * Fixed costs from the expense form: a new expense that repeats, an entry from the offline queue,
+ * or an existing one (compare-and-set on the due date).
  */
 export function useRecurringTemplateSave(
 	ctx: ExpensePageContext,
@@ -37,26 +51,78 @@ export function useRecurringTemplateSave(
 	const recurringApiUrl = `/api/wg/${encodeURIComponent(wg.shareCode)}/recurring-expenses`;
 	const [savingRecurringTemplate, setSavingRecurringTemplate] = useState(false);
 	const savingRecurringTemplateRef = useRef(false);
-	const templateRequestRef = useRef<{
-		fingerprint: string;
-		key: string;
-		nextDueAt: string;
-		anchorAt?: string;
-		splits: DebtorShare[];
-		queued?: boolean;
-	} | null>(null);
+	const templateRequestRef = useRef<{ fingerprint: string; key: string } | null>(null);
+
+	/** Creates a fixed cost. Without a definite answer it waits in the queue and is sent again under the same key. */
+	async function createTemplate(
+		values: TemplateValues,
+		idempotencyKey: string,
+	): Promise<TemplateResult> {
+		const res = await apiFetch<{ recurringExpense: RecurringExpense }>(recurringApiUrl, {
+			method: 'POST',
+			memberId: identity.memberId,
+			headers: { 'Idempotency-Key': idempotencyKey },
+			body: JSON.stringify(values),
+		});
+		let created: RecurringExpense;
+		if (res.ok) {
+			created = res.data.recurringExpense;
+		} else {
+			if (shouldReleaseIdempotencyKey(res.status, res.error)) return res;
+			const queued = createQueuedRecurring({
+				wgId: wg.id,
+				shareCode: wg.shareCode,
+				memberId: identity.memberId,
+				idempotencyKey,
+				...values,
+			});
+			if ((await enqueueOfflineAction(queued)) === 0) return res;
+			refreshQueuedCount();
+			const { anchorAt: _anchorAt, ...shown } = values;
+			created = { ...shown, id: queued.id, currency: 'EUR', lastCreatedAt: null, pausedAt: null };
+		}
+		updateRecurringExpenses((current) =>
+			current.some((item) => item.id === created.id) ? current : [...current, created],
+		);
+		return { ok: true, queued: !res.ok };
+	}
+
+	/**
+	 * Makes the expense just saved a fixed cost if it repeats: true once the server has it, false
+	 * when it did not work, undefined while it waits for a connection.
+	 */
+	async function repeatExpense(amountCents: number, day: string): Promise<boolean | undefined> {
+		const { repeatMonths } = form;
+		if (!repeatMonths) return undefined;
+		const key = createIdempotencyKey();
+		const splitResult = support.buildSplits(amountCents);
+		if (!key || !splitResult.ok) return false;
+		const res = await createTemplate(
+			{
+				description: form.description.trim(),
+				category: form.category,
+				amountCents,
+				paidByMemberId: form.paidByMemberId,
+				intervalMonths: repeatMonths,
+				...nextRepeat(day, repeatMonths),
+				splits: splitResult.splits,
+			},
+			key,
+		);
+		if (!res.ok) return false;
+		return res.queued ? undefined : true;
+	}
 
 	async function saveRecurringTemplate(): Promise<void> {
 		if (savingRecurringTemplateRef.current) return;
 		const { editingRecurringExpense, paidByMemberId, recurringIntervalMonths, splitMode } = form;
 		support.setFieldErrors({});
 		form.setFormError(null);
-		const wasEditingQueuedRecurring = form.queueEditType === 'recurring.create';
 		if (support.discardSentQueueEdit('recurring.create')) return;
-		const desc = form.description.trim();
+		const description = form.description.trim();
 		const amountEuros = parseEuroAmount(form.amountStr, locale);
 		const validationErrors = validateDescriptionAndAmount({
-			description: desc,
+			description,
 			amountEuros,
 			amountText: form.amountStr,
 		});
@@ -65,223 +131,113 @@ export function useRecurringTemplateSave(
 			return;
 		}
 		const amountCents = eurosToCents(amountEuros);
-		const queuedNextDueAt =
-			wasEditingQueuedRecurring && form.recurringNextDueAt
-				? parseTimestamp(form.recurringNextDueAt)
-				: null;
-		const fingerprint = JSON.stringify({
-			description: desc,
-			category: form.category,
-			amountCents,
-			paidByMemberId,
-			intervalMonths: recurringIntervalMonths,
-			queuedNextDueAt: queuedNextDueAt === null ? null : new Date(queuedNextDueAt).toISOString(),
-			splitMode,
-			manualSplits: manualSplitsFingerprint(splitMode, form.manualSplits),
-		});
-		const pendingRequest = templateRequestRef.current;
-		const reusePendingRequest =
-			!editingRecurringExpense &&
-			!pendingRequest?.queued &&
-			pendingRequest?.fingerprint === fingerprint;
-		let splits: DebtorShare[];
-		if (reusePendingRequest && pendingRequest) {
-			splits = pendingRequest.splits;
-		} else {
-			const splitResult = support.buildSplits(amountCents);
-			if (!splitResult.ok) {
-				support.setValidationErrors({ splits: splitInputError(splitResult.reason) });
-				return;
-			}
-			splits = splitResult.splits;
-		}
-		const alreadyQueued = !editingRecurringExpense
-			? findQueuedRecurringTemplate({
-					queue: readOfflineQueue(),
-					wgId: wg.id,
-					shareCode: wg.shareCode,
-					memberId: identity.memberId,
-					description: desc,
-					amountCents,
-					paidByMemberId,
-					intervalMonths: recurringIntervalMonths,
-					splits,
-					splitMode,
-					queuedNextDueAt,
-				})
-			: undefined;
-		if (alreadyQueued) {
-			if (pendingRequest?.fingerprint === fingerprint) pendingRequest.queued = true;
-			notify.warning(t({ key: 'expenses-form.notices.templateAlreadyQueued' }));
+		const splitResult = support.buildSplits(amountCents);
+		if (!splitResult.ok) {
+			support.setValidationErrors({ splits: splitInputError(splitResult.reason) });
 			return;
 		}
 		const { startsAt, nextDueAt } = planTemplateSchedule({
 			editingNextDueAt: editingRecurringExpense?.nextDueAt ?? null,
-			queuedNextDueAt,
-			pending: reusePendingRequest && pendingRequest ? pendingRequest : null,
+			queuedNextDueAt: form.recurringNextDueAt ? parseTimestamp(form.recurringNextDueAt) : null,
 			intervalMonths: recurringIntervalMonths,
 			today: todayAsPickedDate,
 		});
-		const idempotencyKey = editingRecurringExpense
-			? null
-			: resolveIdempotencyKey(pendingRequest?.queued ? null : pendingRequest, fingerprint);
-		if (!editingRecurringExpense && !idempotencyKey) {
+		const values: TemplateValues = {
+			description,
+			category: form.category,
+			amountCents,
+			paidByMemberId,
+			intervalMonths: recurringIntervalMonths,
+			nextDueAt: nextDueAt.toISOString(),
+			...(startsAt ? { anchorAt: startsAt } : {}),
+			splits: splitResult.splits,
+		};
+		savingRecurringTemplateRef.current = true;
+		setSavingRecurringTemplate(true);
+		await (editingRecurringExpense
+			? updateTemplate(editingRecurringExpense, values)
+			: createFromQueue(
+					values,
+					JSON.stringify({
+						...values,
+						splits: [splitMode, manualSplitsFingerprint(splitMode, form.manualSplits)],
+					}),
+				));
+		savingRecurringTemplateRef.current = false;
+		setSavingRecurringTemplate(false);
+	}
+
+	/** A saved fixed cost must not turn the still open form into a new expense. */
+	function closeForm(): void {
+		form.resetForm();
+		form.setShowForm(false);
+	}
+
+	/** Sends an entry from the offline queue with what the form made of it. */
+	async function createFromQueue(values: TemplateValues, fingerprint: string): Promise<void> {
+		const key = resolveIdempotencyKey(templateRequestRef.current, fingerprint);
+		if (!key) {
 			notify.error(t({ key: 'expenses-form.notices.keyUnavailableTemplate' }));
 			return;
 		}
-		if (idempotencyKey) {
-			templateRequestRef.current = {
-				fingerprint,
-				key: idempotencyKey,
-				nextDueAt: nextDueAt.toISOString(),
-				...(startsAt ? { anchorAt: startsAt } : {}),
-				splits,
-			};
-		}
-		savingRecurringTemplateRef.current = true;
-		const finishSaving = () => {
-			savingRecurringTemplateRef.current = false;
-			setSavingRecurringTemplate(false);
-		};
-		setSavingRecurringTemplate(true);
-		const res = await apiFetch<{ recurringExpense: RecurringExpense }>(recurringApiUrl, {
-			method: editingRecurringExpense ? 'PATCH' : 'POST',
-			memberId: identity.memberId,
-			...(idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {}),
-			body: JSON.stringify({
-				id: editingRecurringExpense?.id,
-				description: desc,
-				category: form.category,
-				amountCents,
-				paidByMemberId,
-				intervalMonths: recurringIntervalMonths,
-				nextDueAt: nextDueAt.toISOString(),
-				...(editingRecurringExpense
-					? {
-							expectedNextDueAt: editingRecurringExpense.nextDueAt,
-							...(editingRecurringExpense.updatedAt
-								? { expectedUpdatedAt: editingRecurringExpense.updatedAt }
-								: {}),
-						}
-					: {}),
-				...(startsAt && !editingRecurringExpense ? { anchorAt: startsAt } : {}),
-				splits,
-			}),
-		});
+		templateRequestRef.current = { fingerprint, key };
+		const res = await createTemplate(values, key);
 		if (!res.ok) {
-			if (!editingRecurringExpense && shouldReleaseIdempotencyKey(res.status, res.error)) {
-				templateRequestRef.current = null;
-			}
-			if (res.status === 0 && !editingRecurringExpense) {
-				const queued = createQueuedRecurring({
-					wgId: wg.id,
-					shareCode: wg.shareCode,
-					memberId: identity.memberId,
-					...(idempotencyKey ? { idempotencyKey } : {}),
-					description: desc,
-					category: form.category,
-					amountCents,
-					paidByMemberId,
-					intervalMonths: recurringIntervalMonths,
-					nextDueAt: nextDueAt.toISOString(),
-					...(startsAt ? { anchorAt: startsAt } : {}),
-					splits,
-				});
-				if ((await enqueueOfflineAction(queued)) === 0) {
-					notify.error(t({ key: 'expenses-form.notices.queueBlockedDraft' }));
-					finishSaving();
-					return;
-				}
-				if (templateRequestRef.current?.fingerprint === fingerprint) {
-					templateRequestRef.current.queued = true;
-				}
-				refreshQueuedCount();
-				updateRecurringExpenses((current) => [
-					...current,
-					{
-						id: queued.id,
-						description: desc,
-						category: form.category,
-						amountCents,
-						currency: 'EUR',
-						paidByMemberId,
-						intervalMonths: recurringIntervalMonths,
-						nextDueAt: nextDueAt.toISOString(),
-						lastCreatedAt: null,
-						pausedAt: null,
-						splits,
-					},
-				]);
-				if (!(await support.clearEditedQueueItem(['recurring.create']))) {
-					notify.error(t({ key: 'expenses-form.notices.offlineDraftCleanupFailed' }));
-					finishSaving();
-					return;
-				}
-				if (wasEditingQueuedRecurring) {
-					form.resetForm();
-					form.setShowForm(false);
-					removeDraft(form.draftKey);
-				}
-				notify.warning(t({ key: 'expenses-form.notices.templateSavedOffline' }));
-				finishSaving();
-				return;
-			}
-			if (
-				editingRecurringExpense &&
-				res.status === 404 &&
-				res.error === 'recurring_expense_not_found'
-			) {
-				const staleId = editingRecurringExpense.id;
-				form.resetForm();
-				form.setShowForm(false);
-				updateRecurringExpenses((current) => current.filter((item) => item.id !== staleId));
-				notify.error(t({ key: 'expenses-form.notices.templateGoneRemoved' }));
-				void reload();
-				finishSaving();
-				return;
-			}
-			form.setFormError(recurringTemplateSaveError(res.error));
-			if (res.status === 409 && res.error === 'recurring_expense_changed') void reload();
-			finishSaving();
+			if (shouldReleaseIdempotencyKey(res.status, res.error)) templateRequestRef.current = null;
+			if (res.status === 0) notify.error(t({ key: 'expenses-form.notices.queueBlockedDraft' }));
+			else form.setFormError(recurringTemplateSaveError(res.error));
 			return;
 		}
 		templateRequestRef.current = null;
-		updateRecurringExpenses((current) =>
-			editingRecurringExpense
-				? current.map((item) =>
-						item.id === res.data.recurringExpense.id ? res.data.recurringExpense : item,
-					)
-				: current.some((item) => item.id === res.data.recurringExpense.id)
-					? current
-					: [...current, res.data.recurringExpense],
-		);
-		form.setEditingRecurringExpense(null);
 		if (!(await support.clearEditedQueueItem(['recurring.create']))) {
-			notify.error(t({ key: 'expenses-form.notices.draftCleanupFailed' }));
-			finishSaving();
+			notify.error(
+				t({
+					key: res.queued
+						? 'expenses-form.notices.offlineDraftCleanupFailed'
+						: 'expenses-form.notices.draftCleanupFailed',
+				}),
+			);
 			return;
 		}
-		// A completed template edit must not turn the still-open form into a new expense.
-		if (wasEditingQueuedRecurring || editingRecurringExpense) {
-			form.resetForm();
-			form.setShowForm(false);
-			removeDraft(form.draftKey);
+		closeForm();
+		if (res.queued) notify.warning(t({ key: 'expenses-form.notices.templateSavedOffline' }));
+		else notify.success(t({ key: 'expenses-form.notices.templateSaved' }));
+	}
+
+	async function updateTemplate(edited: RecurringExpense, values: TemplateValues): Promise<void> {
+		const res = await apiFetch<{ recurringExpense: RecurringExpense }>(recurringApiUrl, {
+			method: 'PATCH',
+			memberId: identity.memberId,
+			body: JSON.stringify({
+				...values,
+				id: edited.id,
+				expectedNextDueAt: edited.nextDueAt,
+				...(edited.updatedAt ? { expectedUpdatedAt: edited.updatedAt } : {}),
+			}),
+		});
+		if (res.ok) {
+			const saved = res.data.recurringExpense;
+			updateRecurringExpenses((current) =>
+				current.map((item) => (item.id === saved.id ? saved : item)),
+			);
+			closeForm();
+			notify.success(t({ key: 'expenses-form.notices.templateUpdated' }));
+			return;
 		}
-		notify.success(
-			t(
-				editingRecurringExpense
-					? { key: 'expenses-form.notices.templateUpdated' }
-					: {
-							key: 'expenses-form.notices.templateSaved',
-							values: { interval: recurringIntervalLabel(recurringIntervalMonths) },
-						},
-			),
-		);
-		finishSaving();
+		if (res.status === 404 && res.error === 'recurring_expense_not_found') {
+			closeForm();
+			updateRecurringExpenses((current) => current.filter((item) => item.id !== edited.id));
+			notify.error(t({ key: 'expenses-form.notices.templateGoneRemoved' }));
+			void reload();
+			return;
+		}
+		form.setFormError(recurringTemplateSaveError(res.error));
+		if (res.status === 409 && res.error === 'recurring_expense_changed') void reload();
 	}
 
 	return {
 		saveRecurringTemplate,
+		repeatExpense,
 		savingRecurringTemplate,
 		forgetPendingRequest: () => {
 			templateRequestRef.current = null;

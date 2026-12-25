@@ -4,7 +4,7 @@ import { captureException } from '@/core/infra/observability';
 import { createMemoryLimiter } from './memory-rate-limit';
 
 /**
- * An empty or whitespace-only variable is *configured but unusable* — a typo
+ * An empty or whitespace-only variable is *configured but unusable*; a typo
  * in the deployment environment, not an intentional "no Redis" choice. Read it
  * as unset so the documented fail-open/fail-closed handling still applies, but
  * name the exact variable instead of failing open without a trace: `checkEnv`
@@ -102,18 +102,18 @@ function build(limit: number, windowSec: number, prefix: string): RateLimiter | 
 export const registerLimiter = build(10, 3600, 'reg');
 // Credential guessing and auth mails: 20 / 5 min / IP across /api/auth/* (a household behind one router stays far below it)
 export const authAttemptLimiter = build(20, 300, 'auth-attempt');
-// 300 reads / min / session — WG GET endpoints. Every page load fans out to about eight module
+// 300 reads / min / session: WG GET endpoints. Every page load fans out to about eight module
 // reads, so this allows ~37 navigations a minute; reads need a valid session, the share-code
 // lookup has its own limiter.
 export const wgReadLimiter = build(300, 60, 'wg-read');
-// 60 writes / min / session — WG mutation endpoints. A shopping trip (typing the list, ticking it
+// 60 writes / min / session: WG mutation endpoints. A shopping trip (typing the list, ticking it
 // off) reaches 30 within a minute; chat, mails, uploads and reminders keep their own tighter
 // limits, and the IP backstop below still caps a whole household.
 export const wgWriteLimiter = build(60, 60, 'wg-write');
 // Every full page load of a WG does one lookup, and flatmates share their router's IP, so the
 // limit must stay generous. With 32^8 codes, one IP at 120/min still needs ~17,000 years to walk
 // the code space.
-export const wgShareCodeLookupLimiter = build(120, 60, 'wg-code-lookup'); // 120 share-code lookups / min / IP — brute-force defense
+export const wgShareCodeLookupLimiter = build(120, 60, 'wg-code-lookup'); // 120 share-code lookups / min / IP: brute-force defense
 // Nested /api/wg/<code>/… routes answer differently for an unknown code and
 // for a foreign WG. Only misses are counted (per signed-in account), so
 // members are never throttled while code enumeration stops after a few tries.
@@ -121,14 +121,14 @@ export const wgShareCodeMissLimiter = build(20, 3600, 'wg-code-miss'); // 20 unk
 // The invitation preview answers without a session, so it counts per IP. Flatmates open one link
 // each from the same Wi-Fi; 30 a minute leaves room for them and still stops scraping.
 export const invitePreviewLimiter = build(30, 60, 'invite-preview'); // 30 invitation previews / min / IP
-export const notifTestLimiter = build(3, 60, 'notif-test'); // 3 test notifications / min / member — anti-spam
-export const reminderSendLimiter = build(10, 3600, 'reminder-send'); // 10 reminders / hour / member — global anti-spam
-export const inviteMailLimiter = build(10, 3600, 'invite-mail'); // 10 invitation mails / hour / member — anti-spam
-export const inviteMailAccountLimiter = build(20, 86_400, 'invite-mail-account'); // 20 invitation mails / day / account across WGs — a second member row does not reset it
-export const inviteMailRecipientLimiter = build(2, 86_400, 'invite-mail-recipient'); // 2 invitation mails / day / address across all WGs — keeps one inbox from being mailed by many WGs
+export const notifTestLimiter = build(3, 60, 'notif-test'); // 3 test notifications / min / member: anti-spam
+export const reminderSendLimiter = build(10, 3600, 'reminder-send'); // 10 reminders / hour / member: global anti-spam
+export const inviteMailLimiter = build(10, 3600, 'invite-mail'); // 10 invitation mails / hour / member: anti-spam
+export const inviteMailAccountLimiter = build(20, 86_400, 'invite-mail-account'); // 20 invitation mails / day / account across WGs; a second member row does not reset it
+export const inviteMailRecipientLimiter = build(2, 86_400, 'invite-mail-recipient'); // 2 invitation mails / day / address across all WGs, keeps one inbox from being mailed by many WGs
 
 export const chatReadLimiter = build(120, 60, 'chat-read'); // 120 read-receipts / min / member
-export const chatMessageLimiter = build(20, 60, 'chat-msg'); // 20 messages / min / member — anti-spam
+export const chatMessageLimiter = build(20, 60, 'chat-msg'); // 20 messages / min / member: anti-spam
 export const uploadSignLimiter = build(10, 60, 'upload-sign'); // 10 upload signatures / min / member
 // Bounds the storage a WG can fill per day: the per-minute bucket alone allows ~14,000 a day.
 export const uploadSignDayLimiter = build(50, 86_400, 'upload-sign-day'); // 50 upload signatures / day / WG
@@ -144,8 +144,8 @@ export const dashboardLimiter = build(60, 60, 'dashboard'); // 60 dashboard read
 // The expense list returns the WG's full expense history; same per-member
 // bucket reasoning as the dashboard.
 export const expensesReadLimiter = build(60, 60, 'expenses-read'); // 60 expense-list reads / min / member
-export const unsubscribeLimiter = build(60, 60, 'unsubscribe'); // 60 mail unsubscribe calls / min / IP — mail providers share IPs
-export const healthLimiter = build(60, 60, 'health'); // 60 probes / min / IP — outside the middleware matcher
+export const unsubscribeLimiter = build(60, 60, 'unsubscribe'); // 60 mail unsubscribe calls / min / IP: mail providers share IPs
+export const healthLimiter = build(60, 60, 'health'); // 60 probes / min / IP: outside the middleware matcher
 export const importLimiter = build(10, 3600, 'import-preview'); // 10 preview / hour / member
 export const importCommitLimiter = build(3, 3600, 'import-commit'); // 3 commit / hour / member
 
@@ -284,7 +284,7 @@ function reportUnavailable(
 	});
 }
 
-/** Test seam — the report throttle is process-global state. */
+/** Test seam: the report throttle is process-global state. */
 export function resetOpenStateReporting(): void {
 	lastReportedAt.clear();
 }

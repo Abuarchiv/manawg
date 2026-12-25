@@ -14,7 +14,7 @@ export interface ChatSystemMessageInput {
 }
 
 /**
- * Lives in core because nothing inside features/chat writes these — they are always another feature
+ * Lives in core because nothing inside features/chat writes these; they are always another feature
  * announcing an event ("expense created") into the chat timeline. Keeping the
  * write here is what lets expenses post one without importing features/chat.
  *

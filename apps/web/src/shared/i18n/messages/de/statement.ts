@@ -1,16 +1,33 @@
 export default {
 	page: {
-		title: 'Monatsabrechnung',
-		backLabel: 'Ausgaben',
-		previousMonth: 'Vorheriger Monat',
-		nextMonth: 'Nächster Monat',
-		asPdf: 'Als PDF',
-		reload: 'Erneut laden',
+		previousMonth: 'Vorheriger Monat, {month}',
+		nextMonth: 'Nächster Monat, {month}',
+		asPdf: 'Als PDF sichern',
 		loading: 'Abrechnung wird geladen',
 		boundary: {
-			title: 'Die Abrechnung konnte gerade nicht geladen werden',
-			body: 'Auf der Abrechnungs-Seite ist ein Fehler aufgetreten. Bitte versuche es erneut oder kehre zur WG-Übersicht zurück.',
+			title: 'Die Abrechnung lädt gerade nicht',
 		},
+	},
+	view: {
+		empty: 'Im {month} {current, select, yes {gibt es noch} other {gab es}} keine Ausgaben',
+		total: 'Ausgaben der WG',
+		categories: 'Ausgaben nach Kategorie',
+		count: '{count, plural, one {# Ausgabe} other {# Ausgaben}}',
+		yourShare: 'Dein Anteil im {month}',
+		youPaid: 'Von dir bezahlt',
+		youOwe: 'Du schuldest insgesamt',
+		youGet: 'Du bekommst insgesamt',
+		open: 'Offen aus allen Monaten',
+		asOf: 'Stand {date}',
+		transfer:
+			'{from, select, you {Du} other {{fromName}}} an {to, select, you {dich} other {{toName}}}',
+		openHint: 'Nach diesen Zahlungen sind alle quitt.',
+		settled: 'Alle sind quitt',
+		payers: 'Wer hat bezahlt',
+		you: 'Du',
+		share: 'Anteil {amount}',
+		showAll: 'Alle {count, number} anzeigen',
+		showLess: 'Weniger anzeigen',
 	},
 	document: {
 		pdfFilename: 'ManaWG-Abrechnung-{month}.pdf',
@@ -19,7 +36,7 @@ export default {
 		period: 'Zeitraum',
 		preparedFor: 'Erstellt für',
 		periodRange: '{start} – {end}',
-		eyebrow: 'Monatsabrechnung · {wgName}',
+		eyebrow: 'Monatsabrechnung für {wgName}',
 		total: 'Gesamt',
 		expenses: 'Ausgaben',
 		yourShare: 'Dein Anteil',
@@ -63,6 +80,6 @@ export default {
 			'Jede Ausgabe wird so verteilt, wie sie eingetragen ist. Offen ist alles, was noch nicht ausgeglichen ist, über alle Monate und abzüglich bestätigter Zahlungen. Positiv heißt: Du bekommst Geld zurück.',
 		note: 'Hinweis',
 		noteBody:
-			'Diese Übersicht ist keine Rechnung im steuerlichen Sinn. Belege und Fotos findest du an jeder Ausgabe in der App. Export als CSV unter Einstellungen → Daten.',
+			'Diese Übersicht ist keine Rechnung im steuerlichen Sinn. Belege und Fotos findest du an jeder Ausgabe in der App. Den Export als CSV findest du in den Einstellungen.',
 	},
 } as const;

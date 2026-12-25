@@ -1,32 +1,33 @@
 export default {
 	title: {
-		editTemplate: 'Fixkosten-Vorlage bearbeiten',
-		editQueuedTemplate: 'Wartende Fixkosten-Vorlage bearbeiten',
+		editTemplate: 'Fixkosten bearbeiten',
+		editQueuedTemplate: 'Wartende Fixkosten bearbeiten',
 		editQueuedExpense: 'Wartende Ausgabe bearbeiten',
 		edit: 'Ausgabe bearbeiten',
-		add: 'Ausgabe hinzufügen',
+		add: 'Neue Ausgabe',
 	},
 	submit: {
-		saveTemplate: 'Vorlage speichern',
-		saveTemplateAria: 'Fixkosten-Vorlage speichern',
+		saveTemplate: 'Fixkosten speichern',
+		saveTemplateAria: 'Fixkosten speichern',
 		saveAsExpense: 'Als Ausgabe speichern',
-		save: 'Speichern',
+		save: 'Ausgabe speichern',
 		saveAria: 'Ausgabe speichern',
 	},
 	fields: {
 		description: 'Beschreibung',
-		descriptionPlaceholder: 'z. B. Wocheneinkauf',
+		descriptionPlaceholder: 'z. B. Einkauf',
 		amount: 'Betrag',
 		amountPlaceholder: '0,00',
 		category: 'Kategorie',
 		date: 'Datum',
 		paidBy: 'Bezahlt von',
+		yourShare: 'Dein Anteil',
+		dateMissing: 'Datum wählen',
+		you: 'Du',
 		payerYou: '{name} (du)',
 		payerLocked: 'Die zahlende Person kann bei einer bestehenden Ausgabe nicht geändert werden.',
 	},
 	actions: {
-		cancelAria: 'Ausgabe abbrechen',
-		cancel: 'Abbrechen',
 		loadServer: 'Server-Version laden',
 		keepDraft: 'Meinen Entwurf behalten',
 	},
@@ -36,18 +37,18 @@ export default {
 			'Deine ungespeicherten Eingaben werden durch „{description}“ ersetzt. Bereits gespeicherte Ausgaben bleiben erhalten.',
 		replaceKeep: 'Entwurf behalten',
 		replaceDiscard: 'Entwurf verwerfen',
-		closeTitle: 'Entwurf behalten?',
-		closeBody:
-			'Es wird keine Ausgabe gespeichert. Du kannst deinen Entwurf später weiterbearbeiten oder ausdrücklich verwerfen.',
-		closeContinue: 'Weiterbearbeiten',
-		closeDiscard: 'Entwurf verwerfen',
-		closeKeep: 'Entwurf behalten',
+		closeTitle: 'Eingaben behalten?',
+		closeBody: 'Du kannst später weitermachen.',
+		closeContinue: 'Zurück zur Ausgabe',
+		closeDiscard: 'Verwerfen',
+		closeKeep: 'Für später behalten',
 		existingKept: 'Dein vorhandener Entwurf bleibt erhalten.',
 		replaceWith: 'Entwurf verwerfen und „{description}“ übernehmen',
+		kept: 'Entwurf, noch nicht gespeichert',
+		clear: 'Leeren',
 		notSynced: 'Noch nicht synchronisiert. Die Änderung wird gesendet, sobald du online bist.',
 	},
 	split: {
-		legend: 'Beteiligte & Aufteilung',
 		toggleAria: 'Aufteilung',
 		equal: 'Gleichmäßig',
 		equalAria: 'Aufteilung: Gleichmäßig',
@@ -55,40 +56,38 @@ export default {
 		manualAria: 'Aufteilung: Manuell',
 		shares: 'Anteile',
 		sharesAria: 'Aufteilung: Nach Anteilen',
-		weightAria: 'Gewicht {name}, 1 bis 9',
+		weightAria: '{self, select, yes {Du, dein Gewicht} other {Gewicht {name}}}, 1 bis 9',
 		weightHint: 'Gib jeder Person ein Gewicht von 1 bis 9. Leer lassen für keinen Anteil.',
-		lockedHint: 'Ausgezogene Anteile bleiben unverändert; nur aktive Personen übernehmen den Rest.',
+		lockedHint: 'Anteile ausgezogener Personen bleiben gleich. Den Rest teilen sich die anderen.',
 		movedOut: '(ausgezogen)',
-		shareAria: 'Anteil {name} in {currency, select, EUR {Euro} other {{currency}}}',
+		shareAria:
+			'{self, select, yes {Du, dein Anteil} other {Anteil {name}}} in {currency, select, EUR {Euro} other {{currency}}}',
 		shareAriaMovedOut:
 			'Anteil {name} in {currency, select, EUR {Euro} other {{currency}}}, ausgezogen. Anteil bleibt unverändert.',
 		zeroHint: 'Leer lassen oder {zero} für keinen Anteil.',
 		settledShareLocked:
-			'Der Anteil von {name} ({previous}) ist schon als bezahlt vermerkt und kann sich nicht ändern{removed, select, yes { oder entfallen.} other { (neu wären {next}).}} Öffne die Zahlung erst wieder, dann kannst du ihn anpassen.',
+			'Der Anteil von {name} ist mit {previous} schon bezahlt{removed, select, yes {} other {, neu wären es {next}}}. Nimm in der Ausgabe erst den Haken bei {name} weg.',
 		participantsAria: 'Beteiligte Personen',
-		reviewAria: 'Anteile vor dem Speichern',
-		noShare: 'Kein Anteil',
-		ownShare: 'Eigener Anteil · bereits bezahlt',
-		sum: 'Summe:',
-		balanced: 'Ausgeglichen',
-		tooMuch: 'Zu viel',
-		open: 'Offen',
 		distribute: 'Rest aufteilen',
 	},
 	extras: {
-		addReceipt: 'Beleg hinzufügen',
+		addReceipt: 'Hinzufügen',
 		attached: 'Angehängt',
 		receipt: 'Beleg',
-		template: 'Fixkosten-Vorlage',
-		repeat: 'Wiederholung',
-		templateHint: 'Die Vorlage merkt Betrag, zahlende Person und diese Aufteilung.',
-		saveAsTemplate: 'Als Vorlage merken',
-		templateSaved: 'Als Vorlage gespeichert. Sie steht unter Fixkosten.',
+		repeat: 'Wiederholen',
+		never: 'Nie',
+		repeatHint: 'Trägt sich am {date} von selbst wieder ein und steht dann unter Fixkosten.',
+	},
+	/** Why the expense cannot be saved, above the save button. */
+	blocked: {
+		settledShare: 'Der Anteil von {name} ist schon bezahlt.',
+		amount: 'Der Betrag stimmt noch nicht.',
+		open: 'Noch {amount} offen',
+		tooMuch: '{amount} zu viel',
+		ownShare: 'Dein Anteil fehlt, weil {payer} bezahlt hat.',
+		uploading: 'Der Beleg lädt noch.',
 	},
 	intervals: {
-		optionMonths: '{count, plural, one {# Monat} other {# Monate}}',
-		optionQuarter: 'Quartal',
-		optionYear: 'Jahr',
 		monthly: 'monatlich',
 		quarterly: 'quartalsweise',
 		halfYearly: 'halbjährlich',
@@ -100,7 +99,7 @@ export default {
 		date: 'Wähle ein Datum, das nicht in der Zukunft liegt.',
 		amountDecimals: 'Maximal zwei Nachkommastellen.',
 		amountTooLarge: 'Der Betrag darf höchstens 1.000.000 € betragen.',
-		amountInvalid: 'Gib einen Betrag über 0 € ein, z. B. 12,50.',
+		amountInvalid: 'Gib einen Betrag über 0 € ein, z.\u00a0B. 12,50.',
 	},
 	notices: {
 		receiptUploadFailed:
@@ -113,38 +112,37 @@ export default {
 		conflict:
 			'Diese Ausgabe wurde inzwischen geändert. Lade die Liste neu und entscheide dann, welche Version stimmt.',
 		templateUnavailable:
-			'Fixkosten-Vorlage ist nicht verfügbar. Aktualisiere die Seite und versuche es erneut.',
+			'Diese Fixkosten sind gerade nicht verfügbar. Aktualisiere die Seite und versuche es erneut.',
 		saved: 'Ausgabe gespeichert.',
 		updated: 'Ausgabe aktualisiert.',
 		savedLent:
-			'{count, plural, one {Gespeichert. Du bekommst {amount} zurück ({name}).} other {Gespeichert. Du bekommst {amount} von {count} Personen zurück.}}',
-		savedOwe: 'Gespeichert. Du schuldest {payer} {amount}.',
+			'{count, plural, one {Gespeichert. Du hast {amount} für {name} ausgelegt.} other {Gespeichert. Du hast {amount} für {count} Personen ausgelegt.}}',
+		savedOwe: 'Gespeichert. Dein Anteil: {amount}.',
 		savedOwn: 'Gespeichert. Nur für dich, nichts zu verrechnen.',
 		noMoneyMoved: 'Bezahlt wird außerhalb der App.',
+		repeatSaved: 'Steht jetzt auch unter Fixkosten.',
+		repeatFailed:
+			'Die Ausgabe ist gespeichert, aber nicht unter Fixkosten. Trag sie dort noch einmal ein.',
 		keyUnavailableExpense: 'Ausgabe konnte nicht sicher gesendet werden. Versuche es erneut.',
 		keyUnavailableRecurring:
 			'Fixkosten-Ausgabe konnte nicht sicher gesendet werden. Versuche es erneut.',
 		keyUnavailableTemplate:
-			'Fixkosten-Vorlage konnte nicht sicher gespeichert werden. Versuche es erneut.',
+			'Fixkosten konnten nicht sicher gespeichert werden. Versuche es erneut.',
 		recurringQueued:
-			'Fixkosten-Ausgabe offline vorgemerkt. Die Vorlage bleibt bis zur Synchronisierung unverändert.',
+			'Ausgabe offline vorgemerkt. Die Fixkosten ändern sich erst, wenn du wieder online bist.',
 		recurringQueueBlocked:
 			'Offline-Speicher ist blockiert. Die Fixkosten-Ausgabe konnte nicht vorgemerkt werden und wurde zurückgesetzt.',
 		recurringBooked: 'Fixkosten-Ausgabe wurde erstellt.',
-		templateAlreadyQueued:
-			'Fixkosten-Vorlage ist bereits offline vorgemerkt. Synchronisiere oder löse die bestehende Aktion zuerst.',
-		templateSavedOffline: 'Fixkosten-Vorlage offline gespeichert.',
-		templateGoneRemoved:
-			'Diese Fixkosten-Vorlage existiert nicht mehr und wurde aus der Liste entfernt.',
-		templateUpdated: 'Fixkosten-Vorlage aktualisiert.',
-		templateSaved: 'Als Vorlage gespeichert ({interval}).',
-		offlineSaved: 'Offline gespeichert. Wird synchronisiert, sobald du wieder online bist.',
+		templateSavedOffline: 'Die Fixkosten warten auf Verbindung.',
+		templateGoneRemoved: 'Diese Fixkosten gibt es nicht mehr.',
+		templateUpdated: 'Fixkosten aktualisiert.',
+		templateSaved: 'Fixkosten gespeichert.',
 		queueBlockedDraft:
 			'Offline-Speicher ist blockiert. Lass den Entwurf offen und versuche es später erneut.',
 		offlineDraftCleanupFailed:
 			'Offline gespeichert, aber der alte Entwurf konnte nicht entfernt werden. Prüfe die Offline-Warteschlange.',
 		draftCleanupFailed: 'Gespeichert, aber der alte Offline-Entwurf konnte nicht entfernt werden.',
-		queueEditAlreadySent: 'Der Eintrag wurde inzwischen schon gesendet – bitte prüfe die Liste.',
+		queueEditAlreadySent: 'Der Eintrag wurde inzwischen schon gesendet. Bitte prüfe die Liste.',
 	},
 	errors: {
 		withPeriod: '{subject}.',
@@ -155,7 +153,7 @@ export default {
 			'Wenn du für jemand anderen buchst, muss dein eigener Anteil größer als 0 sein.',
 		notTemplateOwner:
 			'Nur wer die Fixkosten angelegt hat oder Admin der WG ist, kann sie ändern oder löschen.',
-		recurringNotFound: 'Diese Fixkosten-Vorlage existiert nicht mehr. Lade die Ausgaben neu.',
+		recurringNotFound: 'Diese Fixkosten gibt es nicht mehr. Lade die Ausgaben neu.',
 		editedExpenseDeleted:
 			'Die ursprüngliche Ausgabe wurde gelöscht. Deine ungespeicherten Änderungen bleiben im Entwurf; du kannst sie kopieren oder den Entwurf verwerfen.',
 		save: {
@@ -171,7 +169,7 @@ export default {
 				'Die Aufteilung enthält eine Person doppelt. Jede Person darf nur einmal vorkommen.',
 			notPayer: 'Nur wer bezahlt hat, kann diese Ausgabe bearbeiten.',
 			hasSettledShares:
-				'Ein Anteil ist schon beglichen. Betrag und Aufteilung bleiben deshalb, wie sie sind; Beschreibung, Datum und Kategorie lassen sich ändern.',
+				'Ein Anteil ist schon bezahlt. Betrag und Aufteilung bleiben deshalb, wie sie sind; Beschreibung, Datum und Kategorie lassen sich ändern.',
 			recurringPaused: 'Diese Fixkosten sind pausiert. Setze sie in den Fixkosten fort.',
 			recurringAdvanced:
 				'Diese Fixkosten wurden für diese Fälligkeit schon übernommen. Lade die Ausgaben neu und prüfe die Liste.',
@@ -185,36 +183,36 @@ export default {
 				'Ausgabe wurde möglicherweise gespeichert: Lade die Ausgaben neu und prüfe den Eintrag.',
 		},
 		template: {
-			subject: 'Vorlage konnte nicht gespeichert werden',
-			memberNotInWg: 'Mindestens ein Mitglied der Fixkosten-Vorlage ist nicht mehr in dieser WG.',
+			subject: 'Fixkosten konnten nicht gespeichert werden',
+			memberNotInWg: 'Mindestens ein Mitglied dieser Fixkosten ist nicht mehr in dieser WG.',
 			insertFailed: 'Prüfe die Liste und versuche es erneut.',
 			updateFailed:
-				'Vorlage konnte nicht aktualisiert werden: Lade die Ausgaben neu und prüfe die Vorlage.',
+				'Fixkosten konnten nicht aktualisiert werden: Lade die Ausgaben neu und prüfe sie.',
 			amountInvalid: 'Prüfe den Betrag.',
 			descriptionInvalid: 'Gib eine Beschreibung ein.',
 			intervalInvalid: 'Wähle ein gültiges Intervall.',
 			dueDateInvalid: 'Prüfe das nächste Fälligkeitsdatum.',
 			changed:
-				'Die Vorlage wurde gerade gebucht oder geändert. Lade die Ausgaben neu und bearbeite sie erneut.',
+				'Diese Fixkosten wurden gerade gebucht oder geändert. Lade die Ausgaben neu und bearbeite sie erneut.',
 		},
 		templateDelete: {
-			subject: 'Vorlage konnte nicht gelöscht werden',
-			idInvalid: 'Diese Vorlage konnte nicht eindeutig zugeordnet werden.',
-			deleteFailed: 'Lade die Ausgaben neu und prüfe, ob sie noch existiert.',
+			subject: 'Fixkosten konnten nicht gelöscht werden',
+			idInvalid: 'Diese Fixkosten konnten nicht eindeutig zugeordnet werden.',
+			deleteFailed: 'Lade die Ausgaben neu und prüfe, ob es sie noch gibt.',
 		},
 		advance: {
 			alreadyAdvanced:
-				'Ausgabe wurde erstellt, aber die Vorlage war schon weitergeschoben. Prüfe kurz, ob diese Fixkosten doppelt übernommen wurden.',
+				'Ausgabe wurde erstellt, aber die Fixkosten waren schon weitergeschoben. Prüfe kurz, ob sie doppelt übernommen wurden.',
 			updateFailed:
-				'Ausgabe wurde erstellt, aber die Fixkosten-Vorlage konnte nicht weitergeschoben werden. Lade die Ausgaben neu und prüfe die nächste Fälligkeit.',
+				'Ausgabe wurde erstellt, aber die Fixkosten konnten nicht weitergeschoben werden. Lade die Ausgaben neu und prüfe die nächste Fälligkeit.',
 			generic:
-				'Ausgabe wurde erstellt, aber die Fixkosten-Vorlage konnte nicht weitergeschoben werden. Prüfe sie später noch einmal.',
+				'Ausgabe wurde erstellt, aber die Fixkosten konnten nicht weitergeschoben werden. Prüfe sie später noch einmal.',
 		},
 		split: {
 			invalidShare:
 				'Mindestens ein Anteil ist ungültig. Gib einen gültigen Betrag ein oder lasse das Feld leer.',
 			invalidWeight: 'Gib für mindestens eine Person eine ganze Zahl von 1 bis 9 ein.',
-			empty: 'Aufteilung leer — gib mindestens einen Betrag ein.',
+			empty: 'Gib mindestens einen Betrag ein.',
 			noMembers: 'Wähle mindestens eine beteiligte Person aus.',
 		},
 	},

@@ -114,7 +114,7 @@ export function explainOfflineActionFailure(
 }
 
 /** "{title}: {detail}" of an explanation as one message. */
-export function titled(explanation: OfflineFailureExplanation): Message {
+function titled(explanation: OfflineFailureExplanation): Message {
 	return {
 		key: 'common.errors.withSubject',
 		values: { subject: explanation.title, detail: explanation.detail },

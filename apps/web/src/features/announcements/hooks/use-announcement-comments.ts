@@ -15,8 +15,9 @@ import type {
 } from './announcement-page-context';
 
 /**
- * Adding, editing and deleting replies on a card. Each change is shown at once and remembered as
- * a comment override, so a background refresh cannot undo it before the server reflects it.
+ * Adding, editing and deleting replies on a card. A new reply shows at once, marked as being sent;
+ * edits and removals show once the server confirmed them. Comment overrides keep a background
+ * refresh from undoing either before the server reflects it.
  */
 export function useAnnouncementComments(
 	ctx: AnnouncementPageContext,
@@ -80,7 +81,7 @@ export function useAnnouncementComments(
 				edits.dropVanishedAnnouncement(announcement.id);
 			} else {
 				edits.forgetCommentOverride(announcement.id, optimisticComment.id);
-				edits.replaceComment(announcement.id, optimisticComment.id, null);
+				edits.removeComment(announcement.id, optimisticComment.id);
 			}
 			return false;
 		}
@@ -106,17 +107,6 @@ export function useAnnouncementComments(
 	): Promise<boolean> {
 		const pendingKey = `${commentId}:comment-edit`;
 		if (isPending(pendingKey)) return false;
-		const previousComment = announcement.comments.find((comment) => comment.id === commentId);
-		const optimisticComment = previousComment ? { ...previousComment, content } : null;
-		if (optimisticComment) {
-			edits.rememberCommentOverride(announcement.id, commentId, optimisticComment);
-		}
-		edits.updateItem(announcement.id, (item) => ({
-			...item,
-			comments: item.comments.map((comment) =>
-				comment.id === commentId ? { ...comment, content } : comment,
-			),
-		}));
 		start(pendingKey);
 		const res = await apiFetch<{ comment: AnnouncementComment }>(
 			commentUrl(announcement.id, commentId),
@@ -127,35 +117,18 @@ export function useAnnouncementComments(
 			},
 		);
 		end(pendingKey);
-		const ownsOverride =
-			optimisticComment !== null &&
-			commentOverridesRef.current.get(announcement.id)?.get(commentId) === optimisticComment;
 		if (!res.ok) {
-			if (res.status === 404 && res.error === 'comment_not_found') {
-				edits.forgetCommentOverride(announcement.id, commentId);
-				edits.updateItem(announcement.id, (item) => ({
-					...item,
-					comments: item.comments.filter((comment) => comment.id !== commentId),
-				}));
-				setActionError({ key: 'pinboard.errors.replyVanished' });
-				return true;
-			}
-			if (ownsOverride) {
-				edits.forgetCommentOverride(announcement.id, commentId);
-				if (previousComment) edits.replaceComment(announcement.id, commentId, previousComment);
-			}
-			return false;
+			if (res.status !== 404 || res.error !== 'comment_not_found') return false;
+			edits.removeComment(announcement.id, commentId);
+			setActionError({ key: 'pinboard.errors.replyVanished' });
+			return true;
 		}
-		const confirmedComment = { ...previousComment, ...res.data.comment };
-		if (ownsOverride) {
-			edits.forgetCommentOverride(announcement.id, commentId);
-			edits.updateItem(announcement.id, (item) => ({
-				...item,
-				comments: item.comments.map((comment) =>
-					comment.id === commentId ? confirmedComment : comment,
-				),
-			}));
-		}
+		edits.updateItem(announcement.id, (item) => ({
+			...item,
+			comments: item.comments.map((comment) =>
+				comment.id === commentId ? { ...comment, ...res.data.comment } : comment,
+			),
+		}));
 		void load('background');
 		return true;
 	}
@@ -176,10 +149,7 @@ export function useAnnouncementComments(
 		}
 		// Remove only now: removing earlier would unmount the row and its dialog mid-request.
 		edits.rememberCommentOverride(announcement.id, commentId, null);
-		edits.updateItem(announcement.id, (item) => ({
-			...item,
-			comments: item.comments.filter((comment) => comment.id !== commentId),
-		}));
+		edits.removeComment(announcement.id, commentId);
 		if (!res.ok) setActionError({ key: 'pinboard.errors.replyVanished' });
 		void load('background');
 		return true;

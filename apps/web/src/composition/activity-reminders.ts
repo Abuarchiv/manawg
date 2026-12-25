@@ -1,7 +1,6 @@
 import { MS_PER_DAY, parseTimestamp } from '@/core/utils/time';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import type { Message } from '@/shared/i18n/message';
-import type { ActivityKind } from './activity-types';
 
 const STALE_SHOPPING_DAYS = 3;
 const STALE_ANNOUNCEMENT_DAYS = 2;
@@ -28,19 +27,6 @@ interface ActivityReminderInput {
 		kind: string;
 		createdAt: string;
 	}>;
-}
-
-interface ActivityInboxItem {
-	id: string;
-	priority: 'high' | 'normal';
-	title: Message;
-	detail: string | Message;
-	href: string;
-	kind: ActivityKind | ActivityReminder['kind'];
-}
-
-interface ActivityInboxInput {
-	reminders: ActivityReminder[];
 }
 
 /**
@@ -115,18 +101,4 @@ export function getActivityReminders(
 		.sort((a, b) => a.priority - b.priority || b.ageDays - a.ageDays)
 		.slice(0, 6)
 		.map(({ item }) => item);
-}
-
-export function buildActivityInbox(input: ActivityInboxInput): ActivityInboxItem[] {
-	// Open items only: the user's own completed entries appear below in the history.
-	return input.reminders
-		.map((item) => ({
-			id: `reminder:${item.kind}:${item.href}`,
-			priority: 'high' as const,
-			title: item.title,
-			detail: item.detail,
-			href: item.href,
-			kind: item.kind,
-		}))
-		.slice(0, 6);
 }

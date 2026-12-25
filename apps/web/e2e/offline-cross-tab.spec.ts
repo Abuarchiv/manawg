@@ -46,13 +46,13 @@ test.describe('offline queue across tabs', () => {
 			window.dispatchEvent(new Event('manawg:offline-queue'));
 		}, firstAction);
 		const banner = page.locator('[data-offline-banner]');
-		await expect(banner).toContainText('1 Offline-Aktion wartet auf Synchronisierung.');
+		await expect(banner).toContainText('1 Änderung wartet');
 
 		await otherTab.evaluate((nextAction) => {
 			const queue = JSON.parse(localStorage.getItem('manawg:offline-actions') ?? '[]');
 			localStorage.setItem('manawg:offline-actions', JSON.stringify([...queue, nextAction]));
 		}, secondAction);
 
-		await expect(banner).toContainText('2 Offline-Aktionen warten auf Synchronisierung.');
+		await expect(banner).toContainText('2 Änderungen warten');
 	});
 });

@@ -10,6 +10,7 @@ import {
 	mockNoWgs,
 	mockUnreadCount,
 	navigateToFeature,
+	openFromCreateMenu,
 	SOLO_WG,
 	setupMember,
 	skipUnlessFixtures,
@@ -40,22 +41,22 @@ test.describe('contrast tokens', () => {
 		test(`text input border meets 3:1 non-text contrast in ${scheme}`, async ({ page }) => {
 			await page.emulateMedia({ colorScheme: scheme });
 			await setupMember(page);
-			await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, (route) =>
-				route.fulfill({ json: { items: [] } }),
-			);
-			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
-			const input = page.getByRole('textbox', { name: 'Artikel-Name' });
+			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
+			await dismissOnboarding(page);
+			// The capsule fields are filled; the bordered default input guards the --input token.
+			await page.getByRole('button', { name: 'Konto dauerhaft löschen' }).click();
+			const input = page.locator('#delete-account-confirm');
 			await expect(input).toBeVisible();
 
 			const resting = await page.evaluate(sampleBoundaryContrast, {
-				selector: '[aria-label="Artikel-Name"]',
+				selector: '#delete-account-confirm',
 				prop: 'borderTopColor' as const,
 			});
 			expect(resting.ratio, JSON.stringify(resting)).toBeGreaterThanOrEqual(3);
 
 			await input.focus();
 			const focused = await page.evaluate(sampleBoundaryContrast, {
-				selector: '[aria-label="Artikel-Name"]',
+				selector: '#delete-account-confirm',
 				prop: 'borderTopColor' as const,
 			});
 			expect(focused.ratio, JSON.stringify(focused)).toBeGreaterThanOrEqual(3);
@@ -100,13 +101,12 @@ test.describe('contrast tokens', () => {
 			);
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 			await dismissOnboarding(page);
-			await page.getByRole('tab', { name: 'Monat' }).click();
-			const today = page.locator('[aria-current=date] > span');
+			const today = page.locator('[aria-current=date]');
 			await expect(today).toBeVisible();
 
-			await expect(today).toHaveCSS('border-top-width', '1px');
+			await expect(today).toHaveCSS('border-top-width', '2px');
 			const marker = await page.evaluate(sampleBoundaryContrast, {
-				selector: '[aria-current=date] > span',
+				selector: '[aria-current=date]',
 				prop: 'borderTopColor' as const,
 			});
 			expect(marker.ratio, JSON.stringify(marker)).toBeGreaterThanOrEqual(3);
@@ -144,7 +144,8 @@ test.describe('contrast tokens', () => {
 				const track = await page.evaluate(sampleBoundaryContrast, {
 					selector: `[aria-label="${label}"]`,
 					pseudo: '::before',
-					prop: 'backgroundColor' as const,
+					// Switched off, the edge draws the track.
+					prop: expectChecked ? ('backgroundColor' as const) : ('borderTopColor' as const),
 				});
 				expect(
 					track.ratio,
@@ -362,8 +363,7 @@ test.describe('label in name audit', () => {
 		await dismissOnboarding(page);
 
 		const nav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
-		const household = nav.getByRole('link', { name: 'Haushalt', exact: true });
-		await household.click();
+		await nav.getByRole('link', { name: 'Plan', exact: true }).click();
 
 		// Without RouteFocusOnNavigate, the just-activated <a> keeps focus because
 		// the shared <main> never remounts across sibling `/wg/[code]/*` routes.
@@ -409,6 +409,7 @@ test.describe('label in name audit', () => {
 						{
 							id: 'recurring-label-audit',
 							description: 'Musik-Abo',
+							category: 'leisure',
 							amountCents: 999,
 							currency: 'EUR',
 							paidByMemberId: FIXTURE_WG.memberId,
@@ -426,11 +427,9 @@ test.describe('label in name audit', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/recurring`);
 		await page.getByRole('button', { name: /Details öffnen: Musik-Abo/ }).click();
 
-		// WCAG 2.5.3 — "Pausieren"/"Fortsetzen" must lead the accessible name,
-		// disambiguated by the subscription's description.
-		await expect(
-			page.getByRole('button', { name: 'Pausieren: Musik-Abo', exact: true }),
-		).toBeVisible();
+		// The menu says which subscription it belongs to, its entries say what they do.
+		await page.getByRole('button', { name: 'Weitere Aktionen: Musik-Abo' }).click();
+		await expect(page.getByRole('menuitem', { name: 'Pausieren' })).toBeVisible();
 	});
 
 	test('expense settle button names the visible action first, then the debtor', async ({
@@ -460,6 +459,7 @@ test.describe('label in name audit', () => {
 							amountCents: 2000,
 							currency: 'EUR',
 							description: 'Wocheneinkauf',
+							category: 'groceries',
 							imageUrl: null,
 							occurredAt: '2026-09-24T17:00:00.000Z',
 							createdAt: '2026-09-24T17:00:00.000Z',
@@ -488,16 +488,16 @@ test.describe('label in name audit', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 		await dismissOnboarding(page);
+		// The debt row's settle button names the parties and amount, so several rows stay apart.
+		await expect(
+			page.getByRole('button', { name: /^Ausgleichen: Mina an .+, 10,00\s€$/ }),
+		).toBeVisible();
 		await page.getByRole('button', { name: /Details öffnen/ }).click();
 
 		// WCAG 2.5.3 — "Als bezahlt markieren"/"Wieder als offen markieren" must lead the
 		// accessible name, disambiguated by the debtor's name.
 		await expect(
 			page.getByRole('button', { name: 'Als bezahlt markieren: Mina', exact: true }),
-		).toBeVisible();
-		// The debt row's settle button names the parties and amount, so several rows stay apart.
-		await expect(
-			page.getByRole('button', { name: /^Ausgleichen: Mina an .+, 10,00\s€$/ }),
 		).toBeVisible();
 	});
 });
@@ -557,7 +557,7 @@ test.describe('enter key hint forms', () => {
 
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen', exact: true }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 
 		await expect(page.locator('#chore-title')).toHaveAttribute('enterkeyhint', 'done');
 	});
@@ -598,9 +598,9 @@ test.describe('enter key hint forms', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores?panel=absences`);
 		await dismissOnboarding(page);
 		const toggle = page.locator('button[aria-controls="absence-form"]');
-		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.locator('#absence-reason')).toBeVisible();
 
-		await toggle.click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Abbrechen' }).click();
 
 		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 		// Stays closed instead of being reopened by the cleared fields.
@@ -637,8 +637,15 @@ test.describe('enter key hint forms', () => {
 			.getByRole('button', { name: 'Ausgabe hinzufügen' })
 			.click();
 
-		await expect(page.locator('#expense-description')).toHaveAttribute('enterkeyhint', 'next');
-		await expect(page.locator('#expense-amount')).toHaveAttribute('enterkeyhint', 'done');
+		// The amount comes first. While the other required field is empty, the key moves on to it.
+		const amount = page.locator('#expense-amount');
+		const description = page.locator('#expense-description');
+		await expect(amount).toHaveAttribute('enterkeyhint', 'next');
+		await expect(description).toHaveAttribute('enterkeyhint', 'next');
+		await amount.fill('12');
+		await amount.press('Enter');
+		await expect(description).toBeFocused();
+		await expect(description).toHaveAttribute('enterkeyhint', 'done');
 	});
 });
 

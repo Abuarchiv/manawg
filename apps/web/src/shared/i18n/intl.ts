@@ -34,3 +34,8 @@ export function dateTimeFormat(
 	}
 	return format;
 }
+
+/** "Mina, Leo und Aylin" */
+export function listFormat(locale: Locale): Intl.ListFormat {
+	return new Intl.ListFormat(intlTag(locale), { type: 'conjunction' });
+}

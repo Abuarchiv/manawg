@@ -38,7 +38,7 @@ export function useActivityFeed({
 		assemble: (nextItems, current) => ({ reminders: current?.reminders ?? [], items: nextItems }),
 		getId: (item) => item.id,
 		describeError: (error) =>
-			message(wgLoadError({ key: 'activity.loadError.lead' }, error.status, error.error)),
+			message(wgLoadError({ key: 'activity.error.lead' }, error.status, error.error)),
 		hideError: hideStaleNetworkError,
 	});
 
@@ -48,16 +48,21 @@ export function useActivityFeed({
 
 	// A new limit is a new URL: the cached fetch starts it, this marks the page as refreshing.
 	const loadedUrlRef = useRef(url);
+	const [answeredUrl, setAnsweredUrl] = useState<string | null>(null);
 	useEffect(() => {
 		if (loadedUrlRef.current === url) return;
 		loadedUrlRef.current = url;
-		void load({ silent: true });
+		void load({ silent: true }).then(() => setAnsweredUrl(url));
 	}, [url, load]);
 
 	return {
 		items,
 		reminders,
 		loaded: reminders !== null,
+		/** Until the rows of this limit are here, those of the smaller one stay on screen. */
+		complete: data !== undefined,
+		/** They did not come, also offline, where `error` stays silent. */
+		failed: data === undefined && answeredUrl === url && !refreshing,
 		loading: initialLoading || refreshing,
 		error: loadError,
 		reload: () => void load({ silent: true }),

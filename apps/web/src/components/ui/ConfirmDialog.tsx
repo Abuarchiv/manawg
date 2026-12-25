@@ -1,6 +1,5 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -24,7 +23,6 @@ interface ConfirmDialogProps {
 	confirmLabel?: string;
 	cancelLabel?: string;
 	variant?: ConfirmDialogVariant;
-	icon?: LucideIcon;
 }
 
 export function ConfirmDialog({
@@ -36,7 +34,6 @@ export function ConfirmDialog({
 	confirmLabel,
 	cancelLabel,
 	variant = 'default',
-	icon: Icon,
 }: ConfirmDialogProps) {
 	const t = useTranslations('shell.ui');
 	const cancelBtnRef = useRef<HTMLButtonElement>(null);
@@ -53,29 +50,23 @@ export function ConfirmDialog({
 				if (!nextOpen) onClose();
 			}}
 		>
-			<DialogContent initialFocus={cancelBtnRef} finalFocus={true} showCloseButton={false}>
-				<DialogHeader>
+			<DialogContent initialFocus={cancelBtnRef} finalFocus={true}>
+				<DialogHeader className="@container">
 					<DialogTitle className="flex items-start gap-2">
-						{Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
-						<span className="min-w-0 wrap-break-word">{title}</span>
+						<span className="min-w-0 hyphens-manual wrap-break-word @max-[15rem]:hyphens-auto">
+							{title}
+						</span>
 					</DialogTitle>
 					<DialogDescription className="wrap-break-word">{description}</DialogDescription>
 				</DialogHeader>
-				<DialogFooter className="flex-col">
-					<Button
-						ref={cancelBtnRef}
-						type="button"
-						onClick={onClose}
-						variant="outline"
-						className="h-auto min-h-11 w-full whitespace-normal py-2"
-					>
+				<DialogFooter className="flex-col *:min-h-13 *:w-full *:hyphens-auto *:text-base">
+					<Button ref={cancelBtnRef} type="button" onClick={onClose} variant="secondary">
 						{cancelLabel ?? t('cancel')}
 					</Button>
 					<Button
 						type="button"
 						onClick={handleConfirm}
-						variant={variant === 'danger' ? 'destructive-solid' : 'default'}
-						className="h-auto min-h-11 w-full whitespace-normal py-2"
+						variant={variant === 'danger' ? 'destructive' : 'default'}
 					>
 						{confirmLabel ?? t('confirm')}
 					</Button>

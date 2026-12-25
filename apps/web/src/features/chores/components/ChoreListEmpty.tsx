@@ -1,20 +1,27 @@
-import { Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from '@/components/ui/empty';
+import { Empty } from '@/components/ui/empty';
+import { PlusIcon } from '@/components/ui/icons';
+import { ThingTile } from '@/components/ui/thing';
+import { QuietCard } from '@/components/wg/QuietCard';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
+import { RowButton } from '@/components/wg/settings/rows';
+import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { QUICK_CHORE_TEMPLATES } from '@/features/chores/components/constants';
 import type { ChoreSuggestion } from '@/features/chores/hooks/use-chore-create';
 import { useMessage } from '@/shared/i18n/message';
+import { choreThing } from '@/shared/things';
 
-/** Shown instead of the list when there are no chores yet. */
+/** Top of a plan without chores. */
+export function EmptyStage() {
+	const t = useTranslations('chores.empty');
+	return (
+		<QuietCard thing="gloves" title={t('title')}>
+			{t('body')}
+		</QuietCard>
+	);
+}
+
+/** Typical chores to start with; each opens the form with title and rhythm filled in. */
 export function ChoreListEmpty({
 	onQuickChore,
 }: {
@@ -23,34 +30,33 @@ export function ChoreListEmpty({
 	const t = useTranslations('chores.empty');
 	const render = useMessage();
 	return (
-		<Empty>
-			<EmptyHeader>
-				<EmptyMedia variant="icon">
-					<Sparkles aria-hidden />
-				</EmptyMedia>
-				<EmptyTitle>{t('title')}</EmptyTitle>
-				<EmptyDescription>{t('body')}</EmptyDescription>
-			</EmptyHeader>
-			<EmptyContent className="flex-row flex-wrap justify-center">
+		<Empty className="items-stretch justify-start gap-3 p-0 text-left">
+			<h2>{t('suggestions')}</h2>
+			<ul className="flex flex-col">
 				{QUICK_CHORE_TEMPLATES.map((template) => {
 					const title = render(template.title);
 					return (
-						<Button
-							key={template.title.key}
-							variant="outline"
-							onClick={() =>
-								onQuickChore({
-									title,
-									intervalDays: template.intervalDays,
-									recurrenceType: template.recurrenceType,
-								})
-							}
-						>
-							{title}
-						</Button>
+						<li key={template.title.key}>
+							<RowButton
+								onClick={() =>
+									onQuickChore({
+										title,
+										intervalDays: template.intervalDays,
+										recurrenceType: template.recurrenceType,
+									})
+								}
+								lead={<ThingTile thing={choreThing(title)} size={48} />}
+								label={title}
+								detail={capitalised(
+									render(formatChoreCadence(template.intervalDays, template.recurrenceType)),
+								)}
+							>
+								<PlusIcon className="ml-auto size-6 shrink-0" aria-hidden />
+							</RowButton>
+						</li>
 					);
 				})}
-			</EmptyContent>
+			</ul>
 			<SoloInviteRow centered />
 		</Empty>
 	);

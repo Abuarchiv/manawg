@@ -17,5 +17,4 @@ export interface ShoppingActionContext {
 	/** Items whose bought state is being saved; blocks a second tap and a delete meanwhile. */
 	togglingRef: MutableRefObject<Set<string>>;
 	setToggleError: (message: Message | null) => void;
-	setToggleNotice: (message: Message | null) => void;
 }

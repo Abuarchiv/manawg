@@ -44,12 +44,15 @@ test.describe('pwa platform', () => {
 	test('a dismissed install prompt stays away for two weeks, then returns', async ({ page }) => {
 		await page.goto('/');
 		await fireInstallEvent(page);
-		const install = page.getByRole('button', { name: 'Jetzt installieren', exact: true });
+		const install = page.getByRole('button', { name: 'Installieren', exact: true });
 		await expect(install).toBeVisible();
 
 		await page.getByRole('button', { name: 'Installationshinweis ausblenden' }).click();
 		await expect(install).toHaveCount(0);
-		await page.getByRole('link', { name: 'Haushalt' }).click();
+		await page
+			.getByRole('region', { name: 'Das ist drin' })
+			.getByRole('link', { name: /^Putzplan/ })
+			.click();
 		await expect(page).toHaveURL(/discover/);
 		await expect(install).toHaveCount(0);
 
@@ -75,8 +78,12 @@ test.describe('pwa platform', () => {
 			delete (window as { onbeforeinstallprompt?: unknown }).onbeforeinstallprompt;
 		});
 		await page.goto('/');
-		await page.getByRole('button', { name: 'So installierst du ManaWG', exact: true }).click();
-		await expect(page.getByRole('dialog', { name: 'ManaWG als App installieren' })).toBeVisible();
+		await page.getByRole('button', { name: 'Installieren', exact: true }).click();
+		const steps = page.getByRole('dialog', { name: 'ManaWG als App' });
+		await expect(steps).toBeVisible();
+		await expect(steps.getByRole('listitem').first()).toBeVisible();
+		await steps.getByRole('button', { name: 'Verstanden' }).click();
+		await expect(steps).toBeHidden();
 	});
 
 	test('WG install prompt stays above and does not block the bottom navigation', async ({
@@ -91,12 +98,12 @@ test.describe('pwa platform', () => {
 
 		const prompt = page.locator('section[aria-label="App installieren"]');
 		await expect(prompt).toBeVisible();
-		await expect(prompt.getByRole('button', { name: 'So installierst du ManaWG' })).toBeVisible();
-		const card = prompt.locator('[data-slot="card"]');
-		await expect(card).toBeVisible();
+		await expect(prompt.getByRole('button', { name: 'Installieren' })).toBeVisible();
+		const tabs = ['Start', 'Plan', 'Einkauf', 'Geld', 'Chat'];
 		const bottomNav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
-		for (const label of ['Start', 'Haushalt', 'Finanzen', 'Austausch']) {
-			await expect(bottomNav.getByRole('link', { name: label })).toBeVisible();
+		for (const label of tabs) {
+			// A badge count may follow a tab's name.
+			await expect(bottomNav.getByRole('link', { name: new RegExp(`^${label}\\b`) })).toBeVisible();
 		}
 
 		const measurements: Array<{
@@ -137,9 +144,7 @@ test.describe('pwa platform', () => {
 								const sharedHeight = Number.parseFloat(
 									getComputedStyle(document.documentElement).getPropertyValue('--app-nav-height'),
 								);
-								const promptCard = document.querySelector(
-									'section[aria-label="App installieren"] [data-slot="card"]',
-								);
+								const promptCard = document.querySelector('section[aria-label="App installieren"]');
 								if (!nav || !promptCard) return false;
 								const navBounds = nav.getBoundingClientRect();
 								return (
@@ -150,7 +155,7 @@ test.describe('pwa platform', () => {
 						)
 						.toBe(true);
 					const [cardBox, navBox, navItemHeights, sharedNavHeight] = await Promise.all([
-						card.boundingBox(),
+						prompt.boundingBox(),
 						bottomNav.boundingBox(),
 						bottomNav
 							.getByRole('link')
@@ -176,9 +181,9 @@ test.describe('pwa platform', () => {
 						navItemHeights,
 					});
 					expect(sharedNavHeight).toBeCloseTo(navBox.height, 2);
-					expect(navItemHeights.length).toBe(4);
+					expect(navItemHeights.length).toBe(tabs.length);
 					expect(navItemHeights.every((height) => height >= 44)).toBe(true);
-					for (const label of ['Start', 'Haushalt', 'Finanzen', 'Austausch']) {
+					for (const label of tabs) {
 						await bottomNav.getByRole('link', { name: label }).click({ trial: true });
 					}
 					await page.screenshot({
@@ -192,18 +197,18 @@ test.describe('pwa platform', () => {
 							name: 'Installationshinweis ausblenden',
 						});
 						const installButton = prompt.getByRole('button', {
-							name: 'So installierst du ManaWG',
+							name: 'Installieren',
 						});
-						await dismissButton.focus();
-						await expect(dismissButton).toBeFocused();
-						await page.keyboard.press('Tab');
+						await installButton.focus();
 						await expect(installButton).toBeFocused();
+						await page.keyboard.press('Tab');
+						await expect(dismissButton).toBeFocused();
 						await expect
-							.poll(() => installButton.evaluate((element) => element.matches(':focus-visible')))
+							.poll(() => dismissButton.evaluate((element) => element.matches(':focus-visible')))
 							.toBe(true);
 						const [installBox, scrolledCardBox] = await Promise.all([
 							installButton.boundingBox(),
-							card.boundingBox(),
+							prompt.boundingBox(),
 						]);
 						expect(installBox).not.toBeNull();
 						expect(scrolledCardBox).not.toBeNull();
@@ -218,9 +223,6 @@ test.describe('pwa platform', () => {
 							path: testInfo.outputPath(`wg-install-${width}-${theme}-text-200-action.png`),
 							animations: 'disabled',
 						});
-						await dismissButton.focus();
-						await expect(dismissButton).toBeFocused();
-						await expect(dismissButton).toBeVisible();
 						await dismissButton.click({ trial: true });
 					}
 				}
@@ -241,7 +243,7 @@ test.describe('pwa platform', () => {
 		['import', 'Ausgaben importieren — ManaWG'],
 		['expenses', 'Ausgaben — ManaWG'],
 		['pinboard', 'Pinnwand — ManaWG'],
-		['activity', 'Aktivität — ManaWG'],
+		['activity', 'Verlauf — ManaWG'],
 		['reminders', 'Erinnerungen — ManaWG'],
 		['settings', 'Einstellungen — ManaWG'],
 		['supplies', 'Vorräte — ManaWG'],
@@ -270,7 +272,7 @@ test.describe('pwa platform', () => {
 		await expect.poll(() => page.title()).toBe('Putzplan — ManaWG');
 
 		const bottomNav = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
-		await bottomNav.getByRole('link', { name: 'Finanzen' }).click();
+		await bottomNav.getByRole('link', { name: 'Geld' }).click();
 		await expect(page).toHaveURL(new RegExp(`/wg/${FIXTURE_WG.shareCode}/expenses`));
 		await expect.poll(() => page.title()).toBe('Ausgaben — ManaWG');
 
@@ -308,9 +310,7 @@ test.describe('cold pwa', () => {
 			await expect(page.locator('h1')).not.toHaveText('Verbindung wird geprüft…', {
 				timeout: 15_000,
 			});
-			await expect(
-				page.getByRole('button', { name: 'Offline-Status erneut prüfen' }),
-			).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Erneut prüfen', exact: true })).toBeVisible();
 			expect(failedStaticAssets).toEqual([]);
 		} finally {
 			await context.close();
@@ -387,12 +387,12 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			const navigation = navigateToFeature(page, '/offline');
 
-			await expect(page.getByRole('heading', { name: 'Verbindung wird geprüft…' })).toBeVisible();
-			await expect(page.getByRole('heading', { name: 'Du bist wieder verbunden.' })).toHaveCount(0);
+			await expect(page.getByRole('heading', { name: 'Verbindung wird geprüft' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist wieder online' })).toHaveCount(0);
 
 			resolveRoute?.();
 			await navigation;
-			await expect(page.getByRole('heading', { name: 'Du bist wieder verbunden.' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist wieder online' })).toBeVisible();
 			expect(pageErrors).toEqual([]);
 		});
 
@@ -401,13 +401,13 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
-			await expect(page.getByText('Einkauf', { exact: true })).toBeVisible();
+			await expect(page.getByText('Einkaufsliste, gerade eben')).toBeVisible();
 			await page.unroute('**/api/wg/mine');
 			await context.setOffline(true);
 			await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 
-			await expect(page.getByRole('heading', { name: 'Du bist gerade offline.' })).toBeVisible();
-			await expect(page.getByText('Einkauf', { exact: true })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist offline' })).toBeVisible();
+			await expect(page.getByText('Einkaufsliste, gerade eben')).toBeVisible();
 			await expect(page.getByText('Milch')).toBeVisible();
 		});
 
@@ -422,18 +422,16 @@ test.describe('offline page', () => {
 				localStorage.setItem('manawg_known_wgs', JSON.stringify([storedWg]));
 			}, knownWg);
 			await navigateToFeature(page, '/offline');
-			await expect(page.getByRole('heading', { name: 'Du bist wieder verbunden.' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Du bist wieder online' })).toBeVisible();
 			await page.unroute('**/api/wg/mine');
 			await context.setOffline(true);
 			await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 
-			await expect(page.getByRole('heading', { name: 'Du bist gerade offline.' })).toBeVisible();
-			await expect(page.getByText('Noch keine WG auf diesem Gerät gemerkt')).toHaveCount(0);
-			// WG pages are not cached: offline there is no link into a dead end, only a hint.
-			await expect(page.getByRole('button', { name: 'Zurück zu Fixture WG' })).toBeDisabled();
-			await expect(page.getByRole('link', { name: 'Fixture WG öffnen' })).toHaveCount(0);
+			await expect(page.getByRole('heading', { name: 'Du bist offline' })).toBeVisible();
+			// Pages of a flat are not cached: offline there is no link into a dead end.
+			await expect(page.getByRole('link', { name: /Fixture WG/ })).toHaveCount(0);
 			await expect(
-				page.getByText('Deine WG öffnet sich erst, sobald du wieder online bist.'),
+				page.getByText('Sobald du wieder online bist, geht es hier weiter.'),
 			).toBeVisible();
 		});
 
@@ -442,10 +440,8 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
-			await expect(
-				page.getByRole('heading', { name: 'Server gerade nicht erreichbar.' }),
-			).toBeVisible();
-			await expect(page.getByText('Einkauf', { exact: true })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Server nicht erreichbar' })).toBeVisible();
+			await expect(page.getByText('Einkaufsliste, gerade eben')).toBeVisible();
 			await expect(page.getByText('Milch')).toBeVisible();
 		});
 
@@ -454,11 +450,9 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
+			await expect(page.getByRole('heading', { name: 'Du bist nicht angemeldet' })).toBeVisible();
 			await expect(
-				page.getByRole('heading', { name: 'Melde dich an, um Offline-Aktionen zu sehen.' }),
-			).toBeVisible();
-			await expect(
-				page.getByText('Nach der Anmeldung siehst du deine wartenden Aktionen.'),
+				page.getByText('Nach der Anmeldung siehst du, was noch nicht gesendet wurde.'),
 			).toBeVisible();
 			await expect(page.getByText('Milch')).toHaveCount(0);
 			await expect(page.getByText('Fixture WG')).toHaveCount(0);
@@ -472,10 +466,10 @@ test.describe('offline page', () => {
 			await seedOfflineState(page);
 			await navigateToFeature(page, '/offline');
 
-			await page.getByRole('button', { name: 'Offline-Aktionen jetzt synchronisieren' }).click();
+			await page.getByRole('button', { name: 'Jetzt senden' }).click();
 
-			await expect(page.getByText('1 Aktion synchronisiert.')).toBeVisible();
-			await expect(page.getByText('Keine wartenden Aktionen.')).toBeVisible();
+			await expect(page.getByText('1 Eintrag gesendet.')).toBeVisible();
+			await expect(page.getByText('Alle deine Einträge sind gesendet.')).toBeVisible();
 			await expect(page.getByText('Milch')).toHaveCount(0);
 		});
 
@@ -513,11 +507,11 @@ test.describe('offline page', () => {
 			);
 			await navigateToFeature(page, '/offline');
 
-			await page.getByRole('button', { name: 'Offline-Aktionen jetzt synchronisieren' }).click();
+			await page.getByRole('button', { name: 'Jetzt senden' }).click();
 
-			await expect(page.getByText('Zu viele Anfragen: Die Aktion bleibt')).toBeVisible();
+			await expect(page.getByText('Gerade war es zu viel auf einmal')).toBeVisible();
 			await expect(page.getByText('Brot')).toBeVisible();
-			await expect(page.getByText('2 Aktionen warten.').first()).toBeVisible();
+			await expect(page.getByRole('list').getByRole('listitem')).toHaveCount(2);
 			expect(posts).toBe(1);
 		});
 	});
@@ -527,8 +521,11 @@ test.describe('offline banner focus', () => {
 	skipUnlessFixtures();
 
 	// WCAG 2.4.11: the sticky offline banner must not cover focused content or the
-	// sticky settings tabs.
-	test('offline banner keeps focused content and sticky tabs clear', async ({ page, context }) => {
+	// sticky page header.
+	test('offline banner keeps focused content and the sticky header clear', async ({
+		page,
+		context,
+	}) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await setupMember(page);
@@ -550,17 +547,13 @@ test.describe('offline banner focus', () => {
 
 		const bannerBox = await banner.boundingBox();
 		const targetBox = await target.boundingBox();
-		const tabsBox = await page.getByRole('tablist').boundingBox();
-		const checkBox = await banner
-			.getByRole('link', { name: 'Offline-Übersicht prüfen' })
-			.boundingBox();
-		if (!bannerBox || !targetBox || !tabsBox || !checkBox)
-			throw new Error('banner parts not measurable');
+		const headerBox = await page.getByRole('banner').boundingBox();
+		if (!bannerBox || !targetBox || !headerBox) throw new Error('banner parts not measurable');
 		const bannerBottom = bannerBox.y + bannerBox.height;
 		expect(bannerBox.height).toBeGreaterThanOrEqual(44);
-		expect(checkBox.x + checkBox.width).toBeLessThanOrEqual(320);
-		expect(tabsBox.y).toBeGreaterThanOrEqual(bannerBottom);
-		expect(targetBox.y).toBeGreaterThanOrEqual(bannerBottom);
+		expect(bannerBox.x + bannerBox.width).toBeLessThanOrEqual(320);
+		expect(headerBox.y).toBeGreaterThanOrEqual(bannerBottom);
+		expect(targetBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
 
 		await context.setOffline(false);
 	});

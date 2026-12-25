@@ -1,13 +1,11 @@
 'use client';
 
-import { Copy, Unplug } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { CopyIcon, LinkOffIcon, RobotIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
-import { Section } from '@/components/wg/settings/Section';
+import { Group, RemoveMenu, Row, RowIcon } from '@/components/wg/settings/rows';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { apiFetch } from '@/core/infra/api-client';
 import { copyText } from '@/core/utils/clipboard';
@@ -48,8 +46,6 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 		refresh,
 	} = useCachedFetch<{ agents: ConnectedAgent[] }>('/api/auth/agent-grants', { memberId });
 	const [revokingId, setRevokingId] = useState<string | null>(null);
-	const [message, setMessage] = useState<string | null>(null);
-	const [error, setError] = useState<string | null>(null);
 	const busyRef = useRef(false);
 
 	async function copy(): Promise<void> {
@@ -61,18 +57,16 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 		if (busyRef.current) return;
 		busyRef.current = true;
 		setRevokingId(agent.clientId);
-		setError(null);
-		setMessage(null);
 		try {
 			const res = await apiFetch<{ ok: true }>('/api/auth/agent-grants/revoke', {
 				method: 'POST',
 				body: JSON.stringify({ clientId: agent.clientId }),
 			});
 			if (!res.ok) {
-				setError(t('disconnectFailed'));
+				toast.error(t('disconnectFailed'));
 				return;
 			}
-			setMessage(t('disconnected', { name }));
+			toast.success(t('disconnected', { name }));
 			void refresh({ afterMutation: true });
 		} finally {
 			busyRef.current = false;
@@ -83,74 +77,57 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 	const agents = data?.agents ?? [];
 
 	return (
-		<Section id="agents" title={t('title')} hint={t('hint')}>
-			<div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3">
-				<div className="grid gap-2">
-					<p className="text-muted-foreground text-xs">{t('addressLabel')}</p>
-					<p className="text-foreground break-all font-mono text-sm">{mcpUrl}</p>
-					<p className="text-muted-foreground text-xs">{t('howTo')}</p>
-					<Button
-						type="button"
-						variant="outline"
-						aria-label={t('copyAria')}
-						onClick={() => void copy()}
-						className="w-full"
-					>
-						<Copy aria-hidden />
-						{t('copy')}
-					</Button>
-				</div>
-				{message && (
-					<Alert>
-						<AlertDescription>{message}</AlertDescription>
-					</Alert>
-				)}
-				{(error || loadError) && (
-					<Alert variant="destructive">
-						<AlertDescription>{error ?? t('loadFailed')}</AlertDescription>
-					</Alert>
-				)}
-				{data && agents.length === 0 && (
-					<p className="text-muted-foreground text-sm">{t('empty')}</p>
-				)}
-				{agents.length > 0 && (
-					<ul className="grid grid-cols-[minmax(0,1fr)] gap-2" aria-label={t('listLabel')}>
-						{agents.map((agent) => {
-							const name = agent.name ?? t('unnamed');
-							return (
-								<li
-									key={agent.clientId}
-									className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"
+		<Group id="agents" title={t('title')} hint={t('hint')}>
+			<button
+				type="button"
+				tabIndex={0}
+				aria-label={t('copyAria')}
+				onClick={() => void copy()}
+				className="flex min-h-15 items-center gap-3 rounded-3xl bg-secondary py-2.5 pr-3 pl-5 text-left outline-none transition-transform duration-150 focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-[0.98]"
+			>
+				<span className="min-w-0 flex-1">
+					<span className="block text-xs text-muted-foreground">{t('addressLabel')}</span>
+					<span className="block font-mono text-sm break-all">{mcpUrl}</span>
+				</span>
+				<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">
+					<CopyIcon className="size-5" aria-hidden />
+				</span>
+			</button>
+			<p className="text-meta text-muted-foreground">{t('howTo')}</p>
+			{loadError && (
+				<Alert variant="destructive">
+					<AlertDescription>{t('loadFailed')}</AlertDescription>
+				</Alert>
+			)}
+			{agents.length > 0 && (
+				<ul aria-label={t('listLabel')}>
+					{agents.map((agent) => {
+						const name = agent.name ?? t('unnamed');
+						return (
+							<li key={agent.clientId}>
+								<Row
+									lead={
+										<RowIcon>
+											<RobotIcon />
+										</RowIcon>
+									}
+									label={name}
+									detail={t('connectedAt', { date: grantedDate(agent.grantedAt, locale) })}
 								>
-									<div className="min-w-0">
-										<p className="text-foreground text-sm font-medium [overflow-wrap:break-word]">
-											{name}
-										</p>
-										<p className="text-muted-foreground text-xs">
-											{t('connectedAt', { date: grantedDate(agent.grantedAt, locale) })}
-										</p>
-									</div>
-									<Button
-										type="button"
-										variant="outline"
-										className="shrink-0"
+									<RemoveMenu
+										label={t('actionsAria', { name })}
+										action={t('disconnect')}
+										icon={LinkOffIcon}
+										onSelect={() => void disconnect(agent, name)}
+										busy={revokingId === agent.clientId}
 										disabled={revokingId !== null}
-										aria-label={t('disconnectAria', { name })}
-										onClick={() => void disconnect(agent, name)}
-									>
-										{revokingId === agent.clientId ? (
-											<Spinner aria-hidden />
-										) : (
-											<Unplug aria-hidden />
-										)}
-										{t('disconnect')}
-									</Button>
-								</li>
-							);
-						})}
-					</ul>
-				)}
-			</div>
-		</Section>
+									/>
+								</Row>
+							</li>
+						);
+					})}
+				</ul>
+			)}
+		</Group>
 	);
 }

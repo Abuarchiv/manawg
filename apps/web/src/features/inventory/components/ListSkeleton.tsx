@@ -1,32 +1,47 @@
 import { useTranslations } from 'next-intl';
-import { Card, CardContent } from '@/components/ui/card';
-import { ItemContent, ItemEntry, ItemGroup } from '@/components/ui/item';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SHELF_FIELD, Shelf } from './Shelf';
 
-const SKELETON_KEYS = ['s0', 's1', 's2'];
+const BOX = 104;
 
-// Mirrors InventoryList: a group heading above one bordered card of rows.
+/** Same places as InventoryList: the shelf with two things and a half, then plain rows. */
 export function ListSkeleton() {
 	const t = useTranslations('inventory.skeleton');
 	return (
-		<div className="flex flex-col gap-2">
-			<div className="flex h-5 items-center">
-				<Skeleton className="h-3.5 w-24" />
+		<div
+			aria-busy="true"
+			aria-label={t('loadingAria')}
+			role="status"
+			className="flex flex-col gap-7"
+		>
+			<div className="flex flex-col gap-3">
+				<div className="flex min-h-11 items-center">
+					<Skeleton className="h-6 w-28 rounded-md" />
+				</div>
+				<Shelf>
+					{['h-22 w-14', 'h-18 w-16', 'h-24 w-12'].map((photo) => (
+						<li key={photo} className={SHELF_FIELD}>
+							<div className="flex items-end" style={{ height: Math.round(BOX * 1.04) }}>
+								<Skeleton className={`rounded-t-xl rounded-b-sm bg-foreground/10 ${photo}`} />
+							</div>
+							<Skeleton className="mt-6 h-4 w-20 rounded-sm" />
+							<Skeleton className="mt-3 mb-11 h-11 rounded-full" />
+						</li>
+					))}
+				</Shelf>
 			</div>
-			<Card className="py-0">
-				<CardContent className="p-0">
-					<ItemGroup className="gap-0" aria-busy="true" aria-label={t('loadingAria')}>
-						{SKELETON_KEYS.map((k) => (
-							<ItemEntry key={k} className="px-3 py-3">
-								<ItemContent className="flex-1 gap-2">
-									<Skeleton className="h-3.5 w-2/5" />
-									<Skeleton className="h-3 w-3/5" />
-								</ItemContent>
-							</ItemEntry>
-						))}
-					</ItemGroup>
-				</CardContent>
-			</Card>
+			<div className="flex flex-col">
+				<Skeleton className="mb-3 h-6 w-24 rounded-md" />
+				{['w-24', 'w-32', 'w-20'].map((name) => (
+					<div key={name} className="flex min-h-17 items-center gap-3">
+						<Skeleton className="size-13 shrink-0" />
+						<div className="flex flex-1 flex-col gap-1.5">
+							<Skeleton className={`h-4 rounded-sm ${name}`} />
+						</div>
+						<Skeleton className="h-11 w-28 rounded-full" />
+					</div>
+				))}
+			</div>
 		</div>
 	);
 }

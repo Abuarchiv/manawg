@@ -11,15 +11,15 @@ import {
 import { apiFetch } from '@/core/infra/api-client';
 import { hideStaleNetworkError } from '@/core/sync/collection-overlay';
 import { useSyncedCollection } from '@/core/sync/use-synced-collection';
-import type { RecurringExpense, RecurringFilter } from '@/features/expenses/expense-types';
+import type { RecurringExpense } from '@/features/expenses/expense-types';
+import { monthlyLoad } from '@/features/expenses/monthly-load';
 import {
 	recurringActionError,
 	recurringDeleteError,
 	recurringSaveError,
 } from '@/features/expenses/recurring-errors';
-import { getDueRecurringExpenses } from '@/features/expenses/recurring-expenses';
 import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
-import { useMessage } from '@/shared/i18n/message';
+import { type Message, useMessage } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
 
 interface RecurringExpensesResponse {
@@ -73,7 +73,6 @@ export function useRecurringPage() {
 		[members],
 	);
 
-	const [filter, setFilter] = useState<RecurringFilter>('active');
 	const [notice, setNotice] = useState<ActionNotice | null>(null);
 	const [showCreate, setShowCreate] = useState(false);
 	const [editing, setEditing] = useState<RecurringExpense | null>(null);
@@ -81,6 +80,7 @@ export function useRecurringPage() {
 	const [pendingId, setPendingId] = useState<string | null>(null);
 	const [deleteCandidate, setDeleteCandidate] = useState<RecurringExpense | null>(null);
 	const createRequestRef = useRef<PendingIdempotentRequest | null>(null);
+	const dismissUndoRef = useRef<(() => void) | null>(null);
 
 	const loadCollection = collection.load;
 	const load = useCallback(
@@ -144,7 +144,10 @@ export function useRecurringPage() {
 				),
 			);
 			setShowCreate(false);
-			setNoticeMessage('success', t({ key: 'expenses-recurring.notice.created' }));
+			setNoticeMessage(
+				'success',
+				t({ key: 'expenses-recurring.notice.created', values: { name: values.description } }),
+			);
 		} else {
 			updateRecurring((current) =>
 				current.filter((recurringExpense) => recurringExpense.id !== optimisticId),
@@ -184,7 +187,10 @@ export function useRecurringPage() {
 			haptic('medium');
 			updateRecurring((current) => upsertRecurring(current, res.data.recurringExpense));
 			setEditing(null);
-			setNoticeMessage('success', t({ key: 'expenses-recurring.notice.updated' }));
+			setNoticeMessage(
+				'success',
+				t({ key: 'expenses-recurring.notice.updated', values: { name: values.description } }),
+			);
 		} else {
 			updateRecurring((current) => upsertRecurring(current, previousRecurring));
 			const message = t(recurringSaveError(res.error, 'updated'));
@@ -198,8 +204,26 @@ export function useRecurringPage() {
 		setSubmitting(false);
 	}
 
-	async function handleTogglePause(recurringExpense: RecurringExpense): Promise<void> {
+	/** A 4xx has a reason worth reading; for everything else the name says enough and a retry helps. */
+	function actionFailed(
+		res: { status: number; error: string },
+		explain: (error: string) => Message,
+		failed: Message,
+		retry: () => void,
+	): void {
+		if (res.status >= 400 && res.status < 500) toast.error(t(explain(res.error)));
+		else
+			toast.error(t(failed), {
+				action: { label: t({ key: 'shell.errorPage.tryAgain' }), onAction: retry },
+			});
+	}
+
+	async function handleTogglePause(
+		recurringExpense: RecurringExpense,
+		undoing = false,
+	): Promise<void> {
 		setPendingId(recurringExpense.id);
+		const name = recurringExpense.description;
 		const isPaused = recurringExpense.pausedAt !== null;
 		updateRecurring((current) =>
 			upsertRecurring(current, {
@@ -217,17 +241,35 @@ export function useRecurringPage() {
 		);
 		if (res.ok) {
 			updateRecurring((current) => upsertRecurring(current, res.data.recurringExpense));
-			setNoticeMessage(
-				'success',
+			dismissUndoRef.current = toast.success(
 				t({
 					key: isPaused ? 'expenses-recurring.notice.resumed' : 'expenses-recurring.notice.paused',
+					values: { name },
 				}),
+				undoing
+					? undefined
+					: {
+							action: {
+								label: t({ key: 'expenses-recurring.notice.undo' }),
+								onAction: () => void handleTogglePause(res.data.recurringExpense, true),
+							},
+						},
 			);
 		} else {
-			updateRecurring((current) => upsertRecurring(current, recurringExpense));
-			const message = t(recurringActionError(res.error));
-			setNoticeMessage('error', message);
-			toast.error(message);
+			// Deleted in the meantime, e.g. before a tap on undo: it must not come back into the list.
+			if (res.status === 404) void load(false);
+			else updateRecurring((current) => upsertRecurring(current, recurringExpense));
+			actionFailed(
+				res,
+				recurringActionError,
+				{
+					key: isPaused
+						? 'expenses-recurring.notice.resumeFailed'
+						: 'expenses-recurring.notice.pauseFailed',
+					values: { name },
+				},
+				() => void handleTogglePause(recurringExpense, undoing),
+			);
 			if (res.status === 409 && res.error === 'recurring_expense_changed') void load(false);
 		}
 		setPendingId(null);
@@ -243,44 +285,38 @@ export function useRecurringPage() {
 			{ method: 'DELETE', memberId: identity.memberId },
 		);
 		if (res.ok) {
-			setNoticeMessage('success', t({ key: 'expenses-recurring.notice.deleted' }));
+			// "Undo" of an earlier pause has nothing left to undo.
+			dismissUndoRef.current?.();
+			toast.success(
+				t({
+					key: 'expenses-recurring.notice.deleted',
+					values: { name: recurringExpense.description },
+				}),
+			);
 		} else {
 			// Already deleted elsewhere: keep the row gone and show what the server has.
 			const alreadyGone = res.status === 404 && res.error === 'recurring_expense_not_found';
 			if (alreadyGone) void load(false);
 			else updateRecurring((current) => upsertRecurring(current, previousRecurring));
-			const message = t(recurringDeleteError(res.error));
-			setNoticeMessage('error', message);
-			toast.error(message);
+			actionFailed(
+				res,
+				recurringDeleteError,
+				{
+					key: 'expenses-recurring.notice.deleteFailed',
+					values: { name: recurringExpense.description },
+				},
+				() => void handleDelete(recurringExpense),
+			);
 		}
 		setPendingId(null);
 	}
 
-	const activeCount = recurringExpenses.filter(
-		(recurringExpense) => recurringExpense.pausedAt === null,
-	).length;
-	const dueCount = getDueRecurringExpenses(
-		recurringExpenses.filter((recurringExpense) => recurringExpense.pausedAt === null),
-	).length;
-	// Monthly load of active fixed costs: yearly ones count with 1/12.
-	const monthly = new Map<string, { totalCents: number; mineCents: number }>();
-	for (const recurringExpense of recurringExpenses) {
-		if (recurringExpense.pausedAt !== null) continue;
-		const months = Math.max(1, recurringExpense.intervalMonths);
-		const entry = monthly.get(recurringExpense.currency) ?? { totalCents: 0, mineCents: 0 };
-		entry.totalCents += recurringExpense.amountCents / months;
-		entry.mineCents +=
-			(recurringExpense.splits.find((split) => split.debtorMemberId === identity.memberId)
-				?.amountCents ?? 0) / months;
-		monthly.set(recurringExpense.currency, entry);
-	}
+	const monthly = monthlyLoad(recurringExpenses, identity.memberId);
 
 	return {
 		identity,
 		memberOptions,
 		recurringExpenses,
-		filter,
-		setFilter,
 		loading,
 		refreshing,
 		loadError,
@@ -299,8 +335,6 @@ export function useRecurringPage() {
 		handleEdit,
 		handleTogglePause,
 		handleDelete,
-		activeCount,
-		dueCount,
 		monthly,
 	};
 }

@@ -13,7 +13,8 @@ import type { Expense } from '@/features/expenses/expense-types';
 
 /**
  * The category of the expense form. A new expense starts on the category of the member's last
- * expense with the same description, else on the last category saved in this flat, else "other".
+ * expense with the same description, else on what the description says, else on the last category
+ * saved in this flat, else "other".
  * Once the resident picks one (or a record or link names it), the default never replaces it.
  */
 export function useExpenseCategory(
@@ -56,8 +57,8 @@ export function useExpenseCategory(
 		[defaultFor],
 	);
 	/**
-	 * A prefill without a category falls back to the default for its description. A hint stands
-	 * in for the flat's last category: an earlier expense with the same description still wins.
+	 * A prefill without a category falls back to the default for its description. A hint beats
+	 * that default, but an earlier expense with the same description still wins.
 	 */
 	const applyPrefill = useCallback(
 		(
@@ -78,7 +79,8 @@ export function useExpenseCategory(
 				description: hint.description,
 				expenses,
 				memberId,
-				lastCategory: hint.category,
+				hint: hint.category,
+				lastCategory: null,
 			}),
 		);
 	}, [hint, expenses, memberId]);

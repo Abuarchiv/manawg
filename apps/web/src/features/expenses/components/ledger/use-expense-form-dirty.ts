@@ -12,6 +12,7 @@ interface ExpenseFormDirtyInput {
 	occurredOn: string | null;
 	participantIds: string[] | null;
 	recurringIntervalMonths: number;
+	repeatMonths: number | null;
 	identityMemberId: string;
 	/** The category an untouched new expense starts on. */
 	emptyCategory: string;
@@ -33,6 +34,7 @@ export function useExpenseFormDirty({
 	occurredOn,
 	participantIds,
 	recurringIntervalMonths,
+	repeatMonths,
 	identityMemberId,
 	emptyCategory,
 	formModeKey,
@@ -44,11 +46,18 @@ export function useExpenseFormDirty({
 		amountStr,
 		paidByMemberId,
 		splitMode,
-		manualSplits: Object.entries(manualSplits).sort(([left], [right]) => left.localeCompare(right)),
+		// What the fields still hold after going back to equal parts does not count.
+		manualSplits:
+			splitMode === 'equal'
+				? []
+				: Object.entries(manualSplits)
+						.filter(([, value]) => value.trim())
+						.sort(([left], [right]) => left.localeCompare(right)),
 		imageUrl,
 		occurredOn,
 		participantIds: participantIds ? [...participantIds].sort() : null,
 		recurringIntervalMonths,
+		repeatMonths,
 	});
 	const emptyFormStateKey = JSON.stringify({
 		description: '',
@@ -61,6 +70,7 @@ export function useExpenseFormDirty({
 		occurredOn: null,
 		participantIds: null,
 		recurringIntervalMonths: 1,
+		repeatMonths: null,
 	});
 	const initialStateKey = startsFromCurrentValues ? formStateKey : emptyFormStateKey;
 	const initialFormStateRef = useRef({ formModeKey, formStateKey: initialStateKey });

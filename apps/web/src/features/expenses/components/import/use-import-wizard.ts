@@ -13,7 +13,7 @@ import {
 } from '@/features/expenses/import-errors';
 import type { RejectedRow } from '@/features/expenses/import-parsers';
 import type { Message } from '@/shared/i18n/message';
-import type { ImportSourceKind } from './ImportSourcePicker';
+import { type ImportSourceKind, SOURCE_KEYS } from './ImportSourcePicker';
 import {
 	type CommitResponse,
 	IMPORT_STEPS,
@@ -78,9 +78,15 @@ export function useImportWizard() {
 		clearError: clearImportError,
 	});
 	const { rawPayload } = input;
+	/** A file is exchanged for another one; pasted text and what a picture gave are corrected. */
+	const fileChosen = source !== 'ocr_screenshot' && input.pickedFileName !== null;
 
 	useEffect(() => {
-		if (error) document.getElementById('import-error')?.scrollIntoView({ block: 'center' });
+		if (!error) return;
+		// The tapped button may leave the page with the refusal, so the focus moves to the reason.
+		const note = document.getElementById('import-error');
+		note?.focus({ preventScroll: true });
+		note?.scrollIntoView({ block: 'center' });
 	}, [error]);
 
 	// Import assigns expenses to a member (moved-out members are not offered
@@ -95,21 +101,24 @@ export function useImportWizard() {
 		() => new Set([...skipIndexes, ...rowsWithSkippedNames(preview, mapping)]),
 		[skipIndexes, preview, mapping],
 	);
-	const commitRecoveryAction = useMemo(() => {
-		if (!commitResult) return null;
-		for (const item of commitResult.errors) {
-			const action = recoveryActionFor(item.reason, 'commit');
-			if (action) return action;
-		}
-		return null;
-	}, [commitResult]);
+	const commitRecoveryAction =
+		commitResult?.errors
+			.map((item) => recoveryFor(item.reason, 'commit'))
+			.find((action) => action !== null) ?? null;
+
+	function recoveryFor(reason: string, operation: ImportOperation): RecoveryAction | null {
+		const action = recoveryActionFor(reason, operation);
+		return action?.kind === 'input' && fileChosen
+			? { ...action, label: { key: 'expenses-import.input.csv.change' } }
+			: action;
+	}
 
 	function showImportError(operation: ImportOperation, reason: string, prefix?: Message): void {
 		const detail = importActionErrorMessage(reason);
 		setError(
 			prefix ? { key: 'common.errors.withSubject', values: { subject: prefix, detail } } : detail,
 		);
-		setRecoveryAction(recoveryActionFor(reason, operation));
+		setRecoveryAction(recoveryFor(reason, operation));
 	}
 
 	async function submitPreview(): Promise<void> {
@@ -146,6 +155,12 @@ export function useImportWizard() {
 				rejected.length > 0 ? 'rows_unreadable' : 'empty_payload',
 				PREVIEW_FAILED,
 			);
+			// Mostly the file of another app, so the message names the one that was chosen.
+			if (rejected.length === 0 && fileChosen)
+				setError({
+					key: 'expenses-import.errors.noneFromSource',
+					values: { source: { key: `expenses-import.source.${SOURCE_KEYS[source]}.title` } },
+				});
 			setUnreadableRows(rejected);
 			return;
 		}
@@ -220,8 +235,12 @@ export function useImportWizard() {
 			case 'input':
 				discardDerivedState();
 				setStep('input');
-				// After rendering (and focusing the step heading), jump to the input field.
+				// After rendering (and focusing the step heading), open the files or jump to the text.
 				requestAnimationFrame(() => {
+					if (fileChosen) {
+						document.getElementById('import-csv-file')?.click();
+						return;
+					}
 					const field = document.getElementById(
 						source === 'ocr_screenshot' ? 'import-ocr' : 'import-csv-textarea',
 					);
@@ -262,13 +281,29 @@ export function useImportWizard() {
 		setStep('preview');
 	}
 
+	/** An export can be read as the one of another app, only a picture and an export exclude each other. */
+	const losesInput = (value: ImportSourceKind) =>
+		rawPayload !== '' &&
+		value !== source &&
+		(value === 'ocr_screenshot' || source === 'ocr_screenshot');
+
 	function chooseSource(value: ImportSourceKind): void {
 		if (value !== source) {
-			input.resetInput();
+			if (rawPayload === '' || losesInput(value)) input.resetInput();
+			else discardDerivedState();
 			setBusy(false);
 		}
 		setSource(value);
 		setStep('input');
+		clearImportError();
+	}
+
+	/** Back to the first step with nothing left of the last import. */
+	function restart(): void {
+		input.resetInput();
+		discardDerivedState();
+		setSource(null);
+		setStep('source');
 		clearImportError();
 	}
 
@@ -284,6 +319,7 @@ export function useImportWizard() {
 		stepNumber: IMPORT_STEPS.indexOf(step) + 1,
 		source,
 		input,
+		fileChosen,
 		preview,
 		conflicts: preview?.conflicts ?? [],
 		mapping,
@@ -307,7 +343,9 @@ export function useImportWizard() {
 		toggleSkip,
 		updateMapping,
 		continueFromMapping,
+		losesInput,
 		chooseSource,
+		restart,
 		goTo,
 	};
 }

@@ -297,7 +297,7 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 - **PostHog** (`instrumentation-client.ts`): initialized only when `NEXT_PUBLIC_POSTHOG_HOST` is
   `https://eu.i.posthog.com`; cookieless, memory persistence, no person profiles, no autocapture
   or session recording. `before_send` allows only `$pageview` and the activation and funnel steps
-  (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_failed`,
+  (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
   `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`,
   `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
   rebuilds the event without URL or caller
@@ -453,7 +453,7 @@ These behaviors are deliberate.
   a current member wants is renamed to "Name (2)", numbered, with no language in the stored name. The cap of 20 counts active members only.
 - **Time zones.** Event times are entered and shown in the device's zone; repeats, reminders and the
   calendar feed follow Berlin wall time. A device elsewhere gets a notice on the calendar page
-  (`TimeZoneNotice`). Pinning every display to Berlin would change the month grid, the agenda and
+  (`TimeZoneNotice`). Pinning every display to Berlin would change the month grid, the plan and
   all-day handling together and is not planned.
 - **One date of a series.** A repeating event keeps its removed dates as `EXDATE=` in the rule
   (`features/events/event-recurrence-rule.ts`, capped by `MAX_EXDATES`); changing one date removes it

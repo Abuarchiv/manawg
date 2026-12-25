@@ -97,13 +97,13 @@ export function computeNetBalances(
 
 	for (const e of expenses) {
 		const currency = normalizeCurrency(e.currency);
-		// Skip expenses paid by a departed member — their balance is dropped from
+		// Skip expenses paid by a departed member: their balance is dropped from
 		// the returned roster, so counting it would unbalance the net sum.
 		if (!known.has(e.paidByMemberId)) continue;
 		for (const s of e.splits) {
 			if (s.settledAt !== null) continue;
 			if (s.amountCents <= 0) continue;
-			// Skip the payer's own share — it's already accounted for in paidCents
+			// Skip the payer's own share: it's already accounted for in paidCents
 			if (s.debtorMemberId === e.paidByMemberId) continue;
 			// Skip splits owed by a departed member (mirror computeDirectDebts).
 			if (!known.has(s.debtorMemberId)) continue;

@@ -1,122 +1,136 @@
 'use client';
 
-import { Check, ChevronDown } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { type ReactNode, useEffect, useRef } from 'react';
+import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
+import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
-import { TodayRow } from './TodayRow';
+import { StartStage } from './StartStage';
+import { TodayRows } from './TodayRows';
 
-const TODAY_VISIBLE = 4;
+const HEADING_ID = 'today-heading';
+const ROWS_ID = 'today-rows';
+
+/** Due today or before; an unreadable date counts as due. */
+const isDue = (item: TodayImportantItem) =>
+	item.kind === 'chore' &&
+	item.isPersonal &&
+	(calendarDayDistance(item.expectedNextDueAt ?? '', Date.now()) ?? 0) <= 0;
 
 interface ForYouSectionProps {
 	items: TodayImportantItem[];
-	/** The dashboard read has answered at least once. */
-	loaded: boolean;
-	failed: boolean;
+	/** Named on the stage while none of the rows is a chore. */
+	nextOwnChore: ChoreDue | undefined;
+	/** Done here without a connection: stays on the stage until it is sent. */
+	waitingChore: ChoreDue | undefined;
+	/** Title of the chore the member finished last today. */
+	doneToday: string | undefined;
+	hasPlan: boolean;
+	choresHref: string;
 	completion: HomeChoreCompletion;
+	/** Takes the place of the next chore at the top (the invitation of a new or one-person flat). */
+	stage?: ReactNode;
+	/** First thing on the page: who did something. */
+	tray?: ReactNode;
+	/** The rest of the page. */
+	children: ReactNode;
 }
 
-export function ForYouSection({ items, loaded, failed, completion }: ForYouSectionProps) {
-	const t = useTranslations('home.forYou');
-	const [moreOpen, setMoreOpen] = useState(false);
-	const reducedMotion = useReducedMotion();
-	const visible = items.slice(0, TODAY_VISIBLE);
-	const more = items.slice(TODAY_VISIBLE);
-
-	// Once done, the row and its button disappear: move focus to the heading, otherwise it would fall back to body.
-	const doneSeen = useRef(0);
-	const needsFocus = useRef(false);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: runs on a new completion and on a new list (after reload)
+/**
+ * The pressed button is gone once its chore is done. Focus goes on to the chore that was taken
+ * back, else to the heading; without this it would fall back to the start of the document.
+ */
+function useFocusAfterCompletion(
+	settled: HomeChoreCompletion['settled'],
+	items: TodayImportantItem[],
+) {
+	const due = useRef(settled);
 	useEffect(() => {
-		if (completion.doneTick !== doneSeen.current) {
-			doneSeen.current = completion.doneTick;
-			needsFocus.current = true;
-		}
-		if (!needsFocus.current) return;
+		due.current = settled;
+	}, [settled]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a chore taken back is there only with the next read
+	useEffect(() => {
+		if (!due.current) return;
 		const timer = setTimeout(() => {
+			const returnedId = due.current?.returnedChoreId;
+			const heading = document.getElementById(HEADING_ID);
 			const active = document.activeElement;
-			if (active && active !== document.body) return;
-			needsFocus.current = false;
-			document.getElementById('today-heading')?.focus({ preventScroll: true });
+			const lost = !active || active === document.body || active.id === 'main';
+			if (!lost && active !== heading) {
+				due.current = null;
+				return;
+			}
+			const returned =
+				returnedId &&
+				document.querySelector<HTMLElement>(`[data-complete="${CSS.escape(returnedId)}"]`);
+			(returned || heading)?.focus({ preventScroll: true });
+			if (returned || !returnedId) due.current = null;
 		}, 300);
 		return () => clearTimeout(timer);
-	}, [completion.doneTick, items]);
+	}, [settled, items]);
+}
 
-	const rows = (list: TodayImportantItem[]) =>
-		list.map((item) => (
-			<TodayRow
-				key={`${item.kind}:${item.entityId ?? item.href}`}
-				item={item}
-				pending={completion.pendingChoreId === item.entityId}
-				confirming={completion.confirmItem?.entityId === item.entityId}
-				error={completion.completeError}
-				onCheck={() => completion.check(item)}
-				onCancel={completion.cancel}
-				onConfirm={() => void completion.confirm(item)}
-			/>
-		));
+/**
+ * The start page's top: the faces, then what the member has to do. The first chore as a large card,
+ * the rest as rows below it.
+ */
+export function ForYouSection({
+	items,
+	nextOwnChore,
+	waitingChore,
+	doneToday,
+	hasPlan,
+	choresHref,
+	completion,
+	stage,
+	tray,
+	children,
+}: ForYouSectionProps) {
+	const t = useTranslations('home.forYou');
+	const reducedMotion = useReducedMotion();
+	useFocusAfterCompletion(completion.settled, items);
+	const first = items.find((item) => item.kind === 'chore' && item.isPersonal && item.entityId);
+	// While the stage still shows the chore just done, the next one keeps its place in the rows. A
+	// day that is done stays done: a chore of tomorrow does not take its place.
+	const chore =
+		stage || completion.done || (doneToday && first && !isDue(first)) ? undefined : first;
+	// The list has its own tab, and posts stand in the stream below.
+	const rest = items.filter(
+		(item) => item !== chore && item.kind !== 'shopping' && item.kind !== 'announcement',
+	);
 
 	return (
-		<section aria-labelledby="today-heading" className="flex min-w-0 flex-col gap-2">
-			<h2
-				id="today-heading"
-				tabIndex={-1}
-				className="font-heading text-xl font-semibold outline-none"
-			>
-				{t('heading')}
-			</h2>
-			{loaded ? (
-				items.length > 0 ? (
-					<>
-						<ul className="flex flex-col divide-y divide-border/60 rounded-xl border">
-							{rows(visible)}
-						</ul>
-						{more.length > 0 && (
-							<Collapsible open={moreOpen} onOpenChange={setMoreOpen}>
-								<CollapsibleTrigger
-									render={
-										<Button
-											variant="ghost"
-											className="w-full justify-between text-muted-foreground"
-										/>
-									}
-								>
-									<span>
-										{moreOpen ? t('showLess') : t('showMore', { count: String(more.length) })}
-									</span>
-									<ChevronDown data-icon="inline-end" aria-hidden />
-								</CollapsibleTrigger>
-								<CollapsiblePanel {...(reducedMotion ? { transition: { duration: 0 } } : {})}>
-									<ul className="mt-1 flex flex-col divide-y divide-border/60 rounded-xl border">
-										{rows(more)}
-									</ul>
-								</CollapsiblePanel>
-							</Collapsible>
-						)}
-					</>
-				) : (
-					<p className="flex items-center gap-2 rounded-xl border p-3 text-sm text-muted-foreground">
-						<Check className="size-4 shrink-0" aria-hidden />
-						{t('allDone')}
-					</p>
-				)
-			) : failed ? (
-				<p className="text-sm text-muted-foreground">{t('failed')}</p>
-			) : (
-				<output aria-label={t('loading')} className="flex flex-col gap-2">
-					<Skeleton className="h-14 w-full bg-foreground/[0.07]" />
-					<Skeleton className="h-14 w-full bg-foreground/[0.07]" />
-				</output>
-			)}
-		</section>
+		<>
+			<section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-5 px-5 pt-1">
+				<h2 id={HEADING_ID} tabIndex={-1} className="sr-only">
+					{t('heading')}
+				</h2>
+				{tray}
+				{stage ?? (
+					<StartStage
+						chore={chore}
+						later={rest.filter((item) => item.kind === 'chore')}
+						onShowLater={() => {
+							const rows = document.getElementById(ROWS_ID);
+							rows?.scrollIntoView({
+								behavior: reducedMotion ? 'auto' : 'smooth',
+								block: 'center',
+							});
+							rows?.focus({ preventScroll: true });
+						}}
+						nextOwn={nextOwnChore}
+						waiting={waitingChore}
+						doneToday={doneToday}
+						hasPlan={hasPlan}
+						choresHref={choresHref}
+						completion={completion}
+					/>
+				)}
+				<TodayRows id={ROWS_ID} items={rest} completion={completion} />
+			</section>
+			<div className="flex min-w-0 flex-col gap-8 px-5 pt-7 pb-4">{children}</div>
+		</>
 	);
 }
