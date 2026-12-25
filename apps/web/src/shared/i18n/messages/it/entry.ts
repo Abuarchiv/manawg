@@ -106,7 +106,7 @@ export default {
 		wgNotFound: 'Questa casa non esiste.',
 		nameTaken: 'Questo nome è già in uso in questa casa.',
 		full: 'Questa casa è già al completo.',
-		deactivated: 'Risulta che hai lasciato questa casa. Un admin può riattivarti.',
+		deactivated: 'Risulta che hai lasciato questa casa. Un admin può riammetterti.',
 		joinInsertFailed: 'Impossibile salvare l’ingresso: controlla la casa e riprova.',
 		joinRetry: 'Impossibile completare l’ingresso: riprova tra un momento.',
 		nameInvalid: 'Il tuo nome deve avere da 1 a {max, number} caratteri.',
@@ -147,13 +147,13 @@ export default {
 		signInInvite: 'Accedi per accettare l’invito.',
 		descCreate: 'Dai un nome alla tua casa. Poi potrai invitare i coinquilini.',
 		descChooseNone: 'Non hai ancora una casa. Creane una nuova o entra con un invito.',
-		movedOut: 'Risulta che hai lasciato la casa {code}. Un admin può riattivarti.',
+		movedOut: 'Risulta che hai lasciato la casa {code}. Un admin può riammetterti.',
 		deniedLink:
 			'Il link alla casa {code} non è aggiornato, oppure con questo account non ne fai parte. Scegli una delle tue case o entra con un invito.',
 		authCheckFailed: 'Impossibile verificare l’accesso in questo momento.',
 		authChecking: 'Verifica dell’accesso',
 		pushFailed:
-			'Hai effettuato l’uscita, ma non è stato possibile disattivare in modo sicuro le notifiche push in questo browser. Disattiva le notifiche del sito nelle impostazioni del browser.',
+			'Hai effettuato l’uscita, ma non è stato possibile disattivare in modo affidabile le notifiche push in questo browser. Disattiva le notifiche del sito nelle impostazioni del browser.',
 		authCallback:
 			'Impossibile usare il link. È scaduto o è già stato usato, oppure l’hai aperto in un altro browser. Se hai appena confermato il tuo indirizzo e-mail, l’account è pronto: ora accedi con un codice via e-mail. Altrimenti richiedi un nuovo link.',
 		iosStandalone:

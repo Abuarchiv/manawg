@@ -64,9 +64,9 @@ export default {
 			'Nel frattempo il compito è cambiato. Il piano si sta ricaricando. Riprova a caricamento finito.',
 		choreChangedEdit:
 			'Nel frattempo il compito è cambiato. È stata caricata l’ultima versione e i tuoi dati sono rimasti. Controllali e salva di nuovo.',
-		swapPostSubject: 'Impossibile pubblicare la richiesta di scambio',
+		swapPostSubject: 'Impossibile pubblicare la richiesta di cambio',
 		takeOverSubject: 'Impossibile prendere in carico il compito',
-		removeSubject: 'Impossibile eliminare il compito',
+		removeSubject: 'Impossibile rimuovere il compito',
 		skipSubject: 'Impossibile saltare il turno',
 		notesInvalid: 'La nota può avere al massimo {max} caratteri.',
 	},
@@ -81,7 +81,8 @@ export default {
 	},
 	completion: {
 		saveFailed: 'Impossibile segnare il compito come fatto',
-		keyUnavailable: 'Non è stato possibile segnare il compito come fatto in modo sicuro. Riprova.',
+		keyUnavailable:
+			'Non è stato possibile segnare il compito come fatto in modo affidabile. Riprova.',
 		queued: '{title}: fatto. Verrà inviato appena torni online.',
 		queueBlocked:
 			'L’archivio offline è bloccato. Riprova più tardi, quando il browser potrà di nuovo salvare.',
@@ -135,7 +136,7 @@ export default {
 		skipTitle: 'Saltare «{title}»?',
 		skipBody: 'La scadenza e il turno passano avanti senza che nessuno abbia fatto il compito.',
 		skipConfirm: 'Salta questo turno',
-		removeTitle: 'Eliminare «{title}»?',
+		removeTitle: 'Rimuovere «{title}»?',
 		removeBody: 'Il compito sparisce per tutti. L’azione non si può annullare.',
 		removeConfirm: 'Elimina per sempre',
 	},
@@ -163,7 +164,7 @@ export default {
 		complete: 'Segna come fatto',
 		actionsAria: 'Altre azioni: {title}',
 		edit: 'Modifica',
-		remove: 'Elimina compito',
+		remove: 'Rimuovi compito',
 		close: 'Chiudi',
 	},
 	form: {
@@ -222,7 +223,7 @@ export default {
 		cancelRemoveAria: 'Annulla la rimozione dell’assenza di {name}',
 		invalidRange: 'Scegli un periodo valido per l’assenza.',
 		endInPast: 'L’assenza termina nel passato.',
-		keyUnavailable: 'Non è stato possibile salvare l’assenza in modo sicuro. Riprova.',
+		keyUnavailable: 'Non è stato possibile salvare l’assenza in modo affidabile. Riprova.',
 		savedOffline: 'Salvata offline. Il piano pulizie tiene già conto dell’assenza.',
 		saved:
 			'Assenza salvata. Le nuove assegnazioni saltano questa persona e i coinquilini possono prendere in carico i compiti già assegnati.',
@@ -285,14 +286,14 @@ export default {
 			'L’archivio offline è bloccato. Non è stato possibile rimuovere il compito in coda.',
 		queuedRemoved: 'Il compito in coda offline è stato rimosso.',
 		adminRequired: 'Solo gli admin della casa possono eliminare questo compito per sempre.',
-		removedNamed: '«{title}» eliminato.',
-		removed: 'Compito eliminato.',
+		removedNamed: '«{title}» rimosso.',
+		removed: 'Compito rimosso.',
 		skipped: '«{title}» saltato per questo turno.',
 	},
 	create: {
 		firstDueInPast:
 			'Impossibile salvare il compito di pulizia. La prima scadenza non può essere nel passato.',
-		keyUnavailable: 'Non è stato possibile salvare il compito in modo sicuro. Riprova.',
+		keyUnavailable: 'Non è stato possibile salvare il compito in modo affidabile. Riprova.',
 		deliveryFailed: 'Salvato. Non è stato possibile inviare tutte le notifiche push.',
 		deliveryUnknown: 'Salvato. Non è stato possibile confermare l’invio delle notifiche push.',
 		saved: 'Compito salvato.',

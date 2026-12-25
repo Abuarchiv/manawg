@@ -32,7 +32,7 @@ export default {
 		on: '{day, select, today {Oggi} other {Domani}}, {time}',
 		withLocation: '{when}, {location}',
 	},
-	loadError: { lead: 'Impossibile caricare la home' },
+	loadError: { lead: 'Impossibile caricare la pagina iniziale' },
 	page: {
 		staleData: '{error} I dati mostrati potrebbero non essere aggiornati.',
 		reload: 'Ricarica',

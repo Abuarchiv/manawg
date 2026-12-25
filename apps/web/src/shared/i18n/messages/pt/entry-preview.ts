@@ -78,7 +78,7 @@ export default {
 		threshold: 'Repor a partir de {count, number}',
 		less: 'Menos: {name}',
 		more: 'Mais: {name}',
-		toList: 'Pôr na lista',
+		toList: 'Para a lista',
 		onList: 'Na lista',
 	},
 	calendar: {

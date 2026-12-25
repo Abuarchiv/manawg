@@ -218,7 +218,7 @@ export default {
 			notFound:
 				'Cette coloc est introuvable. Elle a peut-être déjà été supprimée ou le lien est périmé.',
 			invalidCode: 'Le code de la coloc n’est pas valide. Ouvre la coloc avec un lien valide.',
-			membershipInvalid: 'Ton appartenance n’est plus valide. Rejoins à nouveau la coloc.',
+			membershipInvalid: 'Ton adhésion n’est plus valide. Rejoins à nouveau la coloc.',
 			fallback: 'Impossible de supprimer la coloc. Réessaie plus tard.',
 		},
 	},

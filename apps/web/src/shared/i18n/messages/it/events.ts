@@ -154,7 +154,7 @@ export default {
 			'Nel frattempo l’evento è cambiato. È stata caricata la versione attuale e i tuoi dati sono rimasti. Controllali e salva di nuovo.',
 		occurrenceChanged: 'Nel frattempo questo evento è cambiato. La vista si sta aggiornando.',
 		gone: 'L’evento non esiste più.',
-		keyUnavailableSend: 'Non è stato possibile inviare l’evento in modo sicuro. Riprova.',
+		keyUnavailableSend: 'Non è stato possibile inviare l’evento in modo affidabile. Riprova.',
 	},
 	toast: {
 		saved: 'Evento salvato.',
@@ -197,7 +197,8 @@ export default {
 		created: 'Link creato.',
 		rotated: 'Link rinnovato.',
 		revoked: 'Iscrizione annullata.',
-		keyUnavailableSave: 'Non è stato possibile salvare il link in modo sicuro. Riprova.',
-		keyUnavailableRevoke: 'Non è stato possibile annullare l’iscrizione in modo sicuro. Riprova.',
+		keyUnavailableSave: 'Non è stato possibile salvare il link in modo affidabile. Riprova.',
+		keyUnavailableRevoke:
+			'Non è stato possibile annullare l’iscrizione in modo affidabile. Riprova.',
 	},
 } satisfies Catalog<typeof de>;

@@ -112,11 +112,11 @@ export default {
 	},
 	shoppingCreated: { feed: `alışveriş listesine {title} ${v('ekledin', 'ekledi')}.` },
 	shoppingUpdated: { feed: `{name} kaydını ${v('değiştirdin', 'değiştirdi')}.` },
-	shoppingBought: { feed: `{name} satın ${v('aldın', 'aldı')}.` },
+	shoppingBought: { feed: `{name} ${v('aldın', 'aldı')}.` },
 	shoppingReopened: { feed: `{name} kaydını listeye yeniden ${v('ekledin', 'ekledi')}.` },
 	shoppingDeleted: { feed: `alışveriş listesinden {name} kaydını ${v('kaldırdın', 'kaldırdı')}.` },
 	shoppingClearedBought: {
-		feed: `{count, plural, one {satın alınan # ürünü} other {satın alınan # ürünü}} ${v('kaldırdın', 'kaldırdı')}.`,
+		feed: `{count, plural, one {alınan # ürünü} other {alınan # ürünü}} ${v('kaldırdın', 'kaldırdı')}.`,
 	},
 	wgCreated: { feed: `evi ${v('oluşturdun', 'oluşturdu')}.` },
 	wgUpdated: { feed: `ev ayarlarını ${v('değiştirdin', 'değiştirdi')}.` },
@@ -124,7 +124,7 @@ export default {
 	wgInviteRevoked: { feed: `bir daveti ${v('iptal ettin', 'iptal etti')}.` },
 	timeline: {
 		system: 'Sistem',
-		shoppingBought: 'Satın alındı: {name}',
+		shoppingBought: 'Alındı: {name}',
 		shoppingAdded: 'Eklendi: {name}',
 		choreDone: 'Tamamlandı: {title}',
 		recurringFromTemplate: 'Sabit giderlerden eklendi: {description}',

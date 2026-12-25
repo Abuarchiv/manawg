@@ -16,7 +16,7 @@ export default {
 		itemMissing: 'Il manque encore {name}',
 		shoppingOpen: 'Articles à acheter',
 		shoppingDetail: '{count, plural, one {# article à acheter} other {# articles à acheter}}',
-		takeoverOpen: 'À reprendre',
+		takeoverOpen: 'À prendre',
 		noticeboardOpen: 'Annonce en attente',
 		recurringDue: 'Frais fixes, {due}',
 		recurring: 'Frais fixes',

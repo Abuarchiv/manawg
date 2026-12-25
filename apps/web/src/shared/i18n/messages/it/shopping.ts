@@ -118,7 +118,8 @@ export default {
 		pendingChange:
 			'«{name}» ha una modifica non ancora inviata. La trovi nelle impostazioni, in «Dati».',
 		versionMissing: 'L’articolo si sta aggiornando. Controlla la lista e riprova.',
-		keyUnavailable: 'Non è stato possibile salvare lo stato della spesa in modo sicuro. Riprova.',
+		keyUnavailable:
+			'Non è stato possibile salvare lo stato della spesa in modo affidabile. Riprova.',
 	},
 	removal: {
 		storageBlocked:
@@ -134,7 +135,7 @@ export default {
 		needsConnection: 'Per modificare serve una connessione.',
 	},
 	add: {
-		keyUnavailable: 'Non è stato possibile salvare l’articolo in modo sicuro. Riprova.',
+		keyUnavailable: 'Non è stato possibile salvare l’articolo in modo affidabile. Riprova.',
 		retryHint:
 			'Non è stato possibile aggiungere l’articolo. Controlla se è già in lista e riprova.',
 		queueBlocked:

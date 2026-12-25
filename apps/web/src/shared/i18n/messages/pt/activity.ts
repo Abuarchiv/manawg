@@ -3,7 +3,7 @@ import type de from '../de/activity';
 
 export default {
 	reminder: {
-		choreStuck: 'Em atraso há {days, plural, one {# dia} other {# dias}}',
+		choreStuck: 'Por fazer há {days, plural, one {# dia} other {# dias}}',
 		choreDetail: 'Atribuída a {assignee}',
 		nobody: 'ninguém',
 		announcementOpen: 'Quadro de avisos, há {days, plural, one {# dia} other {# dias}}',

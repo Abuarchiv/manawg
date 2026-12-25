@@ -72,7 +72,7 @@ export default {
 	},
 	memberInvited: { feed: `${v('hai', 'ha')} inviato un invito per e-mail.` },
 	memberJoined: { feed: `${v('hai', 'ha')} accettato l’invito a entrare in casa.` },
-	memberReactivated: { feed: `${v('hai', 'ha')} riattivato {name}.` },
+	memberReactivated: { feed: `${v('hai', 'ha')} riammesso {name}.` },
 	memberDeactivated: { feed: `${v('hai', 'ha')} segnato che {name} ha lasciato la casa.` },
 	memberRenamed: {
 		feed: '{self, select, yes {{byOther, select, yes {hai rinominato {before} in {after}.} other {hai cambiato il tuo nome (prima: {before}).}}} other {{byOther, select, yes {ha rinominato {before} in {after}.} other {ha cambiato il proprio nome (prima: {before}).}}}}',

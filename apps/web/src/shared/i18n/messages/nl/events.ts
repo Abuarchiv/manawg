@@ -108,7 +108,7 @@ export default {
 			heating: { label: 'Meterstand verwarming', title: 'Verwarmingsmeter aflezen' },
 			meter: { label: 'Meteropnemer', title: 'Meteropnemer voor de stroom komt' },
 			meeting: { label: 'Huisoverleg', title: 'Huisoverleg' },
-			rubbish: { label: 'Afval buiten', title: 'Afval buiten zetten' },
+			rubbish: { label: 'Afval buiten', title: 'Afval buitenzetten' },
 		},
 	},
 	edit: {

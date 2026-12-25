@@ -82,7 +82,7 @@ export default {
 		afterwards: '{count, plural, one {Daarna:} other {Daarna nog #:}}',
 		noPlan: 'Nog geen schoonmaakrooster',
 		addChore: 'Taak toevoegen',
-		loading: 'Jouw overzicht wordt geladen',
+		loading: 'Jouw startpagina wordt geladen',
 	},
 	firstSteps: {
 		heading: 'Zo beginnen jullie',
@@ -126,7 +126,7 @@ export default {
 		older: 'Oudere activiteit bekijken',
 		caughtUp: 'De rest heb je al gezien',
 		did: {
-			chore: '{self, select, yes {hebt afgerond} other {heeft afgerond}}',
+			chore: '{self, select, yes {hebt gedaan} other {heeft gedaan}}',
 			expense: '{self, select, yes {hebt betaald} other {heeft betaald}}',
 			shopping: '{self, select, yes {hebt boodschappen gedaan} other {heeft boodschappen gedaan}}',
 			info: 'aan het huis',

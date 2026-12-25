@@ -115,7 +115,7 @@ export default {
 		wgNotFound: 'Esta casa não existe.',
 		nameTaken: 'Esse nome já está a ser usado nesta casa.',
 		full: 'Esta casa já está cheia.',
-		deactivated: 'Consta que saíste desta casa. Um admin pode reativar-te.',
+		deactivated: 'Consta que saíste desta casa. Um admin pode reintegrar-te.',
 		joinInsertFailed:
 			'Não foi possível guardar a tua entrada na casa: verifica a casa e tenta novamente.',
 		joinRetry: 'Não foi possível concluir a entrada na casa: tenta novamente daqui a pouco.',
@@ -159,7 +159,7 @@ export default {
 		signInInvite: 'Inicia sessão para aceitares o convite.',
 		descCreate: 'Dá um nome à vossa casa. Depois podes convidar os teus colegas de casa.',
 		descChooseNone: 'Ainda não tens nenhuma casa. Cria uma nova ou entra com um convite.',
-		movedOut: 'Consta que saíste da casa {code}. Um admin pode reativar-te.',
+		movedOut: 'Consta que saíste da casa {code}. Um admin pode reintegrar-te.',
 		deniedLink:
 			'O link para a casa {code} está desatualizado ou não és membro com esta conta. Escolhe uma das tuas casas ou entra com um convite.',
 		authCheckFailed: 'Não foi possível verificar o teu início de sessão agora.',

@@ -83,7 +83,7 @@ export default {
 		settled: 'Não tens saldos em aberto. Está tudo acertado.',
 		row: '{direction, select, owes {A {name}} other {De {name}}}',
 		settleUp:
-			'Acerta as contas diretamente com os teus colegas de casa. Um admin da casa pode reativar o teu acesso, se for preciso.',
+			'Acerta as contas diretamente com os teus colegas de casa. Um admin da casa pode reintegrar-te, se for preciso.',
 		footer: 'Este e-mail só é enviado uma vez, quando sais de uma casa.',
 	},
 	statement: {

@@ -33,7 +33,7 @@ export default {
 		on: '{day, select, today {Dziś} other {Jutro}}, {time}',
 		withLocation: '{when}, {location}',
 	},
-	loadError: { lead: 'Nie udało się wczytać strony startowej' },
+	loadError: { lead: 'Nie udało się wczytać strony głównej' },
 	page: {
 		staleData: '{error} Wyświetlane dane mogą być nieaktualne.',
 		reload: 'Wczytaj ponownie',

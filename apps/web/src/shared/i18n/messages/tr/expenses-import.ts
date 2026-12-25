@@ -66,11 +66,11 @@ export default {
 		allRecognised: 'Tüm adlar otomatik tanındı. Kontrol et.',
 		noNames: 'Ad bulunamadı.',
 		suggestion: 'Öneri, kontrol et',
-		selectAria: 'Ev arkadaşı seç: {name}',
+		selectAria: 'Üye seç: {name}',
 		unassigned: 'Eşleştir',
 		skip: 'Dahil etme',
 		skipHint: '{name} adının geçtiği giderler aktarılmaz, örneğin evden ayrıldıysa.',
-		required: 'Bir ev arkadaşı seç.',
+		required: 'Bir üye seç.',
 		shared: '{other} zaten şu üyeyle eşleştirildi: {member}. İki pay da aynı üyeye yazılır.',
 	},
 	preview: {
@@ -146,7 +146,7 @@ export default {
 		authInvalidated: 'Ev üyeliğin bulunamadı. Eve yeniden katıl.',
 		memberDeactivated: 'Üyeliğin artık etkin değil. Eve yeniden katıl.',
 		memberNotInWg: 'En az bir eşleştirme artık bu eve ait değil. Eşleştirmeleri kontrol et.',
-		mappingIncomplete: 'Her adı bir ev arkadaşıyla eşleştir.',
+		mappingIncomplete: 'Her adı bir üyeyle eşleştir.',
 		payloadChanged: 'Girdi önizlemeden sonra değişti. Önizlemeyi yeniden oluştur.',
 		payloadTooLarge:
 			'Dosya çok büyük. Daha küçük bir dosya seç (CSV en fazla 5 MB, görsel en fazla 10 MB).',

@@ -11,7 +11,7 @@ export default {
 		task: 'Zadanie',
 		shoppingItem: 'coś',
 		event: 'Wydarzenie',
-		supply: 'Pozycja z zapasów',
+		supply: 'Rzecz z zapasów',
 		post: 'Wpis',
 		newMessage: 'Nowa wiadomość',
 		newReply: 'Nowa odpowiedź',

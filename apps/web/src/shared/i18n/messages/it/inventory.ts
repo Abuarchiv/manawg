@@ -73,7 +73,7 @@ export default {
 	toList: {
 		subject: 'Impossibile aggiungere «{name}» alla lista della spesa',
 		failed: 'Impossibile aggiungere «{name}» alla lista della spesa. Riprova.',
-		keyUnavailable: 'Non è stato possibile inviare l’articolo in modo sicuro. Riprova.',
+		keyUnavailable: 'Non è stato possibile inviare l’articolo in modo affidabile. Riprova.',
 	},
 	quick: {
 		title: 'Rifornimento rapido',
@@ -128,10 +128,10 @@ export default {
 		nameInvalid: 'Inserisci un nome valido.',
 		subject: 'Impossibile salvare l’articolo',
 		fallback: 'Impossibile salvare l’articolo. Riprova.',
-		keyUnavailable: 'Non è stato possibile salvare l’articolo in modo sicuro. Riprova.',
+		keyUnavailable: 'Non è stato possibile salvare l’articolo in modo affidabile. Riprova.',
 	},
 	update: {
-		keyUnavailable: 'Non è stato possibile inviare l’aggiornamento in modo sicuro. Riprova.',
+		keyUnavailable: 'Non è stato possibile inviare l’aggiornamento in modo affidabile. Riprova.',
 		subjectDecrease: 'Impossibile diminuire «{name}»',
 		subjectIncrease: 'Impossibile aumentare «{name}»',
 		fallbackWithSubject: '{subject}. Riprova.',

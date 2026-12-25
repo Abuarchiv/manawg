@@ -45,7 +45,7 @@ export default {
 			answerEdited: 'Yanıt düzenlendi',
 			answerDeleted: 'Yanıt silindi',
 			added: 'Listeye eklendi',
-			bought: 'Satın alındı',
+			bought: 'Alındı',
 			relisted: 'Yeniden listede',
 			done: 'Tamamlandı',
 			undone: 'Aslında tamamlanmadı',
@@ -62,7 +62,7 @@ export default {
 		label: {
 			done: 'Tamamlandı',
 			paid: 'Ödendi',
-			bought: 'Satın alındı',
+			bought: 'Alındı',
 			added: 'Alışveriş listesine eklendi',
 			fixedCosts: 'Sabit giderlere eklendi',
 			charged: 'Sabit giderlerden otomatik eklendi',
@@ -70,7 +70,7 @@ export default {
 			chores: 'Temizlik çizelgesine eklendi',
 		},
 		many: {
-			bought: '{self, select, yes {{count} şey satın aldın.} other {{count} şey satın aldı.}}',
+			bought: '{self, select, yes {{count} şey aldın.} other {{count} şey aldı.}}',
 			added:
 				'{self, select, yes {alışveriş listesine {count} şey ekledin.} other {alışveriş listesine {count} şey ekledi.}}',
 			fixedCosts:

@@ -19,7 +19,7 @@ export default {
 		flatApp: 'De app voor huisgenoten',
 		guide: 'Gids voor woongroepen',
 	},
-	hero: { title: 'Poetsen, boodschappen en geld voor jullie huis', inside: 'Wat erin zit' },
+	hero: { title: 'Schoonmaken, boodschappen en geld voor jullie huis', inside: 'Wat erin zit' },
 	membership: {
 		title: 'Je huizen',
 		open: 'Huis openen',

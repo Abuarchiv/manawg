@@ -86,16 +86,16 @@ export default {
 	},
 	firstSteps: {
 		heading: 'Nasıl başlanır',
-		chore: { title: 'Çizelge oluşturun', detail: 'Kim neyi ne sıklıkla temizler' },
-		shopping: { title: 'Alışverişi listeleyin', detail: 'Herkes için tek liste' },
-		expense: { title: 'Gider ekleyin', detail: 'Tutarı bölüşün' },
+		chore: { title: 'Çizelge oluştur', detail: 'Kim neyi ne sıklıkla temizler' },
+		shopping: { title: 'Alışverişi listele', detail: 'Herkes için tek liste' },
+		expense: { title: 'Gider ekle', detail: 'Tutarı bölüştür' },
 	},
 	welcome: {
 		titleAlone: 'Ev arkadaşlarını çağır',
 		title: 'Eviniz hazır',
-		descriptionAlone: 'Herkese bağlantıyı gönder, her şeyi birlikte görün.',
+		descriptionAlone: 'Herkese bağlantıyı gönder, her şeyi birlikte görürsünüz.',
 		dismiss: 'Gizle',
-		descriptionRoommateIn: '{name} artık evde. İlk gider veya alışverişle başlayın.',
+		descriptionRoommateIn: '{name} artık evde. İlk gider veya alışverişle başla.',
 		addExpense: 'Gider ekle',
 	},
 	inviteCard: {

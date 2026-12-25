@@ -67,7 +67,7 @@ export default {
 	inventoryCreated: { feed: `${v('dodajesz', 'dodaje')} do zapasów: {name}.` },
 	inventoryUpdated: { feed: `${v('zmieniasz', 'zmienia')} w zapasach: {name}.` },
 	inventoryDeleted: {
-		feed: `${v('usuwasz', 'usuwa')} z zapasów {hasName, select, yes {pozycję: {name}} other {jedną pozycję}}.`,
+		feed: `${v('usuwasz', 'usuwa')} z zapasów {hasName, select, yes {rzecz: {name}} other {jedną rzecz}}.`,
 	},
 	inventoryConsumed: {
 		feed: `${v('zużywasz', 'zużywa')} z zapasów: {name}, {quantity} {unitKey, select, piece {{count, plural, one {szt.} few {szt.} many {szt.} other {szt.}}} litre {L} kilogram {kg} roll {{count, plural, =1 {rolka} one {rolka} few {rolki} many {rolek} other {rolki}}} pack {{count, plural, =1 {opakowanie} one {opakowanie} few {opakowania} many {opakowań} other {opakowania}}} other {{unit}}}.`,

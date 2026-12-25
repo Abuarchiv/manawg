@@ -115,7 +115,7 @@ export default {
 		pending: 'Uscita in corso…',
 		failed: 'Impossibile uscire dall’account. Riprova.',
 		pushNotice:
-			'La sessione è chiusa, ma non è stato possibile disattivare in modo affidabile le notifiche push in questo browser. Disattiva le notifiche del sito nelle impostazioni del browser.',
+			'Hai effettuato l’uscita, ma non è stato possibile disattivare in modo affidabile le notifiche push in questo browser. Disattiva le notifiche del sito nelle impostazioni del browser.',
 	},
 	accountWgs: {
 		title: 'Le tue case',
@@ -223,7 +223,7 @@ export default {
 		},
 	},
 	accountDelete: {
-		hint: 'Elimina il tuo account e i tuoi dati di accesso. Esci da tutte le case; le voci e i saldi aperti restano per gli altri.',
+		hint: 'Elimina il tuo account e i tuoi dati di accesso. Esci da tutte le case; le voci e gli importi da saldare restano per gli altri.',
 		trigger: 'Elimina account per sempre',
 		confirmWord: 'ELIMINA',
 		dialogTitle: 'Eliminare l’account per sempre?',

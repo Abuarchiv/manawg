@@ -201,7 +201,7 @@ export default {
 			'{mode, select, leave {Não foi possível sair da casa. A tua participação mantém-se. Tenta novamente.} other {Não foi possível guardar a saída. Tenta novamente.}}',
 		title: '{mode, select, leave {Sair desta casa?} other {Registar a saída de {name}?}}',
 		description:
-			'{mode, select, leave {A tua participação nesta casa será desativada. Os teus registos e os saldos em aberto mantêm-se. Um admin ativo pode reativar-te mais tarde.} other {{name} perde o acesso a esta casa. O histórico e os saldos em aberto mantêm-se. Um admin ativo pode reativar o acesso mais tarde.}}',
+			'{mode, select, leave {A tua participação nesta casa será desativada. Os teus registos e os saldos em aberto mantêm-se. Um admin ativo pode reintegrar-te mais tarde.} other {{name} perde o acesso a esta casa. O histórico e os saldos em aberto mantêm-se. Um admin ativo pode reintegrar essa pessoa mais tarde.}}',
 		checking: 'A verificar saldos em aberto…',
 		loadFailed:
 			'Não foi possível carregar os saldos em aberto. {mode, select, leave {Podes sair na mesma.} other {Podes registar a saída na mesma.}}',
@@ -236,7 +236,7 @@ export default {
 		details: 'Detalhes do erro',
 		reload: 'Recarregar',
 		tryAgainBody: 'Tenta novamente.',
-		wgTitle: 'Não é possível carregar a página inicial neste momento',
+		wgTitle: 'Não é possível carregar o início neste momento',
 		body: 'Tenta novamente daqui a pouco.',
 	},
 	notFound: {

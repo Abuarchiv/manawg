@@ -107,7 +107,7 @@ export default {
 		nameTaken: 'To imię jest już zajęte w tym mieszkaniu.',
 		full: 'To mieszkanie jest już pełne.',
 		deactivated:
-			'W tym mieszkaniu masz zapisaną wyprowadzkę. Admin może ponownie aktywować twoje członkostwo.',
+			'W tym mieszkaniu masz zapisaną wyprowadzkę. Admin może przywrócić twoje członkostwo.',
 		joinInsertFailed: 'Nie udało się zapisać dołączenia: sprawdź mieszkanie i spróbuj ponownie.',
 		joinRetry: 'Nie udało się dokończyć dołączania: spróbuj ponownie za chwilę.',
 		nameInvalid: 'Twoje imię musi mieć od 1 do {max, number} znaków.',
@@ -150,7 +150,7 @@ export default {
 		descCreate: 'Nadaj mieszkaniu nazwę. Potem zaprosisz współlokatorów.',
 		descChooseNone: 'Nie masz jeszcze mieszkania. Utwórz nowe lub dołącz z zaproszeniem.',
 		movedOut:
-			'W mieszkaniu {code} masz zapisaną wyprowadzkę. Admin może ponownie aktywować twoje członkostwo.',
+			'W mieszkaniu {code} masz zapisaną wyprowadzkę. Admin może przywrócić twoje członkostwo.',
 		deniedLink:
 			'Link do mieszkania {code} jest nieaktualny albo to konto do niego nie należy. Wybierz jedno ze swoich mieszkań lub dołącz z zaproszeniem.',
 		authCheckFailed: 'Nie udało się teraz sprawdzić logowania.',

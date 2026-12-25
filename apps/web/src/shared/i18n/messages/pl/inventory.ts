@@ -75,7 +75,7 @@ export default {
 	toList: {
 		subject: 'Nie udało się dodać „{name}” do listy zakupów',
 		failed: 'Nie udało się dodać „{name}” do listy zakupów. Spróbuj ponownie.',
-		keyUnavailable: 'Nie udało się bezpiecznie wysłać pozycji. Spróbuj ponownie.',
+		keyUnavailable: 'Nie udało się bezpiecznie wysłać rzeczy. Spróbuj ponownie.',
 	},
 	quick: {
 		title: 'Szybkie uzupełnianie',
@@ -86,7 +86,7 @@ export default {
 		close: 'Zamknij',
 		failed: 'Nie udało się uzupełnić „{name}”',
 		failedRetry: 'Nie udało się uzupełnić „{name}”. Spróbuj ponownie.',
-		gone: '{name}: tej pozycji już nie ma i została usunięta z listy.',
+		gone: '{name}: tej rzeczy już nie ma i została usunięta z listy.',
 		increaseByAria: '{name}: zwiększ o {amount}',
 	},
 	restockPrompt: {
@@ -128,9 +128,9 @@ export default {
 		changedMeanwhile:
 			'Ta rzecz zmieniła się w międzyczasie. Wczytano najnowszą wersję. Sprawdź ją i zapisz ponownie.',
 		nameInvalid: 'Wpisz prawidłową nazwę.',
-		subject: 'Nie udało się zapisać pozycji',
-		fallback: 'Nie udało się zapisać pozycji. Spróbuj ponownie.',
-		keyUnavailable: 'Nie udało się bezpiecznie zapisać pozycji. Spróbuj ponownie.',
+		subject: 'Nie udało się zapisać rzeczy',
+		fallback: 'Nie udało się zapisać rzeczy. Spróbuj ponownie.',
+		keyUnavailable: 'Nie udało się bezpiecznie zapisać rzeczy. Spróbuj ponownie.',
 	},
 	update: {
 		keyUnavailable: 'Nie udało się bezpiecznie wysłać aktualizacji. Spróbuj ponownie.',

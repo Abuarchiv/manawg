@@ -35,7 +35,7 @@ export default {
 	templates: {
 		bathroom: 'Badkamer schoonmaken',
 		kitchen: 'Keuken dweilen',
-		rubbish: 'Afval buiten zetten',
+		rubbish: 'Afval buitenzetten',
 		hallway: 'Gang stofzuigen',
 	},
 	shared: { nobody: 'Niemand', you: 'jij' },
@@ -100,7 +100,7 @@ export default {
 			'{title} is klaar. {assignee, select, self {Jij bent} other {{name} is}} weer aan de beurt op {date}.',
 		undone: '{title} staat weer open.',
 		undoUnavailable: 'Al gewijzigd, ongedaan maken kan niet meer',
-		undoFailed: 'Ongedaan maken is niet gelukt. De taak blijft afgerond.',
+		undoFailed: 'Ongedaan maken is niet gelukt. De taak blijft als klaar gemarkeerd.',
 	},
 	completeDialog: {
 		trigger: {
@@ -173,7 +173,7 @@ export default {
 		title: 'Nieuwe schoonmaaktaak',
 		editTitle: 'Taak bewerken',
 		task: 'Taak',
-		taskPlaceholder: 'bijv. Afval buiten zetten',
+		taskPlaceholder: 'bijv. Afval buitenzetten',
 		rhythm: 'Herhaling',
 		firstDue: 'Eerste keer',
 		due: 'Uiterlijk op',

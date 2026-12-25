@@ -67,12 +67,12 @@ export default {
 		allRecognised: 'Tutti i nomi sono stati riconosciuti automaticamente. Controllali.',
 		noNames: 'Nessun nome trovato.',
 		suggestion: 'Suggerimento, controlla',
-		selectAria: 'Scegli il coinquilino per {name}',
+		selectAria: 'Scegli il membro per {name}',
 		unassigned: 'Abbina',
 		skip: 'Escludi',
 		skipHint:
 			'Le spese con {name} non vengono importate, per esempio perché non abita più in casa.',
-		required: 'Scegli un coinquilino.',
+		required: 'Scegli un membro della casa.',
 		shared: '{member} ha già l’abbinamento con {other}. Entrambe le quote vanno a {member}.',
 	},
 	preview: {
@@ -154,7 +154,7 @@ export default {
 		memberDeactivated: 'Il tuo accesso a questa casa non è più attivo. Entra di nuovo nella casa.',
 		memberNotInWg:
 			'Almeno un abbinamento non appartiene più a questa casa. Controlla gli abbinamenti.',
-		mappingIncomplete: 'Abbina ogni nome a un coinquilino.',
+		mappingIncomplete: 'Abbina ogni nome a un membro della casa.',
 		payloadChanged: 'I dati sono cambiati dopo l’anteprima. Crea di nuovo l’anteprima.',
 		payloadTooLarge:
 			'Il file è troppo grande. Scegline uno più piccolo (CSV fino a 5 MB, immagine fino a 10 MB).',

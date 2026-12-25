@@ -203,15 +203,15 @@ export default {
 		title:
 			'{mode, select, leave {Lasciare questa casa?} other {Segnare che {name} ha lasciato la casa?}}',
 		description:
-			'{mode, select, leave {Il tuo accesso a questa casa verrà disattivato. Le tue voci e i saldi aperti restano. Un admin attivo potrà riattivarlo più avanti.} other {{name} perde l’accesso a questa casa. Cronologia e saldi aperti restano. Un admin attivo potrà riattivare l’accesso più avanti.}}',
-		checking: 'Controllo dei saldi aperti…',
+			'{mode, select, leave {Il tuo accesso a questa casa verrà disattivato. Le tue voci e gli importi da saldare restano. Un admin attivo potrà riammetterti più avanti.} other {{name} perde l’accesso a questa casa. Cronologia e importi da saldare restano. Un admin attivo potrà riammettere {name} più avanti.}}',
+		checking: 'Controllo degli importi da saldare…',
 		loadFailed:
-			'Impossibile caricare i saldi aperti. {mode, select, leave {Puoi lasciare la casa comunque.} other {Puoi registrare l’uscita comunque.}}',
-		none: 'Nessun saldo aperto.',
+			'Impossibile caricare gli importi da saldare. {mode, select, leave {Puoi lasciare la casa comunque.} other {Puoi registrare l’uscita comunque.}}',
+		none: 'Nessun importo da saldare.',
 		remain:
-			'I saldi aperti restano anche dopo {mode, select, leave {la tua uscita} other {l’uscita}}:',
+			'Gli importi da saldare restano anche dopo {mode, select, leave {la tua uscita} other {l’uscita}}:',
 		finalMail:
-			'{mode, select, leave {Ricevi per e-mail un ultimo riepilogo dei tuoi saldi aperti.} other {{name} riceve per e-mail un ultimo riepilogo dei saldi aperti.}}',
+			'{mode, select, leave {Ricevi per e-mail un ultimo riepilogo dei tuoi importi da saldare.} other {{name} riceve per e-mail un ultimo riepilogo degli importi da saldare.}}',
 		cancelLeaveLabel: 'Annulla l’uscita dalla casa',
 		confirmLeaveLabel: 'Lascia la casa',
 		confirm: '{mode, select, leave {Lascia} other {Segna uscita}}',

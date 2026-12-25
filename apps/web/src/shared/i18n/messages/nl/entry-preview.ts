@@ -8,7 +8,7 @@ export default {
 	tick: 'Afvinken',
 	chores: {
 		bathroom: 'Badkamer schoonmaken',
-		trash: 'Vuilnis buitenzetten',
+		trash: 'Afval buitenzetten',
 		kitchen: 'Keuken schoonmaken',
 		today: 'vandaag',
 		tomorrow: 'morgen',
@@ -101,7 +101,7 @@ export default {
 		pizzaWhen: 'gisteren',
 		dishsoap: 'heeft afwasmiddel gekocht',
 		dishsoapWhen: 'gisteren',
-		trash: 'heeft het vuilnis buitengezet',
+		trash: 'heeft het afval buitengezet',
 		trashWhen: 'op maandag',
 	},
 	chat: {

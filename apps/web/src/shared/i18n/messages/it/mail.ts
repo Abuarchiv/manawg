@@ -77,15 +77,15 @@ export default {
 	},
 	moveOut: {
 		subject: 'La tua uscita da {wgName}',
-		preheaderOpen: 'I tuoi saldi aperti al momento dell’uscita.',
+		preheaderOpen: 'I tuoi importi da saldare al momento dell’uscita.',
 		preheaderSettled: 'È tutto saldato.',
 		title: 'Hai lasciato {wgName}.',
 		intro:
 			'Ecco il riepilogo finale di {wgName}. Le tue voci restano nella casa, così gli importi continuano a tornare per tutti gli altri.',
-		settled: 'Non hai saldi aperti. È tutto saldato.',
+		settled: 'Non hai importi da saldare. È tutto saldato.',
 		row: '{direction, select, owes {A {name}} other {Da {name}}}',
 		settleUp:
-			'Salda direttamente con i coinquilini. Se serve, un admin della casa può riattivare il tuo accesso.',
+			'Salda direttamente con i coinquilini. Se serve, un admin della casa può riammetterti.',
 		footer: 'Questa e-mail arriva una sola volta, quando lasci una casa.',
 	},
 	statement: {

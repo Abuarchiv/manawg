@@ -65,7 +65,7 @@ export default {
 		choreChangedEdit:
 			'La tâche a été modifiée entre-temps. La dernière version est chargée et ta saisie est conservée. Vérifie-la et enregistre à nouveau.',
 		swapPostSubject: 'Impossible de publier la demande d’échange',
-		takeOverSubject: 'Impossible de reprendre la tâche',
+		takeOverSubject: 'Impossible de prendre la tâche',
 		removeSubject: 'Impossible de supprimer la tâche',
 		skipSubject: 'Impossible de passer ce tour',
 		notesInvalid: 'La note peut comporter au maximum {max} caractères.',
@@ -227,7 +227,7 @@ export default {
 		keyUnavailable: 'Impossible d’enregistrer l’absence de façon fiable. Réessaie.',
 		savedOffline: 'Enregistré hors ligne. Le planning ménage tient déjà compte de l’absence.',
 		saved:
-			'Absence enregistrée. Les nouvelles attributions ignorent cette personne, et les colocs peuvent reprendre les tâches déjà attribuées.',
+			'Absence enregistrée. Les nouvelles attributions ignorent cette personne, et les colocs peuvent prendre les tâches déjà attribuées.',
 		storageBlocked:
 			'Le stockage hors ligne est bloqué. Impossible de retirer l’absence en attente.',
 		queuedRemoved: 'L’absence en attente hors ligne a été retirée.',
