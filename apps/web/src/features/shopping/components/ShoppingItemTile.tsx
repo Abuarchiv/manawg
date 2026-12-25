@@ -15,6 +15,7 @@ import { haptic } from '@/shared/lib/haptics';
 import type { MemberInfo } from '@/shared/lib/member-types';
 import { dropIntoCart } from './fly-photo';
 import { GroceryPhoto } from './GroceryPhoto';
+import { ITEM_BOX, ITEM_PHOTO } from './item-grid';
 import styles from './shopping.module.css';
 
 /** See `.cart` in the styles. */
@@ -55,13 +56,6 @@ export function RowDetail({
 	}
 	return unsent ? <output aria-live="polite">{t('sentLater')}</output> : children;
 }
-
-/** Three across a phone; large text takes one away before a name breaks. */
-export const ITEM_GRID =
-	'grid grid-cols-[repeat(auto-fill,minmax(max(5.5rem,calc((100%-1rem)/3)),1fr))] gap-x-2 gap-y-3';
-/** Optical size of the photo in it. */
-export const ITEM_BOX = 96;
-export const ITEM_PHOTO = 'aspect-square w-full rounded-2xl';
 
 /**
  * An item on the open list as a picture with the face of whoever put it there. A tap on the picture ticks it off, a tap on the name opens

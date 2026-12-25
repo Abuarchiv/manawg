@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ITEM_GRID, ITEM_PHOTO } from './ShoppingItemTile';
+import { ITEM_GRID, ITEM_PHOTO } from './item-grid';
 
 const TILES = 9;
 
