@@ -239,6 +239,11 @@ reads (a detail view, a lookup next to a list), never for a second copy of a col
 pages through its history, so its refresh loop is a separate framework-free module
 (`features/chat/chat-refresh.ts`).
 
+The start page is the one page whose first HTML already carries its data: on a page load the server
+reads the dashboard and `CachedFetchSeed` (`core/hooks/cached-fetch-seed.tsx`) puts it into that
+cache. Tab changes render from the cache and skip the read. What the server renders there must not
+depend on the device's time zone; events, which do, still load in the browser.
+
 Other client hooks that several features share live in `core/hooks/` (`use-confirm-delete.ts`,
 `use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
 `core/offline/use-offline-queue-sync.ts`. Hook files are kebab-case (`use-*.ts`), enforced by

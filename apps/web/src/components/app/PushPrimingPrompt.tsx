@@ -34,7 +34,7 @@ function rememberDismissed(): void {
 
 /**
  * One-time inline offer to enable push. Mounted for every member with a resolved identity
- * (see app/wg/[code]/page.tsx), so it shows up on a fresh device without join/create flows
+ * (see app/wg/[code]/_components/WgHome.tsx), so it shows up on a fresh device without join/create flows
  * knowing about it. `Notification.requestPermission()` runs only from the member's tap on the
  * card, never automatically.
  */

@@ -1,148 +1,33 @@
-'use client';
+import { headers } from 'next/headers';
+import { loadDashboardData } from '@/composition/dashboard-data';
+import { loadWgViewer } from '@/core/guards/load-wg-viewer';
+import { CachedFetchSeed } from '@/core/hooks/cached-fetch-seed';
+import { isValidShareCode, normalizeShareCode } from '@/core/utils/share-code';
+import { loadFixtureWgView } from '@/fixtures/pages';
+import { WgHome } from './_components/WgHome';
 
-import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
-import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
-import { useWg } from '@/components/wg/WgContextProvider';
-import { tellActivity } from '@/composition/stories';
-import { calendarDayDistance } from '@/features/chores/chore-status';
-import { ForYouSection } from './_components/ForYouSection';
-import { StartSkeleton } from './_components/StartSkeleton';
-import { FailedStage } from './_components/StartStage';
-import {
-	type FirstStep,
-	FirstSteps,
-	StartWelcome,
-	useStartWelcome,
-} from './_components/StartWelcome';
-import { StoryTray } from './_components/StoryTray';
-import { WgFeed } from './_components/WgFeed';
-import { useHomeChoreCompletion } from './_hooks/use-home-chore-completion';
-import { useHomeData } from './_hooks/use-home-data';
-import { useHomeView } from './_hooks/use-home-view';
-import { useLastSeen } from './_hooks/use-last-seen';
-import { useReplies } from './_hooks/use-replies';
+/**
+ * The dashboard for the first paint of a page load. Moving between tabs renders from the client's
+ * cache, so those requests (no `document` destination) skip the queries, and so does a browser
+ * that does not send the header. Without data the page reads the dashboard itself.
+ */
+async function loadFirstDashboard(code: string) {
+	if ((await headers()).get('sec-fetch-dest') !== 'document') return null;
+	if (!isValidShareCode(code) || loadFixtureWgView(code)) return null;
+	const access = (await loadWgViewer(code))?.access;
+	if (!access) return null;
+	// The page's own read reports the failure and offers to try again.
+	const data = await loadDashboardData(access.id, access.memberId, code).catch(() => null);
+	return data && { memberId: access.memberId, data };
+}
 
-const PushPrimingPrompt = dynamic(
-	() => import('@/components/app/PushPrimingPrompt').then((m) => m.PushPrimingPrompt),
-	{ ssr: false },
-);
-
-export default function WgHomePage() {
-	const t = useTranslations('home.page');
-	const tEvents = useTranslations('events');
-	const { wg, identity, members } = useWg();
-	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
-	const home = useHomeData(wg.shareCode, identity);
-	const { data, error } = home;
-	const completion = useHomeChoreCompletion({
-		wg,
-		identity,
-		members,
-		readAt: data?.generatedAt,
-		reload: home.load,
-	});
-	const lastSeen = useLastSeen(wg.id, identity.memberId, data?.generatedAt);
-	const view = useHomeView({
-		data,
-		eventOccurrences: home.eventOccurrences,
-		agendaNow: home.agendaNow,
-		shareCode: wg.shareCode,
-		memberId: identity.memberId,
-		hiddenOccurrences: completion.hiddenOccurrences,
-		queuedOccurrences: completion.queuedOccurrences,
-	});
-
-	const told = useMemo(() => tellActivity(data?.activity ?? []), [data?.activity]);
-	const replies = useReplies(told, home.load);
-	const doneToday = told.find(
-		(story) =>
-			story.kind === 'chore' &&
-			story.memberId === identity.memberId &&
-			calendarDayDistance(story.timestamp, Date.now()) === 0,
-	)?.subjects[0];
-
-	// Entries do not make the WG complete: until a second person lives in it, the invitation
-	// stays at the top (until dismissed) instead of vanishing with the first expense.
-	const stillAlone = Boolean(data) && members.filter((member) => member.active).length < 2;
-	const welcome = useStartWelcome();
-	const showsWelcome = (view.isNewWg || stillAlone) && welcome.visible;
-
-	// The stage above already asks for one of them: the welcome for the invitation or the first
-	// expense, without it for the cleaning rota.
-	const onStage = showsWelcome ? (stillAlone ? 'invite' : 'expense') : 'chore';
-	const started = {
-		chore: view.hasPlan,
-		shopping: data?.setup.hasShoppingItem,
-		expense: data?.setup.hasExpense,
-	};
-	const steps = (['chore', 'shopping', 'expense'] satisfies FirstStep[]).filter(
-		(step) => !started[step] && step !== onStage,
-	);
-
-	const frame = 'mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col';
-
-	if (!data) {
-		if (!error) return <StartSkeleton />;
-		return (
-			<div className={frame}>
-				<FailedStage message={error} busy={home.loading} onRetry={() => void home.load()} />
-			</div>
-		);
-	}
-
-	// With a chore of their own, "tell me when it is my turn" is worth asking before the feed.
-	const pushFirst = !showsWelcome && Boolean(view.nextOwnChore ?? view.waitingChore);
-	const pushPriming = <PushPrimingPrompt code={wg.shareCode} memberId={identity.memberId} />;
-
+export default async function WgHomePage({ params }: { params: Promise<{ code: string }> }) {
+	const code = normalizeShareCode((await params).code);
+	const first = await loadFirstDashboard(code);
+	if (!first) return <WgHome />;
 	return (
-		<div className={frame}>
-			<ForYouSection
-				items={[...view.forYouItems, ...view.nextEvents]}
-				nextOwnChore={view.nextOwnChore}
-				waitingChore={view.waitingChore}
-				hasPlan={view.hasPlan}
-				choresHref={`${wgBaseHref}/chores`}
-				completion={completion}
-				doneToday={doneToday}
-				tray={
-					<StoryTray
-						activity={data.activity}
-						replies={replies}
-						invites={stillAlone || view.isNewWg}
-					/>
-				}
-				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
-			>
-				{pushFirst && pushPriming}
-				{/* Offline with data on screen: the offline bar already says so. */}
-				{error && home.online && (
-					<LoadErrorBanner
-						message={t('staleData', { error })}
-						onRetry={() => void home.load()}
-						busy={home.loading}
-						retryLabel={t('reload')}
-					/>
-				)}
-				{!error && home.eventsFailed && home.online && (
-					<LoadErrorBanner
-						message={tEvents('load.events')}
-						onRetry={() => void home.load()}
-						busy={home.loading}
-						retryLabel={t('reload')}
-					/>
-				)}
-				{stillAlone && !showsWelcome && <SoloInviteRow />}
-				{!view.isNewWg && (
-					<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
-				)}
-				{(view.isNewWg || told.length === 0) && steps.length > 0 && (
-					<FirstSteps wgBaseHref={wgBaseHref} steps={steps} />
-				)}
-				{!pushFirst && pushPriming}
-			</ForYouSection>
-		</div>
+		<CachedFetchSeed url={`/api/wg/${encodeURIComponent(code)}/dashboard`} {...first}>
+			<WgHome />
+		</CachedFetchSeed>
 	);
 }

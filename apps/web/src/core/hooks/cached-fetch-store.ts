@@ -61,6 +61,26 @@ export function readCachedSnapshot<T>(key: string): CachedSnapshot<T> {
 	);
 }
 
+export function loadedSnapshot<T>(data: T): CachedSnapshot<T> {
+	return {
+		...emptyCachedSnapshot,
+		data,
+		serverData: data,
+		isLoading: false,
+		serverRevision: 1,
+	};
+}
+
+/**
+ * Fills an entry with a server read. Data this tab already has is newer and stays; a first GET
+ * that is still running (the shell hydrates before the page) goes on and replaces the seed.
+ */
+export function seedCache(key: string, snapshot: CachedSnapshot<unknown>): void {
+	const current = readCachedSnapshot(key);
+	if (current.data !== undefined) return;
+	cache.set(key, { ...snapshot, isFetching: current.isFetching, version: current.version });
+}
+
 function notify(key: string): void {
 	for (const listener of listeners.get(key) ?? []) listener();
 }

@@ -13,6 +13,8 @@ export function When({ timestamp, className }: { timestamp: string; className?: 
 	return (
 		<time
 			dateTime={timestamp}
+			// A minute can pass between the server's HTML and the hydration.
+			suppressHydrationWarning
 			className={cn('shrink-0 text-meta text-muted-foreground', className)}
 		>
 			{ago.key === 'common.time.date' ? dayLabel(timestamp, locale) : message(ago)}

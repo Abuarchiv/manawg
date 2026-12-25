@@ -19,9 +19,11 @@ mock.module('@/core/infra/api-client', {
 const {
 	cacheKey,
 	fetchAndCache,
+	loadedSnapshot,
 	prefetchCachedFetch,
 	readCachedSnapshot,
 	refreshCacheEntry,
+	seedCache,
 	updateCache,
 } = await import('../src/core/hooks/cached-fetch-store.ts');
 
@@ -182,4 +184,19 @@ test('the idle warm-up skips an entry that already holds data and fills an empty
 	await prefetchCachedFetch(emptyUrl, { memberId: 'member' });
 	assert.equal(calls, 2);
 	assert.deepEqual(readCachedSnapshot<string[]>(cacheKey(emptyUrl, 'member')).data, ['server']);
+});
+
+test('a server read shows at once, gives way to the running GET and never replaces newer data', async () => {
+	const response = deferred<FetchResult>();
+	transport.apiFetch = () => response.promise;
+	const key = freshKey();
+	const running = fetchAndCache(key, '/api/items', {});
+	seedCache(key, loadedSnapshot(['html']));
+	assert.deepEqual(readCachedSnapshot<string[]>(key).data, ['html']);
+	assert.equal(readCachedSnapshot(key).isLoading, false);
+	response.resolve({ ok: true, data: ['api'] });
+	await running;
+	assert.deepEqual(readCachedSnapshot<string[]>(key).data, ['api']);
+	seedCache(key, loadedSnapshot(['html again']));
+	assert.deepEqual(readCachedSnapshot<string[]>(key).data, ['api']);
 });
