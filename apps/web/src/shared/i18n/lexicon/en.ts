@@ -13,6 +13,11 @@ export default {
 		connectors: ['of'],
 		bareConnectors: ['of'],
 		noContents: ['with', 'without', 'for', 'and', 'or'],
+		weakUnits: ['pc'],
+		compounds: [
+			...['pot noodle', 'pot noodles', 'pot roast', 'tube sock', 'tube socks', 'roll on'],
+			...['tray bake', 'tray bakes', 'st ives', 'st. ives', 'st louis', 'st. louis'],
+		],
 		preserved: /passata|tomato (paste|puree)|(canned|tinned|chopped) tomato/,
 	},
 	money: { currencyWords: ['euro', 'euros', 'eur'] },
@@ -67,7 +72,8 @@ export default {
 	receipts: {
 		total: ['total', 'in total', 'grand total', 'amount due', 'balance due'],
 		subtotal: ['subtotal', 'sub total', 'sub-total'],
-		ignore: ['cash', 'change', 'vat', 'tax'],
+		ignore: ['cash', 'change', 'tax', 'vat amount'],
+		taxLabels: ['vat'],
 		paidBy: ['paid by'],
 		paymentMeans: [
 			...[

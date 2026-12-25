@@ -26,6 +26,9 @@ export default {
 		bareConnectors: [],
 		// "2 sacos do lixo" are bin bags, not two bags of "lixo".
 		noContents: ['com', 'sem', 'para', 'e', 'ou', 'do', 'da', 'dos', 'das'],
+		weakUnits: ['un', 'tubo', 'tubos', 'barra', 'barras', 'posta', 'postas'],
+		// A hot-water bottle and a cool bag.
+		compounds: ['bolsa de água quente', 'bolsa térmica', 'bolsas térmicas'],
 		preserved: /passata|polpa de tomate|concentrado de tomate|tomate pelado|tomate em lata/,
 	},
 	money: { currencyWords: ['euro', 'euros', 'eur'] },

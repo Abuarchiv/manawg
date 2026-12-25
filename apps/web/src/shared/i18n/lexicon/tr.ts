@@ -31,13 +31,15 @@ export default {
 		],
 		connectors: [],
 		bareConnectors: [],
+		weakUnits: ['file'],
+		// Behind the English "can": a plant's lifeblood and green plums.
+		compounds: ['can suyu', 'can eriği'],
 		noContents: ['ile', 'için', 've', 'veya', 'kapağı', 'açacağı', 'suyu', 'simidi', 'eriği'],
 		preserved: /passata|\bsalca|domates pures|konserve domates/,
 	},
 	money: {
 		currencyWords: [
-			// Capitals apart: the regex flag does not match "İ" to "i".
-			...['lira', 'liralık', 'LİRA', 'LİRALIK', 'lirası', 'türk lirası', 'tl'],
+			...['lira', 'liralık', 'lirası', 'türk lirası', 'tl'],
 			...['euro', 'euroluk', 'avro', '₺'],
 		],
 	},

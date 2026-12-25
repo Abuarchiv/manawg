@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { buildAnnouncementPrefill } from '../src/features/announcements/announcement-prefill';
+import { parseReceipt } from '../src/features/expenses/receipt';
 import { parseShoppingInput } from '../src/features/shopping/parse-shopping-input';
 import type { Locale } from '../src/shared/i18n/locale';
 import { parseWhen } from '../src/shared/lib/parse-when';
@@ -230,12 +232,139 @@ const WHEN: readonly (readonly [string, Locale, string | null, (keyof typeof NOW
 ];
 
 // Input, interface language, name, quantity.
-const SHOPPING: readonly (readonly [string, Locale, string, string])[] = [
+const SHOPPING: readonly (readonly [string, Locale, string, string | null])[] = [
 	['2 dağ çayı', 'tr', 'dağ çayı', '2'],
 	['1 dağ kekiği', 'tr', 'dağ kekiği', '1'],
 	['10 dag sera', 'pl', 'sera', '10 dag'],
 	['2 can suyu', 'tr', 'can suyu', '2'],
 	['2 can tomatoes', 'en', 'tomatoes', '2 can'],
+	['2 fette Burger', 'de', 'fette Burger', '2'],
+	['2 fette di pane', 'de', 'pane', '2 fette'],
+	['2 fette biscottate', 'it', 'fette biscottate', '2'],
+	['2 fette pane', 'it', 'pane', '2 fette'],
+	['2 Flaschen Van Nahmen Saft', 'de', 'Van Nahmen Saft', '2 Flaschen'],
+	['2 Packungen Van Houten Kakao', 'de', 'Van Houten Kakao', '2 Packungen'],
+	['2 pakken Van Houten', 'nl', 'Van Houten', '2 pakken'],
+	['2 zakken van de bakker', 'nl', 'zakken van de bakker', '2'],
+	['2 boxes freezer bags', 'en', 'freezer bags', '2 boxes'],
+	['2 boxes freezer bags', 'de', 'freezer bags', '2 boxes'],
+	['1 bag pour over coffee', 'en', 'pour over coffee', '1 bag'],
+	['1 bag pour over coffee', 'de', 'pour over coffee', '1 bag'],
+	['2 bottles Dos Equis', 'en', 'Dos Equis', '2 bottles'],
+	['2 bottles Dos Equis', 'de', 'Dos Equis', '2 bottles'],
+	['2 jars con queso', 'en', 'con queso', '2 jars'],
+	['2 jars con queso', 'de', 'con queso', '2 jars'],
+	['2 pot noodles', 'en', 'pot noodles', '2'],
+	['2 pot noodles', 'de', 'pot noodles', '2'],
+	['1 pot roast', 'en', 'pot roast', '1'],
+	['1 pot roast', 'de', 'pot roast', '1'],
+	['1 net curtain', 'en', 'net curtain', '1'],
+	['1 net curtain', 'de', 'net curtain', '1'],
+	['2 tube socks', 'en', 'tube socks', '2'],
+	['2 tube socks', 'de', 'tube socks', '2'],
+	['2 brick oven pizzas', 'en', 'brick oven pizzas', '2'],
+	['2 brick oven pizzas', 'de', 'brick oven pizzas', '2'],
+	['1 tray bake', 'en', 'tray bake', '1'],
+	['1 tray bake', 'de', 'tray bake', '1'],
+	['2 teen magazines', 'en', 'teen magazines', '2'],
+	['2 teen magazines', 'de', 'teen magazines', '2'],
+	['2 file folders', 'en', 'file folders', '2'],
+	['2 file folders', 'de', 'file folders', '2'],
+	['1 cassette player', 'en', 'cassette player', '1'],
+	['1 cassette player', 'de', 'cassette player', '1'],
+	['1 St Ives scrub', 'en', 'St Ives scrub', '1'],
+	['1 St Ives scrub', 'de', 'St Ives scrub', '1'],
+	['2 St. Louis ribs', 'en', 'St. Louis ribs', '2'],
+	['2 St. Louis ribs', 'de', 'St. Louis ribs', '2'],
+	['2 chili peppers', 'en', 'chili peppers', '2'],
+	['2 chili peppers', 'de', 'chili peppers', '2'],
+	['1 pond pump', 'en', 'pond pump', '1'],
+	['1 pond pump', 'de', 'pond pump', '1'],
+	['2 sacchetti freezer', 'it', 'sacchetti freezer', '2'],
+	['2 brick di latte', 'it', 'latte', '2 brick'],
+	['1 cassette di mele', 'it', 'mele', '1 cassette'],
+	['2 brick latte', 'it', 'latte', '2 brick'],
+	['2 pots île flottante', 'fr', 'île flottante', '2 pots'],
+	['2 pots île flottante', 'de', 'île flottante', '2 pots'],
+	['2 barquettes dos de cabillaud', 'fr', 'dos de cabillaud', '2 barquettes'],
+	['2 barquettes dos de cabillaud', 'de', 'dos de cabillaud', '2 barquettes'],
+	['1 chili con carne', 'fr', 'chili con carne', '1'],
+	['1 chili con carne', 'de', 'chili con carne', '1'],
+	['2 St Môret', 'fr', 'St Môret', '2'],
+	['2 St Môret', 'de', 'St Môret', '2'],
+	['2 St Marcellin', 'fr', 'St Marcellin', '2'],
+	['2 St Marcellin', 'de', 'St Marcellin', '2'],
+	['1 tubo flessibile', 'it', 'tubo flessibile', '1'],
+	['1 tubo flessibile', 'de', 'tubo flessibile', '1'],
+	['1 barra led', 'it', 'barra led', '1'],
+	['1 barra led', 'de', 'barra led', '1'],
+	['1 box doccia', 'it', 'box doccia', '1'],
+	['1 box doccia', 'de', 'box doccia', '1'],
+	['1 roll on', 'it', 'roll on', '1'],
+	['1 roll on', 'de', 'roll on', '1'],
+	['1 pc portatile', 'it', 'pc portatile', '1'],
+	['1 pc portatile', 'de', 'pc portatile', '1'],
+	['2 pacchi de cecco', 'it', 'de cecco', '2 pacchi'],
+	['2 pacchi de cecco', 'de', 'de cecco', '2 pacchi'],
+	['1 pc tower', 'en', 'tower', '1 pc'],
+	['1pc tower', 'de', 'tower', '1pc'],
+	['1 St Butter', 'de', 'Butter', '1 St'],
+	['2 tubo de pasta', 'de', 'pasta', '2 tubo'],
+	['2 postas de salmão', 'de', 'salmão', '2 postas'],
+	['Leite 2 un', 'de', 'Leite', '2 un'],
+	['1 tubo pasta', 'pt', 'pasta', '1 tubo'],
+	['1 barra chocolate', 'pt', 'chocolate', '1 barra'],
+	['6 un ovos', 'pt', 'ovos', '6 un'],
+	['2 sacos gelo', 'pt', 'gelo', '2 sacos'],
+	['1 bolsa de água quente', 'pt', 'bolsa de água quente', '1'],
+	['1 bolsa térmica', 'pt', 'bolsa térmica', '1'],
+	['2 chili verdes', 'pt', 'chili verdes', '2'],
+	['2 chili com carne', 'pt', 'chili com carne', '2'],
+	['2 sacos do lixo', 'pt', 'sacos do lixo', '2'],
+	['2 bolsas patatas', 'es', 'patatas', '2 bolsas'],
+	['2 botes con tapa', 'es', 'botes con tapa', '2'],
+	["2 of 3 paprika's", 'nl', "2 of 3 paprika's", null],
+	["2 of 3 paprika's", 'de', "2 of 3 paprika's", null],
+	['2 pak de ruijter vlokken', 'nl', 'de ruijter vlokken', '2 pak'],
+	['2 pak de ruijter vlokken', 'de', 'de ruijter vlokken', '2 pak'],
+	['2 chili pepers', 'nl', 'chili pepers', '2'],
+	['2 chili pepers', 'de', 'chili pepers', '2'],
+	['1 net sinaasappels', 'nl', 'sinaasappels', '1 net'],
+	['1 pond gehakt', 'nl', 'gehakt', '1 pond'],
+	['2 teen knoflook', 'nl', 'knoflook', '2 teen'],
+	['2 chili czerwone', 'pl', 'chili czerwone', '2'],
+	['2 chili czerwone', 'de', 'chili czerwone', '2'],
+	['2 boş koli', 'tr', 'boş koli', '2'],
+	['2 boş koli', 'de', 'boş koli', '2'],
+	['3 boş kavanoz', 'tr', 'boş kavanoz', '3'],
+	['3 boş kavanoz', 'de', 'boş kavanoz', '3'],
+	['2 saç tokası', 'tr', 'saç tokası', '2'],
+	['2 saç tokası', 'de', 'saç tokası', '2'],
+	['1 saç kremi', 'tr', 'saç kremi', '1'],
+	['1 saç kremi', 'de', 'saç kremi', '1'],
+	['3 saç boyası', 'tr', 'saç boyası', '3'],
+	['3 saç boyası', 'de', 'saç boyası', '3'],
+	['6 un kurabiyesi', 'tr', 'un kurabiyesi', '6'],
+	['6 un kurabiyesi', 'de', 'un kurabiyesi', '6'],
+	['10 posta pulu', 'tr', 'posta pulu', '10'],
+	['10 posta pulu', 'de', 'posta pulu', '10'],
+	['2 paket et', 'tr', 'et', '2 paket'],
+	['2 paket et', 'de', 'et', '2 paket'],
+	['1 paket en büyük boy çöp poşeti', 'tr', 'en büyük boy çöp poşeti', '1 paket'],
+	['1 paket en büyük boy çöp poşeti', 'de', 'en büyük boy çöp poşeti', '1 paket'],
+	['1 kutu Van balı', 'tr', 'Van balı', '1 kutu'],
+	['1 kutu Van balı', 'de', 'Van balı', '1 kutu'],
+	['2 paket Van otlu peyniri', 'tr', 'Van otlu peyniri', '2 paket'],
+	['2 paket Van otlu peyniri', 'de', 'Van otlu peyniri', '2 paket'],
+	['3 paket bez', 'tr', 'bez', '3 paket'],
+	['3 paket bez', 'de', 'bez', '3 paket'],
+	['10 paket bez torba', 'tr', 'bez torba', '10 paket'],
+	['10 paket bez torba', 'de', 'bez torba', '10 paket'],
+	['Islak bez 2 paket', 'tr', 'Islak bez', '2 paket'],
+	['Islak bez 2 paket', 'de', 'Islak bez', '2 paket'],
+	['2 file soğan', 'tr', 'soğan', '2 file'],
+	['2 bos wortels', 'nl', 'wortels', '2 bos'],
+	['2 sac pommes', 'fr', 'pommes', '2 sac'],
 ];
 
 for (const [text, ui, expected, now = 'fri'] of WHEN) {
@@ -248,5 +377,89 @@ for (const [text, ui, expected, now = 'fri'] of WHEN) {
 for (const [text, ui, name, quantity] of SHOPPING) {
 	test(`parseShoppingInput(${text}) in ${ui}`, () => {
 		assert.deepEqual(parseShoppingInput(text, ui), { name, quantity });
+	});
+}
+
+// Receipt, interface languages, total in cents, shop (null: not checked), purchase lines, payer.
+const RECEIPTS: readonly (readonly [string, string, number, string | null, number?, string?])[] = [
+	['Getränke 24,00 EUR\nBezahlt von: Lydia', 'de', 2400, null, 1, 'Lydia'],
+	['Shop\nPaid by Lydia\nBread 3.00\nTOTAL 3.00', 'en de', 300, 'Shop', 2, 'Lydia'],
+	['Cena 30,00\nPagado por Lydia', 'es de', 3000, null, 1, 'Lydia'],
+	['Pizzeria Roma\nPizza 12,00\nTotaal 12,00\nBetaald door Lydia', 'nl de', 1200, null, 2, 'Lydia'],
+	['Shop\nBread 3.00\nPayé avec Lydia 3.00\nTOTAL 3.00', 'fr', 300, 'Shop', 3],
+	['Shop\nPin badge 2.00\nThread 2.00', 'en de', 200, 'Shop', 2],
+	['Jumbo\nBrood 2,00\nPIN 2,00', 'nl de', 200, 'Jumbo', 1],
+	['BAR MANOLO\nMadrid\nCaña 2,50\nTortilla 4,00\nTOTAL 6,50', 'es de', 650, 'BAR MANOLO'],
+	['Bar Manolo 23,50\nSupermercado 12,00', 'es de', 2350, null, 2],
+	['REWE\nMilch 1,00\nSUMME 1,00\nBAR 20,00', 'de en', 100, 'REWE', 2],
+	['REWE\nMilch 1,00\nBAR 20,00 EUR', 'de', 100, 'REWE', 1],
+	['REWE\nMilch 1,00\nSUMME 1,00\nBAR GEGEBEN 20,00', 'de en', 100, 'REWE', 2],
+	['REWE\nMilch 23,00\nSUMME 23,00\nSUMME BAR 50,00', 'de en', 2300, 'REWE'],
+	['Maestro Limpio 3,49\nPan 1,00', 'es de', 349, null, 2],
+	['Jumbo\nBrood 2,00\nMAESTRO 20,00', 'nl', 200, 'Jumbo', 1],
+	['Resto fianza 150,00\nLuz 40,00', 'es de', 15000, null, 2],
+	['Conad\nPane 1,00\nTOTALE 1,00\nResto 5,00', 'it de', 100, 'Conad', 2],
+	['Poissonnerie Martin\nBAR 12,90\nMOULES 6,00', 'fr', 1290, 'Poissonnerie Martin', 2],
+	['Resto 45,00\nCourses 23,50', 'fr de', 4500, null, 2],
+	['RESTO CHEZ PAUL\nSur place\nMenu 12,00', 'fr de', 1200, 'RESTO CHEZ PAUL', 1],
+	['BAR CENTRALE\nDOCUMENTO COMMERCIALE\n2 CAFFE 2,40\nTOTALE 2,40', 'it de', 240, 'BAR CENTRALE'],
+	['Bar Sport aperitivo 18,00\nPane 2,00', 'it de', 1800, null, 2],
+	['OFFICINA ROSSI\nCambio olio 45,00\nFiltro aria 15,00\nTOTALE 60,00', 'it de', 6000, null, 3],
+	['Cambio gomme 40,00\nLavaggio auto 12,00', 'it de', 4000, null, 2],
+	['Dia\nPan 1,00\nCambio 4,00', 'es', 100, 'Dia', 1],
+	[
+		'CASH & CARRY ROMA\nDOCUMENTO COMMERCIALE\nLatte 1,20\nTOTALE 1,20',
+		'it de',
+		120,
+		'CASH & CARRY ROMA',
+	],
+	['Maestro di sci 50,00\nSkipass 40,00', 'it de', 5000, null, 2],
+	['Slijterij Jansen\nVat Heineken 20L 65,00\nBekers 5,00', 'nl de', 6500, 'Slijterij Jansen', 2],
+	['Slijterij\nVat bier 65,00', 'nl de', 6500, 'Slijterij', 1],
+	['Shop\nBread 10.00\nVAT 21% 1.74', 'en nl', 1000, 'Shop', 1],
+	['Shop\nBread 10.00\nVAT: 1.74', 'en pl', 1000, 'Shop', 1],
+	['Shop\nBread 10.00\nVAT A 1.74 EUR', 'en pl', 1000, 'Shop', 1],
+	['Shop\nBread 10.00\n21% VAT 11.74', 'en pl', 1000, 'Shop', 1],
+	['REWE\nMilch 10,00\nUSt 19% 11,90', 'de tr', 1000, 'REWE', 1],
+	['REWE\nMilch 10,00\nUSt. 11,90', 'de tr', 1000, 'REWE', 1],
+	[
+		'BAR MLECZNY PRASOWY\nWarszawa\nPierogi 18,00\nKompot 5,00\nSUMA PLN 23,00',
+		'pl de',
+		2300,
+		'BAR MLECZNY PRASOWY',
+	],
+	['Rossmann\nBalsam do ust -20% 9,99\nSzampon 15,00', 'pl de', 1500, 'Rossmann', 2],
+	[
+		'Bar O Pescador\nLargo da Igreja\nCafé 1,40\nSandes 3,50\nTotal 4,90',
+		'pt',
+		490,
+		'Bar O Pescador',
+	],
+	['MAĞAZA\nÜST PİJAMA 199,99\nÇORAP 49,99', 'tr de', 19999, 'MAĞAZA', 2],
+	['MAĞAZA\nÜST GİYİM 299,90', 'tr de', 29990, 'MAĞAZA', 1],
+];
+
+for (const [text, uis, cents, shop, count, payer] of RECEIPTS) {
+	for (const ui of uis.split(' ') as Locale[]) {
+		test(`parseReceipt(${JSON.stringify(text)}) in ${ui}`, () => {
+			const found = parseReceipt(text, NOW.fri, ui);
+			assert.equal(found.amountCents, cents);
+			if (shop) assert.equal(found.merchant, shop);
+			if (count) assert.equal(found.lines.length, count);
+			if (payer) assert.equal(found.lines.at(-1)?.paidByName, payer);
+		});
+	}
+}
+
+// Input, interface language, prefilled amount.
+const AMOUNTS: readonly (readonly [string, Locale, string])[] = [
+	['KİRA 500 TÜRK LİRASI', 'tr', '500'],
+	['KİRA 500 TÜRK LİRASI', 'de', '500'],
+	['50 LİRALIK deterjan', 'tr', '50'],
+];
+
+for (const [text, ui, amount] of AMOUNTS) {
+	test(`buildAnnouncementPrefill(${text}) in ${ui}`, () => {
+		assert.equal(buildAnnouncementPrefill(text, ui).amountStr, amount);
 	});
 }

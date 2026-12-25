@@ -18,6 +18,8 @@ export default {
 		connectors: ['de', "d'", 'd’'],
 		bareConnectors: [],
 		noContents: ['avec', 'sans', 'pour', 'à', 'en', 'et', 'ou', 'poubelle', 'poubelles'],
+		// Cheeses, not "2 St" for two pieces.
+		compounds: ['st môret', 'st marcellin', 'st nectaire', 'st agur', 'st félicien'],
 		halves: ['et demi', 'et demie'],
 		preserved:
 			/passata|(coulis|concentre|puree) de tomates?|tomates? (pelees|concassees)|tomates en conserve/,
@@ -87,6 +89,8 @@ export default {
 		dayMarkers: ['le'],
 		hourIntroducers: ['à'],
 	},
+	// Turkish "saç" is hair.
+	spelling: { unaccented: ['sac'] },
 	receipts: {
 		total: [
 			...['total', 'total ttc', 'montant total', 'montant ttc', 'montant dû', 'somme totale'],
@@ -107,7 +111,8 @@ export default {
 			'carte bleue',
 			'cb',
 			'sans contact',
-			'lydia',
+			// Lydia is also a first name.
+			...['payé avec lydia', 'paiement lydia', 'via lydia'],
 			'paypal',
 		],
 	},

@@ -19,6 +19,8 @@ const ISO_DATE_PATTERN = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/;
 // A tax class letter printed onto the price: "4,99C".
 const GLUED_TAX_CLASS = /(?<=\d[.,]\d{2})[A-G](?![\p{L}\d])/gu;
 const DAY_MS = 86_400_000;
+// A shop type that holds a payment word, in folded text.
+const SHOP_TYPE = /(?<!\p{L})cash ?(?:&|\+|and|e) ?carry(?!\p{L})/gu;
 
 function parseOcrAmount(raw: string): number | null {
 	const joined = raw.replace(/\s/g, '');
@@ -54,7 +56,25 @@ function readDate(line: string, now: Date): string | null {
 	return age >= -1 && age <= 366 ? date : null;
 }
 
-function receiptPatterns(locale: Locale) {
+type LabelKey = 'total' | 'subtotal' | 'ignore';
+
+const labels = (lexicon: Lexicon): readonly string[] =>
+	(['total', 'subtotal', 'ignore'] satisfies LabelKey[]).flatMap((key) => lexicon.receipts[key]);
+
+/** The `ignoreAtHome` words that apply to this receipt. */
+function atHomeWords(locale: Locale, foldedText: string): string[] {
+	const all = lexiconOrder(locale);
+	return all.flatMap((lexicon, index) => {
+		const own = lexicon.receipts.ignoreAtHome;
+		if (!own || index === 0) return own ?? [];
+		const elsewhere = new Set(all.filter((other) => other !== lexicon).flatMap(labels));
+		const evidence = labels(lexicon).filter((word) => !elsewhere.has(word));
+		const found = new RegExp(wordPattern(evidence.map((word) => foldText(word))), 'u');
+		return found.test(foldedText) ? own : [];
+	});
+}
+
+function receiptPatterns(locale: Locale, foldedText: string) {
 	const words = (key: keyof Lexicon['receipts']) =>
 		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts[key] ?? []);
 	const folded = (key: keyof Lexicon['receipts']) =>
@@ -64,10 +84,23 @@ function receiptPatterns(locale: Locale) {
 	const payment = wordPattern(
 		[...words('paidBy'), ...words('paymentMeans')].map((word) => foldText(word)),
 	);
-	const alone = lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.ignoreAlone ?? []);
+	const atHome = atHomeWords(locale, foldedText);
+	const alone = [
+		...lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.ignoreAlone ?? []),
+		...atHome,
+	];
 	const currencies = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.currencyWords);
 	const currency = wordPattern(currencies.map((word) => foldText(word)));
+	// Polish "do ust" is "for the lips".
+	const taxes = lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.taxLabels ?? []);
+	const tax = `(?<!do )${wordPattern(taxes.map((word) => foldText(word)))}`;
+	const anyWord = [...words('ignore'), ...atHome, ...taxes].map((word) => foldText(word));
 	return {
+		taxLine: new RegExp(
+			// Beside a rate, or with only tax class letters and the currency.
+			`${tax}[\\s.:=@(]*(?:[a-g][\\s.:=@(]+)?\\d{1,2}(?:[.,]\\d{1,2})?\\s*%|%[^\\d]{0,12}${tax}|^[^\\p{L}]*${tax}(?:[^\\p{L}]+(?:${currency}|[a-g](?!\\p{L})))*[^\\p{L}]*$`,
+			'u',
+		),
 		// Such a word with nothing but its amount and currency beside it.
 		ignoredAlone: new RegExp(
 			`^[^\\p{L}]*${wordPattern(alone.map((word) => foldText(word)))}(?:[^\\p{L}]+${currency})?[^\\p{L}]*$`,
@@ -76,7 +109,7 @@ function receiptPatterns(locale: Locale) {
 		subtotal: new RegExp(folded('subtotal'), 'u'),
 		paymentWords: new RegExp(payment, 'gu'),
 		total: new RegExp(folded('total'), 'u'),
-		anyIgnore: new RegExp(ignore, 'u'),
+		anyIgnore: new RegExp(wordPattern(anyWord), 'u'),
 		// At the start of a line, behind at most a tax class letter, or beside a tax rate. Further
 		// back these words are part of a name ("Sushi Bar"). An item that starts with one of them
 		// ("Bar of soap") is dropped: what follows a real label is too varied to tell them apart.
@@ -175,7 +208,7 @@ interface Receipt {
  * list of separate expenses.
  */
 export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
-	const patterns = receiptPatterns(locale);
+	const patterns = receiptPatterns(locale, foldText(text));
 	const lines = text
 		.split(/\r?\n/)
 		.map((l) => l.trim())
@@ -192,14 +225,17 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 
 	for (let index = 0; index < lines.length; index += 1) {
 		const line = (lines[index] ?? '').replace(GLUED_TAX_CLASS, '');
-		const folded = foldText(line);
+		const folded = foldText(line).replace(SHOP_TYPE, ' ');
 		const linePayer = readPayer(line, patterns);
 		payer = linePayer ?? payer;
 		const lineDate = readDate(line, now);
 		receiptDate ??= lineDate;
 		rowDate = lineDate ?? rowDate;
 
-		const ignored = patterns.ignored.test(folded) || patterns.ignoredAlone.test(folded);
+		const ignored =
+			patterns.ignored.test(folded) ||
+			patterns.ignoredAlone.test(folded) ||
+			patterns.taxLine.test(folded);
 		const isSubtotal = !ignored && patterns.subtotal.test(folded);
 		const isTotal = isSubtotal || (!ignored && patterns.total.test(folded));
 		// On an item line "2 150,00" may as well be a count and its price, so no grouping there.

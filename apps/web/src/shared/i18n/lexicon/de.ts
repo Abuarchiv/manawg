@@ -118,18 +118,13 @@ export default {
 		],
 		subtotal: ['zwischensumme'],
 		ignore: [
-			'bar',
-			'barzahlung',
-			'ec-cash',
-			'gegeben',
-			'rückgeld',
-			'mwst',
-			'ust',
-			'mehrwertsteuer',
-			'steuer',
+			...['barzahlung', 'bar gegeben', 'ec-cash', 'gegeben', 'rückgeld'],
+			...['mwst', 'mehrwertsteuer', 'steuer', 'ust-id', 'ust-idnr', 'ust.-id', 'ust-betrag'],
 		],
+		ignoreAtHome: ['bar'],
+		taxLabels: ['ust'],
 		paidBy: ['bezahlt von', 'von:'],
-		paymentMeans: ['bezahlt mit', 'karte', 'kreditkarte', 'girocard', 'ec', 'kartenzahlung'],
+		paymentMeans: ['bezahlt mit', 'karte', 'kreditkarte', 'girocard', 'ec', 'kartenzahlung', 'bar'],
 	},
 	things: {
 		chores: {

@@ -10,7 +10,7 @@ export default {
 	shopping: {
 		units: [
 			...['x', '×', 'l', 'lt', 'litro', 'litri', 'ml', 'cl'],
-			...['g', 'gr', 'grammo', 'grammi', 'hg', 'etto', 'etti', 'kg', 'kilo', 'chilo', 'chili'],
+			...['g', 'gr', 'grammo', 'grammi', 'hg', 'etto', 'etti', 'kg', 'kilo', 'chilo'],
 			...['pz', 'pz.', 'gr.', 'lt.', 'kg.', 'ml.', 'pezzo', 'pezzi', 'dozzina', 'dozzine'],
 		],
 		packaging: [
@@ -28,6 +28,8 @@ export default {
 		],
 		connectors: ['di', "d'", 'd’'],
 		bareConnectors: [],
+		weakUnits: ['fette', 'brick', 'cassette'],
+		compounds: ['box doccia', 'box auto', 'pc portatile', 'barra led', 'tubo flessibile'],
 		// The later words make "fette biscottate" or "sacchi spazzatura" one item.
 		noContents: [
 			...['con', 'senza', 'per', 'da', 'e', 'o'],
@@ -69,7 +71,10 @@ export default {
 			...['per cento', 'secondi', 'minuto', 'minuti', 'min'],
 			...['giorno', 'giorni', 'settimana', 'settimane', 'mese', 'mesi', 'anno', 'anni'],
 			...['persona', 'persone', 'gradi', 'volte'],
+			// Plural of "chilo"; elsewhere the pepper, so no shopping unit.
+			'chili',
 		],
+		ownCountedNouns: ['chili'],
 		until: ['a', 'alle', 'e le', 'fino a', 'fino alle'],
 		and: ['e', 'e le'],
 		between: ['tra', 'fra', 'tra le', 'fra le'],
@@ -117,19 +122,15 @@ export default {
 		],
 		subtotal: ['subtotale'],
 		ignore: [
-			...['contanti', 'contante', 'resto', 'iva', 'di cui iva'],
+			...['contanti', 'contante', 'iva', 'di cui iva'],
 			...['bancomat', 'pagamento contante', 'pagamento elettronico', 'non riscosso'],
 			...['carta di credito', 'carta di debito'],
 		],
+		ignoreAtHome: ['resto'],
 		paidBy: ['pagato da', 'pagata da', 'anticipato da'],
 		paymentMeans: [
-			'pagato con',
-			'carta',
-			'carta di credito',
-			'bancomat',
-			'contactless',
-			'satispay',
-			'paypal',
+			...['pagato con', 'carta', 'carta di credito', 'bancomat'],
+			...['contactless', 'satispay', 'paypal'],
 		],
 	},
 	things: {

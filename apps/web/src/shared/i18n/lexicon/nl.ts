@@ -31,6 +31,7 @@ export default {
 		bareConnectors: [],
 		// Not the Dutch "of" (or): it is the English connector of "2 packs of oat milk".
 		noContents: ['met', 'zonder', 'voor', 'van', 'en'],
+		weakUnits: ['pond', 'net', 'teen'],
 		preserved: /passata|tomatenpuree|gepelde tomaten|tomatenblokjes|tomaten in blik/,
 	},
 	money: { currencyWords: ['euro', 'euros', "euro's", 'eur'], totalOpeners: ['samen'] },
@@ -116,22 +117,19 @@ export default {
 		capitalizedMonths: [],
 		durationAfter: ['uur lang', 'uur weg', 'uur over'],
 	},
+	// Turkish "boş" is empty.
+	spelling: { unaccented: ['bos'] },
 	receipts: {
 		total: ['totaal', 'totaalbedrag', 'totaal te betalen', 'te betalen', 'bij elkaar'],
 		subtotal: ['subtotaal'],
 		ignore: [
 			...['contant', 'wisselgeld', 'terug', 'gegeven', 'ontvangen', 'btw'],
-			...['pin', 'pinnen', 'pinbetaling', 'bancontact', 'maestro', 'v pay', 'vpay'],
-			...[
-				'bankpas',
-				'pinpas',
-				'betaalpas',
-				'betaald met',
-				'korting',
-				'uw voordeel',
-				'jouw voordeel',
-			],
+			...['pinnen', 'pinbetaling', 'bancontact', 'v pay', 'vpay'],
+			...['bankpas', 'pinpas', 'betaalpas', 'betaald met'],
+			...['korting', 'uw voordeel', 'jouw voordeel'],
 		],
+		// A pin badge and "Maestro Limpio" are purchases.
+		ignoreAlone: ['pin', 'maestro'],
 		paidBy: ['betaald door', 'voorgeschoten door'],
 		paymentMeans: [
 			'betaald met',

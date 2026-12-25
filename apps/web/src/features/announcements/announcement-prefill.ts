@@ -20,7 +20,9 @@ function amountPattern(locale: Locale): RegExp {
 	const number = `${SPACED}|${marked}`;
 	const words = lexiconOrder(locale)
 		.flatMap((lexicon) => lexicon.money.currencyWords)
-		.join('|');
+		.join('|')
+		// The regex flag matches neither "İ" to "i" nor "I" to "ı", as in "TÜRK LİRASI".
+		.replace(/[iı]/g, '[iıİ]');
 	const amounts = [
 		String.raw`(?:€|₺)\s*(?<prefixed>${number})`,
 		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12. A full

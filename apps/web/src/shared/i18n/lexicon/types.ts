@@ -21,6 +21,13 @@ export interface Lexicon {
 		/** Behind a measure these keep the input whole, as the half belongs to it: "1 litre et demi". */
 		halves?: Words;
 		/**
+		 * Of `units` and `packaging`, those that are ordinary words elsewhere ("net curtain"). Under
+		 * another interface language they count only glued to the amount or before a connector.
+		 */
+		weakUnits?: Words;
+		/** Names that open with a unit or container word, so it stays in the name: "pot noodles". */
+		compounds?: Words;
+		/**
 		 * Preserved forms of fresh produce: they show its photo but stand in the pantry aisle ("passierte
 		 * Tomaten"). Matched against folded text.
 		 */
@@ -145,6 +152,16 @@ export interface Lexicon {
 		ignore: Words;
 		/** Like `ignore`, but only on a line of its own: a Dutch "blik" is a can. */
 		ignoreAlone?: Words;
+		/**
+		 * Like `ignoreAlone`, but a shop or an item elsewhere ("BAR 12,90" is a sea bass): only under
+		 * this interface language or beside another label of this language.
+		 */
+		ignoreAtHome?: Words;
+		/**
+		 * Tax abbreviations that are ordinary words elsewhere (Dutch "vat" is a keg): they label a
+		 * line only beside a rate or with no other word on it.
+		 */
+		taxLabels?: Words;
 		paidBy: Words;
 		/** How something was paid, so "paid by card" names no person. */
 		paymentMeans: Words;

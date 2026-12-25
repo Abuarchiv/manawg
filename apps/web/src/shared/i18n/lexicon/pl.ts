@@ -114,10 +114,11 @@ export default {
 		subtotal: ['suma częściowa'],
 		ignore: [
 			...['gotówka', 'gotówką', 'reszta', 'wpłacono', 'karta płatnicza', 'kartą', 'płatność'],
-			...['ptu', 'vat', 'podatek', 'sprzedaż opodatkowana', 'sprzed. opod', 'rabat', 'opust'],
+			...['ptu', 'podatek', 'sprzedaż opodatkowana', 'sprzed. opod', 'rabat', 'opust'],
 			...['w tym', 'reszty', 'wydano reszty'],
 		],
 		ignoreAlone: ['blik'],
+		taxLabels: ['vat'],
 		paidBy: [
 			...['zapłacone przez', 'opłacone przez', 'zapłacił', 'zapłaciła'],
 			...['płacił', 'płaciła', 'płatnik:'],
