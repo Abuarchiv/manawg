@@ -118,6 +118,9 @@ settled.
 
 ### Fixed
 
+- The mail with the sign-up or sign-in code fits a phone screen; the code used to make it wider than
+  the screen. The Docker setup takes the new template on its next start; with a hosted Supabase
+  project, run `scripts/supabase-auth-templates.mjs` once.
 - Reloading the page while entering the emailed code keeps the code step, the name and the address
   for as long as the code works. Before, a phone that reloaded on the way back from the mail app
   started over. Nothing to do on a self-hosted instance.
