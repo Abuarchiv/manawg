@@ -46,6 +46,7 @@ interface RosterRow {
 	active: boolean;
 	isAdmin: boolean;
 	hasAccount: boolean;
+	joinedAt: string;
 }
 
 /**
@@ -83,6 +84,7 @@ export const loadWgShell = cache(async (code: string) => {
 			role: wgMembers.role,
 			authUserId: wgMembers.authUserId,
 			deactivatedAt: wgMembers.deactivatedAt,
+			createdAt: wgMembers.createdAt,
 		})
 		.from(wgMembers)
 		.where(eq(wgMembers.wgId, access.id))
@@ -91,11 +93,14 @@ export const loadWgShell = cache(async (code: string) => {
 	// Same rule as isWgAdmin: the first active admin row.
 	const initialIsAdmin =
 		rows.find((row) => row.role === 'admin' && row.deactivatedAt === null)?.id === access.memberId;
-	const members: RosterRow[] = rows.map(({ deactivatedAt, role, authUserId, ...member }) => ({
-		...member,
-		active: deactivatedAt === null,
-		isAdmin: role === 'admin' && deactivatedAt === null,
-		hasAccount: authUserId !== null,
-	}));
+	const members: RosterRow[] = rows.map(
+		({ deactivatedAt, role, authUserId, createdAt, ...member }) => ({
+			...member,
+			joinedAt: createdAt.toISOString(),
+			active: deactivatedAt === null,
+			isAdmin: role === 'admin' && deactivatedAt === null,
+			hasAccount: authUserId !== null,
+		}),
+	);
 	return { user, access, movedOut: false, members, initialIsAdmin };
 });

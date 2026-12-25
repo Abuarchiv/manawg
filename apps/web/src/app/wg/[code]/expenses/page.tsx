@@ -23,6 +23,7 @@ import { ExpenseHistory } from '@/features/expenses/components/ledger/ExpenseHis
 import { LedgerSkeleton } from '@/features/expenses/components/ledger/LedgerSkeleton';
 import { recordedPayments } from '@/features/expenses/components/ledger/ledger-days';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
+import { MissingPeople } from '@/features/expenses/components/recurring/MissingPeople';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { useExpensesPage } from '@/features/expenses/hooks/use-expenses-page';
 import { monthlyLoad } from '@/features/expenses/monthly-load';
@@ -297,6 +298,9 @@ export default function ExpensesPage() {
 						onDeleteTemplate={(item) => void recurring.deleteRecurringTemplate(item)}
 						onPrepareNewExpense={() => setShowForm(true)}
 					/>
+				)}
+				{!filtering && (
+					<MissingPeople templates={recurringExpenses} onChanged={() => void data.load(false)} />
 				)}
 				{!filtering && !page.showSkeleton && !(empty && loadError) && (
 					<PlaceStrip

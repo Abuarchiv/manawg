@@ -10,6 +10,10 @@ settled.
 
 ### Added
 
+- Fixed costs that leave out someone who moved in later are named in one row to whoever may change
+  them. It shows each share before and after and takes them in from the next booking on; booked
+  expenses stay as they are. Custom amounts are changed by hand. Nothing to do on a self-hosted
+  instance.
 - "I am going shopping" on the shopping list: one tap sends the others a push with the number of
   open items, so they can add what is missing. At most once per person every two hours; their
   shopping notification setting and quiet hours apply. Nothing to do on a self-hosted instance.
