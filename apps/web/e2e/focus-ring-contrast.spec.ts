@@ -4,6 +4,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { sampleBoundaryContrast } from './support/contrast';
 import { FIXTURE_WG, navigateToFeature, setupMember, skipUnlessFixtures } from './support/helpers';
+import { languageSelect } from './support/i18n';
 
 /** Moves focus to the element with the keyboard so :focus-visible applies. */
 async function focusByKeyboard(page: Page, target: Locator): Promise<void> {
@@ -41,10 +42,11 @@ test.describe('focus ring contrast', () => {
 			locator: (page: Page) => page.getByRole('checkbox').first(),
 		},
 		{
-			name: 'unselected toggle segment',
+			name: 'language row',
 			path: `${base}/settings`,
-			locator: (page: Page) =>
-				page.getByRole('button', { name: 'Deutsch', exact: true, pressed: false }),
+			locator: (page: Page) => languageSelect(page),
+			// The select is invisible; the row around it shows the ring.
+			ringOn: (page: Page) => languageSelect(page).locator('../..'),
 		},
 		{
 			name: 'link to the supplies',
@@ -70,9 +72,10 @@ test.describe('focus ring contrast', () => {
 				const element = target.locator(page);
 				await expect(element).toBeVisible();
 				await focusByKeyboard(page, element);
+				const ring = target.ringOn?.(page) ?? element;
 				// The ring fades in, so poll until the colour has settled.
 				await expect
-					.poll(() => focusRingContrast(page, element), { timeout: 3000 })
+					.poll(() => focusRingContrast(page, ring), { timeout: 3000 })
 					.toBeGreaterThanOrEqual(3);
 			});
 		}

@@ -17,6 +17,10 @@ export async function setEnglishLocale(context: BrowserContext, baseURL: string)
 	await setLocale(context, baseURL, 'en');
 }
 
+/** The language list of the entry footer and the settings profile, named in every language. */
+export const languageSelect = (page: Page) =>
+	page.getByRole('combobox', { name: /^(Sprache|Language|Idioma)$/ });
+
 /** German UI words that must not appear in English chrome; fixture user content is not scanned. */
 const GERMAN_CHROME_WORDS = [
 	'Abbrechen',
