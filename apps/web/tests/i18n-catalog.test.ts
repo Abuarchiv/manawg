@@ -170,6 +170,14 @@ test('Spanish values contain no sharp s or umlauts', () => {
 	}
 });
 
+test('French keeps a no-break space before : ; ! ? » and after «', () => {
+	const t = translator('fr');
+	for (const [key, text] of catalogOf('fr')) {
+		const values = Object.fromEntries(argumentNames(text).map((name) => [name, 1]));
+		assert.doesNotMatch(t(key, values), / [:;!?»]|« /, key);
+	}
+});
+
 test('argument names come from the ICU tree, not from branch text', () => {
 	assert.deepEqual(argumentNames('{gender, select, male {Er} other {Sie}}'), ['gender']);
 	assert.deepEqual(argumentNames('{n, plural, one {# Tag} other {# Tage {name}}}'), ['n', 'name']);
