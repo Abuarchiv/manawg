@@ -81,6 +81,7 @@ export function EntryStage({
 	action,
 	photo,
 	tall = false,
+	lazyPhoto = false,
 	children,
 }: {
 	/** Without a target the brand is plain text (the page above the router has no links). */
@@ -90,6 +91,7 @@ export function EntryStage({
 	photo?: StagePicture | undefined;
 	/** The photo gets its own room below the headline instead of sitting beside it. On a very low screen it yields to the main action. */
 	tall?: boolean;
+	lazyPhoto?: boolean;
 	children: ReactNode;
 }) {
 	const brand = (
@@ -142,7 +144,7 @@ export function EntryStage({
 						tall ? 'min-h-44 [@media(max-height:600px)]:min-h-0' : 'min-h-20 @max-[14rem]:hidden',
 					)}
 				>
-					<StagePhoto key={photo} picture={photo} />
+					<StagePhoto key={photo} picture={photo} lazy={lazyPhoto} />
 				</div>
 			)}
 			<StageMotion />

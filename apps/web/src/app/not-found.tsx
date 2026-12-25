@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NotFound() {
 	const t = await getTranslations('shell.notFound');
 	return (
-		<EntryFrame title={t('title')} description={t('description')} photo="labyrinth" tall>
+		<EntryFrame title={t('title')} description={t('description')} photo="labyrinth" tall lazyPhoto>
 			<Link href="/" className={buttonVariants({ size: 'lg' })}>
 				{t('toHome')}
 			</Link>
