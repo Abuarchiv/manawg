@@ -63,6 +63,9 @@ settled.
   published the patch for arm64 yet, so arm64 images keep the old version until it does.
 - The hint to install ManaWG comes back after you have typed in a field, for example after signing
   in. It used to stay away until the next reload.
+- The overview mailed after moving out, and the open balances in the move-out dialog, list the same
+  payments as the Money page. In a chain of debts they could name amounts the app showed as settled,
+  so somebody could pay twice.
 
 ## [0.4.0] - 2026-12-11
 
