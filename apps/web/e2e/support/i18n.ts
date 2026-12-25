@@ -1,7 +1,8 @@
 // Helpers for the English-locale E2E specs.
 
 import { type BrowserContext, expect, type Page } from '@playwright/test';
-import { LOCALE_COOKIE, type Locale } from '../../src/shared/i18n/locale';
+import { LOCALE_COOKIE, LOCALES, type Locale } from '../../src/shared/i18n/locale';
+import messages from '../../src/shared/i18n/messages';
 
 /** Sets the language cookie for every page of `context`. */
 export async function setLocale(
@@ -16,6 +17,12 @@ export async function setLocale(
 export async function setEnglishLocale(context: BrowserContext, baseURL: string): Promise<void> {
 	await setLocale(context, baseURL, 'en');
 }
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The language list of the entry footer and the settings profile, named in every language. */
+const LANGUAGE_LABELS = LOCALES.map((locale) => messages[locale].settings.profile.language);
+const LANGUAGE_LABEL = new RegExp(`^(${LANGUAGE_LABELS.map(escapeRegExp).join('|')})$`);
+export const languageSelect = (page: Page) => page.getByRole('combobox', { name: LANGUAGE_LABEL });
 
 /** German UI words that must not appear in English chrome; fixture user content is not scanned. */
 const GERMAN_CHROME_WORDS = [

@@ -339,8 +339,8 @@ async function pushFallback(language: PushLanguage) {
 	return shown;
 }
 
-test('an unreadable push on a French device falls back to English', async () => {
-	const shown = await pushFallback({ language: 'fr-FR', languages: ['fr-FR'] });
+test('an unreadable push on a Swedish device falls back to English', async () => {
+	const shown = await pushFallback({ language: 'sv-SE', languages: ['sv-SE'] });
 
 	assert.deepEqual(shown, [{ title: 'ManaWG', body: 'The notification could not be read.' }]);
 });
@@ -354,7 +354,7 @@ test('an unreadable push on a German device keeps the German sentence', async ()
 });
 
 test('an unreadable push reads navigator.languages past an unsupported first entry', async () => {
-	const shown = await pushFallback({ language: 'fr-FR', languages: ['fr-FR', 'es-ES'] });
+	const shown = await pushFallback({ language: 'sv-SE', languages: ['sv-SE', 'es-ES'] });
 
 	assert.deepEqual(shown, [{ title: 'ManaWG', body: 'No se pudo leer la notificación.' }]);
 });

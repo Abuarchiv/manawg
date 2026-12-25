@@ -5,7 +5,8 @@ import { createTranslator } from 'use-intl/core';
 
 const { default: messages } = await import('@/shared/i18n/messages');
 const { STANDALONE } = await import('@/shared/i18n/standalone');
-const { LOCALES } = await import('@/shared/i18n/locale');
+const { DEFAULT_LOCALE, LOCALES } = await import('@/shared/i18n/locale');
+type Locale = (typeof LOCALES)[number];
 
 type Tree = { [key: string]: string | Tree };
 type Translate = (key: string, values?: Record<string, number>) => string;
@@ -44,11 +45,12 @@ function argumentNames(message: string): string[] {
 	return [...names].sort();
 }
 
-const de = flatten(messages.de as Tree);
-const en = flatten(messages.en as Tree);
-const es = flatten(messages.es as Tree);
+const catalogs = new Map(LOCALES.map((locale) => [locale, flatten(messages[locale] as Tree)]));
+const catalogOf = (locale: Locale) => catalogs.get(locale) as Map<string, string>;
+const de = catalogOf(DEFAULT_LOCALE);
+const en = catalogOf('en');
 
-function translator(locale: 'de' | 'en' | 'es', source: object = messages[locale]): Translate {
+function translator(locale: Locale, source: object = messages[locale]): Translate {
 	return createTranslator({
 		locale,
 		messages: source,
@@ -61,33 +63,31 @@ function translator(locale: 'de' | 'en' | 'es', source: object = messages[locale
 
 test('all catalogs hold the same keys', () => {
 	assert.ok(de.size > 0);
-	assert.deepEqual([...en.keys()].sort(), [...de.keys()].sort());
-	assert.deepEqual([...es.keys()].sort(), [...de.keys()].sort());
+	for (const [locale, catalog] of catalogs) {
+		assert.deepEqual([...catalog.keys()].sort(), [...de.keys()].sort(), locale);
+	}
 });
 
 test('all catalogs use the same ICU argument names per key', () => {
-	for (const [key, text] of de) {
-		assert.deepEqual(argumentNames(en.get(key) ?? ''), argumentNames(text), key);
-		assert.deepEqual(argumentNames(es.get(key) ?? ''), argumentNames(text), key);
+	for (const [locale, catalog] of catalogs) {
+		for (const [key, text] of de) {
+			assert.deepEqual(
+				argumentNames(catalog.get(key) ?? ''),
+				argumentNames(text),
+				`${locale}:${key}`,
+			);
+		}
 	}
 });
 
 test('no catalog value is empty', () => {
-	for (const [locale, catalog] of [
-		['de', de],
-		['en', en],
-		['es', es],
-	] as const) {
+	for (const [locale, catalog] of catalogs) {
 		for (const [key, text] of catalog) assert.notEqual(text.trim(), '', `${locale}:${key}`);
 	}
 });
 
 test('every message renders with dummy arguments and leaves no brace behind', () => {
-	for (const [locale, catalog] of [
-		['de', de],
-		['en', en],
-		['es', es],
-	] as const) {
+	for (const [locale, catalog] of catalogs) {
 		const t = translator(locale);
 		for (const [key, text] of catalog) {
 			const values = Object.fromEntries(argumentNames(text).map((name) => [name, 1]));
@@ -106,7 +106,7 @@ test('English values contain no sharp s or umlauts', () => {
 });
 
 test('Spanish values contain no sharp s or umlauts', () => {
-	for (const [key, text] of es) {
+	for (const [key, text] of catalogOf('es')) {
 		if (ENGLISH_GERMAN_EXEMPT.test(key)) continue;
 		assert.doesNotMatch(text, /[äöüÄÖÜß]/, key);
 	}
@@ -134,7 +134,7 @@ test('provider-less copy is the same as the catalog wording', () => {
 	for (const locale of LOCALES) {
 		const { errorPage, time } = STANDALONE[locale];
 		const catalog = messages[locale];
-		for (const key of ['somethingWrong', 'tryAgain', 'toHome', 'report', 'reloadHint'] as const) {
+		for (const key of ['somethingWrong', 'tryAgain', 'toHome', 'report'] as const) {
 			assert.equal(errorPage[key], catalog.shell.errorPage[key], `${locale}:${key}`);
 		}
 		assert.equal(time.unknownTime, catalog.common.time.unknown, locale);

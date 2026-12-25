@@ -282,8 +282,9 @@ function csvCell(header: string, value: unknown, row: ExportRow, format: CsvForm
 
 /**
  * The CSV follows the reader's spreadsheet conventions: `;` with a decimal comma (German,
- * Spanish), `,` with a decimal point (English). Both start with a UTF-8 BOM so umlauts survive; `*Cents`
- * columns are written as `*` amounts, timestamps as Berlin local time and splits as readable text.
+ * Spanish), `,` with a decimal point (English). Both start with a UTF-8 BOM so umlauts survive;
+ * `*Cents` columns are written as `*` amounts, timestamps as Berlin local time and splits as
+ * readable text.
  */
 export function toCsv(
 	rows: ExportRow[],

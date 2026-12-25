@@ -1,3 +1,4 @@
+import { STANDALONE } from '@/shared/i18n/standalone';
 import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 
@@ -9,15 +10,19 @@ export interface StoryReply {
 	reply: string;
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /**
- * Replies to a story arrive as text: `home.stories.replyBody` in the language of the writer. The
- * patterns mirror the three catalogs; chat-story.test.ts fails when one of them changes.
+ * Replies to a story arrive as text: `home.stories.replyBody` in the language of the writer, which
+ * may differ from the reader's. One pattern per language, built from the template after `@{name}`.
  */
-const PATTERNS = [
-	/^ zu „([\s\S]+?)“: ([\s\S]+)$/,
-	/^ about “([\s\S]+?)”: ([\s\S]+)$/,
-	/^ sobre «([\s\S]+?)»: ([\s\S]+)$/,
-];
+const PATTERNS = Object.values(STANDALONE).map(({ story }) => {
+	const afterName = story.replyBody.slice(story.replyBody.indexOf('@{name}') + '@{name}'.length);
+	const source = escapeRegExp(afterName)
+		.replace(escapeRegExp('{subject}'), '(?<subject>[\\s\\S]+?)')
+		.replace(escapeRegExp('{reply}'), '(?<reply>[\\s\\S]+)');
+	return new RegExp(`^${source}$`);
+});
 
 /** The parts of a story reply, or null for any other text, which is then shown as it was written. */
 export function parseStoryReply(body: string | null, names: readonly string[]): StoryReply | null {
@@ -28,7 +33,7 @@ export function parseStoryReply(body: string | null, names: readonly string[]): 
 	if (!name) return null;
 	const rest = body.slice(name.length + 1);
 	for (const pattern of PATTERNS) {
-		const [, subject, reply] = pattern.exec(rest) ?? [];
+		const { subject, reply } = pattern.exec(rest)?.groups ?? {};
 		if (subject && reply) return { name, subject, reply };
 	}
 	return null;
