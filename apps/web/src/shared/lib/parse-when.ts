@@ -273,7 +273,11 @@ function timeOfDay(
 	const offsetsBefore = vocabulary(lexicons.flatMap(({ dates }) => dates.minutesBefore));
 	const offsetsAfter = vocabulary(lexicons.flatMap(({ dates }) => dates.minutesAfter));
 	const minuteJoiner = alternation(lexicons.flatMap(({ dates }) => dates.minuteJoiner));
-	const unclear = alternation(lexicons.flatMap(({ dates }) => dates.unclearClock));
+	// The interface language reads its own words: "half 8" is 7:30 in Dutch.
+	const own = new Set(lexicons[0]?.dates.minutesBefore.map(([word]) => word));
+	const unclear = alternation(
+		lexicons.flatMap(({ dates }) => dates.unclearClock).filter((word) => !own.has(word)),
+	);
 	const rangeFrom = alternation(lexicons.flatMap(({ dates }) => dates.rangeFrom));
 	const before = alternation([...offsetsBefore.keys()]);
 	const after = alternation([...offsetsAfter.keys()]);

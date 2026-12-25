@@ -3,6 +3,8 @@ import { lexiconOrder } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
 
+// French and Polish group thousands with a space; only well-formed groups before decimals count.
+const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+[,.]\d{2}`;
 // The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a
 // point. The way of the other languages counts too, but only with exactly two decimals.
 const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:,\d{3})+\.\d{2}|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
@@ -10,7 +12,8 @@ const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:\.\d{3})+,\d{2}|\d{1,5},\d{2}|[1
 
 // Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number.
 function amountPattern(locale: Locale): RegExp {
-	const number = decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA;
+	const marked = decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA;
+	const number = `${SPACED}|${marked}`;
 	const words = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.currencyWords);
 	// A slash bounds an amount ("12€/Person"), but not behind a digit: "1/2 €" is a fraction.
 	return new RegExp(
@@ -46,7 +49,7 @@ function pickAmount(text: string, locale: Locale): RegExpMatchArray | undefined 
 /** Without grouping, and with the decimal mark of the interface, as its amount field reads it. */
 function normalizeAmountStr(raw: string, locale: Locale): string {
 	const decimals = /[.,](\d{1,2})$/.exec(raw);
-	const whole = raw.slice(0, decimals?.index).replace(/[.,]/g, '');
+	const whole = raw.slice(0, decimals?.index).replace(/[.,\s]/g, '');
 	return decimals ? `${whole}${decimalSeparator(locale)}${decimals[1]}` : whole;
 }
 

@@ -363,3 +363,16 @@ test('without a total label every row of a list of expenses stays selected', () 
 test('a payment word read without its accent is not a payer', () => {
 	assert.equal(receipt('Pizza 12,00\nBezahlt von RUCKGELD').lines[0]?.paidByName, '\u001F');
 });
+
+test('reads a space between thousands groups, not between a count and its price', () => {
+	for (const space of [' ', '\u00A0', '\u202F']) {
+		const amount = `1${space}234,50`;
+		for (const text of [`Suma ${amount} zł`, `Total\n${amount} €`]) {
+			assert.equal(receipt(text).amountCents, 123450, JSON.stringify(text));
+		}
+	}
+	assert.equal(receipt('REWE\n1\u202F234,50 €').amountCents, 123450);
+	// "2 150,00" on an item line may as well be two pieces of 150,00.
+	assert.equal(receipt('Stuhl 2 150,00\nTotal 300,00').lines.length, 1);
+	assert.equal(receipt('Milch 2 1,19\nSumme 2,38').amountCents, 238);
+});

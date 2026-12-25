@@ -8,8 +8,9 @@ import { parseDayMonthYear } from './import-csv-helpers';
 import type { ParsedExpense } from './import-parsers';
 import { UNKNOWN_NAME } from './import-types';
 
+// The first alternative is a space between thousands groups, as in "1 234,50".
 const AMOUNT_PATTERN =
-	/(?<![\p{L}\d.,/+−$£¥-])(?<!\d[\u00A0\u202F'’])(\d+(?:[.,]\d+)*)(?:\s*(?:€|EUR))?(?![\p{L}\d.,/+−$£¥%\u00A0\u202F'’-]|\s*(?:USD|CHF|GBP)\b|\s*[$£¥%])/giu;
+	/(?<![\p{L}\d.,/+−$£¥-])(?<!\d[\u00A0\u202F'’])([1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+[.,]\d{2}|\d+(?:[.,]\d+)*)(?:\s*(?:€|EUR))?(?![\p{L}\d.,/+−$£¥%\u00A0\u202F'’-]|\s*(?:USD|CHF|GBP)\b|\s*[$£¥%])/giu;
 // Receipt lines are short; longer lines are noise and would make the boundary regexes expensive.
 const MAX_OCR_LINE_LENGTH = 1000;
 const BOUNDARY_LOOKBEHIND = 40;
@@ -18,12 +19,13 @@ const ISO_DATE_PATTERN = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/;
 const DAY_MS = 86_400_000;
 
 function parseOcrAmount(raw: string): number | null {
-	let normalized = raw;
-	if (/^[1-9]\d{0,2}(?:\.\d{3})+,\d{2}$/.test(raw)) {
-		normalized = raw.replace(/\./g, '').replace(',', '.');
-	} else if (/^[1-9]\d{0,2}(?:,\d{3})+\.\d{2}$/.test(raw)) {
-		normalized = raw.replace(/,/g, '');
-	} else if (!/^\d+[.,]\d{2}$/.test(raw)) {
+	const joined = raw.replace(/\s/g, '');
+	let normalized = joined;
+	if (/^[1-9]\d{0,2}(?:\.\d{3})+,\d{2}$/.test(joined)) {
+		normalized = joined.replace(/\./g, '').replace(',', '.');
+	} else if (/^[1-9]\d{0,2}(?:,\d{3})+\.\d{2}$/.test(joined)) {
+		normalized = joined.replace(/,/g, '');
+	} else if (!/^\d+[.,]\d{2}$/.test(joined)) {
 		return null;
 	}
 	const amountEuros = parseEuroAmount(normalized);
@@ -109,11 +111,12 @@ function hasWholeAmountBoundary(line: string, match: RegExpMatchArray): boolean 
 	return true;
 }
 
-function readAmount(line: string): number | null {
+function readAmount(line: string, spacedGroups = true): number | null {
 	// Trailing dates, times and counts ("12.05.2026", "18:30", "Tisch 4") are not amounts; the
 	// last token that reads as money wins.
 	const amountCents = Array.from(line.matchAll(AMOUNT_PATTERN))
 		.filter((match) => hasWholeAmountBoundary(line, match))
+		.filter((match) => spacedGroups || !/\s/.test(match[1] ?? ''))
 		.reduceRight<number | null>((found, m) => found ?? parseOcrAmount(m[1] ?? ''), null);
 	return amountCents !== null && amountCents > 0 ? amountCents : null;
 }
@@ -172,7 +175,8 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 
 		const ignored = patterns.ignored.test(folded);
 		const isTotal = !ignored && patterns.total.test(folded);
-		let amountCents = readAmount(line);
+		// On an item line "2 150,00" may as well be a count and its price, so no grouping there.
+		let amountCents = readAmount(line, isTotal || readBareAmount(line, patterns) !== null);
 		if (amountCents === null && isTotal) {
 			amountCents = readBareAmount(lines[index + 1] ?? '', patterns);
 			if (amountCents !== null) index += 1;

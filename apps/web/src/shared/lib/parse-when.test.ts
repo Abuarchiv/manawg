@@ -412,3 +412,13 @@ test('takes no month before a number that counts something', () => {
 		['Jan 5, Kino', 'de', '2027-01-05'],
 	]);
 });
+
+test('the interface language reads its own half hour', () => {
+	check([
+		['vandaag om half 8', 'nl', '2026-12-28 07:30'],
+		['heute um halb 8', 'de', '2026-12-28 07:30'],
+		['today half 8', 'en', '2026-12-28'],
+		['today half 8', 'fr', '2026-12-28'],
+		['today half 8', 'de', '2026-12-28'],
+	]);
+});

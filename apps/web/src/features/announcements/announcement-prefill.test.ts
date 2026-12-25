@@ -118,3 +118,18 @@ test('leaves smileys alone and removes a spaced per-unit suffix with the price',
 		assert.equal(buildAnnouncementPrefill(input, 'de').title, title, input);
 	}
 });
+
+test('reads a space between well-formed thousands groups', () => {
+	for (const space of [' ', '\u00A0', '\u202F']) {
+		const text = `Strom 1${space}234,50 €`;
+		assert.deepEqual(
+			buildAnnouncementPrefill(text, 'de'),
+			{ title: 'Strom', amountStr: '1234,50' },
+			JSON.stringify(text),
+		);
+	}
+	assert.equal(buildAnnouncementPrefill('Prąd 1 234,50 zł', 'pl').amountStr, '1234,50');
+	assert.equal(buildAnnouncementPrefill('Loyer € 1 234,50', 'fr').amountStr, '1234,50');
+	assert.equal(buildAnnouncementPrefill('Zimmer 2 3,50 €', 'de').amountStr, '3,50');
+	assert.equal(buildAnnouncementPrefill('Nr 12345 678,00 €', 'de').amountStr, '678,00');
+});
