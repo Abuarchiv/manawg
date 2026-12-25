@@ -230,7 +230,7 @@ The `e2e-preview` job of the Preview workflow (`.github/workflows/preview.yml`) 
 
 CI (`.github/workflows/ci.yml`, job `validate`) runs, in this order:
 
-1. Commit policy, on pull requests other than Dependabot's: commit authors, commit messages, the branch name and the pull request text must not match the `COMMIT_POLICY_PATTERN` repository variable
+1. Commit policy (`.github/commit-policy.sh`), on same-repository pull requests other than Dependabot's: commit authors, committers and their linked accounts, commit messages, the branch name and the pull request title and body must not match the `COMMIT_POLICY_PATTERN` repository variable
 2. `pnpm install --frozen-lockfile`
 3. `pnpm audit --prod --audit-level high`
 4. `pnpm lint` (Biome, repository files, release notes, and the architecture and WG authorisation rules in `apps/web/scripts/`)
@@ -242,6 +242,8 @@ CI (`.github/workflows/ci.yml`, job `validate`) runs, in this order:
 10. `TZ=Pacific/Kiritimati pnpm --filter @manawg/web test:unit` (the same unit tests in UTC+14, so date code must not depend on the host time zone)
 11. `pnpm build`
 12. `pnpm --filter @manawg/web bundle:check`
+
+Workflow `commit-policy.yml` runs the same script on `pull_request_target`, from `main` and without checking out the pull request: for pull requests from forks, which get no repository variables in `validate`, and again whenever a title or body is edited.
 
 `validate` runs on every PR (drafts and docs-only PRs included) and every push to `main`. Job
 `e2e-fixtures` (`test:e2e:fixtures`, Chromium) runs on every non-draft PR and every push to
