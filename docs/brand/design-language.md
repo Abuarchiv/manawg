@@ -79,7 +79,7 @@ Inside the flat everyday things are shown as cut-out photos instead of icons: `c
 
 ## Engravings on the pages outside the flat
 
-Sign-in, sign-up, invitations, the public pages and the error pages look like the website: green ground, a Newsreader headline and one white engraving across the page (`StagePhoto`, files in `apps/web/public/entry/`, the same plates as on manawg.com). Pages that follow each other keep the same picture. Engravings never appear inside the flat, and photos of things never stand on the green ground.
+Sign-in, sign-up, invitations, the public pages and the error pages look like the website: green ground, a Newsreader headline and one white engraving across the page (`StagePhoto`, files in `apps/web/public/entry/`, the same plates as on manawg.com). Pages that follow each other keep the same picture. Mails and the preview card (`opengraph-image.tsx`: mark and wordmark, the house engraving rising from the lower edge, no words) follow the same look. `public/email/manawg-mark-96.png` and `manawg-mark-96-light.png` are no longer used by any mail; they stay because mails sent before this look still load them from the inbox, and can go once those mails are unlikely to be opened again. Engravings never appear inside the flat, and photos of things never stand on the green ground.
 
 ## Motion
 
@@ -100,7 +100,7 @@ The color of member avatars is intentional. `MemberAvatar` picks one of eight st
 
 ## Controls
 
-- Buttons are pills of 40 or 52px, form fields are 52px high with 16px text. Hit regions are at least 44px and grow when text wraps; adjacent controls never overlap.
+- Buttons are pills of 40 or 52px, form fields are 52px high with 16px text. Hit regions are at least 44px and grow when text wraps; adjacent controls never overlap. The one exception is the main action of a page outside the flat, the engraved plate (`plate` variant of `Button`, size `lg`): a square with four scooped corners and a fine line inside that appears when it is touched or focused. It takes `--primary`, so it is green with white words on the sheet and white with green words on the stage. Secondary actions beside it (`quiet` variant) are underlined words in the ink colour, like the links inside a sentence and in the mails.
 - Do not use zoom or transforms to simulate smaller fields, and never clip focus rings.
 - Icon-only actions keep an accessible name.
 - Sheets come from below, with the close button on the left, the title in the middle and one primary button at the bottom.

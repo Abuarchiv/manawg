@@ -22,10 +22,7 @@
 
 <p align="center">
   <a href="https://manawg.com/en">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/cover-dark.webp">
-      <img src="docs/screenshots/cover-light.webp" alt="ManaWG: life in a shared flat, sorted. Three phone screens show the expenses, the home page and the cleaning rota.">
-    </picture>
+    <img src="docs/screenshots/cover.webp" alt="ManaWG: life in a shared flat, sorted. Three phone screens show the expenses, the home page and the cleaning rota.">
   </a>
 </p>
 
