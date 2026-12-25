@@ -269,7 +269,7 @@ export default {
 		body: 'Leg fest, was in eurer WG regelmäßig zu tun ist.',
 		suggestions: 'Vorschläge',
 		own: 'Eigene Aufgabe',
-		add: '{count, plural, =0 {Aufgaben anlegen} one {# Aufgabe anlegen} other {# Aufgaben anlegen}}',
+		add: '{count, plural, one {# Aufgabe anlegen} other {# Aufgaben anlegen}}',
 		created: '{count, plural, one {# Aufgabe angelegt.} other {# Aufgaben angelegt.}}',
 		partial:
 			'{done, number} von {total, number} Aufgaben angelegt, der Rest ist noch angehakt. {reason}',

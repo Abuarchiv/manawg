@@ -16,7 +16,11 @@ import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
 import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import { ChoreEditDrawer } from '@/features/chores/components/ChoreEditDrawer';
 import { ChoreForm } from '@/features/chores/components/ChoreForm';
-import { ChoreListEmpty, EmptyStage } from '@/features/chores/components/ChoreListEmpty';
+import {
+	ChoreListEmpty,
+	EmptyStage,
+	StarterBar,
+} from '@/features/chores/components/ChoreListEmpty';
 import { ChorePlan } from '@/features/chores/components/ChorePlan';
 import { ChoreSheet } from '@/features/chores/components/ChoreSheet';
 import { ChoresHeader } from '@/features/chores/components/ChoresHeader';
@@ -65,6 +69,7 @@ export default function ChoresPage() {
 	const empty = !plan.initialLoading && chores.length === 0;
 	// Without chores the plan still shows what is on the calendar.
 	const bare = empty && events.byDay.size === 0;
+	const starting = !plan.showSkeleton && (empty || plan.starter.active) && !loadError && !day;
 	const roster = plan.activeMembers;
 
 	const actionErrorVisible =
@@ -179,7 +184,7 @@ export default function ChoresPage() {
 						onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
 					/>
 				)}
-				{!plan.showSkeleton && (empty || plan.starter.active) && !loadError && !day && (
+				{starting && (
 					<ChoreListEmpty starter={plan.starter} onOwn={() => create.setShowForm(true)} />
 				)}
 				{!plan.showSkeleton && !day && <AwayRow absences={plan.absences} />}
@@ -320,13 +325,17 @@ export default function ChoresPage() {
 				)}
 			</ChoreForm>
 			{events.sheets}
-			<CreateMenu
-				label={tNew('label')}
-				choices={[
-					{ thing: 'spray', label: tNew('chore'), onSelect: () => create.setShowForm(true) },
-					{ thing: 'gift', label: tNew('event'), onSelect: () => events.create(day) },
-				]}
-			/>
+			{starting && plan.starter.count > 0 ? (
+				<StarterBar starter={plan.starter} />
+			) : (
+				<CreateMenu
+					label={tNew('label')}
+					choices={[
+						{ thing: 'spray', label: tNew('chore'), onSelect: () => create.setShowForm(true) },
+						{ thing: 'gift', label: tNew('event'), onSelect: () => events.create(day) },
+					]}
+				/>
+			)}
 		</div>
 	);
 }

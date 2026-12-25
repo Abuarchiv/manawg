@@ -271,7 +271,7 @@ export default {
 		body: 'Decide qué hay que hacer con regularidad en el piso.',
 		suggestions: 'Sugerencias',
 		own: 'Tarea propia',
-		add: '{count, plural, =0 {Crear tareas} one {Crear # tarea} other {Crear # tareas}}',
+		add: '{count, plural, one {Crear # tarea} other {Crear # tareas}}',
 		created: '{count, plural, one {# tarea creada.} other {# tareas creadas.}}',
 		partial:
 			'{done, number} de {total, number} tareas creadas, las demás siguen marcadas. {reason}',

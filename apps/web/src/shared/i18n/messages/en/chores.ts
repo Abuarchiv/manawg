@@ -266,7 +266,7 @@ export default {
 		body: 'Decide what needs doing regularly in your flat.',
 		suggestions: 'Suggestions',
 		own: 'Your own chore',
-		add: '{count, plural, =0 {Add chores} one {Add # chore} other {Add # chores}}',
+		add: '{count, plural, one {Add # chore} other {Add # chores}}',
 		created: '{count, plural, one {# chore added.} other {# chores added.}}',
 		partial: '{done, number} of {total, number} chores added, the rest are still ticked. {reason}',
 		offlineBlocked: 'Offline storage is blocked. Try again later.',

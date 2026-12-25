@@ -8,6 +8,7 @@ import { ThingTile } from '@/components/ui/thing';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { RowButton, RowIcon } from '@/components/wg/settings/rows';
+import { ThumbAction } from '@/components/wg/ThumbAction';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import type { ChoreStarter } from '@/features/chores/hooks/use-chore-starter';
 import { useMessage } from '@/shared/i18n/message';
@@ -74,21 +75,37 @@ export function ChoreListEmpty({ starter, onOwn }: { starter: ChoreStarter; onOw
 					);
 				})}
 			</ul>
-			{starter.error && (
-				<Alert variant="destructive">
-					<AlertDescription>{starter.error}</AlertDescription>
-				</Alert>
-			)}
-			<Button
-				type="button"
-				size="lg"
-				disabled={starter.busy || starter.count === 0}
-				onClick={() => void starter.submit()}
-			>
-				{starter.busy && <Spinner data-icon="inline-start" aria-hidden />}
-				{t('add', { count: starter.count })}
-			</Button>
 			<SoloInviteRow centered />
 		</Empty>
+	);
+}
+
+/** In thumb reach while something is ticked: the list is longer than the screen. */
+export function StarterBar({ starter }: { starter: ChoreStarter }) {
+	const t = useTranslations('chores.empty');
+	return (
+		<ThumbAction bar>
+			<div className="flex flex-col gap-2">
+				{starter.error && (
+					<div className="rounded-xl bg-background shadow-float">
+						<Alert variant="destructive">
+							<AlertDescription>{starter.error}</AlertDescription>
+						</Alert>
+					</div>
+				)}
+				<Button
+					type="button"
+					size="lg"
+					className="w-full"
+					disabled={starter.busy}
+					focusableWhenDisabled
+					aria-busy={starter.busy}
+					onClick={() => void starter.submit()}
+				>
+					{starter.busy && <Spinner data-icon="inline-start" aria-hidden />}
+					{t('add', { count: starter.count })}
+				</Button>
+			</div>
+		</ThumbAction>
 	);
 }

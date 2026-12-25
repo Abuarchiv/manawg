@@ -9,7 +9,7 @@ export function DivideRow({ divide }: { divide: ChoresPageState['divide'] }) {
 	if (!holder) return null;
 	return (
 		<div className="flex min-w-0 items-center justify-between gap-3">
-			<p className="min-w-0 text-meta text-muted-foreground [overflow-wrap:anywhere]">
+			<p className="min-w-0 text-meta text-balance text-muted-foreground [overflow-wrap:anywhere]">
 				{t('all', { count, name: holder.name, who: holder.isSelf ? 'self' : 'other' })}
 			</p>
 			<Button
