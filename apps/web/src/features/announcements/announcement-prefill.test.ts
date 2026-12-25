@@ -88,3 +88,33 @@ test('takes the amount that is called the total, in any language', () => {
 		assert.equal(buildAnnouncementPrefill(input, 'de').amountStr, amountStr, input);
 	}
 });
+
+test('a total word behind an amount does not label the next one', () => {
+	const cases: ['de' | 'en', string, string][] = [
+		['de', '60€ insgesamt, 20€ pro Person', '60'],
+		['en', '60€ total, 20€ each', '60'],
+		['de', '60€ gesamt. Jeder 20€', '60'],
+		['de', 'Miete 600€ total 3 Leute 200€ jeder', '600'],
+		['de', 'Putzmittel 9€ insgesamt, Müllbeutel 3€', '9'],
+		['de', '20€ pro Person insgesamt 60€', '60'],
+		['de', '20€ pro Person, insgesamt ca. 60€', '60'],
+		['en', '20€ each, 60€ in total', '60'],
+	];
+	for (const [locale, input, amountStr] of cases) {
+		assert.equal(buildAnnouncementPrefill(input, locale).amountStr, amountStr, input);
+	}
+});
+
+test('leaves smileys alone and removes a spaced per-unit suffix with the price', () => {
+	const cases: [string, string][] = [
+		['Pizza :) 25€', 'Pizza :)'],
+		['Kostet 25€ :)', 'Kostet :)'],
+		['Kostet 25€ :( schade', 'Kostet :( schade'],
+		['Pizza (25 € / Person)', 'Pizza'],
+		['Pizza 12€ / Person', 'Pizza'],
+		['Essen (20€ p.P.)', 'Essen (p.P.)'],
+	];
+	for (const [input, title] of cases) {
+		assert.equal(buildAnnouncementPrefill(input, 'de').title, title, input);
+	}
+});

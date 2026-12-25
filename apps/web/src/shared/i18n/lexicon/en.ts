@@ -64,7 +64,7 @@ export default {
 		capitalizedMonths: ['may', 'march'],
 	},
 	receipts: {
-		total: ['total', 'grand total', 'amount due', 'balance due'],
+		total: ['total', 'in total', 'grand total', 'amount due', 'balance due'],
 		ignore: ['cash', 'change', 'vat', 'tax'],
 		paidBy: ['paid by'],
 	},

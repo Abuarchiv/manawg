@@ -25,13 +25,18 @@ function pickAmount(text: string, locale: Locale): RegExpMatchArray | undefined 
 	const total = wordPattern(
 		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.total.map((word) => foldText(word))),
 	);
-	const before = new RegExp(total, 'u');
+	// A total word labels the amount behind it only within its clause. The dot of a short
+	// abbreviation ("ca. 60€") does not end one.
+	const before = new RegExp(String.raw`${total}(?:[^,.;!?()]|(?<!\p{L}{4})\.)*$`, 'u');
+	// Directly behind an amount it is that amount's label, not the next one's.
+	const trailing = new RegExp(String.raw`^\s*${total}`, 'u');
 	const behind = new RegExp(`^\\W*${total}`, 'u');
 	const end = (match: RegExpMatchArray) => (match.index ?? 0) + match[0].length;
 	return (
 		matches.find((match, i) => {
 			const previous = matches[i - 1];
-			return before.test(foldText(text.slice(previous ? end(previous) : 0, match.index)));
+			const gap = foldText(text.slice(previous ? end(previous) : 0, match.index));
+			return before.test(previous ? gap.replace(trailing, '') : gap);
 		}) ??
 		matches.find((match) => behind.test(foldText(text.slice(end(match))))) ??
 		matches[0]
@@ -49,12 +54,16 @@ function normalizeAmountStr(raw: string, locale: Locale): string {
 function withoutAmount(text: string, match: RegExpMatchArray): string {
 	const start = match.index ?? 0;
 	// "/Person" says what the price is for, so it goes with the price.
-	const rest = text.slice(start + match[0].length).replace(/^\/\p{L}+/u, '');
-	return `${text.slice(0, start)} ${rest}`
-		.replace(/\(\s*\)/g, ' ')
-		.replace(/[\s,;:]+\)/g, ')')
-		.replace(/\s+[.,;:!?](?=\s|$)/g, ' ')
-		.replace(/^[\s.,;:!?–-]+|[\s,;:–-]+$/g, '');
+	const rest = text.slice(start + match[0].length).replace(/^\s*\/\s*\p{L}+/u, '');
+	return (
+		`${text.slice(0, start)} ${rest}`
+			.replace(/\(\s*\)/g, ' ')
+			// Only inside a bracket pair, so that smileys keep their shape.
+			.replace(/((?:^|\s)\([^()]*?)[\s,;:]+\)/g, '$1)')
+			.replace(/(^|\s)\(\s+/g, '$1(')
+			.replace(/\s+[.,;:!?](?=\s|$)/g, ' ')
+			.replace(/^[\s.,;:!?–-]+|[\s,;:–-]+$/g, '')
+	);
 }
 
 interface AnnouncementPrefill {
