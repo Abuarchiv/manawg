@@ -47,6 +47,8 @@ settled.
   the app on the home screen. Instances without push notifications show neither sentence.
 - If you have a chore in the plan, the question about notifications now sits right below your tasks
   on the home page instead of at the very end.
+- An overdue chore is mentioned once more about a week after it was due, together with your other
+  chores. Before, the reminders stopped after the day after.
 
 ### Fixed
 

@@ -19,6 +19,7 @@ import {
 	prevBerlinDayStart,
 	startOfBerlinDay,
 } from '@/core/utils/berlin-day';
+import { MS_PER_DAY, MS_PER_HOUR } from '@/core/utils/time';
 import { DISPATCH_BATCH_SIZE } from '@/features/events/event-reminder-dispatch';
 
 // Minimum gap between reminders for one chore. The cron runs daily at 08:00; 18 h keeps a
@@ -143,9 +144,22 @@ export const GET = withCronLogging(
 		const endOfTomorrow = endOfBerlinDay(nextBerlinDayStart(startOfDay));
 		const throttleCutoff = new Date(now.getTime() - REMINDER_THROTTLE_MS);
 		// A chore is reminded on its due day and the day after (and the day before, if the assignee
-		// asked for it), then the push stays silent; it remains in "For you" and in the plan. This
-		// also bounds the candidate queries.
+		// asked for it), once more a week after the due day, then the push stays silent; it remains
+		// in "For you" and in the plan. This also bounds the candidate queries.
 		const lookbackStart = prevBerlinDayStart(startOfDay);
+		// Noon keeps whole-day steps on the intended Berlin day across a DST change.
+		const daysAgo = (days: number) =>
+			new Date(startOfDay.getTime() - days * MS_PER_DAY + 12 * MS_PER_HOUR);
+		// Day 7, or day 8 when that run could not deliver. A reminder stamped five days or more
+		// after the due date was this follow-up, so it goes out once.
+		const weekOverdue = and(
+			gte(chores.nextDueAt, startOfBerlinDay(daysAgo(8))),
+			lte(chores.nextDueAt, endOfBerlinDay(daysAgo(7))),
+			or(
+				isNull(chores.lastReminderAt),
+				sql`${chores.lastReminderAt} < ${chores.nextDueAt} + interval '5 days'`,
+			),
+		);
 
 		const due = await db
 			.select({
@@ -170,6 +184,7 @@ export const GET = withCronLogging(
 					// also reaches back to the end of the assignee's last absence.
 					or(
 						gte(chores.nextDueAt, lookbackStart),
+						weekOverdue,
 						sql`exists (select 1 from ${memberAbsences} a where a.member_id = ${chores.assignedMemberId} and a.start_date <= ${endOfDay} and a.end_date >= ${lookbackStart})`,
 					),
 					isNotNull(chores.assignedMemberId),
@@ -196,8 +211,8 @@ export const GET = withCronLogging(
 			.orderBy(sql`${chores.lastReminderAt} asc nulls first`, asc(chores.nextDueAt), asc(chores.id))
 			.limit(REMINDER_CANDIDATE_LIMIT);
 
-		// Nobody is answerable for these, so they are announced to the whole WG, with the same
-		// two-day window as assigned chores.
+		// Nobody is answerable for these, so they are announced to the whole WG, on the same days as
+		// assigned chores.
 		const unassigned = await db
 			.select({
 				id: chores.id,
@@ -212,7 +227,7 @@ export const GET = withCronLogging(
 			.innerJoin(wgs, eq(chores.wgId, wgs.id))
 			.where(
 				and(
-					gte(chores.nextDueAt, lookbackStart),
+					or(gte(chores.nextDueAt, lookbackStart), weekOverdue),
 					lte(chores.nextDueAt, endOfDay),
 					isNull(chores.assignedMemberId),
 					or(isNull(chores.lastReminderAt), lte(chores.lastReminderAt, throttleCutoff)),
