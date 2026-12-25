@@ -1,22 +1,25 @@
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
+import { countOwnDueChores } from '@/components/wg/own-due-chores';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
 import {
+	type AbsenceInput,
 	getAbsentAssigneeChoreIds,
 	getAbsentMemberIds,
-	pickVisibleAbsences,
 } from '@/features/chores/absence';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { buildChoreFairness, predictNextAssigneeId } from '@/features/chores/chore-fairness';
 import {
-	filterOverdueGroups,
 	getChorePlanHealth,
 	getChoreStatus,
 	groupChoresForPlan,
 } from '@/features/chores/chore-status';
+import { planWeeks } from '@/features/chores/chore-week';
+import type { Chore, PlanChore } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import type { MemberInfo } from '@/shared/lib/member-types';
 import type { ChorePageContext } from './chore-page-context';
@@ -29,6 +32,14 @@ import { useChoresData } from './use-chores-data';
 const SCROLL_DELAY_MS = 80;
 /** How long a deep-linked row stays highlighted. */
 const FLASH_MS = 2500;
+
+function withAbsences(chores: Chore[], absences: AbsenceInput[]): PlanChore[] {
+	const absentAssigneeChoreIds = getAbsentAssigneeChoreIds(chores, absences);
+	return chores.map((chore) => ({
+		...chore,
+		assigneeAbsent: absentAssigneeChoreIds.has(chore.id),
+	}));
+}
 
 /** The chore plan page: ties loading, creating, actions and absences together and derives the view. */
 export function useChoresPage() {
@@ -49,6 +60,16 @@ export function useChoresPage() {
 
 	const data = useChoresData({ wg, identity, encodedShareCode, setActionNotice });
 	const { items, absences, initialLoading, loadError } = data;
+
+	// The number on the tab reads the dashboard, which would learn of a finished chore on focus only.
+	const { memberId } = identity;
+	const ownDue = initialLoading ? null : countOwnDueChores(items, memberId);
+	const shownDueRef = useRef(ownDue);
+	useEffect(() => {
+		if (shownDueRef.current !== null && ownDue !== null && shownDueRef.current !== ownDue)
+			void refreshCachedFetch(`/api/wg/${encodedShareCode}/dashboard`, { memberId });
+		shownDueRef.current = ownDue;
+	}, [ownDue, encodedShareCode, memberId]);
 
 	// A member who moved out ("Auszug") leaves the rotation and every picker.
 	// `memberLookup` below still resolves their name from the full roster so the
@@ -82,7 +103,7 @@ export function useChoresPage() {
 		absentMemberIds,
 	});
 	const absenceForm = useAbsenceFormState(identity.memberId);
-	const create = useChoreCreate(ctx, absenceForm, prefillTitle, fairness.suggestedAssignee);
+	const create = useChoreCreate(ctx, absenceForm, prefillTitle);
 	const absenceActions = useAbsences(ctx, absenceForm, create.queueEdit);
 	const choreActions = useChoreActions(ctx);
 
@@ -112,30 +133,23 @@ export function useChoresPage() {
 		? absences.some((absence) => absence.id === absenceParam)
 		: false;
 	const [flashAbsenceId, setFlashAbsenceId] = useState<string | null>(null);
+	const [absencesOpen, setAbsencesOpen] = useState(false);
+	const absencesLinked = !initialLoading && (absencesPanelActive || Boolean(absenceParam));
 	useEffect(() => {
-		if ((!absencesPanelActive && !absenceParam) || initialLoading) return;
-		if (absenceRowExists) setFlashAbsenceId(absenceParam);
+		if (absencesLinked) setAbsencesOpen(true);
+	}, [absencesLinked]);
+	useEffect(() => {
+		if (!absencesOpen || !absenceRowExists) return;
+		setFlashAbsenceId(absenceParam);
 		const scrollTimer = window.setTimeout(() => {
-			if (absenceRowExists) {
-				document.getElementById(`absence-${absenceParam}`)?.scrollIntoView({ block: 'center' });
-				return;
-			}
-			document.getElementById('absences-panel')?.scrollIntoView({
-				block: 'start',
-			});
+			document.getElementById(`absence-${absenceParam}`)?.scrollIntoView({ block: 'center' });
 		}, SCROLL_DELAY_MS);
 		const clearTimer = window.setTimeout(() => setFlashAbsenceId(null), FLASH_MS);
 		return () => {
 			window.clearTimeout(scrollTimer);
 			window.clearTimeout(clearTimer);
 		};
-	}, [absenceParam, absenceRowExists, absencesPanelActive, initialLoading]);
-
-	// Editing the absence form dismisses the previous save error.
-	const withClearedError = (setField: (value: string) => void) => (value: string) => {
-		absenceActions.clearAbsenceError();
-		setField(value);
-	};
+	}, [absenceParam, absenceRowExists, absencesOpen]);
 
 	function memberLookup(id: string | null): MemberInfo {
 		if (!id) return { name: t('nobody'), color: null };
@@ -144,32 +158,27 @@ export function useChoresPage() {
 	}
 
 	const showSkeleton = initialLoading && items.length === 0;
-	const ownDueCount =
-		!initialLoading && !loadError
-			? items.filter(
-					(chore) =>
-						chore.assignedMemberId === identity.memberId &&
-						['due', 'overdue'].includes(getChoreStatus(chore.nextDueAt).state),
-				).length
-			: undefined;
-	const allChoreGroups = useMemo(() => {
-		const absentAssigneeChoreIds = getAbsentAssigneeChoreIds(items, absences);
-		return groupChoresForPlan(
-			items.map((chore) => ({ ...chore, assigneeAbsent: absentAssigneeChoreIds.has(chore.id) })),
-			identity.memberId,
-		);
-	}, [absences, identity.memberId, items]);
-	const overdueGroups = useMemo(() => filterOverdueGroups(allChoreGroups), [allChoreGroups]);
+	const { finished } = choreActions;
+	const chores = useMemo(() => withAbsences(items, absences), [absences, items]);
+	// A chore that was just done stays in the lists as it was, until its row has gone.
+	const listed = useMemo(
+		() =>
+			withAbsences(
+				[
+					...items.filter((item) => !finished.has(item.id)),
+					...[...finished.values()].map(({ before }) => before),
+				],
+				absences,
+			),
+		[absences, finished, items],
+	);
+	const overdue = listed.filter((chore) => getChoreStatus(chore.nextDueAt).state === 'overdue');
 	// Once nothing is overdue anymore (e.g. after completing the last one) the full list returns.
 	const overdueFilter = {
-		active: overdueFilterActive && !showAllChores && overdueGroups.length > 0,
+		active: overdueFilterActive && !showAllChores && overdue.length > 0,
+		chores: overdue,
 		showAll: () => setShowAllChores(true),
 	};
-	const choreGroups = overdueFilter.active ? overdueGroups : allChoreGroups;
-	const visibleAbsences = useMemo(
-		() => pickVisibleAbsences(absences, absencesPanelActive, absenceParam),
-		[absenceParam, absences, absencesPanelActive],
-	);
 	const nextAssigneeByChoreId = new Map<string, NextAssignee | null>(
 		items.map((chore): [string, NextAssignee | null] => {
 			const nextAssigneeId = predictNextAssigneeId(chore, items, activeMembers, absences);
@@ -182,81 +191,59 @@ export function useChoresPage() {
 		}),
 	);
 
+	/** What a row and the detail sheet show and lock while a request for the chore is running. */
+	const choreBusy = (chore: Chore): boolean =>
+		[
+			chore.id,
+			pendingKeys.swap(chore.id),
+			pendingKeys.take(chore.id),
+			pendingKeys.edit(chore.id),
+			pendingKeys.skip(chore.id),
+		].some(isPending);
+
 	return {
 		activeMembers,
-		absenceAddPending: isPending(pendingKeys.ABSENCE_ADD),
-		absenceEnd: absenceForm.absenceEnd,
-		absenceError: absenceActions.absenceError,
-		absenceListError: absenceActions.absenceListError,
-		absenceParam,
-		absenceMemberId: absenceForm.absenceMemberId,
-		absenceReason: absenceForm.absenceReason,
-		absenceStart: absenceForm.absenceStart,
-		absences,
-		absencesPanelActive,
-		absentMemberIds,
+		absences: {
+			open: absencesOpen,
+			setOpen: setAbsencesOpen,
+			// With ?absence=<id> the member expects to see that row, not an empty form.
+			startWithForm: absencesPanelActive && !absenceParam,
+			items: absences,
+			loaded: data.absencesLoaded,
+			flashId: flashAbsenceId,
+			form: absenceForm,
+			// Editing the form dismisses the previous save error.
+			change: absenceActions.clearAbsenceError,
+			add: absenceActions.addAbsence,
+			adding: isPending(pendingKeys.ABSENCE_ADD),
+			remove: absenceActions.removeAbsence,
+			removing: (id: string) => isPending(pendingKeys.absenceRemove(id)),
+			error: absenceActions.absenceError,
+			listError: absenceActions.absenceListError,
+		},
 		actionError,
 		actionNotice,
-		applyChoreSuggestion: create.applyChoreSuggestion,
-		applyQuickChore: create.applyQuickChore,
+		actions: choreActions,
 		choreAddPending: isPending(pendingKeys.CHORE_ADD),
-		choreGroups,
-		overdueFilter,
-		completeConfirmId: choreActions.completeConfirmId,
-		confirmSuggestion: create.confirmSuggestion,
+		choreBusy,
+		choreGroups: groupChoresForPlan(listed, identity.memberId),
+		chores,
+		create,
 		fairness,
-		flashAbsenceId,
-		handleAssignedMemberIdChange: create.handleAssignedMemberIdChange,
-		handleComplete: choreActions.handleComplete,
-		handleEdit: choreActions.handleEdit,
-		handleIntervalPresetSelect: create.handleIntervalPresetSelect,
-		handleRecurrenceUnitToggle: create.handleRecurrenceUnitToggle,
-		handleRemove: choreActions.handleRemove,
-		handleSkip: choreActions.handleSkip,
-		handleSwapRequest: choreActions.handleSwapRequest,
-		swapRequestedIds: choreActions.swapRequestedIds,
-		handleTakeOver: choreActions.handleTakeOver,
-		hiddenAbsenceCount: absences.length - visibleAbsences.length,
+		health: getChorePlanHealth(items),
 		highlightedId: flashId,
 		initialLoading,
 		isPending,
-		items,
 		load: data.load,
 		loadError,
 		memberLookup,
 		monthCompletions: data.monthCompletions,
-		newAssigned: create.newAssigned,
-		newFirstDue: create.newFirstDue,
-		newInterval: create.newInterval,
-		newRecurrenceType: create.newRecurrenceType,
-		newScheduleMode: create.newScheduleMode,
-		newNotes: create.newNotes,
-		newEffort: create.newEffort,
-		setNewScheduleMode: create.setNewScheduleMode,
-		setNewNotes: create.setNewNotes,
-		setNewEffort: create.setNewEffort,
-		newTitle: create.newTitle,
 		nextAssigneeByChoreId,
-		ownDueCount,
-		pendingSuggestion: create.pendingSuggestion,
-		queuedCount: data.queuedCount,
+		overdueFilter,
 		refreshing: data.refreshing,
-		removeAbsence: absenceActions.removeAbsence,
-		addAbsence: absenceActions.addAbsence,
-		add: create.add,
-		setAbsenceEnd: withClearedError(absenceForm.setAbsenceEnd),
-		setAbsenceMemberId: withClearedError(absenceForm.setAbsenceMemberId),
-		setAbsenceReason: withClearedError(absenceForm.setAbsenceReason),
-		setAbsenceStart: withClearedError(absenceForm.setAbsenceStart),
-		cancelComplete: choreActions.cancelComplete,
-		setConfirmSuggestion: create.setConfirmSuggestion,
-		setNewFirstDue: create.setNewFirstDue,
-		setNewTitle: create.setNewTitle,
-		setShowForm: create.setShowForm,
-		health: getChorePlanHealth(items),
-		showForm: create.showForm,
 		showSkeleton,
-		titleInputRef: create.titleInputRef,
-		visibleAbsences,
+		weeks: planWeeks(chores),
 	};
 }
+
+export type ChoresPageState = ReturnType<typeof useChoresPage>;

@@ -17,6 +17,8 @@ import { Spinner } from '@/components/ui/spinner';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import type { ChoreAction } from '@/features/chores/chore-status';
 import type { Message } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
+import { hyphenated } from './ChoreFace';
 
 /** Trigger wording: Start and cleaning plan use the same labels. */
 export function completeTriggerLabel(title: string, action: ChoreAction): Message {
@@ -33,7 +35,6 @@ export function completeTriggerLabel(title: string, action: ChoreAction): Messag
 export function ChoreCompleteDialog({
 	open,
 	title,
-	action,
 	busy,
 	error,
 	nextAssignee,
@@ -43,7 +44,6 @@ export function ChoreCompleteDialog({
 }: {
 	open: boolean;
 	title: string;
-	action: ChoreAction;
 	busy: boolean;
 	error: string | null;
 	nextAssignee?: NextAssignee | null;
@@ -69,8 +69,12 @@ export function ChoreCompleteDialog({
 			}}
 		>
 			<AlertDialogContent className="w-[calc(100%-2rem)]">
-				<AlertDialogHeader>
-					<AlertDialogTitle>{t('title', { title })}</AlertDialogTitle>
+				<AlertDialogHeader className="@container">
+					<AlertDialogTitle
+						className={cn('hyphens-manual @max-[15rem]:hyphens-auto', hyphenated(title))}
+					>
+						{t('title', { title })}
+					</AlertDialogTitle>
 					<AlertDialogDescription>
 						{t('description', { upNext, name: nextAssignee?.name ?? '' })}
 					</AlertDialogDescription>
@@ -96,7 +100,7 @@ export function ChoreCompleteDialog({
 						// aria-disabled instead of disabled: focus stays on the button while saving.
 						aria-disabled={busy}
 						className="aria-disabled:opacity-50"
-						aria-label={t(`confirmAria.${action}`, { title })}
+						aria-label={t('confirmAria', { title })}
 					>
 						{busy ? (
 							<>
@@ -104,7 +108,7 @@ export function ChoreCompleteDialog({
 								{t('saving')}
 							</>
 						) : (
-							t(`confirm.${action}`)
+							t('confirm')
 						)}
 					</Button>
 				</AlertDialogFooter>

@@ -126,6 +126,9 @@ export function canDeleteMessage(message: ChatMessageLike, member: ChatMemberLik
 	return member.role === 'admin';
 }
 
+/** The reactions one tap away, below a message as well as below a story. */
+export const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
+
 // Pictographs, flags and keycaps; plain letters, digits and punctuation are not emoji.
 const EMOJI_PATTERN = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\uFE0F?\u20E3/u;
 

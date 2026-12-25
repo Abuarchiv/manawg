@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { OFFLINE_REPLAY_MAX_AGE_MS } from '../src/core/offline/replay-retention';
 import { chatDraftKey } from '../src/features/chat/chat-draft';
+import { outboxKey } from '../src/features/chat/chat-outbox';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -43,7 +44,15 @@ test.describe('chat send after an unknown result', () => {
 		);
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, async (route) => {
 			if (route.request().method() !== 'POST') {
-				return route.fulfill({ json: { messages, reactions: [], reads: [], readMarker: null } });
+				// The history stays behind until the retry; otherwise it would already settle the message.
+				return route.fulfill({
+					json: {
+						messages: idempotencyKeys.length > 1 ? messages : [],
+						reactions: [],
+						reads: [],
+						readMarker: null,
+					},
+				});
 			}
 			const key = route.request().headers()['idempotency-key'] ?? '';
 			idempotencyKeys.push(key);
@@ -75,10 +84,12 @@ test.describe('chat send after an unknown result', () => {
 		await dismissOnboarding(page);
 		const composer = page.getByRole('textbox', { name: 'Chat-Nachricht' });
 		const send = page.getByRole('button', { name: 'Nachricht senden' });
-		const pendingDraftKey = () =>
+		const retry = page.getByRole('button', { name: 'Erneut senden' });
+		const bubble = page.locator('[data-slot="bubble-content"]').filter({ hasText: body });
+		const storedKey = () =>
 			page.evaluate(
-				(key) => JSON.parse(localStorage.getItem(key) ?? '{}').pendingSend?.key,
-				draftKey,
+				(key) => JSON.parse(localStorage.getItem(key) ?? '{}').items?.[0]?.pending?.key,
+				outboxKey(draftKey),
 			);
 		await expect(composer).toBeVisible();
 		await composer.fill(body);
@@ -89,17 +100,17 @@ test.describe('chat send after an unknown result', () => {
 			.toBe(body);
 		await send.click();
 		await expect.poll(() => idempotencyKeys.length).toBe(1);
-		await expect(composer).toHaveValue(body);
-		await expect(send).toBeEnabled();
-		await expect.poll(pendingDraftKey).toBe(idempotencyKeys[0]);
+		await expect(composer).toHaveValue('');
+		await expect(retry).toBeVisible();
+		await expect.poll(storedKey).toBe(idempotencyKeys[0]);
 
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await dismissOnboarding(page);
-		const restoredComposer = page.getByRole('textbox', { name: 'Chat-Nachricht' });
-		await expect(restoredComposer).toHaveValue(body);
-		await expect.poll(pendingDraftKey).toBe(idempotencyKeys[0]);
-		await page.getByRole('button', { name: 'Nachricht senden' }).click();
+		await expect(bubble).toBeVisible();
+		await retry.click();
 		await expect.poll(() => idempotencyKeys.length).toBe(2);
+		await expect(retry).toBeHidden();
+		await expect(bubble).toHaveCount(1);
 
 		expect(idempotencyKeys[1]).toBe(idempotencyKeys[0]);
 		expect(messages).toHaveLength(1);
@@ -165,7 +176,9 @@ test.describe('chat send after an unknown result', () => {
 				'Der sichere Wiederholzeitraum ist abgelaufen oder unklar. Prüfe den Chatverlauf, bevor du diese Nachricht erneut sendest.',
 			),
 		).toBeVisible();
-		await expect(composer).toHaveValue(body);
+		await expect(
+			page.locator('[data-slot="bubble-content"]').filter({ hasText: body }),
+		).toBeVisible();
 		expect(postRequests).toBe(0);
 	});
 });

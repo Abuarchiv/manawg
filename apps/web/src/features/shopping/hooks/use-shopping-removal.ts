@@ -27,7 +27,6 @@ export function useShoppingRemoval(ctx: RemovalContext) {
 		end,
 		togglingRef,
 		setToggleError,
-		setToggleNotice,
 	} = ctx;
 	const toast = useToast();
 	const render = useMessage();
@@ -69,7 +68,6 @@ export function useShoppingRemoval(ctx: RemovalContext) {
 				if (queued === 'removed' || isQueuedCreateId(id)) {
 					commit((prev) => dropShoppingItems(prev, (item) => item.id === id));
 					refreshCount();
-					setToggleNotice({ key: 'shopping.removal.queuedRemoved' });
 					return true;
 				}
 				const res = await apiFetch<unknown>(
@@ -110,7 +108,6 @@ export function useShoppingRemoval(ctx: RemovalContext) {
 			memberId,
 			refreshCount,
 			setToggleError,
-			setToggleNotice,
 			start,
 			togglingRef,
 			wg.shareCode,

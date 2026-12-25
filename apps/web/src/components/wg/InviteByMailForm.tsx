@@ -1,12 +1,12 @@
 'use client';
 
-import { Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
+import { cn } from '@/shared/lib/cn';
 import { MAX_ACTIVE_INVITES } from '@/shared/lib/limits';
 
 interface Props {
@@ -26,14 +26,26 @@ const ERROR_KEYS = {
 /** Sends the invitation mail; the address is only used for this one mail. */
 export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 	const t = useTranslations('shell.inviteMail');
+	const tErrors = useTranslations('common.errors');
 	const id = useId();
+	const field = useRef<HTMLInputElement>(null);
+	const status = useRef<HTMLParagraphElement>(null);
 	const [email, setEmail] = useState('');
 	const [pending, setPending] = useState(false);
 	const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
+	// With large text the answer lands below the fold of a small sheet.
+	useEffect(() => {
+		if (message) status.current?.scrollIntoView({ block: 'nearest' });
+	}, [message]);
+
 	async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
 		event.preventDefault();
 		if (pending) return;
+		if (!email.trim()) {
+			field.current?.focus();
+			return;
+		}
 		setPending(true);
 		setMessage(null);
 		const res = await apiFetch<{ status: 'sent' | 'duplicate' | 'unconfirmed' }>(
@@ -44,13 +56,18 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 		if (!res.ok) {
 			setMessage({
 				tone: 'error',
-				text: t(
-					Object.hasOwn(ERROR_KEYS, res.error)
-						? ERROR_KEYS[res.error as keyof typeof ERROR_KEYS]
-						: 'failed',
-					{ max: MAX_ACTIVE_INVITES },
-				),
+				text:
+					res.error === NETWORK_ERROR_CODE
+						? tErrors('network')
+						: t(
+								Object.hasOwn(ERROR_KEYS, res.error)
+									? ERROR_KEYS[res.error as keyof typeof ERROR_KEYS]
+									: 'failed',
+								{ max: MAX_ACTIVE_INVITES },
+							),
 			});
+			// The reason right below scrolls into view instead.
+			field.current?.focus({ preventScroll: true });
 			return;
 		}
 		setEmail('');
@@ -67,46 +84,56 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 	}
 
 	return (
-		<form onSubmit={submit} className="mt-3" noValidate>
-			<label
-				htmlFor={id}
-				className="text-muted-foreground block text-xs font-medium tracking-wider uppercase"
-			>
-				{t('label')}
-			</label>
-			<div className="mt-1 flex flex-wrap gap-2">
-				<Input
-					id={id}
-					type="email"
-					inputMode="email"
-					autoComplete="off"
-					placeholder={t('placeholder')}
-					value={email}
-					onChange={(event) => setEmail(event.target.value)}
-					disabled={pending}
-					required
-					aria-describedby={message ? `${id}-status` : undefined}
-					aria-invalid={message?.tone === 'error' ? true : undefined}
-					className="min-w-0 flex-1 basis-40"
-				/>
+		<form onSubmit={submit} noValidate className="grid gap-2">
+			<div className="flex min-h-16 flex-wrap items-center justify-end gap-2 rounded-3xl bg-secondary py-2 pr-2.5 pl-5 transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring">
+				<label htmlFor={id} className="min-w-0 flex-1 basis-32 cursor-text">
+					<span className="block text-xs text-muted-foreground">{t('label')}</span>
+					<input
+						ref={field}
+						id={id}
+						type="email"
+						inputMode="email"
+						autoComplete="off"
+						enterKeyHint="send"
+						placeholder={t('placeholder')}
+						value={email}
+						onChange={(event) => {
+							setEmail(event.target.value);
+							setMessage(null);
+						}}
+						// Not disabled: that would close the keyboard and lose the focus.
+						readOnly={pending}
+						required
+						aria-describedby={`${id}-status`}
+						aria-invalid={message?.tone === 'error' ? true : undefined}
+						className="w-full bg-transparent text-body font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground"
+					/>
+				</label>
 				<Button
 					type="submit"
-					variant="outline"
-					disabled={pending || email.trim().length === 0}
+					variant="secondary"
+					className={cn(
+						'bg-background hover:bg-background',
+						!email.trim() && 'text-muted-foreground hover:text-muted-foreground',
+					)}
+					aria-busy={pending}
 					aria-label={pending ? t('sending') : t('send')}
 				>
-					{pending ? <Spinner aria-hidden /> : <Mail aria-hidden />}
-					{t('submit')}
+					{/* The word keeps the width while the wheel turns in its place. */}
+					<span className={cn(pending && 'invisible')}>{t('submit')}</span>
+					{pending && <Spinner className="absolute" aria-hidden />}
 				</Button>
 			</div>
 			<p
+				ref={status}
 				id={`${id}-status`}
 				aria-live="polite"
-				className={
-					message?.tone === 'error'
-						? 'text-destructive mt-2 min-h-4 text-xs leading-4'
-						: 'text-muted-foreground mt-2 min-h-4 text-xs leading-4'
-				}
+				className={cn(
+					// Two lines at once: a message then takes the place of the hint without moving the sheet.
+					'min-h-[2lh] px-5 text-meta text-balance text-muted-foreground',
+					message?.tone === 'error' && 'text-destructive-text',
+					message?.tone === 'ok' && 'text-foreground',
+				)}
 			>
 				{message?.text ?? t('privacy')}
 			</p>

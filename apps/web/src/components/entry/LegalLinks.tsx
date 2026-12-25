@@ -48,6 +48,8 @@ function linksFor(locale: Locale) {
 }
 
 const CONSENT_LINK = '-my-3.5 inline-block py-3.5 underline underline-offset-4';
+const FOOTER_LINK =
+	'inline-flex min-h-11 items-center px-2.5 font-medium underline-offset-4 hover:underline';
 
 // Public entry and sign-up must reach the legal pages without an account (§ 5 DDG, Art. 13 DSGVO).
 export function LegalLinks({
@@ -68,12 +70,12 @@ export function LegalLinks({
 	return (
 		<footer
 			className={cn(
-				'flex flex-col items-center gap-1 text-center text-xs text-muted-foreground',
+				'flex flex-col items-center text-center text-xs text-muted-foreground',
 				className,
 			)}
 		>
 			{(consent || registration) && AGB && PRIVACY && (
-				<p>
+				<p className="px-2 pb-1 text-balance">
 					{t.rich(registration ? 'consentRegister' : 'consentSignIn', {
 						terms: richArgument(
 							<a href={AGB} className={CONSENT_LINK}>
@@ -91,11 +93,7 @@ export function LegalLinks({
 			{!consent && !registration && INFO_LINKS.length > 0 && (
 				<nav aria-label={t('moreNav')} className="flex flex-wrap justify-center">
 					{INFO_LINKS.map((link) => (
-						<a
-							key={link.href}
-							href={link.href}
-							className="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
-						>
+						<a key={link.href} href={link.href} className={FOOTER_LINK}>
 							{t(link.label)}
 						</a>
 					))}
@@ -104,11 +102,7 @@ export function LegalLinks({
 			{legalLinks.length > 0 && (
 				<nav aria-label={t('legalNav')} className="flex flex-wrap justify-center">
 					{legalLinks.map((link) => (
-						<a
-							key={link.href}
-							href={link.href}
-							className="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
-						>
+						<a key={link.href} href={link.href} className={FOOTER_LINK}>
 							{t(link.label)}
 						</a>
 					))}

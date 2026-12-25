@@ -1,7 +1,6 @@
 'use client';
 
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useMemo } from 'react';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/shared/lib/cn';
@@ -12,24 +11,6 @@ function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
 			data-slot="field-set"
 			className={cn(
 				'flex min-w-0 flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
-
-function FieldLegend({
-	className,
-	variant = 'legend',
-	...props
-}: React.ComponentProps<'legend'> & { variant?: 'legend' | 'label' }) {
-	return (
-		<legend
-			data-slot="field-legend"
-			data-variant={variant}
-			className={cn(
-				'mb-1.5 min-w-0 max-w-full font-medium [overflow-wrap:anywhere] data-[variant=label]:text-[length:max(13px,0.8125rem)] data-[variant=legend]:text-base',
 				className,
 			)}
 			{...props}
@@ -85,39 +66,13 @@ function Field({
 	);
 }
 
-function FieldContent({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="field-content"
-			className={cn(
-				'group/field-content flex min-w-0 max-w-full flex-1 flex-col gap-0.5 leading-snug',
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
-
 function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
 	return (
 		<Label
 			data-slot="field-label"
 			className={cn(
-				'group/field-label peer/field-label flex min-w-0 max-w-full w-fit gap-2 text-[length:max(13px,0.8125rem)] font-sans leading-snug [overflow-wrap:anywhere] not-has-[>*]:block group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
+				'group/field-label peer/field-label flex min-w-0 max-w-full w-fit gap-2 text-meta font-sans leading-snug [overflow-wrap:anywhere] not-has-[>*]:block group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
 				'has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col',
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
-
-function FieldTitle({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="field-label"
-			className={cn(
-				'flex min-w-0 max-w-full w-fit items-center gap-2 text-[length:max(13px,0.8125rem)] font-sans font-medium [overflow-wrap:anywhere] group-data-[disabled=true]/field:opacity-50',
 				className,
 			)}
 			{...props}
@@ -170,43 +125,8 @@ function FieldSeparator({
 	);
 }
 
-function FieldError({
-	className,
-	children,
-	errors,
-	...props
-}: React.ComponentProps<'div'> & {
-	errors?: Array<{ message?: string } | undefined>;
-}) {
-	const content = useMemo(() => {
-		if (children) {
-			return children;
-		}
-
-		if (!errors?.length) {
-			return null;
-		}
-
-		const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()];
-
-		if (uniqueErrors?.length === 1) {
-			return uniqueErrors[0]?.message;
-		}
-
-		return (
-			<ul className="ml-4 flex list-disc flex-col gap-1">
-				{uniqueErrors.map((error) => {
-					if (!error?.message) return null;
-					return <li key={error.message}>{error.message}</li>;
-				})}
-			</ul>
-		);
-	}, [children, errors]);
-
-	if (!content) {
-		return null;
-	}
-
+function FieldError({ className, children, ...props }: React.ComponentProps<'div'>) {
+	if (!children) return null;
 	return (
 		<div
 			role="alert"
@@ -217,20 +137,9 @@ function FieldError({
 			)}
 			{...props}
 		>
-			{content}
+			{children}
 		</div>
 	);
 }
 
-export {
-	Field,
-	FieldContent,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-	FieldLegend,
-	FieldSeparator,
-	FieldSet,
-	FieldTitle,
-};
+export { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator, FieldSet };

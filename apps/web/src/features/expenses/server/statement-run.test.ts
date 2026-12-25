@@ -107,7 +107,14 @@ test('a statement that cannot be rendered as PDF is still mailed, without the at
 	const { transport, sent } = fakeTransport(() => ({ kind: 'sent', providerId: 'x' }));
 	const broken = recipient(ID(1), 'a@example.org');
 	broken.statement.items = [
-		{ id: 'e', occurredAt: 'not a date', description: 'x', payerName: 'a', amountCents: 100 },
+		{
+			id: 'e',
+			occurredAt: 'not a date',
+			description: 'x',
+			payerName: 'a',
+			category: 'other',
+			amountCents: 100,
+		},
 	];
 	const recipients = new Map([[ID(1), { wg, recipient: broken }]]);
 	const warn = mock.method(console, 'warn', () => {});

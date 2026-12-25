@@ -22,6 +22,16 @@ settled.
 
 ### Changed
 
+- The app has a new design on every page. Home leads with your next task, Money with your balance
+  as one large number, and everyday things are shown as photos. The five sections sit in a floating
+  bar: Home, Plan, Shopping, Money, Chat, with the main action of each page next to it. Forms and
+  details open as sheets from below, the settings are grouped anew, and dark mode was drawn
+  separately. All data, links and API paths stay the same. Nothing to do on a self-hosted
+  instance.
+- The start page tells what flatmates did as stories and as posts with pictures: chores done, things
+  bought, expenses paid and notices. Each can be answered in the chat, with words or one emoji.
+- `activity` in the dashboard response only lists these entries. Edits and settings are still in
+  the full activity log.
 - The invite step after creating a flat leads with one button that sends the invitation: the
   share sheet where the device has one, WhatsApp otherwise. It says why flatmates are needed and
   previews the message they receive. Copying the link stays available below, and continuing
@@ -36,9 +46,6 @@ settled.
 
 ### Fixed
 
-- The home page no longer says that nothing is planned until Sunday while one of your own cleaning
-  tasks is due this week. It now says that nothing else is planned. Nothing to do on a self-hosted
-  instance.
 - The shopping list reads more German packaging words as part of the amount: "2 Tüten Chips" is
   saved as "Chips" with the amount "2 Tüten", and the same goes for Becher, Kiste, Kasten, Tafel,
   Netz, Stange, Tube, Sack, Paket and Päckchen. When the packaging is the item itself, as in

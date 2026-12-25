@@ -7,8 +7,8 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
-	showMonthOf,
 	skipUnlessFixtures,
 } from './support/helpers';
 import { setEnglishLocale } from './support/i18n';
@@ -19,9 +19,9 @@ const CHORE_LINK = 'main a[href*="highlight=label-chore"]';
 test.describe('calendar label in name', () => {
 	skipUnlessFixtures();
 
-	for (const [language, rota, monthTab, nextMonth] of [
-		['de', 'Putzplan', 'Monat', 'Nächster Monat'],
-		['en', 'cleaning rota', 'Month', 'Next month'],
+	for (const [language, locale] of [
+		['de', 'de-DE'],
+		['en', 'en-GB'],
 	] as const) {
 		test(`rows keep their visible text in the accessible name (${language})`, async ({
 			page,
@@ -79,13 +79,10 @@ test.describe('calendar label in name', () => {
 
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 			await dismissOnboarding(page);
+			// The event and the chore share the day.
+			await pickCalendarDay(page, startsAt, locale);
 			await expect(page.locator(CHORE_LINK)).toBeVisible();
-			await expectVisibleTextInName();
-
-			await page.getByRole('tab', { name: monthTab }).click();
-			await showMonthOf(page, startsAt, nextMonth);
-			await page.locator(`[data-day-cell][aria-label$=", ${rota}"]`).click();
-			await expect(page.locator(CHORE_LINK)).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Plenum' })).toBeVisible();
 			await expectVisibleTextInName();
 		});
 	}

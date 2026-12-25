@@ -111,22 +111,6 @@ export async function seedLocalAccount(page: Page): Promise<void> {
 }
 
 /**
- * The month grid opens on the current Berlin month. Steps one month forward when `iso` falls
- * into the next one, so specs with "in two days" dates also pass at the end of a month.
- */
-export async function showMonthOf(page: Page, iso: string, nextMonthLabel: string): Promise<void> {
-	const month = (date: Date) =>
-		new Intl.DateTimeFormat('en-CA', {
-			timeZone: 'Europe/Berlin',
-			year: 'numeric',
-			month: '2-digit',
-		}).format(date);
-	if (month(new Date(iso)) !== month(new Date())) {
-		await page.getByRole('button', { name: nextMonthLabel }).click();
-	}
-}
-
-/**
  * Navigates to a feature path with retry-on-cold-start so the first request
  * after Next dev boot does not flake the suite.
  */
@@ -167,9 +151,7 @@ export async function navigateToFeature(page: Page, path: string): Promise<void>
  * state instead of the fixture member's WG.
  */
 export async function dismissOnboarding(page: Page): Promise<void> {
-	const accessDenied = page.getByRole('alert', {
-		name: 'Du bist in dieser WG nicht (mehr) Mitglied, z. B. weil du ausgezogen bist, entfernt wurdest oder die WG gelöscht wurde.',
-	});
+	const accessDenied = page.getByRole('heading', { name: 'Du bist nicht mehr in dieser WG' });
 	await expect(page.locator('[data-bottom-nav-item]').first().or(accessDenied)).toBeAttached();
 	await expect(accessDenied)
 		.toBeHidden({ timeout: 2_000 })
@@ -258,4 +240,39 @@ export function tuple<T, N extends number>(items: readonly T[], count: N): Tuple
 export function defined<T>(value: T | null | undefined, what = 'value'): T {
 	if (value === null || value === undefined) throw new Error(`Expected ${what} to be defined`);
 	return value;
+}
+
+/** Picks `choice` in the menu behind the + button of the Plan and Start pages. */
+export async function openFromCreateMenu(
+	page: Page,
+	choice: string,
+	menuLabel = 'Neu',
+): Promise<void> {
+	await page.getByRole('button', { name: menuLabel, exact: true }).click();
+	await page.getByRole('menuitem', { name: choice, exact: true }).click();
+}
+
+/**
+ * Chooses the Berlin day of `iso` on the calendar page. A day outside the grid of the current
+ * month is one month ahead.
+ */
+export async function pickCalendarDay(
+	page: Page,
+	iso: string,
+	locale: 'de-DE' | 'en-GB' = 'de-DE',
+): Promise<void> {
+	const day = new Intl.DateTimeFormat(locale, {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'Europe/Berlin',
+	}).format(new Date(iso));
+	await expect(page.getByRole('grid')).toBeVisible();
+	const cell = page.locator(`[data-day-cell][aria-label^="${day}"]`);
+	if ((await cell.count()) === 0) {
+		const next = locale === 'de-DE' ? /^Nächster Monat, / : /^Next month, /;
+		await page.getByRole('button', { name: next }).click();
+	}
+	await cell.click();
 }

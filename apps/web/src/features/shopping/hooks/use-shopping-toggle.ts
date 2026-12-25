@@ -41,7 +41,6 @@ export function useShoppingToggle(ctx: ShoppingActionContext) {
 		isPending,
 		togglingRef,
 		setToggleError,
-		setToggleNotice,
 	} = ctx;
 	const patchKeysRef = useRef(new Map<string, { fingerprint: string; key: string }>());
 
@@ -80,11 +79,8 @@ export function useShoppingToggle(ctx: ShoppingActionContext) {
 				return;
 			}
 			refreshCount();
-			setToggleNotice({
-				key: bought ? 'shopping.toggle.queuedCreateBought' : 'shopping.toggle.queuedCreateOpen',
-			});
 		},
-		[load, memberId, refreshCount, setToggleError, setToggleNotice, wg.shareCode],
+		[load, memberId, refreshCount, setToggleError, wg.shareCode],
 	);
 
 	/** Sends the PATCH; returns after the list reflects the outcome. */
@@ -150,9 +146,6 @@ export function useShoppingToggle(ctx: ShoppingActionContext) {
 				}
 				patchKeysRef.current.delete(item.id);
 				refreshCount();
-				setToggleNotice({
-					key: bought ? 'shopping.toggle.queuedBought' : 'shopping.toggle.queuedReopen',
-				});
 			} else {
 				rollback();
 				setToggleError(shoppingActionError(res.error, item.name, bought ? 'checked' : 'reopened'));
@@ -167,7 +160,6 @@ export function useShoppingToggle(ctx: ShoppingActionContext) {
 			pending,
 			refreshCount,
 			setToggleError,
-			setToggleNotice,
 			wg.id,
 			wg.shareCode,
 		],
@@ -213,7 +205,6 @@ export function useShoppingToggle(ctx: ShoppingActionContext) {
 			}
 			togglingRef.current.add(item.id);
 			setToggleError(null);
-			setToggleNotice(null);
 			const optimisticItem = toggledShoppingItem(item, bought, memberId, new Date());
 			pending.set(optimisticItem);
 			commit((prev) => replaceShoppingItem(prev, item.id, optimisticItem));
@@ -241,7 +232,6 @@ export function useShoppingToggle(ctx: ShoppingActionContext) {
 			patchServerItem,
 			pending,
 			setToggleError,
-			setToggleNotice,
 			toggleQueuedCreate,
 			togglingRef,
 			wg.shareCode,

@@ -1,12 +1,9 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { BackButton } from '@/components/app/BackButton';
-import { ErrorBox } from '@/components/app/ErrorBox';
+import { EntryField } from '@/components/entry/EntryField';
 import { Button } from '@/components/ui/button';
-import { FieldDescription, FieldGroup, FieldLabel, Field as UiField } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldGroup } from '@/components/ui/field';
 import type { StartField } from './start-flow';
 
 interface JoinInviteStepProps {
@@ -18,7 +15,6 @@ interface JoinInviteStepProps {
 	invalidField: StartField | null;
 	clearError: () => void;
 	onSubmit: () => void;
-	onBack: () => void;
 }
 
 export function JoinInviteStep({
@@ -29,10 +25,8 @@ export function JoinInviteStep({
 	invalidField,
 	clearError,
 	onSubmit,
-	onBack,
 }: JoinInviteStepProps) {
 	const t = useTranslations('entry.start');
-	const invalid = invalidField === 'inviteLink';
 	return (
 		<form
 			noValidate
@@ -40,43 +34,34 @@ export function JoinInviteStep({
 				event.preventDefault();
 				onSubmit();
 			}}
-			className="flex flex-col gap-5"
+			className="flex flex-col gap-6"
 		>
 			<FieldGroup>
-				<UiField data-invalid={invalid}>
-					<FieldLabel htmlFor="invite-link">{t('inviteLink')}</FieldLabel>
-					<Input
-						id="invite-link"
-						type="text"
-						value={inviteLink}
-						onChange={(event) => {
-							onInviteLinkChange(event.target.value);
-							if (error) clearError();
-						}}
-						required
-						autoFocus
-						autoComplete="off"
-						autoCapitalize="none"
-						autoCorrect="off"
-						spellCheck={false}
-						inputMode="url"
-						enterKeyHint="go"
-						placeholder={t('inviteLinkPlaceholder', { origin: appOrigin })}
-						aria-describedby={invalid ? 'invite-link-hint invite-link-error' : 'invite-link-hint'}
-						aria-invalid={invalid}
-						className="text-base"
-					/>
-					<FieldDescription id="invite-link-hint">{t('inviteLinkHint')}</FieldDescription>
-				</UiField>
-				{error && invalid && <ErrorBox id="invite-link-error">{error}</ErrorBox>}
+				<EntryField
+					id="invite-link"
+					label={t('inviteLink')}
+					hint={t('inviteLinkHint')}
+					type="text"
+					value={inviteLink}
+					onChange={(event) => {
+						onInviteLinkChange(event.target.value);
+						if (error) clearError();
+					}}
+					required
+					autoFocus
+					autoComplete="off"
+					autoCapitalize="none"
+					autoCorrect="off"
+					spellCheck={false}
+					inputMode="url"
+					enterKeyHint="go"
+					placeholder={t('inviteLinkPlaceholder', { origin: appOrigin })}
+					error={invalidField === 'inviteLink' ? error : null}
+				/>
 			</FieldGroup>
-			<div className="flex flex-wrap items-center gap-2">
-				<BackButton onClick={onBack} />
-				<Button type="submit" aria-label={t('openInvite')} className="flex-1">
-					<ArrowRight data-icon="inline-start" aria-hidden />
-					{t('openInvite')}
-				</Button>
-			</div>
+			<Button type="submit" size="lg">
+				{t('openInvite')}
+			</Button>
 		</form>
 	);
 }

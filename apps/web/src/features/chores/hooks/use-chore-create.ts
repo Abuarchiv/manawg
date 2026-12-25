@@ -21,9 +21,10 @@ import {
 } from '@/core/offline/offline-client';
 import { createQueuedChore, type OfflineActionType } from '@/core/offline/offline-queue';
 import { berlinDayKey } from '@/core/utils/berlin-day';
-import { dueAtForDay } from '@/features/chores/chore-due-date';
+import { getAbsentMemberIds } from '@/features/chores/absence';
+import { dueAtForDay, formDueAt } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
-import type { ChoreFairness } from '@/features/chores/chore-fairness';
+import { buildChoreFairness } from '@/features/chores/chore-fairness';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
 import { computeNextDueAt } from '@/features/chores/chore-recurrence';
 import type { RecurrenceType } from '@/features/chores/components/chore-types';
@@ -52,11 +53,13 @@ export function useChoreCreate(
 	ctx: ChorePageContext,
 	absenceForm: AbsenceFormState,
 	prefillTitle: string | null,
-	suggestedAssignee: ChoreFairness['suggestedAssignee'],
 ) {
 	const {
 		wg,
 		identity,
+		activeMembers,
+		items,
+		absences,
 		encodedShareCode,
 		isPending,
 		startPending,
@@ -97,7 +100,7 @@ export function useChoreCreate(
 	const [queueEditId, setQueueEditId] = useState<string | null>(null);
 	const draftKey = buildDraftKey(wg.shareCode, identity.memberId, 'chore');
 	const appliedPrefillRef = useRef<string | null>(null);
-	const titleInputRef = useRef<HTMLInputElement>(null);
+	const titleInputRef = useRef<HTMLTextAreaElement>(null);
 	const choreCreateRequestRef = useRef<PendingIdempotentRequest | null>(null);
 	const draftHydrated = useChoreDraftSync({
 		draftKey,
@@ -349,14 +352,21 @@ export function useChoreCreate(
 		}
 	}
 
-	// A restored choice (including nobody) survives close/keep. Only a fresh
-	// form after saving, or an explicitly accepted suggestion, gets a default.
+	/** Who is away on the day the new chore falls due, and who has the least to do of the others. */
+	const awayIds = getAbsentMemberIds(absences, formDueAt(fields.values).getTime());
+	const { suggestedAssignee } = buildChoreFairness({
+		members: activeMembers,
+		chores: items,
+		absentMemberIds: awayIds,
+	});
+	const suggestedId = suggestedAssignee?.id ?? '';
+	// The suggestion follows the day until the member picks someone (or nobody). A restored choice
+	// survives close and keep.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the touched flag is a ref read when the effect runs; setNewAssigned is stable.
 	useEffect(() => {
-		if (!showForm || !draftHydrated || pendingSuggestion) return;
-		if (assigneeTouchedRef.current || !suggestedAssignee || newAssigned) return;
-		setNewAssigned(suggestedAssignee.id);
-	}, [draftHydrated, suggestedAssignee, newAssigned, pendingSuggestion, showForm]);
+		if (!showForm || !draftHydrated || pendingSuggestion || assigneeTouchedRef.current) return;
+		setNewAssigned(suggestedId);
+	}, [draftHydrated, suggestedId, newAssigned, pendingSuggestion, showForm]);
 
 	function applyQuickChore(template: ChoreSuggestion): void {
 		suggestChore(template);
@@ -369,25 +379,13 @@ export function useChoreCreate(
 		pendingSuggestion,
 		confirmSuggestion,
 		setConfirmSuggestion,
-		newTitle,
-		setNewTitle,
-		newInterval,
-		newRecurrenceType,
-		newScheduleMode,
-		setNewScheduleMode,
-		newNotes,
-		setNewNotes,
-		newEffort,
-		setNewEffort,
-		newAssigned,
-		newFirstDue,
-		setNewFirstDue,
+		values: fields.values,
+		changeFields: fields.changeFields,
 		titleInputRef,
+		awayIds,
+		suggestedAssignee,
 		applyChoreSuggestion,
 		applyQuickChore,
-		handleAssignedMemberIdChange: fields.handleAssignedMemberIdChange,
-		handleRecurrenceUnitToggle: fields.handleRecurrenceUnitToggle,
-		handleIntervalPresetSelect: fields.handleIntervalPresetSelect,
 		add,
 		queueEdit: { setQueueEditId, clearEditedQueueItem, editedQueueItemWasSent } satisfies QueueEdit,
 	};

@@ -1,38 +1,35 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
+import { SheetBar } from '@/components/wg/SheetBar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
+import { readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
 import {
 	type AnnouncementEditResult,
 	rebaseAnnouncementEdit,
 } from '@/features/announcements/announcement-edits';
-import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
 import type {
 	Announcement,
 	AnnouncementKind,
 } from '@/features/announcements/components/announcement-types';
-import { CONTENT_MAX } from '@/features/announcements/constants';
+import { type Message, useMessage } from '@/shared/i18n/message';
+import { AnnouncementFields } from './AnnouncementFields';
+import { PostImage } from './PostImage';
+import { SheetBody } from './SheetBody';
 
 interface AnnouncementEditDrawerProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	announcement: Announcement;
-	/** Resolves 'saved' to close; otherwise the drawer stays open and the page shows the error. */
+	authorName: string;
+	actionSubject: string;
+	/** Where an unsaved edit waits when the sheet is closed. */
+	draftKey: string;
+	/** Resolves 'saved' to close; otherwise the drawer stays open and shows the error. */
 	onSave: (
 		base: Announcement,
 		next: { content: string; kind: AnnouncementKind },
@@ -47,13 +44,21 @@ export function AnnouncementEditDrawer({
 	open,
 	onOpenChange,
 	announcement,
+	authorName,
+	actionSubject,
+	draftKey,
 	onSave,
 }: AnnouncementEditDrawerProps): ReactElement {
-	const t = useTranslations('pinboard');
+	const t = useTranslations('pinboard.edit');
+	const render = useMessage();
 	const [base, setBase] = useState(announcement);
 	const [awaitingRebase, setAwaitingRebase] = useState(false);
-	const [content, setContent] = useState(base.content);
-	const [kind, setKind] = useState<AnnouncementKind>(base.kind);
+	const [draft] = useState(() =>
+		readDraft<{ content?: string; kind?: AnnouncementKind }>(draftKey),
+	);
+	const [content, setContent] = useState(draft?.content || base.content);
+	const [kind, setKind] = useState<AnnouncementKind>(draft?.kind ?? base.kind);
+	const [error, setError] = useState<Message | null>(null);
 	const [saving, setSaving] = useState(false);
 	const savingRef = useRef(false);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -69,6 +74,17 @@ export function AnnouncementEditDrawer({
 		setAwaitingRebase(false);
 	}, [awaitingRebase, base, announcement, content, kind]);
 
+	useEffect(() => {
+		if (unchanged) removeDraft(draftKey);
+		else writeDraft(draftKey, { content, kind });
+	}, [content, draftKey, kind, unchanged]);
+
+	function change(next: { content?: string; kind?: AnnouncementKind }) {
+		if (next.content !== undefined) setContent(next.content);
+		if (next.kind) setKind(next.kind);
+		setError(null);
+	}
+
 	async function save() {
 		if (savingRef.current || !trimmed) return;
 		if (unchanged) {
@@ -77,10 +93,16 @@ export function AnnouncementEditDrawer({
 		}
 		savingRef.current = true;
 		setSaving(true);
+		setError(null);
 		try {
 			const result = await onSave(base, { content: trimmed, kind });
-			if (result === 'saved') onOpenChange(false);
-			else if (result === 'conflict') setAwaitingRebase(true);
+			if (result === 'saved') {
+				removeDraft(draftKey);
+				onOpenChange(false);
+				return;
+			}
+			setError(result.error);
+			if (result.conflict) setAwaitingRebase(true);
 		} finally {
 			savingRef.current = false;
 			setSaving(false);
@@ -94,86 +116,56 @@ export function AnnouncementEditDrawer({
 				if (!saving) onOpenChange(next);
 			}}
 		>
-			<DrawerContent
-				className="mx-auto w-full max-w-md"
-				initialFocus={textareaRef}
-				aria-busy={saving}
-			>
-				<DrawerHeader>
-					<DrawerTitle>{t('edit.title')}</DrawerTitle>
-					<DrawerDescription className="sr-only">{t('edit.description')}</DrawerDescription>
-				</DrawerHeader>
-				<div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
-					<FieldGroup>
-						<Field>
-							<FieldLabel id={`edit-kind-label-${announcement.id}`} className="sr-only">
-								{t('edit.kindLabel')}
-							</FieldLabel>
-							<ToggleGroup
-								value={[kind]}
-								onValueChange={(values) => {
-									const selected = ANNOUNCEMENT_KINDS.find((option) => option === values[0]);
-									if (selected) setKind(selected);
-								}}
-								disabled={saving}
-								spacing={1}
-								variant="outline"
-								className="flex-wrap"
-								aria-labelledby={`edit-kind-label-${announcement.id}`}
+			<DrawerContent initialFocus={textareaRef} aria-busy={saving}>
+				<SheetBar title={t('title')} />
+				<SheetBody
+					footer={
+						<DrawerFooter>
+							{error && (
+								<Alert variant="destructive">
+									<AlertDescription>{render(error)}</AlertDescription>
+								</Alert>
+							)}
+							<SubmitButton
+								missing={trimmed ? null : 'text'}
+								pending={saving}
+								onClick={() => (trimmed ? void save() : textareaRef.current?.focus())}
 							>
-								{ANNOUNCEMENT_KINDS.map((option) => (
-									<ToggleGroupItem key={option} value={option} className="px-2">
-										{t(`kind.${option}`)}
-									</ToggleGroupItem>
-								))}
-							</ToggleGroup>
-						</Field>
-						<Field>
-							<FieldLabel htmlFor={`edit-content-${announcement.id}`} className="sr-only">
-								{t('edit.textLabel')}
-							</FieldLabel>
-							<Textarea
-								ref={textareaRef}
-								id={`edit-content-${announcement.id}`}
-								value={content}
-								onChange={(event) => setContent(event.target.value)}
-								readOnly={saving}
-								aria-busy={saving}
-								maxLength={CONTENT_MAX}
-								rows={4}
-								className="min-h-24 text-base read-only:opacity-60"
+								{t('save')}
+							</SubmitButton>
+						</DrawerFooter>
+					}
+				>
+					<AnnouncementFields
+						id={`edit-content-${announcement.id}`}
+						authorName={authorName}
+						content={content}
+						onContentChange={(next) => change({ content: next })}
+						kind={kind}
+						onKindChange={(next) => change({ kind: next })}
+						textareaRef={textareaRef}
+						busy={saving}
+						hasImage={Boolean(announcement.imageUrl)}
+					>
+						{announcement.imageUrl && (
+							<PostImage
+								url={announcement.imageUrl}
+								actionSubject={actionSubject}
+								className="aspect-[4/3]"
 							/>
-						</Field>
-					</FieldGroup>
-					{announcement.imageUrl && (
-						<Alert>
-							<AlertDescription>{t('edit.imageKept')}</AlertDescription>
-						</Alert>
-					)}
-				</div>
-				<DrawerFooter className="border-t pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-					<Button
-						type="button"
-						className="w-full"
-						onClick={() => void save()}
-						disabled={saving || !trimmed}
-					>
-						{saving ? (
-							<Spinner data-icon="inline-start" aria-hidden />
-						) : (
-							<Check data-icon="inline-start" aria-hidden />
 						)}
-						{saving ? t('edit.saving') : t('edit.save')}
-					</Button>
-					<Button
-						type="button"
-						variant="outline"
-						onClick={() => onOpenChange(false)}
-						disabled={saving}
-					>
-						{t('edit.cancel')}
-					</Button>
-				</DrawerFooter>
+					</AnnouncementFields>
+					{draft && !unchanged && (
+						<Button
+							variant="ghost"
+							disabled={saving}
+							className="self-start px-0 text-muted-foreground hover:bg-transparent active:bg-transparent"
+							onClick={() => change(base)}
+						>
+							{t('discard')}
+						</Button>
+					)}
+				</SheetBody>
 			</DrawerContent>
 		</Drawer>
 	);

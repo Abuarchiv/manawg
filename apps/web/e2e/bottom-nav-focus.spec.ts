@@ -1,5 +1,5 @@
 // Bottom navigation: keyboard focus stays visible on the active tab.
-// Why: The active tab's pill shadow overrides the focus ring, so only an outline can show focus.
+// Why: The active tab has a fill of its own, so its focus ring must still be drawn on top.
 
 import { expect, test } from '@playwright/test';
 import type { DashboardData } from '../src/composition/dashboard-data';
@@ -15,7 +15,7 @@ import {
 test.describe('bottom navigation focus', () => {
 	skipUnlessFixtures();
 
-	test('draws a focus outline on the active tab', async ({ page }) => {
+	test('draws a focus ring on the active tab', async ({ page }) => {
 		const { shareCode } = FIXTURE_WG;
 		const dashboard: DashboardData = {
 			generatedAt: new Date().toISOString(),
@@ -61,13 +61,13 @@ test.describe('bottom navigation focus', () => {
 		await navigateToFeature(page, `/wg/${shareCode}`);
 		await dismissOnboarding(page);
 		await dashboardResponse;
-		await expect(page.locator('[data-home-content]')).toBeVisible();
 		await expect(page.getByText('Focus fixture chore', { exact: true })).toBeVisible();
 		const activeTab = page.locator('[data-bottom-nav-item][aria-current]').first();
+		const shadow = () => activeTab.evaluate((tab) => getComputedStyle(tab).boxShadow);
+		const resting = await shadow();
 		await page.keyboard.press('Tab');
 		await activeTab.focus();
 		await expect(activeTab).toBeFocused();
-		await expect(activeTab).toHaveCSS('outline-style', 'solid');
-		await expect(activeTab).toHaveCSS('outline-width', '2px');
+		await expect.poll(shadow).not.toBe(resting);
 	});
 });

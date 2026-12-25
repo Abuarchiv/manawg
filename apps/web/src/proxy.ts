@@ -76,7 +76,7 @@ export function originAllowed(req: NextRequest): boolean {
 	const origin = req.headers.get('origin');
 	// Fail closed for cross-origin writes: a missing Origin header on a
 	// mutating request means the caller is not a same-origin browser page.
-	// Read requests (GET/HEAD/OPTIONS) without Origin are still allowed —
+	// Read requests (GET/HEAD/OPTIONS) without Origin are still allowed;
 	// they are served from server-side fetches, CDN edge functions, and
 	// legitimate non-browser clients that cannot set Origin.
 	if (!origin) return READ_METHODS.has(req.method);

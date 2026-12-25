@@ -11,10 +11,13 @@ export function RetryNotice({
 	message,
 	onRetry,
 	loading,
+	main = false,
 }: {
 	message: string;
 	onRetry: () => void;
 	loading: boolean;
+	/** Nothing else can be done on the page. */
+	main?: boolean;
 }) {
 	const t = useTranslations('entry.public');
 	return (
@@ -22,7 +25,8 @@ export function RetryNotice({
 			<ErrorBox>{message}</ErrorBox>
 			<Button
 				type="button"
-				variant="outline"
+				variant={main ? 'default' : 'secondary'}
+				size={main ? 'lg' : 'default'}
 				focusableWhenDisabled
 				disabled={loading}
 				aria-busy={loading}

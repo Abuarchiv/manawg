@@ -112,6 +112,7 @@ export function LanguageSwitch({ variant }: { variant: 'segmented' | 'links' }) 
 				<button
 					key={value}
 					type="button"
+					tabIndex={0}
 					lang={value}
 					aria-pressed={value === current}
 					disabled={disabled}

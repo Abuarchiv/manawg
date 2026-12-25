@@ -239,7 +239,6 @@ function saveFailed(detail: Message['key']): Message {
 
 export const CHORE_COMPLETION_COPY = {
 	keyUnavailable: { key: 'chores.completion.keyUnavailable' },
-	queued: { key: 'chores.completion.queued' },
 	queueBlocked: { key: 'chores.completion.queueBlocked' },
 	queueBlockedToast: { key: 'chores.completion.queueBlockedToast' },
 	notFound: { key: 'chores.completion.notFound' },
@@ -304,7 +303,13 @@ export function choreCompletionFeedback(
 				reload: true,
 			};
 		case 'queued':
-			return { tone: 'notice', message: copy.queued, toast: null, done: true, reload: false };
+			return {
+				tone: 'notice',
+				message: { key: 'chores.completion.queued', values: { title: chore.title } },
+				toast: null,
+				done: true,
+				reload: false,
+			};
 		case 'already_completed':
 			return {
 				tone: 'notice',

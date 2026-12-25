@@ -11,6 +11,7 @@ import {
 	mockDashboard,
 	mockUnreadCount,
 	navigateToFeature,
+	openFromCreateMenu,
 	SOLO_WG,
 	seedLocalAccount,
 	setupMember,
@@ -43,15 +44,18 @@ const ENTRY_ROUTES = [
 	...MODULES.map((slug) => `/discover/${slug}`),
 ];
 
-/** WG sections; `dialog` is the primary button that opens a form on that page. */
-const WG_ROUTES: { path: string; dialog?: string }[] = [
+/**
+ * WG sections; `dialog` is the primary button that opens a form on that page, `choice` the entry
+ * to pick where that button opens a menu first.
+ */
+const WG_ROUTES: { path: string; dialog?: string; choice?: string }[] = [
 	{ path: '' },
 	{ path: '/expenses', dialog: 'Add expense' },
 	{ path: '/recurring' },
 	{ path: '/statement' },
 	{ path: '/reminders' },
 	{ path: '/import' },
-	{ path: '/chores', dialog: 'Add cleaning task' },
+	{ path: '/chores', dialog: 'New', choice: 'Chore' },
 	{ path: '/calendar', dialog: 'Add event' },
 	{ path: '/shopping' },
 	{ path: '/supplies', dialog: 'Add item' },
@@ -115,7 +119,7 @@ test.describe('English sweep', () => {
 		});
 
 		test.describe(`WG sections (${colorScheme})`, () => {
-			for (const { path, dialog } of WG_ROUTES) {
+			for (const { path, dialog, choice } of WG_ROUTES) {
 				test(`${path || '/'} reads English at 320px`, async ({ context, page, baseURL }) => {
 					test.setTimeout(120_000);
 					await setEnglishLocale(context, baseURL ?? 'http://localhost:3101');
@@ -129,14 +133,18 @@ test.describe('English sweep', () => {
 
 					if (path === '/shopping') {
 						// The shopping list adds inline: a typed item enables the button, and the unmocked write fails.
-						await page.getByPlaceholder('e.g. 2 avocados').fill('2 oat milk');
+						await page.getByLabel('Item name').fill('2 oat milk');
 						await page.getByRole('button', { name: 'Add item', exact: true }).click();
 						await page.waitForTimeout(1_000);
 						await expectEnglishPage(page);
 						return;
 					}
 					if (!dialog) return;
-					await page.getByRole('button', { name: dialog, exact: true }).first().click();
+					if (choice) {
+						await openFromCreateMenu(page, choice, dialog);
+					} else {
+						await page.getByRole('button', { name: dialog, exact: true }).first().click();
+					}
 					await expect(page.getByRole('dialog').first()).toBeVisible({ timeout: 15_000 });
 					await expectEnglishPage(page);
 				});
@@ -210,6 +218,7 @@ test.describe('English sweep', () => {
 							{
 								id: 'recurring-label-audit',
 								description: 'Music plan',
+								category: 'leisure',
 								amountCents: 999,
 								currency: 'EUR',
 								paidByMemberId: memberId,
@@ -225,9 +234,8 @@ test.describe('English sweep', () => {
 			);
 			await navigateToFeature(page, `${WG}/recurring`);
 			await page.getByRole('button', { name: /Open details: Music plan/ }).click();
-			await expect(
-				page.getByRole('button', { name: 'Pause: Music plan', exact: true }),
-			).toBeVisible();
+			await page.getByRole('button', { name: 'More actions: Music plan' }).click();
+			await expect(page.getByRole('menuitem', { name: 'Pause' })).toBeVisible();
 		});
 
 		test('expense settle button leads with the visible action', async ({ page }) => {
@@ -252,6 +260,7 @@ test.describe('English sweep', () => {
 								amountCents: 2000,
 								currency: 'EUR',
 								description: 'Weekly shop',
+								category: 'groceries',
 								imageUrl: null,
 								occurredAt: '2026-09-24T17:00:00.000Z',
 								createdAt: '2026-09-24T17:00:00.000Z',

@@ -8,7 +8,6 @@ import {
 	type NotificationWarning,
 	notificationWarningMessage,
 } from '@/core/notifications/notification-warning';
-import { removeDraft } from '@/core/offline/drafts';
 import { enqueueOfflineAction } from '@/core/offline/offline-client';
 import { resolveSubmitImage } from '@/core/offline/resolve-submit-image';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
@@ -37,8 +36,9 @@ import { type Message, useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 import type { ExpenseFormState, ExpensePageContext } from './expense-page-context';
 import { validateExpenseFields } from './expense-submit-validation';
+import { unsentId } from './unsent-expense';
 import type { ExpenseFormSupport } from './use-expense-form-support';
-import type { AdvanceRecurringTemplate } from './use-recurring-booking';
+import type { useRecurringExpenseActions } from './use-recurring-expense-actions';
 
 export type ExpenseCreateResponse = {
 	expense: Expense;
@@ -54,7 +54,7 @@ export function useExpenseSubmit(
 	ctx: ExpensePageContext,
 	form: ExpenseFormState,
 	support: ExpenseFormSupport,
-	advanceRecurringTemplate: AdvanceRecurringTemplate,
+	{ advanceRecurringTemplate, repeatExpense }: ReturnType<typeof useRecurringExpenseActions>,
 ) {
 	const {
 		wg,
@@ -188,8 +188,6 @@ export function useExpenseSubmit(
 			submittingRef.current = false;
 			setSubmitting(false);
 		};
-		// Page banner for failures the form itself cannot show.
-		const reportError = (message: string) => notify.error(message);
 		setSubmitting(true);
 
 		const recurringSource =
@@ -230,7 +228,7 @@ export function useExpenseSubmit(
 		const url = isEdit
 			? `/api/wg/${encodedShareCode}/expenses/${encodeURIComponent(editingExpense.id)}`
 			: `/api/wg/${encodedShareCode}/expenses`;
-		const optimisticId = isEdit ? editingExpense.id : `pending:${idempotencyKey}`;
+		const optimisticId = editingExpense?.id ?? unsentId(String(idempotencyKey));
 		const rollbackOptimisticExpense = () =>
 			updateExpenses((current) => rollbackExpense(current, optimisticId, previousExpense));
 		const optimisticExpense = buildOptimisticExpense({
@@ -288,7 +286,7 @@ export function useExpenseSubmit(
 					rollbackOptimisticExpense();
 					pending.end(optimisticId);
 					finishSubmitting();
-					reportError(t({ key: 'expenses-form.notices.queueBlockedDraft' }));
+					notify.error(t({ key: 'expenses-form.notices.queueBlockedDraft' }));
 					return;
 				}
 				if (!isEdit) pendingRequestRef.current = null;
@@ -296,16 +294,16 @@ export function useExpenseSubmit(
 				if (!(await support.clearEditedQueueItem(['expense.create', 'expense.update']))) {
 					pending.end(optimisticId);
 					finishSubmitting();
-					reportError(t({ key: 'expenses-form.notices.offlineDraftCleanupFailed' }));
+					notify.error(t({ key: 'expenses-form.notices.offlineDraftCleanupFailed' }));
 					return;
 				}
 				if (!isEdit) form.rememberCategory(form.category);
+				const repeated = await repeatExpense(amountCents, occurredOn);
 				form.resetForm();
 				form.setShowForm(false);
 				finishSubmitting();
 				pending.end(optimisticId);
-				removeDraft(form.draftKey);
-				notify.warning(t({ key: 'expenses-form.notices.offlineSaved' }));
+				if (repeated === false) notify.warning(t({ key: 'expenses-form.notices.repeatFailed' }));
 				return;
 			}
 			if (!isEdit && shouldReleaseIdempotencyKey(res.status, res.error)) {
@@ -315,7 +313,7 @@ export function useExpenseSubmit(
 				form.setFormError(EDITED_EXPENSE_DELETED);
 				updateExpenses((current) => current.filter((expense) => expense.id !== editingExpense.id));
 				pending.end(optimisticId);
-				reportError(t({ key: 'expenses.notices.expenseGone' }));
+				notify.error(t({ key: 'expenses.notices.expenseGone' }));
 				void reload();
 				finishSubmitting();
 				return;
@@ -355,13 +353,16 @@ export function useExpenseSubmit(
 		pending.end(optimisticId);
 		if (!(await support.clearEditedQueueItem(['expense.create', 'expense.update']))) {
 			finishSubmitting();
-			reportError(t({ key: 'expenses-form.notices.draftCleanupFailed' }));
+			notify.error(t({ key: 'expenses-form.notices.draftCleanupFailed' }));
 			return;
 		}
 		// An edit says nothing about what the flat books next.
 		if (!isEdit) form.rememberCategory(form.category);
+		const repeated = await repeatExpense(amountCents, occurredOn);
 		form.resetForm();
-		if (pushWarning) {
+		if (repeated === false) {
+			notify.warning(t({ key: 'expenses-form.notices.repeatFailed' }));
+		} else if (pushWarning) {
 			notify.warning(t(pushWarning));
 		} else {
 			const nameOf = (id: string) => members.find((member) => member.id === id)?.name ?? '?';
@@ -369,11 +370,10 @@ export function useExpenseSubmit(
 				savedExpenseMessage(savedExpense, identity.memberId, nameOf, locale, isEdit),
 			);
 			// The reminder that nothing is paid out here is only news for the flat's first expense.
-			notify.success(
-				isFirstExpense
-					? `${impactText} ${t({ key: 'expenses-form.notices.noMoneyMoved' })}`
-					: impactText,
-			);
+			const more = repeated
+				? t({ key: 'expenses-form.notices.repeatSaved' })
+				: isFirstExpense && t({ key: 'expenses-form.notices.noMoneyMoved' });
+			notify.success(more ? `${impactText} ${more}` : impactText);
 		}
 		if (recurringSourceId) {
 			await advanceRecurringTemplate(

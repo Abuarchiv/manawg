@@ -8,14 +8,13 @@ image.
 
 ## Fonts
 
-Inter, Inter Tight and JetBrains Mono are licensed under the SIL Open Font License 1.1. The Latin
-subsets are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
+Mona Sans and Inter are licensed under the SIL Open Font License 1.1. The Latin subsets of Mona Sans
+are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
 
 | Font | Copyright | Licence text |
 | --- | --- | --- |
+| Mona Sans | Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona" | [Mona-Sans-OFL.txt](apps/web/public/licenses/Mona-Sans-OFL.txt) |
 | Inter | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | [Inter-OFL.txt](apps/web/public/licenses/Inter-OFL.txt) |
-| Inter Tight | Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight) | [Inter-Tight-OFL.txt](apps/web/public/licenses/Inter-Tight-OFL.txt) |
-| JetBrains Mono | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) | [JetBrains-Mono-OFL.txt](apps/web/public/licenses/JetBrains-Mono-OFL.txt) |
 
 ## shadcn/ui
 

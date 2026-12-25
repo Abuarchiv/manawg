@@ -71,7 +71,7 @@ test.describe('English activity feed', () => {
 				await dismissOnboarding(page);
 
 				await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
-				const feed = page.getByRole('list', { name: 'Activity history' });
+				const feed = page.getByRole('list', { name: 'Activity' });
 				await expect(feed.getByText('Anna bought Milk.', { exact: true })).toBeVisible();
 				await expect(feed.getByText('You marked Bathroom as done.', { exact: true })).toBeVisible();
 				await expect(feed.getByText('with image')).toBeVisible();

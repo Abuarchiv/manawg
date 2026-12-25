@@ -5,13 +5,10 @@ import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { isNetworkError } from '@/core/http/error-codes';
 import { hideStaleNetworkError } from '@/core/sync/collection-overlay';
 import { useSyncedCollection } from '@/core/sync/use-synced-collection';
-import {
-	computeBalances,
-	computeOldestDebtAges,
-	type DebtExpenseInput,
-} from '@/features/expenses/debts';
+import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import type { ReminderHistoryItem } from '@/features/expenses/expense-types';
+import { type ReminderRow, reminderRows } from '@/features/expenses/reminder-debts';
 import { canSendReminder } from '@/features/expenses/reminders';
 import { type Message, useMessage } from '@/shared/i18n/message';
 
@@ -26,6 +23,8 @@ interface ExpenseDto {
 	id: string;
 	paidByMemberId: string;
 	currency: string;
+	description: string;
+	category: ExpenseCategory;
 	occurredAt: string;
 	splits: ExpenseSplitDto[];
 }
@@ -42,15 +41,6 @@ function expensesLoadError(
 	return hasExpenses && isNetworkError(error.error, error.status)
 		? null
 		: wgLoadError(EXPENSES_LEAD, error.status, error.error);
-}
-
-/** An open debt between two members, with the age of its oldest unsettled share. */
-export interface ReminderRow {
-	debtorId: string;
-	creditorId: string;
-	currency: string;
-	amountCents: number;
-	oldestAge: number;
 }
 
 export function reminderKey(
@@ -95,7 +85,7 @@ export function useRemindersPage() {
 			}),
 		reload: (reason) => void loadAllRef.current(reason !== 'mount'),
 	});
-	const { items: reminders, commit: updateReminders } = history;
+	const { items: reminders } = history;
 	const expenses = cachedExpenses?.expenses ?? NO_EXPENSES;
 	const payments = cachedExpenses?.payments ?? NO_PAYMENTS;
 
@@ -109,7 +99,8 @@ export function useRemindersPage() {
 	const loadErrors = { expenses: expensesError, reminders: history.loadError };
 	const expensesLoadFailed = expensesError !== null;
 	const remindersLoadFailed = history.loadError !== null;
-	const [primaryReminderKey, setPrimaryReminderKey] = useState<string | null>(null);
+	/** The debt the resident looked at or reminded of last; it stays on top until they pick another. */
+	const [pickedKey, setPickedKey] = useState<string | null>(null);
 	// Server said 403 debtor_opted_out; the page has no data source for it, so remember it locally.
 	const [optedOutIds, setOptedOutIds] = useState<ReadonlySet<string>>(() => new Set());
 	const markOptedOut = useCallback((debtorId: string) => {
@@ -149,34 +140,11 @@ export function useRemindersPage() {
 		(id: string) => members.find((m) => m.id === id)?.name ?? '?',
 		[members],
 	);
-	const memberColor = useCallback(
-		(id: string) => members.find((m) => m.id === id)?.color ?? null,
-		[members],
+
+	const rows = useMemo(
+		() => reminderRows(expenses, members, payments),
+		[expenses, payments, members],
 	);
-
-	const debtExpenses = useMemo<DebtExpenseInput[]>(
-		() =>
-			expenses.map((expense) => ({
-				paidByMemberId: expense.paidByMemberId,
-				currency: expense.currency,
-				occurredAt: expense.occurredAt,
-				splits: expense.splits.map((split) => ({
-					debtorMemberId: split.debtorMemberId,
-					amountCents: split.amountCents,
-					settledAt: split.settledAt,
-				})),
-			})),
-		[expenses],
-	);
-
-	const balances = useMemo(() => computeBalances(debtExpenses, payments), [debtExpenses, payments]);
-
-	const rows = useMemo(() => {
-		const oldestAges = computeOldestDebtAges(balances, debtExpenses, new Date(), payments);
-		return balances
-			.map((pair, i) => ({ ...pair, oldestAge: oldestAges[i] ?? 0 }))
-			.sort((a, b) => b.amountCents - a.amountCents);
-	}, [balances, debtExpenses, payments]);
 
 	function cooldownFor(debtorId: string, creditorId: string, currency: string) {
 		return canSendReminder(
@@ -198,23 +166,20 @@ export function useRemindersPage() {
 		(row.creditorId === identity.memberId || isAdmin) &&
 		row.debtorId !== identity.memberId &&
 		members.find((m) => m.id === row.debtorId)?.active !== false;
+	const open = rows.filter(canRemind);
 	// Without the history the cooldown is unknown, so no reminder is offered at all.
-	const remindable = remindersLoadFailed
+	const offered = remindersLoadFailed
 		? []
-		: rows.filter((row) => canRemind(row) && !optedOutIds.has(row.debtorId));
-	const mine = remindable.filter((row) => row.creditorId === identity.memberId);
-	const pool = mine.length > 0 ? mine : remindable;
+		: open.filter(
+				(row) =>
+					!optedOutIds.has(row.debtorId) &&
+					cooldownFor(row.debtorId, row.creditorId, row.currency).allowed,
+			);
 	const primaryReminder =
-		pool.find((row) => reminderKey(row) === primaryReminderKey) ??
-		pool.find((row) => cooldownFor(row.debtorId, row.creditorId, row.currency).allowed) ??
+		open.find((row) => reminderKey(row) === pickedKey) ??
+		offered.find((row) => row.creditorId === identity.memberId) ??
+		offered[0] ??
 		null;
-
-	const allClear =
-		!loading &&
-		rows.length === 0 &&
-		reminders.length === 0 &&
-		!expensesLoadFailed &&
-		!remindersLoadFailed;
 
 	return {
 		wg,
@@ -227,16 +192,14 @@ export function useRemindersPage() {
 		remindersLoadFailed,
 		load,
 		reminders,
-		updateReminders,
-		setPrimaryReminderKey,
+		expenses,
+		setPickedKey,
 		memberName,
-		memberColor,
 		rows,
+		remindable: open,
 		cooldownFor,
-		canRemind,
 		primaryReminder,
 		optedOutIds,
 		markOptedOut,
-		allClear,
 	};
 }

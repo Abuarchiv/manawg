@@ -9,6 +9,7 @@ import {
 	quantityInputText,
 	quickRestockCandidates,
 	restockAmount,
+	shelfCount,
 } from './inventory';
 
 const stock = (name: string, quantity: number, threshold: number, decrementCount30d = 0) => ({
@@ -21,6 +22,10 @@ const stock = (name: string, quantity: number, threshold: number, decrementCount
 test('restockAmount lifts a scarce item above its threshold, otherwise adds one', () => {
 	assert.equal(restockAmount(stock('Klopapier', 0, 2)), 3);
 	assert.equal(restockAmount(stock('Salz', 5, 2)), 1);
+});
+
+test('the shelf shows one photo per unit, never none and never more than five', () => {
+	assert.deepEqual([0, 0.5, 2, 5, 6].map(shelfCount), [1, 1, 2, 5, 1]);
 });
 
 test('quick restock lists scarce items first and skips idle full ones', () => {

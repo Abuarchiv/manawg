@@ -1,0 +1,142 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { QuietCard } from '@/components/wg/QuietCard';
+import { SectionHead } from '@/components/wg/SectionHead';
+import { StageSheet } from '@/components/wg/Stage';
+import { formatEuroCents } from '@/core/utils/money';
+import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
+import type { Expense } from '@/features/expenses/expense-types';
+import { berlinMonthKey, type MonthlyStatement } from '@/features/expenses/monthly-statement';
+import { StatementExpenses } from './StatementExpenses';
+import { StatementOpen } from './StatementOpen';
+import { StatementSpending } from './StatementSpending';
+import { monthTitle } from './statement-month';
+
+interface StatementViewProps {
+	statement: MonthlyStatement;
+	/** Every expense of the flat, not only those of the month. */
+	expenses: readonly Expense[];
+	viewerId: string;
+	shareCode: string;
+	expensesHref: string;
+	onSettled: () => void;
+	/** The month with the way to its neighbours. */
+	nav: ReactNode;
+	/** What can be done with the statement. */
+	children?: ReactNode;
+}
+
+/** The month on the phone: what it cost, what is open altogether, who paid and every expense. */
+export function StatementView({
+	statement,
+	expenses,
+	viewerId,
+	shareCode,
+	expensesHref,
+	onSettled,
+	nav,
+	children,
+}: StatementViewProps) {
+	const t = useTranslations('statement.view');
+	const locale = useLocale();
+	const { monthKey, members, items } = statement;
+	const money = (cents: number, currency = 'EUR') => formatEuroCents(cents, currency, { locale });
+	const viewer = members.find((member) => member.id === viewerId);
+	const month = monthTitle(monthKey, locale, { month: 'long' });
+
+	return (
+		<StageSheet className="print:hidden">
+			<div className="flex flex-col items-center gap-4">
+				{nav}
+				{items.length === 0 ? (
+					<div className="w-full">
+						<QuietCard
+							thing="piggy"
+							title={t('empty', {
+								month,
+								current: monthKey === berlinMonthKey(new Date(statement.asOf)) ? 'yes' : 'no',
+							})}
+						/>
+					</div>
+				) : (
+					<div className="flex w-full min-w-0 flex-col">
+						<p className="text-body font-medium">{t('total')}</p>
+						<RollingAmount cents={statement.totalCents} currency="EUR" rem={3.25} />
+						<dl className="flex flex-wrap items-end gap-x-6 gap-y-2 pt-3">
+							<Fact label={t('yourShare', { month })}>{money(viewer?.shareCents ?? 0)}</Fact>
+							<Fact label={t('youPaid')}>{money(viewer?.paidCents ?? 0)}</Fact>
+						</dl>
+					</div>
+				)}
+			</div>
+			{items.length > 0 && (
+				<StatementSpending
+					key={monthKey}
+					statement={statement}
+					expenses={expenses}
+					viewerId={viewerId}
+					money={money}
+					expensesHref={expensesHref}
+				/>
+			)}
+
+			{expenses.length > 0 && (
+				<StatementOpen
+					statement={statement}
+					expenses={expenses}
+					viewerId={viewerId}
+					shareCode={shareCode}
+					money={money}
+					onSettled={onSettled}
+				/>
+			)}
+
+			{items.length > 0 && (
+				<section aria-labelledby="statement-payers" className="flex flex-col gap-2">
+					<SectionHead id="statement-payers">{t('payers')}</SectionHead>
+					<ul className="flex flex-col">
+						{members.map((member) => (
+							<li key={member.id} className="flex min-h-15 min-w-0 items-center gap-3 py-1.5">
+								<MemberAvatar name={member.name} size={48} />
+								<span className="flex min-w-0 flex-1 flex-col">
+									<span className="text-body font-semibold [overflow-wrap:anywhere]">
+										{member.id === viewerId ? t('you') : member.name}
+									</span>
+									<span className="text-meta text-muted-foreground">
+										{t('share', { amount: money(member.shareCents) })}
+									</span>
+								</span>
+								<span className="text-body font-semibold whitespace-nowrap">
+									{money(member.paidCents)}
+								</span>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			{items.length > 0 && (
+				<StatementExpenses
+					items={items}
+					expenses={expenses}
+					viewerId={viewerId}
+					money={money}
+					expensesHref={expensesHref}
+				/>
+			)}
+			{children}
+		</StageSheet>
+	);
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<div className="flex flex-1 basis-[35%] flex-col">
+			<dt className="text-meta text-muted-foreground">{label}</dt>
+			<dd className="text-lg font-semibold whitespace-nowrap">{children}</dd>
+		</div>
+	);
+}

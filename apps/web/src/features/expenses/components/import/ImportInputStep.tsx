@@ -1,132 +1,151 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, type Ref, useEffect, useRef } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import type { Ref } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { ThumbAction } from '@/components/wg/ThumbAction';
 import { cn } from '@/shared/lib/cn';
-import type { ImportSourceKind } from './ImportSourcePicker';
+import { type ImportSourceKind, SOURCE_KEYS } from './ImportSourcePicker';
 import { ImportStepHeading } from './ImportStepHeading';
+import { SourcePicture } from './SourcePicture';
 import type { ImportInput } from './use-import-input';
 
-/** The native file input stays invisible in the DOM; the button is its label so it looks like any other. */
-function FilePickLabel({
-	htmlFor,
-	fallback,
-	name,
+/** The native file input stays invisible; the large area is its label and until a file is there the main action. */
+function FilePick({
+	kind,
+	source,
+	input,
+	disabled,
+	refused,
 }: {
-	htmlFor: string;
-	fallback: string;
-	name: string | null;
+	kind: 'csv' | 'screenshot';
+	source: ImportSourceKind;
+	input: ImportInput;
+	disabled: boolean;
+	refused: boolean;
 }) {
+	const t = useTranslations('expenses-import.input');
+	const id = `import-${kind}-file`;
+	const { pickedFileName, inputStatus, ocrRunning } = input;
+	const accepted = pickedFileName !== null && inputStatus === 'ready' && !refused;
 	return (
-		<label
-			htmlFor={htmlFor}
-			className={cn(
-				buttonVariants({ variant: 'outline' }),
-				'w-full cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-ring peer-disabled:pointer-events-none peer-disabled:opacity-50',
-			)}
-		>
-			<span className="min-w-0 truncate">{name ?? fallback}</span>
-		</label>
+		<div className="relative">
+			<input
+				id={id}
+				type="file"
+				accept={kind === 'csv' ? '.csv,text/csv' : 'image/*'}
+				aria-label={t(`${kind}.ariaLabel`)}
+				aria-describedby={`${id}-hint`}
+				disabled={disabled}
+				onChange={(event) => {
+					const file = event.target.files?.[0];
+					if (file) {
+						if (kind === 'csv') input.handleCsvFile(file);
+						else void input.handleOcrFile(file);
+					}
+					// The same file must be selectable again after a rejection.
+					event.target.value = '';
+				}}
+				className="peer sr-only"
+			/>
+			<label
+				htmlFor={id}
+				className={cn(
+					'flex min-h-[max(300px,40dvh)] cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.875rem] px-[min(1.25rem,4vw)] py-6 text-center peer-focus-visible:ring-3 peer-focus-visible:ring-ring peer-disabled:cursor-default motion-safe:transition-transform motion-safe:active:scale-[0.98]',
+					'bg-secondary',
+				)}
+			>
+				<span className="relative mb-3">
+					<SourcePicture
+						source={source}
+						size="min(160px, 19dvh)"
+						className="duration-500 ease-[cubic-bezier(0.25,1.35,0.5,1)] animate-in fade-in-0 zoom-in-50 slide-in-from-bottom-10"
+					/>
+					{accepted && (
+						<span
+							aria-hidden
+							className="absolute -right-4 -bottom-3 flex size-[48px] items-center justify-center rounded-full bg-brand text-on-brand shadow-float duration-300 ease-[cubic-bezier(0.25,1.6,0.5,1)] animate-in zoom-in-0"
+						>
+							<CheckIcon className="size-[24px]" strokeWidth={3} />
+						</span>
+					)}
+				</span>
+				{pickedFileName && (
+					<span
+						id={`${id}-hint`}
+						className="line-clamp-2 max-w-full text-lg font-bold [overflow-wrap:anywhere]"
+					>
+						{pickedFileName}
+					</span>
+				)}
+				{accepted && <span className="text-meta">{t(`${kind}.change`)}</span>}
+				{ocrRunning && (
+					<span role="status" className="flex items-center gap-2.5 text-left text-meta">
+						<Spinner aria-hidden />
+						{t('screenshot.running')}
+					</span>
+				)}
+				{!accepted && !disabled && (
+					<span
+						className={cn(
+							buttonVariants({ size: 'lg' }),
+							'px-[min(1.5rem,5vw)]',
+							pickedFileName && 'mt-1.5',
+						)}
+					>
+						{pickedFileName ? t(`${kind}.change`) : t(`${kind}.fallback`)}
+					</span>
+				)}
+				{!pickedFileName && (
+					<span id={`${id}-hint`} className="text-meta text-balance">
+						{t(`${kind}.hint`)}
+					</span>
+				)}
+			</label>
+		</div>
 	);
 }
 
+/** The export as text, for whoever cannot pick a file or has to correct what the picture gave. */
 function ManualInput({
-	summary,
-	id,
-	label,
-	placeholder,
+	kind,
 	value,
 	invalid,
 	disabled,
 	onChange,
-	openWhen = false,
 }: {
-	summary: string;
-	id: string;
-	label: string;
-	placeholder: string;
+	kind: 'csv' | 'screenshot';
 	value: string;
 	invalid: boolean;
 	disabled: boolean;
 	onChange: (value: string) => void;
-	/** Expands once when the condition becomes true (e.g. OCR result ready); collapsing stays possible. */
-	openWhen?: boolean;
 }) {
-	const detailsRef = useRef<HTMLDetailsElement>(null);
-	useEffect(() => {
-		if (openWhen && detailsRef.current) detailsRef.current.open = true;
-	}, [openWhen]);
+	const t = useTranslations('expenses-import.input');
+	const id = kind === 'csv' ? 'import-csv-textarea' : 'import-ocr';
 	return (
-		<details ref={detailsRef}>
-			<summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
-				<ChevronDown className="size-4" aria-hidden />
-				{summary}
+		// What was read from a picture wants a look, so it starts open.
+		<details open={kind === 'screenshot'}>
+			<summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg text-center text-body font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+				{t(`${kind}.summary`)}
 			</summary>
-			<div className="pt-2">
-				<Field data-invalid={invalid} data-disabled={disabled}>
-					<FieldLabel htmlFor={id}>{label}</FieldLabel>
-					<Textarea
-						id={id}
-						value={value}
-						onChange={(event) => onChange(event.target.value)}
-						disabled={disabled}
-						aria-label={label}
-						aria-invalid={invalid || undefined}
-						aria-describedby={invalid ? 'import-error' : undefined}
-						placeholder={placeholder}
-						className="min-h-32 text-base"
-					/>
-				</Field>
-			</div>
+			<Field className="pt-3" data-invalid={invalid} data-disabled={disabled}>
+				<FieldLabel htmlFor={id}>{t(`${kind}.label`)}</FieldLabel>
+				<Textarea
+					id={id}
+					value={value}
+					onChange={(event) => onChange(event.target.value)}
+					disabled={disabled}
+					aria-invalid={invalid || undefined}
+					aria-describedby={invalid ? 'import-error' : undefined}
+					placeholder={t(`${kind}.placeholder`)}
+					className="min-h-40"
+				/>
+			</Field>
 		</details>
-	);
-}
-
-function FilePick({
-	id,
-	accept,
-	ariaLabel,
-	fallback,
-	name,
-	disabled,
-	onFile,
-	children,
-}: {
-	id: string;
-	accept: string;
-	ariaLabel: string;
-	fallback: string;
-	name: string | null;
-	disabled: boolean;
-	onFile: (file: File) => void;
-	children: ReactNode;
-}) {
-	return (
-		<Field className="relative" data-disabled={disabled}>
-			<Input
-				id={id}
-				type="file"
-				accept={accept}
-				aria-label={ariaLabel}
-				disabled={disabled}
-				onChange={(event) => {
-					const file = event.target.files?.[0];
-					if (file) onFile(file);
-					// The same file must be selectable again after a rejection.
-					event.target.value = '';
-				}}
-				className="peer sr-only h-px w-px"
-			/>
-			<FilePickLabel htmlFor={id} fallback={fallback} name={name} />
-			<FieldDescription>{children}</FieldDescription>
-		</Field>
 	);
 }
 
@@ -135,8 +154,11 @@ interface ImportInputStepProps {
 	source: ImportSourceKind;
 	input: ImportInput;
 	busy: boolean;
+	/** What was given holds no usable expenses; only another file or a correction helps. */
+	refused: boolean;
 	onPreview: () => void;
-	onBack: () => void;
+	/** The error of the last attempt, right under the question. */
+	error: React.ReactNode;
 }
 
 export function ImportInputStep({
@@ -144,90 +166,52 @@ export function ImportInputStep({
 	source,
 	input,
 	busy,
+	refused,
 	onPreview,
-	onBack,
+	error,
 }: ImportInputStepProps) {
 	const t = useTranslations('expenses-import');
-	const { ocrRunning, inputStatus } = input;
-	const invalid = inputStatus === 'error';
+	const { rawPayload, inputStatus } = input;
+	const kind = source === 'ocr_screenshot' ? 'screenshot' : 'csv';
+	const locked = busy || inputStatus === 'reading';
 	return (
-		<section className="flex flex-col gap-4">
-			<ImportStepHeading headingRef={headingRef}>
-				{source === 'ocr_screenshot' ? t('input.headingImage') : t('input.headingFile')}
+		<section className="flex flex-col gap-5">
+			<ImportStepHeading
+				headingRef={headingRef}
+				hint={source === 'tricount_csv' && t('source.tricount.hint')}
+			>
+				{kind === 'screenshot'
+					? t('input.headingImage')
+					: t('input.headingFile', { source: t(`source.${SOURCE_KEYS[source]}.title`) })}
 			</ImportStepHeading>
-			<FieldGroup>
-				{source === 'ocr_screenshot' ? (
-					<>
-						<FilePick
-							id="import-screenshot"
-							accept="image/*"
-							ariaLabel={t('input.screenshot.ariaLabel')}
-							fallback={t('input.screenshot.fallback')}
-							name={input.pickedFileName}
-							disabled={busy || ocrRunning}
-							onFile={(file) => void input.handleOcrFile(file)}
-						>
-							{t('input.screenshot.hint')}
-						</FilePick>
-						{ocrRunning && (
-							<Alert>
-								<Spinner />
-								<AlertDescription>{t('input.screenshot.running')}</AlertDescription>
-							</Alert>
-						)}
-						<ManualInput
-							summary={t('input.screenshot.summary')}
-							id="import-ocr"
-							label={t('input.screenshot.label')}
-							placeholder={t('input.screenshot.placeholder')}
-							value={input.ocrText}
-							invalid={invalid && input.ocrText.length > 0}
-							disabled={busy || ocrRunning}
-							onChange={input.setManualPayload}
-							openWhen={input.ocrText.length > 0}
-						/>
-					</>
-				) : (
-					<>
-						<FilePick
-							id="import-csv-file"
-							accept=".csv,text/csv"
-							ariaLabel={t('input.csv.ariaLabel')}
-							fallback={t('input.csv.fallback')}
-							name={input.pickedFileName}
-							disabled={busy || inputStatus === 'reading'}
-							onFile={input.handleCsvFile}
-						>
-							{t('input.csv.hint')}
-						</FilePick>
-						<ManualInput
-							summary={t('input.csv.summary')}
-							id="import-csv-textarea"
-							label={t('input.csv.label')}
-							placeholder={t('input.csv.placeholder')}
-							value={input.rawPayload}
-							invalid={invalid && input.rawPayload.length > 0}
-							disabled={busy || inputStatus === 'reading'}
-							onChange={input.setManualPayload}
-						/>
-					</>
+			{error}
+			<div className="flex flex-col gap-3">
+				<FilePick kind={kind} source={source} input={input} disabled={locked} refused={refused} />
+				{(kind === 'csv' || (input.pickedFileName && inputStatus !== 'reading')) && (
+					<ManualInput
+						kind={kind}
+						value={rawPayload}
+						invalid={inputStatus === 'error' && rawPayload.length > 0}
+						disabled={locked}
+						onChange={(text) => input.setManualPayload(text, { keepFile: kind === 'screenshot' })}
+					/>
 				)}
-			</FieldGroup>
-			<div className="flex min-w-0 flex-wrap gap-2">
-				<Button
-					className="flex-1"
-					disabled={
-						busy || ocrRunning || inputStatus !== 'ready' || input.rawPayload.trim().length === 0
-					}
-					onClick={onPreview}
-				>
-					{busy && <Spinner data-icon="inline-start" aria-hidden />}
-					{t('actions.createPreview')}
-				</Button>
-				<Button variant="outline" disabled={busy || ocrRunning} onClick={onBack}>
-					{t('actions.back')}
-				</Button>
 			</div>
+			{inputStatus === 'ready' && !refused && (
+				<ThumbAction bar>
+					<Button
+						size="lg"
+						className="w-full duration-200 animate-in fade-in-0 slide-in-from-bottom-4"
+						disabled={busy}
+						focusableWhenDisabled
+						aria-busy={busy}
+						onClick={onPreview}
+					>
+						{busy && <Spinner data-icon="inline-start" aria-hidden />}
+						{t('actions.next')}
+					</Button>
+				</ThumbAction>
+			)}
 		</section>
 	);
 }

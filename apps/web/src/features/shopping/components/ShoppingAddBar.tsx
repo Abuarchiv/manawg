@@ -1,13 +1,17 @@
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { memo } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { memo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { ThumbAction } from '@/components/wg/ThumbAction';
+import { ThingPhoto } from '@/components/ui/thing';
 import { NAME_MAX } from '@/features/shopping/components/constants';
-import { type Message, useMessage } from '@/shared/i18n/message';
+import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
+import { cn } from '@/shared/lib/cn';
+import { groceryThing } from '@/shared/things';
+
+/** Id of the message that explains a failed add. */
+export const ADD_ERROR_ID = 'shopping-add-error';
 
 /**
  * Memoized: a parent render (list poll, pantry fetch) must not re-render the controlled field
@@ -18,82 +22,70 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 	onChange,
 	onSubmit,
 	adding,
-	addError,
-	addNotice,
-	actionError,
-	toggleNotice,
+	inUse,
+	invalid,
 }: {
 	value: string;
 	onChange: (value: string) => void;
 	onSubmit: () => void;
 	adding: boolean;
-	addError: Message | null;
-	addNotice: Message | null;
-	actionError: Message | null;
-	toggleNotice: Message | null;
+	/** The field has the focus: an example shows how to add an amount. */
+	inUse: boolean;
+	invalid: boolean;
 }) {
 	const t = useTranslations('shopping.addBar');
-	const render = useMessage();
+	const inputRef = useRef<HTMLInputElement>(null);
+	const thing = groceryThing(parseShoppingInput(value).name);
 	return (
-		<ThumbAction>
-			<div className="flex flex-col gap-1.5 bg-background py-1.5">
-				<form
-					id="shopping-add-form"
-					onSubmit={(event) => {
-						event.preventDefault();
-						onSubmit();
-					}}
-					className="flex min-w-0 flex-wrap gap-2"
+		<form
+			id="shopping-add-form"
+			onSubmit={(event) => {
+				event.preventDefault();
+				// The button stays the way into the field while nothing is typed.
+				if (value.trim()) onSubmit();
+				else inputRef.current?.focus();
+			}}
+			className="relative"
+		>
+			<Input
+				ref={inputRef}
+				id="shopping-name"
+				value={value}
+				onChange={(event) => onChange(event.target.value)}
+				maxLength={NAME_MAX}
+				placeholder={t(inUse ? 'example' : 'placeholder')}
+				aria-label={t('nameAria')}
+				enterKeyHint="done"
+				aria-invalid={invalid}
+				aria-describedby={invalid ? ADD_ERROR_ID : undefined}
+				className={cn(
+					'h-[52px] rounded-full border-transparent text-ellipsis bg-secondary pr-[60px] text-foreground in-[.bg-brand]:bg-background motion-safe:transition-[padding] motion-safe:duration-150',
+					thing ? 'pl-[62px]' : 'pl-[20px]',
+				)}
+			/>
+			{/* The photo appears as soon as the word is known. */}
+			{thing && (
+				<span
+					key={thing}
+					aria-hidden
+					className="pointer-events-none absolute inset-y-0 left-2.5 flex w-[46px] items-center justify-center motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200"
 				>
-					<Input
-						id="shopping-name"
-						value={value}
-						onChange={(event) => onChange(event.target.value)}
-						maxLength={NAME_MAX}
-						placeholder={t('placeholder')}
-						aria-label={t('nameAria')}
-						enterKeyHint="done"
-						aria-invalid={Boolean(addError)}
-						aria-describedby={addError ? 'shopping-add-error' : undefined}
-						className="min-w-[200px] flex-1 text-base"
-					/>
-					<Button
-						type="submit"
-						size="icon"
-						// Do not lock while saving: a disabled submit button also blocks Enter in the field,
-						// and the next item would be swallowed instead of queued.
-						disabled={!value.trim()}
-						aria-busy={adding}
-						aria-label={t('addAria')}
-						// mousedown instead of pointerdown: on touch, WebKit fires no click after a pointerdown preventDefault.
-						onMouseDown={(event) => event.preventDefault()}
-						className="size-11 shrink-0"
-					>
-						{adding ? <Spinner aria-hidden /> : <Plus aria-hidden />}
-					</Button>
-				</form>
-				{/* In the fixed footer rather than at the top of the list: otherwise the message lies outside the viewport and pushes rows. */}
-				{actionError && (
-					<Alert variant="destructive">
-						<AlertDescription>{render(actionError)}</AlertDescription>
-					</Alert>
-				)}
-				{toggleNotice && (
-					<Alert>
-						<AlertDescription>{render(toggleNotice)}</AlertDescription>
-					</Alert>
-				)}
-				{addError && (
-					<Alert id="shopping-add-error" variant="destructive">
-						<AlertDescription>{render(addError)}</AlertDescription>
-					</Alert>
-				)}
-				{addNotice && (
-					<Alert>
-						<AlertDescription>{render(addNotice)}</AlertDescription>
-					</Alert>
-				)}
-			</div>
-		</ThumbAction>
+					<ThingPhoto thing={thing} box={42} />
+				</span>
+			)}
+			<Button
+				type="submit"
+				size="icon"
+				// Never disabled while saving: a disabled submit button also blocks Enter in the field,
+				// and the next item would be swallowed instead of queued.
+				aria-busy={adding}
+				aria-label={t('addAria')}
+				// mousedown instead of pointerdown: on touch, WebKit fires no click after a pointerdown preventDefault.
+				onMouseDown={(event) => event.preventDefault()}
+				className="absolute top-1/2 right-1.5 size-[44px] -translate-y-1/2"
+			>
+				{adding ? <Spinner aria-hidden /> : <PlusIcon aria-hidden className="size-[24px]" />}
+			</Button>
+		</form>
 	);
 });

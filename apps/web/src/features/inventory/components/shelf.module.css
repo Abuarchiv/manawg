@@ -1,0 +1,32 @@
+.wall {
+	--wall: var(--background);
+}
+
+/* A thing standing on the board throws a small shadow right under itself. */
+.standing::before {
+	content: "";
+	position: absolute;
+	inset: auto 4% -0.1875rem;
+	z-index: -1;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: rgb(23 24 26 / 0.28);
+	filter: blur(3px);
+}
+
+/* Something is put on the board. */
+.arriving {
+	animation: arrive 0.34s cubic-bezier(0.25, 1.35, 0.5, 1) backwards;
+}
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(-1.25rem);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.arriving {
+		animation: none;
+	}
+}

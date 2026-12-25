@@ -19,6 +19,15 @@ import { type Message, useMessage } from '@/shared/i18n/message';
 /** Id of the pinboard page heading, the focus target when the removed post's card is gone. */
 export const PINBOARD_HEADING_ID = 'pinboard-heading';
 
+/** A post that left the board took the focused control with it: the page heading takes over. */
+export function focusBoardIfLost(): void {
+	requestAnimationFrame(() => {
+		if (document.activeElement === document.body) {
+			document.getElementById(PINBOARD_HEADING_ID)?.focus({ preventScroll: true });
+		}
+	});
+}
+
 interface AnnouncementDeleteDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -49,12 +58,7 @@ export function AnnouncementDeleteDialog({
 	// dialog's own focus return has run, a page that still has no focus gets the heading.
 	useEffect(
 		() => () => {
-			if (!deletedRef.current) return;
-			requestAnimationFrame(() => {
-				if (document.activeElement === document.body) {
-					document.getElementById(PINBOARD_HEADING_ID)?.focus({ preventScroll: true });
-				}
-			});
+			if (deletedRef.current) focusBoardIfLost();
 		},
 		[],
 	);

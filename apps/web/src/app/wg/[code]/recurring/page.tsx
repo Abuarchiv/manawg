@@ -1,8 +1,8 @@
 'use client';
 
-import { Plus } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -14,18 +14,16 @@ import {
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { ItemContent, ItemEntry, ItemGroup } from '@/components/ui/item';
+import { PlusIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { SubNav } from '@/components/wg/SubNav';
+import { StageSheet } from '@/components/wg/Stage';
 import { ThumbAction } from '@/components/wg/ThumbAction';
-import { formatEuroCents } from '@/core/utils/money';
-import { RecurringCreateModal } from '@/features/expenses/components/recurring/RecurringCreateModal';
-import { RecurringEditModal } from '@/features/expenses/components/recurring/RecurringEditModal';
+import { RecurringDetailSheet } from '@/features/expenses/components/recurring/RecurringDetailSheet';
+import { RecurringFormSheet } from '@/features/expenses/components/recurring/RecurringFormSheet';
 import { RecurringList } from '@/features/expenses/components/recurring/RecurringList';
-import { RecurringModalOpenContext } from '@/features/expenses/components/recurring/RecurringModalShell';
+import { RecurringStage } from '@/features/expenses/components/recurring/RecurringStage';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { useRecurringPage } from '@/features/expenses/hooks/use-recurring-page';
 
@@ -34,8 +32,6 @@ export default function RecurringPage() {
 		identity,
 		memberOptions,
 		recurringExpenses,
-		filter,
-		setFilter,
 		loading,
 		refreshing,
 		loadError,
@@ -54,170 +50,176 @@ export default function RecurringPage() {
 		handleEdit,
 		handleTogglePause,
 		handleDelete,
-		activeCount,
-		dueCount,
 		monthly,
 	} = useRecurringPage();
 	const t = useTranslations('expenses-recurring');
 	const tCommon = useTranslations('common');
-	const locale = useLocale();
-	const listRef = useRef<HTMLElement>(null);
+	const listRef = useRef<HTMLDivElement>(null);
 	const deletedRef = useRef(false);
-	const lastEditingRef = useRef<RecurringExpense | null>(null);
-	if (editing) lastEditingRef.current = editing;
+	// A link from the activity page names the entry whose sheet should be open.
+	const [openId, setOpenId] = useState<string | null>(useSearchParams().get('highlight'));
+	const opened = recurringExpenses.find((item) => item.id === openId);
+	// The sheet shows what the server has: the list is ahead of it while a change is being saved. It
+	// also keeps the entry until its closing animation is over.
+	const lastOpenedRef = useRef<RecurringExpense | undefined>(undefined);
+	const saving = submitting || pendingId === openId;
+	if (opened && (!saving || lastOpenedRef.current?.id !== openId)) lastOpenedRef.current = opened;
+	const shown = lastOpenedRef.current;
+
+	const openDetails = (item: RecurringExpense) => {
+		setNotice(null);
+		setOpenId(item.id);
+	};
+
+	const [suggestion, setSuggestion] = useState('');
+	const openCreate = (description: string) => {
+		setNotice(null);
+		setSuggestion(description);
+		setShowCreate(true);
+	};
+
+	const active = recurringExpenses.filter((item) => item.pausedAt === null);
+	const paused = recurringExpenses.filter((item) => item.pausedAt !== null);
+	const failed = Boolean(loadError) && recurringExpenses.length === 0;
+	const saveError = notice?.tone === 'error' ? notice.message : null;
 
 	return (
 		<div
 			data-finance-content
-			className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 px-4 py-3"
+			className="mx-auto flex w-full min-w-0 max-w-[var(--app-frame-width)] flex-col"
 		>
-			<SubNav liveCount={!loading && !loadError ? dueCount : undefined} />
 			{/* The active tab already names the page; title and counter stay for screen readers. */}
 			<header className="sr-only">
 				<h1>{t('page.title')}</h1>
 				<p aria-live="polite">
 					{loading
 						? ''
-						: t('page.counter', { active: activeCount, total: recurringExpenses.length })}
+						: t('page.counter', { active: active.length, total: recurringExpenses.length })}
 				</p>
 				<output aria-live="polite" aria-hidden={!refreshing}>
 					{tCommon('loading')}
 				</output>
 			</header>
-			{loadError && (
-				<LoadErrorBanner
-					message={loadError}
-					onRetry={() => void load(true)}
-					busy={loading || refreshing}
-					retryLabel={{ key: 'expenses-recurring.page.loadError.retry' }}
-				/>
-			)}
-			{notice && <ActionNoticeBanner notice={notice} />}
-			{!loading && monthly.size > 0 && (
-				<Card size="sm">
-					<CardContent className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-3">
-						<div className="min-w-0">
-							<p className="text-sm text-muted-foreground">{t('page.perMonth')}</p>
-							{[...monthly].map(([currency, { totalCents }]) => (
-								<p
-									key={currency}
-									className="break-words font-mono text-lg font-semibold tabular-nums"
-								>
-									{formatEuroCents(Math.round(totalCents), currency, { locale })}
-								</p>
-							))}
-						</div>
-						<div className="min-w-0">
-							<p className="text-sm text-muted-foreground">{t('page.yourShare')}</p>
-							{[...monthly].map(([currency, { mineCents }]) => (
-								<p
-									key={currency}
-									className="break-words font-mono text-lg font-semibold tabular-nums"
-								>
-									{formatEuroCents(Math.round(mineCents), currency, { locale })}
-								</p>
-							))}
-						</div>
-					</CardContent>
-				</Card>
-			)}
-			{loading ? (
-				<RecurringSkeleton />
-			) : (
-				<RecurringList
-					recurringExpenses={recurringExpenses}
+			<StageSheet>
+				{(loading || recurringExpenses.length > 0) && (
+					<RecurringStage monthly={monthly} loading={loading} failed={failed} />
+				)}
+				{loadError && (
+					<LoadErrorBanner
+						message={loadError}
+						onRetry={() => void load(true)}
+						busy={loading || refreshing}
+						retryLabel={{ key: 'expenses-recurring.page.loadError.retry' }}
+					/>
+				)}
+				{notice && <ActionNoticeBanner notice={notice} />}
+				{loading ? (
+					<RecurringSkeleton />
+				) : (
+					!failed && (
+						<RecurringList
+							active={active}
+							paused={paused}
+							members={memberOptions}
+							memberId={identity.memberId}
+							pendingId={pendingId}
+							listRef={listRef}
+							onOpen={openDetails}
+							onTogglePause={(item) => void handleTogglePause(item)}
+							onSuggest={openCreate}
+						/>
+					)
+				)}
+			</StageSheet>
+			<RecurringFormSheet
+				open={showCreate}
+				suggestion={suggestion}
+				members={memberOptions}
+				defaultPaidByMemberId={identity.memberId}
+				submitting={submitting}
+				saveError={saveError}
+				onClose={() => {
+					setShowCreate(false);
+					setNotice(null);
+				}}
+				onSubmit={(values) => void handleCreate(values)}
+			/>
+			{shown && (
+				<RecurringDetailSheet
+					open={opened !== undefined}
+					recurringExpense={shown}
 					members={memberOptions}
-					filter={filter}
-					pendingId={pendingId}
-					loadError={loadError}
-					listRef={listRef}
-					onFilterChange={setFilter}
-					onEdit={(recurringExpense) => {
+					pending={pendingId === shown.id}
+					onClose={() => setOpenId(null)}
+					onEdit={() => {
 						setNotice(null);
-						setEditing(recurringExpense);
+						setEditing(shown);
 					}}
-					onTogglePause={(recurringExpense) => void handleTogglePause(recurringExpense)}
-					onDelete={setDeleteCandidate}
-				/>
-			)}
-			<RecurringModalOpenContext.Provider value={showCreate}>
-				<RecurringCreateModal
-					members={memberOptions}
-					defaultPaidByMemberId={identity.memberId}
-					submitting={submitting}
-					saveError={notice?.tone === 'error' ? notice.message : null}
-					onClose={() => {
-						setShowCreate(false);
-						setNotice(null);
-					}}
-					onSubmit={(values) => void handleCreate(values)}
-				/>
-			</RecurringModalOpenContext.Provider>
-			{/* Stays mounted with the last entry after closing until the animation finishes. */}
-			{lastEditingRef.current && (
-				<RecurringModalOpenContext.Provider value={editing !== null}>
-					<RecurringEditModal
-						recurringExpense={lastEditingRef.current}
+					onTogglePause={() => void handleTogglePause(shown)}
+					onDelete={() => setDeleteCandidate(shown)}
+				>
+					<RecurringFormSheet
+						open={editing !== null}
+						recurringExpense={editing ?? shown}
 						members={memberOptions}
+						defaultPaidByMemberId={shown.paidByMemberId}
 						submitting={submitting}
-						saveError={notice?.tone === 'error' ? notice.message : null}
+						saveError={saveError}
 						onClose={() => {
 							setEditing(null);
 							setNotice(null);
 						}}
 						onSubmit={(values) => void handleEdit(values)}
 					/>
-				</RecurringModalOpenContext.Provider>
-			)}
-			<AlertDialog
-				open={deleteCandidate !== null}
-				onOpenChange={(open) => {
-					if (!open) setDeleteCandidate(null);
-				}}
-			>
-				<AlertDialogContent
-					finalFocus={() => {
-						// The deleted row and its trigger are gone: focus stays in the list instead of falling to <body>.
-						if (!deletedRef.current) return null;
-						deletedRef.current = false;
-						return listRef.current;
-					}}
-				>
-					<AlertDialogHeader>
-						<AlertDialogTitle>{t('deleteDialog.title')}</AlertDialogTitle>
-						<AlertDialogDescription>
-							{t('deleteDialog.description', { description: deleteCandidate?.description ?? '' })}
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					<AlertDialogFooter>
-						<AlertDialogCancel className="min-h-11">{t('deleteDialog.cancel')}</AlertDialogCancel>
-						<AlertDialogAction
-							variant="destructive"
-							className="min-h-11"
-							disabled={pendingId !== null}
-							onClick={() => {
-								if (deleteCandidate) {
-									deletedRef.current = true;
-									void handleDelete(deleteCandidate);
-								}
-								setDeleteCandidate(null);
+					<AlertDialog
+						open={deleteCandidate !== null}
+						onOpenChange={(open) => {
+							if (!open) setDeleteCandidate(null);
+						}}
+					>
+						<AlertDialogContent
+							finalFocus={() => {
+								// The deleted row and its trigger are gone: focus stays in the list instead of falling to <body>.
+								if (!deletedRef.current) return true;
+								deletedRef.current = false;
+								return listRef.current;
 							}}
 						>
-							{t('deleteDialog.confirm')}
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
+							<AlertDialogHeader>
+								<AlertDialogTitle>{t('deleteDialog.title')}</AlertDialogTitle>
+								<AlertDialogDescription>
+									{t('deleteDialog.description', {
+										description: deleteCandidate?.description ?? '',
+									})}
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<AlertDialogFooter>
+								<AlertDialogCancel className="min-h-11">
+									{t('deleteDialog.cancel')}
+								</AlertDialogCancel>
+								<AlertDialogAction
+									variant="destructive"
+									className="min-h-11"
+									disabled={pendingId !== null}
+									onClick={() => {
+										if (deleteCandidate) {
+											deletedRef.current = true;
+											void handleDelete(deleteCandidate);
+										}
+										setDeleteCandidate(null);
+										setOpenId(null);
+									}}
+								>
+									{t('deleteDialog.confirm')}
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
+				</RecurringDetailSheet>
+			)}
 			<ThumbAction>
-				<Button
-					type="button"
-					className="min-h-11 w-full"
-					onClick={() => {
-						setNotice(null);
-						setShowCreate(true);
-					}}
-				>
-					<Plus data-icon="inline-start" aria-hidden />
+				<Button type="button" onClick={() => openCreate('')}>
+					<PlusIcon aria-hidden />
 					{t('page.add')}
 				</Button>
 			</ThumbAction>
@@ -228,33 +230,18 @@ export default function RecurringPage() {
 function RecurringSkeleton() {
 	const t = useTranslations('expenses-recurring');
 	return (
-		<>
-			{/* Reserves the summary card so the list does not jump down while loading. */}
-			<Card size="sm" aria-hidden="true">
-				<CardContent className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-3">
-					{['s1', 's2'].map((key) => (
-						<div key={key} className="min-w-0">
-							<div className="flex h-5 items-center">
-								<Skeleton className="h-3 w-16" />
-							</div>
-							<div className="flex h-7 items-center">
-								<Skeleton className="h-5 w-24" />
-							</div>
-						</div>
-					))}
-				</CardContent>
-			</Card>
-			<ItemGroup aria-busy="true" aria-label={t('page.skeletonLabel')}>
-				{['s1', 's2', 's3', 's4'].map((key) => (
-					<ItemEntry key={key} variant="outline" aria-hidden="true">
-						<ItemContent>
-							<Skeleton className="h-4 w-2/3" />
-							<Skeleton className="h-3 w-1/3" />
-						</ItemContent>
-						<Skeleton className="h-4 w-16" />
-					</ItemEntry>
-				))}
-			</ItemGroup>
-		</>
+		<output aria-label={t('page.skeletonLabel')} className="flex flex-col gap-2">
+			<Skeleton className="h-6 w-44" />
+			{['s1', 's2', 's3', 's4'].map((key) => (
+				<span key={key} className="flex min-h-15 items-center gap-3">
+					<Skeleton className="h-[57px] w-[53px] rounded-lg" />
+					<span className="flex flex-1 flex-col gap-1.5">
+						<Skeleton className="h-4 w-1/2" />
+						<Skeleton className="h-3.5 w-1/3" />
+					</span>
+					<Skeleton className="h-4 w-16" />
+				</span>
+			))}
+		</output>
 	);
 }

@@ -159,7 +159,7 @@ export const GET = withWgRoute('export GET', async (req, { code }) => {
 			const section = parseCsvSection(req);
 			if (!section) return badRequest('section_invalid');
 
-			// The section's own queries are the only things that can fail here —
+			// The section's own queries are the only things that can fail here;
 			// a failure is logged with the section name and surfaced as a
 			// section-specific error instead of a generic 500.
 			const locale = requestLocale(req);
@@ -211,7 +211,7 @@ export const GET = withWgRoute('export GET', async (req, { code }) => {
 		const rowsBySection = new Map<ExportSectionKey, ExportRow[]>();
 		if (wantsMembers) {
 			if (directoryFailed || !memberRowsFetched) failedSections.push('members');
-			// Members are never paged (see fetchMemberRows) — the full roster
+			// Members are never paged (see fetchMemberRows); the full roster
 			// doubles as the name directory for every other section.
 			else rowsBySection.set('members', mapMemberRows(memberRowsFetched));
 		}

@@ -79,20 +79,12 @@ test.describe('chore complete focus', () => {
 		await trigger.focus();
 		await page.keyboard.press('Enter');
 		await expect(page.getByRole('alertdialog')).toHaveCount(0);
-		// The toast takes focus for keyboard users, so the Undo is one key away.
-		const undo = page.getByRole('button', { name: 'Rückgängig' });
+		// The pressed button is gone: focus goes on to the undo in the same row.
+		const undo = page.getByRole('button', { name: 'Rückgängig: Bad putzen' });
 		await expect(undo).toBeFocused();
-		// Once it is gone, focus returns into the page instead of falling to the body.
-		await page.getByRole('button', { name: 'Benachrichtigung schließen' }).click();
-		await expect
-			.poll(() =>
-				page.evaluate(
-					() =>
-						document.activeElement !== document.body &&
-						Boolean(document.activeElement?.closest('main')),
-				),
-			)
-			.toBe(true);
+		// The row would leave after eight seconds, but not while someone is on its button.
+		await page.waitForTimeout(9000);
+		await expect(undo).toBeFocused();
 	});
 
 	test('cancelling the catch-up confirmation returns focus to the complete button', async ({
@@ -102,9 +94,7 @@ test.describe('chore complete focus', () => {
 		const trigger = page.getByRole('button', { name: 'Aufgabe nachholen: Bad putzen' });
 		await trigger.focus();
 		await page.keyboard.press('Enter');
-		await expect(
-			page.getByRole('button', { name: 'Nachholen bestätigen: Bad putzen' }),
-		).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Ja, erledigt: Bad putzen' })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(trigger).toBeFocused();
 	});

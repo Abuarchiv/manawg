@@ -29,14 +29,14 @@ test.describe('Statement total in print', () => {
 			route.fulfill({ json: { expenses: septemberExpenses, payments: [] } }),
 		);
 		await navigateToFeature(page, `${BASE}/statement?month=2026-09`);
-		await expect(page.locator('tfoot')).toHaveCount(1);
-
-		const screenDisplay = await page
-			.locator('tfoot')
-			.evaluate((el) => getComputedStyle(el).display);
-		expect(screenDisplay, 'on screen the total stays a footer group').toBe('table-footer-group');
+		const showAll = page.getByRole('button', { name: `Alle ${EXPENSE_COUNT} anzeigen` });
+		await expect(showAll).toBeVisible();
+		await expect(page.locator('tfoot')).toBeHidden();
 
 		await page.emulateMedia({ media: 'print' });
+		await expect(showAll).toBeHidden();
+		await expect(page.locator('tfoot')).toBeVisible();
+		await expect(page.locator('tbody').last().getByRole('row')).toHaveCount(EXPENSE_COUNT);
 		const printDisplay = await page.locator('tfoot').evaluate((el) => getComputedStyle(el).display);
 		expect(printDisplay, 'in print the total does not repeat on every page').toBe(
 			'table-row-group',

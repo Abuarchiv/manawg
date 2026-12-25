@@ -5,6 +5,8 @@ export interface ChoreOccurrence {
 	choreId: string;
 	title: string;
 	startsAt: string;
+	/** Whose turn it is; colours the dot and names the person in the row. */
+	assignedMemberId?: string | null;
 }
 
 export interface DayCell {

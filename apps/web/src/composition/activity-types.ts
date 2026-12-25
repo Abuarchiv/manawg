@@ -1,4 +1,4 @@
-export type ActivityKind =
+type ActivityKind =
 	| 'expense'
 	| 'shopping'
 	| 'announcement'
@@ -7,8 +7,41 @@ export type ActivityKind =
 	| 'absence'
 	| 'audit';
 
+/** What happened to the entry a row links to. */
+export type ActivityChange =
+	| 'created'
+	| 'edited'
+	| 'deleted'
+	| 'posted'
+	| 'resolved'
+	| 'reopened'
+	| 'answered'
+	| 'answerEdited'
+	| 'answerDeleted'
+	| 'added'
+	| 'bought'
+	| 'relisted'
+	| 'done'
+	| 'undone'
+	| 'skipped'
+	| 'paid'
+	| 'repriced'
+	| 'settled'
+	| 'unsettled'
+	| 'charged'
+	| 'paused'
+	| 'resumed'
+	| 'used'
+	| 'joined';
+
 /** Most rows the dashboard payload carries; a full list may have older rows left out. */
-export const ACTIVITY_LIMIT = 6;
+export const ACTIVITY_LIMIT = 24;
+
+export interface PostAnswer {
+	memberName: string;
+	text: string;
+	timestamp: string;
+}
 
 export interface ActivityItem {
 	id: string;
@@ -21,17 +54,24 @@ export interface ActivityItem {
 	selfText?: string;
 	/** True when `text` is a server-built sentence ("hat …"), not user content. */
 	sentence?: boolean;
+	/** Bare name of the entry: what was done, bought, paid or posted; absent for settings. */
+	subject?: string;
+	change?: ActivityChange;
+	/** Answers below a post. */
+	comments?: number;
+	/** The newest of those answers. */
+	answer?: PostAnswer;
+	/** What a post is: info, question, problem, request or decision. */
+	postKind?: string;
 	detail?: string;
 	amountCents?: number;
+	/** What it cost before a new price. */
+	previousAmountCents?: number;
 	currency?: string;
+	/** How much was taken out of the supplies. */
+	used?: { quantity: number; unit: string };
 	href?: string;
 }
 
 /** A feed row as the dashboard and the feed list show it; only the full chronicle guarantees an id. */
 export type FeedActivityItem = Omit<ActivityItem, 'id'> & { id?: string };
-
-export interface ActivityFilter {
-	kind: ActivityKind | 'all';
-	mineOnly: boolean;
-	query: string;
-}

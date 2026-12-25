@@ -29,7 +29,7 @@ test('feature codes keep their own texts', () => {
 	);
 	assert.equal(
 		renderMessage(de, recurringSaveError('something_else', 'created')),
-		'Fixkosten konnten nicht angelegt werden.',
+		'Fixkosten konnten nicht angelegt werden. Versuche es gleich erneut.',
 	);
 	assert.equal(
 		renderMessage(de, recurringSaveError('amount_invalid', 'updated')),
@@ -37,7 +37,7 @@ test('feature codes keep their own texts', () => {
 	);
 	assert.equal(
 		renderMessage(de, recurringActionError('something_else')),
-		'Fixkosten-Aktion fehlgeschlagen. Versuche es gleich erneut.',
+		'Die Änderung konnte nicht gespeichert werden. Versuche es gleich erneut.',
 	);
 });
 
@@ -69,7 +69,7 @@ test('a pause that collides with another edit says the list was reloaded', () =>
 test('the same codes render English', () => {
 	assert.equal(
 		renderMessage(en, recurringSaveError('something_else', 'created')),
-		'The fixed cost could not be added.',
+		'The fixed cost could not be added. Try again in a moment.',
 	);
 	assert.equal(
 		renderMessage(en, recurringDeleteError('delete_failed')),

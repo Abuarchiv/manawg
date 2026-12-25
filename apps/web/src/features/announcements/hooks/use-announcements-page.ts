@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -27,6 +28,7 @@ export function useAnnouncementsPage() {
 	const { wg, members, identity, isAdmin } = useWg();
 	const toast = useToast();
 	const render = useMessage();
+	const tShell = useTranslations('shell.ui');
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const [notice, setNotice] = useState<Message | null>(null);
 	const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -130,7 +132,7 @@ export function useAnnouncementsPage() {
 	);
 	const stableDelete = useStableCallback((a: Announcement) => actions.remove(a.id));
 	const stableTogglePinned = useStableCallback(actions.togglePinned);
-	const stableToggleStatus = useStableCallback(actions.toggleStatus);
+	const stableResolve = useStableCallback(actions.resolve);
 	const stableEdit = useStableCallback(actions.editAnnouncement);
 	const stableToggleReaction = useStableCallback((a: Announcement, reaction: ReactionKey) => {
 		const now = Date.now();
@@ -143,9 +145,17 @@ export function useAnnouncementsPage() {
 			!a.myReactions.includes(reaction) &&
 			!isAnnouncementArchived(a, now) &&
 			isAnnouncementArchived(acknowledged, now);
-		// Announce the disappearance only once the server accepted it, so it never contradicts a rollback.
 		void actions.toggleReaction(a, reaction).then((saved) => {
-			if (saved && leavesBoard) toast.info(render({ key: 'pinboard.notices.archived' }));
+			if (!saved || !leavesBoard) return;
+			toast.success(render({ key: 'pinboard.notices.archived' }), {
+				action: {
+					label: tShell('undo'),
+					onAction: () => {
+						const post = itemsRef.current.find((item) => item.id === a.id);
+						if (post) void actions.toggleReaction(post, reaction);
+					},
+				},
+			});
 		});
 	});
 	const stableAddComment = useStableCallback(actions.addComment);
@@ -177,7 +187,7 @@ export function useAnnouncementsPage() {
 		isPending,
 		stableDelete,
 		stableTogglePinned,
-		stableToggleStatus,
+		stableResolve,
 		stableEdit,
 		stableToggleReaction,
 		stableAddComment,

@@ -27,17 +27,6 @@ test('without overrides the post comes back as the same object', () => {
 	assert.equal(applyCommentOverrides(store, item), item);
 });
 
-test('an unconfirmed edit stays until the server shows the same text', () => {
-	const store: CommentOverrides = new Map();
-	const edited = comment('c1', 'Neu');
-	rememberCommentOverride(store, 'a1', 'c1', edited);
-	const stale = post([comment('c1', 'Alt'), comment('c2', 'Zwei')]);
-	assert.deepEqual(applyCommentOverrides(store, stale).comments, [edited, stale.comments[1]]);
-	const fresh = post([comment('c1', 'Neu'), comment('c2', 'Zwei')]);
-	assert.equal(applyCommentOverrides(store, fresh), fresh);
-	assert.equal(store.size, 0);
-});
-
 test('a deleted comment stays hidden until the server drops it too', () => {
 	const store: CommentOverrides = new Map();
 	rememberCommentOverride(store, 'a1', 'c1', null);

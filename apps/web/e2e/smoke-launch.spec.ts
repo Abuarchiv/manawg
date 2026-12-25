@@ -223,7 +223,12 @@ test.describe('ManaWG launch smoke', () => {
 
 			// Step 3: Fill WG name + creator name
 			await page.getByLabel('WG-Name').fill(wgName);
-			await page.getByLabel('Dein Anzeigename').fill('Smoke Tester');
+			// An account that already has a name shows it with a button to change it.
+			const nameField = page.getByLabel('Dein Anzeigename');
+			const changeName = page.getByRole('button', { name: 'Anzeigenamen ändern', exact: true });
+			await expect(nameField.or(changeName)).toBeVisible();
+			if (await changeName.isVisible()) await changeName.click();
+			await nameField.fill('Smoke Tester');
 
 			// Step 4: Submit → invite step with a generated WG code
 			const creationResponse = page.waitForResponse(
@@ -283,8 +288,11 @@ test.describe('ManaWG launch smoke', () => {
 				page.getByRole('heading', { name: `${wgName} – Start`, exact: true }),
 			).toBeVisible();
 			const navigation = page.getByRole('navigation', { name: 'WG Hauptnavigation' });
-			for (const label of ['Start', 'Haushalt', 'Finanzen', 'Austausch']) {
-				await expect(navigation.getByRole('link', { name: label, exact: true })).toBeVisible();
+			// A badge count may follow a tab's name.
+			for (const label of ['Start', 'Putzplan', 'Einkauf', 'Geld', 'WG']) {
+				await expect(
+					navigation.getByRole('link', { name: new RegExp(`^${label}\\b`) }),
+				).toBeVisible();
 			}
 
 			// Exercise a real money write and both export formats before the WG is deleted.

@@ -1,27 +1,23 @@
 'use client';
 
-import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card';
-import { InviteButton } from '@/components/wg/InviteButton';
+import { PlusIcon } from '@/components/ui/icons';
+import { ThingPhoto, ThingTile } from '@/components/ui/thing';
+import { SectionHead } from '@/components/wg/SectionHead';
+import { RowLink } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
 import posthog from '@/shared/lib/analytics';
-import { cn } from '@/shared/lib/cn';
 import { InviteCard } from './InviteCard';
 import { isWelcomeHidden, welcomeDismissalValue } from './welcome-dismissal';
 
-export function StartWelcome({ dismissedFallback }: { dismissedFallback?: React.ReactNode }) {
-	const t = useTranslations('home.welcome');
+/**
+ * The invitation at the top of a flat that is new or still has one member. `visible` is false until
+ * the stored dismissal was read, so nothing flashes on load.
+ */
+export function useStartWelcome() {
 	const { wg, identity, members } = useWg();
 	// Stable WG/member IDs isolate the preference per WG and member.
 	const storageKey = `manawg:start-welcome-dismissed:${wg.id}:${identity.memberId}`;
@@ -38,8 +34,8 @@ export function StartWelcome({ dismissedFallback }: { dismissedFallback?: React.
 	}, [storageKey]);
 
 	function dismiss() {
-		// The button disappears shortly: move focus to the next heading first.
-		document.getElementById('week-heading')?.focus({ preventScroll: true });
+		// The button disappears shortly: move focus to the heading above it first.
+		document.getElementById('today-heading')?.focus({ preventScroll: true });
 		if (!hasRoommates) posthog.capture('invite_card_dismissed');
 		const stored = welcomeDismissalValue(Date.now(), !hasRoommates);
 		setStatus({ key: storageKey, stored });
@@ -50,59 +46,81 @@ export function StartWelcome({ dismissedFallback }: { dismissedFallback?: React.
 		}
 	}
 
-	if (status?.key !== storageKey) return null;
-	if (isWelcomeHidden(status.stored, Date.now(), !hasRoommates)) return <>{dismissedFallback}</>;
+	const visible =
+		status?.key === storageKey && !isWelcomeHidden(status.stored, Date.now(), !hasRoommates);
+	return {
+		visible,
+		dismiss,
+		// The roster is ordered by joining date: the last other active member joined most recently.
+		newest: roommates.at(-1),
+	};
+}
+
+/** Top of the start page while the flat gets going: invite the others, or make the first entry. */
+export function StartWelcome({ newest, dismiss }: ReturnType<typeof useStartWelcome>) {
+	const t = useTranslations('home.welcome');
+	const { wg } = useWg();
 	const baseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
-	// The roster is ordered by joining date: the last other active member joined most recently.
-	const newest = roommates.at(-1);
 	return (
-		<section aria-labelledby="new-wg-heading">
-			<Card size="sm">
-				<CardHeader>
-					<CardTitle>
-						<h2 id="new-wg-heading">{t('title')}</h2>
-					</CardTitle>
-					<CardDescription>
-						{newest ? t('descriptionRoommateIn', { name: newest.name }) : t('descriptionAlone')}
-					</CardDescription>
-					<CardAction>
-						{hasRoommates ? (
-							<Button
-								variant="ghost"
-								size="icon"
-								className="size-8"
-								onClick={dismiss}
-								aria-label={t('dismiss')}
+		<div className="relative flex min-w-0 flex-col gap-5 pt-1">
+			<div className="relative z-1 flex w-[max(62%,11rem)] max-w-full flex-col gap-1.5">
+				<p className="text-3xl font-cut text-balance">{newest ? t('title') : t('titleAlone')}</p>
+				<p className="text-body font-medium text-pretty">
+					{newest ? t('descriptionRoommateIn', { name: newest.name }) : t('descriptionAlone')}
+				</p>
+			</div>
+			<ThingPhoto
+				thing="keys"
+				box={176}
+				className="stage-photo absolute -top-2 -right-4 max-w-[46%] object-top"
+			/>
+			{newest ? (
+				<div className="flex flex-wrap gap-2">
+					<Link href={`${baseHref}/expenses?new=1`} className={buttonVariants({ size: 'lg' })}>
+						{t('addExpense')}
+					</Link>
+					<Button variant="ghost" size="lg" className="px-4" onClick={dismiss}>
+						{t('dismiss')}
+					</Button>
+				</div>
+			) : (
+				<InviteCard onLater={dismiss} />
+			)}
+		</div>
+	);
+}
+
+const STEPS = {
+	chore: { path: 'chores', thing: 'spray' },
+	shopping: { path: 'shopping', thing: 'tote' },
+	expense: { path: 'expenses?new=1', thing: 'receipt' },
+} as const;
+
+export type FirstStep = keyof typeof STEPS;
+
+/** What the flat has not started with yet, one row each. */
+export function FirstSteps({ wgBaseHref, steps }: { wgBaseHref: string; steps: FirstStep[] }) {
+	const t = useTranslations('home.firstSteps');
+	return (
+		<section aria-labelledby="first-steps-heading" className="flex flex-col gap-2">
+			<SectionHead id="first-steps-heading">{t('heading')}</SectionHead>
+			<ul className="flex flex-col">
+				{steps.map((step) => {
+					const { path, thing } = STEPS[step];
+					return (
+						<li key={step}>
+							<RowLink
+								href={`${wgBaseHref}/${path}`}
+								lead={<ThingTile thing={thing} size={48} />}
+								label={t(`${step}.title`)}
+								detail={t(`${step}.detail`)}
 							>
-								<X aria-hidden />
-							</Button>
-						) : (
-							// Alone, dismissing only snoozes the card: say so instead of showing a close icon.
-							<Button variant="ghost" size="sm" onClick={dismiss}>
-								{t('dismissSolo')}
-							</Button>
-						)}
-					</CardAction>
-				</CardHeader>
-				<CardContent className="flex flex-col gap-2">
-					{hasRoommates ? (
-						<>
-							<Link href={`${baseHref}/expenses?new=1`} className={cn(buttonVariants(), 'w-full')}>
-								{t('addExpense')}
-							</Link>
-							<Link
-								href={`${baseHref}/shopping`}
-								className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}
-							>
-								{t('openShopping')}
-							</Link>
-							<InviteButton code={wg.shareCode} memberId={identity.memberId} wgName={wg.name} />
-						</>
-					) : (
-						<InviteCard />
-					)}
-				</CardContent>
-			</Card>
+								<PlusIcon className="ml-auto size-6 shrink-0" aria-hidden />
+							</RowLink>
+						</li>
+					);
+				})}
+			</ul>
 		</section>
 	);
 }

@@ -1,0 +1,55 @@
+import { CheckIcon } from '@/components/ui/icons';
+import { ThingPhoto } from '@/components/ui/thing';
+import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { cn } from '@/shared/lib/cn';
+import type { Thing } from '@/shared/things';
+
+/**
+ * Leading picture of a row about something a person did: the thing itself and that person
+ * as a small face on its corner. Two of several things share the place.
+ */
+export function PersonThing({
+	things,
+	name,
+	size = 48,
+	done = false,
+	className,
+}: {
+	things: readonly Thing[];
+	/** Without one there is no face. */
+	name?: string | undefined;
+	size?: number;
+	done?: boolean;
+	className?: string | undefined;
+}) {
+	const pair = things.length > 1;
+	return (
+		<span
+			aria-hidden
+			className={cn('relative flex shrink-0 items-center justify-center', className)}
+			style={{ width: size, height: size }}
+		>
+			{things.slice(0, 2).map((thing, index) => (
+				<ThingPhoto
+					key={thing}
+					thing={thing}
+					box={size * (pair ? 0.7 : 1)}
+					className={cn(pair && (index ? 'mt-2.5 -ml-3' : '-mt-2.5'))}
+				/>
+			))}
+			{done ? (
+				<span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-brand text-on-brand ring-2 ring-background">
+					<CheckIcon className="size-2.5" strokeWidth={4} />
+				</span>
+			) : (
+				name && (
+					<MemberAvatar
+						name={name}
+						size={20}
+						className="absolute -right-1 -bottom-1 ring-2 ring-background"
+					/>
+				)
+			)}
+		</span>
+	);
+}

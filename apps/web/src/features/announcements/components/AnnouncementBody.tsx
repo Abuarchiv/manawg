@@ -1,101 +1,56 @@
 'use client';
 
-import { ChevronDown, ChevronUp, Hand, ImageOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { isLongAnnouncementBody } from '@/features/announcements/announcement-card-model';
-import { cn } from '@/shared/lib/cn';
+import type { ReactNode } from 'react';
+import type { Appointment } from '@/features/announcements/appointment';
 import type { Announcement } from './announcement-types';
+import { PostDate } from './PostDate';
+import { PostImage } from './PostImage';
+import { PostText } from './PostText';
 
-interface AnnouncementBodyProps {
-	announcement: Announcement;
-	bodyText: string;
-	actionSubject: string;
-	busy: boolean;
+/** A short post is set a little larger. */
+export function postTextSize(text: string): string {
+	return text.length <= 90 ? 'text-lg' : 'text-body';
 }
 
-/** Text (collapsible when long), image attachment and the takers / saving line. */
+/** Text (collapsible when long), date, picture and who takes care of it. */
 export function AnnouncementBody({
 	announcement,
 	bodyText,
+	appointment,
 	actionSubject,
 	busy,
-}: AnnouncementBodyProps) {
+	children,
+}: {
+	announcement: Announcement;
+	bodyText: string;
+	appointment: Appointment | null;
+	actionSubject: string;
+	busy: boolean;
+	/** Who takes care of it. */
+	children: ReactNode;
+}) {
 	const t = useTranslations('pinboard.card');
-	const tCommon = useTranslations('common');
-	const [imageFailed, setImageFailed] = useState(false);
-	const [expanded, setExpanded] = useState(false);
-	const isLong = isLongAnnouncementBody(bodyText);
-	const takerNames = announcement.takers.map((taker) => taker.name);
 	return (
-		<>
+		<div className="flow-root min-w-0 [&>*+*]:mt-2">
 			{bodyText && (
-				<div className="flex flex-col items-start gap-1">
-					<p
+				<div className="mt-0!">
+					<PostText
 						id={`announcement-body-${announcement.id}`}
-						className={cn(
-							'text-body whitespace-pre-wrap leading-normal [overflow-wrap:anywhere]',
-							isLong && !expanded && 'line-clamp-4',
-						)}
-					>
-						{bodyText}
-					</p>
-					{isLong && (
-						<Button
-							variant="ghost"
-							className="-ml-2.5"
-							onClick={() => setExpanded((value) => !value)}
-							aria-expanded={expanded}
-							aria-controls={`announcement-body-${announcement.id}`}
-							aria-label={t(expanded ? 'showLessAria' : 'showMoreAria', { subject: actionSubject })}
-						>
-							{expanded ? (
-								<ChevronUp data-icon="inline-start" />
-							) : (
-								<ChevronDown data-icon="inline-start" />
-							)}
-							{t(expanded ? 'showLess' : 'showMore')}
-						</Button>
-					)}
+						text={bodyText}
+						actionSubject={actionSubject}
+						shortened="line-clamp-4"
+						className={postTextSize(bodyText)}
+					/>
 				</div>
 			)}
+			{appointment && <PostDate appointment={appointment} />}
 			{announcement.imageUrl && (
-				<a
-					href={announcement.imageUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label={tCommon('opensInNewTab', {
-						label: t('imageAria', { subject: actionSubject }),
-					})}
-					className="block"
-				>
-					{imageFailed ? (
-						<span className="flex h-16 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-							<ImageOff aria-hidden />
-						</span>
-					) : (
-						// biome-ignore lint/performance/noImgElement: user-uploaded storage URL, next/image is not used for these
-						<img
-							src={announcement.imageUrl}
-							alt=""
-							loading="lazy"
-							onError={() => setImageFailed(true)}
-							className="max-h-40 w-full rounded-lg object-cover"
-						/>
-					)}
-				</a>
+				<PostImage url={announcement.imageUrl} actionSubject={actionSubject} className="max-h-80" />
 			)}
-			{takerNames.length > 0 && (
-				<p className="flex flex-wrap items-center gap-x-2 text-meta text-muted-foreground [overflow-wrap:anywhere]">
-					<span className="inline-flex items-center gap-1 text-foreground">
-						<Hand className="size-3.5 shrink-0" aria-hidden />
-						{t('takers', { count: takerNames.length, names: takerNames.join(', ') })}
-					</span>
-				</p>
-			)}
+			{children}
 			{/* Screen readers only: a visible line would shift the action bar while typing. */}
 			{busy && <output className="sr-only">{t('saving')}</output>}
-		</>
+		</div>
 	);
 }

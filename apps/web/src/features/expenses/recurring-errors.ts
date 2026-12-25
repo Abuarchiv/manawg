@@ -7,8 +7,8 @@ function detail(subject: Message, key: ErrorDetailKey): Message {
 	return { key: 'common.errors.withSubject', values: { subject, detail: { key } } };
 }
 
-function withPeriod(subject: Message): Message {
-	return { key: 'expenses-recurring.errors.withPeriod', values: { subject } };
+function tryAgain(subject: Message): Message {
+	return { key: 'expenses-recurring.errors.actionFallback', values: { subject } };
 }
 
 /**
@@ -51,7 +51,7 @@ export function recurringSaveError(error: string, action: 'created' | 'updated')
 			splits_invalid: { key: 'expenses-recurring.errors.splitsMismatch' },
 			splits_sum_mismatch: { key: 'expenses-recurring.errors.splitsMismatch' },
 		},
-		withPeriod(prefix),
+		tryAgain(prefix),
 	);
 }
 
@@ -64,7 +64,7 @@ export function recurringActionError(error: string): Message {
 			...commonTexts(prefix),
 			recurring_expense_changed: detail(prefix, 'expenses-recurring.errors.changedAction'),
 		},
-		{ key: 'expenses-recurring.errors.actionFallback', values: { subject: prefix } },
+		tryAgain(prefix),
 	);
 }
 
@@ -78,6 +78,6 @@ export function recurringDeleteError(error: string): Message {
 			id_invalid: detail(prefix, 'expenses-recurring.errors.idInvalid'),
 			delete_failed: detail(prefix, 'expenses-recurring.errors.deleteFailed'),
 		},
-		withPeriod(prefix),
+		tryAgain(prefix),
 	);
 }

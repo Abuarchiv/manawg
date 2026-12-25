@@ -1,0 +1,45 @@
+/* Two weeks lie on each other; the front one slides away to the left. */
+.wall {
+	overflow-x: clip;
+}
+.leaf {
+	will-change: transform;
+}
+.turned {
+	transform: translateX(-110%);
+	visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.leaf {
+		transition: transform 0.42s cubic-bezier(0.35, 0, 0.35, 1);
+	}
+	/* Hidden only once it is up. On the way back it shows at once and can take the focus. */
+	.turned {
+		transition-property: transform, visibility;
+	}
+}
+/* A check that draws itself the moment a chore is done. */
+.drawn {
+	stroke-dasharray: 23;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.drawn {
+		animation: draw 0.18s ease-out both;
+	}
+}
+/* The path runs from the long to the short stroke; a negative offset draws it like a hand. */
+@keyframes draw {
+	from {
+		stroke-dashoffset: -23;
+	}
+}
+/* What has just come up under the finger takes no tap that was meant for the row before it. */
+.settle {
+	animation: settle 0.7s;
+}
+@keyframes settle {
+	from,
+	to {
+		pointer-events: none;
+	}
+}

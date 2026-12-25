@@ -61,7 +61,7 @@ export const wgMembers = pgTable(
 		locale: text('locale').notNull().default('de'),
 		// Soft-delete for "Auszug" (move-out). A member who ever paid an expense, owes a
 		// split, added a shopping item, wrote an announcement, completed a chore, or
-		// created a recurring expense cannot be hard-deleted — RESTRICT foreign keys
+		// created a recurring expense cannot be hard-deleted: RESTRICT foreign keys
 		// reference wg_members. Instead this timestamp is set: the member drops out of every
 		// *active* roster (chore rotation, split candidates, identity picker, dropdowns)
 		// while all history and balances stay intact. NULL = active. Reversible.

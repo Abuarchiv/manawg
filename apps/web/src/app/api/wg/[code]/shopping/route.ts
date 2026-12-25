@@ -36,7 +36,7 @@ import { isOpenShoppingItemDuplicate } from '@/features/shopping/shopping-duplic
 
 const NAME_MIN = 1;
 const SHOPPING_ITEMS_LIST_LIMIT = 1000;
-/** Hard ceiling for `SHOPPING_ITEMS_LIST_LIMIT` — env can lower or raise, never unbound. */
+/** Hard ceiling for `SHOPPING_ITEMS_LIST_LIMIT`: env can lower or raise, never unbound. */
 const SHOPPING_ITEMS_LIST_LIMIT_MAX = 5000;
 
 type ShoppingCreateOutcome = WriteOutcome<unknown, Rejected<NextResponse> | { item: ShoppingItem }>;

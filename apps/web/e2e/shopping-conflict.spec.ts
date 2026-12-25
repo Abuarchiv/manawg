@@ -79,10 +79,10 @@ test.describe('shopping conflict handling', () => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
 		await dismissOnboarding(page);
-		await page.getByText('Erledigt (1)', { exact: true }).click();
-		await expect(page.getByRole('button', { name: 'Erledigte entfernen (1 Artikel)' })).toHaveCount(
-			0,
-		);
+		await expect(page.getByRole('heading', { name: '1 gekauft' })).toBeVisible();
+		await expect(
+			page.getByRole('button', { name: 'Alle entfernen (1 gekaufte Artikel)' }),
+		).toHaveCount(0);
 	});
 
 	test('keeps an item removal pending until the server answers, then clears it on failure and success', async ({
@@ -127,11 +127,16 @@ test.describe('shopping conflict handling', () => {
 		await dismissOnboarding(page);
 
 		await page.getByRole('button', { name: 'Artikelaktionen: Milch' }).click();
-		const remove = page.getByRole('button', { name: /entfernen: Milch$/ });
-		const confirmRemove = page.getByRole('button', { name: 'Endgültig entfernen: Milch' });
-		// The first tap arms, the second confirms; click only once the confirm state shows.
+		const menu = page.getByRole('button', { name: 'Weitere Aktionen: Milch' });
+		const remove = page.getByRole('menuitem', { name: 'Artikel entfernen' });
+		const confirmRemove = page
+			.getByRole('dialog', { name: '„Milch“ endgültig entfernen?' })
+			.getByRole('button', { name: 'Endgültig entfernen' });
+		await menu.click();
 		await remove.click();
 		await confirmRemove.click();
+		await expect(confirmRemove).toHaveCount(0);
+		await menu.click();
 		await expect(remove).toBeDisabled();
 		releaseDelete();
 
@@ -150,11 +155,10 @@ test.describe('shopping conflict handling', () => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
 		await dismissOnboarding(page);
-		await page.getByText('Erledigt (1)', { exact: true }).click();
-		await page.getByRole('button', { name: 'Erledigte entfernen (1 Artikel)' }).click();
+		await page.getByRole('button', { name: 'Alle entfernen (1 gekaufte Artikel)' }).click();
 		await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
 		await expect(
-			page.getByText('Nur Admins dürfen erledigte Artikel für die ganze WG entfernen.'),
+			page.getByText('Nur Admins dürfen gekaufte Artikel für die ganze WG entfernen.'),
 		).toBeVisible();
 	});
 
@@ -295,7 +299,6 @@ test.describe('shopping conflict handling', () => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
 		await dismissOnboarding(page);
-		await page.getByText('Erledigt (1)', { exact: true }).click();
 		const getCallsBeforeReopen = getCalls();
 		await page.getByRole('checkbox', { name: 'Milch wieder öffnen', exact: true }).click();
 
@@ -312,7 +315,7 @@ test.describe('shopping conflict handling', () => {
 		await expect(page.getByText(conflictMessage, { exact: true })).toBeVisible();
 	});
 
-	test('wraps quick shopping suggestions at phone widths and large text', async ({
+	test('quick suggestions stay reachable in one row at phone widths and large text', async ({
 		page,
 		browserName,
 	}) => {
@@ -359,25 +362,11 @@ test.describe('shopping conflict handling', () => {
 			}));
 			expect(state.scroll).toBeLessThanOrEqual(state.viewport);
 			expect(state.fontSize).toBe(fontSize);
-			const geometry = await suggestions.evaluate((list) => {
-				const bounds = list.getBoundingClientRect();
-				return {
-					clientWidth: list.clientWidth,
-					scrollWidth: list.scrollWidth,
-					left: bounds.left,
-					right: bounds.right,
-					items: Array.from(list.children).map((item) => {
-						const rect = item.getBoundingClientRect();
-						return { left: rect.left, right: rect.right };
-					}),
-				};
-			});
-			expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
-			expect(
-				geometry.items.every(
-					(item) => item.left >= geometry.left - 1 && item.right <= geometry.right + 1,
-				),
-			).toBe(true);
+			// The row scrolls sideways inside the page; no tile wraps below the others.
+			const tops = await suggestions
+				.locator('li')
+				.evaluateAll((tiles) => tiles.map((tile) => tile.getBoundingClientRect().top));
+			expect(new Set(tops).size).toBe(1);
 		};
 		for (const width of [320, 360]) {
 			await page.setViewportSize({ width, height: 812 });
@@ -470,6 +459,12 @@ test.describe('shopping conflict handling', () => {
 				)
 				// WebKit scrolls a focused button flush to the action's edge; Chromium leaves a gap.
 				.toBeLessThan(browserName === 'webkit' ? 0.5 : 0);
+			const sides = await button.evaluate((element) => {
+				const { left, right } = element.getBoundingClientRect();
+				return { left, right: document.documentElement.clientWidth - right };
+			});
+			expect(sides.left).toBeGreaterThanOrEqual(0);
+			expect(sides.right).toBeGreaterThanOrEqual(0);
 		}
 		for (const width of [320, 360]) {
 			for (const colorScheme of ['light', 'dark'] as const) {

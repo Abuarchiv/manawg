@@ -155,7 +155,7 @@ export const PATCH = withWgRoute<{ id: string }>('expense PATCH', async (req, { 
 		parsed.data;
 
 	// A total change without a matching splits array would silently desync
-	// expenses.amountCents from sum(expenseSplits.amountCents) — the invariant
+	// expenses.amountCents from sum(expenseSplits.amountCents); the invariant
 	// every balance calculation (computeBalances, computeNetBalances, ...)
 	// relies on. Splits must be sent together with a new amount.
 	if (amountCents !== undefined && !splits) {

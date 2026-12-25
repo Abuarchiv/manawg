@@ -5,7 +5,7 @@ import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppBottomNav } from '@/components/app/AppBottomNav';
-import { HOME_NAV_LABEL, WG_SECTIONS } from '@/components/app/navigation';
+import { HOME_NAV_LABEL, HOME_RELATED, WG_SECTIONS } from '@/components/app/navigation';
 import { RouteFocusOnNavigate } from '@/components/app/RouteFocusOnNavigate';
 import { WgAppHeader } from '@/components/app/WgAppHeader';
 import { ToastContainer } from '@/components/ui/Toast';
@@ -13,6 +13,7 @@ import { NavItem } from '@/components/wg/NavItem';
 import { OfflineBanner } from '@/components/wg/OfflineBanner';
 import { PullToRefresh } from '@/components/wg/PullToRefresh';
 import { SessionExpiredBanner } from '@/components/wg/SessionExpiredBanner';
+import { DueChoresBadge, UnreadBadge } from '@/components/wg/TabBadge';
 import { WgContextProvider } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
 import { REQUEST_PATH_HEADER, wgReturnPath } from '@/core/auth/next-path';
@@ -170,6 +171,7 @@ function WgShell({
 				<TabWarmup />
 				<PullToRefresh />
 				<div
+					data-app-shell
 					className="group/wg-shell min-h-svh bg-background"
 					style={{
 						paddingTop: 'env(safe-area-inset-top, 0px)',
@@ -180,7 +182,7 @@ function WgShell({
 					<SessionExpiredBanner />
 					<RouteFocusOnNavigate />
 					<WgAppHeader />
-					{/* WCAG 1.3.1 / 2.4.1 — single <main> landmark.
+					{/* WCAG 1.3.1 / 2.4.1: single <main> landmark.
 				    tabIndex={-1} lets the skip-link target receive programmatic focus. */}
 					<main id="main" tabIndex={-1} className="focus:outline-none">
 						{children}
@@ -191,18 +193,22 @@ function WgShell({
 						href={wgBaseHref}
 						label={HOME_NAV_LABEL}
 						iconKey="home"
-						activePrefixes={[`${wgBaseHref}/activity`]}
+						activePrefixes={HOME_RELATED.map((slug) => `${wgBaseHref}/${slug}`)}
 					/>
 					{WG_SECTIONS.map((section) => (
 						<NavItem
 							key={section.label}
-							href={`${wgBaseHref}/${section.pages[0].slug}`}
+							href={`${wgBaseHref}/${section.slug}`}
 							label={section.label}
 							iconKey={section.iconKey}
-							slugs={section.pages.map((page) => page.slug)}
-							activePrefixes={[...section.pages.map((page) => page.slug), ...section.related].map(
-								(slug) => `${wgBaseHref}/${slug}`,
-							)}
+							badge={
+								section.slug === 'chores' ? (
+									<DueChoresBadge />
+								) : (
+									section.slug === 'chat' && <UnreadBadge />
+								)
+							}
+							activePrefixes={section.related.map((slug) => `${wgBaseHref}/${slug}`)}
 						/>
 					))}
 				</AppBottomNav>

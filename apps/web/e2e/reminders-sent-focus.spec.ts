@@ -1,5 +1,6 @@
 // Keyboard focus after sending the primary reminder.
-// Why: The primary button unmounts once the reminder is sent; focus must stay inside the page.
+// Why: The primary button unmounts once the reminder is sent; focus must stay with the debt, which
+// stays on top as reminded instead of making room for the next person.
 
 import { expect, test } from '@playwright/test';
 import {
@@ -21,6 +22,7 @@ const owedExpense = {
 	amountCents: 2000,
 	currency: 'EUR',
 	description: 'Rent',
+	category: 'housing',
 	occurredAt: '2026-09-01T10:00:00.000Z',
 	splits: [
 		{
@@ -78,6 +80,7 @@ test.describe('Reminder sent focus', () => {
 			await page.keyboard.press('Enter');
 
 			await expect(primary).toHaveCount(0);
+			await expect(page.getByText(/^Erinnert, wieder möglich /)).toBeVisible();
 			await expect
 				.poll(() =>
 					page.evaluate(

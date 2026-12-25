@@ -3,13 +3,13 @@ import type * as React from 'react';
 import { cn } from '@/shared/lib/cn';
 
 const alertVariants = cva(
-	"group/alert relative grid w-full min-w-0 max-w-full gap-0.5 rounded-lg border border-border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+	"group/alert relative grid w-full min-w-0 max-w-full gap-0.5 rounded-xl px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
 			variant: {
-				default: 'bg-card text-card-foreground',
+				default: 'bg-secondary text-foreground',
 				destructive:
-					'bg-card text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current',
+					'bg-destructive/10 text-destructive-text *:data-[slot=alert-description]:text-destructive-text *:[svg]:text-current',
 			},
 		},
 		defaultVariants: {
@@ -43,7 +43,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<'div'>) {
 		<div
 			data-slot="alert-title"
 			className={cn(
-				'min-w-0 max-w-full font-medium wrap-break-word group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground',
+				'min-w-0 max-w-full font-semibold wrap-break-word group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground',
 				className,
 			)}
 			{...props}

@@ -159,7 +159,7 @@ export function parseSplitwiseCsv(
 		// Splitwise's per-person columns hold each person's NET balance on the
 		// row, not their share: a debtor's column is `-share` (matches
 		// Math.abs below), but the payer's column is `paid - ownShare`, so
-		// their share has to be recovered as `total - net` — using the raw
+		// their share has to be recovered as `total - net`; using the raw
 		// abs value for the payer too under-detects real custom splits as
 		// "drift" and silently discards them (see customSplits below).
 		const parsedMemberAmounts = memberColumns

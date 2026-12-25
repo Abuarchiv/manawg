@@ -146,9 +146,7 @@ test('an ambiguously acknowledged expense replays its queued request with the or
 		blockedAttempts,
 		attempts[0]?.key ?? null,
 	);
-	await expect(replayPage.locator('[data-offline-banner]')).toContainText(
-		'Offline. 1 Aktion wartet.',
-	);
+	await expect(replayPage.locator('[data-offline-banner]')).toContainText('1 Änderung wartet');
 	replayEnabled = true;
 	await sendQueueIfStillPending(replayPage, () => queuedActionCount(replayPage, 'expense.create'));
 	await expect.poll(() => attempts.length).toBe(2);
@@ -194,8 +192,8 @@ test('discarding an ambiguous expense starts a new request key for identical for
 	await form.getByLabel('Betrag').fill('12,35');
 	await form.getByRole('button', { name: 'Ausgabe speichern' }).click();
 	await expect.poll(() => attempts.length).toBe(1);
-	await form.getByRole('button', { name: 'Ausgabe abbrechen' }).click();
-	await page.getByRole('alertdialog').getByRole('button', { name: 'Entwurf verwerfen' }).click();
+	await form.getByRole('button', { name: 'Schließen' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Verwerfen' }).click();
 	await expect(form).toBeHidden();
 	await page
 		.locator('[data-page-primary-action]')

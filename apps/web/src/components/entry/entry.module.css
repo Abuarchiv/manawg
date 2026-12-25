@@ -1,0 +1,15 @@
+/* A wrong code: the row says no. */
+.shake {
+	animation: shake 0.26s ease-in-out;
+}
+@keyframes shake {
+	25% {
+		transform: translateX(-6px);
+	}
+	50% {
+		transform: translateX(5px);
+	}
+	75% {
+		transform: translateX(-3px);
+	}
+}

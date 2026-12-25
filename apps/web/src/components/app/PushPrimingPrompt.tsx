@@ -1,6 +1,5 @@
 'use client';
 
-import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -23,6 +22,7 @@ import {
 import { formatPushActivationError } from '@/core/notifications/web-push-errors';
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
 import { useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
 
 function rememberDismissed(): void {
 	try {
@@ -40,9 +40,12 @@ function rememberDismissed(): void {
  */
 export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: string }) {
 	const t = useTranslations('shell.pushPriming');
+	const tReasons = useTranslations('settings.notifications.reasons');
 	const [visible, setVisible] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [activationError, setActivationError] = useState<string | null>(null);
+	/** Refused in the browser: it does not ask again, so only its settings can change that. */
+	const [blocked, setBlocked] = useState(false);
 	const cardRef = useRef<HTMLDivElement>(null);
 	const toast = useToast();
 	const message = useMessage();
@@ -50,8 +53,8 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 	// The card sits at the page end: the error line makes it taller, so bring it fully back
 	// into view (above the bottom navigation, see scroll-mb on the card).
 	useEffect(() => {
-		if (activationError) cardRef.current?.scrollIntoView({ block: 'nearest' });
-	}, [activationError]);
+		if (activationError || blocked) cardRef.current?.scrollIntoView({ block: 'nearest' });
+	}, [activationError, blocked]);
 
 	useEffect(() => {
 		const supported = isPushSupported();
@@ -153,7 +156,11 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 			hideCard();
 			toast.success(t('enabled'));
 		} catch (err) {
-			setActivationError(message(formatPushActivationError(err)));
+			if (Notification.permission === 'denied') {
+				// The pressed button goes away; focus moves on to the one that stays.
+				cardRef.current?.querySelector<HTMLElement>('button:last-child')?.focus();
+				setBlocked(true);
+			} else setActivationError(message(formatPushActivationError(err)));
 		} finally {
 			setBusy(false);
 		}
@@ -167,40 +174,65 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 			aria-live="polite"
 			aria-label={t('label')}
 			ref={cardRef}
-			className="flex w-full scroll-mb-[calc(var(--app-nav-height,5rem)+0.5rem)] flex-wrap items-center gap-3 rounded-xl border p-3"
+			className="flex scroll-mb-[calc(var(--app-nav-height,5rem)+0.5rem)] flex-col gap-5 overflow-hidden rounded-3xl bg-secondary p-[20px]"
 		>
-			<div className="min-w-0 flex-1 basis-48">
-				<p className="text-sm font-medium">{t('title')}</p>
-				<p className="text-meta text-muted-foreground">{t('description')}</p>
-				{activationError && (
-					<p role="alert" className="text-sm text-destructive">
-						{activationError}
-					</p>
-				)}
+			{/* What arrives, as it looks on the lock screen. */}
+			<div className="-mt-1 flex flex-col">
+				<Notice title={t('example.due')} from={t('example.dueFrom')} className="-ml-8 -rotate-3" />
+				<Notice
+					title={t('example.message')}
+					from={t('example.messageFrom')}
+					className="-mt-1.5 -mr-8 ml-6 rotate-2"
+				/>
 			</div>
-			<div className="flex items-center gap-2">
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={() => void enable()}
-					aria-disabled={busy}
-					className="aria-disabled:opacity-50"
-				>
-					{busy && <Spinner data-icon="inline-start" aria-hidden />}
-					{t('enable')}
-				</Button>
+			<p className="text-2xl font-cut tracking-[-0.01em] text-balance">{t('title')}</p>
+			{activationError && (
+				<p role="alert" className="-mt-3 text-sm text-pretty text-destructive-text">
+					{activationError}
+				</p>
+			)}
+			{blocked && <p className="-mt-3 text-body text-pretty">{tReasons('blocked')}</p>}
+			<div className="flex flex-wrap items-center gap-2">
+				{!blocked && (
+					<Button
+						type="button"
+						size="lg"
+						onClick={() => void enable()}
+						aria-disabled={busy}
+						className="flex-[3_1_auto] px-[16px] text-[min(1rem,7vw)] aria-disabled:opacity-60"
+					>
+						{busy && <Spinner data-icon="inline-start" aria-hidden />}
+						{t('enable')}
+					</Button>
+				)}
 				<Button
 					variant="ghost"
-					size="icon"
+					size="lg"
 					type="button"
 					onClick={hideCard}
-					aria-label={t('dismiss')}
-					className="text-muted-foreground"
+					className="flex-auto px-[16px] text-[min(1rem,7vw)] whitespace-nowrap"
 				>
-					<X aria-hidden />
+					{t('dismiss')}
 				</Button>
 			</div>
+		</div>
+	);
+}
+
+function Notice({ title, from, className }: { title: string; from: string; className: string }) {
+	return (
+		<div
+			className={cn(
+				'flex items-center gap-3 rounded-2xl bg-card p-3 pl-10 shadow-[0_8px_24px_rgb(0_0_0/0.1)]',
+				className,
+			)}
+		>
+			{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
+			<img src="/icon-192.png" alt="" className="size-10 rounded-[0.7rem]" />
+			<p className="min-w-0 leading-tight">
+				<span className="block text-body font-semibold">{title}</span>
+				<span className="text-meta text-muted-foreground">{from}</span>
+			</p>
 		</div>
 	);
 }

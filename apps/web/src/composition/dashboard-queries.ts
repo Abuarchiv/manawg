@@ -1,5 +1,6 @@
-import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import {
+	announcementComments,
 	announcementReactions,
 	announcements,
 	auditEvents,
@@ -13,10 +14,8 @@ import {
 	shoppingItems,
 	wgMembers,
 } from '@/core/db';
-import { feedAuditCondition } from '@/core/db/feed-audit-filter';
 import { captureException } from '@/core/infra/observability';
 
-import { CHAT_AUDIT_EVENT_TYPES } from './activity-audit';
 import { ACTIVITY_LIMIT } from './activity-types';
 
 // Reads that drive household counts must succeed; falling back to an empty
@@ -90,7 +89,11 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 		// Bought items accumulate forever; the dashboard only needs the open list
 		// (count and top entries) plus the latest few for the activity preview.
 		db
-			.select({ name: shoppingItems.name, quantity: shoppingItems.quantity })
+			.select({
+				name: shoppingItems.name,
+				quantity: shoppingItems.quantity,
+				addedByMemberId: shoppingItems.addedByMemberId,
+			})
 			.from(shoppingItems)
 			.where(and(eq(shoppingItems.wgId, wgId), isNull(shoppingItems.boughtAt)))
 			.orderBy(desc(shoppingItems.createdAt)),
@@ -104,9 +107,8 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 				boughtAt: shoppingItems.boughtAt,
 			})
 			.from(shoppingItems)
-			.where(eq(shoppingItems.wgId, wgId))
-			// Same instant the feed uses, so a long-open item bought just now is not cut off.
-			.orderBy(desc(sql`coalesce(${shoppingItems.boughtAt}, ${shoppingItems.createdAt})`))
+			.where(and(eq(shoppingItems.wgId, wgId), isNotNull(shoppingItems.boughtAt)))
+			.orderBy(desc(shoppingItems.boughtAt))
 			.limit(ACTIVITY_LIMIT),
 		db
 			.select({
@@ -122,9 +124,21 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 			db
 				.select({
 					id: announcements.id,
+					kind: announcements.kind,
 					content: announcements.content,
 					authorMemberId: announcements.authorMemberId,
 					createdAt: announcements.createdAt,
+					comments: db.$count(
+						announcementComments,
+						eq(announcementComments.announcementId, announcements.id),
+					),
+					answer: sql<{ memberId: string; text: string; at: string } | null>`(
+						select json_build_object('memberId', ${announcementComments.memberId}, 'text', ${announcementComments.content}, 'at', ${announcementComments.createdAt})
+						from ${announcementComments}
+						where ${announcementComments.announcementId} = ${announcements}.id
+						order by ${announcementComments.createdAt} desc
+						limit 1
+					)`,
 				})
 				.from(announcements)
 				.where(and(eq(announcements.wgId, wgId), eq(announcements.source, 'manual')))
@@ -168,7 +182,7 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 export type PrimaryRows = Awaited<ReturnType<typeof loadPrimaryRows>>;
 
 export async function loadSecondaryRows(wgId: string, currentMemberId: string | null | undefined) {
-	const [myOpenAnnouncements, absenceRows, recurringRows, auditRows, currentMemberNotification] =
+	const [myOpenAnnouncements, absenceRows, recurringRows, choreAudits, currentMemberNotification] =
 		await Promise.all([
 			withFallback(
 				'myOpenAnnouncements',
@@ -224,21 +238,22 @@ export async function loadSecondaryRows(wgId: string, currentMemberId: string | 
 				.from(recurringExpenses)
 				.where(eq(recurringExpenses.wgId, wgId)),
 			withFallback(
-				'auditEvents',
+				'choreAudits',
 				db
 					.select({
-						id: auditEvents.id,
 						memberId: auditEvents.memberId,
 						eventType: auditEvents.eventType,
-						entityType: auditEvents.entityType,
 						entityId: auditEvents.entityId,
 						metadataJson: auditEvents.metadataJson,
-						summary: auditEvents.summary,
 						createdAt: auditEvents.createdAt,
 					})
 					.from(auditEvents)
-					// Chat audits carry no content worth a feed row and would crowd out real events.
-					.where(feedAuditCondition(wgId, CHAT_AUDIT_EVENT_TYPES))
+					.where(
+						and(
+							eq(auditEvents.wgId, wgId),
+							inArray(auditEvents.eventType, ['chore.completed', 'chore.completion_undone']),
+						),
+					)
 					.orderBy(desc(auditEvents.createdAt))
 					.limit(ACTIVITY_LIMIT),
 				() => [],
@@ -258,7 +273,7 @@ export async function loadSecondaryRows(wgId: string, currentMemberId: string | 
 		myOpenAnnouncements,
 		absenceRows,
 		recurringRows,
-		auditRows,
+		choreAudits,
 		currentMemberNotification,
 	};
 }

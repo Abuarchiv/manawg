@@ -1,0 +1,37 @@
+/* A ticked item goes, see use-ticked-rows.ts for the moment it stays before. */
+.leave {
+	animation: leave 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes leave {
+	to {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+}
+
+/* The first ticked item opens the cart above the input. */
+.cart {
+	display: grid;
+	grid-template-rows: 1fr;
+	animation: open 0.28s cubic-bezier(0.25, 1.15, 0.5, 1);
+}
+.cart > * {
+	min-height: 0;
+}
+@keyframes open {
+	from {
+		grid-template-rows: 0fr;
+		opacity: 0;
+	}
+}
+
+/* The delay is the flight time of the photo, see fly-photo.ts. */
+.landed {
+	animation: land 0.26s cubic-bezier(0.3, 1.7, 0.5, 1) 0.36s backwards;
+}
+@keyframes land {
+	from {
+		opacity: 0;
+		transform: translateY(-0.5rem) scale(0.5);
+	}
+}

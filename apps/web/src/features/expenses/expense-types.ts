@@ -48,8 +48,6 @@ export interface RecurringExpense {
 /** A template's share; `shares` is the weight of a "shares" split, absent otherwise. */
 export type RecurringSplit = ExpenseSplitShare & { shares?: number | undefined };
 
-export type RecurringFilter = 'active' | 'paused' | 'all';
-
 export interface MemberOption {
 	id: string;
 	name: string;

@@ -1,11 +1,20 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { motion, useTransform } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, ZoomInIcon, ZoomOutIcon } from '@/components/ui/icons';
+import { usePictureGestures } from './use-picture-gestures';
 
-/** Full-size image in a native modal dialog; Escape and a backdrop click close it. */
+// Dark glass: readable on the black ground as well as on a picture of white paper.
+const onPicture =
+	'size-11 bg-black/60 text-white backdrop-blur-md hover:bg-black/75 hover:text-white active:bg-black/75';
+
+/**
+ * One picture, full screen in a native modal dialog. Pulling it up or down, a tap next to it,
+ * Escape or the button closes it; two fingers, a double tap or the other button enlarge it.
+ */
 export function ImagePreviewDialog({
 	src,
 	label,
@@ -16,51 +25,80 @@ export function ImagePreviewDialog({
 	onClose: () => void;
 }) {
 	const t = useTranslations('shell.imagePreview');
-	const previewDialogRef = useRef<HTMLDialogElement>(null);
-	const previewCloseButtonRef = useRef<HTMLButtonElement>(null);
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const closeButtonRef = useRef<HTMLButtonElement>(null);
+	const { picture, x, y, scale, zoomed, toggleZoom, handlers } = usePictureGestures(onClose);
+	const shade = useTransform(() =>
+		scale.get() > 1 ? 1 : 1 - Math.min(Math.abs(y.get()) / 320, 1) * 0.75,
+	);
 
-	useEffect(() => {
-		const dialog = previewDialogRef.current;
+	// In the layout phase the dialog is still in the page when it closes, so it can hand focus back.
+	useLayoutEffect(() => {
+		const dialog = dialogRef.current;
 		if (!dialog) return;
 
 		if (!dialog.open) dialog.showModal();
-		requestAnimationFrame(() => previewCloseButtonRef.current?.focus());
+		requestAnimationFrame(() => closeButtonRef.current?.focus());
+		// The sheet behind listens for the same key on the document and would close as well.
+		const keepEscape = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') event.stopPropagation();
+		};
+		dialog.addEventListener('keydown', keepEscape);
 
 		return () => {
+			dialog.removeEventListener('keydown', keepEscape);
 			if (dialog.open) dialog.close();
 		};
 	}, []);
 
 	return (
 		<dialog
-			ref={previewDialogRef}
+			ref={dialogRef}
 			aria-label={t('dialog', { label })}
 			onCancel={(event) => {
 				event.preventDefault();
 				onClose();
 			}}
-			onMouseDown={(event) => {
-				if (event.target === event.currentTarget) onClose();
-			}}
-			className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+			className="fixed inset-0 z-50 size-full max-h-none max-w-none overflow-hidden bg-transparent backdrop:bg-transparent"
 		>
-			<Button
-				variant="secondary"
-				size="icon-lg"
-				ref={previewCloseButtonRef}
-				type="button"
-				onClick={onClose}
-				aria-label={t('close', { label })}
-				className="absolute right-4 top-4"
+			<motion.div aria-hidden className="absolute inset-0 bg-black" style={{ opacity: shade }} />
+			<div
+				{...handlers}
+				className="absolute inset-0 flex touch-none items-center justify-center p-2 transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none starting:scale-90 starting:opacity-0"
 			>
-				<X aria-hidden />
-			</Button>
-			{/* biome-ignore lint/performance/noImgElement: user-uploaded storage URL, next/image is not used for these */}
-			<img
-				src={src}
-				alt={t('alt', { label })}
-				className="max-h-full max-w-full rounded-lg object-contain"
-			/>
+				{/* biome-ignore lint/performance/noImgElement: blob preview or storage URL, next/image cannot optimise it */}
+				<motion.img
+					ref={picture}
+					src={src}
+					alt={t('alt', { label })}
+					draggable={false}
+					className="max-h-full max-w-full rounded-2xl object-contain select-none [-webkit-touch-callout:none]"
+					style={{ x, y, scale }}
+				/>
+			</div>
+			<div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] *:pointer-events-auto">
+				<Button
+					variant="ghost"
+					size="icon"
+					type="button"
+					onClick={toggleZoom}
+					aria-label={t(zoomed ? 'zoomOut' : 'zoomIn', { label })}
+					className={onPicture}
+				>
+					{zoomed ? <ZoomOutIcon aria-hidden /> : <ZoomInIcon aria-hidden />}
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					ref={closeButtonRef}
+					type="button"
+					onClick={onClose}
+					aria-label={t('close', { label })}
+					className={onPicture}
+				>
+					<CloseIcon aria-hidden />
+				</Button>
+			</div>
 		</dialog>
 	);
 }

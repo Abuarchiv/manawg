@@ -1,13 +1,13 @@
 'use client';
 
-import { LogOut, MonitorOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { rememberLogoutNotice } from '@/components/entry/LogoutNotice';
 import { useConfirmLogoutDiscard } from '@/components/entry/use-confirm-logout-discard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { LeaveIcon, ScreenIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
+import { RowButton, RowIcon } from '@/components/wg/settings/rows';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
 
@@ -56,33 +56,26 @@ export function AccountSignOutSection({
 		}
 	}
 
+	const icon = (everywhere: boolean) => {
+		const running = accountSignOutPending === (everywhere ? 'everywhere' : 'here');
+		const Icon = everywhere ? ScreenIcon : LeaveIcon;
+		return <RowIcon>{running ? <Spinner /> : <Icon />}</RowIcon>;
+	};
+
 	return (
-		<div className="flex flex-col gap-2">
-			<Button
-				type="button"
-				variant="outline"
+		<div>
+			<RowButton
 				onClick={() => void handleAccountSignOut(false)}
 				disabled={accountSignOutPending !== null}
-				aria-label={t('account')}
-				className="w-full"
-			>
-				{accountSignOutPending === 'here' ? <Spinner aria-hidden /> : <LogOut aria-hidden />}
-				{accountSignOutPending === 'here' ? t('pending') : t('account')}
-			</Button>
-			<Button
-				type="button"
-				variant="ghost"
+				lead={icon(false)}
+				label={accountSignOutPending === 'here' ? t('pending') : t('account')}
+			/>
+			<RowButton
 				onClick={() => void handleAccountSignOut(true)}
 				disabled={accountSignOutPending !== null}
-				className="w-full text-muted-foreground"
-			>
-				{accountSignOutPending === 'everywhere' ? (
-					<Spinner aria-hidden />
-				) : (
-					<MonitorOff aria-hidden />
-				)}
-				{accountSignOutPending === 'everywhere' ? t('pending') : t('everywhere')}
-			</Button>
+				lead={icon(true)}
+				label={accountSignOutPending === 'everywhere' ? t('pending') : t('everywhere')}
+			/>
 			{accountSignOutError && (
 				<Alert variant="destructive">
 					<AlertDescription>{accountSignOutError}</AlertDescription>

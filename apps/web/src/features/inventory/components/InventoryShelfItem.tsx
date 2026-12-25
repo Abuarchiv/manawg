@@ -1,0 +1,74 @@
+'use client';
+
+import { useInventoryQuantity } from '@/features/inventory/hooks/use-inventory-quantity';
+import type { InventoryItemDto, InventoryMutationItemDto } from '@/features/inventory/inventory';
+import { cn } from '@/shared/lib/cn';
+import { ListMark, type ShoppingMarks } from './ListMark';
+import { QuantityStepper } from './QuantityStepper';
+import { SHELF_FIELD, ShelfPhotos } from './Shelf';
+
+export interface SupplyProps {
+	item: InventoryItemDto;
+	shareCode: string;
+	memberId: string;
+	marks: ShoppingMarks;
+	onChanged: (item?: InventoryMutationItemDto, deletedId?: string) => void;
+	onOpen: (item: InventoryItemDto) => void;
+	/** Deep-link hit (?highlight=<id>): ring around the supply. */
+	highlighted: boolean;
+}
+
+/** A supply that runs out: its things on the shelf, below them the stepper and the shopping list. */
+export function InventoryShelfItem({
+	item,
+	shareCode,
+	memberId,
+	marks,
+	onChanged,
+	onOpen,
+	highlighted,
+	box,
+}: SupplyProps & { box: number }) {
+	const { quantity, tap } = useInventoryQuantity({
+		item,
+		shareCode,
+		memberId,
+		onChanged,
+		onGone: () => onChanged(undefined, item.id),
+	});
+	return (
+		<li className={SHELF_FIELD}>
+			<button
+				type="button"
+				tabIndex={0}
+				id={`inventory-${item.id}`}
+				data-inventory-item
+				onClick={() => onOpen(item)}
+				className={cn(
+					'flex w-full min-w-0 flex-col rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:[&>:first-child]:transition-transform motion-safe:[&>:first-child]:duration-150 motion-safe:active:[&>:first-child]:scale-[0.96]',
+					highlighted && 'ring-3 ring-ring',
+				)}
+			>
+				<ShelfPhotos name={item.name} quantity={quantity} box={box} className="origin-bottom" />
+				<span
+					title={item.name}
+					className="mt-5 line-clamp-2 text-body font-semibold break-words hyphens-auto"
+				>
+					{item.name}
+				</span>
+			</button>
+			{/* Side by side when the supply has the board to itself. */}
+			<div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
+				<QuantityStepper
+					name={item.name}
+					quantity={quantity}
+					unit={item.unit}
+					onStep={tap}
+					withUnit
+					className="min-w-[min(100%,7.5rem)] flex-1"
+				/>
+				<ListMark item={item} marks={marks} />
+			</div>
+		</li>
+	);
+}

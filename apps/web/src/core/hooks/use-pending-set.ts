@@ -22,7 +22,7 @@ export function usePendingSet(): PendingSet {
 	const [pendingIds, setPending] = useState<ReadonlySet<string>>(new Set<string>());
 	const pendingRef = useRef<Set<string>>(new Set());
 
-	// Callbacks stay referentially stable — callers hand them to memoized
+	// Callbacks stay referentially stable; callers hand them to memoized
 	// children as props, where a fresh function identity defeats memoization.
 	const isPending = useCallback((id: string): boolean => pendingRef.current.has(id), []);
 

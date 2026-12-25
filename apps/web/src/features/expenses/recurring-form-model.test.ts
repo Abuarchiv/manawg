@@ -19,11 +19,11 @@ test('amount errors tell too many decimals, too large and too small apart', () =
 	);
 	assert.equal(
 		renderMessage(t, recurringAmountError(2_000_000, '2000000')),
-		'Der Betrag darf höchstens 1.000.000 € betragen.',
+		'Der Betrag darf höchstens 1.000.000\u00a0€ betragen.',
 	);
 	assert.equal(
 		renderMessage(t, recurringAmountError(null, 'abc')),
-		'Gib einen Betrag über 0 € ein, z. B. 12,50.',
+		'Gib einen Betrag über 0\u00a0€ ein, z.\u00a0B. 12,50.',
 	);
 	assert.equal(
 		renderMessage(serverRootT('en'), recurringAmountError(null, 'abc')),
@@ -34,7 +34,7 @@ test('amount errors tell too many decimals, too large and too small apart', () =
 test('split errors render in both locales', () => {
 	assert.equal(
 		renderMessage(serverRootT('de'), recurringSplitError('splits_empty')),
-		'Aufteilung leer — gib mindestens einen Betrag ein.',
+		'Die Aufteilung ist leer. Gib mindestens einen Betrag ein.',
 	);
 	assert.equal(
 		renderMessage(serverRootT('en'), recurringSplitError('invalid_share')),

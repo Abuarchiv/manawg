@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { notifyChatReadConfirmed } from '@/components/wg/use-wg-counts';
 import { apiFetch } from '@/core/infra/api-client';
 import type { ChatMessageDto } from '../chat-types';
@@ -15,7 +15,6 @@ interface ChatReadReceiptOptions {
  */
 export function useChatReadReceipt({ shareCode, memberId, messages }: ChatReadReceiptOptions) {
 	const encodedShareCode = encodeURIComponent(shareCode);
-	const [readError, setReadError] = useState(false);
 	const scrollRef = useRef<HTMLDivElement | null>(null);
 	const readSentinelRef = useRef<HTMLDivElement | null>(null);
 	const lastReadSentIdRef = useRef<string | null>(null);
@@ -29,7 +28,7 @@ export function useChatReadReceipt({ shareCode, memberId, messages }: ChatReadRe
 			});
 			// An older response must not overwrite a newer receipt's state.
 			if (lastReadSentIdRef.current !== messageId) return;
-			setReadError(!res.ok);
+			// Nobody has to act on a lost receipt: the next poll renders new messages and tries again.
 			if (!res.ok) lastReadSentIdRef.current = null;
 			else notifyChatReadConfirmed(shareCode);
 		},
@@ -58,5 +57,5 @@ export function useChatReadReceipt({ shareCode, memberId, messages }: ChatReadRe
 		return () => observer.disconnect();
 	}, [markLatestRead]);
 
-	return { readError, scrollRef, readSentinelRef, markLatestRead };
+	return { scrollRef, readSentinelRef };
 }

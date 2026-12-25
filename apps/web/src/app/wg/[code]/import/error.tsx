@@ -11,12 +11,6 @@ interface ImportErrorProps {
 export default function ImportError({ error, retry }: ImportErrorProps) {
 	const t = useTranslations('expenses-import.boundary');
 	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-import"
-			title={t('title')}
-			body={t('body')}
-		/>
+		<WgRouteErrorBoundary error={error} retry={retry} boundary="wg-import" title={t('title')} />
 	);
 }

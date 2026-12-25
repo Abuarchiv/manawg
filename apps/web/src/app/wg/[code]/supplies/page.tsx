@@ -1,17 +1,18 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/ui/icons';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
-import { SubNav } from '@/components/wg/SubNav';
+import { StageSheet } from '@/components/wg/Stage';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { InventoryList } from '@/features/inventory/components/InventoryList';
 import { ListSkeleton } from '@/features/inventory/components/ListSkeleton';
 import { useInventoryPage } from '@/features/inventory/hooks/use-inventory-page';
+import { useShoppingMarks } from './_hooks/use-shopping-marks';
 
 /** Delay before the deep-linked item is scrolled into view, so the list has laid out. */
 const SCROLL_DELAY_MS = 80;
@@ -42,10 +43,12 @@ export default function SuppliesPage() {
 		};
 	}, [targetId, targetFound]);
 
+	const shopping = useShoppingMarks(wg.shareCode, identity.memberId, items);
+	const marks = { ...shopping, href: `/wg/${encodeURIComponent(wg.shareCode)}/shopping` };
+
 	return (
-		<div data-household-content className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-3">
-			<SubNav />
-			{/* The active tab already names the page; title and count stay for screen readers. */}
+		<div data-household-content>
+			{/* The header already names the page; title and count stay for screen readers. */}
 			<header className="sr-only">
 				<h1 tabIndex={-1}>{t('title')}</h1>
 				<p aria-live="polite" aria-atomic="true">
@@ -58,38 +61,39 @@ export default function SuppliesPage() {
 								: t('count', { count: items.length })}
 				</p>
 			</header>
+			<StageSheet>
+				{loadError && (
+					<LoadErrorBanner
+						message={loadError}
+						onRetry={() => void load(false)}
+						busy={initialLoading}
+						retryLabel={t('reload')}
+					/>
+				)}
 
-			{loadError && (
-				<LoadErrorBanner
-					message={loadError}
-					onRetry={() => void load(false)}
-					busy={initialLoading}
-					retryLabel={t('reload')}
-				/>
-			)}
-
-			{initialLoading && items.length === 0 ? (
-				<ListSkeleton />
-			) : loadError && items.length === 0 ? null : (
-				<InventoryList
-					items={items}
-					shareCode={wg.shareCode}
-					memberId={identity.memberId}
-					onChanged={onChanged}
-					addOpen={addOpen}
-					onAddOpenChange={setAddOpen}
-					highlightedId={highlightedId}
-				/>
-			)}
-			{!(initialLoading && items.length === 0) && !(loadError && items.length === 0) && (
+				{initialLoading && items.length === 0 ? (
+					<ListSkeleton />
+				) : loadError && items.length === 0 ? null : (
+					<InventoryList
+						items={items}
+						shareCode={wg.shareCode}
+						memberId={identity.memberId}
+						marks={marks}
+						onChanged={onChanged}
+						addOpen={addOpen}
+						onAddOpenChange={setAddOpen}
+						highlightedId={highlightedId}
+					/>
+				)}
+			</StageSheet>
+			{(items.length > 0 || !(initialLoading || loadError)) && (
 				<ThumbAction>
-					<Button type="button" className="min-h-11 w-full" onClick={() => setAddOpen(true)}>
-						<Plus data-icon="inline-start" aria-hidden />
+					<Button type="button" onClick={() => setAddOpen(true)}>
+						<PlusIcon aria-hidden />
 						{t('add')}
 					</Button>
 				</ThumbAction>
 			)}
-			<div aria-hidden className="h-[env(safe-area-inset-bottom,0px)]" />
 		</div>
 	);
 }

@@ -1,4 +1,4 @@
-// Changing the own display name in the settings profile.
+// Changing the own display name on the settings stage.
 
 import { expect, test } from '@playwright/test';
 import { FIXTURE_WG, navigateToFeature, setupMember, skipUnlessFixtures } from './support/helpers';
@@ -36,13 +36,32 @@ test.describe('member rename', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
 
+		const rename = page.getByRole('button', { name: /Namen ändern$/ });
 		const field = page.getByLabel('Dein Name', { exact: true });
 		const save = page
 			.locator('form')
 			.filter({ has: field })
 			.getByRole('button', { name: 'Speichern', exact: true });
+		await expect(rename).toHaveText(new RegExp(FIXTURE_WG.memberName));
+		await expect(field).toHaveCount(0);
+		await rename.click();
 		await expect(field).toHaveValue(FIXTURE_WG.memberName);
-		await expect(save).toBeDisabled();
+		await expect(field).toBeFocused();
+		// The same name only closes the field, and Escape drops what was typed.
+		await save.click();
+		await expect(rename).toBeFocused();
+		await rename.click();
+		await field.fill('Verworfen');
+		await field.press('Escape');
+		await expect(rename).toBeFocused();
+		await expect(rename).toHaveText(new RegExp(FIXTURE_WG.memberName));
+		// Never an empty one.
+		await rename.click();
+		await field.fill('  ');
+		await save.click();
+		await expect(page.getByText('Gib einen Namen ein.')).toBeVisible();
+		await expect(field).toBeFocused();
+		expect(sent).toEqual({});
 		await field.fill('  Mara ');
 		await save.click();
 		await expect(page.getByText('Der Name ist in dieser WG schon vergeben.')).toBeVisible();
@@ -51,5 +70,8 @@ test.describe('member rename', () => {
 		status = 200;
 		await save.click();
 		await expect(page.getByText('Name gespeichert.')).toBeVisible();
+		await expect(field).toHaveCount(0);
+		await expect(rename).toHaveText(/Mara/);
+		await expect(rename).toBeFocused();
 	});
 });

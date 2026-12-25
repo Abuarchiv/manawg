@@ -1,4 +1,4 @@
-// Expense form speed: amount first, category chips, focus on the amount, impact toast.
+// Expense form speed: amount first, category pictures, focus on the amount, impact toast.
 // Why: adding an expense is the daily action; a prefill from shopping should need an amount and Enter.
 
 import { expect, type Page, test } from '@playwright/test';
@@ -110,17 +110,20 @@ test('a shopping prefill opens on the amount; Enter saves and the toast names th
 
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.getByLabel('Beschreibung', { exact: true })).toHaveValue(/Hafermilch/);
-	await expect(dialog.getByRole('radio', { name: 'Lebensmittel' })).toBeChecked();
+	const category = dialog.getByRole('button', { name: 'Kategorie: Lebensmittel' });
+	await expect(category).toBeVisible();
 	const amount = dialog.getByLabel('Betrag', { exact: true });
 	await expect(amount).toBeFocused();
 
 	// Amount sits above the category, the category above the payer.
-	const amountBox = await amount.boundingBox();
-	const chipBox = await dialog
-		.getByRole('radio', { name: 'Lebensmittel' })
-		.locator('..')
-		.boundingBox();
-	expect(amountBox && chipBox && amountBox.y < chipBox.y).toBe(true);
+	// The sheet may still be moving up, so the two are measured until it stands.
+	await expect
+		.poll(async () => {
+			const amountBox = await amount.boundingBox();
+			const chipBox = await category.boundingBox();
+			return amountBox && chipBox && amountBox.y < chipBox.y;
+		})
+		.toBe(true);
 
 	await amount.fill('9,60');
 	await amount.press('Enter');
@@ -129,7 +132,7 @@ test('a shopping prefill opens on the amount; Enter saves and the toast names th
 	// Equal split between two people: the other one owes half.
 	await expect(
 		page.getByText(
-			/Gespeichert\. Du bekommst 4,80\s€ zurück \(Mina\)\. Bezahlt wird außerhalb der App\./,
+			/Gespeichert\. Du hast 4,80\s€ für Mina ausgelegt\. Bezahlt wird außerhalb der App\./,
 		),
 	).toBeVisible();
 });
@@ -145,16 +148,21 @@ test('the category follows an earlier expense with the same description until on
 
 	const dialog = page.getByRole('dialog');
 	const description = dialog.getByLabel('Beschreibung', { exact: true });
+	const amount = dialog.getByLabel('Betrag', { exact: true });
+	await expect(amount).toBeFocused();
+	await expect(dialog.getByRole('button', { name: 'Kategorie: Sonstiges' })).toBeVisible();
+	// Enter moves on to the other required field while it is empty instead of submitting.
+	await amount.press('Enter');
 	await expect(description).toBeFocused();
-	await expect(dialog.getByRole('radio', { name: 'Sonstiges' })).toBeChecked();
 	await description.fill('putzmittel ');
-	await expect(dialog.getByRole('radio', { name: 'Haushalt' })).toBeChecked();
-
-	// Enter in the description moves on to the amount instead of submitting.
+	const household = dialog.getByRole('button', { name: 'Kategorie: Haushalt' });
+	await expect(household).toBeVisible();
 	await description.press('Enter');
-	await expect(dialog.getByLabel('Betrag', { exact: true })).toBeFocused();
+	await expect(amount).toBeFocused();
 
 	// Arrow keys move the single choice; a picked category is not replaced by the default.
+	await household.click();
+	await expect(dialog.getByRole('radio', { name: 'Haushalt' })).toBeChecked();
 	await dialog.getByRole('radio', { name: 'Haushalt' }).focus();
 	await page.keyboard.press('ArrowRight');
 	await expect(dialog.getByRole('radio', { name: 'Wohnen & Nebenkosten' })).toBeChecked();
@@ -168,19 +176,24 @@ test('an unknown category in the link is ignored', async ({ page }) => {
 	await navigateToFeature(page, `/wg/${shareCode}/expenses?new=1&desc=Test&category=rent`);
 	await dismissOnboarding(page);
 	const dialog = page.getByRole('dialog');
-	await expect(dialog.getByRole('radio', { name: 'Sonstiges' })).toBeChecked();
+	await expect(dialog.getByRole('button', { name: 'Kategorie: Sonstiges' })).toBeVisible();
 	await expect(dialog.getByLabel('Betrag', { exact: true })).toBeFocused();
 });
 
-test('tapping the selected chip counts as a choice', async ({ page }) => {
+test('tapping the selected category counts as a choice', async ({ page }) => {
 	await mockWg(page, [pastExpense('Putzmittel', 'household')]);
 	await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 	await dismissOnboarding(page);
 	await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
 	const dialog = page.getByRole('dialog');
+	const category = dialog.getByRole('button', { name: 'Kategorie: Sonstiges' });
+	await category.click();
 	await dialog.locator('label', { hasText: 'Sonstiges' }).click();
+	// The choice is made: the pictures make room again and the focus is back where it came from.
+	await expect(dialog.getByRole('radiogroup')).toHaveCount(0);
+	await expect(category).toBeFocused();
 	await dialog.getByLabel('Beschreibung', { exact: true }).fill('Putzmittel');
-	await expect(dialog.getByRole('radio', { name: 'Sonstiges' })).toBeChecked();
+	await expect(category).toBeVisible();
 });
 
 test('a category hint in the link yields to an earlier expense with the same description', async ({
@@ -192,5 +205,7 @@ test('a category hint in the link yields to an earlier expense with the same des
 		`/wg/${shareCode}/expenses?new=1&desc=Putzmittel&categoryHint=groceries`,
 	);
 	await dismissOnboarding(page);
-	await expect(page.getByRole('dialog').getByRole('radio', { name: 'Haushalt' })).toBeChecked();
+	await expect(
+		page.getByRole('dialog').getByRole('button', { name: 'Kategorie: Haushalt' }),
+	).toBeVisible();
 });

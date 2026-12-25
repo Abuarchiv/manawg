@@ -1,0 +1,125 @@
+.choice {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.4375rem;
+	min-width: 0;
+	border-radius: 1.0625rem;
+	cursor: pointer;
+}
+/* Over the whole choice, so picture and word are one target. */
+.input {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: inherit;
+}
+.choice:has(:focus-visible) {
+	outline: 3px solid var(--ring);
+	outline-offset: 5px;
+}
+.name {
+	/* Three words side by side have to fit a narrow phone with large text. */
+	font-size: min(0.875rem, 6.6vw);
+	line-height: 1.25;
+	font-weight: 560;
+}
+.choice:has(:checked) .name {
+	font-weight: 620;
+}
+
+/* One room, seen from the front. The furniture is measured in the width of the picture. */
+.room {
+	position: relative;
+	container-type: inline-size;
+	width: 100%;
+	height: 90px;
+	border-radius: 17px;
+	outline-offset: 2px;
+}
+.choice:has(:checked) .room {
+	outline: 2px solid var(--foreground);
+}
+.scene {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+}
+.half {
+	clip-path: inset(0 0 0 50%);
+}
+.day {
+	--floor: #e4e3df;
+	background: #f4f4f3;
+}
+.night {
+	--floor: #2b2b2e;
+	background: #161617;
+}
+.scene::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	height: 19px;
+	/* The sofa and the plant stand on their shadows. */
+	background:
+		radial-gradient(closest-side, rgb(44 17 4 / 0.55), transparent) 0 6px / 84% 7px no-repeat,
+		radial-gradient(closest-side, rgb(44 17 4 / 0.5), transparent) 102% 6px / 26% 7px no-repeat,
+		var(--floor);
+	box-shadow: inset 0 2px 5px rgb(57 38 13 / 0.12);
+}
+.sofa,
+.plant {
+	position: absolute;
+	bottom: 10px;
+	z-index: 1;
+}
+.sofa {
+	left: 4cqw;
+	/* Leaves out the white strip of the photo between the legs. */
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 89% 100%, 89% 82%, 12% 82%, 12% 100%, 0 100%);
+}
+.plant {
+	right: 1cqw;
+}
+.night .sofa,
+.night .plant {
+	filter: brightness(0.72);
+}
+.check {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	color: var(--background);
+	background: var(--foreground);
+	box-shadow: 0 0 0 2px var(--background);
+	scale: 0;
+	transition: scale 0.25s cubic-bezier(0.25, 1.6, 0.5, 1);
+}
+.check svg {
+	width: 14px;
+	height: 14px;
+	stroke-width: 3;
+}
+.choice:has(:checked) .check {
+	scale: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.choice {
+		transition: scale 0.15s;
+	}
+	.choice:active {
+		scale: 0.96;
+	}
+}

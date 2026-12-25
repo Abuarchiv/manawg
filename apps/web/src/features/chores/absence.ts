@@ -75,16 +75,3 @@ function isAbsenceActive(startDate: string, endDate: string, at: number): boolea
 	const day = berlinDayKey(new Date(at));
 	return berlinDayKey(new Date(start)) <= day && day <= berlinDayKey(new Date(end));
 }
-
-/** Without an open panel only the first four; an absence chosen via link stays visible. */
-export function pickVisibleAbsences(
-	absences: AbsenceInput[],
-	showAll: boolean,
-	selectedId: string | null,
-): AbsenceInput[] {
-	if (showAll) return absences;
-	const firstItems = absences.slice(0, 4);
-	const selected = absences.find((absence) => absence.id === selectedId);
-	if (!selected || firstItems.some((absence) => absence.id === selected.id)) return firstItems;
-	return [selected, ...firstItems].slice(0, 4);
-}

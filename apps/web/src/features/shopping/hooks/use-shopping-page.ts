@@ -13,7 +13,7 @@ import { useShoppingEdit } from './use-shopping-edit';
 import { useShoppingRemoval } from './use-shopping-removal';
 import { useShoppingToggle } from './use-shopping-toggle';
 
-/** Delay before a deep-linked item is scrolled into view, so the list has laid out. */
+/** Delay before an item is scrolled into view, so the list and the bar at the bottom have laid out. */
 const SCROLL_DELAY_MS = 80;
 /** How long a row stays flashed after a duplicate add points to it. */
 const FLASH_MS = 2500;
@@ -44,7 +44,6 @@ export function useShoppingPage({
 	const [doneOpen, setDoneOpen] = useState(false);
 	const [addNotice, setAddNotice] = useState<Message | null>(null);
 	const [toggleError, setToggleError] = useState<Message | null>(null);
-	const [toggleNotice, setToggleNotice] = useState<Message | null>(null);
 	const { isPending, start, end } = usePendingSet();
 	// Checking off shows no "saving" state; this only guards against double taps.
 	const togglingRef = useRef(new Set<string>());
@@ -72,11 +71,6 @@ export function useShoppingPage({
 		offline: {
 			shareCode: wg.shareCode,
 			page: 'shopping',
-			// The "queued offline" notices are outdated once the queue reached the server.
-			onReplayed: () => {
-				setAddNotice(null);
-				setToggleNotice(null);
-			},
 		},
 	});
 	const { items, commit, pending, refreshCount } = shopping;
@@ -101,7 +95,6 @@ export function useShoppingPage({
 		isPending,
 		togglingRef,
 		setToggleError,
-		setToggleNotice,
 	};
 	const toggleBought = useShoppingToggle(ctx);
 	const edit = useShoppingEdit(ctx);
@@ -119,11 +112,14 @@ export function useShoppingPage({
 		refreshCount,
 		// A new add attempt also clears the previous toggle error.
 		onDuplicate: setDuplicateName,
-		// New rows sort to the end of the list: mark the row and bring it into view.
+		// New rows sort to the end of the list: mark the row and bring it into view. From the shelf at
+		// the top several things are added in a row, so without the input in use the page stays there.
 		onAdded: (id) => {
 			setFlashId(id);
-			requestAnimationFrame(() =>
-				document.getElementById(`shopping-${id}`)?.scrollIntoView({ block: 'nearest' }),
+			if (!(document.activeElement instanceof HTMLInputElement)) return;
+			window.setTimeout(
+				() => document.getElementById(`shopping-${id}`)?.scrollIntoView({ block: 'nearest' }),
+				SCROLL_DELAY_MS,
 			);
 		},
 		setAddNotice: (notice) => {
@@ -179,7 +175,6 @@ export function useShoppingPage({
 		setDoneOpen,
 		addNotice,
 		toggleError,
-		toggleNotice,
 		removeError: removal.removeError,
 		removeErrorId: removal.removeErrorId,
 		clearingBought: removal.clearingBought,

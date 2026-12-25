@@ -1,10 +1,10 @@
 'use client';
 
 import { MessageScroller as MessageScrollerPrimitive } from '@shadcn/react/message-scroller';
-import { ArrowDownIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { ArrowDownIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 
 function MessageScrollerProvider(
@@ -67,10 +67,7 @@ function MessageScrollerItem({
 		<MessageScrollerPrimitive.Item
 			data-slot="message-scroller-item"
 			scrollAnchor={scrollAnchor}
-			className={cn(
-				'min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]',
-				className,
-			)}
+			className={cn('min-w-0 shrink-0', className)}
 			{...props}
 		/>
 	);

@@ -1,5 +1,5 @@
-// Event form validation: the invalid field stays visible above the pinned form error.
-// Why: The error alert is pinned above the footer; focusing the field before it renders left the field underneath.
+// Event form validation: the invalid field stays visible, with its message directly below it.
+// Why: On a short screen the message or the footer once covered the field it speaks about.
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
@@ -7,6 +7,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	pickCalendarDay,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -60,6 +61,12 @@ async function openCalendar(
 	await dismissOnboarding(page);
 }
 
+async function fillTimes(drawer: Locator, day: string, start: string, end: string): Promise<void> {
+	await drawer.getByLabel('Date', { exact: true }).fill(day);
+	await drawer.getByLabel('Time', { exact: true }).fill(start);
+	await drawer.getByLabel('End', { exact: true }).fill(end);
+}
+
 async function expectFieldClearOfAlert(page: Page, field: Locator): Promise<void> {
 	const alert = page.getByRole('dialog').getByRole('alert');
 	await expect(alert).toBeVisible();
@@ -84,7 +91,7 @@ test.describe('event form error field', () => {
 		await expectFieldClearOfAlert(page, page.locator('#event-create-title'));
 	});
 
-	test('the create form keeps Ends visible above the end-before-start error', async ({
+	test('the create form keeps the end time visible above the end-before-start error', async ({
 		page,
 		context,
 		baseURL,
@@ -93,25 +100,24 @@ test.describe('event form error field', () => {
 		await page.getByRole('button', { name: 'Add event' }).click();
 		const drawer = page.getByRole('dialog');
 		await drawer.getByLabel('Title', { exact: true }).fill('Plant swap');
-		await drawer.getByLabel('Starts').fill('2030-01-10T10:00');
-		await drawer.getByLabel('Ends (optional)').fill('2030-01-10T09:00');
+		await fillTimes(drawer, '2030-01-10', '10:00', '09:00');
 		await drawer.getByRole('button', { name: 'Save event' }).click();
-		await expectFieldClearOfAlert(page, page.locator('#event-create-end'));
+		await expectFieldClearOfAlert(page, page.locator('#event-create-end-time'));
 	});
 
-	test('the edit form keeps Ends visible above the end-before-start error', async ({
+	test('the edit form keeps the end time visible above the end-before-start error', async ({
 		page,
 		context,
 		baseURL,
 	}) => {
 		await openCalendar(page, context, baseURL, { width: 390, height: 480 });
-		await page.getByRole('tab', { name: 'Agenda' }).click();
+		await pickCalendarDay(page, meeting().startsAt, 'en-GB');
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 		const drawer = page.getByRole('dialog');
-		await drawer.getByLabel('Starts').fill('2030-01-10T10:00');
-		await drawer.getByLabel('Ends (optional)').fill('2030-01-10T09:00');
+		await drawer.getByRole('button', { name: 'Edit', exact: true }).click();
+		await fillTimes(drawer, '2030-01-10', '10:00', '09:00');
 		await drawer.getByRole('button', { name: 'Save', exact: true }).click();
-		await expectFieldClearOfAlert(page, page.locator('#event-edit-end'));
+		await expectFieldClearOfAlert(page, page.locator('#event-edit-end-time'));
 	});
 
 	test('a failed create announces the error once, inline in the dialog', async ({
@@ -145,9 +151,10 @@ test.describe('event form error field', () => {
 				? route.fulfill({ status: 500, json: { error: 'server_error' } })
 				: route.fallback(),
 		);
-		await page.getByRole('tab', { name: 'Agenda' }).click();
+		await pickCalendarDay(page, meeting().startsAt, 'en-GB');
 		await page.getByRole('button', { name: 'Flat meeting' }).first().click();
 		const drawer = page.getByRole('dialog');
+		await drawer.getByRole('button', { name: 'Edit', exact: true }).click();
 		await drawer.getByLabel('Title', { exact: true }).fill('Flat meeting 2');
 		await drawer.getByRole('button', { name: 'Save', exact: true }).click();
 		const saveError = page.getByRole('alert').filter({ hasText: 'The event could not be updated' });

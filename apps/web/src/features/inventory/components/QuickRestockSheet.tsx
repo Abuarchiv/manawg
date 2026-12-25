@@ -1,30 +1,17 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-	Drawer,
-	DrawerClose,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import {
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemEntry,
-	ItemGroup,
-	ItemTitle,
-} from '@/components/ui/item';
+import { Drawer, DrawerContent, DrawerDescription } from '@/components/ui/drawer';
+import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
+import { useToast } from '@/components/ui/Toast';
+import { ThingTile } from '@/components/ui/thing';
+import { SheetBar } from '@/components/wg/SheetBar';
+import { SwipeRow } from '@/components/wg/SwipeRow';
 import {
+	clampQuantity,
 	type InventoryItemDto,
 	type InventoryMutationItemDto,
 	quickRestockCandidates,
@@ -34,6 +21,10 @@ import { restockItem } from '@/features/inventory/restock-request';
 import { useQuantityText } from '@/features/inventory/use-quantity-text';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
+import { haptic } from '@/shared/lib/haptics';
+import { groceryThing } from '@/shared/things';
+import { hop } from './shelf-motion';
 
 interface QuickRestockSheetProps {
 	open: boolean;
@@ -44,6 +35,7 @@ interface QuickRestockSheetProps {
 	onChanged: (item?: InventoryMutationItemDto, deletedId?: string) => void;
 }
 
+/** Putting the shopping away: one tap per item brings its stock back above the minimum. */
 export function QuickRestockSheet({
 	open,
 	items,
@@ -53,39 +45,61 @@ export function QuickRestockSheet({
 	onChanged,
 }: QuickRestockSheetProps) {
 	const t = useTranslations('inventory.quick');
-	const tRow = useTranslations('inventory.row');
 	const render = useMessage();
 	const quantityText = useQuantityText();
 	const locale = useLocale() as Locale;
-	const [pendingId, setPendingId] = useState<string | null>(null);
+	const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+	/** Put away in this round: the row calms down, so what is still in the bag stands out. */
+	const [done, setDone] = useState<ReadonlySet<string>>(new Set());
 	const [error, setError] = useState<Message | null>(null);
 	const restockRequestKeysRef = useRef(new Map<string, string>());
+	const toast = useToast();
+	const takeBackToast = useRef<(() => void) | null>(null);
+	const openRef = useRef(open);
+	useEffect(() => {
+		openRef.current = open;
+		return () => {
+			openRef.current = false;
+		};
+	}, [open]);
 
 	// The row order is frozen while the sheet is open (quantities stay live), so rows do not jump after a tap.
 	const [order, setOrder] = useState<string[] | null>(null);
-	if (open && order === null)
+	if (open && order === null) {
 		setOrder(quickRestockCandidates(items, locale).map((item) => item.id));
-	else if (!open && order !== null) setOrder(null);
+		setDone(new Set());
+		setError(null);
+	} else if (!open && order !== null) setOrder(null);
 	const sorted = (order ?? []).flatMap((id) => items.find((item) => item.id === id) ?? []);
 
+	/** Nobody has to wait for an answer before closing: a late refusal still has to be seen. */
+	function fail(message: Message): void {
+		if (openRef.current) setError(message);
+		else takeBackToast.current = toast.error(render(message));
+	}
+
 	async function quickRestock(item: InventoryItemDto): Promise<void> {
-		if (pendingId !== null) return;
-		setPendingId(item.id);
+		if (pending.has(item.id)) return;
+		setPending((ids) => new Set([...ids, item.id]));
 		setError(null);
+		takeBackToast.current?.();
 		const outcome = await restockItem({
 			shareCode,
 			memberId,
 			item,
 			keys: restockRequestKeysRef.current,
 		});
-		setPendingId(null);
+		setPending((ids) => new Set([...ids].filter((id) => id !== item.id)));
 		if (outcome.kind === 'ok') {
+			setDone((ids) => new Set([...ids, item.id]));
 			onChanged(outcome.item);
+			haptic('light');
+			hop(document.getElementById(`quick-photo-${item.id}`));
 		} else if (outcome.kind === 'gone') {
 			onChanged(undefined, item.id);
-			setError({ key: 'inventory.quick.gone', values: { name: item.name } });
+			fail({ key: 'inventory.quick.gone', values: { name: item.name } });
 		} else {
-			setError(outcome.message);
+			fail(outcome.message);
 		}
 	}
 
@@ -93,98 +107,122 @@ export function QuickRestockSheet({
 		<Drawer
 			open={open}
 			onOpenChange={(next) => {
-				if (!next) {
-					setError(null);
-					onClose();
-				}
+				if (!next) onClose();
 			}}
 		>
-			<DrawerContent className="mx-auto w-full max-w-md">
-				<DrawerHeader>
-					<DrawerTitle>{t('title')}</DrawerTitle>
-					<DrawerDescription>{t('description')}</DrawerDescription>
-				</DrawerHeader>
-				<div
-					className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4"
-					style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
-				>
-					{error && (
-						<p role="alert" className="text-xs text-destructive">
-							{render(error)}
-						</p>
-					)}
-					{sorted.length === 0 ? (
-						<Empty className="border border-dashed">
-							<EmptyHeader>
-								<EmptyTitle>{t('emptyTitle')}</EmptyTitle>
-								<EmptyDescription>{t('emptyDescription')}</EmptyDescription>
-							</EmptyHeader>
-						</Empty>
-					) : (
-						<Card className="py-0">
-							<CardContent className="p-0">
-								<ItemGroup className="gap-0 divide-y divide-border">
-									{sorted.map((item) => {
-										const amount = restockAmount(item);
-										return (
-											<ItemEntry key={item.id} className="px-3 py-2.5 not-last:border-b-border">
-												{/* min-w instead of min-w-0: at large font sizes the button wraps below the text
-											    instead of squeezing the name character by character. */}
-												<ItemContent className="min-w-[10ch] flex-1">
-													<ItemTitle className="w-full min-w-0 line-clamp-none [overflow-wrap:break-word]">
-														<span className="min-w-0 flex-1 break-words hyphens-auto text-sm font-medium">
-															{item.name}
-														</span>
-													</ItemTitle>
-													<ItemDescription
-														aria-live="polite"
-														aria-atomic="true"
-														className="line-clamp-none text-xs tabular-nums [overflow-wrap:break-word]"
+			<DrawerContent>
+				<SheetBar title={t('title')} />
+				{error && (
+					<p role="alert" className="px-5 pb-3 text-center text-sm text-destructive-text">
+						{render(error)}
+					</p>
+				)}
+				<div className="min-h-0 overflow-x-clip overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+					<DrawerDescription className="px-8 pb-3 text-center">
+						{t('description')}
+					</DrawerDescription>
+					<ul className="flex flex-col">
+						{sorted.map((item) => {
+							const amount = restockAmount(item);
+							const amountText = quantityText(amount, item.unit);
+							const stockText = quantityText(item.quantity, item.unit);
+							const busy = pending.has(item.id);
+							const isDone = done.has(item.id);
+							return (
+								<li key={item.id} className="shrink-0">
+									<SwipeRow
+										className="[--background:var(--popover)]"
+										right={
+											busy
+												? undefined
+												: {
+														icon: PlusIcon,
+														label: amountText,
+														onCommit: () => void quickRestock(item),
+													}
+										}
+									>
+										{/* The button moves below the text at large font sizes instead of squeezing the name. */}
+										<div className="flex min-h-15 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-[min(1.25rem,6vw)] py-1.5">
+											<span
+												id={`quick-photo-${item.id}`}
+												aria-hidden
+												className="mr-1.5 flex shrink-0"
+											>
+												<ThingTile thing={groceryThing(item.name) ?? 'box'} size={48} />
+											</span>
+											<span className="flex min-w-[min(6.5rem,50%)] flex-1 flex-col">
+												<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto">
+													{item.name}
+												</span>
+												<span
+													aria-live="polite"
+													aria-atomic="true"
+													className="text-meta break-words text-muted-foreground"
+												>
+													{/* The new amount slides in. */}
+													<span
+														key={item.quantity}
+														className="inline-block motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
 													>
-														{t('usage', {
-															quantity: quantityText(item.quantity, item.unit),
-															count: item.decrementCount30d,
-														})}
-													</ItemDescription>
-												</ItemContent>
-												<ItemActions className="shrink-0">
-													<Button
-														type="button"
-														variant="outline"
-														size={amount === 1 ? 'icon' : 'sm'}
-														onClick={() => void quickRestock(item)}
-														disabled={pendingId !== null}
-														focusableWhenDisabled
-														className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
-														aria-busy={pendingId === item.id}
-														aria-label={
-															amount === 1
-																? tRow('increaseAria', { name: item.name })
-																: t('increaseByAria', {
-																		name: item.name,
-																		amount: quantityText(amount, item.unit),
-																	})
-														}
-													>
-														{pendingId === item.id ? <Spinner aria-hidden /> : <Plus aria-hidden />}
-														{pendingId !== item.id && amount > 1 && (
-															<span className="tabular-nums">
-																{quantityText(amount, item.unit)}
+														{isDone ? (
+															<span className="flex items-center gap-1.5 font-semibold text-foreground">
+																<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200">
+																	<CheckIcon
+																		role="img"
+																		aria-label={t('done')}
+																		className="size-3.5 transition-[stroke-dashoffset] delay-75 duration-300 [stroke-dasharray:24] motion-safe:starting:[stroke-dashoffset:24]"
+																		strokeWidth={3.5}
+																	/>
+																</span>
+																{t('inStock', { amount: stockText })}
 															</span>
+														) : (
+															<>
+																{/* A line breaks between now and then, not inside one of them. */}
+																<span className="inline-block">
+																	{t('inStock', { amount: stockText })},
+																</span>{' '}
+																<span className="inline-block">
+																	{t('afterwards', {
+																		amount: quantityText(
+																			clampQuantity(item.quantity + amount),
+																			item.unit,
+																		),
+																	})}
+																</span>
+															</>
 														)}
-													</Button>
-												</ItemActions>
-											</ItemEntry>
-										);
-									})}
-								</ItemGroup>
-							</CardContent>
-						</Card>
-					)}
+													</span>
+												</span>
+											</span>
+											<Button
+												type="button"
+												variant="secondary"
+												onClick={() => void quickRestock(item)}
+												disabled={busy}
+												focusableWhenDisabled
+												className={cn(
+													'min-h-11 max-w-full shrink-0 gap-1 px-[min(0.75rem,3vw)] text-meta whitespace-normal aria-disabled:pointer-events-none',
+													isDone && 'bg-transparent text-muted-foreground',
+												)}
+												aria-busy={busy}
+												aria-label={t('increaseByAria', { name: item.name, amount: amountText })}
+											>
+												{busy ? (
+													<Spinner aria-hidden className="size-3.5" />
+												) : (
+													<PlusIcon aria-hidden className="size-3.5" strokeWidth={2.6} />
+												)}
+												{amountText}
+											</Button>
+										</div>
+									</SwipeRow>
+								</li>
+							);
+						})}
+					</ul>
 				</div>
-				<DrawerFooter className="pb-[max(1rem,env(safe-area-inset-bottom))]">
-					<DrawerClose render={<Button variant="outline" />}>{t('close')}</DrawerClose>
-				</DrawerFooter>
 			</DrawerContent>
 		</Drawer>
 	);

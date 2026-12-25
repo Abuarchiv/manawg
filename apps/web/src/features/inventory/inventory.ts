@@ -71,6 +71,24 @@ export function restockAmount(item: InventoryItemForThresholdCheck): number {
 	return clampQuantity(isBelowThreshold(item) ? item.threshold - item.quantity + 1 : 1);
 }
 
+/** What someone starts with who puts a new thing on the shelf: enough, and noticed before it is gone. */
+export const NEW_STOCK = { quantity: 2, threshold: 1 } as const;
+
+/** More photos than this per item stop reading as single things. */
+const SHELF_PHOTOS_MAX = 5;
+
+/** Share of the way back above the minimum that is still there. */
+const fillLevel = (item: InventoryItemDto) => item.quantity / (item.threshold + 1);
+
+/** The emptiest first. */
+export const byUrgency = (a: InventoryItemDto, b: InventoryItemDto) => fillLevel(a) - fillLevel(b);
+
+/** Photos an item gets on the shelf: one per unit; with too many, one stands for all of them. */
+export function shelfCount(quantity: number): number {
+	const units = Math.max(1, Math.ceil(quantity));
+	return units > SHELF_PHOTOS_MAX ? 1 : units;
+}
+
 /** Scarce items whose name matches something just bought: the stock was not raised by the purchase. */
 export function boughtRestockMatches<T extends InventoryItemForThresholdCheck & { name: string }>(
 	items: T[],
@@ -124,8 +142,9 @@ export function roundQuantity(value: number): number {
 	return Math.round(value * 100) / 100;
 }
 
-function isValidCategory(value: string): value is InventoryCategory {
-	return (INVENTORY_CATEGORIES as readonly string[]).includes(value);
+/** Unknown stored values land under "other". */
+export function coerceCategory(value: string | undefined): InventoryCategory {
+	return INVENTORY_CATEGORIES.find((category) => category === value) ?? 'other';
 }
 
 export function groupItemsByCategory<T extends { category: string }>(
@@ -138,8 +157,7 @@ export function groupItemsByCategory<T extends { category: string }>(
 		other: [],
 	};
 	for (const item of items) {
-		const category = isValidCategory(item.category) ? item.category : 'other';
-		groups[category].push(item);
+		groups[coerceCategory(item.category)].push(item);
 	}
 	return groups;
 }

@@ -1,3 +1,5 @@
+import type { Message } from '@/shared/i18n/message';
+
 /** A chat message as the bubble renders it. */
 export interface BubbleMessage {
 	id: string;
@@ -11,6 +13,8 @@ export interface BubbleMessage {
 	replyToMessageId: string | null;
 	systemKind?: string | null;
 	systemPayload?: Record<string, unknown> | null;
+	/** Set until the server has the message. */
+	outgoing?: { status: 'sending' | 'failed'; error?: Message };
 }
 
 /** One emoji under a message: how many reacted and whether the viewer did. */

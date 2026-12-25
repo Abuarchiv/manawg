@@ -32,6 +32,7 @@ interface StatementItem {
 	id: string;
 	occurredAt: string;
 	description: string;
+	category: ExpenseCategory;
 	/** Null when the payer is not in the members list; the renderer shows a localized label. */
 	payerName: string | null;
 	amountCents: number;
@@ -82,6 +83,10 @@ export function shiftMonthKey(monthKey: string, delta: number): string {
 	return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 
+function categoryOf(expense: StatementExpense): ExpenseCategory {
+	return EXPENSE_CATEGORIES.find((code) => code === expense.category) ?? 'other';
+}
+
 /** Sums per category, descending; the catch-all category goes last whatever its size. */
 function buildCategories(
 	expenses: readonly StatementExpense[],
@@ -89,7 +94,7 @@ function buildCategories(
 ): StatementCategory[] {
 	const sums = new Map<ExpenseCategory, number>();
 	for (const expense of expenses) {
-		const category = EXPENSE_CATEGORIES.find((code) => code === expense.category) ?? 'other';
+		const category = categoryOf(expense);
 		sums.set(category, (sums.get(category) ?? 0) + expense.amountCents);
 	}
 	return [...sums]
@@ -181,6 +186,7 @@ export function buildMonthlyStatement(
 			id: expense.id,
 			occurredAt: expense.occurredAt,
 			description: expense.description,
+			category: categoryOf(expense),
 			payerName: nameOf(expense.paidByMemberId),
 			amountCents: expense.amountCents,
 		})),

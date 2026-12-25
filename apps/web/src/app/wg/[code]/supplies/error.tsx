@@ -11,12 +11,6 @@ interface SuppliesErrorProps {
 export default function SuppliesError({ error, retry }: SuppliesErrorProps) {
 	const t = useTranslations('inventory.errorPage');
 	return (
-		<WgRouteErrorBoundary
-			error={error}
-			retry={retry}
-			boundary="wg-supplies"
-			title={t('title')}
-			body={t('body')}
-		/>
+		<WgRouteErrorBoundary error={error} retry={retry} boundary="wg-supplies" title={t('title')} />
 	);
 }

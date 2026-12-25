@@ -14,7 +14,7 @@ test.describe('segmented toggle focus ring', () => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			await page.emulateMedia({ colorScheme });
 			await setupMember(page);
-			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/expenses`);
+			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
 			const selected = page.locator('button[aria-pressed="true"]').first();
 			await expect(selected).toBeVisible();
 			await selected.focus();

@@ -1,60 +1,51 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FieldGroup } from '@/components/ui/field';
-import { Separator } from '@/components/ui/separator';
-import { Spinner } from '@/components/ui/spinner';
-import { type ActionNotice, ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
-import type { Member } from '@/components/wg/WgContextProvider';
-import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
+import { flushSync } from 'react-dom';
+import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import type { ActionNotice } from '@/components/wg/ActionNoticeBanner';
+import { SheetBar } from '@/components/wg/SheetBar';
 import { expenseFormModeKey, expenseSubmitLabel } from '@/features/expenses/expense-form-mode';
-import type { ChangedSettledShare } from '@/features/expenses/expense-split-input';
-import type {
-	ExpenseFormField,
-	ExpenseFormFieldErrors,
-	ExpenseSplitShare,
-} from '@/features/expenses/expense-types';
+import {
+	type ChangedSettledShare,
+	remainderCandidates,
+} from '@/features/expenses/expense-split-input';
+import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import type { ExpenseFormState } from '@/features/expenses/hooks/expense-page-context';
+import { missingFields } from '@/features/expenses/hooks/expense-submit-validation';
 import { type Message, useMessage } from '@/shared/i18n/message';
-import { cn } from '@/shared/lib/cn';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
-import { ExpenseCategoryChips } from './ExpenseCategoryChips';
+import { AmountField } from './AmountField';
 import { CloseDraftDialog, ReplaceDraftDialog } from './ExpenseDraftDialogs';
-import { ExpenseExtras } from './ExpenseExtras';
-import { ExpenseFormNotices } from './ExpenseFormNotices';
-import { ExpensePayerDateFields } from './ExpensePayerDateFields';
-import { ExpenseSplitFieldset } from './ExpenseSplitFieldset';
-import { ExpenseTextField } from './ExpenseTextField';
+import {
+	ExpenseFormFields,
+	type ExpenseFormPeople,
+	type ExpenseFormValidation,
+} from './ExpenseFormFields';
+import { ExpenseFormFoot } from './ExpenseFormFoot';
+import { expensePicture } from './expense-picture';
+import { distributeRemainderCents } from './manual-split-distribute';
+import { type SaveBlocker, saveBlocker } from './save-blocker';
 import { useExpenseFormDirty } from './use-expense-form-dirty';
 
 const EXPENSE_DESCRIPTION_FIELD_ID = 'expense-description';
 const EXPENSE_AMOUNT_FIELD_ID = 'expense-amount';
 
-/** Who can pay and be charged in the form; the lists exclude members who moved out. */
-interface ExpenseFormPeople {
-	members: Member[];
-	payerOptions: Member[];
-	splitCandidates: Member[];
-	identityMemberId: string;
-}
-
-interface ExpenseFormValidation {
-	fieldErrors: ExpenseFormFieldErrors;
-	/** Counts failed submit attempts; each one moves focus to the first invalid field. */
-	attempt: number;
-	onClear: (field: ExpenseFormField) => void;
+/** Focus alone does not scroll when the field has it already. */
+function leadTo(id: string): void {
+	const target = document.getElementById(id);
+	target?.scrollIntoView({ block: 'center' });
+	target?.focus({ preventScroll: true });
 }
 
 interface ExpenseFormHandlers {
 	onSubmit: () => void;
 	onSaveRecurringTemplate: () => void;
-	onCancel: () => void;
 	onDiscard: () => void;
+	/** Closes the form and leaves what is in it for later. */
+	onKeep: () => void;
+	onClearDraft: () => void;
 	onReloadServerVersion: () => void;
 	onKeepDraft: () => void;
 	onReplacePrefill: () => void;
@@ -75,12 +66,18 @@ interface ExpenseFormSectionProps {
 	previewSplits: ExpenseSplitShare[] | null;
 	/** A submit or template save is running. */
 	saving: boolean;
-	recurringTemplateCount: number;
 	/** Controlled from outside so the sheet can fade out before unmounting. */
 	open: boolean;
 }
 
-export function ExpenseFormSection({
+/** Saving empties the form while its sheet is still open: until it is gone, the last entries stay. */
+export function ExpenseFormSection(props: ExpenseFormSectionProps) {
+	const shown = useRef(props);
+	if (props.open && !(props.saving && shown.current.saving)) shown.current = props;
+	return <ExpenseForm {...shown.current} open={props.open} handlers={props.handlers} />;
+}
+
+function ExpenseForm({
 	form,
 	people,
 	validation,
@@ -91,70 +88,33 @@ export function ExpenseFormSection({
 	currency,
 	changedSettledShares,
 	previewSplits,
-	saving: formSaving,
-	recurringTemplateCount,
+	saving,
 	open,
-}: ExpenseFormSectionProps): React.ReactElement {
-	const t = useTranslations('expenses-form');
+}: ExpenseFormSectionProps) {
+	const locale = useLocale();
 	const message = useMessage();
 	const {
 		description,
-		setDescription,
 		category,
-		setCategory,
 		amountStr,
-		setAmountStr,
 		paidByMemberId,
-		setPaidByMemberId,
 		splitMode,
-		setSplitMode,
-		recurringIntervalMonths,
-		setRecurringIntervalMonths,
 		manualSplits,
-		setManualSplits,
-		extras,
-		imageUrl,
-		setImageUrl,
 		editingRecurringExpense,
 		formError,
-		conflictExpenseId,
 	} = form;
-	const { members, payerOptions, splitCandidates, identityMemberId } = people;
+	const { members, identityMemberId } = people;
 	const { fieldErrors, attempt: validationAttempt, onClear: onClearFieldError } = validation;
-	const {
-		onSubmit,
-		onSaveRecurringTemplate,
-		onCancel,
-		onDiscard,
-		onReloadServerVersion,
-		onKeepDraft,
-		onReplacePrefill,
-		onExited,
-	} = handlers;
-	const isEditingQueuedExpense = form.queueEditType === 'expense.create';
-	const isEditingQueuedRecurring = form.queueEditType === 'recurring.create';
 	const isEditingExpense = form.editingExpense !== null || form.invalidEditDraft;
-	const editingExpenseId = form.editingExpense?.id ?? null;
-	const pendingPrefillDescription = form.pendingPrefill?.description ?? null;
-	// A prefilled description only needs its amount; an empty form starts at the description.
-	const prefilled = description.trim() !== '' || pendingPrefillDescription !== null;
-	const initialFocusId = prefilled ? EXPENSE_AMOUNT_FIELD_ID : EXPENSE_DESCRIPTION_FIELD_ID;
 	const keyboardOpen = useKeyboardOpen();
 	const [confirmClose, setConfirmClose] = useState(false);
 	const [replaceOpen, setReplaceOpen] = useState(false);
+	const popupRef = useRef<HTMLDivElement>(null);
 	const formRef = useRef<HTMLFormElement>(null);
 	const formErrorRef = useRef<HTMLDivElement>(null);
-	const editingTemplate = Boolean(
-		editingRecurringExpense && !isEditingQueuedExpense && !isEditingQueuedRecurring,
-	);
-	const savesTemplate = isEditingQueuedRecurring || editingTemplate;
-	const formModeKey = expenseFormModeKey({
-		editingRecurringExpense,
-		isEditingExpense,
-		editingExpenseId,
-	});
+	const editingTemplate = editingRecurringExpense !== null && form.queueEditId === null;
+	const savesTemplate = editingTemplate || form.queueEditType === 'recurring.create';
 	const submitLabel = expenseSubmitLabel({ savesTemplate, editingRecurringExpense });
-	const textError = (error: Message | undefined) => (error ? message(error) : undefined);
 	const isDirty = useExpenseFormDirty({
 		description,
 		category,
@@ -162,12 +122,17 @@ export function ExpenseFormSection({
 		paidByMemberId,
 		splitMode,
 		manualSplits,
-		imageUrl,
-		...extras.draftFields,
-		recurringIntervalMonths,
+		imageUrl: form.imageUrl,
+		...form.extras.draftFields,
+		recurringIntervalMonths: form.recurringIntervalMonths,
+		repeatMonths: form.repeatMonths,
 		identityMemberId,
 		emptyCategory: form.emptyCategory,
-		formModeKey,
+		formModeKey: expenseFormModeKey({
+			editingRecurringExpense,
+			isEditingExpense,
+			editingExpenseId: form.editingExpense?.id ?? null,
+		}),
 		startsFromCurrentValues: isEditingExpense || editingRecurringExpense !== null,
 	});
 
@@ -176,222 +141,172 @@ export function ExpenseFormSection({
 		formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 	}, [validationAttempt]);
 
+	// The head of the sheet is tall: on a small phone the keyboard would push the field out of view.
+	useEffect(() => {
+		if (keyboardOpen) document.activeElement?.scrollIntoView({ block: 'nearest' });
+	}, [keyboardOpen]);
+
 	// The server error sits at the end of the scroll area, below the fold on small phones.
 	useEffect(() => {
 		if (formError) formErrorRef.current?.scrollIntoView({ block: 'nearest' });
 	}, [formError]);
 
+	const [splitOpen, setSplitOpen] = useState(splitMode !== 'equal');
+	// Opens in the same step as the error, so the invalid field can take the focus.
+	if (fieldErrors.splits && !splitOpen) setSplitOpen(true);
+
+	const nameOf = (id: string) => members.find((member) => member.id === id)?.name ?? '?';
+	const missing = missingFields({ amountText: amountStr, description }, previewSplits, locale);
+	const wrong = saveBlocker({
+		amountText: amountStr,
+		splitMode,
+		manualSplits,
+		people: people.splitCandidates,
+		splits: previewSplits,
+		settledNames: changedSettledShares.map((share) => nameOf(share.debtorMemberId)),
+		payer: { id: paidByMemberId, name: nameOf(paidByMemberId) },
+		identityMemberId,
+		currency,
+		locale,
+	});
 	// Saving while the receipt still uploads would book the expense without it.
 	const [imageUploading, setImageUploading] = useState(false);
-	const submitBlocked = formSaving || imageUploading || changedSettledShares.length > 0;
+	const waitsForReceipt = imageUploading && !missing && !wrong;
+	const blocker: SaveBlocker | null = waitsForReceipt
+		? { reason: { key: 'expenses-form.blocked.uploading' } }
+		: wrong;
+
+	function submit(): void {
+		if (saving || waitsForReceipt) return;
+		if (wrong?.target) {
+			// The fields of a typed split can be folded away.
+			if (splitMode !== 'equal') flushSync(() => setSplitOpen(true));
+			leadTo(wrong.target);
+			return;
+		}
+		if (editingTemplate) handlers.onSaveRecurringTemplate();
+		else handlers.onSubmit();
+	}
 
 	function requestClose() {
-		if (formSaving) return;
+		if (saving) return;
 		if (isDirty) setConfirmClose(true);
-		else onDiscard();
+		else handlers.onDiscard();
+	}
+
+	/** Enter goes to the other of the two required fields while it is empty, then saves. */
+	function onEnter(otherId: string, otherText: string): void {
+		if (otherText.trim()) formRef.current?.requestSubmit();
+		else document.getElementById(otherId)?.focus();
 	}
 
 	return (
 		<>
-			<Dialog
+			<Drawer
 				open={open}
 				onOpenChange={(next) => !next && requestClose()}
-				onOpenChangeComplete={(next) => !next && onExited()}
+				onOpenChangeComplete={(next) => !next && handlers.onExited()}
 			>
-				<DialogContent
-					showCloseButton={false}
-					className="top-0 flex h-dvh max-h-dvh w-full max-w-md translate-y-0 flex-col gap-0 rounded-none p-0"
-					initialFocus={() => document.getElementById(initialFocusId)}
+				<DrawerContent
+					ref={popupRef}
+					className="@container"
+					// A new expense starts with its amount; an edit leaves the keyboard closed.
+					initialFocus={() =>
+						isEditingExpense || editingRecurringExpense
+							? popupRef.current
+							: document.getElementById(EXPENSE_AMOUNT_FIELD_ID)
+					}
 				>
-					<DialogHeader className="shrink-0 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-						<div className="flex items-center gap-2">
-							<Button
-								variant="ghost"
-								size="icon"
-								onClick={requestClose}
-								disabled={formSaving}
-								aria-label={t('actions.cancelAria')}
-							>
-								<ArrowLeft />
-							</Button>
-							<DialogTitle>{message(title)}</DialogTitle>
-						</div>
-					</DialogHeader>
-					<Separator />
+					<SheetBar title={message(title)} />
 					<form
 						ref={formRef}
-						className="flex min-h-0 flex-1 flex-col"
+						noValidate
+						className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
 						onSubmit={(event) => {
 							event.preventDefault();
-							if (submitBlocked) return;
-							if (editingTemplate) onSaveRecurringTemplate();
-							else onSubmit();
+							submit();
 						}}
 					>
-						<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-							<FieldGroup>
-								{notice && <ActionNoticeBanner notice={notice} />}
-								<ExpenseFormNotices
-									pendingPrefillDescription={pendingPrefillDescription}
-									isEditingQueued={isEditingQueuedExpense || isEditingQueuedRecurring}
-									formSaving={formSaving}
-									onAskReplace={() => setReplaceOpen(true)}
-								/>
-								<ExpenseTextField
-									id={EXPENSE_DESCRIPTION_FIELD_ID}
-									label={t('fields.description')}
-									value={description}
-									onChange={(value) => {
-										setDescription(value);
-										onClearFieldError('description');
-									}}
-									maxLength={DESCRIPTION_MAX_LENGTH}
-									placeholder={t('fields.descriptionPlaceholder')}
-									disabled={formSaving}
-									error={textError(fieldErrors.description)}
-									enterKeyHint="next"
-									onEnter={() => document.getElementById(EXPENSE_AMOUNT_FIELD_ID)?.focus()}
-								/>
-								<ExpenseTextField
-									id={EXPENSE_AMOUNT_FIELD_ID}
-									label={t('fields.amount')}
-									value={amountStr}
-									onChange={(value) => {
-										setAmountStr(value);
-										onClearFieldError('amount');
-										onClearFieldError('splits');
-									}}
-									inputMode="decimal"
-									placeholder={t('fields.amountPlaceholder')}
-									suffix={currency === 'EUR' ? '€' : currency}
-									disabled={formSaving}
-									error={textError(fieldErrors.amount)}
-									enterKeyHint="done"
-								/>
-								<ExpenseCategoryChips
-									value={category}
-									onChange={setCategory}
-									disabled={formSaving}
-								/>
-								<ExpensePayerDateFields
-									paidByMemberId={paidByMemberId}
-									setPaidByMemberId={setPaidByMemberId}
-									payerOptions={payerOptions}
-									identityMemberId={identityMemberId}
-									isEditingExpense={isEditingExpense}
-									occurredOn={extras.occurredOn}
-									setOccurredOn={extras.setOccurredOn}
-									dateError={textError(fieldErrors.date)}
-									onClearDateError={() => onClearFieldError('date')}
-									formSaving={formSaving}
-								/>
-								<ExpenseSplitFieldset
-									members={members}
-									splitCandidates={splitCandidates}
-									splitMode={splitMode}
-									setSplitMode={setSplitMode}
-									manualSplits={manualSplits}
-									setManualSplits={setManualSplits}
-									participantIds={extras.participantIds}
-									setParticipantIds={extras.setParticipantIds}
-									changedSettledShares={changedSettledShares}
-									splitsError={textError(fieldErrors.splits)}
-									onClearSplitsError={() => onClearFieldError('splits')}
-									amountStr={amountStr}
-									currency={currency}
-									paidByMemberId={paidByMemberId}
-									previewSplits={previewSplits}
-									isEditingExpense={isEditingExpense}
-									formSaving={formSaving}
-								/>
-								<Separator />
-								<ExpenseExtras
-									shareCode={shareCode}
-									imageUrl={imageUrl}
-									setImageUrl={setImageUrl}
-									recurringIntervalMonths={recurringIntervalMonths}
-									setRecurringIntervalMonths={setRecurringIntervalMonths}
-									editingRecurringExpense={editingRecurringExpense}
-									isEditingQueuedExpense={isEditingQueuedExpense}
-									isEditingQueuedRecurring={isEditingQueuedRecurring}
-									onSaveRecurringTemplate={onSaveRecurringTemplate}
-									recurringTemplateCount={recurringTemplateCount}
-									formSaving={formSaving}
-									onImageUploadingChange={setImageUploading}
-								/>
-								{formError && (
-									<Alert ref={formErrorRef} variant="destructive">
-										<AlertDescription>{message(formError)}</AlertDescription>
-										{conflictExpenseId && (
-											<div className="flex flex-col gap-2 pt-3">
-												<Button type="button" variant="outline" onClick={onReloadServerVersion}>
-													{t('actions.loadServer')}
-												</Button>
-												<Button type="button" variant="outline" onClick={onKeepDraft}>
-													{t('actions.keepDraft')}
-												</Button>
-											</div>
-										)}
-									</Alert>
-								)}
-							</FieldGroup>
+						{/* With large text the foot would leave no room for the fields: all of it scrolls. */}
+						<div className="flex min-h-20 flex-1 flex-col overflow-y-auto overscroll-contain [mask-image:linear-gradient(transparent,#000_0.75rem)] @max-[16rem]:flex-none @max-[16rem]:overflow-visible @max-[16rem]:mask-none">
+							<AmountField
+								id={EXPENSE_AMOUNT_FIELD_ID}
+								value={amountStr}
+								onChange={(value) => {
+									form.setAmountStr(value);
+									onClearFieldError('amount');
+									onClearFieldError('splits');
+								}}
+								currency={currency}
+								splits={previewSplits}
+								identityMemberId={identityMemberId}
+								picture={expensePicture(description, category)}
+								compact={keyboardOpen}
+								error={fieldErrors.amount && message(fieldErrors.amount)}
+								disabled={saving}
+								enterKeyHint={description.trim() ? 'done' : 'next'}
+								onEnter={() => onEnter(EXPENSE_DESCRIPTION_FIELD_ID, description)}
+							/>
+							<ExpenseFormFields
+								form={form}
+								people={people}
+								validation={validation}
+								notice={notice}
+								shareCode={shareCode}
+								currency={currency}
+								changedSettledShares={changedSettledShares}
+								previewSplits={previewSplits}
+								saving={saving}
+								savesTemplate={savesTemplate}
+								splitOpen={splitOpen}
+								onSplitOpenChange={setSplitOpen}
+								imageUploading={imageUploading}
+								onImageUploadingChange={setImageUploading}
+								descriptionId={EXPENSE_DESCRIPTION_FIELD_ID}
+								onDescriptionEnter={() => onEnter(EXPENSE_AMOUNT_FIELD_ID, amountStr)}
+								formErrorRef={formErrorRef}
+								onClearDraft={() => {
+									handlers.onClearDraft();
+									leadTo(EXPENSE_AMOUNT_FIELD_ID);
+								}}
+								onAskReplace={() => setReplaceOpen(true)}
+								onReloadServerVersion={handlers.onReloadServerVersion}
+								onKeepDraft={handlers.onKeepDraft}
+							/>
 						</div>
-						<Separator />
-						<div
-							className={cn(
-								'flex shrink-0 flex-col gap-2 px-4',
-								// With the keyboard open the safe area is irrelevant and the back arrow already cancels, so more of the form stays visible.
-								keyboardOpen ? 'py-2' : 'pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]',
-							)}
-						>
-							<div className="flex flex-col gap-2">
-								<Button
-									type="submit"
-									className="w-full"
-									disabled={submitBlocked}
-									aria-label={message(submitLabel.accessibleName)}
-								>
-									{formSaving && <Spinner data-icon="inline-start" aria-hidden />}
-									{message(submitLabel.text)}
-								</Button>
-								<Button
-									type="button"
-									variant="ghost"
-									className={cn('w-full', keyboardOpen && 'hidden')}
-									onClick={requestClose}
-									disabled={formSaving}
-								>
-									{t('actions.cancel')}
-								</Button>
-							</div>
-							{editingTemplate && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="sm"
-									className="self-start"
-									disabled={submitBlocked}
-									onClick={onSubmit}
-								>
-									{t('submit.saveAsExpense')}
-								</Button>
-							)}
-						</div>
+						<ExpenseFormFoot
+							blocker={blocker}
+							missing={missing}
+							saving={saving}
+							label={message(submitLabel.text)}
+							accessibleName={message(submitLabel.accessibleName)}
+							compact={keyboardOpen}
+							onDistribute={(openCents) =>
+								form.setManualSplits(
+									distributeRemainderCents(
+										manualSplits,
+										remainderCandidates(members),
+										openCents,
+										locale,
+									),
+								)
+							}
+							onSaveAsExpense={editingTemplate ? handlers.onSubmit : undefined}
+						/>
 					</form>
-				</DialogContent>
-			</Dialog>
-
+				</DrawerContent>
+			</Drawer>
 			<ReplaceDraftDialog
 				open={replaceOpen}
 				onOpenChange={setReplaceOpen}
-				prefillDescription={pendingPrefillDescription}
-				onReplace={onReplacePrefill}
+				prefillDescription={form.pendingPrefill?.description ?? null}
+				onReplace={handlers.onReplacePrefill}
 			/>
 			<CloseDraftDialog
 				open={confirmClose}
 				onOpenChange={setConfirmClose}
-				onDiscard={onDiscard}
-				onKeep={onCancel}
+				onDiscard={handlers.onDiscard}
+				onKeep={handlers.onKeep}
 			/>
 		</>
 	);

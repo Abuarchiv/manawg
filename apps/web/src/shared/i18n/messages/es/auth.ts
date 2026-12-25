@@ -2,11 +2,11 @@ import type { Catalog } from '../catalog';
 import type de from '../de/auth';
 
 export default {
-	tabs: { code: 'Código por correo', password: 'Contraseña' },
 	sections: {
 		signUp: 'Regístrate con tu correo',
 		code: 'Inicia sesión con un código por correo',
-		password: 'Inicia sesión con tu contraseña',
+		password: 'Entrar con contraseña',
+		reset: 'Restablecer contraseña',
 	},
 	fields: {
 		email: 'Correo electrónico',
@@ -28,30 +28,28 @@ export default {
 		signIn: 'No se pudo iniciar sesión ahora mismo. Inténtalo de nuevo.',
 		mail: 'No se pudo enviar el correo ahora mismo. Inténtalo de nuevo.',
 	},
+	or: 'o',
 	validEmail: 'Escribe un correo electrónico válido.',
 	mismatch: 'Las contraseñas no coinciden.',
 	otherEmail: 'Usar otro correo electrónico',
 	resendIn: 'Reenviar en {seconds, number} s',
+	spamHint: '¿No llega? Mira en la carpeta de spam.',
 	signIn: {
-		invalid: 'Escribe un correo electrónico válido y tu contraseña.',
 		incomplete: 'El inicio de sesión aún no está completo. Revisa tu correo e inténtalo de nuevo.',
 		confirmationResent:
 			'Si esta dirección está pendiente de confirmación, te hemos vuelto a enviar el correo. Mira también en la carpeta de spam.',
-		resetSent:
-			'Si existe una cuenta con este correo, en breve recibirás un enlace para restablecer tu contraseña.',
 		forgot: '¿Has olvidado tu contraseña?',
-		requestingLink: 'Solicitando enlace…',
 		resend: 'Reenviar correo de confirmación',
 		submit: 'Iniciar sesión',
+		password: 'Escribe tu contraseña. Tiene al menos {min, number} caracteres.',
 	},
 	code: {
+		title: 'Escribe el código',
 		invalid: 'Escribe el código de {length, number} dígitos del correo.',
 		wrong: 'El código es incorrecto o ha caducado. Solicita uno nuevo.',
 		rateLimit: 'Demasiados intentos. Espera un momento.',
 		send: 'Enviar código por correo',
-		sent: 'Si existe una cuenta para {email}, te hemos enviado un código. Mira también en la carpeta de spam. ¿Aún no tienes cuenta? {create}',
-		createLink: 'Crea una ahora.',
-		hint: 'El código solo es válido durante un tiempo breve.',
+		sent: 'Enviado a {email}, siempre que exista una cuenta.',
 		resent: 'Te hemos vuelto a enviar el código.',
 		resendIn: 'Reenviar código en {seconds, number} s',
 		resend: 'Reenviar código',
@@ -60,7 +58,7 @@ export default {
 	signUp: {
 		name: 'Escribe tu nombre.',
 		codeHint: 'Te enviamos un código por correo. No necesitas contraseña.',
-		sent: 'Hemos enviado un código a {email}. Introdúcelo para crear tu cuenta. Si ya tienes una, el código inicia tu sesión. Mira también en la carpeta de spam.',
+		sent: 'Enviado a {email}.',
 		submit: 'Continuar',
 		confirm: 'Crear cuenta',
 	},
@@ -69,12 +67,14 @@ export default {
 		saved: 'Contraseña guardada.',
 		same: 'La contraseña nueva debe ser distinta de la actual.',
 		failed: 'No se pudo cambiar la contraseña ahora mismo. Solicita un enlace nuevo.',
-		invalidLink: 'Este enlace no es válido o ha caducado. Solicita un enlace nuevo.',
-		back: 'Atrás',
+		back: 'Volver al inicio de sesión',
 		hint: 'Al menos {min, number} caracteres.',
 		saving: 'Guardando contraseña…',
 		save: 'Guardar contraseña',
 		sendLink: 'Enviar enlace',
+		sent: 'Si {email} tiene una cuenta, en breve llegará un enlace. Con él defines una contraseña nueva.',
+		resend: 'Reenviar el enlace',
+		newLink: 'Solicitar un enlace nuevo',
 	},
 	social: {
 		signIn: 'Iniciar sesión con {provider}',

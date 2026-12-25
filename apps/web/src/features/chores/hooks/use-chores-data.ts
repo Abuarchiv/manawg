@@ -83,6 +83,7 @@ export function useChoresData({
 		items: chores.items,
 		monthCompletions: chores.data?.monthCompletions ?? NO_COMPLETIONS,
 		absences: absences.items,
+		absencesLoaded: absences.data !== undefined,
 		// Only the chore list decides: an early absences answer must not show the empty state.
 		initialLoading: chores.initialLoading && chores.data === undefined,
 		refreshing: chores.refreshing || absences.refreshing,
@@ -90,7 +91,6 @@ export function useChoresData({
 		load,
 		updateChores: chores.commit,
 		updateAbsences: absences.commit,
-		queuedCount: chores.queuedCount,
 		refreshCount: chores.refreshCount,
 	};
 }

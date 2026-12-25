@@ -1,7 +1,7 @@
-// Noticeboard (announcements): done posts leave the board, comment edit focus/layout and refresh.
+// Noticeboard (announcements): comment edit focus, comment layout and refresh.
 // Why: refreshes must not clobber a comment being edited.
 
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import type { Announcement } from '../src/features/announcements/components/announcement-types';
 import {
 	dismissOnboarding,
@@ -12,141 +12,15 @@ import {
 	skipUnlessFixtures,
 } from './support/helpers';
 
-test.describe('pinboard done posts', () => {
-	skipUnlessFixtures();
+/** The button below a post that opens its replies in a sheet; the name starts with the count. */
+const repliesButton = (page: Page) =>
+	page.getByRole('button', { name: /^(\d+ )?Antwort(en)?(, Entwurf)?: / });
 
-	const SHARE_CODE = FIXTURE_WG.shareCode;
-	const MEMBER_ID = FIXTURE_WG.memberId;
-
-	function announcement(
-		id: string,
-		content: string,
-		extra: Partial<Announcement> = {},
-	): Announcement {
-		return {
-			id,
-			authorMemberId: MEMBER_ID,
-			content,
-			imageUrl: null,
-			kind: 'question',
-			status: 'open',
-			source: 'manual',
-			sourcePath: null,
-			pinnedAt: null,
-			resolvedAt: null,
-			resolvedByMemberId: null,
-			createdAt: new Date().toISOString(),
-			reactionCounts: {},
-			myReactions: [],
-			takers: [],
-			comments: [],
-			...extra,
-		};
-	}
-
-	const openPost = announcement('archive-open', 'Offene Frage');
-	const resolvedPost = announcement('archive-resolved', 'Geklärte Frage', {
-		status: 'resolved',
-		resolvedAt: '2026-09-20T09:00:00.000Z',
-		resolvedByMemberId: MEMBER_ID,
-		createdAt: '2026-09-20T08:00:00.000Z',
-	});
-	const staleInfo = announcement('archive-stale-info', 'Alte Info', {
-		kind: 'info',
-		createdAt: '2026-08-01T08:00:00.000Z',
-	});
-
-	for (const colorScheme of ['light', 'dark'] as const) {
-		for (const rootFontSize of ['16px', '32px'] as const) {
-			const textScale = rootFontSize === '32px' ? '200%' : 'normal';
-			for (const width of [320, 390]) {
-				if (!inMinimalMatrix({ width, dark: colorScheme === 'dark', large: textScale === '200%' }))
-					continue;
-				test(`done posts stay off the board at ${width}px, ${colorScheme} mode, and ${textScale} text`, async ({
-					page,
-				}) => {
-					await page.setViewportSize({ width, height: 800 });
-					await page.emulateMedia({ colorScheme });
-					await setupMember(page);
-					await page.route(`**/api/wg/${SHARE_CODE}/announcements*`, (route) =>
-						route.request().method() === 'GET'
-							? route.fulfill({ json: { announcements: [openPost, resolvedPost, staleInfo] } })
-							: route.continue(),
-					);
-
-					await navigateToFeature(page, `/wg/${SHARE_CODE}/pinboard`);
-					await dismissOnboarding(page);
-					await page.evaluate((fontSize) => {
-						document.documentElement.style.setProperty('font-size', fontSize, 'important');
-					}, rootFontSize);
-
-					const board = page.getByRole('list', { name: 'Pinnwand-Beiträge' });
-					await expect(board.getByText('Offene Frage')).toBeVisible();
-					await expect(page.getByText('Geklärte Frage')).toHaveCount(0);
-					await expect(page.getByText('Alte Info')).toHaveCount(0);
-					await expect(page.getByRole('button', { name: /Geklärt & älter/ })).toHaveCount(0);
-					expect(
-						await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-					).toBe(true);
-				});
-			}
-		}
-	}
-
-	test('a hash link to a done post explains that it left the board', async ({ page }) => {
-		await setupMember(page);
-		await page.route(`**/api/wg/${SHARE_CODE}/announcements*`, (route) =>
-			route.request().method() === 'GET'
-				? route.fulfill({ json: { announcements: [openPost, resolvedPost] } })
-				: route.continue(),
-		);
-
-		await navigateToFeature(page, `/wg/${SHARE_CODE}/pinboard#announcement-archive-resolved`);
-		await dismissOnboarding(page);
-
-		await expect(
-			page.getByText(
-				'Dieser Beitrag ist geklärt oder abgehakt und steht nicht mehr auf der Pinnwand.',
-			),
-		).toBeVisible();
-		await expect(page.locator('li#announcement-archive-resolved')).toHaveCount(0);
-	});
-
-	test('Geklärt removes an open question from the board', async ({ page }) => {
-		await setupMember(page);
-		let current = openPost;
-		const patches: unknown[] = [];
-		await page.route(`**/api/wg/${SHARE_CODE}/announcements**`, async (route) => {
-			const request = route.request();
-			if (request.method() === 'GET') {
-				return route.fulfill({ json: { announcements: [current] } });
-			}
-			if (request.method() === 'PATCH') {
-				patches.push(request.postDataJSON());
-				current = {
-					...openPost,
-					status: 'resolved',
-					resolvedAt: new Date().toISOString(),
-					resolvedByMemberId: MEMBER_ID,
-				};
-				return route.fulfill({ json: { announcement: current, warning: null } });
-			}
-			return route.continue();
-		});
-
-		await navigateToFeature(page, `/wg/${SHARE_CODE}/pinboard`);
-		await dismissOnboarding(page);
-		const board = page.getByRole('list', { name: 'Pinnwand-Beiträge' });
-		await expect(board.getByText('Offene Frage')).toBeVisible();
-
-		await page.getByRole('button', { name: 'Als geklärt markieren: Offene Frage' }).click();
-
-		await expect.poll(() => patches).toEqual([{ status: 'resolved' }]);
-		await expect(page.getByText('Nichts Offenes')).toBeVisible();
-		await expect(page.getByText('Offene Frage')).toHaveCount(0);
-		await expect(page.getByRole('button', { name: /Geklärt & älter/ })).toHaveCount(0);
-	});
-});
+/** Editing and removing a reply sit in the menu beside its bubble. */
+async function chooseReplyAction(page: Page, row: Locator, name: RegExp): Promise<void> {
+	await row.getByRole('button', { name: /^Aktionen für die Antwort:/ }).click();
+	await page.getByRole('menuitem', { name }).click();
+}
 
 test.describe('pinboard comment edit focus', () => {
 	skipUnlessFixtures();
@@ -211,10 +85,10 @@ test.describe('pinboard comment edit focus', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/pinboard`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: /^Antworten anzeigen:/ }).click();
+		await repliesButton(page).click();
 		const panel = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID}`);
 		const row = panel.locator('li').first();
-		await row.getByRole('button', { name: /^Antwort bearbeiten:/ }).click();
+		await chooseReplyAction(page, row, /^Antwort bearbeiten:/);
 		await row.getByRole('textbox', { name: 'Antwort bearbeiten' }).fill('Neue Antwort.');
 		try {
 			await row.getByRole('button', { name: /^Antwort speichern:/ }).click();
@@ -227,6 +101,35 @@ test.describe('pinboard comment edit focus', () => {
 		await expect(row.getByRole('alert')).toBeVisible();
 		await row.getByRole('button', { name: 'Abbrechen', exact: true }).click();
 		await expect(row.getByText('Neue Antwort.', { exact: true })).toBeVisible();
+	});
+
+	test('a failed comment edit keeps the editor and never shows the unsaved text', async ({
+		page,
+	}) => {
+		await setupMember(page);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/announcements*`, (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { announcements: [announcement()] } })
+				: route.fallback(),
+		);
+		await page.route(
+			`**/api/wg/${FIXTURE_WG.shareCode}/announcements/${ANNOUNCEMENT_ID}/comments/comment-focus`,
+			(route) => route.fulfill({ status: 500, json: { error: 'internal_error' } }),
+		);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/pinboard`);
+		await dismissOnboarding(page);
+		await repliesButton(page).click();
+		const row = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID} li`).first();
+		await chooseReplyAction(page, row, /^Antwort bearbeiten:/);
+		const editor = row.getByRole('textbox', { name: 'Antwort bearbeiten' });
+		await editor.fill('Nie gespeichert');
+		await row.getByRole('button', { name: /^Antwort speichern:/ }).click();
+		await expect(row.getByRole('alert')).toBeVisible();
+		await expect(editor).toBeFocused();
+		await expect(editor).toHaveValue('Nie gespeichert');
+		await row.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+		await expect(row.getByText('Diese Antwort lässt sich bearbeiten.')).toBeVisible();
+		await expect(page.getByText('Nie gespeichert')).toHaveCount(0);
 	});
 
 	test('revealing pending posts preserves a comment saved after that snapshot', async ({
@@ -265,22 +168,27 @@ test.describe('pinboard comment edit focus', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/pinboard`);
 		await dismissOnboarding(page);
-		await page.getByRole('button', { name: /^Antworten anzeigen:/ }).click();
-		const panel = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID}`);
-		const row = panel.locator('li').first();
+		// A focus during the first load would only join it.
+		await expect(repliesButton(page)).toBeVisible();
 		includeNew = true;
 		await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 		const pending = page.getByRole('button', { name: /neuer? Beitr/ });
 		await expect(pending).toBeVisible();
-		await row.getByRole('button', { name: /^Antwort bearbeiten:/ }).click();
+		await repliesButton(page).click();
+		const panel = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID}`);
+		const row = panel.locator('li').first();
+		await chooseReplyAction(page, row, /^Antwort bearbeiten:/);
 		await row.getByRole('textbox', { name: 'Antwort bearbeiten' }).fill('Gespeicherte Antwort.');
 		try {
 			await row.getByRole('button', { name: /^Antwort speichern:/ }).click();
 			await refreshStarted.promise;
 			await expect(row.getByText('Gespeicherte Antwort.', { exact: true })).toBeVisible();
+			await page.getByRole('button', { name: 'Schließen' }).click();
 			await pending.click();
-			await expect(page.getByText('Zusätzlicher Beitrag', { exact: true })).toBeVisible();
-			await expect(row.getByText('Gespeicherte Antwort.', { exact: true })).toBeVisible();
+			// The board repeats the latest reply below its post.
+			const board = page.getByRole('list', { name: 'Pinnwand-Beiträge' });
+			await expect(board.getByText('Zusätzlicher Beitrag', { exact: true })).toBeVisible();
+			await expect(board.getByText('Gespeicherte Antwort.', { exact: true })).toBeVisible();
 		} finally {
 			refreshGate.resolve();
 		}
@@ -304,14 +212,13 @@ test.describe('pinboard comment edit focus', () => {
 				)
 				.toBe(colorScheme === 'dark');
 
-			const openReplies = page.getByRole('button', { name: /^Antworten anzeigen:/ });
-			await openReplies.focus();
+			await repliesButton(page).focus();
 			await page.keyboard.press('Enter');
 			const panel = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID}`);
 			const row = panel.locator('li').filter({ hasText: 'Diese Antwort lässt sich bearbeiten.' });
-			const editButton = row.getByRole('button', { name: /^Antwort bearbeiten:/ });
-			await expect(editButton).toBeVisible();
-			await editButton.focus();
+			await row.getByRole('button', { name: /^Aktionen für die Antwort:/ }).focus();
+			await page.keyboard.press('Enter');
+			await page.getByRole('menuitem', { name: /^Antwort bearbeiten:/ }).focus();
 			await page.keyboard.press('Enter');
 
 			const editor = row.getByRole('textbox', { name: 'Antwort bearbeiten' });
@@ -342,6 +249,9 @@ test.describe('pinboard comment edit focus', () => {
 		expect(await page.evaluate((key) => localStorage.getItem(key), `${draftKey}:reply`)).toBe(
 			JSON.stringify({ content: 'Antwort-Entwurf' }),
 		);
+		// The board says that a reply is waiting; the sheet itself never opens unasked.
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await page.getByRole('button', { name: /^1 Antwort, Entwurf: / }).click();
 		const panel = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID}`);
 		await expect(panel).toBeVisible();
 		const row = panel.locator('li').first();
@@ -359,6 +269,7 @@ test.describe('pinboard comment layout', () => {
 
 	const ANNOUNCEMENT_ID = 'comment-layout';
 	const AUTHOR_NAME = 'MaximilianMustermannLangname';
+	const OTHER_MEMBER_ID = '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55';
 	const REPLY_TEXT = 'Ich kümmere mich darum.';
 	const LONG_COMMENT =
 		'Dieser lange Kommentar bleibt vollständig lesbar und läuft auch bei vergrößertem Text nicht aus der Pinnwand. '.repeat(
@@ -386,10 +297,19 @@ test.describe('pinboard comment layout', () => {
 				{
 					id: 'comment-long-name',
 					announcementId: ANNOUNCEMENT_ID,
-					memberId: FIXTURE_WG.memberId,
+					memberId: OTHER_MEMBER_ID,
 					content: LONG_COMMENT,
 					createdAt: new Date().toISOString(),
 					authorName: AUTHOR_NAME,
+					authorColor: null,
+				},
+				{
+					id: 'comment-own',
+					announcementId: ANNOUNCEMENT_ID,
+					memberId: FIXTURE_WG.memberId,
+					content: LONG_COMMENT,
+					createdAt: new Date().toISOString(),
+					authorName: FIXTURE_WG.memberName,
 					authorColor: null,
 				},
 			],
@@ -424,8 +344,7 @@ test.describe('pinboard comment layout', () => {
 						)
 						.toBe(colorScheme === 'dark');
 
-					const openReplies = page.getByRole('button', { name: /^Antworten anzeigen:/ });
-					await openReplies.focus();
+					await repliesButton(page).focus();
 					await page.keyboard.press('Enter');
 					const panel = page.locator(`#announcement-comments-${ANNOUNCEMENT_ID}`);
 					await expect(panel).toBeVisible();
@@ -450,17 +369,25 @@ test.describe('pinboard comment layout', () => {
 					expect(geometry.x).toBeGreaterThanOrEqual(0);
 					expect(geometry.right).toBeLessThanOrEqual(width + 1);
 					expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth + 1);
-					const commentMetrics = await row.locator('p').evaluate((element) => ({
-						right: element.getBoundingClientRect().right,
-						clientWidth: element.clientWidth,
-						scrollWidth: element.scrollWidth,
-					}));
-					expect(commentMetrics.right).toBeLessThanOrEqual(width + 1);
-					expect(commentMetrics.scrollWidth).toBeLessThanOrEqual(commentMetrics.clientWidth + 1);
+					const ownRow = panel.locator('li').filter({ hasNotText: AUTHOR_NAME });
+					for (const bubble of [row.locator('p'), ownRow.locator('p')]) {
+						const metrics = await bubble.evaluate((element) => ({
+							x: element.getBoundingClientRect().x,
+							right: element.getBoundingClientRect().right,
+							clientWidth: element.clientWidth,
+							scrollWidth: element.scrollWidth,
+						}));
+						expect(metrics.x).toBeGreaterThanOrEqual(0);
+						expect(metrics.right).toBeLessThanOrEqual(width + 1);
+						expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+					}
 
-					const editButton = row.getByRole('button', { name: /^Antwort bearbeiten:/ });
-					const removeButton = row.getByRole('button', { name: /^Antwort entfernen:/ });
-					for (const action of [editButton, removeButton]) {
+					const menuButton = ownRow.getByRole('button', { name: /^Aktionen für die Antwort:/ });
+					await menuButton.focus();
+					await page.keyboard.press('Enter');
+					const editItem = page.getByRole('menuitem', { name: /^Antwort bearbeiten:/ });
+					const removeItem = page.getByRole('menuitem', { name: /^Antwort entfernen:/ });
+					for (const action of [editItem, removeItem]) {
 						await expect(action).toBeVisible();
 						const bounds = await action.boundingBox();
 						expect(bounds).not.toBeNull();
@@ -469,15 +396,15 @@ test.describe('pinboard comment layout', () => {
 							expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
 						}
 					}
-					await editButton.focus();
+					await editItem.focus();
 					await page.keyboard.press('Enter');
-					await expect(row.getByRole('textbox', { name: 'Antwort bearbeiten' })).toBeVisible();
-					await row.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+					await expect(ownRow.getByRole('textbox', { name: 'Antwort bearbeiten' })).toBeVisible();
+					await ownRow.getByRole('button', { name: 'Abbrechen', exact: true }).click();
 
 					const replyInput = panel.getByRole('textbox', { name: /^Antwort verfassen:/ });
 					await expect(replyInput).toBeVisible();
 					await replyInput.fill(REPLY_TEXT);
-					const sendReply = panel.getByRole('button', { name: /^Antworten:/ });
+					const sendReply = panel.getByRole('button', { name: 'Senden', exact: true });
 					await expect(sendReply).toBeEnabled();
 					const replyBounds = await sendReply.boundingBox();
 					expect(replyBounds).not.toBeNull();
@@ -754,28 +681,28 @@ test.describe('pinboard refresh', () => {
 		await dismissOnboarding(page);
 		await expect(page.getByText('Beitrag mit Kommentar', { exact: true })).toBeVisible();
 
-		await page.getByRole('button', { name: /Antworten anzeigen/ }).click();
-		await expect(page.getByText('Testkommentar', { exact: true })).toBeVisible();
-
-		const deleteTrigger = page.getByRole('button', { name: /Antwort entfernen: Testkommentar/ });
-		await deleteTrigger.click();
+		await repliesButton(page).click();
+		const panel = page.locator('#announcement-comments-post-with-comment');
+		const row = panel.locator('li').first();
+		await expect(row.getByText('Testkommentar', { exact: true })).toBeVisible();
+		await chooseReplyAction(page, row, /^Antwort entfernen: Testkommentar/);
 
 		const dialog = page.getByRole('alertdialog', { name: 'Antwort entfernen?' });
 		await expect(dialog).toBeVisible();
-		await expect(page.getByText('Testkommentar', { exact: true })).toBeVisible();
+		await expect(row.getByText('Testkommentar', { exact: true })).toBeVisible();
 
 		// Cancel keeps the comment and never calls the API.
 		await dialog.getByRole('button', { name: 'Abbrechen' }).click();
 		await expect(dialog).toBeHidden();
-		await expect(page.getByText('Testkommentar', { exact: true })).toBeVisible();
+		await expect(row.getByText('Testkommentar', { exact: true })).toBeVisible();
 		expect(deleteRequests).toBe(0);
 
 		// Confirming removes the comment and calls the delete endpoint exactly once.
-		await deleteTrigger.click();
+		await chooseReplyAction(page, row, /^Antwort entfernen: Testkommentar/);
 		await expect(dialog).toBeVisible();
 		await dialog.getByRole('button', { name: /Antwort entfernen bestätigen/ }).click();
 		await expect.poll(() => deleteRequests).toBe(1);
-		await expect(page.getByText('Testkommentar', { exact: true })).toBeHidden();
+		await expect(page.getByText('Testkommentar', { exact: true })).toHaveCount(0);
 	});
 
 	test('returns focus to the create button after posting', async ({ page }) => {

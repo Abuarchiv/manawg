@@ -4,44 +4,118 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 
 ## Implementation contract
 
-- shadcn `base-nova`, Neutral, CSS variables; reuse existing component anatomy and application flows.
-- Inter for UI, Inter Tight 600 for headings and the wordmark, JetBrains Mono 500 for amounts and labels. The Latin WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with their OFL licenses next to them.
-- Light and dark tokens are the shadcn Neutral set. Only `settled` adds a semantic color; debt and destructive use `destructive`. Zero balances stay neutral. Charts use a neutral ramp; amount signs and wording carry meaning independently of color.
-- One radius source (`0.625rem`) with multiplicative steps. Cards use xl, controls lg. Mobile margins 16px, grouped spacing 8/16/24px, accessible touch regions at least 44px.
-- Content and navigation are opaque and bordered. Navigation: Start, Household, Money, Together and the icon-only account control (German: Start, Haushalt, Finanzen, Austausch); no header search.
-- The mark is eight circles merged by a blur and threshold filter, with an off-center aperture. Icons are white on Neutral 950, with no baked rounding, shadows or gradients.
-- No tab bounce or page entrance animations. Loading uses the mark, 1200ms, and is static for reduced motion. No artificial startup delay.
-- Plain German, no guilt, advertising badges or decorative status colors. Labels above fields; visible focus and invalid states.
-- Text on destructive tints uses `--destructive-text` (derived from `destructive`, at least 4.5:1 contrast in light and dark), never the raw `destructive` fill. The armed confirm step of a destructive action uses the `destructive-solid` button variant.
+- One phone column on every screen size, within `--app-frame-width`. No desktop layout.
+- shadcn `base-nova` with CSS variables is the base; the primitives in `apps/web/src/components/ui/` carry the look. Reuse them before writing a new one.
+- Mona Sans at its normal width for everything. Hierarchy comes from weight and the short type scale under [The size raster](#the-size-raster). Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels. The only second typeface is Newsreader, the serif of the website, for the headline of the pages outside the flat. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
+- White paper, near-black ink and one brand color, the green of the website (`--brand`, a little lighter at night). It is the primary action, today, done and selected, always with white on it; buttons on the color of a person are black. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
+- The page is white, black and one neutral grey. Its color comes from the people: the one large surface of a page has the color of the person it is about. Lists are plain rows on the page. Green is also the ground of the pages outside the flat. Sections are separated by space and a 20px heading (`SectionHead`).
+- Compact and easy to scan: a list row is about 60px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one lead that is larger than a few rows.
+- One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
+- No decorative gradients, glows, borders around cards or textures, and no props such as paper, cloth, tickets or shelves. A photo of a real thing on the neutral ground is enough.
+- Radius: 14px for fields in rows, 20px for highlighted places, 28px for sheets, full for buttons.
+- Plain language, no guilt, no jokes, no decorative status colors. Visible focus and invalid states.
+- Text on destructive tints uses `--destructive-text` (at least 4.5:1 contrast in light and dark), never the raw `destructive` fill. The armed confirm step of a destructive action uses the `destructive-solid` button variant.
 - Pending labels are present tense with an ellipsis character: "Speichert…", "Löscht…", "Lädt…".
 
-## Motion exceptions
+## The size raster
 
-- Subpage navigation may use a 120 ms opacity-only fade. Reduced-motion preferences skip it; sliding, bounce and startup delay stay disallowed.
-- Shared buttons and tappable list or card surfaces may scale to 0.97 for an 80 ms pressed state. Reduced-motion preferences disable the scale; 44 px touch targets remain required.
+Every size comes from this table. A new screen picks from it instead of adding a value; two things of the same kind are the same size on every page.
 
-## Navigation chrome
+| What | Sizes in px |
+| --- | --- |
+| Text | 14 details, 16 rows, 20 headings and sheet titles, 24 card titles, 28 page titles, 52 the one large sum |
+| Faces | 20 on a picture, 32 in a reply, 48 in a row, 56 in a strip, 84 as a portrait |
+| Picture in a row | 48 square, radius 14 |
+| Thing in a grid | a third of the content width, photo in a box of 96, name centered below |
+| Page lead | at least 152 high, photo in a box of 148, title 28 |
+| Buttons and fields | 40 inside content, 44 round header buttons and search, 52 main action and form field |
+| Lines | content starts at 20, the words of every row start at 80 |
+| Between sections | 24, in the settings 32 |
 
-The bottom navigation is one component (`AppBottomNav`) with an opaque, bordered bar: no translucent background, no backdrop blur. The active item is a raised `.glass-pill` (solid in reduced-transparency and contrast modes, outlined in forced colors). The Start header is sticky and gains a hairline once content scrolls under it, driven by `animation-timeline: scroll()` with no JavaScript and no motion under reduced motion. Native selects opt into `appearance: base-select` where supported; older browsers keep the system control.
+- On a colored surface the thing is a little too large for it and looks out over the top edge (`LeadPhoto`, `FeedPost`, `PlaceStrip`). It never covers words.
+- Photos are never cut off. `fitThing` sizes them so that a banana and a bottle look equally large in the same box.
+- Text may shrink below its step only to keep a long word in one piece on a narrow phone.
+
+## The page
+
+Every page of the flat is built the same way: the title, one large surface in the color of a person, then rows on the plain page ground. Green heads (`Stage`) belong to the pages outside the flat, such as sign-in, and to the error pages.
+
+- **Color is a person.** `PersonPanel` is the one large surface: your chore in your color, a debt in the color of the other person, an expense in the color of whoever paid. It turns green with white words the moment the thing is done and is grey (`bg-secondary`) while it is nobody's. Until then its words and its button are dark in both themes. In rows the person is a small face on the corner of the picture (`PersonThing`).
+- **No other boxes.** Photos stand directly on the page, in rows and grids. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons and the strip that leads to a page behind this one (`PlaceStrip`). There is no second grey. A value that is chosen in a form row has no ground, only an arrow behind it (`FieldValue`), and icons of rows have none either.
+- **The content of the panel** is the same everywhere (`lead-card.tsx`): the words on the left, one large photo at the same place on the right, at most one button. Sheets about a thing start with it too.
+- **A large surface has something to do.** The colored panel of a page is a chore of today, a debt or the thing a sheet is about. The same thing is large in one place only: Start shows the chore of today as a panel, the plan as a strip of 72px (`ChoreRow` with `lead`) that turns green when it is done. A free day is a `PlaceStrip`, and a chore of another day is a row. The panel of a sheet also says who, when and how often, so the rows below it only hold what is left.
+- **Nothing to do** is `QuietCard`: the same content with one photo and at most one button. Suggestions to begin with follow below it.
+- **What looks like a button is one.** A date or a number that can only be read is text, never a grey field.
+- **Grids and strips** (`ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
+- **Start** is one stream: the stories, your chore, what is open for you, and then everything the flat posts and does, with the field to write something at its top.
+- **Plan** holds chores and events together: a slim week, today, then one list by day with the day on the left. The month is a page of its own.
+- **Shopping** is a grid of photos, three in a row. The face of whoever put a thing on the list is in the corner, the name below. A ticked tile turns green. A tap on the photo ticks the item, a tap on the name opens it.
+- **Money** starts with one large sum in the color of the other person and the button to settle it. Rows show the photo of the expense with the face of the person who paid. No money page has bars or charts: a name, a second line and the amount on the right are enough, also in the statement, the balances and the distribution of chores.
+- **Settings** start with your own panel and the people of the flat. Each further area is a row that opens a page.
+
+## What the flat does: stories, feed and the done moment
+
+A page without entries starts with a `QuietCard` and, where it helps, a few typical entries as rows with a plus. A tap opens the form with the name filled in. The start page of a new flat lists in the same rows what has not been started yet. Settings are plain rows on the page as well: a heading with a switch, and below it values to pick.
+
+In the feed only an expense gets a colored picture. A finished chore and a purchase are rows like everywhere else (`PersonThing`), so that the stream has a rhythm. The way to answer them is one quiet speech bubble at the right edge; only posts spell it out.
+
+The start page shows what people did, not what the app counted.
+
+- **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
+- **Feed**: posts, purchases, expenses and chores mix by time and are built like a post: the face, who did what and when, then the words of a post or the thing as a photo on the color of the person, and the way to answer. The history shows the same as short rows.
+- **Done moment**: after the server has confirmed a chore, the lead turns green and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
+- Every story has the same composition: what happened, its name in large type and one large photo on the color of the member; posts are neutral.
+- A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).
+- The replies to a post are a comment list, not a second chat: face, name and time in one line, the words below, the same for everybody. Above the field a row of emojis goes into the text with one tap.
+- Letters in circles are always people. A thing without a photo gets a neutral picture; only in the shopping grid it shows its first letter.
+
+## The conversation
+
+The chat has the whole screen: no tab bar, a warm wall in the hue of the brand with one soft light, white bubbles for the others and green ones for you. Only the name above a bubble carries the color of its person. Back button, title, faces, field and send button float over the messages as glass, and so does the menu of a message, so the conversation stays in sight. The header reads from the left: back, then the flat with its people. Everything about the message being written sits in one capsule: mention, field, quoted message and send button. Messages of one person in a row share one name and one tail, and the reactions to a message share one pill with their total. Chores and expenses appear in it as small cards with their thing.
+
+## Photos of things
+
+Inside the flat everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands freely (`PersonThing`, or `ThingTile` when nobody is behind it). At the top of a page and in stories it is large and has `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
+
+## Engravings on the pages outside the flat
+
+Sign-in, sign-up, invitations, the public pages and the error pages look like the website: green ground, a Newsreader headline and one white engraving across the page (`StagePhoto`, files in `apps/web/public/entry/`, the same plates as on manawg.com). Pages that follow each other keep the same picture. Engravings never appear inside the flat, and photos of things never stand on the green ground.
+
+## Motion
+
+- 150 to 300ms. Springs only for things that move through space, such as sheets and the tab marker; everything frequent is short.
+- Pressed controls and rows scale to 0.97 or 0.98. Reduced motion turns scaling and movement off; nothing depends on it.
+- Scroll effects (shrinking title, `Stage`) are CSS scroll timelines without JavaScript and fall back to a static header.
+- No page entrance animations and no artificial startup delay.
+
+## Navigation
+
+`AppBottomNav` is a floating capsule with five sections: Start, Plan, Shopping, Money, Chat. It shows icons only, with the name for screen readers, and gets smaller while the page scrolls down. The capsule, the round header buttons and what floats over the chat are the only translucent surfaces; reduced transparency and forced colors make them solid. There are no tabs inside a section: a page behind another one is reached from its content and shows a back button. The round button next to the capsule creates something; where a page can create several things it opens `CreateMenu`. The header shows the title and the own face, which leads to the settings.
+
+Safari on iOS 27 tints its bars with the background color of a fixed element at the edge of the page that is at least 6px high. `StageEdge` and the strip below the tab capsule exist for that; keep the top 6px free of content.
 
 ## Member avatar color
 
-The color of member avatars is intentional. `memberTint(name)` in `src/components/wg/MemberAvatar.tsx` picks one of eight oklch hues from the member's name and mixes it with `--background`/`--foreground`, so every avatar of a person (members, chat, noticeboard, balances) matches in light and dark, with initials contrast of at least 5.9:1. This is the only decorative color; do not neutralize avatars back to `bg-muted`, and do not reuse the hues for status or other surfaces.
+The color of member avatars is intentional. `MemberAvatar` picks one of eight strong grounds from the member's name, so every avatar of a person (members, chat, noticeboard, balances) matches in light and dark, with at least 4.5:1 contrast for the letters. It shows two of them, because flatmates often share the first one. Do not reuse these hues for status.
 
-## Responsive control contract
+## Controls
 
-- Component sizes belong to the shared primitives, not a phone-only global override. Button variants use visible 24/32/36/40px minimum heights and grow when text wraps. Their hit regions extend to 44px without enlarging the painted box; adjacent grouped controls reserve their own width to avoid overlapping hits.
-- Native inputs, selects and single-line input groups use 44px actual height and 16px text on phones and tablets. Native controls cannot reliably use pseudo-elements to extend their hit area, so the 44px touch floor wins over a smaller visual size. Do not use zoom, transforms or clipped focus rings to simulate smaller fields.
-- On phones, primary add actions may be icon-only plus buttons. Every such action keeps its accessible name.
-- Home stays a single column on phones, tablets and desktops, within `--app-frame-width`. Forms retain internal scrolling and reachable actions on short viewports.
+- Buttons are pills of 40 or 52px, form fields are 52px high with 16px text. Hit regions are at least 44px and grow when text wraps; adjacent controls never overlap.
+- Do not use zoom or transforms to simulate smaller fields, and never clip focus rings.
+- Icon-only actions keep an accessible name.
+- Sheets come from below, with the close button on the left, the title in the middle and one primary button at the bottom.
+- A sheet ends above the on-screen keyboard, so its button stays in reach while typing (`DrawerContent`). A tall head gets lower while the keyboard is open.
+- The button of a form (`SubmitButton`) looks inactive while something is missing and tells screen readers what. It stays tappable, leads to the missing field and names the error there.
+- Rows are separated by space, not by hairlines, and carry no icon beside their label. A second step inside a sheet has a back button in place of the close button.
+- A row with a date (`DayRow`) is the platform's date picker as a whole and shows the day in words.
 
 ## Secondary text contrast
 
-The stock light `--muted-foreground` (`oklch(0.556 0 0)`) reaches 4.74:1 on white but only 4.35:1 on `--muted` surfaces, below the 4.5:1 AA minimum for body-size text. Light mode uses `oklch(0.52 0 0)` instead (5.0:1 on muted, 5.9:1 on white); dark mode already passes and is unchanged. `--ring` keeps its original lightness so focus stays distinguishable from the resting border.
+`--muted-foreground` reaches at least 4.5:1 on the page, on `--muted` surfaces and on the head of a page, in light and dark. Check new grounds before putting secondary text on them.
 
 ## Icons and favicon
 
-Lucide icons with a 1.5px stroke. The 44px interaction region is separate from the smaller visual icon. The favicon keeps all eight bodies of the mark.
+The tab icons are drawn for the app (`NavItem`): outlined at rest, filled when active. Everything else comes from the app's own set in `src/components/ui/icons.tsx`: solid shapes with cut-outs, or round 2.4px lines, only where a word or a photo does not do the job better. Do not add an icon library. The mark is eight circles merged by a blur and threshold filter, with an off-center aperture; the favicon keeps all eight. The mark, its proportions and the black app icon stay as they are; on the green ground the mark is white.
 
 ## English copy
 
@@ -57,4 +131,4 @@ English copy follows the same persona as German: it states, it does not demand, 
 
 ## Sources in code
 
-`apps/web/src/shared/globals.css` owns colors, type roles, radius and basic motion. `apps/web/components.json` owns the shadcn registry configuration. `src/shared/lib/brand-mark.json` holds the mark geometry; `src/components/ui/LogoMark.tsx` renders it. `scripts/generate-brand-assets.mjs` derives the browser and PWA icons from it (`node scripts/generate-brand-assets.mjs`).
+`apps/web/src/shared/globals.css` owns colors, type roles, radius, the head of the entry pages and basic motion. `apps/web/components.json` owns the shadcn registry configuration. `src/shared/lib/brand-mark.json` holds the mark geometry; `src/components/ui/LogoMark.tsx` renders it. `scripts/generate-brand-assets.mjs` derives the browser and PWA icons from it (`node scripts/generate-brand-assets.mjs`).

@@ -1,7 +1,7 @@
 // Chores: next assignee and fairness rotation.
 // Why: Fair rotation and Berlin calendar-day maths regress silently without explicit cases.
 
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { buildDraftKey } from '../src/core/offline/drafts';
 import { chooseNextAvailableMember } from '../src/features/chores/chore-fairness';
 import { EXPECTED_MEMBER_ID_HEADER } from '../src/shared/lib/member-header';
@@ -10,6 +10,7 @@ import {
 	FIXTURE_WG,
 	mockUnreadCount,
 	navigateToFeature,
+	openFromCreateMenu,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -58,7 +59,7 @@ test.describe('chore next assignee', () => {
 	}
 
 	async function openChores(
-		page: import('@playwright/test').Page,
+		page: Page,
 		members: FixtureMember[],
 		chores: ReturnType<typeof chore>[],
 		absences: FixtureAbsence[],
@@ -76,20 +77,32 @@ test.describe('chore next assignee', () => {
 		await page.route(`**/api/wg/${SHARE_CODE}/absences`, (route) =>
 			route.fulfill({ json: { absences } }),
 		);
-		await page.route(`**/api/wg/${SHARE_CODE}/dashboard`, (route) =>
-			route.fulfill({
-				json: { openShoppingCount: 123, dueChores: [], dueRecurringExpenses: [] },
-			}),
-		);
 		await mockUnreadCount(page, `/api/wg/${SHARE_CODE}`);
 		await navigateToFeature(page, `/wg/${SHARE_CODE}/chores`);
 		await dismissOnboarding(page);
 		await expect.poll(() => memberHeaders.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);
 		expect(memberHeaders.every((memberId) => memberId === CURRENT_MEMBER)).toBe(true);
-		const household = page.getByRole('navigation', { name: 'Haushalt' });
-		const shopping = household.getByRole('link', { name: 'Einkäufe, 123 offen' });
-		await expect(shopping).toBeVisible();
-		await expect(shopping).toHaveText('Einkäufe99+');
+	}
+
+	/** A tap on the row opens everything about the chore. */
+	async function openSheet(page: Page, id: string, title: string): Promise<Locator> {
+		await page.locator(`#chore-${id}`).getByRole('button').first().click();
+		const sheet = page.getByRole('dialog', { name: title });
+		await expect(sheet).toBeVisible();
+		return sheet;
+	}
+
+	/** The value next to a label of the sheet. */
+	const detail = (sheet: Locator, label: string) =>
+		sheet.getByText(label, { exact: true }).locator('+ *');
+
+	/** The form for a new absence, opened from the list of absences. */
+	async function openAbsenceForm(page: Page): Promise<Locator> {
+		await page.getByRole('button', { name: 'Abwesenheiten', exact: true }).click();
+		await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
+		const form = page.getByRole('dialog', { name: 'Abwesenheit eintragen' });
+		await expect(form).toBeVisible();
+		return form;
 	}
 
 	async function expectNoOverflow(container: Locator) {
@@ -118,11 +131,12 @@ test.describe('chore next assignee', () => {
 
 		await openChores(page, [viewer, flatmate], rows, []);
 
-		const row = page.locator('#chore-actions-zoom');
-		const opener = row.getByRole('button', { name: `Aufgabenaktionen: ${title}` });
-		const takeOver = page.getByRole('button', { name: 'Ich übernehme' });
-		const swap = page.getByRole('button', { name: `Tausch auf der Pinnwand anfragen: ${title}` });
-		const close = page.getByRole('button', { name: 'Schließen' });
+		const opener = page.locator('#chore-actions-zoom').getByRole('button').first();
+		const sheet = page.getByRole('dialog', { name: title });
+		const actions = ['Übernehmen', 'Überspringen', 'Als erledigt markieren'].map((name) =>
+			sheet.getByRole('button', { name, exact: true }),
+		);
+		const close = sheet.getByRole('button', { name: 'Schließen' });
 
 		for (const theme of ['light', 'dark'] as const) {
 			for (const width of [320, 360]) {
@@ -134,65 +148,26 @@ test.describe('chore next assignee', () => {
 					}, rootFontSize);
 
 					await opener.click();
-					await expect(takeOver).toBeVisible();
-					await expect(swap).toBeVisible();
-
-					// Read both rectangles in one frame while the drawer animates.
-					const boxes = await takeOver.or(swap).evaluateAll((buttons) =>
-						buttons.map((button) => {
-							const { y, height } = button.getBoundingClientRect();
-							return { text: button.textContent?.replace(/\s+/g, ' ').trim(), y, height };
-						}),
-					);
-					const takeOverBox = boxes.find((box) => box.text === 'Ich übernehme');
-					const swapBox = boxes.find((box) => box.text === 'Tausch auf der Pinnwand anfragen');
-					expect(takeOverBox).toBeDefined();
-					expect(swapBox).toBeDefined();
-					if (!takeOverBox || !swapBox) throw new Error('Chore action button is not rendered');
-					expect(takeOverBox.height).toBeGreaterThanOrEqual(44);
-					expect(swapBox.height).toBeGreaterThanOrEqual(44);
-					expect(takeOverBox.y + takeOverBox.height).toBeLessThanOrEqual(swapBox.y + 1);
-
-					for (const button of [takeOver, swap]) {
+					// The actions stay in view below the scrolling details, whatever the text size.
+					await expect(close).toBeInViewport({ ratio: 1 });
+					for (const button of actions) {
+						await expect(button).toBeInViewport({ ratio: 1 });
+						const height = await button.evaluate(
+							(element) => element.getBoundingClientRect().height,
+						);
+						expect(height).toBeGreaterThanOrEqual(44);
 						await expectNoOverflow(button);
 					}
 
-					await takeOver.focus();
-					await expect(takeOver).toBeFocused();
-					await page.keyboard.press('Tab');
-					await expect(swap).toBeFocused();
-					if (width === 320 && rootFontSize === 32) {
-						const scrollState = await swap.evaluate((button) => {
-							const element = button
-								.closest('[data-slot="drawer-content"]')
-								?.querySelector('div.overflow-y-auto');
-							if (!(element instanceof HTMLElement)) return null;
-							const area = element.getBoundingClientRect();
-							const visibleTop = area.top + element.clientTop;
-							const visibleBottom = visibleTop + element.clientHeight;
-							const buttonBounds = button.getBoundingClientRect();
-							return {
-								top: element.scrollTop,
-								clientHeight: element.clientHeight,
-								scrollHeight: element.scrollHeight,
-								visibleHeight: Math.max(
-									0,
-									Math.min(buttonBounds.bottom, visibleBottom) -
-										Math.max(buttonBounds.top, visibleTop),
-								),
-							};
-						});
-						expect(scrollState).not.toBeNull();
-						if (!scrollState) throw new Error('Chore action scroll area is not rendered');
-						if (scrollState.scrollHeight > scrollState.clientHeight) {
-							expect(scrollState.top).toBeGreaterThan(0);
-						}
-						expect(scrollState.visibleHeight).toBeGreaterThanOrEqual(44);
+					const [first, ...rest] = actions;
+					await first?.focus();
+					for (const button of rest) {
+						await page.keyboard.press('Tab');
+						await expect(button).toBeFocused();
 					}
-					await page.keyboard.press('Tab');
-					await expect(close).toBeFocused();
 					await page.keyboard.press('Escape');
-					await expect(opener).toHaveAttribute('aria-expanded', 'false');
+					await expect(sheet).toBeHidden();
+					await expect(opener).toBeFocused();
 				}
 			}
 		}
@@ -213,36 +188,28 @@ test.describe('chore next assignee', () => {
 			document.documentElement.style.fontSize = '32px';
 		});
 
-		const row = page.locator('#chore-actions-admin-zoom');
-		await row.getByRole('button', { name: `Aufgabenaktionen: ${title}` }).click();
+		await openSheet(page, 'actions-admin-zoom', title);
+		await page.getByRole('button', { name: `Weitere Aktionen: ${title}` }).click();
 
-		const remove = page.getByRole('button', { name: `Aufgabe entfernen: ${title}` });
-		await expect(remove).toBeVisible();
+		const remove = page.getByRole('menuitem', { name: 'Aufgabe entfernen' });
+		await expect(remove).toBeInViewport({ ratio: 1 });
 		const removeBox = await remove.boundingBox();
-		expect(removeBox).not.toBeNull();
 		if (!removeBox) throw new Error('Admin remove action is not rendered');
 		expect(removeBox.height).toBeGreaterThanOrEqual(44);
 		await expectNoOverflow(remove);
 
 		await remove.click();
-		// WCAG 4.1.3: this is a confirmation prompt, not an error — it is a polite
-		// status message (role="alert" is reserved for errors).
-		const alert = page
-			.getByRole('status')
-			.filter({ hasText: 'Diese Aufgabe endgültig entfernen?' });
-		await expect(alert).toBeVisible();
-		const confirmation = page.getByRole('button', {
-			name: `Endgültig entfernen: ${title}`,
-		});
+		const question = page.getByRole('dialog', { name: `„${title}“ entfernen?` });
+		const warning = question.getByText('Das lässt sich nicht rückgängig machen.');
+		const confirmation = question.getByRole('button', { name: 'Endgültig entfernen' });
+		await expect(warning).toBeVisible();
 		await expect(confirmation).toBeVisible();
-		const alertBox = await alert.boundingBox();
+		const warningBox = await warning.boundingBox();
 		const confirmationBox = await confirmation.boundingBox();
-		expect(alertBox).not.toBeNull();
-		expect(confirmationBox).not.toBeNull();
-		if (!alertBox || !confirmationBox) throw new Error('Admin confirmation is not rendered');
-		expect(alertBox.y + alertBox.height).toBeLessThanOrEqual(confirmationBox.y + 1);
+		if (!warningBox || !confirmationBox) throw new Error('Admin confirmation is not rendered');
+		expect(warningBox.y + warningBox.height).toBeLessThanOrEqual(confirmationBox.y + 1);
 		expect(confirmationBox.height).toBeGreaterThanOrEqual(44);
-		await expectNoOverflow(alert);
+		await expectNoOverflow(warning);
 		await expectNoOverflow(confirmation);
 	});
 
@@ -251,6 +218,7 @@ test.describe('chore next assignee', () => {
 	}) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		const title = 'Fenster putzen';
+		const rows = [{ ...chore('removal-pending', viewer.id), title }];
 		let deleteCalls = 0;
 		let releaseFirstDelete: () => void = () => {};
 		const firstDeleteGate = new Promise<void>((resolve) => {
@@ -263,23 +231,32 @@ test.describe('chore next assignee', () => {
 				await firstDeleteGate;
 				return route.fulfill({ status: 500, json: { error: 'server_error' } });
 			}
+			// The plan reloads after a removal and gets the list without the chore.
+			rows.length = 0;
 			return route.fulfill({ json: {} });
 		});
-		await openChores(page, [viewer], [{ ...chore('removal-pending', viewer.id), title }], [], true);
+		await openChores(page, [viewer], rows, [], true);
 
 		const row = page.locator('#chore-removal-pending');
-		await row.getByRole('button', { name: `Aufgabenaktionen: ${title}` }).click();
-		const remove = page.getByRole('button', { name: new RegExp(`entfernen: ${title}$`) });
-		await remove.click();
-		await remove.click();
-		await expect(remove).toBeDisabled();
+		const removeForGood = async () => {
+			await openSheet(page, 'removal-pending', title);
+			await page.getByRole('button', { name: `Weitere Aktionen: ${title}` }).click();
+			await page.getByRole('menuitem', { name: 'Aufgabe entfernen' }).click();
+			await page.getByRole('button', { name: 'Endgültig entfernen' }).click();
+		};
+		await removeForGood();
+		await expect(row).toHaveAttribute('aria-busy', 'true');
 		releaseFirstDelete();
 
 		await expect(
 			page.getByText('Entfernen fehlgeschlagen: Versuche es gleich erneut.'),
 		).toBeVisible();
-		await expect(remove).toBeEnabled();
+		await expect(row).toHaveAttribute('aria-busy', 'false');
 		expect(deleteCalls).toBe(1);
+
+		await removeForGood();
+		await expect(row).toHaveCount(0);
+		expect(deleteCalls).toBe(2);
 	});
 
 	test('hides permanent chore removal from non-admin members', async ({ page }) => {
@@ -288,8 +265,10 @@ test.describe('chore next assignee', () => {
 		const rows = [chore('delete-permission', viewer.id)];
 
 		await openChores(page, [viewer], rows, []);
-		await page.getByRole('button', { name: `Aufgabenaktionen: ${title}` }).click();
-		await expect(page.getByRole('button', { name: `Aufgabe entfernen: ${title}` })).toHaveCount(0);
+		await openSheet(page, 'delete-permission', title);
+		await page.getByRole('button', { name: `Weitere Aktionen: ${title}` }).click();
+		await expect(page.getByRole('menuitem', { name: 'Bearbeiten' })).toBeVisible();
+		await expect(page.getByRole('menuitem', { name: 'Aufgabe entfernen' })).toHaveCount(0);
 	});
 
 	test('sends the chore version when taking over and shows the conflict message', async ({
@@ -313,8 +292,8 @@ test.describe('chore next assignee', () => {
 		});
 
 		await openChores(page, [viewer, flatmate], [versioned], []);
-		await page.getByRole('button', { name: `Aufgabenaktionen: ${title}` }).click();
-		await page.getByRole('button', { name: 'Ich übernehme' }).click();
+		const sheet = await openSheet(page, 'take-over-version', title);
+		await sheet.getByRole('button', { name: 'Übernehmen', exact: true }).click();
 
 		await expect
 			.poll(() => body)
@@ -326,13 +305,47 @@ test.describe('chore next assignee', () => {
 		).toBeVisible();
 	});
 
+	test('taking over can be taken back', async ({ page }) => {
+		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
+		const flatmate: FixtureMember = {
+			id: '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55',
+			name: 'Mina',
+			color: null,
+			active: true,
+		};
+		const late = {
+			...chore('take-over-undo', flatmate.id),
+			nextDueAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+			updatedAt: '2026-10-01T09:00:00.000Z',
+		};
+		const saved = { ...late, updatedAt: '2026-10-01T10:00:00.000Z' };
+		const bodies: unknown[] = [];
+		await page.route(`**/api/wg/${SHARE_CODE}/chores/take-over-undo`, (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			bodies.push(route.request().postDataJSON());
+			return route.fulfill({ json: { chore: saved } });
+		});
+
+		await openChores(page, [viewer, flatmate], [late], []);
+		await page.getByRole('button', { name: `Übernehmen: ${late.title}` }).click();
+		await expect(page.getByText(`„${late.title}“ ist jetzt deine Aufgabe.`)).toBeVisible();
+		await page.getByRole('button', { name: 'Rückgängig' }).click();
+		await expect
+			.poll(() => bodies)
+			.toEqual([
+				{ assignedMemberId: CURRENT_MEMBER, expectedUpdatedAt: late.updatedAt },
+				{ assignedMemberId: flatmate.id, expectedUpdatedAt: saved.updatedAt },
+			]);
+	});
+
 	test('offers other members for an absence only to admins', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		const other: FixtureMember = { id: 'anna', name: 'Anna', color: null, active: true };
 
 		await openChores(page, [viewer, other], [chore('absence-select', viewer.id)], []);
-		await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
-		await expect(page.getByLabel('Abwesendes Mitglied').locator('option')).toHaveText(['Abu']);
+		const form = await openAbsenceForm(page);
+		await expect(form.getByLabel('Von', { exact: true })).toBeVisible();
+		await expect(form.getByRole('radio')).toHaveCount(0);
 	});
 
 	test('admins can pick another member for an absence', async ({ page }) => {
@@ -340,11 +353,12 @@ test.describe('chore next assignee', () => {
 		const other: FixtureMember = { id: 'anna', name: 'Anna', color: null, active: true };
 
 		await openChores(page, [viewer, other], [chore('absence-admin', viewer.id)], [], true);
-		await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
-		await expect(page.getByLabel('Abwesendes Mitglied').locator('option')).toHaveText([
-			'Abu',
-			'Anna',
-		]);
+		const form = await openAbsenceForm(page);
+		await expect(form.getByRole('radio')).toHaveCount(2);
+		await expect(form.getByRole('radio', { name: 'Du', exact: true })).toBeChecked();
+		// The radio button itself is visually hidden; the face with the name is what people tap.
+		await form.getByText('Anna', { exact: true }).click();
+		await expect(form.getByRole('radio', { name: 'Anna', exact: true })).toBeChecked();
 	});
 
 	test('explains an absence that overlaps an existing one', async ({ page }) => {
@@ -359,12 +373,12 @@ test.describe('chore next assignee', () => {
 					})
 				: route.fallback(),
 		);
-		await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
+		const form = await openAbsenceForm(page);
 		const day = (offset: number) =>
 			new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
-		await page.getByLabel('Abwesenheit von').fill(day(2));
-		await page.getByLabel('Abwesenheit bis').fill(day(4));
-		await page.getByRole('button', { name: 'Abwesenheit speichern' }).click();
+		await form.getByLabel('Von', { exact: true }).fill(day(2));
+		await form.getByLabel('Bis', { exact: true }).fill(day(4));
+		await form.getByRole('button', { name: 'Abwesenheit speichern' }).click();
 		await expect(
 			page.getByText(
 				'Abwesenheit konnte nicht gespeichert werden: Für diese Person gibt es im Zeitraum schon eine Abwesenheit.',
@@ -382,10 +396,10 @@ test.describe('chore next assignee', () => {
 			posts += 1;
 			return route.fulfill({ json: { absence: null } });
 		});
-		await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
-		await page.getByLabel('Abwesenheit von').fill('2020-01-01');
-		await page.getByLabel('Abwesenheit bis').fill('2020-01-05');
-		await page.getByRole('button', { name: 'Abwesenheit speichern' }).click();
+		const form = await openAbsenceForm(page);
+		await form.getByLabel('Von', { exact: true }).fill('2020-01-01');
+		await form.getByLabel('Bis', { exact: true }).fill('2020-01-05');
+		await form.getByRole('button', { name: 'Abwesenheit speichern' }).click();
 		await expect(
 			page.getByText('Das Ende der Abwesenheit liegt in der Vergangenheit.'),
 		).toBeVisible();
@@ -413,11 +427,11 @@ test.describe('chore next assignee', () => {
 
 		await openChores(page, members, chores, absences);
 		const row = page.locator('#chore-viewer-next');
-		// The follow-up assignee is shown in the actions drawer, not in the row.
-		await expect(row).not.toContainText('danach');
-		await row.getByRole('button', { name: /^Aufgabenaktionen:/ }).click();
-		await expect(page.getByRole('dialog').getByText('Danach').locator('+ dd')).toHaveText('du');
-		await expect(row.getByText('Zuständig: Anna')).toBeVisible();
+		await expect(row).toContainText('Zuständig: Anna');
+		// The follow-up assignee is shown in the sheet, not in the row.
+		await expect(row).not.toContainText('Danach');
+		const sheet = await openSheet(page, 'viewer-next', 'Aufgabe viewer-next');
+		await expect(detail(sheet, 'Danach')).toContainText('Du');
 	});
 
 	test('states when no active member is eligible for the next round', async ({ page }) => {
@@ -445,10 +459,8 @@ test.describe('chore next assignee', () => {
 		await openChores(page, members, chores, absences);
 		const row = page.locator('#chore-no-successor');
 		await expect(row.getByText('Dora', { exact: true })).toHaveCount(0);
-		await row.getByRole('button', { name: /^Aufgabenaktionen:/ }).click();
-		await expect(page.getByRole('dialog').getByText('Danach').locator('+ dd')).toHaveText(
-			'niemand verfügbar',
-		);
+		const sheet = await openSheet(page, 'no-successor', 'Aufgabe no-successor');
+		await expect(detail(sheet, 'Danach')).toHaveText('Niemand verfügbar');
 	});
 
 	test('wraps a long predicted name at phone widths in both themes', async ({ page }, testInfo) => {
@@ -471,19 +483,16 @@ test.describe('chore next assignee', () => {
 		expect(predicted).toBe(longNext.id);
 
 		await openChores(page, members, chores, []);
-		const row = page.locator('#chore-long-next');
-		await row.getByRole('button', { name: /^Aufgabenaktionen:/ }).click();
-		await expect(page.getByRole('dialog').getByText('Danach').locator('+ dd')).toHaveText(
-			longNext.name,
-		);
-		await page.keyboard.press('Escape');
-		await expect(page.getByRole('dialog')).toBeHidden();
+		const sheet = await openSheet(page, 'long-next', 'Aufgabe long-next');
+		const next = detail(sheet, 'Danach');
+		await expect(next).toContainText(longNext.name);
 
 		for (const theme of ['light', 'dark'] as const) {
 			for (const width of [320, 390]) {
 				await page.setViewportSize({ width, height: 844 });
 				await page.emulateMedia({ colorScheme: theme });
-				await page.evaluate(() => window.scrollTo(0, 0));
+				await next.scrollIntoViewIfNeeded();
+				await expectNoOverflow(next);
 				const layout = await page.evaluate(() => ({
 					viewport: document.documentElement.clientWidth,
 					page: document.documentElement.scrollWidth,
@@ -500,19 +509,19 @@ test.describe('chore next assignee', () => {
 	test('restores the automatic assignee for a titled draft and posts it', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
-		const assignee = page.getByLabel('Zuständig');
+		const assignee = page.getByRole('radio', { name: 'Du', exact: true });
 		await title.fill('Automatisch zugewiesener Entwurf');
-		await expect(assignee).toHaveValue(CURRENT_MEMBER);
+		await expect(assignee).toBeChecked();
 		await page.reload();
-		// A draft does not expand the form by itself; only „Putzaufgabe hinzufügen“ reveals it.
+		// A draft does not expand the form by itself; only the + menu reveals it.
 		await expect(title).toBeHidden();
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await expect(title).toBeVisible();
 		await expect(title).toHaveValue('Automatisch zugewiesener Entwurf');
-		await expect(assignee).toHaveValue(CURRENT_MEMBER);
+		await expect(assignee).toBeChecked();
 
 		let postedAssigneeId: unknown;
 		await page.route(`**/api/wg/${SHARE_CODE}/chores`, async (route) => {
@@ -530,7 +539,7 @@ test.describe('chore next assignee', () => {
 	test('names a rate limit as retryable instead of a generic save failure', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await page.getByPlaceholder('z. B. Müll rausbringen').fill('Zu schnell');
 		// The middleware answers with `rate_limited`, not `too_many_requests`.
 		await page.route(`**/api/wg/${SHARE_CODE}/chores`, async (route) => {
@@ -551,7 +560,7 @@ test.describe('chore next assignee', () => {
 	test('names an expired session and maintenance mode and keeps the draft', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
 		await title.fill('Entwurf bleibt');
 		let failure: { status: number; json: Record<string, string> } = {
@@ -586,13 +595,15 @@ test.describe('chore next assignee', () => {
 	test('preserves explicit and legacy unassigned chore drafts', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
-		const assignee = page.getByLabel('Zuständig');
+		const assignee = page.getByRole('radio', { name: 'Du', exact: true });
+		const nobody = page.getByRole('radio', { name: 'Niemand', exact: true });
 		await title.fill('Ohne Zuständigkeit');
-		await expect(assignee).toHaveValue(CURRENT_MEMBER);
-		await assignee.selectOption('');
+		await expect(assignee).toBeChecked();
+		await page.getByText('Niemand', { exact: true }).click();
+		await expect(nobody).toBeChecked();
 		const draftKey = buildDraftKey(SHARE_CODE, CURRENT_MEMBER, 'chore');
 		await expect
 			.poll(() =>
@@ -603,11 +614,11 @@ test.describe('chore next assignee', () => {
 			)
 			.toBe(true);
 		await page.reload();
-		// A draft does not expand the form by itself; only „Putzaufgabe hinzufügen“ reveals it.
+		// A draft does not expand the form by itself; only the + menu reveals it.
 		await expect(title).toBeHidden();
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await expect(title).toBeVisible();
-		await expect(assignee).toHaveValue('');
+		await expect(nobody).toBeChecked();
 
 		await page.evaluate(
 			(key) =>
@@ -623,18 +634,18 @@ test.describe('chore next assignee', () => {
 			draftKey,
 		);
 		await page.reload();
-		// A draft does not expand the form by itself; only „Putzaufgabe hinzufügen“ reveals it.
+		// A draft does not expand the form by itself; only the + menu reveals it.
 		await expect(title).toBeHidden();
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		await expect(title).toBeVisible();
 		await expect(title).toHaveValue('Legacy empty assignee');
-		await expect(assignee).toHaveValue('');
+		await expect(nobody).toBeChecked();
 	});
 
 	test('does not reopen an untouched empty chore form after reload', async ({ page }) => {
 		const viewer: FixtureMember = { id: CURRENT_MEMBER, name: 'Abu', color: null, active: true };
 		await openChores(page, [viewer], [], []);
-		await page.getByRole('button', { name: 'Putzaufgabe hinzufügen' }).click();
+		await openFromCreateMenu(page, 'Aufgabe');
 		const title = page.getByPlaceholder('z. B. Müll rausbringen');
 		await expect(title).toBeVisible();
 		await page.reload();
@@ -650,7 +661,13 @@ test.describe('chore next assignee', () => {
 			active: true,
 		};
 		const title = 'Edge-hit dishwasher';
-		await openChores(page, [viewer, flatmate], [{ ...chore('edge-hit', flatmate.id), title }], []);
+		// The own chore stands out as the poster, so the other one is a row with the round check.
+		await openChores(
+			page,
+			[viewer, flatmate],
+			[chore('own', viewer.id), { ...chore('edge-hit', flatmate.id), title }],
+			[],
+		);
 
 		const row = page.locator('#chore-edge-hit');
 		const complete = row.getByRole('button', { name: `Als erledigt markieren: ${title}` });

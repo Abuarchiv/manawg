@@ -4,8 +4,8 @@ import type {
 } from '@/features/announcements/components/announcement-types';
 
 /**
- * Optimistic comment changes that must survive background reloads until the server
- * reflects them. `null` means deleted.
+ * Replies that must survive background reloads until the server reflects them: one on its way,
+ * or `null` for one that is deleted.
  */
 export type CommentOverride = AnnouncementComment | null;
 export type CommentOverrides = Map<string, Map<string, CommentOverride>>;
@@ -34,24 +34,13 @@ export function forgetCommentOverride(
 
 export function applyCommentOverrides(store: CommentOverrides, item: Announcement): Announcement {
 	const overrides = store.get(item.id);
-	if (!overrides || overrides.size === 0) return item;
-	const remoteComments = new Map(item.comments.map((comment) => [comment.id, comment]));
-	const comments = item.comments.flatMap((comment) => {
-		if (!overrides.has(comment.id)) return [comment];
-		const override = overrides.get(comment.id);
-		if (override === null) return [];
-		if (override && override.content === comment.content) {
-			overrides.delete(comment.id);
-			return [comment];
-		}
-		return override ? [override] : [comment];
-	});
+	if (!overrides) return item;
+	const known = new Set(item.comments.map((comment) => comment.id));
+	const comments = item.comments.filter((comment) => overrides.get(comment.id) !== null);
 	for (const [commentId, override] of overrides) {
-		if (override === null) {
-			if (!remoteComments.has(commentId)) overrides.delete(commentId);
-			continue;
-		}
-		if (!remoteComments.has(commentId)) comments.push(override);
+		if (known.has(commentId)) continue;
+		if (override) comments.push(override);
+		else overrides.delete(commentId);
 	}
 	if (overrides.size === 0) store.delete(item.id);
 	const unchanged =

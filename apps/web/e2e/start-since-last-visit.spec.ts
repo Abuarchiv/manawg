@@ -1,8 +1,8 @@
-// Start page "New since last visit": others' entries since a browser-local marker.
-// Why: the marker must hide nothing on a quick reload, never list the reader's own entries, and
-// only move on to the server time of a payload that was actually shown.
+// Start page feed: a line marks where the last visit ended, from a browser-local marker.
+// Why: the marker must not move on a quick reload, and only ever to the server time of a payload
+// that was actually shown. Otherwise entries nobody has read would count as known.
 
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -21,8 +21,21 @@ test.describe('start page since last visit', () => {
 	const NOW = Date.parse('2026-11-09T12:00:00.000Z');
 	const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
 	const MARKER_NOW = new Date(NOW).toISOString();
-	const newButton = (page: import('@playwright/test').Page) =>
-		page.getByRole('button', { name: 'Neu seit deinem letzten Besuch · 1' });
+	const feed = (page: Page) => page.getByRole('region', { name: 'Neu in deiner WG' });
+	const line = (page: Page) => feed(page).getByText('Den Rest kennst du schon');
+
+	function paid(memberId: string, memberName: string, subject: string, minutes: number) {
+		return {
+			kind: 'expense',
+			timestamp: minutesAgo(minutes),
+			memberId,
+			memberName,
+			text: subject,
+			subject,
+			amountCents: 900,
+			currency: 'EUR',
+		};
+	}
 
 	function dashboard() {
 		return {
@@ -36,33 +49,11 @@ test.describe('start page since last visit', () => {
 			openShoppingTop: [],
 			dueChores: [],
 			activity: [
-				{
-					kind: 'expense',
-					timestamp: minutesAgo(10),
-					memberId: 'mina',
-					memberName: 'Mina',
-					text: 'Kinoabend',
-					amountCents: 3600,
-					currency: 'EUR',
-				},
-				{
-					kind: 'expense',
-					timestamp: minutesAgo(5),
-					memberId: FIXTURE_WG.memberId,
-					memberName: FIXTURE_WG.memberName,
-					text: 'Eigener Einkauf',
-					amountCents: 900,
-					currency: 'EUR',
-				},
-				{
-					kind: 'expense',
-					timestamp: minutesAgo(120),
-					memberId: 'mina',
-					memberName: 'Mina',
-					text: 'Altes Zeug',
-					amountCents: 500,
-					currency: 'EUR',
-				},
+				paid('mina', 'Mina', 'Kinoabend', 10),
+				// Own and newer than Blumen: it must not make Blumen count as already seen.
+				paid(FIXTURE_WG.memberId, FIXTURE_WG.memberName, 'Eigener Einkauf', 15),
+				paid('mina', 'Mina', 'Blumen', 20),
+				paid('mina', 'Mina', 'Altes Zeug', 120),
 			],
 			myOpenAnnouncements: [],
 			dueRecurringExpenses: [],
@@ -77,7 +68,7 @@ test.describe('start page since last visit', () => {
 		};
 	}
 
-	async function open(page: import('@playwright/test').Page, seed: string | null) {
+	async function open(page: Page, seed: string | null) {
 		await page.clock.install({ time: new Date(NOW) });
 		await setupMember(page);
 		await page.addInitScript(
@@ -93,73 +84,71 @@ test.describe('start page since last visit', () => {
 		await dismissOnboarding(page);
 	}
 
-	test('lists only others’ entries since the marker, opened', async ({ page }) => {
+	test('a line separates what is new from what was already seen', async ({ page }) => {
 		await open(page, minutesAgo(60));
-		const trigger = page.getByRole('button', { name: 'Neu seit deinem letzten Besuch · 1' });
-		await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		const list = page.locator('section[aria-labelledby="wg-now-heading"]');
-		await expect(list.getByText('Mina ·')).toBeVisible();
-		await expect(list.getByText('Kinoabend')).toBeVisible();
-		await expect(list.getByText('Eigener Einkauf')).toHaveCount(0);
-		await expect(list.getByText('Altes Zeug')).toHaveCount(0);
-		await expect(list.getByRole('link', { name: /Gesamte Aktivität/ })).toBeVisible();
+		await expect(line(page)).toBeVisible();
+		await expect(feed(page)).toContainText(
+			/Kinoabend.*Eigener Einkauf.*Blumen.*Den Rest kennst du schon.*Altes Zeug/,
+		);
 	});
 
-	test('without a marker the heading stays neutral and the marker is written', async ({ page }) => {
+	test('without a marker nothing is called known and the marker is written', async ({ page }) => {
 		await open(page, null);
-		await expect(page.getByRole('link', { name: 'Neu in deiner WG' })).toBeVisible();
-		await expect(page.getByText('Nichts Neues seit deinem letzten Besuch')).toHaveCount(0);
-		await expect(page.getByText('Kinoabend')).toHaveCount(0);
-		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(MARKER_NOW);
+		await expect(feed(page).getByText('Altes Zeug')).toBeVisible();
+		await expect(line(page)).toHaveCount(0);
+		await expect
+			.poll(() => page.evaluate((key) => localStorage.getItem(key), KEY))
+			.toBe(MARKER_NOW);
 	});
 
-	test('nothing newer than the marker is one quiet link, not a fold-out', async ({ page }) => {
+	test('nothing newer than the marker leaves the feed without a line', async ({ page }) => {
 		await open(page, MARKER_NOW);
-		const line = page.getByRole('link', { name: 'Nichts Neues seit deinem letzten Besuch' });
-		await expect(line).toHaveAttribute('href', `/wg/${FIXTURE_WG.shareCode}/activity`);
-		await expect(page.getByRole('button', { name: /Nichts Neues/ })).toHaveCount(0);
+		await expect(feed(page).getByText('Altes Zeug')).toBeVisible();
+		await expect(line(page)).toHaveCount(0);
+		await expect(feed(page).getByRole('link', { name: 'Ältere Einträge ansehen' })).toHaveAttribute(
+			'href',
+			`/wg/${FIXTURE_WG.shareCode}/activity`,
+		);
 	});
 
-	test('a quick reload keeps the list, six visible seconds clear it', async ({ page }) => {
+	test('a quick reload keeps the line, six visible seconds clear it', async ({ page }) => {
 		await open(page, minutesAgo(60));
-		await expect(newButton(page)).toBeVisible();
+		await expect(line(page)).toBeVisible();
 
 		await page.clock.runFor(2_000);
 		await page.reload();
 		await dismissOnboarding(page);
-		await expect(newButton(page)).toBeVisible();
+		await expect(line(page)).toBeVisible();
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(minutesAgo(60));
 
-		// The list of the running visit stays even though the marker moves on, to the payload's
+		// The line of the running visit stays even though the marker moves on, to the payload's
 		// server time and not to the phone's clock.
 		await page.clock.runFor(6_000);
-		await expect(newButton(page)).toBeVisible();
+		await expect(line(page)).toBeVisible();
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(MARKER_NOW);
 
 		await page.reload();
 		await dismissOnboarding(page);
-		await expect(
-			page.getByRole('link', { name: 'Nichts Neues seit deinem letzten Besuch' }),
-		).toBeVisible();
+		await expect(feed(page).getByText('Blumen')).toBeVisible();
+		await expect(line(page)).toHaveCount(0);
 	});
 
 	test('leaving in the app after six visible seconds keeps the marker moved', async ({ page }) => {
 		await open(page, minutesAgo(60));
-		await expect(newButton(page)).toBeVisible();
+		await expect(line(page)).toBeVisible();
 		await page.clock.runFor(6_000);
-		await page.getByRole('link', { name: /Gesamte Aktivität/ }).click();
+		await feed(page).getByRole('link', { name: 'Ältere Einträge ansehen' }).click();
 		await page.waitForURL(/\/activity$/);
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(MARKER_NOW);
 		await page.goBack();
 		await dismissOnboarding(page);
-		await expect(
-			page.getByRole('link', { name: 'Nichts Neues seit deinem letzten Besuch' }),
-		).toBeVisible();
+		await expect(feed(page).getByText('Blumen')).toBeVisible();
+		await expect(line(page)).toHaveCount(0);
 	});
 
 	test('time spent hidden does not count as seen', async ({ page }) => {
 		await open(page, minutesAgo(60));
-		await expect(newButton(page)).toBeVisible();
+		await expect(line(page)).toBeVisible();
 		const setVisibility = (state: 'hidden' | 'visible') =>
 			page.evaluate((value) => {
 				Object.defineProperty(document, 'visibilityState', { value, configurable: true });

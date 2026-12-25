@@ -1,9 +1,9 @@
 'use client';
 
-import { Share2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CloseIcon, ShareIcon } from '@/components/ui/icons';
 import { useCurrentInviteShare } from '@/components/wg/use-current-invite-share';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { cn } from '@/shared/lib/cn';
@@ -84,7 +84,7 @@ function SoloInviteContent({
 						aria-label={t('dismiss')}
 						onClick={onDismiss}
 					>
-						<X aria-hidden />
+						<CloseIcon aria-hidden />
 					</Button>
 				)}
 			</div>
@@ -95,7 +95,7 @@ function SoloInviteContent({
 				disabled={sharing || state.status === 'loading'}
 				onClick={state.status === 'failed' ? retry : () => void share()}
 			>
-				<Share2 data-icon="inline-start" aria-hidden />
+				<ShareIcon data-icon="inline-start" aria-hidden />
 				{state.status === 'failed' ? notice('retry') : invite('invite')}
 			</Button>
 			{shared && <output aria-live="polite">{notice(shared)}</output>}

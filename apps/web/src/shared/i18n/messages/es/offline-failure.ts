@@ -3,208 +3,187 @@ import type de from '../de/offline-failure';
 
 export default {
 	noConnection: {
-		title: 'Todavía sin conexión',
-		detail: 'La acción sigue guardada y se reintentará cuando vuelvas a tener conexión.',
+		title: 'Sin conexión',
+		detail: 'Se enviará cuando vuelvas a tener conexión.',
 	},
 	rateLimited: {
-		title: 'Demasiadas solicitudes',
-		detail: 'La acción sigue en la cola y se enviará de nuevo automáticamente en un momento.',
+		title: 'Espera un momento',
+		detail: 'Ha sido demasiado a la vez, se volverá a intentar en un momento.',
 	},
 	tooLarge: {
-		title: 'La imagen o la entrada es demasiado grande',
-		detail: 'Quita el adjunto o elige una imagen más pequeña y vuelve a intentarlo.',
+		title: 'Demasiado grande',
+		detail: 'La foto o el texto es demasiado grande.',
 	},
 	accessMissing: {
-		title: 'Falta acceso',
-		detail: 'Abre el piso otra vez o comprueba que tu cuenta de miembro siga teniendo acceso.',
+		title: 'Sin acceso',
+		detail: 'Ahora mismo no tienes acceso a este piso.',
 	},
 	sessionExpired: {
-		title: 'Sesión caducada',
-		detail: 'Inicia sesión de nuevo y reintenta la acción.',
+		title: 'Sesión cerrada',
+		detail: 'Inicia sesión y se enviará.',
 	},
 	targetGone: {
-		title: 'Entrada no encontrada',
-		detail:
-			'La entrada o el piso han cambiado mientras tanto. Revisa la acción antes de volver a intentarlo.',
+		title: 'Ya no está',
+		detail: 'Esta entrada ya no existe en el piso.',
 	},
 	serverNotReady: {
-		title: 'Servidor no disponible',
-		detail: 'La acción sigue en la cola. Inténtalo de nuevo en un momento.',
+		title: 'No disponible ahora',
+		detail: 'ManaWG no está disponible ahora, se volverá a intentar en un momento.',
 	},
 	syncFailed: {
-		title: 'Error al sincronizar',
-		detail: 'La acción sigue en la cola. Inténtalo de nuevo más tarde.',
+		title: 'No enviado',
+		detail: 'No ha funcionado, se volverá a intentar más tarde.',
 	},
 	rejected: {
-		title: 'Rechazada por el servidor',
-		detail: 'La acción no se enviará de nuevo. Edítala o descártala aquí.',
+		title: 'No aceptado',
+		detail: 'La entrada no se ha aceptado así.',
 	},
 	maintenance: {
-		title: 'App en mantenimiento',
-		detail: 'La acción sigue en la cola y se enviará cuando termine el mantenimiento.',
+		title: 'Mantenimiento',
+		detail: 'ManaWG está en mantenimiento, se enviará después.',
 	},
 	memberInvalid: {
-		title: 'Tu acceso como miembro ya no es válido',
-		detail:
-			'Abre el piso otra vez o únete con un enlace de invitación actual antes de enviar esta acción.',
+		title: 'Ya no estás en el piso',
+		detail: 'Ya no estás en este piso.',
 	},
 	movedOut: {
-		title: 'Te has ido del piso',
-		detail:
-			'Figuras como baja en este piso. Volver a iniciar sesión no lo soluciona. Pide a un admin que te reactive antes de enviar esta acción.',
+		title: 'Te has ido',
+		detail: 'En este piso figuras como que te has ido.',
 	},
 	memberInAction: {
-		title: 'Revisa a las personas implicadas',
-		detail:
-			'Un miembro implicado ya no está en el piso. Edita la asignación o el reparto antes de volver a enviar.',
+		title: 'Alguien se ha ido',
+		detail: 'Alguien de esta entrada ya no está en el piso.',
 	},
 	flatLinkInvalid: {
-		title: 'El enlace del piso ya no es válido',
-		detail: 'Revisa el enlace de invitación o pide uno nuevo antes de enviar esta acción.',
+		title: 'Enlace no válido',
+		detail: 'El enlace a este piso ya no es válido.',
 	},
 	templateMissing: {
-		title: 'Falta la plantilla de gasto fijo',
-		detail:
-			'La plantilla ya no existe. Quita esta acción sin conexión o vuelve a crear el gasto fijo.',
+		title: 'Gasto fijo eliminado',
+		detail: 'Este gasto fijo ya no existe.',
 	},
 	recurringPaused: {
 		title: 'Gasto fijo en pausa',
-		detail:
-			'El gasto fijo se ha pausado mientras tanto. Quita esta acción sin conexión o reanuda el gasto fijo.',
+		detail: 'Este gasto fijo está ahora en pausa.',
 	},
 	shoppingMissing: {
-		title: 'Falta el artículo de la compra',
-		detail:
-			'El artículo ya no existe. Quita esta acción sin conexión o vuelve a añadir el artículo.',
+		title: 'Ya no está en la lista',
+		detail: 'Esto ya no está en la lista de la compra.',
 	},
 	templateChanged: {
-		title: 'Plantilla de gasto fijo modificada',
-		detail:
-			'Alguien ha cambiado la plantilla mientras tanto. Quita esta acción sin conexión y registra el gasto fijo con los valores actuales.',
+		title: 'Gasto fijo modificado',
+		detail: 'Alguien ha cambiado este gasto fijo mientras tanto.',
 	},
 	shoppingChanged: {
-		title: 'Estado de la compra modificado',
-		detail:
-			'Alguien ha cambiado el artículo mientras tanto. Revisa el estado actual antes de volver a poner la acción en cola.',
+		title: 'Artículo modificado',
+		detail: 'Alguien ha cambiado esto en la lista de la compra mientras tanto.',
 	},
 	choreChanged: {
-		title: 'Tarea de limpieza modificada',
-		detail:
-			'La tarea se ha completado o reasignado mientras tanto. Revisa el plan actual antes de volver a poner la acción en cola.',
+		title: 'Tarea modificada',
+		detail: 'La tarea ya está hecha o le toca a otra persona.',
 	},
 	choreMissing: {
-		title: 'Falta la tarea del plan de limpieza',
-		detail: 'La tarea ya no existe. Quita esta acción sin conexión o vuelve a añadir la tarea.',
+		title: 'Tarea eliminada',
+		detail: 'La tarea ya no está en el plan de limpieza.',
 	},
 	expenseChanged: {
 		title: 'Gasto modificado',
-		detail:
-			'Alguien ha cambiado el gasto mientras tanto. Revisa los valores actuales antes de volver a poner el cambio en cola.',
+		detail: 'Alguien ha cambiado el gasto mientras tanto.',
 	},
 	expenseSettled: {
-		title: 'Parte ya saldada',
-		detail:
-			'Una parte se ha saldado mientras tanto. Descarta el cambio y vuelve a editar el gasto.',
+		title: 'Ya saldado',
+		detail: 'Una parte del gasto ya está saldada.',
 	},
 	recurringAdvanced: {
-		title: 'Gasto fijo ya registrado',
-		detail:
-			'Este gasto fijo ya se registró para este vencimiento. Quita esta acción sin conexión y revisa los gastos.',
+		title: 'Ya registrado',
+		detail: 'Este gasto fijo ya está en los gastos.',
 	},
 	expenseMissing: {
-		title: 'Falta el gasto',
-		detail: 'El gasto ya no existe. Quita esta acción sin conexión o vuelve a registrar el gasto.',
+		title: 'Gasto eliminado',
+		detail: 'El gasto ya no existe.',
 	},
 	splitMissing: {
-		title: 'Falta la parte del gasto',
-		detail: 'La parte ya no existe. Quita esta acción sin conexión o revisa de nuevo el gasto.',
+		title: 'Parte eliminada',
+		detail: 'La parte ya no existe.',
 	},
 	imageInvalid: {
-		title: 'Revisa el adjunto',
-		detail: 'Quita el adjunto o elige una imagen válida antes de volver a enviar.',
+		title: 'Revisa la foto',
+		detail: 'La foto no se puede subir.',
 	},
 	amountInvalid: {
 		title: 'Revisa el importe',
-		detail: 'Edita el importe y el reparto antes de volver a enviar esta acción.',
+		detail: 'El importe no es correcto.',
 	},
 	currencyInvalid: {
 		title: 'Revisa la moneda',
-		detail: 'Vuelve a registrar el gasto en euros.',
+		detail: 'Los gastos solo funcionan en euros.',
 	},
 	splitsInvalid: {
 		title: 'Revisa el reparto',
-		detail: 'Edita el importe y el reparto antes de volver a enviar esta acción.',
+		detail: 'El reparto no coincide con el importe.',
 	},
 	entryInvalid: {
 		title: 'Revisa la entrada',
-		detail: 'Edita los campos resaltados antes de volver a enviar esta acción.',
+		detail: 'Falta algo en la entrada o algo no es correcto.',
 	},
 	kindInvalid: {
 		title: 'Revisa la categoría',
-		detail: 'Elige una categoría actual del tablón antes de volver a enviar la publicación.',
+		detail: 'El tablón no tiene esta categoría.',
 	},
 	sourceInvalid: {
-		title: 'Revisa el enlace de origen',
-		detail: 'Quita el enlace de origen antiguo o vuelve a escribir la publicación del tablón.',
+		title: 'Revisa el enlace',
+		detail: 'El enlace de la publicación ya no es válido.',
 	},
 	quantityInvalid: {
 		title: 'Revisa la cantidad',
-		detail: 'Acorta o quita la cantidad antes de volver a enviar este artículo de la compra.',
+		detail: 'La cantidad es demasiado larga.',
 	},
 	dateInvalid: {
 		title: 'Revisa la fecha',
-		detail: 'Edita la fecha o el período antes de volver a enviar esta acción.',
+		detail: 'La fecha no es correcta.',
 	},
 	absenceOverlaps: {
-		title: 'La ausencia se solapa',
-		detail:
-			'Esta persona ya está ausente en ese período. Quita esta acción sin conexión o ajusta el período.',
+		title: 'Ya está fuera',
+		detail: 'En esas fechas la persona ya figura como ausente.',
 	},
 	actionInvalid: {
-		title: 'Revisa la acción sin conexión',
-		detail:
-			'La acción guardada ya no coincide con la versión actual de la app. Quítala y vuelve a registrar la entrada.',
+		title: 'Revisa la entrada',
+		detail: 'La entrada no encaja con la nueva versión de la app, añádela otra vez.',
 	},
 	targetInvalid: {
 		title: 'Revisa la entrada',
-		detail:
-			'La referencia guardada de la entrada no es válida. Quita esta acción sin conexión y abre la entrada de nuevo.',
+		detail: 'No se ha encontrado la entrada correspondiente.',
 	},
 	statusInvalid: {
 		title: 'Revisa el estado',
-		detail: 'Revisa el estado de la compra antes de volver a enviar esta acción.',
+		detail: 'No se ha podido marcar.',
 	},
 	intervalInvalid: {
 		title: 'Revisa el intervalo',
-		detail: 'Edita el intervalo antes de volver a enviar esta acción.',
+		detail: 'El tiempo entre las fechas no es correcto.',
 	},
 	reasonInvalid: {
 		title: 'Revisa el motivo',
-		detail: 'Acorta o quita el motivo de la ausencia antes de volver a enviar esta acción.',
+		detail: 'El motivo es demasiado largo.',
 	},
 	choreIncomplete: {
-		title: 'Plan de limpieza guardado solo en parte',
-		detail:
-			'Puede que la tarea haya rotado pero no se registró en el historial. Recarga el plan de limpieza y revisa el historial antes de volver a enviar.',
+		title: 'Quizá ya está hecha',
+		detail: 'Quizá la tarea ya está marcada, míralo en el plan de limpieza.',
 	},
 	expenseIncomplete: {
-		title: 'Gasto guardado solo en parte',
-		detail:
-			'El gasto o su reparto no se guardó por completo. Recarga los gastos y revisa la entrada antes de volver a enviar.',
+		title: 'Quizá ya está guardado',
+		detail: 'Quizá el gasto ya está guardado, míralo en los gastos.',
 	},
 	saveUnconfirmed: {
-		title: 'Guardado sin confirmar',
-		detail:
-			'El servidor no confirmó la entrada. Recarga el piso y comprueba si la acción ya llegó.',
+		title: 'Quizá ya está guardada',
+		detail: 'Quizá la entrada ya está guardada, míralo en el piso.',
 	},
 	removeUnconfirmed: {
-		title: 'Eliminación sin confirmar',
-		detail:
-			'El servidor no confirmó la eliminación. Recarga el piso y revisa la entrada antes de volver a enviar.',
+		title: 'Quizá ya está eliminada',
+		detail: 'Quizá la entrada ya está eliminada, míralo en el piso.',
 	},
 	updateUnconfirmed: {
-		title: 'Actualización sin confirmar',
-		detail:
-			'El servidor no confirmó el cambio. Recarga el piso y revisa el estado actual antes de volver a enviar.',
+		title: 'Quizá ya está cambiada',
+		detail: 'Quizá el cambio ya está guardado, míralo en el piso.',
 	},
 } satisfies Catalog<typeof de>;

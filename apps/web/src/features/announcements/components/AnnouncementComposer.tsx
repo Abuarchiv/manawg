@@ -1,31 +1,22 @@
 'use client';
-import { ChevronDown, ImagePlus, Send } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactElement, type RefObject, useState } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-} from '@/components/ui/drawer';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
+import { CalendarPlusIcon, CloseIcon } from '@/components/ui/icons';
 import { ImageUploader } from '@/components/wg/ImageUploader';
-import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
+import { SheetBar } from '@/components/wg/SheetBar';
+import { SubmitButton } from '@/components/wg/SubmitButton';
+import { type Appointment, dayFromText } from '@/features/announcements/appointment';
 import type { AnnouncementKind } from '@/features/announcements/components/announcement-types';
 import { CONTENT_MAX } from '@/features/announcements/constants';
+import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
+import { cn } from '@/shared/lib/cn';
+import { AnnouncementFields } from './AnnouncementFields';
+import { AppointmentFields } from './AppointmentFields';
+import { SheetBody } from './SheetBody';
 
 interface AnnouncementComposerProps {
 	open: boolean;
@@ -40,6 +31,8 @@ interface AnnouncementComposerProps {
 	textareaRef: RefObject<HTMLTextAreaElement | null>;
 	imageUrl: string | null;
 	onImageUrlChange: (value: string | null) => void;
+	appointment: Appointment | null;
+	onAppointmentChange: (value: Appointment | null) => void;
 	shareCode: string;
 	error: Message | null;
 	onClose: () => void;
@@ -58,17 +51,19 @@ export function AnnouncementComposer({
 	textareaRef,
 	imageUrl,
 	onImageUrlChange,
+	appointment,
+	onAppointmentChange,
 	shareCode,
 	error,
 	onClose,
 	onSubmit,
 }: AnnouncementComposerProps): ReactElement {
-	const t = useTranslations('pinboard');
+	const t = useTranslations('pinboard.composer');
+	const locale = useLocale() as Locale;
 	const render = useMessage();
-	const fieldInvalid = Boolean(error) && (content.trim() === '' || content.length > CONTENT_MAX);
-	const [attachmentOpen, setAttachmentOpen] = useState(Boolean(imageUrl));
 	// Posting while the image still uploads would publish the post without it.
 	const [imageUploading, setImageUploading] = useState(false);
+	const hasImage = Boolean(imageUrl) || imageUploading;
 	return (
 		<Drawer
 			open={open}
@@ -76,111 +71,84 @@ export function AnnouncementComposer({
 				if (!next && !submitting) onClose();
 			}}
 		>
-			<DrawerContent
-				className="mx-auto w-full max-w-md"
-				initialFocus={textareaRef}
-				finalFocus={finalFocusRef}
-				aria-busy={submitting}
-			>
-				<DrawerHeader>
-					<DrawerTitle>{t('composer.title')}</DrawerTitle>
-					<DrawerDescription className="sr-only">{t('composer.description')}</DrawerDescription>
-				</DrawerHeader>
-				<div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
-					<FieldGroup>
-						<Field>
-							<FieldLabel id="announcement-kind-label" className="sr-only">
-								{t('composer.kindLabel')}
-							</FieldLabel>
-							<ToggleGroup
-								value={[kind]}
-								onValueChange={(values) => {
-									const selected = ANNOUNCEMENT_KINDS.find((option) => option === values[0]);
-									if (selected) onKindChange(selected);
-								}}
-								disabled={submitting}
-								spacing={1}
-								variant="outline"
-								className="flex-wrap"
-								aria-labelledby="announcement-kind-label"
+			<DrawerContent initialFocus={textareaRef} finalFocus={finalFocusRef} aria-busy={submitting}>
+				<SheetBar title={t('title')} />
+				<SheetBody
+					footer={
+						<DrawerFooter>
+							<span
+								id="announcement-count"
+								className={`self-end text-xs text-muted-foreground ${content.length < CONTENT_MAX * 0.8 ? 'sr-only' : ''}`}
 							>
-								{ANNOUNCEMENT_KINDS.map((option) => (
-									<ToggleGroupItem key={option} value={option} className="px-2">
-										{t(`kind.${option}`)}
-									</ToggleGroupItem>
-								))}
-							</ToggleGroup>
-						</Field>
-						<Field data-invalid={fieldInvalid} className="data-[invalid=true]:text-foreground">
-							<FieldLabel htmlFor="announcement-content" className="sr-only">
-								{t('composer.textLabel')}
-							</FieldLabel>
-							<Textarea
-								ref={textareaRef}
-								id="announcement-content"
-								value={content}
-								onChange={(e) => onContentChange(e.target.value)}
-								readOnly={submitting}
-								aria-busy={submitting}
-								maxLength={CONTENT_MAX}
-								rows={3}
-								aria-invalid={fieldInvalid}
-								aria-describedby={error ? 'announcement-error' : 'announcement-count'}
-								placeholder={t('composer.placeholder', { name: authorName })}
-								className="min-h-20 text-base read-only:opacity-60"
-							/>
-						</Field>
-					</FieldGroup>
-					<Collapsible open={attachmentOpen || Boolean(imageUrl)} onOpenChange={setAttachmentOpen}>
-						<CollapsibleTrigger render={<Button variant="outline" />} disabled={submitting}>
-							<ImagePlus data-icon="inline-start" aria-hidden />
-							{imageUrl ? t('composer.attached') : t('composer.attach')}
-							<ChevronDown data-icon="inline-end" aria-hidden />
-						</CollapsibleTrigger>
-						<CollapsiblePanel keepRendered inert={!attachmentOpen && !imageUrl}>
-							<div className="pt-3">
+								{content.length}/{CONTENT_MAX}
+							</span>
+							{error && (
+								<Alert id="announcement-error" variant="destructive">
+									<AlertDescription>{render(error)}</AlertDescription>
+								</Alert>
+							)}
+							<SubmitButton
+								missing={content.trim() ? null : 'text'}
+								pending={submitting}
+								pendingLabel={t('posting')}
+								disabled={imageUploading}
+								onClick={onSubmit}
+							>
+								{t('post')}
+							</SubmitButton>
+						</DrawerFooter>
+					}
+				>
+					<AnnouncementFields
+						id="announcement-content"
+						authorName={authorName}
+						content={content}
+						onContentChange={onContentChange}
+						kind={kind}
+						onKindChange={onKindChange}
+						textareaRef={textareaRef}
+						busy={submitting}
+						describedBy={error ? 'announcement-error' : 'announcement-count'}
+						hasImage={hasImage}
+					>
+						<div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1">
+							<div className={cn('min-w-0', hasImage && 'mb-1 w-full')}>
 								<ImageUploader
 									shareCode={shareCode}
 									purpose="announcement"
 									value={imageUrl}
 									onChange={onImageUrlChange}
 									disabled={submitting}
-									imageLabel={t('composer.imageLabel')}
+									imageLabel={t('imageLabel')}
 									onUploadingChange={setImageUploading}
 								/>
 							</div>
-						</CollapsiblePanel>
-					</Collapsible>
-					{error && (
-						<Alert id="announcement-error" variant="destructive">
-							<AlertDescription>{render(error)}</AlertDescription>
-						</Alert>
-					)}
-				</div>
-				<DrawerFooter className="border-t pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-					<span
-						id="announcement-count"
-						className={`self-end text-xs tabular-nums text-muted-foreground ${content.length < CONTENT_MAX * 0.8 ? 'sr-only' : ''}`}
-					>
-						{content.length}/{CONTENT_MAX}
-					</span>
-					<Button
-						type="button"
-						className="w-full"
-						onClick={onSubmit}
-						disabled={submitting || imageUploading || content.trim().length === 0}
-					>
-						{submitting ? (
-							<Spinner data-icon="inline-start" aria-hidden />
-						) : (
-							<Send data-icon="inline-start" aria-hidden />
+							<Button
+								variant="ghost"
+								disabled={submitting}
+								onClick={() =>
+									onAppointmentChange(
+										appointment
+											? null
+											: { day: dayFromText(content, new Date(), locale), time: '' },
+									)
+								}
+								// Looks like the picture button beside it.
+								className="min-h-11 gap-2.5 px-0 text-sm text-muted-foreground hover:bg-transparent active:bg-transparent [&_svg]:size-5.5"
+							>
+								{appointment ? <CloseIcon aria-hidden /> : <CalendarPlusIcon aria-hidden />}
+								{t(appointment ? 'removeDate' : 'date')}
+							</Button>
+						</div>
+						{appointment && (
+							<AppointmentFields
+								value={appointment}
+								onChange={onAppointmentChange}
+								disabled={submitting}
+							/>
 						)}
-						{submitting ? t('composer.posting') : t('composer.post')}
-					</Button>
-					<Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
-						{t('composer.cancel')}
-					</Button>
-				</DrawerFooter>
+					</AnnouncementFields>
+				</SheetBody>
 			</DrawerContent>
 		</Drawer>
 	);
