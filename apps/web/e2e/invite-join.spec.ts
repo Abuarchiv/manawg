@@ -41,6 +41,12 @@ test.describe('invitation link', () => {
 		['de', 'Deine WG', 'Neue WG erstellen'],
 		['en', 'Your flat', 'Create a new flat'],
 		['es', 'Tu piso', 'Crear un piso nuevo'],
+		['fr', 'Ta coloc', 'Créer une nouvelle coloc'],
+		['it', 'La tua casa', 'Crea una nuova casa'],
+		['nl', 'Je huis', 'Nieuw huis aanmaken'],
+		['pl', 'Twoje mieszkanie', 'Utwórz nowe mieszkanie'],
+		['pt', 'A tua casa', 'Criar uma nova casa'],
+		['tr', 'Evin', 'Yeni ortak ev oluştur'],
 	] as const) {
 		test(`announces the start step on the same URL (${locale})`, async ({
 			page,
@@ -309,6 +315,36 @@ test.describe('invitation link', () => {
 				'es',
 				'Invitación no válida',
 				'Esta invitación ya no es válida. Pide a la persona que te invitó que te envíe un enlace nuevo.',
+			],
+			[
+				'fr',
+				'Invitation non valide',
+				'Cette invitation n’est plus valable. Demande un nouveau lien à la personne qui te l’a envoyée.',
+			],
+			[
+				'it',
+				'Invito non valido',
+				'Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarti un nuovo link.',
+			],
+			[
+				'nl',
+				'Uitnodiging niet geldig',
+				'Deze uitnodiging is niet meer geldig. Vraag degene die je heeft uitgenodigd om een nieuwe link.',
+			],
+			[
+				'pl',
+				'Zaproszenie nieważne',
+				'To zaproszenie jest już nieważne. Poproś osobę, od której je masz, o nowy link.',
+			],
+			[
+				'pt',
+				'Convite não válido',
+				'Este convite já não é válido. Pede à pessoa que te convidou que te envie um novo link.',
+			],
+			[
+				'tr',
+				'Davet geçersiz',
+				'Bu davet artık geçerli değil. Seni davet eden kişiden yeni bir bağlantı göndermesini iste.',
 			],
 		] as const) {
 			test(`asks for a fresh link from the sender and names no WG (${locale})`, async ({

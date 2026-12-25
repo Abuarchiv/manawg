@@ -3,7 +3,7 @@
 // when signed in, go back to the device language via System, and stay usable at 320px.
 
 import { expect, type Page, test } from '@playwright/test';
-import { LOCALES } from '../src/shared/i18n/locale';
+import { DEFAULT_LOCALE, LANGUAGES, LOCALES } from '../src/shared/i18n/locale';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -52,16 +52,19 @@ test.describe('language switch in the entry footer', () => {
 		expect(await localeCookie(page)).toBe('de');
 	});
 
-	test('Spanish can be chosen and persists across reloads', async ({ page }) => {
-		await page.goto('/login');
-		await languageSelect(page).selectOption('es');
-		await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
-		expect(await localeCookie(page)).toBe('es');
+	for (const locale of LOCALES.filter((entry) => entry !== DEFAULT_LOCALE)) {
+		test(`${locale} can be chosen and persists across reloads`, async ({ page }) => {
+			const { html } = LANGUAGES[locale];
+			await page.goto('/login');
+			await languageSelect(page).selectOption(locale);
+			await expect(page.locator('html')).toHaveAttribute('lang', html);
+			expect(await localeCookie(page)).toBe(locale);
 
-		await page.reload();
-		await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
-		await expect(languageSelect(page)).toHaveValue('es');
-	});
+			await page.reload();
+			await expect(page.locator('html')).toHaveAttribute('lang', html);
+			await expect(languageSelect(page)).toHaveValue(locale);
+		});
+	}
 
 	test('the cookie decides even when the account request fails', async ({ page }) => {
 		await page.route('**/api/account', (route) => route.abort());
@@ -126,8 +129,8 @@ test.describe('browser language without a cookie', () => {
 		});
 	});
 
-	test.describe('fr-FR, a language without a translation', () => {
-		test.use({ locale: 'fr-FR' });
+	test.describe('sv-SE, a language without a translation', () => {
+		test.use({ locale: 'sv-SE' });
 		test('falls back to English', async ({ page }) => {
 			await page.goto('/login');
 			await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
@@ -189,23 +192,25 @@ test.describe('language switch in the settings profile', () => {
 		});
 	});
 
-	test('settings fit 320px in Spanish', async ({ browser, baseURL }) => {
-		test.setTimeout(120_000);
-		const context = await browser.newContext({
-			viewport: { width: 320, height: 780 },
-			locale: 'de-DE',
-			timezoneId: 'Europe/Berlin',
+	for (const locale of LOCALES.filter((entry) => entry !== 'de' && entry !== 'en')) {
+		test(`settings fit 320px in ${locale}`, async ({ browser, baseURL }) => {
+			test.setTimeout(120_000);
+			const context = await browser.newContext({
+				viewport: { width: 320, height: 780 },
+				locale: 'de-DE',
+				timezoneId: 'Europe/Berlin',
+			});
+			await setLocale(context, baseURL ?? 'http://localhost:3101', locale);
+			const page = await context.newPage();
+			await setupMember(page);
+			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
+			await dismissOnboarding(page);
+			await expect(page.locator('html')).toHaveAttribute('lang', LANGUAGES[locale].html);
+			await expect(languageSelect(page)).toBeVisible({ timeout: 60_000 });
+			await expectNoHorizontalOverflow(page);
+			await context.close();
 		});
-		await setLocale(context, baseURL ?? 'http://localhost:3101', 'es');
-		const page = await context.newPage();
-		await setupMember(page);
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
-		await dismissOnboarding(page);
-		await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
-		await expect(languageSelect(page)).toBeVisible({ timeout: 60_000 });
-		await expectNoHorizontalOverflow(page);
-		await context.close();
-	});
+	}
 
 	for (const width of [320, 390]) {
 		for (const colorScheme of ['light', 'dark'] as const) {
