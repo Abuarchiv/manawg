@@ -21,7 +21,7 @@ export default {
 			title: 'Kurulum ipuçları aboneliğinden çık',
 			question: 'Evi kurmaya yönelik ipuçlarını kapatmak istiyor musun?',
 			explain:
-				'Ev arkadaşlarını davet etmeni hatırlatan e-postalar artık gelmeyecek. Uygulamada hiçbir şey değişmez.',
+				'Ev arkadaşlarını davet etmeni hatırlatan ya da ilk kişinin katıldığını bildiren e-postalar artık gelmeyecek. Uygulamada hiçbir şey değişmez.',
 			done: 'Kurulum ipuçları artık e-postayla gönderilmeyecek.',
 		},
 		submit: 'Abonelikten çık',

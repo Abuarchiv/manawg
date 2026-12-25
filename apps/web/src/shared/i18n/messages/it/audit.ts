@@ -113,6 +113,7 @@ export default {
 	shoppingBought: { feed: `${v('hai', 'ha')} comprato {name}.` },
 	shoppingReopened: { feed: `${v('hai', 'ha')} rimesso in lista {name}.` },
 	shoppingDeleted: { feed: `${v('hai', 'ha')} rimosso {name} dalla lista della spesa.` },
+	shoppingTripAnnounced: { feed: `${v('vai', 'va')} a fare la spesa.` },
 	shoppingClearedBought: {
 		feed: `${v('hai', 'ha')} rimosso {count, plural, one {# articolo comprato} other {# articoli comprati}}.`,
 	},

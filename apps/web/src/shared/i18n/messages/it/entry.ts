@@ -193,6 +193,10 @@ export default {
 		why: 'Fai entrare i coinquilini: piano pulizie e spese richiedono almeno due persone.',
 		previewLabel: 'Ecco cosa ricevono i tuoi coinquilini:',
 		copyLinkShort: 'Copia link',
+		qr: 'Codice QR',
+		qrTitle: 'Scansiona per entrare',
+		qrAlt: 'Codice QR del link di invito',
+		qrHint: 'C’è qualcuno lì con te? Basta inquadrare il codice con la fotocamera.',
 	},
 	invite: {
 		title: 'Accetta invito',

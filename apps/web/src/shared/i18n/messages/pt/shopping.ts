@@ -16,6 +16,16 @@ export default {
 		reload: 'Recarregar lista',
 	},
 	load: { list: 'Não foi possível carregar a lista de compras' },
+	trip: {
+		action: 'Vou às compras',
+		told: 'Os outros já sabem',
+		nobody:
+			'Neste momento ninguém recebe a notificação. O melhor é falares diretamente com os outros.',
+		unsure: 'Não é certo que a mensagem tenha chegado.',
+		offline: 'Precisas de ligação para isto.',
+		failed: 'Não foi possível enviar. Tenta novamente daqui a pouco.',
+		behind: '{self, select, yes {Seria a tua vez de pagar.} other {Seria a vez de {name} pagar.}}',
+	},
 	suggestions: {
 		lowStock: 'A acabar',
 		frequent: 'Compras frequentes',

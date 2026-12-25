@@ -11,10 +11,9 @@ export default {
 		inDays: 'za {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}',
 	},
 	today: {
-		unassigned: 'Jeszcze nieprzypisane',
+		unassigned: 'Nieprzypisane',
 		choreDetail: '{owner}, {due}',
 		itemMissing: 'Nadal brakuje: {name}',
-		shoppingOpen: 'Zakupy do zrobienia',
 		shoppingDetail:
 			'{count, plural, one {# rzecz do kupienia} few {# rzeczy do kupienia} many {# rzeczy do kupienia} other {# rzeczy do kupienia}}',
 		takeoverOpen: 'Do przejęcia',
@@ -80,8 +79,6 @@ export default {
 		noChore: 'Dziś bez sprzątania',
 		doneToday: 'Na dziś wszystko',
 		nextTurn: 'Twoja kolej, {day}: {title}',
-		afterwards:
-			'{count, plural, one {Potem:} few {Potem jeszcze #:} many {Potem jeszcze #:} other {Potem jeszcze #:}}',
 		noPlan: 'Nie ma jeszcze grafiku sprzątania',
 		addChore: 'Dodaj zadanie',
 		loading: 'Wczytywanie twoich zadań',
@@ -97,6 +94,7 @@ export default {
 		title: 'Wasze mieszkanie jest gotowe',
 		descriptionAlone: 'Wyślij wszystkim link, a będziecie widzieć to samo.',
 		dismiss: 'Ukryj',
+		descriptionSelfIn: 'Jesteś już w mieszkaniu. Zacznijcie od pierwszego wydatku albo zakupów.',
 		descriptionRoommateIn:
 			'{name} już tu jest. Zacznijcie od pierwszego wydatku albo rzeczy na liście zakupów.',
 		addExpense: 'Dodaj wydatek',
@@ -106,6 +104,7 @@ export default {
 		share: 'Udostępnij link',
 		shareLabel: 'Udostępnij link: zaproszenie do mieszkania {wgName}',
 		validUntil: 'Ważne do {date}',
+		sharedOn: 'Udostępniono {date}. Nikt jeszcze nie dołączył.',
 		shared: 'Udostępniono zaproszenie',
 		copied: 'Skopiowano link z zaproszeniem',
 		failed: 'Nie udało się udostępnić',

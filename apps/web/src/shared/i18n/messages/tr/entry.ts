@@ -194,6 +194,10 @@ export default {
 		why: 'Ev arkadaşlarını da çağır: temizlik çizelgesi ve giderler için en az iki kişi gerekir.',
 		previewLabel: 'Ev arkadaşlarına şu mesaj gider:',
 		copyLinkShort: 'Bağlantıyı kopyala',
+		qr: 'QR kodu',
+		qrTitle: 'Katılmak için tara',
+		qrAlt: 'Davet bağlantısının QR kodu',
+		qrHint: 'Yanında biri mi var? Kamerasını koda tutması yeterli.',
 	},
 	invite: {
 		title: 'Daveti kabul et',

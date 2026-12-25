@@ -46,6 +46,14 @@ export default {
 		footer:
 			'Herinneringen komen hooguit eens in de twee dagen van dezelfde persoon, en alleen als je ze hebt aangezet.',
 	},
+	secondMember: {
+		subject: '{name} woont nu ook in {wgName}',
+		preheader: 'Vanaf nu zijn jullie met z’n tweeën.',
+		title: '{name} woont nu ook in {wgName}.',
+		body: 'Vanaf nu kunnen jullie samen uitgaven, schoonmaakrooster en boodschappen bijhouden.',
+		button: 'Huis openen',
+		footer: 'Deze e-mail komt maar één keer, als er in je huis een tweede persoon bij komt.',
+	},
 	soloInvite: {
 		subject: 'Nog alleen in {wgName}',
 		preheader: 'Eén link en je huisgenoten doen mee.',

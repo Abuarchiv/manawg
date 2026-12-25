@@ -198,6 +198,10 @@ export default {
 		why: 'Fais venir tes colocataires\u00a0: il faut être au moins deux pour le planning ménage et les dépenses.',
 		previewLabel: 'Voici ce que tes colocataires recevront\u00a0:',
 		copyLinkShort: 'Copier le lien',
+		qr: 'Code QR',
+		qrTitle: 'Scanner pour rejoindre',
+		qrAlt: 'Code QR du lien d’invitation',
+		qrHint: 'Quelqu’un est à côté de toi\u00a0? Il suffit de viser le code avec l’appareil photo.',
 	},
 	invite: {
 		title: 'Accepter l’invitation',

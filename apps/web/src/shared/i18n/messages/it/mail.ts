@@ -47,6 +47,14 @@ export default {
 		footer:
 			'La stessa persona può inviarti un promemoria al massimo ogni due giorni, e solo se li hai attivati.',
 	},
+	secondMember: {
+		subject: '{name} ora fa parte di {wgName}',
+		preheader: 'Ora siete in due.',
+		title: '{name} ora fa parte di {wgName}.',
+		body: 'Da adesso potete gestire insieme spese, piano pulizie e lista della spesa.',
+		button: 'Apri la casa',
+		footer: 'Questa e-mail arriva una sola volta, quando nella tua casa entra la seconda persona.',
+	},
 	soloInvite: {
 		subject: 'In {wgName} ci sei ancora solo tu',
 		preheader: 'Basta un link e i coinquilini entrano.',

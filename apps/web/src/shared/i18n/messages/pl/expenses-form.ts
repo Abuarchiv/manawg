@@ -51,6 +51,8 @@ export default {
 		notSynced: 'Jeszcze niezsynchronizowane. Zmiana zostanie wysłana, gdy będziesz online.',
 	},
 	split: {
+		alone:
+			'Na razie jesteś tu bez współlokatorów. Wydatek liczy się tylko dla ciebie, możesz go później zmienić.',
 		toggleAria: 'Podział',
 		equal: 'Po równo',
 		equalAria: 'Podział: po równo',

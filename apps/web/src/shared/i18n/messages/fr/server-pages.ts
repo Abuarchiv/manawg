@@ -21,7 +21,7 @@ export default {
 			title: 'Se désabonner des conseils de démarrage',
 			question: 'Te désabonner des conseils pour configurer ta coloc\u00a0?',
 			explain:
-				'Tu ne recevras plus d’e-mail te rappelant d’inviter tes colocataires. Rien ne change dans l’appli.',
+				'Tu ne recevras plus d’e-mail te rappelant d’inviter tes colocataires ou t’annonçant l’arrivée de la première personne. Rien ne change dans l’appli.',
 			done: 'Tu ne recevras plus de conseils de démarrage par e-mail.',
 		},
 		submit: 'Se désabonner',

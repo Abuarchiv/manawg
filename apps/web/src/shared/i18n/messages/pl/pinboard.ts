@@ -139,7 +139,8 @@ export default {
 		save: 'Zapisz',
 	},
 	footer: {
-		reactionAria: 'Reakcja „{label}”: {subject}',
+		reactionAria:
+			'Reakcja „{label}”{count, plural, =0 {} one { (#)} few { (#)} many { (#)} other { (#)}}: {subject}',
 		replies:
 			'{count, plural, =0 {Odpowiedz} one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}',
 		repliesAria: '{label}: {subject}',

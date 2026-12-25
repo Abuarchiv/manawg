@@ -16,6 +16,15 @@ export default {
 		reload: 'Ricarica lista',
 	},
 	load: { list: 'Impossibile caricare la lista della spesa' },
+	trip: {
+		action: 'Vado a fare la spesa',
+		told: 'Gli altri sono avvisati',
+		nobody: 'La notifica ora non arriva a nessuno. Meglio chiedere direttamente.',
+		unsure: 'Non è certo che il messaggio sia arrivato.',
+		offline: 'Per questo serve la connessione.',
+		failed: 'Invio non riuscito. Riprova tra un momento.',
+		behind: '{self, select, yes {Toccherebbe a te pagare.} other {Toccherebbe a {name} pagare.}}',
+	},
 	suggestions: {
 		lowStock: 'In esaurimento',
 		frequent: 'Comprati spesso',

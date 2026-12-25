@@ -83,6 +83,8 @@ export default {
 		statusOpenToYou: 'Moet jou dit nog betalen',
 		statusOpen: 'Nog open',
 		edit: 'Bewerken',
+		ask: 'Navragen',
+		askDraft: 'Over “{description}” van {date} ({amount}): ',
 		menuAria: 'Meer acties: {description}',
 		delete: 'Verwijderen',
 		cancel: 'Annuleren',

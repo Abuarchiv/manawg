@@ -52,6 +52,7 @@ export default {
 		notSynced: 'Ainda não sincronizado. A alteração é enviada quando tiveres ligação.',
 	},
 	split: {
+		alone: 'Ainda não há mais ninguém. A despesa conta só para ti e podes alterá-la depois.',
 		toggleAria: 'Divisão',
 		equal: 'Por igual',
 		equalAria: 'Divisão: por igual',

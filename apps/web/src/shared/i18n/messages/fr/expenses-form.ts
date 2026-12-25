@@ -53,6 +53,8 @@ export default {
 			'Pas encore synchronisé. La modification sera envoyée dès que tu auras une connexion.',
 	},
 	split: {
+		alone:
+			'Il n’y a encore que toi. La dépense ne compte que pour toi, tu pourras la modifier plus tard.',
 		toggleAria: 'Répartition',
 		equal: 'À parts égales',
 		equalAria: 'Répartition\u00a0: à parts égales',

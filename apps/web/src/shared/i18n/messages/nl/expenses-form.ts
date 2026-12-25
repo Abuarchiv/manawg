@@ -52,6 +52,7 @@ export default {
 		notSynced: 'Nog niet gesynchroniseerd. De wijziging wordt verzonden zodra je weer online bent.',
 	},
 	split: {
+		alone: 'Je bent nog alleen. De uitgave telt alleen voor jou, je kunt die later wijzigen.',
 		toggleAria: 'Verdeling',
 		equal: 'Gelijk',
 		equalAria: 'Verdeling: gelijk',

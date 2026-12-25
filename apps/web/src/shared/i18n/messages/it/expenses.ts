@@ -83,6 +83,8 @@ export default {
 		statusOpenToYou: 'Te la deve ancora',
 		statusOpen: 'Ancora da saldare',
 		edit: 'Modifica',
+		ask: 'Chiedi',
+		askDraft: 'Su «{description}», {date} ({amount}): ',
 		menuAria: 'Altre azioni: {description}',
 		delete: 'Elimina',
 		cancel: 'Annulla',

@@ -84,6 +84,8 @@ export default {
 		statusOpenToYou: 'Te doit encore ce montant',
 		statusOpen: 'Encore à régler',
 		edit: 'Modifier',
+		ask: 'Poser une question',
+		askDraft: 'À propos de «\u00a0{description}\u00a0» du {date} ({amount})\u00a0: ',
 		menuAria: 'Autres actions\u00a0: {description}',
 		delete: 'Supprimer',
 		cancel: 'Annuler',

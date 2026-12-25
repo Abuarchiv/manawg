@@ -21,7 +21,7 @@ export default {
 			title: 'Afmelden voor tips bij het instellen',
 			question: 'Afmelden voor tips over het instellen van jullie huis?',
 			explain:
-				'Je krijgt dan geen e-mail meer die je eraan herinnert je huisgenoten uit te nodigen. In de app verandert niets.',
+				'Je krijgt dan geen e-mail meer die je eraan herinnert je huisgenoten uit te nodigen of je vertelt dat de eerste huisgenoot erbij is komen wonen. In de app verandert niets.',
 			done: 'Je krijgt geen tips bij het instellen meer per e-mail.',
 		},
 		submit: 'Afmelden',

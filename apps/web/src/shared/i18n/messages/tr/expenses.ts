@@ -83,6 +83,8 @@ export default {
 		statusOpenToYou: 'Sana hâlâ borçlu',
 		statusOpen: 'Hâlâ açık',
 		edit: 'Düzenle',
+		ask: 'Soru sor',
+		askDraft: '“{description}” ({date}, {amount}) hakkında: ',
 		menuAria: 'Diğer işlemler: {description}',
 		delete: 'Sil',
 		cancel: 'Vazgeç',

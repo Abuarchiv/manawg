@@ -25,6 +25,11 @@ export default {
 		title: 'ManaWG-test',
 		body: 'Meldingen werken voor {wgName}.',
 	},
+	choreReminder: {
+		title: 'Herinnering',
+		sinceDay: '{actorName} herinnert je: {title} staat sinds {day} open.',
+		sinceDate: '{actorName} herinnert je: {title} staat sinds {date} open.',
+	},
 	expenseCreated: {
 		title: 'Nieuwe uitgave',
 		body: '{actorName} heeft {title} voor {amount} ingevoerd in {wgName}.',
@@ -94,6 +99,10 @@ export default {
 		body: '{actorName} heeft {title} op de boodschappenlijst van {wgName} gezet.',
 		bodyMany:
 			'{actorName} heeft {count, plural, one {1 artikel} other {{count, number, ::group-off} artikelen}} op de boodschappenlijst gezet.',
+	},
+	shoppingTrip: {
+		title: 'Boodschappenlijst',
+		body: '{actorName} gaat boodschappen doen. Er {count, plural, one {staat 1 ding} other {staan {count, number, ::group-off} dingen}} op de lijst. Ontbreekt er nog iets?',
 	},
 	eventCreated: {
 		title: 'Nieuwe afspraak',

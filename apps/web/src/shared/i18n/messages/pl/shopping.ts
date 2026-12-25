@@ -16,6 +16,16 @@ export default {
 		reload: 'Wczytaj listę ponownie',
 	},
 	load: { list: 'Nie udało się wczytać listy zakupów' },
+	trip: {
+		action: 'Idę na zakupy',
+		told: 'Inni już wiedzą',
+		nobody: 'Teraz nikt nie dostanie tego powiadomienia. Najlepiej zapytaj innych bezpośrednio.',
+		unsure: 'Nie ma pewności, czy wiadomość dotarła.',
+		offline: 'Do tego potrzebne jest połączenie.',
+		failed: 'Nie udało się wysłać. Spróbuj ponownie za chwilę.',
+		behind:
+			'{self, select, yes {Teraz wypadałaby twoja kolej na płacenie.} other {Teraz wypadałaby kolej na płacenie: {name}.}}',
+	},
 	suggestions: {
 		lowStock: 'Kończy się',
 		frequent: 'Często kupowane',

@@ -21,7 +21,7 @@ export default {
 			title: 'Rezygnacja ze wskazówek na początek',
 			question: 'Zrezygnować ze wskazówek o konfiguracji mieszkania?',
 			explain:
-				'Nie dostaniesz już e-maila z przypomnieniem o zaproszeniu współlokatorów. W aplikacji nic się nie zmienia.',
+				'Nie dostaniesz już e-maila z przypomnieniem o zaproszeniu współlokatorów ani z informacją, że wprowadziła się pierwsza osoba. W aplikacji nic się nie zmienia.',
 			done: 'Wskazówki o konfiguracji nie będą już przychodzić e-mailem.',
 		},
 		submit: 'Zrezygnuj',

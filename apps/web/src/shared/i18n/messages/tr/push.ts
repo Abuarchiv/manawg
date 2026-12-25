@@ -25,6 +25,11 @@ export default {
 		title: 'ManaWG testi',
 		body: '{wgName}: bildirimler çalışıyor.',
 	},
+	choreReminder: {
+		title: 'Hatırlatma',
+		sinceDay: '{actorName} hatırlatıyor: {title} görevi {day} gününden beri bekliyor.',
+		sinceDate: '{actorName} hatırlatıyor: {title} görevi {date} tarihinden beri bekliyor.',
+	},
 	expenseCreated: {
 		title: 'Yeni gider',
 		body: '{wgName}: {actorName} gider ekledi: {title}, {amount}.',
@@ -94,6 +99,10 @@ export default {
 		body: '{wgName}: {actorName} alışveriş listesine ekledi: {title}.',
 		bodyMany:
 			'{actorName} alışveriş listesine {count, plural, one {1 ürün} other {{count, number, ::group-off} ürün}} ekledi.',
+	},
+	shoppingTrip: {
+		title: 'Alışveriş listesi',
+		body: '{actorName} alışverişe çıkıyor. Listede {count, plural, one {1 ürün} other {{count, number, ::group-off} ürün}} var. Eksik var mı?',
 	},
 	eventCreated: {
 		title: 'Yeni etkinlik',

@@ -107,6 +107,7 @@ export default {
 	shoppingBought: { feed: `${v('as acheté', 'a acheté')} {name}.` },
 	shoppingReopened: { feed: `${v('as rouvert', 'a rouvert')} {name}.` },
 	shoppingDeleted: { feed: `${v('as retiré', 'a retiré')} {name} de la liste de courses.` },
+	shoppingTripAnnounced: { feed: `${v('vas', 'va')} faire les courses.` },
 	shoppingClearedBought: {
 		feed: `${v('as retiré', 'a retiré')} {count, plural, one {# article acheté} other {# articles achetés}}.`,
 	},

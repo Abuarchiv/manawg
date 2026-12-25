@@ -16,6 +16,17 @@ export default {
 		reload: 'Recharger la liste',
 	},
 	load: { list: 'Impossible de charger la liste de courses' },
+	trip: {
+		action: 'Je vais faire les courses',
+		told: 'Les autres sont au courant',
+		nobody:
+			'Personne ne reçoit cette notification pour l’instant. Demande plutôt directement aux autres.',
+		unsure: 'Pas sûr que le message soit arrivé.',
+		offline: 'Il te faut une connexion pour ça.',
+		failed: 'Envoi impossible. Réessaie dans un instant.',
+		behind:
+			'{self, select, yes {Côté paiement, ce serait ton tour.} other {Côté paiement, ce serait au tour de {name}.}}',
+	},
 	suggestions: {
 		lowStock: 'Bientôt à court',
 		frequent: 'Souvent acheté',

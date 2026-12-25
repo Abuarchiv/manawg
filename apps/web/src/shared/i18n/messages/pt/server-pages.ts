@@ -21,7 +21,7 @@ export default {
 			title: 'Deixar de receber dicas de configuração',
 			question: 'Deixar de receber dicas para configurar a casa?',
 			explain:
-				'Já não vais receber nenhum e-mail a lembrar-te de convidar os teus colegas de casa. Na app nada muda.',
+				'Deixas de receber e-mails a lembrar-te de convidar os teus colegas de casa ou a avisar que já entrou a primeira pessoa. Na app nada muda.',
 			done: 'Já não vais receber dicas de configuração por e-mail.',
 		},
 		submit: 'Cancelar subscrição',

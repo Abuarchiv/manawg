@@ -21,7 +21,7 @@ export default {
 			title: 'Disattiva i consigli per iniziare',
 			question: 'Disattivare i consigli per configurare la casa?',
 			explain:
-				'Non riceverai più l’e-mail che ti ricorda di invitare i coinquilini. Nell’app non cambia nulla.',
+				'Non riceverai più le e-mail che ti ricordano di invitare i coinquilini o ti avvisano che è entrata la prima persona. Nell’app non cambia nulla.',
 			done: 'Non riceverai più consigli per iniziare via e-mail.',
 		},
 		submit: 'Disattiva',

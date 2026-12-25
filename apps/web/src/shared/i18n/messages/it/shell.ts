@@ -8,6 +8,7 @@ export default {
 		title: 'ManaWG come app',
 		done: 'Ho capito',
 		ios: {
+			push: 'Su iPhone e iPad, ManaWG può inviarti promemoria solo dalla schermata Home.',
 			share: {
 				title: 'Tocca «Condividi»',
 				detail: 'Nelle versioni recenti di Safari è nel menu della barra degli indirizzi.',
@@ -42,6 +43,7 @@ export default {
 		label: 'Installa l’app',
 		title: 'ManaWG come app',
 		description: 'Senza la barra del browser',
+		reminds: 'Così ManaWG può inviarti promemoria',
 		dismiss: 'Nascondi l’invito a installare',
 		install: 'Installa',
 	},

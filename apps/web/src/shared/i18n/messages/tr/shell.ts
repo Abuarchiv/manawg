@@ -8,6 +8,7 @@ export default {
 		title: 'Uygulama olarak ManaWG',
 		done: 'Anladım',
 		ios: {
+			push: 'iPhone ve iPad’de ManaWG sana yalnızca Ana Ekran’dan açıldığında hatırlatma gönderebilir.',
 			share: {
 				title: '“Paylaş” seçeneğine dokun',
 				detail: 'Safari’nin yeni sürümlerinde adres çubuğu menüsünde bulunur.',
@@ -42,6 +43,7 @@ export default {
 		label: 'Uygulamayı yükle',
 		title: 'Uygulama olarak ManaWG',
 		description: 'Tarayıcı çubuğu olmadan',
+		reminds: 'ManaWG sana hatırlatma gönderebilsin diye',
 		dismiss: 'Yükleme önerisini gizle',
 		install: 'Yükle',
 	},

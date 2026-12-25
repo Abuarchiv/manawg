@@ -47,6 +47,14 @@ export default {
 		footer:
 			'Przypomnienia od tej samej osoby przychodzą najwyżej raz na dwa dni i tylko wtedy, gdy masz je włączone.',
 	},
+	secondMember: {
+		subject: '{wgName}: {name} mieszka teraz z tobą',
+		preheader: 'Od teraz w mieszkaniu są dwie osoby.',
+		title: '{name} mieszka teraz z tobą w mieszkaniu {wgName}.',
+		body: 'Od teraz możecie razem prowadzić wydatki, grafik sprzątania i zakupy.',
+		button: 'Otwórz mieszkanie',
+		footer: 'Ten e-mail przychodzi tylko raz, gdy do twojego mieszkania dołącza druga osoba.',
+	},
 	soloInvite: {
 		subject: '{wgName}: nadal jesteś tu bez współlokatorów',
 		preheader: 'Wystarczy jeden link, żeby współlokatorzy dołączyli.',

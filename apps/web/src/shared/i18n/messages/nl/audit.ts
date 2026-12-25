@@ -102,6 +102,7 @@ export default {
 	shoppingBought: { feed: `${have} {name} gekocht.` },
 	shoppingReopened: { feed: `${have} {name} weer op de lijst gezet.` },
 	shoppingDeleted: { feed: `${have} {name} van de boodschappenlijst verwijderd.` },
+	shoppingTripAnnounced: { feed: `${v('gaat', 'gaat')} boodschappen doen.` },
 	shoppingClearedBought: {
 		feed: `${have} {count, plural, one {# gekocht artikel} other {# gekochte artikelen}} verwijderd.`,
 	},

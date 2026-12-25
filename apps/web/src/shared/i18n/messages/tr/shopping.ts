@@ -16,6 +16,15 @@ export default {
 		reload: 'Listeyi yeniden yükle',
 	},
 	load: { list: 'Alışveriş listesi yüklenemedi' },
+	trip: {
+		action: 'Alışverişe gidiyorum',
+		told: 'Diğerlerinin haberi var',
+		nobody: 'Bu bildirim şu an kimseye ulaşmıyor. En iyisi diğerlerine doğrudan sor.',
+		unsure: 'Mesajın ulaşıp ulaşmadığı kesin değil.',
+		offline: 'Bunun için bağlantı gerekiyor.',
+		failed: 'Gönderilemedi. Birazdan tekrar dene.',
+		behind: '{self, select, yes {Ödeme sırası sende.} other {Ödeme sırası: {name}.}}',
+	},
 	suggestions: {
 		lowStock: 'Azalıyor',
 		frequent: 'Sık alınanlar',

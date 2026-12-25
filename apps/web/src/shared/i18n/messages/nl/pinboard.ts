@@ -136,7 +136,7 @@ export default {
 		save: 'Opslaan',
 	},
 	footer: {
-		reactionAria: 'Reactie “{label}”: {subject}',
+		reactionAria: 'Reactie “{label}”{count, plural, =0 {} other { (#)}}: {subject}',
 		replies: '{count, plural, =0 {Antwoorden} one {# antwoord} other {# antwoorden}}',
 		repliesAria: '{label}: {subject}',
 		/** A reply has been started and not sent. */

@@ -8,6 +8,7 @@ export default {
 		title: 'ManaWG en appli',
 		done: 'Compris',
 		ios: {
+			push: 'Sur iPhone et iPad, ManaWG ne peut t’envoyer des rappels que depuis l’écran d’accueil.',
 			share: {
 				title: 'Touche «\u00a0Partager\u00a0»',
 				detail: 'Dans les versions récentes de Safari, c’est dans le menu de la barre d’adresse.',
@@ -42,6 +43,7 @@ export default {
 		label: 'Installer l’appli',
 		title: 'ManaWG en appli',
 		description: 'Sans la barre du navigateur',
+		reminds: 'Pour que ManaWG puisse t’envoyer des rappels',
 		dismiss: 'Masquer l’invite d’installation',
 		install: 'Installer',
 	},

@@ -45,6 +45,14 @@ export default {
 		footer:
 			'Os lembretes da mesma pessoa chegam no máximo de dois em dois dias e só se os tiveres ativado.',
 	},
+	secondMember: {
+		subject: '{name} agora também mora em {wgName}',
+		preheader: 'A partir de agora são duas pessoas.',
+		title: '{name} agora também mora em {wgName}.',
+		body: 'A partir de agora podem gerir em conjunto as despesas, a escala de limpezas e as compras.',
+		button: 'Abrir a casa',
+		footer: 'Este e-mail só é enviado uma vez, quando entra a segunda pessoa na tua casa.',
+	},
 	soloInvite: {
 		subject: 'Ainda não há mais ninguém em {wgName}',
 		preheader: 'Basta um link para os teus colegas de casa entrarem.',

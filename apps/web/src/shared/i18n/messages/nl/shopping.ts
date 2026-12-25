@@ -16,6 +16,16 @@ export default {
 		reload: 'Lijst opnieuw laden',
 	},
 	load: { list: 'De boodschappenlijst kon niet worden geladen' },
+	trip: {
+		action: 'Ik ga boodschappen doen',
+		told: 'De anderen weten het',
+		nobody: 'Niemand krijgt nu deze melding. Vraag de anderen liever rechtstreeks.',
+		unsure: 'Het is niet zeker of het bericht is aangekomen.',
+		offline: 'Hiervoor heb je verbinding nodig.',
+		failed: 'Kon niet worden verzonden. Probeer het zo nog eens.',
+		behind:
+			'{self, select, yes {Jij zou nu aan de beurt zijn om te betalen.} other {{name} zou nu aan de beurt zijn om te betalen.}}',
+	},
 	suggestions: {
 		lowStock: 'Bijna op',
 		frequent: 'Vaak gekocht',

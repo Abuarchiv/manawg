@@ -202,6 +202,10 @@ export default {
 		why: 'Haal je huisgenoten erbij: voor het schoonmaakrooster en de uitgaven zijn er minstens twee nodig.',
 		previewLabel: 'Dit ontvangen je huisgenoten:',
 		copyLinkShort: 'Link kopiëren',
+		qr: 'QR-code',
+		qrTitle: 'Scan om deel te nemen',
+		qrAlt: 'QR-code van de uitnodigingslink',
+		qrHint: 'Is er nu iemand bij je? Die kan gewoon de camera op de code richten.',
 	},
 	invite: {
 		title: 'Uitnodiging accepteren',

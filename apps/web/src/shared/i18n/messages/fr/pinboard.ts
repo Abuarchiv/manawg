@@ -140,7 +140,8 @@ export default {
 		save: 'Enregistrer',
 	},
 	footer: {
-		reactionAria: 'Réaction «\u00a0{label}\u00a0»\u00a0: {subject}',
+		reactionAria:
+			'Réaction «\u00a0{label}\u00a0»{count, plural, =0 {} other { (#)}}\u00a0: {subject}',
 		replies: '{count, plural, =0 {Répondre} one {# réponse} other {# réponses}}',
 		repliesAria: '{label}\u00a0: {subject}',
 		/** A reply has been started and not sent. */

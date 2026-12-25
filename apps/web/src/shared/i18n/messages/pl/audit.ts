@@ -115,6 +115,7 @@ export default {
 	shoppingBought: { feed: `${v('kupujesz', 'kupuje')}: {name}.` },
 	shoppingReopened: { feed: `${v('przywracasz', 'przywraca')} na listę: {name}.` },
 	shoppingDeleted: { feed: `${v('usuwasz', 'usuwa')} z listy zakupów: {name}.` },
+	shoppingTripAnnounced: { feed: `${v('idziesz', 'idzie')} na zakupy.` },
 	shoppingClearedBought: {
 		feed: `${v('usuwasz', 'usuwa')} {count, plural, one {# kupioną rzecz} few {# kupione rzeczy} many {# kupionych rzeczy} other {# kupionej rzeczy}}.`,
 	},

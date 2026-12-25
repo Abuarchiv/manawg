@@ -25,6 +25,11 @@ export default {
 		title: 'Teste do ManaWG',
 		body: 'As notificações de {wgName} estão a funcionar.',
 	},
+	choreReminder: {
+		title: 'Lembrete',
+		sinceDay: '{actorName} lembra-te: {title} está por fazer desde {day}.',
+		sinceDate: '{actorName} lembra-te: {title} está por fazer desde {date}.',
+	},
 	expenseCreated: {
 		title: 'Nova despesa',
 		body: '{actorName} adicionou {title} no valor de {amount} em {wgName}.',
@@ -94,6 +99,10 @@ export default {
 		body: '{actorName} adicionou {title} à lista de compras em {wgName}.',
 		bodyMany:
 			'{actorName} adicionou {count, plural, one {1 artigo} other {{count, number, ::group-off} artigos}} à lista de compras.',
+	},
+	shoppingTrip: {
+		title: 'Lista de compras',
+		body: '{actorName} vai às compras. {count, plural, one {Há 1 coisa} other {Há {count, number, ::group-off} coisas}} na lista. Falta alguma coisa?',
 	},
 	eventCreated: {
 		title: 'Novo evento',

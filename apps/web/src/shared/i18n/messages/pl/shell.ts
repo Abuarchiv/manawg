@@ -8,6 +8,7 @@ export default {
 		title: 'ManaWG jako aplikacja',
 		done: 'Rozumiem',
 		ios: {
+			push: 'Na iPhonie i iPadzie ManaWG może ci przypominać tylko z ekranu początkowego.',
 			share: {
 				title: 'Stuknij „Udostępnij”',
 				detail: 'W nowszych wersjach Safari ta opcja jest w menu paska adresu.',
@@ -42,6 +43,7 @@ export default {
 		label: 'Zainstaluj aplikację',
 		title: 'ManaWG jako aplikacja',
 		description: 'Bez paska przeglądarki',
+		reminds: 'Aby dostawać przypomnienia z ManaWG',
 		dismiss: 'Ukryj podpowiedź o instalacji',
 		install: 'Zainstaluj',
 	},

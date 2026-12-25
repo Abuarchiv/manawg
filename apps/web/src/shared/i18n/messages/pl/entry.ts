@@ -196,6 +196,10 @@ export default {
 		why: 'Zaproś współlokatorów: grafik sprzątania i wydatki wymagają co najmniej dwóch osób.',
 		previewLabel: 'To dostaną twoi współlokatorzy:',
 		copyLinkShort: 'Kopiuj link',
+		qr: 'Kod QR',
+		qrTitle: 'Zeskanuj, aby dołączyć',
+		qrAlt: 'Kod QR z linkiem z zaproszeniem',
+		qrHint: 'Ktoś jest obok? Wystarczy skierować aparat na kod.',
 	},
 	invite: {
 		title: 'Przyjmij zaproszenie',

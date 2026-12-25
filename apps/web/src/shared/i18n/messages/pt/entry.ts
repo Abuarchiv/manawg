@@ -205,6 +205,10 @@ export default {
 		why: 'Traz os teus colegas de casa: a escala de limpezas e as despesas precisam de pelo menos duas pessoas.',
 		previewLabel: 'É isto que os teus colegas de casa recebem:',
 		copyLinkShort: 'Copiar link',
+		qr: 'Código QR',
+		qrTitle: 'Lê o código para entrar',
+		qrAlt: 'Código QR do link de convite',
+		qrHint: 'Há alguém por perto? Basta apontar a câmara para o código.',
 	},
 	invite: {
 		title: 'Aceitar convite',

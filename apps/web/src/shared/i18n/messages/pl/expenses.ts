@@ -83,6 +83,8 @@ export default {
 		statusOpenToYou: 'Jeszcze do oddania tobie',
 		statusOpen: 'Do zapłaty',
 		edit: 'Edytuj',
+		ask: 'Zapytaj',
+		askDraft: 'W sprawie „{description}” z {date} ({amount}): ',
 		menuAria: 'Więcej działań: {description}',
 		delete: 'Usuń',
 		cancel: 'Anuluj',

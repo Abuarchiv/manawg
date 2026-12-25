@@ -115,6 +115,7 @@ export default {
 	shoppingBought: { feed: `{name} ${v('aldın', 'aldı')}.` },
 	shoppingReopened: { feed: `{name} kaydını listeye yeniden ${v('ekledin', 'ekledi')}.` },
 	shoppingDeleted: { feed: `alışveriş listesinden {name} kaydını ${v('kaldırdın', 'kaldırdı')}.` },
+	shoppingTripAnnounced: { feed: `alışverişe ${v('çıktın', 'çıktı')}.` },
 	shoppingClearedBought: {
 		feed: `{count, plural, one {alınan # ürünü} other {alınan # ürünü}} ${v('kaldırdın', 'kaldırdı')}.`,
 	},

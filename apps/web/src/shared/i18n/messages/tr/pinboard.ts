@@ -136,7 +136,7 @@ export default {
 		save: 'Kaydet',
 	},
 	footer: {
-		reactionAria: '“{label}” tepkisi: {subject}',
+		reactionAria: '“{label}” tepkisi{count, plural, =0 {} other { (#)}}: {subject}',
 		replies: '{count, plural, =0 {Yanıtla} one {# yanıt} other {# yanıt}}',
 		repliesAria: '{label}: {subject}',
 		/** A reply has been started and not sent. */

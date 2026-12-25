@@ -113,6 +113,7 @@ export default {
 	shoppingBought: { feed: `${v('compraste', 'comprou')} {name}.` },
 	shoppingReopened: { feed: `${v('reabriste', 'reabriu')} {name}.` },
 	shoppingDeleted: { feed: `${v('removeste', 'removeu')} {name} da lista de compras.` },
+	shoppingTripAnnounced: { feed: `${v('vais', 'vai')} às compras.` },
 	shoppingClearedBought: {
 		feed: `${v('removeste', 'removeu')} {count, plural, one {# artigo comprado} other {# artigos comprados}}.`,
 	},

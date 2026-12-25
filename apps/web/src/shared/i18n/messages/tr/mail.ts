@@ -44,6 +44,14 @@ export default {
 		footer:
 			'Aynı kişiden en fazla iki günde bir hatırlatma gelir; bunun için hatırlatmaların açık olması gerekir.',
 	},
+	secondMember: {
+		subject: '{wgName}: {name} eve katıldı',
+		preheader: 'Artık iki kişisiniz.',
+		title: '{wgName}: {name} eve katıldı.',
+		body: 'Artık giderleri, temizlik çizelgesini ve alışverişi birlikte yürütebilirsiniz.',
+		button: 'Evi aç',
+		footer: 'Bu e-posta yalnızca bir kez, evine ikinci kişi katıldığında gelir.',
+	},
 	soloInvite: {
 		subject: '{wgName}: hâlâ tek başınasın',
 		preheader: 'Tek bir bağlantıyla ev arkadaşların katılır.',

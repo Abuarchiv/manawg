@@ -52,6 +52,7 @@ export default {
 		notSynced: 'Non ancora sincronizzata. La modifica verrà inviata quando torni online.',
 	},
 	split: {
+		alone: 'Per ora ci sei solo tu. La spesa conta solo per te, potrai modificarla dopo.',
 		toggleAria: 'Divisione',
 		equal: 'Parti uguali',
 		equalAria: 'Divisione: parti uguali',

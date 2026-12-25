@@ -8,6 +8,7 @@ export default {
 		title: 'ManaWG als app',
 		done: 'Begrepen',
 		ios: {
+			push: 'Op iPhone en iPad kan ManaWG je alleen vanaf het beginscherm herinneren.',
 			share: {
 				title: 'Tik op “Deel”',
 				detail: 'In nieuwere versies van Safari staat dit in het menu van de adresbalk.',
@@ -42,6 +43,7 @@ export default {
 		label: 'App installeren',
 		title: 'ManaWG als app',
 		description: 'Zonder browserbalk',
+		reminds: 'Zodat ManaWG je kan herinneren',
 		dismiss: 'Installatietip verbergen',
 		install: 'Installeren',
 	},

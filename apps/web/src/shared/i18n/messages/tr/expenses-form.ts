@@ -52,6 +52,7 @@ export default {
 		notSynced: 'Henüz eşitlenmedi. Değişiklik, çevrimiçi olduğunda gönderilecek.',
 	},
 	split: {
+		alone: 'Henüz yalnızsın. Gider yalnızca sana yazılır, sonra değiştirebilirsin.',
 		toggleAria: 'Bölüşüm',
 		equal: 'Eşit',
 		equalAria: 'Bölüşüm: Eşit',

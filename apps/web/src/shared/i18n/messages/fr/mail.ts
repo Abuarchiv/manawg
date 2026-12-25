@@ -48,6 +48,14 @@ export default {
 		footer:
 			'Les rappels d’une même personne arrivent au plus une fois tous les deux jours, et seulement si tu les as activés.',
 	},
+	secondMember: {
+		subject: '{name} a rejoint {wgName}',
+		preheader: 'Vous êtes maintenant deux.',
+		title: '{name} a rejoint {wgName}.',
+		body: 'Vous pouvez désormais gérer ensemble les dépenses, le planning ménage et les courses.',
+		button: 'Ouvrir la coloc',
+		footer: 'Cet e-mail n’arrive qu’une fois, quand une deuxième personne rejoint ta coloc.',
+	},
 	soloInvite: {
 		subject: 'Personne d’autre pour l’instant dans {wgName}',
 		preheader: 'Un lien suffit pour que tes colocs te rejoignent.',

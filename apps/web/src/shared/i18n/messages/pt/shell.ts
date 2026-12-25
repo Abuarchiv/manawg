@@ -8,6 +8,7 @@ export default {
 		title: 'ManaWG como app',
 		done: 'Percebi',
 		ios: {
+			push: 'No iPhone e no iPad, o ManaWG só te consegue enviar lembretes a partir do ecrã principal.',
 			share: {
 				title: 'Toca em “Partilhar”',
 				detail: 'Nas versões recentes do Safari está no menu da barra de endereço.',
@@ -42,6 +43,7 @@ export default {
 		label: 'Instalar app',
 		title: 'ManaWG como app',
 		description: 'Sem a barra do browser',
+		reminds: 'Para receberes lembretes',
 		dismiss: 'Ocultar o aviso de instalação',
 		install: 'Instalar',
 	},
