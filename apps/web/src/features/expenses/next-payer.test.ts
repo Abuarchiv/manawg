@@ -16,11 +16,7 @@ const expense = (paidByMemberId: string, amountCents: number) => ({
 
 test('names who is behind once the gap is clear', () => {
 	const expenses = [expense('alex', 600), expense('alex', 400), expense('alex', 200)];
-	assert.deepEqual(furthestBehind(expenses, members), {
-		memberId: 'mina',
-		name: 'mina',
-		cents: 600,
-	});
+	assert.deepEqual(furthestBehind(expenses, members), { memberId: 'mina', name: 'mina' });
 });
 
 test('a gap under ten euros, few expenses or one person say nothing', () => {

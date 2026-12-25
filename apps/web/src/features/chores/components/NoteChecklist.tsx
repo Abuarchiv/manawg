@@ -5,7 +5,7 @@ import { useId } from 'react';
 const Checkbox = dynamic(
 	() =>
 		import('@/components/animate-ui/components/base/checkbox').then((module) => module.Checkbox),
-	{ ssr: false, loading: () => <span className="size-5 shrink-0" /> },
+	{ ssr: false, loading: () => <span className="size-6 shrink-0" /> },
 );
 
 /** The lines of a note to tick while at it. Nothing is stored and nothing waits for a tick. */

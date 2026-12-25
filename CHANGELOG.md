@@ -14,8 +14,8 @@ settled.
   already in the input, below anything typed before; nothing is sent by itself. Nothing to do on a
   self-hosted instance.
 - When one person in the flat is clearly furthest behind on money (10 € or more, from three
-  expenses on), the shopping list says so in one line. No notification. Nothing to do on a
-  self-hosted instance.
+  expenses on), the shopping list says that it would be their turn to pay, without an amount and
+  without a notification. Nothing to do on a self-hosted instance.
 - Fixed costs that leave out someone who moved in later are named in one row to whoever may change
   them. It shows each share before and after and takes them in from the next booking on; booked
   expenses stay as they are. Custom amounts are changed by hand. Nothing to do on a self-hosted

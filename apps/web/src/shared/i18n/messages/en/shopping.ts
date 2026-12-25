@@ -24,7 +24,7 @@ export default {
 		offline: 'You need a connection for this.',
 		failed: 'Could not be sent. Try again in a moment.',
 		behind:
-			'{self, select, yes {You are} other {{name} is}} furthest behind on money right now ({amount}).',
+			'{self, select, yes {It would be your turn to pay.} other {It would be {name}’s turn to pay.}}',
 	},
 	suggestions: {
 		lowStock: 'Running low',

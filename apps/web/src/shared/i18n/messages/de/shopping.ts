@@ -21,7 +21,7 @@ export default {
 		offline: 'Dafür brauchst du eine Verbindung.',
 		failed: 'Konnte nicht gesendet werden. Versuche es gleich erneut.',
 		behind:
-			'{self, select, yes {Du liegst} other {{name} liegt}} beim Geld gerade am weitesten im Minus ({amount}).',
+			'{self, select, yes {Mit Bezahlen wärst du dran.} other {Mit Bezahlen wäre {name} dran.}}',
 	},
 	suggestions: {
 		lowStock: 'Bald leer',

@@ -42,6 +42,7 @@ export function ChoreCompleteDialog({
 	onConfirm: () => void;
 }): ReactElement {
 	const t = useTranslations('chores.completeDialog');
+	const tDetails = useTranslations('chores.details');
 	const checklist = noteChecklist(notes);
 	const upNext =
 		nextAssignee === undefined
@@ -71,7 +72,7 @@ export function ChoreCompleteDialog({
 				</AlertDialogHeader>
 				{checklist && (
 					<div className="flex max-h-[35dvh] shrink-0 flex-col overflow-y-auto rounded-lg bg-muted px-3 py-2">
-						<p className="text-sm font-medium">{t('notesLabel')}</p>
+						<p className="text-sm font-medium">{tDetails('notes')}</p>
 						<NoteChecklist lines={checklist} />
 					</div>
 				)}

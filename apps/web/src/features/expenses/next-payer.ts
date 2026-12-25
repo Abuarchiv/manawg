@@ -13,7 +13,7 @@ export function furthestBehind(
 	expenses: Parameters<typeof computeNetBalances>[0],
 	members: ReadonlyArray<{ id: string; name: string; active: boolean }>,
 	payments: readonly ExpensePaymentInput[] = [],
-): { memberId: string; name: string; cents: number } | null {
+): { memberId: string; name: string } | null {
 	if (expenses.length < MIN_EXPENSES) return null;
 	const living = new Set(members.filter((member) => member.active).map((member) => member.id));
 	const [lowest, next] = computeNetBalances(
@@ -26,5 +26,5 @@ export function furthestBehind(
 	if (!lowest || !next || lowest.cents >= 0 || next.cents - lowest.cents < CLEAR_GAP_CENTS) {
 		return null;
 	}
-	return { memberId: lowest.memberId, name: lowest.memberName, cents: -lowest.cents };
+	return { memberId: lowest.memberId, name: lowest.memberName };
 }

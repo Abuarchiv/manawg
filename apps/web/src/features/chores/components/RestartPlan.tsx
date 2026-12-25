@@ -20,10 +20,13 @@ export function RestartPlan({
 	nameOf,
 }: {
 	restart: ChoresPageState['restart'];
-	nameOf: (memberId: string | null) => string;
+	nameOf: (memberId: string) => string;
 }) {
 	const t = useTranslations('chores.restart');
+	const tFinished = useTranslations('chores.finished');
 	const locale = useLocale() as Locale;
+	const day = (dueAt: string) =>
+		capitalised(formatDay(dueAt, locale, { weekday: 'short', day: 'numeric', month: 'short' }));
 	const { count, shown, busy, error } = restart;
 	return (
 		<>
@@ -57,16 +60,9 @@ export function RestartPlan({
 											{chore.title}
 										</span>
 										<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
-											{t('row', {
-												day: capitalised(
-													formatDay(nextDueAt, locale, {
-														weekday: 'short',
-														day: 'numeric',
-														month: 'short',
-													}),
-												),
-												name: nameOf(chore.assignedMemberId),
-											})}
+											{chore.assignedMemberId
+												? t('row', { day: day(nextDueAt), name: nameOf(chore.assignedMemberId) })
+												: tFinished('nextFree', { day: day(nextDueAt) })}
 										</span>
 									</span>
 								</li>
