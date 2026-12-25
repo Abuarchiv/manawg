@@ -100,6 +100,7 @@ export default {
 	},
 	receipts: {
 		total: ['suma', 'suma pln', 'razem', 'łącznie', 'do zapłaty', 'należność', 'total'],
+		subtotal: ['suma częściowa'],
 		ignore: [
 			...['gotówka', 'gotówką', 'reszta', 'wpłacono', 'karta płatnicza', 'kartą', 'płatność'],
 			...['ptu', 'vat', 'podatek', 'sprzedaż opodatkowana', 'sprzed. opod', 'rabat', 'opust'],
@@ -108,7 +109,15 @@ export default {
 			...['zapłacone przez', 'opłacone przez', 'zapłacił', 'zapłaciła'],
 			...['płacił', 'płaciła', 'płatnik:'],
 		],
-		paymentMeans: ['karta', 'kartą', 'karta kredytowa', 'blik', 'zbliżeniowo', 'paypal'],
+		paymentMeans: [
+			'zapłacono',
+			'karta',
+			'kartą',
+			'karta kredytowa',
+			'blik',
+			'zbliżeniowo',
+			'paypal',
+		],
 	},
 	things: {
 		chores: {

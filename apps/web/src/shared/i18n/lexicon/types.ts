@@ -80,6 +80,8 @@ export interface Lexicon {
 	receipts: {
 		/** Labels the sum of a receipt. */
 		total: Words;
+		/** Labels an interim sum, which a total beats. */
+		subtotal: Words;
 		/** Labels a line that is no purchase: cash, change, tax. */
 		ignore: Words;
 		paidBy: Words;

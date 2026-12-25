@@ -124,12 +124,14 @@ export default {
 	},
 	receipts: {
 		total: ['totaal', 'totaalbedrag', 'totaal te betalen', 'te betalen'],
+		subtotal: ['subtotaal'],
 		ignore: [
 			...['contant', 'wisselgeld', 'terug', 'gegeven', 'ontvangen', 'btw'],
-			...['pin', 'pinnen', 'pinbetaling', 'bancontact', 'maestro', 'v pay', 'vpay', 'subtotaal'],
+			...['pin', 'pinnen', 'pinbetaling', 'bancontact', 'maestro', 'v pay', 'vpay'],
 		],
 		paidBy: ['betaald door', 'voorgeschoten door'],
 		paymentMeans: [
+			'betaald met',
 			'pin',
 			'pinpas',
 			'betaalpas',

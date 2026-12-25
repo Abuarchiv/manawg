@@ -104,9 +104,10 @@ export default {
 	},
 	receipts: {
 		total: ['summe', 'gesamt', 'gesamtsumme', 'gesamtbetrag', 'insgesamt', 'total', 'zu zahlen'],
+		subtotal: ['zwischensumme'],
 		ignore: ['bar', 'gegeben', 'rückgeld', 'mwst', 'ust', 'mehrwertsteuer', 'steuer'],
 		paidBy: ['bezahlt von', 'von:'],
-		paymentMeans: ['karte', 'kreditkarte', 'girocard', 'ec', 'kartenzahlung'],
+		paymentMeans: ['bezahlt mit', 'karte', 'kreditkarte', 'girocard', 'ec', 'kartenzahlung'],
 	},
 	things: {
 		chores: {

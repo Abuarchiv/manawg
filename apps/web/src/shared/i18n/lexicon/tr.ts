@@ -84,8 +84,9 @@ export default {
 	},
 	receipts: {
 		total: ['toplam', 'genel toplam', 'toplam tutar', 'ödenecek tutar', 'ödenecek'],
+		subtotal: ['ara toplam'],
 		ignore: [
-			...['nakit', 'para üstü', 'alınan para', 'ara toplam'],
+			...['nakit', 'para üstü', 'alınan para'],
 			...['kdv', 'topkdv', 'toplam kdv', 'kdv toplamı', 'indirim', 'toplam indirim'],
 		],
 		paidBy: ['ödeyen', 'ödemeyi yapan'],

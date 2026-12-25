@@ -66,10 +66,11 @@ export default {
 	},
 	receipts: {
 		total: ['total', 'in total', 'grand total', 'amount due', 'balance due'],
+		subtotal: ['subtotal', 'sub total', 'sub-total'],
 		ignore: ['cash', 'change', 'vat', 'tax'],
 		paidBy: ['paid by'],
 		paymentMeans: [
-			...['card', 'credit card', 'debit card', 'contactless'],
+			...['paid with', 'card', 'credit card', 'debit card', 'contactless'],
 			...['visa', 'mastercard', 'maestro', 'paypal', 'apple pay', 'google pay'],
 		],
 	},

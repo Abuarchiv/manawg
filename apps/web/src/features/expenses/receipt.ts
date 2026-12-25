@@ -59,7 +59,12 @@ function receiptPatterns(locale: Locale) {
 		wordPattern(words(key).map((w) => foldText(w)));
 	const paidBy = `${wordPattern(words('paidBy'))}\\s*`;
 	const ignore = folded('ignore');
+	const payment = wordPattern(
+		[...words('paidBy'), ...words('paymentMeans')].map((word) => foldText(word)),
+	);
 	return {
+		subtotal: new RegExp(folded('subtotal'), 'u'),
+		paymentWords: new RegExp(payment, 'gu'),
 		total: new RegExp(folded('total'), 'u'),
 		anyIgnore: new RegExp(ignore, 'u'),
 		// At the start of a line, behind at most a tax class letter, or beside a tax rate. Further
@@ -78,6 +83,13 @@ type ReceiptPatterns = ReturnType<typeof receiptPatterns>;
 function readPayer(line: string, patterns: ReceiptPatterns): string | null {
 	const name = line.match(patterns.payer)?.[1]?.trim();
 	return name && !patterns.paymentMeans.test(foldText(name)) ? name : null;
+}
+
+/** Nothing but payment words and a masked card number: "Paid by Visa *1234". */
+function isPaymentLine(folded: string, patterns: ReceiptPatterns): boolean {
+	const unmasked = folded.replace(/(?:[*x•#]+[\s-]*)+\d{4}/g, ' ');
+	const rest = unmasked.replace(patterns.paymentWords, ' ');
+	return rest !== unmasked && !/\p{L}/u.test(rest);
 }
 
 function cleanDescription(raw: string, patterns: ReceiptPatterns): string {
@@ -133,6 +145,7 @@ interface AmountRow {
 	date: string | null;
 	payer: string | null;
 	isTotal: boolean;
+	isSubtotal: boolean;
 	/** The total label also names tax or cash, so a plain total beats it. */
 	isQualified: boolean;
 }
@@ -174,7 +187,8 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 		rowDate = lineDate ?? rowDate;
 
 		const ignored = patterns.ignored.test(folded);
-		const isTotal = !ignored && patterns.total.test(folded);
+		const isSubtotal = !ignored && patterns.subtotal.test(folded);
+		const isTotal = isSubtotal || (!ignored && patterns.total.test(folded));
 		// On an item line "2 150,00" may as well be a count and its price, so no grouping there.
 		let amountCents = readAmount(line, isTotal || readBareAmount(line, patterns) !== null);
 		if (amountCents === null && isTotal) {
@@ -182,7 +196,13 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 			if (amountCents !== null) index += 1;
 		}
 		if (amountCents === null) {
-			const isName = !ignored && !isTotal && !linePayer && !lineDate && /\p{L}{2}/u.test(line);
+			const isName =
+				!ignored &&
+				!isTotal &&
+				!linePayer &&
+				!lineDate &&
+				!isPaymentLine(folded, patterns) &&
+				/\p{L}{2}/u.test(line);
 			if (isName && !anyAmount) {
 				merchant ??= line.slice(0, DESCRIPTION_MAX_LENGTH).trimEnd();
 			}
@@ -199,13 +219,15 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 			date: rowDate,
 			payer,
 			isTotal,
+			isSubtotal,
 			isQualified: patterns.anyIgnore.test(folded),
 		});
 	}
 
-	const totals = rows.filter((row) => row.isTotal);
+	const totals = rows.filter((row) => row.isTotal && !row.isSubtotal);
 	const plainTotals = totals.filter((row) => !row.isQualified);
 	let candidates = plainTotals.length > 0 ? plainTotals : totals;
+	if (candidates.length === 0) candidates = rows.filter((row) => row.isSubtotal);
 	if (candidates.length === 0) candidates = rows.slice(0, endOfPurchases || rows.length);
 	let total: AmountRow | null = null;
 	for (const row of candidates) {

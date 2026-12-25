@@ -71,9 +71,10 @@ export default {
 	},
 	receipts: {
 		total: ['total', 'importe total', 'total a pagar'],
+		subtotal: ['subtotal'],
 		ignore: ['efectivo', 'entregado', 'cambio', 'iva'],
 		paidBy: ['pagado por'],
-		paymentMeans: ['tarjeta', 'bizum'],
+		paymentMeans: ['pagado con', 'tarjeta', 'bizum'],
 	},
 	things: {
 		chores: {

@@ -77,13 +77,22 @@ export default {
 	},
 	receipts: {
 		total: ['total', 'total a pagar', 'valor a pagar', 'valor total', 'a pagar'],
+		subtotal: ['subtotal'],
 		ignore: [
 			...['dinheiro', 'numerário', 'entregue', 'troco', 'multibanco'],
-			...['iva', 'subtotal', 'contribuinte', 'mb way', 'mbway'],
+			...['iva', 'contribuinte', 'mb way', 'mbway'],
 			...['desconto', 'poupança'],
 		],
 		paidBy: ['pago por', 'paga por', 'pago pelo', 'pago pela'],
-		paymentMeans: ['cartão', 'cartão de crédito', 'multibanco', 'mb way', 'contactless', 'paypal'],
+		paymentMeans: [
+			'pago com',
+			'cartão',
+			'cartão de crédito',
+			'multibanco',
+			'mb way',
+			'contactless',
+			'paypal',
+		],
 	},
 	things: {
 		chores: {

@@ -97,13 +97,22 @@ export default {
 			...['totale', 'totale complessivo', 'totale euro', 'totale eur', 'importo'],
 			...['importo totale', 'importo pagato', 'totale da pagare', 'da pagare'],
 		],
+		subtotal: ['subtotale'],
 		ignore: [
-			...['contanti', 'contante', 'resto', 'iva', 'di cui iva', 'subtotale'],
+			...['contanti', 'contante', 'resto', 'iva', 'di cui iva'],
 			...['bancomat', 'pagamento contante', 'pagamento elettronico', 'non riscosso'],
 			...['carta di credito', 'carta di debito'],
 		],
 		paidBy: ['pagato da', 'pagata da', 'anticipato da'],
-		paymentMeans: ['carta', 'carta di credito', 'bancomat', 'contactless', 'satispay', 'paypal'],
+		paymentMeans: [
+			'pagato con',
+			'carta',
+			'carta di credito',
+			'bancomat',
+			'contactless',
+			'satispay',
+			'paypal',
+		],
 	},
 	things: {
 		chores: {

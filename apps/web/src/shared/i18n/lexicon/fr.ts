@@ -86,12 +86,14 @@ export default {
 			...['total', 'total ttc', 'montant total', 'montant ttc', 'montant dû', 'somme totale'],
 			...['total à payer', 'net à payer', 'à payer', 'ttc'],
 		],
+		subtotal: ['sous-total', 'sous total'],
 		ignore: [
 			...['espèces', 'rendu', 'rendu monnaie', 'monnaie', 'tva', 'total ht'],
-			...['carte bancaire', 'cb', 'sous-total', 'monnaie rendue'],
+			...['carte bancaire', 'cb', 'monnaie rendue'],
 		],
 		paidBy: ['payé par', 'payée par', 'réglé par', 'réglée par'],
 		paymentMeans: [
+			'payé avec',
 			'carte',
 			'carte bancaire',
 			'carte bleue',

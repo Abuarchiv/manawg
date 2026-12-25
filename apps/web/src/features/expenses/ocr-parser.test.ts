@@ -376,3 +376,30 @@ test('reads a space between thousands groups, not between a count and its price'
 	assert.equal(receipt('Stuhl 2 150,00\nTotal 300,00').lines.length, 1);
 	assert.equal(receipt('Milch 2 1,19\nSumme 2,38').amountCents, 238);
 });
+
+test('a subtotal is not the total when a total follows', () => {
+	const labels = [
+		...['Sub Total', 'Sub-total', 'Subtotal', 'Zwischensumme', 'Sous-total', 'Subtotale'],
+		...['Subtotaal', 'Suma częściowa', 'Ara toplam'],
+	];
+	for (const label of labels) {
+		const read = receipt(`${label} 20,00\nRabatt -2,00\nTotal 18,00`);
+		assert.equal(read.amountCents, 1800, label);
+		assert.equal(read.lines.length, 1, label);
+	}
+	// Without a total it still sums up the receipt.
+	assert.equal(receipt('Brot 2,00\nMilch 1,00\nZwischensumme 3,00').amountCents, 300);
+});
+
+test('a payment line never becomes the shop', () => {
+	for (const line of [
+		'Paid by Visa *1234',
+		'Bezahlt mit Karte',
+		'Payé par carte',
+		'Visa **** **** **** 1234',
+		'EC-Karte XXXX1234',
+	]) {
+		assert.equal(receipt(`${line}\nPizza 12,00\nTotal 12,00`).merchant, null, line);
+	}
+	assert.equal(receipt('Visa Center\nTotal 12,00').merchant, 'Visa Center');
+});
