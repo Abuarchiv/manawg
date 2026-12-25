@@ -6,8 +6,10 @@
 // and of the site with your imprint and privacy policy. Without --apply this is a dry run that
 // prints what would be sent. --apply needs SUPABASE_ACCESS_TOKEN (Supabase dashboard > Account >
 // Access Tokens).
-// The templates and subjects hold German, English and Spanish text in `{{ if eq .Data.locale "en" }}`
-// blocks; Supabase Auth picks the branch from the user's `user_metadata.locale`, German by default.
+// The templates and subjects hold every app language in `{{ if eq .Data.locale "en" }}` blocks;
+// Supabase Auth picks the branch from the user's `user_metadata.locale`, German by default. They are
+// generated: edit supabase/templates/source/ or the auth-mail.ts catalogs, then run
+// `pnpm --dir apps/web i18n:generate`.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { renderTemplate } from '../supabase/templates/render.mjs';

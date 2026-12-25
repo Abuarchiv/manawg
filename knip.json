@@ -13,7 +13,8 @@
 				"tests/support/*.{mjs,cjs}",
 				"src/**/*.test.{mjs,ts}",
 				"e2e/*.config.cjs",
-				"e2e/support/preview-global-setup.ts"
+				"e2e/support/preview-global-setup.ts",
+				"src/shared/i18n/messages/*/auth-mail.ts"
 			],
 			"project": [
 				"src/**/*.{ts,tsx,css}",
