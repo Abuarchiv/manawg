@@ -1,6 +1,7 @@
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { postChatSystemMessage } from '@/core/activity-feed';
 import { recordAuditEvent } from '@/core/audit';
 import { db, wgInvites, wgMembers, wgs } from '@/core/db';
 import { assertAccountCanAcquireMembership } from '@/core/db/account-deletion';
@@ -295,6 +296,11 @@ export const POST = withWgRoute('members POST', async (req, { code }) => {
 			entityId: member.id,
 			actorName: member.name,
 			metadata: { name: member.name, inviteId },
+		});
+		await postChatSystemMessage({
+			wgId: wg.id,
+			kind: 'member.joined',
+			payload: { name: member.name, actorMemberId: member.id },
 		});
 		// The existing members hear about it; the joiner does not. A failed push never fails the join.
 		await dispatchNotificationSafely({

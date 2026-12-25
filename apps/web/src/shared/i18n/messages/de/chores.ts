@@ -129,7 +129,7 @@ export default {
 		away: 'Dann weg',
 		free: 'Noch frei',
 		freeSince: 'Frei seit\u00a0{day}',
-		since: 'seit\u00a0{day}',
+		since: 'seit {day}',
 		expected: 'Voraussichtlich, {cadence}',
 		done: 'Erledigt',
 		doneBy: 'Von {name} erledigt',

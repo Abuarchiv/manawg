@@ -128,7 +128,7 @@ export default {
 		away: 'Away then',
 		free: 'Not assigned',
 		freeSince: 'Not assigned since\u00a0{day}',
-		since: 'since\u00a0{day}',
+		since: 'since {day}',
 		expected: 'Expected, {cadence}',
 		done: 'Done',
 		doneBy: 'Done by {name}',

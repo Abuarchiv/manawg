@@ -133,7 +133,7 @@ export default {
 		away: 'No estará',
 		free: 'Sin asignar',
 		freeSince: 'Sin asignar desde el\u00a0{day}',
-		since: 'desde el\u00a0{day}',
+		since: 'desde el {day}',
 		expected: 'Previsto, {cadence}',
 		done: 'Hecho',
 		doneBy: 'Hecho por {name}',

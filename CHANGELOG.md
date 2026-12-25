@@ -40,6 +40,7 @@ settled.
 
 ### Changed
 
+- The chat says when someone has joined the flat. Nothing to do on a self-hosted instance.
 - Someone who taps "Join the flat" on an invitation without being signed in is in the flat right
   after signing up; the second tap on "Join as ..." is gone. Opening a link alone never adds
   anyone to a flat. Nothing to do on a self-hosted instance.
