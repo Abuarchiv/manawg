@@ -4,6 +4,9 @@ import { safeNextPath } from './next-path';
 const SIGN_IN_PATH = '/login';
 const SIGN_UP_PATH = '/signup';
 
+/** sessionStorage: the code step of this tab, so that a phone reloading the page on the way back from the mail app keeps it. */
+export const CODE_STEP_KEY = 'manawg:code-step';
+
 /** Sign-in, registration and the `/auth/*` utility routes are never a place to return to after login. */
 export function isAuthPagePath(path: string): boolean {
 	const { pathname } = new URL(path, 'https://manawg.invalid');

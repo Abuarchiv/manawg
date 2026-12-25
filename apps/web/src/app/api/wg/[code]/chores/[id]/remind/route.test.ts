@@ -12,6 +12,7 @@ let chore = { title: 'Bad putzen', nextDueAt: new Date(), assignedMemberId: assi
 let assignee: Record<string, unknown> = {};
 let absences: { memberId: string; startDate: Date; endDate: Date }[] = [];
 let dispatched: { targetMemberIds: string[]; event: string }[] = [];
+let delivery: { sent: number; warning: string | null } = { sent: 1, warning: null };
 const claimed = new Set<string>();
 
 const chores = { name: 'chores' };
@@ -26,12 +27,15 @@ const db = {
 			},
 		}),
 	}),
+	delete: () => ({ where: async () => claimed.clear() }),
 };
 
 mock.module('drizzle-orm', {
 	namedExports: { and: (...parts: unknown[]) => parts, eq: (a: unknown, b: unknown) => [a, b] },
 });
-mock.module('@/core/db', { namedExports: { chores, db, memberAbsences, wgMembers } });
+mock.module('@/core/db', {
+	namedExports: { chores, db, idempotencyResponses: {}, memberAbsences, wgMembers },
+});
 mock.module('@/core/db/idempotent-write', {
 	namedExports: {
 		responseCodec: () => ({}),
@@ -78,7 +82,7 @@ mock.module('@/core/notifications/notification-dispatch', {
 	namedExports: {
 		dispatchNotificationSafely: async (input: { targetMemberIds: string[]; event: string }) => {
 			dispatched.push(input);
-			return { sent: 1, warning: null };
+			return delivery;
 		},
 	},
 });
@@ -104,6 +108,7 @@ function setup() {
 	};
 	absences = [];
 	dispatched = [];
+	delivery = { sent: 1, warning: null };
 	claimed.clear();
 }
 
@@ -130,6 +135,16 @@ test('a second reminder on the same day is turned away', async () => {
 	assert.equal(second.status, 429);
 	assert.equal(second.body.error, 'chore_reminder_cooldown');
 	assert.equal(dispatched.length, 1);
+});
+
+test('the day stays free when the push reached no device, but not after a timeout', async () => {
+	setup();
+	delivery = { sent: 0, warning: 'notification_delivery_failed' };
+	assert.equal((await remind()).body.delivered, false);
+	assert.equal(claimed.size, 0);
+	delivery = { sent: 0, warning: 'notification_delivery_unknown' };
+	await remind();
+	assert.equal((await remind()).status, 429);
 });
 
 test('someone outside the flat cannot remind', async () => {
