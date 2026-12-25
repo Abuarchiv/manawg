@@ -1,6 +1,7 @@
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
+import { STANDALONE } from '@/shared/i18n/standalone';
 
 const MS_PER_MINUTE = 60_000;
 export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
@@ -24,19 +25,6 @@ function calendarDaysBetween(from: Date, to: Date): number {
 	const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 	return Math.round((day(to) - day(from)) / MS_PER_DAY);
 }
-
-// Plain-string words for formatShortDate & co., which return strings and have no translator.
-// The unknown-date/time wording also lives in the catalog (common.time.unknown,
-// expenses.list.unknownDate) for the Message helpers; keep them in step.
-const FORMATTER_WORDS: Record<
-	Locale,
-	{ unknownDate: string; unknownTime: string; rangeTo: string }
-> = {
-	// i18n-ignore German words of the string formatters
-	de: { unknownDate: 'Datum unbekannt', unknownTime: 'Zeit unbekannt', rangeTo: 'bis' },
-	en: { unknownDate: 'Date unknown', unknownTime: 'Time unknown', rangeTo: 'to' },
-	es: { unknownDate: 'Fecha desconocida', unknownTime: 'Hora desconocida', rangeTo: 'a' },
-};
 
 function shortDateTime(locale: Locale): Intl.DateTimeFormatOptions {
 	return { ...dayMonthOptions(locale), hour: '2-digit', minute: '2-digit' };
@@ -99,14 +87,14 @@ export function formatShortDate(
 	locale: Locale = 'de',
 ): string {
 	const date = parseValidDate(iso);
-	if (!date) return FORMATTER_WORDS[locale].unknownDate;
+	if (!date) return STANDALONE[locale].time.unknownDate;
 	return dateTimeFormat(locale, { ...dayMonthOptions(locale), timeZone }).format(date);
 }
 
 /** Berlin calendar day with year ("06.10.2026"), for due dates; see `formatShortDate`. */
 export function formatDayMonthYear(iso: string, locale: Locale = 'de'): string {
 	const date = parseValidDate(iso);
-	if (!date) return FORMATTER_WORDS[locale].unknownDate;
+	if (!date) return STANDALONE[locale].time.unknownDate;
 	return dateTimeFormat(locale, {
 		...dayMonthOptions(locale, true),
 		timeZone: 'Europe/Berlin',
@@ -124,7 +112,7 @@ export function formatShortDateRange(
 ): string {
 	const start = parseValidDate(startIso);
 	const end = parseValidDate(endIso);
-	if (!start || !end) return FORMATTER_WORDS[locale].unknownDate;
+	if (!start || !end) return STANDALONE[locale].time.unknownDate;
 	const day = { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' } as const;
 	const year = dateTimeFormat(locale, { year: 'numeric', timeZone: 'Europe/Berlin' });
 	const crossesYears = year.format(start) !== year.format(end);
@@ -133,13 +121,13 @@ export function formatShortDateRange(
 			.formatRange(start, end)
 			// A narrow line breaks at the word between the days, never inside one of them.
 			.replace(/\s/g, '\u00a0')
-			.replace(/\s*–\s*/, ` ${FORMATTER_WORDS[locale].rangeTo} `)
+			.replace(/\s*–\s*/, ` ${STANDALONE[locale].time.rangeTo} `)
 	);
 }
 
 export function formatTimeFull(iso: string, locale: Locale = 'de'): string {
 	const date = parseValidDate(iso);
-	if (!date) return FORMATTER_WORDS[locale].unknownTime;
+	if (!date) return STANDALONE[locale].time.unknownTime;
 	return dateTimeFormat(locale, {
 		...dayMonthOptions(locale, true),
 		hour: '2-digit',

@@ -1,12 +1,12 @@
 'use client';
 
-import { COPY } from '@/app/global-error-copy';
 import { EntryStage, Headline, STAGE_COLUMN } from '@/components/entry/EntryStage';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { StageSheet } from '@/components/wg/Stage';
 import { captureException } from '@/core/infra/capture-client';
 import { isChunkLoadError, reloadOnStaleChunk } from '@/core/infra/stale-chunk';
 import { htmlLang, isLocale, LOCALE_COOKIE, type Locale } from '@/shared/i18n/locale';
+import { STANDALONE } from '@/shared/i18n/standalone';
 import { cn } from '@/shared/lib/cn';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 import { applyStoredTheme, THEME_BOOTSTRAP_SCRIPT } from '@/shared/lib/theme';
@@ -40,7 +40,7 @@ export default function GlobalError({
 }) {
 	// The server pass renders German; the client picks the reader's language right after hydration.
 	const locale = useSyncExternalStore(subscribeNever, readLocale, () => 'de' as const);
-	const copy = COPY[locale];
+	const copy = STANDALONE[locale].errorPage;
 	// The head script only runs on a server render; a client-rendered error page needs this
 	// before paint so dark devices do not flash white.
 	useLayoutEffect(applyStoredTheme, []);
@@ -64,8 +64,8 @@ export default function GlobalError({
 					)}
 				>
 					<EntryStage photo="lyre" tall>
-						<Headline wide size={copy.wrong}>
-							{copy.wrong}
+						<Headline wide size={copy.somethingWrong}>
+							{copy.somethingWrong}
 						</Headline>
 					</EntryStage>
 					<StageSheet className="gap-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
@@ -75,11 +75,11 @@ export default function GlobalError({
 								size="lg"
 								onClick={() => (isChunkLoadError(error) ? window.location.reload() : retry())}
 							>
-								{copy.retry}
+								{copy.tryAgain}
 							</Button>
 							{/* No next/link: this error sits above the root layout, so only a hard page load helps. */}
 							<a href="/" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
-								{copy.home}
+								{copy.toHome}
 							</a>
 							{SUPPORT_MAILTO && (
 								<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'ghost' })}>

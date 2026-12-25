@@ -22,7 +22,7 @@
  *   route-wrapper   a /api/wg/[code]/ route exports a handler outside withWgRoute
  *   hook-filename   a file under src/ named useFoo.ts instead of use-foo.ts
  *   i18n-literal    German UI copy outside the message catalogs (see scripts/i18n-literal-rule.mjs)
- *   i18n-catalog-import  a value import of the message catalogs outside the two server modules
+ *   i18n-catalog-import  a value import of the message catalogs outside the allowed modules
  *
  * `scripts/architecture-baseline.json` lists known violations that are still being paid down.
  * The check fails on any violation that is not listed, on a file-size entry that grew, and on a
