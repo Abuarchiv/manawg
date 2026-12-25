@@ -67,6 +67,10 @@ export default {
 		total: ['total', 'in total', 'grand total', 'amount due', 'balance due'],
 		ignore: ['cash', 'change', 'vat', 'tax'],
 		paidBy: ['paid by'],
+		paymentMeans: [
+			...['card', 'credit card', 'debit card', 'contactless'],
+			...['visa', 'mastercard', 'maestro', 'paypal', 'apple pay', 'google pay'],
+		],
 	},
 	things: {
 		chores: {

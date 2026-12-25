@@ -72,6 +72,7 @@ export default {
 		total: ['total', 'importe total', 'total a pagar'],
 		ignore: ['efectivo', 'entregado', 'cambio', 'iva'],
 		paidBy: ['pagado por'],
+		paymentMeans: ['tarjeta', 'bizum'],
 	},
 	things: {
 		chores: {

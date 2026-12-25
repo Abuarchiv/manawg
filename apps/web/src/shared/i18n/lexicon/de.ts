@@ -105,6 +105,7 @@ export default {
 		total: ['summe', 'gesamt', 'gesamtsumme', 'gesamtbetrag', 'insgesamt', 'total', 'zu zahlen'],
 		ignore: ['bar', 'gegeben', 'rückgeld', 'mwst', 'ust', 'mehrwertsteuer', 'steuer'],
 		paidBy: ['bezahlt von', 'von:'],
+		paymentMeans: ['karte', 'kreditkarte', 'girocard', 'ec', 'kartenzahlung'],
 	},
 	things: {
 		chores: {

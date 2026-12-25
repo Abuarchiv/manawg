@@ -78,6 +78,8 @@ export interface Lexicon {
 		/** Labels a line that is no purchase: cash, change, tax. */
 		ignore: Words;
 		paidBy: Words;
+		/** How something was paid, so "paid by card" names no person. */
+		paymentMeans: Words;
 	};
 	/**
 	 * Words that pick the photo of a text, one pattern per rule of `shared/things/rules.ts`, matched
