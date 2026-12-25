@@ -26,7 +26,8 @@ const storage: Storage = {
 mock.module('@/core/utils/browser', {
 	namedExports: { safeLocalStorage: () => storage },
 });
-const { appendToChatDraft, readChatDraft, writeChatDraft } = await import('./chat-draft');
+const { leaveLineForChat } = await import('@/core/offline/chat-handoff');
+const { openChatDraft, readChatDraft, writeChatDraft } = await import('./chat-draft');
 
 test('composer draft writes keep a pending send key', () => {
 	const key = 'manawg:draft:MTE8PZAT:member-a:chat';
@@ -71,12 +72,15 @@ test('an invalid stored key never counts as a safe retry', () => {
 	assert.equal(draft.pendingSend?.key, 'not-a-uuid');
 });
 
-test('a reference goes below an existing draft and keeps its reply target', () => {
+test('a line from another page goes below the draft once and keeps its reply target', () => {
 	const key = 'manawg:draft:MTE8PZAT:member-b:chat';
-	appendToChatDraft(key, 'Zu „Rewe“: ');
-	assert.equal(readChatDraft(key, 4000).body, 'Zu „Rewe“: ');
 	writeChatDraft(key, { body: 'Hallo', replyToMessageId: 'reply-1' });
-	appendToChatDraft(key, 'Zu „Rewe“: ');
-	assert.equal(readChatDraft(key, 4000).body, 'Hallo\nZu „Rewe“: ');
-	assert.equal(readChatDraft(key, 4000).replyToMessageId, 'reply-1');
+	leaveLineForChat('MTE8PZAT', 'member-b', 'Zu „Rewe“: ');
+	assert.equal(openChatDraft(key, 4000).body, 'Hallo\nZu „Rewe“: ');
+	const again = openChatDraft(key, 4000);
+	assert.equal(again.body, 'Hallo\nZu „Rewe“: ');
+	assert.equal(again.replyToMessageId, 'reply-1');
+	assert.equal(again.handedOver, false);
+	leaveLineForChat('MTE8PZAT', 'member-b', 'x'.repeat(30));
+	assert.equal(openChatDraft(key, 20).body, readChatDraft(key, 20).body);
 });

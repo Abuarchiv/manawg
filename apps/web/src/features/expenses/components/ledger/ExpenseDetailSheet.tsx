@@ -17,10 +17,10 @@ import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { leaveLineForChat } from '@/core/offline/chat-handoff';
 import { isPendingImageToken } from '@/core/offline/offline-images';
 import { formatEuroCents } from '@/core/utils/money';
 import { formatShortDate, formatTimeFull, parseValidDate } from '@/core/utils/time';
-import { appendToChatDraft, chatDraftKey } from '@/features/chat/chat-draft';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
 import { useMessage } from '@/shared/i18n/message';
@@ -295,10 +295,11 @@ export function ExpenseDetailSheet({
 									size="lg"
 									variant={primary ? 'ghost' : 'secondary'}
 									nativeButton={false}
-									render={<Link href={`/wg/${encodeURIComponent(wg.shareCode)}/chat?write=1`} />}
+									render={<Link href={`/wg/${encodeURIComponent(wg.shareCode)}/chat`} />}
 									onClick={() =>
-										appendToChatDraft(
-											chatDraftKey(wg.shareCode, currentMemberId),
+										leaveLineForChat(
+											wg.shareCode,
+											currentMemberId,
 											t('askDraft', {
 												description: expense.description,
 												date: formatShortDate(expense.occurredAt, undefined, locale),

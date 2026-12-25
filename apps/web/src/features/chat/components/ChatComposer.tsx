@@ -1,6 +1,5 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
 	type ChangeEvent,
@@ -19,7 +18,7 @@ import { removeDraft } from '@/core/offline/drafts';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { useKeyboardOpen } from '@/shared/lib/use-keyboard-open';
-import { readChatDraft, writeChatDraft } from '../chat-draft';
+import { openChatDraft, writeChatDraft } from '../chat-draft';
 import type { OutboxItem } from '../chat-outbox';
 import { personStyle } from '../chat-person';
 import { CHAT_BODY_MAX } from '../chat-pure';
@@ -73,8 +72,7 @@ export function ChatComposer({
 	const t = useTranslations('chat.composer');
 	const tCommon = useTranslations('common');
 	const keyboardOpen = useKeyboardOpen();
-	/** Another page put something into the draft for the member to finish. */
-	const comingToWrite = useSearchParams().has('write');
+	const handedOverRef = useRef(false);
 	const rootRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const draftRef = useRef('');
@@ -100,7 +98,8 @@ export function ChatComposer({
 		? mentionOptionId(mentionListboxId, mentionActiveIndex)
 		: undefined;
 	useEffect(() => {
-		const saved = readChatDraft(draftKey, CHAT_BODY_MAX);
+		const saved = openChatDraft(draftKey, CHAT_BODY_MAX);
+		handedOverRef.current ||= saved.handedOver;
 		draftRef.current = saved.body;
 		pendingSendRef.current = saved.pendingSend ?? null;
 		setDraft(saved.body);
@@ -120,26 +119,14 @@ export function ChatComposer({
 	}, [returned, onRestoreReply]);
 
 	useEffect(() => {
-		if (
-			replyFocusRequest === 0 ||
-			!draftHydrated ||
-			handledReplyFocusRequestRef.current === replyFocusRequest
-		)
-			return;
 		const textarea = textareaRef.current;
-		if (!textarea) return;
+		const asked = replyFocusRequest !== handledReplyFocusRequestRef.current;
+		if (!draftHydrated || !textarea || !(asked || handedOverRef.current)) return;
 		handledReplyFocusRequestRef.current = replyFocusRequest;
-		textarea.focus({ preventScroll: true });
-		const cursor = textarea.value.length;
-		textarea.setSelectionRange(cursor, cursor);
-	}, [draftHydrated, replyFocusRequest]);
-
-	useEffect(() => {
-		const textarea = textareaRef.current;
-		if (!comingToWrite || !draftHydrated || !textarea) return;
+		handedOverRef.current = false;
 		textarea.focus({ preventScroll: true });
 		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-	}, [comingToWrite, draftHydrated]);
+	}, [draftHydrated, replyFocusRequest]);
 
 	useEffect(() => {
 		if (!draftHydrated) return;

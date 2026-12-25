@@ -11,8 +11,8 @@ import {
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
+import { chatDraftKey } from '@/core/offline/chat-handoff';
 import { cn } from '@/shared/lib/cn';
-import { chatDraftKey } from '../chat-draft';
 import type { OutboxItem } from '../chat-outbox';
 import { previewBody } from '../chat-pure';
 import type { ChatMessageInput, PendingChatSendRequest } from '../chat-send';

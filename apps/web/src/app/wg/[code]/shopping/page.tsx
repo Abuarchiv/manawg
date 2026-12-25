@@ -32,10 +32,9 @@ import { hasSavedItem, splitShoppingItems } from '@/features/shopping/shopping-v
 import { buildShelf } from './shopping-suggestions';
 
 /** Reads the expenses, so it stays out of the first load. */
-const NextPayer = dynamic(
-	() => import('@/features/shopping/components/NextPayer').then((module) => module.NextPayer),
-	{ ssr: false },
-);
+const NextPayer = dynamic(() => import('./NextPayer').then((module) => module.NextPayer), {
+	ssr: false,
+});
 
 const NO_INVENTORY: InventoryItemDto[] = [];
 const NO_NAMES: string[] = [];

@@ -1,12 +1,7 @@
+import { chatDraftKey, takeLineForChat } from '@/core/offline/chat-handoff';
 import { readDraft, writeDraft } from '@/core/offline/drafts';
 import { isRecord } from '@/core/utils/is-record';
-import { CHAT_BODY_MAX } from './chat-pure';
 import type { PendingChatSendRequest } from './chat-send';
-
-/** Storage key of the composer draft; `buildDraftKey` only covers the modules with a queue-edit route. */
-export function chatDraftKey(shareCode: string, memberId: string): string {
-	return `manawg:draft:${shareCode}:${memberId}:chat`;
-}
 
 export function chatEditDraftKey(shareCode: string, memberId: string, messageId: string): string {
 	return `${chatDraftKey(shareCode, memberId)}:edit:${messageId}`;
@@ -57,10 +52,19 @@ export function writeChatDraft(draftKey: string, draft: ChatDraft): boolean {
 	});
 }
 
-/** Puts a line into the composer draft without losing what is already there; nothing is sent. */
-export function appendToChatDraft(draftKey: string, line: string): void {
-	const draft = readChatDraft(draftKey, CHAT_BODY_MAX);
+/**
+ * The draft as the composer opens it. A line left by another page goes below what is already there,
+ * unless that would be too long; nothing is sent.
+ */
+export function openChatDraft(
+	draftKey: string,
+	bodyMax: number,
+): ChatDraft & { handedOver: boolean } {
+	const draft = readChatDraft(draftKey, bodyMax);
+	const line = takeLineForChat(draftKey);
+	if (line === null) return { ...draft, handedOver: false };
 	const body = draft.body ? `${draft.body}\n${line}` : line;
-	if (body.length > CHAT_BODY_MAX) return;
+	if (body.length > bodyMax) return { ...draft, handedOver: true };
 	writeChatDraft(draftKey, { body, replyToMessageId: draft.replyToMessageId });
+	return { ...draft, body, handedOver: true };
 }
