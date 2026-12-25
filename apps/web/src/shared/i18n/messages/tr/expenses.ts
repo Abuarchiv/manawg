@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/expenses';
+import standalone from './standalone';
 
 export default {
 	fixedCosts: {
@@ -24,7 +25,7 @@ export default {
 		heading: 'Son giderler',
 		today: 'Bugün',
 		yesterday: 'Dün',
-		unknownDate: 'Tarih bilinmiyor',
+		unknownDate: standalone.time.unknownDate,
 		emptyTitle: 'Henüz gider yok',
 		emptyBody: 'İlkini ekle, hesabı ManaWG yapsın.',
 		emptyPick: 'Gider ne içindi?',

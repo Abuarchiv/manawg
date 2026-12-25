@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/shell';
+import standalone from './standalone';
 
 export default {
 	back: 'Retour',
@@ -234,12 +235,9 @@ export default {
 		},
 	},
 	errorPage: {
+		...standalone.errorPage,
 		details: 'Détails de l’erreur',
-		tryAgain: 'Réessayer',
 		reload: 'Recharger',
-		toHome: 'Aller à l’accueil',
-		report: 'Signaler un problème par e-mail',
-		somethingWrong: 'Une erreur s’est produite',
 		tryAgainBody: 'Réessaie.',
 		wgTitle: 'La page d’accueil ne se charge pas pour le moment',
 		body: 'Réessaie dans un instant.',

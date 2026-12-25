@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/shell';
+import standalone from './standalone';
 
 export default {
 	back: 'Geri',
@@ -233,12 +234,9 @@ export default {
 		},
 	},
 	errorPage: {
+		...standalone.errorPage,
 		details: 'Hata ayrıntıları',
-		tryAgain: 'Tekrar dene',
 		reload: 'Yeniden yükle',
-		toHome: 'Ana sayfaya git',
-		report: 'Sorunu e-postayla bildir',
-		somethingWrong: 'Bir şeyler ters gitti',
 		tryAgainBody: 'Tekrar dene.',
 		wgTitle: 'Ana sayfa şu anda yüklenmiyor',
 		body: 'Birazdan tekrar dene.',

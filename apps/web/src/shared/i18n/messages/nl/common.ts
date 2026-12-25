@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/common';
+import standalone from './standalone';
 
 export default {
 	skipToContent: 'Naar de hoofdinhoud',
@@ -46,7 +47,7 @@ export default {
 		saving: 'Opslaan…',
 	},
 	time: {
-		unknown: 'Tijd onbekend',
+		unknown: standalone.time.unknownTime,
 		justNow: 'zojuist',
 		minutesAgo: '{count} min geleden',
 		hoursAgo: '{count} u geleden',

@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/common';
+import standalone from './standalone';
 
 export default {
 	skipToContent: 'Ana içeriğe geç',
@@ -46,7 +47,7 @@ export default {
 		saving: 'Kaydediliyor…',
 	},
 	time: {
-		unknown: 'Zaman bilinmiyor',
+		unknown: standalone.time.unknownTime,
 		justNow: 'az önce',
 		minutesAgo: '{count} dk önce',
 		hoursAgo: '{count} sa önce',

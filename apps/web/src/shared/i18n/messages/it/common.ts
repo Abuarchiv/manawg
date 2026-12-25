@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/common';
+import standalone from './standalone';
 
 export default {
 	skipToContent: 'Vai al contenuto principale',
@@ -46,7 +47,7 @@ export default {
 		saving: 'Salvataggio…',
 	},
 	time: {
-		unknown: 'Ora sconosciuta',
+		unknown: standalone.time.unknownTime,
 		justNow: 'proprio ora',
 		minutesAgo: '{count} min fa',
 		hoursAgo: '{count} h fa',

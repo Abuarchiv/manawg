@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/shell';
+import standalone from './standalone';
 
 export default {
 	back: 'Terug',
@@ -234,12 +235,9 @@ export default {
 		},
 	},
 	errorPage: {
+		...standalone.errorPage,
 		details: 'Foutdetails',
-		tryAgain: 'Opnieuw proberen',
 		reload: 'Opnieuw laden',
-		toHome: 'Naar de startpagina',
-		report: 'Probleem melden per e-mail',
-		somethingWrong: 'Er is iets misgegaan',
 		tryAgainBody: 'Probeer het opnieuw.',
 		wgTitle: 'De startpagina laadt nu niet',
 		body: 'Probeer het zo nog eens.',
