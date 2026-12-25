@@ -83,6 +83,14 @@ mock.module('@/core/rate-limit', {
 		wgWriteLimiter: null,
 	},
 });
+const secondMemberMails: unknown[] = [];
+mock.module('@/core/mail/second-member', {
+	namedExports: {
+		sendSecondMemberMail: async (input: unknown) => {
+			secondMemberMails.push(input);
+		},
+	},
+});
 const { GET, POST } = await import('./route');
 
 async function join(headers: Record<string, string>) {
@@ -127,6 +135,19 @@ test('a join tells the existing members, never the joiner', async () => {
 		payload: { actorName: 'Mina' },
 		excludeMemberId: 'm-1',
 	});
+});
+
+test('a join hands the mail for a second member what it needs', async () => {
+	secondMemberMails.length = 0;
+	const res = await join({});
+	assert.equal(res.status, 200);
+	assert.deepEqual(secondMemberMails, [
+		{
+			wg: { id: 'wg-1', name: 'Altbau', shareCode: 'ABCD2345' },
+			joinerId: 'm-1',
+			joinerName: 'Mina',
+		},
+	]);
 });
 
 test('a huge offset is clamped to the member row cap instead of reaching the database', async () => {

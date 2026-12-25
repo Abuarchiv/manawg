@@ -21,7 +21,7 @@ export default {
 			title: 'Unsubscribe from setup tips',
 			question: 'Unsubscribe from tips for setting up your flat?',
 			explain:
-				'You will no longer get an email reminding you to invite your flatmates. Nothing changes in the app.',
+				'You will no longer get an email reminding you to invite your flatmates or telling you that the first one has moved in. Nothing changes in the app.',
 			done: 'You will no longer get setup tips by email.',
 		},
 		submit: 'Unsubscribe',

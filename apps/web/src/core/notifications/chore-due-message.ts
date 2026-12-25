@@ -7,8 +7,8 @@ import type { PushT } from './notifications';
 /** A bundled chore reminder names this many chores and counts the rest. */
 const CHORE_TITLES_SHOWN = 2;
 
-// Reminders fire on the due day and the day after, so the single-chore copy follows the Berlin
-// calendar distance to nextDueAt. A bundle lists several chores without a day, so its wording
+// Reminders fire around the due day and once a week later, so the single-chore copy follows the
+// Berlin calendar distance to nextDueAt. A bundle lists several chores without a day, so its wording
 // stays neutral about when each was due.
 export function choreDueBody(
 	t: PushT,

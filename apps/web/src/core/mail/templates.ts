@@ -210,6 +210,30 @@ export function renderSoloInviteFollowUpMail(input: {
 	});
 }
 
+/** A second person has joined the WG; goes to the other member when push cannot reach them. */
+export function renderSecondMemberMail(input: {
+	name: string;
+	wgName: string;
+	shareCode: string;
+	unsubscribeUrl: string;
+	locale?: Locale;
+}): RenderedMail {
+	const locale = input.locale ?? DEFAULT_LOCALE;
+	const t = serverT(locale, 'mail');
+	const names = { name: input.name, wgName: input.wgName };
+	return renderBrandMail({
+		locale,
+		subject: t('secondMember.subject', names),
+		preheader: t('secondMember.preheader'),
+		eyebrow: input.wgName,
+		title: t('secondMember.title', names),
+		blocks: [{ kind: 'paragraph', text: t('secondMember.body') }],
+		button: { label: t('secondMember.button'), url: WG_PATH(input.shareCode) },
+		footerNote: t('secondMember.footer'),
+		footerLinks: [{ label: t('shell.unsubscribe'), url: input.unsubscribeUrl }],
+	});
+}
+
 /** Farewell mail, the last one an account receives. */
 export function renderAccountDeletedMail(locale: Locale = DEFAULT_LOCALE): RenderedMail {
 	const t = serverT(locale, 'mail');

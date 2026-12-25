@@ -24,6 +24,8 @@ import {
 import { parseBody } from '@/core/http/parse-body';
 import { requestLocale } from '@/core/i18n/request-locale';
 import { readIdempotencyKey } from '@/core/idempotency-store';
+import { afterResponse } from '@/core/infra/after-response';
+import { sendSecondMemberMail } from '@/core/mail/second-member';
 import { inheritedMailPrefs } from '@/core/mail/unsubscribe';
 import { dispatchNotificationSafely } from '@/core/notifications/notification-dispatch';
 import { checkRateLimit, clientIpKey, wgWriteLimiter } from '@/core/rate-limit';
@@ -301,6 +303,13 @@ export const POST = withWgRoute('members POST', async (req, { code }) => {
 			payload: { actorName: member.name },
 			excludeMemberId: member.id,
 		});
+		afterResponse(() =>
+			sendSecondMemberMail({
+				wg: { id: wg.id, name: wg.name, shareCode: code },
+				joinerId: member.id,
+				joinerName: member.name,
+			}),
+		);
 		return NextResponse.json({ member });
 	} catch (err) {
 		if (err instanceof TransactionAbort && err.code === 'account_deletion_pending') {

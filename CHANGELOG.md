@@ -34,6 +34,9 @@ settled.
   instance.
 - After sharing the invitation, the invite card says on which day that was and that nobody has
   joined yet. Nothing to do on a self-hosted instance.
+- When the second person joins a flat and the first one has no push notifications, they get one
+  email saying who moved in, with a button that opens the flat. Once per flat, with the same opt-out
+  as the other setup emails. Nothing to do on a self-hosted instance.
 
 ### Changed
 
@@ -72,6 +75,14 @@ settled.
   one sentence about ManaWG and one large "Join the flat" button. It leads to the registration page
   with Google and email, and from there back to the invitation. Nothing to do on a self-hosted
   instance.
+- On iPhone and iPad, the hint to install ManaWG and its steps now say why: reminders only arrive in
+  the app on the home screen. Instances without push notifications show neither sentence.
+- If you have a chore in the plan, the question about notifications now sits right below your tasks
+  on the home page instead of at the very end.
+- An overdue chore is mentioned once more about a week after it was due, together with your other
+  chores. Before, the reminders stopped after the day after.
+- Adding an expense while you are alone in the flat now says that it counts only for you and can be
+  changed later, where nothing about the split was shown before.
 
 ### Fixed
 
@@ -90,6 +101,11 @@ settled.
   "20 Becher mit Deckel", the name stays whole. Nothing to do on a self-hosted instance.
 - The Docker image installs the patched busybox packages (CVE-2026-124747) on amd64. Alpine has not
   published the patch for arm64 yet, so arm64 images keep the old version until it does.
+- The hint to install ManaWG comes back after you have typed in a field, for example after signing
+  in. It used to stay away until the next reload.
+- The overview mailed after moving out, and the open balances in the move-out dialog, list the same
+  payments as the Money page. In a chain of debts they could name amounts the app showed as settled,
+  so somebody could pay twice.
 
 ## [0.4.0] - 2026-12-11
 

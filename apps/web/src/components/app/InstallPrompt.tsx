@@ -12,6 +12,7 @@ import { cn } from '@/shared/lib/cn';
 import {
 	type BeforeInstallEvent,
 	isAppInstalled,
+	isIosLikeDevice,
 	subscribeInstall,
 	triggerInstall,
 } from '@/shared/lib/pwa-install';
@@ -66,6 +67,10 @@ export function InstallPrompt() {
 	const [manual, setManual] = useState(false);
 	const [hidden, setHidden] = useState(true);
 	const pathname = usePathname() ?? '';
+	// Apart from `hidden`: typing only holds the prompt back, a dismissal ends it.
+	const [typing, setTyping] = useState(false);
+	/** iOS delivers push only to the installed app; without push on the server nothing reminds. */
+	const [neededForPush, setNeededForPush] = useState(false);
 	// Every app start lands on a start page. Feature pages keep their composer
 	// or primary action right above the BottomNav, where the prompt would sit.
 	const onStartPage = pathname === '/' || /^\/wg\/[^/]+\/?$/.test(pathname);
@@ -76,16 +81,10 @@ export function InstallPrompt() {
 		// Chromium fires beforeinstallprompt only while the app is not installed,
 		// so there we wait for it. Other browsers can only install manually.
 		setManual(!('onbeforeinstallprompt' in window));
-		const timer = window.setTimeout(() => {
-			if (!isEditingTarget()) setHidden(false);
-		}, SHOW_DELAY_MS);
-
-		// Retract the prompt when the user taps into a composer so it never
-		// sits over the input or its send button.
-		const onFocusIn = () => {
-			if (isEditingTarget()) setHidden(true);
-		};
-		window.addEventListener('focusin', onFocusIn);
+		setNeededForPush(
+			Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) && isIosLikeDevice(window.navigator),
+		);
+		const timer = window.setTimeout(() => setHidden(false), SHOW_DELAY_MS);
 
 		const unsub = subscribeInstall((ev) => {
 			setEvent(ev);
@@ -93,13 +92,39 @@ export function InstallPrompt() {
 		});
 
 		return () => {
-			window.removeEventListener('focusin', onFocusIn);
 			window.clearTimeout(timer);
 			unsub();
 		};
 	}, []);
 
-	const visible = !(hidden || !onStartPage || (!event && !manual));
+	// Retract the prompt while the user is in a composer or form field, so it never sits over
+	// the input or its send button.
+	useEffect(() => {
+		let timer = 0;
+		const check = () => {
+			window.clearTimeout(timer);
+			setTyping(isEditingTarget());
+		};
+		// Delayed on the way out: the card must not appear under a finger that just left the field
+		// to tap the button below it.
+		const checkLater = () => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(check, 300);
+		};
+		window.addEventListener('focusin', check);
+		window.addEventListener('focusout', checkLater);
+		return () => {
+			window.removeEventListener('focusin', check);
+			window.removeEventListener('focusout', checkLater);
+			window.clearTimeout(timer);
+		};
+	}, []);
+
+	// A field that leaves the page with a navigation does not report it in every browser.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-checked on every page change
+	useEffect(() => setTyping(isEditingTarget()), [pathname]);
+
+	const visible = !(hidden || typing || !onStartPage || (!event && !manual));
 	// A toast lands on the same baseline above the nav. The prompt steps aside while one is
 	// shown (invisible, not unmounted: it keeps its reserved room, so the page does not jump).
 	const toastOpen = useHasToasts();
@@ -173,7 +198,13 @@ export function InstallPrompt() {
 				>
 					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-2">
 						{/* With enlarged text the button moves below; icon and words stay together. */}
-						<div className="flex min-w-0 flex-[1_1_7rem] items-center gap-2.5">
+						<div
+							className={cn(
+								'flex min-w-0 items-center gap-2.5',
+								// The longer line needs more room before the button moves below.
+								neededForPush ? 'flex-[1_1_12rem]' : 'flex-[1_1_7rem]',
+							)}
+						>
 							{/* The icon exactly as it will sit on the home screen. */}
 							{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
 							<img src="/icon-192.png" alt="" className="size-[44px] shrink-0 rounded-xl" />
@@ -181,8 +212,14 @@ export function InstallPrompt() {
 								<p className="text-sm font-semibold text-balance @min-[21.5rem]:whitespace-nowrap">
 									{t('title')}
 								</p>
-								<p className="hidden text-meta text-muted-foreground @min-[23rem]:block">
-									{t('description')}
+								{/* The reason to install stays on the narrowest phones; the rest may go. */}
+								<p
+									className={cn(
+										'text-meta text-muted-foreground',
+										!neededForPush && 'hidden @min-[23rem]:block',
+									)}
+								>
+									{t(neededForPush ? 'reminds' : 'description')}
 								</p>
 							</div>
 						</div>

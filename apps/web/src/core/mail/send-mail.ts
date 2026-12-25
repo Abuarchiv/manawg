@@ -12,6 +12,7 @@ type MailKind =
 	| 'reminder'
 	| 'solo_invite'
 	| 'solo_invite_followup'
+	| 'second_member'
 	| 'account_deleted'
 	| 'move_out';
 
@@ -23,7 +24,7 @@ export interface SendMailInput {
 	mail: RenderedMail;
 	wgId?: string;
 	memberId?: string;
-	/** Present for optional mails (reminder, solo invite, move-out); drives the List-Unsubscribe header. */
+	/** Present for optional mails (reminder, solo invite, second member, move-out); drives the List-Unsubscribe header. */
 	unsubscribeUrl?: string;
 }
 

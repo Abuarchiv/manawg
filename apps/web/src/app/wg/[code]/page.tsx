@@ -93,6 +93,10 @@ export default function WgHomePage() {
 		);
 	}
 
+	// With a chore of their own, "tell me when it is my turn" is worth asking before the feed.
+	const pushFirst = !showsWelcome && Boolean(view.nextOwnChore ?? view.waitingChore);
+	const pushPriming = <PushPrimingPrompt code={wg.shareCode} memberId={identity.memberId} />;
+
 	return (
 		<div className={frame}>
 			<ForYouSection
@@ -112,6 +116,7 @@ export default function WgHomePage() {
 				}
 				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}
 			>
+				{pushFirst && pushPriming}
 				{/* Offline with data on screen: the offline bar already says so. */}
 				{error && home.online && (
 					<LoadErrorBanner
@@ -136,7 +141,7 @@ export default function WgHomePage() {
 				{(view.isNewWg || told.length === 0) && steps.length > 0 && (
 					<FirstSteps wgBaseHref={wgBaseHref} steps={steps} />
 				)}
-				<PushPrimingPrompt code={wg.shareCode} memberId={identity.memberId} />
+				{!pushFirst && pushPriming}
 			</ForYouSection>
 		</div>
 	);
