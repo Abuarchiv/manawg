@@ -11,7 +11,7 @@ export default {
 		inDays: 'za {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}',
 	},
 	today: {
-		unassigned: 'Nieprzypisane',
+		unassigned: 'Wolne',
 		choreDetail: '{owner}, {due}',
 		itemMissing: 'Nadal brakuje: {name}',
 		shoppingDetail:
