@@ -497,6 +497,14 @@ const RECEIPTS: readonly (readonly [string, string, number, string | null, numbe
 	['Brood 12,00\nMelk 2,00\nTotaal 14,00\nTotaal PIN 50,00', 'nl de', 1400, null, 3],
 	['Bread 12.00\nMilk 2.00\nTotal 14.00\nTotal Visa 50.00', 'en de', 1400, null, 3],
 	['Brood 12,00\nMelk 2,00\nTotaal PIN 14,00', 'nl de', 1400, null, 3],
+	// It yields only to a bare total, not to a count, net, tip, deposit or savings line.
+	['Pan 10,00\nLeche 2,00\nTotal artículos 2,00\nTotal tarjeta 12,00', 'es de', 1200, null],
+	['Brot 10,00\nMilch 2,00\nSumme Netto 10,00\nSumme EC 12,00', 'de en', 1200, null],
+	['Brot 10,00\nMilch 2,00\nSumme Pfand 2,00\nSumme Karte 12,00', 'de en', 1200, null],
+	['Bread 10.00\nMilk 2.00\nTotal Tip 2.00\nTotal Visa 12.00', 'en de', 1200, null],
+	['Bread 28.00\nMilk 4.00\nTOTAL SAVINGS 2.00\nTotal VISA 30.00', 'en de', 3000, null],
+	// "Cambio de aceite" is an oil change, not the change given back.
+	['Taller\nCambio de aceite 40,00\nCambio bombillas 4,00', 'es de', 4000, null, 2],
 ];
 
 for (const [text, uis, cents, shop, count, payer] of RECEIPTS) {

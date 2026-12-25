@@ -79,11 +79,10 @@ export default {
 		subtotal: ['subtotal'],
 		ignore: [
 			...['efectivo', 'entregado', 'iva', 'nif'],
-			...['cambio devuelto', 'cambio entregado', 'su cambio'],
+			...['cambio devuelto', 'cambio entregado', 'cambio en efectivo', 'su cambio'],
 		],
-		// "Cambio olio" is an oil change.
+		// "Cambio olio" and "Cambio de aceite" are an oil change.
 		ignoreAlone: ['cambio'],
-		ownIgnore: ['cambio'],
 		paidBy: ['pagado por'],
 		paymentMeans: ['pagado con', 'tarjeta', 'bizum'],
 	},

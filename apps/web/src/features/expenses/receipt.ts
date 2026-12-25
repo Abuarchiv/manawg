@@ -95,8 +95,7 @@ function receiptPatterns(locale: Locale, foldedText: string) {
 	const taxes = lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.taxLabels ?? []);
 	const tax = `(?<!do )${wordPattern(taxes.map((word) => foldText(word)))}`;
 	const [own] = lexiconOrder(locale);
-	// A total that names a means of payment is what was paid, not the sum.
-	const qualifying = [...words('ignore'), ...words('paymentMeans'), ...atHome, ...taxes];
+	const qualifying = [...words('ignore'), ...atHome, ...taxes];
 	return {
 		taxLine: new RegExp(
 			// Beside a rate, or with only tax class letters and the currency.
@@ -111,6 +110,11 @@ function receiptPatterns(locale: Locale, foldedText: string) {
 		subtotal: new RegExp(folded('subtotal'), 'u'),
 		paymentWords: new RegExp(payment, 'gu'),
 		total: new RegExp(folded('total'), 'u'),
+		// A total label with nothing but its amount and currency: what a payment line repeats.
+		bareTotal: new RegExp(
+			`^[^\\p{L}]*${folded('total')}(?:[^\\p{L}]+${currency})*[^\\p{L}]*$`,
+			'u',
+		),
 		qualifying: new RegExp(wordPattern(qualifying.map((word) => foldText(word))), 'u'),
 		// Matched against the line as written, at its start.
 		ownIgnored: new RegExp(
@@ -197,8 +201,10 @@ interface AmountRow {
 	payer: string | null;
 	isTotal: boolean;
 	isSubtotal: boolean;
-	/** The total label also names tax or a means of payment, so a plain total beats it. */
+	/** The total label also names tax or cash, so a plain total beats it. */
 	isQualified: boolean;
+	/** Nothing but a total label, amount and currency. */
+	isBare: boolean;
 }
 
 interface Receipt {
@@ -281,12 +287,16 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 			isTotal,
 			isSubtotal,
 			isQualified: patterns.qualifying.test(folded),
+			isBare: patterns.bareTotal.test(folded),
 		});
 	}
 
 	const totals = rows.filter((row) => row.isTotal && !row.isSubtotal);
+	// "Total Visa 12,00" repeats a bare "Total 12,00" but beats "Total artículos 2,00".
+	const bareTotals = totals.filter((row) => row.isBare);
 	const plainTotals = totals.filter((row) => !row.isQualified);
-	let candidates = plainTotals.length > 0 ? plainTotals : totals;
+	let candidates =
+		bareTotals.length > 0 ? bareTotals : plainTotals.length > 0 ? plainTotals : totals;
 	if (candidates.length === 0) candidates = rows.slice(0, endOfPurchases || rows.length);
 	let total: AmountRow | null = null;
 	for (const row of candidates) {
