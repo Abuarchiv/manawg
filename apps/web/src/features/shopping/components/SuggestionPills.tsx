@@ -1,10 +1,10 @@
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/components/ui/icons';
-/** One line of things to add with a tap while typing; it scrolls sideways above the input. */
 import type { NameMatch } from '@/features/shopping/shopping-history';
 import { GroceryPhoto } from './GroceryPhoto';
 
+/** One line of things to add with a tap while typing; it scrolls sideways above the input. */
 export function SuggestionPills({
 	entries,
 	onAdd,
