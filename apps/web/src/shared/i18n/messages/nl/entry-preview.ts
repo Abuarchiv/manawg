@@ -57,7 +57,7 @@ export default {
 		internetWhen: 'Maandelijks, op de 3e',
 		power: 'Stroom',
 		powerWhen: 'Maandelijks, op de 15e',
-		licence: 'Omroepbijdrage',
+		licence: 'Inboedelverzekering',
 		licenceWhen: '€ 55,08 elke drie maanden',
 	},
 	reminders: {

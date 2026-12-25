@@ -19,7 +19,7 @@ export default {
 		emptyDescription:
 			'Ce qui se passe dans la coloc s’affiche ici\u00a0: dépenses, courses, planning ménage.',
 		history: 'Activité',
-		you: 'Tu',
+		you: 'Toi',
 		paid: '{self, select, yes {as payé} other {a payé}} {title}.',
 		posted: '{self, select, yes {as publié} other {a publié}} dans les annonces.',
 		times: '{count} fois',

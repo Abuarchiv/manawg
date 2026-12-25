@@ -57,7 +57,7 @@ export default {
 		internetWhen: 'Her ayın 3’ünde',
 		power: 'Elektrik',
 		powerWhen: 'Her ayın 15’inde',
-		licence: 'Yayın katkı payı',
+		licence: 'Ev sigortası',
 		licenceWhen: 'Üç ayda bir 55,08 €',
 	},
 	reminders: {
