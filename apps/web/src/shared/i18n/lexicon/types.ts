@@ -39,6 +39,12 @@ export interface Lexicon {
 		ordinals: Words;
 		/** Phrases that hold the word for tomorrow but mean the morning. */
 		notTomorrow: Words;
+		/** Afternoon or evening: next to an hour below 12 they mean the 24-hour one after noon. */
+		pm: Words;
+		/** Greetings that hold a word of `pm` but say nothing about an hour. */
+		notPm: Words;
+		/** Months that are an ordinary word unless written with a capital: "may". */
+		capitalizedMonths: Words;
 	};
 	receipts: {
 		/** Labels the sum of a receipt. */

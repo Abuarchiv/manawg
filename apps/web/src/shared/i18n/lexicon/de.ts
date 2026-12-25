@@ -2,10 +2,15 @@ import type { Lexicon } from './types';
 
 /** German writes the time of day onto the weekday: "Samstagabend". */
 function compounds(day: string): string[] {
-	return ['früh', 'morgen', 'vormittag', 'mittag', 'nachmittag', 'abend', 'nacht'].map(
-		(part) => day + part,
+	return ['früh', 'morgen', 'vormittag', 'mittag', 'nachmittag', 'abend', 'nacht'].flatMap(
+		(part) => [day + part, `${day}${part}s`],
 	);
 }
+
+const WEEKDAYS = [
+	...['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag'],
+	...['samstag', 'sonnabend'],
+];
 
 export default {
 	shopping: {
@@ -70,6 +75,11 @@ export default {
 		until: ['bis'],
 		and: ['und'],
 		notTomorrow: ['guten morgen', 'am morgen', 'heute morgen'],
+		pm: ['', ...WEEKDAYS].flatMap((day) =>
+			['nachmittag', 'nachmittags', 'abend', 'abends'].map((part) => day + part),
+		),
+		notPm: ['guten abend'],
+		capitalizedMonths: [],
 	},
 	receipts: {
 		total: ['summe', 'gesamt', 'gesamtsumme', 'gesamtbetrag', 'insgesamt', 'total', 'zu zahlen'],

@@ -36,6 +36,12 @@ export default {
 		until: ['to', 'until'],
 		and: ['and'],
 		notTomorrow: [],
+		pm: [
+			...['tonight', 'evening', 'this evening', 'in the evening'],
+			...['afternoon', 'this afternoon', 'in the afternoon'],
+		],
+		notPm: ['good evening', 'good afternoon'],
+		capitalizedMonths: ['may'],
 	},
 	receipts: {
 		total: ['total', 'grand total', 'amount due', 'balance due'],

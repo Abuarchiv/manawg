@@ -36,6 +36,7 @@ test('reads dates as numbers and with month names', () => {
 		['cena 6/1', 'es', '2027-01-06'],
 		['Samstag, 3. März', 'de', '2027-03-03'],
 		['1,5 l Saft und 1/2 kg Hack, 24/7 offen', 'de', null],
+		['2/3 der Miete', 'de', null],
 		['31.02. und 1.5 l', 'de', null],
 	]);
 });
@@ -107,6 +108,10 @@ test('reads repeating weekdays', () => {
 	check([
 		['Samstags ist Putztag', 'de', '2027-01-02'],
 		['Fridays we cook', 'en', '2027-01-01'],
+		['Los sábados limpiamos', 'es', '2027-01-02'],
+		['los domingos brunch', 'es', '2027-01-03'],
+		['Freitagabends Kino', 'de', '2027-01-01'],
+		['samstagmorgens joggen', 'de', '2027-01-02'],
 	]);
 });
 
@@ -116,6 +121,7 @@ test('takes "may" as the month only with a capital', () => {
 		['only 2 may come', 'en', null],
 		['dinner on 3 May', 'en', '2027-05-03'],
 		['May 3rd', 'en', '2027-05-03'],
+		['score 2/3', 'en', null],
 	]);
 });
 
@@ -151,6 +157,33 @@ test('reads minutes after the hour word and dotted after "um"', () => {
 		['morgen 2h 30 putzen', 'de', '2026-12-29'],
 		['ab 10.12. bin ich weg', 'de', '2027-12-10'],
 		['morgen um 18.30 Euro', 'de', '2026-12-29'],
+	]);
+});
+
+test('reads an hour in the afternoon or evening on the 24-hour clock', () => {
+	check([
+		['morgen abend um 8', 'de', '2026-12-29 20:00'],
+		['heute um 8 Uhr abends', 'de', '2026-12-28 20:00'],
+		['Samstagabend Kino um 8', 'de', '2027-01-02 20:00'],
+		['morgen Nachmittag, um 7:30', 'de', '2026-12-29 19:30'],
+		['at 7 tonight', 'en', '2026-12-28 19:00'],
+		['7 o’clock tonight', 'de', '2026-12-28 19:00'],
+		['tomorrow at 8 in the evening', 'en', '2026-12-29 20:00'],
+		['hoy a las 7 de la tarde', 'es', '2026-12-28 19:00'],
+		['el sábado a las 9 de la noche', 'es', '2027-01-02 21:00'],
+		['morgen abend um 20 Uhr', 'de', '2026-12-29 20:00'],
+		['tonight 7am flight', 'en', '2026-12-28 07:00'],
+		['morgen abend ab 08:00', 'de', '2026-12-29 08:00'],
+	]);
+});
+
+test('leaves the hour alone when the evening is not about it', () => {
+	check([
+		['Guten Abend, morgen um 9 Uhr kommt der Handwerker', 'de', '2026-12-29 09:00'],
+		['Good evening! Tomorrow at 9', 'en', '2026-12-29 09:00'],
+		['morgen um 11 Brunch und abends Kino', 'de', '2026-12-29 11:00'],
+		['Abends bitte lüften. Morgen um 8 Uhr Handwerker', 'de', '2026-12-29 08:00'],
+		['heute abend 2h kochen', 'de', '2026-12-28'],
 	]);
 });
 

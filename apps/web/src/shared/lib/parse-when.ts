@@ -19,7 +19,7 @@ type Found<T> = { value: T; span: Span };
 /** Bare hours below this ("um 3", "2h") are more likely a count or a duration. */
 const FIRST_BARE_HOUR = 7;
 /** Slashed numbers that are no date. */
-const NOT_A_DATE = new Set(['1/2', '1/3', '1/4', '3/4', '24/7']);
+const NOT_A_DATE = new Set(['1/2', '1/3', '1/4', '2/3', '3/4', '24/7']);
 
 function isoDay(date: Date): string {
 	const two = (value: number) => String(value).padStart(2, '0');
@@ -143,6 +143,7 @@ function explicitDate(
 	const suffixes = lexicons.flatMap(({ dates }) => dates.ordinals);
 	const ordinal = `(?:${suffixes.map((suffix) => foldText(suffix).replace('.', '\\.')).join('|')})?`;
 	const year = '(?:,? ?(?<year>20\\d{2})(?![\\d:]))?';
+	const capitalized = lexicons.flatMap(({ dates }) => dates.capitalizedMonths);
 	const patterns = [
 		// 3.1. and 3.1.2027
 		'(?<![\\d.,])(?<day>\\d{1,2})\\.(?<month>\\d{1,2})\\.(?<year>\\d{4}|\\d{2})?(?!\\d)',
@@ -158,8 +159,9 @@ function explicitDate(
 			const groups = match.groups ?? {};
 			if (NOT_A_DATE.has(match[0])) return [];
 			// "may" is an English verb far more often than a month written in lowercase.
-			if (groups.name === 'may' && original(match.index + match[0].indexOf('may'))[0] === 'm') {
-				return [];
+			if (groups.name && capitalized.includes(groups.name)) {
+				const written = original(match.index + match[0].indexOf(groups.name))[0];
+				if (written === written?.toLowerCase()) return [];
 			}
 			const written = groups.year ? Number(groups.year) : undefined;
 			const date = calendarDay(
@@ -210,13 +212,19 @@ function namedDay(
 		);
 	});
 	const relative = vocabulary([...fromLexicons, ...fromIntl]);
-	// Blanked out, not removed, so that positions stay.
-	const greetings = lexicons.flatMap(({ dates }) => dates.notTomorrow);
-	const rest = text.replace(new RegExp(alternation(greetings), 'gu'), (phrase) =>
-		' '.repeat(phrase.length),
+	const rest = blank(
+		text,
+		lexicons.flatMap(({ dates }) => dates.notTomorrow),
 	);
 	const word = findWord(rest, relative);
 	return word && { value: inDays(word.value), span: word.span };
+}
+
+/** Blanked out, not removed, so that positions stay. */
+function blank(text: string, phrases: readonly string[]): string {
+	return text.replace(new RegExp(alternation(phrases), 'gu'), (phrase) =>
+		' '.repeat(phrase.length),
+	);
 }
 
 function timeOfDay(
@@ -244,6 +252,14 @@ function timeOfDay(
 	const until = `(?:${joiner}(?<until>\\d{1,2})(?:[:.]\\d{2})?)?`;
 	// "19 Uhr 30", but not "2h 30" or "19 Uhr 30 Euro".
 	const spoken = `(?:(?<=\\p{L}{3}) (?<spoken>[0-5]\\d)(?![\\p{L}\\p{N}]|[.,:]\\d| ?(?:[%€$]|${notAnHour})))?`;
+	// "abend um 8", "Samstagabend Kino um 8", "7 tonight": the words stand right by the hour.
+	const pm = alternation(lexicons.flatMap(({ dates }) => dates.pm));
+	const pmBefore = new RegExp(`${pm}(?:,? [\\p{L}-]+){0,2},? ?$`, 'u');
+	const pmAfter = new RegExp(`^ ?${pm}`, 'u');
+	const ungreeted = blank(
+		text,
+		lexicons.flatMap(({ dates }) => dates.notPm),
+	);
 	const patterns = [
 		// 7pm, 7:30 p.m.
 		`${hour}(?:[:.](?<minute>\\d{2}))?${until}(?<space> ?)(?<half>[ap])\\.?m(?![\\p{L}\\p{N}])`,
@@ -275,6 +291,13 @@ function timeOfDay(
 				const bare = !match.groups?.minute && !half && (!word || word === 'h');
 				const from = match.index + match[0].indexOf(digits ?? '');
 				if (hours > 23 || Number(minute) > 59 || (bare && hours < FIRST_BARE_HOUR)) return [];
+				// "08:00" is already on the 24-hour clock.
+				const evening =
+					!half &&
+					hours < 12 &&
+					!digits?.startsWith('0') &&
+					(pmBefore.test(ungreeted.slice(0, match.index)) || pmAfter.test(ungreeted.slice(end)));
+				if (evening) hours += 12;
 				const value = `${String(hours).padStart(2, '0')}:${minute}`;
 				return [{ value, span: [match.index, end], rank, from }];
 			},
