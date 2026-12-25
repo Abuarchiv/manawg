@@ -14,14 +14,21 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { invitePath } from '@/core/utils/invite-token';
+import { type InvitePreview, invitePath } from '@/core/utils/invite-token';
 import { cn } from '@/shared/lib/cn';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { AskForNewLink } from './AskForNewLink';
 import { useInviteJoin } from './use-invite-join';
 
 /** The page behind an invitation link: sign in if needed, show the WG, ask for a name, join. */
-export function InviteClient({ token }: { token: string }) {
+export function InviteClient({
+	token,
+	guest,
+}: {
+	token: string;
+	/** Read by the server for a visitor without a session cookie, so the page starts complete. */
+	guest: InvitePreview | null;
+}) {
 	const t = useTranslations('entry');
 	const ts = useTranslations('entry.start');
 	const router = useRouter();
@@ -38,7 +45,7 @@ export function InviteClient({ token }: { token: string }) {
 		joinOnReturn,
 		retry,
 		deadMessage,
-	} = useInviteJoin(token);
+	} = useInviteJoin(token, guest);
 	const nameLookedUp = useAccountNamePrefill(phase.kind === 'ready', setName);
 	// With the account name known, joining is one tap; the field only opens on request or on a name
 	// error. It waits for the name lookup, so it neither flashes open nor opens the keyboard early.

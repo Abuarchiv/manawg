@@ -40,6 +40,12 @@ settled.
 
 ### Changed
 
+- The page behind an invitation link names who invites you and offers "Join the flat" as soon as
+  it appears, without waiting or jumping, when you are not signed in yet. Nothing to do on a
+  self-hosted instance.
+- The preview picture of a shared invitation shows the mark and the name in the middle, without a
+  German sentence, so a square crop no longer cuts it.
+- Pages no longer download the picture of the "page not found" screen in advance.
 - The chat says when someone has joined the flat. Nothing to do on a self-hosted instance.
 - Someone who taps "Join the flat" on an invitation without being signed in is in the flat right
   after signing up; the second tap on "Join as ..." is gone. Opening a link alone never adds

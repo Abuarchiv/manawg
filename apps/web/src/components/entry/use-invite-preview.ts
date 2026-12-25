@@ -20,13 +20,18 @@ function parsePreview(body: unknown): InvitePreview | null {
 /**
  * Who invites into which flat, for everyone who holds the link. Without a token nothing is asked;
  * a link that cannot be used calls `onDead`, any other failure just leaves the picture out.
+ * With `initial`, read by the server for this page view, nothing is asked either.
  */
-export function useInvitePreview(token: string | null, onDead?: () => void): InvitePreview | null {
-	const [preview, setPreview] = useState<InvitePreview | null>(null);
+export function useInvitePreview(
+	token: string | null,
+	onDead?: () => void,
+	initial: InvitePreview | null = null,
+): InvitePreview | null {
+	const [preview, setPreview] = useState<InvitePreview | null>(initial);
 	const onDeadRef = useRef(onDead);
 	onDeadRef.current = onDead;
 	useEffect(() => {
-		if (!token) return;
+		if (!token || initial) return;
 		const controller = new AbortController();
 		fetch(`/api/wg/invites/${encodeURIComponent(token)}/preview`, {
 			cache: 'no-store',
@@ -38,6 +43,6 @@ export function useInvitePreview(token: string | null, onDead?: () => void): Inv
 			})
 			.catch(() => undefined);
 		return () => controller.abort();
-	}, [token]);
+	}, [token, initial]);
 	return preview;
 }
