@@ -45,10 +45,12 @@ function reportJoinFailure(code: string): void {
  * tap. It lives in this tab only and never in the URL: a prepared link must not add anyone to a WG.
  */
 const JOIN_INTENT_KEY = 'manawg:join-intent';
+/** As long as the e-mail code works; later, whoever signs in in this tab taps for themselves. */
+const JOIN_INTENT_TTL_MS = 60 * 60 * 1000;
 
 function rememberJoinIntent(token: string): void {
 	try {
-		sessionStorage.setItem(JOIN_INTENT_KEY, token);
+		sessionStorage.setItem(JOIN_INTENT_KEY, `${token} ${Date.now()}`);
 	} catch {
 		// Without storage the invitation simply asks for the tap again.
 	}
@@ -56,7 +58,9 @@ function rememberJoinIntent(token: string): void {
 
 function consumeJoinIntent(token: string): boolean {
 	try {
-		const intended = sessionStorage.getItem(JOIN_INTENT_KEY) === token;
+		const [intent, at] = sessionStorage.getItem(JOIN_INTENT_KEY)?.split(' ') ?? [];
+		// A value without a time gives NaN here and counts as expired.
+		const intended = intent === token && Date.now() - Number(at) < JOIN_INTENT_TTL_MS;
 		sessionStorage.removeItem(JOIN_INTENT_KEY);
 		return intended;
 	} catch {

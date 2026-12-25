@@ -166,6 +166,19 @@ test('nobody joins by opening a link: neither a new visit nor one after the join
 	assert.deepEqual(pushed, []);
 });
 
+test('a join tapped more than an hour ago, or stored without a time, is forgotten', async () => {
+	signedIn = true;
+	for (const value of [`${TOKEN} ${Date.now() - 61 * 60 * 1000}`, TOKEN]) {
+		stored.set('manawg:join-intent', value);
+		slots = [];
+		(await settle()).setName('Mira');
+		render().joinOnReturn();
+		await settle();
+		assert.deepEqual(pushed, []);
+		assert.equal(stored.size, 0);
+	}
+});
+
 test('back from the sign-up without a name, the form waits for the button', async () => {
 	(await settle()).joinAsGuest();
 	slots = [];
