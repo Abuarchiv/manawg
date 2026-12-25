@@ -41,30 +41,22 @@ interface DispatchResult {
 	deferred: number;
 }
 
-/** One rendered PDF per WG and language, shared by every mail of the run. */
-type PdfCache = Map<string, Promise<Uint8Array | null>>;
-
-/** The statement PDF of a WG in a language; `null` when rendering fails, so the mail still goes out. */
-function statementPdf(
-	pdfs: PdfCache,
-	entry: { wg: WgStatementPlan['wg']; recipient: StatementRecipient },
-): Promise<Uint8Array | null> {
-	const locale = entry.recipient.locale ?? DEFAULT_LOCALE;
-	const key = `${entry.wg.id}:${locale}`;
-	let pdf = pdfs.get(key);
-	if (!pdf) {
-		pdf = renderStatementPdf({
-			statement: entry.recipient.statement,
-			wgName: entry.wg.name,
-			shareCode: entry.wg.shareCode,
-			locale,
-		}).catch((error: unknown) => {
-			console.warn(`[statement-mail] pdf_render_failed wg=${entry.wg.id}`, error);
-			return null;
-		});
-		pdfs.set(key, pdf);
-	}
-	return pdf;
+/** The statement PDF of a recipient; `null` when rendering fails, so the mail still goes out. */
+function statementPdf(entry: {
+	wg: WgStatementPlan['wg'];
+	recipient: StatementRecipient;
+}): Promise<Uint8Array | null> {
+	return renderStatementPdf({
+		statement: entry.recipient.statement,
+		wgName: entry.wg.name,
+		shareCode: entry.wg.shareCode,
+		locale: entry.recipient.locale ?? DEFAULT_LOCALE,
+		viewerId: entry.recipient.memberId,
+		viewerName: entry.recipient.name,
+	}).catch((error: unknown) => {
+		console.warn(`[statement-mail] pdf_render_failed wg=${entry.wg.id}`, error);
+		return null;
+	});
 }
 
 /**
@@ -78,7 +70,6 @@ export async function dispatchStatementBatch(
 	recipients: ReadonlyMap<string, { wg: WgStatementPlan['wg']; recipient: StatementRecipient }>,
 	transport: MailTransport,
 	deadline?: number,
-	pdfs: PdfCache = new Map(),
 ): Promise<DispatchResult> {
 	const updates: RowUpdate[] = [];
 	const mails: OutgoingMail[] = [];
@@ -89,7 +80,7 @@ export async function dispatchStatementBatch(
 			continue;
 		}
 		const url = unsubscribeUrl(row.memberId);
-		const pdf = await statementPdf(pdfs, entry);
+		const pdf = await statementPdf(entry);
 		const mail = renderStatementMail({
 			wgName: entry.wg.name,
 			shareCode: entry.wg.shareCode,
@@ -162,14 +153,11 @@ function logUnfinished(summary: StatementRunSummary, interrupted: number): void 
 /** Dry run: renders and logs every mail, touches no ledger row. */
 async function logDryRun(recipients: RecipientMap, transport: MailTransport): Promise<void> {
 	const rows = [...recipients.keys()].map((memberId) => ({ id: memberId, memberId, attempts: 1 }));
-	const pdfs: PdfCache = new Map();
 	for (let start = 0; start < rows.length; start += CLAIM_BATCH_SIZE) {
 		await dispatchStatementBatch(
 			rows.slice(start, start + CLAIM_BATCH_SIZE),
 			recipients,
 			transport,
-			undefined,
-			pdfs,
 		);
 	}
 }
@@ -225,7 +213,6 @@ export async function runStatementPlans(
 	if (claimable?.length === 0) return summary;
 
 	const attempted = new Set<string>();
-	const pdfs: PdfCache = new Map();
 	for (;;) {
 		if (Date.now() - startedAt >= claimBudgetMs) {
 			summary.quotaReached = true;
@@ -242,7 +229,6 @@ export async function runStatementPlans(
 				recipients,
 				transport,
 				startedAt + SEND_BUDGET_MS,
-				pdfs,
 			);
 		} catch (error) {
 			const failed = rows.map((row) => ({
