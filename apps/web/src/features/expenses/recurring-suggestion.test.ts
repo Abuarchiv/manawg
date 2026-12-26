@@ -17,7 +17,8 @@ const booking = (day: string, over: Partial<Expense> = {}): Expense => ({
 	description: 'Internet',
 	category: 'housing',
 	imageUrl: null,
-	occurredAt: `${day}T12:00:00.000Z`,
+	// Noon of the device's day, so the day is the same in every time zone.
+	occurredAt: new Date(`${day}T12:00`).toISOString(),
 	createdAt: `${day}T12:00:00.000Z`,
 	updatedAt: `${day}T12:00:00.000Z`,
 	splits: ['a', 'b'].map((id) => ({

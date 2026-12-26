@@ -67,7 +67,7 @@ export default {
 		copy: 'Copia',
 		copied: 'Messaggio copiato.',
 		copyFailed: 'La copia non è riuscita. Riprova.',
-		reuse: 'Usa per…',
+		reuse: 'Usa altrove…',
 		editDraft: 'Continua a modificare la bozza',
 		edit: 'Modifica',
 		delete: 'Elimina',

@@ -67,7 +67,7 @@ export default {
 		copy: 'Kopiëren',
 		copied: 'Bericht gekopieerd.',
 		copyFailed: 'Kopiëren is niet gelukt. Probeer het opnieuw.',
-		reuse: 'Gebruiken voor…',
+		reuse: 'Elders gebruiken…',
 		editDraft: 'Concept verder bewerken',
 		edit: 'Bewerken',
 		delete: 'Verwijderen',

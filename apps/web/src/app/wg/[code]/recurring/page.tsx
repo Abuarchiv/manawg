@@ -132,7 +132,11 @@ export default function RecurringPage() {
 				/>
 				{/* Without the templates it could offer one that exists. */}
 				{!loading && !failed && (
-					<RecurringSuggestion templates={recurringExpenses} onPick={openCreate} />
+					<RecurringSuggestion
+						templates={recurringExpenses}
+						onPick={openCreate}
+						onDismiss={() => listRef.current?.focus()}
+					/>
 				)}
 				{loading ? (
 					<RecurringSkeleton />

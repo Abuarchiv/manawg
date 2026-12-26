@@ -691,7 +691,7 @@ test.describe('chat message reuse', () => {
 		const actions = page
 			.locator('#message-b2f0a3d4-1111-4a2b-9c3d-000000000001')
 			.getByRole('button', { name: /Aktionen für Nachricht/ });
-		const reuse = page.getByRole('button', { name: 'Verwenden für …' });
+		const reuse = page.getByRole('button', { name: 'Weiterverwenden …' });
 		await actions.click();
 		await reuse.click();
 		const sheet = page.getByRole('dialog', { name: 'Weiterverwenden' });

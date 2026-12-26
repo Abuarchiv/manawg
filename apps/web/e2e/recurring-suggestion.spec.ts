@@ -60,6 +60,8 @@ test('a monthly expense fills the new fixed cost and can be put away', async ({ 
 
 	await page.getByRole('button', { name: 'Vorschlag für Netflix ausblenden' }).click();
 	await expect(row).toHaveCount(0);
+	// The button left with its row: the focus stays in the page.
+	expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
 	await page.reload();
 	await expect(page.getByRole('button', { name: 'Miete', exact: false }).first()).toBeVisible();
 	await expect(row).toHaveCount(0);

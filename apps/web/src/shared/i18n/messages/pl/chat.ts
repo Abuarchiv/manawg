@@ -67,7 +67,7 @@ export default {
 		copy: 'Kopiuj',
 		copied: 'Skopiowano wiadomość.',
 		copyFailed: 'Nie udało się skopiować. Spróbuj ponownie.',
-		reuse: 'Użyj do…',
+		reuse: 'Użyj gdzie indziej…',
 		editDraft: 'Wróć do edycji szkicu',
 		edit: 'Edytuj',
 		delete: 'Usuń',

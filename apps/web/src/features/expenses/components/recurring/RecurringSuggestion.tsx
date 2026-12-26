@@ -22,10 +22,13 @@ import type { Locale } from '@/shared/i18n/locale';
 export function RecurringSuggestion({
 	templates,
 	onPick,
+	onDismiss,
 }: {
 	templates: RecurringExpense[];
 	/** Opens the new entry with these values. */
 	onPick: (values: RecurringFormValues) => void;
+	/** The row is about to leave with the focused button: move the focus elsewhere. */
+	onDismiss: () => void;
 }) {
 	const t = useTranslations('expenses-recurring.found');
 	const locale = useLocale() as Locale;
@@ -64,7 +67,10 @@ export function RecurringSuggestion({
 				type="button"
 				aria-label={t('dismiss', { name })}
 				className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary outline-none after:absolute after:-inset-1.5 focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:active:scale-90"
-				onClick={() => leave([found.key])}
+				onClick={() => {
+					onDismiss();
+					leave([found.key]);
+				}}
 			>
 				<CloseIcon aria-hidden className="size-4" />
 			</button>
