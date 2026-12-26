@@ -1,14 +1,15 @@
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { MS_PER_DAY } from '@/core/utils/time';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import { locale, type useT } from '~/lib/i18n';
 
-const sameYear = new Intl.DateTimeFormat(locale, {
+const sameYear = dateTimeFormat(locale, {
 	weekday: 'long',
 	day: 'numeric',
 	month: 'long',
 	timeZone: 'UTC',
 });
-const otherYear = new Intl.DateTimeFormat(locale, {
+const otherYear = dateTimeFormat(locale, {
 	day: 'numeric',
 	month: 'long',
 	year: 'numeric',
@@ -26,7 +27,7 @@ export function dayLabel(day: string, t: ReturnType<typeof useT>): string {
 	return (day.slice(0, 4) === today.slice(0, 4) ? sameYear : otherYear).format(date);
 }
 
-const shortDate = new Intl.DateTimeFormat(locale, {
+const shortDate = dateTimeFormat(locale, {
 	day: 'numeric',
 	month: 'short',
 	timeZone: 'Europe/Berlin',
