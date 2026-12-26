@@ -38,7 +38,7 @@ const NO_MEMBERS_ERROR: Message = { key: 'expenses-recurring.form.error.noMember
 interface RecurringFormInput {
 	members: MemberOption[];
 	initial: RecurringFormValues | undefined;
-	suggestion: string | undefined;
+	suggestion: string | RecurringFormValues | undefined;
 	defaultPaidByMemberId: string;
 	onSubmit: (values: RecurringFormValues) => void;
 }
@@ -47,7 +47,7 @@ interface RecurringFormInput {
 export function useRecurringForm({
 	members,
 	initial,
-	suggestion = '',
+	suggestion,
 	defaultPaidByMemberId,
 	onSubmit,
 }: RecurringFormInput) {
@@ -56,11 +56,16 @@ export function useRecurringForm({
 	// add moved-out members an existing template still references, so editing never silently
 	// drops or reassigns a participant.
 	const activeMembers = useMemo(() => members.filter((member) => member.active), [members]);
+	// What the fields start with. A suggestion with values still makes a new entry, so everything
+	// about editing reads `initial`.
+	const seed = initial ?? (typeof suggestion === 'object' ? suggestion : undefined);
 
-	const [description, setDescription] = useState(initial?.description ?? suggestion);
+	const [description, setDescription] = useState(
+		seed?.description ?? (typeof suggestion === 'string' ? suggestion : ''),
+	);
 	// null until the resident picks one: the words decide, and without a hint in them a fixed cost
 	// is most likely about the flat itself.
-	const [pickedCategory, setCategory] = useState<ExpenseCategory | null>(initial?.category ?? null);
+	const [pickedCategory, setCategory] = useState<ExpenseCategory | null>(seed?.category ?? null);
 	const category =
 		pickedCategory ??
 		resolveDefaultCategory({
@@ -71,19 +76,19 @@ export function useRecurringForm({
 			ui: locale,
 		});
 	const [amountStr, setAmountStr] = useState(
-		initial ? formatCentsInput(initial.amountCents, locale) : '',
+		seed ? formatCentsInput(seed.amountCents, locale) : '',
 	);
 	const [paidByMemberId, setPaidByMemberId] = useState(
-		initial?.paidByMemberId ?? defaultPaidByMemberId,
+		seed?.paidByMemberId ?? defaultPaidByMemberId,
 	);
-	const [intervalMonths, setIntervalMonths] = useState(initial?.intervalMonths ?? 1);
+	const [intervalMonths, setIntervalMonths] = useState(seed?.intervalMonths ?? 1);
 	// null until the resident picks a day, so a new subscription follows the current day.
 	const [pickedNextDueAt, setNextDueAt] = useState<string | null>(
-		initial ? isoToInputDate(initial.nextDueAt) : null,
+		seed ? isoToInputDate(seed.nextDueAt) : null,
 	);
 	const today = useTodayInputValue();
 	const nextDueAt = pickedNextDueAt ?? today;
-	const initialParticipants = initialEqualParticipants(initial, activeMembers);
+	const initialParticipants = initialEqualParticipants(seed, activeMembers);
 	const customSplit = initialParticipants === 'manual' || initialParticipants === 'shares';
 	const [splitMode, setSplitMode] = useState<SplitMode>(
 		customSplit ? initialParticipants : 'equal',
@@ -92,7 +97,7 @@ export function useRecurringForm({
 		customSplit ? null : initialParticipants,
 	);
 	const [manualSplits, setManualSplits] = useState<Record<string, string>>(
-		initialManualMap(initial, locale),
+		initialManualMap(seed, locale),
 	);
 	const [error, setError] = useState<Message | null>(null);
 	const [splitError, setSplitError] = useState<Message | null>(null);
@@ -140,7 +145,7 @@ export function useRecurringForm({
 					amountCents,
 					rotationOffset: 0,
 					participantIds,
-					previousSplits: initial?.splits,
+					previousSplits: seed?.splits,
 				})
 			: null;
 	const splits = equal?.ok

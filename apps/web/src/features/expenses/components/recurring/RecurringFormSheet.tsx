@@ -21,8 +21,8 @@ interface RecurringFormSheetProps {
 	open: boolean;
 	/** The entry to edit; without one the sheet creates a new entry. */
 	recurringExpense?: RecurringExpense;
-	/** Name a new entry starts with. */
-	suggestion?: string;
+	/** What a new entry starts with: a name, or every field. */
+	suggestion?: string | RecurringFormValues;
 	members: MemberOption[];
 	defaultPaidByMemberId: string;
 	submitting: boolean;
@@ -94,8 +94,12 @@ export function RecurringFormSheet({
 			<DrawerContent
 				// The form brings its own ground and covers the sheet; the handle lies on top of it.
 				className="bg-transparent *:data-[slot=drawer-swipe-handle]:absolute"
-				// A new entry starts with its amount; editing leaves the keyboard closed.
-				initialFocus={() => (initial ? true : document.getElementById('recurring-amount'))}
+				// An empty entry starts with its amount; a filled one leaves the keyboard closed.
+				initialFocus={() =>
+					initial || typeof suggestion === 'object'
+						? true
+						: document.getElementById('recurring-amount')
+				}
 			>
 				<div
 					className="@container flex min-h-0 flex-1 flex-col [&>form]:min-h-0 [&>form]:flex-1"
@@ -104,7 +108,10 @@ export function RecurringFormSheet({
 					onClickCapture={trackChange}
 				>
 					<RecurringForm
-						key={recurringExpense?.id ?? suggestion}
+						key={
+							recurringExpense?.id ??
+							(typeof suggestion === 'object' ? suggestion.description : suggestion)
+						}
 						members={members}
 						initial={initial}
 						suggestion={suggestion}

@@ -68,6 +68,11 @@ export default {
 		added: '{names} {count, plural, one {jest} few {są} many {są} other {są}} już w podziale',
 		you: 'Nie ma cię jeszcze w podziale. Dodać cię może: {names}.',
 	},
+	found: {
+		row: 'Dodać „{name}” jako stałą opłatę?',
+		detail: '{amount}, zapisano {count, number} razy w miesięcznych odstępach',
+		dismiss: 'Ukryj propozycję dla {name}',
+	},
 	row: {
 		openDetails: 'Otwórz szczegóły:',
 		unknownPayer: 'nieznana osoba',

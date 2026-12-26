@@ -68,6 +68,11 @@ export default {
 		added: '{names} ora {count, plural, one {partecipa} other {partecipano}}',
 		you: 'Qui non ci sei ancora. Per aggiungerti, chiedi a {names}.',
 	},
+	found: {
+		row: 'Aggiungere «{name}» alle spese fisse?',
+		detail: '{amount}, registrata {count, number} volte a un mese di distanza',
+		dismiss: 'Nascondi il suggerimento per {name}',
+	},
 	row: {
 		openDetails: 'Apri i dettagli:',
 		unknownPayer: 'sconosciuto',

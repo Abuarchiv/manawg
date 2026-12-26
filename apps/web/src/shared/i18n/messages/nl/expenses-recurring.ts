@@ -69,6 +69,11 @@ export default {
 		added: '{names} {count, plural, one {doet} other {doen}} nu mee',
 		you: 'Jij ontbreekt hier nog. Je kunt worden toegevoegd door {names}.',
 	},
+	found: {
+		row: '“{name}” toevoegen als vaste last?',
+		detail: '{amount}, {count, number} keer ingevoerd met een maand ertussen',
+		dismiss: 'Suggestie voor {name} verbergen',
+	},
 	row: {
 		openDetails: 'Details openen:',
 		unknownPayer: 'onbekend',

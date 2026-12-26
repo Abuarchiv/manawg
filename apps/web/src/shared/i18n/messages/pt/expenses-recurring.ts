@@ -69,6 +69,11 @@ export default {
 		added: '{names} já {count, plural, one {faz} other {fazem}} parte',
 		you: 'Ainda não fazes parte. Quem te pode incluir: {names}.',
 	},
+	found: {
+		row: 'Criar a despesa fixa “{name}”?',
+		detail: '{amount}, registada {count, number} vezes com um mês de intervalo',
+		dismiss: 'Ocultar a sugestão para {name}',
+	},
 	row: {
 		openDetails: 'Abrir detalhes:',
 		unknownPayer: 'desconhecido',

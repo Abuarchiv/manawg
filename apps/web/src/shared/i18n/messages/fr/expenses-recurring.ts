@@ -69,6 +69,11 @@ export default {
 		added: '{names} {count, plural, one {participe} other {participent}} désormais',
 		you: 'Tu n’y es pas encore. {names} peut t’ajouter.',
 	},
+	found: {
+		row: 'Ajouter «\u00a0{name}\u00a0» aux frais fixes\u00a0?',
+		detail: '{amount}, saisi {count, number} fois à un mois d’intervalle',
+		dismiss: 'Masquer la suggestion pour {name}',
+	},
 	row: {
 		openDetails: 'Ouvrir les détails\u00a0:',
 		unknownPayer: 'inconnu',

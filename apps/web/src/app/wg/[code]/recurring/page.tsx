@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -27,6 +28,16 @@ import { RecurringList } from '@/features/expenses/components/recurring/Recurrin
 import { RecurringStage } from '@/features/expenses/components/recurring/RecurringStage';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { useRecurringPage } from '@/features/expenses/hooks/use-recurring-page';
+import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
+
+// Reads the whole expense history, so it loads after the page.
+const RecurringSuggestion = dynamic(
+	() =>
+		import('@/features/expenses/components/recurring/RecurringSuggestion').then(
+			(module) => module.RecurringSuggestion,
+		),
+	{ ssr: false },
+);
 
 export default function RecurringPage() {
 	const {
@@ -72,10 +83,10 @@ export default function RecurringPage() {
 		setOpenId(item.id);
 	};
 
-	const [suggestion, setSuggestion] = useState('');
-	const openCreate = (description: string) => {
+	const [suggestion, setSuggestion] = useState<string | RecurringFormValues>('');
+	const openCreate = (start: string | RecurringFormValues) => {
 		setNotice(null);
-		setSuggestion(description);
+		setSuggestion(start);
 		setShowCreate(true);
 	};
 
@@ -119,6 +130,10 @@ export default function RecurringPage() {
 					onChanged={() => void load(false)}
 					onEdit={openDetails}
 				/>
+				{/* Without the templates it could offer one that exists. */}
+				{!loading && !failed && (
+					<RecurringSuggestion templates={recurringExpenses} onPick={openCreate} />
+				)}
 				{loading ? (
 					<RecurringSkeleton />
 				) : (

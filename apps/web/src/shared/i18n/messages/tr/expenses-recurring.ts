@@ -67,6 +67,11 @@ export default {
 		added: '{names} artık {count, plural, one {dahil} other {dahil}}',
 		you: 'Sen henüz dahil değilsin. Seni ekleyebilecekler: {names}.',
 	},
+	found: {
+		row: '“{name}” sabit gider olarak eklensin mi?',
+		detail: '{amount}, birer ay arayla {count, number} kez kaydedildi',
+		dismiss: '{name} önerisini gizle',
+	},
 	row: {
 		openDetails: 'Ayrıntıları aç:',
 		unknownPayer: 'bilinmiyor',
