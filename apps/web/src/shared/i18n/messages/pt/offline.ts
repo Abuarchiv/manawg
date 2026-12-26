@@ -16,11 +16,13 @@ export default {
 		idempotency: 'Ainda não resultou, será feita nova tentativa mais tarde.',
 	},
 	copy: {
-		synced: '{count, plural, one {# alteração enviada.} other {# alterações enviadas.}}',
+		synced:
+			'{count, plural, =0 {# alterações enviadas.} one {# alteração enviada.} other {# alterações enviadas.}}',
 		remaining:
-			'{count, plural, one {# alteração ainda em espera.} other {# alterações ainda em espera.}}',
+			'{count, plural, =0 {# alterações ainda em espera.} one {# alteração ainda em espera.} other {# alterações ainda em espera.}}',
 		syncedAndRemaining: '{synced} {remaining}',
-		syncedOffline: '{count, plural, one {# alteração enviada.} other {# alterações enviadas.}}',
+		syncedOffline:
+			'{count, plural, =0 {# alterações enviadas.} one {# alteração enviada.} other {# alterações enviadas.}}',
 		replayUnsupported:
 			'Este browser não consegue enviar nada a partir daqui. Abre o ManaWG através de https num browser atual.',
 		nothingLeft: 'Tudo enviado.',

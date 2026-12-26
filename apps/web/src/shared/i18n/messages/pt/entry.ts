@@ -32,7 +32,7 @@ export default {
 	discard: {
 		title: 'Ações por enviar',
 		description:
-			'{count, plural, one {# ação por enviar vai perder-se quando terminares a sessão.} other {# ações por enviar vão perder-se quando terminares a sessão.}}',
+			'{count, plural, =0 {# ações por enviar vão perder-se quando terminares a sessão.} one {# ação por enviar vai perder-se quando terminares a sessão.} other {# ações por enviar vão perder-se quando terminares a sessão.}}',
 		confirm: 'Terminar sessão mesmo assim',
 	},
 	welcome: {
@@ -298,7 +298,7 @@ export default {
 		unsent: 'Ainda por enviar',
 		send: 'Enviar agora',
 		sending: 'A enviar',
-		sent: '{count, plural, one {# registo enviado.} other {# registos enviados.}}',
+		sent: '{count, plural, =0 {# registos enviados.} one {# registo enviado.} other {# registos enviados.}}',
 		nothingSent: 'Nada foi enviado. Os teus registos continuam guardados.',
 		sendFailed:
 			'O envio não resultou. Verifica a tua ligação, os teus registos continuam guardados.',

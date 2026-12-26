@@ -13,7 +13,7 @@ export default {
 	actions: {
 		back: 'Voltar',
 		next: 'Continuar',
-		import: 'Importar {count, plural, one {# despesa} other {# despesas}}',
+		import: 'Importar {count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',
 		importing: 'A importar…',
 		toExpenses: 'Ir para as despesas',
 		again: 'Importar novamente',
@@ -86,14 +86,15 @@ export default {
 		splitAria: 'Divisão',
 		each: '{amount} cada',
 		rejectedTitle:
-			'{count, plural, one {Não foi possível ler # linha} other {Não foi possível ler # linhas}}',
+			'{count, plural, =0 {Não foi possível ler # linhas} one {Não foi possível ler # linha} other {Não foi possível ler # linhas}}',
 		rejectedDetails: 'Mostrar detalhes',
 		rejectedRow: 'Linha {line}: {description} ({reason})',
 	},
 	result: {
 		heading:
 			'{count, plural, =0 {Nada importado} one {# despesa importada} other {# despesas importadas}}',
-		skipped: '{count, plural, one {# registo ignorado} other {# registos ignorados}}',
+		skipped:
+			'{count, plural, =0 {# registos ignorados} one {# registo ignorado} other {# registos ignorados}}',
 		warningFailed:
 			'A importação foi guardada, mas não foi possível entregar a notificação a todas as pessoas da casa.',
 		warningUnknown:
@@ -118,7 +119,7 @@ export default {
 		screenshot: 'Captura de ecrã',
 		other: 'Importação',
 		description: '{source} de {date}',
-		entry: '{count, plural, one {# despesa} other {# despesas}}, {date}',
+		entry: '{count, plural, =0 {# despesas} one {# despesa} other {# despesas}}, {date}',
 		by: 'por {author}',
 	},
 	undo: {
@@ -129,9 +130,10 @@ export default {
 		actionsAria: 'Mais ações: importação {description}',
 		cancel: 'Cancelar',
 		doneTitle: 'Importação anulada',
-		removed: '{count, plural, one {# despesa foi removida} other {# despesas foram removidas}}',
+		removed:
+			'{count, plural, =0 {# despesas foram removidas} one {# despesa foi removida} other {# despesas foram removidas}}',
 		doneUnknown: 'Importação anulada.',
-		done: 'Importação anulada: {count, plural, one {# despesa removida} other {# despesas removidas}}.',
+		done: 'Importação anulada: {count, plural, =0 {# despesas removidas} one {# despesa removida} other {# despesas removidas}}.',
 		errors: {
 			settled:
 				'Algumas partes desta importação já estão pagas. Se as despesas estiverem erradas, elimina-as uma a uma.',
@@ -196,7 +198,7 @@ export default {
 		quoted: '“{name}”',
 		list: '{head}, {tail}',
 		unknownColumns:
-			'{count, plural, one {A coluna {columns} não foi reconhecida e foi ignorada.} other {As colunas {columns} não foram reconhecidas e foram ignoradas.}}',
+			'{count, plural, =0 {As colunas {columns} não foram reconhecidas e foram ignoradas.} one {A coluna {columns} não foi reconhecida e foi ignorada.} other {As colunas {columns} não foram reconhecidas e foram ignoradas.}}',
 		splitsDrift: 'A divisão diferia ligeiramente do total e foi ajustada automaticamente.',
 		splitsDiscarded:
 			'A divisão personalizada diferia demasiado do total e foi descartada. Em vez disso, o valor é dividido por igual.',

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { type MessageFormatElement, parse, TYPE } from '@formatjs/icu-messageformat-parser';
+import {
+	type MessageFormatElement,
+	type PluralElement,
+	parse,
+	TYPE,
+} from '@formatjs/icu-messageformat-parser';
 import { createTranslator } from 'use-intl/core';
 
 const { default: messages } = await import('@/shared/i18n/messages');
@@ -154,6 +159,38 @@ test('a plural that changes words covers every count form of its language', () =
 				if (!plural || !german.get(name)?.keys.includes('one')) continue;
 				const missing = forms.filter((form) => !keys.includes(form));
 				assert.deepEqual(missing, [], `${locale}:${key} ${name}`);
+			}
+		}
+	}
+});
+
+function collectPlurals(elements: MessageFormatElement[], out: PluralElement[]): void {
+	for (const element of elements) {
+		if (element.type === TYPE.tag) collectPlurals(element.children, out);
+		if (element.type !== TYPE.select && element.type !== TYPE.plural) continue;
+		if (element.type === TYPE.plural && element.pluralType === 'cardinal') out.push(element);
+		for (const option of Object.values(element.options)) collectPlurals(option.value, out);
+	}
+}
+
+test('a count the bare language code reads differently from the language has its own branch', () => {
+	// The translator gets the register code: Intl reads "pt" as Brazilian, where 0 is "one".
+	for (const [locale, catalog] of catalogs) {
+		const own = new Intl.PluralRules(locale);
+		const meant = new Intl.PluralRules(intlTag(locale));
+		const counts = Array.from({ length: 1000 }, (_, n) => n).filter(
+			(n) => own.select(n) !== meant.select(n),
+		);
+		if (counts.length === 0) continue;
+		for (const [key, text] of catalog) {
+			const plurals: PluralElement[] = [];
+			collectPlurals(parse(text), plurals);
+			for (const { value: name, options } of plurals) {
+				const branch = (form: string) => JSON.stringify((options[form] ?? options.other)?.value);
+				for (const n of counts) {
+					if (options[`=${n}`] || branch(own.select(n)) === branch(meant.select(n))) continue;
+					assert.fail(`${locale}:${key} ${name} needs =${n}`);
+				}
 			}
 		}
 	}

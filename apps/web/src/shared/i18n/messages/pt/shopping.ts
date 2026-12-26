@@ -9,7 +9,7 @@ export default {
 		supplies: {
 			title: 'Despensa',
 			empty: 'Vê num relance o que há em casa',
-			full: '{count, plural, one {# artigo} other {# artigos}}, nada a acabar',
+			full: '{count, plural, =0 {# artigos} one {# artigo} other {# artigos}}, nada a acabar',
 			low: '{more, plural, =0 {{name} está a acabar} one {{name} e mais # artigo estão a acabar} other {{name} e mais # artigos estão a acabar}}',
 		},
 		title: 'Compras',
@@ -38,17 +38,18 @@ export default {
 	list: {
 		sectionLabel: 'Artigos de compras',
 		showMore: 'Ver mais ({count, number})',
-		bought: '{count, plural, one {# comprado} other {# comprados}}',
+		bought: '{count, plural, =0 {# comprados} one {# comprado} other {# comprados}}',
 		clearBought: 'Remover todos',
 		clearBoughtAria: 'Remover todos ({count, number} comprados)',
 	},
 	stage: {
 		count: '{count, number}',
-		open: '{count, plural, one {artigo por comprar} other {artigos por comprar}}',
+		open: '{count, plural, =0 {artigos por comprar} one {artigo por comprar} other {artigos por comprar}}',
 		allBought: 'Está tudo comprado',
 		empty: 'A lista está vazia',
 		next: 'O que falta mais?',
-		byYou: '{count, plural, one {# comprado por ti} other {# comprados por ti}}',
+		byYou:
+			'{count, plural, =0 {# comprados por ti} one {# comprado por ti} other {# comprados por ti}}',
 	},
 	row: {
 		checkReopenAria: 'Reabrir {name}',
@@ -84,7 +85,7 @@ export default {
 		confirm: 'Adicionar {count, number}',
 		asText: 'Colar como texto',
 		skipped: 'Já na lista: {names}',
-		rest: 'Mais {count, plural, one {# artigo} other {# artigos}}: depois cola a lista outra vez.',
+		rest: 'Mais {count, plural, =0 {# artigos} one {# artigo} other {# artigos}}: depois cola a lista outra vez.',
 		nothingNew: 'Isto já está tudo na lista.',
 	},
 	addBar: {
@@ -94,7 +95,7 @@ export default {
 		addAria: 'Adicionar artigo',
 	},
 	receipt: {
-		inCart: '{count, plural, one {# comprado} other {# comprados}}',
+		inCart: '{count, plural, =0 {# comprados} one {# comprado} other {# comprados}}',
 		cta: 'Registar despesa',
 		dismiss: 'Agora não',
 		description: 'Compras: {names}',
@@ -103,7 +104,7 @@ export default {
 	clearDialog: {
 		title: 'Remover os artigos comprados?',
 		description:
-			'{count, plural, one {# artigo comprado é removido} other {# artigos comprados são removidos}} definitivamente para toda a casa. Os artigos por comprar mantêm-se.',
+			'{count, plural, =0 {# artigos comprados são removidos} one {# artigo comprado é removido} other {# artigos comprados são removidos}} definitivamente para toda a casa. Os artigos por comprar mantêm-se.',
 		cancel: 'Cancelar',
 		confirm: 'Remover',
 	},

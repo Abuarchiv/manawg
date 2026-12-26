@@ -11,7 +11,7 @@ export default {
 	page: {
 		title: 'Despesas',
 		entryCount:
-			'{count, plural, one {{count, number, ::group-off} registo} other {{count, number, ::group-off} registos}}',
+			'{count, plural, =0 {{count, number, ::group-off} registos} one {{count, number, ::group-off} registo} other {{count, number, ::group-off} registos}}',
 		loading: 'A carregar despesas',
 		formLoading: 'A carregar o formulário de despesa…',
 		reload: 'Recarregar',

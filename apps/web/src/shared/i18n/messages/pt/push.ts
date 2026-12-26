@@ -52,7 +52,7 @@ export default {
 		title: 'Lembrete',
 		body: '{amount} a {creditor}, ainda por pagar.',
 		bodyAged:
-			'{amount} a {creditor}, por pagar há {days, plural, one {um dia} other {{days, number, ::group-off} dias}}.',
+			'{amount} a {creditor}, por pagar há {days, plural, =0 {{days, number, ::group-off} dias} one {um dia} other {{days, number, ::group-off} dias}}.',
 	},
 	debtSettled: {
 		title: 'Acerto registado',
@@ -65,7 +65,7 @@ export default {
 	},
 	importCompleted: {
 		title: 'Importação concluída',
-		body: '{actorName} importou {inserted, plural, one {{inserted, number, ::group-off} despesa} other {{inserted, number, ::group-off} despesas}} para {wgName}.',
+		body: '{actorName} importou {inserted, plural, =0 {{inserted, number, ::group-off} despesas} one {{inserted, number, ::group-off} despesa} other {{inserted, number, ::group-off} despesas}} para {wgName}.',
 	},
 	announcementPosted: {
 		title: 'Nova publicação no quadro',
@@ -89,7 +89,7 @@ export default {
 		tomorrow: '{title} é para amanhã em {wgName}.',
 		onDate: '{title} é para {date} em {wgName}.',
 		overdue:
-			'{title} está por fazer em {wgName} há {days, plural, one {{days, number, ::group-off} dia} other {{days, number, ::group-off} dias}}.',
+			'{title} está por fazer em {wgName} há {days, plural, =0 {{days, number, ::group-off} dias} one {{days, number, ::group-off} dia} other {{days, number, ::group-off} dias}}.',
 		unassigned: 'Ainda sem responsável.',
 		many: 'Por fazer para ti: {titles}',
 		manyOpen: 'Por fazer em {wgName}: {titles}.',
@@ -98,11 +98,11 @@ export default {
 		title: 'Lista de compras',
 		body: '{actorName} adicionou {title} à lista de compras em {wgName}.',
 		bodyMany:
-			'{actorName} adicionou {count, plural, one {1 artigo} other {{count, number, ::group-off} artigos}} à lista de compras.',
+			'{actorName} adicionou {count, plural, =0 {{count, number, ::group-off} artigos} one {1 artigo} other {{count, number, ::group-off} artigos}} à lista de compras.',
 	},
 	shoppingTrip: {
 		title: 'Lista de compras',
-		body: '{actorName} vai às compras. {count, plural, one {Há 1 coisa} other {Há {count, number, ::group-off} coisas}} na lista. Falta alguma coisa?',
+		body: '{actorName} vai às compras. {count, plural, =0 {Há {count, number, ::group-off} coisas} one {Há 1 coisa} other {Há {count, number, ::group-off} coisas}} na lista. Falta alguma coisa?',
 	},
 	eventCreated: {
 		title: 'Novo evento',

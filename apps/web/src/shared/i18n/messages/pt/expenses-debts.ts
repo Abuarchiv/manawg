@@ -59,7 +59,7 @@ export default {
 	},
 	stage: {
 		youOwe: 'Deves a {names}',
-		owesYou: '{names} {count, plural, one {deve-te} other {devem-te}}',
+		owesYou: '{names} {count, plural, =0 {devem-te} one {deve-te} other {devem-te}}',
 		youOweTotal: 'Deves no total',
 		owedToYouTotal: 'Devem-te no total',
 		settled: 'Contas acertadas',
@@ -112,10 +112,11 @@ export default {
 		partDetail: 'Despesas específicas',
 		all: 'Valor total',
 		allDetail: 'Em dinheiro',
-		shares: '{count, plural, one {# despesa} other {# despesas}}',
-		sharesOfPart: '{count, plural, one {# despesa} other {# despesas}} no valor parcial',
+		shares: '{count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',
+		sharesOfPart:
+			'{count, plural, =0 {# despesas} one {# despesa} other {# despesas}} no valor parcial',
 		sharesToggle:
-			'{open, select, yes {Ocultar} other {Ver}} {count, plural, one {# despesa} other {# despesas}}',
+			'{open, select, yes {Ocultar} other {Ver}} {count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',
 		show: 'Ver',
 		hide: 'Ocultar',
 		sharesLabel: 'Despesas incluídas',

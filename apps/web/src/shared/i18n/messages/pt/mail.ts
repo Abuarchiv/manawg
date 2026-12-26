@@ -24,13 +24,14 @@ export default {
 	invitation: {
 		subject: '{inviter} convidou-te para entrar em {wgName}',
 		title: '{inviter} convidou-te para entrar em {wgName}.',
-		preheader: '{count, plural, one {Já há uma pessoa na casa.} other {Já há # pessoas na casa.}}',
+		preheader:
+			'{count, plural, =0 {Já há # pessoas na casa.} one {Já há uma pessoa na casa.} other {Já há # pessoas na casa.}}',
 		captionOne: '{name} já faz parte.',
 		captionMany: '{names} já fazem parte.',
 		captionMore: '{names} e mais {count} já fazem parte.',
 		button: 'Aceitar convite',
 		footer:
-			'O link é válido durante {days, plural, one {# dia} other {# dias}}. {inviter} introduziu o teu endereço. Não o guardamos para além deste e-mail.',
+			'O link é válido durante {days, plural, =0 {# dias} one {# dia} other {# dias}}. {inviter} introduziu o teu endereço. Não o guardamos para além deste e-mail.',
 	},
 	reminder: {
 		subject: '{amount} a {creditor}, ainda por pagar',
@@ -96,7 +97,7 @@ export default {
 		subject: 'O resumo de {month} está pronto',
 		title: 'O resumo de {month} está pronto.',
 		preheader:
-			'{people, plural, one {# pessoa} other {# pessoas}}, {expenses, plural, one {# despesa} other {# despesas}}, {status, select, settled {tudo acertado} owed {tens a receber {amount}} multiple {valores por pagar em várias moedas} other {deves {amount}}}.',
+			'{people, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}, {expenses, plural, =0 {# despesas} one {# despesa} other {# despesas}}, {status, select, settled {tudo acertado} owed {tens a receber {amount}} multiple {valores por pagar em várias moedas} other {deves {amount}}}.',
 		segmentSettled: 'Tudo acertado',
 		segmentOwed: 'Tens a receber',
 		segmentOwes: 'Tens a pagar',

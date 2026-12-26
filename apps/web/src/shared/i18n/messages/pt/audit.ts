@@ -45,7 +45,7 @@ export default {
 	expenseSplitSettled: { feed: `${v('acertaste', 'acertou')} uma parte de {description}.` },
 	expenseSplitReopened: { feed: `${v('reabriste', 'reabriu')} uma parte de {description}.` },
 	expenseDebtSettled: {
-		feed: `${v('acertaste', 'acertou')} {count, plural, one {# parte por pagar} other {# partes por pagar}}.`,
+		feed: `${v('acertaste', 'acertou')} {count, plural, =0 {# partes por pagar} one {# parte por pagar} other {# partes por pagar}}.`,
 	},
 	expenseDebtSettledManual: {
 		feed: `${v('registaste', 'registou')} um pagamento em dinheiro de {amount}.`,
@@ -57,10 +57,10 @@ export default {
 		feed: `${v('enviaste', 'enviou')} um lembrete a {debtorName} sobre os valores por pagar a {creditorName}.`,
 	},
 	importCompleted: {
-		feed: `${v('importaste', 'importou')} {inserted, plural, one {# despesa} other {# despesas}}.`,
+		feed: `${v('importaste', 'importou')} {inserted, plural, =0 {# despesas} one {# despesa} other {# despesas}}.`,
 	},
 	importUndone: {
-		feed: `${v('anulaste', 'anulou')} uma importação ({removed, plural, one {# despesa} other {# despesas}}).`,
+		feed: `${v('anulaste', 'anulou')} uma importação ({removed, plural, =0 {# despesas} one {# despesa} other {# despesas}}).`,
 	},
 	inventoryCreated: { feed: `${v('adicionaste', 'adicionou')} {name} à despensa.` },
 	inventoryUpdated: { feed: `${v('atualizaste', 'atualizou')} {name} na despensa.` },
@@ -115,7 +115,7 @@ export default {
 	shoppingDeleted: { feed: `${v('removeste', 'removeu')} {name} da lista de compras.` },
 	shoppingTripAnnounced: { feed: `${v('vais', 'vai')} às compras.` },
 	shoppingClearedBought: {
-		feed: `${v('removeste', 'removeu')} {count, plural, one {# artigo comprado} other {# artigos comprados}}.`,
+		feed: `${v('removeste', 'removeu')} {count, plural, =0 {# artigos comprados} one {# artigo comprado} other {# artigos comprados}}.`,
 	},
 	wgCreated: { feed: `${v('criaste', 'criou')} a casa.` },
 	wgUpdated: { feed: `${v('alteraste', 'alterou')} as definições da casa.` },
@@ -133,7 +133,7 @@ export default {
 	},
 	detail: {
 		withImage: 'com imagem',
-		splitCount: 'dividido entre {count, plural, one {# pessoa} other {# pessoas}}',
+		splitCount: 'dividido entre {count, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}',
 		everyDays: '{days, plural, =1 {todos os dias} other {a cada # dias}}',
 		everyMonths: '{months, plural, =1 {todos os meses} other {a cada # meses}}',
 		nextDue: 'próximo vencimento {date}',

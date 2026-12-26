@@ -158,7 +158,7 @@ export default {
 		rateLimited: 'Demasiados convites de uma vez. Tenta novamente daqui a pouco.',
 		createFailed: 'Não foi possível criar o convite',
 		createFailedRetry: 'Não foi possível criar o convite. Tenta novamente.',
-		text: 'Junta-te à nossa casa “{wgName}” no ManaWG: {url}\nDespesas partilhadas, escala de limpezas e lista de compras. Grátis, sem anúncios.\n(O link é válido durante {days, plural, one {# dia} other {# dias}}.)',
+		text: 'Junta-te à nossa casa “{wgName}” no ManaWG: {url}\nDespesas partilhadas, escala de limpezas e lista de compras. Grátis, sem anúncios.\n(O link é válido durante {days, plural, =0 {# dias} one {# dia} other {# dias}}.)',
 	},
 	inviteMail: {
 		emailInvalid: 'Isso não parece um endereço de e-mail.',
@@ -184,12 +184,14 @@ export default {
 	},
 	offlineBanner: {
 		offline: 'Estás sem ligação',
-		waiting: '{count, plural, one {# alteração em espera} other {# alterações em espera}}',
+		waiting:
+			'{count, plural, =0 {# alterações em espera} one {# alteração em espera} other {# alterações em espera}}',
 		unsent: 'Ainda por enviar',
 		notSent: 'Não resultou, continua guardado',
 		backOnline: 'Ligação restabelecida',
 		sending: 'A enviar alterações',
-		check: '{count, plural, one {# alteração a rever} other {# alterações a rever}}',
+		check:
+			'{count, plural, =0 {# alterações a rever} one {# alteração a rever} other {# alterações a rever}}',
 		reviewLabel: 'Ver alterações em espera',
 		review: 'Ver',
 		sendingLabel: 'A enviar alterações',

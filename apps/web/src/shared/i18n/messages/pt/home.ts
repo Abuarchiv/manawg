@@ -5,16 +5,17 @@ import standalone from './standalone';
 export default {
 	due: {
 		checkDate: 'Verifica a data',
-		overdue: 'por fazer há {count, plural, one {# dia} other {# dias}}',
+		overdue: 'por fazer há {count, plural, =0 {# dias} one {# dia} other {# dias}}',
 		today: 'para hoje',
 		tomorrow: 'para amanhã',
-		inDays: 'daqui a {count, plural, one {# dia} other {# dias}}',
+		inDays: 'daqui a {count, plural, =0 {# dias} one {# dia} other {# dias}}',
 	},
 	today: {
 		unassigned: 'Sem responsável',
 		choreDetail: '{owner}, {due}',
 		itemMissing: 'Falta {name}',
-		shoppingDetail: '{count, plural, one {# artigo por comprar} other {# artigos por comprar}}',
+		shoppingDetail:
+			'{count, plural, =0 {# artigos por comprar} one {# artigo por comprar} other {# artigos por comprar}}',
 		takeoverOpen: 'Podes ficar com ela',
 		noticeboardOpen: 'Publicação em aberto no quadro',
 		recurringDue: 'Despesa fixa, {due}',
@@ -71,8 +72,8 @@ export default {
 	stage: {
 		today: 'Hoje é a tua vez',
 		tomorrow: 'Amanhã é a tua vez',
-		overdue: 'Por fazer há {count, plural, one {# dia} other {# dias}}',
-		inDays: 'É a tua vez daqui a {count, plural, one {# dia} other {# dias}}',
+		overdue: 'Por fazer há {count, plural, =0 {# dias} one {# dia} other {# dias}}',
+		inDays: 'É a tua vez daqui a {count, plural, =0 {# dias} one {# dia} other {# dias}}',
 		yourTurn: 'É a tua vez',
 		done: 'Feito',
 		noChore: 'Hoje não tens limpezas',
@@ -136,6 +137,6 @@ export default {
 			decision: 'à casa',
 		},
 		more: 'Ver mais',
-		comments: '{count, plural, one {# resposta} other {# respostas}}',
+		comments: '{count, plural, =0 {# respostas} one {# resposta} other {# respostas}}',
 	},
 } satisfies Catalog<typeof de>;

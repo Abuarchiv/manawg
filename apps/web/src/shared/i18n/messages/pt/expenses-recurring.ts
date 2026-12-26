@@ -53,7 +53,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{names} {count, plural, one {falta} other {faltam}} em {what}',
+		row: '{names} {count, plural, =0 {faltam} one {falta} other {faltam}} em {what}',
 		several: '{count, number} despesas fixas',
 		rowDetail: 'Ver as partes',
 		title: 'Acrescentar',
@@ -64,9 +64,9 @@ export default {
 		range: '{low} a\u00a0{high}',
 		custom: 'Esta tem valores próprios. Altera-os manualmente.',
 		edit: 'Abrir',
-		add: '{count, plural, one {Incluir {name}} other {Incluir todos}}',
+		add: '{count, plural, =0 {Incluir todos} one {Incluir {name}} other {Incluir todos}}',
 		leave: 'Deixar assim',
-		added: '{names} já {count, plural, one {faz} other {fazem}} parte',
+		added: '{names} já {count, plural, =0 {fazem} one {faz} other {fazem}} parte',
 		you: 'Ainda não fazes parte. Quem te pode incluir: {names}.',
 	},
 	found: {
@@ -132,7 +132,7 @@ export default {
 		dueEmpty: 'Escolhe um dia',
 		nextDue: 'Próximo vencimento',
 		missedBookings:
-			'Este dia já passou. {count, plural, one {Será adicionado # pagamento em falta} other {Serão adicionados # pagamentos em falta}} e a casa recebe uma mensagem.',
+			'Este dia já passou. {count, plural, =0 {Serão adicionados # pagamentos em falta} one {Será adicionado # pagamento em falta} other {Serão adicionados # pagamentos em falta}} e a casa recebe uma mensagem.',
 		create: 'Adicionar despesa fixa',
 		save: 'Guardar',
 		error: {
@@ -152,7 +152,7 @@ export default {
 	split: {
 		legend: 'Divisão',
 		open: 'Alterar a divisão',
-		equalSummary: '{count, plural, one {# pessoa} other {# pessoas}}',
+		equalSummary: '{count, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}',
 		modeLabel: 'Divisão desta despesa fixa',
 		equal: 'Por igual',
 		manual: 'Manual',

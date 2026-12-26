@@ -3,11 +3,11 @@ import type de from '../de/activity';
 
 export default {
 	reminder: {
-		choreStuck: 'Por fazer há {days, plural, one {# dia} other {# dias}}',
+		choreStuck: 'Por fazer há {days, plural, =0 {# dias} one {# dia} other {# dias}}',
 		choreDetail: 'Atribuída a {assignee}',
 		nobody: 'ninguém',
-		announcementOpen: 'Quadro de avisos, há {days, plural, one {# dia} other {# dias}}',
-		shoppingOpen: 'Lista de compras, há {days, plural, one {# dia} other {# dias}}',
+		announcementOpen: 'Quadro de avisos, há {days, plural, =0 {# dias} one {# dia} other {# dias}}',
+		shoppingOpen: 'Lista de compras, há {days, plural, =0 {# dias} one {# dia} other {# dias}}',
 		shoppingDetail: 'Ainda é preciso?',
 	},
 	error: {
@@ -82,7 +82,7 @@ export default {
 		by: '{self, select, yes {Por ti} other {Por {name}}}',
 		answered:
 			'{self, select, yes {respondeste} other {respondeu}} a {whose, select, yours {uma publicação tua} own {uma publicação própria} none {uma publicação} other {uma publicação de {name}}}.',
-		answers: '{count, plural, one {# resposta} other {# respostas}}',
+		answers: '{count, plural, =0 {# respostas} one {# resposta} other {# respostas}}',
 		answer: 'Responder',
 		fixedCost:
 			'{change, select, edited {{self, select, yes {alteraste} other {alterou}} {title} nas despesas fixas} deleted {{self, select, yes {eliminaste} other {eliminou}} {title} das despesas fixas} other {{self, select, yes {adicionaste} other {adicionou}} {title} às despesas fixas}}.',

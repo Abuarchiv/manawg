@@ -18,7 +18,8 @@ export default {
 		retry: 'Tentar novamente',
 		logAria: 'Mensagens do chat',
 		scrollEnd: 'Ir para o fim',
-		scrollEndNew: 'Ir para o fim, {count, plural, one {# mensagem nova} other {# mensagens novas}}',
+		scrollEndNew:
+			'Ir para o fim, {count, plural, =0 {# mensagens novas} one {# mensagem nova} other {# mensagens novas}}',
 		imagePreview: 'Imagem',
 	},
 	placeholder: {
@@ -77,7 +78,8 @@ export default {
 		retry: 'Tentar novamente',
 		loadOlder: 'Carregar mensagens anteriores',
 		unread: 'Mensagens novas',
-		unreadCount: '{count, plural, one {# mensagem nova} other {# mensagens novas}}',
+		unreadCount:
+			'{count, plural, =0 {# mensagens novas} one {# mensagem nova} other {# mensagens novas}}',
 	},
 	day: { today: 'Hoje', yesterday: 'Ontem', date: '{date}' },
 	bubble: {

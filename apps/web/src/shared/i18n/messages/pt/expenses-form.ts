@@ -127,7 +127,7 @@ export default {
 		saved: 'Despesa guardada.',
 		updated: 'Despesa atualizada.',
 		savedLent:
-			'{count, plural, one {Guardada. Adiantaste {amount} por {name}.} other {Guardada. Adiantaste {amount} por {count} pessoas.}}',
+			'{count, plural, =0 {Guardada. Adiantaste {amount} por {count} pessoas.} one {Guardada. Adiantaste {amount} por {name}.} other {Guardada. Adiantaste {amount} por {count} pessoas.}}',
 		savedOwe: 'Guardada. A tua parte: {amount}.',
 		savedOwn: 'Guardada. Só para ti, não há nada a dividir.',
 		noMoneyMoved: 'Os pagamentos são feitos fora da app.',

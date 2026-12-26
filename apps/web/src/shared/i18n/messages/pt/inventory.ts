@@ -8,7 +8,8 @@ export default {
 	page: {
 		title: 'Despensa',
 		unavailable: 'Indisponível de momento',
-		count: '{count, plural, one {# artigo em stock} other {# artigos em stock}}',
+		count:
+			'{count, plural, =0 {# artigos em stock} one {# artigo em stock} other {# artigos em stock}}',
 		reload: 'Recarregar despensa',
 		add: 'Adicionar artigo',
 	},
@@ -24,9 +25,9 @@ export default {
 	list: {
 		low: 'A acabar',
 		movedToShelf:
-			'{count, plural, one {{name} está a acabar e passou para o topo.} other {# artigos estão a acabar e passaram para o topo.}}',
+			'{count, plural, =0 {# artigos estão a acabar e passaram para o topo.} one {{name} está a acabar e passou para o topo.} other {# artigos estão a acabar e passaram para o topo.}}',
 		movedToRows:
-			'{count, plural, one {Já há {name} outra vez, agora mais abaixo.} other {Já há # artigos outra vez, agora mais abaixo.}}',
+			'{count, plural, =0 {Já há # artigos outra vez, agora mais abaixo.} one {Já há {name} outra vez, agora mais abaixo.} other {Já há # artigos outra vez, agora mais abaixo.}}',
 	},
 	stepper: {
 		decreaseAria: 'Diminuir {name} em um',
@@ -59,7 +60,8 @@ export default {
 		list: 'Lista de compras',
 		listed: 'Já está lá',
 		usage: 'Consumo',
-		usageValue: '{count, plural, one {# vez em 30 dias} other {# vezes em 30 dias}}',
+		usageValue:
+			'{count, plural, =0 {# vezes em 30 dias} one {# vez em 30 dias} other {# vezes em 30 dias}}',
 		edit: 'Editar',
 		editAria: 'Editar {name}',
 		remove: 'Remover artigo',

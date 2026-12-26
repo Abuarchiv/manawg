@@ -127,7 +127,7 @@ export default {
 	},
 	invites: {
 		title: 'Convites',
-		hint: 'Quem tiver um link pode entrar. Cada link é válido durante {days, plural, one {# dia} other {# dias}}.',
+		hint: 'Quem tiver um link pode entrar. Cada link é válido durante {days, plural, =0 {# dias} one {# dia} other {# dias}}.',
 		create: 'Novo convite',
 		newLink: 'Convite',
 		validUntil: 'Válido até {date}',

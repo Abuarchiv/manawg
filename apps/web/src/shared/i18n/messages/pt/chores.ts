@@ -4,10 +4,10 @@ import type de from '../de/chores';
 export default {
 	status: {
 		unknown: 'Verifica a data',
-		overdue: 'por fazer há {days, plural, one {# dia} other {# dias}}',
+		overdue: 'por fazer há {days, plural, =0 {# dias} one {# dia} other {# dias}}',
 		dueToday: 'para hoje',
 		tomorrow: 'amanhã',
-		inDays: 'daqui a {days, plural, one {# dia} other {# dias}}',
+		inDays: 'daqui a {days, plural, =0 {# dias} one {# dia} other {# dias}}',
 	},
 	groups: {
 		today: 'Hoje',
@@ -249,24 +249,25 @@ export default {
 	},
 	handover: {
 		title: 'Passar tarefas?',
-		body: '{count, plural, one {Ausência guardada. Há uma tarefa tua para fazer nesse período.} other {Ausência guardada. Há # tarefas tuas para fazer nesse período.}}',
+		body: '{count, plural, =0 {Ausência guardada. Há # tarefas tuas para fazer nesse período.} one {Ausência guardada. Há uma tarefa tua para fazer nesse período.} other {Ausência guardada. Há # tarefas tuas para fazer nesse período.}}',
 		row: 'Para {name}, data limite {day}',
 		confirm: 'Passar',
 		keep: 'Manter comigo',
-		done: '{count, plural, one {# tarefa passada.} other {# tarefas passadas.}}',
+		done: '{count, plural, =0 {# tarefas passadas.} one {# tarefa passada.} other {# tarefas passadas.}}',
 		skipped:
-			'{count, plural, one {Uma tarefa foi alterada entretanto e fica como está.} other {# tarefas foram alteradas entretanto e ficam como estão.}}',
+			'{count, plural, =0 {# tarefas foram alteradas entretanto e ficam como estão.} one {Uma tarefa foi alterada entretanto e fica como está.} other {# tarefas foram alteradas entretanto e ficam como estão.}}',
 	},
 	restart: {
-		lying: '{count, plural, one {# tarefa em atraso} other {# tarefas em atraso}}',
+		lying:
+			'{count, plural, =0 {# tarefas em atraso} one {# tarefa em atraso} other {# tarefas em atraso}}',
 		action: 'Replanear',
 		explain:
 			'As datas recomeçam a partir de hoje. Os responsáveis mantêm-se e nada conta como feito.',
 		row: '{day}, {name}',
 		confirm: 'Mudar as datas',
-		done: '{count, plural, one {# data alterada.} other {# datas alteradas.}}',
+		done: '{count, plural, =0 {# datas alteradas.} one {# data alterada.} other {# datas alteradas.}}',
 		skipped:
-			'{count, plural, one {Uma tarefa foi alterada entretanto e fica como está.} other {# tarefas foram alteradas entretanto e ficam como estão.}}',
+			'{count, plural, =0 {# tarefas foram alteradas entretanto e ficam como estão.} one {Uma tarefa foi alterada entretanto e fica como está.} other {# tarefas foram alteradas entretanto e ficam como estão.}}',
 	},
 	divide: {
 		all: '{who, select, self {Todas as {count, number} tarefas estão contigo} other {Todas as {count, number} tarefas estão com {name}}}',
@@ -292,8 +293,9 @@ export default {
 		body: 'Decidam o que é preciso fazer com regularidade na casa.',
 		suggestions: 'Sugestões',
 		own: 'Outra tarefa',
-		add: '{count, plural, one {Criar # tarefa} other {Criar # tarefas}}',
-		created: '{count, plural, one {# tarefa criada.} other {# tarefas criadas.}}',
+		add: '{count, plural, =0 {Criar # tarefas} one {Criar # tarefa} other {Criar # tarefas}}',
+		created:
+			'{count, plural, =0 {# tarefas criadas.} one {# tarefa criada.} other {# tarefas criadas.}}',
 		partial:
 			'Tarefas criadas: {done, number} de {total, number}. As restantes continuam selecionadas. {reason}',
 		offlineBlocked: 'O armazenamento offline está bloqueado. Tenta mais tarde.',
@@ -301,7 +303,7 @@ export default {
 	skeleton: { loading: 'A carregar a escala de limpezas…' },
 	header: {
 		title: 'Escala de limpezas',
-		tasks: '{count, plural, one {# tarefa} other {# tarefas}}',
+		tasks: '{count, plural, =0 {# tarefas} one {# tarefa} other {# tarefas}}',
 		overdue: '{count} em atraso',
 		dueToday: '{count} para hoje',
 	},

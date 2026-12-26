@@ -8,7 +8,8 @@ export default {
 	page: {
 		feedTitle: 'Novidades da casa',
 		title: 'Quadro de avisos',
-		newPosts: '{count, plural, one {# publicação nova} other {# publicações novas}}',
+		newPosts:
+			'{count, plural, =0 {# publicações novas} one {# publicação nova} other {# publicações novas}}',
 		reload: 'Recarregar o quadro',
 		emptyTitle: 'Ainda não há publicações',
 		emptyHint: 'Toda a casa vê o que escreves aqui.',
@@ -103,7 +104,8 @@ export default {
 		showLess: 'Menos',
 		showMore: 'Ver mais',
 		imageAria: 'Abrir imagem anexada: {subject}',
-		takers: '{count, plural, one {{names} trata disto} other {{names} tratam disto}}',
+		takers:
+			'{count, plural, =0 {{names} tratam disto} one {{names} trata disto} other {{names} tratam disto}}',
 		takersWithYou: '{count, plural, =1 {Tratas tu disto} other {A tratar disto: {names}}}',
 		you: 'tu',
 		untake: 'Afinal não',
