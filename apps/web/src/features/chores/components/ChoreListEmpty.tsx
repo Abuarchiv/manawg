@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Empty } from '@/components/ui/empty';
@@ -11,6 +11,7 @@ import { RowButton } from '@/components/wg/settings/rows';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import type { ChoreStarter } from '@/features/chores/hooks/use-chore-starter';
+import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { choreThing } from '@/shared/things';
@@ -27,6 +28,7 @@ export function EmptyStage() {
 
 /** Usual chores to tick and create in one go; the own one opens the form. */
 export function ChoreListEmpty({ starter, onOwn }: { starter: ChoreStarter; onOwn: () => void }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('chores.empty');
 	const render = useMessage();
 	return (
@@ -50,7 +52,7 @@ export function ChoreListEmpty({ starter, onOwn }: { starter: ChoreStarter; onOw
 								aria-checked={ticked}
 								disabled={starter.busy}
 								onClick={() => starter.toggle(key)}
-								lead={<ThingTile thing={choreThing(title)} size={48} />}
+								lead={<ThingTile thing={choreThing(title, locale)} size={48} />}
 								label={title}
 								detail={capitalised(
 									render(formatChoreCadence(template.intervalDays, template.recurrenceType)),

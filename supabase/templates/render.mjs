@@ -14,14 +14,19 @@ export function renderTemplate(html, appUrl, legalUrl) {
 }
 
 // Resolves the `{{ if eq .Data.locale "en" }}en{{ else if eq .Data.locale "es" }}es{{ else }}de{{ end }}`
-// blocks the way Supabase Auth does when it renders a mail, so previews and tests can look at one
-// language at a time. The hosted and Docker Auth services evaluate the blocks themselves; the
-// pushed templates keep them.
+// blocks, one branch per language, the way Supabase Auth does when it renders a mail, so previews and
+// tests can look at one language at a time. The hosted and Docker Auth services evaluate the blocks
+// themselves; the pushed templates keep them.
 export function selectLocale(text, locale) {
-	return text.replace(
-		/\{\{\s*if eq \.Data\.locale "en"\s*\}\}([\s\S]*?)\{\{\s*else if eq \.Data\.locale "es"\s*\}\}([\s\S]*?)\{\{\s*else\s*\}\}([\s\S]*?)\{\{\s*end\s*\}\}/g,
-		(_, en, es, de) => (locale === 'en' ? en : locale === 'es' ? es : de),
-	);
+	const block = /\{\{\s*if eq \.Data\.locale "[^"]+"\s*\}\}[\s\S]*?\{\{\s*end\s*\}\}/g;
+	const tag = /\{\{\s*(?:(?:else )?if eq \.Data\.locale "([^"]+)"|else|end)\s*\}\}/;
+	return text.replace(block, (match) => {
+		// Split at the tags: [before, locale, text, locale, text, ..., `else` without one, text, ...].
+		const parts = match.split(tag);
+		let i = 1;
+		while (parts[i] !== undefined && parts[i] !== locale) i += 2;
+		return parts[i + 1];
+	});
 }
 
 // Resolves the `{{ if eq .Data.registration "code" }}a{{ else }}b{{ end }}` blocks, which may

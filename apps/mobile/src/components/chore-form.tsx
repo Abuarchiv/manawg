@@ -8,7 +8,7 @@ import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
 import { MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { CADENCE_MAX, type Cadence, everyText } from '~/lib/chore-text';
 import { tapFeedback } from '~/lib/haptics';
-import { useT } from '~/lib/i18n';
+import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
 import { BUTTON, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
 
@@ -63,7 +63,7 @@ export function ChoreTitle({
 	return (
 		<PersonPanel name={name}>
 			<LeadCard center>
-				<LeadPhoto thing={choreThing(value)} />
+				<LeadPhoto thing={choreThing(value, locale)} />
 				<LeadWords>
 					<TitleField value={value} {...field} />
 				</LeadWords>

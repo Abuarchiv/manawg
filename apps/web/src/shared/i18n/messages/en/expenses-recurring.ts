@@ -67,6 +67,11 @@ export default {
 		added: '{names} {count, plural, one {is} other {are}} now included',
 		you: 'You are not included yet. {names} can add you.',
 	},
+	found: {
+		row: 'Add “{name}” as a fixed cost?',
+		detail: '{amount}, booked {count, number} times a month apart',
+		dismiss: 'Hide the suggestion for {name}',
+	},
 	row: {
 		openDetails: 'Open details:',
 		unknownPayer: 'unknown',

@@ -2,7 +2,7 @@
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
 	type ComponentProps,
 	type CSSProperties,
@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { CloseIcon, PauseIcon, PlayIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { MemberStories } from '@/composition/stories';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { StoryPicture } from './StoryPicture';
 import { decodePhotos, posterStyle } from './story-things';
@@ -52,6 +53,7 @@ export function StoryPoster({
 	surface: ComponentProps<'div'>;
 	reply: ReactNode;
 }) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('home.stories');
 	const story = person.stories[shown];
 	const [ready, setReady] = useState<typeof story>(undefined);
@@ -62,12 +64,12 @@ export function StoryPoster({
 			if (current) setReady(story);
 		};
 		const timer = setTimeout(show, PHOTO_WAIT_MS);
-		void decodePhotos(story).then(show);
+		void decodePhotos(story, locale).then(show);
 		return () => {
 			current = false;
 			clearTimeout(timer);
 		};
-	}, [story]);
+	}, [story, locale]);
 	if (!story) return null;
 	return (
 		<div

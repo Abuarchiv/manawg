@@ -1,13 +1,13 @@
 import { CENTS_PER_EURO } from '@/core/utils/money';
-import { numberFormat } from '@/shared/i18n/intl';
+import { decimalSeparator, numberFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
 /**
- * English input accepts both separators because iOS decimal keyboards show the device's.
+ * Point-decimal input accepts both separators because iOS decimal keyboards show the device's.
  * A trailing "," or "." with at most two digits is the decimal mark; other separators group
  * thousands. A three-digit tail ("1,234" or "1.234") is grouping, valid only with ",".
  */
-function parseEnglishAmount(value: string): number | null {
+function parsePointDecimalAmount(value: string): number | null {
 	const text = value
 		.replace(/€|EUR/gi, '')
 		.trim()
@@ -27,7 +27,7 @@ function parseEnglishAmount(value: string): number | null {
 }
 
 export function parseEuroAmount(value: string, locale: Locale = 'de'): number | null {
-	if (locale === 'en') return parseEnglishAmount(value);
+	if (decimalSeparator(locale) === '.') return parsePointDecimalAmount(value);
 	// Pasted amounts carry "€" / "EUR" and space-grouped thousands: "12,50 €", "1 234,50".
 	const trimmed = value
 		.replace(/€|EUR/gi, '')
@@ -36,7 +36,8 @@ export function parseEuroAmount(value: string, locale: Locale = 'de'): number | 
 			/^([1-9]\d{0,2})((?:[\s  ]\d{3})+)(?=,|$)/,
 			(_, head: string, rest: string) => head + rest.replace(/\s/g, '').replace(/[  ]/g, ''),
 		);
-	// German thousands dots ("1.234,56", "1.200"), only in the strict 3-digit-group form.
+	// Thousands dots of the decimal-comma languages ("1.234,56", "1.200"), only in the strict
+	// 3-digit-group form.
 	const normalized = /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{0,2})?$/.test(trimmed)
 		? trimmed.replace(/\./g, '').replace(',', '.')
 		: trimmed.replace(',', '.');
@@ -46,7 +47,7 @@ export function parseEuroAmount(value: string, locale: Locale = 'de'): number | 
 }
 
 export function formatEuroInput(value: number, locale: Locale = 'de'): string {
-	return locale === 'en' ? value.toFixed(2) : value.toFixed(2).replace('.', ',');
+	return value.toFixed(2).replace('.', decimalSeparator(locale));
 }
 
 /** Euro amount to whole cents; rounds, so 0.1 + 0.2 euros is 30 cents. */

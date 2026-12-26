@@ -6,7 +6,7 @@ import { useTabBarRoom } from '~/components/screen';
 import { useSnackbarLift } from '~/components/snackbar';
 import { Thing } from '~/components/thing';
 import { AddButton } from '~/components/ui';
-import { useT } from '~/lib/i18n';
+import { locale, useT } from '~/lib/i18n';
 import { FIELD, FONT, GUTTER, TOUCH, useColors } from '~/lib/theme';
 
 /** Length limit of the name, as on the web. */
@@ -46,7 +46,7 @@ export function ShoppingAddBar({ onAdd }: { onAdd: (text: string) => Promise<boo
 	const input = useRef<TextInputInstance>(null);
 	const [text, setText] = useState('');
 	const [focused, setFocused] = useState(false);
-	const thing = groceryThing(parseShoppingInput(text).name);
+	const thing = groceryThing(parseShoppingInput(text, locale).name, locale);
 
 	async function submit() {
 		const value = text.trim();

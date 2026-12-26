@@ -1,7 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { DrawerDescription } from '@/components/ui/drawer';
-import { dayMonthOptions } from '@/core/utils/time';
 import type { CalendarEvent, UpdateEventPayload } from '@/features/events/calendar-page-model';
 import { EventForm } from '@/features/events/components/EventForm';
 import { type EventScope, EventScopeSwitch } from '@/features/events/components/EventScopeSwitch';
@@ -18,7 +17,7 @@ import {
 import { type EventOccurrence, parseRecurrenceRule } from '@/features/events/events';
 import { shiftedSeriesRule } from '@/features/events/recurrence-shift';
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 
 /** What the form starts from: the series, or the opened date with whatever the series says now. */
 const startingValues = (event: CalendarEvent, occurrence: EventOccurrence | null) =>

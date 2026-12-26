@@ -1,7 +1,9 @@
+import { useLocale } from 'next-intl';
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { CalendarLeaf } from '@/components/wg/CalendarLeaf';
 import { LEAD_BOX, LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { flyPhoto } from '@/shared/lib/photo-flight';
 import { eventThing } from '@/shared/things';
@@ -23,7 +25,8 @@ export function titleSize(title: string, share: number): CSSProperties {
 
 /** The thing itself: its photo, else a calendar leaf with the day. */
 function EventObject({ title, date }: { title: string; date: Date }) {
-	const thing = eventThing(title);
+	const locale = useLocale() as Locale;
+	const thing = eventThing(title, locale);
 	return thing ? (
 		<ThingPhoto key={thing} thing={thing} box={LEAD_BOX} className="thing-shadow" />
 	) : (
@@ -51,8 +54,9 @@ export function EventStage({
 	children: ReactNode;
 	ref?: Ref<HTMLDivElement> | undefined;
 }) {
+	const locale = useLocale() as Locale;
 	const pictureRef = useRef<HTMLSpanElement>(null);
-	const thing = eventThing(title);
+	const thing = eventThing(title, locale);
 	const [openedWith] = useState(thing);
 	useEffect(() => {
 		const hero = pictureRef.current?.querySelector('img');

@@ -65,7 +65,7 @@ export function RecurringRow({
 					className="flex min-h-15 w-full min-w-0 items-center gap-3 @max-[11rem]:flex-wrap rounded-xl px-5 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 				>
 					<PersonThing
-						things={[expensePicture(description, recurringExpense.category)]}
+						things={[expensePicture(description, recurringExpense.category, locale)]}
 						name={payerName}
 						className={cn(paused && 'opacity-45')}
 					/>

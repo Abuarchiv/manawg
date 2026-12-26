@@ -76,6 +76,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Entfernen kann ihn nur {name} oder ein Admin.} other {Entfernen kann ihn nur ein Admin.}}',
 	},
+	paste: {
+		title: 'Liste einfügen',
+		confirm: '{count, number} hinzufügen',
+		asText: 'Als Text einfügen',
+		skipped: 'Schon auf der Liste: {names}',
+		rest: '{count, plural, one {# weiterer Artikel} other {# weitere Artikel}}: Füge die Liste danach noch einmal ein.',
+		nothingNew: 'Alles davon steht schon auf der Liste.',
+	},
 	addBar: {
 		placeholder: 'Artikel hinzufügen',
 		example: 'z. B. 2 Avocados',

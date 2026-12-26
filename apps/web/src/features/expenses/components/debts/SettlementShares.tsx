@@ -59,7 +59,9 @@ export function SettlementShares({
 							>
 								<ThingTile
 									thing={
-										expense ? expensePicture(expense.description, expense.category) : 'receipt'
+										expense
+											? expensePicture(expense.description, expense.category, locale)
+											: 'receipt'
 									}
 									size={48}
 								/>

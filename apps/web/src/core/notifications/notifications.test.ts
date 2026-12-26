@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { LOCALES } from '@/shared/i18n/locale';
 import { withEnv } from '../../../tests/support/env';
 import {
 	formatNotificationMessage,
@@ -236,7 +237,7 @@ test('every event has a complete message in every locale', () => {
 		'chat.mention',
 	] as const;
 	for (const event of events) {
-		for (const locale of ['de', 'en', 'es'] as const) {
+		for (const locale of LOCALES) {
 			const message = formatNotificationMessage(event, {}, locale);
 			assert.ok(message.title.length > 0 && message.body.length > 0, `${event} ${locale}`);
 			assert.doesNotMatch(message.body, /\{|undefined|NaN/, `${event} ${locale}`);

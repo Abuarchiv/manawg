@@ -1,6 +1,7 @@
 import 'server-only';
-import { dayMonthOptions, formatDayMonthYear } from '@/core/utils/time';
+import { formatDayMonthYear } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
+import { dayMonthOptions } from '@/shared/i18n/locale';
 import { monthTitle } from '../components/statement/statement-month';
 import type { MonthlyStatement } from '../monthly-statement';
 import {

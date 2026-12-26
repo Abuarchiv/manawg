@@ -1,5 +1,34 @@
-const LOCALES = ['de', 'en', 'es'] as const;
-export type Locale = (typeof LOCALES)[number];
+type LanguageInfo = {
+	/** Endonym, never translated. */
+	name: string;
+	/** Value of `<html lang>`. */
+	html: string;
+	/** BCP 47 tag for `Intl`. */
+	intl: string;
+	/** Tesseract model. */
+	ocr: string;
+	/** How a day and month read without a year: "06.10.", "6/10" or "6 Oct". */
+	dayMonth: 'padded' | 'numeric' | 'short-month';
+};
+
+/**
+ * Every language the app offers; the rest derives from this. The file stays import-free so the
+ * Drizzle schema can load it.
+ */
+export const LANGUAGES = {
+	de: { name: 'Deutsch', html: 'de', intl: 'de-DE', ocr: 'deu', dayMonth: 'padded' },
+	en: { name: 'English', html: 'en-GB', intl: 'en-GB', ocr: 'eng', dayMonth: 'short-month' },
+	es: { name: 'Español', html: 'es-ES', intl: 'es-ES', ocr: 'spa', dayMonth: 'numeric' },
+	fr: { name: 'Français', html: 'fr', intl: 'fr-FR', ocr: 'fra', dayMonth: 'short-month' },
+	it: { name: 'Italiano', html: 'it', intl: 'it-IT', ocr: 'ita', dayMonth: 'short-month' },
+	nl: { name: 'Nederlands', html: 'nl', intl: 'nl-NL', ocr: 'nld', dayMonth: 'short-month' },
+	pl: { name: 'Polski', html: 'pl', intl: 'pl-PL', ocr: 'pol', dayMonth: 'short-month' },
+	pt: { name: 'Português', html: 'pt-PT', intl: 'pt-PT', ocr: 'por', dayMonth: 'numeric' },
+	tr: { name: 'Türkçe', html: 'tr', intl: 'tr-TR', ocr: 'tur', dayMonth: 'short-month' },
+} as const satisfies Record<string, LanguageInfo>;
+
+export type Locale = keyof typeof LANGUAGES;
+export const LOCALES = Object.keys(LANGUAGES) as unknown as readonly [Locale, ...Locale[]];
 export const DEFAULT_LOCALE: Locale = 'de';
 /** For devices set to a language we do not offer: English is the usual second language. */
 const FALLBACK_LOCALE: Locale = 'en';
@@ -60,14 +89,39 @@ export function deviceLocale(): Locale {
 	return resolveLocale({ acceptLanguage: languages.join(',') });
 }
 
-const HTML_LANG: Record<Locale, string> = { de: 'de', en: 'en-GB', es: 'es-ES' };
-
 /** Value of the `<html lang>` attribute; German stays the bare `de`. */
 export function htmlLang(locale: Locale): string {
-	return HTML_LANG[locale];
+	return LANGUAGES[locale].html;
 }
 
 /** The `<html lang>` value of every supported locale, e.g. for the JSON-LD `inLanguage`. */
 export function supportedHtmlLangs(): string[] {
 	return LOCALES.map(htmlLang);
+}
+
+export function intlTag(locale: Locale): string {
+	return LANGUAGES[locale].intl;
+}
+
+/** The `og:locale` form of the Intl tag: `en_GB`. */
+export function ogLocale(locale: Locale): string {
+	return intlTag(locale).replace('-', '_');
+}
+
+/**
+ * Tesseract models to load. German and English are always among them, so that a German receipt
+ * scanned on a device in another language still reads.
+ */
+export function ocrLanguages(locale: Locale): string {
+	const base = ['deu', 'eng'];
+	const own = LANGUAGES[locale].ocr;
+	return (base.includes(own) ? base : [own, ...base]).join('+');
+}
+
+/** Day and month options in the date style of the language, see `LanguageInfo.dayMonth`. */
+export function dayMonthOptions(locale: Locale, withYear = false): Intl.DateTimeFormatOptions {
+	const year = withYear ? { year: 'numeric' as const } : {};
+	const style = LANGUAGES[locale].dayMonth;
+	if (style === 'padded') return { day: '2-digit', month: '2-digit', ...year };
+	return { day: 'numeric', month: style === 'numeric' ? 'numeric' : 'short', ...year };
 }

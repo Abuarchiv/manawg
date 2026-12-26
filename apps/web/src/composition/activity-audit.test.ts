@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
+import { LOCALES } from '@/shared/i18n/locale';
 
 const schema = await import('@/core/db/schema');
 mock.module('@/core/db', { namedExports: { ...schema, db: {} } });
@@ -35,7 +36,7 @@ test('a row with its parameters renders in the reader locale with the reader own
 });
 
 test('a row written before the parameters shows its stored German sentence in every locale', () => {
-	for (const locale of ['de', 'en'] as const) {
+	for (const locale of LOCALES) {
 		assert.deepEqual(auditActivitySentence(LEGACY_ROW, 'Anna', serverRenderContext(locale)), {
 			text: 'hat Bad erledigt.',
 			selfText: 'hast Bad erledigt.',

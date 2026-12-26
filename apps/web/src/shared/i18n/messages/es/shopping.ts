@@ -78,6 +78,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Solo {name} o un administrador puede quitarlo.} other {Solo un administrador puede quitarlo.}}',
 	},
+	paste: {
+		title: 'Pegar lista',
+		confirm: 'Añadir {count, number}',
+		asText: 'Pegar como texto',
+		skipped: 'Ya en la lista: {names}',
+		rest: '{count, plural, one {# artículo más} other {# artículos más}}: después vuelve a pegar la lista.',
+		nothingNew: 'Todo esto ya está en la lista.',
+	},
 	addBar: {
 		placeholder: 'Añadir artículo',
 		example: 'p. ej. 2 aguacates',

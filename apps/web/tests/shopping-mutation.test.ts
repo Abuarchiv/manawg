@@ -19,16 +19,22 @@ import { isOpenShoppingItemDuplicate } from '../src/features/shopping/shopping-d
 
 describe('shopping input', () => {
 	test('splits a leading amount from the item name', () => {
-		assert.deepEqual(parseShoppingInput('2 Hafermilch'), { name: 'Hafermilch', quantity: '2' });
-		assert.deepEqual(parseShoppingInput(' 1,5 L  Milch '), { name: 'Milch', quantity: '1,5 L' });
-		assert.deepEqual(parseShoppingInput('3x Brot'), { name: 'Brot', quantity: '3x' });
-		assert.deepEqual(parseShoppingInput('1 Packung Kaffee'), {
+		assert.deepEqual(parseShoppingInput('2 Hafermilch', 'de'), {
+			name: 'Hafermilch',
+			quantity: '2',
+		});
+		assert.deepEqual(parseShoppingInput(' 1,5 L  Milch ', 'de'), {
+			name: 'Milch',
+			quantity: '1,5 L',
+		});
+		assert.deepEqual(parseShoppingInput('3x Brot', 'de'), { name: 'Brot', quantity: '3x' });
+		assert.deepEqual(parseShoppingInput('1 Packung Kaffee', 'de'), {
 			name: 'Kaffee',
 			quantity: '1 Packung',
 		});
-		assert.deepEqual(parseShoppingInput('7Up'), { name: '7Up', quantity: null });
-		assert.deepEqual(parseShoppingInput('Milch'), { name: 'Milch', quantity: null });
-		assert.deepEqual(parseShoppingInput('2'), { name: '2', quantity: null });
+		assert.deepEqual(parseShoppingInput('7Up', 'de'), { name: '7Up', quantity: null });
+		assert.deepEqual(parseShoppingInput('Milch', 'de'), { name: 'Milch', quantity: null });
+		assert.deepEqual(parseShoppingInput('2', 'de'), { name: '2', quantity: null });
 	});
 });
 

@@ -1,3 +1,4 @@
+import { useLocale } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
@@ -22,10 +23,14 @@ import type { ShoppingItem } from '@/features/shopping/components/shopping-types
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { shoppingAddError, shoppingDuplicateError } from '@/features/shopping/shopping-errors';
 import { TEMP_ITEM_ID_PREFIX } from '@/features/shopping/shopping-view';
+import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 
 type ShoppingCreateResponse = { item: ShoppingItem; warning: NotificationWarning };
+
+/** What became of an add; an entry queued offline counts as saved. */
+export type AddOutcome = 'saved' | 'duplicate' | 'failed';
 
 interface UseShoppingAddOptions {
 	wg: { id: string; shareCode: string };
@@ -62,6 +67,7 @@ export function useShoppingAdd({
 	onDuplicate,
 	onAdded,
 }: UseShoppingAddOptions) {
+	const locale = useLocale() as Locale;
 	const toast = useToast();
 	const render = useMessage();
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
@@ -92,13 +98,18 @@ export function useShoppingAdd({
 		setDraftHydrated(true);
 	}, [draftKey, prefillName]);
 
+	/** Text handed over from elsewhere replaces the field and the queued edit it may hold. */
+	const prefill = useStableCallback((text: string): void => {
+		setNewName(text.slice(0, NAME_MAX));
+		setQueueEditId(null);
+	});
+
 	useEffect(() => {
 		if (!prefillName) return;
 		if (appliedPrefillRef.current === prefillName) return;
 		appliedPrefillRef.current = prefillName;
-		setNewName(prefillName.slice(0, NAME_MAX));
-		setQueueEditId(null);
-	}, [prefillName]);
+		prefill(prefillName);
+	}, [prefillName, prefill]);
 
 	useEffect(() => {
 		// While a create is in flight the field is empty; the stored draft keeps the submitted text
@@ -119,22 +130,23 @@ export function useShoppingAdd({
 	}
 
 	/** Suggestions pass their text directly; only input from the field clears the field afterwards. */
-	async function add(text?: string, amount: string | null = null): Promise<void> {
+	async function add(text?: string, amount: string | null = null): Promise<AddOutcome> {
 		const fromInput = text === undefined;
 		const submittedName = text ?? newName;
 		// Double Enter or double tap on the same text: it is already running, and a second attempt
 		// would only hit the duplicate check and show an error for an item that was saved. Anything
 		// else waits for its turn instead of being dropped.
-		if (addingRef.current && submittedName === inFlightTextRef.current) return;
+		// Its outcome belongs to the first call, so this one reports nothing as saved.
+		if (addingRef.current && submittedName === inFlightTextRef.current) return 'failed';
 		// Remember the waiting input too: another Enter on the same text would otherwise be sent
 		// a second time after the wait and hit the duplicate check.
 		inFlightTextRef.current = submittedName;
 		while (addingRef.current && inFlightRef.current) await inFlightRef.current;
 		// A suggestion carries a complete item name ("7 Up"), so only typed input is split into amount and name.
 		const { name, quantity } = fromInput
-			? parseShoppingInput(submittedName)
+			? parseShoppingInput(submittedName, locale)
 			: { name: submittedName.trim(), quantity: amount };
-		if (name.length === 0) return;
+		if (name.length === 0) return 'failed';
 		// The edited queue entry may have been synced meanwhile; a new create would duplicate it.
 		if (fromInput && queueEditId && !isOfflineActionQueued(queueEditId)) {
 			setQueueEditId(null);
@@ -143,7 +155,7 @@ export function useShoppingAdd({
 			setAddError(null);
 			setAddNotice({ key: 'shopping.add.queueEditAlreadySent' });
 			void load(true);
-			return;
+			return 'failed';
 		}
 		addingRef.current = true;
 		inFlightTextRef.current = submittedName;
@@ -165,7 +177,7 @@ export function useShoppingAdd({
 			inFlightTextRef.current = null;
 			release();
 			setAdding(false);
-			return;
+			return 'failed';
 		}
 		addIdempotencyKeyRef.current = { fingerprint, key: idempotencyKey };
 		// Clear the field right away; restore it below on failure (only if it is still empty).
@@ -223,19 +235,19 @@ export function useShoppingAdd({
 					if ((await enqueueOfflineAction(queued)) === 0) {
 						settleTemp(null);
 						setAddError({ key: 'shopping.add.queueBlocked' });
-						return;
+						return 'failed';
 					}
 					addIdempotencyKeyRef.current = null;
 					refreshCount();
 					if (fromInput && !(await clearEditedQueueItem())) {
 						setAddError({ key: 'shopping.add.draftCleanupFailedOffline' });
-						return;
+						return 'saved';
 					}
 					settleTemp({ ...tempItem, id: queued.id, createdAt: queued.createdAt });
 					saved = true;
 					onAdded(queued.id);
 					if (fromInput && nameValueRef.current === '') removeDraft(draftKey);
-					return;
+					return 'saved';
 				}
 				settleTemp(null);
 				const duplicate = res.status === 409 && res.error === 'shopping_item_duplicate';
@@ -253,7 +265,7 @@ export function useShoppingAdd({
 					onDuplicate(name);
 				}
 				if (retryableResponse) await load(true);
-				return;
+				return duplicate ? 'duplicate' : 'failed';
 			}
 			addIdempotencyKeyRef.current = null;
 			if (isFirstItem) {
@@ -263,7 +275,7 @@ export function useShoppingAdd({
 			settleTemp(res.data.item ?? null);
 			if (fromInput && !(await clearEditedQueueItem())) {
 				setAddError({ key: 'shopping.add.draftCleanupFailed' });
-				return;
+				return 'saved';
 			}
 			saved = true;
 			if (res.data.item) onAdded(res.data.item.id);
@@ -281,6 +293,7 @@ export function useShoppingAdd({
 				);
 			}
 			void load(true, true);
+			return 'saved';
 		} finally {
 			// No placeholder row may stay behind, not even after an exception.
 			if (pending.has(tempId)) settleTemp(null);
@@ -305,5 +318,5 @@ export function useShoppingAdd({
 	});
 	const submit = useStableCallback((): void => void add());
 
-	return { newName, changeName, submit, adding, addError, add, addedSuggestion };
+	return { newName, changeName, prefill, submit, adding, addError, add, addedSuggestion };
 }

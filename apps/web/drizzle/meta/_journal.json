@@ -351,6 +351,13 @@
       "when": 1797012839884,
       "tag": "0049_chore_schedule_notes_effort",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798228783597,
+      "tag": "0050_member_locale_more_languages",
+      "breakpoints": true
     }
   ]
 }

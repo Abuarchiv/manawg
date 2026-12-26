@@ -14,24 +14,24 @@ interface LegalLink {
 const legalLink = (href: string | null, label: LegalLabel): LegalLink[] =>
 	href ? [{ href, label }] : [];
 
-// English and Spanish readers get the English pages of the official landing.
-const LANDING_PAGES = {
-	about: { de: '/ueber-manawg', en: '/en/about-manawg', es: '/en/about-manawg' },
-	flatApp: { de: '/wg-app', en: '/en/flat-share-app', es: '/en/flat-share-app' },
-	guide: { de: '/ratgeber', en: '/en/guides', es: '/en/guides' },
-} as const;
+// The official landing has German pages; readers of every other language get the English ones.
+const landingPages = (locale: Locale) =>
+	locale === 'de'
+		? { about: '/ueber-manawg', flatApp: '/wg-app', guide: '/ratgeber' }
+		: { about: '/en/about-manawg', flatApp: '/en/flat-share-app', guide: '/en/guides' };
 
 // The operator's legal pages are absent when the instance has none configured.
 function linksFor(locale: Locale) {
 	const privacy = legalUrl('/datenschutz', locale);
 	const terms = legalUrl('/agb', locale);
 	const imprintOnly = legalLink(legalUrl('/impressum', locale), 'imprint');
+	const pages = landingPages(locale);
 	return {
 		privacy,
 		terms,
 		imprintOnly,
 		legal: [
-			{ href: landingUrl(LANDING_PAGES.about[locale]), label: 'about' as const },
+			{ href: landingUrl(pages.about), label: 'about' as const },
 			...imprintOnly,
 			...legalLink(privacy, 'privacy'),
 			...legalLink(terms, 'terms'),
@@ -40,8 +40,8 @@ function linksFor(locale: Locale) {
 		// footer, never in consent or registration flows (those keep the legal minimum).
 		info: IS_OFFICIAL_INSTANCE
 			? [
-					{ href: landingUrl(LANDING_PAGES.flatApp[locale]), label: 'flatApp' as const },
-					{ href: landingUrl(LANDING_PAGES.guide[locale]), label: 'guide' as const },
+					{ href: landingUrl(pages.flatApp), label: 'flatApp' as const },
+					{ href: landingUrl(pages.guide), label: 'guide' as const },
 				]
 			: [],
 	};
@@ -108,7 +108,7 @@ export function LegalLinks({
 					))}
 				</nav>
 			)}
-			<LanguageSwitch variant="links" />
+			<LanguageSwitch variant="footer" />
 		</footer>
 	);
 }

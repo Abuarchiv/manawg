@@ -5,8 +5,8 @@ import { readOfflineQueue } from '@/core/offline/offline-client';
 import { isQueuedCreateId } from '@/core/offline/offline-queue';
 import { BoughtRow } from '@/features/shopping/components/BoughtRow';
 import { BoughtSection } from '@/features/shopping/components/BoughtSection';
+import { ITEM_GRID } from '@/features/shopping/components/item-grid';
 import {
-	ITEM_GRID,
 	ShoppingItemTile,
 	type ShoppingRowProps,
 } from '@/features/shopping/components/ShoppingItemTile';

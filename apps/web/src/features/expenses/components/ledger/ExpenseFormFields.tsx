@@ -1,6 +1,8 @@
+import { useLocale } from 'next-intl';
 import type { RefObject } from 'react';
 import { type ActionNotice, ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import type { Member } from '@/components/wg/WgContextProvider';
+import { formatCentsInput } from '@/core/utils/amount';
 import type { ChangedSettledShare } from '@/features/expenses/expense-split-input';
 import type {
 	ExpenseFormField,
@@ -8,12 +10,14 @@ import type {
 	ExpenseSplitShare,
 } from '@/features/expenses/expense-types';
 import type { ExpenseFormState } from '@/features/expenses/hooks/expense-page-context';
+import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { DescriptionField } from './DescriptionField';
 import { ExpenseDatePayerRows } from './ExpenseDatePayerRows';
 import { ReceiptRow, RepeatRow } from './ExpenseExtras';
 import { ExpenseFormNotices, SaveErrorAlert } from './ExpenseFormNotices';
 import { ExpenseSplitRow } from './ExpenseSplitRow';
+import { ReceiptReading } from './ReceiptReading';
 import { SettledShareAlert } from './SettledShareAlert';
 
 /** Who can pay and be charged in the form; the lists exclude members who moved out. */
@@ -47,6 +51,9 @@ interface ExpenseFormFieldsProps {
 	onSplitOpenChange: (open: boolean) => void;
 	imageUploading: boolean;
 	onImageUploadingChange: (uploading: boolean) => void;
+	/** The picture picked in this sheet; a stored one is not read again. */
+	receiptFile: File | null;
+	onReceiptFileChange: (file: File | null) => void;
 	descriptionId: string;
 	onDescriptionEnter: () => void;
 	formErrorRef: RefObject<HTMLDivElement | null>;
@@ -72,6 +79,8 @@ export function ExpenseFormFields({
 	onSplitOpenChange,
 	imageUploading,
 	onImageUploadingChange,
+	receiptFile,
+	onReceiptFileChange,
 	descriptionId,
 	onDescriptionEnter,
 	formErrorRef,
@@ -86,6 +95,9 @@ export function ExpenseFormFields({
 	const textError = (error: Message | undefined) => (error ? message(error) : undefined);
 	const isEditingExpense = form.editingExpense !== null || form.invalidEditDraft;
 	const isQueued = form.queueEditId !== null;
+	/** An expense entered for the first time: no edit, no fixed cost. */
+	const isNewExpense = !savesTemplate && !isEditingExpense && !isQueued && !form.recurringSourceId;
+	const locale = useLocale() as Locale;
 	return (
 		// The shadow keeps the ground white when the scroll area bounces at its end.
 		<div className="relative -mt-7 flex flex-1 flex-col gap-4 rounded-t-[1.75rem] bg-popover px-5 pt-4 pb-3 shadow-[0_12rem_0_var(--popover)]">
@@ -94,7 +106,10 @@ export function ExpenseFormFields({
 			<ExpenseFormNotices
 				pendingPrefillDescription={form.pendingPrefill?.description ?? null}
 				draftKept={form.draftKept}
-				onClearDraft={onClearDraft}
+				onClearDraft={() => {
+					onReceiptFileChange(null);
+					onClearDraft();
+				}}
 				isEditingQueued={isQueued}
 				formSaving={saving}
 				onAskReplace={onAskReplace}
@@ -156,8 +171,39 @@ export function ExpenseFormFields({
 					setImageUrl={form.setImageUrl}
 					uploading={imageUploading}
 					onUploadingChange={onImageUploadingChange}
+					onPick={onReceiptFileChange}
 					disabled={saving}
 				/>
+				{/* The parser reads euro receipts only. */}
+				{receiptFile && isNewExpense && currency === 'EUR' && (
+					<ReceiptReading
+						key={`${receiptFile.name}-${receiptFile.size}-${receiptFile.lastModified}`}
+						file={receiptFile}
+						current={{
+							amountStr: form.amountStr,
+							description: form.description,
+							occurredOn: extras.occurredOn,
+							datePicked: extras.pickedOccurredOn !== null,
+						}}
+						uploading={imageUploading}
+						disabled={saving}
+						onApply={({ amountCents, description, occurredOn }) => {
+							if (amountCents) {
+								form.setAmountStr(formatCentsInput(amountCents, locale));
+								onClear('amount');
+								onClear('splits');
+							}
+							if (description) {
+								form.setDescription(description);
+								onClear('description');
+							}
+							if (occurredOn) {
+								extras.setOccurredOn(occurredOn);
+								onClear('date');
+							}
+						}}
+					/>
+				)}
 				{savesTemplate && (
 					<RepeatRow
 						months={form.recurringIntervalMonths}
@@ -167,7 +213,7 @@ export function ExpenseFormFields({
 					/>
 				)}
 				{/* An expense already entered may be a fixed cost already, which it cannot tell. */}
-				{!savesTemplate && !isEditingExpense && !isQueued && !form.recurringSourceId && (
+				{isNewExpense && (
 					<RepeatRow
 						months={form.repeatMonths}
 						onChange={form.setRepeatMonths}

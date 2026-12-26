@@ -191,6 +191,7 @@ function runCommit(
 				mapping: mapping ?? { Alice: memberId },
 				skipDuplicates: true,
 				rawPayloadHash: 'payload-hash',
+				ui: 'de' as const,
 			};
 			const outcome = await commitImport({ scope: 'import-commit', key: null }, async () => ({
 				input,
@@ -222,6 +223,12 @@ test('duplicate checks distinguish currencies and keep the legacy EUR import key
 	const sameCurrency = runCommit([existing('EUR')]);
 	const skipped = await sameCurrency.commit();
 	assert.deepEqual([skipped.inserted, skipped.skipped], [0, 1]);
+});
+
+test('an imported row is stored under the category its words name', async () => {
+	const run = runCommit([], { rows: [{ ...coffee, description: 'Miete März' }] });
+	await run.commit();
+	assert.equal(run.state.inserted[0]?.category, 'housing');
 });
 
 test('an import that inserts nothing is not announced to the WG', async () => {

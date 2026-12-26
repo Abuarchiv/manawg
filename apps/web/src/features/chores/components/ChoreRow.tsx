@@ -12,7 +12,7 @@ import { LineFace, type OpenChore } from '@/features/chores/components/ChoreFace
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
-import { rowDay } from '@/features/chores/components/chore-dates';
+import { rowDay, rowDayKind } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { JustDone } from '@/features/chores/components/DoneLines';
 import { useSmoothHeight } from '@/features/chores/components/use-row-motion';
@@ -71,7 +71,8 @@ function OpenRow({
 	const { state, action, label } = getChoreStatus(chore.nextDueAt);
 	const isMine = chore.assignedMemberId === memberId;
 	const open = needsSomeone(chore, memberId);
-	const since = state === 'overdue' && t('since', { day: rowDay(chore.nextDueAt, locale) });
+	const due = { day: rowDay(chore.nextDueAt, locale), kind: rowDayKind(chore.nextDueAt) };
+	const since = state === 'overdue' && t('since', due);
 	const when =
 		since ||
 		(state === 'due' || dated
@@ -158,7 +159,7 @@ function OpenRow({
 					{who}, {when}
 				</>
 			) : since ? (
-				t('freeSince', { day: rowDay(chore.nextDueAt, locale) })
+				t('freeSince', due)
 			) : (
 				`${t('free')}, ${when}`
 			)}

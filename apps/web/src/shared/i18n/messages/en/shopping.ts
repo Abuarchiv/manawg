@@ -79,6 +79,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Only {name} or an admin can remove it.} other {Only an admin can remove it.}}',
 	},
+	paste: {
+		title: 'Paste a list',
+		confirm: 'Add {count, number}',
+		asText: 'Paste as text',
+		skipped: 'Already on the list: {names}',
+		rest: '{count, plural, one {# more item} other {# more items}}: paste the list again afterwards.',
+		nothingNew: 'All of this is already on the list.',
+	},
 	addBar: {
 		placeholder: 'Add item',
 		example: 'e.g. 2 avocados',

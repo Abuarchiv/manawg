@@ -105,7 +105,7 @@ export function ImportResultStep({
 							style={{ animationDelay: `${150 + index * 110}ms` }}
 						>
 							<ThingPhoto
-								thing={expensePicture(expense.description, 'other')}
+								thing={expensePicture(expense.description, 'other', locale)}
 								box={112}
 								className="thing-shadow"
 							/>

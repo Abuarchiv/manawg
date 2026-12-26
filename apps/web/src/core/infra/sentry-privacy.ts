@@ -27,6 +27,7 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 		'cachedFetch',
 		'dispatchNotificationSafely',
 		'importOcr',
+		'receiptOcr',
 		'loadDashboardData',
 		'offlineAutoSync',
 		'refreshMembers',

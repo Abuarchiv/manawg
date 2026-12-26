@@ -18,6 +18,8 @@ const AMOUNT_MAX_LENGTH = 12;
 const SIGN_SCALE = 0.66;
 /** Ascent and descent of Mona Sans: at this height the field and the text that sizes it share a baseline. */
 const MONA_HEIGHT = 1.41;
+/** English, Dutch and Turkish write the sign before the digits; Intl decides, as in the web app. */
+const SIGN_FIRST = !/^\d/.test(formatEuroCents(0, 'EUR', { locale }));
 
 /**
  * The amount as the largest thing of the sheet, with a picture of what it was for beside it and
@@ -72,7 +74,7 @@ export function AmountInput({
 					</View>
 				)}
 				<View style={styles.amountLine}>
-					{locale === 'en' ? sign : null}
+					{SIGN_FIRST ? sign : null}
 					<View>
 						<Typography
 							accessibilityElementsHidden
@@ -112,7 +114,7 @@ export function AmountInput({
 							]}
 						/>
 					</View>
-					{locale === 'en' ? null : sign}
+					{SIGN_FIRST ? null : sign}
 				</View>
 			</View>
 			{error ? (

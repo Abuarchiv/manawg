@@ -23,7 +23,6 @@ import { api, errorCode } from '~/lib/api';
 import { equalSplits, expenseRequest } from '~/lib/expense-request';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
-import { guessCategory } from '~/lib/item-category';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath, useExpenses } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -62,13 +61,13 @@ export default function NewExpense() {
 	const descriptionField = useRef<TextInputInstance>(null);
 	const splitTop = useRef(0);
 
-	const known = resolveDefaultCategory({
+	const suggestedCategory = resolveDefaultCategory({
 		description,
 		expenses,
 		memberId: flat.memberId,
 		lastCategory: null,
+		ui: locale,
 	});
-	const suggestedCategory = known === 'other' ? guessCategory(description) : known;
 	const participants = members.filter((member) => !excluded.includes(member.id));
 	const euros = parseEuroAmount(amount, locale);
 	const amountCents = euros === null ? 0 : eurosToCents(euros);
@@ -173,7 +172,7 @@ export default function NewExpense() {
 					ref={amountField}
 					value={amount}
 					error={errors.amount ?? null}
-					picture={expensePicture(description, chosenCategory ?? suggestedCategory)}
+					picture={expensePicture(description, chosenCategory ?? suggestedCategory, locale)}
 					share={own > 0 ? formatEuroCents(own, 'EUR', { locale }) : null}
 					onSubmitEditing={() => descriptionField.current?.focus()}
 					onChangeText={(text) => {

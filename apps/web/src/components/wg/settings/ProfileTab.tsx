@@ -14,7 +14,6 @@ import { ThemeChoice } from '@/components/wg/settings/ThemeChoice';
 import { SETTINGS_TABS } from '@/core/guards/settings-tabs';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
-import { cn } from '@/shared/lib/cn';
 import { faqUrl } from '@/shared/lib/landing-url';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 
@@ -54,16 +53,7 @@ export function ProfileTab({
 			<Group title={t('appearance')}>
 				<ThemeChoice />
 			</Group>
-			<Group title={t('language')}>
-				{/* Four names in one line need this much room; on a narrow phone they stand in two rows. */}
-				<div
-					className={cn(
-						'@container @max-[19.5rem]:*:data-[slot=toggle-group]:grid @max-[19.5rem]:*:data-[slot=toggle-group]:grid-cols-2',
-					)}
-				>
-					<LanguageSwitch variant="segmented" />
-				</div>
-			</Group>
+			<LanguageSwitch variant="row" />
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				{/* The app icon stands in for the generic download sign. */}
 				<InstallButton

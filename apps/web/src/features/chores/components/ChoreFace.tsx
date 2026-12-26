@@ -1,6 +1,8 @@
+import { useLocale } from 'next-intl';
 import type { ReactNode } from 'react';
 import { PersonThing } from '@/components/wg/PersonThing';
 import type { PlanChore } from '@/features/chores/components/chore-types';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { choreThing } from '@/shared/things';
 
@@ -56,6 +58,7 @@ export function LineFace({
 	action,
 	children,
 }: FaceProps & { action?: ReactNode }) {
+	const locale = useLocale() as Locale;
 	return (
 		<>
 			<button
@@ -69,7 +72,7 @@ export function LineFace({
 				)}
 			>
 				<PersonThing
-					things={[choreThing(chore.title)]}
+					things={[choreThing(chore.title, locale)]}
 					name={person ?? undefined}
 					className={cn(PUSH, pushed && 'motion-safe:scale-110 motion-safe:-rotate-6')}
 				/>

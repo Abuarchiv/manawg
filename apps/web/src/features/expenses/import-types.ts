@@ -18,6 +18,8 @@ export interface ParsedExpense {
 	paidByName: string;
 	splits: ParsedSplit[];
 	warnings: string[];
+	/** Starts unchecked in the preview: a single line beside the total of a receipt. */
+	unselected?: true;
 }
 
 /** A CSV data row the parser could not turn into an expense; `line` is the 1-based file line. */

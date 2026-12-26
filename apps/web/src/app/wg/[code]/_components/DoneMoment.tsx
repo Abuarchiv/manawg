@@ -1,6 +1,8 @@
+import { useLocale } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
 import { ClockIcon } from '@/components/ui/icons';
+import type { Locale } from '@/shared/i18n/locale';
 import { choreThing } from '@/shared/things';
 import type { DoneChore } from '../_hooks/use-home-chore-completion';
 import { StartCard } from './StartCard';
@@ -27,9 +29,10 @@ const PAPER: ReadonlyArray<readonly [x: number, y: number, turn: number, colour:
  * with a clock until it is sent.
  */
 export function DoneMoment({ done }: { done: DoneChore }) {
+	const locale = useLocale() as Locale;
 	return (
 		<StartCard
-			thing={choreThing(done.title)}
+			thing={choreThing(done.title, locale)}
 			done
 			{...(done.waiting ? { badge: ClockIcon } : {})}
 			overlay={

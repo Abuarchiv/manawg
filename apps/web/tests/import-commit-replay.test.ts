@@ -176,6 +176,7 @@ function input(count = 1, skip = true) {
 		mapping: {},
 		skipDuplicates: false,
 		rawPayloadHash: 'hash',
+		ui: 'de' as const,
 	};
 }
 

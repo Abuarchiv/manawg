@@ -3,9 +3,7 @@ import type { ReactNode } from 'react';
 import { IntlProvider, useTranslations } from 'use-intl';
 import { type Locale, resolveLocale } from '@/shared/i18n/locale';
 import { type Message, type MessageKey, resolveMessage } from '@/shared/i18n/message';
-import de from '@/shared/i18n/messages/de';
-import en from '@/shared/i18n/messages/en';
-import es from '@/shared/i18n/messages/es';
+import catalogs from '@/shared/i18n/messages';
 import nativeMessages from '~/lib/native-messages';
 
 /** The device language, resolved by the same rules as the web app. Android and iOS restart on a change. */
@@ -15,7 +13,6 @@ export const locale: Locale = resolveLocale({
 		.join(','),
 });
 
-const catalogs = { de, en, es };
 const messages = { ...catalogs[locale], native: nativeMessages[locale] };
 
 export type NativeKey = `native.${keyof (typeof nativeMessages)['de']}`;

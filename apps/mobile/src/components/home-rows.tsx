@@ -10,6 +10,7 @@ import { relativeTimeMessage } from '@/core/utils/time';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { listFormat } from '@/shared/i18n/intl';
+import type { Locale } from '@/shared/i18n/locale';
 import type { MessageKey } from '@/shared/i18n/message';
 import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
@@ -34,13 +35,13 @@ const isDebt = (item: TodayImportantItem) => (item.amountCents ?? 0) < 0;
 function thingOf(item: TodayImportantItem, title: string): Thing {
 	switch (item.kind) {
 		case 'chore':
-			return choreThing(title);
+			return choreThing(title, locale);
 		case 'shopping':
-			return groceryThing(title) ?? 'tote';
+			return groceryThing(title, locale) ?? 'tote';
 		case 'announcement':
-			return postThing(title) ?? 'mailbox';
+			return postThing(title, locale) ?? 'mailbox';
 		case 'recurring':
-			return expenseThing(title);
+			return expenseThing(title, locale);
 		case 'absence':
 			return 'suitcase';
 		default:
@@ -198,7 +199,7 @@ export function TodayRows({
 	);
 }
 
-const KIND_THING: Record<Story['kind'], (subject: string) => Thing | undefined> = {
+const KIND_THING: Record<Story['kind'], (subject: string, ui: Locale) => Thing | undefined> = {
 	chore: choreThing,
 	expense: expenseThing,
 	shopping: groceryThing,
@@ -209,7 +210,7 @@ const KIND_THING: Record<Story['kind'], (subject: string) => Thing | undefined> 
 function storyThings({ kind, subjects }: Story): Thing[] {
 	const things = new Set<Thing>();
 	for (const subject of subjects) {
-		const thing = KIND_THING[kind](subject);
+		const thing = KIND_THING[kind](subject, locale);
 		if (thing) things.add(thing);
 	}
 	if (things.size === 0 && kind === 'shopping') things.add('tote');

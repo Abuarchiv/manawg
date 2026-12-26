@@ -2,26 +2,24 @@
 
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { NativeSelectOption } from '@/components/ui/native-select';
+import { FieldValue, ROW_FOCUS } from '@/components/wg/DetailRow';
+import { SelectRow } from '@/components/wg/SelectRow';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import {
 	clearLocaleCookie,
 	deviceLocale,
 	isLocale,
+	LANGUAGES,
 	LOCALE_COOKIE,
+	LOCALES,
 	type Locale,
 	localeCookie,
 } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { saveAccountLocale, syncAccountLocale } from './account-locale';
 
-// Endonyms are never translated.
-const OPTIONS: ReadonlyArray<{ value: Locale; label: string }> = [
-	{ value: 'de', label: 'Deutsch' },
-	{ value: 'en', label: 'English' },
-	{ value: 'es', label: 'Español' },
-];
 type Choice = Locale | 'system';
 
 /** No cookie means the device language decides, like the theme's `system`. */
@@ -68,63 +66,67 @@ export function DeviceLocaleSync() {
 	return null;
 }
 
-/** `segmented` fills a settings row and offers `System`; `links` is the quiet entry footer. */
-export function LanguageSwitch({ variant }: { variant: 'segmented' | 'links' }) {
+/** `row` is a settings row and offers `System`; `footer` is the quiet list on the entry pages. */
+export function LanguageSwitch({ variant }: { variant: 'row' | 'footer' }) {
 	const t = useTranslations('settings.profile');
-	const current = useLocale();
+	const current = useLocale() as Locale;
 	// The server cannot see the choice here; the first client render fills it in.
 	const choice = useSyncExternalStore(subscribeChoice, readChoice, () => null);
 	const online = useOnlineStatus();
 	const [pending, setPending] = useState(false);
 	const disabled = !online || pending;
+	const id = useId();
 
-	const choose = (next: string | undefined) => {
-		if (disabled || (next !== 'system' && !isLocale(next)) || next === choice) return;
-		if (variant === 'links' && next === current) return;
+	const choose = (next: string) => {
+		if (disabled || (next !== 'system' && !isLocale(next))) return;
 		setPending(true);
 		void applyChoice(next, current).finally(() => setPending(false));
 	};
 
-	if (variant === 'segmented') {
+	const options = LOCALES.map((value) => (
+		<NativeSelectOption key={value} value={value} lang={value}>
+			{LANGUAGES[value].name}
+		</NativeSelectOption>
+	));
+
+	if (variant === 'row') {
 		return (
-			<ToggleGroup
-				variant="segmented"
-				className="w-full"
-				value={choice ? [choice] : []}
-				aria-label={t('language')}
+			<SelectRow
+				id={id}
+				label={t('language')}
+				display={
+					choice === 'system' ? (
+						t('languageSystem')
+					) : (
+						<span lang={choice ?? undefined}>{choice && LANGUAGES[choice].name}</span>
+					)
+				}
+				value={choice ?? ''}
 				disabled={disabled}
-				onValueChange={(values) => choose(values[0])}
+				onChange={choose}
 			>
-				{OPTIONS.map(({ value, label }) => (
-					<ToggleGroupItem key={value} value={value} lang={value} className="min-w-max px-1.5">
-						{label}
-					</ToggleGroupItem>
-				))}
-				<ToggleGroupItem value="system" className="min-w-max px-1.5">
-					{t('languageSystem')}
-				</ToggleGroupItem>
-			</ToggleGroup>
+				{options}
+				<NativeSelectOption value="system">{t('languageSystem')}</NativeSelectOption>
+			</SelectRow>
 		);
 	}
 	return (
-		<fieldset aria-label={t('language')} className="flex min-w-0 flex-wrap justify-center">
-			{OPTIONS.map(({ value, label }) => (
-				<button
-					key={value}
-					type="button"
-					tabIndex={0}
-					lang={value}
-					aria-pressed={value === current}
-					disabled={disabled}
-					onClick={() => choose(value)}
-					className={cn(
-						'inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline disabled:opacity-60',
-						value === current && 'font-medium text-foreground',
-					)}
-				>
-					{label}
-				</button>
-			))}
-		</fieldset>
+		<span
+			className={cn(ROW_FOCUS, 'inline-flex min-h-11 items-center px-2.5 has-disabled:opacity-60')}
+		>
+			<FieldValue>
+				<span lang={current}>{LANGUAGES[current].name}</span>
+			</FieldValue>
+			<select
+				data-slot="native-select"
+				aria-label={t('language')}
+				value={current}
+				onChange={(event) => choose(event.target.value)}
+				disabled={disabled}
+				className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+			>
+				{options}
+			</select>
+		</span>
 	);
 }

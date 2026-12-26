@@ -1,0 +1,65 @@
+import type { Catalog } from '../catalog';
+import type de from '../de/offline';
+import failure from './offline-failure';
+
+export default {
+	failure,
+	state: {
+		reviewRequired: 'De invoer is misschien al opgeslagen, maar je laatste wijziging niet.',
+		replayExpired: 'De invoer is misschien al opgeslagen, kijk het na in het huis.',
+		invalidActionTime: 'De invoer is misschien al opgeslagen, kijk het na in het huis.',
+		serverCheck: '{detail}',
+		imageMissing: 'De foto staat niet meer op dit apparaat.',
+		imageRemoved: 'De bijbehorende foto bestaat niet meer.',
+		recurringAdvance: 'De uitgave is opgeslagen, de volgende datum van de vaste last nog niet.',
+		reauth: 'Log in, dan wordt het verzonden.',
+		idempotency: 'Dat is nog niet gelukt, later wordt het opnieuw geprobeerd.',
+	},
+	copy: {
+		synced: '{count, plural, one {# wijziging verzonden.} other {# wijzigingen verzonden.}}',
+		remaining: '{count, plural, one {# wijziging wacht nog.} other {# wijzigingen wachten nog.}}',
+		syncedAndRemaining: '{synced} {remaining}',
+		syncedOffline: '{count, plural, one {# wijziging verzonden.} other {# wijzigingen verzonden.}}',
+		replayUnsupported:
+			'Deze browser kan vanaf hier niets verzenden. Open ManaWG via https in een actuele browser.',
+		nothingLeft: 'Alles is verzonden.',
+		nothingSynced: 'Nog niets verzonden, alles blijft bewaard.',
+		syncNotStarted: 'Niet gelukt, alles blijft bewaard.',
+	},
+	summary: {
+		verbatim: '{text}',
+		shopping: {
+			title: 'Boodschappenlijst',
+			fallback: 'Nieuw artikel',
+			itemFallback: 'Artikel',
+		},
+		shoppingUpdate: '{bought, select, yes {{name} afvinken} other {{name} terug op de lijst}}',
+		announcement: { title: 'Prikbord', fallback: 'Nieuw bericht' },
+		absence: { title: 'Schoonmaakrooster', detail: 'Afwezigheid' },
+		chore: { title: 'Schoonmaakrooster', fallback: 'Nieuwe taak' },
+		choreComplete: { title: 'Schoonmaakrooster', detail: 'Taak afvinken' },
+		expense: { title: 'Uitgaven', fallback: 'Nieuwe uitgave' },
+		expenseUpdate: { title: 'Gewijzigde uitgave', fallback: 'Uitgave' },
+		recurring: { title: 'Vaste lasten', fallback: 'Nieuwe vaste last' },
+		recurringAdvance: { title: 'Vaste lasten', detail: 'Volgende datum' },
+	},
+	queue: {
+		title: 'Niet verzonden',
+		waiting: 'Wordt verzonden zodra je weer online bent.',
+		meta: '{place}, {time}',
+		send: 'Nu verzenden',
+		edit: 'Bewerken',
+		editLabel: 'Bewerken: {name}',
+		look: 'Nakijken',
+		lookLabel: '{name}: nakijken in het huis',
+		withoutPhoto: 'Zonder foto verzenden',
+		withoutPhotoLabel: '{name}: zonder foto verzenden',
+		discard: 'Weggooien',
+		discardLabel: 'Weggooien: {name}',
+		discardTitle: 'Invoer weggooien?',
+		discardBody: '“{name}” is niet verzonden en gaat verloren.',
+		keep: 'Bewaren',
+		draftExists: 'In het formulier staat nog iets onafs. Sla het eerst op of gooi het weg.',
+		storageBlocked: 'Je browser staat opslaan nu niet toe.',
+	},
+} satisfies Catalog<typeof de>;

@@ -66,11 +66,8 @@ export const POST = withWgRoute('imports/commit', async (req, { code }) => {
 			);
 			if (limited) return { stop: limited };
 
-			const { expenses: parsedExpenses, rejected } = parseImportSource(
-				source,
-				payload,
-				requestLocale(req),
-			);
+			const ui = requestLocale(req);
+			const { expenses: parsedExpenses, rejected } = parseImportSource(source, payload, ui);
 			// A parse that stopped at the row limit must never be committed truncated.
 			if (parsedExpenses.length > MAX_IMPORT_ROWS || rejected.length > MAX_IMPORT_ROWS) {
 				return { stop: badRequest('too_many_rows') };
@@ -101,6 +98,7 @@ export const POST = withWgRoute('imports/commit', async (req, { code }) => {
 					mapping: memberMapping,
 					skipDuplicates,
 					rawPayloadHash: payloadHash,
+					ui,
 				},
 			};
 		});

@@ -648,3 +648,139 @@ test.describe('chat scroll position', () => {
 		await expect(page.locator(`#message-${latest[0]?.id}`)).toBeInViewport();
 	});
 });
+
+/** Sends a message against a stubbed route and gives the button of its actions. */
+async function sendMessage(page: Page, text: string) {
+	await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, async (route) => {
+		if (route.request().method() !== 'POST') return route.fallback();
+		const { body } = route.request().postDataJSON() as { body: string };
+		await route.fulfill({
+			json: {
+				message: {
+					id: 'b2f0a3d4-1111-4a2b-9c3d-000000000001',
+					wgId: FIXTURE_WG.id,
+					kind: 'user',
+					senderMemberId: FIXTURE_WG.memberId,
+					body,
+					imageUrl: null,
+					replyToMessageId: null,
+					editedAt: null,
+					deletedAt: null,
+					createdAt: new Date().toISOString(),
+				},
+			},
+		});
+	});
+	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
+	await dismissOnboarding(page);
+	await page.getByRole('textbox', { name: 'Chat-Nachricht' }).fill(text);
+	await page.getByRole('button', { name: 'Nachricht senden' }).click();
+	return page
+		.locator('#message-b2f0a3d4-1111-4a2b-9c3d-000000000001')
+		.getByRole('button', { name: /Aktionen für Nachricht/ });
+}
+
+/** Every address that is asked for ends up in a server log, prefetched links included. */
+function askedAddresses(page: Page): string[] {
+	const asked: string[] = [];
+	page.on('request', (request) =>
+		asked.push(decodeURIComponent(request.url().replace(/\+/g, ' '))),
+	);
+	return asked;
+}
+
+test.describe('chat message reuse', () => {
+	skipUnlessFixtures();
+
+	test('a message with an amount goes on to a filled in expense, and nothing is saved', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 740 });
+		await setupMember(page);
+		const posted: string[] = [];
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/expenses*`, async (route) => {
+			if (route.request().method() === 'POST') posted.push(route.request().url());
+			return route.fallback();
+		});
+		const asked = askedAddresses(page);
+		const actions = await sendMessage(page, 'Klopapier gekauft, 4,50 €');
+
+		const reuse = page.getByRole('button', { name: 'Weiterverwenden …' });
+		await actions.click();
+		await reuse.click();
+		const sheet = page.getByRole('dialog', { name: 'Weiterverwenden' });
+		const first = sheet.getByRole('listitem').first();
+		await expect(first.getByRole('link', { name: /Als Ausgabe eintragen/ })).toBeVisible();
+		await expect(first).toContainText('Vorschlag');
+		await page.keyboard.press('Escape');
+		await expect(sheet).toBeHidden();
+		await expect(actions).toBeFocused();
+		await actions.click();
+		await reuse.click();
+
+		await first.getByRole('link').click();
+		await expect(page).toHaveURL(/\/expenses/);
+		const form = page.getByRole('dialog');
+		await expect(form.getByLabel('Betrag', { exact: true })).toHaveValue('4,50');
+		await expect(form.getByLabel('Beschreibung', { exact: true })).toHaveValue(/Klopapier gekauft/);
+		await expect(page).toHaveURL(/\/expenses$/);
+		await page.waitForLoadState('networkidle');
+		expect(asked.filter((url) => /Klopapier|4,50/.test(url))).toEqual([]);
+		expect(posted).toEqual([]);
+	});
+
+	test('a list goes on to the paste sheet without its text in the address', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 740 });
+		await setupMember(page);
+		const posted: string[] = [];
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, async (route) => {
+			if (route.request().method() === 'GET') return route.fulfill({ json: { items: [] } });
+			posted.push(route.request().url());
+			return route.fallback();
+		});
+		const asked = askedAddresses(page);
+		const actions = await sendMessage(page, 'Milch\nBrot');
+		await actions.click();
+		await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
+		await page
+			.getByRole('dialog', { name: 'Weiterverwenden' })
+			.getByRole('link', { name: /Auf die Einkaufsliste/ })
+			.click();
+
+		const sheet = page.getByRole('dialog', { name: 'Liste einfügen' });
+		await expect(sheet.getByRole('checkbox', { name: 'Milch' })).toBeChecked();
+		await expect(sheet.getByRole('checkbox', { name: 'Brot' })).toBeChecked();
+		await expect(page).toHaveURL(/\/shopping$/);
+		await page.waitForLoadState('networkidle');
+		expect(asked.filter((url) => /Milch|Brot/.test(url))).toEqual([]);
+		expect(posted).toEqual([]);
+	});
+
+	for (const { name, link, path, field } of [
+		{ name: 'a chore', link: /In den Putzplan eintragen/, path: /\/chores$/, field: 'Aufgabe' },
+		{ name: 'one shopping item', link: /Auf die Einkaufsliste/, path: /\/shopping$/, field: '' },
+	]) {
+		test(`a sentence goes on to ${name} without its text in the address`, async ({ page }) => {
+			await page.setViewportSize({ width: 320, height: 740 });
+			await setupMember(page);
+			const asked = askedAddresses(page);
+			const text = 'Klopapier ist leer, bitte mitbringen';
+			const actions = await sendMessage(page, text);
+			await actions.click();
+			await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
+			await page
+				.getByRole('dialog', { name: 'Weiterverwenden' })
+				.getByRole('link', { name: link })
+				.click();
+
+			await expect(page).toHaveURL(path);
+			const input = field
+				? page.getByRole('dialog').getByRole('textbox', { name: field })
+				: page.getByRole('textbox', { name: 'Artikel-Name' });
+			await expect(input).toHaveValue(text);
+			await expect(page.getByRole('dialog', { name: 'Liste einfügen' })).toBeHidden();
+			await page.waitForLoadState('networkidle');
+			expect(asked.filter((url) => /Klopapier/.test(url))).toEqual([]);
+		});
+	}
+});

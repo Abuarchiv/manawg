@@ -11,6 +11,7 @@ import {
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { STARTER_CHORES } from '@/features/chores/components/constants';
+import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { choreThing } from '@/shared/things';
 import { ChoreRow } from '~/components/chore-row';
 import { Glyph } from '~/components/glyph';
@@ -32,8 +33,8 @@ import { useCompleteChore } from '~/lib/use-complete-chore';
 /** Chores shown below a picked day, so the plan does not end there. */
 const FOLLOWING = 3;
 
-const monthName = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'Europe/Berlin' });
-const weekday = new Intl.DateTimeFormat(locale, {
+const monthName = dateTimeFormat(locale, { month: 'long', timeZone: 'Europe/Berlin' });
+const weekday = dateTimeFormat(locale, {
 	weekday: 'short',
 	timeZone: 'Europe/Berlin',
 });
@@ -203,7 +204,7 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 			style={{ minWidth: 28, paddingTop: 10, alignItems: 'center' }}
 		>
 			<Typography variant="meta" color="mutedForeground" style={{ fontSize: 12, lineHeight: 16 }}>
-				{weekday.format(date).replace('.', '')}
+				{shortWeekday(date, locale, 'Europe/Berlin')}
 			</Typography>
 			<Typography variant="strong">{Number(dayKey.slice(8))}</Typography>
 		</View>
@@ -280,7 +281,7 @@ function EmptyPlan() {
 									})
 								}
 							>
-								<ThingTile thing={choreThing(name)} size={48} />
+								<ThingTile thing={choreThing(name, locale)} size={48} />
 								<RowWords title={name} detail={capitalised(cadence)} />
 								<Glyph name="plus" size={20} color={colors.mutedForeground} />
 							</Row>

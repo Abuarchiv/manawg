@@ -24,7 +24,7 @@ export function DraftRow({
 	const locale = useLocale();
 	const t = useTranslations('expenses.history');
 	const euros = parseEuroAmount(amountText, locale);
-	const picture = expensePicture(description, category);
+	const picture = expensePicture(description, category, locale);
 	return (
 		<div className="-mx-5">
 			<button

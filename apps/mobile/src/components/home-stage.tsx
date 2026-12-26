@@ -8,7 +8,7 @@ import { LeadCard, LeadPhoto, LeadWords, PersonPanel, QuietCard } from '~/compon
 import { PlaceStrip } from '~/components/place-strip';
 import { Button, Typography, type TypographyVariant } from '~/components/ui';
 import { shortDay } from '~/lib/day-label';
-import { useT } from '~/lib/i18n';
+import { locale, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
 import { useInvite } from '~/lib/use-invite';
 
@@ -56,7 +56,7 @@ export function ChoreStage({
 	return (
 		<PersonPanel name={name}>
 			<LeadCard center>
-				<LeadPhoto thing={choreThing(title)} />
+				<LeadPhoto thing={choreThing(title, locale)} />
 				<LeadWords>
 					<View style={{ gap: 2 }}>
 						<Typography variant="meta" color="mutedForeground">
@@ -80,7 +80,7 @@ export function DoneStage({ name, title }: { name: string; title: string }) {
 	return (
 		<PersonPanel name={name} done>
 			<LeadCard center>
-				<LeadPhoto thing={choreThing(title)} />
+				<LeadPhoto thing={choreThing(title, locale)} />
 				<LeadWords>
 					<View accessibilityRole="alert" style={{ gap: 2 }}>
 						<Typography variant="meta" color="mutedForeground">
@@ -135,7 +135,7 @@ export function FreeStage({
 				}
 			/>
 		);
-	const thing: Thing = doneToday ? choreThing(doneToday) : 'sofa';
+	const thing: Thing = doneToday ? choreThing(doneToday, locale) : 'sofa';
 	return (
 		<PlaceStrip
 			title={t(doneToday ? 'home.stage.doneToday' : 'home.stage.noChore')}

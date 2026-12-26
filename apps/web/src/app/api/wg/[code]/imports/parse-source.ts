@@ -20,6 +20,6 @@ export function parseImportSource(source: string, payload: string, locale: Local
 	else if (source === 'splid_csv') expenses = parseSplidCsv(payload, rejected, locale);
 	else if (source === 'tricount_csv') expenses = parseTricountCsv(payload, rejected);
 	else if (source === 'settleup_csv') expenses = parseSettleUpCsv(payload, rejected);
-	else expenses = parseOcrText(payload).expenses;
+	else expenses = parseOcrText(payload, undefined, locale).expenses;
 	return { expenses, rejected };
 }

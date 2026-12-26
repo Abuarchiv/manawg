@@ -6,11 +6,12 @@ import { cn } from '@/shared/lib/cn';
 import type { SaveBlocker } from './save-blocker';
 
 /**
- * The save button and the one reason why it cannot save yet. It stays usable: a tap leads to what
- * has to change.
+ * The save button and above it the one reason why it cannot save yet, else a hint. It stays usable:
+ * a tap leads to what has to change.
  */
 export function ExpenseFormFoot({
 	blocker,
+	hint,
 	missing,
 	saving,
 	label,
@@ -20,6 +21,8 @@ export function ExpenseFormFoot({
 	onSaveAsExpense,
 }: {
 	blocker: SaveBlocker | null;
+	/** Worth a look before saving; never in the way of it. */
+	hint: string | null;
 	missing: Missing | null;
 	saving: boolean;
 	label: string;
@@ -48,20 +51,22 @@ export function ExpenseFormFoot({
 			<div
 				className={cn(
 					'flex flex-wrap items-center justify-between gap-x-3 gap-y-1',
-					blocker && 'pb-2',
+					(blocker || hint) && 'pb-2',
 				)}
 			>
 				{/* Always there, so that a screen reader hears the change. */}
 				<output
 					className={cn(
-						'min-w-0 text-balance',
+						'min-w-0',
 						openCents === 0
 							? 'w-full text-center text-sm text-muted-foreground'
 							: 'text-body font-semibold max-[350px]:text-sm',
 						openCents < 0 && 'w-full text-center text-destructive-text',
+						// Balancing a clamped hint would push its start down into the cut lines.
+						blocker ? 'text-balance' : 'line-clamp-2 break-words',
 					)}
 				>
-					{blocker && message(blocker.reason)}
+					{blocker ? message(blocker.reason) : hint}
 				</output>
 				{openCents > 0 && (
 					<Button

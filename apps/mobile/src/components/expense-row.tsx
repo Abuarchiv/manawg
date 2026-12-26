@@ -57,7 +57,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 			onPress={() => router.push({ pathname: '/expense/[id]', params: { id: expense.id } })}
 		>
 			<PersonThing
-				things={[expensePicture(expense.description, expense.category)]}
+				things={[expensePicture(expense.description, expense.category, locale)]}
 				name={payerName}
 			/>
 			<View

@@ -95,7 +95,7 @@ function Details({ expense }: { expense: Expense }) {
 		<>
 			<PersonPanel name={find(payer)?.name ?? null}>
 				<LeadCard center>
-					<LeadPhoto thing={expensePicture(expense.description, expense.category)} />
+					<LeadPhoto thing={expensePicture(expense.description, expense.category, locale)} />
 					<LeadWords>
 						<Typography variant="strong" accessibilityRole="header">
 							{expense.description}

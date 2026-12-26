@@ -31,10 +31,11 @@ apps/web/
   vercel.json     cron schedule and settings for Vercel deployments
   playwright*.ts  Playwright configs: default, and WebKit against the fixture build
 apps/mobile/      native app for iPhone and Android (Expo), see below
-docs/             architecture, self-hosting, backup and recovery, brand/ (design language, English and Spanish glossaries)
+docs/             architecture, self-hosting, backup and recovery, brand/ (design language, glossaries per language)
 docker/           self-hosting stack: setup, gateway, backup, restore and smoke test (with compose.yaml),
                   `portainer/` (the same stack as a Portainer stack, with a drift check)
-supabase/templates/  Auth mail templates (HTML, subjects) used by the Docker stack and hosted Supabase
+supabase/templates/  Auth mail templates (HTML, subjects) used by the Docker stack and hosted Supabase;
+                     generated from `source/` and the `auth-mail.ts` catalogs by `pnpm --dir apps/web i18n:generate`
 scripts/          maintenance scripts: `generate-brand-assets.mjs` (icons from the brand mark),
                   `supabase-auth-templates.mjs` (push the mail templates to a hosted Supabase project),
                   `check-repo-files.mjs` (allowed top-level entries, no local files; part of `pnpm lint`)
@@ -136,13 +137,14 @@ WG store that account as `manawg_account` first (`seedLocalAccount` in `e2e/supp
 
 ## Texts and translations
 
-User-facing text lives in `apps/web/src/shared/i18n/messages/{de,en,es}/*.ts`, never in components,
-and every key needs every locale. English wording follows the
-[English](brand/glossary-en.md) and [Spanish](brand/glossary-es.md) glossaries. The `i18n-literal` check in
+User-facing text lives in `apps/web/src/shared/i18n/messages/<locale>/*.ts`, never in components,
+and every key needs every locale. Each language follows its glossary in `brand/`, for example the
+[English](brand/glossary-en.md) one. The `i18n-literal` check in
 `apps/web/scripts/check-architecture.mjs` fails on German UI copy outside the catalogs;
 `// i18n-ignore <reason>` is only for technical literals such as stored keys. Server texts (push,
 mail, export, activity feed) are written in the recipient's language. `tests/i18n-catalog.test.ts`
 (part of `pnpm test:unit`) enforces equal keys and ICU argument names in every locale.
+To add a language, follow [Adding a language](../CONTRIBUTING.md#adding-a-language).
 
 ## Native app
 
@@ -156,7 +158,8 @@ expenses; everything else opens in the browser.
   cookies, and writes name the server as their `Origin`.
 - `@/` points to `apps/web/src`: the app reuses pure logic and the message catalogs from there.
   A module it imports must not pull in the database, Next.js or the DOM. `~/` is the app's own `src`.
-  Texts only the app needs are in `src/lib/native-messages.ts`, also in all three languages.
+  Texts only the app needs are in `src/lib/native-messages/`, one file per language of the register;
+  `tests/i18n-catalog.test.ts` in `apps/web` checks them with the web catalogs.
 - The look is the web app's ([Native app](brand/design-language.md#native-app) in the design language).
   Colours and radii are in `src/lib/theme.ts` under the names of `globals.css`; person colours come
   from `apps/web/src/shared/lib/member-color.ts`, which the web `MemberAvatar` uses as well. The
@@ -226,8 +229,11 @@ module, fuzzing, load) are described in
 [`apps/web/scripts/real-stack/README.md`](../apps/web/scripts/real-stack/README.md). They are
 not part of CI.
 
-To look at the Auth mail templates while you change them, run `node supabase/templates/preview.mjs`
-(usage in the first lines of the file).
+The Auth mail templates, their subjects, the Compose subject lines and the push fallback in
+`apps/web/public/sw.js` are generated: edit `supabase/templates/source/` and the
+`messages/<locale>/auth-mail.ts` and `standalone.ts` catalogs, then run
+`pnpm --dir apps/web i18n:generate`. `test:unit` fails while a generated file is stale. To look at
+the templates, run `node supabase/templates/preview.mjs` (usage in the first lines of the file).
 
 ### Opt-in test gates
 
@@ -241,7 +247,7 @@ These tests skip themselves unless their variable is set. `pnpm test:unit` and `
 | `ACCOUNT_DELETE_TEST_URL` | `e2e/account-delete-db-*.spec.ts` (account deletion against real data) | `ACCOUNT_DELETE_TEST_URL=postgresql://postgres@127.0.0.1:55432/manawg_test pnpm --filter @manawg/web test:e2e:account-delete-db` (loopback host and explicit port required) | Yes, in `database.yml` |
 | `OCR_RUNTIME_E2E` | The real Tesseract worker proof in `e2e/expense-ui-form.spec.ts` | `OCR_RUNTIME_E2E=true pnpm --filter @manawg/web test:e2e:fixtures e2e/expense-ui-form.spec.ts` | No, run by hand. It needs no network (the worker, WASM core and models come from the app's `public/tesseract`, copied from `node_modules` by `next.config.ts`) but loads the real OCR engine, which is slow |
 
-Receipt scanning (OCR) ships the German, English and Spanish Tesseract models. The browser fetches only the models the interface language needs: `deu` and `eng` for German and English, plus `spa` when the interface is Spanish (`OCR_LANGS` in `apps/web/src/features/expenses/ocr.ts`), so Spanish receipts keep `ñ` and accents without making the other languages download the extra model. The Spanish setting still loads `deu` and `eng`, so a German receipt scanned with a Spanish interface reads as before.
+Receipt scanning (OCR) ships the Tesseract model of every language in `LANGUAGES` (`apps/web/src/shared/i18n/locale.ts`). The browser fetches only the models the interface language needs: `deu` and `eng` always, plus the model of the interface language (`ocrLanguages`), so French or Polish receipts keep their accents without making the other languages download extra models, and a German receipt scanned with another interface language still reads.
 
 `test:e2e:fixtures` and `dev:fixtures` set the fixture-mode variables themselves, so you never export them: `E2E_FIXTURE_MODE` and `NEXT_PUBLIC_E2E_FIXTURE_MODE` (`true`) and `NEXT_PUBLIC_DB_DOWN` (`true`, see [Fixture mode](#fixture-mode-no-database)). `E2E_PORT` (default `3101`) is the port of the fixture suite; set it to run the suite next to another server, for example `E2E_PORT=3221 pnpm --filter @manawg/web test:e2e:fixtures`. `BASE_URL` defaults to `http://localhost:$E2E_PORT`.
 

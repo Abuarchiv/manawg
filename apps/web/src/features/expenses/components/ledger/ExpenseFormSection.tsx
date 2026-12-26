@@ -1,17 +1,20 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import type { ActionNotice } from '@/components/wg/ActionNoticeBanner';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { parseValidDate } from '@/core/utils/time';
+import { findDuplicateExpense } from '@/features/expenses/duplicate-expense';
 import { expenseFormModeKey, expenseSubmitLabel } from '@/features/expenses/expense-form-mode';
 import {
 	type ChangedSettledShare,
 	remainderCandidates,
 } from '@/features/expenses/expense-split-input';
-import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
+import type { Expense, ExpenseSplitShare } from '@/features/expenses/expense-types';
 import type { ExpenseFormState } from '@/features/expenses/hooks/expense-page-context';
 import { missingFields } from '@/features/expenses/hooks/expense-submit-validation';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -25,6 +28,7 @@ import {
 } from './ExpenseFormFields';
 import { ExpenseFormFoot } from './ExpenseFormFoot';
 import { expensePicture } from './expense-picture';
+import { dayLabel } from './ledger-days';
 import { distributeRemainderCents } from './manual-split-distribute';
 import { type SaveBlocker, saveBlocker } from './save-blocker';
 import { useExpenseFormDirty } from './use-expense-form-dirty';
@@ -64,6 +68,8 @@ interface ExpenseFormSectionProps {
 	currency: string;
 	changedSettledShares: ChangedSettledShare[];
 	previewSplits: ExpenseSplitShare[] | null;
+	/** Everything already entered, newest first. */
+	expenses: readonly Expense[];
 	/** A submit or template save is running. */
 	saving: boolean;
 	/** Controlled from outside so the sheet can fade out before unmounting. */
@@ -88,11 +94,13 @@ function ExpenseForm({
 	currency,
 	changedSettledShares,
 	previewSplits,
+	expenses,
 	saving,
 	open,
 }: ExpenseFormSectionProps) {
 	const locale = useLocale();
 	const message = useMessage();
+	const t = useTranslations('expenses-form');
 	const {
 		description,
 		category,
@@ -171,10 +179,39 @@ function ExpenseForm({
 	});
 	// Saving while the receipt still uploads would book the expense without it.
 	const [imageUploading, setImageUploading] = useState(false);
+	const [receiptFile, setReceiptFile] = useState<File | null>(null);
 	const waitsForReceipt = imageUploading && !missing && !wrong;
 	const blocker: SaveBlocker | null = waitsForReceipt
 		? { reason: { key: 'expenses-form.blocked.uploading' } }
 		: wrong;
+
+	// Only for a new expense. While saving, the list already holds the entry itself.
+	const cents = parseEuroAmount(amountStr, locale);
+	const duplicate =
+		!saving &&
+		!isEditingExpense &&
+		!savesTemplate &&
+		!editingRecurringExpense &&
+		form.queueEditId === null &&
+		cents !== null
+			? findDuplicateExpense(
+					{
+						amountCents: eurosToCents(cents),
+						currency,
+						description,
+						occurredOn: form.extras.occurredOn,
+					},
+					expenses,
+				)
+			: null;
+	const duplicateDate = duplicate && parseValidDate(duplicate.occurredAt);
+	const duplicateHint = duplicateDate
+		? t('duplicate.hint', {
+				day: message(dayLabel(duplicateDate, new Date(), locale, true)),
+				title: duplicate.description,
+				name: nameOf(duplicate.paidByMemberId),
+			})
+		: null;
 
 	function submit(): void {
 		if (saving || waitsForReceipt) return;
@@ -240,7 +277,7 @@ function ExpenseForm({
 								currency={currency}
 								splits={previewSplits}
 								identityMemberId={identityMemberId}
-								picture={expensePicture(description, category)}
+								picture={expensePicture(description, category, locale)}
 								compact={keyboardOpen}
 								error={fieldErrors.amount && message(fieldErrors.amount)}
 								disabled={saving}
@@ -262,6 +299,8 @@ function ExpenseForm({
 								onSplitOpenChange={setSplitOpen}
 								imageUploading={imageUploading}
 								onImageUploadingChange={setImageUploading}
+								receiptFile={receiptFile}
+								onReceiptFileChange={setReceiptFile}
 								descriptionId={EXPENSE_DESCRIPTION_FIELD_ID}
 								onDescriptionEnter={() => onEnter(EXPENSE_AMOUNT_FIELD_ID, amountStr)}
 								formErrorRef={formErrorRef}
@@ -276,6 +315,7 @@ function ExpenseForm({
 						</div>
 						<ExpenseFormFoot
 							blocker={blocker}
+							hint={duplicateHint}
 							missing={missing}
 							saving={saving}
 							label={message(submitLabel.text)}
@@ -300,7 +340,10 @@ function ExpenseForm({
 				open={replaceOpen}
 				onOpenChange={setReplaceOpen}
 				prefillDescription={form.pendingPrefill?.description ?? null}
-				onReplace={handlers.onReplacePrefill}
+				onReplace={() => {
+					setReceiptFile(null);
+					handlers.onReplacePrefill();
+				}}
 			/>
 			<CloseDraftDialog
 				open={confirmClose}

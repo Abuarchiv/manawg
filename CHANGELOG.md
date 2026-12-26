@@ -10,6 +10,33 @@ settled.
 
 ### Added
 
+- French, Italian, Dutch, Polish, Portuguese and Turkish join German, English and Spanish: the
+  web app, the native app, mails, push notifications, the monthly statement and exports. ManaWG
+  follows the device language, and the settings pick a language from a list. All languages come
+  from one register (`LANGUAGES` in `apps/web/src/shared/i18n/locale.ts`);
+  [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-language) describes how to add another. See
+  Self-hosting below.
+- Typed text is read in every language of the register, the interface language first: quantities
+  before or after the name on the shopping list, dates and times in calendar titles and posts, CSV
+  imports, and the photo and category of chores, items and expenses. A new expense takes the
+  category you last chose for the same description, else the one anyone in the flat last chose for
+  the same words. Receipt scanning loads the model of
+  the interface language next to German and English. Nothing to do on a self-hosted instance.
+- Pasting a list into the shopping field offers to add each line as its own item and leaves out
+  what is already on the list. Nothing to do on a self-hosted instance.
+- A chat message can be used elsewhere: it opens the shopping list, the calendar, a new chore or a
+  new expense with its text filled in, and nothing is saved before you confirm. The text stays in
+  the browser tab and never enters the address. Nothing to do on a self-hosted instance.
+- A new calendar entry takes date and time from its title as a suggestion you can remove. Nothing
+  to do on a self-hosted instance.
+- The expense form reads amount, shop and date from a receipt photo and applies them with one tap.
+  Nothing to do on a self-hosted instance.
+- The expense form points out an expense that is probably entered already: same amount and title,
+  at most a day apart, with who paid it. Nothing to do on a self-hosted instance.
+- An expense you pay about once a month without a fixed cost for it is offered as a new fixed cost;
+  nothing is saved until you confirm. Nothing to do on a self-hosted instance.
+- Imported expenses get a category from their description instead of "Other". Nothing to do on a
+  self-hosted instance.
 - First version of a native app for iPhone and Android in `apps/mobile`: sign-in, creating and
   joining a flat, inviting flatmates, start screen, shopping list, cleaning plan with new chores,
   and expenses with details, deleting, settling up and reminders. Every flatmate has one colour
@@ -172,6 +199,13 @@ settled.
 - The overview mailed after moving out, and the open balances in the move-out dialog, list the same
   payments as the Money page. In a chain of debts they could name amounts the app showed as settled,
   so somebody could pay twice.
+
+### Self-hosting
+
+- Pull the new image and `compose.yaml` and restart. `setup` applies the migration `0050` on start;
+  it only widens the allowed values of the stored member language. The Docker setup takes the auth
+  mail templates in all nine languages on its next start; with a hosted Supabase project, run
+  `scripts/supabase-auth-templates.mjs` once.
 
 ## [0.4.0] - 2026-12-11
 

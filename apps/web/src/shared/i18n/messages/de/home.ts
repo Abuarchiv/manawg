@@ -1,3 +1,5 @@
+import standalone from './standalone';
+
 export default {
 	due: {
 		checkDate: 'Datum prüfen',
@@ -57,7 +59,7 @@ export default {
 		replyPostPlaceholder: 'An der Pinnwand antworten',
 		pause: 'Anhalten',
 		resume: 'Weiterlaufen lassen',
-		replyBody: '@{name} zu „{subject}“: {reply}',
+		replyBody: standalone.story.replyBody,
 		replyClose: 'Antwort schließen',
 		replySend: 'Senden',
 		replySent: 'Im WG-Chat gesendet',

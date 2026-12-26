@@ -1,5 +1,5 @@
-import { intlTag } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { decimalSeparator } from '@/shared/i18n/intl';
+import { intlTag, type Locale } from '@/shared/i18n/locale';
 
 export const INVENTORY_LIST_LIMIT = 1000;
 
@@ -161,9 +161,6 @@ export function groupItemsByCategory<T extends { category: string }>(
 	}
 	return groups;
 }
-
-/** The decimal separator the quantity fields show: a comma in German, a point in English. */
-const decimalSeparator = (locale: Locale): string => (locale === 'en' ? '.' : ',');
 
 /** Typed quantity text with the locale's separator: "." and "," both count, digits only, at most two decimals. */
 export function decimalQuantityText(raw: string, locale: Locale = 'de'): string {

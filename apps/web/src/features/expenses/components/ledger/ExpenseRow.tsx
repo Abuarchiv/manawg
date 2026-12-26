@@ -104,7 +104,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 		impact.kind === 'owe' && mine && !offset && !waits && !pendingIds.has(mine.id)
 			? mine
 			: undefined;
-	const picture = expensePicture(expense.description, expense.category);
+	const picture = expensePicture(expense.description, expense.category, locale);
 	return (
 		<li
 			id={`expense-${expense.id}`}

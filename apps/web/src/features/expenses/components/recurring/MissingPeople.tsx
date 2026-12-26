@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Checkbox } from '@/components/animate-ui/components/base/checkbox';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
@@ -16,6 +16,7 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatEuroCents } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import { useLeftAsIs } from '@/features/expenses/components/recurring/use-left-as-is';
 import type { RecurringExpense, RecurringSplit } from '@/features/expenses/expense-types';
 import { recurringSaveError } from '@/features/expenses/recurring-errors';
 import {
@@ -24,34 +25,11 @@ import {
 	takeInBody,
 	templatesMissingPeople,
 } from '@/features/expenses/recurring-missing';
+import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
 
 type Entry = MissingTemplate<RecurringExpense>;
-
-/** "Leave it like this" is remembered on this device, per WG and member. */
-function useLeftAsIs(storageKey: string) {
-	// Unknown until storage was read, so a row the member put away does not flash on load.
-	const [left, setLeft] = useState<ReadonlySet<string> | null>(null);
-	useEffect(() => {
-		try {
-			const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-			setLeft(new Set(Array.isArray(stored) ? stored.map(String) : []));
-		} catch {
-			setLeft(new Set());
-		}
-	}, [storageKey]);
-	function leave(keys: string[]): void {
-		const next = new Set([...(left ?? []), ...keys]);
-		setLeft(next);
-		try {
-			localStorage.setItem(storageKey, JSON.stringify([...next]));
-		} catch {
-			// With blocked storage it stays put away for this view.
-		}
-	}
-	return { left, leave };
-}
 
 /**
  * One row for fixed costs that leave out someone who moved in later, and the sheet that takes them
@@ -224,11 +202,11 @@ function TemplateLine({
 }) {
 	const t = useTranslations('expenses-recurring.missing');
 	const tRecurring = useTranslations('expenses-recurring');
-	const locale = useLocale();
+	const locale = useLocale() as Locale;
 	const money = (cents: number) => formatEuroCents(cents, template.currency, { locale });
 	const boxId = `missing-${template.id}`;
 	const lead = (
-		<ThingTile thing={expensePicture(template.description, template.category)} size={48} />
+		<ThingTile thing={expensePicture(template.description, template.category, locale)} size={48} />
 	);
 	const head = (
 		<>

@@ -1,3 +1,6 @@
+import { foldText } from '@/shared/i18n/lexicon/fold';
+import { LEXICONS } from '@/shared/i18n/lexicon/index';
+import type { Locale } from '@/shared/i18n/locale';
 import { groceryThing, type Thing } from '@/shared/things';
 
 /** Fewer open items keep the order they were added in. */
@@ -118,13 +121,15 @@ const AISLES: readonly (readonly Thing[])[] = [
 ];
 const AISLE_OF = new Map(AISLES.flatMap((things, aisle) => things.map((thing) => [thing, aisle])));
 const PANTRY = 3;
-/** Preserved tomatoes show the photo of fresh ones but stand in another aisle. */
-const PRESERVED =
-	/passiert|passata|tomatenmark|dosentomate|geschälte|tomato (paste|puree)|tomate (frito|triturado)/i;
+/** Preserved tomatoes show the photo of fresh ones but stand in another aisle; flats mix languages. */
+const PRESERVED = Object.values(LEXICONS).flatMap(({ shopping }) =>
+	shopping.preserved ? [shopping.preserved] : [],
+);
 
-export function aisleOf(name: string): number {
-	if (PRESERVED.test(name)) return PANTRY;
-	const thing = groceryThing(name);
+export function aisleOf(name: string, ui: Locale): number {
+	const folded = foldText(name);
+	if (PRESERVED.some((pattern) => pattern.test(folded))) return PANTRY;
+	const thing = groceryThing(name, ui);
 	return (thing && AISLE_OF.get(thing)) ?? AISLES.length;
 }
 
@@ -135,12 +140,13 @@ export function aisleOf(name: string): number {
 export function holdAisleOrder<T extends { id: string; name: string }>(
 	rows: readonly T[],
 	held: readonly string[] | null,
+	ui: Locale,
 ): T[] {
 	if (!held) {
 		if (rows.length < AISLE_ORDER_FROM) return [...rows];
 		// Stable: inside an aisle the order stays.
 		return rows
-			.map((row) => ({ row, aisle: aisleOf(row.name) }))
+			.map((row) => ({ row, aisle: aisleOf(row.name, ui) }))
 			.sort((a, b) => a.aisle - b.aisle)
 			.map(({ row }) => row);
 	}

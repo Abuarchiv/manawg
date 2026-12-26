@@ -53,7 +53,7 @@ export function JustDone({
 					)}
 				>
 					<span className="relative flex shrink-0">
-						<ThingTile thing={choreThing(before.title)} size={48} />
+						<ThingTile thing={choreThing(before.title, locale)} size={48} />
 						<span
 							aria-hidden
 							className="absolute -right-1.5 -bottom-1.5 flex size-5.5 items-center justify-center rounded-full bg-on-brand text-brand ring-2 ring-brand"

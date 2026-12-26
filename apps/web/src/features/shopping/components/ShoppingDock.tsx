@@ -1,21 +1,36 @@
+import dynamic from 'next/dynamic';
+import { useLocale } from 'next-intl';
 import { type ComponentProps, useEffect, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ThumbAction } from '@/components/wg/ThumbAction';
+import { useStableCallback } from '@/core/hooks/use-stable-callback';
+import type { AddOutcome } from '@/features/shopping/hooks/use-shopping-add';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { matchNames } from '@/features/shopping/shopping-history';
+import { pasteAsText, planShoppingPaste } from '@/features/shopping/shopping-paste';
+import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { HANDED_PARAM, takeHanded } from '@/shared/lib/handed-prefill';
+import { useNewParam } from '@/shared/lib/use-new-param';
+import { usePreload } from '@/shared/lib/use-preload';
 import { groceryThing, type Thing, thingUrl } from '@/shared/things';
 import { CartTray } from './CartTray';
 import { CART_ATTRIBUTE } from './fly-photo';
+import { ITEM_BOX } from './item-grid';
 import { ADD_ERROR_ID, ShoppingAddBar } from './ShoppingAddBar';
-import { ITEM_BOX } from './ShoppingItemTile';
+import type { PastedList } from './ShoppingPasteSheet';
 import { SuggestionPills } from './SuggestionPills';
 import type { ShoppingItem } from './shopping-types';
 import type { FreshPurchases } from './use-fresh-purchases';
 
 /** The photos of all suggestions are loaded once the page is quiet, so they are there offline. */
 const PRELOAD_MS = 2000;
+
+const loadPasteSheet = () =>
+	import('./ShoppingPasteSheet').then((module) => module.ShoppingPasteSheet);
+// Closed on arrival, so it loads after the list is on screen.
+const ShoppingPasteSheet = dynamic(loadPasteSheet, { ssr: false });
 
 /**
  * Thumb reach of the page: the input, and on top of it the green cart with what was just bought.
@@ -30,30 +45,61 @@ export function ShoppingDock({
 	addError,
 	actionError,
 	notice,
+	listSettled,
+	onPrefill,
 	...addBar
-}: Omit<ComponentProps<typeof ShoppingAddBar>, 'invalid' | 'inUse'> & {
+}: Omit<ComponentProps<typeof ShoppingAddBar>, 'invalid' | 'inUse' | 'onPasteList'> & {
 	/** Null until something was ticked off. */
 	cart: FreshPurchases | null;
 	/** The loaded list with its history, searched while typing. */
 	items: readonly ShoppingItem[];
 	suggestions: readonly string[];
-	onSuggestion: (name: string, quantity: string | null) => void;
+	onSuggestion: (name: string, quantity: string | null) => Promise<AddOutcome>;
+	/** The first read of the list is through: only then is it known what is already on it. */
+	listSettled: boolean;
+	/** Replaces the field with text handed over from elsewhere. */
+	onPrefill: (text: string) => void;
 	addError: Message | null;
 	actionError: Message | null;
 	notice: Message | null;
 }) {
+	const locale = useLocale() as Locale;
 	const render = useMessage();
 	const [inUse, setInUse] = useState(false);
 	const tray = inUse ? null : cart;
+	const [paste, setPaste] = useState<PastedList | null>(null);
+	usePreload(loadPasteSheet);
+	const openList = (text: string): boolean => {
+		const plan = planShoppingPaste(text, locale, items);
+		if (plan) setPaste({ text, plan });
+		return plan !== null;
+	};
+	// Into typed text a paste goes as usual.
+	const pasteList = useStableCallback(
+		(text: string): boolean => !addBar.value.trim() && openList(text),
+	);
+	// Text already typed stays; the new text goes behind it.
+	const intoField = (text: string): void =>
+		addBar.onChange(pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')));
+	// A text from elsewhere waits: a list is asked about, anything else replaces the field, so it
+	// does not run together with a leftover draft into one name.
+	useNewParam(
+		() => {
+			const handed = takeHanded('shopping');
+			if (handed && !(handed.list && openList(handed.text))) onPrefill(pasteAsText(handed.text));
+		},
+		HANDED_PARAM,
+		listSettled,
+	);
 	// An amount typed in front ("2 Milch") is not part of the name and beats the remembered one.
-	const typed = parseShoppingInput(addBar.value);
+	const typed = parseShoppingInput(addBar.value, locale);
 	const matching = !inUse
 		? []
 		: typed.name
 			? matchNames(items, suggestions, typed.name)
 			: suggestions.map((name) => ({ name, quantity: null }));
 	const photos = suggestions
-		.map(groceryThing)
+		.map((name) => groceryThing(name, locale))
 		.filter((thing) => thing !== undefined)
 		.join();
 	useEffect(() => {
@@ -101,7 +147,7 @@ export function ShoppingDock({
 							entries={matching}
 							onAdd={(name, quantity) => {
 								addBar.onChange('');
-								onSuggestion(name, typed.quantity ?? quantity);
+								void onSuggestion(name, typed.quantity ?? quantity);
 							}}
 						/>
 					)}
@@ -110,10 +156,25 @@ export function ShoppingDock({
 						className={cn('rounded-4xl', tray && 'bg-brand p-1.5 text-on-brand shadow-float')}
 					>
 						{tray && <CartTray purchases={tray} />}
-						<ShoppingAddBar {...addBar} inUse={inUse} invalid={addError !== null} />
+						<ShoppingAddBar
+							{...addBar}
+							onPasteList={pasteList}
+							inUse={inUse}
+							invalid={addError !== null}
+						/>
 					</div>
 				</div>
 			</ThumbAction>
+			<ShoppingPasteSheet
+				paste={paste}
+				error={addError}
+				onAdd={onSuggestion}
+				onAsText={(text) => {
+					intoField(text);
+					setPaste(null);
+				}}
+				onClose={() => setPaste(null)}
+			/>
 		</>
 	);
 }

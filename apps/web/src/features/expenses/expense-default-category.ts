@@ -3,6 +3,8 @@ import {
 	EXPENSE_CATEGORIES,
 	type ExpenseCategory,
 } from '@/features/expenses/expense-categories';
+import { foldText } from '@/shared/i18n/lexicon/fold';
+import type { Locale } from '@/shared/i18n/locale';
 import { expenseThing, groceryThing, type Thing } from '@/shared/things';
 
 interface CategorySource {
@@ -93,11 +95,16 @@ const PAID: readonly Guess[] = [
 ];
 
 /** What the words alone say, by way of the photo that stands for them: "Pizza" is leisure. */
-function guessCategory(description: string): ExpenseCategory | undefined {
-	const thing = expenseThing(description);
-	const bought = groceryThing(description) === thing;
+function guessCategory(description: string, ui: Locale): ExpenseCategory | undefined {
+	const thing = expenseThing(description, ui);
+	const bought = groceryThing(description, ui) === thing;
 	const guess = (bought ? BOUGHT : PAID).find(([, things]) => things.includes(thing));
 	return guess?.[0] ?? (bought ? 'groceries' : undefined);
+}
+
+/** The category an imported row gets: nobody picked one, so only the words count. */
+export function importCategory(description: string, ui: Locale): ExpenseCategory {
+	return guessCategory(description, ui) ?? DEFAULT_EXPENSE_CATEGORY;
 }
 
 /** Narrows untrusted storage to a known category code. */
@@ -105,11 +112,17 @@ export function parseExpenseCategory(value: unknown): ExpenseCategory | null {
 	return EXPENSE_CATEGORIES.find((code) => code === value) ?? null;
 }
 
+/** A description without numbers, punctuation and accents: "Müller 12.05." is "muller". */
+const wordsOf = (description: string) =>
+	foldText(description)
+		.replace(/[^\p{L}]+/gu, ' ')
+		.trim();
+
 /**
  * The category a new expense starts with: the one of the member's latest expense with the same
- * description (case-insensitive, trimmed), else the hint of the link that opened the form, else
- * what the words say, else the last category used in this flat, else "other". `expenses` is the
- * loaded list, newest first.
+ * description (case-insensitive, trimmed), else the one anyone in the flat last gave these words,
+ * else the hint of the link that opened the form, else what the words say, else the last category
+ * used in this flat, else "other". `expenses` is the loaded list, newest first.
  */
 export function resolveDefaultCategory(input: {
 	description: string;
@@ -117,17 +130,24 @@ export function resolveDefaultCategory(input: {
 	memberId: string;
 	hint?: ExpenseCategory;
 	lastCategory: ExpenseCategory | null;
+	ui: Locale;
 }): ExpenseCategory {
 	const wanted = input.description.trim().toLowerCase();
-	if (wanted) {
-		const match = input.expenses.find(
-			(expense) =>
-				expense.paidByMemberId === input.memberId &&
-				expense.description.trim().toLowerCase() === wanted,
-		);
-		if (match) return match.category;
-	}
+	const words = wordsOf(input.description);
+	const match =
+		(wanted
+			? input.expenses.find(
+					(expense) =>
+						expense.paidByMemberId === input.memberId &&
+						expense.description.trim().toLowerCase() === wanted,
+				)
+			: undefined) ??
+		(words ? input.expenses.find((expense) => wordsOf(expense.description) === words) : undefined);
 	return (
-		input.hint ?? guessCategory(input.description) ?? input.lastCategory ?? DEFAULT_EXPENSE_CATEGORY
+		match?.category ??
+		input.hint ??
+		guessCategory(input.description, input.ui) ??
+		input.lastCategory ??
+		DEFAULT_EXPENSE_CATEGORY
 	);
 }

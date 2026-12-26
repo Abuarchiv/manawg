@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
 import { NextRequest, NextResponse } from 'next/server';
+import { LOCALES } from '@/shared/i18n/locale';
 
 const state = {
 	signedIn: true,
@@ -80,14 +81,17 @@ test('stores the locale on every membership row and in the account metadata', as
 	assert.deepEqual(state.metadata, [{ data: { locale: 'en' } }]);
 });
 
-test('Spanish is a supported locale', async () => {
-	const res = await patch({ locale: 'es' });
-	assert.equal(res.status, 200);
-	assert.deepEqual(state.updates, [{ locale: 'es' }]);
+test('every locale of the register is accepted', async () => {
+	for (const locale of LOCALES) {
+		state.updates = [];
+		const res = await patch({ locale });
+		assert.equal(res.status, 200, locale);
+		assert.deepEqual(state.updates, [{ locale }]);
+	}
 });
 
 test('an unsupported locale is a 400 with a code and writes nothing', async () => {
-	const res = await patch({ locale: 'fr' });
+	const res = await patch({ locale: 'sv' });
 	assert.equal(res.status, 400);
 	assert.equal(((await res.json()) as { error: string }).error, 'locale_invalid');
 	assert.deepEqual(state.updates, []);

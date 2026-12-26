@@ -6,6 +6,7 @@ import { dueDayKey } from '@/features/chores/chore-due-date';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import { weekdayIndex } from '@/features/chores/chore-week';
 import type { Chore } from '@/features/chores/components/chore-types';
+import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
 import { MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { tapFeedback } from '~/lib/haptics';
@@ -18,14 +19,13 @@ const DAYS = 7;
 const FACES = 2;
 const DATE = 28;
 
-const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-const longDay = new Intl.DateTimeFormat(locale, {
+const longDay = dateTimeFormat(locale, {
 	weekday: 'long',
 	day: 'numeric',
 	month: 'long',
 	timeZone: 'UTC',
 });
-const month = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const month = dateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** Noon UTC of the flat's calendar day, `offset` days from today: safe to format in UTC. */
 function dayAt(offset: number): Date {
@@ -180,7 +180,7 @@ export function WeekStrip({
 								maxFontSizeMultiplier={1.3}
 								numberOfLines={1}
 							>
-								{weekday.format(date).replace('.', '')}
+								{shortWeekday(date, locale, 'UTC')}
 							</Typography>
 							<View style={[styles.date, today && { backgroundColor: colors.brand }]}>
 								<Typography

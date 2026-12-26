@@ -81,6 +81,15 @@ export default {
 		repeat: 'Repetir',
 		never: 'Nunca',
 		repeatHint: 'Se vuelve a registrar solo el {date} y queda en Gastos fijos.',
+		readReceipt: 'Leer el importe del ticket',
+		readingReceipt: 'Leyendo el ticket …',
+		receiptFound: 'Detectado: {details}',
+		receiptApply: 'Usar',
+		receiptNothing: 'No se ha encontrado ningún importe en el ticket.',
+		receiptMatches: 'El importe ya coincide.',
+	},
+	duplicate: {
+		hint: '¿Ya está anotado? {day}, pagado por {name}: «{title}»',
 	},
 	blocked: {
 		settledShare: 'La parte de {name} ya está pagada.',

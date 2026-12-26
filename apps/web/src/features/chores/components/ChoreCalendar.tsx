@@ -9,6 +9,7 @@ import { type PlanDay, weekdayIndex } from '@/features/chores/chore-week';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import { formatDay, longDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
+import { shortWeekday } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import styles from './chores.module.css';
@@ -142,7 +143,7 @@ function WeekDays({
 							)}
 						>
 							<span className="text-xs font-medium text-muted-foreground">
-								{formatDay(noon, locale, { weekday: 'short' }).replace('.', '')}
+								{shortWeekday(new Date(noon), locale, 'Europe/Berlin')}
 							</span>
 							<span
 								className={cn(

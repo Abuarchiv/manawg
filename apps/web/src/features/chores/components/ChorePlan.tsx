@@ -9,12 +9,13 @@ import { type ChoreGroupKey, getChoreStatus, needsSomeone } from '@/features/cho
 import type { PlanDay } from '@/features/chores/chore-week';
 import type { OpenChore } from '@/features/chores/components/ChoreFace';
 import { ChoreRow } from '@/features/chores/components/ChoreRow';
-import { formatDay, longDay } from '@/features/chores/components/chore-dates';
+import { longDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { DoneChore, ExpectedChore } from '@/features/chores/components/DoneLines';
 import { useSmoothHeight } from '@/features/chores/components/use-row-motion';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
+import { shortWeekday } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import styles from './chores.module.css';
@@ -73,7 +74,7 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 			<span className="sr-only">{longDay(noon, locale)}</span>
 			<span aria-hidden className="flex flex-col @max-[14rem]:flex-row @max-[14rem]:gap-1.5">
 				<span className="text-xs font-medium text-muted-foreground">
-					{formatDay(noon, locale, { weekday: 'short' }).replace('.', '')}
+					{shortWeekday(new Date(noon), locale, 'Europe/Berlin')}
 				</span>
 				<span className="text-lg leading-6 font-bold">{Number(dayKey.slice(8))}</span>
 			</span>

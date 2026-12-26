@@ -1,3 +1,5 @@
+import standalone from './standalone';
+
 export default {
 	fixedCosts: {
 		title: 'Fixkosten',
@@ -21,7 +23,7 @@ export default {
 		heading: 'Letzte Ausgaben',
 		today: 'Heute',
 		yesterday: 'Gestern',
-		unknownDate: 'Datum unbekannt',
+		unknownDate: standalone.time.unknownDate,
 		emptyTitle: 'Noch keine Ausgaben',
 		emptyBody: 'Trag die erste ein, dann rechnet ManaWG mit.',
 		emptyPick: 'Wofür war die Ausgabe?',

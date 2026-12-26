@@ -40,7 +40,7 @@ ManaWG is built for one flat. Splitwise and Spliit are built for any group of pe
 | Price | Free, no ads, no paid tier | Free, with a paid Pro tier | Free, no ads, funded by donations |
 | Import from other apps (CSV) | Splitwise, Splid, Tricount, Settle Up | Not listed | Not yet, listed as a possible feature |
 | Currencies | EUR in the app; CHF, USD, GBP through the API, no conversion | 100+ | Set per group |
-| Interface languages | English, German, Spanish | 7+ | 24 |
+| Interface languages | 9: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish | 7+ | 24 |
 | Apps | Installable web app (PWA) | iPhone, Android, web | Web app (PWA), iPhone app |
 
 Compared from the public pages of [Splitwise](https://www.splitwise.com),
@@ -105,7 +105,7 @@ browser and installs on Android and iPhone as a progressive web app. *WG* is sho
 | **Shopping and supplies** | One shared list with suggestions, and household supplies that put an item on the list when it runs low. |
 | **Calendar** | Recurring dates, reminders and an iCal feed for your phone's calendar. |
 | **Noticeboard and chat** | Announcements with comments and reactions, and a chat with replies and @mentions. |
-| **Everywhere** | Push notifications, light and dark mode, English, German and Spanish following the device language. |
+| **Everywhere** | Push notifications, light and dark mode, nine languages (English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish) following the device language. |
 
 ManaWG is built for one flat of up to 20 people. Trips, offices and landlords are out of scope.
 

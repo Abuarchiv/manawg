@@ -1,3 +1,5 @@
+import standalone from './standalone';
+
 export default {
 	skipToContent: 'Zum Hauptinhalt springen',
 	loading: 'Lädt…',
@@ -43,7 +45,7 @@ export default {
 		saving: 'Speichert…',
 	},
 	time: {
-		unknown: 'Zeit unbekannt',
+		unknown: standalone.time.unknownTime,
 		justNow: 'gerade eben',
 		minutesAgo: 'vor {count} Min',
 		hoursAgo: 'vor {count} Std',

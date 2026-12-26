@@ -125,6 +125,7 @@ function importInput(
 		mapping,
 		skipDuplicates: false,
 		rawPayloadHash: 'hash',
+		ui: 'de' as const,
 	};
 }
 

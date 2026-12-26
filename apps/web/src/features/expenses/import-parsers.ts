@@ -106,12 +106,17 @@ export function matchMembers(
 	const memberIndex = wgMembers.map((m) => ({
 		id: m.id,
 		normalized: normalizeMemberName(m.name),
+		written: m.name.trim().toLowerCase(),
 	}));
 	const claimedExactly = new Set<string>();
 	const pending: Array<{ raw: string; normalized: string }> = [];
 	for (const raw of parsedNames) {
 		const normalized = normalizeMemberName(raw);
-		const exact = normalized ? memberIndex.find((m) => m.normalized === normalized) : undefined;
+		const folded = normalized ? memberIndex.filter((m) => m.normalized === normalized) : [];
+		// Folding can merge two members ("Bak", "Bąk"); then only the name as written decides.
+		const exact =
+			folded.find((m) => m.written === raw.trim().toLowerCase()) ??
+			(folded.length === 1 ? folded[0] : undefined);
 		if (exact) {
 			result.set(raw, exact.id);
 			claimedExactly.add(exact.id);

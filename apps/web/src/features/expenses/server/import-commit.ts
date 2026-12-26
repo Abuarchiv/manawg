@@ -9,6 +9,7 @@ import {
 	dispatchNotificationSafely,
 	type NotificationDispatchWarning,
 } from '@/core/notifications/notification-dispatch';
+import { importCategory } from '@/features/expenses/expense-default-category';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
 import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
 import {
@@ -17,6 +18,7 @@ import {
 	loadDuplicateState,
 } from '@/features/expenses/server/import-duplicate-keys';
 import { settledAtForOwnShare } from '@/features/expenses/split-math';
+import type { Locale } from '@/shared/i18n/locale';
 import type { ImportSource, ParsedExpense } from '../import-parsers';
 
 export interface CommitInput {
@@ -33,6 +35,8 @@ export interface CommitInput {
 	mapping: Readonly<Record<string, string | null>>;
 	skipDuplicates: boolean;
 	rawPayloadHash: string;
+	/** The importer's language; it breaks ties when a word means something else elsewhere. */
+	ui: Locale;
 }
 
 interface CommitResult {
@@ -227,6 +231,7 @@ export async function writeImport(tx: DbTransaction, input: CommitInput) {
 			amountCents: parsed.amountCents,
 			currency: parsed.currency,
 			description: parsed.description,
+			category: importCategory(parsed.description, input.ui),
 			importId: imp.id,
 			importDuplicateKey: storedKey,
 			occurredAt: new Date(parsed.date),

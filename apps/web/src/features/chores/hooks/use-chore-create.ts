@@ -19,6 +19,8 @@ import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
 import type { RecurrenceType } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import { useMessage } from '@/shared/i18n/message';
+import { HANDED_PARAM, takeHanded } from '@/shared/lib/handed-prefill';
+import { useNewParam } from '@/shared/lib/use-new-param';
 import type { ChorePageContext } from './chore-page-context';
 import { createChore } from './create-chore';
 import type { AbsenceFormState } from './use-absences';
@@ -160,6 +162,16 @@ export function useChoreCreate(
 		[applyChoreSuggestion, assigneeTouchedRef, draftKey, identity.memberId],
 	);
 
+	const suggestTitle = useCallback(
+		(title: string): void =>
+			suggestChore({
+				title: title.slice(0, CHORE_TITLE_MAX),
+				intervalDays: 7,
+				recurrenceType: 'days',
+			}),
+		[suggestChore],
+	);
+
 	useEffect(() => {
 		if (!prefillTitle || appliedPrefillRef.current === prefillTitle) return;
 		appliedPrefillRef.current = prefillTitle;
@@ -167,12 +179,12 @@ export function useChoreCreate(
 		const url = new URL(window.location.href);
 		url.searchParams.delete('title');
 		window.history.replaceState(window.history.state, '', url);
-		suggestChore({
-			title: prefillTitle.slice(0, CHORE_TITLE_MAX),
-			intervalDays: 7,
-			recurrenceType: 'days',
-		});
-	}, [prefillTitle, suggestChore]);
+		suggestTitle(prefillTitle);
+	}, [prefillTitle, suggestTitle]);
+	useNewParam(() => {
+		const handed = takeHanded('chore');
+		if (handed) suggestTitle(handed.title);
+	}, HANDED_PARAM);
 
 	async function clearEditedQueueItem(
 		expectedTypes?: readonly OfflineActionType[],

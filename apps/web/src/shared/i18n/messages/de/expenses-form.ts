@@ -78,6 +78,15 @@ export default {
 		repeat: 'Wiederholen',
 		never: 'Nie',
 		repeatHint: 'Trägt sich am {date} von selbst wieder ein und steht dann unter Fixkosten.',
+		readReceipt: 'Betrag vom Beleg lesen',
+		readingReceipt: 'Beleg wird gelesen …',
+		receiptFound: 'Erkannt: {details}',
+		receiptApply: 'Übernehmen',
+		receiptNothing: 'Auf dem Beleg keinen Betrag gefunden.',
+		receiptMatches: 'Der Betrag passt schon.',
+	},
+	duplicate: {
+		hint: 'Schon eingetragen? {day} von {name} bezahlt: „{title}“',
 	},
 	/** Why the expense cannot be saved, above the save button. */
 	blocked: {

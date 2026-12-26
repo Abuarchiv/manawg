@@ -4,7 +4,8 @@ import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
 import { captureException } from '@/core/infra/capture-client';
 import { MAX_CSV_BYTES } from '@/features/expenses/import-body';
-import { OcrInitializationError, runOcrOnImage } from '@/features/expenses/ocr';
+import { runOcrOnImage } from '@/features/expenses/ocr';
+import { ocrErrorKey } from '@/features/expenses/ocr-error';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import { decodeCsv, type ImportInputStatus, MAX_IMAGE_BYTES } from './import-wizard-types';
@@ -96,14 +97,7 @@ export function useImportInput({
 		} catch (err) {
 			if (inputRunIdRef.current !== runId) return;
 			captureException(err, { action: 'importOcr' });
-			failPick({
-				key:
-					err instanceof OcrInitializationError
-						? err.requiresReload
-							? 'expenses-import.input.errors.ocrNeedsReload'
-							: 'expenses-import.input.errors.ocrInit'
-						: 'expenses-import.input.errors.ocrFailed',
-			});
+			failPick({ key: ocrErrorKey(err) });
 		} finally {
 			if (inputRunIdRef.current === runId) {
 				setOcrRunning(false);

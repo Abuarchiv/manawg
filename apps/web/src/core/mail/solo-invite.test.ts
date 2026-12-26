@@ -76,7 +76,7 @@ function row(n: number, locale: string | null) {
 }
 
 test('each admin gets the reminder in their stored language, with their links', async () => {
-	candidates = [row(1, 'de'), row(2, 'en'), row(3, 'es'), row(4, 'fr'), row(5, null)];
+	candidates = [row(1, 'de'), row(2, 'en'), row(3, 'es'), row(4, 'sv'), row(5, null)];
 	sent.length = 0;
 	const run = await sendSoloInviteMails();
 	assert.deepEqual(run, { candidates: 5, sent: 5, skipped: 0, failed: 0, deferred: 0 });

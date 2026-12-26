@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useLocale } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StageSheet } from '@/components/wg/Stage';
@@ -19,6 +20,7 @@ import { wgLoadError } from '@/core/guards/load-errors';
 import { SETTINGS_TABS } from '@/core/guards/settings-tabs';
 import { useSettingsTab } from '@/core/hooks/use-settings-tab';
 import { apiFetch } from '@/core/infra/api-client';
+import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
 import { storyThings } from '../_components/story-things';
@@ -72,6 +74,7 @@ const DataTab = dynamic(() => loadDataTab().then((m) => m.DataTab), {
 });
 
 export default function SettingsPage() {
+	const locale = useLocale() as Locale;
 	const { wg, members, identity, refreshMembers } = useWg();
 	const m = useMessage();
 	const inviteLink = useInviteLink(wg.shareCode, identity.memberId);
@@ -94,7 +97,7 @@ export default function SettingsPage() {
 	const latest = new Set(
 		facts?.stories
 			.filter((story) => story.memberId === openMemberId)
-			.flatMap((story) => storyThings(story)),
+			.flatMap((story) => storyThings(story, locale)),
 	);
 
 	// The layout's roster has no roles; load them so that the admin badge is right from the start.

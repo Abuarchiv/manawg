@@ -11,7 +11,7 @@ import {
 import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
 import { tapFeedback } from '~/lib/haptics';
-import { useT } from '~/lib/i18n';
+import { locale, useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -77,7 +77,7 @@ export function useShoppingActions() {
 
 	/** Returns whether the item is on the list, so the input keeps the text of a failed attempt. */
 	async function add(text: string): Promise<boolean> {
-		const input = parseShoppingInput(text);
+		const input = parseShoppingInput(text, locale);
 		if (!input.name) return false;
 		const open = client
 			.getQueryData<ShoppingData>(key)

@@ -136,13 +136,21 @@ const fetchWithTimeout = async (request) => {
 	}
 };
 
-// The worker has no catalog, so the one fallback sentence follows the device languages: German
-// only for a German device, Spanish for a Spanish one, English for every unsupported language.
+// The worker has no catalog, so the one fallback sentence follows the device languages: the first
+// one the app offers, English when it offers none. Written by `i18n:generate`.
+// <i18n:push-fallback>
 const PUSH_FALLBACK_BODIES = {
 	de: 'Benachrichtigung konnte nicht gelesen werden.',
 	en: 'The notification could not be read.',
 	es: 'No se pudo leer la notificación.',
+	fr: 'Impossible de lire la notification.',
+	it: 'Impossibile leggere la notifica.',
+	nl: 'De melding kon niet worden gelezen.',
+	pl: 'Nie udało się odczytać powiadomienia.',
+	pt: 'Não foi possível ler a notificação.',
+	tr: 'Bildirim okunamadı.',
 };
+// </i18n:push-fallback>
 const pushFallbackBody = (languages) => {
 	for (const language of languages) {
 		const primary = typeof language === 'string' ? language.toLowerCase().split('-')[0] : '';

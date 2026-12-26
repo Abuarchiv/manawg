@@ -23,6 +23,7 @@ import type { HomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 import { TakeOverButton } from './TakeOverButton';
 
 function RowPicture({ item, title }: { item: TodayImportantItem; title: string }) {
+	const locale = useLocale() as Locale;
 	if (item.people) {
 		const several = item.people.length > 1;
 		return (
@@ -53,13 +54,13 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 			</span>
 		);
 	const things: Partial<Record<TodayImportantItem['kind'], Thing>> = {
-		chore: choreThing(title),
-		recurring: expenseThing(title),
+		chore: choreThing(title, locale),
+		recurring: expenseThing(title, locale),
 		absence: 'suitcase',
-		announcement: postThing(title) ?? 'mailbox',
+		announcement: postThing(title, locale) ?? 'mailbox',
 	};
 	if (item.kind === 'shopping')
-		return <PersonThing things={[groceryThing(title) ?? 'tote']} size={48} />;
+		return <PersonThing things={[groceryThing(title, locale) ?? 'tote']} size={48} />;
 	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={48} />;
 }
 

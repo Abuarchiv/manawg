@@ -2,7 +2,7 @@
 // Why: The selected segment keeps a resting 1px ring, so the focus ring must override it.
 
 import { expect, test } from '@playwright/test';
-import { FIXTURE_WG, navigateToFeature, setupMember, skipUnlessFixtures } from './support/helpers';
+import { skipUnlessFixtures } from './support/helpers';
 
 test.describe('segmented toggle focus ring', () => {
 	skipUnlessFixtures();
@@ -13,9 +13,8 @@ test.describe('segmented toggle focus ring', () => {
 		}) => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			await page.emulateMedia({ colorScheme });
-			await setupMember(page);
-			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
-			const selected = page.locator('button[aria-pressed="true"]').first();
+			await page.goto('/discover/recurring');
+			const selected = page.locator('[data-variant="segmented"][aria-pressed="true"]');
 			await expect(selected).toBeVisible();
 			await selected.focus();
 			await page.keyboard.press('Shift+Tab');

@@ -1,6 +1,5 @@
-import { dayMonthOptions } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import type { Locale } from '@/shared/i18n/locale';
+import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import {
 	DEFAULT_DURATION_MS,

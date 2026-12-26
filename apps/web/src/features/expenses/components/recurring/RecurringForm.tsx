@@ -36,8 +36,8 @@ interface RecurringFormProps {
 	members: MemberOption[];
 	/** The saved entry when editing; a new one otherwise. */
 	initial?: RecurringFormValues | undefined;
-	/** Name a new entry starts with. */
-	suggestion?: string | undefined;
+	/** What a new entry starts with: a name, or every field. */
+	suggestion?: string | RecurringFormValues | undefined;
 	defaultPaidByMemberId: string;
 	submitting: boolean;
 	saveError?: string | null | undefined;
@@ -64,7 +64,7 @@ export function RecurringForm({
 	const form = useRecurringForm({ members, initial, suggestion, defaultPaidByMemberId, onSubmit });
 	const { split, intervalMonths } = form;
 	const payer = members.find((member) => member.id === form.paidByMemberId);
-	const thing = expensePicture(form.description, form.category);
+	const thing = expensePicture(form.description, form.category, locale);
 	// A failed attempt is history once the next one runs.
 	const footerError = form.formError ? message(form.formError) : !submitting && saveError;
 	const keyboardOpen = useKeyboardOpen();

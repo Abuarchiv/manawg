@@ -244,7 +244,7 @@ export function buildFeed(
 		};
 		const area = areaOf(item);
 		const deed = deedOf(item, area);
-		const thing = thingOf(item, area, subject);
+		const thing = thingOf(item, area, locale, subject);
 		const href = item.change === 'deleted' || gone.has(item.href ?? '') ? undefined : item.href;
 		const text = toText(run, item, area, deed);
 		const post = run.find(isPost);

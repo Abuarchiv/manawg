@@ -584,7 +584,7 @@ describe('edge data helpers', () => {
 
 	test('an overlong digit run is a name, not a quantity', () => {
 		const name = `${'1'.repeat(45)} Milch`;
-		assert.deepEqual(parseShoppingInput(name), { name, quantity: null });
+		assert.deepEqual(parseShoppingInput(name, 'de'), { name, quantity: null });
 	});
 });
 

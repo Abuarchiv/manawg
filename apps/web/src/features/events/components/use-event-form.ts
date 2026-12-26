@@ -40,8 +40,8 @@ export function useEventForm(idPrefix: string, initial: EventFormValues) {
 	}
 
 	/** The event as the API takes it, or null after pointing at the field that is wrong. */
-	function submission() {
-		const checked = validateEventForm(values);
+	function submission(current = values) {
+		const checked = validateEventForm(current);
 		if (!checked.ok) {
 			setError({ field: checked.field, text: render(checked.error) });
 			focusField(idPrefix, checked.field);
@@ -49,12 +49,12 @@ export function useEventForm(idPrefix: string, initial: EventFormValues) {
 		}
 		setError(null);
 		return {
-			title: values.title.trim(),
-			description: values.description.trim() || null,
+			title: current.title.trim(),
+			description: current.description.trim() || null,
 			startsAt: checked.startsAt.toISOString(),
 			endsAt: checked.endsAt ? checked.endsAt.toISOString() : null,
-			allDay: values.allDay,
-			location: values.location.trim() || null,
+			allDay: current.allDay,
+			location: current.location.trim() || null,
 		};
 	}
 

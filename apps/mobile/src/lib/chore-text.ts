@@ -2,12 +2,13 @@ import { CHORE_INTERVAL_MAX_DAYS, CHORE_INTERVAL_MAX_MONTHS } from '@/features/c
 import { calendarDayDistance, getChoreStatus } from '@/features/chores/chore-status';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import type { Chore } from '@/features/chores/components/chore-types';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import { shortDay } from '~/lib/day-label';
 import { locale, type useT } from '~/lib/i18n';
 
 type Translate = ReturnType<typeof useT>;
 
-const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' });
+const weekday = dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' });
 
 /** The weekday where it is clear which one, else the date. */
 export function rowDay(iso: string): string {

@@ -6,7 +6,7 @@ import { PICKER_OVERLAY } from '@/features/events/components/PickerText';
 import { SELECTED_DAY } from '@/features/events/components/selected';
 import { isSameDay } from '@/features/events/event-display';
 import { toDatetimeLocalValue } from '@/features/events/events';
-import { dateTimeFormat } from '@/shared/i18n/intl';
+import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 
@@ -52,8 +52,6 @@ export function DayStrip({
 	);
 	const selected = value ? new Date(`${value}T00:00`) : null;
 	const inStrip = selected !== null && days.some((day) => isSameDay(day, selected));
-	const weekday = (day: Date) =>
-		dateTimeFormat(locale, { weekday: 'short' }).format(day).replace('.', '');
 	const near = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
 
 	// The chosen day may lie beyond the edge on a narrow phone.
@@ -87,7 +85,7 @@ export function DayStrip({
 								className={cn(TILE, pressed ? SELECTED_DAY : 'bg-secondary')}
 							>
 								<span className={small}>
-									{index < 2 ? near.format(index, 'day') : weekday(day)}
+									{index < 2 ? near.format(index, 'day') : shortWeekday(day, locale)}
 								</span>
 								<span className="text-2xl leading-6 font-cut">{day.getDate()}</span>
 							</button>
@@ -108,7 +106,7 @@ export function DayStrip({
 								<span className={small}>
 									{Math.abs(selected.getTime() - today.getTime()) > FAR_MS
 										? selected.getFullYear()
-										: weekday(selected)}
+										: shortWeekday(selected, locale)}
 								</span>
 								<span className="text-base leading-6 font-bold whitespace-nowrap">
 									{dateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(selected)}

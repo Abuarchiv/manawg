@@ -1,35 +1,110 @@
+import { decimalSeparator, groupsBySpace } from '@/shared/i18n/intl';
+import { lexiconOrder } from '@/shared/i18n/lexicon';
+import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
+import { HANDED_PARAM, type HandedPrefill } from '@/shared/lib/handed-prefill';
 
-// German and Spanish: "." groups thousands, "," is the decimal mark. English: the reverse.
-const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
-const AMOUNT_NUMBER: Record<Locale, string> = {
-	de: DECIMAL_COMMA,
-	en: String.raw`[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`,
-	es: DECIMAL_COMMA,
-};
+// French and Polish group thousands with a space; only well-formed groups count.
+const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+(?:[,.]\d{2})?`;
+// The other mark of the pair groups thousands: "1.234,50" with a decimal comma, "1,234.50" with a
+// point. The way of the other languages counts too, but only with exactly two decimals.
+const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:,\d{3})+\.\d{2}|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
+const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:\.\d{3})+,\d{2}|\d{1,5},\d{2}|[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`;
 
-// The plural "euros" is accepted in English and Spanish; German keeps "Euro" and "EUR".
-const EURO_WORD: Record<Locale, string> = { de: 'euro?|eur', en: 'euros?|eur', es: 'euros?|eur' };
+// A plain space, no decimals and no group with a leading zero: "Room 2 150 €" may also be room 2.
+const AMBIGUOUS_GROUPS = /^\d{1,3}(?: [1-9]\d{2})+$/;
 
-// Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number.
+// Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number, between
+// euros and cents ("12€50"), or left out as in the Dutch "45,-".
 function amountPattern(locale: Locale): RegExp {
-	const number = AMOUNT_NUMBER[locale];
+	const marked = decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA;
+	const number = `${SPACED}|${marked}`;
+	const words = lexiconOrder(locale)
+		.flatMap((lexicon) => lexicon.money.currencyWords)
+		.join('|')
+		// The regex flag matches neither "İ" to "i" nor "I" to "ı", as in "TÜRK LİRASI".
+		.replace(/[iı]/g, '[iıİ]');
+	const amounts = [
+		String.raw`(?:€|₺)\s*(?<prefixed>${number})`,
+		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12. A full
+		// stop may belong to a date ("10 € 24.12."), so it ends only cents above 31.
+		String.raw`(?<euros>\d{1,5})(?:€(?=\d)| ?(?:€|${words}) (?=\d{2}(?:$|[,;!?)](?!\d))|(?:3[2-9]|[4-9]\d)\.(?!\s?\d)))(?<cents>\d{2})`,
+		String.raw`(?<suffixed>${number})\s*(?:€|${words})`,
+		`(?<dashed>${number}),[-–]`,
+	];
+	// A slash bounds an amount ("12€/Person"), but not behind a digit: "1/2 €" is a fraction.
+	// A suffix hangs on with an apostrophe in Turkish: "15 TL'lik".
 	return new RegExp(
-		String.raw`(?:^|\s)(?:€\s*(${number})|(${number})\s*(?:€|${EURO_WORD[locale]}))(?=[\s.,;:!?)]|$)`,
-		'i',
+		String.raw`(?<=^|[\s(]|(?<!\d)\/)(?:${amounts.join('|')})(?:['’]\p{L}+)?(?=[\s.,;:!?()/]|$)`,
+		'giu',
 	);
 }
 
+/** The amount as written, without its currency; euros and cents get a decimal mark. */
+function readAmount(match: RegExpMatchArray): string | undefined {
+	const { prefixed, euros, cents, suffixed, dashed } = match.groups ?? {};
+	return euros ? `${euros},${cents}` : (prefixed ?? suffixed ?? dashed);
+}
+
+/** The first amount called the total ("insgesamt 60€", "60€ total"), otherwise the first one. */
+function pickAmount(text: string, locale: Locale): RegExpMatchArray | undefined {
+	const matches = [...text.matchAll(amountPattern(locale))];
+	const total = wordPattern(
+		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.total.map((word) => foldText(word))),
+	);
+	// A total word labels the amount behind it only within its clause. The dot of a short
+	// abbreviation ("ca. 60€") does not end one.
+	const before = new RegExp(String.raw`${total}(?:[^,.;!?()]|(?<!\p{L}{4})\.)*$`, 'u');
+	// Directly behind an amount it is that amount's label, not the next one's.
+	const trailing = new RegExp(String.raw`^\s*${total}`, 'u');
+	const behind = new RegExp(`^\\W*${total}`, 'u');
+	const openers = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.totalOpeners ?? []);
+	// Matched as written, so the capitalised German noun stays out.
+	const opening = new RegExp(String.raw`[,.;!?(]\s*${wordPattern(openers)}\s*:?\s*$`, 'u');
+	const end = (match: RegExpMatchArray) => (match.index ?? 0) + match[0].length;
+	return (
+		matches.find((match, i) => {
+			const previous = matches[i - 1];
+			const written = text.slice(previous ? end(previous) : 0, match.index);
+			const gap = foldText(written);
+			return (
+				before.test(previous ? gap.replace(trailing, '') : gap) ||
+				(!!previous && opening.test(written))
+			);
+		}) ??
+		matches.find((match) => behind.test(foldText(text.slice(end(match))))) ??
+		matches[0]
+	);
+}
+
+/** Without grouping, and with the decimal mark of the interface, as its amount field reads it. */
 function normalizeAmountStr(raw: string, locale: Locale): string {
-	if (locale === 'en') return raw.replace(/,/g, '');
-	if (raw.includes(',')) return raw.replace(/\./g, '');
-	if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(raw)) return raw.replace(/\./g, '');
-	return raw;
+	const decimals = /[.,](\d{1,2})$/.exec(raw);
+	const whole = raw.slice(0, decimals?.index).replace(/[.,\s]/g, '');
+	return decimals ? `${whole}${decimalSeparator(locale)}${decimals[1]}` : whole;
+}
+
+/** The text without the amount and without the punctuation that only belonged to it. */
+function withoutAmount(text: string, match: RegExpMatchArray): string {
+	const start = match.index ?? 0;
+	// "/Person" says what the price is for, so it goes with the price.
+	const rest = text.slice(start + match[0].length).replace(/^\s*\/\s*\p{L}+/u, '');
+	return (
+		`${text.slice(0, start)} ${rest}`
+			.replace(/\(\s*\)/g, ' ')
+			// Only inside a bracket pair, so that smileys keep their shape.
+			.replace(/((?:^|\s)\([^()]*?)[\s,;:]+\)/g, '$1)')
+			.replace(/(^|\s)\(\s+/g, '$1(')
+			.replace(/\s+[.,;:!?](?=\s|$)/g, ' ')
+			.replace(/^[\s.,;:!?–-]+|[\s,;:–-]+$/g, '')
+	);
 }
 
 interface AnnouncementPrefill {
 	title: string;
 	amountStr: string | null;
+	/** The whole text, where it is a list: the shopping page asks about each entry. */
+	list?: string | undefined;
 }
 
 export function buildAnnouncementPrefill(content: string, locale: Locale): AnnouncementPrefill {
@@ -39,13 +114,14 @@ export function buildAnnouncementPrefill(content: string, locale: Locale): Annou
 		.filter(Boolean)
 		.join(' ')
 		.slice(0, 120);
-	const pattern = amountPattern(locale);
-	const match = compact.match(pattern);
-	const amount = match?.[1] ?? match?.[2];
+	const picked = pickAmount(compact, locale);
+	// Better no amount than a wrong one: such a number stays in the title as written.
+	const unclear =
+		!groupsBySpace(locale) && AMBIGUOUS_GROUPS.test((picked && readAmount(picked)) ?? '');
+	const match = unclear ? undefined : picked;
+	const amount = match && readAmount(match);
 	const amountStr = amount ? normalizeAmountStr(amount, locale) : null;
-	const title = compact
-		.replace(pattern, ' ')
-		.replace(/\s+[.,;:!?)](?=\s|$)/g, ' ')
+	const title = (match ? withoutAmount(compact, match) : compact)
 		.replace(/\s+/g, ' ')
 		.trim()
 		.slice(0, 80);
@@ -55,22 +131,19 @@ export function buildAnnouncementPrefill(content: string, locale: Locale): Annou
 	};
 }
 
-export function getAnnouncementPrefillHref(
-	shareCode: string,
-	target: 'shopping' | 'chore' | 'expense',
-	prefill: AnnouncementPrefill,
-): string {
-	const params = new URLSearchParams();
-	const encodedShareCode = encodeURIComponent(shareCode);
+type Target = HandedPrefill['target'];
+
+/** What the form of the target is filled with; it waits in the tab's storage. */
+export function announcementHandover(target: Target, prefill: AnnouncementPrefill): HandedPrefill {
 	if (target === 'shopping') {
-		params.set('name', prefill.title);
-		return `/wg/${encodedShareCode}/shopping?${params.toString()}`;
+		return { target, text: prefill.list ?? prefill.title, list: Boolean(prefill.list) };
 	}
-	if (target === 'chore') {
-		params.set('title', prefill.title);
-		return `/wg/${encodedShareCode}/chores?${params.toString()}`;
-	}
-	params.set('desc', prefill.title);
-	if (prefill.amountStr) params.set('amount', prefill.amountStr);
-	return `/wg/${encodedShareCode}/expenses?${params.toString()}`;
+	if (target === 'chore') return { target, title: prefill.title };
+	return { target, desc: prefill.title, amount: prefill.amountStr };
+}
+
+/** The address of the target page; no word of the text is in it. */
+export function getAnnouncementPrefillHref(shareCode: string, target: Target): string {
+	const page = { shopping: 'shopping', chore: 'chores', expense: 'expenses' }[target];
+	return `/wg/${encodeURIComponent(shareCode)}/${page}?${HANDED_PARAM}=1`;
 }

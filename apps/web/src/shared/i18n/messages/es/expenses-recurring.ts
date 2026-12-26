@@ -68,6 +68,11 @@ export default {
 		added: '{names} ya {count, plural, one {está en el reparto} other {están en el reparto}}',
 		you: 'Todavía no estás en el reparto. {names} puede añadirte.',
 	},
+	found: {
+		row: '¿Crear “{name}” como gasto fijo?',
+		detail: '{amount}, anotado {count, number} veces con un mes de diferencia',
+		dismiss: 'Ocultar la sugerencia de {name}',
+	},
 	row: {
 		openDetails: 'Abrir detalles:',
 		unknownPayer: 'desconocido',

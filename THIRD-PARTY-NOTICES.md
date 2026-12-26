@@ -8,15 +8,16 @@ image.
 
 ## Fonts
 
-Mona Sans and Inter are licensed under the SIL Open Font License 1.1. The Latin subsets of Mona Sans
-and the static Mona Sans cuts of the statement PDF are in
-[apps/web/src/shared/fonts/](apps/web/src/shared/fonts/). Inter is only there as a subset with the
-Cyrillic and Greek letters and the Latin letters, currency signs and dashes beyond Mona Sans, which
-the PDF uses for names that Mona Sans cannot draw.
+Mona Sans, Newsreader and Inter are licensed under the SIL Open Font License 1.1. The Latin and
+Latin Extended subsets of Mona Sans and Newsreader and the static Mona Sans cuts of the statement
+PDF are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/). Inter is only there as a subset
+with the Cyrillic and Greek letters and the Latin letters, currency signs and dashes beyond Mona
+Sans, which the PDF uses for names that Mona Sans cannot draw.
 
 | Font | Copyright | Licence text |
 | --- | --- | --- |
 | Mona Sans | Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona" | [Mona-Sans-OFL.txt](apps/web/public/licenses/Mona-Sans-OFL.txt) |
+| Newsreader | Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader) | [Newsreader-OFL.txt](apps/web/public/licenses/Newsreader-OFL.txt) |
 | Inter | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | [Inter-OFL.txt](apps/web/public/licenses/Inter-OFL.txt) |
 
 ## Native app
@@ -64,7 +65,7 @@ SOFTWARE.
 ## Text recognition (OCR)
 
 The expense import reads screenshots in the browser. The worker, the WebAssembly core and the
-German, English and Spanish models are served by the app from `/tesseract/`. They are copied from
+model of every app language are served by the app from `/tesseract/`. They are copied from
 the installed packages at build time and are not committed. The browser fetches only the models the
 interface language needs. All of them are licensed under the Apache License 2.0, whose text is in
 [Apache-2.0.txt](apps/web/public/licenses/Apache-2.0.txt). The worker also bundles small MIT and
@@ -73,9 +74,8 @@ BSD libraries, listed in `/tesseract/worker.min.js.LICENSE.txt`.
 - [tesseract.js](https://github.com/naptha/tesseract.js), the worker.
 - [tesseract.js-core](https://github.com/naptha/tesseract.js-core), the WebAssembly build of
   Tesseract.
-- The `deu`, `eng` and `spa` models from
-  [tessdata_best](https://github.com/tesseract-ocr/tessdata_best), packaged as
-  `@tesseract.js-data/deu`, `@tesseract.js-data/eng` and `@tesseract.js-data/spa`.
+- The models from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best), packaged as
+  `@tesseract.js-data/<code>`: `deu`, `eng`, `spa`, `fra`, `ita`, `nld`, `pol`, `por` and `tur`.
 
 The licence files of the first two and a README naming the sources are placed next to the served
 files in `/tesseract/`.

@@ -13,7 +13,8 @@
 				"tests/support/*.{mjs,cjs}",
 				"src/**/*.test.{mjs,ts}",
 				"e2e/*.config.cjs",
-				"e2e/support/preview-global-setup.ts"
+				"e2e/support/preview-global-setup.ts",
+				"src/shared/i18n/messages/*/auth-mail.ts"
 			],
 			"project": [
 				"src/**/*.{ts,tsx,css}",
@@ -26,7 +27,13 @@
 			"ignoreDependencies": [
 				"@tesseract.js-data/deu",
 				"@tesseract.js-data/eng",
-				"@tesseract.js-data/spa"
+				"@tesseract.js-data/fra",
+				"@tesseract.js-data/ita",
+				"@tesseract.js-data/nld",
+				"@tesseract.js-data/pol",
+				"@tesseract.js-data/por",
+				"@tesseract.js-data/spa",
+				"@tesseract.js-data/tur"
 			]
 		}
 	}

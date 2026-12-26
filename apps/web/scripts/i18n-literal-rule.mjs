@@ -2,7 +2,7 @@
  * i18n rules for scripts/check-architecture.mjs, built on the TypeScript AST.
  *
  *   i18n-literal         a source file with user-facing German copy outside the message catalogs
- *   i18n-catalog-import  a value import of the message catalogs outside the two server modules
+ *   i18n-catalog-import  a value import of the message catalogs outside the allowed modules
  *
  * A line is exempt when it carries `i18n-ignore <reason>` (as `// i18n-ignore`, or inside a JSX
  * `{/* i18n-ignore *\/}`), or when the line above holds nothing but that marker comment.
@@ -10,6 +10,7 @@
 
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from '@typescript/typescript6';
+import { LANGUAGES } from '../src/shared/i18n/locale.ts';
 
 const IGNORE_MARKER = 'i18n-ignore';
 const COPY_ATTRIBUTES = new Set([
@@ -22,8 +23,12 @@ const COPY_ATTRIBUTES = new Set([
 ]);
 /** Object keys whose capitalised string values are shown to people (labels, titles, toasts). */
 const COPY_KEYS = new Set([...COPY_ATTRIBUTES, 'ariaLabel', 'heading', 'message', 'text']);
-const ALLOWLIST_RE =
-	/\b(?:ManaWG|Deutsch|English|Español|Splitwise|Splid|CSV|iOS|Android|Web Push)\b/g;
+/** Names that read the same in every language; the language names come from the register. */
+const PROPER_NAMES = ['ManaWG', 'Splitwise', 'Splid', 'CSV', 'iOS', 'Android', 'Web Push'];
+const ALLOWLIST_RE = new RegExp(
+	`\\b(?:${[...PROPER_NAMES, ...Object.values(LANGUAGES).map(({ name }) => name)].join('|')})\\b`,
+	'g',
+);
 const ENTITY_RE = /&(?:#\d+|#x[\da-f]+|[a-z]+);/gi;
 const UMLAUT_RE = /[äöüÄÖÜß]/;
 const GERMAN_WORD_RE =
@@ -84,8 +89,18 @@ const GERMAN_UI_WORDS = [
 const GERMAN_UI_RE = new RegExp(`\\b(?:${GERMAN_UI_WORDS.join('|')})\\b`);
 
 const CATALOG_DIR = join('shared', 'i18n', 'messages');
-const CATALOG_IMPORTERS = new Set(['src/i18n/request.ts', 'src/core/i18n/server-t.ts']);
-const LITERAL_EXEMPT_PREFIXES = ['src/shared/i18n/messages/', 'src/fixtures/'];
+const CATALOG_IMPORTERS = new Set([
+	'src/i18n/request.ts',
+	'src/core/i18n/server-t.ts',
+	// Reads only the small standalone.ts file of each language.
+	'src/shared/i18n/standalone.ts',
+]);
+const LITERAL_EXEMPT_PREFIXES = [
+	'src/shared/i18n/messages/',
+	// Words the text recognition reads, not copy that is shown.
+	'src/shared/i18n/lexicon/',
+	'src/fixtures/',
+];
 const LITERAL_EXEMPT_FILES = new Set(['src/app/opengraph-image.tsx']);
 
 const letterCount = (text) => (text.match(/\p{L}/gu) ?? []).length;
@@ -94,7 +109,9 @@ function copyLetters(text) {
 	return letterCount(text.replace(ENTITY_RE, ' ').replace(ALLOWLIST_RE, ' '));
 }
 
-function isGerman(text) {
+function isGerman(literal) {
+	// A language name like "Türkçe" is no German copy for its umlaut.
+	const text = literal.replace(ALLOWLIST_RE, ' ');
 	if (UMLAUT_RE.test(text) || GERMAN_UI_RE.test(text)) return true;
 	return /\s/.test(text.trim()) && GERMAN_WORD_RE.test(text);
 }

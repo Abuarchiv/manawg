@@ -53,6 +53,8 @@ interface MessageMenuProps {
 	onReply: () => void;
 	/** Missing when the message has no text, or the viewer may not edit or delete it. */
 	onCopy?: (() => void) | undefined;
+	/** Missing when the message has no text. */
+	onReuse?: (() => void) | undefined;
 	onEdit?: (() => void) | undefined;
 	onDelete?: (() => void) | undefined;
 	hasDraft: boolean;
@@ -124,6 +126,7 @@ function MenuParts({
 	onMoreReactions,
 	onReply,
 	onCopy,
+	onReuse,
 	onEdit,
 	onDelete,
 	hasDraft,
@@ -253,6 +256,11 @@ function MenuParts({
 				{onCopy && (
 					<ActionRow icon={CopyIcon} onClick={onCopy}>
 						{t('menu.copy')}
+					</ActionRow>
+				)}
+				{onReuse && (
+					<ActionRow icon={PlusIcon} onClick={onReuse}>
+						{t('menu.reuse')}
 					</ActionRow>
 				)}
 				{onEdit && (

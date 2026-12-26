@@ -64,6 +64,7 @@ export function useImportWizard() {
 		setMapping({});
 		setMappingValidated(false);
 		setSkipIndexes(new Set());
+		previewPayloadRef.current = null;
 		setCommitState('idle');
 		setCommitResult(null);
 	}
@@ -167,7 +168,12 @@ export function useImportWizard() {
 		setPreview(res.data);
 		setMapping((previous) => mergeMemberMapping(res.data.memberMapping, previous));
 		setMappingValidated(false);
-		if (previewPayloadRef.current !== rawPayload) setSkipIndexes(new Set());
+		if (previewPayloadRef.current !== rawPayload) {
+			// The single lines of a receipt start unchecked, so only its total is imported.
+			setSkipIndexes(
+				new Set(res.data.parsed.flatMap((row, index) => (row.unselected ? [index] : []))),
+			);
+		}
 		previewPayloadRef.current = rawPayload;
 		input.setInputStatus('ready');
 		clearImportError();

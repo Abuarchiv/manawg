@@ -160,7 +160,7 @@ export function ExpenseDetailSheet({
 					<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-5 @max-[16rem]:flex-none @max-[16rem]:overflow-visible">
 						<ExpensePoster
 							payer={payer}
-							thing={expensePicture(expense.description, expense.category)}
+							thing={expensePicture(expense.description, expense.category, locale)}
 							title={expense.description}
 							cents={expense.amountCents}
 							currency={expense.currency}

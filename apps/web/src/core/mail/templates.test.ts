@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { formatEuroCents } from '@/core/utils/money';
+import { DEFAULT_LOCALE, htmlLang, LOCALES, type Locale } from '@/shared/i18n/locale';
 import { MAIL_DARK_STYLE, mailFontStyle, OWES, SETTLED } from './dark-mode';
 
 // The mail footer links the operator's legal pages when the instance has them, read at load time.
@@ -17,7 +18,7 @@ const {
 	renderWelcomeMail,
 } = await import('./templates');
 
-const followUp = (locale: 'de' | 'en' | 'es') =>
+const followUp = (locale: Locale) =>
 	renderSoloInviteFollowUpMail({
 		wgName: 'Kastanienallee',
 		shareCode: 'KST48210',
@@ -150,7 +151,7 @@ test('the farewell mail states what is removed and that the name stays in WG ent
 });
 
 test('the plain-text welcome and farewell mails name the brand once in the first line', () => {
-	for (const locale of ['de', 'en', 'es'] as const) {
+	for (const locale of LOCALES) {
 		for (const { text } of [
 			renderWelcomeMail({ firstName: 'Mika', locale }),
 			renderAccountDeletedMail(locale),
@@ -241,7 +242,7 @@ test('English invitation and reminder use the English wording and formats', () =
 });
 
 test('the reminder mail names the WG the debt belongs to', () => {
-	for (const locale of ['de', 'en', 'es'] as const) {
+	for (const locale of LOCALES) {
 		const mail = renderReminderMail({
 			wgName: 'WG & Co',
 			shareCode: 'KST48210',
@@ -324,7 +325,7 @@ const SUPABASE_DIR = new URL('../../../../../supabase/templates/', import.meta.u
 const { selectLocale, selectRegistration } = (await import(
 	new URL('render.mjs', SUPABASE_DIR).href
 )) as {
-	selectLocale: (text: string, locale: 'de' | 'en' | 'es') => string;
+	selectLocale: (text: string, locale: Locale) => string;
 	selectRegistration: (text: string, registration: string) => string;
 };
 
@@ -351,23 +352,18 @@ test('the Supabase auth templates render in every locale and balance every block
 		const opens = text.match(/\{\{\s*if\b/g)?.length ?? 0;
 		assert.equal(text.match(/\{\{\s*end\s*\}\}/g)?.length ?? 0, opens, name);
 		assert.equal(text.match(/\{\{\s*else\s*\}\}/g)?.length ?? 0, opens, name);
-		assert.equal(
-			text.match(/\{\{\s*else if eq \.Data\.locale "es"\s*\}\}/g)?.length ?? 0,
-			opens,
-			name,
-		);
-		const de = selectLocale(text, 'de');
-		const en = selectLocale(text, 'en');
-		const es = selectLocale(text, 'es');
-		assert.ok(!/\{\{\s*(if|else|end)\b/.test(de + en + es), name);
-		assert.notEqual(de, en, name);
-		assert.notEqual(es, en, name);
-		assert.notEqual(es, de, name);
-		if (name.endsWith('.html')) {
-			assert.ok(de.includes('<html lang="de"'), name);
-			assert.ok(en.includes('<html lang="en-GB"'), name);
-			assert.ok(es.includes('<html lang="es-ES"'), name);
-			assert.ok(!/Impressum|Datenschutz/.test(en + es), name);
+		const rendered = new Map(LOCALES.map((locale) => [locale, selectLocale(text, locale)]));
+		assert.equal(new Set(rendered.values()).size, LOCALES.length, name);
+		for (const [locale, mail] of rendered) {
+			if (locale !== DEFAULT_LOCALE) {
+				const branches = text.split(`if eq .Data.locale "${locale}"`).length - 1;
+				assert.equal(branches, opens, `${name}: ${locale}`);
+				assert.ok(!/Impressum|Datenschutz/.test(mail), `${name}: ${locale}`);
+			}
+			assert.ok(!/\{\{\s*(if|else|end)\b/.test(mail), `${name}: ${locale}`);
+			if (name.endsWith('.html')) {
+				assert.ok(mail.includes(`<html lang="${htmlLang(locale)}"`), `${name}: ${locale}`);
+			}
 		}
 	}
 });
@@ -442,7 +438,7 @@ test('move-out mail lists who the leaver owes and who owes them, per currency, i
 
 test('the last solo reminder shares the invite on WhatsApp and keeps the way into the app', () => {
 	const subjects = new Set<string>();
-	for (const locale of ['de', 'en', 'es'] as const) {
+	for (const locale of LOCALES) {
 		const mail = followUp(locale);
 		subjects.add(mail.subject);
 		const hrefs = [...mail.html.matchAll(/href="([^"]+)"/g)].map((match) =>
@@ -458,5 +454,5 @@ test('the last solo reminder shares the invite on WhatsApp and keeps the way int
 		assert.ok(mail.text.includes(whatsapp), `${locale}: WhatsApp link in the text body`);
 		assert.ok(mail.text.includes(`${APP_ORIGIN}/wg/KST48210`), `${locale}: app link in the text`);
 	}
-	assert.equal(subjects.size, 3, 'each language has its own subject');
+	assert.equal(subjects.size, LOCALES.length, 'each language has its own subject');
 });

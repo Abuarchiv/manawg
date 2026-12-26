@@ -75,7 +75,7 @@ The chat has the whole screen: no tab bar, a warm wall in the hue of the brand w
 
 ## Photos of things
 
-Inside the flat everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in German, English or Spanish. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands freely (`PersonThing`, or `ThingTile` when nobody is behind it). At the top of a page and in stories it is large and has `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
+Inside the flat everyday things are shown as cut-out photos instead of icons: `choreThing`, `groceryThing`, `expenseThing` and `eventThing` in `apps/web/src/shared/things/` match a title in every language of the register, the interface language first. Photos and credits are in `apps/web/public/things/`. A photo always stands for the thing it shows; it is never decoration. In lists it stands freely (`PersonThing`, or `ThingTile` when nobody is behind it). At the top of a page and in stories it is large and has `thing-shadow`, which also works around a Safari repaint bug. People are never photos, only their colored initial.
 
 ## Engravings on the pages outside the flat
 

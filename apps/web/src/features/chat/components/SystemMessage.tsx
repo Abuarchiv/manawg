@@ -60,7 +60,7 @@ export function SystemMessage({
 			const href = expenseId
 				? `/wg/${encodeURIComponent(shareCode)}/expenses?highlight=${encodeURIComponent(expenseId)}`
 				: undefined;
-			const thing = expenseThing(title);
+			const thing = expenseThing(title, locale);
 			if (compact || !title || !amount) {
 				const description = title || t('anExpense');
 				return (
@@ -98,7 +98,7 @@ export function SystemMessage({
 		}
 		case 'chore.completed': {
 			const title = asString(data.title, '');
-			const thing = choreThing(title);
+			const thing = choreThing(title, locale);
 			if (compact || !title) {
 				return (
 					<SystemPill picture={<ThingTile thing={thing} size={32} />}>

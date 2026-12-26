@@ -9,7 +9,7 @@ import { PersonThing } from '~/components/person-thing';
 import { Thing } from '~/components/thing';
 import { Button, Row, RowWords, Tappable } from '~/components/ui';
 import { choreWhen, rowDay } from '~/lib/chore-text';
-import { useT } from '~/lib/i18n';
+import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { TOUCH, useColors } from '~/lib/theme';
@@ -64,7 +64,7 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 						}}
 					>
 						<View style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-							<Thing thing={choreThing(chore.title)} box={48} />
+							<Thing thing={choreThing(chore.title, locale)} box={48} />
 						</View>
 						{words}
 					</View>
@@ -75,7 +75,7 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 	}
 	return (
 		<Row>
-			<PersonThing things={[choreThing(chore.title)]} name={assignee?.name} done={done} />
+			<PersonThing things={[choreThing(chore.title, locale)]} name={assignee?.name} done={done} />
 			{words}
 			<CompleteRing chore={chore} done={done} onPress={onComplete} />
 		</Row>

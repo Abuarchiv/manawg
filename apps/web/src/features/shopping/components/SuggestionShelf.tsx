@@ -62,7 +62,7 @@ export function SuggestionShelf({
 	onAdd,
 }: Shelf & {
 	/** Settles once the item is saved, or could not be. */
-	onAdd: (name: string) => Promise<void>;
+	onAdd: (name: string) => Promise<unknown>;
 }) {
 	const t = useTranslations('shopping.suggestions');
 	const render = useMessage();

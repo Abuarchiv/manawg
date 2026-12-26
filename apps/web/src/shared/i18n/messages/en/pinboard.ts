@@ -72,6 +72,7 @@ export default {
 		calendarSave: 'Add',
 		calendarSaved: 'Added to the calendar.',
 		calendarFailed: 'The date was not added. Try again.',
+		suggested: 'Suggestion',
 	},
 	mine: { title: 'My open items' },
 	subject: { emptyPost: 'empty post', emptyReply: 'empty reply' },

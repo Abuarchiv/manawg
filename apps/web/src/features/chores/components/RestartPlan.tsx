@@ -54,7 +54,7 @@ export function RestartPlan({
 						<ul className="flex flex-col">
 							{shown.map(({ chore, nextDueAt }) => (
 								<li key={chore.id} className="flex min-h-15 items-center gap-3 py-1.5">
-									<ThingTile thing={choreThing(chore.title)} size={48} />
+									<ThingTile thing={choreThing(chore.title, locale)} size={48} />
 									<span className="flex min-w-0 flex-1 flex-col">
 										<span className="text-body font-semibold [overflow-wrap:anywhere]">
 											{chore.title}

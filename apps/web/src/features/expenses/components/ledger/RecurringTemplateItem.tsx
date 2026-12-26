@@ -133,7 +133,7 @@ export function RecurringTemplateItem({
 			)}
 		>
 			<PersonThing
-				things={[expensePicture(item.description, item.category)]}
+				things={[expensePicture(item.description, item.category, locale)]}
 				name={payer}
 				className={cn(paused && 'opacity-55 grayscale')}
 			/>

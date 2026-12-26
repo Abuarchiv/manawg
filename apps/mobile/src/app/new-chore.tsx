@@ -7,6 +7,7 @@ import { MS_PER_DAY } from '@/core/utils/time';
 import { dueAtForDay } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import { CadencePicker, ChoreTitle, isPreset, StarterPicker } from '~/components/chore-form';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
@@ -36,7 +37,7 @@ const PART_OF_CODE: Record<string, Part> = {
 /** Keeps the sentence at the bottom short; the field above shows the whole title. */
 const SUMMARY_TITLE_MAX = 40;
 
-const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+const weekday = dateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
 
 /** The flat's calendar day `offset` days from today, as `YYYY-MM-DD`. */
 function dayKeyAt(offset: number): string {

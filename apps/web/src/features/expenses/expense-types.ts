@@ -22,6 +22,8 @@ export interface Expense {
 	occurredAt: string;
 	createdAt: string;
 	updatedAt: string;
+	/** Set when a fixed cost booked it. */
+	recurringExpenseId?: string | null;
 	splits: ExpenseSplit[];
 }
 

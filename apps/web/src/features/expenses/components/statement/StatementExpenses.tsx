@@ -53,7 +53,7 @@ export function ExpenseLines({
 							className="-mx-5 flex min-h-15 min-w-0 items-center gap-3 rounded-xl px-5 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset max-[350px]:gap-2.5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 						>
 							<PersonThing
-								things={[expensePicture(item.description, item.category)]}
+								things={[expensePicture(item.description, item.category, locale)]}
 								name={item.payerName ?? undefined}
 							/>
 							<span className="flex min-w-0 flex-1 flex-col gap-0.5">

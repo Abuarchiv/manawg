@@ -82,6 +82,15 @@ export default {
 		repeat: 'Repeat',
 		never: 'Never',
 		repeatHint: 'Adds itself again on {date} and is then listed under Fixed costs.',
+		readReceipt: 'Read amount from receipt',
+		readingReceipt: 'Reading receipt …',
+		receiptFound: 'Found: {details}',
+		receiptApply: 'Apply',
+		receiptNothing: 'No amount found on the receipt.',
+		receiptMatches: 'The amount already matches.',
+	},
+	duplicate: {
+		hint: 'Already entered? {day}, paid by {name}: “{title}”',
 	},
 	blocked: {
 		settledShare: '{name}’s share is already paid.',

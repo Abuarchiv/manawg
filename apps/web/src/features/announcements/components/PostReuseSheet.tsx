@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { useToast } from '@/components/ui/Toast';
@@ -12,16 +12,16 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
 import {
+	announcementHandover,
 	buildAnnouncementPrefill,
 	getAnnouncementPrefillHref,
 } from '@/features/announcements/announcement-prefill';
-import {
-	type Appointment,
-	appointmentDate,
-	dayFromText,
-} from '@/features/announcements/appointment';
+import { type Appointment, appointmentDate } from '@/features/announcements/appointment';
+import { appointmentFromText } from '@/features/announcements/appointment-from-text';
 import { useCalendarEntry } from '@/features/announcements/hooks/use-calendar-entry';
+import { guessReuseTarget, isList } from '@/features/announcements/reuse-target';
 import type { Locale } from '@/shared/i18n/locale';
+import { handOver } from '@/shared/lib/handed-prefill';
 import { AppointmentFields } from './AppointmentFields';
 import { SheetBody } from './SheetBody';
 
@@ -36,13 +36,29 @@ const ROW =
 
 const takeFocus = (element: HTMLElement | null) => element?.focus({ preventScroll: true });
 
-function Row({ picture, label }: { picture: ReactNode; label: string }) {
+function Row({
+	picture,
+	label,
+	hint,
+}: {
+	picture: ReactNode;
+	label: string;
+	/** Set on the suggested row. */
+	hint?: { id: string; text: string } | undefined;
+}) {
 	return (
 		<>
 			<span aria-hidden className="flex w-14 shrink-0 justify-center @max-[12rem]:hidden">
 				{picture}
 			</span>
-			<span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+			<span className="min-w-0 [overflow-wrap:anywhere]">
+				{label}
+				{hint && (
+					<span id={hint.id} className="block text-meta font-normal text-muted-foreground">
+						{hint.text}
+					</span>
+				)}
+			</span>
 		</>
 	);
 }
@@ -54,6 +70,7 @@ export function PostReuseSheet({
 	text,
 	hasAppointment,
 	actionSubject,
+	finalFocus,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -61,20 +78,27 @@ export function PostReuseSheet({
 	/** Such a post went into the calendar when it was written. */
 	hasAppointment: boolean;
 	actionSubject: string;
+	/** Where the focus goes on closing, if not back to what opened the sheet. */
+	finalFocus?: (() => HTMLElement | boolean) | undefined;
 }) {
 	const t = useTranslations('pinboard.reuse');
 	const locale = useLocale() as Locale;
 	const toast = useToast();
 	const { wg, identity } = useWg();
 	const addToCalendar = useCalendarEntry(wg.shareCode, identity.memberId);
-	const [guess] = useState<Appointment>(() => ({
-		day: dayFromText(text, new Date(), locale),
-		time: '',
-	}));
+	const [when] = useState<Appointment>(() => appointmentFromText(text, new Date(), locale));
+	const [suggested] = useState(() => guessReuseTarget(text, new Date(), locale));
+	const hintId = useId();
 	const [appointment, setAppointment] = useState<Appointment | null>(null);
 	const [pending, setPending] = useState(false);
 	const [failed, setFailed] = useState(false);
-	const prefill = buildAnnouncementPrefill(text, locale);
+	const prefill = {
+		...buildAnnouncementPrefill(text, locale),
+		list: isList(text, locale) ? text : undefined,
+	};
+	const choices = [...(hasAppointment ? [] : [{ target: 'calendar' } as const]), ...TARGETS].sort(
+		(a, b) => Number(b.target === suggested) - Number(a.target === suggested),
+	);
 
 	async function save(at: Appointment) {
 		if (pending) return;
@@ -94,7 +118,7 @@ export function PostReuseSheet({
 				if (!pending) onOpenChange(next);
 			}}
 		>
-			<DrawerContent aria-busy={pending}>
+			<DrawerContent aria-busy={pending} {...(finalFocus ? { finalFocus } : {})}>
 				<SheetBar title={t(appointment ? 'calendar' : 'title')} />
 				{appointment ? (
 					<SheetBody
@@ -127,36 +151,47 @@ export function PostReuseSheet({
 					</SheetBody>
 				) : (
 					<ul className="@container min-h-0 overflow-y-auto pb-3">
-						{!hasAppointment && (
-							<li>
-								<button
-									type="button"
-									tabIndex={0}
-									onClick={() => setAppointment(guess)}
-									aria-label={t('calendarAria', { subject: actionSubject })}
-									className={ROW}
-								>
-									<Row
-										picture={<CalendarLeaf date={appointmentDate(guess)} width="2.75rem" />}
-										label={t('calendar')}
-									/>
-								</button>
-							</li>
-						)}
-						{TARGETS.map(({ target, thing }) => (
-							<li key={target}>
-								<Link
-									href={getAnnouncementPrefillHref(wg.shareCode, target, prefill)}
-									aria-label={t(`${target}Aria`, { subject: actionSubject })}
-									className={ROW}
-								>
-									<Row
-										picture={<ThingPhoto thing={thing} box={56} className="thing-shadow" />}
-										label={t(target)}
-									/>
-								</Link>
-							</li>
-						))}
+						{choices.map((choice) => {
+							const hint =
+								choice.target === suggested ? { id: hintId, text: t('suggested') } : undefined;
+							const shared = {
+								'aria-label': t(`${choice.target}Aria`, { subject: actionSubject }),
+								'aria-describedby': hint?.id,
+								className: ROW,
+							};
+							return (
+								<li key={choice.target}>
+									{choice.target === 'calendar' ? (
+										<button
+											{...shared}
+											type="button"
+											tabIndex={0}
+											onClick={() => setAppointment(when)}
+										>
+											<Row
+												picture={<CalendarLeaf date={appointmentDate(when)} width="2.75rem" />}
+												label={t('calendar')}
+												hint={hint}
+											/>
+										</button>
+									) : (
+										<Link
+											{...shared}
+											href={getAnnouncementPrefillHref(wg.shareCode, choice.target)}
+											onClick={() => handOver(announcementHandover(choice.target, prefill))}
+										>
+											<Row
+												picture={
+													<ThingPhoto thing={choice.thing} box={56} className="thing-shadow" />
+												}
+												label={t(choice.target)}
+												hint={hint}
+											/>
+										</Link>
+									)}
+								</li>
+							);
+						})}
 					</ul>
 				)}
 			</DrawerContent>

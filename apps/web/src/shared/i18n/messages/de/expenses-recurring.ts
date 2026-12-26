@@ -66,6 +66,11 @@ export default {
 		added: '{names} {count, plural, one {ist} other {sind}} jetzt dabei',
 		you: 'Du fehlst hier noch. Dazunehmen kann dich {names}.',
 	},
+	found: {
+		row: '„{name}“ als Fixkosten anlegen?',
+		detail: '{amount}, {count, number}-mal im Monatsabstand gebucht',
+		dismiss: 'Vorschlag für {name} ausblenden',
+	},
 	row: {
 		openDetails: 'Details öffnen:',
 		unknownPayer: 'unbekannt',

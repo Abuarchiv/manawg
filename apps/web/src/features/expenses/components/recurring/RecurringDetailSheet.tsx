@@ -72,7 +72,7 @@ export function RecurringDetailSheet({
 			member.active && (member.isAdmin || member.id === recurringExpense.createdByMemberId),
 	);
 	const labelOf = (id: string) => (id === identity.memberId ? t('row.you') : nameOf(id));
-	const thing = expensePicture(description, recurringExpense.category);
+	const thing = expensePicture(description, recurringExpense.category, locale);
 	const splits = meFirst(
 		recurringExpense.splits,
 		(split) => split.debtorMemberId,

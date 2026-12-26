@@ -100,8 +100,8 @@ or in [Discussions](https://github.com/Abuarchiv/manawg/discussions).
   level that catches it.
 - **UI:** the app is phone-first, with one column on every screen size. Follow the
   [design language](docs/brand/design-language.md) and check light and dark mode.
-  New user-visible text goes into all three catalogs (`de`, `en` and `es`); text only the native
-  app needs goes into `apps/mobile/src/lib/native-messages.ts`, in the same three languages.
+  New user-visible text goes into the catalog of every language; text only the native app needs
+  goes into `apps/mobile/src/lib/native-messages/`, in every language as well.
 - **Dependencies:** reuse what is installed. A new dependency needs a reason in the pull request.
 - **Secrets:** never commit `.env` files, keys or connection strings, not even in tests.
 - **Repository files:** local notes, plans and editor or assistant folders stay out of commits.
@@ -110,12 +110,34 @@ or in [Discussions](https://github.com/Abuarchiv/manawg/discussions).
 
 ## Texts and translations
 
-User-facing text lives in `apps/web/src/shared/i18n/messages/{de,en,es}/*.ts`, never in
-components. Every key needs every locale. English wording follows
-[docs/brand/glossary-en.md](docs/brand/glossary-en.md); Spanish follows [docs/brand/glossary-es.md](docs/brand/glossary-es.md), uses the informal "tú" and is
-translated from the English text. The `i18n-literal` check fails on German
+User-facing text lives in `apps/web/src/shared/i18n/messages/<locale>/*.ts`, never in
+components. Every key needs every locale. Each language follows its glossary,
+`docs/brand/glossary-<locale>.md` (English: [glossary-en.md](docs/brand/glossary-en.md)), which
+also fixes its form of address. The `i18n-literal` check fails on German
 UI copy outside the catalogs; `// i18n-ignore <reason>` is only for technical literals. Server
 texts (push, mail, export, activity) use the recipient's language.
+
+### Adding a language
+
+`<l>` is the language code, such as `sv`. Paths without a folder are relative to `apps/web`.
+
+1. Add the language to `LANGUAGES` in `src/shared/i18n/locale.ts`.
+2. Copy `src/shared/i18n/messages/en` to `messages/<l>` and translate every file, including
+   `standalone.ts` (texts shown without the message provider) and `auth-mail.ts` (sign-in mails).
+3. Add the words the app recognises in typed text in `src/shared/i18n/lexicon/<l>.ts`.
+4. Run `pnpm --dir apps/web i18n:generate` to rebuild the auth mail templates, their subjects and
+   the push fallback.
+5. Create the database migration:
+   `DATABASE_URL=postgres://u:p@localhost:5432/x pnpm --dir apps/web db:generate --name=member_locale_<l>`
+6. Add the receipt scanning model as a dev dependency (`@tesseract.js-data/<ocr>`, where `<ocr>` is
+   the model named in `LANGUAGES`). `scripts/copy-tesseract-assets.mjs` copies the model of every
+   registered language.
+7. Write the glossary `docs/brand/glossary-<l>.md`.
+8. Translate the native app's own texts into `apps/mobile/src/lib/native-messages/<l>.ts` and list
+   the file in that folder's `index.ts`.
+
+`pnpm typecheck`, and `pnpm typecheck` inside `apps/mobile`, then list every place that still
+misses the new language.
 
 ## How decisions are made
 

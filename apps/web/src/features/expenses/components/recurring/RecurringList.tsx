@@ -11,6 +11,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { RecurringRow } from '@/features/expenses/components/recurring/RecurringRow';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
+import type { Locale } from '@/shared/i18n/locale';
 
 /** More calculations than this below the list would be a wall of text. */
 const CALCULATIONS_SHOWN = 2;
@@ -44,6 +45,7 @@ export function RecurringList({
 	onTogglePause,
 	onSuggest,
 }: RecurringListProps) {
+	const locale = useLocale() as Locale;
 	const t = useTranslations('expenses-recurring.list');
 	const row = (item: RecurringExpense) => (
 		<RecurringRow
@@ -70,7 +72,7 @@ export function RecurringList({
 								return (
 									<li key={key}>
 										<RowButton
-											lead={<ThingTile thing={expensePicture(name, 'housing')} size={48} />}
+											lead={<ThingTile thing={expensePicture(name, 'housing', locale)} size={48} />}
 											label={name}
 											onClick={() => onSuggest(name)}
 										>

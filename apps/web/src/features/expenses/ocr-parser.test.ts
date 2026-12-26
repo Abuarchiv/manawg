@@ -13,7 +13,7 @@ mock.module('tesseract.js', {
 	},
 });
 
-const { OcrInitializationError, parseOcrText, runOcrOnImage } = await import('./ocr');
+const { OcrInitializationError, parseOcrText, parseReceipt, runOcrOnImage } = await import('./ocr');
 const contextDate = '2026-09-27T00:00:00.000Z';
 const reloadRequired = (error: unknown) =>
 	error instanceof OcrInitializationError && error.requiresReload;
@@ -281,4 +281,150 @@ test('a normal receipt line still parses next to an overlong one', () => {
 	const text = `${'1.'.repeat(50_000)}x 5,00\nRewe 12,34`;
 	const [expense] = parseOcrText(text, contextDate).expenses;
 	assert.equal(expense?.amountCents, 1234);
+});
+
+const receiptNow = new Date('2026-12-29T10:00:00.000Z');
+const receipt = (text: string) => parseReceipt(text, receiptNow, 'de');
+const REWE =
+	'REWE\nMilch 1,19 A\nBrot 2,49 A\nSUMME EUR 3,68\nBar 5,00\nRückgeld 1,32\nMwSt 7% 0,24';
+
+test('a receipt is read as its total and shop', () => {
+	const read = receipt(REWE);
+	assert.equal(read.amountCents, 368);
+	assert.equal(read.merchant, 'REWE');
+	assert.equal(read.date, null);
+});
+
+test('cash, change and tax lines drop out and only the total starts selected', () => {
+	assert.deepEqual(
+		receipt(REWE).lines.map((line) => [line.description, line.amountCents, !line.unselected]),
+		[
+			['Milch A', 119, false],
+			['Brot A', 249, false],
+			['REWE', 368, true],
+		],
+	);
+});
+
+test('a plausible or ISO date counts from anywhere in the text', () => {
+	const read = receipt('Pizza 12,00\n28.12.2026');
+	assert.equal(read.date, '2026-12-28T12:00:00.000Z');
+	assert.equal(read.lines[0]?.date, '2026-12-28T12:00:00.000Z');
+	assert.equal(receipt('Pizza 12,00\n2024-03-01').date, '2024-03-01T12:00:00.000Z');
+	for (const text of ['Version 1.2.24\nPizza 12,00', 'Pizza 12,00\nbis 30.01.2027']) {
+		assert.equal(receipt(text).date, null, text);
+	}
+});
+
+test('a total label may stand on the line above its amount', () => {
+	const read = receipt('Summe\n12,50');
+	assert.equal(read.amountCents, 1250);
+	assert.deepEqual(
+		read.lines.map((line) => [line.description, line.amountCents]),
+		[['Summe', 1250]],
+	);
+});
+
+test('a total that names its tax still counts, a tax total does not', () => {
+	assert.equal(receipt('Brot 2,49\nSumme inkl. MwSt 3,68').amountCents, 368);
+	assert.equal(receipt('Total 3.68\nTotal VAT 0.24').amountCents, 368);
+});
+
+test('without a total word the largest amount above the change block counts', () => {
+	assert.equal(receipt('Milch 1,19\nBrot 2,49\nBar 5,00\nRückgeld 1,32').amountCents, 249);
+});
+
+test('a place called a bar is not a cash line', () => {
+	assert.equal(receipt('Sushi Bar 24,50').amountCents, 2450);
+});
+
+test('a payment card is not a payer', () => {
+	for (const text of ['Paid by card Visa\nPizza 12,00', 'Bezahlt von Karte\nPizza 12,00']) {
+		assert.equal(receipt(text).lines[0]?.paidByName, '\u001F', text);
+	}
+	assert.equal(receipt('Pizza 12,00\nPaid by Cara').lines[0]?.paidByName, 'Cara');
+});
+
+test('without a total label every row of a list of expenses stays selected', () => {
+	const read = receipt(
+		'12.12.2026 Pizza 12,00\n13.12.2026 Getränke 8,00\n14.12.2026 Putzmittel 5,50',
+	);
+	assert.equal(read.amountCents, 1200);
+	assert.deepEqual(
+		read.lines.map((line) => [line.amountCents, !line.unselected]),
+		[
+			[1200, true],
+			[800, true],
+			[550, true],
+		],
+	);
+});
+
+test('a payment word read without its accent is not a payer', () => {
+	assert.equal(receipt('Pizza 12,00\nBezahlt von RUCKGELD').lines[0]?.paidByName, '\u001F');
+});
+
+test('reads a space between thousands groups, not between a count and its price', () => {
+	for (const space of [' ', '\u00A0', '\u202F']) {
+		const amount = `1${space}234,50`;
+		for (const text of [`Suma ${amount} zł`, `Total\n${amount} €`]) {
+			assert.equal(receipt(text).amountCents, 123450, JSON.stringify(text));
+		}
+	}
+	assert.equal(receipt('REWE\n1\u202F234,50 €').amountCents, 123450);
+	// "2 150,00" on an item line may as well be two pieces of 150,00.
+	assert.equal(receipt('Stuhl 2 150,00\nTotal 300,00').lines.length, 1);
+	assert.equal(receipt('Milch 2 1,19\nSumme 2,38').amountCents, 238);
+});
+
+test('a subtotal is not the total when a total follows', () => {
+	const labels = [
+		...['Sub Total', 'Sub-total', 'Subtotal', 'Zwischensumme', 'Sous-total', 'Subtotale'],
+		...['Subtotaal', 'Suma częściowa', 'Ara toplam'],
+	];
+	for (const label of labels) {
+		const read = receipt(`${label} 20,00\nRabatt -2,00\nTotal 18,00`);
+		assert.equal(read.amountCents, 1800, label);
+		assert.equal(read.lines.length, 1, label);
+	}
+	// Without a total it still sums up the receipt.
+	assert.equal(receipt('Brot 2,00\nMilch 1,00\nZwischensumme 3,00').amountCents, 300);
+});
+
+test('a subtotal never beats a larger total under an unknown label', () => {
+	for (const label of ['Endbetrag', 'Rechnungsbetrag', 'Zu begleichen']) {
+		const text = `Pizza 20,00\nZwischensumme 20,00\nTrinkgeld 2,00\n${label} 22,00`;
+		assert.equal(receipt(text).amountCents, 2200, label);
+	}
+	// On a tie the sum wins over the item that costs the same.
+	const read = receipt('REWE\nPizza 20,00\nZwischensumme 20,00');
+	assert.deepEqual(
+		read.lines.filter((line) => !line.unselected).map((line) => line.description),
+		['REWE'],
+	);
+});
+
+test('a payment line never becomes the shop', () => {
+	for (const line of [
+		'Paid by Visa *1234',
+		'Bezahlt mit Karte',
+		'Payé par carte',
+		'Visa **** **** **** 1234',
+		'EC-Karte XXXX1234',
+		'Kredi kartı ile ödendi',
+		'VISA DEBIT XXXX1234',
+		'VISA CREDIT ****1234',
+	]) {
+		assert.equal(receipt(`${line}\nPizza 12,00\nTotal 12,00`).merchant, null, line);
+	}
+	assert.equal(receipt('Visa Center\nTotal 12,00').merchant, 'Visa Center');
+});
+
+test('a separator line of mask characters does not stall the parser', () => {
+	for (const mask of ['*', 'x', '#']) {
+		const started = performance.now();
+		const read = receipt(`REWE\n${mask.repeat(48)}\nPizza 12,00\nTotal 12,00`);
+		assert.equal(read.amountCents, 1200, mask);
+		assert.ok(performance.now() - started < 1000, mask);
+	}
 });
