@@ -6,7 +6,7 @@
 	"note": "Needs an SMTP account for sign-in codes (or the Mailpit test profile). <b>POSTGRES_PASSWORD</b>: letters and digits only, from <code>openssl rand -hex 24</code> or any password generator; it is fixed when the database is first created, so keep it. <b>JWT_SECRET</b>: 32 or more characters; the stack derives its API keys from it and needs no key generation. Both are stored in the stack's environment. Every other secret is derived. Behind HTTPS, set <b>APP_URL</b> to the public address and <b>SITE_ADDRESS</b> to the bare domain for a Let's Encrypt certificate; for a reverse proxy keep <code>:80</code>. Details: <a href=\"https://github.com/Abuarchiv/manawg/blob/main/docs/self-hosting.md#portainer\">docs/self-hosting.md</a>.",
 	"categories": ["Productivity", "Household", "Self-hosted"],
 	"platform": "linux",
-	"logo": "https://raw.githubusercontent.com/Abuarchiv/manawg/main/apps/web/public/icon-512.png",
+	"logo": "https://raw.githubusercontent.com/Abuarchiv/manawg/main/apps/web/public/icon-512.png?v=4",
 	"restart_policy": "unless-stopped",
 	"repository": {
 		"url": "https://github.com/Abuarchiv/manawg",

@@ -207,7 +207,7 @@ export function InstallPrompt() {
 						>
 							{/* The icon exactly as it will sit on the home screen. */}
 							{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
-							<img src="/icon-192.png" alt="" className="size-[44px] shrink-0 rounded-xl" />
+							<img src="/icon-192.png?v=4" alt="" className="size-[44px] shrink-0 rounded-xl" />
 							<div className="min-w-0 flex-1 leading-tight">
 								<p className="text-sm font-semibold text-balance @min-[21.5rem]:whitespace-nowrap">
 									{t('title')}

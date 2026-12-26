@@ -115,7 +115,7 @@ The color of member avatars is intentional. `MemberAvatar` picks one of eight st
 
 ## Icons and favicon
 
-The tab icons are drawn for the app (`NavItem`): outlined at rest, filled when active. Everything else comes from the app's own set in `src/components/ui/icons.tsx`: solid shapes with cut-outs, or round 2.4px lines, only where a word or a photo does not do the job better. Do not add an icon library. The mark is eight circles merged by a blur and threshold filter, with an off-center aperture; the favicon keeps all eight. The mark, its proportions and the black app icon stay as they are; on the green ground the mark is white.
+The tab icons are drawn for the app (`NavItem`): outlined at rest, filled when active. Everything else comes from the app's own set in `src/components/ui/icons.tsx`: solid shapes with cut-outs, or round 2.4px lines, only where a word or a photo does not do the job better. Do not add an icon library. The mark is eight circles merged by a blur and threshold filter, with an off-center aperture; the favicon keeps all eight. App icons and favicons use the white mark on ManaWG green (`#0a6938`). Android supplies the green background for the transparent adaptive foreground.
 
 ## English copy
 

@@ -58,7 +58,7 @@ export function ProfileTab({
 				{/* The app icon stands in for the generic download sign. */}
 				<InstallButton
 					label={t('install')}
-					className="min-h-12 justify-start gap-3 border-0 bg-transparent px-0 text-left text-body before:size-11 before:shrink-0 before:rounded-[0.7rem] before:bg-[url(/icon-192.png)] before:bg-cover before:content-[''] hover:bg-transparent active:bg-transparent [&>svg]:hidden"
+					className="min-h-12 justify-start gap-3 border-0 bg-transparent px-0 text-left text-body before:size-11 before:shrink-0 before:rounded-[0.7rem] before:bg-[url(/icon-192.png?v=4)] before:bg-cover before:content-[''] hover:bg-transparent active:bg-transparent [&>svg]:hidden"
 				/>
 				<Button
 					type="button"
