@@ -149,6 +149,7 @@ test('reads Portuguese rent from both sides of the Atlantic, not the hire of thi
 		'Aluguel de bicicleta',
 		'Aluguel de carros',
 		'Aluguel de bicicletas',
+		'Aluguel de patinete',
 		'Aluguel de equipamentos',
 	];
 	for (const description of hires)
