@@ -131,8 +131,8 @@ test.describe('without the chunk of the suggestion', () => {
 		await dismissOnboarding(page);
 
 		await expect.poll(() => aborted).toBeGreaterThan(0);
-		// The rejection would take a moment to reach the error boundary.
-		await page.waitForTimeout(1000);
+		// The chunk is retried before the import rejects, so the error boundary would take a while.
+		await page.waitForTimeout(4000);
 		await expect(page.getByRole('button', { name: 'Miete', exact: false }).first()).toBeVisible();
 		await expect(page.getByRole('button', { name: /Netflix.*als Fixkosten anlegen/ })).toHaveCount(
 			0,
