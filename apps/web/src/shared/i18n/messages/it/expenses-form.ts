@@ -83,6 +83,9 @@ export default {
 		never: 'Mai',
 		repeatHint: 'Si registra di nuovo da sola in data {date} e compare in Spese fisse.',
 	},
+	duplicate: {
+		hint: 'Già inserita? {day}: «{title}», pagata da {name}',
+	},
 	blocked: {
 		settledShare: 'La quota di {name} è già pagata.',
 		amount: 'L’importo non è ancora corretto.',

@@ -209,3 +209,24 @@ test('a category hint in the link yields to an earlier expense with the same des
 		page.getByRole('dialog').getByRole('button', { name: 'Kategorie: Haushalt' }),
 	).toBeVisible();
 });
+
+test('a matching earlier expense is pointed out and saving stays one tap', async ({ page }) => {
+	const { posts } = await mockWg(page, [pastExpense('Wocheneinkauf', 'groceries')]);
+	await page.setViewportSize({ width: 320, height: 640 });
+	await navigateToFeature(page, `/wg/${shareCode}/expenses`);
+	await dismissOnboarding(page);
+	await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
+
+	const dialog = page.getByRole('dialog');
+	const amount = dialog.getByLabel('Betrag', { exact: true });
+	const hint = dialog.getByText(/Schon eingetragen\? Heute: „Wocheneinkauf“/);
+	await amount.fill('5,00');
+	await dialog.getByLabel('Beschreibung', { exact: true }).fill('wocheneinkauf ');
+	await expect(hint).toBeVisible();
+	await amount.fill('6,00');
+	await expect(hint).toHaveCount(0);
+	await amount.fill('5,00');
+	await expect(hint).toBeVisible();
+	await dialog.getByRole('button', { name: 'Ausgabe speichern' }).click();
+	await expect.poll(() => posts.length).toBe(1);
+});

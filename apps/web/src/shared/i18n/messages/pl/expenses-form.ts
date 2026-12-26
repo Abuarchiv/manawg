@@ -83,6 +83,9 @@ export default {
 		never: 'Nigdy',
 		repeatHint: 'Doda się ponownie {date} i będzie widoczne w Stałych opłatach.',
 	},
+	duplicate: {
+		hint: 'Już dodane? {day}: „{title}”, płatność: {name}',
+	},
 	blocked: {
 		settledShare: 'Udział ({name}) jest już zapłacony.',
 		amount: 'Kwota jest jeszcze niepoprawna.',

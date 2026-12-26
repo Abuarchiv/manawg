@@ -82,6 +82,9 @@ export default {
 		never: 'Nunca',
 		repeatHint: 'Se vuelve a registrar solo el {date} y queda en Gastos fijos.',
 	},
+	duplicate: {
+		hint: '¿Ya está anotado? {day}: «{title}», pagado por {name}',
+	},
 	blocked: {
 		settledShare: 'La parte de {name} ya está pagada.',
 		amount: 'El importe aún no es correcto.',

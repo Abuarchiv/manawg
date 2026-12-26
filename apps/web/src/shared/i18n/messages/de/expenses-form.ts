@@ -79,6 +79,9 @@ export default {
 		never: 'Nie',
 		repeatHint: 'Trägt sich am {date} von selbst wieder ein und steht dann unter Fixkosten.',
 	},
+	duplicate: {
+		hint: 'Schon eingetragen? {day}: „{title}“, bezahlt von {name}',
+	},
 	/** Why the expense cannot be saved, above the save button. */
 	blocked: {
 		settledShare: 'Der Anteil von {name} ist schon bezahlt.',

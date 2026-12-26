@@ -83,6 +83,9 @@ export default {
 		never: 'Asla',
 		repeatHint: '{date} tarihinde kendiliğinden yeniden eklenir ve Sabit giderler altında görünür.',
 	},
+	duplicate: {
+		hint: 'Zaten girilmiş mi? {day}: “{title}”, ödeyen: {name}',
+	},
 	blocked: {
 		settledShare: 'Bu pay zaten ödendi: {name}.',
 		amount: 'Tutar henüz doğru değil.',

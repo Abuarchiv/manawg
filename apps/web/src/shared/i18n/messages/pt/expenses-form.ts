@@ -82,6 +82,9 @@ export default {
 		never: 'Nunca',
 		repeatHint: 'Volta a ser registada automaticamente a {date} e fica em Despesas fixas.',
 	},
+	duplicate: {
+		hint: 'Já registada? {day}: «{title}», paga por {name}',
+	},
 	blocked: {
 		settledShare: 'A parte de {name} já está paga.',
 		amount: 'O valor ainda não está certo.',

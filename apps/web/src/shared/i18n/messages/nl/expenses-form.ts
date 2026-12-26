@@ -82,6 +82,9 @@ export default {
 		never: 'Nooit',
 		repeatHint: 'Wordt op {date} vanzelf weer ingevoerd en staat dan onder Vaste lasten.',
 	},
+	duplicate: {
+		hint: 'Al ingevoerd? {day}: “{title}”, betaald door {name}',
+	},
 	blocked: {
 		settledShare: 'Het deel van {name} is al betaald.',
 		amount: 'Het bedrag klopt nog niet.',

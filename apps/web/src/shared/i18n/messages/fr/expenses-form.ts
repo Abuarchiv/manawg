@@ -85,6 +85,9 @@ export default {
 		never: 'Jamais',
 		repeatHint: 'S’ajoute de nouveau tout seul le {date} et figure ensuite dans les frais fixes.',
 	},
+	duplicate: {
+		hint: 'Déjà saisi\u00a0? {day}\u00a0: «\u00a0{title}\u00a0», payé par {name}',
+	},
 	blocked: {
 		settledShare: '{name}\u00a0: la part est déjà payée.',
 		amount: 'Le montant n’est pas encore correct.',

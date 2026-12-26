@@ -83,6 +83,9 @@ export default {
 		never: 'Never',
 		repeatHint: 'Adds itself again on {date} and is then listed under Fixed costs.',
 	},
+	duplicate: {
+		hint: 'Already entered? {day}: “{title}”, paid by {name}',
+	},
 	blocked: {
 		settledShare: '{name}’s share is already paid.',
 		amount: 'The amount is not right yet.',

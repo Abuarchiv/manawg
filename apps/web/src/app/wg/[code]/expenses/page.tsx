@@ -203,6 +203,7 @@ export default function ExpensesPage() {
 					currency={page.formCurrency}
 					changedSettledShares={page.changedSettledShares}
 					previewSplits={page.splitPreview?.ok ? page.splitPreview.splits : null}
+					expenses={expenses}
 					saving={page.saving}
 					people={{
 						members,
