@@ -29,16 +29,16 @@ export function dateTimeFormat(
 	return format;
 }
 
+// Both read the formatted string: Hermes on iOS has no NumberFormat.formatToParts.
+
 /** The mark between whole and fraction, as Intl writes it for the language. */
 export function decimalSeparator(locale: Locale): ',' | '.' {
-	const parts = numberFormat(locale).formatToParts(1.5);
-	return parts.some((part) => part.type === 'decimal' && part.value === ',') ? ',' : '.';
+	return numberFormat(locale).format(1.5).includes(',') ? ',' : '.';
 }
 
 /** French, Polish and Portuguese write "1 250" where others write "1.250" or "1,250". */
 export function groupsBySpace(locale: Locale): boolean {
-	const parts = numberFormat(locale).formatToParts(10_000);
-	return parts.some((part) => part.type === 'group' && /\s/.test(part.value));
+	return /\s/.test(numberFormat(locale).format(10_000));
 }
 
 /** "Mina, Leo und Aylin" */

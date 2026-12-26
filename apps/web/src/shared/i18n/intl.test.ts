@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { dateTimeFormat, decimalSeparator, numberFormat, shortWeekday } = await import('./intl');
+const { dateTimeFormat, decimalSeparator, groupsBySpace, numberFormat, shortWeekday } =
+	await import('./intl');
+const { LOCALES } = await import('./locale');
 
 test('de-DE formats like the existing call sites', () => {
 	const euro = { style: 'currency', currency: 'EUR' } as const;
@@ -52,6 +54,19 @@ test('decimalSeparator is the mark Intl writes for the locale', () => {
 	assert.equal(decimalSeparator('en'), '.');
 	assert.equal(decimalSeparator('de'), ',');
 	assert.equal(decimalSeparator('es'), ',');
+});
+
+test('number marks need no formatToParts, which Hermes lacks on iOS', () => {
+	const expected = LOCALES.map((locale) => [decimalSeparator(locale), groupsBySpace(locale)]);
+	const { formatToParts } = Intl.NumberFormat.prototype;
+	// @ts-expect-error: removed the way the native app's engine leaves it out.
+	delete Intl.NumberFormat.prototype.formatToParts;
+	try {
+		const actual = LOCALES.map((locale) => [decimalSeparator(locale), groupsBySpace(locale)]);
+		assert.deepEqual(actual, expected);
+	} finally {
+		Intl.NumberFormat.prototype.formatToParts = formatToParts;
+	}
 });
 
 test('shortWeekday stays narrow where Intl spells the day out', () => {
