@@ -70,7 +70,7 @@ export default {
 	},
 	found: {
 		row: 'Aggiungere «{name}» alle spese fisse?',
-		detail: '{amount}, registrata {count, number} volte a un mese di distanza',
+		detail: '{amount}, registrata {count, number} volte a distanza di un mese',
 		dismiss: 'Nascondi il suggerimento per {name}',
 	},
 	row: {

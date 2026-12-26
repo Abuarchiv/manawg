@@ -83,7 +83,7 @@ export default {
 		confirm: 'Aggiungi {count, number}',
 		asText: 'Incolla come testo',
 		skipped: 'Già in lista: {names}',
-		rest: '{count, plural, one {# altro articolo} other {altri # articoli}}: dopo incolla di nuovo la lista.',
+		rest: '{count, plural, one {# altro articolo} other {altri # articoli}}: poi incolla di nuovo la lista.',
 		nothingNew: 'È già tutto in lista.',
 	},
 	addBar: {
