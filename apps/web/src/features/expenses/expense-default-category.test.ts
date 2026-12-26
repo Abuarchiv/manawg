@@ -147,6 +147,9 @@ test('reads Portuguese rent from both sides of the Atlantic, not the hire of thi
 		'Aluguel de carro',
 		'Aluguel de um carro',
 		'Aluguel de bicicleta',
+		'Aluguel de carros',
+		'Aluguel de bicicletas',
+		'Aluguel de equipamentos',
 	];
 	for (const description of hires)
 		assert.notEqual(importCategory(description, 'pt'), 'housing', description);
