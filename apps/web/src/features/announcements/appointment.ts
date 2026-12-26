@@ -1,4 +1,5 @@
 import { previewBody } from '@/core/utils/preview-body';
+import { EVENT_DESCRIPTION_MAX } from '@/shared/lib/limits';
 
 /** `YYYY-MM-DD`, and `HH:MM` unless it lasts the whole day. */
 export interface Appointment {
@@ -41,12 +42,18 @@ export function splitAppointment(content: string): {
 	return { text: content, appointment: null };
 }
 
+/** A message can be longer than a calendar entry holds; a halved emoji at the cut goes too. */
+function eventDescription(text: string): string {
+	if (text.length <= EVENT_DESCRIPTION_MAX) return text;
+	return `${text.slice(0, EVENT_DESCRIPTION_MAX - 1).replace(/[\uD800-\uDBFF]$/, '')}…`;
+}
+
 /** The calendar entry for a post: its first line names it, a longer text goes along. */
 export function appointmentEvent(text: string, appointment: Appointment) {
 	const title = previewBody(text.trim().split('\n', 1)[0], TITLE_MAX);
 	return {
 		title,
-		...(title === text.trim() ? {} : { description: text.trim() }),
+		...(title === text.trim() ? {} : { description: eventDescription(text.trim()) }),
 		allDay: !appointment.time,
 		// The calendar keeps whole days as midnight in UTC.
 		startsAt: appointment.time

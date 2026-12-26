@@ -23,7 +23,7 @@ const item = (id: string, name: string, quantity: string | null = null) => ({
 /** One open "Milch"; `refuse` names the entry whose first POST runs into the write limit. */
 async function openShopping(
 	page: Page,
-	{ refuse = '', query = '', also = [] as string[] } = {},
+	{ refuse = '', also = [] as string[] } = {},
 ): Promise<Post[]> {
 	const items = [
 		item('paste-milk', 'Milch'),
@@ -49,9 +49,15 @@ async function openShopping(
 		await route.fulfill({ status: 201, json: { item: created, warning: null } });
 	});
 	await setupMember(page);
-	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping${query}`);
+	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/shopping`);
 	await dismissOnboarding(page);
 	return posts;
+}
+
+/** A list from elsewhere waits in the tab's storage; the address only says that one does. */
+async function handOver(page: Page, text: string): Promise<void> {
+	await page.evaluate((value) => sessionStorage.setItem('manawg:handed-list', value), text);
+	await page.goto(`/wg/${FIXTURE_WG.shareCode}/shopping?list=1`);
 }
 
 async function pasteInto(page: Page, text: string): Promise<void> {
@@ -118,10 +124,9 @@ test.describe('paste a list into the shopping field', () => {
 		expect(posts[2]?.key).toBe(posts[1]?.key);
 	});
 
-	test('opens from a list in the link and can be taken as text instead', async ({ page }) => {
-		const posts = await openShopping(page, {
-			query: `?list=${encodeURIComponent('Milch\nEier\nBrot')}`,
-		});
+	test('opens from a handed over list and can be taken as text instead', async ({ page }) => {
+		const posts = await openShopping(page);
+		await handOver(page, 'Milch\nEier\nBrot');
 
 		const sheet = page.getByRole('dialog', { name: 'Liste einfügen' });
 		await expect(sheet.getByRole('checkbox')).toHaveCount(2);
@@ -153,12 +158,12 @@ test.describe('paste a list into the shopping field', () => {
 		});
 	});
 
-	test('appends a list from the link to text that is not sent yet', async ({ page }) => {
+	test('appends a handed over list to text that is not sent yet', async ({ page }) => {
 		await openShopping(page);
 		await waitForHydration(page, '[aria-label="Artikel-Name"]');
 		const field = page.getByRole('textbox', { name: 'Artikel-Name' });
 		await field.fill('Kaffee');
-		await page.goto(`/wg/${FIXTURE_WG.shareCode}/shopping?list=Brot`);
+		await handOver(page, 'Brot');
 
 		await expect(field).toHaveValue('Kaffee, Brot');
 	});

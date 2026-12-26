@@ -649,6 +649,37 @@ test.describe('chat scroll position', () => {
 	});
 });
 
+/** Sends a message against a stubbed route and gives the button of its actions. */
+async function sendMessage(page: Page, text: string) {
+	await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, async (route) => {
+		if (route.request().method() !== 'POST') return route.fallback();
+		const { body } = route.request().postDataJSON() as { body: string };
+		await route.fulfill({
+			json: {
+				message: {
+					id: 'b2f0a3d4-1111-4a2b-9c3d-000000000001',
+					wgId: FIXTURE_WG.id,
+					kind: 'user',
+					senderMemberId: FIXTURE_WG.memberId,
+					body,
+					imageUrl: null,
+					replyToMessageId: null,
+					editedAt: null,
+					deletedAt: null,
+					createdAt: new Date().toISOString(),
+				},
+			},
+		});
+	});
+	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
+	await dismissOnboarding(page);
+	await page.getByRole('textbox', { name: 'Chat-Nachricht' }).fill(text);
+	await page.getByRole('button', { name: 'Nachricht senden' }).click();
+	return page
+		.locator('#message-b2f0a3d4-1111-4a2b-9c3d-000000000001')
+		.getByRole('button', { name: /Aktionen für Nachricht/ });
+}
+
 test.describe('chat message reuse', () => {
 	skipUnlessFixtures();
 
@@ -662,35 +693,8 @@ test.describe('chat message reuse', () => {
 			if (route.request().method() === 'POST') posted.push(route.request().url());
 			return route.fallback();
 		});
-		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, async (route) => {
-			if (route.request().method() !== 'POST') return route.fallback();
-			const { body } = route.request().postDataJSON() as { body: string };
-			await route.fulfill({
-				json: {
-					message: {
-						id: 'b2f0a3d4-1111-4a2b-9c3d-000000000001',
-						wgId: FIXTURE_WG.id,
-						kind: 'user',
-						senderMemberId: FIXTURE_WG.memberId,
-						body,
-						imageUrl: null,
-						replyToMessageId: null,
-						editedAt: null,
-						deletedAt: null,
-						createdAt: new Date().toISOString(),
-					},
-				},
-			});
-		});
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
-		await dismissOnboarding(page);
-		const composer = page.getByRole('textbox', { name: 'Chat-Nachricht' });
-		await composer.fill('Klopapier gekauft, 4,50 €');
-		await page.getByRole('button', { name: 'Nachricht senden' }).click();
+		const actions = await sendMessage(page, 'Klopapier gekauft, 4,50 €');
 
-		const actions = page
-			.locator('#message-b2f0a3d4-1111-4a2b-9c3d-000000000001')
-			.getByRole('button', { name: /Aktionen für Nachricht/ });
 		const reuse = page.getByRole('button', { name: 'Weiterverwenden …' });
 		await actions.click();
 		await reuse.click();
@@ -709,6 +713,31 @@ test.describe('chat message reuse', () => {
 		const form = page.getByRole('dialog');
 		await expect(form.getByLabel('Betrag', { exact: true })).toHaveValue('4,50');
 		await expect(form.getByLabel('Beschreibung', { exact: true })).toHaveValue(/Klopapier gekauft/);
+		expect(posted).toEqual([]);
+	});
+
+	test('a list goes on to the paste sheet without its text in the address', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 740 });
+		await setupMember(page);
+		const posted: string[] = [];
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, async (route) => {
+			if (route.request().method() === 'GET') return route.fulfill({ json: { items: [] } });
+			posted.push(route.request().url());
+			return route.fallback();
+		});
+		const actions = await sendMessage(page, 'Milch\nBrot');
+		await actions.click();
+		await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
+		await page
+			.getByRole('dialog', { name: 'Weiterverwenden' })
+			.getByRole('link', { name: /Auf die Einkaufsliste/ })
+			.click();
+
+		const sheet = page.getByRole('dialog', { name: 'Liste einfügen' });
+		await expect(sheet.getByRole('checkbox', { name: 'Milch' })).toBeChecked();
+		await expect(sheet.getByRole('checkbox', { name: 'Brot' })).toBeChecked();
+		await expect(page).toHaveURL(/\/shopping$/);
+		expect(page.url()).not.toMatch(/Milch|Brot/);
 		expect(posted).toEqual([]);
 	});
 });

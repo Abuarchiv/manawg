@@ -9,6 +9,8 @@ export const MEMBER_NAME_MAX_LENGTH = 80;
 export const MAX_MEMBERS_PER_WG = 20;
 /** Active (unexpired, unrevoked, not used up) invitations one WG may hold at a time. */
 export const MAX_ACTIVE_INVITES = 20;
+/** Here because a reused message is cut to it outside the events feature. */
+export const EVENT_DESCRIPTION_MAX = 2_000;
 
 // Wide enough for yearly birthdays and long-range planning; anything outside is
 // a typo (year 0026, 20266) that would otherwise be stored and expanded.

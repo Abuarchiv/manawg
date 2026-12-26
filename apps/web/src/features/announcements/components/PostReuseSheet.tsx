@@ -18,8 +18,9 @@ import {
 import { type Appointment, appointmentDate } from '@/features/announcements/appointment';
 import { appointmentFromText } from '@/features/announcements/appointment-from-text';
 import { useCalendarEntry } from '@/features/announcements/hooks/use-calendar-entry';
-import { guessReuseTarget, isShoppingList } from '@/features/announcements/reuse-target';
+import { guessReuseTarget, isList } from '@/features/announcements/reuse-target';
 import type { Locale } from '@/shared/i18n/locale';
+import { handOverList } from '@/shared/lib/handed-list';
 import { AppointmentFields } from './AppointmentFields';
 import { SheetBody } from './SheetBody';
 
@@ -92,7 +93,7 @@ export function PostReuseSheet({
 	const [failed, setFailed] = useState(false);
 	const prefill = {
 		...buildAnnouncementPrefill(text, locale),
-		list: isShoppingList(text, locale) ? text : undefined,
+		list: isList(text) ? text : undefined,
 	};
 	const choices = [...(hasAppointment ? [] : [{ target: 'calendar' } as const]), ...TARGETS].sort(
 		(a, b) => Number(b.target === suggested) - Number(a.target === suggested),
@@ -176,6 +177,10 @@ export function PostReuseSheet({
 										<Link
 											{...shared}
 											href={getAnnouncementPrefillHref(wg.shareCode, choice.target, prefill)}
+											onClick={() => {
+												if (choice.target === 'shopping' && prefill.list)
+													handOverList(prefill.list);
+											}}
 										>
 											<Row
 												picture={

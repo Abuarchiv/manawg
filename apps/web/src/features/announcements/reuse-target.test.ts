@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { guessReuseTarget, isShoppingList } from './reuse-target';
+import { guessReuseTarget, isList, isShoppingList } from './reuse-target';
 
 // A Friday.
 const NOW = new Date(2026, 11, 25, 10, 0);
@@ -25,8 +25,12 @@ test('guesses where a text is most likely to go', () => {
 	}
 });
 
-test('a list needs two groceries and has to fit into the address of the shopping page', () => {
+test('two entries are a list, also of other things; two groceries suggest the shopping list', () => {
+	assert.equal(isList('Spülmittel\nBatterien\nMüllbeutel'), true);
+	assert.equal(isList('Milch morgen'), false);
+	assert.equal(isList('Wer hat Milch, Brot?'), false);
 	assert.equal(isShoppingList('2 Milch\nBrot', 'de'), true);
-	assert.equal(isShoppingList('Milch morgen', 'de'), false);
-	assert.equal(isShoppingList('Milch, Brot\n'.repeat(100), 'de'), false);
+	assert.equal(isShoppingList('Vermieter anrufen\nZähler ablesen', 'de'), false);
+	// The length does not matter: the list does not travel in the address.
+	assert.equal(isList('Milch, Brot\n'.repeat(100)), true);
 });

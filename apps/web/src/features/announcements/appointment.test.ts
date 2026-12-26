@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { appointmentFromText } from '@/features/announcements/appointment-from-text';
+import { EVENT_DESCRIPTION_MAX } from '@/shared/lib/limits';
 import { appointmentEvent, splitAppointment, withAppointment } from './appointment';
 
 test('an appointment survives the way through the text of a post', () => {
@@ -41,6 +42,17 @@ test('the calendar entry takes the first line as title and keeps a longer text',
 		allDay: true,
 		startsAt: '2026-12-27T00:00:00.000Z',
 	});
+});
+
+test('a long message is cut to what a calendar entry holds', () => {
+	const whole = { day: '2026-12-27', time: '' };
+	// The emoji sits on the cut and must not be halved.
+	const text = `Plan\n${'x'.repeat(EVENT_DESCRIPTION_MAX - 7)}🎉${'y'.repeat(2000)}`;
+	const { description = '' } = appointmentEvent(text, whole);
+	assert.ok(description.length <= EVENT_DESCRIPTION_MAX);
+	assert.ok(description.startsWith('Plan\nxxx'));
+	assert.ok(description.endsWith('x…'));
+	assert.equal(description.isWellFormed(), true);
 });
 
 test('the day comes from the text', () => {

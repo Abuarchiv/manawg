@@ -7,13 +7,15 @@ import { groceryThing } from '@/shared/things';
 
 export type ReuseTarget = 'expense' | 'calendar' | 'shopping';
 
-/** A list travels in the address of the shopping page, which has to stay short. */
-const LIST_TEXT_MAX = 1000;
+/** Two entries or more go to the shopping page as a list; a question asks rather than lists. */
+export function isList(text: string): boolean {
+	return !text.includes('?') && splitShoppingList(text).length >= 2;
+}
 
-/** At least two entries that are known groceries; a question asks rather than lists. */
+/** At least two of the entries are known groceries. */
 export function isShoppingList(text: string, locale: Locale): boolean {
-	if (text.length > LIST_TEXT_MAX || text.includes('?')) return false;
-	return splitShoppingList(text).filter((entry) => groceryThing(entry, locale)).length >= 2;
+	const known = splitShoppingList(text).filter((entry) => groceryThing(entry, locale));
+	return isList(text) && known.length >= 2;
 }
 
 /** Where a text most likely goes on; only for the order of the choices. */

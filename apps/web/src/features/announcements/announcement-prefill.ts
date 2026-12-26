@@ -102,7 +102,10 @@ function withoutAmount(text: string, match: RegExpMatchArray): string {
 interface AnnouncementPrefill {
 	title: string;
 	amountStr: string | null;
-	/** The whole text, where it is a shopping list: the shopping page asks about each entry. */
+	/**
+	 * The whole text, where it is a list: the shopping page asks about each entry. It is handed
+	 * over in the tab's storage, the address only says that it waits there.
+	 */
 	list?: string | undefined;
 }
 
@@ -138,7 +141,7 @@ export function getAnnouncementPrefillHref(
 	const params = new URLSearchParams();
 	const encodedShareCode = encodeURIComponent(shareCode);
 	if (target === 'shopping') {
-		if (prefill.list) params.set('list', prefill.list);
+		if (prefill.list) params.set('list', '1');
 		else params.set('name', prefill.title);
 		return `/wg/${encodedShareCode}/shopping?${params.toString()}`;
 	}
