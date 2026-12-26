@@ -5,6 +5,8 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Has its own lockfile below; "apps/*" would still pull its package.json in here.
+    exclude-paths: [apps/mobile/**]
     schedule:
       interval: weekly
       day: monday
