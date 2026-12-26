@@ -19,6 +19,17 @@ the PDF uses for names that Mona Sans cannot draw.
 | Mona Sans | Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona" | [Mona-Sans-OFL.txt](apps/web/public/licenses/Mona-Sans-OFL.txt) |
 | Inter | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | [Inter-OFL.txt](apps/web/public/licenses/Inter-OFL.txt) |
 
+## Native app
+
+The app in [apps/mobile/](apps/mobile/) uses the fonts Mona Sans (Copyright 2022 The Mona Sans
+Project Authors, https://github.com/github/mona-sans) and Newsreader (Copyright 2020 The Newsreader
+Project Authors, https://github.com/productiontype/Newsreader), both under the SIL Open Font License
+1.1. They are installed by pnpm as `@expo-google-fonts/mona-sans` and
+`@expo-google-fonts/newsreader`, which contain the licence texts.
+
+The app shows the photos in [apps/web/public/things/](apps/web/public/things/). Their credits and
+licence are in [CREDITS.md](apps/web/public/things/CREDITS.md).
+
 ## shadcn/ui
 
 The components in [apps/web/src/components/ui/](apps/web/src/components/ui/) and

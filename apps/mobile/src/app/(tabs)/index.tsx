@@ -1,0 +1,139 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { getTodayImportantItems, isFreeDueChore } from '@/composition/dashboard-today';
+import { tellActivity } from '@/composition/stories';
+import { calendarDayDistance } from '@/features/chores/chore-status';
+import type { Chore } from '@/features/chores/components/chore-types';
+import { type FirstStep, FirstSteps } from '~/components/first-steps';
+import { FeedRows, TodayRows } from '~/components/home-rows';
+import { ChoreStage, DoneStage, FreeStage, WelcomeStage } from '~/components/home-stage';
+import { Screen } from '~/components/screen';
+import { HomeSkeleton } from '~/components/skeleton';
+import { locale } from '~/lib/i18n';
+import { usePeople } from '~/lib/people';
+import { useChores, useDashboard, useMembers } from '~/lib/queries';
+import { useFlat } from '~/lib/session';
+import { useCompleteChore } from '~/lib/use-complete-chore';
+
+export default function Home() {
+	const flat = useFlat();
+	const dashboard = useDashboard();
+	const chores = useChores();
+	const members = useMembers();
+	const { people, find } = usePeople();
+	const { complete, doneIds } = useCompleteChore();
+	// The chore just done keeps the green panel until the page is left; a failed one does not.
+	const [finished, setFinished] = useState<Chore | null>(null);
+	useFocusEffect(useCallback(() => () => setFinished(null), []));
+	const own = find(flat.memberId)?.name ?? flat.name;
+
+	return (
+		<Screen
+			title={flat.name}
+			queries={[dashboard, chores, members]}
+			loadError={{ key: 'home.loadError.lead' }}
+			skeleton={<HomeSkeleton />}
+		>
+			{() => {
+				const data = dashboard.data;
+				if (!data) return null;
+				const plan = chores.data?.chores ?? [];
+				const now = Date.now();
+				const items = getTodayImportantItems({
+					...data,
+					shareCode: flat.code,
+					currentMemberId: flat.memberId,
+					locale,
+				});
+				const told = tellActivity(data.activity);
+				const doneToday = told.find(
+					({ kind, memberId, timestamp }) =>
+						kind === 'chore' &&
+						memberId === flat.memberId &&
+						calendarDayDistance(timestamp, now) === 0,
+				)?.subjects[0];
+
+				const justDone =
+					finished &&
+					(doneIds.has(finished.id) ||
+						plan.find(({ id }) => id === finished.id)?.nextDueAt !== finished.nextDueAt)
+						? finished
+						: null;
+				const first = items.find(
+					(item) =>
+						item.kind === 'chore' && item.isPersonal && plan.some(({ id }) => id === item.entityId),
+				);
+				const isDue = (calendarDayDistance(first?.expectedNextDueAt ?? '', now) ?? 0) <= 0;
+				const chore = justDone || (doneToday && !isDue) ? undefined : first;
+				const rows = items
+					.filter(
+						(item) =>
+							item !== chore &&
+							!(justDone && item.entityId === justDone.id) &&
+							item.kind !== 'event',
+					)
+					.sort((a, b) => Number(a.kind === 'shopping') - Number(b.kind === 'shopping'));
+				const next = plan
+					.filter(({ assignedMemberId }) => assignedMemberId === flat.memberId)
+					.filter(({ nextDueAt }) => (calendarDayDistance(nextDueAt, now) ?? 0) > 0)
+					.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))[0];
+
+				const hasPlan = plan.length > 0;
+				const alone = people.filter((person) => person.active).length < 2;
+				const welcome = alone && !hasPlan;
+				const started = {
+					chore: hasPlan,
+					shopping: data.setup?.hasShoppingItem ?? true,
+					expense: data.setup?.hasExpense ?? true,
+				};
+				// The stage already asks for the rota, unless it asks for the invitation.
+				const steps = (['chore', 'shopping', 'expense'] satisfies FirstStep[]).filter(
+					(step) => !started[step] && (step !== 'chore' || welcome),
+				);
+				const absentees = new Map(
+					(data.absentMembers ?? []).flatMap(({ id, memberId }) => (id ? [[id, memberId]] : [])),
+				);
+				const takeable = items.some((item) => isFreeDueChore(item));
+
+				return (
+					<>
+						{justDone ? (
+							<DoneStage name={own} title={justDone.title} />
+						) : welcome ? (
+							<WelcomeStage />
+						) : chore ? (
+							<ChoreStage
+								name={own}
+								item={chore}
+								onComplete={() => {
+									const target = plan.find(({ id }) => id === chore.entityId);
+									if (!target) return;
+									setFinished(target);
+									void complete(target);
+								}}
+							/>
+						) : takeable && !doneToday && hasPlan ? null : (
+							<FreeStage
+								hasPlan={hasPlan}
+								doneToday={doneToday}
+								next={next && { title: next.title, dueAt: next.nextDueAt }}
+							/>
+						)}
+						<TodayRows
+							items={rows}
+							chores={plan}
+							absentees={absentees}
+							doneIds={doneIds}
+							onComplete={(target) => void complete(target)}
+							nameOf={(id) => find(id)?.name}
+						/>
+						{told.length > 0 ? <FeedRows stories={told} /> : null}
+						{(!hasPlan || told.length === 0) && steps.length > 0 ? (
+							<FirstSteps steps={steps} />
+						) : null}
+					</>
+				);
+			}}
+		</Screen>
+	);
+}

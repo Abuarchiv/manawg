@@ -30,6 +30,7 @@ apps/web/
   components.json shadcn registry configuration
   vercel.json     cron schedule and settings for Vercel deployments
   playwright*.ts  Playwright configs: default, and WebKit against the fixture build
+apps/mobile/      native app for iPhone and Android (Expo), see below
 docs/             architecture, self-hosting, backup and recovery, brand/ (design language, English and Spanish glossaries)
 docker/           self-hosting stack: setup, gateway, backup, restore and smoke test (with compose.yaml),
                   `portainer/` (the same stack as a Portainer stack, with a drift check)
@@ -142,6 +143,46 @@ and every key needs every locale. English wording follows the
 `// i18n-ignore <reason>` is only for technical literals such as stored keys. Server texts (push,
 mail, export, activity feed) are written in the recipient's language. `tests/i18n-catalog.test.ts`
 (part of `pnpm test:unit`) enforces equal keys and ICU argument names in every locale.
+
+## Native app
+
+`apps/mobile` is the iPhone and Android app: React Native with Expo and Expo Router. It covers
+sign-in, creating and joining a flat, the start screen, the shopping list, the cleaning plan and
+expenses; everything else opens in the browser.
+
+- It is its own pnpm workspace with its own lockfile, so the web build, the Docker image and the
+  root `pnpm install` never load React Native. Run `pnpm install` inside `apps/mobile`.
+- It talks to the same `/api` routes as the web app. The platform's cookie store keeps the session
+  cookies, and writes name the server as their `Origin`.
+- `@/` points to `apps/web/src`: the app reuses pure logic and the message catalogs from there.
+  A module it imports must not pull in the database, Next.js or the DOM. `~/` is the app's own `src`.
+  Texts only the app needs are in `src/lib/native-messages.ts`, also in all three languages.
+- The look is the web app's ([Native app](brand/design-language.md#native-app) in the design language).
+  Colours and radii are in `src/lib/theme.ts` under the names of `globals.css`; person colours come
+  from `apps/web/src/shared/lib/member-color.ts`, which the web `MemberAvatar` uses as well. The
+  photos of things are read from `apps/web/public/things` (Metro watches that folder) and matched
+  by `@/shared/things`. Fonts are Mona Sans and Newsreader from `@expo-google-fonts`, imported
+  per weight so that only three files ship. The tab bar icons in `assets/tabs` are drawn by
+  `node scripts/generate-tab-icons.mjs` (it uses the `sharp` that comes with Next.js in the web package).
+- `.github/workflows/mobile.yml` checks it. That workflow is separate from `ci.yml`, so a problem
+  in the app never blocks a web release.
+
+```sh
+cd apps/mobile
+pnpm install
+EXPO_PUBLIC_API_URL=http://192.168.0.10:3000 pnpm start   # your computer's address; default is app.manawg.com
+pnpm typecheck
+pnpm test                         # unit tests of the money and retry logic
+pnpm bundle                       # the JavaScript for both platforms, as in CI
+```
+
+To look at screens without a device, export the web build and serve it as a single-page app:
+`EXPO_PUBLIC_API_URL=<api> CI=1 npx expo export --platform web --output-dir <dir>`. The development
+server's web preview works too, but it can keep serving old chunks after files change. The preview
+draws the tab bar as a pill at the top and cannot scale text; the iOS Simulator and an Android
+emulator are the reference for the tab bar, sheets, the system date picker and large text.
+
+Add packages with `npx expo install <name>`, which picks the version for the SDK in use.
 
 ## Commands
 

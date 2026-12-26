@@ -1,0 +1,164 @@
+import { useLocalSearchParams } from 'expo-router';
+import { type ReactNode, useState } from 'react';
+import { Alert, View } from 'react-native';
+import { toBerlinDayKey } from '@/core/utils/berlin-day';
+import { formatEuroCents } from '@/core/utils/money';
+import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
+import { ExpenseSheet, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
+import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
+import { Money } from '~/components/money';
+import { useSnackbar } from '~/components/snackbar';
+import { Button, ErrorText, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
+import { dayLabel } from '~/lib/day-label';
+import { locale, useT } from '~/lib/i18n';
+import { usePeople } from '~/lib/people';
+import { useExpenses, useMembers } from '~/lib/queries';
+import { useFlat } from '~/lib/session';
+import { FACE } from '~/lib/theme';
+import { deleteBarrier, useDeleteExpense } from '~/lib/use-delete-expense';
+
+export default function ExpenseDetail() {
+	const t = useT();
+	const { id } = useLocalSearchParams<{ id: string }>();
+	const expenses = useExpenses();
+	const members = useMembers();
+	const found = expenses.data?.expenses.find((item) => item.id === id);
+	// Stays on the sheet while it slides away after the expense has left the list.
+	const [shown, setShown] = useState(found);
+	if (found && found !== shown) setShown(found);
+	const expense = found ?? shown;
+	return (
+		<ExpenseSheet title={t('expenses.row.sheetTitle')}>
+			{expense && members.data ? (
+				<Details expense={expense} />
+			) : (
+				<SheetFallback queries={[expenses, members]} gone="native.expenseGone" />
+			)}
+		</ExpenseSheet>
+	);
+}
+
+function Details({ expense }: { expense: Expense }) {
+	const t = useT();
+	const flat = useFlat();
+	const close = useCloseSheet();
+	const show = useSnackbar();
+	const { find, people } = usePeople();
+	const { remove, busy, error } = useDeleteExpense({
+		onDeleted: () => {
+			close();
+			show({ text: t('expenses.notices.deleted') });
+		},
+	});
+	const payer = expense.paidByMemberId;
+	const isPayer = payer === flat.memberId;
+	const payerName = find(payer)?.name ?? t('common.unknownPerson');
+	const barrier = deleteBarrier(expense, flat.memberId);
+	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
+	const nameOf = (id: string) =>
+		id === flat.memberId ? t('expenses.row.you') : (find(id)?.name ?? t('common.unknownPerson'));
+	// Everyone keeps their place: the signed-in person first, then the order of the flat.
+	const place = (split: ExpenseSplit) =>
+		split.debtorMemberId === flat.memberId
+			? -1
+			: people.findIndex((person) => person.id === split.debtorMemberId);
+	const splits = [...expense.splits].sort((a, b) => place(a) - place(b));
+	const status = (split: ExpenseSplit) =>
+		split.debtorMemberId === payer
+			? t('expenses.row.statusOwn')
+			: split.amountCents === 0
+				? t('expenses.row.statusNone')
+				: split.settledAt !== null
+					? t('expenses.row.statusPaid')
+					: t(isPayer ? 'expenses.row.statusOpenToYou' : 'expenses.row.statusOpen');
+
+	function confirmDelete() {
+		Alert.alert(
+			t('expenses.row.deleteTitle'),
+			t('expenses.row.deleteBody', {
+				description: expense.description,
+				amount: money(expense.amountCents),
+			}),
+			[
+				{ text: t('expenses.row.cancel'), style: 'cancel' },
+				{
+					text: t('expenses.row.delete'),
+					style: 'destructive',
+					onPress: () => void remove(expense),
+				},
+			],
+		);
+	}
+
+	return (
+		<>
+			<PersonPanel name={find(payer)?.name ?? null}>
+				<LeadCard center>
+					<LeadPhoto thing={expensePicture(expense.description, expense.category)} />
+					<LeadWords>
+						<Typography variant="strong" accessibilityRole="header">
+							{expense.description}
+						</Typography>
+						<Typography variant="meta" color="mutedForeground">
+							{isPayer
+								? t('expenses.row.paidByYou')
+								: t('expenses.row.paidBy', { name: payerName })}
+						</Typography>
+						<View style={{ marginTop: 12 }}>
+							<Money variant="title" cents={expense.amountCents} currency={expense.currency} />
+						</View>
+					</LeadWords>
+				</LeadCard>
+			</PersonPanel>
+			<View>
+				{splits.map((split) => (
+					<View key={split.id} accessible>
+						<Row>
+							<MemberAvatar name={find(split.debtorMemberId)?.name ?? '?'} size={FACE.row} />
+							<RowWords title={nameOf(split.debtorMemberId)} detail={status(split)} />
+							<Typography variant="amount">{money(split.amountCents)}</Typography>
+						</Row>
+					</View>
+				))}
+			</View>
+			<View>
+				<Fact label={t('expenses-form.fields.date')}>
+					{dayLabel(toBerlinDayKey(expense.occurredAt) ?? '', t)}
+				</Fact>
+				<Fact label={t('expenses-form.fields.category')}>
+					{t(`expenses.categories.${expense.category}`)}
+				</Fact>
+			</View>
+			{barrier ? (
+				<Typography variant="meta" color="mutedForeground">
+					{t(barrier)}
+				</Typography>
+			) : (
+				<View style={{ gap: 12 }}>
+					<ErrorText>{error ? t(error) : null}</ErrorText>
+					<Button
+						variant="destructive"
+						size="large"
+						label={t('expenses.row.delete')}
+						busy={busy}
+						onPress={confirmDelete}
+					/>
+				</View>
+			)}
+		</>
+	);
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<View accessible>
+			<Row style={{ justifyContent: 'space-between', minHeight: 52 }}>
+				<Typography>{label}</Typography>
+				<Typography variant="strong" style={{ flexShrink: 1, textAlign: 'right' }}>
+					{children}
+				</Typography>
+			</Row>
+		</View>
+	);
+}

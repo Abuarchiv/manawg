@@ -23,6 +23,15 @@ updates:
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
 
+  # The native app. Expo pins the versions that fit its SDK (`npx expo install --fix`), so only
+  # security updates arrive here.
+  - package-ecosystem: npm
+    directory: /apps/mobile
+    schedule:
+      interval: weekly
+    labels: [dependencies]
+    open-pull-requests-limit: 0
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

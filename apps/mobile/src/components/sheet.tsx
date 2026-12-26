@@ -1,0 +1,99 @@
+import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CloseButton, Typography } from '~/components/ui';
+import { GUTTER, TOUCH } from '~/lib/theme';
+
+/** Content of every sheet: the 28 above leaves room for a photo that looks out over a panel. */
+export const SHEET_BODY = { paddingHorizontal: GUTTER, paddingTop: 28, paddingBottom: 24, gap: 24 };
+
+const IOS = Platform.OS === 'ios';
+
+/** Space above the header of every sheet, so it stands at the same place on each; on iOS it also clears the grabber. */
+export function useSheetHeaderTop() {
+	const insets = useSafeAreaInsets();
+	return IOS ? 20 : insets.top + 8;
+}
+
+/** An iOS sheet starts this far below the top of the screen; an Android one fills it. */
+const SHEET_TOP = IOS ? (initialWindowMetrics?.insets.top ?? 0) + 10 : 0;
+
+/**
+ * A full-height sheet: a round close button on the left, the title in the middle, the content, and
+ * the one main button at the bottom. The header is part of the content, because the system's own
+ * lies on top of it on recent iOS versions.
+ */
+export function Sheet({
+	title,
+	close,
+	footer,
+	children,
+}: {
+	title: string;
+	/** Name of the button that closes the sheet, for screen readers. */
+	close: string;
+	/** The main button of the sheet; it stays above the keyboard. */
+	footer?: ReactNode;
+	children: ReactNode;
+}) {
+	const router = useRouter();
+	const insets = useSafeAreaInsets();
+	const headerTop = useSheetHeaderTop();
+	return (
+		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={SHEET_TOP}>
+			<SheetHeader title={title} close={close} onClose={() => router.back()} top={headerTop} />
+			{children}
+			{footer ? (
+				<View
+					style={{
+						paddingHorizontal: GUTTER,
+						paddingTop: 8,
+						paddingBottom: Math.max(insets.bottom, 16),
+					}}
+				>
+					{footer}
+				</View>
+			) : null}
+		</KeyboardAvoidingView>
+	);
+}
+
+/** The round close button on the left, the title in the middle; `top` clears the grabber or the status bar. */
+export function SheetHeader({
+	title,
+	close,
+	onClose,
+	top,
+}: {
+	title: string;
+	close: string;
+	onClose: () => void;
+	top: number;
+}) {
+	return (
+		// A sheet as tall as its content lays the scroll view over a header that is flattened away.
+		<View
+			collapsable={false}
+			style={{
+				flexDirection: 'row',
+				alignItems: 'center',
+				gap: 8,
+				paddingTop: top,
+				paddingBottom: 4,
+				paddingHorizontal: GUTTER,
+			}}
+		>
+			<CloseButton label={close} onPress={onClose} />
+			<Typography
+				variant="heading"
+				accessibilityRole="header"
+				maxFontSizeMultiplier={1.3}
+				style={{ flex: 1, textAlign: 'center' }}
+			>
+				{title}
+			</Typography>
+			<View style={{ width: TOUCH }} />
+		</View>
+	);
+}
