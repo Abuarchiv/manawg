@@ -59,7 +59,7 @@ export function JoinInviteStep({
 					error={invalidField === 'inviteLink' ? error : null}
 				/>
 			</FieldGroup>
-			<Button type="submit" size="lg">
+			<Button type="submit" variant="plate" size="lg">
 				{t('openInvite')}
 			</Button>
 		</form>

@@ -96,7 +96,7 @@ export function ActivityFilters({
 	return (
 		<div>
 			<div className="flex flex-wrap gap-2.5">
-				<InputGroup className="h-11 w-auto min-w-[min(100%,9rem)] flex-1 rounded-full border-0 bg-secondary">
+				<InputGroup className="h-11 w-auto min-w-[min(100%,9rem)] flex-1 rounded-full">
 					<InputGroupAddon align="inline-start">
 						<SearchIcon className="size-5" aria-hidden />
 					</InputGroupAddon>

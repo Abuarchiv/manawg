@@ -189,8 +189,9 @@ test.describe('Statement balances in print', () => {
 		await expect(creditor).toHaveText(/^\+15,00\s€$/);
 		await expect(creditor).toHaveClass(/text-settled/);
 
-		await expect(page.getByRole('listitem').filter({ hasText: 'Mina an' })).toHaveText(
-			/^Mina\s+an\s+Jonas\s*15,00\s€$/,
+		// The faces in front of the names carry their two letters ("Mi", "Jo").
+		await expect(page.getByRole('listitem').filter({ hasText: /Mina\s*an/ })).toHaveText(
+			/Mina\s*an\s*Jo\s*Jonas\s*15,00\s€$/,
 		);
 	});
 

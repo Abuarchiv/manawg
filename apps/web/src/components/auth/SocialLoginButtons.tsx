@@ -117,8 +117,8 @@ export function SocialLoginButtons({
 					<Button
 						key={provider}
 						type="button"
-						variant={variant === 'link' ? 'outline' : 'secondary'}
-						size={variant === 'link' ? 'default' : 'lg'}
+						variant="secondary"
+						size="lg"
 						onClick={() => void start(provider)}
 						disabled={disabled || pendingProvider !== null}
 						className="w-full"

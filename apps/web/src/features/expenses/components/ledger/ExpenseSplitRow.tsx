@@ -234,7 +234,7 @@ export function ExpenseSplitRow({
 												aria-invalid={invalid ? true : undefined}
 												aria-describedby={invalid ? ERROR_ID : undefined}
 												className={cn(
-													'h-12 max-w-full border-transparent bg-secondary text-lg font-semibold focus-visible:ring-inset aria-invalid:ring-inset',
+													'h-12 max-w-full text-lg font-semibold focus-visible:ring-inset aria-invalid:ring-inset',
 													byWeight ? 'w-16 px-2 text-center' : 'w-34 text-right',
 													!byWeight && (currency === 'EUR' ? 'pr-9' : 'pr-14'),
 												)}

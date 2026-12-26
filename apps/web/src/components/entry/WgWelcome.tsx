@@ -27,7 +27,10 @@ export function WgWelcome({
 			? { href: '/signup', label: t('createAccount') }
 			: { href: '/login?action=create', label: t('createFlat') };
 	const button = (
-		<Link href={action.href} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+		<Link
+			href={action.href}
+			className={cn(buttonVariants({ variant: 'plate', size: 'lg' }), 'w-full')}
+		>
 			{action.label}
 		</Link>
 	);

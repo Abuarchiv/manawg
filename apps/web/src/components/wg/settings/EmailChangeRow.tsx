@@ -4,10 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { isValidEmail, normalizeEmail } from '@/components/auth/auth-form-shared';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { MailIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { MailLinkSheet } from '@/components/wg/settings/MailLinkSheet';
-import { RowButton, RowIcon, RowPill } from '@/components/wg/settings/rows';
+import { RowButton, RowPill } from '@/components/wg/settings/rows';
 import { authFailureMessage } from '@/components/wg/settings/settings-errors';
 import { classifyAuthError } from '@/core/auth/password-errors';
 import { useMessage } from '@/shared/i18n/message';
@@ -53,11 +52,6 @@ export function EmailChangeRow({ current, returnPath }: { current: string; retur
 	return (
 		<>
 			<RowButton
-				lead={
-					<RowIcon>
-						<MailIcon />
-					</RowIcon>
-				}
 				label={t('emailChange.row')}
 				detail={
 					<>

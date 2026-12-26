@@ -89,7 +89,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>)
 		<div
 			data-slot="alert-dialog-header"
 			className={cn(
-				'grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] min-w-0 place-items-start gap-1.5 text-left *:min-w-0 has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4',
+				'grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] min-w-0 place-items-start gap-1.5 text-left *:min-w-0',
 				className,
 			)}
 			{...props}
@@ -103,19 +103,6 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>)
 			data-slot="alert-dialog-footer"
 			className={cn(
 				'flex min-w-0 flex-col gap-2 *:min-h-13 *:min-w-0 *:hyphens-auto *:text-base group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2',
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
-
-function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) {
-	return (
-		<div
-			data-slot="alert-dialog-media"
-			className={cn(
-				"mb-2 inline-flex size-14 items-center justify-center rounded-xl bg-muted *:[svg:not([class*='size-'])]:size-6",
 				className,
 			)}
 			{...props}
@@ -197,6 +184,5 @@ export {
 	AlertDialogDescription,
 	AlertDialogFooter,
 	AlertDialogHeader,
-	AlertDialogMedia,
 	AlertDialogTitle,
 };

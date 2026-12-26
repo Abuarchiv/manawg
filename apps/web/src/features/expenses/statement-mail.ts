@@ -1,9 +1,9 @@
 import { serverT } from '@/core/i18n/server-t';
-import { APP_ORIGIN, escapeHtml } from '@/core/mail/brand-mail';
+import { APP_ORIGIN, type MailBlock, renderBrandMail } from '@/core/mail/brand-mail';
 import { formatEuroCents, normalizeCurrency } from '@/core/utils/money';
 import { formatDayMonthYear } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import { DEFAULT_LOCALE, htmlLang, type Locale } from '@/shared/i18n/locale';
+import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import type { MonthlyStatement } from './monthly-statement';
 
 type MailT = ReturnType<typeof serverT<'mail'>>;
@@ -48,23 +48,6 @@ interface StatementView {
 	/** Empty when the recipient has nothing open in any currency. */
 	balances: BalanceBlock[];
 }
-
-const SANS =
-	"'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const INK = '#0A0A0A';
-const MUTED = '#737373';
-const LINE = '#E5E5E5';
-// The green head stays green in dark mode, so its ink is a value the dark rules never touch.
-const HEAD_BG = '#0A6938';
-const HEAD_INK = '#FFFFFF';
-const BODY = '#404040';
-const SURFACE = '#FAFAFA';
-const PAGE_BG = '#F5F5F5';
-const CARD_BG = '#FFFFFF';
-const BUTTON_BG = '#0A6938';
-// The two semantic colors of the design: debt (`destructive`) and `settled`.
-const OWES_COLOR = '#E7000B';
-const SETTLED_COLOR = '#14874E';
 
 function segmentLabel(t: MailT, kind: StatusKind): string {
 	if (kind === 'settled') return t('statement.segmentSettled');
@@ -156,8 +139,9 @@ function transferLines(
 	entry: ReturnType<typeof statusEntries>[number],
 	t: MailT,
 	locale: Locale,
-): Array<{ label: string; amount: string }> {
+): Array<{ name: string; label: string; amount: string }> {
 	return entry.transfers.map((transfer) => ({
+		name: transfer.name,
 		label: t(entry.kind === 'owed' ? 'statement.transferFrom' : 'statement.transferTo', {
 			name: transfer.name,
 		}),
@@ -204,89 +188,46 @@ interface Links {
 	unsubscribe: string;
 }
 
-function cell(style: string, content: string, attrs = ''): string {
-	return `<td${attrs} style="${style}">${content}</td>`;
-}
-
-function totalsRow(label: string, value: string, strong = false): string {
-	const text = `padding:12px 0;border-bottom:1px solid ${LINE};font-family:${SANS};font-size:${strong ? 17 : 15}px;line-height:1.4;font-weight:${strong ? 700 : 400};color:${strong ? INK : BODY};`;
-	return `<tr>${cell(text, label)}${cell(`${text}white-space:nowrap;`, value, ' align="right"')}</tr>`;
-}
-
-function statusRow(view: StatementView, t: MailT, locale: Locale): string {
-	const asOf = `<tr><td style="padding:0 0 10px 0;font-family:${SANS};font-size:14px;line-height:1.4;font-weight:600;color:${MUTED};">${escapeHtml(t('statement.openAsOf', { date: view.asOf }))}</td></tr>`;
-	const rows = statusEntries(view, locale).map((entry) => {
-		const color = entry.kind === 'owes' ? OWES_COLOR : SETTLED_COLOR;
-		const dot = `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background-color:${color};margin-right:10px;vertical-align:middle;"></span>`;
-		const amountColor = entry.kind === 'settled' ? MUTED : color;
-		const transfers = transferLines(entry, t, locale)
-			.map(
-				(line) =>
-					`<tr><td style="padding:6px 0 0 17px;font-family:${SANS};font-size:14px;line-height:1.5;color:${BODY};">${escapeHtml(line.label)}</td>` +
-					`<td align="right" style="padding:6px 0 0 0;font-family:${SANS};font-size:13px;line-height:1.5;color:${BODY};white-space:nowrap;">${line.amount}</td></tr>`,
-			)
-			.join('');
-		return `<tr><td valign="middle" style="padding-top:8px;font-family:${SANS};font-weight:500;font-size:15px;line-height:1.4;color:${color};">${dot}${escapeHtml(segmentLabel(t, entry.kind))}</td><td align="right" valign="middle" style="padding-top:8px;font-family:${SANS};font-weight:600;font-size:15px;line-height:1.4;color:${amountColor};white-space:nowrap;">${entry.amount}</td></tr>${transfers}`;
-	});
-	return `<tr><td style="padding:0 0 24px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${asOf}<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.join('')}</table></td></tr></table></td></tr>`;
-}
-
-function header(monthLabel: string): string {
-	const mark = `<img src="${APP_ORIGIN}/email/manawg-mark-96.png" width="24" height="20" alt="" style="display:block;width:24px;height:20px;border:0;">`;
-	return `<tr><td bgcolor="${HEAD_BG}" style="background-color:${HEAD_BG};padding:22px 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle" width="1" style="padding-right:10px;">${mark}</td><td valign="middle" style="font-family:${SANS};font-weight:700;font-size:17px;line-height:1;letter-spacing:-0.02em;color:${HEAD_INK};">ManaWG</td><td align="right" valign="middle" style="font-family:${SANS};font-size:14px;line-height:1;font-weight:600;color:${HEAD_INK};white-space:nowrap;">${escapeHtml(monthLabel)}</td></tr></table></td></tr>`;
-}
-
-function footer(links: Links, t: MailT): string {
-	const link = `style="color:${MUTED};text-decoration:underline;"`;
-	return `<tr><td bgcolor="${SURFACE}" style="background-color:${SURFACE};padding:22px 32px;"><div style="font-family:${SANS};font-size:12px;line-height:1.55;color:${MUTED};">${escapeHtml(t('statement.cadence'))}</div><div style="padding-top:6px;font-family:${SANS};font-size:12px;line-height:1.55;color:${MUTED};"><a href="${escapeHtml(links.settings)}" ${link}>${escapeHtml(t('shell.changeSettings'))}</a> &nbsp; <a href="${escapeHtml(links.unsubscribe)}" ${link}>${escapeHtml(t('shell.unsubscribe'))}</a></div></td></tr>`;
-}
-
-function htmlDocument(
+function mailBlocks(
 	input: StatementMailInput,
 	view: StatementView,
-	links: Links,
 	t: MailT,
 	locale: Locale,
-): string {
+): MailBlock[] {
 	const money = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
-	const attached =
-		input.withPdf === false
-			? ''
-			: `<tr><td style="padding:0 0 16px 0;font-family:${SANS};font-size:14px;line-height:1.5;color:${BODY};">${escapeHtml(t('statement.attached'))}</td></tr>`;
-	const button = `<tr><td style="padding:0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${BUTTON_BG}" style="background-color:${BUTTON_BG};border-radius:999px;"><a href="${escapeHtml(links.statement)}" style="display:inline-block;padding:15px 24px;font-family:${SANS};font-size:16px;line-height:1.3;font-weight:600;color:${SURFACE};text-decoration:none;border-radius:999px;">${escapeHtml(t('statement.viewStatement'))}</a></td></tr></table></td></tr>`;
-	const totals = `<tr><td style="padding:0 0 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${totalsRow(escapeHtml(t('statement.share')), money(view.shareCents), true)}${totalsRow(escapeHtml(t('statement.total')), money(input.statement.totalCents))}${totalsRow(escapeHtml(t('statement.expenses')), String(view.expenseCount))}</table></td></tr>`;
-	const eyebrow = `<tr><td style="padding:0 0 14px 0;font-family:${SANS};font-size:14px;line-height:1.4;font-weight:600;color:${MUTED};">${escapeHtml(input.wgName)}</td></tr>`;
-	const title = `<tr><td style="padding:0 0 28px 0;font-family:${SANS};font-weight:700;font-size:34px;line-height:1.1;letter-spacing:-0.03em;color:${INK};">${escapeHtml(t('statement.title', { month: view.monthName }))}</td></tr>`;
-	return `<!DOCTYPE html>
-<html lang="${htmlLang(locale)}" xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="supported-color-schemes" content="light">
-<title>${escapeHtml(t('statement.subject', { month: view.monthName }))}</title>
-</head>
-<body style="margin:0;padding:0;background-color:${PAGE_BG};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">${escapeHtml(preheader(view, t, locale))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${PAGE_BG}" style="background-color:${PAGE_BG};">
-<tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${CARD_BG}" style="width:100%;max-width:600px;background-color:${CARD_BG};border-radius:24px;border-collapse:separate;overflow:hidden;">
-${header(view.monthLabel)}
-<tr><td style="padding:32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-${eyebrow}
-${title}
-${totals}
-${statusRow(view, t, locale)}
-${attached}
-${button}
-</table></td></tr>
-${footer(links, t)}
-</table>
-</td></tr>
-</table>
-</body>
-</html>
-`;
+	const order = input.statement.members.map((member) => member.name);
+	const blocks: MailBlock[] = [
+		{
+			kind: 'rows',
+			rows: [
+				{ label: t('statement.share'), value: money(view.shareCents), strong: true },
+				{ label: t('statement.total'), value: money(input.statement.totalCents) },
+				{ label: t('statement.expenses'), value: String(view.expenseCount) },
+			],
+		},
+		{ kind: 'paragraph', text: t('statement.openAsOf', { date: view.asOf }) },
+	];
+	for (const entry of statusEntries(view, locale)) {
+		blocks.push({
+			kind: 'amount',
+			label: segmentLabel(t, entry.kind),
+			value: entry.amount,
+			tone: entry.kind === 'owes' ? 'owes' : 'settled',
+		});
+		const transfers = transferLines(entry, t, locale);
+		if (transfers.length > 0) {
+			blocks.push({
+				kind: 'rows',
+				rows: transfers.map((line) => ({
+					label: line.label,
+					value: line.amount,
+					face: { name: line.name, order },
+				})),
+			});
+		}
+	}
+	if (input.withPdf !== false) blocks.push({ kind: 'paragraph', text: t('statement.attached') });
+	return blocks;
 }
 
 /** Renders one member's statement mail: subject, inbox preview, HTML and plain text. */
@@ -300,10 +241,21 @@ export function renderStatementMail(input: StatementMailInput): StatementMail {
 		settings: `${wgBase}/settings#notifications`,
 		unsubscribe: input.unsubscribeUrl,
 	};
-	return {
-		subject: t('statement.subject', { month: view.monthName }),
+	const { monthName } = view;
+	const mail = renderBrandMail({
+		locale,
+		subject: t('statement.subject', { month: monthName }),
 		preheader: preheader(view, t, locale),
-		html: htmlDocument(input, view, links, t, locale),
-		text: plainText(input, view, links, t, locale),
-	};
+		eyebrow: input.wgName,
+		headLabel: view.monthLabel,
+		title: t('statement.title', { month: monthName }),
+		blocks: mailBlocks(input, view, t, locale),
+		button: { label: t('statement.viewStatement'), url: links.statement },
+		footerNote: t('statement.cadence'),
+		footerLinks: [
+			{ label: t('shell.changeSettings'), url: links.settings },
+			{ label: t('shell.unsubscribe'), url: links.unsubscribe },
+		],
+	});
+	return { ...mail, text: plainText(input, view, links, t, locale) };
 }

@@ -68,7 +68,7 @@ export function EntryField({
 					aria-invalid={invalid}
 					aria-describedby={described || undefined}
 					className={cn(
-						'h-auto min-h-16 rounded-3xl border-transparent bg-secondary px-5 pt-6.5 pb-2 font-semibold placeholder:font-normal @max-[14rem]:pt-2',
+						'h-auto min-h-16 rounded-3xl px-5 pt-6.5 pb-2 font-semibold placeholder:font-normal @max-[14rem]:pt-2',
 						className,
 					)}
 				/>

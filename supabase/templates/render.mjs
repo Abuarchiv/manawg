@@ -1,5 +1,5 @@
 const LEGAL_LINK =
-	/ &middot; <a href="https:\/\/manawg\.com\/(?:impressum|datenschutz)"[^>]*>[\s\S]*?<\/a>/g;
+	/ (?:&nbsp;|&middot;) <a href="https:\/\/manawg\.com\/(?:impressum|datenschutz)"[^>]*>[\s\S]*?<\/a>/g;
 
 // Points the official origins in the mail templates at another instance: `appUrl` for the app,
 // `legalUrl` for the imprint and privacy policy (scripts/supabase-auth-templates.mjs, Docker setup).

@@ -191,7 +191,7 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 				placeholder={t('reasonPlaceholder')}
 				disabled={absences.adding}
 				enterKeyHint="done"
-				className="shrink-0 border-transparent bg-secondary"
+				className="shrink-0"
 			/>
 		</SheetForm>
 	);

@@ -196,7 +196,7 @@ export function ChoreFields({
 				rows={2}
 				placeholder={tDetails('notesPlaceholder')}
 				disabled={pending}
-				className="min-h-22 shrink-0 resize-none border-transparent bg-secondary"
+				className="min-h-22 shrink-0 resize-none"
 			/>
 		</>
 	);

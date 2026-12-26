@@ -24,7 +24,6 @@ export default {
 	invitation: {
 		subject: '{inviter} te ha invitado a unirte a {wgName}',
 		title: '{inviter} te ha invitado a unirte a {wgName}.',
-		eyebrow: 'Invitación',
 		preheader:
 			'{count, plural, one {Ya hay una persona en el piso.} other {Ya hay # personas en el piso.}}',
 		captionOne: '{name} ya es miembro.',
@@ -58,7 +57,6 @@ export default {
 	soloInvite: {
 		subject: 'Aún no hay nadie más en {wgName}',
 		preheader: 'Con un enlace, tus compañeros de piso ya están dentro.',
-		eyebrow: 'Invitar',
 		title: 'Aún no hay nadie más en {wgName}.',
 		body: 'Comparte el enlace de invitación desde la app por WhatsApp, Signal o correo, y cada uno apunta sus propios gastos.',
 		button: 'Invitar a compañeros de piso',

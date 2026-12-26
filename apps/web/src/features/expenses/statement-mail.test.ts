@@ -30,6 +30,11 @@ const base = {
 	unsubscribeUrl: 'https://app.example/unsubscribe?t=x',
 };
 
+test('a transfer row puts the colour face of the other person before the name', () => {
+	const { html } = renderStatementMail(base);
+	assert.match(html, /von <span style="[^"]*background-color:#[0-9a-f]{6};[^"]*">Jo<\/span>Jonas/i);
+});
+
 test('the German statement mail is the default', () => {
 	const mail = renderStatementMail(base);
 	assert.equal(mail.subject, 'September ist abgerechnet');
@@ -37,6 +42,14 @@ test('the German statement mail is the default', () => {
 	assert.ok(mail.text.includes('Du bekommst: +60,00 €'));
 	assert.ok(mail.text.includes('  von Jonas 60,00 €'));
 	assert.deepEqual(renderStatementMail({ ...base, locale: 'de' }), mail);
+});
+
+test('the statement mail is built by the shared shell: white lockup, dark mode, plate button', () => {
+	const mail = renderStatementMail(base);
+	assert.ok(mail.html.includes('manawg-lockup.png'));
+	assert.ok(!mail.html.includes('manawg-mark-96.png'));
+	assert.ok(mail.html.includes('content="light dark"'));
+	assert.ok(mail.html.includes('radial-gradient'));
 });
 
 test('the settings footer link opens the Notifications tab, in HTML and plain text', () => {
@@ -143,7 +156,7 @@ test('the HTML escapes the WG name and transfer member names while the plain tex
 	assert.ok(!mail.html.includes('<a href="https://evil.example"'));
 	assert.ok(!mail.html.includes('<img src=x'));
 	assert.ok(mail.html.includes('&lt;a href=&quot;https://evil.example&quot;&gt;WG&lt;/a&gt;'));
-	assert.ok(mail.html.includes('from &lt;img src=x onerror=alert(1)&gt;Mia'));
+	assert.ok(mail.html.includes('&lt;img src=x onerror=alert(1)&gt;Mia'));
 	assert.ok(mail.text.includes(`  from ${memberName} €60.00`));
 	assert.ok(!mail.text.includes('&lt;'));
 });

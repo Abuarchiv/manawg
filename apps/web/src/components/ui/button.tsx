@@ -10,12 +10,14 @@ const buttonVariantsRaw = cva(
 			variant: {
 				default:
 					'bg-primary text-primary-foreground hover:bg-primary/85 active:bg-primary/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100',
+				plate: 'plate',
 				outline:
 					'border-input/60 bg-background text-foreground hover:bg-muted active:bg-muted aria-expanded:bg-muted dark:bg-transparent',
 				secondary:
 					'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] active:bg-accent aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
 				ghost:
 					'hover:bg-muted hover:text-foreground active:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground',
+				quiet: 'text-foreground underline underline-offset-4 hover:bg-muted active:bg-muted',
 				destructive:
 					'bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:bg-destructive/30 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
 				'destructive-solid':

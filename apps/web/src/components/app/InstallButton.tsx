@@ -4,14 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerClose, DrawerContent } from '@/components/ui/drawer';
-import {
-	CheckIcon,
-	DownloadIcon,
-	MoreVerticalIcon,
-	PhoneIcon,
-	PlusIcon,
-	ShareIcon,
-} from '@/components/ui/icons';
+import { DownloadIcon, MoreVerticalIcon, ShareIcon } from '@/components/ui/icons';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -22,23 +15,26 @@ import {
 	triggerInstall,
 } from '@/shared/lib/pwa-install';
 
-// Each step shows the sign the browser itself uses, so it can be found by eye.
+// A step carries the sign of the browser only where it has to be found by eye.
 const STEPS = {
 	ios: [
 		{ icon: ShareIcon, title: 'ios.share.title', detail: 'ios.share.detail' },
-		{ icon: PlusIcon, title: 'ios.home.title', detail: 'ios.home.detail' },
-		{ icon: CheckIcon, title: 'ios.add.title', detail: 'ios.add.detail' },
+		{ title: 'ios.home.title', detail: 'ios.home.detail' },
+		{ title: 'ios.add.title', detail: 'ios.add.detail' },
 	],
 	android: [
 		{ icon: MoreVerticalIcon, title: 'android.menu.title', detail: 'android.menu.detail' },
-		{ icon: PhoneIcon, title: 'android.install.title', detail: 'android.install.detail' },
-		{ icon: CheckIcon, title: 'android.confirm.title', detail: null },
+		{ title: 'android.install.title', detail: 'android.install.detail' },
+		{ title: 'android.confirm.title' },
 	],
 	desktop: [
 		{ icon: DownloadIcon, title: 'desktop.install.title', detail: 'desktop.install.detail' },
-		{ icon: CheckIcon, title: 'desktop.confirm.title', detail: null },
+		{ title: 'desktop.confirm.title' },
 	],
-} as const;
+} as const satisfies Record<
+	string,
+	readonly { icon?: typeof ShareIcon; title: string; detail?: string }[]
+>;
 
 type Props = {
 	variant?: 'primary' | 'outline';
@@ -109,22 +105,21 @@ export function InstallButton({ variant = 'outline', className, label }: Props) 
 
 function Steps({ platform }: { platform: keyof typeof STEPS }) {
 	const t = useTranslations('shell.install');
-	return STEPS[platform].map(({ icon: Icon, title, detail }) => (
-		<li key={title} className="flex items-center gap-3.5">
-			<span
-				aria-hidden
-				className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary"
-			>
-				<Icon className="size-6" />
-			</span>
-			<span className="min-w-0 flex-1 leading-snug">
-				<span className="block text-body font-semibold text-pretty">{t(title)}</span>
+	return STEPS[platform].map((step) => {
+		const Icon = 'icon' in step ? step.icon : undefined;
+		const detail = 'detail' in step ? step.detail : undefined;
+		return (
+			<li key={step.title} className="leading-snug">
+				<span className="block text-body font-semibold text-pretty">
+					{t(step.title)}
+					{Icon && <Icon aria-hidden className="ml-1.5 inline size-5 align-text-bottom" />}
+				</span>
 				{detail && (
 					<span className="block text-sm text-pretty text-muted-foreground">{t(detail)}</span>
 				)}
-			</span>
-		</li>
-	));
+			</li>
+		);
+	});
 }
 
 /**
@@ -132,13 +127,13 @@ function Steps({ platform }: { platform: keyof typeof STEPS }) {
  * on a low screen and next to enlarged text.
  */
 function HomeScreen() {
-	const other = 'aspect-square rounded-[0.85rem] bg-card/75';
+	const other = 'aspect-square rounded-[0.85rem] bg-secondary';
 	return (
 		<div
 			aria-hidden
 			className="h-44 shrink-0 overflow-hidden rounded-2xl bg-secondary pt-6 @max-[16rem]:hidden [@media(max-height:600px)]:hidden"
 		>
-			<div className="mx-auto w-64 rounded-t-[2.5rem] border-[6px] border-b-0 border-foreground/85 bg-sky px-4 pt-3">
+			<div className="mx-auto w-64 rounded-t-[2.5rem] border-[6px] border-b-0 border-foreground/85 bg-background px-4 pt-3">
 				<div className="mx-auto mb-5 h-4 w-16 rounded-full bg-foreground/85" />
 				<div className="grid grid-cols-4 gap-x-3.5 gap-y-5">
 					<div className={other} />

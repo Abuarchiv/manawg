@@ -33,7 +33,7 @@ export function AskForNewLink() {
 				{t('expiredMessage')}
 			</p>
 			<div className="flex flex-col gap-2.5">
-				<Button type="button" size="lg" onClick={() => void copy()}>
+				<Button type="button" variant="plate" size="lg" onClick={() => void copy()}>
 					{copied && <CheckIcon data-icon="inline-start" aria-hidden />}
 					{copied ? t('messageCopied') : t('copyMessage')}
 				</Button>

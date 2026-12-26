@@ -7,7 +7,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { AlertIcon, ChatIcon, CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { ThingPhoto } from '@/components/ui/thing';
 import { InviteQrButton } from '@/components/wg/InviteQrButton';
 import {
 	type CreatedInvite,
@@ -37,14 +36,19 @@ interface InviteStepProps {
 	onSkip: () => void;
 }
 
-/** The link as a messenger draws it. */
+/** The link as a messenger draws it: the preview card of /opengraph-image, then title and host. */
 function LinkCard({ title, url }: { title: string; url: string }) {
 	return (
-		<span className="flex min-w-0 items-center gap-3 rounded-2xl bg-black/15 p-2.5">
-			<span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand @max-[14rem]:hidden">
-				<ThingPhoto thing="sofa" box={56} />
-			</span>
-			<span className="flex min-w-0 flex-col">
+		<span className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-black/15">
+			{/* biome-ignore lint/performance/noImgElement: the card as the route draws it, at its own size. */}
+			<img
+				src="/opengraph-image"
+				alt=""
+				width={1200}
+				height={630}
+				className="aspect-[1200/630] w-full @max-[14rem]:hidden"
+			/>
+			<span className="flex min-w-0 flex-col p-2.5">
 				<b className="line-clamp-2 text-body leading-tight font-bold [overflow-wrap:anywhere]">
 					{title}
 				</b>
@@ -161,7 +165,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 	const whatsappHref = message ? whatsappShareUrl(message) : undefined;
 	const ready = invite !== null && !sharing;
 	// Before a share, sending is the main action; after one, going to the flat is.
-	const sendVariant = shared ? 'outline' : 'default';
+	const sendVariant = shared ? 'outline' : 'plate';
 
 	const shareLabel = sharing
 		? t('sharing')
@@ -293,7 +297,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 
 			<Button
 				type="button"
-				variant={shared ? 'default' : 'ghost'}
+				variant={shared ? 'plate' : 'quiet'}
 				size={shared ? 'lg' : 'default'}
 				onClick={onToFlat}
 				disabled={sharing}

@@ -29,7 +29,7 @@ export function ChooseStep({ accountWgs, interactive, busy, onCreate, onJoin }: 
 			<div className="flex flex-col gap-2.5">
 				<Button
 					size="lg"
-					variant={hasFlats ? 'secondary' : 'default'}
+					variant={hasFlats ? 'secondary' : 'plate'}
 					disabled={!interactive || busy}
 					onClick={onCreate}
 				>

@@ -9,7 +9,10 @@ image.
 ## Fonts
 
 Mona Sans and Inter are licensed under the SIL Open Font License 1.1. The Latin subsets of Mona Sans
-are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
+and the static Mona Sans cuts of the statement PDF are in
+[apps/web/src/shared/fonts/](apps/web/src/shared/fonts/). Inter is only there as a subset with the
+Cyrillic and Greek letters and the Latin letters, currency signs and dashes beyond Mona Sans, which
+the PDF uses for names that Mona Sans cannot draw.
 
 | Font | Copyright | Licence text |
 | --- | --- | --- |

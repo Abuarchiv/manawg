@@ -59,6 +59,7 @@ export function CalendarEntryRow({
 	todayStart: Date;
 }) {
 	const t = useTranslations('events');
+	const tRow = useTranslations('chores.row');
 	const render = useMessage();
 	const locale = useLocale() as Locale;
 	const { members, identity } = useWg();
@@ -70,7 +71,7 @@ export function CalendarEntryRow({
 
 	function details(): string {
 		if (entry.kind === 'chore') {
-			if (!member) return t('agenda.choreBadge');
+			if (!member) return tRow('free');
 			return member.id === identity.memberId ? t('agenda.you') : member.name;
 		}
 		const { occurrence } = entry;
