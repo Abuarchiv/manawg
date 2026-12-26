@@ -71,7 +71,7 @@ export default {
 	},
 	found: {
 		row: '“{name}” toevoegen als vaste last?',
-		detail: '{amount}, {count, number} keer ingevoerd met een maand ertussen',
+		detail: '{amount}, {count, number} keer ingevoerd met telkens een maand ertussen',
 		dismiss: 'Suggestie voor {name} verbergen',
 	},
 	row: {

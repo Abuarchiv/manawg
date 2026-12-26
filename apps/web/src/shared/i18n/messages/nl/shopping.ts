@@ -83,8 +83,8 @@ export default {
 		title: 'Lijst plakken',
 		confirm: '{count, number} toevoegen',
 		asText: 'Als tekst plakken',
-		skipped: 'Staat al op de lijst: {names}',
-		rest: 'Nog {count, plural, one {# artikel} other {# artikelen}}: plak de lijst daarna nog een keer.',
+		skipped: 'Al op de lijst: {names}',
+		rest: 'Nog {count, plural, one {# artikel} other {# artikelen}}: plak de lijst daarna opnieuw.',
 		nothingNew: 'Dit staat allemaal al op de lijst.',
 	},
 	addBar: {
