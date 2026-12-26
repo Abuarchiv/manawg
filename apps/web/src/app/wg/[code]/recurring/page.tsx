@@ -66,6 +66,7 @@ export default function RecurringPage() {
 	} = useRecurringPage();
 	const t = useTranslations('expenses-recurring');
 	const tCommon = useTranslations('common');
+	const titleRef = useRef<HTMLHeadingElement>(null);
 	const listRef = useRef<HTMLDivElement>(null);
 	const deletedRef = useRef(false);
 	// A link from the activity page names the entry whose sheet should be open.
@@ -102,7 +103,9 @@ export default function RecurringPage() {
 		>
 			{/* The active tab already names the page; title and counter stay for screen readers. */}
 			<header className="sr-only">
-				<h1>{t('page.title')}</h1>
+				<h1 ref={titleRef} tabIndex={-1}>
+					{t('page.title')}
+				</h1>
 				<p aria-live="polite">
 					{loading
 						? ''
@@ -135,7 +138,8 @@ export default function RecurringPage() {
 					<RecurringSuggestion
 						templates={recurringExpenses}
 						onPick={openCreate}
-						onDismiss={() => listRef.current?.focus()}
+						// The heading stays put; focusing the list would scroll the page to it.
+						onDismiss={() => titleRef.current?.focus({ preventScroll: true })}
 					/>
 				)}
 				{loading ? (

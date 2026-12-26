@@ -66,3 +66,42 @@ test('a monthly expense fills the new fixed cost and can be put away', async ({ 
 	await expect(page.getByRole('button', { name: 'Miete', exact: false }).first()).toBeVisible();
 	await expect(row).toHaveCount(0);
 });
+
+test('putting the suggestion away does not scroll a long list', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await setupMember(page);
+	const nextDueAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString();
+	const templates = Array.from({ length: 9 }, (_, index) => ({
+		id: `fixed-${index}`,
+		description: `Vertrag ${index + 1}`,
+		category: 'housing',
+		amountCents: 1000,
+		currency: 'EUR',
+		paidByMemberId: FIXTURE_WG.memberId,
+		intervalMonths: 1,
+		nextDueAt,
+		lastCreatedAt: null,
+		pausedAt: null,
+		splits: [{ debtorMemberId: FIXTURE_WG.memberId, amountCents: 1000 }],
+	}));
+	await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/expenses`, (route) =>
+		route.fulfill({ json: { expenses: [booking(5), booking(35)], payments: [] } }),
+	);
+	await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/recurring-expenses*`, (route) =>
+		route.fulfill({ json: { recurringExpenses: templates } }),
+	);
+	await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/recurring`);
+	await dismissOnboarding(page);
+
+	const dismiss = page.getByRole('button', { name: 'Vorschlag für Netflix ausblenden' });
+	await expect(dismiss).toBeVisible();
+	expect(
+		await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+	).toBeGreaterThan(150);
+	await dismiss.click();
+	await expect(dismiss).toHaveCount(0);
+	// A scroll would only start once the row is gone, and runs smoothly.
+	await page.waitForTimeout(800);
+	expect(await page.evaluate(() => window.scrollY)).toBe(0);
+	expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
+});

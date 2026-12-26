@@ -27,7 +27,7 @@ interface RecurringListProps {
 	memberId: string;
 	/** Entry with a running request. */
 	pendingId: string | null;
-	/** Focus target after deleting an entry or dismissing the suggestion; rendered even when the list is empty. */
+	/** Focus target after deleting an entry; rendered even when the list is empty. */
 	listRef: Ref<HTMLDivElement>;
 	onOpen: (recurringExpense: RecurringExpense) => void;
 	onTogglePause: (recurringExpense: RecurringExpense) => void;
