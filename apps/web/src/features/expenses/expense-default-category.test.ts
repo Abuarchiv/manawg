@@ -130,3 +130,18 @@ test('an imported row takes the category its words name, else other', () => {
 	assert.equal(importCategory('Geschenk Lisa', 'de'), 'other');
 	assert.equal(importCategory('', 'de'), 'other');
 });
+
+test('reads Portuguese rent from both sides of the Atlantic, not the hire of things', () => {
+	const rents = [
+		'Renda de janeiro',
+		'Aluguel',
+		'Aluguel do mês',
+		'Aluguer da casa',
+		'Aluguer do apartamento',
+		'Aluguer do quarto',
+	];
+	for (const description of rents)
+		assert.equal(importCategory(description, 'pt'), 'housing', description);
+	for (const description of ['Aluguer de equipamento', 'Aluguel de carro'])
+		assert.notEqual(importCategory(description, 'pt'), 'housing', description);
+});

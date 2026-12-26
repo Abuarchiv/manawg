@@ -12,6 +12,7 @@ import type { SaveBlocker } from './save-blocker';
 export function ExpenseFormFoot({
 	blocker,
 	hint,
+	fullHint,
 	missing,
 	saving,
 	label,
@@ -23,6 +24,8 @@ export function ExpenseFormFoot({
 	blocker: SaveBlocker | null;
 	/** Worth a look before saving; never in the way of it. */
 	hint: string | null;
+	/** The hint uncut, for screen readers. */
+	fullHint: string | null;
 	missing: Missing | null;
 	saving: boolean;
 	label: string;
@@ -65,7 +68,16 @@ export function ExpenseFormFoot({
 						!blocker && 'line-clamp-2 break-words',
 					)}
 				>
-					{blocker ? message(blocker.reason) : hint}
+					{blocker ? (
+						message(blocker.reason)
+					) : hint === fullHint ? (
+						hint
+					) : (
+						<>
+							<span aria-hidden="true">{hint}</span>
+							<span className="sr-only">{fullHint}</span>
+						</>
+					)}
 				</output>
 				{openCents > 0 && (
 					<Button

@@ -8,7 +8,7 @@ import type { ActionNotice } from '@/components/wg/ActionNoticeBanner';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
 import { parseValidDate } from '@/core/utils/time';
-import { findDuplicateExpense } from '@/features/expenses/duplicate-expense';
+import { findDuplicateExpense, shortTitle } from '@/features/expenses/duplicate-expense';
 import { expenseFormModeKey, expenseSubmitLabel } from '@/features/expenses/expense-form-mode';
 import {
 	type ChangedSettledShare,
@@ -205,13 +205,14 @@ function ExpenseForm({
 				)
 			: null;
 	const duplicateDate = duplicate && parseValidDate(duplicate.occurredAt);
-	const duplicateHint = duplicateDate
-		? t('duplicate.hint', {
-				day: message(dayLabel(duplicateDate, new Date(), locale, true)),
-				title: duplicate.description,
-				name: nameOf(duplicate.paidByMemberId),
-			})
-		: null;
+	const duplicateHint = (title: string) =>
+		duplicate && duplicateDate
+			? t('duplicate.hint', {
+					day: message(dayLabel(duplicateDate, new Date(), locale, true)),
+					title,
+					name: nameOf(duplicate.paidByMemberId),
+				})
+			: null;
 
 	function submit(): void {
 		if (saving || waitsForReceipt) return;
@@ -315,7 +316,11 @@ function ExpenseForm({
 						</div>
 						<ExpenseFormFoot
 							blocker={blocker}
-							hint={duplicateHint}
+							hint={
+								duplicate &&
+								duplicateHint(shortTitle(duplicate.description, nameOf(duplicate.paidByMemberId)))
+							}
+							fullHint={duplicate && duplicateHint(duplicate.description)}
 							missing={missing}
 							saving={saving}
 							label={message(submitLabel.text)}

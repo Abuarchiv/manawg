@@ -231,6 +231,24 @@ test('a matching earlier expense is pointed out and saving stays one tap', async
 	await expect.poll(() => posts.length).toBe(1);
 });
 
+test('a long title is cut in the hint so that the payer stays visible', async ({ page }) => {
+	const title = 'Wocheneinkauf beim Supermarkt und Putzsachen für die ganze Küche';
+	await mockWg(page, [pastExpense(title, 'groceries')]);
+	await page.setViewportSize({ width: 320, height: 640 });
+	await navigateToFeature(page, `/wg/${shareCode}/expenses`);
+	await dismissOnboarding(page);
+	await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
+
+	const dialog = page.getByRole('dialog');
+	await dialog.getByLabel('Betrag', { exact: true }).fill('5,00');
+	await dialog.getByLabel('Beschreibung', { exact: true }).fill(title);
+	const hint = dialog.getByRole('status').filter({ hasText: 'Schon eingetragen?' });
+	await expect(hint.getByText(`…“, bezahlt von ${memberName}`)).toBeVisible();
+	// Nothing is clamped away, and a screen reader still gets the whole title.
+	expect(await hint.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThan(2);
+	await expect(hint.locator('.sr-only')).toContainText(title);
+});
+
 test.describe('receipt reading', () => {
 	// The worker must not answer for the blocked recognition assets.
 	test.use({ serviceWorkers: 'block' });

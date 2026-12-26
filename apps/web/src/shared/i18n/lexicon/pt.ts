@@ -275,7 +275,8 @@ export default {
 				/(?<!\b(?:a|al|en) )\bcabos?\b(?! verde| da roca| de (?:gata|palos))|\btomadas?\b|extensao eletrica/,
 			bulb: /\bluz\b|eletricidade|lampada|candeeiro|\bedp\b|energia/,
 			router: /internet|\bmeo\b|(fatura|conta) d[ae] (nos|net)\b|vodafone|telemovel|wi-?fi/,
-			keys: /\brenda\b|caucao|\bchaves?\b|condominio|seguro (da casa|multirriscos)/,
+			// "aluguel" is how Brazil says rent; a bare "aluguer" is the hire of anything.
+			keys: /\brenda\b|\baluguel\b(?! d[eo] (carro|equipamento))|\baluguer d[ao] (casa|apartamento|quarto)\b|caucao|\bchaves?\b|condominio|seguro (da casa|multirriscos)/,
 			radiator: /aquecimento|aquecedor|termostato/,
 			'kettle:gas': /(?<!(com|sem) )\bgas\b|(fatura|conta) d[ae] agua|\bepal\b|botija/,
 			washing: /maquina (de lavar(?! (a )?lo(uc|ic)a)|da roupa)|secador de roupa/,
