@@ -422,3 +422,8 @@ test('the interface language reads its own half hour', () => {
 		['today half 8', 'de', '2026-12-28'],
 	]);
 });
+
+test('says whether the text names a day or only a time', () => {
+	assert.equal(parseWhen('Kino 20 Uhr', now, 'de')?.dayNamed, false);
+	assert.equal(parseWhen('morgen', now, 'de')?.dayNamed, true);
+});

@@ -86,6 +86,8 @@ export default {
 		location: 'Yer',
 		locationPlaceholder: 'Yer, örn. mutfak',
 		note: 'Not',
+		fromTitle: 'Başlıktan: {when}',
+		removeSuggestion: 'Öneriyi kaldır',
 		errors: {
 			titleMissing: 'Başlık eksik.',
 			startMissing: 'Başlangıç saati eksik.',

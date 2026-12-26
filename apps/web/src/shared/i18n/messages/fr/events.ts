@@ -86,6 +86,8 @@ export default {
 		location: 'Lieu',
 		locationPlaceholder: 'Lieu, p. ex. cuisine',
 		note: 'Note',
+		fromTitle: 'D’après le titre\u00a0: {when}',
+		removeSuggestion: 'Retirer la suggestion',
 		errors: {
 			titleMissing: 'Il manque le titre.',
 			startMissing: 'Il manque l’heure de début.',

@@ -97,6 +97,7 @@ export function EventForm({
 	onSubmit,
 	templates,
 	scope,
+	fromTitle,
 	startsSeries = false,
 	recurrence,
 	stageRef,
@@ -116,6 +117,8 @@ export function EventForm({
 	templates?: ReactNode;
 	/** One date or the whole series. */
 	scope?: ReactNode;
+	/** Says that day or time come from the title, above the day they changed. */
+	fromTitle?: ReactNode;
 	/** The day is the first one of a series, not the one that was tapped. */
 	startsSeries?: boolean;
 	recurrence?: ReactNode;
@@ -201,6 +204,7 @@ export function EventForm({
 				</EventStage>
 				<div className={SHEET_BODY}>
 					{scope}
+					{fromTitle}
 					<DayStrip
 						id={`${idPrefix}-start`}
 						label={startsSeries ? t('seriesFrom') : t('date')}

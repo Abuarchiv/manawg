@@ -86,6 +86,8 @@ export default {
 		location: 'Lugar',
 		locationPlaceholder: 'Lugar, p. ej. cocina',
 		note: 'Nota',
+		fromTitle: 'Del título: {when}',
+		removeSuggestion: 'Quitar sugerencia',
 		errors: {
 			titleMissing: 'Falta el título.',
 			startMissing: 'Falta la hora de inicio.',

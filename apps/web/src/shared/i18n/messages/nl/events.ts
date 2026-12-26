@@ -86,6 +86,8 @@ export default {
 		location: 'Locatie',
 		locationPlaceholder: 'Locatie, bijv. keuken',
 		note: 'Notitie',
+		fromTitle: 'Uit de titel: {when}',
+		removeSuggestion: 'Suggestie verwijderen',
 		errors: {
 			titleMissing: 'De titel ontbreekt.',
 			startMissing: 'De begintijd ontbreekt.',

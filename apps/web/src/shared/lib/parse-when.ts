@@ -17,6 +17,8 @@ import { timeOfDay } from './parse-when-time';
 export interface When {
 	/** `YYYY-MM-DD` */
 	day: string;
+	/** False if the text only names a time and `day` is today. */
+	dayNamed: boolean;
 	/** `HH:MM`, or null if the text names none. */
 	time: string | null;
 	/** Where the text names the day, or the time if it names no day. */
@@ -317,6 +319,7 @@ export function parseWhen(text: string, now: Date, ui: Locale): When | null {
 	if (!span) return null;
 	return {
 		day: isoDay(day?.value ?? now),
+		dayNamed: day !== null,
 		time: time?.value ?? null,
 		range: [position(span[0]), position(span[1])],
 	};
