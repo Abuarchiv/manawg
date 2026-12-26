@@ -31,7 +31,6 @@ export default {
 	},
 	agenda: {
 		you: 'Ty',
-		choreBadge: 'Grafik sprzątania',
 		done: 'Zrobione',
 		recurring: 'cykliczne',
 	},

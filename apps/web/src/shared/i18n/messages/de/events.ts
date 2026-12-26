@@ -27,7 +27,6 @@ export default {
 	},
 	agenda: {
 		you: 'Du',
-		choreBadge: 'Putzplan',
 		done: 'Erledigt',
 		recurring: 'wiederkehrend',
 	},

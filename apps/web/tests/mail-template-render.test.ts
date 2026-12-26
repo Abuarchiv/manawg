@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
 	renderTemplate,
@@ -10,8 +10,8 @@ import { LOCALES, type Locale } from '../src/shared/i18n/locale';
 import messages from '../src/shared/i18n/messages';
 
 const footer =
-	'<a href="https://app.manawg.com" style="x">app.manawg.com</a> &middot; ' +
-	'<a href="https://manawg.com/impressum" style="x">{{ if eq .Data.locale "en" }}Legal notice{{ else }}Impressum{{ end }}</a> &middot; ' +
+	'<a href="https://app.manawg.com" style="x">app.manawg.com</a> &nbsp; ' +
+	'<a href="https://manawg.com/impressum" style="x">{{ if eq .Data.locale "en" }}Legal notice{{ else }}Impressum{{ end }}</a> &nbsp; ' +
 	'<a href="https://manawg.com/datenschutz" style="x">Datenschutz</a>';
 
 test('the footer points at the app and legal pages of the instance', () => {
@@ -25,6 +25,19 @@ test('the footer points at the app and legal pages of the instance', () => {
 test('without legal pages the footer keeps only the app link', () => {
 	const out = renderTemplate(footer, 'https://wg.example.com', null);
 	assert.equal(out, '<a href="https://wg.example.com" style="x">wg.example.com</a>');
+});
+
+test('every pushed template loses its legal links on an instance without legal pages', () => {
+	const dir = new URL('../../../supabase/templates/', import.meta.url);
+	for (const name of readdirSync(dir).filter((file) => file.endsWith('.html'))) {
+		const out = renderTemplate(
+			readFileSync(new URL(name, dir), 'utf8'),
+			'https://wg.example.com',
+			null,
+		);
+		assert.doesNotMatch(out, /manawg\.com\/(?:impressum|datenschutz)/, name);
+		assert.match(out, /href="https:\/\/wg\.example\.com"[^>]*>wg\.example\.com</, name);
+	}
 });
 
 test('the password-changed mail only promises what the app does', () => {

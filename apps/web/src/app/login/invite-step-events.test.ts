@@ -202,10 +202,10 @@ test('each way of handing the link on reports its method and nothing else', asyn
 function primary(tree: unknown): Props {
 	const mains = elements(tree).filter(
 		(props) =>
-			props.variant === 'default' ||
+			props.variant === 'plate' ||
 			String(props.className ?? '')
 				.split(' ')
-				.includes('default'),
+				.includes('plate'),
 	);
 	assert.equal(mains.length, 1, 'exactly one primary control');
 	return mains[0] as Props;
@@ -241,7 +241,7 @@ test('the step previews the message flatmates receive', async () => {
 
 test('continuing is a quiet "invite later" until a share, then the main "to the flat"', async () => {
 	const before = elements(await ready()).find(flatButton);
-	assert.equal(before?.variant, 'ghost');
+	assert.equal(before?.variant, 'quiet');
 	assert.ok([before?.children].flat().includes('inviteLater'));
 
 	tap(await render(), shareButton);

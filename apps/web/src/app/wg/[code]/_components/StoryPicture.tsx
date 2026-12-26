@@ -45,7 +45,7 @@ function wordSize(text: string, most: number): CSSProperties {
 					? [2.75, 10]
 					: [most, most > 5 ? 30 : 15];
 	return {
-		fontSize: `max(1.25rem, min(${rem}rem, ${height}cqh, ${Math.round(150 / longestWord(text))}cqw))`,
+		fontSize: `max(1.25rem, min(${rem}rem, ${height}cqh, ${Math.round(130 / longestWord(text))}cqw))`,
 	};
 }
 

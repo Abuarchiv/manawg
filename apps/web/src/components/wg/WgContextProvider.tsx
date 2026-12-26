@@ -204,15 +204,14 @@ export function WgContextProvider({
 			<div className="min-h-svh bg-background" aria-busy="true">
 				<main id="main" tabIndex={-1} className="focus:outline-none">
 					<div
-						className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+0.75rem)]"
+						className="mx-auto flex w-full max-w-[var(--app-frame-width)] flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+0.5rem)]"
 						aria-label={t('loading')}
 						role="status"
 					>
-						{/* The bar at the top: title, chat and the own face. */}
-						<span aria-hidden className="flex items-center gap-2.5">
+						{/* The bar at the top: title and the own face. */}
+						<span aria-hidden className="flex items-center gap-2.5 pb-1.5">
 							<Skeleton className="mr-auto h-7 w-36 rounded-full" />
-							<Skeleton className="size-10.5 rounded-full" />
-							<Skeleton className="size-10.5 rounded-full" />
+							<Skeleton className="size-11 rounded-full" />
 						</span>
 						<SkeletonRows />
 					</div>

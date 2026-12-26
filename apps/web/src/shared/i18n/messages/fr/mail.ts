@@ -24,7 +24,6 @@ export default {
 	invitation: {
 		subject: '{inviter} t’invite à rejoindre {wgName}',
 		title: '{inviter} t’invite à rejoindre {wgName}.',
-		eyebrow: 'Invitation',
 		preheader:
 			'{count, plural, one {# personne est déjà membre.} other {# personnes sont déjà membres.}}',
 		captionOne: '{name} est déjà membre.',
@@ -59,7 +58,6 @@ export default {
 	soloInvite: {
 		subject: 'Personne d’autre pour l’instant dans {wgName}',
 		preheader: 'Un lien suffit pour que tes colocs te rejoignent.',
-		eyebrow: 'Inviter',
 		title: 'Personne d’autre n’a encore rejoint {wgName}.',
 		body: 'Partage le lien d’invitation depuis l’appli par WhatsApp, Signal ou e-mail, et chacun note ses propres dépenses.',
 		button: 'Inviter des colocs',

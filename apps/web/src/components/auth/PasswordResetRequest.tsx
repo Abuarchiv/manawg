@@ -92,7 +92,7 @@ export function PasswordResetRequest({
 				<Button
 					type="submit"
 					size="lg"
-					variant={sentTo ? 'secondary' : 'default'}
+					variant={sentTo ? 'secondary' : 'plate'}
 					disabled={busy || cooldown > 0}
 				>
 					{busy && <Spinner data-icon="inline-start" aria-hidden />}

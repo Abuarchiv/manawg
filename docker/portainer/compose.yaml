@@ -41,7 +41,7 @@ services:
       - keys:/keys
 
   db:
-    image: supabase/postgres:17.12.0.010
+    image: supabase/postgres:17.12.0.012
     restart: unless-stopped
     logging: *logging
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
@@ -141,7 +141,7 @@ services:
       retries: 20
 
   storage:
-    image: supabase/storage-api:v1.112.6
+    image: supabase/storage-api:v1.112.36
     restart: unless-stopped
     logging: *logging
     depends_on:

@@ -1,0 +1,53 @@
+# The native app in apps/mobile: types, unit tests and the JavaScript bundles for both platforms.
+# Separate from ci.yml, because a web release requires that whole run to be green and the app does
+# not ship with it.
+name: Mobile
+
+on:
+  # The app shares logic, texts and photos with the web app, so changes there can break it too.
+  pull_request:
+    paths:
+      - apps/mobile/**
+      - apps/web/src/**
+      - apps/web/public/things/**
+      - .github/actions/setup/**
+      - .github/workflows/mobile.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/mobile/**
+      - apps/web/src/**
+      - apps/web/public/things/**
+      - .github/actions/setup/**
+      - .github/workflows/mobile.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Install the app's dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: apps/mobile
+      - name: Type check
+        run: pnpm typecheck
+        working-directory: apps/mobile
+      - name: Unit tests
+        run: pnpm test
+        working-directory: apps/mobile
+      - name: Bundle for iOS and Android
+        run: pnpm bundle
+        working-directory: apps/mobile
+        env:
+          EXPO_NO_TELEMETRY: "1"

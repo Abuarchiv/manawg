@@ -11,7 +11,6 @@ export default {
 	confirmation: {
 		preheaderCode: 'Hesap oluşturma kodun. Bir saat geçerlidir.',
 		preheaderLink: 'Tek tıkla onayla, sonra giriş yapabilirsin.',
-		kicker: 'Hesap oluştur',
 		title: 'E-posta adresini onayla.',
 		codeBodyBefore: 'Bu kodu uygulamaya girerek ',
 		codeBodyAfter:
@@ -25,7 +24,6 @@ export default {
 	},
 	recovery: {
 		preheader: 'Bağlantı bir saat geçerlidir.',
-		kicker: 'Şifre',
 		title: 'Yeni bir şifre belirle.',
 		body: 'Bu hesap için yeni bir şifre istendi. Bağlantıyı kullanarak yeni şifreni belirle (en az 8 karakter).',
 		button: 'Şifreyi sıfırla',
@@ -34,7 +32,6 @@ export default {
 	},
 	magicLink: {
 		preheader: 'Bir saat geçerlidir.',
-		kicker: 'Giriş yap',
 		title: 'Giriş kodun.',
 		body: 'Bu kodu uygulamaya gir. Kod bir saat geçerlidir ve yalnızca bir kez kullanılabilir.',
 		footer: 'Bu isteği sen yapmadın mı? Kodu kimseyle paylaşma. Hesabın güvende kalır.',
@@ -42,7 +39,6 @@ export default {
 	},
 	emailChange: {
 		preheader: 'İki bağlantının da açılması gerekir, ardından yeni adres geçerli olur.',
-		kicker: 'E-postayı değiştir',
 		title: 'E-posta adresi değişikliğini onayla.',
 		body: 'ManaWG e-posta adresin değiştirilmek üzere. Eski adres: {email}, yeni adres: {newEmail}. Güvenliğin için iki adrese de birer bağlantı gönderiyoruz; ikisi de açıldığında değişiklik uygulanır.',
 		buttonHint: 'Düğme çalışmazsa:',
@@ -51,7 +47,6 @@ export default {
 	},
 	passwordChanged: {
 		preheader: 'Bunu sen yaptıysan başka bir şey yapmana gerek yok.',
-		kicker: 'Güvenlik',
 		title: 'Şifren değiştirildi.',
 		body: 'Bunu sen yaptıysan başka bir şey yapmana gerek yok. Yapmadıysan giriş sayfasındaki “Şifreni mi unuttun?” bağlantısıyla hemen yeni bir şifre belirle.',
 		button: 'Bunu ben yapmadım',

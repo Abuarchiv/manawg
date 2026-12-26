@@ -24,7 +24,6 @@ export default {
 	invitation: {
 		subject: '{inviter} nodigt je uit voor {wgName}',
 		title: '{inviter} nodigt je uit voor {wgName}.',
-		eyebrow: 'Uitnodiging',
 		preheader: '{count, plural, one {Eén persoon is al lid.} other {# personen zijn al lid.}}',
 		captionOne: '{name} is al lid.',
 		captionMany: '{names} zijn al lid.',
@@ -57,7 +56,6 @@ export default {
 	soloInvite: {
 		subject: 'Nog alleen in {wgName}',
 		preheader: 'Eén link en je huisgenoten doen mee.',
-		eyebrow: 'Uitnodigen',
 		title: 'Je bent nog alleen in {wgName}.',
 		body: 'Deel de uitnodigingslink uit de app via WhatsApp, Signal of e-mail, dan voert iedereen de eigen uitgaven in.',
 		button: 'Huisgenoten uitnodigen',

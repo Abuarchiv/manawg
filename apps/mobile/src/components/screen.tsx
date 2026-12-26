@@ -1,0 +1,206 @@
+import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
+import { Platform, RefreshControl, ScrollView, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { classifyApiError } from '@/core/http/error-codes';
+import type { Message } from '@/shared/i18n/message';
+import { SectionHead } from '~/components/section-head';
+import { AddButton, Button, MemberAvatar, ROUND_MAIN, Tappable, Typography } from '~/components/ui';
+import { errorCode } from '~/lib/api';
+import { useT } from '~/lib/i18n';
+import { usePeople } from '~/lib/people';
+import { useFlat } from '~/lib/session';
+import { GUTTER, TOUCH, useColors } from '~/lib/theme';
+import { useRefresh } from '~/lib/use-refresh';
+
+/** The tab bar on iOS is drawn over the content and the round main action stands above it. */
+const IOS_TAB_BAR = 49;
+const SECTION_GAP = 24;
+
+/** Room the tab bar takes at the bottom of a page: only where it is drawn over the content. */
+export function useTabBarRoom() {
+	const insets = useSafeAreaInsets();
+	return Platform.OS === 'ios' ? insets.bottom + IOS_TAB_BAR : 0;
+}
+
+type Loadable = {
+	data: unknown;
+	isPending: boolean;
+	error: Error | null;
+	refetch: () => Promise<unknown>;
+};
+
+/**
+ * One tab: the title with the own face at the right, pull to refresh, the loading and error states
+ * of the lists it shows, and the round main action of the page at the bottom right above the tab bar.
+ */
+export function Screen({
+	title,
+	header,
+	main,
+	queries,
+	loadError,
+	skeleton,
+	children,
+}: {
+	title: string;
+	/** Stays in place under the title while the content scrolls. */
+	header?: ReactNode;
+	/** The one main action of the page; its label is the name for screen readers. */
+	main?: { label: string; onPress: () => void };
+	queries: Loadable[];
+	/** What could not be loaded, without a full stop. */
+	loadError: Message;
+	/** The shape of the content while its first answer is on the way. */
+	skeleton: ReactNode;
+	children: () => ReactNode;
+}) {
+	const colors = useColors();
+	const { refreshing, onRefresh } = useRefresh(queries);
+	const missing = queries.some((query) => query.data === undefined);
+	const error = queries.find((query) => query.error)?.error;
+	const barRoom = useTabBarRoom();
+	return (
+		<SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+			<View style={{ paddingHorizontal: GUTTER, paddingTop: 8, paddingBottom: 12, gap: 12 }}>
+				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: TOUCH }}>
+					<Typography
+						variant="title"
+						accessibilityRole="header"
+						numberOfLines={2}
+						maxFontSizeMultiplier={1.4}
+						style={{ flex: 1 }}
+					>
+						{title}
+					</Typography>
+					<OwnFace />
+				</View>
+				{header}
+			</View>
+			<ScrollView
+				keyboardShouldPersistTaps="handled"
+				keyboardDismissMode="on-drag"
+				contentContainerStyle={{
+					paddingHorizontal: GUTTER,
+					paddingTop: 8,
+					paddingBottom: barRoom + (main ? ROUND_MAIN + 32 : 24),
+					gap: SECTION_GAP,
+				}}
+				refreshControl={
+					<RefreshControl
+						refreshing={refreshing}
+						onRefresh={onRefresh}
+						tintColor={colors.mutedForeground}
+						colors={[colors.foreground]}
+						progressBackgroundColor={colors.secondary}
+					/>
+				}
+			>
+				{missing ? (
+					error ? (
+						<LoadError lead={loadError} error={error} onRetry={onRefresh} />
+					) : (
+						skeleton
+					)
+				) : (
+					<>
+						{error ? <Outdated error={error} /> : null}
+						{children()}
+					</>
+				)}
+			</ScrollView>
+			{main ? (
+				<View
+					pointerEvents="box-none"
+					style={{ position: 'absolute', right: GUTTER, bottom: barRoom + 16 }}
+				>
+					<AddButton label={main.label} onPress={main.onPress} />
+				</View>
+			) : null}
+		</SafeAreaView>
+	);
+}
+
+/** The own face in the header: the way to the account and the flat's settings. */
+function OwnFace() {
+	const t = useT();
+	const router = useRouter();
+	const flat = useFlat();
+	const { find } = usePeople();
+	const name = find(flat.memberId)?.name;
+	if (!name) return null;
+	return (
+		<Tappable
+			accessibilityRole="button"
+			accessibilityLabel={t('shell.header.settingsLabel')}
+			onPress={() => router.push('/account')}
+			style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
+		>
+			<MemberAvatar name={name} size={36} />
+		</Tappable>
+	);
+}
+
+/** Nothing to show yet: what failed, what helps, and the way to try again. */
+export function LoadError({
+	lead,
+	error,
+	busy = false,
+	onRetry,
+}: {
+	lead: Message;
+	error?: Error;
+	busy?: boolean;
+	onRetry: () => void;
+}) {
+	const t = useT();
+	const offline = !error || classifyApiError(errorCode(error)) === 'network';
+	return (
+		<View style={{ gap: 20, paddingTop: 12 }}>
+			<View accessibilityRole="alert" style={{ gap: 4 }}>
+				<Typography variant="heading">{t(lead)}</Typography>
+				<Typography color="mutedForeground">
+					{t(offline ? 'common.errors.network' : 'common.errors.retry')}
+				</Typography>
+			</View>
+			<Button
+				variant="secondary"
+				label={t('shell.errorPage.tryAgain')}
+				busy={busy}
+				onPress={onRetry}
+				style={{ alignSelf: 'flex-start' }}
+			/>
+		</View>
+	);
+}
+
+/** A background refresh failed; what is on screen stays usable. */
+function Outdated({ error }: { error: Error }) {
+	const t = useT();
+	const offline = classifyApiError(errorCode(error)) === 'network';
+	return (
+		<Typography variant="meta" color="mutedForeground" accessibilityRole="alert">
+			{t(offline ? 'native.offline' : 'native.outdated')}
+		</Typography>
+	);
+}
+
+/** A heading and what belongs under it, 12 apart; sections are 24 apart. */
+export function Section({
+	title,
+	action,
+	onAction,
+	children,
+}: {
+	title: string;
+	action?: string;
+	onAction?: () => void;
+	children: ReactNode;
+}) {
+	return (
+		<View style={{ gap: 12 }}>
+			<SectionHead {...(action && onAction ? { action, onAction } : {})}>{title}</SectionHead>
+			{children}
+		</View>
+	);
+}

@@ -24,11 +24,11 @@ const urls = {
 	'.NewEmail': 'lina.neu@posteo.de',
 	'.Email': email,
 };
-// The mark is only hosted after deploy; point the preview at the local file.
-const markDir = pathToFileURL(resolve(import.meta.dirname, '../../apps/web/public/email/')).href;
+// The pictures are only hosted after deploy; point the preview at the local files.
+const imageDir = pathToFileURL(resolve(import.meta.dirname, '../../apps/web/public/email/')).href;
 const render = (s) =>
 	selectLocale(selectRegistration(s, registration), locale)
-		.replaceAll('https://app.manawg.com/email/', `${markDir}/`)
+		.replaceAll('https://app.manawg.com/email/', `${imageDir}/`)
 		.replace(/\{\{\s*slice \.Token (\d+) (\d+)\s*\}\}/g, (_, a, b) => token.slice(+a, +b))
 		.replace(/\{\{\s*\.Token\s*\}\}/g, token)
 		.replace(/\{\{\s*(\.\w+)\s*\}\}/g, (m, k) => urls[k] ?? m);
@@ -48,6 +48,11 @@ for (const name of Object.keys(subjects)) {
 	await writeFile(file, html);
 	await page.goto(pathToFileURL(file).href);
 	await page.screenshot({ path: resolve(out, `${name}.png`), fullPage: true });
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.screenshot({ path: resolve(out, `${name}-dark.png`), fullPage: true });
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.setViewportSize({ width: 680, height: 800 });
 	log(`${name}: ${render(subjects[name])}`);
 }
 await browser.close();

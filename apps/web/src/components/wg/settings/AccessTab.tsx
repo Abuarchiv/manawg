@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useGoogleSignIn } from '@/components/auth/google-sign-in';
 import { SocialLoginButtons, type SocialProvider } from '@/components/auth/SocialLoginButtons';
-import { KeyIcon } from '@/components/ui/icons';
 import type { OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountSignOutSection } from '@/components/wg/settings/AccountSignOutSection';
 import { AccountWgsSection } from '@/components/wg/settings/AccountWgsSection';
@@ -14,7 +13,7 @@ import { EmailChangeRow } from '@/components/wg/settings/EmailChangeRow';
 import { InvitesSection } from '@/components/wg/settings/InvitesSection';
 import { MovedOutSection } from '@/components/wg/settings/MovedOutSection';
 import { PasswordChangeRow } from '@/components/wg/settings/PasswordChangeRow';
-import { Group, Row, RowIcon } from '@/components/wg/settings/rows';
+import { Group, Row } from '@/components/wg/settings/rows';
 import type { InviteLink } from '@/components/wg/settings/use-invite-link';
 import type { Member, WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
@@ -88,17 +87,7 @@ export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTa
 							<PasswordChangeRow email={accountEmail} />
 						</>
 					)}
-					{googleLinked && (
-						<Row
-							lead={
-								<RowIcon>
-									<KeyIcon />
-								</RowIcon>
-							}
-							label={t('google')}
-							detail={t('googleLinked')}
-						/>
-					)}
+					{googleLinked && <Row label={t('google')} detail={t('googleLinked')} />}
 					{!googleLinked && googleSignIn && (
 						<div className="py-2">
 							<SocialLoginButtons

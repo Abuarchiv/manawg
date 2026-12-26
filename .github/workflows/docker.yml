@@ -75,7 +75,8 @@ jobs:
           MANAWG_VERSION: ci
         run: |
           ./docker/setup.sh
-          echo MAILPIT_PORT=18025 >> .env
+          # 443 can already be taken on the runner; the smoke test only speaks HTTP.
+          printf 'MAILPIT_PORT=18025\nHTTPS_PORT=18443\n' >> .env
           docker compose up -d --no-build
       # Its own step, so a GoTrue update that disagrees with the reset form shows by name. The
       # script fails when GoTrue is not running or not the image compose.yaml names.

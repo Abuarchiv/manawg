@@ -50,8 +50,8 @@ export function StatusCard({
 							aria-hidden
 							className={cn(
 								// On the narrowest phones the words need the room of the picture.
-								'flex size-[44px] shrink-0 items-center justify-center rounded-full transition-colors duration-300 @max-[21rem]:hidden',
-								thing ? 'bg-sky' : 'bg-brand text-on-brand',
+								'flex size-[44px] shrink-0 items-center justify-center @max-[21rem]:hidden',
+								!thing && 'rounded-full bg-brand text-on-brand',
 							)}
 						>
 							{thing ? (

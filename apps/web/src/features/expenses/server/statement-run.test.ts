@@ -79,7 +79,7 @@ test('a member who opted out after queueing is not mailed', async () => {
 	assert.equal(updates[0]?.status, 'skipped');
 });
 
-test('one PDF per WG and language is attached to every mail of the run', async () => {
+test('every mail carries the PDF made for its recipient, in their language', async () => {
 	const { transport, sent, deadlines } = fakeTransport(() => ({ kind: 'sent', providerId: 'x' }));
 	const english = { ...recipient(ID(3), 'c@example.org'), locale: 'en' as const };
 	const recipients = new Map([
@@ -92,7 +92,7 @@ test('one PDF per WG and language is attached to every mail of the run', async (
 
 	const [a, b, c] = sent.map((mail) => mail.attachments?.[0]);
 	assert.ok(a && b && c);
-	assert.equal(a.content, b.content);
+	assert.notEqual(a.content, b.content);
 	assert.notEqual(a.content, c.content);
 	assert.deepEqual(
 		[a.filename, c.filename, a.contentType],

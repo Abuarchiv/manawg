@@ -11,7 +11,6 @@ export default {
 	confirmation: {
 		preheaderCode: 'Il tuo codice per creare l’account. Valido per un’ora.',
 		preheaderLink: 'Un clic e puoi accedere.',
-		kicker: 'Crea account',
 		title: 'Conferma il tuo indirizzo e-mail.',
 		codeBodyBefore: 'Inserisci questo codice nell’app per confermare che ',
 		codeBodyAfter: ' è il tuo indirizzo. Il codice è valido per un’ora e funziona una sola volta.',
@@ -24,7 +23,6 @@ export default {
 	},
 	recovery: {
 		preheader: 'Il link è valido per un’ora.',
-		kicker: 'Password',
 		title: 'Imposta una nuova password.',
 		body: 'È stata richiesta una nuova password per questo account. Usa il link per sceglierla (almeno 8 caratteri).',
 		button: 'Reimposta password',
@@ -34,7 +32,6 @@ export default {
 	},
 	magicLink: {
 		preheader: 'Valido per un’ora.',
-		kicker: 'Accedi',
 		title: 'Il tuo codice di accesso.',
 		body: 'Inserisci questo codice nell’app. È valido per un’ora e funziona una sola volta.',
 		footer:
@@ -43,7 +40,6 @@ export default {
 	},
 	emailChange: {
 		preheader: 'Il nuovo indirizzo vale solo dopo aver aperto entrambi i link.',
-		kicker: 'Cambia e-mail',
 		title: 'Conferma il cambio del tuo indirizzo e-mail.',
 		body: 'L’indirizzo e-mail del tuo account ManaWG sta per cambiare da {email} a {newEmail}. Per la tua sicurezza inviamo un link a ciascun indirizzo; la modifica ha effetto solo quando entrambi i link sono stati aperti.',
 		buttonHint: 'Se il pulsante non funziona:',
@@ -52,7 +48,6 @@ export default {
 	},
 	passwordChanged: {
 		preheader: 'Se hai fatto tu la modifica, non devi fare altro.',
-		kicker: 'Sicurezza',
 		title: 'La tua password è stata cambiata.',
 		body: 'Se hai fatto tu la modifica, non devi fare altro. In caso contrario, imposta subito una nuova password con «Hai dimenticato la password?» nella pagina di accesso.',
 		button: 'Non ho fatto io la modifica',

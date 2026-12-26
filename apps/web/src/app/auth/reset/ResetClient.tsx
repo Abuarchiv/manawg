@@ -43,7 +43,7 @@ export function ResetClient({
 						sentTo={sentTo}
 						onSent={setSentTo}
 					/>
-					<Link href="/login" className={buttonVariants({ variant: 'ghost' })}>
+					<Link href="/login" className={buttonVariants({ variant: 'quiet' })}>
 						{ta('back')}
 					</Link>
 				</div>

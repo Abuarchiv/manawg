@@ -4,6 +4,8 @@ import { type MessageFormatElement, parse, TYPE } from '@formatjs/icu-messagefor
 import { createTranslator } from 'use-intl/core';
 
 const { default: messages } = await import('@/shared/i18n/messages');
+// The native app adds its own texts under `native`; they meet the same rules.
+const { default: nativeMessages } = await import('../../mobile/src/lib/native-messages/index.ts');
 const { STANDALONE } = await import('@/shared/i18n/standalone');
 const { DEFAULT_LOCALE, LOCALES, intlTag } = await import('@/shared/i18n/locale');
 type Locale = (typeof LOCALES)[number];
@@ -71,12 +73,13 @@ function countCategories(locale: Locale): string[] {
 	return [...reached].sort();
 }
 
-const catalogs = new Map(LOCALES.map((locale) => [locale, flatten(messages[locale] as Tree)]));
+const withNative = (locale: Locale) => ({ ...messages[locale], native: nativeMessages[locale] });
+const catalogs = new Map(LOCALES.map((locale) => [locale, flatten(withNative(locale) as Tree)]));
 const catalogOf = (locale: Locale) => catalogs.get(locale) as Map<string, string>;
 const de = catalogOf(DEFAULT_LOCALE);
 const en = catalogOf('en');
 
-function translator(locale: Locale, source: object = messages[locale]): Translate {
+function translator(locale: Locale, source: object = withNative(locale)): Translate {
 	return createTranslator({
 		locale,
 		messages: source,

@@ -11,7 +11,6 @@ export default {
 	confirmation: {
 		preheaderCode: 'Twój kod do utworzenia konta. Ważny przez godzinę.',
 		preheaderLink: 'Jedno kliknięcie i możesz się zalogować.',
-		kicker: 'Tworzenie konta',
 		title: 'Potwierdź swój adres e-mail.',
 		codeBodyBefore: 'Wpisz ten kod w aplikacji, aby potwierdzić, że adres ',
 		codeBodyAfter: ' należy do ciebie. Kod jest ważny przez godzinę i działa tylko raz.',
@@ -24,7 +23,6 @@ export default {
 	},
 	recovery: {
 		preheader: 'Link jest ważny przez godzinę.',
-		kicker: 'Hasło',
 		title: 'Ustaw nowe hasło.',
 		body: 'Ktoś poprosił o nowe hasło do tego konta. Użyj linku, aby je ustawić (co najmniej 8 znaków).',
 		button: 'Zresetuj hasło',
@@ -33,7 +31,6 @@ export default {
 	},
 	magicLink: {
 		preheader: 'Kod jest ważny przez godzinę.',
-		kicker: 'Logowanie',
 		title: 'Twój kod logowania.',
 		body: 'Wpisz ten kod w aplikacji. Jest ważny przez godzinę i działa tylko raz.',
 		footer: 'To nie ty? Nikomu nie podawaj tego kodu. Twoje konto pozostaje chronione.',
@@ -41,7 +38,6 @@ export default {
 	},
 	emailChange: {
 		preheader: 'Potrzebne są oba linki, dopiero wtedy zacznie obowiązywać nowy adres.',
-		kicker: 'Zmiana e-maila',
 		title: 'Potwierdź zmianę adresu e-mail.',
 		body: 'Twój adres w ManaWG ma się zmienić z {email} na {newEmail}. Dla twojego bezpieczeństwa wysyłamy po jednym linku na każdy z tych adresów; zmiana zacznie obowiązywać po otwarciu obu.',
 		buttonHint: 'Jeśli przycisk nie działa:',
@@ -50,7 +46,6 @@ export default {
 	},
 	passwordChanged: {
 		preheader: 'Jeśli to twoja zmiana, nie musisz nic więcej robić.',
-		kicker: 'Bezpieczeństwo',
 		title: 'Twoje hasło zostało zmienione.',
 		body: 'Jeśli to twoja zmiana, nie musisz nic więcej robić. Jeśli nie, od razu ustaw nowe hasło za pomocą opcji „Nie pamiętasz hasła?” na stronie logowania.',
 		button: 'To nie ja',

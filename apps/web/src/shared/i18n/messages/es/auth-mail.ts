@@ -11,7 +11,6 @@ export default {
 	confirmation: {
 		preheaderCode: 'Tu código para crear la cuenta. Válido durante una hora.',
 		preheaderLink: 'Un clic y ya puedes iniciar sesión.',
-		kicker: 'Crear cuenta',
 		title: 'Confirma tu dirección de correo.',
 		codeBodyBefore: 'Introduce este código en la app para confirmar que ',
 		codeBodyAfter: ' es tuya. Es válido durante una hora y solo funciona una vez.',
@@ -24,7 +23,6 @@ export default {
 	},
 	recovery: {
 		preheader: 'El enlace es válido durante una hora.',
-		kicker: 'Contraseña',
 		title: 'Elige una contraseña nueva.',
 		body: 'Alguien ha solicitado una contraseña nueva para esta cuenta. Con el enlace puedes elegirla (mínimo 8 caracteres).',
 		button: 'Restablecer contraseña',
@@ -34,7 +32,6 @@ export default {
 	},
 	magicLink: {
 		preheader: 'Válido durante una hora.',
-		kicker: 'Iniciar sesión',
 		title: 'Tu código de inicio de sesión.',
 		body: 'Introduce este código en la app. Es válido durante una hora y solo funciona una vez.',
 		footer: '¿No has sido tú? No compartas el código con nadie. Tu cuenta sigue protegida.',
@@ -42,7 +39,6 @@ export default {
 	},
 	emailChange: {
 		preheader: 'Hacen falta los dos enlaces; entonces se aplica la dirección nueva.',
-		kicker: 'Cambiar correo',
 		title: 'Confirma el cambio de tu dirección de correo.',
 		body: 'Tu dirección de ManaWG va a cambiar de {email} a {newEmail}. Por tu seguridad enviamos un enlace a cada dirección; el cambio se aplica cuando se hayan abierto los dos.',
 		buttonHint: 'Si el botón no funciona:',
@@ -51,7 +47,6 @@ export default {
 	},
 	passwordChanged: {
 		preheader: 'Si has sido tú, no hay nada más que hacer.',
-		kicker: 'Seguridad',
 		title: 'Tu contraseña se ha cambiado.',
 		body: 'Si has sido tú, no hay nada más que hacer. Si no, elige enseguida una contraseña nueva con «¿Has olvidado tu contraseña?» en la página de inicio de sesión.',
 		button: 'No he sido yo',

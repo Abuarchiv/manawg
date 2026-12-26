@@ -5,6 +5,8 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Has its own lockfile below; "apps/*" would still pull its package.json in here.
+    exclude-paths: [apps/mobile/**]
     schedule:
       interval: weekly
       day: monday
@@ -22,6 +24,15 @@ updates:
       # Runtime is Node 24 (engines.node); keep its types on the same major.
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
+
+  # The native app. Expo pins the versions that fit its SDK (`npx expo install --fix`), so only
+  # security updates arrive here.
+  - package-ecosystem: npm
+    directory: /apps/mobile
+    schedule:
+      interval: weekly
+    labels: [dependencies]
+    open-pull-requests-limit: 0
 
   - package-ecosystem: github-actions
     directory: /

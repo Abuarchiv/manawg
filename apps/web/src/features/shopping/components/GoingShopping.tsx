@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
@@ -8,7 +9,8 @@ import { apiFetch } from '@/core/infra/api-client';
 /** As long as the server does not send a second push from the same member. */
 const TOLD_MS = 2 * 60 * 60 * 1000;
 
-type Hint = 'nobody' | 'unsure' | 'offline' | 'failed';
+type Hint = 'nobody' | 'unsure';
+type Failure = 'offline' | 'failed';
 
 /** Tells the flatmates that this member is about to go shopping, so they can add what is missing. */
 export function GoingShopping({
@@ -26,6 +28,7 @@ export function GoingShopping({
 	const [told, setTold] = useState(false);
 	const [sending, setSending] = useState(false);
 	const [hint, setHint] = useState<Hint | null>(null);
+	const [failure, setFailure] = useState<Failure | null>(null);
 
 	useEffect(() => {
 		try {
@@ -48,6 +51,7 @@ export function GoingShopping({
 		if (told || sending) return;
 		setSending(true);
 		setHint(null);
+		setFailure(null);
 		const res = await apiFetch<{ sent: number; warning: string | null }>(
 			`/api/wg/${encodeURIComponent(shareCode)}/shopping/trip`,
 			{ method: 'POST', memberId },
@@ -60,7 +64,7 @@ export function GoingShopping({
 		}
 		if (res.error === 'shopping_trip_cooldown') markTold();
 		else if (res.error === 'nothing_open' || res.error === 'alone_in_flat') onListChanged();
-		else setHint(res.status === 0 ? 'offline' : 'failed');
+		else setFailure(res.status === 0 ? 'offline' : 'failed');
 	}
 
 	return (
@@ -77,6 +81,11 @@ export function GoingShopping({
 				{told && <CheckIcon aria-hidden data-icon="inline-start" />}
 				{t(told ? 'told' : 'action')}
 			</Button>
+			{failure && (
+				<Alert variant="destructive">
+					<AlertDescription>{t(failure)}</AlertDescription>
+				</Alert>
+			)}
 			<output
 				aria-live="polite"
 				className="text-center text-meta text-muted-foreground empty:hidden"

@@ -30,7 +30,6 @@ export default {
 	},
 	agenda: {
 		you: 'Sen',
-		choreBadge: 'Temizlik çizelgesi',
 		done: 'Tamamlandı',
 		recurring: 'tekrarlanan',
 	},

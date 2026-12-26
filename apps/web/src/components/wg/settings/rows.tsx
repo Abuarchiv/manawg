@@ -210,15 +210,6 @@ export function RemoveMenu({
 	);
 }
 
-/** Icon in the place of the picture, for rows without a person or a thing. */
-export function RowIcon({ children }: { children: ReactNode }) {
-	return (
-		<span aria-hidden className="flex size-12 shrink-0 items-center justify-center [&_svg]:size-7">
-			{children}
-		</span>
-	);
-}
-
 /** Photo of the thing a row or tile is about; without one it is a note from the pinboard. */
 export function TopicPhoto({ thing, box }: { thing: Thing | null; box: number }) {
 	if (thing) return <ThingPhoto thing={thing} box={box} />;

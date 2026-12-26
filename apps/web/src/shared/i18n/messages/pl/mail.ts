@@ -24,7 +24,6 @@ export default {
 	invitation: {
 		subject: '{inviter} zaprasza cię do mieszkania {wgName}',
 		title: '{inviter} zaprasza cię do mieszkania {wgName}.',
-		eyebrow: 'Zaproszenie',
 		preheader:
 			'{count, plural, one {W mieszkaniu jest już jedna osoba.} few {W mieszkaniu są już # osoby.} many {W mieszkaniu jest już # osób.} other {W mieszkaniu jest już # osoby.}}',
 		captionOne: '{name} już tu mieszka.',
@@ -58,7 +57,6 @@ export default {
 	soloInvite: {
 		subject: '{wgName}: nadal jesteś tu bez współlokatorów',
 		preheader: 'Wystarczy jeden link, żeby współlokatorzy dołączyli.',
-		eyebrow: 'Zaproś',
 		title: 'W mieszkaniu {wgName} nadal jesteś tylko ty.',
 		body: 'Udostępnij link z zaproszeniem z aplikacji przez WhatsApp, Signal lub e-mail, a każdy będzie dodawać swoje wydatki.',
 		button: 'Zaproś współlokatorów',

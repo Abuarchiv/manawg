@@ -15,7 +15,7 @@ const COMPOSE_FILES = ['compose.yaml', 'docker/portainer/compose.yaml'];
 const WORKER = 'apps/web/public/sw.js';
 
 /** The values Auth fills in, as the placeholders of the catalog texts name them. */
-const strong = (name) => `<strong style="color:#0A0A0A;font-weight:600;">{{ .${name} }}</strong>`;
+const strong = (name) => `<strong style="color:#17181A;font-weight:600;">{{ .${name} }}</strong>`;
 const PLACEHOLDERS = {
 	token: '{{ .Token }}',
 	email: strong('Email'),
@@ -30,6 +30,13 @@ export function goLocaleChain(valueByLocale) {
 	return `${branches.join('')}{{ else }}${valueByLocale[DEFAULT_LOCALE]}{{ end }}`;
 }
 
+/** A title is set large: a hyphenated word ("E-Mail-Adresse", "e-mailadres") must not break at its hyphen. */
+const keepHyphenated = (text) =>
+	text.replace(
+		/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu,
+		(word) => `<span style="white-space:nowrap;">${word}</span>`,
+	);
+
 /** Replaces `[[lang]]` and `[[authMail.x.y]]`; `catalogs` holds the auth mail texts per locale. */
 export function renderSkeleton(skeleton, catalogs) {
 	return skeleton.replace(/\[\[([\w.]+)\]\]/g, (marker, key) => {
@@ -40,9 +47,10 @@ export function renderSkeleton(skeleton, catalogs) {
 			if (root !== 'authMail' || typeof value !== 'string') {
 				throw new Error(`${marker} has no text in ${locale}`);
 			}
+			const text = key.endsWith('.title') ? keepHyphenated(value) : value;
 			return [
 				locale,
-				value.replace(/\{(\w+)\}/g, (_, name) => {
+				text.replace(/\{(\w+)\}/g, (_, name) => {
 					if (!Object.hasOwn(PLACEHOLDERS, name)) {
 						throw new Error(`${marker} in ${locale} uses unknown placeholder {${name}}`);
 					}

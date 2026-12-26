@@ -18,9 +18,9 @@ export function EntryNotices({ search }: { search: URLSearchParams }) {
 		<>
 			<LogoutNotice />
 			{NOTICES.filter(({ param, value }) => search.get(param) === value).map(({ key }) => (
-				<Alert key={key} className="mb-3 bg-background/85">
+				<Alert key={key} className="mb-3">
 					<AlertTitle>{t(`${key}.title`)}</AlertTitle>
-					<AlertDescription className="text-foreground">{t(`${key}.body`)}</AlertDescription>
+					<AlertDescription>{t(`${key}.body`)}</AlertDescription>
 				</Alert>
 			))}
 		</>

@@ -72,6 +72,7 @@ export default function GlobalError({
 						<div className="flex flex-col gap-2.5">
 							<Button
 								type="button"
+								variant="plate"
 								size="lg"
 								onClick={() => (isChunkLoadError(error) ? window.location.reload() : retry())}
 							>
@@ -82,7 +83,7 @@ export default function GlobalError({
 								{copy.toHome}
 							</a>
 							{SUPPORT_MAILTO && (
-								<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'ghost' })}>
+								<a href={SUPPORT_MAILTO} className={buttonVariants({ variant: 'quiet' })}>
 									{copy.report}
 								</a>
 							)}

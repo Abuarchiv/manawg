@@ -2,5 +2,6 @@
 apps/web/.next-*
 apps/web/test-results/
 apps/web/playwright-report/
+apps/mobile/
 **/.env.local
 **/.env.*.local

@@ -100,7 +100,8 @@ or in [Discussions](https://github.com/Abuarchiv/manawg/discussions).
   level that catches it.
 - **UI:** the app is phone-first, with one column on every screen size. Follow the
   [design language](docs/brand/design-language.md) and check light and dark mode.
-  New user-visible text goes into the catalog of every language.
+  New user-visible text goes into the catalog of every language; text only the native app needs
+  goes into `apps/mobile/src/lib/native-messages/`, in every language as well.
 - **Dependencies:** reuse what is installed. A new dependency needs a reason in the pull request.
 - **Secrets:** never commit `.env` files, keys or connection strings, not even in tests.
 - **Repository files:** local notes, plans and editor or assistant folders stay out of commits.

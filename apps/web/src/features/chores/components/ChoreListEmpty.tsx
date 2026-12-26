@@ -7,7 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ThingTile } from '@/components/ui/thing';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
-import { RowButton, RowIcon } from '@/components/wg/settings/rows';
+import { RowButton } from '@/components/wg/settings/rows';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import type { ChoreStarter } from '@/features/chores/hooks/use-chore-starter';
@@ -33,19 +33,14 @@ export function ChoreListEmpty({ starter, onOwn }: { starter: ChoreStarter; onOw
 	const render = useMessage();
 	return (
 		<Empty className="items-stretch justify-start gap-3 p-0 text-left">
-			<h2>{t('suggestions')}</h2>
+			<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+				<h2>{t('suggestions')}</h2>
+				<Button type="button" variant="secondary" className="px-4 text-meta" onClick={onOwn}>
+					<PlusIcon className="size-5" aria-hidden />
+					{t('own')}
+				</Button>
+			</div>
 			<ul className="flex flex-col">
-				<li>
-					<RowButton
-						onClick={onOwn}
-						lead={
-							<RowIcon>
-								<PlusIcon />
-							</RowIcon>
-						}
-						label={t('own')}
-					/>
-				</li>
 				{starter.open.map((template) => {
 					const { key } = template.title;
 					const title = render(template.title);

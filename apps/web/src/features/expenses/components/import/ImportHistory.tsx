@@ -5,11 +5,9 @@ import { useEffect, useState } from 'react';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { apiFetch } from '@/core/infra/api-client';
-import { cn } from '@/shared/lib/cn';
 import { IMPORT_SOURCES, SOURCE_KEYS } from './ImportSourcePicker';
 import { ImportUndo } from './ImportUndo';
 import { formatImportDate } from './import-date';
-import { SourcePicture } from './SourcePicture';
 
 interface PastImport {
 	id: string;
@@ -63,16 +61,6 @@ export function ImportHistory() {
 							key={item.id}
 							className="flex min-h-16 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2"
 						>
-							{kind && (
-								<span
-									className={cn(
-										'flex size-12 shrink-0 items-center justify-center rounded-xl',
-										'bg-secondary',
-									)}
-								>
-									<SourcePicture source={kind} size={32} />
-								</span>
-							)}
 							<span className="flex min-w-[min(100%,6.5rem)] flex-1 flex-col">
 								<span className="text-body font-semibold">{source}</span>
 								<span className="text-meta text-balance text-muted-foreground">

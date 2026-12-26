@@ -11,7 +11,6 @@ export default {
 	confirmation: {
 		preheaderCode: 'Ton code pour créer ton compte. Valable une heure.',
 		preheaderLink: 'Un clic, et tu peux te connecter.',
-		kicker: 'Créer un compte',
 		title: 'Confirme ton adresse e-mail.',
 		codeBodyBefore: 'Saisis ce code dans l’appli pour confirmer que l’adresse ',
 		codeBodyAfter:
@@ -25,7 +24,6 @@ export default {
 	},
 	recovery: {
 		preheader: 'Le lien est valable une heure.',
-		kicker: 'Mot de passe',
 		title: 'Définis un nouveau mot de passe.',
 		body: 'Quelqu’un a demandé un nouveau mot de passe pour ce compte. Utilise le lien pour choisir ton nouveau mot de passe (au moins 8 caractères).',
 		button: 'Réinitialiser le mot de passe',
@@ -34,7 +32,6 @@ export default {
 	},
 	magicLink: {
 		preheader: 'Valable une heure.',
-		kicker: 'Connexion',
 		title: 'Ton code de connexion.',
 		body: 'Saisis ce code dans l’appli. Il est valable une heure et ne fonctionne qu’une fois.',
 		footer: 'Ce n’était pas toi\u00a0? Ne communique ce code à personne. Ton compte reste protégé.',
@@ -42,7 +39,6 @@ export default {
 	},
 	emailChange: {
 		preheader: 'Les deux liens sont nécessaires pour que la nouvelle adresse s’applique.',
-		kicker: 'Changement d’adresse',
 		title: 'Confirme le changement de ton adresse e-mail.',
 		body: 'Ton adresse ManaWG va passer de {email} à {newEmail}. Pour ta sécurité, nous envoyons un lien à chacune des deux adresses\u00a0; le changement s’applique une fois les deux liens ouverts.',
 		buttonHint: 'Si le bouton ne fonctionne pas\u00a0:',
@@ -51,7 +47,6 @@ export default {
 	},
 	passwordChanged: {
 		preheader: 'Si c’était toi, tu n’as rien d’autre à faire.',
-		kicker: 'Sécurité',
 		title: 'Ton mot de passe a été modifié.',
 		body: 'Si c’était toi, tu n’as rien d’autre à faire. Sinon, définis tout de suite un nouveau mot de passe avec «\u00a0Mot de passe oublié\u00a0?\u00a0» sur la page de connexion.',
 		button: 'Ce n’était pas moi',

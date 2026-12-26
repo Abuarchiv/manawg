@@ -8,7 +8,6 @@ export default {
 	confirmation: {
 		preheaderCode: 'Dein Code zum Erstellen des Kontos. Eine Stunde gültig.',
 		preheaderLink: 'Ein Klick, dann kannst du dich anmelden.',
-		kicker: 'Konto erstellen',
 		title: 'Bestätige deine E-Mail-Adresse.',
 		codeBodyBefore: 'Gib diesen Code in der App ein, um zu bestätigen, dass ',
 		codeBodyAfter: ' dir gehört. Er ist eine Stunde gültig und funktioniert nur einmal.',
@@ -21,7 +20,6 @@ export default {
 	},
 	recovery: {
 		preheader: 'Der Link ist eine Stunde gültig.',
-		kicker: 'Passwort',
 		title: 'Neues Passwort festlegen.',
 		body: 'Jemand hat für dieses Konto ein neues Passwort angefordert. Mit dem Link legst du es fest (mindestens 8 Zeichen).',
 		button: 'Passwort zurücksetzen',
@@ -31,7 +29,6 @@ export default {
 	},
 	magicLink: {
 		preheader: 'Gültig für eine Stunde.',
-		kicker: 'Anmelden',
 		title: 'Dein Anmeldecode.',
 		body: 'Gib diesen Code in der App ein. Er ist eine Stunde gültig und funktioniert nur einmal.',
 		footer: 'Du warst das nicht? Gib den Code an niemanden weiter. Dein Konto bleibt geschützt.',
@@ -39,7 +36,6 @@ export default {
 	},
 	emailChange: {
 		preheader: 'Beide Links sind nötig, dann gilt die neue Adresse.',
-		kicker: 'E-Mail ändern',
 		title: 'Bestätige die Änderung deiner E-Mail-Adresse.',
 		body: 'Deine ManaWG-Adresse soll von {email} zu {newEmail} wechseln. Zur Sicherheit schicken wir an beide Adressen je einen Link; die Änderung gilt, sobald beide geöffnet sind.',
 		buttonHint: 'Falls der Button nicht geht:',
@@ -48,7 +44,6 @@ export default {
 	},
 	passwordChanged: {
 		preheader: 'Warst du das, ist nichts weiter zu tun.',
-		kicker: 'Sicherheit',
 		title: 'Dein Passwort wurde geändert.',
 		body: 'Warst du das, ist nichts weiter zu tun. Wenn nicht, lege sofort über „Passwort vergessen?“ auf der Anmeldeseite ein neues Passwort fest.',
 		button: 'Das war ich nicht',

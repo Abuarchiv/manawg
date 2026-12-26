@@ -80,7 +80,6 @@
 	--color-brand: var(--brand);
 	--color-on-brand: var(--on-brand);
 	--color-brand-soft: var(--brand-soft);
-	--color-sky: var(--sky);
 	--color-rose: var(--rose);
 	--color-leaf: var(--leaf);
 	--shadow-card: var(--card-shadow);
@@ -428,6 +427,96 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	border-radius: 2rem 2rem 0 0;
 	background: var(--background);
 }
+/* The engraved plate, the main button of the pages outside the flat. One gradient whose tile is
+   shifted by its radius scoops all four corners of the fill (::before); the fine line inside
+   (::after) follows them when the plate is hovered, focused or pressed. Both take their colours from
+   --primary, so on the green stage the plate is white with green words. */
+.plate {
+	--scoop: 10px;
+	--line: 3px;
+	isolation: isolate;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--primary-foreground);
+}
+.plate::before,
+.plate::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+}
+.plate::before {
+	inset: 0;
+	background: var(--primary);
+	mask: radial-gradient(var(--scoop) at var(--scoop) var(--scoop), #0000 97%, #000)
+		calc(-1 * var(--scoop)) calc(-1 * var(--scoop));
+}
+/* Two masks of which only the difference is kept leave the ring. */
+.plate::after {
+	--outer: calc(var(--scoop) + var(--line));
+	--inner: calc(var(--outer) + 1px);
+	inset: var(--line);
+	width: auto;
+	height: auto;
+	min-width: 0;
+	translate: none;
+	padding: 1px;
+	background: var(--primary-foreground);
+	mask:
+		radial-gradient(var(--outer) at var(--outer) var(--outer), #0000 97%, #000)
+		calc(-1 * (var(--line) + var(--outer))) calc(-1 * (var(--line) + var(--outer))) /
+		calc(100% + 2 * var(--line)) calc(100% + 2 * var(--line)) border-box,
+		radial-gradient(var(--inner) at var(--inner) var(--inner), #0000 97%, #000)
+		calc(-1 * (var(--line) + 1px + var(--inner))) calc(-1 * (var(--line) + 1px + var(--inner))) /
+		calc(100% + 2 * var(--line) + 2px) calc(100% + 2 * var(--line) + 2px) content-box;
+	mask-composite: exclude;
+	opacity: 0;
+	transition: opacity 150ms;
+}
+.plate:focus-visible::after,
+.plate:active::after {
+	opacity: 1;
+}
+@media (any-hover: hover) {
+	.plate:not(:disabled):hover::after {
+		opacity: 1;
+	}
+	.plate:focus-visible {
+		box-shadow: none;
+		outline: 2px solid var(--ring);
+		outline-offset: 4px;
+	}
+}
+/* The look of an inactive SubmitButton. */
+.plate:disabled {
+	color: var(--muted-foreground);
+	opacity: 1;
+}
+.plate:disabled::before {
+	background: var(--muted);
+}
+.dark .plate:disabled::before {
+	background: var(--accent);
+}
+.plate:disabled::after {
+	display: none;
+}
+@media (forced-colors: active) {
+	.plate {
+		border: 2px solid ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+	.plate:disabled {
+		border-color: GrayText;
+		color: GrayText;
+	}
+	.plate::before,
+	.plate::after {
+		display: none;
+	}
+}
 /* Titles and sums: the normal cut, a little stronger and set close. */
 @utility font-cut {
 	font-weight: 640;
@@ -499,6 +588,10 @@ html:has([data-chat-frame]) [data-app-chrome] {
 	--primary: #fff;
 	--primary-foreground: #0a6938;
 	--ring: #fff;
+	/* What the ground gives to a notice: a deeper green behind white words, 8.8:1 in both themes. */
+	--secondary: rgb(0 0 0 / 0.2);
+	--secondary-foreground: #fff;
+	--destructive-text: #fff;
 	--glass: rgb(255 255 255 / 0.16);
 	--glass-edge: rgb(255 255 255 / 0.2);
 	--glass-rim: rgb(255 255 255 / 0.25);
@@ -743,7 +836,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--brand-soft: #e2efe7;
 		--stage-top: #0a6938;
 		/* Quiet grounds behind photos of things. */
-		--sky: #e3edfa;
 		--rose: #fbe7e4;
 		--leaf: #e6f3dc;
 
@@ -776,7 +868,6 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 		--settled: #63d29a;
 		--brand: #118348;
 		--brand-soft: #173224;
-		--sky: #2a3b54;
 		--rose: #4e2f2f;
 		--leaf: #2e4424;
 		--glass: rgb(46 46 49 / 0.68);

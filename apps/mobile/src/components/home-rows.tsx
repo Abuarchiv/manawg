@@ -1,0 +1,260 @@
+import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
+import type { TodayImportantItem } from '@/composition/dashboard-today';
+import type { Story } from '@/composition/stories';
+import { formatEuroCents } from '@/core/utils/money';
+import { relativeTimeMessage } from '@/core/utils/time';
+import { getChoreStatus } from '@/features/chores/chore-status';
+import type { Chore } from '@/features/chores/components/chore-types';
+import { listFormat } from '@/shared/i18n/intl';
+import type { Locale } from '@/shared/i18n/locale';
+import type { MessageKey } from '@/shared/i18n/message';
+import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
+import { postThing } from '@/shared/things/post-thing';
+import { CheckCircle } from '~/components/check-circle';
+import { Glyph } from '~/components/glyph';
+import { Moving } from '~/components/motion';
+import { FacePair } from '~/components/payment-row';
+import { PersonThing } from '~/components/person-thing';
+import { Button, Row, RowWords, Tappable, Typography } from '~/components/ui';
+import { API_URL } from '~/lib/config';
+import { locale, useT } from '~/lib/i18n';
+import { useFlat } from '~/lib/session';
+import { TOUCH, useColors } from '~/lib/theme';
+
+/** Rows shown before "show more"; what the member owes is never folded away. */
+const ROWS_VISIBLE = 3;
+/** What the flat did, as far back as the page reads. */
+const FEED_ROWS = 10;
+
+const isDebt = (item: TodayImportantItem) => (item.amountCents ?? 0) < 0;
+
+function thingOf(item: TodayImportantItem, title: string): Thing {
+	switch (item.kind) {
+		case 'chore':
+			return choreThing(title, locale);
+		case 'shopping':
+			return groceryThing(title, locale) ?? 'tote';
+		case 'announcement':
+			return postThing(title, locale) ?? 'mailbox';
+		case 'recurring':
+			return expenseThing(title, locale);
+		case 'absence':
+			return 'suitcase';
+		default:
+			return 'receipt';
+	}
+}
+
+/**
+ * One thing that is open for the member: a chore, what they owe, the shopping list, a post, an
+ * absence or a bill. Only what has a tab here leads anywhere; the member's own chores carry the
+ * ring that completes them.
+ */
+function TodayRow({
+	item,
+	name,
+	chore,
+	done,
+	onComplete,
+}: {
+	item: TodayImportantItem;
+	/** Whom an absence is about, for the face on its picture. */
+	name: string | undefined;
+	/** The member's own chore in this row. */
+	chore: Chore | undefined;
+	done: boolean;
+	onComplete: (chore: Chore) => void;
+}) {
+	const t = useT();
+	const colors = useColors();
+	const router = useRouter();
+	const title = typeof item.title === 'string' ? item.title : t(item.title);
+	const detail = typeof item.detail === 'string' ? item.detail : t(item.detail);
+	// "You owe Lena" and the sum belong together; the sum goes below.
+	const sum =
+		item.amountCents === undefined
+			? undefined
+			: formatEuroCents(Math.abs(item.amountCents), item.currency, { locale });
+	const go =
+		item.kind === 'chore'
+			? () => router.navigate('/chores')
+			: item.kind === 'shopping'
+				? () => router.navigate('/shopping')
+				: item.kind === 'debt'
+					? () => router.navigate('/expenses')
+					: item.kind === 'recurring'
+						? () => void WebBrowser.openBrowserAsync(API_URL + item.href)
+						: undefined;
+	const words = (
+		<>
+			{item.people ? (
+				<FacePair from={item.people[0] ?? ''} {...(item.people[1] ? { to: item.people[1] } : {})} />
+			) : (
+				<PersonThing things={[thingOf(item, title)]} name={name} />
+			)}
+			<View style={{ flex: 1, minWidth: 0 }}>
+				<Typography variant="strong" numberOfLines={2}>
+					{sum ? `${title} ${detail}` : title}
+				</Typography>
+				<Typography
+					variant="meta"
+					color={item.tone === 'danger' && !sum ? 'destructiveText' : 'mutedForeground'}
+					numberOfLines={2}
+				>
+					{sum ?? detail}
+				</Typography>
+			</View>
+			{item.kind === 'recurring' ? (
+				<Glyph name="share" size={20} color={colors.mutedForeground} />
+			) : null}
+		</>
+	);
+	if (!chore) return <Row {...(go ? { onPress: go } : {})}>{words}</Row>;
+	return (
+		<Row>
+			<Tappable
+				accessibilityRole="button"
+				onPress={() => router.navigate('/chores')}
+				scale={0.98}
+				style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+			>
+				{words}
+			</Tappable>
+			<Tappable
+				accessibilityRole="button"
+				accessibilityLabel={t(
+					`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt).action}`,
+					{
+						title: chore.title,
+					},
+				)}
+				accessibilityState={{ busy: done, disabled: done }}
+				disabled={done}
+				onPress={() => onComplete(chore)}
+				style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
+			>
+				<CheckCircle checked={done} />
+			</Tappable>
+		</Row>
+	);
+}
+
+/** What is open for the member, below the stage; after three rows the rest folds away. */
+export function TodayRows({
+	items,
+	chores,
+	absentees,
+	doneIds,
+	onComplete,
+	nameOf,
+}: {
+	items: TodayImportantItem[];
+	chores: Chore[];
+	/** Member of each absence by its id. */
+	absentees: ReadonlyMap<string, string>;
+	doneIds: ReadonlySet<string>;
+	onComplete: (chore: Chore) => void;
+	nameOf: (memberId: string | undefined) => string | undefined;
+}) {
+	const t = useT();
+	const [open, setOpen] = useState(false);
+	const surplus = items.filter((item) => !isDebt(item)).slice(ROWS_VISIBLE);
+	const shown = open ? items : items.filter((item) => !surplus.includes(item));
+	return (
+		<View>
+			<LayoutAnimationConfig skipEntering>
+				{shown.map((item) => {
+					const chore =
+						item.kind === 'chore' && item.isPersonal
+							? chores.find(({ id }) => id === item.entityId)
+							: undefined;
+					return (
+						<Moving key={`${item.kind}:${item.entityId ?? item.href}`}>
+							<TodayRow
+								item={item}
+								name={nameOf(item.entityId ? absentees.get(item.entityId) : undefined)}
+								chore={chore}
+								done={chore ? doneIds.has(chore.id) : false}
+								onComplete={onComplete}
+							/>
+						</Moving>
+					);
+				})}
+			</LayoutAnimationConfig>
+			{surplus.length > 0 ? (
+				<Button
+					variant="secondary"
+					label={
+						open ? t('home.forYou.showLess') : t('home.forYou.showMore', { count: surplus.length })
+					}
+					onPress={() => setOpen((value) => !value)}
+					style={{ marginTop: 8 }}
+				/>
+			) : null}
+		</View>
+	);
+}
+
+const KIND_THING: Record<Story['kind'], (subject: string, ui: Locale) => Thing | undefined> = {
+	chore: choreThing,
+	expense: expenseThing,
+	shopping: groceryThing,
+	announcement: postThing,
+};
+
+/** The photos that tell a story; a shopping trip without a matching grocery is a tote. */
+function storyThings({ kind, subjects }: Story): Thing[] {
+	const things = new Set<Thing>();
+	for (const subject of subjects) {
+		const thing = KIND_THING[kind](subject, locale);
+		if (thing) things.add(thing);
+	}
+	if (things.size === 0 && kind === 'shopping') things.add('tote');
+	return [...things].slice(0, 2);
+}
+
+const FEED_PLACE = { chore: '/chores', expense: '/expenses', shopping: '/shopping' } as const;
+
+/** What the flat did, one row each: the thing, who did what and when, the sum of an expense. */
+export function FeedRows({ stories }: { stories: Story[] }) {
+	const t = useT();
+	const router = useRouter();
+	const flat = useFlat();
+	return (
+		<View>
+			{stories
+				.filter(
+					(story): story is Story & { kind: keyof typeof FEED_PLACE } =>
+						story.kind !== 'announcement',
+				)
+				.slice(0, FEED_ROWS)
+				.map((story) => {
+					const own = story.memberId === flat.memberId;
+					const who = own ? t('home.stories.you') : story.memberName;
+					const did = t(`home.feed.did.${story.kind}` as MessageKey, { self: own ? 'yes' : 'no' });
+					return (
+						<Row
+							key={`${story.memberId}:${story.timestamp}`}
+							onPress={() => router.navigate(FEED_PLACE[story.kind])}
+							label={`${listFormat(locale).format(story.subjects)}, ${who} ${did}`}
+						>
+							<PersonThing things={storyThings(story)} name={story.memberName} />
+							<RowWords
+								title={listFormat(locale).format(story.subjects)}
+								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, Date.now(), locale))}`}
+							/>
+							{story.amountCents === undefined ? null : (
+								<Typography variant="amount">
+									{formatEuroCents(story.amountCents, story.currency ?? 'EUR', { locale })}
+								</Typography>
+							)}
+						</Row>
+					);
+				})}
+		</View>
+	);
+}

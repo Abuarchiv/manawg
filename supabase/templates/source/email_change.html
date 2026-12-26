@@ -7,37 +7,37 @@
 <meta name="supported-color-schemes" content="light dark">
 <title>ManaWG</title>
 <style>
+@font-face{font-family:'Mona Sans';font-style:normal;font-weight:200 900;src:url(https://app.manawg.com/email/mona-sans-latin.woff2) format('woff2');}
+@font-face{font-family:'Mona Sans';font-style:normal;font-weight:200 900;src:url(https://app.manawg.com/email/mona-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:400;src:url(https://app.manawg.com/email/newsreader-latin.woff2) format('woff2');}
+</style>
+<style>
 :root{color-scheme:light dark;supported-color-schemes:light dark;}
 @media (prefers-color-scheme: dark){
-body,table[style*="background-color:#F5F5F5"]{background-color:#0A0A0A!important;}
-table[bgcolor="#FFFFFF"]{background-color:#171717!important;border-color:#2E2E2E!important;}
-td[bgcolor="#FAFAFA"]{background-color:#0F0F0F!important;}
-div[style*="background-color:#F5F5F5"]{background-color:#262626!important;}
-[style*="#E5E5E5"]{border-color:#2E2E2E!important;}
-[style*="color:#0A0A0A"]{color:#FAFAFA!important;}
+body,[bgcolor="#FFFFFF"]{background-color:#0F0F10!important;}
+[style*="radial-gradient"]{background:radial-gradient(circle at 0 0,#0F0F10 9.5px,rgba(15,15,16,0) 10.5px) left top/11px 11px no-repeat,radial-gradient(circle at 100% 0,#0F0F10 9.5px,rgba(15,15,16,0) 10.5px) right top/11px 11px no-repeat,radial-gradient(circle at 0 100%,#0F0F10 9.5px,rgba(15,15,16,0) 10.5px) left bottom/11px 11px no-repeat,radial-gradient(circle at 100% 100%,#0F0F10 9.5px,rgba(15,15,16,0) 10.5px) right bottom/11px 11px no-repeat,#0A6938!important;}
+[style*="color:#17181A"]{color:#F6F5F2!important;}
 [style*="color:#404040"]{color:#D4D4D4!important;}
-[style*="color:#737373"]{color:#A3A3A3!important;}
-[style*="color:#E7000B"]{color:#FF6467!important;}
-[style*="background-color:#E7000B"]{background-color:#FF6467!important;}
-[style*="color:#14874E"]{color:#3FCF8E!important;}
-[style*="background-color:#14874E"]{background-color:#3FCF8E!important;}
+[style*="color:#66686B"]{color:#A4A5A8!important;}
+[style*="color:#B32A19"]{color:#FF9C8D!important;}
+[style*="color:#17784A"]{color:#63D29A!important;}
 }
 </style>
 </head>
-<body style="margin:0;padding:0;background-color:#F5F5F5;">
+<body style="margin:0;padding:0;background-color:#FFFFFF;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">[[authMail.emailChange.preheader]]</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5F5F5" style="background-color:#F5F5F5;">
-<tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:100%;max-width:600px;background-color:#FFFFFF;border-radius:24px;border-collapse:separate;overflow:hidden;">
-<tr><td bgcolor="#0A6938" style="background-color:#0A6938;padding:22px 32px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle" style="padding-right:10px;"><img src="https://app.manawg.com/email/manawg-mark-96-light.png" width="24" height="20" alt="" style="display:block;width:24px;height:20px;border:0;"></td><td valign="middle" style="font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-weight:700;font-size:17px;line-height:1;letter-spacing:-0.02em;color:#FFFFFF;">ManaWG</td></tr></table></td></tr>
-<tr><td style="padding:32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="padding:0 0 20px 0;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:#737373;">[[authMail.emailChange.kicker]]</td></tr>
-<tr><td style="padding:0 0 20px 0;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-weight:700;font-size:30px;line-height:1.12;letter-spacing:-0.025em;color:#0A0A0A;">[[authMail.emailChange.title]]</td></tr>
-<tr><td style="padding:0 0 20px 0;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.65;color:#404040;">[[authMail.emailChange.body]]</td></tr>
-<tr><td style="padding:0 0 20px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#0A6938" style="background-color:#0A6938;border-radius:999px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 24px;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:1.3;font-weight:600;color:#FAFAFA;text-decoration:none;border-radius:999px;">[[authMail.confirmButton]]</a></td></tr></table></td></tr>
-<tr><td style="padding:4px 0 0 0;"><div style="font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:1.5;color:#737373;padding-bottom:6px;">[[authMail.emailChange.buttonHint]]</div><a href="{{ .ConfirmationURL }}" style="font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:1.5;color:#404040;text-decoration:none;word-break:break-all;">{{ .ConfirmationURL }}</a></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#0A6938" style="width:100%;max-width:600px;background-color:#0A6938;border-collapse:separate;">
+<tr><td bgcolor="#0A6938" style="background-color:#0A6938;padding:24px 28px 0 28px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><img src="https://app.manawg.com/email/manawg-lockup.png" width="114" height="20" alt="ManaWG" style="display:block;width:114px;height:20px;border:0;font-family:'Mona Sans',Arial,sans-serif;font-size:18px;font-weight:700;line-height:20px;color:#FFFFFF;"></td></tr></table></td></tr>
+<tr><td bgcolor="#0A6938" style="background-color:#0A6938;padding:32px 28px 0 28px;"><h1 style="margin:0;word-break:break-word;overflow-wrap:anywhere;font-family:Newsreader, Georgia, 'Times New Roman', serif;font-weight:400;font-size:36px;line-height:1.08;color:#FFFFFF;">[[authMail.emailChange.title]]</h1></td></tr>
+<tr><td bgcolor="#0A6938" style="background-color:#0A6938;padding:20px 0 0 0;font-size:0;line-height:0;"><img src="https://app.manawg.com/email/plate-house.png" width="600" height="120" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>
+<tr><td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:28px 28px 0 0;padding:32px 28px 28px 28px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;">
+<tr><td style="padding:0 0 18px 0;word-break:break-word;overflow-wrap:anywhere;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:15px;line-height:1.65;color:#404040;">[[authMail.emailChange.body]]</td></tr>
+<tr><td style="padding:6px 0 20px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#0A6938" style="background-color:#0A6938;background:radial-gradient(circle at 0 0,#FFFFFF 9.5px,rgba(255,255,255,0) 10.5px) left top/11px 11px no-repeat,radial-gradient(circle at 100% 0,#FFFFFF 9.5px,rgba(255,255,255,0) 10.5px) right top/11px 11px no-repeat,radial-gradient(circle at 0 100%,#FFFFFF 9.5px,rgba(255,255,255,0) 10.5px) left bottom/11px 11px no-repeat,radial-gradient(circle at 100% 100%,#FFFFFF 9.5px,rgba(255,255,255,0) 10.5px) right bottom/11px 11px no-repeat,#0A6938;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 34px;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;">[[authMail.confirmButton]]</a></td></tr></table></td></tr>
+<tr><td style="padding:4px 0 0 0;"><div style="font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px;line-height:1.5;color:#66686B;padding-bottom:6px;">[[authMail.emailChange.buttonHint]]</div><a href="{{ .ConfirmationURL }}" style="font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:1.5;color:#404040;text-decoration:none;word-break:break-all;">{{ .ConfirmationURL }}</a></td></tr>
+<tr><td style="padding:16px 0 0 0;"><div style="font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:1.55;color:#66686B;">[[authMail.emailChange.footer]]</div><div style="padding-top:6px;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:1.55;color:#66686B;"><a href="https://app.manawg.com" style="color:#66686B;text-decoration:underline;">app.manawg.com</a> &nbsp; <a href="https://manawg.com/impressum" style="color:#66686B;text-decoration:underline;">[[authMail.legalNotice]]</a> &nbsp; <a href="https://manawg.com/datenschutz" style="color:#66686B;text-decoration:underline;">[[authMail.privacyPolicy]]</a></div></td></tr>
 </table></td></tr>
-<tr><td bgcolor="#FAFAFA" style="background-color:#FAFAFA;padding:22px 32px;"><div style="font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:12px;line-height:1.55;color:#737373;">[[authMail.emailChange.footer]]</div><div style="padding-top:6px;font-family:'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:11px;line-height:1.55;color:#737373;"><a href="https://app.manawg.com" style="color:#737373;text-decoration:none;">app.manawg.com</a> &nbsp; <a href="https://manawg.com/impressum" style="color:#737373;text-decoration:none;">[[authMail.legalNotice]]</a> &nbsp; <a href="https://manawg.com/datenschutz" style="color:#737373;text-decoration:none;">[[authMail.privacyPolicy]]</a></div></td></tr>
 </table>
 </td></tr>
 </table>

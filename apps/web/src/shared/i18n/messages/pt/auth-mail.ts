@@ -11,7 +11,6 @@ export default {
 	confirmation: {
 		preheaderCode: 'O teu código para criar a conta. Válido durante uma hora.',
 		preheaderLink: 'Um clique e já podes iniciar sessão.',
-		kicker: 'Criar conta',
 		title: 'Confirma o teu endereço de e-mail.',
 		codeBodyBefore: 'Introduz este código na app para confirmares que ',
 		codeBodyAfter: ' te pertence. O código é válido durante uma hora e só funciona uma vez.',
@@ -24,7 +23,6 @@ export default {
 	},
 	recovery: {
 		preheader: 'O link é válido durante uma hora.',
-		kicker: 'Palavra-passe',
 		title: 'Define uma nova palavra-passe.',
 		body: 'Alguém pediu uma nova palavra-passe para esta conta. Usa o link para a escolheres (pelo menos 8 caracteres).',
 		button: 'Repor palavra-passe',
@@ -34,7 +32,6 @@ export default {
 	},
 	magicLink: {
 		preheader: 'Válido durante uma hora.',
-		kicker: 'Iniciar sessão',
 		title: 'O teu código de início de sessão.',
 		body: 'Introduz este código na app. É válido durante uma hora e só funciona uma vez.',
 		footer: 'Não foste tu? Não partilhes o código com ninguém. A tua conta continua protegida.',
@@ -42,7 +39,6 @@ export default {
 	},
 	emailChange: {
 		preheader: 'É preciso abrir os dois links; só então o novo endereço passa a valer.',
-		kicker: 'Alterar e-mail',
 		title: 'Confirma a alteração do teu endereço de e-mail.',
 		body: 'O teu endereço no ManaWG vai mudar de {email} para {newEmail}. Para tua segurança, enviamos um link para cada endereço; a alteração só é aplicada depois de abertos os dois links.',
 		buttonHint: 'Se o botão não funcionar:',
@@ -51,7 +47,6 @@ export default {
 	},
 	passwordChanged: {
 		preheader: 'Se foste tu, não precisas de fazer mais nada.',
-		kicker: 'Segurança',
 		title: 'A tua palavra-passe foi alterada.',
 		body: 'Se foste tu, não precisas de fazer mais nada. Caso contrário, define já uma nova palavra-passe através de “Esqueceste-te da palavra-passe?” na página de início de sessão.',
 		button: 'Não fui eu',

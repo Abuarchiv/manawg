@@ -207,12 +207,14 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	if (multi) {
 		return (
 			<PublicFrame>
-				<EntryStage {...stageProps} photo="banquet">
-					<EntryNotices search={searchParams} />
-					<Headline id="flats-heading" size={t('membership.title')}>
-						{t('membership.title')}
-					</Headline>
-				</EntryStage>
+				<div className={cn(STAGE_COLUMN, 'flex-1')}>
+					<EntryStage {...stageProps} photo="house">
+						<EntryNotices search={searchParams} />
+						<Headline id="flats-heading" size={t('membership.title')}>
+							{t('membership.title')}
+						</Headline>
+					</EntryStage>
+				</div>
 				<StageSheet className="gap-6">
 					<FlatList flats={memberships} labelledBy="flats-heading" />
 					{account}

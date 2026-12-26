@@ -119,7 +119,7 @@ export function EmailCodeForm({
 						error={errorText('invalid-email')}
 					/>
 					{formErrorBox}
-					<Button type="submit" size="lg" disabled={busy !== null}>
+					<Button type="submit" variant="plate" size="lg" disabled={busy !== null}>
 						{busy === 'code-request' && <Spinner data-icon="inline-start" aria-hidden />}
 						{signUp ? t('signUp.submit') : t('code.send')}
 					</Button>
@@ -157,14 +157,14 @@ export function EmailCodeForm({
 				/>
 				{resendNotice && <output className="text-sm">{t('code.resent')}</output>}
 				{formErrorBox}
-				<Button type="submit" size="lg" disabled={busy !== null}>
+				<Button type="submit" variant="plate" size="lg" disabled={busy !== null}>
 					{busy === 'code-verify' && <Spinner data-icon="inline-start" aria-hidden />}
 					{signUp ? t('signUp.confirm') : t('code.submit')}
 				</Button>
 				<div className="-mt-2 flex flex-col">
 					<Button
 						type="button"
-						variant="ghost"
+						variant="quiet"
 						onClick={() => void auth.resend()}
 						disabled={busy !== null || cooldown > 0}
 					>
@@ -173,7 +173,7 @@ export function EmailCodeForm({
 					</Button>
 					<Button
 						type="button"
-						variant="ghost"
+						variant="quiet"
 						onClick={auth.changeAddress}
 						disabled={busy !== null}
 					>

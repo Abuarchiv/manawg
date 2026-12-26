@@ -288,7 +288,7 @@ function Conversation({
 					)}
 					<div className="flex min-w-0 items-end gap-2.5">
 						<MemberAvatar name={identity.name} size={32} className="mb-1.5 @max-[14rem]:hidden" />
-						<InputGroup className="min-w-0 flex-1 items-end rounded-[1.375rem] bg-transparent has-[[data-slot=input-group-control]:focus-visible]:border-foreground/40 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+						<InputGroup className="min-w-0 flex-1 items-end rounded-[1.375rem]">
 							<InputGroupTextarea
 								ref={replyRef}
 								value={replyDraft.draft}

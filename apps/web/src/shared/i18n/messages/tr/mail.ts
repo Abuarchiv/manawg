@@ -24,7 +24,6 @@ export default {
 	invitation: {
 		subject: '{inviter} seni eve davet ediyor: {wgName}',
 		title: '{inviter} seni eve davet ediyor: {wgName}.',
-		eyebrow: 'Davet',
 		preheader: '{count, plural, one {Evde zaten bir kişi var.} other {Evde zaten # kişi var.}}',
 		captionOne: '{name} zaten üye.',
 		captionMany: 'Zaten üye olanlar: {names}.',
@@ -55,7 +54,6 @@ export default {
 	soloInvite: {
 		subject: '{wgName}: hâlâ tek başınasın',
 		preheader: 'Tek bir bağlantıyla ev arkadaşların katılır.',
-		eyebrow: 'Davet et',
 		title: '{wgName}: hâlâ tek başınasın.',
 		body: 'Davet bağlantısını uygulamadan WhatsApp, Signal veya e-postayla paylaş, herkes kendi giderlerini eklesin.',
 		button: 'Ev arkadaşı davet et',

@@ -24,7 +24,6 @@ export default {
 	invitation: {
 		subject: '{inviter} ti invita nella casa {wgName}',
 		title: '{inviter} ti invita nella casa {wgName}.',
-		eyebrow: 'Invito',
 		preheader:
 			'{count, plural, one {Una persona ne fa già parte.} other {# persone ne fanno già parte.}}',
 		captionOne: '{name} ne fa già parte.',
@@ -58,7 +57,6 @@ export default {
 	soloInvite: {
 		subject: 'In {wgName} ci sei ancora solo tu',
 		preheader: 'Basta un link e i coinquilini entrano.',
-		eyebrow: 'Invita',
 		title: 'In {wgName} per ora ci sei solo tu.',
 		body: 'Condividi il link di invito dall’app con WhatsApp, Signal o e-mail, così ognuno inserisce le proprie spese.',
 		button: 'Invita i coinquilini',

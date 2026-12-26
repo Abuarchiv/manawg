@@ -179,7 +179,13 @@ export function OfflineClient() {
 					{notice}
 				</output>
 				{canSend && (
-					<Button type="button" size="lg" onClick={() => void send()} aria-busy={syncing}>
+					<Button
+						type="button"
+						variant="plate"
+						size="lg"
+						onClick={() => void send()}
+						aria-busy={syncing}
+					>
 						{syncing && <Spinner data-icon="inline-start" aria-hidden />}
 						{t(syncing ? 'sending' : 'send')}
 					</Button>
@@ -187,18 +193,24 @@ export function OfflineClient() {
 				{online && (
 					<Link
 						href={lastWg ? wgHref(lastWg.code) : '/'}
-						className={buttonVariants({ size: 'lg', variant: canSend ? 'secondary' : 'default' })}
+						className={buttonVariants({ size: 'lg', variant: canSend ? 'secondary' : 'plate' })}
 					>
 						{lastWg ? t('backTo', { name: lastWg.name }) : t('home')}
 					</Link>
 				)}
 				{status === 'guest' && (
-					<Link href="/login" className={buttonVariants({ size: 'lg' })}>
+					<Link href="/login" className={buttonVariants({ variant: 'plate', size: 'lg' })}>
 						{t('signIn')}
 					</Link>
 				)}
 				{!online && status !== 'guest' && (
-					<Button type="button" size="lg" onClick={() => void recheck()} aria-busy={checking}>
+					<Button
+						type="button"
+						variant="plate"
+						size="lg"
+						onClick={() => void recheck()}
+						aria-busy={checking}
+					>
 						{checking && <Spinner data-icon="inline-start" aria-hidden />}
 						{t(checking ? 'checking' : 'recheck')}
 					</Button>

@@ -9,14 +9,27 @@ image.
 ## Fonts
 
 Mona Sans, Newsreader and Inter are licensed under the SIL Open Font License 1.1. The Latin and
-Latin Extended subsets of Mona Sans and Newsreader are in
-[apps/web/src/shared/fonts/](apps/web/src/shared/fonts/).
+Latin Extended subsets of Mona Sans and Newsreader and the static Mona Sans cuts of the statement
+PDF are in [apps/web/src/shared/fonts/](apps/web/src/shared/fonts/). Inter is only there as a subset
+with the Cyrillic and Greek letters and the Latin letters, currency signs and dashes beyond Mona
+Sans, which the PDF uses for names that Mona Sans cannot draw.
 
 | Font | Copyright | Licence text |
 | --- | --- | --- |
 | Mona Sans | Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona" | [Mona-Sans-OFL.txt](apps/web/public/licenses/Mona-Sans-OFL.txt) |
 | Newsreader | Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader) | [Newsreader-OFL.txt](apps/web/public/licenses/Newsreader-OFL.txt) |
 | Inter | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | [Inter-OFL.txt](apps/web/public/licenses/Inter-OFL.txt) |
+
+## Native app
+
+The app in [apps/mobile/](apps/mobile/) uses the fonts Mona Sans (Copyright 2022 The Mona Sans
+Project Authors, https://github.com/github/mona-sans) and Newsreader (Copyright 2020 The Newsreader
+Project Authors, https://github.com/productiontype/Newsreader), both under the SIL Open Font License
+1.1. They are installed by pnpm as `@expo-google-fonts/mona-sans` and
+`@expo-google-fonts/newsreader`, which contain the licence texts.
+
+The app shows the photos in [apps/web/public/things/](apps/web/public/things/). Their credits and
+licence are in [CREDITS.md](apps/web/public/things/CREDITS.md).
 
 ## shadcn/ui
 

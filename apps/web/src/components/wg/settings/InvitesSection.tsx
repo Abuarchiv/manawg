@@ -10,7 +10,7 @@ import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { inviteDate } from '@/components/wg/settings/InviteSheet';
-import { RemoveMenu, Row, RowIcon } from '@/components/wg/settings/rows';
+import { RemoveMenu, Row } from '@/components/wg/settings/rows';
 import {
 	type InviteLink,
 	type InviteList,
@@ -118,15 +118,7 @@ export function InvitesSection({
 						return (
 							<li key={invite.id}>
 								<Row
-									lead={
-										invite.createdByName ? (
-											<MemberAvatar name={invite.createdByName} size={48} />
-										) : (
-											<RowIcon>
-												<InviteIcon />
-											</RowIcon>
-										)
-									}
+									lead={<MemberAvatar name={invite.createdByName ?? ''} size={48} />}
 									label={
 										<>
 											{t('createdBy', creator)}{' '}

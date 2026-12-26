@@ -1,2 +1,4 @@
 packages:
   - "apps/*"
+  # Its own pnpm workspace with its own lockfile, see docs/development.md.
+  - "!apps/mobile"

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { formatEuroCents } from '@/core/utils/money';
 import { DEFAULT_LOCALE, htmlLang, LOCALES, type Locale } from '@/shared/i18n/locale';
-import { MAIL_DARK_STYLE } from './dark-mode';
+import { MAIL_DARK_STYLE, mailFontStyle, OWES, SETTLED } from './dark-mode';
 
 // The mail footer links the operator's legal pages when the instance has them, read at load time.
 process.env.NEXT_PUBLIC_LEGAL_URL = 'https://legal.example.test';
@@ -30,27 +30,31 @@ const followUp = (locale: Locale) =>
 
 // Touchpoints rules: one thought per mail, no exclamation mark, amounts in the text, button present.
 
+const welcome = renderWelcomeMail({ firstName: 'Lina' });
+const invitation = renderInvitationMail({
+	inviterName: 'Lina',
+	wgName: 'Kastanienallee',
+	inviteToken: 'aB3_-xYz09aB3_-xYz09kQ',
+	memberNames: ['Lina', 'Jonas', 'Mira'],
+});
+const reminder = renderReminderMail({
+	wgName: 'Kastanienallee',
+	shareCode: 'KST48210',
+	creditorName: 'Jonas',
+	amountCents: 2340,
+	oldestDebtAgeDays: 9,
+	items: [
+		{ description: 'Einkauf Edeka', date: '25.09.', cents: 1420 },
+		{ description: 'Klopapier', date: '30.09.', cents: 920 },
+	],
+	unsubscribeUrl: `${APP_ORIGIN}/api/email/unsubscribe?t=y`,
+});
+const deleted = renderAccountDeletedMail();
 const ALL = [
-	renderWelcomeMail({ firstName: 'Lina' }),
-	renderInvitationMail({
-		inviterName: 'Lina',
-		wgName: 'Kastanienallee',
-		inviteToken: 'aB3_-xYz09aB3_-xYz09kQ',
-		memberNames: ['Lina', 'Jonas', 'Mira'],
-	}),
-	renderReminderMail({
-		wgName: 'Kastanienallee',
-		shareCode: 'KST48210',
-		creditorName: 'Jonas',
-		amountCents: 2340,
-		oldestDebtAgeDays: 9,
-		items: [
-			{ description: 'Einkauf Edeka', date: '25.09.', cents: 1420 },
-			{ description: 'Klopapier', date: '30.09.', cents: 920 },
-		],
-		unsubscribeUrl: `${APP_ORIGIN}/api/email/unsubscribe?t=y`,
-	}),
-	renderAccountDeletedMail(),
+	welcome,
+	invitation,
+	reminder,
+	deleted,
 	renderSoloInviteMail({
 		wgName: 'Kastanienallee',
 		shareCode: 'KST48210',
@@ -69,14 +73,18 @@ test('no mail shouts: subjects and texts carry no exclamation mark', () => {
 test('every mail renders a full HTML document and a text body', () => {
 	for (const mail of ALL) {
 		assert.match(mail.html, /<!DOCTYPE html>/);
-		assert.ok(mail.html.includes('manawg-mark-96-light.png'), 'mark in the head');
+		assert.ok(mail.html.includes('manawg-lockup.png'), 'lockup in the head');
 		assert.ok(mail.text.length > 40);
 	}
 });
 
+test('the invitation head shows the engraving of the invitation page', () => {
+	assert.ok(invitation.html.includes('/email/plate-banquet.png'));
+	assert.ok(welcome.html.includes('/email/plate-house.png'));
+});
+
 test('invitation carries the invitation link, its lifetime and who is already in', () => {
-	const mail = ALL[1];
-	assert.ok(mail);
+	const mail = invitation;
 	assert.equal(mail.subject, 'Lina lädt dich in die WG Kastanienallee ein');
 	assert.ok(mail.text.includes(`${APP_ORIGIN}/invite/aB3_-xYz09aB3_-xYz09kQ`));
 	assert.ok(!mail.text.includes('KST48210'));
@@ -86,12 +94,11 @@ test('invitation carries the invitation link, its lifetime and who is already in
 });
 
 test('reminder names the creditor and amount in the subject and lists the items', () => {
-	const mail = ALL[2];
-	assert.ok(mail);
+	const mail = reminder;
 	assert.equal(mail.subject, `Noch offen bei Jonas: ${formatEuroCents(2340)}`);
 	assert.equal(mail.preheader, 'Offen seit 9 Tagen.');
 	assert.ok(mail.text.includes(`Einkauf Edeka (25.09.) ${formatEuroCents(1420)}`));
-	assert.ok(mail.html.includes('#E7000B'), 'owed amount uses the debt colour');
+	assert.ok(mail.html.includes(OWES), 'owed amount uses the debt colour');
 	assert.ok(mail.text.includes(`Abbestellen: ${APP_ORIGIN}/api/email/unsubscribe?t=y`));
 });
 
@@ -114,11 +121,11 @@ test('html escapes user supplied names', () => {
 	assert.ok(mail.html.includes('WG &amp; Co'));
 });
 
-test('every mail renders a dark mode: colour-scheme meta, dark block, both mark images', () => {
+test('every mail renders a dark mode: colour-scheme meta, dark block, the white lockup', () => {
 	for (const mail of ALL) {
 		assert.ok(mail.html.includes('content="light dark"'), mail.subject);
 		assert.ok(mail.html.includes(MAIL_DARK_STYLE), mail.subject);
-		assert.ok(mail.html.includes('manawg-mark-96-light.png'), mail.subject);
+		assert.ok(mail.html.includes('manawg-lockup.png'), mail.subject);
 	}
 });
 
@@ -127,8 +134,12 @@ test('the Supabase auth templates carry the same dark block as the app mails', (
 	for (const name of readdirSync(dir).filter((file) => file.endsWith('.html'))) {
 		const html = readFileSync(new URL(name, dir), 'utf8');
 		assert.ok(html.includes(MAIL_DARK_STYLE), name);
+		assert.ok(
+			html.includes(mailFontStyle().replaceAll(APP_ORIGIN, 'https://app.manawg.com')),
+			name,
+		);
 		assert.ok(html.includes('content="light dark"'), name);
-		assert.ok(html.includes('manawg-mark-96-light.png'), name);
+		assert.ok(html.includes('manawg-lockup.png'), name);
 	}
 });
 
@@ -148,7 +159,8 @@ test('the plain-text welcome and farewell mails name the brand once in the first
 			assert.equal(text.split('\n')[0], 'ManaWG', locale);
 		}
 	}
-	assert.equal(ALL[1]?.text.split('\n')[0], 'ManaWG · Einladung');
+	assert.equal(invitation.text.split('\n')[0], 'ManaWG');
+	assert.equal(reminder.text.split('\n')[0], 'ManaWG · Kastanienallee');
 });
 
 test('reminder mail explains items that do not add up to the netted amount', () => {
@@ -300,13 +312,13 @@ test('the invitation people block keeps emoji and short names well-formed', () =
 	});
 	assert.ok(mail.html.isWellFormed());
 	assert.ok(!mail.html.includes('\uFFFD'));
-	assert.ok(mail.html.includes('>😀<'));
-	assert.ok(mail.html.includes('>A<'));
+	assert.ok(mail.html.includes('>😀M<'));
+	assert.ok(mail.html.includes('>An<'));
 });
 
 test('German stays the default and an explicit de renders the same mail', () => {
-	assert.deepEqual(renderWelcomeMail({ firstName: 'Lina', locale: 'de' }), ALL[0]);
-	assert.deepEqual(renderAccountDeletedMail('de'), ALL[3]);
+	assert.deepEqual(renderWelcomeMail({ firstName: 'Lina', locale: 'de' }), welcome);
+	assert.deepEqual(renderAccountDeletedMail('de'), deleted);
 });
 
 const SUPABASE_DIR = new URL('../../../../../supabase/templates/', import.meta.url);
@@ -413,7 +425,7 @@ test('move-out mail lists who the leaver owes and who owes them, per currency, i
 	assert.match(mail.text, /To Jonas\s+−/);
 	assert.ok(mail.text.includes('−'), 'a debt carries a minus sign');
 	assert.ok(mail.text.includes('From Unknown'), 'a person who left is shown as unknown');
-	assert.ok(mail.html.includes('#E7000B') && mail.html.includes('#14874E'));
+	assert.ok(mail.html.includes(OWES) && mail.html.includes(SETTLED));
 	assert.ok(mail.text.includes(unsubscribeUrl));
 	const settled = renderMoveOutMail({
 		wgName: 'Kastanienallee',
