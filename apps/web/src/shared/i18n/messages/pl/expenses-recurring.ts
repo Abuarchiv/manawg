@@ -71,7 +71,7 @@ export default {
 	found: {
 		row: 'Dodać „{name}” jako stałą opłatę?',
 		detail: '{amount}, zapisano {count, number} razy w miesięcznych odstępach',
-		dismiss: 'Ukryj propozycję dla {name}',
+		dismiss: 'Ukryj propozycję: {name}',
 	},
 	row: {
 		openDetails: 'Otwórz szczegóły:',

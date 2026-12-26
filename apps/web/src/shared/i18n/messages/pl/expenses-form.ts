@@ -83,7 +83,7 @@ export default {
 		never: 'Nigdy',
 		repeatHint: 'Doda się ponownie {date} i będzie widoczne w Stałych opłatach.',
 		readReceipt: 'Odczytaj kwotę z paragonu',
-		readingReceipt: 'Odczytywanie paragonu …',
+		readingReceipt: 'Odczytywanie paragonu…',
 		receiptFound: 'Rozpoznano: {details}',
 		receiptApply: 'Użyj',
 		receiptNothing: 'Nie znaleziono kwoty na paragonie.',

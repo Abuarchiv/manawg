@@ -84,7 +84,7 @@ export default {
 		confirm: 'Dodaj {count, number}',
 		asText: 'Wklej jako tekst',
 		skipped: 'Już na liście: {names}',
-		rest: '{count, plural, one {Jeszcze # rzecz} few {Jeszcze # rzeczy} many {Jeszcze # rzeczy} other {Jeszcze # rzeczy}}: potem wklej listę jeszcze raz.',
+		rest: '{count, plural, one {Jeszcze # rzecz} few {Jeszcze # rzeczy} many {Jeszcze # rzeczy} other {Jeszcze # rzeczy}}: potem wklej listę ponownie.',
 		nothingNew: 'To wszystko już jest na liście.',
 	},
 	addBar: {
