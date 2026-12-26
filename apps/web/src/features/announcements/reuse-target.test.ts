@@ -28,6 +28,10 @@ test('guesses where a text is most likely to go', () => {
 test('two entries are a list, also of other things; two groceries suggest the shopping list', () => {
 	assert.equal(isList('Spülmittel\nBatterien\nMüllbeutel'), true);
 	assert.equal(isList('Milch morgen'), false);
+	// A price is no entry, in digits or with a currency word of any language.
+	for (const text of ['Klopapier gekauft, 4,50 €', 'Klopapier gekauft, 4,50 Euro', 'Pizza, 12€']) {
+		assert.equal(isList(text), false, text);
+	}
 	assert.equal(isList('Wer hat Milch, Brot?'), false);
 	assert.equal(isShoppingList('2 Milch\nBrot', 'de'), true);
 	assert.equal(isShoppingList('Vermieter anrufen\nZähler ablesen', 'de'), false);

@@ -224,6 +224,11 @@ test('a pasted list is split into items, decimal commas stay', () => {
 	]);
 });
 
+test('an amount alone is no entry of a list', () => {
+	const text = 'Milch, 4,50 €, 12€\n3 Euro\n20 zł\n150 Türk Lirası\n2 Brot\nEuro\n🥛';
+	assert.deepEqual(splitShoppingList(text), ['Milch', '2 Brot', 'Euro', '🥛']);
+});
+
 test('an English "of" after a bare amount is not part of the name', () => {
 	for (const ui of ['de', 'en', 'es'] as const) {
 		assert.deepEqual(parseShoppingInput('2 of oat milk', ui), { name: 'oat milk', quantity: '2' });
