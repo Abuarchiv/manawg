@@ -83,7 +83,7 @@ export default {
 		confirm: '{count, number} ürün ekle',
 		asText: 'Metin olarak yapıştır',
 		skipped: 'Zaten listede: {names}',
-		rest: '{count, plural, one {# ürün daha} other {# ürün daha}}: sonra listeyi tekrar yapıştır.',
+		rest: '{count, plural, one {# ürün daha var} other {# ürün daha var}}: ekledikten sonra listeyi tekrar yapıştır.',
 		nothingNew: 'Bunların hepsi zaten listede.',
 	},
 	addBar: {

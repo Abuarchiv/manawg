@@ -83,7 +83,7 @@ export default {
 		never: 'Asla',
 		repeatHint: '{date} tarihinde kendiliğinden yeniden eklenir ve Sabit giderler altında görünür.',
 		readReceipt: 'Tutarı fişten oku',
-		readingReceipt: 'Fiş okunuyor …',
+		readingReceipt: 'Fiş okunuyor…',
 		receiptFound: 'Okunan: {details}',
 		receiptApply: 'Kullan',
 		receiptNothing: 'Fişte tutar bulunamadı.',
