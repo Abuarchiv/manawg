@@ -82,8 +82,8 @@ export default {
 		readingReceipt: 'Beleg wird gelesen …',
 		receiptFound: 'Erkannt: {details}',
 		receiptApply: 'Übernehmen',
-		receiptNothing: 'Auf dem Beleg nichts gefunden.',
-		receiptMatches: 'Der Beleg passt zu deinen Angaben.',
+		receiptNothing: 'Auf dem Beleg keinen Betrag gefunden.',
+		receiptMatches: 'Der Betrag passt schon.',
 	},
 	duplicate: {
 		hint: 'Schon eingetragen? {day}: „{title}“, bezahlt von {name}',

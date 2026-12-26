@@ -230,3 +230,63 @@ test('a matching earlier expense is pointed out and saving stays one tap', async
 	await dialog.getByRole('button', { name: 'Ausgabe speichern' }).click();
 	await expect.poll(() => posts.length).toBe(1);
 });
+
+test.describe('receipt reading', () => {
+	// The worker must not answer for the blocked recognition assets.
+	test.use({ serviceWorkers: 'block' });
+
+	const PHOTO = {
+		name: 'receipt.png',
+		mimeType: 'image/png',
+		buffer: Buffer.from(
+			'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+			'base64',
+		),
+	};
+
+	async function openExpenses(page: Page, query = ''): Promise<void> {
+		await navigateToFeature(page, `/wg/${shareCode}/expenses${query}`);
+		await dismissOnboarding(page);
+	}
+
+	async function mockReceiptWg(page: Page): Promise<void> {
+		await mockWg(page, []);
+		await page.route('**/api/upload/sign', (route) => route.fulfill({ status: 503, json: {} }));
+	}
+
+	test('replacing the kept draft drops the picture picked for it', async ({ page }) => {
+		await mockReceiptWg(page);
+		await openExpenses(page);
+		await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Wocheneinkauf');
+		await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Behalten' }).click();
+		await expect(dialog).toBeHidden();
+
+		await openExpenses(page, '?new=1&desc=Milch');
+		await dialog.locator('input[type="file"]').setInputFiles(PHOTO);
+		const read = dialog.getByRole('button', { name: 'Betrag vom Beleg lesen' });
+		await expect(read).toBeVisible();
+		await dialog.getByRole('button', { name: /und „Milch“ übernehmen/ }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Entwurf verwerfen' }).click();
+		await expect(dialog.getByLabel('Beschreibung', { exact: true })).toHaveValue('Milch');
+		await expect(read).toHaveCount(0);
+	});
+
+	test('a reading that fails keeps the focus on the button for another try', async ({ page }) => {
+		test.setTimeout(90_000);
+		await mockReceiptWg(page);
+		await page.context().route('**/tesseract/**', (route) => route.abort());
+		await openExpenses(page);
+		await page.getByRole('button', { name: 'Ausgabe hinzufügen' }).first().click();
+		const dialog = page.getByRole('dialog');
+		await dialog.locator('input[type="file"]').setInputFiles(PHOTO);
+		const read = dialog.getByRole('button', { name: 'Betrag vom Beleg lesen' });
+		await read.click();
+		await expect(dialog.getByRole('alert').filter({ hasText: /Texterkennung|Bild/ })).toBeVisible({
+			timeout: 60_000,
+		});
+		await expect(read).toBeFocused();
+	});
+});

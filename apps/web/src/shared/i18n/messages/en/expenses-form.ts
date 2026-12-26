@@ -86,8 +86,8 @@ export default {
 		readingReceipt: 'Reading receipt …',
 		receiptFound: 'Found: {details}',
 		receiptApply: 'Apply',
-		receiptNothing: 'Nothing found on the receipt.',
-		receiptMatches: 'The receipt matches what you entered.',
+		receiptNothing: 'No amount found on the receipt.',
+		receiptMatches: 'The amount already matches.',
 	},
 	duplicate: {
 		hint: 'Already entered? {day}: “{title}”, paid by {name}',

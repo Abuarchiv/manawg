@@ -86,8 +86,8 @@ export default {
 		readingReceipt: 'Odczytywanie paragonu …',
 		receiptFound: 'Rozpoznano: {details}',
 		receiptApply: 'Użyj',
-		receiptNothing: 'Nic nie znaleziono na paragonie.',
-		receiptMatches: 'Paragon zgadza się z tym, co masz wpisane.',
+		receiptNothing: 'Nie znaleziono kwoty na paragonie.',
+		receiptMatches: 'Kwota już się zgadza.',
 	},
 	duplicate: {
 		hint: 'Już dodane? {day}: „{title}”, płatność: {name}',

@@ -88,8 +88,8 @@ export default {
 		readingReceipt: 'Lecture du justificatif …',
 		receiptFound: 'Reconnu : {details}',
 		receiptApply: 'Reprendre',
-		receiptNothing: 'Rien trouvé sur le justificatif.',
-		receiptMatches: 'Le justificatif correspond à ta saisie.',
+		receiptNothing: 'Aucun montant trouvé sur le justificatif.',
+		receiptMatches: 'Le montant correspond déjà.',
 	},
 	duplicate: {
 		hint: 'Déjà saisi\u00a0? {day}\u00a0: «\u00a0{title}\u00a0», payé par {name}',

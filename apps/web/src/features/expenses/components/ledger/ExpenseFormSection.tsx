@@ -179,6 +179,7 @@ function ExpenseForm({
 	});
 	// Saving while the receipt still uploads would book the expense without it.
 	const [imageUploading, setImageUploading] = useState(false);
+	const [receiptFile, setReceiptFile] = useState<File | null>(null);
 	const waitsForReceipt = imageUploading && !missing && !wrong;
 	const blocker: SaveBlocker | null = waitsForReceipt
 		? { reason: { key: 'expenses-form.blocked.uploading' } }
@@ -298,6 +299,8 @@ function ExpenseForm({
 								onSplitOpenChange={setSplitOpen}
 								imageUploading={imageUploading}
 								onImageUploadingChange={setImageUploading}
+								receiptFile={receiptFile}
+								onReceiptFileChange={setReceiptFile}
 								descriptionId={EXPENSE_DESCRIPTION_FIELD_ID}
 								onDescriptionEnter={() => onEnter(EXPENSE_AMOUNT_FIELD_ID, amountStr)}
 								formErrorRef={formErrorRef}
@@ -337,7 +340,10 @@ function ExpenseForm({
 				open={replaceOpen}
 				onOpenChange={setReplaceOpen}
 				prefillDescription={form.pendingPrefill?.description ?? null}
-				onReplace={handlers.onReplacePrefill}
+				onReplace={() => {
+					setReceiptFile(null);
+					handlers.onReplacePrefill();
+				}}
 			/>
 			<CloseDraftDialog
 				open={confirmClose}

@@ -1,5 +1,5 @@
 import { useLocale } from 'next-intl';
-import { type RefObject, useState } from 'react';
+import type { RefObject } from 'react';
 import { type ActionNotice, ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import type { Member } from '@/components/wg/WgContextProvider';
 import { formatCentsInput } from '@/core/utils/amount';
@@ -51,6 +51,9 @@ interface ExpenseFormFieldsProps {
 	onSplitOpenChange: (open: boolean) => void;
 	imageUploading: boolean;
 	onImageUploadingChange: (uploading: boolean) => void;
+	/** The picture picked in this sheet; a stored one is not read again. */
+	receiptFile: File | null;
+	onReceiptFileChange: (file: File | null) => void;
 	descriptionId: string;
 	onDescriptionEnter: () => void;
 	formErrorRef: RefObject<HTMLDivElement | null>;
@@ -76,6 +79,8 @@ export function ExpenseFormFields({
 	onSplitOpenChange,
 	imageUploading,
 	onImageUploadingChange,
+	receiptFile,
+	onReceiptFileChange,
 	descriptionId,
 	onDescriptionEnter,
 	formErrorRef,
@@ -93,8 +98,6 @@ export function ExpenseFormFields({
 	/** An expense entered for the first time: no edit, no fixed cost. */
 	const isNewExpense = !savesTemplate && !isEditingExpense && !isQueued && !form.recurringSourceId;
 	const locale = useLocale() as Locale;
-	// The picture picked in this sheet; a stored one is not read again.
-	const [receiptFile, setReceiptFile] = useState<File | null>(null);
 	return (
 		// The shadow keeps the ground white when the scroll area bounces at its end.
 		<div className="relative -mt-7 flex flex-1 flex-col gap-4 rounded-t-[1.75rem] bg-popover px-5 pt-4 pb-3 shadow-[0_12rem_0_var(--popover)]">
@@ -104,7 +107,7 @@ export function ExpenseFormFields({
 				pendingPrefillDescription={form.pendingPrefill?.description ?? null}
 				draftKept={form.draftKept}
 				onClearDraft={() => {
-					setReceiptFile(null);
+					onReceiptFileChange(null);
 					onClearDraft();
 				}}
 				isEditingQueued={isQueued}
@@ -168,7 +171,7 @@ export function ExpenseFormFields({
 					setImageUrl={form.setImageUrl}
 					uploading={imageUploading}
 					onUploadingChange={onImageUploadingChange}
-					onPick={setReceiptFile}
+					onPick={onReceiptFileChange}
 					disabled={saving}
 				/>
 				{/* The parser reads euro receipts only. */}
@@ -182,6 +185,7 @@ export function ExpenseFormFields({
 							occurredOn: extras.occurredOn,
 							datePicked: extras.pickedOccurredOn !== null,
 						}}
+						uploading={imageUploading}
 						disabled={saving}
 						onApply={({ amountCents, description, occurredOn }) => {
 							if (amountCents) {

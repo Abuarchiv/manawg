@@ -1,6 +1,7 @@
 import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
 import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
-import type { Locale } from '@/shared/i18n/locale';
+import { dateTimeFormat } from '@/shared/i18n/intl';
+import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 
 /** What `parseReceipt` read. */
 export interface ReadReceipt {
@@ -25,9 +26,6 @@ export interface ReceiptFormValues {
 	datePicked: boolean;
 }
 
-export const foundNothing = ({ amountCents, merchant, date }: ReadReceipt): boolean =>
-	!amountCents && !merchant?.trim() && !date;
-
 /** A typed title and a picked day win over the receipt. Null if it would change nothing. */
 export function receiptSuggestion(
 	receipt: ReadReceipt,
@@ -45,4 +43,19 @@ export function receiptSuggestion(
 	const day = receipt.date?.slice(0, 10) ?? null;
 	const occurredOn = current.datePicked || day === current.occurredOn ? null : day;
 	return amountCents || description || occurredOn ? { amountCents, description, occurredOn } : null;
+}
+
+/** What there is to say about a read receipt. It "matches" only if its amount was read. */
+export function receiptOutcome(receipt: ReadReceipt, current: ReceiptFormValues, locale: Locale) {
+	const suggestion = receiptSuggestion(receipt, current, locale);
+	if (suggestion) return { kind: 'offer' as const, suggestion };
+	return { kind: receipt.amountCents ? ('matches' as const) : ('nothing' as const) };
+}
+
+/** A day of another year names it, so that it does not pass for a recent one. */
+export function receiptDay(day: string, locale: Locale, now: Date): string {
+	const withYear = !day.startsWith(`${now.getFullYear()}-`);
+	return dateTimeFormat(locale, { ...dayMonthOptions(locale, withYear), timeZone: 'UTC' }).format(
+		new Date(day),
+	);
 }

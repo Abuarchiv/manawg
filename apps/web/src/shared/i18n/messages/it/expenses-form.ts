@@ -86,8 +86,8 @@ export default {
 		readingReceipt: 'Lettura della ricevuta …',
 		receiptFound: 'Rilevato: {details}',
 		receiptApply: 'Usa',
-		receiptNothing: 'Nessun dato trovato sulla ricevuta.',
-		receiptMatches: 'La ricevuta corrisponde a quello che hai inserito.',
+		receiptNothing: 'Nessun importo trovato sulla ricevuta.',
+		receiptMatches: 'L’importo corrisponde già.',
 	},
 	duplicate: {
 		hint: 'Già inserita? {day}: «{title}», pagata da {name}',

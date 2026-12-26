@@ -85,8 +85,8 @@ export default {
 		readingReceipt: 'Leyendo el ticket …',
 		receiptFound: 'Detectado: {details}',
 		receiptApply: 'Usar',
-		receiptNothing: 'No se ha encontrado nada en el ticket.',
-		receiptMatches: 'El ticket coincide con lo que has escrito.',
+		receiptNothing: 'No se ha encontrado ningún importe en el ticket.',
+		receiptMatches: 'El importe ya coincide.',
 	},
 	duplicate: {
 		hint: '¿Ya está anotado? {day}: «{title}», pagado por {name}',

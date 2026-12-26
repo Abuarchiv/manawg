@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { foundNothing, receiptSuggestion } = await import('./receipt-suggestion');
+const { receiptDay, receiptOutcome, receiptSuggestion } = await import('./receipt-suggestion');
 const { DESCRIPTION_MAX_LENGTH } = await import('./expense-constants');
 
 const receipt = { amountCents: 368, merchant: 'REWE', date: '2026-12-28T12:00:00.000Z' };
@@ -24,17 +24,23 @@ test('a typed title and a picked day stay; a different amount is offered', () =>
 	});
 });
 
-test('a form that already matches gets no offer, though something was read', () => {
+test('a form that already matches gets no offer, only word that the amount matches', () => {
 	const done = { ...current, amountStr: '3.68', description: 'x', occurredOn: '2026-12-28' };
 	assert.equal(receiptSuggestion(receipt, done, 'en'), null);
-	assert.equal(foundNothing(receipt), false);
+	assert.deepEqual(receiptOutcome(receipt, done, 'en'), { kind: 'matches' });
 });
 
-test('a receipt without amount, shop or day found nothing', () => {
-	const empty = { amountCents: null, merchant: null, date: null };
-	assert.equal(foundNothing(empty), true);
-	assert.equal(foundNothing({ ...empty, amountCents: 0 }), true);
-	assert.equal(receiptSuggestion(empty, current, 'de'), null);
+test('an amount that was never read is not said to match', () => {
+	const typed = { ...current, amountStr: '50', description: 'Wocheneinkauf' };
+	const unread = { amountCents: null, merchant: 'REWE Markt', date: null };
+	assert.deepEqual(receiptOutcome(unread, typed, 'de'), { kind: 'nothing' });
+	assert.deepEqual(receiptOutcome({ ...unread, amountCents: 0 }, typed, 'de'), { kind: 'nothing' });
+});
+
+test('a day of another year is shown with its year', () => {
+	const now = new Date('2026-12-29T12:00:00.000Z');
+	assert.equal(receiptDay('2026-12-28', 'de', now), '28.12.');
+	assert.equal(receiptDay('2025-12-28', 'de', now), '28.12.2025');
 });
 
 test('a long shop name is cut to the length of a title', () => {

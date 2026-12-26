@@ -85,8 +85,8 @@ export default {
 		readingReceipt: 'Bon wordt gelezen …',
 		receiptFound: 'Herkend: {details}',
 		receiptApply: 'Overnemen',
-		receiptNothing: 'Niets gevonden op de bon.',
-		receiptMatches: 'De bon klopt met wat je hebt ingevuld.',
+		receiptNothing: 'Geen bedrag gevonden op de bon.',
+		receiptMatches: 'Het bedrag klopt al.',
 	},
 	duplicate: {
 		hint: 'Al ingevoerd? {day}: “{title}”, betaald door {name}',

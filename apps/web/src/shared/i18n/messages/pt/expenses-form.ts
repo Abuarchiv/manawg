@@ -85,8 +85,8 @@ export default {
 		readingReceipt: 'A ler o talão …',
 		receiptFound: 'Reconhecido: {details}',
 		receiptApply: 'Usar',
-		receiptNothing: 'Não foi encontrado nada no talão.',
-		receiptMatches: 'O talão coincide com o que escreveste.',
+		receiptNothing: 'Não foi encontrado nenhum valor no talão.',
+		receiptMatches: 'O valor já coincide.',
 	},
 	duplicate: {
 		hint: 'Já registada? {day}: «{title}», paga por {name}',

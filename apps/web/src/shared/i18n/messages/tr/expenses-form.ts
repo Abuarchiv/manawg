@@ -86,8 +86,8 @@ export default {
 		readingReceipt: 'Fiş okunuyor …',
 		receiptFound: 'Okunan: {details}',
 		receiptApply: 'Kullan',
-		receiptNothing: 'Fişte bir şey bulunamadı.',
-		receiptMatches: 'Fiş, girdiklerinle aynı.',
+		receiptNothing: 'Fişte tutar bulunamadı.',
+		receiptMatches: 'Tutar zaten aynı.',
 	},
 	duplicate: {
 		hint: 'Zaten girilmiş mi? {day}: “{title}”, ödeyen: {name}',
