@@ -725,6 +725,11 @@ test.describe('chat message reuse', () => {
 			posted.push(route.request().url());
 			return route.fallback();
 		});
+		// Every address that is asked for ends up in a server log, prefetched links included.
+		const asked: string[] = [];
+		page.on('request', (request) =>
+			asked.push(decodeURIComponent(request.url().replace(/\+/g, ' '))),
+		);
 		const actions = await sendMessage(page, 'Milch\nBrot');
 		await actions.click();
 		await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
@@ -737,7 +742,8 @@ test.describe('chat message reuse', () => {
 		await expect(sheet.getByRole('checkbox', { name: 'Milch' })).toBeChecked();
 		await expect(sheet.getByRole('checkbox', { name: 'Brot' })).toBeChecked();
 		await expect(page).toHaveURL(/\/shopping$/);
-		expect(page.url()).not.toMatch(/Milch|Brot/);
+		await page.waitForLoadState('networkidle');
+		expect(asked.filter((url) => /Milch|Brot/.test(url))).toEqual([]);
 		expect(posted).toEqual([]);
 	});
 });

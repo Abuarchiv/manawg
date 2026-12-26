@@ -176,6 +176,8 @@ export function PostReuseSheet({
 									) : (
 										<Link
 											{...shared}
+											// The address carries the text: it is asked for only once it is chosen.
+											prefetch={false}
 											href={getAnnouncementPrefillHref(wg.shareCode, choice.target, prefill)}
 											onClick={() => {
 												if (choice.target === 'shopping' && prefill.list)
