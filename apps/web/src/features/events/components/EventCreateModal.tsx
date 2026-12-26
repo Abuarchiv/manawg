@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerDescription } from '@/components/ui/drawer';
 import { CloseIcon } from '@/components/ui/icons';
@@ -45,12 +45,14 @@ export function EventCreateModal({
 	// What was set by hand, and whether this draft's reading of the title was turned down.
 	const [locked, setLocked] = useState(UNLOCKED);
 	const [dismissed, setDismissed] = useState(false);
+	// Reading a title takes a frame or more on a phone; typing goes first.
+	const readTitle = useDeferredValue(title);
 	const fromTitle = useMemo(
 		() =>
 			dismissed
 				? null
-				: startFromTitle(title, { startsAt, endsAt, allDay }, locked, new Date(), locale),
-		[dismissed, title, startsAt, endsAt, allDay, locked, locale],
+				: startFromTitle(readTitle, { startsAt, endsAt, allDay }, locked, new Date(), locale),
+		[dismissed, readTitle, startsAt, endsAt, allDay, locked, locale],
 	);
 	const shown = fromTitle ? { ...values, startsAt: fromTitle.startsAt } : values;
 	const [submitting, setSubmitting] = useState(false);
