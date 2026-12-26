@@ -111,9 +111,9 @@ or in [Discussions](https://github.com/Abuarchiv/manawg/discussions).
 ## Texts and translations
 
 User-facing text lives in `apps/web/src/shared/i18n/messages/<locale>/*.ts`, never in
-components. Every key needs every locale. English wording follows
-[docs/brand/glossary-en.md](docs/brand/glossary-en.md); Spanish follows [docs/brand/glossary-es.md](docs/brand/glossary-es.md), uses the informal "tú" and is
-translated from the English text. The `i18n-literal` check fails on German
+components. Every key needs every locale. Each language follows its glossary,
+`docs/brand/glossary-<locale>.md` (English: [glossary-en.md](docs/brand/glossary-en.md)), which
+also fixes its form of address. The `i18n-literal` check fails on German
 UI copy outside the catalogs; `// i18n-ignore <reason>` is only for technical literals. Server
 texts (push, mail, export, activity) use the recipient's language.
 
@@ -133,8 +133,11 @@ texts (push, mail, export, activity) use the recipient's language.
    the model named in `LANGUAGES`). `scripts/copy-tesseract-assets.mjs` copies the model of every
    registered language.
 7. Write the glossary `docs/brand/glossary-<l>.md`.
+8. Translate the native app's own texts into `apps/mobile/src/lib/native-messages/<l>.ts` and list
+   the file in that folder's `index.ts`.
 
-`pnpm typecheck` then lists every place that still misses the new language.
+`pnpm typecheck`, and `pnpm typecheck` inside `apps/mobile`, then list every place that still
+misses the new language.
 
 ## How decisions are made
 
