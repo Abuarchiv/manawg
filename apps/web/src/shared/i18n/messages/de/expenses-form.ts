@@ -86,7 +86,7 @@ export default {
 		receiptMatches: 'Der Betrag passt schon.',
 	},
 	duplicate: {
-		hint: 'Schon eingetragen? {day}: „{title}“, bezahlt von {name}',
+		hint: 'Schon eingetragen? {day} von {name} bezahlt: „{title}“',
 	},
 	/** Why the expense cannot be saved, above the save button. */
 	blocked: {

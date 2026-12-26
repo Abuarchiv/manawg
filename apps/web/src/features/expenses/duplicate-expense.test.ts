@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findDuplicateExpense, shortTitle } from '@/features/expenses/duplicate-expense';
+import { findDuplicateExpense } from '@/features/expenses/duplicate-expense';
 
 const at = (day: number) => new Date(2026, 2, day, 12).toISOString();
 const entry = {
@@ -67,15 +67,4 @@ test('no title or an unreadable date finds nothing', () => {
 test('of two matches the first in the list is named', () => {
 	const newest = existing({ occurredAt: at(11) });
 	assert.equal(findDuplicateExpense(entry, [newest, existing()]), newest);
-});
-
-test('a long title is cut for the hint without splitting a character', () => {
-	assert.equal(shortTitle('Rewe Einkauf', 'Jo'), 'Rewe Einkauf');
-	assert.equal(shortTitle('a'.repeat(16), 'Jo'), 'a'.repeat(16));
-	assert.equal(shortTitle('a'.repeat(17), 'Jo'), `${'a'.repeat(15)}…`);
-	const family = '👨‍👩‍👧';
-	assert.equal(shortTitle(family.repeat(17), 'Jo'), `${family.repeat(15)}…`);
-	assert.equal(shortTitle(`${'a'.repeat(14)} bcdef`, 'Jo'), `${'a'.repeat(14)}…`);
-	// A long name takes its room from the title, down to a floor.
-	assert.equal(shortTitle('a'.repeat(30), 'Alexandra'), `${'a'.repeat(11)}…`);
 });

@@ -92,7 +92,7 @@ export default {
 		receiptMatches: 'Le montant est déjà le bon.',
 	},
 	duplicate: {
-		hint: 'Déjà saisie\u00a0? {day}\u00a0: «\u00a0{title}\u00a0», payée par {name}',
+		hint: 'Déjà saisie\u00a0? {day}, payée par {name}\u00a0: «\u00a0{title}\u00a0»',
 	},
 	blocked: {
 		settledShare: '{name}\u00a0: la part est déjà payée.',

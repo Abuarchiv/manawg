@@ -90,7 +90,7 @@ export default {
 		receiptMatches: 'Kwota już się zgadza.',
 	},
 	duplicate: {
-		hint: 'Już dodane? {day}: „{title}”, płatność: {name}',
+		hint: 'Już dodane? {day}, płaci {name}: „{title}”',
 	},
 	blocked: {
 		settledShare: 'Udział ({name}) jest już zapłacony.',

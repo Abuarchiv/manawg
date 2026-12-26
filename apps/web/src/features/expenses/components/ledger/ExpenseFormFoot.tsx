@@ -12,7 +12,6 @@ import type { SaveBlocker } from './save-blocker';
 export function ExpenseFormFoot({
 	blocker,
 	hint,
-	fullHint,
 	missing,
 	saving,
 	label,
@@ -24,8 +23,6 @@ export function ExpenseFormFoot({
 	blocker: SaveBlocker | null;
 	/** Worth a look before saving; never in the way of it. */
 	hint: string | null;
-	/** The hint uncut, for screen readers. */
-	fullHint: string | null;
 	missing: Missing | null;
 	saving: boolean;
 	label: string;
@@ -60,24 +57,16 @@ export function ExpenseFormFoot({
 				{/* Always there, so that a screen reader hears the change. */}
 				<output
 					className={cn(
-						'min-w-0 text-balance',
+						'min-w-0',
 						openCents === 0
 							? 'w-full text-center text-sm text-muted-foreground'
 							: 'text-body font-semibold max-[350px]:text-sm',
 						openCents < 0 && 'w-full text-center text-destructive-text',
-						!blocker && 'line-clamp-2 break-words',
+						// Balancing a clamped hint would push its start down into the cut lines.
+						blocker ? 'text-balance' : 'line-clamp-2 break-words',
 					)}
 				>
-					{blocker ? (
-						message(blocker.reason)
-					) : hint === fullHint ? (
-						hint
-					) : (
-						<>
-							<span aria-hidden="true">{hint}</span>
-							<span className="sr-only">{fullHint}</span>
-						</>
-					)}
+					{blocker ? message(blocker.reason) : hint}
 				</output>
 				{openCents > 0 && (
 					<Button

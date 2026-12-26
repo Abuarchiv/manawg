@@ -89,7 +89,7 @@ export default {
 		receiptMatches: 'Het bedrag klopt al.',
 	},
 	duplicate: {
-		hint: 'Al ingevoerd? {day}: “{title}”, betaald door {name}',
+		hint: 'Al ingevoerd? {day}, betaald door {name}: “{title}”',
 	},
 	blocked: {
 		settledShare: 'Het deel van {name} is al betaald.',

@@ -89,7 +89,7 @@ export default {
 		receiptMatches: 'O valor já coincide.',
 	},
 	duplicate: {
-		hint: 'Já registada? {day}: “{title}”, paga por {name}',
+		hint: 'Já registada? {day}, paga por {name}: “{title}”',
 	},
 	blocked: {
 		settledShare: 'A parte de {name} já está paga.',

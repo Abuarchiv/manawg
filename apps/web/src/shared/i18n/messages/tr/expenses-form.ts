@@ -90,7 +90,7 @@ export default {
 		receiptMatches: 'Tutar zaten aynı.',
 	},
 	duplicate: {
-		hint: 'Zaten girilmiş mi? {day}: “{title}”, ödeyen: {name}',
+		hint: 'Zaten girilmiş mi? {day}, ödeyen {name}: “{title}”',
 	},
 	blocked: {
 		settledShare: 'Bu pay zaten ödendi: {name}.',

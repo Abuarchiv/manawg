@@ -5,24 +5,6 @@ import type { Expense } from '@/features/expenses/expense-types';
 import { titleKey } from '@/features/expenses/title-key';
 
 const DAY_MS = 86_400_000;
-/** What title and payer share of the two lines of the hint on a 320px phone. */
-const HINT_ROOM = 18;
-const TITLE_MIN = 12;
-const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-
-const split = (text: string) => Array.from(graphemes.segment(text), (part) => part.segment);
-
-/** A title short enough to leave room for the payer in the hint: the longer the name, the shorter. */
-export function shortTitle(title: string, payer: string): string {
-	const max = Math.max(TITLE_MIN, HINT_ROOM - split(payer).length);
-	const parts = split(title);
-	if (parts.length <= max) return title;
-	return `${parts
-		.slice(0, max - 1)
-		.join('')
-		.trimEnd()}…`;
-}
-
 type Saved = Pick<Expense, 'amountCents' | 'currency' | 'description' | 'occurredAt'>;
 
 /**

@@ -219,7 +219,7 @@ test('a matching earlier expense is pointed out and saving stays one tap', async
 
 	const dialog = page.getByRole('dialog');
 	const amount = dialog.getByLabel('Betrag', { exact: true });
-	const hint = dialog.getByText(/Schon eingetragen\? Heute: „Wocheneinkauf“/);
+	const hint = dialog.getByText(/Schon eingetragen\? Heute von .+ bezahlt: „Wocheneinkauf“/);
 	await amount.fill('5,00');
 	await dialog.getByLabel('Beschreibung', { exact: true }).fill('wocheneinkauf ');
 	await expect(hint).toBeVisible();
@@ -231,9 +231,21 @@ test('a matching earlier expense is pointed out and saving stays one tap', async
 	await expect.poll(() => posts.length).toBe(1);
 });
 
-test('a long title is cut in the hint so that the payer stays visible', async ({ page }) => {
-	const title = 'Wocheneinkauf beim Supermarkt und Putzsachen für die ganze Küche';
-	await mockWg(page, [pastExpense(title, 'groceries')]);
+test('a long title is cut in the hint after day and payer', async ({ page }) => {
+	const title = 'Wocheneinkauf beim Supermarkt und Putzsachen für die Küche';
+	const payer = 'Maximiliane-Sophie';
+	await mockWg(page, [{ ...pastExpense(title, 'groceries'), paidByMemberId: MINA.id }]);
+	await page.route(`**${API}/members`, (route) =>
+		route.fulfill({
+			json: {
+				members: [
+					{ id: memberId, name: memberName, color: null, active: true },
+					{ ...MINA, name: payer },
+				],
+				viewerIsAdmin: false,
+			},
+		}),
+	);
 	await page.setViewportSize({ width: 320, height: 640 });
 	await navigateToFeature(page, `/wg/${shareCode}/expenses`);
 	await dismissOnboarding(page);
@@ -243,10 +255,17 @@ test('a long title is cut in the hint so that the payer stays visible', async ({
 	await dialog.getByLabel('Betrag', { exact: true }).fill('5,00');
 	await dialog.getByLabel('Beschreibung', { exact: true }).fill(title);
 	const hint = dialog.getByRole('status').filter({ hasText: 'Schon eingetragen?' });
-	await expect(hint.getByText(`…“, bezahlt von ${memberName}`)).toBeVisible();
-	// Nothing is clamped away, and a screen reader still gets the whole title.
-	expect(await hint.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThan(2);
-	await expect(hint.locator('.sr-only')).toContainText(title);
+	const lead = `Heute von ${payer} bezahlt:`;
+	await expect(hint).toHaveText(`Schon eingetragen? ${lead} „${title}“`);
+	// The two lines the hint is cut to hold everything up to the title.
+	const below = await hint.evaluate((node, lead) => {
+		const text = node.firstChild as Text;
+		const range = document.createRange();
+		range.setStart(text, 0);
+		range.setEnd(text, text.data.indexOf(lead) + lead.length);
+		return range.getBoundingClientRect().bottom - node.getBoundingClientRect().bottom;
+	}, lead);
+	expect(below).toBeLessThan(2);
 });
 
 test.describe('receipt reading', () => {

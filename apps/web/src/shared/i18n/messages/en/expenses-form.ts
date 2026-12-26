@@ -90,7 +90,7 @@ export default {
 		receiptMatches: 'The amount already matches.',
 	},
 	duplicate: {
-		hint: 'Already entered? {day}: “{title}”, paid by {name}',
+		hint: 'Already entered? {day}, paid by {name}: “{title}”',
 	},
 	blocked: {
 		settledShare: '{name}’s share is already paid.',

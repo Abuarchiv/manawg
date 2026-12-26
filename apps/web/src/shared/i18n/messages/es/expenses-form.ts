@@ -89,7 +89,7 @@ export default {
 		receiptMatches: 'El importe ya coincide.',
 	},
 	duplicate: {
-		hint: '¿Ya está anotado? {day}: «{title}», pagado por {name}',
+		hint: '¿Ya está anotado? {day}, pagado por {name}: «{title}»',
 	},
 	blocked: {
 		settledShare: 'La parte de {name} ya está pagada.',
