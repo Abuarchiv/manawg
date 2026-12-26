@@ -150,7 +150,7 @@ export default {
 			tampons: /tampon|\bpads\b|sanitary/,
 			plaster: /band.?aid|plasters?\b/,
 			cloth: /microfib|\bcloths?\b/,
-			spray: /cleaner|descaler/,
+			spray: /cleaner|descaler|cleaning/,
 			'detergent:dishwasher': /\btabs?\b|dishwasher/,
 			dog: /(?<!\bhot[ -])\bdog\b/,
 			cat: /\bcat\b/,

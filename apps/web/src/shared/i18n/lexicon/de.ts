@@ -352,7 +352,7 @@ export default {
 			car: /\btaxi|\buber\b|\bbolt\b|(?:\b|ein|wohner|dauer|falsch)parken\b|carsharing|mietwagen|\bauto\b(?![- ](?:renew|pay|debit|top))|\bkfz|auto(versicherung|haftpflicht)/,
 			books: /\bbuch(?!i\b)|bucher/,
 			'suitcase:travel':
-				/reise|urlaub|\w*bahn\b|\bzug\b|\w*ticket(?!s? (?:resto|restaurant|de caisse))/,
+				/reise|urlaub|fahrkarte|fahrschein|\w*bahn\b|\bzug\b|\w*ticket(?!s? (?:resto|restaurant|de caisse))/,
 			// "porto" is also a harbour, a city and the Italian "I carry".
 			box: /paket|versand|\bpost\b(?!-it\b| (?:festa|partita|cena|serata|vacanze)\b)|(?<!as|aero|passa|sup|des|rap|sop|ri|im|al |il |del |do |ao |no |em |o )porto(?!es| (?:giu|fuori|via|il|la|i|le)\b)|amazon|umzug/,
 			pan: /pfanne|\btopf|kuche(?!nrolle)/,

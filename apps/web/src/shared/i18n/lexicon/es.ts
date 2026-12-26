@@ -142,7 +142,7 @@ export default {
 			tampons: /tampon|compresa/,
 			plaster: /tirita/,
 			cloth: /microfib|bayeta|trapo/,
-			spray: /limpiador/,
+			spray: /limpiador|limpieza/,
 			'detergent:dishwasher': /lavaplatos/,
 			dog: /\bperro/,
 			cat: /\bgato/,
