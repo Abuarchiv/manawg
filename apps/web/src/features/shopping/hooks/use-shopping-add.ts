@@ -98,13 +98,18 @@ export function useShoppingAdd({
 		setDraftHydrated(true);
 	}, [draftKey, prefillName]);
 
+	/** Text handed over from elsewhere replaces the field and the queued edit it may hold. */
+	const prefill = useStableCallback((text: string): void => {
+		setNewName(text.slice(0, NAME_MAX));
+		setQueueEditId(null);
+	});
+
 	useEffect(() => {
 		if (!prefillName) return;
 		if (appliedPrefillRef.current === prefillName) return;
 		appliedPrefillRef.current = prefillName;
-		setNewName(prefillName.slice(0, NAME_MAX));
-		setQueueEditId(null);
-	}, [prefillName]);
+		prefill(prefillName);
+	}, [prefillName, prefill]);
 
 	useEffect(() => {
 		// While a create is in flight the field is empty; the stored draft keeps the submitted text
@@ -313,5 +318,5 @@ export function useShoppingAdd({
 	});
 	const submit = useStableCallback((): void => void add());
 
-	return { newName, changeName, submit, adding, addError, add, addedSuggestion };
+	return { newName, changeName, prefill, submit, adding, addError, add, addedSuggestion };
 }

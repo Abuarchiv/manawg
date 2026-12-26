@@ -165,13 +165,15 @@ test.describe('paste a list into the shopping field', () => {
 		});
 	});
 
-	test('appends a handed over list to text that is not sent yet', async ({ page }) => {
+	// The field sends one item, so joining would make "Kaffee, Brot" a single name.
+	test('a handed over item replaces text that is not sent yet', async ({ page }) => {
 		await openShopping(page);
 		await waitForHydration(page, '[aria-label="Artikel-Name"]');
 		const field = page.getByRole('textbox', { name: 'Artikel-Name' });
 		await field.fill('Kaffee');
 		await handOver(page, 'Brot');
 
-		await expect(field).toHaveValue('Kaffee, Brot');
+		await expect(field).toHaveValue('Brot');
+		expect(await page.evaluate(() => sessionStorage.getItem('manawg:handed-prefill'))).toBeNull();
 	});
 });

@@ -46,6 +46,7 @@ export function ShoppingDock({
 	actionError,
 	notice,
 	listSettled,
+	onPrefill,
 	...addBar
 }: Omit<ComponentProps<typeof ShoppingAddBar>, 'invalid' | 'inUse' | 'onPasteList'> & {
 	/** Null until something was ticked off. */
@@ -56,6 +57,8 @@ export function ShoppingDock({
 	onSuggestion: (name: string, quantity: string | null) => Promise<AddOutcome>;
 	/** The first read of the list is through: only then is it known what is already on it. */
 	listSettled: boolean;
+	/** Replaces the field with text handed over from elsewhere. */
+	onPrefill: (text: string) => void;
 	addError: Message | null;
 	actionError: Message | null;
 	notice: Message | null;
@@ -78,11 +81,12 @@ export function ShoppingDock({
 	// Text already typed stays; the new text goes behind it.
 	const intoField = (text: string): void =>
 		addBar.onChange(pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')));
-	// A text from elsewhere waits: a list is asked about, anything else just fills the field.
+	// A text from elsewhere waits: a list is asked about, anything else replaces the field, so it
+	// does not run together with a leftover draft into one name.
 	useNewParam(
 		() => {
 			const handed = takeHanded('shopping');
-			if (handed && !(handed.list && openList(handed.text))) intoField(handed.text);
+			if (handed && !(handed.list && openList(handed.text))) onPrefill(pasteAsText(handed.text));
 		},
 		HANDED_PARAM,
 		listSettled,

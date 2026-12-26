@@ -239,6 +239,7 @@ export default function ShoppingPage() {
 				listSettled={shopping.settled}
 				value={add.newName}
 				onChange={add.changeName}
+				onPrefill={add.prefill}
 				onSubmit={add.submit}
 				adding={add.adding}
 				addError={add.addError}
