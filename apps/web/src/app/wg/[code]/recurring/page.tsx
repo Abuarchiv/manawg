@@ -30,12 +30,12 @@ import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { useRecurringPage } from '@/features/expenses/hooks/use-recurring-page';
 import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
 
-// Reads the whole expense history, so it loads after the page.
+// Reads the whole expense history, so it loads after the page. Without its chunk there is no row.
 const RecurringSuggestion = dynamic(
 	() =>
-		import('@/features/expenses/components/recurring/RecurringSuggestion').then(
-			(module) => module.RecurringSuggestion,
-		),
+		import('@/features/expenses/components/recurring/RecurringSuggestion')
+			.then((module) => module.RecurringSuggestion)
+			.catch(() => () => null),
 	{ ssr: false },
 );
 

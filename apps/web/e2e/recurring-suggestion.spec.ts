@@ -105,3 +105,37 @@ test('putting the suggestion away does not scroll a long list', async ({ page })
 	expect(await page.evaluate(() => window.scrollY)).toBe(0);
 	expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
 });
+
+test.describe('without the chunk of the suggestion', () => {
+	// The request has to reach the route below, not the service worker.
+	test.use({ serviceWorkers: 'block' });
+
+	test('the page stays and only the row is missing', async ({ page }) => {
+		await setupMember(page);
+		let aborted = 0;
+		await page.route('**/_next/static/**/*.js', async (route) => {
+			const response = await route.fetch();
+			// The storage key only occurs in the module of the row.
+			if (!(await response.text()).includes('manawg:recurring-suggestion:'))
+				return route.fulfill({ response });
+			aborted++;
+			return route.abort();
+		});
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/expenses`, (route) =>
+			route.fulfill({ json: { expenses: [booking(5), booking(35)], payments: [] } }),
+		);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/recurring-expenses*`, (route) =>
+			route.fulfill({ json: { recurringExpenses: [] } }),
+		);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/recurring`);
+		await dismissOnboarding(page);
+
+		await expect.poll(() => aborted).toBeGreaterThan(0);
+		// The rejection would take a moment to reach the error boundary.
+		await page.waitForTimeout(1000);
+		await expect(page.getByRole('button', { name: 'Miete', exact: false }).first()).toBeVisible();
+		await expect(page.getByRole('button', { name: /Netflix.*als Fixkosten anlegen/ })).toHaveCount(
+			0,
+		);
+	});
+});

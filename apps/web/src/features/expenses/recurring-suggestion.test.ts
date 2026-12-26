@@ -102,3 +102,15 @@ test('the next date is the next free month day after today', () => {
 		'2027-02-28',
 	);
 });
+
+test('a booking a template made does not count in the chain', () => {
+	// The template "Netflix" booked January and was renamed; February was typed by hand.
+	const found = suggest(
+		[
+			booking('2027-01-05', { description: 'Netflix', recurringExpenseId: 't1' }),
+			booking('2027-02-05', { description: 'Netflix' }),
+		],
+		{ templates: [{ description: 'Streaming' }] },
+	);
+	assert.equal(found, null);
+});

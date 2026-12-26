@@ -27,6 +27,8 @@ function chainLength(bookings: readonly Expense[], amountCents: number): number 
 	for (; count < bookings.length; count++) {
 		const later = bookings[count - 1] as Expense;
 		const earlier = bookings[count] as Expense;
+		// A template booked it: that was no expense typed by hand.
+		if (earlier.recurringExpenseId) break;
 		const gap = dayDistance(earlier.occurredAt, later.occurredAt);
 		if (gap < MIN_GAP_DAYS || gap > MAX_GAP_DAYS) break;
 		if (Math.abs(earlier.amountCents - amountCents) * 20 > amountCents) break;
