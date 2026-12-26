@@ -74,10 +74,13 @@ export function ShoppingDock({
 	const pasteList = useStableCallback(
 		(text: string): boolean => !addBar.value.trim() && openList(text),
 	);
+	// Text already typed stays; the new text goes behind it.
+	const intoField = (text: string): void =>
+		addBar.onChange(pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')));
 	// `?list=` hands over a text from elsewhere; a single entry just fills the field.
 	useNewParam(
 		(text) => {
-			if (!openList(text)) addBar.onChange(pasteAsText(text));
+			if (!openList(text)) intoField(text);
 		},
 		'list',
 		listSettled,
@@ -161,7 +164,7 @@ export function ShoppingDock({
 				error={addError}
 				onAdd={onSuggestion}
 				onAsText={(text) => {
-					addBar.onChange(pasteAsText(text));
+					intoField(text);
 					setPaste(null);
 				}}
 				onClose={() => setPaste(null)}

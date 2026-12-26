@@ -90,26 +90,35 @@ export function ShoppingPasteSheet({
 							)}
 						</label>
 					))}
+					{shown && (
+						<div className="shrink-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+							{shown.plan.rows.length === 0 ? (
+								<p className="text-sm text-foreground">{t('nothingNew')}</p>
+							) : (
+								shown.plan.onList.length > 0 && (
+									<p className="pt-2">{t('skipped', { names: shown.plan.onList.join(', ') })}</p>
+								)
+							)}
+							{shown.plan.rest > 0 && (
+								<p className="pt-2">{t('rest', { count: shown.plan.rest })}</p>
+							)}
+						</div>
+					)}
 				</div>
-				{shown && (
-					<div className="shrink-0 px-5 text-xs text-muted-foreground [overflow-wrap:anywhere]">
-						{shown.plan.rows.length === 0 ? (
-							<p className="text-sm text-foreground">{t('nothingNew')}</p>
-						) : (
-							shown.plan.onList.length > 0 && (
-								<p className="pt-2">{t('skipped', { names: shown.plan.onList.join(', ') })}</p>
-							)
-						)}
-						{shown.plan.rest > 0 && <p className="pt-2">{t('rest', { count: shown.plan.rest })}</p>}
-					</div>
-				)}
 				<DrawerFooter className="pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 					{failed && error && (
 						<Alert variant="destructive">
 							<AlertDescription>{render(error)}</AlertDescription>
 						</Alert>
 					)}
-					<Button size="lg" disabled={saving || chosen.length === 0} onClick={() => void confirm()}>
+					{/* Focusable while saving: a refused add must not drop the focus behind the dialog. */}
+					<Button
+						size="lg"
+						className="data-disabled:opacity-50"
+						disabled={saving || chosen.length === 0}
+						focusableWhenDisabled={saving}
+						onClick={() => void confirm()}
+					>
 						{saving ? tSheet('saving') : t('confirm', { count: chosen.length })}
 					</Button>
 					<Button variant="ghost" disabled={saving} onClick={() => shown && onAsText(shown.text)}>

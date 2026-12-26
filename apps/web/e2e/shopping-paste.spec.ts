@@ -21,8 +21,14 @@ const item = (id: string, name: string, quantity: string | null = null) => ({
 });
 
 /** One open "Milch"; `refuse` names the entry whose first POST runs into the write limit. */
-async function openShopping(page: Page, { refuse = '', query = '' } = {}): Promise<Post[]> {
-	const items = [item('paste-milk', 'Milch')];
+async function openShopping(
+	page: Page,
+	{ refuse = '', query = '', also = [] as string[] } = {},
+): Promise<Post[]> {
+	const items = [
+		item('paste-milk', 'Milch'),
+		...also.map((name, index) => item(`paste-also-${index}`, name)),
+	];
 	const posts: Post[] = [];
 	let refused = false;
 	await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/shopping`, async (route) => {
@@ -93,11 +99,13 @@ test.describe('paste a list into the shopping field', () => {
 		await pasteInto(page, 'Eier\nBrot\nButter');
 
 		const sheet = page.getByRole('dialog', { name: 'Liste einfügen' });
-		await sheet.getByRole('button', { name: '3 hinzufügen' }).click();
+		await sheet.getByRole('button', { name: '3 hinzufügen' }).press('Enter');
 
 		await expect(sheet.getByRole('alert')).toBeVisible();
 		await expect(sheet.getByRole('checkbox')).toHaveCount(2);
 		expect(posts).toHaveLength(2);
+		// Keyboard and screen reader stay in the dialog.
+		await expect(sheet.getByRole('button', { name: '2 hinzufügen' })).toBeFocused();
 
 		await sheet.getByRole('button', { name: '2 hinzufügen' }).click();
 		await expect(sheet).toBeHidden();
@@ -125,5 +133,33 @@ test.describe('paste a list into the shopping field', () => {
 			'Milch, Eier, Brot',
 		);
 		expect(posts).toHaveLength(0);
+	});
+
+	test('keeps the confirm button on a small screen with a long skip list', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 568 });
+		const also = Array.from(
+			{ length: 40 },
+			(_, index) => `Vorratsartikel ${'x'.repeat(index + 1)}`,
+		);
+		await openShopping(page, { also });
+		await pasteInto(page, [...also, 'Brot', 'Eier'].join('\n'));
+
+		const sheet = page.getByRole('dialog', { name: 'Liste einfügen' });
+		await expect(sheet.getByRole('checkbox')).toHaveCount(2);
+		await expect(sheet.getByRole('checkbox', { name: 'Brot' })).toBeInViewport({ ratio: 1 });
+		await expect(sheet.getByRole('button', { name: '2 hinzufügen' })).toBeInViewport({ ratio: 1 });
+		await expect(sheet.getByRole('button', { name: 'Als Text einfügen' })).toBeInViewport({
+			ratio: 1,
+		});
+	});
+
+	test('appends a list from the link to text that is not sent yet', async ({ page }) => {
+		await openShopping(page);
+		await waitForHydration(page, '[aria-label="Artikel-Name"]');
+		const field = page.getByRole('textbox', { name: 'Artikel-Name' });
+		await field.fill('Kaffee');
+		await page.goto(`/wg/${FIXTURE_WG.shareCode}/shopping?list=Brot`);
+
+		await expect(field).toHaveValue('Kaffee, Brot');
 	});
 });
