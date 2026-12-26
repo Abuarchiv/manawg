@@ -1,5 +1,7 @@
 import { type Locale, ocrLanguages } from '@/shared/i18n/locale';
+import { OcrInitializationError } from './ocr-error';
 
+export { OcrInitializationError } from './ocr-error';
 export { parseOcrText, parseReceipt } from './receipt';
 
 // The worker, core and models are served from public/tesseract (scripts/copy-tesseract-assets.mjs).
@@ -44,16 +46,6 @@ interface OcrRuntimeOptions {
 	loadTesseract?: () => Promise<TesseractModuleLike>;
 	initTimeoutMs?: number;
 	recognitionTimeoutMs?: number;
-}
-
-export class OcrInitializationError extends Error {
-	readonly requiresReload: boolean;
-
-	constructor(requiresReload: boolean, cause: unknown) {
-		super('OCR engine initialization failed.', { cause });
-		this.name = 'OcrInitializationError';
-		this.requiresReload = requiresReload;
-	}
 }
 
 const OCR_INIT_TIMEOUT_MS = 30_000;

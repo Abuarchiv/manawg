@@ -81,6 +81,12 @@ export default {
 		repeat: 'Repetir',
 		never: 'Nunca',
 		repeatHint: 'Se vuelve a registrar solo el {date} y queda en Gastos fijos.',
+		readReceipt: 'Leer el importe del ticket',
+		readingReceipt: 'Leyendo el ticket …',
+		receiptFound: 'Detectado: {details}',
+		receiptApply: 'Usar',
+		receiptNothing: 'No se ha encontrado nada en el ticket.',
+		receiptMatches: 'El ticket coincide con lo que has escrito.',
 	},
 	duplicate: {
 		hint: '¿Ya está anotado? {day}: «{title}», pagado por {name}',

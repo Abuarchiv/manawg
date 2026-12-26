@@ -82,6 +82,12 @@ export default {
 		repeat: 'Ripeti',
 		never: 'Mai',
 		repeatHint: 'Si registra di nuovo da sola in data {date} e compare in Spese fisse.',
+		readReceipt: 'Leggi l’importo dalla ricevuta',
+		readingReceipt: 'Lettura della ricevuta …',
+		receiptFound: 'Rilevato: {details}',
+		receiptApply: 'Usa',
+		receiptNothing: 'Nessun dato trovato sulla ricevuta.',
+		receiptMatches: 'La ricevuta corrisponde a quello che hai inserito.',
 	},
 	duplicate: {
 		hint: 'Già inserita? {day}: «{title}», pagata da {name}',

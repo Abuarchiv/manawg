@@ -81,6 +81,12 @@ export default {
 		repeat: 'Repetir',
 		never: 'Nunca',
 		repeatHint: 'Volta a ser registada automaticamente a {date} e fica em Despesas fixas.',
+		readReceipt: 'Ler o valor do talão',
+		readingReceipt: 'A ler o talão …',
+		receiptFound: 'Reconhecido: {details}',
+		receiptApply: 'Usar',
+		receiptNothing: 'Não foi encontrado nada no talão.',
+		receiptMatches: 'O talão coincide com o que escreveste.',
 	},
 	duplicate: {
 		hint: 'Já registada? {day}: «{title}», paga por {name}',

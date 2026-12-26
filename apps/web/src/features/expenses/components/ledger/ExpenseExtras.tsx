@@ -23,6 +23,7 @@ export function ReceiptRow({
 	setImageUrl,
 	uploading,
 	onUploadingChange,
+	onPick,
 	disabled,
 }: {
 	shareCode: string;
@@ -30,6 +31,7 @@ export function ReceiptRow({
 	setImageUrl: Dispatch<SetStateAction<string | null>>;
 	uploading: boolean;
 	onUploadingChange: (uploading: boolean) => void;
+	onPick: (file: File | null) => void;
 	disabled: boolean;
 }) {
 	const t = useTranslations('expenses-form.extras');
@@ -67,6 +69,7 @@ export function ReceiptRow({
 				onChange={setImageUrl}
 				disabled={disabled}
 				imageLabel={t('receipt')}
+				onPick={onPick}
 				onUploadingChange={(next) => {
 					onUploadingChange(next);
 					// The picture, or why it could not be added.

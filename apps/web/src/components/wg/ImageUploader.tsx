@@ -24,6 +24,8 @@ interface Props {
 	imageLabel?: string;
 	/** True while a file is being prepared or uploaded, so the form can hold its submit. */
 	onUploadingChange?: (uploading: boolean) => void;
+	/** The file as picked, also where it cannot be uploaded; null once it is removed. */
+	onPick?: (file: File | null) => void;
 }
 
 function UploadFeedback({ error, notice }: { error: Message | null; notice: Message | null }) {
@@ -52,6 +54,7 @@ export function ImageUploader({
 	disabled = false,
 	imageLabel,
 	onUploadingChange,
+	onPick,
 }: Props) {
 	const t = useTranslations('shell.upload');
 	const { uploading, error, notice, featureDisabled, localPreview, handleFile, remove } =
@@ -117,6 +120,7 @@ export function ImageUploader({
 							type="button"
 							onClick={() => {
 								setPicked(null);
+								onPick?.(null);
 								remove();
 							}}
 							aria-label={t('removeImage', { label })}
@@ -196,6 +200,7 @@ export function ImageUploader({
 						const file = e.target.files?.[0];
 						if (file) {
 							setPicked(URL.createObjectURL(file));
+							onPick?.(file);
 							void handleFile(file);
 						}
 						e.currentTarget.value = '';

@@ -82,6 +82,12 @@ export default {
 		repeat: 'Powtarzaj',
 		never: 'Nigdy',
 		repeatHint: 'Doda się ponownie {date} i będzie widoczne w Stałych opłatach.',
+		readReceipt: 'Odczytaj kwotę z paragonu',
+		readingReceipt: 'Odczytywanie paragonu …',
+		receiptFound: 'Rozpoznano: {details}',
+		receiptApply: 'Użyj',
+		receiptNothing: 'Nic nie znaleziono na paragonie.',
+		receiptMatches: 'Paragon zgadza się z tym, co masz wpisane.',
 	},
 	duplicate: {
 		hint: 'Już dodane? {day}: „{title}”, płatność: {name}',

@@ -81,6 +81,12 @@ export default {
 		repeat: 'Herhalen',
 		never: 'Nooit',
 		repeatHint: 'Wordt op {date} vanzelf weer ingevoerd en staat dan onder Vaste lasten.',
+		readReceipt: 'Bedrag van de bon lezen',
+		readingReceipt: 'Bon wordt gelezen …',
+		receiptFound: 'Herkend: {details}',
+		receiptApply: 'Overnemen',
+		receiptNothing: 'Niets gevonden op de bon.',
+		receiptMatches: 'De bon klopt met wat je hebt ingevuld.',
 	},
 	duplicate: {
 		hint: 'Al ingevoerd? {day}: “{title}”, betaald door {name}',

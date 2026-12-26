@@ -78,6 +78,12 @@ export default {
 		repeat: 'Wiederholen',
 		never: 'Nie',
 		repeatHint: 'Trägt sich am {date} von selbst wieder ein und steht dann unter Fixkosten.',
+		readReceipt: 'Betrag vom Beleg lesen',
+		readingReceipt: 'Beleg wird gelesen …',
+		receiptFound: 'Erkannt: {details}',
+		receiptApply: 'Übernehmen',
+		receiptNothing: 'Auf dem Beleg nichts gefunden.',
+		receiptMatches: 'Der Beleg passt zu deinen Angaben.',
 	},
 	duplicate: {
 		hint: 'Schon eingetragen? {day}: „{title}“, bezahlt von {name}',

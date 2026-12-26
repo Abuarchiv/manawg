@@ -84,6 +84,12 @@ export default {
 		repeat: 'Répéter',
 		never: 'Jamais',
 		repeatHint: 'S’ajoute de nouveau tout seul le {date} et figure ensuite dans les frais fixes.',
+		readReceipt: 'Lire le montant du justificatif',
+		readingReceipt: 'Lecture du justificatif …',
+		receiptFound: 'Reconnu : {details}',
+		receiptApply: 'Reprendre',
+		receiptNothing: 'Rien trouvé sur le justificatif.',
+		receiptMatches: 'Le justificatif correspond à ta saisie.',
 	},
 	duplicate: {
 		hint: 'Déjà saisi\u00a0? {day}\u00a0: «\u00a0{title}\u00a0», payé par {name}',

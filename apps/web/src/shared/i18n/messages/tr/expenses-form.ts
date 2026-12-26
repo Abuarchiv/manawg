@@ -82,6 +82,12 @@ export default {
 		repeat: 'Tekrarla',
 		never: 'Asla',
 		repeatHint: '{date} tarihinde kendiliğinden yeniden eklenir ve Sabit giderler altında görünür.',
+		readReceipt: 'Tutarı fişten oku',
+		readingReceipt: 'Fiş okunuyor …',
+		receiptFound: 'Okunan: {details}',
+		receiptApply: 'Kullan',
+		receiptNothing: 'Fişte bir şey bulunamadı.',
+		receiptMatches: 'Fiş, girdiklerinle aynı.',
 	},
 	duplicate: {
 		hint: 'Zaten girilmiş mi? {day}: “{title}”, ödeyen: {name}',
