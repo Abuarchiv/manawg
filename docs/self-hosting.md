@@ -555,7 +555,7 @@ Run it once without `--apply` to see what would change. `--app-url` and `--legal
 required; `--legal-url` is the site with your legal pages (see
 [Legal pages and support](#legal-pages-and-support)).
 
-The mail bodies and subjects pick German, English or Spanish from the account's `locale` in the
+The mail bodies and subjects pick one of the nine app languages from the account's `locale` in the
 user metadata. Accounts without one get German.
 
 **Leaked passwords:** the app rejects passwords from known breaches on registration and password

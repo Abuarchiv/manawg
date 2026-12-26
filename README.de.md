@@ -40,7 +40,7 @@ ManaWG ist für eine WG gebaut. Splitwise und Spliit sind für beliebige Gruppen
 | Preis | Kostenlos, keine Werbung, kein Bezahl-Abo | Kostenlos, mit bezahltem Pro-Tarif | Kostenlos, keine Werbung, durch Spenden finanziert |
 | Import aus anderen Apps (CSV) | Splitwise, Splid, Tricount, Settle Up | Nicht aufgeführt | Noch nicht, als mögliche Funktion gelistet |
 | Währungen | EUR in der App; CHF, USD, GBP über die API, ohne Umrechnung | 100+ | Pro Gruppe einstellbar |
-| Oberflächensprachen | Deutsch, Englisch, Spanisch | 7+ | 24 |
+| Oberflächensprachen | 9: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Türkisch | 7+ | 24 |
 | Apps | Installierbare Web-App (PWA) | iPhone, Android, Web | Web-App (PWA), iPhone-App |
 
 Verglichen anhand der öffentlichen Seiten von [Splitwise](https://www.splitwise.com),
@@ -84,7 +84,7 @@ Vercel und Supabase statt Docker.
 ManaWG ist für WGs, die Ausgaben teilen, sich beim Putzen abwechseln, eine gemeinsame Einkaufsliste
 führen, Termine planen und chatten, ohne Kostenrechner, Putz-App und Gruppenchat nebeneinander. Die
 App läuft im Browser und lässt sich auf Android und iPhone als Web-App installieren. Sie spricht
-Deutsch, Englisch und Spanisch, passend zur Sprache des Geräts.
+in neun Sprachen (Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Türkisch), passend zur Sprache des Geräts.
 
 - **Kostenlos:** Die gehostete Version hat keine Werbung, keine Tracking-Cookies und kein Bezahl-Abo.
 - **Selbst betreibbar:** Images für amd64 und arm64, ein kleiner Server oder ein Raspberry Pi genügt.
@@ -106,7 +106,7 @@ Deutsch, Englisch und Spanisch, passend zur Sprache des Geräts.
 | **Einkauf und Vorräte** | Eine gemeinsame Liste mit Vorschlägen und Vorräte, die einen Artikel auf die Liste setzen, sobald er knapp wird. |
 | **Kalender** | Wiederkehrende Termine, Erinnerungen und ein iCal-Feed für den Kalender auf dem Handy. |
 | **Pinnwand und Chat** | Ankündigungen mit Kommentaren und Reaktionen und ein Chat mit Antworten und @Erwähnungen. |
-| **Überall** | Push-Benachrichtigungen, heller und dunkler Modus, Deutsch, Englisch und Spanisch je nach Gerätesprache. |
+| **Überall** | Push-Benachrichtigungen, heller und dunkler Modus, neun Sprachen (Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Türkisch) je nach Gerätesprache. |
 
 ManaWG ist für eine WG mit bis zu 20 Personen gebaut. Reisen, Büros und Vermieter gehören nicht
 dazu.

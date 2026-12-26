@@ -19,7 +19,8 @@ settled.
 - Typed text is read in every language of the register, the interface language first: quantities
   before or after the name on the shopping list, dates and times in calendar titles and posts, CSV
   imports, and the photo and category of chores, items and expenses. A new expense takes the
-  category anyone in the flat last chose for the same words. Receipt scanning loads the model of
+  category you last chose for the same description, else the one anyone in the flat last chose for
+  the same words. Receipt scanning loads the model of
   the interface language next to German and English. Nothing to do on a self-hosted instance.
 - Pasting a list into the shopping field offers to add each line as its own item and leaves out
   what is already on the list. Nothing to do on a self-hosted instance.

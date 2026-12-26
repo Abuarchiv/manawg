@@ -1,13 +1,13 @@
 # internationalization Specification
 
 ## Purpose
-Let every person use ManaWG in German, English or Spanish, with their own choice applied to the interface, server-generated messages and formatting, while German output stays unchanged.
+Let every person use ManaWG in any language of the register (`LANGUAGES` in `apps/web/src/shared/i18n/locale.ts`: German, English, Spanish, French, Italian, Dutch, Polish, Portuguese and Turkish), with their own choice applied to the interface, server-generated messages and formatting, while German output stays unchanged.
 
 ## Requirements
 
 ### Requirement: Locale is resolved per request
 
-The app SHALL render in the locale from the `manawg_locale` cookie when it holds `de`, `en` or `es`. Without a valid cookie it SHALL use the first `Accept-Language` tag (by q value) whose primary subtag is `de`, `en` or `es`. When the header names only other languages it SHALL use English, unless English is refused with `q=0`; without any language it SHALL use German. URLs SHALL NOT carry a locale. The document SHALL declare `lang="de"` for German, `lang="en-GB"` for English and `lang="es-ES"` for Spanish.
+The app SHALL render in the locale from the `manawg_locale` cookie when it holds a code of the register. Without a valid cookie it SHALL use the first `Accept-Language` tag (by q value) whose primary subtag is a code of the register. When the header names only other languages it SHALL use English, unless English is refused with `q=0`; without any language it SHALL use German. URLs SHALL NOT carry a locale. The document SHALL declare the register's `html` value as `lang` (`de`, `en-GB`, `es-ES`, `fr`, `it`, `nl`, `pl`, `pt-PT`, `tr`).
 
 #### Scenario: Cookie wins over the browser
 - **WHEN** a browser that prefers `de-DE` sends `manawg_locale=en`
@@ -35,7 +35,7 @@ Introducing English SHALL NOT change any German text, metadata or OG data. OG lo
 
 ### Requirement: The language choice persists for the person
 
-Switching the language SHALL set the `manawg_locale` cookie for one year. When the person is signed in, the server SHALL store the locale on every membership of that account and in the account metadata. `PATCH /api/account` SHALL accept only `de`, `en` or `es`, SHALL answer `400` with a code for other values and `401` without a session. Failure to store the choice SHALL NOT undo the switch on this device. Creating, joining or claiming a membership SHALL store the request locale.
+Switching the language SHALL set the `manawg_locale` cookie for one year. When the person is signed in, the server SHALL store the locale on every membership of that account and in the account metadata. `PATCH /api/account` SHALL accept only codes of the register, SHALL answer `400` with a code for other values and `401` without a session. Failure to store the choice SHALL NOT undo the switch on this device. Creating, joining or claiming a membership SHALL store the request locale.
 
 #### Scenario: Switch while signed in
 - **WHEN** a signed-in member switches to English
@@ -59,7 +59,7 @@ Push notifications, monthly statements, reminder mails and unsubscribe pages SHA
 
 ### Requirement: Formatting and amount input follow the locale
 
-Dates, numbers and currency SHALL be formatted with `de-DE` for German, `en-GB` for English and `es-ES` for Spanish; Spanish short dates are unpadded numeric day/month (`6/10`). WG day boundaries SHALL stay in `Europe/Berlin`. Amount input SHALL accept `12,50` and `12.50` as 12.50 in every locale; a three-digit tail after a single separator SHALL be read as grouping in the separator's locale convention and SHALL be rejected otherwise, as is a grouped number whose first group starts with `0` (`0,001`). English CSV export SHALL use `,` as separator and `.` as decimal point, German and Spanish CSV `;` and a decimal comma, for amounts and for fractional quantities alike. The inventory export SHALL name units and categories in the reader's language.
+Dates, numbers and currency SHALL be formatted with the register's Intl tag (`de-DE`, `en-GB`, `es-ES`, `fr-FR`, `it-IT`, `nl-NL`, `pl-PL`, `pt-PT`, `tr-TR`); short dates follow the register's day/month style: padded for German (`06.10.`), unpadded numeric for Spanish and Portuguese (`6/10`), a short month name otherwise (`6 Oct`). WG day boundaries SHALL stay in `Europe/Berlin`. Amount input SHALL accept `12,50` and `12.50` as 12.50 in every locale; a three-digit tail after a single separator SHALL be read as grouping in the separator's locale convention and SHALL be rejected otherwise, as is a grouped number whose first group starts with `0` (`0,001`). CSV export in a language with a decimal point (English) SHALL use `,` as separator and `.` as decimal point, in every other language `;` and a decimal comma, for amounts and for fractional quantities alike. The inventory export SHALL name units and categories in the reader's language.
 
 #### Scenario: English amount with grouping
 - **WHEN** an English user enters `1,234.50`
