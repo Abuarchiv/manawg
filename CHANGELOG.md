@@ -8,6 +8,8 @@ settled.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
 ### Added
 
 - French, Italian, Dutch, Polish, Portuguese and Turkish join German, English and Spanish: the
@@ -559,6 +561,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.5.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0
 [0.3.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.3.1
 
