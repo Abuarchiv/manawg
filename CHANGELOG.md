@@ -8,6 +8,10 @@ settled.
 
 ## [Unreleased]
 
+### Changed
+
+- The app icon now shows the white ManaWG mark on green on the home screen, in browser tabs and in notifications.
+
 ## [0.5.0] - 2026-12-26
 
 ### Added

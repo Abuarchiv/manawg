@@ -168,7 +168,7 @@ async function sendWebPush(
 								title: payload.title,
 								body: payload.body,
 								url: payload.url,
-								icon: '/icon-192.png',
+								icon: '/icon-192.png?v=4',
 								...(payload.tag ? { tag: payload.tag } : {}),
 							}),
 							{

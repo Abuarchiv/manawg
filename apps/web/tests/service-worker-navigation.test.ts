@@ -242,7 +242,7 @@ function cachedShell(ageHours: number) {
 		[OFFLINE, offlinePage(['chunks/old.js', 'chunks/shared.js'], hoursAgo(ageHours))],
 		[`${APP_ORIGIN}/_next/static/chunks/old.js`, new Response('old')],
 		[`${APP_ORIGIN}/_next/static/chunks/shared.js`, new Response('shared')],
-		[`${APP_ORIGIN}/icon-192.png`, new Response('icon')],
+		[`${APP_ORIGIN}/icon-192.png?v=4`, new Response('icon')],
 	]);
 }
 
@@ -281,7 +281,7 @@ test('a stale offline page is revalidated after a navigation and its unused chun
 			OFFLINE,
 			`${APP_ORIGIN}/_next/static/chunks/new.js`,
 			`${APP_ORIGIN}/_next/static/chunks/shared.js`,
-			`${APP_ORIGIN}/icon-192.png`,
+			`${APP_ORIGIN}/icon-192.png?v=4`,
 		].sort(),
 	);
 });
