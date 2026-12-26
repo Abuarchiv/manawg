@@ -73,6 +73,7 @@ export default {
 		calendarSave: 'Dodaj',
 		calendarSaved: 'Dodano do kalendarza.',
 		calendarFailed: 'Nie dodano terminu. Spróbuj ponownie.',
+		suggested: 'Propozycja',
 	},
 	mine: { title: 'Moje otwarte sprawy' },
 	subject: { emptyPost: 'pusty wpis', emptyReply: 'pusta odpowiedź' },

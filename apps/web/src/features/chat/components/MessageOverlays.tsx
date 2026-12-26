@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { type RefObject, useCallback, useRef } from 'react';
+import { type RefObject, use, useCallback, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { haptic } from '@/shared/lib/haptics';
 import { afterOverlayHistorySettled } from '@/shared/lib/use-dismiss-on-back';
@@ -10,8 +10,9 @@ import { BubbleBody, type BubbleBodyProps } from './BubbleBody';
 import { MessageReactions } from './MessageBubbleParts';
 import { MessageMenu } from './MessageMenu';
 import { MessageSheet } from './MessageSheet';
+import { ReuseSheetSlot } from './reuse-sheet-slot';
 
-export type BubbleOverlay = 'menu' | 'emoji' | 'delete' | null;
+export type BubbleOverlay = 'menu' | 'emoji' | 'delete' | 'reuse' | null;
 
 interface MessageOverlaysProps {
 	/** What the bubble in the history shows; the menu lifts a copy of it. */
@@ -56,6 +57,10 @@ export function MessageOverlays({
 	const toast = useToast();
 	const { message, senderName, isOwn } = bubble;
 	const isDeleted = Boolean(message.deletedAt);
+	const ReuseSheet = use(ReuseSheetSlot);
+	const written = (bubble.story?.reply ?? message.body ?? '').trim();
+	// Every opening is a fresh sheet, and the last one stays mounted while it slides out.
+	const [reuseCount, setReuseCount] = useState(0);
 	// Reply and edit put the focus into their own field when the menu closes.
 	const focusMovesOn = useRef(false);
 	const finalFocus = useCallback(() => {
@@ -70,7 +75,7 @@ export function MessageOverlays({
 		next();
 	}
 	/** The menu gives its history entry back first, or the sheet's would be popped in its place. */
-	function openSheet(view: 'emoji' | 'delete') {
+	function openSheet(view: 'emoji' | 'delete' | 'reuse') {
 		actions.clearError();
 		leave(() => window.setTimeout(() => afterOverlayHistorySettled(() => setOverlay(view)), 0));
 	}
@@ -125,6 +130,14 @@ export function MessageOverlays({
 					leave(onReply);
 				}}
 				onCopy={message.body ? () => void copy() : undefined}
+				onReuse={
+					ReuseSheet && written
+						? () => {
+								setReuseCount((count) => count + 1);
+								openSheet('reuse');
+							}
+						: undefined
+				}
 				onEdit={
 					canEditMessage(message, { id: currentMemberId })
 						? () => leave(actions.startEdit)
@@ -149,6 +162,17 @@ export function MessageOverlays({
 				onConfirmDelete={() => void actions.remove()}
 				finalFocus={finalFocus}
 			/>
+			{ReuseSheet && reuseCount > 0 && (
+				<ReuseSheet
+					key={reuseCount}
+					open={overlay === 'reuse' && !isDeleted}
+					onOpenChange={(open) => {
+						if (!open) setOverlay(null);
+					}}
+					text={written}
+					finalFocus={finalFocus}
+				/>
+			)}
 		</>
 	);
 }

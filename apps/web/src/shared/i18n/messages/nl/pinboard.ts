@@ -72,6 +72,7 @@ export default {
 		calendarSave: 'Toevoegen',
 		calendarSaved: 'Aan de agenda toegevoegd.',
 		calendarFailed: 'De datum is niet toegevoegd. Probeer het opnieuw.',
+		suggested: 'Suggestie',
 	},
 	mine: { title: 'Mijn openstaande zaken' },
 	subject: { emptyPost: 'leeg bericht', emptyReply: 'leeg antwoord' },

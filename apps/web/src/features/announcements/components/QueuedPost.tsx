@@ -8,7 +8,7 @@ import {
 	subscribeOfflineQueueChanges,
 } from '@/core/offline/offline-client';
 import { postTextSize } from './AnnouncementBody';
-import { actionLabelSubject } from './CommentRow';
+import { actionLabelSubject } from './action-label-subject';
 import { PostText } from './PostText';
 
 interface QueuedAnnouncement {

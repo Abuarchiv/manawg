@@ -18,18 +18,12 @@ import { COMMENT_MAX } from '@/features/announcements/constants';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { actionLabelSubject } from './action-label-subject';
 import type { AnnouncementComment } from './announcement-types';
 import { CommentDeleteDialog } from './CommentDeleteDialog';
 import { withLinks } from './PostText';
 import { useCommentDraft } from './use-comment-draft';
 import { useCopyText } from './use-copy-text';
-
-export function actionLabelSubject(value: string, fallback: string): string {
-	const normalized = value.trim().replace(/\s+/g, ' ');
-	return normalized.length > 48
-		? `${normalized.slice(0, 47).replace(/[\s,;:.–-]+$/, '')}…`
-		: normalized || fallback;
-}
 
 /** One reply as in a comment list: face, name and time, the words below, the same for everybody. */
 export function CommentRow({

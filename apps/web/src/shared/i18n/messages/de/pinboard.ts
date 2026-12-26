@@ -70,6 +70,7 @@ export default {
 		calendarSave: 'Eintragen',
 		calendarSaved: 'Im Kalender eingetragen.',
 		calendarFailed: 'Der Termin wurde nicht eingetragen. Versuche es erneut.',
+		suggested: 'Vorschlag',
 	},
 	mine: { title: 'Meine offenen Sachen' },
 	subject: { emptyPost: 'leerer Beitrag', emptyReply: 'leere Antwort' },

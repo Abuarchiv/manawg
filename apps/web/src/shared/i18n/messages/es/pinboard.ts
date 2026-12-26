@@ -72,6 +72,7 @@ export default {
 		calendarSave: 'Añadir',
 		calendarSaved: 'Añadido al calendario.',
 		calendarFailed: 'No se añadió la fecha. Inténtalo de nuevo.',
+		suggested: 'Sugerencia',
 	},
 	mine: { title: 'Mis pendientes' },
 	subject: { emptyPost: 'publicación vacía', emptyReply: 'respuesta vacía' },

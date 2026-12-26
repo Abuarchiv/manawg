@@ -75,6 +75,7 @@ export default {
 		calendarSave: 'Ajouter',
 		calendarSaved: 'Ajouté au calendrier.',
 		calendarFailed: 'La date n’a pas été ajoutée. Réessaie.',
+		suggested: 'Suggestion',
 	},
 	mine: { title: 'Ce qui m’attend' },
 	subject: { emptyPost: 'annonce vide', emptyReply: 'réponse vide' },

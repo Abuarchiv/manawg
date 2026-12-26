@@ -72,6 +72,7 @@ export default {
 		calendarSave: 'Ekle',
 		calendarSaved: 'Takvime eklendi.',
 		calendarFailed: 'Tarih eklenemedi. Tekrar dene.',
+		suggested: 'Öneri',
 	},
 	mine: { title: 'Üzerimdeki açık işler' },
 	subject: { emptyPost: 'boş gönderi', emptyReply: 'boş yanıt' },

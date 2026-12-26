@@ -72,6 +72,7 @@ export default {
 		calendarSave: 'Aggiungi',
 		calendarSaved: 'Aggiunto al calendario.',
 		calendarFailed: 'La data non è stata aggiunta. Riprova.',
+		suggested: 'Suggerimento',
 	},
 	mine: { title: 'Le mie cose in sospeso' },
 	subject: { emptyPost: 'post vuoto', emptyReply: 'risposta vuota' },

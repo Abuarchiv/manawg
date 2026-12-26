@@ -1,7 +1,8 @@
 import { NAME_MAX } from '@/features/shopping/components/constants';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
-import { parseShoppingInput, splitShoppingList } from '@/features/shopping/parse-shopping-input';
+import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import type { Locale } from '@/shared/i18n/locale';
+import { splitShoppingList } from '@/shared/lib/split-shopping-list';
 
 /** One pasted list stays well under the write limit of one minute. */
 export const PASTE_MAX = 25;

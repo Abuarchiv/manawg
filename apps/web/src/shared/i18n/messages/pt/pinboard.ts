@@ -72,6 +72,7 @@ export default {
 		calendarSave: 'Adicionar',
 		calendarSaved: 'Adicionado ao calendário.',
 		calendarFailed: 'A data não foi adicionada. Tenta novamente.',
+		suggested: 'Sugestão',
 	},
 	mine: { title: 'As minhas pendências' },
 	subject: { emptyPost: 'publicação vazia', emptyReply: 'resposta vazia' },

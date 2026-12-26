@@ -9,6 +9,7 @@ import { ChatHeader } from '@/features/chat/components/ChatHeader';
 import { ChatView } from '@/features/chat/components/ChatView';
 import styles from '@/features/chat/components/chat.module.css';
 import { loadFixtureWgView } from '@/fixtures/pages';
+import { ChatReuse } from './ChatReuse';
 
 interface PageProps {
 	params: Promise<{ code: string }>;
@@ -54,13 +55,15 @@ function ChatPageContent({
 			style={CHAT_FRAME_STYLE}
 		>
 			<ChatHeader />
-			<ChatView
-				key={wgRow.id}
-				wgId={wgRow.id}
-				shareCode={wgRow.shareCode}
-				initialMessages={messages}
-				initialReactions={[]}
-			/>
+			<ChatReuse>
+				<ChatView
+					key={wgRow.id}
+					wgId={wgRow.id}
+					shareCode={wgRow.shareCode}
+					initialMessages={messages}
+					initialReactions={[]}
+				/>
+			</ChatReuse>
 		</div>
 	);
 }

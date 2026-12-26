@@ -648,3 +648,67 @@ test.describe('chat scroll position', () => {
 		await expect(page.locator(`#message-${latest[0]?.id}`)).toBeInViewport();
 	});
 });
+
+test.describe('chat message reuse', () => {
+	skipUnlessFixtures();
+
+	test('a message with an amount goes on to a filled in expense, and nothing is saved', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 740 });
+		await setupMember(page);
+		const posted: string[] = [];
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/expenses*`, async (route) => {
+			if (route.request().method() === 'POST') posted.push(route.request().url());
+			return route.fallback();
+		});
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chat/messages*`, async (route) => {
+			if (route.request().method() !== 'POST') return route.fallback();
+			const { body } = route.request().postDataJSON() as { body: string };
+			await route.fulfill({
+				json: {
+					message: {
+						id: 'b2f0a3d4-1111-4a2b-9c3d-000000000001',
+						wgId: FIXTURE_WG.id,
+						kind: 'user',
+						senderMemberId: FIXTURE_WG.memberId,
+						body,
+						imageUrl: null,
+						replyToMessageId: null,
+						editedAt: null,
+						deletedAt: null,
+						createdAt: new Date().toISOString(),
+					},
+				},
+			});
+		});
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
+		await dismissOnboarding(page);
+		const composer = page.getByRole('textbox', { name: 'Chat-Nachricht' });
+		await composer.fill('Klopapier gekauft, 4,50 €');
+		await page.getByRole('button', { name: 'Nachricht senden' }).click();
+
+		const actions = page
+			.locator('#message-b2f0a3d4-1111-4a2b-9c3d-000000000001')
+			.getByRole('button', { name: /Aktionen für Nachricht/ });
+		const reuse = page.getByRole('button', { name: 'Verwenden für …' });
+		await actions.click();
+		await reuse.click();
+		const sheet = page.getByRole('dialog', { name: 'Weiterverwenden' });
+		const first = sheet.getByRole('listitem').first();
+		await expect(first.getByRole('link', { name: /Als Ausgabe eintragen/ })).toBeVisible();
+		await expect(first).toContainText('Vorschlag');
+		await page.keyboard.press('Escape');
+		await expect(sheet).toBeHidden();
+		await expect(actions).toBeFocused();
+		await actions.click();
+		await reuse.click();
+
+		await first.getByRole('link').click();
+		await expect(page).toHaveURL(/\/expenses/);
+		const form = page.getByRole('dialog');
+		await expect(form.getByLabel('Betrag', { exact: true })).toHaveValue('4,50');
+		await expect(form.getByLabel('Beschreibung', { exact: true })).toHaveValue(/Klopapier gekauft/);
+		expect(posted).toEqual([]);
+	});
+});

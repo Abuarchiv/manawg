@@ -65,6 +65,7 @@ export default {
 		copy: 'Kopyala',
 		copied: 'Mesaj kopyalandı.',
 		copyFailed: 'Kopyalanamadı. Tekrar dene.',
+		reuse: 'Şunun için kullan…',
 		editDraft: 'Taslağı düzenlemeye devam et',
 		edit: 'Düzenle',
 		delete: 'Sil',
