@@ -82,7 +82,7 @@ export default {
 		never: 'Nooit',
 		repeatHint: 'Wordt op {date} vanzelf weer ingevoerd en staat dan onder Vaste lasten.',
 		readReceipt: 'Bedrag van de bon lezen',
-		readingReceipt: 'Bon wordt gelezen …',
+		readingReceipt: 'Bon wordt gelezen…',
 		receiptFound: 'Herkend: {details}',
 		receiptApply: 'Overnemen',
 		receiptNothing: 'Geen bedrag gevonden op de bon.',
