@@ -342,6 +342,7 @@ test.describe('import undo', () => {
 		await page.getByRole('textbox', { name: 'Inhalt des Exports' }).fill('fixture export');
 		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
 		await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+		await expect(page.getByRole('list', { name: 'Import-Vorschau' })).toContainText('Lebensmittel');
 		await page.getByRole('button', { name: '1 Ausgabe importieren', exact: true }).click();
 		await expect(page.getByRole('heading', { name: '1 Ausgabe importiert' })).toBeVisible();
 

@@ -144,6 +144,7 @@ test('writeImport refuses a mapped member who moved out and writes nothing', { s
 			mapping: { Active: active, 'Moved out': movedOut },
 			skipDuplicates: false,
 			rawPayloadHash: 'hash',
+			ui: 'de' as const,
 		};
 		await assert.rejects(
 			database.transaction((tx) => writeImport(tx as unknown as DbTransaction, input)),

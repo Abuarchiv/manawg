@@ -115,6 +115,7 @@ test('import helper does not validate member mappings for skipped rows', async (
 			mapping: { 'Ausgetretene Person': foreignMemberId },
 			skipDuplicates: false,
 			rawPayloadHash: 'hash',
+			ui: 'de' as const,
 		},
 	}));
 

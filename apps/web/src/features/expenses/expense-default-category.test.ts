@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseExpenseCategory, resolveDefaultCategory } from './expense-default-category';
+import {
+	importCategory,
+	parseExpenseCategory,
+	resolveDefaultCategory,
+} from './expense-default-category';
 
 const expenses = [
 	{ description: 'Milch', category: 'groceries', paidByMemberId: 'me' },
@@ -119,4 +123,10 @@ test('parseExpenseCategory accepts only known codes', () => {
 	assert.equal(parseExpenseCategory('transport'), 'transport');
 	assert.equal(parseExpenseCategory('rent'), null);
 	assert.equal(parseExpenseCategory(undefined), null);
+});
+
+test('an imported row takes the category its words name, else other', () => {
+	assert.equal(importCategory('Wocheneinkauf', 'de'), 'groceries');
+	assert.equal(importCategory('Geschenk Lisa', 'de'), 'other');
+	assert.equal(importCategory('', 'de'), 'other');
 });

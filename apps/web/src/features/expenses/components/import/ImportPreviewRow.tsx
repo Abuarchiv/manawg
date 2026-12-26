@@ -7,6 +7,7 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import { importCategory } from '@/features/expenses/expense-default-category';
 import {
 	describeParsedExpenseWarning,
 	type ParsedExpense,
@@ -40,11 +41,14 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 	onToggle,
 }: ImportPreviewRowProps) {
 	const t = useTranslations('expenses-import.preview');
+	const tCategories = useTranslations('expenses.categories');
 	const renderMessage = useMessage();
 	const locale = useLocale();
 	const money = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
 	const payer = resolvePerson(expense.paidByName).name;
 	const id = `import-entry-${index}`;
+	// What the commit will store; "other" says nothing, so it is left out.
+	const category = importCategory(expense.description, locale);
 	// Two names of the file can be the same flatmate, who then gets both shares.
 	const shareOf = new Map<string, { name: string; cents: number }>();
 	for (const split of expense.splits) {
@@ -59,7 +63,7 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 		<li className="flex min-w-0 gap-3.5 py-3 [contain-intrinsic-size:auto_6rem] [content-visibility:auto]">
 			<span className="relative flex size-13 shrink-0 items-center justify-center">
 				<ThingPhoto
-					thing={expensePicture(expense.description, 'other', locale)}
+					thing={expensePicture(expense.description, category, locale)}
 					box={52}
 					className={cn(skipped && 'opacity-50 grayscale')}
 				/>
@@ -86,7 +90,11 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 					</span>
 				</label>
 				<p className="text-meta text-muted-foreground">
-					{`${formatImportDate(expense.date, locale)}, ${t('paidBy', { name: payer })}`}
+					{[
+						formatImportDate(expense.date, locale),
+						t('paidBy', { name: payer }),
+						...(category === 'other' ? [] : [tCategories(category)]),
+					].join(', ')}
 				</p>
 				<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta">
 					<ul

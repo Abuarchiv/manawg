@@ -102,6 +102,11 @@ function guessCategory(description: string, ui: Locale): ExpenseCategory | undef
 	return guess?.[0] ?? (bought ? 'groceries' : undefined);
 }
 
+/** The category an imported row gets: nobody picked one, so only the words count. */
+export function importCategory(description: string, ui: Locale): ExpenseCategory {
+	return guessCategory(description, ui) ?? DEFAULT_EXPENSE_CATEGORY;
+}
+
 /** Narrows untrusted storage to a known category code. */
 export function parseExpenseCategory(value: unknown): ExpenseCategory | null {
 	return EXPENSE_CATEGORIES.find((code) => code === value) ?? null;
