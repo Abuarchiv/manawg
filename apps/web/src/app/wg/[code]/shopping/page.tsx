@@ -235,7 +235,8 @@ export default function ShoppingPage() {
 				cart={shoppingNow ? cart : null}
 				items={items}
 				suggestions={shelf?.names ?? NO_NAMES}
-				onSuggestion={(name, quantity) => void add.add(name, quantity)}
+				onSuggestion={add.add}
+				listSettled={shopping.settled}
 				value={add.newName}
 				onChange={add.changeName}
 				onSubmit={add.submit}

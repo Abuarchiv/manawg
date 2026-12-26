@@ -79,6 +79,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Alleen {name} of een beheerder kan dit artikel verwijderen.} other {Alleen een beheerder kan dit artikel verwijderen.}}',
 	},
+	paste: {
+		title: 'Lijst plakken',
+		confirm: '{count, number} toevoegen',
+		asText: 'Als tekst plakken',
+		skipped: 'Staat al op de lijst: {names}',
+		rest: 'Nog {count, plural, one {# artikel} other {# artikelen}}: plak de lijst daarna nog een keer.',
+		nothingNew: 'Dit staat allemaal al op de lijst.',
+	},
 	addBar: {
 		placeholder: 'Artikel toevoegen',
 		example: 'bijv. 2 avocado’s',

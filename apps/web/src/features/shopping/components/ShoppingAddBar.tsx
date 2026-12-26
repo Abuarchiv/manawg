@@ -22,6 +22,7 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 	value,
 	onChange,
 	onSubmit,
+	onPasteList,
 	adding,
 	inUse,
 	invalid,
@@ -29,6 +30,8 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 	value: string;
 	onChange: (value: string) => void;
 	onSubmit: () => void;
+	/** True when the pasted text was taken as a list; the field then stays as it is. */
+	onPasteList: (text: string) => boolean;
 	adding: boolean;
 	/** The field has the focus: an example shows how to add an amount. */
 	inUse: boolean;
@@ -54,6 +57,10 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 				id="shopping-name"
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
+				// The paste event, not onChange: a one-line field drops the line breaks.
+				onPaste={(event) => {
+					if (onPasteList(event.clipboardData.getData('text/plain'))) event.preventDefault();
+				}}
 				maxLength={NAME_MAX}
 				placeholder={t(inUse ? 'example' : 'placeholder')}
 				aria-label={t('nameAria')}

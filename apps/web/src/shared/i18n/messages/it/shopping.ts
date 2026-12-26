@@ -78,6 +78,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Solo {name} o un admin può rimuoverlo.} other {Solo un admin può rimuoverlo.}}',
 	},
+	paste: {
+		title: 'Incolla una lista',
+		confirm: 'Aggiungi {count, number}',
+		asText: 'Incolla come testo',
+		skipped: 'Già in lista: {names}',
+		rest: '{count, plural, one {# altro articolo} other {altri # articoli}}: dopo incolla di nuovo la lista.',
+		nothingNew: 'È già tutto in lista.',
+	},
 	addBar: {
 		placeholder: 'Aggiungi articolo',
 		example: 'es. 2 avocado',

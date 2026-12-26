@@ -78,6 +78,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Bu ürünü yalnızca {name} ya da bir yönetici kaldırabilir.} other {Bu ürünü yalnızca bir yönetici kaldırabilir.}}',
 	},
+	paste: {
+		title: 'Listeyi yapıştır',
+		confirm: '{count, number} ürün ekle',
+		asText: 'Metin olarak yapıştır',
+		skipped: 'Zaten listede: {names}',
+		rest: '{count, plural, one {# ürün daha} other {# ürün daha}}: sonra listeyi tekrar yapıştır.',
+		nothingNew: 'Bunların hepsi zaten listede.',
+	},
 	addBar: {
 		placeholder: 'Ürün ekle',
 		example: 'örn. 2 avokado',

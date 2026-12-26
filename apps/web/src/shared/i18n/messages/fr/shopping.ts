@@ -80,6 +80,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Le retrait est réservé à {name} ou à un admin.} other {Le retrait est réservé aux admins.}}',
 	},
+	paste: {
+		title: 'Coller une liste',
+		confirm: 'Ajouter {count, number}',
+		asText: 'Coller comme texte',
+		skipped: 'Déjà sur la liste\u00a0: {names}',
+		rest: '{count, plural, one {# autre article} other {# autres articles}}\u00a0: colle à nouveau la liste ensuite.',
+		nothingNew: 'Tout est déjà sur la liste.',
+	},
 	addBar: {
 		placeholder: 'Ajouter un article',
 		example: 'p. ex. 2 avocats',

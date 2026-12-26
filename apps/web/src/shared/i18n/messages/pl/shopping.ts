@@ -79,6 +79,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Usunąć może tylko {name} lub admin.} other {Usunąć może tylko admin.}}',
 	},
+	paste: {
+		title: 'Wklej listę',
+		confirm: 'Dodaj {count, number}',
+		asText: 'Wklej jako tekst',
+		skipped: 'Już na liście: {names}',
+		rest: '{count, plural, one {Jeszcze # rzecz} few {Jeszcze # rzeczy} many {Jeszcze # rzeczy} other {Jeszcze # rzeczy}}: potem wklej listę jeszcze raz.',
+		nothingNew: 'To wszystko już jest na liście.',
+	},
 	addBar: {
 		placeholder: 'Dodaj rzecz',
 		example: 'np. 2 awokado',

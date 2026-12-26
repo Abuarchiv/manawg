@@ -79,6 +79,14 @@ export default {
 		cannotRemove:
 			'{known, select, yes {Só {name} ou um admin podem remover o artigo.} other {Só um admin pode remover o artigo.}}',
 	},
+	paste: {
+		title: 'Colar lista',
+		confirm: 'Adicionar {count, number}',
+		asText: 'Colar como texto',
+		skipped: 'Já na lista: {names}',
+		rest: 'Mais {count, plural, one {# artigo} other {# artigos}}: depois cola a lista outra vez.',
+		nothingNew: 'Isto já está tudo na lista.',
+	},
 	addBar: {
 		placeholder: 'Adicionar artigo',
 		example: 'p. ex. 2 abacates',
