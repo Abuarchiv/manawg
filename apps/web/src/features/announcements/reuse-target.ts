@@ -7,15 +7,23 @@ import { groceryThing } from '@/shared/things';
 
 export type ReuseTarget = 'expense' | 'calendar' | 'shopping';
 
-/** Two entries or more go to the shopping page as a list; a question asks rather than lists. */
-export function isList(text: string): boolean {
-	return !text.includes('?') && splitShoppingList(text).length >= 2;
+function knownGroceries(text: string, locale: Locale): number {
+	return splitShoppingList(text).filter((entry) => groceryThing(entry, locale)).length;
 }
 
-/** At least two of the entries are known groceries. */
+/** At least two of the entries are known groceries; a question asks rather than lists. */
 export function isShoppingList(text: string, locale: Locale): boolean {
-	const known = splitShoppingList(text).filter((entry) => groceryThing(entry, locale));
-	return isList(text) && known.length >= 2;
+	return !text.includes('?') && knownGroceries(text, locale) >= 2;
+}
+
+/**
+ * Goes to the shopping page as a list: two groceries, or two entries on lines of their own. A
+ * comma in a sentence alone does not make a list.
+ */
+export function isList(text: string, locale: Locale): boolean {
+	if (isShoppingList(text, locale)) return true;
+	const lines = /[\n\r]/.test(text.trim());
+	return lines && !text.includes('?') && splitShoppingList(text).length >= 2;
 }
 
 /** Where a text most likely goes on; only for the order of the choices. */

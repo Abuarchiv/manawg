@@ -680,6 +680,15 @@ async function sendMessage(page: Page, text: string) {
 		.getByRole('button', { name: /Aktionen für Nachricht/ });
 }
 
+/** Every address that is asked for ends up in a server log, prefetched links included. */
+function askedAddresses(page: Page): string[] {
+	const asked: string[] = [];
+	page.on('request', (request) =>
+		asked.push(decodeURIComponent(request.url().replace(/\+/g, ' '))),
+	);
+	return asked;
+}
+
 test.describe('chat message reuse', () => {
 	skipUnlessFixtures();
 
@@ -693,6 +702,7 @@ test.describe('chat message reuse', () => {
 			if (route.request().method() === 'POST') posted.push(route.request().url());
 			return route.fallback();
 		});
+		const asked = askedAddresses(page);
 		const actions = await sendMessage(page, 'Klopapier gekauft, 4,50 €');
 
 		const reuse = page.getByRole('button', { name: 'Weiterverwenden …' });
@@ -713,6 +723,9 @@ test.describe('chat message reuse', () => {
 		const form = page.getByRole('dialog');
 		await expect(form.getByLabel('Betrag', { exact: true })).toHaveValue('4,50');
 		await expect(form.getByLabel('Beschreibung', { exact: true })).toHaveValue(/Klopapier gekauft/);
+		await expect(page).toHaveURL(/\/expenses$/);
+		await page.waitForLoadState('networkidle');
+		expect(asked.filter((url) => /Klopapier|4,50/.test(url))).toEqual([]);
 		expect(posted).toEqual([]);
 	});
 
@@ -725,11 +738,7 @@ test.describe('chat message reuse', () => {
 			posted.push(route.request().url());
 			return route.fallback();
 		});
-		// Every address that is asked for ends up in a server log, prefetched links included.
-		const asked: string[] = [];
-		page.on('request', (request) =>
-			asked.push(decodeURIComponent(request.url().replace(/\+/g, ' '))),
-		);
+		const asked = askedAddresses(page);
 		const actions = await sendMessage(page, 'Milch\nBrot');
 		await actions.click();
 		await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
@@ -746,4 +755,32 @@ test.describe('chat message reuse', () => {
 		expect(asked.filter((url) => /Milch|Brot/.test(url))).toEqual([]);
 		expect(posted).toEqual([]);
 	});
+
+	for (const { name, link, path, field } of [
+		{ name: 'a chore', link: /In den Putzplan eintragen/, path: /\/chores$/, field: 'Aufgabe' },
+		{ name: 'one shopping item', link: /Auf die Einkaufsliste/, path: /\/shopping$/, field: '' },
+	]) {
+		test(`a sentence goes on to ${name} without its text in the address`, async ({ page }) => {
+			await page.setViewportSize({ width: 320, height: 740 });
+			await setupMember(page);
+			const asked = askedAddresses(page);
+			const text = 'Klopapier ist leer, bitte mitbringen';
+			const actions = await sendMessage(page, text);
+			await actions.click();
+			await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
+			await page
+				.getByRole('dialog', { name: 'Weiterverwenden' })
+				.getByRole('link', { name: link })
+				.click();
+
+			await expect(page).toHaveURL(path);
+			const input = field
+				? page.getByRole('dialog').getByRole('textbox', { name: field })
+				: page.getByRole('textbox', { name: 'Artikel-Name' });
+			await expect(input).toHaveValue(text);
+			await expect(page.getByRole('dialog', { name: 'Liste einfügen' })).toBeHidden();
+			await page.waitForLoadState('networkidle');
+			expect(asked.filter((url) => /Klopapier/.test(url))).toEqual([]);
+		});
+	}
 });

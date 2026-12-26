@@ -56,8 +56,15 @@ async function openShopping(
 
 /** A list from elsewhere waits in the tab's storage; the address only says that one does. */
 async function handOver(page: Page, text: string): Promise<void> {
-	await page.evaluate((value) => sessionStorage.setItem('manawg:handed-list', value), text);
-	await page.goto(`/wg/${FIXTURE_WG.shareCode}/shopping?list=1`);
+	await page.evaluate(
+		(value) =>
+			sessionStorage.setItem(
+				'manawg:handed-prefill',
+				JSON.stringify({ target: 'shopping', text: value, list: true }),
+			),
+		text,
+	);
+	await page.goto(`/wg/${FIXTURE_WG.shareCode}/shopping?handed=1`);
 }
 
 async function pasteInto(page: Page, text: string): Promise<void> {
@@ -130,7 +137,7 @@ test.describe('paste a list into the shopping field', () => {
 
 		const sheet = page.getByRole('dialog', { name: 'Liste einfügen' });
 		await expect(sheet.getByRole('checkbox')).toHaveCount(2);
-		await expect(page).not.toHaveURL(/list=/);
+		await expect(page).not.toHaveURL(/handed=/);
 		await sheet.getByRole('button', { name: 'Als Text einfügen' }).click();
 
 		await expect(sheet).toBeHidden();

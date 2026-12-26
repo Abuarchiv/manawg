@@ -12,6 +12,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
 import {
+	announcementHandover,
 	buildAnnouncementPrefill,
 	getAnnouncementPrefillHref,
 } from '@/features/announcements/announcement-prefill';
@@ -20,7 +21,7 @@ import { appointmentFromText } from '@/features/announcements/appointment-from-t
 import { useCalendarEntry } from '@/features/announcements/hooks/use-calendar-entry';
 import { guessReuseTarget, isList } from '@/features/announcements/reuse-target';
 import type { Locale } from '@/shared/i18n/locale';
-import { handOverList } from '@/shared/lib/handed-list';
+import { handOver } from '@/shared/lib/handed-prefill';
 import { AppointmentFields } from './AppointmentFields';
 import { SheetBody } from './SheetBody';
 
@@ -93,7 +94,7 @@ export function PostReuseSheet({
 	const [failed, setFailed] = useState(false);
 	const prefill = {
 		...buildAnnouncementPrefill(text, locale),
-		list: isList(text) ? text : undefined,
+		list: isList(text, locale) ? text : undefined,
 	};
 	const choices = [...(hasAppointment ? [] : [{ target: 'calendar' } as const]), ...TARGETS].sort(
 		(a, b) => Number(b.target === suggested) - Number(a.target === suggested),
@@ -176,13 +177,8 @@ export function PostReuseSheet({
 									) : (
 										<Link
 											{...shared}
-											// The address carries the text: it is asked for only once it is chosen.
-											prefetch={false}
-											href={getAnnouncementPrefillHref(wg.shareCode, choice.target, prefill)}
-											onClick={() => {
-												if (choice.target === 'shopping' && prefill.list)
-													handOverList(prefill.list);
-											}}
+											href={getAnnouncementPrefillHref(wg.shareCode, choice.target)}
+											onClick={() => handOver(announcementHandover(choice.target, prefill))}
 										>
 											<Row
 												picture={

@@ -25,16 +25,25 @@ test('guesses where a text is most likely to go', () => {
 	}
 });
 
-test('two entries are a list, also of other things; two groceries suggest the shopping list', () => {
-	assert.equal(isList('Spülmittel\nBatterien\nMüllbeutel'), true);
-	assert.equal(isList('Milch morgen'), false);
+test('lines or two groceries are a list; two groceries suggest the shopping list', () => {
+	const list = (text: string) => isList(text, 'de');
+	// Lines are a list whatever stands in them; in one line it takes two groceries.
+	assert.equal(list('Spülmittel\nBatterien\nMüllbeutel'), true);
+	assert.equal(list('Milch, Brot'), true);
+	assert.equal(list('Milch morgen'), false);
+	for (const text of [
+		'Klopapier ist leer, bitte mitbringen',
+		'Komme später, fangt ohne mich an\n',
+	]) {
+		assert.equal(list(text), false, text);
+	}
 	// A price is no entry, in digits or with a currency word of any language.
 	for (const text of ['Klopapier gekauft, 4,50 €', 'Klopapier gekauft, 4,50 Euro', 'Pizza, 12€']) {
-		assert.equal(isList(text), false, text);
+		assert.equal(list(text), false, text);
 	}
-	assert.equal(isList('Wer hat Milch, Brot?'), false);
+	assert.equal(list('Wer hat Milch, Brot?'), false);
 	assert.equal(isShoppingList('2 Milch\nBrot', 'de'), true);
 	assert.equal(isShoppingList('Vermieter anrufen\nZähler ablesen', 'de'), false);
 	// The length does not matter: the list does not travel in the address.
-	assert.equal(isList('Milch, Brot\n'.repeat(100)), true);
+	assert.equal(list('Milch, Brot\n'.repeat(100)), true);
 });

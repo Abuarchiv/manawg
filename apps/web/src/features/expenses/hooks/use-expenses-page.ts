@@ -31,6 +31,8 @@ import {
 } from '@/features/expenses/expense-split-input';
 import { useClearDeepLinkOnClose } from '@/features/expenses/hooks/use-clear-deep-link';
 import { useExpenseForm } from '@/features/expenses/hooks/use-expense-form';
+import { HANDED_PARAM, takeHanded } from '@/shared/lib/handed-prefill';
+import { useNewParam } from '@/shared/lib/use-new-param';
 import type { ActionNotifier, ExpensePageContext } from './expense-page-context';
 import { isUnsent } from './unsent-expense';
 import { useExpenseFormSupport } from './use-expense-form-support';
@@ -91,14 +93,21 @@ export function useExpensesPage() {
 	);
 	const pending = { ...rowPending, end: endPending };
 
+	// Text reused from a post or a message does not come in the address.
+	const [handed, setHanded] = useState<{ desc: string; amount: string | null } | null>(null);
+	useNewParam(() => {
+		const next = takeHanded('expense');
+		if (next) setHanded(next);
+	}, HANDED_PARAM);
+
 	// Everything the form itself edits, plus its localStorage draft.
 	const form = useExpenseForm({
 		shareCode: wg.shareCode,
 		members,
 		identityMemberId: identity.memberId,
 		prefill: {
-			description: searchParams.get('desc'),
-			amount: searchParams.get('amount'),
+			description: handed?.desc ?? searchParams.get('desc'),
+			amount: handed?.amount ?? searchParams.get('amount'),
 			paidBy: searchParams.get('paidBy'),
 			category: searchParams.get('category'),
 			categoryHint: searchParams.get('categoryHint'),

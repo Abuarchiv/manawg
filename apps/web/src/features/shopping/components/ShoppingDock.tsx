@@ -11,7 +11,7 @@ import { pasteAsText, planShoppingPaste } from '@/features/shopping/shopping-pas
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-import { takeHandedList } from '@/shared/lib/handed-list';
+import { HANDED_PARAM, takeHanded } from '@/shared/lib/handed-prefill';
 import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
 import { groceryThing, type Thing, thingUrl } from '@/shared/things';
@@ -78,13 +78,13 @@ export function ShoppingDock({
 	// Text already typed stays; the new text goes behind it.
 	const intoField = (text: string): void =>
 		addBar.onChange(pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')));
-	// `?list=` says that a text from elsewhere waits; a single entry just fills the field.
+	// A text from elsewhere waits: a list is asked about, anything else just fills the field.
 	useNewParam(
 		() => {
-			const text = takeHandedList();
-			if (text && !openList(text)) intoField(text);
+			const handed = takeHanded('shopping');
+			if (handed && !(handed.list && openList(handed.text))) intoField(handed.text);
 		},
-		'list',
+		HANDED_PARAM,
 		listSettled,
 	);
 	// An amount typed in front ("2 Milch") is not part of the name and beats the remembered one.

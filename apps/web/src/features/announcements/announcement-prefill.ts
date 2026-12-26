@@ -2,6 +2,7 @@ import { decimalSeparator, groupsBySpace } from '@/shared/i18n/intl';
 import { lexiconOrder } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
+import { HANDED_PARAM, type HandedPrefill } from '@/shared/lib/handed-prefill';
 
 // French and Polish group thousands with a space; only well-formed groups count.
 const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+(?:[,.]\d{2})?`;
@@ -102,10 +103,7 @@ function withoutAmount(text: string, match: RegExpMatchArray): string {
 interface AnnouncementPrefill {
 	title: string;
 	amountStr: string | null;
-	/**
-	 * The whole text, where it is a list: the shopping page asks about each entry. It is handed
-	 * over in the tab's storage, the address only says that it waits there.
-	 */
+	/** The whole text, where it is a list: the shopping page asks about each entry. */
 	list?: string | undefined;
 }
 
@@ -133,23 +131,19 @@ export function buildAnnouncementPrefill(content: string, locale: Locale): Annou
 	};
 }
 
-export function getAnnouncementPrefillHref(
-	shareCode: string,
-	target: 'shopping' | 'chore' | 'expense',
-	prefill: AnnouncementPrefill,
-): string {
-	const params = new URLSearchParams();
-	const encodedShareCode = encodeURIComponent(shareCode);
+type Target = HandedPrefill['target'];
+
+/** What the form of the target is filled with; it waits in the tab's storage. */
+export function announcementHandover(target: Target, prefill: AnnouncementPrefill): HandedPrefill {
 	if (target === 'shopping') {
-		if (prefill.list) params.set('list', '1');
-		else params.set('name', prefill.title);
-		return `/wg/${encodedShareCode}/shopping?${params.toString()}`;
+		return { target, text: prefill.list ?? prefill.title, list: Boolean(prefill.list) };
 	}
-	if (target === 'chore') {
-		params.set('title', prefill.title);
-		return `/wg/${encodedShareCode}/chores?${params.toString()}`;
-	}
-	params.set('desc', prefill.title);
-	if (prefill.amountStr) params.set('amount', prefill.amountStr);
-	return `/wg/${encodedShareCode}/expenses?${params.toString()}`;
+	if (target === 'chore') return { target, title: prefill.title };
+	return { target, desc: prefill.title, amount: prefill.amountStr };
+}
+
+/** The address of the target page; no word of the text is in it. */
+export function getAnnouncementPrefillHref(shareCode: string, target: Target): string {
+	const page = { shopping: 'shopping', chore: 'chores', expense: 'expenses' }[target];
+	return `/wg/${encodeURIComponent(shareCode)}/${page}?${HANDED_PARAM}=1`;
 }
