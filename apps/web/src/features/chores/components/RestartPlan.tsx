@@ -53,8 +53,8 @@ export function RestartPlan({
 						<p className="text-meta text-pretty text-muted-foreground">{t('explain')}</p>
 						<ul className="flex flex-col">
 							{shown.map(({ chore, nextDueAt }) => (
-								<li key={chore.id} className="flex min-h-15 items-center gap-3 py-1.5">
-									<ThingTile thing={choreThing(chore.title, locale)} size={48} />
+								<li key={chore.id} className="flex min-h-13 items-center gap-3 py-1.5">
+									<ThingTile thing={choreThing(chore.title, locale)} size={40} />
 									<span className="flex min-w-0 flex-1 flex-col">
 										<span className="text-body font-semibold [overflow-wrap:anywhere]">
 											{chore.title}

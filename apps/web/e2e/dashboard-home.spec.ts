@@ -424,7 +424,7 @@ test.describe('large data render limit', () => {
 
 	const TOTAL = 500;
 
-	test('ausgaben renders only a page of 500 expenses and loads more on demand', async ({
+	test('ausgaben shows the newest five of 500 expenses, and the search a page at a time', async ({
 		page,
 	}) => {
 		const { memberId, memberName, shareCode } = FIXTURE_WG;
@@ -473,6 +473,9 @@ test.describe('large data render limit', () => {
 
 		const rows = page.locator('li[id^="expense-"]');
 		await expect(rows.first()).toBeVisible();
+		await expect(rows).toHaveCount(5);
+		// Older months wait behind their row; the search shows every match and pages through them.
+		await page.getByRole('button', { name: 'Ausgaben durchsuchen' }).click();
 		await expect(rows).toHaveCount(60);
 		// The button sits thousands of pixels down. WebKit can hit-test a click against the
 		// pre-scroll layout when it follows the scroll immediately, so scroll first and wait.

@@ -76,7 +76,7 @@ export function Fold({
 				accessibilityState={{ expanded: open }}
 				onPress={() => setOpen((value) => !value)}
 				scale={0.98}
-				style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}
+				style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
 			>
 				<Typography variant="heading" style={{ flexShrink: 1 }}>
 					{title}

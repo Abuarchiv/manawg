@@ -228,14 +228,14 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 			>
 				<div
 					className={cn(
-						'relative px-5 pt-3 pb-3 transition-colors duration-500',
+						'relative px-5 py-2 transition-colors duration-500',
 						highlighted && 'bg-brand-soft/50',
 					)}
 				>
 					{surface}
 					<div className="flex min-w-0 gap-3">
 						<div className="flex shrink-0 flex-col items-center gap-1.5">
-							<MemberAvatar name={author.name} size={48} />
+							<MemberAvatar name={author.name} size={40} />
 							{lastReply && <span className="mb-1.5 w-0.5 flex-1 rounded-full bg-border" />}
 						</div>
 						<div className="@container flex min-w-0 flex-1 flex-col gap-1">

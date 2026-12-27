@@ -75,8 +75,8 @@ export function FairnessSheet({
 							{members.map((member) => {
 								const row = fairness.rows.find((entry) => entry.id === member.id);
 								return (
-									<li key={member.id} className="flex min-h-14.5 min-w-0 items-center gap-3">
-										<MemberAvatar name={member.name} size={48} />
+									<li key={member.id} className="flex min-h-13 min-w-0 items-center gap-3">
+										<MemberAvatar name={member.name} size={40} />
 										<span className="flex min-w-0 flex-1 flex-col">
 											<span className="text-body font-semibold [overflow-wrap:anywhere]">
 												{member.id === currentMemberId ? tRow('you') : member.name}
@@ -93,7 +93,7 @@ export function FairnessSheet({
 						</ul>
 					</section>
 					<div className="flex items-center gap-3">
-						{suggested && <MemberAvatar name={suggested.name} size={48} />}
+						{suggested && <MemberAvatar name={suggested.name} size={40} />}
 						<p className="flex min-w-0 flex-1 flex-col gap-0.5">
 							{suggested && (
 								<span className="text-body font-semibold text-balance">

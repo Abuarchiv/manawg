@@ -59,7 +59,7 @@ export function ConfirmDialog({
 					</DialogTitle>
 					<DialogDescription className="wrap-break-word">{description}</DialogDescription>
 				</DialogHeader>
-				<DialogFooter className="flex-col *:min-h-13 *:w-full *:hyphens-auto *:text-base">
+				<DialogFooter className="flex-col *:min-h-12 *:w-full *:hyphens-auto *:text-base">
 					<Button ref={cancelBtnRef} type="button" onClick={onClose} variant="secondary">
 						{cancelLabel ?? t('cancel')}
 					</Button>

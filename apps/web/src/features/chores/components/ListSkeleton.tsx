@@ -9,10 +9,10 @@ export function ListSkeleton() {
 	return (
 		<div aria-busy="true" role="status" aria-label={t('loading')} className="flex flex-col gap-2">
 			<Skeleton className="h-6 w-24" />
-			<Skeleton className="my-1.5 h-18 rounded-2xl" />
+			<Skeleton className="my-1.5 h-15 rounded-2xl" />
 			{TITLE_WIDTHS.map((width) => (
 				<div key={width} className="flex min-h-16 items-center gap-3">
-					<Skeleton className="size-12 shrink-0 rounded-xl" />
+					<Skeleton className="size-10 shrink-0 rounded-xl" />
 					<div className="flex flex-1 flex-col gap-2">
 						<Skeleton className={`h-4 ${width}`} />
 						<Skeleton className="h-3.5 w-24" />

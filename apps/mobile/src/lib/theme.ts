@@ -123,7 +123,7 @@ export const TOUCH = 44;
 /** Where the content of every page starts. */
 export const GUTTER = 20;
 /** Sizes of faces: on a picture, in a reply, in a row, in a strip, as a portrait. */
-export const FACE = { picture: 20, reply: 32, row: 48, strip: 56, portrait: 84 };
+export const FACE = { picture: 20, reply: 32, row: 40, strip: 56, portrait: 72 };
 /** Height of the main action and of fields; buttons inside content are 40. */
-export const FIELD = 52;
+export const FIELD = 48;
 export const BUTTON = 40;

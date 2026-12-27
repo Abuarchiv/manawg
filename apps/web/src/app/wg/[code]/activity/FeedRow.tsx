@@ -87,6 +87,8 @@ export function FeedRow({
 		);
 
 	const title = trail && (name ?? detail);
+	// Without an amount or people next to it, the time ends the sentence instead of a line of its own.
+	const timeOnly = !trail && !amount && !shared;
 	const sentence = (
 		<p
 			className={cn(
@@ -98,13 +100,16 @@ export function FeedRow({
 				<span className="font-bold">{t(`label.${deed}`)}</span>
 			) : (
 				<>
-					{deed !== 'charged' && !byApp && <span className="font-bold">{who} </span>}
-					<span>{trail ? name && place : text}</span>
+					<span>
+						{deed !== 'charged' && !byApp && <span className="font-bold">{who} </span>}
+						{trail ? name && place : text}
+					</span>
+					{timeOnly && <span className="ml-2 text-meta text-muted-foreground">{time}</span>}
 				</>
 			)}
 		</p>
 	);
-	const facts = (
+	const facts = !timeOnly && (
 		<p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-meta text-muted-foreground">
 			{amount && <b className="font-semibold text-foreground">{amount}</b>}
 			{shared && (
@@ -174,19 +179,19 @@ export function FeedRow({
 	return (
 		<li className="group/row @container">
 			<div className="flex gap-3">
-				<span aria-hidden className="flex w-12 shrink-0 flex-col items-center">
+				<span aria-hidden className="flex w-10 shrink-0 flex-col items-center">
 					{pictures.length > 0 && !costs && kind !== 'announcement' ? (
 						<PersonThing
 							things={pictures}
 							name={byApp || shared ? undefined : item.memberName}
-							size={48}
+							size={40}
 							done={deed === 'done'}
 							className={cn('mt-2', item.change === 'deleted' && 'opacity-45')}
 						/>
 					) : (
 						<MemberAvatar
 							name={item.memberName}
-							size={small ? 26 : 44}
+							size={small ? 26 : 40}
 							className={small ? 'my-0.5' : 'mt-2'}
 						/>
 					)}
@@ -206,7 +211,7 @@ export function FeedRow({
 					entry={entry}
 					href={href}
 					timeText={timeText}
-					className="pb-2 [--dot:19px] [--words:calc(3rem+0.75rem)]"
+					className="pb-2 [--dot:15px] [--words:calc(2.5rem+0.75rem)]"
 				/>
 			)}
 		</li>

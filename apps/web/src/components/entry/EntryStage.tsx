@@ -125,7 +125,7 @@ export function EntryStage({
 	);
 	return (
 		<Stage className="@container flex-1 animate-none! pt-[env(safe-area-inset-top,0px)]">
-			<div className="flex min-h-15 flex-wrap items-center gap-x-3 py-2">
+			<div className="flex min-h-13 flex-wrap items-center gap-x-3 py-2">
 				{back && (
 					<button
 						type="button"

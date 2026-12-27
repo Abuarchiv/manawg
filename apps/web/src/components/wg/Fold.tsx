@@ -5,7 +5,7 @@ import { ChevronDownIcon, ChevronRightIcon } from '@/components/ui/icons';
 import { cn } from '@/shared/lib/cn';
 
 const ROW =
-	'flex min-h-13 w-full items-center gap-2 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]';
+	'flex min-h-11 w-full items-center gap-2 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]';
 const ASIDE = 'ml-auto text-meta font-normal tracking-normal text-muted-foreground';
 
 /**
@@ -44,7 +44,7 @@ export function Fold({
 	}
 	const shown = (open ?? ownOpen) || !folds;
 	return (
-		<section className="flex min-w-0 flex-col gap-1">
+		<section className="flex min-w-0 flex-col">
 			<div className="flex min-h-11 items-center justify-between gap-x-3">
 				{folds ? (
 					<h2 className="min-w-0 flex-1">

@@ -35,7 +35,7 @@ export function canDeleteExpense(expense: Expense, memberId: string): boolean {
 
 /** Full bleed, so a swipe uses the whole width: the list around it takes `-mx-5`. */
 export const LEDGER_ROW =
-	'flex min-h-15 w-full min-w-0 items-center gap-3 rounded-xl px-5 max-[350px]:gap-2.5 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
+	'flex min-h-13 w-full min-w-0 items-center gap-3 rounded-xl px-5 max-[350px]:gap-2.5 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
 
 /** An expense this young was just entered: its picture pops in once the form has made room. */
 const FRESH_MS = 8000;

@@ -27,12 +27,12 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 	if (item.people) {
 		const several = item.people.length > 1;
 		return (
-			<span className="relative flex size-12 shrink-0">
+			<span className="relative flex size-10 shrink-0">
 				{item.people.slice(0, 2).map((name, index) => (
 					<MemberAvatar
 						key={name}
 						name={name}
-						size={several ? 28 : 44}
+						size={several ? 26 : 40}
 						// Two people stand diagonally, so both initials stay readable.
 						className={
 							several
@@ -49,8 +49,8 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 	}
 	if (item.kind === 'event')
 		return (
-			<span className="flex size-12 shrink-0 items-center justify-center">
-				<EventPicture title={title} size={48} />
+			<span className="flex size-10 shrink-0 items-center justify-center">
+				<EventPicture title={title} size={40} />
 			</span>
 		);
 	const things: Partial<Record<TodayImportantItem['kind'], Thing>> = {
@@ -60,8 +60,8 @@ function RowPicture({ item, title }: { item: TodayImportantItem; title: string }
 		announcement: postThing(title, locale) ?? 'mailbox',
 	};
 	if (item.kind === 'shopping')
-		return <PersonThing things={[groceryThing(title, locale) ?? 'tote']} size={48} />;
-	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={48} />;
+		return <PersonThing things={[groceryThing(title, locale) ?? 'tote']} size={40} />;
+	return <PersonThing things={[things[item.kind] ?? 'receipt']} size={40} />;
 }
 
 export function TodayRow({
@@ -98,7 +98,7 @@ export function TodayRow({
 			<div className="flex min-w-0 items-center gap-2 px-5 @max-[14rem]:flex-wrap @max-[14rem]:pb-3">
 				<Link
 					href={item.href}
-					className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98] @max-[14rem]:basis-full"
+					className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98] @max-[14rem]:basis-full"
 				>
 					<span aria-hidden className="flex shrink-0 @max-[14rem]:hidden">
 						<RowPicture item={item} title={title} />

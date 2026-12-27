@@ -347,8 +347,8 @@ function ShareRow({
 	const settled = split.settledAt !== null;
 	const who = isMe ? t('you') : name;
 	return (
-		<li className="flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
-			<MemberAvatar name={name} size={48} />
+		<li className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
+			<MemberAvatar name={name} size={40} />
 			<span className="flex min-w-[min(100%,5rem)] flex-1 basis-20 flex-col">
 				<span className="text-body font-semibold [overflow-wrap:anywhere]">{who}</span>
 				<span className="text-meta text-muted-foreground">{status}</span>

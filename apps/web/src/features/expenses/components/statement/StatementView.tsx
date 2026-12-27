@@ -63,7 +63,7 @@ export function StatementView({
 				) : (
 					<div className="flex w-full min-w-0 flex-col">
 						<p className="text-body font-medium">{t('total')}</p>
-						<RollingAmount cents={statement.totalCents} currency="EUR" rem={3.25} />
+						<RollingAmount cents={statement.totalCents} currency="EUR" rem={2.75} />
 						<dl className="flex flex-wrap items-end gap-x-6 gap-y-2 pt-3">
 							<Fact label={t('yourShare', { month })}>{money(viewer?.shareCents ?? 0)}</Fact>
 							<Fact label={t('youPaid')}>{money(viewer?.paidCents ?? 0)}</Fact>
@@ -98,8 +98,8 @@ export function StatementView({
 					<SectionHead id="statement-payers">{t('payers')}</SectionHead>
 					<ul className="flex flex-col">
 						{members.map((member) => (
-							<li key={member.id} className="flex min-h-15 min-w-0 items-center gap-3 py-1.5">
-								<MemberAvatar name={member.name} size={48} />
+							<li key={member.id} className="flex min-h-13 min-w-0 items-center gap-3 py-1.5">
+								<MemberAvatar name={member.name} size={40} />
 								<span className="flex min-w-0 flex-1 flex-col">
 									<span className="text-body font-semibold [overflow-wrap:anywhere]">
 										{member.id === viewerId ? t('you') : member.name}

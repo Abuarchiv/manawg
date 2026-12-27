@@ -118,7 +118,7 @@ export function InvitesSection({
 						return (
 							<li key={invite.id}>
 								<Row
-									lead={<MemberAvatar name={invite.createdByName ?? ''} size={48} />}
+									lead={<MemberAvatar name={invite.createdByName ?? ''} size={40} />}
 									label={
 										<>
 											{t('createdBy', creator)}{' '}

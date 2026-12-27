@@ -72,7 +72,7 @@ export function RecurringList({
 								return (
 									<li key={key}>
 										<RowButton
-											lead={<ThingTile thing={expensePicture(name, 'housing', locale)} size={48} />}
+											lead={<ThingTile thing={expensePicture(name, 'housing', locale)} size={40} />}
 											label={name}
 											onClick={() => onSuggest(name)}
 										>

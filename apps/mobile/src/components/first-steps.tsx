@@ -6,7 +6,7 @@ import { Section } from '~/components/screen';
 import { ThingTile } from '~/components/thing';
 import { Row, RowWords } from '~/components/ui';
 import { useT } from '~/lib/i18n';
-import { useColors } from '~/lib/theme';
+import { FACE, useColors } from '~/lib/theme';
 
 const STEPS = {
 	chore: { thing: 'spray', go: '/new-chore' },
@@ -35,7 +35,7 @@ export function FirstSteps({ steps }: { steps: FirstStep[] }) {
 								step === 'shopping' ? router.navigate(STEPS[step].go) : router.push(STEPS[step].go)
 							}
 						>
-							<ThingTile thing={STEPS[step].thing} size={48} />
+							<ThingTile thing={STEPS[step].thing} size={FACE.row} />
 							<RowWords title={title} detail={detail} />
 							<Glyph name="plus" size={24} color={colors.foreground} />
 						</Row>

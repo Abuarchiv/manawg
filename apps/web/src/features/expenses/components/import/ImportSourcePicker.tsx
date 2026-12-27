@@ -38,7 +38,7 @@ export function ImportSourcePicker({ value, onChange }: Props) {
 					value={id}
 					// onClick instead of onValueChange: tapping the selected source again yields an empty list there.
 					onClick={() => onChange(id)}
-					className="h-auto min-h-16 w-auto justify-start gap-3.5 rounded-2xl py-2 text-left whitespace-normal hover:bg-transparent active:scale-[0.97] group-data-[spacing=0]/toggle-group:rounded-2xl group-data-[spacing=0]/toggle-group:px-3 aria-pressed:bg-secondary"
+					className="h-auto min-h-13 w-auto justify-start gap-3.5 rounded-2xl py-2 text-left whitespace-normal hover:bg-transparent active:scale-[0.97] group-data-[spacing=0]/toggle-group:rounded-2xl group-data-[spacing=0]/toggle-group:px-3 aria-pressed:bg-secondary"
 				>
 					<span className="min-w-0 flex-1">
 						<span className="block text-body font-semibold hyphens-auto [overflow-wrap:break-word]">

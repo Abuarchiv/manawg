@@ -57,7 +57,8 @@ test.describe('settings notifications responsive', () => {
 		const quietSwitch = page
 			.locator('#notification-settings')
 			.getByRole('switch', { name: 'Ruhezeit', exact: true });
-		await expect(startHour).toBeVisible({ timeout: 30_000 });
+		await page.getByRole('button', { name: 'Themen und Ruhezeit' }).click({ timeout: 30_000 });
+		await expect(startHour).toBeVisible();
 		await expect(endHour).toBeVisible();
 		await expect(quietSwitch).toBeVisible();
 		await expect(chatLevel).toBeVisible();

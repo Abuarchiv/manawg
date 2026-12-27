@@ -13,15 +13,12 @@ import {
 import { InventoryFormDrawer } from './InventoryFormDrawer';
 import { InventoryItemSheet } from './InventoryItemSheet';
 import { InventoryRow } from './InventoryRow';
-import { InventoryShelfItem } from './InventoryShelfItem';
 import type { ShoppingMarks } from './ListMark';
 import { QuickRestockSheet } from './QuickRestockSheet';
-import { Shelf } from './Shelf';
 import { StarterShelf } from './StarterShelf';
 import { QUICK_RESTOCK_ID } from './shelf-motion';
 
 /** Photo size of what runs low. */
-const LOW_BOX = 72;
 
 interface InventoryListProps {
 	items: InventoryItemDto[];
@@ -84,6 +81,10 @@ export function InventoryList({
 			setSelected(opened);
 			setSheetOpen(true);
 		},
+		onEdit: (edited: InventoryItemDto) => {
+			setEditing(edited);
+			setEditOpen(true);
+		},
 	});
 
 	return (
@@ -98,13 +99,13 @@ export function InventoryList({
 					/>
 				)}
 				{low.length > 0 && (
-					<section aria-labelledby="inventory-low" className="flex flex-col gap-3">
+					<section aria-labelledby="inventory-low" className="flex flex-col gap-1.5">
 						<SectionBar id="inventory-low" title={t('list.low')} action={quickButton} />
-						<Shelf>
+						<ul className="-mx-5 flex flex-col">
 							{low.map((item) => (
-								<InventoryShelfItem key={item.id} {...supply(item)} box={LOW_BOX} />
+								<InventoryRow key={item.id} {...supply(item)} low />
 							))}
-						</Shelf>
+						</ul>
 					</section>
 				)}
 				{categories.map((category, index) => (
@@ -120,14 +121,7 @@ export function InventoryList({
 						/>
 						<ul className="-mx-5 flex flex-col">
 							{grouped[category].map((item) => (
-								<InventoryRow
-									key={item.id}
-									{...supply(item)}
-									onEdit={(edited) => {
-										setEditing(edited);
-										setEditOpen(true);
-									}}
-								/>
+								<InventoryRow key={item.id} {...supply(item)} />
 							))}
 						</ul>
 					</section>

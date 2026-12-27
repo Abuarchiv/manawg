@@ -55,7 +55,7 @@ export function AnnouncementFields({
 	return (
 		<>
 			<div className="flex min-w-0 gap-2.5">
-				<MemberAvatar name={authorName} size={48} className="@max-[14rem]:hidden" />
+				<MemberAvatar name={authorName} size={40} className="@max-[14rem]:hidden" />
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
 						<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">

@@ -30,15 +30,15 @@ export function AccountWgsSection({ wg }: { wg: WgSummary }) {
 					<RowLink
 						key={other.id}
 						href={`/wg/${encodeURIComponent(other.code)}`}
-						lead={<ThingTile thing="keys" size={48} />}
+						lead={<ThingTile thing="keys" size={40} />}
 						label={other.name}
 					/>
 				))}
 				<RowLink
 					href="/login"
 					lead={
-						<span className="flex size-12 shrink-0 items-center justify-center">
-							<ThingPhoto thing="box" box={52} />
+						<span className="flex size-10 shrink-0 items-center justify-center">
+							<ThingPhoto thing="box" box={44} />
 						</span>
 					}
 					label={t('addAnother')}

@@ -116,7 +116,7 @@ export function SuggestionShelf({
 										key={name}
 										className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-300"
 									>
-										<GroceryPhoto name={name} box={96} className="bg-transparent" />
+										<GroceryPhoto name={name} box={80} className="bg-transparent" />
 									</span>
 									<span
 										className={cn(

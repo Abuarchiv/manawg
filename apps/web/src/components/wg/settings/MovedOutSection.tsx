@@ -67,7 +67,7 @@ export function MovedOutSection() {
 				{movedOut.map((member) => (
 					<li key={member.id}>
 						<Row
-							lead={<MemberAvatar name={member.name} size={48} className="grayscale" />}
+							lead={<MemberAvatar name={member.name} size={40} className="grayscale" />}
 							label={member.name}
 							detail={member.hasAccount === false ? t('movedOutNoAccount') : t('movedOutKept')}
 						>

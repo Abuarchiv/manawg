@@ -26,9 +26,9 @@ const StoryViewer = dynamic(loadViewer, {
 });
 
 const ring =
-	'relative flex size-[84px] items-center justify-center rounded-full border-[2.5px] p-[2.5px] transition-colors duration-300';
+	'relative flex size-[68px] items-center justify-center rounded-full border-[2.5px] p-[2.5px] transition-colors duration-300';
 const column =
-	'flex w-[84px] flex-col items-center gap-1 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]';
+	'flex w-[68px] flex-col items-center gap-1 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]';
 
 const PLACES = [1, 2, 3];
 
@@ -92,7 +92,7 @@ export function StoryTray({
 									setOpen({
 										member: index,
 										shown: people.map(opensWith),
-										origin: `${box.left + box.width / 2}px ${box.top + 42}px`,
+										origin: `${box.left + box.width / 2}px ${box.top + 34}px`,
 										trigger: event.currentTarget,
 									});
 								}}
@@ -107,11 +107,11 @@ export function StoryTray({
 												thing={thing}
 												// A slim thing leans and is larger, so it fills the round as well.
 												{...(thingRatio(thing) < 0.42
-													? { box: 88, className: 'rotate-[28deg]' }
-													: { box: 62 })}
+													? { box: 70, className: 'rotate-[28deg]' }
+													: { box: 50 })}
 											/>
 										) : (
-											<span className="text-2xl leading-none font-bold">
+											<span className="text-xl leading-none font-bold">
 												{story?.postKind === 'question' ? '?' : '…'}
 											</span>
 										)}
@@ -132,7 +132,7 @@ export function StoryTray({
 				{quietFaces.map((member) => (
 					<li key={member.id} className={column}>
 						<span className={cn(ring, 'border-border')}>
-							<MemberAvatar name={member.name} size={74} />
+							<MemberAvatar name={member.name} size={58} />
 						</span>
 						<span className="w-full truncate text-center text-xs text-muted-foreground">
 							{member.id === identity.memberId ? t('you') : member.name}
@@ -150,9 +150,9 @@ export function StoryTray({
 								{PLACES.slice(0, Math.max(1, 4 - members.length)).map((place) => (
 									<span
 										key={place}
-										className="flex size-[84px] items-center justify-center rounded-full border-2 border-dashed border-foreground/30 text-muted-foreground"
+										className="flex size-[68px] items-center justify-center rounded-full border-2 border-dashed border-foreground/30 text-muted-foreground"
 									>
-										<PlusIcon className="size-[24px]" />
+										<PlusIcon className="size-5" />
 									</span>
 								))}
 							</span>

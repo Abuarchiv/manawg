@@ -2,15 +2,21 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { OpenRow } from '@/components/wg/Fold';
-import { formatShortDateRange } from '@/core/utils/time';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
 /** Who is away soon, below the plan; a tap opens the list and the form. */
 export function AwayRow({ absences }: { absences: ChoresPageState['absences'] }) {
 	const t = useTranslations('chores.absence');
 	const locale = useLocale() as Locale;
+	const tEvents = useTranslations('events');
 	const [first, ...rest] = absences.items;
+	// Without the year even around New Year: the row says who is away soon, the sheet has the dates in full.
+	const day = (iso: string) =>
+		dateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' })
+			.format(new Date(iso))
+			.replace(/\s/g, '\u00a0');
 	return (
 		<OpenRow
 			title={t('title')}
@@ -20,10 +26,9 @@ export function AwayRow({ absences }: { absences: ChoresPageState['absences'] })
 						<b className="font-semibold text-foreground">
 							{first.memberName}
 							{rest.length > 0 && t('more', { count: rest.length })}
-						</b>{' '}
-						<span className="whitespace-nowrap">
-							{formatShortDateRange(first.startDate, first.endDate, locale)}
-						</span>
+						</b>
+						<br />
+						{tEvents('time.range', { from: day(first.startDate), to: day(first.endDate) })}
 					</>
 				)
 			}

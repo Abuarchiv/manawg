@@ -12,7 +12,7 @@ import { choreWhen, rowDay } from '~/lib/chore-text';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
-import { TOUCH, useColors } from '~/lib/theme';
+import { FACE, TOUCH, useColors } from '~/lib/theme';
 
 type ChoreRowProps = {
 	chore: Chore;
@@ -46,8 +46,8 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 				done={done}
 				style={{
 					paddingHorizontal: 10,
-					paddingVertical: 10,
-					minHeight: 72,
+					paddingVertical: 8,
+					minHeight: 60,
 					justifyContent: 'center',
 				}}
 			>
@@ -63,8 +63,15 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 							minWidth: 0,
 						}}
 					>
-						<View style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-							<Thing thing={choreThing(chore.title, locale)} box={48} />
+						<View
+							style={{
+								width: FACE.row,
+								height: FACE.row,
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							<Thing thing={choreThing(chore.title, locale)} box={FACE.row} />
 						</View>
 						{words}
 					</View>

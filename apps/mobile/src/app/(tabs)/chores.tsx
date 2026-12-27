@@ -28,7 +28,7 @@ import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { useColors } from '~/lib/theme';
+import { FACE, useColors } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
 
 /** "Next" covers this many days; what is planned for later is one tap away. */
@@ -277,7 +277,7 @@ function EmptyPlan() {
 					})
 				}
 			>
-				<ThingTile thing={choreThing(name, locale)} size={48} />
+				<ThingTile thing={choreThing(name, locale)} size={FACE.row} />
 				<RowWords title={name} detail={capitalised(cadence)} />
 				<Glyph name="plus" size={20} color={colors.mutedForeground} />
 			</Row>
@@ -289,7 +289,7 @@ function EmptyPlan() {
 			<Section title={t('chores.empty.suggestions')}>
 				<View>
 					<Row onPress={() => router.push('/new-chore')}>
-						<View style={{ width: 48, alignItems: 'center' }}>
+						<View style={{ width: FACE.row, alignItems: 'center' }}>
 							<Glyph name="plus" size={24} color={colors.foreground} strokeWidth={2.2} />
 						</View>
 						<RowWords title={t('chores.empty.own')} />
@@ -329,7 +329,7 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 								accessibilityLabel={`${name}, ${detail}`}
 								style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
 							>
-								<MemberAvatar name={person.name} size={48} />
+								<MemberAvatar name={person.name} size={FACE.row} />
 								<RowWords title={name} detail={detail} />
 							</View>
 						</Row>

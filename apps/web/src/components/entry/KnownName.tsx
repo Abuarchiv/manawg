@@ -15,7 +15,7 @@ export function KnownName({
 	const t = useTranslations('entry.name');
 	return (
 		<div className="flex min-w-0 flex-wrap items-center gap-3">
-			<MemberAvatar name={name} size={48} />
+			<MemberAvatar name={name} size={40} />
 			<span className="min-w-24 flex-1 text-lg font-bold [overflow-wrap:anywhere]">{name}</span>
 			<Button
 				type="button"

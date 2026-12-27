@@ -100,7 +100,7 @@ export function MissingPeople({
 		<>
 			{first && (
 				<RowButton
-					lead={<MemberAvatar name={nameOf(first)} size={48} />}
+					lead={<MemberAvatar name={nameOf(first)} size={40} />}
 					label={t('row', {
 						names,
 						count: ids.length,
@@ -206,7 +206,7 @@ function TemplateLine({
 	const money = (cents: number) => formatEuroCents(cents, template.currency, { locale });
 	const boxId = `missing-${template.id}`;
 	const lead = (
-		<ThingTile thing={expensePicture(template.description, template.category, locale)} size={48} />
+		<ThingTile thing={expensePicture(template.description, template.category, locale)} size={40} />
 	);
 	const head = (
 		<>
@@ -241,7 +241,7 @@ function TemplateLine({
 	}
 	return (
 		<li>
-			<label htmlFor={boxId} className="flex min-h-14 items-start gap-3 py-2">
+			<label htmlFor={boxId} className="flex min-h-12 items-start gap-3 py-2">
 				{lead}
 				<span className="min-w-0 flex-1">
 					{head}

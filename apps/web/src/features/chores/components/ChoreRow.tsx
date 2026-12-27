@@ -157,7 +157,8 @@ function OpenRow({
 			{chore.assignedMemberId ? (
 				<>
 					<span className="sr-only">{t('assignedSr')} </span>
-					{who}, {when}
+					{/* Whoever is away is the news of the row; its rhythm is in the sheet. */}
+					{chore.assigneeAbsent && !isMine && dated && !since ? who : `${who}, ${when}`}
 				</>
 			) : since ? (
 				t('freeSince', due)
@@ -184,7 +185,7 @@ function OpenRow({
 					<PersonPanel
 						name={chore.assignedMemberId ? assignee : null}
 						done={completed}
-						className="flex min-h-18 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-2xl p-2.5"
+						className="flex min-h-15 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-2xl p-2"
 					>
 						{face}
 					</PersonPanel>

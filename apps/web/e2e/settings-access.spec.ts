@@ -346,6 +346,7 @@ test.describe('settings pending switches', () => {
 				: route.fulfill({ json: { ok: true } });
 		});
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
+		await page.getByRole('button', { name: 'Themen und Ruhezeit' }).click();
 		const topic = (name: string) => page.getByRole('switch', { name, exact: true });
 		const chores = topic('Putzplan');
 		const expenses = topic('Ausgaben');

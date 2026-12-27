@@ -53,9 +53,9 @@ export function ReminderDebtRow({
 						type="button"
 						tabIndex={0}
 						onClick={onSelect}
-						className="flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 pr-2 pl-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+						className="flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-xl py-1.5 pr-2 pl-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 					>
-						<MemberAvatar name={debtor} size={48} />
+						<MemberAvatar name={debtor} size={40} />
 						<span className="flex min-w-0 flex-1 flex-col">
 							<span className="text-body font-semibold [overflow-wrap:anywhere]">{line}</span>
 							{note && <span className="text-meta text-muted-foreground">{note}</span>}

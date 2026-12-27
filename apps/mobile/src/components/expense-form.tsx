@@ -47,10 +47,10 @@ export function AmountInput({
 	const t = useT();
 	const colors = useColors();
 	const placeholder = t('expenses-form.fields.amountPlaceholder');
-	const size = value.length > 8 ? 42 : 52;
+	const size = value.length > 8 ? 36 : 44;
 	// No line height: iOS would lift the field off the baseline of the sign beside it.
 	const figure = { fontSize: size, lineHeight: undefined, letterSpacing: -size * 0.045 };
-	const box = Math.max(72, 120 - Math.max(0, value.length - 4) * 12);
+	const box = Math.max(64, 104 - Math.max(0, value.length - 4) * 12);
 	const sign = (
 		<Typography
 			allowFontScaling={false}
@@ -62,7 +62,7 @@ export function AmountInput({
 	);
 	return (
 		<View style={{ gap: 4 }}>
-			<View style={{ minHeight: 96, justifyContent: 'center' }}>
+			<View style={{ minHeight: 88, justifyContent: 'center' }}>
 				{picture === 'coins' ? null : (
 					<View
 						pointerEvents="none"

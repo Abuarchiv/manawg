@@ -17,7 +17,7 @@ export function LastReply({
 	const name = comment.authorName || tCommon('unknownPerson');
 	return (
 		<div className={cn('flex min-w-0 items-start gap-3', className)}>
-			<MemberAvatar name={comment.authorName || '?'} size={32} className="mx-2" />
+			<MemberAvatar name={comment.authorName || '?'} size={28} className="mx-1.5" />
 			<div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
 				<span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
 					<span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{name}</span>

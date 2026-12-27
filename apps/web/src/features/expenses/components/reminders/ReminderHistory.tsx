@@ -19,8 +19,8 @@ export function ReminderHistory({ items, memberName, currentMemberId }: Reminder
 	return (
 		<ul className="flex flex-col">
 			{items.map((item) => (
-				<li key={item.id} className="flex min-h-14 min-w-0 items-center gap-3 py-1.5">
-					<MemberAvatar name={memberName(item.debtorMemberId)} size={48} />
+				<li key={item.id} className="flex min-h-12 min-w-0 items-center gap-3 py-1.5">
+					<MemberAvatar name={memberName(item.debtorMemberId)} size={40} />
 					<span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
 						<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
 							<span className="text-body font-semibold [overflow-wrap:anywhere]">

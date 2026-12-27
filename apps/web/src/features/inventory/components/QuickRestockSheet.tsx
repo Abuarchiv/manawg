@@ -143,13 +143,13 @@ export function QuickRestockSheet({
 										}
 									>
 										{/* The button moves below the text at large font sizes instead of squeezing the name. */}
-										<div className="flex min-h-15 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-[min(1.25rem,6vw)] py-1.5">
+										<div className="flex min-h-13 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-[min(1.25rem,6vw)] py-1.5">
 											<span
 												id={`quick-photo-${item.id}`}
 												aria-hidden
 												className="mr-1.5 flex shrink-0"
 											>
-												<ThingTile thing={groceryThing(item.name, locale) ?? 'box'} size={48} />
+												<ThingTile thing={groceryThing(item.name, locale) ?? 'box'} size={40} />
 											</span>
 											<span className="flex min-w-[min(6.5rem,50%)] flex-1 flex-col">
 												<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto">

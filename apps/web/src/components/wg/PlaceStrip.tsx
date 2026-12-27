@@ -25,7 +25,7 @@ export function PlaceStrip({
 			</span>
 			<span
 				aria-hidden
-				className="-mt-5 flex h-16 shrink-0 items-end @max-[14rem]:hidden @max-[18rem]:[&>*:nth-child(3)]:hidden [&>*+*]:-ml-2"
+				className="-mt-4 flex h-14 shrink-0 items-end @max-[14rem]:hidden @max-[18rem]:[&>*:nth-child(3)]:hidden [&>*+*]:-ml-2"
 			>
 				{children}
 			</span>

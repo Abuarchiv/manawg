@@ -36,11 +36,11 @@ function RowPhoto({ thing, on }: { thing: Thing | null; on: boolean }) {
 		<span
 			aria-hidden
 			className={cn(
-				'flex size-12 shrink-0 items-center justify-center transition-[filter,opacity] duration-300',
+				'flex size-10 shrink-0 items-center justify-center transition-[filter,opacity] duration-300',
 				!on && 'opacity-45 grayscale',
 			)}
 		>
-			<TopicPhoto thing={thing} box={48} />
+			<TopicPhoto thing={thing} box={40} />
 		</span>
 	);
 }
@@ -123,7 +123,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		return (
 			<Row
 				key={key}
-				className="min-h-14.5"
+				className="min-h-13"
 				lead={<RowPhoto thing={thing} on={on} />}
 				label={t(`prefs.${name}`)}
 				detail={
@@ -180,8 +180,8 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 				<div role="status" aria-label={t('loading')} className="grid gap-3">
 					<Skeleton className="h-6 w-48" />
 					{[0, 1, 2, 3].map((row) => (
-						<div key={row} className="flex min-h-14 items-center gap-3">
-							<Skeleton className="size-13 rounded-2xl" />
+						<div key={row} className="flex min-h-12 items-center gap-3">
+							<Skeleton className="size-10 rounded-2xl" />
 							<Skeleton className="h-4 w-32" />
 							<Skeleton className="ml-auto h-8 w-16 rounded-full" />
 						</div>

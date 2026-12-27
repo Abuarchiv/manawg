@@ -8,7 +8,7 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { Row } from '~/components/ui';
-import { RADIUS, useColors } from '~/lib/theme';
+import { FACE, RADIUS, useColors } from '~/lib/theme';
 
 /** Fades its shapes in and out while the first answer is on the way. */
 function Pulse({ children }: { children: ReactNode }) {
@@ -21,7 +21,7 @@ function Pulse({ children }: { children: ReactNode }) {
 	const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));
 	return (
 		<Animated.View
-			style={[{ gap: 24 }, pulse]}
+			style={[{ gap: 20 }, pulse]}
 			accessibilityElementsHidden
 			importantForAccessibility="no-hide-descendants"
 		>
@@ -47,7 +47,7 @@ function Shape({
 
 /** The large surface of a page. */
 function Lead() {
-	return <Shape width="100%" height={152} radius={RADIUS.card} />;
+	return <Shape width="100%" height={120} radius={RADIUS.card} />;
 }
 
 function Rows({ widths }: { widths: DimensionValue[] }) {
@@ -55,7 +55,7 @@ function Rows({ widths }: { widths: DimensionValue[] }) {
 		<View>
 			{widths.map((width) => (
 				<Row key={String(width)}>
-					<Shape width={48} height={48} radius={RADIUS.control} />
+					<Shape width={FACE.row} height={FACE.row} radius={RADIUS.control} />
 					<View style={{ flex: 1, gap: 8 }}>
 						<Shape width={width} height={14} />
 						<Shape width="30%" height={10} />
@@ -82,7 +82,7 @@ export function ShoppingSkeleton() {
 				<View key={line} style={{ flexDirection: 'row', gap: 12 }}>
 					{['a', 'b', 'c'].map((tile) => (
 						<View key={tile} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-							<Shape width={96} height={96} radius={RADIUS.card} />
+							<Shape width={80} height={80} radius={RADIUS.card} />
 							<Shape width="50%" height={12} />
 						</View>
 					))}

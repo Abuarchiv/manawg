@@ -51,7 +51,7 @@ export function CreateMenu({
 					{choices.map(({ thing, label: choice, href, onSelect }) => (
 						<DropdownMenuItem
 							key={choice}
-							className="min-h-15! gap-4 rounded-2xl px-3 text-body font-semibold"
+							className="min-h-13! gap-4 rounded-2xl px-3 text-body font-semibold"
 							onClick={onSelect}
 							{...(href ? { render: <Link href={href} /> } : {})}
 						>

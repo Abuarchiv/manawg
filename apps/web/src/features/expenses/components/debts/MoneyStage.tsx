@@ -93,7 +93,7 @@ export function MoneyStage({
 	return (
 		<PersonPanel
 			name={names.length === 1 ? (names[0] ?? null) : null}
-			className="flex flex-col gap-4 py-5"
+			className="flex flex-col gap-3 py-4"
 		>
 			<h2
 				id={BALANCE_HEADING_ID}
@@ -117,7 +117,7 @@ export function MoneyStage({
 								})}
 					</span>
 				</span>{' '}
-				<RollingAmount cents={headline.cents} currency={headline.currency} rem={3.25} />
+				<RollingAmount cents={headline.cents} currency={headline.currency} rem={2.75} />
 			</h2>
 			{children && <div className="flex flex-wrap gap-2">{children}</div>}
 		</PersonPanel>

@@ -9,7 +9,7 @@ The design contract for the app. Follow it for UI, typography, icons, motion and
 - Mona Sans at its normal width for everything. Hierarchy comes from weight and the short type scale under [The size raster](#the-size-raster). Titles and sums use `font-cut` (weight 640, slightly tightened). No capitals as labels. The only second typeface is Newsreader, the serif of the website, for the headline of the pages outside the flat. The variable WOFF2 subsets are self-hosted in `apps/web/src/shared/fonts/`, with the OFL license next to them.
 - White paper, near-black ink and one brand color, the green of the website (`--brand`, a little lighter at night). It is the primary action, today, done and selected, always with white on it; buttons on the color of a person are black. Only `settled` and `destructive` add meaning through color, and amounts always say it in words too.
 - The page is white, black and one neutral grey. Its color comes from the people: the one large surface of a page has the color of the person it is about. Lists are plain rows on the page. Green is also the ground of the pages outside the flat. Sections are separated by space and a 20px heading (`SectionHead`).
-- Compact and easy to scan: a list row is about 60px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one lead that is larger than a few rows.
+- Compact and easy to scan: a list row is about 52px high with a photo and two lines, and the first screen of a page shows its content. A page has at most one lead that is larger than a few rows.
 - One main action per page, in thumb reach: `ThumbAction` puts it next to the tab capsule or above it as a bar.
 - No decorative gradients, glows, borders around cards or textures, and no props such as paper, cloth, tickets or shelves. A photo of a real thing on the neutral ground is enough.
 - Radius: 14px for fields in rows, 20px for highlighted places, 28px for sheets, full for buttons.
@@ -23,14 +23,14 @@ Every size comes from this table. A new screen picks from it instead of adding a
 
 | What | Sizes in px |
 | --- | --- |
-| Text | 14 details, 16 rows, 20 headings and sheet titles, 24 card titles, 28 page titles, 52 the one large sum |
-| Faces | 20 on a picture, 32 in a reply, 48 in a row, 56 in a strip, 84 as a portrait |
-| Picture in a row | 48 square, radius 14 |
-| Thing in a grid | a third of the content width, photo in a box of 96, name centered below |
-| Page lead | at least 152 high, photo in a box of 148, title 28 |
-| Buttons and fields | 40 inside content, 44 round header buttons and search, 52 main action and form field |
-| Lines | content starts at 20, the words of every row start at 80 |
-| Between sections | 24, in the settings 32 |
+| Text | 14 details, 16 rows, 20 headings and sheet titles, 24 card titles, 28 page titles, 44 the one large sum |
+| Faces | 20 on a picture, 32 in a reply, 40 in a row, 56 in a strip, 72 as a portrait |
+| Picture in a row | 40 square, radius 14 |
+| Thing in a grid | a third of the content width, photo in a box of 80, name centered below |
+| Page lead | at least 120 high, photo in a box of 116, title 28 on a colored panel and 24 without one |
+| Buttons and fields | 40 inside content, 44 round header buttons and search, 48 main action and form field |
+| Lines | content starts at 20, the words of every row start at 72 |
+| Between sections | 20, in the settings 32 |
 
 - On a colored surface the thing is a little too large for it and looks out over the top edge (`LeadPhoto`, `PlaceStrip`). It never covers words.
 - Photos are never cut off. `fitThing` sizes them so that a banana and a bottle look equally large in the same box.
@@ -43,12 +43,12 @@ Every page of the flat is built the same way: the title, one large surface in th
 - **Color is a person.** `PersonPanel` is the one large surface: your chore in your color, a debt in the color of the other person, an expense in the color of whoever paid. It turns green with white words the moment the thing is done and is grey (`bg-secondary`) while it is nobody's. Until then its words and its button are dark in both themes. In rows the person is a small face on the corner of the picture (`PersonThing`).
 - **No other boxes.** Photos stand directly on the page, in rows and grids. `bg-secondary` is only for what can be typed in or pressed: fields, chips, secondary buttons and the strip that leads to a page behind this one (`PlaceStrip`). There is no second grey. A value that is chosen in a form row has no ground, only an arrow behind it (`FieldValue`), and icons of rows have none either.
 - **The content of the panel** is the same everywhere (`lead-card.tsx`): the words on the left, one large photo at the same place on the right, at most one button. Sheets about a thing start with it too.
-- **A large surface has something to do.** The colored panel of a page is a chore of today, a debt or the thing a sheet is about. The same thing is large in one place only: Start shows the chore of today as a panel, the plan as a strip of 72px (`ChoreRow` with `lead`) that turns green when it is done. A free day is a `PlaceStrip`, and a chore of another day is a row. The panel of a sheet also says who, when and how often, so the rows below it only hold what is left.
+- **A large surface has something to do.** The colored panel of a page is a chore of today, a debt or the thing a sheet is about. The same thing is large in one place only: Start shows the chore of today as a panel, the plan as a strip of 60px (`ChoreRow` with `lead`) that turns green when it is done. A free day is a `PlaceStrip`, and a chore of another day is a row. The panel of a sheet also says who, when and how often, so the rows below it only hold what is left.
 - **At rest a page shows what is open or current.** What is over or rarely needed waits one tap away behind a row with its name and how much there is (`Fold`): the history on Start, the expenses before the newest five, chores more than a week ahead, bought items, older weeks of the history. `Fold` is the only way to hide a part of a page, so it looks and works the same everywhere. It never hides what waits for somebody, nor just two or three rows, and it opens by itself when a link leads into it. What needs a sheet of its own has the same row with an arrow to the right (`OpenRow`): time away and the distribution of chores. Rare fields of a form are behind `FormDisclosure`.
 - **Everything once.** A page does not repeat what is one row further down or on the page behind it, and one thing has one name in every place.
 - **Nothing to do** is `QuietCard`: the same content with one photo and at most one button. Suggestions to begin with follow below it.
 - **What looks like a button is one.** A date or a number that can only be read is text, never a grey field.
-- **Grids and strips** (`ShoppingItemTile`, the supplies) show the photo with its name centered below. People stand next to each other as faces without a tile (`PersonStrip`).
+- **The grid** (`ShoppingItemTile`) shows the photo with its name centered below; the supplies are rows with a stepper. People stand next to each other as faces without a tile (`PersonStrip`).
 - **Start** answers what is waiting: the stories, your chore, what is open for you, and the posts of the flat with the field to write something at their top. What the flat has done, bought and paid is behind one row, "History", that says how much of it is new.
 - **Plan** holds chores and events together: a slim week, today, then one list by day with the day on the left for the next seven days. Everything after that is behind "Later", and the month is a page of its own.
 - **Shopping** is a grid of photos, three in a row. The face of whoever put a thing on the list is in the corner, the name below. A ticked tile turns green. A tap on the photo ticks the item, a tap on the name opens it. Next to an open list only supplies that run low are suggested; the field offers the rest.
@@ -102,7 +102,7 @@ The color of member avatars is intentional. `MemberAvatar` picks one of eight st
 
 ## Controls
 
-- Buttons are pills of 40 or 52px, form fields are 52px high with 16px text. Hit regions are at least 44px and grow when text wraps; adjacent controls never overlap. The one exception is the main action of a page outside the flat, the engraved plate (`plate` variant of `Button`, size `lg`): a square with four scooped corners and a fine line inside that appears when it is touched or focused. It takes `--primary`, so it is green with white words on the sheet and white with green words on the stage. Secondary actions beside it (`quiet` variant) are underlined words in the ink colour, like the links inside a sentence and in the mails.
+- Buttons are pills of 40 or 48px, form fields are 48px high with 16px text. Hit regions are at least 44px and grow when text wraps; adjacent controls never overlap. The one exception is the main action of a page outside the flat, the engraved plate (`plate` variant of `Button`, size `lg`): a square with four scooped corners and a fine line inside that appears when it is touched or focused. It takes `--primary`, so it is green with white words on the sheet and white with green words on the stage. Secondary actions beside it (`quiet` variant) are underlined words in the ink colour, like the links inside a sentence and in the mails.
 - Do not use zoom or transforms to simulate smaller fields, and never clip focus rings.
 - Icon-only actions keep an accessible name.
 - Sheets come from below, with the close button on the left, the title in the middle and one primary button at the bottom.
@@ -135,7 +135,7 @@ English copy follows the same persona as German: it states, it does not demand, 
 
 `apps/mobile` is the same product on the phone and takes its look from this contract, not from a second one. Tokens, sizes and rules are the ones above; `apps/mobile/src/lib/theme.ts` carries the values under the names of `globals.css`.
 
-- **Taken over as it is**: the white page and the dark ground, ink, the one grey and the brand green; Mona Sans, and Newsreader for the headline of the pages outside the flat; the size raster (text, faces, pictures, buttons, fields, the 20 gutter and the words at 80); radii 14, 20 and 28; the person colours and letters, which both apps take from `shared/lib/member-color.ts`; the photos of things, matched by the same `shared/things`; the green pages with the white mark, one engraving and a white sheet, whose main button is the engraved plate of the website; the pill buttons inside the flat; plain rows without lines; the wording from the message catalogs.
+- **Taken over as it is**: the white page and the dark ground, ink, the one grey and the brand green; Mona Sans, and Newsreader for the headline of the pages outside the flat; the size raster (text, faces, pictures, buttons, fields, the 20 gutter and the words at 72); radii 14, 20 and 28; the person colours and letters, which both apps take from `shared/lib/member-color.ts`; the photos of things, matched by the same `shared/things`; the green pages with the white mark, one engraving and a white sheet, whose main button is the engraved plate of the website; the pill buttons inside the flat; plain rows without lines; the wording from the message catalogs.
 - **The page**: title with the own face, one `PersonPanel`, then rows. Start, Plan, Shopping and Money are the four tabs; the one main action is the round green button above the tab bar, or the add bar on the shopping list. Sheets have the round close button on the left, the title in the middle and one large button at the bottom. A failed load is a heading, one sentence and a grey "Try again" button, on a tab and in a sheet alike.
 - **What the platform decides**: the tab bar (the system's, with the icons of `assets/tabs`, outlined at rest and filled when active), the height, grabber and corners of sheets, the system date picker, the keyboard and its accessory, the share sheet, the browser for what only the web has, the status bar, haptics and the splash screen (the white mark on the green ground). Press feedback is the 0.97 scale and turns off with reduced motion.
 - **Not in the native app**: chat, stories, events, supplies, fixed costs, the post composer, import and the month page. They stay on the web.

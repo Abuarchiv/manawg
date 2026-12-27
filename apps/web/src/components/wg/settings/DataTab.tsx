@@ -226,7 +226,7 @@ export function DataTab({
 			<Group title={t('importTitle')}>
 				<RowLink
 					href={`/wg/${encodedShareCode}/import`}
-					lead={<ThingTile thing="receipt" size={48} />}
+					lead={<ThingTile thing="receipt" size={40} />}
 					label={t('importExpenses')}
 					detail={t('importHint')}
 				/>

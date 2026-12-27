@@ -128,7 +128,7 @@ export function RecurringTemplateItem({
 		<li
 			id={`recurring-${item.id}`}
 			className={cn(
-				'flex min-h-15 min-w-0 scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-2 py-1.5',
+				'flex min-h-13 min-w-0 scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-2 py-1.5',
 				highlighted && 'rounded-xl bg-brand-soft shadow-[0_0_0_0.375rem_var(--brand-soft)]',
 			)}
 		>

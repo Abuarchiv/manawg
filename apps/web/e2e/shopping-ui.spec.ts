@@ -54,7 +54,7 @@ test.describe('shopping checkbox hitarea', () => {
 			{ x: box.x - 70, y: middle.y },
 			{ x: box.x + box.width + 6, y: middle.y },
 			{ x: middle.x, y: box.y - 6 },
-			{ x: middle.x, y: box.y + box.height + 60 },
+			{ x: middle.x, y: box.y + box.height + 40 },
 		];
 		const hits = await page.evaluate(
 			(targets) =>

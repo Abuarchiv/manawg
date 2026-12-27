@@ -6,7 +6,7 @@ import { CloseButton, Typography } from '~/components/ui';
 import { GUTTER, TOUCH } from '~/lib/theme';
 
 /** Content of every sheet: the 28 above leaves room for a photo that looks out over a panel. */
-export const SHEET_BODY = { paddingHorizontal: GUTTER, paddingTop: 28, paddingBottom: 24, gap: 24 };
+export const SHEET_BODY = { paddingHorizontal: GUTTER, paddingTop: 28, paddingBottom: 24, gap: 20 };
 
 const IOS = Platform.OS === 'ios';
 

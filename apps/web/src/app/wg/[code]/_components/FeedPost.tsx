@@ -44,7 +44,7 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 	return (
 		<article className="@container flex min-w-0 flex-col px-5 py-1">
 			<div className="flex min-w-0 items-center gap-1">
-				<Tap href={story.href} className="min-h-14 flex-1 items-center gap-3 rounded-xl">
+				<Tap href={story.href} className="min-h-12 flex-1 items-center gap-3 rounded-xl">
 					<PersonThing
 						things={storyThings(story, locale)}
 						name={story.memberName}
@@ -68,7 +68,7 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 				</Tap>
 				{!isMe && <ReplyRow story={story} replies={replies} />}
 			</div>
-			<div className="pl-15 @max-[14rem]:pl-0">
+			<div className="pl-13 @max-[14rem]:pl-0">
 				<FeedAnswers story={story} replies={replies} />
 			</div>
 		</article>

@@ -26,7 +26,7 @@ export function CostRows({
 			{bundle.map(({ id, name, thing, href, by, amountCents, currency = 'EUR' }) => {
 				const row = (
 					<>
-						<PersonThing things={[thing ?? 'receipt']} name={by.name} size={48} />
+						<PersonThing things={[thing ?? 'receipt']} name={by.name} size={40} />
 						<span className="min-w-[min(100%,6rem)] flex-1">
 							<span className="block font-semibold hyphens-auto [overflow-wrap:anywhere] [hyphenate-limit-chars:8_4_3]">
 								{name}
@@ -50,7 +50,7 @@ export function CostRows({
 						key={id}
 						className={cn(
 							shared &&
-								'relative not-last:after:absolute not-last:after:top-[calc(50%+25px)] not-last:after:left-[23px] not-last:after:h-2 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border @max-[15rem]:not-last:after:hidden',
+								'relative not-last:after:absolute not-last:after:top-[calc(50%+21px)] not-last:after:left-[19px] not-last:after:h-2 not-last:after:w-0.5 not-last:after:rounded-full not-last:after:bg-border @max-[15rem]:not-last:after:hidden',
 						)}
 					>
 						{href ? (

@@ -16,7 +16,7 @@ export function ImportStepHeading({
 				// The vw limit keeps the longest word on the page at 320 px with 200 % text.
 				ref={headingRef}
 				tabIndex={-1}
-				className="scroll-mt-24 text-[min(1.75rem,14vw)] leading-tight font-bold tracking-tight text-balance outline-none"
+				className="scroll-mt-24 text-[min(1.5rem,14vw)] leading-tight font-bold tracking-tight text-balance outline-none"
 			>
 				{children}
 			</h2>

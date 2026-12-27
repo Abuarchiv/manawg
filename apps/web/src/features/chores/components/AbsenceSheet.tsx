@@ -56,13 +56,13 @@ function AbsenceRow({
 		<li
 			id={`absence-${absence.id}`}
 			className={cn(
-				'-mx-2 flex min-h-15 flex-wrap items-center justify-end gap-x-3 gap-y-1 rounded-2xl px-2 py-1.5 transition-colors duration-700',
+				'-mx-2 flex min-h-13 flex-wrap items-center justify-end gap-x-3 gap-y-1 rounded-2xl px-2 py-1.5 transition-colors duration-700',
 				absence.id === absences.flashId && 'bg-brand-soft',
 			)}
 		>
 			{/* With large text the words stand below the face instead of breaking a date. */}
 			<span className="flex min-w-[min(12rem,100%)] flex-1 flex-wrap items-center gap-3">
-				<MemberAvatar name={absence.memberName} size={48} />
+				<MemberAvatar name={absence.memberName} size={40} />
 				<span className="flex min-w-[min(8rem,100%)] flex-1 flex-col">
 					<span className="text-body font-semibold [overflow-wrap:anywhere]">
 						{absence.memberName}

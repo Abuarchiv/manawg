@@ -81,19 +81,12 @@ export function ShelfPhotos({
 /** A place on the shelf; it holds everything about its thing. */
 export const SHELF_FIELD = 'flex min-w-0 snap-start flex-col';
 
-/** The things side by side, two in a row; none of them is out of sight. `columns` may make it a strip to swipe. */
-export function Shelf({
-	columns = 'grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))]',
-	children,
-}: {
-	columns?: string;
-	children: ReactNode;
-}) {
+/** The things side by side as a strip to swipe. */
+export function Shelf({ children }: { children: ReactNode }) {
 	return (
 		<ul
 			className={cn(
-				'-mx-5 grid snap-x scroll-px-5 gap-x-4 gap-y-5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]',
-				columns,
+				'-mx-5 grid snap-x scroll-px-5 auto-cols-[max(5.5rem,calc((100%-2rem)/3))] grid-flow-col gap-x-4 gap-y-5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]',
 				styles.wall,
 			)}
 		>

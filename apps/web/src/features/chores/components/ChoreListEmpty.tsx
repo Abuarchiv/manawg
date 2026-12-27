@@ -47,7 +47,7 @@ export function ChoreListEmpty({ starter, onOwn }: { starter: ChoreStarter; onOw
 					aria-checked={ticked}
 					disabled={starter.busy}
 					onClick={() => starter.toggle(key)}
-					lead={<ThingTile thing={choreThing(title, locale)} size={48} />}
+					lead={<ThingTile thing={choreThing(title, locale)} size={40} />}
 					label={title}
 					detail={capitalised(
 						render(formatChoreCadence(template.intervalDays, template.recurrenceType)),

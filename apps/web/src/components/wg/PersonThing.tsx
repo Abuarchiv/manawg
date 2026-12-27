@@ -11,7 +11,7 @@ import type { Thing } from '@/shared/things';
 export function PersonThing({
 	things,
 	name,
-	size = 48,
+	size = 40,
 	done = false,
 	className,
 }: {

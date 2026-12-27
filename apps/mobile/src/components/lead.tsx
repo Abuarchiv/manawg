@@ -15,7 +15,7 @@ import { DONE_INK, InkContext, PERSON_INK, RADIUS, useColors } from '~/lib/theme
 /** Share of the width the photo has; the words take the rest. */
 const PHOTO_SHARE = 0.42;
 /** Optical size of the photo of a lead. */
-const LEAD_BOX = 148;
+const LEAD_BOX = 116;
 /** Narrower than 14 rem the words take the whole width and the photo goes (large text, small phone). */
 const NARROW = 224;
 
@@ -38,7 +38,7 @@ export function PersonPanel({
 	/** Whose it is; without one the panel is grey. */
 	name: string | null;
 	done?: boolean;
-	/** A sum or a name instead of a `LeadCard`: 20 above and below, not 12 around a card of 152. */
+	/** A sum or a name instead of a `LeadCard`: 20 above and below, not 12 around a card of 120. */
 	figure?: boolean;
 	style?: StyleProp<ViewStyle>;
 	children: ReactNode;
@@ -88,7 +88,7 @@ export function LeadCard({
 		<LeadContext.Provider value={{ wide, panel, width }}>
 			<View
 				onLayout={onLayout}
-				style={[{ minHeight: 152 }, center && { justifyContent: 'center' }, style]}
+				style={[{ minHeight: 120 }, center && { justifyContent: 'center' }, style]}
 			>
 				{children}
 			</View>
@@ -145,7 +145,7 @@ export function QuietCard({
 		<LeadCard center>
 			<LeadPhoto thing={thing} />
 			<LeadWords>
-				<Typography variant="title" accessibilityRole="header">
+				<Typography variant="card" accessibilityRole="header">
 					{title}
 				</Typography>
 				{detail ? (

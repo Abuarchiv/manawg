@@ -72,7 +72,7 @@ export function LineFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-14 min-w-[min(4.5rem+11ch,100%)] flex-1 items-center gap-3 rounded-2xl text-left',
+					'flex min-h-12 min-w-[min(4.5rem+11ch,100%)] flex-1 items-center gap-3 rounded-2xl text-left',
 					!whole && 'max-[350px]:min-w-[min(4.5rem+6ch,100%)]',
 					PRESS,
 				)}

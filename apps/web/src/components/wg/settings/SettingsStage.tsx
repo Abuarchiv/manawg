@@ -18,16 +18,16 @@ export function SettingsStage() {
 	const [editing, setEditing] = useState<'member' | 'wg' | null>(null);
 
 	return (
-		<PersonPanel name={identity.name} className="mx-5 mt-1.5 mb-3 py-5">
+		<PersonPanel name={identity.name} className="mx-5 mt-1.5 mb-2 py-4">
 			<div
 				className={
-					'@container relative flex min-h-21 flex-col items-start justify-center *:[--face-room:100px] @max-[14rem]:*:[--face-room:0px]'
+					'@container relative flex min-h-18 flex-col items-start justify-center *:[--face-room:88px] @max-[14rem]:*:[--face-room:0px]'
 				}
 			>
 				{editing === null && (
 					<MemberAvatar
 						name={identity.name}
-						size={84}
+						size={72}
 						className="absolute top-0 right-0 @max-[14rem]:hidden"
 					/>
 				)}

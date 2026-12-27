@@ -12,7 +12,7 @@ import { FACE, useColors } from '~/lib/theme';
 export function PersonThing({
 	things,
 	name,
-	size = 48,
+	size = FACE.row,
 	done = false,
 }: {
 	things: readonly ThingName[];

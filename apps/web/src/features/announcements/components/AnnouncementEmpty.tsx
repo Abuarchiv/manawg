@@ -38,7 +38,7 @@ export function AnnouncementEmpty({
 							onClick={() => onStart(start.kind)}
 							className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
-							<ThingTile thing={start.thing} size={48} className="@max-[14rem]:hidden" />
+							<ThingTile thing={start.thing} size={40} className="@max-[14rem]:hidden" />
 							<span className="flex min-w-0 flex-1 flex-col">
 								<span className="text-body font-semibold">{t(`${start.kind}.title`)}</span>
 								<span className="text-sm text-pretty text-muted-foreground">

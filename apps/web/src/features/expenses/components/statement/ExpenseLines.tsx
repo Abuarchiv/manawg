@@ -46,7 +46,7 @@ export function ExpenseLines({
 					<li key={item.id}>
 						<Link
 							href={`${expensesHref}?highlight=${encodeURIComponent(item.id)}`}
-							className="-mx-5 flex min-h-15 min-w-0 items-center gap-3 rounded-xl px-5 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset max-[350px]:gap-2.5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
+							className="-mx-5 flex min-h-13 min-w-0 items-center gap-3 rounded-xl px-5 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset max-[350px]:gap-2.5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
 						>
 							<PersonThing
 								things={[expensePicture(item.description, item.category, locale)]}

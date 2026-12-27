@@ -39,7 +39,7 @@ export interface CalendarRowContext {
 }
 
 const ROW =
-	'flex min-h-15 w-full min-w-0 items-center gap-x-3 gap-y-1 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
+	'flex min-h-13 w-full min-w-0 items-center gap-x-3 gap-y-1 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
 
 /**
  * A chore or an event with its picture. With `day` it is a row of that day and
@@ -96,7 +96,7 @@ export function CalendarEntryRow({
 	const note = day && entry.kind === 'event' ? entry.occurrence.description : null;
 	const content = (
 		<>
-			<EntryPicture entry={entry} size={48} />
+			<EntryPicture entry={entry} size={40} />
 			<span className="@container flex min-w-0 flex-1 flex-col gap-0.5">
 				<span className="text-body font-semibold break-words @max-[10rem]:hyphens-auto">
 					{title}
@@ -158,8 +158,8 @@ export function CalendarRowsSkeleton({ label }: { label: string }) {
 	return (
 		<div role="status" aria-label={label} className="flex min-w-0 flex-col">
 			{[0, 1, 2, 3].map((index) => (
-				<div key={index} className="flex min-h-15 items-center gap-3 py-1.5">
-					<span className={cn('h-13 w-12 shrink-0 rounded-lg', bone)} />
+				<div key={index} className="flex min-h-13 items-center gap-3 py-1.5">
+					<span className={cn('size-10 shrink-0 rounded-lg', bone)} />
 					<span className={cn('size-14 shrink-0 rounded-lg', bone)} />
 					<span className="flex flex-1 flex-col gap-2">
 						<span className={cn('h-4 w-3/5 rounded-full', bone)} />

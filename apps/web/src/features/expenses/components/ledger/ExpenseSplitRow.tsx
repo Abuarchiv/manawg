@@ -176,9 +176,9 @@ export function ExpenseSplitRow({
 									<div
 										key={member.id}
 										data-split-row
-										className="flex min-h-15 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
+										className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 									>
-										<MemberAvatar name={member.name} size={48} />
+										<MemberAvatar name={member.name} size={40} />
 										<label
 											htmlFor={id}
 											className="min-w-[min(100%,6ch)] flex-1 text-body font-medium [overflow-wrap:anywhere]"

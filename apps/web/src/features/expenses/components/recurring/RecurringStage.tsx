@@ -30,7 +30,7 @@ export function RecurringStage({ monthly, loading, failed }: RecurringStageProps
 			<p className="text-body font-medium">{t('page.perMonth')}</p>
 			{amounts.map(([currency, { totalCents, mineCents }]) => (
 				<div key={currency}>
-					<RollingAmount cents={totalCents} currency={currency} rem={3.25} />
+					<RollingAmount cents={totalCents} currency={currency} rem={2.75} />
 					<p className="text-body text-muted-foreground">
 						{t('row.ownShare', {
 							amount: formatEuroCents(Math.round(mineCents), currency, { locale }),
