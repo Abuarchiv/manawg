@@ -9,6 +9,7 @@ import type { Expense } from '@/features/expenses/expense-types';
 import { Glyph } from '~/components/glyph';
 import { PersonThing } from '~/components/person-thing';
 import { Row, Typography } from '~/components/ui';
+import { useShownText } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
@@ -29,6 +30,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
+	const description = useShownText()(payer, expense.description);
 	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	const total = money(expense.amountCents);
 	const paidOn = new Date(expense.occurredAt);
@@ -53,11 +55,11 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 						: t('expenses.row.notInvolved');
 	return (
 		<Row
-			label={[expense.description, total, paidBy, note].join(', ')}
+			label={[description, total, paidBy, note].join(', ')}
 			onPress={() => router.push({ pathname: '/expense/[id]', params: { id: expense.id } })}
 		>
 			<PersonThing
-				things={[expensePicture(expense.description, expense.category, locale)]}
+				things={[expensePicture(description, expense.category, locale)]}
 				name={payerName}
 			/>
 			<View
@@ -66,7 +68,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 			>
 				<View style={styles.title}>
 					<Typography variant="strong" numberOfLines={2} style={{ flex: 1, minWidth: 0 }}>
-						{expense.description}
+						{description}
 					</Typography>
 					<Typography variant="amount" style={{ flexShrink: 0 }}>
 						{total}

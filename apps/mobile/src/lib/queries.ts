@@ -17,7 +17,10 @@ export type Member = {
 };
 
 /** The part of the dashboard answer the start tab shows; the server type would pull in its database code. */
-type Dashboard = Omit<TodayImportantInput, 'shareCode' | 'currentMemberId' | 'now' | 'locale'> & {
+export type Dashboard = Omit<
+	TodayImportantInput,
+	'shareCode' | 'currentMemberId' | 'now' | 'locale'
+> & {
 	activity: FeedActivityItem[];
 	/** What the flat has started with. */
 	setup?: { choreCount: number; hasExpense: boolean; hasShoppingItem: boolean };
@@ -49,17 +52,19 @@ export function flatPath(flat: Flat, resource: string): string {
 	return `/api/wg/${encodeURIComponent(flat.code)}/${resource}`;
 }
 
-function useFlatQuery<T>(resource: string) {
+function useFlatQuery<T>(resource: string, enabled = true) {
 	const flat = useFlat();
 	return useQuery({
 		queryKey: flatKey(flat, resource),
 		queryFn: () => api<T>(flatPath(flat, resource), { memberId: flat.memberId }),
 		refetchInterval: REFRESH_INTERVAL_MS,
+		enabled,
 	});
 }
 
 export const useDashboard = () => useFlatQuery<Dashboard>('dashboard');
-export const useShopping = () => useFlatQuery<{ items: ShoppingItem[] }>('shopping');
+export const useShopping = (enabled = true) =>
+	useFlatQuery<{ items: ShoppingItem[] }>('shopping', enabled);
 export const useChores = () => useFlatQuery<ChoreListResponse>('chores');
 export const useExpenses = () => useFlatQuery<ExpensesResponse>('expenses');
 export const useMembers = () =>
