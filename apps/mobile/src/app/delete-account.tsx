@@ -6,6 +6,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, Field, Typography } from '~/components/ui';
 import { ApiError } from '~/lib/api';
 import { errorFeedback } from '~/lib/haptics';
+import { forgetHiddenMembers } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
 import { useSession } from '~/lib/session';
 
@@ -28,7 +29,7 @@ function deleteError(error: unknown): MessageKey {
 export default function DeleteAccount() {
 	const t = useT();
 	const show = useSnackbar();
-	const { deleteAccount, refresh } = useSession();
+	const { state, deleteAccount, refresh } = useSession();
 	const [typed, setTyped] = useState('');
 	const [error, setError] = useState<MessageKey | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -40,7 +41,9 @@ export default function DeleteAccount() {
 		setBusy(true);
 		setError(null);
 		try {
+			const flats = state.status === 'signedIn' ? state.flats : [];
 			const status = await deleteAccount();
+			forgetHiddenMembers(flats.map((flat) => flat.memberId));
 			show({
 				text: t(
 					status === 'pending'

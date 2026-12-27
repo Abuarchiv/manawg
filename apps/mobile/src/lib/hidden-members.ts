@@ -1,32 +1,39 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { useT } from '~/lib/i18n';
+import { useFlat } from '~/lib/session';
 
-/** Whose texts this phone does not show. The list never leaves the phone. */
+/**
+ * Whose texts this phone does not show, for each member who has hidden somebody here: the next
+ * person to sign in on the phone starts with their own list. It never leaves the phone.
+ */
 const HIDDEN_KEY = 'manawg:hidden-members';
 
-let hidden: ReadonlySet<string> = new Set();
+const NOBODY: ReadonlySet<string> = new Set();
+
+let lists: ReadonlyMap<string, ReadonlySet<string>> = new Map();
 const listeners = new Set<() => void>();
 
-function apply(next: ReadonlySet<string>) {
-	hidden = next;
+function apply(next: ReadonlyMap<string, ReadonlySet<string>>) {
+	lists = next;
 	for (const listener of listeners) listener();
 }
 
 const loaded = AsyncStorage.getItem(HIDDEN_KEY)
 	.then((stored) => {
-		const ids: unknown = JSON.parse(stored ?? '[]');
-		if (Array.isArray(ids)) apply(new Set(ids.filter((id) => typeof id === 'string')));
+		const saved: Record<string, string[]> = JSON.parse(stored ?? '{}');
+		apply(new Map(Object.entries(saved).map(([viewer, ids]) => [viewer, new Set(ids)])));
 	})
 	.catch(() => {});
 
-async function change(edit: (ids: Set<string>) => void) {
-	// A tap before the list is read must not overwrite it.
+async function change(edit: (next: Map<string, ReadonlySet<string>>) => void) {
+	// A tap before the lists are read must not overwrite them.
 	await loaded;
-	const next = new Set(hidden);
+	const next = new Map(lists);
 	edit(next);
 	apply(next);
-	await AsyncStorage.setItem(HIDDEN_KEY, JSON.stringify([...next])).catch(() => {});
+	const saved = Object.fromEntries([...next].map(([viewer, ids]) => [viewer, [...ids]]));
+	await AsyncStorage.setItem(HIDDEN_KEY, JSON.stringify(saved)).catch(() => {});
 }
 
 function subscribe(listener: () => void) {
@@ -36,12 +43,24 @@ function subscribe(listener: () => void) {
 	};
 }
 
-/** The members whose texts are replaced on this phone, and the way to change that. */
+/** Drops the lists of an account that is gone, by its members in the flats. */
+export function forgetHiddenMembers(viewers: readonly string[]): void {
+	void change((next) => {
+		for (const viewer of viewers) next.delete(viewer);
+	});
+}
+
+/** The members whose texts are replaced for the signed-in one, and the way to change that. */
 export function useHiddenMembers() {
+	const viewer = useFlat().memberId;
 	return {
-		hidden: useSyncExternalStore(subscribe, () => hidden),
-		hide: (id: string) => void change((ids) => ids.add(id)),
-		show: (id: string) => void change((ids) => ids.delete(id)),
+		hidden: useSyncExternalStore(subscribe, () => lists.get(viewer) ?? NOBODY),
+		hide: (id: string) =>
+			void change((next) => next.set(viewer, new Set(next.get(viewer)).add(id))),
+		show: (id: string) =>
+			void change((next) =>
+				next.set(viewer, new Set([...(next.get(viewer) ?? [])].filter((other) => other !== id))),
+			),
 	};
 }
 
@@ -51,6 +70,6 @@ export function useHiddenMembers() {
  */
 export function useShownText(): (memberId: string | null | undefined, text: string) => string {
 	const t = useT();
-	const { hidden: ids } = useHiddenMembers();
-	return (memberId, text) => (memberId && ids.has(memberId) ? t('native.hidden') : text);
+	const { hidden } = useHiddenMembers();
+	return (memberId, text) => (memberId && hidden.has(memberId) ? t('native.hidden') : text);
 }
