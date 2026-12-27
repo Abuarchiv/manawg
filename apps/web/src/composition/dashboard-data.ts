@@ -43,7 +43,13 @@ export interface DashboardData {
 	openShoppingTop: string[];
 	dueChores: ChoreDue[];
 	activity: ActivityItem[];
-	myOpenAnnouncements: Array<{ id: string; kind: string; content: string; createdAt: string }>;
+	myOpenAnnouncements: Array<{
+		id: string;
+		kind: string;
+		content: string;
+		authorMemberId: string;
+		createdAt: string;
+	}>;
 	dueRecurringExpenses: Array<{
 		id: string;
 		description: string;

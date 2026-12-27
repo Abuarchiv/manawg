@@ -58,6 +58,8 @@ export interface TodayImportantInput {
 		id: string;
 		kind: string;
 		content: string;
+		/** Absent on servers before this field. */
+		authorMemberId?: string;
 	}>;
 	balances?: Array<{
 		memberId: string;

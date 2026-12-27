@@ -193,6 +193,7 @@ export async function loadSecondaryRows(wgId: string, currentMemberId: string | 
 								id: announcements.id,
 								kind: announcements.kind,
 								content: announcements.content,
+								authorMemberId: announcements.authorMemberId,
 								createdAt: announcements.createdAt,
 							})
 							.from(announcements)
