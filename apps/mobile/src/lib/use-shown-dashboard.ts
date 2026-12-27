@@ -28,11 +28,19 @@ export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard |
 			...post,
 			content: shown(post.authorMemberId, post.content),
 		})),
+		...(dashboard.dueRecurringExpenses && {
+			dueRecurringExpenses: dashboard.dueRecurringExpenses.map((bill) => ({
+				...bill,
+				description: shown(bill.authorMemberId, bill.description),
+			})),
+		}),
 		// Whoever did a chore did not have to name it, so its title stays.
 		activity: dashboard.activity.map((entry) => {
 			if (!entry.subject || entry.kind === 'chore') return entry;
 			const subject =
-				entry.kind === 'shopping' ? item(entry.subject) : shown(entry.memberId, entry.subject);
+				entry.kind === 'shopping'
+					? item(entry.subject)
+					: shown(entry.authorMemberId ?? entry.memberId, entry.subject);
 			return { ...entry, subject };
 		}),
 	};

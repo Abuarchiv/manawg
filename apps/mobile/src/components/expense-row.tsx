@@ -30,7 +30,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
-	const description = useShownText()(payer, expense.description);
+	const description = useShownText()(expense.authorMemberId ?? payer, expense.description);
 	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	const total = money(expense.amountCents);
 	const paidOn = new Date(expense.occurredAt);

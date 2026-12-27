@@ -56,7 +56,7 @@ function Details({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
-	const description = useShownText()(payer, expense.description);
+	const description = useShownText()(expense.authorMemberId ?? payer, expense.description);
 	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	const nameOf = (id: string) =>
 		id === flat.memberId ? t('expenses.row.you') : (find(id)?.name ?? t('common.unknownPerson'));
@@ -132,7 +132,8 @@ function Details({ expense }: { expense: Expense }) {
 					{t(`expenses.categories.${expense.category}`)}
 				</Fact>
 			</View>
-			{isPayer ? null : (
+			{/* Somebody else can have entered what this person paid. */}
+			{expense.authorMemberId === flat.memberId ? null : (
 				<Button
 					variant="plain"
 					label={t('native.report')}
