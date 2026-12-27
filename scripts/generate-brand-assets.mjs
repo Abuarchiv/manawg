@@ -124,7 +124,10 @@ async function png(destination, svg, size, { opaque = false } = {}) {
 }
 
 await writeFile(resolve(publicDir, 'icon.svg'), `${tile({ cut: true })}\n`);
-await writeFile(resolve(publicDir, 'favicon.svg'), `${tile({ cut: true, fraction: 0.74 })}\n`);
+await writeFile(
+	resolve(publicDir, 'favicon.svg'),
+	`${tile({ cut: true, fraction: 0.78, hole: 26 })}\n`,
+);
 for (const [path, size, options] of [
 	[resolve(publicDir, 'icon-512.png'), 512, { cut: true }],
 	[resolve(publicDir, 'icon-192.png'), 192, { cut: true }],
@@ -156,6 +159,27 @@ await png(
 	onClear(448, 384, `<g transform="translate(16 8)">${GLASS}</g>`, GLASS_DEFS),
 	140,
 );
+// The head of every mail. The name beside the mark is set type and stays as it is in the picture.
+const lockup = resolve(publicDir, 'email/manawg-lockup.png');
+const name = { left: 100, top: 0, width: 356, height: 80 };
+const mark = onClear(WIDTH, HEIGHT, GLASS, GLASS_DEFS);
+await writeFile(
+	lockup,
+	await sharp(await readFile(lockup))
+		.extract(name)
+		.extend({ left: name.left, background: '#0000' })
+		.composite([
+			{
+				input: await sharp(Buffer.from(mark), { density: 288 }).resize(96).toBuffer(),
+				left: 0,
+				top: 0,
+			},
+		])
+		.png({ compressionLevel: 9 })
+		.toBuffer(),
+);
 // Android masks a notification badge by its alpha channel, so it is the bare white mark on transparency.
 await png(resolve(publicDir, 'badge-96.png'), onClear(96, 96, centre(96, 0.8, plain(22))), 96);
-process.stdout.write('Generated the icons, the preview mark and the notification badge.\n');
+process.stdout.write(
+	'Generated the icons, the preview mark, the head of the mails and the notification badge.\n',
+);
