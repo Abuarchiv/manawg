@@ -9,7 +9,7 @@ const fr: NativeMessages = {
 	monthDone: '{count, plural, one {# faite} many {# faites} other {# faites}}',
 	switchFlat: 'Changer de coloc',
 	openWeb: 'Plus d’options dans le navigateur',
-	openWebHint: 'Gérer les membres, exporter les données, supprimer le compte',
+	openWebHint: 'Chat, annonces, calendrier et plus',
 	remove: 'Retirer',
 	removeHint: 'Appuie longuement pour retirer',
 	shoppingEmpty: 'Qu’est-ce qui vous manque\u00a0?',
@@ -20,7 +20,7 @@ const fr: NativeMessages = {
 	everyDays: 'tous les {count} jours',
 	done: 'Terminé',
 	newExpense: 'Nouvelle dépense',
-	expenseOlder: 'Ouvrir les anciennes dépenses dans le navigateur',
+	expenseOlder: 'Afficher les anciennes dépenses',
 	expenseIncludeYourself:
 		'Si quelqu’un d’autre a payé, tu dois faire partie de la répartition. Coche-toi.',
 	expenseGone: 'Cette dépense n’existe plus.',
@@ -60,6 +60,8 @@ const fr: NativeMessages = {
 	codeSpam: 'Rien reçu\u00a0? Regarde dans les spams.',
 	codeWrong:
 		'Le code est incorrect ou a expiré. Vérifie-le ou demandes-en un nouveau dans un instant.',
+	passwordWrong:
+		'L’adresse e-mail ou le mot de passe est incorrect. Tu peux aussi te connecter avec un code.',
 	nameInFlat: 'Ton nom dans la coloc',
 	nameMissing: 'Saisis ton nom.',
 	yourFlats: 'Tes colocations',
@@ -69,6 +71,26 @@ const fr: NativeMessages = {
 	linkPlaceholder: 'Lien d’invitation',
 	signOutFailed: 'La déconnexion a échoué. Vérifie ta connexion et réessaie.',
 	tagline: 'Pour les courses, le ménage et les dépenses.',
+	contact: 'Contact',
+	legalAndContact: 'Informations légales et contact',
+	deleteKeepsName:
+		'Ton nom reste sur les dépenses partagées, pour que les comptes des autres restent justes.',
+	report: 'Signaler',
+	reportIntro:
+		'Ton signalement est envoyé par e-mail à l’exploitant de ManaWG. Les autres membres de ta coloc ne sont pas prévenus.',
+	reportReason: 'Qu’est-ce qui ne va pas\u00a0?',
+	reportReasonMissing: 'Explique en quelques mots ce qui ne va pas.',
+	reportSent: 'Signalement envoyé',
+	reportSentHint: 'L’exploitant va l’examiner.',
+	reportFailed: 'Le signalement n’a pas pu être envoyé. Réessaie plus tard.',
+	reportGone: 'Cette entrée n’existe plus.',
+	reportHint: 'Appuie longuement pour signaler',
+	removeOrReportHint: 'Appuie longuement pour retirer ou signaler',
+	hidden: 'Masqué',
+	textBlocked: 'Le texte contient une insulte. Écris-le autrement.',
+	updateTitle: 'Cette version est trop ancienne',
+	updateHint: 'Mets ManaWG à jour pour continuer. Tes données sont conservées.',
+	update: 'Mettre à jour',
 };
 
 export default fr;

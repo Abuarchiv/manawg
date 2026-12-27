@@ -9,7 +9,7 @@ const nl: NativeMessages = {
 	monthDone: '{count} gedaan',
 	switchFlat: 'Huis wisselen',
 	openWeb: 'Meer in de browser',
-	openWebHint: 'Leden beheren, gegevens exporteren, account verwijderen',
+	openWebHint: 'Chat, prikbord, agenda en meer',
 	remove: 'Verwijderen',
 	removeHint: 'Houd ingedrukt om te verwijderen',
 	shoppingEmpty: 'Wat ontbreekt er bij jullie?',
@@ -20,7 +20,7 @@ const nl: NativeMessages = {
 	everyDays: 'elke {count} dagen',
 	done: 'Klaar',
 	newExpense: 'Nieuwe uitgave',
-	expenseOlder: 'Oudere uitgaven openen in de browser',
+	expenseOlder: 'Oudere uitgaven tonen',
 	expenseIncludeYourself:
 		'Heeft iemand anders betaald, dan moet jij in de verdeling staan. Vink jezelf aan.',
 	expenseGone: 'Deze uitgave bestaat niet meer.',
@@ -60,6 +60,7 @@ const nl: NativeMessages = {
 	codeSentTo: 'Verzonden naar {email}',
 	codeSpam: 'Niets ontvangen? Kijk in je spammap.',
 	codeWrong: 'De code klopt niet of is verlopen. Controleer hem of vraag zo meteen een nieuwe aan.',
+	passwordWrong: 'Het e-mailadres of wachtwoord klopt niet. Je kunt ook met een code inloggen.',
 	nameInFlat: 'Je naam in huis',
 	nameMissing: 'Vul je naam in.',
 	yourFlats: 'Je huizen',
@@ -69,6 +70,26 @@ const nl: NativeMessages = {
 	linkPlaceholder: 'Link uit de uitnodiging',
 	signOutFailed: 'Uitloggen is niet gelukt. Controleer je verbinding en probeer het opnieuw.',
 	tagline: 'Voor boodschappen, schoonmaken en uitgaven.',
+	contact: 'Contact',
+	legalAndContact: 'Juridisch en contact',
+	deleteKeepsName:
+		'Je naam blijft bij gedeelde uitgaven staan, zodat de afrekening van de anderen klopt.',
+	report: 'Melden',
+	reportIntro:
+		'Je melding gaat per e-mail naar de beheerder van ManaWG. De anderen in je huis krijgen geen bericht.',
+	reportReason: 'Wat is er niet in orde?',
+	reportReasonMissing: 'Schrijf kort op wat er niet in orde is.',
+	reportSent: 'Melding verstuurd',
+	reportSentHint: 'De beheerder bekijkt de melding.',
+	reportFailed: 'De melding kon niet worden verstuurd. Probeer het later opnieuw.',
+	reportGone: 'Dit item bestaat niet meer.',
+	reportHint: 'Houd ingedrukt om te melden',
+	removeOrReportHint: 'Houd ingedrukt om te verwijderen of te melden',
+	hidden: 'Verborgen',
+	textBlocked: 'De tekst bevat een belediging. Schrijf het anders.',
+	updateTitle: 'Deze versie is te oud',
+	updateHint: 'Werk ManaWG bij om verder te gaan. Je gegevens blijven bewaard.',
+	update: 'Bijwerken',
 };
 
 export default nl;
