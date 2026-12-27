@@ -69,6 +69,7 @@ export default {
 		home: 'Início',
 		plan: 'Plano',
 		shopping: 'Compras',
+		shoppingTab: 'Compras',
 		supplies: 'Despensa',
 		finance: 'Dinheiro',
 		fixedCosts: 'Despesas fixas',

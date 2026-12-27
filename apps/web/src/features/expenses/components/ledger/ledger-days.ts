@@ -57,8 +57,8 @@ export function ledgerMonths<T extends Dated>(
 ): LedgerMonth<T>[] {
 	const time = (expense: T) => parseValidDate(expense.occurredAt)?.getTime() ?? 0;
 	const months: LedgerMonth<T>[] = [];
-	// The sort is stable, so expenses of the same moment keep the order of the API.
-	for (const expense of expenses.toSorted((a, b) => time(b) - time(a))) {
+	// No toSorted: the engine of the native app does not have it. The sort is stable, so expenses of the same moment keep the order of the API.
+	for (const expense of [...expenses].sort((a, b) => time(b) - time(a))) {
 		const date = parseValidDate(expense.occurredAt);
 		const key = date ? todayInputValue(date).slice(0, 7) : 'unknown';
 		const current = months.at(-1);

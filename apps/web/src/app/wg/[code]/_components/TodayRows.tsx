@@ -25,7 +25,9 @@ export function TodayRows({
 	const t = useTranslations('home.forYou');
 	const [moreOpen, setMoreOpen] = useState(false);
 	const reducedMotion = useReducedMotion();
-	const surplus = items.filter((item) => !isDebt(item)).slice(ROWS_VISIBLE);
+	const rest = items.filter((item) => !isDebt(item)).slice(ROWS_VISIBLE);
+	// One row takes no more room than the button that would hide it.
+	const surplus = rest.length > 1 ? rest : [];
 	const shown = moreOpen ? items : items.filter((item) => !surplus.includes(item));
 
 	const folded = { height: 0, opacity: 0 };

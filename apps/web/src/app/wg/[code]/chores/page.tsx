@@ -192,6 +192,7 @@ export default function ChoresPage() {
 					<ChorePlan
 						plan={plan}
 						events={events.byDay}
+						eventsLoading={events.loading}
 						memberId={identity.memberId}
 						day={plan.weeks.flat().find((entry) => entry.key === day)}
 						onShowAll={() => setDay(null)}
@@ -209,7 +210,7 @@ export default function ChoresPage() {
 				{starting && (
 					<ChoreListEmpty starter={plan.starter} onOwn={() => create.setShowForm(true)} />
 				)}
-				{!plan.showSkeleton && !day && (!empty || plan.absences.items.length > 0) && (
+				{!plan.showSkeleton && !day && (!bare || plan.absences.items.length > 0) && (
 					<div className="-mt-4 flex flex-col">
 						<AwayRow absences={plan.absences} />
 						{!empty && (

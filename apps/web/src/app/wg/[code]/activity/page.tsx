@@ -167,9 +167,9 @@ export default function ActivityPage() {
 										`${week.to}T12:00:00Z`,
 										locale,
 									)}
-									// The last week may go on in what is not loaded yet, so it has no number.
+									// The last week may go on in what is not loaded, so it has no number.
 									aside={
-										!(mayHaveMore && index === weeks.length - 1) &&
+										!((mayHaveMore || windowState.windowFull) && index === weeks.length - 1) &&
 										t('visibleCount', { count: countEntries(week.days) })
 									}
 									folds={olderCount > ALWAYS_SHOWN}

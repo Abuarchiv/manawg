@@ -25,6 +25,7 @@ import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
+import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
@@ -234,10 +235,13 @@ export function ExpenseHistory({
 			))}
 		</ul>
 	);
-	// A linked expense may lie in a month further back than those.
-	const wantedMonth = older.findIndex(({ expenses: inMonth }) =>
-		inMonth.some(({ id }) => id === highlightedId),
-	);
+	// A linked expense and what is still on its way stay in sight, however far back their month is.
+	const wanted = (month: LedgerMonth) =>
+		month.expenses.some(
+			(expense) =>
+				expense.id === highlightedId || waitingEditIds.has(expense.id) || isUnsent(expense),
+		);
+	const wantedMonth = older.findLastIndex(wanted);
 	const shownMonths = allMonths ? older : older.slice(0, Math.max(MONTHS_SHOWN, wantedMonth + 1));
 
 	return (
@@ -303,10 +307,7 @@ export function ExpenseHistory({
 									: tStatement('count', { count: month.expenses.length })
 							}
 							folds={month.expenses.length > FEW}
-							// A change that is still on its way stays in sight.
-							wanted={month.expenses.some(
-								({ id }) => id === highlightedId || waitingEditIds.has(id),
-							)}
+							wanted={wanted(month)}
 						>
 							{rows(month.expenses)}
 						</Fold>

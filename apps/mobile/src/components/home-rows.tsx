@@ -165,7 +165,9 @@ export function TodayRows({
 }) {
 	const t = useT();
 	const [open, setOpen] = useState(false);
-	const surplus = items.filter((item) => !isDebt(item)).slice(ROWS_VISIBLE);
+	const rest = items.filter((item) => !isDebt(item)).slice(ROWS_VISIBLE);
+	// One row takes no more room than the button that would hide it.
+	const surplus = rest.length > 1 ? rest : [];
 	const shown = open ? items : items.filter((item) => !surplus.includes(item));
 	return (
 		<View>

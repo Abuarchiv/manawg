@@ -98,6 +98,7 @@ export function ChorePlan({
 	onOpen,
 	onSkip,
 	events,
+	eventsLoading,
 }: {
 	plan: ChoresPageState;
 	memberId: string;
@@ -110,6 +111,8 @@ export function ChorePlan({
 	onSkip: (chore: PlanChore) => void;
 	/** Rows of the events by day. */
 	events: ReadonlyMap<string, ReactNode[]>;
+	/** More rows are on their way. */
+	eventsLoading: boolean;
 }) {
 	const t = useTranslations('chores.page');
 	const tGroups = useTranslations('chores.groups');
@@ -303,7 +306,7 @@ export function ChorePlan({
 				<Fold
 					title={tGroups('later')}
 					aside={tCommon('more', { count: laterCount })}
-					folds={laterCount > FEW_LATER}
+					folds={eventsLoading || laterCount > FEW_LATER}
 					wanted={later.some((key) => plannedOn(key).some(({ id }) => id === plan.highlightedId))}
 				>
 					{dayList(later)}

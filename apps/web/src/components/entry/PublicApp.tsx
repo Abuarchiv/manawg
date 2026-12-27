@@ -170,7 +170,7 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 							<NavItem
 								key={item.label}
 								href={discoveryHref(item.slug)}
-								label={item.label}
+								label={'tab' in item ? item.tab : item.label}
 								iconKey={item.iconKey}
 								activePrefixes={item.related.map(discoveryHref)}
 							/>

@@ -69,6 +69,7 @@ export default {
 		home: 'Accueil',
 		plan: 'Planning',
 		shopping: 'Courses',
+		shoppingTab: 'Courses',
 		supplies: 'Réserves',
 		finance: 'Argent',
 		fixedCosts: 'Frais fixes',

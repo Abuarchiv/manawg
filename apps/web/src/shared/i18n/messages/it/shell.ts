@@ -69,6 +69,7 @@ export default {
 		home: 'Home',
 		plan: 'Piano',
 		shopping: 'Spesa',
+		shoppingTab: 'Spesa',
 		supplies: 'Scorte',
 		finance: 'Soldi',
 		fixedCosts: 'Spese fisse',

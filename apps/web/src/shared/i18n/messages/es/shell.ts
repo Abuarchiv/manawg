@@ -69,6 +69,7 @@ export default {
 		home: 'Inicio',
 		plan: 'Plan',
 		shopping: 'Compra',
+		shoppingTab: 'Compra',
 		supplies: 'Suministros',
 		finance: 'Dinero',
 		fixedCosts: 'Gastos fijos',

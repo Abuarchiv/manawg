@@ -61,6 +61,12 @@ export function Fold({
 }) {
 	const colors = useColors();
 	const [open, setOpen] = useState(false);
+	// One more entry must not hide the few that were in sight.
+	const [wasFolding, setWasFolding] = useState(folds);
+	if (folds !== wasFolding) {
+		setWasFolding(folds);
+		if (folds) setOpen(true);
+	}
 	if (!folds)
 		return (
 			<View style={{ gap: 12 }}>
@@ -76,19 +82,28 @@ export function Fold({
 				accessibilityState={{ expanded: open }}
 				onPress={() => setOpen((value) => !value)}
 				scale={0.98}
-				style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
+				style={{
+					flexDirection: 'row',
+					// With large text the number moves below the name instead of squeezing it.
+					flexWrap: 'wrap',
+					alignItems: 'center',
+					columnGap: 8,
+					minHeight: 48,
+				}}
 			>
-				<Typography variant="heading" style={{ flexShrink: 1 }}>
-					{title}
-				</Typography>
-				<View style={open && { transform: [{ rotate: '180deg' }] }}>
-					<Glyph name="chevronDown" size={20} color={colors.mutedForeground} />
+				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
+					<Typography variant="heading" style={{ flexShrink: 1 }}>
+						{title}
+					</Typography>
+					<View style={open && { transform: [{ rotate: '180deg' }] }}>
+						<Glyph name="chevronDown" size={20} color={colors.mutedForeground} />
+					</View>
 				</View>
 				{aside && !open ? (
 					<Typography
 						variant="meta"
 						color="mutedForeground"
-						style={{ flex: 1, textAlign: 'right' }}
+						style={{ flexGrow: 1, textAlign: 'right' }}
 					>
 						{aside}
 					</Typography>

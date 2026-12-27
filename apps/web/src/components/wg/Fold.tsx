@@ -42,6 +42,12 @@ export function Fold({
 		setWasWanted(wanted);
 		if (wanted) setOwnOpen(true);
 	}
+	// One more entry must not hide the few that were in sight.
+	const [wasFolding, setWasFolding] = useState(folds);
+	if (folds !== wasFolding) {
+		setWasFolding(folds);
+		if (folds) setOwnOpen(true);
+	}
 	const shown = (open ?? ownOpen) || !folds;
 	return (
 		<section className="flex min-w-0 flex-col">
@@ -57,16 +63,19 @@ export function Fold({
 								setOwnOpen(!shown);
 								onOpenChange?.(!shown);
 							}}
-							className={ROW}
+							className={cn(ROW, 'flex-wrap gap-y-0')}
 						>
-							<span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{title}</span>
-							<ChevronDownIcon
-								aria-hidden
-								className={cn(
-									'size-5 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200',
-									shown && 'rotate-180',
-								)}
-							/>
+							{/* With large text the number moves below the name instead of squeezing it. */}
+							<span className="flex max-w-full min-w-0 items-center gap-2">
+								<span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{title}</span>
+								<ChevronDownIcon
+									aria-hidden
+									className={cn(
+										'size-5 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200',
+										shown && 'rotate-180',
+									)}
+								/>
+							</span>
 							{!shown && aside && <span className={cn(ASIDE, 'shrink-0')}>{aside}</span>}
 						</button>
 					</h2>

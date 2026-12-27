@@ -69,6 +69,7 @@ export default {
 		home: 'Ana sayfa',
 		plan: 'Plan',
 		shopping: 'Alışveriş',
+		shoppingTab: 'Alışveriş',
 		supplies: 'Stoklar',
 		finance: 'Para',
 		fixedCosts: 'Sabit giderler',

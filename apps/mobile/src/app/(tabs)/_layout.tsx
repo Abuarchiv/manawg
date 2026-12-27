@@ -61,7 +61,7 @@ export default function TabsLayout() {
 		>
 			{tab('index', t('shell.nav.home'), ICONS.home)}
 			{tab('chores', t('shell.nav.plan'), ICONS.plan, due > 0 ? String(due) : null)}
-			{tab('shopping', t('shell.nav.shopping'), ICONS.shopping)}
+			{tab('shopping', t('shell.nav.shoppingTab'), ICONS.shopping)}
 			{tab('expenses', t('shell.nav.finance'), ICONS.finances)}
 		</NativeTabs>
 	);

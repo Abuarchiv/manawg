@@ -8,7 +8,7 @@ import { PersonPanel } from '~/components/lead';
 import { PersonThing } from '~/components/person-thing';
 import { Thing } from '~/components/thing';
 import { Button, Row, RowWords, Tappable } from '~/components/ui';
-import { choreWhen, rowDay } from '~/lib/chore-text';
+import { choreWhen, rowDue } from '~/lib/chore-text';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
@@ -36,7 +36,7 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 	const detail = assignee
 		? `${assignee.id === flat.memberId ? t('native.you') : assignee.name}, ${when}`
 		: overdue
-			? t('chores.row.freeSince', { day: rowDay(chore.nextDueAt) })
+			? t('chores.row.freeSince', rowDue(chore.nextDueAt))
 			: `${t('chores.row.free')}, ${when}`;
 	const words = <RowWords title={chore.title} detail={detail} />;
 	if (lead) {

@@ -69,6 +69,7 @@ export default {
 		home: 'Start',
 		plan: 'Plan',
 		shopping: 'Boodschappen',
+		shoppingTab: 'Lijst',
 		supplies: 'Voorraad',
 		finance: 'Geld',
 		fixedCosts: 'Vaste lasten',
