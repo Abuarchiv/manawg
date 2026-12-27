@@ -41,7 +41,7 @@ export function PushRow() {
 		setSwitchedOn(false);
 		try {
 			if (on) {
-				await turnPushOff(flats);
+				await turnPushOff();
 			} else {
 				const result = await turnPushOn(flats);
 				setSwitchedOn(result === 'on');
@@ -56,16 +56,17 @@ export function PushRow() {
 	}
 
 	const checked = heading ?? on;
+	const detail = t(missing ?? 'native.pushHint');
 	return (
 		<View>
 			<Row
-				label={t('native.push')}
+				label={`${t('native.push')}. ${detail}`}
 				checked={checked}
 				// What is on can be turned off, even if the server has stopped sending.
 				disabled={heading !== null || !phone.data || (missing !== null && !on)}
 				onPress={() => void toggle()}
 			>
-				<RowWords title={t('native.push')} detail={t(missing ?? 'native.pushHint')} />
+				<RowWords title={t('native.push')} detail={detail} />
 				<View
 					pointerEvents="none"
 					accessibilityElementsHidden
