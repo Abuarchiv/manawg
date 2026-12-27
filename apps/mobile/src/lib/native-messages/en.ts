@@ -87,7 +87,7 @@ const en: NativeMessages = {
 	removeOrReportHint: 'Press and hold to remove or report',
 	hidden: 'Hidden',
 	hideTexts: 'Hide texts',
-	hideTextsHint: 'Only for you on this device',
+	hideTextsHint: 'Only for you in this app, notifications still show them',
 	showTexts: 'Show texts again',
 	textBlocked: 'The text contains an insult. Please word it differently.',
 	push: 'Notifications on this phone',

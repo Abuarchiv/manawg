@@ -93,7 +93,7 @@ const nl: NativeMessages = {
 	removeOrReportHint: 'Houd ingedrukt om te verwijderen of te melden',
 	hidden: 'Verborgen',
 	hideTexts: 'Teksten verbergen',
-	hideTextsHint: 'Alleen voor jou op dit apparaat',
+	hideTextsHint: 'Alleen voor jou in deze app, meldingen tonen ze nog wel',
 	showTexts: 'Teksten weer tonen',
 	textBlocked: 'De tekst bevat een belediging. Schrijf het anders.',
 	push: 'Meldingen op deze telefoon',

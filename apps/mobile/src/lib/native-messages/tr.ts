@@ -89,7 +89,7 @@ const tr: NativeMessages = {
 	removeOrReportHint: 'Kaldırmak veya bildirmek için basılı tut',
 	hidden: 'Gizlendi',
 	hideTexts: 'Metinleri gizle',
-	hideTextsHint: 'Yalnızca bu cihazda, senin için',
+	hideTextsHint: 'Yalnızca bu uygulamada, senin için; bildirimler göstermeye devam eder',
 	showTexts: 'Metinleri yeniden göster',
 	textBlocked: 'Metin hakaret içeriyor. Lütfen başka türlü yaz.',
 	push: 'Bu telefonda bildirimler',

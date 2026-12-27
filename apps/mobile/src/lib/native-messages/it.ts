@@ -89,7 +89,7 @@ const it: NativeMessages = {
 	removeOrReportHint: 'Tieni premuto per rimuovere o segnalare',
 	hidden: 'Nascosto',
 	hideTexts: 'Nascondi i testi',
-	hideTextsHint: 'Solo per te su questo dispositivo',
+	hideTextsHint: 'Solo per te in questa app, le notifiche li mostrano ancora',
 	showTexts: 'Mostra di nuovo i testi',
 	textBlocked: 'Il testo contiene un insulto. Scrivilo in un altro modo.',
 	push: 'Notifiche su questo telefono',

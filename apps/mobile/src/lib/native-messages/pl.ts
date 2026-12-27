@@ -92,7 +92,7 @@ const pl: NativeMessages = {
 	removeOrReportHint: 'Przytrzymaj, aby usunąć lub zgłosić',
 	hidden: 'Ukryte',
 	hideTexts: 'Ukryj teksty',
-	hideTextsHint: 'Tylko dla ciebie na tym urządzeniu',
+	hideTextsHint: 'Tylko dla ciebie w tej aplikacji, powiadomienia nadal je pokazują',
 	showTexts: 'Pokaż teksty ponownie',
 	textBlocked: 'Tekst zawiera obelgę. Napisz to inaczej.',
 	push: 'Powiadomienia na tym telefonie',

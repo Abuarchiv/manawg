@@ -91,7 +91,7 @@ const de = {
 	removeOrReportHint: 'Gedrückt halten zum Entfernen oder Melden',
 	hidden: 'Ausgeblendet',
 	hideTexts: 'Texte ausblenden',
-	hideTextsHint: 'Nur für dich auf diesem Gerät',
+	hideTextsHint: 'Nur für dich in dieser App, Mitteilungen zeigen sie weiter',
 	showTexts: 'Texte wieder zeigen',
 	textBlocked: 'Der Text enthält eine Beleidigung. Schreib ihn bitte anders.',
 	push: 'Mitteilungen auf diesem Handy',
