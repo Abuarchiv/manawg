@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Linking, Switch, View } from 'react-native';
 import { Button, ErrorText, Row, RowWords, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
-import { PUSH_IN_BUILD, readPush, readPushServer, turnPushOff, turnPushOn } from '~/lib/push';
+import { readPush, readPushServer, turnPushOff, turnPushOn } from '~/lib/push';
 import { flatKey } from '~/lib/queries';
 import { useFlat, useSession } from '~/lib/session';
 import { useColors } from '~/lib/theme';
@@ -19,7 +19,6 @@ export function PushRow() {
 	const server = useQuery({
 		queryKey: flatKey(flat, 'notifications'),
 		queryFn: () => readPushServer(flat, flats),
-		enabled: PUSH_IN_BUILD,
 	});
 	/** Where the switch is going while the server is asked. */
 	const [heading, setHeading] = useState<boolean | null>(null);
@@ -29,11 +28,7 @@ export function PushRow() {
 	const chosen = phone.data?.chosen === true;
 	const on = chosen && phone.data?.allowed === true;
 	const blocked = chosen && phone.data?.allowed === false;
-	const missing: NativeKey | null = !PUSH_IN_BUILD
-		? 'native.pushNotInBuild'
-		: server.data === false
-			? 'native.pushNotOnServer'
-			: null;
+	const missing: NativeKey | null = server.data === false ? 'native.pushNotOnServer' : null;
 
 	async function toggle() {
 		setHeading(!on);

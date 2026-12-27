@@ -4,7 +4,7 @@ import { ActivityIndicator, ScrollView, useWindowDimensions, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { LoadError } from '~/components/screen';
-import { SHEET_BODY, SheetHeader, useSheetHeaderTop } from '~/components/sheet';
+import { SHEET_BODY, SHEET_HEADER_TOP, SheetHeader } from '~/components/sheet';
 import { SheetSnackbar } from '~/components/snackbar';
 import { Button, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
@@ -38,10 +38,14 @@ export function ExpenseSheet({ title, children }: { title: string; children: Rea
 	const close = useCloseSheet();
 	const { height } = useWindowDimensions();
 	const insets = useSafeAreaInsets();
-	const headerTop = useSheetHeaderTop();
 	return (
 		<View>
-			<SheetHeader title={title} close={t('shell.ui.close')} onClose={close} top={headerTop} />
+			<SheetHeader
+				title={title}
+				close={t('shell.ui.close')}
+				onClose={close}
+				top={SHEET_HEADER_TOP}
+			/>
 			<ScrollView
 				style={{ flexGrow: 0, maxHeight: height * 0.8 }}
 				alwaysBounceVertical={false}

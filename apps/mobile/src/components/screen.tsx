@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { classifyApiError } from '@/core/http/error-codes';
 import type { Message } from '@/shared/i18n/message';
 import { SectionHead } from '~/components/section-head';
+import { useSnackbarLift } from '~/components/snackbar';
 import { AddButton, Button, MemberAvatar, ROUND_MAIN, Tappable, Typography } from '~/components/ui';
 import { errorCode } from '~/lib/api';
 import { useT } from '~/lib/i18n';
@@ -60,6 +61,7 @@ export function Screen({
 	const missing = queries.some((query) => query.data === undefined);
 	const error = queries.find((query) => query.error)?.error;
 	const barRoom = useTabBarRoom();
+	useSnackbarLift(main ? ROUND_MAIN + 16 : 0);
 	return (
 		<SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
 			<View style={{ paddingHorizontal: GUTTER, paddingTop: 8, paddingBottom: 12, gap: 12 }}>

@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { locale } from '~/lib/i18n';
 
 const OFFICIAL_APP = 'https://app.manawg.com';
@@ -11,7 +13,9 @@ export const API_URL = withoutSlash(process.env.EXPO_PUBLIC_API_URL) || OFFICIAL
 const isOfficial = API_URL === OFFICIAL_APP;
 
 /** Where a version that is too old sends people for a newer one. */
-export const UPDATE_URL = withoutSlash(process.env.EXPO_PUBLIC_UPDATE_URL) || OFFICIAL_SITE;
+export const UPDATE_URL =
+	withoutSlash(process.env.EXPO_PUBLIC_UPDATE_URL) ||
+	(Platform.OS === 'android' ? `${OFFICIAL_SITE}/android` : OFFICIAL_SITE);
 
 /** Site with the operator's legal pages; without one there is nothing to link. */
 const LEGAL_SITE =

@@ -101,7 +101,6 @@ const pl: NativeMessages = {
 		'Powiadomienia przychodzą podwójnie? Usuń aplikację internetową ManaWG z ekranu głównego.',
 	pushBlocked: 'Ustawienia tego telefonu nie pozwalają na powiadomienia z ManaWG.',
 	pushOpenSettings: 'Otwórz ustawienia',
-	pushNotInBuild: 'Ta wersja aplikacji nie ma powiadomień.',
 	pushNotOnServer: 'Serwer tej aplikacji nie wysyła powiadomień na telefony.',
 	pushNoToken: 'Ten telefon nie może teraz odbierać powiadomień. Spróbuj ponownie później.',
 	pushOnFailed: 'Nie udało się włączyć powiadomień. Sprawdź połączenie i spróbuj ponownie.',

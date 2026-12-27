@@ -97,7 +97,6 @@ const pt: NativeMessages = {
 	pushTwice: 'Recebes notificações a dobrar? Remove a app web do ManaWG do ecrã principal.',
 	pushBlocked: 'As definições deste telemóvel não permitem notificações do ManaWG.',
 	pushOpenSettings: 'Abrir definições',
-	pushNotInBuild: 'Esta versão da app não tem notificações.',
 	pushNotOnServer: 'O servidor desta app não envia notificações para telemóveis.',
 	pushNoToken: 'Este telemóvel não consegue receber notificações neste momento. Tenta mais tarde.',
 	pushOnFailed: 'Não foi possível ativar as notificações. Verifica a tua ligação e tenta de novo.',

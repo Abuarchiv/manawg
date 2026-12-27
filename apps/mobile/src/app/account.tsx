@@ -19,6 +19,7 @@ import {
 import { API_URL } from '~/lib/config';
 import { useT } from '~/lib/i18n';
 import { openLink } from '~/lib/open-link';
+import { PUSH_IN_BUILD } from '~/lib/push';
 import { useMembers } from '~/lib/queries';
 import { useFlat, useSession } from '~/lib/session';
 import { FACE, FONT, GUTTER, useColors } from '~/lib/theme';
@@ -52,7 +53,7 @@ export default function Account() {
 				<OwnPanel />
 				<Flatmates />
 				<View>
-					<PushRow />
+					{PUSH_IN_BUILD ? <PushRow /> : null}
 					<Row onPress={() => openFlat(null)}>
 						<RowWords title={t('native.switchFlat')} />
 						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />

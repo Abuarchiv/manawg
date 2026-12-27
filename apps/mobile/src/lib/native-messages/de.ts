@@ -99,7 +99,6 @@ const de = {
 	pushTwice: 'Kommen Mitteilungen doppelt? Lösche die Web-App von ManaWG vom Home-Bildschirm.',
 	pushBlocked: 'Die Einstellungen dieses Handys lassen keine Mitteilungen von ManaWG zu.',
 	pushOpenSettings: 'Einstellungen öffnen',
-	pushNotInBuild: 'In dieser Version der App gibt es keine Mitteilungen.',
 	pushNotOnServer: 'Der Server dieser App verschickt keine Mitteilungen an Handys.',
 	pushNoToken:
 		'Dieses Handy kann gerade keine Mitteilungen empfangen. Versuche es später noch einmal.',

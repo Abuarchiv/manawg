@@ -97,7 +97,6 @@ const it: NativeMessages = {
 	pushTwice: 'Ricevi le notifiche due volte? Elimina la web app di ManaWG dalla schermata Home.',
 	pushBlocked: 'Le impostazioni di questo telefono non consentono le notifiche di ManaWG.',
 	pushOpenSettings: 'Apri le impostazioni',
-	pushNotInBuild: 'Questa versione dell’app non ha notifiche.',
 	pushNotOnServer: 'Il server di questa app non invia notifiche ai telefoni.',
 	pushNoToken: 'Al momento questo telefono non può ricevere notifiche. Riprova più tardi.',
 	pushOnFailed: 'Impossibile attivare le notifiche. Controlla la connessione e riprova.',

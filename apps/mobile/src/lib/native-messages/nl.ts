@@ -101,7 +101,6 @@ const nl: NativeMessages = {
 	pushTwice: 'Krijg je meldingen dubbel? Verwijder de web-app van ManaWG van je beginscherm.',
 	pushBlocked: 'De instellingen van deze telefoon staan geen meldingen van ManaWG toe.',
 	pushOpenSettings: 'Instellingen openen',
-	pushNotInBuild: 'Deze versie van de app heeft geen meldingen.',
 	pushNotOnServer: 'De server van deze app stuurt geen meldingen naar telefoons.',
 	pushNoToken: 'Deze telefoon kan nu geen meldingen ontvangen. Probeer het later opnieuw.',
 	pushOnFailed:

@@ -97,7 +97,6 @@ const tr: NativeMessages = {
 	pushTwice: 'Bildirimler iki kez mi geliyor? ManaWG web uygulamasını ana ekrandan kaldır.',
 	pushBlocked: 'Bu telefonun ayarları ManaWG bildirimlerine izin vermiyor.',
 	pushOpenSettings: 'Ayarları aç',
-	pushNotInBuild: 'Uygulamanın bu sürümünde bildirim yok.',
 	pushNotOnServer: 'Bu uygulamanın sunucusu telefonlara bildirim göndermiyor.',
 	pushNoToken: 'Bu telefon şu anda bildirim alamıyor. Daha sonra yeniden dene.',
 	pushOnFailed: 'Bildirimler açılamadı. Bağlantını kontrol edip yeniden dene.',

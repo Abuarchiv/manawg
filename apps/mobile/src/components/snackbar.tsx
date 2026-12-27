@@ -1,7 +1,9 @@
-import { useIsFocused } from 'expo-router';
+import { useFocusEffect, useIsFocused } from 'expo-router';
 import {
 	createContext,
+	type Dispatch,
 	type ReactNode,
+	type SetStateAction,
 	use,
 	useCallback,
 	useEffect,
@@ -17,7 +19,8 @@ import { FONT, GUTTER, RADIUS, useColors } from '~/lib/theme';
 type Notice = { text: string; action?: { label: string; onPress: () => void } };
 
 const SHOW_MS = 6_000;
-const TAB_BAR_HEIGHT = 72;
+/** With a gap: the bar floats on iOS and is taller on Android. */
+const TAB_BAR_HEIGHT = Platform.OS === 'ios' ? 72 : 92;
 
 type Shown = {
 	notice: (Notice & { id: number }) | null;
@@ -28,15 +31,19 @@ type Shown = {
 
 const ShownContext = createContext<Shown>({ notice: null, keyboard: 0, dismiss: () => {} });
 const SnackbarContext = createContext<(notice: Notice | null) => void>(() => {});
-const LiftContext = createContext<(height: number) => void>(() => {});
+const LiftContext = createContext<Dispatch<SetStateAction<number>>>(() => {});
 
-/** Keeps notices above something fixed at the bottom of the page, such as a field. */
+/** Keeps notices above something fixed at the bottom of the page: a field, the round main action. */
 export function useSnackbarLift(height: number) {
-	const lift = use(LiftContext);
-	useEffect(() => {
-		lift(height);
-		return () => lift(0);
-	}, [lift, height]);
+	const setLift = use(LiftContext);
+	// Tabs stay mounted, so only the one on screen counts; added up, because the next tab can come
+	// into focus before the last one loses it.
+	useFocusEffect(
+		useCallback(() => {
+			setLift((lift) => lift + height);
+			return () => setLift((lift) => lift - height);
+		}, [setLift, height]),
+	);
 }
 
 /** Shows one short notice above the tab bar; a new one replaces the old one, null removes it. */

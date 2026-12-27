@@ -14,6 +14,7 @@ import { useT } from '~/lib/i18n';
 import { savePendingInvite } from '~/lib/pending-invite';
 import { useSession } from '~/lib/session';
 import { FIELD, useColors } from '~/lib/theme';
+import { useAccountName } from '~/lib/use-account-name';
 import { useJoin } from '~/lib/use-join';
 
 /** Why an invitation leads nowhere; null when it was only not possible to check it. */
@@ -44,11 +45,7 @@ export default function Invite() {
 		queryFn: () => api<{ wg: { name: string } }>(`/api/wg/invites/${token}`),
 		enabled: usable && signedIn,
 	});
-	const account = useQuery({
-		queryKey: ['account-name'],
-		queryFn: () => api<{ name: string | null }>('/api/auth/identities'),
-		enabled: signedIn,
-	});
+	const accountName = useAccountName(signedIn);
 	const [entered, setEntered] = useState<string | null>(null);
 	const own = shareCodeOf(lookup.error);
 	const { join, openFlat, joined, busy, error, setError } = useJoin();
@@ -138,7 +135,7 @@ export default function Invite() {
 		);
 	}
 
-	const name = entered ?? account.data?.name ?? '';
+	const name = entered ?? accountName;
 	const submit = () => void join(token, name);
 	return (
 		<EntryLayout title={title} hint={t('entry.invite.joinBody')} plate="sandal" onBack={leave}>

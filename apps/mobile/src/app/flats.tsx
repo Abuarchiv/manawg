@@ -14,6 +14,7 @@ import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
 import { FACE } from '~/lib/theme';
+import { useAccountName } from '~/lib/use-account-name';
 import { useIdempotent } from '~/lib/use-idempotent';
 import { useJoin } from '~/lib/use-join';
 import { useNextField } from '~/lib/use-next-field';
@@ -103,7 +104,9 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	const idempotent = useIdempotent();
 	const { ref: nameField, previous: next } = useNextField();
 	const [name, setName] = useState('');
-	const [creatorName, setCreatorName] = useState('');
+	const accountName = useAccountName();
+	const [entered, setCreatorName] = useState<string | null>(null);
+	const creatorName = entered ?? accountName;
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
 
@@ -156,7 +159,9 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 	const { join, busy, error, setError } = useJoin();
 	const { ref: nameField, previous: next } = useNextField();
 	const [link, setLink] = useState('');
-	const [name, setName] = useState('');
+	const accountName = useAccountName();
+	const [entered, setName] = useState<string | null>(null);
+	const name = entered ?? accountName;
 
 	function submit() {
 		const token = extractInviteToken(link);

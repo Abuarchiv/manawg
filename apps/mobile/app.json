@@ -11,7 +11,8 @@
 			"icon": "./assets/AppIcon.icon",
 			"bundleIdentifier": "com.manawg.app",
 			"supportsTablet": false,
-			"config": { "usesNonExemptEncryption": false }
+			"config": { "usesNonExemptEncryption": false },
+			"infoPlist": { "UIViewControllerBasedStatusBarAppearance": false }
 		},
 		"android": {
 			"package": "com.manawg.app",

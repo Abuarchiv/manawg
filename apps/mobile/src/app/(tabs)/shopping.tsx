@@ -62,55 +62,58 @@ export default function Shopping() {
 
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-			<Screen
-				title={t('native.shopping')}
-				queries={[shopping]}
-				loadError={{ key: 'shopping.load.list' }}
-				skeleton={<ShoppingSkeleton />}
-			>
-				{() => (
-					<LayoutAnimationConfig skipEntering>
-						{open.length > 0 ? (
-							<Moving>
-								<View style={{ gap: 12 }}>
-									<ShoppingGrid>
-										{open.map((item) => (
-											<Moving key={rowKey(item.id)}>
-												<ShoppingTile {...props(item)} />
-											</Moving>
-										))}
-									</ShoppingGrid>
-									{hint ? (
-										<Typography variant="meta" color="mutedForeground">
-											{hint}
-										</Typography>
-									) : null}
+			{/* The field below lies on the page, and the padding above the keyboard only moves what is in the flow. */}
+			<View style={{ flex: 1 }}>
+				<Screen
+					title={t('native.shopping')}
+					queries={[shopping]}
+					loadError={{ key: 'shopping.load.list' }}
+					skeleton={<ShoppingSkeleton />}
+				>
+					{() => (
+						<LayoutAnimationConfig skipEntering>
+							{open.length > 0 ? (
+								<Moving>
+									<View style={{ gap: 12 }}>
+										<ShoppingGrid>
+											{open.map((item) => (
+												<Moving key={rowKey(item.id)}>
+													<ShoppingTile {...props(item)} />
+												</Moving>
+											))}
+										</ShoppingGrid>
+										{hint ? (
+											<Typography variant="meta" color="mutedForeground">
+												{hint}
+											</Typography>
+										) : null}
+									</View>
+								</Moving>
+							) : (
+								<View style={{ gap: 20 }}>
+									<QuietCard
+										thing="bread"
+										title={t('native.shoppingEmpty')}
+										detail={t('native.shoppingEmptyHint')}
+									/>
+									<Suggestions onAdd={add} />
 								</View>
-							</Moving>
-						) : (
-							<View style={{ gap: 20 }}>
-								<QuietCard
-									thing="bread"
-									title={t('native.shoppingEmpty')}
-									detail={t('native.shoppingEmptyHint')}
-								/>
-								<Suggestions onAdd={add} />
-							</View>
-						)}
-						{bought.length > 0 ? (
-							<Moving>
-								<Bought
-									items={bought.slice(0, BOUGHT_PREVIEW)}
-									count={bought.length}
-									props={props}
-								/>
-							</Moving>
-						) : null}
-						<View style={{ height: ADD_BAR_ROOM - 24 }} />
-					</LayoutAnimationConfig>
-				)}
-			</Screen>
-			<ShoppingAddBar onAdd={add} />
+							)}
+							{bought.length > 0 ? (
+								<Moving>
+									<Bought
+										items={bought.slice(0, BOUGHT_PREVIEW)}
+										count={bought.length}
+										props={props}
+									/>
+								</Moving>
+							) : null}
+							<View style={{ height: ADD_BAR_ROOM - 24 }} />
+						</LayoutAnimationConfig>
+					)}
+				</Screen>
+				<ShoppingAddBar onAdd={add} />
+			</View>
 		</KeyboardAvoidingView>
 	);
 }

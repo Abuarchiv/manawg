@@ -105,7 +105,6 @@ const fr: NativeMessages = {
 		'Tu reçois les notifications en double\u00a0? Supprime l’appli web ManaWG de l’écran d’accueil.',
 	pushBlocked: 'Les réglages de ce téléphone n’autorisent pas les notifications de ManaWG.',
 	pushOpenSettings: 'Ouvrir les réglages',
-	pushNotInBuild: 'Cette version de l’appli n’a pas de notifications.',
 	pushNotOnServer: 'Le serveur de cette appli n’envoie pas de notifications aux téléphones.',
 	pushNoToken:
 		'Ce téléphone ne peut pas recevoir de notifications pour le moment. Réessaie plus tard.',
