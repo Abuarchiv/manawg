@@ -67,7 +67,7 @@ export function MoneyStage({ own }: { own: Balance[] }) {
 					count: names.length,
 				});
 	return (
-		<View style={{ gap: 24 }}>
+		<View style={{ gap: 20 }}>
 			<PersonPanel name={only?.name ?? null} figure style={{ gap: 16 }}>
 				<View
 					accessible

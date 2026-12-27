@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'Não há nada por pagar entre vocês.',
 		nobodyTitle: 'Ninguém te deve nada',
 		nobodyBody: 'Assim que alguém te deva dinheiro, podes enviar um lembrete aqui.',
-		waitTitle: 'Agora não há ninguém a quem enviar lembretes',
-		waitBody: 'Na lista abaixo vês o motivo de cada pessoa.',
 		openDebts: 'Pagamentos pendentes',
 		moreDebts: 'Mais pagamentos pendentes',
 		openDebtsLoading: 'A carregar valores por pagar',
@@ -111,7 +109,6 @@ export default {
 		part: 'Uma parte',
 		partDetail: 'Despesas específicas',
 		all: 'Valor total',
-		allDetail: 'Em dinheiro',
 		shares: '{count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',
 		sharesOfPart:
 			'{count, plural, =0 {# despesas} one {# despesa} other {# despesas}} no valor parcial',
@@ -126,7 +123,6 @@ export default {
 		noShares: 'Este valor não pertence a nenhuma despesa em concreto.',
 		note: 'Regista apenas o que já foi pago.\nO ManaWG não transfere dinheiro.',
 		recordPaid: 'Marcar {amount} como pago',
-		recordCash: 'Registar {amount} em dinheiro',
 	},
 	cash: {
 		listTitle: 'Pagamentos em dinheiro',

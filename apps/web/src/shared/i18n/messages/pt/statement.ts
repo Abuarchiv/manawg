@@ -25,13 +25,10 @@ export default {
 		asOf: 'Situação a {date}',
 		transfer:
 			'{from, select, you {Tu} other {{fromName}}} para {to, select, you {ti} other {{toName}}}',
-		openHint: 'Depois destes pagamentos, as contas ficam todas acertadas.',
 		settled: 'As contas estão todas acertadas',
 		payers: 'Quem pagou',
 		you: 'Tu',
 		share: 'Parte {amount}',
-		showAll: 'Ver tudo ({count, number})',
-		showLess: 'Ver menos',
 	},
 	document: {
 		pdfFilename: 'ManaWG-resumo-{month}.pdf',

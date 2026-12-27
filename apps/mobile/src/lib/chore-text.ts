@@ -1,21 +1,14 @@
 import { CHORE_INTERVAL_MAX_DAYS, CHORE_INTERVAL_MAX_MONTHS } from '@/features/chores/chore-limits';
-import { calendarDayDistance, getChoreStatus } from '@/features/chores/chore-status';
+import { getChoreStatus } from '@/features/chores/chore-status';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
+import { rowDay, rowDayKind } from '@/features/chores/components/chore-dates';
 import type { Chore } from '@/features/chores/components/chore-types';
-import { dateTimeFormat } from '@/shared/i18n/intl';
-import { shortDay } from '~/lib/day-label';
 import { locale, type useT } from '~/lib/i18n';
 
 type Translate = ReturnType<typeof useT>;
 
-const weekday = dateTimeFormat(locale, { weekday: 'long', timeZone: 'Europe/Berlin' });
-
-/** The weekday where it is clear which one, else the date. */
-export function rowDay(iso: string): string {
-	const days = calendarDayDistance(iso, Date.now()) ?? 0;
-	const date = new Date(iso);
-	return Math.abs(days) < 7 && !Number.isNaN(date.getTime()) ? weekday.format(date) : shortDay(iso);
-}
+/** What a sentence needs to name the day of a chore, "since Monday" or "since 8 Dec". */
+export const rowDue = (iso: string) => ({ day: rowDay(iso, locale), kind: rowDayKind(iso) });
 
 /**
  * The second half of a row's detail line: since when a late chore waits, else its rhythm where
@@ -23,9 +16,9 @@ export function rowDay(iso: string): string {
  */
 export function choreWhen(chore: Chore, dated: boolean, t: Translate): string {
 	const { state, label } = getChoreStatus(chore.nextDueAt);
-	if (state === 'overdue') return t('chores.row.since', { day: rowDay(chore.nextDueAt) });
+	if (state === 'overdue') return t('chores.row.since', rowDue(chore.nextDueAt));
 	if (state === 'due' || dated) return cadenceText(chore, t);
-	return label.key === 'chores.status.inDays' ? rowDay(chore.nextDueAt) : t(label);
+	return label.key === 'chores.status.inDays' ? rowDay(chore.nextDueAt, locale) : t(label);
 }
 
 type Unit = 'days' | 'weeks' | 'months';

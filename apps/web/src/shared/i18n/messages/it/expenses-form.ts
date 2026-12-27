@@ -28,7 +28,7 @@ export default {
 		dateMissing: 'Scegli una data',
 		you: 'Tu',
 		payerYou: '{name} (tu)',
-		payerLocked: 'Non si può cambiare chi ha pagato una spesa esistente.',
+		payerLocked: 'Non si può cambiare in seguito.',
 	},
 	actions: {
 		loadServer: 'Carica versione del server',

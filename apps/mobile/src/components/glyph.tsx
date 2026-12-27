@@ -27,7 +27,6 @@ const GLYPHS = {
 	chevronLeft: line('M15 5l-7 7 7 7'),
 	chevronRight: line('M9 5l7 7-7 7'),
 	chevronDown: line('M5 9l7 7 7-7'),
-	share: line('M12 14.5V3M7.5 7 12 2.6 16.5 7M5 12v5.5Q5 21 8.5 21h7q3.5 0 3.5-3.5V12'),
 	invite: solid(`${HEAD}${SHOULDERS}`, 'M19 5.5v6.5M15.8 8.7h6.5'),
 	basket: solid(
 		`M3.5 9.5h17c1.2 0 1.9.9 1.6 2l-1.9 7.3Q19.4 22 16.2 22H7.8q-3.2 0-4-3.2L1.9 11.5c-.3-1.1.4-2 1.6-2Z${post(8.5, 13.5, 4)}${post(12, 13.5, 4)}${post(15.5, 13.5, 4)}`,

@@ -11,9 +11,12 @@ import {
 	skipUnlessFixtures,
 } from './support/helpers';
 
+const absencesRow = (page: Page) =>
+	page.getByRole('button', { name: 'Abwesenheiten', exact: true });
+
 /** The list of absences lives in a sheet behind the row below the plan. */
 async function openAbsences(page: Page) {
-	await page.getByRole('region', { name: 'Abwesend' }).getByRole('button').click();
+	await absencesRow(page).click();
 	const sheet = page.getByRole('dialog', { name: 'Abwesenheiten' });
 	await expect(sheet).toBeVisible();
 	return sheet;
@@ -76,15 +79,14 @@ test.describe('chore absence cache', () => {
 		await absenceRow.getByRole('button', { name: /^Wirklich entfernen\?/ }).click();
 		await expect(absenceRow).toHaveCount(0);
 		await sheet.getByRole('button', { name: 'Schließen' }).click();
-		const away = page.getByRole('region', { name: 'Abwesend' });
-		await expect(away).toHaveCount(0);
+		await expect(absencesRow(page)).toHaveAccessibleDescription('');
 
 		await page.getByRole('button', { name: 'Als erledigt markieren: Bad putzen' }).click();
 		await expect(
 			page.getByText('Die Erledigung konnte nicht gespeichert werden').first(),
 		).toBeVisible();
-		await expect(away).toHaveCount(0);
-		await page.getByRole('button', { name: 'Abwesenheiten', exact: true }).click();
+		await expect(absencesRow(page)).toHaveAccessibleDescription('');
+		await absencesRow(page).click();
 		await expect(sheet.getByText('Niemand ist weg')).toBeVisible();
 	});
 
@@ -169,7 +171,7 @@ test.describe('chore absence cache', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 
-		for (const name of ['Heute', 'Abwesend', /^Im .+ erledigt$/]) {
+		for (const name of ['Heute', /^Abwesenheiten/, /^Verteilung/]) {
 			await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
 		}
 	});

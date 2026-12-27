@@ -8,6 +8,7 @@ import { Dialog } from '@/components/ui/dialog';
 import {
 	ChatIcon,
 	CopyIcon,
+	ForwardIcon,
 	type Icon,
 	PencilIcon,
 	PlusIcon,
@@ -259,7 +260,7 @@ function MenuParts({
 					</ActionRow>
 				)}
 				{onReuse && (
-					<ActionRow icon={PlusIcon} onClick={onReuse}>
+					<ActionRow icon={ForwardIcon} onClick={onReuse}>
 						{t('menu.reuse')}
 					</ActionRow>
 				)}

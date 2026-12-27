@@ -557,7 +557,7 @@ test.describe('offline banner focus', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 		await dismissOnboarding(page);
 
-		const target = page.getByRole('button', { name: 'Neue Einladung', exact: true });
+		const target = page.getByRole('button', { name: 'Einladen', exact: true });
 		await expect(target).toBeVisible();
 		await page.waitForLoadState('networkidle');
 

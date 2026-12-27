@@ -5,5 +5,5 @@
 export const ITEM_GRID =
 	'grid grid-cols-[repeat(auto-fill,minmax(max(5.5rem,calc((100%-1rem)/3)),1fr))] gap-x-2 gap-y-3';
 /** Optical size of the photo in it. */
-export const ITEM_BOX = 96;
-export const ITEM_PHOTO = 'aspect-square w-full rounded-2xl';
+export const ITEM_BOX = 80;
+export const ITEM_PHOTO = 'aspect-[5/4] w-full rounded-2xl';

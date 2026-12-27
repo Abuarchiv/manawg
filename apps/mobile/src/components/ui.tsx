@@ -42,15 +42,15 @@ export type TypographyVariant =
 	| 'amount';
 
 /**
- * Sizes of the raster: 52 for the one large sum, 28 titles, 24 card titles, 20 headings, 16 rows
+ * Sizes of the raster: 44 for the one large sum, 28 titles, 24 card titles, 20 headings, 16 rows
  * and text, 14 details. `headline` is the serif of the pages outside the flat.
  */
 const typography = StyleSheet.create({
 	display: {
 		fontFamily: FONT.semibold,
-		fontSize: 52,
-		lineHeight: 56,
-		letterSpacing: -2.34,
+		fontSize: 44,
+		lineHeight: 48,
+		letterSpacing: -1.98,
 	},
 	headline: { fontFamily: FONT.serif, fontSize: 40, lineHeight: 42, letterSpacing: -0.4 },
 	title: { fontFamily: FONT.semibold, fontSize: 28, lineHeight: 32, letterSpacing: -0.98 },
@@ -153,8 +153,8 @@ export const underlined = (color: ColorValue) =>
 	({ borderBottomWidth: 1, borderBottomColor: color }) as const;
 
 /**
- * A row on the page, no box and no line around it: at least 60 high. The page keeps the 20 at
- * the side, so a row that starts with a 48 picture has its words at 80.
+ * A row on the page, no box and no line around it: at least 52 high. The page keeps the 20 at
+ * the side, so a row that starts with a 40 picture has its words at 72.
  */
 export function Row({
 	children,
@@ -220,7 +220,7 @@ type ButtonVariant =
 
 /**
  * A pill. `primary` is green, and white or dark on a coloured surface by the colours around it;
- * `dark` is the ink button for a person's colour. `large` is the 52 high main action of a form.
+ * `dark` is the ink button for a person's colour. `large` is the 48 high main action of a form.
  */
 export function Button({
 	label,
@@ -361,7 +361,7 @@ export function CloseButton({ label, onPress }: { label: string; onPress: () => 
 	);
 }
 
-/** 52 high, 16 text, on the neutral grey; a focus or an error draws the outline. */
+/** 48 high, 16 text, on the neutral grey; a focus or an error draws the outline. */
 export function Field({
 	label,
 	hint,
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 12,
-		minHeight: 60,
+		minHeight: 52,
 		paddingVertical: 6,
 	},
 	button: {

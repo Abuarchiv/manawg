@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { type InventoryItemDto, normalizeForMatch } from '@/features/inventory/inventory';
+import { cn } from '@/shared/lib/cn';
 import { hop, photoOf } from './shelf-motion';
 
 /** What the supplies know about the shopping list. */
@@ -21,7 +22,7 @@ export interface ShoppingMarks {
 }
 
 /** Green check that draws itself, with the face of the person who put the thing on the list. */
-export function ListedBy({ memberId, label }: { memberId: string; label?: string }) {
+export function ListedBy({ memberId }: { memberId: string }) {
 	const t = useTranslations('inventory.shelf');
 	const { members, identity } = useWg();
 	const member = members.length > 1 ? members.find((other) => other.id === memberId) : undefined;
@@ -40,7 +41,7 @@ export function ListedBy({ memberId, label }: { memberId: string; label?: string
 					/>
 				</span>
 			</span>
-			<span className={label ? 'min-w-0' : 'sr-only'}>{label ?? t('listed')}</span>
+			<span className="min-w-0">{t('listed')}</span>
 			{member && (
 				<span className="sr-only">
 					{t('listedBy', {
@@ -53,15 +54,23 @@ export function ListedBy({ memberId, label }: { memberId: string; label?: string
 	);
 }
 
-/** The place under a scarce supply: one tap puts it on the list, then it says that it is there. */
-export function ListMark({ item, marks }: { item: InventoryItemDto; marks: ShoppingMarks }) {
+/** Under a scarce supply that is not on the list yet: one tap puts it there. */
+export function ListMark({
+	item,
+	marks,
+	className,
+}: {
+	item: InventoryItemDto;
+	marks: ShoppingMarks;
+	className?: string;
+}) {
 	const t = useTranslations('inventory.shelf');
 	const name = normalizeForMatch(item.name);
 	const memberId = marks.listed?.get(name);
 	const adding = marks.adding.has(name);
 	const asked = useRef(false);
 
-	// The button gives way to the mark: focus stays on this supply, and its photo confirms.
+	// The button goes away: focus stays on this supply, which says now that it is listed, and its photo confirms.
 	useLayoutEffect(() => {
 		if (memberId === undefined || !asked.current) return;
 		asked.current = false;
@@ -69,38 +78,33 @@ export function ListMark({ item, marks }: { item: InventoryItemDto; marks: Shopp
 		hop(photoOf(item.id));
 	}, [memberId, item.id]);
 
+	if (!marks.listed || memberId !== undefined) return null;
 	return (
-		<div aria-live="polite" className="flex min-h-11 items-center">
-			{!marks.listed ? null : memberId !== undefined ? (
-				<ListedBy memberId={memberId} label={t('listed')} />
+		<Button
+			type="button"
+			variant="ghost"
+			size="sm"
+			className={cn('px-2 text-left aria-disabled:pointer-events-none', className)}
+			disabled={adding}
+			focusableWhenDisabled
+			aria-busy={adding}
+			onClick={() => {
+				asked.current = true;
+				marks.addToList(item);
+			}}
+			aria-label={t('addAria', { name: item.name })}
+		>
+			{adding ? (
+				// Only a slow answer shows that it is still on its way.
+				<Spinner
+					data-icon="inline-start"
+					aria-hidden
+					className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:delay-200 motion-safe:fill-mode-both"
+				/>
 			) : (
-				<Button
-					type="button"
-					variant="ghost"
-					size="sm"
-					className="-ml-2 px-2 whitespace-nowrap aria-disabled:pointer-events-none"
-					disabled={adding}
-					focusableWhenDisabled
-					aria-busy={adding}
-					onClick={() => {
-						asked.current = true;
-						marks.addToList(item);
-					}}
-					aria-label={t('addAria', { name: item.name })}
-				>
-					{adding ? (
-						// Only a slow answer shows that it is still on its way.
-						<Spinner
-							data-icon="inline-start"
-							aria-hidden
-							className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:delay-200 motion-safe:fill-mode-both"
-						/>
-					) : (
-						<PlusIcon data-icon="inline-start" aria-hidden />
-					)}
-					{t('add')}
-				</Button>
+				<PlusIcon data-icon="inline-start" aria-hidden />
 			)}
-		</div>
+			{t('add')}
+		</Button>
 	);
 }

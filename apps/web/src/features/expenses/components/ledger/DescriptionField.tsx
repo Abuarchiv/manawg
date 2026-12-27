@@ -5,7 +5,7 @@ import { ChevronDownIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
-import { CategoryStrip } from './CategoryStrip';
+import { CategoryPicker } from './CategoryPicker';
 
 interface DescriptionFieldProps {
 	id: string;
@@ -13,6 +13,8 @@ interface DescriptionFieldProps {
 	onChange: (value: string) => void;
 	category: ExpenseCategory;
 	onCategoryChange: (value: ExpenseCategory) => void;
+	/** An example of what to write, if the general one does not fit. */
+	placeholder?: string;
 	error: string | undefined;
 	disabled: boolean;
 	enterKeyHint: 'next' | 'done';
@@ -26,6 +28,7 @@ export function DescriptionField({
 	onChange,
 	category,
 	onCategoryChange,
+	placeholder,
 	error,
 	disabled,
 	enterKeyHint,
@@ -34,7 +37,7 @@ export function DescriptionField({
 	const t = useTranslations('expenses-form.fields');
 	const tCategories = useTranslations('expenses.categories');
 	const [choosing, setChoosing] = useState(false);
-	const stripId = useId();
+	const pickerId = useId();
 	const pillRef = useRef<HTMLButtonElement>(null);
 	return (
 		<div className="flex flex-col gap-2">
@@ -48,7 +51,7 @@ export function DescriptionField({
 						value={value}
 						maxLength={DESCRIPTION_MAX_LENGTH}
 						onChange={(event) => onChange(event.target.value)}
-						placeholder={t('descriptionPlaceholder')}
+						placeholder={placeholder ?? t('descriptionPlaceholder')}
 						disabled={disabled}
 						enterKeyHint={enterKeyHint}
 						onKeyDown={(event) => {
@@ -67,7 +70,7 @@ export function DescriptionField({
 					tabIndex={0}
 					aria-label={`${t('category')}: ${tCategories(category)}`}
 					aria-expanded={choosing}
-					aria-controls={choosing ? stripId : undefined}
+					aria-controls={choosing ? pickerId : undefined}
 					disabled={disabled}
 					onClick={() => setChoosing(!choosing)}
 					className="flex min-h-11 max-w-40 shrink-0 items-center gap-2 rounded-lg pl-2 text-left text-body leading-tight font-semibold text-balance outline-none hyphens-auto max-[350px]:text-sm focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50 motion-safe:transition-transform motion-safe:active:scale-95"
@@ -82,8 +85,8 @@ export function DescriptionField({
 			</div>
 			{error && <FieldError id={`${id}-error`}>{error}</FieldError>}
 			{choosing && (
-				<CategoryStrip
-					id={stripId}
+				<CategoryPicker
+					id={pickerId}
 					value={category}
 					onChange={onCategoryChange}
 					onPicked={() => {

@@ -4,15 +4,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { CheckIcon } from '@/components/ui/icons';
+import { CheckIcon, DownloadIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ThingTile } from '@/components/ui/thing';
+import { Fold } from '@/components/wg/Fold';
 import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { OfflineQueueSection } from '@/components/wg/settings/OfflineQueueSection';
-import { Group, RowLink, TopicPhoto } from '@/components/wg/settings/rows';
+import { Group, RowButton, RowLink, TopicPhoto } from '@/components/wg/settings/rows';
 import { exportErrorMessage } from '@/components/wg/settings/settings-errors';
-import { CARD_PICTURE, CARD_ROW, CARD_WIDTH } from '@/components/wg/ThingCard';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import { getLocalAccount, type SessionMember } from '@/core/auth/local-account';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
@@ -148,18 +148,15 @@ export function DataTab({
 				<div className={cn(LEAD_CARD, 'items-start justify-between gap-4')}>
 					<LeadPhoto thing="box" />
 					<p className={cn(LEAD_WORDS, 'text-body')}>{t('exportHint')}</p>
-					<div className="relative grid justify-items-start gap-2">
-						<Button
-							type="button"
-							onClick={() => void downloadExport('json')}
-							disabled={exportPending !== null}
-							aria-label={exportPending === 'json' ? t('jsonPendingAria') : t('jsonAria')}
-						>
-							{exportPending === 'json' && <Spinner aria-hidden />}
-							{t('json')}
-						</Button>
-						<span className="text-meta text-muted-foreground">{t('jsonFormat')}</span>
-					</div>
+					<Button
+						type="button"
+						onClick={() => void downloadExport('json')}
+						disabled={exportPending !== null}
+						aria-label={exportPending === 'json' ? t('jsonPendingAria') : t('jsonAria')}
+					>
+						{exportPending === 'json' && <Spinner aria-hidden />}
+						{t('json')}
+					</Button>
 				</div>
 				{exportError && (
 					<Alert variant="destructive">
@@ -169,63 +166,54 @@ export function DataTab({
 				)}
 			</Group>
 
-			<Group
-				title={t('csvTitle')}
-				hint={
-					exportSummaryError ? t('summaryError', { error: m(exportSummaryError) }) : t('csvHint')
-				}
-			>
-				<ul className={CARD_ROW}>
+			{exportSummaryError && (
+				<p className="text-meta text-balance text-muted-foreground">
+					{t('summaryError', { error: m(exportSummaryError) })}
+				</p>
+			)}
+			<Fold title={t('csvTitle')} aside={exportSummary.length}>
+				<ul>
 					{exportSummary.map(({ key, count }) => {
 						const label = t(`sections.${key}`);
 						const pending = exportPending === key;
 						return (
-							<li key={key} className={CARD_WIDTH}>
-								<button
-									type="button"
-									tabIndex={0}
+							<li key={key}>
+								<RowButton
 									disabled={exportPending !== null && !pending}
 									aria-disabled={pending}
 									aria-label={pending ? t('csvPendingAria', { label }) : t('csvAria', { label })}
 									onClick={() => void downloadExport(key)}
-									className="flex w-full flex-col gap-1.5 rounded-2xl text-center outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
-								>
-									<span
-										className={cn(
-											CARD_PICTURE,
-											'relative flex items-center justify-center overflow-hidden',
-										)}
-									>
-										<TopicPhoto thing={SECTION_THINGS[key]} box={96} />
-										{(pending || exported === key) && (
-											<span className="motion-safe:animate-story-check absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-brand text-on-brand">
-												{pending ? (
-													<Spinner aria-hidden />
-												) : (
-													<CheckIcon className="size-4.5" strokeWidth={3} aria-hidden />
-												)}
-											</span>
-										)}
-									</span>
-									<span className="text-meta font-semibold hyphens-auto [overflow-wrap:break-word]">
-										{label}
-									</span>
-									{exportCountsLoaded && (
-										<span className="-mt-1.5 text-meta text-muted-foreground">
-											{t('entries', { count })}
+									className="min-h-13"
+									lead={
+										<span className="flex size-10 shrink-0 items-center justify-center">
+											<TopicPhoto thing={SECTION_THINGS[key]} box={40} />
 										</span>
+									}
+									label={label}
+									detail={exportCountsLoaded && t('entries', { count })}
+								>
+									{pending ? (
+										<Spinner aria-hidden />
+									) : exported === key ? (
+										<CheckIcon
+											className="motion-safe:animate-story-check size-5 text-brand"
+											strokeWidth={3}
+											aria-hidden
+										/>
+									) : (
+										<DownloadIcon className="size-5 text-muted-foreground" aria-hidden />
 									)}
-								</button>
+								</RowButton>
 							</li>
 						);
 					})}
 				</ul>
-			</Group>
+			</Fold>
 
 			<Group title={t('importTitle')}>
 				<RowLink
 					href={`/wg/${encodedShareCode}/import`}
-					lead={<ThingTile thing="receipt" size={48} />}
+					lead={<ThingTile thing="receipt" size={40} />}
 					label={t('importExpenses')}
 					detail={t('importHint')}
 				/>

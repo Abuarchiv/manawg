@@ -28,7 +28,7 @@ export default {
 		dateMissing: 'Choisis une date',
 		you: 'Toi',
 		payerYou: '{name} (toi)',
-		payerLocked: 'Le payeur d’une dépense existante ne peut pas être modifié.',
+		payerLocked: 'Ne peut pas être modifié par la suite.',
 	},
 	actions: {
 		loadServer: 'Charger la version du serveur',

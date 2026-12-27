@@ -64,7 +64,7 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 			<span className="relative flex size-13 shrink-0 items-center justify-center">
 				<ThingPhoto
 					thing={expensePicture(expense.description, category, locale)}
-					box={52}
+					box={44}
 					className={cn(skipped && 'opacity-50 grayscale')}
 				/>
 				<MemberAvatar

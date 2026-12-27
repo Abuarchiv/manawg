@@ -165,7 +165,7 @@ export function RecurringDetailSheet({
 									key={split.debtorMemberId}
 									className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-3 py-1"
 								>
-									<MemberAvatar name={nameOf(split.debtorMemberId)} size={48} />
+									<MemberAvatar name={nameOf(split.debtorMemberId)} size={40} />
 									<span className="min-w-[min(100%,6rem)] flex-1 text-body font-semibold [overflow-wrap:anywhere]">
 										{labelOf(split.debtorMemberId)}
 									</span>

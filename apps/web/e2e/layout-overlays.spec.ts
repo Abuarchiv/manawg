@@ -11,6 +11,7 @@ import {
 	openFromCreateMenu,
 	setupMember,
 	skipUnlessFixtures,
+	unfoldDangerZone,
 } from './support/helpers';
 
 test.describe('drawer mobile zoom', () => {
@@ -412,6 +413,7 @@ test.describe('overlay back dismiss', () => {
 		await navigateToFeature(page, `/wg/${shareCode}/settings#access`);
 		await dismissOnboarding(page);
 
+		await unfoldDangerZone(page);
 		const trigger = page.getByRole('button', { name: 'Komplette WG für alle löschen' });
 		await trigger.click();
 		const alertDialog = page.getByRole('alertdialog', { name: 'WG dauerhaft löschen?' });

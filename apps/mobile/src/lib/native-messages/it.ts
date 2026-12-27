@@ -43,12 +43,6 @@ const it: NativeMessages = {
 	choreLess: 'Riduci l’intervallo',
 	choreMore: 'Aumenta l’intervallo',
 	choreTitleMissing: 'Dai un nome al compito.',
-	choreQuoted: '«{title}»',
-	choreUntitled: 'Il compito',
-	choreStart: '{day, select, today {oggi} tomorrow {domani} other {{weekday}}}',
-	choreSummary: '{title} è in programma {cadence}, a partire da {start}.',
-	choreStarter:
-		'{who, select, self {Inizi tu.} nobody {Chi inizia è ancora da decidere.} other {Inizia {name}.}}',
 	choreAdded: '«{title}» è nel piano pulizie.',
 	choreFailed: 'Impossibile spuntare «{title}»',
 	offline: 'Nessuna connessione. Stai vedendo l’ultimo stato salvato.',

@@ -24,13 +24,10 @@ export default {
 		asOf: '{date} itibarıyla',
 		transfer:
 			'{from, select, you {Sen} other {{fromName}}} → {to, select, you {sen} other {{toName}}}',
-		openHint: 'Bu ödemelerden sonra herkes ödeşmiş olur.',
 		settled: 'Herkes ödeşmiş durumda',
 		payers: 'Kim ödedi',
 		you: 'Sen',
 		share: 'Pay {amount}',
-		showAll: 'Tümünü göster ({count, number})',
-		showLess: 'Daha az göster',
 	},
 	document: {
 		pdfFilename: 'ManaWG-hesap-ozeti-{month}.pdf',

@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'Aranızda açık bir şey yok.',
 		nobodyTitle: 'Kimsenin sana borcu yok',
 		nobodyBody: 'Biri sana borçlandığında buradan hatırlatma gönderebilirsin.',
-		waitTitle: 'Şu anda hatırlatılacak kimse yok',
-		waitBody: 'Her kişi için nedeni aşağıda yazıyor.',
 		openDebts: 'Açık ödemeler',
 		moreDebts: 'Diğer açık ödemeler',
 		openDebtsLoading: 'Açık tutarlar yükleniyor',
@@ -111,7 +109,6 @@ export default {
 		part: 'Bir kısmı',
 		partDetail: 'Tek tek giderler',
 		all: 'Tamamı',
-		allDetail: 'Nakit olarak',
 		shares: '{count, plural, one {# gider} other {# gider}}',
 		sharesOfPart: 'Kısmi tutarda {count, plural, one {# gider} other {# gider}}',
 		sharesToggle:
@@ -125,7 +122,6 @@ export default {
 		noShares: 'Bu tutar tek bir gidere ait değil.',
 		note: 'Yalnızca ödenmiş olanı kaydet.\nManaWG para aktarmaz.',
 		recordPaid: '{amount} ödendi olarak işaretle',
-		recordCash: '{amount} nakit kaydet',
 	},
 	cash: {
 		listTitle: 'Nakit ödemeler',

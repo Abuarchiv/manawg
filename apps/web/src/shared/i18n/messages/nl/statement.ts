@@ -25,13 +25,10 @@ export default {
 		asOf: 'Stand op {date}',
 		transfer:
 			'{from, select, you {Jij} other {{fromName}}} aan {to, select, you {jou} other {{toName}}}',
-		openHint: 'Na deze betalingen staat iedereen quitte.',
 		settled: 'Iedereen staat quitte',
 		payers: 'Wie heeft betaald',
 		you: 'Jij',
 		share: 'Deel {amount}',
-		showAll: 'Alle {count, number} tonen',
-		showLess: 'Minder tonen',
 	},
 	document: {
 		pdfFilename: 'ManaWG-overzicht-{month}.pdf',

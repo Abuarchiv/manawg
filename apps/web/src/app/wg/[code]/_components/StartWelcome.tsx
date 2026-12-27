@@ -117,7 +117,7 @@ export function FirstSteps({ wgBaseHref, steps }: { wgBaseHref: string; steps: F
 						<li key={step}>
 							<RowLink
 								href={`${wgBaseHref}/${path}`}
-								lead={<ThingTile thing={thing} size={48} />}
+								lead={<ThingTile thing={thing} size={40} />}
 								label={t(`${step}.title`)}
 								detail={t(`${step}.detail`)}
 							>

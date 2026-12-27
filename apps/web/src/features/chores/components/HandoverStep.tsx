@@ -26,8 +26,8 @@ export function HandoverStep({ handover }: { handover: ChoresPageState['absences
 				</p>
 				<ul className="flex flex-col">
 					{offer.rows.map((row) => (
-						<li key={row.choreId} className="flex min-h-15 items-center gap-3 py-1.5">
-							<ThingTile thing={choreThing(row.title, locale)} size={48} />
+						<li key={row.choreId} className="flex min-h-13 items-center gap-3 py-1.5">
+							<ThingTile thing={choreThing(row.title, locale)} size={40} />
 							<span className="flex min-w-0 flex-1 flex-col">
 								<span className="text-body font-semibold [overflow-wrap:anywhere]">
 									{row.title}

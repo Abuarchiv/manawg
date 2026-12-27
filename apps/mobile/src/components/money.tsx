@@ -3,7 +3,7 @@ import { formatEuroCents } from '@/core/utils/money';
 import { Typography } from '~/components/ui';
 import { locale } from '~/lib/i18n';
 
-const SIZES = { display: 52, title: 28 };
+const SIZES = { display: 44, title: 28 };
 
 /** A large amount with a smaller currency sign, so the digits are what one reads. */
 export function Money({

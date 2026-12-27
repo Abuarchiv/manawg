@@ -9,8 +9,7 @@ export default {
 		supplies: {
 			title: 'Scorte',
 			empty: 'Guarda a colpo d’occhio cosa c’è in casa',
-			full: '{count, plural, one {# cosa} other {# cose}}, niente in esaurimento',
-			low: '{more, plural, =0 {{name} sta per finire} one {{name} e # altra cosa stanno per finire} other {{name} e altre # cose stanno per finire}}',
+			full: '{count, plural, one {# cosa} other {# cose}}',
 		},
 		title: 'Spesa',
 		reload: 'Ricarica lista',
@@ -68,7 +67,6 @@ export default {
 		saving: 'Salvataggio…',
 		markBought: 'Segna come comprato',
 		reopen: 'Rimetti in lista',
-		addAsExpense: 'Aggiungi come spesa',
 		menuAria: 'Altre azioni: {name}',
 		remove: 'Rimuovi articolo',
 		removeTitle: 'Eliminare «{name}» per sempre?',

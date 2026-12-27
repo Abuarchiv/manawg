@@ -18,6 +18,7 @@ import { Glyph } from '~/components/glyph';
 import { QuietCard } from '~/components/lead';
 import { Moving } from '~/components/motion';
 import { Screen, Section } from '~/components/screen';
+import { Fold } from '~/components/section-head';
 import { ChoresSkeleton } from '~/components/skeleton';
 import { ThingTile } from '~/components/thing';
 import { MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
@@ -27,11 +28,15 @@ import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { useColors } from '~/lib/theme';
+import { FACE, useColors } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
 
-/** Chores shown below a picked day, so the plan does not end there. */
-const FOLLOWING = 3;
+/** "Next" covers this many days; what is planned for later is one tap away. */
+const NEAR_DAYS = 7;
+/** So few later chores stay in sight. */
+const FEW_LATER = 2;
+/** The most usual chores of an empty plan; the others are one tap away. */
+const FIRST_ROWS = 5;
 
 const monthName = dateTimeFormat(locale, { month: 'long', timeZone: 'Europe/Berlin' });
 const weekday = dateTimeFormat(locale, {
@@ -139,6 +144,25 @@ function Plan({ chores, completion }: { chores: Chore[]; completion: Completion 
 	const days = [...new Set(planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)))].sort((a, b) =>
 		(a || 'z').localeCompare(b || 'z'),
 	);
+	const isLater = (key: string) =>
+		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, Date.now()) ?? 0) > NEAR_DAYS;
+	const near = days.filter((key) => !isLater(key));
+	const later = days.filter(isLater);
+	const plannedOn = (key: string) =>
+		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key);
+	const laterCount = later.reduce((sum, key) => sum + plannedOn(key).length, 0);
+	const dayList = (keys: string[]) => (
+		<View style={{ gap: 8 }}>
+			{keys.map((key) => (
+				<View key={key} style={{ flexDirection: 'row', gap: 14 }}>
+					{key ? <DayLeaf dayKey={key} /> : null}
+					<View style={{ flex: 1, minWidth: 0 }}>
+						<Rows completion={completion} chores={plannedOn(key)} dated={key !== ''} />
+					</View>
+				</View>
+			))}
+		</View>
+	);
 	return (
 		<>
 			{!quiet || nothingForMe ? (
@@ -170,24 +194,20 @@ function Plan({ chores, completion }: { chores: Chore[]; completion: Completion 
 					</Section>
 				</Moving>
 			) : null}
-			{days.length > 0 ? (
+			{near.length > 0 ? (
 				<Moving>
-					<Section title={t('chores.groups.next')}>
-						<View style={{ gap: 8 }}>
-							{days.map((key) => (
-								<View key={key} style={{ flexDirection: 'row', gap: 14 }}>
-									{key ? <DayLeaf dayKey={key} /> : null}
-									<View style={{ flex: 1, minWidth: 0 }}>
-										<Rows
-											completion={completion}
-											chores={planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key)}
-											dated={key !== ''}
-										/>
-									</View>
-								</View>
-							))}
-						</View>
-					</Section>
+					<Section title={t('chores.groups.next')}>{dayList(near)}</Section>
+				</Moving>
+			) : null}
+			{later.length > 0 ? (
+				<Moving>
+					<Fold
+						title={t('chores.groups.later')}
+						aside={t('common.more', { count: laterCount })}
+						folds={laterCount > FEW_LATER}
+					>
+						{dayList(later)}
+					</Fold>
 				</Moving>
 			) : null}
 		</>
@@ -211,7 +231,7 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 	);
 }
 
-/** Only what falls due on the day picked in the week, and the next few chores after it. */
+/** Only what falls due on the day picked in the week. */
 function PickedDay({
 	chores,
 	completion,
@@ -225,29 +245,16 @@ function PickedDay({
 }) {
 	const t = useT();
 	const due = choresOfDay(chores, day);
-	const following = chores
-		.filter((chore) => (calendarDayDistance(chore.nextDueAt, Date.now()) ?? 0) > day)
-		.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
-		.slice(0, FOLLOWING);
 	return (
-		<>
-			<Moving>
-				<Section title={dayTitle(day)} action={t('chores.page.showAll')} onAction={onShowAll}>
-					{due.length === 0 ? (
-						<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
-					) : (
-						<Rows completion={completion} chores={due} />
-					)}
-				</Section>
-			</Moving>
-			{following.length > 0 ? (
-				<Moving>
-					<Section title={t('chores.page.following')}>
-						<Rows completion={completion} chores={following} />
-					</Section>
-				</Moving>
-			) : null}
-		</>
+		<Moving>
+			<Section title={dayTitle(day)} action={t('chores.page.showAll')} onAction={onShowAll}>
+				{due.length === 0 ? (
+					<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
+				) : (
+					<Rows completion={completion} chores={due} />
+				)}
+			</Section>
+		</Moving>
 	);
 }
 
@@ -256,39 +263,43 @@ function EmptyPlan() {
 	const t = useT();
 	const router = useRouter();
 	const colors = useColors();
+	const suggestion = ({ title, intervalDays, recurrenceType }: (typeof STARTER_CHORES)[number]) => {
+		const name = t(title);
+		const cadence = cadenceText({ intervalDays, recurrenceType }, t);
+		return (
+			<Row
+				key={title.key}
+				label={name}
+				onPress={() =>
+					router.push({
+						pathname: '/new-chore',
+						params: { title: name, intervalDays, recurrenceType },
+					})
+				}
+			>
+				<ThingTile thing={choreThing(name, locale)} size={FACE.row} />
+				<RowWords title={name} detail={capitalised(cadence)} />
+				<Glyph name="plus" size={20} color={colors.mutedForeground} />
+			</Row>
+		);
+	};
 	return (
 		<>
 			<QuietCard thing="gloves" title={t('chores.empty.title')} detail={t('chores.empty.body')} />
 			<Section title={t('chores.empty.suggestions')}>
 				<View>
 					<Row onPress={() => router.push('/new-chore')}>
-						<View style={{ width: 48, alignItems: 'center' }}>
+						<View style={{ width: FACE.row, alignItems: 'center' }}>
 							<Glyph name="plus" size={24} color={colors.foreground} strokeWidth={2.2} />
 						</View>
 						<RowWords title={t('chores.empty.own')} />
 					</Row>
-					{STARTER_CHORES.map(({ title, intervalDays, recurrenceType }) => {
-						const name = t(title);
-						const cadence = cadenceText({ intervalDays, recurrenceType }, t);
-						return (
-							<Row
-								key={title.key}
-								label={name}
-								onPress={() =>
-									router.push({
-										pathname: '/new-chore',
-										params: { title: name, intervalDays, recurrenceType },
-									})
-								}
-							>
-								<ThingTile thing={choreThing(name, locale)} size={48} />
-								<RowWords title={name} detail={capitalised(cadence)} />
-								<Glyph name="plus" size={20} color={colors.mutedForeground} />
-							</Row>
-						);
-					})}
+					{STARTER_CHORES.slice(0, FIRST_ROWS).map(suggestion)}
 				</View>
 			</Section>
+			<Fold title={t('chores.empty.more')} aside={String(STARTER_CHORES.length - FIRST_ROWS)}>
+				<View>{STARTER_CHORES.slice(FIRST_ROWS).map(suggestion)}</View>
+			</Fold>
 		</>
 	);
 }
@@ -299,9 +310,13 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 	const flat = useFlat();
 	const { people } = usePeople();
 	const active = people.filter((person) => person.active);
-	if (!active.some((person) => (counts[person.id] ?? 0) > 0)) return null;
+	const done = active.reduce((sum, person) => sum + (counts[person.id] ?? 0), 0);
+	if (done === 0) return null;
 	return (
-		<Section title={t('chores.fairness.doneIn', { month: monthName.format(new Date()) })}>
+		<Fold
+			title={t('chores.fairness.title')}
+			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date()) })} ${done}`}
+		>
 			<View>
 				{active.map((person) => {
 					const name = person.id === flat.memberId ? t('native.you') : person.name;
@@ -314,13 +329,13 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 								accessibilityLabel={`${name}, ${detail}`}
 								style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
 							>
-								<MemberAvatar name={person.name} size={48} />
+								<MemberAvatar name={person.name} size={FACE.row} />
 								<RowWords title={name} detail={detail} />
 							</View>
 						</Row>
 					);
 				})}
 			</View>
-		</Section>
+		</Fold>
 	);
 }

@@ -9,8 +9,7 @@ export default {
 		supplies: {
 			title: 'Suministros',
 			empty: 'Mira de un vistazo lo que hay en casa',
-			full: '{count, plural, one {# cosa} other {# cosas}}, no falta nada',
-			low: '{more, plural, =0 {Queda poco de {name}} one {Queda poco de {name} y # cosa más} other {Queda poco de {name} y # cosas más}}',
+			full: '{count, plural, one {# cosa} other {# cosas}}',
 		},
 		title: 'Compras',
 		reload: 'Recargar lista',
@@ -68,7 +67,6 @@ export default {
 		saving: 'Guardando…',
 		markBought: 'Marcar como comprado',
 		reopen: 'Volver a la lista',
-		addAsExpense: 'Añadir como gasto',
 		menuAria: 'Más acciones: {name}',
 		remove: 'Quitar artículo',
 		removeTitle: '¿Eliminar “{name}” definitivamente?',

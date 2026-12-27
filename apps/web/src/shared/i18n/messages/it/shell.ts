@@ -69,6 +69,7 @@ export default {
 		home: 'Home',
 		plan: 'Piano',
 		shopping: 'Spesa',
+		shoppingTab: 'Spesa',
 		supplies: 'Scorte',
 		finance: 'Soldi',
 		fixedCosts: 'Spese fisse',
@@ -89,7 +90,6 @@ export default {
 		chore: 'Compito',
 		event: 'Evento',
 		expense: 'Spesa',
-		shopping: 'Acquisto',
 	},
 	counter: {
 		status:

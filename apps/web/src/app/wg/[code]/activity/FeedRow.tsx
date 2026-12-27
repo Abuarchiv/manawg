@@ -4,11 +4,11 @@ import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { formatEuroCents } from '@/core/utils/money';
-import { dateTimeFormat } from '@/shared/i18n/intl';
+import { dateTimeFormat, listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
+import { CostRows, PRESS } from './CostRows';
 import { Post } from './FeedNote';
-import { CostRows, PRESS, Strip } from './FeedPictures';
 import { type FeedEntry, isShared } from './feed-entries';
 import { Times, Trail } from './Trail';
 
@@ -25,21 +25,30 @@ export function FeedRow({
 }) {
 	const t = useTranslations('activity.feed');
 	const locale = useLocale() as Locale;
-	const { item, area, text, name, detail, thing, deed, steps, joined } = entry;
+	const { item, area, text, name, thing, deed, steps, joined } = entry;
 	const { kind } = item;
 	// The app pauses a fixed cost by itself: the thing stands where otherwise a face is.
 	const byApp = item.memberId === null;
 	// One kind of change reads as a sentence like any other row; several stand below as a trail.
 	const trail = steps !== undefined && steps.length > 1;
 	const small = kind === 'audit' && !thing && !byApp && !trail;
-	const href = entry.href && `${baseHref}${entry.href}`;
 	const bundle = (entry.bundle ?? []).map((thing) => ({
 		...thing,
 		href: thing.href && `${baseHref}${thing.href}`,
 	}));
 	const group = bundle.length > 1;
 	const shared = isShared(entry);
-	const costs = deed === 'fixedCosts' || deed === 'charged';
+	const costs = group && (deed === 'fixedCosts' || deed === 'charged');
+	/** Several things bought or added at once: their names, on the way to the list they are on. */
+	const goods = group && !costs;
+	const detail = goods ? listFormat(locale).format(bundle.map(({ name }) => name)) : entry.detail;
+	const target = goods ? entry.bundle?.[0]?.href?.split('?')[0] : entry.href;
+	const href = target && `${baseHref}${target}`;
+	const pictures = goods
+		? [...new Set(bundle.flatMap(({ thing }) => thing ?? []))]
+		: thing || byApp
+			? [thing ?? ('receipt' as const)]
+			: [];
 	const who = item.memberId && item.memberId === memberId ? t('you') : item.memberName;
 	const cost =
 		!group &&
@@ -66,25 +75,20 @@ export function FeedRow({
 		</>
 	);
 
-	const things =
-		group &&
-		(costs ? (
-			<CostRows bundle={bundle} shared={shared} memberId={memberId} />
-		) : (
-			<Strip bundle={bundle} shared={shared} memberId={memberId} />
-		));
-	if (shared && deed)
+	if (shared && costs && deed)
 		return (
 			<li className="flex flex-col gap-1.5 py-2">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-3">
 					<h3 className="min-w-0 text-body font-semibold hyphens-auto">{t(`label.${deed}`)}</h3>
 					<span className="text-meta text-muted-foreground">{time}</span>
 				</div>
-				{things}
+				<CostRows bundle={bundle} shared memberId={memberId} />
 			</li>
 		);
 
 	const title = trail && (name ?? detail);
+	// Without an amount or people next to it, the time ends the sentence instead of a line of its own.
+	const timeOnly = !trail && !amount && !shared;
 	const sentence = (
 		<p
 			className={cn(
@@ -92,13 +96,29 @@ export function FeedRow({
 				small ? 'text-meta' : 'text-body leading-snug',
 			)}
 		>
-			{deed !== 'charged' && !byApp && <span className="font-bold">{who} </span>}
-			<span>{trail ? name && place : text}</span>
+			{shared && deed ? (
+				<span className="font-bold">{t(`label.${deed}`)}</span>
+			) : (
+				<>
+					<span>
+						{deed !== 'charged' && !byApp && <span className="font-bold">{who} </span>}
+						{trail ? name && place : text}
+					</span>
+					{timeOnly && <span className="ml-2 text-meta text-muted-foreground">{time}</span>}
+				</>
+			)}
 		</p>
 	);
-	const facts = (
+	const facts = !timeOnly && (
 		<p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-meta text-muted-foreground">
 			{amount && <b className="font-semibold text-foreground">{amount}</b>}
+			{shared && (
+				<span>
+					{listFormat(locale).format([
+						...new Set(bundle.map(({ by }) => (by.id === memberId ? t('you') : by.name))),
+					])}
+				</span>
+			)}
 			{!trail && time}
 		</p>
 	);
@@ -116,12 +136,14 @@ export function FeedRow({
 				<Post {...post} />
 			</div>
 		);
-	} else if (things)
+	} else if (costs)
 		body = (
 			<div className={cn(layout, 'flex flex-col gap-0.5')}>
 				{sentence}
 				{facts}
-				<div className="mt-1.5">{things}</div>
+				<div className="mt-1.5">
+					<CostRows bundle={bundle} shared={shared} memberId={memberId} />
+				</div>
 			</div>
 		);
 	else {
@@ -157,19 +179,19 @@ export function FeedRow({
 	return (
 		<li className="group/row @container">
 			<div className="flex gap-3">
-				<span aria-hidden className="flex w-12 shrink-0 flex-col items-center">
-					{byApp || (thing && !things && kind !== 'announcement') ? (
+				<span aria-hidden className="flex w-10 shrink-0 flex-col items-center">
+					{pictures.length > 0 && !costs && kind !== 'announcement' ? (
 						<PersonThing
-							things={[thing ?? 'receipt']}
-							name={byApp ? undefined : item.memberName}
-							size={48}
+							things={pictures}
+							name={byApp || shared ? undefined : item.memberName}
+							size={40}
 							done={deed === 'done'}
 							className={cn('mt-2', item.change === 'deleted' && 'opacity-45')}
 						/>
 					) : (
 						<MemberAvatar
 							name={item.memberName}
-							size={small ? 26 : 44}
+							size={small ? 26 : 40}
 							className={small ? 'my-0.5' : 'mt-2'}
 						/>
 					)}
@@ -189,7 +211,7 @@ export function FeedRow({
 					entry={entry}
 					href={href}
 					timeText={timeText}
-					className="pb-2 [--dot:19px] [--words:calc(3rem+0.75rem)]"
+					className="pb-2 [--dot:15px] [--words:calc(2.5rem+0.75rem)]"
 				/>
 			)}
 		</li>

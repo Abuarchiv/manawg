@@ -5,7 +5,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { groupItemsByCategory, type InventoryItemDto } from '../src/features/inventory/inventory';
 import { dismissOnboarding, FIXTURE_WG, navigateToFeature, setupMember } from './support/helpers';
 
-/** A supply on the shelf or in its row; a tap opens the sheet with "Bearbeiten". */
+/** A supply on the shelf or in its row; a tap opens its sheet. */
 const onShelf = (page: Page, name: string): Locator =>
 	page.locator('[data-inventory-item]').filter({ hasText: name });
 
@@ -489,7 +489,8 @@ test.describe('inventory restock retry', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/supplies`);
 		await dismissOnboarding(page);
 		await openSupply(page, 'Spülmittel');
-		await page.getByRole('button', { name: 'Spülmittel bearbeiten' }).click();
+		await page.getByRole('button', { name: 'Weitere Aktionen: Spülmittel' }).click();
+		await page.getByRole('menuitem', { name: 'Spülmittel bearbeiten' }).click();
 		await page.locator('#inventory-name').fill('Spüli');
 		await page.getByRole('button', { name: 'Vorrat speichern' }).click();
 

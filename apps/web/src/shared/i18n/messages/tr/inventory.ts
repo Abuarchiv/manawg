@@ -56,7 +56,6 @@ export default {
 	},
 	sheet: {
 		list: 'Alışveriş listesi',
-		listed: 'Listede',
 		usage: 'Kullanım',
 		usageValue: '{count, plural, one {30 günde # kez} other {30 günde # kez}}',
 		edit: 'Düzenle',
@@ -78,7 +77,6 @@ export default {
 		title: 'Hızlı stok ekleme',
 		description: 'Her dokunuş stoku hemen artırır.',
 		inStock: '{amount} var',
-		afterwards: 'sonra {amount}',
 		done: 'Stok eklendi',
 		close: 'Kapat',
 		failed: '“{name}” için stok eklenemedi',

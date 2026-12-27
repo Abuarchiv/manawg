@@ -57,7 +57,6 @@ export default {
 	},
 	sheet: {
 		list: 'Lista della spesa',
-		listed: 'In lista',
 		usage: 'Consumo',
 		usageValue: '{count, plural, one {# volta in 30 giorni} other {# volte in 30 giorni}}',
 		edit: 'Modifica',
@@ -79,7 +78,6 @@ export default {
 		title: 'Rifornimento rapido',
 		description: 'Ogni tocco aumenta subito la scorta.',
 		inStock: '{amount} in casa',
-		afterwards: 'poi {amount}',
 		done: 'Rifornito',
 		close: 'Chiudi',
 		failed: 'Impossibile rifornire «{name}»',

@@ -14,7 +14,7 @@ export function NoExpenses() {
 	const t = useT();
 	const router = useRouter();
 	return (
-		<View style={{ gap: 24 }}>
+		<View style={{ gap: 20 }}>
 			<QuietCard
 				thing="tote"
 				title={t('expenses.history.emptyTitle')}
@@ -31,8 +31,8 @@ export function NoExpenses() {
 							onPress={() => router.push({ pathname: '/new-expense', params: { category } })}
 							style={{ width: '33.333%', paddingHorizontal: 4, alignItems: 'center', gap: 6 }}
 						>
-							<View style={{ height: 96, justifyContent: 'center' }}>
-								<Thing thing={CATEGORY_THINGS[category]} box={96} />
+							<View style={{ height: 80, justifyContent: 'center' }}>
+								<Thing thing={CATEGORY_THINGS[category]} box={80} />
 							</View>
 							<Typography variant="meta" style={{ fontFamily: FONT.semibold, textAlign: 'center' }}>
 								{t(`expenses.categories.${category}`)}

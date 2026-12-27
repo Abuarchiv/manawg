@@ -85,9 +85,9 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 
 	return (
 		<form onSubmit={submit} noValidate className="grid gap-2">
-			<div className="flex min-h-16 flex-wrap items-center justify-end gap-2 rounded-3xl bg-secondary py-2 pr-2.5 pl-5 transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring">
+			<div className="flex min-h-12 flex-wrap items-center justify-end gap-2 rounded-3xl bg-secondary p-1 pl-5 transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring">
 				<label htmlFor={id} className="min-w-0 flex-1 basis-32 cursor-text">
-					<span className="block text-xs text-muted-foreground">{t('label')}</span>
+					<span className="sr-only">{t('label')}</span>
 					<input
 						ref={field}
 						id={id}

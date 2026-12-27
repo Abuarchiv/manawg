@@ -46,12 +46,6 @@ const nl: NativeMessages = {
 	choreLess: 'Interval korter maken',
 	choreMore: 'Interval langer maken',
 	choreTitleMissing: 'Geef de taak een naam.',
-	choreQuoted: '“{title}”',
-	choreUntitled: 'De taak',
-	choreStart: '{day, select, today {vandaag} tomorrow {morgen} other {{weekday}}}',
-	choreSummary: '{title} is vanaf {start} {cadence} aan de beurt.',
-	choreStarter:
-		'{who, select, self {Jij begint.} nobody {Wie begint, staat nog open.} other {{name} begint.}}',
 	choreAdded: '“{title}” staat in het schoonmaakrooster.',
 	choreFailed: '“{title}” kon niet worden afgevinkt',
 	offline: 'Geen verbinding. Je ziet de laatst bekende stand.',

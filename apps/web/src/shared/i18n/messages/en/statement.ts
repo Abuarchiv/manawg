@@ -25,13 +25,10 @@ export default {
 		asOf: 'As of {date}',
 		transfer:
 			'{from, select, you {You} other {{fromName}}} to {to, select, you {you} other {{toName}}}',
-		openHint: 'After these payments everyone is settled up.',
 		settled: 'Everyone is settled up',
 		payers: 'Who paid',
 		you: 'You',
 		share: 'Share {amount}',
-		showAll: 'Show all {count, number}',
-		showLess: 'Show less',
 	},
 	document: {
 		pdfFilename: 'ManaWG-statement-{month}.pdf',

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BellOffIcon, ChevronDownIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { Fold } from '@/components/wg/Fold';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { QuietHours } from '@/components/wg/settings/QuietHours';
 import { Group, Row, TopicPhoto } from '@/components/wg/settings/rows';
@@ -35,11 +36,11 @@ function RowPhoto({ thing, on }: { thing: Thing | null; on: boolean }) {
 		<span
 			aria-hidden
 			className={cn(
-				'flex size-12 shrink-0 items-center justify-center transition-[filter,opacity] duration-300',
+				'flex size-10 shrink-0 items-center justify-center transition-[filter,opacity] duration-300',
 				!on && 'opacity-45 grayscale',
 			)}
 		>
-			<TopicPhoto thing={thing} box={48} />
+			<TopicPhoto thing={thing} box={40} />
 		</span>
 	);
 }
@@ -122,7 +123,7 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		return (
 			<Row
 				key={key}
-				className="min-h-14.5"
+				className="min-h-13"
 				lead={<RowPhoto thing={thing} on={on} />}
 				label={t(`prefs.${name}`)}
 				detail={
@@ -164,14 +165,19 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		);
 	}
 
+	const topics = <div>{PUSH_TOPICS.map(preferenceRow)}</div>;
+	const quietHours = status && (
+		<QuietHours start={status.quietStartHour} end={status.quietEndHour} onSave={saveQuietHours} />
+	);
+
 	return (
 		<div id="notification-settings" className="flex min-w-0 flex-col gap-6">
 			{loadingStatus && !status && (
 				<div role="status" aria-label={t('loading')} className="grid gap-3">
 					<Skeleton className="h-6 w-48" />
 					{[0, 1, 2, 3].map((row) => (
-						<div key={row} className="flex min-h-14 items-center gap-3">
-							<Skeleton className="size-13 rounded-2xl" />
+						<div key={row} className="flex min-h-12 items-center gap-3">
+							<Skeleton className="size-10 rounded-2xl" />
 							<Skeleton className="h-4 w-32" />
 							<Skeleton className="ml-auto h-8 w-16 rounded-full" />
 						</div>
@@ -228,15 +234,21 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 						)}
 					</Group>
 
-					<Group title={t('topics')} hint={t('topicsHint')}>
-						<div>{PUSH_TOPICS.map(preferenceRow)}</div>
-					</Group>
-
-					<QuietHours
-						start={status.quietStartHour}
-						end={status.quietEndHour}
-						onSave={saveQuietHours}
-					/>
+					{/* They do nothing on a device that cannot get push, only on the others. */}
+					{obstacle ? (
+						<Fold title={t('topicsAndQuiet')}>
+							<p className="text-meta text-balance text-muted-foreground">{t('topicsHint')}</p>
+							{topics}
+							<div className="pt-6">{quietHours}</div>
+						</Fold>
+					) : (
+						<>
+							<Group title={t('topics')} hint={!pushActive && t('topicsHint')}>
+								{topics}
+							</Group>
+							{quietHours}
+						</>
+					)}
 
 					<Group title={t('byMail')}>{MAIL_TOPICS.map(preferenceRow)}</Group>
 				</>

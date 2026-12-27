@@ -1,12 +1,7 @@
-import type { ReactNode } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
+import { type ReactNode, useId } from 'react';
 import { ChevronDownIcon } from '@/components/ui/icons';
 
-/** A heading in the form that opens rarely needed detail in place. */
+/** A heading in the form that opens rarely needed detail in place, like `Fold` on a page. */
 export function FormDisclosure({
 	label,
 	value,
@@ -22,11 +17,16 @@ export function FormDisclosure({
 	disabled: boolean;
 	children: ReactNode;
 }) {
+	const bodyId = useId();
 	return (
-		<Collapsible open={open} onOpenChange={onOpenChange}>
-			<CollapsibleTrigger
+		<div>
+			<button
 				type="button"
+				tabIndex={0}
 				disabled={disabled}
+				aria-expanded={open}
+				aria-controls={open ? bodyId : undefined}
+				onClick={() => onOpenChange(!open)}
 				className="group/row -mx-3 flex min-h-13 w-[calc(100%+1.5rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-3 py-2 text-left text-body outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:active:scale-[0.98]"
 			>
 				<span className="text-lg font-bold">{label}</span>
@@ -37,10 +37,15 @@ export function FormDisclosure({
 						className="size-4.5 shrink-0 text-muted-foreground transition-transform group-aria-expanded/row:rotate-180"
 					/>
 				</span>
-			</CollapsibleTrigger>
-			<CollapsiblePanel transition={{ duration: 0.25, ease: 'easeOut' }}>
-				<div className="pt-2 pb-5">{children}</div>
-			</CollapsiblePanel>
-		</Collapsible>
+			</button>
+			{open && (
+				<div
+					id={bodyId}
+					className="pt-2 pb-5 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:slide-in-from-top-2"
+				>
+					{children}
+				</div>
+			)}
+		</div>
 	);
 }

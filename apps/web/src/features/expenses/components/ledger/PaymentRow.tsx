@@ -33,7 +33,7 @@ export function PaymentRow({
 				onClick={() => onOpen(payment)}
 				className={LEDGER_ROW}
 			>
-				<span aria-hidden className="relative size-12 shrink-0">
+				<span aria-hidden className="relative size-10 shrink-0">
 					<MemberAvatar name={from} size={32} className="absolute top-0 left-0" />
 					<MemberAvatar
 						name={to}

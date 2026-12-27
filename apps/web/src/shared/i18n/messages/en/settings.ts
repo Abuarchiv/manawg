@@ -91,7 +91,6 @@ export default {
 	passwordChange: {
 		row: 'Password',
 		optional: 'Optional, the code by email is enough',
-		action: 'Set or change password',
 		explain: 'We will send a link to {email}. Use it to set a new password.',
 		submit: 'Send link',
 		sent: 'We have sent a link to set or change your password to {email}.',
@@ -120,15 +119,11 @@ export default {
 	accountWgs: {
 		title: 'Your flats',
 		addAnother: 'Create or join another flat',
-		codeHint: 'The code is only the address. Joining takes an invitation.',
-		copyCode: 'Copy flat code',
-		codeCopied: 'Code copied.',
-		codeCopyFailed: 'Copying failed. Select the code and copy it manually.',
 	},
 	invites: {
 		title: 'Invitations',
 		hint: 'Anyone with a link can join. Each link is valid for {days, plural, one {# day} other {# days}}.',
-		create: 'New invitation',
+		create: 'Invite',
 		newLink: 'Invitation',
 		validUntil: 'Valid until {date}',
 		retry: 'Try again',
@@ -150,7 +145,6 @@ export default {
 		usage: 'Valid until {date}, {used} of {max} used',
 		renew: 'Create a new link',
 		renewed: 'New link created.',
-		showAll: 'Show all {count}',
 	},
 	members: {
 		admin: 'Admin',
@@ -194,7 +188,7 @@ export default {
 		title: 'Leave and delete',
 		adminLastMember:
 			'You are admin and the last one living here. Invite someone or bring someone back, hand over the admin role, then leave. Or delete the flat below.',
-		adminHandover: 'Hand over the admin role first. To do that, tap a member under “Your flat”.',
+		adminHandover: 'Hand over the admin role first: tap a flatmate in the settings.',
 		leaveTitle: 'Leave flat',
 		leaveHint: 'You move out. Entries and open amounts stay.',
 		leaveLastMember:
@@ -250,6 +244,7 @@ export default {
 			notInstalled: 'On iPhone and iPad, push only works once ManaWG is on the Home Screen.',
 		},
 		topics: 'Topics',
+		topicsAndQuiet: 'Topics and quiet hours',
 		topicsHint: 'These choices apply to devices with push turned on.',
 		byMail: 'By email',
 		sendTest: 'Send test',
@@ -277,7 +272,7 @@ export default {
 			dayBefore: 'Day before too',
 		},
 		prefHints: {
-			reminders: 'Reminder about open amounts',
+			reminders: 'About open amounts',
 			inventory: 'When something is running low',
 			statementEmail: 'Once a month, on the 1st',
 		},
@@ -329,7 +324,6 @@ export default {
 		jsonPendingAria: 'Download everything: flat data as a JSON file (running)',
 		json: 'Download everything',
 		csvTitle: 'Single areas as CSV',
-		csvHint: 'Tap an area to download it.',
 		entries: '{count, plural, =0 {No entries} one {# entry} other {# entries}}',
 		csvAria: 'Export CSV: {label}',
 		csvPendingAria: 'Export CSV: {label}, in progress',
@@ -366,7 +360,6 @@ export default {
 			fallback: 'The export could not be created.',
 			invalidSection: 'Choose a valid CSV section.',
 		},
-		jsonFormat: 'as a JSON file',
 	},
 	debt: '{side, select, youOwe {You owe {to}} owesYou {{from} owes you} other {{from} owes {to}}}',
 	deactivate: {

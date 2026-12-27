@@ -42,14 +42,14 @@ export default function Account() {
 				<Flatmates />
 				<View>
 					<Row onPress={() => openFlat(null)}>
-						<RowWords title={t('native.switchFlat')} detail={flat.name} />
+						<RowWords title={t('native.switchFlat')} />
 						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 					</Row>
 					<Row
 						onPress={() => void WebBrowser.openBrowserAsync(`${API_URL}/wg/${flat.code}/settings`)}
 					>
 						<RowWords title={t('native.openWeb')} detail={t('native.openWebHint')} />
-						<Glyph name="share" size={20} color={colors.mutedForeground} />
+						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 					</Row>
 				</View>
 				<View style={{ gap: 12 }}>
@@ -77,7 +77,7 @@ function OwnPanel() {
 		<PersonPanel name={me?.name ?? null} figure>
 			<View
 				onLayout={(event: LayoutChangeEvent) => setWide(event.nativeEvent.layout.width >= NARROW)}
-				style={{ minHeight: 84, justifyContent: 'center' }}
+				style={{ minHeight: FACE.portrait, justifyContent: 'center' }}
 			>
 				{me && wide ? (
 					<View style={{ position: 'absolute', top: 0, right: 0 }}>

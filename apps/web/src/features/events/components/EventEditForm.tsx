@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { DrawerDescription } from '@/components/ui/drawer';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { CalendarEvent, UpdateEventPayload } from '@/features/events/calendar-page-model';
 import { EventForm } from '@/features/events/components/EventForm';
 import { type EventScope, EventScopeSwitch } from '@/features/events/components/EventScopeSwitch';
@@ -49,6 +50,7 @@ export function EventEditForm({
 }) {
 	const t = useTranslations('events');
 	const locale = useLocale() as Locale;
+	const { members } = useWg();
 	const stageRef = useRef<HTMLDivElement>(null);
 	const [scope, setScope] = useState<EventScope>(occurrence ? 'occurrence' : 'series');
 	const only = scope === 'occurrence' ? occurrence : null;
@@ -124,6 +126,7 @@ export function EventEditForm({
 			busyLabel={t('actions.saving')}
 			onSubmit={submit}
 			stageRef={stageRef}
+			person={members.find(({ id }) => id === event.createdByMemberId)?.name}
 			startsSeries={!only && event.recurrence !== null}
 			scope={
 				occurrence ? (

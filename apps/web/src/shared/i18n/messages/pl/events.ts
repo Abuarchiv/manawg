@@ -9,7 +9,7 @@ export default {
 		title: 'Kalendarz',
 		count:
 			'{count, plural, one {# wydarzenie w mieszkaniu} few {# wydarzenia w mieszkaniu} many {# wydarzeń w mieszkaniu} other {# wydarzenia w mieszkaniu}}',
-		month: 'Miesiąc',
+		month: 'Kalendarz',
 		reload: 'Wczytaj kalendarz ponownie',
 		today: 'Dziś',
 		loading: 'Wczytywanie wydarzeń',
@@ -86,6 +86,8 @@ export default {
 		location: 'Miejsce',
 		locationPlaceholder: 'Miejsce, np. kuchnia',
 		note: 'Notatka',
+		more: 'Więcej',
+		moreHint: 'Miejsce, notatka',
 		fromTitle: 'W tytule: {when}',
 		removeSuggestion: 'Usuń propozycję',
 		errors: {
@@ -185,8 +187,7 @@ export default {
 		androidTitle: 'Kalendarz Google',
 		androidSteps:
 			'Otwórz Kalendarz Google w przeglądarce na komputerze. Kliknij plus obok „Inne kalendarze”, wybierz „Z adresu URL” i wklej link. Kalendarz pojawi się potem także na telefonie.',
-		scopeNote:
-			'Obejmuje tylko wydarzenia z mieszkania. Zadania z grafiku sprzątania zostają w ManaWG.',
+		scopeNote: 'Bez zadań z grafiku sprzątania.',
 		create: 'Utwórz link',
 		rotateTitle: 'Odnowić link?',
 		rotateBody:

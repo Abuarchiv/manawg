@@ -8,7 +8,7 @@ export default {
 	page: {
 		title: 'Agenda',
 		count: '{count, plural, one {# huisafspraak} other {# huisafspraken}}',
-		month: 'Maand',
+		month: 'Agenda',
 		reload: 'Agenda opnieuw laden',
 		today: 'Vandaag',
 		loading: 'Afspraken laden',
@@ -85,6 +85,8 @@ export default {
 		location: 'Locatie',
 		locationPlaceholder: 'Locatie, bijv. keuken',
 		note: 'Notitie',
+		more: 'Meer',
+		moreHint: 'Locatie, notitie',
 		fromTitle: 'Uit de titel: {when}',
 		removeSuggestion: 'Suggestie verwijderen',
 		errors: {
@@ -184,8 +186,7 @@ export default {
 		androidTitle: 'Google Agenda',
 		androidSteps:
 			'Open Google Agenda in een browser op een computer. Klik op het plusje naast “Andere agenda’s”, kies “Via URL” en plak de link. Daarna staat de agenda ook op je telefoon.',
-		scopeNote:
-			'Alleen huisafspraken worden meegenomen. Taken uit het schoonmaakrooster blijven in ManaWG.',
+		scopeNote: 'Schoonmaaktaken zitten er niet bij.',
 		create: 'Link maken',
 		rotateTitle: 'Link vernieuwen?',
 		rotateBody:

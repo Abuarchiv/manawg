@@ -10,6 +10,7 @@ export default {
 		today: 'Heute',
 		overdue: 'Noch offen',
 		next: 'Demnächst',
+		later: 'Später',
 	},
 	week: {
 		label: 'Kalender',
@@ -126,7 +127,6 @@ export default {
 		you: 'Du',
 		unassigned: 'Noch niemand',
 		assignedSr: 'Zuständig:',
-		assigneeAway: '{name} ist abwesend',
 		assigneeAwayShort: '{name} weg',
 		away: 'Dann weg',
 		free: 'Noch frei',
@@ -191,6 +191,8 @@ export default {
 		saving: 'Speichert…',
 	},
 	details: {
+		more: 'Mehr',
+		moreHint: 'Verspätung, Aufwand, Notiz',
 		schedule: 'Bei Verspätung',
 		floating: 'Tag verschieben',
 		fixed: 'Tag behalten',
@@ -201,17 +203,15 @@ export default {
 	},
 	fairness: {
 		title: 'Verteilung',
-		openAria: 'Verteilung ansehen: {list}',
 		doneIn: 'Im {month} erledigt',
 		current:
 			'{away, select, true {abwesend} other {{count, plural, =0 {gerade frei} one {# Aufgabe im Plan} other {# Aufgaben im Plan}}}}',
 		bestFor: 'Neue Aufgabe am besten für {who, select, self {dich} other {{name}}}',
-		how: 'Wer am wenigsten zu tun hat, ist als Nächstes dran. Aufwand und Häufigkeit zählen, wer an dem Tag weg ist, wird übersprungen.',
+		how: 'Aufwand, Häufigkeit und Abwesenheit zählen.',
 	},
 	absence: {
 		title: 'Abwesenheiten',
 		add: 'Abwesenheit eintragen',
-		away: 'Abwesend',
 		more: '{count, plural, one { und # weitere} other { und # weitere}}',
 		emptyTitle: 'Niemand ist weg',
 		explain: 'Wer weg ist, bekommt in der Zeit keine neuen Aufgaben.',
@@ -291,6 +291,7 @@ export default {
 		title: 'Noch keine Aufgaben',
 		body: 'Leg fest, was in eurer WG regelmäßig zu tun ist.',
 		suggestions: 'Vorschläge',
+		more: 'Weitere Vorschläge',
 		own: 'Eigene Aufgabe',
 		add: '{count, plural, one {# Aufgabe anlegen} other {# Aufgaben anlegen}}',
 		created: '{count, plural, one {# Aufgabe angelegt.} other {# Aufgaben angelegt.}}',
@@ -324,7 +325,6 @@ export default {
 		noOwnChore: 'Dir ist gerade keine Aufgabe zugeteilt.',
 		dayFree: 'Für diesen Tag ist nichts eingetragen.',
 		addForDay: 'Aufgabe für diesen Tag',
-		following: 'Danach',
 		add: 'Putzaufgabe hinzufügen',
 	},
 	actions: {

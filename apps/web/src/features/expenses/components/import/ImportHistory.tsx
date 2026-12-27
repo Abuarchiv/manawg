@@ -59,7 +59,7 @@ export function ImportHistory() {
 					return (
 						<li
 							key={item.id}
-							className="flex min-h-16 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2"
+							className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2"
 						>
 							<span className="flex min-w-[min(100%,6.5rem)] flex-1 flex-col">
 								<span className="text-body font-semibold">{source}</span>

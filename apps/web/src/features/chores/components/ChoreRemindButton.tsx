@@ -24,7 +24,15 @@ const REASONS = {
 type Note = (typeof REASONS)[keyof typeof REASONS] | 'undelivered' | 'failed';
 
 /** "Erinnern" on a flatmate's overdue chore: one push, once a day for the whole flat. */
-export function ChoreRemindButton({ chore, name }: { chore: PlanChore; name: string }) {
+export function ChoreRemindButton({
+	chore,
+	name,
+	className,
+}: {
+	chore: PlanChore;
+	name: string;
+	className?: string;
+}) {
 	const { wg, members, identity } = useWg();
 	const t = useTranslations('chores.remind');
 	const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'done' | 'blocked'>('idle');
@@ -66,11 +74,11 @@ export function ChoreRemindButton({ chore, name }: { chore: PlanChore; name: str
 	}
 
 	return (
-		<div className="flex w-full flex-col gap-2">
+		<>
 			<Button
 				type="button"
 				variant="secondary"
-				className="min-h-11 w-full"
+				className={className}
 				disabled={status !== 'idle'}
 				onClick={() => void send()}
 			>
@@ -83,9 +91,12 @@ export function ChoreRemindButton({ chore, name }: { chore: PlanChore; name: str
 				)}
 				{t(status === 'blocked' ? 'idle' : status)}
 			</Button>
-			<p role="status" className="text-center text-meta text-muted-foreground empty:hidden">
+			<p
+				role="status"
+				className="order-last w-full text-center text-meta text-muted-foreground empty:hidden"
+			>
 				{note && t(note, { name })}
 			</p>
-		</div>
+		</>
 	);
 }

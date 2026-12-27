@@ -150,6 +150,10 @@ export async function navigateToFeature(page: Page, path: string): Promise<void>
  * Waits for the WG shell, then fails if it shows the production access-denied
  * state instead of the fixture member's WG.
  */
+export async function unfoldDangerZone(page: Page): Promise<void> {
+	await page.getByRole('button', { name: 'Verlassen und löschen' }).click();
+}
+
 export async function dismissOnboarding(page: Page): Promise<void> {
 	const accessDenied = page.getByRole('heading', { name: 'Du bist nicht mehr in dieser WG' });
 	await expect(page.locator('[data-bottom-nav-item]').first().or(accessDenied)).toBeAttached();

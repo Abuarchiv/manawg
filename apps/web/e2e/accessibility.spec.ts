@@ -14,6 +14,7 @@ import {
 	SOLO_WG,
 	setupMember,
 	skipUnlessFixtures,
+	unfoldDangerZone,
 } from './support/helpers';
 
 test.describe('contrast tokens', () => {
@@ -59,6 +60,7 @@ test.describe('contrast tokens', () => {
 			await setupMember(page);
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 			await dismissOnboarding(page);
+			await unfoldDangerZone(page);
 			await page.getByRole('button', { name: 'Konto dauerhaft löschen' }).click();
 			// At rest every field is a filled box without a border; its visible label names it.
 			const input = page.getByLabel('Tippe LÖSCHEN');
@@ -135,6 +137,7 @@ test.describe('contrast tokens', () => {
 				route.fulfill({ json: notificationStatus }),
 			);
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
+			await page.getByRole('button', { name: 'Themen und Ruhezeit' }).click();
 			const checked = page.getByRole('switch', { name: 'Putzplan', exact: true });
 			const unchecked = page.getByRole('switch', { name: 'Ausgaben', exact: true });
 			await expect(checked).toBeChecked();

@@ -25,13 +25,10 @@ export default {
 		asOf: 'Aggiornato: {date}',
 		transfer:
 			'{from, select, you {Tu} other {{fromName}}} a {to, select, you {te} other {{toName}}}',
-		openHint: 'Dopo questi pagamenti siete tutti in pari.',
 		settled: 'Siete tutti in pari',
 		payers: 'Chi ha pagato',
 		you: 'Tu',
 		share: 'Quota {amount}',
-		showAll: 'Mostra tutte ({count, number})',
-		showLess: 'Mostra meno',
 	},
 	document: {
 		pdfFilename: 'ManaWG-riepilogo-{month}.pdf',

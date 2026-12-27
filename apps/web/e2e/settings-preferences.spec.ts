@@ -8,6 +8,7 @@ import {
 	navigateToFeature,
 	setupMember,
 	skipUnlessFixtures,
+	unfoldDangerZone,
 } from './support/helpers';
 
 test.describe('settings notifications responsive', () => {
@@ -57,7 +58,8 @@ test.describe('settings notifications responsive', () => {
 		const quietSwitch = page
 			.locator('#notification-settings')
 			.getByRole('switch', { name: 'Ruhezeit', exact: true });
-		await expect(startHour).toBeVisible({ timeout: 30_000 });
+		await page.getByRole('button', { name: 'Themen und Ruhezeit' }).click({ timeout: 30_000 });
+		await expect(startHour).toBeVisible();
 		await expect(endHour).toBeVisible();
 		await expect(quietSwitch).toBeVisible();
 		await expect(chatLevel).toBeVisible();
@@ -251,6 +253,8 @@ test.describe('settings notifications responsive', () => {
 			{ timeout: 30_000 },
 		);
 		await expect(settings.getByRole('switch', { name: 'Push auf diesem Gerät' })).toHaveCount(0);
+		// They still apply to the other devices, one tap away.
+		await settings.getByRole('button', { name: 'Themen und Ruhezeit' }).click();
 		await expect(settings.getByRole('switch', { name: 'Einkäufe', exact: true })).toBeEnabled();
 	});
 });
@@ -502,9 +506,9 @@ test.describe('invitations', () => {
 		});
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
-		await page.getByRole('button', { name: 'Neue Einladung', exact: true }).click();
+		await page.getByRole('button', { name: 'Einladen', exact: true }).click();
 		await expect(page.getByRole('dialog', { name: 'Einladung' })).toBeVisible();
-		await expect(page.getByLabel('Per E-Mail einladen')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Per E-Mail einladen' })).toBeVisible();
 		await expect(page.getByText('/invite/fixture-invite-token01')).toBeVisible();
 
 		await page.getByRole('button', { name: 'Teilen', exact: true }).click();
@@ -658,6 +662,7 @@ test.describe('invitations', () => {
 
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 		const leave = page.getByRole('button', { name: 'WG verlassen', exact: true });
+		await unfoldDangerZone(page);
 		await leave.click();
 
 		// WCAG 2.5.3 — the visible "Abbrechen"/"Verlassen" labels must stay at the
@@ -682,10 +687,10 @@ test.describe('invitations', () => {
 		);
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
-		await page.getByRole('button', { name: 'Neue Einladung', exact: true }).click();
+		await page.getByRole('button', { name: 'Einladen', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Teilen', exact: true })).toBeVisible();
-		await expect(page.getByLabel('Per E-Mail einladen')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Per E-Mail einladen' })).toHaveCount(0);
 	});
 
 	test('an invitation sent by email shows up in the list of active invitations', async ({
@@ -714,7 +719,8 @@ test.describe('invitations', () => {
 
 		const active = page.getByRole('list', { name: 'Aktive Einladungen' }).getByRole('listitem');
 		await expect(active).toHaveCount(1);
-		await page.getByRole('button', { name: 'Neue Einladung', exact: true }).click();
+		await page.getByRole('button', { name: 'Einladen', exact: true }).click();
+		await page.getByRole('button', { name: 'Per E-Mail einladen' }).click();
 		await page.getByLabel('Per E-Mail einladen').fill('mitbewohner@example.com');
 		await page.getByRole('button', { name: 'Einladung senden' }).click();
 

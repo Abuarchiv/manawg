@@ -100,7 +100,7 @@ export function ForYouSection({
 
 	return (
 		<>
-			<section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-5 px-5 pt-1">
+			<section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-4 px-5 pt-1">
 				<h2 id={HEADING_ID} tabIndex={-1} className="sr-only">
 					{t('heading')}
 				</h2>
@@ -119,7 +119,7 @@ export function ForYouSection({
 				)}
 				<TodayRows items={rest} completion={completion} />
 			</section>
-			<div className="flex min-w-0 flex-col gap-8 px-5 pt-7 pb-4">{children}</div>
+			<div className="flex min-w-0 flex-col gap-6 px-5 pt-5 pb-4">{children}</div>
 		</>
 	);
 }

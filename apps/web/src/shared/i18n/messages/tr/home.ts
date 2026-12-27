@@ -123,7 +123,8 @@ export default {
 		invite: 'Ev arkadaşı davet et',
 	},
 	feed: {
-		older: 'Eski kayıtları gör',
+		news: '{count, number} yeni',
+		older: 'Tüm geçmişi gör',
 		caughtUp: 'Gerisini zaten gördün',
 		did: {
 			chore: '{self, select, yes {tamamladın} other {tamamladı}}',

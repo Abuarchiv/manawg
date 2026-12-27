@@ -93,7 +93,6 @@ export default {
 	passwordChange: {
 		row: 'Contraseña',
 		optional: 'Opcional, basta con el código por correo',
-		action: 'Definir o cambiar contraseña',
 		explain: 'Te enviaremos un enlace a {email}. Con él defines una contraseña nueva.',
 		submit: 'Enviar enlace',
 		sent: 'Hemos enviado a {email} un enlace para definir o cambiar tu contraseña.',
@@ -122,15 +121,11 @@ export default {
 	accountWgs: {
 		title: 'Tus pisos',
 		addAnother: 'Crear otro piso o unirte a uno',
-		codeHint: 'El código es solo la dirección. Para unirse hace falta una invitación.',
-		copyCode: 'Copiar el código del piso',
-		codeCopied: 'Código copiado.',
-		codeCopyFailed: 'No se pudo copiar. Selecciona el código y cópialo a mano.',
 	},
 	invites: {
 		title: 'Invitaciones',
 		hint: 'Cualquiera que tenga un enlace puede unirse. Cada enlace es válido durante {days, plural, one {# día} other {# días}}.',
-		create: 'Nueva invitación',
+		create: 'Invitar',
 		newLink: 'Invitación',
 		validUntil: 'Válida hasta el {date}',
 		retry: 'Intentar de nuevo',
@@ -152,7 +147,6 @@ export default {
 		usage: 'Válida hasta el {date}, {used} de {max} usos',
 		renew: 'Crear un enlace nuevo',
 		renewed: 'Enlace nuevo creado.',
-		showAll: 'Mostrar las {count}',
 	},
 	members: {
 		admin: 'Admin',
@@ -196,7 +190,7 @@ export default {
 		title: 'Salir y eliminar',
 		adminLastMember:
 			'Eres admin y la última persona que queda en el piso. Invita o readmite a alguien, cede el rol de admin y luego sal. O elimina el piso más abajo.',
-		adminHandover: 'Primero cede el rol de admin. Para eso, toca a un miembro en “Tu piso”.',
+		adminHandover: 'Primero cede el rol de admin: en los ajustes, toca a alguien del piso.',
 		leaveTitle: 'Salir del piso',
 		leaveHint: 'Te vas del piso. Los registros y los importes pendientes se quedan.',
 		leaveLastMember:
@@ -254,6 +248,7 @@ export default {
 				'En iPhone y iPad, las notificaciones push solo funcionan cuando ManaWG está en la pantalla de inicio.',
 		},
 		topics: 'Temas',
+		topicsAndQuiet: 'Temas y horas de silencio',
 		topicsHint: 'Esta selección se aplica a los dispositivos con push activado.',
 		byMail: 'Por correo',
 		sendTest: 'Enviar prueba',
@@ -281,7 +276,7 @@ export default {
 			dayBefore: 'Y el día antes',
 		},
 		prefHints: {
-			reminders: 'Aviso sobre importes pendientes',
+			reminders: 'Sobre importes pendientes',
 			inventory: 'Cuando algo se está acabando',
 			statementEmail: 'Una vez al mes, el día 1',
 		},
@@ -336,7 +331,6 @@ export default {
 		jsonPendingAria: 'Descargar todo: datos del piso como archivo JSON (en curso)',
 		json: 'Descargar todo',
 		csvTitle: 'Por secciones en CSV',
-		csvHint: 'Toca una sección para descargarla.',
 		entries: '{count, plural, =0 {Sin registros} one {# registro} other {# registros}}',
 		csvAria: 'Exportar CSV: {label}',
 		csvPendingAria: 'Exportar CSV: {label}, en curso',
@@ -373,7 +367,6 @@ export default {
 			fallback: 'No se ha podido crear la exportación.',
 			invalidSection: 'Elige una sección de CSV válida.',
 		},
-		jsonFormat: 'como archivo JSON',
 	},
 	debt: '{side, select, youOwe {Le debes a {to}} owesYou {{from} te debe} other {{from} le debe a {to}}}',
 	deactivate: {

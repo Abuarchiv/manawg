@@ -2,8 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
 	DropdownMenu,
@@ -20,17 +20,20 @@ import {
 	ReceiptIcon,
 	SearchIcon,
 } from '@/components/ui/icons';
+import { Fold } from '@/components/wg/Fold';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
+import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
+import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
 import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDialog';
 import { ExpenseRow } from './ExpenseRow';
 import { LedgerSearch } from './LedgerSearch';
-import type { LedgerMonth } from './ledger-days';
+import { type LedgerMonth, newestAndOlder } from './ledger-days';
 import { hideBrokenPhoto } from './photo-place';
 
 const loadDetail = () => import('./ExpenseDetailSheet').then((module) => module.ExpenseDetailSheet);
@@ -41,6 +44,10 @@ const EXPENSE_HISTORY_HEADING_ID = 'expense-history-heading';
 
 /** Below this many expenses the list is short enough to scan without a filter. */
 const FILTER_MIN_EXPENSES = 6;
+/** More months than these come on request. */
+const MONTHS_SHOWN = 6;
+/** So few expenses of a month stay in sight. */
+const FEW = 2;
 
 interface ExpenseHistoryProps {
 	expenses: readonly Expense[];
@@ -51,9 +58,10 @@ interface ExpenseHistoryProps {
 	onCategoryChange: (category: ExpenseCategory | null) => void;
 	query: string;
 	onQueryChange: (query: string) => void;
-	/** The search has the page to itself: no sum, no open payments. */
+	/** The search has the page to itself: no sum, no open payments, every match in sight. */
 	filtering: boolean;
 	onSearch: (open: boolean) => void;
+	/** What the search found. */
 	months: LedgerMonth[];
 	hiddenCount: number;
 	onShowMore: () => void;
@@ -82,7 +90,10 @@ interface ExpenseHistoryProps {
 	onOpenBalances: (() => void) | undefined;
 }
 
-/** What was spent, newest first. A tap opens the expense; search and the rarer pages sit top right. */
+/**
+ * What was spent: the newest in sight, the rest behind its month. A tap opens the expense; search and
+ * the rarer pages sit top right.
+ */
 export function ExpenseHistory({
 	expenses,
 	shownCount,
@@ -114,7 +125,12 @@ export function ExpenseHistory({
 }: ExpenseHistoryProps): React.ReactElement {
 	usePreload(loadDetail);
 	const t = useTranslations('expenses.history');
+	const tCommon = useTranslations('common');
+	const tStatement = useTranslations('statement.view');
 	const message = useMessage();
+	const locale = useLocale() as Locale;
+	const { newest, older } = useMemo(() => newestAndOlder(expenses, { locale }), [expenses, locale]);
+	const [allMonths, setAllMonths] = useState(false);
 	const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
 	const [question, setQuestion] = useState<ExpenseQuestion | null>(null);
 	const [shareError, setShareError] = useState<{ splitId: string; message: string } | null>(null);
@@ -191,6 +207,43 @@ export function ExpenseHistory({
 		</div>
 	);
 
+	const rows = (shown: readonly Expense[]) => (
+		<ul
+			className={cn(
+				'-mx-5 flex flex-col',
+				// With ?highlight=, use real row heights: otherwise the page grows after scrolling and the target slides under the nav.
+				highlightedId && '[&>li]:[content-visibility:visible]',
+			)}
+		>
+			{shown.map((expense) => (
+				<ExpenseRow
+					key={expense.id}
+					expense={expense}
+					pendingIds={pendingIds}
+					memberName={memberName}
+					currentMemberId={currentMemberId}
+					highlighted={highlightedId === expense.id}
+					waiting={waitingEditIds.has(expense.id)}
+					offset={expense.splits.some(
+						(split) => split.debtorMemberId === currentMemberId && offsetShares.has(split.id),
+					)}
+					onOpen={openDetail}
+					onEdit={onEdit}
+					onAskDelete={askDelete}
+					onAskSettle={askSettle}
+				/>
+			))}
+		</ul>
+	);
+	// A linked expense and what is still on its way stay in sight, however far back their month is.
+	const wanted = (month: LedgerMonth) =>
+		month.expenses.some(
+			(expense) =>
+				expense.id === highlightedId || waitingEditIds.has(expense.id) || isUnsent(expense),
+		);
+	const wantedMonth = older.findLastIndex(wanted);
+	const shownMonths = allMonths ? older : older.slice(0, Math.max(MONTHS_SHOWN, wantedMonth + 1));
+
 	return (
 		<section
 			className="flex flex-col gap-1.5"
@@ -220,48 +273,51 @@ export function ExpenseHistory({
 				/>
 			)}
 			{!filtering && draft}
-			{months.map((month, index) => {
-				const label = message(month.label);
-				return (
-					<section key={month.key} aria-label={label} className="flex flex-col gap-1">
-						{/* The heading of the ledger stands over the first month. */}
-						{(index > 0 || filtering) && (
-							<h3 className="pt-2 text-body font-semibold text-muted-foreground">{label}</h3>
-						)}
-						<ul
-							className={cn(
-								'-mx-5 flex flex-col',
-								// With ?highlight=, use real row heights: otherwise the page grows after scrolling and the target slides under the nav.
-								highlightedId && '[&>li]:[content-visibility:visible]',
-							)}
+			{filtering ? (
+				<>
+					{months.map((month) => (
+						<section
+							key={month.key}
+							aria-label={message(month.label)}
+							className="flex flex-col gap-1"
 						>
-							{month.expenses.map((expense) => (
-								<ExpenseRow
-									key={expense.id}
-									expense={expense}
-									pendingIds={pendingIds}
-									memberName={memberName}
-									currentMemberId={currentMemberId}
-									highlighted={highlightedId === expense.id}
-									waiting={waitingEditIds.has(expense.id)}
-									offset={expense.splits.some(
-										(split) =>
-											split.debtorMemberId === currentMemberId && offsetShares.has(split.id),
-									)}
-									onOpen={openDetail}
-									onEdit={onEdit}
-									onAskDelete={askDelete}
-									onAskSettle={askSettle}
-								/>
-							))}
-						</ul>
-					</section>
-				);
-			})}
-			{hiddenCount > 0 && (
-				<Button variant="secondary" size="lg" onClick={onShowMore}>
-					{t('showMore', { count: String(hiddenCount) })}
-				</Button>
+							<h3 className="pt-2 text-body font-semibold text-muted-foreground">
+								{message(month.label)}
+							</h3>
+							{rows(month.expenses)}
+						</section>
+					))}
+					{hiddenCount > 0 && (
+						<Button variant="secondary" size="lg" onClick={onShowMore}>
+							{t('showMore', { count: String(hiddenCount) })}
+						</Button>
+					)}
+				</>
+			) : (
+				<>
+					{rows(newest)}
+					{shownMonths.map((month) => (
+						<Fold
+							key={month.key}
+							title={message(month.label)}
+							// Of the month that begins above, only the rest is in here.
+							aside={
+								month.begun
+									? tCommon('more', { count: month.expenses.length })
+									: tStatement('count', { count: month.expenses.length })
+							}
+							folds={month.expenses.length > FEW}
+							wanted={wanted(month)}
+						>
+							{rows(month.expenses)}
+						</Fold>
+					))}
+					{older.length > shownMonths.length && (
+						<Button variant="secondary" size="lg" onClick={() => setAllMonths(true)}>
+							{t('olderMonths')}
+						</Button>
+					)}
+				</>
 			)}
 			{lastDetail.current && (
 				<ExpenseDetailSheet

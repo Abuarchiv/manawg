@@ -90,7 +90,6 @@ export default {
 	passwordChange: {
 		row: 'Şifre',
 		optional: 'İsteğe bağlı, e-postayla gelen kod yeterli',
-		action: 'Şifre belirle veya değiştir',
 		explain: '{email} adresine bir bağlantı göndereceğiz. Onunla yeni bir şifre belirlersin.',
 		submit: 'Bağlantı gönder',
 		sent: '{email} adresine şifre belirleme veya değiştirme bağlantısı gönderdik.',
@@ -119,15 +118,11 @@ export default {
 	accountWgs: {
 		title: 'Evlerin',
 		addAnother: 'Başka bir ev kur veya eve katıl',
-		codeHint: 'Kod yalnızca adrestir. Katılmak için davet gerekir.',
-		copyCode: 'Ev kodunu kopyala',
-		codeCopied: 'Kod kopyalandı.',
-		codeCopyFailed: 'Kopyalanamadı. Kodu seçip elle kopyala.',
 	},
 	invites: {
 		title: 'Davetler',
 		hint: 'Bağlantısı olan herkes katılabilir. Her bağlantı {days, plural, one {# gün} other {# gün}} geçerlidir.',
-		create: 'Yeni davet',
+		create: 'Davet et',
 		newLink: 'Davet',
 		validUntil: 'Son geçerlilik: {date}',
 		retry: 'Tekrar dene',
@@ -149,7 +144,6 @@ export default {
 		usage: 'Son geçerlilik: {date}, {used}/{max} kullanıldı',
 		renew: 'Yeni bağlantı oluştur',
 		renewed: 'Yeni bağlantı oluşturuldu.',
-		showAll: 'Tümünü göster ({count})',
 	},
 	members: {
 		admin: 'Yönetici',
@@ -194,7 +188,7 @@ export default {
 		title: 'Ayrılma ve silme',
 		adminLastMember:
 			'Yöneticisin ve evde kalan son kişisin. Önce birini davet et veya geri getir, yöneticiliği devret, sonra evden ayrıl. Ya da evi aşağıdan sil.',
-		adminHandover: 'Önce yöneticiliği devret. Bunun için “Evin” bölümünde bir üyeye dokun.',
+		adminHandover: 'Önce yöneticiliği devret: ayarlarda bir ev arkadaşına dokun.',
 		leaveTitle: 'Evden ayrıl',
 		leaveHint: 'Evden ayrılırsın. Kayıtlar ve açık tutarlar kalır.',
 		leaveLastMember:
@@ -249,6 +243,7 @@ export default {
 			notInstalled: 'iPhone ve iPad’de anlık bildirimler yalnızca ManaWG ana ekrandayken çalışır.',
 		},
 		topics: 'Konular',
+		topicsAndQuiet: 'Konular ve sessiz saatler',
 		topicsHint: 'Bu seçim, anlık bildirimi açık olan cihazlar için geçerlidir.',
 		byMail: 'E-postayla',
 		sendTest: 'Test gönder',
@@ -276,7 +271,7 @@ export default {
 			dayBefore: 'Bir gün önce de',
 		},
 		prefHints: {
-			reminders: 'Açık tutarlar için hatırlatma',
+			reminders: 'Açık tutarlar için',
 			inventory: 'Bir şey bitmek üzereyken',
 			statementEmail: 'Ayda bir, ayın 1’inde',
 		},
@@ -327,7 +322,6 @@ export default {
 		jsonPendingAria: 'Tümünü indir: ev verileri, JSON dosyası olarak (sürüyor)',
 		json: 'Tümünü indir',
 		csvTitle: 'Bölüm bölüm CSV',
-		csvHint: 'İndirmek için bir bölüme dokun.',
 		entries: '{count, plural, =0 {Kayıt yok} one {# kayıt} other {# kayıt}}',
 		csvAria: '{label} bölümünü CSV olarak dışa aktar',
 		csvPendingAria: '{label} bölümünü CSV olarak dışa aktar (sürüyor)',
@@ -364,7 +358,6 @@ export default {
 			fallback: 'Dışa aktarma oluşturulamadı.',
 			invalidSection: 'Geçerli bir CSV bölümü seç.',
 		},
-		jsonFormat: 'JSON dosyası olarak',
 	},
 	debt: '{side, select, youOwe {Borçlu olduğun kişi: {to}} owesYou {{from} sana borçlu} other {{from} borçlu, alacaklı: {to}}}',
 	deactivate: {

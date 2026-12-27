@@ -5,6 +5,7 @@ import { type Dispatch, type SetStateAction, useEffect, useRef } from 'react';
 import { FieldDescription, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { Member } from '@/components/wg/WgContextProvider';
 import { formatEuroInput, parseEuroAmount } from '@/core/utils/amount';
@@ -17,7 +18,6 @@ import {
 } from '@/features/expenses/expense-split-input';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
-import { FormDisclosure } from './FormDisclosure';
 import { SplitFaces } from './SplitFaces';
 import { shareFieldId } from './save-blocker';
 import { typedAmount } from './typed-amount';
@@ -176,9 +176,9 @@ export function ExpenseSplitRow({
 									<div
 										key={member.id}
 										data-split-row
-										className="flex min-h-15 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
+										className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 									>
-										<MemberAvatar name={member.name} size={48} />
+										<MemberAvatar name={member.name} size={40} />
 										<label
 											htmlFor={id}
 											className="min-w-[min(100%,6ch)] flex-1 text-body font-medium [overflow-wrap:anywhere]"

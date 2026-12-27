@@ -13,6 +13,7 @@ export default {
 		today: 'Hoy',
 		overdue: 'Aún pendientes',
 		next: 'Próximamente',
+		later: 'Más adelante',
 	},
 	week: {
 		label: 'Calendario',
@@ -130,7 +131,6 @@ export default {
 		you: 'Tú',
 		unassigned: 'Nadie todavía',
 		assignedSr: 'Asignada a:',
-		assigneeAway: '{name} está ausente',
 		assigneeAwayShort: '{name}, fuera',
 		away: 'No estará',
 		free: 'Sin asignar',
@@ -195,6 +195,8 @@ export default {
 		saving: 'Guardando…',
 	},
 	details: {
+		more: 'Más',
+		moreHint: 'Retraso, esfuerzo, nota',
 		schedule: 'Si se hace tarde',
 		floating: 'Mover el día',
 		fixed: 'Mantener el día',
@@ -205,17 +207,15 @@ export default {
 	},
 	fairness: {
 		title: 'Reparto',
-		openAria: 'Ver reparto: {list}',
 		doneIn: 'Hecho en {month}',
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarea prevista} other {# tareas previstas}}}}',
 		bestFor: 'Una tarea nueva, mejor para {who, select, self {ti} other {{name}}}',
-		how: 'Le toca a quien menos tiene que hacer. Cuentan el esfuerzo y la frecuencia, y se omite a quien está ausente ese día.',
+		how: 'Cuentan el esfuerzo, la frecuencia y las ausencias.',
 	},
 	absence: {
 		title: 'Ausencias',
 		add: 'Añadir ausencia',
-		away: 'Ausentes',
 		more: '{count, plural, one { y # más} other { y # más}}',
 		emptyTitle: 'Nadie está fuera',
 		explain: 'Quien está fuera no recibe tareas nuevas durante ese tiempo.',
@@ -293,6 +293,7 @@ export default {
 		title: 'Aún no hay tareas',
 		body: 'Decide qué hay que hacer con regularidad en el piso.',
 		suggestions: 'Sugerencias',
+		more: 'Más sugerencias',
 		own: 'Tarea propia',
 		add: '{count, plural, one {Crear # tarea} other {Crear # tareas}}',
 		created: '{count, plural, one {# tarea creada.} other {# tareas creadas.}}',
@@ -326,7 +327,6 @@ export default {
 		noOwnChore: 'Ahora mismo no tienes ninguna tarea asignada.',
 		dayFree: 'No hay nada anotado para este día.',
 		addForDay: 'Añadir tarea para este día',
-		following: 'Después',
 		add: 'Añadir tarea de limpieza',
 	},
 	actions: {

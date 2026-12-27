@@ -74,9 +74,8 @@ test.describe('cash settlement', () => {
 		await page.getByRole('button', { name: /^Ausgleichen: / }).click();
 		const dialog = page.getByRole('dialog', { name: 'Zahlung eintragen' });
 		await expect(dialog.getByText('gehört zu keiner einzelnen Ausgabe')).toBeVisible();
-		await expect(dialog.getByRole('button', { name: /als bezahlt eintragen/i })).toHaveCount(0);
 
-		const record = dialog.getByRole('button', { name: /^10,00\s€ bar eintragen$/ });
+		const record = dialog.getByRole('button', { name: /^10,00\s€ als bezahlt eintragen$/ });
 		await expect(record).toBeEnabled();
 		await record.click();
 

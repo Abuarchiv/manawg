@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import { ScrollView, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 import { formatEuroCents } from '@/core/utils/money';
 import { CATEGORY_THINGS } from '@/features/expenses/components/ledger/expense-picture';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
@@ -7,11 +7,11 @@ import type { Thing as ThingName } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph } from '~/components/glyph';
 import { Thing } from '~/components/thing';
-import { ErrorText, Labelled, MemberAvatar, Tappable, Typography } from '~/components/ui';
+import { ErrorText, MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
-import { FACE, FONT, GUTTER, useColors } from '~/lib/theme';
+import { FACE, FONT, useColors } from '~/lib/theme';
 
 const AMOUNT_MAX_LENGTH = 12;
 /** The currency sign next to the digits, as in the amount field of the web app. */
@@ -47,10 +47,10 @@ export function AmountInput({
 	const t = useT();
 	const colors = useColors();
 	const placeholder = t('expenses-form.fields.amountPlaceholder');
-	const size = value.length > 8 ? 42 : 52;
+	const size = value.length > 8 ? 36 : 44;
 	// No line height: iOS would lift the field off the baseline of the sign beside it.
 	const figure = { fontSize: size, lineHeight: undefined, letterSpacing: -size * 0.045 };
-	const box = Math.max(72, 120 - Math.max(0, value.length - 4) * 12);
+	const box = Math.max(64, 104 - Math.max(0, value.length - 4) * 12);
 	const sign = (
 		<Typography
 			allowFontScaling={false}
@@ -62,7 +62,7 @@ export function AmountInput({
 	);
 	return (
 		<View style={{ gap: 4 }}>
-			<View style={{ minHeight: 96, justifyContent: 'center' }}>
+			<View style={{ minHeight: 88, justifyContent: 'center' }}>
 				{picture === 'coins' ? null : (
 					<View
 						pointerEvents="none"
@@ -84,8 +84,9 @@ export function AmountInput({
 							style={[
 								styles.amount,
 								figure,
-								{ opacity: 0, paddingHorizontal: 4, lineHeight: size * MONA_HEIGHT },
+								{ opacity: value ? 0 : 1, paddingHorizontal: 4, lineHeight: size * MONA_HEIGHT },
 							]}
+							color="input"
 						>
 							{value || placeholder}
 						</Typography>
@@ -93,8 +94,6 @@ export function AmountInput({
 							ref={ref}
 							accessibilityLabel={t('expenses-form.fields.amount')}
 							accessibilityHint={error ?? undefined}
-							placeholder={placeholder}
-							placeholderTextColor={colors.input}
 							selectionColor={colors.foreground}
 							allowFontScaling={false}
 							value={value}
@@ -133,8 +132,8 @@ export function AmountInput({
 	);
 }
 
-/** The categories as photos to swipe through; the chosen one has a dark ring. */
-export function CategoryStrip({
+/** The categories as photos, all in sight; the chosen one has a dark ring. */
+export function CategoryPicker({
 	value,
 	onChange,
 }: {
@@ -144,52 +143,46 @@ export function CategoryStrip({
 	const t = useT();
 	const colors = useColors();
 	return (
-		<Labelled label={t('expenses-form.fields.category')}>
-			<ScrollView
-				horizontal
-				showsHorizontalScrollIndicator={false}
-				keyboardShouldPersistTaps="handled"
-				accessibilityRole="radiogroup"
-				accessibilityLabel={t('expenses-form.fields.category')}
-				style={{ marginHorizontal: -GUTTER, flexGrow: 0 }}
-				contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 4 }}
-			>
-				{EXPENSE_CATEGORIES.map((category) => {
-					const selected = category === value;
-					return (
-						<Tappable
-							key={category}
-							accessibilityRole="radio"
-							accessibilityState={{ checked: selected }}
-							accessibilityLabel={t(`expenses.categories.${category}`)}
-							onPress={() => {
-								tapFeedback();
-								onChange(category);
-							}}
-							style={{ width: 88, alignItems: 'center', gap: 6 }}
+		<View
+			accessibilityRole="radiogroup"
+			accessibilityLabel={t('expenses-form.fields.category')}
+			style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, paddingBottom: 12 }}
+		>
+			{EXPENSE_CATEGORIES.map((category) => {
+				const selected = category === value;
+				return (
+					<Tappable
+						key={category}
+						accessibilityRole="radio"
+						accessibilityState={{ checked: selected }}
+						accessibilityLabel={t(`expenses.categories.${category}`)}
+						onPress={() => {
+							tapFeedback();
+							onChange(category);
+						}}
+						style={{ width: '33.333%', alignItems: 'center', gap: 6 }}
+					>
+						<View
+							style={[
+								styles.categoryPhoto,
+								{
+									backgroundColor: colors.secondary,
+									borderColor: selected ? colors.foreground : 'transparent',
+								},
+							]}
 						>
-							<View
-								style={[
-									styles.categoryPhoto,
-									{
-										backgroundColor: colors.secondary,
-										borderColor: selected ? colors.foreground : 'transparent',
-									},
-								]}
-							>
-								<Thing thing={CATEGORY_THINGS[category]} box={50} />
-							</View>
-							<Typography
-								variant="meta"
-								style={{ textAlign: 'center', fontFamily: selected ? FONT.semibold : FONT.regular }}
-							>
-								{t(`expenses.categories.${category}`)}
-							</Typography>
-						</Tappable>
-					);
-				})}
-			</ScrollView>
-		</Labelled>
+							<Thing thing={CATEGORY_THINGS[category]} box={50} />
+						</View>
+						<Typography
+							variant="meta"
+							style={{ textAlign: 'center', fontFamily: selected ? FONT.semibold : FONT.regular }}
+						>
+							{t(`expenses.categories.${category}`)}
+						</Typography>
+					</Tappable>
+				);
+			})}
+		</View>
 	);
 }
 
@@ -358,9 +351,9 @@ const styles = StyleSheet.create({
 	amount: { fontFamily: FONT.semibold },
 	amountField: { padding: 0, paddingHorizontal: 4 },
 	categoryPhoto: {
-		width: 68,
-		height: 68,
-		borderRadius: 34,
+		width: FACE.portrait,
+		height: FACE.portrait,
+		borderRadius: FACE.portrait / 2,
 		borderWidth: 2.5,
 		alignItems: 'center',
 		justifyContent: 'center',

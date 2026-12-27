@@ -75,7 +75,7 @@ export default function Shopping() {
 								</View>
 							</Moving>
 						) : (
-							<View style={{ gap: 24 }}>
+							<View style={{ gap: 20 }}>
 								<QuietCard
 									thing="bread"
 									title={t('native.shoppingEmpty')}
@@ -125,7 +125,7 @@ function Bought({
 					accessibilityState={{ expanded: open }}
 					onPress={() => setOpen(!open)}
 					scale={0.98}
-					style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}
+					style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
 				>
 					<Typography variant="heading" accessibilityRole="header">
 						{title}

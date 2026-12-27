@@ -140,7 +140,7 @@ export function InviteClient({
 					className="flex flex-col gap-2.5"
 				>
 					<Skeleton className="h-6 w-3/4" />
-					<Skeleton className="mt-3 h-13 w-full rounded-full" />
+					<Skeleton className="mt-3 h-12 w-full rounded-full" />
 					<span className="sr-only">{t('invite.checking')}</span>
 				</output>
 			</EntryFrame>

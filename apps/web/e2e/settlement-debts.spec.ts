@@ -386,7 +386,6 @@ test.describe('debt settle error notice', () => {
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();
-		await expect(dialog.getByRole('button', { name: /bar eintragen/ })).toHaveCount(0);
 		await expect(dialog.getByText('ManaWG überweist kein Geld')).toBeVisible();
 		const shares = dialog.getByRole('list', { name: 'Enthaltene Ausgaben' });
 		await expect(shares).toHaveCount(0);
@@ -399,18 +398,19 @@ test.describe('debt settle error notice', () => {
 		// that is shown, the line below it names what is open afterwards, and the expenses belong to the part.
 		netCents = 1500;
 		await settle.click();
-		await expect(dialog.getByRole('button', { name: /^15,00\s€ bar eintragen$/ })).toBeVisible();
+		await expect(
+			dialog.getByRole('button', { name: /^15,00\s€ als bezahlt eintragen$/ }),
+		).toBeVisible();
 		await expect(dialog.getByRole('radio', { name: /Ganzer Betrag.*15,00\s€/ })).toBeChecked();
 		await expect(dialog.getByText('Danach ist bei Mina nichts mehr offen')).toBeVisible();
 		await expect(dialog.getByText('1 Ausgabe im Teilbetrag')).toHaveCount(0);
 		// Hovering waits until the sheet has come to rest.
-		await dialog.getByRole('button', { name: /^15,00\s€ bar eintragen$/ }).hover();
+		await dialog.getByRole('button', { name: /^15,00\s€ als bezahlt eintragen$/ }).hover();
 		await dialog.getByRole('radio', { name: /Teilbetrag.*10,00\s€/ }).check({ force: true });
 		await expect(dialog.getByText('1 Ausgabe im Teilbetrag')).toBeVisible();
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();
-		await expect(dialog.getByRole('button', { name: /bar eintragen/ })).toHaveCount(0);
 		await expect(dialog.getByText(/^Danach sind bei Mina noch 5,00\s€ offen$/)).toBeVisible();
 		await expect(dialog.getByRole('button', { name: '1 Ausgabe anzeigen' })).toBeVisible();
 	});

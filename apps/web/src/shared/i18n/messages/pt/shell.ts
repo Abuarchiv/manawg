@@ -69,6 +69,7 @@ export default {
 		home: 'Início',
 		plan: 'Plano',
 		shopping: 'Compras',
+		shoppingTab: 'Compras',
 		supplies: 'Despensa',
 		finance: 'Dinheiro',
 		fixedCosts: 'Despesas fixas',
@@ -89,7 +90,6 @@ export default {
 		chore: 'Tarefa',
 		event: 'Evento',
 		expense: 'Despesa',
-		shopping: 'Compra',
 	},
 	counter: {
 		status:

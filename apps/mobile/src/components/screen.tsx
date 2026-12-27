@@ -15,7 +15,7 @@ import { useRefresh } from '~/lib/use-refresh';
 
 /** The tab bar on iOS is drawn over the content and the round main action stands above it. */
 const IOS_TAB_BAR = 49;
-const SECTION_GAP = 24;
+const SECTION_GAP = 20;
 
 /** Room the tab bar takes at the bottom of a page: only where it is drawn over the content. */
 export function useTabBarRoom() {

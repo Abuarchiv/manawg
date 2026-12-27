@@ -89,7 +89,6 @@ export default {
 	passwordChange: {
 		row: 'Passwort',
 		optional: 'Optional, der Code per E-Mail genügt',
-		action: 'Passwort festlegen oder ändern',
 		explain: 'Wir schicken dir einen Link an {email}. Damit legst du ein neues Passwort fest.',
 		submit: 'Link senden',
 		sent: 'Wir haben dir einen Link zum Festlegen oder Ändern des Passworts an {email} gesendet.',
@@ -118,15 +117,11 @@ export default {
 	accountWgs: {
 		title: 'Deine WGs',
 		addAnother: 'Weitere WG erstellen oder beitreten',
-		codeHint: 'Der Code ist nur die Adresse. Beitreten geht nur mit Einladung.',
-		copyCode: 'WG-Code kopieren',
-		codeCopied: 'Code kopiert.',
-		codeCopyFailed: 'Kopieren fehlgeschlagen. Markiere den Code und kopiere ihn manuell.',
 	},
 	invites: {
 		title: 'Einladungen',
 		hint: 'Wer einen Link hat, kann beitreten. Jeder Link gilt {days, plural, one {# Tag} other {# Tage}}.',
-		create: 'Neue Einladung',
+		create: 'Einladen',
 		newLink: 'Einladung',
 		validUntil: 'Gilt bis {date}',
 		retry: 'Erneut versuchen',
@@ -148,7 +143,6 @@ export default {
 		usage: 'Gilt bis {date}, {used} von {max} genutzt',
 		renew: 'Neuen Link erstellen',
 		renewed: 'Neuer Link erstellt.',
-		showAll: 'Alle {count} anzeigen',
 	},
 	members: {
 		admin: 'Admin',
@@ -192,7 +186,8 @@ export default {
 		title: 'Verlassen und löschen',
 		adminLastMember:
 			'Du bist Admin und wohnst hier als Letzte oder Letzter. Hol erst jemanden dazu oder zurück, übergib die Admin-Rolle und verlass dann die WG. Oder lösche die WG unten.',
-		adminHandover: 'Übergib zuerst die Admin-Rolle. Tippe dafür unter „Deine WG“ auf ein Mitglied.',
+		adminHandover:
+			'Übergib zuerst die Admin-Rolle: Tippe in den Einstellungen auf einen Mitbewohner.',
 		leaveTitle: 'WG verlassen',
 		leaveHint: 'Du ziehst aus. Einträge und offene Beträge bleiben.',
 		leaveLastMember:
@@ -250,6 +245,7 @@ export default {
 				'Auf iPhone und iPad geht Push erst, wenn ManaWG auf dem Home-Bildschirm liegt.',
 		},
 		topics: 'Themen',
+		topicsAndQuiet: 'Themen und Ruhezeit',
 		topicsHint: 'Diese Auswahl gilt für Geräte mit aktivem Push.',
 		byMail: 'Per E-Mail',
 		sendTest: 'Test senden',
@@ -277,7 +273,7 @@ export default {
 			dayBefore: 'Auch am Vortag',
 		},
 		prefHints: {
-			reminders: 'Erinnerung an offene Beträge',
+			reminders: 'An offene Beträge',
 			inventory: 'Wenn etwas bald leer ist',
 			statementEmail: 'Einmal im Monat, am Ersten',
 		},
@@ -331,7 +327,6 @@ export default {
 		jsonPendingAria: 'Alles herunterladen: WG-Daten als JSON-Datei (läuft)',
 		json: 'Alles herunterladen',
 		csvTitle: 'Einzeln als CSV',
-		csvHint: 'Tippe auf einen Bereich, um ihn herunterzuladen.',
 		entries: '{count, plural, =0 {Keine Einträge} one {# Eintrag} other {# Einträge}}',
 		csvAria: '{label} als CSV exportieren',
 		csvPendingAria: '{label} als CSV exportieren (läuft)',
@@ -364,7 +359,6 @@ export default {
 			fallback: 'Export konnte nicht erstellt werden.',
 			invalidSection: 'Wähle einen gültigen CSV-Bereich.',
 		},
-		jsonFormat: 'als JSON-Datei',
 	},
 	debt: '{side, select, youOwe {Du schuldest {to}} owesYou {{from} schuldet dir} other {{from} schuldet {to}}}',
 	deactivate: {

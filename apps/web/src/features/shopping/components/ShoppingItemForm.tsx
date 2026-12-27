@@ -15,6 +15,7 @@ import { MoreIcon, TrashIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { DetailRow } from '@/components/wg/DetailRow';
+import { LEAD_BOX } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
@@ -73,6 +74,7 @@ export function ShoppingItemForm({
 	onClose: () => void;
 }) {
 	const t = useTranslations('shopping.sheet');
+	const tReceipt = useTranslations('shopping.receipt');
 	const render = useMessage();
 	const { identity, members } = useWg();
 	const isAdder = (member: { id: string }) => member.id === item.addedByMemberId;
@@ -156,9 +158,9 @@ export function ShoppingItemForm({
 			<div className="flex min-h-0 scroll-pb-4 flex-col overflow-y-auto px-5 pt-3 pb-4">
 				<div
 					ref={heroRef}
-					className="flex h-[min(10.5rem,26dvh)] shrink-0 items-center justify-center [&_img]:max-h-full"
+					className="flex h-[min(7.25rem,26dvh)] shrink-0 items-center justify-center [&_img]:max-h-full"
 				>
-					<GroceryPhoto name={form.name.trim() || opened.name} box={168} />
+					<GroceryPhoto name={form.name.trim() || opened.name} box={LEAD_BOX} />
 				</div>
 				<div className="mt-3 flex flex-col gap-2">
 					<Field
@@ -240,7 +242,7 @@ export function ShoppingItemForm({
 								/>
 							}
 						>
-							{t('addAsExpense')}
+							{tReceipt('cta')}
 						</Button>
 					</>
 				) : (

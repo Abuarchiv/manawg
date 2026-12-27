@@ -123,7 +123,8 @@ export default {
 		invite: 'Huisgenoten uitnodigen',
 	},
 	feed: {
-		older: 'Oudere activiteit bekijken',
+		news: '{count, number} nieuw',
+		older: 'Alle activiteit bekijken',
 		caughtUp: 'De rest heb je al gezien',
 		did: {
 			chore: '{self, select, yes {hebt gedaan} other {heeft gedaan}}',

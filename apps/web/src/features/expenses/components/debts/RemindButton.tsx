@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button';
 import { BellIcon, CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
+import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { mutationError } from '@/core/http/error-codes';
 import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
-import { REMINDER_COOLDOWN_HOURS } from '@/features/expenses/reminders';
+import type { ReminderHistoryItem } from '@/features/expenses/expense-types';
+import { canSendReminder, REMINDER_COOLDOWN_HOURS } from '@/features/expenses/reminders';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 
@@ -86,11 +88,22 @@ export function RemindButton({
 	const toast = useToast();
 	const t = useTranslations('expenses-debts.remind');
 	const message = useMessage();
-	const [status, setStatus] = useState<RemindButtonStatus>('idle');
+	const [tried, setStatus] = useState<RemindButtonStatus>('idle');
 	const [feedback, setFeedback] = useState<Message | null>(null);
 	const sendingRef = useRef(false);
 	const requestKeyRef = useRef<string | null>(null);
 
+	// Somebody who was reminded a moment ago cannot be again, which the button says before the tap.
+	const { data: history } = useCachedFetch<{ reminders: ReminderHistoryItem[] }>(
+		`/api/wg/${encodeURIComponent(shareCode)}/reminders`,
+		{ memberId: currentMemberId },
+	);
+	const waits =
+		tried === 'idle' &&
+		history !== undefined &&
+		!canSendReminder(debtorMemberId, creditorMemberId, history.reminders, undefined, currency)
+			.allowed;
+	const status = waits ? 'cooldown' : tried;
 	const disabled =
 		status === 'sending' || status === 'cooldown' || status === 'optedOut' || status === 'sent';
 

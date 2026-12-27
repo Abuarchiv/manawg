@@ -65,7 +65,7 @@ export function StatementOpen({
 				</p>
 			</div>
 			{statement.settled ? (
-				<p className="flex min-h-15 items-center gap-3 text-body font-semibold">
+				<p className="flex min-h-13 items-center gap-3 text-body font-semibold">
 					<span
 						aria-hidden
 						className="flex size-13 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"
@@ -94,13 +94,13 @@ export function StatementOpen({
 						{transfers.map((transfer) => (
 							<li
 								key={`${transfer.fromId}-${transfer.toId}-${transfer.currency}`}
-								className="flex min-h-15 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
+								className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 							>
 								<span aria-hidden className="flex shrink-0">
-									<MemberAvatar name={transfer.fromName} size={48} />
+									<MemberAvatar name={transfer.fromName} size={40} />
 									<MemberAvatar
 										name={transfer.toName}
-										size={48}
+										size={40}
 										className="-ml-2 ring-3 ring-background"
 									/>
 								</span>
@@ -136,7 +136,6 @@ export function StatementOpen({
 							</li>
 						))}
 					</ul>
-					<p className="text-meta text-pretty text-muted-foreground">{t('openHint')}</p>
 				</>
 			)}
 			{settling && (

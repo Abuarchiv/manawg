@@ -4,7 +4,14 @@ export const HOME_NAV_LABEL = 'shell.nav.home';
 /** The tabs next to the start page. `related` pages belong to a tab without having one. */
 export const WG_SECTIONS = [
 	{ label: 'shell.nav.plan', iconKey: 'plan', slug: 'chores', related: ['calendar'] },
-	{ label: 'shell.nav.shopping', iconKey: 'shopping', slug: 'shopping', related: ['supplies'] },
+	{
+		label: 'shell.nav.shopping',
+		/** Short enough for its fifth of the bar in every language. */
+		tab: 'shell.nav.shoppingTab',
+		iconKey: 'shopping',
+		slug: 'shopping',
+		related: ['supplies'],
+	},
 	{
 		label: 'shell.nav.finance',
 		iconKey: 'finances',

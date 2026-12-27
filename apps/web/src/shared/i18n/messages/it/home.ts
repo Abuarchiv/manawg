@@ -123,7 +123,8 @@ export default {
 		invite: 'Invita coinquilini',
 	},
 	feed: {
-		older: 'Vedi le voci precedenti',
+		news: '{count, plural, one {# novità} other {# novità}}',
+		older: 'Vedi tutta l’attività',
 		caughtUp: 'Il resto l’hai già visto',
 		did: {
 			chore: '{self, select, yes {hai completato} other {ha completato}}',

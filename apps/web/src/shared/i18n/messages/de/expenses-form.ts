@@ -25,7 +25,7 @@ export default {
 		dateMissing: 'Datum wählen',
 		you: 'Du',
 		payerYou: '{name} (du)',
-		payerLocked: 'Die zahlende Person kann bei einer bestehenden Ausgabe nicht geändert werden.',
+		payerLocked: 'Lässt sich nachträglich nicht ändern.',
 	},
 	actions: {
 		loadServer: 'Server-Version laden',

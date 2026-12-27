@@ -83,7 +83,7 @@ function ConnectedAgents({ mcpUrl, memberId }: { mcpUrl: string; memberId: strin
 				tabIndex={0}
 				aria-label={t('copyAria')}
 				onClick={() => void copy()}
-				className="flex min-h-15 items-center gap-3 rounded-3xl bg-secondary py-2.5 pr-3 pl-5 text-left outline-none transition-transform duration-150 focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-[0.98]"
+				className="flex min-h-13 items-center gap-3 rounded-3xl bg-secondary py-2.5 pr-3 pl-5 text-left outline-none transition-transform duration-150 focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-[0.98]"
 			>
 				<span className="min-w-0 flex-1">
 					<span className="block text-xs text-muted-foreground">{t('addressLabel')}</span>

@@ -57,7 +57,6 @@ export default {
 	},
 	sheet: {
 		list: 'Shopping list',
-		listed: 'On it',
 		usage: 'Used',
 		usageValue: '{count, plural, one {# time in 30 days} other {# times in 30 days}}',
 		edit: 'Edit',
@@ -79,7 +78,6 @@ export default {
 		title: 'Quick restock',
 		description: 'Each tap adds to the stock right away.',
 		inStock: '{amount} in stock',
-		afterwards: 'then {amount}',
 		done: 'Restocked',
 		close: 'Close',
 		failed: '“{name}” could not be restocked',

@@ -92,7 +92,6 @@ export default {
 	passwordChange: {
 		row: 'Mot de passe',
 		optional: 'Facultatif, le code par e-mail suffit',
-		action: 'Définir ou modifier le mot de passe',
 		explain: 'Nous enverrons un lien à {email}. Il te permet de définir un nouveau mot de passe.',
 		submit: 'Envoyer le lien',
 		sent: 'Nous avons envoyé à {email} un lien pour définir ou modifier ton mot de passe.',
@@ -121,15 +120,11 @@ export default {
 	accountWgs: {
 		title: 'Tes colocations',
 		addAnother: 'Créer ou rejoindre une autre coloc',
-		codeHint: 'Le code n’est que l’adresse. Pour rejoindre, il faut une invitation.',
-		copyCode: 'Copier le code de la coloc',
-		codeCopied: 'Code copié.',
-		codeCopyFailed: 'La copie a échoué. Sélectionne le code et copie-le à la main.',
 	},
 	invites: {
 		title: 'Invitations',
 		hint: 'Toute personne ayant un lien peut rejoindre la coloc. Chaque lien est valable {days, plural, one {# jour} other {# jours}}.',
-		create: 'Nouvelle invitation',
+		create: 'Inviter',
 		newLink: 'Invitation',
 		validUntil: 'Valable jusqu’au {date}',
 		retry: 'Réessayer',
@@ -151,7 +146,6 @@ export default {
 		usage: 'Valable jusqu’au {date}, utilisations\u00a0: {used} sur {max}',
 		renew: 'Créer un nouveau lien',
 		renewed: 'Nouveau lien créé.',
-		showAll: 'Tout afficher ({count})',
 	},
 	members: {
 		admin: 'Admin',
@@ -195,8 +189,7 @@ export default {
 		title: 'Quitter et supprimer',
 		adminLastMember:
 			'Tu es admin et la dernière personne à habiter ici. Invite ou réintègre quelqu’un, cède le rôle d’admin, puis quitte la coloc. Ou supprime-la ci-dessous.',
-		adminHandover:
-			'Cède d’abord le rôle d’admin. Pour cela, touche un membre dans «\u00a0Ta coloc\u00a0».',
+		adminHandover: 'Cède d’abord le rôle d’admin\u00a0: dans les réglages, touche un coloc.',
 		leaveTitle: 'Quitter la coloc',
 		leaveHint: 'Tu quittes la coloc. Les saisies et les montants à régler restent.',
 		leaveLastMember:
@@ -255,6 +248,7 @@ export default {
 				'Sur iPhone et iPad, les notifications push ne fonctionnent qu’une fois ManaWG ajouté à l’écran d’accueil.',
 		},
 		topics: 'Sujets',
+		topicsAndQuiet: 'Sujets et heures calmes',
 		topicsHint: 'Ces choix s’appliquent aux appareils où le push est activé.',
 		byMail: 'Par e-mail',
 		sendTest: 'Envoyer un test',
@@ -282,7 +276,7 @@ export default {
 			dayBefore: 'La veille aussi',
 		},
 		prefHints: {
-			reminders: 'Rappel des montants à régler',
+			reminders: 'Pour les montants à régler',
 			inventory: 'Quand une réserve baisse',
 			statementEmail: 'Une fois par mois, le 1er',
 		},
@@ -335,7 +329,6 @@ export default {
 		jsonPendingAria: 'Tout télécharger\u00a0: données de la coloc en fichier JSON (en cours)',
 		json: 'Tout télécharger',
 		csvTitle: 'Par rubrique en CSV',
-		csvHint: 'Touche une rubrique pour la télécharger.',
 		entries: '{count, plural, =0 {Aucune entrée} one {# entrée} other {# entrées}}',
 		csvAria: 'Exporter en CSV\u00a0: {label}',
 		csvPendingAria: 'Exporter en CSV\u00a0: {label}, en cours',
@@ -373,7 +366,6 @@ export default {
 			fallback: 'Impossible de créer l’export.',
 			invalidSection: 'Choisis une rubrique CSV valide.',
 		},
-		jsonFormat: 'en fichier JSON',
 	},
 	debt: '{side, select, youOwe {Tu dois à {to}} owesYou {{from} te doit} other {{from} doit à {to}}}',
 	deactivate: {

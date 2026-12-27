@@ -7,6 +7,7 @@ export default {
 	loading: 'Wczytywanie…',
 	reload: 'Odśwież',
 	opensInNewTab: '{label} (otwiera się w nowej karcie)',
+	more: 'jeszcze {count, number}',
 	unknownPerson: 'Nieznana osoba',
 	errors: {
 		withSubject: '{subject}: {detail}',

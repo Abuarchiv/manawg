@@ -12,10 +12,11 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MinusIcon, MoreIcon, PlusIcon, TrashIcon } from '@/components/ui/icons';
+import { MinusIcon, MoreIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { DetailRow } from '@/components/wg/DetailRow';
+import { LEAD_BOX } from '@/components/wg/lead-card';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatDecimal } from '@/core/utils/amount';
@@ -88,8 +89,6 @@ function SheetBody({
 	const [confirming, setConfirming] = useState(false);
 	const [removing, setRemoving] = useState(false);
 	const takeBackToast = useRef<(() => void) | null>(null);
-	// On short screens the buttons below stay in view.
-	const [box] = useState(() => (window.innerHeight < 700 ? 104 : 156));
 	const { quantity, action, tap } = useInventoryQuantity({
 		item,
 		shareCode,
@@ -153,13 +152,24 @@ function SheetBody({
 								<Button
 									variant="secondary"
 									size="icon"
-									aria-label={t('sheet.menuAria', { name: item.name })}
+									aria-busy={removing}
+									aria-label={
+										removing ? t('sheet.removing') : t('sheet.menuAria', { name: item.name })
+									}
 								/>
 							}
 						>
-							<MoreIcon aria-hidden />
+							{removing ? <Spinner aria-hidden /> : <MoreIcon aria-hidden />}
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" className="w-56 max-w-(--available-width)">
+							<DropdownMenuItem
+								disabled={removing}
+								aria-label={t('sheet.editAria', { name: item.name })}
+								onClick={() => setEditing(true)}
+							>
+								<PencilIcon aria-hidden />
+								{t('sheet.edit')}
+							</DropdownMenuItem>
 							<DropdownMenuItem
 								variant="destructive"
 								disabled={removing}
@@ -172,13 +182,13 @@ function SheetBody({
 					</DropdownMenu>
 				}
 			/>
-			<div className="flex min-h-0 flex-col overflow-y-auto px-5">
+			<div className="flex min-h-0 flex-col overflow-y-auto px-5 last:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 				<ShelfStage>
 					<ShelfPhotos
 						ref={heroRef}
 						name={item.name}
 						quantity={quantity}
-						box={box}
+						box={LEAD_BOX}
 						className="justify-center"
 					/>
 				</ShelfStage>
@@ -244,26 +254,14 @@ function SheetBody({
 							className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
 							<DetailRow label={t('sheet.list')}>
-								<ListedBy memberId={listedBy} label={t('sheet.listed')} />
+								<ListedBy memberId={listedBy} />
 							</DetailRow>
 						</Link>
 					)}
 				</div>
 			</div>
-			<DrawerFooter className="gap-2.5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-				<Button
-					type="button"
-					variant={canAdd ? 'secondary' : 'default'}
-					size="lg"
-					onClick={() => setEditing(true)}
-					disabled={removing}
-					aria-busy={removing}
-					aria-label={removing ? undefined : t('sheet.editAria', { name: item.name })}
-				>
-					{removing && <Spinner aria-hidden />}
-					{t(removing ? 'sheet.removing' : 'sheet.edit')}
-				</Button>
-				{canAdd && (
+			{canAdd && (
+				<DrawerFooter className="pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 					<Button
 						type="button"
 						size="lg"
@@ -279,8 +277,8 @@ function SheetBody({
 						{adding && <Spinner aria-hidden />}
 						{t('shelf.add')}
 					</Button>
-				)}
-			</DrawerFooter>
+				</DrawerFooter>
+			)}
 			<ConfirmDialog
 				open={confirming}
 				onClose={() => setConfirming(false)}

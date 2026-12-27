@@ -28,7 +28,7 @@ export default {
 		dateMissing: 'Choose a date',
 		you: 'You',
 		payerYou: '{name} (you)',
-		payerLocked: 'The payer of an existing expense cannot be changed.',
+		payerLocked: 'This cannot be changed later.',
 	},
 	actions: {
 		loadServer: 'Load server version',

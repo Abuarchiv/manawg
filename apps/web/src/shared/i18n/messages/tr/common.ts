@@ -7,6 +7,7 @@ export default {
 	loading: 'Yükleniyor…',
 	reload: 'Yeniden yükle',
 	opensInNewTab: '{label} (yeni sekmede açılır)',
+	more: '{count, number} tane daha',
 	unknownPerson: 'Bilinmiyor',
 	errors: {
 		withSubject: '{subject}: {detail}',

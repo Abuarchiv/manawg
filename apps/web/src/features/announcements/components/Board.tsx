@@ -38,25 +38,11 @@ const AnnouncementComposer = dynamic(loadComposer, { ssr: false });
 /** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
 const POSTS_IN_VIEW = 3;
 
-/** Something else that happened in the flat, between the posts at its own time. */
-export interface BoardEntry {
-	key: string;
-	/** ISO time it stands at. */
-	at: string;
-	node: ReactNode;
-}
-
-/**
- * The posts of the flat with everything one can do with them. On the start page they stand between
- * the other news; the noticeboard shows them alone.
- */
+/** The posts of the flat with everything one can do with them: a page of its own, and on the start page. */
 export function Board({
-	entries,
 	action,
 }: {
-	/** Newest first. */
-	entries?: readonly BoardEntry[];
-	/** The round button of the page; it gets the way to open the form. */
+	/** The round button of the start page; it gets the way to open the form. */
 	action?: (open: () => void, draft: ReactNode) => ReactNode;
 }) {
 	usePreload(loadComposer);
@@ -100,8 +86,8 @@ export function Board({
 
 	const unknownAuthor = { name: tCommon('unknownPerson'), color: null };
 	const authorOf = (a: Announcement) => authorByMemberId.get(a.authorMemberId) ?? unknownAuthor;
-	const isEmpty = openItems.length + queued.length === 0 && !entries?.length;
-	const alone = entries === undefined;
+	const isEmpty = openItems.length + queued.length === 0;
+	const alone = action === undefined;
 	const myItemsBelow = myOpenItems.filter((item) => openItems.indexOf(item) >= POSTS_IN_VIEW);
 
 	// The post is on the board already, marked as waiting. Saying so once is enough.
@@ -157,13 +143,6 @@ export function Board({
 	const pinnedCount = shown.filter((item) => item.pinnedAt).length;
 
 	const Heading = alone ? 'h1' : 'h2';
-	const woven = [
-		...shown.slice(pinnedCount).map((a) => ({ at: a.createdAt, node: renderCard(a) })),
-		...(entries ?? []).map(({ key, at, node }) => ({
-			at,
-			node: <li key={key}>{node}</li>,
-		})),
-	].sort((a, b) => b.at.localeCompare(a.at));
 	const draftDot = composer.hasDraft && (
 		<span
 			aria-hidden
@@ -210,7 +189,7 @@ export function Board({
 					onClick={() => openComposer()}
 					className="flex min-w-0 items-center gap-3 rounded-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 				>
-					<MemberAvatar name={identity.name} size={48} />
+					<MemberAvatar name={identity.name} size={40} />
 					<span className="flex min-h-11 min-w-0 flex-1 items-center rounded-full bg-secondary px-4 text-body text-muted-foreground">
 						<span className="min-w-0 truncate">
 							{composer.content.trim()
@@ -272,7 +251,7 @@ export function Board({
 								{queued.map((post) => (
 									<QueuedPost key={post.id} post={post} name={identity.name} />
 								))}
-								{woven.map(({ node }) => node)}
+								{shown.slice(pinnedCount).map(renderCard)}
 							</AnimatePresence>
 						</MotionFeatures>
 					</ul>

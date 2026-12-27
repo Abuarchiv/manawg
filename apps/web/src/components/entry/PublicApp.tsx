@@ -59,7 +59,7 @@ function EntryLoading() {
 			<EntryStage home={{ href: '/', label: t('frame.home') }}>{null}</EntryStage>
 			<StageSheet className="min-h-42">
 				<output aria-live="polite" aria-label={t('public.checking')}>
-					<Skeleton className="h-13 w-full rounded-full" />
+					<Skeleton className="h-12 w-full rounded-full" />
 				</output>
 			</StageSheet>
 		</main>
@@ -145,7 +145,7 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 			{offersStart &&
 				(checkingSession ? (
 					<output aria-live="polite" aria-label={t('public.checking')} className="block">
-						<Skeleton className="h-13 w-full rounded-full" />
+						<Skeleton className="h-12 w-full rounded-full" />
 					</output>
 				) : (
 					<WgWelcome inviteToken={inviteToken} guest={guest} />
@@ -170,7 +170,7 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 							<NavItem
 								key={item.label}
 								href={discoveryHref(item.slug)}
-								label={item.label}
+								label={'tab' in item ? item.tab : item.label}
 								iconKey={item.iconKey}
 								activePrefixes={item.related.map(discoveryHref)}
 							/>

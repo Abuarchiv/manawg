@@ -49,7 +49,6 @@ export default {
 	},
 	sheet: {
 		list: 'Einkaufsliste',
-		listed: 'Steht drauf',
 		usage: 'Verbraucht',
 		usageValue: '{count, number} Mal in 30 Tagen',
 		edit: 'Bearbeiten',
@@ -71,7 +70,6 @@ export default {
 		title: 'Schnell nachfüllen',
 		description: 'Jeder Tipp erhöht den Vorrat sofort.',
 		inStock: '{amount} da',
-		afterwards: 'danach {amount}',
 		done: 'Nachgefüllt',
 		close: 'Schließen',
 		failed: '„{name}“ konnte nicht nachgefüllt werden',

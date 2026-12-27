@@ -9,8 +9,8 @@ export function AuthCheckingSkeleton({ checkingSession }: { checkingSession: boo
 	return (
 		<output aria-live="polite" aria-label={t('authChecking')} className="flex flex-col gap-2.5">
 			{!checkingSession && <Skeleton className="mb-2.5 h-19 w-full" />}
-			<Skeleton className="h-13 w-full rounded-full" />
-			<Skeleton className="h-13 w-full rounded-full" />
+			<Skeleton className="h-12 w-full rounded-full" />
+			<Skeleton className="h-12 w-full rounded-full" />
 			<span className="sr-only">{t('authChecking')}</span>
 		</output>
 	);

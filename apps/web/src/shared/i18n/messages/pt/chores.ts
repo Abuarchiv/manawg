@@ -13,6 +13,7 @@ export default {
 		today: 'Hoje',
 		overdue: 'Por fazer',
 		next: 'Em breve',
+		later: 'Mais tarde',
 	},
 	week: {
 		label: 'Calendário',
@@ -128,7 +129,6 @@ export default {
 		you: 'Tu',
 		unassigned: 'Ainda ninguém',
 		assignedSr: 'Responsável:',
-		assigneeAway: '{name} está ausente',
 		assigneeAwayShort: '{name} fora',
 		away: 'Fora nessa data',
 		free: 'Sem responsável',
@@ -193,6 +193,8 @@ export default {
 		saving: 'A guardar…',
 	},
 	details: {
+		more: 'Mais',
+		moreHint: 'Atraso, esforço, nota',
 		schedule: 'Se houver atraso',
 		floating: 'Mudar o dia',
 		fixed: 'Manter o dia',
@@ -203,17 +205,15 @@ export default {
 	},
 	fairness: {
 		title: 'Quem faz o quê',
-		openAria: 'Quem faz o quê: {list}',
 		doneIn: 'Feito em {month}',
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarefa prevista} other {# tarefas previstas}}}}',
 		bestFor: 'Uma tarefa nova fica melhor para {who, select, self {ti} other {{name}}}',
-		how: 'A seguir é a vez de quem tem menos para fazer. Contam o esforço e a frequência, e quem está fora nesse dia fica de fora.',
+		how: 'Contam o esforço, a frequência e as ausências.',
 	},
 	absence: {
 		title: 'Ausências',
 		add: 'Adicionar ausência',
-		away: 'Ausentes',
 		more: '{count, plural, one { e mais #} other { e mais #}}',
 		emptyTitle: 'Ninguém está fora',
 		explain: 'Quem está fora não recebe tarefas novas nesse período.',
@@ -292,6 +292,7 @@ export default {
 		title: 'Ainda não há tarefas',
 		body: 'Decidam o que é preciso fazer com regularidade na casa.',
 		suggestions: 'Sugestões',
+		more: 'Mais sugestões',
 		own: 'Outra tarefa',
 		add: '{count, plural, =0 {Criar # tarefas} one {Criar # tarefa} other {Criar # tarefas}}',
 		created:
@@ -326,7 +327,6 @@ export default {
 		noOwnChore: 'Neste momento não tens nenhuma tarefa atribuída.',
 		dayFree: 'Não há nada registado para este dia.',
 		addForDay: 'Adicionar tarefa neste dia',
-		following: 'Depois',
 		add: 'Adicionar tarefa de limpeza',
 	},
 	actions: {

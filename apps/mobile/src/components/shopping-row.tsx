@@ -10,7 +10,7 @@ import { MemberAvatar, Row, Typography } from '~/components/ui';
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
-import { FONT, useColors } from '~/lib/theme';
+import { FACE, FONT, useColors } from '~/lib/theme';
 
 type ItemProps = {
 	item: ShoppingItem;
@@ -126,8 +126,8 @@ export function BoughtRow({ item, busy, removable, onToggle, onRemove }: ItemPro
 			style={{ backgroundColor: colors.background }}
 		>
 			<Row>
-				<View style={{ width: 48, alignItems: 'center', opacity: 0.6 }}>
-					<GroceryPhoto name={item.name} box={48} />
+				<View style={{ width: FACE.row, alignItems: 'center', opacity: 0.6 }}>
+					<GroceryPhoto name={item.name} box={FACE.row} />
 				</View>
 				<View style={{ flex: 1, minWidth: 0 }}>
 					<Typography

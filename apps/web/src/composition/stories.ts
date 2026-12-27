@@ -65,7 +65,7 @@ export function tellActivity(activity: readonly FeedActivityItem[]): Story[] {
 	return told;
 }
 
-/** The last days of every member who did something, the reader first. */
+/** The last days of every member who did something, the reader last. */
 export function buildStories(
 	activity: readonly FeedActivityItem[],
 	members: ReadonlyArray<{ id: string; name: string; active: boolean }>,
@@ -88,7 +88,7 @@ export function buildStories(
 		.filter((entry) => entry.stories.length > 0)
 		.sort(
 			(a, b) =>
-				Number(b.memberId === currentMemberId) - Number(a.memberId === currentMemberId) ||
+				Number(a.memberId === currentMemberId) - Number(b.memberId === currentMemberId) ||
 				newest(b).localeCompare(newest(a)),
 		);
 }

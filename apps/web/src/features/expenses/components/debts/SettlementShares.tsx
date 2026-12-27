@@ -55,7 +55,7 @@ export function SettlementShares({
 						return (
 							<li
 								key={split.id}
-								className="relative flex min-h-14 min-w-0 flex-wrap items-center gap-x-3 rounded-lg py-1.5 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-inset"
+								className="relative flex min-h-12 min-w-0 flex-wrap items-center gap-x-3 rounded-lg py-1.5 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-inset"
 							>
 								<ThingTile
 									thing={
@@ -63,7 +63,7 @@ export function SettlementShares({
 											? expensePicture(expense.description, expense.category, locale)
 											: 'receipt'
 									}
-									size={48}
+									size={40}
 								/>
 								<span className="flex min-w-[min(100%,7rem)] flex-1 flex-col">
 									<span className="text-sm font-semibold [overflow-wrap:break-word]">

@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
+import { Glyph } from '~/components/glyph';
 import { Tappable, Typography } from '~/components/ui';
-import { FONT, TOUCH } from '~/lib/theme';
+import { FONT, TOUCH, useColors } from '~/lib/theme';
 
 /** Heading of a page section: 20, with an optional word at the end that leads to all of it. */
 export function SectionHead({
@@ -37,6 +38,92 @@ export function SectionHead({
 					</Typography>
 				</Tappable>
 			) : null}
+		</View>
+	);
+}
+
+/**
+ * What is over or rarely needed, behind one row with its name and how much there is. The same rule
+ * as `Fold` of the web app: it never hides what waits for somebody, nor just a few rows.
+ */
+export function Fold({
+	title,
+	aside,
+	folds = true,
+	field = false,
+	children,
+}: {
+	title: string;
+	/** How much is inside, only while it is closed. */
+	aside?: string;
+	/** So few entries that hiding them would save nothing: they stay below a plain heading. */
+	folds?: boolean;
+	/** A field of a form that has an answer already: a row like the others, with the answer in bold. */
+	field?: boolean;
+	children: ReactNode;
+}) {
+	const colors = useColors();
+	const [open, setOpen] = useState(false);
+	// One more entry must not hide the few that were in sight.
+	const [wasFolding, setWasFolding] = useState(folds);
+	if (folds !== wasFolding) {
+		setWasFolding(folds);
+		if (folds) setOpen(true);
+	}
+	if (!folds)
+		return (
+			<View style={{ gap: 12 }}>
+				<SectionHead>{title}</SectionHead>
+				{children}
+			</View>
+		);
+	const arrow = (
+		<View style={open && { transform: [{ rotate: '180deg' }] }}>
+			<Glyph name="chevronDown" size={20} color={colors.mutedForeground} />
+		</View>
+	);
+	return (
+		<View style={{ gap: 4 }}>
+			<Tappable
+				accessibilityRole="button"
+				accessibilityLabel={aside && !open ? `${title}, ${aside}` : title}
+				accessibilityState={{ expanded: open }}
+				onPress={() => setOpen((value) => !value)}
+				scale={0.98}
+				style={{
+					flexDirection: 'row',
+					// With large text the number moves below the name instead of squeezing it.
+					flexWrap: field ? 'nowrap' : 'wrap',
+					alignItems: 'center',
+					columnGap: 8,
+					minHeight: 48,
+				}}
+			>
+				<View
+					style={{
+						flexDirection: 'row',
+						alignItems: 'center',
+						gap: 8,
+						maxWidth: field ? '60%' : '100%',
+					}}
+				>
+					<Typography variant={field ? 'body' : 'heading'} style={{ flexShrink: 1 }}>
+						{title}
+					</Typography>
+					{field ? null : arrow}
+				</View>
+				{field || (aside && !open) ? (
+					<Typography
+						variant={field ? 'strong' : 'meta'}
+						color={field ? 'foreground' : 'mutedForeground'}
+						style={{ flexGrow: 1, flexShrink: 1, textAlign: 'right' }}
+					>
+						{open ? null : aside}
+					</Typography>
+				) : null}
+				{field ? arrow : null}
+			</Tappable>
+			{open ? children : null}
 		</View>
 	);
 }

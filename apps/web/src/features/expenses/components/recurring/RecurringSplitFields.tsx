@@ -173,7 +173,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 								<Field
 									key={member.id}
 									orientation="horizontal"
-									className="min-h-14 flex-wrap gap-x-3 gap-y-1 py-1"
+									className="min-h-12 flex-wrap gap-x-3 gap-y-1 py-1"
 								>
 									<MemberAvatar name={member.name} size={32} />
 									<FieldLabel

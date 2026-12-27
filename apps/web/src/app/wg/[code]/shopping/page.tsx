@@ -13,7 +13,7 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { InventoryRestockPrompt } from '@/features/inventory/components/InventoryRestockPrompt';
-import { type InventoryItemDto, isBelowThreshold } from '@/features/inventory/inventory';
+import type { InventoryItemDto } from '@/features/inventory/inventory';
 import { EarlierPurchases } from '@/features/shopping/components/CartTray';
 import { ClearBoughtDialog } from '@/features/shopping/components/ClearBoughtDialog';
 import { QUICK_SHOPPING_ITEMS } from '@/features/shopping/components/constants';
@@ -23,7 +23,11 @@ import { ListSkeleton } from '@/features/shopping/components/ListSkeleton';
 import { ShoppingDock } from '@/features/shopping/components/ShoppingDock';
 import { ShoppingList } from '@/features/shopping/components/ShoppingList';
 import { ShoppingStatus } from '@/features/shopping/components/ShoppingStatus';
-import { ShelfSkeleton, SuggestionShelf } from '@/features/shopping/components/SuggestionShelf';
+import {
+	type Shelf,
+	ShelfSkeleton,
+	SuggestionShelf,
+} from '@/features/shopping/components/SuggestionShelf';
 import { useAisleOrder } from '@/features/shopping/components/use-aisle-order';
 import { useFreshPurchases } from '@/features/shopping/components/use-fresh-purchases';
 import { useTickedRows } from '@/features/shopping/components/use-ticked-rows';
@@ -38,6 +42,7 @@ const NextPayer = dynamic(() => import('./NextPayer').then((module) => module.Ne
 
 const NO_INVENTORY: InventoryItemDto[] = [];
 const NO_NAMES: string[] = [];
+const NONE_LOW: ReadonlySet<string> = new Set();
 /** Only the buyer's own purchases of the last hours trigger the restock prompt. */
 const RESTOCK_WINDOW_MS = MS_PER_DAY / 2;
 
@@ -71,7 +76,6 @@ export default function ShoppingPage() {
 	// Derived directly instead of mirrored via an effect: otherwise one frame
 	// renders with an empty pantry and the suggestions jump.
 	const inventory = cachedInventory?.items ?? NO_INVENTORY;
-	const low = inventory.filter(isBelowThreshold);
 	const { open, done, openItems, doneItems } = useMemo(() => splitShoppingItems(items), [items]);
 	const rows = useTickedRows(openItems, doneItems, shopping.toggleBought);
 	const openRows = useAisleOrder(rows.openRows, shopping.settled);
@@ -111,13 +115,61 @@ export default function ShoppingPage() {
 	const loading = initialLoading && items.length === 0;
 	const empty = !loading && !listUnknown && items.length === 0;
 
+	const listDone = !loading && !listUnknown && rows.openRows.length === 0;
+	// Without open items the page is about what to put on the list, and stays so for this visit.
+	const [offering, setOffering] = useState(listDone);
+	if (listDone && !offering) setOffering(true);
+	// Next to an open list only what runs low is worth a place; the input offers the rest.
+	const urgent: Shelf | null = shelf && {
+		label: { key: 'shopping.suggestions.lowStock' },
+		names: shelf.names.filter(
+			(name) => shelf.low.has(name) || shelf.label.key === 'shopping.suggestions.lowStock',
+		),
+		low: NONE_LOW,
+	};
+	const offered = offering ? shelf : urgent;
 	const shelfBlock = !loading && !listUnknown && (
 		<>
-			{shelf ? <SuggestionShelf {...shelf} onAdd={add.add} /> : <ShelfSkeleton />}
+			{offered ? <SuggestionShelf {...offered} onAdd={add.add} /> : offering && <ShelfSkeleton />}
 			<output className="sr-only">
 				{add.addedSuggestion && tSuggestions('added', { name: add.addedSuggestion })}
 			</output>
 		</>
+	);
+
+	/** The door to the supplies; the shelf above names what runs low. */
+	const supplies = !inventoryPending && (
+		<PlaceStrip
+			href={`/wg/${encodeURIComponent(wg.shareCode)}/supplies`}
+			title={t('supplies.title')}
+			detail={
+				inventory.length === 0
+					? t('supplies.empty')
+					: t('supplies.full', { count: inventory.length })
+			}
+		>
+			{inventory.slice(0, 3).map(({ id, name }) => (
+				<GroceryPhoto key={id} name={name} box={68} />
+			))}
+		</PlaceStrip>
+	);
+	/** One question at a time: the next purchase follows once this one is answered. */
+	const restock = (
+		<div className="empty:hidden [&>[role=status]>div+div]:hidden">
+			<InventoryRestockPrompt
+				items={inventory}
+				purchases={done.flatMap(({ id, name, boughtAt, boughtByMemberId }) =>
+					boughtAt !== null &&
+					boughtByMemberId === identity.memberId &&
+					now - Date.parse(boughtAt) < RESTOCK_WINDOW_MS
+						? [{ id, name, boughtAt }]
+						: [],
+				)}
+				shareCode={wg.shareCode}
+				memberId={identity.memberId}
+				onRestocked={refreshInventory}
+			/>
+		</div>
 	);
 
 	return (
@@ -135,23 +187,6 @@ export default function ShoppingPage() {
 						retryLabel={t('reload')}
 					/>
 				)}
-				{!inventoryPending && (
-					<PlaceStrip
-						href={`/wg/${encodeURIComponent(wg.shareCode)}/supplies`}
-						title={t('supplies.title')}
-						detail={
-							inventory.length === 0
-								? t('supplies.empty')
-								: low.length === 0
-									? t('supplies.full', { count: inventory.length })
-									: t('supplies.low', { name: low[0]?.name ?? '', more: low.length - 1 })
-						}
-					>
-						{(low.length > 0 ? low : inventory).slice(0, 3).map(({ id, name }) => (
-							<GroceryPhoto key={id} name={name} box={68} />
-						))}
-					</PlaceStrip>
-				)}
 				{members.filter((member) => member.active).length >= 2 &&
 					(hasSavedItem(open) || cart.items.length > 0) && (
 						<div className="flex flex-col gap-2 empty:hidden">
@@ -166,7 +201,7 @@ export default function ShoppingPage() {
 						</div>
 					)}
 				{loading && <ListSkeleton />}
-				{!loading && !listUnknown && rows.openRows.length === 0 && (
+				{listDone && (
 					<ShoppingStatus
 						openCount={open.length}
 						boughtByMe={cart.items.length}
@@ -174,6 +209,8 @@ export default function ShoppingPage() {
 					/>
 				)}
 				{empty && shelfBlock}
+				{items.length === 0 && restock}
+				{items.length === 0 && supplies}
 				{empty && (
 					<Empty className="p-0 pt-6 pb-6">
 						<SoloInviteRow centered />
@@ -201,8 +238,11 @@ export default function ShoppingPage() {
 						clearingBought={shopping.clearingBought}
 						onClearRequest={() => setClearConfirmOpen(true)}
 						queuedCount={shopping.queuedCount}
+						photosShown={shoppingNow || cart.items.length === 0}
 					>
+						{restock}
 						{shelfBlock}
+						{supplies}
 						{!shoppingNow && cart.items.length > 0 && <EarlierPurchases purchases={cart} />}
 						{/* Once an item is saved, flatmates have a reason to join. */}
 						{hasSavedItem(items) && (
@@ -214,22 +254,6 @@ export default function ShoppingPage() {
 						)}
 					</ShoppingList>
 				)}
-				{/* One question at a time: the next purchase follows once this one is answered. */}
-				<div className="empty:hidden [&>[role=status]>div+div]:hidden">
-					<InventoryRestockPrompt
-						items={inventory}
-						purchases={done.flatMap(({ id, name, boughtAt, boughtByMemberId }) =>
-							boughtAt !== null &&
-							boughtByMemberId === identity.memberId &&
-							now - Date.parse(boughtAt) < RESTOCK_WINDOW_MS
-								? [{ id, name, boughtAt }]
-								: [],
-						)}
-						shareCode={wg.shareCode}
-						memberId={identity.memberId}
-						onRestocked={refreshInventory}
-					/>
-				</div>
 			</StageSheet>
 			<ShoppingDock
 				cart={shoppingNow ? cart : null}

@@ -108,8 +108,6 @@ export default {
 		removeFilter: 'Retirer le filtre {name}',
 		showResults:
 			'{count, plural, =0 {Aucun élément} one {Afficher # élément} other {Afficher # éléments}}',
-		open: 'Encore en attente',
-		earlier: 'Plus tôt dans la journée',
 		visibleCount: '{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}',
 		today: 'Aujourd’hui',
 		yesterday: 'Hier',

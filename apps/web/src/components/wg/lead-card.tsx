@@ -5,12 +5,12 @@ import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
 
 /** The head of a page: words on the left, one large photo in the same place on the right, no box around them. */
-export const LEAD_CARD = '@container relative isolate flex min-h-38 min-w-0 shrink-0 flex-col';
+export const LEAD_CARD = '@container relative isolate flex min-h-30 min-w-0 shrink-0 flex-col';
 /** Width of the words; doubled text gets the whole width. */
 export const LEAD_WORDS = 'w-[58%] @max-[14rem]:w-full';
-export const LEAD_TITLE = 'text-[1.75rem] leading-[1.1] font-cut break-words hyphens-auto';
+export const LEAD_TITLE = 'text-2xl leading-[1.1] font-cut break-words hyphens-auto';
 /** Optical size of the photo in it. */
-export const LEAD_BOX = 148;
+export const LEAD_BOX = 116;
 
 /** Place of the photo. In a `PersonPanel` the thing is larger and looks out over the top edge. */
 export function LeadPhoto({

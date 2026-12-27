@@ -1,6 +1,7 @@
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
+import { capitalised } from '@/features/chores/components/chore-cadence';
 import { choreThing } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph, type GlyphName } from '~/components/glyph';
@@ -235,6 +236,16 @@ const CUSTOM_MIN = 2;
 export const isPreset = (value: Cadence) =>
 	PRESETS.some(({ count, unit }) => count === value.count && unit === value.unit);
 
+const NAMED = {
+	days: 'chores.cadence.daily',
+	weeks: 'chores.cadence.weekly',
+	months: 'chores.cadence.monthly',
+} as const;
+
+/** A rhythm on its own, as a chip or as the answer of its row. */
+export const cadenceLabel = (value: Cadence, t: ReturnType<typeof useT>) =>
+	capitalised(value.count === 1 ? t(NAMED[value.unit]) : everyText(value, t));
+
 /** `custom` shows the stepper for every rhythm the presets leave out. */
 export function CadencePicker({
 	value,
@@ -246,24 +257,19 @@ export function CadencePicker({
 	onChange: (value: Cadence, custom: boolean) => void;
 }) {
 	const t = useT();
-	const named = {
-		days: t('chores.cadence.daily'),
-		weeks: t('chores.cadence.weekly'),
-		months: t('chores.cadence.monthly'),
-	};
 	return (
 		<View style={{ gap: 12 }}>
 			<View accessibilityRole="radiogroup" style={styles.chips}>
 				{PRESETS.map((preset) => (
 					<Chip
 						key={`${preset.count}${preset.unit}`}
-						label={preset.count === 1 ? named[preset.unit] : everyText(preset, t)}
+						label={cadenceLabel(preset, t)}
 						selected={!custom && preset.count === value.count && preset.unit === value.unit}
 						onPress={() => onChange(preset, false)}
 					/>
 				))}
 				<Chip
-					label={t('native.choreOtherRhythm')}
+					label={capitalised(t('native.choreOtherRhythm'))}
 					selected={custom}
 					onPress={() => {
 						if (!custom) onChange({ count: CUSTOM_START, unit: value.unit }, true);

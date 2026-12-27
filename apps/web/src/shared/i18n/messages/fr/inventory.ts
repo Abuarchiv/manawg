@@ -57,7 +57,6 @@ export default {
 	},
 	sheet: {
 		list: 'Liste de courses',
-		listed: 'Inscrit',
 		usage: 'Utilisé',
 		usageValue: '{count, plural, one {# fois en 30 jours} other {# fois en 30 jours}}',
 		edit: 'Modifier',
@@ -79,7 +78,6 @@ export default {
 		title: 'Réassort rapide',
 		description: 'Chaque toucher augmente le stock immédiatement.',
 		inStock: '{amount} en stock',
-		afterwards: 'puis {amount}',
 		done: 'Stock refait',
 		close: 'Fermer',
 		failed: 'Impossible de réapprovisionner «\u00a0{name}\u00a0»',

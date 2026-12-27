@@ -8,7 +8,7 @@ export default {
 	page: {
 		title: 'Calendario',
 		count: '{count, plural, one {# evento del piso} other {# eventos del piso}}',
-		month: 'Mes',
+		month: 'Calendario',
 		reload: 'Recargar calendario',
 		today: 'Hoy',
 		loading: 'Cargando eventos',
@@ -85,6 +85,8 @@ export default {
 		location: 'Lugar',
 		locationPlaceholder: 'Lugar, p. ej. cocina',
 		note: 'Nota',
+		more: 'Más',
+		moreHint: 'Lugar, nota',
 		fromTitle: 'Del título: {when}',
 		removeSuggestion: 'Quitar sugerencia',
 		errors: {
@@ -183,8 +185,7 @@ export default {
 		androidTitle: 'Google Calendar',
 		androidSteps:
 			'Abre Google Calendar en el navegador de un ordenador. Haz clic en el signo más junto a «Otros calendarios», elige «Desde URL» y pega el enlace. Después el calendario aparece también en tu móvil.',
-		scopeNote:
-			'Solo incluye los eventos del piso. Las tareas del plan de limpieza se quedan en ManaWG.',
+		scopeNote: 'Las tareas de limpieza no están incluidas.',
 		create: 'Crear enlace',
 		rotateTitle: '¿Renovar el enlace?',
 		rotateBody:

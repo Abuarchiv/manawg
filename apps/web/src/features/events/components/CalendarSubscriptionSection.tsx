@@ -151,7 +151,9 @@ export function CalendarSubscriptionSection({ encodedShareCode }: { encodedShare
 								</div>
 							</>
 						)}
-						<p className="text-sm text-muted-foreground">{t('scopeNote')}</p>
+						<p className={cn('text-meta text-muted-foreground', !subscription && 'text-center')}>
+							{t('scopeNote')}
+						</p>
 					</div>
 					<DrawerFooter className={SHEET_FOOTER}>
 						{subscription ? (

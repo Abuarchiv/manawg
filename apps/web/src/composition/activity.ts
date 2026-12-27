@@ -13,7 +13,6 @@ import {
 import type { ActivityChange, ActivityItem } from './activity-types';
 
 export {
-	type ActivityReminder,
 	getActivityReminders,
 	REMINDER_ANNOUNCEMENT_KINDS,
 } from './activity-reminders';

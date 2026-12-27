@@ -7,16 +7,23 @@ import { MS_PER_DAY } from '@/core/utils/time';
 import { dueAtForDay } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
-import { dateTimeFormat } from '@/shared/i18n/intl';
-import { CadencePicker, ChoreTitle, isPreset, StarterPicker } from '~/components/chore-form';
+import {
+	CadencePicker,
+	ChoreTitle,
+	cadenceLabel,
+	isPreset,
+	StarterPicker,
+} from '~/components/chore-form';
+import { Fold } from '~/components/section-head';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
-import { Button, ErrorText, Labelled, Typography } from '~/components/ui';
+import { Button, ErrorText, Labelled } from '~/components/ui';
 import { WeekStrip } from '~/components/week-strip';
 import { api, errorCode } from '~/lib/api';
-import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf, everyText } from '~/lib/chore-text';
+import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf } from '~/lib/chore-text';
+import { dayLabel } from '~/lib/day-label';
 import { errorFeedback, successFeedback, tapFeedback } from '~/lib/haptics';
-import { locale, useT } from '~/lib/i18n';
+import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath } from '~/lib/queries';
@@ -33,11 +40,6 @@ const PART_OF_CODE: Record<string, Part> = {
 	interval_invalid: 'cadence',
 	due_date_invalid: 'day',
 };
-
-/** Keeps the sentence at the bottom short; the field above shows the whole title. */
-const SUMMARY_TITLE_MAX = 40;
-
-const weekday = dateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
 
 /** The flat's calendar day `offset` days from today, as `YYYY-MM-DD`. */
 function dayKeyAt(offset: number): string {
@@ -127,25 +129,6 @@ export default function NewChore() {
 		}
 	}
 
-	const start = t('native.choreStart', {
-		day: day === 0 ? 'today' : day === 1 ? 'tomorrow' : 'later',
-		weekday: weekday.format(new Date(`${dayKeyAt(day)}T12:00:00Z`)),
-	});
-	const name = title.trim();
-	const shortName =
-		name.length > SUMMARY_TITLE_MAX ? `${name.slice(0, SUMMARY_TITLE_MAX).trimEnd()}…` : name;
-	const summary = [
-		t('native.choreSummary', {
-			title: name ? t('native.choreQuoted', { title: shortName }) : t('native.choreUntitled'),
-			start,
-			cadence: everyText(cadence, t),
-		}),
-		t('native.choreStarter', {
-			who: starterId === null ? 'nobody' : starterId === flat.memberId ? 'self' : 'other',
-			name: find(starterId)?.name ?? '',
-		}),
-	].join('\n');
-
 	return (
 		<Sheet
 			title={t('chores.form.title')}
@@ -191,34 +174,34 @@ export default function NewChore() {
 					/>
 					<ErrorText>{errorOf('starter')}</ErrorText>
 				</Labelled>
-				<Labelled label={t('chores.form.rhythm')}>
-					<CadencePicker
-						value={cadence}
-						custom={custom}
-						onChange={(next, isCustom) => {
-							setCadence(next);
-							setCustom(isCustom);
-							clear('cadence');
-						}}
-					/>
+				{/* These have an answer already: the row says it, a tap changes it. */}
+				<View>
+					<Fold field title={t('chores.form.rhythm')} aside={cadenceLabel(cadence, t)}>
+						<CadencePicker
+							value={cadence}
+							custom={custom}
+							onChange={(next, isCustom) => {
+								setCadence(next);
+								setCustom(isCustom);
+								clear('cadence');
+							}}
+						/>
+					</Fold>
 					<ErrorText>{errorOf('cadence')}</ErrorText>
-				</Labelled>
-				<Labelled label={t('chores.form.firstDue')}>
-					<WeekStrip
-						chores={[]}
-						counts={false}
-						selected={day}
-						onSelect={(offset) => {
-							tapFeedback();
-							setDay(offset);
-							clear('day');
-						}}
-					/>
+					<Fold field title={t('chores.form.firstDue')} aside={dayLabel(dayKeyAt(day), t)}>
+						<WeekStrip
+							chores={[]}
+							counts={false}
+							selected={day}
+							onSelect={(offset) => {
+								tapFeedback();
+								setDay(offset);
+								clear('day');
+							}}
+						/>
+					</Fold>
 					<ErrorText>{errorOf('day')}</ErrorText>
-				</Labelled>
-				<Typography variant="meta" color="mutedForeground">
-					{summary}
-				</Typography>
+				</View>
 			</ScrollView>
 		</Sheet>
 	);

@@ -9,7 +9,7 @@ import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Expense } from '@/features/expenses/expense-types';
 import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
-import { ExpenseLines } from './StatementExpenses';
+import { ExpenseLines } from './ExpenseLines';
 
 /** What the month went into: one row per category; a tap shows its expenses below it. */
 export function StatementSpending({
@@ -42,11 +42,11 @@ export function StatementSpending({
 							tabIndex={0}
 							aria-expanded={open}
 							onClick={() => setPicked(open ? null : category)}
-							className="flex min-h-15 min-w-0 items-center gap-3 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
+							className="flex min-h-13 min-w-0 items-center gap-3 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
 							<ThingTile
 								thing={CATEGORY_THINGS[category]}
-								size={48}
+								size={40}
 								className="@max-[12rem]:hidden"
 							/>
 							<span className="flex min-w-0 flex-1 flex-col">

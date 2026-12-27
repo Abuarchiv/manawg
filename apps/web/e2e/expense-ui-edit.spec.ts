@@ -449,18 +449,29 @@ test.describe('expense edit payer', () => {
 		);
 	});
 
+	test('adding an expense never goes on with an edit that was left open', async ({ page }) => {
+		await openExpenses(page, [expense]);
+		await editExpense(page, expense.description);
+		await page.getByLabel('Beschreibung').fill('Halbfertig');
+		await page.goto(`/wg/${SHARE_CODE}/expenses?new=1`);
+
+		const form = page.getByRole('dialog');
+		await expect(form.getByRole('heading', { name: 'Neue Ausgabe' })).toBeVisible();
+		await expect(form.getByLabel('Beschreibung')).toHaveValue('');
+		await form.getByRole('button', { name: 'Schließen' }).click();
+
+		await page.getByRole('button', { name: /^Halbfertig/ }).click();
+		await expect(form.getByRole('heading', { name: 'Ausgabe bearbeiten' })).toBeVisible();
+	});
+
 	test('locks the payer and preserves departed shares while editing an expense', async ({
 		page,
 	}) => {
 		await openExpenses(page, [expense]);
 		await editExpense(page, expense.description);
 
-		await expect(page.getByLabel('Bezahlt von')).toBeDisabled();
-		await expect(
-			page.getByText(
-				'Die zahlende Person kann bei einer bestehenden Ausgabe nicht geändert werden.',
-			),
-		).toBeVisible();
+		await expect(page.getByLabel('Bezahlt von')).toHaveCount(0);
+		await expect(page.getByText('Lässt sich nachträglich nicht ändern.')).toBeVisible();
 		const equalToggle = page.getByLabel('Aufteilung: Gleichmäßig');
 		await expect(equalToggle).toBeDisabled();
 		await expect(

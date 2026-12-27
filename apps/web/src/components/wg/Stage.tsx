@@ -23,7 +23,7 @@ export function Stage({ children, className }: { children: ReactNode; className?
 /** The body of a page. Below a stage it is a white sheet with round top corners. */
 export function StageSheet({ children, className }: { children: ReactNode; className?: string }) {
 	return (
-		<div className={cn('stage-sheet flex min-w-0 flex-col gap-6 px-5 pt-1 pb-4', className)}>
+		<div className={cn('stage-sheet flex min-w-0 flex-col gap-5 px-5 pt-1 pb-4', className)}>
 			{children}
 		</div>
 	);

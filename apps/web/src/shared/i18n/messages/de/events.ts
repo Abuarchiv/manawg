@@ -5,7 +5,7 @@ export default {
 	page: {
 		title: 'Kalender',
 		count: '{count, plural, one {# WG-Termin} other {# WG-Termine}}',
-		month: 'Monat',
+		month: 'Kalender',
 		reload: 'Kalender erneut laden',
 		today: 'Heute',
 		loading: 'Termine werden geladen',
@@ -82,6 +82,8 @@ export default {
 		location: 'Ort',
 		locationPlaceholder: 'Ort, z. B. Küche',
 		note: 'Notiz',
+		more: 'Mehr',
+		moreHint: 'Ort, Notiz',
 		fromTitle: 'Aus dem Titel: {when}',
 		removeSuggestion: 'Vorschlag entfernen',
 		errors: {
@@ -180,7 +182,7 @@ export default {
 		androidTitle: 'Google Kalender',
 		androidSteps:
 			'Öffne Google Kalender am Computer im Browser. Klicke neben „Weitere Kalender“ auf das Plus, wähle „Per URL“ und setze den Link ein. Danach erscheint der Kalender auch auf deinem Handy.',
-		scopeNote: 'Enthalten sind nur WG-Termine. Aufgaben aus dem Putzplan bleiben in ManaWG.',
+		scopeNote: 'Putzaufgaben sind nicht dabei.',
 		create: 'Link erstellen',
 		rotateTitle: 'Link erneuern?',
 		rotateBody: 'Der bisherige Link gilt dann sofort nicht mehr. Kalender-Apps brauchen den neuen.',

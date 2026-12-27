@@ -9,8 +9,7 @@ export default {
 		supplies: {
 			title: 'Supplies',
 			empty: 'See at a glance what is at home',
-			full: '{count, plural, one {# item} other {# items}}, nothing running low',
-			low: '{more, plural, =0 {{name} is running low} one {{name} and # more item are running low} other {{name} and # more items are running low}}',
+			full: '{count, plural, one {# item} other {# items}}',
 		},
 		title: 'Shopping',
 		reload: 'Reload list',
@@ -69,7 +68,6 @@ export default {
 		saving: 'Saving…',
 		markBought: 'Mark as bought',
 		reopen: 'Put back on the list',
-		addAsExpense: 'Add as expense',
 		menuAria: 'More actions: {name}',
 		remove: 'Remove item',
 		removeTitle: 'Remove “{name}” for good?',

@@ -76,8 +76,8 @@ export function ConsentClient({ authorizationId }: { authorizationId: string }) 
 		return (
 			<EntryFrame title={t('title')} headingId="consent-heading" photo="sphinx" tall>
 				<output aria-live="polite" aria-label={label} className="flex flex-col gap-2.5">
-					<Skeleton className="h-13 w-full rounded-full" />
-					<Skeleton className="h-13 w-full rounded-full" />
+					<Skeleton className="h-12 w-full rounded-full" />
+					<Skeleton className="h-12 w-full rounded-full" />
 					<span className="sr-only">{label}</span>
 				</output>
 			</EntryFrame>

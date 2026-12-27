@@ -11,6 +11,7 @@ import {
 	setupMember,
 	skipUnlessDbDown,
 	skipUnlessFixtures,
+	unfoldDangerZone,
 } from './support/helpers';
 
 test.describe('settings access responsive', () => {
@@ -49,11 +50,12 @@ test.describe('settings access responsive', () => {
 		await mockMemberRole(page, () => viewerIsAdmin);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 
-		const newInvite = page.getByRole('button', { name: 'Neue Einladung', exact: true });
+		const newInvite = page.getByRole('button', { name: 'Einladen', exact: true });
 		const deleteWg = page.getByRole('button', { name: 'Komplette WG für alle löschen' });
 		const leaveWg = page.getByRole('button', { name: 'WG verlassen', exact: true });
 		// Any member may invite and leave; the admin-only actions are not even offered.
 		await expect(newInvite).toBeEnabled();
+		await unfoldDangerZone(page);
 		await expect(leaveWg).toBeEnabled();
 		await expect(deleteWg).toHaveCount(0);
 		await openFlatmate(page, 'Mira');
@@ -65,6 +67,7 @@ test.describe('settings access responsive', () => {
 		viewerIsAdmin = true;
 		await page.getByRole('link', { name: 'Zugang', exact: true }).click();
 		await page.reload();
+		await unfoldDangerZone(page);
 		await expect(deleteWg).toBeEnabled();
 		await expect(leaveWg).toHaveCount(0);
 		await expect(page.getByText('Übergib zuerst die Admin-Rolle', { exact: false })).toBeVisible();
@@ -90,6 +93,7 @@ test.describe('settings access responsive', () => {
 				: route.continue(),
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
+		await unfoldDangerZone(page);
 		await page.getByRole('button', { name: 'Komplette WG für alle löschen', exact: true }).click();
 		await page.getByLabel('WG-Code', { exact: true }).fill(FIXTURE_WG.shareCode);
 		await page.getByRole('button', { name: 'WG löschen', exact: true }).click();
@@ -130,6 +134,7 @@ test.describe('settings access responsive', () => {
 		);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 
+		await unfoldDangerZone(page);
 		await page.getByRole('button', { name: 'WG verlassen', exact: true }).click();
 		const confirmLeave = page.getByRole('button', {
 			name: 'Verlassen: WG verlassen',
@@ -190,10 +195,9 @@ test.describe('settings data summary responsive', () => {
 					});
 				}
 
-				// The tiles stand in a strip that scrolls sideways: each one has to come fully into view.
-				const tiles = page.getByRole('region', { name: 'Einzeln als CSV' });
+				await page.getByRole('button', { name: /^Einzeln als CSV/ }).click();
 				for (const name of ['Ausgaben', 'Abwesenheiten']) {
-					const tile = tiles.getByRole('button', { name: `${name} als CSV exportieren` });
+					const tile = page.getByRole('button', { name: `${name} als CSV exportieren` });
 					await tile.scrollIntoViewIfNeeded();
 					const box = await tile.boundingBox();
 					if (!box) throw new Error(`${name} has no layout box`);
@@ -346,6 +350,7 @@ test.describe('settings pending switches', () => {
 				: route.fulfill({ json: { ok: true } });
 		});
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
+		await page.getByRole('button', { name: 'Themen und Ruhezeit' }).click();
 		const topic = (name: string) => page.getByRole('switch', { name, exact: true });
 		const chores = topic('Putzplan');
 		const expenses = topic('Ausgaben');
@@ -405,7 +410,7 @@ test.describe('settings header focus obscured', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 		await dismissOnboarding(page);
 
-		const target = page.getByRole('button', { name: 'Neue Einladung', exact: true });
+		const target = page.getByRole('button', { name: 'Einladen', exact: true });
 		await expect(target).toBeVisible();
 		await page.waitForLoadState('networkidle');
 

@@ -58,9 +58,9 @@ export function BalancesSheet({
 							return (
 								<li
 									key={`${member.currency}-${member.memberId}`}
-									className="flex min-h-14.5 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
+									className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 								>
-									<MemberAvatar name={member.memberName} size={48} />
+									<MemberAvatar name={member.memberName} size={40} />
 									<span className="flex min-w-[min(100%,7rem)] flex-1 flex-wrap items-baseline justify-between gap-x-3">
 										<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
 											{isMe(member) ? t('balances.you') : member.memberName}
@@ -95,7 +95,7 @@ export function BalancesSheet({
 								{others.map((debt) => (
 									<li
 										key={debtKey(debt)}
-										className="flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
+										className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 									>
 										<span aria-hidden className="flex shrink-0 -space-x-2">
 											<MemberAvatar name={debt.fromName} size={32} />

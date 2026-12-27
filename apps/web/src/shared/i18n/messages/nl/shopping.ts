@@ -9,8 +9,7 @@ export default {
 		supplies: {
 			title: 'Voorraad',
 			empty: 'Zie in één oogopslag wat er in huis is',
-			full: '{count, plural, one {# artikel} other {# artikelen}}, niets raakt op',
-			low: '{more, plural, =0 {{name} raakt op} one {{name} en nog # artikel raken op} other {{name} en nog # artikelen raken op}}',
+			full: '{count, plural, one {# artikel} other {# artikelen}}',
 		},
 		title: 'Boodschappen',
 		reload: 'Lijst opnieuw laden',
@@ -69,7 +68,6 @@ export default {
 		saving: 'Opslaan…',
 		markBought: 'Als gekocht markeren',
 		reopen: 'Terug op de lijst',
-		addAsExpense: 'Als uitgave toevoegen',
 		menuAria: 'Meer acties: {name}',
 		remove: 'Artikel verwijderen',
 		removeTitle: '“{name}” definitief verwijderen?',

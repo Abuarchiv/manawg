@@ -43,7 +43,7 @@ export function ProfileTab({
 						<RowLink
 							key={id}
 							href={hash}
-							lead={<ThingTile thing={THINGS[id]} size={48} />}
+							lead={<ThingTile thing={THINGS[id]} size={40} />}
 							label={m({ key: label })}
 							detail={tMore(id)}
 						/>

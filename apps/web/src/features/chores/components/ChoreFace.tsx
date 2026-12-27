@@ -56,8 +56,13 @@ export function LineFace({
 	pushed,
 	onOpen,
 	action,
+	whole = false,
 	children,
-}: FaceProps & { action?: ReactNode }) {
+}: FaceProps & {
+	action?: ReactNode;
+	/** The words keep their room on a narrow phone too; the action moves below them. */
+	whole?: boolean;
+}) {
 	const locale = useLocale() as Locale;
 	return (
 		<>
@@ -67,7 +72,8 @@ export function LineFace({
 				aria-haspopup="dialog"
 				onClick={(event) => onOpen(chore.id, event.currentTarget.querySelector('img'))}
 				className={cn(
-					'flex min-h-14 min-w-[min(4.5rem+11ch,100%)] max-[350px]:min-w-[min(4.5rem+6ch,100%)] flex-1 items-center gap-3 rounded-2xl text-left',
+					'flex min-h-12 min-w-[min(4.5rem+11ch,100%)] flex-1 items-center gap-3 rounded-2xl text-left',
+					!whole && 'max-[350px]:min-w-[min(4.5rem+6ch,100%)]',
 					PRESS,
 				)}
 			>

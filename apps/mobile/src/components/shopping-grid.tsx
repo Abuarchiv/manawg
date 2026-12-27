@@ -9,9 +9,9 @@ const GAP_Y = 12;
 /** Narrowest a tile gets before large text takes a column away. */
 const MIN_TILE = 88;
 /** Optical size of the photo in a tile. */
-const PHOTO_BOX = 96;
+const PHOTO_BOX = 80;
 /** A single column is no taller than a tile of three. */
-const MAX_HEIGHT = 120;
+const MAX_HEIGHT = 96;
 
 const GridContext = createContext(0);
 
@@ -73,7 +73,7 @@ export function Tile({
 }) {
 	const colors = useColors();
 	const tile = use(GridContext);
-	const box = Math.min(PHOTO_BOX, Math.round(tile * 0.9));
+	const box = Math.min(PHOTO_BOX, Math.round(tile * 0.75));
 	return (
 		<Tappable
 			accessibilityRole={state ? 'checkbox' : 'button'}
@@ -92,7 +92,7 @@ export function Tile({
 			<View
 				style={{
 					width: tile,
-					height: Math.min(tile, MAX_HEIGHT),
+					height: Math.min(Math.round(tile * 0.8), MAX_HEIGHT),
 					alignItems: 'center',
 					justifyContent: 'center',
 					borderRadius: RADIUS.card,

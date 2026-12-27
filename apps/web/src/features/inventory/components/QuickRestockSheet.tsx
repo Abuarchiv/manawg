@@ -11,7 +11,6 @@ import { ThingTile } from '@/components/ui/thing';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import {
-	clampQuantity,
 	type InventoryItemDto,
 	type InventoryMutationItemDto,
 	quickRestockCandidates,
@@ -143,13 +142,13 @@ export function QuickRestockSheet({
 										}
 									>
 										{/* The button moves below the text at large font sizes instead of squeezing the name. */}
-										<div className="flex min-h-15 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-[min(1.25rem,6vw)] py-1.5">
+										<div className="flex min-h-13 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-[min(1.25rem,6vw)] py-1.5">
 											<span
 												id={`quick-photo-${item.id}`}
 												aria-hidden
 												className="mr-1.5 flex shrink-0"
 											>
-												<ThingTile thing={groceryThing(item.name, locale) ?? 'box'} size={48} />
+												<ThingTile thing={groceryThing(item.name, locale) ?? 'box'} size={40} />
 											</span>
 											<span className="flex min-w-[min(6.5rem,50%)] flex-1 flex-col">
 												<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto">
@@ -178,20 +177,7 @@ export function QuickRestockSheet({
 																{t('inStock', { amount: stockText })}
 															</span>
 														) : (
-															<>
-																{/* A line breaks between now and then, not inside one of them. */}
-																<span className="inline-block">
-																	{t('inStock', { amount: stockText })},
-																</span>{' '}
-																<span className="inline-block">
-																	{t('afterwards', {
-																		amount: quantityText(
-																			clampQuantity(item.quantity + amount),
-																			item.unit,
-																		),
-																	})}
-																</span>
-															</>
+															t('inStock', { amount: stockText })
 														)}
 													</span>
 												</span>

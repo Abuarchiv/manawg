@@ -7,6 +7,7 @@ export default {
 	loading: 'Laden…',
 	reload: 'Opnieuw laden',
 	opensInNewTab: '{label} (opent in een nieuw tabblad)',
+	more: 'nog {count, number}',
 	unknownPerson: 'Onbekend',
 	errors: {
 		withSubject: '{subject}: {detail}',

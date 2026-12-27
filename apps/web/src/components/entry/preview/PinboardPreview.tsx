@@ -24,7 +24,7 @@ function Post({
 	return (
 		<li className="@container -mx-5 px-5 py-4">
 			<div className="flex gap-3">
-				<MemberAvatar name={name} size={48} className="@max-[14rem]:hidden" />
+				<MemberAvatar name={name} size={40} className="@max-[14rem]:hidden" />
 				<div className="flex min-w-0 flex-1 flex-col gap-2">
 					<p className="text-body">
 						<b className="font-bold">{name}</b>{' '}

@@ -15,10 +15,11 @@ import {
 import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
 import { expenseSaveError, splitInputError } from '@/features/expenses/expense-errors';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
-import { AmountInput, CategoryStrip, PayerPicker, SplitFaces } from '~/components/expense-form';
+import { AmountInput, CategoryPicker, PayerPicker, SplitFaces } from '~/components/expense-form';
+import { Fold } from '~/components/section-head';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
-import { Button, ErrorText, Field, Labelled } from '~/components/ui';
+import { Button, ErrorText, Field } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
 import { equalSplits, expenseRequest } from '~/lib/expense-request';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
@@ -68,6 +69,11 @@ export default function NewExpense() {
 		lastCategory: null,
 		ui: locale,
 	});
+	const category = chosenCategory ?? suggestedCategory;
+	const nameOf = (id: string) =>
+		id === flat.memberId
+			? t('expenses-form.fields.you')
+			: (members.find((member) => member.id === id)?.name ?? '');
 	const participants = members.filter((member) => !excluded.includes(member.id));
 	const euros = parseEuroAmount(amount, locale);
 	const amountCents = euros === null ? 0 : eurosToCents(euros);
@@ -172,7 +178,7 @@ export default function NewExpense() {
 					ref={amountField}
 					value={amount}
 					error={errors.amount ?? null}
-					picture={expensePicture(description, chosenCategory ?? suggestedCategory, locale)}
+					picture={expensePicture(description, category, locale)}
 					share={own > 0 ? formatEuroCents(own, 'EUR', { locale }) : null}
 					onSubmitEditing={() => descriptionField.current?.focus()}
 					onChangeText={(text) => {
@@ -193,13 +199,39 @@ export default function NewExpense() {
 					}}
 					maxLength={DESCRIPTION_MAX_LENGTH}
 				/>
-				<CategoryStrip value={chosenCategory ?? suggestedCategory} onChange={setChosenCategory} />
+				{/* These have an answer already: the row says it, a tap changes it. */}
 				<View
 					onLayout={({ nativeEvent }) => {
 						splitTop.current = nativeEvent.layout.y;
 					}}
 				>
-					<Labelled label={t('expenses-form.split.toggleAria')}>
+					<Fold
+						field
+						title={t('expenses-form.fields.category')}
+						aside={t(`expenses.categories.${category}`)}
+					>
+						<CategoryPicker value={category} onChange={setChosenCategory} />
+					</Fold>
+					<Fold field title={t('expenses-form.fields.paidBy')} aside={nameOf(payerId)}>
+						<PayerPicker
+							people={members}
+							meId={flat.memberId}
+							value={payerId}
+							onChange={(id) => {
+								setPayerId(id);
+								clear('split');
+							}}
+						/>
+					</Fold>
+					<Fold
+						field
+						title={t('expenses-form.split.toggleAria')}
+						aside={
+							excluded.length > 0
+								? participantIds.map(nameOf).join(', ')
+								: t('expenses-form.split.equal')
+						}
+					>
 						<SplitFaces
 							people={members}
 							meId={flat.memberId}
@@ -207,20 +239,9 @@ export default function NewExpense() {
 							cents={cents}
 							onToggle={toggleParticipant}
 						/>
-						<ErrorText>{errors.split ?? null}</ErrorText>
-					</Labelled>
+					</Fold>
+					<ErrorText>{errors.split ?? null}</ErrorText>
 				</View>
-				<Labelled label={t('expenses-form.fields.paidBy')}>
-					<PayerPicker
-						people={members}
-						meId={flat.memberId}
-						value={payerId}
-						onChange={(id) => {
-							setPayerId(id);
-							clear('split');
-						}}
-					/>
-				</Labelled>
 			</ScrollView>
 		</Sheet>
 	);

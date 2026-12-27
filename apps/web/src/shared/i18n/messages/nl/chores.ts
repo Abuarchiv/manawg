@@ -13,6 +13,7 @@ export default {
 		today: 'Vandaag',
 		overdue: 'Nog open',
 		next: 'Binnenkort',
+		later: 'Later',
 	},
 	week: {
 		label: 'Agenda',
@@ -131,7 +132,6 @@ export default {
 		you: 'Jij',
 		unassigned: 'Nog niemand',
 		assignedSr: 'Toegewezen aan:',
-		assigneeAway: '{name} is afwezig',
 		assigneeAwayShort: '{name} weg',
 		away: 'Dan weg',
 		free: 'Niet toegewezen',
@@ -196,6 +196,8 @@ export default {
 		saving: 'Opslaan…',
 	},
 	details: {
+		more: 'Meer',
+		moreHint: 'Vertraging, moeite, notitie',
 		schedule: 'Als het later gebeurt',
 		floating: 'Dag verschuiven',
 		fixed: 'Dag aanhouden',
@@ -206,17 +208,15 @@ export default {
 	},
 	fairness: {
 		title: 'Wie doet wat',
-		openAria: 'Wie doet wat: {list}',
 		doneIn: 'Gedaan in {month}',
 		current:
 			'{away, select, true {afwezig} other {{count, plural, =0 {niets gepland} one {# taak gepland} other {# taken gepland}}}}',
 		bestFor: 'Een nieuwe taak past het best bij {who, select, self {jou} other {{name}}}',
-		how: 'Wie het minst te doen heeft, is als volgende aan de beurt. Moeite en frequentie tellen mee; wie die dag weg is, wordt overgeslagen.',
+		how: 'Moeite, frequentie en afwezigheid tellen mee.',
 	},
 	absence: {
 		title: 'Afwezigheid',
 		add: 'Afwezigheid invoeren',
-		away: 'Afwezig',
 		more: '{count, plural, one { en nog #} other { en nog #}}',
 		emptyTitle: 'Niemand is weg',
 		explain: 'Wie weg is, krijgt in die periode geen nieuwe taken.',
@@ -297,6 +297,7 @@ export default {
 		title: 'Nog geen taken',
 		body: 'Bepaal wat er bij jullie in huis regelmatig moet gebeuren.',
 		suggestions: 'Suggesties',
+		more: 'Meer suggesties',
 		own: 'Eigen taak',
 		add: '{count, plural, one {# taak toevoegen} other {# taken toevoegen}}',
 		created: '{count, plural, one {# taak toegevoegd.} other {# taken toegevoegd.}}',
@@ -330,7 +331,6 @@ export default {
 		noOwnChore: 'Er is nu geen taak aan je toegewezen.',
 		dayFree: 'Voor deze dag staat er niets.',
 		addForDay: 'Taak voor deze dag toevoegen',
-		following: 'Daarna',
 		add: 'Schoonmaaktaak toevoegen',
 	},
 	actions: {

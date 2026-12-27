@@ -13,6 +13,7 @@ export default {
 		today: 'Bugün',
 		overdue: 'Hâlâ açık',
 		next: 'Yaklaşanlar',
+		later: 'Daha sonra',
 	},
 	week: {
 		label: 'Takvim',
@@ -126,7 +127,6 @@ export default {
 		you: 'Sen',
 		unassigned: 'Henüz kimse yok',
 		assignedSr: 'Sorumlu:',
-		assigneeAway: '{name} evde değil',
 		assigneeAwayShort: '{name} yok',
 		away: 'O gün yok',
 		free: 'Atanmamış',
@@ -192,6 +192,8 @@ export default {
 		saving: 'Kaydediliyor…',
 	},
 	details: {
+		more: 'Diğer',
+		moreHint: 'Gecikme, zahmet, not',
 		schedule: 'Geç yapılırsa',
 		floating: 'Günü kaydır',
 		fixed: 'Günü koru',
@@ -202,17 +204,15 @@ export default {
 	},
 	fairness: {
 		title: 'Dağılım',
-		openAria: 'Dağılımı gör: {list}',
 		doneIn: '{month} ayında tamamlanan',
 		current:
 			'{away, select, true {evde değil} other {{count, plural, =0 {planlanmış görev yok} one {# görev planlı} other {# görev planlı}}}}',
 		bestFor: 'Yeni görev için en uygun: {who, select, self {sen} other {{name}}}',
-		how: 'Sıra en az işi olana gelir. Zahmet ve sıklık hesaba katılır, o gün evde olmayan atlanır.',
+		how: 'Zahmet, sıklık ve evde olunmayan günler sayılır.',
 	},
 	absence: {
 		title: 'Evde olmayanlar',
 		add: 'Evde olmama kaydı ekle',
-		away: 'Evde değil',
 		more: '{count, plural, one { ve # kişi daha} other { ve # kişi daha}}',
 		emptyTitle: 'Herkes evde',
 		explain: 'Evde olmayanlara o süre boyunca yeni görev verilmez.',
@@ -290,6 +290,7 @@ export default {
 		title: 'Henüz görev yok',
 		body: 'Evde düzenli olarak yapılması gerekenleri belirle.',
 		suggestions: 'Öneriler',
+		more: 'Diğer öneriler',
 		own: 'Kendi görevin',
 		add: '{count, plural, one {# görev ekle} other {# görev ekle}}',
 		created: '{count, plural, one {# görev eklendi.} other {# görev eklendi.}}',
@@ -323,7 +324,6 @@ export default {
 		noOwnChore: 'Şu anda sana atanmış bir görev yok.',
 		dayFree: 'Bu gün için kayıt yok.',
 		addForDay: 'Bu güne görev ekle',
-		following: 'Sonrasında',
 		add: 'Temizlik görevi ekle',
 	},
 	actions: {

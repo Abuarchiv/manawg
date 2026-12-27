@@ -55,7 +55,7 @@ export function RecurringSuggestion({
 		<div className="flex items-center gap-3">
 			<RowButton
 				className="min-w-0 flex-1"
-				lead={<ThingTile thing={expensePicture(name, category, locale)} size={48} />}
+				lead={<ThingTile thing={expensePicture(name, category, locale)} size={40} />}
 				label={t('row', { name })}
 				detail={t('detail', {
 					amount: formatEuroCents(amountCents, 'EUR', { locale }),

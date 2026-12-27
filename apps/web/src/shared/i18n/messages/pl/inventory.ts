@@ -58,7 +58,6 @@ export default {
 	},
 	sheet: {
 		list: 'Lista zakupów',
-		listed: 'Już na liście',
 		usage: 'Zużycie',
 		usageValue:
 			'{count, plural, one {# raz w 30 dni} few {# razy w 30 dni} many {# razy w 30 dni} other {# raza w 30 dni}}',
@@ -81,7 +80,6 @@ export default {
 		title: 'Szybkie uzupełnianie',
 		description: 'Każde stuknięcie od razu zwiększa zapas.',
 		inStock: 'W domu: {amount}',
-		afterwards: 'potem {amount}',
 		done: 'Uzupełniono',
 		close: 'Zamknij',
 		failed: 'Nie udało się uzupełnić „{name}”',

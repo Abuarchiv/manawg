@@ -4,16 +4,20 @@ import { useTranslations } from 'next-intl';
 import { ListPlusIcon, PencilIcon } from '@/components/ui/icons';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useInventoryQuantity } from '@/features/inventory/hooks/use-inventory-quantity';
-import { type InventoryItemDto, normalizeForMatch } from '@/features/inventory/inventory';
+import {
+	type InventoryItemDto,
+	type InventoryMutationItemDto,
+	normalizeForMatch,
+} from '@/features/inventory/inventory';
 import { cn } from '@/shared/lib/cn';
-import type { SupplyProps } from './InventoryShelfItem';
-import { ListedBy } from './ListMark';
+import { ListedBy, ListMark, type ShoppingMarks } from './ListMark';
 import { QuantityStepper } from './QuantityStepper';
 import { ShelfPhotos } from './Shelf';
 
 /**
- * A supply that is well stocked: a plain row with the stepper on the right. A swipe to the right
- * puts it on the shopping list anyway, to the left opens the form; both are in its sheet as well.
+ * A supply: a plain row with the stepper on the right. What runs low has the way to the shopping
+ * list below its name. A swipe to the right puts any of them on the list, to the left opens the
+ * form; both are in its sheet as well.
  */
 export function InventoryRow({
 	item,
@@ -24,7 +28,19 @@ export function InventoryRow({
 	onOpen,
 	onEdit,
 	highlighted,
-}: SupplyProps & { onEdit: (item: InventoryItemDto) => void }) {
+	low = false,
+}: {
+	item: InventoryItemDto;
+	shareCode: string;
+	memberId: string;
+	marks: ShoppingMarks;
+	onChanged: (item?: InventoryMutationItemDto, deletedId?: string) => void;
+	onOpen: (item: InventoryItemDto) => void;
+	onEdit: (item: InventoryItemDto) => void;
+	/** Deep-link hit (?highlight=<id>). */
+	highlighted: boolean;
+	low?: boolean;
+}) {
 	const t = useTranslations('inventory');
 	const { quantity, tap } = useInventoryQuantity({
 		item,
@@ -34,6 +50,8 @@ export function InventoryRow({
 		onGone: () => onChanged(undefined, item.id),
 	});
 	const listedBy = marks.listed?.get(normalizeForMatch(item.name));
+	// The offer stands right below the name; the photo reaches down beside it.
+	const offered = low && marks.listed !== undefined && listedBy === undefined;
 	return (
 		<li>
 			<SwipeRow
@@ -46,38 +64,53 @@ export function InventoryRow({
 			>
 				<div
 					className={cn(
-						'flex min-h-14.5 flex-wrap items-center justify-end gap-x-2 gap-y-1 px-5 py-1.5 transition-colors duration-200',
+						'flex min-h-13 flex-wrap items-center justify-end gap-x-2 gap-y-1 px-5 py-1.5 transition-colors duration-200',
 						highlighted && 'bg-brand-soft',
 					)}
 				>
 					{/* The minimum width keeps eight letters on one line: with large text the stepper moves
 					    below the name instead of breaking it. */}
-					<button
-						type="button"
-						tabIndex={0}
-						id={`inventory-${item.id}`}
-						data-inventory-item
-						onClick={() => onOpen(item)}
-						className="relative flex min-h-14 min-w-[min(100%,calc(60px+8ch))] flex-1 items-center gap-3 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]"
-					>
-						<ShelfPhotos
-							single
-							name={item.name}
-							quantity={quantity}
-							box={48}
-							className="size-12! shrink-0 items-center justify-center"
-						/>
-						<span className="flex min-w-0 flex-1 flex-col gap-0.5">
-							<span
-								title={item.name}
-								className="line-clamp-2 min-w-0 text-body font-semibold break-words hyphens-auto"
-							>
-								{item.name}
+					<div className="flex min-w-[min(100%,calc(52px+8ch))] flex-1 flex-col">
+						<button
+							type="button"
+							tabIndex={0}
+							id={`inventory-${item.id}`}
+							data-inventory-item
+							onClick={() => onOpen(item)}
+							className={cn(
+								'relative flex w-full min-w-0 items-center gap-3 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
+								offered ? 'min-h-6 pl-13' : 'min-h-12',
+							)}
+						>
+							<ShelfPhotos
+								single
+								name={item.name}
+								quantity={quantity}
+								box={40}
+								className={cn(
+									'size-10! shrink-0 items-center justify-center',
+									offered && 'absolute! top-0.5 left-0',
+								)}
+							/>
+							<span className="flex min-w-0 flex-1 flex-col gap-0.5">
+								<span
+									title={item.name}
+									className="line-clamp-2 min-w-0 text-body font-semibold break-words hyphens-auto"
+								>
+									{item.name}
+								</span>
+								{listedBy !== undefined && <ListedBy memberId={listedBy} />}
 							</span>
-							{listedBy !== undefined && <ListedBy memberId={listedBy} label={t('shelf.listed')} />}
-						</span>
-					</button>
-					<QuantityStepper name={item.name} quantity={quantity} unit={item.unit} onStep={tap} />
+						</button>
+						{low && <ListMark item={item} marks={marks} className="ml-10 min-h-9 self-start" />}
+					</div>
+					<QuantityStepper
+						name={item.name}
+						quantity={quantity}
+						unit={item.unit}
+						onStep={tap}
+						className="w-35 max-w-full"
+					/>
 				</div>
 			</SwipeRow>
 		</li>

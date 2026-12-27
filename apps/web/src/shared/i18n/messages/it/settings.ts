@@ -91,7 +91,6 @@ export default {
 	passwordChange: {
 		row: 'Password',
 		optional: 'Facoltativa, basta il codice via e-mail',
-		action: 'Imposta o cambia password',
 		explain: 'Ti inviamo un link a {email}. Con quello imposti una nuova password.',
 		submit: 'Invia link',
 		sent: 'Abbiamo inviato a {email} un link per impostare o cambiare la password.',
@@ -120,15 +119,11 @@ export default {
 	accountWgs: {
 		title: 'Le tue case',
 		addAnother: 'Crea un’altra casa o entra in una',
-		codeHint: 'Il codice è solo l’indirizzo. Per entrare serve un invito.',
-		copyCode: 'Copia il codice della casa',
-		codeCopied: 'Codice copiato.',
-		codeCopyFailed: 'Copia non riuscita. Seleziona il codice e copialo a mano.',
 	},
 	invites: {
 		title: 'Inviti',
 		hint: 'Chi ha un link può entrare. Ogni link è valido per {days, plural, one {# giorno} other {# giorni}}.',
-		create: 'Nuovo invito',
+		create: 'Invita',
 		newLink: 'Invito',
 		validUntil: 'Valido fino a {date}',
 		retry: 'Riprova',
@@ -150,7 +145,6 @@ export default {
 		usage: 'Valido fino a {date}, utilizzi: {used} su {max}',
 		renew: 'Crea un nuovo link',
 		renewed: 'Nuovo link creato.',
-		showAll: 'Mostra tutti ({count})',
 	},
 	members: {
 		admin: 'Admin',
@@ -194,8 +188,7 @@ export default {
 		title: 'Lasciare ed eliminare',
 		adminLastMember:
 			'Hai il ruolo di admin e nessun altro abita più qui. Invita o riammetti qualcuno, passa il ruolo di admin e poi lascia la casa. Oppure elimina la casa qui sotto.',
-		adminHandover:
-			'Prima passa il ruolo di admin. Per farlo, tocca un membro nella sezione «La tua casa».',
+		adminHandover: 'Prima passa il ruolo di admin: nelle impostazioni, tocca un coinquilino.',
 		leaveTitle: 'Lascia la casa',
 		leaveHint: 'Te ne vai. Le voci e gli importi da saldare restano.',
 		leaveLastMember:
@@ -254,6 +247,7 @@ export default {
 				'Su iPhone e iPad le notifiche push funzionano solo se ManaWG è nella schermata Home.',
 		},
 		topics: 'Argomenti',
+		topicsAndQuiet: 'Argomenti e ore di silenzio',
 		topicsHint: 'Queste scelte valgono per i dispositivi con le notifiche push attive.',
 		byMail: 'Per e-mail',
 		sendTest: 'Invia prova',
@@ -281,7 +275,7 @@ export default {
 			dayBefore: 'Anche il giorno prima',
 		},
 		prefHints: {
-			reminders: 'Promemoria sugli importi da saldare',
+			reminders: 'Sugli importi da saldare',
 			inventory: 'Quando qualcosa sta per finire',
 			statementEmail: 'Una volta al mese, il giorno 1',
 		},
@@ -333,7 +327,6 @@ export default {
 		jsonPendingAria: 'Scarica tutto: dati della casa in un file JSON (in corso)',
 		json: 'Scarica tutto',
 		csvTitle: 'Singole sezioni in CSV',
-		csvHint: 'Tocca una sezione per scaricarla.',
 		entries: '{count, plural, =0 {Nessuna voce} one {# voce} other {# voci}}',
 		csvAria: 'Esporta CSV: {label}',
 		csvPendingAria: 'Esporta CSV: {label}, in corso',
@@ -370,7 +363,6 @@ export default {
 			fallback: 'Impossibile creare l’esportazione.',
 			invalidSection: 'Scegli una sezione CSV valida.',
 		},
-		jsonFormat: 'come file JSON',
 	},
 	debt: '{side, select, youOwe {Devi a {to}} owesYou {{from} ti deve} other {{from} deve a {to}}}',
 	deactivate: {

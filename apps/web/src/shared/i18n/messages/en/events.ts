@@ -8,7 +8,7 @@ export default {
 	page: {
 		title: 'Calendar',
 		count: '{count, plural, one {# flat event} other {# flat events}}',
-		month: 'Month',
+		month: 'Calendar',
 		reload: 'Reload calendar',
 		today: 'Today',
 		loading: 'Loading events',
@@ -85,6 +85,8 @@ export default {
 		location: 'Location',
 		locationPlaceholder: 'Location, e.g. kitchen',
 		note: 'Note',
+		more: 'More',
+		moreHint: 'Location, note',
 		fromTitle: 'From the title: {when}',
 		removeSuggestion: 'Remove suggestion',
 		errors: {
@@ -183,7 +185,7 @@ export default {
 		androidTitle: 'Google Calendar',
 		androidSteps:
 			'Open Google Calendar in a browser on a computer. Click the plus next to “Other calendars”, choose “From URL” and paste the link. The calendar then shows up on your phone too.',
-		scopeNote: 'Only flat events are included. Chores from the cleaning rota stay in ManaWG.',
+		scopeNote: 'Chores are not included.',
 		create: 'Create link',
 		rotateTitle: 'Renew link?',
 		rotateBody: 'The current link stops working straight away. Calendar apps need the new one.',

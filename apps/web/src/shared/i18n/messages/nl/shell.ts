@@ -69,6 +69,7 @@ export default {
 		home: 'Start',
 		plan: 'Plan',
 		shopping: 'Boodschappen',
+		shoppingTab: 'Lijst',
 		supplies: 'Voorraad',
 		finance: 'Geld',
 		fixedCosts: 'Vaste lasten',
@@ -89,7 +90,6 @@ export default {
 		chore: 'Taak',
 		event: 'Afspraak',
 		expense: 'Uitgave',
-		shopping: 'Boodschap',
 	},
 	counter: {
 		status:

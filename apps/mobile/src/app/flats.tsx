@@ -12,6 +12,7 @@ import { ApiError, api, errorCode } from '~/lib/api';
 import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
+import { FACE } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
 import { useNextField } from '~/lib/use-next-field';
 
@@ -47,7 +48,7 @@ export default function Flats() {
 					{flats.map((flat, index) => (
 						<Row key={flat.id} onPress={() => openFlat(flat)}>
 							<View style={{ transform: [{ rotate: `${TURNS[index % TURNS.length]}deg` }] }}>
-								<ThingTile thing="keys" size={48} />
+								<ThingTile thing="keys" size={FACE.row} />
 							</View>
 							<RowWords title={flat.name} />
 						</Row>

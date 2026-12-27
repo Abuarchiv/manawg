@@ -52,11 +52,11 @@ export function PlaceStrip({
 				<View
 					accessibilityElementsHidden
 					importantForAccessibility="no-hide-descendants"
-					style={{ flexDirection: 'row', alignItems: 'flex-end', height: 64, marginTop: -20 }}
+					style={{ flexDirection: 'row', alignItems: 'flex-end', height: 56, marginTop: -16 }}
 				>
 					{shown.map((thing, index) => (
 						<View key={thing} style={index ? { marginLeft: -8 } : null}>
-							<Thing thing={thing} box={64} />
+							<Thing thing={thing} box={56} />
 						</View>
 					))}
 				</View>

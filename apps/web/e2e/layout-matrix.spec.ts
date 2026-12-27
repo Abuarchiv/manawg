@@ -419,9 +419,9 @@ test.describe('mobile layout matrix', () => {
 			});
 			expect(hitTarget.width).toBeGreaterThanOrEqual(44);
 			expect(hitTarget.height).toBeGreaterThanOrEqual(44);
-			// Place, less, more, list: the order of the eye.
+			// Place, list, less, more: the order of the eye.
 			await place.focus();
-			for (let step = 0; step < 3; step += 1) await page.keyboard.press('Tab');
+			await page.keyboard.press('Tab');
 			await expect(add).toBeFocused();
 		} else if (route === 'chores') {
 			const row = page.locator('[data-slot="item"]').filter({ hasText: 'Bad putzen' }).first();

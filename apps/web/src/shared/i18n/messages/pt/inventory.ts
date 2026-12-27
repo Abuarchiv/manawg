@@ -58,7 +58,6 @@ export default {
 	},
 	sheet: {
 		list: 'Lista de compras',
-		listed: 'Já está lá',
 		usage: 'Consumo',
 		usageValue:
 			'{count, plural, =0 {# vezes em 30 dias} one {# vez em 30 dias} other {# vezes em 30 dias}}',
@@ -81,7 +80,6 @@ export default {
 		title: 'Reposição rápida',
 		description: 'Cada toque aumenta logo o stock.',
 		inStock: '{amount} em casa',
-		afterwards: 'depois {amount}',
 		done: 'Reposto',
 		close: 'Fechar',
 		failed: 'Não foi possível repor “{name}”',

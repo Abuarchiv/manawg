@@ -121,7 +121,8 @@ export default {
 		invite: 'Mitbewohner einladen',
 	},
 	feed: {
-		older: 'Ältere Einträge ansehen',
+		news: '{count, number} neu',
+		older: 'Ganzen Verlauf ansehen',
 		caughtUp: 'Den Rest kennst du schon',
 		did: {
 			chore: '{self, select, yes {hast erledigt} other {hat erledigt}}',

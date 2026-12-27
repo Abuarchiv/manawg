@@ -6,8 +6,7 @@ export default {
 		supplies: {
 			title: 'Vorräte',
 			empty: 'Was zu Hause da ist, auf einen Blick',
-			full: '{count, plural, one {# Sache} other {# Sachen}}, nichts wird knapp',
-			low: '{more, plural, =0 {{name} wird knapp} one {{name} und # weitere Sache werden knapp} other {{name} und # weitere Sachen werden knapp}}',
+			full: '{count, plural, one {# Sache} other {# Sachen}}',
 		},
 		title: 'Einkäufe',
 		reload: 'Liste erneut laden',
@@ -66,7 +65,6 @@ export default {
 		saving: 'Speichert…',
 		markBought: 'Als gekauft markieren',
 		reopen: 'Zurück auf die Liste',
-		addAsExpense: 'Als Ausgabe übernehmen',
 		menuAria: 'Weitere Aktionen: {name}',
 		remove: 'Artikel entfernen',
 		removeTitle: '„{name}“ endgültig entfernen?',

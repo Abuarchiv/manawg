@@ -200,7 +200,7 @@ function WgShell({
 						<NavItem
 							key={section.label}
 							href={`${wgBaseHref}/${section.slug}`}
-							label={section.label}
+							label={'tab' in section ? section.tab : section.label}
 							iconKey={section.iconKey}
 							badge={
 								section.slug === 'chores' ? (
