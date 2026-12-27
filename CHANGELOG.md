@@ -8,9 +8,17 @@ settled.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-27
+
 ### Changed
 
-- The app icon now shows the white ManaWG mark on green on the home screen, in browser tabs and in notifications.
+- The app icon now shows the white ManaWG mark on green on the home screen, in browser tabs and in
+  notifications. An app that is already on an iPhone home screen keeps its old icon until it is
+  removed and added again.
+
+### Self-hosting
+
+- No manual step and no database migration.
 
 ## [0.5.0] - 2026-12-26
 
@@ -565,6 +573,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1
 [0.5.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0
 [0.3.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.3.1
