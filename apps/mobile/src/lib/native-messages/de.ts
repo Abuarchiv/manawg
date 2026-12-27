@@ -44,6 +44,7 @@ const de = {
 	choreLess: 'Abstand verkürzen',
 	choreMore: 'Abstand verlängern',
 	choreTitleMissing: 'Gib der Aufgabe einen Namen.',
+	choreEditsLost: 'Deine ungespeicherten Änderungen an dieser Aufgabe gehen dabei verloren.',
 	choreAdded: '„{title}“ steht im Putzplan.',
 	choreFailed: '„{title}“ konnte nicht abgehakt werden',
 	offline: 'Keine Verbindung. Du siehst den letzten Stand.',

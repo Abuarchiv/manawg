@@ -45,6 +45,7 @@ const tr: NativeMessages = {
 	choreLess: 'Aralığı kısalt',
 	choreMore: 'Aralığı uzat',
 	choreTitleMissing: 'Göreve bir ad ver.',
+	choreEditsLost: 'Bu görevdeki kaydedilmemiş değişikliklerin kaybolur.',
 	choreAdded: '“{title}” temizlik çizelgesine eklendi.',
 	choreFailed: '“{title}” tamamlandı olarak işaretlenemedi',
 	offline: 'Bağlantı yok. Son durumu görüyorsun.',

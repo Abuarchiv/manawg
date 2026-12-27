@@ -47,6 +47,7 @@ const pl: NativeMessages = {
 	choreLess: 'Skróć odstęp',
 	choreMore: 'Wydłuż odstęp',
 	choreTitleMissing: 'Nadaj zadaniu nazwę.',
+	choreEditsLost: 'Niezapisane zmiany w tym zadaniu przepadną.',
 	choreAdded: '„{title}” jest już w grafiku sprzątania.',
 	choreFailed: 'Nie udało się odhaczyć „{title}”',
 	offline: 'Brak połączenia. Widzisz ostatni stan.',

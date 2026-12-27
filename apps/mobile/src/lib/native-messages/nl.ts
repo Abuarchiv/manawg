@@ -48,6 +48,7 @@ const nl: NativeMessages = {
 	choreLess: 'Interval korter maken',
 	choreMore: 'Interval langer maken',
 	choreTitleMissing: 'Geef de taak een naam.',
+	choreEditsLost: 'Je niet-opgeslagen wijzigingen aan deze taak gaan verloren.',
 	choreAdded: '“{title}” staat in het schoonmaakrooster.',
 	choreFailed: '“{title}” kon niet worden afgevinkt',
 	offline: 'Geen verbinding. Je ziet de laatst bekende stand.',

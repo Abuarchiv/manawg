@@ -47,6 +47,7 @@ const fr: NativeMessages = {
 	choreLess: 'Réduire l’intervalle',
 	choreMore: 'Augmenter l’intervalle',
 	choreTitleMissing: 'Donne un nom à la tâche.',
+	choreEditsLost: 'Tes modifications non enregistrées de cette tâche seront perdues.',
 	choreAdded: '«\u00a0{title}\u00a0» est dans le planning ménage.',
 	choreFailed: 'Impossible de cocher «\u00a0{title}\u00a0»',
 	offline: 'Pas de connexion. Voici le dernier état connu.',

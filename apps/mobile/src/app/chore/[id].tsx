@@ -7,7 +7,7 @@ import { choreEffort, choreScheduleMode, diffChoreEdit } from '@/features/chores
 import { choreEditErrorMessage } from '@/features/chores/chore-errors';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
-import type { Message } from '@/shared/i18n/message';
+import type { MessageKey } from '@/shared/i18n/message';
 import { ActionRow } from '~/components/action-row';
 import { ChoreFields, type ChoreValues, useChoreProblem } from '~/components/chore-fields';
 import { SheetFallback, useCloseSheet } from '~/components/expense-sheet';
@@ -22,7 +22,7 @@ import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { useChoreActions } from '~/lib/use-chore-actions';
+import { choreRefusal, useChoreActions } from '~/lib/use-chore-actions';
 
 /** A chore of the plan: its fields to change, and below them what else can be done with it. */
 export default function ChoreSheet() {
@@ -82,11 +82,9 @@ function EditChore({ stored }: { stored: Chore }) {
 		if (latest) setChore(latest);
 	}
 
-	async function submit() {
-		show(null);
-		if (!values.title.trim()) return problem.fail('title', t('native.choreTitleMissing'));
+	function changesOf() {
 		const { intervalDays: interval, recurrenceType } = cadenceFields(values.cadence);
-		const changes = diffChoreEdit(chore, {
+		return diffChoreEdit(chore, {
 			title: values.title,
 			assigned: values.memberId ?? '',
 			dueDay: values.dueDay,
@@ -96,6 +94,12 @@ function EditChore({ stored }: { stored: Chore }) {
 			notes: chore.notes ?? '',
 			effort: choreEffort(chore),
 		});
+	}
+
+	async function submit() {
+		show(null);
+		if (!values.title.trim()) return problem.fail('title', t('native.choreTitleMissing'));
+		const changes = changesOf();
 		if (Object.keys(changes).length === 0) return close();
 		problem.clear();
 		const code = await save(chore, changes);
@@ -111,14 +115,20 @@ function EditChore({ stored }: { stored: Chore }) {
 		);
 	}
 
-	async function act(action: (chore: Chore) => Promise<Message | null>, done: string) {
+	async function act(
+		action: (chore: Chore) => Promise<string | null>,
+		subject: MessageKey,
+		done: string,
+	) {
 		if (busy) return;
 		show(null);
 		problem.clear();
-		const error = await action(chore);
-		if (!error) return finish(done);
-		await follow();
-		problem.fail('form', t(error));
+		const code = await action(chore);
+		if (code === null) return finish(done);
+		// Only when the server says the round is over. Without an answer the form keeps its round, so
+		// the next tap repeats this request instead of skipping the round of the next person.
+		if (code === 'chore_occurrence_changed' || code === 'chore_not_found') await follow();
+		problem.fail('form', t(choreRefusal(subject, code)));
 	}
 
 	const { title } = chore;
@@ -174,9 +184,17 @@ function EditChore({ stored }: { stored: Chore }) {
 						onPress={() =>
 							confirm(t, {
 								title: t('chores.row.skipTitle', { title }),
-								body: t('chores.row.skipBody'),
+								body:
+									Object.keys(changesOf()).length > 0
+										? `${t('chores.row.skipBody')}\n\n${t('native.choreEditsLost')}`
+										: t('chores.row.skipBody'),
 								action: t('chores.row.skip'),
-								onConfirm: () => void act(skip, t('chores.actions.skipped', { title })),
+								onConfirm: () =>
+									void act(
+										skip,
+										'chores.errors.skipSubject',
+										t('chores.actions.skipped', { title }),
+									),
 							})
 						}
 					/>
@@ -194,7 +212,12 @@ function EditChore({ stored }: { stored: Chore }) {
 									title: t('chores.row.removeTitle', { title }),
 									body: t('chores.row.removeBody'),
 									action: t('chores.row.removeConfirm'),
-									onConfirm: () => void act(remove, t('chores.actions.removedNamed', { title })),
+									onConfirm: () =>
+										void act(
+											remove,
+											'chores.errors.removeSubject',
+											t('chores.actions.removedNamed', { title }),
+										),
 								})
 							}
 						/>

@@ -11,7 +11,8 @@ import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
 
-function actionError(subject: MessageKey, code: string): Message {
+/** What to say about a skip or a removal that was refused; `subject` names it. */
+export function choreRefusal(subject: MessageKey, code: string): Message {
 	return mutationError(
 		{ key: subject },
 		code,
@@ -24,7 +25,7 @@ function actionError(subject: MessageKey, code: string): Message {
 	);
 }
 
-/** Changes one chore of the plan. Each call says in its answer, or by throwing, how it went. */
+/** Changes one chore of the plan. Each call answers with null when it worked, else with the code. */
 export function useChoreActions() {
 	const flat = useFlat();
 	const client = useQueryClient();
@@ -80,8 +81,8 @@ export function useChoreActions() {
 		});
 
 	/** The round `chore` shows is left out: its day moves on and the next person is up. */
-	async function skip(chore: Chore): Promise<Message | null> {
-		const code = await run('skip', chore.id, async () => {
+	const skip = (chore: Chore) =>
+		run('skip', chore.id, async () => {
 			const body = {
 				expectedNextDueAt: chore.nextDueAt,
 				expectedAssignedMemberId: chore.assignedMemberId,
@@ -96,11 +97,9 @@ export function useChoreActions() {
 			);
 			merge(chore.id, next);
 		});
-		return code === null ? null : actionError('chores.errors.skipSubject', code);
-	}
 
-	async function remove({ id }: Chore): Promise<Message | null> {
-		const code = await run('remove', id, async () => {
+	const remove = ({ id }: Chore) =>
+		run('remove', id, async () => {
 			try {
 				await api(flatPath(flat, `chores/${id}`), { method: 'DELETE', memberId: flat.memberId });
 			} catch (cause) {
@@ -110,8 +109,6 @@ export function useChoreActions() {
 			await client.cancelQueries({ queryKey: key });
 			edit((chores) => chores.filter((item) => item.id !== id));
 		});
-		return code === null ? null : actionError('chores.errors.removeSubject', code);
-	}
 
 	return { save, skip, remove, reload, busy };
 }

@@ -43,6 +43,7 @@ const en: NativeMessages = {
 	choreLess: 'Shorter interval',
 	choreMore: 'Longer interval',
 	choreTitleMissing: 'Give the chore a name.',
+	choreEditsLost: 'Your unsaved changes to this chore will be lost.',
 	choreAdded: '“{title}” is on the rota.',
 	choreFailed: '“{title}” could not be ticked off',
 	offline: 'No connection. This is the last known state.',

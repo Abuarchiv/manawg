@@ -43,6 +43,7 @@ const pt: NativeMessages = {
 	choreLess: 'Encurtar o intervalo',
 	choreMore: 'Aumentar o intervalo',
 	choreTitleMissing: 'Dá um nome à tarefa.',
+	choreEditsLost: 'As alterações não guardadas desta tarefa perdem-se.',
 	choreAdded: '“{title}” está na escala de limpezas.',
 	choreFailed: 'Não foi possível marcar “{title}” como feita',
 	offline: 'Sem ligação. Estás a ver o último estado.',

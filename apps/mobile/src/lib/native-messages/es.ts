@@ -44,6 +44,7 @@ const es: NativeMessages = {
 	choreLess: 'Intervalo más corto',
 	choreMore: 'Intervalo más largo',
 	choreTitleMissing: 'Ponle un nombre a la tarea.',
+	choreEditsLost: 'Los cambios sin guardar de esta tarea se perderán.',
 	choreAdded: '«{title}» está en el plan de limpieza.',
 	choreFailed: 'No se ha podido marcar «{title}» como hecha',
 	offline: 'Sin conexión. Ves el último estado.',

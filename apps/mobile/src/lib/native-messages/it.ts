@@ -45,6 +45,7 @@ const it: NativeMessages = {
 	choreLess: 'Riduci l’intervallo',
 	choreMore: 'Aumenta l’intervallo',
 	choreTitleMissing: 'Dai un nome al compito.',
+	choreEditsLost: 'Le modifiche non salvate di questo compito andranno perse.',
 	choreAdded: '«{title}» è nel piano pulizie.',
 	choreFailed: 'Impossibile spuntare «{title}»',
 	offline: 'Nessuna connessione. Stai vedendo l’ultimo stato salvato.',
