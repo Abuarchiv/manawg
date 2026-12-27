@@ -276,12 +276,14 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `push_subscriptions`; 404/410 responses delete the subscription.
 - The native apps use the same table: `transport` is `web`, `apns` or `fcm`, and for the latter two
   `endpoint` holds the device token. `core/notifications/send-push.ts` picks the way per row,
-  `native-push.ts` talks to APNs (HTTP/2) and FCM v1 directly. Only `410 Unregistered` and
-  `404 UNREGISTERED` delete such a row; any other refusal can be a wrong setting of ours. Chat,
-  pinboard, calendar and supplies are not sent to phones. A device token moves to the account that
-  signs in on it, `POST /api/auth/sign-out` with `pushEndpoint` removes it, and with `everywhere`
-  every device of the account, browsers included. Both happen after the session has ended; the
-  answer carries `pushRemoved: false` when the database failed then. `push_subscribe` asks Supabase
+  `native-push.ts` talks to APNs (HTTP/2) and FCM v1 directly. A device reported as unregistered or
+  expired loses its row. A token refused as invalid loses it only once the service has accepted
+  another push of the same process: before that the refusal can be a wrong setting of ours, like any
+  other one. Chat, pinboard, calendar and supplies are not sent to phones. A device token moves to
+  the account that signs in on it, `POST /api/auth/sign-out` with `pushEndpoint` removes it, and
+  with `everywhere` every device of the account, browsers included. Both happen after the session
+  has ended; the answer carries `pushRemoved: false` when the database failed then or the session
+  was over before, and the app then unregisters the phone itself. `push_subscribe` asks Supabase
   Auth whether the session still exists, because an access token outlives the sign-out.
 - `push_opt_in` belongs to the member, not to the device. A browser sends its endpoint in
   `x-manawg-push-endpoint` when it reads the settings, and hands its subscription over again when
