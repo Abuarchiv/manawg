@@ -54,7 +54,7 @@ The system SHALL preserve revocation and cleanup records for discoverable privat
 - **THEN** those members retain authorized access to its still-referenced images
 
 ### Requirement: Honest scope and compatibility
-The system SHALL preserve attachment-free imports and existing AWS behavior, and SHALL distinguish observed provider removal from complete historical bucket cleanup.
+The system SHALL preserve attachment-free imports, and SHALL distinguish observed provider removal from complete historical bucket cleanup.
 
 #### Scenario: Incompatible application instances remain
 - **WHEN** an old reader or writer that ignores revocations can still reach the same database

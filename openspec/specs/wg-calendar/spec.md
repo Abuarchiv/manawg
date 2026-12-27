@@ -15,11 +15,11 @@ The event modal SHALL be read-only for members who neither created the event nor
 
 ### Requirement: Spans and venues are shown completely
 
-The month grid SHALL query the visible range from Monday before the 1st to Sunday after the last day. Multi-day all-day events SHALL read "ganztägig · bis <day>", running spans SHALL appear under "Heute", and the venue SHALL appear in the month day list.
+The month grid SHALL query the visible range from Monday before the 1st to Sunday after the last day. Multi-day all-day events SHALL read "ganztägig, bis <weekday> <date>", running spans SHALL appear under "Heute", and the venue SHALL appear in the month day list.
 
 #### Scenario: Event spans several days
 - **WHEN** an all-day event runs until Friday
-- **THEN** its entry SHALL read "ganztägig · bis Fr" with the date
+- **THEN** its entry SHALL read "ganztägig, bis Fr" followed by the date
 
 ### Requirement: Calendar export is subscribable
 

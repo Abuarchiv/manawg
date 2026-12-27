@@ -31,6 +31,15 @@ Project Authors, https://github.com/productiontype/Newsreader), both under the S
 The app shows the photos in [apps/web/public/things/](apps/web/public/things/). Their credits and
 licence are in [CREDITS.md](apps/web/public/things/CREDITS.md).
 
+## animate-ui
+
+The switch, checkbox and collapsible components in
+[apps/web/src/components/animate-ui/](apps/web/src/components/animate-ui/) derive from
+[animate-ui](https://github.com/imskyleen/animate-ui), Copyright (c) 2025 Elliot Sutton, and have
+been modified. They are licensed under the MIT License with the Commons Clause condition, not under
+the Apache License of this repository. The licence text is in
+[MIT-Commons-Clause-animate-ui.txt](apps/web/public/licenses/MIT-Commons-Clause-animate-ui.txt).
+
 ## shadcn/ui
 
 The components in [apps/web/src/components/ui/](apps/web/src/components/ui/) and

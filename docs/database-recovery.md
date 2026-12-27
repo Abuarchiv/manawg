@@ -99,8 +99,10 @@ hand) keeps an artifact `production-database-<run id>` for 90 days. It holds one
   without owners and privileges,
 - `storage/<bucket>/<object>`: every Storage object listed in `storage.objects`.
 
-The backup job only proves that the file decrypts to the same archive. Prove the restore
-yourself, on a machine with the private key, into a database that serves nobody:
+The backup job only proves that the file decrypts to the same archive. A manual run of the workflow
+on `main` with `restore_probe` ticked also restores that backup into a disposable local database and
+checks the Storage coverage. To prove the restore yourself, on a machine with the private key,
+restore into a database that serves nobody:
 
 ```sh
 umask 077

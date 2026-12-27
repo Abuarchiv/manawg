@@ -15,7 +15,7 @@ The member limit SHALL count only active members, evaluated under the WG row loc
 
 ### Requirement: Sign-in and recovery are consistent
 
-Signed-in users SHALL NOT see the sign-in callback error, and the parameter SHALL be removed from the URL. Signed-in users on an unusable reset link SHALL be offered to sign out and request a new link. "Altes Profil wiederherstellen" SHALL appear only when candidates exist, and its request SHALL time out.
+Signed-in users SHALL NOT see the sign-in callback error, and the parameter SHALL be removed from the URL. Signed-in users on an unusable reset link SHALL be offered to sign out and request a new link.
 
 #### Scenario: Signed-in user on a sign-in callback error
 - **WHEN** a signed-in user opens the sign-in page with a callback error parameter
@@ -29,9 +29,9 @@ The WG-create rate limit SHALL be consumed only after the body and authenticatio
 - **WHEN** a create request has an invalid body
 - **THEN** no rate-limit budget SHALL be consumed
 
-### Requirement: Invite codes and moved-out members are handled
+### Requirement: Invitation links and moved-out members are handled
 
-Opening `?code=X` for a WG the account already belongs to SHALL redirect to that WG. A moved-out member opening a WG SHALL be sent to `/login` with `reason=moved_out` and an explanation. Pasting text containing "Code XXXXXXXX" or a `?code=` link SHALL fill the code field.
+A moved-out member opening a WG SHALL be sent to `/login` with `reason=moved_out` and an explanation. Pasting an invitation link or token SHALL be recognised; other text SHALL be refused as not an invitation link.
 
 #### Scenario: Moved-out member
 - **WHEN** a deactivated member opens the WG

@@ -15,7 +15,7 @@ The dashboard feed and chronicle SHALL include only member-written announcements
 
 ### Requirement: Timeline can page and filter by person
 
-The activity endpoint SHALL accept `limit` (default 80, clamped to 80..320). The page SHALL offer to load older entries, note that filters apply to the loaded entries only, and offer a "Wer" filter (Alle / Nur ich).
+The activity endpoint SHALL accept `limit` (default 80, clamped to 80..320). The page SHALL offer to load older entries, note that filters apply to the loaded entries only, and offer a "Wer" filter in the filter sheet that selects one member.
 
 #### Scenario: Older entries
 - **WHEN** a member loads older entries

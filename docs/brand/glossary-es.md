@@ -14,7 +14,7 @@ Terms used in the Spanish interface. The tone is informal ("tú"). Keep new stri
 | Putzplan | plan de limpieza | |
 | Aufgabe | tarea | |
 | erledigt / Erledigt | hecho / Hecho | |
-| Einkäufe (Navigation, Reiter) | Compras | |
+| Einkäufe (Navigation, Reiter) | Compra | The shopping page and other headings say "Compras" |
 | Einkaufsliste | lista de la compra | |
 | gekauft | comprado | |
 | Vorräte | Suministros | Never "provisiones" |

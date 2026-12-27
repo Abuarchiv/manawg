@@ -122,6 +122,8 @@ const nextConfig: NextConfig = {
 		];
 	},
 	experimental: {
+		// Has its own switch next to agentRules, else next dev still writes an AGENTS.md.
+		agentUpgrade: false,
 		// TypeScript 7 ships no compiler API, so the build type-checks with its CLI.
 		useTypeScriptCli: true,
 		// Visited and prefetched tabs stay in the router cache for 5 minutes: a tab tap without a

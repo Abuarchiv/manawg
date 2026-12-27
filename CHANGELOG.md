@@ -21,6 +21,9 @@ settled.
   running off the screen, and editing a supply moved into its menu. Several hints are shorter.
 - The native app follows: a new expense and a new chore show category, payer, split, rhythm and day
   as rows with their answer, and deleting an expense is a quiet button that only shows when it works.
+- The create menu on the start page no longer lists shopping, and the activity page no longer repeats
+  what has been open for days. The list of flats in the settings shows only your other flats, without
+  flat codes or a button to copy one.
 
 ### Fixed
 

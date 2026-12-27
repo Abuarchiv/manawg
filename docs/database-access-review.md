@@ -31,7 +31,8 @@ same rules after every migration, including every table privilege such as `TRUNC
 `tests/data-api-access-db.test.ts` runs `SELECT`, `DELETE` and `TRUNCATE` on every table as both
 roles and expects permission denied.
 
-The advisor will keep reporting these 31 findings. They are expected.
+The advisor will keep reporting this finding once per table, also for tables added after this
+review, such as `wg_change_versions` from `0046`. These findings are expected.
 
 ## `unused_index` (27 indexes): all retained
 

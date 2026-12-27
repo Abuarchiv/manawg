@@ -35,7 +35,7 @@ The system SHALL reject traversal, malformed keys, unexpected origins, and priva
 - **THEN** the write rejects the reference without changing the target record
 
 ### Requirement: Explicit provider configuration
-The system SHALL retain the existing AWS upload path unless the private Supabase provider is explicitly selected. An unavailable or insecure private bucket MUST cause closed failure, never a public-provider fallback.
+Private Supabase storage SHALL be the only image provider. A missing or insecure private bucket MUST cause closed failure, never a public-provider fallback.
 
 #### Scenario: Invalid private bucket
 - **WHEN** the configured bucket is missing, public, or lacks the required size or MIME restrictions

@@ -7,12 +7,12 @@ Let signed-out visitors explore the app and start registration or sign-in on the
 
 ### Requirement: Signed-out visitors can start registration or sign-in
 
-The public entry SHALL offer both "Konto erstellen" and "Anmelden" to signed-out visitors, preserving a valid invitation code, without turning public exploration into a login wall.
+The public entry SHALL offer both "Konto erstellen" and "Anmelden" to signed-out visitors, preserving a valid invitation, without turning public exploration into a login wall.
 
 #### Scenario: Invitation link while signed out
 
-- **WHEN** a signed-out visitor opens `/?code=MTE8PZAT`
-- **THEN** the page shows the invitation with a registration action and a sign-in action that both carry the code
+- **WHEN** a signed-out visitor opens `/?invite=<token>`
+- **THEN** the page shows the invitation with a registration action and a sign-in action that both keep the invitation
 
 ### Requirement: Public app exploration
 The app SHALL show its dashboard without login and SHALL provide working navigation to read-only empty states for its existing modules. Public exploration MUST NOT create accounts or WGs, query private WG data, use an anonymous Supabase identity, or activate test fixtures.
@@ -27,7 +27,7 @@ The app SHALL show its dashboard without login and SHALL provide working navigat
 - **THEN** the selected module's clearly read-only empty state is visible, with an action to create a WG before saving anything
 
 ### Requirement: Contextual welcome block
-The dashboard SHALL place one contextual block below its header and above statistics. Without a WG it SHALL offer "WG erstellen" as the primary action and "Anmelden" as a secondary action. An invitation SHALL replace the create action with "Dieser WG beitreten". A member dashboard SHALL show "Willkommen in deiner WG" and the actual WG name without a primary create action.
+The public entry SHALL offer one contextual main action: "Konto erstellen" for signed-out visitors and "WG erstellen" for signed-in accounts without a WG. An invitation SHALL replace it with "Einladung annehmen". A member's WG start SHALL show the welcome block only while the WG is new or has one member, and the member can dismiss it.
 
 #### Scenario: Authenticated account without a WG
 - **WHEN** server membership lookup confirms an authenticated account has no active WG
@@ -36,7 +36,7 @@ The dashboard SHALL place one contextual block below its header and above statis
 #### Scenario: Existing member returns
 - **WHEN** a verified account has an active WG membership
 - **THEN** the app opens that WG or offers the account's server-loaded WGs to choose from
-- **AND** the member dashboard shows the welcome block
+- **AND** the member's WG start shows the welcome block only while the WG is new or has one member
 
 #### Scenario: Membership lookup fails
 - **WHEN** the account's memberships cannot be loaded
