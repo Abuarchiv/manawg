@@ -22,6 +22,8 @@ const it: NativeMessages = {
 	expenseOlder: 'Mostra le spese precedenti',
 	expenseIncludeYourself:
 		'Se ha pagato qualcun altro, devi far parte della divisione. Spunta il tuo nome.',
+	expenseSplitLocked:
+		'L’importo e la divisione di questa spesa si possono modificare solo nel browser.',
 	expenseGone: 'Questa spesa non esiste più.',
 	settleLine: '{direction, select, incoming {Ricevi da {name}} other {Paghi a {name}}}',
 	settleRecord: '{direction, select, incoming {Segna come ricevuto} other {Segna come pagato}}',
@@ -43,6 +45,7 @@ const it: NativeMessages = {
 	choreLess: 'Riduci l’intervallo',
 	choreMore: 'Aumenta l’intervallo',
 	choreTitleMissing: 'Dai un nome al compito.',
+	choreEditsLost: 'Le modifiche non salvate di questo compito andranno perse.',
 	choreAdded: '«{title}» è nel piano pulizie.',
 	choreFailed: 'Impossibile spuntare «{title}»',
 	offline: 'Nessuna connessione. Stai vedendo l’ultimo stato salvato.',
@@ -60,6 +63,9 @@ const it: NativeMessages = {
 	passwordWrong: 'L’e-mail o la password non è corretta. Puoi accedere anche con un codice.',
 	nameInFlat: 'Il tuo nome in casa',
 	nameMissing: 'Inserisci il tuo nome.',
+	leaveAlone: 'In casa ci sei solo tu. Puoi lasciarla solo quando c’è un’altra persona.',
+	leaveAdmin: 'Prima passa il ruolo di admin: in «Casa e account», tocca un coinquilino.',
+	nameChanged: 'Nel frattempo il tuo nome è cambiato. Controllalo e salva di nuovo.',
 	yourFlats: 'Le tue case',
 	noFlat: 'Ancora nessuna casa',
 	lostFlat: 'Non fai più parte della casa «{name}».',

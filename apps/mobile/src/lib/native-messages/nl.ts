@@ -23,6 +23,8 @@ const nl: NativeMessages = {
 	expenseOlder: 'Oudere uitgaven tonen',
 	expenseIncludeYourself:
 		'Heeft iemand anders betaald, dan moet jij in de verdeling staan. Vink jezelf aan.',
+	expenseSplitLocked:
+		'Het bedrag en de verdeling van deze uitgave kun je alleen in de browser wijzigen.',
 	expenseGone: 'Deze uitgave bestaat niet meer.',
 	settleLine: '{direction, select, incoming {Je krijgt van {name}} other {Je betaalt aan {name}}}',
 	settleRecord:
@@ -46,6 +48,7 @@ const nl: NativeMessages = {
 	choreLess: 'Interval korter maken',
 	choreMore: 'Interval langer maken',
 	choreTitleMissing: 'Geef de taak een naam.',
+	choreEditsLost: 'Je niet-opgeslagen wijzigingen aan deze taak gaan verloren.',
 	choreAdded: '“{title}” staat in het schoonmaakrooster.',
 	choreFailed: '“{title}” kon niet worden afgevinkt',
 	offline: 'Geen verbinding. Je ziet de laatst bekende stand.',
@@ -63,6 +66,9 @@ const nl: NativeMessages = {
 	passwordWrong: 'Het e-mailadres of wachtwoord klopt niet. Je kunt ook met een code inloggen.',
 	nameInFlat: 'Je naam in huis',
 	nameMissing: 'Vul je naam in.',
+	leaveAlone: 'Je bent de enige in het huis. Je kunt pas vertrekken als er nog iemand bij is.',
+	leaveAdmin: 'Draag eerst de beheerdersrol over: tik onder “Huis en account” op een huisgenoot.',
+	nameChanged: 'Je naam is intussen gewijzigd. Controleer hem en sla opnieuw op.',
 	yourFlats: 'Je huizen',
 	noFlat: 'Nog geen huis',
 	lostFlat: 'Je zit niet meer in het huis “{name}”.',

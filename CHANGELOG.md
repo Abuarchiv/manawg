@@ -25,6 +25,12 @@ settled.
   press or in its sheet, also one entered in your name. Texts of a hidden member read "Hidden", while
   amounts and due dates stay, and an insult is refused with the reason.
 - Native app: a version the server no longer supports asks for an update instead of failing.
+- In the native app you can change an expense you paid: description, category and date at any time,
+  amount and split while nobody has settled their share.
+- In the native app a tap on a chore opens it, to change its name, person, rhythm or day, skip a
+  round, remind whoever is late, or remove it as an admin. The ring still completes it.
+- The native app has a page for each person in the flat. On your own you change your name or leave
+  the flat; on someone else's an admin hands over the role or marks them as moved out.
 
 ### Changed
 

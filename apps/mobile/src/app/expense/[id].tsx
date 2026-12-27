@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { toBerlinDayKey } from '@/core/utils/berlin-day';
@@ -44,6 +44,7 @@ export default function ExpenseDetail() {
 function Details({ expense }: { expense: Expense }) {
 	const t = useT();
 	const flat = useFlat();
+	const router = useRouter();
 	const close = useCloseSheet();
 	const show = useSnackbar();
 	const { find, people } = usePeople();
@@ -132,6 +133,28 @@ function Details({ expense }: { expense: Expense }) {
 					{t(`expenses.categories.${expense.category}`)}
 				</Fact>
 			</View>
+			{isPayer || canDelete(expense, flat.memberId) ? (
+				<View style={{ gap: 12 }}>
+					<ErrorText>{error ? t(error) : null}</ErrorText>
+					{isPayer ? (
+						<Button
+							variant="secondary"
+							size="large"
+							label={t('expenses.row.edit')}
+							disabled={busy}
+							onPress={() => router.push({ pathname: '/new-expense', params: { id: expense.id } })}
+						/>
+					) : null}
+					{canDelete(expense, flat.memberId) ? (
+						<Button
+							variant="plain"
+							label={t('expenses.row.delete')}
+							busy={busy}
+							onPress={confirmDelete}
+						/>
+					) : null}
+				</View>
+			) : null}
 			{/* Somebody else can have entered what this person paid. */}
 			{expense.authorMemberId === flat.memberId ? null : (
 				<Button
@@ -140,17 +163,6 @@ function Details({ expense }: { expense: Expense }) {
 					onPress={() => openReport('expense', expense.id)}
 				/>
 			)}
-			{canDelete(expense, flat.memberId) ? (
-				<View style={{ gap: 12 }}>
-					<ErrorText>{error ? t(error) : null}</ErrorText>
-					<Button
-						variant="plain"
-						label={t('expenses.row.delete')}
-						busy={busy}
-						onPress={confirmDelete}
-					/>
-				</View>
-			) : null}
 		</>
 	);
 }

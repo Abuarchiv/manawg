@@ -23,6 +23,8 @@ const fr: NativeMessages = {
 	expenseOlder: 'Afficher les anciennes dépenses',
 	expenseIncludeYourself:
 		'Si quelqu’un d’autre a payé, tu dois faire partie de la répartition. Coche-toi.',
+	expenseSplitLocked:
+		'Le montant et la répartition de cette dépense ne se modifient que dans le navigateur.',
 	expenseGone: 'Cette dépense n’existe plus.',
 	settleLine: '{direction, select, incoming {{name} te paie} other {Tu paies {name}}}',
 	settleRecord: '{direction, select, incoming {Marquer comme reçu} other {Marquer comme payé}}',
@@ -45,6 +47,7 @@ const fr: NativeMessages = {
 	choreLess: 'Réduire l’intervalle',
 	choreMore: 'Augmenter l’intervalle',
 	choreTitleMissing: 'Donne un nom à la tâche.',
+	choreEditsLost: 'Tes modifications non enregistrées de cette tâche seront perdues.',
 	choreAdded: '«\u00a0{title}\u00a0» est dans le planning ménage.',
 	choreFailed: 'Impossible de cocher «\u00a0{title}\u00a0»',
 	offline: 'Pas de connexion. Voici le dernier état connu.',
@@ -64,6 +67,11 @@ const fr: NativeMessages = {
 		'L’adresse e-mail ou le mot de passe est incorrect. Tu peux aussi te connecter avec un code.',
 	nameInFlat: 'Ton nom dans la coloc',
 	nameMissing: 'Saisis ton nom.',
+	leaveAlone:
+		'Il n’y a que toi dans la coloc. Tu ne pourras partir que lorsqu’une autre personne en fera partie.',
+	leaveAdmin:
+		'Cède d’abord le rôle d’admin\u00a0: sous «\u00a0Coloc et compte\u00a0», touche un coloc.',
+	nameChanged: 'Ton nom a changé entre-temps. Vérifie-le et enregistre à nouveau.',
 	yourFlats: 'Tes colocations',
 	noFlat: 'Pas encore de coloc',
 	lostFlat: 'Tu ne fais plus partie de la coloc «\u00a0{name}\u00a0».',

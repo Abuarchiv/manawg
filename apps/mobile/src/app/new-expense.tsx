@@ -2,8 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, type TextInputInstance, View } from 'react-native';
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { eurosToCents, formatCentsInput, parseEuroAmount } from '@/core/utils/amount';
+import { berlinDayKey } from '@/core/utils/berlin-day';
 import { formatEuroCents } from '@/core/utils/money';
+import { MS_PER_DAY } from '@/core/utils/time';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import {
@@ -11,22 +13,36 @@ import {
 	AMOUNT_MIN_CENTS,
 	amountError,
 	DESCRIPTION_MAX_LENGTH,
+	EXPENSE_MAX_AGE_DAYS,
 } from '@/features/expenses/expense-constants';
 import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
 import { expenseSaveError, splitInputError } from '@/features/expenses/expense-errors';
+import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
+import type { Expense } from '@/features/expenses/expense-types';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
 import { AmountInput, CategoryPicker, PayerPicker, SplitFaces } from '~/components/expense-form';
+import { SheetFallback } from '~/components/expense-sheet';
+import { Money } from '~/components/money';
+import { MonthPicker } from '~/components/month-picker';
 import { Fold } from '~/components/section-head';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
-import { Button, ErrorText, Field } from '~/components/ui';
+import { Button, ErrorText, Field, Typography } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
 import { TEXT_BLOCKED_CODE, writeError } from '~/lib/api-errors';
-import { equalSplits, expenseRequest } from '~/lib/expense-request';
+import { dayLabel } from '~/lib/day-label';
+import {
+	editedSplits,
+	equalSplits,
+	expenseChanges,
+	expenseRequest,
+	expenseValues,
+	splitLock,
+} from '~/lib/expense-request';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
-import { flatKey, flatPath, useExpenses } from '~/lib/queries';
+import { flatKey, flatPath, useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { GUTTER } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
@@ -34,7 +50,51 @@ import { useIdempotent } from '~/lib/use-idempotent';
 /** Each message stands at the part of the form it is about; `form` is the server's answer. */
 type Errors = { amount?: string; description?: string; split?: string; form?: string };
 
+/** What the person has entered; the rest comes from the expense, or is a default. */
+type Entered = {
+	description?: string;
+	amount?: string;
+	category?: ExpenseCategory;
+	day?: string;
+	excluded?: readonly string[];
+};
+
+/** A new expense, or with an `id` the change of a stored one. */
 export default function NewExpense() {
+	const t = useT();
+	const { id, description, category } = useLocalSearchParams<{
+		id?: string;
+		description?: string;
+		category?: string;
+	}>();
+	const expenses = useExpenses();
+	const members = useMembers();
+	const stored = id ? expenses.data?.expenses.find((expense) => expense.id === id) : undefined;
+	// Stays on the form after someone has deleted the expense, so nothing typed gets lost.
+	const [shown, setShown] = useState(stored);
+	if (stored && !shown) setShown(stored);
+	if (id && !(shown && members.data)) {
+		return (
+			<Sheet title={t('expenses-form.title.edit')} close={t('native.cancel')}>
+				<View style={SHEET_BODY}>
+					<SheetFallback queries={[expenses, members]} gone="native.expenseGone" />
+				</View>
+			</Sheet>
+		);
+	}
+	const chosen = EXPENSE_CATEGORIES.find((entry) => entry === category);
+	return (
+		<ExpenseForm
+			stored={shown ?? null}
+			prefill={{
+				...(description ? { description: description.slice(0, DESCRIPTION_MAX_LENGTH) } : {}),
+				...(chosen ? { category: chosen } : {}),
+			}}
+		/>
+	);
+}
+
+function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Entered }) {
 	const t = useT();
 	const flat = useFlat();
 	const router = useRouter();
@@ -44,16 +104,24 @@ export default function NewExpense() {
 	const expenses = useExpenses().data?.expenses ?? [];
 	const members = usePeople().people.filter((person) => person.active);
 
-	const params = useLocalSearchParams<{ description?: string; category?: string }>();
-	const [description, setDescription] = useState(
-		(params.description ?? '').slice(0, DESCRIPTION_MAX_LENGTH),
-	);
-	const [amount, setAmount] = useState('');
-	const [payerId, setPayerId] = useState(flat.memberId);
-	const [excluded, setExcluded] = useState<readonly string[]>([]);
-	const [chosenCategory, setChosenCategory] = useState<ExpenseCategory | null>(
-		EXPENSE_CATEGORIES.find((category) => category === params.category) ?? null,
-	);
+	// The version the form was opened on. A reload in the background does not move it, so the server
+	// can tell that someone else saved meanwhile; then it follows, and what was entered stays.
+	const [before, setBefore] = useState(stored);
+	const [entered, setEntered] = useState(prefill);
+	const start = before && expenseValues(before);
+	const lock = before && splitLock(before, (id) => members.some((member) => member.id === id));
+
+	const description = entered.description ?? start?.description ?? '';
+	const amount =
+		(lock ? undefined : entered.amount) ??
+		(start ? formatCentsInput(start.amountCents, locale) : '');
+	const [payerId, setPayerId] = useState(before?.paidByMemberId ?? flat.memberId);
+	const excluded =
+		(lock ? undefined : entered.excluded) ??
+		(start ? members.map(({ id }) => id).filter((id) => !start.participantIds.includes(id)) : []);
+	const chosenCategory = entered.category ?? start?.category ?? null;
+	const today = berlinDayKey(new Date());
+	const day = entered.day ?? start?.day ?? today;
 	const [errors, setErrors] = useState<Errors>({});
 	// Fixed while the form is open, so a reload does not move the leftover cent under the reader.
 	const [rotation] = useState(expenses.length);
@@ -80,7 +148,9 @@ export default function NewExpense() {
 	const amountCents = euros === null ? 0 : eurosToCents(euros);
 
 	const participantIds = participants.map((member) => member.id);
-	const splits = equalSplits(amountCents, participantIds, rotation);
+	const splits = before
+		? editedSplits(before, amountCents, participantIds)
+		: equalSplits(amountCents, participantIds, rotation);
 	const cents = (id: string) =>
 		splits.find((split) => split.debtorMemberId === id)?.amountCents ?? 0;
 	const own = cents(flat.memberId);
@@ -95,11 +165,13 @@ export default function NewExpense() {
 	/** What is missing, and the first place to fix it brought into view. */
 	function check(): boolean {
 		const found: Errors = {};
-		if (amountCents < AMOUNT_MIN_CENTS || amountCents > AMOUNT_MAX_CENTS) {
+		if (!lock && (amountCents < AMOUNT_MIN_CENTS || amountCents > AMOUNT_MAX_CENTS)) {
 			found.amount = t(amountError(euros, amount));
 		}
 		if (!description.trim()) found.description = t('expenses-form.validation.description');
-		if (participants.length === 0) found.split = t(splitInputError('no_members'));
+		if (lock) {
+			// Amount and shares are not part of this edit.
+		} else if (participants.length === 0) found.split = t(splitInputError('no_members'));
 		else if (!found.amount && !checkPaidByGuard(payerId, flat.memberId, splits).ok) {
 			found.split = t('native.expenseIncludeYourself');
 		}
@@ -111,10 +183,77 @@ export default function NewExpense() {
 		return Object.keys(found).length === 0;
 	}
 
+	function reload() {
+		void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
+		return client.invalidateQueries({ queryKey: flatKey(flat, 'expenses') });
+	}
+
+	/** A refused text is a matter of its field; everything else the server says stands at the button. */
+	function refuse(code: string, text: string) {
+		if (code !== TEXT_BLOCKED_CODE) return setErrors({ form: text });
+		setErrors({ description: text });
+		scroll.current?.scrollTo({ y: 0 });
+		descriptionField.current?.focus();
+	}
+
+	async function update(expense: Expense) {
+		const changes = expenseChanges(expense, {
+			description: description.trim(),
+			category,
+			amountCents: lock ? expense.amountCents : amountCents,
+			day,
+			participantIds: lock ? expenseValues(expense).participantIds : participantIds,
+		});
+		if (Object.keys(changes).length === 0) return router.back();
+		const key = flatKey(flat, 'expenses');
+		setBusy(true);
+		try {
+			const saved = await api<Expense>(flatPath(flat, `expenses/${expense.id}`), {
+				method: 'PATCH',
+				body: { ...changes, expectedUpdatedAt: expense.updatedAt },
+				memberId: flat.memberId,
+			});
+			client.setQueryData<ExpensesResponse>(
+				key,
+				(data) =>
+					data && {
+						...data,
+						expenses: data.expenses.map((item) =>
+							item.id === saved.id ? { ...item, ...saved } : item,
+						),
+					},
+			);
+			void reload();
+			successFeedback();
+			router.back();
+			show({ text: t('expenses-form.notices.updated') });
+		} catch (cause) {
+			const code = errorCode(cause);
+			errorFeedback();
+			if (code === 'expense_changed' || code === 'expense_has_settled_shares') {
+				await reload();
+				const latest = client
+					.getQueryData<ExpensesResponse>(key)
+					?.expenses.find((item) => item.id === expense.id);
+				if (latest) setBefore(latest);
+			}
+			refuse(
+				code,
+				code === 'expense_changed'
+					? t('offline.failure.expenseChanged.detail')
+					: code === 'expense_not_found'
+						? t('native.expenseGone')
+						: t(writeError(code, expenseSaveError(code))),
+			);
+			setBusy(false);
+		}
+	}
+
 	async function save() {
 		// A notice from the screen below would cover the button.
 		show(null);
 		if (!check()) return errorFeedback();
+		if (before) return update(before);
 		const request = expenseRequest({
 			description: description.trim(),
 			amountCents,
@@ -134,34 +273,36 @@ export default function NewExpense() {
 					idempotencyKey,
 				}),
 			);
-			void client.invalidateQueries({ queryKey: flatKey(flat, 'expenses') });
-			void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
+			void reload();
 			successFeedback();
 			router.back();
 			show({ text: t('expenses-form.notices.saved') });
 		} catch (cause) {
 			const code = errorCode(cause);
-			const text = t(writeError(code, expenseSaveError(code)));
-			const blocked = code === TEXT_BLOCKED_CODE;
-			setErrors(blocked ? { description: text } : { form: text });
-			if (blocked) {
-				scroll.current?.scrollTo({ y: 0 });
-				descriptionField.current?.focus();
-			}
+			refuse(code, t(writeError(code, expenseSaveError(code))));
 			errorFeedback();
 			setBusy(false);
 		}
 	}
 
-	function toggleParticipant(id: string) {
-		if (excluded.includes(id)) setExcluded(excluded.filter((other) => other !== id));
-		else setExcluded([...excluded, id]);
-		clear('split');
+	function enter(values: Entered, ...fields: (keyof Errors)[]) {
+		setEntered((current) => ({ ...current, ...values }));
+		clear(...fields);
 	}
+
+	const toggleParticipant = (id: string) =>
+		enter(
+			{
+				excluded: excluded.includes(id)
+					? excluded.filter((other) => other !== id)
+					: [...excluded, id],
+			},
+			'split',
+		);
 
 	return (
 		<Sheet
-			title={t('native.newExpense')}
+			title={before ? t('expenses-form.title.edit') : t('native.newExpense')}
 			close={t('native.cancel')}
 			footer={
 				<View style={{ gap: 12 }}>
@@ -171,7 +312,7 @@ export default function NewExpense() {
 						label={t('expenses-form.submit.save')}
 						busy={busy}
 						disabled={members.length === 0}
-						incomplete={amountCents < AMOUNT_MIN_CENTS || !description.trim()}
+						incomplete={(!lock && amountCents < AMOUNT_MIN_CENTS) || !description.trim()}
 						onPress={() => void save()}
 					/>
 				</View>
@@ -182,18 +323,29 @@ export default function NewExpense() {
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={SHEET_BODY}
 			>
-				<AmountInput
-					ref={amountField}
-					value={amount}
-					error={errors.amount ?? null}
-					picture={expensePicture(description, category, locale)}
-					share={own > 0 ? formatEuroCents(own, 'EUR', { locale }) : null}
-					onSubmitEditing={() => descriptionField.current?.focus()}
-					onChangeText={(text) => {
-						setAmount(text);
-						clear('amount');
-					}}
-				/>
+				{lock ? (
+					<View style={{ gap: 8 }}>
+						<Money variant="display" cents={before.amountCents} currency={before.currency} />
+						<Typography variant="meta" color="mutedForeground">
+							{t(
+								lock === 'settled'
+									? 'expenses-form.errors.save.hasSettledShares'
+									: 'native.expenseSplitLocked',
+							)}
+						</Typography>
+					</View>
+				) : (
+					<AmountInput
+						ref={amountField}
+						autoFocus={!before}
+						value={amount}
+						error={errors.amount ?? null}
+						picture={expensePicture(description, category, locale)}
+						share={own > 0 ? formatEuroCents(own, 'EUR', { locale }) : null}
+						onSubmitEditing={() => descriptionField.current?.focus()}
+						onChangeText={(text) => enter({ amount: text }, 'amount')}
+					/>
+				)}
 				<Field
 					ref={descriptionField}
 					error={errors.description ?? null}
@@ -201,10 +353,7 @@ export default function NewExpense() {
 					label={t('expenses-form.fields.description')}
 					placeholder={t('expenses-form.fields.descriptionPlaceholder')}
 					value={description}
-					onChangeText={(text) => {
-						setDescription(text);
-						clear('description');
-					}}
+					onChangeText={(text) => enter({ description: text }, 'description')}
 					maxLength={DESCRIPTION_MAX_LENGTH}
 				/>
 				{/* These have an answer already: the row says it, a tap changes it. */}
@@ -218,36 +367,49 @@ export default function NewExpense() {
 						title={t('expenses-form.fields.category')}
 						aside={t(`expenses.categories.${category}`)}
 					>
-						<CategoryPicker value={category} onChange={setChosenCategory} />
+						<CategoryPicker value={category} onChange={(next) => enter({ category: next })} />
 					</Fold>
-					<Fold field title={t('expenses-form.fields.paidBy')} aside={nameOf(payerId)}>
-						<PayerPicker
-							people={members}
-							meId={flat.memberId}
-							value={payerId}
-							onChange={(id) => {
-								setPayerId(id);
-								clear('split');
-							}}
-						/>
-					</Fold>
-					<Fold
-						field
-						title={t('expenses-form.split.toggleAria')}
-						aside={
-							excluded.length > 0
-								? participantIds.map(nameOf).join(', ')
-								: t('expenses-form.split.equal')
-						}
-					>
-						<SplitFaces
-							people={members}
-							meId={flat.memberId}
-							included={(id) => !excluded.includes(id)}
-							cents={cents}
-							onToggle={toggleParticipant}
-						/>
-					</Fold>
+					{before ? (
+						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t)}>
+							<MonthPicker
+								value={day}
+								min={berlinDayKey(new Date(Date.now() - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY))}
+								max={today}
+								onChange={(next) => enter({ day: next })}
+							/>
+						</Fold>
+					) : (
+						<Fold field title={t('expenses-form.fields.paidBy')} aside={nameOf(payerId)}>
+							<PayerPicker
+								people={members}
+								meId={flat.memberId}
+								value={payerId}
+								onChange={(id) => {
+									setPayerId(id);
+									clear('split');
+								}}
+							/>
+						</Fold>
+					)}
+					{lock ? null : (
+						<Fold
+							field
+							title={t('expenses-form.split.toggleAria')}
+							aside={
+								excluded.length > 0
+									? participantIds.map(nameOf).join(', ')
+									: t('expenses-form.split.equal')
+							}
+						>
+							<SplitFaces
+								people={members}
+								meId={flat.memberId}
+								included={(id) => !excluded.includes(id)}
+								cents={cents}
+								onToggle={toggleParticipant}
+							/>
+						</Fold>
+					)}
 					<ErrorText>{errors.split ?? null}</ErrorText>
 				</View>
 			</ScrollView>

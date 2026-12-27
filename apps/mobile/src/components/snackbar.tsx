@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import {
 	createContext,
 	type ReactNode,
@@ -18,6 +19,14 @@ type Notice = { text: string; action?: { label: string; onPress: () => void } };
 const SHOW_MS = 6_000;
 const TAB_BAR_HEIGHT = 72;
 
+type Shown = {
+	notice: (Notice & { id: number }) | null;
+	/** Height of the open keyboard, else 0. */
+	keyboard: number;
+	dismiss: () => void;
+};
+
+const ShownContext = createContext<Shown>({ notice: null, keyboard: 0, dismiss: () => {} });
 const SnackbarContext = createContext<(notice: Notice | null) => void>(() => {});
 const LiftContext = createContext<(height: number) => void>(() => {});
 
@@ -36,12 +45,12 @@ export function useSnackbar() {
 }
 
 export function SnackbarProvider({ children }: { children: ReactNode }) {
-	const [notice, setNotice] = useState<(Notice & { id: number }) | null>(null);
+	const [notice, setNotice] = useState<Shown['notice']>(null);
 	const [keyboard, setKeyboard] = useState(0);
 	const [lift, setLift] = useState(0);
 	const count = useRef(0);
-	const colors = useColors();
 	const insets = useSafeAreaInsets();
+	const dismiss = useCallback(() => setNotice(null), []);
 
 	const show = useCallback((next: Notice | null) => {
 		count.current += 1;
@@ -70,52 +79,75 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		};
 	}, []);
 
-	const action = notice?.action;
 	return (
 		<SnackbarContext value={show}>
-			<LiftContext value={setLift}>{children}</LiftContext>
-			{notice ? (
-				<Animated.View
-					key={notice.id}
-					entering={FadeInDown.duration(180)}
-					exiting={FadeOutDown.duration(140)}
-					style={{
-						position: 'absolute',
-						left: GUTTER,
-						right: GUTTER,
-						bottom: Math.max(keyboard + 12, insets.bottom + TAB_BAR_HEIGHT) + lift,
-						flexDirection: 'row',
-						alignItems: 'center',
-						gap: 12,
-						paddingHorizontal: 16,
-						paddingVertical: 16,
-						borderRadius: RADIUS.card,
-						backgroundColor: colors.primary,
+			<ShownContext value={{ notice, keyboard, dismiss }}>
+				<LiftContext value={setLift}>{children}</LiftContext>
+				<NoticeBar rest={insets.bottom + TAB_BAR_HEIGHT} lift={lift} />
+			</ShownContext>
+		</SnackbarContext>
+	);
+}
+
+/**
+ * The notice once more inside a sheet: on iOS a sheet lies above everything the root draws, so one
+ * that stays open after an action would hide the answer. A notice from before the sheet stays below.
+ */
+export function SheetSnackbar() {
+	const { notice } = use(ShownContext);
+	const insets = useSafeAreaInsets();
+	const focused = useIsFocused();
+	const [before] = useState(notice?.id);
+	if (Platform.OS !== 'ios' || !focused || notice?.id === before) return null;
+	return <NoticeBar rest={Math.max(insets.bottom, 16)} />;
+}
+
+/** The notice itself, `rest` above the bottom edge or just above the keyboard. */
+function NoticeBar({ rest, lift = 0 }: { rest: number; lift?: number }) {
+	const { notice, keyboard, dismiss } = use(ShownContext);
+	const colors = useColors();
+	if (!notice) return null;
+	const { action } = notice;
+	return (
+		<Animated.View
+			key={notice.id}
+			entering={FadeInDown.duration(180)}
+			exiting={FadeOutDown.duration(140)}
+			style={{
+				position: 'absolute',
+				left: GUTTER,
+				right: GUTTER,
+				bottom: Math.max(keyboard + 12, rest) + lift,
+				flexDirection: 'row',
+				alignItems: 'center',
+				gap: 12,
+				paddingHorizontal: 16,
+				paddingVertical: 16,
+				borderRadius: RADIUS.card,
+				backgroundColor: colors.primary,
+			}}
+		>
+			<Typography variant="meta" color="primaryForeground" style={{ flex: 1 }}>
+				{notice.text}
+			</Typography>
+			{action ? (
+				<Pressable
+					accessibilityRole="button"
+					hitSlop={14}
+					onPress={() => {
+						dismiss();
+						action.onPress();
 					}}
 				>
-					<Typography variant="meta" color="primaryForeground" style={{ flex: 1 }}>
-						{notice.text}
+					<Typography
+						variant="meta"
+						color="primaryForeground"
+						style={[underlined(colors.primaryForeground), { fontFamily: FONT.semibold }]}
+					>
+						{action.label}
 					</Typography>
-					{action ? (
-						<Pressable
-							accessibilityRole="button"
-							hitSlop={14}
-							onPress={() => {
-								setNotice(null);
-								action.onPress();
-							}}
-						>
-							<Typography
-								variant="meta"
-								color="primaryForeground"
-								style={[underlined(colors.primaryForeground), { fontFamily: FONT.semibold }]}
-							>
-								{action.label}
-							</Typography>
-						</Pressable>
-					) : null}
-				</Animated.View>
+				</Pressable>
 			) : null}
-		</SnackbarContext>
+		</Animated.View>
 	);
 }
