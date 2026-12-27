@@ -42,19 +42,18 @@ function headlineSize(text: string, column: number, vw: number) {
 	return Math.max(28, Math.round(Math.min(40, 10.3 * vw, fit)));
 }
 
-/** The mark in white, as wide as `size`; the file has room around it, which this cuts away. */
+/** The glass mark, as wide as `size`; the clear room around it in the file stays outside the box. */
 function BrandMark({ size }: { size: number }) {
 	const scale = size / 563;
 	return (
 		<View
 			accessibilityElementsHidden
 			importantForAccessibility="no-hide-descendants"
-			style={{ width: size, height: 452 * scale, overflow: 'hidden' }}
+			style={{ width: size, height: 452 * scale }}
 		>
 			<Image
 				accessibilityIgnoresInvertColors
 				source={require('../../assets/icon-foreground.png')}
-				tintColor="#ffffff"
 				style={{
 					position: 'absolute',
 					left: -230 * scale,

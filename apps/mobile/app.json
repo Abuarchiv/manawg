@@ -8,6 +8,7 @@
 		"scheme": "manawg",
 		"userInterfaceStyle": "automatic",
 		"ios": {
+			"icon": "./assets/AppIcon.icon",
 			"bundleIdentifier": "com.manawg.app",
 			"supportsTablet": false,
 			"config": { "usesNonExemptEncryption": false }
@@ -22,6 +23,7 @@
 			],
 			"adaptiveIcon": {
 				"foregroundImage": "./assets/icon-foreground.png",
+				"backgroundImage": "./assets/icon-background.png",
 				"backgroundColor": "#0a6938"
 			}
 		},
