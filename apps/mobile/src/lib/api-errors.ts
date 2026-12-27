@@ -17,13 +17,23 @@ export function writeError(code: string, message: Message): Message | 'native.te
 export class ApiError extends Error {
 	readonly status: number;
 	readonly code: string;
+	/** The JSON of the answer, for the few errors that carry more than their code. */
+	readonly body: unknown;
 
-	constructor(status: number, code: string) {
+	constructor(status: number, code: string, body?: unknown) {
 		super(code);
 		this.name = 'ApiError';
 		this.status = status;
 		this.code = code;
+		this.body = body;
 	}
+}
+
+/** The flat an invitation leads to when the account is in it already; null for any other error. */
+export function shareCodeOf(error: unknown): string | null {
+	if (!(error instanceof ApiError) || error.code !== 'already_member') return null;
+	const { shareCode } = (error.body ?? {}) as { shareCode?: unknown };
+	return typeof shareCode === 'string' && shareCode ? shareCode : null;
 }
 
 const MEMBERSHIP_LOST = new Set(['not_a_member', 'member_deactivated', 'wg_not_found']);

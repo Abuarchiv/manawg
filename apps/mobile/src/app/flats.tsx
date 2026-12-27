@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { joinErrorMessage } from '@/core/infra/join-flow';
 import { extractInviteToken } from '@/core/utils/invite-token';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
@@ -16,6 +15,7 @@ import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
 import { FACE } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useJoin } from '~/lib/use-join';
 import { useNextField } from '~/lib/use-next-field';
 
 type Mode = 'choose' | 'create' | 'join';
@@ -153,44 +153,15 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 
 function JoinFlat({ onBack }: { onBack: () => void }) {
 	const t = useT();
-	const { refresh } = useSession();
-	const idempotent = useIdempotent();
+	const { join, busy, error, setError } = useJoin();
 	const { ref: nameField, previous: next } = useNextField();
 	const [link, setLink] = useState('');
 	const [name, setName] = useState('');
-	const [error, setError] = useState<string | null>(null);
-	const [busy, setBusy] = useState(false);
 
-	async function submit() {
-		const inviteToken = extractInviteToken(link);
-		if (!inviteToken) return setError(t('entry.errors.notAnInviteLink'));
-		if (!name.trim()) return setError(t('native.nameMissing'));
-		setBusy(true);
-		setError(null);
-		try {
-			const { wg } = await api<{ wg: { shareCode: string } }>(`/api/wg/invites/${inviteToken}`);
-			const body = { name: name.trim(), inviteToken };
-			await idempotent('join', sameBody(body), (idempotencyKey) =>
-				api(`/api/wg/${encodeURIComponent(wg.shareCode)}/members`, {
-					method: 'POST',
-					body,
-					idempotencyKey,
-				}),
-			);
-			await refresh(wg.shareCode);
-		} catch (cause) {
-			// Joined before, for example when the answer to the first tap got lost.
-			if (errorCode(cause) === 'already_member' || errorCode(cause) === 'already_joined') {
-				await refresh();
-				onBack();
-			} else {
-				const status = cause instanceof ApiError ? cause.status : 500;
-				const code = errorCode(cause);
-				setError(t(writeError(code, joinErrorMessage(status, code))));
-			}
-		} finally {
-			setBusy(false);
-		}
+	function submit() {
+		const token = extractInviteToken(link);
+		if (!token) return setError({ key: 'entry.errors.notAnInviteLink' });
+		void join(token, name);
 	}
 
 	return (
@@ -213,10 +184,10 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 				onChangeText={setName}
 				maxLength={MEMBER_NAME_MAX_LENGTH}
 				returnKeyType="go"
-				onSubmitEditing={() => void submit()}
+				onSubmitEditing={submit}
 			/>
-			<ErrorText>{error}</ErrorText>
-			<PlateButton label={t('entry.invite.join')} busy={busy} onPress={() => void submit()} />
+			<ErrorText>{error ? t(error) : null}</ErrorText>
+			<PlateButton label={t('entry.invite.join')} busy={busy} onPress={submit} />
 		</EntryLayout>
 	);
 }

@@ -1,3 +1,4 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, type TextInputInstance } from 'react-native';
 import { isValidEmail } from '@/components/auth/email-format';
@@ -11,6 +12,7 @@ import { ApiError, api } from '~/lib/api';
 import { legalUrl } from '~/lib/config';
 import { type NativeKey, useRichT, useT } from '~/lib/i18n';
 import { openLink } from '~/lib/open-link';
+import { pendingInvite } from '~/lib/pending-invite';
 import { useSession } from '~/lib/session';
 import { FONT, useColors } from '~/lib/theme';
 import { useNextField } from '~/lib/use-next-field';
@@ -44,8 +46,11 @@ function passwordError(error: unknown): ErrorKey {
 /** Sign-in and registration with a mailed code, or sign-in with a password, as in the web app. */
 export default function SignIn() {
 	const t = useT();
+	const router = useRouter();
 	const { refresh } = useSession();
-	const [registering, setRegistering] = useState(false);
+	// Set by an invitation, which opens this page above itself.
+	const { mode } = useLocalSearchParams<{ mode?: 'register' | 'sign-in' }>();
+	const [registering, setRegistering] = useState(mode === 'register');
 	const [withPassword, setWithPassword] = useState(false);
 	const [password, setPassword] = useState('');
 	const [name, setName] = useState('');
@@ -64,6 +69,13 @@ export default function SignIn() {
 		const timer = setTimeout(() => setResendIn(resendIn - 1), 1000);
 		return () => clearTimeout(timer);
 	}, [resendIn]);
+
+	// Back after the app was closed for the mailed code. A guest without an account would wait in vain
+	// for a code to sign in, while registering also lets in somebody who has one.
+	useEffect(() => {
+		if (mode) return;
+		void pendingInvite().then((token) => token && setRegistering(true));
+	}, [mode]);
 
 	const nameBody = registering ? { name: name.trim() } : {};
 
@@ -114,9 +126,10 @@ export default function SignIn() {
 		setBusy(true);
 		setError(null);
 		try {
+			const invited = (await pendingInvite()) !== null;
 			await api('/api/auth/code-verify', {
 				method: 'POST',
-				body: { email: sentTo, token, ...nameBody },
+				body: { email: sentTo, token, ...nameBody, ...(invited ? { invited } : {}) },
 			});
 			await refresh();
 		} catch (cause) {
@@ -146,7 +159,9 @@ export default function SignIn() {
 							setError(null);
 						},
 					}
-				: {})}
+				: mode && router.canGoBack()
+					? { onBack: () => router.back() }
+					: {})}
 		>
 			{sentTo ? (
 				<>

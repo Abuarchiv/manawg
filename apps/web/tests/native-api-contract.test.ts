@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const NATIVE_ROUTES: [method: string, path: string][] = [
 	['GET', '/api/health'],
 	['DELETE', '/api/account'],
+	['GET', '/api/auth/identities'],
 	['POST', '/api/auth/code-request'],
 	['POST', '/api/auth/code-verify'],
 	['POST', '/api/auth/sign-in'],
@@ -16,6 +17,7 @@ const NATIVE_ROUTES: [method: string, path: string][] = [
 	['POST', '/api/wg'],
 	['GET', '/api/wg/mine'],
 	['GET', '/api/wg/invites/:id'],
+	['GET', '/api/wg/invites/:id/preview'],
 	['GET', '/api/wg/:id/dashboard'],
 	['POST', '/api/wg/:id/invites'],
 	['GET', '/api/wg/:id/members'],

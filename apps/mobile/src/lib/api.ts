@@ -95,7 +95,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 		const code = readErrorCode(data) || codeFromStatus(response.status);
 		if (code === 'auth_required' && path.startsWith('/api/wg')) access?.sessionEnded();
 		if (memberId && isMembershipLost(code)) access?.membershipLost(memberId);
-		throw new ApiError(response.status, code);
+		throw new ApiError(response.status, code, data);
 	} finally {
 		clearTimeout(timeout);
 	}
