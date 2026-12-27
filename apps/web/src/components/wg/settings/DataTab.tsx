@@ -8,6 +8,7 @@ import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ThingTile } from '@/components/ui/thing';
+import { Fold } from '@/components/wg/Fold';
 import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { OfflineQueueSection } from '@/components/wg/settings/OfflineQueueSection';
 import { Group, RowLink, TopicPhoto } from '@/components/wg/settings/rows';
@@ -169,12 +170,12 @@ export function DataTab({
 				)}
 			</Group>
 
-			<Group
-				title={t('csvTitle')}
-				hint={
-					exportSummaryError ? t('summaryError', { error: m(exportSummaryError) }) : t('csvHint')
-				}
-			>
+			{exportSummaryError && (
+				<p className="text-meta text-balance text-muted-foreground">
+					{t('summaryError', { error: m(exportSummaryError) })}
+				</p>
+			)}
+			<Fold title={t('csvTitle')} aside={exportSummary.length}>
 				<ul className={CARD_ROW}>
 					{exportSummary.map(({ key, count }) => {
 						const label = t(`sections.${key}`);
@@ -220,7 +221,7 @@ export function DataTab({
 						);
 					})}
 				</ul>
-			</Group>
+			</Fold>
 
 			<Group title={t('importTitle')}>
 				<RowLink

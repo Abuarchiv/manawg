@@ -30,8 +30,6 @@ export default {
 		payers: 'Qui a payé',
 		you: 'Toi',
 		share: 'Part\u00a0: {amount}',
-		showAll: 'Tout afficher ({count, number})',
-		showLess: 'Afficher moins',
 	},
 	document: {
 		pdfFilename: 'ManaWG-bilan-{month}.pdf',

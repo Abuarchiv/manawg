@@ -7,7 +7,7 @@ import { useColors } from '~/lib/theme';
 
 /**
  * Icons of `NavItem` in the web app (`scripts/generate-tab-icons.mjs`): outlined at rest, filled
- * when active, tinted by the bar. The names stay with the screen readers, as on the web.
+ * when active, tinted by the bar, with the name below as on the web.
  */
 const ICONS = {
 	home: {
@@ -36,8 +36,8 @@ function tab(
 	badge?: string | null,
 ) {
 	return (
-		<NativeTabs.Trigger name={name} labelVisibilityMode="unlabeled">
-			<NativeTabs.Trigger.Label hidden>{label}</NativeTabs.Trigger.Label>
+		<NativeTabs.Trigger name={name} labelVisibilityMode="labeled">
+			<NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
 			<NativeTabs.Trigger.Icon src={icon} renderingMode="template" />
 			{badge ? <NativeTabs.Trigger.Badge>{badge}</NativeTabs.Trigger.Badge> : null}
 		</NativeTabs.Trigger>

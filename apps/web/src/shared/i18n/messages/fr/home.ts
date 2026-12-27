@@ -123,7 +123,8 @@ export default {
 		invite: 'Inviter des colocs',
 	},
 	feed: {
-		older: 'Voir les entrées plus anciennes',
+		news: '{count, plural, one {# nouveauté} other {# nouveautés}}',
+		older: 'Voir toute l’activité',
 		caughtUp: 'Tu as déjà vu le reste',
 		did: {
 			chore: '{self, select, yes {as terminé} other {a terminé}}',

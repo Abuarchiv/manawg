@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'Nothing is open between you.',
 		nobodyTitle: 'Nobody owes you anything',
 		nobodyBody: 'As soon as someone owes you money, you can send a reminder here.',
-		waitTitle: 'No one to remind right now',
-		waitBody: 'The list below gives the reason for each person.',
 		openDebts: 'Open payments',
 		moreDebts: 'More open payments',
 		openDebtsLoading: 'Loading open amounts',
@@ -110,7 +108,6 @@ export default {
 		part: 'Part of it',
 		partDetail: 'Single expenses',
 		all: 'Full amount',
-		allDetail: 'In cash',
 		shares: '{count, plural, one {# expense} other {# expenses}}',
 		sharesOfPart: '{count, plural, one {# expense} other {# expenses}} in the partial amount',
 		sharesToggle:
@@ -124,7 +121,6 @@ export default {
 		noShares: 'This amount belongs to no single expense.',
 		note: 'Only record what has already been paid.\nManaWG does not transfer money.',
 		recordPaid: 'Mark {amount} as paid',
-		recordCash: 'Record {amount} in cash',
 	},
 	cash: {
 		listTitle: 'Cash payments',

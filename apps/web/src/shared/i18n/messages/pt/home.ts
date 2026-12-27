@@ -124,7 +124,8 @@ export default {
 		invite: 'Convidar colegas de casa',
 	},
 	feed: {
-		older: 'Ver registos anteriores',
+		news: '{count, plural, =0 {# novidades} one {# novidade} other {# novidades}}',
+		older: 'Ver toda a atividade',
 		caughtUp: 'O resto já viste',
 		did: {
 			chore: '{self, select, yes {terminaste} other {terminou}}',

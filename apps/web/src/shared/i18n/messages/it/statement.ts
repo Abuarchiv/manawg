@@ -30,8 +30,6 @@ export default {
 		payers: 'Chi ha pagato',
 		you: 'Tu',
 		share: 'Quota {amount}',
-		showAll: 'Mostra tutte ({count, number})',
-		showLess: 'Mostra meno',
 	},
 	document: {
 		pdfFilename: 'ManaWG-riepilogo-{month}.pdf',

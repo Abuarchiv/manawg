@@ -87,7 +87,6 @@ export default {
 		chore: 'Aufgabe',
 		event: 'Termin',
 		expense: 'Ausgabe',
-		shopping: 'Einkauf',
 	},
 	counter: {
 		status:

@@ -6,7 +6,12 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { CheckIcon } from '@/components/ui/icons';
+import {
+	CheckIcon,
+	ChevronDownIcon,
+	ChevronLeftIcon,
+	ChevronRightIcon,
+} from '@/components/ui/icons';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -44,7 +49,9 @@ export function CalendarHeader({
 				aria-label={t(step < 0 ? 'month.previous' : 'month.next', { month: short })}
 				onClick={() => onMonthChange(target)}
 			>
+				{step < 0 && <ChevronLeftIcon data-icon="inline-start" aria-hidden />}
 				{short}
+				{step > 0 && <ChevronRightIcon data-icon="inline-end" aria-hidden />}
 			</Button>
 		);
 	};
@@ -61,7 +68,10 @@ export function CalendarHeader({
 				>
 					<DropdownMenu>
 						<DropdownMenuTrigger className="flex min-h-11 min-w-0 flex-col items-center justify-center rounded-xl px-3 font-[inherit] tracking-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring active:bg-secondary">
-							<span className="inline-block first-letter:uppercase">{name(month)}</span>
+							<span className="flex min-w-0 items-center gap-1">
+								<span className="inline-block first-letter:uppercase">{name(month)}</span>
+								<ChevronDownIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+							</span>
 							{month.getFullYear() !== today.getFullYear() && (
 								<span className="-mt-1 text-xs font-medium text-muted-foreground">
 									{month.getFullYear()}

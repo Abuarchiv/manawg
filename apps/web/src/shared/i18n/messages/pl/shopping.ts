@@ -9,7 +9,7 @@ export default {
 		supplies: {
 			title: 'Zapasy',
 			empty: 'Wszystko, co jest w domu, w jednym miejscu',
-			full: '{count, plural, one {# rzecz} few {# rzeczy} many {# rzeczy} other {# rzeczy}}, niczego nie zaczyna brakować',
+			full: '{count, plural, one {# rzecz} few {# rzeczy} many {# rzeczy} other {# rzeczy}}',
 			low: '{more, plural, =0 {{name} się kończy} one {{name} i jeszcze # rzecz się kończą} few {{name} i jeszcze # rzeczy się kończą} many {{name} i jeszcze # rzeczy się kończą} other {{name} i jeszcze # rzeczy się kończą}}',
 		},
 		title: 'Zakupy',
@@ -69,7 +69,6 @@ export default {
 		saving: 'Zapisywanie…',
 		markBought: 'Oznacz jako kupione',
 		reopen: 'Przywróć na listę',
-		addAsExpense: 'Dodaj jako wydatek',
 		menuAria: 'Więcej działań: {name}',
 		remove: 'Usuń pozycję',
 		removeTitle: 'Usunąć „{name}” na stałe?',

@@ -9,7 +9,7 @@ export default {
 		supplies: {
 			title: 'Despensa',
 			empty: 'Vê num relance o que há em casa',
-			full: '{count, plural, =0 {# artigos} one {# artigo} other {# artigos}}, nada a acabar',
+			full: '{count, plural, =0 {# artigos} one {# artigo} other {# artigos}}',
 			low: '{more, plural, =0 {{name} está a acabar} one {{name} e mais # artigo estão a acabar} other {{name} e mais # artigos estão a acabar}}',
 		},
 		title: 'Compras',
@@ -70,7 +70,6 @@ export default {
 		saving: 'A guardar…',
 		markBought: 'Marcar como comprado',
 		reopen: 'Voltar a pôr na lista',
-		addAsExpense: 'Adicionar como despesa',
 		menuAria: 'Mais ações: {name}',
 		remove: 'Remover artigo',
 		removeTitle: 'Remover “{name}” de vez?',

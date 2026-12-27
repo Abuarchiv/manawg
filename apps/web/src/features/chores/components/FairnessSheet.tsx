@@ -1,10 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { OpenRow } from '@/components/wg/Fold';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { PersonField, PersonStrip } from '@/components/wg/PersonStrip';
 import { SheetBar } from '@/components/wg/SheetBar';
 import type { ChoreFairness } from '@/features/chores/chore-fairness';
 import { formatDay } from '@/features/chores/components/chore-dates';
@@ -20,56 +19,24 @@ interface MonthProps {
 const useMonth = () =>
 	formatDay(new Date().toISOString(), useLocale() as Locale, { month: 'long' });
 
-/** Everybody with what they did this month; a tap shows how chores are shared out. */
-export function MonthFaces({
-	members,
+/** How many chores the flat did this month; a tap shows who, and how they are shared out. */
+export function FairnessRow({
 	completions,
-	currentMemberId,
 	onOpen,
-}: MonthProps & { onOpen: () => void }) {
+}: Pick<MonthProps, 'completions'> & { onOpen: () => void }) {
 	const t = useTranslations('chores.fairness');
-	const tRow = useTranslations('chores.row');
 	const month = useMonth();
-	const people = members.map((member) => ({
-		...member,
-		label: member.id === currentMemberId ? tRow('you') : member.name,
-		count: completions[member.id] ?? 0,
-	}));
+	const done = Object.values(completions).reduce((sum, count) => sum + count, 0);
 	return (
-		<section aria-labelledby="chores-month" className="relative flex min-w-0 flex-col gap-3">
-			<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3">
-				<h2 id="chores-month" className="min-w-0">
-					{t('doneIn', { month })}
-				</h2>
-				{/* Its target covers the strip as well. */}
-				<Button
-					variant="ghost"
-					size="sm"
-					aria-haspopup="dialog"
-					aria-label={t('openAria', {
-						list: people.map(({ label, count }) => `${label} ${count}`).join(', '),
-					})}
-					className="static -mr-3.5 ml-auto after:inset-0 after:size-full after:translate-0"
-					onClick={onOpen}
-				>
-					{t('title')}
-				</Button>
-			</div>
-			<div aria-hidden>
-				<PersonStrip>
-					{people.map((member) => (
-						<PersonField key={member.id} name={member.name}>
-							<span className="flex w-full min-w-0 flex-col text-xs text-muted-foreground">
-								<span className="text-lg leading-tight font-semibold text-foreground">
-									{member.count}
-								</span>
-								<span className="truncate">{member.label}</span>
-							</span>
-						</PersonField>
-					))}
-				</PersonStrip>
-			</div>
-		</section>
+		<OpenRow
+			title={t('title')}
+			aside={
+				<>
+					{t('doneIn', { month })} <b className="font-semibold text-foreground">{done}</b>
+				</>
+			}
+			onOpen={onOpen}
+		/>
 	);
 }
 

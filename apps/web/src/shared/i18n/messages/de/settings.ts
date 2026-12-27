@@ -118,15 +118,11 @@ export default {
 	accountWgs: {
 		title: 'Deine WGs',
 		addAnother: 'Weitere WG erstellen oder beitreten',
-		codeHint: 'Der Code ist nur die Adresse. Beitreten geht nur mit Einladung.',
-		copyCode: 'WG-Code kopieren',
-		codeCopied: 'Code kopiert.',
-		codeCopyFailed: 'Kopieren fehlgeschlagen. Markiere den Code und kopiere ihn manuell.',
 	},
 	invites: {
 		title: 'Einladungen',
 		hint: 'Wer einen Link hat, kann beitreten. Jeder Link gilt {days, plural, one {# Tag} other {# Tage}}.',
-		create: 'Neue Einladung',
+		create: 'Einladen',
 		newLink: 'Einladung',
 		validUntil: 'Gilt bis {date}',
 		retry: 'Erneut versuchen',
@@ -192,7 +188,8 @@ export default {
 		title: 'Verlassen und löschen',
 		adminLastMember:
 			'Du bist Admin und wohnst hier als Letzte oder Letzter. Hol erst jemanden dazu oder zurück, übergib die Admin-Rolle und verlass dann die WG. Oder lösche die WG unten.',
-		adminHandover: 'Übergib zuerst die Admin-Rolle. Tippe dafür unter „Deine WG“ auf ein Mitglied.',
+		adminHandover:
+			'Übergib zuerst die Admin-Rolle: Tippe in den Einstellungen auf einen Mitbewohner.',
 		leaveTitle: 'WG verlassen',
 		leaveHint: 'Du ziehst aus. Einträge und offene Beträge bleiben.',
 		leaveLastMember:
@@ -250,6 +247,7 @@ export default {
 				'Auf iPhone und iPad geht Push erst, wenn ManaWG auf dem Home-Bildschirm liegt.',
 		},
 		topics: 'Themen',
+		topicsAndQuiet: 'Themen und Ruhezeit',
 		topicsHint: 'Diese Auswahl gilt für Geräte mit aktivem Push.',
 		byMail: 'Per E-Mail',
 		sendTest: 'Test senden',
@@ -331,7 +329,6 @@ export default {
 		jsonPendingAria: 'Alles herunterladen: WG-Daten als JSON-Datei (läuft)',
 		json: 'Alles herunterladen',
 		csvTitle: 'Einzeln als CSV',
-		csvHint: 'Tippe auf einen Bereich, um ihn herunterzuladen.',
 		entries: '{count, plural, =0 {Keine Einträge} one {# Eintrag} other {# Einträge}}',
 		csvAria: '{label} als CSV exportieren',
 		csvPendingAria: '{label} als CSV exportieren (läuft)',

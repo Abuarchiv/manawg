@@ -8,7 +8,7 @@ export default {
 	page: {
 		title: 'Agenda',
 		count: '{count, plural, one {# huisafspraak} other {# huisafspraken}}',
-		month: 'Maand',
+		month: 'Agenda',
 		reload: 'Agenda opnieuw laden',
 		today: 'Vandaag',
 		loading: 'Afspraken laden',

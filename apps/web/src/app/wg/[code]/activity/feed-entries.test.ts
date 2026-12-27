@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { ActivityItem } from '@/composition/activity';
 
 const { serverRenderContext } = await import('@/core/i18n/render-context');
-const { buildFeed, entriesAboveOpen, groupChanges, isShared } = await import('./feed-entries');
+const { buildFeed, groupChanges, isShared, recentAndWeeks } = await import('./feed-entries');
 
 const german = serverRenderContext('de');
 const jonas = { memberId: 'jonas', memberName: 'Jonas' };
@@ -140,16 +140,6 @@ test('a search keeps whole entries and finds the words that stand on them', () =
 	assert.deepEqual(buildFeed(items, items, 'jonas', german, 'gelöscht'), []);
 });
 
-test('what is open comes after the newest entries, but never within one minute', () => {
-	const chore = (id: string, time: string) =>
-		item(id, 10, { change: 'done', subject: id, timestamp: `2026-12-10T${time}.000Z` });
-	const above = (...items: ActivityItem[]) => entriesAboveOpen(feed(items));
-	assert.equal(above(chore('c', '12:09:00'), chore('b', '12:05:00'), chore('a', '12:01:00')), 2);
-	assert.equal(above(chore('c', '12:09:00'), chore('b', '12:05:40'), chore('a', '12:05:10')), 3);
-	assert.equal(above(edit('c'), edit('b'), chore('a', '11:00:00')), 2);
-	assert.equal(above(edit('c'), edit('b'), chore('a', '12:00:00')), 2);
-});
-
 test('answers go below the post of their day and count only while they exist', () => {
 	const post = item('post', 10, {
 		kind: 'announcement',
@@ -229,4 +219,23 @@ test('shopping in a row becomes one entry, also across people', () => {
 		],
 	);
 	assert.equal(entries[0]?.joined, false);
+});
+
+test('older days come week by week and no day is lost between them and the newest ones', () => {
+	const day = (date: string) => ({ date, entries: [] });
+	const { recent, weeks } = recentAndWeeks(
+		['2026-12-27', '2026-12-25', '2026-12-24', '2026-12-20', '2026-12-14', '2026-12-13'].map(day),
+	);
+	assert.deepEqual(
+		recent.map(({ date }) => date),
+		['2026-12-27', '2026-12-25'],
+	);
+	assert.deepEqual(
+		weeks.map(({ from, to, days }) => [from, to, days.length]),
+		[
+			['2026-12-21', '2026-12-24', 1],
+			['2026-12-14', '2026-12-20', 2],
+			['2026-12-07', '2026-12-13', 1],
+		],
+	);
 });

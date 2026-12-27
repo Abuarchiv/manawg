@@ -57,7 +57,6 @@ export default {
 	},
 	sheet: {
 		list: 'Boodschappenlijst',
-		listed: 'Staat erop',
 		usage: 'Verbruikt',
 		usageValue: '{count, plural, one {# keer in 30 dagen} other {# keer in 30 dagen}}',
 		edit: 'Bewerken',

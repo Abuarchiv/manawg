@@ -110,8 +110,6 @@ export default {
 		filter: 'Filtrele',
 		removeFilter: '{name} filtresini kaldır',
 		showResults: '{count, plural, =0 {Kayıt yok} one {# kaydı göster} other {# kaydı göster}}',
-		open: 'Hâlâ açık',
-		earlier: 'Günün erken saatleri',
 		visibleCount: '{count, plural, =0 {Kayıt yok} one {# kayıt} other {# kayıt}}',
 		today: 'Bugün',
 		yesterday: 'Dün',

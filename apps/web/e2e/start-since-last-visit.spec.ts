@@ -1,4 +1,5 @@
-// Start page feed: a line marks where the last visit ended, from a browser-local marker.
+// Start page history: its row counts what is new, and inside a line marks where the last visit ended,
+// from a browser-local marker.
 // Why: the marker must not move on a quick reload, and only ever to the server time of a payload
 // that was actually shown. Otherwise entries nobody has read would count as known.
 
@@ -21,7 +22,8 @@ test.describe('start page since last visit', () => {
 	const NOW = Date.parse('2026-11-09T12:00:00.000Z');
 	const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
 	const MARKER_NOW = new Date(NOW).toISOString();
-	const feed = (page: Page) => page.getByRole('region', { name: 'Neu in deiner WG' });
+	const history = (page: Page) => page.getByRole('button', { name: /^Verlauf/ });
+	const feed = (page: Page) => page.getByRole('main');
 	const line = (page: Page) => feed(page).getByText('Den Rest kennst du schon');
 
 	function paid(memberId: string, memberName: string, subject: string, minutes: number) {
@@ -86,6 +88,9 @@ test.describe('start page since last visit', () => {
 
 	test('a line separates what is new from what was already seen', async ({ page }) => {
 		await open(page, minutesAgo(60));
+		// The own purchase is no news.
+		await expect(history(page)).toHaveAccessibleName(/2 neu$/);
+		await history(page).click();
 		await expect(line(page)).toBeVisible();
 		await expect(feed(page)).toContainText(
 			/Kinoabend.*Eigener Einkauf.*Blumen.*Den Rest kennst du schon.*Altes Zeug/,
@@ -94,6 +99,8 @@ test.describe('start page since last visit', () => {
 
 	test('without a marker nothing is called known and the marker is written', async ({ page }) => {
 		await open(page, null);
+		await expect(history(page)).toHaveAccessibleName('Verlauf');
+		await history(page).click();
 		await expect(feed(page).getByText('Altes Zeug')).toBeVisible();
 		await expect(line(page)).toHaveCount(0);
 		await expect
@@ -103,9 +110,11 @@ test.describe('start page since last visit', () => {
 
 	test('nothing newer than the marker leaves the feed without a line', async ({ page }) => {
 		await open(page, MARKER_NOW);
+		await expect(history(page)).toHaveAccessibleName('Verlauf');
+		await history(page).click();
 		await expect(feed(page).getByText('Altes Zeug')).toBeVisible();
 		await expect(line(page)).toHaveCount(0);
-		await expect(feed(page).getByRole('link', { name: 'Ältere Einträge ansehen' })).toHaveAttribute(
+		await expect(feed(page).getByRole('link', { name: 'Ganzen Verlauf ansehen' })).toHaveAttribute(
 			'href',
 			`/wg/${FIXTURE_WG.shareCode}/activity`,
 		);
@@ -113,11 +122,12 @@ test.describe('start page since last visit', () => {
 
 	test('a quick reload keeps the line, six visible seconds clear it', async ({ page }) => {
 		await open(page, minutesAgo(60));
-		await expect(line(page)).toBeVisible();
+		await expect(history(page)).toHaveAccessibleName(/2 neu$/);
 
 		await page.clock.runFor(2_000);
 		await page.reload();
 		await dismissOnboarding(page);
+		await history(page).click();
 		await expect(line(page)).toBeVisible();
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(minutesAgo(60));
 
@@ -129,26 +139,29 @@ test.describe('start page since last visit', () => {
 
 		await page.reload();
 		await dismissOnboarding(page);
+		await history(page).click();
 		await expect(feed(page).getByText('Blumen')).toBeVisible();
 		await expect(line(page)).toHaveCount(0);
 	});
 
 	test('leaving in the app after six visible seconds keeps the marker moved', async ({ page }) => {
 		await open(page, minutesAgo(60));
+		await history(page).click();
 		await expect(line(page)).toBeVisible();
 		await page.clock.runFor(6_000);
-		await feed(page).getByRole('link', { name: 'Ältere Einträge ansehen' }).click();
+		await feed(page).getByRole('link', { name: 'Ganzen Verlauf ansehen' }).click();
 		await page.waitForURL(/\/activity$/);
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(MARKER_NOW);
 		await page.goBack();
 		await dismissOnboarding(page);
+		await history(page).click();
 		await expect(feed(page).getByText('Blumen')).toBeVisible();
 		await expect(line(page)).toHaveCount(0);
 	});
 
 	test('time spent hidden does not count as seen', async ({ page }) => {
 		await open(page, minutesAgo(60));
-		await expect(line(page)).toBeVisible();
+		await expect(history(page)).toHaveAccessibleName(/2 neu$/);
 		const setVisibility = (state: 'hidden' | 'visible') =>
 			page.evaluate((value) => {
 				Object.defineProperty(document, 'visibilityState', { value, configurable: true });

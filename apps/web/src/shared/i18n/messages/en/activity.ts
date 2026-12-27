@@ -105,8 +105,6 @@ export default {
 		filter: 'Filter',
 		removeFilter: 'Remove filter {name}',
 		showResults: '{count, plural, =0 {No entries} one {Show # entry} other {Show # entries}}',
-		open: 'Still open',
-		earlier: 'Earlier in the day',
 		visibleCount: '{count, plural, =0 {No entries} one {# entry} other {# entries}}',
 		today: 'Today',
 		yesterday: 'Yesterday',

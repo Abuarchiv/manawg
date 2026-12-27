@@ -8,7 +8,7 @@ export default {
 	page: {
 		title: 'Takvim',
 		count: '{count, plural, one {# ev etkinliği} other {# ev etkinliği}}',
-		month: 'Ay',
+		month: 'Takvim',
 		reload: 'Takvimi yeniden yükle',
 		today: 'Bugün',
 		loading: 'Etkinlikler yükleniyor',

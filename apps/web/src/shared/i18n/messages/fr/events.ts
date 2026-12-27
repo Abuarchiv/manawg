@@ -8,7 +8,7 @@ export default {
 	page: {
 		title: 'Calendrier',
 		count: '{count, plural, one {# événement de la coloc} other {# événements de la coloc}}',
-		month: 'Mois',
+		month: 'Calendrier',
 		reload: 'Recharger le calendrier',
 		today: 'Aujourd’hui',
 		loading: 'Chargement des événements',

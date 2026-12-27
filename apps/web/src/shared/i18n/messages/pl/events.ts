@@ -9,7 +9,7 @@ export default {
 		title: 'Kalendarz',
 		count:
 			'{count, plural, one {# wydarzenie w mieszkaniu} few {# wydarzenia w mieszkaniu} many {# wydarzeń w mieszkaniu} other {# wydarzenia w mieszkaniu}}',
-		month: 'Miesiąc',
+		month: 'Kalendarz',
 		reload: 'Wczytaj kalendarz ponownie',
 		today: 'Dziś',
 		loading: 'Wczytywanie wydarzeń',

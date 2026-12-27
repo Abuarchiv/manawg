@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'No hay nada pendiente entre vosotros.',
 		nobodyTitle: 'Nadie te debe nada',
 		nobodyBody: 'En cuanto alguien te deba dinero, podrás enviarle un recordatorio aquí.',
-		waitTitle: 'Ahora no puedes recordar a nadie',
-		waitBody: 'Abajo pone el motivo de cada persona.',
 		openDebts: 'Pagos pendientes',
 		moreDebts: 'Más pagos pendientes',
 		openDebtsLoading: 'Cargando importes pendientes',
@@ -111,7 +109,6 @@ export default {
 		part: 'Una parte',
 		partDetail: 'Gastos concretos',
 		all: 'Todo',
-		allDetail: 'En efectivo',
 		shares: '{count, plural, one {# gasto} other {# gastos}}',
 		sharesOfPart: '{count, plural, one {# gasto} other {# gastos}} en el importe parcial',
 		sharesToggle:
@@ -125,7 +122,6 @@ export default {
 		noShares: 'Este importe no pertenece a ningún gasto concreto.',
 		note: 'Registra solo lo que ya está pagado.\nManaWG no transfiere dinero.',
 		recordPaid: 'Marcar {amount} como pagado',
-		recordCash: 'Registrar {amount} en efectivo',
 	},
 	cash: {
 		listTitle: 'Pagos en efectivo',

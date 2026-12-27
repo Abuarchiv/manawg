@@ -120,15 +120,11 @@ export default {
 	accountWgs: {
 		title: 'As tuas casas',
 		addAnother: 'Criar ou entrar noutra casa',
-		codeHint: 'O código é apenas o endereço. Para entrar é preciso um convite.',
-		copyCode: 'Copiar código da casa',
-		codeCopied: 'Código copiado.',
-		codeCopyFailed: 'Não foi possível copiar. Seleciona o código e copia-o manualmente.',
 	},
 	invites: {
 		title: 'Convites',
 		hint: 'Quem tiver um link pode entrar. Cada link é válido durante {days, plural, =0 {# dias} one {# dia} other {# dias}}.',
-		create: 'Novo convite',
+		create: 'Convidar',
 		newLink: 'Convite',
 		validUntil: 'Válido até {date}',
 		retry: 'Tentar novamente',
@@ -194,7 +190,7 @@ export default {
 		title: 'Sair e eliminar',
 		adminLastMember:
 			'És admin e a única pessoa que ainda vive aqui. Convida ou reintegra alguém, passa a função de admin e depois sai. Ou elimina a casa abaixo.',
-		adminHandover: 'Passa primeiro a função de admin. Para isso, toca num membro em “A tua casa”.',
+		adminHandover: 'Passa primeiro a função de admin: nas definições, toca num colega de casa.',
 		leaveTitle: 'Sair da casa',
 		leaveHint: 'Sais de casa. Os registos e os valores por pagar mantêm-se.',
 		leaveLastMember:
@@ -250,6 +246,7 @@ export default {
 			notInstalled: 'No iPhone e no iPad, o push só funciona com o ManaWG no ecrã principal.',
 		},
 		topics: 'Temas',
+		topicsAndQuiet: 'Temas e horas de silêncio',
 		topicsHint: 'Estas escolhas aplicam-se aos dispositivos com push ativado.',
 		byMail: 'Por e-mail',
 		sendTest: 'Enviar teste',
@@ -331,7 +328,6 @@ export default {
 		jsonPendingAria: 'Descarregar tudo: dados da casa num ficheiro JSON (em curso)',
 		json: 'Descarregar tudo',
 		csvTitle: 'Áreas individuais em CSV',
-		csvHint: 'Toca numa área para a descarregar.',
 		entries: '{count, plural, =0 {Sem registos} one {# registo} other {# registos}}',
 		csvAria: 'Exportar CSV: {label}',
 		csvPendingAria: 'Exportar CSV: {label}, em curso',

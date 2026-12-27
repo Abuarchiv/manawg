@@ -10,7 +10,6 @@ import { formatEuroCents } from '@/core/utils/money';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { Expense } from '@/features/expenses/expense-types';
 import { berlinMonthKey, type MonthlyStatement } from '@/features/expenses/monthly-statement';
-import { StatementExpenses } from './StatementExpenses';
 import { StatementOpen } from './StatementOpen';
 import { StatementSpending } from './StatementSpending';
 import { monthTitle } from './statement-month';
@@ -29,7 +28,7 @@ interface StatementViewProps {
 	children?: ReactNode;
 }
 
-/** The month on the phone: what it cost, what is open altogether, who paid and every expense. */
+/** The month on the phone: what it cost, by category with every expense, what is open altogether and who paid. */
 export function StatementView({
 	statement,
 	expenses,
@@ -118,15 +117,6 @@ export function StatementView({
 				</section>
 			)}
 
-			{items.length > 0 && (
-				<StatementExpenses
-					items={items}
-					expenses={expenses}
-					viewerId={viewerId}
-					money={money}
-					expensesHref={expensesHref}
-				/>
-			)}
 			{children}
 		</StageSheet>
 	);

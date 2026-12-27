@@ -2,46 +2,45 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { cn } from '@/shared/lib/cn';
-import { PRESS } from './FeedPictures';
+import { PRESS } from './CostRows';
 import type { FeedEntry } from './feed-entries';
 
 const MAX_FACES = 4;
 
-/** Who answered a post, and the way to answer. */
+/** Who answered a post, or the way to be the first. */
 export function Answers({ answers, href }: { answers: FeedEntry['answers']; href: string }) {
 	const t = useTranslations('activity.feed');
-	return (
-		<>
-			{answers && (
-				<Link
-					href={href}
-					className={cn('flex min-h-11 min-w-0 items-center gap-2 rounded-full pr-1', PRESS)}
-				>
-					<span aria-hidden className="flex shrink-0">
-						{answers.people.slice(0, MAX_FACES).map((person) => (
-							<MemberAvatar
-								key={person.id}
-								name={person.name}
-								size={20}
-								className="-ml-2 border-2 border-background first:ml-0"
-							/>
-						))}
-					</span>
-					<span className="min-w-0 text-meta font-semibold">
-						{t('answers', { count: answers.count })}
-					</span>
-				</Link>
-			)}
+	if (answers)
+		return (
 			<Link
 				href={href}
-				className={cn(
-					'-mx-2 flex min-h-11 items-center rounded-full px-2 text-meta font-semibold text-muted-foreground',
-					PRESS,
-				)}
+				className={cn('flex min-h-11 min-w-0 items-center gap-2 rounded-full pr-1', PRESS)}
 			>
-				{t('answer')}
+				<span aria-hidden className="flex shrink-0">
+					{answers.people.slice(0, MAX_FACES).map((person) => (
+						<MemberAvatar
+							key={person.id}
+							name={person.name}
+							size={20}
+							className="-ml-2 border-2 border-background first:ml-0"
+						/>
+					))}
+				</span>
+				<span className="min-w-0 text-meta font-semibold">
+					{t('answers', { count: answers.count })}
+				</span>
 			</Link>
-		</>
+		);
+	return (
+		<Link
+			href={href}
+			className={cn(
+				'-mx-2 flex min-h-11 items-center rounded-full px-2 text-meta font-semibold text-muted-foreground',
+				PRESS,
+			)}
+		>
+			{t('answer')}
+		</Link>
 	);
 }
 

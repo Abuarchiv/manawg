@@ -58,7 +58,6 @@ export default {
 	},
 	sheet: {
 		list: 'Lista zakupów',
-		listed: 'Już na liście',
 		usage: 'Zużycie',
 		usageValue:
 			'{count, plural, one {# raz w 30 dni} few {# razy w 30 dni} many {# razy w 30 dni} other {# raza w 30 dni}}',

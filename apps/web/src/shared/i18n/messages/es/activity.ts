@@ -106,8 +106,6 @@ export default {
 		removeFilter: 'Quitar el filtro {name}',
 		showResults:
 			'{count, plural, =0 {Ninguna entrada} one {Mostrar # entrada} other {Mostrar # entradas}}',
-		open: 'Por resolver',
-		earlier: 'Antes ese día',
 		visibleCount: '{count, plural, =0 {Ninguna entrada} one {# entrada} other {# entradas}}',
 		today: 'Hoy',
 		yesterday: 'Ayer',

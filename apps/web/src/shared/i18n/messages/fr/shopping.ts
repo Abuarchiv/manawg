@@ -9,7 +9,7 @@ export default {
 		supplies: {
 			title: 'Réserves',
 			empty: 'Voir en un coup d’œil ce qu’il y a à la maison',
-			full: '{count, plural, one {# article} other {# articles}}, rien ne manque',
+			full: '{count, plural, one {# article} other {# articles}}',
 			low: '{more, plural, =0 {Bientôt à court\u00a0: {name}} one {Bientôt à court\u00a0: {name} et # autre} other {Bientôt à court\u00a0: {name} et # autres}}',
 		},
 		title: 'Courses',
@@ -70,7 +70,6 @@ export default {
 		saving: 'Enregistrement…',
 		markBought: 'Marquer comme acheté',
 		reopen: 'Remettre sur la liste',
-		addAsExpense: 'Ajouter en dépense',
 		menuAria: 'Plus d’actions\u00a0: {name}',
 		remove: 'Retirer l’article',
 		removeTitle: 'Supprimer définitivement «\u00a0{name}\u00a0»\u00a0?',

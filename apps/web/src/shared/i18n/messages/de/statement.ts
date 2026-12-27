@@ -26,8 +26,6 @@ export default {
 		payers: 'Wer hat bezahlt',
 		you: 'Du',
 		share: 'Anteil {amount}',
-		showAll: 'Alle {count, number} anzeigen',
-		showLess: 'Weniger anzeigen',
 	},
 	document: {
 		pdfFilename: 'ManaWG-Abrechnung-{month}.pdf',

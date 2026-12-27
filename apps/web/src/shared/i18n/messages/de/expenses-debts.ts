@@ -6,8 +6,6 @@ export default {
 		emptyBody: 'Zwischen euch ist nichts offen.',
 		nobodyTitle: 'Dir schuldet niemand etwas',
 		nobodyBody: 'Sobald dir jemand Geld schuldet, kannst du hier eine Erinnerung schicken.',
-		waitTitle: 'Gerade kannst du niemanden erinnern',
-		waitBody: 'Unten steht bei jeder Person, warum.',
 		openDebts: 'Offene Zahlungen',
 		moreDebts: 'Weitere offene Zahlungen',
 		openDebtsLoading: 'Offene Schulden werden geladen',
@@ -108,7 +106,6 @@ export default {
 		part: 'Teilbetrag',
 		partDetail: 'Einzelne Ausgaben',
 		all: 'Ganzer Betrag',
-		allDetail: 'Als Barzahlung',
 		shares: '{count, plural, one {# Ausgabe} other {# Ausgaben}}',
 		sharesOfPart: '{count, plural, one {# Ausgabe} other {# Ausgaben}} im Teilbetrag',
 		sharesToggle:
@@ -122,7 +119,6 @@ export default {
 		noShares: 'Der Betrag gehört zu keiner einzelnen Ausgabe.',
 		note: 'Trag nur ein, was schon bezahlt ist.\nManaWG überweist kein Geld.',
 		recordPaid: '{amount}\nals bezahlt eintragen',
-		recordCash: '{amount}\nbar eintragen',
 	},
 	cash: {
 		listTitle: 'Barzahlungen',

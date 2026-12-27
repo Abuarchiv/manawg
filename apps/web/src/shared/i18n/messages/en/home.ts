@@ -122,7 +122,8 @@ export default {
 		invite: 'Invite flatmates',
 	},
 	feed: {
-		older: 'See older entries',
+		news: '{count, number} new',
+		older: 'See all activity',
 		caughtUp: 'You have seen the rest',
 		did: {
 			chore: '{self, select, other {finished}}',

@@ -125,7 +125,8 @@ export default {
 		invite: 'Zaproś współlokatorów',
 	},
 	feed: {
-		older: 'Zobacz starsze wpisy',
+		news: 'nowe: {count, number}',
+		older: 'Zobacz całą aktywność',
 		caughtUp: 'Resztę już znasz',
 		did: {
 			chore: '{self, select, yes {kończysz} other {kończy}}',

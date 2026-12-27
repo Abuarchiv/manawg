@@ -2,10 +2,7 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { PersonThing } from '@/components/wg/PersonThing';
-import { SectionHead } from '@/components/wg/SectionHead';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import type { Expense } from '@/features/expenses/expense-types';
@@ -13,9 +10,7 @@ import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 
-const EXPENSES_SHOWN = 5;
-
-interface ExpensesProps {
+interface ExpenseLinesProps {
 	items: MonthlyStatement['items'];
 	/** The same expenses with who paid and everyone's part. */
 	expenses: readonly Expense[];
@@ -23,6 +18,7 @@ interface ExpensesProps {
 	money: (cents: number) => string;
 	/** The money page, which shows a single expense with everything about it. */
 	expensesHref: string;
+	label: string;
 }
 
 /** Expenses as on the money page, with the viewer's part; each one leads to its entry there. */
@@ -33,7 +29,7 @@ export function ExpenseLines({
 	money,
 	expensesHref,
 	label,
-}: ExpensesProps & { label?: string }) {
+}: ExpenseLinesProps) {
 	const t = useTranslations('expenses.row');
 	const formerMember = useTranslations('statement.document')('formerMember');
 	const locale = useLocale() as Locale;
@@ -85,28 +81,5 @@ export function ExpenseLines({
 				);
 			})}
 		</ul>
-	);
-}
-
-/** Every expense of the month, the newest first; a long month opens on request. */
-export function StatementExpenses({ items, ...lines }: ExpensesProps) {
-	const t = useTranslations('statement');
-	const [all, setAll] = useState(false);
-	const newestFirst = [...items].reverse();
-	return (
-		<section aria-labelledby="statement-expenses" className="flex flex-col gap-2">
-			<SectionHead id="statement-expenses">{t('document.allExpenses')}</SectionHead>
-			<ExpenseLines items={all ? newestFirst : newestFirst.slice(0, EXPENSES_SHOWN)} {...lines} />
-			{items.length > EXPENSES_SHOWN && (
-				<Button
-					variant="secondary"
-					className="mt-1 w-full"
-					aria-expanded={all}
-					onClick={() => setAll((current) => !current)}
-				>
-					{all ? t('view.showLess') : t('view.showAll', { count: items.length })}
-				</Button>
-			)}
-		</section>
 	);
 }

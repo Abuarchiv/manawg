@@ -23,11 +23,12 @@ import { ChoreSheet } from '@/features/chores/components/ChoreSheet';
 import { ChoresHeader } from '@/features/chores/components/ChoresHeader';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { DivideRow } from '@/features/chores/components/DivideRow';
-import { FairnessSheet, MonthFaces } from '@/features/chores/components/FairnessSheet';
+import { FairnessRow, FairnessSheet } from '@/features/chores/components/FairnessSheet';
 import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { RestartPlan } from '@/features/chores/components/RestartPlan';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
+import { cn } from '@/shared/lib/cn';
 import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
 import { usePlanEvents } from './_hooks/use-plan-events';
@@ -135,7 +136,7 @@ export default function ChoresPage() {
 						action={
 							<Link
 								href={`/wg/${encodeURIComponent(wg.shareCode)}/calendar`}
-								className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+								className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'mr-3')}
 							>
 								{tEvents('month')}
 							</Link>
@@ -208,14 +209,16 @@ export default function ChoresPage() {
 				{starting && (
 					<ChoreListEmpty starter={plan.starter} onOwn={() => create.setShowForm(true)} />
 				)}
-				{!plan.showSkeleton && !day && <AwayRow absences={plan.absences} />}
-				{!plan.showSkeleton && !empty && !day && (
-					<MonthFaces
-						members={roster}
-						completions={plan.monthCompletions}
-						currentMemberId={identity.memberId}
-						onOpen={() => setFairnessOpen(true)}
-					/>
+				{!plan.showSkeleton && !day && (!empty || plan.absences.items.length > 0) && (
+					<div className="-mt-4 flex flex-col">
+						<AwayRow absences={plan.absences} />
+						{!empty && (
+							<FairnessRow
+								completions={plan.monthCompletions}
+								onOpen={() => setFairnessOpen(true)}
+							/>
+						)}
+					</div>
 				)}
 			</StageSheet>
 

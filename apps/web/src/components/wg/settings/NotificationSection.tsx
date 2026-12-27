@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BellOffIcon, ChevronDownIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { Fold } from '@/components/wg/Fold';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { QuietHours } from '@/components/wg/settings/QuietHours';
 import { Group, Row, TopicPhoto } from '@/components/wg/settings/rows';
@@ -164,6 +165,15 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		);
 	}
 
+	const topics = status && (
+		<div className="flex min-w-0 flex-col gap-6">
+			<Group title={t('topics')} hint={t('topicsHint')}>
+				<div>{PUSH_TOPICS.map(preferenceRow)}</div>
+			</Group>
+			<QuietHours start={status.quietStartHour} end={status.quietEndHour} onSave={saveQuietHours} />
+		</div>
+	);
+
 	return (
 		<div id="notification-settings" className="flex min-w-0 flex-col gap-6">
 			{loadingStatus && !status && (
@@ -228,15 +238,8 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 						)}
 					</Group>
 
-					<Group title={t('topics')} hint={t('topicsHint')}>
-						<div>{PUSH_TOPICS.map(preferenceRow)}</div>
-					</Group>
-
-					<QuietHours
-						start={status.quietStartHour}
-						end={status.quietEndHour}
-						onSave={saveQuietHours}
-					/>
+					{/* They do nothing on a device that cannot get push, only on the others. */}
+					{obstacle ? <Fold title={t('topicsAndQuiet')}>{topics}</Fold> : topics}
 
 					<Group title={t('byMail')}>{MAIL_TOPICS.map(preferenceRow)}</Group>
 				</>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter, DrawerTitle } from '@/components/ui/drawer';
 import {
@@ -10,7 +10,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
+import { ForwardIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { DetailRow } from '@/components/wg/DetailRow';
 import {
 	LEAD_CARD,
@@ -22,8 +22,8 @@ import {
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import type { NextAssignee } from '@/features/chores/chore-completion';
-import { choreEffort } from '@/features/chores/chore-edit';
 import { getChoreStatus } from '@/features/chores/chore-status';
+import { titleFit } from '@/features/chores/components/ChoreFace';
 import { ChoreRemindButton } from '@/features/chores/components/ChoreRemindButton';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
@@ -42,8 +42,6 @@ import { choreThing } from '@/shared/things';
 
 /** Two actions side by side: equal halves, on a narrow phone each as wide as its words. */
 const HALF = 'min-h-11 flex-1 px-[min(1.25rem,2vw)] @max-[18rem]:flex-auto';
-
-const EFFORT_KEYS = { 1: 'light', 2: 'medium', 3: 'heavy' } as const;
 
 interface ChoreSheetActions {
 	onComplete: (chore: PlanChore) => void;
@@ -91,7 +89,16 @@ function Hero({
 		<PersonPanel name={person} className="mx-5 shrink-0">
 			<div ref={fly} className={cn(LEAD_CARD, 'justify-center gap-2 py-2')}>
 				<LeadPhoto thing={choreThing(chore.title, locale)} />
-				<DrawerTitle className={cn(LEAD_TITLE, LEAD_WORDS, 'text-left')}>{chore.title}</DrawerTitle>
+				<DrawerTitle
+					className={cn(
+						LEAD_TITLE,
+						LEAD_WORDS,
+						'text-left text-[length:min(1.75rem,var(--fit))] @max-[14rem]:text-[1.75rem]',
+					)}
+					style={{ '--fit': titleFit(chore.title, 54) } as CSSProperties}
+				>
+					{chore.title}
+				</DrawerTitle>
 				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col text-meta [overflow-wrap:anywhere]')}>
 					{children}
 				</div>
@@ -151,7 +158,6 @@ function SheetBody({
 	const locale = useLocale() as Locale;
 	const cadence = capitalised(render(formatChoreCadence(chore.intervalDays, chore.recurrenceType)));
 	const checklist = noteChecklist(chore.notes);
-	const effort = EFFORT_KEYS[choreEffort(chore) as keyof typeof EFFORT_KEYS] ?? 'light';
 	return (
 		<>
 			<SheetBar
@@ -174,6 +180,10 @@ function SheetBody({
 							<DropdownMenuItem disabled={busy} onClick={() => actions.onEdit(chore)}>
 								<PencilIcon aria-hidden />
 								{t('edit')}
+							</DropdownMenuItem>
+							<DropdownMenuItem disabled={busy} onClick={() => actions.onSkip(chore)}>
+								<ForwardIcon aria-hidden />
+								{tRow('skip')}
 							</DropdownMenuItem>
 							{isAdmin && (
 								<DropdownMenuItem
@@ -199,7 +209,7 @@ function SheetBody({
 							: isMine
 								? tRow('you')
 								: chore.assigneeAbsent
-									? tRow('assigneeAway', { name: assignee })
+									? tRow('assigneeAwayShort', { name: assignee })
 									: assignee}
 					</span>
 					<span>
@@ -218,7 +228,6 @@ function SheetBody({
 							<NoteChecklist lines={checklist} />
 						</div>
 					)}
-					<DetailRow label={tDetails('effort')}>{tDetails(`effortLevel.${effort}`)}</DetailRow>
 					<DetailRow label={t('after')}>
 						{nextAssignee ? (
 							<>
@@ -241,7 +250,6 @@ function SheetBody({
 				</div>
 			</div>
 			<DrawerFooter className="@container gap-3 px-[min(1.25rem,5vw)] pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-				{!isMine && <ChoreRemindButton chore={chore} name={assignee} />}
 				<div className="flex flex-wrap gap-3">
 					{isMine ? (
 						<Button
@@ -253,23 +261,18 @@ function SheetBody({
 							{t(swapRequested ? 'swapRequested' : 'swap')}
 						</Button>
 					) : (
-						<Button
-							variant="secondary"
-							className={HALF}
-							disabled={busy}
-							onClick={() => actions.onTakeOver(chore)}
-						>
-							{tRow('takeOver')}
-						</Button>
+						<>
+							<ChoreRemindButton chore={chore} name={assignee} className={HALF} />
+							<Button
+								variant="secondary"
+								className={HALF}
+								disabled={busy}
+								onClick={() => actions.onTakeOver(chore)}
+							>
+								{tRow('takeOver')}
+							</Button>
+						</>
 					)}
-					<Button
-						variant="secondary"
-						className={HALF}
-						disabled={busy}
-						onClick={() => actions.onSkip(chore)}
-					>
-						{tRow('skip')}
-					</Button>
 				</div>
 				<Button
 					size="lg"

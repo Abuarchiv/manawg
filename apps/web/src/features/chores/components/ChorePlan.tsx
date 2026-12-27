@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { berlinDayKey, toBerlinDayKey } from '@/core/utils/berlin-day';
+import { Fold } from '@/components/wg/Fold';
+import { berlinDayKey } from '@/core/utils/berlin-day';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { type ChoreGroupKey, getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
 import type { PlanDay } from '@/features/chores/chore-week';
@@ -20,8 +21,10 @@ import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import styles from './chores.module.css';
 
-/** Chores shown below a picked day, so the plan does not end there. */
-const FOLLOWING = 3;
+/** What is further ahead than these days waits behind a row. */
+const NEAR_DAYS = 7;
+/** So few entries further ahead stay in sight. */
+const FEW_LATER = 2;
 
 function PlanSection({
 	id,
@@ -32,7 +35,7 @@ function PlanSection({
 }: {
 	id: string;
 	title: ReactNode;
-	action?: { label: string; onClick: () => void } | false;
+	action?: { label: string; onClick: () => void };
 	/** It turns up in a plan that is already on screen: it unfolds and takes no tap meant for the row before. */
 	appear?: boolean;
 	children: ReactNode;
@@ -110,7 +113,7 @@ export function ChorePlan({
 }) {
 	const t = useTranslations('chores.page');
 	const tGroups = useTranslations('chores.groups');
-	const tAbsence = useTranslations('chores.absence');
+	const tCommon = useTranslations('common');
 	const locale = useLocale() as Locale;
 	const { actions, choreGroups, memberLookup, overdueFilter } = plan;
 	const { finished, settledId } = actions;
@@ -172,44 +175,32 @@ export function ChorePlan({
 			.sort((a, b) => Number(isMine(b)) - Number(isMine(a)));
 		const done = day.done.filter(settled);
 		const expected = day.expected.filter(settled);
-		const following = listed
-			.filter((chore) => toBerlinDayKey(chore.nextDueAt) > day.key)
-			.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
-			.slice(0, FOLLOWING);
 		return (
-			<>
-				<PlanSection
-					key={day.key}
-					id="chore-day"
-					title={longDay(`${day.key}T12:00:00Z`, locale)}
-					action={{ label: t('showAll'), onClick: onShowAll }}
-				>
-					{due.length + done.length + expected.length + (events.get(day.key)?.length ?? 0) ===
-						0 && (
-						<>
-							<p className="text-body text-muted-foreground">{t('dayFree')}</p>
-							{day.key >= berlinDayKey(new Date()) && (
-								<Button variant="secondary" className="mt-3 self-start" onClick={onAdd}>
-									{t('addForDay')}
-								</Button>
-							)}
-						</>
-					)}
-					<ul className="flex flex-col">
-						{due.map((chore) => row(chore))}
-						{events.get(day.key)}
-						{done.map(doneRow)}
-						{expected.map((chore) => (
-							<ExpectedChore key={`expected-${chore.id}`} chore={chore} onOpen={onOpen} />
-						))}
-					</ul>
-				</PlanSection>
-				{following.length > 0 && (
-					<PlanSection key={`after-${day.key}`} id="chore-after" title={t('following')}>
-						<ul className="flex flex-col">{following.map((chore) => row(chore))}</ul>
-					</PlanSection>
+			<PlanSection
+				key={day.key}
+				id="chore-day"
+				title={longDay(`${day.key}T12:00:00Z`, locale)}
+				action={{ label: t('showAll'), onClick: onShowAll }}
+			>
+				{due.length + done.length + expected.length + (events.get(day.key)?.length ?? 0) === 0 && (
+					<>
+						<p className="text-body text-muted-foreground">{t('dayFree')}</p>
+						{day.key >= berlinDayKey(new Date()) && (
+							<Button variant="secondary" className="mt-3 self-start" onClick={onAdd}>
+								{t('addForDay')}
+							</Button>
+						)}
+					</>
 				)}
-			</>
+				<ul className="flex flex-col">
+					{due.map((chore) => row(chore))}
+					{events.get(day.key)}
+					{done.map(doneRow)}
+					{expected.map((chore) => (
+						<ExpectedChore key={`expected-${chore.id}`} chore={chore} onOpen={onOpen} />
+					))}
+				</ul>
+			</PlanSection>
 		);
 	}
 	if (overdueFilter.active) {
@@ -240,10 +231,6 @@ export function ChorePlan({
 	const eventsToday = events.get(today) ?? [];
 	const quiet = dueToday.length + doneToday.length + eventsToday.length === 0;
 	const nothingForMe = (!lead || !isMine(lead) || next) && !doneToday.some(byMe);
-	const absences = {
-		label: tAbsence('title'),
-		onClick: () => plan.absences.setOpen(true),
-	};
 	const nextRow = next && <ul className="flex flex-col">{row(next)}</ul>;
 	const showToday = !quiet || nothingForMe;
 	const overdue = group('overdue');
@@ -254,13 +241,36 @@ export function ChorePlan({
 	]
 		.filter((key) => key === '' || key > today)
 		.sort((a, b) => (a || 'z').localeCompare(b || 'z'));
+	const end = new Date(`${today}T12:00:00Z`);
+	end.setUTCDate(end.getUTCDate() + NEAR_DAYS);
+	const lastNear = end.toISOString().slice(0, 10);
+	const near = days.filter((key) => key <= lastNear);
+	const later = days.filter((key) => key > lastNear);
+	const plannedOn = (key: string) =>
+		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key);
+	const laterCount = later.reduce(
+		(sum, key) => sum + plannedOn(key).length + (events.get(key)?.length ?? 0),
+		0,
+	);
+	const dayList = (keys: string[]) => (
+		<ol className="@container flex flex-col gap-2">
+			{keys.map((key) => (
+				<li key={key} className="flex min-w-0 gap-3.5 @max-[14rem]:flex-col @max-[14rem]:gap-0">
+					{key && <DayLeaf dayKey={key} />}
+					<ul className="flex min-w-0 flex-1 flex-col">
+						{plannedOn(key).map((chore) => row(chore, key !== ''))}
+						{events.get(key)}
+					</ul>
+				</li>
+			))}
+		</ol>
+	);
 	return (
 		<>
 			{showToday && (
 				<PlanSection
 					id="chore-group-today"
 					title={nothingForMe ? t('nothingForMe') : tGroups('today')}
-					action={absences}
 					appear={dueToday.length === 0 && doneToday.every(({ id }) => id === settledId) && !quiet}
 				>
 					{quiet ? (
@@ -280,37 +290,24 @@ export function ChorePlan({
 				</PlanSection>
 			)}
 			{overdue.length > 0 && (
-				<PlanSection
-					id="chore-group-overdue"
-					title={tGroups('overdue')}
-					action={!showToday && absences}
-				>
+				<PlanSection id="chore-group-overdue" title={tGroups('overdue')}>
 					<ul className="flex flex-col">{overdue.map((chore) => row(chore))}</ul>
 				</PlanSection>
 			)}
-			{days.length > 0 && (
-				<PlanSection
-					id="chore-group-next"
-					title={tGroups('next')}
-					action={!showToday && overdue.length === 0 && absences}
-				>
-					<ol className="@container flex flex-col gap-2">
-						{days.map((key) => (
-							<li
-								key={key}
-								className="flex min-w-0 gap-3.5 @max-[14rem]:flex-col @max-[14rem]:gap-0"
-							>
-								{key && <DayLeaf dayKey={key} />}
-								<ul className="flex min-w-0 flex-1 flex-col">
-									{planned
-										.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key)
-										.map((chore) => row(chore, key !== ''))}
-									{events.get(key)}
-								</ul>
-							</li>
-						))}
-					</ol>
+			{near.length > 0 && (
+				<PlanSection id="chore-group-next" title={tGroups('next')}>
+					{dayList(near)}
 				</PlanSection>
+			)}
+			{later.length > 0 && (
+				<Fold
+					title={tGroups('later')}
+					aside={tCommon('more', { count: laterCount })}
+					folds={laterCount > FEW_LATER}
+					wanted={later.some((key) => plannedOn(key).some(({ id }) => id === plan.highlightedId))}
+				>
+					{dayList(later)}
+				</Fold>
 			)}
 		</>
 	);

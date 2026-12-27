@@ -30,8 +30,6 @@ export default {
 		payers: 'Wie heeft betaald',
 		you: 'Jij',
 		share: 'Deel {amount}',
-		showAll: 'Alle {count, number} tonen',
-		showLess: 'Minder tonen',
 	},
 	document: {
 		pdfFilename: 'ManaWG-overzicht-{month}.pdf',

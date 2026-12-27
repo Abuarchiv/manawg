@@ -57,7 +57,6 @@ export default {
 	},
 	sheet: {
 		list: 'Liste de courses',
-		listed: 'Inscrit',
 		usage: 'Utilisé',
 		usageValue: '{count, plural, one {# fois en 30 jours} other {# fois en 30 jours}}',
 		edit: 'Modifier',

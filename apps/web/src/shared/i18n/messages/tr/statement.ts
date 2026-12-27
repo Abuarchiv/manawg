@@ -29,8 +29,6 @@ export default {
 		payers: 'Kim ödedi',
 		you: 'Sen',
 		share: 'Pay {amount}',
-		showAll: 'Tümünü göster ({count, number})',
-		showLess: 'Daha az göster',
 	},
 	document: {
 		pdfFilename: 'ManaWG-hesap-ozeti-{month}.pdf',

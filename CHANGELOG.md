@@ -11,6 +11,9 @@ settled.
 ### Changed
 
 - The app icon now shows the white ManaWG mark on green on the home screen, in browser tabs and in notifications.
+- Pages show what is open or current, and the rest waits behind a row with its name and number: the
+  history on the start page, older expenses by month, chores more than a week ahead, and older weeks
+  of the history. The tab bar names its five sections.
 
 ## [0.5.0] - 2026-12-26
 

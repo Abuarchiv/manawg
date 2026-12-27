@@ -116,8 +116,6 @@ export default {
 		removeFilter: 'Usuń filtr: {name}',
 		showResults:
 			'{count, plural, =0 {Brak wpisów} one {Pokaż # wpis} few {Pokaż # wpisy} many {Pokaż # wpisów} other {Pokaż # wpisu}}',
-		open: 'Nadal otwarte',
-		earlier: 'Wcześniej tego dnia',
 		visibleCount:
 			'{count, plural, =0 {Brak wpisów} one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}',
 		today: 'Dzisiaj',

@@ -13,6 +13,7 @@ export default {
 		today: 'Oggi',
 		overdue: 'Ancora in sospeso',
 		next: 'In arrivo',
+		later: 'Più avanti',
 	},
 	week: {
 		label: 'Calendario',
@@ -129,7 +130,6 @@ export default {
 		you: 'Tu',
 		unassigned: 'Ancora nessuno',
 		assignedSr: 'Assegnato a:',
-		assigneeAway: '{name} è assente',
 		assigneeAwayShort: '{name} fuori',
 		away: 'Non ci sarà',
 		free: 'Non assegnato',
@@ -195,6 +195,8 @@ export default {
 		saving: 'Salvataggio…',
 	},
 	details: {
+		more: 'Altro',
+		moreHint: 'Impegno, nota',
 		schedule: 'Se fatto in ritardo',
 		floating: 'Sposta il giorno',
 		fixed: 'Tieni il giorno',
@@ -205,7 +207,6 @@ export default {
 	},
 	fairness: {
 		title: 'Ripartizione',
-		openAria: 'Vedi la ripartizione: {list}',
 		doneIn: 'Fatti a {month}',
 		current:
 			'{away, select, true {assente} other {{count, plural, =0 {niente in programma} one {# compito in programma} other {# compiti in programma}}}}',
@@ -215,7 +216,6 @@ export default {
 	absence: {
 		title: 'Assenze',
 		add: 'Aggiungi assenza',
-		away: 'Assenti',
 		more: '{count, plural, one { e # altro} other { e altri #}}',
 		emptyTitle: 'Nessuno è via',
 		explain: 'Chi è via non riceve nuovi compiti in quel periodo.',
@@ -293,6 +293,7 @@ export default {
 		title: 'Ancora nessun compito',
 		body: 'Decidete cosa va fatto regolarmente in casa.',
 		suggestions: 'Suggerimenti',
+		more: 'Altri suggerimenti',
 		own: 'Compito personalizzato',
 		add: '{count, plural, one {Crea # compito} other {Crea # compiti}}',
 		created: '{count, plural, one {# compito creato.} other {# compiti creati.}}',
@@ -326,7 +327,6 @@ export default {
 		noOwnChore: 'Al momento non hai compiti assegnati.',
 		dayFree: 'Non c’è niente in programma per questo giorno.',
 		addForDay: 'Aggiungi un compito per questo giorno',
-		following: 'Poi',
 		add: 'Aggiungi compito di pulizia',
 	},
 	actions: {

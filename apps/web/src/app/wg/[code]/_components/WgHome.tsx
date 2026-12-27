@@ -106,7 +106,8 @@ export function WgHome() {
 					<StoryTray
 						activity={data.activity}
 						replies={replies}
-						invites={stillAlone || view.isNewWg}
+						// Alone, the welcome or the row below already asks for the first flatmate.
+						invites={view.isNewWg && !stillAlone}
 					/>
 				}
 				{...(showsWelcome ? { stage: <StartWelcome {...welcome} /> } : {})}

@@ -109,14 +109,14 @@ export function NavItem({ href, label, iconKey, activePrefixes, badge }: NavItem
 					window.scrollTo({ top: 0 });
 				}}
 				className={cn(
-					'relative flex h-[calc(var(--tab-row)-8px)] w-full items-center justify-center rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
+					'relative flex h-[calc(var(--tab-row)-8px)] w-full flex-col items-center justify-center gap-0.5 rounded-full outline-none transition-[color,transform] duration-150 select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-95',
 					isActive ? 'text-foreground' : 'text-foreground/70',
 				)}
 			>
 				<svg
 					viewBox="0 0 24 24"
 					aria-hidden="true"
-					className="size-[min(1.625rem,30px)]"
+					className="size-[min(1.5rem,28px)] shrink-0"
 					fill="none"
 					stroke="currentColor"
 					strokeWidth={1.8}
@@ -125,7 +125,15 @@ export function NavItem({ href, label, iconKey, activePrefixes, badge }: NavItem
 				>
 					{isActive ? FILLED[iconKey] : <path d={OUTLINES[iconKey]} />}
 				</svg>
-				<span className="sr-only">{labelText}</span>
+				{/* It does not grow with large text: all five have to fit side by side. */}
+				<span
+					className={cn(
+						'text-[min(0.6875rem,2.9vw)] leading-none tracking-normal whitespace-nowrap',
+						isActive ? 'font-bold' : 'font-medium',
+					)}
+				>
+					{labelText}
+				</span>
 				{badge}
 			</Link>
 		</li>

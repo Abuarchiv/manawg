@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Expense } from '@/features/expenses/expense-types';
-import { dayLabel, ledgerMonths } from './ledger-days';
+import { dayLabel, ledgerMonths, newestAndOlder } from './ledger-days';
 
 const now = new Date(2026, 11, 22, 20, 0);
 const expense = (id: string, occurredAt: string): Expense => ({
@@ -55,4 +55,28 @@ test('a day is named by today and yesterday, then by its date, another year with
 	assert.equal(label(at(12, 18, 12), true), '18. Dez.');
 	assert.equal(label(at(12, 18, 12), false), 'Freitag, 18. Dezember');
 	assert.equal(label(at(12, 18, 12, 2025), false), 'Donnerstag, 18. Dezember 2025');
+});
+
+test('five expenses stay in sight, the rest waits in its month and none is lost', () => {
+	const many = Array.from({ length: 12 }, (_, index) =>
+		expense(`e${index}`, at(index < 7 ? 12 : 11, 20 - index, 12)),
+	);
+	const { newest, older } = newestAndOlder(many, { locale: 'de', now });
+	assert.deepEqual(
+		newest.map(({ id }) => id),
+		['e0', 'e1', 'e2', 'e3', 'e4'],
+	);
+	assert.deepEqual(
+		older.map(({ label, begun, expenses }) => [
+			label.values?.date,
+			begun,
+			expenses.map(({ id }) => id),
+		]),
+		[
+			['Dezember', true, ['e5', 'e6']],
+			['November', false, ['e7', 'e8', 'e9', 'e10', 'e11']],
+		],
+	);
+	// Eight are few enough to show them all.
+	assert.equal(newestAndOlder(many.slice(0, 8), { locale: 'de', now }).newest.length, 8);
 });

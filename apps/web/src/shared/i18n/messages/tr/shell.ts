@@ -89,7 +89,6 @@ export default {
 		chore: 'Görev',
 		event: 'Etkinlik',
 		expense: 'Gider',
-		shopping: 'Alışveriş',
 	},
 	counter: {
 		status:

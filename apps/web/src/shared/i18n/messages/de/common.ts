@@ -5,6 +5,7 @@ export default {
 	loading: 'Lädt…',
 	reload: 'Erneut laden',
 	opensInNewTab: '{label} (öffnet in neuem Tab)',
+	more: '{count, number} weitere',
 	unknownPerson: 'Unbekannt',
 	errors: {
 		withSubject: '{subject}: {detail}',

@@ -13,6 +13,7 @@ export default {
 		today: 'Today',
 		overdue: 'Still open',
 		next: 'Coming up',
+		later: 'Later',
 	},
 	week: {
 		label: 'Calendar',
@@ -125,7 +126,6 @@ export default {
 		you: 'You',
 		unassigned: 'Nobody yet',
 		assignedSr: 'Assigned to:',
-		assigneeAway: '{name} is away',
 		assigneeAwayShort: '{name} away',
 		away: 'Away then',
 		free: 'Not assigned',
@@ -190,6 +190,8 @@ export default {
 		saving: 'Saving…',
 	},
 	details: {
+		more: 'More',
+		moreHint: 'Effort, note',
 		schedule: 'If done late',
 		floating: 'Move the day',
 		fixed: 'Keep the day',
@@ -200,7 +202,6 @@ export default {
 	},
 	fairness: {
 		title: 'Who does what',
-		openAria: 'Who does what: {list}',
 		doneIn: 'Done in {month}',
 		current:
 			'{away, select, true {away} other {{count, plural, =0 {nothing planned} one {# task planned} other {# tasks planned}}}}',
@@ -210,7 +211,6 @@ export default {
 	absence: {
 		title: 'Time away',
 		add: 'Add time away',
-		away: 'Away',
 		more: '{count, plural, one { and # more} other { and # more}}',
 		emptyTitle: 'Nobody is away',
 		explain: 'People who are away get no new tasks during that time.',
@@ -287,6 +287,7 @@ export default {
 		title: 'No tasks yet',
 		body: 'Decide what needs doing regularly in your flat.',
 		suggestions: 'Suggestions',
+		more: 'More suggestions',
 		own: 'Your own chore',
 		add: '{count, plural, one {Add # chore} other {Add # chores}}',
 		created: '{count, plural, one {# chore added.} other {# chores added.}}',
@@ -319,7 +320,6 @@ export default {
 		noOwnChore: 'No task is assigned to you right now.',
 		dayFree: 'Nothing is entered for this day.',
 		addForDay: 'Add a task for this day',
-		following: 'After that',
 		add: 'Add cleaning task',
 	},
 	actions: {

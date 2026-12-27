@@ -18,11 +18,14 @@ export function recordedPayments(payments: readonly ExpensePaymentInput[]): Ledg
 		.toSorted((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''));
 }
 
-export interface LedgerMonth {
+/** What the ledger sorts by. */
+type Dated = Pick<Expense, 'occurredAt'>;
+
+export interface LedgerMonth<T extends Dated = Expense> {
 	/** Local calendar month such as `2026-12`, or `unknown` for an unreadable date. */
 	key: string;
 	label: Message;
-	expenses: Expense[];
+	expenses: T[];
 }
 
 // Spanish weekdays and months are lower case, but these stand alone.
@@ -48,12 +51,12 @@ export function dayLabel(date: Date, now: Date, locale: Locale, short = false): 
 }
 
 /** The expenses month by month, newest first. */
-export function ledgerMonths(
-	expenses: readonly Expense[],
+export function ledgerMonths<T extends Dated>(
+	expenses: readonly T[],
 	{ locale, now = new Date() }: { locale: Locale; now?: Date },
-): LedgerMonth[] {
-	const time = (expense: Expense) => parseValidDate(expense.occurredAt)?.getTime() ?? 0;
-	const months: LedgerMonth[] = [];
+): LedgerMonth<T>[] {
+	const time = (expense: T) => parseValidDate(expense.occurredAt)?.getTime() ?? 0;
+	const months: LedgerMonth<T>[] = [];
 	// The sort is stable, so expenses of the same moment keep the order of the API.
 	for (const expense of expenses.toSorted((a, b) => time(b) - time(a))) {
 		const date = parseValidDate(expense.occurredAt);
@@ -76,4 +79,30 @@ export function ledgerMonths(
 		});
 	}
 	return months;
+}
+
+/** Shown without a tap. */
+const NEWEST = 5;
+/** Hiding fewer than these behind a tap would save nothing. */
+const FEW_MORE = 3;
+
+/**
+ * The newest expenses, and the others month by month. `begun` marks a month whose newest expenses
+ * are among the first ones.
+ */
+export function newestAndOlder<T extends Dated>(
+	expenses: readonly T[],
+	options: { locale: Locale; now?: Date },
+): { newest: T[]; older: (LedgerMonth<T> & { begun: boolean })[] } {
+	const months = ledgerMonths(expenses, options);
+	if (expenses.length <= NEWEST + FEW_MORE)
+		return { newest: months.flatMap((month) => month.expenses), older: [] };
+	const newest: T[] = [];
+	const older = months.flatMap((month) => {
+		const taken = month.expenses.slice(0, NEWEST - newest.length);
+		newest.push(...taken);
+		const rest = month.expenses.slice(taken.length);
+		return rest.length > 0 ? [{ ...month, expenses: rest, begun: taken.length > 0 }] : [];
+	});
+	return { newest, older };
 }

@@ -29,12 +29,10 @@ test.describe('Statement total in print', () => {
 			route.fulfill({ json: { expenses: septemberExpenses, payments: [] } }),
 		);
 		await navigateToFeature(page, `${BASE}/statement?month=2026-09`);
-		const showAll = page.getByRole('button', { name: `Alle ${EXPENSE_COUNT} anzeigen` });
-		await expect(showAll).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 		await expect(page.locator('tfoot')).toBeHidden();
 
 		await page.emulateMedia({ media: 'print' });
-		await expect(showAll).toBeHidden();
 		await expect(page.locator('tfoot')).toBeVisible();
 		await expect(page.locator('tbody').last().getByRole('row')).toHaveCount(EXPENSE_COUNT);
 		const printDisplay = await page.locator('tfoot').evaluate((el) => getComputedStyle(el).display);

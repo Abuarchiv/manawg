@@ -104,7 +104,10 @@ export function StarterShelf({
 			</div>
 			<div className="flex flex-col gap-6">
 				{BOARDS.map((board) => (
-					<Shelf key={board[0].key} columns="auto-cols-[max(5.5rem,calc((100%-2rem)/3))]">
+					<Shelf
+						key={board[0].key}
+						columns="grid-flow-col auto-cols-[max(5.5rem,calc((100%-2rem)/3))]"
+					>
 						{board.map((starter) => {
 							const name = t(`starters.${starter.key}`);
 							const done = known.has(normalizeForMatch(name));

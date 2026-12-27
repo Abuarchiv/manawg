@@ -24,8 +24,8 @@ test.describe('export request ownership', () => {
 				});
 			});
 			await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#data`);
-			const csvTiles = page.getByRole('region', { name: 'Einzeln als CSV' });
-			await expect(csvTiles).toBeVisible();
+			const csv = page.getByRole('button', { name: /^Einzeln als CSV/ });
+			await csv.click();
 			await expect
 				.poll(() => page.evaluate(() => localStorage.getItem('manawg_account')))
 				.toBe(FIXTURE_AUTH_USER_ID);
@@ -72,7 +72,7 @@ test.describe('export request ownership', () => {
 					.click();
 				await requestStarted;
 				await otherTab.evaluate(() => localStorage.setItem('manawg_account', 'fixture-account-B'));
-				await expect(csvTiles).toHaveCount(0);
+				await expect(csv).toHaveCount(0);
 				release();
 				await requestFinished;
 				await page.waitForLoadState('networkidle');

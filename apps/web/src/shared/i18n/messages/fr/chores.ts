@@ -13,6 +13,7 @@ export default {
 		today: 'Aujourd’hui',
 		overdue: 'En attente',
 		next: 'À venir',
+		later: 'Plus tard',
 	},
 	week: {
 		label: 'Calendrier',
@@ -130,7 +131,6 @@ export default {
 		you: 'Toi',
 		unassigned: 'Personne encore',
 		assignedSr: 'Attribuée à\u00a0:',
-		assigneeAway: '{name} n’est pas là',
 		assigneeAwayShort: '{name}, pas là',
 		away: 'Pas là ce jour-là',
 		free: 'Non attribuée',
@@ -196,6 +196,8 @@ export default {
 		saving: 'Enregistrement…',
 	},
 	details: {
+		more: 'Plus',
+		moreHint: 'Effort, note',
 		schedule: 'En cas de retard',
 		floating: 'Décaler le jour',
 		fixed: 'Garder le jour',
@@ -206,7 +208,6 @@ export default {
 	},
 	fairness: {
 		title: 'Qui fait quoi',
-		openAria: 'Qui fait quoi\u00a0: {list}',
 		doneIn: 'Fait en {month}',
 		current:
 			'{away, select, true {pas là} other {{count, plural, =0 {rien de prévu} one {# tâche prévue} other {# tâches prévues}}}}',
@@ -216,7 +217,6 @@ export default {
 	absence: {
 		title: 'Absences',
 		add: 'Ajouter une absence',
-		away: 'Pas là',
 		more: '{count, plural, one { et # autre} other { et # autres}}',
 		emptyTitle: 'Tout le monde est là',
 		explain: 'Une personne absente ne reçoit pas de nouvelles tâches pendant ce temps.',
@@ -295,6 +295,7 @@ export default {
 		title: 'Pas encore de tâches',
 		body: 'Décide ce qu’il faut faire régulièrement dans votre coloc.',
 		suggestions: 'Suggestions',
+		more: 'Autres suggestions',
 		own: 'Ta propre tâche',
 		add: '{count, plural, one {Créer # tâche} other {Créer # tâches}}',
 		created: '{count, plural, one {# tâche créée.} other {# tâches créées.}}',
@@ -328,7 +329,6 @@ export default {
 		noOwnChore: 'Aucune tâche ne t’est attribuée pour le moment.',
 		dayFree: 'Rien n’est prévu ce jour-là.',
 		addForDay: 'Ajouter une tâche ce jour',
-		following: 'Ensuite',
 		add: 'Ajouter une tâche ménagère',
 	},
 	actions: {

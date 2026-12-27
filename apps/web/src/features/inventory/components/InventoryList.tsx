@@ -20,6 +20,9 @@ import { Shelf } from './Shelf';
 import { StarterShelf } from './StarterShelf';
 import { QUICK_RESTOCK_ID } from './shelf-motion';
 
+/** Photo size of what runs low. */
+const LOW_BOX = 72;
+
 interface InventoryListProps {
 	items: InventoryItemDto[];
 	shareCode: string;
@@ -82,8 +85,6 @@ export function InventoryList({
 			setSheetOpen(true);
 		},
 	});
-	// A thing that stands alone gets more room.
-	const box = 104;
 
 	return (
 		<>
@@ -101,7 +102,7 @@ export function InventoryList({
 						<SectionBar id="inventory-low" title={t('list.low')} action={quickButton} />
 						<Shelf>
 							{low.map((item) => (
-								<InventoryShelfItem key={item.id} {...supply(item)} box={box} />
+								<InventoryShelfItem key={item.id} {...supply(item)} box={LOW_BOX} />
 							))}
 						</Shelf>
 					</section>

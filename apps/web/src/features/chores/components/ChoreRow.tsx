@@ -152,6 +152,7 @@ function OpenRow({
 			pushed={completed}
 			onOpen={onOpen}
 			action={trigger}
+			whole={lead}
 		>
 			{chore.assignedMemberId ? (
 				<>

@@ -119,15 +119,11 @@ export default {
 	accountWgs: {
 		title: 'Twoje mieszkania',
 		addAnother: 'Utwórz kolejne mieszkanie lub dołącz',
-		codeHint: 'Kod to tylko adres. Dołączyć można tylko z zaproszeniem.',
-		copyCode: 'Kopiuj kod mieszkania',
-		codeCopied: 'Skopiowano kod.',
-		codeCopyFailed: 'Nie udało się skopiować. Zaznacz kod i skopiuj go ręcznie.',
 	},
 	invites: {
 		title: 'Zaproszenia',
 		hint: 'Każdy, kto ma link, może dołączyć. Każdy link jest ważny przez {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}.',
-		create: 'Nowe zaproszenie',
+		create: 'Zaproś',
 		newLink: 'Zaproszenie',
 		validUntil: 'Ważne do {date}',
 		retry: 'Spróbuj ponownie',
@@ -193,8 +189,7 @@ export default {
 		title: 'Opuszczanie i usuwanie',
 		adminLastMember:
 			'Masz rolę admina i tylko ty tu jeszcze mieszkasz. Najpierw zaproś lub przywróć kogoś, przekaż rolę admina, a potem opuść mieszkanie. Albo usuń mieszkanie poniżej.',
-		adminHandover:
-			'Najpierw przekaż rolę admina. W tym celu stuknij członka w sekcji „Twoje mieszkanie”.',
+		adminHandover: 'Najpierw przekaż rolę admina: w ustawieniach stuknij współlokatora.',
 		leaveTitle: 'Opuść mieszkanie',
 		leaveHint: 'Wyprowadzasz się. Wpisy i otwarte kwoty zostają.',
 		leaveLastMember:
@@ -252,6 +247,7 @@ export default {
 				'Na iPhonie i iPadzie push działa dopiero wtedy, gdy ManaWG jest na ekranie początkowym.',
 		},
 		topics: 'Tematy',
+		topicsAndQuiet: 'Tematy i godziny ciszy',
 		topicsHint: 'Ten wybór dotyczy urządzeń z włączonym push.',
 		byMail: 'E-mailem',
 		sendTest: 'Wyślij test',
@@ -331,7 +327,6 @@ export default {
 		jsonPendingAria: 'Pobierz wszystko: dane mieszkania jako plik JSON (w toku)',
 		json: 'Pobierz wszystko',
 		csvTitle: 'Osobno jako CSV',
-		csvHint: 'Stuknij dział, aby go pobrać.',
 		entries:
 			'{count, plural, =0 {Brak wpisów} one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}',
 		csvAria: 'Eksportuj CSV: {label}',

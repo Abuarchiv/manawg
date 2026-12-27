@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Fold } from '@/components/wg/Fold';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { ThumbAction } from '@/components/wg/ThumbAction';
@@ -24,6 +25,9 @@ import { reminderKey, useRemindersPage } from '@/features/expenses/hooks/use-rem
 import { type ReminderRow, reminderReason } from '@/features/expenses/reminder-debts';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+
+/** So few earlier reminders stay in sight. */
+const ALWAYS_SHOWN = 3;
 
 export default function RemindersPage() {
 	const locale = useLocale() as Locale;
@@ -189,6 +193,16 @@ export default function RemindersPage() {
 			day: message(dayLabel(new Date(row.since), new Date(), locale, true)),
 		});
 	};
+	// A row that says when it can be reminded again already tells of the last reminder.
+	const told = new Set(remindable.filter(reminded).map(reminderKey));
+	const earlier = reminders.filter((item) => {
+		const key = reminderKey({
+			currency: item.currency,
+			debtorId: item.debtorMemberId,
+			creditorId: item.creditorMemberId,
+		});
+		return !told.delete(key);
+	});
 	// Both lists belong together: one message, and trying again loads both.
 	const loadError = loadErrors.expenses ?? loadErrors.reminders;
 
@@ -214,12 +228,10 @@ export default function RemindersPage() {
 					<ReminderNothing thing="piggy" title={t('emptyTitle')} body={t('emptyBody')} />
 				)
 			) : (
+				// Whoever cannot be reminded now has the reason in their row.
+				remindable.length === 0 &&
 				!remindersLoadFailed && (
-					<ReminderNothing
-						thing="coffee"
-						title={remindable.length > 0 ? t('waitTitle') : t('nobodyTitle')}
-						body={remindable.length > 0 ? t('waitBody') : t('nobodyBody')}
-					/>
+					<ReminderNothing thing="coffee" title={t('nobodyTitle')} body={t('nobodyBody')} />
 				)
 			)}
 			{!loading && otherRows.length > 0 && (
@@ -247,15 +259,18 @@ export default function RemindersPage() {
 					</ul>
 				</section>
 			)}
-			{!loading && reminders.length > 0 && (
-				<section aria-labelledby="reminders-recent" className="flex flex-col gap-2">
-					<SectionHead id="reminders-recent">{t('recent')}</SectionHead>
+			{!loading && earlier.length > 0 && (
+				<Fold
+					title={t('recent')}
+					aside={String(earlier.length)}
+					folds={earlier.length > ALWAYS_SHOWN}
+				>
 					<ReminderHistory
-						items={reminders}
+						items={earlier}
 						memberName={memberName}
 						currentMemberId={identity.memberId}
 					/>
-				</section>
+				</Fold>
 			)}
 			{primaryReminder && !remindersLoadFailed && !blockedNote(primaryReminder) && (
 				<ThumbAction bar>

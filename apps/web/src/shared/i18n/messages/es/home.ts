@@ -124,7 +124,8 @@ export default {
 		invite: 'Invitar a compañeros de piso',
 	},
 	feed: {
-		older: 'Ver entradas anteriores',
+		news: '{count, plural, one {# novedad} other {# novedades}}',
+		older: 'Ver toda la actividad',
 		caughtUp: 'El resto ya lo has visto',
 		did: {
 			chore: '{self, select, yes {has terminado} other {ha terminado}}',

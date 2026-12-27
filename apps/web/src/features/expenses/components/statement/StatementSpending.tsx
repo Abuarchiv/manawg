@@ -9,7 +9,7 @@ import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Expense } from '@/features/expenses/expense-types';
 import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
-import { ExpenseLines } from './StatementExpenses';
+import { ExpenseLines } from './ExpenseLines';
 
 /** What the month went into: one row per category; a tap shows its expenses below it. */
 export function StatementSpending({

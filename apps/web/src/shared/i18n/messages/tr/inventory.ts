@@ -56,7 +56,6 @@ export default {
 	},
 	sheet: {
 		list: 'Alışveriş listesi',
-		listed: 'Listede',
 		usage: 'Kullanım',
 		usageValue: '{count, plural, one {30 günde # kez} other {30 günde # kez}}',
 		edit: 'Düzenle',

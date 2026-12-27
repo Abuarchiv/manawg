@@ -102,7 +102,6 @@ export function ExpenseDetailSheet({
 	const canAsk =
 		!isPayer || expense.splits.some((split) => split.debtorMemberId !== currentMemberId);
 	const primary = isPayer || Boolean(myOpenShare && !waits);
-	const anyOffset = expense.splits.some((split) => offsetShares.has(split.id));
 	const { id } = expense;
 	const posterRef = useCallback(
 		(poster: HTMLSpanElement | null) =>
@@ -208,9 +207,6 @@ export function ExpenseDetailSheet({
 									/>
 								))}
 							</ul>
-						)}
-						{anyOffset && (
-							<p className="-mt-3 text-sm text-pretty text-muted-foreground">{t('offsetHint')}</p>
 						)}
 
 						<div className="flex flex-col">

@@ -168,7 +168,7 @@ export function SettlementSheet({
 									<AmountChoice
 										legend={t('howMuch', people)}
 										options={[
-											{ label: t('all'), detail: t('allDetail'), amount: money(allCents) },
+											{ label: t('all'), amount: money(allCents) },
 											{ label: t('part'), detail: t('partDetail'), amount: money(partCents) },
 										]}
 										chosen={wantsAll ? 0 : 1}
@@ -210,7 +210,7 @@ export function SettlementSheet({
 						onPay={() => void (inCash ? settlement.settleCash() : settlement.settle())}
 					>
 						{state === 'checking' && tSettle('checking')}
-						{state === 'ready' && t(inCash ? 'recordCash' : 'recordPaid', { amount: money(cents) })}
+						{state === 'ready' && t('recordPaid', { amount: money(cents) })}
 						{state === 'saving' && tForm('saving')}
 						{state === 'done' && t('recorded')}
 					</PayButton>
@@ -229,7 +229,7 @@ function AmountChoice({
 	disabled,
 }: {
 	legend: string;
-	options: readonly { label: string; detail: string; amount: string }[];
+	options: readonly { label: string; detail?: string; amount: string }[];
 	chosen: number;
 	onChoose: (index: number) => void;
 	disabled: boolean;
@@ -257,9 +257,11 @@ function AmountChoice({
 					</span>
 					<span className="flex min-w-[min(100%,6rem)] flex-1 flex-col">
 						<span className="text-body font-semibold">{label}</span>
-						<span className="text-meta text-muted-foreground group-has-checked/choice:text-foreground">
-							{detail}
-						</span>
+						{detail && (
+							<span className="text-meta text-muted-foreground group-has-checked/choice:text-foreground">
+								{detail}
+							</span>
+						)}
 					</span>{' '}
 					<span className="ml-auto text-lg font-bold whitespace-nowrap">{amount}</span>
 				</label>

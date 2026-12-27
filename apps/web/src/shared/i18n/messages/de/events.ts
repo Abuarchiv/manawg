@@ -5,7 +5,7 @@ export default {
 	page: {
 		title: 'Kalender',
 		count: '{count, plural, one {# WG-Termin} other {# WG-Termine}}',
-		month: 'Monat',
+		month: 'Kalender',
 		reload: 'Kalender erneut laden',
 		today: 'Heute',
 		loading: 'Termine werden geladen',

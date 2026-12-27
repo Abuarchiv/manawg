@@ -44,6 +44,8 @@ interface ShoppingListProps {
 	onClearRequest: () => void;
 	/** Length of the offline queue; changes whenever queued updates do. */
 	queuedCount: number;
+	/** The bought items show their photos while closed, unless the row above already does. */
+	photosShown: boolean;
 	/** Shown between the open and the bought items. */
 	children: ReactNode;
 }
@@ -69,6 +71,7 @@ export function ShoppingList({
 	clearingBought,
 	onClearRequest,
 	queuedCount,
+	photosShown,
 	children,
 }: ShoppingListProps) {
 	const t = useTranslations('shopping.list');
@@ -161,6 +164,7 @@ export function ShoppingList({
 					onOpenChange={onDoneOpenChange}
 					onClear={isAdmin ? onClearRequest : undefined}
 					clearing={clearingBought}
+					photosShown={photosShown}
 				>
 					<ul className="flex flex-col">
 						{doneItems.slice(0, visibleDoneCount).map((item) => (

@@ -73,6 +73,7 @@ export function ShoppingItemForm({
 	onClose: () => void;
 }) {
 	const t = useTranslations('shopping.sheet');
+	const tReceipt = useTranslations('shopping.receipt');
 	const render = useMessage();
 	const { identity, members } = useWg();
 	const isAdder = (member: { id: string }) => member.id === item.addedByMemberId;
@@ -240,7 +241,7 @@ export function ShoppingItemForm({
 								/>
 							}
 						>
-							{t('addAsExpense')}
+							{tReceipt('cta')}
 						</Button>
 					</>
 				) : (

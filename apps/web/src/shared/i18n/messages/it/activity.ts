@@ -105,8 +105,6 @@ export default {
 		filter: 'Filtra',
 		removeFilter: 'Rimuovi il filtro {name}',
 		showResults: '{count, plural, =0 {Nessuna voce} one {Mostra # voce} other {Mostra # voci}}',
-		open: 'Ancora in sospeso',
-		earlier: 'Prima, lo stesso giorno',
 		visibleCount: '{count, plural, =0 {Nessuna voce} one {# voce} other {# voci}}',
 		today: 'Oggi',
 		yesterday: 'Ieri',

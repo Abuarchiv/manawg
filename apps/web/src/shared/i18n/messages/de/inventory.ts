@@ -49,7 +49,6 @@ export default {
 	},
 	sheet: {
 		list: 'Einkaufsliste',
-		listed: 'Steht drauf',
 		usage: 'Verbraucht',
 		usageValue: '{count, number} Mal in 30 Tagen',
 		edit: 'Bearbeiten',

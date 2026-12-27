@@ -3,7 +3,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { DownloadIcon } from '@/components/ui/icons';
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
@@ -89,7 +89,9 @@ export default function StatementPage() {
 				aria-label={t(delta < 0 ? 'page.previousMonth' : 'page.nextMonth', { month: short })}
 				onClick={() => router.replace(`${wgBaseHref}/statement?month=${target}`, { scroll: false })}
 			>
+				{delta < 0 && <ChevronLeftIcon data-icon="inline-start" aria-hidden />}
 				{short}
+				{delta > 0 && <ChevronRightIcon data-icon="inline-end" aria-hidden />}
 			</Button>
 		);
 	};

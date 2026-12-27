@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'Er staat niets open tussen jullie.',
 		nobodyTitle: 'Niemand is je iets schuldig',
 		nobodyBody: 'Zodra iemand je geld schuldig is, kun je hier een herinnering sturen.',
-		waitTitle: 'Je kunt nu niemand herinneren',
-		waitBody: 'Hieronder staat per persoon waarom.',
 		openDebts: 'Openstaande betalingen',
 		moreDebts: 'Meer openstaande betalingen',
 		openDebtsLoading: 'Openstaande bedragen laden',
@@ -112,7 +110,6 @@ export default {
 		part: 'Een deel',
 		partDetail: 'Losse uitgaven',
 		all: 'Heel bedrag',
-		allDetail: 'Contant',
 		shares: '{count, plural, one {# uitgave} other {# uitgaven}}',
 		sharesOfPart: '{count, plural, one {# uitgave} other {# uitgaven}} in het deelbedrag',
 		sharesToggle:
@@ -126,7 +123,6 @@ export default {
 		noShares: 'Dit bedrag hoort niet bij één uitgave.',
 		note: 'Voer alleen in wat al betaald is.\nManaWG maakt geen geld over.',
 		recordPaid: '{amount} als betaald markeren',
-		recordCash: '{amount} contant invoeren',
 	},
 	cash: {
 		listTitle: 'Contante betalingen',

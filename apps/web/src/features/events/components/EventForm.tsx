@@ -101,6 +101,7 @@ export function EventForm({
 	startsSeries = false,
 	recurrence,
 	stageRef,
+	person,
 }: {
 	idPrefix: string;
 	values: EventFormValues;
@@ -123,6 +124,8 @@ export function EventForm({
 	startsSeries?: boolean;
 	recurrence?: ReactNode;
 	stageRef?: Ref<HTMLDivElement>;
+	/** Who entered an existing event; a new one is the reader's. */
+	person?: string | undefined;
 }) {
 	const t = useTranslations('events.form');
 	const { identity } = useWg();
@@ -163,7 +166,7 @@ export function EventForm({
 				<EventStage
 					ref={stageRef}
 					title={title}
-					person={identity.name}
+					person={person ?? identity.name}
 					date={startDay ? new Date(`${startDay}T00:00`) : new Date()}
 				>
 					<textarea

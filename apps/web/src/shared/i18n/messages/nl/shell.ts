@@ -89,7 +89,6 @@ export default {
 		chore: 'Taak',
 		event: 'Afspraak',
 		expense: 'Uitgave',
-		shopping: 'Boodschap',
 	},
 	counter: {
 		status:

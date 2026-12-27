@@ -7,6 +7,7 @@ export default {
 	loading: 'Cargando…',
 	reload: 'Recargar',
 	opensInNewTab: '{label} (se abre en una pestaña nueva)',
+	more: '{count, number} más',
 	unknownPerson: 'Desconocido',
 	errors: {
 		withSubject: '{subject}: {detail}',

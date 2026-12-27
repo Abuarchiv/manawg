@@ -110,8 +110,6 @@ export default {
 		removeFilter: 'Remover o filtro {name}',
 		showResults:
 			'{count, plural, =0 {Sem registos} one {Mostrar # registo} other {Mostrar # registos}}',
-		open: 'Por resolver',
-		earlier: 'Mais cedo nesse dia',
 		visibleCount: '{count, plural, =0 {Sem registos} one {# registo} other {# registos}}',
 		today: 'Hoje',
 		yesterday: 'Ontem',

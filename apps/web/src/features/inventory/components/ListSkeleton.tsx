@@ -2,9 +2,9 @@ import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SHELF_FIELD, Shelf } from './Shelf';
 
-const BOX = 104;
+const BOX = 72;
 
-/** Same places as InventoryList: the shelf with two things and a half, then plain rows. */
+/** Same places as InventoryList: two things that run low, then plain rows. */
 export function ListSkeleton() {
 	const t = useTranslations('inventory.skeleton');
 	return (
@@ -19,7 +19,7 @@ export function ListSkeleton() {
 					<Skeleton className="h-6 w-28 rounded-md" />
 				</div>
 				<Shelf>
-					{['h-22 w-14', 'h-18 w-16', 'h-24 w-12'].map((photo) => (
+					{['h-16 w-10', 'h-14 w-12'].map((photo) => (
 						<li key={photo} className={SHELF_FIELD}>
 							<div className="flex items-end" style={{ height: Math.round(BOX * 1.04) }}>
 								<Skeleton className={`rounded-t-xl rounded-b-sm bg-foreground/10 ${photo}`} />

@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'Tra di voi non c’è nulla da saldare.',
 		nobodyTitle: 'Nessuno ti deve nulla',
 		nobodyBody: 'Appena qualcuno ti dovrà dei soldi, potrai inviare un promemoria da qui.',
-		waitTitle: 'Ora non puoi inviare promemoria',
-		waitBody: 'Sotto trovi il motivo per ogni persona.',
 		openDebts: 'Pagamenti da saldare',
 		moreDebts: 'Altri pagamenti da saldare',
 		openDebtsLoading: 'Caricamento degli importi da saldare',
@@ -112,7 +110,6 @@ export default {
 		part: 'Una parte',
 		partDetail: 'Singole spese',
 		all: 'Tutto',
-		allDetail: 'In contanti',
 		shares: '{count, plural, one {# spesa} other {# spese}}',
 		sharesOfPart: '{count, plural, one {# spesa} other {# spese}} nell’importo parziale',
 		sharesToggle:
@@ -126,7 +123,6 @@ export default {
 		noShares: 'Questo importo non appartiene a nessuna spesa singola.',
 		note: 'Registra solo ciò che è già stato pagato.\nManaWG non trasferisce denaro.',
 		recordPaid: 'Segna {amount} come pagati',
-		recordCash: 'Registra {amount} in contanti',
 	},
 	cash: {
 		listTitle: 'Pagamenti in contanti',

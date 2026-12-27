@@ -120,15 +120,11 @@ export default {
 	accountWgs: {
 		title: 'Je huizen',
 		addAnother: 'Nog een huis aanmaken of eraan deelnemen',
-		codeHint: 'De code is alleen het adres. Om deel te nemen is een uitnodiging nodig.',
-		copyCode: 'Huiscode kopiëren',
-		codeCopied: 'Code gekopieerd.',
-		codeCopyFailed: 'Kopiëren is mislukt. Selecteer de code en kopieer die zelf.',
 	},
 	invites: {
 		title: 'Uitnodigingen',
 		hint: 'Iedereen met een link kan deelnemen. Elke link is {days, plural, one {# dag} other {# dagen}} geldig.',
-		create: 'Nieuwe uitnodiging',
+		create: 'Uitnodigen',
 		newLink: 'Uitnodiging',
 		validUntil: 'Geldig tot {date}',
 		retry: 'Opnieuw proberen',
@@ -194,7 +190,7 @@ export default {
 		title: 'Verlaten en verwijderen',
 		adminLastMember:
 			'Je bent beheerder en de laatste die hier woont. Nodig iemand uit of haal iemand terug, draag de beheerdersrol over en vertrek dan. Of verwijder hieronder het huis.',
-		adminHandover: 'Draag eerst de beheerdersrol over. Tik daarvoor onder “Je huis” op een lid.',
+		adminHandover: 'Draag eerst de beheerdersrol over: tik in de instellingen op een huisgenoot.',
 		leaveTitle: 'Huis verlaten',
 		leaveHint: 'Je verhuist. Invoer en openstaande bedragen blijven bewaard.',
 		leaveLastMember:
@@ -251,6 +247,7 @@ export default {
 			notInstalled: 'Op iPhone en iPad werkt push pas als ManaWG op het beginscherm staat.',
 		},
 		topics: 'Onderwerpen',
+		topicsAndQuiet: 'Onderwerpen en stille uren',
 		topicsHint: 'Deze keuze geldt voor apparaten waarop push aanstaat.',
 		byMail: 'Per e-mail',
 		sendTest: 'Test sturen',
@@ -332,7 +329,6 @@ export default {
 		jsonPendingAria: 'Alles downloaden: gegevens van het huis als JSON-bestand (bezig)',
 		json: 'Alles downloaden',
 		csvTitle: 'Losse onderdelen als CSV',
-		csvHint: 'Tik op een onderdeel om het te downloaden.',
 		entries: '{count, plural, =0 {Geen items} one {# item} other {# items}}',
 		csvAria: 'CSV exporteren: {label}',
 		csvPendingAria: 'CSV exporteren: {label}, bezig',

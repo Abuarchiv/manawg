@@ -13,6 +13,7 @@ export default {
 		today: 'Dziś',
 		overdue: 'Zaległe',
 		next: 'Wkrótce',
+		later: 'Później',
 	},
 	week: {
 		label: 'Kalendarz',
@@ -128,7 +129,6 @@ export default {
 		you: 'Ty',
 		unassigned: 'Jeszcze nikt',
 		assignedSr: 'Przypisane do:',
-		assigneeAway: '{name} jest poza domem',
 		assigneeAwayShort: '{name} poza domem',
 		away: 'Wtedy poza domem',
 		free: 'Wolne',
@@ -193,6 +193,8 @@ export default {
 		saving: 'Zapisywanie…',
 	},
 	details: {
+		more: 'Więcej',
+		moreHint: 'Nakład pracy, notatka',
 		schedule: 'Przy opóźnieniu',
 		floating: 'Przesuń dzień',
 		fixed: 'Zachowaj dzień',
@@ -203,7 +205,6 @@ export default {
 	},
 	fairness: {
 		title: 'Podział zadań',
-		openAria: 'Zobacz podział zadań: {list}',
 		doneIn: 'Zrobione: {month}',
 		current:
 			'{away, select, true {poza domem} other {{count, plural, =0 {nic w planie} one {# zadanie w planie} few {# zadania w planie} many {# zadań w planie} other {# zadania w planie}}}}',
@@ -213,7 +214,6 @@ export default {
 	absence: {
 		title: 'Nieobecności',
 		add: 'Dodaj nieobecność',
-		away: 'Poza domem',
 		more: '{count, plural, one { i jeszcze #} few { i jeszcze #} many { i jeszcze #} other { i jeszcze #}}',
 		emptyTitle: 'Wszyscy są na miejscu',
 		explain: 'Osoby poza domem nie dostają w tym czasie nowych zadań.',
@@ -291,6 +291,7 @@ export default {
 		title: 'Nie ma jeszcze zadań',
 		body: 'Ustalcie, co trzeba regularnie robić w waszym mieszkaniu.',
 		suggestions: 'Propozycje',
+		more: 'Więcej propozycji',
 		own: 'Własne zadanie',
 		add: '{count, plural, one {Dodaj # zadanie} few {Dodaj # zadania} many {Dodaj # zadań} other {Dodaj # zadania}}',
 		created:
@@ -325,7 +326,6 @@ export default {
 		noOwnChore: 'Nie masz teraz przypisanego żadnego zadania.',
 		dayFree: 'Na ten dzień nic nie wpisano.',
 		addForDay: 'Dodaj zadanie na ten dzień',
-		following: 'Potem',
 		add: 'Dodaj zadanie',
 	},
 	actions: {

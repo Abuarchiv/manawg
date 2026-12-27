@@ -1,10 +1,11 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import type { CSSProperties, RefObject } from 'react';
+import { type CSSProperties, type RefObject, useState } from 'react';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { DayRow } from '@/components/wg/DayRow';
+import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { SelectRow } from '@/components/wg/SelectRow';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
@@ -65,6 +66,8 @@ export function ChoreFields({
 	const t = useTranslations('chores.form');
 	const tDetails = useTranslations('chores.details');
 	const render = useMessage();
+	// A note that is there already may be what somebody came to change.
+	const [moreOpen, setMoreOpen] = useState(Boolean(values.notes));
 	const thing = choreThing(values.title, locale);
 	const assigned = members.find((member) => member.id === values.assigned);
 	const cadence = `${values.recurrenceType}:${values.interval}`;
@@ -159,47 +162,57 @@ export function ChoreFields({
 					disabled={pending}
 					onChange={(dueDay) => onChange({ dueDay })}
 				/>
-				<SelectRow
-					id={`${idPrefix}-schedule`}
-					label={tDetails('schedule')}
-					display={tDetails(values.scheduleMode)}
-					value={values.scheduleMode}
+				<FormDisclosure
+					label={tDetails('more')}
+					value={moreOpen ? '' : tDetails('moreHint')}
+					open={moreOpen}
+					onOpenChange={setMoreOpen}
 					disabled={pending}
-					onChange={(value) => onChange({ scheduleMode: value === 'fixed' ? 'fixed' : 'floating' })}
 				>
-					<NativeSelectOption value="floating">{tDetails('floating')}</NativeSelectOption>
-					<NativeSelectOption value="fixed">{tDetails('fixed')}</NativeSelectOption>
-				</SelectRow>
-				<SelectRow
-					id={`${idPrefix}-effort`}
-					label={tDetails('effort')}
-					display={tDetails(`effortLevel.${effort.key}`)}
-					value={effort.value}
-					disabled={pending}
-					onChange={(value) => onChange({ effort: Number(value) })}
-				>
-					{EFFORTS.map(({ value, key }) => (
-						<NativeSelectOption key={key} value={value}>
-							{tDetails(`effortLevel.${key}`)}
-						</NativeSelectOption>
-					))}
-				</SelectRow>
+					<SelectRow
+						id={`${idPrefix}-schedule`}
+						label={tDetails('schedule')}
+						display={tDetails(values.scheduleMode)}
+						value={values.scheduleMode}
+						disabled={pending}
+						onChange={(value) =>
+							onChange({ scheduleMode: value === 'fixed' ? 'fixed' : 'floating' })
+						}
+					>
+						<NativeSelectOption value="floating">{tDetails('floating')}</NativeSelectOption>
+						<NativeSelectOption value="fixed">{tDetails('fixed')}</NativeSelectOption>
+					</SelectRow>
+					<SelectRow
+						id={`${idPrefix}-effort`}
+						label={tDetails('effort')}
+						display={tDetails(`effortLevel.${effort.key}`)}
+						value={effort.value}
+						disabled={pending}
+						onChange={(value) => onChange({ effort: Number(value) })}
+					>
+						{EFFORTS.map(({ value, key }) => (
+							<NativeSelectOption key={key} value={value}>
+								{tDetails(`effortLevel.${key}`)}
+							</NativeSelectOption>
+						))}
+					</SelectRow>
+					<Textarea
+						id={`${idPrefix}-notes`}
+						aria-label={tDetails('notes')}
+						value={values.notes}
+						onChange={(event) => {
+							onChange({ notes: event.target.value });
+							// It grows with the text and would run under the foot of the sheet.
+							event.target.scrollIntoView({ block: 'nearest' });
+						}}
+						maxLength={CHORE_NOTES_MAX}
+						rows={2}
+						placeholder={tDetails('notesPlaceholder')}
+						disabled={pending}
+						className="mt-2 min-h-22 shrink-0 resize-none"
+					/>
+				</FormDisclosure>
 			</div>
-			<Textarea
-				id={`${idPrefix}-notes`}
-				aria-label={tDetails('notes')}
-				value={values.notes}
-				onChange={(event) => {
-					onChange({ notes: event.target.value });
-					// It grows with the text and would run under the foot of the sheet.
-					event.target.scrollIntoView({ block: 'nearest' });
-				}}
-				maxLength={CHORE_NOTES_MAX}
-				rows={2}
-				placeholder={tDetails('notesPlaceholder')}
-				disabled={pending}
-				className="min-h-22 shrink-0 resize-none"
-			/>
 		</>
 	);
 }

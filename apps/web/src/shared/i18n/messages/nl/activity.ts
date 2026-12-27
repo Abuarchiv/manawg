@@ -110,8 +110,6 @@ export default {
 		filter: 'Filter',
 		removeFilter: 'Filter {name} verwijderen',
 		showResults: '{count, plural, =0 {Geen items} one {# item tonen} other {# items tonen}}',
-		open: 'Nog open',
-		earlier: 'Eerder op de dag',
 		visibleCount: '{count, plural, =0 {Geen items} one {# item} other {# items}}',
 		today: 'Vandaag',
 		yesterday: 'Gisteren',

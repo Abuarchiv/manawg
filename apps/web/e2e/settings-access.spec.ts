@@ -49,7 +49,7 @@ test.describe('settings access responsive', () => {
 		await mockMemberRole(page, () => viewerIsAdmin);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 
-		const newInvite = page.getByRole('button', { name: 'Neue Einladung', exact: true });
+		const newInvite = page.getByRole('button', { name: 'Einladen', exact: true });
 		const deleteWg = page.getByRole('button', { name: 'Komplette WG für alle löschen' });
 		const leaveWg = page.getByRole('button', { name: 'WG verlassen', exact: true });
 		// Any member may invite and leave; the admin-only actions are not even offered.
@@ -191,9 +191,9 @@ test.describe('settings data summary responsive', () => {
 				}
 
 				// The tiles stand in a strip that scrolls sideways: each one has to come fully into view.
-				const tiles = page.getByRole('region', { name: 'Einzeln als CSV' });
+				await page.getByRole('button', { name: /^Einzeln als CSV/ }).click();
 				for (const name of ['Ausgaben', 'Abwesenheiten']) {
-					const tile = tiles.getByRole('button', { name: `${name} als CSV exportieren` });
+					const tile = page.getByRole('button', { name: `${name} als CSV exportieren` });
 					await tile.scrollIntoViewIfNeeded();
 					const box = await tile.boundingBox();
 					if (!box) throw new Error(`${name} has no layout box`);
@@ -405,7 +405,7 @@ test.describe('settings header focus obscured', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#access`);
 		await dismissOnboarding(page);
 
-		const target = page.getByRole('button', { name: 'Neue Einladung', exact: true });
+		const target = page.getByRole('button', { name: 'Einladen', exact: true });
 		await expect(target).toBeVisible();
 		await page.waitForLoadState('networkidle');
 

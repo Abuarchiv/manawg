@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'Nie ma między wami nic do zapłaty.',
 		nobodyTitle: 'Nikt nie ma u ciebie długu',
 		nobodyBody: 'Gdy ktoś będzie mieć u ciebie dług, tutaj wyślesz przypomnienie.',
-		waitTitle: 'Teraz nie ma komu przypomnieć',
-		waitBody: 'Na liście poniżej jest powód przy każdej osobie.',
 		openDebts: 'Otwarte płatności',
 		moreDebts: 'Pozostałe otwarte płatności',
 		openDebtsLoading: 'Wczytywanie otwartych kwot',
@@ -111,7 +109,6 @@ export default {
 		part: 'Część kwoty',
 		partDetail: 'Pojedyncze wydatki',
 		all: 'Cała kwota',
-		allDetail: 'Gotówką',
 		shares: '{count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}}',
 		sharesOfPart:
 			'{count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}} w kwocie częściowej',
@@ -126,7 +123,6 @@ export default {
 		noShares: 'Ta kwota nie należy do żadnego pojedynczego wydatku.',
 		note: 'Zapisuj tylko to, co jest już zapłacone.\nManaWG nie przesyła pieniędzy.',
 		recordPaid: 'Oznacz {amount} jako zapłacone',
-		recordCash: 'Zapisz {amount} gotówką',
 	},
 	cash: {
 		listTitle: 'Płatności gotówką',

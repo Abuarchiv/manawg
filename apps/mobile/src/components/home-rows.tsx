@@ -19,6 +19,7 @@ import { Glyph } from '~/components/glyph';
 import { Moving } from '~/components/motion';
 import { FacePair } from '~/components/payment-row';
 import { PersonThing } from '~/components/person-thing';
+import { Fold } from '~/components/section-head';
 import { Button, Row, RowWords, Tappable, Typography } from '~/components/ui';
 import { API_URL } from '~/lib/config';
 import { locale, useT } from '~/lib/i18n';
@@ -29,6 +30,8 @@ import { TOUCH, useColors } from '~/lib/theme';
 const ROWS_VISIBLE = 3;
 /** What the flat did, as far back as the page reads. */
 const FEED_ROWS = 10;
+/** So few of them stay in sight. */
+const FEW_ROWS = 3;
 
 const isDebt = (item: TodayImportantItem) => (item.amountCents ?? 0) < 0;
 
@@ -219,20 +222,21 @@ function storyThings({ kind, subjects }: Story): Thing[] {
 
 const FEED_PLACE = { chore: '/chores', expense: '/expenses', shopping: '/shopping' } as const;
 
-/** What the flat did, one row each: the thing, who did what and when, the sum of an expense. */
+/** What the flat did, behind one row; inside one row each: the thing, who did what and when, the sum of an expense. */
 export function FeedRows({ stories }: { stories: Story[] }) {
 	const t = useT();
 	const router = useRouter();
 	const flat = useFlat();
+	const deeds = stories
+		.filter(
+			(story): story is Story & { kind: keyof typeof FEED_PLACE } => story.kind !== 'announcement',
+		)
+		.slice(0, FEED_ROWS);
+	if (deeds.length === 0) return null;
 	return (
-		<View>
-			{stories
-				.filter(
-					(story): story is Story & { kind: keyof typeof FEED_PLACE } =>
-						story.kind !== 'announcement',
-				)
-				.slice(0, FEED_ROWS)
-				.map((story) => {
+		<Fold title={t('shell.nav.activity')} folds={deeds.length > FEW_ROWS}>
+			<View>
+				{deeds.map((story) => {
 					const own = story.memberId === flat.memberId;
 					const who = own ? t('home.stories.you') : story.memberName;
 					const did = t(`home.feed.did.${story.kind}` as MessageKey, { self: own ? 'yes' : 'no' });
@@ -255,6 +259,7 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 						</Row>
 					);
 				})}
-		</View>
+			</View>
+		</Fold>
 	);
 }

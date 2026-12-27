@@ -131,21 +131,6 @@ const SENTENCES: Partial<Record<Deed, MessageKey>> = {
 };
 
 /**
- * How many entries stand above what is still open: the newest two. What happened within the same
- * minute stays together.
- */
-export function entriesAboveOpen(entries: readonly FeedEntry[]): number {
-	const minute = (time = '') => time.slice(0, 16);
-	let count = 2;
-	for (; count < entries.length; count++) {
-		const above = entries[count - 1];
-		if (minute(above?.since ?? above?.item.timestamp) !== minute(entries[count]?.item.timestamp))
-			break;
-	}
-	return count;
-}
-
-/**
  * Turns the visible part of the timeline into days of sentences. What one person did to one entry
  * in a row becomes one entry with steps, the same deed on several things one with pictures, and
  * the answers of a day go below their post; `loaded` knows them even while a filter hides them.
@@ -336,4 +321,39 @@ export function buildFeed(
 			entry.joined = Boolean(author) && author === authorOf(entries[index + 1]);
 		});
 	return days;
+}
+
+export interface FeedWeek {
+	/** First and last calendar day it covers. */
+	from: string;
+	to: string;
+	days: FeedDay[];
+}
+
+/** Days with entries that stay in sight. */
+const RECENT_DAYS = 2;
+
+const shiftDay = (date: string, days: number) => {
+	const day = new Date(`${date}T12:00:00Z`);
+	day.setUTCDate(day.getUTCDate() + days);
+	return day.toISOString().slice(0, 10);
+};
+
+/** The newest days, and the ones before them week by week from Monday; the first of those weeks ends where the newest days begin. */
+export function recentAndWeeks(days: readonly FeedDay[]): { recent: FeedDay[]; weeks: FeedWeek[] } {
+	const recent = days.slice(0, RECENT_DAYS);
+	const before = recent.at(-1);
+	const weeks: FeedWeek[] = [];
+	for (const day of days.slice(RECENT_DAYS)) {
+		const from = shiftDay(day.date, -((new Date(`${day.date}T12:00:00Z`).getUTCDay() + 6) % 7));
+		const current = weeks.at(-1);
+		if (current?.from === from) {
+			current.days.push(day);
+			continue;
+		}
+		const sunday = shiftDay(from, 6);
+		const to = before && sunday >= before.date ? shiftDay(before.date, -1) : sunday;
+		weeks.push({ from, to, days: [day] });
+	}
+	return { recent, weeks };
 }

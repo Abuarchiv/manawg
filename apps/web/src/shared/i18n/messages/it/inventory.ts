@@ -57,7 +57,6 @@ export default {
 	},
 	sheet: {
 		list: 'Lista della spesa',
-		listed: 'In lista',
 		usage: 'Consumo',
 		usageValue: '{count, plural, one {# volta in 30 giorni} other {# volte in 30 giorni}}',
 		edit: 'Modifica',

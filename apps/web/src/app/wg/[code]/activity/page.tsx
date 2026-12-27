@@ -5,19 +5,19 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { Fold } from '@/components/wg/Fold';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { QuietCard } from '@/components/wg/QuietCard';
-import { SectionHead } from '@/components/wg/SectionHead';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { activityDayRelation, activityWindowState } from '@/composition/activity';
+import { formatShortDateRange } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { ActivityFilters, FILTER_BUTTON_ID } from './ActivityFilters';
 import { FeedRow } from './FeedRow';
 import { type AreaFilter, areaOf } from './feed-areas';
-import { buildFeed, entriesAboveOpen, type FeedEntry } from './feed-entries';
-import { OpenReminders } from './OpenReminders';
+import { buildFeed, type FeedDay, recentAndWeeks } from './feed-entries';
 import { useActivityFeed } from './use-activity-feed';
 
 const PAGE_SIZE = 80;
@@ -27,22 +27,28 @@ const MAX_ITEMS = 320;
 const berlinDay = (locale: Locale, date: string, options: Intl.DateTimeFormatOptions) =>
 	dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(new Date(date));
 
-/** "Heute" and the date. */
-function DayHead({ date }: { date: string }) {
+/** So few older entries stay in sight. */
+const ALWAYS_SHOWN = 3;
+
+const countEntries = (days: readonly FeedDay[]) =>
+	days.reduce((sum, day) => sum + day.entries.length, 0);
+
+/** "Heute" and the date; a day within a week is a smaller heading. */
+function DayHead({ date, as: Heading = 'h2' }: { date: string; as?: 'h2' | 'h3' }) {
 	const t = useTranslations('activity.page');
 	const locale = useLocale() as Locale;
 	const relation = activityDayRelation(date);
 	const format = (options: Intl.DateTimeFormatOptions) =>
 		berlinDay(locale, `${date}T12:00:00.000Z`, options);
 	return (
-		<h2 className="flex flex-wrap items-baseline justify-between gap-x-3">
+		<Heading className="flex flex-wrap items-baseline justify-between gap-x-3">
 			<span className="inline-block first-letter:uppercase">
 				{relation ? t(relation) : format({ weekday: 'long' })}
 			</span>{' '}
 			<span className="inline-block text-meta font-normal font-stretch-normal tracking-normal text-muted-foreground first-letter:uppercase">
 				{format({ ...(relation && { weekday: 'long' }), day: 'numeric', month: 'long' })}
 			</span>
-		</h2>
+		</Heading>
 	);
 }
 
@@ -57,7 +63,6 @@ export default function ActivityPage() {
 	const [limit, setLimit] = useState(PAGE_SIZE);
 	const {
 		items,
-		reminders,
 		loaded,
 		complete,
 		failed,
@@ -76,19 +81,11 @@ export default function ActivityPage() {
 		(item) => (!who || item.memberId === who) && (!area || (areaOf(item) ?? 'flat') === area),
 	);
 	const days = buildFeed(chosen, items, identity.memberId, { locale, render }, query);
-	// What the two newest days show needs no reminder there. Further down the page a post is history,
-	// and what is still open deserves to be named at the top.
-	const shown = new Set(
-		days
-			.slice(0, 2)
-			.flatMap((day) =>
-				day.entries.flatMap(({ item, area, steps }) =>
-					steps || area === 'pinboard' ? (item.href ?? []) : [],
-				),
-			),
-	);
 
 	const hasActiveFilter = area !== null || who !== null || query.trim().length > 0;
+	// Whoever searches wants to see every match at once.
+	const { recent, weeks } = hasActiveFilter ? { recent: days, weeks: [] } : recentAndWeeks(days);
+	const olderCount = countEntries(weeks.flatMap((week) => week.days));
 	const windowState = activityWindowState(items.length, limit, MAX_ITEMS);
 	const pending = !complete && !failed;
 	// Nobody knows where the feed begins before the older rows are here.
@@ -110,17 +107,20 @@ export default function ActivityPage() {
 		document.getElementById(FILTER_BUTTON_ID)?.focus({ preventScroll: true });
 	}
 
-	const rows = (entries: FeedEntry[]) => (
-		<ul aria-label={tFeed('history')}>
-			{entries.map((entry) => (
-				<FeedRow
-					key={entry.item.id}
-					entry={entry}
-					memberId={identity.memberId}
-					baseHref={wgBaseHref}
-				/>
-			))}
-		</ul>
+	const section = (day: FeedDay, as?: 'h3') => (
+		<section key={day.date} className="flex flex-col gap-1.5">
+			<DayHead date={day.date} {...(as && { as })} />
+			<ul aria-label={tFeed('history')}>
+				{day.entries.map((entry) => (
+					<FeedRow
+						key={entry.item.id}
+						entry={entry}
+						memberId={identity.memberId}
+						baseHref={wgBaseHref}
+					/>
+				))}
+			</ul>
+		</section>
 	);
 
 	return (
@@ -149,34 +149,38 @@ export default function ActivityPage() {
 					onArea={setArea}
 					query={query}
 					onQuery={setQuery}
-					count={days.reduce((sum, day) => sum + day.entries.length, 0)}
+					count={countEntries(days)}
 					active={hasActiveFilter}
 				/>
 			)}
 
 			{loaded && (
 				<>
-					{days.map((day, index) => {
-						const open =
-							index === 0 && !hasActiveFilter
-								? (reminders ?? []).filter(({ href }) => !shown.has(href))
-								: [];
-						const above = open.length > 0 ? entriesAboveOpen(day.entries) : day.entries.length;
-						const later = day.entries.slice(above);
-						return (
-							<section key={day.date} className="flex flex-col gap-1.5">
-								<DayHead date={day.date} />
-								{rows(day.entries.slice(0, above))}
-								{open.length > 0 && <OpenReminders reminders={open} baseHref={wgBaseHref} />}
-								{later.length > 0 && (
-									<>
-										<SectionHead>{t('earlier')}</SectionHead>
-										{rows(later)}
-									</>
-								)}
-							</section>
-						);
-					})}
+					{recent.map((day) => section(day))}
+					{weeks.length > 0 && (
+						<div className="flex flex-col gap-1">
+							{weeks.map((week, index) => (
+								<Fold
+									key={week.from}
+									title={formatShortDateRange(
+										`${week.from}T12:00:00Z`,
+										`${week.to}T12:00:00Z`,
+										locale,
+									)}
+									// The last week may go on in what is not loaded yet, so it has no number.
+									aside={
+										!(mayHaveMore && index === weeks.length - 1) &&
+										t('visibleCount', { count: countEntries(week.days) })
+									}
+									folds={olderCount > ALWAYS_SHOWN}
+								>
+									<div className="flex flex-col gap-5 pb-4">
+										{week.days.map((day) => section(day, 'h3'))}
+									</div>
+								</Fold>
+							))}
+						</div>
+					)}
 					{days.length === 0 &&
 						(hasActiveFilter ? (
 							<QuietCard

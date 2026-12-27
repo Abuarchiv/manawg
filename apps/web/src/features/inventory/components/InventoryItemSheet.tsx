@@ -244,7 +244,7 @@ function SheetBody({
 							className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
 							<DetailRow label={t('sheet.list')}>
-								<ListedBy memberId={listedBy} label={t('sheet.listed')} />
+								<ListedBy memberId={listedBy} label={t('shelf.listed')} />
 							</DetailRow>
 						</Link>
 					)}
@@ -253,7 +253,7 @@ function SheetBody({
 			<DrawerFooter className="gap-2.5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 				<Button
 					type="button"
-					variant={canAdd ? 'secondary' : 'default'}
+					variant="secondary"
 					size="lg"
 					onClick={() => setEditing(true)}
 					disabled={removing}

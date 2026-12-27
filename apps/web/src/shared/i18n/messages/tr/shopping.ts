@@ -9,7 +9,7 @@ export default {
 		supplies: {
 			title: 'Stoklar',
 			empty: 'Evde ne olduğunu bir bakışta gör',
-			full: '{count, plural, one {# ürün} other {# ürün}}, hiçbiri azalmıyor',
+			full: '{count, plural, one {# ürün} other {# ürün}}',
 			low: '{more, plural, =0 {{name} azalıyor} one {{name} ve # ürün daha azalıyor} other {{name} ve # ürün daha azalıyor}}',
 		},
 		title: 'Alışveriş',
@@ -68,7 +68,6 @@ export default {
 		saving: 'Kaydediliyor…',
 		markBought: 'Alındı olarak işaretle',
 		reopen: 'Listeye geri koy',
-		addAsExpense: 'Gider olarak ekle',
 		menuAria: 'Diğer işlemler: {name}',
 		remove: 'Ürünü kaldır',
 		removeTitle: '“{name}” kalıcı olarak kaldırılsın mı?',

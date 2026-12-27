@@ -9,8 +9,6 @@ export default {
 		emptyBody: 'Il n’y a rien à régler entre vous.',
 		nobodyTitle: 'Personne ne te doit rien',
 		nobodyBody: 'Dès que quelqu’un te devra de l’argent, tu pourras envoyer un rappel ici.',
-		waitTitle: 'Personne à relancer pour le moment',
-		waitBody: 'La liste ci-dessous indique la raison pour chaque personne.',
 		openDebts: 'Paiements à régler',
 		moreDebts: 'Autres paiements à régler',
 		openDebtsLoading: 'Chargement des montants à régler',
@@ -116,7 +114,6 @@ export default {
 		part: 'Une partie',
 		partDetail: 'Dépenses précises',
 		all: 'Tout',
-		allDetail: 'En espèces',
 		shares: '{count, plural, one {# dépense} other {# dépenses}}',
 		sharesOfPart: '{count, plural, one {# dépense} other {# dépenses}} dans le montant partiel',
 		sharesToggle:
@@ -130,7 +127,6 @@ export default {
 		noShares: 'Ce montant ne correspond à aucune dépense précise.',
 		note: 'N’enregistre que ce qui est déjà payé.\nManaWG ne transfère pas d’argent.',
 		recordPaid: 'Marquer {amount} comme payé',
-		recordCash: 'Noter {amount} en espèces',
 	},
 	cash: {
 		listTitle: 'Paiements en espèces',
