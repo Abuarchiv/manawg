@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -12,6 +13,7 @@ const useLastResponse =
 /** Opens what a tapped notification is about, also when the tap started the app. */
 export function usePushTap(): void {
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const { state, openFlat } = useSession();
 	const response = useLastResponse();
 	const [target, setTarget] = useState<PushTarget | null>(null);
@@ -35,11 +37,13 @@ export function usePushTap(): void {
 			// Comes back here with that flat open.
 			return openFlat(flat);
 		}
+		// The lists on the phone are older than the notification.
+		void queryClient.invalidateQueries({ queryKey: ['flat', target.code] });
 		const { route } = target;
 		const entry = route.startsWith('/chore/') || route.startsWith('/expense/');
 		if (!entry || changedFlat.current) router.dismissTo(entry ? '/' : route);
 		if (entry) router.push(route);
 		changedFlat.current = false;
 		setTarget(null);
-	}, [target, state, openFlat, router]);
+	}, [target, state, openFlat, router, queryClient]);
 }

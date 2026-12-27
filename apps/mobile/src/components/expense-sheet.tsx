@@ -10,7 +10,17 @@ import { Button, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
 
-type Loadable = { isPending: boolean; error: Error | null; refetch: () => Promise<unknown> };
+type Loadable = {
+	isPending: boolean;
+	isFetching: boolean;
+	isFetchedAfterMount: boolean;
+	error: Error | null;
+	refetch: () => Promise<unknown>;
+};
+
+/** Also true while a list from before the sheet opened is read again: the entry may be new in it. */
+const isLoading = (query: Loadable) =>
+	query.isPending || (query.isFetching && !query.isFetchedAfterMount);
 
 /** Leaves a sheet; one opened by a link has no screen below it to go back to. */
 export function useCloseSheet(home: Href = '/expenses') {
@@ -59,7 +69,7 @@ export function SheetFallback({
 	const t = useT();
 	const colors = useColors();
 	const close = useCloseSheet();
-	if (!queries.some((query) => query.error) && queries.some((query) => query.isPending)) {
+	if (!queries.some((query) => query.error) && queries.some(isLoading)) {
 		return (
 			<View style={{ minHeight: 160, justifyContent: 'center' }}>
 				<ActivityIndicator color={colors.mutedForeground} />
