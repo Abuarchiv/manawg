@@ -97,6 +97,8 @@ The native app calls the same `/api` routes as the web app, but an installed ver
 phone for months. Only add fields and routes. Before removing or changing one that a released app
 uses, raise `MIN_APP_VERSION` (`apps/web/src/shared/lib/min-app-version.ts`), and only once a newer
 app can be installed. `/api/health` reports it as `minAppVersion`, also while it answers 503.
+`apps/web/tests/native-api-contract.test.ts` lists every route the app calls and fails when one is
+gone, or when the app calls a route that is not on the list. It sees routes and methods, not fields.
 
 ### Database migrations
 
@@ -175,7 +177,8 @@ expenses, account deletion and reports; everything else opens in the browser.
   per weight so that only three files ship. The tab bar icons in `assets/tabs` are drawn by
   `node scripts/generate-tab-icons.mjs` (it uses the `sharp` that comes with Next.js in the web package).
 - `.github/workflows/mobile.yml` checks it. That workflow is separate from `ci.yml`, so a problem
-  in the app never blocks a web release.
+  in the app does not block a web release. Only the list of routes the app calls is part of `ci.yml`
+  (see [API changes and installed apps](#api-changes-and-installed-apps)).
 
 ```sh
 cd apps/mobile
@@ -197,8 +200,9 @@ A build for another server sets these variables:
 
 The app compares its version with `minAppVersion` of `/api/health` and goes on without an answer.
 `api()` refuses to send insults to a flat (`src/lib/text-filter.ts`) with the code `text_blocked`, and
-whom somebody hides is kept on the phone only (`src/lib/hidden-members.ts`): a screen that shows a text
-of another member passes it through `useShownText()`.
+whom somebody hides is kept on the phone only (`src/lib/hidden-members.ts`). `useChores()` and
+`useExpenses()` answer with those texts replaced already; any other text of a member goes through
+`useShownText()`.
 
 To look at screens without a device, export the web build and serve it as a single-page app:
 `EXPO_PUBLIC_API_URL=<api> CI=1 npx expo export --platform web --output-dir <dir>`. The development
