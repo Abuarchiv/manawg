@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { LoadError } from '~/components/screen';
 import { SHEET_BODY, SheetHeader, useSheetHeaderTop } from '~/components/sheet';
+import { SheetSnackbar } from '~/components/snackbar';
 import { Button, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
@@ -34,10 +35,12 @@ export function ExpenseSheet({ title, children }: { title: string; children: Rea
 			<ScrollView
 				style={{ flexGrow: 0, maxHeight: height * 0.8 }}
 				alwaysBounceVertical={false}
+				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ ...SHEET_BODY, paddingBottom: Math.max(insets.bottom, 24) }}
 			>
 				{children}
 			</ScrollView>
+			<SheetSnackbar />
 		</View>
 	);
 }

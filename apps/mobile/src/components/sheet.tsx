@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SheetSnackbar } from '~/components/snackbar';
 import { CloseButton, Typography } from '~/components/ui';
 import { GUTTER, TOUCH } from '~/lib/theme';
 
@@ -55,6 +56,7 @@ export function Sheet({
 					{footer}
 				</View>
 			) : null}
+			<SheetSnackbar />
 		</KeyboardAvoidingView>
 	);
 }
