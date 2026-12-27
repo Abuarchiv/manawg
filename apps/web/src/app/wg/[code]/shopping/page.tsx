@@ -13,11 +13,7 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { InventoryRestockPrompt } from '@/features/inventory/components/InventoryRestockPrompt';
-import {
-	type InventoryItemDto,
-	isBelowThreshold,
-	normalizeForMatch,
-} from '@/features/inventory/inventory';
+import type { InventoryItemDto } from '@/features/inventory/inventory';
 import { EarlierPurchases } from '@/features/shopping/components/CartTray';
 import { ClearBoughtDialog } from '@/features/shopping/components/ClearBoughtDialog';
 import { QUICK_SHOPPING_ITEMS } from '@/features/shopping/components/constants';
@@ -82,11 +78,6 @@ export default function ShoppingPage() {
 	const inventory = cachedInventory?.items ?? NO_INVENTORY;
 	const { open, done, openItems, doneItems } = useMemo(() => splitShoppingItems(items), [items]);
 	const rows = useTickedRows(openItems, doneItems, shopping.toggleBought);
-	// What is on the list already needs nothing more.
-	const listed = new Set(open.map((item) => normalizeForMatch(item.name)));
-	const low = inventory.filter(
-		(item) => isBelowThreshold(item) && !listed.has(normalizeForMatch(item.name)),
-	);
 	const openRows = useAisleOrder(rows.openRows, shopping.settled);
 	const purchases = useFreshPurchases({
 		doneItems,
@@ -146,7 +137,7 @@ export default function ShoppingPage() {
 		</>
 	);
 
-	/** The door to the supplies. */
+	/** The door to the supplies; the shelf above names what runs low. */
 	const supplies = !inventoryPending && (
 		<PlaceStrip
 			href={`/wg/${encodeURIComponent(wg.shareCode)}/supplies`}
@@ -154,12 +145,10 @@ export default function ShoppingPage() {
 			detail={
 				inventory.length === 0
 					? t('supplies.empty')
-					: low.length === 0
-						? t('supplies.full', { count: inventory.length })
-						: t('supplies.low', { name: low[0]?.name ?? '', more: low.length - 1 })
+					: t('supplies.full', { count: inventory.length })
 			}
 		>
-			{(low.length > 0 ? low : inventory).slice(0, 3).map(({ id, name }) => (
+			{inventory.slice(0, 3).map(({ id, name }) => (
 				<GroceryPhoto key={id} name={name} box={68} />
 			))}
 		</PlaceStrip>

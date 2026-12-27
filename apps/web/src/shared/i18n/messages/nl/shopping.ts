@@ -10,7 +10,6 @@ export default {
 			title: 'Voorraad',
 			empty: 'Zie in één oogopslag wat er in huis is',
 			full: '{count, plural, one {# artikel} other {# artikelen}}',
-			low: '{more, plural, =0 {{name} is bijna op} one {{name} en nog # artikel zijn bijna op} other {{name} en nog # artikelen zijn bijna op}}',
 		},
 		title: 'Boodschappen',
 		reload: 'Lijst opnieuw laden',

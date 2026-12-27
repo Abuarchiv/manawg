@@ -10,7 +10,6 @@ export default {
 			title: 'Suministros',
 			empty: 'Mira de un vistazo lo que hay en casa',
 			full: '{count, plural, one {# cosa} other {# cosas}}',
-			low: '{more, plural, =0 {Queda poco de {name}} one {Queda poco de {name} y # cosa más} other {Queda poco de {name} y # cosas más}}',
 		},
 		title: 'Compras',
 		reload: 'Recargar lista',

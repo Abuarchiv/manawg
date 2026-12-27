@@ -7,7 +7,6 @@ export default {
 			title: 'Vorräte',
 			empty: 'Was zu Hause da ist, auf einen Blick',
 			full: '{count, plural, one {# Sache} other {# Sachen}}',
-			low: '{more, plural, =0 {{name} ist bald leer} one {{name} und # weitere Sache sind bald leer} other {{name} und # weitere Sachen sind bald leer}}',
 		},
 		title: 'Einkäufe',
 		reload: 'Liste erneut laden',

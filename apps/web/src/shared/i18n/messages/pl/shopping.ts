@@ -10,7 +10,6 @@ export default {
 			title: 'Zapasy',
 			empty: 'Wszystko, co jest w domu, w jednym miejscu',
 			full: '{count, plural, one {# rzecz} few {# rzeczy} many {# rzeczy} other {# rzeczy}}',
-			low: '{more, plural, =0 {{name} się kończy} one {{name} i jeszcze # rzecz się kończą} few {{name} i jeszcze # rzeczy się kończą} many {{name} i jeszcze # rzeczy się kończą} other {{name} i jeszcze # rzeczy się kończą}}',
 		},
 		title: 'Zakupy',
 		reload: 'Wczytaj listę ponownie',

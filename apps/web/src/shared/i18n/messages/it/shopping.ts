@@ -10,7 +10,6 @@ export default {
 			title: 'Scorte',
 			empty: 'Guarda a colpo d’occhio cosa c’è in casa',
 			full: '{count, plural, one {# cosa} other {# cose}}',
-			low: '{more, plural, =0 {{name} sta per finire} one {{name} e # altra cosa stanno per finire} other {{name} e altre # cose stanno per finire}}',
 		},
 		title: 'Spesa',
 		reload: 'Ricarica lista',

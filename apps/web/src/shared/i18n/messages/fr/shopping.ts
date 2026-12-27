@@ -10,7 +10,6 @@ export default {
 			title: 'Réserves',
 			empty: 'Voir en un coup d’œil ce qu’il y a à la maison',
 			full: '{count, plural, one {# article} other {# articles}}',
-			low: '{more, plural, =0 {Bientôt à court\u00a0: {name}} one {Bientôt à court\u00a0: {name} et # autre} other {Bientôt à court\u00a0: {name} et # autres}}',
 		},
 		title: 'Courses',
 		reload: 'Recharger la liste',

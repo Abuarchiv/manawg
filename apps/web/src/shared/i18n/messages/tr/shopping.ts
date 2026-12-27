@@ -10,7 +10,6 @@ export default {
 			title: 'Stoklar',
 			empty: 'Evde ne olduğunu bir bakışta gör',
 			full: '{count, plural, one {# ürün} other {# ürün}}',
-			low: '{more, plural, =0 {{name} azalıyor} one {{name} ve # ürün daha azalıyor} other {{name} ve # ürün daha azalıyor}}',
 		},
 		title: 'Alışveriş',
 		reload: 'Listeyi yeniden yükle',

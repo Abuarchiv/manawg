@@ -10,7 +10,6 @@ export default {
 			title: 'Despensa',
 			empty: 'Vê num relance o que há em casa',
 			full: '{count, plural, =0 {# artigos} one {# artigo} other {# artigos}}',
-			low: '{more, plural, =0 {{name} está a acabar} one {{name} e mais # artigo estão a acabar} other {{name} e mais # artigos estão a acabar}}',
 		},
 		title: 'Compras',
 		reload: 'Recarregar lista',
