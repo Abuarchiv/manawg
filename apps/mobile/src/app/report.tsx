@@ -4,7 +4,7 @@ import { ScrollView } from 'react-native';
 import type { MessageKey } from '@/shared/i18n/message';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { Button, Field, Typography } from '~/components/ui';
-import { ApiError, api } from '~/lib/api';
+import { ApiError, api, MAIL_TIMEOUT_MS } from '~/lib/api';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { type NativeKey, useT } from '~/lib/i18n';
 import type { ReportKind } from '~/lib/open-report';
@@ -41,6 +41,7 @@ export default function Report() {
 				method: 'POST',
 				body: { kind, id, reason: reason.trim() },
 				memberId: flat.memberId,
+				timeoutMs: MAIL_TIMEOUT_MS,
 			});
 			successFeedback();
 			setSent(true);

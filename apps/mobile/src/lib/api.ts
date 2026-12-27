@@ -15,6 +15,8 @@ import { hasBlockedText } from '~/lib/text-filter';
 export { ApiError };
 
 const REQUEST_TIMEOUT_MS = 15_000;
+/** For a request the server answers only after its own call to a mail provider, which takes up to 15 s. */
+export const MAIL_TIMEOUT_MS = 40_000;
 
 export function errorCode(error: unknown): string {
 	return error instanceof ApiError ? error.code : 'unexpected_error';
@@ -26,6 +28,7 @@ type RequestOptions = {
 	/** The member this screen acts as; the server refuses the call if the session is another one. */
 	memberId?: string;
 	idempotencyKey?: string;
+	timeoutMs?: number;
 };
 
 type AccessHandlers = {
@@ -47,7 +50,13 @@ export function setAccessHandlers(handlers: AccessHandlers): void {
  * accepts writes only with its own `Origin`, which a native client has to name itself.
  */
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
-	const { method = 'GET', body, memberId, idempotencyKey } = options;
+	const {
+		method = 'GET',
+		body,
+		memberId,
+		idempotencyKey,
+		timeoutMs = REQUEST_TIMEOUT_MS,
+	} = options;
 	// Nothing insulting gets into a flat from here; a report may quote what it is about.
 	const writesText = (method === 'POST' || method === 'PATCH') && path.startsWith('/api/wg');
 	if (writesText && !path.endsWith('/reports') && hasBlockedText(body)) {
@@ -60,7 +69,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 	if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
 
 	const controller = new AbortController();
-	const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+	const timeout = setTimeout(() => controller.abort(), timeoutMs);
 	try {
 		let response: Response;
 		let text: string;
