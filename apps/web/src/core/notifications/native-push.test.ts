@@ -165,6 +165,32 @@ const jwtParts = (jwt: string) => {
 	};
 };
 
+const invalidToken = {
+	status: 'INVALID_ARGUMENT',
+	message: 'The registration token is not a valid FCM registration token',
+};
+
+/** How many devices of the member are removed after this answer. */
+async function removedAfter(transport: 'apns' | 'fcm', status: number, answer: string | object) {
+	if (typeof answer === 'string') Object.assign(apple, { status, reason: answer });
+	else Object.assign(google, { status, error: answer });
+	rows = [device(transport)];
+	deleted = 0;
+	const { sent, failures } = await sendPush('member-1', 'expense.created', message, 'normal');
+	assert.equal(sent, 0);
+	assert.equal(failures.length, 1 - deleted);
+	if (deleted === 0) assert.ok(failures[0] instanceof NativePushError);
+	return deleted;
+}
+
+// Has to stay the first test: the later ones deliver, and that proves the setup right.
+test('a setup that has never delivered costs no device', async () => {
+	assert.equal(await removedAfter('apns', 400, 'BadDeviceToken'), 0);
+	assert.equal(await removedAfter('apns', 400, 'DeviceTokenNotForTopic'), 0);
+	assert.equal(await removedAfter('fcm', 403, { status: 'SENDER_ID_MISMATCH' }), 0);
+	assert.equal(await removedAfter('fcm', 400, invalidToken), 0);
+});
+
 test('APNs gets a signed alert with the link, over one shared connection', async () => {
 	const tag = `shopping:${'a'.repeat(36)}:${'b'.repeat(36)}:123`;
 	assert.equal(await sendApns('abc', { ...message, tag }, 'normal'), 'sent');
@@ -210,36 +236,31 @@ test('FCM gets a data message under one access token for the whole fan-out', asy
 	});
 });
 
-test('only 410 Unregistered and 404 UNREGISTERED remove a device', async () => {
-	const push = () => sendPush('member-1', 'expense.created', message, 'normal');
-	for (const [status, reason, gone] of [
-		[410, 'Unregistered', true],
-		[400, 'BadDeviceToken', false],
-		[403, 'InvalidProviderToken', false],
-		[404, 'BadPath', false],
+test('a token that can never work again removes its device, any other refusal does not', async () => {
+	await sendApns('works', message, 'normal');
+	await sendFcm('works', message, 'normal');
+	for (const [status, reason, removed] of [
+		[410, 'Unregistered', 1],
+		[410, 'ExpiredToken', 1],
+		[400, 'BadDeviceToken', 1],
+		[400, 'DeviceTokenNotForTopic', 1],
+		[400, 'PayloadEmpty', 0],
+		[403, 'InvalidProviderToken', 0],
+		[404, 'BadPath', 0],
 	] as const) {
-		Object.assign(apple, { status, reason });
-		rows = [device('apns')];
-		deleted = 0;
-		const { sent, failures } = await push();
-		assert.equal(sent, 0);
-		assert.equal(deleted, gone ? 1 : 0, `${status} ${reason}`);
-		assert.equal(failures.length, gone ? 0 : 1);
-		if (!gone) assert.ok(failures[0] instanceof NativePushError);
-	}
-	for (const [status, error, gone] of [
-		[404, unregistered, true],
-		[404, { status: 'NOT_FOUND' }, false],
-		[403, { status: 'PERMISSION_DENIED' }, false],
-		[400, { status: 'INVALID_ARGUMENT' }, false],
-	] as const) {
-		Object.assign(google, { status, error });
-		rows = [device('fcm')];
-		deleted = 0;
-		await push();
-		assert.equal(deleted, gone ? 1 : 0, `${status} ${JSON.stringify(error)}`);
+		assert.equal(await removedAfter('apns', status, reason), removed, `${status} ${reason}`);
 	}
 	assert.ok(logged.some((line) => line.includes('apns push failed status:400')));
+	for (const [status, error, removed] of [
+		[404, unregistered, 1],
+		[400, invalidToken, 1],
+		[403, { status: 'SENDER_ID_MISMATCH' }, 1],
+		[404, { status: 'NOT_FOUND' }, 0],
+		[403, { status: 'PERMISSION_DENIED' }, 0],
+		[400, { status: 'INVALID_ARGUMENT', message: 'Android message is too big' }, 0],
+	] as const) {
+		assert.equal(await removedAfter('fcm', status, error), removed, JSON.stringify(error));
+	}
 	assert.ok(!logged.join().includes('device-token'), 'device tokens never reach the log');
 });
 

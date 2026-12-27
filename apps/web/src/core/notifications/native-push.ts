@@ -80,6 +80,11 @@ const APNS_IDLE_MS = 5 * 60 * 1000;
 
 let apnsJwt: { value: string; issuedAt: number } | null = null;
 let apnsSession: ClientHttp2Session | null = null;
+/**
+ * Whether Apple has accepted a push of this process. Host, key and topic are right then, so a refused
+ * token is the fault of the token; before that it can be our own setup, which would cost every device.
+ */
+let apnsWorks = false;
 
 function apnsAuthorization(): string {
 	const now = Date.now();
@@ -116,7 +121,7 @@ function apnsConnection(): ClientHttp2Session {
 	return session;
 }
 
-/** 'gone' only for a device Apple reports as unregistered: any other refusal can be our own setup. */
+/** 'gone' only for a device that can never be reached: any other refusal can be our own setup. */
 export async function sendApns(
 	token: string,
 	message: NativePushMessage,
@@ -171,9 +176,15 @@ export async function sendApns(
 			);
 		},
 	);
-	if (status === 200) return 'sent';
+	if (status === 200) {
+		apnsWorks = true;
+		return 'sent';
+	}
 	const reason = stringAt(parseJson(text), 'reason');
-	if (status === 410 && reason === 'Unregistered') return 'gone';
+	if (status === 410 && (reason === 'Unregistered' || reason === 'ExpiredToken')) return 'gone';
+	if (apnsWorks && (reason === 'BadDeviceToken' || reason === 'DeviceTokenNotForTopic')) {
+		return 'gone';
+	}
 	if (status === 403) apnsJwt = null;
 	throw new NativePushError(status, reason);
 }
@@ -187,6 +198,8 @@ const FCM_CHANNEL = 'default';
 const FCM_QUIET_CHANNEL = 'quiet';
 const FCM_TOKEN_MARGIN_MS = 5 * 60 * 1000;
 
+/** The same for Google as `apnsWorks`: the project is the one of our app. */
+let fcmWorks = false;
 let fcmAccess: { token: Promise<string>; expiresAt: number } | null = null;
 
 function parseJson(text: string): unknown {
@@ -279,7 +292,16 @@ function fcmErrorCode(text: string): string | undefined {
 	return code ?? stringAt(error, 'status');
 }
 
-/** 'gone' only for a device Google reports as unregistered: any other refusal can be our own setup. */
+/** `INVALID_ARGUMENT` stands for any mistake in the request; only the message names the token. */
+function isTokenInvalid(text: string): boolean {
+	const error = (parseJson(text) as { error?: unknown } | null)?.error;
+	return (
+		stringAt(error, 'status') === 'INVALID_ARGUMENT' &&
+		/registration token/i.test(stringAt(error, 'message') ?? '')
+	);
+}
+
+/** 'gone' only for a device that can never be reached, as with `sendApns`. */
 export async function sendFcm(
 	token: string,
 	message: NativePushMessage,
@@ -306,9 +328,13 @@ export async function sendFcm(
 			},
 		}),
 	);
-	if (status === 200) return 'sent';
+	if (status === 200) {
+		fcmWorks = true;
+		return 'sent';
+	}
 	const reason = fcmErrorCode(text);
 	if (status === 404 && reason === 'UNREGISTERED') return 'gone';
+	if (fcmWorks && (reason === 'SENDER_ID_MISMATCH' || isTokenInvalid(text))) return 'gone';
 	if (status === 401) fcmAccess = null;
 	throw new NativePushError(status, reason);
 }
