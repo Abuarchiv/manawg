@@ -1,33 +1,32 @@
 import { type RenderedMail, renderBrandMail } from './brand-mail';
 
-/** A content report for the operator of the instance; members never see it, so it is English only. */
-export function renderReportMail(input: {
+interface ContentReport {
+	reason: string;
+	text: string;
+	kind: string;
+	id: string;
 	wgId: string;
 	/** The member who reports. */
 	memberId: string;
-	kind: string;
-	id: string;
-	text: string;
-	reason: string;
-}): RenderedMail {
+}
+
+/** A content report for the operator of the instance; members never see it, so it is English only. */
+export function renderReportMail(report: ContentReport): RenderedMail {
+	const facts: [label: string, detail: string][] = [
+		['Reason', report.reason],
+		['Reported text', report.text],
+		['Kind', report.kind],
+		['Entry id', report.id],
+		['Flat id', report.wgId],
+		['Reported by member id', report.memberId],
+	];
 	return renderBrandMail({
 		locale: 'en',
-		subject: `Report: ${input.kind} ${input.id}`,
-		preheader: `A member reported this ${input.kind}.`,
+		subject: `Report: ${report.kind} ${report.id}`,
+		preheader: `A member reported this ${report.kind}.`,
+		// i18n-ignore mail to the operator
 		title: 'Content report',
-		blocks: [
-			{
-				kind: 'rows',
-				rows: [
-					{ label: 'Reason', detail: input.reason },
-					{ label: 'Reported text', detail: input.text },
-					{ label: 'Kind', detail: input.kind },
-					{ label: 'Entry', detail: input.id },
-					{ label: 'Flat', detail: input.wgId },
-					{ label: 'Reported by member', detail: input.memberId },
-				],
-			},
-		],
+		blocks: [{ kind: 'rows', rows: facts.map(([label, detail]) => ({ label, detail })) }],
 		footerNote: 'You receive this because your address is the support address of this instance.',
 	});
 }
