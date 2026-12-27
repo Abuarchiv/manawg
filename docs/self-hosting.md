@@ -308,6 +308,7 @@ Every setting is in `.env`, described in [`.env.example`](../.env.example). Afte
 | `STORAGE_BUCKET` | no | Name of the image storage bucket, default `private-images`. Do not change it after the first start |
 | `GOOGLE_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_SECRET` | no | Google sign-in with your own OAuth client; redirect URI `<APP_URL>/auth/v1/callback`. Off by default, and the app then shows no Google buttons |
 | `VAPID_*` | no | Push notifications, see below |
+| `APPLE_APP_ID`, `ANDROID_CERT_SHA256` | no | Invitation links open your own build of the native apps, see [Native apps](#native-apps) |
 
 Optional features stay off without their settings, and the app keeps working:
 
@@ -632,6 +633,7 @@ Optional:
 | `GOOGLE_SIGN_IN` | `false` hides the Google buttons. Set it when you did not enable the Google provider (see [step 4](#4-configure-supabase-auth)); unset, they are shown |
 | `NEXT_PUBLIC_LEGAL_URL`, `NEXT_PUBLIC_SUPPORT_EMAIL` | See [Legal pages and support](#legal-pages-and-support) |
 | `NEXT_PUBLIC_MCP_URL` | See [AI agents](#ai-agents) |
+| `APPLE_APP_ID`, `ANDROID_CERT_SHA256` | See [Native apps](#native-apps) |
 
 Leave `NEXT_PUBLIC_POSTHOG_*` empty: product analytics stays off.
 Every variable is described in [`apps/web/.env.example`](../apps/web/.env.example).
@@ -682,6 +684,20 @@ To offer it on a Vercel deployment:
    disconnected there.
 
 The Docker setup does not include the MCP server; `NEXT_PUBLIC_MCP_URL` stays empty there.
+
+## Native apps
+
+`apps/mobile` is the source of the iPhone and Android app ([development](development.md#native-app)).
+An app always belongs to the one instance it was built for, so everything here concerns your own
+signed build. Without it, leave the variables empty: nothing changes for the web app.
+
+**Invitation links that open the app.** Set `APPLE_APP_ID` to `<TeamID>.com.manawg.app` and
+`ANDROID_CERT_SHA256` to the SHA-256 fingerprint of the certificate that signs the installed app
+(several separated by commas). The app container reads both at start and serves
+`/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`; without the variables
+both answer 404. A proxy in front must pass these paths on without a redirect. Apple fetches the file
+through its own cache, so set it before you install a build that uses it. Only `/invite/…` belongs to
+the app; sign-in links always return to the browser.
 
 ## Time zone
 

@@ -13,6 +13,8 @@ settled.
 - The server accepts reports about a flatmate, an expense, a chore, a shopping item or a post and
   mails them to the support address of the instance. A report is only confirmed when that mail went
   out.
+- Self-hosting: with your own build of the native apps, `APPLE_APP_ID` and `ANDROID_CERT_SHA256` let
+  invitation links open the app. Without them nothing changes.
 
 ### Changed
 
