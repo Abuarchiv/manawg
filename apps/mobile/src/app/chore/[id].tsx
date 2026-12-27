@@ -1,0 +1,206 @@
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dueDayKey } from '@/features/chores/chore-due-date';
+import { choreEffort, choreScheduleMode, diffChoreEdit } from '@/features/chores/chore-edit';
+import { choreEditErrorMessage } from '@/features/chores/chore-errors';
+import { getChoreStatus } from '@/features/chores/chore-status';
+import type { Chore } from '@/features/chores/components/chore-types';
+import type { Message } from '@/shared/i18n/message';
+import { ActionRow } from '~/components/action-row';
+import { ChoreFields, type ChoreValues, useChoreProblem } from '~/components/chore-fields';
+import { SheetFallback, useCloseSheet } from '~/components/expense-sheet';
+import { MonthPicker } from '~/components/month-picker';
+import { RemindRow } from '~/components/remind-row';
+import { SHEET_BODY, Sheet } from '~/components/sheet';
+import { useSnackbar } from '~/components/snackbar';
+import { Button, ErrorText } from '~/components/ui';
+import { cadenceFields, cadenceOf } from '~/lib/chore-text';
+import { confirm } from '~/lib/confirm';
+import { useT } from '~/lib/i18n';
+import { usePeople } from '~/lib/people';
+import { useChores, useMembers } from '~/lib/queries';
+import { useFlat } from '~/lib/session';
+import { useChoreActions } from '~/lib/use-chore-actions';
+
+/** A chore of the plan: its fields to change, and below them what else can be done with it. */
+export default function ChoreSheet() {
+	const t = useT();
+	const { id } = useLocalSearchParams<{ id: string }>();
+	const chores = useChores();
+	const members = useMembers();
+	const found = chores.data?.chores.find((chore) => chore.id === id);
+	// Stays on the sheet while it slides away after the chore has left the plan.
+	const [shown, setShown] = useState(found);
+	if (found && !shown) setShown(found);
+	if (shown && members.data) return <EditChore stored={shown} />;
+	return (
+		<Sheet title={t('chores.sheet.title')} close={t('shell.ui.close')}>
+			<View style={SHEET_BODY}>
+				<SheetFallback
+					queries={[chores, members]}
+					lead={{ key: 'chores.load.plan' }}
+					gone="chores.completion.notFound"
+				/>
+			</View>
+		</Sheet>
+	);
+}
+
+function EditChore({ stored }: { stored: Chore }) {
+	const t = useT();
+	const flat = useFlat();
+	const router = useRouter();
+	const close = useCloseSheet('/chores');
+	const show = useSnackbar();
+	const { find } = usePeople();
+	const isAdmin = useMembers().data?.viewerIsAdmin === true;
+	const { save, skip, remove, reload, busy } = useChoreActions();
+	const problem = useChoreProblem();
+	// The version the form was opened on. A reload in the background does not move it, so the server
+	// can tell that someone else saved meanwhile; then it follows, and what was entered stays.
+	const [chore, setChore] = useState(stored);
+	const [entered, setEntered] = useState<Partial<ChoreValues>>({});
+	const values: ChoreValues = {
+		title: chore.title,
+		memberId: chore.assignedMemberId,
+		cadence: cadenceOf(chore),
+		dueDay: dueDayKey(chore.nextDueAt),
+		...entered,
+	};
+	const assignee = find(chore.assignedMemberId);
+	const late = getChoreStatus(chore.nextDueAt).state === 'overdue';
+
+	function finish(text: string) {
+		close();
+		show({ text });
+	}
+
+	async function follow() {
+		const latest = await reload(chore.id);
+		if (latest) setChore(latest);
+	}
+
+	async function submit() {
+		show(null);
+		if (!values.title.trim()) return problem.fail('title', t('native.choreTitleMissing'));
+		const { intervalDays: interval, recurrenceType } = cadenceFields(values.cadence);
+		const changes = diffChoreEdit(chore, {
+			title: values.title,
+			assigned: values.memberId ?? '',
+			dueDay: values.dueDay,
+			interval,
+			recurrenceType,
+			scheduleMode: choreScheduleMode(chore),
+			notes: chore.notes ?? '',
+			effort: choreEffort(chore),
+		});
+		if (Object.keys(changes).length === 0) return close();
+		problem.clear();
+		const code = await save(chore, changes);
+		if (code === null) return finish(t('chores.actions.changesSaved'));
+		if (code === 'chore_changed') await follow();
+		problem.failWith(
+			code,
+			t(
+				code === 'chore_not_found'
+					? { key: 'chores.completion.notFound' }
+					: choreEditErrorMessage(code),
+			),
+		);
+	}
+
+	async function act(action: (chore: Chore) => Promise<Message | null>, done: string) {
+		if (busy) return;
+		show(null);
+		problem.clear();
+		const error = await action(chore);
+		if (!error) return finish(done);
+		await follow();
+		problem.fail('form', t(error));
+	}
+
+	const { title } = chore;
+	return (
+		<Sheet
+			title={t('chores.sheet.title')}
+			close={t('shell.ui.close')}
+			footer={
+				<View style={{ gap: 12 }}>
+					<ErrorText>{problem.textOf('form')}</ErrorText>
+					<Button
+						size="large"
+						label={t('chores.form.saveChanges')}
+						busy={busy === 'save'}
+						disabled={busy === 'skip' || busy === 'remove'}
+						onPress={() => void submit()}
+					/>
+				</View>
+			}
+		>
+			<ScrollView
+				keyboardShouldPersistTaps="handled"
+				keyboardDismissMode="on-drag"
+				contentContainerStyle={SHEET_BODY}
+			>
+				<ChoreFields
+					values={values}
+					onChange={(changed) => {
+						setEntered((current) => ({ ...current, ...changed }));
+						problem.clearFor(changed);
+					}}
+					problem={problem}
+					autoFocus={false}
+					dueLabel={t('chores.form.due')}
+					dayPicker={
+						<MonthPicker
+							value={values.dueDay}
+							min={berlinDayKey(new Date())}
+							onChange={(dueDay) => {
+								setEntered((current) => ({ ...current, dueDay }));
+								problem.clearFor({ dueDay });
+							}}
+						/>
+					}
+				/>
+				<View>
+					{late && assignee?.active && assignee.id !== flat.memberId ? (
+						<RemindRow choreId={chore.id} person={assignee} />
+					) : null}
+					<ActionRow
+						title={t('chores.row.skipConfirm')}
+						busy={busy === 'skip'}
+						onPress={() =>
+							confirm(t, {
+								title: t('chores.row.skipTitle', { title }),
+								body: t('chores.row.skipBody'),
+								action: t('chores.row.skip'),
+								onConfirm: () => void act(skip, t('chores.actions.skipped', { title })),
+							})
+						}
+					/>
+					<ActionRow
+						title={t('native.report')}
+						onPress={() => router.push(`/report?kind=chore&id=${chore.id}` as Href)}
+					/>
+					{isAdmin ? (
+						<ActionRow
+							title={t('chores.sheet.remove')}
+							destructive
+							busy={busy === 'remove'}
+							onPress={() =>
+								confirm(t, {
+									title: t('chores.row.removeTitle', { title }),
+									body: t('chores.row.removeBody'),
+									action: t('chores.row.removeConfirm'),
+									onConfirm: () => void act(remove, t('chores.actions.removedNamed', { title })),
+								})
+							}
+						/>
+					) : null}
+				</View>
+			</ScrollView>
+		</Sheet>
+	);
+}

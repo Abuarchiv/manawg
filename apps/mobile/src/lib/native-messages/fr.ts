@@ -64,6 +64,12 @@ const fr: NativeMessages = {
 		'Le code est incorrect ou a expiré. Vérifie-le ou demandes-en un nouveau dans un instant.',
 	nameInFlat: 'Ton nom dans la coloc',
 	nameMissing: 'Saisis ton nom.',
+	report: 'Signaler',
+	leaveAlone:
+		'Il n’y a que toi dans la coloc. Tu ne pourras partir que lorsqu’une autre personne en fera partie.',
+	leaveAdmin:
+		'Cède d’abord le rôle d’admin\u00a0: sous «\u00a0Coloc et compte\u00a0», touche un coloc.',
+	nameChanged: 'Ton nom a changé entre-temps. Vérifie-le et enregistre à nouveau.',
 	yourFlats: 'Tes colocations',
 	noFlat: 'Pas encore de coloc',
 	lostFlat: 'Tu ne fais plus partie de la coloc «\u00a0{name}\u00a0».',
