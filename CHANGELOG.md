@@ -8,6 +8,12 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- The server accepts reports about a flatmate, an expense, a chore, a shopping item or a post and
+  mails them to the support address of the instance. A report is only confirmed when that mail went
+  out.
+
 ### Changed
 
 - Pages show what is open or current, and the rest waits behind a row with its name and number: the

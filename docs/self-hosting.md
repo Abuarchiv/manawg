@@ -702,8 +702,10 @@ These apply to both ways. In Docker the settings are `LEGAL_URL` and `SUPPORT_EM
 - The "About ManaWG" ("Über ManaWG") link points to manawg.com, the project's site. The links to
   its product and guide pages appear only on the official instance.
 - `NEXT_PUBLIC_SUPPORT_EMAIL` receives the "Report a problem by email" ("Fehler per E-Mail
-  melden") reports. In Docker an empty `SUPPORT_EMAIL` falls back to `SMTP_ADMIN_EMAIL`. On Vercel
-  an unset value hides the report links.
+  melden") reports, and the reports members send about a flatmate or an entry
+  (`POST /api/wg/<code>/reports`): those are mailed with the reported text and are not stored. In
+  Docker an empty `SUPPORT_EMAIL` falls back to `SMTP_ADMIN_EMAIL`. On Vercel an unset value hides
+  the report links, and a content report answers `503 report_unavailable`.
 
 ## Troubleshooting
 
