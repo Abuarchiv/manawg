@@ -4,6 +4,7 @@ import { type LayoutChangeEvent, ScrollView, View } from 'react-native';
 import { AccountRows } from '~/components/account-rows';
 import { Glyph } from '~/components/glyph';
 import { PersonPanel } from '~/components/lead';
+import { PushRow } from '~/components/push-row';
 import { SectionHead } from '~/components/section-head';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import {
@@ -51,6 +52,7 @@ export default function Account() {
 				<OwnPanel />
 				<Flatmates />
 				<View>
+					<PushRow />
 					<Row onPress={() => openFlat(null)}>
 						<RowWords title={t('native.switchFlat')} />
 						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />

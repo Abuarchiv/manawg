@@ -94,6 +94,21 @@ const de = {
 	hideTextsHint: 'Nur für dich auf diesem Gerät',
 	showTexts: 'Texte wieder zeigen',
 	textBlocked: 'Der Text enthält eine Beleidigung. Schreib ihn bitte anders.',
+	push: 'Mitteilungen auf diesem Handy',
+	pushHint: 'Zu Aufgaben, Einkauf, Ausgaben und neuen Leuten in der WG',
+	pushTwice: 'Kommen Mitteilungen doppelt? Lösche die Web-App von ManaWG vom Home-Bildschirm.',
+	pushBlocked: 'Die Einstellungen dieses Handys lassen keine Mitteilungen von ManaWG zu.',
+	pushOpenSettings: 'Einstellungen öffnen',
+	pushNotInBuild: 'In dieser Version der App gibt es keine Mitteilungen.',
+	pushNotOnServer: 'Der Server dieser App verschickt keine Mitteilungen an Handys.',
+	pushNoToken:
+		'Dieses Handy kann gerade keine Mitteilungen empfangen. Versuche es später noch einmal.',
+	pushOnFailed:
+		'Mitteilungen konnten nicht eingeschaltet werden. Prüfe deine Verbindung und versuche es noch einmal.',
+	pushOffFailed:
+		'Mitteilungen konnten nicht ausgeschaltet werden. Prüfe deine Verbindung und versuche es noch einmal.',
+	pushChannel: 'Neues aus der WG',
+	pushChannelQuiet: 'Neues aus der WG ohne Ton',
 	updateTitle: 'Diese Version ist veraltet',
 	updateHint: 'Aktualisiere ManaWG, dann geht es weiter. Deine Daten bleiben erhalten.',
 	update: 'Aktualisieren',

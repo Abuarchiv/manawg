@@ -93,6 +93,21 @@ const es: NativeMessages = {
 	hideTextsHint: 'Solo para ti en este dispositivo',
 	showTexts: 'Volver a mostrar los textos',
 	textBlocked: 'El texto contiene un insulto. Escríbelo de otra forma.',
+	push: 'Notificaciones en este móvil',
+	pushHint: 'Sobre tareas, compra, gastos y nuevos compañeros de piso',
+	pushTwice:
+		'¿Te llegan las notificaciones dos veces? Elimina la app web de ManaWG de la pantalla de inicio.',
+	pushBlocked: 'Los ajustes de este móvil no permiten notificaciones de ManaWG.',
+	pushOpenSettings: 'Abrir ajustes',
+	pushNotInBuild: 'Esta versión de la app no tiene notificaciones.',
+	pushNotOnServer: 'El servidor de esta app no envía notificaciones a móviles.',
+	pushNoToken: 'Este móvil no puede recibir notificaciones ahora mismo. Inténtalo más tarde.',
+	pushOnFailed:
+		'No se pudieron activar las notificaciones. Comprueba tu conexión e inténtalo de nuevo.',
+	pushOffFailed:
+		'No se pudieron desactivar las notificaciones. Comprueba tu conexión e inténtalo de nuevo.',
+	pushChannel: 'Novedades del piso',
+	pushChannelQuiet: 'Novedades del piso sin sonido',
 	updateTitle: 'Esta versión es demasiado antigua',
 	updateHint: 'Actualiza ManaWG para continuar. Tus datos se conservan.',
 	update: 'Actualizar',

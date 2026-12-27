@@ -165,6 +165,8 @@ export function Row({
 	longPress,
 	label,
 	hint,
+	checked,
+	disabled = false,
 	style,
 }: {
 	children: ReactNode;
@@ -174,13 +176,18 @@ export function Row({
 	/** For screen readers, when the words of the row are not the name of what it does. */
 	label?: string;
 	hint?: string;
+	/** Makes the row a switch in this position. */
+	checked?: boolean;
+	disabled?: boolean;
 	style?: StyleProp<ViewStyle>;
 }) {
 	const content = [styles.row, style];
 	if (!onPress && !longPress) return <View style={content}>{children}</View>;
 	return (
 		<Tappable
-			accessibilityRole={onPress ? 'button' : undefined}
+			accessibilityRole={checked === undefined ? (onPress ? 'button' : undefined) : 'switch'}
+			accessibilityState={{ checked, disabled }}
+			disabled={disabled}
 			accessibilityLabel={label}
 			accessibilityHint={hint}
 			accessibilityActions={longPress ? [{ name: 'longpress', label: longPress.label }] : []}

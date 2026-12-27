@@ -1,4 +1,4 @@
-import { EXPECTED_MEMBER_ID_HEADER } from '@/shared/lib/member-header';
+import { EXPECTED_MEMBER_ID_HEADER, PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 import {
 	ApiError,
 	codeFromStatus,
@@ -29,6 +29,8 @@ type RequestOptions = {
 	memberId?: string;
 	idempotencyKey?: string;
 	timeoutMs?: number;
+	/** The push token of this phone, when asking whether the server knows it. */
+	pushEndpoint?: string | null;
 };
 
 type AccessHandlers = {
@@ -56,6 +58,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 		memberId,
 		idempotencyKey,
 		timeoutMs = REQUEST_TIMEOUT_MS,
+		pushEndpoint,
 	} = options;
 	// Nothing insulting gets into a flat from here; a report may quote what it is about.
 	const writesText = (method === 'POST' || method === 'PATCH') && path.startsWith('/api/wg');
@@ -66,6 +69,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 	if (method !== 'GET') headers.Origin = API_URL;
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
 	if (memberId) headers[EXPECTED_MEMBER_ID_HEADER] = memberId;
+	if (pushEndpoint) headers[PUSH_ENDPOINT_HEADER] = pushEndpoint;
 	if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
 
 	const controller = new AbortController();

@@ -18,7 +18,9 @@ import { takePendingInvite } from '~/lib/pending-invite';
 import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
 import { useColors, useScheme } from '~/lib/theme';
+import { useAccountSync } from '~/lib/use-account-sync';
 import { useOutdated } from '~/lib/use-outdated';
+import { usePushTap } from '~/lib/use-push-tap';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -66,6 +68,8 @@ function Navigation() {
 	const { state } = useSession();
 	const colors = useColors();
 	const outdated = useOutdated();
+	useAccountSync();
+	usePushTap();
 	const router = useRouter();
 	const loading = state.status === 'loading' && !outdated;
 	const signedIn = state.status === 'signedIn';

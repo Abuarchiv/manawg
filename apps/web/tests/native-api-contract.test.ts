@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const NATIVE_ROUTES: [method: string, path: string][] = [
 	['GET', '/api/health'],
 	['DELETE', '/api/account'],
+	['PATCH', '/api/account'],
 	['GET', '/api/auth/identities'],
 	['POST', '/api/auth/code-request'],
 	['POST', '/api/auth/code-verify'],
@@ -46,6 +47,8 @@ const NATIVE_ROUTES: [method: string, path: string][] = [
 	['GET', '/api/wg/:id/reminders'],
 	['POST', '/api/wg/:id/reminders'],
 	['POST', '/api/wg/:id/reports'],
+	['GET', '/api/wg/:id/notifications'],
+	['POST', '/api/wg/:id/notifications'],
 ];
 
 const APP_DIR = fileURLToPath(new URL('../src/app', import.meta.url));
@@ -119,7 +122,8 @@ test('every route an installed native app calls still answers its method', () =>
 	for (const [method, route] of NATIVE_ROUTES) {
 		assert.match(
 			readFileSync(routeFile(route), 'utf8'),
-			new RegExp(`^export (const|async function|function) ${method}\\b`, 'm'),
+			// Also a handler the route file only passes on from the file beside it.
+			new RegExp(`^export (const |async function |function |\\{[^}]*\\b)${method}\\b`, 'm'),
 			`${method} ${route}`,
 		);
 	}
