@@ -15,6 +15,7 @@ import {
 	wgMembers,
 } from '@/core/db';
 import { captureException } from '@/core/infra/observability';
+import { expenseAuthor } from '@/features/expenses/server/expense-author';
 
 import { ACTIVITY_LIMIT } from './activity-types';
 
@@ -54,6 +55,7 @@ export async function loadPrimaryRows(wgId: string, spendSince: Date) {
 			.select({
 				id: expenses.id,
 				paidByMemberId: expenses.paidByMemberId,
+				authorMemberId: expenseAuthor,
 				amountCents: expenses.amountCents,
 				currency: expenses.currency,
 				description: expenses.description,
@@ -230,6 +232,7 @@ export async function loadSecondaryRows(wgId: string, currentMemberId: string | 
 			db
 				.select({
 					id: recurringExpenses.id,
+					createdByMemberId: recurringExpenses.createdByMemberId,
 					description: recurringExpenses.description,
 					amountCents: recurringExpenses.amountCents,
 					nextDueAt: recurringExpenses.nextDueAt,

@@ -53,6 +53,7 @@ export interface DashboardData {
 	dueRecurringExpenses: Array<{
 		id: string;
 		description: string;
+		authorMemberId: string;
 		amountCents: number;
 		currency: string;
 		nextDueAt: string;
@@ -158,6 +159,7 @@ export async function loadDashboardData(
 			.map((item) => ({
 				id: item.id,
 				description: item.description,
+				authorMemberId: item.createdByMemberId,
 				amountCents: item.amountCents,
 				currency: 'EUR',
 				nextDueAt: item.nextDueAt.toISOString(),

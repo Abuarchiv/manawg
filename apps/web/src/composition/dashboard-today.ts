@@ -71,6 +71,8 @@ export interface TodayImportantInput {
 	dueRecurringExpenses?: Array<{
 		id: string;
 		description: string;
+		/** Absent on servers before this field. */
+		authorMemberId?: string;
 		amountCents: number;
 		currency?: string;
 		nextDueAt?: string;
