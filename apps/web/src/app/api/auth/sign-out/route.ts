@@ -3,6 +3,7 @@ import { SESSION_HINT_COOKIE, sessionHintCookieOptions } from '@/core/auth/cooki
 import { authPost } from '@/core/auth/route-helpers';
 import { readVerifiedUser } from '@/core/auth/verified-user';
 import { removeAccountDevices } from '@/core/db/account-devices';
+import { logApiError } from '@/core/infra/observability';
 
 const schema = z.object({
 	everywhere: z.boolean().optional(),
@@ -12,16 +13,13 @@ const schema = z.object({
 
 /**
  * Ends this browser's session (every device with `everywhere`), stops its push and removes every
- * Supabase cookie.
+ * Supabase cookie. `pushRemoved: false` in the answer: the session is over, but this device or, with
+ * `everywhere`, the others may still be registered for push.
  */
 export const POST = authPost(schema, async ({ supabase, cookies, request, data }) => {
 	const { everywhere, pushEndpoint } = data;
-	// Before the session ends: afterwards nobody could prove whose device it is, and a phone that
-	// was handed on would keep showing the flat's notifications.
-	if (everywhere || pushEndpoint) {
-		const user = await readVerifiedUser(supabase.auth);
-		if (user) await removeAccountDevices(user.id, everywhere ? undefined : pushEndpoint);
-	}
+	// Read before the session ends: afterwards nobody could prove whose devices they are.
+	const user = everywhere || pushEndpoint ? await readVerifiedUser(supabase.auth) : null;
 	const { error } = await supabase.auth.signOut({ scope: everywhere ? 'global' : 'local' });
 	if (error) throw error;
 	for (const { name } of request.cookies.getAll()) {
@@ -31,5 +29,14 @@ export const POST = authPost(schema, async ({ supabase, cookies, request, data }
 		...sessionHintCookieOptions(request.nextUrl.protocol === 'https:'),
 		maxAge: 0,
 	});
+	if (!user) return { ok: true };
+	// Only once the session is over: a failed sign-out keeps push, a broken database never keeps a
+	// lost phone signed in, and no device can register again after its row is gone.
+	try {
+		await removeAccountDevices(user.id, everywhere ? undefined : pushEndpoint);
+	} catch (err) {
+		logApiError('[auth/sign-out] push devices could not be removed', err);
+		return { ok: true, pushRemoved: false };
+	}
 	return { ok: true };
 });

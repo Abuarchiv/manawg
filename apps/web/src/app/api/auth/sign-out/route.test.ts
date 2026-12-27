@@ -5,13 +5,20 @@ import { call, installAuthRouteMocks, kit } from '../../../../../tests/support/a
 
 installAuthRouteMocks();
 const removed: unknown[][] = [];
+let databaseDown = false;
 mock.module('@/core/db/account-devices', {
-	namedExports: { removeAccountDevices: async (...args: unknown[]) => void removed.push(args) },
+	namedExports: {
+		removeAccountDevices: async (...args: unknown[]) => {
+			if (databaseDown) throw new Error('down');
+			removed.push(args);
+		},
+	},
 });
 const { POST } = await import('./route');
 
 beforeEach(() => {
 	removed.length = 0;
+	databaseDown = false;
 	kit.auth.getClaims = async () => ({ data: { claims: { sub: 'user-1' } }, error: null });
 });
 
@@ -44,9 +51,10 @@ test('signs out locally and clears every Supabase cookie and the hint', async ()
 
 test('keeps the session when Supabase cannot be reached', async () => {
 	kit.auth.signOut = async () => ({ error: new AuthRetryableFetchError('fetch failed', 0) });
-	const res = await call(POST, '/api/auth/sign-out', {}, { cookie });
+	const res = await call(POST, '/api/auth/sign-out', { everywhere: true }, { cookie });
 	assert.equal(res.status, 503);
 	assert.equal(res.response.headers.getSetCookie().length, 0);
+	assert.deepEqual(removed, [], 'still signed in, so push stays');
 });
 
 test('signs out every device when asked', async () => {
@@ -75,4 +83,18 @@ test('sign-out stops push on this device, everywhere on all of them, else on non
 	kit.auth.getClaims = async () => ({ data: null, error: null });
 	assert.equal((await signOut({ pushEndpoint: 'token-1' })).status, 200);
 	assert.equal(removed.length, 2);
+});
+
+test('a broken database does not keep the sessions alive', async () => {
+	databaseDown = true;
+	let scope: unknown;
+	kit.auth.signOut = async (args) => {
+		scope = args;
+		return { error: null };
+	};
+	const res = await call(POST, '/api/auth/sign-out', { everywhere: true }, { cookie });
+	assert.equal(res.status, 200);
+	assert.deepEqual(res.json, { ok: true, pushRemoved: false });
+	assert.deepEqual(scope, { scope: 'global' });
+	assert.ok(res.response.headers.getSetCookie().length > 0);
 });
