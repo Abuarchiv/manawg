@@ -29,7 +29,9 @@ export const POST = authPost(schema, async ({ supabase, cookies, request, data }
 		...sessionHintCookieOptions(request.nextUrl.protocol === 'https:'),
 		maxAge: 0,
 	});
-	if (!user) return { ok: true };
+	if (!everywhere && !pushEndpoint) return { ok: true };
+	// The session was over before, so nobody could prove whose devices they are.
+	if (!user) return { ok: true, pushRemoved: false };
 	// Only once the session is over: a failed sign-out keeps push, a broken database never keeps a
 	// lost phone signed in, and no device can register again after its row is gone.
 	try {

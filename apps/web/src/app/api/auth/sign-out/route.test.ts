@@ -81,7 +81,10 @@ test('sign-out stops push on this device, everywhere on all of them, else on non
 	]);
 	// Without a session nobody can prove whose device it is, but signing out still works.
 	kit.auth.getClaims = async () => ({ data: null, error: null });
-	assert.equal((await signOut({ pushEndpoint: 'token-1' })).status, 200);
+	const res = await signOut({ pushEndpoint: 'token-1' });
+	assert.equal(res.status, 200);
+	assert.deepEqual(res.json, { ok: true, pushRemoved: false }, 'the app silences the phone itself');
+	assert.deepEqual((await signOut({})).json, { ok: true });
 	assert.equal(removed.length, 2);
 });
 
