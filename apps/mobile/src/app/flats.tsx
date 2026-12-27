@@ -4,12 +4,14 @@ import { joinErrorMessage } from '@/core/infra/join-flow';
 import { extractInviteToken } from '@/core/utils/invite-token';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
+import { AccountRows } from '~/components/account-rows';
 import { EntryLayout } from '~/components/entry-layout';
 import { PlateButton } from '~/components/plate-button';
 import { ThingTile } from '~/components/thing';
 import { Button, ErrorText, Field, Row, RowWords } from '~/components/ui';
 import { ApiError, api, errorCode } from '~/lib/api';
-import { useT } from '~/lib/i18n';
+import { TEXT_BLOCKED_CODE } from '~/lib/api-errors';
+import { type NativeKey, useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
 import { FACE } from '~/lib/theme';
@@ -82,11 +84,13 @@ export default function Flats() {
 					signOut().catch(() => setSignOutFailed(true));
 				}}
 			/>
+			<AccountRows />
 		</EntryLayout>
 	);
 }
 
-function createErrorMessage(error: unknown): Message {
+function createErrorMessage(error: unknown): Message | NativeKey {
+	if (errorCode(error) === TEXT_BLOCKED_CODE) return 'native.textBlocked';
 	if (!(error instanceof ApiError)) return { key: 'entry.errors.createFailed' };
 	if (error.status === 0) return { key: 'entry.errors.createOffline' };
 	if (error.status === 429) return { key: 'entry.errors.createRateLimited' };
@@ -182,7 +186,10 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 				onBack();
 			} else {
 				const status = cause instanceof ApiError ? cause.status : 500;
-				setError(t(joinErrorMessage(status, errorCode(cause))));
+				const code = errorCode(cause);
+				setError(
+					t(code === TEXT_BLOCKED_CODE ? 'native.textBlocked' : joinErrorMessage(status, code)),
+				);
 			}
 		} finally {
 			setBusy(false);

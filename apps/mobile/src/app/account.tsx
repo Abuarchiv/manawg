@@ -1,13 +1,23 @@
-import * as WebBrowser from 'expo-web-browser';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { type LayoutChangeEvent, ScrollView, View } from 'react-native';
+import { AccountRows } from '~/components/account-rows';
 import { Glyph } from '~/components/glyph';
 import { PersonPanel } from '~/components/lead';
 import { SectionHead } from '~/components/section-head';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
-import { Button, ErrorText, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
+import {
+	Button,
+	ErrorText,
+	MemberAvatar,
+	Row,
+	RowWords,
+	Tappable,
+	Typography,
+} from '~/components/ui';
 import { API_URL } from '~/lib/config';
 import { useT } from '~/lib/i18n';
+import { openLink } from '~/lib/open-link';
 import { useMembers } from '~/lib/queries';
 import { useFlat, useSession } from '~/lib/session';
 import { FACE, FONT, GUTTER, useColors } from '~/lib/theme';
@@ -45,12 +55,11 @@ export default function Account() {
 						<RowWords title={t('native.switchFlat')} />
 						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 					</Row>
-					<Row
-						onPress={() => void WebBrowser.openBrowserAsync(`${API_URL}/wg/${flat.code}/settings`)}
-					>
+					<Row onPress={() => openLink(`${API_URL}/wg/${encodeURIComponent(flat.code)}`)}>
 						<RowWords title={t('native.openWeb')} detail={t('native.openWebHint')} />
 						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 					</Row>
+					<AccountRows />
 				</View>
 				<View style={{ gap: 12 }}>
 					<ErrorText>{failed ? t('native.signOutFailed') : null}</ErrorText>
@@ -72,8 +81,9 @@ function OwnPanel() {
 	const flat = useFlat();
 	const members = useMembers().data;
 	const me = members?.members.find((member) => member.id === flat.memberId);
+	const router = useRouter();
 	const [wide, setWide] = useState(true);
-	return (
+	const panel = (
 		<PersonPanel name={me?.name ?? null} figure>
 			<View
 				onLayout={(event: LayoutChangeEvent) => setWide(event.nativeEvent.layout.width >= NARROW)}
@@ -106,6 +116,16 @@ function OwnPanel() {
 			</View>
 		</PersonPanel>
 	);
+	if (!me) return panel;
+	return (
+		<Tappable
+			accessibilityRole="button"
+			onPress={() => router.push(`/member/${me.id}`)}
+			scale={0.98}
+		>
+			{panel}
+		</Tappable>
+	);
 }
 
 /** The others in the flat as faces with their names, and the way to invite more. */
@@ -113,6 +133,7 @@ function Flatmates() {
 	const t = useT();
 	const flat = useFlat();
 	const colors = useColors();
+	const router = useRouter();
 	const { invite, inviting, error } = useInvite();
 	const others = (useMembers().data?.members ?? []).filter(
 		(member) => member.active && member.id !== flat.memberId,
@@ -142,9 +163,10 @@ function Flatmates() {
 					contentContainerStyle={{ flexGrow: 1, paddingHorizontal: GUTTER, gap: 4 }}
 				>
 					{others.map((member) => (
-						<View
+						<Tappable
 							key={member.id}
-							accessible
+							accessibilityRole="button"
+							onPress={() => router.push(`/member/${member.id}`)}
 							style={{ flex: 1, minWidth: 68, alignItems: 'center', gap: 6, paddingVertical: 4 }}
 						>
 							<MemberAvatar name={member.name} size={FACE.strip} />
@@ -164,7 +186,7 @@ function Flatmates() {
 									{t('settings.people.admin')}
 								</Typography>
 							) : null}
-						</View>
+						</Tappable>
 					))}
 				</ScrollView>
 			)}
