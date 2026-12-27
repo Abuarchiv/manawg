@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { ImageResponse } from 'next/og';
-import { MARK_HEIGHT, MARK_PATH, MARK_WIDTH } from '@/shared/lib/brand-mark-outline';
 
 export const alt = 'ManaWG';
 export const size = { width: 1200, height: 630 };
@@ -12,6 +11,9 @@ const GREEN = '#0a6938';
 /** The house engraving of the start page, white lines on transparent, cut off at the lower edge. */
 const HOUSE = { width: 1080, height: 400, top: 335 };
 
+/** The mark as white glass, with room for its shadow. Same size as the file, which stays sharp only that way. */
+const MARK = { width: 140, height: 120 };
+
 const asset = (url: URL) => readFile(fileURLToPath(url));
 
 /**
@@ -21,11 +23,11 @@ const asset = (url: URL) => readFile(fileURLToPath(url));
  * legible at 80 px.
  */
 export default async function OpenGraphImage() {
-	const [wordmark, house] = await Promise.all([
+	const [wordmark, house, mark] = await Promise.all([
 		asset(new URL('./og-wordmark.ttf', import.meta.url)),
 		asset(new URL('./og-house.png', import.meta.url)),
+		asset(new URL('./og-mark.png', import.meta.url)),
 	]);
-	const markWidth = 132;
 	return new ImageResponse(
 		<div
 			style={{
@@ -59,16 +61,14 @@ export default async function OpenGraphImage() {
 					letterSpacing: -4,
 				}}
 			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					role="img"
-					aria-label="ManaWG"
-					width={markWidth}
-					height={(markWidth * MARK_HEIGHT) / MARK_WIDTH}
-					viewBox={`0 0 ${MARK_WIDTH} ${MARK_HEIGHT}`}
-				>
-					<path d={MARK_PATH} fill="white" />
-				</svg>
+				{/* biome-ignore lint/performance/noImgElement: rendered to a picture, there is no page. */}
+				<img
+					alt=""
+					src={`data:image/png;base64,${Buffer.from(mark).toString('base64')}`}
+					width={MARK.width}
+					height={MARK.height}
+					style={{ margin: '-2px 0 -9px' }}
+				/>
 				<span>ManaWG</span>
 			</div>
 		</div>,
