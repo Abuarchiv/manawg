@@ -15,6 +15,7 @@ import { api, errorCode } from '~/lib/api';
 import { writeError } from '~/lib/api-errors';
 import { confirm } from '~/lib/confirm';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
+import { useHiddenMembers } from '~/lib/hidden-members';
 import { locale, type NativeKey, useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { openReport } from '~/lib/open-report';
@@ -193,7 +194,7 @@ function Own({ member }: { member: Member }) {
 	);
 }
 
-/** Someone else's sheet: report them, and as an admin hand over the role or move them out. */
+/** Someone else's sheet: report or hide them, and as an admin hand over the role or move them out. */
 function Flatmate({ member }: { member: Member }) {
 	const t = useT();
 	const flat = useFlat();
@@ -203,6 +204,8 @@ function Flatmate({ member }: { member: Member }) {
 	const show = useSnackbar();
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
 	const moveOut = useMoveOut(member, 'moveOut');
+	const hiddenMembers = useHiddenMembers();
+	const isHidden = hiddenMembers.hidden.has(member.id);
 	const [promoting, setPromoting] = useState(false);
 	const [error, setError] = useState<Message | null>(null);
 	const { name } = member;
@@ -238,6 +241,11 @@ function Flatmate({ member }: { member: Member }) {
 		<View>
 			<ErrorText>{error ? t(error) : moveOut.error}</ErrorText>
 			<ActionRow title={t('native.report')} onPress={() => openReport('member', member.id)} />
+			<ActionRow
+				title={t(isHidden ? 'native.showTexts' : 'native.hideTexts')}
+				detail={isHidden ? undefined : t('native.hideTextsHint')}
+				onPress={() => (isHidden ? hiddenMembers.show : hiddenMembers.hide)(member.id)}
+			/>
 			{isAdmin ? (
 				<>
 					<ActionRow

@@ -40,6 +40,7 @@ import {
 	splitLock,
 } from '~/lib/expense-request';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
+import { useShownExpense } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath, useExpenses, useMembers } from '~/lib/queries';
@@ -100,6 +101,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const router = useRouter();
 	const client = useQueryClient();
 	const show = useSnackbar();
+	const shown = useShownExpense();
 	const idempotent = useIdempotent();
 	const expenses = useExpenses().data?.expenses ?? [];
 	const members = usePeople().people.filter((person) => person.active);
@@ -235,7 +237,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 				const latest = client
 					.getQueryData<ExpensesResponse>(key)
 					?.expenses.find((item) => item.id === expense.id);
-				if (latest) setBefore(latest);
+				if (latest) setBefore(shown(latest));
 			}
 			refuse(
 				code,

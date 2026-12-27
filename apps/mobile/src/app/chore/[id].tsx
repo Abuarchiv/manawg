@@ -199,7 +199,9 @@ function EditChore({ stored }: { stored: Chore }) {
 							})
 						}
 					/>
-					<ActionRow title={t('native.report')} onPress={() => openReport('chore', chore.id)} />
+					{chore.authorMemberId === flat.memberId ? null : (
+						<ActionRow title={t('native.report')} onPress={() => openReport('chore', chore.id)} />
+					)}
 					{isAdmin ? (
 						<ActionRow
 							title={t('chores.sheet.remove')}

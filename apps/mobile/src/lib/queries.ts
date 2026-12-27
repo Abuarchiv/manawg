@@ -6,6 +6,7 @@ import type { ChoreListResponse } from '@/features/chores/components/chore-types
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { ApiError, api } from '~/lib/api';
+import { useShownChore, useShownExpense } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
 
 export type Member = {
@@ -52,20 +53,39 @@ export function flatPath(flat: Flat, resource: string): string {
 	return `/api/wg/${encodeURIComponent(flat.code)}/${resource}`;
 }
 
-function useFlatQuery<T>(resource: string, enabled = true) {
+function useFlatQuery<T>(
+	resource: string,
+	{ enabled = true, select }: { enabled?: boolean; select?: (data: T) => T } = {},
+) {
 	const flat = useFlat();
 	return useQuery({
 		queryKey: flatKey(flat, resource),
 		queryFn: () => api<T>(flatPath(flat, resource), { memberId: flat.memberId }),
 		refetchInterval: REFRESH_INTERVAL_MS,
 		enabled,
+		...(select ? { select } : {}),
 	});
 }
 
 export const useDashboard = () => useFlatQuery<Dashboard>('dashboard');
 export const useShopping = (enabled = true) =>
-	useFlatQuery<{ items: ShoppingItem[] }>('shopping', enabled);
-export const useChores = () => useFlatQuery<ChoreListResponse>('chores');
-export const useExpenses = () => useFlatQuery<ExpensesResponse>('expenses');
+	useFlatQuery<{ items: ShoppingItem[] }>('shopping', { enabled });
+
+/** The plan as it is to be shown; the cache keeps the texts of hidden members as they are. */
+export function useChores() {
+	const shown = useShownChore();
+	return useFlatQuery<ChoreListResponse>('chores', {
+		select: (data) => ({ ...data, chores: data.chores.map(shown) }),
+	});
+}
+
+/** The expenses as they are to be shown, like `useChores`. */
+export function useExpenses() {
+	const shown = useShownExpense();
+	return useFlatQuery<ExpensesResponse>('expenses', {
+		select: (data) => ({ ...data, expenses: data.expenses.map(shown) }),
+	});
+}
+
 export const useMembers = () =>
 	useFlatQuery<{ members: Member[]; viewerIsAdmin: boolean }>('members');

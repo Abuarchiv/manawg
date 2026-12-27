@@ -11,7 +11,6 @@ import { Money } from '~/components/money';
 import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
 import { dayLabel } from '~/lib/day-label';
-import { useShownText } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
@@ -57,7 +56,7 @@ function Details({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
-	const description = useShownText()(expense.authorMemberId ?? payer, expense.description);
+	const { description } = expense;
 	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	const nameOf = (id: string) =>
 		id === flat.memberId ? t('expenses.row.you') : (find(id)?.name ?? t('common.unknownPerson'));

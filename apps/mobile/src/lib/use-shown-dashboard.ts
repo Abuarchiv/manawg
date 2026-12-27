@@ -1,15 +1,17 @@
 import { useHiddenMembers, useShownText } from '~/lib/hidden-members';
-import { type Dashboard, useShopping } from '~/lib/queries';
+import { type Dashboard, useChores, useShopping } from '~/lib/queries';
 
 /**
- * The dashboard without the texts of hidden members. Its shopping names come without the person
- * who added them, so the list itself is read to tell; until it is there, all of them stay covered.
+ * The dashboard without the texts of hidden members. Its shopping names and chores come without the
+ * person who wrote them, so the lists themselves are read to tell; until those are there, all of
+ * them stay covered.
  */
 export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard | undefined {
 	const { hidden } = useHiddenMembers();
 	const shown = useShownText();
 	const hiding = hidden.size > 0;
 	const { data: shopping } = useShopping(hiding);
+	const { data: plan } = useChores();
 	if (!dashboard || !hiding) return dashboard;
 
 	const authors = new Map<string, string>();
@@ -21,8 +23,20 @@ export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard |
 	}
 	const [anyHidden] = hidden;
 	const item = (name: string) => shown(shopping ? authors.get(name) : anyHidden, name);
+	const titles = new Map(plan?.chores.map((chore) => [chore.id, chore.title]));
+	const dueChores = dashboard.dueChores.map((chore) => ({
+		...chore,
+		title: titles.get(chore.id) ?? shown(plan ? null : anyHidden, chore.title),
+	}));
+	// What has been done is told by its title alone.
+	const covered = new Set(
+		dashboard.dueChores.flatMap(({ title }, index) =>
+			dueChores[index]?.title === title ? [] : [title],
+		),
+	);
 	return {
 		...dashboard,
+		dueChores,
 		openShoppingTop: dashboard.openShoppingTop.map(item),
 		myOpenAnnouncements: dashboard.myOpenAnnouncements.map((post) => ({
 			...post,
@@ -34,13 +48,14 @@ export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard |
 				description: shown(bill.authorMemberId, bill.description),
 			})),
 		}),
-		// Whoever did a chore did not have to name it, so its title stays.
 		activity: dashboard.activity.map((entry) => {
-			if (!entry.subject || entry.kind === 'chore') return entry;
+			if (!entry.subject) return entry;
 			const subject =
 				entry.kind === 'shopping'
 					? item(entry.subject)
-					: shown(entry.authorMemberId ?? entry.memberId, entry.subject);
+					: entry.kind === 'chore'
+						? shown(covered.has(entry.subject) ? anyHidden : null, entry.subject)
+						: shown(entry.authorMemberId ?? entry.memberId, entry.subject);
 			return { ...entry, subject };
 		}),
 	};

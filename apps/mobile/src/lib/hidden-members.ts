@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
+import type { Chore } from '@/features/chores/components/chore-types';
+import type { Expense } from '@/features/expenses/expense-types';
 import { useT } from '~/lib/i18n';
 import { useFlat } from '~/lib/session';
 
@@ -72,4 +74,19 @@ export function useShownText(): (memberId: string | null | undefined, text: stri
 	const t = useT();
 	const { hidden } = useHiddenMembers();
 	return (memberId, text) => (memberId && hidden.has(memberId) ? t('native.hidden') : text);
+}
+
+/** A chore as it is to be shown: one of a hidden member keeps its day and person, but not its title. */
+export function useShownChore(): (chore: Chore) => Chore {
+	const shown = useShownText();
+	return (chore) => ({ ...chore, title: shown(chore.authorMemberId, chore.title) });
+}
+
+/** The same for an expense; where nobody knows who entered it, it counts as the payer's. */
+export function useShownExpense(): (expense: Expense) => Expense {
+	const shown = useShownText();
+	return (expense) => ({
+		...expense,
+		description: shown(expense.authorMemberId ?? expense.paidByMemberId, expense.description),
+	});
 }

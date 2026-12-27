@@ -9,7 +9,6 @@ import type { Expense } from '@/features/expenses/expense-types';
 import { Glyph } from '~/components/glyph';
 import { PersonThing } from '~/components/person-thing';
 import { Row, Typography } from '~/components/ui';
-import { useShownText } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
@@ -20,6 +19,7 @@ const SHARE_BESIDE = 250;
 
 /** The picture of what was bought, the amount, and what of it is the own share. */
 export function ExpenseRow({ expense }: { expense: Expense }) {
+	const { description } = expense;
 	const t = useT();
 	const flat = useFlat();
 	const colors = useColors();
@@ -30,7 +30,6 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
-	const description = useShownText()(expense.authorMemberId ?? payer, expense.description);
 	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	const total = money(expense.amountCents);
 	const paidOn = new Date(expense.occurredAt);

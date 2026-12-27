@@ -6,6 +6,7 @@ import type { Chore, ChoreListResponse } from '@/features/chores/components/chor
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { api, errorCode } from '~/lib/api';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
+import { useShownChore } from '~/lib/hidden-members';
 import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -31,6 +32,7 @@ export function useChoreActions() {
 	const client = useQueryClient();
 	const idempotent = useIdempotent();
 	const [busy, setBusy] = useState<'save' | 'skip' | 'remove' | null>(null);
+	const shown = useShownChore();
 	const key = flatKey(flat, 'chores');
 
 	const edit = (change: (chores: Chore[]) => Chore[]) =>
@@ -41,11 +43,14 @@ export function useChoreActions() {
 	const merge = (id: string, stored: Partial<Chore>) =>
 		edit((chores) => chores.map((item) => (item.id === id ? { ...item, ...stored } : item)));
 
-	/** Reads the plan again and returns the chore as it is now. */
+	/** Reads the plan again and returns the chore as it is to be shown now. */
 	async function reload(id: string): Promise<Chore | undefined> {
 		void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
 		await client.invalidateQueries({ queryKey: key });
-		return client.getQueryData<ChoreListResponse>(key)?.chores.find((item) => item.id === id);
+		const latest = client
+			.getQueryData<ChoreListResponse>(key)
+			?.chores.find((item) => item.id === id);
+		return latest && shown(latest);
 	}
 
 	/** Runs one write; null when it worked, else the code of the refusal. */
