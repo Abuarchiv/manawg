@@ -25,7 +25,7 @@ import {
 } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
 import { readIdempotencyKey } from '@/core/idempotency-store';
-import { checkEnv, runtimeEnv } from '@/core/infra/env';
+import { checkEnv, nativePushTransports, runtimeEnv } from '@/core/infra/env';
 import { logApiError } from '@/core/infra/observability';
 import {
 	dispatchNotification,
@@ -37,11 +37,7 @@ import {
 	chatLevelToColumns,
 } from '@/core/notifications/notification-preferences';
 import { checkRateLimit, notifTestLimiter, wgWriteLimiter } from '@/core/rate-limit';
-import {
-	pushAuthKeySchema,
-	pushEndpointSchema,
-	pushP256dhSchema,
-} from '@/core/validators/push-endpoint';
+import { pushSubscribeSchema, storedPushEndpointSchema } from '@/core/validators/push-endpoint';
 import {
 	type NotificationSettingsUpdate,
 	type NotificationWriter,
@@ -74,15 +70,10 @@ const patchSchema = z.object({
 
 const postSchema = z.discriminatedUnion('action', [
 	z.object({ action: z.literal('test_notification') }),
-	z.object({
-		action: z.literal('push_subscribe'),
-		endpoint: pushEndpointSchema,
-		p256dh: pushP256dhSchema,
-		authKey: pushAuthKeySchema,
-	}),
+	pushSubscribeSchema,
 	z.object({
 		action: z.literal('push_unsubscribe'),
-		endpoint: z.string().url(),
+		endpoint: storedPushEndpointSchema,
 	}),
 ]);
 
@@ -130,6 +121,8 @@ export const GET = withWgRoute('notifications GET', async (req, { code }) => {
 		pushConfigured: !checkEnv(runtimeEnv()).degraded.some(
 			(entry) => entry.feature === 'push-notifications',
 		),
+		// `pushConfigured` stays about browsers, whose switch depends on it.
+		nativePush: nativePushTransports(process.env),
 	});
 });
 
@@ -223,7 +216,7 @@ export const PATCH = withWgRoute('notifications PATCH', async (req, { code }) =>
 			actorName: result.context.memberName,
 			metadata: {
 				notificationFields: result.context.changed,
-				pushOptIn: typeof update.pushOptIn === 'boolean' ? update.pushOptIn : undefined,
+				pushOptIn: result.context.changed.includes('pushOptIn') ? update.pushOptIn : undefined,
 				quietStartHour: update.quietStartHour,
 				quietEndHour: update.quietEndHour,
 			},
@@ -314,9 +307,9 @@ export const POST = withWgRoute('notifications POST', async (req, { code }) => {
 				}
 				if (action.action === 'push_subscribe') {
 					const member = await subscribePush(tx, writer, {
+						transport: action.transport ?? 'web',
 						endpoint: action.endpoint,
-						p256dh: action.p256dh,
-						authKey: action.authKey,
+						...('p256dh' in action ? { p256dh: action.p256dh, authKey: action.authKey } : {}),
 						userAgent: req.headers.get('user-agent'),
 					});
 					return {

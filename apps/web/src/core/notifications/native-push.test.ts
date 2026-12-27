@@ -1,0 +1,283 @@
+import assert from 'node:assert/strict';
+import { createPublicKey, generateKeyPairSync, verify } from 'node:crypto';
+import http2, { type IncomingHttpHeaders } from 'node:http2';
+import type { AddressInfo } from 'node:net';
+import { after, before, beforeEach, mock, test } from 'node:test';
+import { applyEnv } from '../../../tests/support/env';
+
+// Real HTTP/2 and real signatures against a local server in the place of Apple, and `fetch` in the
+// place of Google; only the database is faked.
+
+let rows: Record<string, unknown>[] = [];
+let deleted = 0;
+const pushSubscriptions = { __table: 'push_subscriptions' };
+mock.module('@/core/db', {
+	namedExports: {
+		pushSubscriptions,
+		wgMembers: { __table: 'wg_members' },
+		db: {
+			select: () => ({ from: () => ({ where: async () => rows }) }),
+			delete: () => ({
+				where: async () => {
+					deleted += 1;
+				},
+			}),
+		},
+	},
+});
+const logged: string[] = [];
+mock.module('@/core/infra/observability', {
+	namedExports: {
+		logApiError: (label: string, err: unknown) => logged.push(`${label} ${String(err)}`),
+	},
+});
+
+const { sendApns, sendFcm, NativePushError } = await import('./native-push');
+const { sendPush } = await import('./send-push');
+
+const apnsKey = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const googleKey = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const base64 = (text: string) => Buffer.from(text).toString('base64');
+const restoreEnv = applyEnv({
+	APNS_PRIVATE_KEY: base64(String(apnsKey.privateKey.export({ type: 'pkcs8', format: 'pem' }))),
+	APNS_KEY_ID: 'KEY1234567',
+	APNS_TEAM_ID: 'TEAM123456',
+	APNS_HOST: undefined,
+	FCM_SERVICE_ACCOUNT: base64(
+		JSON.stringify({
+			project_id: 'demo',
+			client_email: 'push@demo.example.test',
+			private_key: googleKey.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+		}),
+	),
+	NEXT_PUBLIC_VAPID_PUBLIC_KEY: undefined,
+	VAPID_PRIVATE_KEY: undefined,
+	VAPID_SUBJECT: undefined,
+});
+
+const apple = { status: 200, reason: '' };
+const received: { headers: IncomingHttpHeaders; body: Record<string, unknown> }[] = [];
+const connected: string[] = [];
+const server = http2.createServer();
+server.on('stream', (stream, headers) => {
+	let body = '';
+	stream.setEncoding('utf8');
+	stream.on('data', (chunk: string) => {
+		body += chunk;
+	});
+	stream.on('end', () => {
+		received.push({ headers, body: JSON.parse(body) });
+		stream.respond({ ':status': apple.status });
+		stream.end(apple.reason ? JSON.stringify({ reason: apple.reason }) : undefined);
+	});
+});
+
+const google = {
+	status: 200,
+	error: {} as object,
+	tokenRequests: [] as URLSearchParams[],
+	sent: [] as { message: Record<string, unknown> }[],
+};
+mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+	if (url === 'https://oauth2.googleapis.com/token') {
+		google.tokenRequests.push(init.body as URLSearchParams);
+		return Response.json({ access_token: 'access', expires_in: 3599 });
+	}
+	assert.equal(url, 'https://fcm.googleapis.com/v1/projects/demo/messages:send');
+	assert.equal(new Headers(init.headers).get('authorization'), 'Bearer access');
+	google.sent.push(JSON.parse(String(init.body)));
+	return Response.json(google.status === 200 ? { name: 'id' } : { error: google.error }, {
+		status: google.status,
+	});
+});
+
+before(async () => {
+	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+	const { port } = server.address() as AddressInfo;
+	const connect = http2.connect;
+	mock.method(http2, 'connect', (authority: string) => {
+		connected.push(authority);
+		return connect(`http://127.0.0.1:${port}`);
+	});
+});
+after(() => {
+	restoreEnv();
+	server.close();
+});
+beforeEach(() => {
+	Object.assign(apple, { status: 200, reason: '' });
+	Object.assign(google, { status: 200, error: {}, sent: [] });
+	received.length = 0;
+	logged.length = 0;
+	rows = [];
+	deleted = 0;
+});
+
+const message = { title: 'Title', body: 'Text', url: '/wg/ABC/expenses?highlight=1' };
+const device = (transport: 'apns' | 'fcm', createdAt = new Date(0)) => ({
+	id: `row-${transport}`,
+	transport,
+	endpoint: `${transport}-device-token`,
+	p256dh: null,
+	authKey: null,
+	createdAt,
+});
+const unregistered = {
+	code: 404,
+	status: 'NOT_FOUND',
+	details: [
+		{ '@type': 'type.googleapis.com/google.firebase.fcm.v1.FcmError', errorCode: 'UNREGISTERED' },
+	],
+};
+const jwtParts = (jwt: string) => {
+	const [header = '', claims = '', signature = ''] = jwt.split('.');
+	const read = (part: string) => JSON.parse(Buffer.from(part, 'base64url').toString());
+	return {
+		header: read(header),
+		claims: read(claims),
+		signed: Buffer.from(`${header}.${claims}`),
+		signature: Buffer.from(signature, 'base64url'),
+	};
+};
+
+test('APNs gets a signed alert with the link, over one shared connection', async () => {
+	const tag = `shopping:${'a'.repeat(36)}:${'b'.repeat(36)}:123`;
+	assert.equal(await sendApns('abc', { ...message, tag }, 'normal'), 'sent');
+	assert.equal(await sendApns('abc', { ...message, silent: true }, 'urgent'), 'sent');
+	assert.deepEqual(connected, ['https://api.push.apple.com']);
+	const [first, second] = received;
+	assert.equal(first?.headers[':path'], '/3/device/abc');
+	assert.equal(first?.headers['apns-topic'], 'com.manawg.app');
+	assert.match(String(first?.headers['apns-collapse-id']), /^[0-9a-f]{64}$/);
+	assert.deepEqual(first?.body, {
+		aps: { alert: { title: 'Title', body: 'Text' }, sound: 'default' },
+		body: { url: message.url },
+	});
+	assert.deepEqual(second?.body.aps, { alert: { title: 'Title', body: 'Text' } });
+	const jwt = jwtParts(String(first?.headers.authorization).replace('bearer ', ''));
+	assert.deepEqual(jwt.header, { alg: 'ES256', kid: 'KEY1234567' });
+	assert.equal(jwt.claims.iss, 'TEAM123456');
+	const key = createPublicKey(apnsKey.publicKey.export({ type: 'spki', format: 'pem' }));
+	assert.ok(verify('sha256', jwt.signed, { key, dsaEncoding: 'ieee-p1363' }, jwt.signature));
+	assert.equal(first?.headers.authorization, second?.headers.authorization, 'the token is reused');
+});
+
+test('FCM gets a data message under one access token for the whole fan-out', async () => {
+	await Promise.all([
+		sendFcm('one', { ...message, tag: 't' }, 'normal'),
+		sendFcm('two', message, 'urgent'),
+	]);
+	assert.equal(google.tokenRequests.length, 1);
+	const jwt = jwtParts(google.tokenRequests[0]?.get('assertion') ?? '');
+	assert.equal(jwt.claims.iss, 'push@demo.example.test');
+	assert.ok(verify('sha256', jwt.signed, googleKey.publicKey, jwt.signature));
+	assert.deepEqual(google.sent[0]?.message, {
+		token: 'one',
+		data: {
+			title: 'Title',
+			message: 'Text',
+			body: JSON.stringify({ url: message.url }),
+			channelId: 'default',
+			tag: 't',
+		},
+		android: { priority: 'HIGH', ttl: '86400s' },
+	});
+});
+
+test('only 410 Unregistered and 404 UNREGISTERED remove a device', async () => {
+	const push = () => sendPush('member-1', 'expense.created', message, 'normal');
+	for (const [status, reason, gone] of [
+		[410, 'Unregistered', true],
+		[400, 'BadDeviceToken', false],
+		[403, 'InvalidProviderToken', false],
+		[404, 'BadPath', false],
+	] as const) {
+		Object.assign(apple, { status, reason });
+		rows = [device('apns')];
+		deleted = 0;
+		const { sent, failures } = await push();
+		assert.equal(sent, 0);
+		assert.equal(deleted, gone ? 1 : 0, `${status} ${reason}`);
+		assert.equal(failures.length, gone ? 0 : 1);
+		if (!gone) assert.ok(failures[0] instanceof NativePushError);
+	}
+	for (const [status, error, gone] of [
+		[404, unregistered, true],
+		[404, { status: 'NOT_FOUND' }, false],
+		[403, { status: 'PERMISSION_DENIED' }, false],
+		[400, { status: 'INVALID_ARGUMENT' }, false],
+	] as const) {
+		Object.assign(google, { status, error });
+		rows = [device('fcm')];
+		deleted = 0;
+		await push();
+		assert.equal(deleted, gone ? 1 : 0, `${status} ${JSON.stringify(error)}`);
+	}
+	assert.ok(logged.some((line) => line.includes('apns push failed status:400')));
+	assert.ok(!logged.join().includes('device-token'), 'device tokens never reach the log');
+});
+
+test('a device that registered a moment ago is not removed', async () => {
+	Object.assign(apple, { status: 410, reason: 'Unregistered' });
+	rows = [device('apns', new Date())];
+	const { failures } = await sendPush('member-1', 'expense.created', message, 'normal');
+	assert.equal(failures.length, 1);
+	assert.equal(deleted, 0);
+});
+
+test('a broken service account names the variable, never its content', async () => {
+	const restore = applyEnv({ FCM_SERVICE_ACCOUNT: base64('{"private_key": "secret" oops') });
+	try {
+		await assert.rejects(sendFcm('one', message, 'normal'), (err: Error) => {
+			assert.match(err.message, /FCM_SERVICE_ACCOUNT/);
+			assert.ok(!err.message.includes('secret'));
+			return true;
+		});
+	} finally {
+		restore();
+	}
+});
+
+test('chat, pinboard, calendar and supplies are not sent to native devices', async () => {
+	rows = [device('apns'), device('fcm')];
+	for (const event of [
+		'chat.message',
+		'announcement.posted',
+		'event.created',
+		'inventory.low_stock',
+	] as const) {
+		assert.deepEqual(await sendPush('member-1', event, message, 'normal'), {
+			sent: 0,
+			failures: [],
+		});
+	}
+	assert.equal(received.length + google.sent.length, 0);
+	assert.equal((await sendPush('member-1', 'member.joined', message, 'normal')).sent, 2);
+});
+
+test('without its keys a transport is skipped and its devices stay', async () => {
+	const restore = applyEnv({ APNS_KEY_ID: '', FCM_SERVICE_ACCOUNT: '' });
+	try {
+		rows = [device('apns'), device('fcm')];
+		assert.deepEqual(await sendPush('member-1', 'expense.created', message, 'normal'), {
+			sent: 0,
+			failures: [],
+		});
+		assert.equal(deleted, 0);
+	} finally {
+		restore();
+	}
+});
+
+test('later entries of a shopping burst replace the first one without a sound', async () => {
+	rows = [device('apns'), device('fcm')];
+	const send = (tag: string) =>
+		sendPush('member-1', 'shopping.added', { ...message, tag }, 'normal');
+	for (const tag of ['shopping:wg:me:1', 'shopping:wg:me:1', 'shopping:wg:me:2']) await send(tag);
+	const sounds = received.map(({ body }) => 'sound' in (body.aps as object));
+	assert.deepEqual(sounds, [true, false, true]);
+	const channels = google.sent.map(
+		({ message: { data } }) => (data as { channelId: string }).channelId,
+	);
+	assert.deepEqual(channels, ['default', 'quiet', 'default']);
+});

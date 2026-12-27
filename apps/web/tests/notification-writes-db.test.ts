@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
+import { removeAccountDevices } from '../src/core/db/account-devices.ts';
 
 // Notification settings and push subscription writes against a real PostgreSQL: the member filter,
 // endpoint ownership between accounts, the per-member cap and the unsubscribe scope live in SQL the
@@ -32,7 +33,8 @@ const ids = {
 	gone: '',
 };
 const ep = (name: string) => `https://push.test/${suffix}/${name}`;
-const keys = { p256dh: 'p', authKey: 'a', userAgent: null };
+const keys = { transport: 'web' as const, p256dh: 'p', authKey: 'a', userAgent: null };
+const phone = { transport: 'apns' as const, userAgent: null };
 
 before(async () => {
 	if (skip) return;
@@ -238,4 +240,94 @@ test('unsubscribe is per endpoint and member; turning push off clears only this 
 	assert.deepEqual(await subs(ids.a), []);
 	assert.deepEqual(await subs(ids.b), ['y1']);
 	assert.deepEqual(await subs(ids.aOtherWg), ['x2']);
+});
+
+test('a device moves to the account that signs in on it', { skip }, async () => {
+	const { withTransaction, subscribePush } = await load();
+	await clearSubs();
+	const token = ep('phone');
+	const subscribe = (memberId: string, user: string, wgId = ids.wg) =>
+		withTransaction((tx) =>
+			subscribePush(tx, writer(memberId, user, wgId), { ...phone, endpoint: token }),
+		);
+	await subscribe(ids.a, ids.userA);
+	await subscribe(ids.aOtherWg, ids.userA, ids.otherWg);
+	await withTransaction((tx) =>
+		subscribePush(tx, writer(ids.a, ids.userA), { ...keys, endpoint: ep('laptop') }),
+	);
+	await subscribe(ids.b, ids.userB);
+	assert.deepEqual(await subs(ids.b), ['phone']);
+	assert.deepEqual(await subs(ids.a), ['laptop'], 'the earlier account keeps its other devices');
+	assert.equal((await settings(ids.a)).pushOptIn, true);
+	assert.deepEqual(await subs(ids.aOtherWg), []);
+	assert.equal((await settings(ids.aOtherWg)).pushOptIn, false, 'its last device is gone');
+});
+
+test('web opt-out keeps native devices', { skip }, async () => {
+	const { withTransaction, subscribePush, updateNotificationSettings } = await load();
+	await clearSubs();
+	await withTransaction(async (tx) => {
+		await subscribePush(tx, writer(ids.a, ids.userA), { ...keys, endpoint: ep('laptop') });
+		await subscribePush(tx, writer(ids.a, ids.userA), { ...phone, endpoint: ep('phone') });
+	});
+	const optOut = () =>
+		withTransaction((tx) =>
+			updateNotificationSettings(tx, writer(ids.a, ids.userA), { pushOptIn: false }),
+		);
+	assert.deepEqual((await optOut())?.changed, []);
+	assert.deepEqual(await subs(ids.a), ['phone']);
+	assert.equal((await settings(ids.a)).pushOptIn, true, 'the phone still wants its push');
+	await pool.query('DELETE FROM public.push_subscriptions WHERE member_id = $1', [ids.a]);
+	assert.deepEqual((await optOut())?.changed, ['pushOptIn']);
+	assert.equal((await settings(ids.a)).pushOptIn, false);
+});
+
+test('sign-out removes the device', { skip }, async () => {
+	const { withTransaction, subscribePush } = await load();
+	const seed = async () => {
+		await clearSubs();
+		await withTransaction(async (tx) => {
+			await subscribePush(tx, writer(ids.a, ids.userA), { ...phone, endpoint: ep('phone') });
+			await subscribePush(tx, writer(ids.a, ids.userA), { ...keys, endpoint: ep('laptop') });
+			await subscribePush(tx, writer(ids.b, ids.userB), { ...phone, endpoint: ep('b-phone') });
+		});
+		await withTransaction((tx) =>
+			subscribePush(tx, writer(ids.aOtherWg, ids.userA, ids.otherWg), {
+				...phone,
+				endpoint: ep('phone'),
+			}),
+		);
+	};
+	await seed();
+	await removeAccountDevices(ids.userA, ep('phone'));
+	assert.deepEqual(await subs(ids.a), ['laptop'], 'other devices of the account stay');
+	assert.equal((await settings(ids.a)).pushOptIn, true);
+	assert.deepEqual(await subs(ids.aOtherWg), [], 'the phone is gone from every flat');
+	assert.equal((await settings(ids.aOtherWg)).pushOptIn, false);
+	await removeAccountDevices(ids.userA, ep('b-phone'));
+	assert.deepEqual(await subs(ids.b), ['b-phone'], 'a foreign device is not touched');
+
+	await seed();
+	await removeAccountDevices(ids.userA);
+	assert.deepEqual([...(await subs(ids.a)), ...(await subs(ids.aOtherWg))], []);
+	assert.equal((await settings(ids.a)).pushOptIn, false);
+	assert.deepEqual(await subs(ids.b), ['b-phone']);
+});
+
+test('a browser row needs its keys, a device token needs none', { skip }, async () => {
+	await clearSubs();
+	const insert = (transport: string, key: string | null) =>
+		pool.query(
+			`INSERT INTO public.push_subscriptions (member_id, endpoint, transport, p256dh, auth_key)
+			 VALUES ($1, $2, $3, $4, $4)`,
+			[ids.a, ep(`${transport}-${key}`), transport, key],
+		);
+	await insert('fcm', null);
+	await assert.rejects(insert('web', null), /push_subscriptions_web_keys_check/);
+	await assert.rejects(insert('sms', 'k'), /push_subscriptions_transport_check/);
+	// The previous server version writes without the new column while it still runs.
+	await pool.query(
+		'INSERT INTO public.push_subscriptions (member_id, endpoint, p256dh, auth_key) VALUES ($1,$2,$3,$4)',
+		[ids.a, ep('old-server'), 'p', 'a'],
+	);
 });

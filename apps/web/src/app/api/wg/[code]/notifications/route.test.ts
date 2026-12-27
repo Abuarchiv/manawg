@@ -11,6 +11,8 @@ const state = {
 	replay: false,
 	updates: [] as Record<string, unknown>[],
 	audits: [] as Record<string, unknown>[],
+	subscriptions: [] as Record<string, unknown>[],
+	unsubscribed: [] as string[],
 };
 
 mock.module('@/core/audit', {
@@ -80,8 +82,14 @@ mock.module('@/core/rate-limit', {
 });
 mock.module('./notification-writes', {
 	namedExports: {
-		subscribePush: async () => ({ name: 'Member' }),
-		unsubscribePush: async () => ({ name: 'Member', pushOptIn: false, endpointInUse: false }),
+		subscribePush: async (_tx: unknown, _writer: unknown, sub: Record<string, unknown>) => {
+			state.subscriptions.push(sub);
+			return { name: 'Member' };
+		},
+		unsubscribePush: async (_tx: unknown, _writer: unknown, endpoint: string) => {
+			state.unsubscribed.push(endpoint);
+			return { name: 'Member', pushOptIn: false, endpointInUse: false };
+		},
 		updateNotificationSettings: async (
 			_tx: unknown,
 			_writer: unknown,
@@ -93,19 +101,24 @@ mock.module('./notification-writes', {
 	},
 });
 
-const { PATCH } = await import('./route');
+const { PATCH, POST } = await import('./route');
 
 function reset() {
 	state.activeMember = true;
 	state.replay = false;
 	state.updates = [];
 	state.audits = [];
+	state.subscriptions = [];
+	state.unsubscribed = [];
 }
 
-function patch(body: unknown) {
-	return PATCH(
+const patch = (body: unknown) => send(PATCH, 'PATCH', body);
+const post = (body: unknown) => send(POST, 'POST', body);
+
+function send(handler: typeof PATCH, method: string, body: unknown) {
+	return handler(
 		new Request('https://example.invalid', {
-			method: 'PATCH',
+			method,
 			headers: { 'Idempotency-Key': key, 'Content-Type': 'application/json' },
 			body: JSON.stringify(body),
 		}) as never,
@@ -177,4 +190,44 @@ test('a replayed save from a moved-out member is refused instead of answered fro
 		code: 'member_deactivated',
 	});
 	assert.deepEqual(state.updates, []);
+});
+
+test('push_subscribe takes a browser or a device token, each with its own rules', async () => {
+	reset();
+	const browser = {
+		endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
+		p256dh: 'p'.repeat(87),
+		authKey: 'a'.repeat(22),
+	};
+	const apns = { transport: 'apns', endpoint: 'ab'.repeat(32) };
+	const fcm = { transport: 'fcm', endpoint: `${'x'.repeat(22)}:APA91b${'y'.repeat(130)}` };
+	for (const body of [browser, { ...browser, transport: 'web' }, apns, fcm]) {
+		assert.equal((await post({ action: 'push_subscribe', ...body })).status, 200);
+	}
+	assert.deepEqual(state.subscriptions, [
+		{ transport: 'web', ...browser, userAgent: null },
+		{ transport: 'web', ...browser, userAgent: null },
+		{ ...apns, userAgent: null },
+		{ ...fcm, userAgent: null },
+	]);
+	for (const body of [
+		{ endpoint: browser.endpoint },
+		{ ...browser, endpoint: apns.endpoint },
+		{ ...browser, endpoint: 'https://169.254.169.254/latest' },
+		{ ...apns, endpoint: browser.endpoint },
+		{ ...apns, endpoint: `${apns.endpoint}/../x` },
+		{ ...fcm, endpoint: 'short' },
+	]) {
+		const response = await post({ action: 'push_subscribe', ...body });
+		assert.equal(response.status, 400, JSON.stringify(body));
+		assert.deepEqual(await response.json(), { error: 'push_subscription_invalid' });
+	}
+	assert.equal((await post({ action: 'push_subscribe', ...apns, transport: 'sms' })).status, 400);
+	assert.equal(state.subscriptions.length, 4);
+
+	for (const { endpoint } of [browser, apns, fcm]) {
+		assert.equal((await post({ action: 'push_unsubscribe', endpoint })).status, 200);
+	}
+	assert.equal((await post({ action: 'push_unsubscribe', endpoint: 'nope' })).status, 400);
+	assert.deepEqual(state.unsubscribed, [browser.endpoint, apns.endpoint, fcm.endpoint]);
 });
