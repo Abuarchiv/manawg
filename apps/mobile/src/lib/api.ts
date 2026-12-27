@@ -6,9 +6,11 @@ import {
 	isMembershipLost,
 	NETWORK_ERROR_CODE,
 	readErrorCode,
+	TEXT_BLOCKED_CODE,
 } from '~/lib/api-errors';
 import { API_URL } from '~/lib/config';
 import { locale } from '~/lib/i18n';
+import { hasBlockedText } from '~/lib/text-filter';
 
 export { ApiError };
 
@@ -46,6 +48,11 @@ export function setAccessHandlers(handlers: AccessHandlers): void {
  */
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
 	const { method = 'GET', body, memberId, idempotencyKey } = options;
+	// Nothing insulting gets into a flat from here; a report may quote what it is about.
+	const writesText = (method === 'POST' || method === 'PATCH') && path.startsWith('/api/wg');
+	if (writesText && !path.endsWith('/reports') && hasBlockedText(body)) {
+		throw new ApiError(400, TEXT_BLOCKED_CODE);
+	}
 	const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': locale };
 	if (method !== 'GET') headers.Origin = API_URL;
 	if (body !== undefined) headers['Content-Type'] = 'application/json';

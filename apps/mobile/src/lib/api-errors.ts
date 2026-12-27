@@ -1,5 +1,8 @@
 export { INVALID_RESPONSE_CODE, NETWORK_ERROR_CODE } from '@/core/http/error-codes';
 
+/** The app itself refused to send a text with an insult in it; screens show `native.textBlocked`. */
+export const TEXT_BLOCKED_CODE = 'text_blocked';
+
 /** `status` 0 means no readable answer arrived; a write may still have been stored. */
 export class ApiError extends Error {
 	readonly status: number;

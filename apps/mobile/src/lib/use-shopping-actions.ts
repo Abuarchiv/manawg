@@ -10,6 +10,7 @@ import {
 } from '@/features/shopping/shopping-errors';
 import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
+import { TEXT_BLOCKED_CODE } from '~/lib/api-errors';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
@@ -118,9 +119,11 @@ export function useShoppingActions() {
 			const code = errorCode(error);
 			show({
 				text: t(
-					code === 'shopping_item_duplicate'
-						? shoppingDuplicateError(input.name)
-						: shoppingAddError(code),
+					code === TEXT_BLOCKED_CODE
+						? 'native.textBlocked'
+						: code === 'shopping_item_duplicate'
+							? shoppingDuplicateError(input.name)
+							: shoppingAddError(code),
 				),
 			});
 			return false;
