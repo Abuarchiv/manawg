@@ -15,6 +15,10 @@ settled.
   out.
 - Self-hosting: with your own build of the native apps, `APPLE_APP_ID` and `ANDROID_CERT_SHA256` let
   invitation links open the app. Without them nothing changes.
+- Self-hosting: with your own build of the native apps, `APNS_*` and `FCM_SERVICE_ACCOUNT` send
+  notifications straight to iPhones and Android phones. See
+  [Native apps](docs/self-hosting.md#native-apps). The database migration only adds to the table of
+  push devices and runs by itself on Docker.
 
 ### Changed
 
@@ -32,6 +36,7 @@ settled.
 
 ### Fixed
 
+- Signing out on all devices also stops the notifications on all of them.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.

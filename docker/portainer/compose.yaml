@@ -249,6 +249,11 @@ services:
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:${SMTP_ADMIN_EMAIL}}
       APPLE_APP_ID: ${APPLE_APP_ID:-}
       ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+      APNS_PRIVATE_KEY: ${APNS_PRIVATE_KEY:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_HOST: ${APNS_HOST:-}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
     volumes:
       - keys:/keys:ro
     healthcheck:
