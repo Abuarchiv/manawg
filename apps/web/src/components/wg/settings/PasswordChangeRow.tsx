@@ -47,7 +47,7 @@ export function PasswordChangeRow({ email }: { email: string }) {
 			<MailLinkSheet
 				open={open}
 				onOpenChange={setOpen}
-				title={t('passwordChange.action')}
+				title={t('passwordChange.row')}
 				explain={t('passwordChange.explain', { email })}
 				submitLabel={t('passwordChange.submit')}
 				busy={busy}

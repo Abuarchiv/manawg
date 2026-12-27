@@ -78,7 +78,6 @@ export default {
 		title: 'Reposición rápida',
 		description: 'Cada toque aumenta las existencias al momento.',
 		inStock: '{amount} en casa',
-		afterwards: 'después {amount}',
 		done: 'Repuesto',
 		close: 'Cerrar',
 		failed: 'No se pudo reponer “{name}”',

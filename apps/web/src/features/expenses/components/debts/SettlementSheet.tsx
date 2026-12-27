@@ -137,9 +137,9 @@ export function SettlementSheet({
 						<RollingAmount
 							cents={cents}
 							currency={debt.currency}
-							rem={3.75}
+							rem={2.75}
 							// As tall for a long amount as for a short one, so that a choice moves nothing below.
-							className="min-h-[min(5rem,24vw)] content-center justify-center"
+							className="min-h-16 content-center justify-center"
 						/>
 						<p
 							aria-live="polite"

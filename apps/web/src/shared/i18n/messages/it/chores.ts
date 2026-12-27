@@ -196,7 +196,7 @@ export default {
 	},
 	details: {
 		more: 'Altro',
-		moreHint: 'Impegno, nota',
+		moreHint: 'Ritardo, impegno, nota',
 		schedule: 'Se fatto in ritardo',
 		floating: 'Sposta il giorno',
 		fixed: 'Tieni il giorno',
@@ -211,7 +211,7 @@ export default {
 		current:
 			'{away, select, true {assente} other {{count, plural, =0 {niente in programma} one {# compito in programma} other {# compiti in programma}}}}',
 		bestFor: 'Un nuovo compito andrebbe meglio a {who, select, self {te} other {{name}}}',
-		how: 'Tocca a chi ha meno da fare. Contano l’impegno e la frequenza; chi quel giorno è assente viene saltato.',
+		how: 'Contano impegno, frequenza e assenze.',
 	},
 	absence: {
 		title: 'Assenze',

@@ -10,7 +10,7 @@ import { type ChoreGroupKey, getChoreStatus, needsSomeone } from '@/features/cho
 import type { PlanDay } from '@/features/chores/chore-week';
 import type { OpenChore } from '@/features/chores/components/ChoreFace';
 import { ChoreRow } from '@/features/chores/components/ChoreRow';
-import { longDay } from '@/features/chores/components/chore-dates';
+import { formatDay, longDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { DoneChore, ExpectedChore } from '@/features/chores/components/DoneLines';
 import { useSmoothHeight } from '@/features/chores/components/use-row-motion';
@@ -182,7 +182,11 @@ export function ChorePlan({
 			<PlanSection
 				key={day.key}
 				id="chore-day"
-				title={longDay(`${day.key}T12:00:00Z`, locale)}
+				title={formatDay(`${day.key}T12:00:00Z`, locale, {
+					weekday: 'long',
+					day: 'numeric',
+					month: 'short',
+				})}
 				action={{ label: t('showAll'), onClick: onShowAll }}
 			>
 				{due.length + done.length + expected.length + (events.get(day.key)?.length ?? 0) === 0 && (

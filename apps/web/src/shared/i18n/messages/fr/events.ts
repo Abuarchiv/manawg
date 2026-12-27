@@ -85,6 +85,8 @@ export default {
 		location: 'Lieu',
 		locationPlaceholder: 'Lieu, p. ex. cuisine',
 		note: 'Note',
+		more: 'Plus',
+		moreHint: 'Lieu, note',
 		fromTitle: 'D’après le titre\u00a0: {when}',
 		removeSuggestion: 'Retirer la suggestion',
 		errors: {
@@ -185,8 +187,7 @@ export default {
 		androidTitle: 'Google Agenda',
 		androidSteps:
 			'Ouvre Google Agenda dans le navigateur d’un ordinateur. Clique sur le signe plus à côté de «\u00a0Autres agendas\u00a0», choisis «\u00a0À partir de l’URL\u00a0» et colle le lien. L’agenda apparaît ensuite aussi sur ton téléphone.',
-		scopeNote:
-			'Seuls les événements de la coloc sont inclus. Les tâches du planning ménage restent dans ManaWG.',
+		scopeNote: 'Les tâches ménagères ne sont pas incluses.',
 		create: 'Créer le lien',
 		rotateTitle: 'Renouveler le lien\u00a0?',
 		rotateBody:

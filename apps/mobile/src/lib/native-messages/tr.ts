@@ -44,12 +44,6 @@ const tr: NativeMessages = {
 	choreLess: 'Aralığı kısalt',
 	choreMore: 'Aralığı uzat',
 	choreTitleMissing: 'Göreve bir ad ver.',
-	choreQuoted: '“{title}”',
-	choreUntitled: 'Görev',
-	choreStart: '{day, select, today {bugün} tomorrow {yarın} other {{weekday}}}',
-	choreSummary: '{title} {cadence} yapılacak, başlangıç: {start}.',
-	choreStarter:
-		'{who, select, self {İlk sıra sende.} nobody {Kimin başlayacağı henüz belli değil.} other {İlk sıra: {name}.}}',
 	choreAdded: '“{title}” temizlik çizelgesine eklendi.',
 	choreFailed: '“{title}” tamamlandı olarak işaretlenemedi',
 	offline: 'Bağlantı yok. Son durumu görüyorsun.',

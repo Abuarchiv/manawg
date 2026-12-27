@@ -112,7 +112,7 @@ function TodayRow({
 				</Typography>
 			</View>
 			{item.kind === 'recurring' ? (
-				<Glyph name="share" size={20} color={colors.mutedForeground} />
+				<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 			) : null}
 		</>
 	);

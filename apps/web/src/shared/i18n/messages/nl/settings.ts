@@ -91,7 +91,6 @@ export default {
 	passwordChange: {
 		row: 'Wachtwoord',
 		optional: 'Optioneel, de code per e-mail is genoeg',
-		action: 'Wachtwoord instellen of wijzigen',
 		explain: 'We sturen een link naar {email}. Daarmee stel je een nieuw wachtwoord in.',
 		submit: 'Link sturen',
 		sent: 'We hebben een link om je wachtwoord in te stellen of te wijzigen naar {email} gestuurd.',
@@ -146,7 +145,6 @@ export default {
 		usage: 'Geldig tot {date}, {used} van {max} gebruikt',
 		renew: 'Nieuwe link maken',
 		renewed: 'Nieuwe link gemaakt.',
-		showAll: 'Alle {count} tonen',
 	},
 	members: {
 		admin: 'Beheerder',
@@ -275,7 +273,7 @@ export default {
 			dayBefore: 'Ook de dag ervoor',
 		},
 		prefHints: {
-			reminders: 'Herinnering aan openstaande bedragen',
+			reminders: 'Aan openstaande bedragen',
 			inventory: 'Als iets bijna op is',
 			statementEmail: 'Eén keer per maand, op de 1e',
 		},
@@ -365,7 +363,6 @@ export default {
 			fallback: 'De export kon niet worden gemaakt.',
 			invalidSection: 'Kies een geldig CSV-onderdeel.',
 		},
-		jsonFormat: 'als JSON-bestand',
 	},
 	debt: '{side, select, youOwe {Jij moet {to} betalen} owesYou {{from} moet jou betalen} other {{from} moet {to} betalen}}',
 	deactivate: {

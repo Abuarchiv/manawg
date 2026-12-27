@@ -3,24 +3,19 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FieldDescription, FieldError } from '@/components/ui/field';
 import { NativeSelectOption } from '@/components/ui/native-select';
-import { ThingPhoto } from '@/components/ui/thing';
 import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SelectRow } from '@/components/wg/SelectRow';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { DescriptionField } from '@/features/expenses/components/ledger/DescriptionField';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { AMOUNT_ID, RecurringHead } from '@/features/expenses/components/recurring/RecurringHead';
 import { RecurringSplitFields } from '@/features/expenses/components/recurring/RecurringSplitFields';
-import { EXPENSE_CATEGORIES } from '@/features/expenses/expense-categories';
-import {
-	DESCRIPTION_MAX_LENGTH,
-	RECURRING_INTERVAL_OPTIONS,
-} from '@/features/expenses/expense-constants';
+import { RECURRING_INTERVAL_OPTIONS } from '@/features/expenses/expense-constants';
 import type { MemberOption } from '@/features/expenses/expense-types';
 import { missingFields } from '@/features/expenses/hooks/expense-submit-validation';
 import { useRecurringForm } from '@/features/expenses/hooks/use-recurring-form';
@@ -56,15 +51,12 @@ export function RecurringForm({
 }: RecurringFormProps) {
 	const t = useTranslations('expenses-recurring.form');
 	const tModal = useTranslations('expenses-recurring.modal');
-	const tCategories = useTranslations('expenses.categories');
-	const tFields = useTranslations('expenses-form.fields');
 	const message = useMessage();
 	const locale = useLocale();
 	const { identity } = useWg();
 	const form = useRecurringForm({ members, initial, suggestion, defaultPaidByMemberId, onSubmit });
 	const { split, intervalMonths } = form;
 	const payer = members.find((member) => member.id === form.paidByMemberId);
-	const thing = expensePicture(form.description, form.category, locale);
 	// A failed attempt is history once the next one runs.
 	const footerError = form.formError ? message(form.formError) : !submitting && saveError;
 	const keyboardOpen = useKeyboardOpen();
@@ -96,56 +88,24 @@ export function RecurringForm({
 				<RecurringHead
 					ref={headRef}
 					form={form}
+					picture={expensePicture(form.description, form.category, locale)}
 					disabled={submitting}
 					compact={keyboardOpen}
 					onEnter={() => onEnter(DESCRIPTION_ID, form.description)}
 				/>
 				<div className={cn('flex flex-1 flex-col gap-4 px-5 pb-4', keyboardOpen ? 'pt-1' : 'pt-2')}>
-					<div className="flex flex-col gap-1.5">
-						<div
-							className={cn(
-								'@container flex min-w-0 items-center gap-3 rounded-2xl bg-secondary px-[min(1rem,4vw)] py-1.5 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input[aria-invalid=true]]:ring-2 has-[input[aria-invalid=true]]:ring-destructive',
-								keyboardOpen ? 'min-h-17' : 'min-h-[76px]',
-							)}
-						>
-							<div className="min-w-0 flex-1">
-								<FieldLabel
-									htmlFor={DESCRIPTION_ID}
-									className="text-meta font-medium text-muted-foreground hyphens-auto"
-								>
-									{t('description')}
-								</FieldLabel>
-								<Input
-									id={DESCRIPTION_ID}
-									value={form.description}
-									maxLength={DESCRIPTION_MAX_LENGTH}
-									onChange={(event) => form.setDescription(event.target.value)}
-									placeholder={t(`descriptionPlaceholder.${form.category}`)}
-									disabled={submitting}
-									enterKeyHint={form.amountStr.trim() ? 'done' : 'next'}
-									onKeyDown={(event) => {
-										if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-										event.preventDefault();
-										onEnter(AMOUNT_ID, form.amountStr);
-									}}
-									className="h-8 scroll-mt-9 not-forced-colors:outline-none! rounded-none border-0 bg-transparent px-0 font-semibold text-ellipsis placeholder:font-medium focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 aria-invalid:ring-0"
-									aria-invalid={Boolean(form.descriptionError)}
-									aria-describedby={form.descriptionError ? `${DESCRIPTION_ID}-error` : undefined}
-								/>
-							</div>
-							{/* The picture this entry will have in the list; large text needs the room. */}
-							<ThingPhoto
-								// Without a key the last picture would stay until the next one is loaded.
-								key={thing}
-								thing={thing}
-								box={56}
-								className="hidden animate-in duration-200 fade-in-0 @[14rem]:block"
-							/>
-						</div>
-						<FieldError id={`${DESCRIPTION_ID}-error`}>
-							{form.descriptionError && message(form.descriptionError)}
-						</FieldError>
-					</div>
+					<DescriptionField
+						id={DESCRIPTION_ID}
+						value={form.description}
+						onChange={form.setDescription}
+						category={form.category}
+						onCategoryChange={form.setCategory}
+						placeholder={t(`descriptionPlaceholder.${form.category}`)}
+						error={form.descriptionError ? message(form.descriptionError) : undefined}
+						disabled={submitting}
+						enterKeyHint={form.amountStr.trim() ? 'done' : 'next'}
+						onEnter={() => onEnter(AMOUNT_ID, form.amountStr)}
+					/>
 					<div>
 						<SelectRow
 							id="recurring-interval"
@@ -205,23 +165,6 @@ export function RecurringForm({
 							{form.payers.map((member) => (
 								<NativeSelectOption key={member.id} value={member.id}>
 									{member.name}
-								</NativeSelectOption>
-							))}
-						</SelectRow>
-						<SelectRow
-							id="recurring-category"
-							label={tFields('category')}
-							display={tCategories(form.category)}
-							value={form.category}
-							onChange={(value) => {
-								const next = EXPENSE_CATEGORIES.find((code) => code === value);
-								if (next) form.setCategory(next);
-							}}
-							disabled={submitting}
-						>
-							{EXPENSE_CATEGORIES.map((code) => (
-								<NativeSelectOption key={code} value={code}>
-									{tCategories(code)}
 								</NativeSelectOption>
 							))}
 						</SelectRow>

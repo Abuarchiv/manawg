@@ -90,7 +90,6 @@ export default {
 	passwordChange: {
 		row: 'Şifre',
 		optional: 'İsteğe bağlı, e-postayla gelen kod yeterli',
-		action: 'Şifre belirle veya değiştir',
 		explain: '{email} adresine bir bağlantı göndereceğiz. Onunla yeni bir şifre belirlersin.',
 		submit: 'Bağlantı gönder',
 		sent: '{email} adresine şifre belirleme veya değiştirme bağlantısı gönderdik.',
@@ -145,7 +144,6 @@ export default {
 		usage: 'Son geçerlilik: {date}, {used}/{max} kullanıldı',
 		renew: 'Yeni bağlantı oluştur',
 		renewed: 'Yeni bağlantı oluşturuldu.',
-		showAll: 'Tümünü göster ({count})',
 	},
 	members: {
 		admin: 'Yönetici',
@@ -273,7 +271,7 @@ export default {
 			dayBefore: 'Bir gün önce de',
 		},
 		prefHints: {
-			reminders: 'Açık tutarlar için hatırlatma',
+			reminders: 'Açık tutarlar için',
 			inventory: 'Bir şey bitmek üzereyken',
 			statementEmail: 'Ayda bir, ayın 1’inde',
 		},
@@ -360,7 +358,6 @@ export default {
 			fallback: 'Dışa aktarma oluşturulamadı.',
 			invalidSection: 'Geçerli bir CSV bölümü seç.',
 		},
-		jsonFormat: 'JSON dosyası olarak',
 	},
 	debt: '{side, select, youOwe {Borçlu olduğun kişi: {to}} owesYou {{from} sana borçlu} other {{from} borçlu, alacaklı: {to}}}',
 	deactivate: {

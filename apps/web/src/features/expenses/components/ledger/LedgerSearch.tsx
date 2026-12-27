@@ -95,7 +95,8 @@ export function LedgerSearch({
 					</ToggleGroupItem>
 				))}
 			</ToggleGroup>
-			{categories.length > 1 && (
+			{/* While words narrow it down the results come first. A chosen one stays, to be taken back. */}
+			{categories.length > 1 && (!words || category) && (
 				<ToggleGroup
 					value={category ? [category] : []}
 					onValueChange={(values) =>

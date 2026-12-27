@@ -1,24 +1,28 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import { FieldError } from '@/components/ui/field';
+import { ThingPhoto } from '@/components/ui/thing';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { formatEuroCents } from '@/core/utils/money';
 import { AmountInput } from '@/features/expenses/components/AmountInput';
 import type { RecurringFormState } from '@/features/expenses/hooks/use-recurring-form';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import type { Thing } from '@/shared/things';
 
 export const AMOUNT_ID = 'recurring-amount';
 
-/** Top of the form: what one booking costs. */
+/** Top of the form: what one booking costs, beside the picture the entry will have in the list. */
 export function RecurringHead({
 	form,
+	picture,
 	disabled,
 	compact,
 	onEnter,
 	ref,
 }: {
 	form: RecurringFormState;
+	picture: Thing;
 	disabled: boolean;
 	/** The keyboard takes half of the sheet: amount and description have to fit above it together. */
 	compact: boolean;
@@ -59,7 +63,7 @@ export function RecurringHead({
 						value={form.amountStr}
 						onChange={form.changeAmount}
 						currency="EUR"
-						rem={compact ? 2.25 : 3.25}
+						rem={compact ? 2.25 : 2.75}
 						emptyTone="text-inherit opacity-55"
 						invalid={form.amountError !== null}
 						disabled={disabled}
@@ -86,6 +90,13 @@ export function RecurringHead({
 					</p>
 				)}
 			</div>
+			<ThingPhoto
+				// Without a key the last picture would stay until the next one is loaded.
+				key={picture}
+				thing={picture}
+				box={compact ? 56 : 88}
+				className="thing-shadow animate-in self-center duration-200 fade-in-0 @max-[16rem]:hidden"
+			/>
 		</div>
 	);
 }

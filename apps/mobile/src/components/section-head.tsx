@@ -50,6 +50,7 @@ export function Fold({
 	title,
 	aside,
 	folds = true,
+	field = false,
 	children,
 }: {
 	title: string;
@@ -57,6 +58,8 @@ export function Fold({
 	aside?: string;
 	/** So few entries that hiding them would save nothing: they stay below a plain heading. */
 	folds?: boolean;
+	/** A field of a form that has an answer already: a row like the others, with the answer in bold. */
+	field?: boolean;
 	children: ReactNode;
 }) {
 	const colors = useColors();
@@ -74,6 +77,11 @@ export function Fold({
 				{children}
 			</View>
 		);
+	const arrow = (
+		<View style={open && { transform: [{ rotate: '180deg' }] }}>
+			<Glyph name="chevronDown" size={20} color={colors.mutedForeground} />
+		</View>
+	);
 	return (
 		<View style={{ gap: 4 }}>
 			<Tappable
@@ -85,29 +93,35 @@ export function Fold({
 				style={{
 					flexDirection: 'row',
 					// With large text the number moves below the name instead of squeezing it.
-					flexWrap: 'wrap',
+					flexWrap: field ? 'nowrap' : 'wrap',
 					alignItems: 'center',
 					columnGap: 8,
 					minHeight: 48,
 				}}
 			>
-				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-					<Typography variant="heading" style={{ flexShrink: 1 }}>
+				<View
+					style={{
+						flexDirection: 'row',
+						alignItems: 'center',
+						gap: 8,
+						maxWidth: field ? '60%' : '100%',
+					}}
+				>
+					<Typography variant={field ? 'body' : 'heading'} style={{ flexShrink: 1 }}>
 						{title}
 					</Typography>
-					<View style={open && { transform: [{ rotate: '180deg' }] }}>
-						<Glyph name="chevronDown" size={20} color={colors.mutedForeground} />
-					</View>
+					{field ? null : arrow}
 				</View>
-				{aside && !open ? (
+				{field || (aside && !open) ? (
 					<Typography
-						variant="meta"
-						color="mutedForeground"
-						style={{ flexGrow: 1, textAlign: 'right' }}
+						variant={field ? 'strong' : 'meta'}
+						color={field ? 'foreground' : 'mutedForeground'}
+						style={{ flexGrow: 1, flexShrink: 1, textAlign: 'right' }}
 					>
-						{aside}
+						{open ? null : aside}
 					</Typography>
 				) : null}
+				{field ? arrow : null}
 			</Tappable>
 			{open ? children : null}
 		</View>

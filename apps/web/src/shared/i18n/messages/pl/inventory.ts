@@ -80,7 +80,6 @@ export default {
 		title: 'Szybkie uzupełnianie',
 		description: 'Każde stuknięcie od razu zwiększa zapas.',
 		inStock: 'W domu: {amount}',
-		afterwards: 'potem {amount}',
 		done: 'Uzupełniono',
 		close: 'Zamknij',
 		failed: 'Nie udało się uzupełnić „{name}”',

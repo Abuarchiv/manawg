@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { InviteIcon, LinkOffIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/Toast';
+import { Fold } from '@/components/wg/Fold';
 import { LEAD_CARD, LEAD_WORDS, LeadPhoto } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SectionHead } from '@/components/wg/SectionHead';
@@ -25,8 +26,6 @@ import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
-
-const FIRST_ROWS = 3;
 
 /** The key to the flat: make an invitation, see the active ones, revoke them. */
 export function InvitesSection({
@@ -50,10 +49,8 @@ export function InvitesSection({
 		refresh,
 	} = useCachedFetch<InviteList>(listUrl, { memberId: identity.memberId });
 	const [revokingId, setRevokingId] = useState<string | null>(null);
-	const [showAll, setShowAll] = useState(false);
 	const busyRef = useRef(false);
 	const section = useRef<HTMLElement>(null);
-	const list = useRef<HTMLUListElement>(null);
 
 	async function revoke(id: string): Promise<void> {
 		if (busyRef.current) return;
@@ -80,7 +77,45 @@ export function InvitesSection({
 	}
 
 	const invites = data?.invites ?? [];
-	const shown = showAll ? invites : invites.slice(0, FIRST_ROWS);
+	const list = (
+		<ul aria-label={t('listLabel')}>
+			{invites.map((invite) => {
+				const creator = {
+					creator: invite.createdByName ? 'named' : 'former',
+					name: invite.createdByName ?? '',
+				};
+				return (
+					<li key={invite.id}>
+						<Row
+							lead={<MemberAvatar name={invite.createdByName ?? ''} size={40} />}
+							label={
+								<>
+									{t('createdBy', creator)}{' '}
+									<span className="text-meta font-normal text-muted-foreground">
+										{render(relativeTimeMessage(invite.createdAt, now, locale))}
+									</span>
+								</>
+							}
+							detail={t('usage', {
+								date: inviteDate(invite.expiresAt, locale),
+								used: String(invite.useCount),
+								max: String(invite.maxUses),
+							})}
+						>
+							<RemoveMenu
+								label={t('actionsAria', creator)}
+								action={t('revoke')}
+								icon={LinkOffIcon}
+								onSelect={() => void revoke(invite.id)}
+								busy={revokingId === invite.id}
+								disabled={revokingId !== null}
+							/>
+						</Row>
+					</li>
+				);
+			})}
+		</ul>
+	);
 
 	return (
 		<section
@@ -108,57 +143,12 @@ export function InvitesSection({
 					<AlertDescription>{t('loadFailed')}</AlertDescription>
 				</Alert>
 			)}
-			{invites.length > 0 && (
-				<ul ref={list} tabIndex={-1} aria-label={t('listLabel')} className="outline-none">
-					{shown.map((invite) => {
-						const creator = {
-							creator: invite.createdByName ? 'named' : 'former',
-							name: invite.createdByName ?? '',
-						};
-						return (
-							<li key={invite.id}>
-								<Row
-									lead={<MemberAvatar name={invite.createdByName ?? ''} size={40} />}
-									label={
-										<>
-											{t('createdBy', creator)}{' '}
-											<span className="text-meta font-normal text-muted-foreground">
-												{render(relativeTimeMessage(invite.createdAt, now, locale))}
-											</span>
-										</>
-									}
-									detail={t('usage', {
-										date: inviteDate(invite.expiresAt, locale),
-										used: String(invite.useCount),
-										max: String(invite.maxUses),
-									})}
-								>
-									<RemoveMenu
-										label={t('actionsAria', creator)}
-										action={t('revoke')}
-										icon={LinkOffIcon}
-										onSelect={() => void revoke(invite.id)}
-										busy={revokingId === invite.id}
-										disabled={revokingId !== null}
-									/>
-								</Row>
-							</li>
-						);
-					})}
-				</ul>
-			)}
-			{invites.length > shown.length && (
-				<Button
-					type="button"
-					variant="secondary"
-					className="self-start px-5"
-					onClick={() => {
-						setShowAll(true);
-						list.current?.focus({ preventScroll: true });
-					}}
-				>
-					{t('showAll', { count: String(invites.length) })}
-				</Button>
+			{invites.length > 2 ? (
+				<Fold title={t('listLabel')} aside={invites.length}>
+					{list}
+				</Fold>
+			) : (
+				invites.length > 0 && list
 			)}
 		</section>
 	);

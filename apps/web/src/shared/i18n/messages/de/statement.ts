@@ -21,7 +21,6 @@ export default {
 		asOf: 'Stand {date}',
 		transfer:
 			'{from, select, you {Du} other {{fromName}}} an {to, select, you {dich} other {{toName}}}',
-		openHint: 'Nach diesen Zahlungen sind alle quitt.',
 		settled: 'Alle sind quitt',
 		payers: 'Wer hat bezahlt',
 		you: 'Du',

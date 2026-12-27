@@ -25,7 +25,6 @@ export default {
 		asOf: 'Situação a {date}',
 		transfer:
 			'{from, select, you {Tu} other {{fromName}}} para {to, select, you {ti} other {{toName}}}',
-		openHint: 'Depois destes pagamentos, as contas ficam todas acertadas.',
 		settled: 'As contas estão todas acertadas',
 		payers: 'Quem pagou',
 		you: 'Tu',

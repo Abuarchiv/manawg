@@ -28,7 +28,7 @@ export default {
 		dateMissing: 'Tarih seç',
 		you: 'Sen',
 		payerYou: '{name} (sen)',
-		payerLocked: 'Mevcut bir giderde ödeyen değiştirilemez.',
+		payerLocked: 'Sonradan değiştirilemez.',
 	},
 	actions: {
 		loadServer: 'Sunucudaki sürümü yükle',

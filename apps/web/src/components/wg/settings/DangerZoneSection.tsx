@@ -17,9 +17,10 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { Fold } from '@/components/wg/Fold';
 import { MemberDeactivateDialog, type OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountDeleteSection } from '@/components/wg/settings/AccountDeleteSection';
-import { Group, Row, RowButton } from '@/components/wg/settings/rows';
+import { Row, RowButton } from '@/components/wg/settings/rows';
 import { deleteWgErrorMessage, subjectError } from '@/components/wg/settings/settings-errors';
 import type { Member, WgSummary } from '@/components/wg/WgContextProvider';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -129,7 +130,7 @@ export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSe
 
 	return (
 		<>
-			<Group title={t('title')}>
+			<Fold title={t('title')}>
 				<div>
 					{isAdmin || lastMember ? (
 						<Row
@@ -155,7 +156,7 @@ export function DangerZoneSection({ wg, members, identity, debts }: DangerZoneSe
 					)}
 					<AccountDeleteSection row />
 				</div>
-			</Group>
+			</Fold>
 
 			<AlertDialog
 				open={deleteStage !== 'idle'}

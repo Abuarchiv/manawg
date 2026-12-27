@@ -89,7 +89,6 @@ export default {
 	passwordChange: {
 		row: 'Passwort',
 		optional: 'Optional, der Code per E-Mail genügt',
-		action: 'Passwort festlegen oder ändern',
 		explain: 'Wir schicken dir einen Link an {email}. Damit legst du ein neues Passwort fest.',
 		submit: 'Link senden',
 		sent: 'Wir haben dir einen Link zum Festlegen oder Ändern des Passworts an {email} gesendet.',
@@ -144,7 +143,6 @@ export default {
 		usage: 'Gilt bis {date}, {used} von {max} genutzt',
 		renew: 'Neuen Link erstellen',
 		renewed: 'Neuer Link erstellt.',
-		showAll: 'Alle {count} anzeigen',
 	},
 	members: {
 		admin: 'Admin',
@@ -275,7 +273,7 @@ export default {
 			dayBefore: 'Auch am Vortag',
 		},
 		prefHints: {
-			reminders: 'Erinnerung an offene Beträge',
+			reminders: 'An offene Beträge',
 			inventory: 'Wenn etwas bald leer ist',
 			statementEmail: 'Einmal im Monat, am Ersten',
 		},
@@ -361,7 +359,6 @@ export default {
 			fallback: 'Export konnte nicht erstellt werden.',
 			invalidSection: 'Wähle einen gültigen CSV-Bereich.',
 		},
-		jsonFormat: 'als JSON-Datei',
 	},
 	debt: '{side, select, youOwe {Du schuldest {to}} owesYou {{from} schuldet dir} other {{from} schuldet {to}}}',
 	deactivate: {

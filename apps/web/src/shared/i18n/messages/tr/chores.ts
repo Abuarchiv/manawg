@@ -193,7 +193,7 @@ export default {
 	},
 	details: {
 		more: 'Diğer',
-		moreHint: 'Zahmet, not',
+		moreHint: 'Gecikme, zahmet, not',
 		schedule: 'Geç yapılırsa',
 		floating: 'Günü kaydır',
 		fixed: 'Günü koru',
@@ -208,7 +208,7 @@ export default {
 		current:
 			'{away, select, true {evde değil} other {{count, plural, =0 {planlanmış görev yok} one {# görev planlı} other {# görev planlı}}}}',
 		bestFor: 'Yeni görev için en uygun: {who, select, self {sen} other {{name}}}',
-		how: 'Sıra en az işi olana gelir. Zahmet ve sıklık hesaba katılır, o gün evde olmayan atlanır.',
+		how: 'Zahmet, sıklık ve evde olunmayan günler sayılır.',
 	},
 	absence: {
 		title: 'Evde olmayanlar',

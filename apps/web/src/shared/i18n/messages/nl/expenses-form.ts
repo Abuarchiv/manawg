@@ -28,7 +28,7 @@ export default {
 		dateMissing: 'Kies een datum',
 		you: 'Jij',
 		payerYou: '{name} (jij)',
-		payerLocked: 'Bij een bestaande uitgave kan de betaler niet worden gewijzigd.',
+		payerLocked: 'Dit kan later niet meer worden gewijzigd.',
 	},
 	actions: {
 		loadServer: 'Serverversie laden',

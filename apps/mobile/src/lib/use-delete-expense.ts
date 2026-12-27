@@ -4,19 +4,18 @@ import { hasSettledShares } from '@/features/expenses/expense-delete-guard';
 import { expenseActionError } from '@/features/expenses/expense-errors';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
 import type { Expense } from '@/features/expenses/expense-types';
-import type { Message, MessageKey } from '@/shared/i18n/message';
+import type { Message } from '@/shared/i18n/message';
 import { api, errorCode } from '~/lib/api';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 
-/** Why the server would refuse to delete this expense, or null when it may go. */
-export function deleteBarrier(expense: Expense, memberId: string): MessageKey | null {
+/** Whether the server would let this member delete the expense. */
+export function canDelete(expense: Expense, memberId: string): boolean {
 	const involved =
 		expense.paidByMemberId === memberId ||
 		expense.splits.some((split) => split.debtorMemberId === memberId);
-	if (!involved) return 'expenses.notices.deleteForbidden';
-	return hasSettledShares(expense) ? 'expenses.errors.hasSettledShares' : null;
+	return involved && !hasSettledShares(expense);
 }
 
 export function useDeleteExpense({ onDeleted }: { onDeleted: () => void }) {

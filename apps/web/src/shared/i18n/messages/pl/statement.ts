@@ -25,7 +25,6 @@ export default {
 		asOf: 'Stan na {date}',
 		transfer:
 			'{from, select, you {Ty} other {{fromName}}} → {to, select, you {ty} other {{toName}}}',
-		openHint: 'Po tych płatnościach wszystko będzie rozliczone.',
 		settled: 'Wszystko rozliczone',
 		payers: 'Kto płacił',
 		you: 'Ty',

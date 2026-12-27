@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl';
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useState } from 'react';
 import { Switch } from '@/components/animate-ui/components/base/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DrawerFooter } from '@/components/ui/drawer';
 import { DetailRow } from '@/components/wg/DetailRow';
+import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { DayStrip } from '@/features/events/components/DayStrip';
@@ -130,6 +131,8 @@ export function EventForm({
 	const t = useTranslations('events.form');
 	const { identity } = useWg();
 	const errorId = `${idPrefix}-error`;
+	// A place or a note that is there already may be what somebody came to change.
+	const [moreOpen, setMoreOpen] = useState(Boolean(values.location || values.description));
 	const { title, startsAt, endsAt, allDay } = values;
 	const startDay = datePart(startsAt);
 	const endInvalid = error?.field === 'endsAt';
@@ -247,25 +250,33 @@ export function EventForm({
 							</FieldError>
 						)}
 						{recurrence}
-						<TextRow
-							id={`${idPrefix}-location`}
-							label={t('location')}
-							placeholder={t('locationPlaceholder')}
-							value={values.location}
-							onChange={(location) => onChange({ location })}
-							maxLength={EVENT_LOCATION_MAX}
+						<FormDisclosure
+							label={t('more')}
+							value={moreOpen ? '' : t('moreHint')}
+							open={moreOpen}
+							onOpenChange={setMoreOpen}
 							disabled={busy}
-							oneLine
-						/>
-						<TextRow
-							id={`${idPrefix}-description`}
-							label={t('note')}
-							placeholder={t('note')}
-							value={values.description}
-							onChange={(description) => onChange({ description })}
-							maxLength={EVENT_DESCRIPTION_MAX}
-							disabled={busy}
-						/>
+						>
+							<TextRow
+								id={`${idPrefix}-location`}
+								label={t('location')}
+								placeholder={t('locationPlaceholder')}
+								value={values.location}
+								onChange={(location) => onChange({ location })}
+								maxLength={EVENT_LOCATION_MAX}
+								disabled={busy}
+								oneLine
+							/>
+							<TextRow
+								id={`${idPrefix}-description`}
+								label={t('note')}
+								placeholder={t('note')}
+								value={values.description}
+								onChange={(description) => onChange({ description })}
+								maxLength={EVENT_DESCRIPTION_MAX}
+								disabled={busy}
+							/>
+						</FormDisclosure>
 					</div>
 				</div>
 			</div>

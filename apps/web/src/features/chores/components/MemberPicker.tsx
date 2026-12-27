@@ -76,7 +76,7 @@ export function MemberPicker({
 							) : (
 								<span
 									aria-hidden
-									className="flex size-13 items-center justify-center rounded-full border-2 border-dashed border-input"
+									className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-input"
 								/>
 							)}
 						</span>

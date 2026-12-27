@@ -42,12 +42,6 @@ const es: NativeMessages = {
 	choreLess: 'Intervalo más corto',
 	choreMore: 'Intervalo más largo',
 	choreTitleMissing: 'Ponle un nombre a la tarea.',
-	choreQuoted: '«{title}»',
-	choreUntitled: 'La tarea',
-	choreStart: '{day, select, today {hoy} tomorrow {mañana} other {el {weekday}}}',
-	choreSummary: '{title} toca {cadence} desde {start}.',
-	choreStarter:
-		'{who, select, self {Empiezas tú.} nobody {Aún no se sabe quién empieza.} other {Empieza {name}.}}',
 	choreAdded: '«{title}» está en el plan de limpieza.',
 	choreFailed: 'No se ha podido marcar «{title}» como hecha',
 	offline: 'Sin conexión. Ves el último estado.',

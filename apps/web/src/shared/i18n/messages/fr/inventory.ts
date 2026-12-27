@@ -78,7 +78,6 @@ export default {
 		title: 'Réassort rapide',
 		description: 'Chaque toucher augmente le stock immédiatement.',
 		inStock: '{amount} en stock',
-		afterwards: 'puis {amount}',
 		done: 'Stock refait',
 		close: 'Fermer',
 		failed: 'Impossible de réapprovisionner «\u00a0{name}\u00a0»',

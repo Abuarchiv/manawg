@@ -11,7 +11,6 @@ import { ThingTile } from '@/components/ui/thing';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import {
-	clampQuantity,
 	type InventoryItemDto,
 	type InventoryMutationItemDto,
 	quickRestockCandidates,
@@ -178,20 +177,7 @@ export function QuickRestockSheet({
 																{t('inStock', { amount: stockText })}
 															</span>
 														) : (
-															<>
-																{/* A line breaks between now and then, not inside one of them. */}
-																<span className="inline-block">
-																	{t('inStock', { amount: stockText })},
-																</span>{' '}
-																<span className="inline-block">
-																	{t('afterwards', {
-																		amount: quantityText(
-																			clampQuantity(item.quantity + amount),
-																			item.unit,
-																		),
-																	})}
-																</span>
-															</>
+															t('inStock', { amount: stockText })
 														)}
 													</span>
 												</span>

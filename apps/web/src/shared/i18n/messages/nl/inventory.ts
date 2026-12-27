@@ -78,7 +78,6 @@ export default {
 		title: 'Snel aanvullen',
 		description: 'Elke tik voegt direct iets aan de voorraad toe.',
 		inStock: '{amount} in huis',
-		afterwards: 'daarna {amount}',
 		done: 'Aangevuld',
 		close: 'Sluiten',
 		failed: '“{name}” kon niet worden aangevuld',

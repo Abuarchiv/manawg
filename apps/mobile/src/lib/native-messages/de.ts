@@ -43,12 +43,6 @@ const de = {
 	choreLess: 'Abstand verkürzen',
 	choreMore: 'Abstand verlängern',
 	choreTitleMissing: 'Gib der Aufgabe einen Namen.',
-	choreQuoted: '„{title}“',
-	choreUntitled: 'Die Aufgabe',
-	choreStart: '{day, select, today {heute} tomorrow {morgen} other {{weekday}}}',
-	choreSummary: '{title} ist ab {start} {cadence} dran.',
-	choreStarter:
-		'{who, select, self {Du fängst an.} nobody {Wer anfängt, ist noch offen.} other {{name} fängt an.}}',
 	choreAdded: '„{title}“ steht im Putzplan.',
 	choreFailed: '„{title}“ konnte nicht abgehakt werden',
 	offline: 'Keine Verbindung. Du siehst den letzten Stand.',

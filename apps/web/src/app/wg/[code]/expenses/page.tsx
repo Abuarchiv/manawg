@@ -138,9 +138,9 @@ export default function ExpensesPage() {
 	const statementHref = `${page.wgBaseHref}/statement`;
 
 	function openForm(category?: ExpenseCategory): void {
-		if (category) form.setCategory(category);
 		haptic('light');
-		setShowForm(true);
+		form.startNew();
+		if (category) form.setCategory(category);
 	}
 
 	function onMoneyMoved(message?: string): void {
@@ -154,7 +154,10 @@ export default function ExpensesPage() {
 			category={form.category}
 			amountText={form.amountStr}
 			currency={page.formCurrency}
-			onOpen={() => openForm()}
+			onOpen={() => {
+				haptic('light');
+				setShowForm(true);
+			}}
 		/>
 	);
 

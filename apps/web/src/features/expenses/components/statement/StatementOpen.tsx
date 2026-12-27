@@ -136,7 +136,6 @@ export function StatementOpen({
 							</li>
 						))}
 					</ul>
-					<p className="text-meta text-pretty text-muted-foreground">{t('openHint')}</p>
 				</>
 			)}
 			{settling && (

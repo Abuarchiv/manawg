@@ -8,6 +8,7 @@ import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/Toast';
+import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { InviteByMailForm } from '@/components/wg/InviteByMailForm';
 import { type CreatedInvite, inviteShareMessage, shareInvite } from '@/components/wg/invite-share';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -58,6 +59,8 @@ function InviteTicket({ link }: { link: InviteLink }) {
 	const { data, error: listError } = useCachedFetch<InviteList>(inviteListUrl(wg.shareCode), {
 		memberId: identity.memberId,
 	});
+	const tMail = useTranslations('shell.inviteMail');
+	const [mailOpen, setMailOpen] = useState(false);
 	const { invite, error } = link;
 	const [copiedId, setCopiedId] = useState<string | null>(null);
 	const copied = copiedId !== null && copiedId === invite?.id;
@@ -152,7 +155,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 					</div>
 				)}
 				{invite && (
-					<div className="-mb-2 grid justify-items-start gap-1">
+					<div className="-mb-2 grid grid-cols-1 justify-items-start gap-1">
 						<button
 							type="button"
 							tabIndex={0}
@@ -160,7 +163,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 							onClick={() => void copy(invite)}
 							className="flex min-h-15 w-full items-center gap-3 rounded-3xl bg-secondary py-2.5 pr-3 pl-5 text-left outline-none transition-transform duration-150 focus-visible:ring-3 focus-visible:ring-ring motion-safe:active:scale-[0.98]"
 						>
-							<span className="line-clamp-2 min-w-0 flex-1 text-meta break-all">
+							<span className="min-w-0 flex-1 truncate text-meta">
 								{invite.url.replace(/^https?:\/\//, '')}
 							</span>
 							<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background">
@@ -187,13 +190,21 @@ function InviteTicket({ link }: { link: InviteLink }) {
 					</div>
 				)}
 
-				{!data && !listError && <Skeleton className="mb-11 h-16 shrink-0 rounded-3xl" />}
+				{!data && !listError && <Skeleton className="h-13 shrink-0 rounded-3xl" />}
 				{data?.mailConfigured && (
-					<InviteByMailForm
-						shareCode={wg.shareCode}
-						memberId={identity.memberId}
-						onSent={() => void link.refreshList()}
-					/>
+					<FormDisclosure
+						label={tMail('label')}
+						value=""
+						open={mailOpen}
+						onOpenChange={setMailOpen}
+						disabled={false}
+					>
+						<InviteByMailForm
+							shareCode={wg.shareCode}
+							memberId={identity.memberId}
+							onSent={() => void link.refreshList()}
+						/>
+					</FormDisclosure>
 				)}
 			</div>
 			<DrawerFooter className="pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">

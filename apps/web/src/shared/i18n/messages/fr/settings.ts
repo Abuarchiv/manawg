@@ -92,7 +92,6 @@ export default {
 	passwordChange: {
 		row: 'Mot de passe',
 		optional: 'Facultatif, le code par e-mail suffit',
-		action: 'Définir ou modifier le mot de passe',
 		explain: 'Nous enverrons un lien à {email}. Il te permet de définir un nouveau mot de passe.',
 		submit: 'Envoyer le lien',
 		sent: 'Nous avons envoyé à {email} un lien pour définir ou modifier ton mot de passe.',
@@ -147,7 +146,6 @@ export default {
 		usage: 'Valable jusqu’au {date}, utilisations\u00a0: {used} sur {max}',
 		renew: 'Créer un nouveau lien',
 		renewed: 'Nouveau lien créé.',
-		showAll: 'Tout afficher ({count})',
 	},
 	members: {
 		admin: 'Admin',
@@ -278,7 +276,7 @@ export default {
 			dayBefore: 'La veille aussi',
 		},
 		prefHints: {
-			reminders: 'Rappel des montants à régler',
+			reminders: 'Pour les montants à régler',
 			inventory: 'Quand une réserve baisse',
 			statementEmail: 'Une fois par mois, le 1er',
 		},
@@ -368,7 +366,6 @@ export default {
 			fallback: 'Impossible de créer l’export.',
 			invalidSection: 'Choisis une rubrique CSV valide.',
 		},
-		jsonFormat: 'en fichier JSON',
 	},
 	debt: '{side, select, youOwe {Tu dois à {to}} owesYou {{from} te doit} other {{from} doit à {to}}}',
 	deactivate: {

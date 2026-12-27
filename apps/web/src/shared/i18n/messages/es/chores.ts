@@ -196,7 +196,7 @@ export default {
 	},
 	details: {
 		more: 'Más',
-		moreHint: 'Esfuerzo, nota',
+		moreHint: 'Retraso, esfuerzo, nota',
 		schedule: 'Si se hace tarde',
 		floating: 'Mover el día',
 		fixed: 'Mantener el día',
@@ -211,7 +211,7 @@ export default {
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarea prevista} other {# tareas previstas}}}}',
 		bestFor: 'Una tarea nueva, mejor para {who, select, self {ti} other {{name}}}',
-		how: 'Le toca a quien menos tiene que hacer. Cuentan el esfuerzo y la frecuencia, y se omite a quien está ausente ese día.',
+		how: 'Cuentan el esfuerzo, la frecuencia y las ausencias.',
 	},
 	absence: {
 		title: 'Ausencias',

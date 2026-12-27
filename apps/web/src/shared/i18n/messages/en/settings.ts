@@ -91,7 +91,6 @@ export default {
 	passwordChange: {
 		row: 'Password',
 		optional: 'Optional, the code by email is enough',
-		action: 'Set or change password',
 		explain: 'We will send a link to {email}. Use it to set a new password.',
 		submit: 'Send link',
 		sent: 'We have sent a link to set or change your password to {email}.',
@@ -146,7 +145,6 @@ export default {
 		usage: 'Valid until {date}, {used} of {max} used',
 		renew: 'Create a new link',
 		renewed: 'New link created.',
-		showAll: 'Show all {count}',
 	},
 	members: {
 		admin: 'Admin',
@@ -274,7 +272,7 @@ export default {
 			dayBefore: 'Day before too',
 		},
 		prefHints: {
-			reminders: 'Reminder about open amounts',
+			reminders: 'About open amounts',
 			inventory: 'When something is running low',
 			statementEmail: 'Once a month, on the 1st',
 		},
@@ -362,7 +360,6 @@ export default {
 			fallback: 'The export could not be created.',
 			invalidSection: 'Choose a valid CSV section.',
 		},
-		jsonFormat: 'as a JSON file',
 	},
 	debt: '{side, select, youOwe {You owe {to}} owesYou {{from} owes you} other {{from} owes {to}}}',
 	deactivate: {

@@ -282,16 +282,32 @@ export function useExpenseForm({
 	}
 
 	/** Editing takes over the form: a draft kept in it waits until that is done. */
-	function setDraftAside(): void {
+	function beginEdit(): void {
 		const draft = draftKept && readDraft<ExpenseDraft>(draftKey);
 		if (draft) writeDraft(asideKey, draft);
 		setDraftKept(false);
+		setRecurringSourceId(null);
+		setPendingPrefill(null);
+		setFormError(null);
+		setConflictExpenseId(null);
+		clearQueued();
+		setInvalidEditDraft(false);
+		setShowForm(true);
+	}
+
+	/** "New" never goes on with an edit that was left open: that waits like any other draft. */
+	function startNew(): void {
+		const edit = editingExpense && !queueEditId && !pendingPrefill;
+		const draft = edit && readDraft<ExpenseDraft>(draftKey);
+		if (draft) {
+			resetForm();
+			writeDraft(asideKey, draft);
+		}
+		setShowForm(true);
 	}
 
 	function startEdit(expense: Expense): void {
-		setDraftAside();
-		setRecurringSourceId(null);
-		setPendingPrefill(null);
+		beginEdit();
 		setDescriptionState(expense.description);
 		setCategory(expense.category);
 		setAmountStr(formatCentsInput(expense.amountCents, locale));
@@ -304,20 +320,10 @@ export function useExpenseForm({
 			occurredOn: isoToInputDate(expense.occurredAt),
 			participantIds: participants ? participantsOrAll(participants, members) : null,
 		});
-		if (participants) {
-			setSplitMode('equal');
-			setManualSplits({});
-		} else {
-			setSplitMode('manual');
-			setManualSplits(splitsToManualInput(expense.splits, locale));
-		}
-		setFormError(null);
-		setConflictExpenseId(null);
-		clearQueued();
+		setSplitMode(participants ? 'equal' : 'manual');
+		setManualSplits(participants ? {} : splitsToManualInput(expense.splits, locale));
 		setEditingExpense({ id: expense.id, updatedAt: expense.updatedAt, currency: expense.currency });
 		setEditingRecurringExpense(null);
-		setInvalidEditDraft(false);
-		setShowForm(true);
 	}
 
 	/** Keeps the draft; the next save checks against the current server version. */
@@ -326,9 +332,7 @@ export function useExpenseForm({
 	}
 
 	function startRecurringEdit(template: RecurringExpense): void {
-		setDraftAside();
-		setRecurringSourceId(null);
-		setPendingPrefill(null);
+		beginEdit();
 		setDescriptionState(template.description);
 		setCategory(template.category);
 		setAmountStr(formatCentsInput(template.amountCents, locale));
@@ -340,13 +344,9 @@ export function useExpenseForm({
 		setSplitMode(weights ? 'shares' : 'manual');
 		setManualSplits(weights ?? splitsToManualInput(template.splits, locale));
 		extras.reset();
-		clearQueued();
 		setRecurringIntervalMonths(template.intervalMonths);
 		setEditingExpense(null);
-		setInvalidEditDraft(false);
 		setEditingRecurringExpense(template);
-		setFormError(null);
-		setShowForm(true);
 	}
 
 	return {
@@ -388,10 +388,10 @@ export function useExpenseForm({
 			setDraftKept(true);
 			setShowForm(false);
 		},
-		acceptPendingPrefill: () => {
-			if (pendingPrefill) applyPrefill(pendingPrefill);
-		},
+		acceptPendingPrefill: () => pendingPrefill && applyPrefill(pendingPrefill),
 		resetForm,
+		draftHydrated,
+		startNew,
 		startEdit,
 		rebaseEdit,
 		startRecurringEdit,

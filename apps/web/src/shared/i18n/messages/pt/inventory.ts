@@ -80,7 +80,6 @@ export default {
 		title: 'Reposição rápida',
 		description: 'Cada toque aumenta logo o stock.',
 		inStock: '{amount} em casa',
-		afterwards: 'depois {amount}',
 		done: 'Reposto',
 		close: 'Fechar',
 		failed: 'Não foi possível repor “{name}”',

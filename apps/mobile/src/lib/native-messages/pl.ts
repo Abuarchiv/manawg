@@ -46,12 +46,6 @@ const pl: NativeMessages = {
 	choreLess: 'Skróć odstęp',
 	choreMore: 'Wydłuż odstęp',
 	choreTitleMissing: 'Nadaj zadaniu nazwę.',
-	choreQuoted: '„{title}”',
-	choreUntitled: 'Zadanie',
-	choreStart: '{day, select, today {dziś} tomorrow {jutro} other {{weekday}}}',
-	choreSummary: '{title}: {cadence}, pierwszy termin: {start}.',
-	choreStarter:
-		'{who, select, self {Zaczynasz ty.} nobody {Jeszcze nie wiadomo, kto zaczyna.} other {Zaczyna {name}.}}',
 	choreAdded: '„{title}” jest już w grafiku sprzątania.',
 	choreFailed: 'Nie udało się odhaczyć „{title}”',
 	offline: 'Brak połączenia. Widzisz ostatni stan.',

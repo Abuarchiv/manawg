@@ -78,7 +78,6 @@ export default {
 		title: 'Quick restock',
 		description: 'Each tap adds to the stock right away.',
 		inStock: '{amount} in stock',
-		afterwards: 'then {amount}',
 		done: 'Restocked',
 		close: 'Close',
 		failed: '“{name}” could not be restocked',

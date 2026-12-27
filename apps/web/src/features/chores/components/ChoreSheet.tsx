@@ -199,8 +199,9 @@ function SheetBody({
 					</DropdownMenu>
 				}
 			/>
-			{/* The lines run out softly above the buttons, so it shows that there is more. */}
-			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pb-3">
+			{/* The lines run out softly above the buttons, so it shows that there is more. The space above
+			    the panel belongs to the scroller, or its edge would cut off the thing that looks out. */}
+			<div className="-mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pt-3 pb-3">
 				<Hero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo}>
 					<span className="font-semibold">
 						<span className="sr-only">{t('assigned')}: </span>

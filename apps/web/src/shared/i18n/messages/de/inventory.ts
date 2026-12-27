@@ -70,7 +70,6 @@ export default {
 		title: 'Schnell nachfüllen',
 		description: 'Jeder Tipp erhöht den Vorrat sofort.',
 		inStock: '{amount} da',
-		afterwards: 'danach {amount}',
 		done: 'Nachgefüllt',
 		close: 'Schließen',
 		failed: '„{name}“ konnte nicht nachgefüllt werden',

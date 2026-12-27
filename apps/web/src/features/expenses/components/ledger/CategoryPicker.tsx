@@ -1,17 +1,17 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { ThingPhoto } from '@/components/ui/thing';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import { cn } from '@/shared/lib/cn';
 import { CATEGORY_THINGS } from './expense-picture';
 
 /** The fallback comes first: a new expense starts on it. */
-const STRIP = [...EXPENSE_CATEGORIES].sort((a, b) => Number(b === 'other') - Number(a === 'other'));
+const ORDER = [...EXPENSE_CATEGORIES].sort((a, b) => Number(b === 'other') - Number(a === 'other'));
 
-/** The categories as pictures to swipe through; native radios bring the arrow keys along. */
-export function CategoryStrip({
+/** The categories as pictures, all in sight; native radios bring the arrow keys along. */
+export function CategoryPicker({
 	id,
 	value,
 	onChange,
@@ -28,31 +28,17 @@ export function CategoryStrip({
 	const t = useTranslations('expenses-form.fields');
 	const tCategories = useTranslations('expenses.categories');
 	const name = useId();
-	const stripRef = useRef<HTMLDivElement>(null);
-	// The category follows a known description, so the chosen one can lie outside the strip.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: runs when another category is chosen
-	useEffect(() => {
-		const strip = stripRef.current;
-		const chosen = strip?.querySelector('input:checked')?.parentElement;
-		if (!strip || !chosen) return;
-		const frame = strip.getBoundingClientRect();
-		const tile = chosen.getBoundingClientRect();
-		if (tile.left >= frame.left && tile.right <= frame.right) return;
-		strip.scrollLeft += tile.left - frame.left - (frame.width - tile.width) / 2;
-	}, [value]);
 	return (
 		<div
-			ref={stripRef}
 			id={id}
 			role="radiogroup"
 			aria-label={t('category')}
-			data-base-ui-swipe-ignore="x"
-			className="-mx-5 flex shrink-0 animate-in gap-1 overflow-x-auto px-5 py-1 duration-200 [scrollbar-width:none] fade-in-0 slide-in-from-top-2"
+			className="grid shrink-0 animate-in grid-cols-3 gap-x-1 gap-y-3 py-1 duration-200 fade-in-0 slide-in-from-top-2"
 		>
-			{STRIP.map((code) => (
+			{ORDER.map((code) => (
 				<label
 					key={code}
-					className="group/tile relative flex w-21 shrink-0 cursor-pointer flex-col items-center gap-1.5 text-center select-none has-disabled:cursor-default has-disabled:opacity-50 motion-safe:transition-transform motion-safe:active:scale-95"
+					className="group/tile relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 text-center select-none has-disabled:cursor-default has-disabled:opacity-50 motion-safe:transition-transform motion-safe:active:scale-95"
 				>
 					<input
 						type="radio"
@@ -70,7 +56,7 @@ export function CategoryStrip({
 					/>
 					<span
 						className={cn(
-							'relative flex size-[68px] items-center justify-center rounded-full ring-transparent ring-inset transition-[background-color,box-shadow] duration-200',
+							'relative flex size-18 items-center justify-center rounded-full ring-transparent ring-inset transition-[background-color,box-shadow] duration-200',
 							'group-has-checked/tile:ring-[2.5px] group-has-checked/tile:ring-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring',
 							'bg-secondary',
 						)}

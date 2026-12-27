@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { ThingPhoto } from '@/components/ui/thing';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -43,14 +43,6 @@ export function AnnouncementFields({
 }) {
 	const locale = useLocale() as Locale;
 	const t = useTranslations('pinboard');
-	const kindsRef = useRef<HTMLDivElement>(null);
-	// The chosen kind can lie beyond the edge of its line. Only the line scrolls, never the sheet.
-	useEffect(() => {
-		const line = kindsRef.current;
-		const chosen = line?.querySelector<HTMLElement>(`[data-kind=${kind}]`);
-		if (line && chosen)
-			line.scrollLeft = chosen.offsetLeft - (line.clientWidth - chosen.clientWidth) / 2;
-	}, [kind]);
 	const thing = hasImage ? undefined : boardThing({ kind, imageUrl: null }, content, locale);
 	return (
 		<>
@@ -100,33 +92,26 @@ export function AnnouncementFields({
 				</div>
 			</div>
 			{children}
-			{/* One line that scrolls; the padding keeps the focus ring inside it. */}
-			<div
-				ref={kindsRef}
-				className="relative -mx-5 -my-1 shrink-0 overflow-x-auto px-5 py-1 [scrollbar-width:none] motion-safe:scroll-smooth"
+			<ToggleGroup
+				value={[kind]}
+				onValueChange={(values) => {
+					const selected = ANNOUNCEMENT_KINDS.find((option) => option === values[0]);
+					if (selected) onKindChange(selected);
+				}}
+				disabled={busy}
+				aria-label={t('fields.kind')}
+				className="shrink-0"
 			>
-				<ToggleGroup
-					value={[kind]}
-					onValueChange={(values) => {
-						const selected = ANNOUNCEMENT_KINDS.find((option) => option === values[0]);
-						if (selected) onKindChange(selected);
-					}}
-					disabled={busy}
-					aria-label={t('fields.kind')}
-					className="max-w-none flex-nowrap"
-				>
-					{ANNOUNCEMENT_KINDS.map((option) => (
-						<ToggleGroupItem
-							key={option}
-							value={option}
-							data-kind={option}
-							className="max-w-none shrink-0 bg-secondary whitespace-nowrap aria-pressed:bg-foreground aria-pressed:text-background"
-						>
-							{t(`kind.${option}`)}
-						</ToggleGroupItem>
-					))}
-				</ToggleGroup>
-			</div>
+				{ANNOUNCEMENT_KINDS.map((option) => (
+					<ToggleGroupItem
+						key={option}
+						value={option}
+						className="bg-secondary aria-pressed:bg-foreground aria-pressed:text-background"
+					>
+						{t(`kind.${option}`)}
+					</ToggleGroupItem>
+				))}
+			</ToggleGroup>
 		</>
 	);
 }

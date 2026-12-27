@@ -90,7 +90,6 @@ export default {
 	passwordChange: {
 		row: 'Hasło',
 		optional: 'Opcjonalne, wystarczy kod z e-maila',
-		action: 'Ustaw lub zmień hasło',
 		explain: 'Wyślemy link na adres {email}. Za jego pomocą ustawisz nowe hasło.',
 		submit: 'Wyślij link',
 		sent: 'Wysłaliśmy na adres {email} link do ustawienia lub zmiany hasła.',
@@ -145,7 +144,6 @@ export default {
 		usage: 'Ważne do {date}, wykorzystano {used} z {max}',
 		renew: 'Utwórz nowy link',
 		renewed: 'Utworzono nowy link.',
-		showAll: 'Pokaż wszystkie ({count})',
 	},
 	members: {
 		admin: 'Admin',
@@ -275,7 +273,7 @@ export default {
 			dayBefore: 'Też dzień wcześniej',
 		},
 		prefHints: {
-			reminders: 'Przypomnienie o kwotach do zapłaty',
+			reminders: 'O kwotach do zapłaty',
 			inventory: 'Gdy coś się kończy',
 			statementEmail: 'Raz w miesiącu, pierwszego dnia',
 		},
@@ -364,7 +362,6 @@ export default {
 			fallback: 'Nie udało się utworzyć eksportu.',
 			invalidSection: 'Wybierz prawidłowy dział CSV.',
 		},
-		jsonFormat: 'jako plik JSON',
 	},
 	debt: '{side, select, youOwe {Masz dług u: {to}} owesYou {{from} ma u ciebie dług} other {{from} ma dług u: {to}}}',
 	deactivate: {

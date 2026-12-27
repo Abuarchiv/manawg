@@ -194,7 +194,7 @@ export default {
 	},
 	details: {
 		more: 'Więcej',
-		moreHint: 'Nakład pracy, notatka',
+		moreHint: 'Opóźnienie, nakład pracy, notatka',
 		schedule: 'Przy opóźnieniu',
 		floating: 'Przesuń dzień',
 		fixed: 'Zachowaj dzień',
@@ -209,7 +209,7 @@ export default {
 		current:
 			'{away, select, true {poza domem} other {{count, plural, =0 {nic w planie} one {# zadanie w planie} few {# zadania w planie} many {# zadań w planie} other {# zadania w planie}}}}',
 		bestFor: 'Najlepsza osoba do nowego zadania: {who, select, self {ty} other {{name}}}',
-		how: 'Następna kolej przypada osobie, która ma najmniej do zrobienia. Liczą się nakład pracy i częstotliwość, a osoby nieobecne danego dnia są pomijane.',
+		how: 'Liczą się nakład pracy, częstotliwość i nieobecność.',
 	},
 	absence: {
 		title: 'Nieobecności',

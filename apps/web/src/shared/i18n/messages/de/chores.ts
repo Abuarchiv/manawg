@@ -192,7 +192,7 @@ export default {
 	},
 	details: {
 		more: 'Mehr',
-		moreHint: 'Aufwand, Notiz',
+		moreHint: 'Verspätung, Aufwand, Notiz',
 		schedule: 'Bei Verspätung',
 		floating: 'Tag verschieben',
 		fixed: 'Tag behalten',
@@ -207,7 +207,7 @@ export default {
 		current:
 			'{away, select, true {abwesend} other {{count, plural, =0 {gerade frei} one {# Aufgabe im Plan} other {# Aufgaben im Plan}}}}',
 		bestFor: 'Neue Aufgabe am besten für {who, select, self {dich} other {{name}}}',
-		how: 'Wer am wenigsten zu tun hat, ist als Nächstes dran. Aufwand und Häufigkeit zählen, wer an dem Tag weg ist, wird übersprungen.',
+		how: 'Aufwand, Häufigkeit und Abwesenheit zählen.',
 	},
 	absence: {
 		title: 'Abwesenheiten',

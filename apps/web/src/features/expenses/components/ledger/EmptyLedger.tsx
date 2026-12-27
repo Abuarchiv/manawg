@@ -5,9 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ImportIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
-import { CARD_PICTURE } from '@/components/wg/ThingCard';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
-import { cn } from '@/shared/lib/cn';
 import { CATEGORY_THINGS } from './expense-picture';
 import { hideBrokenPhoto } from './photo-place';
 
@@ -47,7 +45,7 @@ export function EmptyLedger({
 							onClick={() => onAdd(category)}
 							className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-2xl text-center text-sm leading-tight font-semibold hyphens-auto outline-none [hyphenate-limit-chars:auto_5] [overflow-wrap:anywhere] focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.96]"
 						>
-							<span className={cn(CARD_PICTURE, 'flex items-center justify-center')}>
+							<span className="flex aspect-square w-full items-center justify-center">
 								<ThingPhoto thing={CATEGORY_THINGS[category]} box={96} />
 							</span>
 							{tCategories(category)}

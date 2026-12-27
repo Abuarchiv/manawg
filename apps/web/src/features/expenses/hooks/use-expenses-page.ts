@@ -116,7 +116,6 @@ export function useExpensesPage() {
 		expenses,
 		recurringExpenses,
 	});
-	const { setShowForm } = form;
 
 	const ctx: ExpensePageContext = {
 		wg,
@@ -145,9 +144,11 @@ export function useExpensesPage() {
 	const expenseSubmit = useExpenseSubmit(ctx, form, support, recurring);
 	const rowActions = useExpenseRowActions(ctx);
 
+	const startNew = useStableCallback(form.startNew);
+	const { draftHydrated } = form;
 	useEffect(() => {
-		if (openNewExpense) setShowForm(true);
-	}, [openNewExpense, setShowForm]);
+		if (openNewExpense && draftHydrated) startNew();
+	}, [openNewExpense, draftHydrated, startNew]);
 
 	useClearDeepLinkOnClose(form.showForm);
 

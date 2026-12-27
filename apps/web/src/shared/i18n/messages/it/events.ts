@@ -85,6 +85,8 @@ export default {
 		location: 'Luogo',
 		locationPlaceholder: 'Luogo, es. cucina',
 		note: 'Nota',
+		more: 'Altro',
+		moreHint: 'Luogo, nota',
 		fromTitle: 'Dal titolo: {when}',
 		removeSuggestion: 'Rimuovi suggerimento',
 		errors: {
@@ -183,8 +185,7 @@ export default {
 		androidTitle: 'Google Calendar',
 		androidSteps:
 			'Apri Google Calendar nel browser di un computer. Fai clic sul più accanto ad «Altri calendari», scegli «Da URL» e incolla il link. Il calendario compare poi anche sul telefono.',
-		scopeNote:
-			'Sono inclusi solo gli eventi di casa. I compiti del piano pulizie restano in ManaWG.',
+		scopeNote: 'I compiti di pulizia non sono inclusi.',
 		create: 'Crea link',
 		rotateTitle: 'Rinnovare il link?',
 		rotateBody:

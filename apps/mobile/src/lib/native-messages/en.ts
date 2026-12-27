@@ -42,12 +42,6 @@ const en: NativeMessages = {
 	choreLess: 'Shorter interval',
 	choreMore: 'Longer interval',
 	choreTitleMissing: 'Give the chore a name.',
-	choreQuoted: '“{title}”',
-	choreUntitled: 'The chore',
-	choreStart: '{day, select, today {today} tomorrow {tomorrow} other {{weekday}}}',
-	choreSummary: '{title} is due {cadence}, starting {start}.',
-	choreStarter:
-		'{who, select, self {You start.} nobody {Nobody is down to start yet.} other {{name} starts.}}',
 	choreAdded: '“{title}” is on the rota.',
 	choreFailed: '“{title}” could not be ticked off',
 	offline: 'No connection. This is the last known state.',

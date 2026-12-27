@@ -16,7 +16,7 @@ import { usePeople } from '~/lib/people';
 import { useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE } from '~/lib/theme';
-import { deleteBarrier, useDeleteExpense } from '~/lib/use-delete-expense';
+import { canDelete, useDeleteExpense } from '~/lib/use-delete-expense';
 
 export default function ExpenseDetail() {
 	const t = useT();
@@ -54,7 +54,6 @@ function Details({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
-	const barrier = deleteBarrier(expense, flat.memberId);
 	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	const nameOf = (id: string) =>
 		id === flat.memberId ? t('expenses.row.you') : (find(id)?.name ?? t('common.unknownPerson'));
@@ -130,22 +129,17 @@ function Details({ expense }: { expense: Expense }) {
 					{t(`expenses.categories.${expense.category}`)}
 				</Fact>
 			</View>
-			{barrier ? (
-				<Typography variant="meta" color="mutedForeground">
-					{t(barrier)}
-				</Typography>
-			) : (
+			{canDelete(expense, flat.memberId) ? (
 				<View style={{ gap: 12 }}>
 					<ErrorText>{error ? t(error) : null}</ErrorText>
 					<Button
-						variant="destructive"
-						size="large"
+						variant="plain"
 						label={t('expenses.row.delete')}
 						busy={busy}
 						onPress={confirmDelete}
 					/>
 				</View>
-			)}
+			) : null}
 		</>
 	);
 }

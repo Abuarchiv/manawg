@@ -191,7 +191,7 @@ export default {
 	},
 	details: {
 		more: 'More',
-		moreHint: 'Effort, note',
+		moreHint: 'Lateness, effort, note',
 		schedule: 'If done late',
 		floating: 'Move the day',
 		fixed: 'Keep the day',
@@ -206,7 +206,7 @@ export default {
 		current:
 			'{away, select, true {away} other {{count, plural, =0 {nothing planned} one {# task planned} other {# tasks planned}}}}',
 		bestFor: 'A new task is best for {who, select, self {you} other {{name}}}',
-		how: 'Whoever has the least to do is up next. Effort and how often a task comes round count, people who are away on the day are skipped.',
+		how: 'Effort, frequency and time away count.',
 	},
 	absence: {
 		title: 'Time away',

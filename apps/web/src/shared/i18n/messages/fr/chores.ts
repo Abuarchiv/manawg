@@ -197,7 +197,7 @@ export default {
 	},
 	details: {
 		more: 'Plus',
-		moreHint: 'Effort, note',
+		moreHint: 'Retard, effort, note',
 		schedule: 'En cas de retard',
 		floating: 'Décaler le jour',
 		fixed: 'Garder le jour',
@@ -212,7 +212,7 @@ export default {
 		current:
 			'{away, select, true {pas là} other {{count, plural, =0 {rien de prévu} one {# tâche prévue} other {# tâches prévues}}}}',
 		bestFor: 'Une nouvelle tâche irait de préférence à {who, select, self {toi} other {{name}}}',
-		how: 'Le tour revient à la personne qui a le moins à faire. L’effort et la fréquence des tâches comptent, et les personnes absentes ce jour-là sont ignorées.',
+		how: 'L’effort, la fréquence et les absences comptent.',
 	},
 	absence: {
 		title: 'Absences',

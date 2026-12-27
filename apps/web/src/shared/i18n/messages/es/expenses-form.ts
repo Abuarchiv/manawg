@@ -28,7 +28,7 @@ export default {
 		dateMissing: 'Elige una fecha',
 		you: 'Tú',
 		payerYou: '{name} (tú)',
-		payerLocked: 'No se puede cambiar quién pagó un gasto ya existente.',
+		payerLocked: 'No se puede cambiar después.',
 	},
 	actions: {
 		loadServer: 'Cargar la versión del servidor',

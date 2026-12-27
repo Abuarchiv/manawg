@@ -197,7 +197,7 @@ export default {
 	},
 	details: {
 		more: 'Meer',
-		moreHint: 'Moeite, notitie',
+		moreHint: 'Vertraging, moeite, notitie',
 		schedule: 'Als het later gebeurt',
 		floating: 'Dag verschuiven',
 		fixed: 'Dag aanhouden',
@@ -212,7 +212,7 @@ export default {
 		current:
 			'{away, select, true {afwezig} other {{count, plural, =0 {niets gepland} one {# taak gepland} other {# taken gepland}}}}',
 		bestFor: 'Een nieuwe taak past het best bij {who, select, self {jou} other {{name}}}',
-		how: 'Wie het minst te doen heeft, is als volgende aan de beurt. Moeite en frequentie tellen mee; wie die dag weg is, wordt overgeslagen.',
+		how: 'Moeite, frequentie en afwezigheid tellen mee.',
 	},
 	absence: {
 		title: 'Afwezigheid',

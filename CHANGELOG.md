@@ -16,6 +16,18 @@ settled.
   on the activity page. The tab bar names its five sections.
 - Rows, pictures, buttons and the head of a page are smaller, so a screen shows more at the same text
   size. Supplies that run low are rows like all others.
+- Forms and sheets ask less at once. Place and note of an event, the invitation by email, more than
+  two active invitations, and leaving or deleting wait behind a row. A new fixed cost picks its
+  category like an expense does, the kinds of a post and the categories are all in sight instead of
+  running off the screen, and editing a supply moved into its menu. Several hints are shorter.
+- The native app follows: a new expense and a new chore show category, payer, split, rhythm and day
+  as rows with their answer, and deleting an expense is a quiet button that only shows when it works.
+
+### Fixed
+
+- "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
+  waits as a draft.
+- In the native app the empty amount of a new expense was cut off at the top.
 
 ## [0.5.0] - 2026-12-26
 

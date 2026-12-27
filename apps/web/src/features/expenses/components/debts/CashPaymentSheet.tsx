@@ -95,9 +95,9 @@ export function CashPaymentSheet({
 					<SheetBar title={t('title')} />
 					<div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pb-5">
 						<div className="flex flex-col items-center gap-1 text-center">
-							<span aria-hidden className="mb-3 flex -space-x-4">
-								<MemberAvatar name={from} size={84} />
-								<MemberAvatar name={to} size={84} className="ring-4 ring-popover" />
+							<span aria-hidden className="mb-2 flex -space-x-3">
+								<MemberAvatar name={from} size={56} />
+								<MemberAvatar name={to} size={56} className="ring-4 ring-popover" />
 							</span>
 							<p className="text-lg font-semibold [overflow-wrap:anywhere]">
 								{t('line', {

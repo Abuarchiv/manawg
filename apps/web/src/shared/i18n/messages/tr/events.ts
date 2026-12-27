@@ -85,6 +85,8 @@ export default {
 		location: 'Yer',
 		locationPlaceholder: 'Yer, örn. mutfak',
 		note: 'Not',
+		more: 'Diğer',
+		moreHint: 'Yer, not',
 		fromTitle: 'Başlıktan: {when}',
 		removeSuggestion: 'Öneriyi kaldır',
 		errors: {
@@ -183,8 +185,7 @@ export default {
 		androidTitle: 'Google Takvim',
 		androidSteps:
 			'Bilgisayarda tarayıcıdan Google Takvim’i aç. “Diğer takvimler” yanındaki artıya tıkla, “URL’den” seçeneğini seç ve bağlantıyı yapıştır. Takvim ardından telefonunda da görünür.',
-		scopeNote:
-			'Yalnızca ev etkinlikleri dahildir. Temizlik çizelgesindeki görevler ManaWG’de kalır.',
+		scopeNote: 'Temizlik görevleri dahil değildir.',
 		create: 'Bağlantı oluştur',
 		rotateTitle: 'Bağlantı yenilensin mi?',
 		rotateBody: 'Mevcut bağlantı hemen çalışmaz olur. Takvim uygulamalarına yeni bağlantı gerekir.',

@@ -78,7 +78,6 @@ export default {
 		title: 'Rifornimento rapido',
 		description: 'Ogni tocco aumenta subito la scorta.',
 		inStock: '{amount} in casa',
-		afterwards: 'poi {amount}',
 		done: 'Rifornito',
 		close: 'Chiudi',
 		failed: 'Impossibile rifornire «{name}»',

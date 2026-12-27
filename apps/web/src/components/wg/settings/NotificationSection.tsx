@@ -165,13 +165,9 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 		);
 	}
 
-	const topics = status && (
-		<div className="flex min-w-0 flex-col gap-6">
-			<Group title={t('topics')} hint={t('topicsHint')}>
-				<div>{PUSH_TOPICS.map(preferenceRow)}</div>
-			</Group>
-			<QuietHours start={status.quietStartHour} end={status.quietEndHour} onSave={saveQuietHours} />
-		</div>
+	const topics = <div>{PUSH_TOPICS.map(preferenceRow)}</div>;
+	const quietHours = status && (
+		<QuietHours start={status.quietStartHour} end={status.quietEndHour} onSave={saveQuietHours} />
 	);
 
 	return (
@@ -239,7 +235,20 @@ export function NotificationSection({ code, memberId }: { code: string; memberId
 					</Group>
 
 					{/* They do nothing on a device that cannot get push, only on the others. */}
-					{obstacle ? <Fold title={t('topicsAndQuiet')}>{topics}</Fold> : topics}
+					{obstacle ? (
+						<Fold title={t('topicsAndQuiet')}>
+							<p className="text-meta text-balance text-muted-foreground">{t('topicsHint')}</p>
+							{topics}
+							<div className="pt-6">{quietHours}</div>
+						</Fold>
+					) : (
+						<>
+							<Group title={t('topics')} hint={!pushActive && t('topicsHint')}>
+								{topics}
+							</Group>
+							{quietHours}
+						</>
+					)}
 
 					<Group title={t('byMail')}>{MAIL_TOPICS.map(preferenceRow)}</Group>
 				</>

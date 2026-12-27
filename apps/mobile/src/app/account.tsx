@@ -42,14 +42,14 @@ export default function Account() {
 				<Flatmates />
 				<View>
 					<Row onPress={() => openFlat(null)}>
-						<RowWords title={t('native.switchFlat')} detail={flat.name} />
+						<RowWords title={t('native.switchFlat')} />
 						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 					</Row>
 					<Row
 						onPress={() => void WebBrowser.openBrowserAsync(`${API_URL}/wg/${flat.code}/settings`)}
 					>
 						<RowWords title={t('native.openWeb')} detail={t('native.openWebHint')} />
-						<Glyph name="share" size={20} color={colors.mutedForeground} />
+						<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 					</Row>
 				</View>
 				<View style={{ gap: 12 }}>
