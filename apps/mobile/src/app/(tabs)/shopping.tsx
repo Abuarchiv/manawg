@@ -11,10 +11,12 @@ import { Screen } from '~/components/screen';
 import { SectionHead } from '~/components/section-head';
 import { ADD_BAR_ROOM, ShoppingAddBar } from '~/components/shopping-add-bar';
 import { ShoppingGrid, Tile } from '~/components/shopping-grid';
-import { BoughtRow, ShoppingTile } from '~/components/shopping-row';
+import { BoughtRow, ShoppingTile, useItemHint } from '~/components/shopping-row';
 import { ShoppingSkeleton } from '~/components/skeleton';
 import { Tappable, Typography } from '~/components/ui';
+import { useShownText } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
+import { openReport } from '~/lib/open-report';
 import { useMembers, useShopping } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
@@ -30,6 +32,7 @@ export default function Shopping() {
 	const shopping = useShopping();
 	const members = useMembers();
 	const { add, toggle, remove, busyIds, settlingIds, rowKey } = useShoppingActions();
+	const shown = useShownText();
 	const items = shopping.data?.items ?? [];
 	const open = useAisleOrder(
 		items.filter((item) => !item.boughtAt || settlingIds.has(item.id)),
@@ -40,12 +43,22 @@ export default function Shopping() {
 		.sort((a, b) => Date.parse(b.boughtAt ?? '') - Date.parse(a.boughtAt ?? ''));
 
 	const props = (item: ShoppingItem) => ({
-		item,
+		item: {
+			...item,
+			name: shown(item.addedByMemberId, item.name),
+			quantity: item.quantity && shown(item.addedByMemberId, item.quantity),
+		},
 		busy: busyIds.has(item.id) || isPendingItem(item),
 		removable: item.addedByMemberId === flat.memberId || members.data?.viewerIsAdmin === true,
 		onToggle: () => void toggle(item),
 		onRemove: () => void remove(item),
+		onReport:
+			item.addedByMemberId === flat.memberId ? undefined : () => openReport('shopping', item.id),
 	});
+	const hint = useItemHint(
+		open.some((item) => props(item).removable),
+		open.some((item) => props(item).onReport),
+	);
 
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -67,9 +80,9 @@ export default function Shopping() {
 											</Moving>
 										))}
 									</ShoppingGrid>
-									{open.some((item) => props(item).removable) ? (
+									{hint ? (
 										<Typography variant="meta" color="mutedForeground">
-											{t('native.removeHint')}
+											{hint}
 										</Typography>
 									) : null}
 								</View>
@@ -141,7 +154,7 @@ function Bought({
 						>
 							{items.slice(0, 3).map((item) => (
 								<View key={item.id} style={{ width: 36, marginLeft: -16, alignItems: 'center' }}>
-									<GroceryPhoto name={item.name} box={38} />
+									<GroceryPhoto name={props(item).item.name} box={38} />
 								</View>
 							))}
 						</View>

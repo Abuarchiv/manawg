@@ -19,8 +19,16 @@ settled.
   notifications straight to iPhones and Android phones. See
   [Native apps](docs/self-hosting.md#native-apps). The database migration only adds to the table of
   push devices and runs by itself on Docker.
+- Native app: delete your account, with or without a flat, and find the privacy policy, the terms, the
+  legal notice and a contact address. Signing in with a password works as well as with a code.
+- Native app: report a post, a shopping item or an expense of somebody else to the operator by a long
+  press or in its sheet, also one entered in your name. Texts of a hidden member read "Hidden", while
+  amounts and due dates stay, and an insult is refused with the reason.
+- Native app: a version the server no longer supports asks for an update instead of failing.
 
 ### Changed
+
+- The native app shows older expenses itself, and opens the rest of ManaWG in the phone's own browser.
 
 - Pages show what is open or current, and the rest waits behind a row with its name and number: the
   activity on the start page, older expenses by month, chores more than a week ahead, and older weeks

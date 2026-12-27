@@ -12,10 +12,12 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LoadError } from '~/components/screen';
 import { SnackbarProvider } from '~/components/snackbar';
+import { UpdateRequired } from '~/components/update-required';
 import { I18nProvider } from '~/lib/i18n';
 import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
 import { useColors, useScheme } from '~/lib/theme';
+import { useOutdated } from '~/lib/use-outdated';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -62,13 +64,15 @@ export default function RootLayout() {
 function Navigation() {
 	const { state } = useSession();
 	const colors = useColors();
-	const loading = state.status === 'loading';
+	const outdated = useOutdated();
+	const loading = state.status === 'loading' && !outdated;
 
 	useEffect(() => {
 		if (!loading) SplashScreen.hide();
 	}, [loading]);
 
-	if (loading) return null;
+	if (outdated) return <UpdateRequired />;
+	if (state.status === 'loading') return null;
 	if (state.status === 'unknown') return <SessionUnknown />;
 
 	const signedIn = state.status === 'signedIn';
@@ -90,9 +94,13 @@ function Navigation() {
 				<Stack.Screen name="expense/[id]" options={shortSheet} />
 				<Stack.Screen name="settle/[memberId]" options={shortSheet} />
 				<Stack.Screen name="account" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="report" options={{ presentation: 'modal' }} />
 			</Stack.Protected>
 			<Stack.Protected guard={signedIn && !flatOpen}>
 				<Stack.Screen name="flats" />
+			</Stack.Protected>
+			<Stack.Protected guard={signedIn}>
+				<Stack.Screen name="delete-account" options={{ presentation: 'modal' }} />
 			</Stack.Protected>
 			<Stack.Protected guard={!signedIn}>
 				<Stack.Screen name="sign-in" />

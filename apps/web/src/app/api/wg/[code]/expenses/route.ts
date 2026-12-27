@@ -12,6 +12,7 @@ import { checkRateLimit, expensesReadLimiter, wgWriteLimiter } from '@/core/rate
 import { persistWarningOrDrop } from '@/core/replay-warning';
 import { isAllowedImageUrlForWg } from '@/core/validators/image-url';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
+import { expenseAuthor } from '@/features/expenses/server/expense-author';
 import {
 	createExpenseSchema,
 	EXPENSE_CREATE_FIELD_ERRORS,
@@ -49,7 +50,7 @@ export const GET = withWgRoute('expenses GET', async (req, { code }) => {
 	if (limit) return limit;
 
 	const rows = await db
-		.select()
+		.select({ ...getTableColumns(expenses), authorMemberId: expenseAuthor })
 		.from(expenses)
 		.where(eq(expenses.wgId, wgId))
 		.orderBy(desc(expenses.occurredAt), desc(expenses.createdAt), desc(expenses.id));

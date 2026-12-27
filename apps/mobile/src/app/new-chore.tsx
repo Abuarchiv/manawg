@@ -20,6 +20,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, Labelled } from '~/components/ui';
 import { WeekStrip } from '~/components/week-strip';
 import { api, errorCode } from '~/lib/api';
+import { TEXT_BLOCKED_CODE, writeError } from '~/lib/api-errors';
 import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf } from '~/lib/chore-text';
 import { dayLabel } from '~/lib/day-label';
 import { errorFeedback, successFeedback, tapFeedback } from '~/lib/haptics';
@@ -35,6 +36,7 @@ type Part = 'title' | 'starter' | 'cadence' | 'day' | 'form';
 /** Which part of the form an answer of the server is about. */
 const PART_OF_CODE: Record<string, Part> = {
 	title_invalid: 'title',
+	[TEXT_BLOCKED_CODE]: 'title',
 	member_not_in_wg: 'starter',
 	member_id_invalid: 'starter',
 	interval_invalid: 'cadence',
@@ -125,7 +127,7 @@ export default function NewChore() {
 		} catch (cause) {
 			const code = errorCode(cause);
 			setBusy(false);
-			fail(PART_OF_CODE[code] ?? 'form', t(choreCreateErrorMessage(code)));
+			fail(PART_OF_CODE[code] ?? 'form', t(writeError(code, choreCreateErrorMessage(code))));
 		}
 	}
 

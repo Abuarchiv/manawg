@@ -8,7 +8,7 @@ const de = {
 	monthDone: '{count} erledigt',
 	switchFlat: 'WG wechseln',
 	openWeb: 'Mehr im Browser',
-	openWebHint: 'Mitglieder verwalten, Daten exportieren, Konto löschen',
+	openWebHint: 'Chat, Pinnwand, Kalender und mehr',
 	remove: 'Entfernen',
 	removeHint: 'Gedrückt halten zum Entfernen',
 	shoppingEmpty: 'Was fehlt bei euch?',
@@ -19,7 +19,7 @@ const de = {
 	everyDays: 'alle {count} Tage',
 	done: 'Fertig',
 	newExpense: 'Neue Ausgabe',
-	expenseOlder: 'Ältere Ausgaben im Browser öffnen',
+	expenseOlder: 'Ältere Ausgaben zeigen',
 	expenseIncludeYourself: 'Hat jemand anderes bezahlt, musst du mit aufgeteilt sein. Hake dich an.',
 	expenseGone: 'Diese Ausgabe gibt es nicht mehr.',
 	settleLine: '{direction, select, incoming {Du bekommst von {name}} other {Du zahlst an {name}}}',
@@ -58,6 +58,8 @@ const de = {
 	codeSpam: 'Nichts da? Schau auch im Spam nach.',
 	codeWrong:
 		'Der Code stimmt nicht oder ist abgelaufen. Prüfe ihn oder lass dir gleich einen neuen schicken.',
+	passwordWrong:
+		'E-Mail-Adresse oder Passwort stimmt nicht. Du kannst dich auch mit einem Code anmelden.',
 	nameInFlat: 'Dein Name in der WG',
 	nameMissing: 'Trag deinen Namen ein.',
 	yourFlats: 'Deine WGs',
@@ -67,6 +69,26 @@ const de = {
 	linkPlaceholder: 'Link aus der Einladung',
 	signOutFailed: 'Abmelden hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.',
 	tagline: 'Für Einkauf, Putzplan und Ausgaben.',
+	contact: 'Kontakt',
+	legalAndContact: 'Rechtliches und Kontakt',
+	deleteKeepsName:
+		'Dein Name bleibt an gemeinsamen Ausgaben stehen, damit die Abrechnung der anderen stimmt.',
+	report: 'Melden',
+	reportIntro:
+		'Deine Meldung geht per E-Mail an den Betreiber von ManaWG. Die anderen in deiner WG bekommen keine Nachricht.',
+	reportReason: 'Was ist nicht in Ordnung?',
+	reportReasonMissing: 'Schreib kurz, was nicht in Ordnung ist.',
+	reportSent: 'Meldung gesendet',
+	reportSentHint: 'Der Betreiber sieht sie sich an.',
+	reportFailed: 'Die Meldung konnte nicht gesendet werden. Versuche es später noch einmal.',
+	reportGone: 'Diesen Eintrag gibt es nicht mehr.',
+	reportHint: 'Gedrückt halten zum Melden',
+	removeOrReportHint: 'Gedrückt halten zum Entfernen oder Melden',
+	hidden: 'Ausgeblendet',
+	textBlocked: 'Der Text enthält eine Beleidigung. Schreib ihn bitte anders.',
+	updateTitle: 'Diese Version ist veraltet',
+	updateHint: 'Aktualisiere ManaWG, dann geht es weiter. Deine Daten bleiben erhalten.',
+	update: 'Aktualisieren',
 };
 
 export type NativeMessages = Record<keyof typeof de, string>;

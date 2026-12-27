@@ -148,6 +148,9 @@ export function Tappable({
 	);
 }
 
+/** How long a press on an entry has to last to open what else can be done with it. */
+export const LONG_PRESS_MS = 450;
+
 /** Mona Sans asks for an underline a third of its size, which iOS leaves out: the edge stands in. */
 export const underlined = (color: ColorValue) =>
 	({ borderBottomWidth: 1, borderBottomColor: color }) as const;
@@ -159,25 +162,32 @@ export const underlined = (color: ColorValue) =>
 export function Row({
 	children,
 	onPress,
+	longPress,
 	label,
 	hint,
 	style,
 }: {
 	children: ReactNode;
 	onPress?: () => void;
+	/** What a long press does; screen readers offer it as an action with this name. */
+	longPress?: { label: string; onPress: () => void } | undefined;
 	/** For screen readers, when the words of the row are not the name of what it does. */
 	label?: string;
 	hint?: string;
 	style?: StyleProp<ViewStyle>;
 }) {
 	const content = [styles.row, style];
-	if (!onPress) return <View style={content}>{children}</View>;
+	if (!onPress && !longPress) return <View style={content}>{children}</View>;
 	return (
 		<Tappable
-			accessibilityRole="button"
+			accessibilityRole={onPress ? 'button' : undefined}
 			accessibilityLabel={label}
 			accessibilityHint={hint}
+			accessibilityActions={longPress ? [{ name: 'longpress', label: longPress.label }] : []}
+			onAccessibilityAction={longPress?.onPress}
 			onPress={onPress}
+			onLongPress={longPress?.onPress}
+			delayLongPress={LONG_PRESS_MS}
 			scale={0.98}
 			style={content}
 		>

@@ -157,7 +157,7 @@ To add a language, follow [Adding a language](../CONTRIBUTING.md#adding-a-langua
 
 `apps/mobile` is the iPhone and Android app: React Native with Expo and Expo Router. It covers
 sign-in, creating and joining a flat, the start screen, the shopping list, the cleaning plan and
-expenses; everything else opens in the browser.
+expenses, account deletion and reports; everything else opens in the browser.
 
 - It is its own pnpm workspace with its own lockfile, so the web build, the Docker image and the
   root `pnpm install` never load React Native. Run `pnpm install` inside `apps/mobile`.
@@ -185,6 +185,20 @@ pnpm typecheck
 pnpm test                         # unit tests of the money and retry logic
 pnpm bundle                       # the JavaScript for both platforms, as in CI
 ```
+
+A build for another server sets these variables:
+
+| Variable | Meaning |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | The server the app talks to |
+| `EXPO_PUBLIC_LEGAL_URL` | Site with your `/datenschutz`, `/agb` and `/impressum`; without it the app shows no legal links |
+| `EXPO_PUBLIC_SUPPORT_EMAIL` | Address behind "Contact"; without it the row is left out |
+| `EXPO_PUBLIC_UPDATE_URL` | Where "Update" leads when the server no longer supports the version (default manawg.com) |
+
+The app compares its version with `minAppVersion` of `/api/health` and goes on without an answer.
+`api()` refuses to send insults to a flat (`src/lib/text-filter.ts`) with the code `text_blocked`, and
+whom somebody hides is kept on the phone only (`src/lib/hidden-members.ts`): a screen that shows a text
+of another member passes it through `useShownText()`.
 
 To look at screens without a device, export the web build and serve it as a single-page app:
 `EXPO_PUBLIC_API_URL=<api> CI=1 npx expo export --platform web --output-dir <dir>`. The development

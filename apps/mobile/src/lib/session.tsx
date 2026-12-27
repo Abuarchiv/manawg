@@ -33,6 +33,8 @@ type Session = {
 	refresh: (openCode?: string) => Promise<void>;
 	openFlat: (flat: Flat | null) => void;
 	signOut: () => Promise<void>;
+	/** Deletes the account; `pending` while the sign-in service has not confirmed it yet. */
+	deleteAccount: () => Promise<'completed' | 'pending'>;
 };
 
 const LAST_FLAT_KEY = 'manawg:last-flat';
@@ -133,6 +135,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		endSession();
 	}, [endSession]);
 
+	const deleteAccount = useCallback(async () => {
+		const { status } = await api<{ status: 'completed' | 'pending' }>('/api/account', {
+			method: 'DELETE',
+		});
+		// The answer took the session cookies back, so there is nothing left to sign out of.
+		void AsyncStorage.removeItem(LAST_FLAT_KEY);
+		endSession();
+		return status;
+	}, [endSession]);
+
 	useEffect(() => {
 		setAccessHandlers({
 			sessionEnded: endSession,
@@ -142,8 +154,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	}, [endSession, leaveFlat, refresh]);
 
 	const session = useMemo(
-		() => ({ state, refresh, openFlat, signOut }),
-		[state, refresh, openFlat, signOut],
+		() => ({ state, refresh, openFlat, signOut, deleteAccount }),
+		[state, refresh, openFlat, signOut, deleteAccount],
 	);
 	return <SessionContext value={session}>{children}</SessionContext>;
 }

@@ -21,6 +21,7 @@ import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, Field } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
+import { TEXT_BLOCKED_CODE, writeError } from '~/lib/api-errors';
 import { equalSplits, expenseRequest } from '~/lib/expense-request';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
@@ -139,7 +140,14 @@ export default function NewExpense() {
 			router.back();
 			show({ text: t('expenses-form.notices.saved') });
 		} catch (cause) {
-			setErrors({ form: t(expenseSaveError(errorCode(cause))) });
+			const code = errorCode(cause);
+			const text = t(writeError(code, expenseSaveError(code)));
+			const blocked = code === TEXT_BLOCKED_CODE;
+			setErrors(blocked ? { description: text } : { form: text });
+			if (blocked) {
+				scroll.current?.scrollTo({ y: 0 });
+				descriptionField.current?.focus();
+			}
 			errorFeedback();
 			setBusy(false);
 		}

@@ -4,11 +4,13 @@ import { joinErrorMessage } from '@/core/infra/join-flow';
 import { extractInviteToken } from '@/core/utils/invite-token';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
+import { AccountRows } from '~/components/account-rows';
 import { EntryLayout } from '~/components/entry-layout';
 import { PlateButton } from '~/components/plate-button';
 import { ThingTile } from '~/components/thing';
 import { Button, ErrorText, Field, Row, RowWords } from '~/components/ui';
 import { ApiError, api, errorCode } from '~/lib/api';
+import { writeError } from '~/lib/api-errors';
 import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
@@ -82,6 +84,7 @@ export default function Flats() {
 					signOut().catch(() => setSignOutFailed(true));
 				}}
 			/>
+			<AccountRows />
 		</EntryLayout>
 	);
 }
@@ -116,7 +119,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 			);
 			await refresh(wg.shareCode);
 		} catch (cause) {
-			setError(t(createErrorMessage(cause)));
+			setError(t(writeError(errorCode(cause), createErrorMessage(cause))));
 		} finally {
 			setBusy(false);
 		}
@@ -182,7 +185,8 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 				onBack();
 			} else {
 				const status = cause instanceof ApiError ? cause.status : 500;
-				setError(t(joinErrorMessage(status, errorCode(cause))));
+				const code = errorCode(cause);
+				setError(t(writeError(code, joinErrorMessage(status, code))));
 			}
 		} finally {
 			setBusy(false);

@@ -9,7 +9,7 @@ const es: NativeMessages = {
 	monthDone: '{count, plural, one {# hecha} other {# hechas}}',
 	switchFlat: 'Cambiar de piso',
 	openWeb: 'Más en el navegador',
-	openWebHint: 'Gestionar miembros, exportar datos, eliminar la cuenta',
+	openWebHint: 'Chat, tablón, calendario y más',
 	remove: 'Eliminar',
 	removeHint: 'Mantén pulsado para eliminar',
 	shoppingEmpty: '¿Qué os falta?',
@@ -19,7 +19,7 @@ const es: NativeMessages = {
 	everyDays: 'cada {count} días',
 	done: 'Listo',
 	newExpense: 'Nuevo gasto',
-	expenseOlder: 'Abrir gastos anteriores en el navegador',
+	expenseOlder: 'Mostrar gastos anteriores',
 	expenseIncludeYourself: 'Si pagó otra persona, tienes que estar en el reparto. Márcate.',
 	expenseGone: 'Este gasto ya no existe.',
 	settleLine: '{direction, select, incoming {Recibes de {name}} other {Pagas a {name}}}',
@@ -56,6 +56,8 @@ const es: NativeMessages = {
 	codeSentTo: 'Enviado a {email}',
 	codeSpam: '¿No llega? Mira también en spam.',
 	codeWrong: 'El código no es correcto o ha caducado. Revísalo o pide otro en un momento.',
+	passwordWrong:
+		'El correo o la contraseña no son correctos. También puedes iniciar sesión con un código.',
 	nameInFlat: 'Tu nombre en el piso',
 	nameMissing: 'Escribe tu nombre.',
 	yourFlats: 'Tus pisos',
@@ -65,6 +67,26 @@ const es: NativeMessages = {
 	linkPlaceholder: 'Enlace de la invitación',
 	signOutFailed: 'No se pudo cerrar sesión. Comprueba tu conexión e inténtalo de nuevo.',
 	tagline: 'Para compra, limpieza y gastos.',
+	contact: 'Contacto',
+	legalAndContact: 'Legal y contacto',
+	deleteKeepsName:
+		'Tu nombre se mantiene en los gastos compartidos para que las cuentas de los demás cuadren.',
+	report: 'Denunciar',
+	reportIntro:
+		'Tu denuncia llega por correo a quien gestiona ManaWG. Los demás de tu piso no reciben ningún aviso.',
+	reportReason: '¿Qué es lo que no está bien?',
+	reportReasonMissing: 'Escribe brevemente qué no está bien.',
+	reportSent: 'Denuncia enviada',
+	reportSentHint: 'Quien gestiona ManaWG la revisará.',
+	reportFailed: 'No se pudo enviar la denuncia. Inténtalo de nuevo más tarde.',
+	reportGone: 'Esta entrada ya no existe.',
+	reportHint: 'Mantén pulsado para denunciar',
+	removeOrReportHint: 'Mantén pulsado para eliminar o denunciar',
+	hidden: 'Oculto',
+	textBlocked: 'El texto contiene un insulto. Escríbelo de otra forma.',
+	updateTitle: 'Esta versión es demasiado antigua',
+	updateHint: 'Actualiza ManaWG para continuar. Tus datos se conservan.',
+	update: 'Actualizar',
 };
 
 export default es;

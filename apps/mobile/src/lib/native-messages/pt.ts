@@ -9,7 +9,7 @@ const pt: NativeMessages = {
 	monthDone: '{count, plural, =0 {# feitas} one {# feita} other {# feitas}}',
 	switchFlat: 'Escolher outra casa',
 	openWeb: 'Mais no browser',
-	openWebHint: 'Gerir membros, exportar dados, eliminar a conta',
+	openWebHint: 'Chat, quadro, calendário e mais',
 	remove: 'Remover',
 	removeHint: 'Mantém premido para remover',
 	shoppingEmpty: 'O que vos falta?',
@@ -19,7 +19,7 @@ const pt: NativeMessages = {
 	everyDays: 'a cada {count} dias',
 	done: 'Concluir',
 	newExpense: 'Nova despesa',
-	expenseOlder: 'Abrir despesas antigas no browser',
+	expenseOlder: 'Mostrar despesas mais antigas',
 	expenseIncludeYourself: 'Se outra pessoa pagou, tens de entrar na divisão. Seleciona-te.',
 	expenseGone: 'Esta despesa já não existe.',
 	settleLine: '{direction, select, incoming {Recebes de {name}} other {Pagas a {name}}}',
@@ -56,6 +56,8 @@ const pt: NativeMessages = {
 	codeSentTo: 'Enviado para {email}',
 	codeSpam: 'Não chegou nada? Vê a pasta de spam.',
 	codeWrong: 'O código está errado ou expirou. Verifica-o ou pede um novo daqui a pouco.',
+	passwordWrong:
+		'O e-mail ou a palavra-passe não estão corretos. Também podes entrar com um código.',
 	nameInFlat: 'O teu nome na casa',
 	nameMissing: 'Introduz o teu nome.',
 	yourFlats: 'As tuas casas',
@@ -65,6 +67,26 @@ const pt: NativeMessages = {
 	linkPlaceholder: 'Link do convite',
 	signOutFailed: 'Não foi possível terminar a sessão. Verifica a ligação e tenta novamente.',
 	tagline: 'Para compras, limpezas e despesas.',
+	contact: 'Contacto',
+	legalAndContact: 'Informações legais e contacto',
+	deleteKeepsName:
+		'O teu nome mantém-se nas despesas partilhadas, para que as contas dos outros batam certo.',
+	report: 'Denunciar',
+	reportIntro:
+		'A tua denúncia segue por e-mail para quem gere o ManaWG. As outras pessoas da casa não são avisadas.',
+	reportReason: 'O que não está bem?',
+	reportReasonMissing: 'Escreve em poucas palavras o que não está bem.',
+	reportSent: 'Denúncia enviada',
+	reportSentHint: 'Quem gere o ManaWG vai analisá-la.',
+	reportFailed: 'Não foi possível enviar a denúncia. Tenta novamente mais tarde.',
+	reportGone: 'Este registo já não existe.',
+	reportHint: 'Mantém premido para denunciar',
+	removeOrReportHint: 'Mantém premido para remover ou denunciar',
+	hidden: 'Oculto',
+	textBlocked: 'O texto contém um insulto. Escreve-o de outra forma.',
+	updateTitle: 'Esta versão é demasiado antiga',
+	updateHint: 'Atualiza o ManaWG para continuares. Os teus dados mantêm-se.',
+	update: 'Atualizar',
 };
 
 export default pt;

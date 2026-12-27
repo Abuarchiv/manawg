@@ -1,4 +1,17 @@
+import type { Message } from '@/shared/i18n/message';
+
 export { INVALID_RESPONSE_CODE, NETWORK_ERROR_CODE } from '@/core/http/error-codes';
+
+/** The app itself refused to send a text with an insult in it; see `writeError`. */
+export const TEXT_BLOCKED_CODE = 'text_blocked';
+
+/**
+ * What to say about a failed write of a text: `message` comes from the web app, which does not know
+ * the refusal of this one.
+ */
+export function writeError(code: string, message: Message): Message | 'native.textBlocked' {
+	return code === TEXT_BLOCKED_CODE ? 'native.textBlocked' : message;
+}
 
 /** `status` 0 means no readable answer arrived; a write may still have been stored. */
 export class ApiError extends Error {
