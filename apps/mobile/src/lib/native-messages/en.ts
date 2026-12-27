@@ -21,6 +21,7 @@ const en: NativeMessages = {
 	newExpense: 'New expense',
 	expenseOlder: 'Open older expenses in the browser',
 	expenseIncludeYourself: 'If someone else paid, you have to be part of the split. Tick yourself.',
+	expenseSplitLocked: 'The amount and split of this expense can only be changed in the browser.',
 	expenseGone: 'This expense no longer exists.',
 	settleLine: '{direction, select, incoming {{name} pays you} other {You pay {name}}}',
 	settleRecord: '{direction, select, incoming {Mark as received} other {Mark as paid}}',

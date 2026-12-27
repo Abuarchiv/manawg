@@ -22,6 +22,8 @@ const it: NativeMessages = {
 	expenseOlder: 'Apri le spese precedenti nel browser',
 	expenseIncludeYourself:
 		'Se ha pagato qualcun altro, devi far parte della divisione. Spunta il tuo nome.',
+	expenseSplitLocked:
+		'L’importo e la divisione di questa spesa si possono modificare solo nel browser.',
 	expenseGone: 'Questa spesa non esiste più.',
 	settleLine: '{direction, select, incoming {Ricevi da {name}} other {Paghi a {name}}}',
 	settleRecord: '{direction, select, incoming {Segna come ricevuto} other {Segna come pagato}}',

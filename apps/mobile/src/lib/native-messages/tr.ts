@@ -21,6 +21,7 @@ const tr: NativeMessages = {
 	newExpense: 'Yeni gider',
 	expenseOlder: 'Eski giderleri tarayıcıda aç',
 	expenseIncludeYourself: 'Başkası ödediyse bölüşüme sen de dahil olmalısın. Kendini işaretle.',
+	expenseSplitLocked: 'Bu giderin tutarı ve paylaşımı yalnızca tarayıcıda değiştirilebilir.',
 	expenseGone: 'Bu gider artık yok.',
 	settleLine:
 		'{direction, select, incoming {{name} sana ödeyecek} other {Ödeyeceğin kişi: {name}}}',

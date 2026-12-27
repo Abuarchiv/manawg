@@ -21,6 +21,7 @@ const pt: NativeMessages = {
 	newExpense: 'Nova despesa',
 	expenseOlder: 'Abrir despesas antigas no browser',
 	expenseIncludeYourself: 'Se outra pessoa pagou, tens de entrar na divisão. Seleciona-te.',
+	expenseSplitLocked: 'O valor e a divisão desta despesa só podem ser alterados no browser.',
 	expenseGone: 'Esta despesa já não existe.',
 	settleLine: '{direction, select, incoming {Recebes de {name}} other {Pagas a {name}}}',
 	settleRecord: '{direction, select, incoming {Marcar como recebido} other {Marcar como pago}}',

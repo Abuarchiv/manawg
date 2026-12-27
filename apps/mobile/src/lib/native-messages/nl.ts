@@ -23,6 +23,8 @@ const nl: NativeMessages = {
 	expenseOlder: 'Oudere uitgaven openen in de browser',
 	expenseIncludeYourself:
 		'Heeft iemand anders betaald, dan moet jij in de verdeling staan. Vink jezelf aan.',
+	expenseSplitLocked:
+		'Het bedrag en de verdeling van deze uitgave kun je alleen in de browser wijzigen.',
 	expenseGone: 'Deze uitgave bestaat niet meer.',
 	settleLine: '{direction, select, incoming {Je krijgt van {name}} other {Je betaalt aan {name}}}',
 	settleRecord:

@@ -23,6 +23,8 @@ const fr: NativeMessages = {
 	expenseOlder: 'Ouvrir les anciennes dépenses dans le navigateur',
 	expenseIncludeYourself:
 		'Si quelqu’un d’autre a payé, tu dois faire partie de la répartition. Coche-toi.',
+	expenseSplitLocked:
+		'Le montant et la répartition de cette dépense ne se modifient que dans le navigateur.',
 	expenseGone: 'Cette dépense n’existe plus.',
 	settleLine: '{direction, select, incoming {{name} te paie} other {Tu paies {name}}}',
 	settleRecord: '{direction, select, incoming {Marquer comme reçu} other {Marquer comme payé}}',

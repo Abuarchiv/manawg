@@ -21,6 +21,7 @@ const de = {
 	newExpense: 'Neue Ausgabe',
 	expenseOlder: 'Ältere Ausgaben im Browser öffnen',
 	expenseIncludeYourself: 'Hat jemand anderes bezahlt, musst du mit aufgeteilt sein. Hake dich an.',
+	expenseSplitLocked: 'Betrag und Aufteilung kannst du bei dieser Ausgabe nur im Browser ändern.',
 	expenseGone: 'Diese Ausgabe gibt es nicht mehr.',
 	settleLine: '{direction, select, incoming {Du bekommst von {name}} other {Du zahlst an {name}}}',
 	settleRecord:

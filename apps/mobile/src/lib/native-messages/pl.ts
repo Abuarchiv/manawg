@@ -23,6 +23,7 @@ const pl: NativeMessages = {
 	newExpense: 'Nowy wydatek',
 	expenseOlder: 'Otwórz starsze wydatki w przeglądarce',
 	expenseIncludeYourself: 'Jeśli płaci ktoś inny, musisz być w podziale. Zaznacz siebie.',
+	expenseSplitLocked: 'Kwotę i podział tego wydatku można zmienić tylko w przeglądarce.',
 	expenseGone: 'Ten wydatek już nie istnieje.',
 	settleLine: '{direction, select, incoming {{name} ma u ciebie dług} other {Masz dług u: {name}}}',
 	settleRecord:
