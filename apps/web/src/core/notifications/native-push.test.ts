@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { createPublicKey, generateKeyPairSync, verify } from 'node:crypto';
+import { createServer } from 'node:http';
 import http2, { type IncomingHttpHeaders } from 'node:http2';
-import type { AddressInfo } from 'node:net';
+import https from 'node:https';
+import { type AddressInfo, connect as connectSocket, type Socket } from 'node:net';
+import { text as readText } from 'node:stream/consumers';
 import { after, before, beforeEach, mock, test } from 'node:test';
 import { applyEnv } from '../../../tests/support/env';
 
-// Real HTTP/2 and real signatures against a local server in the place of Apple, and `fetch` in the
-// place of Google; only the database is faked.
+// Real requests and real signatures against local servers in the place of Apple and Google; only the
+// database is faked.
 
 let rows: Record<string, unknown>[] = [];
 let deleted = 0;
@@ -55,11 +58,18 @@ const restoreEnv = applyEnv({
 	VAPID_SUBJECT: undefined,
 });
 
-const apple = { status: 200, reason: '' };
+const apple = { status: 200, reason: '', closing: 0 };
+const sockets = new Set<Socket>();
 const received: { headers: IncomingHttpHeaders; body: Record<string, unknown> }[] = [];
 const connected: string[] = [];
 const server = http2.createServer();
+server.on('connection', (socket) => sockets.add(socket));
 server.on('stream', (stream, headers) => {
+	if (apple.closing > 0) {
+		apple.closing -= 1;
+		for (const socket of sockets) socket.end();
+		return;
+	}
 	let body = '';
 	stream.setEncoding('utf8');
 	stream.on('data', (chunk: string) => {
@@ -78,21 +88,34 @@ const google = {
 	tokenRequests: [] as URLSearchParams[],
 	sent: [] as { message: Record<string, unknown> }[],
 };
-mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+// Connections to Google end at this plain HTTP server; everything above the socket stays real.
+const googleServer = createServer(async (req, res) => {
+	const body = await readText(req);
+	const answer = (status: number, json: object) => res.writeHead(status).end(JSON.stringify(json));
+	const url = `https://${req.headers.host}${req.url}`;
 	if (url === 'https://oauth2.googleapis.com/token') {
-		google.tokenRequests.push(init.body as URLSearchParams);
-		return Response.json({ access_token: 'access', expires_in: 3599 });
+		google.tokenRequests.push(new URLSearchParams(body));
+		answer(200, { access_token: 'access', expires_in: 3599 });
+		return;
 	}
 	assert.equal(url, 'https://fcm.googleapis.com/v1/projects/demo/messages:send');
-	assert.equal(new Headers(init.headers).get('authorization'), 'Bearer access');
-	google.sent.push(JSON.parse(String(init.body)));
-	return Response.json(google.status === 200 ? { name: 'id' } : { error: google.error }, {
-		status: google.status,
-	});
+	assert.equal(req.headers.authorization, 'Bearer access');
+	google.sent.push(JSON.parse(body));
+	answer(google.status, google.status === 200 ? { name: 'id' } : { error: google.error });
 });
+const connectTimeouts: unknown[] = [];
+mock.method(
+	https.Agent.prototype,
+	'createConnection',
+	(options: { autoSelectFamilyAttemptTimeout?: number }) => {
+		connectTimeouts.push(options.autoSelectFamilyAttemptTimeout);
+		return connectSocket((googleServer.address() as AddressInfo).port, '127.0.0.1');
+	},
+);
 
 before(async () => {
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+	await new Promise<void>((resolve) => googleServer.listen(0, '127.0.0.1', resolve));
 	const { port } = server.address() as AddressInfo;
 	const connect = http2.connect;
 	mock.method(http2, 'connect', (authority: string) => {
@@ -102,10 +125,12 @@ before(async () => {
 });
 after(() => {
 	restoreEnv();
+	for (const socket of sockets) socket.destroy();
 	server.close();
+	googleServer.close();
 });
 beforeEach(() => {
-	Object.assign(apple, { status: 200, reason: '' });
+	Object.assign(apple, { status: 200, reason: '', closing: 0 });
 	Object.assign(google, { status: 200, error: {}, sent: [] });
 	received.length = 0;
 	logged.length = 0;
@@ -168,6 +193,7 @@ test('FCM gets a data message under one access token for the whole fan-out', asy
 		sendFcm('two', message, 'urgent'),
 	]);
 	assert.equal(google.tokenRequests.length, 1);
+	assert.deepEqual(new Set(connectTimeouts), new Set([2_000]));
 	const jwt = jwtParts(google.tokenRequests[0]?.get('assertion') ?? '');
 	assert.equal(jwt.claims.iss, 'push@demo.example.test');
 	assert.ok(verify('sha256', jwt.signed, googleKey.publicKey, jwt.signature));
@@ -215,6 +241,18 @@ test('only 410 Unregistered and 404 UNREGISTERED remove a device', async () => {
 	}
 	assert.ok(logged.some((line) => line.includes('apns push failed status:400')));
 	assert.ok(!logged.join().includes('device-token'), 'device tokens never reach the log');
+});
+
+test('a push caught by a closing APNs connection is sent again on a new one', async () => {
+	rows = [device('apns')];
+	apple.closing = 1;
+	const opened = connected.length;
+	assert.deepEqual(await sendPush('member-1', 'expense.created', message, 'normal'), {
+		sent: 1,
+		failures: [],
+	});
+	assert.ok(connected.length > opened, 'over a new connection');
+	assert.equal(received.length, 1);
 });
 
 test('a device that registered a moment ago is not removed', async () => {

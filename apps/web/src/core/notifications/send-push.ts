@@ -1,5 +1,4 @@
 import 'server-only';
-import { Agent } from 'node:https';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { db, type PushSubscription, pushSubscriptions, wgMembers } from '@/core/db';
 import { nativePushTransports } from '@/core/infra/env';
@@ -7,10 +6,10 @@ import { logApiError } from '@/core/infra/observability';
 import { BURST_WINDOW_MS } from '@/core/notifications/burst-tag';
 import {
 	type NativePushMessage,
-	PUSH_CONNECT_ATTEMPT_MS,
 	PUSH_REQUEST_TIMEOUT_MS,
 	PUSH_TTL_SECONDS,
 	type PushPriority,
+	pushAgent,
 	sendApns,
 	sendFcm,
 } from '@/core/notifications/native-push';
@@ -37,7 +36,6 @@ const PUSH_GONE_CONFIRM_DELAYS_MS = [1_500] as const;
 const NEW_SUBSCRIPTION_GONE_DELAYS_MS = [1_000, 2_000, 4_000] as const;
 /** A subscription this young is never removed as gone, only reported as a failed delivery. */
 const NEW_SUBSCRIPTION_GRACE_MS = 2 * 60_000;
-const pushAgent = new Agent({ autoSelectFamilyAttemptTimeout: PUSH_CONNECT_ATTEMPT_MS });
 
 /** The native apps have no screen for these yet, so a tap would lead nowhere. */
 const WEB_ONLY_EVENTS = /^(chat|announcement|event|inventory)\./;

@@ -1,6 +1,9 @@
 import 'server-only';
 import { createHash, createPrivateKey, type KeyObject, sign } from 'node:crypto';
+import type { IncomingMessage } from 'node:http';
 import http2, { type ClientHttp2Session, type SecureClientSessionOptions } from 'node:http2';
+import https from 'node:https';
+import { text as readText } from 'node:stream/consumers';
 
 /** Direct delivery to the native apps: Apple's APNs over HTTP/2 and Google's FCM v1 over HTTPS. */
 
@@ -34,7 +37,11 @@ export const PUSH_REQUEST_TIMEOUT_MS = 10_000;
  * host without IPv6 and a slow first packet (Docker Desktop, home servers) every attempt can expire
  * and the push fails with ETIMEDOUT although the service is reachable.
  */
-export const PUSH_CONNECT_ATTEMPT_MS = 2_000;
+const PUSH_CONNECT_ATTEMPT_MS = 2_000;
+/** Carries that limit for Web Push and FCM; `fetch` has no way to set it. */
+export const pushAgent = new https.Agent({
+	autoSelectFamilyAttemptTimeout: PUSH_CONNECT_ATTEMPT_MS,
+});
 
 /** A refused native push. It carries the status and the machine reason, never a token. */
 export class NativePushError extends Error {
@@ -89,6 +96,11 @@ function apnsAuthorization(): string {
 	return `bearer ${apnsJwt.value}`;
 }
 
+/** A request without an answer gets the code of a lost connection, so it is sent again on a new one. */
+function unanswered(code: 'ECONNRESET' | 'ETIMEDOUT'): Error {
+	return Object.assign(new Error('APNs did not answer'), { code });
+}
+
 /** Apple expects one long-lived connection, not one per push. */
 function apnsConnection(): ClientHttp2Session {
 	if (apnsSession && !apnsSession.closed && !apnsSession.destroyed) return apnsSession;
@@ -136,12 +148,16 @@ export async function sendApns(
 			request.on('data', (chunk: string) => {
 				body += chunk;
 			});
-			request.on('end', () => resolve({ status: answer, text: body }));
+			request.on('end', () => {
+				// A connection that closes without an error ends its open requests like answered ones.
+				if (answer === 0) reject(unanswered('ECONNRESET'));
+				else resolve({ status: answer, text: body });
+			});
 			request.on('error', reject);
-			request.on('close', () => reject(new Error('APNs closed the request')));
-			// The connection may be dead without either side knowing, so the next push opens a new one.
+			request.on('close', () => reject(unanswered('ECONNRESET')));
+			// The connection may be dead without either side knowing, so the next attempt opens a new one.
 			request.setTimeout(PUSH_REQUEST_TIMEOUT_MS, () => {
-				reject(new Error('APNs did not answer in time'));
+				reject(unanswered('ETIMEDOUT'));
 				session.destroy();
 			});
 			request.end(
@@ -198,18 +214,19 @@ function serviceAccount(): { projectId: string; clientEmail: string; privateKey:
 	return { projectId, clientEmail, privateKey };
 }
 
-/** `fetch` hides the network code (ECONNRESET, ...) that decides about another attempt in `cause`. */
-async function post(url: string, init: RequestInit): Promise<{ response: Response; text: string }> {
-	try {
-		const response = await fetch(url, {
-			...init,
-			method: 'POST',
-			signal: AbortSignal.timeout(PUSH_REQUEST_TIMEOUT_MS),
-		});
-		return { response, text: await response.text() };
-	} catch (err) {
-		throw err instanceof TypeError && err.cause ? err.cause : err;
-	}
+async function post(
+	url: string,
+	headers: Record<string, string>,
+	body: string,
+): Promise<{ status: number; text: string }> {
+	const response = await new Promise<IncomingMessage>((resolve, reject) => {
+		const signal = AbortSignal.timeout(PUSH_REQUEST_TIMEOUT_MS);
+		https
+			.request(url, { method: 'POST', headers, agent: pushAgent, signal }, resolve)
+			.on('error', reject)
+			.end(body);
+	});
+	return { status: response.statusCode ?? 0, text: await readText(response) };
 }
 
 async function requestAccessToken(clientEmail: string, privateKey: string): Promise<string> {
@@ -219,16 +236,18 @@ async function requestAccessToken(clientEmail: string, privateKey: string): Prom
 		{ iss: clientEmail, scope: FCM_SCOPE, aud: GOOGLE_TOKEN_URL, iat, exp: iat + SECONDS_PER_HOUR },
 		createPrivateKey(privateKey),
 	);
-	const { response, text } = await post(GOOGLE_TOKEN_URL, {
-		body: new URLSearchParams({
+	const { status, text } = await post(
+		GOOGLE_TOKEN_URL,
+		{ 'content-type': 'application/x-www-form-urlencoded' },
+		new URLSearchParams({
 			grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
 			assertion,
-		}),
-	});
+		}).toString(),
+	);
 	const answer = parseJson(text);
 	const token = stringAt(answer, 'access_token');
-	if (!response.ok || !token) {
-		throw new NativePushError(response.status, stringAt(answer, 'error'));
+	if (status !== 200 || !token) {
+		throw new NativePushError(status, stringAt(answer, 'error'));
 	}
 	return token;
 }
@@ -268,30 +287,28 @@ export async function sendFcm(
 ): Promise<'sent' | 'gone'> {
 	const { projectId, clientEmail, privateKey } = serviceAccount();
 	const accessToken = await fcmAccessToken(clientEmail, privateKey);
-	const { response, text } = await post(
+	const { status, text } = await post(
 		`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/messages:send`,
-		{
-			headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
-			body: JSON.stringify({
-				message: {
-					token,
-					// Data only, in the shape expo-notifications shows on its own, so a tap reaches the app.
-					data: {
-						title: message.title,
-						message: message.body,
-						body: JSON.stringify({ url: message.url }),
-						channelId: message.silent ? FCM_QUIET_CHANNEL : FCM_CHANNEL,
-						...(message.tag ? { tag: message.tag } : {}),
-					},
-					// A data message of normal priority waits until the phone wakes up.
-					android: { priority: 'HIGH', ttl: `${PUSH_TTL_SECONDS[priority]}s` },
+		{ authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
+		JSON.stringify({
+			message: {
+				token,
+				// Data only, in the shape expo-notifications shows on its own, so a tap reaches the app.
+				data: {
+					title: message.title,
+					message: message.body,
+					body: JSON.stringify({ url: message.url }),
+					channelId: message.silent ? FCM_QUIET_CHANNEL : FCM_CHANNEL,
+					...(message.tag ? { tag: message.tag } : {}),
 				},
-			}),
-		},
+				// A data message of normal priority waits until the phone wakes up.
+				android: { priority: 'HIGH', ttl: `${PUSH_TTL_SECONDS[priority]}s` },
+			},
+		}),
 	);
-	if (response.ok) return 'sent';
+	if (status === 200) return 'sent';
 	const reason = fcmErrorCode(text);
-	if (response.status === 404 && reason === 'UNREGISTERED') return 'gone';
-	if (response.status === 401) fcmAccess = null;
-	throw new NativePushError(response.status, reason);
+	if (status === 404 && reason === 'UNREGISTERED') return 'gone';
+	if (status === 401) fcmAccess = null;
+	throw new NativePushError(status, reason);
 }
