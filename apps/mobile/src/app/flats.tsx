@@ -10,8 +10,8 @@ import { PlateButton } from '~/components/plate-button';
 import { ThingTile } from '~/components/thing';
 import { Button, ErrorText, Field, Row, RowWords } from '~/components/ui';
 import { ApiError, api, errorCode } from '~/lib/api';
-import { TEXT_BLOCKED_CODE } from '~/lib/api-errors';
-import { type NativeKey, useT } from '~/lib/i18n';
+import { writeError } from '~/lib/api-errors';
+import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
 import { FACE } from '~/lib/theme';
@@ -89,8 +89,7 @@ export default function Flats() {
 	);
 }
 
-function createErrorMessage(error: unknown): Message | NativeKey {
-	if (errorCode(error) === TEXT_BLOCKED_CODE) return 'native.textBlocked';
+function createErrorMessage(error: unknown): Message {
 	if (!(error instanceof ApiError)) return { key: 'entry.errors.createFailed' };
 	if (error.status === 0) return { key: 'entry.errors.createOffline' };
 	if (error.status === 429) return { key: 'entry.errors.createRateLimited' };
@@ -120,7 +119,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 			);
 			await refresh(wg.shareCode);
 		} catch (cause) {
-			setError(t(createErrorMessage(cause)));
+			setError(t(writeError(errorCode(cause), createErrorMessage(cause))));
 		} finally {
 			setBusy(false);
 		}
@@ -187,9 +186,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 			} else {
 				const status = cause instanceof ApiError ? cause.status : 500;
 				const code = errorCode(cause);
-				setError(
-					t(code === TEXT_BLOCKED_CODE ? 'native.textBlocked' : joinErrorMessage(status, code)),
-				);
+				setError(t(writeError(code, joinErrorMessage(status, code))));
 			}
 		} finally {
 			setBusy(false);
