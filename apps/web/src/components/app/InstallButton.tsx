@@ -141,10 +141,10 @@ function HomeScreen() {
 					<div className="relative">
 						{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
 						<img
-							src="/icon-192.png?v=4"
+							src="/icon-192.png?v=5"
 							alt=""
 							className={cn(
-								'aspect-square w-full scale-135 rounded-[0.85rem] shadow-[0_6px_16px_rgb(0_0_0/0.22)]',
+								'aspect-square w-full scale-135 drop-shadow-[0_6px_8px_rgb(0_0_0/0.22)]',
 								'transition-[scale,opacity] delay-200 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none starting:scale-0 starting:opacity-0',
 							)}
 						/>

@@ -24,6 +24,9 @@ settled.
 - The create menu on the start page no longer lists shopping, and the activity page no longer repeats
   what has been open for days. The list of flats in the settings shows only your other flats, without
   flat codes or a button to copy one.
+- The app icon has the glass look of iOS 27: the white mark sits in a green glass edge on a lit green
+  ground. The mark on the splash screen and in link previews follows. An app that is already on an
+  iPhone home screen keeps its old icon until it is removed and added again.
 
 ### Fixed
 
