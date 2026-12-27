@@ -66,6 +66,19 @@ export function shouldShowPushPriming(state: PushPrimingState): boolean {
 	return true;
 }
 
+/**
+ * Whether the server does not know a subscription this browser still holds: a WG joined after push
+ * was turned on, or every device was signed out at once. `pushOptIn` alone hides that as soon as
+ * another device is registered.
+ */
+export function isPushHandoverDue(status: {
+	pushOptIn: boolean;
+	/** Missing when the browser sent no endpoint. */
+	deviceRegistered?: boolean;
+}): boolean {
+	return !status.pushOptIn || status.deviceRegistered === false;
+}
+
 export interface AutoResubscribeState extends PushCapability {
 	/** This device already has a live `PushSubscription` for our service worker. */
 	hasSubscription: boolean;

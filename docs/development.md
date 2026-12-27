@@ -86,10 +86,17 @@ In production `SUPABASE_SERVICE_ROLE_KEY` is also required (account deletion, Su
 
 Optional features degrade when unset and are reported as `[env] DEGRADED ...`: Upstash rate
 limiting (`UPSTASH_REDIS_REST_*`, fails open outside production), Web Push (`VAPID_*`,
-`NEXT_PUBLIC_VAPID_PUBLIC_KEY`), image uploads
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`), a half-filled APNs setup (`APNS_*`), image uploads
 (`SUPABASE_STORAGE_BUCKET` with `SUPABASE_SERVICE_ROLE_KEY`). Every variable the app reads is described in `apps/web/.env.example`. Variables
 that only CI and test runs use are listed under [Opt-in test gates](#opt-in-test-gates). Never
 commit or print env values.
+
+### API changes and installed apps
+
+The native app calls the same `/api` routes as the web app, but an installed version stays on a
+phone for months. Only add fields and routes. Before removing or changing one that a released app
+uses, raise `MIN_APP_VERSION` (`apps/web/src/shared/lib/min-app-version.ts`), and only once a newer
+app can be installed. `/api/health` reports it as `minAppVersion`, also while it answers 503.
 
 ### Database migrations
 

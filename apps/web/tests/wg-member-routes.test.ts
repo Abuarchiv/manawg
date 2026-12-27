@@ -177,9 +177,17 @@ test('a plain member moves themselves out, but nobody else', { skip }, async () 
 	await withFixture(async (f) => {
 		const other = await f.patch(f.a.member.userId, f.a.code, f.a.admin.id, { active: false });
 		assert.equal(other.status, 403);
+		await f.database
+			.insert(schema.pushSubscriptions)
+			.values({ memberId: f.a.member.id, transport: 'fcm', endpoint: 'device-token' });
 		const own = await f.patch(f.a.member.userId, f.a.code, f.a.member.id, { active: false });
 		assert.equal(own.status, 200);
 		assert.ok((await f.row(f.a.member.id)).deactivatedAt);
+		const devices = await f.database
+			.select({ id: schema.pushSubscriptions.id })
+			.from(schema.pushSubscriptions)
+			.where(eq(schema.pushSubscriptions.memberId, f.a.member.id));
+		assert.deepEqual(devices, [], 'their phone is quiet from here on');
 		const again = await f.list(f.a.member.userId, f.a.code);
 		assert.equal(again.status, 401);
 	});

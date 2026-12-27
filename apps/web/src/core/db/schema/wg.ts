@@ -99,9 +99,14 @@ export const pushSubscriptions = pgTable(
 		memberId: uuid('member_id')
 			.notNull()
 			.references(() => wgMembers.id, { onDelete: 'cascade' }),
+		transport: text('transport', { enum: ['web', 'apns', 'fcm'] })
+			.notNull()
+			.default('web'),
+		/** The push service URL of a browser, or the device token of the native app. */
 		endpoint: text('endpoint').notNull(),
-		p256dh: text('p256dh').notNull(),
-		authKey: text('auth_key').notNull(),
+		// Only browsers encrypt with keys of their own.
+		p256dh: text('p256dh'),
+		authKey: text('auth_key'),
 		userAgent: text('user_agent'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	},
@@ -115,6 +120,14 @@ export const pushSubscriptions = pgTable(
 			t.endpoint,
 		),
 		endpointIdx: index('push_subscriptions_endpoint_lookup_idx').on(t.endpoint),
+		transportCheck: check(
+			'push_subscriptions_transport_check',
+			sql`${t.transport} in ('web', 'apns', 'fcm')`,
+		),
+		webKeysCheck: check(
+			'push_subscriptions_web_keys_check',
+			sql`${t.transport} <> 'web' or (${t.p256dh} is not null and ${t.authKey} is not null)`,
+		),
 	}),
 );
 

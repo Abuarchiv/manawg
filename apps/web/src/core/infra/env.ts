@@ -20,6 +20,8 @@ import { mailAvailable } from '@/core/mail/availability';
  *   - Without Upstash the rate limiter fails open outside production; a
  *     standalone server counts in memory per process.
  *   - Without VAPID keys no push notifications are sent.
+ *   - A half-configured APNs setup is reported as `native-push`; without any of its variables the
+ *     native apps simply get no push.
  *   - Without the Supabase service-role key account deletion answers 503.
  *   - Without the storage settings image uploads answer 503 (reported as
  *     degraded outside production, required in production).
@@ -32,6 +34,7 @@ interface DegradedFeature {
 	feature:
 		| 'rate-limiting'
 		| 'push-notifications'
+		| 'native-push'
 		| 'image-uploads'
 		| 'account-deletion'
 		| 'error-reporting'
@@ -165,6 +168,16 @@ export function runtimeEnv(): EnvSource {
 	};
 }
 
+const APNS_VARS = ['APNS_PRIVATE_KEY', 'APNS_KEY_ID', 'APNS_TEAM_ID'] as const;
+
+/** Which push services of the native apps this server can reach. */
+export function nativePushTransports(env: EnvSource): { apns: boolean; fcm: boolean } {
+	return {
+		apns: APNS_VARS.every((name) => isSet(env, name)),
+		fcm: isSet(env, 'FCM_SERVICE_ACCOUNT'),
+	};
+}
+
 export function checkEnv(env: EnvSource): EnvCheckResult {
 	const isProduction = env.VERCEL_ENV === 'production';
 	const isFixtureE2EDbDown =
@@ -211,6 +224,15 @@ export function checkEnv(env: EnvSource): EnvCheckResult {
 		if (missing.length > 0) {
 			degraded.push({ feature: spec.feature, missing, impact: spec.impact });
 		}
+	}
+	// Most instances have no native app, so only a started setup is worth a report.
+	const missingApns = APNS_VARS.filter((name) => !isSet(env, name));
+	if (missingApns.length > 0 && missingApns.length < APNS_VARS.length) {
+		degraded.push({
+			feature: 'native-push',
+			missing: missingApns,
+			impact: 'Push to the iPhone app is disabled.',
+		});
 	}
 	if (!mailAvailable(env)) {
 		degraded.push({

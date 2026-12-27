@@ -43,7 +43,7 @@ function isAllowedPushEndpoint(url: string): boolean {
 
 /**
  * Only applied when storing a NEW subscription. Unsubscribe deliberately keeps
- * accepting any URL, so a client can still delete a row that predates this
+ * accepting any URL (`storedPushEndpointSchema`), so a client can still delete a row that predates this
  * check.
  */
 export const pushEndpointSchema = z
@@ -61,3 +61,28 @@ export const pushAuthKeySchema = z
 	.string()
 	.length(AUTH_KEY_LENGTH)
 	.regex(BASE64URL_PATTERN, 'auth_key_must_be_base64url');
+
+const apnsTokenSchema = z.string().regex(/^[0-9a-f]{64,200}$/i, 'push_token_invalid');
+const fcmTokenSchema = z.string().regex(/^[\w:-]{100,400}$/, 'push_token_invalid');
+
+const subscribeAction = { action: z.literal('push_subscribe') };
+
+/** A browser (no `transport`, as browsers send it) or a device of the native app. */
+export const pushSubscribeSchema = z.discriminatedUnion('transport', [
+	z.object({
+		...subscribeAction,
+		transport: z.literal('web').optional(),
+		endpoint: pushEndpointSchema,
+		p256dh: pushP256dhSchema,
+		authKey: pushAuthKeySchema,
+	}),
+	z.object({ ...subscribeAction, transport: z.literal('apns'), endpoint: apnsTokenSchema }),
+	z.object({ ...subscribeAction, transport: z.literal('fcm'), endpoint: fcmTokenSchema }),
+]);
+
+/** Whatever may be stored as `endpoint`, to remove it again. */
+export const storedPushEndpointSchema = z.union([
+	z.string().url(),
+	apnsTokenSchema,
+	fcmTokenSchema,
+]);

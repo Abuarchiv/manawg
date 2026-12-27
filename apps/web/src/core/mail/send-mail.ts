@@ -14,7 +14,8 @@ type MailKind =
 	| 'solo_invite_followup'
 	| 'second_member'
 	| 'account_deleted'
-	| 'move_out';
+	| 'move_out'
+	| 'report';
 
 export interface SendMailInput {
 	kind: MailKind;

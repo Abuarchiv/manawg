@@ -8,6 +8,18 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- The server accepts reports about a flatmate, an expense, a chore, a shopping item or a post and
+  mails them to the support address of the instance. A report is only confirmed when that mail went
+  out.
+- Self-hosting: with your own build of the native apps, `APPLE_APP_ID` and `ANDROID_CERT_SHA256` let
+  invitation links open the app. Without them nothing changes.
+- Self-hosting: with your own build of the native apps, `APNS_*` and `FCM_SERVICE_ACCOUNT` send
+  notifications straight to iPhones and Android phones. See
+  [Native apps](docs/self-hosting.md#native-apps). The database migration only adds to the table of
+  push devices and runs by itself on Docker.
+
 ### Changed
 
 - Pages show what is open or current, and the rest waits behind a row with its name and number: the
@@ -24,6 +36,9 @@ settled.
 
 ### Fixed
 
+- Signing out on all devices also stops the notifications on all of them. A browser gets them
+  again once you sign in on it, and the push switch shows whether this browser itself is registered,
+  not only whether any of your devices is.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.
