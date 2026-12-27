@@ -33,9 +33,10 @@ to 20 flatmates. It runs in the browser and installs on iPhone and Android from 
 the name is short for *Wohngemeinschaft*, German for shared flat.
 
 - **Free:** no ads, no tracking cookies, no paid tier.
-- **Yours to run:** one Docker Compose file, enough for a small server or a Raspberry Pi.
-- **Works offline:** changes made without a connection are sent later, without duplicates.
-- **Easy to leave:** export the whole flat as JSON or CSV at any time.
+- **Yours to run:** one Docker Compose file, on a small server or a Raspberry Pi.
+- **Works offline:** new expenses, shopping items and finished chores are sent later, without
+  duplicates.
+- **Easy to leave:** export everything except photos as JSON, or single areas as CSV.
 
 ## Features
 
@@ -77,15 +78,19 @@ docker compose up -d
 1. Open [localhost](http://localhost) and sign up with your name and email address.
 2. Read the 8-digit code in the built-in mail catcher at [localhost:8025](http://localhost:8025).
 
-That is a complete local instance. To update it later, set `MANAWG_VERSION` in `.env` to the new
-release and run:
+Both addresses work only on the computer that runs Docker. For a server that your flatmates can reach,
+you need a [domain and a mail account](docs/self-hosting.md#public-instance-with-a-domain).
+
+To update, take a backup, then pull the new image. If you pinned `MANAWG_VERSION` in `.env`, raise
+it first.
 
 ```sh
+./docker/backup.sh
 docker compose pull && docker compose up -d
 ```
 
-Database migrations run on start, and the [changelog](CHANGELOG.md) says when a release needs a
-manual step.
+Database migrations run on start and cannot be undone. The [changelog](CHANGELOG.md) says when a
+release needs a manual step, such as a new `compose.yaml`.
 
 The [self-hosting guide](docs/self-hosting.md) covers a public domain with HTTPS, real mail, Google
 sign-in, backups, Portainer, and a setup on Vercel and Supabase without Docker.
@@ -116,8 +121,8 @@ project does not name the feature there. Spot a mistake? Please
 
 ### Bring your expenses along
 
-Export a CSV from Splitwise, Splid or Settle Up and open *Money → … → Import expenses*. ManaWG
-matches the names to your flatmates, skips rows it already has, and can undo a whole import.
+Export a CSV from Splitwise, Splid or Settle Up and import it: *Money*, the **⋯** menu, *Import expenses*.
+ManaWG matches the names to your flatmates, skips rows it already has, and can undo a whole import.
 
 - **Tricount** removed its export in version 8 (2024). A file from an earlier version still works;
   save an Excel export as CSV first.
@@ -140,8 +145,10 @@ pnpm install
 pnpm --filter @manawg/web dev:fixtures
 ```
 
-Open [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT), or skip the setup and start in
-[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg).
+Open [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT). Signing in and saving
+need a real backend, see [Development](docs/development.md#local-setup). In
+[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg), everything is installed and only the
+last command is left.
 
 | Part | Built with |
 | --- | --- |
@@ -161,9 +168,7 @@ Bug reports, fixes, translations and documentation are welcome.
 - **Code:** read [CONTRIBUTING.md](CONTRIBUTING.md) first, and open an issue before you build a
   feature. If any [good first issues](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue)
   are open, start there.
-- **Ideas:** vote with 👍 on the
-  [open requests](https://github.com/Abuarchiv/manawg/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc)
-  or add your own.
+- **Ideas:** open a [feature request](https://github.com/Abuarchiv/manawg/issues/new/choose).
 - **Questions:** ask in [Discussions](https://github.com/Abuarchiv/manawg/discussions).
 - **Security problems:** report them privately, see [SECURITY.md](SECURITY.md).
 

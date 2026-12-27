@@ -20,7 +20,8 @@ refresh. Run them after a change to one of these, not on every commit.
 4. Build the app in production mode and start it on port 3140 with `VERCEL_ENV=development`;
    otherwise the rate limiter blocks without Upstash. Clear every variable from `.env.local` or point
    it at the local stack, or the run reaches hosted services.
-5. Set `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`.
+5. Set `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, and `CRON_SECRET` to the value the
+   server runs with. Most scripts stop without them.
 6. Run a script from `apps/web`, for example `node scripts/real-stack/api.mjs`.
 
 ## Scripts
@@ -29,15 +30,19 @@ Scripts that take screenshots save them in the folder named by `SHOTS_DIR`.
 
 ### Every module
 
-| Script | Checks | Needs |
-| --- | --- | --- |
-| `api.mjs` | Flat, invitations, expenses, chores and chat through the API, with access from outside the flat | |
-| `journey.mjs` | Registering with the code and returning to the invitation, in the browser | `SHOTS_DIR` |
-| `modules.mjs` | Every module through the API; also runs `modules-admin.mjs` | `CRON_SECRET` |
-| `ui.mjs` | Every page in a phone viewport | `SHOTS_DIR` |
-| `ui-edit.mjs` | Action sheets, editing, deleting, settings, dark mode | `SHOTS_DIR` |
-| `fuzz.mjs` | Broken bodies, foreign ids, IDOR and races on every write route; also runs `fuzz-access.mjs` and `fuzz-races.mjs` | |
-| `data.mjs` | Splitwise import without double entries, JSON and CSV export, the Berlin month boundary of the statement; then `data-load.mjs` with 400 expenses, 150 messages and 60 shopping items, with timings and "Mehr anzeigen" up to the full list | |
+| Script        | Checks                                                                                                            | Needs       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- | ----------- |
+| `api.mjs`     | Flat, invitations, expenses, chores and chat through the API, with access from outside the flat                   |             |
+| `journey.mjs` | Registering with the code and returning to the invitation, in the browser                                         | `SHOTS_DIR` |
+| `modules.mjs` | Every module through the API; also runs `modules-admin.mjs`                                                       |             |
+| `ui.mjs`      | Every page in a phone viewport                                                                                    | `SHOTS_DIR` |
+| `ui-edit.mjs` | Action sheets, editing, deleting, settings, dark mode                                                             | `SHOTS_DIR` |
+| `fuzz.mjs`    | Broken bodies, foreign ids, IDOR and races on every write route; also runs `fuzz-access.mjs` and `fuzz-races.mjs` |             |
+| `data.mjs`    | Import, export and the statement's month boundary; also runs `data-load.mjs`                                      |             |
+
+`data.mjs` imports a Splitwise file (preview, commit, no double import), exports JSON and CSV, and checks
+the Berlin month boundary of the statement. `data-load.mjs` then adds 400 expenses, 150 chat messages
+and 60 shopping items, times the API and the pages, and opens "Mehr anzeigen" up to the full list.
 
 `ui.mjs` and `ui-edit.mjs` also run with `BROWSER=webkit` and `DEVICE='iPhone SE'` or `'Pixel 7'`. The
 WebKit console messages about `interactive-widget` and the `<style>` rejected by the CSP come from
@@ -45,15 +50,15 @@ the engine and from Playwright's screenshot, not from the app.
 
 ### Sign-in and sessions
 
-| Script | Checks | Needs |
-| --- | --- | --- |
-| `auth-flows.mjs` | Sign-in with the mail code (a wrong one first), invitation by mail, receipt upload and who may read it, passwords set before the address is confirmed, the choose-a-password form | [Mail frequency](#mail-frequency) on the Docker stack |
-| `signup-flows.mjs` | Registration with a new, wrong, reused and expired code, the same answer for an existing address, send frequency, an address someone else registered first | [Mail frequency](#mail-frequency) |
-| `signup-disabled.mjs` | A new and an existing address get the same answer | Auth with `GOTRUE_DISABLE_SIGNUP=true` |
-| `password-contract.mjs` | New passwords below and at the minimum, with emoji, against what the running GoTrue says | The Docker stack: `./docker/smoke.sh password-contract` |
-| `session.mjs` | Password sign-in, renewal of an expired access token, forgot password | |
-| `session-expiry.mjs` | Refresh after expiry: API, five parallel requests with the old token, writes, tab switch, reload | [Short sessions](#short-sessions) |
-| `stale-chunk.mjs` | The shopping page after a deploy removed its chunks: no error screen, at most one reload, triggered by the error boundary | |
+| Script                  | Checks                                                                                                                                                                            | Needs                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `auth-flows.mjs`        | Sign-in with the mail code (a wrong one first), invitation by mail, receipt upload and who may read it, passwords set before the address is confirmed, the choose-a-password form | [Mail frequency](#mail-frequency) on the Docker stack   |
+| `signup-flows.mjs`      | Registration with a new, wrong, reused and expired code, the same answer for an existing address, send frequency, an address someone else registered first                        | [Mail frequency](#mail-frequency)                       |
+| `signup-disabled.mjs`   | A new and an existing address get the same answer                                                                                                                                 | Auth with `GOTRUE_DISABLE_SIGNUP=true`                  |
+| `password-contract.mjs` | New passwords below and at the minimum, with emoji, against what the running GoTrue says                                                                                          | The Docker stack: `./docker/smoke.sh password-contract` |
+| `session.mjs`           | Password sign-in, renewal of an expired access token, forgot password                                                                                                             |                                                         |
+| `session-expiry.mjs`    | Refresh after expiry: API, five parallel requests with the old token, writes, tab switch, reload                                                                                  | [Short sessions](#short-sessions)                       |
+| `stale-chunk.mjs`       | The shopping page after a deploy removed its chunks: no error screen, at most one reload, triggered by the error boundary                                                         |                                                         |
 
 What `auth-flows.mjs` expects in detail:
 
@@ -68,11 +73,11 @@ What `auth-flows.mjs` expects in detail:
 
 ### Mails and push
 
-| Script | Checks | Needs |
-| --- | --- | --- |
-| `statement-mail.mjs` | The monthly statement (cron with `force=1`) for an expense of the previous month: amount owed and link in Mailpit, one-click unsubscribe, a tampered token | |
-| `push.mjs` | Web Push in installed Google Chrome through the real FCM: test notification, a noticeboard post, a chore due today, a meeting tomorrow | `VAPID_*` set at build time |
-| `burst.mjs` | 36 shopping items in one minute without a 429 | [Production rate limits](#production-rate-limits) |
+| Script               | Checks                                                                                                                                                     | Needs                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `statement-mail.mjs` | The monthly statement (cron with `force=1`) for an expense of the previous month: amount owed and link in Mailpit, one-click unsubscribe, a tampered token |                                                   |
+| `push.mjs`           | Web Push in installed Google Chrome through the real FCM: test notification, a noticeboard post, a chore due today, a meeting tomorrow                     | `VAPID_*` set at build time                       |
+| `burst.mjs`          | 36 shopping items in one minute without a 429                                                                                                              | [Production rate limits](#production-rate-limits) |
 
 A single failed `push.mjs` run is no app bug: FCM sometimes answers 410 for several seconds after a
 subscription is created, or delivers to headless Chrome late. The server log tells the two apart.
@@ -117,10 +122,10 @@ With `VERCEL_ENV=development` the limiter is open. To run with real limits:
 
 `env.mjs` holds the defaults of `supabase start`. Override them for another stack:
 
-| Variable | Default |
-| --- | --- |
-| `REAL_STACK_APP_URL` | `http://localhost:3140` |
-| `REAL_STACK_SUPABASE_URL` | `http://127.0.0.1:54321` |
-| `REAL_STACK_MAILPIT_URL` | `http://127.0.0.1:54324` |
-| `REAL_STACK_DATABASE_URL` | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
+| Variable                     | Default                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| `REAL_STACK_APP_URL`         | `http://localhost:3140`                                                     |
+| `REAL_STACK_SUPABASE_URL`    | `http://127.0.0.1:54321`                                                    |
+| `REAL_STACK_MAILPIT_URL`     | `http://127.0.0.1:54324`                                                    |
+| `REAL_STACK_DATABASE_URL`    | `postgresql://postgres:postgres@127.0.0.1:54322/postgres`                   |
 | `REAL_STACK_PUBLISHABLE_KEY` | the default key of `supabase start`; on the Docker stack use its `ANON_KEY` |

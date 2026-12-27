@@ -28,14 +28,16 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Lizenz: Apache-2.0"></a>
 </p>
 
-In vielen WGs laufen Kostenrechner, Putzliste und Gruppenchat nebeneinander. ManaWG vereint sie
+In vielen WGs laufen Abrechnungs-App, Putzliste und Gruppenchat nebeneinander. ManaWG vereint sie
 in einer App für bis zu 20 Personen. Sie läuft im Browser und lässt sich von dort auf iPhone und
 Android installieren.
 
 - **Kostenlos:** keine Werbung, keine Tracking-Cookies, kein Bezahl-Abo.
-- **Selbst betreibbar:** eine Docker-Compose-Datei, ein kleiner Server oder ein Raspberry Pi genügt.
-- **Funktioniert offline:** Änderungen ohne Verbindung werden später übertragen, ohne Duplikate.
-- **Kein Lock-in:** Ihr könnt die ganze WG jederzeit als JSON oder CSV exportieren.
+- **Selbst betreibbar:** eine Docker-Compose-Datei, für die ein kleiner Server oder ein Raspberry
+  Pi genügt.
+- **Funktioniert offline:** Neue Ausgaben, Einkäufe und erledigte Aufgaben werden später übertragen,
+  ohne Duplikate.
+- **Kein Lock-in:** Ihr könnt alles außer Fotos als JSON exportieren, einzelne Bereiche als CSV.
 
 ## Funktionen
 
@@ -47,14 +49,15 @@ Android installieren.
 **Geld**
 - Gleichmäßig, nach Anteilen (zum Beispiel nach Zimmergröße) oder nach genauem Betrag teilen.
 - Den eigenen Saldo sehen und mit möglichst wenigen Überweisungen ausgleichen.
-- Miete, Internet und andere Fixkosten wiederkehren lassen.
+- Miete, Internet und andere Fixkosten als wiederkehrende Kosten anlegen.
 - Jeden Monat eine Abrechnung per Mail bekommen, mit PDF im Anhang.
 
 **Putzplan**
 - Wer am wenigsten zu tun hat, ist als Nächstes dran, und niemand bekommt dieselbe Aufgabe zweimal
   hintereinander.
 - Wer verreist ist, wird übersprungen.
-- Eine Aufgabe kann an ihrem Wochentag bleiben und eine Notiz tragen, was als erledigt gilt.
+- Eine Aufgabe kann an ihrem Wochentag bleiben, und eine Notiz kann festhalten, wann sie als
+  erledigt gilt.
 
 **Alles andere**
 - Eine Einkaufsliste und Vorräte, die von selbst darauf landen, sobald sie knapp werden.
@@ -78,15 +81,21 @@ docker compose up -d
 1. Öffne [localhost](http://localhost) und registriere dich mit Name und E-Mail-Adresse.
 2. Lies den 8-stelligen Code im eingebauten Mail-Fänger unter [localhost:8025](http://localhost:8025).
 
-Damit läuft eine vollständige lokale Instanz. Zum Aktualisieren setzt du später `MANAWG_VERSION` in
-`.env` auf das neue Release und führst aus:
+Beide Adressen funktionieren nur auf dem Rechner, auf dem Docker läuft. Für einen Server, den deine
+Mitbewohner erreichen, brauchst du eine
+[Domain und ein Mailkonto](docs/self-hosting.md#public-instance-with-a-domain).
+
+Zum Aktualisieren machst du ein Backup und holst dann das neue Image. Hast du `MANAWG_VERSION` in
+`.env` festgelegt, erhöhe sie vorher.
 
 ```sh
+./docker/backup.sh
 docker compose pull && docker compose up -d
 ```
 
-Datenbank-Migrationen laufen beim Start, und das [Changelog](CHANGELOG.md) sagt, wann ein Release
-einen Handgriff braucht.
+Datenbank-Migrationen laufen beim Start und lassen sich nicht zurücknehmen. Das
+[Changelog](CHANGELOG.md) sagt, wann ein Release einen Handgriff braucht, etwa
+eine neue `compose.yaml`.
 
 Die [Anleitung zum Selbst-Hosten](docs/self-hosting.md) (Englisch) erklärt eine eigene Domain mit
 HTTPS, echten Mailversand, Google-Anmeldung, Backups, Portainer und den Betrieb auf Vercel und
@@ -105,7 +114,7 @@ abrechnen wollt und niemand ein Konto anlegen soll, passt Spliit besser.
 | Selbst hosten | Ja | Nein | Ja |
 | Lizenz | Apache-2.0 | Proprietär | MIT |
 | Preis | Kostenlos | Kostenlos, mit bezahltem Pro-Tarif | Kostenlos, durch Spenden finanziert |
-| CSV-Import aus anderen Apps | Splitwise, Splid, Tricount, Settle Up | Nicht aufgeführt | Noch nicht, als möglich gelistet |
+| CSV-Import aus anderen Apps | Splitwise, Splid, Tricount, Settle Up | Nicht aufgeführt | Noch nicht, als mögliche Funktion genannt |
 | Währungen | EUR in der App; CHF, USD, GBP über die API | 100+ | Pro Gruppe einstellbar |
 | Sprachen | 9 | 7+ | 24 |
 | Apps | Web-App (PWA) | iPhone, Android, Web | Web-App (PWA), iPhone |
@@ -118,8 +127,8 @@ dass das Projekt die Funktion dort nicht nennt. Fehler entdeckt? Dann
 
 ### Ausgaben mitnehmen
 
-Exportiere eine CSV-Datei aus Splitwise, Splid oder Settle Up und öffne *Geld → … → Ausgaben
-importieren*. ManaWG ordnet die Namen deinen Mitbewohnern zu, überspringt Zeilen, die es schon gibt,
+Exportiere eine CSV-Datei aus Splitwise, Splid oder Settle Up und importiere sie: *Geld*,
+das Menü **⋯**, *Ausgaben importieren*. ManaWG ordnet die Namen deinen Mitbewohnern zu, überspringt Zeilen, die es schon gibt,
 und kann einen ganzen Import rückgängig machen.
 
 - **Tricount** hat den Export mit Version 8 (2024) entfernt. Eine Datei aus einer früheren Version
@@ -145,8 +154,10 @@ pnpm install
 pnpm --filter @manawg/web dev:fixtures
 ```
 
-Öffne [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT) oder starte ohne Einrichtung in
-[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg).
+Öffne [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT). Zum Anmelden und
+Speichern brauchst du ein echtes Backend, siehe [Entwicklung](docs/development.md#local-setup). In
+[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg) ist alles installiert, dort fehlt nur der
+letzte Befehl.
 
 | Teil | Gebaut mit |
 | --- | --- |
@@ -166,13 +177,11 @@ Fehlerberichte, Fixes, Übersetzungen und Doku sind willkommen.
 - **Code:** Lies zuerst [CONTRIBUTING.md](CONTRIBUTING.md) und eröffne ein Issue, bevor du ein Feature
   baust. Sind [good first issues](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue)
   offen, fang damit an.
-- **Ideen:** Stimme mit 👍 für die
-  [offenen Wünsche](https://github.com/Abuarchiv/manawg/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc)
-  ab oder ergänze deinen eigenen.
+- **Ideen:** Eröffne einen [Feature-Wunsch](https://github.com/Abuarchiv/manawg/issues/new/choose).
 - **Fragen:** Stell sie in den [Discussions](https://github.com/Abuarchiv/manawg/discussions).
 - **Sicherheitsprobleme:** Melde sie vertraulich, siehe [SECURITY.md](SECURITY.md).
 
-ManaWG ist vor 1.0. Die gehostete App auf [app.manawg.com](https://app.manawg.com) läuft mit dem Code
+ManaWG hat Version 1.0 noch nicht erreicht. Die gehostete App auf [app.manawg.com](https://app.manawg.com) läuft mit dem Code
 aus diesem Repository. Die Website liegt in
 [manawg-landing](https://github.com/Abuarchiv/manawg-landing). Wenn ManaWG eurer WG hilft, hilft ein
 Stern anderen, es zu finden.
