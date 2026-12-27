@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import { db, wgMembers } from '@/core/db';
+import { db, pushSubscriptions, wgMembers } from '@/core/db';
 import { lockActiveAccountMember } from '@/core/db/account-deletion';
 import {
 	type IdempotentWriteResult,
@@ -13,6 +13,7 @@ import {
 	withIdempotentWrite,
 } from '@/core/db/idempotent-write';
 import { TransactionAbort, withTransaction } from '@/core/db/transaction';
+import { requireLiveSession } from '@/core/guards/require-live-session';
 import { requireWgMember } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
 import {
@@ -38,6 +39,7 @@ import {
 } from '@/core/notifications/notification-preferences';
 import { checkRateLimit, notifTestLimiter, wgWriteLimiter } from '@/core/rate-limit';
 import { pushSubscribeSchema, storedPushEndpointSchema } from '@/core/validators/push-endpoint';
+import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 import {
 	type NotificationSettingsUpdate,
 	type NotificationWriter,
@@ -102,9 +104,20 @@ export const GET = withWgRoute('notifications GET', async (req, { code }) => {
 		},
 	});
 	if (!member) return notFound('member_not_found');
+	const endpoint = req.headers.get(PUSH_ENDPOINT_HEADER);
+	const device =
+		endpoint &&
+		(await db.query.pushSubscriptions.findFirst({
+			where: and(
+				eq(pushSubscriptions.memberId, auth.member.memberId),
+				eq(pushSubscriptions.endpoint, endpoint),
+			),
+			columns: { id: true },
+		}));
 
 	return NextResponse.json({
 		pushOptIn: member.pushOptIn,
+		...(endpoint ? { deviceRegistered: Boolean(device) } : {}),
 		notifyAnnouncements: member.notifyAnnouncements,
 		notifyChores: member.notifyChores,
 		notifyExpenses: member.notifyExpenses,
@@ -251,6 +264,9 @@ export const POST = withWgRoute('notifications POST', async (req, { code }) => {
 			await checkRateLimit(wgWriteLimiter, `push-subscribe:${wg.id}:${auth.member.memberId}`),
 		);
 		if (subscribeLimit) return subscribeLimit;
+		// A device signed out from elsewhere must not put its push back until its token expires.
+		const signedOut = await requireLiveSession(req, 'notifications POST');
+		if (signedOut) return signedOut;
 	}
 
 	type PostContext = Rejected | PushAuditContext;

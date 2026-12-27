@@ -6,13 +6,14 @@ import { NextRequest, NextResponse } from 'next/server';
 const originalFetch = globalThis.fetch;
 
 let getAuthenticatedUser: typeof import('../src/core/auth/server.ts').getAuthenticatedUser;
+let isSessionAlive: typeof import('../src/core/auth/server.ts').isSessionAlive;
 let refreshSupabaseSession: typeof import('../src/core/auth/middleware.ts').refreshSupabaseSession;
 let authFetchCalls = 0;
 
 before(async () => {
 	process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://auth-outage.supabase.co';
 	process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'test-publishable-key';
-	({ getAuthenticatedUser } = await import('../src/core/auth/server.ts'));
+	({ getAuthenticatedUser, isSessionAlive } = await import('../src/core/auth/server.ts'));
 	({ refreshSupabaseSession } = await import('../src/core/auth/middleware.ts'));
 });
 
@@ -147,6 +148,31 @@ test('a cookie that is not a JWT is an invalid session, not an outage', async ()
 	const request = await authenticatedRequest('/api/wg/mine', signingKey, 'not-a-jwt');
 	assert.equal(await getAuthenticatedUser(request), null);
 	assert.equal(authFetchCalls, 0, 'a malformed token never reaches Supabase Auth');
+});
+
+test('a session ended on another device is gone although its access token still verifies', async () => {
+	const answer = (status: number, body: object) => {
+		globalThis.fetch = (async (input: RequestInfo | URL) => {
+			assert.ok(String(input instanceof Request ? input.url : input).endsWith('/auth/v1/user'));
+			return Response.json(body, { status });
+		}) as typeof fetch;
+	};
+	const token = await accessToken(signingKey, Math.floor(Date.now() / 1000) + 3600);
+	const requests = [
+		() => authenticatedRequest(),
+		async () =>
+			new NextRequest('https://app.test/api/wg/mine', {
+				headers: { authorization: `Bearer ${token}` },
+			}),
+	];
+	for (const request of requests) {
+		answer(200, { id: 'user-1', aud: 'authenticated' });
+		assert.equal(await isSessionAlive(await request()), true);
+		answer(403, { code: 'session_not_found', message: 'Session does not exist' });
+		assert.equal(await isSessionAlive(await request()), false);
+		answer(503, { code: 'server_error', message: 'Auth service unavailable' });
+		await assert.rejects(isSessionAlive(await request()), isAuthRetryableFetchError);
+	}
 });
 
 // Last: a successful JWKS fetch is cached process-wide, after which the outage cases above

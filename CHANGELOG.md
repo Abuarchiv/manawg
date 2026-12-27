@@ -36,7 +36,9 @@ settled.
 
 ### Fixed
 
-- Signing out on all devices also stops the notifications on all of them.
+- Signing out on all devices also stops the notifications on all of them. A browser gets them
+  again once you sign in on it, and the push switch shows whether this browser itself is registered,
+  not only whether any of your devices is.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.

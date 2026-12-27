@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { pushSubscriptions, wgMembers } from '@/core/db/schema';
 import { TransactionAbort } from '@/core/db/transaction-abort';
+import { unauthorized } from '@/core/http/api-errors';
+import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 
 const key = '11111111-1111-4111-8111-111111111111';
 const wgId = '22222222-2222-4222-8222-222222222222';
@@ -13,6 +18,8 @@ const state = {
 	audits: [] as Record<string, unknown>[],
 	subscriptions: [] as Record<string, unknown>[],
 	unsubscribed: [] as string[],
+	sessionAlive: true,
+	devices: [] as string[],
 };
 
 mock.module('@/core/audit', {
@@ -20,7 +27,25 @@ mock.module('@/core/audit', {
 		recordAuditEvent: async (event: Record<string, unknown>) => state.audits.push(event),
 	},
 });
-mock.module('@/core/db', { namedExports: { db: {}, wgMembers: {} } });
+mock.module('@/core/db', {
+	namedExports: {
+		db: {
+			query: {
+				wgMembers: { findFirst: async () => ({ pushOptIn: true }) },
+				pushSubscriptions: {
+					findFirst: async ({ where }: { where: SQL }) => {
+						const { params } = new PgDialect().sqlToQuery(where);
+						return params[0] === memberId && state.devices.includes(String(params[1]))
+							? { id: 'row' }
+							: undefined;
+					},
+				},
+			},
+		},
+		wgMembers,
+		pushSubscriptions,
+	},
+});
 mock.module('@/core/db/account-deletion', {
 	namedExports: {
 		lockActiveAccountMember: async () => (state.activeMember ? { id: memberId } : null),
@@ -52,6 +77,12 @@ mock.module('@/core/db/idempotent-write', {
 			const outcome = await write({});
 			return { kind: 'written', ...outcome };
 		},
+	},
+});
+mock.module('@/core/guards/require-live-session', {
+	namedExports: {
+		requireLiveSession: async () =>
+			state.sessionAlive ? null : unauthorized('auth_required', 'auth_required'),
 	},
 });
 mock.module('@/core/guards/require-wg-member', {
@@ -101,7 +132,7 @@ mock.module('./notification-writes', {
 	},
 });
 
-const { PATCH, POST } = await import('./route');
+const { GET, PATCH, POST } = await import('./route');
 
 function reset() {
 	state.activeMember = true;
@@ -110,6 +141,8 @@ function reset() {
 	state.audits = [];
 	state.subscriptions = [];
 	state.unsubscribed = [];
+	state.sessionAlive = true;
+	state.devices = [];
 }
 
 const patch = (body: unknown) => send(PATCH, 'PATCH', body);
@@ -230,4 +263,41 @@ test('push_subscribe takes a browser or a device token, each with its own rules'
 	}
 	assert.equal((await post({ action: 'push_unsubscribe', endpoint: 'nope' })).status, 400);
 	assert.deepEqual(state.unsubscribed, [browser.endpoint, apns.endpoint, fcm.endpoint]);
+});
+
+test('a browser learns whether it is registered itself, not only whether push is on', async () => {
+	reset();
+	state.devices = ['https://push.test/phone'];
+	const read = async (endpoint?: string) => {
+		const response = await GET(
+			new Request('https://example.invalid', {
+				headers: endpoint ? { [PUSH_ENDPOINT_HEADER]: endpoint } : {},
+			}) as never,
+			{ params: Promise.resolve({ code: 'MTE8PZAT' }) } as never,
+		);
+		const { pushOptIn, deviceRegistered } = await response.json();
+		return { pushOptIn, deviceRegistered };
+	};
+	assert.deepEqual(await read('https://push.test/phone'), {
+		pushOptIn: true,
+		deviceRegistered: true,
+	});
+	assert.deepEqual(await read('https://push.test/laptop'), {
+		pushOptIn: true,
+		deviceRegistered: false,
+	});
+	assert.deepEqual(await read(), { pushOptIn: true, deviceRegistered: undefined });
+});
+
+test('a device whose session was ended elsewhere cannot register for push again', async () => {
+	reset();
+	state.sessionAlive = false;
+	const response = await post({
+		action: 'push_subscribe',
+		transport: 'apns',
+		endpoint: 'ab'.repeat(32),
+	});
+	assert.equal(response.status, 401);
+	assert.equal((await response.json()).error, 'auth_required');
+	assert.deepEqual(state.subscriptions, []);
 });

@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 import type { User } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { type NextRequest, NextResponse } from 'next/server';
+import { isTransientAuthError } from './auth-errors';
 import { authCookieOptions } from './cookie-options';
 import { applySessionHint, isAuthTokenCookie } from './session-hint-cookie';
 import { getSupabaseEnv, hasSupabaseEnv } from './supabase-env';
@@ -70,6 +71,17 @@ export async function getAuthenticatedUser(request: NextRequest): Promise<Pick<U
 	if (!token && !hasSessionCookie(request)) return null;
 	const supabase = createSupabaseServerClient(request, NextResponse.next());
 	return readVerifiedUser(supabase.auth, token ?? undefined);
+}
+
+/**
+ * Asks Supabase Auth whether the session behind the request still exists. An access token outlives
+ * a sign-out on all devices by up to an hour, and `getAuthenticatedUser` only checks its signature.
+ */
+export async function isSessionAlive(request: NextRequest): Promise<boolean> {
+	const supabase = createSupabaseServerClient(request, NextResponse.next());
+	const { data, error } = await supabase.auth.getUser(bearerTokenFor(request) ?? undefined);
+	if (error && isTransientAuthError(error)) throw error;
+	return data.user !== null;
 }
 
 /** Read the middleware-refreshed session in a server component without a module-level client. */

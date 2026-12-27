@@ -280,7 +280,12 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `404 UNREGISTERED` delete such a row; any other refusal can be a wrong setting of ours. Chat,
   pinboard, calendar and supplies are not sent to phones. A device token moves to the account that
   signs in on it, `POST /api/auth/sign-out` with `pushEndpoint` removes it, and with `everywhere`
-  every device of the account, browsers included.
+  every device of the account, browsers included. Both happen after the session has ended; the
+  answer carries `pushRemoved: false` when the database failed then. `push_subscribe` asks Supabase
+  Auth whether the session still exists, because an access token outlives the sign-out.
+- `push_opt_in` belongs to the member, not to the device. A browser sends its endpoint in
+  `x-manawg-push-endpoint` when it reads the settings, and hands its subscription over again when
+  the answer says `deviceRegistered: false`.
 - `core/notifications/notification-dispatch.ts` `dispatchNotification` resolves active members,
   applies per-category preferences (`notify_*` columns), quiet hours (Berlin time, skipped for
   `urgent`) and `push_opt_in`, and sends in batches of 10. `dispatchNotificationSafely` adds a
