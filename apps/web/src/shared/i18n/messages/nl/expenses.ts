@@ -79,7 +79,7 @@ export default {
 		statusOwn: 'Eigen deel',
 		statusNone: 'Geen deel',
 		statusPaid: 'Betaald',
-		statusOffset: 'Verrekend in het saldo',
+		statusOffset: 'Verrekend met andere uitgaven',
 		statusOpenToYou: 'Moet jou dit nog betalen',
 		statusOpen: 'Nog open',
 		edit: 'Bewerken',

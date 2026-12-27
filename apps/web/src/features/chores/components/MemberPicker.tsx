@@ -49,7 +49,7 @@ export function MemberPicker({
 				className={cn(
 					'relative -mx-5 flex overflow-x-auto px-[clamp(0px,calc(50vw-160px),6px)] pb-1 [scrollbar-width:none]',
 					// Up to five faces share the width; more of them scroll and the last one is cut.
-					options.length <= 5 ? '*:min-w-14 *:flex-1' : 'gap-1 *:w-18 *:shrink-0',
+					options.length <= 5 ? '*:min-w-[56px] *:flex-auto' : 'gap-1 *:w-18 *:shrink-0',
 				)}
 			>
 				{options.map((member) => (
@@ -76,7 +76,8 @@ export function MemberPicker({
 							) : (
 								<span
 									aria-hidden
-									className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-input"
+									// Pixels like the faces, so all stay in one line with large text.
+									className="flex size-[56px] items-center justify-center rounded-full border-2 border-dashed border-input"
 								/>
 							)}
 						</span>

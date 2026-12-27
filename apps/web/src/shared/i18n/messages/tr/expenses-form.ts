@@ -97,7 +97,7 @@ export default {
 		amount: 'Tutar henüz doğru değil.',
 		open: '{amount} kaldı',
 		tooMuch: '{amount} fazla',
-		ownShare: 'Ödeyen {payer} olduğu için senin payın eksik.',
+		ownShare: 'Senin payın olmadan bunu yalnızca {payer} girebilir.',
 		uploading: 'Fiş hâlâ yükleniyor.',
 	},
 	intervals: {

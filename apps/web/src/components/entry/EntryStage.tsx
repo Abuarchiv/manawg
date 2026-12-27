@@ -111,8 +111,9 @@ export function EntryStage({
 	home?: { href: string; label: string };
 	back?: { label: string; onClick: () => void; disabled?: boolean } | undefined;
 	action?: ReactNode;
+	/** On a very low screen it yields to the main action. */
 	photo?: StagePicture | undefined;
-	/** The photo gets its own room below the headline instead of sitting beside it. On a very low screen it yields to the main action. */
+	/** The photo gets its own room below the headline instead of sitting beside it. */
 	tall?: boolean;
 	lazyPhoto?: boolean;
 	children: ReactNode;
@@ -163,8 +164,8 @@ export function EntryStage({
 			{photo && (
 				<div
 					className={cn(
-						'relative flex-1',
-						tall ? 'min-h-44 [@media(max-height:600px)]:min-h-0' : 'min-h-20 @max-[14rem]:hidden',
+						'relative flex-1 [@media(max-height:600px)]:min-h-0',
+						tall ? 'min-h-44' : 'min-h-20 @max-[14rem]:hidden',
 					)}
 				>
 					<StagePhoto key={photo} picture={photo} lazy={lazyPhoto} />

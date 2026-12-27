@@ -79,7 +79,7 @@ export default {
 		statusOwn: 'Kendi payı',
 		statusNone: 'Pay yok',
 		statusPaid: 'Ödendi',
-		statusOffset: 'Bakiyeye dahil',
+		statusOffset: 'Diğer giderlerle mahsup edildi',
 		statusOpenToYou: 'Sana hâlâ borçlu',
 		statusOpen: 'Hâlâ açık',
 		edit: 'Düzenle',

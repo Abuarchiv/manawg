@@ -199,7 +199,6 @@ export default {
 		anonymousLine: 'You are invited',
 		haveAccount: 'I already have an account',
 		invalidTitle: 'Invitation not valid',
-		toFlats: 'Go to your flats',
 		heading: 'Invitation',
 		checkFailed: 'The invitation could not be checked right now.',
 		recheck: 'Check again',

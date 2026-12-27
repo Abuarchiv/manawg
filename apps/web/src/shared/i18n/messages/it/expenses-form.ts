@@ -97,7 +97,7 @@ export default {
 		amount: 'L’importo non è ancora corretto.',
 		open: 'Mancano {amount}',
 		tooMuch: '{amount} di troppo',
-		ownShare: 'Manca la tua quota, perché ha pagato {payer}.',
+		ownShare: 'Senza una tua quota, può registrarla solo {payer}.',
 		uploading: 'La ricevuta si sta ancora caricando.',
 	},
 	intervals: {

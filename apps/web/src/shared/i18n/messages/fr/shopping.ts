@@ -93,7 +93,7 @@ export default {
 		addAria: 'Ajouter l’article',
 	},
 	receipt: {
-		inCart: '{count, plural, one {# acheté} other {# achetés}}',
+		inCart: '{count, number} au panier',
 		cta: 'Noter la dépense',
 		dismiss: 'Pas maintenant',
 		description: 'Courses\u00a0: {names}',

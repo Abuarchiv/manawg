@@ -92,6 +92,16 @@ export default function ShoppingPage() {
 			keepFocus(true);
 		},
 	};
+	/** Opens the ticked items at the newest one of this visit. */
+	const showCart = (): void => {
+		const newest = cart.items[0]?.id;
+		shopping.setDoneOpen(true);
+		requestAnimationFrame(() => {
+			const row = document.getElementById(`shopping-${newest}`);
+			row?.scrollIntoView({ block: 'center' });
+			row?.querySelector('button')?.focus({ preventScroll: true });
+		});
+	};
 	/** The cart stands at the input while shopping; later the same offer is a quiet row. */
 	const shoppingNow = cart.items.some((item) => rows.thisVisit.has(item.id));
 	const actionError =
@@ -257,6 +267,7 @@ export default function ShoppingPage() {
 			</StageSheet>
 			<ShoppingDock
 				cart={shoppingNow ? cart : null}
+				onShowCart={showCart}
 				items={items}
 				suggestions={shelf?.names ?? NO_NAMES}
 				onSuggestion={add.add}

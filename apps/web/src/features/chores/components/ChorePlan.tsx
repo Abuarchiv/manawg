@@ -176,7 +176,8 @@ export function ChorePlan({
 		const due = listed
 			.filter((chore) => dueDayKey(chore.nextDueAt) === day.key)
 			.sort((a, b) => Number(isMine(b)) - Number(isMine(a)));
-		const done = day.done.filter(settled);
+		// Only today's round can still be on its row; earlier days keep theirs.
+		const done = day.key === berlinDayKey(new Date()) ? day.done.filter(settled) : day.done;
 		const expected = day.expected.filter(settled);
 		return (
 			<PlanSection

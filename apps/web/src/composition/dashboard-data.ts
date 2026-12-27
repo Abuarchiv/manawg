@@ -50,6 +50,7 @@ export interface DashboardData {
 		amountCents: number;
 		currency: string;
 		nextDueAt: string;
+		payer?: { name: string; isCurrentMember: boolean };
 	}>;
 	absentMembers: Array<{
 		id: string;
@@ -149,13 +150,19 @@ export async function loadDashboardData(
 	const dueRecurringExpenses = getDueRecurringExpenses(
 		recurringRows
 			.filter((item) => item.pausedAt === null)
-			.map((item) => ({
-				id: item.id,
-				description: item.description,
-				amountCents: item.amountCents,
-				currency: 'EUR',
-				nextDueAt: item.nextDueAt.toISOString(),
-			})),
+			.map((item) => {
+				const payer = memberById.get(item.paidByMemberId);
+				return {
+					id: item.id,
+					description: item.description,
+					amountCents: item.amountCents,
+					currency: 'EUR',
+					nextDueAt: item.nextDueAt.toISOString(),
+					...(payer && {
+						payer: { name: payer.name, isCurrentMember: payer.id === currentMemberId },
+					}),
+				};
+			}),
 		now.getTime(),
 	);
 	const absentMemberIds = getAbsentMemberIds(

@@ -163,7 +163,7 @@ export default function SettingsPage() {
 					className="flex min-w-0 flex-col gap-8 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
 				>
 					{activeTab === 'profile' && (
-						<ProfileTab onInvite={inviteLink.start} onOpenMember={setOpenMemberId} />
+						<ProfileTab wg={wg} onInvite={inviteLink.start} onOpenMember={setOpenMemberId} />
 					)}
 
 					{activeTab === 'notifications' && (

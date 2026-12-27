@@ -209,7 +209,6 @@ export default {
 		anonymousLine: 'Tienes una invitación',
 		haveAccount: 'Ya tengo una cuenta',
 		invalidTitle: 'Invitación no válida',
-		toFlats: 'Ir a tus pisos',
 		heading: 'Invitación',
 		checkFailed: 'No se ha podido comprobar la invitación ahora mismo.',
 		recheck: 'Comprobar de nuevo',

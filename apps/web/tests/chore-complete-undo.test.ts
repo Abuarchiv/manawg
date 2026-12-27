@@ -213,6 +213,32 @@ test('an undo reopens the swap request the completion closed', { skip }, async (
 	assert.deepEqual(await swap(), [{ status: 'open', resolved_by_member_id: null }]);
 });
 
+test('the list says which chores are waiting for a swap and what was done this week', {
+	skip,
+}, async () => {
+	const { GET } = await import('../src/app/api/wg/[code]/chores/route.ts');
+	const asked = await completeChore('List swap');
+	const other = await completeChore('List plain');
+	await pool.query(
+		`INSERT INTO public.announcements (wg_id, author_member_id, content, kind, source, source_path)
+		 VALUES ($1, $2, 'Swap?', 'request', 'chore_swap', $3)`,
+		[ids.wg, ids.anna, `/chores?highlight=${encodeURIComponent(asked.choreId)}`],
+	);
+	const response = await GET(
+		new NextRequest(`https://example.invalid/api/wg/${code}/chores`) as never,
+		ctx(),
+	);
+	assert.equal(response.status, 200);
+	const list = (await response.json()) as {
+		chores: { id: string; swapRequested: boolean }[];
+		weekCompletions: { choreId: string }[];
+	};
+	const swapRequested = (id: string) => list.chores.find((chore) => chore.id === id)?.swapRequested;
+	assert.equal(swapRequested(asked.choreId), true);
+	assert.equal(swapRequested(other.choreId), false);
+	assert.ok(list.weekCompletions.some(({ choreId }) => choreId === asked.choreId));
+});
+
 test('a completion older than two minutes stays', { skip }, async () => {
 	const done = await completeChore('Undo expired');
 	await pool.query(

@@ -2,7 +2,14 @@ import { and, asc, desc, eq, gte, sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import { CHORE_RECURRENCE_TYPES, choreCompletions, chores, db, wgMembers } from '@/core/db';
+import {
+	announcements,
+	CHORE_RECURRENCE_TYPES,
+	choreCompletions,
+	chores,
+	db,
+	wgMembers,
+} from '@/core/db';
 import { bodyCodec, rejectWrite, withIdempotentWrite } from '@/core/db/idempotent-write';
 import { lockActiveMember } from '@/core/db/member-departure';
 import { TransactionAbort } from '@/core/db/transaction';
@@ -31,7 +38,9 @@ import {
 } from '@/features/chores/chore-limits';
 import { choreNotesSchema } from '@/features/chores/chore-notes';
 import { computeNextDueAt } from '@/features/chores/chore-recurrence';
+import { weekdayIndex } from '@/features/chores/chore-week';
 import { choreDueAtSchema } from '@/features/chores/server/chore-due-at-schema';
+import { choreSwapPath } from '@/features/chores/server/resolve-swap-request';
 
 /** Longest monthly rhythm plus slack for month-length clamping. */
 const CHORE_ANCHOR_MAX_LEAD_DAYS = CHORE_INTERVAL_MAX_MONTHS * 31 + 1;
@@ -94,13 +103,17 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	}
 
 	const now = Date.now();
-	const monthStart = startOfBerlinDay(new Date(`${berlinDayKey(new Date(now)).slice(0, 7)}-01`));
-	// Only the latest completion per chore and this month's per-member counts
-	// are returned, so load exactly that instead of the full history. The
+	const today = berlinDayKey(new Date(now));
+	const monthStart = startOfBerlinDay(new Date(`${today.slice(0, 7)}-01`));
+	const weekStart = startOfBerlinDay(
+		new Date(Date.parse(`${today}T12:00:00Z`) - weekdayIndex(today) * MS_PER_DAY),
+	);
+	// Only the latest completion per chore, this week's completions and this month's per-member
+	// counts are returned, so load exactly that instead of the full history. The
 	// (chore_id, completed_at) index serves the DISTINCT ON; counts keep the
 	// previous key order (most recent completer first). Completions are joined by WG instead of
 	// `inArray(choreIds)`: one bind parameter per chore would exceed PostgreSQL's 65,535 limit.
-	const [latestRows, monthRows] = await Promise.all([
+	const [latestRows, weekCompletions, monthRows, swapRows] = await Promise.all([
 		db
 			.selectDistinctOn([choreCompletions.choreId], {
 				choreId: choreCompletions.choreId,
@@ -114,6 +127,17 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 			.orderBy(choreCompletions.choreId, desc(choreCompletions.completedAt)),
 		db
 			.select({
+				choreId: choreCompletions.choreId,
+				completedAt: choreCompletions.completedAt,
+				completedByName: wgMembers.name,
+			})
+			.from(choreCompletions)
+			.innerJoin(chores, eq(chores.id, choreCompletions.choreId))
+			.innerJoin(wgMembers, eq(wgMembers.id, choreCompletions.completedByMemberId))
+			.where(and(eq(chores.wgId, wgId), gte(choreCompletions.completedAt, weekStart)))
+			.orderBy(asc(choreCompletions.completedAt)),
+		db
+			.select({
 				memberId: choreCompletions.completedByMemberId,
 				count: sql<number>`count(*)::int`,
 			})
@@ -122,6 +146,16 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 			.where(and(eq(chores.wgId, wgId), gte(choreCompletions.completedAt, monthStart)))
 			.groupBy(choreCompletions.completedByMemberId)
 			.orderBy(sql`max(${choreCompletions.completedAt}) desc`),
+		db
+			.select({ sourcePath: announcements.sourcePath })
+			.from(announcements)
+			.where(
+				and(
+					eq(announcements.wgId, wgId),
+					eq(announcements.status, 'open'),
+					eq(announcements.source, 'chore_swap'),
+				),
+			),
 	]);
 
 	const latestCompletionByChore = new Map<string, { completedAt: Date; completedByName: string }>();
@@ -135,6 +169,8 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	const monthCompletions: Record<string, number> = {};
 	for (const row of monthRows) monthCompletions[row.memberId] = Number(row.count);
 
+	const swapPaths = new Set(swapRows.map((row) => row.sourcePath));
+
 	const openGapsByMember = computeOpenGapsByMember(
 		items.map((item) => ({
 			assignedMemberId: item.assignedMemberId,
@@ -145,12 +181,14 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 
 	return NextResponse.json({
 		monthCompletions,
+		weekCompletions,
 		chores: items.map((item) => {
 			const latest = latestCompletionByChore.get(item.id) ?? null;
 			return {
 				...item,
 				lastCompletedAt: latest?.completedAt ?? null,
 				lastCompletedByName: latest?.completedByName ?? null,
+				swapRequested: swapPaths.has(choreSwapPath(item.id)),
 				openGapCountForAssignee: item.assignedMemberId
 					? (openGapsByMember.get(item.assignedMemberId) ?? 0)
 					: 0,

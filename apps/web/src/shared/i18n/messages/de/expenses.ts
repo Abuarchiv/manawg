@@ -77,7 +77,7 @@ export default {
 		statusOwn: 'Eigener Teil',
 		statusNone: 'Kein Anteil',
 		statusPaid: 'Bezahlt',
-		statusOffset: 'Im Saldo verrechnet',
+		statusOffset: 'Mit anderen Ausgaben verrechnet',
 		statusOpenToYou: 'Schuldet dir das noch',
 		statusOpen: 'Noch offen',
 		edit: 'Bearbeiten',

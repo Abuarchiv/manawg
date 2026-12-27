@@ -11,14 +11,13 @@ const NAMED_CADENCE: Record<RecurrenceType, Partial<Record<number, Message['key'
 	},
 };
 
-/** Rhythms the form offers. 30 and 90 days are fixed cycles; the months follow the calendar. */
+/** Rhythms the form offers. Full weeks keep their weekday; the months follow the calendar. */
 export const CADENCE_PRESETS: ReadonlyArray<readonly [interval: number, type: RecurrenceType]> = [
 	[1, 'days'],
 	[3, 'days'],
 	[7, 'days'],
 	[14, 'days'],
-	[30, 'days'],
-	[90, 'days'],
+	[28, 'days'],
 	[1, 'months'],
 	[3, 'months'],
 	[6, 'months'],

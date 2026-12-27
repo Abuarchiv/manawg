@@ -39,6 +39,7 @@ const ShoppingPasteSheet = dynamic(loadPasteSheet, { ssr: false });
  */
 export function ShoppingDock({
 	cart,
+	onShowCart,
 	items,
 	suggestions,
 	onSuggestion,
@@ -51,6 +52,8 @@ export function ShoppingDock({
 }: Omit<ComponentProps<typeof ShoppingAddBar>, 'invalid' | 'inUse' | 'onPasteList'> & {
 	/** Null until something was ticked off. */
 	cart: FreshPurchases | null;
+	/** Shows what was ticked off, further down the page. */
+	onShowCart: () => void;
 	/** The loaded list with its history, searched while typing. */
 	items: readonly ShoppingItem[];
 	suggestions: readonly string[];
@@ -155,7 +158,7 @@ export function ShoppingDock({
 						{...{ [CART_ATTRIBUTE]: '' }}
 						className={cn('rounded-4xl', tray && 'bg-brand p-1.5 text-on-brand shadow-float')}
 					>
-						{tray && <CartTray purchases={tray} />}
+						{tray && <CartTray purchases={tray} onShow={onShowCart} />}
 						<ShoppingAddBar
 							{...addBar}
 							onPasteList={pasteList}

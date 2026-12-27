@@ -69,6 +69,7 @@ export default function Chores() {
 						<WeekStrip
 							start="monday"
 							chores={all}
+							completions={chores.data?.weekCompletions}
 							selected={day}
 							onSelect={(offset) => setDay(offset === day ? null : offset)}
 						/>

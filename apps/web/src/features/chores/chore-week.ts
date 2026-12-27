@@ -2,20 +2,29 @@ import { berlinDayKey } from '@/core/utils/berlin-day';
 import { MS_PER_DAY, parseValidDate } from '@/core/utils/time';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { computeNextDueAt } from '@/features/chores/chore-recurrence';
-import type { RecurrenceType, ScheduleMode } from '@/features/chores/components/chore-types';
+import type {
+	ChoreCompletion,
+	RecurrenceType,
+	ScheduleMode,
+} from '@/features/chores/components/chore-types';
 
-/** One day of the calendar: what falls due, what was last done and what the rhythm brings later. */
+/** One day of the calendar: what falls due, what was done and what the rhythm brings later. */
 export interface PlanDay<T> {
 	key: string;
 	due: T[];
+	/** Each chore as it was done on this day. */
 	done: T[];
 	/** Rounds after the next one. Nobody is assigned to them yet, and a late completion moves them. */
 	expected: T[];
 }
 
 interface WeekChore {
+	id: string;
 	nextDueAt: string;
 	lastCompletedAt: string | null;
+	lastCompletedByName: string | null;
+	/** The last completion is still on its way to the server. */
+	unsent?: boolean;
 	intervalDays: number;
 	recurrenceType: RecurrenceType;
 	scheduleMode?: ScheduleMode;
@@ -56,11 +65,25 @@ function expectedDays(chore: WeekChore, lastKey: string, now: number): Set<strin
 	}
 }
 
-/** The Monday-to-Sunday weeks of the plan, on Berlin days. */
-export function planWeeks<T extends WeekChore>(chores: T[], now = Date.now()): PlanDay<T>[][] {
+/**
+ * The Monday-to-Sunday weeks of the plan, on Berlin days. A chore only knows its last completion;
+ * `completions` (oldest first) brings the earlier ones of the week.
+ */
+export function planWeeks<T extends WeekChore>(
+	chores: T[],
+	completions: readonly ChoreCompletion[] = [],
+	now = Date.now(),
+): PlanDay<T>[][] {
 	const today = berlinDayKey(new Date(now));
 	const monday = shiftDay(today, -weekdayIndex(today));
 	const lastKey = shiftDay(monday, WEEKS.length * WEEKDAYS.length - 1);
+	const doneOn = new Map<string, Pick<WeekChore, 'lastCompletedAt' | 'lastCompletedByName'>>();
+	const markDone = (id: string, lastCompletedAt: string, lastCompletedByName: string | null) =>
+		doneOn.set(`${dueDayKey(lastCompletedAt)} ${id}`, { lastCompletedAt, lastCompletedByName });
+	for (const { choreId, completedAt, completedByName } of completions)
+		markDone(choreId, completedAt, completedByName);
+	for (const { id, lastCompletedAt, lastCompletedByName } of chores)
+		if (lastCompletedAt) markDone(id, lastCompletedAt, lastCompletedByName);
 	const rhythm = chores.map((chore) => ({ chore, days: expectedDays(chore, lastKey, now) }));
 	return WEEKS.map((week) =>
 		WEEKDAYS.map((weekday) => {
@@ -68,9 +91,12 @@ export function planWeeks<T extends WeekChore>(chores: T[], now = Date.now()): P
 			return {
 				key,
 				due: chores.filter((chore) => dueDayKey(chore.nextDueAt) === key),
-				done: chores.filter(
-					(chore) => chore.lastCompletedAt && dueDayKey(chore.lastCompletedAt) === key,
-				),
+				done: chores.flatMap((chore) => {
+					const done = doneOn.get(`${key} ${chore.id}`);
+					if (!done) return [];
+					const latest = done.lastCompletedAt === chore.lastCompletedAt;
+					return [{ ...chore, ...done, unsent: latest && Boolean(chore.unsent) }];
+				}),
 				expected: rhythm.filter(({ days }) => days.has(key)).map(({ chore }) => chore),
 			};
 		}),

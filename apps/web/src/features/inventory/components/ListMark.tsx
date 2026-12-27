@@ -28,12 +28,14 @@ export function ListedBy({ memberId }: { memberId: string }) {
 	const member = members.length > 1 ? members.find((other) => other.id === memberId) : undefined;
 	return (
 		<span className="inline-flex min-w-0 items-center gap-1 text-meta font-semibold motion-safe:animate-in motion-safe:fade-in-0">
-			{/* Pixels like the avatar, so the check does not grow over the face with large text. */}
-			<span className="flex shrink-0 items-center">
-				{member && <MemberAvatar name={member.name} size={20} />}
-				<span
-					className={`flex size-[20px] items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50 ${member ? '-ml-[4px] ring-2 ring-background' : ''}`}
-				>
+			<span className="flex shrink-0 items-center gap-0.5">
+				{/* Very narrow, the words need the room; the name is read out below. */}
+				{member && (
+					<span className="flex max-[350px]:hidden">
+						<MemberAvatar name={member.name} size={20} />
+					</span>
+				)}
+				<span className="flex size-[20px] items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50">
 					<CheckIcon
 						aria-hidden
 						className="size-[14px] transition-[stroke-dashoffset] delay-75 duration-300 [stroke-dasharray:24] motion-safe:starting:[stroke-dashoffset:24]"

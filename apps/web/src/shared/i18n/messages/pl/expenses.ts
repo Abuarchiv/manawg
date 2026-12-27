@@ -79,7 +79,7 @@ export default {
 		statusOwn: 'Własna część',
 		statusNone: 'Bez udziału',
 		statusPaid: 'Zapłacone',
-		statusOffset: 'Ujęte w saldzie',
+		statusOffset: 'Skompensowane z innymi wydatkami',
 		statusOpenToYou: 'Jeszcze do oddania tobie',
 		statusOpen: 'Do zapłaty',
 		edit: 'Edytuj',

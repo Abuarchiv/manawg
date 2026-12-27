@@ -94,7 +94,7 @@ export default {
 		amount: 'Der Betrag stimmt noch nicht.',
 		open: 'Noch {amount} offen',
 		tooMuch: '{amount} zu viel',
-		ownShare: 'Dein Anteil fehlt, weil {payer} bezahlt hat.',
+		ownShare: 'Ohne deinen Anteil kann nur {payer} das eintragen.',
 		uploading: 'Der Beleg lädt noch.',
 	},
 	intervals: {

@@ -290,6 +290,8 @@ export default {
 		rateLimited: 'Trop de rappels en peu de temps. Réessaie plus tard.',
 		undelivered: '{name} n’a pas reçu la notification.',
 		failed: 'Impossible d’envoyer le rappel. Réessaie.',
+		ask: 'Demander dans le chat',
+		askDraft: 'À propos de «\u00a0{title}\u00a0»\u00a0: ',
 	},
 	empty: {
 		title: 'Pas encore de tâches',

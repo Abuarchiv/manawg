@@ -218,7 +218,6 @@ export default {
 		anonymousLine: 'Tens um convite',
 		haveAccount: 'Já tenho uma conta',
 		invalidTitle: 'Convite não válido',
-		toFlats: 'Ir para as tuas casas',
 		heading: 'Convite',
 		checkFailed: 'Não foi possível verificar o convite agora.',
 		recheck: 'Verificar novamente',

@@ -93,7 +93,7 @@ export default {
 		addAria: 'Adicionar artigo',
 	},
 	receipt: {
-		inCart: '{count, plural, =0 {# comprados} one {# comprado} other {# comprados}}',
+		inCart: '{count, number} no carrinho',
 		cta: 'Registar despesa',
 		dismiss: 'Agora não',
 		description: 'Compras: {names}',

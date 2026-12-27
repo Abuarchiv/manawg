@@ -97,7 +97,7 @@ export default {
 		amount: 'Kwota jest jeszcze niepoprawna.',
 		open: 'Brakuje {amount}',
 		tooMuch: 'O {amount} za dużo',
-		ownShare: 'Brakuje twojego udziału, bo płaci {payer}.',
+		ownShare: 'Bez twojego udziału może to dodać tylko {payer}.',
 		uploading: 'Paragon jeszcze się przesyła.',
 	},
 	intervals: {

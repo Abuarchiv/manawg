@@ -20,6 +20,8 @@ export interface Chore {
 	assignedMemberId: string | null;
 	lastCompletedAt: string | null;
 	lastCompletedByName: string | null;
+	/** Its assignee has asked on the noticeboard who takes it over; absent from an older server. */
+	swapRequested?: boolean;
 	/** Done on this device, still in the offline queue. */
 	unsent?: boolean;
 	openGapCountForAssignee: number;
@@ -32,8 +34,16 @@ export interface PlanChore extends Chore {
 	assigneeAbsent?: boolean;
 }
 
+export interface ChoreCompletion {
+	choreId: string;
+	completedAt: string;
+	completedByName: string;
+}
+
 export interface ChoreListResponse {
 	chores: Chore[];
+	/** What was done since Monday, oldest first; absent from an older server. */
+	weekCompletions?: ChoreCompletion[];
 	/** Completions per member since the start of the month. */
 	monthCompletions?: Record<string, number>;
 }

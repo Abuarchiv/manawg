@@ -285,6 +285,8 @@ export default {
 		rateLimited: 'Kısa sürede çok fazla hatırlatma gönderildi. Daha sonra dene.',
 		undelivered: 'Bildirim ulaşmadı: {name}.',
 		failed: 'Hatırlatma gönderilemedi. Tekrar dene.',
+		ask: 'Sohbette sor',
+		askDraft: '“{title}” hakkında: ',
 	},
 	empty: {
 		title: 'Henüz görev yok',

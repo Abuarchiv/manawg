@@ -19,6 +19,7 @@ export default {
 		noticeboardOpen: 'Post aperto in bacheca',
 		recurringDue: 'Spesa fissa, {due}',
 		recurring: 'Spesa fissa',
+		recurringSum: '{self, select, yes {Paghi {amount}} other {{name} paga {amount}}}, {due}',
 		youOwe: 'Devi a',
 		youGet: 'Ricevi',
 		fromPeople: 'da {names}',

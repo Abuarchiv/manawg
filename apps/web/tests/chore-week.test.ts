@@ -6,6 +6,7 @@ const chore = (id: string, nextDueAt: string, lastCompletedAt: string | null = n
 	id,
 	nextDueAt,
 	lastCompletedAt,
+	lastCompletedByName: lastCompletedAt && 'Mina',
 	// Once, unless a test sets a rhythm.
 	intervalDays: 0,
 	recurrenceType: 'days' as const,
@@ -13,7 +14,7 @@ const chore = (id: string, nextDueAt: string, lastCompletedAt: string | null = n
 
 test('the calendar runs from Monday to Sunday over two weeks, across the year', () => {
 	// Sunday evening in Berlin is still part of the running week.
-	const weeks = planWeeks([], Date.parse('2026-12-27T23:30:00+01:00'));
+	const weeks = planWeeks([], [], Date.parse('2026-12-27T23:30:00+01:00'));
 	assert.deepEqual(
 		weeks.map((week) => [week[0]?.key, week[6]?.key]),
 		[
@@ -30,6 +31,7 @@ test('a chore stands on its Berlin due day and on the day it was last done', () 
 			chore('late-evening', '2026-12-23T23:30:00.000Z', '2026-12-21T10:00:00.000Z'),
 			chore('unreadable', 'not-a-date'),
 		],
+		[],
 		Date.parse('2026-12-23T12:00:00+01:00'),
 	);
 	assert.deepEqual(
@@ -43,6 +45,62 @@ test('a chore stands on its Berlin due day and on the day it was last done', () 
 	);
 });
 
+test('a daily chore keeps the check on every day it was done', () => {
+	const done = (completedAt: string, completedByName: string) => ({
+		choreId: 'dishes',
+		completedAt,
+		completedByName,
+	});
+	const [week] = planWeeks(
+		[chore('dishes', '2026-12-24T12:00:00+01:00', '2026-12-23T19:00:00+01:00')],
+		[
+			done('2026-12-21T08:00:00+01:00', 'Jonas'),
+			done('2026-12-21T19:00:00+01:00', 'Lena'),
+			// Still the 22nd in Berlin.
+			done('2026-12-22T22:30:00.000Z', 'Jonas'),
+		],
+		Date.parse('2026-12-23T20:00:00+01:00'),
+	);
+	assert.deepEqual(
+		week
+			?.filter((day) => day.done.length > 0)
+			.map((day) => [day.key, day.done.map((c) => c.lastCompletedByName)]),
+		[
+			['2026-12-21', ['Lena']],
+			['2026-12-22', ['Jonas']],
+			['2026-12-23', ['Mina']],
+		],
+	);
+});
+
+test('only the last completion can wait for the server, earlier days are saved', () => {
+	const [week] = planWeeks(
+		[
+			{
+				...chore('dishes', '2026-12-24T12:00:00+01:00', '2026-12-23T19:00:00+01:00'),
+				unsent: true,
+			},
+		],
+		[
+			{
+				choreId: 'dishes',
+				completedAt: '2026-12-21T19:00:00+01:00',
+				completedByName: 'Lena',
+			},
+		],
+		Date.parse('2026-12-23T20:00:00+01:00'),
+	);
+	assert.deepEqual(
+		week
+			?.filter((day) => day.done.length > 0)
+			.map((day) => [day.key, day.done.map((c) => c.unsent)]),
+		[
+			['2026-12-21', [false]],
+			['2026-12-23', [true]],
+		],
+	);
+});
+
 test('later rounds follow the rhythm, a late chore counts from today', () => {
 	const weekly = { intervalDays: 7 };
 	const weeks = planWeeks(
@@ -52,6 +110,7 @@ test('later rounds follow the rhythm, a late chore counts from today', () => {
 			{ ...chore('every-3-days', '2026-12-24T12:00:00+01:00'), intervalDays: 3 },
 			chore('once', '2026-12-24T12:00:00+01:00'),
 		],
+		[],
 		Date.parse('2026-12-23T12:00:00+01:00'),
 	);
 	assert.deepEqual(

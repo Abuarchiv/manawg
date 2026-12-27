@@ -235,7 +235,6 @@ export default function ChoresPage() {
 				busy={sheetChore ? plan.choreBusy(sheetChore) : false}
 				completing={sheetChore ? plan.isPending(sheetChore.id) : false}
 				completed={sheetChore ? plan.isPending(pendingKeys.completed(sheetChore.id)) : false}
-				swapRequested={sheetChore ? actions.swapRequestedIds.has(sheetChore.id) : false}
 				nextAssignee={(sheetChore && plan.nextAssigneeByChoreId.get(sheetChore.id)) ?? null}
 				onComplete={(chore) =>
 					void actions.handleComplete(chore, (completed) => {

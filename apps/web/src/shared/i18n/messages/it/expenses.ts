@@ -79,7 +79,7 @@ export default {
 		statusOwn: 'Quota propria',
 		statusNone: 'Nessuna quota',
 		statusPaid: 'Pagata',
-		statusOffset: 'Già nel saldo',
+		statusOffset: 'Compensato con altre spese',
 		statusOpenToYou: 'Te la deve ancora',
 		statusOpen: 'Ancora da saldare',
 		edit: 'Modifica',

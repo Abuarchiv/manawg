@@ -92,7 +92,7 @@ export default {
 		addAria: 'Artikel toevoegen',
 	},
 	receipt: {
-		inCart: '{count, number} gekocht',
+		inCart: '{count, number} in mandje',
 		cta: 'Uitgave invoeren',
 		dismiss: 'Niet nu',
 		description: 'Boodschappen: {names}',

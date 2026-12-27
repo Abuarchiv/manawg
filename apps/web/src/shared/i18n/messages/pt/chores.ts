@@ -287,6 +287,8 @@ export default {
 		rateLimited: 'Demasiados lembretes em pouco tempo. Tenta mais tarde.',
 		undelivered: 'A notificação não chegou a {name}.',
 		failed: 'Não foi possível enviar o lembrete. Tenta novamente.',
+		ask: 'Perguntar no chat',
+		askDraft: 'Sobre “{title}”: ',
 	},
 	empty: {
 		title: 'Ainda não há tarefas',

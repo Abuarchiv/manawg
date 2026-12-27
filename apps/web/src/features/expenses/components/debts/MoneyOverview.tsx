@@ -91,6 +91,18 @@ export function MoneyOverview({
 		);
 
 	const only = personal.length === 1 ? personal[0] : undefined;
+	/** The page with a text to send, for what a push cannot ask for. */
+	const reminders = (
+		<Button
+			variant="secondary"
+			size="lg"
+			render={<Link href={remindersHref} />}
+			nativeButton={false}
+		>
+			<BellIcon data-icon="inline-start" aria-hidden />
+			{t('remind.idle')}
+		</Button>
+	);
 	// Several debts have a row each; whoever waits for money gets one way to remind them all.
 	let actions: ReactNode;
 	if (only) {
@@ -108,7 +120,7 @@ export function MoneyOverview({
 				>
 					{t('settle.button')}
 				</Button>
-				{canRemind(only) && (
+				{canRemind(only) ? (
 					<RemindButton
 						shareCode={shareCode}
 						debtorMemberId={only.fromId}
@@ -117,21 +129,13 @@ export function MoneyOverview({
 						currentMemberId={currentMemberId}
 						debtorName={only.fromName}
 					/>
+				) : (
+					only.toId === currentMemberId && reminders
 				)}
 			</>
 		);
 	} else if (headline && !headline.iOwe) {
-		actions = (
-			<Button
-				variant="secondary"
-				size="lg"
-				render={<Link href={remindersHref} />}
-				nativeButton={false}
-			>
-				<BellIcon data-icon="inline-start" aria-hidden />
-				{t('remind.idle')}
-			</Button>
-		);
+		actions = reminders;
 	}
 
 	return (

@@ -206,7 +206,6 @@ export default {
 		anonymousLine: 'Hai un invito',
 		haveAccount: 'Ho già un account',
 		invalidTitle: 'Invito non valido',
-		toFlats: 'Vai alle tue case',
 		heading: 'Invito',
 		checkFailed: 'Impossibile verificare l’invito in questo momento.',
 		recheck: 'Controlla di nuovo',

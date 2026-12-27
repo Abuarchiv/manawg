@@ -61,7 +61,6 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	completing: boolean;
 	/** The server confirmed the completion: the check draws itself, then the sheet leaves. */
 	completed: boolean;
-	swapRequested: boolean;
 	nextAssignee: NextAssignee | null;
 	/** Photo of the tapped row; it grows into the hero. */
 	photo: HTMLElement | null;
@@ -146,7 +145,6 @@ function SheetBody({
 	busy,
 	completing,
 	completed,
-	swapRequested,
 	nextAssignee,
 	photo,
 	...actions
@@ -256,10 +254,10 @@ function SheetBody({
 						<Button
 							variant="secondary"
 							className={HALF}
-							disabled={busy || swapRequested}
+							disabled={busy || chore.swapRequested}
 							onClick={() => actions.onSwap(chore)}
 						>
-							{t(swapRequested ? 'swapRequested' : 'swap')}
+							{t(chore.swapRequested ? 'swapRequested' : 'swap')}
 						</Button>
 					) : (
 						<>

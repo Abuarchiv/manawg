@@ -215,7 +215,6 @@ export default {
 		anonymousLine: 'Je bent uitgenodigd',
 		haveAccount: 'Ik heb al een account',
 		invalidTitle: 'Uitnodiging niet geldig',
-		toFlats: 'Naar je huizen',
 		heading: 'Uitnodiging',
 		checkFailed: 'De uitnodiging kon nu niet worden gecontroleerd.',
 		recheck: 'Opnieuw controleren',

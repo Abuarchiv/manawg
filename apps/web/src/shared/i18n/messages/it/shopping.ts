@@ -91,7 +91,7 @@ export default {
 		addAria: 'Aggiungi articolo',
 	},
 	receipt: {
-		inCart: '{count, plural, one {# comprato} other {# comprati}}',
+		inCart: '{count, number} nel carrello',
 		cta: 'Registra spesa',
 		dismiss: 'Non ora',
 		description: 'Spesa: {names}',

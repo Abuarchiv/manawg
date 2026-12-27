@@ -48,8 +48,6 @@ export function useChoreActions(ctx: ChorePageContext) {
 	const locale = useLocale() as Locale;
 	const { complete: completeChore, undoAction } = useChoreCompletion(wg, identity);
 	const [completeConfirmId, setCompleteConfirmId] = useState<string | null>(null);
-	// Chores whose swap request is already on the noticeboard; a second tap would post a duplicate.
-	const [swapRequestedIds, setSwapRequestedIds] = useState<ReadonlySet<string>>(new Set());
 	const { finished, settledId, finish, undoStarted, reopen } = useFinishedChores();
 	/** What a completion did, for screen readers: the plan shows it in the row. */
 	const [announcement, setAnnouncement] = useState('');
@@ -65,15 +63,14 @@ export function useChoreActions(ctx: ChorePageContext) {
 		return true;
 	}
 
-	/** A new occurrence (or assignee) settles the open swap request, so the chore can ask again. */
-	function clearSwapRequested(choreId: string): void {
-		setSwapRequestedIds((current) => {
-			if (!current.has(choreId)) return current;
-			const rest = new Set(current);
-			rest.delete(choreId);
-			return rest;
-		});
+	function markSwapRequested(choreId: string, swapRequested: boolean): void {
+		updateChores((current) =>
+			current.map((item) => (item.id === choreId ? { ...item, swapRequested } : item)),
+		);
 	}
+
+	/** A new occurrence (or assignee) settles the open swap request, so the chore can ask again. */
+	const clearSwapRequested = (choreId: string): void => markSwapRequested(choreId, false);
 
 	const { handleSkip } = useChoreSkip(ctx, isStillQueued, clearSwapRequested);
 	const { handleEdit, handleTakeOver } = useChoreEdits(ctx, isStillQueued, clearSwapRequested);
@@ -106,6 +103,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 				assignedMemberId: localNextAssignee ?? previousChore.assignedMemberId,
 				lastCompletedAt: new Date().toISOString(),
 				lastCompletedByName: identity.name,
+				swapRequested: false,
 				unsent: true,
 			},
 		]);
@@ -152,14 +150,14 @@ export function useChoreActions(ctx: ChorePageContext) {
 		switch (outcome.kind) {
 			case 'completed':
 				if (isFirstCompletion) posthog.capture('first_chore_completed');
-				// Completing a chore closes the swap request; a new one is possible for the next occurrence.
-				clearSwapRequested(chore.id);
 				if (outcome.next) {
 					put({
 						...chore,
 						...outcome.next,
 						lastCompletedAt: new Date().toISOString(),
 						lastCompletedByName: identity.name,
+						// Completing it closes the request; the next round can ask again.
+						swapRequested: false,
 					});
 				} else {
 					// The next date is unknown until the reload below brings it.
@@ -225,7 +223,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 
 	async function handleSwapRequest(chore: Chore): Promise<void> {
 		const pendingKey = pendingKeys.swap(chore.id);
-		if (isPending(pendingKey) || swapRequestedIds.has(chore.id) || isStillQueued(chore)) return;
+		if (isPending(pendingKey) || chore.swapRequested || isStillQueued(chore)) return;
 
 		startPending(pendingKey);
 		setActionError(null);
@@ -250,7 +248,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 				render(choreActionErrorMessage({ key: 'chores.errors.swapPostSubject' }, result)),
 			);
 		} else {
-			setSwapRequestedIds((current) => new Set(current).add(chore.id));
+			markSwapRequested(chore.id, true);
 			// The server answers with the existing post instead of creating a second one.
 			toast.success(t(result.data.duplicate ? 'actions.swapDuplicate' : 'actions.swapPosted'));
 		}
@@ -318,7 +316,6 @@ export function useChoreActions(ctx: ChorePageContext) {
 		handleComplete,
 		handleSkip,
 		handleSwapRequest,
-		swapRequestedIds,
 		handleTakeOver,
 		handleEdit,
 		handleRemove,

@@ -188,7 +188,7 @@ function BubbleMeta({
 			className={cn(
 				'flex w-fit items-center gap-1 text-xs leading-4 whitespace-nowrap',
 				META[on],
-				on === 'bubble' && (isOwn ? 'text-on-brand/75' : 'text-foreground/75'),
+				on === 'bubble' && (isOwn ? 'text-on-brand/75 dark:text-on-brand' : 'text-foreground/75'),
 			)}
 		>
 			{editedAt && <span>{t('edited')}</span>}

@@ -207,7 +207,6 @@ export default {
 		anonymousLine: 'Du bist eingeladen',
 		haveAccount: 'Ich habe schon ein Konto',
 		invalidTitle: 'Einladung nicht gültig',
-		toFlats: 'Zu deinen WGs',
 		heading: 'Einladung',
 		checkFailed: 'Die Einladung konnte gerade nicht geprüft werden.',
 		recheck: 'Erneut prüfen',

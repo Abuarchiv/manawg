@@ -24,9 +24,23 @@ settled.
 - The app icon has the glass look of iOS 27: the white mark sits in a green glass edge on a lit green
   ground. The mark on the splash screen and in link previews follows. An app that is already on an
   iPhone home screen keeps its old icon until it is removed and added again.
+- A due fixed cost on the start page says who pays it and how much, for example "Mina pays €88.00".
+- When a chore reminder cannot reach a flatmate, its button leads to the chat with the chore already
+  in the message. A netted debt can be reminded of from the Money page as well.
+- Tapping the photos in the shopping cart opens the ticked items, where a wrong tick can be undone.
+- The first page of the settings lists the account's other flats, and "Sign out on all devices" asks
+  before it does.
+- Chores repeat every 28 days instead of every 30 or 90, so a round keeps its weekday; months stay
+  available. Existing chores keep their rhythm.
 
 ### Fixed
 
+- A post started from the plus button of the start page was never sent and its text was lost.
+- The week of the cleaning plan, on the web and in the native app, forgot a chore's earlier rounds as
+  soon as it was done again.
+- A swap request showed as not asked after a reload.
+- In Safari the start page was built twice when it named a day further ahead.
+- On an iPhone SE the main button of the sign-in and sign-up pages was below the screen.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.

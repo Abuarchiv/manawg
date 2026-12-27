@@ -79,7 +79,7 @@ export default {
 		statusOwn: 'Own part',
 		statusNone: 'No share',
 		statusPaid: 'Paid',
-		statusOffset: 'Counted in the balance',
+		statusOffset: 'Set off against other expenses',
 		statusOpenToYou: 'Still owes you this',
 		statusOpen: 'Still open',
 		edit: 'Edit',
