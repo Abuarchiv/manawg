@@ -1,4 +1,5 @@
 import type AsyncStorage from '@react-native-async-storage/async-storage';
+import { ApiError, isMembershipLost } from '~/lib/api-errors';
 import type { Flat } from '~/lib/session';
 
 /** The choice of this phone. It stays when somebody signs out. */
@@ -10,6 +11,8 @@ type PushFlat = Pick<Flat, 'code' | 'memberId'>;
 type Registration = { token: string; members: string[] };
 
 type Dependencies = {
+	/** The flats of the account as the server has them now. */
+	readFlats: () => Promise<readonly PushFlat[]>;
 	storage: Pick<typeof AsyncStorage, 'getItem' | 'setItem' | 'removeItem'>;
 	subscribe: (flat: PushFlat, token: string) => Promise<unknown>;
 	unsubscribe: (flat: PushFlat, token: string) => Promise<unknown>;
@@ -19,7 +22,7 @@ type Dependencies = {
  * Keeps this phone registered for push in every flat of the account, as long as the switch is on.
  * Only what the server does not know yet is sent, so a start of the app turns nothing back on.
  */
-export function createPushRegistry({ storage, subscribe, unsubscribe }: Dependencies) {
+export function createPushRegistry({ readFlats, storage, subscribe, unsubscribe }: Dependencies) {
 	// Grows when the session ends, so a registration still on its way is not noted for the next one.
 	let session = 0;
 	let queue: Promise<unknown> = Promise.resolve();
@@ -82,14 +85,20 @@ export function createPushRegistry({ storage, subscribe, unsubscribe }: Dependen
 				await storage.setItem(CHOICE_KEY, 'on');
 			}),
 
-		/** Fails when a flat could not be reached: then the switch stays on, and so does push. */
-		turnOff: (flats: readonly PushFlat[]) =>
+		/**
+		 * Fails when a flat could not be reached: then the switch stays on, and so does push. Asks for the
+		 * flats first, because one the person was moved out of, or whose code is new, refuses for good.
+		 */
+		turnOff: () =>
 			inTurn(async () => {
 				const known = await registration();
 				if (known) {
 					let { members } = known;
-					for (const flat of flats) {
-						await unsubscribe(flat, known.token);
+					for (const flat of await readFlats()) {
+						await unsubscribe(flat, known.token).catch((error) => {
+							// Moved out in this very moment: the server sends nothing to a former member.
+							if (!(error instanceof ApiError && isMembershipLost(error.code))) throw error;
+						});
 						members = members.filter((id) => id !== flat.memberId);
 						await storage.setItem(REGISTRATION_KEY, JSON.stringify({ ...known, members }));
 					}

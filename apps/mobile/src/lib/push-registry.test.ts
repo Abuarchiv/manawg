@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { ApiError } from '~/lib/api-errors';
 import { createPushRegistry } from '~/lib/push-registry';
 
 const NORTH = { code: 'NORTH', memberId: 'm1' };
@@ -9,13 +10,14 @@ function phone() {
 	const stored = new Map<string, string>();
 	const sent: string[] = [];
 	/** Called before the server answers. */
-	const server = { answer: async (_request: string) => {} };
+	const server = { flats: [NORTH, SOUTH], answer: async (_request: string) => {} };
 	const send = (action: string) => async (flat: { memberId: string }, token: string) => {
 		const request = `${action} ${flat.memberId} ${token}`;
 		await server.answer(request);
 		sent.push(request);
 	};
 	const registry = createPushRegistry({
+		readFlats: async () => server.flats,
 		storage: {
 			getItem: async (key) => stored.get(key) ?? null,
 			setItem: async (key, value) => void stored.set(key, value),
@@ -36,7 +38,7 @@ test('a start registers only what is new, and nothing once push was turned off',
 	await registry.sync([NORTH, SOUTH], 'a');
 	await registry.sync([NORTH, SOUTH], 'b');
 	assert.deepEqual(sent, ['+ m1 a', '+ m2 a', '+ m1 b', '+ m2 b']);
-	await registry.turnOff([NORTH, SOUTH]);
+	await registry.turnOff();
 	await registry.sync([NORTH, SOUTH], 'b');
 	assert.deepEqual(sent.slice(4), ['- m1 b', '- m2 b']);
 	assert.equal(await registry.token(), null);
@@ -81,6 +83,20 @@ test('the switch stays where it was when the server cannot be reached', async ()
 	server.answer = async () => {};
 	await registry.turnOn([NORTH], 'a');
 	server.answer = offline;
-	await assert.rejects(registry.turnOff([NORTH]));
+	await assert.rejects(registry.turnOff());
 	assert.equal(await registry.isOn(), true);
+});
+
+test('push can be turned off after a flat has moved the person out or changed its code', async () => {
+	const { registry, sent, server } = phone();
+	const EAST = { code: 'EAST', memberId: 'm3' };
+	await registry.turnOn([NORTH, SOUTH, EAST], 'a');
+	server.flats = [NORTH, EAST];
+	server.answer = async (request) => {
+		if (request.includes('m1')) throw new ApiError(401, 'member_deactivated');
+	};
+	await registry.turnOff();
+	assert.deepEqual(sent.slice(3), ['- m3 a']);
+	assert.equal(await registry.isOn(), false);
+	assert.equal(await registry.token(), null);
 });

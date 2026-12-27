@@ -18,6 +18,7 @@ export const PUSH_IN_BUILD = Constants.expoConfig?.extra?.push?.[Platform.OS] ==
 const TOKEN_TIMEOUT_MS = 20_000;
 
 const registry = createPushRegistry({
+	readFlats: async () => (await api<{ wgs: Flat[] }>('/api/wg/mine')).wgs,
 	storage: AsyncStorage,
 	subscribe: (flat, endpoint) =>
 		api(`/api/wg/${encodeURIComponent(flat.code)}/notifications`, {
@@ -92,6 +93,9 @@ export const turnPushOff = registry.turnOff;
 
 /** Registers a new flat, account or token, as long as push is on here. What fails follows next time. */
 export async function syncPush(flats: readonly Flat[], lost?: string): Promise<void> {
+	// Reading the token alone lets the phone receive again what the server still sends to the account
+	// before; only a registration in a flat ends that.
+	if (flats.length === 0) return;
 	try {
 		const { chosen, allowed } = await readPush();
 		if (!chosen || !allowed) return;
