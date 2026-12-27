@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
@@ -62,6 +62,8 @@ await sharp(Buffer.from(badge()), { density: 288 }).resize(96, 96).png().toFile(
 const badgeStats = await sharp(badgePath).stats();
 if (!(await sharp(badgePath).metadata()).hasAlpha || badgeStats.channels[3].min !== 0)
 	throw new Error('Invalid brand asset: badge-96.png');
+// The Android app shows the same badge.
+await copyFile(badgePath, resolve(root, 'apps/mobile/assets/notification-icon.png'));
 process.stdout.write(
 	'Generated SVG, seven opaque PNG brand assets and a transparent notification badge from the brand mark geometry.\n',
 );
