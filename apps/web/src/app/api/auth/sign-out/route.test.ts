@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, mock, test } from 'node:test';
 import { AuthRetryableFetchError } from '@supabase/supabase-js';
 import { call, installAuthRouteMocks, kit } from '../../../../../tests/support/auth-route-kit';
 
 installAuthRouteMocks();
+const removed: unknown[][] = [];
+mock.module('@/core/db/account-devices', {
+	namedExports: { removeAccountDevices: async (...args: unknown[]) => void removed.push(args) },
+});
 const { POST } = await import('./route');
+
+beforeEach(() => {
+	removed.length = 0;
+	kit.auth.getClaims = async () => ({ data: { claims: { sub: 'user-1' } }, error: null });
+});
 
 const cookie =
 	'sb-proj-auth-token.0=a; sb-proj-auth-token.1=b; sb-proj-auth-token-code-verifier=v; manawg_signed_in=1; other=keep';
@@ -49,4 +58,21 @@ test('signs out every device when asked', async () => {
 	const res = await call(POST, '/api/auth/sign-out', { everywhere: true }, { cookie });
 	assert.deepEqual(res.json, { ok: true });
 	assert.deepEqual(scope, { scope: 'global' });
+});
+
+test('sign-out stops push on this device, everywhere on all of them, else on none', async () => {
+	kit.auth.signOut = async () => ({ error: null });
+	const signOut = (body: object) => call(POST, '/api/auth/sign-out', body, { cookie });
+	assert.equal((await signOut({})).status, 200);
+	assert.deepEqual(removed, []);
+	assert.equal((await signOut({ pushEndpoint: 'token-1' })).status, 200);
+	assert.equal((await signOut({ pushEndpoint: 'token-1', everywhere: true })).status, 200);
+	assert.deepEqual(removed, [
+		['user-1', 'token-1'],
+		['user-1', undefined],
+	]);
+	// Without a session nobody can prove whose device it is, but signing out still works.
+	kit.auth.getClaims = async () => ({ data: null, error: null });
+	assert.equal((await signOut({ pushEndpoint: 'token-1' })).status, 200);
+	assert.equal(removed.length, 2);
 });
