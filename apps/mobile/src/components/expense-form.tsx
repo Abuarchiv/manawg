@@ -105,6 +105,8 @@ export function AmountInput({
 							submitBehavior="submit"
 							returnKeyType="next"
 							keyboardType="decimal-pad"
+							// The button above the number pad, which iOS leaves in English.
+							inputAccessoryViewButtonLabel={t('home.stories.next')}
 							maxLength={AMOUNT_MAX_LENGTH}
 							autoFocus={autoFocus}
 							style={[

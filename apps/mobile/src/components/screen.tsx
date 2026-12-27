@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Platform, RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaView } from 'react-native-safe-area-context';
 import { classifyApiError } from '@/core/http/error-codes';
 import type { Message } from '@/shared/i18n/message';
 import { SectionHead } from '~/components/section-head';
@@ -19,10 +19,9 @@ const IOS_TAB_BAR = 49;
 const SECTION_GAP = 20;
 
 /** Room the tab bar takes at the bottom of a page: only where it is drawn over the content. */
-export function useTabBarRoom() {
-	const insets = useSafeAreaInsets();
-	return Platform.OS === 'ios' ? insets.bottom + IOS_TAB_BAR : 0;
-}
+export const TAB_BAR_ROOM =
+	// Not from the hook: inside a tab its bottom inset already has the bar in it.
+	Platform.OS === 'ios' ? (initialWindowMetrics?.insets.bottom ?? 0) + IOS_TAB_BAR : 0;
 
 type Loadable = {
 	data: unknown;
@@ -60,7 +59,6 @@ export function Screen({
 	const { refreshing, onRefresh } = useRefresh(queries);
 	const missing = queries.some((query) => query.data === undefined);
 	const error = queries.find((query) => query.error)?.error;
-	const barRoom = useTabBarRoom();
 	useSnackbarLift(main ? ROUND_MAIN + 16 : 0);
 	return (
 		<SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -85,7 +83,7 @@ export function Screen({
 				contentContainerStyle={{
 					paddingHorizontal: GUTTER,
 					paddingTop: 8,
-					paddingBottom: barRoom + (main ? ROUND_MAIN + 32 : 24),
+					paddingBottom: TAB_BAR_ROOM + (main ? ROUND_MAIN + 32 : 24),
 					gap: SECTION_GAP,
 				}}
 				refreshControl={
@@ -114,7 +112,7 @@ export function Screen({
 			{main ? (
 				<View
 					pointerEvents="box-none"
-					style={{ position: 'absolute', right: GUTTER, bottom: barRoom + 16 }}
+					style={{ position: 'absolute', right: GUTTER, bottom: TAB_BAR_ROOM + 16 }}
 				>
 					<AddButton label={main.label} onPress={main.onPress} />
 				</View>
