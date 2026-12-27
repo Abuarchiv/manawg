@@ -180,6 +180,7 @@ test.describe('pinboard edit', () => {
 
 		await page.getByRole('button', { name: /^Beitragsaktionen:/ }).click();
 		await page.getByRole('menuitem', { name: /^Beitrag bearbeiten:/ }).click();
+		await expect(page.getByRole('textbox', { name: 'Beitragstext' })).toHaveValue(post.content);
 		served = refreshed;
 		await page.clock.fastForward(31_000);
 		await expect(page.getByText(refreshed.content).first()).toBeVisible();

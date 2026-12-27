@@ -8,6 +8,7 @@ export function FormDisclosure({
 	open,
 	onOpenChange,
 	disabled,
+	keepMounted = false,
 	children,
 }: {
 	label: string;
@@ -15,6 +16,8 @@ export function FormDisclosure({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	disabled: boolean;
+	/** For content with a state of its own, which closing must not throw away. */
+	keepMounted?: boolean;
 	children: ReactNode;
 }) {
 	const bodyId = useId();
@@ -25,7 +28,7 @@ export function FormDisclosure({
 				tabIndex={0}
 				disabled={disabled}
 				aria-expanded={open}
-				aria-controls={open ? bodyId : undefined}
+				aria-controls={open || keepMounted ? bodyId : undefined}
 				onClick={() => onOpenChange(!open)}
 				className="group/row -mx-3 flex min-h-13 w-[calc(100%+1.5rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-3 py-2 text-left text-body outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:active:scale-[0.98]"
 			>
@@ -38,9 +41,10 @@ export function FormDisclosure({
 					/>
 				</span>
 			</button>
-			{open && (
+			{(open || keepMounted) && (
 				<div
 					id={bodyId}
+					hidden={!open}
 					className="pt-2 pb-5 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:slide-in-from-top-2"
 				>
 					{children}

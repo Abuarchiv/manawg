@@ -464,6 +464,38 @@ test.describe('expense edit payer', () => {
 		await expect(form.getByRole('heading', { name: 'Ausgabe bearbeiten' })).toBeVisible();
 	});
 
+	test('two edits and a new expense all wait as drafts of their own', async ({ page }) => {
+		const other = { ...expense, id: '00000000-0000-4000-8000-0000000000e2', description: 'Zweite' };
+		await openExpenses(page, [expense, other]);
+		const form = page.getByRole('dialog');
+		const description = form.getByLabel('Beschreibung');
+		const keep = async () => {
+			await form.getByRole('button', { name: 'Schließen' }).click();
+			await page.getByRole('button', { name: 'Für später behalten' }).click();
+			await expect(form).toBeHidden();
+		};
+		await editExpense(page, expense.description);
+		await description.fill('Erste geändert');
+		await keep();
+		await editExpense(page, other.description);
+		await description.fill('Zweite geändert');
+		await keep();
+
+		await page.goto(`/wg/${SHARE_CODE}/expenses?new=1`);
+		await expect(form.getByRole('heading', { name: 'Neue Ausgabe' })).toBeVisible();
+		await expect(description).toHaveValue('');
+		await description.fill('Neu');
+		await keep();
+
+		await page.getByRole('button', { name: /^Neu/ }).click();
+		// Each cleared draft makes room for the one that waited last.
+		for (const draft of ['Neu', 'Zweite geändert', 'Erste geändert']) {
+			await expect(description).toHaveValue(draft);
+			await form.getByRole('button', { name: 'Leeren' }).click();
+		}
+		await expect(description).toHaveValue('');
+	});
+
 	test('locks the payer and preserves departed shares while editing an expense', async ({
 		page,
 	}) => {

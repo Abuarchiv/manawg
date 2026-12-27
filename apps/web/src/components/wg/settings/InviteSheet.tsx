@@ -198,6 +198,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 						open={mailOpen}
 						onOpenChange={setMailOpen}
 						disabled={false}
+						keepMounted
 					>
 						<InviteByMailForm
 							shareCode={wg.shareCode}

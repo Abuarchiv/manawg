@@ -50,7 +50,6 @@ export function InventoryRow({
 		onGone: () => onChanged(undefined, item.id),
 	});
 	const listedBy = marks.listed?.get(normalizeForMatch(item.name));
-	// The offer stands right below the name; the photo reaches down beside it.
 	const offered = low && marks.listed !== undefined && listedBy === undefined;
 	return (
 		<li>
@@ -79,7 +78,9 @@ export function InventoryRow({
 							onClick={() => onOpen(item)}
 							className={cn(
 								'relative flex w-full min-w-0 items-center gap-3 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]',
-								offered ? 'min-h-6 pl-13' : 'min-h-12',
+								// The offer follows close below; the name keeps its 44 px to tap.
+								'min-h-12',
+								offered && '-mt-1.5',
 							)}
 						>
 							<ShelfPhotos
@@ -87,10 +88,7 @@ export function InventoryRow({
 								name={item.name}
 								quantity={quantity}
 								box={40}
-								className={cn(
-									'size-10! shrink-0 items-center justify-center',
-									offered && 'absolute! top-0.5 left-0',
-								)}
+								className="size-10! shrink-0 items-center justify-center"
 							/>
 							<span className="flex min-w-0 flex-1 flex-col gap-0.5">
 								<span
