@@ -700,7 +700,9 @@ through its own cache, so set it before you install a build that uses it. Only `
 the app; sign-in links always return to the browser.
 
 **Push notifications.** The server sends straight to Apple and Google, without a service in between.
-Each platform works on its own, needs no image build and is off while its variables are empty:
+Each platform works on its own, needs no image build and is off while its variables are empty. The
+Android app has to be built with `GOOGLE_SERVICES_JSON` of the same Firebase project
+([development](development.md#native-app)):
 
 | Variable | Value |
 | --- | --- |

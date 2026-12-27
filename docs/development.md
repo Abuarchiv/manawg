@@ -158,8 +158,8 @@ To add a language, follow [Adding a language](../CONTRIBUTING.md#adding-a-langua
 ## Native app
 
 `apps/mobile` is the iPhone and Android app: React Native with Expo and Expo Router. It covers
-sign-in, creating and joining a flat, the start screen, the shopping list, the cleaning plan and
-expenses, account deletion and reports; everything else opens in the browser.
+sign-in, creating and joining a flat (also from an invitation link), the start screen, the shopping list, the cleaning plan and
+expenses, notifications, account deletion and reports; everything else opens in the browser.
 
 - It is its own pnpm workspace with its own lockfile, so the web build, the Docker image and the
   root `pnpm install` never load React Native. Run `pnpm install` inside `apps/mobile`.
@@ -197,6 +197,15 @@ A build for another server sets these variables:
 | `EXPO_PUBLIC_LEGAL_URL` | Site with your `/datenschutz`, `/agb` and `/impressum`; without it the app shows no legal links |
 | `EXPO_PUBLIC_SUPPORT_EMAIL` | Address behind "Contact"; without it the row is left out |
 | `EXPO_PUBLIC_UPDATE_URL` | Where "Update" leads when the server no longer supports the version (default manawg.com) |
+| `GOOGLE_SERVICES_JSON` | Path to the `google-services.json` of your Firebase project. Without it the Android app builds, but gets no push |
+| `APPLE_FREE_TEAM` | `1` for a build signed with a free Apple ID, which may not use push or open links: both are left out |
+
+`app.config.ts` reads the last two, and claims the `/invite/` links of an `EXPO_PUBLIC_API_URL` with
+HTTPS on its usual port. What the server needs for links and push is in
+[Native apps](self-hosting.md#native-apps). The switch for notifications in "Flat and account" says
+so when the build or the server has no push. `src/lib/push-registry.ts` notes the token and the
+flats the server knows, so a start registers only what is new; the choice stays on the phone after a
+sign-out, the registration does not.
 
 The app compares its version with `minAppVersion` of `/api/health` and goes on without an answer.
 `api()` refuses to send insults to a flat (`src/lib/text-filter.ts`) with the code `text_blocked`, and

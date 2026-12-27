@@ -29,6 +29,11 @@ settled.
   amount and split while nobody has settled their share.
 - In the native app a tap on a chore opens it, to change its name, person, rhythm or day, skip a
   round, remind whoever is late, or remove it as an admin. The ring still completes it.
+- An invitation link opens in the native app when it is installed. It names the flat and who invited
+  you, and after signing up you are back at the invitation, even if you closed the app in between.
+- Native app: a switch under "Flat and account" turns on notifications for this phone in all your
+  flats. A tap opens the chore, the expense or the list in the right flat, and signing out stops
+  them. They need an app and a server that are set up for push; otherwise the switch says so.
 - The native app has a page for each person in the flat. On your own you change your name or leave
   the flat; on someone else's an admin hands over the role or marks them as moved out.
 
