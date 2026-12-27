@@ -10,7 +10,6 @@ settled.
 
 ### Changed
 
-- The app icon now shows the white ManaWG mark on green on the home screen, in browser tabs and in notifications.
 - Pages show what is open or current, and the rest waits behind a row with its name and number: the
   activity on the start page, older expenses by month, chores more than a week ahead, and older weeks
   on the activity page. The tab bar names its five sections.
@@ -28,6 +27,18 @@ settled.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.
+
+## [0.5.1] - 2026-12-27
+
+### Changed
+
+- The app icon now shows the white ManaWG mark on green on the home screen, in browser tabs and in
+  notifications. An app that is already on an iPhone home screen keeps its old icon until it is
+  removed and added again.
+
+### Self-hosting
+
+- No manual step and no database migration.
 
 ## [0.5.0] - 2026-12-26
 
@@ -582,6 +593,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1
 [0.5.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0
 [0.3.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.3.1
