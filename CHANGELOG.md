@@ -8,6 +8,15 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- In the native app you can change an expense you paid: description, category and date at any time,
+  amount and split while nobody has settled their share.
+- In the native app a tap on a chore opens it, to change its name, person, rhythm or day, skip a
+  round, remind whoever is late, or remove it as an admin. The ring still completes it.
+- The native app has a page for each person in the flat. On your own you change your name or leave
+  the flat; on someone else's an admin hands over the role or marks them as moved out.
+
 ### Changed
 
 - Pages show what is open or current, and the rest waits behind a row with its name and number: the
