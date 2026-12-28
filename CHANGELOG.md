@@ -11,6 +11,8 @@ settled.
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
+- Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
+  is chosen when the flat is created; the admin changes it in the settings of the web app.
 
 ## [0.7.0] - 2026-12-28
 
