@@ -106,6 +106,8 @@ const tr: NativeMessages = {
 	updateTitle: 'Bu sürüm çok eski',
 	updateHint: 'Devam etmek için ManaWG’yi güncelle. Verilerin korunur.',
 	update: 'Güncelle',
+	updateReady: 'Yeni sürümü indir',
+	updateReadyHint: 'ManaWG için bir güncelleme var. Verilerin korunur.',
 };
 
 export default tr;

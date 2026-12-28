@@ -17,6 +17,8 @@ settled.
   Wi-Fi on the start page, so whoever joins finds it there at once.
 - A post can be pinned while it is written. The notification about a pinned post leaves out its text,
   so a password never shows up on a lock screen.
+- The Android app says on the start page when a newer version can be downloaded. This starts with the
+  version after 1.1.1.
 
 ### Changed
 
