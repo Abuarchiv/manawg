@@ -105,8 +105,8 @@ app can be installed. `/api/health` reports it as `minAppVersion`, also while it
 gone, or when the app calls a route that is not on the list. It sees routes and methods, not fields.
 
 A request without `currency` is recorded in the flat's currency. Native apps built before flats had
-their own currency always send `EUR` and show the euro sign, so a flat that uses another currency
-needs the app of the next release.
+their own currency always send `EUR` and show the euro sign, so `MIN_APP_VERSION` is 1.2.0, the
+first one that follows the flat.
 
 ### Database migrations
 

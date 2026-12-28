@@ -11,6 +11,9 @@ settled.
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
+- Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
+  is chosen when the flat is created; the admin changes it in the settings of the web app.
+  Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
