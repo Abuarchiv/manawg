@@ -26,6 +26,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 	);
 }
 
+/** Like `useT`, with elements such as links in the place of the message's arguments. */
+export function useRichT(): (key: MessageKey, values: Record<string, ReactNode>) => ReactNode {
+	const translate = useTranslations() as unknown as {
+		rich: (key: string, values: Record<string, ReactNode>) => ReactNode;
+	};
+	return (key, values) => translate.rich(key, values);
+}
+
 /** Translates a catalog key, or a `Message` returned by logic shared with the web app. */
 export function useT(): (message: MessageKey | NativeKey | Message, values?: Values) => string {
 	const translate = useTranslations() as unknown as (key: string, values?: Values) => string;

@@ -58,6 +58,8 @@ export interface TodayImportantInput {
 		id: string;
 		kind: string;
 		content: string;
+		/** Absent on servers before this field. */
+		authorMemberId?: string;
 	}>;
 	balances?: Array<{
 		memberId: string;
@@ -69,6 +71,8 @@ export interface TodayImportantInput {
 	dueRecurringExpenses?: Array<{
 		id: string;
 		description: string;
+		/** Absent on servers before this field. */
+		authorMemberId?: string;
 		amountCents: number;
 		currency?: string;
 		nextDueAt?: string;

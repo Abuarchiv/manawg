@@ -139,19 +139,19 @@ export function isPushSupported(): boolean {
 export interface PushDeviceState {
 	supported: boolean;
 	permission: NotificationPermission | null;
-	/** This browser holds a live PushSubscription (the server flag is per member, not per device). */
-	hasSubscription: boolean;
+	/** The live PushSubscription of this browser (the server flag is per member, not per device). */
+	endpoint: string | null;
 }
 
 export async function readPushDeviceState(): Promise<PushDeviceState> {
-	if (!isPushSupported()) return { supported: false, permission: null, hasSubscription: false };
+	if (!isPushSupported()) return { supported: false, permission: null, endpoint: null };
 	const permission = Notification.permission;
 	try {
 		const registration = await navigator.serviceWorker.getRegistration();
 		const subscription = await currentKeySubscription(registration);
-		return { supported: true, permission, hasSubscription: !!subscription };
+		return { supported: true, permission, endpoint: subscription?.endpoint ?? null };
 	} catch {
-		return { supported: true, permission, hasSubscription: false };
+		return { supported: true, permission, endpoint: null };
 	}
 }
 

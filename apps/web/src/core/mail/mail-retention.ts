@@ -5,12 +5,12 @@ import { db, mailLog } from '@/core/db';
 const MAIL_LOG_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 // Their dedupe keys only matter within a day; they hold an invitee address hash or an account id.
 // `welcome` rows stay, because the row is what prevents a second welcome mail.
-const PURGED_KINDS = ['invitation', 'reminder', 'account_deleted'] as const;
+const PURGED_KINDS = ['invitation', 'reminder', 'account_deleted', 'report'] as const;
 const PURGE_BATCH_SIZE = 5000;
 const MAX_BATCHES_PER_RUN = 10;
 
 /**
- * Deletes invitation, reminder and account-deleted ledger rows older than 90 days, in batches so
+ * Deletes invitation, reminder, account-deleted and report ledger rows older than 90 days, in batches so
  * one run never holds a long delete. A backlog larger than the per-run cap is finished by the
  * following runs.
  */

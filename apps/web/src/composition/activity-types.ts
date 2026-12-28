@@ -49,6 +49,8 @@ export interface ActivityItem {
 	timestamp: string;
 	memberId?: string | null;
 	memberName: string;
+	/** Who wrote the text of an expense, where that is known; `memberId` paid it. */
+	authorMemberId?: string | null;
 	text: string;
 	/** `text` for the reader's own rows ("hast … gekauft"); absent when it reads the same. */
 	selfText?: string;

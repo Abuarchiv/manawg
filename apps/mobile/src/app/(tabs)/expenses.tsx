@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { newestAndOlder } from '@/features/expenses/components/ledger/ledger-days';
@@ -12,28 +12,26 @@ import { Screen, Section } from '~/components/screen';
 import { Fold } from '~/components/section-head';
 import { ExpensesSkeleton } from '~/components/skeleton';
 import { Button } from '~/components/ui';
-import { API_URL } from '~/lib/config';
 import { type Entry, recentHistory } from '~/lib/history';
 import { locale, useT } from '~/lib/i18n';
 import { useExpenses, useMembers } from '~/lib/queries';
-import { useFlat } from '~/lib/session';
 import { useOwnBalances } from '~/lib/use-own-balances';
 
-/** The list is not virtualised, so older entries open in the web app. */
-const HISTORY_LIMIT = 100;
+/** The list is not virtualised, so older entries come in steps. */
+const HISTORY_STEP = 100;
 /** So few entries of a month stay in sight. */
 const FEW = 2;
 
 export default function Expenses() {
 	const t = useT();
-	const flat = useFlat();
 	const router = useRouter();
 	const expenses = useExpenses();
 	const members = useMembers();
 	const { own, others } = useOwnBalances();
+	const [limit, setLimit] = useState(HISTORY_STEP);
 	const list = expenses.data?.expenses ?? [];
 	const { newest, older } = newestAndOlder(
-		recentHistory(list, expenses.data?.payments ?? [], HISTORY_LIMIT),
+		recentHistory(list, expenses.data?.payments ?? [], limit),
 		{ locale },
 	);
 
@@ -83,15 +81,11 @@ export default function Expenses() {
 									<Entries entries={month.expenses} />
 								</Fold>
 							))}
-							{list.length > HISTORY_LIMIT ? (
+							{list.length > limit ? (
 								<Button
 									variant="secondary"
 									label={t('native.expenseOlder')}
-									onPress={() =>
-										void WebBrowser.openBrowserAsync(
-											`${API_URL}/wg/${encodeURIComponent(flat.code)}/expenses`,
-										)
-									}
+									onPress={() => setLimit(limit + HISTORY_STEP)}
 								/>
 							) : null}
 						</Section>

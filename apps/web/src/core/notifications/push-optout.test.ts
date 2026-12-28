@@ -13,7 +13,9 @@ mock.module('@/core/infra/api-client', {
 	},
 });
 
-const { isPushOptedOut, shouldAutoResubscribePush } = await import('./push-priming');
+const { isPushHandoverDue, isPushOptedOut, shouldAutoResubscribePush } = await import(
+	'./push-priming'
+);
 const { subscribeWebPush, unsubscribeWebPush } = await import('./push-subscribe');
 
 const store = new Map<string, string>();
@@ -118,4 +120,11 @@ test('endpoint owned by another account: resubscribes with a fresh endpoint once
 	assert.deepEqual(log, ['unsubscribe:https://push.example.test/old', 'subscribe']);
 	assert.equal(calls.length, 2);
 	assert.match(calls[1]?.body ?? '', /push\.example\.test\/new/);
+});
+
+test('a browser hands its subscription over when only another device is registered', () => {
+	assert.equal(isPushHandoverDue({ pushOptIn: true, deviceRegistered: false }), true);
+	assert.equal(isPushHandoverDue({ pushOptIn: false }), true);
+	assert.equal(isPushHandoverDue({ pushOptIn: true, deviceRegistered: true }), false);
+	assert.equal(isPushHandoverDue({ pushOptIn: true }), false);
 });

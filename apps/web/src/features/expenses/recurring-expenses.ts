@@ -105,10 +105,10 @@ export function recurringSplitsMatchAmount(splits: RecurringSplit[], amountCents
 	return validateSplits(amountCents, splits).ok;
 }
 
-export function getDueRecurringExpenses(
-	items: RecurringExpenseInput[],
+export function getDueRecurringExpenses<TItem extends RecurringExpenseInput>(
+	items: TItem[],
 	now = Date.now(),
-): RecurringExpenseInput[] {
+): TItem[] {
 	return items
 		.filter((item) => {
 			const nextDueAt = parseTimestamp(item.nextDueAt);

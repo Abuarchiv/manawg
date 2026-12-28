@@ -1,0 +1,62 @@
+import { useHiddenMembers, useShownText } from '~/lib/hidden-members';
+import { type Dashboard, useChores, useShopping } from '~/lib/queries';
+
+/**
+ * The dashboard without the texts of hidden members. Its shopping names and chores come without the
+ * person who wrote them, so the lists themselves are read to tell; until those are there, all of
+ * them stay covered.
+ */
+export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard | undefined {
+	const { hidden } = useHiddenMembers();
+	const shown = useShownText();
+	const hiding = hidden.size > 0;
+	const { data: shopping } = useShopping(hiding);
+	const { data: plan } = useChores();
+	if (!dashboard || !hiding) return dashboard;
+
+	const authors = new Map<string, string>();
+	for (const { addedByMemberId, name, quantity } of shopping?.items ?? []) {
+		if (!hidden.has(addedByMemberId)) continue;
+		authors.set(name, addedByMemberId);
+		// The dashboard writes the quantity behind the name of an open item.
+		authors.set(`${name} (${quantity})`, addedByMemberId);
+	}
+	const [anyHidden] = hidden;
+	const item = (name: string) => shown(shopping ? authors.get(name) : anyHidden, name);
+	const titles = new Map(plan?.chores.map((chore) => [chore.id, chore.title]));
+	const dueChores = dashboard.dueChores.map((chore) => ({
+		...chore,
+		title: titles.get(chore.id) ?? shown(plan ? null : anyHidden, chore.title),
+	}));
+	// What has been done is told by its title alone.
+	const covered = new Set(
+		dashboard.dueChores.flatMap(({ title }, index) =>
+			dueChores[index]?.title === title ? [] : [title],
+		),
+	);
+	return {
+		...dashboard,
+		dueChores,
+		openShoppingTop: dashboard.openShoppingTop.map(item),
+		myOpenAnnouncements: dashboard.myOpenAnnouncements.map((post) => ({
+			...post,
+			content: shown(post.authorMemberId, post.content),
+		})),
+		...(dashboard.dueRecurringExpenses && {
+			dueRecurringExpenses: dashboard.dueRecurringExpenses.map((bill) => ({
+				...bill,
+				description: shown(bill.authorMemberId, bill.description),
+			})),
+		}),
+		activity: dashboard.activity.map((entry) => {
+			if (!entry.subject) return entry;
+			const subject =
+				entry.kind === 'shopping'
+					? item(entry.subject)
+					: entry.kind === 'chore'
+						? shown(covered.has(entry.subject) ? anyHidden : null, entry.subject)
+						: shown(entry.authorMemberId ?? entry.memberId, entry.subject);
+			return { ...entry, subject };
+		}),
+	};
+}

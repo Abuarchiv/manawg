@@ -49,28 +49,42 @@ export function logApiError(label: string, ...errors: unknown[]): void {
 }
 
 /**
- * The push service's answer behind a failed web-push send. The error message is redacted before
- * it reaches Sentry, so the status (and Apple's machine reason) travel as allowlisted tags; the
- * endpoint, headers and free-text body never do.
+ * The push service's answer behind a failed send. The error message is redacted before
+ * it reaches Sentry, so the status and the service's machine reason travel as allowlisted tags; the
+ * endpoint or device token, headers and free-text body never do.
  */
 function pushFailureTags(err: unknown): Record<string, string> {
-	if (!(err instanceof Error) || err.name !== 'WebPushError') return {};
-	const { statusCode, body } = err as { statusCode?: unknown; body?: unknown };
+	if (!(err instanceof Error)) return {};
+	const { statusCode, body, reason } = err as {
+		statusCode?: unknown;
+		body?: unknown;
+		reason?: unknown;
+	};
+	if (err.name === 'WebPushError') return pushTags(statusCode, reasonInBody(body));
+	// `NativePushError` (APNs and FCM) has the reason parsed already.
+	if (err.name === 'NativePushError') return pushTags(statusCode, reason);
+	return {};
+}
+
+function pushTags(statusCode: unknown, reason: unknown): Record<string, string> {
 	const tags: Record<string, string> = {};
 	if (typeof statusCode === 'number' && SAFE_TAG_VALUES.pushStatus?.has(String(statusCode))) {
 		tags.pushStatus = String(statusCode);
 	}
-	if (typeof body === 'string' && body.length <= 512) {
-		try {
-			const reason = (JSON.parse(body) as { reason?: unknown } | null)?.reason;
-			if (typeof reason === 'string' && SAFE_TAG_VALUES.pushReason?.has(reason)) {
-				tags.pushReason = reason;
-			}
-		} catch {
-			// A body that is not JSON carries no reason.
-		}
+	if (typeof reason === 'string' && SAFE_TAG_VALUES.pushReason?.has(reason)) {
+		tags.pushReason = reason;
 	}
 	return tags;
+}
+
+function reasonInBody(body: unknown): unknown {
+	if (typeof body !== 'string' || body.length > 512) return undefined;
+	try {
+		return (JSON.parse(body) as { reason?: unknown } | null)?.reason;
+	} catch {
+		// A body that is not JSON carries no reason.
+		return undefined;
+	}
 }
 
 function describeThrown(err: unknown): string {

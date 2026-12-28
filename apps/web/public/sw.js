@@ -10,7 +10,7 @@
 // served from cache, and the app has its own offline queue for writes.
 //
 // Bump VERSION to evict every cached shell asset on the next activate.
-const VERSION = 'manawg-app-v13-green-icons';
+const VERSION = 'manawg-app-v14-glass-icons';
 const SHELL_CACHE = `${VERSION}-shell`;
 // Hashed /_next/static chunks fetched while browsing. sw.js itself does not
 // change between deploys, so nothing would ever evict them; the cap keeps the
@@ -30,9 +30,9 @@ const SHELL_ASSETS = [
 	'/offline',
 	// The two photos of the offline page.
 	'/entry/lyre.avif',
-	'/icon-192.png?v=4',
-	'/icon-512.png?v=4',
-	'/apple-touch-icon.png?v=4',
+	'/icon-192.png?v=5',
+	'/icon-512.png?v=5',
+	'/apple-touch-icon.png?v=5',
 ];
 
 const cacheResponse = (request, response) => {
@@ -230,7 +230,7 @@ self.addEventListener('push', (event) => {
 	}
 	const notificationOptions = {
 		body: data.body,
-		icon: typeof data.icon === 'string' && data.icon.length > 0 ? data.icon : '/icon-192.png?v=4',
+		icon: typeof data.icon === 'string' && data.icon.length > 0 ? data.icon : '/icon-192.png?v=5',
 		badge: '/badge-96.png',
 		data: { url: data.url },
 	};

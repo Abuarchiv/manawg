@@ -54,6 +54,7 @@ test('account deletion keeps a durable fence and revokes only the departing memb
 			{ wgId: wg.id, memberId: other.id, tokenSeed: crypto.randomUUID() },
 		]);
 		await tx.insert(pushSubscriptions).values([
+			{ memberId: departing.id, transport: 'apns', endpoint: `device-${crypto.randomUUID()}` },
 			{
 				memberId: departing.id,
 				endpoint: `https://push.example/${crypto.randomUUID()}`,

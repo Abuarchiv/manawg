@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
 import { apiFetch } from '@/core/infra/api-client';
 import {
+	isPushHandoverDue,
 	isPushOptedOut,
 	isPushPrimingDismissed,
 	PUSH_PRIMING_DISMISS_KEY,
@@ -23,6 +24,7 @@ import { formatPushActivationError } from '@/core/notifications/web-push-errors'
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
+import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 
 function rememberDismissed(): void {
 	try {
@@ -101,14 +103,13 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 				return;
 			}
 			const hasSubscription = !!existing;
-			// One browser subscription serves every WG of the account. A WG joined (or rejoined)
-			// after push was turned on has never seen it, so hand it over once the server says off.
+			// One browser subscription serves every WG of the account; hand it over where it is missing.
 			if (existing && !isPushOptedOut(memberId)) {
-				const status = await apiFetch<{ pushOptIn: boolean }>(
+				const status = await apiFetch<{ pushOptIn: boolean; deviceRegistered?: boolean }>(
 					`/api/wg/${encodeURIComponent(code)}/notifications`,
-					{ memberId },
+					{ memberId, headers: { [PUSH_ENDPOINT_HEADER]: existing.endpoint } },
 				);
-				if (cancelled || !status.ok || status.data.pushOptIn !== false) return;
+				if (cancelled || !status.ok || !isPushHandoverDue(status.data)) return;
 				try {
 					await persistExistingWebPushSubscription(code, memberId, existing);
 				} catch {
@@ -228,7 +229,7 @@ function Notice({ title, from, className }: { title: string; from: string; class
 			)}
 		>
 			{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
-			<img src="/icon-192.png?v=4" alt="" className="size-10 rounded-[0.7rem]" />
+			<img src="/icon-192.png?v=5" alt="" className="size-10" />
 			<p className="min-w-0 leading-tight">
 				<span className="block text-body font-semibold">{title}</span>
 				<span className="text-meta text-muted-foreground">{from}</span>
