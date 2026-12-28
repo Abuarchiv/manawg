@@ -30,6 +30,8 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, Field, Typography } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
 import { TEXT_BLOCKED_CODE, writeError } from '~/lib/api-errors';
+import { API_URL } from '~/lib/config';
+import { useKeepEntries } from '~/lib/confirm';
 import { dayLabel } from '~/lib/day-label';
 import {
 	editedSplits,
@@ -42,11 +44,13 @@ import {
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { useShownExpense } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
+import { openLink } from '~/lib/open-link';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath, useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { GUTTER } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useToday } from '~/lib/use-today';
 
 /** Each message stands at the part of the form it is about; `form` is the server's answer. */
 type Errors = { amount?: string; description?: string; split?: string; form?: string };
@@ -121,11 +125,13 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 		(lock ? undefined : entered.amount) ??
 		(start ? formatAmountInput(start.amountCents, currency, locale) : '');
 	const [payerId, setPayerId] = useState(before?.paidByMemberId ?? flat.memberId);
-	const excluded =
-		(lock ? undefined : entered.excluded) ??
-		(start ? members.map(({ id }) => id).filter((id) => !start.participantIds.includes(id)) : []);
+	const startExcluded = start
+		? members.map(({ id }) => id).filter((id) => !start.participantIds.includes(id))
+		: [];
+	const excluded = (lock ? undefined : entered.excluded) ?? startExcluded;
 	const chosenCategory = entered.category ?? start?.category ?? null;
-	const today = berlinDayKey(new Date());
+	const now = useToday();
+	const today = berlinDayKey(new Date(now));
 	const day = entered.day ?? start?.day ?? today;
 	const [errors, setErrors] = useState<Errors>({});
 	// Fixed while the form is open, so a reload does not move the leftover cent under the reader.
@@ -151,6 +157,16 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const participants = members.filter((member) => !excluded.includes(member.id));
 	const parsed = parseAmount(amount, currency, locale);
 	const amountCents = parsed ?? 0;
+	useKeepEntries(
+		!busy &&
+			(description.trim() !== (start?.description ?? prefill.description ?? '').trim() ||
+				amountCents !== (start?.amountCents ?? 0) ||
+				chosenCategory !== (start?.category ?? prefill.category ?? null) ||
+				day !== (start?.day ?? today) ||
+				(!before && payerId !== flat.memberId) ||
+				excluded.length !== startExcluded.length ||
+				excluded.some((id) => !startExcluded.includes(id))),
+	);
 
 	const participantIds = participants.map((member) => member.id);
 	const splits = before
@@ -339,6 +355,18 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 									: 'native.expenseSplitLocked',
 							)}
 						</Typography>
+						{lock === 'elsewhere' ? (
+							<Button
+								variant="secondary"
+								label={t('native.openWeb')}
+								onPress={() =>
+									openLink(
+										`${API_URL}/wg/${encodeURIComponent(flat.code)}/expenses?highlight=${encodeURIComponent(before.id)}`,
+									)
+								}
+								style={{ alignSelf: 'flex-start' }}
+							/>
+						) : null}
 					</View>
 				) : (
 					<AmountInput
@@ -377,10 +405,10 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 						<CategoryPicker value={category} onChange={(next) => enter({ category: next })} />
 					</Fold>
 					{before ? (
-						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t)}>
+						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t, now)}>
 							<MonthPicker
 								value={day}
-								min={berlinDayKey(new Date(Date.now() - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY))}
+								min={berlinDayKey(new Date(now - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY))}
 								max={today}
 								onChange={(next) => enter({ day: next })}
 							/>

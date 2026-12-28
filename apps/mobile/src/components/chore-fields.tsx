@@ -16,6 +16,7 @@ import { errorFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
+import { useToday } from '~/lib/use-today';
 
 export type ChoreValues = {
 	title: string;
@@ -80,6 +81,7 @@ export function ChoreFields({
 	const t = useT();
 	const flat = useFlat();
 	const { people, find } = usePeople();
+	const today = useToday();
 	const [custom, setCustom] = useState(false);
 	const { title, memberId, cadence, dueDay } = values;
 	return (
@@ -118,7 +120,7 @@ export function ChoreFields({
 					/>
 				</Fold>
 				<ErrorText>{textOf('cadence')}</ErrorText>
-				<Fold field title={dueLabel} aside={dayLabel(dueDay, t)}>
+				<Fold field title={dueLabel} aside={dayLabel(dueDay, t, today)}>
 					{dayPicker}
 				</Fold>
 				<ErrorText>{textOf('dueDay')}</ErrorText>

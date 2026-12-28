@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Platform, RefreshControl, ScrollView, View } from 'react-native';
+import { useIsFocused, useRouter } from 'expo-router';
+import type { ReactNode, Ref } from 'react';
+import { Platform, RefreshControl, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaView } from 'react-native-safe-area-context';
 import { classifyApiError } from '@/core/http/error-codes';
 import type { Message } from '@/shared/i18n/message';
@@ -12,7 +12,8 @@ import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { GUTTER, TOUCH, useColors } from '~/lib/theme';
-import { useRefresh } from '~/lib/use-refresh';
+import { useAnnounce } from '~/lib/use-announce';
+import { useLoadFailure, useRefresh } from '~/lib/use-refresh';
 
 /** The tab bar on iOS is drawn over the content and the round main action stands above it. */
 const IOS_TAB_BAR = 49;
@@ -41,6 +42,7 @@ export function Screen({
 	queries,
 	loadError,
 	skeleton,
+	scroll,
 	children,
 }: {
 	title: string;
@@ -53,12 +55,16 @@ export function Screen({
 	loadError: Message;
 	/** The shape of the content while its first answer is on the way. */
 	skeleton: ReactNode;
+	/** For a page that moves its content itself. */
+	scroll?: Ref<ScrollViewInstance>;
 	children: () => ReactNode;
 }) {
 	const colors = useColors();
+	// All tabs are built at the start, and only the one in view may speak.
+	const seen = useIsFocused();
 	const { refreshing, onRefresh } = useRefresh(queries);
 	const missing = queries.some((query) => query.data === undefined);
-	const error = queries.find((query) => query.error)?.error;
+	const error = useLoadFailure(queries);
 	useSnackbarLift(main ? ROUND_MAIN + 16 : 0);
 	return (
 		<SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -78,6 +84,7 @@ export function Screen({
 				{header}
 			</View>
 			<ScrollView
+				ref={scroll}
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode="on-drag"
 				contentContainerStyle={{
@@ -98,13 +105,19 @@ export function Screen({
 			>
 				{missing ? (
 					error ? (
-						<LoadError lead={loadError} error={error} onRetry={onRefresh} />
+						<LoadError
+							lead={loadError}
+							error={error}
+							busy={refreshing}
+							seen={seen}
+							onRetry={onRefresh}
+						/>
 					) : (
 						skeleton
 					)
 				) : (
 					<>
-						{error ? <Outdated error={error} /> : null}
+						{error ? <Outdated error={error} seen={seen} /> : null}
 						{children()}
 					</>
 				)}
@@ -146,22 +159,26 @@ export function LoadError({
 	lead,
 	error,
 	busy = false,
+	seen = true,
 	onRetry,
 }: {
 	lead: Message;
 	error?: Error;
 	busy?: boolean;
+	/** False while the page is out of view, where it must not speak. */
+	seen?: boolean;
 	onRetry: () => void;
 }) {
 	const t = useT();
 	const offline = !error || classifyApiError(errorCode(error)) === 'network';
+	const failed = t(lead);
+	const help = t(offline ? 'common.errors.network' : 'common.errors.retry');
+	useAnnounce(seen && !busy ? `${failed}\n${help}` : null, true);
 	return (
 		<View style={{ gap: 20, paddingTop: 12 }}>
 			<View accessibilityRole="alert" style={{ gap: 4 }}>
-				<Typography variant="heading">{t(lead)}</Typography>
-				<Typography color="mutedForeground">
-					{t(offline ? 'common.errors.network' : 'common.errors.retry')}
-				</Typography>
+				<Typography variant="heading">{failed}</Typography>
+				<Typography color="mutedForeground">{help}</Typography>
 			</View>
 			<Button
 				variant="secondary"
@@ -175,12 +192,14 @@ export function LoadError({
 }
 
 /** A background refresh failed; what is on screen stays usable. */
-function Outdated({ error }: { error: Error }) {
+function Outdated({ error, seen }: { error: Error; seen: boolean }) {
 	const t = useT();
 	const offline = classifyApiError(errorCode(error)) === 'network';
+	const text = t(offline ? 'native.offline' : 'native.outdated');
+	useAnnounce(seen ? text : null, true);
 	return (
 		<Typography variant="meta" color="mutedForeground" accessibilityRole="alert">
-			{t(offline ? 'native.offline' : 'native.outdated')}
+			{text}
 		</Typography>
 	);
 }

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { mutationError } from '@/core/http/error-codes';
+import type { NotificationWarning } from '@/core/notifications/notification-warning';
 import { formatMoney } from '@/core/utils/money';
 import { settlementError } from '@/features/expenses/components/debts/settlement-errors';
 import type { ReminderHistoryItem } from '@/features/expenses/expense-types';
@@ -139,9 +140,8 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 					creditorMemberId: flat.memberId,
 					currency: debt.currency,
 				};
-				// A missing push is no failure: the server sends a mail instead.
-				await idempotent('remind', sameBody(body), (idempotencyKey) =>
-					api(flatPath(flat, 'reminders'), {
+				const { warning } = await idempotent('remind', sameBody(body), (idempotencyKey) =>
+					api<{ warning?: NotificationWarning }>(flatPath(flat, 'reminders'), {
 						method: 'POST',
 						body,
 						memberId: flat.memberId,
@@ -150,7 +150,15 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 				);
 				void client.invalidateQueries({ queryKey: flatKey(flat, 'reminders') });
 				onDone();
-				show({ text: t('expenses-debts.remind.sentTo', { name: debt.name }) });
+				show({
+					text: !warning
+						? t('expenses-debts.remind.sentTo', { name: debt.name })
+						: t(
+								warning === 'notification_delivery_failed'
+									? 'expenses-debts.remind.deliveryFailed'
+									: 'expenses-debts.remind.deliveryUnknown',
+							),
+				});
 			},
 			reminderError,
 		);

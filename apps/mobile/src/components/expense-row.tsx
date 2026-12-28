@@ -8,11 +8,12 @@ import { getExpenseImpact } from '@/features/expenses/expense-impact';
 import type { Expense } from '@/features/expenses/expense-types';
 import { Glyph } from '~/components/glyph';
 import { PersonThing } from '~/components/person-thing';
-import { Row, Typography } from '~/components/ui';
+import { nameLines, Row, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
+import { useToday } from '~/lib/use-today';
 
 /** Narrower than this (times the text scale) the words give the share a line of its own. */
 const SHARE_BESIDE = 250;
@@ -26,6 +27,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	const router = useRouter();
 	const { find } = usePeople();
 	const { fontScale } = useWindowDimensions();
+	const today = useToday();
 	const [width, setWidth] = useState(Number.POSITIVE_INFINITY);
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
@@ -36,7 +38,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	const paidBy = t('expenses.row.paidOn', {
 		day: Number.isNaN(paidOn.getTime())
 			? t('expenses.history.unknownDate')
-			: t(dayLabel(paidOn, new Date(), locale, true)),
+			: t(dayLabel(paidOn, new Date(today), locale, true)),
 		self: isPayer ? 'yes' : 'no',
 		name: payerName,
 	});
@@ -66,7 +68,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 				style={{ flex: 1, minWidth: 0 }}
 			>
 				<View style={styles.title}>
-					<Typography variant="strong" numberOfLines={2} style={{ flex: 1, minWidth: 0 }}>
+					<Typography variant="strong" numberOfLines={nameLines()} style={{ flex: 1, minWidth: 0 }}>
 						{description}
 					</Typography>
 					<Typography variant="amount" style={{ flexShrink: 0 }}>

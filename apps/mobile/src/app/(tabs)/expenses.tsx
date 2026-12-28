@@ -12,14 +12,16 @@ import { Screen, Section } from '~/components/screen';
 import { Fold } from '~/components/section-head';
 import { ExpensesSkeleton } from '~/components/skeleton';
 import { Button } from '~/components/ui';
+import { opening } from '~/lib/day-label';
 import { type Entry, recentHistory } from '~/lib/history';
 import { locale, useT } from '~/lib/i18n';
 import { useExpenses, useMembers } from '~/lib/queries';
 import { useOwnBalances } from '~/lib/use-own-balances';
+import { useToday } from '~/lib/use-today';
 
 /** The list is not virtualised, so older entries come in steps. */
 const HISTORY_STEP = 100;
-/** So few entries of a month stay in sight. */
+/** So few entries of a month, or payments between the others, stay in sight. */
 const FEW = 2;
 
 export default function Expenses() {
@@ -30,10 +32,12 @@ export default function Expenses() {
 	const { own, others } = useOwnBalances();
 	const [limit, setLimit] = useState(HISTORY_STEP);
 	const list = expenses.data?.expenses ?? [];
-	const { newest, older } = newestAndOlder(
-		recentHistory(list, expenses.data?.payments ?? [], limit),
-		{ locale },
-	);
+	const payments = expenses.data?.payments ?? [];
+	const today = useToday();
+	const { newest, older } = newestAndOlder(recentHistory(list, payments, limit), {
+		locale,
+		now: new Date(today),
+	});
 
 	// The limit may cut the oldest month, so its number would be too small.
 	const cutMonth = list.length > limit ? older.at(-1) : undefined;
@@ -47,13 +51,18 @@ export default function Expenses() {
 			main={{ label: t('expenses.page.add'), onPress: () => router.push('/new-expense') }}
 		>
 			{() =>
-				list.length === 0 ? (
+				// Payments stay when their expenses are deleted, and so does what they leave open.
+				list.length === 0 && payments.length === 0 ? (
 					<NoExpenses />
 				) : (
 					<LayoutAnimationConfig skipEntering>
 						<MoneyStage own={own} />
 						{others.length > 0 ? (
-							<Section title={t('native.otherPayments')}>
+							<Fold
+								title={t('native.otherPayments')}
+								aside={String(others.length)}
+								folds={others.length > FEW}
+							>
 								<View>
 									{others.map((debt) => (
 										<Moving key={`${debt.currency}:${debt.fromId}:${debt.toId}`}>
@@ -61,14 +70,14 @@ export default function Expenses() {
 										</Moving>
 									))}
 								</View>
-							</Section>
+							</Fold>
 						) : null}
 						<Section title={t('expenses.history.heading')}>
 							<Entries entries={newest} />
 							{older.map((month) => (
 								<Fold
 									key={month.key}
-									title={t(month.label)}
+									title={opening(t(month.label))}
 									aside={
 										month === cutMonth
 											? undefined

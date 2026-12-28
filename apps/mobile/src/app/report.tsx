@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import type { MessageKey } from '@/shared/i18n/message';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
-import { Button, Field, Typography } from '~/components/ui';
+import { Button, Field, Spoken, Typography } from '~/components/ui';
 import { ApiError, api, MAIL_TIMEOUT_MS } from '~/lib/api';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { type NativeKey, useT } from '~/lib/i18n';
@@ -77,7 +77,7 @@ export default function Report() {
 						<Typography variant="card" accessibilityRole="header">
 							{t('native.reportSent')}
 						</Typography>
-						<Typography accessibilityRole="alert">{t('native.reportSentHint')}</Typography>
+						<Spoken>{t('native.reportSentHint')}</Spoken>
 					</>
 				) : (
 					<>

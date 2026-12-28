@@ -1,17 +1,18 @@
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+import { StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import { choreThing } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph, type GlyphName } from '~/components/glyph';
 import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
-import { MemberAvatar, Tappable, Typography } from '~/components/ui';
+import { HOOK_ROOM, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
 import { CADENCE_MAX, type Cadence, everyText } from '~/lib/chore-text';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
 import { BUTTON, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 
 function Chip({
 	label,
@@ -96,31 +97,46 @@ function TitleField({
 	const loud = text.length <= 18 ? 28 : text.length <= 40 ? 24 : 20;
 	const longest = Math.max(...text.split(' ').map((word) => word.length));
 	const size = width ? Math.min(loud, Math.max(16, Math.floor(width / (longest * 0.56)))) : loud;
+	const words = {
+		minHeight: TOUCH,
+		fontFamily: FONT.semibold,
+		fontSize: size,
+		lineHeight: Math.round(size * 1.14),
+		letterSpacing: -size * 0.035,
+		padding: 0,
+		...HOOK_ROOM,
+	};
 	return (
-		<TextInput
-			ref={ref}
-			accessibilityLabel={label}
-			value={value}
-			onChangeText={(text) => onChange(text.replace(/\s*\n\s*/g, ' ').trimStart())}
-			placeholder={placeholder}
-			placeholderTextColor={colors.mutedForeground}
-			selectionColor={colors.foreground}
-			maxLength={CHORE_TITLE_MAX}
-			autoFocus={autoFocus}
-			onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-			multiline
-			submitBehavior="blurAndSubmit"
-			returnKeyType="done"
-			style={{
-				minHeight: TOUCH,
-				padding: 0,
-				color: colors.foreground,
-				fontFamily: FONT.semibold,
-				fontSize: size,
-				lineHeight: Math.round(size * 1.14),
-				letterSpacing: -size * 0.035,
-			}}
-		/>
+		<View>
+			{/* Not the field's own: Android ignores its line height there and cuts off the second line. */}
+			{value ? null : (
+				<Text
+					accessibilityElementsHidden
+					importantForAccessibility="no"
+					style={[words, { color: colors.mutedForeground }]}
+				>
+					{placeholder}
+				</Text>
+			)}
+			<TextInput
+				ref={ref}
+				accessibilityLabel={label}
+				value={value}
+				onChangeText={(text) => onChange(text.replace(/\s*\n\s*/g, ' ').trimStart())}
+				selectionColor={colors.foreground}
+				maxLength={CHORE_TITLE_MAX}
+				autoFocus={autoFocus}
+				onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+				multiline
+				submitBehavior="blurAndSubmit"
+				returnKeyType="done"
+				style={[
+					words,
+					{ color: colors.foreground, textAlignVertical: 'top' },
+					value ? null : StyleSheet.absoluteFill,
+				]}
+			/>
+		</View>
 	);
 }
 
@@ -207,7 +223,7 @@ function Starter({
 			</View>
 			<Typography
 				variant="meta"
-				numberOfLines={2}
+				numberOfLines={nameLines()}
 				color={selected ? 'foreground' : 'mutedForeground'}
 				style={{ fontFamily: selected ? FONT.semibold : FONT.regular, textAlign: 'center' }}
 			>
@@ -291,6 +307,8 @@ function CadenceStepper({
 	const t = useT();
 	const colors = useColors();
 	const max = CADENCE_MAX[value.unit];
+	const rhythm = everyText(value, t);
+	useAnnounce(rhythm);
 	const step = (by: number) => {
 		const count = Math.min(max, Math.max(CUSTOM_MIN, value.count + by));
 		if (count === value.count) return;
@@ -306,12 +324,8 @@ function CadenceStepper({
 					disabled={value.count <= CUSTOM_MIN}
 					onStep={() => step(-1)}
 				/>
-				<Typography
-					variant="strong"
-					accessibilityLiveRegion="polite"
-					style={{ flex: 1, textAlign: 'center' }}
-				>
-					{everyText(value, t)}
+				<Typography variant="strong" style={{ flex: 1, textAlign: 'center' }}>
+					{rhythm}
 				</Typography>
 				<StepButton
 					glyph="plus"

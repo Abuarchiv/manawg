@@ -7,7 +7,7 @@ import type { MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { EntryLayout } from '~/components/entry-layout';
 import { PlateButton } from '~/components/plate-button';
-import { Button, ErrorText, Field, Typography } from '~/components/ui';
+import { Button, ErrorText, Field, Spoken, Typography } from '~/components/ui';
 import { ApiError, api } from '~/lib/api';
 import { shareCodeOf } from '~/lib/api-errors';
 import { useT } from '~/lib/i18n';
@@ -69,7 +69,7 @@ export default function Invite() {
 	if (dead) {
 		return (
 			<EntryLayout title={t('entry.invite.invalidTitle')} plate="sandal">
-				<Typography accessibilityRole="alert">{t(dead)}</Typography>
+				<Spoken>{t(dead)}</Spoken>
 				<Button
 					size="large"
 					variant="secondary"

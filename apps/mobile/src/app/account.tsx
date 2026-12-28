@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { type LayoutChangeEvent, ScrollView, View } from 'react-native';
+import { type LayoutChangeEvent, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountRows } from '~/components/account-rows';
 import { Glyph } from '~/components/glyph';
 import { PersonPanel } from '~/components/lead';
@@ -11,6 +12,7 @@ import {
 	Button,
 	ErrorText,
 	MemberAvatar,
+	nameLines,
 	Row,
 	RowWords,
 	Tappable,
@@ -22,10 +24,10 @@ import { openLink } from '~/lib/open-link';
 import { PUSH_IN_BUILD } from '~/lib/push';
 import { useMembers } from '~/lib/queries';
 import { useFlat, useSession } from '~/lib/session';
-import { FACE, FONT, GUTTER, useColors } from '~/lib/theme';
+import { FACE, FONT, GUTTER, INK, useColors } from '~/lib/theme';
 import { useInvite } from '~/lib/use-invite';
 
-/** Narrower than 14 rem the face leaves the panel to the words. */
+/** Narrower than 14 rem (times the text scale) the face leaves the panel to the words. */
 const NARROW = 224;
 
 export default function Account() {
@@ -33,6 +35,7 @@ export default function Account() {
 	const flat = useFlat();
 	const colors = useColors();
 	const { openFlat, signOut } = useSession();
+	const insets = useSafeAreaInsets();
 	const [busy, setBusy] = useState(false);
 	const [failed, setFailed] = useState(false);
 
@@ -49,7 +52,13 @@ export default function Account() {
 
 	return (
 		<Sheet title={t('native.flatAndAccount')} close={t('native.done')}>
-			<ScrollView contentContainerStyle={{ ...SHEET_BODY, gap: 32 }}>
+			<ScrollView
+				contentContainerStyle={{
+					...SHEET_BODY,
+					paddingBottom: Math.max(insets.bottom, SHEET_BODY.paddingBottom),
+					gap: 32,
+				}}
+			>
 				<OwnPanel />
 				<Flatmates />
 				<View>
@@ -85,11 +94,13 @@ function OwnPanel() {
 	const members = useMembers().data;
 	const me = members?.members.find((member) => member.id === flat.memberId);
 	const router = useRouter();
-	const [wide, setWide] = useState(true);
+	const { fontScale } = useWindowDimensions();
+	const [width, setWidth] = useState(Number.POSITIVE_INFINITY);
+	const wide = width >= NARROW * fontScale;
 	const panel = (
 		<PersonPanel name={me?.name ?? null} figure>
 			<View
-				onLayout={(event: LayoutChangeEvent) => setWide(event.nativeEvent.layout.width >= NARROW)}
+				onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
 				style={{ minHeight: FACE.portrait, justifyContent: 'center' }}
 			>
 				{me && wide ? (
@@ -99,9 +110,12 @@ function OwnPanel() {
 				) : null}
 				<View style={{ paddingRight: wide ? FACE.portrait + 16 : 0 }}>
 					{me ? (
-						<Typography variant="title" accessibilityRole="header">
-							{me.name}
-						</Typography>
+						<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+							<Typography variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
+								{me.name}
+							</Typography>
+							<Glyph name="pencil" size={20} color={INK} />
+						</View>
 					) : null}
 					<Typography variant="strong" style={{ marginTop: 4 }}>
 						{flat.name}
@@ -137,6 +151,7 @@ function Flatmates() {
 	const flat = useFlat();
 	const colors = useColors();
 	const router = useRouter();
+	const { fontScale } = useWindowDimensions();
 	const { invite, inviting, error } = useInvite();
 	const others = (useMembers().data?.members ?? []).filter(
 		(member) => member.active && member.id !== flat.memberId,
@@ -170,13 +185,13 @@ function Flatmates() {
 							key={member.id}
 							accessibilityRole="button"
 							onPress={() => router.push(`/member/${member.id}`)}
-							style={{ flex: 1, minWidth: 68, alignItems: 'center', gap: 6, paddingVertical: 4 }}
+							style={{ flex: 1, minWidth: 68, alignItems: 'center', gap: 6, padding: 4 }}
 						>
 							<MemberAvatar name={member.name} size={FACE.strip} />
 							<Typography
 								variant="meta"
-								numberOfLines={2}
-								style={{ fontFamily: FONT.semibold, textAlign: 'center' }}
+								numberOfLines={nameLines()}
+								style={{ fontFamily: FONT.semibold, textAlign: 'center', maxWidth: 88 * fontScale }}
 							>
 								{member.name}
 							</Typography>

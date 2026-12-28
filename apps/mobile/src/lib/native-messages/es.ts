@@ -11,7 +11,6 @@ const es: NativeMessages = {
 	openWeb: 'Más en el navegador',
 	openWebHint: 'Chat, tablón, calendario y más',
 	remove: 'Eliminar',
-	removeHint: 'Mantén pulsado para eliminar',
 	shoppingEmpty: '¿Qué os falta?',
 	shoppingEmptyHint: 'Toca algo o escríbelo abajo. Lo ve todo el piso.',
 	suggestions: 'Leche, Pan, Huevos, Papel higiénico, Café, Lavavajillas',
@@ -56,7 +55,6 @@ const es: NativeMessages = {
 	invite: 'Únete a nuestro piso «{name}»: {url}',
 	flatAndAccount: 'Piso y cuenta',
 	enterCode: 'Introduce el código',
-	codeSentTo: 'Enviado a {email}',
 	codeSpam: '¿No llega? Mira también en spam.',
 	codeWrong: 'El código no es correcto o ha caducado. Revísalo o pide otro en un momento.',
 	passwordWrong:
@@ -87,7 +85,6 @@ const es: NativeMessages = {
 	reportFailed: 'No se pudo enviar la denuncia. Inténtalo de nuevo más tarde.',
 	reportGone: 'Esta entrada ya no existe.',
 	reportHint: 'Mantén pulsado para denunciar',
-	removeOrReportHint: 'Mantén pulsado para eliminar o denunciar',
 	hidden: 'Oculto',
 	hideTexts: 'Ocultar textos',
 	hideTextsHint: 'Solo para ti en esta app, las notificaciones los siguen mostrando',

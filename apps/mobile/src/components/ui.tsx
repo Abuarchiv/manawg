@@ -1,7 +1,9 @@
-import { type ReactNode, type Ref, useState } from 'react';
+import { type ComponentProps, type ReactNode, type Ref, useState } from 'react';
 import {
 	ActivityIndicator,
 	type ColorValue,
+	PixelRatio,
+	Platform,
 	Pressable,
 	type PressableProps,
 	type StyleProp,
@@ -29,6 +31,7 @@ import {
 	useFaceRing,
 	useScheme,
 } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 
 export type TypographyVariant =
 	| 'display'
@@ -42,6 +45,15 @@ export type TypographyVariant =
 	| 'amount';
 
 /**
+ * Android cuts a text at its own edge, and in the tight lines of a title that took the hook off a
+ * ş or ç in the last line. The room is taken back, so nothing moves. It has to be whole pixels,
+ * otherwise Android cuts at the text above it all the same.
+ */
+const HOOK = PixelRatio.roundToNearestPixel(6);
+export const HOOK_ROOM =
+	Platform.OS === 'android' ? { paddingBottom: HOOK, marginBottom: -HOOK } : null;
+
+/**
  * Sizes of the raster: 44 for the one large sum, 28 titles, 24 card titles, 20 headings, 16 rows
  * and text, 14 details. `headline` is the serif of the pages outside the flat.
  */
@@ -51,11 +63,36 @@ const typography = StyleSheet.create({
 		fontSize: 44,
 		lineHeight: 48,
 		letterSpacing: -1.98,
+		...HOOK_ROOM,
 	},
-	headline: { fontFamily: FONT.serif, fontSize: 40, lineHeight: 42, letterSpacing: -0.4 },
-	title: { fontFamily: FONT.semibold, fontSize: 28, lineHeight: 32, letterSpacing: -0.98 },
-	card: { fontFamily: FONT.semibold, fontSize: 24, lineHeight: 28, letterSpacing: -0.72 },
-	heading: { fontFamily: FONT.semibold, fontSize: 20, lineHeight: 25, letterSpacing: -0.44 },
+	headline: {
+		fontFamily: FONT.serif,
+		fontSize: 40,
+		lineHeight: 42,
+		letterSpacing: -0.4,
+		...HOOK_ROOM,
+	},
+	title: {
+		fontFamily: FONT.semibold,
+		fontSize: 28,
+		lineHeight: 32,
+		letterSpacing: -0.98,
+		...HOOK_ROOM,
+	},
+	card: {
+		fontFamily: FONT.semibold,
+		fontSize: 24,
+		lineHeight: 28,
+		letterSpacing: -0.72,
+		...HOOK_ROOM,
+	},
+	heading: {
+		fontFamily: FONT.semibold,
+		fontSize: 20,
+		lineHeight: 25,
+		letterSpacing: -0.44,
+		...HOOK_ROOM,
+	},
 	strong: { fontFamily: FONT.semibold, fontSize: 16, lineHeight: 21, letterSpacing: -0.22 },
 	body: { fontFamily: FONT.regular, fontSize: 16, lineHeight: 21, letterSpacing: -0.22 },
 	meta: { fontFamily: FONT.regular, fontSize: 14, lineHeight: 18 },
@@ -66,6 +103,13 @@ const typography = StyleSheet.create({
 		letterSpacing: -0.22,
 	},
 });
+
+/**
+ * Android grows a line height on a curve of its own and past `maxFontSizeMultiplier`. With large
+ * system text, headings lost their lower edge and capped figures sank below their middle, so
+ * there the font sets the line.
+ */
+const setsOwnLine = () => Platform.OS === 'android' && PixelRatio.getFontScale() > 1.3;
 
 export function Typography({
 	variant = 'body',
@@ -78,8 +122,15 @@ export function Typography({
 		<Text
 			// Figures stand next to text and must leave it room at the largest text sizes.
 			{...(variant === 'amount' ? { maxFontSizeMultiplier: 1.5 } : {})}
+			// Names stand in narrow columns, where Android would cut a long word anywhere.
+			{...((props.numberOfLines ?? 1) > 1 ? { android_hyphenationFrequency: 'normal' } : {})}
 			{...props}
-			style={[typography[variant], { color: colors[color] }, style]}
+			style={[
+				typography[variant],
+				{ color: colors[color] },
+				style,
+				props.allowFontScaling !== false && setsOwnLine() && { lineHeight: undefined },
+			]}
 		/>
 	);
 }
@@ -206,6 +257,9 @@ export function Row({
 	);
 }
 
+/** Larger system text takes more lines instead of losing the end of a name. */
+export const nameLines = () => (PixelRatio.getFontScale() > 1 ? 4 : 2);
+
 /** The words of a row: the name in 16, a second line in 14. */
 export function RowWords({
 	title,
@@ -216,13 +270,14 @@ export function RowWords({
 	detail?: string | undefined;
 	style?: StyleProp<ViewStyle>;
 }) {
+	const lines = nameLines();
 	return (
 		<View style={[{ flex: 1, minWidth: 0 }, style]}>
-			<Typography variant="strong" numberOfLines={2}>
+			<Typography variant="strong" numberOfLines={lines}>
 				{title}
 			</Typography>
 			{detail ? (
-				<Typography variant="meta" color="mutedForeground" numberOfLines={2}>
+				<Typography variant="meta" color="mutedForeground" numberOfLines={lines}>
 					{detail}
 				</Typography>
 			) : null}
@@ -306,26 +361,24 @@ export function Button({
 				style,
 			]}
 		>
-			{busy ? (
-				<ActivityIndicator color={tone.ink} />
-			) : (
-				<>
-					{leading}
-					<Text
-						numberOfLines={3}
-						style={[
-							size === 'large' ? typography.strong : styles.buttonLabel,
-							{
-								color: grey ? colors.mutedForeground : tone.ink,
-								textAlign: 'center',
-								flexShrink: 1,
-							},
-						]}
-					>
-						{label}
-					</Text>
-				</>
-			)}
+			{/* Hidden and not gone while busy, so the pill keeps its width. */}
+			<View style={[styles.buttonContent, busy && { opacity: 0 }]}>
+				{leading}
+				<Text
+					numberOfLines={3}
+					style={[
+						size === 'large' ? typography.strong : styles.buttonLabel,
+						{
+							color: grey ? colors.mutedForeground : tone.ink,
+							textAlign: 'center',
+							flexShrink: 1,
+						},
+					]}
+				>
+					{label}
+				</Text>
+			</View>
+			{busy ? <ActivityIndicator color={tone.ink} style={StyleSheet.absoluteFill} /> : null}
 		</Tappable>
 	);
 }
@@ -453,13 +506,25 @@ export function Labelled({ label, children }: { label: string; children: ReactNo
 	);
 }
 
-export function ErrorText({ children }: { children: string | null }) {
-	if (!children) return null;
+/** A text that appears on its own, so the screen reader says it. */
+export function Spoken({
+	children,
+	...props
+}: Omit<ComponentProps<typeof Typography>, 'children'> & { children: string }) {
+	useAnnounce(children, true);
 	return (
-		<Typography accessibilityRole="alert" variant="meta" color="destructiveText">
+		<Typography accessibilityRole="alert" {...props}>
 			{children}
 		</Typography>
 	);
+}
+
+export function ErrorText({ children }: { children: string | null }) {
+	return children ? (
+		<Spoken variant="meta" color="destructiveText">
+			{children}
+		</Spoken>
+	) : null;
 }
 
 const styles = StyleSheet.create({
@@ -478,10 +543,10 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		gap: 6,
 		paddingHorizontal: 16,
 		paddingVertical: 6,
 	},
+	buttonContent: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
 	buttonLabel: { fontFamily: FONT.semibold, fontSize: 14, lineHeight: 18 },
 	input: {
 		minHeight: FIELD,

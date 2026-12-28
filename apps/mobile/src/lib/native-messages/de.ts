@@ -10,7 +10,6 @@ const de = {
 	openWeb: 'Mehr im Browser',
 	openWebHint: 'Chat, Pinnwand, Kalender und mehr',
 	remove: 'Entfernen',
-	removeHint: 'Gedrückt halten zum Entfernen',
 	shoppingEmpty: 'Was fehlt bei euch?',
 	shoppingEmptyHint:
 		'Tippe etwas an oder schreib es unten ins Feld. Alle in der WG sehen es sofort.',
@@ -56,7 +55,6 @@ const de = {
 	invite: 'Komm in unsere WG „{name}“: {url}',
 	flatAndAccount: 'WG und Konto',
 	enterCode: 'Code eingeben',
-	codeSentTo: 'Gesendet an {email}',
 	codeSpam: 'Nichts da? Schau auch im Spam nach.',
 	codeWrong:
 		'Der Code stimmt nicht oder ist abgelaufen. Prüfe ihn oder lass dir gleich einen neuen schicken.',
@@ -88,7 +86,6 @@ const de = {
 	reportFailed: 'Die Meldung konnte nicht gesendet werden. Versuche es später noch einmal.',
 	reportGone: 'Diesen Eintrag gibt es nicht mehr.',
 	reportHint: 'Gedrückt halten zum Melden',
-	removeOrReportHint: 'Gedrückt halten zum Entfernen oder Melden',
 	hidden: 'Ausgeblendet',
 	hideTexts: 'Texte ausblenden',
 	hideTextsHint: 'Nur für dich in dieser App, Mitteilungen zeigen sie weiter',

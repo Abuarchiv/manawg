@@ -10,7 +10,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
-import { AccessibilityInfo, Keyboard, Platform, Pressable } from 'react-native';
+import { AccessibilityInfo, Keyboard, Platform, Pressable, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typography, underlined } from '~/components/ui';
@@ -112,49 +112,62 @@ export function SheetSnackbar() {
 /** The notice itself, `rest` above the bottom edge or just above the keyboard. */
 function NoticeBar({ rest, lift = 0 }: { rest: number; lift?: number }) {
 	const { notice, keyboard, dismiss } = use(ShownContext);
+	const insets = useSafeAreaInsets();
 	const colors = useColors();
-	if (!notice) return null;
-	const { action } = notice;
+	const action = notice?.action;
+	// Android measures the keyboard from the navigation bar, not from the edge of the screen.
+	const keys = keyboard && Platform.OS === 'android' ? keyboard + insets.bottom : keyboard;
 	return (
-		<Animated.View
-			key={notice.id}
-			entering={FadeInDown.duration(180)}
-			exiting={FadeOutDown.duration(140)}
+		// Placed by a view of its own, which must not be flattened away: when a sheet closes, the page
+		// sets its lift while the notice fades in, and a view that is being animated misses that.
+		<View
+			collapsable={false}
+			pointerEvents="box-none"
 			style={{
 				position: 'absolute',
 				left: GUTTER,
 				right: GUTTER,
-				bottom: Math.max(keyboard + 12, rest) + lift,
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: 12,
-				paddingHorizontal: 16,
-				paddingVertical: 16,
-				borderRadius: RADIUS.card,
-				backgroundColor: colors.primary,
+				bottom: Math.max(keys + 12, rest) + lift,
 			}}
 		>
-			<Typography variant="meta" color="primaryForeground" style={{ flex: 1 }}>
-				{notice.text}
-			</Typography>
-			{action ? (
-				<Pressable
-					accessibilityRole="button"
-					hitSlop={14}
-					onPress={() => {
-						dismiss();
-						action.onPress();
+			{notice ? (
+				<Animated.View
+					key={notice.id}
+					entering={FadeInDown.duration(180)}
+					exiting={FadeOutDown.duration(140)}
+					style={{
+						flexDirection: 'row',
+						alignItems: 'center',
+						gap: 12,
+						paddingHorizontal: 16,
+						paddingVertical: 16,
+						borderRadius: RADIUS.card,
+						backgroundColor: colors.primary,
 					}}
 				>
-					<Typography
-						variant="meta"
-						color="primaryForeground"
-						style={[underlined(colors.primaryForeground), { fontFamily: FONT.semibold }]}
-					>
-						{action.label}
+					<Typography variant="meta" color="primaryForeground" style={{ flex: 1 }}>
+						{notice.text}
 					</Typography>
-				</Pressable>
+					{action ? (
+						<Pressable
+							accessibilityRole="button"
+							hitSlop={14}
+							onPress={() => {
+								dismiss();
+								action.onPress();
+							}}
+						>
+							<Typography
+								variant="meta"
+								color="primaryForeground"
+								style={[underlined(colors.primaryForeground), { fontFamily: FONT.semibold }]}
+							>
+								{action.label}
+							</Typography>
+						</Pressable>
+					) : null}
+				</Animated.View>
 			) : null}
-		</Animated.View>
+		</View>
 	);
 }

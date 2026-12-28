@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Linking, Switch, View } from 'react-native';
-import { Button, ErrorText, Row, RowWords, Typography } from '~/components/ui';
+import { Button, ErrorText, Row, RowWords, Spoken, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { readPush, readPushServer, turnPushOff, turnPushOn } from '~/lib/push';
 import { flatKey } from '~/lib/queries';
@@ -78,9 +78,7 @@ export function PushRow() {
 			</Row>
 			{blocked ? (
 				<View style={{ gap: 8, paddingBottom: 12, alignItems: 'flex-start' }}>
-					<Typography accessibilityRole="alert" variant="meta">
-						{t('native.pushBlocked')}
-					</Typography>
+					<Spoken variant="meta">{t('native.pushBlocked')}</Spoken>
 					<Button
 						variant="secondary"
 						label={t('native.pushOpenSettings')}

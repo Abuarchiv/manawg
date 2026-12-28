@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { currencySign } from '@/core/utils/money';
-import { SUPPORTED_CURRENCIES } from '@/core/validators/currencies';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { Glyph } from '~/components/glyph';
 import { Fold } from '~/components/section-head';
 import { Row, Typography } from '~/components/ui';
+import currencyNames from '~/lib/currency-names.json';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
 
-/** Code and sign; Hermes has no `Intl.DisplayNames`, so there are no names to show. */
+/** Code and sign for the closed row. */
 function label(code: string): string {
 	const { sign } = currencySign(code, locale);
 	return sign === code ? code : `${code} (${sign})`;
@@ -39,12 +40,14 @@ export function CurrencyField({
 	);
 }
 
-/** Only mounted while open, so the closed row formats one currency and not all of them. */
+/** Code and name as on the web, by name; the chosen one and the euro come first. */
 function CurrencyList({ value, onChange }: { value: string; onChange: (code: string) => void }) {
 	const colors = useColors();
+	const names: Record<string, string> = currencyNames[locale];
+	const codes = new Set([value, DEFAULT_CURRENCY, ...Object.keys(names)]);
 	return (
 		<View>
-			{SUPPORTED_CURRENCIES.map((code) => (
+			{[...codes].map((code) => (
 				<Row
 					key={code}
 					selected={code === value}
@@ -54,7 +57,7 @@ function CurrencyList({ value, onChange }: { value: string; onChange: (code: str
 					}}
 				>
 					<Typography variant={code === value ? 'strong' : 'body'} style={{ flex: 1 }}>
-						{label(code)}
+						{`${code} · ${names[code] ?? code}`}
 					</Typography>
 					{code === value ? <Glyph name="check" size={20} color={colors.foreground} /> : null}
 				</Row>

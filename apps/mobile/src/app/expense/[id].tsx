@@ -1,16 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { Alert, View } from 'react-native';
-import { toBerlinDayKey } from '@/core/utils/berlin-day';
 import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
+import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { ExpenseSheet, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
 import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
 import { Money } from '~/components/money';
 import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
-import { dayLabel } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
@@ -18,6 +17,8 @@ import { useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE } from '~/lib/theme';
 import { canDelete, useDeleteExpense } from '~/lib/use-delete-expense';
+import { useOwnBalances } from '~/lib/use-own-balances';
+import { useToday } from '~/lib/use-today';
 
 export default function ExpenseDetail() {
 	const t = useT();
@@ -47,6 +48,8 @@ function Details({ expense }: { expense: Expense }) {
 	const close = useCloseSheet();
 	const show = useSnackbar();
 	const { find, people } = usePeople();
+	const { offset } = useOwnBalances();
+	const today = useToday();
 	const { remove, busy, error } = useDeleteExpense({
 		onDeleted: () => {
 			close();
@@ -57,6 +60,7 @@ function Details({ expense }: { expense: Expense }) {
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
 	const { description } = expense;
+	const paidOn = new Date(expense.occurredAt);
 	const money = (cents: number) => formatMoney(cents, expense.currency, { locale });
 	const nameOf = (id: string) =>
 		id === flat.memberId ? t('expenses.row.you') : (find(id)?.name ?? t('common.unknownPerson'));
@@ -73,7 +77,9 @@ function Details({ expense }: { expense: Expense }) {
 				? t('expenses.row.statusNone')
 				: split.settledAt !== null
 					? t('expenses.row.statusPaid')
-					: t(isPayer ? 'expenses.row.statusOpenToYou' : 'expenses.row.statusOpen');
+					: offset.has(split.id)
+						? t('expenses.row.statusOffset')
+						: t(isPayer ? 'expenses.row.statusOpenToYou' : 'expenses.row.statusOpen');
 
 	function confirmDelete() {
 		Alert.alert(
@@ -126,7 +132,9 @@ function Details({ expense }: { expense: Expense }) {
 			</View>
 			<View>
 				<Fact label={t('expenses-form.fields.date')}>
-					{dayLabel(toBerlinDayKey(expense.occurredAt) ?? '', t)}
+					{Number.isNaN(paidOn.getTime())
+						? t('expenses.history.unknownDate')
+						: t(dayLabel(paidOn, new Date(today), locale))}
 				</Fact>
 				<Fact label={t('expenses-form.fields.category')}>
 					{t(`expenses.categories.${expense.category}`)}

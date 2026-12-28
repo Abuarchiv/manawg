@@ -60,7 +60,7 @@ export default {
 	},
 	currency: {
 		label: 'Moeda',
-		note: 'Os valores já registados mantêm a sua moeda.',
+		note: 'Os valores e as despesas fixas já registados mantêm a sua moeda.',
 		saved: 'Moeda guardada.',
 		adminOnly: 'Só o admin pode mudar a moeda.',
 		errors: {

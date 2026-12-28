@@ -34,6 +34,7 @@ export default function Flats() {
 	const [signOutFailed, setSignOutFailed] = useState(false);
 	const flats = state.status === 'signedIn' ? state.flats : [];
 	const lostFlat = state.status === 'signedIn' ? state.lostFlat : undefined;
+	const leftFlat = state.status === 'signedIn' ? state.leftFlat : undefined;
 	const hint = lostFlat
 		? t('native.lostFlat', { name: lostFlat })
 		: flats.length === 0
@@ -48,6 +49,7 @@ export default function Flats() {
 			plate="house"
 			tall={flats.length === 0}
 			{...(hint ? { hint } : {})}
+			{...(leftFlat ? { onBack: () => openFlat(leftFlat) } : {})}
 		>
 			{flats.length > 0 ? (
 				<View>
@@ -119,8 +121,15 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	const [currency, setCurrency] = useState(deviceCurrency);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
+	/** The new flat; while this page is still here, the list of flats did not load. */
+	const [created, setCreated] = useState<string | null>(null);
 
 	async function submit() {
+		if (created) {
+			setBusy(true);
+			await refresh(created);
+			return setBusy(false);
+		}
 		const body = { name: name.trim(), creatorName: creatorName.trim(), currency };
 		if (!body.name) return setError(t('entry.errors.wgNameMissing'));
 		if (!body.creatorName) return setError(t('native.nameMissing'));
@@ -130,6 +139,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 			const { wg } = await idempotent('create', sameBody(body), (idempotencyKey) =>
 				api<{ wg: { shareCode: string } }>('/api/wg', { method: 'POST', body, idempotencyKey }),
 			);
+			setCreated(wg.shareCode);
 			await refresh(wg.shareCode);
 		} catch (cause) {
 			setError(t(writeError(errorCode(cause), createErrorMessage(cause))));
@@ -159,15 +169,20 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 				onSubmitEditing={() => void submit()}
 			/>
 			<CurrencyField value={currency} onChange={setCurrency} />
-			<ErrorText>{error}</ErrorText>
-			<PlateButton label={t('entry.start.create')} busy={busy} onPress={() => void submit()} />
+			<ErrorText>{created && !busy ? t('entry.public.loadFailed') : error}</ErrorText>
+			<PlateButton
+				label={t(created ? 'entry.invite.recheck' : 'entry.start.create')}
+				busy={busy}
+				onPress={() => void submit()}
+			/>
 		</EntryLayout>
 	);
 }
 
 function JoinFlat({ onBack }: { onBack: () => void }) {
 	const t = useT();
-	const { join, busy, error, setError } = useJoin();
+	// While this page is still here after joining, the list of flats did not load.
+	const { join, openFlat, joined, busy, error, setError } = useJoin();
 	const { ref: nameField, previous: next } = useNextField();
 	const [link, setLink] = useState('');
 	const accountName = useAccountName();
@@ -175,6 +190,7 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 	const name = entered ?? accountName;
 
 	function submit() {
+		if (joined) return void openFlat(joined);
 		const token = extractInviteToken(link);
 		if (!token) return setError({ key: 'entry.errors.notAnInviteLink' });
 		void join(token, name);
@@ -202,8 +218,14 @@ function JoinFlat({ onBack }: { onBack: () => void }) {
 				returnKeyType="go"
 				onSubmitEditing={submit}
 			/>
-			<ErrorText>{error ? t(error) : null}</ErrorText>
-			<PlateButton label={t('entry.invite.join')} busy={busy} onPress={submit} />
+			<ErrorText>
+				{joined && !busy ? t('entry.public.loadFailed') : error ? t(error) : null}
+			</ErrorText>
+			<PlateButton
+				label={t(joined ? 'entry.invite.recheck' : 'entry.invite.join')}
+				busy={busy}
+				onPress={submit}
+			/>
 		</EntryLayout>
 	);
 }
