@@ -34,7 +34,7 @@ settled.
   you, and after signing up you are back at the invitation, even if you closed the app in between.
 - Native app: a switch under "Flat and account" turns on notifications for this phone in all your
   flats. A tap opens the chore, the expense or the list in the right flat, and signing out stops
-  them. They need an app and a server that are set up for push; otherwise the switch says so.
+  them. An app built without push has no switch, and with a server without push it says so.
 - The native app has a page for each person in the flat. On your own you change your name or leave
   the flat; on someone else's an admin hands over the role or marks them as moved out.
 
