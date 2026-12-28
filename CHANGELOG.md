@@ -8,6 +8,11 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- Native app 1.1.0: the Android app from manawg.com can get notifications. Turn them on under "Flat and
+  account".
+
 ### Changed
 
 - The mark in the app icon is larger, and every drop has its own light, with green shining through
