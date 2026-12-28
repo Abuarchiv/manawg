@@ -11,6 +11,7 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
 import { Board } from '@/features/announcements/components/Board';
 import { cn } from '@/shared/lib/cn';
+import { usePageMemory } from '@/shared/lib/use-page-memory';
 import type { Replies } from '../_hooks/use-replies';
 import { FeedPost } from './FeedPost';
 
@@ -33,6 +34,7 @@ export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 	const tNav = useTranslations('shell.nav');
 	const tNew = useTranslations('shell.create');
 	const { identity } = useWg();
+	const [open, setOpen] = usePageMemory('homeHistory', false);
 	const deeds = told.filter((story) => story.kind !== 'announcement').slice(0, STORIES_VISIBLE);
 	const isNew = (story: Story) => Boolean(lastSeen && Date.parse(story.timestamp) > lastSeen);
 	// Own entries are no news.
@@ -61,6 +63,8 @@ export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 					title={tNav('activity')}
 					aside={news > 0 && t('news', { count: news })}
 					folds={deeds.length > ALWAYS_SHOWN}
+					open={open || undefined}
+					onOpenChange={setOpen}
 				>
 					<ul className="-mx-5 flex flex-col">
 						{deeds.map((story, index) => (

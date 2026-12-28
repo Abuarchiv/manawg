@@ -26,6 +26,7 @@ import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
 import { haptic } from '@/shared/lib/haptics';
+import { usePageMemory } from '@/shared/lib/use-page-memory';
 import { useOwnChoreCompletion } from './use-own-chore-completion';
 
 const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
@@ -37,8 +38,9 @@ export default function CalendarPage() {
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const todayValue = useTodayInputValue();
 	const today = useMemo(() => new Date(`${todayValue}T00:00`), [todayValue]);
-	const [month, setMonth] = useState<Date>(() => firstOfMonth(new Date()));
-	const [pickedDay, setPickedDay] = useState<Date | null>(null);
+	// Whoever opens a chore from a day and comes back finds the same day.
+	const [month, setMonth] = usePageMemory('calendarMonth', firstOfMonth(new Date()));
+	const [pickedDay, setPickedDay] = usePageMemory<Date | null>('calendarDay', null);
 	// The tapped photo grows into the hero of the event's sheet.
 	const [picture, setPicture] = useState<HTMLElement | null>(null);
 	const rowRef = useRef<Element | null>(null);
@@ -53,9 +55,7 @@ export default function CalendarPage() {
 
 	function showDay(day: Date): void {
 		// The same month keeps its object: the grid slides only when the month really changes.
-		setMonth((current) =>
-			firstOfMonth(day).getTime() === current.getTime() ? current : firstOfMonth(day),
-		);
+		if (firstOfMonth(day).getTime() !== month.getTime()) setMonth(firstOfMonth(day));
 		setPickedDay(day);
 	}
 
@@ -66,6 +66,8 @@ export default function CalendarPage() {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: showDay only sets state
 	useEffect(() => {
 		if (!highlightEventId || loading || openedLinkedEventRef.current === highlightEventId) return;
+		// Back on the page: the link has done its work.
+		if (window.history.state?.calendarDay) return;
 		openedLinkedEventRef.current = highlightEventId;
 		const linked = upcomingOccurrences.find(({ eventId }) => eventId === highlightEventId);
 		if (linked) {
@@ -109,8 +111,12 @@ export default function CalendarPage() {
 
 	const isThisMonth = month.getTime() === firstOfMonth(today).getTime();
 	const shownDay = pickedDay ?? (isThisMonth ? today : null);
+	const isMine = (chore: ChoreOccurrence) => chore.assignedMemberId === identity.memberId;
+	/** The own chores first. */
 	const open = (occurrences: readonly ChoreOccurrence[]) =>
-		occurrences.filter((chore) => !chores.isDone(chore));
+		occurrences
+			.filter((chore) => !chores.isDone(chore))
+			.sort((a, b) => Number(isMine(b)) - Number(isMine(a)));
 	const monthEntries = calendarEntries(
 		calendar.monthOccurrences,
 		open(calendar.monthChoreOccurrences),

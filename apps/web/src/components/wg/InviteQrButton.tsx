@@ -6,10 +6,14 @@ import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { whenOnline } from '@/shared/lib/when-online';
 
 const QR_SIZE = 248;
 
-const QRCode = dynamic(() => import('react-qr-code'), { ssr: false });
+const QRCode = dynamic(
+	whenOnline(() => import('react-qr-code')),
+	{ ssr: false },
+);
 
 /** Shows the invitation link as a code, for flatmates who are in the same room. */
 export function InviteQrButton({

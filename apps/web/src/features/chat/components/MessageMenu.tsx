@@ -234,7 +234,7 @@ function MenuParts({
 				inert
 				className={cn(
 					styles.lifted,
-					'flex min-w-0 shrink-0 flex-col scale-[1.03] transition-transform duration-[190ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] group-data-ending-style/menu:translate-y-(--from) group-data-ending-style/menu:scale-100 group-data-starting-style/menu:translate-y-(--from) group-data-starting-style/menu:scale-100 data-cut:overflow-hidden data-cut:mask-[linear-gradient(#000_calc(100%-3rem),transparent)] motion-reduce:scale-100 motion-reduce:transition-none',
+					'isolate flex min-w-0 shrink-0 flex-col scale-[1.03] transition-transform duration-[190ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] group-data-ending-style/menu:translate-y-(--from) group-data-ending-style/menu:scale-100 group-data-starting-style/menu:translate-y-(--from) group-data-starting-style/menu:scale-100 data-cut:overflow-hidden data-cut:mask-[linear-gradient(#000_calc(100%-3rem),transparent)] motion-reduce:scale-100 motion-reduce:transition-none',
 					leaving,
 					isOwn ? 'origin-right items-end' : 'origin-left items-start',
 				)}

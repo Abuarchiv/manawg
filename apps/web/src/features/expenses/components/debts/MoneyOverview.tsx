@@ -6,12 +6,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { BellIcon } from '@/components/ui/icons';
+import { OpenRow } from '@/components/wg/Fold';
 import { StageSheet } from '@/components/wg/Stage';
 import { formatEuroCents } from '@/core/utils/money';
 import { getDebtOverview } from '@/features/expenses/debt-overview';
 import type { SettlementSummary, SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import type { MemberBalance } from './BalancesSheet';
 import { BALANCE_HEADING_ID, MoneyStage } from './MoneyStage';
 import { moneyHeadline } from './money-headline';
@@ -19,9 +21,9 @@ import { OpenPayments } from './OpenPayments';
 import { RemindButton } from './RemindButton';
 
 const loadSettlement = () => import('./SettlementSheet').then((module) => module.SettlementSheet);
-const SettlementSheet = dynamic(loadSettlement, { ssr: false });
+const SettlementSheet = dynamic(whenOnline(loadSettlement), { ssr: false });
 const loadBalances = () => import('./BalancesSheet').then((module) => module.BalancesSheet);
-const BalancesSheet = dynamic(loadBalances, { ssr: false });
+const BalancesSheet = dynamic(whenOnline(loadBalances), { ssr: false });
 
 interface MoneyOverviewProps {
 	directDebts: readonly SimplifiedDebt[];
@@ -32,9 +34,8 @@ interface MoneyOverviewProps {
 	currentMemberId: string;
 	statementHref: string;
 	remindersHref: string;
-	/** Also opened from the menu of the ledger. */
-	balancesOpen: boolean;
-	onBalancesOpenChange: (open: boolean) => void;
+	/** More than two people: who owes whom is not all said by the sum. */
+	severalMembers: boolean;
 	onSettled: () => void;
 	/** Takes the place of the sum: loading, failed, nothing entered yet. */
 	stage?: ReactNode;
@@ -56,8 +57,7 @@ export function MoneyOverview({
 	currentMemberId,
 	statementHref,
 	remindersHref,
-	balancesOpen,
-	onBalancesOpenChange,
+	severalMembers,
 	onSettled,
 	stage,
 	hidden,
@@ -76,6 +76,7 @@ export function MoneyOverview({
 	// The debt as it was when the sheet opened: the lists behind it may already be reloaded.
 	const [settling, setSettling] = useState<{ debt: SimplifiedDebt; key: number } | null>(null);
 	const triggerRef = useRef<Element | null>(null);
+	const [balancesOpen, setBalancesOpen] = useState(false);
 
 	function openSettlement(debt: SimplifiedDebt): void {
 		triggerRef.current = document.activeElement;
@@ -155,6 +156,9 @@ export function MoneyOverview({
 						onSettle={openSettlement}
 					/>
 				)}
+				{!hidden && !stage && severalMembers && directDebts.length > 0 && (
+					<OpenRow title={t('balances.title')} onOpen={() => setBalancesOpen(true)} />
+				)}
 				{children}
 			</StageSheet>
 			{settling && (
@@ -178,7 +182,7 @@ export function MoneyOverview({
 			)}
 			<BalancesSheet
 				open={balancesOpen}
-				onOpenChange={onBalancesOpenChange}
+				onOpenChange={setBalancesOpen}
 				balances={balances}
 				others={others}
 				currentMemberId={currentMemberId}

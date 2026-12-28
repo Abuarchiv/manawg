@@ -31,7 +31,6 @@ export default {
 		emptyPick: 'Gider ne içindi?',
 		import: 'Giderleri içe aktar',
 		moreAria: 'Giderlerle ilgili diğer seçenekler',
-		balances: 'Evdeki bakiyeler',
 		statement: 'Hesap özeti',
 		payments: 'Nakit ödemeler',
 		reminders: 'Hatırlatmalar',

@@ -15,6 +15,7 @@ export default {
 		nothingOpenTitle: 'Açık konu yok',
 		nothingOpenHint: 'Çözülen veya tamamlandı olarak işaretlenen her şey panodan kalkar.',
 		listAria: 'Panodaki gönderiler',
+		bringBack: 'Panoya geri koy',
 		showMore: 'Daha fazla göster ({count})',
 		continueDraft: 'Taslağa devam et',
 		addPost: 'Gönderi ekle',

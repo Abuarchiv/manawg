@@ -31,7 +31,6 @@ export default {
 		emptyPick: 'C’était pour quoi\u00a0?',
 		import: 'Importer des dépenses',
 		moreAria: 'Plus sur les dépenses',
-		balances: 'Soldes de la coloc',
 		statement: 'Bilan',
 		payments: 'Paiements en espèces',
 		reminders: 'Rappels',

@@ -54,7 +54,7 @@ export default {
 	debtSettled: {
 		title: 'Ausgleich eingetragen',
 		received: '{actorName} hat den Eingang von {amount} von dir bestätigt.',
-		paid: '{actorName} hat {amount} an dich beglichen. Stimmt das nicht, öffne die Ausgaben und widersprich dort.',
+		paid: '{actorName} hat {amount} an dich beglichen. Stimmt das nicht, storniere die Zahlung unter Geld > Barzahlungen.',
 	},
 	paymentVoided: {
 		title: 'Barzahlung storniert',

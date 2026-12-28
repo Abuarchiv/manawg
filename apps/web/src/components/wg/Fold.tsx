@@ -31,7 +31,7 @@ export function Fold({
 	folds?: boolean;
 	/** A link leads to something inside: it opens, and stays open once the link has done its work. */
 	wanted?: boolean;
-	open?: boolean;
+	open?: boolean | undefined;
 	onOpenChange?: (open: boolean) => void;
 	children: ReactNode;
 }) {

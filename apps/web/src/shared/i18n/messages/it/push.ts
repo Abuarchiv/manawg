@@ -57,7 +57,7 @@ export default {
 	debtSettled: {
 		title: 'Saldo registrato',
 		received: '{actorName} ha confermato di aver ricevuto {amount} da te.',
-		paid: '{actorName} ti ha pagato {amount}. Se non è così, apri Spese e contestalo lì.',
+		paid: '{actorName} ti ha pagato {amount}. Se non è così, storna il pagamento in Soldi > Pagamenti in contanti.',
 	},
 	paymentVoided: {
 		title: 'Pagamento in contanti stornato',

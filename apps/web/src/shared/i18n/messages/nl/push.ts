@@ -57,7 +57,7 @@ export default {
 	debtSettled: {
 		title: 'Vereffening ingevoerd',
 		received: '{actorName} heeft bevestigd {amount} van je te hebben ontvangen.',
-		paid: '{actorName} heeft je {amount} betaald. Klopt dat niet, open dan Uitgaven en maak daar bezwaar.',
+		paid: '{actorName} heeft je {amount} betaald. Klopt dat niet, draai de betaling dan terug onder Geld > Contante betalingen.',
 	},
 	paymentVoided: {
 		title: 'Contante betaling teruggedraaid',

@@ -31,7 +31,6 @@ export default {
 		emptyPick: 'What was it for?',
 		import: 'Import expenses',
 		moreAria: 'More about expenses',
-		balances: 'Balances in the flat',
 		statement: 'Statement',
 		payments: 'Cash payments',
 		reminders: 'Reminders',

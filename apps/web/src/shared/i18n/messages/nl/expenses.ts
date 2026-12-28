@@ -31,7 +31,6 @@ export default {
 		emptyPick: 'Waar was de uitgave voor?',
 		import: 'Uitgaven importeren',
 		moreAria: 'Meer over uitgaven',
-		balances: 'Saldo’s van het huis',
 		statement: 'Overzicht',
 		payments: 'Contante betalingen',
 		reminders: 'Herinneringen',

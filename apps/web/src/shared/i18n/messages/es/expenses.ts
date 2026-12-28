@@ -31,7 +31,6 @@ export default {
 		emptyPick: '¿Para qué fue el gasto?',
 		import: 'Importar gastos',
 		moreAria: 'Más sobre los gastos',
-		balances: 'Saldos del piso',
 		statement: 'Resumen',
 		payments: 'Pagos en efectivo',
 		reminders: 'Recordatorios',

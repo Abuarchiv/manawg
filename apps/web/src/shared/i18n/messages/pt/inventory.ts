@@ -39,6 +39,7 @@ export default {
 		add: 'Para a lista',
 		addAria: 'Para a lista: {name}',
 		listed: 'Na lista',
+		bought: 'Comprado',
 		listedBy: '{who, select, self {adicionado por ti} other {adicionado por {name}}}',
 	},
 	empty: {

@@ -12,10 +12,11 @@ import type { Expense } from '@/features/expenses/expense-types';
 import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 
 const loadSettlement = () =>
 	import('../debts/SettlementSheet').then((module) => module.SettlementSheet);
-const SettlementSheet = dynamic(loadSettlement, { ssr: false });
+const SettlementSheet = dynamic(whenOnline(loadSettlement), { ssr: false });
 
 const HEADING_ID = 'statement-open';
 

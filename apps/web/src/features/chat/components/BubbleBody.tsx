@@ -92,7 +92,7 @@ export function BubbleBody({
 			<div
 				// The transparent border shows up in forced colors, where the fills drop out.
 				className={cn(
-					'relative isolate w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.375rem]',
+					'relative w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.375rem]',
 					hasReactions && 'pb-1.5',
 					isEmoji
 						? [styles.quiet, isOwn && '[--edge:80%] [--fill:32%]']

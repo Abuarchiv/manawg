@@ -31,29 +31,33 @@ import { pendingKeys } from '@/features/chores/pending-keys';
 import { cn } from '@/shared/lib/cn';
 import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import { usePlanEvents } from './_hooks/use-plan-events';
 
 const loadConfirm = () =>
 	import('@/components/ui/ConfirmDialog').then((module) => module.ConfirmDialog);
-const ConfirmDialog = dynamic(loadConfirm, { ssr: false });
+const ConfirmDialog = dynamic(whenOnline(loadConfirm), { ssr: false });
 const loadComplete = () =>
 	import('@/features/chores/components/ChoreCompleteDialog').then(
 		(module) => module.ChoreCompleteDialog,
 	);
-const ChoreCompleteDialog = dynamic(loadComplete, { ssr: false });
+const ChoreCompleteDialog = dynamic(whenOnline(loadComplete), { ssr: false });
 // Closed on arrival, so the forms load after the plan is on screen.
 const ChoreForm = dynamic(
-	() => import('@/features/chores/components/ChoreForm').then((module) => module.ChoreForm),
+	whenOnline(() =>
+		import('@/features/chores/components/ChoreForm').then((module) => module.ChoreForm),
+	),
 	{ ssr: false },
 );
 const ChoreEditDrawer = dynamic(
-	() =>
+	whenOnline(() =>
 		import('@/features/chores/components/ChoreEditDrawer').then((module) => module.ChoreEditDrawer),
+	),
 	{ ssr: false },
 );
 const loadAbsences = () =>
 	import('@/features/chores/components/AbsenceSheet').then((module) => module.AbsenceSheet);
-const AbsenceSheet = dynamic(loadAbsences, { ssr: false });
+const AbsenceSheet = dynamic(whenOnline(loadAbsences), { ssr: false });
 
 export default function ChoresPage() {
 	usePreload(loadConfirm);
@@ -136,6 +140,7 @@ export default function ChoresPage() {
 						action={
 							<Link
 								href={`/wg/${encodeURIComponent(wg.shareCode)}/calendar`}
+								prefetch
 								className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'mr-3')}
 							>
 								{tEvents('month')}

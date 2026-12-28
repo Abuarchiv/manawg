@@ -154,7 +154,7 @@ test.describe('start page since last visit', () => {
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(MARKER_NOW);
 		await page.goBack();
 		await dismissOnboarding(page);
-		await history(page).click();
+		// The list is still open where it was left.
 		await expect(feed(page).getByText('Blumen')).toBeVisible();
 		await expect(line(page)).toHaveCount(0);
 	});

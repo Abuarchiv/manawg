@@ -221,6 +221,25 @@ test('shopping in a row becomes one entry, also across people', () => {
 	assert.equal(entries[0]?.joined, false);
 });
 
+test('several answers to an older post become one entry with everybody who answered', () => {
+	const answer = (id: string, who: typeof jonas) =>
+		item(id, 10, {
+			kind: 'audit',
+			change: 'answered',
+			subject: 'Wer hat Zeit?',
+			href: heating,
+			...who,
+		});
+	const entries = feed([answer('c', mina), answer('b', jonas), answer('a', mina)]);
+	assert.deepEqual(
+		entries.map((entry) => entry.item.id),
+		['c'],
+	);
+	assert.equal(entries[0]?.answers?.count, 3);
+	assert.deepEqual(entries[0]?.answers?.people.map(({ name }) => name).sort(), ['Jonas', 'Mina']);
+	assert.equal(feed([answer('only', mina)])[0]?.answers, undefined);
+});
+
 test('older days come week by week and no day is lost between them and the newest ones', () => {
 	const day = (date: string) => ({ date, entries: [] });
 	const { recent, weeks } = recentAndWeeks(

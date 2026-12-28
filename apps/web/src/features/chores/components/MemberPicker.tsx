@@ -87,7 +87,7 @@ export function MemberPicker({
 						>
 							<CheckIcon className="size-3" strokeWidth={4} />
 						</span>
-						<span className="w-full truncate text-center text-meta text-muted-foreground peer-checked:font-semibold peer-checked:text-foreground">
+						<span className="line-clamp-2 w-full text-center break-words text-meta text-muted-foreground peer-checked:font-semibold peer-checked:text-foreground">
 							{member.id === identity.memberId ? t('you') : member.name}
 						</span>
 						{away.includes(member.id) && (

@@ -32,6 +32,8 @@ export function useAnnouncementsPage(firstShown = CARD_RENDER_PAGE) {
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const [notice, setNotice] = useState<Message | null>(null);
 	const [highlightedId, setHighlightedId] = useState<string | null>(null);
+	/** The done post a link led to. */
+	const [archivedId, setArchivedId] = useState<string | null>(null);
 	const { isPending, start, end } = usePendingSet();
 
 	const data = useAnnouncementsData({
@@ -97,6 +99,7 @@ export function useAnnouncementsPage(firstShown = CARD_RENDER_PAGE) {
 		const target = itemsRef.current.find((item) => item.id === highlightedId);
 		if (target && isAnnouncementArchived(target, Date.now())) {
 			setNotice(ARCHIVED_LINK_NOTICE);
+			setArchivedId(target.id);
 			return;
 		}
 		const timer = window.setTimeout(
@@ -124,6 +127,24 @@ export function useAnnouncementsPage(firstShown = CARD_RENDER_PAGE) {
 	// One or two more posts are not worth a button.
 	const visibleOpenCount = openItems.length <= wanted + 2 ? openItems.length : wanted;
 	const myOpenItems = useMemo(() => getMyOpenAnnouncements(openItems), [openItems]);
+
+	const archived =
+		notice === ARCHIVED_LINK_NOTICE ? items.find(({ id }) => id === archivedId) : undefined;
+	// Only what the viewer may take back, and what the board would then really show.
+	const mayBringBack =
+		archived &&
+		(archived.status !== 'resolved' ||
+			isAdmin ||
+			archived.authorMemberId === identity.memberId ||
+			archived.myReactions.includes('take')) &&
+		!isAnnouncementArchived({ ...archived, status: 'open', myReactions: [] }, Date.now());
+	const bringBack = mayBringBack
+		? async () => {
+				if (!(await actions.bringBack(archived))) return;
+				setNotice(null);
+				scrollToAnnouncement(archived.id);
+			}
+		: undefined;
 
 	const authorByMemberId = useMemo(
 		() => new Map(members.map((m) => [m.id, { name: m.name, color: m.color ?? null }] as const)),
@@ -180,6 +201,7 @@ export function useAnnouncementsPage(firstShown = CARD_RENDER_PAGE) {
 		queuedCount: data.queuedCount,
 		notice,
 		setNotice,
+		bringBack,
 		highlightedId,
 		scrollToAnnouncement,
 		authorByMemberId,

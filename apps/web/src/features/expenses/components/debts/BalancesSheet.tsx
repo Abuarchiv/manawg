@@ -99,11 +99,7 @@ export function BalancesSheet({
 									>
 										<span aria-hidden className="flex shrink-0 -space-x-1">
 											<MemberAvatar name={debt.fromName} size={32} />
-											<MemberAvatar
-												name={debt.toName}
-												size={32}
-												className="ring-2 ring-popover"
-											/>
+											<MemberAvatar name={debt.toName} size={32} className="ring-2 ring-popover" />
 										</span>
 										<span className="min-w-[min(100%,7rem)] flex-1 text-sm [overflow-wrap:anywhere]">
 											{t('debtLine', {

@@ -92,7 +92,7 @@ export default {
 	},
 	receipt: {
 		inCart: '{count, number} nel carrello',
-		cta: 'Registra spesa',
+		cta: 'Aggiungi spesa',
 		dismiss: 'Non ora',
 		description: 'Spesa: {names}',
 	},

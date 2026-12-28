@@ -92,7 +92,7 @@ export default {
 	},
 	receipt: {
 		inCart: 'Sepette {count, number}',
-		cta: 'Gider gir',
+		cta: 'Gider ekle',
 		dismiss: 'Şimdi değil',
 		description: 'Alışveriş: {names}',
 	},

@@ -15,6 +15,8 @@ import { hop, photoOf } from './shelf-motion';
 export interface ShoppingMarks {
 	/** Who put an open entry on the list, by normalized name; undefined until the list has loaded. */
 	listed: ReadonlyMap<string, string> | undefined;
+	/** Normalized names somebody bought in the last hours; the stock may not know it yet. */
+	bought: ReadonlySet<string>;
 	/** Normalized names on their way to the server. */
 	adding: ReadonlySet<string>;
 	addToList: (item: InventoryItemDto) => void;
@@ -77,6 +79,13 @@ export function ListMark({
 	}, [memberId, item.id]);
 
 	if (!marks.listed || memberId !== undefined) return null;
+	if (marks.bought.has(name)) {
+		return (
+			<span className={cn('flex items-center px-2 text-meta text-muted-foreground', className)}>
+				{t('bought')}
+			</span>
+		);
+	}
 	return (
 		<Button
 			type="button"

@@ -57,7 +57,7 @@ export default {
 	debtSettled: {
 		title: 'Settlement recorded',
 		received: '{actorName} confirmed receiving {amount} from you.',
-		paid: '{actorName} paid you {amount}. If that is not right, open Expenses and dispute it there.',
+		paid: '{actorName} paid you {amount}. If that is not right, reverse the payment under Money > Cash payments.',
 	},
 	paymentVoided: {
 		title: 'Cash payment reversed',

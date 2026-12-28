@@ -31,7 +31,6 @@ export default {
 		emptyPick: 'Na co był ten wydatek?',
 		import: 'Importuj wydatki',
 		moreAria: 'Więcej o wydatkach',
-		balances: 'Salda w mieszkaniu',
 		statement: 'Bilans',
 		payments: 'Płatności gotówką',
 		reminders: 'Przypomnienia',

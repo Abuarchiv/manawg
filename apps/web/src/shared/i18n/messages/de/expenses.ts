@@ -29,7 +29,6 @@ export default {
 		emptyPick: 'Wofür war die Ausgabe?',
 		import: 'Ausgaben importieren',
 		moreAria: 'Mehr zu Ausgaben',
-		balances: 'Salden der WG',
 		statement: 'Abrechnung',
 		payments: 'Barzahlungen',
 		reminders: 'Erinnerungen',

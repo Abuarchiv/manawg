@@ -90,7 +90,7 @@ export default {
 	},
 	receipt: {
 		inCart: '{count, number} im Korb',
-		cta: 'Ausgabe erfassen',
+		cta: 'Ausgabe eintragen',
 		dismiss: 'Nicht jetzt',
 		description: 'Einkauf: {names}',
 	},

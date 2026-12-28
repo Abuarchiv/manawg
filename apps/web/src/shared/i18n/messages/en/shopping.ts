@@ -93,7 +93,7 @@ export default {
 	},
 	receipt: {
 		inCart: '{count, number} in basket',
-		cta: 'Record expense',
+		cta: 'Add expense',
 		dismiss: 'Not now',
 		description: 'Shopping: {names}',
 	},

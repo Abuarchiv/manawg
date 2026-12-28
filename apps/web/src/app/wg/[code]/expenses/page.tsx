@@ -30,6 +30,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import { haptic } from '@/shared/lib/haptics';
 import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import { expenseThing } from '@/shared/things';
 
 function ExpenseFormLoading() {
@@ -48,30 +49,35 @@ const loadExpenseForm = () =>
 		(module) => module.ExpenseFormSection,
 	);
 
-const ExpenseFormSection = dynamic(loadExpenseForm, { ssr: false, loading: ExpenseFormLoading });
+const ExpenseFormSection = dynamic(whenOnline(loadExpenseForm), {
+	ssr: false,
+	loading: ExpenseFormLoading,
+});
 
 /** Only there while a fixed cost leaves someone out. */
 const MissingPeople = dynamic(
-	() =>
+	whenOnline(() =>
 		import('@/features/expenses/components/recurring/MissingPeople').then(
 			(module) => module.MissingPeople,
 		),
+	),
 	{ ssr: false },
 );
 
 /** Only there when a link opens one template. */
 const RecurringExpensesSection = dynamic(
-	() =>
+	whenOnline(() =>
 		import('@/features/expenses/components/ledger/RecurringExpensesSection').then(
 			(module) => module.RecurringExpensesSection,
 		),
+	),
 	{ ssr: false },
 );
 const loadPayments = () =>
 	import('@/features/expenses/components/debts/PaymentsSheet').then(
 		(module) => module.PaymentsSheet,
 	);
-const PaymentsSheet = dynamic(loadPayments, { ssr: false });
+const PaymentsSheet = dynamic(whenOnline(loadPayments), { ssr: false });
 
 export default function ExpensesPage() {
 	usePreload(loadExpenseForm);
@@ -120,7 +126,6 @@ export default function ExpensesPage() {
 	searchActions.current.close = () => onSearch(false);
 	useDismissOnBack(searching, searchActions);
 
-	const [balancesOpen, setBalancesOpen] = useState(false);
 	const [paymentsOpen, setPaymentsOpen] = useState(false);
 	const payments = recordedPayments(data.payments);
 	const empty = expenses.length === 0 && payments.length === 0;
@@ -134,7 +139,7 @@ export default function ExpensesPage() {
 				? recurringExpenses.map((item) => expenseThing(item.description, locale))
 				: (['router', 'bulb'] as const),
 		),
-	].slice(0, 3);
+	].slice(0, 2);
 	const statementHref = `${page.wgBaseHref}/statement`;
 
 	function openForm(category?: ExpenseCategory): void {
@@ -181,6 +186,9 @@ export default function ExpensesPage() {
 		);
 	} else if (empty) {
 		stage = <MoneyStageMessage title={t('history.emptyTitle')} body={t('history.emptyBody')} />;
+	} else if (page.directDebts.length === 0 && members.filter(({ active }) => active).length < 2) {
+		// Whoever lives alone in the flat has nobody to be even with.
+		stage = false;
 	}
 
 	return (
@@ -264,8 +272,7 @@ export default function ExpensesPage() {
 				currentMemberId={identity.memberId}
 				statementHref={statementHref}
 				remindersHref={`${page.wgBaseHref}/reminders`}
-				balancesOpen={balancesOpen}
-				onBalancesOpenChange={setBalancesOpen}
+				severalMembers={severalMembers}
 				onSettled={onMoneyMoved}
 				stage={stage}
 				hidden={filtering}
@@ -358,7 +365,6 @@ export default function ExpensesPage() {
 						onEdit={page.stable.edit}
 						onToggleSettle={page.stable.toggleSettle}
 						onOpenPayments={payments.length > 0 ? () => setPaymentsOpen(true) : undefined}
-						onOpenBalances={severalMembers ? () => setBalancesOpen(true) : undefined}
 					/>
 				)}
 				{expenses.length === 0 && !page.showSkeleton && !loadError && (

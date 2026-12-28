@@ -203,7 +203,7 @@ export function formatNotificationMessage(
 					days >= 1
 						? t('expenseReminder.bodyAged', { creditor, amount: amount(), days })
 						: t('expenseReminder.body', { creditor, amount: amount() }),
-				urlPath: '/reminders',
+				urlPath: '/expenses',
 			};
 		}
 		case 'expense.debt_settled':

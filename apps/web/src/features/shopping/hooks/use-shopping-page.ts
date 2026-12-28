@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { wgLoadError } from '@/core/guards/load-errors';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
 import { readOfflineQueue } from '@/core/offline/offline-client';
+import { hideStaleNetworkError } from '@/core/sync/collection-overlay';
 import { useSyncedCollection } from '@/core/sync/use-synced-collection';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { useShoppingAdd } from '@/features/shopping/hooks/use-shopping-add';
@@ -68,7 +69,8 @@ export function useShoppingPage({
 		describeError: (error) =>
 			render(wgLoadError({ key: 'shopping.load.list' }, error.status, error.error)),
 		// A failed background refresh keeps the list on screen without a banner.
-		hideError: (_error, { silent, hasData }) => silent && hasData,
+		hideError: (error, context) =>
+			hideStaleNetworkError(error, context) || (context.silent && context.hasData),
 		reload: (reason) => void load(reason !== 'mount'),
 		offline: {
 			shareCode: wg.shareCode,

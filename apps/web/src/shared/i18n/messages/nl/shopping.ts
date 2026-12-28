@@ -93,7 +93,7 @@ export default {
 	},
 	receipt: {
 		inCart: '{count, number} in mandje',
-		cta: 'Uitgave invoeren',
+		cta: 'Uitgave toevoegen',
 		dismiss: 'Niet nu',
 		description: 'Boodschappen: {names}',
 	},

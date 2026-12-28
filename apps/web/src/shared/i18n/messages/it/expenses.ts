@@ -31,7 +31,6 @@ export default {
 		emptyPick: 'Per cosa è stata la spesa?',
 		import: 'Importa spese',
 		moreAria: 'Altro sulle spese',
-		balances: 'Saldi della casa',
 		statement: 'Riepilogo',
 		payments: 'Pagamenti in contanti',
 		reminders: 'Promemoria',

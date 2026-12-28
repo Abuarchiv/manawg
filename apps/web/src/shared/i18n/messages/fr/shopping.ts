@@ -94,7 +94,7 @@ export default {
 	},
 	receipt: {
 		inCart: '{count, number} au panier',
-		cta: 'Noter la dépense',
+		cta: 'Ajouter une dépense',
 		dismiss: 'Pas maintenant',
 		description: 'Courses\u00a0: {names}',
 	},

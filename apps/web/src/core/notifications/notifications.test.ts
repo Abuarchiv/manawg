@@ -245,6 +245,10 @@ test('every event has a complete message in every locale', () => {
 	}
 });
 
+test('a reminder about a debt opens the page where it can be settled', () => {
+	assert.equal(formatNotificationMessage('expense.reminder', {}, 'de').urlPath, '/expenses');
+});
+
 test('counts of 1000 or more stay ungrouped', () => {
 	assert.match(
 		formatNotificationMessage('import.completed', { inserted: 1000 }, 'de').body,

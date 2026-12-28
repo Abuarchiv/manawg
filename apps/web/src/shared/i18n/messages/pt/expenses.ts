@@ -31,7 +31,6 @@ export default {
 		emptyPick: 'Para que foi a despesa?',
 		import: 'Importar despesas',
 		moreAria: 'Mais sobre as despesas',
-		balances: 'Saldos da casa',
 		statement: 'Resumo',
 		payments: 'Pagamentos em dinheiro',
 		reminders: 'Lembretes',

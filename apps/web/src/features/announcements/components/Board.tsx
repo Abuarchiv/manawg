@@ -28,12 +28,13 @@ import { QueuedPost, useQueuedPosts } from '@/features/announcements/components/
 import { useAnnouncementsPage } from '@/features/announcements/hooks/use-announcements-page';
 import { useMessage } from '@/shared/i18n/message';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 
 const loadComposer = () =>
 	import('@/features/announcements/components/AnnouncementComposer').then(
 		(module) => module.AnnouncementComposer,
 	);
-const AnnouncementComposer = dynamic(loadComposer, { ssr: false });
+const AnnouncementComposer = dynamic(whenOnline(loadComposer), { ssr: false });
 
 /** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
 const POSTS_IN_VIEW = 3;
@@ -71,6 +72,7 @@ export function Board({
 		applyPendingItems,
 		notice,
 		setNotice,
+		bringBack,
 		highlightedId,
 		scrollToAnnouncement,
 		authorByMemberId,
@@ -180,6 +182,11 @@ export function Board({
 			{notice && !savedOffline && (
 				<Alert aria-live="polite">
 					<AlertDescription>{render(notice)}</AlertDescription>
+					{bringBack && (
+						<Button size="sm" className="mt-2 justify-self-start" onClick={() => void bringBack()}>
+							{t('bringBack')}
+						</Button>
+					)}
 				</Alert>
 			)}
 			{(showSkeleton || !isEmpty || !alone) && (

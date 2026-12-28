@@ -92,7 +92,7 @@ export default {
 	},
 	receipt: {
 		inCart: '{count, number} en la cesta',
-		cta: 'Registrar gasto',
+		cta: 'Añadir gasto',
 		dismiss: 'Ahora no',
 		description: 'Compra: {names}',
 	},

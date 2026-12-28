@@ -14,6 +14,7 @@ import { cn } from '@/shared/lib/cn';
 import { HANDED_PARAM, takeHanded } from '@/shared/lib/handed-prefill';
 import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import { groceryThing, type Thing, thingUrl } from '@/shared/things';
 import { CartTray } from './CartTray';
 import { CART_ATTRIBUTE } from './fly-photo';
@@ -30,7 +31,7 @@ const PRELOAD_MS = 2000;
 const loadPasteSheet = () =>
 	import('./ShoppingPasteSheet').then((module) => module.ShoppingPasteSheet);
 // Closed on arrival, so it loads after the list is on screen.
-const ShoppingPasteSheet = dynamic(loadPasteSheet, { ssr: false });
+const ShoppingPasteSheet = dynamic(whenOnline(loadPasteSheet), { ssr: false });
 
 /**
  * Thumb reach of the page: the input, and on top of it the green cart with what was just bought.
@@ -99,7 +100,10 @@ export function ShoppingDock({
 	const matching = !inUse
 		? []
 		: typed.name
-			? matchNames(items, suggestions, typed.name)
+			? matchNames(items, suggestions, typed.name).map((match) => ({
+					...match,
+					quantity: typed.quantity ?? match.quantity,
+				}))
 			: suggestions.map((name) => ({ name, quantity: null }));
 	const photos = suggestions
 		.map((name) => groceryThing(name, locale))
@@ -150,7 +154,7 @@ export function ShoppingDock({
 							entries={matching}
 							onAdd={(name, quantity) => {
 								addBar.onChange('');
-								void onSuggestion(name, typed.quantity ?? quantity);
+								void onSuggestion(name, quantity);
 							}}
 						/>
 					)}

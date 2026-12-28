@@ -55,7 +55,7 @@ export interface FeedEntry {
 	bundle?: BundleItem[];
 	/** When the oldest of several rows behind this entry happened. */
 	since?: string;
-	/** Who answered a post, and how often. */
+	/** Who answered a post, and how often; on an answer it stands for all answers of that day. */
 	answers?: { count: number; people: FeedPerson[] };
 	/** The next entry is by the same person; a line leads there. */
 	joined?: boolean;
@@ -270,7 +270,8 @@ export function buildFeed(
 	}
 
 	/** Whether the entry shows the words somebody looks for. */
-	function matches({ item, area, text, name, detail, deed, steps = [] }: FeedEntry): boolean {
+	function matches(entry: FeedEntry): boolean {
+		const { item, area, text, name, detail, deed, steps = [], answers } = entry;
 		if (!query) return true;
 		return [
 			item.memberName,
@@ -282,6 +283,7 @@ export function buildFeed(
 			area && render({ key: `activity.feed.place.${area}` }),
 			deed && render({ key: `activity.feed.label.${deed}` }),
 			...steps.map((step) => step.text),
+			...(answers?.people ?? []).map((person) => person.name),
 		]
 			.filter(Boolean)
 			.join(' ')
@@ -290,14 +292,31 @@ export function buildFeed(
 	}
 
 	const days = groupActivityItemsByDay(visible).flatMap(({ date, items }) => {
-		const posts = new Set(items.filter(isPost).map((item) => item.href));
+		// Answers go below the post of their day; several to an older post become one entry.
+		const placed = new Set(items.filter(isPost).map((item) => item.href));
+		const answersToday = countAnswers(items);
+		const together = new Map<ActivityItem, FeedEntry['answers']>();
+		const rows = items.filter((item) => {
+			if (item.change !== 'answered') return true;
+			if (placed.has(item.href)) return false;
+			const answers = answersToday.get(item.href ?? '');
+			if (item.subject && answers && answers.count > 1) {
+				placed.add(item.href);
+				together.set(item, answers);
+			}
+			return true;
+		});
 		const entries: FeedEntry[] = [];
-		for (const run of groupChanges(
-			items.filter((item) => !(item.change === 'answered' && posts.has(item.href))),
-		)) {
+		for (const run of groupChanges(rows)) {
 			const [item] = run;
 			const entry = item && toEntry(run, item);
-			if (!entry || !matches(entry)) continue;
+			if (!entry) continue;
+			const answers = together.get(item);
+			if (answers) {
+				entry.answers = answers;
+				delete entry.steps;
+			}
+			if (!matches(entry)) continue;
 			const last = entries.at(-1);
 			if (last?.bundle && entry.bundle && last.deed === entry.deed) {
 				last.bundle.push(...entry.bundle);
