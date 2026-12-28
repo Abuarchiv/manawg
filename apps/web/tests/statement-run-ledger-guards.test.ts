@@ -110,8 +110,12 @@ async function setup(mailCount: number) {
 			},
 		},
 	];
-	const rows = () =>
-		d.db.select().from(d.statementEmails).where(d.eq(d.statementEmails.wgId, wg.id));
+	// In the order of the members: PostgreSQL promises none, and updated rows move.
+	const position = (memberId: string) => members.findIndex((member) => member.id === memberId);
+	const rows = async () =>
+		(await d.db.select().from(d.statementEmails).where(d.eq(d.statementEmails.wgId, wg.id))).sort(
+			(a, b) => position(a.memberId) - position(b.memberId),
+		);
 	return { plan, rows, members };
 }
 
