@@ -186,6 +186,21 @@ export default {
 		removeDate: 'Remover data',
 		posting: 'A publicar…',
 		post: 'Publicar',
+		pin: 'Afixar',
+		pinned: 'Afixada',
+		pinnedHint: 'Fica no topo. A notificação não mostra o texto.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Modelos com informações da casa',
+		wifi: { label: 'Wi-Fi', text: 'Wi-Fi\nNome: \nPalavra-passe: ' },
+		rubbish: { label: 'Lixo', text: 'Lixo\nIndiferenciado: \nPapel: \nEmbalagens: ' },
+		rules: { label: 'Regras', text: 'Regras da casa\nSilêncio a partir das: \nVisitas: \nFumar: ' },
+		contacts: {
+			label: 'Senhorio',
+			text: 'Contactos importantes\nSenhorio: \nPorteiro: \nAssistência urgente: ',
+		},
+		meter: { label: 'Contadores', text: 'Leituras dos contadores\nLuz: \nGás: \nÁgua: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

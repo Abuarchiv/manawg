@@ -227,6 +227,9 @@ export function Board({
 				onKindChange={composer.setKind}
 				content={composer.content}
 				onContentChange={composer.setContent}
+				written={composer.written}
+				pinned={composer.pinned}
+				onPinnedChange={composer.setPinned}
 				textareaRef={composer.textareaRef}
 				imageUrl={composer.imageUrl}
 				onImageUrlChange={composer.setImageUrl}

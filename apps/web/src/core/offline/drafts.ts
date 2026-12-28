@@ -203,6 +203,7 @@ export function buildQueueEditDraft(
 					queueEditType: action.type,
 					content: String(action.payload.content ?? ''),
 					kind: String(action.payload.kind ?? 'info'),
+					...(action.payload.pinned === true ? { pinned: true } : {}),
 					imageUrl: typeof action.payload.imageUrl === 'string' ? action.payload.imageUrl : null,
 				},
 			};

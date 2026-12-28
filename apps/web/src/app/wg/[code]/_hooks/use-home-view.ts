@@ -68,11 +68,11 @@ export function useHomeView({
 			chore.assignedMemberId === memberId && queuedOccurrences.has(completionRequestKey(chore)),
 	);
 	const hasPlan = !data || data.setup.choreCount > 0;
+	// A post, like the Wi-Fi password for whoever moves in, is no start yet: the steps stay.
 	const isNewWg = Boolean(
 		data &&
 			!data.setup.hasExpense &&
 			!data.setup.hasShoppingItem &&
-			!data.setup.hasAnnouncement &&
 			data.setup.choreCount === 0 &&
 			forYouItems.length === 0,
 	);

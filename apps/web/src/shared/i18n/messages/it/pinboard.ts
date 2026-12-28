@@ -184,6 +184,21 @@ export default {
 		removeDate: 'Rimuovi data',
 		posting: 'Pubblicazione…',
 		post: 'Pubblica',
+		pin: 'Fissa',
+		pinned: 'Fissato',
+		pinnedHint: 'Resta in alto. La notifica non mostra il testo.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Modelli per le info di casa',
+		wifi: { label: 'Wi-Fi', text: 'Wi-Fi\nNome: \nPassword: ' },
+		rubbish: { label: 'Rifiuti', text: 'Rifiuti\nIndifferenziata: \nCarta: \nPlastica: ' },
+		rules: { label: 'Regole', text: 'Regole di casa\nSilenzio dalle: \nOspiti: \nFumo: ' },
+		contacts: {
+			label: 'Proprietario',
+			text: 'Contatti importanti\nProprietario: \nPortiere: \nPronto intervento: ',
+		},
+		meter: { label: 'Contatori', text: 'Letture dei contatori\nLuce: \nGas: \nAcqua: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

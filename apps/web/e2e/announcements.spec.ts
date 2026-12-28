@@ -747,3 +747,28 @@ test.describe('pinboard refresh', () => {
 		await expect(page.getByLabel('Beitragstext')).toBeHidden();
 	});
 });
+
+test.describe('Wi-Fi template from the start page', () => {
+	skipUnlessFixtures();
+
+	test('posting it pins the post, drops the empty field and leaves the form closed', async ({
+		page,
+	}) => {
+		let sent: Record<string, unknown> | undefined;
+		await setupMember(page);
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/announcements*`, (route) => {
+			if (route.request().method() !== 'POST') return route.fallback();
+			sent = route.request().postDataJSON() as Record<string, unknown>;
+			return route.fulfill({ json: { announcement: { id: 'wifi' }, warning: null } });
+		});
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/pinboard?info=wifi`);
+		const text = page.getByRole('textbox', { name: 'Beitragstext' });
+		await expect(text).toHaveValue('WLAN\nName: \nPasswort: ');
+		await text.fill('WLAN\nName: Hof\nPasswort: ');
+		await page.getByRole('button', { name: 'Posten', exact: true }).click();
+		await expect(page.getByText('Beitrag veröffentlicht.')).toBeVisible();
+		// Emptying the form once brought the template back and opened it again.
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		expect(sent).toMatchObject({ content: 'WLAN\nName: Hof', kind: 'info', pinned: true });
+	});
+});

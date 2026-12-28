@@ -86,6 +86,7 @@ export default {
 	},
 	firstSteps: {
 		heading: 'Zo beginnen jullie',
+		wifi: { title: 'Wifi opschrijven', detail: 'Naam en wachtwoord voor iedereen' },
 		chore: { title: 'Rooster maken', detail: 'Wie maakt wat schoon, en hoe vaak' },
 		shopping: { title: 'Boodschappen verzamelen', detail: 'Eén lijst voor iedereen' },
 		expense: { title: 'Uitgave toevoegen', detail: 'Bedrag verdelen' },

@@ -12,6 +12,11 @@ settled.
 
 - Native app 1.1.0: the Android app from manawg.com can get notifications. Turn them on under "Flat and
   account".
+- A new post offers templates for what everyone in the flat needs: Wi-Fi, bins, house rules, landlord
+  and meters. It starts out pinned, and fields left empty are dropped. A new flat is asked for the
+  Wi-Fi on the start page, so whoever joins finds it there at once.
+- A post can be pinned while it is written. The notification about a pinned post leaves out its text,
+  so a password never shows up on a lock screen.
 
 ### Changed
 

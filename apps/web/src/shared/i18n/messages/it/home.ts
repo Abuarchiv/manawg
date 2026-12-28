@@ -84,6 +84,7 @@ export default {
 	},
 	firstSteps: {
 		heading: 'Per iniziare',
+		wifi: { title: 'Scrivi il Wi-Fi', detail: 'Nome e password per tutti' },
 		chore: { title: 'Crea il piano pulizie', detail: 'Chi pulisce cosa e quanto spesso' },
 		shopping: { title: 'Fate la lista della spesa', detail: 'Una lista per tutti' },
 		expense: { title: 'Aggiungi una spesa', detail: 'Dividi l’importo' },

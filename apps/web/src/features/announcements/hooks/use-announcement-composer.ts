@@ -1,4 +1,5 @@
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import {
@@ -21,6 +22,7 @@ import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workfl
 import { type Appointment, withAppointment } from '@/features/announcements/appointment';
 import type { AnnouncementKind } from '@/features/announcements/components/announcement-types';
 import { CONTENT_MAX } from '@/features/announcements/constants';
+import { FLAT_INFO, withoutEmptyFields } from '@/features/announcements/flat-info';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import type {
 	AnnouncementPageContext,
@@ -44,6 +46,8 @@ export function useAnnouncementComposer(
 	const prefillContent = searchParams.get('content');
 	const prefillKind = kindFromParam(searchParams.get('kind'));
 	const prefillImageUrl = searchParams.get('imageUrl');
+	const prefillInfo = FLAT_INFO.find(({ id }) => id === searchParams.get('info'))?.id;
+	const tInfo = useTranslations('pinboard.info');
 	const addToCalendar = useCalendarEntry(wg.shareCode, identity.memberId);
 	const [content, setContent] = useState('');
 	const [chosenKind, setChosenKind] = useState<AnnouncementKind | null>(null);
@@ -51,6 +55,7 @@ export function useAnnouncementComposer(
 	const kind = chosenKind ?? (content.trimEnd().endsWith('?') ? 'question' : 'info');
 	const [imageUrl, setImageUrl] = useState<string | null>(null);
 	const [appointment, setAppointment] = useState<Appointment | null>(null);
+	const [pinned, setPinned] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
 	const submittingRef = useRef(false);
 	const announcementIdempotencyKeyRef = useRef<PendingIdempotentRequest | null>(null);
@@ -60,9 +65,15 @@ export function useAnnouncementComposer(
 	const [draftHydrated, setDraftHydrated] = useState(false);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const appliedPrefillRef = useRef<string | null>(null);
+	const appliedInfoRef = useRef(false);
 	const draftKey = buildDraftKey(wg.shareCode, identity.memberId, 'announcement');
 	const prefillKey = `${prefillContent ?? ''}|${prefillKind ?? ''}|${prefillImageUrl ?? ''}`;
-	const hasDraft = Boolean(content.trim() || imageUrl || queueEditId);
+	/** What the post will say; empty while a template is still untouched. */
+	const written = withoutEmptyFields(
+		content,
+		FLAT_INFO.map(({ id }) => tInfo(`${id}.text`)),
+	);
+	const hasDraft = Boolean(written || imageUrl || queueEditId);
 
 	// Whatever was wrong with the last attempt, the next change is a new one.
 	const changing =
@@ -77,6 +88,7 @@ export function useAnnouncementComposer(
 		setChosenKind(null);
 		setImageUrl(null);
 		setAppointment(null);
+		setPinned(false);
 	}
 
 	const createButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -102,6 +114,8 @@ export function useAnnouncementComposer(
 
 	function closeComposer(): void {
 		if (submittingRef.current) return;
+		// A template nobody filled in is no draft.
+		if (!hasDraft) reset();
 		setComposerOpen(false);
 		setError(null);
 		setNotice(null);
@@ -117,6 +131,7 @@ export function useAnnouncementComposer(
 			kind?: AnnouncementKind;
 			imageUrl?: string | null;
 			appointment?: Appointment;
+			pinned?: boolean;
 			queueEditId?: string;
 		}>(draftKey);
 		if (!draft) {
@@ -128,6 +143,7 @@ export function useAnnouncementComposer(
 		}
 		if (draft.kind && draft.kind !== 'info') setChosenKind(draft.kind);
 		if (draft.appointment) setAppointment(draft.appointment);
+		if (draft.pinned) setPinned(true);
 		if (draft && 'imageUrl' in draft) setImageUrl(draft.imageUrl ?? null);
 		if (draft?.queueEditId) {
 			setQueueEditId(draft.queueEditId);
@@ -149,6 +165,20 @@ export function useAnnouncementComposer(
 		window.history.replaceState(window.history.state, '', url);
 	}, [prefillContent, prefillImageUrl, prefillKey, prefillKind]);
 
+	// The start page asks for one of the templates; a draft that is still there goes first.
+	useEffect(() => {
+		if (!prefillInfo || !draftHydrated || appliedInfoRef.current) return;
+		appliedInfoRef.current = true;
+		if (!hasDraft) {
+			setContent(tInfo(`${prefillInfo}.text`));
+			setPinned(true);
+		}
+		setComposerOpen(true);
+		const url = new URL(window.location.href);
+		url.searchParams.delete('info');
+		window.history.replaceState(window.history.state, '', url);
+	}, [prefillInfo, draftHydrated, hasDraft, tInfo]);
+
 	useEffect(() => {
 		if (!draftHydrated) return;
 		writeDraft(draftKey, {
@@ -157,8 +187,9 @@ export function useAnnouncementComposer(
 			imageUrl,
 			queueEditId,
 			...(appointment ? { appointment } : {}),
+			...(pinned ? { pinned } : {}),
 		});
-	}, [appointment, chosenKind, content, draftHydrated, draftKey, imageUrl, queueEditId]);
+	}, [appointment, chosenKind, content, draftHydrated, draftKey, imageUrl, pinned, queueEditId]);
 
 	async function clearEditedQueueItem(): Promise<boolean> {
 		if (!queueEditId) return true;
@@ -182,8 +213,8 @@ export function useAnnouncementComposer(
 	}
 
 	async function submit(): Promise<void> {
-		const text = withAppointment(content.trim(), appointment);
-		if (!content.trim()) {
+		const text = withAppointment(written, appointment);
+		if (!written) {
 			textareaRef.current?.focus();
 			return;
 		}
@@ -218,7 +249,7 @@ export function useAnnouncementComposer(
 		}
 		const finalImageUrl = image.url;
 		if (finalImageUrl !== imageUrl) setImageUrl(finalImageUrl);
-		const fingerprint = JSON.stringify({ text, imageUrl: finalImageUrl, kind });
+		const fingerprint = JSON.stringify({ text, imageUrl: finalImageUrl, kind, pinned });
 		const idempotencyKey = resolveIdempotencyKey(
 			announcementIdempotencyKeyRef.current,
 			fingerprint,
@@ -241,6 +272,7 @@ export function useAnnouncementComposer(
 						content: text,
 						imageUrl: finalImageUrl,
 						kind,
+						...(pinned ? { pinned } : {}),
 					}),
 				},
 			);
@@ -260,6 +292,7 @@ export function useAnnouncementComposer(
 						idempotencyKey,
 						content: text,
 						kind,
+						pinned,
 						imageUrl: finalImageUrl,
 					});
 					if ((await enqueueOfflineAction(queued)) === 0) {
@@ -293,7 +326,7 @@ export function useAnnouncementComposer(
 			const warning = deliveryWarning(res.data.warning);
 			if (warning) toast.info(render(warning));
 			else if (!appointment) toast.success(render({ key: 'pinboard.notices.published' }));
-			if (appointment) void enterAppointment(content, appointment);
+			if (appointment) void enterAppointment(written, appointment);
 			void load().then(() => scrollToAnnouncement(createdAnnouncementId));
 		} finally {
 			submittingRef.current = false;
@@ -312,6 +345,9 @@ export function useAnnouncementComposer(
 		setKind: changing(setChosenKind),
 		content,
 		setContent: changing(setContent),
+		written,
+		pinned,
+		setPinned: changing(setPinned),
 		imageUrl,
 		setImageUrl: changing(setImageUrl),
 		appointment,

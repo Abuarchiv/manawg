@@ -57,7 +57,8 @@ function hasValidPayload(type: OfflineActionType, payload: Record<string, unknow
 			return (
 				typeof payload.content === 'string' &&
 				typeof payload.kind === 'string' &&
-				isOptionalStringOrNull(payload.imageUrl)
+				isOptionalStringOrNull(payload.imageUrl) &&
+				(payload.pinned === undefined || typeof payload.pinned === 'boolean')
 			);
 		case 'absence.create':
 			return (

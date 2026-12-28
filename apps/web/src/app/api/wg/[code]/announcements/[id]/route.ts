@@ -24,7 +24,7 @@ import {
 	type NotificationDispatchWarning,
 } from '@/core/notifications/notification-dispatch';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
-import { announcementPushTitle } from '@/features/announcements/announcement-push-title';
+import { postPushTitle } from '@/features/announcements/announcement-push-title';
 import { patchAnnouncementSchema } from '@/features/announcements/server/announcement-patch-schema';
 
 export const PATCH = withWgRoute<{ id: string }>(
@@ -55,6 +55,7 @@ export const PATCH = withWgRoute<{ id: string }>(
 				id: announcements.id,
 				authorMemberId: announcements.authorMemberId,
 				content: announcements.content,
+				pinnedAt: announcements.pinnedAt,
 				status: announcements.status,
 				source: announcements.source,
 			})
@@ -217,7 +218,11 @@ export const PATCH = withWgRoute<{ id: string }>(
 				event: 'announcement.resolved',
 				payload: {
 					announcementId: id,
-					title: announcementPushTitle(row.content),
+					// Pinned before or with this change.
+					title: postPushTitle({
+						content: row.content,
+						pinnedAt: row.pinnedAt ?? updated.pinnedAt,
+					}),
 					actorName: auth.member.name,
 				},
 				targetMemberIds,

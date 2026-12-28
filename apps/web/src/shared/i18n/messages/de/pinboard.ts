@@ -182,6 +182,21 @@ export default {
 		removeDate: 'Termin entfernen',
 		posting: 'Postet…',
 		post: 'Posten',
+		pin: 'Fixieren',
+		pinned: 'Fixiert',
+		pinnedHint: 'Bleibt oben stehen. Die Mitteilung nennt den Text nicht.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Vorlagen für WG-Infos',
+		wifi: { label: 'WLAN', text: 'WLAN\nName: \nPasswort: ' },
+		rubbish: { label: 'Müll', text: 'Müll\nRestmüll: \nPapier: \nGelbe Tonne: ' },
+		rules: { label: 'Hausregeln', text: 'Hausregeln\nRuhe ab: \nGäste: \nRauchen: ' },
+		contacts: {
+			label: 'Vermieter',
+			text: 'Wichtige Kontakte\nVermieter: \nHausmeister: \nNotdienst: ',
+		},
+		meter: { label: 'Zähler', text: 'Zählerstände\nStrom: \nGas: \nWasser: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {
