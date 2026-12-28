@@ -126,6 +126,7 @@ export const reminderSendLimiter = build(10, 3600, 'reminder-send'); // 10 remin
 export const inviteMailLimiter = build(10, 3600, 'invite-mail'); // 10 invitation mails / hour / member: anti-spam
 export const inviteMailAccountLimiter = build(20, 86_400, 'invite-mail-account'); // 20 invitation mails / day / account across WGs; a second member row does not reset it
 export const inviteMailRecipientLimiter = build(2, 86_400, 'invite-mail-recipient'); // 2 invitation mails / day / address across all WGs, keeps one inbox from being mailed by many WGs
+export const reportLimiter = build(5, 3600, 'report'); // 5 content reports / hour / account: each one mails the operator
 
 export const chatReadLimiter = build(120, 60, 'chat-read'); // 120 read-receipts / min / member
 export const chatMessageLimiter = build(20, 60, 'chat-msg'); // 20 messages / min / member: anti-spam

@@ -11,10 +11,12 @@ import { Screen } from '~/components/screen';
 import { SectionHead } from '~/components/section-head';
 import { ADD_BAR_ROOM, ShoppingAddBar } from '~/components/shopping-add-bar';
 import { ShoppingGrid, Tile } from '~/components/shopping-grid';
-import { BoughtRow, ShoppingTile } from '~/components/shopping-row';
+import { BoughtRow, ShoppingTile, useItemHint } from '~/components/shopping-row';
 import { ShoppingSkeleton } from '~/components/skeleton';
 import { Tappable, Typography } from '~/components/ui';
+import { useShownText } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
+import { openReport } from '~/lib/open-report';
 import { useMembers, useShopping } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
@@ -30,6 +32,7 @@ export default function Shopping() {
 	const shopping = useShopping();
 	const members = useMembers();
 	const { add, toggle, remove, busyIds, settlingIds, rowKey } = useShoppingActions();
+	const shown = useShownText();
 	const items = shopping.data?.items ?? [];
 	const open = useAisleOrder(
 		items.filter((item) => !item.boughtAt || settlingIds.has(item.id)),
@@ -40,64 +43,77 @@ export default function Shopping() {
 		.sort((a, b) => Date.parse(b.boughtAt ?? '') - Date.parse(a.boughtAt ?? ''));
 
 	const props = (item: ShoppingItem) => ({
-		item,
+		item: {
+			...item,
+			name: shown(item.addedByMemberId, item.name),
+			quantity: item.quantity && shown(item.addedByMemberId, item.quantity),
+		},
 		busy: busyIds.has(item.id) || isPendingItem(item),
 		removable: item.addedByMemberId === flat.memberId || members.data?.viewerIsAdmin === true,
 		onToggle: () => void toggle(item),
 		onRemove: () => void remove(item),
+		onReport:
+			item.addedByMemberId === flat.memberId ? undefined : () => openReport('shopping', item.id),
 	});
+	const hint = useItemHint(
+		open.some((item) => props(item).removable),
+		open.some((item) => props(item).onReport),
+	);
 
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-			<Screen
-				title={t('native.shopping')}
-				queries={[shopping]}
-				loadError={{ key: 'shopping.load.list' }}
-				skeleton={<ShoppingSkeleton />}
-			>
-				{() => (
-					<LayoutAnimationConfig skipEntering>
-						{open.length > 0 ? (
-							<Moving>
-								<View style={{ gap: 12 }}>
-									<ShoppingGrid>
-										{open.map((item) => (
-											<Moving key={rowKey(item.id)}>
-												<ShoppingTile {...props(item)} />
-											</Moving>
-										))}
-									</ShoppingGrid>
-									{open.some((item) => props(item).removable) ? (
-										<Typography variant="meta" color="mutedForeground">
-											{t('native.removeHint')}
-										</Typography>
-									) : null}
+			{/* The field below lies on the page, and the padding above the keyboard only moves what is in the flow. */}
+			<View style={{ flex: 1 }}>
+				<Screen
+					title={t('native.shopping')}
+					queries={[shopping]}
+					loadError={{ key: 'shopping.load.list' }}
+					skeleton={<ShoppingSkeleton />}
+				>
+					{() => (
+						<LayoutAnimationConfig skipEntering>
+							{open.length > 0 ? (
+								<Moving>
+									<View style={{ gap: 12 }}>
+										<ShoppingGrid>
+											{open.map((item) => (
+												<Moving key={rowKey(item.id)}>
+													<ShoppingTile {...props(item)} />
+												</Moving>
+											))}
+										</ShoppingGrid>
+										{hint ? (
+											<Typography variant="meta" color="mutedForeground">
+												{hint}
+											</Typography>
+										) : null}
+									</View>
+								</Moving>
+							) : (
+								<View style={{ gap: 20 }}>
+									<QuietCard
+										thing="bread"
+										title={t('native.shoppingEmpty')}
+										detail={t('native.shoppingEmptyHint')}
+									/>
+									<Suggestions onAdd={add} />
 								</View>
-							</Moving>
-						) : (
-							<View style={{ gap: 20 }}>
-								<QuietCard
-									thing="bread"
-									title={t('native.shoppingEmpty')}
-									detail={t('native.shoppingEmptyHint')}
-								/>
-								<Suggestions onAdd={add} />
-							</View>
-						)}
-						{bought.length > 0 ? (
-							<Moving>
-								<Bought
-									items={bought.slice(0, BOUGHT_PREVIEW)}
-									count={bought.length}
-									props={props}
-								/>
-							</Moving>
-						) : null}
-						<View style={{ height: ADD_BAR_ROOM - 24 }} />
-					</LayoutAnimationConfig>
-				)}
-			</Screen>
-			<ShoppingAddBar onAdd={add} />
+							)}
+							{bought.length > 0 ? (
+								<Moving>
+									<Bought
+										items={bought.slice(0, BOUGHT_PREVIEW)}
+										count={bought.length}
+										props={props}
+									/>
+								</Moving>
+							) : null}
+							<View style={{ height: ADD_BAR_ROOM - 24 }} />
+						</LayoutAnimationConfig>
+					)}
+				</Screen>
+				<ShoppingAddBar onAdd={add} />
+			</View>
 		</KeyboardAvoidingView>
 	);
 }
@@ -141,7 +157,7 @@ function Bought({
 						>
 							{items.slice(0, 3).map((item) => (
 								<View key={item.id} style={{ width: 36, marginLeft: -16, alignItems: 'center' }}>
-									<GroceryPhoto name={item.name} box={38} />
+									<GroceryPhoto name={props(item).item.name} box={38} />
 								</View>
 							))}
 						</View>

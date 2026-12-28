@@ -19,6 +19,7 @@ const SHARE_BESIDE = 250;
 
 /** The picture of what was bought, the amount, and what of it is the own share. */
 export function ExpenseRow({ expense }: { expense: Expense }) {
+	const { description } = expense;
 	const t = useT();
 	const flat = useFlat();
 	const colors = useColors();
@@ -53,11 +54,11 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 						: t('expenses.row.notInvolved');
 	return (
 		<Row
-			label={[expense.description, total, paidBy, note].join(', ')}
+			label={[description, total, paidBy, note].join(', ')}
 			onPress={() => router.push({ pathname: '/expense/[id]', params: { id: expense.id } })}
 		>
 			<PersonThing
-				things={[expensePicture(expense.description, expense.category, locale)]}
+				things={[expensePicture(description, expense.category, locale)]}
 				name={payerName}
 			/>
 			<View
@@ -66,7 +67,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 			>
 				<View style={styles.title}>
 					<Typography variant="strong" numberOfLines={2} style={{ flex: 1, minWidth: 0 }}>
-						{expense.description}
+						{description}
 					</Typography>
 					<Typography variant="amount" style={{ flexShrink: 0 }}>
 						{total}

@@ -103,3 +103,12 @@ test('an unavailable rate limiter is never cached', async () => {
 	assert.equal(res.status, 503);
 	assert.equal(res.headers.get('Cache-Control'), 'no-store');
 });
+
+test('installed apps read the oldest supported version even while the server is degraded', async () => {
+	reset();
+	assert.equal((await (await call()).json()).minAppVersion, '1.0.0');
+	state.dbOk = false;
+	const res = await call();
+	assert.equal(res.status, 503);
+	assert.equal((await res.json()).minAppVersion, '1.0.0');
+});

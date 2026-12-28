@@ -86,10 +86,19 @@ In production `SUPABASE_SERVICE_ROLE_KEY` is also required (account deletion, Su
 
 Optional features degrade when unset and are reported as `[env] DEGRADED ...`: Upstash rate
 limiting (`UPSTASH_REDIS_REST_*`, fails open outside production), Web Push (`VAPID_*`,
-`NEXT_PUBLIC_VAPID_PUBLIC_KEY`), image uploads
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`), a half-filled APNs setup (`APNS_*`), image uploads
 (`SUPABASE_STORAGE_BUCKET` with `SUPABASE_SERVICE_ROLE_KEY`). Every variable the app reads is described in `apps/web/.env.example`. Variables
 that only CI and test runs use are listed under [Opt-in test gates](#opt-in-test-gates). Never
 commit or print env values.
+
+### API changes and installed apps
+
+The native app calls the same `/api` routes as the web app, but an installed version stays on a
+phone for months. Only add fields and routes. Before removing or changing one that a released app
+uses, raise `MIN_APP_VERSION` (`apps/web/src/shared/lib/min-app-version.ts`), and only once a newer
+app can be installed. `/api/health` reports it as `minAppVersion`, also while it answers 503.
+`apps/web/tests/native-api-contract.test.ts` lists every route the app calls and fails when one is
+gone, or when the app calls a route that is not on the list. It sees routes and methods, not fields.
 
 ### Database migrations
 
@@ -149,8 +158,8 @@ To add a language, follow [Adding a language](../CONTRIBUTING.md#adding-a-langua
 ## Native app
 
 `apps/mobile` is the iPhone and Android app: React Native with Expo and Expo Router. It covers
-sign-in, creating and joining a flat, the start screen, the shopping list, the cleaning plan and
-expenses; everything else opens in the browser.
+sign-in, creating and joining a flat (also from an invitation link), the start screen, the shopping list, the cleaning plan and
+expenses, notifications, account deletion and reports; everything else opens in the browser.
 
 - It is its own pnpm workspace with its own lockfile, so the web build, the Docker image and the
   root `pnpm install` never load React Native. Run `pnpm install` inside `apps/mobile`.
@@ -168,7 +177,8 @@ expenses; everything else opens in the browser.
   per weight so that only three files ship. The tab bar icons in `assets/tabs` are drawn by
   `node scripts/generate-tab-icons.mjs` (it uses the `sharp` that comes with Next.js in the web package).
 - `.github/workflows/mobile.yml` checks it. That workflow is separate from `ci.yml`, so a problem
-  in the app never blocks a web release.
+  in the app does not block a web release. Only the list of routes the app calls is part of `ci.yml`
+  (see [API changes and installed apps](#api-changes-and-installed-apps)).
 
 ```sh
 cd apps/mobile
@@ -178,6 +188,30 @@ pnpm typecheck
 pnpm test                         # unit tests of the money and retry logic
 pnpm bundle                       # the JavaScript for both platforms, as in CI
 ```
+
+A build for another server sets these variables:
+
+| Variable | Meaning |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | The server the app talks to |
+| `EXPO_PUBLIC_LEGAL_URL` | Site with your `/datenschutz`, `/agb` and `/impressum`; without it the app shows no legal links |
+| `EXPO_PUBLIC_SUPPORT_EMAIL` | Address behind "Contact"; without it the row is left out |
+| `EXPO_PUBLIC_UPDATE_URL` | Where "Update" leads when the server no longer supports the version (default manawg.com, on Android its download page) |
+| `GOOGLE_SERVICES_JSON` | Path to the `google-services.json` of your Firebase project. Without it the Android app builds, but gets no push |
+| `APPLE_FREE_TEAM` | `1` for a build signed with a free Apple ID, which may not use push or open links: both are left out |
+
+`app.config.ts` reads the last two, and claims the `/invite/` links of an `EXPO_PUBLIC_API_URL` with
+HTTPS on its usual port. What the server needs for links and push is in
+[Native apps](self-hosting.md#native-apps). "Flat and account" has a switch for
+notifications only in a build with push, and says so when the server has none. `src/lib/push-registry.ts` notes the token and the
+flats the server knows, so a start registers only what is new; the choice stays on the phone after a
+sign-out, the registration does not.
+
+The app compares its version with `minAppVersion` of `/api/health` and goes on without an answer.
+`api()` refuses to send insults to a flat (`src/lib/text-filter.ts`) with the code `text_blocked`, and
+whom somebody hides is kept on the phone only (`src/lib/hidden-members.ts`). `useChores()` and
+`useExpenses()` answer with those texts replaced already; any other text of a member goes through
+`useShownText()`.
 
 To look at screens without a device, export the web build and serve it as a single-page app:
 `EXPO_PUBLIC_API_URL=<api> CI=1 npx expo export --platform web --output-dir <dir>`. The development

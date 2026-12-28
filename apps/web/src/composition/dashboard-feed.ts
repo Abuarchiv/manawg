@@ -53,6 +53,7 @@ export function buildDashboardActivity(
 				e.description,
 				`expenses?highlight=${e.id}`,
 			),
+			authorMemberId: e.authorMemberId,
 			amountCents: e.amountCents,
 			currency: e.currency,
 		});

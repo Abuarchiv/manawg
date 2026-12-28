@@ -10,7 +10,9 @@ import {
 } from '@/features/shopping/shopping-errors';
 import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
+import { writeError } from '~/lib/api-errors';
 import { tapFeedback } from '~/lib/haptics';
+import { useShownText } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
@@ -35,6 +37,9 @@ export function useShoppingActions() {
 	const idempotent = useIdempotent();
 	const show = useSnackbar();
 	const t = useT();
+	const shown = useShownText();
+	/** The item's name as its tile shows it, for the notices about it. */
+	const nameOf = (item: ShoppingItem) => shown(item.addedByMemberId, item.name);
 	const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
 	/** Just ticked: these stay in place until their tick has been seen. */
 	const [settlingIds, setSettlingIds] = useState<ReadonlySet<string>>(new Set());
@@ -118,9 +123,12 @@ export function useShoppingActions() {
 			const code = errorCode(error);
 			show({
 				text: t(
-					code === 'shopping_item_duplicate'
-						? shoppingDuplicateError(input.name)
-						: shoppingAddError(code),
+					writeError(
+						code,
+						code === 'shopping_item_duplicate'
+							? shoppingDuplicateError(input.name)
+							: shoppingAddError(code),
+					),
 				),
 			});
 			return false;
@@ -158,11 +166,11 @@ export function useShoppingActions() {
 				show({
 					text:
 						code === 'shopping_item_changed'
-							? t('native.itemChanged', { name: item.name })
+							? t('native.itemChanged', { name: nameOf(item) })
 							: t(
 									code === 'item_not_found'
 										? { key: 'shopping.toggle.itemGone' }
-										: shoppingActionError(code, item.name, bought ? 'checked' : 'reopened'),
+										: shoppingActionError(code, nameOf(item), bought ? 'checked' : 'reopened'),
 								),
 				});
 			}
@@ -178,9 +186,11 @@ export function useShoppingActions() {
 					memberId: flat.memberId,
 				});
 				const text = item.quantity ? `${item.quantity} ${item.name}` : item.name;
+				const name = nameOf(item);
 				show({
-					text: t('native.removed', { name: item.name }),
-					...(item.boughtAt
+					text: t('native.removed', { name }),
+					// Undo adds the item in the own name, which would bring a hidden text back.
+					...(item.boughtAt || name !== item.name
 						? {}
 						: { action: { label: t('shell.ui.undo'), onPress: () => void add(text) } }),
 				});
@@ -188,7 +198,7 @@ export function useShoppingActions() {
 				const code = errorCode(error);
 				if (code === 'item_not_found') return;
 				edit((items) => [...items, item]);
-				show({ text: t(shoppingActionError(code, item.name, 'removed')) });
+				show({ text: t(shoppingActionError(code, nameOf(item), 'removed')) });
 			}
 		});
 

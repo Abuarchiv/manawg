@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { toBerlinDayKey } from '@/core/utils/berlin-day';
@@ -12,6 +12,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
 import { dayLabel } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
+import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
 import { useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -42,6 +43,7 @@ export default function ExpenseDetail() {
 function Details({ expense }: { expense: Expense }) {
 	const t = useT();
 	const flat = useFlat();
+	const router = useRouter();
 	const close = useCloseSheet();
 	const show = useSnackbar();
 	const { find, people } = usePeople();
@@ -54,6 +56,7 @@ function Details({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
+	const { description } = expense;
 	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
 	const nameOf = (id: string) =>
 		id === flat.memberId ? t('expenses.row.you') : (find(id)?.name ?? t('common.unknownPerson'));
@@ -76,7 +79,7 @@ function Details({ expense }: { expense: Expense }) {
 		Alert.alert(
 			t('expenses.row.deleteTitle'),
 			t('expenses.row.deleteBody', {
-				description: expense.description,
+				description,
 				amount: money(expense.amountCents),
 			}),
 			[
@@ -94,10 +97,10 @@ function Details({ expense }: { expense: Expense }) {
 		<>
 			<PersonPanel name={find(payer)?.name ?? null}>
 				<LeadCard center>
-					<LeadPhoto thing={expensePicture(expense.description, expense.category, locale)} />
+					<LeadPhoto thing={expensePicture(description, expense.category, locale)} />
 					<LeadWords>
 						<Typography variant="strong" accessibilityRole="header">
-							{expense.description}
+							{description}
 						</Typography>
 						<Typography variant="meta" color="mutedForeground">
 							{isPayer
@@ -129,17 +132,36 @@ function Details({ expense }: { expense: Expense }) {
 					{t(`expenses.categories.${expense.category}`)}
 				</Fact>
 			</View>
-			{canDelete(expense, flat.memberId) ? (
+			{isPayer || canDelete(expense, flat.memberId) ? (
 				<View style={{ gap: 12 }}>
 					<ErrorText>{error ? t(error) : null}</ErrorText>
-					<Button
-						variant="plain"
-						label={t('expenses.row.delete')}
-						busy={busy}
-						onPress={confirmDelete}
-					/>
+					{isPayer ? (
+						<Button
+							variant="secondary"
+							size="large"
+							label={t('expenses.row.edit')}
+							disabled={busy}
+							onPress={() => router.push({ pathname: '/new-expense', params: { id: expense.id } })}
+						/>
+					) : null}
+					{canDelete(expense, flat.memberId) ? (
+						<Button
+							variant="plain"
+							label={t('expenses.row.delete')}
+							busy={busy}
+							onPress={confirmDelete}
+						/>
+					) : null}
 				</View>
 			) : null}
+			{/* Somebody else can have entered what this person paid. */}
+			{expense.authorMemberId === flat.memberId ? null : (
+				<Button
+					variant="plain"
+					label={t('native.report')}
+					onPress={() => openReport('expense', expense.id)}
+				/>
+			)}
 		</>
 	);
 }

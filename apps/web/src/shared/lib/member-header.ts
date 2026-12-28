@@ -13,6 +13,13 @@
  */
 export const EXPECTED_MEMBER_ID_HEADER = 'x-manawg-expected-member-id';
 
+/**
+ * The browser's own push endpoint, sent when reading the notification settings. The answer then says
+ * in `deviceRegistered` whether this browser gets the member's push; `pushOptIn` is true as soon as
+ * any device does.
+ */
+export const PUSH_ENDPOINT_HEADER = 'x-manawg-push-endpoint';
+
 /** Member-context header for plain `fetch` calls outside `apiFetch` (downloads, WG delete). */
 export function memberContextHeader(memberId: string): Record<string, string> {
 	return { [EXPECTED_MEMBER_ID_HEADER]: memberId };

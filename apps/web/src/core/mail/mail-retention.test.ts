@@ -22,9 +22,9 @@ mock.module('@/core/db', {
 });
 const { purgeOldMailLog } = await import('./mail-retention');
 
-test('the purge selects invitation, reminder and account-deleted rows, never welcome rows', async () => {
+test('the purge selects invitation, reminder, account-deleted and report rows, never welcome rows', async () => {
 	await purgeOldMailLog();
 	const { params } = new PgDialect().sqlToQuery(wheres[0] as ReturnType<typeof sql>);
-	assert.deepEqual(params.slice(0, 3), ['invitation', 'reminder', 'account_deleted']);
+	assert.deepEqual(params.slice(0, 4), ['invitation', 'reminder', 'account_deleted', 'report']);
 	assert.ok(!params.includes('welcome'));
 });
