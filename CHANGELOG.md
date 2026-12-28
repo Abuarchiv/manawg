@@ -8,6 +8,11 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- Native app 1.1.0: the Android app from manawg.com can get notifications. Turn them on under "Flat and
+  account".
+
 ### Changed
 
 - A due fixed cost on the start page says who pays it and how much, for example "Mina pays €88.00".
