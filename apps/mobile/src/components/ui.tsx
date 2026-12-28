@@ -256,6 +256,9 @@ export function Row({
 	);
 }
 
+/** Larger system text takes more lines instead of losing the end of a name. */
+export const nameLines = () => (PixelRatio.getFontScale() > 1 ? 4 : 2);
+
 /** The words of a row: the name in 16, a second line in 14. */
 export function RowWords({
 	title,
@@ -266,8 +269,7 @@ export function RowWords({
 	detail?: string | undefined;
 	style?: StyleProp<ViewStyle>;
 }) {
-	// Larger system text takes more lines instead of losing the end of a name.
-	const lines = PixelRatio.getFontScale() > 1 ? 4 : 2;
+	const lines = nameLines();
 	return (
 		<View style={[{ flex: 1, minWidth: 0 }, style]}>
 			<Typography variant="strong" numberOfLines={lines}>

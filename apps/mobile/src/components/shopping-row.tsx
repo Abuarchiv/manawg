@@ -7,7 +7,7 @@ import { CheckCircle } from '~/components/check-circle';
 import { Glyph } from '~/components/glyph';
 import { GroceryPhoto } from '~/components/grocery-photo';
 import { Tile } from '~/components/shopping-grid';
-import { LONG_PRESS_MS, MemberAvatar, Row, Typography } from '~/components/ui';
+import { LONG_PRESS_MS, MemberAvatar, nameLines, Row, Typography } from '~/components/ui';
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
@@ -146,13 +146,13 @@ export function BoughtRow({ item, busy, removable, onToggle, onRemove, onReport 
 					<Typography
 						variant="strong"
 						color="mutedForeground"
-						numberOfLines={2}
+						numberOfLines={nameLines()}
 						style={{ textDecorationLine: 'line-through' }}
 					>
 						{item.name}
 					</Typography>
 					{detail ? (
-						<Typography variant="meta" color="mutedForeground" numberOfLines={2}>
+						<Typography variant="meta" color="mutedForeground" numberOfLines={nameLines()}>
 							{detail}
 						</Typography>
 					) : null}

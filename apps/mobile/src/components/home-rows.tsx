@@ -19,7 +19,7 @@ import { FacePair } from '~/components/payment-row';
 import { PersonThing } from '~/components/person-thing';
 import { Fold } from '~/components/section-head';
 import { TakeOverButton, useBesideTakeOver } from '~/components/take-over';
-import { Button, Row, RowWords, Tappable, Typography } from '~/components/ui';
+import { Button, nameLines, Row, RowWords, Tappable, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { useFlat } from '~/lib/session';
@@ -104,13 +104,13 @@ function TodayRow({
 				<PersonThing things={[thingOf(item, title)]} name={name} />
 			)}
 			<View style={{ flex: 1, minWidth: 0 }}>
-				<Typography variant="strong" numberOfLines={2}>
+				<Typography variant="strong" numberOfLines={nameLines()}>
 					{sum && !item.sum ? `${title} ${detail}` : title}
 				</Typography>
 				<Typography
 					variant="meta"
 					color={item.tone === 'danger' && !sum ? 'destructiveText' : 'mutedForeground'}
-					numberOfLines={2}
+					numberOfLines={nameLines()}
 				>
 					{item.sum ? t(item.sum) : (sum ?? detail)}
 				</Typography>

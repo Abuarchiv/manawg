@@ -18,7 +18,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText } from '~/components/ui';
 import { writeError } from '~/lib/api-errors';
 import { cadenceFields, cadenceOf } from '~/lib/chore-text';
-import { confirm } from '~/lib/confirm';
+import { confirm, useKeepEntries } from '~/lib/confirm';
 import { useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
@@ -82,6 +82,7 @@ function EditChore({ stored }: { stored: Chore }) {
 	const assignee = find(chore.assignedMemberId);
 	const late = getChoreStatus(chore.nextDueAt).state === 'overdue';
 	const changed = Object.keys(changesOf()).length > 0;
+	useKeepEntries(changed && !busy);
 
 	function finish(text: string) {
 		close();

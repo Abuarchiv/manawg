@@ -6,7 +6,7 @@ import { choreThing } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph, type GlyphName } from '~/components/glyph';
 import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
-import { HOOK_ROOM, MemberAvatar, Tappable, Typography } from '~/components/ui';
+import { HOOK_ROOM, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
 import { CADENCE_MAX, type Cadence, everyText } from '~/lib/chore-text';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
@@ -222,7 +222,7 @@ function Starter({
 			</View>
 			<Typography
 				variant="meta"
-				numberOfLines={2}
+				numberOfLines={nameLines()}
 				color={selected ? 'foreground' : 'mutedForeground'}
 				style={{ fontFamily: selected ? FONT.semibold : FONT.regular, textAlign: 'center' }}
 			>

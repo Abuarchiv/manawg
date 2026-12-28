@@ -124,9 +124,10 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 		(lock ? undefined : entered.amount) ??
 		(start ? formatAmountInput(start.amountCents, currency, locale) : '');
 	const [payerId, setPayerId] = useState(before?.paidByMemberId ?? flat.memberId);
-	const excluded =
-		(lock ? undefined : entered.excluded) ??
-		(start ? members.map(({ id }) => id).filter((id) => !start.participantIds.includes(id)) : []);
+	const startExcluded = start
+		? members.map(({ id }) => id).filter((id) => !start.participantIds.includes(id))
+		: [];
+	const excluded = (lock ? undefined : entered.excluded) ?? startExcluded;
 	const chosenCategory = entered.category ?? start?.category ?? null;
 	const today = berlinDayKey(new Date());
 	const day = entered.day ?? start?.day ?? today;
@@ -157,7 +158,12 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	useKeepEntries(
 		!busy &&
 			(description.trim() !== (start?.description ?? prefill.description ?? '').trim() ||
-				amountCents !== (start?.amountCents ?? 0)),
+				amountCents !== (start?.amountCents ?? 0) ||
+				chosenCategory !== (start?.category ?? prefill.category ?? null) ||
+				day !== (start?.day ?? today) ||
+				(!before && payerId !== flat.memberId) ||
+				excluded.length !== startExcluded.length ||
+				excluded.some((id) => !startExcluded.includes(id))),
 	);
 
 	const participantIds = participants.map((member) => member.id);

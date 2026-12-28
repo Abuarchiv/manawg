@@ -24,7 +24,7 @@ settled.
   - What flatmates owe each other is folded away on the Money page, and the sheet of a flatmate shows
     what is open between the two of you.
   - Whoever is alone in a flat finds the invitation on the start page.
-  - Closing a new expense or chore with something entered asks first, also on a swipe or the back
+  - Closing an expense or a chore with unsaved changes asks first, also on a swipe or the back
     button.
   - Android: the system dialogs have the colours and shape of the app. A notice no longer covers the
     round button, and titles keep the hook of a ş or ç.

@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, use, useState } from 'react';
 import { type LayoutChangeEvent, useWindowDimensions, View } from 'react-native';
 import { GroceryPhoto } from '~/components/grocery-photo';
-import { LONG_PRESS_MS, Tappable, Typography } from '~/components/ui';
+import { LONG_PRESS_MS, nameLines, Tappable, Typography } from '~/components/ui';
 import { FONT, GUTTER, RADIUS, useColors } from '~/lib/theme';
 
 const GAP_X = 8;
@@ -92,7 +92,7 @@ export function Tile({
 		<View style={{ alignItems: 'center', minHeight: 44, paddingTop: 6, paddingBottom: 4 }}>
 			<Typography
 				variant="meta"
-				numberOfLines={2}
+				numberOfLines={nameLines()}
 				style={[
 					{ fontFamily: FONT.semibold, textAlign: 'center' },
 					struck && { textDecorationLine: 'line-through' },

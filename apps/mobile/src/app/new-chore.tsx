@@ -24,6 +24,8 @@ import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
 
+const WEEKLY: Cadence = { count: 1, unit: 'weeks' };
+
 /** Seven days from today on, for the first due date; with a later day the last week that has it. */
 function firstDays(today: string, preset: string) {
 	const first = weekdayIndex(today);
@@ -55,19 +57,26 @@ export default function NewChore() {
 		dueDay?: string;
 	}>();
 	const prefilled = typeof params.title === 'string' ? params.title.slice(0, CHORE_TITLE_MAX) : '';
-	const suggested = suggestedCadence(params.intervalDays, params.recurrenceType);
+	const rhythm = suggestedCadence(params.intervalDays, params.recurrenceType) ?? WEEKLY;
 
 	const [values, setValues] = useState<Omit<ChoreValues, 'dueDay'>>({
 		title: prefilled,
 		memberId: flat.memberId,
-		cadence: suggested ?? { count: 1, unit: 'weeks' },
+		cadence: rhythm,
 	});
 	const today = berlinDayKey(new Date());
 	const preset = params.dueDay && params.dueDay > today ? params.dueDay : today;
 	const [dueDay, setDueDay] = useState(preset);
 	const [busy, setBusy] = useState(false);
 	const problem = useChoreProblem();
-	useKeepEntries(!busy && values.title.trim() !== prefilled.trim());
+	useKeepEntries(
+		!busy &&
+			(values.title.trim() !== prefilled.trim() ||
+				values.memberId !== flat.memberId ||
+				values.cadence.count !== rhythm.count ||
+				values.cadence.unit !== rhythm.unit ||
+				dueDay !== preset),
+	);
 
 	async function save() {
 		show(null);

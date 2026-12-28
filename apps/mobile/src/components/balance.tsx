@@ -147,7 +147,7 @@ function OpenPayment({ debt, onSettle }: { debt: OwnDebt; onSettle: () => void }
 		<Row label={`${title}, ${amount}`} hint={t('expenses-debts.settle.button')} onPress={onSettle}>
 			<MemberAvatar name={debt.name} size={FACE.row} />
 			<View style={{ flex: 1, minWidth: 0 }}>
-				<Typography variant="meta" color="mutedForeground">
+				<Typography variant="meta" color="mutedForeground" android_hyphenationFrequency="normal">
 					{title}
 				</Typography>
 				<Typography variant="amount">{amount}</Typography>
@@ -175,7 +175,7 @@ export function SettleRow({ debt }: { debt: SimplifiedDebt }) {
 	return (
 		<Row>
 			<FacePair from={debt.fromName} to={debt.toName} />
-			<Typography variant="strong" style={{ flex: 1 }}>
+			<Typography variant="strong" android_hyphenationFrequency="normal" style={{ flex: 1 }}>
 				{t('expenses-debts.debtLine', {
 					debtorSelf: 'no',
 					debtor: debt.fromName,

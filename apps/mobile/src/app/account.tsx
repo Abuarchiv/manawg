@@ -11,6 +11,7 @@ import {
 	Button,
 	ErrorText,
 	MemberAvatar,
+	nameLines,
 	Row,
 	RowWords,
 	Tappable,
@@ -179,7 +180,7 @@ function Flatmates() {
 							<MemberAvatar name={member.name} size={FACE.strip} />
 							<Typography
 								variant="meta"
-								numberOfLines={2}
+								numberOfLines={nameLines()}
 								style={{ fontFamily: FONT.semibold, textAlign: 'center', maxWidth: 88 * fontScale }}
 							>
 								{member.name}

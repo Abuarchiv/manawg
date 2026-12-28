@@ -8,7 +8,7 @@ import { getExpenseImpact } from '@/features/expenses/expense-impact';
 import type { Expense } from '@/features/expenses/expense-types';
 import { Glyph } from '~/components/glyph';
 import { PersonThing } from '~/components/person-thing';
-import { Row, Typography } from '~/components/ui';
+import { nameLines, Row, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
@@ -66,7 +66,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 				style={{ flex: 1, minWidth: 0 }}
 			>
 				<View style={styles.title}>
-					<Typography variant="strong" numberOfLines={2} style={{ flex: 1, minWidth: 0 }}>
+					<Typography variant="strong" numberOfLines={nameLines()} style={{ flex: 1, minWidth: 0 }}>
 						{description}
 					</Typography>
 					<Typography variant="amount" style={{ flexShrink: 0 }}>

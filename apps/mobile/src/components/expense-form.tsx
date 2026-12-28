@@ -9,7 +9,7 @@ import type { Thing as ThingName } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph } from '~/components/glyph';
 import { Thing } from '~/components/thing';
-import { ErrorText, MemberAvatar, Tappable, Typography } from '~/components/ui';
+import { ErrorText, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
@@ -258,7 +258,7 @@ function FaceTile({
 			</View>
 			<Typography
 				variant="meta"
-				numberOfLines={2}
+				numberOfLines={nameLines()}
 				style={{
 					fontFamily: selected ? FONT.semibold : FONT.regular,
 					maxWidth: '100%',

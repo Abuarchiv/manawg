@@ -53,7 +53,9 @@ export function PaymentRow({ payment }: { payment: ExpensePaymentInput }) {
 		<>
 			<FacePair from={from} to={to} />
 			<View style={{ flex: 1, minWidth: 0 }}>
-				<Typography variant="strong">{line}</Typography>
+				<Typography variant="strong" android_hyphenationFrequency="normal">
+					{line}
+				</Typography>
 				<Typography variant="meta" color="mutedForeground">
 					{[day, t('expenses-debts.cash.title')].filter(Boolean).join(', ')}
 				</Typography>
