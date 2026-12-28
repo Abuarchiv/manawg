@@ -23,7 +23,7 @@ export default {
 		offline: 'Hiervoor heb je verbinding nodig.',
 		failed: 'Kon niet worden verzonden. Probeer het zo nog eens.',
 		behind:
-			'{self, select, yes {Jij zou nu aan de beurt zijn om te betalen.} other {{name} zou nu aan de beurt zijn om te betalen.}}',
+			'{self, select, yes {Jij bent aan de beurt om te betalen.} other {{name} is aan de beurt om te betalen.}}',
 	},
 	suggestions: {
 		lowStock: 'Bijna op',

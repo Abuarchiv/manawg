@@ -91,7 +91,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Mot de passe',
-		optional: 'Facultatif, le code par e-mail suffit',
 		explain: 'Nous enverrons un lien à {email}. Il te permet de définir un nouveau mot de passe.',
 		submit: 'Envoyer le lien',
 		sent: 'Nous avons envoyé à {email} un lien pour définir ou modifier ton mot de passe.',
@@ -110,7 +109,7 @@ export default {
 		failed: 'Impossible de modifier l’adresse pour le moment. Réessaie plus tard.',
 	},
 	signOut: {
-		account: 'Se déconnecter du compte',
+		account: 'Se déconnecter',
 		everywhere: 'Se déconnecter de tous les appareils',
 		everywhereTitle: 'Se déconnecter de tous les appareils\u00a0?',
 		everywhereText: 'Il faudra te reconnecter partout, aussi sur cet appareil.',
@@ -196,7 +195,7 @@ export default {
 		leaveTitle: 'Quitter la coloc',
 		leaveHint: 'Tu quittes la coloc. Les saisies et les montants à régler restent.',
 		leaveLastMember:
-			'Tu es le seul membre actif. Tu ne pourras partir que lorsqu’un autre membre sera actif. Pour te déconnecter uniquement sur cet appareil, utilise «\u00a0Se déconnecter du compte\u00a0» ci-dessus.',
+			'Tu es le seul membre actif. Tu ne pourras partir que lorsqu’un autre membre sera actif. Pour te déconnecter uniquement sur cet appareil, utilise «\u00a0Se déconnecter\u00a0» ci-dessus.',
 		deleteHintAdmin:
 			'Supprime définitivement toute la coloc et toutes ses données (dépenses, listes, annonces) pour tous les membres.',
 		adminOnlyDelete: 'Seuls les admins peuvent supprimer la coloc.',
@@ -351,7 +350,7 @@ export default {
 		sections: {
 			members: 'Membres',
 			expenses: 'Dépenses',
-			expensePayments: 'Paiements en espèces',
+			expensePayments: 'Paiements',
 			recurringExpenses: 'Frais fixes',
 			shoppingItems: 'Courses',
 			chores: 'Planning ménage',
@@ -384,7 +383,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Tu recevras un récapitulatif final par e-mail.} other {{name} recevra un récapitulatif final par e-mail.}}',
 		adminRequired:
-			'{mode, select, leave {Cède d’abord le rôle d’admin, puis tu pourras quitter la coloc. Pour te déconnecter uniquement sur cet appareil, utilise «\u00a0Se déconnecter du compte\u00a0» ci-dessus.} other {Seul un admin peut le faire, et un admin doit céder son rôle avant de partir.}}',
+			'{mode, select, leave {Cède d’abord le rôle d’admin, puis tu pourras quitter la coloc. Pour te déconnecter uniquement sur cet appareil, utilise «\u00a0Se déconnecter\u00a0» ci-dessus.} other {Seul un admin peut le faire, et un admin doit céder son rôle avant de partir.}}',
 		saveFailed:
 			'{mode, select, leave {Le départ n’a pas fonctionné, tu es toujours dans la coloc. Réessaie.} other {Impossible d’enregistrer le départ. Réessaie.}}',
 		cancelLeaveLabel: 'Annuler le départ de la coloc',

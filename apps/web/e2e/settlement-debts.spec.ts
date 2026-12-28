@@ -401,11 +401,11 @@ test.describe('debt settle error notice', () => {
 		).toBeVisible();
 		await expect(dialog.getByRole('radio', { name: /Ganzer Betrag.*15,00\s€/ })).toBeChecked();
 		await expect(dialog.getByText('Danach ist bei Mina nichts mehr offen')).toBeVisible();
-		await expect(dialog.getByText('1 Ausgabe im Teilbetrag')).toHaveCount(0);
 		// Hovering waits until the sheet has come to rest.
 		await dialog.getByRole('button', { name: /^15,00\s€ als bezahlt eintragen$/ }).hover();
-		await dialog.getByRole('radio', { name: /Teilbetrag.*10,00\s€/ }).check({ force: true });
-		await expect(dialog.getByText('1 Ausgabe im Teilbetrag')).toBeVisible();
+		await dialog
+			.getByRole('radio', { name: /Nur einzelne Ausgaben.*10,00\s€/ })
+			.check({ force: true });
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();

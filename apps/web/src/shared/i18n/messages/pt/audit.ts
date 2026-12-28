@@ -48,10 +48,10 @@ export default {
 		feed: `${v('acertaste', 'acertou')} {count, plural, =0 {# partes por pagar} one {# parte por pagar} other {# partes por pagar}}.`,
 	},
 	expenseDebtSettledManual: {
-		feed: `${v('registaste', 'registou')} um pagamento em dinheiro de {amount}.`,
+		feed: '{self, select, yes {registaste} other {registou}} um pagamento de {amount}.',
 	},
 	expenseDebtSettledManualVoided: {
-		feed: `${v('anulaste', 'anulou')} um pagamento em dinheiro de {amount}.`,
+		feed: '{self, select, yes {anulaste} other {anulou}} um pagamento de {amount}.',
 	},
 	expenseReminderSent: {
 		feed: `${v('enviaste', 'enviou')} um lembrete a {debtorName} sobre os valores por pagar a {creditorName}.`,

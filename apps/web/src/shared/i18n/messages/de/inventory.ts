@@ -91,7 +91,7 @@ export default {
 		name: 'Name',
 		namePlaceholder: 'z. B. Nudeln',
 		quantity: 'Menge',
-		threshold: 'Nachkaufen ab',
+		threshold: 'Nachkaufen bei',
 		unit: 'Einheit',
 		category: 'Kategorie',
 		hintCreateLow: 'Kommt beim Speichern direkt auf die Einkaufsliste.',

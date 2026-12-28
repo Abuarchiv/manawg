@@ -25,7 +25,7 @@ export default {
 		splid: { title: 'Splid', hint: 'CSV-bestand' },
 		tricount: { title: 'Tricount', hint: 'Sla de spreadsheet op als CSV' },
 		settleup: { title: 'Settle Up', hint: 'CSV-bestand' },
-		screenshot: { title: 'Screenshot', hint: 'Foto of schermafbeelding' },
+		screenshot: { title: 'Foto of screenshot', hint: 'Kassabon of lijst' },
 	},
 	input: {
 		headingImage: 'Welke afbeelding?',
@@ -33,7 +33,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Screenshot kiezen',
 			fallback: 'Afbeelding kiezen',
-			hint: 'Foto of schermafbeelding tot 10 MB, alleen bedragen in euro',
+			hint: 'Foto of screenshot tot 10 MB, alleen bedragen in euro',
 			change: 'Andere afbeelding kiezen',
 			running: 'De afbeelding wordt gelezen. Dit kan tot 30 seconden duren.',
 			summary: 'Resultaat controleren of verbeteren',

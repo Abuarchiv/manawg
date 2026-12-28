@@ -198,7 +198,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Önce yönetici rolünü etkin bir üyeye devret, sonra evden ayrılabilirsin. Yalnızca bu cihazda oturumu kapatmak istiyorsan yukarıdaki “Hesaptan çıkış yap” seçeneğini kullan.} other {Diğer üyeleri yalnızca etkin yöneticiler devre dışı bırakabilir. Yönetici üyelikleri devre dışı bırakılamaz. Etkin bir yöneticiye başvur.}}',
+			'{mode, select, leave {Önce yönetici rolünü etkin bir üyeye devret, sonra evden ayrılabilirsin. Yalnızca bu cihazda oturumu kapatmak istiyorsan yukarıdaki “Çıkış yap” seçeneğini kullan.} other {Diğer üyeleri yalnızca etkin yöneticiler devre dışı bırakabilir. Yönetici üyelikleri devre dışı bırakılamaz. Etkin bir yöneticiye başvur.}}',
 		saveFailed:
 			'{mode, select, leave {Evden ayrılamadın. Üyeliğin olduğu gibi kalıyor. Tekrar dene.} other {Evden ayrılma kaydedilemedi. Tekrar dene.}}',
 		title:

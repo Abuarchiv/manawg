@@ -199,7 +199,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Prima passa il ruolo di admin a un membro attivo, poi potrai lasciare la casa. Se vuoi solo uscire su questo dispositivo, usa «Esci dall’account» qui sopra.} other {Solo gli admin attivi possono disattivare altri membri. Gli admin non si possono disattivare. Chiedi a un admin attivo.}}',
+			'{mode, select, leave {Prima passa il ruolo di admin a un membro attivo, poi potrai lasciare la casa. Se vuoi solo uscire su questo dispositivo, usa «Esci» qui sopra.} other {Solo gli admin attivi possono disattivare altri membri. Gli admin non si possono disattivare. Chiedi a un admin attivo.}}',
 		saveFailed:
 			'{mode, select, leave {Impossibile lasciare la casa. Fai ancora parte della casa. Riprova.} other {Impossibile salvare l’uscita dalla casa. Riprova.}}',
 		title:

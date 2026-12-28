@@ -35,7 +35,6 @@ export function PasswordChangeRow({ email }: { email: string }) {
 		<>
 			<RowButton
 				label={t('passwordChange.row')}
-				detail={t('passwordChange.optional')}
 				onClick={() => {
 					setError(null);
 					setSent(null);

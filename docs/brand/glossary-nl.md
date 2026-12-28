@@ -43,7 +43,7 @@ Terms used in the Dutch interface. The tone is informal ("je/jij"). Keep new str
 | offen (Betrag) | openstaand | |
 | ausgleichen, ausgeglichen | vereffenen, vereffend | Between people: "quitte" |
 | Saldo | saldo | Plural "saldi" |
-| Barzahlung | contante betaling | |
+| Zahlung | betaling | |
 | stornieren | terugdraaien | Never "annuleren", which is the Cancel button |
 | Speichern, Abbrechen | Opslaan, Annuleren | |
 | Bearbeiten, Ändern | Bewerken, Wijzigen | "Bewerken" for an item, "Wijzigen" for a setting |

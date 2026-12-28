@@ -72,7 +72,7 @@ export default {
 		gets: '{self, select, yes {bekommst} other {bekommt}} {amount}',
 		owes: '{self, select, yes {schuldest} other {schuldet}} {amount}',
 		settled: 'ausgeglichen',
-		others: 'Weitere Zahlungen in der WG',
+		others: 'Offen zwischen anderen',
 		statement: 'Abrechnung',
 	},
 	settle: {
@@ -81,13 +81,12 @@ export default {
 		checking: 'Prüft…',
 		checkFailed: 'Prüfung fehlgeschlagen. Versuche es gleich erneut.',
 		noDirectSplits:
-			'Zu diesem Betrag gehören keine einzelnen Ausgaben. Trag ihn als Barzahlung ein.',
+			'Zu diesem Betrag gehören keine einzelnen Ausgaben. Trag den ganzen Betrag ein.',
 		recorded: '{amount} {fromSelf, select, yes {an {to}} other {von {from}}} eingetragen.',
 		recordedWithRemaining:
 			'{amount} {fromSelf, select, yes {an {to}} other {von {from}}} eingetragen. {remaining} sind noch offen.',
 		nothingOpen: 'Zwischen euch ist nichts mehr offen.',
 		nothingRecorded: 'Keine Zahlung eingetragen. Die offenen Ausgaben werden neu geladen.',
-		cashRecorded: '{amount} bar {fromSelf, select, yes {an {to}} other {von {from}}} eingetragen.',
 	},
 	review: {
 		title: 'Zahlung eintragen',
@@ -103,11 +102,9 @@ export default {
 		recorded: 'Eingetragen',
 		howMuch:
 			'{fromSelf, select, yes {Wie viel hast du bezahlt?} other {Wie viel hat {from} bezahlt?}}',
-		part: 'Teilbetrag',
-		partDetail: 'Einzelne Ausgaben',
+		part: 'Nur einzelne Ausgaben',
 		all: 'Ganzer Betrag',
 		shares: '{count, plural, one {# Ausgabe} other {# Ausgaben}}',
-		sharesOfPart: '{count, plural, one {# Ausgabe} other {# Ausgaben}} im Teilbetrag',
 		sharesToggle:
 			'{count, plural, one {# Ausgabe} other {# Ausgaben}} {open, select, yes {ausblenden} other {anzeigen}}',
 		show: 'Anzeigen',
@@ -121,23 +118,23 @@ export default {
 		recordPaid: '{amount}\nals bezahlt eintragen',
 	},
 	cash: {
-		listTitle: 'Barzahlungen',
-		title: 'Barzahlung',
+		listTitle: 'Zahlungen',
+		title: 'Zahlung',
 		paidAt: 'Bezahlt',
 		line: '{fromSelf, select, yes {Du} other {{from}}} an {toSelf, select, yes {dich} other {{to}}}',
 		void: 'Stornieren',
 		voidAria: 'Stornieren: {amount} von {from} an {to}',
-		voidTitle: 'Barzahlung stornieren?',
+		voidTitle: 'Zahlung stornieren?',
 		voidBody:
-			'Die Barzahlung über {amount} von {from} an {to} wird storniert, die Schuld ist danach wieder offen. Stimmt nur der Betrag nicht, trage die Zahlung danach neu ein.',
+			'Die Zahlung über {amount} von {from} an {to} wird storniert, die Schuld ist danach wieder offen. Stimmt nur der Betrag nicht, trage die Zahlung danach neu ein.',
 		voidKeyUnavailable:
 			'Die Stornierung konnte nicht sicher gespeichert werden. Versuche es erneut.',
-		voided: 'Barzahlung storniert: {amount} von {from} an {to}.',
+		voided: 'Zahlung storniert: {amount} von {from} an {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'Zahlung konnte nicht eingetragen werden',
-		voidSubject: 'Barzahlung konnte nicht storniert werden',
+		voidSubject: 'Zahlung konnte nicht storniert werden',
 		settlementChanged:
 			'Die offenen Beträge haben sich geändert. Prüfe die Zahlung erneut, bevor du sie einträgst.',
 		reviewRequired: 'Prüfe zuerst die betroffenen Ausgaben und den Betrag.',
@@ -146,7 +143,7 @@ export default {
 		notPartyToPayment: 'Du bist an dieser Zahlung nicht beteiligt.',
 		invalidRequest: 'Die Anfrage war ungültig.',
 		amountInvalid: 'Der Betrag ist ungültig.',
-		paymentNotFound: 'Diese Barzahlung gibt es nicht mehr.',
-		paymentVoided: 'Diese Barzahlung ist schon storniert.',
+		paymentNotFound: 'Diese Zahlung gibt es nicht mehr.',
+		paymentVoided: 'Diese Zahlung ist schon storniert.',
 	},
 } as const;

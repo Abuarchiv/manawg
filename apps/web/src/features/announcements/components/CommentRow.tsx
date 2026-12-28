@@ -21,6 +21,7 @@ import { cn } from '@/shared/lib/cn';
 import { actionLabelSubject } from './action-label-subject';
 import type { AnnouncementComment } from './announcement-types';
 import { CommentDeleteDialog } from './CommentDeleteDialog';
+import { AuthorName } from './PostAuthor';
 import { withLinks } from './PostText';
 import { useCommentDraft } from './use-comment-draft';
 import { useCopyText } from './use-copy-text';
@@ -130,7 +131,9 @@ export function CommentRow({
 						continues && !sending && 'sr-only',
 					)}
 				>
-					<span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{authorName}</span>
+					<span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+						<AuthorName memberId={comment.memberId} name={authorName} />
+					</span>
 					{sending ? (
 						<output className="inline-flex items-center gap-1.5 text-muted-foreground">
 							<Spinner className="size-3" /> {t('comment.sending')}

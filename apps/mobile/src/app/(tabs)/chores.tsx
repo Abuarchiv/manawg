@@ -141,7 +141,6 @@ function Plan({ chores, completion }: { chores: Chore[]; completion: Completion 
 	const overdue = group('overdue');
 	const planned = group('next').filter((chore) => chore !== next);
 	const quiet = dueToday.length === 0;
-	const nothingForMe = !lead;
 	const days = [...new Set(planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)))].sort((a, b) =>
 		(a || 'z').localeCompare(b || 'z'),
 	);
@@ -166,22 +165,18 @@ function Plan({ chores, completion }: { chores: Chore[]; completion: Completion 
 	);
 	return (
 		<>
-			{!quiet || nothingForMe ? (
+			{!quiet || !first ? (
 				<Moving>
-					<Section title={t(nothingForMe ? 'chores.page.nothingForMe' : 'chores.groups.today')}>
+					<Section title={t(quiet ? 'chores.page.nothingForMe' : 'chores.groups.today')}>
 						{quiet ? (
-							next ? (
-								<Rows completion={completion} chores={[next]} />
-							) : (
-								<Typography color="mutedForeground">{t('chores.page.noOwnChore')}</Typography>
-							)
+							<Typography color="mutedForeground">{t('chores.page.noOwnChore')}</Typography>
 						) : (
 							<Rows completion={completion} chores={dueToday} lead={lead} />
 						)}
 					</Section>
 				</Moving>
 			) : null}
-			{!quiet && next ? (
+			{next ? (
 				<Moving>
 					<Section title={t('chores.page.nextForMe')}>
 						<Rows completion={completion} chores={[next]} />

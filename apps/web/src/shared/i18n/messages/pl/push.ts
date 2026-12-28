@@ -50,20 +50,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Przypomnienie',
-		body: '{amount} dla: {creditor}, nadal do zapłaty.',
+		body: 'Masz jeszcze do oddania {amount}, dla: {creditor}.',
 		bodyAged:
-			'{amount} dla: {creditor}, do zapłaty od {days, plural, one {jednego dnia} few {{days, number, ::group-off} dni} many {{days, number, ::group-off} dni} other {{days, number, ::group-off} dnia}}.',
+			'Masz jeszcze do oddania {amount}, dla: {creditor}, od {days, plural, one {jednego dnia} few {{days, number, ::group-off} dni} many {{days, number, ::group-off} dni} other {{days, number, ::group-off} dnia}}.',
 	},
 	debtSettled: {
 		title: 'Zapisano rozliczenie',
 		received: '{actorName} potwierdza otrzymanie {amount} od ciebie.',
 		paid: '{actorName} oddaje ci {amount}. Jeśli to się nie zgadza, otwórz wydatek i oznacz udział ponownie jako otwarty.',
 		paidCash:
-			'{actorName} oddaje ci {amount}. Jeśli to się nie zgadza, cofnij płatność w sekcji Finanse > Płatności gotówką.',
+			'{actorName} oddaje ci {amount}. Jeśli to się nie zgadza, cofnij płatność w sekcji Finanse > Płatności.',
 	},
 	paymentVoided: {
-		title: 'Cofnięta płatność gotówką',
-		body: '{actorName} cofa płatność gotówką na kwotę {amount}. Kwota znów jest do zapłaty.',
+		title: 'Cofnięta płatność',
+		body: '{actorName} cofa płatność na kwotę {amount}. Kwota znów jest do zapłaty.',
 	},
 	importCompleted: {
 		title: 'Import zakończony',

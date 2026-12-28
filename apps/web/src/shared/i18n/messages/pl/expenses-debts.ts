@@ -75,7 +75,7 @@ export default {
 		gets: '{self, select, yes {dostajesz} other {dostaje}} {amount}',
 		owes: '{self, select, yes {oddajesz} other {oddaje}} {amount}',
 		settled: 'rozliczone',
-		others: 'Inne płatności w mieszkaniu',
+		others: 'Otwarte u innych osób',
 		statement: 'Bilans',
 	},
 	settle: {
@@ -83,15 +83,12 @@ export default {
 		buttonAria: 'Rozlicz: {debtor} → {creditor}, {amount}',
 		checking: 'Sprawdzanie…',
 		checkFailed: 'Nie udało się sprawdzić płatności. Spróbuj ponownie za chwilę.',
-		noDirectSplits:
-			'Ta kwota nie należy do żadnego pojedynczego wydatku. Zapisz ją jako płatność gotówką.',
+		noDirectSplits: 'Ta kwota nie należy do żadnego pojedynczego wydatku. Zapisz całą kwotę.',
 		recorded: 'Zapisano: {amount}, {fromSelf, select, yes {dla: {to}} other {od: {from}}}.',
 		recordedWithRemaining:
 			'Zapisano: {amount}, {fromSelf, select, yes {dla: {to}} other {od: {from}}}. Do zapłaty zostaje {remaining}.',
 		nothingOpen: 'Nie ma już między wami nic do zapłaty.',
 		nothingRecorded: 'Nie zapisano płatności. Otwarte wydatki wczytują się ponownie.',
-		cashRecorded:
-			'Zapisano gotówkę: {amount}, {fromSelf, select, yes {dla: {to}} other {od: {from}}}.',
 	},
 	review: {
 		title: 'Zapisz płatność',
@@ -106,12 +103,9 @@ export default {
 		restNone: '{paid, select, yes {Teraz} other {Potem}} nic nie zostaje do zapłaty {where}',
 		recorded: 'Zapisane',
 		howMuch: '{fromSelf, select, yes {Ile płacisz?} other {Ile płaci {from}?}}',
-		part: 'Część kwoty',
-		partDetail: 'Pojedyncze wydatki',
+		part: 'Tylko pojedyncze wydatki',
 		all: 'Cała kwota',
 		shares: '{count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}}',
-		sharesOfPart:
-			'{count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}} w kwocie częściowej',
 		sharesToggle:
 			'{open, select, yes {Ukryj} other {Pokaż}} {count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}}',
 		show: 'Pokaż',
@@ -125,22 +119,22 @@ export default {
 		recordPaid: 'Oznacz {amount} jako zapłacone',
 	},
 	cash: {
-		listTitle: 'Płatności gotówką',
-		title: 'Płatność gotówką',
+		listTitle: 'Płatności',
+		title: 'Płatność',
 		paidAt: 'Zapłacono',
 		line: '{fromSelf, select, yes {Ty} other {{from}}} → {toSelf, select, yes {ty} other {{to}}}',
 		void: 'Cofnij',
 		voidAria: 'Cofnij: {amount}, od: {from}, dla: {to}',
-		voidTitle: 'Cofnąć płatność gotówką?',
+		voidTitle: 'Cofnąć płatność?',
 		voidBody:
-			'Płatność gotówką {amount}, od: {from}, dla: {to}, zostanie cofnięta, a kwota będzie znów do zapłaty. Jeśli błędna jest tylko kwota, zapisz potem płatność od nowa.',
+			'Płatność {amount}, od: {from}, dla: {to}, zostanie cofnięta, a kwota będzie znów do zapłaty. Jeśli błędna jest tylko kwota, zapisz potem płatność od nowa.',
 		voidKeyUnavailable: 'Nie udało się bezpiecznie zapisać cofnięcia. Spróbuj ponownie.',
-		voided: 'Cofnięto płatność gotówką: {amount}, od: {from}, dla: {to}.',
+		voided: 'Cofnięto płatność: {amount}, od: {from}, dla: {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'Nie udało się zapisać płatności',
-		voidSubject: 'Nie udało się cofnąć płatności gotówką',
+		voidSubject: 'Nie udało się cofnąć płatności',
 		settlementChanged: 'Otwarte kwoty się zmieniły. Przed zapisaniem sprawdź płatność jeszcze raz.',
 		reviewRequired: 'Najpierw sprawdź powiązane wydatki i kwotę.',
 		memberNotInWg: 'Co najmniej jedna osoba nie należy już do tego mieszkania.',
@@ -148,7 +142,7 @@ export default {
 		notPartyToPayment: 'Ta płatność cię nie dotyczy.',
 		invalidRequest: 'Żądanie było nieprawidłowe.',
 		amountInvalid: 'Kwota jest nieprawidłowa.',
-		paymentNotFound: 'Ta płatność gotówką już nie istnieje.',
-		paymentVoided: 'Ta płatność gotówką jest już cofnięta.',
+		paymentNotFound: 'Ta płatność już nie istnieje.',
+		paymentVoided: 'Ta płatność jest już cofnięta.',
 	},
 } satisfies Catalog<typeof de>;

@@ -75,6 +75,7 @@ export default {
 			chores: '{self, select, yes {hast} other {hat}} {count} Aufgaben im Putzplan angelegt.',
 		},
 		by: '{self, select, yes {Von dir} other {Von {name}}}',
+		paidBy: '{self, select, yes {Du zahlst} other {{name} zahlt}}',
 		answered:
 			'{self, select, yes {hast} other {hat}} auf {whose, select, yours {deinen Beitrag} own {den eigenen Beitrag} none {einen Beitrag} other {den Beitrag von {name}}} geantwortet.',
 		answers: '{count, plural, one {# Antwort} other {# Antworten}}',

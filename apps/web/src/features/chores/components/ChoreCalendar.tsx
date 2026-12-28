@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -28,7 +28,7 @@ type NameOf = (chore: PlanChore) => string | null;
 /** Faces beside each other below a day; more people than that become a number. */
 const FACES = 2;
 
-/** Whose turn it is on the day. One that is through shows a check, an event adds a dot. */
+/** Whose turn it is on the day. One that is through shows a check, one with something else on it a dot. */
 function DayMark({
 	day,
 	nameOf,
@@ -77,13 +77,8 @@ function DayMark({
 					</span>
 				)
 			)}
-			{event && (
-				<span
-					className={cn(
-						'size-1.5 rounded-full bg-foreground',
-						names.length + day.done.length > 0 && 'ml-1.5 max-[350px]:ml-2.5',
-					)}
-				/>
+			{(event || day.expected.length > 0) && names.length + day.done.length === 0 && (
+				<span className="size-1.5 rounded-full bg-foreground" />
 			)}
 		</span>
 	);
@@ -167,33 +162,31 @@ function WeekDays({
 }
 
 /**
- * The week in one narrow line: whose turn it is on every day, and a dot where an event is. A
- * tap on a day narrows the plan to it, a swipe shows the next week.
+ * The week in one narrow line: whose turn it is on every day, and a dot for an event or a
+ * round to come. A tap on a day narrows the plan to it, a swipe or the arrow to the next week.
  */
 export function ChoreCalendar({
 	weeks,
+	turned,
+	onTurn,
 	action,
 	...days
 }: CalendarProps & {
 	weeks: PlanDay<PlanChore>[][];
+	/** The next week is in front. */
+	turned: boolean;
+	onTurn: (turned: boolean) => void;
 	/** The way to the whole month. */
 	action: ReactNode;
 }) {
 	const t = useTranslations('chores.week');
 	const locale = useLocale() as Locale;
-	const [turned, setTurned] = useState(false);
 	const blockRef = useRef<HTMLDivElement>(null);
-	const { leafRef, handlers } = useLeafTurn(turned, turn);
-
-	function turn(next: boolean) {
-		// The picked day is on the leaf that leaves.
-		days.onSelect(null);
-		setTurned(next);
-	}
+	const { leafRef, handlers } = useLeafTurn(turned, onTurn);
 
 	/** The pressed arrow goes away with its leaf, so the focus moves on to the arrow that turns back. */
 	function turnByArrow(next: boolean) {
-		turn(next);
+		onTurn(next);
 		requestAnimationFrame(() =>
 			blockRef.current
 				?.querySelector<HTMLElement>(':scope > :not([inert]) [data-turn]')

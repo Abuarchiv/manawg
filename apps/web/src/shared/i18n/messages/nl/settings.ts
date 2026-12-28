@@ -90,7 +90,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Wachtwoord',
-		optional: 'Optioneel, de code per e-mail is genoeg',
 		explain: 'We sturen een link naar {email}. Daarmee stel je een nieuw wachtwoord in.',
 		submit: 'Link sturen',
 		sent: 'We hebben een link om je wachtwoord in te stellen of te wijzigen naar {email} gestuurd.',
@@ -109,7 +108,7 @@ export default {
 		failed: 'Het adres kon nu niet worden gewijzigd. Probeer het later opnieuw.',
 	},
 	signOut: {
-		account: 'Uitloggen bij account',
+		account: 'Uitloggen',
 		everywhere: 'Uitloggen op alle apparaten',
 		everywhereTitle: 'Uitloggen op alle apparaten?',
 		everywhereText: 'Je moet daarna overal opnieuw inloggen, ook op dit apparaat.',
@@ -195,7 +194,7 @@ export default {
 		leaveTitle: 'Huis verlaten',
 		leaveHint: 'Je verhuist. Invoer en openstaande bedragen blijven bewaard.',
 		leaveLastMember:
-			'Je bent het laatste actieve lid. Je kunt pas vertrekken als een ander lid actief is. Wil je alleen op dit apparaat uitloggen, gebruik dan hierboven “Uitloggen bij account”.',
+			'Je bent het laatste actieve lid. Je kunt pas vertrekken als een ander lid actief is. Wil je alleen op dit apparaat uitloggen, gebruik dan hierboven “Uitloggen”.',
 		deleteHintAdmin:
 			'Verwijdert het hele huis en alle gegevens (uitgaven, lijsten, prikbord) definitief voor alle leden.',
 		adminOnlyDelete: 'Alleen beheerders kunnen het huis verwijderen.',
@@ -348,7 +347,7 @@ export default {
 		sections: {
 			members: 'Leden',
 			expenses: 'Uitgaven',
-			expensePayments: 'Contante betalingen',
+			expensePayments: 'Betalingen',
 			recurringExpenses: 'Vaste lasten',
 			shoppingItems: 'Bood\u00adschappen',
 			chores: 'Schoonmaakrooster',
@@ -380,7 +379,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Je krijgt per e-mail een laatste overzicht.} other {{name} krijgt per e-mail een laatste overzicht.}}',
 		adminRequired:
-			'{mode, select, leave {Draag eerst de beheerdersrol over, daarna kun je het huis verlaten. Wil je alleen op dit apparaat uitloggen, gebruik dan hierboven “Uitloggen bij account”.} other {Alleen een beheerder kan dit doen, en een beheerder moet de rol overdragen voor het verhuizen.}}',
+			'{mode, select, leave {Draag eerst de beheerdersrol over, daarna kun je het huis verlaten. Wil je alleen op dit apparaat uitloggen, gebruik dan hierboven “Uitloggen”.} other {Alleen een beheerder kan dit doen, en een beheerder moet de rol overdragen voor het verhuizen.}}',
 		saveFailed:
 			'{mode, select, leave {Vertrekken is niet gelukt, je zit nog in het huis. Probeer het opnieuw.} other {De verhuizing kon niet worden opgeslagen. Probeer het opnieuw.}}',
 		cancelLeaveLabel: 'Huis verlaten annuleren',

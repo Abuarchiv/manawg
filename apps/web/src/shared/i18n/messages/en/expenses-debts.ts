@@ -75,7 +75,7 @@ export default {
 		gets: '{self, select, yes {get} other {gets}} {amount}',
 		owes: '{self, select, yes {owe} other {owes}} {amount}',
 		settled: 'settled',
-		others: 'Other payments in the flat',
+		others: 'Open between others',
 		statement: 'Statement',
 	},
 	settle: {
@@ -83,14 +83,12 @@ export default {
 		buttonAria: 'Settle up: {debtor} to {creditor}, {amount}',
 		checking: 'Checking…',
 		checkFailed: 'The payment could not be checked. Try again in a moment.',
-		noDirectSplits: 'This amount belongs to no single expense. Record it as a cash payment.',
+		noDirectSplits: 'This amount belongs to no single expense. Record the full amount.',
 		recorded: '{amount} {fromSelf, select, yes {to {to}} other {from {from}}} recorded.',
 		recordedWithRemaining:
 			'{amount} {fromSelf, select, yes {to {to}} other {from {from}}} recorded. {remaining} is still open.',
 		nothingOpen: 'Nothing is open between you anymore.',
 		nothingRecorded: 'No payment recorded. The open expenses are being reloaded.',
-		cashRecorded:
-			'{amount} in cash {fromSelf, select, yes {to {to}} other {from {from}}} recorded.',
 	},
 	review: {
 		title: 'Record payment',
@@ -105,11 +103,9 @@ export default {
 		restNone: '{paid, select, yes {Now} other {After this,}} nothing is open {where}',
 		recorded: 'Recorded',
 		howMuch: '{fromSelf, select, yes {How much did you pay?} other {How much did {from} pay?}}',
-		part: 'Part of it',
-		partDetail: 'Single expenses',
+		part: 'Only single expenses',
 		all: 'Full amount',
 		shares: '{count, plural, one {# expense} other {# expenses}}',
-		sharesOfPart: '{count, plural, one {# expense} other {# expenses}} in the partial amount',
 		sharesToggle:
 			'{open, select, yes {Hide} other {Show}} {count, plural, one {# expense} other {# expenses}}',
 		show: 'Show',
@@ -123,22 +119,22 @@ export default {
 		recordPaid: 'Mark {amount} as paid',
 	},
 	cash: {
-		listTitle: 'Cash payments',
-		title: 'Cash payment',
+		listTitle: 'Payments',
+		title: 'Payment',
 		paidAt: 'Paid',
 		line: '{fromSelf, select, yes {You} other {{from}}} to {toSelf, select, yes {you} other {{to}}}',
 		void: 'Reverse',
 		voidAria: 'Reverse: {amount} from {from} to {to}',
-		voidTitle: 'Reverse cash payment?',
+		voidTitle: 'Reverse payment?',
 		voidBody:
-			'The cash payment of {amount} from {from} to {to} will be reversed, and the amount is open again. If only the amount is wrong, enter the payment again afterwards.',
+			'The payment of {amount} from {from} to {to} will be reversed, and the amount is open again. If only the amount is wrong, enter the payment again afterwards.',
 		voidKeyUnavailable: 'The reversal could not be saved reliably. Try again.',
-		voided: 'Cash payment reversed: {amount} from {from} to {to}.',
+		voided: 'Payment reversed: {amount} from {from} to {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'The payment could not be recorded',
-		voidSubject: 'The cash payment could not be reversed',
+		voidSubject: 'The payment could not be reversed',
 		settlementChanged:
 			'The open amounts have changed. Check the payment again before you record it.',
 		reviewRequired: 'Check the affected expenses and the amount first.',
@@ -147,7 +143,7 @@ export default {
 		notPartyToPayment: 'You are not involved in this payment.',
 		invalidRequest: 'The request was not valid.',
 		amountInvalid: 'The amount is not valid.',
-		paymentNotFound: 'This cash payment no longer exists.',
-		paymentVoided: 'This cash payment has already been reversed.',
+		paymentNotFound: 'This payment no longer exists.',
+		paymentVoided: 'This payment has already been reversed.',
 	},
 } satisfies Catalog<typeof de>;

@@ -73,7 +73,7 @@ export default {
 		coffee: 'Kaffee',
 		empty: 'Leer',
 		low: 'Bald leer',
-		threshold: 'Nachkaufen ab {count, number}',
+		threshold: 'Nachkaufen bei {count, number}',
 		less: 'Weniger {name}',
 		more: 'Mehr {name}',
 		toList: 'Auf die Liste',

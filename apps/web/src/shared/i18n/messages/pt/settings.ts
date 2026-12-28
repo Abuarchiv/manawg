@@ -90,7 +90,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Palavra-passe',
-		optional: 'Opcional, o código por e-mail é suficiente',
 		explain: 'Vamos enviar um link para {email}. Usa-o para definir uma palavra-passe nova.',
 		submit: 'Enviar link',
 		sent: 'Enviámos para {email} um link para definires ou alterares a palavra-passe.',
@@ -109,7 +108,7 @@ export default {
 		failed: 'Não foi possível alterar o endereço neste momento. Tenta mais tarde.',
 	},
 	signOut: {
-		account: 'Terminar sessão da conta',
+		account: 'Terminar sessão',
 		everywhere: 'Terminar sessão em todos os dispositivos',
 		everywhereTitle: 'Terminar sessão em todos os dispositivos?',
 		everywhereText: 'Terás de voltar a iniciar sessão em todos, também neste.',
@@ -195,7 +194,7 @@ export default {
 		leaveTitle: 'Sair da casa',
 		leaveHint: 'Sais de casa. Os registos e os valores por pagar mantêm-se.',
 		leaveLastMember:
-			'És o último membro ativo. Só podes sair quando houver outro membro ativo. Para terminares sessão apenas neste dispositivo, usa “Terminar sessão da conta” acima.',
+			'És o último membro ativo. Só podes sair quando houver outro membro ativo. Para terminares sessão apenas neste dispositivo, usa “Terminar sessão” acima.',
 		deleteHintAdmin:
 			'Elimina permanentemente toda a casa e todos os dados (despesas, listas, quadro de avisos) para todos os membros.',
 		adminOnlyDelete: 'Só os admins podem eliminar a casa.',
@@ -348,7 +347,7 @@ export default {
 		sections: {
 			members: 'Membros',
 			expenses: 'Despesas',
-			expensePayments: 'Pagamentos em dinheiro',
+			expensePayments: 'Pagamentos',
 			recurringExpenses: 'Despesas fixas',
 			shoppingItems: 'Compras',
 			chores: 'Escala de limpezas',
@@ -380,7 +379,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Vais receber um resumo final por e-mail.} other {{name} vai receber um resumo final por e-mail.}}',
 		adminRequired:
-			'{mode, select, leave {Passa primeiro a função de admin; depois podes sair da casa. Para terminares sessão apenas neste dispositivo, usa “Terminar sessão da conta” acima.} other {Só um admin o pode fazer, e um admin tem de passar a função antes de sair.}}',
+			'{mode, select, leave {Passa primeiro a função de admin; depois podes sair da casa. Para terminares sessão apenas neste dispositivo, usa “Terminar sessão” acima.} other {Só um admin o pode fazer, e um admin tem de passar a função antes de sair.}}',
 		saveFailed:
 			'{mode, select, leave {Não foi possível sair, continuas na casa. Tenta novamente.} other {Não foi possível guardar a saída. Tenta novamente.}}',
 		cancelLeaveLabel: 'Cancelar: sair da casa',

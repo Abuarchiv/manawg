@@ -76,7 +76,7 @@ export default {
 		gets: '{self, select, yes {ricevi} other {riceve}} {amount}',
 		owes: '{self, select, yes {devi} other {deve}} {amount}',
 		settled: 'saldato',
-		others: 'Altri pagamenti della casa',
+		others: 'Da saldare tra gli altri',
 		statement: 'Riepilogo',
 	},
 	settle: {
@@ -85,14 +85,12 @@ export default {
 		checking: 'Verifica…',
 		checkFailed: 'Impossibile verificare il pagamento. Riprova tra poco.',
 		noDirectSplits:
-			'Questo importo non appartiene a nessuna spesa singola. Registralo come pagamento in contanti.',
+			'Questo importo non appartiene a nessuna spesa singola. Registra l’importo intero.',
 		recorded: 'Registrato: {amount} {fromSelf, select, yes {a {to}} other {da {from}}}.',
 		recordedWithRemaining:
 			'Registrato: {amount} {fromSelf, select, yes {a {to}} other {da {from}}}. Ancora da saldare: {remaining}.',
 		nothingOpen: 'Tra di voi non c’è più nulla da saldare.',
 		nothingRecorded: 'Nessun pagamento registrato. Le spese aperte vengono ricaricate.',
-		cashRecorded:
-			'Registrato: {amount} in contanti {fromSelf, select, yes {a {to}} other {da {from}}}.',
 	},
 	review: {
 		title: 'Registra pagamento',
@@ -107,11 +105,9 @@ export default {
 		restNone: '{paid, select, yes {Ora} other {Dopo}} non resta nulla da saldare {where}',
 		recorded: 'Registrato',
 		howMuch: '{fromSelf, select, yes {Quanto hai pagato?} other {Quanto ha pagato {from}?}}',
-		part: 'Una parte',
-		partDetail: 'Singole spese',
+		part: 'Solo singole spese',
 		all: 'Tutto',
 		shares: '{count, plural, one {# spesa} other {# spese}}',
-		sharesOfPart: '{count, plural, one {# spesa} other {# spese}} nell’importo parziale',
 		sharesToggle:
 			'{open, select, yes {Nascondi} other {Mostra}} {count, plural, one {# spesa} other {# spese}}',
 		show: 'Mostra',
@@ -125,22 +121,22 @@ export default {
 		recordPaid: 'Segna {amount} come pagati',
 	},
 	cash: {
-		listTitle: 'Pagamenti in contanti',
-		title: 'Pagamento in contanti',
+		listTitle: 'Pagamenti',
+		title: 'Pagamento',
 		paidAt: 'Pagato',
 		line: '{fromSelf, select, yes {Tu} other {{from}}} a {toSelf, select, yes {te} other {{to}}}',
 		void: 'Storna',
 		voidAria: 'Storna: {amount} da {from} a {to}',
-		voidTitle: 'Stornare il pagamento in contanti?',
+		voidTitle: 'Stornare il pagamento?',
 		voidBody:
-			'Il pagamento in contanti di {amount} da {from} a {to} verrà stornato e l’importo tornerà da saldare. Se è sbagliato solo l’importo, registra poi di nuovo il pagamento.',
+			'Il pagamento di {amount} da {from} a {to} verrà stornato e l’importo tornerà da saldare. Se è sbagliato solo l’importo, registra poi di nuovo il pagamento.',
 		voidKeyUnavailable: 'Impossibile salvare lo storno in modo affidabile. Riprova.',
-		voided: 'Pagamento in contanti stornato: {amount} da {from} a {to}.',
+		voided: 'Pagamento stornato: {amount} da {from} a {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'Impossibile registrare il pagamento',
-		voidSubject: 'Impossibile stornare il pagamento in contanti',
+		voidSubject: 'Impossibile stornare il pagamento',
 		settlementChanged:
 			'Gli importi da saldare sono cambiati. Controlla di nuovo il pagamento prima di registrarlo.',
 		reviewRequired: 'Controlla prima le spese interessate e l’importo.',
@@ -149,7 +145,7 @@ export default {
 		notPartyToPayment: 'Non partecipi a questo pagamento.',
 		invalidRequest: 'La richiesta non era valida.',
 		amountInvalid: 'L’importo non è valido.',
-		paymentNotFound: 'Questo pagamento in contanti non esiste più.',
-		paymentVoided: 'Questo pagamento in contanti è già stato stornato.',
+		paymentNotFound: 'Questo pagamento non esiste più.',
+		paymentVoided: 'Questo pagamento è già stato stornato.',
 	},
 } satisfies Catalog<typeof de>;

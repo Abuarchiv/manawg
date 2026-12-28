@@ -22,8 +22,7 @@ export default {
 		unsure: 'It is not certain that the message arrived.',
 		offline: 'You need a connection for this.',
 		failed: 'Could not be sent. Try again in a moment.',
-		behind:
-			'{self, select, yes {It would be your turn to pay.} other {It would be {name}’s turn to pay.}}',
+		behind: '{self, select, yes {It’s your turn to pay.} other {It’s {name}’s turn to pay.}}',
 	},
 	suggestions: {
 		lowStock: 'Running low',

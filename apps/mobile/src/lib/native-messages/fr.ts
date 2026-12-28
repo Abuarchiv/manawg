@@ -5,7 +5,7 @@ const fr: NativeMessages = {
 	cancel: 'Annuler',
 	choreDays: 'Jours',
 	choreMonths: 'Mois',
-	otherPayments: 'Autres paiements de la coloc',
+	otherPayments: 'À régler entre les autres',
 	monthDone: '{count, plural, one {# faite} many {# faites} other {# faites}}',
 	switchFlat: 'Changer de coloc',
 	openWeb: 'Plus d’options dans le navigateur',

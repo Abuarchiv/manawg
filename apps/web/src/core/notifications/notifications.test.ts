@@ -164,10 +164,10 @@ test('a voided cash payment tells the other side that the amount is open again',
 		amountCents: 1250,
 		currency: 'EUR',
 	});
-	assert.equal(message.title, 'Barzahlung storniert');
+	assert.equal(message.title, 'Zahlung storniert');
 	assert.match(
 		message.body,
-		/^Anna hat die Barzahlung über 12,50\s€ storniert\. Der Betrag ist wieder offen\.$/,
+		/^Anna hat die Zahlung über 12,50\s€ storniert\. Der Betrag ist wieder offen\.$/,
 	);
 	assert.equal(notificationCategoryForEvent('expense.payment_voided'), 'expenses');
 });
@@ -245,11 +245,13 @@ test('every event has a complete message in every locale', () => {
 	}
 });
 
-test('only a cash payment sends its receiver to the cash payments', () => {
+test('only a cash payment sends its receiver to the payments', () => {
 	const paid = (cash: boolean) =>
-		formatNotificationMessage('expense.debt_settled', { direction: 'paid', cash }, 'de').body;
-	assert.match(paid(true), /Barzahlungen/);
-	assert.match(paid(false), /wieder als offen/);
+		formatNotificationMessage('expense.debt_settled', { direction: 'paid', cash }, 'de');
+	assert.match(paid(true).body, /Zahlungen/);
+	assert.equal(paid(true).urlPath, '/expenses?panel=payments');
+	assert.match(paid(false).body, /wieder als offen/);
+	assert.equal(paid(false).urlPath, '/expenses');
 });
 
 test('a reminder about a debt opens the page where it can be settled', () => {

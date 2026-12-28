@@ -5,7 +5,7 @@ const tr: NativeMessages = {
 	cancel: 'Vazgeç',
 	choreDays: 'Gün',
 	choreMonths: 'Ay',
-	otherPayments: 'Evdeki diğer ödemeler',
+	otherPayments: 'Diğerleri arasında açık',
 	monthDone: '{count} tamamlandı',
 	switchFlat: 'Ev değiştir',
 	openWeb: 'Tarayıcıda daha fazlası',

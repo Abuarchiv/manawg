@@ -50,20 +50,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Promemoria',
-		body: '{amount} a {creditor}, ancora da saldare.',
+		body: 'Devi ancora {amount} a {creditor}.',
 		bodyAged:
-			'{amount} a {creditor}, da saldare da {days, plural, one {un giorno} other {{days, number, ::group-off} giorni}}.',
+			'Devi ancora {amount} a {creditor}, da {days, plural, one {un giorno} other {{days, number, ::group-off} giorni}}.',
 	},
 	debtSettled: {
 		title: 'Saldo registrato',
 		received: '{actorName} ha confermato di aver ricevuto {amount} da te.',
 		paid: '{actorName} ti ha pagato {amount}. Se non è così, apri la spesa e segna di nuovo la quota da saldare.',
 		paidCash:
-			'{actorName} ti ha pagato {amount}. Se non è così, storna il pagamento in Soldi > Pagamenti in contanti.',
+			'{actorName} ti ha pagato {amount}. Se non è così, storna il pagamento in Soldi > Pagamenti.',
 	},
 	paymentVoided: {
-		title: 'Pagamento in contanti stornato',
-		body: '{actorName} ha stornato il pagamento in contanti di {amount}. L’importo è di nuovo da saldare.',
+		title: 'Pagamento stornato',
+		body: '{actorName} ha stornato il pagamento di {amount}. L’importo è di nuovo da saldare.',
 	},
 	importCompleted: {
 		title: 'Importazione completata',

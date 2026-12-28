@@ -36,7 +36,7 @@ Terms used in the English interface (British English). Keep new strings consiste
 | ausgleichen, Ausgleich | settle up, settlement | |
 | offen (Betrag) | open | "open since 3 March" |
 | ausgeglichen | settled | |
-| Barzahlung | Cash payment | |
+| Zahlung | Payment | |
 | Mahnungen | Reminders | Never "dunning" |
 | Erinnerung | reminder | |
 | Import | Import | |

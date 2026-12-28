@@ -24,7 +24,7 @@ export default {
 		offline: 'Il te faut une connexion pour ça.',
 		failed: 'Envoi impossible. Réessaie dans un instant.',
 		behind:
-			'{self, select, yes {Côté paiement, ce serait ton tour.} other {Côté paiement, ce serait au tour de {name}.}}',
+			'{self, select, yes {C’est ton tour de payer.} other {C’est au tour de {name} de payer.}}',
 	},
 	suggestions: {
 		lowStock: 'Bientôt à court',

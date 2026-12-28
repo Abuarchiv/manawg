@@ -46,7 +46,7 @@ Terms used in the French interface. The tone is informal ("tu"; "vous" only when
 | verrechnet | compensé | |
 | Ausgleich, ausgleichen | règlement, Régler | "Résolu" for posts, never "réglé" |
 | offen (Geld) | à régler | Open tasks are "à faire", open shopping items "à acheter" |
-| Barzahlung | paiement en espèces | "Annuler le paiement" to reverse it |
+| Zahlung | paiement | "Annuler le paiement" to reverse it |
 | Beleg | justificatif | |
 | Erinnern, Erinnerung | Relancer, rappel | "Relancer" on the button, "rappel" as the noun |
 | bald leer | bientôt à court | |

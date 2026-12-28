@@ -14,7 +14,7 @@ import {
 import { setEnglishLocale } from './support/i18n';
 
 const BASE = `/api/wg/${FIXTURE_WG.shareCode}`;
-const CHORE_LINK = 'main a[href*="highlight=label-chore"]';
+const CHORE_LINK = 'main a[href*="chore=label-chore"]';
 
 test.describe('calendar label in name', () => {
 	skipUnlessFixtures();

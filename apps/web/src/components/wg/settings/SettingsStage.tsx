@@ -63,10 +63,8 @@ export function SettingsStage() {
 							{wg.name}
 						</p>
 					))}
-				{editing === null && (
-					<p className="text-meta font-semibold text-foreground/75">
-						{t(isAdmin ? 'people.admin' : 'people.member')}
-					</p>
+				{editing === null && isAdmin && (
+					<p className="text-meta font-semibold text-foreground/75">{t('people.admin')}</p>
 				)}
 			</div>
 		</PersonPanel>

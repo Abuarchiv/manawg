@@ -5,7 +5,7 @@ const nl: NativeMessages = {
 	cancel: 'Annuleren',
 	choreDays: 'Dagen',
 	choreMonths: 'Maanden',
-	otherPayments: 'Andere betalingen in het huis',
+	otherPayments: 'Open tussen anderen',
 	monthDone: '{count} gedaan',
 	switchFlat: 'Huis wisselen',
 	openWeb: 'Meer in de browser',

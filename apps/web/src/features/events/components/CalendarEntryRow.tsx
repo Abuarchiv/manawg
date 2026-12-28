@@ -122,7 +122,7 @@ export function CalendarEntryRow({
 	}
 	const link = (
 		<Link
-			href={`${wgBaseHref}/chores?highlight=${encodeURIComponent(entry.chore.choreId)}`}
+			href={`${wgBaseHref}/chores?chore=${encodeURIComponent(entry.chore.choreId)}`}
 			className={ROW}
 		>
 			{content}

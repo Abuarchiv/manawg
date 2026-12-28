@@ -51,8 +51,8 @@ export default {
 	expenseDebtSettled: {
 		feed: same('settled {count, plural, one {# open share} other {# open shares}}.'),
 	},
-	expenseDebtSettledManual: { feed: same('recorded a cash payment of {amount}.') },
-	expenseDebtSettledManualVoided: { feed: same('reversed a cash payment of {amount}.') },
+	expenseDebtSettledManual: { feed: same('recorded a payment of {amount}.') },
+	expenseDebtSettledManualVoided: { feed: same('reversed a payment of {amount}.') },
 	expenseReminderSent: {
 		feed: same('reminded {debtorName} about amounts open to {creditorName}.'),
 	},

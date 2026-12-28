@@ -199,7 +199,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Confie d’abord le rôle d’admin à un membre actif, puis tu pourras quitter la coloc. Si tu veux seulement déconnecter cet appareil, utilise «\u00a0Se déconnecter du compte\u00a0» ci-dessus.} other {Seuls les admins actifs peuvent désactiver d’autres membres. Les membres admin ne peuvent pas être désactivés. Demande à un admin actif.}}',
+			'{mode, select, leave {Confie d’abord le rôle d’admin à un membre actif, puis tu pourras quitter la coloc. Si tu veux seulement déconnecter cet appareil, utilise «\u00a0Se déconnecter\u00a0» ci-dessus.} other {Seuls les admins actifs peuvent désactiver d’autres membres. Les membres admin ne peuvent pas être désactivés. Demande à un admin actif.}}',
 		saveFailed:
 			'{mode, select, leave {Impossible de quitter la coloc. Tu en es toujours membre. Réessaie.} other {Impossible d’enregistrer le départ. Réessaie.}}',
 		title:

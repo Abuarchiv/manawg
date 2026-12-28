@@ -13,10 +13,13 @@ export const PRESS =
 export function CostRows({
 	bundle,
 	shared,
+	charged = false,
 	memberId,
 }: {
 	bundle: readonly BundleItem[];
 	shared: boolean;
+	/** Booked by the app: the name is who pays, not who entered it. */
+	charged?: boolean;
 	memberId: string;
 }) {
 	const t = useTranslations('activity.feed');
@@ -33,7 +36,10 @@ export function CostRows({
 							</span>
 							{shared && (
 								<span className="block text-meta text-muted-foreground">
-									{t('by', { self: by.id === memberId ? 'yes' : 'no', name: by.name })}
+									{t(charged ? 'paidBy' : 'by', {
+										self: by.id === memberId ? 'yes' : 'no',
+										name: by.name,
+									})}
 								</span>
 							)}
 						</span>

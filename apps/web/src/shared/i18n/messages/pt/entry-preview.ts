@@ -75,7 +75,7 @@ export default {
 		coffee: 'Café',
 		empty: 'Esgotado',
 		low: 'A acabar',
-		threshold: 'Repor a partir de {count, number}',
+		threshold: 'Repor ao chegar a {count, number}',
 		less: 'Menos: {name}',
 		more: 'Mais: {name}',
 		toList: 'Para a lista',

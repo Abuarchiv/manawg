@@ -34,8 +34,8 @@ export default {
 			'El enlace es válido durante {days, plural, one {# día} other {# días}}. {inviter} ha introducido tu dirección. No la guardamos más allá de este correo.',
 	},
 	reminder: {
-		subject: '{amount} para {creditor}, aún pendiente',
-		title: 'Aún pendiente con {creditor}.',
+		subject: 'Aún le debes {amount} a {creditor}',
+		title: 'Aún le debes algo a {creditor}.',
 		amountLabel: 'Importe pendiente',
 		age: '{days, plural, =0 {Pendiente desde hoy.} one {Pendiente desde hace un día.} other {Pendiente desde hace # días.}}',
 		netted:

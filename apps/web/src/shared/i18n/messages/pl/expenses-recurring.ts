@@ -51,7 +51,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{what} – {count, plural, one {brakuje} few {brakuje} many {brakuje} other {brakuje}}: {names}',
+		row: '{what} – podział bez: {names}',
 		several:
 			'{count, plural, one {# stała opłata} few {# stałe opłaty} many {# stałych opłat} other {# stałej opłaty}}',
 		rowDetail: 'Zobacz udziały',

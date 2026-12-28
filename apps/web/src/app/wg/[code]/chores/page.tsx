@@ -67,11 +67,13 @@ export default function ChoresPage() {
 	const tRow = useTranslations('chores.row');
 	const { wg, members, identity, isAdmin } = useWg();
 	const plan = useChoresPage();
-	const events = usePlanEvents();
+	const events = usePlanEvents(plan.weeks.flat().map(({ key }) => key));
 	const tEvents = useTranslations('events.page');
 	const tNew = useTranslations('shell.create');
 	const { actions, actionError, chores, create, memberLookup, loadError } = plan;
 	const [day, setDay] = useState<string | null>(null);
+	/** The calendar shows the next week, and the plan only that one. */
+	const [turned, setTurned] = useState(false);
 	const [sheet, setSheet] = useState<{ id: string; open: boolean; photo: HTMLElement | null }>();
 	const [editId, setEditId] = useState<string | null>(null);
 	const [confirm, setConfirm] = useState<{ kind: 'skip' | 'remove'; chore: PlanChore } | null>(
@@ -84,6 +86,8 @@ export default function ChoresPage() {
 		if (kind === 'event') events.create(null);
 		else create.setShowForm(true);
 	});
+	// The month calendar leads to a chore itself, not only to its row.
+	useNewParam((id) => setSheet({ id, open: true, photo: null }), 'chore');
 
 	const find = (id: string | null | undefined) => chores.find((chore) => chore.id === id);
 	const closeSheet = () => setSheet((current) => current && { ...current, open: false });
@@ -92,7 +96,9 @@ export default function ChoresPage() {
 	const empty = !plan.initialLoading && chores.length === 0;
 	// Without chores the plan still shows what is on the calendar.
 	const bare = empty && events.byDay.size === 0;
-	const starting = !plan.showSkeleton && (empty || plan.starter.active) && !loadError && !day;
+	// The last chore can go while the next week is shown, and the calendar with it.
+	const narrowed = !bare && (day !== null || turned);
+	const starting = !plan.showSkeleton && (empty || plan.starter.active) && !loadError && !narrowed;
 	const roster = plan.activeMembers;
 
 	const actionErrorVisible =
@@ -136,6 +142,12 @@ export default function ChoresPage() {
 				) : (
 					<ChoreCalendar
 						weeks={plan.weeks}
+						turned={turned}
+						onTurn={(next) => {
+							// The picked day is on the leaf that leaves.
+							setDay(null);
+							setTurned(next);
+						}}
 						eventDays={events.days}
 						action={
 							<Link
@@ -185,7 +197,7 @@ export default function ChoresPage() {
 						/>
 					)}
 				</div>
-				{!plan.showSkeleton && !empty && !day && !plan.starter.active && (
+				{!plan.showSkeleton && !empty && !narrowed && !plan.starter.active && (
 					<>
 						<RestartPlan restart={plan.restart} nameOf={(id) => memberLookup(id).name} />
 						<DivideRow divide={plan.divide} />
@@ -196,11 +208,12 @@ export default function ChoresPage() {
 				) : bare ? null : (
 					<ChorePlan
 						plan={plan}
-						events={events.byDay}
+						events={narrowed ? events.onDay : events.byDay}
 						eventsLoading={events.loading}
 						memberId={identity.memberId}
 						day={plan.weeks.flat().find((entry) => entry.key === day)}
-						onShowAll={() => setDay(null)}
+						week={turned ? plan.weeks[1] : undefined}
+						onShowAll={() => (day ? setDay(null) : setTurned(false))}
 						onAdd={() => {
 							if (day) create.changeFields({ dueDay: day });
 							create.setShowForm(true);
@@ -215,7 +228,7 @@ export default function ChoresPage() {
 				{starting && (
 					<ChoreListEmpty starter={plan.starter} onOwn={() => create.setShowForm(true)} />
 				)}
-				{!plan.showSkeleton && !day && (!bare || plan.absences.items.length > 0) && (
+				{!plan.showSkeleton && !narrowed && (!bare || plan.absences.items.length > 0) && (
 					<div className="-mt-4 flex flex-col">
 						<AwayRow absences={plan.absences} />
 						{!empty && (
@@ -267,7 +280,7 @@ export default function ChoresPage() {
 			>
 				{sheet?.open && confirmDialog}
 			</ChoreSheet>
-			{!sheet?.open && confirmDialog}
+			{!(sheet?.open && sheetChore) && confirmDialog}
 			{late && (
 				<ChoreCompleteDialog
 					open

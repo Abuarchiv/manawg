@@ -52,7 +52,7 @@ export default {
 		previous: 'Back',
 		next: 'Next',
 		view: 'View',
-		kind: { chore: 'Done', expense: 'Paid', shopping: 'Bought' },
+		kind: { chore: 'Done', expense: 'Expense', shopping: 'Bought' },
 		invite: 'Invite',
 		reply: 'Reply',
 		replyLabel: 'Reply to {name} in the flat chat',

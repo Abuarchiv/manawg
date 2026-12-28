@@ -53,7 +53,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{what}\u00a0: {names} {count, plural, one {n’y est pas} other {n’y sont pas}}',
+		row: '{what}\u00a0: réparti sans {names}',
 		several: '{count, number} frais fixes',
 		rowDetail: 'Voir les parts',
 		title: 'Ajouter à la répartition',
@@ -77,7 +77,7 @@ export default {
 	row: {
 		openDetails: 'Ouvrir les détails\u00a0:',
 		unknownPayer: 'inconnu',
-		next: '{payer, select, you {{day}, payé par toi} other {{day}, payé par {name}}}',
+		next: '{payer, select, you {{day}, tu paies} other {{day}, {name} paie}}',
 		status: {
 			pausedMovedOut: 'En pause, quelqu’un a quitté la coloc',
 			paused: 'En pause',

@@ -77,16 +77,16 @@ test('a cash payment is voided after confirmation and the list reloads without i
 	await dismissOnboarding(page);
 
 	await page.getByRole('button', { name: 'Mehr zu Ausgaben' }).click();
-	await page.getByRole('menuitem', { name: 'Barzahlungen' }).click();
-	const payments = page.getByRole('dialog', { name: 'Barzahlungen' });
+	await page.getByRole('menuitem', { name: 'Zahlungen' }).click();
+	const payments = page.getByRole('dialog', { name: 'Zahlungen' });
 	const row = payments.getByRole('button', { name: /^Mina an dich .+ 4,00\s€$/ });
 	await row.click();
-	const sheet = page.getByRole('dialog', { name: 'Barzahlung', exact: true });
+	const sheet = page.getByRole('dialog', { name: 'Zahlung', exact: true });
 	await expect(sheet.getByText('Mina an dich')).toBeVisible();
 	// The accessible name tells payments apart: amount and both parties.
 	await sheet.getByRole('button', { name: /^Stornieren: .+ von Mina an .+/ }).click();
 
-	const dialog = page.getByRole('dialog', { name: 'Barzahlung stornieren?' });
+	const dialog = page.getByRole('dialog', { name: 'Zahlung stornieren?' });
 	await expect(dialog).toBeVisible();
 	await expect(dialog).toContainText('wieder offen');
 	await dialog.getByRole('button', { name: 'Stornieren' }).click();
