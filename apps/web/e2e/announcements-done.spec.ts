@@ -183,7 +183,7 @@ test.describe('pinboard done posts', () => {
 		if (!box) throw new Error('No button to tap');
 		const spot = [box.x + box.width / 2, box.y + box.height / 2] as const;
 		await page.mouse.click(...spot);
-		await expect(page.getByText('Du machst das', { exact: true })).toBeVisible();
+		await expect(page.getByText('Du übernimmst das', { exact: true })).toBeVisible();
 		await page.mouse.click(...spot);
 
 		// Whatever the second tap set off would have been sent by now.

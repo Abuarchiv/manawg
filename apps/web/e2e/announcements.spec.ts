@@ -74,11 +74,10 @@ test.describe('pinboard comment edit focus', () => {
 		await page.route(
 			`**/api/wg/${FIXTURE_WG.shareCode}/announcements/${ANNOUNCEMENT_ID}/comments/comment-focus`,
 			async (route) => {
-				remote.comments = remote.comments.map((comment) => ({
-					...comment,
-					content: 'Neue Antwort.',
-					authorName: 'Nachladen bestätigt',
-				}));
+				remote.comments = remote.comments.flatMap((comment) => [
+					{ ...comment, content: 'Neue Antwort.' },
+					{ ...comment, id: 'comment-later', content: 'Nachladen bestätigt' },
+				]);
 				patchStarted.resolve();
 				await response.promise;
 				return route.abort('connectionreset');
@@ -95,7 +94,7 @@ test.describe('pinboard comment edit focus', () => {
 			await row.getByRole('button', { name: /^Antwort speichern:/ }).click();
 			await patchStarted.promise;
 			await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-			await expect(row.getByText('Nachladen bestätigt', { exact: true })).toBeVisible();
+			await expect(panel.getByText('Nachladen bestätigt', { exact: true })).toBeVisible();
 		} finally {
 			response.resolve();
 		}
