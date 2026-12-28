@@ -158,7 +158,13 @@ export function FeedRow({
 						</p>
 					)}
 					{detail && detail !== title && (
-						<p className="line-clamp-2 text-meta text-muted-foreground [overflow-wrap:anywhere] @max-[15rem]:line-clamp-4 @max-[15rem]:hyphens-auto">
+						<p
+							className={cn(
+								'text-meta text-muted-foreground [overflow-wrap:anywhere] @max-[15rem]:hyphens-auto',
+								// The names of what was bought stand nowhere else.
+								!goods && 'line-clamp-2 @max-[15rem]:line-clamp-4',
+							)}
+						>
 							{detail}
 						</p>
 					)}

@@ -11,6 +11,7 @@ import {
 } from '@/core/offline/drafts';
 import { formatCentsInput } from '@/core/utils/amount';
 import { isoToInputDate } from '@/core/utils/local-date';
+import { putAside, takeAside } from '@/features/expenses/expense-aside-drafts';
 import {
 	type ExpenseDraft,
 	type ExpenseEditReference,
@@ -103,7 +104,7 @@ export function useExpenseForm({
 	const { restore: restoreCategory } = categoryState;
 
 	const draftKey = buildDraftKey(shareCode, identityMemberId, 'expense');
-	/** Where a kept draft waits while the form edits something else. */
+	/** Where kept drafts wait while the form edits something else. */
 	const asideKey = `${draftKey}:aside`;
 	// Lets the once-per-draft restore read the current members.
 	const membersRef = useRef(members);
@@ -256,7 +257,8 @@ export function useExpenseForm({
 		locale,
 	});
 
-	function resetForm(): void {
+	/** Empties the form; then the draft that waited last comes back into it. */
+	function resetForm(onlyNew = false): void {
 		removeDraft(draftKey);
 		setRecurringSourceId(null);
 		setDescriptionState('');
@@ -275,16 +277,14 @@ export function useExpenseForm({
 		clearQueued();
 		setPendingPrefill(null);
 		setDraftKept(false);
-		const aside = readDraft<ExpenseDraft>(asideKey);
-		if (!aside) return;
-		removeDraft(asideKey);
-		restoreDraft(aside);
+		const waiting = takeAside(asideKey, onlyNew);
+		if (waiting) restoreDraft(waiting);
 	}
 
 	/** Editing takes over the form: a draft kept in it waits until that is done. */
 	function beginEdit(): void {
 		const draft = draftKept && readDraft<ExpenseDraft>(draftKey);
-		if (draft) writeDraft(asideKey, draft);
+		if (draft) putAside(asideKey, draft);
 		setDraftKept(false);
 		setRecurringSourceId(null);
 		setPendingPrefill(null);
@@ -300,8 +300,8 @@ export function useExpenseForm({
 		const edit = editingExpense && !queueEditId && !pendingPrefill;
 		const draft = edit && readDraft<ExpenseDraft>(draftKey);
 		if (draft) {
-			resetForm();
-			writeDraft(asideKey, draft);
+			resetForm(true);
+			putAside(asideKey, draft);
 		}
 		setShowForm(true);
 	}

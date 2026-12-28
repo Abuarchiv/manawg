@@ -143,12 +143,10 @@ export function InvitesSection({
 					<AlertDescription>{t('loadFailed')}</AlertDescription>
 				</Alert>
 			)}
-			{invites.length > 2 ? (
-				<Fold title={t('listLabel')} aside={invites.length}>
+			{invites.length > 0 && (
+				<Fold title={t('listLabel')} aside={invites.length} folds={invites.length > 2}>
 					{list}
 				</Fold>
-			) : (
-				invites.length > 0 && list
 			)}
 		</section>
 	);

@@ -10,6 +10,16 @@ settled.
 
 ### Fixed
 
+- Several expense drafts can wait at once. Before, keeping a new expense and then editing another one
+  dropped the edit that was already waiting.
+- A chore made without a connection stays in sight even when it is more than a week ahead, months
+  opened in the ledger are still open after a search, and a third invitation no longer folds away the
+  two in sight.
+- A failed export of a single area scrolls to its message, closing the invitation by email keeps the
+  address, and the activity page names everything of a purchase again.
+- The name of a supply that runs low is as easy to tap as any other, and the keyboard focus stays on
+  the shopping page after the last supply that runs low is on the list.
+- In the native app a month that is not shown in full no longer gives a number that is too small.
 - The splash of the installed app counted its time only from the moment all scripts were loaded. It now
   ends 1.6 seconds after it appears, so on a slow connection the flat shows about 2.7 seconds earlier.
 - The font file no longer carries widths the app never uses: 40 instead of 98 kB, loaded before

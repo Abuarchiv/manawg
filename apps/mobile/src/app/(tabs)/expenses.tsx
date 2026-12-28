@@ -35,6 +35,9 @@ export default function Expenses() {
 		{ locale },
 	);
 
+	// The limit may cut the oldest month, so its number would be too small.
+	const cutMonth = list.length > limit ? older.at(-1) : undefined;
+
 	return (
 		<Screen
 			title={t('shell.nav.finance')}
@@ -66,9 +69,13 @@ export default function Expenses() {
 								<Fold
 									key={month.key}
 									title={t(month.label)}
-									aside={t(month.begun ? 'common.more' : 'settings.data.entries', {
-										count: month.expenses.length,
-									})}
+									aside={
+										month === cutMonth
+											? undefined
+											: t(month.begun ? 'common.more' : 'settings.data.entries', {
+													count: month.expenses.length,
+												})
+									}
 									folds={month.expenses.length > FEW}
 								>
 									<Entries entries={month.expenses} />

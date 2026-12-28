@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { OpenRow } from '@/components/wg/Fold';
+import { toBerlinDayKey } from '@/core/utils/berlin-day';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -28,7 +29,9 @@ export function AwayRow({ absences }: { absences: ChoresPageState['absences'] })
 							{rest.length > 0 && t('more', { count: rest.length })}
 						</b>
 						<br />
-						{tEvents('time.range', { from: day(first.startDate), to: day(first.endDate) })}
+						{toBerlinDayKey(first.startDate) === toBerlinDayKey(first.endDate)
+							? day(first.startDate)
+							: tEvents('time.range', { from: day(first.startDate), to: day(first.endDate) })}
 					</>
 				)
 			}
