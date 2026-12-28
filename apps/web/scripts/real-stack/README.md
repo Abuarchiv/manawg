@@ -17,9 +17,15 @@ refresh. Run them after a change to one of these, not on every commit.
    ```
 
 3. Apply the migrations in journal order with `psql -f`. `db:migrate` only accepts Supabase hosts.
-4. Build the app in production mode and start it on port 3140 with `VERCEL_ENV=development`;
-   otherwise the rate limiter blocks without Upstash. Clear every variable from `.env.local` or point
-   it at the local stack, or the run reaches hosted services.
+4. Clear every variable from `apps/web/.env.local` or point it at the local stack, or the run reaches
+   hosted services. Then build and start the app from `apps/web`. Without `VERCEL_ENV=development` the
+   rate limiter blocks, because there is no Upstash:
+
+   ```sh
+   export VERCEL_ENV=development
+   pnpm build && pnpm start --port 3140
+   ```
+
 5. Set `SUPABASE_SERVICE_ROLE_KEY` from `supabase status -o env`, and `CRON_SECRET` to the value the
    server runs with. Most scripts stop without them.
 6. Run a script from `apps/web`, for example `node scripts/real-stack/api.mjs`.
@@ -109,11 +115,12 @@ With `VERCEL_ENV=development` the limiter is open. To run with real limits:
    ```
 
 2. Put a small TLS proxy with a self-signed certificate in front of it; the env check requires https.
-3. Build and start the app with:
+3. Stop the app, then build and start it again from `apps/web`, here with the proxy on port 8443:
 
    ```sh
-   UPSTASH_REDIS_REST_URL=https://localhost:8443 UPSTASH_REDIS_REST_TOKEN=local-token \
-     VERCEL_ENV=preview NODE_TLS_REJECT_UNAUTHORIZED=0
+   export UPSTASH_REDIS_REST_URL=https://localhost:8443 UPSTASH_REDIS_REST_TOKEN=local-token
+   export VERCEL_ENV=preview NODE_TLS_REJECT_UNAUTHORIZED=0
+   pnpm build && pnpm start --port 3140
    ```
 
 `burst.mjs`, `ui.mjs`, `ui-edit.mjs` and `journey.mjs` must pass in this mode without a 429.
