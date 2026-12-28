@@ -1018,6 +1018,21 @@ input[type="month"]::-webkit-calendar-picker-indicator {
 }
 
 /* Cold-start splash is skipped (flag set before paint) once shown in this tab. */
+[data-splash-overlay] {
+	animation: splash-leave 200ms ease-out 1400ms forwards;
+}
+@keyframes splash-leave {
+	to {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+/* Reduced motion: the final mark is static, so it stays only briefly. */
+@media (prefers-reduced-motion: reduce) {
+	[data-splash-overlay] {
+		animation-delay: 400ms;
+	}
+}
 html[data-splash="off"] [data-splash-overlay] {
 	display: none;
 }

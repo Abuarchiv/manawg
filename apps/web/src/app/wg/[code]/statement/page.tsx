@@ -105,7 +105,7 @@ export default function StatementPage() {
 				<h1
 					aria-live="polite"
 					aria-atomic="true"
-					className="text-center text-body font-semibold font-stretch-normal text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
+					className="text-center text-body font-semibold text-balance @max-[16rem]:order-first @max-[16rem]:col-span-2"
 				>
 					{monthTitle(monthKey, locale)}
 				</h1>

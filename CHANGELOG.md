@@ -8,6 +8,13 @@ settled.
 
 ## [Unreleased]
 
+### Fixed
+
+- The splash of the installed app counted its time only from the moment all scripts were loaded. It now
+  ends 1.6 seconds after it appears, so on a slow connection the flat shows about 2.7 seconds earlier.
+- The font file no longer carries widths the app never uses: 40 instead of 98 kB, loaded before
+  anything else on the first visit.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added

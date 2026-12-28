@@ -583,3 +583,14 @@ test.describe('offline banner focus', () => {
 		await context.setOffline(false);
 	});
 });
+
+test('the splash of the installed app ends on its own, before the scripts are there', async ({
+	page,
+}) => {
+	await page.addInitScript(() => sessionStorage.setItem('manawg:splash-demo', '1'));
+	await page.route('**/_next/static/chunks/*.js', (route) => route.abort());
+	await page.goto('/login', { waitUntil: 'commit' });
+	const splash = page.locator('[data-splash-overlay]');
+	await expect(splash).toBeVisible();
+	await expect(splash).toBeHidden({ timeout: 4000 });
+});

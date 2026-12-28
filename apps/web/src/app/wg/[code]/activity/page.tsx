@@ -45,7 +45,7 @@ function DayHead({ date, as: Heading = 'h2' }: { date: string; as?: 'h2' | 'h3' 
 			<span className="inline-block first-letter:uppercase">
 				{relation ? t(relation) : format({ weekday: 'long' })}
 			</span>{' '}
-			<span className="inline-block text-meta font-normal font-stretch-normal tracking-normal text-muted-foreground first-letter:uppercase">
+			<span className="inline-block text-meta font-normal tracking-normal text-muted-foreground first-letter:uppercase">
 				{format({ ...(relation && { weekday: 'long' }), day: 'numeric', month: 'long' })}
 			</span>
 		</Heading>
