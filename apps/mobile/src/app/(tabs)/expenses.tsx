@@ -36,7 +36,7 @@ export default function Expenses() {
 	);
 
 	// The limit may cut the oldest month, so its number would be too small.
-	const cutMonth = list.length > HISTORY_LIMIT ? older.at(-1) : undefined;
+	const cutMonth = list.length > limit ? older.at(-1) : undefined;
 
 	return (
 		<Screen
