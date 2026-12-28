@@ -111,7 +111,7 @@ async function sendToBrowser(
 			() =>
 				webPush.sendNotification(
 					{ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh ?? '', auth: sub.authKey ?? '' } },
-					JSON.stringify({ ...message, icon: '/icon-192.png?v=5' }),
+					JSON.stringify({ ...message, icon: '/icon-192.png?v=6' }),
 					{
 						TTL: PUSH_TTL_SECONDS[priority],
 						urgency: priority === 'urgent' ? 'high' : 'normal',

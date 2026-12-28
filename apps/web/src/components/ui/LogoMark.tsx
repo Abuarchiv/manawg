@@ -13,12 +13,33 @@ interface LogoMarkProps extends ComponentProps<'svg'> {
 	radius?: ComponentProps<'svg'>['radius'];
 	loading?: boolean;
 	grow?: boolean;
-	/** White glass with a green edge, as on the app icon. Only for the mark on brand green. */
+	/** White glass, every drop with its own light, as on the app icon. Only for the mark on brand green. */
 	glass?: boolean;
 }
 
-/** Width of the glass edge around the white core, in units of the 416 wide mark. */
-const GLASS_EDGE = 8;
+/** Brand green shining through white glass, as in `AppIcon.icon`: down a drop, and around a spot. */
+const DROP_LIGHT = [
+	[0.3, '#ffffff'],
+	[0.5, '#f2fcf6'],
+	[0.7, '#cef4de'],
+	[0.87, '#aaebc6'],
+	[1, '#97e6b9'],
+] as const;
+const ARM_LIGHT = [
+	[0, 1],
+	[0.25, 0.78],
+	[0.5, 0.38],
+	[0.75, 0.1],
+	[1, 0],
+] as const;
+
+/** The box of each drop beside the body. */
+const DROPS = [
+	{ x: 297, y: 121, width: 119, height: 112 },
+	{ x: 0, y: 196, width: 86, height: 86 },
+	{ x: 246, y: 29, width: 83, height: 82 },
+	{ x: 169, y: 7, width: 51, height: 50 },
+];
 
 /** The eight-body brand mark. Unique mask IDs allow multiple marks per page. */
 export function LogoMark({
@@ -36,7 +57,7 @@ export function LogoMark({
 	const id = useId().replace(/:/g, '');
 	const filterId = `mana-goo-${id}`;
 	const maskId = `mana-hole-${id}`;
-	const coreId = `mana-core-${id}`;
+	const lightId = `mana-light-${id}`;
 	const aperture = size <= 20 ? 34 : size <= 32 ? 26 : geometry.aperture.r;
 	const bodies = geometry.bodies.map((body) => (
 		<circle key={body.cx} {...body} className={loading || grow ? styles.body : undefined} />
@@ -66,52 +87,47 @@ export function LogoMark({
 				</mask>
 				{glass && (
 					<>
-						<linearGradient id={`${coreId}-edge`} x2="0" y2="1">
-							<stop stopColor="#f1fdf6" />
-							<stop offset="1" stopColor="#6cc391" />
+						<linearGradient id={lightId} x2="0" y2="1">
+							{DROP_LIGHT.map(([offset, color]) => (
+								<stop key={offset} offset={offset} stopColor={color} />
+							))}
 						</linearGradient>
-						<linearGradient id={`${coreId}-fill`} x2="0" y2="1">
-							<stop offset="0.3" stopColor="#ffffff" />
-							<stop offset="1" stopColor="#eefaf2" />
-						</linearGradient>
-						{/* The merged shape, blurred again and cut higher: the same outline a little further in. */}
-						<filter id={`${coreId}-inset`} x="-12%" y="-12%" width="124%" height="124%">
-							<feGaussianBlur stdDeviation={geometry.blur} />
-							<feColorMatrix type="matrix" values={geometry.matrix} />
-							<feGaussianBlur stdDeviation={GLASS_EDGE} />
-							<feColorMatrix
-								type="matrix"
-								values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 26 -21.4"
-							/>
-						</filter>
-						<mask id={coreId} maskUnits="userSpaceOnUse" x="0" y="0" width="416" height="346">
-							<g filter={`url(#${coreId}-inset)`} fill="white">
-								{bodies}
-							</g>
-							<circle
-								cx={geometry.aperture.cx}
-								cy={geometry.aperture.cy}
-								r={aperture + GLASS_EDGE}
-								fill="black"
-							/>
-						</mask>
+						{/* The upper left drop has grown into the body, so its light is a spot of its own. */}
+						<radialGradient
+							id={`${lightId}-arm`}
+							gradientUnits="userSpaceOnUse"
+							cx="0"
+							cy="0"
+							r="1"
+							gradientTransform="translate(62 164) scale(58 56)"
+						>
+							{ARM_LIGHT.map(([offset, opacity]) => (
+								<stop key={offset} offset={offset} stopColor="#97e6b9" stopOpacity={opacity} />
+							))}
+						</radialGradient>
 					</>
 				)}
 			</defs>
 			{tile && <rect width="512" height="512" rx={radius} fill={tileFill} />}
 			<g transform={tile ? 'translate(97.28 123.98) scale(0.763077)' : undefined}>
-				<rect
-					width="416"
-					height="346"
-					fill={
-						glass
-							? `url(#${coreId}-edge)`
-							: (markFill ?? (tile ? 'var(--primary-foreground)' : 'currentColor'))
-					}
-					mask={`url(#${maskId})`}
-				/>
-				{glass && (
-					<rect width="416" height="346" fill={`url(#${coreId}-fill)`} mask={`url(#${coreId})`} />
+				{glass ? (
+					<g mask={`url(#${maskId})`}>
+						<rect width="416" height="346" fill="#ffffff" />
+						<g className={grow ? styles.light : undefined}>
+							<rect y="53" width="332" height="287" fill={`url(#${lightId})`} />
+							<rect y="53" width="124" height="143" fill={`url(#${lightId}-arm)`} />
+							{DROPS.map((drop) => (
+								<rect key={drop.x} {...drop} fill={`url(#${lightId})`} />
+							))}
+						</g>
+					</g>
+				) : (
+					<rect
+						width="416"
+						height="346"
+						fill={markFill ?? (tile ? 'var(--primary-foreground)' : 'currentColor')}
+						mask={`url(#${maskId})`}
+					/>
 				)}
 			</g>
 		</svg>
