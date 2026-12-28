@@ -36,6 +36,7 @@ settled.
   app that is already on an iPhone home screen keeps its old icon until it is removed and added again.
 - Native app 1.1.1: the Android app from manawg.com has the new icon, and Android can colour it with the
   wallpaper. In the dark icon style of iOS it is a green mark on black, like the icons of the system.
+- In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
 - A due fixed cost on the start page says who pays it and how much, for example "Mina pays €88.00".
 - When a chore reminder cannot reach a flatmate, its button leads to the chat with the chore already
   in the message. A netted debt can be reminded of from the Money page as well.

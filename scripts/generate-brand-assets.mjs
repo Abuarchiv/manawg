@@ -51,10 +51,9 @@ const GLASS_DEFS = `${LIGHT}<path id="m" fill-rule="evenodd" d="${MARK}"/>${down
 /** The mark as white glass: shadow, dark sides, light upper and lower edge, lit drops. */
 const GLASS = `<use href="#m" y="11" fill="#002a10" opacity=".42" filter="url(#soft)"/><g fill="#003d10" opacity=".85"><use href="#m" x="-1.7"/><use href="#m" x="1.7"/></g><use href="#m" fill="url(#edge)"/><g clip-path="url(#above)"><g clip-path="url(#below)">${DROPS}</g></g>`;
 
-/** Below 40 px the edges are finer than a pixel, and a wider aperture stays readable. */
-const small = (hole, drops) =>
-	`<mask id="hole" maskUnits="userSpaceOnUse" x="-4" y="0" width="${WIDTH + 8}" height="${HEIGHT}"><rect x="-4" width="${WIDTH + 8}" height="${HEIGHT}" fill="#fff"/><circle cx="207" cy="175" r="${hole}"/></mask><g mask="url(#hole)">${drops}</g>`;
-const plain = (hole) => small(hole, `<path d="${MARK}" fill-rule="evenodd" fill="#fff"/>`);
+/** The bare white mark. Below 40 px the light is finer than a pixel and only greys the edges, and a wider aperture stays readable. */
+const plain = (hole) =>
+	`<mask id="hole" maskUnits="userSpaceOnUse" x="-4" y="0" width="${WIDTH + 8}" height="${HEIGHT}"><rect x="-4" width="${WIDTH + 8}" height="${HEIGHT}" fill="#fff"/><circle cx="207" cy="175" r="${hole}"/></mask><g mask="url(#hole)"><path d="${MARK}" fill-rule="evenodd" fill="#fff"/></g>`;
 
 const round = (value) => Number(value.toFixed(2));
 
@@ -113,8 +112,8 @@ function tile({ fraction = 0.74, hole, cut = false }) {
 	const ground = cut
 		? `<path d="${TILE}" fill="url(#ground)"/>${lit ? edge : ''}`
 		: '<rect width="512" height="512" fill="url(#ground)"/>';
-	const defs = `${GROUND}${lit ? rim : ''}${hole ? LIGHT : GLASS_DEFS}`;
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><title>ManaWG</title><defs>${defs}</defs>${ground}${centre(512, fraction, hole ? small(hole, DROPS) : GLASS)}</svg>`;
+	const defs = `${GROUND}${lit ? rim : ''}${hole ? '' : GLASS_DEFS}`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><title>ManaWG</title><defs>${defs}</defs>${ground}${centre(512, fraction, hole ? plain(hole) : GLASS)}</svg>`;
 }
 const onClear = (size, height, content, defs = '') =>
 	`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${height}" viewBox="0 0 ${size} ${height}"><defs>${defs}</defs>${content}</svg>`;
@@ -131,13 +130,13 @@ async function png(destination, svg, size, { opaque = false } = {}) {
 await writeFile(resolve(publicDir, 'icon.svg'), `${tile({ cut: true })}\n`);
 await writeFile(
 	resolve(publicDir, 'favicon.svg'),
-	`${tile({ cut: true, fraction: 0.84, hole: 26 })}\n`,
+	`${tile({ cut: true, fraction: 0.9, hole: 26 })}\n`,
 );
 for (const [path, size, options] of [
 	[resolve(publicDir, 'icon-512.png'), 512, { cut: true }],
 	[resolve(publicDir, 'icon-192.png'), 192, { cut: true }],
-	[resolve(publicDir, 'favicon-32.png'), 32, { cut: true, fraction: 0.84, hole: 26 }],
-	[resolve(publicDir, 'favicon-16.png'), 16, { cut: true, fraction: 0.86, hole: 34 }],
+	[resolve(publicDir, 'favicon-32.png'), 32, { cut: true, fraction: 0.9, hole: 26 }],
+	[resolve(publicDir, 'favicon-16.png'), 16, { cut: true, fraction: 0.9, hole: 34 }],
 	// iOS and Android cut these to their own shape, so they fill the whole square.
 	[resolve(publicDir, 'apple-touch-icon.png'), 180, {}],
 	[resolve(publicDir, 'icon-512-maskable.png'), 512, {}],
