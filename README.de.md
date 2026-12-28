@@ -28,45 +28,24 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Lizenz: Apache-2.0"></a>
 </p>
 
-In vielen WGs laufen Abrechnungs-App, Putzliste und Gruppenchat nebeneinander. ManaWG vereint sie
-in einer App für bis zu 20 Personen. Sie läuft im Browser und lässt sich von dort auf iPhone und
-Android installieren; für Android gibt es auch eine [App zum Herunterladen](https://manawg.com/android).
-
-- **Kostenlos:** keine Werbung, keine Tracking-Cookies, kein Bezahl-Abo.
-- **Selbst betreibbar:** eine Docker-Compose-Datei, für die ein kleiner Server oder ein Raspberry
-  Pi genügt.
-- **Funktioniert offline:** Neue Ausgaben, Einkäufe und erledigte Aufgaben werden später übertragen,
-  ohne Duplikate.
-- **Kein Lock-in:** Ihr könnt alles außer Fotos als JSON exportieren, einzelne Bereiche als CSV.
-
-## Funktionen
+Eine App für bis zu 20 Mitbewohner statt Abrechnungs-App, Putzliste und Gruppenchat. Sie läuft im
+Browser und lässt sich von dort auf iPhone und Android installieren. Für Android gibt es auch eine
+[APK](https://manawg.com/android).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/features-de-dark.webp">
   <img src="docs/screenshots/features-de-light.webp" alt="Neun Handy-Bildschirme: Startseite mit deiner nächsten Aufgabe, Geld mit Salden und Ausgleichsvorschlägen, Plan mit dem Putzplan, Einkaufsliste, Vorräte, WG-Kalender, Pinnwand, Chat und Fixkosten.">
 </picture>
 
-**Geld**
-- Gleichmäßig, nach Anteilen (zum Beispiel nach Zimmergröße) oder nach genauem Betrag teilen.
-- Den eigenen Saldo sehen und mit möglichst wenigen Überweisungen ausgleichen.
-- Miete, Internet und andere Fixkosten als wiederkehrende Kosten anlegen.
-- Jeden Monat eine Abrechnung per Mail bekommen, mit PDF im Anhang.
+- **Geld:** gleichmäßig, nach Anteilen oder nach Betrag teilen, Fixkosten wiederholen, mit wenigen
+  Überweisungen ausgleichen.
+- **Putzplan:** Wer am wenigsten zu tun hat, ist dran. Wer weg ist, wird übersprungen.
+- **Einkauf und Vorräte:** eine Liste für alle. Was knapp wird, landet darauf.
+- **Kalender, Pinnwand, Chat:** mit Erinnerungen und iCal-Feed.
+- **Offline:** Neue Ausgaben, Einkäufe und erledigte Aufgaben werden später übertragen.
+- **Kostenlos:** keine Werbung, keine Tracking-Cookies, kein Abo. Export als JSON oder CSV.
 
-**Putzplan**
-- Wer am wenigsten zu tun hat, ist als Nächstes dran, und niemand bekommt dieselbe Aufgabe zweimal
-  hintereinander.
-- Wer verreist ist, wird übersprungen.
-- Eine Aufgabe kann an ihrem Wochentag bleiben, und eine Notiz kann festhalten, wann sie als
-  erledigt gilt.
-
-**Alles andere**
-- Eine Einkaufsliste und Vorräte, die von selbst darauf landen, sobald sie knapp werden.
-- Ein Kalender mit wiederkehrenden Terminen, Erinnerungen und iCal-Feed für das Handy.
-- Eine Pinnwand mit Kommentaren und ein Chat mit Antworten und @Erwähnungen.
-- Push-Benachrichtigungen, heller und dunkler Modus und neun Sprachen: Deutsch, Englisch, Spanisch,
-  Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch und Türkisch.
-
-Die App zeigt Beträge in Euro. Für Reisen, Büros und Vermieter ist sie nicht gedacht.
+Neun Sprachen. Beträge stehen in Euro.
 
 ## Selbst hosten
 
@@ -78,66 +57,40 @@ git clone https://github.com/Abuarchiv/manawg.git && cd manawg
 docker compose up -d
 ```
 
-1. Öffne [localhost](http://localhost) und registriere dich mit Name und E-Mail-Adresse.
-2. Lies den 8-stelligen Code im eingebauten Mail-Fänger unter [localhost:8025](http://localhost:8025).
+Öffne [localhost](http://localhost) und registriere dich. Der Code kommt im eingebauten Mail-Fänger
+unter [localhost:8025](http://localhost:8025) an.
 
-Beide Adressen funktionieren nur auf dem Rechner, auf dem Docker läuft. Für einen Server, den deine
-Mitbewohner erreichen, brauchst du eine
-[Domain und ein Mailkonto](docs/self-hosting.md#public-instance-with-a-domain).
-
-Zum [Aktualisieren](docs/self-hosting.md#updating) machst du ein Backup und holst dann das neue Image.
-Das Backup ist wichtig: Datenbank-Migrationen laufen beim Start und lassen sich nicht zurücknehmen.
-
-Die [Anleitung zum Selbst-Hosten](docs/self-hosting.md) (Englisch) erklärt eine eigene Domain mit
-HTTPS, echten Mailversand, Google-Anmeldung, Backups, Portainer und den Betrieb auf Vercel und
-Supabase ohne Docker.
+Die [Anleitung](docs/self-hosting.md) (Englisch) erklärt
+[Domain und echten Mailversand](docs/self-hosting.md#public-instance-with-a-domain),
+[Updates](docs/self-hosting.md#updating), Backups und den Betrieb auf Vercel mit Supabase.
 
 ## Im Vergleich mit Splitwise und Spliit
 
-ManaWG ist für eine WG gebaut, Splitwise und Spliit für beliebige Gruppen. Wenn ihr nur eine Reise
-abrechnen wollt und niemand ein Konto anlegen soll, passt Spliit besser.
-
 | | ManaWG | Splitwise | Spliit |
 | --- | --- | --- | --- |
-| Ausgaben, Salden, Ausgleich | Ja | Ja | Ja |
+| Gemacht für | Eine WG | Beliebige Gruppen | Beliebige Gruppen |
+| Ausgaben und Ausgleich | Ja | Ja | Ja |
 | Putzplan, Einkaufsliste, Kalender, Chat | Ja | Nein | Nein |
-| Konto | Eines pro Person | Nötig | Nicht nötig, ein Link genügt |
+| Konto | Eines pro Person | Nötig | Nicht nötig |
 | Selbst hosten | Ja | Nein | Ja |
-| Lizenz | Apache-2.0 | Proprietär | MIT |
-| Preis | Kostenlos | Kostenlos, mit bezahltem Pro-Tarif | Kostenlos, durch Spenden finanziert |
-| CSV-Import aus anderen Apps | Splitwise, Splid, Tricount, Settle Up | Nicht aufgeführt | Noch nicht, als mögliche Funktion genannt |
-| Währungen | EUR in der App; CHF, USD, GBP über die API | 100+ | Pro Gruppe einstellbar |
-| Sprachen | 9 | 7+ | 24 |
-| Apps | Web-App (PWA), Android als Download | iPhone, Android, Web | Web-App (PWA), iPhone |
+| Preis | Kostenlos | Kostenlos, Pro-Tarif kostet | Kostenlos |
+| Währungen | EUR in der App | 100+ | Pro Gruppe einstellbar |
 
-<sub>Stand 8. November 2026, nach den öffentlichen Seiten von [Splitwise](https://www.splitwise.com),
-[Splitwise Pro](https://www.splitwise.com/pro), [Spliit](https://spliit.app) und der
-[Spliit-README](https://github.com/spliit-app/spliit#readme). „Nein“ und „Nicht aufgeführt“ heißen,
-dass das Projekt die Funktion dort nicht nennt. Fehler entdeckt? Dann
-[eröffne bitte ein Issue](https://github.com/Abuarchiv/manawg/issues/new/choose).</sub>
+<sub>Nach den öffentlichen Seiten der Projekte, 8. November 2026. „Nein“ heißt, dass die Funktion dort
+nicht genannt wird. [Fehler melden](https://github.com/Abuarchiv/manawg/issues/new/choose).</sub>
 
-### Ausgaben mitnehmen
+**Umsteigen?** ManaWG importiert CSV-Dateien aus Splitwise, Splid und Settle Up sowie aus Tricount vor
+Version 8: *Geld*, **⋯**, *Ausgaben importieren*.
 
-Exportiere eine CSV-Datei aus Splitwise, Splid oder Settle Up und importiere sie: *Geld*,
-das Menü **⋯**, *Ausgaben importieren*. ManaWG ordnet die Namen deinen Mitbewohnern zu, überspringt Zeilen, die es schon gibt,
-und kann einen ganzen Import rückgängig machen.
+## KI-Assistenten
 
-- **Tricount** hat den Export mit Version 8 (2024) entfernt. Eine Datei aus einer früheren Version
-  funktioniert weiter; speichere einen Excel-Export vorher als CSV.
-- **Screenshots** gehen auch. Der Text wird in deinem Browser gelesen, das Bild verlässt dein Gerät
-  also nicht.
-
-## KI-Assistenten verbinden
-
-Mit dem [ManaWG-MCP-Server](https://github.com/Abuarchiv/manawg-mcp) können Claude, ChatGPT und andere
-Assistenten für dich eine Ausgabe eintragen, in den Putzplan sehen oder die Einkaufsliste füllen. Du
-meldest dich einmal im Browser an und kannst den Assistenten unter *Einstellungen → Zugang* wieder
-trennen.
+Claude, ChatGPT und andere können über den
+[ManaWG-MCP-Server](https://github.com/Abuarchiv/manawg-mcp) Ausgaben eintragen oder die Einkaufsliste
+füllen.
 
 ## Entwicklung
 
-Du brauchst Node.js 24. So startet die App mit Beispiel-WGs aus dem Speicher, ohne Datenbank und ohne
-Konto:
+Du brauchst Node.js 24. So läuft die App mit Beispieldaten, ohne Datenbank und ohne Konto:
 
 ```sh
 corepack enable          # ab Node 25 vorher: npm install -g corepack
@@ -145,35 +98,19 @@ pnpm install
 pnpm --filter @manawg/web dev:fixtures
 ```
 
-Öffne [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT). Zum Anmelden und
-Speichern brauchst du ein echtes Backend, siehe [Entwicklung](docs/development.md#local-setup). In
-[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg) ist alles installiert, dort fehlt nur der
-letzte Befehl.
+Öffne [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT) oder starte in
+[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg).
 
-Die Web-App ist mit Next.js, React, TypeScript und Tailwind CSS gebaut und läuft auf PostgreSQL und
-Supabase. Die native App in `apps/mobile` nutzt Expo und ist noch nicht in den Stores.
-
-[Architektur](docs/architecture.md) erklärt den Aufbau, [Entwicklung](docs/development.md) nennt alle
-Befehle, Tests und Prüfungen (beide Englisch).
+Next.js, React, TypeScript, PostgreSQL und Supabase; Expo für die native App. Mehr in
+[Development](docs/development.md) und [Architecture](docs/architecture.md) (Englisch).
 
 ## Mitmachen
 
-Fehlerberichte, Fixes, Übersetzungen und Doku sind willkommen.
-
-- **Code:** Lies zuerst [CONTRIBUTING.md](CONTRIBUTING.md) und eröffne ein Issue, bevor du ein Feature
-  baust. Sind [good first issues](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue)
-  offen, fang damit an.
-- **Ideen:** Eröffne einen [Feature-Wunsch](https://github.com/Abuarchiv/manawg/issues/new/choose).
-- **Fragen:** Stell sie in den [Discussions](https://github.com/Abuarchiv/manawg/discussions).
-- **Sicherheitsprobleme:** Melde sie vertraulich, siehe [SECURITY.md](SECURITY.md).
-
-ManaWG hat Version 1.0 noch nicht erreicht. Die gehostete App auf [app.manawg.com](https://app.manawg.com) läuft mit dem Code
-aus diesem Repository. Die Website liegt in
-[manawg-landing](https://github.com/Abuarchiv/manawg-landing). Wenn ManaWG eurer WG hilft, hilft ein
-Stern anderen, es zu finden.
+Lies [CONTRIBUTING.md](CONTRIBUTING.md) und eröffne ein Issue, bevor du ein Feature baust. Fragen
+gehören in die [Discussions](https://github.com/Abuarchiv/manawg/discussions), Sicherheitsprobleme
+meldest du [vertraulich](SECURITY.md).
 
 ## Lizenz
 
-[Apache License 2.0](LICENSE). Komponenten Dritter stehen in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Die Lizenz umfasst weder den Namen ManaWG noch das
-Logo.
+[Apache-2.0](LICENSE). Sie gilt nicht für den Namen ManaWG und das Logo.
+[Hinweise zu Drittkomponenten](THIRD-PARTY-NOTICES.md).

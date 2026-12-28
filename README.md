@@ -28,43 +28,23 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License: Apache-2.0"></a>
 </p>
 
-Many flats juggle a bill splitter, a chore list and a group chat. ManaWG puts them in one app for up
-to 20 flatmates. It runs in the browser and installs on iPhone and Android from there; for Android
-there is also an [app to download](https://manawg.com/en/android). The *WG* in the name is short for
-*Wohngemeinschaft*, German for shared flat.
-
-- **Free:** no ads, no tracking cookies, no paid tier.
-- **Yours to run:** one Docker Compose file, on a small server or a Raspberry Pi.
-- **Works offline:** new expenses, shopping items and finished chores are sent later, without
-  duplicates.
-- **Easy to leave:** export everything except photos as JSON, or single areas as CSV.
-
-## Features
+One app for up to 20 flatmates, instead of a bill splitter, a chore list and a group chat. It runs in
+the browser and installs on iPhone and Android from there. For Android there is also an
+[APK](https://manawg.com/en/android).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/features-dark.webp">
   <img src="docs/screenshots/features-light.webp" alt="Nine phone screens: Home with your next chore, Money with balances and settle-up suggestions, the plan with the cleaning rota, the shopping list, household supplies, the flat calendar, the noticeboard, the chat and the fixed costs.">
 </picture>
 
-**Money**
-- Split evenly, by shares (for example by room size) or by exact amount.
-- See your balance and settle up with as few transfers as possible.
-- Let rent, internet and other fixed costs repeat.
-- Get a monthly statement by mail, with a PDF attached.
+- **Money:** split evenly, by shares or by amount, repeat fixed costs, settle up with few transfers.
+- **Cleaning rota:** whoever has the least to do is next. Anyone who is away is skipped.
+- **Shopping and supplies:** one list for everyone. What runs low goes on it.
+- **Calendar, noticeboard, chat:** with reminders and an iCal feed.
+- **Offline:** new expenses, shopping items and finished chores are sent later.
+- **Free:** no ads, no tracking cookies, no paid tier. Export as JSON or CSV.
 
-**Cleaning rota**
-- The person with the lightest workload is next, and nobody gets the same chore twice in a row.
-- Flatmates who are away are skipped.
-- A chore can keep its weekday and carry a note on what counts as done.
-
-**Everything else**
-- One shopping list, and supplies that go on it when they run low.
-- A calendar with repeating dates, reminders and an iCal feed for your phone.
-- A noticeboard with comments, and a chat with replies and @mentions.
-- Push notifications, light and dark mode, and nine languages: English, German, Spanish, French,
-  Italian, Dutch, Polish, Portuguese and Turkish.
-
-The app shows amounts in euros. Trips, offices and landlords are out of scope.
+Nine languages. Amounts are shown in euros.
 
 ## Self-hosting
 
@@ -76,61 +56,39 @@ git clone https://github.com/Abuarchiv/manawg.git && cd manawg
 docker compose up -d
 ```
 
-1. Open [localhost](http://localhost) and sign up with your name and email address.
-2. Read the 8-digit code in the built-in mail catcher at [localhost:8025](http://localhost:8025).
+Open [localhost](http://localhost) and sign up. The code arrives in the built-in mail catcher at
+[localhost:8025](http://localhost:8025).
 
-Both addresses work only on the computer that runs Docker. For a server that your flatmates can reach,
-you need a [domain and a mail account](docs/self-hosting.md#public-instance-with-a-domain).
-
-To [update](docs/self-hosting.md#updating), take a backup and pull the new image. The backup matters:
-database migrations run on start and cannot be undone.
-
-The [self-hosting guide](docs/self-hosting.md) covers a public domain with HTTPS, real mail, Google
-sign-in, backups, Portainer, and a setup on Vercel and Supabase without Docker.
+The [self-hosting guide](docs/self-hosting.md) covers
+[a domain and real mail](docs/self-hosting.md#public-instance-with-a-domain),
+[updates](docs/self-hosting.md#updating), backups, and Vercel with Supabase.
 
 ## Compared with Splitwise and Spliit
 
-ManaWG is built for one flat. Splitwise and Spliit are built for any group of people. If you only
-want to split a trip and nobody wants an account, Spliit fits better.
-
 | | ManaWG | Splitwise | Spliit |
 | --- | --- | --- | --- |
-| Expenses, balances, settling up | Yes | Yes | Yes |
+| Made for | One flat | Any group | Any group |
+| Expenses and settling up | Yes | Yes | Yes |
 | Cleaning rota, shopping list, calendar, chat | Yes | No | No |
-| Account | One per flatmate | Required | Not needed, a link is enough |
+| Account | One per flatmate | Required | Not needed |
 | Self-hosting | Yes | No | Yes |
-| License | Apache-2.0 | Proprietary | MIT |
-| Price | Free | Free, with a paid Pro tier | Free, funded by donations |
-| CSV import from other apps | Splitwise, Splid, Tricount, Settle Up | Not listed | Not yet, listed as possible |
-| Currencies | EUR in the app; CHF, USD, GBP through the API | 100+ | Set per group |
-| Languages | 9 | 7+ | 24 |
-| Apps | Web app (PWA), Android as a download | iPhone, Android, web | Web app (PWA), iPhone |
+| Price | Free | Free, paid Pro tier | Free |
+| Currencies | EUR in the app | 100+ | Set per group |
 
-<sub>As of 8 November 2026, from the public pages of [Splitwise](https://www.splitwise.com),
-[Splitwise Pro](https://www.splitwise.com/pro), [Spliit](https://spliit.app) and the
-[Spliit README](https://github.com/spliit-app/spliit#readme). "No" and "Not listed" mean that the
-project does not name the feature there. Spot a mistake? Please
-[open an issue](https://github.com/Abuarchiv/manawg/issues/new/choose).</sub>
+<sub>From the projects' public pages, 8 November 2026. "No" means the feature is not named there.
+[Report a mistake](https://github.com/Abuarchiv/manawg/issues/new/choose).</sub>
 
-### Bring your expenses along
+**Switching?** ManaWG imports CSV files from Splitwise, Splid and Settle Up, and from Tricount before
+version 8: *Money*, **⋯**, *Import expenses*.
 
-Export a CSV from Splitwise, Splid or Settle Up and import it: *Money*, the **⋯** menu, *Import expenses*.
-ManaWG matches the names to your flatmates, skips rows it already has, and can undo a whole import.
+## AI assistants
 
-- **Tricount** removed its export in version 8 (2024). A file from an earlier version still works;
-  save an Excel export as CSV first.
-- **Screenshots** work too. The text is read in your browser, so the image never leaves your device.
-
-## Connect an AI assistant
-
-With the [ManaWG MCP server](https://github.com/Abuarchiv/manawg-mcp), Claude, ChatGPT and other
-assistants can add an expense, check the rota or fill the shopping list for you. You sign in once in
-the browser and can disconnect the assistant under *Settings → Access*.
+Claude, ChatGPT and others can add expenses or fill the shopping list through the
+[ManaWG MCP server](https://github.com/Abuarchiv/manawg-mcp).
 
 ## Development
 
-You need Node.js 24. This starts the app with sample flats in memory, without a database or an
-account:
+You need Node.js 24. This runs the app with sample data, without a database or an account:
 
 ```sh
 corepack enable          # Node 25 and later: npm install -g corepack first
@@ -138,35 +96,19 @@ pnpm install
 pnpm --filter @manawg/web dev:fixtures
 ```
 
-Open [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT). Signing in and saving
-need a real backend, see [Development](docs/development.md#local-setup). In
-[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg), everything is installed and only the
-last command is left.
+Open [localhost:3000/wg/MTE8PZAT](http://localhost:3000/wg/MTE8PZAT), or start in
+[GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg).
 
-The web app is built with Next.js, React, TypeScript and Tailwind CSS, on PostgreSQL and Supabase. The
-native app in `apps/mobile` uses Expo and is not in the stores yet.
-
-[Architecture](docs/architecture.md) explains how it fits together. [Development](docs/development.md)
-lists every command, test and check.
+Next.js, React, TypeScript, PostgreSQL and Supabase; Expo for the native app. More in
+[Development](docs/development.md) and [Architecture](docs/architecture.md).
 
 ## Contributing
 
-Bug reports, fixes, translations and documentation are welcome.
-
-- **Code:** read [CONTRIBUTING.md](CONTRIBUTING.md) first, and open an issue before you build a
-  feature. If any [good first issues](https://github.com/Abuarchiv/manawg/labels/good%20first%20issue)
-  are open, start there.
-- **Ideas:** open a [feature request](https://github.com/Abuarchiv/manawg/issues/new/choose).
-- **Questions:** ask in [Discussions](https://github.com/Abuarchiv/manawg/discussions).
-- **Security problems:** report them privately, see [SECURITY.md](SECURITY.md).
-
-ManaWG is pre-1.0. The hosted app at [app.manawg.com](https://app.manawg.com) runs the code in this
-repository. The website lives in
-[manawg-landing](https://github.com/Abuarchiv/manawg-landing). If ManaWG helps your flat, a star
-helps others find it.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), and open an issue before you build a feature. Questions go to
+[Discussions](https://github.com/Abuarchiv/manawg/discussions), security problems
+[in private](SECURITY.md).
 
 ## License
 
-[Apache License 2.0](LICENSE). Third-party components are listed in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The licence does not cover the name ManaWG or its
-logo.
+[Apache-2.0](LICENSE). It does not cover the name ManaWG or its logo.
+[Third-party notices](THIRD-PARTY-NOTICES.md).
