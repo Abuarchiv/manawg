@@ -8,6 +8,10 @@ settled.
 
 ## [Unreleased]
 
+### Changed
+
+- In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
