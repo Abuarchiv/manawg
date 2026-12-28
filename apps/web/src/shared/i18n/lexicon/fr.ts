@@ -24,7 +24,7 @@ export default {
 		preserved:
 			/passata|(coulis|concentre|puree) de tomates?|tomates? (pelees|concassees)|tomates en conserve/,
 	},
-	money: { currencyWords: ['euro', 'euros', 'eur'] },
+	money: { currencyWords: { EUR: ['euro', 'euros', 'eur'] } },
 	dates: {
 		today: [
 			...["aujourd'hui", 'ce soir', 'ce matin', 'cet après-midi', 'cette après-midi'],

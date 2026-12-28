@@ -20,7 +20,6 @@ export default {
 		description: 'Descrizione',
 		descriptionPlaceholder: 'es. Spesa della settimana',
 		amount: 'Importo',
-		amountPlaceholder: '0,00',
 		category: 'Categoria',
 		date: 'Data',
 		paidBy: 'Pagata da',
@@ -110,9 +109,10 @@ export default {
 	validation: {
 		description: 'Inserisci una breve descrizione.',
 		date: 'Scegli una data non futura.',
-		amountDecimals: 'Al massimo due decimali.',
-		amountTooLarge: 'L’importo può essere al massimo 1.000.000 €.',
-		amountInvalid: 'Inserisci un importo maggiore di 0 €, es. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Inserisci l’importo senza decimali.} one {Al massimo # decimale.} other {Al massimo # decimali.}}',
+		amountTooLarge: 'L’importo può essere al massimo {max}.',
+		amountInvalid: 'Inserisci un importo maggiore di {zero}, es. {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'Impossibile caricare la ricevuta. Riprova o rimuovila.',
@@ -158,7 +158,7 @@ export default {
 		splitSumMismatch:
 			'Gli importi non tornano. La somma delle quote deve corrispondere esattamente al totale.',
 		paidByMustIncludeCaller:
-			'Se aggiungi una spesa per un’altra persona, la tua quota deve essere maggiore di 0 €.',
+			'Se aggiungi una spesa per un’altra persona, la tua quota deve essere maggiore di zero.',
 		notTemplateOwner:
 			'Solo chi ha creato questa spesa fissa o un admin della casa può modificarla o eliminarla.',
 		recurringNotFound: 'Questa spesa fissa non esiste più. Ricarica le spese.',

@@ -235,6 +235,7 @@ export async function loadSecondaryRows(wgId: string, currentMemberId: string | 
 					createdByMemberId: recurringExpenses.createdByMemberId,
 					description: recurringExpenses.description,
 					amountCents: recurringExpenses.amountCents,
+					currency: recurringExpenses.currency,
 					paidByMemberId: recurringExpenses.paidByMemberId,
 					nextDueAt: recurringExpenses.nextDueAt,
 					lastCreatedAt: recurringExpenses.lastCreatedAt,

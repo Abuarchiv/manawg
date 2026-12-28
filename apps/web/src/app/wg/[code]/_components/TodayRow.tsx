@@ -9,7 +9,7 @@ import { PersonThing } from '@/components/wg/PersonThing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useText } from '@/components/wg/use-text';
 import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-insights';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { completeTriggerLabel, getChoreStatus } from '@/features/chores/chore-status';
 import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
@@ -83,7 +83,7 @@ export function TodayRow({
 	// Who and how much belong together: "Du schuldest Mika", the sum below.
 	const sum =
 		item.amountCents !== undefined
-			? formatEuroCents(Math.abs(item.amountCents), item.currency, { locale })
+			? formatMoney(Math.abs(item.amountCents), normalizeCurrency(item.currency), { locale })
 			: undefined;
 
 	function complete() {

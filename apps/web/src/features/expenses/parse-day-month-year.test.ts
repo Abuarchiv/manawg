@@ -32,8 +32,8 @@ test('parseDateIso reads slash dates day first for English and month first for G
 
 test('OCR dates use the same plausible-year bounds as the CSV import', () => {
 	const contextDate = '2026-09-27T12:00:00.000Z';
-	const parsed = parseOcrText('05.03.26 Pizza 12,50', contextDate);
+	const parsed = parseOcrText('05.03.26 Pizza 12,50', 'EUR', contextDate);
 	assert.equal(parsed.expenses[0]?.date, '2026-03-05T12:00:00.000Z');
-	const implausible = parseOcrText('05.03.1850 Pizza 12,50', contextDate);
+	const implausible = parseOcrText('05.03.1850 Pizza 12,50', 'EUR', contextDate);
 	assert.equal(implausible.expenses[0]?.date, contextDate);
 });

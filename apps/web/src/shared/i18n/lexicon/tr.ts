@@ -38,10 +38,10 @@ export default {
 		preserved: /passata|\bsalca|domates pures|konserve domates/,
 	},
 	money: {
-		currencyWords: [
-			...['lira', 'liralık', 'lirası', 'türk lirası', 'tl'],
-			...['euro', 'euroluk', 'avro', '₺'],
-		],
+		currencyWords: {
+			TRY: ['lira', 'liralık', 'lirası', 'türk lirası', 'tl', '₺'],
+			EUR: ['euro', 'euroluk', 'avro'],
+		},
 	},
 	dates: {
 		today: ['bugün', 'bugüne', 'bugünkü', 'bu sabah', 'bu akşam', 'bu gece'],

@@ -20,7 +20,6 @@ export default {
 		description: 'Descrição',
 		descriptionPlaceholder: 'p. ex. Compras',
 		amount: 'Valor',
-		amountPlaceholder: '0,00',
 		category: 'Categoria',
 		date: 'Data',
 		paidBy: 'Pago por',
@@ -109,9 +108,10 @@ export default {
 	validation: {
 		description: 'Escreve uma descrição curta.',
 		date: 'Escolhe uma data que não seja no futuro.',
-		amountDecimals: 'No máximo duas casas decimais.',
-		amountTooLarge: 'O valor pode ser, no máximo, 1.000.000 €.',
-		amountInvalid: 'Introduz um valor superior a 0 €, p.\u00a0ex. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Introduz o valor sem casas decimais.} one {No máximo # casa decimal.} other {No máximo # casas decimais.}}',
+		amountTooLarge: 'O valor pode ser, no máximo, {max}.',
+		amountInvalid: 'Introduz um valor superior a {zero}, p.\u00a0ex. {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'Não foi possível carregar o talão. Tenta novamente ou remove-o.',
@@ -159,7 +159,7 @@ export default {
 		invalidRequest: 'O pedido não era válido.',
 		splitSumMismatch: 'Os valores não batem certo. As partes têm de somar exatamente o total.',
 		paidByMustIncludeCaller:
-			'Se registares uma despesa em nome de outra pessoa, a tua parte tem de ser superior a 0 €.',
+			'Se registares uma despesa em nome de outra pessoa, a tua parte tem de ser superior a zero.',
 		notTemplateOwner:
 			'Só quem criou esta despesa fixa ou um admin da casa a pode alterar ou eliminar.',
 		recurringNotFound: 'Esta despesa fixa já não existe. Recarrega as despesas.',

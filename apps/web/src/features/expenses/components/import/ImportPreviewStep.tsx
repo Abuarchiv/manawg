@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { ThumbAction } from '@/components/wg/ThumbAction';
-import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { UNKNOWN_NAME } from '@/features/expenses/import-parsers';
 import { type ImportPerson, ImportPreviewRow } from './ImportPreviewRow';
 import { ImportStepHeading } from './ImportStepHeading';
+import { ImportTotals } from './ImportTotals';
 import { RejectedRows } from './RejectedRows';
 import type { ImportWizardState } from './use-import-wizard';
 
@@ -24,14 +25,12 @@ export function ImportPreviewStep({
 }) {
 	const t = useTranslations('expenses-import');
 	const tCommon = useTranslations('common');
+	const { wg } = useWg();
 	const duplicatesId = useId();
 	const { busy, selectedCount, preview, mapping, memberOptions, skipIndexes } = wizard;
 	if (!preview) return null;
 	const rejected = preview.rejected ?? [];
-	const selectedCents = preview.parsed.reduce(
-		(sum, expense, index) => (skipIndexes.has(index) ? sum : sum + expense.amountCents),
-		0,
-	);
+	const selected = preview.parsed.filter((_, index) => !skipIndexes.has(index));
 	function resolvePerson(parsedName: string): ImportPerson {
 		const member = memberOptions.find((option) => option.id === mapping[parsedName]);
 		const shown = parsedName === UNKNOWN_NAME ? tCommon('unknownPerson') : parsedName;
@@ -44,7 +43,7 @@ export function ImportPreviewStep({
 			</ImportStepHeading>
 			{error}
 			<div aria-live="polite" aria-atomic="true">
-				<RollingAmount cents={selectedCents} currency="EUR" rem={2.5} />
+				<ImportTotals expenses={selected} emptyCurrency={wg.currency} />
 				<p className="text-body text-muted-foreground">
 					{t('preview.selected', {
 						count: String(selectedCount),

@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatEuroCents } from '@/core/utils/money';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { formatMoney } from '@/core/utils/money';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 
 interface MonthlyCosts {
@@ -21,8 +22,9 @@ interface RecurringStageProps {
 export function RecurringStage({ monthly, loading, failed }: RecurringStageProps) {
 	const t = useTranslations('expenses-recurring');
 	const locale = useLocale();
+	const { wg } = useWg();
 	const amounts =
-		monthly.size === 0 ? [['EUR', { totalCents: 0, mineCents: 0 }] as const] : [...monthly];
+		monthly.size === 0 ? [[wg.currency, { totalCents: 0, mineCents: 0 }] as const] : [...monthly];
 	if (failed) return null;
 	if (loading) return <Skeleton aria-hidden className="h-34 rounded-3xl" />;
 	return (
@@ -33,7 +35,7 @@ export function RecurringStage({ monthly, loading, failed }: RecurringStageProps
 					<RollingAmount cents={totalCents} currency={currency} rem={2.75} />
 					<p className="text-body text-muted-foreground">
 						{t('row.ownShare', {
-							amount: formatEuroCents(Math.round(mineCents), currency, { locale }),
+							amount: formatMoney(Math.round(mineCents), currency, { locale }),
 						})}
 					</p>
 				</div>

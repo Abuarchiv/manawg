@@ -120,7 +120,7 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId },
+			wg: { id: wgId, currency: 'CHF' },
 			member: { memberId: state.callerId, name: 'Kim' },
 		}),
 	},
@@ -299,4 +299,17 @@ test('PATCH from an editor that loaded an older version is refused, not overwrit
 	});
 	assert.equal(fresh.status, 200);
 	assert.equal(state.template.description, 'Miete neu');
+});
+
+test('PATCH keeps the currency a template was created in, whatever the flat uses', async (t) => {
+	t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-09-25T12:00:00.000Z') });
+	const { state, patch } = harness({ callerId: creatorId });
+
+	const other = await patch({ description: 'Miete neu', currency: 'CHF' });
+	assert.equal(other.status, 400);
+	assert.deepEqual(await other.json(), { error: 'recurring_currency_fixed' });
+	assert.deepEqual(state.updates, []);
+
+	const same = await patch({ description: 'Miete neu', currency: 'EUR' });
+	assert.equal(same.status, 200);
 });

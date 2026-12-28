@@ -187,10 +187,21 @@ Keeping the key on 429 is safe because no route stores a 429 as a replayable res
 
 ## Money
 
-- All amounts are integer cents. `features/expenses/split-math.ts`: equal splits use
-  largest-remainder rounding, so `sum(splits) === amount` and shares differ by at most 1 cent.
-  `validateSplits` rejects duplicates, negative/non-finite cents and sums that differ from the
-  total. The payer's own split is stored as already settled (`settledAtForOwnShare`).
+- All amounts are integers in the smallest unit of their currency: cents for EUR, whole yen for JPY,
+  a thousandth of a dinar for KWD. The fields are still called `amountCents`. `currencyDigits`
+  (`core/validators/currencies.ts`) is the only source of the decimals, so nothing multiplies or
+  divides by 100 itself. `features/expenses/split-math.ts`: equal splits use largest-remainder
+  rounding, so `sum(splits) === amount` and shares differ by at most one unit.
+  `validateSplits` rejects duplicates, negative/non-finite amounts and sums that differ from the
+  total.
+- Each flat has one currency (`wgs.currency`, default `EUR`), chosen when it is created
+  (`POST /api/wg`, field `currency`) and changed by the admin (`PATCH /api/wg/<code>`). It only
+  decides what new entries are in: a request without `currency` gets the flat's. Every expense,
+  payment, reminder and fixed cost keeps the currency it was saved in, a booking from a fixed cost
+  takes the template's, and neither an expense nor a template can change it
+  (`recurring_currency_fixed`). There is no conversion, and amounts of different currencies are
+  never added together: balances, settlements, statements and import totals are kept per currency.
+  Rows and queued offline actions without a currency are in euros. The payer's own split is stored as already settled (`settledAtForOwnShare`).
 - Balances: `features/expenses/debts.ts` aggregates unsettled splits per debtor/creditor pair;
   `debt-reduction.ts` computes net balances (including recorded payments) and
   `simplifyDebts` for settlement suggestions.
@@ -259,7 +270,8 @@ Small helpers that several features use, with the layer they live in:
 
 | Helper | Layer | Purpose |
 | --- | --- | --- |
-| `core/utils/amount.ts` | core | Euro text to cents and back: `parseEuroAmount`, `formatEuroInput`, `eurosToCents`, `formatCentsInput` |
+| `core/utils/amount.ts` | core | Typed text to the smallest unit of a currency and back: `parseAmount`, `formatAmountInput` |
+| `core/utils/money.ts` | core | Amounts as displayed: `formatMoney`, `currencySign`, `normalizeCurrency` |
 | `core/utils/time.ts` `formatDayMonthYear` | core | Berlin day with year (`06.10.2026`) from an ISO timestamp; the parse counterpart is `parseDayMonthYear` in `features/expenses/import-csv-helpers.ts` |
 | `shared/lib/support-mailto.ts` `SUPPORT_MAILTO` | shared | The support `mailto:` link used by error screens |
 | `core/db/pg-errors.ts` | core | Pure Postgres error inspection (`isUniqueViolation`, `findUniqueViolation`); no server imports, so client-safe feature files may use it |
@@ -412,7 +424,7 @@ with claim rows/throttle timestamps so a re-run does not notify twice.
   `instrumentation.ts` reports to Sentry and logs, and features degrade.
 - **Validation before auth in WG routes.** `withWgRoute` does not call `requireWgMember`, so
   `invalid_share_code`/`invalid_body` precedence is stable and cannot reveal membership.
-- **Integer cents with largest-remainder rounding.** Summing rounded floats does not reproduce
+- **Integer amounts with largest-remainder rounding.** Summing rounded floats does not reproduce
   the total; splits must sum exactly (`features/expenses/split-math.ts`).
 - **Cross-feature effects via `core/`.** Posting a chat notice is infrastructure, not
   chat logic, so features do not import each other (`core/activity-feed.ts`).

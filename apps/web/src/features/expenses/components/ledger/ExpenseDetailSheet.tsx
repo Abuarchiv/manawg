@@ -19,7 +19,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { leaveLineForChat } from '@/core/offline/chat-handoff';
 import { isPendingImageToken } from '@/core/offline/offline-images';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { formatShortDate, formatTimeFull, parseValidDate } from '@/core/utils/time';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
@@ -183,7 +183,7 @@ export function ExpenseDetailSheet({
 										name={memberName(split.debtorMemberId)}
 										isMe={split.debtorMemberId === currentMemberId}
 										isPayerShare={split.debtorMemberId === expense.paidByMemberId}
-										amount={formatEuroCents(split.amountCents, expense.currency, { locale })}
+										amount={formatMoney(split.amountCents, expense.currency, { locale })}
 										status={
 											split.debtorMemberId === expense.paidByMemberId
 												? t('statusOwn')
@@ -287,7 +287,7 @@ export function ExpenseDetailSheet({
 										onClick={() => onAskSettle(expense, myOpenShare)}
 									>
 										{t('payMyShare', {
-											amount: formatEuroCents(myOpenShare.amountCents, expense.currency, {
+											amount: formatMoney(myOpenShare.amountCents, expense.currency, {
 												locale,
 											}),
 										})}
@@ -307,7 +307,7 @@ export function ExpenseDetailSheet({
 											t('askDraft', {
 												description: expense.description,
 												date: formatShortDate(expense.occurredAt, undefined, locale),
-												amount: formatEuroCents(expense.amountCents, expense.currency, {
+												amount: formatMoney(expense.amountCents, expense.currency, {
 													locale,
 												}),
 											}),

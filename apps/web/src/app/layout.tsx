@@ -112,9 +112,9 @@ export const metadata: Metadata = {
 	manifest: '/manifest.webmanifest',
 	icons: {
 		icon: [
-			{ url: '/favicon.svg?v=6', type: 'image/svg+xml' },
-			{ url: '/favicon-32.png?v=6', type: 'image/png', sizes: '32x32' },
-			{ url: '/favicon-16.png?v=6', type: 'image/png', sizes: '16x16' },
+			{ url: '/favicon.svg?v=7', type: 'image/svg+xml' },
+			{ url: '/favicon-32.png?v=7', type: 'image/png', sizes: '32x32' },
+			{ url: '/favicon-16.png?v=7', type: 'image/png', sizes: '16x16' },
 			{ url: '/icon-192.png?v=6', type: 'image/png', sizes: '192x192' },
 			{ url: '/icon-512.png?v=6', type: 'image/png', sizes: '512x512' },
 		],

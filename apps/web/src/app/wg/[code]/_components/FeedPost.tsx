@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { Story } from '@/composition/stories';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { type MessageKey, useMessage } from '@/shared/i18n/message';
@@ -57,7 +57,7 @@ export function FeedPost({ story, replies }: { story: Story; replies: Replies })
 							</span>
 							{story.amountCents !== undefined && (
 								<span className="whitespace-nowrap">
-									{formatEuroCents(story.amountCents, story.currency ?? 'EUR', { locale })}
+									{formatMoney(story.amountCents, normalizeCurrency(story.currency), { locale })}
 								</span>
 							)}
 						</h3>

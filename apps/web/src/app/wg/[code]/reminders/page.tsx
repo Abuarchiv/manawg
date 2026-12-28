@@ -9,7 +9,7 @@ import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
 import { RemindButton } from '@/features/expenses/components/debts/RemindButton';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
@@ -63,7 +63,7 @@ export default function RemindersPage() {
 	const cooldown = (row: ReminderRow) => cooldownFor(row.debtorId, row.creditorId, row.currency);
 	const reminded = (row: ReminderRow) =>
 		sentKeys.includes(reminderKey(row)) || !cooldown(row).allowed;
-	const amount = (row: ReminderRow) => formatEuroCents(row.amountCents, row.currency, { locale });
+	const amount = (row: ReminderRow) => formatMoney(row.amountCents, row.currency, { locale });
 
 	/** Why this person cannot be reminded right now, or null when they can. */
 	function blockedNote(row: ReminderRow): string | null {

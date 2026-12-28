@@ -1,4 +1,4 @@
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
@@ -59,7 +59,7 @@ export function savedExpenseMessage(
 	isEdit: boolean,
 ): Message {
 	const impact = getExpenseImpact(expense, memberId);
-	const money = formatEuroCents(impact.cents, expense.currency, { locale });
+	const money = formatMoney(impact.cents, expense.currency, { locale });
 	if (impact.kind === 'lent') {
 		const open = expense.splits.filter(
 			(split) =>

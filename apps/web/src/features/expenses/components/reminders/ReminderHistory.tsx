@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { formatTimeFull, relativeTimeMessage } from '@/core/utils/time';
 import type { ReminderHistoryItem } from '@/features/expenses/expense-types';
 import { useMessage } from '@/shared/i18n/message';
@@ -40,7 +40,7 @@ export function ReminderHistory({ items, memberName, currentMemberId }: Reminder
 							</time>
 						</span>
 						<span className="ml-auto text-body font-semibold whitespace-nowrap">
-							{formatEuroCents(item.amountCents, item.currency, { locale })}
+							{formatMoney(item.amountCents, item.currency, { locale })}
 						</span>
 					</span>
 				</li>

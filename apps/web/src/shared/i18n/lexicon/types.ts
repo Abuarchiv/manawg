@@ -36,7 +36,8 @@ export interface Lexicon {
 		preserved: RegExp | null;
 	};
 	money: {
-		currencyWords: Words;
+		/** Written behind or before an amount, by the currency they name. */
+		currencyWords: Readonly<Record<string, Words>>;
 		/**
 		 * Label the total of a post only where they open a clause right before the amount, written in
 		 * lowercase: Dutch "samen" is also the German noun "Samen" (seeds).

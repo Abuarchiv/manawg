@@ -14,7 +14,8 @@ export interface ParsedExpense {
 	date: string;
 	description: string;
 	amountCents: number;
-	currency: 'EUR';
+	/** A supported ISO code; `amountCents` counts its smallest unit. */
+	currency: string;
 	paidByName: string;
 	splits: ParsedSplit[];
 	warnings: string[];

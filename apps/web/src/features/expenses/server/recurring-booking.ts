@@ -50,7 +50,7 @@ export function recordRecurringAdvanced(memberId: string, updated: RecurringTemp
 		metadata: {
 			description: updated.description,
 			amountCents: updated.amountCents,
-			currency: 'EUR',
+			currency: updated.currency,
 			intervalMonths: updated.intervalMonths,
 			nextDueAt: updated.nextDueAt.toISOString(),
 			splitCount: parseRecurringSplits(updated.splitsJson).length,

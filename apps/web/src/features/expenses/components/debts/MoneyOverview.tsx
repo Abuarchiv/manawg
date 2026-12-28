@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { BellIcon } from '@/components/ui/icons';
 import { OpenRow } from '@/components/wg/Fold';
 import { StageSheet } from '@/components/wg/Stage';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { getDebtOverview } from '@/features/expenses/debt-overview';
 import type { SettlementSummary, SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
@@ -115,7 +116,7 @@ export function MoneyOverview({
 					aria-label={t('settle.buttonAria', {
 						debtor: only.fromName,
 						creditor: only.toName,
-						amount: formatEuroCents(only.cents, only.currency, { locale }),
+						amount: formatMoney(only.cents, only.currency, { locale }),
 					})}
 					onClick={() => openSettlement(only)}
 				>
@@ -126,7 +127,7 @@ export function MoneyOverview({
 						shareCode={shareCode}
 						debtorMemberId={only.fromId}
 						creditorMemberId={only.toId}
-						currency={only.currency ?? 'EUR'}
+						currency={only.currency ?? DEFAULT_CURRENCY}
 						currentMemberId={currentMemberId}
 						debtorName={only.fromName}
 					/>

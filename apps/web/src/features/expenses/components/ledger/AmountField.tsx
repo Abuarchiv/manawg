@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { FieldError } from '@/components/ui/field';
 import { ThingPhoto } from '@/components/ui/thing';
-import { formatEuroCents } from '@/core/utils/money';
+import { currencySign, formatMoney } from '@/core/utils/money';
 import { AmountInput } from '@/features/expenses/components/AmountInput';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
@@ -45,8 +45,8 @@ export function AmountField({
 	const locale = useLocale();
 	const t = useTranslations('expenses-form.fields');
 	const mine = splits?.find((split) => split.debtorMemberId === identityMemberId);
-	const share = mine && formatEuroCents(mine.amountCents, currency, { locale });
-	const length = Math.max(4, value.length) + (currency === 'EUR' ? 1 : currency.length);
+	const share = mine && formatMoney(mine.amountCents, currency, { locale });
+	const length = Math.max(4, value.length) + currencySign(currency, locale).sign.length;
 	// A long amount takes its room from the picture first.
 	const box = Math.max(120, 216 - Math.max(0, length - 6) * 32) * (compact ? 0.76 : 1);
 	return (
@@ -73,7 +73,7 @@ export function AmountField({
 					id={id}
 					label={t('amount')}
 					value={value}
-					onChange={(next) => onChange(typedAmount(next, value, locale))}
+					onChange={(next) => onChange(typedAmount(next, value, currency, locale))}
 					currency={currency}
 					rem={compact ? 2.25 : 2.75}
 					invalid={Boolean(error)}

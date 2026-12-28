@@ -49,7 +49,7 @@ type ReminderResponseWarning =
 const postSchema = z.object({
 	debtorMemberId: z.string().uuid(),
 	creditorMemberId: z.string().uuid(),
-	currency: currencySchema.optional().default('EUR'),
+	currency: currencySchema.optional(),
 	channel: z.enum(['push', 'inapp']).optional().default('push'),
 });
 
@@ -101,11 +101,12 @@ export const POST = withWgRoute('reminders POST', async (req, { code }) => {
 	});
 	if (!parsed.ok) return parsed.response;
 
-	const { debtorMemberId, creditorMemberId, currency, channel } = parsed.data;
+	const { debtorMemberId, creditorMemberId, channel } = parsed.data;
 	if (debtorMemberId === creditorMemberId) return badRequest('same_member');
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
 	const wg = auth.wg;
+	const currency = parsed.data.currency ?? wg.currency;
 	const denied = await requireOwnerOrAdmin(wg.id, auth.member, creditorMemberId, 'not_creditor');
 	if (denied) return denied;
 

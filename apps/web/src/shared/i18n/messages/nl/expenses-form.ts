@@ -20,7 +20,6 @@ export default {
 		description: 'Omschrijving',
 		descriptionPlaceholder: 'bijv. Weekboodschappen',
 		amount: 'Bedrag',
-		amountPlaceholder: '0,00',
 		category: 'Categorie',
 		date: 'Datum',
 		paidBy: 'Betaald door',
@@ -109,9 +108,10 @@ export default {
 	validation: {
 		description: 'Vul een korte omschrijving in.',
 		date: 'Kies een datum die niet in de toekomst ligt.',
-		amountDecimals: 'Maximaal twee decimalen.',
-		amountTooLarge: 'Het bedrag mag maximaal € 1.000.000 zijn.',
-		amountInvalid: 'Vul een bedrag boven € 0 in, bijv. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Vul het bedrag in zonder decimalen.} one {Maximaal # decimaal.} other {Maximaal # decimalen.}}',
+		amountTooLarge: 'Het bedrag mag maximaal {max} zijn.',
+		amountInvalid: 'Vul een bedrag boven {zero} in, bijv. {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'De bon kon niet worden geüpload. Probeer het opnieuw of verwijder hem.',
@@ -160,7 +160,7 @@ export default {
 		invalidRequest: 'Het verzoek was ongeldig.',
 		splitSumMismatch: 'De bedragen kloppen niet. De delen moeten samen precies het totaal zijn.',
 		paidByMustIncludeCaller:
-			'Als je een uitgave voor iemand anders invoert, moet je eigen deel meer dan € 0 zijn.',
+			'Als je een uitgave voor iemand anders invoert, moet je eigen deel meer dan nul zijn.',
 		notTemplateOwner:
 			'Alleen wie deze vaste last heeft aangemaakt of een beheerder van het huis kan hem wijzigen of verwijderen.',
 		recurringNotFound: 'Deze vaste last bestaat niet meer. Laad de uitgaven opnieuw.',

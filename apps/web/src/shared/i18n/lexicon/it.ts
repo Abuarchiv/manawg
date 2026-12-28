@@ -39,7 +39,7 @@ export default {
 		],
 		preserved: /passata|pelati|polpa di pomodoro|concentrato di pomodoro|pomodori in scatola/,
 	},
-	money: { currencyWords: ['euro', 'euri', 'eur'] },
+	money: { currencyWords: { EUR: ['euro', 'euri', 'eur'] } },
 	dates: {
 		today: ['oggi', 'stamattina', 'stamani', 'stasera', 'stanotte'],
 		tomorrow: ['domani', 'domattina'],

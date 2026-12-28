@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import { getExpenseImpact } from '@/features/expenses/expense-impact';
@@ -30,7 +30,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	const payer = expense.paidByMemberId;
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
-	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, expense.currency, { locale });
 	const total = money(expense.amountCents);
 	const paidOn = new Date(expense.occurredAt);
 	const paidBy = t('expenses.row.paidOn', {

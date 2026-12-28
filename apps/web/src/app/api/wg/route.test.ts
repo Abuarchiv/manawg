@@ -68,13 +68,13 @@ mock.module('@/core/rate-limit', {
 });
 const { POST } = await import('./route');
 
-function create(headers: Record<string, string>) {
+function create(headers: Record<string, string>, fields: Record<string, string> = {}) {
 	fake = freshFake();
 	return POST(
 		new NextRequest('https://app.example.test/api/wg', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', ...headers },
-			body: JSON.stringify({ name: 'Haus', creatorName: 'Mina' }),
+			body: JSON.stringify({ name: 'Haus', creatorName: 'Mina', ...fields }),
 		}),
 	);
 }
@@ -110,4 +110,17 @@ test('no share-code lookup runs before the write; the unique index retries colli
 	const res = await create({});
 	assert.equal(res.status, 200);
 	assert.equal(shareCodeLookups, 0);
+});
+
+test('the flat is created in the chosen currency, in Euro when none is named', async () => {
+	await create({}, { currency: 'JPY' });
+	assert.equal(fake.values[0]?.currency, 'JPY');
+	await create({});
+	assert.equal(fake.values[0]?.currency, 'EUR');
+});
+
+test('an unsupported currency is refused', async () => {
+	const res = await create({}, { currency: 'XXX' });
+	assert.equal(res.status, 400);
+	assert.equal(((await res.json()) as { error: string }).error, 'currency_invalid');
 });

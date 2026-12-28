@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { ThingPhoto } from '@/components/ui/thing';
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
-import { formatEuroCents } from '@/core/utils/money';
+import { parseAmount } from '@/core/utils/amount';
+import { formatMoney } from '@/core/utils/money';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { cn } from '@/shared/lib/cn';
 import { LEDGER_ROW } from './ExpenseRow';
@@ -23,7 +23,7 @@ export function DraftRow({
 }) {
 	const locale = useLocale();
 	const t = useTranslations('expenses.history');
-	const euros = parseEuroAmount(amountText, locale);
+	const amount = parseAmount(amountText, currency, locale);
 	const picture = expensePicture(description, category, locale);
 	return (
 		<div className="-mx-5">
@@ -47,9 +47,9 @@ export function DraftRow({
 						>
 							{description.trim() || t('draftUntitled')}
 						</span>
-						{euros !== null && (
+						{amount !== null && (
 							<span className="ml-auto text-body font-semibold whitespace-nowrap">
-								{formatEuroCents(eurosToCents(euros), currency, { locale })}
+								{formatMoney(amount, currency, { locale })}
 							</span>
 						)}
 					</span>

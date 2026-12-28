@@ -15,7 +15,7 @@ import { splitRotation } from './unsent-expense';
 
 /** Field validation state and the queue/split helpers the expense and template save paths share. */
 export function useExpenseFormSupport(
-	{ members, expenses, notify, reload }: ExpensePageContext,
+	{ wg, members, expenses, notify, reload }: ExpensePageContext,
 	form: ExpenseFormState,
 ) {
 	const locale = useLocale();
@@ -51,6 +51,7 @@ export function useExpenseFormSupport(
 			manualSplits: form.manualSplits,
 			participantIds: form.extras.participantIds,
 			amountCents,
+			currency: form.currency ?? wg.currency,
 			locale,
 			// Cycles the "+1 cent" recipient across expenses so the same person
 			// doesn't always eat the leftover cent on uneven splits.

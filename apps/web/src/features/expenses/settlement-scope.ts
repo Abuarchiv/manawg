@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isRecord } from '@/core/utils/is-record';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { currencySchema } from '@/core/validators/currency';
 import { computeNetBalances, simplifyDebts } from './debt-reduction';
 import type { ExpensePaymentInput } from './expense-payment-input';
@@ -40,7 +41,7 @@ export interface SettlementPreview {
 }
 
 export interface SettlementReview {
-	currency?: string;
+	currency?: string | undefined;
 	netCents: number;
 	settleableCents: number;
 	splits: Array<{ id: string; amountCents: number; offset?: boolean }>;
@@ -49,7 +50,8 @@ export interface SettlementReview {
 export interface SettlementConfirmation {
 	fromMemberId: string;
 	toMemberId: string;
-	currency: string;
+	/** Omitted by a client: the flat's currency, which the route fills in. */
+	currency?: string | undefined;
 	expected: SettlementReview;
 }
 
@@ -69,7 +71,7 @@ const settlementSplitSchema = z
 
 const settlementExpectedSchema = z
 	.object({
-		currency: currencySchema.default('EUR'),
+		currency: currencySchema.optional(),
 		netCents: centsSchema,
 		settleableCents: centsSchema,
 		splits: z.array(settlementSplitSchema).max(MAX_SETTLEMENT_SPLITS),
@@ -102,7 +104,7 @@ const settlementConfirmationSchema = z
 	.object({
 		fromMemberId: z.string().uuid(),
 		toMemberId: z.string().uuid(),
-		currency: currencySchema.default('EUR'),
+		currency: currencySchema.optional(),
 		expected: settlementExpectedSchema,
 	})
 	.strict();
@@ -134,7 +136,7 @@ export function settlementScopeMatches(
 	actual: SettlementPreview,
 ): boolean {
 	if (
-		(review.currency ?? 'EUR') !== actual.currency ||
+		(review.currency ?? actual.currency) !== actual.currency ||
 		review.netCents !== actual.netCents ||
 		review.settleableCents !== actual.settleableCents ||
 		review.splits.length !== actual.splits.length
@@ -160,12 +162,12 @@ export function selectSettlementScope(
 	payments: readonly ExpensePaymentInput[],
 	fromMemberId: string,
 	toMemberId: string,
-	currency = 'EUR',
+	currency: string,
 ): SettlementPreview {
 	const normalizedCurrency = currency.trim().toUpperCase();
 	const balanceExpenses = expenses.map((expense) => ({
 		paidByMemberId: expense.paidByMemberId,
-		currency: expense.currency ?? 'EUR',
+		currency: expense.currency ?? DEFAULT_CURRENCY,
 		splits: expense.splits.map((split) => ({
 			debtorMemberId: split.debtorMemberId,
 			amountCents: split.amountCents,
@@ -176,7 +178,7 @@ export function selectSettlementScope(
 		(debt) =>
 			debt.fromId === fromMemberId &&
 			debt.toId === toMemberId &&
-			(debt.currency ?? 'EUR') === normalizedCurrency,
+			(debt.currency ?? DEFAULT_CURRENCY) === normalizedCurrency,
 	);
 	const netCents = netDebt?.cents ?? 0;
 	if (netCents <= 0) {
@@ -207,7 +209,7 @@ export function selectSettlementScope(
 		(split) =>
 			split.settledAt === null &&
 			split.amountCents > 0 &&
-			(split.currency ?? 'EUR').trim().toUpperCase() === normalizedCurrency,
+			(split.currency ?? DEFAULT_CURRENCY).trim().toUpperCase() === normalizedCurrency,
 	);
 	const selected: SettlementPreview['splits'] = [];
 	let remainingCents = netCents;

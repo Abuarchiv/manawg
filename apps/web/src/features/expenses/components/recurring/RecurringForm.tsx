@@ -53,8 +53,15 @@ export function RecurringForm({
 	const tModal = useTranslations('expenses-recurring.modal');
 	const message = useMessage();
 	const locale = useLocale();
-	const { identity } = useWg();
-	const form = useRecurringForm({ members, initial, suggestion, defaultPaidByMemberId, onSubmit });
+	const { wg, identity } = useWg();
+	const form = useRecurringForm({
+		members,
+		initial,
+		suggestion,
+		defaultPaidByMemberId,
+		flatCurrency: wg.currency,
+		onSubmit,
+	});
 	const { split, intervalMonths } = form;
 	const payer = members.find((member) => member.id === form.paidByMemberId);
 	// A failed attempt is history once the next one runs.
@@ -171,6 +178,7 @@ export function RecurringForm({
 						<RecurringSplitFields
 							split={split}
 							amountCents={form.amountCents}
+							currency={form.currency}
 							disabled={submitting}
 						/>
 					</div>
@@ -193,6 +201,7 @@ export function RecurringForm({
 					missing={missingFields(
 						{ amountText: form.amountStr, description: form.description },
 						split.preview,
+						form.currency,
 						locale,
 					)}
 					pending={submitting}

@@ -45,6 +45,26 @@ An edit SHALL NOT change the currency of a recorded expense; the server ignores 
 - **WHEN** an edit request carries a currency different from the recorded one
 - **THEN** the expense SHALL keep its recorded currency
 
+### Requirement: New entries use the flat's currency
+
+A new expense or recurring template without a currency SHALL be stored in the flat's currency. Amounts SHALL be whole numbers of the smallest unit of their currency, read and shown with that currency's decimals (none for JPY, three for KWD), from 1 to 1,000,000,000 units. A recurring template SHALL keep its currency: every booking from it SHALL be in that currency even after the flat switched, a booking request naming another one SHALL be refused with `currency_invalid`, and an edit naming another one with `recurring_currency_fixed`. A queued offline action without a currency SHALL be sent as EUR.
+
+#### Scenario: Flat switched after a template was made
+- **WHEN** a flat changes from EUR to CHF and then books a fixed cost created in EUR
+- **THEN** the expense SHALL be in EUR
+
+#### Scenario: Currency without decimals
+- **WHEN** a member of a JPY flat enters `1250`
+- **THEN** the stored amount SHALL be 1250
+
+### Requirement: Imported rows keep their currency
+
+An imported row SHALL be stored in the supported currency its file names for it, and in the flat's currency when it names none. A row with an unknown currency SHALL be listed as rejected. Preview and result SHALL show one total per currency. When the flat's currency changed between preview and commit, the commit SHALL answer `payload_changed`.
+
+#### Scenario: Mixed file
+- **WHEN** a file holds EUR and CHF rows
+- **THEN** each expense SHALL keep its currency and the preview SHALL show two totals
+
 ### Requirement: Expense list can be searched and filtered
 
 With six or more entries the list SHALL offer a text search over description and payer name and a segment "Alle", "Von mir bezahlt" and "Ich bin beteiligt". Filtering SHALL happen before month grouping and SHALL NOT change balances.

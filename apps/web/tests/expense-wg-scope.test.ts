@@ -81,6 +81,7 @@ function expenseInput(wgId: string, paidByMemberId: string, debtorMemberId: stri
 		paidByMemberId,
 		amountCents: 200,
 		currency: 'EUR',
+		flatCurrency: 'EUR',
 		description: 'Groceries',
 		category: 'groceries',
 		imageUrl: null,
@@ -192,7 +193,7 @@ test('writeImport reports a row without a mapped debtor and totals only the inse
 		);
 		assert.deepEqual(outcome.body.errors, [{ index: 1, reason: 'no_valid_splits' }]);
 		assert.equal(outcome.body.inserted, 2);
-		assert.equal(outcome.context.totalAmountCents, 500);
+		assert.deepEqual(outcome.context.totals, { EUR: 500 });
 		assert.equal(await expenseCount(database, wgId), 2);
 	});
 });

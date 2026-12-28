@@ -22,9 +22,30 @@ import {
 } from './support/helpers';
 
 test.describe('debt overview', () => {
-	const outgoing = { fromId: 'me', fromName: 'Alex', toId: 'lisa', toName: 'Lisa', cents: 1200 };
-	const incoming = { fromId: 'lisa', fromName: 'Lisa', toId: 'me', toName: 'Alex', cents: 1200 };
-	const other = { fromId: 'ben', fromName: 'Ben', toId: 'sara', toName: 'Sara', cents: 2500 };
+	const outgoing = {
+		fromId: 'me',
+		fromName: 'Alex',
+		toId: 'lisa',
+		toName: 'Lisa',
+		cents: 1200,
+		currency: 'EUR',
+	};
+	const incoming = {
+		fromId: 'lisa',
+		fromName: 'Lisa',
+		toId: 'me',
+		toName: 'Alex',
+		cents: 1200,
+		currency: 'EUR',
+	};
+	const other = {
+		fromId: 'ben',
+		fromName: 'Ben',
+		toId: 'sara',
+		toName: 'Sara',
+		cents: 2500,
+		currency: 'EUR',
+	};
 
 	test('reciprocal open expenses cancel without resurfacing as transfer demands', () => {
 		const members = [

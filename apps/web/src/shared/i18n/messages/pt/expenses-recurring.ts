@@ -139,9 +139,10 @@ export default {
 			description: 'Escreve uma descrição curta.',
 			dueMissing: 'Falta a data de vencimento.',
 			dueOutOfRange: 'Escolhe uma data até um ano atrás e até dez anos à frente.',
-			amountPositive: 'Introduz um valor superior a 0\u00a0€, por exemplo 12,50.',
-			amountDecimals: 'No máximo duas casas decimais.',
-			amountMax: 'O valor pode ser, no máximo, 1.000.000\u00a0€.',
+			amountPositive: 'Introduz um valor superior a {zero}, p.\u00a0ex. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Introduz o valor sem casas decimais.} one {No máximo # casa decimal.} other {No máximo # casas decimais.}}',
+			amountMax: 'O valor pode ser, no máximo, {max}.',
 			noMembers: 'Não há membros.',
 			invalidShare:
 				'Pelo menos uma parte não é válida. Introduz um valor válido ou deixa o campo em branco.',
@@ -158,7 +159,6 @@ export default {
 		manual: 'Manual',
 		shares: 'Partes',
 		weightHint: 'Dá a cada pessoa um peso de 1 a 9. Deixa em branco para não ter parte.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'As partes têm de somar o valor total.',
 		sumHint:
 			'Distribuído {sum} de {total}, {state, select, match {certo} short {faltam {amount}} other {{amount} a mais}}',
@@ -171,11 +171,11 @@ export default {
 		actionFallback: '{subject}. Tenta novamente daqui a pouco.',
 		notOwner: 'Só quem criou esta despesa fixa ou um admin da casa pode fazer isso.',
 		gone: 'Esta despesa fixa já não existe. Recarrega a lista.',
-		euroOnly: 'Por agora, as despesas fixas só são suportadas em euros.',
+		currencyFixed: 'Não é possível mudar a moeda de uma despesa fixa. Elimina-a e cria uma nova.',
 		invalidRequest: 'O pedido não era válido.',
 		memberNotInWg: 'Pelo menos um membro já não está nesta casa.',
 		paidByMustIncludeCaller:
-			'Para alterares o valor, o pagador ou as partes, tens de ser o pagador ou ter uma parte superior a 0 €.',
+			'Para alterares o valor, o pagador ou as partes, tens de ser o pagador ou ter uma parte superior a zero.',
 		changedSave:
 			'Esta despesa fixa foi registada como despesa ou alterada entretanto. A lista foi recarregada. Edita-a novamente.',
 		changedAction:

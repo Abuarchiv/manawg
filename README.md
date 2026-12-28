@@ -44,7 +44,7 @@ the browser and installs on iPhone and Android from there. For Android there is 
 - **Offline:** new expenses, shopping items and finished chores are sent later.
 - **Free:** no ads, no tracking cookies, no paid tier. Export as JSON or CSV.
 
-Nine languages. Amounts are shown in euros.
+Nine languages. Each flat keeps its books in one of about 150 currencies; nothing is converted.
 
 ## Self-hosting
 
@@ -73,7 +73,7 @@ The [self-hosting guide](docs/self-hosting.md) covers
 | Account | One per flatmate | Required | Not needed |
 | Self-hosting | Yes | No | Yes |
 | Price | Free | Free, paid Pro tier | Free |
-| Currencies | EUR in the app | 100+ | Set per group |
+| Currencies | One per flat, about 150 | 100+ | Set per group |
 
 <sub>From the projects' public pages, 8 November 2026. "No" means the feature is not named there.
 [Report a mistake](https://github.com/Abuarchiv/manawg/issues/new/choose).</sub>

@@ -1,9 +1,10 @@
 import { serverT } from '@/core/i18n/server-t';
 import { APP_ORIGIN, type MailBlock, renderBrandMail } from '@/core/mail/brand-mail';
-import { formatEuroCents, normalizeCurrency } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { formatDayMonthYear } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
+import { currencyTitle } from './components/statement/statement-month';
 import type { MonthlyStatement } from './monthly-statement';
 
 type MailT = ReturnType<typeof serverT<'mail'>>;
@@ -43,7 +44,10 @@ interface StatementView {
 	monthLabel: string;
 	participants: number;
 	expenseCount: number;
-	shareCents: number;
+	/** The month's figures per currency, the flat's first. */
+	parts: Array<{ currency: string; totalCents: number; shareCents: number; expenseCount: number }>;
+	/** The flat's currency, which a settled status is shown in. */
+	currency: string;
 	asOf: string;
 	/** Empty when the recipient has nothing open in any currency. */
 	balances: BalanceBlock[];
@@ -65,14 +69,13 @@ function monthParts(monthKey: string, locale: Locale): { monthName: string; year
 function buildView(input: StatementMailInput, locale: Locale): StatementView {
 	const { statement, memberId } = input;
 	const { monthName, year } = monthParts(statement.monthKey, locale);
-	const row = statement.members.find((member) => member.id === memberId);
 	const balances = statement.open
 		.filter((open) => open.memberId === memberId)
 		.map((open): BalanceBlock => {
 			const kind = open.cents > 0 ? 'owed' : 'owes';
 			const transfers: BalanceBlock['transfers'] = [];
 			for (const transfer of statement.transfers) {
-				if (normalizeCurrency(transfer.currency ?? 'EUR') !== open.currency) continue;
+				if (transfer.currency !== open.currency) continue;
 				if (kind === 'owes' && transfer.fromId === memberId) {
 					transfers.push({ name: transfer.toName, cents: transfer.cents });
 				}
@@ -85,9 +88,20 @@ function buildView(input: StatementMailInput, locale: Locale): StatementView {
 	return {
 		monthName,
 		monthLabel: `${monthName} ${year}`,
-		participants: statement.members.filter((m) => m.paidCents > 0 || m.shareCents > 0).length,
-		expenseCount: statement.items.length,
-		shareCents: row?.shareCents ?? 0,
+		participants: new Set(
+			statement.parts
+				.flatMap((part) => part.members)
+				.filter((m) => m.paidCents > 0 || m.shareCents > 0)
+				.map((m) => m.id),
+		).size,
+		expenseCount: statement.parts.reduce((sum, part) => sum + part.items.length, 0),
+		parts: statement.parts.map((part) => ({
+			currency: part.currency,
+			totalCents: part.totalCents,
+			shareCents: part.members.find((member) => member.id === memberId)?.shareCents ?? 0,
+			expenseCount: part.items.length,
+		})),
+		currency: statement.currency,
 		asOf: formatDayMonthYear(statement.asOf, locale),
 		balances,
 	};
@@ -107,15 +121,15 @@ function statusEntries(
 		return [
 			{
 				kind: 'settled',
-				amount: formatEuroCents(0, 'EUR', { locale }),
+				amount: formatMoney(0, view.currency, { locale }),
 				transfers: [],
-				currency: 'EUR',
+				currency: view.currency,
 			},
 		];
 	}
 	return view.balances.map((balance) => ({
 		kind: balance.kind,
-		amount: formatEuroCents(balance.cents, balance.currency, {
+		amount: formatMoney(balance.cents, balance.currency, {
 			signed: balance.kind === 'owed',
 			locale,
 		}),
@@ -131,7 +145,7 @@ function preheader(view: StatementView, t: MailT, locale: Locale): string {
 		people: view.participants,
 		expenses: view.expenseCount,
 		status: status === 'owes' ? 'other' : status,
-		amount: only ? formatEuroCents(only.cents, only.currency, { locale }) : '',
+		amount: only ? formatMoney(only.cents, only.currency, { locale }) : '',
 	});
 }
 
@@ -145,7 +159,7 @@ function transferLines(
 		label: t(entry.kind === 'owed' ? 'statement.transferFrom' : 'statement.transferTo', {
 			name: transfer.name,
 		}),
-		amount: formatEuroCents(transfer.cents, entry.currency, { locale }),
+		amount: formatMoney(transfer.cents, entry.currency, { locale }),
 	}));
 }
 
@@ -156,16 +170,21 @@ function plainText(
 	t: MailT,
 	locale: Locale,
 ): string {
-	const money = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
 	const lines = [
 		`${input.wgName} · ${view.monthLabel}`,
 		'',
 		t('statement.title', { month: view.monthName }),
 		'',
-		`${t('statement.total')}: ${money(input.statement.totalCents)}`,
-		`${t('statement.expenses')}: ${view.expenseCount}`,
-		`${t('statement.share')}: ${money(view.shareCents)}`,
-		'',
+		...view.parts.flatMap((part) => {
+			const money = (cents: number) => formatMoney(cents, part.currency, { locale });
+			return [
+				...(view.parts.length > 1 ? [currencyTitle(part.currency, locale)] : []),
+				`${t('statement.total')}: ${money(part.totalCents)}`,
+				`${t('statement.expenses')}: ${part.expenseCount}`,
+				`${t('statement.share')}: ${money(part.shareCents)}`,
+				'',
+			];
+		}),
 		t('statement.openAsOf', { date: view.asOf }),
 		...statusEntries(view, locale).flatMap((entry) => [
 			`${segmentLabel(t, entry.kind)}: ${entry.amount}`,
@@ -194,19 +213,22 @@ function mailBlocks(
 	t: MailT,
 	locale: Locale,
 ): MailBlock[] {
-	const money = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
-	const order = input.statement.members.map((member) => member.name);
-	const blocks: MailBlock[] = [
-		{
+	const order = input.statement.people.map((member) => member.name);
+	const blocks: MailBlock[] = view.parts.flatMap((part): MailBlock[] => {
+		const money = (cents: number) => formatMoney(cents, part.currency, { locale });
+		const rows: MailBlock = {
 			kind: 'rows',
 			rows: [
-				{ label: t('statement.share'), value: money(view.shareCents), strong: true },
-				{ label: t('statement.total'), value: money(input.statement.totalCents) },
-				{ label: t('statement.expenses'), value: String(view.expenseCount) },
+				{ label: t('statement.share'), value: money(part.shareCents), strong: true },
+				{ label: t('statement.total'), value: money(part.totalCents) },
+				{ label: t('statement.expenses'), value: String(part.expenseCount) },
 			],
-		},
-		{ kind: 'paragraph', text: t('statement.openAsOf', { date: view.asOf }) },
-	];
+		};
+		return view.parts.length > 1
+			? [{ kind: 'paragraph', text: currencyTitle(part.currency, locale) }, rows]
+			: [rows];
+	});
+	blocks.push({ kind: 'paragraph', text: t('statement.openAsOf', { date: view.asOf }) });
 	for (const entry of statusEntries(view, locale)) {
 		blocks.push({
 			kind: 'amount',

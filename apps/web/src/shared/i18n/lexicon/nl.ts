@@ -34,7 +34,7 @@ export default {
 		weakUnits: ['pond', 'net', 'teen'],
 		preserved: /passata|tomatenpuree|gepelde tomaten|tomatenblokjes|tomaten in blik/,
 	},
-	money: { currencyWords: ['euro', 'euros', "euro's", 'eur'], totalOpeners: ['samen'] },
+	money: { currencyWords: { EUR: ['euro', 'euros', "euro's", 'eur'] }, totalOpeners: ['samen'] },
 	dates: {
 		today: ['vandaag', 'vanochtend', 'vanmorgen', 'vanmiddag', 'vanavond', 'vannacht'],
 		tomorrow: [

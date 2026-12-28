@@ -1,5 +1,5 @@
 import { useLocale } from 'next-intl';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { cn } from '@/shared/lib/cn';
 
 const NUMBER = /[\d.,\s+\u2212-]/;
@@ -15,13 +15,13 @@ export function RollingAmount({
 	className,
 }: {
 	cents: number;
-	currency: string | undefined;
+	currency: string;
 	/** Largest size; long amounts and large text shrink to the width instead. */
 	rem?: number;
 	className?: string;
 }) {
 	const locale = useLocale();
-	const text = formatEuroCents(cents, currency, { locale });
+	const text = formatMoney(cents, currency, { locale });
 	// Keys count from the right: a new leading digit does not move the others.
 	const chars = Array.from(text, (char, index) => ({ char, key: `${text.length - index}${char}` }));
 	return (

@@ -140,5 +140,6 @@ export default {
 		everyMonths: '{months, plural, =1 {her ay} other {# ayda bir}}',
 		nextDue: 'sonraki vade {date}',
 		renamed: '“{before}” artık “{after}” adını taşıyor',
+		currencyChanged: 'para birimi {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

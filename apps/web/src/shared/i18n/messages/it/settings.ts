@@ -58,6 +58,15 @@ export default {
 			subject: 'Impossibile rinominare la casa',
 		},
 	},
+	currency: {
+		label: 'Valuta',
+		note: 'Gli importi già inseriti mantengono la loro valuta.',
+		saved: 'Valuta salvata.',
+		adminOnly: 'Solo l’admin può cambiare la valuta.',
+		errors: {
+			subject: 'Impossibile salvare la valuta',
+		},
+	},
 	authFailure: {
 		credentials:
 			'L’indirizzo e-mail o la password non sono corretti. Controlla i dati o reimposta la password.',

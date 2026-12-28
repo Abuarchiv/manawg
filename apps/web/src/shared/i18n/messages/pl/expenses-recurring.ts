@@ -140,9 +140,10 @@ export default {
 			description: 'Wpisz krótki opis.',
 			dueMissing: 'Brakuje terminu płatności.',
 			dueOutOfRange: 'Wybierz datę najwyżej rok wstecz i najwyżej dziesięć lat naprzód.',
-			amountPositive: 'Wpisz kwotę większą niż 0\u00a0€, na przykład 12,50.',
-			amountDecimals: 'Najwyżej dwa miejsca po przecinku.',
-			amountMax: 'Kwota może wynosić najwyżej 1\u00a0000\u00a0000\u00a0€.',
+			amountPositive: 'Wpisz kwotę większą niż {zero}, np. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Wpisz kwotę bez miejsc po przecinku.} one {Najwyżej # miejsce po przecinku.} few {Najwyżej # miejsca po przecinku.} many {Najwyżej # miejsc po przecinku.} other {Najwyżej # miejsca po przecinku.}}',
+			amountMax: 'Kwota może wynosić najwyżej {max}.',
 			noMembers: 'Brak osób w mieszkaniu.',
 			invalidShare:
 				'Co najmniej jeden udział jest nieprawidłowy. Wpisz poprawną kwotę lub zostaw pole puste.',
@@ -159,7 +160,6 @@ export default {
 		manual: 'Ręcznie',
 		shares: 'Udziały',
 		weightHint: 'Każdej osobie nadaj wagę od 1 do 9. Puste pole oznacza brak udziału.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'Udziały muszą razem dawać całą kwotę.',
 		sumHint:
 			'Rozdzielono {sum} z {total}, {state, select, match {zgadza się} short {brakuje {amount}} other {{amount} za dużo}}',
@@ -172,11 +172,11 @@ export default {
 		actionFallback: '{subject}. Spróbuj ponownie za chwilę.',
 		notOwner: 'Może to zrobić tylko osoba, która utworzyła tę stałą opłatę, lub admin mieszkania.',
 		gone: 'Ta stała opłata już nie istnieje. Wczytaj listę ponownie.',
-		euroOnly: 'Stałe opłaty są na razie obsługiwane tylko w euro.',
+		currencyFixed: 'Waluty stałej opłaty nie można zmienić. Usuń ją i utwórz nową.',
 		invalidRequest: 'Żądanie było nieprawidłowe.',
 		memberNotInWg: 'Co najmniej jedna osoba nie należy już do tego mieszkania.',
 		paidByMustIncludeCaller:
-			'Aby zmienić kwotę, osobę płacącą lub udziały, trzeba być osobą płacącą albo mieć udział większy niż 0 €.',
+			'Aby zmienić kwotę, osobę płacącą lub udziały, trzeba być osobą płacącą albo mieć udział większy niż zero.',
 		changedSave:
 			'Ta stała opłata została w międzyczasie zapisana jako wydatek lub zmieniona. Lista jest wczytana na nowo. Edytuj ją jeszcze raz.',
 		changedAction:

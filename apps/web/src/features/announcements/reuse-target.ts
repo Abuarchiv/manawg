@@ -1,8 +1,8 @@
 import { todayInputValue } from '@/core/utils/local-date';
+import { splitShoppingList } from '@/core/utils/split-shopping-list';
 import { buildAnnouncementPrefill } from '@/features/announcements/announcement-prefill';
 import type { Locale } from '@/shared/i18n/locale';
 import { parseWhen } from '@/shared/lib/parse-when';
-import { splitShoppingList } from '@/shared/lib/split-shopping-list';
 import { groceryThing } from '@/shared/things';
 
 export type ReuseTarget = 'expense' | 'calendar' | 'shopping';
@@ -27,8 +27,13 @@ export function isList(text: string, locale: Locale): boolean {
 }
 
 /** Where a text most likely goes on; only for the order of the choices. */
-export function guessReuseTarget(text: string, now: Date, locale: Locale): ReuseTarget | null {
-	if (buildAnnouncementPrefill(text, locale).amountStr) return 'expense';
+export function guessReuseTarget(
+	text: string,
+	now: Date,
+	currency: string,
+	locale: Locale,
+): ReuseTarget | null {
+	if (buildAnnouncementPrefill(text, currency, locale).amountStr) return 'expense';
 	const when = parseWhen(text, now, locale);
 	// "Today" alone is how people talk, not an appointment.
 	if (when && (when.time !== null || when.day !== todayInputValue(now))) return 'calendar';

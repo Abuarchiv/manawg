@@ -1,5 +1,7 @@
+import { currencyDigits, isSupportedCurrency } from '@/core/validators/currencies';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { DESCRIPTION_MAX_LENGTH } from './expense-constants';
+import { parseAmountToCents, parseShareUnits, rowCurrency } from './import-amounts';
 import { MAX_IMPORT_COLUMNS, MAX_IMPORT_ROWS } from './import-body';
 import {
 	type CsvRow,
@@ -8,10 +10,10 @@ import {
 	distributeRemainder,
 	findColumnIndex,
 	lowerKey,
-	parseAmountToCents,
 	parseCsv,
 	parseExportDate,
-	rejectForeignCurrencyRow,
+	rejectUnknownCurrencyRow,
+	splitProportionally,
 	stripBom,
 } from './import-csv-helpers';
 import type { ParsedExpense, ParsedSplit, RejectedRow } from './import-types';
@@ -59,14 +61,16 @@ function hasSplitwiseLayout(
 	header: readonly string[],
 	rows: readonly CsvRow[],
 	dayFirst: boolean,
+	flatCurrency: string,
 ): boolean {
 	if (header.length <= LAYOUT.members) return false;
 	const priced = rows.filter((row) => (row.fields[LAYOUT.cost] ?? '').trim() !== '');
 	const fitting = priced.filter(({ fields }) => {
-		const nets = fields.slice(LAYOUT.members).map((value) => parseAmountToCents(value) ?? 0);
+		const currency = rowCurrency(fields[LAYOUT.currency] ?? '', flatCurrency);
+		const nets = fields.slice(LAYOUT.members).map((value) => parseShareUnits(value, currency) ?? 0);
 		return (
 			parseExportDate(fields[LAYOUT.date] ?? '', dayFirst) !== null &&
-			parseAmountToCents(fields[LAYOUT.cost] ?? '') !== null &&
+			parseAmountToCents(fields[LAYOUT.cost] ?? '', currency) !== null &&
 			/^[A-Z]{3}$/.test((fields[LAYOUT.currency] ?? '').trim()) &&
 			nets.some((net) => net !== 0) &&
 			Math.abs(nets.reduce((acc, net) => acc + net, 0)) <= nets.length
@@ -77,6 +81,7 @@ function hasSplitwiseLayout(
 
 export function parseSplitwiseCsv(
 	csv: string,
+	flatCurrency: string,
 	rejected?: RejectedRow[],
 	locale: Locale = DEFAULT_LOCALE,
 ): ParsedExpense[] {
@@ -106,10 +111,10 @@ export function parseSplitwiseCsv(
 			rows.slice(1).map((row) => row.fields[column] ?? ''),
 			locale !== 'de',
 		);
-	// A missing currency name counts too: a foreign-currency column must not pass as euros.
+	// A missing currency name counts too: a foreign-currency column must not pass as the flat's.
 	const byLayout =
 		[idxDate, idxDesc, idxCost, idxCurrency].includes(-1) &&
-		hasSplitwiseLayout(header, rows.slice(1), dayFirstIn(LAYOUT.date));
+		hasSplitwiseLayout(header, rows.slice(1), dayFirstIn(LAYOUT.date), flatCurrency);
 	if (byLayout) {
 		({
 			date: idxDate,
@@ -121,6 +126,8 @@ export function parseSplitwiseCsv(
 	}
 	if (idxDate === -1 || idxDesc === -1 || idxCost === -1) return [];
 	const dayFirst = dayFirstIn(idxDate);
+	const currencyIn = (fields: readonly string[]) =>
+		rowCurrency(idxCurrency === -1 ? '' : (fields[idxCurrency] ?? ''), flatCurrency);
 
 	const memberColumns: { index: number; name: string }[] = [];
 	const ignoredColumns: string[] = [];
@@ -131,7 +138,7 @@ export function parseSplitwiseCsv(
 		if (!byLayout && (SPLITWISE_KNOWN_COLS.has(key) || key.startsWith('wahrung'))) continue;
 		const hasAmount = rows.slice(1).some((row) => {
 			const value = (row.fields[i] ?? '').trim();
-			return value !== '' && parseAmountToCents(value) !== null;
+			return value !== '' && parseShareUnits(value, currencyIn(row.fields)) !== null;
 		});
 		if (!hasAmount) {
 			ignoredColumns.push(raw);
@@ -168,15 +175,14 @@ export function parseSplitwiseCsv(
 			rejected?.push({ line, reason: 'date_invalid', description: descRaw });
 			continue;
 		}
-		const totalCents = parseAmountToCents(fields[idxCost] ?? '');
-		if (totalCents === null || totalCents <= 0) {
-			rejected?.push({ line, reason: 'amount_invalid', description: descRaw });
+		const currency = currencyIn(fields);
+		if (!isSupportedCurrency(currency)) {
+			rejectUnknownCurrencyRow(rejected, line, currency, descRaw);
 			continue;
 		}
-		const currencyRaw =
-			idxCurrency === -1 ? 'EUR' : (fields[idxCurrency] ?? 'EUR').trim().toUpperCase();
-		if (currencyRaw && currencyRaw !== 'EUR') {
-			rejectForeignCurrencyRow(rejected, line, currencyRaw, descRaw);
+		const totalCents = parseAmountToCents(fields[idxCost] ?? '', currency);
+		if (totalCents === null || totalCents <= 0) {
+			rejected?.push({ line, reason: 'amount_invalid', description: descRaw });
 			continue;
 		}
 
@@ -187,7 +193,7 @@ export function parseSplitwiseCsv(
 		for (const col of memberColumns) {
 			const raw = (fields[col.index] ?? '').trim();
 			if (!raw) continue;
-			const signedCents = parseAmountToCents(raw);
+			const signedCents = parseShareUnits(raw, currency);
 			if (signedCents === null) continue;
 			if (signedCents > 0) positiveColumns += 1;
 			if (signedCents > paidByValue) {
@@ -216,7 +222,7 @@ export function parseSplitwiseCsv(
 		const parsedMemberAmounts = memberColumns
 			.map((col) => {
 				const raw = (fields[col.index] ?? '').trim();
-				const signedCents = raw ? parseAmountToCents(raw) : null;
+				const signedCents = raw ? parseShareUnits(raw, currency) : null;
 				if (signedCents === null || signedCents === 0) return null;
 				const amountCents =
 					col.index === paidByColIndex ? totalCents - signedCents : Math.abs(signedCents);
@@ -225,9 +231,23 @@ export function parseSplitwiseCsv(
 			.filter((amount): amount is ParsedSplit => Boolean(amount));
 		const customTotal = parsedMemberAmounts.reduce((acc, amount) => acc + amount.amountCents, 0);
 		const drift = totalCents - customTotal;
+		// Fractions of a yen or forint: whole units are handed out by the largest remainders.
+		const fine = parsedMemberAmounts.some((split) => !Number.isInteger(split.amountCents));
 		let customSplits: ParsedSplit[] | null = null;
 		if (parsedMemberAmounts.length > 0) {
-			if (drift === 0) {
+			if (fine && Math.abs(drift) <= parsedMemberAmounts.length) {
+				customSplits = splitProportionally(
+					totalCents,
+					parsedMemberAmounts.map(({ memberName, amountCents }) => ({
+						memberName,
+						weight: amountCents / 10 ** currencyDigits(currency),
+					})),
+					currency,
+				).splits;
+				warnings.push('custom_splits_drift_adjusted');
+			} else if (fine) {
+				warnings.push('custom_splits_discarded');
+			} else if (drift === 0) {
 				customSplits = parsedMemberAmounts;
 			} else if (Math.abs(drift) <= CUSTOM_SPLIT_MAX_DRIFT_CENTS) {
 				let maxIdx = 0;
@@ -252,7 +272,7 @@ export function parseSplitwiseCsv(
 				date,
 				description: descRaw,
 				amountCents: totalCents,
-				currency: 'EUR',
+				currency,
 				paidByName,
 				splits: customSplits,
 				warnings,
@@ -263,7 +283,7 @@ export function parseSplitwiseCsv(
 		const participants = memberColumns.filter((col) => {
 			const raw = (fields[col.index] ?? '').trim();
 			if (!raw) return false;
-			const cents = parseAmountToCents(raw);
+			const cents = parseShareUnits(raw, currency);
 			return cents !== null && cents !== 0;
 		});
 		if (participants.length === 0) {
@@ -282,7 +302,7 @@ export function parseSplitwiseCsv(
 			date,
 			description: descRaw,
 			amountCents: totalCents,
-			currency: 'EUR',
+			currency,
 			paidByName,
 			splits,
 			warnings,

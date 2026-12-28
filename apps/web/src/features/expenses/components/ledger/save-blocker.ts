@@ -1,6 +1,6 @@
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
-import { formatEuroCents } from '@/core/utils/money';
-import { AMOUNT_MAX_EUROS, AMOUNT_MIN_EUROS } from '@/features/expenses/expense-constants';
+import { parseAmount } from '@/core/utils/amount';
+import { formatMoney } from '@/core/utils/money';
+import { AMOUNT_MAX_CENTS, AMOUNT_MIN_CENTS } from '@/features/expenses/expense-constants';
 import type { SplitMode } from '@/features/expenses/expense-form-draft';
 import { isUnreadableShare } from '@/features/expenses/expense-split-input';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
@@ -50,21 +50,23 @@ export function saveBlocker(form: {
 			target: SETTLED_ALERT_ID,
 		};
 	}
-	const euros = parseEuroAmount(amountText, locale);
-	if (amountText.trim() && (euros === null || euros > AMOUNT_MAX_EUROS)) {
+	const amount = parseAmount(amountText, currency, locale);
+	if (amountText.trim() && (amount === null || amount > AMOUNT_MAX_CENTS)) {
 		return { reason: { key: 'expenses-form.blocked.amount' } };
 	}
-	if (euros === null || euros < AMOUNT_MIN_EUROS) return null;
+	if (amount === null || amount < AMOUNT_MIN_CENTS) return null;
 	const openCents =
-		splitMode === 'manual' ? openSplitCents(manualSplits, eurosToCents(euros), locale) : 0;
+		splitMode === 'manual' ? openSplitCents(manualSplits, amount, currency, locale) : 0;
 	if (openCents !== 0) {
 		const free = people.filter((member) => member.active);
 		const next = free.find((member) => !manualSplits[member.id]?.trim()) ?? free[0];
-		const unreadable = people.some((member) => isUnreadableShare(manualSplits[member.id], locale));
+		const unreadable = people.some((member) =>
+			isUnreadableShare(manualSplits[member.id], currency, locale),
+		);
 		return {
 			reason: {
 				key: openCents > 0 ? 'expenses-form.blocked.open' : 'expenses-form.blocked.tooMuch',
-				values: { amount: formatEuroCents(Math.abs(openCents), currency, { locale }) },
+				values: { amount: formatMoney(Math.abs(openCents), currency, { locale }) },
 			},
 			...(next && !unreadable ? { target: shareFieldId('manual', next.id) } : {}),
 			openCents,

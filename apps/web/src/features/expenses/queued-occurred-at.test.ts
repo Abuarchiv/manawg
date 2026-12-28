@@ -14,6 +14,7 @@ test('a queued expense keeps the time it was captured, not the replay time', () 
 		memberId: 'm',
 		description: 'Einkauf',
 		amountCents: 500,
+		currency: 'EUR',
 		paidByMemberId: 'm',
 		splits: [{ debtorMemberId: 'm', amountCents: 500 }],
 		now: Date.parse('2026-10-05T10:00:00.000Z'),

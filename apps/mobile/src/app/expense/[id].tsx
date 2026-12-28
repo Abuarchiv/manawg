@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { toBerlinDayKey } from '@/core/utils/berlin-day';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { ExpenseSheet, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
@@ -57,7 +57,7 @@ function Details({ expense }: { expense: Expense }) {
 	const isPayer = payer === flat.memberId;
 	const payerName = find(payer)?.name ?? t('common.unknownPerson');
 	const { description } = expense;
-	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, expense.currency, { locale });
 	const nameOf = (id: string) =>
 		id === flat.memberId ? t('expenses.row.you') : (find(id)?.name ?? t('common.unknownPerson'));
 	// Everyone keeps their place: the signed-in person first, then the order of the flat.

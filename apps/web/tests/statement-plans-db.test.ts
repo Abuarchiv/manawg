@@ -136,7 +136,7 @@ test('the loader keeps the expense category in the statement', { skip }, async (
 	assert.ok(plan);
 	assert.equal(plan.recipients.length, 2);
 	for (const recipient of plan.recipients) {
-		assert.deepEqual(recipient.statement.categories, [
+		assert.deepEqual(recipient.statement.parts[0]?.categories, [
 			{ category: 'groceries', cents: 6000, share: 100 },
 		]);
 	}
@@ -150,7 +150,7 @@ test('an expense on the Berlin side of a month edge belongs to that month', { sk
 	assert.equal(plan.recipients.length, 2);
 	for (const recipient of plan.recipients) {
 		assert.equal(recipient.statement.monthKey, '2026-10');
-		assert.equal(recipient.statement.totalCents, 6000);
+		assert.equal(recipient.statement.parts[0]?.totalCents, 6000);
 	}
 });
 

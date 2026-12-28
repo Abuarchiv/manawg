@@ -157,7 +157,12 @@ test('fixture WG create answers valid bodies and leaves the rest to the route', 
 	const created = await create({ name: ' Neue WG ', creatorName: 'Alex' });
 	assert.equal(created?.status, 200);
 	assert.deepEqual(await created?.json(), {
-		wg: { id: E2E_CREATED_WG.id, shareCode: E2E_CREATED_WG.shareCode, name: 'Neue WG' },
+		wg: {
+			id: E2E_CREATED_WG.id,
+			shareCode: E2E_CREATED_WG.shareCode,
+			name: 'Neue WG',
+			currency: 'EUR',
+		},
 		creator: { id: E2E_CREATED_WG.member.id, name: 'Alex' },
 	});
 

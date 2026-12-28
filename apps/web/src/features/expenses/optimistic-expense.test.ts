@@ -39,6 +39,7 @@ test('an edited expense keeps its server fields and the settled state of unchang
 		description: 'Pizza und Getränke',
 		category: 'groceries',
 		amountCents: 3500,
+		currency: 'EUR',
 		paidByMemberId: 'anna',
 		imageUrl: null,
 		splits: [
@@ -72,6 +73,7 @@ test('a new expense is in euros, open, and dated by the form or now', () => {
 		description: 'Brot',
 		category: 'groceries',
 		amountCents: 300,
+		currency: 'EUR',
 		paidByMemberId: 'anna',
 		imageUrl: null,
 		splits: [{ debtorMemberId: 'ben', amountCents: 150 }],
@@ -83,7 +85,13 @@ test('a new expense is in euros, open, and dated by the form or now', () => {
 		{ id: 'tmp-1:split:0', debtorMemberId: 'ben', amountCents: 150, settledAt: null },
 	]);
 	const dated = buildOptimisticExpense({
-		...{ id: 'tmp-2', description: 'Brot', category: 'groceries' as const, amountCents: 300 },
+		...{
+			id: 'tmp-2',
+			description: 'Brot',
+			category: 'groceries' as const,
+			amountCents: 300,
+			currency: 'EUR',
+		},
 		...{ paidByMemberId: 'anna', imageUrl: null, splits: [] },
 		occurredAt: '2026-09-01T12:00:00.000Z',
 		previous: loaded,

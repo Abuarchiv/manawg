@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ThingTile } from '@/components/ui/thing';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { formatShortDate } from '@/core/utils/time';
 import type { Expense } from '@/features/expenses/expense-types';
 import { expensePicture } from '../ledger/expense-picture';
@@ -19,7 +19,7 @@ export function SettlementShares({
 	onLeave,
 }: {
 	splits: SettlementPreview['splits'];
-	currency: string | undefined;
+	currency: string;
 	expenses: readonly Expense[];
 	shareCode: string;
 	/** A row leads to its expense on the page behind the sheet. */
@@ -82,7 +82,7 @@ export function SettlementShares({
 								</span>
 								<span className="ml-auto text-sm font-semibold whitespace-nowrap">
 									{split.offset ? '\u2212' : ''}
-									{formatEuroCents(split.amountCents, currency, { locale })}
+									{formatMoney(split.amountCents, currency, { locale })}
 								</span>
 							</li>
 						);

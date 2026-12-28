@@ -39,7 +39,7 @@ A post replayed from the offline queue SHALL be stored with the time it was writ
 
 ### Requirement: Drafts and reloads stay calm
 
-Cancel and save SHALL clear drafts, and only non-empty drafts differing from the original SHALL be restored. Actions on existing cards SHALL reload in the background so the board does not jump. Euro amounts SHALL be detected before or after the number (€, Euro, EUR), not inside words such as "europäisch".
+Cancel and save SHALL clear drafts, and only non-empty drafts differing from the original SHALL be restored. Actions on existing cards SHALL reload in the background so the board does not jump. Amounts in the flat's currency SHALL be detected before or after the number (in a euro flat €, Euro, EUR), not inside words such as "europäisch".
 
 #### Scenario: Reload after cancel
 - **WHEN** a member cancels an edit and reloads

@@ -1,4 +1,4 @@
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { parseAmount } from '@/core/utils/amount';
 import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
@@ -30,13 +30,12 @@ export interface ReceiptFormValues {
 export function receiptSuggestion(
 	receipt: ReadReceipt,
 	current: ReceiptFormValues,
+	currency: string,
 	locale: Locale,
 ): ReceiptSuggestion | null {
-	const typed = parseEuroAmount(current.amountStr, locale);
+	const typed = parseAmount(current.amountStr, currency, locale);
 	const amountCents =
-		receipt.amountCents && (typed === null || eurosToCents(typed) !== receipt.amountCents)
-			? receipt.amountCents
-			: null;
+		receipt.amountCents && typed !== receipt.amountCents ? receipt.amountCents : null;
 	const description = current.description.trim()
 		? null
 		: receipt.merchant?.trim().slice(0, DESCRIPTION_MAX_LENGTH).trimEnd() || null;
@@ -46,8 +45,13 @@ export function receiptSuggestion(
 }
 
 /** What there is to say about a read receipt. It "matches" only if its amount was read. */
-export function receiptOutcome(receipt: ReadReceipt, current: ReceiptFormValues, locale: Locale) {
-	const suggestion = receiptSuggestion(receipt, current, locale);
+export function receiptOutcome(
+	receipt: ReadReceipt,
+	current: ReceiptFormValues,
+	currency: string,
+	locale: Locale,
+) {
+	const suggestion = receiptSuggestion(receipt, current, currency, locale);
 	if (suggestion) return { kind: 'offer' as const, suggestion };
 	return { kind: receipt.amountCents ? ('matches' as const) : ('nothing' as const) };
 }

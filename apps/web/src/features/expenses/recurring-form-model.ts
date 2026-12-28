@@ -1,8 +1,8 @@
-import { eurosToCents, formatCentsInput, parseEuroAmount } from '@/core/utils/amount';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
 import { inputDateToIso, isoToInputDate } from '@/core/utils/local-date';
 import { isRecurringDueAtInRange } from '@/core/validators/recurring-due-range';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
-import { amountErrorReason } from '@/features/expenses/expense-constants';
+import { amountErrorReason, amountErrorValues } from '@/features/expenses/expense-constants';
 import { participantsOrAll } from '@/features/expenses/expense-form-draft';
 import {
 	equalSplitParticipants,
@@ -26,6 +26,7 @@ export interface RecurringFormValues {
 	description: string;
 	category: ExpenseCategory;
 	amountCents: number;
+	currency: string;
 	paidByMemberId: string;
 	intervalMonths: number;
 	nextDueAt: string;
@@ -78,10 +79,10 @@ export function initialEqualParticipants(
 	return participants ? participantsOrAll(participants, members) : 'manual';
 }
 
-/** The per-member inputs of the form: share weights for a weighted template, else euro amounts. */
+/** The per-member inputs of the form: share weights for a weighted template, else amounts. */
 export function initialManualMap(
 	initial: RecurringFormValues | undefined,
-	locale: Locale = 'de',
+	locale: Locale,
 ): Record<string, string> {
 	if (!initial) return {};
 	const weights = templateShareInputs(initial.splits);
@@ -89,7 +90,7 @@ export function initialManualMap(
 	return Object.fromEntries(
 		initial.splits.map((split) => [
 			split.debtorMemberId,
-			formatCentsInput(split.amountCents, locale),
+			formatAmountInput(split.amountCents, initial.currency, locale),
 		]),
 	);
 }
@@ -101,8 +102,16 @@ const RECURRING_AMOUNT_ERROR_KEYS = {
 } as const;
 
 /** Why an amount field is rejected; above the maximum the amount is too large, not too small. */
-export function recurringAmountError(euros: number | null, raw: string): Message {
-	return { key: RECURRING_AMOUNT_ERROR_KEYS[amountErrorReason(euros, raw)] };
+export function recurringAmountError(
+	amount: number | null,
+	raw: string,
+	currency: string,
+	locale: Locale,
+): Message {
+	return {
+		key: RECURRING_AMOUNT_ERROR_KEYS[amountErrorReason(amount, raw, currency)],
+		values: amountErrorValues(currency, locale),
+	};
 }
 
 /**
@@ -146,7 +155,8 @@ export function buildRecurringSplits(input: {
 	splitCandidates: MemberOption[];
 	manualSplits: Record<string, string>;
 	participantIds?: readonly string[] | null;
-	locale?: Locale;
+	currency: string;
+	locale: Locale;
 }): RecurringSplit[] | RecurringSplitBuildError {
 	const {
 		amountCents: parsedAmountCents,
@@ -155,7 +165,8 @@ export function buildRecurringSplits(input: {
 		splitCandidates,
 		manualSplits,
 		participantIds,
-		locale = 'de',
+		currency,
+		locale,
 	} = input;
 	if (parsedAmountCents === null) return 'amount_invalid';
 	if (splitMode === 'equal') {
@@ -178,10 +189,9 @@ export function buildRecurringSplits(input: {
 	for (const member of splitCandidates) {
 		const raw = manualSplits[member.id] ?? '';
 		if (raw.trim().length === 0) continue;
-		const value = parseEuroAmount(raw, locale);
-		if (value === null) return 'invalid_share';
-		if (value === 0) continue;
-		const cents = eurosToCents(value);
+		const cents = parseAmount(raw, currency, locale);
+		if (cents === null) return 'invalid_share';
+		if (cents === 0) continue;
 		splits.push({ debtorMemberId: member.id, amountCents: cents });
 		sum += cents;
 	}

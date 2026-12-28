@@ -127,5 +127,6 @@ export default {
 		everyMonths: '{months, plural, =1 {maandelijks} other {om de # maanden}}',
 		nextDue: 'volgende vervaldatum {date}',
 		renamed: '“{before}” heet nu “{after}”',
+		currencyChanged: 'valuta {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

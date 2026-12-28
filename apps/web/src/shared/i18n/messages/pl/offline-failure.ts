@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Sprawdź walutę',
-		detail: 'Wydatki działają tylko w euro.',
+		detail: 'Tej waluty nie można tu użyć.',
 	},
 	splitsInvalid: {
 		title: 'Sprawdź podział',

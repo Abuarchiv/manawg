@@ -132,7 +132,7 @@ mock.module('@/core/notifications/notification-dispatch', {
 		},
 	},
 });
-mock.module('@/core/utils/money', { namedExports: { formatEuroCents: () => '0,00 €' } });
+mock.module('@/core/utils/money', { namedExports: { formatMoney: () => '0,00 €' } });
 mock.module('@/features/expenses/server/expense-payments', {
 	namedExports: { withExpensePaymentLock },
 });

@@ -33,7 +33,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Elegir captura de pantalla',
 			fallback: 'Elegir imagen',
-			hint: 'Foto o captura de hasta 10 MB, solo importes en euros',
+			hint: 'Foto o captura de hasta 10 MB, importes en la moneda del piso',
 			change: 'Elegir otra imagen',
 			running: 'Leyendo la imagen. Puede tardar hasta 30 segundos.',
 			summary: 'Revisa o corrige el resultado',
@@ -190,7 +190,7 @@ export default {
 		payerMissing: 'Falta quien pagó',
 		multiplePayers: 'Varios pagadores, introdúcelo a mano',
 		incomeUnsupported: 'Ingreso, introdúcelo a mano',
-		currencyUnsupported: 'Moneda extranjera, solo se importa EUR',
+		currencyUnsupported: 'Moneda desconocida',
 		fallback: 'La fila no se puede importar',
 	},
 	warnings: {

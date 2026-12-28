@@ -13,7 +13,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { useDayText } from '@/core/hooks/use-day-text';
 import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { formatTimeFull } from '@/core/utils/time';
 import { useMessage } from '@/shared/i18n/message';
 import type { LedgerPayment } from '../ledger/ledger-days';
@@ -54,7 +54,7 @@ export function CashPaymentSheet({
 	const to = memberName(payment.toMemberId);
 	const fromSelf = payment.fromMemberId === currentMemberId;
 	const toSelf = payment.toMemberId === currentMemberId;
-	const amount = formatEuroCents(payment.amountCents, payment.currency, { locale });
+	const amount = formatMoney(payment.amountCents, payment.currency, { locale });
 
 	async function voidPayment(): Promise<void> {
 		if (voidingRef.current) return;

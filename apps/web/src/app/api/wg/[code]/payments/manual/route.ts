@@ -35,12 +35,13 @@ export const POST = withWgRoute('manual payment POST', async (req, { code }) => 
 		},
 	});
 	if (!parsed.ok) return parsed.response;
-	const input = parsed.data;
-	if (input.fromMemberId === input.toMemberId) return badRequest('same_member');
+	const { fromMemberId, toMemberId } = parsed.data;
+	if (fromMemberId === toMemberId) return badRequest('same_member');
 
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
 	const caller = auth.member.memberId;
+	const input = { ...parsed.data, currency: parsed.data.currency ?? auth.wg.currency };
 	if (caller !== input.fromMemberId && caller !== input.toMemberId) {
 		return forbidden('not_party_to_debt', 'not_party_to_debt');
 	}

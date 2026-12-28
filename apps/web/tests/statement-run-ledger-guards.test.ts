@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
+import { buildMonthlyStatement } from '../src/features/expenses/monthly-statement.ts';
 
 // Guards of the statement ledger and run loop against a real PostgreSQL: persistent skips,
 // interrupted-row closing, the claim cap, dispatch errors, the quota stop and the allow-list.
@@ -81,17 +82,8 @@ async function setup(mailCount: number) {
 		.insert(d.wgMembers)
 		.values(Array.from({ length: mailCount }, (_, i) => ({ wgId: wg.id, name: `M${i}` })))
 		.returning();
-	const statementFor = (monthKey: string) => ({
-		monthKey,
-		totalCents: 1000,
-		items: [],
-		members: [],
-		open: [],
-		transfers: [],
-		settled: true,
-		asOf: '2026-10-02T08:00:00Z',
-		categories: [],
-	});
+	const statementFor = (monthKey: string) =>
+		buildMonthlyStatement([], [], monthKey, 'EUR', [], new Date('2026-10-02T08:00:00Z'));
 	const recipient = (index: number, monthKey: string) => ({
 		memberId: members[index]?.id ?? '',
 		name: `M${index}`,

@@ -24,6 +24,7 @@ function update(overrides: {
 		memberId,
 		expenseId,
 		amountCents: 1000,
+		currency: 'EUR',
 		paidByMemberId: memberId,
 		splits: [{ debtorMemberId: memberId, amountCents: 1000 }],
 		imageUrl: null,

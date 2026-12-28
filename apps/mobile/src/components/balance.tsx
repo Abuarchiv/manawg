@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import { listFormat } from '@/shared/i18n/intl';
 import { PersonPanel, QuietCard } from '~/components/lead';
@@ -54,7 +54,7 @@ export function MoneyStage({ own }: { own: Balance[] }) {
 	}
 	const only = debts.length === 1 ? debts[0] : undefined;
 	const names = headline.parts.map((part) => part.name);
-	const sum = formatEuroCents(headline.cents, headline.currency, { locale });
+	const sum = formatMoney(headline.cents, headline.currency, { locale });
 	const line =
 		names.length > 1 && headline.parts.length === debts.length
 			? t(
@@ -116,7 +116,7 @@ function OpenPayment({ debt, onSettle }: { debt: OwnDebt; onSettle: () => void }
 	const title = t(debt.owed ? 'expenses-debts.open.from' : 'expenses-debts.open.to', {
 		name: debt.name,
 	});
-	const amount = formatEuroCents(debt.cents, debt.currency, { locale });
+	const amount = formatMoney(debt.cents, debt.currency, { locale });
 	return (
 		<Row label={`${title}, ${amount}`} hint={t('expenses-debts.settle.button')} onPress={onSettle}>
 			<MemberAvatar name={debt.name} size={FACE.row} />
@@ -157,9 +157,7 @@ export function SettleRow({ debt }: { debt: SimplifiedDebt }) {
 					creditor: debt.toName,
 				})}
 			</Typography>
-			<Typography variant="amount">
-				{formatEuroCents(debt.cents, debt.currency, { locale })}
-			</Typography>
+			<Typography variant="amount">{formatMoney(debt.cents, debt.currency, { locale })}</Typography>
 		</Row>
 	);
 }

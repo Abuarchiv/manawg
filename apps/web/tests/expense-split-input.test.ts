@@ -36,6 +36,8 @@ test('expense edit keeps departed historical shares in manual splits', () => {
 			manualSplits: { [CALLER_ID]: '5', [departedId]: '5' },
 			amountCents: 1000,
 			rotationOffset: 0,
+			currency: 'EUR',
+			locale: 'de',
 		}),
 		{ ok: true, splits: historicalSplits },
 	);
@@ -57,6 +59,8 @@ test('manual expense splits reject invalid entries and keep blank, zero, and val
 			manualSplits,
 			amountCents: 1000,
 			rotationOffset: 0,
+			currency: 'EUR',
+			locale: 'de',
 		});
 
 	assert.deepEqual(build({ [CALLER_ID]: '10', [PAYER_ID]: '-5' }), {

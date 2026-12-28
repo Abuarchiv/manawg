@@ -166,6 +166,7 @@ export function Row({
 	label,
 	hint,
 	checked,
+	selected,
 	disabled = false,
 	style,
 }: {
@@ -178,6 +179,8 @@ export function Row({
 	hint?: string;
 	/** Makes the row a switch in this position. */
 	checked?: boolean;
+	/** Whether it is the chosen one of a list. */
+	selected?: boolean;
 	disabled?: boolean;
 	style?: StyleProp<ViewStyle>;
 }) {
@@ -186,7 +189,7 @@ export function Row({
 	return (
 		<Tappable
 			accessibilityRole={checked === undefined ? (onPress ? 'button' : undefined) : 'switch'}
-			accessibilityState={{ checked, disabled }}
+			accessibilityState={{ checked, selected, disabled }}
 			disabled={disabled}
 			accessibilityLabel={label}
 			accessibilityHint={hint}

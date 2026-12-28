@@ -21,7 +21,7 @@ test('guesses where a text is most likely to go', () => {
 		['1,5 L Milch', null],
 		['Danke!', null],
 	] as const) {
-		assert.equal(guessReuseTarget(text, NOW, 'de'), target, text);
+		assert.equal(guessReuseTarget(text, NOW, 'EUR', 'de'), target, text);
 	}
 });
 

@@ -79,6 +79,7 @@ async function reviewedConfirmation(wgId: string, fromMemberId: string, toMember
 		snapshot.payments,
 		fromMemberId,
 		toMemberId,
+		'EUR',
 	);
 	return {
 		fromMemberId,

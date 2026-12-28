@@ -18,7 +18,7 @@ export const manualPaymentSchema = z
 	.object({
 		fromMemberId: z.string().uuid(),
 		toMemberId: z.string().uuid(),
-		currency: currencySchema.default('EUR'),
+		currency: currencySchema.optional(),
 		/** The net debt the person reviewed; the payment is refused unless it still matches. */
 		// Within the integer column of `expense_payments.amount_cents`.
 		expectedNetCents: z.number().int().positive().max(PAYMENT_AMOUNT_MAX_CENTS),
@@ -74,7 +74,7 @@ export async function recordCashPayment(
 	tx: DbTransaction,
 	wgId: string,
 	callerId: string,
-	input: ManualPaymentInput,
+	input: Omit<ManualPaymentInput, 'currency'> & { currency: string },
 	callerName: string,
 ): Promise<WriteOutcome<unknown, RecordOutcome>> {
 	if (!(await lockActiveCaller(tx, wgId, callerId))) return rejected('member_deactivated');

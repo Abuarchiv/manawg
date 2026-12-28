@@ -1,4 +1,5 @@
 import { MS_PER_DAY } from '@/core/utils/time';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { buildSettlementSummary } from './debt-reduction';
 import { computeOldestDebtAges, type DebtExpenseInput } from './debts';
 import type { ExpenseCategory } from './expense-categories';
@@ -30,7 +31,7 @@ export function reminderRows(
 	const debts = buildSettlementSummary(expenses, roster, payments).simplified.map((debt) => ({
 		debtorId: debt.fromId,
 		creditorId: debt.toId,
-		currency: debt.currency ?? 'EUR',
+		currency: debt.currency ?? DEFAULT_CURRENCY,
 		amountCents: debt.cents,
 	}));
 	const ages = computeOldestDebtAges(debts, expenses, now, payments);

@@ -72,6 +72,7 @@ describe('settlement scope', () => {
 				[],
 				memberB,
 				memberA,
+				'EUR',
 			);
 
 			assert.deepEqual(actual, {
@@ -103,6 +104,7 @@ describe('settlement scope', () => {
 				[],
 				memberB,
 				memberA,
+				'EUR',
 			);
 
 			assert.deepEqual(actual, {
@@ -123,7 +125,7 @@ describe('settlement scope', () => {
 				]),
 			);
 
-			const firstScope = selectSettlementScope(expenses, members, [], memberB, memberA);
+			const firstScope = selectSettlementScope(expenses, members, [], memberB, memberA, 'EUR');
 
 			assert.equal(firstScope.splits.length, 50);
 			assert.equal(firstScope.settleableCents, 50);
@@ -142,6 +144,7 @@ describe('settlement scope', () => {
 				[],
 				memberB,
 				memberA,
+				'EUR',
 			);
 
 			assert.deepEqual(followUpScope, {
@@ -167,6 +170,7 @@ describe('settlement scope', () => {
 				[],
 				memberB,
 				memberA,
+				'EUR',
 			);
 
 			assert.deepEqual(actual, {
@@ -196,6 +200,7 @@ describe('settlement scope', () => {
 				[],
 				memberB,
 				memberA,
+				'EUR',
 			);
 			const reviewed = {
 				netCents: 1200,
@@ -245,7 +250,7 @@ describe('settlement scope', () => {
 					{ id: memberB, amountCents: 500 },
 				]),
 			];
-			const preview = selectSettlementScope(reviewedExpenses, members, [], memberB, memberA);
+			const preview = selectSettlementScope(reviewedExpenses, members, [], memberB, memberA, 'EUR');
 			const expected = {
 				currency: preview.currency,
 				netCents: preview.netCents,
@@ -259,7 +264,7 @@ describe('settlement scope', () => {
 					settledAt: new Date('2026-09-03T10:00:00.000Z'),
 				})),
 			}));
-			const retry = selectSettlementScope(afterFirstCommit, members, [], memberB, memberA);
+			const retry = selectSettlementScope(afterFirstCommit, members, [], memberB, memberA, 'EUR');
 
 			assert.equal(preview.splits.length, 2);
 			assert.deepEqual(retry.splits, []);

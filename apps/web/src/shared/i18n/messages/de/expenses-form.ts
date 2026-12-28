@@ -17,7 +17,6 @@ export default {
 		description: 'Beschreibung',
 		descriptionPlaceholder: 'z. B. Einkauf',
 		amount: 'Betrag',
-		amountPlaceholder: '0,00',
 		category: 'Kategorie',
 		date: 'Datum',
 		paidBy: 'Bezahlt von',
@@ -107,9 +106,10 @@ export default {
 	validation: {
 		description: 'Gib eine kurze Beschreibung ein.',
 		date: 'Wähle ein Datum, das nicht in der Zukunft liegt.',
-		amountDecimals: 'Maximal zwei Nachkommastellen.',
-		amountTooLarge: 'Der Betrag darf höchstens 1.000.000 € betragen.',
-		amountInvalid: 'Gib einen Betrag über 0 € ein, z.\u00a0B. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Gib den Betrag ohne Nachkommastellen ein.} one {Höchstens # Nachkommastelle.} other {Höchstens # Nachkommastellen.}}',
+		amountTooLarge: 'Der Betrag darf höchstens {max} betragen.',
+		amountInvalid: 'Gib einen Betrag über {zero} ein, z.\u00a0B. {example}.',
 	},
 	notices: {
 		receiptUploadFailed:

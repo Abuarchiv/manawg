@@ -1,10 +1,22 @@
 import { useLocale } from 'next-intl';
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { formatEuroInput, parseEuroAmount } from '@/core/utils/amount';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
+import { currencySign } from '@/core/utils/money';
+import { currencyDigits } from '@/core/validators/currencies';
 import { numberFormat } from '@/shared/i18n/intl';
 import { cn } from '@/shared/lib/cn';
+
+/**
+ * Width and room for the sign of a share field: "€" needs little, "F CFA" much, and amounts in
+ * such currencies are long.
+ */
+export function shareFieldStyle(sign: string, rem: number): CSSProperties {
+	return {
+		width: `calc(${rem}rem + ${sign.length - 1}ch)`,
+		paddingRight: `calc(${sign.length * 0.85}ch + 1.5rem)`,
+	};
+}
 
 interface AmountInputProps {
 	id: string;
@@ -40,18 +52,21 @@ export function AmountInput({
 }: AmountInputProps) {
 	const locale = useLocale();
 	const [typing, setTyping] = useState(false);
-	const euros = parseEuroAmount(value, locale);
+	const amount = parseAmount(value, currency, locale);
+	const digits = currencyDigits(currency);
 	// "1450" reads "1.450,00" once the field is left. Not while typing: a group of thousands that
 	// lacks one digit is not an amount.
 	const text =
-		typing || euros === null
+		typing || amount === null
 			? value
-			: numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(euros);
-	const placeholder = formatEuroInput(0, locale);
+			: numberFormat(locale, {
+					minimumFractionDigits: digits,
+					maximumFractionDigits: digits,
+				}).format(amount / 10 ** digits);
+	const placeholder = formatAmountInput(0, currency, locale);
 	const shown = text || placeholder;
-	const sign = currency === 'EUR' ? '€' : currency;
 	// English writes the sign before the number.
-	const signFirst = !/^\d/.test(formatEuroCents(0, currency, { locale }));
+	const { sign, first: signFirst } = currencySign(currency, locale);
 	const fontSize = `min(${rem}rem, ${(100 / ((shown.length + sign.length) * 0.46)).toFixed(2)}cqi)`;
 	return (
 		<label

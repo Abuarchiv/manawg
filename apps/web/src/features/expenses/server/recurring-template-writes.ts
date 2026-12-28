@@ -13,6 +13,7 @@ import {
 	addMonthsFromAnchor,
 	berlinNoonOf,
 	parseRecurringSplits,
+	type RecurringTemplateEdit,
 	recurringBookingBound,
 	recurringDueDateMatchesExpected,
 	serializeRecurringExpense,
@@ -35,27 +36,11 @@ interface Caller {
 	member: { memberId: string; name: string };
 }
 
-export interface RecurringTemplateEdit {
-	id: string;
-	description?: string | undefined;
-	category?: string | undefined;
-	amountCents?: number | undefined;
-	paidByMemberId?: string | undefined;
-	intervalMonths?: number | undefined;
-	nextDueAt?: string | undefined;
-	/** The due date the editor loaded; a booking since then makes the edit stale. */
-	expectedNextDueAt?: string | undefined;
-	/** The version the editor loaded; any save since then makes the edit stale. */
-	expectedUpdatedAt?: string | undefined;
-	splits?: Split[] | undefined;
-	paused?: boolean | undefined;
-}
-
 function auditMetadata(template: RecurringTemplate, splitCount: number) {
 	return {
 		description: template.description,
 		amountCents: template.amountCents,
-		currency: 'EUR',
+		currency: template.currency,
 		intervalMonths: template.intervalMonths,
 		nextDueAt: template.nextDueAt.toISOString(),
 		splitCount,
@@ -164,7 +149,7 @@ export const EDIT_FIELDS = [
 	'splits',
 ] as const;
 
-/** Whether a parsed PATCH body touches any template field (`currency` is validated by the routes). */
+/** Whether a parsed PATCH body names any template field. */
 export function hasEditFields(
 	edit: Partial<Record<(typeof EDIT_FIELDS)[number], unknown>>,
 ): boolean {
@@ -186,6 +171,9 @@ export async function editRecurringTemplate(
 	const { wgId, member } = caller;
 	const denied = await requireOwnerOrAdmin(wgId, member, template.createdByMemberId);
 	if (denied) return denied;
+	if (edit.currency !== undefined && edit.currency !== template.currency) {
+		return badRequest('recurring_currency_fixed');
+	}
 	const stale =
 		(edit.expectedNextDueAt !== undefined &&
 			!recurringDueDateMatchesExpected(template.nextDueAt.toISOString(), edit.expectedNextDueAt)) ||
@@ -334,7 +322,7 @@ export async function deleteRecurringTemplate(caller: Caller, id: string): Promi
 		metadata: {
 			description: template.description,
 			amountCents: template.amountCents,
-			currency: 'EUR',
+			currency: template.currency,
 			intervalMonths: template.intervalMonths,
 			nextDueAt: template.nextDueAt.toISOString(),
 		},

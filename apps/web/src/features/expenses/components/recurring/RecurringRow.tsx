@@ -5,7 +5,7 @@ import { PauseIcon, PlayIcon } from '@/components/ui/icons';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
 import { canManageRecurringTemplate } from '@/features/expenses/recurring-expenses';
@@ -33,7 +33,7 @@ export function RecurringRow({
 	const locale = useLocale();
 	const { identity, isAdmin } = useWg();
 	const { description, currency, intervalMonths, nextDueAt, paidByMemberId } = recurringExpense;
-	const money = (cents: number) => formatEuroCents(cents, currency, { locale });
+	const money = (cents: number) => formatMoney(cents, currency, { locale });
 	const status = recurringStatus(recurringExpense, members);
 	const paused = status === 'paused' || status === 'pausedMovedOut';
 	const wrong = status === 'overdue' || status === 'notBooked';

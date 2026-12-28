@@ -22,6 +22,8 @@ test('manual splits must add up to the amount', () => {
 		splitMode: 'manual' as const,
 		activeMembers: [anna, ben],
 		splitCandidates: [anna, ben],
+		currency: 'EUR',
+		locale: 'de' as const,
 	};
 	assert.deepEqual(buildRecurringSplits({ ...base, manualSplits: { a: '6', b: '4' } }), [
 		{ debtorMemberId: 'a', amountCents: 600 },
@@ -44,6 +46,7 @@ test('a recurring expense whose shares match the equal split opens in equal mode
 		description: 'Netflix',
 		category: 'leisure' as const,
 		amountCents: 1000,
+		currency: 'EUR',
 		paidByMemberId: 'a',
 		intervalMonths: 1,
 		nextDueAt: '2026-10-01T10:00:00.000Z',

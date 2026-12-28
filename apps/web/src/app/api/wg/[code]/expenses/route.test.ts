@@ -82,6 +82,7 @@ function freshState(templateWgId: string, templateDueAt: string, pausedAt: Date 
 			nextDueAt: new Date(templateDueAt),
 			pausedAt,
 			createdAt: new Date('2026-01-01T00:00:00.000Z'),
+			currency: 'EUR',
 			splitsJson: '[]',
 		} as Loose,
 		members: [
@@ -356,7 +357,7 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT' },
+			wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT', currency: 'EUR' },
 			member: {
 				memberId: state.memberId,
 				name: state.memberId === firstMemberId ? 'First' : 'Second',

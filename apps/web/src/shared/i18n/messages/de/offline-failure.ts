@@ -114,7 +114,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Währung prüfen',
-		detail: 'Ausgaben gehen nur in Euro.',
+		detail: 'Diese Währung geht hier nicht.',
 	},
 	splitsInvalid: {
 		title: 'Aufteilung prüfen',

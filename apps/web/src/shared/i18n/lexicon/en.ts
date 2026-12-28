@@ -20,7 +20,7 @@ export default {
 		],
 		preserved: /passata|tomato (paste|puree)|(canned|tinned|chopped) tomato/,
 	},
-	money: { currencyWords: ['euro', 'euros', 'eur'] },
+	money: { currencyWords: { EUR: ['euro', 'euros', 'eur'] } },
 	dates: {
 		today: ['today', 'tonight'],
 		tomorrow: ['tomorrow'],

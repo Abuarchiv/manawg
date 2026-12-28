@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { DEFAULT_LOCALE, htmlLang, LOCALES, type Locale } from '@/shared/i18n/locale';
 import { MAIL_DARK_STYLE, mailFontStyle, OWES, SETTLED } from './dark-mode';
 
@@ -42,6 +42,7 @@ const reminder = renderReminderMail({
 	shareCode: 'KST48210',
 	creditorName: 'Jonas',
 	amountCents: 2340,
+	currency: 'EUR',
 	oldestDebtAgeDays: 9,
 	items: [
 		{ description: 'Einkauf Edeka', date: '25.09.', cents: 1420 },
@@ -95,9 +96,9 @@ test('invitation carries the invitation link, its lifetime and who is already in
 
 test('reminder names the creditor and amount in the subject and lists the items', () => {
 	const mail = reminder;
-	assert.equal(mail.subject, `Du schuldest Jonas noch ${formatEuroCents(2340)}`);
+	assert.equal(mail.subject, `Du schuldest Jonas noch ${formatMoney(2340, 'EUR')}`);
 	assert.equal(mail.preheader, 'Offen seit 9 Tagen.');
-	assert.ok(mail.text.includes(`Einkauf Edeka (25.09.) ${formatEuroCents(1420)}`));
+	assert.ok(mail.text.includes(`Einkauf Edeka (25.09.) ${formatMoney(1420, 'EUR')}`));
 	assert.ok(mail.html.includes(OWES), 'owed amount uses the debt colour');
 	assert.ok(mail.text.includes(`Abbestellen: ${APP_ORIGIN}/api/email/unsubscribe?t=y`));
 });
@@ -168,6 +169,7 @@ test('reminder mail explains items that do not add up to the netted amount', () 
 		wgName: 'Kastanienallee',
 		shareCode: 'KST48210',
 		creditorName: 'Jonas',
+		currency: 'EUR',
 		oldestDebtAgeDays: 9,
 		items: [
 			{ description: 'Einkauf Edeka', date: '25.09.', cents: 1420 },
@@ -211,6 +213,7 @@ const ALL_EN = [
 		shareCode: 'KST48210',
 		creditorName: 'Jonas',
 		amountCents: 2340,
+		currency: 'EUR',
 		oldestDebtAgeDays: 9,
 		items: [{ description: 'Einkauf Edeka', date: '25 Sept', cents: 1420 }],
 		unsubscribeUrl: `${APP_ORIGIN}/api/email/unsubscribe?t=y`,
@@ -235,7 +238,7 @@ test('English invitation and reminder use the English wording and formats', () =
 	assert.ok(invitation?.text.includes('Lina, Jonas and Mira are already members.'));
 	assert.equal(
 		reminder?.subject,
-		`You still owe Jonas ${formatEuroCents(2340, 'EUR', { locale: 'en' })}`,
+		`You still owe Jonas ${formatMoney(2340, 'EUR', { locale: 'en' })}`,
 	);
 	assert.equal(reminder?.preheader, 'Open for 9 days.');
 	assert.ok(reminder?.text.includes('−€23.40'));
@@ -248,6 +251,7 @@ test('the reminder mail names the WG the debt belongs to', () => {
 			shareCode: 'KST48210',
 			creditorName: 'Jonas',
 			amountCents: 2340,
+			currency: 'EUR',
 			oldestDebtAgeDays: 9,
 			items: [],
 			unsubscribeUrl: `${APP_ORIGIN}/api/email/unsubscribe?t=y`,
@@ -264,6 +268,7 @@ test('the reminder footer link opens the Notifications tab of the settings page'
 		shareCode: 'KST4821X',
 		creditorName: 'Jonas',
 		amountCents: 2340,
+		currency: 'EUR',
 		oldestDebtAgeDays: 9,
 		items: [],
 		unsubscribeUrl: `${APP_ORIGIN}/api/email/unsubscribe?t=y`,

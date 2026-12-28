@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Vérifie la devise',
-		detail: 'Les dépenses se saisissent uniquement en euros.',
+		detail: 'Cette devise ne peut pas être utilisée ici.',
 	},
 	splitsInvalid: {
 		title: 'Vérifie la répartition',
