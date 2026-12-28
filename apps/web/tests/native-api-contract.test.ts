@@ -98,7 +98,8 @@ function pathOf(argument: string, source: string): string | null {
 function nativeCalls(): string[] {
 	const calls: string[] = [];
 	for (const file of globSync('**/*.{ts,tsx}', { cwd: NATIVE_DIR })) {
-		if (file.endsWith('.test.ts')) continue;
+		// Telemetry goes to PostHog and Sentry, not to this API.
+		if (file.endsWith('.test.ts') || file === path.join('lib', 'telemetry.ts')) continue;
 		const source = readFileSync(path.join(NATIVE_DIR, file), 'utf8');
 		for (const match of source.matchAll(
 			/(?<!function )\b(api|useFlatQuery|fetch)(?:<[^(]*>)?\(/g,

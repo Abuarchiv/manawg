@@ -11,6 +11,11 @@ settled.
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
+- With analytics or error reporting turned on, both now tell more and send less code: the
+  analytics SDK is gone, and the events add browser, system, device class, language, used features,
+  loading times and error screens. Error reports name a fixed reason instead of a blank message,
+  and the server measures how long requests and queries take. Still no cookies, no identifiers and
+  no content.
 
 ## [0.7.0] - 2026-12-28
 
@@ -35,11 +40,6 @@ settled.
 
 ### Changed
 
-- With analytics or error reporting turned on, both now tell more and send less code: the
-  analytics SDK is gone, and the events add browser, system, device class, language, used features,
-  loading times and error screens. Error reports name a fixed reason instead of a blank message,
-  and the server measures how long requests and queries take. Still no cookies, no identifiers and
-  no content.
 - The arrows of the plan's week also move the list below: another week shows its own chores. What
   comes next for you has a heading of its own. A chore in the month calendar opens its sheet, and a
   visit over several days is on each of them.
