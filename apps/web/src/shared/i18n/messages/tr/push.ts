@@ -59,11 +59,11 @@ export default {
 		received: '{actorName} senden {amount} aldığını onayladı.',
 		paid: '{actorName} sana {amount} ödedi. Bu doğru değilse gideri aç ve payı yeniden açık olarak işaretle.',
 		paidCash:
-			'{actorName} sana {amount} ödedi. Bu doğru değilse ödemeyi Para > Nakit ödemeler altında iptal et.',
+			'{actorName} sana {amount} ödedi. Bu doğru değilse ödemeyi Para > Ödemeler altında iptal et.',
 	},
 	paymentVoided: {
-		title: 'Nakit ödeme iptal edildi',
-		body: '{actorName} {amount} tutarındaki nakit ödemeyi iptal etti. Tutar yeniden açık.',
+		title: 'Ödeme iptal edildi',
+		body: '{actorName} {amount} tutarındaki ödemeyi iptal etti. Tutar yeniden açık.',
 	},
 	importCompleted: {
 		title: 'İçe aktarma tamamlandı',

@@ -25,7 +25,7 @@ export default {
 		splid: { title: 'Splid', hint: 'CSV dosyası' },
 		tricount: { title: 'Tricount', hint: 'Tabloyu CSV olarak kaydet' },
 		settleup: { title: 'Settle Up', hint: 'CSV dosyası' },
-		screenshot: { title: 'Ekran görüntüsü', hint: 'Fotoğraf veya ekran görüntüsü' },
+		screenshot: { title: 'Fotoğraf veya ekran görüntüsü', hint: 'Fiş veya liste' },
 	},
 	input: {
 		headingImage: 'Hangi görsel?',

@@ -101,7 +101,7 @@ export default {
 		name: 'Nome',
 		namePlaceholder: 'p. ex. Massa',
 		quantity: 'Quantidade',
-		threshold: 'Repor a partir de',
+		threshold: 'Repor ao chegar a',
 		unit: 'Unidade',
 		category: 'Categoria',
 		hintCreateLow: 'Ao guardar, vai logo para a lista de compras.',

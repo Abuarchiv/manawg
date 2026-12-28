@@ -3,7 +3,7 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { Appointment } from '@/features/announcements/appointment';
 import { cn } from '@/shared/lib/cn';
 import type { Announcement } from './announcement-types';
-import { PostAuthor, PostMeta } from './PostAuthor';
+import { AuthorName, PostAuthor, PostMeta } from './PostAuthor';
 import { PostDate } from './PostDate';
 import { PostImage } from './PostImage';
 import { PostText } from './PostText';
@@ -37,7 +37,7 @@ export function ThreadPostSummary({
 			<span className="flex min-w-0 flex-1 flex-col">
 				<span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
 					<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
-						{authorName}
+						<AuthorName memberId={announcement.authorMemberId} name={authorName} />
 					</span>
 					<PostMeta announcement={announcement} />
 				</span>

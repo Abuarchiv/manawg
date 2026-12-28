@@ -301,7 +301,7 @@ function SheetBody({
 						completed={completed}
 						className="@max-[10rem]:hidden"
 					/>
-					{t('complete')}
+					{t(isMine || !chore.assignedMemberId ? 'complete' : 'completeForOther')}
 				</Button>
 			</DrawerFooter>
 		</>

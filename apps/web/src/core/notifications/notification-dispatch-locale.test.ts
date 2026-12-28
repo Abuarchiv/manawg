@@ -70,15 +70,11 @@ test('each recipient gets the push text in their own locale', async () => {
 		},
 	);
 	const titles = sent.map((entry) => entry.payload.title).sort();
-	assert.deepEqual(titles, [
-		'Barzahlung storniert',
-		'Barzahlung storniert',
-		'Cash payment reversed',
-	]);
-	const english = sent.find((entry) => entry.payload.title === 'Cash payment reversed');
+	assert.deepEqual(titles, ['Payment reversed', 'Zahlung storniert', 'Zahlung storniert']);
+	const english = sent.find((entry) => entry.payload.title === 'Payment reversed');
 	assert.equal(
 		english?.payload.body,
-		'Anna reversed the cash payment of €12.50. The amount is open again.',
+		'Anna reversed the payment of €12.50. The amount is open again.',
 	);
 	assert.equal(english?.payload.url, '/wg/ABC/expenses');
 });

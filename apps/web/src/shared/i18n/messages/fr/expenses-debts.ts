@@ -76,7 +76,7 @@ export default {
 		gets: '{self, select, yes {reçois} other {reçoit}} {amount}',
 		owes: '{self, select, yes {dois} other {doit}} {amount}',
 		settled: 'réglé',
-		others: 'Autres paiements de la coloc',
+		others: 'À régler entre les autres',
 		statement: 'Bilan',
 	},
 	settle: {
@@ -85,7 +85,7 @@ export default {
 		checking: 'Vérification…',
 		checkFailed: 'Impossible de vérifier le paiement. Réessaie dans un instant.',
 		noDirectSplits:
-			'Ce montant ne correspond à aucune dépense précise. Enregistre-le comme paiement en espèces.',
+			'Ce montant ne correspond à aucune dépense précise. Enregistre le montant total.',
 		recorded:
 			'Paiement enregistré\u00a0: {amount} {fromSelf, select, yes {à {to}} other {par {from}}}.',
 		recordedWithRemaining:
@@ -93,8 +93,6 @@ export default {
 		nothingOpen: 'Il n’y a plus rien à régler entre vous.',
 		nothingRecorded:
 			'Aucun paiement enregistré. Les dépenses à régler sont en cours de rechargement.',
-		cashRecorded:
-			'Paiement en espèces enregistré\u00a0: {amount} {fromSelf, select, yes {à {to}} other {par {from}}}.',
 	},
 	review: {
 		title: 'Enregistrer un paiement',
@@ -111,11 +109,9 @@ export default {
 		recorded: 'Enregistré',
 		howMuch:
 			'{fromSelf, select, yes {Combien as-tu payé\u00a0?} other {Montant payé par {from}\u00a0?}}',
-		part: 'Une partie',
-		partDetail: 'Dépenses précises',
+		part: 'Seulement certaines dépenses',
 		all: 'Tout',
 		shares: '{count, plural, one {# dépense} other {# dépenses}}',
-		sharesOfPart: '{count, plural, one {# dépense} other {# dépenses}} dans le montant partiel',
 		sharesToggle:
 			'{open, select, yes {Masquer} other {Voir}} {count, plural, one {# dépense} other {# dépenses}}',
 		show: 'Voir',
@@ -129,23 +125,22 @@ export default {
 		recordPaid: 'Marquer {amount} comme payé',
 	},
 	cash: {
-		listTitle: 'Paiements en espèces',
-		title: 'Paiement en espèces',
+		listTitle: 'Paiements',
+		title: 'Paiement',
 		paidAt: 'Payé',
 		line: '{fromSelf, select, yes {Toi} other {{from}}} à {toSelf, select, yes {toi} other {{to}}}',
 		void: 'Annuler le paiement',
 		voidAria: 'Annuler le paiement\u00a0: {amount}, payeur\u00a0: {from}, bénéficiaire\u00a0: {to}',
-		voidTitle: 'Annuler le paiement en espèces\u00a0?',
+		voidTitle: 'Annuler le paiement\u00a0?',
 		voidBody:
-			'Le paiement en espèces de {amount} (payeur\u00a0: {from}, bénéficiaire\u00a0: {to}) sera annulé et le montant sera de nouveau à régler. Si seul le montant est faux, saisis de nouveau le paiement ensuite.',
+			'Le paiement de {amount} (payeur\u00a0: {from}, bénéficiaire\u00a0: {to}) sera annulé et le montant sera de nouveau à régler. Si seul le montant est faux, saisis de nouveau le paiement ensuite.',
 		voidKeyUnavailable: 'Impossible d’enregistrer l’annulation de manière fiable. Réessaie.',
-		voided:
-			'Paiement en espèces annulé\u00a0: {amount}, payeur\u00a0: {from}, bénéficiaire\u00a0: {to}.',
+		voided: 'Paiement annulé\u00a0: {amount}, payeur\u00a0: {from}, bénéficiaire\u00a0: {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'Impossible d’enregistrer le paiement',
-		voidSubject: 'Impossible d’annuler le paiement en espèces',
+		voidSubject: 'Impossible d’annuler le paiement',
 		settlementChanged:
 			'Les montants à régler ont changé. Vérifie de nouveau le paiement avant de l’enregistrer.',
 		reviewRequired: 'Vérifie d’abord les dépenses concernées et le montant.',
@@ -154,7 +149,7 @@ export default {
 		notPartyToPayment: 'Ce paiement ne te concerne pas.',
 		invalidRequest: 'La demande n’était pas valide.',
 		amountInvalid: 'Le montant n’est pas valide.',
-		paymentNotFound: 'Ce paiement en espèces n’existe plus.',
-		paymentVoided: 'Ce paiement en espèces a déjà été annulé.',
+		paymentNotFound: 'Ce paiement n’existe plus.',
+		paymentVoided: 'Ce paiement a déjà été annulé.',
 	},
 } satisfies Catalog<typeof de>;

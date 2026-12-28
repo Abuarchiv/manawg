@@ -52,7 +52,7 @@ export default {
 		},
 	},
 	missing: {
-		row: 'In {what} {count, plural, one {manca} other {mancano}} {names}',
+		row: 'Diviso senza {names}: {what}',
 		several: '{count, number} spese fisse',
 		rowDetail: 'Vedi le quote',
 		title: 'Aggiungi alla divisione',

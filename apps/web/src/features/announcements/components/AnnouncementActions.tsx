@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { ChatIcon, CheckIcon, type Icon } from '@/components/ui/icons';
+import { ChatIcon, type Icon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/shared/lib/cn';
 import type { Announcement, ReactionKey } from './announcement-types';
@@ -20,7 +20,7 @@ export interface PostReactionProps {
 	icon: Icon;
 	announcement: Announcement;
 	actionSubject: string;
-	/** Given during this visit: the check springs in. */
+	/** Given during this visit: the icon springs in. */
 	touched: boolean;
 	pending: boolean;
 	offline: boolean;
@@ -34,7 +34,7 @@ export interface PostReactionProps {
 function PostReaction({
 	reaction,
 	label,
-	icon,
+	icon: Icon,
 	announcement,
 	actionSubject,
 	touched,
@@ -50,7 +50,6 @@ function PostReaction({
 }) {
 	const t = useTranslations('pinboard.footer');
 	const active = announcement.myReactions.includes(reaction);
-	const Icon = active ? CheckIcon : icon;
 	const loud = reaction === 'take';
 	// Who takes care of it is named above, so only the other two are counted.
 	const count = loud ? 0 : (announcement.reactionCounts[reaction] ?? 0);

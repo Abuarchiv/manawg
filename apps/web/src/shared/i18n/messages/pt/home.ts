@@ -53,7 +53,7 @@ export default {
 		previous: 'Anterior',
 		next: 'Seguinte',
 		view: 'Ver',
-		kind: { chore: 'Feito', expense: 'Pago', shopping: 'Comprado' },
+		kind: { chore: 'Feito', expense: 'Despesa', shopping: 'Comprado' },
 		invite: 'Convidar',
 		reply: 'Responder',
 		replyLabel: 'Responder a {name} no chat da casa',

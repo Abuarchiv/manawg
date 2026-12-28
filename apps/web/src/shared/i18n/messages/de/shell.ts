@@ -199,7 +199,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Übergib zuerst die Admin-Rolle an ein aktives Mitglied, dann kannst du die WG verlassen. Wenn du nur dieses Gerät abmelden möchtest, nutze oben „Konto abmelden“.} other {Nur aktive Admin-Mitglieder können andere Mitglieder deaktivieren. Admin-Mitgliedschaften selbst können nicht deaktiviert werden. Bitte wende dich an ein aktives Admin-Mitglied.}}',
+			'{mode, select, leave {Übergib zuerst die Admin-Rolle an ein aktives Mitglied, dann kannst du die WG verlassen. Wenn du nur dieses Gerät abmelden möchtest, nutze oben „Abmelden“.} other {Nur aktive Admin-Mitglieder können andere Mitglieder deaktivieren. Admin-Mitgliedschaften selbst können nicht deaktiviert werden. Bitte wende dich an ein aktives Admin-Mitglied.}}',
 		saveFailed:
 			'{mode, select, leave {WG konnte nicht verlassen werden. Deine Mitgliedschaft bleibt bestehen. Bitte versuche es erneut.} other {Auszug konnte nicht gespeichert werden. Bitte versuche es erneut.}}',
 		title: '{mode, select, leave {Wirklich verlassen?} other {{name} ausziehen?}}',

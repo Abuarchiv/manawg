@@ -47,20 +47,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Erinnerung',
-		body: 'Noch offen bei {creditor}: {amount}.',
+		body: 'Du schuldest {creditor} noch {amount}.',
 		bodyAged:
-			'Noch offen bei {creditor}: {amount}, seit {days, plural, one {einem Tag} other {{days, number, ::group-off} Tagen}}.',
+			'Du schuldest {creditor} noch {amount}, seit {days, plural, one {einem Tag} other {{days, number, ::group-off} Tagen}}.',
 	},
 	debtSettled: {
 		title: 'Ausgleich eingetragen',
 		received: '{actorName} hat den Eingang von {amount} von dir bestätigt.',
 		paid: '{actorName} hat {amount} an dich beglichen. Stimmt das nicht, markiere den Anteil in der Ausgabe wieder als offen.',
 		paidCash:
-			'{actorName} hat {amount} an dich beglichen. Stimmt das nicht, storniere die Zahlung unter Geld > Barzahlungen.',
+			'{actorName} hat {amount} an dich beglichen. Stimmt das nicht, storniere die Zahlung unter Geld > Zahlungen.',
 	},
 	paymentVoided: {
-		title: 'Barzahlung storniert',
-		body: '{actorName} hat die Barzahlung über {amount} storniert. Der Betrag ist wieder offen.',
+		title: 'Zahlung storniert',
+		body: '{actorName} hat die Zahlung über {amount} storniert. Der Betrag ist wieder offen.',
 	},
 	importCompleted: {
 		title: 'Import abgeschlossen',

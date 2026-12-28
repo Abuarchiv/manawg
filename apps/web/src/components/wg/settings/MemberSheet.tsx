@@ -19,7 +19,6 @@ import { LeaveIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useToast } from '@/components/ui/Toast';
-import { ThingTile } from '@/components/ui/thing';
 import { PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import {
@@ -38,25 +37,9 @@ import { isRateLimited } from '@/core/http/error-codes';
 import { formatMoney } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
-import type { Thing } from '@/shared/things';
 
 /** The faces in the profile tab. */
 export const FLATMATES_ID = 'flatmates';
-
-const MAX_LATEST = 3;
-/** On a narrow sheet the pictures need a line of their own and stand below the words. */
-const LATEST_PLACE = 'ml-auto shrink-0 @max-[17rem]:ml-[62px]';
-
-/** The last things someone did. */
-function Latest({ things }: { things: readonly Thing[] }) {
-	return (
-		<span aria-hidden className={cn(LATEST_PLACE, 'flex gap-1')}>
-			{things.slice(0, MAX_LATEST).map((thing) => (
-				<ThingTile key={thing} thing={thing} size={32} />
-			))}
-		</span>
-	);
-}
 
 /** What is open between you and this person, with the way to the money page. */
 function Between({
@@ -107,14 +90,11 @@ function Between({
 export function MemberSheet({
 	member,
 	debts,
-	latest,
 	onClose,
 }: {
 	member: Member | null;
 	/** `undefined` while they load, `null` when there was no answer. */
 	debts: readonly OpenDebt[] | null | undefined;
-	/** Pictures of what the person did last, newest first. */
-	latest: readonly Thing[];
 	onClose: () => void;
 }) {
 	const t = useTranslations('settings.members');
@@ -220,13 +200,7 @@ export function MemberSheet({
 								href={`/wg/${encodedShareCode}/activity?who=${encodeURIComponent(person.id)}`}
 								label={t('history')}
 								detail={t('historyDetail', { name: person.name })}
-							>
-								{debts === undefined ? (
-									<Skeleton className={cn(LATEST_PLACE, 'h-[48px] w-[124px]')} />
-								) : (
-									latest.length > 0 && <Latest things={latest} />
-								)}
-							</RowLink>
+							/>
 							{isAdmin && (
 								<RowButton
 									aria-label={t('transferAdminAria', { name: person.name })}

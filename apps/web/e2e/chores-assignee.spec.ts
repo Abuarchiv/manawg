@@ -133,7 +133,7 @@ test.describe('chore next assignee', () => {
 
 		const opener = page.locator('#chore-actions-zoom').getByRole('button').first();
 		const sheet = page.getByRole('dialog', { name: title });
-		const actions = ['Übernehmen', 'Als erledigt markieren'].map((name) =>
+		const actions = ['Übernehmen', 'Ich habe es erledigt'].map((name) =>
 			sheet.getByRole('button', { name, exact: true }),
 		);
 		const close = sheet.getByRole('button', { name: 'Schließen' });

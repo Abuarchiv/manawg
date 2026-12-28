@@ -50,7 +50,7 @@ export default {
 		previous: 'Zurück',
 		next: 'Weiter',
 		view: 'Ansehen',
-		kind: { chore: 'Erledigt', expense: 'Bezahlt', shopping: 'Eingekauft' },
+		kind: { chore: 'Erledigt', expense: 'Ausgabe', shopping: 'Eingekauft' },
 		invite: 'Einladen',
 		reply: 'Antworten',
 		replyLabel: '{name} im WG-Chat antworten',

@@ -23,7 +23,7 @@ export default {
 		offline: 'Do tego potrzebne jest połączenie.',
 		failed: 'Nie udało się wysłać. Spróbuj ponownie za chwilę.',
 		behind:
-			'{self, select, yes {Teraz wypadałaby twoja kolej na płacenie.} other {Teraz wypadałaby kolej na płacenie: {name}.}}',
+			'{self, select, yes {Teraz twoja kolej na płacenie.} other {Teraz kolej na płacenie: {name}.}}',
 	},
 	suggestions: {
 		lowStock: 'Kończy się',

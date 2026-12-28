@@ -4,7 +4,7 @@ const de = {
 	cancel: 'Abbrechen',
 	choreDays: 'Tage',
 	choreMonths: 'Monate',
-	otherPayments: 'Weitere Zahlungen in der WG',
+	otherPayments: 'Offen zwischen anderen',
 	monthDone: '{count} erledigt',
 	switchFlat: 'WG wechseln',
 	openWeb: 'Mehr im Browser',
@@ -111,6 +111,8 @@ const de = {
 	updateTitle: 'Diese Version ist veraltet',
 	updateHint: 'Aktualisiere ManaWG, dann geht es weiter. Deine Daten bleiben erhalten.',
 	update: 'Aktualisieren',
+	updateReady: 'Neue Version laden',
+	updateReadyHint: 'ManaWG hat ein Update. Deine Daten bleiben erhalten.',
 };
 
 export type NativeMessages = Record<keyof typeof de, string>;

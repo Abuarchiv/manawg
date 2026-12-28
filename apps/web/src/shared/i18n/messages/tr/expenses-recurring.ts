@@ -51,7 +51,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{what}: {names} {count, plural, one {dahil değil} other {dahil değil}}',
+		row: '{what}: {names} dahil değil',
 		several: '{count, number} sabit gider',
 		rowDetail: 'Payları gör',
 		title: 'Bölüşüme ekle',

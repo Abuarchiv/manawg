@@ -25,7 +25,7 @@ export default {
 		splid: { title: 'Splid', hint: 'File CSV' },
 		tricount: { title: 'Tricount', hint: 'Salva il foglio di calcolo come CSV' },
 		settleup: { title: 'Settle Up', hint: 'File CSV' },
-		screenshot: { title: 'Screenshot', hint: 'Foto o screenshot' },
+		screenshot: { title: 'Foto o screenshot', hint: 'Ricevuta o elenco' },
 	},
 	input: {
 		headingImage: 'Quale immagine?',

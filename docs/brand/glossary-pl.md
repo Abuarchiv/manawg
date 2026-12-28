@@ -33,7 +33,7 @@ Terms used in the Polish interface. The tone is informal ("ty", written in lower
 | Verlauf | Aktywność | Not "historia" as a page or menu name |
 | Fixkosten | stałe opłaty, singular stała opłata | |
 | Ausgleich, ausgleichen | rozliczenie, Rozlicz | |
-| Barzahlung | płatność gotówką | |
+| Zahlung | płatność | |
 | stornieren | cofnąć, button "Cofnij" | "Anuluj" is only Cancel |
 | Anteil | udział | |
 | schulden | Masz dług u: {name}; Do oddania | Never "jesteś winien / winna" |

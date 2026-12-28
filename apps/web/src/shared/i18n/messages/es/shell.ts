@@ -198,7 +198,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Primero cede el rol de admin a un miembro activo; después podrás salir del piso. Si solo quieres cerrar sesión en este dispositivo, usa “Cerrar sesión de la cuenta” más arriba.} other {Solo los admins activos pueden desactivar a otros miembros. Los admins no se pueden desactivar. Pídeselo a un admin activo.}}',
+			'{mode, select, leave {Primero cede el rol de admin a un miembro activo; después podrás salir del piso. Si solo quieres cerrar sesión en este dispositivo, usa “Cerrar sesión” más arriba.} other {Solo los admins activos pueden desactivar a otros miembros. Los admins no se pueden desactivar. Pídeselo a un admin activo.}}',
 		saveFailed:
 			'{mode, select, leave {No se ha podido salir del piso. Tu pertenencia se mantiene como estaba. Inténtalo de nuevo.} other {No se ha podido guardar la salida del piso. Inténtalo de nuevo.}}',
 		title:

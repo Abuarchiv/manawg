@@ -108,7 +108,7 @@ test.describe('settings access responsive', () => {
 		await expect
 			.poll(() => page.evaluate(() => localStorage.getItem('manawg_account')))
 			.not.toBeNull();
-		await page.getByRole('button', { name: 'Konto abmelden', exact: true }).click();
+		await page.getByRole('button', { name: 'Abmelden', exact: true }).click();
 		await expect(page).toHaveURL('/');
 		expect(await page.evaluate(() => localStorage.getItem('manawg_account'))).toBeNull();
 	});
@@ -144,7 +144,7 @@ test.describe('settings access responsive', () => {
 		await expect.poll(() => patchRequests).toBe(1);
 		await expect(
 			page.getByText(
-				'Übergib zuerst die Admin-Rolle, dann kannst du die WG verlassen. Nur dieses Gerät abmelden geht oben mit „Konto abmelden“.',
+				'Übergib zuerst die Admin-Rolle, dann kannst du die WG verlassen. Nur dieses Gerät abmelden geht oben mit „Abmelden“.',
 			),
 		).toBeVisible();
 		await expect(page.getByText(/Bitte erneut versuchen/)).toHaveCount(0);

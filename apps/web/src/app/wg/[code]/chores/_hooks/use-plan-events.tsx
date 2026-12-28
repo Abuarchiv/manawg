@@ -9,7 +9,12 @@ import { apiFetch } from '@/core/infra/api-client';
 import { todayInputValue } from '@/core/utils/local-date';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CalendarEntryRow } from '@/features/events/components/CalendarEntryRow';
-import { calendarEntries, groupByDay } from '@/features/events/components/calendar-entries';
+import {
+	type CalendarEntry,
+	calendarEntries,
+	entriesOfDay,
+	groupByDay,
+} from '@/features/events/components/calendar-entries';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import type { EventOccurrence } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
@@ -30,8 +35,11 @@ const EventSheet = dynamic(
 	{ ssr: false },
 );
 
-/** The events of the next 30 days as rows by day, and the sheets to read, change and create one. */
-export function usePlanEvents() {
+/**
+ * The events of the next 30 days as rows by day, and the sheets to read, change and create one.
+ * `dayKeys` are the days of the calendar above the plan.
+ */
+export function usePlanEvents(dayKeys: readonly string[]) {
 	const { wg, identity, isAdmin } = useWg();
 	const todayValue = useTodayInputValue();
 	const today = useMemo(() => new Date(`${todayValue}T00:00`), [todayValue]);
@@ -76,21 +84,31 @@ export function usePlanEvents() {
 			selectOccurrence(occurrence);
 		},
 	};
+	const row = (entry: CalendarEntry) => (
+		<li key={entry.key}>
+			<CalendarEntryRow entry={entry} todayStart={today} {...rows} />
+		</li>
+	);
+	const upcoming = calendarEntries(upcomingOccurrences, []);
+	/** Every event once, on the day it begins. */
 	const byDay = new Map<string, ReactNode[]>(
-		groupByDay(calendarEntries(upcomingOccurrences, []), today).map(({ date, entries }) => [
+		groupByDay(upcoming, today).map(({ date, entries }) => [
 			todayInputValue(date),
-			entries.map((entry) => (
-				<li key={entry.key}>
-					<CalendarEntryRow entry={entry} todayStart={today} {...rows} />
-				</li>
-			)),
+			entries.map(row),
 		]),
 	);
+	/** The days of the calendar with all that is on them: a visit is on every day it lasts. */
+	const onDay = new Map<string, ReactNode[]>();
+	for (const key of dayKeys) {
+		const entries = entriesOfDay(upcoming, new Date(`${key}T00:00`));
+		if (entries.length > 0) onDay.set(key, entries.map(row));
+	}
 
 	return {
 		byDay,
+		onDay,
 		notice: byDay.size > 0 && <TimeZoneNotice />,
-		days: new Set(byDay.keys()),
+		days: new Set(onDay.keys()),
 		loadError: calendar.loadError,
 		loading: calendar.loading,
 		reload: calendar.reload,

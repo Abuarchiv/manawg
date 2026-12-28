@@ -201,7 +201,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Najpierw przekaż rolę admina aktywnej osobie z mieszkania, potem możesz je opuścić. Jeśli chcesz tylko wylogować to urządzenie, użyj powyżej opcji „Wyloguj się z konta”.} other {Tylko aktywni admini mogą dezaktywować innych członków. Członkostwa adminów nie można dezaktywować. Zwróć się do aktywnego admina.}}',
+			'{mode, select, leave {Najpierw przekaż rolę admina aktywnej osobie z mieszkania, potem możesz je opuścić. Jeśli chcesz tylko wylogować to urządzenie, użyj powyżej opcji „Wyloguj się”.} other {Tylko aktywni admini mogą dezaktywować innych członków. Członkostwa adminów nie można dezaktywować. Zwróć się do aktywnego admina.}}',
 		saveFailed:
 			'{mode, select, leave {Nie udało się opuścić mieszkania. Twoje członkostwo pozostaje bez zmian. Spróbuj ponownie.} other {Nie udało się zapisać wyprowadzki. Spróbuj ponownie.}}',
 		title: '{mode, select, leave {Opuścić to mieszkanie?} other {Oznaczyć wyprowadzkę: {name}?}}',

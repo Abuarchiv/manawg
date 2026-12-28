@@ -30,6 +30,7 @@ import { monthlyLoad } from '@/features/expenses/monthly-load';
 import type { Locale } from '@/shared/i18n/locale';
 import { haptic } from '@/shared/lib/haptics';
 import { useDismissOnBack } from '@/shared/lib/use-dismiss-on-back';
+import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
 import { whenOnline } from '@/shared/lib/when-online';
 import { expenseThing } from '@/shared/things';
@@ -132,6 +133,7 @@ export default function ExpensesPage() {
 
 	const [paymentsOpen, setPaymentsOpen] = useState(false);
 	const payments = recordedPayments(data.payments);
+	useNewParam((panel) => setPaymentsOpen(panel === 'payments'), 'panel', payments.length > 0);
 	const empty = expenses.length === 0 && payments.length === 0;
 	const severalMembers = page.memberBalances.filter((member) => member.active).length > 2;
 	const fixedCosts = [...monthlyLoad(recurringExpenses, identity.memberId)].map(

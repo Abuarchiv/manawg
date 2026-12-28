@@ -52,7 +52,7 @@ export default {
 		previous: 'Geri',
 		next: 'İleri',
 		view: 'Görüntüle',
-		kind: { chore: 'Tamamlandı', expense: 'Ödendi', shopping: 'Alındı' },
+		kind: { chore: 'Tamamlandı', expense: 'Gider', shopping: 'Alındı' },
 		invite: 'Davet et',
 		reply: 'Yanıtla',
 		replyLabel: 'Ev sohbetinde yanıtla: {name}',

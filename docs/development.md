@@ -203,7 +203,7 @@ A build for another server sets these variables:
 | `EXPO_PUBLIC_API_URL` | The server the app talks to |
 | `EXPO_PUBLIC_LEGAL_URL` | Site with your `/datenschutz`, `/agb` and `/impressum`; without it the app shows no legal links |
 | `EXPO_PUBLIC_SUPPORT_EMAIL` | Address behind "Contact"; without it the row is left out |
-| `EXPO_PUBLIC_UPDATE_URL` | Where "Update" leads when the server no longer supports the version (default manawg.com, on Android its download page) |
+| `EXPO_PUBLIC_UPDATE_URL` | Where "Update" and the row about a new version lead (default manawg.com, on Android its download page) |
 | `GOOGLE_SERVICES_JSON` | Path to the `google-services.json` of your Firebase project. Without it the Android app builds, but gets no push |
 | `APPLE_FREE_TEAM` | `1` for a build signed with a free Apple ID, which may not use push or open links: both are left out |
 
@@ -215,6 +215,8 @@ flats the server knows, so a start registers only what is new; the choice stays 
 sign-out, the registration does not.
 
 The app compares its version with `minAppVersion` of `/api/health` and goes on without an answer.
+`latestAndroidVersion` is the newest APK people can download: an older Android app shows a row on the
+start page that leads to it. Raise `LATEST_ANDROID_VERSION` in the same file after publishing one.
 `api()` refuses to send insults to a flat (`src/lib/text-filter.ts`) with the code `text_blocked`, and
 whom somebody hides is kept on the phone only (`src/lib/hidden-members.ts`). `useChores()` and
 `useExpenses()` answer with those texts replaced already; any other text of a member goes through

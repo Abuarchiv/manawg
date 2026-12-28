@@ -200,7 +200,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Geef eerst de beheerdersrol aan een actief lid, daarna kun je het huis verlaten. Wil je alleen op dit apparaat uitloggen, gebruik dan hierboven “Uitloggen bij account”.} other {Alleen actieve beheerders kunnen andere leden deactiveren. Beheerders zelf kunnen niet worden gedeactiveerd. Vraag een actieve beheerder.}}',
+			'{mode, select, leave {Geef eerst de beheerdersrol aan een actief lid, daarna kun je het huis verlaten. Wil je alleen op dit apparaat uitloggen, gebruik dan hierboven “Uitloggen”.} other {Alleen actieve beheerders kunnen andere leden deactiveren. Beheerders zelf kunnen niet worden gedeactiveerd. Vraag een actieve beheerder.}}',
 		saveFailed:
 			'{mode, select, leave {Het huis verlaten is niet gelukt. Je lidmaatschap blijft zoals het is. Probeer het opnieuw.} other {De verhuizing kon niet worden opgeslagen. Probeer het opnieuw.}}',
 		title: '{mode, select, leave {Dit huis verlaten?} other {{name} als verhuisd markeren?}}',

@@ -50,7 +50,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{names} {count, plural, one {fehlt} other {fehlen}} bei {what}',
+		row: 'Ohne {names} geteilt: {what}',
 		several: '{count, number} Fixkosten',
 		rowDetail: 'Anteile ansehen',
 		title: 'Dazunehmen',
@@ -74,7 +74,7 @@ export default {
 	row: {
 		openDetails: 'Details öffnen:',
 		unknownPayer: 'unbekannt',
-		next: '{payer, select, you {{day} von dir} other {{day} von {name}}}',
+		next: '{payer, select, you {{day}, du zahlst} other {{day}, {name} zahlt}}',
 		status: {
 			pausedMovedOut: 'Pausiert, jemand ist ausgezogen',
 			paused: 'Pausiert',

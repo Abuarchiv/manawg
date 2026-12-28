@@ -34,8 +34,8 @@ export default {
 			'De link is {days, plural, one {# dag} other {# dagen}} geldig. {inviter} heeft je adres ingevoerd. Na deze e-mail bewaren we het niet.',
 	},
 	reminder: {
-		subject: '{amount} aan {creditor}, staat nog open',
-		title: 'Nog open aan {creditor}.',
+		subject: 'Je moet {creditor} nog {amount} betalen',
+		title: 'Je moet {creditor} nog iets betalen.',
 		amountLabel: 'Openstaand bedrag',
 		age: '{days, plural, =0 {Staat open sinds vandaag.} one {Staat al een dag open.} other {Staat al # dagen open.}}',
 		netted:

@@ -99,7 +99,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Password',
-		optional: 'Facoltativa, basta il codice via e-mail',
 		explain: 'Ti inviamo un link a {email}. Con quello imposti una nuova password.',
 		submit: 'Invia link',
 		sent: 'Abbiamo inviato a {email} un link per impostare o cambiare la password.',
@@ -118,7 +117,7 @@ export default {
 		failed: 'Impossibile cambiare l’indirizzo al momento. Riprova più tardi.',
 	},
 	signOut: {
-		account: 'Esci dall’account',
+		account: 'Esci',
 		everywhere: 'Esci da tutti i dispositivi',
 		everywhereTitle: 'Uscire da tutti i dispositivi?',
 		everywhereText: 'Dovrai accedere di nuovo ovunque, anche su questo dispositivo.',
@@ -204,7 +203,7 @@ export default {
 		leaveTitle: 'Lascia la casa',
 		leaveHint: 'Te ne vai. Le voci e gli importi da saldare restano.',
 		leaveLastMember:
-			'Sei l’unico membro attivo. Puoi lasciare la casa solo quando c’è un altro membro attivo. Per uscire solo da questo dispositivo, usa «Esci dall’account» qui sopra.',
+			'Sei l’unico membro attivo. Puoi lasciare la casa solo quando c’è un altro membro attivo. Per uscire solo da questo dispositivo, usa «Esci» qui sopra.',
 		deleteHintAdmin:
 			'Rimuove per sempre tutta la casa e tutti i dati (spese, liste, bacheca) per tutti i membri.',
 		adminOnlyDelete: 'Solo gli admin possono eliminare la casa.',
@@ -357,7 +356,7 @@ export default {
 		sections: {
 			members: 'Membri',
 			expenses: 'Spese',
-			expensePayments: 'Pagamenti in contanti',
+			expensePayments: 'Pagamenti',
 			recurringExpenses: 'Spese fisse',
 			shoppingItems: 'Spesa',
 			chores: 'Piano pulizie',
@@ -389,7 +388,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Riceverai un riepilogo finale per e-mail.} other {{name} riceverà un riepilogo finale per e-mail.}}',
 		adminRequired:
-			'{mode, select, leave {Passa prima il ruolo di admin, poi potrai lasciare la casa. Per uscire solo da questo dispositivo, usa «Esci dall’account» qui sopra.} other {Può farlo solo un admin, e un admin deve passare il ruolo prima di lasciare la casa.}}',
+			'{mode, select, leave {Passa prima il ruolo di admin, poi potrai lasciare la casa. Per uscire solo da questo dispositivo, usa «Esci» qui sopra.} other {Può farlo solo un admin, e un admin deve passare il ruolo prima di lasciare la casa.}}',
 		saveFailed:
 			'{mode, select, leave {L’uscita non è riuscita, fai ancora parte della casa. Riprova.} other {Impossibile registrare l’uscita. Riprova.}}',
 		cancelLeaveLabel: 'Annulla: lascia la casa',

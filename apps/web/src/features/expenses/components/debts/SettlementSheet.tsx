@@ -164,7 +164,7 @@ export function SettlementSheet({
 										legend={t('howMuch', people)}
 										options={[
 											{ label: t('all'), amount: money(allCents) },
-											{ label: t('part'), detail: t('partDetail'), amount: money(partCents) },
+											{ label: t('part'), amount: money(partCents) },
 										]}
 										chosen={wantsAll ? 0 : 1}
 										onChoose={(index) => {
@@ -177,7 +177,6 @@ export function SettlementSheet({
 								{hasChoice && wantsAll ? null : preview && partCents > 0 ? (
 									<SettlementShares
 										splits={preview.splits}
-										ofPart={hasChoice}
 										currency={debt.currency}
 										expenses={expenses}
 										shareCode={shareCode}
@@ -224,7 +223,7 @@ function AmountChoice({
 	disabled,
 }: {
 	legend: string;
-	options: readonly { label: string; detail?: string; amount: string }[];
+	options: readonly { label: string; amount: string }[];
 	chosen: number;
 	onChoose: (index: number) => void;
 	disabled: boolean;
@@ -235,10 +234,10 @@ function AmountChoice({
 			<legend className="mb-2.5 text-lg font-bold tracking-tight [overflow-wrap:anywhere]">
 				{legend}
 			</legend>
-			{options.map(({ label, detail, amount }, index) => (
+			{options.map(({ label, amount }, index) => (
 				<label
 					key={label}
-					className="group/choice relative flex min-h-16 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl px-4 py-2 max-[350px]:px-3 ring-1 ring-border transition-[background-color,box-shadow] ring-inset has-checked:bg-secondary has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-default"
+					className="relative flex min-h-16 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl px-4 py-2 max-[350px]:px-3 ring-1 ring-border transition-[background-color,box-shadow] ring-inset has-checked:bg-secondary has-checked:ring-2 has-checked:ring-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-default"
 				>
 					<input
 						type="radio"
@@ -250,14 +249,7 @@ function AmountChoice({
 					<span className="flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-muted-foreground text-transparent transition-colors peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background">
 						<CheckIcon aria-hidden strokeWidth={3} className="size-3.5" />
 					</span>
-					<span className="flex min-w-[min(100%,6rem)] flex-1 flex-col">
-						<span className="text-body font-semibold">{label}</span>
-						{detail && (
-							<span className="text-meta text-muted-foreground group-has-checked/choice:text-foreground">
-								{detail}
-							</span>
-						)}
-					</span>{' '}
+					<span className="min-w-[min(100%,6rem)] flex-1 text-body font-semibold">{label}</span>{' '}
 					<span className="ml-auto text-lg font-bold whitespace-nowrap">{amount}</span>
 				</label>
 			))}

@@ -28,6 +28,9 @@ interface TimeFieldsProps {
 	children: ReactNode;
 }
 
+/** The gray ground of what can be tapped here. */
+const PICK = 'rounded-2xl bg-secondary px-2.5 py-1.5';
+
 /** Start and end as large numbers; the end only takes room once there is one. */
 export function TimeFields({
 	idPrefix,
@@ -53,7 +56,7 @@ export function TimeFields({
 	return (
 		<div className="@container min-w-0 pt-4">
 			<div className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-3 text-[length:max(1.375rem,min(2.5rem,11.5cqw))] leading-none font-cut">
-				<PickerText text={clock(startTime)}>
+				<PickerText text={<span className={PICK}>{clock(startTime)}</span>}>
 					<input
 						id={`${idPrefix}-start-time`}
 						type="time"
@@ -77,7 +80,7 @@ export function TimeFields({
 				<PickerText
 					text={
 						endTime ? (
-							clock(endTime)
+							<span className={PICK}>{clock(endTime)}</span>
 						) : (
 							<span className="flex items-center gap-1 rounded-full bg-secondary py-2.5 pr-4 pl-3 text-sm font-semibold tracking-normal text-foreground">
 								<PlusIcon className="size-4.5" />

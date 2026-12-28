@@ -50,20 +50,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Lembrete',
-		body: '{amount} a {creditor}, ainda por pagar.',
+		body: 'Ainda deves {amount} a {creditor}.',
 		bodyAged:
-			'{amount} a {creditor}, por pagar há {days, plural, =0 {{days, number, ::group-off} dias} one {um dia} other {{days, number, ::group-off} dias}}.',
+			'Ainda deves {amount} a {creditor}, há {days, plural, =0 {{days, number, ::group-off} dias} one {um dia} other {{days, number, ::group-off} dias}}.',
 	},
 	debtSettled: {
 		title: 'Acerto registado',
 		received: '{actorName} confirmou que recebeu {amount} de ti.',
 		paid: '{actorName} pagou-te {amount}. Se não estiver certo, abre a despesa e volta a marcar a parte como por pagar.',
 		paidCash:
-			'{actorName} pagou-te {amount}. Se não estiver certo, anula o pagamento em Dinheiro > Pagamentos em dinheiro.',
+			'{actorName} pagou-te {amount}. Se não estiver certo, anula o pagamento em Dinheiro > Pagamentos.',
 	},
 	paymentVoided: {
-		title: 'Pagamento em dinheiro anulado',
-		body: '{actorName} anulou o pagamento em dinheiro de {amount}. O valor volta a estar por pagar.',
+		title: 'Pagamento anulado',
+		body: '{actorName} anulou o pagamento de {amount}. O valor volta a estar por pagar.',
 	},
 	importCompleted: {
 		title: 'Importação concluída',

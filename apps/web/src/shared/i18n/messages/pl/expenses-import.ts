@@ -26,7 +26,7 @@ export default {
 		splid: { title: 'Splid', hint: 'Plik CSV' },
 		tricount: { title: 'Tricount', hint: 'Zapisz arkusz jako CSV' },
 		settleup: { title: 'Settle Up', hint: 'Plik CSV' },
-		screenshot: { title: 'Zrzut ekranu', hint: 'Zdjęcie lub zrzut ekranu' },
+		screenshot: { title: 'Zdjęcie lub zrzut ekranu', hint: 'Paragon lub lista' },
 	},
 	input: {
 		headingImage: 'Który obraz?',

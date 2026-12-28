@@ -97,7 +97,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Contraseña',
-		optional: 'Opcional, basta con el código por correo',
 		explain: 'Te enviaremos un enlace a {email}. Con él defines una contraseña nueva.',
 		submit: 'Enviar enlace',
 		sent: 'Hemos enviado a {email} un enlace para definir o cambiar tu contraseña.',
@@ -116,7 +115,7 @@ export default {
 		failed: 'No se ha podido cambiar la dirección ahora mismo. Inténtalo más tarde.',
 	},
 	signOut: {
-		account: 'Cerrar sesión de la cuenta',
+		account: 'Cerrar sesión',
 		everywhere: 'Cerrar sesión en todos los dispositivos',
 		everywhereTitle: '¿Cerrar sesión en todos los dispositivos?',
 		everywhereText: 'Tendrás que volver a iniciar sesión en todos, también en este.',
@@ -202,7 +201,7 @@ export default {
 		leaveTitle: 'Salir del piso',
 		leaveHint: 'Te vas del piso. Los registros y los importes pendientes se quedan.',
 		leaveLastMember:
-			'Eres el último miembro activo. Solo podrás salir cuando haya otro miembro activo. Para cerrar sesión solo en este dispositivo, usa “Cerrar sesión de la cuenta” más arriba.',
+			'Eres el último miembro activo. Solo podrás salir cuando haya otro miembro activo. Para cerrar sesión solo en este dispositivo, usa “Cerrar sesión” más arriba.',
 		deleteHintAdmin:
 			'Elimina de forma permanente todo el piso y todos sus datos (gastos, listas, tablón) para todos los miembros.',
 		adminOnlyDelete: 'Solo los admins pueden eliminar el piso.',
@@ -357,7 +356,7 @@ export default {
 		sections: {
 			members: 'Miembros',
 			expenses: 'Gastos',
-			expensePayments: 'Pagos en efectivo',
+			expensePayments: 'Pagos',
 			recurringExpenses: 'Gastos fijos',
 			shoppingItems: 'Compras',
 			chores: 'Plan de limpieza',
@@ -389,7 +388,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Recibes un resumen final por correo.} other {{name} recibe un resumen final por correo.}}',
 		adminRequired:
-			'{mode, select, leave {Primero cede el rol de admin; después podrás salir del piso. Para cerrar sesión solo en este dispositivo, usa “Cerrar sesión de la cuenta” más arriba.} other {Solo un admin puede hacerlo, y un admin tiene que ceder su rol antes de mudarse.}}',
+			'{mode, select, leave {Primero cede el rol de admin; después podrás salir del piso. Para cerrar sesión solo en este dispositivo, usa “Cerrar sesión” más arriba.} other {Solo un admin puede hacerlo, y un admin tiene que ceder su rol antes de mudarse.}}',
 		saveFailed:
 			'{mode, select, leave {No se ha podido salir, sigues en el piso. Inténtalo de nuevo.} other {No se ha podido guardar la salida. Inténtalo de nuevo.}}',
 		cancelLeaveLabel: 'Cancelar la salida del piso',

@@ -200,7 +200,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {Primeiro passa a função de admin a um membro ativo; depois podes sair da casa. Se só quiseres terminar a sessão neste dispositivo, usa “Terminar sessão da conta” mais acima.} other {Só os admins ativos podem desativar outros membros. Os próprios admins não podem ser desativados. Pede a um admin ativo.}}',
+			'{mode, select, leave {Primeiro passa a função de admin a um membro ativo; depois podes sair da casa. Se só quiseres terminar a sessão neste dispositivo, usa “Terminar sessão” mais acima.} other {Só os admins ativos podem desativar outros membros. Os próprios admins não podem ser desativados. Pede a um admin ativo.}}',
 		saveFailed:
 			'{mode, select, leave {Não foi possível sair da casa. A tua participação mantém-se. Tenta novamente.} other {Não foi possível guardar a saída. Tenta novamente.}}',
 		title: '{mode, select, leave {Sair desta casa?} other {Registar a saída de {name}?}}',

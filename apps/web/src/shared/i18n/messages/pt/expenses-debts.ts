@@ -75,7 +75,7 @@ export default {
 		gets: '{self, select, yes {recebes} other {recebe}} {amount}',
 		owes: '{self, select, yes {deves} other {deve}} {amount}',
 		settled: 'acertado',
-		others: 'Outros pagamentos da casa',
+		others: 'Por pagar entre os outros',
 		statement: 'Resumo',
 	},
 	settle: {
@@ -83,15 +83,12 @@ export default {
 		buttonAria: 'Acertar: {debtor} para {creditor}, {amount}',
 		checking: 'A verificar…',
 		checkFailed: 'Não foi possível verificar o pagamento. Tenta novamente daqui a pouco.',
-		noDirectSplits:
-			'Este valor não pertence a nenhuma despesa em concreto. Regista-o como pagamento em dinheiro.',
+		noDirectSplits: 'Este valor não pertence a nenhuma despesa em concreto. Regista o valor total.',
 		recorded: 'Registado: {amount} {fromSelf, select, yes {para {to}} other {de {from}}}.',
 		recordedWithRemaining:
 			'Registado: {amount} {fromSelf, select, yes {para {to}} other {de {from}}}. Ainda falta pagar {remaining}.',
 		nothingOpen: 'Já não há nada por pagar entre vocês.',
 		nothingRecorded: 'Nenhum pagamento registado. As despesas por pagar estão a ser recarregadas.',
-		cashRecorded:
-			'Registado: {amount} em dinheiro {fromSelf, select, yes {para {to}} other {de {from}}}.',
 	},
 	review: {
 		title: 'Registar pagamento',
@@ -106,12 +103,9 @@ export default {
 		restNone: '{paid, select, yes {Agora} other {Depois}} não fica nada por pagar {where}',
 		recorded: 'Registado',
 		howMuch: '{fromSelf, select, yes {Quanto pagaste?} other {Quanto pagou {from}?}}',
-		part: 'Uma parte',
-		partDetail: 'Despesas específicas',
+		part: 'Só despesas específicas',
 		all: 'Valor total',
 		shares: '{count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',
-		sharesOfPart:
-			'{count, plural, =0 {# despesas} one {# despesa} other {# despesas}} no valor parcial',
 		sharesToggle:
 			'{open, select, yes {Ocultar} other {Ver}} {count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',
 		show: 'Ver',
@@ -125,22 +119,22 @@ export default {
 		recordPaid: 'Marcar {amount} como pago',
 	},
 	cash: {
-		listTitle: 'Pagamentos em dinheiro',
-		title: 'Pagamento em dinheiro',
+		listTitle: 'Pagamentos',
+		title: 'Pagamento',
 		paidAt: 'Pago',
 		line: '{fromSelf, select, yes {Tu} other {{from}}} para {toSelf, select, yes {ti} other {{to}}}',
 		void: 'Anular',
 		voidAria: 'Anular: {amount} de {from} para {to}',
-		voidTitle: 'Anular o pagamento em dinheiro?',
+		voidTitle: 'Anular o pagamento?',
 		voidBody:
-			'O pagamento em dinheiro de {amount} de {from} para {to} será anulado e o valor volta a ficar por pagar. Se só o valor estiver errado, regista o pagamento novamente a seguir.',
+			'O pagamento de {amount} de {from} para {to} será anulado e o valor volta a ficar por pagar. Se só o valor estiver errado, regista o pagamento novamente a seguir.',
 		voidKeyUnavailable: 'Não foi possível guardar a anulação com segurança. Tenta novamente.',
-		voided: 'Pagamento em dinheiro anulado: {amount} de {from} para {to}.',
+		voided: 'Pagamento anulado: {amount} de {from} para {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'Não foi possível registar o pagamento',
-		voidSubject: 'Não foi possível anular o pagamento em dinheiro',
+		voidSubject: 'Não foi possível anular o pagamento',
 		settlementChanged:
 			'Os valores por pagar mudaram. Verifica novamente o pagamento antes de o registares.',
 		reviewRequired: 'Verifica primeiro as despesas abrangidas e o valor.',
@@ -149,7 +143,7 @@ export default {
 		notPartyToPayment: 'Não participas neste pagamento.',
 		invalidRequest: 'O pedido não era válido.',
 		amountInvalid: 'O valor não é válido.',
-		paymentNotFound: 'Este pagamento em dinheiro já não existe.',
-		paymentVoided: 'Este pagamento em dinheiro já foi anulado.',
+		paymentNotFound: 'Este pagamento já não existe.',
+		paymentVoided: 'Este pagamento já foi anulado.',
 	},
 } satisfies Catalog<typeof de>;

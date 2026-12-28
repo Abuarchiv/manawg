@@ -219,7 +219,7 @@ export function formatNotificationMessage(
 							: 'debtSettled.paid',
 					{ actorName, amount: amount() },
 				),
-				urlPath: '/expenses',
+				urlPath: payload.cash ? '/expenses?panel=payments' : '/expenses',
 			};
 		case 'expense.payment_voided':
 			return {

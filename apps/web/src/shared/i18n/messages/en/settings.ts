@@ -99,7 +99,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Password',
-		optional: 'Optional, the code by email is enough',
 		explain: 'We will send a link to {email}. Use it to set a new password.',
 		submit: 'Send link',
 		sent: 'We have sent a link to set or change your password to {email}.',
@@ -118,7 +117,7 @@ export default {
 		failed: 'The address could not be changed right now. Try again later.',
 	},
 	signOut: {
-		account: 'Sign out of account',
+		account: 'Sign out',
 		everywhere: 'Sign out on all devices',
 		everywhereTitle: 'Sign out on all devices?',
 		everywhereText: 'You will have to sign in again everywhere, on this device too.',
@@ -204,7 +203,7 @@ export default {
 		leaveTitle: 'Leave flat',
 		leaveHint: 'You move out. Entries and open amounts stay.',
 		leaveLastMember:
-			'You are the last active member. You can only leave once another member is active. To sign out on this device only, use “Sign out of account” above.',
+			'You are the last active member. You can only leave once another member is active. To sign out on this device only, use “Sign out” above.',
 		deleteHintAdmin:
 			'Removes the whole flat and all data (expenses, lists, noticeboard) for all members, permanently.',
 		adminOnlyDelete: 'Only admins can delete the flat.',
@@ -354,7 +353,7 @@ export default {
 		sections: {
 			members: 'Members',
 			expenses: 'Expenses',
-			expensePayments: 'Cash payments',
+			expensePayments: 'Payments',
 			recurringExpenses: 'Fixed costs',
 			shoppingItems: 'Shopping',
 			chores: 'Cleaning rota',
@@ -386,7 +385,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {You get a final overview by email.} other {{name} gets a final overview by email.}}',
 		adminRequired:
-			'{mode, select, leave {Hand over the admin role first, then you can leave the flat. To sign out on this device only, use “Sign out of account” above.} other {Only an admin can do this, and an admin has to hand over the role before moving out.}}',
+			'{mode, select, leave {Hand over the admin role first, then you can leave the flat. To sign out on this device only, use “Sign out” above.} other {Only an admin can do this, and an admin has to hand over the role before moving out.}}',
 		saveFailed:
 			'{mode, select, leave {Leaving did not work, you are still in the flat. Try again.} other {The move-out could not be saved. Try again.}}',
 		cancelLeaveLabel: 'Cancel leaving the flat',

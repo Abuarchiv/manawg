@@ -8,6 +8,8 @@ settled.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
 ### Added
 
 - A flat can keep its books in its own currency, one of about 150. It is chosen when the flat is
@@ -24,9 +26,20 @@ settled.
   Wi-Fi on the start page, so whoever joins finds it there at once.
 - A post can be pinned while it is written. The notification about a pinned post leaves out its text,
   so a password never shows up on a lock screen.
+- The Android app says on the start page when a newer version can be downloaded. This starts with the
+  version after 1.1.1.
 
 ### Changed
 
+- The arrows of the plan's week also move the list below: another week shows its own chores. What
+  comes next for you has a heading of its own. A chore in the month calendar opens its sheet, and a
+  visit over several days is on each of them.
+- "Cash payments" are called "Payments" everywhere. An entry about one in the activity and its
+  notification open the list of payments, and an unfolded month leads to its statement.
+- Settling a part of a debt is called "Only single expenses". A debt reminder says "You still owe
+  Jonas €23.40", an expense in the news is called an expense, and "Sign out" is only that.
+- Your own posts, comments and answers say "You". A flatmate's chore says "I did it" where you tick it
+  off for them. Settings name the role only of admins, and a flatmate's sheet has no small pictures.
 - The mark in the app icon is larger, and every drop has its own light, with green shining through
   its lower half. The splash screen, the pages before the sign-in, mails and link previews follow. An
   app that is already on an iPhone home screen keeps its old icon until it is removed and added again.
@@ -725,6 +738,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.7.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1
 [0.5.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.0

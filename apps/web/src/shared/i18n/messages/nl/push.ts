@@ -50,20 +50,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Herinnering',
-		body: '{amount} aan {creditor}, staat nog open.',
+		body: 'Je moet {creditor} nog {amount} betalen.',
 		bodyAged:
-			'{amount} aan {creditor}, staat al {days, plural, one {een dag} other {{days, number, ::group-off} dagen}} open.',
+			'Je moet {creditor} nog {amount} betalen, al {days, plural, one {een dag} other {{days, number, ::group-off} dagen}}.',
 	},
 	debtSettled: {
 		title: 'Vereffening ingevoerd',
 		received: '{actorName} heeft bevestigd {amount} van je te hebben ontvangen.',
 		paid: '{actorName} heeft je {amount} betaald. Klopt dat niet, markeer het aandeel in de uitgave dan weer als open.',
 		paidCash:
-			'{actorName} heeft je {amount} betaald. Klopt dat niet, draai de betaling dan terug onder Geld > Contante betalingen.',
+			'{actorName} heeft je {amount} betaald. Klopt dat niet, draai de betaling dan terug onder Geld > Betalingen.',
 	},
 	paymentVoided: {
-		title: 'Contante betaling teruggedraaid',
-		body: '{actorName} heeft de contante betaling van {amount} teruggedraaid. Het bedrag staat weer open.',
+		title: 'Betaling teruggedraaid',
+		body: '{actorName} heeft de betaling van {amount} teruggedraaid. Het bedrag staat weer open.',
 	},
 	importCompleted: {
 		title: 'Import voltooid',

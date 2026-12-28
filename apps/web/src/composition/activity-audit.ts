@@ -209,7 +209,8 @@ export function getAuditHref(event: {
 	if (event.entityType === 'inventory_item' && event.entityId) {
 		return `/supplies?highlight=${encodeURIComponent(event.entityId)}`;
 	}
-	// A settled share belongs to its expense; payments, reminders and imports have no page of their own.
+	if (event.entityType === 'expense_payment') return '/expenses?panel=payments';
+	// A settled share belongs to its expense; reminders and imports have no page of their own.
 	if (event.entityType?.startsWith('expense')) {
 		const expenseId = event.entityType === 'expense' ? event.entityId : metadata?.expenseId;
 		return typeof expenseId === 'string' && expenseId.length > 0

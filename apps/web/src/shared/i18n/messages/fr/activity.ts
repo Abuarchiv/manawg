@@ -78,6 +78,7 @@ export default {
 			chores: '{self, select, yes {as ajouté} other {a ajouté}} {count} tâches au planning ménage.',
 		},
 		by: '{self, select, yes {Par toi} other {Par {name}}}',
+		paidBy: '{self, select, yes {Tu paies} other {{name} paie}}',
 		answered:
 			'{self, select, yes {as répondu} other {a répondu}} à {whose, select, yours {ton annonce} own {sa propre annonce} none {une annonce} other {l’annonce de {name}}}.',
 		answers: '{count, plural, one {# réponse} other {# réponses}}',

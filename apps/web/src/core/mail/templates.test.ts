@@ -96,7 +96,7 @@ test('invitation carries the invitation link, its lifetime and who is already in
 
 test('reminder names the creditor and amount in the subject and lists the items', () => {
 	const mail = reminder;
-	assert.equal(mail.subject, `Noch offen bei Jonas: ${formatMoney(2340, 'EUR')}`);
+	assert.equal(mail.subject, `Du schuldest Jonas noch ${formatMoney(2340, 'EUR')}`);
 	assert.equal(mail.preheader, 'Offen seit 9 Tagen.');
 	assert.ok(mail.text.includes(`Einkauf Edeka (25.09.) ${formatMoney(1420, 'EUR')}`));
 	assert.ok(mail.html.includes(OWES), 'owed amount uses the debt colour');
@@ -238,7 +238,7 @@ test('English invitation and reminder use the English wording and formats', () =
 	assert.ok(invitation?.text.includes('Lina, Jonas and Mira are already members.'));
 	assert.equal(
 		reminder?.subject,
-		`${formatMoney(2340, 'EUR', { locale: 'en' })} to Jonas, still open`,
+		`You still owe Jonas ${formatMoney(2340, 'EUR', { locale: 'en' })}`,
 	);
 	assert.equal(reminder?.preheader, 'Open for 9 days.');
 	assert.ok(reminder?.text.includes('−€23.40'));

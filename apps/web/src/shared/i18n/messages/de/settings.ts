@@ -97,7 +97,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Passwort',
-		optional: 'Optional, der Code per E-Mail genügt',
 		explain: 'Wir schicken dir einen Link an {email}. Damit legst du ein neues Passwort fest.',
 		submit: 'Link senden',
 		sent: 'Wir haben dir einen Link zum Festlegen oder Ändern des Passworts an {email} gesendet.',
@@ -116,7 +115,7 @@ export default {
 		failed: 'Die Adresse konnte gerade nicht geändert werden. Bitte versuche es später erneut.',
 	},
 	signOut: {
-		account: 'Konto abmelden',
+		account: 'Abmelden',
 		everywhere: 'Auf allen Geräten abmelden',
 		everywhereTitle: 'Auf allen Geräten abmelden?',
 		everywhereText: 'Du meldest dich danach überall neu an, auch auf diesem Gerät.',
@@ -203,7 +202,7 @@ export default {
 		leaveTitle: 'WG verlassen',
 		leaveHint: 'Du ziehst aus. Einträge und offene Beträge bleiben.',
 		leaveLastMember:
-			'Du bist das letzte aktive Mitglied. Die WG kann erst verlassen werden, wenn ein weiteres Mitglied aktiv ist. Wenn du nur dieses Gerät abmelden möchtest, nutze oben „Konto abmelden“.',
+			'Du bist das letzte aktive Mitglied. Die WG kann erst verlassen werden, wenn ein weiteres Mitglied aktiv ist. Wenn du nur dieses Gerät abmelden möchtest, nutze oben „Abmelden“.',
 		deleteHintAdmin:
 			'Entfernt die gesamte WG und alle Daten (Ausgaben, Listen, Pinnwand) unwiderruflich für alle Mitglieder.',
 		adminOnlyDelete: 'Nur Admins können die WG löschen.',
@@ -353,7 +352,7 @@ export default {
 		sections: {
 			members: 'Mitglieder',
 			expenses: 'Ausgaben',
-			expensePayments: 'Barzahlungen',
+			expensePayments: 'Zahlungen',
 			recurringExpenses: 'Fixkosten',
 			shoppingItems: 'Einkauf',
 			chores: 'Putzplan',
@@ -385,7 +384,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Du bekommst zum Abschluss eine Übersicht per E-Mail.} other {Zum Abschluss geht eine Übersicht per E-Mail an {name}.}}',
 		adminRequired:
-			'{mode, select, leave {Übergib zuerst die Admin-Rolle, dann kannst du die WG verlassen. Nur dieses Gerät abmelden geht oben mit „Konto abmelden“.} other {Das kann nur ein Admin, und ein Admin muss vor dem Auszug die Rolle übergeben.}}',
+			'{mode, select, leave {Übergib zuerst die Admin-Rolle, dann kannst du die WG verlassen. Nur dieses Gerät abmelden geht oben mit „Abmelden“.} other {Das kann nur ein Admin, und ein Admin muss vor dem Auszug die Rolle übergeben.}}',
 		saveFailed:
 			'{mode, select, leave {Das Verlassen hat nicht geklappt, du bist noch dabei. Bitte versuche es erneut.} other {Der Auszug konnte nicht gespeichert werden. Bitte versuche es erneut.}}',
 		cancelLeaveLabel: 'Abbrechen: WG verlassen',

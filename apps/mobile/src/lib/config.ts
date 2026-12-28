@@ -12,10 +12,12 @@ export const API_URL = withoutSlash(process.env.EXPO_PUBLIC_API_URL) || OFFICIAL
 
 const isOfficial = API_URL === OFFICIAL_APP;
 
-/** Where a version that is too old sends people for a newer one. */
+/** Where people get a newer version. */
 export const UPDATE_URL =
 	withoutSlash(process.env.EXPO_PUBLIC_UPDATE_URL) ||
-	(Platform.OS === 'android' ? `${OFFICIAL_SITE}/android` : OFFICIAL_SITE);
+	(Platform.OS === 'android'
+		? `${OFFICIAL_SITE}${locale === 'de' ? '' : '/en'}/android`
+		: OFFICIAL_SITE);
 
 /** Site with the operator's legal pages; without one there is nothing to link. */
 const LEGAL_SITE =

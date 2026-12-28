@@ -76,6 +76,7 @@ export default {
 			chores: '{self, select, yes {hai} other {ha}} aggiunto {count} compiti al piano pulizie.',
 		},
 		by: '{self, select, yes {Da te} other {Da {name}}}',
+		paidBy: '{self, select, yes {Paghi tu} other {Paga {name}}}',
 		answered:
 			'{self, select, yes {hai} other {ha}} risposto {whose, select, yours {al tuo post} own {al proprio post} none {a un post} other {al post di {name}}}.',
 		answers: '{count, plural, one {# risposta} other {# risposte}}',

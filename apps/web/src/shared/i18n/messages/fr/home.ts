@@ -52,7 +52,7 @@ export default {
 		previous: 'Précédent',
 		next: 'Suivant',
 		view: 'Voir',
-		kind: { chore: 'Fait', expense: 'Payé', shopping: 'Acheté' },
+		kind: { chore: 'Fait', expense: 'Dépense', shopping: 'Acheté' },
 		invite: 'Inviter',
 		reply: 'Répondre',
 		replyLabel: 'Répondre à {name} dans le chat de la coloc',

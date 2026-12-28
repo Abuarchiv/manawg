@@ -50,10 +50,10 @@ export default {
 		feed: `${v('rozliczasz', 'rozlicza')} {count, plural, one {# otwarty udział} few {# otwarte udziały} many {# otwartych udziałów} other {# otwartego udziału}}.`,
 	},
 	expenseDebtSettledManual: {
-		feed: `${v('zapisujesz', 'zapisuje')} płatność gotówką na kwotę {amount}.`,
+		feed: '{self, select, yes {zapisujesz} other {zapisuje}} płatność na kwotę {amount}.',
 	},
 	expenseDebtSettledManualVoided: {
-		feed: `${v('cofasz', 'cofa')} płatność gotówką na kwotę {amount}.`,
+		feed: '{self, select, yes {cofasz} other {cofa}} płatność na kwotę {amount}.',
 	},
 	expenseReminderSent: {
 		feed: `${v('wysyłasz', 'wysyła')} przypomnienie o zaległościach. Do: {debtorName}, na rzecz: {creditorName}.`,

@@ -98,7 +98,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Şifre',
-		optional: 'İsteğe bağlı, e-postayla gelen kod yeterli',
 		explain: '{email} adresine bir bağlantı göndereceğiz. Onunla yeni bir şifre belirlersin.',
 		submit: 'Bağlantı gönder',
 		sent: '{email} adresine şifre belirleme veya değiştirme bağlantısı gönderdik.',
@@ -117,13 +116,13 @@ export default {
 		failed: 'Adres şu anda değiştirilemedi. Daha sonra tekrar dene.',
 	},
 	signOut: {
-		account: 'Hesaptan çıkış yap',
+		account: 'Çıkış yap',
 		everywhere: 'Tüm cihazlarda çıkış yap',
 		everywhereTitle: 'Tüm cihazlarda çıkış yapılsın mı?',
 		everywhereText: 'Bu cihaz dahil her yerde yeniden giriş yapman gerekecek.',
 		everywhereConfirm: 'Her yerde çıkış yap',
 		pending: 'Çıkış yapılıyor…',
-		failed: 'Hesaptan çıkış yapılamadı. Tekrar dene.',
+		failed: 'Çıkış yapılamadı. Tekrar dene.',
 		pushNotice:
 			'Çıkış yaptın ancak bu tarayıcıda anlık bildirimler güvenli biçimde kapatılamadı. Tarayıcı ayarlarından site bildirimlerini kapat.',
 	},
@@ -204,7 +203,7 @@ export default {
 		leaveTitle: 'Evden ayrıl',
 		leaveHint: 'Evden ayrılırsın. Kayıtlar ve açık tutarlar kalır.',
 		leaveLastMember:
-			'Son etkin üyesin. Evden ancak başka bir üye etkin olduğunda ayrılabilirsin. Yalnızca bu cihazda çıkış yapmak istersen yukarıdaki “Hesaptan çıkış yap” seçeneğini kullan.',
+			'Son etkin üyesin. Evden ancak başka bir üye etkin olduğunda ayrılabilirsin. Yalnızca bu cihazda çıkış yapmak istersen yukarıdaki “Çıkış yap” seçeneğini kullan.',
 		deleteHintAdmin:
 			'Evin tamamını ve tüm verileri (giderler, listeler, pano) tüm üyeler için geri dönüşü olmadan siler.',
 		adminOnlyDelete: 'Evi yalnızca yöneticiler silebilir.',
@@ -352,7 +351,7 @@ export default {
 		sections: {
 			members: 'Üyeler',
 			expenses: 'Giderler',
-			expensePayments: 'Nakit ödemeler',
+			expensePayments: 'Ödemeler',
 			recurringExpenses: 'Sabit giderler',
 			shoppingItems: 'Alışveriş',
 			chores: 'Temizlik çizelgesi',
@@ -384,7 +383,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Kapanış olarak e-postayla bir özet alırsın.} other {Kapanış özeti e-postayla gönderilir: {name}.}}',
 		adminRequired:
-			'{mode, select, leave {Önce yöneticiliği devret, sonra evden ayrılabilirsin. Yalnızca bu cihazda çıkış yapmak için yukarıdaki “Hesaptan çıkış yap” seçeneğini kullan.} other {Bunu yalnızca bir yönetici yapabilir ve bir yönetici ayrılmadan önce rolünü devretmelidir.}}',
+			'{mode, select, leave {Önce yöneticiliği devret, sonra evden ayrılabilirsin. Yalnızca bu cihazda çıkış yapmak için yukarıdaki “Çıkış yap” seçeneğini kullan.} other {Bunu yalnızca bir yönetici yapabilir ve bir yönetici ayrılmadan önce rolünü devretmelidir.}}',
 		saveFailed:
 			'{mode, select, leave {Ayrılamadın, hâlâ evdesin. Tekrar dene.} other {Ayrılış kaydedilemedi. Tekrar dene.}}',
 		cancelLeaveLabel: 'Evden ayrılmaktan vazgeç',

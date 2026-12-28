@@ -20,7 +20,7 @@ export default {
 		offline: 'Dafür brauchst du eine Verbindung.',
 		failed: 'Konnte nicht gesendet werden. Versuche es gleich erneut.',
 		behind:
-			'{self, select, yes {Mit Bezahlen wärst du dran.} other {Mit Bezahlen wäre {name} dran.}}',
+			'{self, select, yes {Du bist mit Bezahlen dran.} other {{name} ist mit Bezahlen dran.}}',
 	},
 	suggestions: {
 		lowStock: 'Bald leer',

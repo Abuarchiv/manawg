@@ -48,10 +48,10 @@ export default {
 		feed: `${v('hai', 'ha')} saldato {count, plural, one {# quota aperta} other {# quote aperte}}.`,
 	},
 	expenseDebtSettledManual: {
-		feed: `${v('hai', 'ha')} registrato un pagamento in contanti di {amount}.`,
+		feed: '{self, select, yes {hai} other {ha}} registrato un pagamento di {amount}.',
 	},
 	expenseDebtSettledManualVoided: {
-		feed: `${v('hai', 'ha')} stornato un pagamento in contanti di {amount}.`,
+		feed: '{self, select, yes {hai} other {ha}} stornato un pagamento di {amount}.',
 	},
 	expenseReminderSent: {
 		feed: `${v('hai', 'ha')} inviato a {debtorName} un promemoria per gli importi da saldare con {creditorName}.`,

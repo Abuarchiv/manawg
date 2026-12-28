@@ -53,7 +53,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{names} {count, plural, =0 {faltam} one {falta} other {faltam}} em {what}',
+		row: 'Dividido sem {names}: {what}',
 		several: '{count, number} despesas fixas',
 		rowDetail: 'Ver as partes',
 		title: 'Acrescentar',

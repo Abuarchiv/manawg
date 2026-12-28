@@ -9,6 +9,7 @@ import { FeedRows, TodayRows } from '~/components/home-rows';
 import { ChoreStage, DoneStage, FreeStage, WelcomeStage } from '~/components/home-stage';
 import { Screen } from '~/components/screen';
 import { HomeSkeleton } from '~/components/skeleton';
+import { UpdateRow } from '~/components/update-row';
 import { locale } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useDashboard, useMembers } from '~/lib/queries';
@@ -134,6 +135,7 @@ export default function Home() {
 							onComplete={(target) => void complete(target)}
 							nameOf={(id) => find(id)?.name}
 						/>
+						<UpdateRow />
 						{told.length > 0 ? <FeedRows stories={told} /> : null}
 						{(!hasPlan || told.length === 0) && steps.length > 0 ? (
 							<FirstSteps steps={steps} />

@@ -52,10 +52,10 @@ export default {
 		feed: `{count, plural, one {# açık payı} other {# açık payı}} ${v('kapattın', 'kapattı')}.`,
 	},
 	expenseDebtSettledManual: {
-		feed: `{amount} tutarında nakit ödeme ${v('kaydettin', 'kaydetti')}.`,
+		feed: '{amount} tutarında ödeme {self, select, yes {kaydettin} other {kaydetti}}.',
 	},
 	expenseDebtSettledManualVoided: {
-		feed: `{amount} tutarındaki nakit ödemeyi ${v('iptal ettin', 'iptal etti')}.`,
+		feed: '{amount} tutarındaki ödemeyi {self, select, yes {iptal ettin} other {iptal etti}}.',
 	},
 	expenseReminderSent: {
 		feed: `{debtorName} adlı kişiye, {creditorName} adlı kişiye olan açık tutarlar için hatırlatma ${v('gönderdin', 'gönderdi')}.`,

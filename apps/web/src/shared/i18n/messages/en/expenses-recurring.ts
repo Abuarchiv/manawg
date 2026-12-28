@@ -51,7 +51,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{names} {count, plural, one {is} other {are}} missing from {what}',
+		row: 'Split without {names}: {what}',
 		several: '{count, number} fixed costs',
 		rowDetail: 'See the shares',
 		title: 'Add to the split',
@@ -75,7 +75,7 @@ export default {
 	row: {
 		openDetails: 'Open details:',
 		unknownPayer: 'unknown',
-		next: '{payer, select, you {{day} by you} other {{day} by {name}}}',
+		next: '{payer, select, you {{day}, you pay} other {{day}, {name} pays}}',
 		status: {
 			pausedMovedOut: 'Paused, someone has moved out',
 			paused: 'Paused',

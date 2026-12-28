@@ -176,7 +176,7 @@ export function DataTab({
 					{t('summaryError', { error: m(exportSummaryError) })}
 				</p>
 			)}
-			<Fold title={t('csvTitle')} aside={exportSummary.length}>
+			<Fold title={t('csvTitle')}>
 				<ul>
 					{exportSummary.map(({ key, count }) => {
 						const label = t(`sections.${key}`);

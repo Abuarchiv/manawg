@@ -101,17 +101,15 @@ export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTa
 					<AccountSignOutSection wg={wg} identity={identity} />
 				</div>
 			</Group>
-			<Group title={tWgs('title')}>
-				<RowLink
-					href="/login"
-					lead={
-						<span className="flex size-10 shrink-0 items-center justify-center">
-							<ThingPhoto thing="box" box={44} />
-						</span>
-					}
-					label={tWgs('addAnother')}
-				/>
-			</Group>
+			<RowLink
+				href="/login"
+				lead={
+					<span className="flex size-10 shrink-0 items-center justify-center">
+						<ThingPhoto thing="box" box={44} />
+					</span>
+				}
+				label={tWgs('addAnother')}
+			/>
 			<AgentsSection memberId={identity.memberId} />
 			<DangerZoneSection wg={wg} members={members} identity={identity} debts={debts} />
 		</>

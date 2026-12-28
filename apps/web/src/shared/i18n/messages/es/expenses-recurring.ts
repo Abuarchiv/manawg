@@ -52,7 +52,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{names} {count, plural, one {falta} other {faltan}} en {what}',
+		row: 'Repartido sin {names}: {what}',
 		several: '{count, number} gastos fijos',
 		rowDetail: 'Ver las partes',
 		title: 'Añadir al reparto',

@@ -103,7 +103,6 @@ export function MissingPeople({
 					lead={<MemberAvatar name={nameOf(first)} size={40} />}
 					label={t('row', {
 						names,
-						count: ids.length,
 						what:
 							entries.length > 2
 								? t('several', { count: entries.length })

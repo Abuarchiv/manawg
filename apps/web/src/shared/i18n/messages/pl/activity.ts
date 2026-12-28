@@ -85,6 +85,7 @@ export default {
 				'{self, select, yes {dodajesz} other {dodaje}} {count, plural, one {# zadanie} few {# zadania} many {# zadań} other {# zadania}} do grafiku sprzątania.',
 		},
 		by: '{self, select, yes {Ty} other {{name}}}',
+		paidBy: '{self, select, yes {Płacisz ty} other {Płaci {name}}}',
 		answered:
 			'{self, select, yes {odpowiadasz} other {odpowiada}} na {whose, select, yours {twój wpis} own {własny wpis} none {wpis} other {wpis od: {name}}}.',
 		answers:

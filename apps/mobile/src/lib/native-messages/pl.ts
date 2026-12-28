@@ -5,7 +5,7 @@ const pl: NativeMessages = {
 	cancel: 'Anuluj',
 	choreDays: 'Dni',
 	choreMonths: 'Miesiące',
-	otherPayments: 'Inne płatności w mieszkaniu',
+	otherPayments: 'Otwarte u innych osób',
 	monthDone: 'Zrobione: {count}',
 	switchFlat: 'Zmień mieszkanie',
 	openWeb: 'Więcej w przeglądarce',
@@ -110,6 +110,8 @@ const pl: NativeMessages = {
 	updateTitle: 'Ta wersja jest za stara',
 	updateHint: 'Zaktualizuj ManaWG, aby kontynuować. Twoje dane zostaną zachowane.',
 	update: 'Zaktualizuj',
+	updateReady: 'Pobierz nową wersję',
+	updateReadyHint: 'Jest aktualizacja ManaWG. Twoje dane zostaną zachowane.',
 };
 
 export default pl;

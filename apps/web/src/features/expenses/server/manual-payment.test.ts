@@ -89,7 +89,7 @@ test('a netted debt is recorded as one completed manual payment for the whole ne
 	assert.equal(inserted.length, 2);
 	assert.equal(inserted[1]?.eventType, 'expense.debt.settled.manual');
 	assert.equal(inserted[1]?.entityId, 'payment-1');
-	assert.match(String(inserted[1]?.summary), /^Ben hat eine Barzahlung/);
+	assert.match(String(inserted[1]?.summary), /^Ben hat eine Zahlung/);
 	assert.deepEqual(
 		{ ...inserted[0], completedAt: undefined },
 		{
@@ -176,7 +176,7 @@ test('the receiving member voids a completed manual payment and the audit row na
 	assert.equal(inserted.length, 1);
 	assert.equal(inserted[0]?.eventType, 'expense.debt.settled.manual.voided');
 	assert.equal(inserted[0]?.entityId, PAYMENT);
-	assert.match(String(inserted[0]?.summary), /^Anna hat eine Barzahlung über .* storniert\.$/);
+	assert.match(String(inserted[0]?.summary), /^Anna hat eine Zahlung über .* storniert\.$/);
 	// The route tells the payer, the other side of the pair, that the debt is open again.
 	assert.deepEqual(result.context, {
 		kind: 'voided',
