@@ -212,12 +212,14 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	return (
 		<m.li
 			id={`announcement-${announcement.id}`}
+			// Takes the focus when the post comes back to the board.
+			tabIndex={-1}
 			aria-busy={busy}
 			initial={{ height: 0, opacity: 0 }}
 			animate={{ height: 'auto', opacity: 1 }}
 			exit={{ height: 0, opacity: 0 }}
 			transition={{ duration: 0.24, ease: [0.3, 0, 0.1, 1] }}
-			className="scroll-mt-24 overflow-hidden"
+			className="scroll-mt-24 overflow-hidden outline-none"
 		>
 			<SwipeRow
 				right={actions.mainSwipe()}

@@ -209,10 +209,14 @@ export function formatNotificationMessage(
 		case 'expense.debt_settled':
 			return {
 				title: t('debtSettled.title'),
-				body: t(payload.direction === 'received' ? 'debtSettled.received' : 'debtSettled.paid', {
-					actorName,
-					amount: amount(),
-				}),
+				body: t(
+					payload.direction === 'received'
+						? 'debtSettled.received'
+						: payload.cash
+							? 'debtSettled.paidCash'
+							: 'debtSettled.paid',
+					{ actorName, amount: amount() },
+				),
 				urlPath: '/expenses',
 			};
 		case 'expense.payment_voided':

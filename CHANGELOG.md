@@ -39,6 +39,8 @@ settled.
   a quote of a message further back read "Older message" instead of its text.
 - A post marked as done by mistake can be put back from a link to it.
 - An event you were typing survives a reload, like an expense or a chore does.
+- The notification about a settled share says how to open it again. It named a dispute the app does
+  not have.
 - A post started from the plus button of the start page was never sent and its text was lost.
 - The week of the cleaning plan, on the web and in the native app, forgot a chore's earlier rounds as
   soon as it was done again.

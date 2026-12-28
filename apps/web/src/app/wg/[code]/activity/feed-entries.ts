@@ -101,8 +101,14 @@ function countAnswers(items: readonly ActivityItem[]) {
 /** Ends in the id of one entry. Links to lists and settings do not say which one it was. */
 const ENTRY_LINK = /(?:highlight=|absence=|#announcement-)./;
 
-/** Puts together what one person did to one entry in a row; `items` are the rows of one day. */
-export function groupChanges(items: readonly ActivityItem[]): ActivityItem[][] {
+/**
+ * Puts together what one person did to one entry in a row; `items` are the rows of one day. A row in
+ * `apart` stands for several people and stays on its own.
+ */
+export function groupChanges(
+	items: readonly ActivityItem[],
+	apart?: ReadonlyMap<ActivityItem, unknown>,
+): ActivityItem[][] {
 	const runs: ActivityItem[][] = [];
 	let before: string | undefined;
 	for (const item of items) {
@@ -110,7 +116,7 @@ export function groupChanges(items: readonly ActivityItem[]): ActivityItem[][] {
 		// Without a person or an entry nothing says that two rows belong together. A booked fixed
 		// cost carries the name of who pays, but the app did it.
 		const key =
-			memberId && change && change !== 'charged' && ENTRY_LINK.test(href)
+			memberId && change && change !== 'charged' && !apart?.has(item) && ENTRY_LINK.test(href)
 				? `${memberId} ${href}`
 				: undefined;
 		if (key && key === before) runs.at(-1)?.push(item);
@@ -307,15 +313,12 @@ export function buildFeed(
 			return true;
 		});
 		const entries: FeedEntry[] = [];
-		for (const run of groupChanges(rows)) {
+		for (const run of groupChanges(rows, together)) {
 			const [item] = run;
 			const entry = item && toEntry(run, item);
 			if (!entry) continue;
 			const answers = together.get(item);
-			if (answers) {
-				entry.answers = answers;
-				delete entry.steps;
-			}
+			if (answers) entry.answers = answers;
 			if (!matches(entry)) continue;
 			const last = entries.at(-1);
 			if (last?.bundle && entry.bundle && last.deed === entry.deed) {

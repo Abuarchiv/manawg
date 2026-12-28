@@ -143,6 +143,12 @@ export function useAnnouncementsPage(firstShown = CARD_RENDER_PAGE) {
 				if (!(await actions.bringBack(archived))) return;
 				setNotice(null);
 				scrollToAnnouncement(archived.id);
+				// The button that had the focus is gone.
+				window.setTimeout(
+					() =>
+						document.getElementById(`announcement-${archived.id}`)?.focus({ preventScroll: true }),
+					80,
+				);
 			}
 		: undefined;
 

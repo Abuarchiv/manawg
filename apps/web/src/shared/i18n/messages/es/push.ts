@@ -57,7 +57,9 @@ export default {
 	debtSettled: {
 		title: 'Saldo registrado',
 		received: '{actorName} confirmó que ha recibido {amount} de ti.',
-		paid: '{actorName} te ha pagado {amount}. Si no es correcto, anula el pago en Dinero > Pagos en efectivo.',
+		paid: '{actorName} te ha pagado {amount}. Si no es correcto, abre el gasto y vuelve a marcar la parte como pendiente.',
+		paidCash:
+			'{actorName} te ha pagado {amount}. Si no es correcto, anula el pago en Dinero > Pagos en efectivo.',
 	},
 	paymentVoided: {
 		title: 'Pago en efectivo anulado',

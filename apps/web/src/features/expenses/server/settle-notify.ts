@@ -10,6 +10,8 @@ export function notifySettlement(input: {
 	currency: string;
 	/** `paid`: the actor paid the other party; `received`: the actor confirmed receiving money. */
 	direction: 'paid' | 'received';
+	/** Has an entry of its own among the cash payments, where it can be reversed. */
+	cash?: boolean;
 }) {
 	return dispatchNotificationSafely({
 		wg: input.wg,
@@ -19,6 +21,7 @@ export function notifySettlement(input: {
 			amountCents: input.amountCents,
 			currency: input.currency,
 			direction: input.direction,
+			cash: input.cash === true,
 		},
 		targetMemberIds: [input.otherMemberId],
 		excludeMemberId: input.actor.memberId,

@@ -67,7 +67,7 @@ export default function CalendarPage() {
 	useEffect(() => {
 		if (!highlightEventId || loading || openedLinkedEventRef.current === highlightEventId) return;
 		// Back on the page: the link has done its work.
-		if (window.history.state?.calendarDay) return;
+		if (window.history.state?.calendarDay !== undefined) return;
 		openedLinkedEventRef.current = highlightEventId;
 		const linked = upcomingOccurrences.find(({ eventId }) => eventId === highlightEventId);
 		if (linked) {

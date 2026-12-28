@@ -238,6 +238,22 @@ test('several answers to an older post become one entry with everybody who answe
 	assert.equal(entries[0]?.answers?.count, 3);
 	assert.deepEqual(entries[0]?.answers?.people.map(({ name }) => name).sort(), ['Jonas', 'Mina']);
 	assert.equal(feed([answer('only', mina)])[0]?.answers, undefined);
+
+	// Who answered last also marked the post as done: nobody's answer goes missing.
+	const resolved = item('r', 10, {
+		kind: 'audit',
+		change: 'resolved',
+		subject: 'Wer hat Zeit?',
+		href: heating,
+	});
+	for (const items of [
+		[resolved, answer('b', jonas), answer('a', mina)],
+		[answer('b', jonas), resolved, answer('a', mina)],
+	]) {
+		const mixed = feed(items);
+		assert.deepEqual(mixed.map((entry) => entry.item.id).sort(), ['b', 'r']);
+		assert.equal(mixed.find((entry) => entry.item.id === 'b')?.answers?.count, 2);
+	}
 });
 
 test('older days come week by week and no day is lost between them and the newest ones', () => {

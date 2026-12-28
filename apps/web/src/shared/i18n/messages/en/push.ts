@@ -57,7 +57,9 @@ export default {
 	debtSettled: {
 		title: 'Settlement recorded',
 		received: '{actorName} confirmed receiving {amount} from you.',
-		paid: '{actorName} paid you {amount}. If that is not right, reverse the payment under Money > Cash payments.',
+		paid: '{actorName} paid you {amount}. If that is not right, mark the share as open again in the expense.',
+		paidCash:
+			'{actorName} paid you {amount}. If that is not right, reverse the payment under Money > Cash payments.',
 	},
 	paymentVoided: {
 		title: 'Cash payment reversed',

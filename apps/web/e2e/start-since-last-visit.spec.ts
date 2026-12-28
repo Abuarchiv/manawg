@@ -137,9 +137,9 @@ test.describe('start page since last visit', () => {
 		await expect(line(page)).toBeVisible();
 		expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(MARKER_NOW);
 
+		// The open row stays open over a reload.
 		await page.reload();
 		await dismissOnboarding(page);
-		await history(page).click();
 		await expect(feed(page).getByText('Blumen')).toBeVisible();
 		await expect(line(page)).toHaveCount(0);
 	});

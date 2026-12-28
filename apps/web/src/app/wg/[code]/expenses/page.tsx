@@ -11,6 +11,7 @@ import { ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { PlaceStrip } from '@/components/wg/PlaceStrip';
 import { ThumbAction } from '@/components/wg/ThumbAction';
+import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import { formatEuroCents } from '@/core/utils/money';
 import { MoneyOverview } from '@/features/expenses/components/debts/MoneyOverview';
 import {
@@ -35,6 +36,9 @@ import { expenseThing } from '@/shared/things';
 
 function ExpenseFormLoading() {
 	const t = useTranslations('expenses');
+	const online = useOnlineStatus();
+	// Without a connection the form may not come for long, and this covers the way out.
+	if (!online) return null;
 	return (
 		// Out of flow so the background does not jump; the real sheet replaces it in place.
 		<output className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-popover text-sm text-popover-foreground">

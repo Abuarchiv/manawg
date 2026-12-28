@@ -151,6 +151,8 @@ export function ShoppingItemForm({
 						{/* Grows with a long name, but stays one line of text. */}
 						<Textarea
 							id={`shopping-${item.id}-name`}
+							// The label around it would also read out the text of the field.
+							aria-label={t('name')}
 							rows={1}
 							value={form.name}
 							onChange={(event) => form.setName(event.target.value.replace(/\s*\n\s*/g, ' '))}

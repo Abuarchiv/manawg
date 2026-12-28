@@ -42,8 +42,8 @@ export default {
 		payer: '{actorName} hat {title} gelöscht. Dir werden {amount} weniger geschuldet.',
 	},
 	recurringCharged: {
-		title: 'Neue Fixkosten-Buchung',
-		body: 'Neue Fixkosten-Buchung: {description} {amount}',
+		title: 'Fixkosten eingetragen',
+		body: 'Fixkosten eingetragen: {description} {amount}',
 	},
 	expenseReminder: {
 		title: 'Erinnerung',
@@ -54,7 +54,9 @@ export default {
 	debtSettled: {
 		title: 'Ausgleich eingetragen',
 		received: '{actorName} hat den Eingang von {amount} von dir bestätigt.',
-		paid: '{actorName} hat {amount} an dich beglichen. Stimmt das nicht, storniere die Zahlung unter Geld > Barzahlungen.',
+		paid: '{actorName} hat {amount} an dich beglichen. Stimmt das nicht, markiere den Anteil in der Ausgabe wieder als offen.',
+		paidCash:
+			'{actorName} hat {amount} an dich beglichen. Stimmt das nicht, storniere die Zahlung unter Geld > Barzahlungen.',
 	},
 	paymentVoided: {
 		title: 'Barzahlung storniert',

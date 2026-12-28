@@ -57,7 +57,9 @@ export default {
 	debtSettled: {
 		title: 'Règlement enregistré',
 		received: '{actorName} a confirmé avoir reçu {amount} de ta part.',
-		paid: '{actorName} t’a versé {amount}. Si ce n’est pas exact, annule le paiement sous Argent > Paiements en espèces.',
+		paid: '{actorName} t’a versé {amount}. Si ce n’est pas exact, ouvre la dépense et remets la part à régler.',
+		paidCash:
+			'{actorName} t’a versé {amount}. Si ce n’est pas exact, annule le paiement sous Argent > Paiements en espèces.',
 	},
 	paymentVoided: {
 		title: 'Paiement en espèces annulé',

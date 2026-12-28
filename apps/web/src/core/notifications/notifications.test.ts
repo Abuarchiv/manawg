@@ -245,6 +245,13 @@ test('every event has a complete message in every locale', () => {
 	}
 });
 
+test('only a cash payment sends its receiver to the cash payments', () => {
+	const paid = (cash: boolean) =>
+		formatNotificationMessage('expense.debt_settled', { direction: 'paid', cash }, 'de').body;
+	assert.match(paid(true), /Barzahlungen/);
+	assert.match(paid(false), /wieder als offen/);
+});
+
 test('a reminder about a debt opens the page where it can be settled', () => {
 	assert.equal(formatNotificationMessage('expense.reminder', {}, 'de').urlPath, '/expenses');
 });
