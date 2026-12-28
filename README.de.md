@@ -30,7 +30,7 @@
 
 In vielen WGs laufen Abrechnungs-App, Putzliste und Gruppenchat nebeneinander. ManaWG vereint sie
 in einer App für bis zu 20 Personen. Sie läuft im Browser und lässt sich von dort auf iPhone und
-Android installieren.
+Android installieren; für Android gibt es auch eine [App zum Herunterladen](https://manawg.com/android).
 
 - **Kostenlos:** keine Werbung, keine Tracking-Cookies, kein Bezahl-Abo.
 - **Selbst betreibbar:** eine Docker-Compose-Datei, für die ein kleiner Server oder ein Raspberry
@@ -117,7 +117,7 @@ abrechnen wollt und niemand ein Konto anlegen soll, passt Spliit besser.
 | CSV-Import aus anderen Apps | Splitwise, Splid, Tricount, Settle Up | Nicht aufgeführt | Noch nicht, als mögliche Funktion genannt |
 | Währungen | EUR in der App; CHF, USD, GBP über die API | 100+ | Pro Gruppe einstellbar |
 | Sprachen | 9 | 7+ | 24 |
-| Apps | Web-App (PWA) | iPhone, Android, Web | Web-App (PWA), iPhone |
+| Apps | Web-App (PWA), Android als Download | iPhone, Android, Web | Web-App (PWA), iPhone |
 
 <sub>Stand 8. November 2026, nach den öffentlichen Seiten von [Splitwise](https://www.splitwise.com),
 [Splitwise Pro](https://www.splitwise.com/pro), [Spliit](https://spliit.app) und der
@@ -162,7 +162,7 @@ letzte Befehl.
 | Teil | Gebaut mit |
 | --- | --- |
 | Web-App (`apps/web`) | Next.js 16, React 19, TypeScript, Tailwind CSS |
-| Native App (`apps/mobile`), noch nicht in den Stores | Expo, React Native |
+| Native App (`apps/mobile`), Android als Download, noch nicht in den Stores | Expo, React Native |
 | Daten | PostgreSQL mit Drizzle ORM |
 | Anmeldung und Dateien | Supabase Auth und Storage |
 | Tests | Node-Test-Runner, Playwright, ein echtes PostgreSQL |

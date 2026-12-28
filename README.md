@@ -29,8 +29,9 @@
 </p>
 
 Many flats juggle a bill splitter, a chore list and a group chat. ManaWG puts them in one app for up
-to 20 flatmates. It runs in the browser and installs on iPhone and Android from there. The *WG* in
-the name is short for *Wohngemeinschaft*, German for shared flat.
+to 20 flatmates. It runs in the browser and installs on iPhone and Android from there; for Android
+there is also an [app to download](https://manawg.com/en/android). The *WG* in the name is short for
+*Wohngemeinschaft*, German for shared flat.
 
 - **Free:** no ads, no tracking cookies, no paid tier.
 - **Yours to run:** one Docker Compose file, on a small server or a Raspberry Pi.
@@ -111,7 +112,7 @@ want to split a trip and nobody wants an account, Spliit fits better.
 | CSV import from other apps | Splitwise, Splid, Tricount, Settle Up | Not listed | Not yet, listed as possible |
 | Currencies | EUR in the app; CHF, USD, GBP through the API | 100+ | Set per group |
 | Languages | 9 | 7+ | 24 |
-| Apps | Web app (PWA) | iPhone, Android, web | Web app (PWA), iPhone |
+| Apps | Web app (PWA), Android as a download | iPhone, Android, web | Web app (PWA), iPhone |
 
 <sub>As of 8 November 2026, from the public pages of [Splitwise](https://www.splitwise.com),
 [Splitwise Pro](https://www.splitwise.com/pro), [Spliit](https://spliit.app) and the
@@ -153,7 +154,7 @@ last command is left.
 | Part | Built with |
 | --- | --- |
 | Web app (`apps/web`) | Next.js 16, React 19, TypeScript, Tailwind CSS |
-| Native app (`apps/mobile`), not in the stores yet | Expo, React Native |
+| Native app (`apps/mobile`), Android as a download, not in the stores yet | Expo, React Native |
 | Data | PostgreSQL with Drizzle ORM |
 | Sign-in and files | Supabase Auth and Storage |
 | Tests | Node test runner, Playwright, a real PostgreSQL |
