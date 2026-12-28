@@ -82,16 +82,8 @@ docker compose up -d
 Both addresses work only on the computer that runs Docker. For a server that your flatmates can reach,
 you need a [domain and a mail account](docs/self-hosting.md#public-instance-with-a-domain).
 
-To update, take a backup, then pull the new image. If you pinned `MANAWG_VERSION` in `.env`, raise
-it first.
-
-```sh
-./docker/backup.sh
-docker compose pull && docker compose up -d
-```
-
-Database migrations run on start and cannot be undone. The [changelog](CHANGELOG.md) says when a
-release needs a manual step, such as a new `compose.yaml`.
+To [update](docs/self-hosting.md#updating), take a backup and pull the new image. The backup matters:
+database migrations run on start and cannot be undone.
 
 The [self-hosting guide](docs/self-hosting.md) covers a public domain with HTTPS, real mail, Google
 sign-in, backups, Portainer, and a setup on Vercel and Supabase without Docker.
@@ -151,13 +143,8 @@ need a real backend, see [Development](docs/development.md#local-setup). In
 [GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg), everything is installed and only the
 last command is left.
 
-| Part | Built with |
-| --- | --- |
-| Web app (`apps/web`) | Next.js 16, React 19, TypeScript, Tailwind CSS |
-| Native app (`apps/mobile`), Android as a download, not in the stores yet | Expo, React Native |
-| Data | PostgreSQL with Drizzle ORM |
-| Sign-in and files | Supabase Auth and Storage |
-| Tests | Node test runner, Playwright, a real PostgreSQL |
+The web app is built with Next.js, React, TypeScript and Tailwind CSS, on PostgreSQL and Supabase. The
+native app in `apps/mobile` uses Expo and is not in the stores yet.
 
 [Architecture](docs/architecture.md) explains how it fits together. [Development](docs/development.md)
 lists every command, test and check.

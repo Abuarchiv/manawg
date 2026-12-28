@@ -85,17 +85,8 @@ Beide Adressen funktionieren nur auf dem Rechner, auf dem Docker läuft. Für ei
 Mitbewohner erreichen, brauchst du eine
 [Domain und ein Mailkonto](docs/self-hosting.md#public-instance-with-a-domain).
 
-Zum Aktualisieren machst du ein Backup und holst dann das neue Image. Hast du `MANAWG_VERSION` in
-`.env` festgelegt, erhöhe sie vorher.
-
-```sh
-./docker/backup.sh
-docker compose pull && docker compose up -d
-```
-
-Datenbank-Migrationen laufen beim Start und lassen sich nicht zurücknehmen. Das
-[Changelog](CHANGELOG.md) sagt, wann ein Release einen Handgriff braucht, etwa
-eine neue `compose.yaml`.
+Zum [Aktualisieren](docs/self-hosting.md#updating) machst du ein Backup und holst dann das neue Image.
+Das Backup ist wichtig: Datenbank-Migrationen laufen beim Start und lassen sich nicht zurücknehmen.
 
 Die [Anleitung zum Selbst-Hosten](docs/self-hosting.md) (Englisch) erklärt eine eigene Domain mit
 HTTPS, echten Mailversand, Google-Anmeldung, Backups, Portainer und den Betrieb auf Vercel und
@@ -159,13 +150,8 @@ Speichern brauchst du ein echtes Backend, siehe [Entwicklung](docs/development.m
 [GitHub Codespaces](https://codespaces.new/Abuarchiv/manawg) ist alles installiert, dort fehlt nur der
 letzte Befehl.
 
-| Teil | Gebaut mit |
-| --- | --- |
-| Web-App (`apps/web`) | Next.js 16, React 19, TypeScript, Tailwind CSS |
-| Native App (`apps/mobile`), Android als Download, noch nicht in den Stores | Expo, React Native |
-| Daten | PostgreSQL mit Drizzle ORM |
-| Anmeldung und Dateien | Supabase Auth und Storage |
-| Tests | Node-Test-Runner, Playwright, ein echtes PostgreSQL |
+Die Web-App ist mit Next.js, React, TypeScript und Tailwind CSS gebaut und läuft auf PostgreSQL und
+Supabase. Die native App in `apps/mobile` nutzt Expo und ist noch nicht in den Stores.
 
 [Architektur](docs/architecture.md) erklärt den Aufbau, [Entwicklung](docs/development.md) nennt alle
 Befehle, Tests und Prüfungen (beide Englisch).
