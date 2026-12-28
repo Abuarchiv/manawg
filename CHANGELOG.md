@@ -13,6 +13,8 @@ settled.
 - The mark in the app icon is larger, and every drop has its own light, with green shining through
   its lower half. The splash screen, the pages before the sign-in, mails and link previews follow. An
   app that is already on an iPhone home screen keeps its old icon until it is removed and added again.
+- Native app: in the dark icon style of iOS the icon is a green mark on black, like the icons of the
+  system, and Android can colour it with the wallpaper.
 
 ## [0.6.0] - 2026-12-28
 

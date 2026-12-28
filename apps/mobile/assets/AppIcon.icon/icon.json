@@ -20,36 +20,24 @@
 		},
 		{
 			"appearance": "dark",
-			"value": {
-				"linear-gradient": [
-					"srgb:0.05098,0.41569,0.22745,1.00000",
-					"srgb:0.01961,0.20784,0.09804,1.00000"
-				],
-				"orientation": {
-					"start": {
-						"x": 0.5,
-						"y": 0
-					},
-					"stop": {
-						"x": 0.5,
-						"y": 1
-					}
-				}
-			}
+			"value": "system-dark"
 		}
 	],
 	"groups": [
 		{
 			"layers": [
 				{
-					"image-name": "mark.svg",
+					"image-name-specializations": [
+						{ "value": "mark.svg" },
+						{ "appearance": "dark", "value": "mark-dark.svg" }
+					],
 					"name": "mark"
 				}
 			],
-			"shadow": {
-				"kind": "neutral",
-				"opacity": 0.6
-			},
+			"shadow-specializations": [
+				{ "value": { "kind": "neutral", "opacity": 0.6 } },
+				{ "appearance": "dark", "value": { "kind": "layer-color", "opacity": 0.8 } }
+			],
 			"translucency": {
 				"enabled": false,
 				"value": 0
