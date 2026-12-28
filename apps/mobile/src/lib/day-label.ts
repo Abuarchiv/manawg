@@ -23,7 +23,9 @@ export const opening = (date: string) => date.slice(0, 1).toLocaleUpperCase(loca
 export function dayLabel(day: string, t: ReturnType<typeof useT>, now: number): string {
 	const today = berlinDayKey(new Date(now));
 	if (day === today) return t('activity.page.today');
-	if (day === berlinDayKey(new Date(now - MS_PER_DAY))) return t('activity.page.yesterday');
+	// From noon, because the night the clocks change is not 24 hours before the next one.
+	const yesterday = new Date(Date.parse(`${today}T12:00:00Z`) - MS_PER_DAY);
+	if (day === berlinDayKey(yesterday)) return t('activity.page.yesterday');
 	const date = new Date(`${day}T12:00:00Z`);
 	if (Number.isNaN(date.getTime())) return t('expenses.history.unknownDate');
 	return (day.slice(0, 4) === today.slice(0, 4) ? sameYear : otherYear).format(date);

@@ -9,8 +9,10 @@ import { SheetSnackbar } from '~/components/snackbar';
 import { Button, Spoken } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
+import { useLoadFailure, useRefresh } from '~/lib/use-refresh';
 
 type Loadable = {
+	data: unknown;
 	isPending: boolean;
 	isFetching: boolean;
 	isFetchedAfterMount: boolean;
@@ -73,24 +75,17 @@ export function SheetFallback({
 	const t = useT();
 	const colors = useColors();
 	const close = useCloseSheet();
-	if (!queries.some((query) => query.error) && queries.some(isLoading)) {
+	const { refreshing, onRefresh } = useRefresh(queries);
+	const error = useLoadFailure(queries);
+	if (!error && queries.some(isLoading)) {
 		return (
 			<View style={{ minHeight: 160, justifyContent: 'center' }}>
 				<ActivityIndicator color={colors.mutedForeground} />
 			</View>
 		);
 	}
-	const error = queries.find((query) => query.error)?.error;
 	if (error) {
-		return (
-			<LoadError
-				lead={lead}
-				error={error}
-				onRetry={() => {
-					for (const query of queries) void query.refetch();
-				}}
-			/>
-		);
+		return <LoadError lead={lead} error={error} busy={refreshing} onRetry={onRefresh} />;
 	}
 	return (
 		<>

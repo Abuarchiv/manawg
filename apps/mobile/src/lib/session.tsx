@@ -74,6 +74,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const open = useRef<Flat | null>(null);
 	const signedIn = useRef(false);
 	const leaving = useRef(false);
+	/** The refresh that opens a flat, while it runs. */
+	const opening = useRef(0);
 
 	useEffect(() => {
 		open.current = state.status === 'signedIn' ? state.flat : null;
@@ -84,6 +86,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const endSession = useCallback(
 		(silence = false) => {
 			generation.current += 1;
+			opening.current = 0;
 			queryClient.clear();
 			void forgetPush(silence);
 			void forgetLocale();
@@ -94,8 +97,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 	const refresh = useCallback(
 		async (openCode?: string) => {
+			// It brings the list as well, and starting over would lose which flat to open.
+			if (!openCode && opening.current) return;
 			generation.current += 1;
 			const current = generation.current;
+			if (openCode) opening.current = current;
 			const stays = signedIn.current && !openCode;
 			try {
 				const flats = await readFlats();
@@ -134,6 +140,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 					setState((previous) =>
 						previous.status === 'signedIn' ? previous : { status: 'unknown' },
 					);
+			} finally {
+				if (opening.current === current) opening.current = 0;
 			}
 		},
 		[endSession, queryClient],
@@ -167,9 +175,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			const flats = await readFlats().catch(() => null);
 			leaving.current = false;
 			// A newer answer has settled it, or the person has gone to another flat.
-			if (current !== generation.current || open.current?.id !== lost.id) return;
-			const next = flats?.find((flat) => flat.id === lost.id) ?? null;
-			if (next?.code === lost.code && next.memberId === lost.memberId) return;
+			const here = open.current;
+			if (current !== generation.current || (here && here.id !== lost.id)) return;
+			const found = flats?.find((flat) => flat.id === lost.id);
+			if (found?.code === lost.code && found.memberId === lost.memberId) return;
+			// Someone who has gone to the list meanwhile stays there.
+			const next = (here && found) ?? null;
 			if (next) void AsyncStorage.setItem(LAST_FLAT_KEY, next.code);
 			else void AsyncStorage.removeItem(LAST_FLAT_KEY);
 			setState((previous) =>
@@ -178,7 +189,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 							status: 'signedIn',
 							flats: flats ?? previous.flats.filter((flat) => flat.id !== lost.id),
 							flat: next,
-							...(next ? {} : { lostFlat: lost.name }),
+							...(found ? {} : { lostFlat: lost.name }),
 						}
 					: previous,
 			);

@@ -19,7 +19,6 @@ import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf } from '~/lib/chore
 import { useKeepEntries } from '~/lib/confirm';
 import { successFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
-import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
@@ -93,7 +92,9 @@ export default function NewChore() {
 		setBusy(true);
 		problem.clear();
 		try {
-			await idempotent('create', sameBody(body), (idempotencyKey) =>
+			// An untouched day moves on at midnight, and the repeat of a lost save must stay the same one.
+			const fingerprint = JSON.stringify({ ...body, nextDueAt: picked });
+			await idempotent('create', { fingerprint, body }, (idempotencyKey, body) =>
 				api(flatPath(flat, 'chores'), {
 					method: 'POST',
 					body,

@@ -13,7 +13,7 @@ import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { GUTTER, TOUCH, useColors } from '~/lib/theme';
 import { useAnnounce } from '~/lib/use-announce';
-import { useRefresh } from '~/lib/use-refresh';
+import { useLoadFailure, useRefresh } from '~/lib/use-refresh';
 
 /** The tab bar on iOS is drawn over the content and the round main action stands above it. */
 const IOS_TAB_BAR = 49;
@@ -64,7 +64,7 @@ export function Screen({
 	const seen = useIsFocused();
 	const { refreshing, onRefresh } = useRefresh(queries);
 	const missing = queries.some((query) => query.data === undefined);
-	const error = queries.find((query) => query.error)?.error;
+	const error = useLoadFailure(queries);
 	useSnackbarLift(main ? ROUND_MAIN + 16 : 0);
 	return (
 		<SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -105,7 +105,13 @@ export function Screen({
 			>
 				{missing ? (
 					error ? (
-						<LoadError lead={loadError} error={error} seen={seen} onRetry={onRefresh} />
+						<LoadError
+							lead={loadError}
+							error={error}
+							busy={refreshing}
+							seen={seen}
+							onRetry={onRefresh}
+						/>
 					) : (
 						skeleton
 					)
@@ -167,7 +173,7 @@ export function LoadError({
 	const offline = !error || classifyApiError(errorCode(error)) === 'network';
 	const failed = t(lead);
 	const help = t(offline ? 'common.errors.network' : 'common.errors.retry');
-	useAnnounce(seen ? `${failed}\n${help}` : null, true);
+	useAnnounce(seen && !busy ? `${failed}\n${help}` : null, true);
 	return (
 		<View style={{ gap: 20, paddingTop: 12 }}>
 			<View accessibilityRole="alert" style={{ gap: 4 }}>
