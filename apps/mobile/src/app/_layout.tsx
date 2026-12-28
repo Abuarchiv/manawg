@@ -3,26 +3,62 @@ import { MonaSans_400Regular } from '@expo-google-fonts/mona-sans/400Regular';
 import { MonaSans_600SemiBold } from '@expo-google-fonts/mona-sans/600SemiBold';
 import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
 import { QueryClientProvider } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { randomUUID } from 'expo-crypto';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
+import {
+	DarkTheme,
+	DefaultTheme,
+	type ErrorBoundaryProps,
+	ErrorBoundary as RouterErrorBoundary,
+	Stack,
+	ThemeProvider,
+	useRouter,
+	useSegments,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Dimensions, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LoadError } from '~/components/screen';
 import { SnackbarProvider } from '~/components/snackbar';
 import { UpdateRequired } from '~/components/update-required';
-import { I18nProvider } from '~/lib/i18n';
+import { API_URL } from '~/lib/config';
+import { I18nProvider, locale } from '~/lib/i18n';
 import { takePendingInvite } from '~/lib/pending-invite';
 import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
+import { reportErrorScreen, startTelemetry, trackScreen } from '~/lib/telemetry';
 import { useColors, useScheme } from '~/lib/theme';
 import { useAccountSync } from '~/lib/use-account-sync';
 import { useAppVersion } from '~/lib/use-app-version';
 import { usePushTap } from '~/lib/use-push-tap';
 
 SplashScreen.preventAutoHideAsync();
+
+if (Platform.OS === 'android' || Platform.OS === 'ios') {
+	startTelemetry({
+		platform: Platform.OS,
+		// 600 dp on the short side is where Android itself starts to call a screen a tablet.
+		tablet:
+			Platform.OS === 'ios'
+				? Platform.isPad
+				: Math.min(Dimensions.get('screen').width, Dimensions.get('screen').height) >= 600,
+		locale,
+		appVersion: Constants.expoConfig?.version ?? '',
+		apiUrl: API_URL,
+		randomUUID,
+	});
+}
+
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+	useEffect(() => {
+		SplashScreen.hide();
+		reportErrorScreen(props.error);
+	}, [props.error]);
+	return <RouterErrorBoundary {...props} />;
+}
 
 export default function RootLayout() {
 	const [fontsLoaded, fontError] = useFonts({
@@ -73,6 +109,7 @@ function Navigation() {
 	const router = useRouter();
 	const loading = state.status === 'loading' && !outdated;
 	const signedIn = state.status === 'signedIn';
+	useScreenViews(!outdated && (signedIn || state.status === 'signedOut'));
 
 	useEffect(() => {
 		if (!loading) SplashScreen.hide();
@@ -123,6 +160,20 @@ function Navigation() {
 			<Stack.Screen name="invite/[token]" />
 		</Stack>
 	);
+}
+
+/**
+ * Counts each screen once it is on; before the router is ready it has no segments. The timer skips
+ * the screen that a redirect leaves at once, such as the home page of somebody signed out.
+ */
+function useScreenViews(ready: boolean) {
+	const segments: string[] = useSegments();
+	const route = ready ? segments.join('/') : '';
+	useEffect(() => {
+		if (!route) return;
+		const timer = setTimeout(() => trackScreen(route.split('/')), 0);
+		return () => clearTimeout(timer);
+	}, [route]);
 }
 
 /** The first check of the session got no answer: offer a retry instead of a sign-in form. */

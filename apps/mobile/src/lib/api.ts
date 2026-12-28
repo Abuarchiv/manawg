@@ -10,6 +10,7 @@ import {
 } from '~/lib/api-errors';
 import { API_URL } from '~/lib/config';
 import { locale } from '~/lib/i18n';
+import { trackWrite } from '~/lib/telemetry';
 import { hasBlockedText } from '~/lib/text-filter';
 
 export { ApiError };
@@ -95,7 +96,10 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 		} catch {
 			if (response.ok) throw new ApiError(0, INVALID_RESPONSE_CODE);
 		}
-		if (response.ok) return data as T;
+		if (response.ok) {
+			if (method !== 'GET') trackWrite(method, path, body, data);
+			return data as T;
+		}
 		const code = readErrorCode(data) || codeFromStatus(response.status);
 		if (code === 'auth_required' && path.startsWith('/api/wg')) access?.sessionEnded();
 		if (memberId && isMembershipLost(code)) access?.membershipLost(memberId);
