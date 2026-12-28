@@ -15,6 +15,10 @@
 .grow .body:first-child {
 	animation-name: grow-core;
 }
+/* The light belongs to the place of each drop, so it comes up once the drops are there. */
+.grow .light {
+	animation: light 1400ms linear both;
+}
 :is(.loading, .grow) .body:nth-child(2) {
 	--gather-x: 98.4px;
 	--gather-y: 74.4px;
@@ -77,6 +81,16 @@
 		transform: none;
 	}
 }
+@keyframes light {
+	0%,
+	45% {
+		opacity: 0;
+	}
+	75%,
+	100% {
+		opacity: 1;
+	}
+}
 @keyframes pulse {
 	0%,
 	100% {
@@ -90,5 +104,8 @@
 	:is(.loading, .grow) .body {
 		animation: none;
 		transform: none;
+	}
+	.grow .light {
+		animation: none;
 	}
 }

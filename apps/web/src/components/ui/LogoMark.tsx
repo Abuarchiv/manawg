@@ -17,9 +17,24 @@ interface LogoMarkProps extends ComponentProps<'svg'> {
 	glass?: boolean;
 }
 
-/** The box of each drop, the body first: green shines through its lower half, as in `AppIcon.icon`. */
+/** Brand green shining through white glass, as in `AppIcon.icon`: down a drop, and around a spot. */
+const DROP_LIGHT = [
+	[0.3, '#ffffff'],
+	[0.5, '#f2fcf6'],
+	[0.7, '#cef4de'],
+	[0.87, '#aaebc6'],
+	[1, '#97e6b9'],
+] as const;
+const ARM_LIGHT = [
+	[0, 1],
+	[0.25, 0.78],
+	[0.5, 0.38],
+	[0.75, 0.1],
+	[1, 0],
+] as const;
+
+/** The box of each drop beside the body. */
 const DROPS = [
-	{ x: 86, y: 117, width: 246, height: 223 },
 	{ x: 297, y: 121, width: 119, height: 112 },
 	{ x: 0, y: 196, width: 86, height: 86 },
 	{ x: 246, y: 29, width: 83, height: 82 },
@@ -73,8 +88,9 @@ export function LogoMark({
 				{glass && (
 					<>
 						<linearGradient id={lightId} x2="0" y2="1">
-							<stop offset="0.5" stopColor="#ffffff" />
-							<stop offset="1" stopColor="#8fe3b3" />
+							{DROP_LIGHT.map(([offset, color]) => (
+								<stop key={offset} offset={offset} stopColor={color} />
+							))}
 						</linearGradient>
 						{/* The upper left drop has grown into the body, so its light is a spot of its own. */}
 						<radialGradient
@@ -83,11 +99,11 @@ export function LogoMark({
 							cx="0"
 							cy="0"
 							r="1"
-							gradientTransform="translate(66 164) scale(72 50)"
+							gradientTransform="translate(62 164) scale(58 56)"
 						>
-							<stop stopColor="#8fe3b3" />
-							<stop offset="0.3" stopColor="#8fe3b3" stopOpacity="0.78" />
-							<stop offset="1" stopColor="#8fe3b3" stopOpacity="0" />
+							{ARM_LIGHT.map(([offset, opacity]) => (
+								<stop key={offset} offset={offset} stopColor="#97e6b9" stopOpacity={opacity} />
+							))}
 						</radialGradient>
 					</>
 				)}
@@ -97,10 +113,13 @@ export function LogoMark({
 				{glass ? (
 					<g mask={`url(#${maskId})`}>
 						<rect width="416" height="346" fill="#ffffff" />
-						{DROPS.map((drop) => (
-							<rect key={drop.x} {...drop} fill={`url(#${lightId})`} />
-						))}
-						<rect width="416" height="346" fill={`url(#${lightId}-arm)`} />
+						<g className={grow ? styles.light : undefined}>
+							<rect y="53" width="332" height="287" fill={`url(#${lightId})`} />
+							<rect y="53" width="124" height="143" fill={`url(#${lightId}-arm)`} />
+							{DROPS.map((drop) => (
+								<rect key={drop.x} {...drop} fill={`url(#${lightId})`} />
+							))}
+						</g>
 					</g>
 				) : (
 					<rect
