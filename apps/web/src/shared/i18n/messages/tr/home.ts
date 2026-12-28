@@ -19,6 +19,7 @@ export default {
 		noticeboardOpen: 'Panoda açık gönderi',
 		recurringDue: 'Sabit gider, {due}',
 		recurring: 'Sabit gider',
+		recurringSum: '{self, select, yes {{amount} ödüyorsun} other {{amount}, ödeyen {name}}}, {due}',
 		youOwe: 'Borçlu olduğun:',
 		youGet: 'Alacağın:',
 		fromPeople: '{names}',

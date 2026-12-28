@@ -15,6 +15,7 @@ export default {
 		nothingOpenTitle: 'Rien en attente',
 		nothingOpenHint: 'Ce qui est résolu ou coché disparaît des annonces.',
 		listAria: 'Liste des annonces',
+		bringBack: 'Remettre dans les annonces',
 		showMore: 'Afficher plus ({count})',
 		continueDraft: 'Reprendre le brouillon',
 		addPost: 'Ajouter une annonce',

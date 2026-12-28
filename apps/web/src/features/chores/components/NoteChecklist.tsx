@@ -1,9 +1,10 @@
 import dynamic from 'next/dynamic';
 import { useId } from 'react';
+import { whenOnline } from '@/shared/lib/when-online';
 
 /** Few chores have such a note, so the box stays out of the first load. */
 const Checkbox = dynamic(
-	() => import('@/components/ui/checkbox').then((module) => module.Checkbox),
+	whenOnline(() => import('@/components/ui/checkbox').then((module) => module.Checkbox)),
 	{ ssr: false, loading: () => <span className="size-6 shrink-0" /> },
 );
 

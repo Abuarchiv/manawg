@@ -32,6 +32,8 @@
 			"!**/.next",
 			"!**/.expo",
 			"!**/dist",
+			"!**/apps/mobile/ios",
+			"!**/apps/mobile/android",
 			"!**/.next-*",
 			"!**/.vercel",
 			"!**/coverage",

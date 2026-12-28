@@ -4,6 +4,7 @@ import { rateLimitResponse } from '@/core/http/api-errors';
 import { checkEnv, runtimeEnv } from '@/core/infra/env';
 import { logApiError } from '@/core/infra/observability';
 import { checkRateLimit, clientIpKey, healthLimiter } from '@/core/rate-limit';
+import { MIN_APP_VERSION } from '@/shared/lib/min-app-version';
 
 /**
  * Readiness probe.
@@ -71,6 +72,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 			// The repository is public; the release workflow waits for this commit to serve.
 			version: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
 			release: process.env.NEXT_PUBLIC_APP_VERSION ?? null,
+			minAppVersion: MIN_APP_VERSION,
 		},
 		{
 			status: healthy ? 200 : 503,

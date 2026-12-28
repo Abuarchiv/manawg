@@ -36,6 +36,8 @@ export interface TodayImportantItem {
 	expectedUpdatedAt?: string;
 	amountCents?: number;
 	currency?: string;
+	/** The amount as a sentence that says it all, so the title stands alone. */
+	sum?: Message;
 	/** Whom an open amount concerns. */
 	people?: string[];
 }
@@ -58,6 +60,8 @@ export interface TodayImportantInput {
 		id: string;
 		kind: string;
 		content: string;
+		/** Absent on servers before this field. */
+		authorMemberId?: string;
 	}>;
 	balances?: Array<{
 		memberId: string;
@@ -69,9 +73,12 @@ export interface TodayImportantInput {
 	dueRecurringExpenses?: Array<{
 		id: string;
 		description: string;
+		/** Absent on servers before this field. */
+		authorMemberId?: string;
 		amountCents: number;
 		currency?: string;
 		nextDueAt?: string;
+		payer?: { name: string; isCurrentMember: boolean };
 	}>;
 	absentMembers?: Array<{
 		id?: string;
@@ -101,13 +108,6 @@ function choreUrgency(iso: string, now: number): number {
 	if (days === 0) return 1;
 	if (days <= 3) return 2;
 	return 3;
-}
-
-function recurringAmount(
-	recurring: { amountCents: number; currency?: string },
-	locale: Locale,
-): string {
-	return formatEuroCents(recurring.amountCents, recurring.currency, { locale });
 }
 
 export function getTodayImportantItems(input: TodayImportantInput): TodayImportantItem[] {
@@ -217,18 +217,27 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 				detail: recurring.nextDueAt
 					? {
 							key: 'home.today.recurringDue',
-							values: {
-								amount: recurringAmount(recurring, locale),
-								due: dueLabel(recurring.nextDueAt, now),
-							},
+							values: { due: dueLabel(recurring.nextDueAt, now) },
 						}
-					: { key: 'home.today.recurring', values: { amount: recurringAmount(recurring, locale) } },
+					: { key: 'home.today.recurring' },
 				href: `${base}/expenses?recurring=${encodeURIComponent(recurring.id)}`,
 				tone: urgency === 0 ? 'danger' : 'accent',
 				isPersonal: false,
 				entityId: recurring.id,
 				amountCents: recurring.amountCents,
 				currency: recurring.currency ?? 'EUR',
+				...(recurring.payer &&
+					recurring.nextDueAt && {
+						sum: {
+							key: 'home.today.recurringSum',
+							values: {
+								amount: formatEuroCents(recurring.amountCents, recurring.currency, { locale }),
+								self: recurring.payer.isCurrentMember ? 'yes' : 'no',
+								name: recurring.payer.name,
+								due: dueLabel(recurring.nextDueAt, now),
+							},
+						},
+					}),
 			},
 			urgency,
 			isPersonal: false,

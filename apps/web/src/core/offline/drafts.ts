@@ -13,7 +13,11 @@ export interface QueueEditDraft {
 	draft: Record<string, unknown> & { queueEditId: string; queueEditType: OfflineActionType };
 }
 
-export function buildDraftKey(shareCode: string, memberId: string, module: DraftModule): string {
+export function buildDraftKey(
+	shareCode: string,
+	memberId: string,
+	module: DraftModule | 'event',
+): string {
 	return `manawg:draft:${shareCode}:${memberId}:${module}`;
 }
 

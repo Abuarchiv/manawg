@@ -199,6 +199,22 @@ export function chatMessagesReadPayload<
 	};
 }
 
+/** What replies quote from pages that are not loaded. The same array when nothing in it changed. */
+export function mergeQuotedMessages<
+	T extends { id: string; editedAt: string | null; deletedAt: string | null },
+>(current: T[], incoming: readonly T[]): T[] {
+	const known = new Map(current.map((message) => [message.id, message]));
+	const changed = incoming.filter((message) => {
+		const before = known.get(message.id);
+		return (
+			!before || before.editedAt !== message.editedAt || before.deletedAt !== message.deletedAt
+		);
+	});
+	if (changed.length === 0) return current;
+	for (const message of changed) known.set(message.id, message);
+	return [...known.values()];
+}
+
 export function reconcileChatReactions<
 	T extends { messageId: string; memberId: string; emoji: string },
 >(

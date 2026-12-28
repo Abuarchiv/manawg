@@ -6,6 +6,8 @@ export type ScheduleMode = 'floating' | 'fixed';
 export interface Chore {
 	id: string;
 	title: string;
+	/** Who wrote the title, where that is known; only the list carries it. */
+	authorMemberId?: string | null;
 	intervalDays: number;
 	recurrenceType: RecurrenceType;
 	/** `'fixed'` keeps the weekday or day of month; absent on rows from an older server. */
@@ -20,6 +22,8 @@ export interface Chore {
 	assignedMemberId: string | null;
 	lastCompletedAt: string | null;
 	lastCompletedByName: string | null;
+	/** Its assignee has asked on the noticeboard who takes it over; absent from an older server. */
+	swapRequested?: boolean;
 	/** Done on this device, still in the offline queue. */
 	unsent?: boolean;
 	openGapCountForAssignee: number;
@@ -32,8 +36,16 @@ export interface PlanChore extends Chore {
 	assigneeAbsent?: boolean;
 }
 
+export interface ChoreCompletion {
+	choreId: string;
+	completedAt: string;
+	completedByName: string;
+}
+
 export interface ChoreListResponse {
 	chores: Chore[];
+	/** What was done since Monday, oldest first; absent from an older server. */
+	weekCompletions?: ChoreCompletion[];
 	/** Completions per member since the start of the month. */
 	monthCompletions?: Record<string, number>;
 }

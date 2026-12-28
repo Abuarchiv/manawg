@@ -10,6 +10,79 @@ settled.
 
 ### Changed
 
+- A due fixed cost on the start page says who pays it and how much, for example "Mina pays €88.00".
+- When a chore reminder cannot reach a flatmate, its button leads to the chat with the chore already
+  in the message. A netted debt can be reminded of from the Money page as well.
+- Tapping the photos in the shopping cart opens the ticked items, where a wrong tick can be undone.
+- The first page of the settings lists the account's other flats, and "Sign out on all devices" asks
+  before it does.
+- Chores repeat every 28 days instead of every 30 or 90, so a round keeps its weekday; months stay
+  available. Existing chores keep their rhythm.
+- Going back leads to where you were: the open week, the search and the filter of the activity page,
+  the open activity on the start page, and the month and day of the calendar. A new visit starts
+  closed, as before.
+- The plan shows your own overdue chores before today's. Long names of chores, people and items take
+  a second line instead of being cut off, also in a flat of seven.
+- "Balances" is a row on the Money page instead of an entry in a menu. An expense says once that a
+  share is settled, not at every person.
+- A flatmate's reminder about a debt opens the Money page, where the debt can be settled.
+- Several answers to an older post are one entry in the activity.
+- A supply that was just bought says so for twelve hours. A suggestion on the shopping list shows the
+  amount you typed.
+- A flat with one person no longer talks about swapping chores or being even.
+
+### Fixed
+
+- Opening the start page, the plan, the shopping list or the Money page for the first time without a
+  connection ended in an error page that stayed after the connection was back.
+- A tap on a quote in the chat opened the menu of the message instead of going to the quoted one, and
+  a quote of a message further back read "Older message" instead of its text.
+- A post marked as done by mistake can be put back from a link to it.
+- An event you were typing survives a reload, like an expense or a chore does.
+- The notification about a settled share says how to open it again. It named a dispute the app does
+  not have.
+- A post started from the plus button of the start page was never sent and its text was lost.
+- The week of the cleaning plan, on the web and in the native app, forgot a chore's earlier rounds as
+  soon as it was done again.
+- A swap request showed as not asked after a reload.
+- In Safari the start page was built twice when it named a day further ahead.
+- On an iPhone SE the main button of the sign-in and sign-up pages was below the screen.
+
+## [0.6.0] - 2026-12-28
+
+### Added
+
+- The server accepts reports about a flatmate, an expense, a chore, a shopping item or a post and
+  mails them to the support address of the instance. A report is only confirmed when that mail went
+  out.
+- Self-hosting: with your own build of the native apps, `APPLE_APP_ID` and `ANDROID_CERT_SHA256` let
+  invitation links open the app. Without them nothing changes.
+- Self-hosting: with your own build of the native apps, `APNS_*` and `FCM_SERVICE_ACCOUNT` send
+  notifications straight to iPhones and Android phones. See
+  [Native apps](docs/self-hosting.md#native-apps). The database migration only adds to the table of
+  push devices and runs by itself on Docker.
+- Native app: delete your account, with or without a flat, and find the privacy policy, the terms, the
+  legal notice and a contact address. Signing in with a password works as well as with a code.
+- Native app: report a flatmate or what somebody else wrote (a post, a shopping item, an expense, a
+  chore) to the operator, by a long press or on its page. You can also hide the texts of a flatmate on
+  your phone: they read "Hidden", while amounts and due dates stay. Notifications still show them. An
+  insult is refused with the reason.
+- Native app: a version the server no longer supports asks for an update instead of failing.
+- In the native app you can change an expense you paid: description, category and date at any time,
+  amount and split while nobody has settled their share.
+- In the native app a tap on a chore opens it, to change its name, person, rhythm or day, skip a
+  round, remind whoever is late, or remove it as an admin. The ring still completes it.
+- An invitation link opens in the native app when it is installed. It names the flat and who invited
+  you, and after signing up you are back at the invitation, even if you closed the app in between.
+- Native app: a switch under "Flat and account" turns on notifications for this phone in all your
+  flats. A tap opens the chore, the expense or the list in the right flat, and signing out stops
+  them. An app built without push has no switch, and with a server without push it says so.
+- The native app has a page for each person in the flat. On your own you change your name or leave
+  the flat; on someone else's an admin hands over the role or marks them as moved out.
+
+### Changed
+
+- The native app shows older expenses itself, and opens the rest of ManaWG in the phone's own browser.
 - Pages show what is open or current, and the rest waits behind a row with its name and number: the
   activity on the start page, older expenses by month, chores more than a week ahead, and older weeks
   on the activity page. The tab bar names its five sections.
@@ -33,9 +106,16 @@ settled.
 
 ### Fixed
 
+- Signing out on all devices also stops the notifications on all of them. A browser gets them
+  again once you sign in on it, and the push switch shows whether this browser itself is registered,
+  not only whether any of your devices is.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.
+
+### Self-hosting
+
+- No manual step. The `setup` service applies the database migration on start.
 
 ## [0.5.1] - 2026-12-27
 
@@ -602,6 +682,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.6.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1
 [0.5.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0

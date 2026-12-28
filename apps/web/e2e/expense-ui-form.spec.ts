@@ -115,7 +115,7 @@ test.describe('manual split validation', () => {
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Internet');
-		await dialog.getByLabel('Betrag je Buchung', { exact: true }).fill('10');
+		await dialog.getByLabel('Betrag', { exact: true }).fill('10');
 		await dialog.getByRole('button', { name: 'Aufteilung ändern' }).click();
 		await dialog.getByRole('button', { name: 'Manuell', exact: true }).click();
 		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');
@@ -162,7 +162,7 @@ test.describe('manual split validation', () => {
 		await page.getByRole('button', { name: 'Fixkosten hinzufügen' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Beschreibung', { exact: true }).fill('Internet');
-		await dialog.getByLabel('Betrag je Buchung', { exact: true }).fill('10');
+		await dialog.getByLabel('Betrag', { exact: true }).fill('10');
 		await dialog.getByRole('button', { name: 'Aufteilung ändern' }).click();
 		await dialog.getByRole('button', { name: 'Manuell', exact: true }).click();
 		const firstShare = dialog.getByLabel('Du, dein Anteil in Euro');

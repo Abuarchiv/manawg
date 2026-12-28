@@ -255,7 +255,7 @@ export function useChoresPage() {
 		restart,
 		showSkeleton,
 		starter,
-		weeks: planWeeks(chores),
+		weeks: planWeeks(chores, data.weekCompletions),
 	};
 }
 

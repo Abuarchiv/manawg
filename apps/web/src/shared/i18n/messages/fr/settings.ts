@@ -112,13 +112,16 @@ export default {
 	signOut: {
 		account: 'Se déconnecter du compte',
 		everywhere: 'Se déconnecter de tous les appareils',
+		everywhereTitle: 'Se déconnecter de tous les appareils\u00a0?',
+		everywhereText: 'Il faudra te reconnecter partout, aussi sur cet appareil.',
+		everywhereConfirm: 'Se déconnecter partout',
 		pending: 'Déconnexion…',
 		failed: 'La déconnexion de ton compte a échoué. Réessaie.',
 		pushNotice:
 			'La déconnexion est faite, mais les notifications push n’ont pas pu être désactivées de façon fiable dans ce navigateur. Désactive les notifications du site dans les réglages du navigateur.',
 	},
 	accountWgs: {
-		title: 'Tes colocations',
+		title: 'Tes autres colocations',
 		addAnother: 'Créer ou rejoindre une autre coloc',
 	},
 	invites: {

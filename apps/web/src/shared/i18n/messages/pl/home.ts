@@ -20,6 +20,7 @@ export default {
 		noticeboardOpen: 'Otwarty wpis na tablicy',
 		recurringDue: 'Stała opłata, {due}',
 		recurring: 'Stała opłata',
+		recurringSum: '{self, select, yes {Płacisz {amount}} other {{name} płaci {amount}}}, {due}',
 		youOwe: 'Do oddania:',
 		youGet: 'Do odzyskania',
 		fromPeople: 'od: {names}',

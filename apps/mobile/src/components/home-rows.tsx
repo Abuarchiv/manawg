@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
@@ -15,16 +14,15 @@ import type { MessageKey } from '@/shared/i18n/message';
 import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 import { CheckCircle } from '~/components/check-circle';
-import { Glyph } from '~/components/glyph';
 import { Moving } from '~/components/motion';
 import { FacePair } from '~/components/payment-row';
 import { PersonThing } from '~/components/person-thing';
 import { Fold } from '~/components/section-head';
 import { Button, Row, RowWords, Tappable, Typography } from '~/components/ui';
-import { API_URL } from '~/lib/config';
 import { locale, useT } from '~/lib/i18n';
+import { openReport } from '~/lib/open-report';
 import { useFlat } from '~/lib/session';
-import { TOUCH, useColors } from '~/lib/theme';
+import { TOUCH } from '~/lib/theme';
 
 /** Rows shown before "show more"; what the member owes is never folded away. */
 const ROWS_VISIBLE = 3;
@@ -55,7 +53,7 @@ function thingOf(item: TodayImportantItem, title: string): Thing {
 /**
  * One thing that is open for the member: a chore, what they owe, the shopping list, a post, an
  * absence or a bill. Only what has a tab here leads anywhere; the member's own chores carry the
- * ring that completes them.
+ * ring that completes them, and a long press on somebody's post reports it.
  */
 function TodayRow({
 	item,
@@ -63,6 +61,7 @@ function TodayRow({
 	chore,
 	done,
 	onComplete,
+	onReport,
 }: {
 	item: TodayImportantItem;
 	/** Whom an absence is about, for the face on its picture. */
@@ -71,9 +70,10 @@ function TodayRow({
 	chore: Chore | undefined;
 	done: boolean;
 	onComplete: (chore: Chore) => void;
+	/** For a post of somebody else. */
+	onReport: (() => void) | undefined;
 }) {
 	const t = useT();
-	const colors = useColors();
 	const router = useRouter();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
 	const detail = typeof item.detail === 'string' ? item.detail : t(item.detail);
@@ -89,9 +89,7 @@ function TodayRow({
 				? () => router.navigate('/shopping')
 				: item.kind === 'debt'
 					? () => router.navigate('/expenses')
-					: item.kind === 'recurring'
-						? () => void WebBrowser.openBrowserAsync(API_URL + item.href)
-						: undefined;
+					: undefined;
 	const words = (
 		<>
 			{item.people ? (
@@ -101,22 +99,33 @@ function TodayRow({
 			)}
 			<View style={{ flex: 1, minWidth: 0 }}>
 				<Typography variant="strong" numberOfLines={2}>
-					{sum ? `${title} ${detail}` : title}
+					{sum && !item.sum ? `${title} ${detail}` : title}
 				</Typography>
 				<Typography
 					variant="meta"
 					color={item.tone === 'danger' && !sum ? 'destructiveText' : 'mutedForeground'}
 					numberOfLines={2}
 				>
-					{sum ?? detail}
+					{item.sum ? t(item.sum) : (sum ?? detail)}
 				</Typography>
 			</View>
-			{item.kind === 'recurring' ? (
-				<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
-			) : null}
 		</>
 	);
-	if (!chore) return <Row {...(go ? { onPress: go } : {})}>{words}</Row>;
+	if (!chore) {
+		return (
+			<Row
+				{...(go ? { onPress: go } : {})}
+				{...(onReport
+					? {
+							longPress: { label: t('native.report'), onPress: onReport },
+							hint: t('native.reportHint'),
+						}
+					: {})}
+			>
+				{words}
+			</Row>
+		);
+	}
 	return (
 		<Row>
 			<Tappable
@@ -151,6 +160,7 @@ export function TodayRows({
 	items,
 	chores,
 	absentees,
+	authors,
 	doneIds,
 	onComplete,
 	nameOf,
@@ -159,11 +169,14 @@ export function TodayRows({
 	chores: Chore[];
 	/** Member of each absence by its id. */
 	absentees: ReadonlyMap<string, string>;
+	/** Who wrote each post, by its id. */
+	authors: ReadonlyMap<string, string>;
 	doneIds: ReadonlySet<string>;
 	onComplete: (chore: Chore) => void;
 	nameOf: (memberId: string | undefined) => string | undefined;
 }) {
 	const t = useT();
+	const flat = useFlat();
 	const [open, setOpen] = useState(false);
 	const rest = items.filter((item) => !isDebt(item)).slice(ROWS_VISIBLE);
 	// One row takes no more room than the button that would hide it.
@@ -177,6 +190,7 @@ export function TodayRows({
 						item.kind === 'chore' && item.isPersonal
 							? chores.find(({ id }) => id === item.entityId)
 							: undefined;
+					const post = item.kind === 'announcement' ? item.entityId : undefined;
 					return (
 						<Moving key={`${item.kind}:${item.entityId ?? item.href}`}>
 							<TodayRow
@@ -185,6 +199,11 @@ export function TodayRows({
 								chore={chore}
 								done={chore ? doneIds.has(chore.id) : false}
 								onComplete={onComplete}
+								onReport={
+									post && authors.get(post) !== flat.memberId
+										? () => openReport('announcement', post)
+										: undefined
+								}
 							/>
 						</Moving>
 					);
@@ -241,16 +260,18 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 				{deeds.map((story) => {
 					const own = story.memberId === flat.memberId;
 					const who = own ? t('home.stories.you') : story.memberName;
+					// Several things of a hidden person read the same.
+					const subjects = listFormat(locale).format([...new Set(story.subjects)]);
 					const did = t(`home.feed.did.${story.kind}` as MessageKey, { self: own ? 'yes' : 'no' });
 					return (
 						<Row
 							key={`${story.memberId}:${story.timestamp}`}
 							onPress={() => router.navigate(FEED_PLACE[story.kind])}
-							label={`${listFormat(locale).format(story.subjects)}, ${who} ${did}`}
+							label={`${subjects}, ${who} ${did}`}
 						>
 							<PersonThing things={storyThings(story)} name={story.memberName} />
 							<RowWords
-								title={listFormat(locale).format(story.subjects)}
+								title={subjects}
 								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, Date.now(), locale))}`}
 							/>
 							{story.amountCents === undefined ? null : (

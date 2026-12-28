@@ -5,7 +5,7 @@ import { MS_PER_DAY } from '@/core/utils/time';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import { weekdayIndex } from '@/features/chores/chore-week';
-import type { Chore } from '@/features/chores/components/chore-types';
+import type { Chore, ChoreCompletion } from '@/features/chores/components/chore-types';
 import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
 import { MemberAvatar, Tappable, Typography } from '~/components/ui';
@@ -45,6 +45,19 @@ export function choresOfDay(chores: Chore[], offset: number): Chore[] {
 			return days !== null && (offset === 0 ? days <= 0 : days === offset);
 		})
 		.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt));
+}
+
+/** Chores done on a day. A chore only knows its last completion; `completions` brings the earlier ones. */
+function choresDoneOn(chores: Chore[], completions: ChoreCompletion[], dayKey: string): Chore[] {
+	const earlier = new Set(
+		completions
+			.filter(({ completedAt }) => dueDayKey(completedAt) === dayKey)
+			.map(({ choreId }) => choreId),
+	);
+	return chores.filter(
+		({ id, lastCompletedAt }) =>
+			earlier.has(id) || (lastCompletedAt && dueDayKey(lastCompletedAt) === dayKey),
+	);
 }
 
 /** Whose turn it is on a day; a day that is through shows a check, a free one ahead a dot. */
@@ -99,12 +112,15 @@ function DayMark({ due, done, free }: { due: Chore[]; done: boolean; free: boole
  */
 export function WeekStrip({
 	chores,
+	completions = [],
 	selected,
 	onSelect,
 	start = 'today',
 	counts = true,
 }: {
 	chores: Chore[];
+	/** What was done since Monday. */
+	completions?: ChoreCompletion[] | undefined;
 	selected: number | null;
 	onSelect: (offset: number) => void;
 	start?: 'today' | 'monday';
@@ -144,9 +160,7 @@ export function WeekStrip({
 					const date = dayAt(offset);
 					const key = date.toISOString().slice(0, 10);
 					const due = choresOfDay(chores, offset);
-					const done = chores.filter(
-						({ lastCompletedAt }) => lastCompletedAt && dueDayKey(lastCompletedAt) === key,
-					);
+					const done = choresDoneOn(chores, completions, key);
 					const today = offset === 0;
 					const label = dayTitle(offset);
 					const named = today ? t('chores.week.today', { day: label }) : label;

@@ -16,6 +16,7 @@ export default {
 		nothingOpenTitle: 'Brak otwartych spraw',
 		nothingOpenHint: 'Załatwione i odhaczone sprawy znikają z tablicy.',
 		listAria: 'Wpisy na tablicy',
+		bringBack: 'Przywróć na tablicę',
 		showMore: 'Pokaż więcej ({count})',
 		continueDraft: 'Dokończ szkic',
 		addPost: 'Dodaj wpis',

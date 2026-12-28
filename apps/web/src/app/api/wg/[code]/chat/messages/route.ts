@@ -29,6 +29,7 @@ import {
 	chatMessagesReadPayload,
 	filterPersistedMentionIds,
 	previewBody,
+	sanitizeChatMessageForRead,
 	sanitizeMessageBody,
 } from '@/features/chat/chat-pure';
 import { CHAT_PAGE_SIZE } from '@/features/chat/chat-refresh';
@@ -126,6 +127,11 @@ export const GET = withWgRoute('chat messages GET', async (req, { code }) => {
 			: [];
 	const rows = [...pageRows, ...refreshedRows];
 
+	const loadedIds = new Set(rows.map((row) => row.id));
+	const quotedIds = [...new Set(rows.map((row) => row.replyToMessageId))].filter(
+		(id) => id !== null && !loadedIds.has(id),
+	) as string[];
+
 	const liveMessageIds = rows.filter((row) => !row.deletedAt).map((row) => row.id);
 	if (liveMessageIds.length === 0) {
 		return NextResponse.json({
@@ -136,7 +142,13 @@ export const GET = withWgRoute('chat messages GET', async (req, { code }) => {
 			mentions: [],
 		});
 	}
-	const [reactionRows, mentionRows] = await Promise.all([
+	const [quotedRows, reactionRows, mentionRows] = await Promise.all([
+		quotedIds.length > 0
+			? db
+					.select()
+					.from(wgChatMessages)
+					.where(and(eq(wgChatMessages.wgId, wg.id), inArray(wgChatMessages.id, quotedIds)))
+			: [],
 		db
 			.select({
 				messageId: wgChatReactions.messageId,
@@ -160,6 +172,7 @@ export const GET = withWgRoute('chat messages GET', async (req, { code }) => {
 	return NextResponse.json({
 		...chatMessagesReadPayload(pageRows, refreshedRows),
 		reads,
+		quoted: quotedRows.map(sanitizeChatMessageForRead),
 		...readMarkerPayload,
 		reactions: reactionRows,
 		mentions: mentionRows,

@@ -109,13 +109,16 @@ export default {
 	signOut: {
 		account: 'Konto abmelden',
 		everywhere: 'Auf allen Geräten abmelden',
+		everywhereTitle: 'Auf allen Geräten abmelden?',
+		everywhereText: 'Du meldest dich danach überall neu an, auch auf diesem Gerät.',
+		everywhereConfirm: 'Überall abmelden',
 		pending: 'Meldet ab…',
 		failed: 'Konto konnte nicht abgemeldet werden. Bitte versuche es erneut.',
 		pushNotice:
 			'Du bist abgemeldet, aber Push konnte auf diesem Browser nicht sicher beendet werden. Deaktiviere Website-Benachrichtigungen in den Browsereinstellungen.',
 	},
 	accountWgs: {
-		title: 'Deine WGs',
+		title: 'Deine anderen WGs',
 		addAnother: 'Weitere WG erstellen oder beitreten',
 	},
 	invites: {

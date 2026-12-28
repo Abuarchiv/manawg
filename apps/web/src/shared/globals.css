@@ -657,10 +657,11 @@ body:has(.story input:focus) [data-app-frame] {
 
 /* A time of day gone over with a marker. */
 .story-mark {
-	padding: 0.05em 0.2em;
+	padding: 0 0.2em;
 	margin: 0 -0.2em;
 	border-radius: 0.3em 0.1em 0.35em 0.15em;
-	background: rgb(255 255 255 / 0.6);
+	/* The box is taller than the line: its top would lie on the words above. */
+	background: linear-gradient(transparent 0.3em, rgb(255 255 255 / 0.6) 0.3em);
 	color: inherit;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;

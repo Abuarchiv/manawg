@@ -274,6 +274,20 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 
 - Web Push via `web-push` with VAPID keys; service worker `public/sw.js`. Subscriptions live in
   `push_subscriptions`; 404/410 responses delete the subscription.
+- The native apps use the same table: `transport` is `web`, `apns` or `fcm`, and for the latter two
+  `endpoint` holds the device token. `core/notifications/send-push.ts` picks the way per row,
+  `native-push.ts` talks to APNs (HTTP/2) and FCM v1 directly. A device reported as unregistered or
+  expired loses its row. A token refused as invalid loses it only once the service has accepted
+  another push of the same process: before that the refusal can be a wrong setting of ours, like any
+  other one. Chat, pinboard, calendar and supplies are not sent to phones. A device token moves to
+  the account that signs in on it, `POST /api/auth/sign-out` with `pushEndpoint` removes it, and
+  with `everywhere` every device of the account, browsers included. Both happen after the session
+  has ended; the answer carries `pushRemoved: false` when the database failed then or the session
+  was over before, and the app then unregisters the phone itself. `push_subscribe` asks Supabase
+  Auth whether the session still exists, because an access token outlives the sign-out.
+- `push_opt_in` belongs to the member, not to the device. A browser sends its endpoint in
+  `x-manawg-push-endpoint` when it reads the settings, and hands its subscription over again when
+  the answer says `deviceRegistered: false`.
 - `core/notifications/notification-dispatch.ts` `dispatchNotification` resolves active members,
   applies per-category preferences (`notify_*` columns), quiet hours (Berlin time, skipped for
   `urgent`) and `push_opt_in`, and sends in batches of 10. `dispatchNotificationSafely` adds a
@@ -284,7 +298,8 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   active member of another account is refused (`endpoint_owned`).
 - Payloads carry a relative `/wg/<code>/…` link, a TTL (12 h urgent, 24 h otherwise) and a
   10 s request timeout, so stale reminders are not delivered days later.
-- Without VAPID keys push is disabled. `VAPID_SUBJECT` (the contact for the push services) is
+- Without VAPID keys push to browsers is disabled; without `APNS_*` or `FCM_SERVICE_ACCOUNT` push to
+  that kind of phone is. `VAPID_SUBJECT` (the contact for the push services) is
   required when `NODE_ENV` is `production`; in development and tests, push is skipped without it.
 
 ## Privacy and observability

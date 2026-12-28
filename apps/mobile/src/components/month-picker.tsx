@@ -1,0 +1,173 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { berlinDayKey } from '@/core/utils/berlin-day';
+import { MS_PER_DAY } from '@/core/utils/time';
+import { weekdayIndex } from '@/features/chores/chore-week';
+import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
+import { Glyph } from '~/components/glyph';
+import { Tappable, Typography } from '~/components/ui';
+import { tapFeedback } from '~/lib/haptics';
+import { locale, useT } from '~/lib/i18n';
+import { TOUCH, useColors } from '~/lib/theme';
+
+const DAYS = 7;
+const DATE = 36;
+
+const longDay = dateTimeFormat(locale, {
+	weekday: 'long',
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+const monthName = dateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const noon = (dayKey: string) => new Date(`${dayKey}T12:00:00Z`);
+
+/** `month` is `YYYY-MM`. */
+function shiftMonth(month: string, by: number): string {
+	const date = noon(`${month}-01`);
+	date.setUTCMonth(date.getUTCMonth() + by);
+	return date.toISOString().slice(0, 7);
+}
+
+/** The days of a month in rows from Monday to Sunday; null fills up the first and the last one. */
+function weeksOf(month: string): (string | null)[][] {
+	const last = noon(`${shiftMonth(month, 1)}-01`).getTime() - MS_PER_DAY;
+	const cells: (string | null)[] = Array.from({ length: weekdayIndex(`${month}-01`) }, () => null);
+	for (let day = 1; day <= new Date(last).getUTCDate(); day++) {
+		cells.push(`${month}-${String(day).padStart(2, '0')}`);
+	}
+	while (cells.length % DAYS > 0) cells.push(null);
+	return Array.from({ length: cells.length / DAYS }, (_, row) =>
+		cells.slice(row * DAYS, (row + 1) * DAYS),
+	);
+}
+
+/** One month to pick a day from; `min` and `max` are the first and the last day on offer. */
+export function MonthPicker({
+	value,
+	onChange,
+	min,
+	max,
+}: {
+	/** The chosen day as `YYYY-MM-DD`; it may lie outside the days on offer. */
+	value: string;
+	onChange: (day: string) => void;
+	min?: string;
+	max?: string;
+}) {
+	const t = useT();
+	const colors = useColors();
+	const today = berlinDayKey(new Date());
+	const [month, setMonth] = useState((value || today).slice(0, 7));
+	const turn = (by: -1 | 1) => {
+		const target = shiftMonth(month, by);
+		const beyond = by < 0 ? min && target < min.slice(0, 7) : max && target > max.slice(0, 7);
+		return (
+			<Tappable
+				accessibilityRole="button"
+				accessibilityLabel={t(by < 0 ? 'events.month.previous' : 'events.month.next', {
+					month: monthName.format(noon(`${target}-01`)),
+				})}
+				accessibilityState={{ disabled: Boolean(beyond) }}
+				disabled={Boolean(beyond)}
+				onPress={() => {
+					tapFeedback();
+					setMonth(target);
+				}}
+				style={[styles.turn, beyond ? { opacity: 0.3 } : null]}
+			>
+				<Glyph name={by < 0 ? 'chevronLeft' : 'chevronRight'} size={20} color={colors.foreground} />
+			</Tappable>
+		);
+	};
+	const weeks = weeksOf(month);
+	return (
+		<View style={{ paddingBottom: 12 }}>
+			<View style={styles.head}>
+				<Typography accessibilityLiveRegion="polite" style={{ flex: 1 }}>
+					{monthName.format(noon(`${month}-01`))}
+				</Typography>
+				{turn(-1)}
+				{turn(1)}
+			</View>
+			<View
+				accessibilityElementsHidden
+				importantForAccessibility="no-hide-descendants"
+				style={styles.week}
+			>
+				{/* The first of January 2024 was a Monday. */}
+				{Array.from({ length: DAYS }, (_, index) => noon(`2024-01-0${index + 1}`)).map((date) => (
+					<View key={date.getTime()} style={styles.name}>
+						<Typography
+							variant="meta"
+							color="mutedForeground"
+							maxFontSizeMultiplier={1.3}
+							numberOfLines={1}
+						>
+							{shortWeekday(date, locale, 'UTC')}
+						</Typography>
+					</View>
+				))}
+			</View>
+			{weeks.map((week) => (
+				<View key={week.find((day) => day !== null)} style={styles.week}>
+					{week.map((day, index) => {
+						// biome-ignore lint/suspicious/noArrayIndexKey: an empty cell has nothing but its place
+						if (!day) return <View key={index} style={styles.day} />;
+						const off = (min !== undefined && day < min) || (max !== undefined && day > max);
+						const selected = day === value;
+						return (
+							<Tappable
+								key={day}
+								accessibilityRole="button"
+								accessibilityLabel={longDay.format(noon(day))}
+								accessibilityState={{ selected, disabled: off }}
+								disabled={off}
+								onPress={() => {
+									tapFeedback();
+									onChange(day);
+								}}
+								style={styles.day}
+							>
+								<View
+									style={[
+										styles.date,
+										selected
+											? { backgroundColor: colors.brand }
+											: day === today && { backgroundColor: colors.secondary },
+									]}
+								>
+									<Typography
+										variant={selected || day === today ? 'strong' : 'body'}
+										maxFontSizeMultiplier={1.2}
+										color={selected ? 'onBrand' : off ? 'mutedForeground' : 'foreground'}
+										style={off && !selected ? { opacity: 0.5 } : null}
+									>
+										{Number(day.slice(8))}
+									</Typography>
+								</View>
+							</Tappable>
+						);
+					})}
+				</View>
+			))}
+		</View>
+	);
+}
+
+const styles = StyleSheet.create({
+	head: { flexDirection: 'row', alignItems: 'center', minHeight: TOUCH },
+	turn: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' },
+	week: { flexDirection: 'row' },
+	name: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 4 },
+	day: { flex: 1, minWidth: 0, height: TOUCH, alignItems: 'center', justifyContent: 'center' },
+	date: {
+		width: DATE,
+		height: DATE,
+		borderRadius: DATE / 2,
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+});

@@ -13,16 +13,20 @@ import { calendarEntries, groupByDay } from '@/features/events/components/calend
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
 import type { EventOccurrence } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
+import { whenOnline } from '@/shared/lib/when-online';
 
 const EventCreateModal = dynamic(
-	() =>
+	whenOnline(() =>
 		import('@/features/events/components/EventCreateModal').then(
 			(module) => module.EventCreateModal,
 		),
+	),
 	{ ssr: false },
 );
 const EventSheet = dynamic(
-	() => import('@/features/events/components/EventSheet').then((module) => module.EventSheet),
+	whenOnline(() =>
+		import('@/features/events/components/EventSheet').then((module) => module.EventSheet),
+	),
 	{ ssr: false },
 );
 

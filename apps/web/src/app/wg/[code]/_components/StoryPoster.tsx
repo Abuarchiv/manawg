@@ -143,7 +143,8 @@ export function StoryPoster({
 			{/* With enlarged text the field takes the whole width and the way to the entry its own line. */}
 			<div className="relative flex flex-wrap items-end gap-[8px] px-[16px] pt-[12px] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] transition-opacity duration-150 group-data-held/story:opacity-0 group-data-held/story:delay-250">
 				{reply}
-				{story.href && (
+				{/* A done chore leads to its next round, which is somebody else's turn. */}
+				{story.href && story.kind !== 'chore' && (
 					<Button
 						nativeButton={false}
 						size="lg"

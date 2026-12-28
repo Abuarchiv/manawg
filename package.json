@@ -1,7 +1,7 @@
 {
 	"name": "manawg-app",
 	"private": true,
-	"version": "0.5.1",
+	"version": "0.6.0",
 	"license": "Apache-2.0",
 	"packageManager": "pnpm@9.15.9",
 	"engines": {
@@ -32,6 +32,6 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.3",
-		"knip": "^6.57.0"
+		"knip": "^6.58.0"
 	}
 }

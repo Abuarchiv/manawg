@@ -308,6 +308,7 @@ Every setting is in `.env`, described in [`.env.example`](../.env.example). Afte
 | `STORAGE_BUCKET` | no | Name of the image storage bucket, default `private-images`. Do not change it after the first start |
 | `GOOGLE_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_SECRET` | no | Google sign-in with your own OAuth client; redirect URI `<APP_URL>/auth/v1/callback`. Off by default, and the app then shows no Google buttons |
 | `VAPID_*` | no | Push notifications, see below |
+| `APPLE_APP_ID`, `ANDROID_CERT_SHA256`, `APNS_*`, `FCM_SERVICE_ACCOUNT` | no | Invitation links and push for your own build of the native apps, see [Native apps](#native-apps) |
 
 Optional features stay off without their settings, and the app keeps working:
 
@@ -635,6 +636,7 @@ Optional:
 | `GOOGLE_SIGN_IN` | `false` hides the Google buttons. Set it when you did not enable the Google provider (see [step 4](#4-configure-supabase-auth)); unset, they are shown |
 | `NEXT_PUBLIC_LEGAL_URL`, `NEXT_PUBLIC_SUPPORT_EMAIL` | See [Legal pages and support](#legal-pages-and-support) |
 | `NEXT_PUBLIC_MCP_URL` | See [AI agents](#ai-agents) |
+| `APPLE_APP_ID`, `ANDROID_CERT_SHA256`, `APNS_*`, `FCM_SERVICE_ACCOUNT` | See [Native apps](#native-apps) |
 
 Leave `NEXT_PUBLIC_POSTHOG_*` empty: product analytics stays off.
 Every variable is described in [`apps/web/.env.example`](../apps/web/.env.example).
@@ -686,6 +688,35 @@ To offer it on a Vercel deployment:
 
 The Docker setup does not include the MCP server; `NEXT_PUBLIC_MCP_URL` stays empty there.
 
+## Native apps
+
+`apps/mobile` is the source of the iPhone and Android app ([development](development.md#native-app)).
+An app always belongs to the one instance it was built for, so everything here concerns your own
+signed build. Without it, leave the variables empty: nothing changes for the web app.
+
+**Invitation links that open the app.** Set `APPLE_APP_ID` to `<TeamID>.com.manawg.app` and
+`ANDROID_CERT_SHA256` to the SHA-256 fingerprint of the certificate that signs the installed app
+(several separated by commas). The app container reads both at start and serves
+`/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`; without the variables
+both answer 404. A proxy in front must pass these paths on without a redirect. Apple fetches the file
+through its own cache, so set it before you install a build that uses it. Only `/invite/…` belongs to
+the app; sign-in links always return to the browser.
+
+**Push notifications.** The server sends straight to Apple and Google, without a service in between.
+Each platform works on its own, needs no image build and is off while its variables are empty. The
+Android app has to be built with `GOOGLE_SERVICES_JSON` of the same Firebase project
+([development](development.md#native-app)):
+
+| Variable | Value |
+| --- | --- |
+| `APNS_PRIVATE_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID` | iPhone: an APNs key from the Apple developer account. The key is the `.p8` file as one line of base64 (`base64 < AuthKey_XXXX.p8 \| tr -d '\n'`) |
+| `APNS_HOST` | Only for development builds from Xcode: `api.sandbox.push.apple.com` |
+| `FCM_SERVICE_ACCOUNT` | Android: the JSON key of a service account in your Firebase project, as one line of base64. The role "Firebase Cloud Messaging API Admin" is enough |
+
+Phones get news about chores, shopping, expenses and new flatmates. Chat, pinboard, calendar and
+supplies are not sent there, because the app has no screens for them. A half-filled APNs setup shows
+up as `native-push` under `degradedFeatures` in `/api/health`.
+
 ## Time zone
 
 Day and month boundaries, chore due dates, recurring entries, reminders and quiet hours follow
@@ -705,8 +736,10 @@ These apply to both ways. In Docker the settings are `LEGAL_URL` and `SUPPORT_EM
 - The "About ManaWG" ("Über ManaWG") link points to manawg.com, the project's site. The links to
   its product and guide pages appear only on the official instance.
 - `NEXT_PUBLIC_SUPPORT_EMAIL` receives the "Report a problem by email" ("Fehler per E-Mail
-  melden") reports. In Docker an empty `SUPPORT_EMAIL` falls back to `SMTP_ADMIN_EMAIL`. On Vercel
-  an unset value hides the report links.
+  melden") reports, and the reports members send about a flatmate or an entry
+  (`POST /api/wg/<code>/reports`): those are mailed with the reported text and are not stored. In
+  Docker an empty `SUPPORT_EMAIL` falls back to `SMTP_ADMIN_EMAIL`. On Vercel an unset value hides
+  the report links, and a content report answers `503 report_unavailable`.
 
 ## Troubleshooting
 
@@ -720,7 +753,7 @@ For the Docker setup. On Vercel, start with [Check the deployment](#7-check-the-
 | No sign-in code arrives | `docker compose logs auth` shows the SMTP error. Check the `SMTP_*` settings and the sender in `SMTP_ADMIN_EMAIL`; locally, look in Mailpit |
 | The invite step offers no email invitation, and `/api/health` lists `email` under `degradedFeatures` | The app has no usable mail setup. Docker: set `SMTP_*` and the sender `SMTP_ADMIN_EMAIL` in `.env`, then run `docker compose up -d`. Elsewhere: set `SMTP_*` or `RESEND_API_KEY` with `STATEMENT_EMAIL_FROM`, then redeploy. Invitation links can still be shared meanwhile |
 | Reminders or welcome mails never arrive | `docker compose logs app` shows `[mail] ... reason:` lines with the failure (for example `smtp_EAUTH`). The rows in `mail_log` with status `failed` carry the same text in `error` |
-| Push notifications are not delivered | Look for `web push failed status:403` or `status:401` in `docker compose logs app`, then check the VAPID keys and `VAPID_SUBJECT` |
+| Push notifications are not delivered | Look for `web push failed status:403` or `status:401` in `docker compose logs app`, then check the VAPID keys and `VAPID_SUBJECT`. `apns push failed` and `fcm push failed` concern the [native apps](#native-apps) |
 | A port is already in use | Set `HTTP_PORT` (see [Quick start](#quick-start)), `MAILPIT_PORT` for Mailpit, or `HTTPS_PORT` (see [Public instance with a domain](#public-instance-with-a-domain)) |
 | `password authentication failed` | `.env` does not match the database volume, see [What runs](#what-runs) |
 | Behind a proxy, sign-in or sign-up answers `403 cross_origin_blocked`, or everyone is rate limited at once | The proxy must send `Host`, `X-Forwarded-Proto` and `X-Forwarded-For` and be listed in `TRUSTED_PROXIES`, see [Reverse proxy examples](#reverse-proxy-examples) |

@@ -92,7 +92,7 @@ export function RecurringRow({
 								].join(', ')}
 							</span>
 						</span>
-						<span className="ml-auto flex flex-col items-end">
+						<span className="ml-auto flex flex-col items-end max-[350px]:max-w-[45%]">
 							<span className="text-body font-semibold whitespace-nowrap">
 								{money(recurringExpense.amountCents)}
 							</span>

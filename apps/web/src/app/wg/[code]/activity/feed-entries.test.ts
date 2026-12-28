@@ -221,6 +221,41 @@ test('shopping in a row becomes one entry, also across people', () => {
 	assert.equal(entries[0]?.joined, false);
 });
 
+test('several answers to an older post become one entry with everybody who answered', () => {
+	const answer = (id: string, who: typeof jonas) =>
+		item(id, 10, {
+			kind: 'audit',
+			change: 'answered',
+			subject: 'Wer hat Zeit?',
+			href: heating,
+			...who,
+		});
+	const entries = feed([answer('c', mina), answer('b', jonas), answer('a', mina)]);
+	assert.deepEqual(
+		entries.map((entry) => entry.item.id),
+		['c'],
+	);
+	assert.equal(entries[0]?.answers?.count, 3);
+	assert.deepEqual(entries[0]?.answers?.people.map(({ name }) => name).sort(), ['Jonas', 'Mina']);
+	assert.equal(feed([answer('only', mina)])[0]?.answers, undefined);
+
+	// Who answered last also marked the post as done: nobody's answer goes missing.
+	const resolved = item('r', 10, {
+		kind: 'audit',
+		change: 'resolved',
+		subject: 'Wer hat Zeit?',
+		href: heating,
+	});
+	for (const items of [
+		[resolved, answer('b', jonas), answer('a', mina)],
+		[answer('b', jonas), resolved, answer('a', mina)],
+	]) {
+		const mixed = feed(items);
+		assert.deepEqual(mixed.map((entry) => entry.item.id).sort(), ['b', 'r']);
+		assert.equal(mixed.find((entry) => entry.item.id === 'b')?.answers?.count, 2);
+	}
+});
+
 test('older days come week by week and no day is lost between them and the newest ones', () => {
 	const day = (date: string) => ({ date, entries: [] });
 	const { recent, weeks } = recentAndWeeks(

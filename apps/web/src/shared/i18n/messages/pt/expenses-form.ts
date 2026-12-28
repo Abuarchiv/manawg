@@ -96,7 +96,7 @@ export default {
 		amount: 'O valor ainda não está certo.',
 		open: 'Faltam {amount}',
 		tooMuch: '{amount} a mais',
-		ownShare: 'Falta a tua parte, porque o pagamento foi feito por {payer}.',
+		ownShare: 'Sem uma parte tua, só {payer} pode registar isto.',
 		uploading: 'O talão ainda está a carregar.',
 	},
 	intervals: {

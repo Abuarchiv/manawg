@@ -15,6 +15,7 @@ export default {
 		nothingOpenTitle: 'Nada pendiente',
 		nothingOpenHint: 'Lo resuelto o marcado como hecho desaparece del tablón.',
 		listAria: 'Publicaciones del tablón',
+		bringBack: 'Volver a ponerla en el tablón',
 		showMore: 'Mostrar más ({count})',
 		continueDraft: 'Continuar borrador',
 		addPost: 'Añadir publicación',

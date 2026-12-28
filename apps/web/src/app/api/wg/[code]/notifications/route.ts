@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import { db, wgMembers } from '@/core/db';
+import { db, pushSubscriptions, wgMembers } from '@/core/db';
 import { lockActiveAccountMember } from '@/core/db/account-deletion';
 import {
 	type IdempotentWriteResult,
@@ -13,6 +13,7 @@ import {
 	withIdempotentWrite,
 } from '@/core/db/idempotent-write';
 import { TransactionAbort, withTransaction } from '@/core/db/transaction';
+import { requireLiveSession } from '@/core/guards/require-live-session';
 import { requireWgMember } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
 import {
@@ -25,7 +26,7 @@ import {
 } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
 import { readIdempotencyKey } from '@/core/idempotency-store';
-import { checkEnv, runtimeEnv } from '@/core/infra/env';
+import { checkEnv, nativePushTransports, runtimeEnv } from '@/core/infra/env';
 import { logApiError } from '@/core/infra/observability';
 import {
 	dispatchNotification,
@@ -37,11 +38,8 @@ import {
 	chatLevelToColumns,
 } from '@/core/notifications/notification-preferences';
 import { checkRateLimit, notifTestLimiter, wgWriteLimiter } from '@/core/rate-limit';
-import {
-	pushAuthKeySchema,
-	pushEndpointSchema,
-	pushP256dhSchema,
-} from '@/core/validators/push-endpoint';
+import { pushSubscribeSchema, storedPushEndpointSchema } from '@/core/validators/push-endpoint';
+import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 import {
 	type NotificationSettingsUpdate,
 	type NotificationWriter,
@@ -74,15 +72,10 @@ const patchSchema = z.object({
 
 const postSchema = z.discriminatedUnion('action', [
 	z.object({ action: z.literal('test_notification') }),
-	z.object({
-		action: z.literal('push_subscribe'),
-		endpoint: pushEndpointSchema,
-		p256dh: pushP256dhSchema,
-		authKey: pushAuthKeySchema,
-	}),
+	pushSubscribeSchema,
 	z.object({
 		action: z.literal('push_unsubscribe'),
-		endpoint: z.string().url(),
+		endpoint: storedPushEndpointSchema,
 	}),
 ]);
 
@@ -111,9 +104,20 @@ export const GET = withWgRoute('notifications GET', async (req, { code }) => {
 		},
 	});
 	if (!member) return notFound('member_not_found');
+	const endpoint = req.headers.get(PUSH_ENDPOINT_HEADER);
+	const device =
+		endpoint &&
+		(await db.query.pushSubscriptions.findFirst({
+			where: and(
+				eq(pushSubscriptions.memberId, auth.member.memberId),
+				eq(pushSubscriptions.endpoint, endpoint),
+			),
+			columns: { id: true },
+		}));
 
 	return NextResponse.json({
 		pushOptIn: member.pushOptIn,
+		...(endpoint ? { deviceRegistered: Boolean(device) } : {}),
 		notifyAnnouncements: member.notifyAnnouncements,
 		notifyChores: member.notifyChores,
 		notifyExpenses: member.notifyExpenses,
@@ -130,6 +134,8 @@ export const GET = withWgRoute('notifications GET', async (req, { code }) => {
 		pushConfigured: !checkEnv(runtimeEnv()).degraded.some(
 			(entry) => entry.feature === 'push-notifications',
 		),
+		// `pushConfigured` stays about browsers, whose switch depends on it.
+		nativePush: nativePushTransports(process.env),
 	});
 });
 
@@ -223,7 +229,7 @@ export const PATCH = withWgRoute('notifications PATCH', async (req, { code }) =>
 			actorName: result.context.memberName,
 			metadata: {
 				notificationFields: result.context.changed,
-				pushOptIn: typeof update.pushOptIn === 'boolean' ? update.pushOptIn : undefined,
+				pushOptIn: result.context.changed.includes('pushOptIn') ? update.pushOptIn : undefined,
 				quietStartHour: update.quietStartHour,
 				quietEndHour: update.quietEndHour,
 			},
@@ -258,6 +264,9 @@ export const POST = withWgRoute('notifications POST', async (req, { code }) => {
 			await checkRateLimit(wgWriteLimiter, `push-subscribe:${wg.id}:${auth.member.memberId}`),
 		);
 		if (subscribeLimit) return subscribeLimit;
+		// A device signed out from elsewhere must not put its push back until its token expires.
+		const signedOut = await requireLiveSession(req, 'notifications POST');
+		if (signedOut) return signedOut;
 	}
 
 	type PostContext = Rejected | PushAuditContext;
@@ -314,9 +323,9 @@ export const POST = withWgRoute('notifications POST', async (req, { code }) => {
 				}
 				if (action.action === 'push_subscribe') {
 					const member = await subscribePush(tx, writer, {
+						transport: action.transport ?? 'web',
 						endpoint: action.endpoint,
-						p256dh: action.p256dh,
-						authKey: action.authKey,
+						...('p256dh' in action ? { p256dh: action.p256dh, authKey: action.authKey } : {}),
 						userAgent: req.headers.get('user-agent'),
 					});
 					return {

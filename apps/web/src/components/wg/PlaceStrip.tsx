@@ -17,6 +17,8 @@ export function PlaceStrip({
 	return (
 		<Link
 			href={href}
+			// Loaded ahead, so it also opens without a connection.
+			prefetch
 			className="@container flex min-w-0 items-center gap-4 mt-2 rounded-2xl bg-secondary py-2 pr-4 pl-4 outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 		>
 			<span className="flex min-w-0 flex-1 flex-col gap-0.5">

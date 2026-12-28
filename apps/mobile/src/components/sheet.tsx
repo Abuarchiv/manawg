@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SheetSnackbar } from '~/components/snackbar';
 import { CloseButton, Typography } from '~/components/ui';
 import { GUTTER, TOUCH } from '~/lib/theme';
 
@@ -10,11 +11,8 @@ export const SHEET_BODY = { paddingHorizontal: GUTTER, paddingTop: 28, paddingBo
 
 const IOS = Platform.OS === 'ios';
 
-/** Space above the header of every sheet, so it stands at the same place on each; on iOS it also clears the grabber. */
-export function useSheetHeaderTop() {
-	const insets = useSafeAreaInsets();
-	return IOS ? 20 : insets.top + 8;
-}
+/** Space above the header of a sheet that does not reach the status bar; on iOS it also clears the grabber. */
+export const SHEET_HEADER_TOP = 20;
 
 /** An iOS sheet starts this far below the top of the screen; an Android one fills it. */
 const SHEET_TOP = IOS ? (initialWindowMetrics?.insets.top ?? 0) + 10 : 0;
@@ -39,7 +37,7 @@ export function Sheet({
 }) {
 	const router = useRouter();
 	const insets = useSafeAreaInsets();
-	const headerTop = useSheetHeaderTop();
+	const headerTop = IOS ? SHEET_HEADER_TOP : insets.top + 8;
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={SHEET_TOP}>
 			<SheetHeader title={title} close={close} onClose={() => router.back()} top={headerTop} />
@@ -55,6 +53,7 @@ export function Sheet({
 					{footer}
 				</View>
 			) : null}
+			<SheetSnackbar />
 		</KeyboardAvoidingView>
 	);
 }

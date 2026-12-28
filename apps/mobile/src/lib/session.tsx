@@ -11,6 +11,8 @@ import {
 	useState,
 } from 'react';
 import { ApiError, api, setAccessHandlers } from '~/lib/api';
+import { forgetLocale } from '~/lib/locale-sync';
+import { forgetPush, pushToken } from '~/lib/push';
 
 export type Flat = { id: string; memberId: string; name: string; code: string };
 
@@ -33,6 +35,8 @@ type Session = {
 	refresh: (openCode?: string) => Promise<void>;
 	openFlat: (flat: Flat | null) => void;
 	signOut: () => Promise<void>;
+	/** Deletes the account; `pending` while the sign-in service has not confirmed it yet. */
+	deleteAccount: () => Promise<'completed' | 'pending'>;
 };
 
 const LAST_FLAT_KEY = 'manawg:last-flat';
@@ -51,11 +55,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		open.current = state.status === 'signedIn' ? state.flat : null;
 	}, [state]);
 
-	const endSession = useCallback(() => {
-		generation.current += 1;
-		queryClient.clear();
-		setState({ status: 'signedOut' });
-	}, [queryClient]);
+	/** `silence` when the server may still send push to this phone. */
+	const endSession = useCallback(
+		(silence = false) => {
+			generation.current += 1;
+			queryClient.clear();
+			void forgetPush(silence);
+			void forgetLocale();
+			setState({ status: 'signedOut' });
+		},
+		[queryClient],
+	);
 
 	const refresh = useCallback(
 		async (openCode?: string) => {
@@ -71,7 +81,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 				setState({ status: 'signedIn', flats, flat: flat ?? null });
 			} catch (error) {
 				if (current !== generation.current) return;
-				if (error instanceof ApiError && error.status === 401) endSession();
+				if (error instanceof ApiError && error.status === 401) endSession(true);
 				else
 					setState((previous) =>
 						previous.status === 'signedIn' ? previous : { status: 'unknown' },
@@ -128,22 +138,36 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	);
 
 	const signOut = useCallback(async () => {
-		await api('/api/auth/sign-out', { method: 'POST', body: {} });
+		const pushEndpoint = await pushToken();
+		const { pushRemoved } = await api<{ pushRemoved?: boolean }>('/api/auth/sign-out', {
+			method: 'POST',
+			body: pushEndpoint ? { pushEndpoint } : {},
+		});
 		await AsyncStorage.removeItem(LAST_FLAT_KEY);
+		endSession(pushRemoved === false);
+	}, [endSession]);
+
+	const deleteAccount = useCallback(async () => {
+		const { status } = await api<{ status: 'completed' | 'pending' }>('/api/account', {
+			method: 'DELETE',
+		});
+		// The answer took the session cookies back, so there is nothing left to sign out of.
+		void AsyncStorage.removeItem(LAST_FLAT_KEY);
 		endSession();
+		return status;
 	}, [endSession]);
 
 	useEffect(() => {
 		setAccessHandlers({
-			sessionEnded: endSession,
+			sessionEnded: () => endSession(true),
 			membershipLost: (memberId) => void leaveFlat(memberId),
 		});
 		void refresh();
 	}, [endSession, leaveFlat, refresh]);
 
 	const session = useMemo(
-		() => ({ state, refresh, openFlat, signOut }),
-		[state, refresh, openFlat, signOut],
+		() => ({ state, refresh, openFlat, signOut, deleteAccount }),
+		[state, refresh, openFlat, signOut, deleteAccount],
 	);
 	return <SessionContext value={session}>{children}</SessionContext>;
 }

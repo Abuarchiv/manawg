@@ -12,6 +12,7 @@ import {
 	announcementEditError,
 } from '@/features/announcements/announcement-errors';
 import { deliveryWarning } from '@/features/announcements/announcement-warning';
+import { isAnnouncementArchived } from '@/features/announcements/announcement-workflow';
 import type { CommentOverrides } from '@/features/announcements/comment-overrides';
 import type {
 	Announcement,
@@ -113,9 +114,13 @@ export function useAnnouncementActions(
 		);
 	}
 
-	function setStatus(id: string, status: AnnouncementStatus, onSuccess?: () => void): void {
+	async function setStatus(
+		id: string,
+		status: AnnouncementStatus,
+		onSuccess?: () => void,
+	): Promise<boolean> {
 		const pendingKey = `${id}:status`;
-		if (isPending(pendingKey)) return;
+		if (isPending(pendingKey)) return false;
 		const rollback = captureFields(id, ['status', 'resolvedAt', 'resolvedByMemberId']);
 		const resolved = status === 'resolved';
 		updateItem(id, (item) => ({
@@ -124,17 +129,26 @@ export function useAnnouncementActions(
 			resolvedAt: resolved ? new Date().toISOString() : null,
 			resolvedByMemberId: resolved ? identity.memberId : null,
 		}));
-		void patchAnnouncement(id, { status }, pendingKey, rollback, onSuccess);
+		return patchAnnouncement(id, { status }, pendingKey, rollback, onSuccess);
 	}
 
 	/** A resolved post is gone from the board, so the toast about it brings the way back. */
 	function resolve({ id }: Announcement): void {
 		// Success toast only after the server responds, otherwise it contradicts the rollback on errors.
-		setStatus(id, 'resolved', () =>
+		void setStatus(id, 'resolved', () =>
 			toast.success(render({ key: 'pinboard.notices.resolved' }), {
-				action: { label: tShell('undo'), onAction: () => setStatus(id, 'open') },
+				action: { label: tShell('undo'), onAction: () => void setStatus(id, 'open') },
 			}),
 		);
+	}
+
+	/** The post as it was before somebody resolved it or the viewer ticked it off. */
+	async function bringBack(post: Announcement): Promise<boolean> {
+		if (post.status === 'resolved' && !(await setStatus(post.id, 'open'))) return false;
+		if (!isAnnouncementArchived({ ...post, status: 'open' }, Date.now())) return true;
+		for (const reaction of post.myReactions)
+			if (reaction !== 'take' && !(await toggleReaction(post, reaction))) return false;
+		return true;
 	}
 
 	/** Text and type of a manual post; the editor closes, or stays and shows the error itself. */
@@ -260,6 +274,7 @@ export function useAnnouncementActions(
 	return {
 		togglePinned,
 		resolve,
+		bringBack,
 		editAnnouncement,
 		toggleReaction,
 		addComment: comments.addComment,

@@ -20,6 +20,7 @@ export default {
 		noticeboardOpen: 'Publicação em aberto no quadro',
 		recurringDue: 'Despesa fixa, {due}',
 		recurring: 'Despesa fixa',
+		recurringSum: '{self, select, yes {Pagas {amount}} other {{name} paga {amount}}}, {due}',
 		youOwe: 'Deves a',
 		youGet: 'Recebes',
 		fromPeople: 'de {names}',

@@ -19,7 +19,7 @@ function LandedPhoto({ item }: { item: ShoppingItem }) {
 		() => Date.now() - Date.parse(item.boughtAt ?? '') < JUST_NOW_MS,
 	);
 	return (
-		<li
+		<span
 			// Landed for good: a photo that changes its place would otherwise land once more.
 			onAnimationEnd={() => setLanding(false)}
 			className={cn(
@@ -28,7 +28,7 @@ function LandedPhoto({ item }: { item: ShoppingItem }) {
 			)}
 		>
 			<GroceryPhoto name={item.name} box={40} />
-		</li>
+		</span>
 	);
 }
 
@@ -48,26 +48,41 @@ function DismissButton({ onClick, className }: { onClick: () => void; className?
 }
 
 /** On top of the input while shopping: what is already in the cart, and the expense for it. */
-export function CartTray({ purchases }: { purchases: FreshPurchases }) {
+export function CartTray({
+	purchases,
+	onShow,
+}: {
+	purchases: FreshPurchases;
+	/** Shows what is in the cart, where a wrong tick can be taken back. */
+	onShow: () => void;
+}) {
 	const t = useTranslations('shopping.receipt');
 	const { items, href, onOpen, dismiss } = purchases;
 	return (
 		<div className={cn('@container', styles.cart)}>
-			{/* The bar is fixed, so with large text it keeps to one row: the photos go first. */}
+			{/* The bar is fixed, so with large text it keeps to one row: first the words go, then the photos. */}
 			<div className="flex items-center justify-end pb-1.5 pl-1">
-				<div className="mr-auto flex min-w-0 items-center gap-1.5 @max-[13rem]:sr-only">
-					<ul aria-hidden className="flex shrink-0 items-center">
+				<span className="sr-only @min-[13rem]:hidden">{t('inCart', { count: items.length })}</span>
+				<button
+					type="button"
+					tabIndex={0}
+					aria-label={t('inCart', { count: items.length })}
+					onClick={onShow}
+					className="mr-auto flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-on-brand motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97] @max-[13rem]:hidden"
+				>
+					<span aria-hidden className="flex shrink-0 items-center">
 						{items.slice(0, TRAY_PHOTOS).map((item) => (
 							<LandedPhoto key={item.id} item={item} />
 						))}
-					</ul>
+					</span>
 					<span
 						key={items.length}
 						className="text-sm leading-tight font-bold whitespace-nowrap max-[350px]:text-xs motion-safe:animate-in motion-safe:zoom-in-90"
 					>
-						{t('inCart', { count: items.length })}
+						<span className="@max-[20rem]:hidden">{t('inCart', { count: items.length })}</span>
+						<span className="@min-[20rem]:hidden">{items.length}</span>
 					</span>
-				</div>
+				</button>
 				<Link
 					href={href}
 					onClick={onOpen}

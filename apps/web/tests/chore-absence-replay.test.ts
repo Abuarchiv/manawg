@@ -11,6 +11,7 @@ const nextId = '910a55a3-1a79-450d-9922-38a0de395daa';
 type Row = Record<string, any>;
 
 const tables = {
+	announcements: { name: 'announcements' },
 	chores: { name: 'chores' },
 	choreCompletions: { name: 'choreCompletions' },
 	memberAbsences: { name: 'memberAbsences' },
@@ -244,6 +245,7 @@ mock.module('@/core/utils/berlin-day', {
 mock.module('@/features/chores/chore-fairness', {
 	namedExports: { computeOpenGapsByMember: () => new Map() },
 });
+mock.module('@/features/chores/chore-week', { namedExports: { weekdayIndex: () => 0 } });
 mock.module('@/features/chores/chore-recurrence', {
 	namedExports: { computeNextDueAt: () => new Date() },
 });
@@ -254,6 +256,7 @@ mock.module('drizzle-orm', {
 		asc: (value: unknown) => value,
 		desc: (value: unknown) => value,
 		eq: parts,
+		getTableColumns: (table: unknown) => table,
 		gt: parts,
 		gte: parts,
 		inArray: parts,

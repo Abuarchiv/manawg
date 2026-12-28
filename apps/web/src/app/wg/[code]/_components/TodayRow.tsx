@@ -105,9 +105,11 @@ export function TodayRow({
 					</span>
 					<span className="flex min-w-0 flex-1 flex-col">
 						<span className="line-clamp-2 text-body font-semibold break-words hyphens-auto @max-[14rem]:line-clamp-none">
-							{sum ? `${title} ${text(item.detail)}` : title}
+							{sum && !item.sum ? `${title} ${text(item.detail)}` : title}
 						</span>
-						<span className="text-meta text-muted-foreground">{sum ?? text(item.detail)}</span>
+						<span className="text-meta text-muted-foreground">
+							{item.sum ? text(item.sum) : (sum ?? text(item.detail))}
+						</span>
 					</span>
 				</Link>
 				{isFreeDueChore(item) && <TakeOverButton item={item} title={title} />}

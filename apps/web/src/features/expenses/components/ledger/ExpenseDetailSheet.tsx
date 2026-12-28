@@ -118,6 +118,11 @@ export function ExpenseDetailSheet({
 		memberIds,
 		currentMemberId,
 	);
+	const owed = splits.filter(
+		({ debtorMemberId, amountCents }) =>
+			debtorMemberId !== expense.paidByMemberId && amountCents > 0,
+	);
+	const allOffset = owed.length > 1 && owed.every(({ id: splitId }) => offsetShares.has(splitId));
 
 	return (
 		<Drawer open={open} onOpenChange={(next) => !next && onClose()}>
@@ -187,7 +192,7 @@ export function ExpenseDetailSheet({
 													: split.settledAt !== null
 														? t('statusPaid')
 														: offsetShares.has(split.id)
-															? t('statusOffset')
+															? !allOffset && t('statusOffset')
 															: isPayer
 																? t('statusOpenToYou')
 																: t('statusOpen')
@@ -206,6 +211,9 @@ export function ExpenseDetailSheet({
 										onAsk={() => onAskSettle(expense, split)}
 									/>
 								))}
+								{allOffset && (
+									<li className="pt-1 text-meta text-muted-foreground">{t('statusOffset')}</li>
+								)}
 							</ul>
 						)}
 
@@ -335,7 +343,8 @@ function ShareRow({
 	isMe: boolean;
 	isPayerShare: boolean;
 	amount: string;
-	status: string;
+	/** Missing when all shares have the same and it stands once below them. */
+	status: string | false;
 	canSettle: boolean;
 	/** Why it could not be changed just now. */
 	error: string | undefined;
@@ -351,7 +360,7 @@ function ShareRow({
 			<MemberAvatar name={name} size={40} />
 			<span className="flex min-w-[min(100%,5rem)] flex-1 basis-20 flex-col">
 				<span className="text-body font-semibold [overflow-wrap:anywhere]">{who}</span>
-				<span className="text-meta text-muted-foreground">{status}</span>
+				{status && <span className="text-meta text-muted-foreground">{status}</span>}
 			</span>
 			<span className="ml-auto text-body font-semibold whitespace-nowrap">{amount}</span>
 			{!isPayerShare && canSettle && split.amountCents > 0 && (

@@ -257,6 +257,46 @@ test.describe('settings notifications responsive', () => {
 		await settings.getByRole('button', { name: 'Themen und Ruhezeit' }).click();
 		await expect(settings.getByRole('switch', { name: 'Einkäufe', exact: true })).toBeEnabled();
 	});
+
+	test('a browser the server no longer knows is registered again although another device is', async ({
+		page,
+	}) => {
+		test.setTimeout(120_000);
+		const endpoint = 'https://fcm.googleapis.com/fcm/send/this-browser';
+		const registered = new Set<string>();
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/notifications`, async (route) => {
+			const request = route.request();
+			if (request.method() === 'POST') registered.add(request.postDataJSON().endpoint);
+			const asked = request.headers()['x-manawg-push-endpoint'];
+			await route.fulfill({
+				json:
+					request.method() === 'GET'
+						? {
+								pushOptIn: true,
+								...(asked ? { deviceRegistered: registered.has(asked) } : {}),
+								notifyChatLevel: 'all',
+								choreReminderLeadDays: 0,
+								quietStartHour: null,
+								quietEndHour: null,
+								pushConfigured: true,
+							}
+						: { ok: true },
+			});
+		});
+		await page.addInitScript((url) => {
+			const subscription = {
+				endpoint: url,
+				toJSON: () => ({ endpoint: url, keys: { p256dh: 'p', auth: 'a' } }),
+			};
+			Object.defineProperty(navigator.serviceWorker, 'getRegistration', {
+				value: async () => ({ pushManager: { getSubscription: async () => subscription } }),
+			});
+		}, endpoint);
+		await setupMember(page);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#notifications`);
+		await expect.poll(() => [...registered], { timeout: 60_000 }).toEqual([endpoint]);
+		await expect(page.getByRole('switch', { name: 'Push auf diesem Gerät' })).toBeChecked();
+	});
 });
 
 test.describe('settings offline queue responsive', () => {

@@ -15,6 +15,8 @@ import { hop, photoOf } from './shelf-motion';
 export interface ShoppingMarks {
 	/** Who put an open entry on the list, by normalized name; undefined until the list has loaded. */
 	listed: ReadonlyMap<string, string> | undefined;
+	/** Normalized names somebody bought in the last hours; the stock may not know it yet. */
+	bought: ReadonlySet<string>;
 	/** Normalized names on their way to the server. */
 	adding: ReadonlySet<string>;
 	addToList: (item: InventoryItemDto) => void;
@@ -27,13 +29,11 @@ export function ListedBy({ memberId }: { memberId: string }) {
 	const { members, identity } = useWg();
 	const member = members.length > 1 ? members.find((other) => other.id === memberId) : undefined;
 	return (
-		<span className="inline-flex min-w-0 items-center gap-1 text-meta font-semibold motion-safe:animate-in motion-safe:fade-in-0">
-			{/* Pixels like the avatar, so the check does not grow over the face with large text. */}
-			<span className="flex shrink-0 items-center">
+		<span className="inline-flex min-w-0 items-center gap-1 text-meta font-semibold max-[350px]:text-xs motion-safe:animate-in motion-safe:fade-in-0">
+			{/* Very narrow, the words need the room; the name is read out below. */}
+			<span className="flex shrink-0 items-center gap-0.5 max-[350px]:hidden">
 				{member && <MemberAvatar name={member.name} size={20} />}
-				<span
-					className={`flex size-[20px] items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50 ${member ? '-ml-[4px] ring-2 ring-background' : ''}`}
-				>
+				<span className="flex size-[20px] items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50">
 					<CheckIcon
 						aria-hidden
 						className="size-[14px] transition-[stroke-dashoffset] delay-75 duration-300 [stroke-dasharray:24] motion-safe:starting:[stroke-dashoffset:24]"
@@ -79,6 +79,13 @@ export function ListMark({
 	}, [memberId, item.id]);
 
 	if (!marks.listed || memberId !== undefined) return null;
+	if (marks.bought.has(name)) {
+		return (
+			<span className={cn('flex items-center px-2 text-meta text-muted-foreground', className)}>
+				{t('bought')}
+			</span>
+		);
+	}
 	return (
 		<Button
 			type="button"

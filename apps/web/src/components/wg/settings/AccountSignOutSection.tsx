@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { rememberLogoutNotice } from '@/components/entry/LogoutNotice';
 import { useConfirmLogoutDiscard } from '@/components/entry/use-confirm-logout-discard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { RowButton } from '@/components/wg/settings/rows';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
@@ -18,6 +19,7 @@ export function AccountSignOutSection({
 }) {
 	const t = useTranslations('settings.signOut');
 	const { confirmDiscard, dialog } = useConfirmLogoutDiscard();
+	const [everywhereAsked, setEverywhereAsked] = useState(false);
 	const [accountSignOutPending, setAccountSignOutPending] = useState<'here' | 'everywhere' | null>(
 		null,
 	);
@@ -62,7 +64,7 @@ export function AccountSignOutSection({
 				label={accountSignOutPending === 'here' ? t('pending') : t('account')}
 			/>
 			<RowButton
-				onClick={() => void handleAccountSignOut(true)}
+				onClick={() => setEverywhereAsked(true)}
 				disabled={accountSignOutPending !== null}
 				label={accountSignOutPending === 'everywhere' ? t('pending') : t('everywhere')}
 			/>
@@ -71,6 +73,14 @@ export function AccountSignOutSection({
 					<AlertDescription>{accountSignOutError}</AlertDescription>
 				</Alert>
 			)}
+			<ConfirmDialog
+				open={everywhereAsked}
+				onClose={() => setEverywhereAsked(false)}
+				onConfirm={() => void handleAccountSignOut(true)}
+				title={t('everywhereTitle')}
+				description={t('everywhereText')}
+				confirmLabel={t('everywhereConfirm')}
+			/>
 			{dialog}
 		</div>
 	);

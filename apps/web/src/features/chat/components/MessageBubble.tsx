@@ -11,6 +11,7 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import { CHAT_BODY_MAX } from '../chat-pure';
 import { parseStoryReply } from '../chat-story';
 import type { BubbleMessage, ReactionSummary } from '../chat-types';
@@ -26,7 +27,7 @@ import { UnsentNote } from './UnsentNote';
 
 const loadOverlays = () => import('./MessageOverlays').then((module) => module.MessageOverlays);
 // Without `ssr: false` it has no Suspense boundary of its own, and the first menu blanks the whole chat.
-const MessageOverlays = dynamic(loadOverlays, { ssr: false });
+const MessageOverlays = dynamic(whenOnline(loadOverlays), { ssr: false });
 
 /** A message younger than this when it first renders was just sent or received and slides in. */
 const FRESH_MS = 10_000;
@@ -281,8 +282,9 @@ export const MessageBubble = memo(function MessageBubble({
 					>
 						<div
 							data-slot="bubble-content"
+							// The one layer for bubble and button: links and quotes inside must reach above the button.
 							// No text selection or iOS callout: a long press opens the menu instead.
-							className="relative max-w-full min-w-0 select-none [-webkit-touch-callout:none] motion-safe:transition-transform motion-safe:duration-150 motion-safe:has-[>button:active]:scale-[0.98]"
+							className="relative isolate max-w-full min-w-0 select-none [-webkit-touch-callout:none] motion-safe:transition-transform motion-safe:duration-150 motion-safe:has-[>button:active]:scale-[0.98]"
 						>
 							<BubbleBody
 								{...bubble}

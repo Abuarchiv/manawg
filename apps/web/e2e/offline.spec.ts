@@ -155,6 +155,25 @@ test.describe('wg cached fetch', () => {
 		},
 	];
 
+	test('a page opened for the first time without a connection stands, and its sheet follows', async ({
+		context,
+		page,
+	}) => {
+		await setupMember(page);
+		await navigateToFeature(page, `/wg/${SHARE_CODE}/shopping`);
+		await dismissOnboarding(page);
+		// The nav fetches the pages behind it, but not the closed sheets on them.
+		await page.waitForLoadState('networkidle');
+		await context.setOffline(true);
+		await page.getByRole('navigation').getByRole('link', { name: /^Plan/ }).click();
+		await expect(page.getByRole('heading', { name: 'Putzplan', exact: true })).toBeVisible();
+		await page.getByRole('button', { name: 'Neu', exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Aufgabe' }).click();
+		await expect(page.getByRole('dialog', { name: 'Neue Putzaufgabe' })).toBeHidden();
+		await context.setOffline(false);
+		await expect(page.getByRole('dialog', { name: 'Neue Putzaufgabe' })).toBeVisible();
+	});
+
 	test('cached shopping content stays visible while a revisit is revalidating', async ({
 		page,
 	}) => {

@@ -144,6 +144,17 @@ test.describe('chat edit focus', () => {
 		await expect(second.message).not.toContainText('bearbeitet');
 	});
 
+	test('a tap on a quote jumps to the message and opens no menu', async ({ page }) => {
+		await setupMember(page);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/chat`);
+		await dismissOnboarding(page);
+		const quote = page.locator(`#message-${MESSAGE_ID}`).getByRole('button', { name: /^Zu/ });
+		// A real click: something above the quote would take it.
+		await quote.click();
+		await expect(page.locator('#message-1c2c9254-5945-4774-9f03-d12e772d3a6f')).toBeInViewport();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
 	test('a vanished reply target tells how to continue and gives the text back', async ({
 		page,
 	}) => {
