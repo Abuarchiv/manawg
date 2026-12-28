@@ -4,7 +4,7 @@
 // theme shipped --input: oklch(0.922 0 0) and --ring: oklch(0.708 0 0) in light mode,
 // which only reach 1.26:1 and 2.59:1 against a white page/card background. That made
 // unfocused text-input borders and the unchecked Switch's track/thumb boundary (which
-// is filled with --input, see components/animate-ui/components/base/switch.tsx) and
+// is filled with --input, see components/ui/switch.tsx) and
 // the focus-visible ring (--ring) nearly invisible in light mode. Dark mode already
 // passed (--input/--ring are darker there) and must stay that way.
 //

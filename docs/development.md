@@ -17,7 +17,7 @@ apps/web/
   src/features/   vertical slices (chat, chores, events, expenses, inventory, announcements, shopping)
                   a feature may import components/, core/, shared/ and itself, never another feature
                   features/<x>/server/ holds database and server-only code (import 'server-only')
-  src/components/ reusable UI: ui/ (shadcn), animate-ui/ (motion variants), app/ (shell, PWA, theme), wg/ (WG-wide),
+  src/components/ reusable UI: ui/ (shadcn), app/ (shell, PWA, theme), wg/ (WG-wide),
                   auth/ (sign-in, sign-up, password-reset forms), brand/ (splash screen), entry/ (signed-out entry app, WG welcome)
   src/i18n/       next-intl request configuration and message types
   src/fixtures/   in-memory fixture build for e2e (see Fixture mode); only src/app/ imports it

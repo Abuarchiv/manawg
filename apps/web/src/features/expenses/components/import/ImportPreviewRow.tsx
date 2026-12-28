@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { memo } from 'react';
-import { Checkbox } from '@/components/animate-ui/components/base/checkbox';
+import { Checkbox } from '@/components/ui/checkbox';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatEuroCents } from '@/core/utils/money';

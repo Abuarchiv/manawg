@@ -20,8 +20,5 @@
 		"hooks": "@/core/hooks"
 	},
 	"menuColor": "default",
-	"menuAccent": "subtle",
-	"registries": {
-		"@animate-ui": "https://animate-ui.com/r/{name}.json"
-	}
+	"menuAccent": "subtle"
 }

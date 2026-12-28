@@ -2,8 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Collapsible, CollapsiblePanel } from '@/components/animate-ui/primitives/base/collapsible';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Collapsible, CollapsiblePanel } from '@/components/ui/collapsible';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -18,8 +18,6 @@ import { RemindButton } from './RemindButton';
 import { SettlementShares } from './SettlementShares';
 import { useDebtSettlement } from './use-debt-settlement';
 
-/** What the answer of the server adds unfolds. */
-const UNFOLD = { duration: 0.25, ease: 'easeOut' } as const;
 /** The unfolding panel clips its edges; focus rings need room inside it. */
 const RING_ROOM = '-m-2 p-2';
 
@@ -160,10 +158,7 @@ export function SettlementSheet({
 						)}
 					>
 						<Collapsible open={preview !== null} className="empty:hidden">
-							<CollapsiblePanel
-								transition={UNFOLD}
-								className={cn('flex flex-col gap-3', RING_ROOM)}
-							>
+							<CollapsiblePanel className={cn('flex flex-col gap-3', RING_ROOM)}>
 								{hasChoice && (
 									<AmountChoice
 										legend={t('howMuch', people)}

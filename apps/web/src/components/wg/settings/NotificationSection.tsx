@@ -1,12 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Switch } from '@/components/animate-ui/components/base/switch';
 import { InstallButton } from '@/components/app/InstallButton';
 import { Button } from '@/components/ui/button';
 import { BellOffIcon, ChevronDownIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
 import { Fold } from '@/components/wg/Fold';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { QuietHours } from '@/components/wg/settings/QuietHours';

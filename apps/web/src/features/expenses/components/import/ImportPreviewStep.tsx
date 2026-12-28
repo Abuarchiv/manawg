@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { type ReactNode, type Ref, useId } from 'react';
-import { Switch } from '@/components/animate-ui/components/base/switch';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import { UNKNOWN_NAME } from '@/features/expenses/import-parsers';

@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { Switch } from '@/components/animate-ui/components/base/switch';
+import { Switch } from '@/components/ui/switch';
 import { SelectRow } from '@/components/wg/SelectRow';
 import { Group } from '@/components/wg/settings/rows';
 
