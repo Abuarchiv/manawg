@@ -112,8 +112,11 @@ export function SheetSnackbar() {
 /** The notice itself, `rest` above the bottom edge or just above the keyboard. */
 function NoticeBar({ rest, lift = 0 }: { rest: number; lift?: number }) {
 	const { notice, keyboard, dismiss } = use(ShownContext);
+	const insets = useSafeAreaInsets();
 	const colors = useColors();
 	const action = notice?.action;
+	// Android measures the keyboard from the navigation bar, not from the edge of the screen.
+	const keys = keyboard && Platform.OS === 'android' ? keyboard + insets.bottom : keyboard;
 	return (
 		// Placed by a view of its own, which must not be flattened away: when a sheet closes, the page
 		// sets its lift while the notice fades in, and a view that is being animated misses that.
@@ -124,7 +127,7 @@ function NoticeBar({ rest, lift = 0 }: { rest: number; lift?: number }) {
 				position: 'absolute',
 				left: GUTTER,
 				right: GUTTER,
-				bottom: Math.max(keyboard + 12, rest) + lift,
+				bottom: Math.max(keys + 12, rest) + lift,
 			}}
 		>
 			{notice ? (

@@ -59,7 +59,6 @@ const nl: NativeMessages = {
 	invite: 'Kom bij ons huis “{name}”: {url}',
 	flatAndAccount: 'Huis en account',
 	enterCode: 'Code invoeren',
-	codeSentTo: 'Verzonden naar {email}',
 	codeSpam: 'Niets ontvangen? Kijk in je spammap.',
 	codeWrong: 'De code klopt niet of is verlopen. Controleer hem of vraag zo meteen een nieuwe aan.',
 	passwordWrong: 'Het e-mailadres of wachtwoord klopt niet. Je kunt ook met een code inloggen.',

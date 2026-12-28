@@ -58,7 +58,6 @@ const pl: NativeMessages = {
 	invite: 'Dołącz do naszego mieszkania „{name}”: {url}',
 	flatAndAccount: 'Mieszkanie i konto',
 	enterCode: 'Wpisz kod',
-	codeSentTo: 'Wysłano na {email}',
 	codeSpam: 'Nic nie ma? Sprawdź folder spam.',
 	codeWrong: 'Kod jest błędny lub wygasł. Sprawdź go albo za chwilę poproś o nowy.',
 	passwordWrong: 'Adres e-mail lub hasło jest nieprawidłowe. Możesz też zalogować się kodem.',

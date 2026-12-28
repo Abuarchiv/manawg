@@ -22,8 +22,10 @@ import { TakeOverButton, useBesideTakeOver } from '~/components/take-over';
 import { Button, nameLines, Row, RowWords, Tappable, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
+import { pushTarget } from '~/lib/push-target';
 import { useFlat } from '~/lib/session';
 import { TOUCH } from '~/lib/theme';
+import { useNow, useToday } from '~/lib/use-today';
 
 /** Rows shown before "show more"; what the member owes is never folded away. */
 const ROWS_VISIBLE = 3;
@@ -78,6 +80,7 @@ function TodayRow({
 	const t = useT();
 	const router = useRouter();
 	const besideTakeOver = useBesideTakeOver();
+	const today = useToday();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
 	const detail = typeof item.detail === 'string' ? item.detail : t(item.detail);
 	// "You owe Lena" and the sum belong together; the sum goes below.
@@ -152,7 +155,7 @@ function TodayRow({
 				<Tappable
 					accessibilityRole="button"
 					accessibilityLabel={t(
-						`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt).action}`,
+						`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt, today).action}`,
 						{ title: chore.title },
 					)}
 					accessibilityState={{ busy: done, disabled: done }}
@@ -258,6 +261,7 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 	const t = useT();
 	const router = useRouter();
 	const flat = useFlat();
+	const now = useNow();
 	const deeds = stories
 		.filter(
 			(story): story is Story & { kind: keyof typeof FEED_PLACE } => story.kind !== 'announcement',
@@ -269,6 +273,8 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 			<View>
 				{deeds.map((story) => {
 					const own = story.memberId === flat.memberId;
+					// A done round or a purchase has no sheet of its own.
+					const entry = story.kind === 'expense' ? pushTarget(story.href ?? '')?.route : undefined;
 					const who = own ? t('home.stories.you') : story.memberName;
 					// Several things of a hidden person read the same.
 					const subjects = listFormat(locale).format([...new Set(story.subjects)]);
@@ -276,13 +282,13 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 					return (
 						<Row
 							key={`${story.memberId}:${story.timestamp}`}
-							onPress={() => router.navigate(FEED_PLACE[story.kind])}
+							onPress={() => router.navigate(entry ?? FEED_PLACE[story.kind])}
 							label={`${subjects}, ${who} ${did}`}
 						>
 							<PersonThing things={storyThings(story)} name={story.memberName} />
 							<RowWords
 								title={subjects}
-								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, Date.now(), locale))}`}
+								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, now, locale))}`}
 							/>
 							{story.amountCents === undefined ? null : (
 								<Typography variant="amount">

@@ -16,6 +16,7 @@ import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { FACE, TOUCH, useColors } from '~/lib/theme';
+import { useToday } from '~/lib/use-today';
 
 type ChoreRowProps = {
 	chore: Chore;
@@ -37,13 +38,14 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 	const { find } = usePeople();
 	const { fontScale } = useWindowDimensions();
 	const besideTakeOver = useBesideTakeOver();
+	const today = useToday();
 	const assignee = find(chore.assignedMemberId);
-	const overdue = getChoreStatus(chore.nextDueAt).state === 'overdue';
-	const when = choreWhen(chore, dated, t);
+	const overdue = getChoreStatus(chore.nextDueAt, today).state === 'overdue';
+	const when = choreWhen(chore, dated, t, today);
 	const detail = assignee
 		? `${assignee.id === flat.memberId ? t('native.you') : assignee.name}, ${when}`
 		: overdue
-			? t('chores.row.freeSince', rowDue(chore.nextDueAt))
+			? t('chores.row.freeSince', rowDue(chore.nextDueAt, today))
 			: `${t('chores.row.free')}, ${when}`;
 	const words = <RowWords title={chore.title} detail={detail} />;
 	if (lead) {
@@ -87,7 +89,7 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 			</PersonPanel>
 		);
 	}
-	const open = !done && needsSomeone(chore, flat.memberId);
+	const open = !done && needsSomeone(chore, flat.memberId, today);
 	return (
 		<Row style={open && { flexWrap: 'wrap' }}>
 			<OpenChore id={chore.id} disabled={done} style={open && besideTakeOver}>
@@ -171,7 +173,7 @@ function OpenChore({
 
 function useCompleteLabel(chore: Chore) {
 	const t = useT();
-	const { action } = getChoreStatus(chore.nextDueAt);
+	const { action } = getChoreStatus(chore.nextDueAt, useToday());
 	return t(`chores.completeDialog.trigger.${action}`, { title: chore.title });
 }
 

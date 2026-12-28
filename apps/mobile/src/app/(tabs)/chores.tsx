@@ -34,6 +34,7 @@ import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE, useColors } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
+import { useToday } from '~/lib/use-today';
 
 /** "Next" covers this many days; what is planned for later is one tap away. */
 const NEAR_DAYS = 7;
@@ -57,8 +58,9 @@ export default function Chores() {
 	const [day, setDay] = useState<string | null>(null);
 	/** The week strip shows the next week. */
 	const [turned, setTurned] = useState(false);
+	const today = useToday();
 	const all = chores.data?.chores ?? [];
-	const [thisWeek = [], nextWeek = []] = planWeeks(all, chores.data?.weekCompletions);
+	const [thisWeek = [], nextWeek = []] = planWeeks(all, chores.data?.weekCompletions, today);
 	const week = turned ? nextWeek : thisWeek;
 	const picked = week.find(({ key }) => key === day);
 
@@ -97,7 +99,10 @@ export default function Chores() {
 							) : (
 								<Plan
 									chores={all}
-									done={thisWeek.find(({ key }) => key === berlinDayKey(new Date()))?.done ?? []}
+									done={
+										thisWeek.find(({ key }) => key === berlinDayKey(new Date(today)))?.done ?? []
+									}
+									today={today}
 									completion={completion}
 								/>
 							)}
@@ -220,22 +225,26 @@ function DayList({ days }: { days: { key: string; rows: ReactNode }[] }) {
 function Plan({
 	chores,
 	done,
+	today,
 	completion,
 }: {
 	chores: Chore[];
 	/** What was done today. */
 	done: Chore[];
+	/** A moment of today, see `useToday`. */
+	today: number;
 	completion: Completion;
 }) {
 	const t = useT();
 	const flat = useFlat();
 	const doneByMe = useDoneByMe();
-	const groups = groupChoresForPlan(chores, flat.memberId);
+	const groups = groupChoresForPlan(chores, flat.memberId, today);
 	const group = (key: 'today' | 'overdue' | 'next') =>
 		groups.find((entry) => entry.key === key)?.chores ?? [];
 	const mine = (chore: Chore) => chore.assignedMemberId === flat.memberId;
 	const first = groups.flatMap((entry) => entry.chores).find(mine);
-	const live = first && !['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt).state);
+	const live =
+		first && !['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt, today).state);
 	const lead = live ? first : undefined;
 	// The own chore of another day leaves its group and stands right below today.
 	const next = first && !live ? first : undefined;
@@ -248,7 +257,7 @@ function Plan({
 		(a || 'z').localeCompare(b || 'z'),
 	);
 	const isLater = (key: string) =>
-		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, Date.now()) ?? 0) > NEAR_DAYS;
+		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, today) ?? 0) > NEAR_DAYS;
 	const near = days.filter((key) => !isLater(key));
 	const later = days.filter(isLater);
 	const plannedOn = (key: string) =>
@@ -344,6 +353,7 @@ function PickedDay({
 }) {
 	const t = useT();
 	const router = useRouter();
+	const today = useToday();
 	return (
 		<Moving>
 			<Section
@@ -354,7 +364,7 @@ function PickedDay({
 				{isFree(day) ? (
 					<>
 						<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
-						{day.key >= berlinDayKey(new Date()) ? (
+						{day.key >= berlinDayKey(new Date(today)) ? (
 							<Button
 								variant="secondary"
 								label={t('chores.page.addForDay')}
@@ -460,13 +470,14 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 	const t = useT();
 	const flat = useFlat();
 	const { people } = usePeople();
+	const today = useToday();
 	const active = people.filter((person) => person.active);
 	const done = active.reduce((sum, person) => sum + (counts[person.id] ?? 0), 0);
 	if (done === 0) return null;
 	return (
 		<Fold
 			title={t('chores.fairness.title')}
-			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date()) })} ${done}`}
+			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(today)) })} ${done}`}
 		>
 			<View>
 				{active.map((person) => {

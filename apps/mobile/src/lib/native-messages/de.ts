@@ -55,7 +55,6 @@ const de = {
 	invite: 'Komm in unsere WG „{name}“: {url}',
 	flatAndAccount: 'WG und Konto',
 	enterCode: 'Code eingeben',
-	codeSentTo: 'Gesendet an {email}',
 	codeSpam: 'Nichts da? Schau auch im Spam nach.',
 	codeWrong:
 		'Der Code stimmt nicht oder ist abgelaufen. Prüfe ihn oder lass dir gleich einen neuen schicken.',

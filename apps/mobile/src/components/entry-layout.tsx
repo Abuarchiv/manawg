@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -9,8 +9,10 @@ import {
 	type LayoutChangeEvent,
 	ScrollView,
 	type ScrollViewInstance,
+	TextInput,
 	useWindowDimensions,
 	View,
+	type ViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glyph } from '~/components/glyph';
@@ -31,6 +33,8 @@ type Plate = keyof typeof PLATES;
 /** The sheet covers this much of the stage; the engraving stands on it. */
 const SHEET_OVERLAP = 32;
 const STAGE_FOOT = 52;
+/** The label of a field and a little air above it. */
+const LABEL_ROOM = 48;
 /** The engraving goes where the stage is narrower than 14 rem. */
 const NARROW = 224;
 
@@ -126,27 +130,45 @@ export function EntryLayout({
 	const colors = useColors();
 	const t = useT();
 	const scroll = useRef<ScrollViewInstance>(null);
+	const content = useRef<ViewInstance>(null);
 	const { width } = useWindowDimensions();
 	const [stageWidth, setStageWidth] = useState(width - 2 * GUTTER);
 	const fontSize = headlineSize(title, stageWidth, width / 100);
 
-	// The steps of the entry are not screens, so the back key of Android would close the app.
-	useFocusEffect(
-		useCallback(() => {
-			if (!onBack) return;
-			const pressed = BackHandler.addEventListener('hardwareBackPress', () => {
-				onBack();
-				return true;
-			});
-			return () => pressed.remove();
-		}, [onBack]),
-	);
-
-	// The form ends with its button, which would otherwise stay behind the keyboard.
+	// The steps of the entry are not screens, so the back key of Android would close the app. The
+	// focus counts when the key is pressed: a page that a guard puts up gets no focus event.
+	const navigation = useNavigation();
 	useEffect(() => {
-		const shown = Keyboard.addListener('keyboardDidShow', () => scroll.current?.scrollToEnd());
-		return () => shown.remove();
+		if (!onBack) return;
+		const pressed = BackHandler.addEventListener('hardwareBackPress', () => {
+			if (!navigation.isFocused()) return false;
+			onBack();
+			return true;
+		});
+		return () => pressed.remove();
+	}, [onBack, navigation]);
+
+	/**
+	 * The form ends with its button, which would otherwise stay behind the keyboard. With large text
+	 * or on a small phone both do not fit; then the field being typed in counts.
+	 */
+	const showForm = useCallback(() => {
+		const field = TextInput.State.currentlyFocusedInput();
+		if (!field) return scroll.current?.scrollToEnd();
+		scroll.current?.measure((_x, _y, _width, room) =>
+			content.current?.measure((_x, _y, _width, height, _pageX, top) =>
+				field.measure((_x, _y, _width, _height, _pageX, fieldTop) =>
+					scroll.current?.scrollTo({
+						y: Math.max(0, Math.min(height - room, fieldTop - top - LABEL_ROOM)),
+					}),
+				),
+			),
+		);
 	}, []);
+	useEffect(() => {
+		const shown = Keyboard.addListener('keyboardDidShow', showForm);
+		return () => shown.remove();
+	}, [showForm]);
 
 	return (
 		<View style={{ flex: 1, backgroundColor: STAGE }}>
@@ -155,11 +177,12 @@ export function EntryLayout({
 				<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
 					<ScrollView
 						ref={scroll}
+						innerViewRef={content}
 						keyboardShouldPersistTaps="handled"
 						bounces={false}
 						// Android makes room for the keyboard only after `keyboardDidShow`.
 						onLayout={() => {
-							if (Keyboard.isVisible()) scroll.current?.scrollToEnd();
+							if (Keyboard.isVisible()) showForm();
 						}}
 						contentContainerStyle={{ flexGrow: 1 }}
 					>

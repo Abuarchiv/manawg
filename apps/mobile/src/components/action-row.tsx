@@ -1,6 +1,7 @@
 import { ActivityIndicator, View } from 'react-native';
 import { Row, Typography } from '~/components/ui';
 import { useColors } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 
 /** Something a sheet can do besides its main button. Without `onPress` it says why it cannot. */
 export function ActionRow({
@@ -17,6 +18,7 @@ export function ActionRow({
 	onPress?: (() => void) | undefined;
 }) {
 	const colors = useColors();
+	useAnnounce(detail);
 	return (
 		<Row {...(onPress && !busy ? { onPress } : {})}>
 			<View style={{ flex: 1, minWidth: 0 }}>
@@ -27,7 +29,7 @@ export function ActionRow({
 					{title}
 				</Typography>
 				{detail ? (
-					<Typography accessibilityLiveRegion="polite" variant="meta" color="mutedForeground">
+					<Typography variant="meta" color="mutedForeground">
 						{detail}
 					</Typography>
 				) : null}

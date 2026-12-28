@@ -150,7 +150,11 @@ export default function SignIn() {
 	return (
 		<EntryLayout
 			title={sentTo ? t('native.enterCode') : title}
-			hint={sentTo ? t('native.codeSentTo', { email: sentTo }) : t('native.tagline')}
+			hint={
+				sentTo
+					? t(registering ? 'auth.signUp.sent' : 'auth.code.sent', { email: sentTo })
+					: t('native.tagline')
+			}
 			plate="house"
 			{...(sentTo
 				? {

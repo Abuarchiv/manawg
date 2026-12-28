@@ -71,6 +71,8 @@ export function Tile({
 	const box = Math.min(PHOTO_BOX, Math.round(tile * 0.75));
 	const picture = (
 		<View
+			// Android draws a square once a flattened view gets a colour later.
+			collapsable={false}
 			style={{
 				width: tile,
 				height: Math.min(Math.round(tile * 0.8), MAX_HEIGHT),

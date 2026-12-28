@@ -44,10 +44,16 @@ export default function Shopping() {
 		useShoppingActions();
 	const shown = useShownText();
 	const items = shopping.data?.items ?? [];
-	const open = useAisleOrder(
-		items.filter((item) => !item.boughtAt || settlingIds.has(item.id)),
-		shopping.data !== undefined,
+	const rows = new Map(
+		items
+			.filter((item) => !item.boughtAt || settlingIds.has(item.id))
+			.map((item) => [rowKey(item.id), item]),
 	);
+	// By the id of the row, so an item that gets its own once it is saved keeps its place.
+	const open = useAisleOrder(
+		[...rows].map(([id, item]) => ({ ...item, id })),
+		shopping.data !== undefined,
+	).flatMap(({ id }) => rows.get(id) ?? []);
 	const bought = items
 		.filter((item) => item.boughtAt && !settlingIds.has(item.id))
 		.sort((a, b) => Date.parse(b.boughtAt ?? '') - Date.parse(a.boughtAt ?? ''));
@@ -130,6 +136,7 @@ export default function Shopping() {
 								<Moving>
 									<ReceiptRow
 										names={purchases.items.map((item) => props(item).item.name)}
+										onOpen={purchases.onOpen}
 										onDismiss={purchases.dismiss}
 									/>
 								</Moving>
@@ -167,24 +174,32 @@ export default function Shopping() {
 }
 
 /** After a shopping trip: the way to enter what it cost, or to put the question away. */
-function ReceiptRow({ names, onDismiss }: { names: string[]; onDismiss: () => void }) {
+function ReceiptRow({
+	names,
+	onOpen,
+	onDismiss,
+}: {
+	names: string[];
+	/** Gets the words the form starts with. */
+	onOpen: (description: string) => void;
+	onDismiss: () => void;
+}) {
 	const t = useT();
 	const router = useRouter();
 	const colors = useColors();
 	return (
 		<View style={{ flexDirection: 'row', alignItems: 'center' }}>
 			<Row
-				onPress={() =>
+				onPress={() => {
+					const description = t('shopping.receipt.description', {
+						names: names.slice(0, NAMED).join(', '),
+					});
+					onOpen(description);
 					router.push({
 						pathname: '/new-expense',
-						params: {
-							category: 'groceries',
-							description: t('shopping.receipt.description', {
-								names: names.slice(0, NAMED).join(', '),
-							}),
-						},
-					})
-				}
+						params: { category: 'groceries', description },
+					});
+				}}
 				style={{ flex: 1, minWidth: 0 }}
 			>
 				<ThingTile thing="receipt" size={FACE.row} />

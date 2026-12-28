@@ -56,7 +56,6 @@ const tr: NativeMessages = {
 	invite: '“{name}” adlı evimize katıl: {url}',
 	flatAndAccount: 'Ev ve hesap',
 	enterCode: 'Kodu gir',
-	codeSentTo: '{email} adresine gönderildi',
 	codeSpam: 'Bir şey gelmedi mi? Spam klasörüne bak.',
 	codeWrong: 'Kod yanlış ya da süresi dolmuş. Kontrol et veya birazdan yeni bir kod iste.',
 	passwordWrong: 'E-posta adresi veya şifre yanlış. Bir kodla da giriş yapabilirsin.',

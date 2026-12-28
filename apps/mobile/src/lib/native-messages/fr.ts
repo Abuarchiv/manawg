@@ -58,7 +58,6 @@ const fr: NativeMessages = {
 	invite: 'Rejoins notre coloc «\u00a0{name}\u00a0»\u00a0: {url}',
 	flatAndAccount: 'Coloc et compte',
 	enterCode: 'Saisis le code',
-	codeSentTo: 'Envoyé à {email}',
 	codeSpam: 'Rien reçu\u00a0? Regarde dans les spams.',
 	codeWrong:
 		'Le code est incorrect ou a expiré. Vérifie-le ou demandes-en un nouveau dans un instant.',

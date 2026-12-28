@@ -54,7 +54,6 @@ const en: NativeMessages = {
 	invite: 'Join our flat “{name}”: {url}',
 	flatAndAccount: 'Flat and account',
 	enterCode: 'Enter the code',
-	codeSentTo: 'Sent to {email}',
 	codeSpam: 'Nothing there? Check your spam too.',
 	codeWrong: 'The code is wrong or has expired. Check it or request a new one shortly.',
 	passwordWrong: 'The email address or password is wrong. You can also sign in with a code.',

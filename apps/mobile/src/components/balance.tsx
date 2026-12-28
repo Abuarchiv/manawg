@@ -161,7 +161,12 @@ function OpenPayment({ debt, onSettle }: { debt: OwnDebt; onSettle: () => void }
 					backgroundColor: colors.secondary,
 				}}
 			>
-				<Typography variant="meta" style={{ fontFamily: FONT.semibold }}>
+				{/* The words beside it need the room, and the whole row is the button. */}
+				<Typography
+					variant="meta"
+					maxFontSizeMultiplier={1.2}
+					style={{ fontFamily: FONT.semibold }}
+				>
 					{t('expenses-debts.settle.button')}
 				</Typography>
 			</View>

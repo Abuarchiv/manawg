@@ -43,7 +43,7 @@ export default function ChoreSheet() {
 	const found = chores.data?.chores.find((chore) => chore.id === id);
 	// Stays on the sheet while it slides away after the chore has left the plan.
 	const [shown, setShown] = useState(found);
-	if (found && !shown) setShown(found);
+	if (found && found !== shown) setShown(found);
 	if (shown && members.data) return <EditChore stored={shown} />;
 	return (
 		<Sheet title={t('chores.sheet.title')} close={t('shell.ui.close')}>
@@ -68,9 +68,12 @@ function EditChore({ stored }: { stored: Chore }) {
 	const { save, skip, remove, reload, busy } = useChoreActions();
 	const { complete, doneIds } = useCompleteChore();
 	const problem = useChoreProblem();
-	// The version the form was opened on. A reload in the background does not move it, so the server
-	// can tell that someone else saved meanwhile; then it follows, and what was entered stays.
+	// The form follows the plan until something is entered or done here. From then on a reload in the
+	// background does not move it, so the server can tell that someone else saved meanwhile; then it
+	// follows, and what was entered stays.
 	const [chore, setChore] = useState(stored);
+	const [held, setHeld] = useState(false);
+	if (!held && stored !== chore) setChore(stored);
 	const [entered, setEntered] = useState<Partial<ChoreValues>>({});
 	const values: ChoreValues = {
 		title: chore.title,
@@ -81,8 +84,14 @@ function EditChore({ stored }: { stored: Chore }) {
 	};
 	const assignee = find(chore.assignedMemberId);
 	const late = getChoreStatus(chore.nextDueAt).state === 'overdue';
-	const changed = Object.keys(changesOf()).length > 0;
+	const changed = Object.keys(changesOf()).length > 0 || !values.title.trim();
 	useKeepEntries(changed && !busy);
+
+	function enter(fields: Partial<ChoreValues>) {
+		setHeld(true);
+		setEntered((current) => ({ ...current, ...fields }));
+		problem.clearFor(fields);
+	}
 
 	function finish(text: string) {
 		close();
@@ -127,6 +136,7 @@ function EditChore({ stored }: { stored: Chore }) {
 
 	async function finishRound() {
 		show(null);
+		setHeld(true);
 		problem.clear();
 		const code = await complete(chore);
 		if (code === null) return close();
@@ -140,6 +150,7 @@ function EditChore({ stored }: { stored: Chore }) {
 	) {
 		if (busy) return;
 		show(null);
+		setHeld(true);
 		problem.clear();
 		const code = await action(chore);
 		if (code === null) return finish(done);
@@ -180,10 +191,7 @@ function EditChore({ stored }: { stored: Chore }) {
 			>
 				<ChoreFields
 					values={values}
-					onChange={(changed) => {
-						setEntered((current) => ({ ...current, ...changed }));
-						problem.clearFor(changed);
-					}}
+					onChange={enter}
 					problem={problem}
 					autoFocus={false}
 					dueLabel={t('chores.form.due')}
@@ -191,10 +199,7 @@ function EditChore({ stored }: { stored: Chore }) {
 						<MonthPicker
 							value={values.dueDay}
 							min={berlinDayKey(new Date())}
-							onChange={(dueDay) => {
-								setEntered((current) => ({ ...current, dueDay }));
-								problem.clearFor({ dueDay });
-							}}
+							onChange={(dueDay) => enter({ dueDay })}
 						/>
 					}
 				/>

@@ -11,6 +11,7 @@ import { shortDay } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
 import { useInvite } from '~/lib/use-invite';
+import { useToday } from '~/lib/use-today';
 
 /** A chore named in a whole sentence steps back a size, and the longest word always fits the line. */
 function titleSize(title: string): TypographyVariant {
@@ -19,8 +20,8 @@ function titleSize(title: string): TypographyVariant {
 	return title.length > 24 || longest > 10 ? 'card' : 'title';
 }
 
-function whenTurn(t: ReturnType<typeof useT>, dueAt: string | undefined): string {
-	const days = calendarDayDistance(dueAt ?? '', Date.now());
+function whenTurn(t: ReturnType<typeof useT>, dueAt: string | undefined, now: number): string {
+	const days = calendarDayDistance(dueAt ?? '', now);
 	if (days === null) return t('home.stage.yourTurn');
 	if (days < 0) return t('home.stage.overdue', { count: -days });
 	if (days === 0) return t('home.stage.today');
@@ -53,6 +54,7 @@ export function ChoreStage({
 	onComplete: () => void;
 }) {
 	const t = useT();
+	const today = useToday();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
 	return (
 		<PersonPanel name={name}>
@@ -61,7 +63,7 @@ export function ChoreStage({
 				<LeadWords>
 					<View style={{ gap: 2 }}>
 						<Typography variant="meta" color="mutedForeground">
-							{whenTurn(t, item.expectedNextDueAt)}
+							{whenTurn(t, item.expectedNextDueAt, today)}
 						</Typography>
 						<Typography variant={titleSize(title)} accessibilityRole="header" numberOfLines={4}>
 							{title}

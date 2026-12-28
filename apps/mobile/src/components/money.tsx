@@ -24,11 +24,18 @@ export function Money({
 			adjustsFontSizeToFit
 			maxFontSizeMultiplier={1.3}
 		>
-			{text.split(/([\d.,\s\u2019-]*\d)/).map((part) =>
+			{Array.from(text.matchAll(/^\D+|\D+$|[.,]|[^.,]*\d/g), ({ 0: part, index }) =>
 				/\d/.test(part) ? (
 					part
 				) : (
-					<Text key={part} style={{ fontSize: SIZES[variant] * 0.78, letterSpacing: 0 }}>
+					// A run of its own: kerning pulls the comma of "7,70" right under the sevens.
+					<Text
+						key={index}
+						style={{
+							fontSize: /^[.,]$/.test(part) ? undefined : SIZES[variant] * 0.78,
+							letterSpacing: 0,
+						}}
+					>
 						{part}
 					</Text>
 				),

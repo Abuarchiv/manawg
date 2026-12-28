@@ -8,17 +8,20 @@ import { locale, type useT } from '~/lib/i18n';
 type Translate = ReturnType<typeof useT>;
 
 /** What a sentence needs to name the day of a chore, "since Monday" or "since 8 Dec". */
-export const rowDue = (iso: string) => ({ day: rowDay(iso, locale), kind: rowDayKind(iso) });
+export const rowDue = (iso: string, now: number) => ({
+	day: rowDay(iso, locale, now),
+	kind: rowDayKind(iso, now),
+});
 
 /**
  * The second half of a row's detail line: since when a late chore waits, else its rhythm where
  * the day already stands beside it (`dated`) or it is due today, else the day.
  */
-export function choreWhen(chore: Chore, dated: boolean, t: Translate): string {
-	const { state, label } = getChoreStatus(chore.nextDueAt);
-	if (state === 'overdue') return t('chores.row.since', rowDue(chore.nextDueAt));
+export function choreWhen(chore: Chore, dated: boolean, t: Translate, now: number): string {
+	const { state, label } = getChoreStatus(chore.nextDueAt, now);
+	if (state === 'overdue') return t('chores.row.since', rowDue(chore.nextDueAt, now));
 	if (state === 'due' || dated) return cadenceText(chore, t);
-	return label.key === 'chores.status.inDays' ? rowDay(chore.nextDueAt, locale) : t(label);
+	return label.key === 'chores.status.inDays' ? rowDay(chore.nextDueAt, locale, now) : t(label);
 }
 
 type Unit = 'days' | 'weeks' | 'months';

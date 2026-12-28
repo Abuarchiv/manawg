@@ -56,7 +56,6 @@ const it: NativeMessages = {
 	invite: 'Entra nella nostra casa «{name}»: {url}',
 	flatAndAccount: 'Casa e account',
 	enterCode: 'Inserisci il codice',
-	codeSentTo: 'Inviato a {email}',
 	codeSpam: 'Non è arrivato nulla? Controlla la cartella spam.',
 	codeWrong: 'Il codice è sbagliato o scaduto. Controllalo o richiedine uno nuovo tra poco.',
 	passwordWrong: 'L’e-mail o la password non è corretta. Puoi accedere anche con un codice.',

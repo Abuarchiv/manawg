@@ -12,6 +12,7 @@ import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
 import { BUTTON, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 
 function Chip({
 	label,
@@ -306,6 +307,8 @@ function CadenceStepper({
 	const t = useT();
 	const colors = useColors();
 	const max = CADENCE_MAX[value.unit];
+	const rhythm = everyText(value, t);
+	useAnnounce(rhythm);
 	const step = (by: number) => {
 		const count = Math.min(max, Math.max(CUSTOM_MIN, value.count + by));
 		if (count === value.count) return;
@@ -321,12 +324,8 @@ function CadenceStepper({
 					disabled={value.count <= CUSTOM_MIN}
 					onStep={() => step(-1)}
 				/>
-				<Typography
-					variant="strong"
-					accessibilityLiveRegion="polite"
-					style={{ flex: 1, textAlign: 'center' }}
-				>
-					{everyText(value, t)}
+				<Typography variant="strong" style={{ flex: 1, textAlign: 'center' }}>
+					{rhythm}
 				</Typography>
 				<StepButton
 					glyph="plus"

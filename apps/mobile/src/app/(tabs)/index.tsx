@@ -1,5 +1,5 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { getForYouItems, isFreeDueChore } from '@/composition/dashboard-today';
 import { tellActivity } from '@/composition/stories';
 import { calendarDayDistance } from '@/features/chores/chore-status';
@@ -12,11 +12,13 @@ import { Screen } from '~/components/screen';
 import { HomeSkeleton } from '~/components/skeleton';
 import { UpdateRow } from '~/components/update-row';
 import { locale } from '~/lib/i18n';
+import { openRounds } from '~/lib/open-rounds';
 import { usePeople } from '~/lib/people';
 import { useChores, useDashboard, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useCompleteChore } from '~/lib/use-complete-chore';
 import { useShownDashboard } from '~/lib/use-shown-dashboard';
+import { useToday } from '~/lib/use-today';
 
 export default function Home() {
 	const flat = useFlat();
@@ -26,9 +28,11 @@ export default function Home() {
 	const members = useMembers();
 	const { people, find } = usePeople();
 	const { complete, doneIds } = useCompleteChore();
+	const now = useToday();
 	// The chore just done keeps the green panel until the page is left; a failed one does not.
 	const [finished, setFinished] = useState<Chore | null>(null);
-	useFocusEffect(useCallback(() => () => setFinished(null), []));
+	const navigation = useNavigation();
+	useEffect(() => navigation.addListener('blur', () => setFinished(null)), [navigation]);
 	const own = find(flat.memberId)?.name ?? flat.name;
 
 	return (
@@ -41,13 +45,16 @@ export default function Home() {
 			{() => {
 				if (!data) return null;
 				const plan = chores.data?.chores ?? [];
-				const now = Date.now();
-				const items = getForYouItems({
-					...data,
-					shareCode: flat.code,
-					currentMemberId: flat.memberId,
-					locale,
-				});
+				const items = openRounds(
+					getForYouItems({
+						...data,
+						shareCode: flat.code,
+						currentMemberId: flat.memberId,
+						locale,
+						now,
+					}),
+					plan,
+				);
 				const told = tellActivity(data.activity);
 				const doneToday = told.find(
 					({ kind, memberId, timestamp }) =>

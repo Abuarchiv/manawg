@@ -10,6 +10,7 @@ import { opening } from '~/lib/day-label';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { TOUCH, useColors } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 
 const DAYS = 7;
 const DATE = 36;
@@ -84,12 +85,12 @@ export function MonthPicker({
 		);
 	};
 	const weeks = weeksOf(month);
+	const shown = opening(monthName.format(noon(`${month}-01`)));
+	useAnnounce(shown);
 	return (
 		<View style={{ paddingBottom: 12 }}>
 			<View style={styles.head}>
-				<Typography accessibilityLiveRegion="polite" style={{ flex: 1 }}>
-					{opening(monthName.format(noon(`${month}-01`)))}
-				</Typography>
+				<Typography style={{ flex: 1 }}>{shown}</Typography>
 				{turn(-1)}
 				{turn(1)}
 			</View>
@@ -133,6 +134,8 @@ export function MonthPicker({
 								style={styles.day}
 							>
 								<View
+									// Android draws a square once a flattened view gets a colour later.
+									collapsable={false}
 									style={[
 										styles.date,
 										selected

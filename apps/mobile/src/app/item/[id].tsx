@@ -78,9 +78,8 @@ function ItemForm({ item }: { item: ShoppingItem }) {
 	const show = useSnackbar();
 	const { change } = useShoppingActions();
 	// The version the form was opened on, so the server can tell that someone else changed the item
-	// meanwhile; after a refusal it is the current one, and what was entered stays.
-	const [opened, setOpened] = useState<ShoppingItem | null>(item);
-	const base = opened ?? item;
+	// meanwhile; after that refusal it is the current one, and what was entered stays.
+	const [base, setBase] = useState(item);
 	const [name, setName] = useState(item.name);
 	const [quantity, setQuantity] = useState(item.quantity ?? '');
 	const [busy, setBusy] = useState(false);
@@ -99,8 +98,13 @@ function ItemForm({ item }: { item: ShoppingItem }) {
 			return close();
 		}
 		errorFeedback();
-		setOpened(null);
-		setError({ field: 'form', text: refused });
+		const { text, latest } = refused;
+		if (latest) {
+			if (name === base.name) setName(latest.name);
+			if (quantity === (base.quantity ?? '')) setQuantity(latest.quantity ?? '');
+			setBase(latest);
+		}
+		setError({ field: 'form', text });
 		setBusy(false);
 	}
 

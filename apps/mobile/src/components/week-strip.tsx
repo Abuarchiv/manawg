@@ -10,6 +10,7 @@ import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
+import { useToday } from '~/lib/use-today';
 
 /** Faces side by side below a day; more people than that become a number. */
 const FACES = 2;
@@ -36,10 +37,8 @@ function DayMark({ day: { due, done, expected } }: { day: PlanDay<Chore> }) {
 	if (people.length > 0 && people.length === names.length && names.length <= FACES) {
 		return (
 			<View style={styles.mark}>
-				{people.map((name, index) => (
-					<View key={name} style={index ? { marginLeft: -4 } : null}>
-						<MemberAvatar name={name} size={FACE.picture} ring={colors.background} />
-					</View>
+				{people.map((name) => (
+					<MemberAvatar key={name} name={name} size={FACE.picture} />
 				))}
 			</View>
 		);
@@ -96,7 +95,7 @@ export function WeekStrip({
 }) {
 	const t = useT();
 	const colors = useColors();
-	const todayKey = berlinDayKey(new Date());
+	const todayKey = berlinDayKey(new Date(useToday()));
 	// The month most days of the week belong to.
 	const middle = days[3];
 	return (
@@ -160,7 +159,11 @@ export function WeekStrip({
 							>
 								{shortWeekday(date, locale, 'UTC')}
 							</Typography>
-							<View style={[styles.date, today && { backgroundColor: colors.brand }]}>
+							<View
+								// Android draws a square once a flattened view gets a colour later.
+								collapsable={false}
+								style={[styles.date, today && { backgroundColor: colors.brand }]}
+							>
 								<Typography
 									variant="strong"
 									maxFontSizeMultiplier={1.2}
@@ -210,7 +213,13 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
-	mark: { height: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+	mark: {
+		height: 24,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: 2,
+	},
 	dot: { width: 4, height: 4, borderRadius: 2 },
 	badge: {
 		width: FACE.picture,

@@ -11,7 +11,7 @@ import { LONG_PRESS_MS, MemberAvatar, nameLines, Row, Typography } from '~/compo
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
-import { FACE, FONT, useColors } from '~/lib/theme';
+import { FACE, FONT, useColors, useScheme } from '~/lib/theme';
 
 type ItemProps = {
 	item: ShoppingItem;
@@ -105,6 +105,7 @@ function TickCircle({ checked }: { checked: boolean }) {
 export function BoughtRow({ item, busy, removable, onToggle, onRemove, onReport }: ItemProps) {
 	const t = useT();
 	const colors = useColors();
+	const dark = useScheme() === 'dark';
 	const { people } = usePeople();
 	const { who, name } = usePerson(item, true);
 	const by = people.length > 1 ? t('shopping.row.boughtBy', { who, name }) : null;
@@ -188,7 +189,13 @@ export function BoughtRow({ item, busy, removable, onToggle, onRemove, onReport 
 					}}
 				>
 					<View>
-						<Typography variant="meta" style={{ color: '#ffffff', fontFamily: FONT.semibold }}>
+						<Typography
+							variant="meta"
+							style={{
+								color: dark ? colors.background : '#ffffff',
+								fontFamily: FONT.semibold,
+							}}
+						>
 							{t('native.remove')}
 						</Typography>
 					</View>

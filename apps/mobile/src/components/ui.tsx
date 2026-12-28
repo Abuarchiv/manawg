@@ -31,6 +31,7 @@ import {
 	useFaceRing,
 	useScheme,
 } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 
 export type TypographyVariant =
 	| 'display'
@@ -506,6 +507,7 @@ export function Labelled({ label, children }: { label: string; children: ReactNo
 }
 
 export function ErrorText({ children }: { children: string | null }) {
+	useAnnounce(children, true);
 	if (!children) return null;
 	return (
 		<Typography accessibilityRole="alert" variant="meta" color="destructiveText">

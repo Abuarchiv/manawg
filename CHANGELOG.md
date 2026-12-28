@@ -30,6 +30,20 @@ settled.
     round button, and titles keep the hook of a ş or ç.
   - With large system text, names wrap in full instead of being cut off, and figures stay centred.
   - Currencies are listed by name, not only by code.
+  - An expense in the activity opens it. Its sheet says when a share is offset by a payment or by
+    other expenses, and payments stay in sight when all expenses are deleted.
+  - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the
+    next person's turn.
+  - "Today", "tomorrow" and the week move on at midnight while the app stays open.
+  - Undo brings a removed shopping item back exactly as it was. When a flatmate changes an item you
+    are editing, the form takes over what you have not touched.
+  - When a new flat was created but could not be opened, the app offers to load it again, so nobody
+    creates it twice.
+  - "Switch flat" has a way back to the flat you came from.
+  - Large amounts keep their comma clear of the digits: "7,70" looked like "77,0".
+  - Android: the app follows when the language of the phone changes. A day picked in the calendar and
+    a ticked shopping item are round again instead of square.
+  - Screen readers say errors and results out loud.
 
 ## [0.7.0] - 2026-12-28
 
