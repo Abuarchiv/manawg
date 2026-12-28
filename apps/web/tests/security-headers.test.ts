@@ -52,7 +52,8 @@ test('the policy names no S3 or other third-party storage host', () => {
 test('PostHog may only receive events; no script is loaded from it', () => {
 	withEnv({ NEXT_PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com' }, () => {
 		const policy = contentSecurityPolicy('nonce');
-		assert.ok(directives(policy).get('connect-src')?.includes('https://eu.i.posthog.com'));
+		const allowed = directives(policy).get('connect-src') ?? [];
+		assert.ok(allowed.some((source) => source === 'https://eu.i.posthog.com'));
 		assert.doesNotMatch(policy, /assets\.i\.posthog/);
 		assert.doesNotMatch((directives(policy).get('script-src') ?? []).join(' '), /posthog/);
 	});
