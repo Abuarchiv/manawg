@@ -11,7 +11,6 @@ const fr: NativeMessages = {
 	openWeb: 'Plus d’options dans le navigateur',
 	openWebHint: 'Chat, annonces, calendrier et plus',
 	remove: 'Retirer',
-	removeHint: 'Appuie longuement pour retirer',
 	shoppingEmpty: 'Qu’est-ce qui vous manque\u00a0?',
 	shoppingEmptyHint:
 		'Touche un article ou écris-le dans le champ en bas. Toute la coloc le voit aussitôt.',
@@ -93,7 +92,6 @@ const fr: NativeMessages = {
 	reportFailed: 'Le signalement n’a pas pu être envoyé. Réessaie plus tard.',
 	reportGone: 'Cette entrée n’existe plus.',
 	reportHint: 'Appuie longuement pour signaler',
-	removeOrReportHint: 'Appuie longuement pour retirer ou signaler',
 	hidden: 'Masqué',
 	hideTexts: 'Masquer les textes',
 	hideTextsHint: 'Seulement pour toi dans cette appli, les notifications les affichent toujours',

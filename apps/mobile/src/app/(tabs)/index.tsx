@@ -1,12 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { getTodayImportantItems, isFreeDueChore } from '@/composition/dashboard-today';
+import { getForYouItems, isFreeDueChore } from '@/composition/dashboard-today';
 import { tellActivity } from '@/composition/stories';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { type FirstStep, FirstSteps } from '~/components/first-steps';
 import { FeedRows, TodayRows } from '~/components/home-rows';
 import { ChoreStage, DoneStage, FreeStage, WelcomeStage } from '~/components/home-stage';
+import { InviteRow } from '~/components/invite-row';
 import { Screen } from '~/components/screen';
 import { HomeSkeleton } from '~/components/skeleton';
 import { UpdateRow } from '~/components/update-row';
@@ -41,7 +42,7 @@ export default function Home() {
 				if (!data) return null;
 				const plan = chores.data?.chores ?? [];
 				const now = Date.now();
-				const items = getTodayImportantItems({
+				const items = getForYouItems({
 					...data,
 					shareCode: flat.code,
 					currentMemberId: flat.memberId,
@@ -136,6 +137,7 @@ export default function Home() {
 							nameOf={(id) => find(id)?.name}
 						/>
 						<UpdateRow />
+						{alone && !welcome ? <InviteRow /> : null}
 						{told.length > 0 ? <FeedRows stories={told} /> : null}
 						{(!hasPlan || told.length === 0) && steps.length > 0 ? (
 							<FirstSteps steps={steps} />

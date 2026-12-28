@@ -45,20 +45,6 @@ test.describe('forced colors selected state', () => {
 		await page.emulateMedia({ forcedColors: 'active' });
 	});
 
-	test('outlines the chosen appearance picture', async ({ page }) => {
-		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings#profile`);
-		// Each radio lies over a picture of a room; the chosen one carries an outline.
-		const outline = (checked: boolean) =>
-			page
-				.getByRole('radiogroup', { name: 'Darstellung' })
-				.getByRole('radio', { checked })
-				.first()
-				.locator('+ span')
-				.evaluate((room) => getComputedStyle(room).outlineStyle);
-		await expect.poll(() => outline(true)).toBe('solid');
-		expect(await outline(false)).toBe('none');
-	});
-
 	test('fills the selected toggle segment', async ({ page }) => {
 		await page.goto('/discover/recurring');
 		await expectSelectedFilled(

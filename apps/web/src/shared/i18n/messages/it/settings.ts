@@ -60,7 +60,7 @@ export default {
 	},
 	currency: {
 		label: 'Valuta',
-		note: 'Gli importi già inseriti mantengono la loro valuta.',
+		note: 'Gli importi e le spese fisse già inseriti mantengono la loro valuta.',
 		saved: 'Valuta salvata.',
 		adminOnly: 'Solo l’admin può cambiare la valuta.',
 		errors: {

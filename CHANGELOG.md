@@ -11,6 +11,19 @@ settled.
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
+- Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
+- Native app, with its next version:
+  - The plan shows one week at a time and moves to the next or last one. What is done stays in its
+    week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
+  - A chore nobody is on has "Take over" on the start page and in the plan, with a way to undo it.
+  - A chore on the start page opens its sheet. The sheet has one button: it ticks the chore off, or
+    saves once something is changed.
+  - A tap on the name of a shopping item opens it, to change its name and amount or to remove it.
+    After shopping, one row turns what you just ticked off into an expense. The admin can remove all
+    bought items at once.
+  - What flatmates owe each other is folded away on the Money page, and the sheet of a flatmate shows
+    what is open between the two of you.
+  - Whoever is alone in a flat finds the invitation on the start page.
 
 ## [0.7.0] - 2026-12-28
 

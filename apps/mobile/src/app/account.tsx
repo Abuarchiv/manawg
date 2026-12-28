@@ -85,6 +85,7 @@ function OwnPanel() {
 	const members = useMembers().data;
 	const me = members?.members.find((member) => member.id === flat.memberId);
 	const router = useRouter();
+	const colors = useColors();
 	const [wide, setWide] = useState(true);
 	const panel = (
 		<PersonPanel name={me?.name ?? null} figure>
@@ -99,9 +100,12 @@ function OwnPanel() {
 				) : null}
 				<View style={{ paddingRight: wide ? FACE.portrait + 16 : 0 }}>
 					{me ? (
-						<Typography variant="title" accessibilityRole="header">
-							{me.name}
-						</Typography>
+						<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+							<Typography variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
+								{me.name}
+							</Typography>
+							<Glyph name="pencil" size={20} color={colors.foreground} />
+						</View>
 					) : null}
 					<Typography variant="strong" style={{ marginTop: 4 }}>
 						{flat.name}

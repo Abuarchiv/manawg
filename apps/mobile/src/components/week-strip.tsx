@@ -1,11 +1,7 @@
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { berlinDayKey } from '@/core/utils/berlin-day';
-import { MS_PER_DAY } from '@/core/utils/time';
-import { dueDayKey } from '@/features/chores/chore-due-date';
-import { calendarDayDistance } from '@/features/chores/chore-status';
-import { weekdayIndex } from '@/features/chores/chore-week';
-import type { Chore, ChoreCompletion } from '@/features/chores/components/chore-types';
+import type { PlanDay } from '@/features/chores/chore-week';
+import type { Chore } from '@/features/chores/components/chore-types';
 import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
 import { MemberAvatar, Tappable, Typography } from '~/components/ui';
@@ -14,7 +10,6 @@ import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
 
-const DAYS = 7;
 /** Faces side by side below a day; more people than that become a number. */
 const FACES = 2;
 const DATE = 28;
@@ -27,41 +22,12 @@ const longDay = dateTimeFormat(locale, {
 });
 const month = dateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/** Noon UTC of the flat's calendar day, `offset` days from today: safe to format in UTC. */
-function dayAt(offset: number): Date {
-	const today = new Date(`${berlinDayKey(new Date())}T12:00:00Z`);
-	return new Date(today.getTime() + offset * MS_PER_DAY);
-}
+const noon = (dayKey: string) => new Date(`${dayKey}T12:00:00Z`);
 
-export function dayTitle(offset: number): string {
-	return longDay.format(dayAt(offset));
-}
+export const dayTitle = (dayKey: string) => longDay.format(noon(dayKey));
 
-/** Chores of the day `offset` days from today; today also holds everything overdue. */
-export function choresOfDay(chores: Chore[], offset: number): Chore[] {
-	return chores
-		.filter((chore) => {
-			const days = calendarDayDistance(chore.nextDueAt, Date.now());
-			return days !== null && (offset === 0 ? days <= 0 : days === offset);
-		})
-		.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt));
-}
-
-/** Chores done on a day. A chore only knows its last completion; `completions` brings the earlier ones. */
-function choresDoneOn(chores: Chore[], completions: ChoreCompletion[], dayKey: string): Chore[] {
-	const earlier = new Set(
-		completions
-			.filter(({ completedAt }) => dueDayKey(completedAt) === dayKey)
-			.map(({ choreId }) => choreId),
-	);
-	return chores.filter(
-		({ id, lastCompletedAt }) =>
-			earlier.has(id) || (lastCompletedAt && dueDayKey(lastCompletedAt) === dayKey),
-	);
-}
-
-/** Whose turn it is on a day; a day that is through shows a check, a free one ahead a dot. */
-function DayMark({ due, done, free }: { due: Chore[]; done: boolean; free: boolean }) {
+/** Whose turn it is on a day; a day that is through shows a check, one with a round to come a dot. */
+function DayMark({ day: { due, done, expected } }: { day: PlanDay<Chore> }) {
 	const colors = useColors();
 	const { find } = usePeople();
 	const names = [...new Set(due.map((chore) => find(chore.assignedMemberId)?.name ?? null))];
@@ -94,11 +60,11 @@ function DayMark({ due, done, free }: { due: Chore[]; done: boolean; free: boole
 	}
 	return (
 		<View style={styles.mark}>
-			{done ? (
+			{done.length > 0 ? (
 				<View style={[styles.badge, { backgroundColor: colors.brand }]}>
 					<Glyph name="check" size={12} color={colors.onBrand} strokeWidth={4} />
 				</View>
-			) : free ? (
+			) : expected.length > 0 ? (
 				<View style={[styles.dot, { backgroundColor: colors.foreground }]} />
 			) : null}
 		</View>
@@ -106,48 +72,48 @@ function DayMark({ due, done, free }: { due: Chore[]; done: boolean; free: boole
 }
 
 /**
- * Seven days in one narrow line, today in green, whose turn it is below each day. `start` is the
- * first day: today, or the Monday of this week with a way to the next one. `selected` is an offset
- * from today; a tap hands it over, and the parent decides what a second tap on it means.
+ * Seven days in one narrow line, today in green, whose turn it is below each day. A tap hands the
+ * day over; the parent decides what a second tap on it means.
  */
 export function WeekStrip({
-	chores,
-	completions = [],
+	days,
 	selected,
 	onSelect,
-	start = 'today',
-	counts = true,
+	turned = false,
+	onTurn,
+	plain = false,
 }: {
-	chores: Chore[];
-	/** What was done since Monday. */
-	completions?: ChoreCompletion[] | undefined;
-	selected: number | null;
-	onSelect: (offset: number) => void;
-	start?: 'today' | 'monday';
-	/** Say how many chores are open and done on a day; a day picker only names the day. */
-	counts?: boolean;
+	days: PlanDay<Chore>[];
+	selected: string | null;
+	onSelect: (dayKey: string) => void;
+	/** The next week is in front. */
+	turned?: boolean;
+	/** With it the month stands above the days, beside the way to the other week. */
+	onTurn?: (turned: boolean) => void;
+	/** A picker only names the days; it does not say what is open and done on them. */
+	plain?: boolean;
 }) {
 	const t = useT();
 	const colors = useColors();
-	const [next, setNext] = useState(false);
-	const monday = start === 'monday';
-	const first = monday ? -weekdayIndex(berlinDayKey(new Date())) + (next ? DAYS : 0) : 0;
+	const todayKey = berlinDayKey(new Date());
+	// The month most days of the week belong to.
+	const middle = days[3];
 	return (
 		<View>
-			{monday ? (
+			{onTurn && middle ? (
 				<View style={styles.head}>
-					<Typography style={{ flex: 1 }}>{month.format(dayAt(first + 3))}</Typography>
+					<Typography style={{ flex: 1 }}>{month.format(noon(middle.key))}</Typography>
 					<Tappable
 						accessibilityRole="button"
-						accessibilityLabel={t(next ? 'chores.week.previous' : 'chores.week.next')}
+						accessibilityLabel={t(turned ? 'chores.week.previous' : 'chores.week.next')}
 						onPress={() => {
 							tapFeedback();
-							setNext(!next);
+							onTurn(!turned);
 						}}
 						style={styles.turn}
 					>
 						<Glyph
-							name={next ? 'chevronLeft' : 'chevronRight'}
+							name={turned ? 'chevronLeft' : 'chevronRight'}
 							size={20}
 							color={colors.foreground}
 						/>
@@ -155,35 +121,32 @@ export function WeekStrip({
 				</View>
 			) : null}
 			<View style={styles.strip}>
-				{Array.from({ length: DAYS }, (_, index) => {
-					const offset = first + index;
-					const date = dayAt(offset);
-					const key = date.toISOString().slice(0, 10);
-					const due = choresOfDay(chores, offset);
-					const done = choresDoneOn(chores, completions, key);
-					const today = offset === 0;
-					const label = dayTitle(offset);
+				{days.map((day) => {
+					const { key, due, done, expected } = day;
+					const date = noon(key);
+					const today = key === todayKey;
+					const label = dayTitle(key);
 					const named = today ? t('chores.week.today', { day: label }) : label;
-					const current = offset === (selected ?? 0);
+					const current = key === (selected ?? todayKey);
 					return (
 						<Tappable
 							key={key}
 							accessibilityRole="button"
-							accessibilityState={{ selected: offset === selected }}
+							accessibilityState={{ selected: key === selected }}
 							accessibilityLabel={
-								counts
-									? t('chores.week.day', {
+								plain
+									? named
+									: t('chores.week.day', {
 											day: named,
 											open: due.length,
 											done: done.length,
-											expected: 0,
+											expected: expected.length,
 											event: 'no',
 										})
-									: named
 							}
 							onPress={() => {
 								tapFeedback();
-								onSelect(offset);
+								onSelect(key);
 							}}
 							hitSlop={{ left: 3, right: 3 }}
 							style={[styles.day, current && { backgroundColor: colors.secondary }]}
@@ -203,7 +166,7 @@ export function WeekStrip({
 									color={
 										today
 											? 'onBrand'
-											: offset < 0 && due.length === 0
+											: key < todayKey && due.length === 0
 												? 'mutedForeground'
 												: 'foreground'
 									}
@@ -211,9 +174,7 @@ export function WeekStrip({
 									{date.getUTCDate()}
 								</Typography>
 							</View>
-							{chores.length > 0 ? (
-								<DayMark due={due} done={done.length > 0} free={offset >= 0} />
-							) : null}
+							{plain ? null : <DayMark day={day} />}
 						</Tappable>
 					);
 				})}

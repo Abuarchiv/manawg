@@ -30,6 +30,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, Field, Typography } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
 import { TEXT_BLOCKED_CODE, writeError } from '~/lib/api-errors';
+import { API_URL } from '~/lib/config';
 import { dayLabel } from '~/lib/day-label';
 import {
 	editedSplits,
@@ -42,6 +43,7 @@ import {
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { useShownExpense } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
+import { openLink } from '~/lib/open-link';
 import { usePeople } from '~/lib/people';
 import { flatKey, flatPath, useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -339,6 +341,18 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 									: 'native.expenseSplitLocked',
 							)}
 						</Typography>
+						{lock === 'elsewhere' ? (
+							<Button
+								variant="secondary"
+								label={t('native.openWeb')}
+								onPress={() =>
+									openLink(
+										`${API_URL}/wg/${encodeURIComponent(flat.code)}/expenses?highlight=${encodeURIComponent(before.id)}`,
+									)
+								}
+								style={{ alignSelf: 'flex-start' }}
+							/>
+						) : null}
 					</View>
 				) : (
 					<AmountInput

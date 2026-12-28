@@ -4,12 +4,13 @@ import { useState } from 'react';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import {
+	clearBoughtError,
 	shoppingActionError,
 	shoppingAddError,
 	shoppingDuplicateError,
 } from '@/features/shopping/shopping-errors';
 import { useSnackbar } from '~/components/snackbar';
-import { api, errorCode } from '~/lib/api';
+import { ApiError, api, errorCode } from '~/lib/api';
 import { writeError } from '~/lib/api-errors';
 import { tapFeedback } from '~/lib/haptics';
 import { useShownText } from '~/lib/hidden-members';
@@ -30,7 +31,7 @@ export function isPendingItem(item: ShoppingItem): boolean {
 	return item.id.startsWith(PENDING_PREFIX);
 }
 
-/** Add, check off and remove. The list changes at once and falls back when the server refuses. */
+/** Add, check off, change and remove. The list changes at once and falls back when the server refuses. */
 export function useShoppingActions() {
 	const flat = useFlat();
 	const client = useQueryClient();
@@ -45,6 +46,7 @@ export function useShoppingActions() {
 	const [settlingIds, setSettlingIds] = useState<ReadonlySet<string>>(new Set());
 	/** Server id to the id the row started with, so a saved item keeps its row. */
 	const [firstIds, setFirstIds] = useState<ReadonlyMap<string, string>>(new Map());
+	const [clearing, setClearing] = useState(false);
 	const key = flatKey(flat, 'shopping');
 
 	const edit = (change: (items: ShoppingItem[]) => ShoppingItem[]) =>
@@ -202,7 +204,67 @@ export function useShoppingActions() {
 			}
 		});
 
+	/** Changes the name and the amount; null when it worked, else what to say about it. */
+	async function change(
+		item: ShoppingItem,
+		fields: { name: string; quantity: string | null },
+	): Promise<string | null> {
+		const body = {
+			...fields,
+			expectedUpdatedAt: item.updatedAt,
+			expectedBoughtAt: item.boughtAt,
+		};
+		try {
+			const { item: saved } = await idempotent('change', sameBody(body), (idempotencyKey) =>
+				api<{ item: ShoppingItem }>(flatPath(flat, `shopping/${item.id}`), {
+					method: 'PATCH',
+					body,
+					memberId: flat.memberId,
+					idempotencyKey,
+				}),
+			);
+			replace(item.id, saved);
+			return null;
+		} catch (error) {
+			const code = errorCode(error);
+			// The form goes on with the item as it is now.
+			if (code === 'shopping_item_changed') await client.invalidateQueries({ queryKey: key });
+			return t(
+				writeError(
+					code,
+					code === 'shopping_item_duplicate'
+						? shoppingDuplicateError(fields.name)
+						: code === 'shopping_item_changed'
+							? { key: 'shopping.edit.changed' }
+							: code === 'item_not_found'
+								? { key: 'shopping.toggle.itemGone' }
+								: shoppingActionError(code, item.name, 'changed'),
+				),
+			);
+		} finally {
+			reload();
+		}
+	}
+
+	/** Takes everything that is bought off the list, for the whole flat. */
+	async function clearBought() {
+		if (clearing) return;
+		setClearing(true);
+		try {
+			await client.cancelQueries({ queryKey: key });
+			await api(flatPath(flat, 'shopping'), { method: 'DELETE', memberId: flat.memberId });
+			edit((items) => items.filter((item) => item.boughtAt === null));
+			show({ text: t('shopping.removal.cleared') });
+		} catch (error) {
+			const status = error instanceof ApiError ? error.status : 500;
+			show({ text: t(clearBoughtError(status, errorCode(error))) });
+		} finally {
+			setClearing(false);
+			reload();
+		}
+	}
+
 	const rowKey = (id: string) => firstIds.get(id) ?? id;
 
-	return { add, toggle, remove, busyIds, settlingIds, rowKey };
+	return { add, toggle, remove, change, clearBought, clearing, busyIds, settlingIds, rowKey };
 }

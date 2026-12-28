@@ -1,6 +1,8 @@
+import { useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
+	BackHandler,
 	Image,
 	Keyboard,
 	KeyboardAvoidingView,
@@ -127,6 +129,18 @@ export function EntryLayout({
 	const { width } = useWindowDimensions();
 	const [stageWidth, setStageWidth] = useState(width - 2 * GUTTER);
 	const fontSize = headlineSize(title, stageWidth, width / 100);
+
+	// The steps of the entry are not screens, so the back key of Android would close the app.
+	useFocusEffect(
+		useCallback(() => {
+			if (!onBack) return;
+			const pressed = BackHandler.addEventListener('hardwareBackPress', () => {
+				onBack();
+				return true;
+			});
+			return () => pressed.remove();
+		}, [onBack]),
+	);
 
 	// The form ends with its button, which would otherwise stay behind the keyboard.
 	useEffect(() => {

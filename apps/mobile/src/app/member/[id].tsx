@@ -7,6 +7,7 @@ import { formatMoney } from '@/core/utils/money';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { ActionRow } from '~/components/action-row';
+import { OpenWith } from '~/components/balance';
 import { ExpenseSheet, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
 import { PersonPanel } from '~/components/lead';
 import { useSnackbar } from '~/components/snackbar';
@@ -24,7 +25,7 @@ import { useFlat, useSession } from '~/lib/session';
 import { FACE } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
 
-/** Someone in the flat: your own name and the way out, or what can be done about a flatmate. */
+/** Someone in the flat: your own name and the way out, or what is open with a flatmate and what can be done about them. */
 export default function MemberSheet() {
 	const t = useT();
 	const flat = useFlat();
@@ -40,7 +41,14 @@ export default function MemberSheet() {
 			{member ? (
 				<>
 					<Face member={member} />
-					{member.id === flat.memberId ? <Own member={member} /> : <Flatmate member={member} />}
+					{member.id === flat.memberId ? (
+						<Own member={member} />
+					) : (
+						<>
+							<OpenWith memberId={member.id} />
+							<Flatmate member={member} />
+						</>
+					)}
 				</>
 			) : (
 				<SheetFallback

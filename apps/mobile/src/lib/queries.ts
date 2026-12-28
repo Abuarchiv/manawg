@@ -80,9 +80,10 @@ export function useChores() {
 }
 
 /** The expenses as they are to be shown, like `useChores`. */
-export function useExpenses() {
+export function useExpenses(enabled = true) {
 	const shown = useShownExpense();
 	return useFlatQuery<ExpensesResponse>('expenses', {
+		enabled,
 		select: (data) => ({ ...data, expenses: data.expenses.map(shown) }),
 	});
 }

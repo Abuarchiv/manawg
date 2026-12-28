@@ -48,13 +48,10 @@ export function Tile({
 	face,
 	corner,
 	label,
-	hint,
 	state,
-	actions,
-	onAction,
 	disabled = false,
 	onPress,
-	onLongPress,
+	onOpen,
 }: {
 	name: string;
 	detail?: string | undefined;
@@ -63,71 +60,83 @@ export function Tile({
 	face?: ReactNode;
 	corner: ReactNode;
 	label: string;
-	hint?: string;
 	state?: { checked: boolean; busy: boolean };
-	actions?: { name: string; label: string }[];
-	onAction?: (name: string) => void;
 	disabled?: boolean;
 	onPress: () => void;
-	onLongPress?: (() => void) | undefined;
+	/** The name is then a button of its own, which leads to more about the item. */
+	onOpen?: { label: string; onPress: () => void };
 }) {
 	const colors = useColors();
 	const tile = use(GridContext);
 	const box = Math.min(PHOTO_BOX, Math.round(tile * 0.75));
-	return (
-		<Tappable
-			accessibilityRole={state ? 'checkbox' : 'button'}
-			accessibilityLabel={label}
-			accessibilityHint={hint}
-			accessibilityState={state ? { ...state, disabled } : { disabled }}
-			accessibilityActions={actions ?? []}
-			onAccessibilityAction={(event) => onAction?.(event.nativeEvent.actionName)}
-			disabled={disabled}
-			onPress={onPress}
-			onLongPress={onLongPress}
-			delayLongPress={LONG_PRESS_MS}
-			scale={0.95}
-			style={{ width: tile }}
+	const picture = (
+		<View
+			style={{
+				width: tile,
+				height: Math.min(Math.round(tile * 0.8), MAX_HEIGHT),
+				alignItems: 'center',
+				justifyContent: 'center',
+				borderRadius: RADIUS.card,
+				borderCurve: 'continuous',
+				backgroundColor: ticked ? colors.brand : 'transparent',
+			}}
 		>
-			<View
-				style={{
-					width: tile,
-					height: Math.min(Math.round(tile * 0.8), MAX_HEIGHT),
-					alignItems: 'center',
-					justifyContent: 'center',
-					borderRadius: RADIUS.card,
-					borderCurve: 'continuous',
-					backgroundColor: ticked ? colors.brand : 'transparent',
-				}}
-			>
-				<View style={{ opacity: ticked ? 0.4 : 1 }}>
-					<GroceryPhoto name={name} box={box} />
-				</View>
-				{face ? <View style={{ position: 'absolute', left: 4, bottom: 4 }}>{face}</View> : null}
-				{corner}
+			<View style={{ opacity: ticked ? 0.4 : 1 }}>
+				<GroceryPhoto name={name} box={box} />
 			</View>
-			<View style={{ alignItems: 'center', minHeight: 44, paddingTop: 6, paddingBottom: 4 }}>
+			{face ? <View style={{ position: 'absolute', left: 4, bottom: 4 }}>{face}</View> : null}
+			{corner}
+		</View>
+	);
+	const words = (
+		<View style={{ alignItems: 'center', minHeight: 44, paddingTop: 6, paddingBottom: 4 }}>
+			<Typography
+				variant="meta"
+				numberOfLines={2}
+				style={[
+					{ fontFamily: FONT.semibold, textAlign: 'center' },
+					struck && { textDecorationLine: 'line-through' },
+				]}
+			>
+				{name}
+			</Typography>
+			{detail ? (
 				<Typography
 					variant="meta"
-					numberOfLines={2}
-					style={[
-						{ fontFamily: FONT.semibold, textAlign: 'center' },
-						struck && { textDecorationLine: 'line-through' },
-					]}
+					color="mutedForeground"
+					numberOfLines={1}
+					style={{ textAlign: 'center' }}
 				>
-					{name}
+					{detail}
 				</Typography>
-				{detail ? (
-					<Typography
-						variant="meta"
-						color="mutedForeground"
-						numberOfLines={1}
-						style={{ textAlign: 'center' }}
-					>
-						{detail}
-					</Typography>
-				) : null}
-			</View>
-		</Tappable>
+			) : null}
+		</View>
+	);
+	return (
+		<View style={{ width: tile }}>
+			<Tappable
+				accessibilityRole={state ? 'checkbox' : 'button'}
+				accessibilityLabel={label}
+				accessibilityState={state ? { ...state, disabled } : { disabled }}
+				disabled={disabled}
+				onPress={onPress}
+				onLongPress={onOpen?.onPress}
+				delayLongPress={LONG_PRESS_MS}
+				scale={0.95}
+			>
+				{picture}
+				{onOpen ? null : words}
+			</Tappable>
+			{onOpen ? (
+				<Tappable
+					accessibilityRole="button"
+					accessibilityLabel={onOpen.label}
+					disabled={disabled}
+					onPress={onOpen.onPress}
+				>
+					{words}
+				</Tappable>
+			) : null}
+		</View>
 	);
 }

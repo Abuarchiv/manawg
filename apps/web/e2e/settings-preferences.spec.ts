@@ -412,9 +412,9 @@ test.describe('settings theme responsive', () => {
 	}) => {
 		await setupMember(page);
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/settings`);
-		const themes = page.getByRole('radiogroup', { name: 'Darstellung' });
+		const theme = page.getByRole('combobox', { name: 'Darstellung' });
 		const language = page.getByRole('combobox', { name: 'Sprache' });
-		await expect(themes.getByRole('radio', { name: 'System', exact: true })).toBeVisible();
+		await expect(theme).toHaveValue('system');
 		await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
 		expect(
 			await page.locator('html').evaluate((element) => getComputedStyle(element).fontSize),
@@ -429,7 +429,7 @@ test.describe('settings theme responsive', () => {
 			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
 		}
 
-		for (const choice of [...(await themes.getByRole('radio').all()), language]) {
+		for (const choice of [theme, language]) {
 			await expect(choice).toBeVisible();
 			const box = await choice.boundingBox();
 			if (!box) throw new Error(`${choice} has no layout box`);
@@ -437,9 +437,7 @@ test.describe('settings theme responsive', () => {
 			expect(box.x + box.width).toBeLessThanOrEqual(320);
 		}
 		for (const name of ['Hell', 'Dunkel', 'System']) {
-			const choice = themes.getByRole('radio', { name, exact: true });
-			await choice.click();
-			await expect(choice).toBeChecked();
+			await theme.selectOption({ label: name });
 			if (name === 'Dunkel') await expect(page.locator('html')).toHaveClass(/dark/);
 			if (name === 'Hell') await expect(page.locator('html')).not.toHaveClass(/dark/);
 		}

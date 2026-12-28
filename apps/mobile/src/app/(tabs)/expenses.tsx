@@ -19,7 +19,7 @@ import { useOwnBalances } from '~/lib/use-own-balances';
 
 /** The list is not virtualised, so older entries come in steps. */
 const HISTORY_STEP = 100;
-/** So few entries of a month stay in sight. */
+/** So few entries of a month, or payments between the others, stay in sight. */
 const FEW = 2;
 
 export default function Expenses() {
@@ -53,7 +53,11 @@ export default function Expenses() {
 					<LayoutAnimationConfig skipEntering>
 						<MoneyStage own={own} />
 						{others.length > 0 ? (
-							<Section title={t('native.otherPayments')}>
+							<Fold
+								title={t('native.otherPayments')}
+								aside={String(others.length)}
+								folds={others.length > FEW}
+							>
 								<View>
 									{others.map((debt) => (
 										<Moving key={`${debt.currency}:${debt.fromId}:${debt.toId}`}>
@@ -61,7 +65,7 @@ export default function Expenses() {
 										</Moving>
 									))}
 								</View>
-							</Section>
+							</Fold>
 						) : null}
 						<Section title={t('expenses.history.heading')}>
 							<Entries entries={newest} />

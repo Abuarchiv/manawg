@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { CheckCircle } from '~/components/check-circle';
@@ -22,32 +23,6 @@ type ItemProps = {
 	onReport?: (() => void) | undefined;
 };
 
-/** What can be done with an item besides ticking it off, and what a long press on it leads to. */
-function useItemMenu({ item, busy, removable, onRemove, onReport }: ItemProps) {
-	const t = useT();
-	const canRemove = removable && !busy;
-	const actions = [
-		...(canRemove ? [{ name: 'delete', label: t('native.remove') }] : []),
-		...(onReport ? [{ name: 'report', label: t('native.report') }] : []),
-	];
-	const onAction = (name: string) => (name === 'report' ? onReport?.() : onRemove());
-	const choose = () =>
-		Alert.alert(item.name, undefined, [
-			{ text: t('native.remove'), style: 'destructive', onPress: onRemove },
-			{ text: t('native.report'), onPress: onReport },
-			{ text: t('native.cancel'), style: 'cancel' },
-		]);
-	return { canRemove, actions, onAction, choose };
-}
-
-/** What a long press on an open item does, in words. */
-export function useItemHint(remove: boolean, report: boolean): string | undefined {
-	const t = useT();
-	if (remove && report) return t('native.removeOrReportHint');
-	if (remove) return t('native.removeHint');
-	return report ? t('native.reportHint') : undefined;
-}
-
 /** Who put the item on the list, or who bought it. */
 function usePerson(item: ShoppingItem, bought: boolean) {
 	const t = useT();
@@ -60,18 +35,16 @@ function usePerson(item: ShoppingItem, bought: boolean) {
 }
 
 /**
- * An item on the open list: a tap ticks it off, a long press removes or reports it. The face is
- * whoever put it on the list.
+ * An item on the open list: a tap on the picture ticks it off, one on the name opens it. The face
+ * is whoever put it on the list.
  */
-export function ShoppingTile(props: ItemProps) {
-	const { item, busy, onToggle, onRemove, onReport } = props;
+export function ShoppingTile({ item, busy, onToggle }: ItemProps) {
 	const t = useT();
+	const router = useRouter();
 	const colors = useColors();
 	const { people } = usePeople();
 	const ticked = item.boughtAt !== null;
 	const { who, name } = usePerson(item, false);
-	const { canRemove, actions, onAction, choose } = useItemMenu(props);
-	const hint = useItemHint(canRemove, onReport !== undefined);
 	return (
 		<Tile
 			name={item.name}
@@ -91,13 +64,15 @@ export function ShoppingTile(props: ItemProps) {
 			]
 				.filter(Boolean)
 				.join(', ')}
-			hint={hint}
 			state={{ checked: ticked, busy }}
-			actions={actions}
-			onAction={onAction}
 			disabled={busy}
 			onPress={onToggle}
-			onLongPress={canRemove && onReport ? choose : canRemove ? onRemove : onReport}
+			onOpen={{
+				label: [t('shopping.row.actionsAria', { name: item.name }), item.quantity]
+					.filter(Boolean)
+					.join(', '),
+				onPress: () => router.push({ pathname: '/item/[id]', params: { id: item.id } }),
+			}}
 		/>
 	);
 }
@@ -127,15 +102,18 @@ function TickCircle({ checked }: { checked: boolean }) {
 }
 
 /** A bought item, quieter than what is still to buy: a tap puts it back on the list, a swipe removes it. */
-export function BoughtRow(props: ItemProps) {
-	const { item, busy, onToggle, onRemove, onReport } = props;
+export function BoughtRow({ item, busy, removable, onToggle, onRemove, onReport }: ItemProps) {
 	const t = useT();
 	const colors = useColors();
 	const { people } = usePeople();
 	const { who, name } = usePerson(item, true);
 	const by = people.length > 1 ? t('shopping.row.boughtBy', { who, name }) : null;
 	const detail = busy ? t('shopping.row.saving') : [item.quantity, by].filter(Boolean).join(', ');
-	const { canRemove, actions, onAction } = useItemMenu(props);
+	const canRemove = removable && !busy;
+	const actions = [
+		...(canRemove ? [{ name: 'delete', label: t('native.remove') }] : []),
+		...(onReport ? [{ name: 'report', label: t('native.report') }] : []),
+	];
 	// Letting go after a swipe can still count as a press; until the row is closed again, a press
 	// must not put the item back.
 	const swiped = useRef(false);
@@ -148,7 +126,9 @@ export function BoughtRow(props: ItemProps) {
 			accessibilityState={{ checked: true, busy }}
 			accessibilityLabel={[item.name, detail].filter(Boolean).join(', ')}
 			accessibilityActions={actions}
-			onAccessibilityAction={(event) => onAction(event.nativeEvent.actionName)}
+			onAccessibilityAction={(event) =>
+				event.nativeEvent.actionName === 'report' ? onReport?.() : onRemove()
+			}
 			disabled={busy}
 			onPress={() => {
 				if (!swiped.current) onToggle();

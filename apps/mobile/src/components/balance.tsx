@@ -10,7 +10,9 @@ import { FacePair } from '~/components/payment-row';
 import { Button, MemberAvatar, Row, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import type { ownBalances } from '~/lib/own-balance';
+import { useExpenses } from '~/lib/queries';
 import { FACE, FONT, useColors } from '~/lib/theme';
+import { useOwnBalances } from '~/lib/use-own-balances';
 import type { OwnDebt } from '~/lib/use-settle';
 
 type Balance = ReturnType<typeof ownBalances>['own'][number];
@@ -24,14 +26,9 @@ function useSettleDebt() {
 		});
 }
 
-/**
- * What is open between the signed-in person and the others: one large sum on the colour of the
- * other person with the button to settle it, or several payments as rows below a grey sum.
- */
-export function MoneyStage({ own }: { own: Balance[] }) {
-	const t = useT();
-	const settle = useSettleDebt();
-	const debts = own.flatMap((balance) =>
+/** The payments that would settle what is open, one per person and currency. */
+const openDebts = (own: Balance[]) =>
+	own.flatMap((balance) =>
 		balance.parts.map(
 			(part): OwnDebt => ({
 				memberId: part.id,
@@ -42,6 +39,15 @@ export function MoneyStage({ own }: { own: Balance[] }) {
 			}),
 		),
 	);
+
+/**
+ * What is open between the signed-in person and the others: one large sum on the colour of the
+ * other person with the button to settle it, or several payments as rows below a grey sum.
+ */
+export function MoneyStage({ own }: { own: Balance[] }) {
+	const t = useT();
+	const settle = useSettleDebt();
+	const debts = openDebts(own);
 	const [headline] = [...own].sort((a, b) => b.cents - a.cents);
 	if (!headline) {
 		return (
@@ -105,6 +111,26 @@ export function MoneyStage({ own }: { own: Balance[] }) {
 					))}
 				</View>
 			) : null}
+		</View>
+	);
+}
+
+/** What is open between the signed-in person and one flatmate, or that they are even. */
+export function OpenWith({ memberId }: { memberId: string }) {
+	const t = useT();
+	const settle = useSettleDebt();
+	const { own } = useOwnBalances();
+	// Without the expenses everybody would look even.
+	const loaded = useExpenses().data !== undefined;
+	if (!loaded) return null;
+	const debts = openDebts(own).filter((debt) => debt.memberId === memberId);
+	if (debts.length === 0)
+		return <Typography variant="strong">{t('settings.members.even')}</Typography>;
+	return (
+		<View>
+			{debts.map((debt) => (
+				<OpenPayment key={debt.currency} debt={debt} onSettle={() => settle(debt)} />
+			))}
 		</View>
 	);
 }
