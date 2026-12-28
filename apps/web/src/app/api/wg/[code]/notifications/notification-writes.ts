@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNotNull, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
-import { pushSubscriptions, wgMembers } from '@/core/db';
+import { type PushSubscription, pushSubscriptions, wgMembers } from '@/core/db';
 import { type ActiveAccountMember, lockActiveAccountMember } from '@/core/db/account-deletion';
 import { type DbTransaction, TransactionAbort } from '@/core/db/transaction';
 
@@ -50,27 +50,46 @@ export async function updateNotificationSettings(
 		.from(wgMembers)
 		.where(and(eq(wgMembers.id, current.id), eq(wgMembers.wgId, writer.wgId)))
 		.limit(1);
-	const changed = fields.filter((field) => before?.[field] !== update[field]);
+	const values = { ...update };
+	if (update.pushOptIn === false) {
+		// The switch in the browser is about browsers. A phone with the native app has a switch of its
+		// own and keeps its device, and with it the member's opt-in.
+		await tx
+			.delete(pushSubscriptions)
+			.where(
+				and(eq(pushSubscriptions.memberId, current.id), eq(pushSubscriptions.transport, 'web')),
+			);
+		const [device] = await tx
+			.select({ id: pushSubscriptions.id })
+			.from(pushSubscriptions)
+			.where(eq(pushSubscriptions.memberId, current.id))
+			.limit(1);
+		values.pushOptIn = device !== undefined;
+	}
+	const changed = fields.filter((field) => before?.[field] !== values[field]);
 	const [updated] = await tx
 		.update(wgMembers)
-		.set(update)
+		.set(values)
 		.where(and(eq(wgMembers.id, current.id), eq(wgMembers.wgId, writer.wgId)))
 		.returning({ id: wgMembers.id });
 	if (!updated) return null;
-	if (update.pushOptIn === false) {
-		await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.memberId, current.id));
-	}
 	return { ...current, changed };
 }
 
 /**
- * Store a browser push subscription for the member. Aborts with `member_deactivated`, or with
- * `endpoint_owned` when another account's active member uses the same endpoint.
+ * Store a browser or a device of the native app for the member. Aborts with `member_deactivated`, or
+ * with `endpoint_owned` when another account's active member uses the same browser endpoint.
  */
 export async function subscribePush(
 	tx: DbTransaction,
 	writer: NotificationWriter,
-	subscription: { endpoint: string; p256dh: string; authKey: string; userAgent: string | null },
+	subscription: {
+		transport: PushSubscription['transport'];
+		endpoint: string;
+		p256dh?: string;
+		authKey?: string;
+		userAgent: string | null;
+	},
 ): Promise<ActiveAccountMember> {
 	const { endpoint, ...keys } = subscription;
 	const current = await lockWriter(tx, writer);
@@ -84,6 +103,7 @@ export async function subscribePush(
 	// Serializes concurrent subscriptions of the same endpoint from different accounts; the
 	// unique index only covers (member_id, endpoint).
 	await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`push-endpoint:${endpoint}`}))`);
+	if (subscription.transport !== 'web') await releaseDevice(tx, endpoint, writer.authUserId);
 	// One browser endpoint serves every WG of the same account. Another account's active member
 	// keeps it to itself (403): its notifications must not reach this browser and vice versa.
 	// Rows of moved-out members are stale and dropped.
@@ -138,6 +158,41 @@ export async function subscribePush(
 	return current;
 }
 
+const hasSubscription = (memberId: string | typeof wgMembers.id) =>
+	sql<boolean>`exists (select 1 from ${pushSubscriptions} where ${pushSubscriptions.memberId} = ${memberId})`;
+
+/**
+ * A device token names one installed app, and whoever signs in on it owns the phone: rows an
+ * earlier account left behind go, instead of locking the new one out.
+ */
+async function releaseDevice(tx: DbTransaction, token: string, authUserId: string): Promise<void> {
+	const released = await tx
+		.delete(pushSubscriptions)
+		.where(
+			and(
+				eq(pushSubscriptions.endpoint, token),
+				inArray(
+					pushSubscriptions.memberId,
+					tx
+						.select({ id: wgMembers.id })
+						.from(wgMembers)
+						.where(or(isNull(wgMembers.authUserId), ne(wgMembers.authUserId, authUserId))),
+				),
+			),
+		)
+		.returning({ memberId: pushSubscriptions.memberId });
+	if (released.length === 0) return;
+	await tx
+		.update(wgMembers)
+		.set({ pushOptIn: hasSubscription(wgMembers.id) })
+		.where(
+			inArray(
+				wgMembers.id,
+				released.map(({ memberId }) => memberId),
+			),
+		);
+}
+
 /**
  * Drop the member's subscription for `endpoint`. `pushOptIn` follows whether the member keeps
  * another subscription; `endpointInUse` tells the browser to keep its subscription because
@@ -160,10 +215,7 @@ export async function unsubscribePush(
 		.from(pushSubscriptions)
 		.where(eq(pushSubscriptions.memberId, current.id))
 		.limit(1);
-	const pushOptIn =
-		remaining.length > 0
-			? true
-			: sql<boolean>`exists (select 1 from ${pushSubscriptions} where ${pushSubscriptions.memberId} = ${current.id})`;
+	const pushOptIn = remaining.length > 0 ? true : hasSubscription(current.id);
 	const [updatedMember] = await tx
 		.update(wgMembers)
 		.set({ pushOptIn })

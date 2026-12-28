@@ -25,6 +25,8 @@ export function Thing({
 		<Image
 			source={photos(`./${thing}.webp`)}
 			resizeMode="contain"
+			// Android scales a large picture down without smoothing otherwise.
+			resizeMethod="resize"
 			accessible={false}
 			// Dark bin bags would vanish on the dark page, so they are lifted as in the web app.
 			style={[

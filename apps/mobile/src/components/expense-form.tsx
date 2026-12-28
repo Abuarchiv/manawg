@@ -32,6 +32,7 @@ export function AmountInput({
 	error,
 	picture,
 	share,
+	autoFocus = true,
 	ref,
 }: {
 	value: string;
@@ -42,6 +43,8 @@ export function AmountInput({
 	picture: ThingName;
 	/** The own share, once the amount is a number. */
 	share: string | null;
+	/** Off for an expense that has an amount already. */
+	autoFocus?: boolean;
 	ref?: Ref<TextInputInstance>;
 }) {
 	const t = useT();
@@ -102,8 +105,10 @@ export function AmountInput({
 							submitBehavior="submit"
 							returnKeyType="next"
 							keyboardType="decimal-pad"
+							// The button above the number pad, which iOS leaves in English.
+							inputAccessoryViewButtonLabel={t('home.stories.next')}
 							maxLength={AMOUNT_MAX_LENGTH}
-							autoFocus
+							autoFocus={autoFocus}
 							style={[
 								StyleSheet.absoluteFill,
 								styles.amount,

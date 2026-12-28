@@ -6,6 +6,8 @@ export type ScheduleMode = 'floating' | 'fixed';
 export interface Chore {
 	id: string;
 	title: string;
+	/** Who wrote the title, where that is known; only the list carries it. */
+	authorMemberId?: string | null;
 	intervalDays: number;
 	recurrenceType: RecurrenceType;
 	/** `'fixed'` keeps the weekday or day of month; absent on rows from an older server. */

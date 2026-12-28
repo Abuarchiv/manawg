@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, TextInput, type TextInputInstance, View } from 'react-native';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { groceryThing } from '@/shared/things';
-import { useTabBarRoom } from '~/components/screen';
+import { TAB_BAR_ROOM } from '~/components/screen';
 import { useSnackbarLift } from '~/components/snackbar';
 import { Thing } from '~/components/thing';
 import { AddButton } from '~/components/ui';
@@ -40,7 +40,6 @@ function useKeyboardUp() {
 export function ShoppingAddBar({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
 	const t = useT();
 	const colors = useColors();
-	const room = useTabBarRoom();
 	useSnackbarLift(ADD_BAR_ROOM);
 	const keyboardUp = useKeyboardUp();
 	const input = useRef<TextInputInstance>(null);
@@ -65,7 +64,7 @@ export function ShoppingAddBar({ onAdd }: { onAdd: (text: string) => Promise<boo
 				bottom: 0,
 				paddingTop: 8,
 				paddingHorizontal: GUTTER,
-				paddingBottom: (keyboardUp ? 0 : room) + 8,
+				paddingBottom: (keyboardUp ? 0 : TAB_BAR_ROOM) + 8,
 				backgroundColor: colors.background,
 			}}
 		>

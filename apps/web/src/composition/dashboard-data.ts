@@ -43,10 +43,17 @@ export interface DashboardData {
 	openShoppingTop: string[];
 	dueChores: ChoreDue[];
 	activity: ActivityItem[];
-	myOpenAnnouncements: Array<{ id: string; kind: string; content: string; createdAt: string }>;
+	myOpenAnnouncements: Array<{
+		id: string;
+		kind: string;
+		content: string;
+		authorMemberId: string;
+		createdAt: string;
+	}>;
 	dueRecurringExpenses: Array<{
 		id: string;
 		description: string;
+		authorMemberId: string;
 		amountCents: number;
 		currency: string;
 		nextDueAt: string;
@@ -156,6 +163,7 @@ export async function loadDashboardData(
 				return {
 					id: item.id,
 					description: item.description,
+					authorMemberId: item.createdByMemberId,
 					amountCents: item.amountCents,
 					currency: 'EUR',
 					nextDueAt: item.nextDueAt.toISOString(),

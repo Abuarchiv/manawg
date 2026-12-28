@@ -256,6 +256,7 @@ mock.module('drizzle-orm', {
 		asc: (value: unknown) => value,
 		desc: (value: unknown) => value,
 		eq: parts,
+		getTableColumns: (table: unknown) => table,
 		gt: parts,
 		gte: parts,
 		inArray: parts,

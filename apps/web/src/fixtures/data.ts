@@ -121,6 +121,7 @@ export function buildE2EDashboardData(code: string): DashboardData {
 			{
 				id: E2E_RECURRING_EXPENSE_ID,
 				description: 'Internet',
+				authorMemberId: actor.id,
 				amountCents: 3290,
 				currency: 'EUR',
 				nextDueAt: new Date(now - day).toISOString(),

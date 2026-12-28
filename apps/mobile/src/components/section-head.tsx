@@ -116,7 +116,7 @@ export function Fold({
 					<Typography
 						variant={field ? 'strong' : 'meta'}
 						color={field ? 'foreground' : 'mutedForeground'}
-						style={{ flexGrow: 1, flexShrink: 1, textAlign: 'right' }}
+						style={{ flexGrow: 1, flexShrink: field ? 1 : 0, maxWidth: '100%', textAlign: 'right' }}
 					>
 						{open ? null : aside}
 					</Typography>

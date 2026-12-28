@@ -14,6 +14,8 @@ export interface ExpenseSplit {
 export interface Expense {
 	id: string;
 	paidByMemberId: string;
+	/** Who wrote the description, where that is known; only the list carries it. */
+	authorMemberId?: string | null;
 	amountCents: number;
 	currency: string;
 	description: string;

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, gte, sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
@@ -12,6 +12,7 @@ import {
 } from '@/core/db';
 import { bodyCodec, rejectWrite, withIdempotentWrite } from '@/core/db/idempotent-write';
 import { lockActiveMember } from '@/core/db/member-departure';
+import { textAuthor } from '@/core/db/text-author';
 import { TransactionAbort } from '@/core/db/transaction';
 import { requireWgMember } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
@@ -93,7 +94,7 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	if (!auth.ok) return auth.response;
 	const wgId = auth.wg.id;
 	const items = await db
-		.select()
+		.select({ ...getTableColumns(chores), authorMemberId: textAuthor('chore') })
 		.from(chores)
 		.where(eq(chores.wgId, wgId))
 		.orderBy(asc(chores.nextDueAt), asc(chores.createdAt), asc(chores.id));
