@@ -20,21 +20,15 @@ export function nextEmptyField(text: string, caret: number): number | null {
 
 /**
  * The text without the fields of a template ("Password:") that nobody filled in; empty when only
- * its title is left.
+ * its title is left. A text that does not begin with the title of a template stays as it is.
  */
 export function withoutEmptyFields(text: string, templates: readonly string[]): string {
 	const trimmed = text.trim();
-	const titles = new Set<string>();
-	const fields = new Set<string>();
-	for (const template of templates) {
-		const [title = '', ...rest] = template.split('\n').map((line) => line.trim());
-		titles.add(title);
-		for (const field of rest) fields.add(field);
-	}
-	const left = trimmed
-		.split('\n')
-		.filter((line) => !fields.has(line.trim()))
-		.join('\n')
-		.trim();
-	return left !== trimmed && titles.has(left) ? '' : left;
+	const [title = '', ...lines] = trimmed.split('\n');
+	const template = templates.find((entry) => entry.startsWith(`${title.trim()}\n`));
+	if (!template) return trimmed;
+	const fields = new Set(template.split('\n').map((line) => line.trim()));
+	const left = lines.filter((line) => !fields.has(line.trim()));
+	if (left.length === lines.length) return trimmed;
+	return left.some((line) => line.trim()) ? [title, ...left].join('\n').trim() : '';
 }

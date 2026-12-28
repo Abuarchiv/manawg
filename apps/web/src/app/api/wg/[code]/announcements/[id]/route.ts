@@ -218,7 +218,11 @@ export const PATCH = withWgRoute<{ id: string }>(
 				event: 'announcement.resolved',
 				payload: {
 					announcementId: id,
-					title: postPushTitle(row),
+					// Pinned before or with this change.
+					title: postPushTitle({
+						content: row.content,
+						pinnedAt: row.pinnedAt ?? updated.pinnedAt,
+					}),
 					actorName: auth.member.name,
 				},
 				targetMemberIds,

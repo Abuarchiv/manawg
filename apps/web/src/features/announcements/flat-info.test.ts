@@ -16,7 +16,13 @@ test('an untouched template is no text', () => {
 });
 
 test('a post written by hand stays as it is, also when it is only a title or a list', () => {
-	for (const text of ['WLAN', 'Einkauf:\nMilch\n\nBrot', 'Name: Ben']) {
+	for (const text of [
+		'WLAN',
+		'Einkauf:\nMilch\n\nBrot',
+		'Name: Ben',
+		'Laden\nGas:\n2 Flaschen',
+		'Gas:',
+	]) {
 		assert.equal(withoutEmptyFields(` ${text}\n`, TEMPLATES), text);
 	}
 });

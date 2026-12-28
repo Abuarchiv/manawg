@@ -65,6 +65,7 @@ export function useAnnouncementComposer(
 	const [draftHydrated, setDraftHydrated] = useState(false);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const appliedPrefillRef = useRef<string | null>(null);
+	const appliedInfoRef = useRef(false);
 	const draftKey = buildDraftKey(wg.shareCode, identity.memberId, 'announcement');
 	const prefillKey = `${prefillContent ?? ''}|${prefillKind ?? ''}|${prefillImageUrl ?? ''}`;
 	/** What the post will say; empty while a template is still untouched. */
@@ -166,7 +167,8 @@ export function useAnnouncementComposer(
 
 	// The start page asks for one of the templates; a draft that is still there goes first.
 	useEffect(() => {
-		if (!prefillInfo || !draftHydrated) return;
+		if (!prefillInfo || !draftHydrated || appliedInfoRef.current) return;
+		appliedInfoRef.current = true;
 		if (!hasDraft) {
 			setContent(tInfo(`${prefillInfo}.text`));
 			setPinned(true);

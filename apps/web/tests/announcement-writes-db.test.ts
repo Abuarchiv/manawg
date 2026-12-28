@@ -319,13 +319,20 @@ test('a post can start out pinned, and its text never reaches a push', { skip },
 		ctx({ id: pinned.id }),
 	);
 	assert.equal(resolved.status, 200);
-	assert.equal((await create()).pinnedAt, null);
+	const open = await create();
+	assert.equal(open.pinnedAt, null);
+	const both = await PATCH(
+		call('PATCH', `announcements/${open.id}`, { pinned: true, status: 'resolved' }),
+		ctx({ id: open.id }),
+	);
+	assert.equal(both.status, 200);
 	assert.deepEqual(
 		pushes.map(({ event, payload }) => [event, payload.title]),
 		[
 			['announcement.posted', null],
 			['announcement.resolved', null],
 			['announcement.posted', 'Wi-Fi Password: chestnut'],
+			['announcement.resolved', null],
 		],
 	);
 });
