@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { splitShoppingList } from '../src/core/utils/split-shopping-list.ts';
 import { parseShoppingInput } from '../src/features/shopping/parse-shopping-input.ts';
-import { splitShoppingList } from '../src/shared/lib/split-shopping-list.ts';
 
 test('English unit words stay in the quantity', () => {
 	assert.deepEqual(parseShoppingInput('2 packs pasta', 'de'), {

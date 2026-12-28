@@ -45,7 +45,7 @@ Browser und lässt sich von dort auf iPhone und Android installieren. Für Andro
 - **Offline:** Neue Ausgaben, Einkäufe und erledigte Aufgaben werden später übertragen.
 - **Kostenlos:** keine Werbung, keine Tracking-Cookies, kein Abo. Export als JSON oder CSV.
 
-Neun Sprachen. Beträge stehen in Euro.
+Neun Sprachen. Jede WG rechnet in einer von rund 150 Währungen; umgerechnet wird nichts.
 
 ## Selbst hosten
 
@@ -74,7 +74,7 @@ Die [Anleitung](docs/self-hosting.md) (Englisch) erklärt
 | Konto | Eines pro Person | Nötig | Nicht nötig |
 | Selbst hosten | Ja | Nein | Ja |
 | Preis | Kostenlos | Kostenlos, Pro-Tarif kostet | Kostenlos |
-| Währungen | EUR in der App | 100+ | Pro Gruppe einstellbar |
+| Währungen | Eine pro WG, rund 150 | 100+ | Pro Gruppe einstellbar |
 
 <sub>Nach den öffentlichen Seiten der Projekte, 8. November 2026. „Nein“ heißt, dass die Funktion dort
 nicht genannt wird. [Fehler melden](https://github.com/Abuarchiv/manawg/issues/new/choose).</sub>

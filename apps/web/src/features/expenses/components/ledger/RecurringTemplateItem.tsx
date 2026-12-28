@@ -13,7 +13,7 @@ import {
 import { MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { PersonThing } from '@/components/wg/PersonThing';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { parseTimestamp } from '@/core/utils/time';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import {
@@ -59,7 +59,7 @@ export function RecurringTemplateItem({
 }: RecurringTemplateItemProps) {
 	const locale = useLocale();
 	const t = useTranslations('expenses.recurring');
-	const money = (cents: number) => formatEuroCents(cents, item.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, item.currency, { locale });
 	const paused = Boolean(item.pausedAt);
 	const alreadyCreated = !paused && wasRecurringExpenseAlreadyCreated(item);
 	const nextDueAt = parseTimestamp(item.nextDueAt);

@@ -9,51 +9,29 @@ import {
 	removeDraft,
 	writeDraft,
 } from '@/core/offline/drafts';
-import { formatCentsInput } from '@/core/utils/amount';
+import { formatAmountInput } from '@/core/utils/amount';
 import { isoToInputDate } from '@/core/utils/local-date';
+import { DEFAULT_CURRENCY, isSupportedCurrency } from '@/core/validators/currencies';
 import { putAside, takeAside } from '@/features/expenses/expense-aside-drafts';
 import {
 	type ExpenseDraft,
 	type ExpenseEditReference,
 	type ExpenseSuggestion,
+	expenseSplitFields,
 	parseDraftEditTarget,
 	participantsOrAll,
 	queuedEqualParticipants,
 	type SplitMode,
 	splitsToManualInput,
+	type UseExpenseFormOptions,
 } from '@/features/expenses/expense-form-draft';
-import {
-	equalSplitParticipants,
-	templateShareInputs,
-} from '@/features/expenses/expense-split-input';
+import { templateShareInputs } from '@/features/expenses/expense-split-input';
 import type { Expense, RecurringExpense } from '@/features/expenses/expense-types';
 import { useExpenseCategory } from '@/features/expenses/hooks/use-expense-category';
 import { useExpenseFormExtras } from '@/features/expenses/hooks/use-expense-form-extras';
-import {
-	type ExpensePrefillParams,
-	useExpensePrefillHandoff,
-} from '@/features/expenses/hooks/use-expense-prefill-handoff';
+import { useExpensePrefillHandoff } from '@/features/expenses/hooks/use-expense-prefill-handoff';
 import { useExpenseQueuedFields } from '@/features/expenses/hooks/use-expense-queued-fields';
 import type { Message } from '@/shared/i18n/message';
-
-/** The member fields this hook reads; structural so it needs no WG context provider. */
-interface FormMember {
-	id: string;
-	active: boolean;
-}
-
-interface UseExpenseFormOptions {
-	shareCode: string;
-	members: readonly FormMember[];
-	identityMemberId: string;
-	// URL handoffs preserve an existing draft until the resident explicitly replaces it.
-	prefill: ExpensePrefillParams;
-	recurringId: string | null;
-	/** The loaded expenses, newest first; the default category is read from them. */
-	expenses: readonly Pick<Expense, 'description' | 'category' | 'paidByMemberId'>[];
-	/** Resolves `recurringId`, whose template may not be loaded yet. */
-	recurringExpenses: readonly RecurringExpense[];
-}
 
 /**
  * Owns everything the expense form edits: the field values, which entity is
@@ -77,6 +55,8 @@ export function useExpenseForm({
 	const categoryState = useExpenseCategory(identityMemberId, expenses);
 	const { category, setCategory } = categoryState;
 	const [amountStr, setAmountStr] = useState('');
+	/** Of the saved entry the form works on; null for a new expense, which is in the flat's currency. */
+	const [currency, setCurrency] = useState<string | null>(null);
 	const [imageUrl, setImageUrl] = useState<string | null>(null);
 	const [paidByMemberId, setPaidByMemberId] = useState<string>(identityMemberId);
 	const [splitMode, setSplitMode] = useState<SplitMode>('equal');
@@ -137,12 +117,24 @@ export function useExpenseForm({
 			// A draft is untrusted storage; only known category codes are restored.
 			restoreCategory(draft);
 			if (draft.amountStr) setAmountStr(draft.amountStr);
+			setCurrency(
+				isSupportedCurrency(draft.currency)
+					? draft.currency
+					: target.kind === 'valid'
+						? (target.reference.currency ?? null)
+						: null,
+			);
 			if (draft.imageUrl !== undefined) setImageUrl(draft.imageUrl);
 			if (draft.paidByMemberId) setPaidByMemberId(draft.paidByMemberId);
 			// Queued expenses always carry per-person amounts; an equal split stays an equal split.
 			const queuedParticipants =
 				draft.queueEditId !== undefined && draft.splitMode === 'manual'
-					? queuedEqualParticipants(draft, membersRef.current, locale)
+					? queuedEqualParticipants(
+							draft,
+							membersRef.current,
+							draft.currency ?? DEFAULT_CURRENCY,
+							locale,
+						)
 					: null;
 			if (draft.splitMode) setSplitMode(queuedParticipants ? 'equal' : draft.splitMode);
 			if (draft.manualSplits && !queuedParticipants) setManualSplits(draft.manualSplits);
@@ -175,6 +167,8 @@ export function useExpenseForm({
 			category,
 			lastCategory: categoryState.lastCategory,
 			amountStr,
+			// A fixed cost being edited is not kept, so what is left is a new expense in the flat's currency.
+			currency: editingRecurringExpense ? null : currency,
 			imageUrl,
 			paidByMemberId,
 			splitMode,
@@ -187,8 +181,10 @@ export function useExpenseForm({
 		amountStr,
 		category,
 		categoryState.lastCategory,
+		currency,
 		description,
 		editingExpense,
+		editingRecurringExpense,
 		invalidEditDraft,
 		draftHydrated,
 		draftKey,
@@ -218,6 +214,7 @@ export function useExpenseForm({
 			setDescriptionState(prefill.description);
 			applyCategoryPrefill(prefill.description, prefill.category, prefill.categoryHint);
 			setAmountStr(prefill.amountStr);
+			setCurrency(prefill.currency ?? null);
 			setImageUrl(prefill.imageUrl);
 			setPaidByMemberId(prefill.paidByMemberId);
 			setSplitMode(prefill.splitMode);
@@ -264,6 +261,7 @@ export function useExpenseForm({
 		setDescriptionState('');
 		categoryState.reset();
 		setAmountStr('');
+		setCurrency(null);
 		setImageUrl(null);
 		setPaidByMemberId(identityMemberId);
 		setSplitMode('equal');
@@ -310,18 +308,17 @@ export function useExpenseForm({
 		beginEdit();
 		setDescriptionState(expense.description);
 		setCategory(expense.category);
-		setAmountStr(formatCentsInput(expense.amountCents, locale));
+		setAmountStr(formatAmountInput(expense.amountCents, expense.currency, locale));
+		setCurrency(expense.currency);
 		setImageUrl(expense.imageUrl);
 		setPaidByMemberId(expense.paidByMemberId);
-		// "Equal" only as largest-remainder rounding produces it among active members (all or a
-		// subset); a share that differs by a cent or of someone who moved out makes it a manual split.
-		const participants = equalSplitParticipants(expense.amountCents, expense.splits, members);
+		const split = expenseSplitFields(expense, members, locale);
 		extras.load({
 			occurredOn: isoToInputDate(expense.occurredAt),
-			participantIds: participants ? participantsOrAll(participants, members) : null,
+			participantIds: split.participantIds,
 		});
-		setSplitMode(participants ? 'equal' : 'manual');
-		setManualSplits(participants ? {} : splitsToManualInput(expense.splits, locale));
+		setSplitMode(split.splitMode);
+		setManualSplits(split.manualSplits);
 		setEditingExpense({ id: expense.id, updatedAt: expense.updatedAt, currency: expense.currency });
 		setEditingRecurringExpense(null);
 	}
@@ -335,14 +332,15 @@ export function useExpenseForm({
 		beginEdit();
 		setDescriptionState(template.description);
 		setCategory(template.category);
-		setAmountStr(formatCentsInput(template.amountCents, locale));
+		setAmountStr(formatAmountInput(template.amountCents, template.currency, locale));
+		setCurrency(template.currency);
 		setImageUrl(null);
 		setPaidByMemberId(template.paidByMemberId);
 		// A template stores explicit per-member amounts, so editing it starts in manual mode even
 		// when they happen to be equal. Only stored share weights reopen as a split by shares.
 		const weights = templateShareInputs(template.splits);
 		setSplitMode(weights ? 'shares' : 'manual');
-		setManualSplits(weights ?? splitsToManualInput(template.splits, locale));
+		setManualSplits(weights ?? splitsToManualInput(template.splits, template.currency, locale));
 		extras.reset();
 		setRecurringIntervalMonths(template.intervalMonths);
 		setEditingExpense(null);
@@ -360,6 +358,7 @@ export function useExpenseForm({
 		rememberCategory: categoryState.remember,
 		amountStr,
 		setAmountStr,
+		currency,
 		imageUrl,
 		setImageUrl,
 		paidByMemberId,

@@ -4,13 +4,10 @@ import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
 import { resolveIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
-import {
-	type NotificationWarning,
-	notificationWarningMessage,
-} from '@/core/notifications/notification-warning';
+import { notificationWarningMessage } from '@/core/notifications/notification-warning';
 import { enqueueOfflineAction } from '@/core/offline/offline-client';
 import { resolveSubmitImage } from '@/core/offline/resolve-submit-image';
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { parseAmount } from '@/core/utils/amount';
 import {
 	inputDateOrToday,
 	inputDateToIso,
@@ -24,7 +21,7 @@ import {
 } from '@/features/expenses/expense-errors';
 import { savedExpenseMessage } from '@/features/expenses/expense-impact';
 import { manualSplitsFingerprint } from '@/features/expenses/expense-split-input';
-import type { Expense, RecurringExpense } from '@/features/expenses/expense-types';
+import type { Expense, ExpenseCreateResponse } from '@/features/expenses/expense-types';
 import {
 	buildOptimisticExpense,
 	rollbackExpense,
@@ -40,12 +37,6 @@ import { unsentId } from './unsent-expense';
 import type { ExpenseFormSupport } from './use-expense-form-support';
 import type { useRecurringExpenseActions } from './use-recurring-expense-actions';
 
-export type ExpenseCreateResponse = {
-	expense: Expense;
-	warning: NotificationWarning;
-	/** Set when the booking advanced its template; older servers and replays leave it out. */
-	recurringExpense?: RecurringExpense;
-};
 type ExpenseMutationResponse = Expense | ExpenseCreateResponse;
 
 /** Create/edit of one expense: validation, optimistic update, idempotent request (key reused
@@ -100,7 +91,8 @@ export function useExpenseSubmit(
 		form.setFormError(null);
 		form.setConflictExpenseId(null);
 		const desc = form.description.trim();
-		const amountEuros = parseEuroAmount(form.amountStr, locale);
+		const currency = form.currency ?? wg.currency;
+		const amountCents = parseAmount(form.amountStr, currency, locale);
 		const occurredOn = inputDateOrToday(form.extras.pickedOccurredOn);
 		const isEdit = editingExpense !== null;
 		// Read before the optimistic row joins the list: the WG's first expense, as this device sees it.
@@ -115,13 +107,15 @@ export function useExpenseSubmit(
 		const validationErrors = validateExpenseFields(
 			{
 				description: desc,
-				amountEuros,
+				amountCents,
 				amountText: form.amountStr,
+				currency,
+				locale,
 				occurredOn,
 			},
 			previousExpense ? shownDay : null,
 		);
-		if (Object.keys(validationErrors).length > 0 || amountEuros === null) {
+		if (Object.keys(validationErrors).length > 0 || amountCents === null) {
 			support.setValidationErrors(validationErrors);
 			return;
 		}
@@ -129,12 +123,12 @@ export function useExpenseSubmit(
 		if (!image) return form.setFormError({ key: 'expenses-form.notices.receiptUploadFailed' });
 		const imageUrl = image.url;
 		if (imageUrl !== formImageUrl) form.setImageUrl(imageUrl);
-		const amountCents = eurosToCents(amountEuros);
 		const fingerprint = JSON.stringify({
 			recurringSourceId,
 			description: desc,
 			category: form.category,
 			amountCents,
+			currency,
 			paidByMemberId,
 			imageUrl,
 			splitMode,
@@ -203,6 +197,7 @@ export function useExpenseSubmit(
 			...(occurredAt ? { occurredAt } : {}),
 			paidByMemberId,
 			amountCents,
+			...(isEdit ? {} : { currency }),
 			description: desc,
 			category: form.category,
 			imageUrl,
@@ -236,6 +231,7 @@ export function useExpenseSubmit(
 			description: desc,
 			category: form.category,
 			amountCents,
+			currency,
 			paidByMemberId,
 			imageUrl,
 			splits,
@@ -270,6 +266,7 @@ export function useExpenseSubmit(
 						description: desc,
 						category: form.category,
 						amountCents,
+						currency,
 						paidByMemberId,
 						splits,
 						imageUrl,

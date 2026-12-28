@@ -6,6 +6,7 @@ import {
 	type RenderContext,
 } from '@/core/audit-messages';
 import { formatShortDateRange } from '@/core/utils/time';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
@@ -98,7 +99,7 @@ export function auditEntry(event: {
 		...(subject && { subject }),
 		...(typeof amountCents === 'number' && {
 			amountCents,
-			currency: typeof currency === 'string' ? currency : 'EUR',
+			currency: typeof currency === 'string' ? currency : DEFAULT_CURRENCY,
 		}),
 		...(repriced && { previousAmountCents }),
 		...(typeof appliedDelta === 'number' &&
@@ -147,6 +148,12 @@ export function auditDetail(
 					say('audit.detail.renamed', { before: metadata.nameBefore, after: metadata.nameAfter }),
 				);
 			}
+		}
+		const { currencyBefore, currencyAfter } = metadata;
+		if (typeof currencyBefore === 'string' && typeof currencyAfter === 'string') {
+			parts.push(
+				say('audit.detail.currencyChanged', { before: currencyBefore, after: currencyAfter }),
+			);
 		}
 		if (typeof metadata.intervalDays === 'number') {
 			parts.push(say('audit.detail.everyDays', { days: metadata.intervalDays }));

@@ -30,7 +30,7 @@ test('a complete expense and one without an amount have no blocker', () => {
 
 test('an amount that cannot be read is told by its own field', () => {
 	assert.deepEqual(blocks({ amountText: '1,2,3', splits: null }), ['amount', undefined]);
-	assert.deepEqual(blocks({ amountText: '2000000', splits: null }), ['amount', undefined]);
+	assert.deepEqual(blocks({ amountText: '20000000', splits: null }), ['amount', undefined]);
 });
 
 test('open cents lead to the first empty share, too many to the first one', () => {

@@ -16,7 +16,7 @@ import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { ExpensePoster } from '@/features/expenses/components/ledger/ExpensePoster';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
@@ -59,7 +59,7 @@ export function RecurringDetailSheet({
 	const { identity, isAdmin, members: housemates } = useWg();
 	const { description, amountCents, currency, intervalMonths, nextDueAt, anchorAt } =
 		recurringExpense;
-	const money = (cents: number) => formatEuroCents(cents, currency, { locale });
+	const money = (cents: number) => formatMoney(cents, currency, { locale });
 	const status = recurringStatus(recurringExpense, members);
 	const paused = status === 'paused' || status === 'pausedMovedOut';
 	const canManage = canManageRecurringTemplate(recurringExpense, identity.memberId, isAdmin);

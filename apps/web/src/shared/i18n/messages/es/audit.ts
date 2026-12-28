@@ -140,5 +140,6 @@ export default {
 		everyMonths: '{months, plural, =1 {cada mes} other {cada # meses}}',
 		nextDue: 'próximo vencimiento {date}',
 		renamed: '“{before}” ahora se llama “{after}”',
+		currencyChanged: 'moneda {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

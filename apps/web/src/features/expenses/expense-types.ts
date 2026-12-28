@@ -1,3 +1,4 @@
+import type { NotificationWarning } from '@/core/notifications/notification-warning';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Message } from '@/shared/i18n/message';
 
@@ -74,3 +75,10 @@ export interface ReminderHistoryItem {
 	sentAt: string;
 	oldestDebtAgeDays: number;
 }
+
+export type ExpenseCreateResponse = {
+	expense: Expense;
+	warning: NotificationWarning;
+	/** Set when the booking advanced its template; older servers and replays leave it out. */
+	recurringExpense?: RecurringExpense;
+};

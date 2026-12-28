@@ -6,7 +6,7 @@ import { ThingTile } from '@/components/ui/thing';
 import { RowButton } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { useLeftAsIs } from '@/features/expenses/components/recurring/use-left-as-is';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
@@ -45,11 +45,12 @@ export function RecurringSuggestion({
 					templates,
 					members,
 					memberId: identity.memberId,
+					currency: wg.currency,
 					dismissed: left,
 				})
 			: null;
 	if (!found) return null;
-	const { description: name, category, amountCents } = found.values;
+	const { description: name, category, amountCents, currency } = found.values;
 
 	return (
 		<div className="flex items-center gap-3">
@@ -58,7 +59,7 @@ export function RecurringSuggestion({
 				lead={<ThingTile thing={expensePicture(name, category, locale)} size={40} />}
 				label={t('row', { name })}
 				detail={t('detail', {
-					amount: formatEuroCents(amountCents, 'EUR', { locale }),
+					amount: formatMoney(amountCents, currency, { locale }),
 					count: found.count,
 				})}
 				onClick={() => onPick(found.values)}

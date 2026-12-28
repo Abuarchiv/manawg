@@ -1,18 +1,23 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { StageSheet } from '@/components/wg/Stage';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { Expense } from '@/features/expenses/expense-types';
-import { berlinMonthKey, type MonthlyStatement } from '@/features/expenses/monthly-statement';
+import {
+	berlinMonthKey,
+	isEmptyMonth,
+	type MonthlyStatement,
+	type StatementPart,
+} from '@/features/expenses/monthly-statement';
 import { StatementOpen } from './StatementOpen';
 import { StatementSpending } from './StatementSpending';
-import { monthTitle } from './statement-month';
+import { currencyTitle, monthTitle } from './statement-month';
 
 interface StatementViewProps {
 	statement: MonthlyStatement;
@@ -41,16 +46,37 @@ export function StatementView({
 }: StatementViewProps) {
 	const t = useTranslations('statement.view');
 	const locale = useLocale();
-	const { monthKey, members, items } = statement;
-	const money = (cents: number, currency = 'EUR') => formatEuroCents(cents, currency, { locale });
-	const viewer = members.find((member) => member.id === viewerId);
+	const { monthKey, parts } = statement;
+	const several = parts.length > 1;
+	const empty = isEmptyMonth(statement);
+	const money = (cents: number, currency: string) => formatMoney(cents, currency, { locale });
 	const month = monthTitle(monthKey, locale, { month: 'long' });
+
+	const total = (part: StatementPart | undefined) => {
+		if (!part) return null;
+		const viewer = part.members.find((member) => member.id === viewerId);
+		return (
+			<div className="flex w-full min-w-0 flex-col">
+				{several && <SectionHead>{currencyTitle(part.currency, locale)}</SectionHead>}
+				<p className={several ? 'pt-2 text-body font-medium' : 'text-body font-medium'}>
+					{t('total')}
+				</p>
+				<RollingAmount cents={part.totalCents} currency={part.currency} rem={2.75} />
+				<dl className="flex flex-wrap items-end gap-x-6 gap-y-2 pt-3">
+					<Fact label={t('yourShare', { month })}>
+						{money(viewer?.shareCents ?? 0, part.currency)}
+					</Fact>
+					<Fact label={t('youPaid')}>{money(viewer?.paidCents ?? 0, part.currency)}</Fact>
+				</dl>
+			</div>
+		);
+	};
 
 	return (
 		<StageSheet className="print:hidden">
 			<div className="flex flex-col items-center gap-4">
 				{nav}
-				{items.length === 0 ? (
+				{empty ? (
 					<div className="w-full">
 						<QuietCard
 							thing="piggy"
@@ -61,26 +87,23 @@ export function StatementView({
 						/>
 					</div>
 				) : (
-					<div className="flex w-full min-w-0 flex-col">
-						<p className="text-body font-medium">{t('total')}</p>
-						<RollingAmount cents={statement.totalCents} currency="EUR" rem={2.75} />
-						<dl className="flex flex-wrap items-end gap-x-6 gap-y-2 pt-3">
-							<Fact label={t('yourShare', { month })}>{money(viewer?.shareCents ?? 0)}</Fact>
-							<Fact label={t('youPaid')}>{money(viewer?.paidCents ?? 0)}</Fact>
-						</dl>
-					</div>
+					total(parts[0])
 				)}
 			</div>
-			{items.length > 0 && (
-				<StatementSpending
-					key={monthKey}
-					statement={statement}
-					expenses={expenses}
-					viewerId={viewerId}
-					money={money}
-					expensesHref={expensesHref}
-				/>
-			)}
+			{!empty &&
+				parts.map((part, index) => (
+					<Fragment key={part.currency}>
+						{index > 0 && total(part)}
+						<StatementSpending
+							key={monthKey}
+							part={part}
+							expenses={expenses}
+							viewerId={viewerId}
+							money={(cents) => money(cents, part.currency)}
+							expensesHref={expensesHref}
+						/>
+					</Fragment>
+				))}
 
 			{expenses.length > 0 && (
 				<StatementOpen
@@ -93,29 +116,38 @@ export function StatementView({
 				/>
 			)}
 
-			{items.length > 0 && (
-				<section aria-labelledby="statement-payers" className="flex flex-col gap-2">
-					<SectionHead id="statement-payers">{t('payers')}</SectionHead>
-					<ul className="flex flex-col">
-						{members.map((member) => (
-							<li key={member.id} className="flex min-h-13 min-w-0 items-center gap-3 py-1.5">
-								<MemberAvatar name={member.name} size={40} />
-								<span className="flex min-w-0 flex-1 flex-col">
-									<span className="text-body font-semibold [overflow-wrap:anywhere]">
-										{member.id === viewerId ? t('you') : member.name}
-									</span>
-									<span className="text-meta text-muted-foreground">
-										{t('share', { amount: money(member.shareCents) })}
-									</span>
-								</span>
-								<span className="text-body font-semibold whitespace-nowrap">
-									{money(member.paidCents)}
-								</span>
-							</li>
-						))}
-					</ul>
-				</section>
-			)}
+			{!empty &&
+				parts.map((part) => (
+					<section
+						key={part.currency}
+						aria-labelledby={`statement-payers-${part.currency}`}
+						className="flex flex-col gap-2"
+					>
+						<SectionHead id={`statement-payers-${part.currency}`}>
+							{several ? `${t('payers')} · ${part.currency}` : t('payers')}
+						</SectionHead>
+						<ul className="flex flex-col">
+							{part.members
+								.filter((member) => !several || member.paidCents > 0 || member.shareCents > 0)
+								.map((member) => (
+									<li key={member.id} className="flex min-h-13 min-w-0 items-center gap-3 py-1.5">
+										<MemberAvatar name={member.name} size={40} />
+										<span className="flex min-w-0 flex-1 flex-col">
+											<span className="text-body font-semibold [overflow-wrap:anywhere]">
+												{member.id === viewerId ? t('you') : member.name}
+											</span>
+											<span className="text-meta text-muted-foreground">
+												{t('share', { amount: money(member.shareCents, part.currency) })}
+											</span>
+										</span>
+										<span className="text-body font-semibold whitespace-nowrap">
+											{money(member.paidCents, part.currency)}
+										</span>
+									</li>
+								))}
+						</ul>
+					</section>
+				))}
 
 			{children}
 		</StageSheet>

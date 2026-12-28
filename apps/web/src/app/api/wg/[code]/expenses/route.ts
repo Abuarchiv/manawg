@@ -119,6 +119,7 @@ export const POST = withWgRoute('expenses POST', async (req, { code }) => {
 		wgId: wg.id,
 		amountCents: body.amountCents,
 		currency: body.currency,
+		flatCurrency: wg.currency,
 		description: body.description,
 		category: body.category,
 		imageUrl,

@@ -122,6 +122,7 @@ export const GET = withWgRoute('activity GET', async (req, { code }) => {
 				id: recurringExpenses.id,
 				description: recurringExpenses.description,
 				amountCents: recurringExpenses.amountCents,
+				currency: recurringExpenses.currency,
 				paidByMemberId: recurringExpenses.paidByMemberId,
 				createdAt: recurringExpenses.createdAt,
 				lastCreatedAt: recurringExpenses.lastCreatedAt,
@@ -229,7 +230,6 @@ export const GET = withWgRoute('activity GET', async (req, { code }) => {
 				})),
 				recurringExpenses: recurringRows.map((item) => ({
 					...item,
-					currency: 'EUR',
 					createdAt: item.createdAt.toISOString(),
 					lastCreatedAt: item.lastCreatedAt?.toISOString() ?? null,
 				})),

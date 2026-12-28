@@ -46,19 +46,19 @@ test('the payer rule explains who may change amount, payer or shares', () => {
 	assert.notEqual(updated, 'Fixkosten konnten nicht aktualisiert werden.');
 	assert.match(
 		updated,
-		/^Fixkosten konnten nicht aktualisiert werden: Um Betrag, Zahler oder Anteile zu ändern, musst du selbst zahlen oder einen Anteil über 0 € haben\.$/,
+		/^Fixkosten konnten nicht aktualisiert werden: Um Betrag, Zahler oder Anteile zu ändern, musst du selbst zahlen oder einen Anteil über null haben\.$/,
 	);
 	assert.match(
 		renderMessage(de, recurringSaveError('paid_by_must_include_caller', 'created')),
-		/^Fixkosten konnten nicht angelegt werden: .*Anteil über 0 € haben\.$/,
+		/^Fixkosten konnten nicht angelegt werden: .*Anteil über null haben\.$/,
 	);
 	assert.match(
 		renderMessage(en, recurringSaveError('paid_by_must_include_caller', 'updated')),
-		/^The fixed cost could not be updated: .*have a share above €0 yourself\.$/,
+		/^The fixed cost could not be updated: .*have a share above zero yourself\.$/,
 	);
 	assert.match(
 		renderMessage(en, recurringSaveError('paid_by_must_include_caller', 'created')),
-		/^The fixed cost could not be added: .*have a share above €0 yourself\.$/,
+		/^The fixed cost could not be added: .*have a share above zero yourself\.$/,
 	);
 });
 

@@ -3,7 +3,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { dateTimeFormat, listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -54,7 +55,7 @@ export function FeedRow({
 	const cost =
 		!group &&
 		item.amountCents !== undefined &&
-		formatEuroCents(item.amountCents, item.currency ?? 'EUR', { locale });
+		formatMoney(item.amountCents, item.currency ?? DEFAULT_CURRENCY, { locale });
 	// A cash payment or a new price already stands in the sentence, which steps do not show.
 	const amount = cost && (trail || !text.includes(cost)) && cost;
 	// Every day has its heading, so the clock is enough.

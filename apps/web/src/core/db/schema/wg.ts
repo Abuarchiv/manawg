@@ -18,11 +18,14 @@ export const wgs = pgTable(
 		id: uuid('id').primaryKey().defaultRandom(),
 		shareCode: text('share_code').notNull(),
 		name: text('name').notNull(),
+		/** What new amounts are in; every saved amount keeps the currency it was entered in. */
+		currency: text('currency').notNull().default('EUR'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 	},
 	(t) => ({
 		shareCodeIdx: uniqueIndex('wgs_share_code_idx').on(t.shareCode),
+		currencyCheck: check('wgs_currency_check', sql`${t.currency} ~ '^[A-Z]{3}$'`),
 	}),
 );
 

@@ -20,6 +20,7 @@ test('splitProportionally: shares that already add up to the total come back unc
 		const { splits, drifted } = splitProportionally(
 			total,
 			cents.map((c, i) => ({ memberName: `m${i}`, weight: c / 100 })),
+			'EUR',
 		);
 		assert.deepEqual(
 			splits.map((s) => s.amountCents),
@@ -30,18 +31,26 @@ test('splitProportionally: shares that already add up to the total come back unc
 });
 
 test('splitProportionally: sub-cent shares give the extra cent to the first, ratios scale to the total', () => {
-	const sub = splitProportionally(811, [
-		{ memberName: 'a', weight: 4.055 },
-		{ memberName: 'b', weight: 4.055 },
-	]);
+	const sub = splitProportionally(
+		811,
+		[
+			{ memberName: 'a', weight: 4.055 },
+			{ memberName: 'b', weight: 4.055 },
+		],
+		'EUR',
+	);
 	assert.deepEqual(
 		sub.splits.map((s) => s.amountCents),
 		[406, 405],
 	);
-	const ratio = splitProportionally(1000, [
-		{ memberName: 'a', weight: 1 },
-		{ memberName: 'b', weight: 2 },
-	]);
+	const ratio = splitProportionally(
+		1000,
+		[
+			{ memberName: 'a', weight: 1 },
+			{ memberName: 'b', weight: 2 },
+		],
+		'EUR',
+	);
 	assert.deepEqual(
 		ratio.splits.map((s) => s.amountCents),
 		[333, 667],

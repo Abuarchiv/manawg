@@ -16,6 +16,7 @@ import {
 import { readJsonLimited } from '@/core/http/read-json';
 import { afterResponse } from '@/core/infra/after-response';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
+import { normalizeCurrency } from '@/core/utils/money';
 import { computeNetBalances } from '@/features/expenses/debt-reduction';
 import {
 	loadCompletedExpensePayments,
@@ -150,7 +151,7 @@ export const POST = withWgRoute<{ id: string; splitId: string }>(
 						},
 					],
 				}));
-				const currency = current.currency.trim().toUpperCase() || 'EUR';
+				const currency = normalizeCurrency(current.currency);
 				const balances = computeNetBalances(balanceExpenses, members, payments);
 				const debtorCents =
 					balances.find(

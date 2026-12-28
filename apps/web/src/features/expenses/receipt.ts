@@ -1,42 +1,22 @@
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
-import { AMOUNT_MAX_CENTS, DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
+import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
 import { lexiconOrder } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
+import { allCurrencyWords } from '@/shared/lib/currency-words';
 import { parseDayMonthYear } from './import-csv-helpers';
 import type { ParsedExpense } from './import-parsers';
 import { UNKNOWN_NAME } from './import-types';
+import { type AmountFormat, amountFormat, DATE_PATTERN, readAmount } from './receipt-amounts';
 
-// The first alternative is a space between thousands groups, as in "1 234,50".
-const AMOUNT_PATTERN =
-	/(?<![\p{L}\d.,/+−$£¥-])(?<!\d[\u00A0\u202F'’])([1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+[.,]\d{2}|\d+(?:[.,]\d+)*)(?:\s*(?:€|EUR|TL|₺))?(?![\p{L}\d.,/+−$£¥%\u00A0\u202F'’-]|\s*(?:USD|CHF|GBP)\b|\s*[$£¥%])/giu;
 // Receipt lines are short; longer lines are noise and would make the boundary regexes expensive.
 const MAX_OCR_LINE_LENGTH = 1000;
-const BOUNDARY_LOOKBEHIND = 40;
-const DATE_PATTERN = /(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/;
 const ISO_DATE_PATTERN = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/;
 // A tax class letter printed onto the price: "4,99C".
 const GLUED_TAX_CLASS = /(?<=\d[.,]\d{2})[A-G](?![\p{L}\d])/gu;
 const DAY_MS = 86_400_000;
 // A shop type that holds a payment word, in folded text.
 const SHOP_TYPE = /(?<!\p{L})cash ?(?:&|\+|and|e) ?carry(?!\p{L})/gu;
-
-function parseOcrAmount(raw: string): number | null {
-	const joined = raw.replace(/\s/g, '');
-	let normalized = joined;
-	if (/^[1-9]\d{0,2}(?:\.\d{3})+,\d{2}$/.test(joined)) {
-		normalized = joined.replace(/\./g, '').replace(',', '.');
-	} else if (/^[1-9]\d{0,2}(?:,\d{3})+\.\d{2}$/.test(joined)) {
-		normalized = joined.replace(/,/g, '');
-	} else if (!/^\d+[.,]\d{2}$/.test(joined)) {
-		return null;
-	}
-	const amountEuros = parseEuroAmount(normalized);
-	if (amountEuros === null) return null;
-	const amountCents = eurosToCents(amountEuros);
-	return Number.isSafeInteger(amountCents) && amountCents <= AMOUNT_MAX_CENTS ? amountCents : null;
-}
 
 /**
  * The date written in a line. A day-month-year token also reads version numbers and best-before
@@ -74,7 +54,7 @@ function atHomeWords(locale: Locale, foldedText: string): string[] {
 	});
 }
 
-function receiptPatterns(locale: Locale, foldedText: string) {
+function receiptPatterns(locale: Locale, foldedText: string, format: AmountFormat) {
 	const words = (key: keyof Lexicon['receipts']) =>
 		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts[key] ?? []);
 	const folded = (key: keyof Lexicon['receipts']) =>
@@ -89,7 +69,7 @@ function receiptPatterns(locale: Locale, foldedText: string) {
 		...lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.ignoreAlone ?? []),
 		...atHome,
 	];
-	const currencies = lexiconOrder(locale).flatMap((lexicon) => lexicon.money.currencyWords);
+	const currencies = [...allCurrencyWords(lexiconOrder(locale)), ...format.marks];
 	const currency = wordPattern(currencies.map((word) => foldText(word)));
 	// Polish "do ust" is "for the lips".
 	const taxes = lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.taxLabels ?? []);
@@ -97,6 +77,7 @@ function receiptPatterns(locale: Locale, foldedText: string) {
 	const [own] = lexiconOrder(locale);
 	const qualifying = [...words('ignore'), ...atHome, ...taxes];
 	return {
+		format,
 		taxLine: new RegExp(
 			// Beside a rate, or with only tax class letters and the currency.
 			`${tax}[\\s.:=@(]*(?:[a-g][\\s.:=@(]+)?\\d{1,2}(?:[.,]\\d{1,2})?\\s*%|%[^\\d]{0,12}${tax}|^[^\\p{L}]*${tax}(?:[^\\p{L}]+(?:${currency}|[a-g](?!\\p{L})))*[^\\p{L}]*$`,
@@ -149,49 +130,22 @@ function isPaymentLine(folded: string, patterns: ReceiptPatterns): boolean {
 
 function cleanDescription(raw: string, patterns: ReceiptPatterns): string {
 	return raw
-		.replace(AMOUNT_PATTERN, '')
+		.replace(patterns.format.pattern, '')
 		.replace(patterns.payerText, '')
 		.replace(ISO_DATE_PATTERN, '')
 		.replace(DATE_PATTERN, '')
 		.replace(/\s+/g, ' ')
 		.trim()
+		.replace(patterns.format.danglingMark, '')
+		.trimEnd()
 		.slice(0, DESCRIPTION_MAX_LENGTH)
 		.trimEnd();
 }
 
-function hasWholeAmountBoundary(line: string, match: RegExpMatchArray): boolean {
-	const start = match.index ?? 0;
-	const before = line.slice(Math.max(0, start - BOUNDARY_LOOKBEHIND), start);
-	const after = line.slice(start + match[0].length);
-	const precedingNumber = before.match(
-		/(?:^|[^\p{L}\d.,])(\d+(?:[.,]\d+)*)(?:[\s\u00A0\u202F'’]+)$/u,
-	)?.[1];
-	if (
-		precedingNumber &&
-		parseOcrAmount(precedingNumber) === null &&
-		!DATE_PATTERN.test(precedingNumber)
-	) {
-		return false;
-	}
-	if (/[+\-−]\s*$/u.test(before) || /^\s*[+\-−]/u.test(after)) return false;
-	if (/(?:^|\s)(?:USD|CHF|GBP)\s*$/i.test(before)) return false;
-	return true;
-}
-
-function readAmount(line: string, spacedGroups = true): number | null {
-	// Trailing dates, times and counts ("12.05.2026", "18:30", "Tisch 4") are not amounts; the
-	// last token that reads as money wins.
-	const amountCents = Array.from(line.matchAll(AMOUNT_PATTERN))
-		.filter((match) => hasWholeAmountBoundary(line, match))
-		.filter((match) => spacedGroups || !/\s/.test(match[1] ?? ''))
-		.reduceRight<number | null>((found, m) => found ?? parseOcrAmount(m[1] ?? ''), null);
-	return amountCents !== null && amountCents > 0 ? amountCents : null;
-}
-
 /** An amount with nothing but the currency around it, as below a label of its own. */
-function readBareAmount(line: string, patterns: ReceiptPatterns): number | null {
-	const rest = cleanDescription(line, patterns).replace(/€|EUR|TL|₺/gi, '');
-	return rest.trim() ? null : readAmount(line);
+function readBareAmount(line: string, patterns: ReceiptPatterns, labelled: boolean): number | null {
+	const rest = cleanDescription(line, patterns).replace(patterns.format.ownAll, '');
+	return rest.trim() ? null : readAmount(line, patterns.format, { labelled });
 }
 
 interface AmountRow {
@@ -220,11 +174,11 @@ interface Receipt {
  * Only a labelled total leaves the other rows unselected: without one the text may as well be a
  * list of separate expenses.
  */
-export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
-	const patterns = receiptPatterns(locale, foldText(text));
+export function parseReceipt(text: string, now: Date, locale: Locale, currency: string): Receipt {
+	const patterns = receiptPatterns(locale, foldText(text), amountFormat(currency, locale));
 	const lines = text
 		.split(/\r?\n/)
-		.map((l) => l.trim())
+		.map((l) => l.trim().replaceAll('￥', '¥'))
 		.filter((l) => l.length > 0 && l.length <= MAX_OCR_LINE_LENGTH);
 	const rows: AmountRow[] = [];
 	let merchant: string | null = null;
@@ -253,9 +207,12 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 		const isSubtotal = !ignored && patterns.subtotal.test(folded);
 		const isTotal = isSubtotal || (!ignored && patterns.total.test(folded));
 		// On an item line "2 150,00" may as well be a count and its price, so no grouping there.
-		let amountCents = readAmount(line, isTotal || readBareAmount(line, patterns) !== null);
+		let amountCents = readAmount(line, patterns.format, {
+			spacedGroups: isTotal || readBareAmount(line, patterns, false) !== null,
+			labelled: isTotal,
+		});
 		if (amountCents === null && isTotal) {
-			amountCents = readBareAmount(lines[index + 1] ?? '', patterns);
+			amountCents = readBareAmount(lines[index + 1] ?? '', patterns, true);
 			if (amountCents !== null) index += 1;
 		}
 		if (amountCents === null) {
@@ -320,7 +277,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 			date: row.date ?? fallbackDate,
 			description,
 			amountCents: row.amountCents,
-			currency: 'EUR',
+			currency,
 			paidByName,
 			splits: [{ memberName: paidByName, amountCents: row.amountCents }],
 			warnings: ['ocr_heuristic'],
@@ -339,10 +296,11 @@ export function parseReceipt(text: string, now: Date, locale: Locale): Receipt {
 /** A screenshot in the import wizard, read like a receipt. */
 export function parseOcrText(
 	rawText: string,
+	currency: string,
 	contextDateIso?: string,
 	locale: Locale = DEFAULT_LOCALE,
 ): { expenses: ParsedExpense[]; rawText: string } {
 	const contextDate = new Date(contextDateIso ?? Date.now());
 	const now = Number.isNaN(contextDate.getTime()) ? new Date() : contextDate;
-	return { expenses: parseReceipt(rawText, now, locale).lines, rawText };
+	return { expenses: parseReceipt(rawText, now, locale, currency).lines, rawText };
 }

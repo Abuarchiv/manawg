@@ -21,7 +21,7 @@ export function ExpensePoster({
 	thing: Thing;
 	title: string;
 	cents: number;
-	currency: string | undefined;
+	currency: string;
 	fact: string;
 	ref?: Ref<HTMLDivElement>;
 }) {

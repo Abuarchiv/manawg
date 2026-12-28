@@ -3,7 +3,7 @@ import { formatDayMonthYear } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions } from '@/shared/i18n/locale';
 import { monthTitle } from '../components/statement/statement-month';
-import type { MonthlyStatement } from '../monthly-statement';
+import { type MonthlyStatement, openRowsOf, type StatementPart } from '../monthly-statement';
 import {
 	AMOUNT,
 	balance,
@@ -45,14 +45,16 @@ import {
 export function drawMembers(
 	sheet: Sheet,
 	statement: MonthlyStatement,
+	part: StatementPart,
 	viewerId: string,
 	t: DocumentT,
 ): void {
 	heading(
 		sheet,
 		t('document.balances'),
-		t('document.splitBetween', { count: statement.members.length }),
+		t('document.splitBetween', { count: part.members.length }),
 	);
+	const amount = (cents: number) => money(cents, sheet, part.currency);
 	const month = monthTitle(statement.monthKey, sheet.locale);
 	paragraph(
 		sheet,
@@ -74,14 +76,14 @@ export function drawMembers(
 		shareAt -
 		columnWidth(
 			t('document.share'),
-			statement.members.map((member) => money(member.shareCents, sheet)),
+			part.members.map((member) => amount(member.shareCents)),
 		) -
 		gap;
 	const personWidth =
 		paidAt -
 		columnWidth(
 			t('document.paid'),
-			statement.members.map((member) => money(member.paidCents, sheet)),
+			part.members.map((member) => amount(member.paidCents)),
 		) -
 		gap -
 		MARGIN;
@@ -92,8 +94,8 @@ export function drawMembers(
 		{ label: t('document.balance'), x: balanceAt, right: true },
 	];
 	tableHead(sheet, columns);
-	for (const member of statement.members) {
-		const open = statement.open.filter((row) => row.memberId === member.id);
+	for (const member of part.members) {
+		const open = openRowsOf(statement, part, member.id);
 		const lines = Math.max(1, open.length);
 		const height = 2 * ROW_PAD + Math.max(line(NAME), lines * line(AMOUNT));
 		if (ensure(sheet, height)) tableHead(sheet, columns);
@@ -104,11 +106,11 @@ export function drawMembers(
 		const end = person(sheet, member.name, MARGIN, first, personWidth - tagWidth);
 		if (tag) textAt(sheet, tag, end + 6, centred(first, 0, SMALL), { size: SMALL, color: MUTED });
 		const base = centred(first, 0, AMOUNT);
-		textAt(sheet, money(member.paidCents, sheet), columns[1]?.x ?? 0, base, {
+		textAt(sheet, amount(member.paidCents), columns[1]?.x ?? 0, base, {
 			size: AMOUNT,
 			right: true,
 		});
-		textAt(sheet, money(member.shareCents, sheet), columns[2]?.x ?? 0, base, {
+		textAt(sheet, amount(member.shareCents), columns[2]?.x ?? 0, base, {
 			size: AMOUNT,
 			right: true,
 			color: MUTED,
@@ -142,7 +144,7 @@ export function drawTransfers(sheet: Sheet, statement: MonthlyStatement, t: Docu
 	const right = MARGIN + CONTENT_WIDTH;
 	const word = measure(sheet, t('document.transferTo'), NAME);
 	const amounts = statement.transfers.map((transfer) =>
-		money(transfer.cents, sheet, transfer.currency ?? 'EUR'),
+		money(transfer.cents, sheet, transfer.currency),
 	);
 	const names =
 		CONTENT_WIDTH -
@@ -178,23 +180,29 @@ export function drawTransfers(sheet: Sheet, statement: MonthlyStatement, t: Docu
 	}
 }
 
-export function drawCategories(sheet: Sheet, statement: MonthlyStatement, t: DocumentT): void {
-	if (statement.items.length === 0) return;
+export function drawCategories(sheet: Sheet, part: StatementPart, t: DocumentT): void {
+	if (part.items.length === 0) return;
 	sheet.y -= SECTION;
 	heading(sheet, t('document.categories'));
 	rule(sheet);
 	const right = MARGIN + CONTENT_WIDTH;
-	for (const entry of statement.categories) {
+	for (const entry of part.categories) {
 		const height = 2 * ROW_PAD + line(NAME);
 		ensure(sheet, height);
 		const center = sheet.y - ROW_PAD - line(NAME) / 2;
 		textAt(sheet, t(`document.category.${entry.category}`), MARGIN, centred(center, 0, NAME), {
 			size: NAME,
 		});
-		textAt(sheet, money(entry.cents, sheet), right - 42, centred(center, 0, AMOUNT), {
-			size: AMOUNT,
-			right: true,
-		});
+		textAt(
+			sheet,
+			money(entry.cents, sheet, part.currency),
+			right - 42,
+			centred(center, 0, AMOUNT),
+			{
+				size: AMOUNT,
+				right: true,
+			},
+		);
 		textAt(
 			sheet,
 			t('document.categoryShare', { share: entry.share }),
@@ -211,27 +219,28 @@ export function drawCategories(sheet: Sheet, statement: MonthlyStatement, t: Doc
 	}
 }
 
-export function drawItems(sheet: Sheet, statement: MonthlyStatement, t: DocumentT): void {
-	if (statement.items.length === 0) return;
+export function drawItems(sheet: Sheet, part: StatementPart, t: DocumentT): void {
+	if (part.items.length === 0) return;
+	const amount = (cents: number) => money(cents, sheet, part.currency);
 	const { locale } = sheet;
 	sheet.y -= SECTION;
 	heading(
 		sheet,
 		t('document.allExpenses'),
-		t('document.entriesByDate', { count: statement.items.length }),
+		t('document.entriesByDate', { count: part.items.length }),
 	);
 	const right = MARGIN + CONTENT_WIDTH;
 	const day = dateTimeFormat(locale, { ...dayMonthOptions(locale), timeZone: 'Europe/Berlin' });
 	const gap = 12 * PX;
 	const amountWidth = Math.max(
 		measure(sheet, t('document.amount'), SMALL),
-		...statement.items.map((item) => measure(sheet, money(item.amountCents, sheet), SMALL)),
+		...part.items.map((item) => measure(sheet, amount(item.amountCents), SMALL)),
 	);
 	const fromWidth = Math.min(
 		CONTENT_WIDTH * 0.4,
 		Math.max(
 			measure(sheet, t('document.from'), SMALL),
-			...statement.items.map((item) =>
+			...part.items.map((item) =>
 				item.payerName
 					? FACE_PT + FACE_GAP + measure(sheet, item.payerName, AMOUNT)
 					: measure(sheet, t('document.formerMember'), AMOUNT),
@@ -249,7 +258,7 @@ export function drawItems(sheet: Sheet, statement: MonthlyStatement, t: Document
 	];
 	tableHead(sheet, columns);
 	const pad = 8 * PX;
-	for (const item of statement.items) {
+	for (const item of part.items) {
 		const lines = wrap(sheet, item.description, descriptionWidth, AMOUNT);
 		if (lines.length > 3)
 			lines.splice(2, lines.length, fit(sheet, lines.slice(2).join(' '), descriptionWidth, AMOUNT));
@@ -279,7 +288,7 @@ export function drawItems(sheet: Sheet, statement: MonthlyStatement, t: Document
 				},
 			);
 		}
-		textAt(sheet, money(item.amountCents, sheet), right, centred(first, 0, SMALL), {
+		textAt(sheet, amount(item.amountCents), right, centred(first, 0, SMALL), {
 			size: SMALL,
 			right: true,
 		});
@@ -291,7 +300,7 @@ export function drawItems(sheet: Sheet, statement: MonthlyStatement, t: Document
 	rule(sheet, INK, 0.75);
 	const base = centred(sheet.y - ROW_PAD * 1.2 - line(AMOUNT) / 2, 0, AMOUNT);
 	textAt(sheet, t('document.sum'), MARGIN, base, { size: AMOUNT, bold: true });
-	textAt(sheet, money(statement.totalCents, sheet), right, base, {
+	textAt(sheet, amount(part.totalCents), right, base, {
 		size: AMOUNT,
 		right: true,
 		bold: true,

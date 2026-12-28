@@ -1,6 +1,5 @@
 import { toBerlinDayKey } from '@/core/utils/berlin-day';
 import { inputDateToIso } from '@/core/utils/local-date';
-import { normalizeCurrency } from '@/core/utils/money';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { hasSettledShares } from '@/features/expenses/expense-delete-guard';
 import type { Expense, ExpenseSplitShare } from '@/features/expenses/expense-types';
@@ -9,7 +8,9 @@ import type { IdempotentRequest } from '~/lib/idempotent';
 
 type NewExpense = {
 	description: string;
+	/** In the smallest unit of `currency`. */
 	amountCents: number;
+	currency: string;
 	/** The picked category, or null while the app suggests one. */
 	chosenCategory: ExpenseCategory | null;
 	suggestedCategory: ExpenseCategory;
@@ -36,11 +37,12 @@ export function equalSplits(
  * identifies the request, so tapping save again never stores the expense twice.
  */
 export function expenseRequest(input: NewExpense) {
-	const { description, amountCents, chosenCategory, paidByMemberId, participantIds } = input;
+	const { description, amountCents, currency, chosenCategory, paidByMemberId, participantIds } =
+		input;
 	const body = {
 		description,
 		amountCents,
-		currency: 'EUR',
+		currency,
 		category: chosenCategory ?? input.suggestedCategory,
 		paidByMemberId,
 		splits: equalSplits(amountCents, participantIds, input.rotation),
@@ -50,6 +52,7 @@ export function expenseRequest(input: NewExpense) {
 		fingerprint: JSON.stringify({
 			description,
 			amountCents,
+			currency,
 			chosenCategory,
 			paidByMemberId,
 			participantIds: [...participantIds].sort(),
@@ -79,8 +82,8 @@ export function expenseValues(expense: Expense): ExpenseValues {
 
 /**
  * Why amount and split of an expense stay as they are: someone has paid their share (`settled`),
- * or only the web app can change them (`elsewhere`), because the shares were set by hand, one
- * belongs to someone who left the flat, or the currency is not the euro.
+ * or only the web app can change them (`elsewhere`), because the shares were set by hand or one
+ * belongs to someone who left the flat.
  */
 export function splitLock(
 	expense: Expense,
@@ -91,7 +94,7 @@ export function splitLock(
 	// Equal shares differ by the leftover cent at most.
 	const equal = Math.max(...cents) - Math.min(...cents) <= 1;
 	const known = expense.splits.every((split) => isActive(split.debtorMemberId));
-	return equal && known && normalizeCurrency(expense.currency) === 'EUR' ? null : 'elsewhere';
+	return equal && known ? null : 'elsewhere';
 }
 
 /** Equal shares for an edit; whoever carries the leftover cent keeps it while there is one. */

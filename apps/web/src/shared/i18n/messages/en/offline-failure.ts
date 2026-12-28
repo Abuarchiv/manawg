@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Check the currency',
-		detail: 'Expenses only work in euros.',
+		detail: 'This currency cannot be used here.',
 	},
 	splitsInvalid: {
 		title: 'Check the split',

@@ -2,7 +2,9 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useSuggestedCurrency } from '@/components/wg/CurrencyRow';
 import { readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
+import { isSupportedCurrency } from '@/core/validators/currencies';
 import {
 	CREATED_PARAM,
 	getLoginIntentFromSearch,
@@ -21,6 +23,9 @@ export function useStartDraft() {
 	const [wgName, setWgName] = useState('');
 	const [creatorName, setCreatorName] = useState('');
 	const [inviteLink, setInviteLink] = useState('');
+	/** Null until the person chooses; the suggestion never overwrites a choice. */
+	const [pickedCurrency, setPickedCurrency] = useState<string | null>(null);
+	const suggestedCurrency = useSuggestedCurrency();
 	const [interactive, setInteractive] = useState(false);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: mount-only initializer that reads the saved draft and initial URL params once; adding searchParams would re-run on navigation and clobber in-progress step/draft state.
@@ -32,6 +37,7 @@ export function useStartDraft() {
 		const draft = readDraft<StartDraft>(START_DRAFT_KEY);
 		if (draft?.wgName) setWgName(draft.wgName);
 		if (draft?.creatorName) setCreatorName(draft.creatorName);
+		if (isSupportedCurrency(draft?.currency)) setPickedCurrency(draft.currency);
 		// The create form is not reopened from a draft: the typed values stay, but a bare /login
 		// opens the choose step (the create link carries its own step in the URL).
 		if (intent.create || initialParams.get('action') === 'create') setStep('create');
@@ -46,6 +52,7 @@ export function useStartDraft() {
 		setWgName('');
 		setCreatorName('');
 		setInviteLink('');
+		setPickedCurrency(null);
 	}
 
 	return {
@@ -57,6 +64,9 @@ export function useStartDraft() {
 		setCreatorName,
 		inviteLink,
 		setInviteLink,
+		currency: pickedCurrency ?? suggestedCurrency,
+		pickedCurrency,
+		setPickedCurrency,
 		interactive,
 		resetDraft,
 	};
@@ -72,11 +82,13 @@ export function useSaveStartDraft({
 	step,
 	wgName,
 	creatorName,
+	pickedCurrency,
 }: {
 	interactive: boolean;
 	step: StartStep;
 	wgName: string;
 	creatorName: string;
+	pickedCurrency: string | null;
 }): void {
 	useEffect(() => {
 		if (!interactive) return;
@@ -84,9 +96,14 @@ export function useSaveStartDraft({
 			removeDraft(START_DRAFT_KEY);
 			return;
 		}
-		const draft: StartDraft = { wgName, creatorName };
-		const hasDraft = [wgName, creatorName].some((value) => value.trim().length > 0);
+		const draft: StartDraft = {
+			wgName,
+			creatorName,
+			...(pickedCurrency ? { currency: pickedCurrency } : {}),
+		};
+		const hasDraft =
+			pickedCurrency !== null || [wgName, creatorName].some((value) => value.trim().length > 0);
 		if (hasDraft) writeDraft(START_DRAFT_KEY, draft);
 		else removeDraft(START_DRAFT_KEY);
-	}, [creatorName, interactive, step, wgName]);
+	}, [creatorName, interactive, pickedCurrency, step, wgName]);
 }

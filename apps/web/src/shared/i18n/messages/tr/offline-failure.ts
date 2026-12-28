@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Para birimini kontrol et',
-		detail: 'Giderlerde yalnızca avro kullanılabilir.',
+		detail: 'Bu para birimi burada kullanılamaz.',
 	},
 	splitsInvalid: {
 		title: 'Bölüşümü kontrol et',

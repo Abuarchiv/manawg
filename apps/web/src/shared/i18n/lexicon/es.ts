@@ -28,7 +28,7 @@ export default {
 		noContents: ['con', 'sin', 'para', 'y'],
 		preserved: /passata|tomate (frito|triturado)|concentrado de tomate/,
 	},
-	money: { currencyWords: ['euro', 'euros', 'eur'] },
+	money: { currencyWords: { EUR: ['euro', 'euros', 'eur'] } },
 	dates: {
 		today: ['hoy'],
 		tomorrow: ['mañana'],

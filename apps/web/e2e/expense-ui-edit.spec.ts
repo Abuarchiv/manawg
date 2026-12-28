@@ -252,7 +252,7 @@ test.describe('expense currency edit', () => {
 		for (const expense of expenses) {
 			const dialog = await editExpense(page, expense.description);
 			const amountGroup = dialog.locator('label[for="expense-amount"]');
-			await expect(amountGroup).toContainText(expense.currency);
+			await expect(amountGroup).toContainText(splitCurrencyLabels[expense.currency]);
 			await expect(amountGroup).not.toContainText('€');
 			// A single-debtor split is an equal split among participants, so open the manual fields.
 			await dialog.getByRole('button', { name: /^Aufteilung Gleichmäßig/ }).click();
@@ -260,7 +260,7 @@ test.describe('expense currency edit', () => {
 			const shareGroup = dialog
 				.getByLabel(`Anteil Mina in ${expense.currency}`)
 				.locator('xpath=..');
-			await expect(shareGroup).toContainText(expense.currency);
+			await expect(shareGroup).toContainText(splitCurrencyLabels[expense.currency]);
 			await expect(shareGroup).not.toContainText('€');
 			// The fields start empty; what is still open stands above the save button, in the same currency.
 			await dialog.getByLabel(`Du, dein Anteil in ${expense.currency}`).fill('1');
@@ -567,6 +567,7 @@ test.describe('offline expense edit', () => {
 			memberId: 'member-1',
 			description: 'Wocheneinkauf',
 			amountCents: 1250,
+			currency: 'EUR',
 			paidByMemberId: 'member-1',
 			splits: [{ debtorMemberId: 'member-1', amountCents: 1250 }],
 			imageUrl: null,

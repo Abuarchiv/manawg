@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ThingPhoto } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { importCategory } from '@/features/expenses/expense-default-category';
 import {
@@ -44,7 +44,7 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 	const tCategories = useTranslations('expenses.categories');
 	const renderMessage = useMessage();
 	const locale = useLocale();
-	const money = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
+	const money = (cents: number) => formatMoney(cents, expense.currency, { locale });
 	const payer = resolvePerson(expense.paidByName).name;
 	const id = `import-entry-${index}`;
 	// What the commit will store; "other" says nothing, so it is left out.

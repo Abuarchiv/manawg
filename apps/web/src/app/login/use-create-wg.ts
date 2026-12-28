@@ -28,6 +28,7 @@ import type { StartErrorActions } from './use-start-error';
 export function useCreateWg({
 	wgName,
 	creatorName,
+	currency,
 	setStep,
 	busyRef,
 	setBusy,
@@ -39,6 +40,7 @@ export function useCreateWg({
 	StartErrorActions & {
 		wgName: string;
 		creatorName: string;
+		currency: string;
 		setStep: (step: StartStep) => void;
 		returnToSignIn: () => void;
 	}) {
@@ -59,7 +61,7 @@ export function useCreateWg({
 		busyRef.current = true;
 		setBusy(true);
 		clearError();
-		const body = { name: trimmedWg, creatorName: trimmedMe };
+		const body = { name: trimmedWg, creatorName: trimmedMe, currency };
 		const fingerprint = JSON.stringify(body);
 		const idempotencyKey = resolveIdempotencyKey(createRequestRef.current, fingerprint);
 		if (!idempotencyKey) {

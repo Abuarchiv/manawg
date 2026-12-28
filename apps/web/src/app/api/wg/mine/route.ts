@@ -12,7 +12,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 	const user = account.user;
 	try {
 		const memberships = await db
-			.select({ id: wgs.id, memberId: wgMembers.id, name: wgs.name, code: wgs.shareCode })
+			.select({
+				id: wgs.id,
+				memberId: wgMembers.id,
+				name: wgs.name,
+				code: wgs.shareCode,
+				currency: wgs.currency,
+			})
 			.from(wgMembers)
 			.innerJoin(wgs, eq(wgMembers.wgId, wgs.id))
 			.where(and(eq(wgMembers.authUserId, user.id), isNull(wgMembers.deactivatedAt)))

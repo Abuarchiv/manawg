@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { eurosToCents, formatCentsInput } = await import('./amount');
+const { formatAmountInput, parseAmount } = await import('./amount');
 
-test('eurosToCents rounds to whole cents', () => {
-	assert.equal(eurosToCents(0.1 + 0.2), 30);
-	assert.equal(eurosToCents(12.345), 1235);
-	assert.equal(eurosToCents(0), 0);
+test('amount text becomes whole smallest units without rounding errors', () => {
+	assert.equal(parseAmount('0,30', 'EUR', 'de'), 30);
+	assert.equal(parseAmount('12,35', 'EUR', 'de'), 1235);
+	assert.equal(parseAmount('0', 'EUR', 'de'), 0);
 });
 
-test('formatCentsInput renders German input text', () => {
-	assert.equal(formatCentsInput(1250), '12,50');
-	assert.equal(formatCentsInput(5), '0,05');
+test('formatAmountInput renders input text with the decimals of the currency', () => {
+	assert.equal(formatAmountInput(1250, 'EUR', 'de'), '12,50');
+	assert.equal(formatAmountInput(5, 'EUR', 'de'), '0,05');
+	assert.equal(formatAmountInput(1250, 'JPY', 'de'), '1250');
+	assert.equal(formatAmountInput(1250, 'KWD', 'de'), '1,250');
 });

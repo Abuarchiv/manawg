@@ -2,7 +2,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { Locale } from '@/shared/i18n/locale';
 import { RowPicture, RowText } from './parts';
 
@@ -27,7 +28,9 @@ export function RemindersPreview() {
 						className="@container flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2"
 					>
 						<RowPicture thing={thing} />
-						<RowText title={t('owes', { name, amount: formatEuroCents(cents, 'EUR', { locale }) })}>
+						<RowText
+							title={t('owes', { name, amount: formatMoney(cents, DEFAULT_CURRENCY, { locale }) })}
+						>
 							{t(id)}
 						</RowText>
 						<Button

@@ -60,6 +60,7 @@ export function RecurringFormSheet({
 				description: recurringExpense.description,
 				category: recurringExpense.category,
 				amountCents: recurringExpense.amountCents,
+				currency: recurringExpense.currency,
 				paidByMemberId: recurringExpense.paidByMemberId,
 				intervalMonths: recurringExpense.intervalMonths,
 				nextDueAt: recurringExpense.nextDueAt,

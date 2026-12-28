@@ -7,7 +7,7 @@ import { notificationWarningMessage } from '@/core/notifications/notification-wa
 import { enqueueOfflineAction, readOfflineQueue } from '@/core/offline/offline-client';
 import { createQueuedExpense } from '@/core/offline/offline-queue';
 import { expenseSaveError, recurringAdvanceWarning } from '@/features/expenses/expense-errors';
-import type { RecurringExpense } from '@/features/expenses/expense-types';
+import type { ExpenseCreateResponse, RecurringExpense } from '@/features/expenses/expense-types';
 import { buildOptimisticExpense } from '@/features/expenses/optimistic-expense';
 import { withQueuedOccurredAt } from '@/features/expenses/queued-occurred-at';
 import { rotateRemainderCents } from '@/features/expenses/recurring-split-rotation';
@@ -16,7 +16,6 @@ import { withoutShares } from '@/features/expenses/split-math';
 import { useMessage } from '@/shared/i18n/message';
 import type { ExpensePageContext } from './expense-page-context';
 import { unsentId } from './unsent-expense';
-import type { ExpenseCreateResponse } from './use-expense-submit';
 
 /**
  * Advances a template after its booking. `served` is the template the create response
@@ -130,6 +129,7 @@ export function useRecurringBooking(ctx: ExpensePageContext) {
 			description: template.description,
 			category: template.category,
 			amountCents: template.amountCents,
+			currency: template.currency,
 			paidByMemberId: template.paidByMemberId,
 			splits: bookedSplits,
 		};
@@ -164,6 +164,7 @@ export function useRecurringBooking(ctx: ExpensePageContext) {
 			description: template.description,
 			category: template.category,
 			amountCents: template.amountCents,
+			currency: template.currency,
 			paidByMemberId: template.paidByMemberId,
 			imageUrl: null,
 			splits: bookedSplits,
@@ -198,6 +199,7 @@ export function useRecurringBooking(ctx: ExpensePageContext) {
 							idempotencyKey,
 							description: template.description,
 							amountCents: template.amountCents,
+							currency: template.currency,
 							paidByMemberId: template.paidByMemberId,
 							splits: bookedSplits,
 							recurringExpenseId: template.id,

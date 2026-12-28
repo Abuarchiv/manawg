@@ -58,6 +58,15 @@ export default {
 			subject: 'Evin adı değiştirilemedi',
 		},
 	},
+	currency: {
+		label: 'Para birimi',
+		note: 'Daha önce girilen tutarlar kendi para biriminde kalır.',
+		saved: 'Para birimi kaydedildi.',
+		adminOnly: 'Para birimini yalnızca yönetici değiştirebilir.',
+		errors: {
+			subject: 'Para birimi kaydedilemedi',
+		},
+	},
 	authFailure: {
 		credentials: 'E-posta veya şifre yanlış. Yazdıklarını kontrol et ya da şifreni sıfırla.',
 		unconfirmed:

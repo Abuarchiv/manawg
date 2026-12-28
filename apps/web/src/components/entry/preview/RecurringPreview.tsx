@@ -1,7 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { Locale } from '@/shared/i18n/locale';
 import { RowPicture, RowText } from './parts';
 
@@ -19,7 +20,8 @@ export function RecurringPreview() {
 	const locale = useLocale() as Locale;
 	const [view, setView] = useState<'all' | 'each'>('all');
 	const parts = view === 'each' ? FLATMATES : 1;
-	const money = (cents: number) => formatEuroCents(Math.round(cents / parts), 'EUR', { locale });
+	const money = (cents: number) =>
+		formatMoney(Math.round(cents / parts), DEFAULT_CURRENCY, { locale });
 	return (
 		<>
 			<ToggleGroup

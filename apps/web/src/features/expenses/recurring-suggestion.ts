@@ -1,5 +1,6 @@
 import { berlinCalendarDayDistance } from '@/core/utils/berlin-day';
 import { isoToInputDate, todayAsPickedDate } from '@/core/utils/local-date';
+import { normalizeCurrency } from '@/core/utils/money';
 import type { Expense, RecurringExpense } from '@/features/expenses/expense-types';
 import { nextRepeat } from '@/features/expenses/hooks/next-repeat';
 import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
@@ -45,6 +46,7 @@ export function suggestRecurringExpense({
 	templates,
 	members,
 	memberId,
+	currency,
 	dismissed,
 	now = new Date(),
 }: {
@@ -52,6 +54,8 @@ export function suggestRecurringExpense({
 	templates: readonly Pick<RecurringExpense, 'description'>[];
 	members: readonly { id: string; active: boolean }[];
 	memberId: string;
+	/** The flat's: expenses from before a switch are no pattern for what comes next. */
+	currency: string;
 	dismissed?: ReadonlySet<string>;
 	now?: Date;
 }): RecurringCandidate | null {
@@ -60,7 +64,9 @@ export function suggestRecurringExpense({
 	const own = expenses
 		.filter(
 			(expense) =>
-				expense.paidByMemberId === memberId && expense.currency === 'EUR' && !isUnsent(expense),
+				expense.paidByMemberId === memberId &&
+				normalizeCurrency(expense.currency) === currency &&
+				!isUnsent(expense),
 		)
 		.sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
 	// Newest first, so the groups come in the order of their latest booking.
@@ -87,6 +93,7 @@ export function suggestRecurringExpense({
 				description: latest.description,
 				category: latest.category,
 				amountCents: latest.amountCents,
+				currency,
 				paidByMemberId: latest.paidByMemberId,
 				intervalMonths: 1,
 				nextDueAt: nextRepeat(day, 1, todayAsPickedDate(now)).nextDueAt,

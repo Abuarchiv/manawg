@@ -35,14 +35,18 @@ test('a due template becomes a manual-split expense suggestion', () => {
 		{ debtorMemberId: 'a', amountCents: 1250 },
 		{ debtorMemberId: 'b', amountCents: 1249 },
 	];
-	assert.deepEqual(splitsToManualInput(splits), { a: '12,50', b: '12,49' });
-	const suggestion = recurringTemplateSuggestion({
-		id: 'tpl-1',
-		description: 'Internet',
-		amountCents: 2499,
-		paidByMemberId: 'a',
-		splits,
-	} as never);
+	assert.deepEqual(splitsToManualInput(splits, 'EUR', 'de'), { a: '12,50', b: '12,49' });
+	const suggestion = recurringTemplateSuggestion(
+		{
+			id: 'tpl-1',
+			description: 'Internet',
+			amountCents: 2499,
+			currency: 'EUR',
+			paidByMemberId: 'a',
+			splits,
+		} as never,
+		'de',
+	);
 	assert.equal(suggestion.recurringSourceId, 'tpl-1');
 	assert.equal(suggestion.splitMode, 'manual');
 	assert.equal(suggestion.amountStr, '24,99');
@@ -57,15 +61,19 @@ test('a manual booking of a fixed cost moves the extra cent like the automatic o
 		{ debtorMemberId: 'c', amountCents: 3333 },
 	];
 	const suggest = (nextDueAt: string) =>
-		recurringTemplateSuggestion({
-			id: 'tpl-1',
-			description: 'Miete',
-			amountCents: 10000,
-			intervalMonths: 1,
-			nextDueAt,
-			paidByMemberId: 'a',
-			splits,
-		} as never).manualSplits;
+		recurringTemplateSuggestion(
+			{
+				id: 'tpl-1',
+				description: 'Miete',
+				amountCents: 10000,
+				currency: 'EUR',
+				intervalMonths: 1,
+				nextDueAt,
+				paidByMemberId: 'a',
+				splits,
+			} as never,
+			'de',
+		).manualSplits;
 	const january = suggest('2026-01-01T00:00:00.000Z');
 	const february = suggest('2026-02-01T00:00:00.000Z');
 	const extraOf = (shares: Record<string, string> | undefined) =>

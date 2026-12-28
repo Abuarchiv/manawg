@@ -31,7 +31,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Screenshot auswählen',
 			fallback: 'Bild auswählen',
-			hint: 'Foto oder Screenshot bis 10 MB, nur Beträge in Euro',
+			hint: 'Foto oder Screenshot bis 10 MB, Beträge in eurer WG-Währung',
 			change: 'Anderes Bild auswählen',
 			running: 'Bild wird ausgewertet. Das kann 30 Sekunden dauern.',
 			summary: 'Ergebnis prüfen oder korrigieren',
@@ -190,7 +190,7 @@ export default {
 		payerMissing: 'Zahlende Person fehlt',
 		multiplePayers: 'Mehrere zahlende Personen, bitte von Hand erfassen',
 		incomeUnsupported: 'Einnahme, bitte von Hand erfassen',
-		currencyUnsupported: 'Fremdwährung, importiert wird nur EUR',
+		currencyUnsupported: 'Unbekannte Währung',
 		fallback: 'Zeile nicht importierbar',
 	},
 	warnings: {

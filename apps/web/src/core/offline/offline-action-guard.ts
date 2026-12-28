@@ -79,6 +79,7 @@ function hasValidPayload(type: OfflineActionType, payload: Record<string, unknow
 			return (
 				typeof payload.description === 'string' &&
 				typeof payload.amountCents === 'number' &&
+				(payload.currency === undefined || typeof payload.currency === 'string') &&
 				typeof payload.paidByMemberId === 'string' &&
 				isSplitArray(payload.splits) &&
 				isOptionalStringOrNull(payload.imageUrl)
@@ -97,6 +98,7 @@ function hasValidPayload(type: OfflineActionType, payload: Record<string, unknow
 			return (
 				typeof payload.description === 'string' &&
 				typeof payload.amountCents === 'number' &&
+				(payload.currency === undefined || typeof payload.currency === 'string') &&
 				typeof payload.paidByMemberId === 'string' &&
 				typeof payload.intervalMonths === 'number' &&
 				typeof payload.nextDueAt === 'string' &&

@@ -9,8 +9,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { DetailRow, ROW_FOCUS } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
+import { currencySign, formatMoney } from '@/core/utils/money';
+import { shareFieldStyle } from '@/features/expenses/components/AmountInput';
 import { meFirst } from '@/features/expenses/components/ledger/people-order';
 import { isUnreadableShare, isUnreadableWeight } from '@/features/expenses/expense-split-input';
 import type { RecurringFormState } from '@/features/expenses/hooks/use-recurring-form';
@@ -30,11 +31,17 @@ interface RecurringSplitFieldsProps {
 	split: RecurringFormState['split'];
 	/** Total for the live sum; null while the amount is invalid. */
 	amountCents: number | null;
+	currency: string;
 	disabled: boolean;
 }
 
 /** Who shares the cost: one row that opens into the member list with checks, weights or amounts. */
-export function RecurringSplitFields({ split, amountCents, disabled }: RecurringSplitFieldsProps) {
+export function RecurringSplitFields({
+	split,
+	amountCents,
+	currency,
+	disabled,
+}: RecurringSplitFieldsProps) {
 	const t = useTranslations('expenses-recurring.split');
 	const tForm = useTranslations('expenses-form.split');
 	const tFields = useTranslations('expenses-form.fields');
@@ -49,7 +56,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 		split.candidates.map((member) => member.id),
 		identity.memberId,
 	);
-	const euro = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
+	const money = (cents: number) => formatMoney(cents, currency, { locale });
 	const rootRef = useRef<HTMLFieldSetElement>(null);
 
 	// A split that does not add up opens the row and leads to its first field, once per try to save.
@@ -80,23 +87,25 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 	}
 
 	const unreadable = (id: string) =>
-		mode === 'shares' ? isUnreadableWeight(manual[id]) : isUnreadableShare(manual[id], locale);
+		mode === 'shares'
+			? isUnreadableWeight(manual[id])
+			: isUnreadableShare(manual[id], currency, locale);
 
 	let hint = mode === 'shares' ? t('weightHint') : '';
 	if (mode === 'manual') {
 		// Unreadable amounts count as zero here; saving reports them.
-		const sumCents = Object.values(manual).reduce((sum, raw) => {
-			const euros = parseEuroAmount(raw, locale);
-			return euros === null ? sum : sum + eurosToCents(euros);
-		}, 0);
+		const sumCents = Object.values(manual).reduce(
+			(sum, raw) => sum + (parseAmount(raw, currency, locale) ?? 0),
+			0,
+		);
 		hint =
 			amountCents === null
 				? t('sumHintNoTotal')
 				: t('sumHint', {
-						sum: euro(sumCents),
-						total: euro(amountCents),
+						sum: money(sumCents),
+						total: money(amountCents),
 						state: sumCents === amountCents ? 'match' : sumCents < amountCents ? 'short' : 'over',
-						amount: euro(Math.abs(amountCents - sumCents)),
+						amount: money(Math.abs(amountCents - sumCents)),
 					});
 	}
 	// The sum already says what is wrong, unless an amount cannot be read.
@@ -184,7 +193,7 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 									</FieldLabel>
 									{mode !== 'manual' && cents !== undefined && takesPart(member.id) && (
 										<span className="text-body whitespace-nowrap text-muted-foreground">
-											{euro(cents)}
+											{money(cents)}
 										</span>
 									)}
 									{mode === 'equal' ? (
@@ -205,28 +214,33 @@ export function RecurringSplitFields({ split, amountCents, disabled }: Recurring
 												maxLength={mode === 'shares' ? 1 : undefined}
 												value={manual[member.id] ?? ''}
 												onChange={(event) => split.changeManual(member.id, event.target.value)}
-												placeholder={mode === 'shares' ? '0' : t('sharePlaceholder')}
+												placeholder={
+													mode === 'shares' ? '0' : formatAmountInput(0, currency, locale)
+												}
 												enterKeyHint={index === candidates.length - 1 ? 'done' : 'next'}
 												aria-label={
 													mode === 'shares'
 														? tForm('weightAria', { self, name: member.name })
-														: tForm('shareAria', { self, name: member.name, currency: 'EUR' })
+														: tForm('shareAria', { self, name: member.name, currency })
 												}
 												aria-invalid={invalid}
 												aria-describedby={invalid ? ERROR_ID : undefined}
 												className={cn(
 													'h-11 font-semibold',
-													mode === 'shares'
-														? 'w-14 px-2 text-center'
-														: 'w-32 max-w-full pr-8 text-right',
+													mode === 'shares' ? 'w-14 px-2 text-center' : 'max-w-full text-right',
 												)}
+												style={
+													mode === 'shares'
+														? undefined
+														: shareFieldStyle(currencySign(currency, locale).sign, 8.5)
+												}
 											/>
 											{mode === 'manual' && (
 												<span
 													aria-hidden
 													className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted-foreground"
 												>
-													€
+													{currencySign(currency, locale).sign}
 												</span>
 											)}
 										</span>

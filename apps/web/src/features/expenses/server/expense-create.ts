@@ -42,7 +42,8 @@ export const createExpenseSchema = z
 	.object({
 		paidByMemberId: z.string().uuid().optional(),
 		amountCents: expenseAmountSchema,
-		currency: currencySchema.optional().default('EUR'),
+		/** Omitted: the booked template's currency, else the flat's. */
+		currency: currencySchema.optional(),
 		description: expenseDescriptionSchema,
 		category: expenseCategorySchema,
 		imageUrl: imageUrlSchema,
@@ -86,7 +87,9 @@ export interface ExpenseCreateInput {
 	wgId: string;
 	paidByMemberId: string;
 	amountCents: number;
-	currency: string;
+	currency?: string | undefined;
+	/** What a new entry without a currency is in. */
+	flatCurrency: string;
 	description: string;
 	category: string;
 	imageUrl: string | null;
@@ -186,11 +189,14 @@ export async function writeExpense(
 	);
 	const activeIds = await findExpenseMemberIds(input.wgId, memberIds, tx);
 	if (activeIds.size !== memberIds.length) throw new TransactionAbort('member_not_in_wg');
+	// A template's charges stay in its currency, also after the flat switched.
+	const currency = input.currency ?? template?.currency ?? input.flatCurrency;
+	if (template && currency !== template.currency) throw new TransactionAbort('currency_invalid');
 	const created = await insertExpenseWithSplits(tx, {
 		wgId: input.wgId,
 		paidByMemberId: input.paidByMemberId,
 		amountCents: input.amountCents,
-		currency: input.currency,
+		currency,
 		description: input.description,
 		// A booked template charge keeps the template's category.
 		category: template ? template.category : input.category,
@@ -241,5 +247,6 @@ export function expenseCreateAbortResponse(error: unknown): NextResponse | null 
 	}
 	if (error.code === 'recurring_expense_changed') return conflict('recurring_expense_changed');
 	if (error.code === 'member_not_in_wg') return badRequest('member_not_in_wg');
+	if (error.code === 'currency_invalid') return badRequest('currency_invalid');
 	return null;
 }

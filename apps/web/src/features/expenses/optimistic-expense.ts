@@ -12,6 +12,7 @@ export function buildOptimisticExpense({
 	description,
 	category,
 	amountCents,
+	currency,
 	paidByMemberId,
 	imageUrl,
 	splits,
@@ -22,6 +23,7 @@ export function buildOptimisticExpense({
 	description: string;
 	category: ExpenseCategory;
 	amountCents: number;
+	currency: string;
 	paidByMemberId: string;
 	imageUrl: string | null;
 	splits: DebtorShare[];
@@ -34,7 +36,7 @@ export function buildOptimisticExpense({
 		id,
 		paidByMemberId,
 		amountCents,
-		currency: previous?.currency ?? 'EUR',
+		currency: previous?.currency ?? currency,
 		description,
 		category,
 		imageUrl,

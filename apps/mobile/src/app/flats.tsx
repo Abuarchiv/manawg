@@ -1,9 +1,12 @@
+import { getLocales } from 'expo-localization';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { extractInviteToken } from '@/core/utils/invite-token';
+import { DEFAULT_CURRENCY, isSupportedCurrency } from '@/core/validators/currencies';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { AccountRows } from '~/components/account-rows';
+import { CurrencyField } from '~/components/currency-field';
 import { EntryLayout } from '~/components/entry-layout';
 import { PlateButton } from '~/components/plate-button';
 import { ThingTile } from '~/components/thing';
@@ -98,6 +101,12 @@ function createErrorMessage(error: unknown): Message {
 	return { key: error.status >= 500 ? 'entry.errors.createRetry' : 'entry.errors.createFailed' };
 }
 
+/** The currency of the device's region, which is most likely the flat's. */
+function deviceCurrency(): string {
+	const code = getLocales()[0]?.currencyCode;
+	return isSupportedCurrency(code) ? code : DEFAULT_CURRENCY;
+}
+
 function CreateFlat({ onBack }: { onBack: () => void }) {
 	const t = useT();
 	const { refresh } = useSession();
@@ -107,11 +116,12 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	const accountName = useAccountName();
 	const [entered, setCreatorName] = useState<string | null>(null);
 	const creatorName = entered ?? accountName;
+	const [currency, setCurrency] = useState(deviceCurrency);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
 
 	async function submit() {
-		const body = { name: name.trim(), creatorName: creatorName.trim() };
+		const body = { name: name.trim(), creatorName: creatorName.trim(), currency };
 		if (!body.name) return setError(t('entry.errors.wgNameMissing'));
 		if (!body.creatorName) return setError(t('native.nameMissing'));
 		setBusy(true);
@@ -148,6 +158,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 				returnKeyType="go"
 				onSubmitEditing={() => void submit()}
 			/>
+			<CurrencyField value={currency} onChange={setCurrency} />
 			<ErrorText>{error}</ErrorText>
 			<PlateButton label={t('entry.start.create')} busy={busy} onPress={() => void submit()} />
 		</EntryLayout>

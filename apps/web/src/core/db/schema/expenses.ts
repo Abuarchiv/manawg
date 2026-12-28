@@ -159,6 +159,7 @@ export const recurringExpenses = pgTable(
 			.references(() => wgMembers.id, { onDelete: 'restrict' }),
 		description: text('description').notNull(),
 		amountCents: integer('amount_cents').notNull(),
+		currency: text('currency').notNull().default('EUR'),
 		intervalMonths: integer('interval_months').notNull().default(1),
 		nextDueAt: timestamp('next_due_at', { withTimezone: true }).notNull(),
 		// Original due date the monthly cadence anchors to. Monthly advances
@@ -182,6 +183,7 @@ export const recurringExpenses = pgTable(
 			.on(t.nextDueAt)
 			.where(sql`${t.pausedAt} IS NULL`),
 		amountCheck: check('recurring_expenses_amount_cents_check', sql`${t.amountCents} > 0`),
+		currencyCheck: check('recurring_expenses_currency_check', sql`${t.currency} ~ '^[A-Z]{3}$'`),
 		// Keep in sync with EXPENSE_CATEGORIES in features/expenses/expense-categories.ts.
 		categoryCheck: check(
 			'recurring_expenses_category_check',

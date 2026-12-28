@@ -22,7 +22,7 @@ const SEMICOLON_EXPORT = [
 
 test('Tricount: a comma export becomes expenses with exact shares and a transfer marked as repayment', () => {
 	const rejected: RejectedRow[] = [];
-	const rows = parseTricountCsv(COMMA_EXPORT, rejected);
+	const rows = parseTricountCsv(COMMA_EXPORT, 'EUR', rejected);
 	assert.deepEqual(rejected, []);
 	assert.equal(rows.length, 3);
 	const [groceries, museum, transfer] = rows;
@@ -50,7 +50,7 @@ test('Tricount: a comma export becomes expenses with exact shares and a transfer
 });
 
 test('Tricount: a semicolon export with BOM, title line, decimal commas and day-first dates', () => {
-	const rows = parseTricountCsv(SEMICOLON_EXPORT);
+	const rows = parseTricountCsv(SEMICOLON_EXPORT, 'EUR');
 	assert.equal(rows.length, 2);
 	assert.equal(rows[0]?.amountCents, 120000);
 	assert.equal(rows[0]?.date, '2026-10-01T12:00:00.000Z');
@@ -65,7 +65,7 @@ test('Tricount: month-first slash dates are read from the file itself', () => {
 	const csv =
 		'Title,Amount,Date,Paid by,Impacted to Anna\nA,5,10/13/2026,Anna,5\nB,5,10/02/2026,Anna,5';
 	assert.deepEqual(
-		parseTricountCsv(csv).map((r) => r.date),
+		parseTricountCsv(csv, 'EUR').map((r) => r.date),
 		['2026-10-13T12:00:00.000Z', '2026-10-02T12:00:00.000Z'],
 	);
 });
@@ -73,7 +73,7 @@ test('Tricount: month-first slash dates are read from the file itself', () => {
 test('Tricount: shares that miss the total are scaled to it and flagged', () => {
 	const csv =
 		'Title,Amount,Date,Paid by,Impacted to Anna,Impacted to Ben\nDinner,30,2026-10-01,Anna,10,10';
-	const [row] = parseTricountCsv(csv);
+	const [row] = parseTricountCsv(csv, 'EUR');
 	assert.deepEqual(row?.splits, [
 		{ memberName: 'Anna', amountCents: 1500 },
 		{ memberName: 'Ben', amountCents: 1500 },
@@ -88,14 +88,14 @@ test('Tricount: income, several payers, foreign currency and unreadable rows are
 		'Refund,-20,EUR,2026-10-01,Anna,Income,10,10',
 		'Gift,20,EUR,2026-10-01,Anna,Income,10,10',
 		'Joint,20,EUR,2026-10-01,Anna;Ben,Normal,10,10',
-		'Taxi,20,USD,2026-10-01,Anna,Normal,10,10',
+		'Taxi,20,BTC,2026-10-01,Anna,Normal,10,10',
 		'Nobody,20,EUR,2026-10-01,Anna,Normal,,',
 		'Bad date,20,EUR,someday,Anna,Normal,10,10',
 		'Bad amount,abc,EUR,2026-10-01,Anna,Normal,10,10',
 		'No payer,20,EUR,2026-10-01,,Normal,10,10',
 		'Fine,20,EUR,2026-10-01,Anna,Normal,10,10',
 	].join('\n');
-	const rows = parseTricountCsv(csv, rejected);
+	const rows = parseTricountCsv(csv, 'EUR', rejected);
 	assert.deepEqual(
 		rows.map((r) => r.description),
 		['Fine'],
@@ -115,16 +115,16 @@ test('Tricount: income, several payers, foreign currency and unreadable rows are
 	);
 });
 
-test('Tricount: a foreign currency row is never imported as euros, even without a rejected list', () => {
-	const csv = 'Title,Amount,Currency,Date,Paid by,Impacted to Anna\nTaxi,20,USD,2026-10-01,Anna,20';
-	assert.deepEqual(parseTricountCsv(csv), []);
+test('Tricount: an unknown currency row is never imported, even without a rejected list', () => {
+	const csv = 'Title,Amount,Currency,Date,Paid by,Impacted to Anna\nTaxi,20,BTC,2026-10-01,Anna,20';
+	assert.deepEqual(parseTricountCsv(csv, 'EUR'), []);
 });
 
 test('Tricount: a row without a title is described by its people, a file without share columns is empty', () => {
 	const csv = 'Title,Amount,Date,Paid by,Impacted to Anna,Impacted to Ben\n,8,2026-10-01,Anna,4,4';
-	assert.equal(parseTricountCsv(csv)[0]?.description, 'Anna → Anna, Ben');
-	assert.deepEqual(parseTricountCsv('Title,Amount,Date,Paid by\nA,1,2026-10-01,Anna'), []);
-	assert.deepEqual(parseTricountCsv(''), []);
+	assert.equal(parseTricountCsv(csv, 'EUR')[0]?.description, 'Anna → Anna, Ben');
+	assert.deepEqual(parseTricountCsv('Title,Amount,Date,Paid by\nA,1,2026-10-01,Anna', 'EUR'), []);
+	assert.deepEqual(parseTricountCsv('', 'EUR'), []);
 });
 
 test('Tricount: negative share cells, year-first slash dates and a comma-joined payer cell', () => {
@@ -134,7 +134,7 @@ test('Tricount: negative share cells, year-first slash dates and a comma-joined 
 		'Signed,20,2026/04/03,Anna,-10,-10',
 		'"Joint",20,2026-04-03,"Anna, Ben",10,10',
 	].join('\n');
-	const rows = parseTricountCsv(csv, rejected);
+	const rows = parseTricountCsv(csv, 'EUR', rejected);
 	assert.equal(rows.length, 1);
 	assert.equal(rows[0]?.date, '2026-04-03T12:00:00.000Z');
 	assert.deepEqual(rows[0]?.splits, [
@@ -152,7 +152,7 @@ test('Tricount: French share columns are recognised', () => {
 		'Titre,Montant,Devise,Date,Payé par,Impacté à Anna,Impacté à Ben',
 		'Courses,20.00,EUR,2026-09-12,Anna,10.00,10.00',
 	].join('\n');
-	assert.deepEqual(parseTricountCsv(csv)[0]?.splits, [
+	assert.deepEqual(parseTricountCsv(csv, 'EUR')[0]?.splits, [
 		{ memberName: 'Anna', amountCents: 1000 },
 		{ memberName: 'Ben', amountCents: 1000 },
 	]);

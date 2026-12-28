@@ -20,7 +20,6 @@ export default {
 		description: 'Description',
 		descriptionPlaceholder: 'e.g. Weekly shop',
 		amount: 'Amount',
-		amountPlaceholder: '0.00',
 		category: 'Category',
 		date: 'Date',
 		paidBy: 'Paid by',
@@ -110,9 +109,10 @@ export default {
 	validation: {
 		description: 'Enter a short description.',
 		date: 'Choose a date that is not in the future.',
-		amountDecimals: 'At most two decimal places.',
-		amountTooLarge: 'The amount can be at most €1,000,000.',
-		amountInvalid: 'Enter an amount above €0, e.g. 12.50.',
+		amountDecimals:
+			'{digits, plural, =0 {Enter the amount without decimal places.} one {At most # decimal place.} other {At most # decimal places.}}',
+		amountTooLarge: 'The amount can be at most {max}.',
+		amountInvalid: 'Enter an amount above {zero}, for example {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'The receipt could not be uploaded. Try again or remove it.',
@@ -157,7 +157,7 @@ export default {
 		invalidRequest: 'The request was not valid.',
 		splitSumMismatch: 'The amounts do not add up. The shares must match the total exactly.',
 		paidByMustIncludeCaller:
-			'If you add an expense for someone else, your own share must be more than €0.',
+			'If you add an expense for someone else, your own share must be more than zero.',
 		notTemplateOwner:
 			'Only the person who created this fixed cost or a flat admin can change or delete it.',
 		recurringNotFound: 'This fixed cost no longer exists. Reload the expenses.',

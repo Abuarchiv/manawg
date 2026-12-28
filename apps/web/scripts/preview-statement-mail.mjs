@@ -39,6 +39,7 @@ const open = buildMonthlyStatement(
 	],
 	members,
 	'2026-09',
+	'EUR',
 	[],
 	new Date('2026-10-01T06:00:00Z'),
 );
@@ -46,6 +47,7 @@ const settled = buildMonthlyStatement(
 	[expense('Miete', 'L', 128460, { L: 42820, J: 42820, M: 42820 }, '2026-10-01T00:00:00Z')],
 	members,
 	'2026-09',
+	'EUR',
 	[],
 	new Date('2026-10-01T06:00:00Z'),
 );

@@ -2,6 +2,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import type { ExpensePaymentInput } from './expense-payment-input';
 import {
 	buildMonthlyStatement,
+	isEmptyMonth,
 	type MonthlyStatement,
 	type StatementExpense,
 } from './monthly-statement';
@@ -53,8 +54,8 @@ function skipReason(
 }
 
 /**
- * Who of one WG gets the statement mail for a month. A WG without EUR
- * expenses yields an empty plan; a WG with fewer than two participants mails
+ * Who of one WG gets the statement mail for a month. A WG without
+ * expenses in the month yields an empty plan; a WG with fewer than two participants mails
  * nobody. Every other member is either a recipient or skipped with the first
  * reason that applies. Members whose address lookup failed appear in neither
  * list, so a later run decides about them.
@@ -63,15 +64,19 @@ export function planStatementMails(
 	members: readonly StatementWgMember[],
 	expenses: readonly StatementExpense[],
 	monthKey: string,
+	currency: string,
 	payments: readonly ExpensePaymentInput[] = [],
 	asOf: Date = new Date(),
 ): StatementPlan {
-	const statement = buildMonthlyStatement(expenses, members, monthKey, payments, asOf);
+	const statement = buildMonthlyStatement(expenses, members, monthKey, currency, payments, asOf);
 	const plan: StatementPlan = { recipients: [], skipped: [] };
-	if (statement.items.length === 0) return plan;
+	if (isEmptyMonth(statement)) return plan;
 
 	const participants = new Set(
-		statement.members.filter((row) => row.paidCents > 0 || row.shareCents > 0).map((row) => row.id),
+		statement.parts
+			.flatMap((part) => part.members)
+			.filter((row) => row.paidCents > 0 || row.shareCents > 0)
+			.map((row) => row.id),
 	);
 	for (const member of members) {
 		if (member.lookupFailed) continue;

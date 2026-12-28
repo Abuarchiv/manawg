@@ -143,6 +143,7 @@ export default {
 		titleCreate: 'Crea una nuova casa',
 		titleJoin: 'Entra con un invito',
 		titleCreated: 'Casa creata',
+		currency: 'Valuta',
 		signInCreate: 'Accedi e poi potrai creare la tua nuova casa.',
 		signInInvite: 'Accedi per accettare l’invito.',
 		descCreate: 'Dai un nome alla tua casa. Poi potrai invitare i coinquilini.',

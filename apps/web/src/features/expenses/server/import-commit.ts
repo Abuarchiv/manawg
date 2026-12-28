@@ -141,7 +141,8 @@ interface ImportWriteResult {
 	inserted: number;
 	skipped: number;
 	errors: Array<{ index: number; reason: string }>;
-	totalAmountCents: number;
+	/** What was inserted, summed for each currency on its own. */
+	totals: Record<string, number>;
 }
 
 function isCommitResult(value: unknown): value is CommitResult {
@@ -194,7 +195,7 @@ export async function writeImport(tx: DbTransaction, input: CommitInput) {
 	const errors: Array<{ index: number; reason: string }> = [];
 	let inserted = 0;
 	let skipped = 0;
-	let totalAmountCents = 0;
+	const totals: Record<string, number> = {};
 
 	const existing = input.skipDuplicates
 		? await loadDuplicateState(tx, input.wg.id)
@@ -262,7 +263,7 @@ export async function writeImport(tx: DbTransaction, input: CommitInput) {
 			})),
 		);
 		inserted += 1;
-		totalAmountCents += parsed.amountCents;
+		totals[parsed.currency] = (totals[parsed.currency] ?? 0) + parsed.amountCents;
 	}
 
 	await tx
@@ -276,7 +277,7 @@ export async function writeImport(tx: DbTransaction, input: CommitInput) {
 		.where(eq(expenseImports.id, imp.id));
 
 	const body: CommitResult = { importId: imp.id, inserted, skipped, errors, warning: null };
-	const value: ImportWriteResult = { ...body, totalAmountCents };
+	const value: ImportWriteResult = { ...body, totals };
 	return { status: 200, body, context: value };
 }
 
@@ -328,7 +329,7 @@ export async function commitImport<S>(
 
 /** Tell the WG about an import that already committed; a failure here must not undo it. */
 async function announceImport(input: CommitInput, value: ImportWriteResult): Promise<CommitResult> {
-	const { importId, inserted, skipped, errors, totalAmountCents } = value;
+	const { importId, inserted, skipped, errors, totals } = value;
 	// A re-import that skips every row changed nothing, so there is nothing to tell the WG.
 	if (inserted === 0) return { importId, inserted, skipped, errors, warning: null };
 	await recordAuditEvent({
@@ -343,7 +344,7 @@ async function announceImport(input: CommitInput, value: ImportWriteResult): Pro
 			inserted,
 			skipped,
 			errorCount: errors.length,
-			totalAmountCents,
+			totals,
 		},
 	});
 
@@ -353,7 +354,6 @@ async function announceImport(input: CommitInput, value: ImportWriteResult): Pro
 		payload: {
 			actorName: input.importedByName,
 			inserted,
-			totalAmountCents,
 		},
 		excludeMemberId: input.importedByMemberId,
 	});

@@ -322,7 +322,7 @@ test('recurring expense creation requires the caller to bear a positive share', 
 	env.db = { select: () => ({ from: () => ({ where: async () => members }) }) } as never;
 	env.requireWgMember = async () => ({
 		ok: true,
-		wg: { id: WG_ID, name: 'WG', shareCode: 'MTE8PZAT' },
+		wg: { id: WG_ID, name: 'WG', shareCode: 'MTE8PZAT', currency: 'JPY' },
 		member: { memberId: CALLER_ID, name: 'Mina' },
 	});
 	env.payments = {
@@ -362,6 +362,8 @@ test('recurring expense creation requires the caller to bear a positive share', 
 	]);
 	assert.equal(includedCaller.status, 200);
 	assert.equal(insertCount, 1);
+	// Left out by the client: the flat's currency, stored with the template.
+	assert.equal(lastInsert.currency, 'JPY');
 
 	// An API client's Berlin midnight is the previous UTC day; the template is stored at Berlin
 	// noon of the intended day, or the cron's UTC-day stepping would drift off that day.

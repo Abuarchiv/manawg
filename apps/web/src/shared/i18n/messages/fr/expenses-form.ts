@@ -20,7 +20,6 @@ export default {
 		description: 'Description',
 		descriptionPlaceholder: 'p. ex. Courses',
 		amount: 'Montant',
-		amountPlaceholder: '0,00',
 		category: 'Catégorie',
 		date: 'Date',
 		paidBy: 'Payé par',
@@ -113,9 +112,10 @@ export default {
 	validation: {
 		description: 'Saisis une courte description.',
 		date: 'Choisis une date qui n’est pas dans le futur.',
-		amountDecimals: 'Deux décimales au maximum.',
-		amountTooLarge: 'Le montant ne peut pas dépasser 1\u00a0000\u00a0000\u00a0€.',
-		amountInvalid: 'Saisis un montant supérieur à 0\u00a0€, p. ex. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Saisis le montant sans décimales.} one {# décimale au maximum.} other {# décimales au maximum.}}',
+		amountTooLarge: 'Le montant ne peut pas dépasser {max}.',
+		amountInvalid: 'Saisis un montant supérieur à {zero}, p. ex. {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'Impossible d’envoyer le justificatif. Réessaie ou retire-le.',
@@ -164,7 +164,7 @@ export default {
 		splitSumMismatch:
 			'Les montants ne correspondent pas. La somme des parts doit être égale au total.',
 		paidByMustIncludeCaller:
-			'Si tu ajoutes une dépense pour quelqu’un d’autre, ta propre part doit être supérieure à 0\u00a0€.',
+			'Si tu ajoutes une dépense pour quelqu’un d’autre, ta propre part doit être supérieure à zéro.',
 		notTemplateOwner:
 			'Seuls la personne qui a créé ces frais fixes ou un admin de la coloc peuvent les modifier ou les supprimer.',
 		recurringNotFound: 'Ces frais fixes n’existent plus. Recharge les dépenses.',

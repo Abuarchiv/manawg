@@ -23,10 +23,17 @@ const plan = {
 				email: 'mia@example.org',
 				statement: {
 					monthKey: '2026-10',
-					totalCents: 1000,
-					items: [],
-					categories: [],
-					members: [{ id: MEMBER_ID, name: 'Mia', paidCents: 1000, shareCents: 500 }],
+					currency: 'EUR',
+					parts: [
+						{
+							currency: 'EUR',
+							totalCents: 1000,
+							items: [],
+							categories: [],
+							members: [{ id: MEMBER_ID, name: 'Mia', paidCents: 1000, shareCents: 500 }],
+						},
+					],
+					people: [{ id: MEMBER_ID, name: 'Mia' }],
 					open: [],
 					transfers: [],
 					settled: true,

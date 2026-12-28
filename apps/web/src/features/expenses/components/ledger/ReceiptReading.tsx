@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { prepareUploadImage } from '@/components/wg/prepare-upload-image';
 import { captureException } from '@/core/infra/capture-client';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { OcrInitializationError, ocrErrorKey } from '@/features/expenses/ocr-error';
 import {
 	type ReadReceipt,
@@ -31,12 +31,15 @@ type State =
  */
 export function ReceiptReading({
 	file,
+	currency,
 	current,
 	uploading,
 	disabled,
 	onApply,
 }: {
 	file: File;
+	/** Of the form; the receipt is read in it. */
+	currency: string;
 	current: ReceiptFormValues;
 	/** The picture grows the row above once its upload settles. */
 	uploading: boolean;
@@ -83,7 +86,7 @@ export function ReceiptReading({
 				},
 			);
 			const text = await runOcrOnImage(await prepareUploadImage(file), undefined, { locale });
-			const receipt = parseReceipt(text, new Date(), locale);
+			const receipt = parseReceipt(text, new Date(), locale, currency);
 			if (!alive.current) return;
 			const node = block.current;
 			const held = document.activeElement;
@@ -96,13 +99,13 @@ export function ReceiptReading({
 	}
 
 	const outcome =
-		state.step === 'read' ? receiptOutcome(state.receipt, current, locale) : undefined;
+		state.step === 'read' ? receiptOutcome(state.receipt, current, currency, locale) : undefined;
 	const suggestion = outcome?.kind === 'offer' ? outcome.suggestion : null;
 	let text = '';
 	if (suggestion) {
 		const { amountCents, description, occurredOn } = suggestion;
 		const details = [
-			amountCents && formatEuroCents(amountCents, 'EUR', { locale }),
+			amountCents && formatMoney(amountCents, currency, { locale }),
 			description,
 			occurredOn && receiptDay(occurredOn, locale, new Date()),
 		];

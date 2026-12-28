@@ -30,6 +30,7 @@ const expenseInput = {
 	...identity,
 	description: 'Pizza',
 	amountCents: 100,
+	currency: 'CHF',
 	paidByMemberId: memberId,
 	splits,
 };
@@ -202,5 +203,15 @@ test('recurring.advance sends expectedNextDueAt only when it is a string', () =>
 			).body,
 			{ id },
 		);
+	}
+});
+
+test('a queued entry is sent in its own currency; one queued without a currency is Euro', () => {
+	for (const type of ['expense.create', 'recurring.create'] as const) {
+		const found = cases.find((c) => c.type === type);
+		assert.ok(found);
+		assert.equal(getOfflineActionRequest(found.action).body.currency, 'CHF');
+		const { currency: _currency, ...payload } = found.action.payload;
+		assert.equal(getOfflineActionRequest({ ...found.action, payload }).body.currency, 'EUR');
 	}
 });

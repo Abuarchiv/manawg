@@ -2,8 +2,8 @@ import 'server-only';
 import { serverT } from '@/core/i18n/server-t';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
-import { monthTitle } from '../components/statement/statement-month';
-import type { MonthlyStatement } from '../monthly-statement';
+import { currencyTitle, monthTitle } from '../components/statement/statement-month';
+import { isEmptyMonth, type MonthlyStatement, type StatementPart } from '../monthly-statement';
 import {
 	centred,
 	type DocumentT,
@@ -23,7 +23,9 @@ import {
 	drawFace,
 	drawMark,
 	drawPageNumbers,
+	ensure,
 	fit,
+	heading,
 	INK,
 	MARGIN,
 	MUTED,
@@ -134,19 +136,24 @@ function drawHeader(sheet: Sheet, input: StatementPdfInput, t: DocumentT): void 
 	sheet.y -= size + SECTION;
 }
 
-function drawTotals(sheet: Sheet, input: StatementPdfInput, t: DocumentT): void {
+/** The month's figures in one currency; the status of the flat stands beside the first. */
+function drawTotals(
+	sheet: Sheet,
+	input: StatementPdfInput,
+	part: StatementPart,
+	t: DocumentT,
+): void {
 	const { statement, viewerId } = input;
-	const viewerShare = statement.members.find((member) => member.id === viewerId)?.shareCents ?? 0;
-	const status =
-		statement.items.length === 0
-			? { label: t('document.statusEmpty'), color: MUTED }
-			: statement.settled
-				? { label: t('document.statusSettled'), color: SETTLED }
-				: { label: t('document.statusOpen'), color: OWES };
+	const viewerShare = part.members.find((member) => member.id === viewerId)?.shareCents ?? 0;
+	const status = isEmptyMonth(statement)
+		? { label: t('document.statusEmpty'), color: MUTED }
+		: statement.settled
+			? { label: t('document.statusSettled'), color: SETTLED }
+			: { label: t('document.statusOpen'), color: OWES };
 	const cells = [
-		{ label: t('document.total'), value: money(statement.totalCents, sheet) },
-		{ label: t('document.expenses'), value: String(statement.items.length) },
-		{ label: t('document.yourShare'), value: money(viewerShare, sheet) },
+		{ label: t('document.total'), value: money(part.totalCents, sheet, part.currency) },
+		{ label: t('document.expenses'), value: String(part.items.length) },
+		{ label: t('document.yourShare'), value: money(viewerShare, sheet, part.currency) },
 	];
 	const cell = CONTENT_WIDTH / 4;
 	const pad = 12 * PX;
@@ -156,7 +163,8 @@ function drawTotals(sheet: Sheet, input: StatementPdfInput, t: DocumentT): void 
 	const height = pad + line(label) + 3 + valueBox + pad;
 	rule(sheet, INK, 2 * PX);
 	const top = sheet.y;
-	const columns = [...cells, { label: t('document.status'), value: '' }];
+	const columns =
+		part === statement.parts[0] ? [...cells, { label: t('document.status'), value: '' }] : cells;
 	columns.forEach((entry, index) => {
 		const x = MARGIN + index * cell + (index === 0 ? 0 : pad);
 		sheet.y = top - pad;
@@ -189,18 +197,29 @@ function drawTotals(sheet: Sheet, input: StatementPdfInput, t: DocumentT): void 
 export async function renderStatementPdf(input: StatementPdfInput): Promise<Uint8Array> {
 	const sheet = await createSheet(
 		input.locale,
-		input.statement.members.map((member) => member.name),
+		input.statement.people.map((member) => member.name),
 	);
 	const t = serverT(input.locale, 'statement');
 	sheet.doc.setTitle(`ManaWG ${monthTitle(input.statement.monthKey, input.locale)}`);
 	sheet.doc.setCreator('ManaWG');
 	sheet.doc.setProducer('ManaWG');
 	drawHeader(sheet, input, t);
-	drawTotals(sheet, input, t);
-	drawMembers(sheet, input.statement, input.viewerId, t);
-	drawTransfers(sheet, input.statement, t);
-	drawCategories(sheet, input.statement, t);
-	drawItems(sheet, input.statement, t);
+	const { statement } = input;
+	const several = statement.parts.length > 1;
+	statement.parts.forEach((part, index) => {
+		if (several) {
+			if (index > 0) sheet.y -= SECTION;
+			// The heading stays on the page of the figures it names.
+			ensure(sheet, 180);
+			heading(sheet, currencyTitle(part.currency, input.locale));
+		}
+		drawTotals(sheet, input, part, t);
+		drawMembers(sheet, statement, part, input.viewerId, t);
+		if (!several) drawTransfers(sheet, statement, t);
+		drawCategories(sheet, part, t);
+		drawItems(sheet, part, t);
+	});
+	if (several) drawTransfers(sheet, statement, t);
 	drawFooter(sheet, t);
 	drawPageNumbers(sheet);
 	return sheet.doc.save();

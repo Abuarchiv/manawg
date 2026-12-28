@@ -20,7 +20,6 @@ export default {
 		description: 'Descripción',
 		descriptionPlaceholder: 'p. ej. Compra',
 		amount: 'Importe',
-		amountPlaceholder: '0,00',
 		category: 'Categoría',
 		date: 'Fecha',
 		paidBy: 'Pagado por',
@@ -109,9 +108,10 @@ export default {
 	validation: {
 		description: 'Escribe una descripción breve.',
 		date: 'Elige una fecha que no sea futura.',
-		amountDecimals: 'Como máximo dos decimales.',
-		amountTooLarge: 'El importe puede ser como máximo 1.000.000 €.',
-		amountInvalid: 'Introduce un importe superior a 0 €, p. ej. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Introduce el importe sin decimales.} one {Como máximo # decimal.} other {Como máximo # decimales.}}',
+		amountTooLarge: 'El importe puede ser como máximo {max}.',
+		amountInvalid: 'Introduce un importe superior a {zero}, p. ej. {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'No se pudo subir el ticket. Inténtalo de nuevo o quítalo.',
@@ -157,7 +157,7 @@ export default {
 		invalidRequest: 'La solicitud no era válida.',
 		splitSumMismatch: 'Los importes no cuadran. Las partes deben sumar exactamente el total.',
 		paidByMustIncludeCaller:
-			'Si añades un gasto en nombre de otra persona, tu propia parte debe ser superior a 0 €.',
+			'Si añades un gasto en nombre de otra persona, tu propia parte debe ser superior a cero.',
 		notTemplateOwner:
 			'Solo quien creó este gasto fijo o un admin del piso puede cambiarlo o eliminarlo.',
 		recurringNotFound: 'Este gasto fijo ya no existe. Recarga los gastos.',

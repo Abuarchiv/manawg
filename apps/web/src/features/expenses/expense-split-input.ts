@@ -1,4 +1,4 @@
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { parseAmount } from '@/core/utils/amount';
 import { SHARE_WEIGHT_MAX } from '@/features/expenses/share-weights';
 import {
 	buildEqualSplits,
@@ -13,7 +13,7 @@ import type { Locale } from '@/shared/i18n/locale';
  * Turns the expense form's state into the splits array the API expects.
  *
  * The counterpart to `split-math.ts`: that module owns the arithmetic, this
- * one owns the step before it: reading euro strings out of the form, deciding
+ * one owns the step before it: reading amounts out of the form, deciding
  * who takes part, and reporting why an input cannot become a valid split.
  */
 
@@ -24,7 +24,7 @@ export interface SplitMemberLike {
 
 /**
  * `shares` splits by small integer weights per member. The form keeps those weights as strings in
- * the same per-member map as the manual euro amounts, so the two modes share one draft shape.
+ * the same per-member map as the manual amounts, so the two modes share one draft shape.
  */
 export type SplitMode = 'equal' | 'manual' | 'shares';
 
@@ -44,7 +44,7 @@ interface BuildSplitsInput {
 	splitMode: SplitMode;
 	/** Every member of the WG, moved-out ones included. */
 	members: readonly SplitMemberLike[];
-	/** Raw euro strings keyed by member id, as typed into the manual rows. */
+	/** Raw amounts keyed by member id, as typed into the manual rows. */
 	manualSplits: Record<string, string>;
 	amountCents: number;
 	/**
@@ -57,8 +57,9 @@ interface BuildSplitsInput {
 	 * member. Ids of moved-out members are ignored.
 	 */
 	participantIds?: readonly string[] | null | undefined;
-	/** Language of the typed amounts; German when omitted. */
-	locale?: Locale | undefined;
+	/** Currency and language of the typed amounts. */
+	currency: string;
+	locale: Locale;
 	/**
 	 * The saved splits of the expense being edited. When the amount and the
 	 * set of debtors are unchanged, an equal split resends these per-member
@@ -142,9 +143,8 @@ export function buildSplitsFromForm(input: BuildSplitsInput): SplitInputResult {
 	for (const member of members) {
 		const raw = manualSplits[member.id] ?? '';
 		if (raw.trim().length === 0) continue;
-		const value = parseEuroAmount(raw, input.locale);
-		if (value === null) return { ok: false, reason: 'invalid_share' };
-		const cents = eurosToCents(value);
+		const cents = parseAmount(raw, input.currency, input.locale);
+		if (cents === null) return { ok: false, reason: 'invalid_share' };
 		splits.push({ debtorMemberId: member.id, amountCents: cents });
 		sum += cents;
 	}
@@ -277,11 +277,14 @@ export function manualSplitsFingerprint(
 }
 
 /** Only an unreadable share is a problem in itself; a wrong sum concerns no single field. */
-export function isUnreadableShare(raw: string | undefined, locale: Locale): boolean {
+export function isUnreadableShare(
+	raw: string | undefined,
+	currency: string,
+	locale: Locale,
+): boolean {
 	const value = raw?.trim() ?? '';
 	if (value.length === 0) return false;
-	const parsed = parseEuroAmount(value, locale);
-	return parsed === null;
+	return parseAmount(value, currency, locale) === null;
 }
 
 /** Whether a typed weight is unreadable; an empty field just means "not involved". */

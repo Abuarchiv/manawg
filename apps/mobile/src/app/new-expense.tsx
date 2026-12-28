@@ -2,9 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, type TextInputInstance, View } from 'react-native';
-import { eurosToCents, formatCentsInput, parseEuroAmount } from '@/core/utils/amount';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
 import { berlinDayKey } from '@/core/utils/berlin-day';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
@@ -111,12 +111,15 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const [before, setBefore] = useState(stored);
 	const [entered, setEntered] = useState(prefill);
 	const start = before && expenseValues(before);
+	// A stored expense keeps its currency. A new one takes the flat's as the form opens, so that a
+	// repeat after a lost answer stays the same request.
+	const [currency] = useState(() => normalizeCurrency(before?.currency ?? flat.currency));
 	const lock = before && splitLock(before, (id) => members.some((member) => member.id === id));
 
 	const description = entered.description ?? start?.description ?? '';
 	const amount =
 		(lock ? undefined : entered.amount) ??
-		(start ? formatCentsInput(start.amountCents, locale) : '');
+		(start ? formatAmountInput(start.amountCents, currency, locale) : '');
 	const [payerId, setPayerId] = useState(before?.paidByMemberId ?? flat.memberId);
 	const excluded =
 		(lock ? undefined : entered.excluded) ??
@@ -146,8 +149,8 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			? t('expenses-form.fields.you')
 			: (members.find((member) => member.id === id)?.name ?? '');
 	const participants = members.filter((member) => !excluded.includes(member.id));
-	const euros = parseEuroAmount(amount, locale);
-	const amountCents = euros === null ? 0 : eurosToCents(euros);
+	const parsed = parseAmount(amount, currency, locale);
+	const amountCents = parsed ?? 0;
 
 	const participantIds = participants.map((member) => member.id);
 	const splits = before
@@ -168,7 +171,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	function check(): boolean {
 		const found: Errors = {};
 		if (!lock && (amountCents < AMOUNT_MIN_CENTS || amountCents > AMOUNT_MAX_CENTS)) {
-			found.amount = t(amountError(euros, amount));
+			found.amount = t(amountError(parsed, amount, currency, locale));
 		}
 		if (!description.trim()) found.description = t('expenses-form.validation.description');
 		if (lock) {
@@ -259,6 +262,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 		const request = expenseRequest({
 			description: description.trim(),
 			amountCents,
+			currency,
 			chosenCategory,
 			suggestedCategory,
 			paidByMemberId: payerId,
@@ -327,7 +331,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			>
 				{lock ? (
 					<View style={{ gap: 8 }}>
-						<Money variant="display" cents={before.amountCents} currency={before.currency} />
+						<Money variant="display" cents={before.amountCents} currency={currency} />
 						<Typography variant="meta" color="mutedForeground">
 							{t(
 								lock === 'settled'
@@ -341,9 +345,10 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 						ref={amountField}
 						autoFocus={!before}
 						value={amount}
+						currency={currency}
 						error={errors.amount ?? null}
 						picture={expensePicture(description, category, locale)}
-						share={own > 0 ? formatEuroCents(own, 'EUR', { locale }) : null}
+						share={own > 0 ? formatMoney(own, currency, { locale }) : null}
 						onSubmitEditing={() => descriptionField.current?.focus()}
 						onChangeText={(text) => enter({ amount: text }, 'amount')}
 					/>
@@ -408,6 +413,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 								meId={flat.memberId}
 								included={(id) => !excluded.includes(id)}
 								cents={cents}
+								currency={currency}
 								onToggle={toggleParticipant}
 							/>
 						</Fold>

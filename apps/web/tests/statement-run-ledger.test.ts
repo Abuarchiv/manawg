@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { buildMonthlyStatement } from '../src/features/expenses/monthly-statement.ts';
 
 // Ledger behaviour of the monthly statement run against a real PostgreSQL.
 // Opt-in: TEST_DATABASE_URL must name a disposable loopback database with all migrations
@@ -83,17 +84,8 @@ async function setup(mailCount: number) {
 		.insert(d.wgMembers)
 		.values(Array.from({ length: mailCount }, (_, i) => ({ wgId: wg.id, name: `M${i}` })))
 		.returning();
-	const statementFor = (monthKey: string) => ({
-		monthKey,
-		totalCents: 1000,
-		items: [],
-		members: [],
-		open: [],
-		transfers: [],
-		settled: true,
-		asOf: '2026-10-02T08:00:00Z',
-		categories: [],
-	});
+	const statementFor = (monthKey: string) =>
+		buildMonthlyStatement([], [], monthKey, 'EUR', [], new Date('2026-10-02T08:00:00Z'));
 	const recipient = (index: number, monthKey: string) => ({
 		memberId: members[index]?.id ?? '',
 		name: `M${index}`,

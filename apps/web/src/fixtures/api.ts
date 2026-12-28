@@ -1,14 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import {
-	buildWgExport,
-	EXPORT_SECTION_KEYS,
-	type ExportRow,
-	type ExportSectionKey,
-	getExportSectionHeaders,
-	getExportSectionRows,
-	isExportSectionKey,
-	toCsv,
-} from '@/composition/export';
 import { SESSION_HINT_COOKIE } from '@/core/auth/cookie-options';
 import {
 	apiError,
@@ -18,10 +8,10 @@ import {
 	notFound,
 	unauthorized,
 } from '@/core/http/api-errors';
-import { requestLocale } from '@/core/i18n/request-locale';
 import { INVITE_VALID_DAYS, invitePath } from '@/core/utils/invite-token';
 import { isValidShareCode, normalizeShareCode } from '@/core/utils/share-code';
 import { MS_PER_DAY } from '@/core/utils/time';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { chatMessagesReadPayload } from '@/features/chat/chat-pure';
 import { toChatUnreadCountResponse } from '@/features/chat/chat-unread-count';
 import { groupItemsByCategory } from '@/features/inventory/inventory';
@@ -42,6 +32,7 @@ import {
 	getE2EWgFixture,
 } from './data';
 import { buildE2EExpenses } from './expenses';
+import { exportFormatValid, exportResponse } from './export';
 import { currentInvite, inviteLookup, invitePreview } from './invites';
 
 /**
@@ -124,7 +115,7 @@ const MEMBER_READS: Record<string, MemberRead> = {
 					description: 'Internet',
 					category: 'housing',
 					amountCents: 3290,
-					currency: 'EUR',
+					currency: fixture.currency,
 					intervalMonths: 1,
 					nextDueAt: new Date(Date.now() - MS_PER_DAY).toISOString(),
 					lastCreatedAt: null,
@@ -169,56 +160,6 @@ function chatMessages(req: NextRequest, fixture: E2EWgFixture): NextResponse {
 	});
 }
 
-function exportResponse(req: NextRequest, fixture: E2EWgFixture): NextResponse {
-	const params = req.nextUrl.searchParams;
-	const now = new Date().toISOString();
-	const members: ExportRow[] = fixture.members.map((member) => ({
-		id: member.id,
-		name: member.name,
-		createdAt: now,
-	}));
-	const data = buildWgExport({
-		wg: { name: fixture.name, shareCode: fixture.shareCode },
-		...(Object.fromEntries(
-			EXPORT_SECTION_KEYS.map((section): [ExportSectionKey, ExportRow[]] => [
-				section,
-				section === 'members' ? members : [],
-			]),
-		) as Record<ExportSectionKey, ExportRow[]>),
-	});
-	if (params.get('summary') === 'counts') {
-		return NextResponse.json({
-			counts: Object.fromEntries(
-				EXPORT_SECTION_KEYS.map((section) => [section, data.sections[section].length]),
-			),
-		});
-	}
-	if (params.get('format') === 'csv') {
-		const requested = params.get('section') ?? 'expenses';
-		if (!isExportSectionKey(requested)) return badRequest('section_invalid');
-		return new NextResponse(
-			toCsv(
-				getExportSectionRows(data, requested),
-				getExportSectionHeaders(requested),
-				requestLocale(req),
-			),
-			{
-				headers: {
-					'content-type': 'text/csv; charset=utf-8',
-					'content-disposition': `attachment; filename="${fixture.shareCode}-${requested}.csv"`,
-				},
-			},
-		);
-	}
-	return NextResponse.json(data);
-}
-
-/** The export route rejects an unknown format before anything else; leave that to it. */
-function exportFormatValid(req: NextRequest): boolean {
-	const format = req.nextUrl.searchParams.get('format');
-	return format === null || format === 'json' || format === 'csv';
-}
-
 /**
  * The fixture still enforces membership: without the check the database-free
  * mode would be an unauthenticated read of WG data, and CI runs with it enabled.
@@ -244,6 +185,7 @@ function wgBootstrap(code: string): NextResponse {
 			id: fixture.id,
 			name: fixture.name,
 			shareCode: fixture.shareCode,
+			currency: fixture.currency,
 			createdAt: new Date().toISOString(),
 		},
 		members: fixture.members,
@@ -270,7 +212,15 @@ function accountWgs(req: NextRequest): NextResponse | null {
 		const fixture = getE2EWgFixture(code);
 		const [first] = fixture?.members ?? [];
 		return fixture && first
-			? [{ id: fixture.id, code: fixture.shareCode, name: fixture.name, memberId: first.id }]
+			? [
+					{
+						id: fixture.id,
+						code: fixture.shareCode,
+						name: fixture.name,
+						currency: fixture.currency,
+						memberId: first.id,
+					},
+				]
 			: [];
 	});
 	return NextResponse.json({ wgs });
@@ -300,7 +250,12 @@ async function createWg(req: NextRequest): Promise<NextResponse | null> {
 	const creatorName = trimmedName(body.creatorName, MEMBER_NAME_MAX_LENGTH);
 	if (!name || !creatorName) return null;
 	return NextResponse.json({
-		wg: { id: E2E_CREATED_WG.id, shareCode: E2E_CREATED_WG.shareCode, name },
+		wg: {
+			id: E2E_CREATED_WG.id,
+			shareCode: E2E_CREATED_WG.shareCode,
+			name,
+			currency: typeof body.currency === 'string' ? body.currency : DEFAULT_CURRENCY,
+		},
 		creator: { id: E2E_CREATED_WG.member.id, name: creatorName },
 	});
 }

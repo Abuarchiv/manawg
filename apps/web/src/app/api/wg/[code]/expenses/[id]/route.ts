@@ -122,6 +122,7 @@ export const DELETE = withWgRoute<{ id: string }>('expense DELETE', async (req, 
 		metadata: {
 			description: row.description,
 			amountCents: row.amountCents,
+			currency: row.currency,
 		},
 	});
 	await notifyExpenseDeleted({

@@ -14,7 +14,7 @@ export function NextPayer() {
 		`/api/wg/${encodeURIComponent(wg.shareCode)}/expenses`,
 		{ memberId: identity.memberId },
 	);
-	const behind = data && furthestBehind(data.expenses, members, data.payments);
+	const behind = data && furthestBehind(data.expenses, members, wg.currency, data.payments);
 	if (!behind) return null;
 	return (
 		<p className="text-center text-meta text-pretty text-muted-foreground">
