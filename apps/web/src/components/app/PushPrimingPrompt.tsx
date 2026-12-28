@@ -228,7 +228,7 @@ function Notice({ title, from, className }: { title: string; from: string; class
 			)}
 		>
 			{/* biome-ignore lint/performance/noImgElement: a small local file, already cached as the app icon */}
-			<img src="/icon-192.png?v=5" alt="" className="size-10" />
+			<img src="/icon-192.png?v=6" alt="" className="size-10" />
 			<p className="min-w-0 leading-tight">
 				<span className="block text-body font-semibold">{title}</span>
 				<span className="text-meta text-muted-foreground">{from}</span>

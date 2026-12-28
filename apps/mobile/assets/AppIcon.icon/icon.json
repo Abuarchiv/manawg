@@ -42,57 +42,8 @@
 		{
 			"layers": [
 				{
-					"image-name": "core.svg",
-					"name": "core",
-					"fill": {
-						"linear-gradient": [
-							"srgb:1.00000,1.00000,1.00000,1.00000",
-							"srgb:0.93333,0.98039,0.94902,1.00000"
-						],
-						"orientation": {
-							"start": {
-								"x": 0.5,
-								"y": 0.2
-							},
-							"stop": {
-								"x": 0.5,
-								"y": 0.8
-							}
-						}
-					}
-				}
-			],
-			"shadow": {
-				"kind": "layer-color",
-				"opacity": 0.45
-			},
-			"translucency": {
-				"enabled": false,
-				"value": 0
-			},
-			"specular": true
-		},
-		{
-			"layers": [
-				{
 					"image-name": "mark.svg",
-					"name": "mark",
-					"fill": {
-						"linear-gradient": [
-							"srgb:0.90196,0.98431,0.93333,1.00000",
-							"srgb:0.47451,0.81176,0.61176,1.00000"
-						],
-						"orientation": {
-							"start": {
-								"x": 0.5,
-								"y": 0.2
-							},
-							"stop": {
-								"x": 0.5,
-								"y": 0.8
-							}
-						}
-					}
+					"name": "mark"
 				}
 			],
 			"shadow": {
@@ -100,10 +51,10 @@
 				"opacity": 0.6
 			},
 			"translucency": {
-				"enabled": true,
-				"value": 0.35
+				"enabled": false,
+				"value": 0
 			},
-			"specular": "outside"
+			"specular": true
 		}
 	],
 	"supported-platforms": {
