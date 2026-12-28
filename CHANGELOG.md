@@ -11,11 +11,19 @@ settled.
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
+- Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
+  is chosen when the flat is created; the admin changes it in the settings of the web app.
+  Earlier versions record in euros only, so they now ask for the update before they go on.
 - With analytics or error reporting turned on, both now tell more and send less code: the
   analytics SDK is gone, and the events add browser, system, device class, language, used features,
   loading times and error screens. Error reports name a fixed reason instead of a blank message,
   and the server measures how long requests and queries take. Still no cookies, no identifiers and
   no content.
+
+### Fixed
+
+- A page translated by the browser no longer turns into the error screen when you sign in or sign
+  up.
 
 ## [0.7.0] - 2026-12-28
 
@@ -80,8 +88,6 @@ settled.
 
 ### Fixed
 
-- A page translated by the browser no longer turns into the error screen when you sign in or sign
-  up.
 - Opening the start page, the plan, the shopping list or the Money page for the first time without a
   connection ended in an error page that stayed after the connection was back.
 - A tap on a quote in the chat opened the menu of the message instead of going to the quoted one, and
