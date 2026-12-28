@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, use, useState } from 'react';
 import { type LayoutChangeEvent, useWindowDimensions, View } from 'react-native';
 import { GroceryPhoto } from '~/components/grocery-photo';
-import { Tappable, Typography } from '~/components/ui';
+import { LONG_PRESS_MS, Tappable, Typography } from '~/components/ui';
 import { FONT, GUTTER, RADIUS, useColors } from '~/lib/theme';
 
 const GAP_X = 8;
@@ -66,7 +66,7 @@ export function Tile({
 	hint?: string;
 	state?: { checked: boolean; busy: boolean };
 	actions?: { name: string; label: string }[];
-	onAction?: () => void;
+	onAction?: (name: string) => void;
 	disabled?: boolean;
 	onPress: () => void;
 	onLongPress?: (() => void) | undefined;
@@ -81,11 +81,11 @@ export function Tile({
 			accessibilityHint={hint}
 			accessibilityState={state ? { ...state, disabled } : { disabled }}
 			accessibilityActions={actions ?? []}
-			onAccessibilityAction={onAction}
+			onAccessibilityAction={(event) => onAction?.(event.nativeEvent.actionName)}
 			disabled={disabled}
 			onPress={onPress}
 			onLongPress={onLongPress}
-			delayLongPress={450}
+			delayLongPress={LONG_PRESS_MS}
 			scale={0.95}
 			style={{ width: tile }}
 		>

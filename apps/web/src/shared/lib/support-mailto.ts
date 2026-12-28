@@ -1,6 +1,7 @@
 import { isOfficialInstance } from './landing-url';
 
-const SUPPORT_EMAIL =
+/** The operator's address for problem reports; empty when the instance has none. */
+export const SUPPORT_EMAIL =
 	process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ||
 	(isOfficialInstance(process.env.NEXT_PUBLIC_APP_URL) ? 'info@manawg.com' : '');
 // i18n-ignore German support inbox subject

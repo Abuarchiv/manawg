@@ -1,3 +1,5 @@
+import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
@@ -24,7 +26,7 @@ type ChoreRowProps = {
 	dated?: boolean;
 };
 
-/** What is due and whose turn it is; the ring on the right completes it. */
+/** What is due and whose turn it is, a tap opens it; the ring on the right completes it. */
 export function ChoreRow({ chore, done, onComplete, lead = false, dated = false }: ChoreRowProps) {
 	const t = useT();
 	const flat = useFlat();
@@ -58,22 +60,22 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 							// Large text needs the line for itself; the button moves below it.
 							flexBasis: 160 * fontScale,
 							flexDirection: 'row',
-							alignItems: 'center',
-							gap: 12,
 							minWidth: 0,
 						}}
 					>
-						<View
-							style={{
-								width: FACE.row,
-								height: FACE.row,
-								alignItems: 'center',
-								justifyContent: 'center',
-							}}
-						>
-							<Thing thing={choreThing(chore.title, locale)} box={FACE.row} />
-						</View>
-						{words}
+						<OpenChore id={chore.id} disabled={done}>
+							<View
+								style={{
+									width: FACE.row,
+									height: FACE.row,
+									alignItems: 'center',
+									justifyContent: 'center',
+								}}
+							>
+								<Thing thing={choreThing(chore.title, locale)} box={FACE.row} />
+							</View>
+							{words}
+						</OpenChore>
 					</View>
 					<DoneButton chore={chore} onPress={onComplete} />
 				</View>
@@ -82,10 +84,43 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 	}
 	return (
 		<Row>
-			<PersonThing things={[choreThing(chore.title, locale)]} name={assignee?.name} done={done} />
-			{words}
+			<OpenChore id={chore.id} disabled={done}>
+				<PersonThing things={[choreThing(chore.title, locale)]} name={assignee?.name} done={done} />
+				{words}
+			</OpenChore>
 			<CompleteRing chore={chore} done={done} onPress={onComplete} />
 		</Row>
+	);
+}
+
+/** Picture and words of the row lead to the chore; the ring beside them stays a target of its own. */
+function OpenChore({
+	id,
+	disabled,
+	children,
+}: {
+	id: string;
+	disabled: boolean;
+	children: ReactNode;
+}) {
+	const router = useRouter();
+	return (
+		<Tappable
+			accessibilityRole="button"
+			disabled={disabled}
+			onPress={() => router.push({ pathname: '/chore/[id]', params: { id } })}
+			scale={0.98}
+			style={{
+				flex: 1,
+				minWidth: 0,
+				minHeight: TOUCH,
+				flexDirection: 'row',
+				alignItems: 'center',
+				gap: 12,
+			}}
+		>
+			{children}
+		</Tappable>
 	);
 }
 

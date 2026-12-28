@@ -1,7 +1,6 @@
-import { Agent } from 'node:https';
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { db, pushSubscriptions, wgMembers } from '@/core/db';
-import { captureException, logApiError } from '@/core/infra/observability';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { db, wgMembers } from '@/core/db';
+import { captureException } from '@/core/infra/observability';
 import { chatLevelAllows, isQuietHoursActive } from '@/core/notifications/notification-preferences';
 import {
 	formatNotificationMessage,
@@ -10,11 +9,7 @@ import {
 	notificationCategoryForEvent,
 	notificationPriorityForEvent,
 } from '@/core/notifications/notifications';
-import {
-	isInvalidSubscriptionKeyError,
-	isTransientWebPushError,
-	parseWebPushStatusCode,
-} from '@/core/notifications/web-push-errors';
+import { isPushConfigured, sendPush } from '@/core/notifications/send-push';
 import { berlinWallMinutes } from '@/core/utils/berlin-day';
 import { isLocale, type Locale } from '@/shared/i18n/locale';
 
@@ -46,21 +41,6 @@ export interface DispatchNotificationSafelyOptions {
 	dispatch?: typeof dispatchNotification;
 }
 
-interface WebPushResult {
-	sent: number;
-	failures: unknown[];
-}
-
-const PUSH_RETRY_DELAYS_MS = [100, 300] as const;
-/**
- * Pauses before a 404/410 ("subscription gone") is believed. FCM answers 410 for a subscription it
- * issued only seconds ago until it has propagated (measured up to about 6 s), and now and then once
- * for an older one; removing the subscription then would silently end push for that device.
- */
-const PUSH_GONE_CONFIRM_DELAYS_MS = [1_500] as const;
-const NEW_SUBSCRIPTION_GONE_DELAYS_MS = [1_000, 2_000, 4_000] as const;
-/** A subscription this young is never removed for 404/410, only reported as a failed delivery. */
-const NEW_SUBSCRIPTION_GRACE_MS = 2 * 60_000;
 // Fan-out is chunked instead of firing every member's push at once: large
 // WGs would otherwise open one burst of connections and risk provider rate
 // limits. WG membership is capped, so batches stay small either way.
@@ -92,144 +72,6 @@ function buildNotificationUrl(shareCode: string, urlPath: string): string {
 	const normalizedPath = urlPath.startsWith('/') ? urlPath : `/${urlPath}`;
 	// The WG start page has no trailing slash.
 	return `/wg/${encodeURIComponent(shareCode)}${normalizedPath === '/' ? '' : normalizedPath}`;
-}
-
-const SECONDS_PER_HOUR = 60 * 60;
-/**
- * How long the push service keeps an undelivered message. web-push defaults to
- * four weeks, so a phone back online after days got "Termin heute" for a past
- * day. Due-today reminders expire sooner than ordinary activity.
- */
-const PUSH_TTL_SECONDS: Record<'urgent' | 'normal', number> = {
-	urgent: 12 * SECONDS_PER_HOUR,
-	normal: 24 * SECONDS_PER_HOUR,
-};
-/** A push service that does not answer by then is treated as a failed delivery. */
-const PUSH_REQUEST_TIMEOUT_MS = 10_000;
-/**
- * Node gives each address of the push service 250 ms to connect before trying the next one; on a
- * host without IPv6 and a slow first packet (Docker Desktop, home servers) every attempt can expire
- * and the push fails with ETIMEDOUT although the service is reachable.
- */
-const pushAgent = new Agent({ autoSelectFamilyAttemptTimeout: 2_000 });
-
-/** The contact the push services reach for abuse; null in development and tests, where push is skipped. */
-function resolveVapidSubject(): string | null {
-	const subject = process.env.VAPID_SUBJECT?.trim();
-	if (subject) return subject;
-	if (process.env.NODE_ENV === 'production') {
-		throw new Error('VAPID_SUBJECT must be configured in production');
-	}
-	return null;
-}
-
-async function configureWebPush(): Promise<typeof import('web-push') | null> {
-	const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-	const privateKey = process.env.VAPID_PRIVATE_KEY;
-	if (!publicKey || !privateKey) return null;
-	const subject = resolveVapidSubject();
-	if (!subject) return null;
-	const webPush = await import('web-push');
-	webPush.setVapidDetails(subject, publicKey, privateKey);
-	return webPush;
-}
-
-async function sendWebPush(
-	memberId: string,
-	payload: { title: string; body: string; url: string; tag?: string },
-	priority: 'urgent' | 'normal',
-): Promise<WebPushResult> {
-	const webPush = await configureWebPush();
-	if (!webPush) return { sent: 0, failures: [] };
-	const subs = await db
-		.select()
-		.from(pushSubscriptions)
-		.where(eq(pushSubscriptions.memberId, memberId));
-	let sent = 0;
-	// Stale subscriptions are collected first and deleted in ONE statement
-	// after the fan-out below. Deleting inside the concurrent callbacks made
-	// the follow-up pushOptIn check race against deletions that had not
-	// committed yet.
-	const staleSubscriptionIds: string[] = [];
-	const failures: unknown[] = [];
-
-	await Promise.allSettled(
-		subs.map(async (sub) => {
-			const isNew = Date.now() - sub.createdAt.getTime() < NEW_SUBSCRIPTION_GRACE_MS;
-			try {
-				for (let attempt = 0; ; attempt += 1) {
-					try {
-						await webPush.sendNotification(
-							{
-								endpoint: sub.endpoint,
-								keys: { p256dh: sub.p256dh, auth: sub.authKey },
-							},
-							JSON.stringify({
-								title: payload.title,
-								body: payload.body,
-								url: payload.url,
-								icon: '/icon-192.png?v=6',
-								...(payload.tag ? { tag: payload.tag } : {}),
-							}),
-							{
-								TTL: PUSH_TTL_SECONDS[priority],
-								urgency: priority === 'urgent' ? 'high' : 'normal',
-								timeout: PUSH_REQUEST_TIMEOUT_MS,
-								agent: pushAgent,
-							},
-						);
-						sent += 1;
-						break;
-					} catch (err) {
-						const statusCode = parseWebPushStatusCode(err);
-						const delays: readonly number[] =
-							statusCode === 404 || statusCode === 410
-								? isNew
-									? NEW_SUBSCRIPTION_GONE_DELAYS_MS
-									: PUSH_GONE_CONFIRM_DELAYS_MS
-								: isTransientWebPushError(err)
-									? PUSH_RETRY_DELAYS_MS
-									: [];
-						if (attempt >= delays.length) throw err;
-						await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
-					}
-				}
-			} catch (err) {
-				const statusCode = parseWebPushStatusCode(err);
-				const gone = (statusCode === 404 || statusCode === 410) && !isNew;
-				if (gone || isInvalidSubscriptionKeyError(err)) {
-					staleSubscriptionIds.push(sub.id);
-				} else {
-					failures.push(err);
-					logApiError(`[notifications] web push failed status:${statusCode || 'none'}`, err);
-				}
-			}
-		}),
-	);
-
-	const deletedStaleSubscription = staleSubscriptionIds.length > 0;
-	if (deletedStaleSubscription) {
-		// Single batched delete, strictly after every push attempt settled.
-		await db.delete(pushSubscriptions).where(inArray(pushSubscriptions.id, staleSubscriptionIds));
-		const remainingSubscriptions = await db
-			.select({ id: pushSubscriptions.id })
-			.from(pushSubscriptions)
-			.where(eq(pushSubscriptions.memberId, memberId));
-		if (remainingSubscriptions.length === 0) {
-			await db
-				.update(wgMembers)
-				.set({
-					pushOptIn: sql<boolean>`exists (
-						select 1
-						from ${pushSubscriptions}
-						where ${pushSubscriptions.memberId} = ${memberId}
-					)`,
-				})
-				.where(eq(wgMembers.id, memberId));
-		}
-	}
-
-	return { sent, failures };
 }
 
 export class NoPushSubscriptionError extends Error {
@@ -317,8 +159,9 @@ export async function dispatchNotification(
 		if (!member.pushOptIn) return { sent: 0, failures: [] };
 		const message = messageFor(isLocale(member.locale) ? member.locale : 'de');
 		const url = buildNotificationUrl(input.wg.shareCode, message.urlPath);
-		return sendWebPush(
+		return sendPush(
 			member.id,
+			input.event,
 			{ title: message.title, body: message.body, url, ...(input.tag ? { tag: input.tag } : {}) },
 			priority,
 		);
@@ -337,13 +180,7 @@ export async function dispatchNotification(
 		if (failures[0]) throw failures[0];
 		// Push is configured, but the member has no live subscription left
 		// (opted out, or the push service answered 404/410 and it was removed).
-		if (
-			process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY &&
-			process.env.VAPID_PRIVATE_KEY &&
-			process.env.VAPID_SUBJECT?.trim()
-		) {
-			throw new NoPushSubscriptionError();
-		}
+		if (isPushConfigured()) throw new NoPushSubscriptionError();
 		throw new Error('notification_delivery_failed');
 	}
 	return { sent: sentTotal, failures };

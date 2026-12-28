@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { checkEnv, runtimeEnv } from '../src/core/infra/env.ts';
+import { checkEnv, nativePushTransports, runtimeEnv } from '../src/core/infra/env.ts';
 
 // The health report and boot log read the public VAPID key and Sentry DSN through runtimeEnv, so a
 // build-time value counts as configured even when the container environment lacks it.
@@ -99,4 +99,18 @@ describe('mail availability', () => {
 			);
 		});
 	}
+});
+
+test('push to the native apps is only reported when its setup was started', () => {
+	const reported = (env: Record<string, string>) =>
+		checkEnv(env).degraded.find((entry) => entry.feature === 'native-push')?.missing;
+	assert.equal(reported({}), undefined);
+	assert.deepEqual(reported({ APNS_PRIVATE_KEY: 'k', APNS_KEY_ID: ' ' }), [
+		'APNS_KEY_ID',
+		'APNS_TEAM_ID',
+	]);
+	const apns = { APNS_PRIVATE_KEY: 'k', APNS_KEY_ID: 'i', APNS_TEAM_ID: 't' };
+	assert.equal(reported(apns), undefined);
+	assert.deepEqual(nativePushTransports(apns), { apns: true, fcm: false });
+	assert.deepEqual(nativePushTransports({ FCM_SERVICE_ACCOUNT: 'x' }), { apns: false, fcm: true });
 });

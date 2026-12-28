@@ -54,6 +54,8 @@ function BrandMark({ size }: { size: number }) {
 			<Image
 				accessibilityIgnoresInvertColors
 				source={require('../../assets/icon-foreground.png')}
+				// Android scales a large picture down without smoothing otherwise.
+				resizeMethod="resize"
 				style={{
 					position: 'absolute',
 					left: -230 * scale,
