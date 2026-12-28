@@ -112,6 +112,8 @@ const nl: NativeMessages = {
 	updateTitle: 'Deze versie is te oud',
 	updateHint: 'Werk ManaWG bij om verder te gaan. Je gegevens blijven bewaard.',
 	update: 'Bijwerken',
+	updateReady: 'Nieuwe versie downloaden',
+	updateReadyHint: 'Er is een update voor ManaWG. Je gegevens blijven bewaard.',
 };
 
 export default nl;

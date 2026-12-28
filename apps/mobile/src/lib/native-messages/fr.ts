@@ -115,6 +115,8 @@ const fr: NativeMessages = {
 	updateTitle: 'Cette version est trop ancienne',
 	updateHint: 'Mets ManaWG à jour pour continuer. Tes données sont conservées.',
 	update: 'Mettre à jour',
+	updateReady: 'Télécharger la nouvelle version',
+	updateReadyHint: 'Une mise à jour de ManaWG est disponible. Tes données sont conservées.',
 };
 
 export default fr;

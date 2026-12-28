@@ -111,6 +111,8 @@ const de = {
 	updateTitle: 'Diese Version ist veraltet',
 	updateHint: 'Aktualisiere ManaWG, dann geht es weiter. Deine Daten bleiben erhalten.',
 	update: 'Aktualisieren',
+	updateReady: 'Neue Version laden',
+	updateReadyHint: 'ManaWG hat ein Update. Deine Daten bleiben erhalten.',
 };
 
 export type NativeMessages = Record<keyof typeof de, string>;

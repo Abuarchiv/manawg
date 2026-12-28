@@ -19,7 +19,7 @@ import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
 import { useColors, useScheme } from '~/lib/theme';
 import { useAccountSync } from '~/lib/use-account-sync';
-import { useOutdated } from '~/lib/use-outdated';
+import { useAppVersion } from '~/lib/use-app-version';
 import { usePushTap } from '~/lib/use-push-tap';
 
 SplashScreen.preventAutoHideAsync();
@@ -67,7 +67,7 @@ export default function RootLayout() {
 function Navigation() {
 	const { state } = useSession();
 	const colors = useColors();
-	const outdated = useOutdated();
+	const { outdated } = useAppVersion();
 	useAccountSync();
 	usePushTap();
 	const router = useRouter();
