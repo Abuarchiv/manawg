@@ -60,7 +60,7 @@ export default {
 	},
 	currency: {
 		label: 'Waluta',
-		note: 'Wpisane już kwoty zachowują swoją walutę.',
+		note: 'Wpisane już kwoty i stałe opłaty zachowują swoją walutę.',
 		saved: 'Zapisano walutę.',
 		adminOnly: 'Walutę może zmienić tylko admin.',
 		errors: {

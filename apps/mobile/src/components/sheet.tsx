@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +41,8 @@ export function Sheet({
 	const headerTop = IOS ? SHEET_HEADER_TOP : insets.top + 8;
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={SHEET_TOP}>
+			{/* On Android the sheet reaches the status bar, also above the green pages with a light one. */}
+			{IOS ? null : <StatusBar style="auto" />}
 			<SheetHeader title={title} close={close} onClose={() => router.back()} top={headerTop} />
 			{children}
 			{footer ? (

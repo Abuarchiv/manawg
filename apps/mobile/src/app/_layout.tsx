@@ -143,6 +143,7 @@ function Navigation() {
 				<Stack.Screen name="chore/[id]" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="member/[id]" options={shortSheet} />
 				<Stack.Screen name="expense/[id]" options={shortSheet} />
+				<Stack.Screen name="item/[id]" options={shortSheet} />
 				<Stack.Screen name="settle/[memberId]" options={shortSheet} />
 				<Stack.Screen name="account" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="report" options={{ presentation: 'modal' }} />

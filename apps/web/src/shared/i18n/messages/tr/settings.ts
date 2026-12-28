@@ -60,7 +60,7 @@ export default {
 	},
 	currency: {
 		label: 'Para birimi',
-		note: 'Daha önce girilen tutarlar kendi para biriminde kalır.',
+		note: 'Daha önce girilen tutarlar ve sabit giderler kendi para biriminde kalır.',
 		saved: 'Para birimi kaydedildi.',
 		adminOnly: 'Para birimini yalnızca yönetici değiştirebilir.',
 		errors: {

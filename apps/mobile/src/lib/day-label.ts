@@ -16,12 +16,16 @@ const otherYear = dateTimeFormat(locale, {
 	timeZone: 'UTC',
 });
 
-/** Heading for one calendar day (`YYYY-MM-DD`) in a list. */
-export function dayLabel(day: string, t: ReturnType<typeof useT>): string {
-	const now = Date.now();
+/** A date that opens a line; most languages write months and weekdays small. */
+export const opening = (date: string) => date.slice(0, 1).toLocaleUpperCase(locale) + date.slice(1);
+
+/** One calendar day (`YYYY-MM-DD`) in words; `now` is a moment of today, see `useToday`. */
+export function dayLabel(day: string, t: ReturnType<typeof useT>, now: number): string {
 	const today = berlinDayKey(new Date(now));
 	if (day === today) return t('activity.page.today');
-	if (day === berlinDayKey(new Date(now - MS_PER_DAY))) return t('activity.page.yesterday');
+	// From noon, because the night the clocks change is not 24 hours before the next one.
+	const yesterday = new Date(Date.parse(`${today}T12:00:00Z`) - MS_PER_DAY);
+	if (day === berlinDayKey(yesterday)) return t('activity.page.yesterday');
 	const date = new Date(`${day}T12:00:00Z`);
 	if (Number.isNaN(date.getTime())) return t('expenses.history.unknownDate');
 	return (day.slice(0, 4) === today.slice(0, 4) ? sameYear : otherYear).format(date);

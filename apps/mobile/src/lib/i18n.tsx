@@ -1,17 +1,17 @@
-import { getLocales } from 'expo-localization';
-import type { ReactNode } from 'react';
+import { reloadAppAsync } from 'expo';
+import { getLocales, useLocales } from 'expo-localization';
+import { type ReactNode, useEffect } from 'react';
 import { IntlProvider, useTranslations } from 'use-intl';
 import { type Locale, resolveLocale } from '@/shared/i18n/locale';
 import { type Message, type MessageKey, resolveMessage } from '@/shared/i18n/message';
 import catalogs from '@/shared/i18n/messages';
 import nativeMessages from '~/lib/native-messages';
 
-/** The device language, resolved by the same rules as the web app. Android and iOS restart on a change. */
-export const locale: Locale = resolveLocale({
-	acceptLanguage: getLocales()
-		.map((entry) => entry.languageTag)
-		.join(','),
-});
+const resolve = (locales: ReturnType<typeof getLocales>): Locale =>
+	resolveLocale({ acceptLanguage: locales.map((entry) => entry.languageTag).join(',') });
+
+/** The device language, resolved by the same rules as the web app and fixed while the app runs. */
+export const locale: Locale = resolve(getLocales());
 
 const messages = { ...catalogs[locale], native: nativeMessages[locale] };
 
@@ -19,6 +19,11 @@ export type NativeKey = `native.${keyof (typeof nativeMessages)['de']}`;
 type Values = Record<string, string | number>;
 
 export function I18nProvider({ children }: { children: ReactNode }) {
+	// iOS restarts an app whose language changes, Android only tells it.
+	const changed = resolve(useLocales()) !== locale;
+	useEffect(() => {
+		if (changed) void reloadAppAsync();
+	}, [changed]);
 	return (
 		<IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
 			{children}

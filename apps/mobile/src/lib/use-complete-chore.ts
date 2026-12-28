@@ -69,8 +69,9 @@ export function useCompleteChore() {
 		});
 	}
 
-	async function complete(chore: Chore) {
-		if (doneIds.has(chore.id)) return;
+	/** Null when it worked, else the code of the refusal, which is on screen already. */
+	async function complete(chore: Chore): Promise<string | null> {
+		if (doneIds.has(chore.id)) return null;
 		setDoneIds((ids) => new Set(ids).add(chore.id));
 		tapFeedback();
 		const body = {
@@ -108,9 +109,12 @@ export function useCompleteChore() {
 					? { action: { label: t('shell.ui.undo'), onPress: () => void undo(chore, result) } }
 					: {}),
 			});
+			return null;
 		} catch (error) {
+			const code = errorCode(error);
 			errorFeedback();
-			show({ text: t(completionError(errorCode(error), chore.title)) });
+			show({ text: t(completionError(code, chore.title)) });
+			return code;
 		} finally {
 			setDoneIds((ids) => new Set([...ids].filter((id) => id !== chore.id)));
 			void reload();

@@ -1,19 +1,22 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
+import { berlinDayKey } from '@/core/utils/berlin-day';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import {
 	calendarDayDistance,
 	getChoreStatus,
 	groupChoresForPlan,
 } from '@/features/chores/chore-status';
+import { type PlanDay, planWeeks } from '@/features/chores/chore-week';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { STARTER_CHORES } from '@/features/chores/components/constants';
 import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
+import { STANDALONE } from '@/shared/i18n/standalone';
 import { choreThing } from '@/shared/things';
-import { ChoreRow } from '~/components/chore-row';
+import { ChoreRow, QuietChoreRow } from '~/components/chore-row';
 import { Glyph } from '~/components/glyph';
 import { QuietCard } from '~/components/lead';
 import { Moving } from '~/components/motion';
@@ -21,15 +24,17 @@ import { Screen, Section } from '~/components/screen';
 import { Fold } from '~/components/section-head';
 import { ChoresSkeleton } from '~/components/skeleton';
 import { ThingTile } from '~/components/thing';
-import { MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
-import { choresOfDay, dayTitle, WeekStrip } from '~/components/week-strip';
+import { Button, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
+import { dayTitle, WeekStrip } from '~/components/week-strip';
 import { cadenceText } from '~/lib/chore-text';
+import { opening, shortDay } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE, useColors } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
+import { useToday } from '~/lib/use-today';
 
 /** "Next" covers this many days; what is planned for later is one tap away. */
 const NEAR_DAYS = 7;
@@ -50,8 +55,14 @@ export default function Chores() {
 	const chores = useChores();
 	const members = useMembers();
 	const completion = useCompleteChore();
-	const [day, setDay] = useState<number | null>(null);
+	const [day, setDay] = useState<string | null>(null);
+	/** The week strip shows the next week. */
+	const [turned, setTurned] = useState(false);
+	const today = useToday();
 	const all = chores.data?.chores ?? [];
+	const [thisWeek = [], nextWeek = []] = planWeeks(all, chores.data?.weekCompletions, today);
+	const week = turned ? nextWeek : thisWeek;
+	const picked = week.find(({ key }) => key === day);
 
 	return (
 		<Screen
@@ -67,21 +78,32 @@ export default function Chores() {
 				) : (
 					<>
 						<WeekStrip
-							start="monday"
-							chores={all}
-							completions={chores.data?.weekCompletions}
+							days={week}
 							selected={day}
-							onSelect={(offset) => setDay(offset === day ? null : offset)}
+							onSelect={(key) => setDay(key === day ? null : key)}
+							turned={turned}
+							onTurn={(next) => {
+								setDay(null);
+								setTurned(next);
+							}}
 						/>
 						<LayoutAnimationConfig skipEntering>
-							{day === null ? (
-								<Plan chores={all} completion={completion} />
-							) : (
-								<PickedDay
-									chores={all}
+							{picked ? (
+								<PickedDay day={picked} completion={completion} onShowAll={() => setDay(null)} />
+							) : turned ? (
+								<PickedWeek
+									week={week}
 									completion={completion}
-									day={day}
-									onShowAll={() => setDay(null)}
+									onShowAll={() => setTurned(false)}
+								/>
+							) : (
+								<Plan
+									chores={all}
+									done={
+										thisWeek.find(({ key }) => key === berlinDayKey(new Date(today)))?.done ?? []
+									}
+									today={today}
+									completion={completion}
 								/>
 							)}
 						</LayoutAnimationConfig>
@@ -124,54 +146,143 @@ function Rows({
 	);
 }
 
+/** Chores as they were done on a day, by whom. */
+function DoneRows({ chores, completion }: { chores: Chore[]; completion: Completion }) {
+	const t = useT();
+	const isMine = useDoneByMe();
+	return chores
+		.filter(({ id }) => !completion.doneIds.has(id))
+		.map((chore) => {
+			const name = chore.lastCompletedByName;
+			return (
+				<Moving key={`done-${chore.id}`}>
+					<QuietChoreRow
+						done
+						chore={chore}
+						person={name}
+						detail={
+							isMine(chore)
+								? t('chores.row.doneByYou')
+								: name
+									? t('chores.row.doneBy', { name })
+									: t('chores.row.done')
+						}
+					/>
+				</Moving>
+			);
+		});
+}
+
+function useDoneByMe() {
+	const flat = useFlat();
+	const { find } = usePeople();
+	const own = find(flat.memberId)?.name;
+	return (chore: Chore) => own !== undefined && chore.lastCompletedByName === own;
+}
+
+/** Everything on one day of the week: what is due, what was done and what the rhythm will bring. */
+function DayRows({
+	day: { due, done, expected },
+	completion,
+	dated = false,
+}: {
+	day: PlanDay<Chore>;
+	completion: Completion;
+	dated?: boolean;
+}) {
+	const t = useT();
+	return (
+		<View>
+			<Rows completion={completion} chores={due} dated={dated} />
+			<DoneRows completion={completion} chores={done} />
+			{expected.map((chore) => (
+				<Moving key={`expected-${chore.id}`}>
+					<QuietChoreRow
+						chore={chore}
+						detail={t('chores.row.expected', { cadence: cadenceText(chore, t) })}
+					/>
+				</Moving>
+			))}
+		</View>
+	);
+}
+
+/** The days below each other, each with its date on the left of what is on it. */
+function DayList({ days }: { days: { key: string; rows: ReactNode }[] }) {
+	return (
+		<View style={{ gap: 8 }}>
+			{days.map(({ key, rows }) => (
+				<View key={key} style={{ flexDirection: 'row', gap: 14 }}>
+					{key ? <DayLeaf dayKey={key} /> : null}
+					<View style={{ flex: 1, minWidth: 0 }}>{rows}</View>
+				</View>
+			))}
+		</View>
+	);
+}
+
 /** Today, what is still open and what comes next, the days of the coming ones on the left. */
-function Plan({ chores, completion }: { chores: Chore[]; completion: Completion }) {
+function Plan({
+	chores,
+	done,
+	today,
+	completion,
+}: {
+	chores: Chore[];
+	/** What was done today. */
+	done: Chore[];
+	/** A moment of today, see `useToday`. */
+	today: number;
+	completion: Completion;
+}) {
 	const t = useT();
 	const flat = useFlat();
-	const groups = groupChoresForPlan(chores, flat.memberId);
+	const doneByMe = useDoneByMe();
+	const groups = groupChoresForPlan(chores, flat.memberId, today);
 	const group = (key: 'today' | 'overdue' | 'next') =>
 		groups.find((entry) => entry.key === key)?.chores ?? [];
 	const mine = (chore: Chore) => chore.assignedMemberId === flat.memberId;
 	const first = groups.flatMap((entry) => entry.chores).find(mine);
-	const live = first && !['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt).state);
+	const live =
+		first && !['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt, today).state);
 	const lead = live ? first : undefined;
 	// The own chore of another day leaves its group and stands right below today.
 	const next = first && !live ? first : undefined;
 	const dueToday = group('today');
 	const overdue = group('overdue');
 	const planned = group('next').filter((chore) => chore !== next);
-	const quiet = dueToday.length === 0;
+	const quiet = dueToday.length + done.length === 0;
+	const nothingForMe = (!first || next) && !done.some(doneByMe);
 	const days = [...new Set(planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)))].sort((a, b) =>
 		(a || 'z').localeCompare(b || 'z'),
 	);
 	const isLater = (key: string) =>
-		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, Date.now()) ?? 0) > NEAR_DAYS;
+		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, today) ?? 0) > NEAR_DAYS;
 	const near = days.filter((key) => !isLater(key));
 	const later = days.filter(isLater);
 	const plannedOn = (key: string) =>
 		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key);
 	const laterCount = later.reduce((sum, key) => sum + plannedOn(key).length, 0);
 	const dayList = (keys: string[]) => (
-		<View style={{ gap: 8 }}>
-			{keys.map((key) => (
-				<View key={key} style={{ flexDirection: 'row', gap: 14 }}>
-					{key ? <DayLeaf dayKey={key} /> : null}
-					<View style={{ flex: 1, minWidth: 0 }}>
-						<Rows completion={completion} chores={plannedOn(key)} dated={key !== ''} />
-					</View>
-				</View>
-			))}
-		</View>
+		<DayList
+			days={keys.map((key) => ({
+				key,
+				rows: <Rows completion={completion} chores={plannedOn(key)} dated={key !== ''} />,
+			}))}
+		/>
 	);
 	return (
 		<>
-			{!quiet || !first ? (
+			{!quiet || (nothingForMe && !next) ? (
 				<Moving>
 					<Section title={t(quiet ? 'chores.page.nothingForMe' : 'chores.groups.today')}>
 						{quiet ? (
 							<Typography color="mutedForeground">{t('chores.page.noOwnChore')}</Typography>
 						) : (
-							<Rows completion={completion} chores={dueToday} lead={lead} />
+							<View>
+								<Rows completion={completion} chores={dueToday} lead={lead} />
+								<DoneRows completion={completion} chores={done} />
+							</View>
 						)}
 					</Section>
 				</Moving>
@@ -227,27 +338,81 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 	);
 }
 
-/** Only what falls due on the day picked in the week. */
+const isFree = ({ due, done, expected }: PlanDay<Chore>) =>
+	due.length + done.length + expected.length === 0;
+
+/** Only what is on the day picked in the week. */
 function PickedDay({
-	chores,
-	completion,
 	day,
+	completion,
 	onShowAll,
 }: {
-	chores: Chore[];
+	day: PlanDay<Chore>;
 	completion: Completion;
-	day: number;
 	onShowAll: () => void;
 }) {
 	const t = useT();
-	const due = choresOfDay(chores, day);
+	const router = useRouter();
+	const today = useToday();
 	return (
 		<Moving>
-			<Section title={dayTitle(day)} action={t('chores.page.showAll')} onAction={onShowAll}>
-				{due.length === 0 ? (
-					<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
+			<Section
+				title={opening(dayTitle(day.key))}
+				action={t('chores.page.showAll')}
+				onAction={onShowAll}
+			>
+				{isFree(day) ? (
+					<>
+						<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
+						{day.key >= berlinDayKey(new Date(today)) ? (
+							<Button
+								variant="secondary"
+								label={t('chores.page.addForDay')}
+								onPress={() => router.push({ pathname: '/new-chore', params: { dueDay: day.key } })}
+								style={{ alignSelf: 'flex-start' }}
+							/>
+						) : null}
+					</>
 				) : (
-					<Rows completion={completion} chores={due} />
+					<DayRows day={day} completion={completion} />
+				)}
+			</Section>
+		</Moving>
+	);
+}
+
+/** Only what is on the days of the next week, once the strip was turned to it. */
+function PickedWeek({
+	week,
+	completion,
+	onShowAll,
+}: {
+	week: PlanDay<Chore>[];
+	completion: Completion;
+	onShowAll: () => void;
+}) {
+	const t = useT();
+	const [from = '', to = ''] = [week[0]?.key, week.at(-1)?.key].map(
+		(key) => key && shortDay(`${key}T12:00:00Z`),
+	);
+	const filled = week.filter((day) => !isFree(day));
+	return (
+		<Moving>
+			<Section
+				// Hermes has no `formatRange`.
+				title={`${from} ${STANDALONE[locale].time.rangeTo} ${to}`}
+				action={t('chores.page.showAll')}
+				onAction={onShowAll}
+			>
+				{filled.length === 0 ? (
+					<Typography color="mutedForeground">{t('chores.page.weekFree')}</Typography>
+				) : (
+					<DayList
+						days={filled.map((day) => ({
+							key: day.key,
+							rows: <DayRows dated day={day} completion={completion} />,
+						}))}
+					/>
 				)}
 			</Section>
 		</Moving>
@@ -305,13 +470,14 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 	const t = useT();
 	const flat = useFlat();
 	const { people } = usePeople();
+	const today = useToday();
 	const active = people.filter((person) => person.active);
 	const done = active.reduce((sum, person) => sum + (counts[person.id] ?? 0), 0);
 	if (done === 0) return null;
 	return (
 		<Fold
 			title={t('chores.fairness.title')}
-			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date()) })} ${done}`}
+			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(today)) })} ${done}`}
 		>
 			<View>
 				{active.map((person) => {

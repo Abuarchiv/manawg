@@ -57,7 +57,7 @@ export default {
 	},
 	currency: {
 		label: 'Währung',
-		note: 'Bereits eingetragene Beträge behalten ihre Währung.',
+		note: 'Eingetragene Beträge und Fixkosten behalten ihre Währung.',
 		saved: 'Währung gespeichert.',
 		adminOnly: 'Nur der Admin kann die Währung ändern.',
 		errors: {

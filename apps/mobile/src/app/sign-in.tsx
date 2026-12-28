@@ -150,7 +150,11 @@ export default function SignIn() {
 	return (
 		<EntryLayout
 			title={sentTo ? t('native.enterCode') : title}
-			hint={sentTo ? t('native.codeSentTo', { email: sentTo }) : t('native.tagline')}
+			hint={
+				sentTo
+					? t(registering ? 'auth.signUp.sent' : 'auth.code.sent', { email: sentTo })
+					: t('native.tagline')
+			}
 			plate="house"
 			{...(sentTo
 				? {
@@ -178,7 +182,12 @@ export default function SignIn() {
 						textContentType="oneTimeCode"
 						autoComplete="one-time-code"
 						autoFocus
-						style={{ fontSize: 24, lineHeight: 30, letterSpacing: 6 }}
+						style={{
+							fontSize: 24,
+							lineHeight: 30,
+							letterSpacing: 6,
+							fontVariant: ['tabular-nums'],
+						}}
 					/>
 					<PlateButton
 						label={registering ? t('auth.signUp.confirm') : t('auth.code.submit')}

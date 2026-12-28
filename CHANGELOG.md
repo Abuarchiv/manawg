@@ -14,6 +14,39 @@ settled.
 - Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
+- Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
+- Native app, with its next version:
+  - The plan shows one week at a time and moves to the next or last one. What is done stays in its
+    week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
+  - A chore nobody is on has "Take over" on the start page and in the plan, with a way to undo it.
+  - A chore on the start page opens its sheet. The sheet has one button: it ticks the chore off, or
+    saves once something is changed.
+  - A tap on the name of a shopping item opens it, to change its name and amount or to remove it.
+    After shopping, one row turns what you just ticked off into an expense. The admin can remove all
+    bought items at once.
+  - What flatmates owe each other is folded away on the Money page, and the sheet of a flatmate shows
+    what is open between the two of you.
+  - Whoever is alone in a flat finds the invitation on the start page.
+  - Closing an expense or a chore with unsaved changes asks first, also on a swipe or the back
+    button.
+  - Android: the system dialogs have the colours and shape of the app. A notice no longer covers the
+    round button, and titles keep the hook of a ş or ç.
+  - With large system text, names wrap in full instead of being cut off, and figures stay centred.
+  - Currencies are listed by name, not only by code.
+  - An expense in the activity opens it. Its sheet says when a share is offset by a payment or by
+    other expenses, and payments stay in sight when all expenses are deleted.
+  - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the
+    next person's turn.
+  - "Today", "tomorrow" and the week move on at midnight while the app stays open, in open forms too.
+  - Undo brings a removed shopping item back with the same name and amount. When a flatmate changes
+    an item you are editing, the form takes over what you have not touched.
+  - When a new flat was created but could not be opened, the app offers to load it again, so nobody
+    creates it twice.
+  - "Switch flat" has a way back to the flat you came from.
+  - Large amounts keep their comma clear of the digits: "7,70" looked like "77,0".
+  - Android: the app follows when the language of the phone changes. A day picked in the calendar and
+    a ticked shopping item are round again instead of square.
+  - Screen readers say errors and results out loud.
 - With analytics or error reporting turned on, both now tell more and send less code: the
   analytics SDK is gone, and the events add browser, system, device class, language, used features,
   loading times and error screens. Error reports name a fixed reason instead of a blank message,

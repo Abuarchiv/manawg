@@ -51,6 +51,7 @@ export function PlateButton({
 	return (
 		<Tappable
 			accessibilityRole="button"
+			accessibilityLabel={label}
 			accessibilityState={{ disabled: inactive, busy }}
 			disabled={inactive}
 			onLayout={onLayout}

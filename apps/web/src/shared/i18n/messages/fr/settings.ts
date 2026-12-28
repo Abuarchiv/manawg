@@ -58,7 +58,7 @@ export default {
 	},
 	currency: {
 		label: 'Devise',
-		note: 'Les montants déjà saisis gardent leur devise.',
+		note: 'Les montants et frais fixes déjà saisis gardent leur devise.',
 		saved: 'Devise enregistrée.',
 		adminOnly: 'Seul l’admin peut changer la devise.',
 		errors: { subject: 'Impossible d’enregistrer la devise' },

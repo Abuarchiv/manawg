@@ -60,7 +60,7 @@ export default {
 	},
 	currency: {
 		label: 'Valuta',
-		note: 'Bedragen die al zijn ingevoerd houden hun valuta.',
+		note: 'Bedragen en vaste lasten die al zijn ingevoerd houden hun valuta.',
 		saved: 'Valuta opgeslagen.',
 		adminOnly: 'Alleen de beheerder kan de valuta wijzigen.',
 		errors: {

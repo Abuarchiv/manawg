@@ -36,11 +36,16 @@ type SessionState =
 			flat: Flat | null;
 			/** Name of the flat that closed because the person is no longer part of it. */
 			lostFlat?: string;
+			/** The flat that was open before the person asked for the list; back leads to it. */
+			leftFlat?: Flat;
 	  };
 
 type Session = {
 	state: SessionState;
-	/** Reads the account's flats again; `openCode` opens that flat afterwards. */
+	/**
+	 * Reads the account's flats again; `openCode` opens that flat afterwards. Without it the open flat
+	 * stays open, or the list of flats when none is.
+	 */
 	refresh: (openCode?: string) => Promise<void>;
 	openFlat: (flat: Flat | null) => void;
 	signOut: () => Promise<void>;
@@ -67,15 +72,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const generation = useRef(0);
 
 	const open = useRef<Flat | null>(null);
+	const signedIn = useRef(false);
+	const leaving = useRef(false);
+	/** The refresh that opens a flat, while it runs. */
+	const opening = useRef(0);
 
 	useEffect(() => {
 		open.current = state.status === 'signedIn' ? state.flat : null;
+		signedIn.current = state.status === 'signedIn';
 	}, [state]);
 
 	/** `silence` when the server may still send push to this phone. */
 	const endSession = useCallback(
 		(silence = false) => {
 			generation.current += 1;
+			opening.current = 0;
 			queryClient.clear();
 			void forgetPush(silence);
 			void forgetLocale();
@@ -86,16 +97,42 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 	const refresh = useCallback(
 		async (openCode?: string) => {
+			// It brings the list as well, and starting over would lose which flat to open.
+			if (!openCode && opening.current) return;
 			generation.current += 1;
 			const current = generation.current;
+			if (openCode) opening.current = current;
+			const stays = signedIn.current && !openCode;
 			try {
 				const flats = await readFlats();
 				const code = openCode ?? (await AsyncStorage.getItem(LAST_FLAT_KEY));
 				if (current !== generation.current) return;
-				const flat =
-					flats.find((item) => item.code === code) ?? (flats.length === 1 ? flats[0] : null);
+				// Read only now: the person may have opened another flat while the answer was on its way.
+				const before = open.current;
+				const flat = stays
+					? flats.find((item) => item.id === before?.id)
+					: (flats.find((item) => item.code === code) ??
+						(flats.length === 1 ? flats[0] : undefined));
 				if (flat) void AsyncStorage.setItem(LAST_FLAT_KEY, flat.code);
-				setState({ status: 'signedIn', flats, flat: flat ?? null });
+				setState((previous) => {
+					const lostFlat =
+						stays && !flat
+							? (before?.name ?? (previous.status === 'signedIn' ? previous.lostFlat : undefined))
+							: undefined;
+					const left = previous.status === 'signedIn' ? previous.leftFlat?.id : undefined;
+					const leftFlat = flat ? undefined : flats.find((item) => item.id === left);
+					return {
+						status: 'signedIn',
+						flats,
+						flat: flat ?? null,
+						...(lostFlat ? { lostFlat } : {}),
+						...(leftFlat ? { leftFlat } : {}),
+					};
+				});
+				if (stays && before && !flat) {
+					void AsyncStorage.removeItem(LAST_FLAT_KEY);
+					queryClient.removeQueries({ queryKey: ['flat', before.code] });
+				}
 			} catch (error) {
 				if (current !== generation.current) return;
 				if (error instanceof ApiError && error.status === 401) endSession(true);
@@ -103,17 +140,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 					setState((previous) =>
 						previous.status === 'signedIn' ? previous : { status: 'unknown' },
 					);
+			} finally {
+				if (opening.current === current) opening.current = 0;
 			}
 		},
-		[endSession],
+		[endSession, queryClient],
 	);
 
 	const openFlat = useCallback((flat: Flat | null) => {
+		open.current = flat;
 		if (flat) void AsyncStorage.setItem(LAST_FLAT_KEY, flat.code);
 		else void AsyncStorage.removeItem(LAST_FLAT_KEY);
 		setState((previous) =>
 			previous.status === 'signedIn'
-				? { status: 'signedIn', flats: previous.flats, flat }
+				? {
+						status: 'signedIn',
+						flats: previous.flats,
+						flat,
+						...(!flat && previous.flat ? { leftFlat: previous.flat } : {}),
+					}
 				: previous,
 		);
 	}, []);
@@ -122,18 +167,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const leaveFlat = useCallback(
 		async (memberId: string) => {
 			const lost = open.current;
-			if (lost?.memberId !== memberId) return;
 			// Every open request of the flat fails the same way; the first one is enough.
-			open.current = null;
+			if (lost?.memberId !== memberId || leaving.current) return;
+			leaving.current = true;
 			generation.current += 1;
 			const current = generation.current;
 			const flats = await readFlats().catch(() => null);
-			if (current !== generation.current) return;
-			const next = flats?.find((flat) => flat.id === lost.id) ?? null;
-			if (next?.code === lost.code && next.memberId === lost.memberId) {
-				open.current = lost;
-				return;
-			}
+			leaving.current = false;
+			// A newer answer has settled it, or the person has gone to another flat.
+			const here = open.current;
+			if (current !== generation.current || (here && here.id !== lost.id)) return;
+			const found = flats?.find((flat) => flat.id === lost.id);
+			if (found?.code === lost.code && found.memberId === lost.memberId) return;
+			// Someone who has gone to the list meanwhile stays there.
+			const next = (here && found) ?? null;
 			if (next) void AsyncStorage.setItem(LAST_FLAT_KEY, next.code);
 			else void AsyncStorage.removeItem(LAST_FLAT_KEY);
 			setState((previous) =>
@@ -142,7 +189,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 							status: 'signedIn',
 							flats: flats ?? previous.flats.filter((flat) => flat.id !== lost.id),
 							flat: next,
-							...(next ? {} : { lostFlat: lost.name }),
+							...(found ? {} : { lostFlat: lost.name }),
 						}
 					: previous,
 			);
@@ -179,10 +226,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		void refresh();
 	}, [endSession, leaveFlat, refresh]);
 
-	// The admin may change the flat's currency on another device, and new entries are sent with it.
+	// The admin may change the flat's currency on another device, and new entries are sent with it;
+	// the list of flats may have grown in the browser.
 	useEffect(() => {
 		const subscription = AppState.addEventListener('change', (status) => {
-			if (status === 'active' && open.current) void refresh();
+			if (status === 'active' && signedIn.current) void refresh();
 		});
 		return () => subscription.remove();
 	}, [refresh]);

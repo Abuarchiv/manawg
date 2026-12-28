@@ -3,10 +3,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { berlinDayKey } from '@/core/utils/berlin-day';
-import { MS_PER_DAY } from '@/core/utils/time';
 import { dueAtForDay } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
+import { planWeeks, weekdayIndex } from '@/features/chores/chore-week';
+import type { Chore } from '@/features/chores/components/chore-types';
 import { ChoreFields, type ChoreValues, useChoreProblem } from '~/components/chore-fields';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
@@ -15,17 +16,22 @@ import { WeekStrip } from '~/components/week-strip';
 import { api, errorCode } from '~/lib/api';
 import { writeError } from '~/lib/api-errors';
 import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf } from '~/lib/chore-text';
-import { successFeedback, tapFeedback } from '~/lib/haptics';
+import { useKeepEntries } from '~/lib/confirm';
+import { successFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
-import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useToday } from '~/lib/use-today';
 
-/** The flat's calendar day `offset` days from today, as `YYYY-MM-DD`. */
-function dayKeyAt(offset: number): string {
-	const today = Date.parse(`${berlinDayKey(new Date())}T12:00:00Z`);
-	return new Date(today + offset * MS_PER_DAY).toISOString().slice(0, 10);
+const WEEKLY: Cadence = { count: 1, unit: 'weeks' };
+
+/** Seven days from today on, for the first due date; with a later day the last week that has it. */
+function firstDays(now: number, preset: string) {
+	const first = weekdayIndex(berlinDayKey(new Date(now)));
+	const days = planWeeks<Chore>([], undefined, now).flat();
+	const from = days.findIndex(({ key }) => key === preset) - 6;
+	return days.slice(Math.max(first, from)).slice(0, 7);
 }
 
 /** The rhythm a suggestion of the empty plan brings along, if it is one the form can set. */
@@ -48,18 +54,31 @@ export default function NewChore() {
 		title?: string;
 		intervalDays?: string;
 		recurrenceType?: string;
+		dueDay?: string;
 	}>();
 	const prefilled = typeof params.title === 'string' ? params.title.slice(0, CHORE_TITLE_MAX) : '';
-	const suggested = suggestedCadence(params.intervalDays, params.recurrenceType);
+	const rhythm = suggestedCadence(params.intervalDays, params.recurrenceType) ?? WEEKLY;
 
 	const [values, setValues] = useState<Omit<ChoreValues, 'dueDay'>>({
 		title: prefilled,
 		memberId: flat.memberId,
-		cadence: suggested ?? { count: 1, unit: 'weeks' },
+		cadence: rhythm,
 	});
-	const [day, setDay] = useState(0);
+	const now = useToday();
+	const today = berlinDayKey(new Date(now));
+	const preset = params.dueDay && params.dueDay > today ? params.dueDay : today;
+	const [picked, setPicked] = useState<string | null>(null);
+	const dueDay = picked ?? preset;
 	const [busy, setBusy] = useState(false);
 	const problem = useChoreProblem();
+	useKeepEntries(
+		!busy &&
+			(values.title.trim() !== prefilled.trim() ||
+				values.memberId !== flat.memberId ||
+				values.cadence.count !== rhythm.count ||
+				values.cadence.unit !== rhythm.unit ||
+				dueDay !== preset),
+	);
 
 	async function save() {
 		show(null);
@@ -68,12 +87,14 @@ export default function NewChore() {
 			title: values.title.trim(),
 			...cadenceFields(values.cadence),
 			assignedMemberId: values.memberId,
-			nextDueAt: dueAtForDay(dayKeyAt(day)),
+			nextDueAt: dueAtForDay(dueDay),
 		};
 		setBusy(true);
 		problem.clear();
 		try {
-			await idempotent('create', sameBody(body), (idempotencyKey) =>
+			// An untouched day moves on at midnight, and the repeat of a lost save must stay the same one.
+			const fingerprint = JSON.stringify({ ...body, nextDueAt: picked });
+			await idempotent('create', { fingerprint, body }, (idempotencyKey, body) =>
 				api(flatPath(flat, 'chores'), {
 					method: 'POST',
 					body,
@@ -115,7 +136,7 @@ export default function NewChore() {
 				contentContainerStyle={SHEET_BODY}
 			>
 				<ChoreFields
-					values={{ ...values, dueDay: dayKeyAt(day) }}
+					values={{ ...values, dueDay }}
 					onChange={(changed) => {
 						setValues((current) => ({ ...current, ...changed }));
 						problem.clearFor(changed);
@@ -125,13 +146,12 @@ export default function NewChore() {
 					dueLabel={t('chores.form.firstDue')}
 					dayPicker={
 						<WeekStrip
-							chores={[]}
-							counts={false}
-							selected={day}
-							onSelect={(offset) => {
-								tapFeedback();
-								setDay(offset);
-								problem.clearFor({ dueDay: dayKeyAt(offset) });
+							plain
+							days={firstDays(now, preset)}
+							selected={dueDay}
+							onSelect={(day) => {
+								setPicked(day);
+								problem.clearFor({ dueDay: day });
 							}}
 						/>
 					}

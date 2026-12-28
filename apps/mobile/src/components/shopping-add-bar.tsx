@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, TextInput, type TextInputInstance, View } from 'react-native';
+import { NAME_MAX } from '@/features/shopping/components/constants';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { groceryThing } from '@/shared/things';
 import { TAB_BAR_ROOM } from '~/components/screen';
@@ -9,8 +10,6 @@ import { AddButton } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { FIELD, FONT, GUTTER, TOUCH, useColors } from '~/lib/theme';
 
-/** Length limit of the name, as on the web. */
-const NAME_MAX = 160;
 /** The field with the room above and below it. */
 export const ADD_BAR_ROOM = FIELD + 16;
 

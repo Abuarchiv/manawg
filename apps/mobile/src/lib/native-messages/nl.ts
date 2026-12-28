@@ -11,7 +11,6 @@ const nl: NativeMessages = {
 	openWeb: 'Meer in de browser',
 	openWebHint: 'Chat, prikbord, agenda en meer',
 	remove: 'Verwijderen',
-	removeHint: 'Houd ingedrukt om te verwijderen',
 	shoppingEmpty: 'Wat ontbreekt er bij jullie?',
 	shoppingEmptyHint:
 		'Tik iets aan of typ het in het veld hieronder. Iedereen in huis ziet het meteen.',
@@ -60,7 +59,6 @@ const nl: NativeMessages = {
 	invite: 'Kom bij ons huis “{name}”: {url}',
 	flatAndAccount: 'Huis en account',
 	enterCode: 'Code invoeren',
-	codeSentTo: 'Verzonden naar {email}',
 	codeSpam: 'Niets ontvangen? Kijk in je spammap.',
 	codeWrong: 'De code klopt niet of is verlopen. Controleer hem of vraag zo meteen een nieuwe aan.',
 	passwordWrong: 'Het e-mailadres of wachtwoord klopt niet. Je kunt ook met een code inloggen.',
@@ -90,7 +88,6 @@ const nl: NativeMessages = {
 	reportFailed: 'De melding kon niet worden verstuurd. Probeer het later opnieuw.',
 	reportGone: 'Dit item bestaat niet meer.',
 	reportHint: 'Houd ingedrukt om te melden',
-	removeOrReportHint: 'Houd ingedrukt om te verwijderen of te melden',
 	hidden: 'Verborgen',
 	hideTexts: 'Teksten verbergen',
 	hideTextsHint: 'Alleen voor jou in deze app, meldingen tonen ze nog wel',

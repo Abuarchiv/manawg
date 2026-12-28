@@ -11,7 +11,6 @@ const pl: NativeMessages = {
 	openWeb: 'Więcej w przeglądarce',
 	openWebHint: 'Czat, tablica, kalendarz i więcej',
 	remove: 'Usuń',
-	removeHint: 'Przytrzymaj, aby usunąć',
 	shoppingEmpty: 'Czego wam brakuje?',
 	shoppingEmptyHint:
 		'Stuknij coś lub wpisz w polu poniżej. Wszyscy w mieszkaniu od razu to zobaczą.',
@@ -59,7 +58,6 @@ const pl: NativeMessages = {
 	invite: 'Dołącz do naszego mieszkania „{name}”: {url}',
 	flatAndAccount: 'Mieszkanie i konto',
 	enterCode: 'Wpisz kod',
-	codeSentTo: 'Wysłano na {email}',
 	codeSpam: 'Nic nie ma? Sprawdź folder spam.',
 	codeWrong: 'Kod jest błędny lub wygasł. Sprawdź go albo za chwilę poproś o nowy.',
 	passwordWrong: 'Adres e-mail lub hasło jest nieprawidłowe. Możesz też zalogować się kodem.',
@@ -89,7 +87,6 @@ const pl: NativeMessages = {
 	reportFailed: 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie później.',
 	reportGone: 'Ten wpis już nie istnieje.',
 	reportHint: 'Przytrzymaj, aby zgłosić',
-	removeOrReportHint: 'Przytrzymaj, aby usunąć lub zgłosić',
 	hidden: 'Ukryte',
 	hideTexts: 'Ukryj teksty',
 	hideTextsHint: 'Tylko dla ciebie w tej aplikacji, powiadomienia nadal je pokazują',

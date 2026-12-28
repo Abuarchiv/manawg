@@ -58,7 +58,7 @@ export default {
 	},
 	currency: {
 		label: 'Moneda',
-		note: 'Los importes ya apuntados conservan su moneda.',
+		note: 'Los importes y gastos fijos ya apuntados conservan su moneda.',
 		saved: 'Moneda guardada.',
 		adminOnly: 'Solo el admin puede cambiar la moneda.',
 		errors: { subject: 'No se ha podido guardar la moneda' },

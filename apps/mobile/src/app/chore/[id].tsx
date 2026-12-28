@@ -18,13 +18,22 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText } from '~/components/ui';
 import { writeError } from '~/lib/api-errors';
 import { cadenceFields, cadenceOf } from '~/lib/chore-text';
-import { confirm } from '~/lib/confirm';
+import { confirm, useKeepEntries } from '~/lib/confirm';
 import { useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
 import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { choreRefusal, useChoreActions } from '~/lib/use-chore-actions';
+import { useCompleteChore } from '~/lib/use-complete-chore';
+import { useToday } from '~/lib/use-today';
+
+/** The server says that the round on the sheet is over, or that the chore is gone. */
+const ROUND_OVER = new Set([
+	'chore_already_completed',
+	'chore_occurrence_changed',
+	'chore_not_found',
+]);
 
 /** A chore of the plan: its fields to change, and below them what else can be done with it. */
 export default function ChoreSheet() {
@@ -35,7 +44,7 @@ export default function ChoreSheet() {
 	const found = chores.data?.chores.find((chore) => chore.id === id);
 	// Stays on the sheet while it slides away after the chore has left the plan.
 	const [shown, setShown] = useState(found);
-	if (found && !shown) setShown(found);
+	if (found && found !== shown) setShown(found);
 	if (shown && members.data) return <EditChore stored={shown} />;
 	return (
 		<Sheet title={t('chores.sheet.title')} close={t('shell.ui.close')}>
@@ -58,10 +67,14 @@ function EditChore({ stored }: { stored: Chore }) {
 	const { find } = usePeople();
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
 	const { save, skip, remove, reload, busy } = useChoreActions();
+	const { complete, doneIds } = useCompleteChore();
 	const problem = useChoreProblem();
-	// The version the form was opened on. A reload in the background does not move it, so the server
-	// can tell that someone else saved meanwhile; then it follows, and what was entered stays.
+	// The form follows the plan until something is entered or done here. From then on a reload in the
+	// background does not move it, so the server can tell that someone else saved meanwhile; then it
+	// follows, and what was entered stays.
 	const [chore, setChore] = useState(stored);
+	const [held, setHeld] = useState(false);
+	if (!held && stored !== chore) setChore(stored);
 	const [entered, setEntered] = useState<Partial<ChoreValues>>({});
 	const values: ChoreValues = {
 		title: chore.title,
@@ -71,7 +84,16 @@ function EditChore({ stored }: { stored: Chore }) {
 		...entered,
 	};
 	const assignee = find(chore.assignedMemberId);
-	const late = getChoreStatus(chore.nextDueAt).state === 'overdue';
+	const today = useToday();
+	const late = getChoreStatus(chore.nextDueAt, today).state === 'overdue';
+	const changed = Object.keys(changesOf()).length > 0 || !values.title.trim();
+	useKeepEntries(changed && !busy);
+
+	function enter(fields: Partial<ChoreValues>) {
+		setHeld(true);
+		setEntered((current) => ({ ...current, ...fields }));
+		problem.clearFor(fields);
+	}
 
 	function finish(text: string) {
 		close();
@@ -100,10 +122,8 @@ function EditChore({ stored }: { stored: Chore }) {
 	async function submit() {
 		show(null);
 		if (!values.title.trim()) return problem.fail('title', t('native.choreTitleMissing'));
-		const changes = changesOf();
-		if (Object.keys(changes).length === 0) return close();
 		problem.clear();
-		const code = await save(chore, changes);
+		const code = await save(chore, changesOf());
 		if (code === null) return finish(t('chores.actions.changesSaved'));
 		if (code === 'chore_changed') await follow();
 		problem.failWith(
@@ -116,6 +136,15 @@ function EditChore({ stored }: { stored: Chore }) {
 		);
 	}
 
+	async function finishRound() {
+		show(null);
+		setHeld(true);
+		problem.clear();
+		const code = await complete(chore);
+		if (code === null) return close();
+		if (ROUND_OVER.has(code)) await follow();
+	}
+
 	async function act(
 		action: (chore: Chore) => Promise<string | null>,
 		subject: MessageKey,
@@ -123,12 +152,13 @@ function EditChore({ stored }: { stored: Chore }) {
 	) {
 		if (busy) return;
 		show(null);
+		setHeld(true);
 		problem.clear();
 		const code = await action(chore);
 		if (code === null) return finish(done);
 		// Only when the server says the round is over. Without an answer the form keeps its round, so
 		// the next tap repeats this request instead of skipping the round of the next person.
-		if (code === 'chore_occurrence_changed' || code === 'chore_not_found') await follow();
+		if (ROUND_OVER.has(code)) await follow();
 		problem.fail('form', t(choreRefusal(subject, code)));
 	}
 
@@ -142,10 +172,16 @@ function EditChore({ stored }: { stored: Chore }) {
 					<ErrorText>{problem.textOf('form')}</ErrorText>
 					<Button
 						size="large"
-						label={t('chores.form.saveChanges')}
-						busy={busy === 'save'}
+						label={t(
+							changed
+								? 'chores.form.saveChanges'
+								: !assignee || assignee.id === flat.memberId
+									? 'chores.sheet.complete'
+									: 'chores.sheet.completeForOther',
+						)}
+						busy={busy === 'save' || doneIds.has(chore.id)}
 						disabled={busy === 'skip' || busy === 'remove'}
-						onPress={() => void submit()}
+						onPress={() => void (changed ? submit() : finishRound())}
 					/>
 				</View>
 			}
@@ -157,21 +193,15 @@ function EditChore({ stored }: { stored: Chore }) {
 			>
 				<ChoreFields
 					values={values}
-					onChange={(changed) => {
-						setEntered((current) => ({ ...current, ...changed }));
-						problem.clearFor(changed);
-					}}
+					onChange={enter}
 					problem={problem}
 					autoFocus={false}
 					dueLabel={t('chores.form.due')}
 					dayPicker={
 						<MonthPicker
 							value={values.dueDay}
-							min={berlinDayKey(new Date())}
-							onChange={(dueDay) => {
-								setEntered((current) => ({ ...current, dueDay }));
-								problem.clearFor({ dueDay });
-							}}
+							min={berlinDayKey(new Date(today))}
+							onChange={(dueDay) => enter({ dueDay })}
 						/>
 					}
 				/>
@@ -185,10 +215,9 @@ function EditChore({ stored }: { stored: Chore }) {
 						onPress={() =>
 							confirm(t, {
 								title: t('chores.row.skipTitle', { title }),
-								body:
-									Object.keys(changesOf()).length > 0
-										? `${t('chores.row.skipBody')}\n\n${t('native.choreEditsLost')}`
-										: t('chores.row.skipBody'),
+								body: changed
+									? `${t('chores.row.skipBody')}\n\n${t('native.choreEditsLost')}`
+									: t('chores.row.skipBody'),
 								action: t('chores.row.skip'),
 								onConfirm: () =>
 									void act(

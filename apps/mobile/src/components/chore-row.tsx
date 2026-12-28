@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
-import { getChoreStatus } from '@/features/chores/chore-status';
+import { type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { choreThing } from '@/shared/things';
 import { CheckCircle } from '~/components/check-circle';
 import { Glyph } from '~/components/glyph';
 import { PersonPanel } from '~/components/lead';
 import { PersonThing } from '~/components/person-thing';
+import { TakeOverButton, useBesideTakeOver } from '~/components/take-over';
 import { Thing } from '~/components/thing';
 import { Button, Row, RowWords, Tappable } from '~/components/ui';
 import { choreWhen, rowDue } from '~/lib/chore-text';
@@ -15,6 +16,7 @@ import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { FACE, TOUCH, useColors } from '~/lib/theme';
+import { useToday } from '~/lib/use-today';
 
 type ChoreRowProps = {
 	chore: Chore;
@@ -26,19 +28,24 @@ type ChoreRowProps = {
 	dated?: boolean;
 };
 
-/** What is due and whose turn it is, a tap opens it; the ring on the right completes it. */
+/**
+ * What is due and whose turn it is, a tap opens it; the ring on the right completes it. A chore
+ * nobody is on, or one a flatmate left waiting, asks for somebody instead.
+ */
 export function ChoreRow({ chore, done, onComplete, lead = false, dated = false }: ChoreRowProps) {
 	const t = useT();
 	const flat = useFlat();
 	const { find } = usePeople();
 	const { fontScale } = useWindowDimensions();
+	const besideTakeOver = useBesideTakeOver();
+	const today = useToday();
 	const assignee = find(chore.assignedMemberId);
-	const overdue = getChoreStatus(chore.nextDueAt).state === 'overdue';
-	const when = choreWhen(chore, dated, t);
+	const overdue = getChoreStatus(chore.nextDueAt, today).state === 'overdue';
+	const when = choreWhen(chore, dated, t, today);
 	const detail = assignee
 		? `${assignee.id === flat.memberId ? t('native.you') : assignee.name}, ${when}`
 		: overdue
-			? t('chores.row.freeSince', rowDue(chore.nextDueAt))
+			? t('chores.row.freeSince', rowDue(chore.nextDueAt, today))
 			: `${t('chores.row.free')}, ${when}`;
 	const words = <RowWords title={chore.title} detail={detail} />;
 	if (lead) {
@@ -82,13 +89,48 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 			</PersonPanel>
 		);
 	}
+	const open = !done && needsSomeone(chore, flat.memberId, today);
 	return (
-		<Row>
-			<OpenChore id={chore.id} disabled={done}>
+		<Row style={open && { flexWrap: 'wrap' }}>
+			<OpenChore id={chore.id} disabled={done} style={open && besideTakeOver}>
 				<PersonThing things={[choreThing(chore.title, locale)]} name={assignee?.name} done={done} />
 				{words}
 			</OpenChore>
-			<CompleteRing chore={chore} done={done} onPress={onComplete} />
+			{open ? (
+				<TakeOverButton chore={chore} />
+			) : (
+				<CompleteRing chore={chore} done={done} onPress={onComplete} />
+			)}
+		</Row>
+	);
+}
+
+/** A round that is done or only expected: it opens the chore, and there is nothing to tick. */
+export function QuietChoreRow({
+	chore,
+	person,
+	detail,
+	done = false,
+}: {
+	chore: Chore;
+	/** Whose face stands on the picture. */
+	person?: string | null;
+	detail: string;
+	done?: boolean;
+}) {
+	return (
+		<Row>
+			<OpenChore id={chore.id} disabled={false}>
+				<PersonThing things={[choreThing(chore.title, locale)]} name={person ?? undefined} />
+				<RowWords title={chore.title} detail={detail} />
+			</OpenChore>
+			{done ? (
+				<View
+					style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
+				>
+					<CheckCircle checked />
+				</View>
+			) : null}
 		</Row>
 	);
 }
@@ -97,10 +139,12 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 function OpenChore({
 	id,
 	disabled,
+	style,
 	children,
 }: {
 	id: string;
 	disabled: boolean;
+	style?: StyleProp<ViewStyle>;
 	children: ReactNode;
 }) {
 	const router = useRouter();
@@ -110,14 +154,17 @@ function OpenChore({
 			disabled={disabled}
 			onPress={() => router.push({ pathname: '/chore/[id]', params: { id } })}
 			scale={0.98}
-			style={{
-				flex: 1,
-				minWidth: 0,
-				minHeight: TOUCH,
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: 12,
-			}}
+			style={[
+				{
+					flex: 1,
+					minWidth: 0,
+					minHeight: TOUCH,
+					flexDirection: 'row',
+					alignItems: 'center',
+					gap: 12,
+				},
+				style,
+			]}
 		>
 			{children}
 		</Tappable>
@@ -126,7 +173,7 @@ function OpenChore({
 
 function useCompleteLabel(chore: Chore) {
 	const t = useT();
-	const { action } = getChoreStatus(chore.nextDueAt);
+	const { action } = getChoreStatus(chore.nextDueAt, useToday());
 	return t(`chores.completeDialog.trigger.${action}`, { title: chore.title });
 }
 

@@ -3,7 +3,7 @@ import { countOwnDueChores } from '@/components/wg/own-due-chores';
 import { useT } from '~/lib/i18n';
 import { useChores } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { useColors } from '~/lib/theme';
+import { FONT, useColors } from '~/lib/theme';
 
 /**
  * Icons of `NavItem` in the web app (`scripts/generate-tab-icons.mjs`): outlined at rest, filled
@@ -55,7 +55,12 @@ export default function TabsLayout() {
 			tintColor={colors.foreground}
 			backgroundColor={colors.background}
 			indicatorColor={colors.accent}
+			rippleColor={`${colors.foreground}1a`}
 			iconColor={{ default: `${colors.foreground}b3`, selected: colors.foreground }}
+			labelStyle={{
+				default: { fontFamily: FONT.regular },
+				selected: { fontFamily: FONT.semibold },
+			}}
 			badgeBackgroundColor={colors.brand}
 			badgeTextColor={colors.onBrand}
 		>

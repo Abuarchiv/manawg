@@ -21,10 +21,10 @@ export function FlatInfoTemplates({
 						type="button"
 						tabIndex={0}
 						onClick={() => onPick(t(`${id}.text`))}
-						className="flex w-18.5 shrink-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1 text-center text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
+						className="flex min-w-18.5 shrink-0 flex-col items-center gap-1.5 rounded-xl px-1.5 py-1 text-center text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]"
 					>
 						<ThingTile thing={thing} size={48} />
-						<span className="w-full hyphens-auto break-words">{t(`${id}.label`)}</span>
+						<span>{t(`${id}.label`)}</span>
 					</button>
 				))}
 			</div>

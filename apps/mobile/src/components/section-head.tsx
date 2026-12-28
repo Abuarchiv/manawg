@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { Glyph } from '~/components/glyph';
 import { Tappable, Typography } from '~/components/ui';
 import { FONT, TOUCH, useColors } from '~/lib/theme';
@@ -88,7 +88,11 @@ export function Fold({
 				accessibilityRole="button"
 				accessibilityLabel={aside && !open ? `${title}, ${aside}` : title}
 				accessibilityState={{ expanded: open }}
-				onPress={() => setOpen((value) => !value)}
+				onPress={() => {
+					// The answers would open behind the keyboard of the field above.
+					if (field) Keyboard.dismiss();
+					setOpen((value) => !value);
+				}}
 				scale={0.98}
 				style={{
 					flexDirection: 'row',

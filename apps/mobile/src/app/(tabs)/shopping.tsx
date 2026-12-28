@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, type ScrollViewInstance, View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { useAisleOrder } from '@/features/shopping/components/use-aisle-order';
@@ -11,33 +12,48 @@ import { Screen } from '~/components/screen';
 import { SectionHead } from '~/components/section-head';
 import { ADD_BAR_ROOM, ShoppingAddBar } from '~/components/shopping-add-bar';
 import { ShoppingGrid, Tile } from '~/components/shopping-grid';
-import { BoughtRow, ShoppingTile, useItemHint } from '~/components/shopping-row';
+import { BoughtRow, ShoppingTile } from '~/components/shopping-row';
 import { ShoppingSkeleton } from '~/components/skeleton';
-import { Tappable, Typography } from '~/components/ui';
+import { ThingTile } from '~/components/thing';
+import { Button, Row, RowWords, Tappable, Typography } from '~/components/ui';
+import { confirm } from '~/lib/confirm';
 import { useShownText } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { useMembers, useShopping } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { useColors } from '~/lib/theme';
+import { FACE, TOUCH, useColors } from '~/lib/theme';
+import { useFreshPurchases } from '~/lib/use-fresh-purchases';
 import { isPendingItem, useShoppingActions } from '~/lib/use-shopping-actions';
 
-const BOUGHT_PREVIEW = 20;
+/** The bought rows are not virtualised, so they come in steps. */
+const BOUGHT_STEP = 20;
+/** So many items stand in the words of the expense for them. */
+const NAMED = 5;
 /** So few bought items are shown right away; more fold away behind their heading. */
 const ALWAYS_SHOWN = 3;
+/** Until a new item has its place in the grid. */
+const SCROLL_DELAY_MS = 80;
 
 export default function Shopping() {
 	const t = useT();
 	const flat = useFlat();
 	const shopping = useShopping();
 	const members = useMembers();
-	const { add, toggle, remove, busyIds, settlingIds, rowKey } = useShoppingActions();
+	const { add, toggle, remove, clearBought, clearing, busyIds, settlingIds, rowKey } =
+		useShoppingActions();
 	const shown = useShownText();
 	const items = shopping.data?.items ?? [];
-	const open = useAisleOrder(
-		items.filter((item) => !item.boughtAt || settlingIds.has(item.id)),
-		shopping.data !== undefined,
+	const rows = new Map(
+		items
+			.filter((item) => !item.boughtAt || settlingIds.has(item.id))
+			.map((item) => [rowKey(item.id), item]),
 	);
+	// By the id of the row, so an item that gets its own once it is saved keeps its place.
+	const open = useAisleOrder(
+		[...rows].map(([id, item]) => ({ ...item, id })),
+		shopping.data !== undefined,
+	).flatMap(({ id }) => rows.get(id) ?? []);
 	const bought = items
 		.filter((item) => item.boughtAt && !settlingIds.has(item.id))
 		.sort((a, b) => Date.parse(b.boughtAt ?? '') - Date.parse(a.boughtAt ?? ''));
@@ -55,10 +71,29 @@ export default function Shopping() {
 		onReport:
 			item.addedByMemberId === flat.memberId ? undefined : () => openReport('shopping', item.id),
 	});
-	const hint = useItemHint(
-		open.some((item) => props(item).removable),
-		open.some((item) => props(item).onReport),
-	);
+	const purchases = useFreshPurchases(bought);
+
+	// A new item goes to the end of the grid: while someone types it comes into view above the
+	// field, as on the web.
+	const page = useRef<ScrollViewInstance>(null);
+	const gridEnd = useRef(0);
+	const count = open.length;
+	const lastCount = useRef(count);
+	useEffect(() => {
+		const grew = count > lastCount.current;
+		lastCount.current = count;
+		if (!grew || !Keyboard.isVisible()) return;
+		const timer = setTimeout(
+			() =>
+				page.current?.measure((_x, _y, _width, height) =>
+					page.current?.scrollTo({
+						y: Math.max(0, gridEnd.current + ADD_BAR_ROOM - height),
+					}),
+				),
+			SCROLL_DELAY_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [count]);
 
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -69,25 +104,23 @@ export default function Shopping() {
 					queries={[shopping]}
 					loadError={{ key: 'shopping.load.list' }}
 					skeleton={<ShoppingSkeleton />}
+					scroll={page}
 				>
 					{() => (
 						<LayoutAnimationConfig skipEntering>
 							{open.length > 0 ? (
-								<Moving>
-									<View style={{ gap: 12 }}>
-										<ShoppingGrid>
-											{open.map((item) => (
-												<Moving key={rowKey(item.id)}>
-													<ShoppingTile {...props(item)} />
-												</Moving>
-											))}
-										</ShoppingGrid>
-										{hint ? (
-											<Typography variant="meta" color="mutedForeground">
-												{hint}
-											</Typography>
-										) : null}
-									</View>
+								<Moving
+									onLayout={({ nativeEvent: { layout } }) => {
+										gridEnd.current = layout.y + layout.height;
+									}}
+								>
+									<ShoppingGrid>
+										{open.map((item) => (
+											<Moving key={rowKey(item.id)}>
+												<ShoppingTile {...props(item)} />
+											</Moving>
+										))}
+									</ShoppingGrid>
 								</Moving>
 							) : (
 								<View style={{ gap: 20 }}>
@@ -99,12 +132,34 @@ export default function Shopping() {
 									<Suggestions onAdd={add} />
 								</View>
 							)}
+							{purchases.items.length > 0 ? (
+								<Moving>
+									<ReceiptRow
+										names={purchases.items.map((item) => props(item).item.name)}
+										onOpen={purchases.onOpen}
+										onDismiss={purchases.dismiss}
+									/>
+								</Moving>
+							) : null}
 							{bought.length > 0 ? (
 								<Moving>
 									<Bought
-										items={bought.slice(0, BOUGHT_PREVIEW)}
-										count={bought.length}
+										items={bought}
 										props={props}
+										clearing={clearing}
+										onClear={
+											members.data?.viewerIsAdmin
+												? () =>
+														confirm(t, {
+															title: t('shopping.clearDialog.title'),
+															body: t('shopping.clearDialog.description', {
+																count: bought.length,
+															}),
+															action: t('shopping.clearDialog.confirm'),
+															onConfirm: () => void clearBought(),
+														})
+												: undefined
+										}
 									/>
 								</Moving>
 							) : null}
@@ -118,19 +173,68 @@ export default function Shopping() {
 	);
 }
 
+/** After a shopping trip: the way to enter what it cost, or to put the question away. */
+function ReceiptRow({
+	names,
+	onOpen,
+	onDismiss,
+}: {
+	names: string[];
+	/** Gets the words the form starts with. */
+	onOpen: (description: string) => void;
+	onDismiss: () => void;
+}) {
+	const t = useT();
+	const router = useRouter();
+	const colors = useColors();
+	return (
+		<View style={{ flexDirection: 'row', alignItems: 'center' }}>
+			<Row
+				onPress={() => {
+					const description = t('shopping.receipt.description', {
+						names: names.slice(0, NAMED).join(', '),
+					});
+					onOpen(description);
+					router.push({
+						pathname: '/new-expense',
+						params: { category: 'groceries', description },
+					});
+				}}
+				style={{ flex: 1, minWidth: 0 }}
+			>
+				<ThingTile thing="receipt" size={FACE.row} />
+				<RowWords title={t('shopping.receipt.cta')} detail={names.join(', ')} />
+			</Row>
+			<Tappable
+				accessibilityRole="button"
+				accessibilityLabel={t('shopping.receipt.dismiss')}
+				onPress={onDismiss}
+				style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
+			>
+				<Glyph name="close" size={20} color={colors.mutedForeground} />
+			</Tappable>
+		</View>
+	);
+}
+
 /** What is already bought: with more than a few, one heading with a few photos folds the rows. */
 function Bought({
 	items,
-	count,
 	props,
+	clearing,
+	onClear,
 }: {
 	items: ShoppingItem[];
-	count: number;
 	props: (item: ShoppingItem) => Parameters<typeof BoughtRow>[0];
+	clearing: boolean;
+	/** Takes all of them off the list; only for admins. */
+	onClear: (() => void) | undefined;
 }) {
 	const t = useT();
 	const colors = useColors();
 	const [open, setOpen] = useState(false);
+	const [limit, setLimit] = useState(BOUGHT_STEP);
+	const count = items.length;
 	const folds = count > ALWAYS_SHOWN;
 	const title = t('shopping.list.bought', { count });
 	return (
@@ -168,12 +272,28 @@ function Bought({
 			)}
 			{open || !folds ? (
 				<View>
-					{items.map((item) => (
+					{items.slice(0, limit).map((item) => (
 						<Moving key={item.id}>
 							<BoughtRow {...props(item)} />
 						</Moving>
 					))}
 				</View>
+			) : null}
+			{open && count > limit ? (
+				<Button
+					variant="secondary"
+					label={t('shopping.list.showMore', { count: count - limit })}
+					onPress={() => setLimit(limit + BOUGHT_STEP)}
+				/>
+			) : null}
+			{open && folds && onClear ? (
+				<Button
+					variant="plain"
+					label={t('shopping.list.clearBought')}
+					accessibilityLabel={t('shopping.list.clearBoughtAria', { count })}
+					busy={clearing}
+					onPress={onClear}
+				/>
 			) : null}
 		</View>
 	);

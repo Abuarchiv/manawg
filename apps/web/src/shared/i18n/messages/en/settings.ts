@@ -60,7 +60,7 @@ export default {
 	},
 	currency: {
 		label: 'Currency',
-		note: 'Amounts already entered keep their currency.',
+		note: 'Amounts and fixed costs already entered keep their currency.',
 		saved: 'Currency saved.',
 		adminOnly: 'Only the admin can change the currency.',
 		errors: {

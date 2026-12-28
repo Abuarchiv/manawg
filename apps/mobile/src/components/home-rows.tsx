@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
-import type { TodayImportantItem } from '@/composition/dashboard-today';
+import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-today';
 import type { Story } from '@/composition/stories';
 import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
@@ -18,11 +18,14 @@ import { Moving } from '~/components/motion';
 import { FacePair } from '~/components/payment-row';
 import { PersonThing } from '~/components/person-thing';
 import { Fold } from '~/components/section-head';
-import { Button, Row, RowWords, Tappable, Typography } from '~/components/ui';
+import { TakeOverButton, useBesideTakeOver } from '~/components/take-over';
+import { Button, nameLines, Row, RowWords, Tappable, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
+import { pushTarget } from '~/lib/push-target';
 import { useFlat } from '~/lib/session';
 import { TOUCH } from '~/lib/theme';
+import { useNow, useToday } from '~/lib/use-today';
 
 /** Rows shown before "show more"; what the member owes is never folded away. */
 const ROWS_VISIBLE = 3;
@@ -52,8 +55,9 @@ function thingOf(item: TodayImportantItem, title: string): Thing {
 
 /**
  * One thing that is open for the member: a chore, what they owe, the shopping list, a post, an
- * absence or a bill. Only what has a tab here leads anywhere; the member's own chores carry the
- * ring that completes them, and a long press on somebody's post reports it.
+ * absence or a bill. Only what has a place here leads anywhere; the member's own chores carry the
+ * ring that completes them, one nobody is on the button that takes it over, and a long press on
+ * somebody's post reports it.
  */
 function TodayRow({
 	item,
@@ -66,7 +70,7 @@ function TodayRow({
 	item: TodayImportantItem;
 	/** Whom an absence is about, for the face on its picture. */
 	name: string | undefined;
-	/** The member's own chore in this row. */
+	/** The chore in this row. */
 	chore: Chore | undefined;
 	done: boolean;
 	onComplete: (chore: Chore) => void;
@@ -75,6 +79,8 @@ function TodayRow({
 }) {
 	const t = useT();
 	const router = useRouter();
+	const besideTakeOver = useBesideTakeOver();
+	const today = useToday();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
 	const detail = typeof item.detail === 'string' ? item.detail : t(item.detail);
 	// "You owe Lena" and the sum belong together; the sum goes below.
@@ -84,7 +90,10 @@ function TodayRow({
 			: formatMoney(Math.abs(item.amountCents), normalizeCurrency(item.currency), { locale });
 	const go =
 		item.kind === 'chore'
-			? () => router.navigate('/chores')
+			? () =>
+					chore
+						? router.push({ pathname: '/chore/[id]', params: { id: chore.id } })
+						: router.navigate('/chores')
 			: item.kind === 'shopping'
 				? () => router.navigate('/shopping')
 				: item.kind === 'debt'
@@ -98,13 +107,13 @@ function TodayRow({
 				<PersonThing things={[thingOf(item, title)]} name={name} />
 			)}
 			<View style={{ flex: 1, minWidth: 0 }}>
-				<Typography variant="strong" numberOfLines={2}>
+				<Typography variant="strong" numberOfLines={nameLines()}>
 					{sum && !item.sum ? `${title} ${detail}` : title}
 				</Typography>
 				<Typography
 					variant="meta"
 					color={item.tone === 'danger' && !sum ? 'destructiveText' : 'mutedForeground'}
-					numberOfLines={2}
+					numberOfLines={nameLines()}
 				>
 					{item.sum ? t(item.sum) : (sum ?? detail)}
 				</Typography>
@@ -126,31 +135,37 @@ function TodayRow({
 			</Row>
 		);
 	}
+	const free = isFreeDueChore(item);
 	return (
-		<Row>
+		<Row style={free && { flexWrap: 'wrap' }}>
 			<Tappable
 				accessibilityRole="button"
-				onPress={() => router.navigate('/chores')}
+				onPress={go}
 				scale={0.98}
-				style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+				style={[
+					{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
+					free && besideTakeOver,
+				]}
 			>
 				{words}
 			</Tappable>
-			<Tappable
-				accessibilityRole="button"
-				accessibilityLabel={t(
-					`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt).action}`,
-					{
-						title: chore.title,
-					},
-				)}
-				accessibilityState={{ busy: done, disabled: done }}
-				disabled={done}
-				onPress={() => onComplete(chore)}
-				style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
-			>
-				<CheckCircle checked={done} />
-			</Tappable>
+			{free ? (
+				<TakeOverButton chore={chore} />
+			) : (
+				<Tappable
+					accessibilityRole="button"
+					accessibilityLabel={t(
+						`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt, today).action}`,
+						{ title: chore.title },
+					)}
+					accessibilityState={{ busy: done, disabled: done }}
+					disabled={done}
+					onPress={() => onComplete(chore)}
+					style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
+				>
+					<CheckCircle checked={done} />
+				</Tappable>
+			)}
 		</Row>
 	);
 }
@@ -187,9 +202,7 @@ export function TodayRows({
 			<LayoutAnimationConfig skipEntering>
 				{shown.map((item) => {
 					const chore =
-						item.kind === 'chore' && item.isPersonal
-							? chores.find(({ id }) => id === item.entityId)
-							: undefined;
+						item.kind === 'chore' ? chores.find(({ id }) => id === item.entityId) : undefined;
 					const post = item.kind === 'announcement' ? item.entityId : undefined;
 					return (
 						<Moving key={`${item.kind}:${item.entityId ?? item.href}`}>
@@ -248,6 +261,7 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 	const t = useT();
 	const router = useRouter();
 	const flat = useFlat();
+	const now = useNow();
 	const deeds = stories
 		.filter(
 			(story): story is Story & { kind: keyof typeof FEED_PLACE } => story.kind !== 'announcement',
@@ -259,6 +273,8 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 			<View>
 				{deeds.map((story) => {
 					const own = story.memberId === flat.memberId;
+					// A done round or a purchase has no sheet of its own.
+					const entry = story.kind === 'expense' ? pushTarget(story.href ?? '')?.route : undefined;
 					const who = own ? t('home.stories.you') : story.memberName;
 					// Several things of a hidden person read the same.
 					const subjects = listFormat(locale).format([...new Set(story.subjects)]);
@@ -266,13 +282,13 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 					return (
 						<Row
 							key={`${story.memberId}:${story.timestamp}`}
-							onPress={() => router.navigate(FEED_PLACE[story.kind])}
+							onPress={() => router.navigate(entry ?? FEED_PLACE[story.kind])}
 							label={`${subjects}, ${who} ${did}`}
 						>
 							<PersonThing things={storyThings(story)} name={story.memberName} />
 							<RowWords
 								title={subjects}
-								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, Date.now(), locale))}`}
+								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, now, locale))}`}
 							/>
 							{story.amountCents === undefined ? null : (
 								<Typography variant="amount">

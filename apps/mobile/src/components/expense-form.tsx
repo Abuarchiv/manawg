@@ -9,7 +9,7 @@ import type { Thing as ThingName } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph } from '~/components/glyph';
 import { Thing } from '~/components/thing';
-import { ErrorText, MemberAvatar, Tappable, Typography } from '~/components/ui';
+import { ErrorText, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
@@ -21,6 +21,8 @@ const AMOUNT_MAX_LENGTH = 16;
 const SIGN_SCALE = 0.66;
 /** Ascent and descent of Mona Sans: at this height the field and the text that sizes it share a baseline. */
 const MONA_HEIGHT = 1.41;
+/** Room for the cursor beside the digits; they still start at the edge of the page. */
+const FIELD_ROOM = 4;
 
 /**
  * The amount as the largest thing of the sheet, with a picture of what it was for beside it and
@@ -81,7 +83,7 @@ export function AmountInput({
 						<Thing thing={picture} box={box} shadow />
 					</View>
 				)}
-				<View style={styles.amountLine}>
+				<View style={[styles.amountLine, !signFirst && { marginLeft: -FIELD_ROOM }]}>
 					{signFirst ? sign : null}
 					<View>
 						<Typography
@@ -92,7 +94,11 @@ export function AmountInput({
 							style={[
 								styles.amount,
 								figure,
-								{ opacity: value ? 0 : 1, paddingHorizontal: 4, lineHeight: size * MONA_HEIGHT },
+								{
+									opacity: value ? 0 : 1,
+									paddingHorizontal: FIELD_ROOM,
+									lineHeight: size * MONA_HEIGHT,
+								},
 							]}
 							color="input"
 						>
@@ -252,7 +258,7 @@ function FaceTile({
 			</View>
 			<Typography
 				variant="meta"
-				numberOfLines={2}
+				numberOfLines={nameLines()}
 				style={{
 					fontFamily: selected ? FONT.semibold : FONT.regular,
 					maxWidth: '100%',
@@ -361,7 +367,7 @@ export function SplitFaces({
 const styles = StyleSheet.create({
 	amountLine: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
 	amount: { fontFamily: FONT.semibold },
-	amountField: { padding: 0, paddingHorizontal: 4 },
+	amountField: { padding: 0, paddingHorizontal: FIELD_ROOM },
 	categoryPhoto: {
 		width: FACE.portrait,
 		height: FACE.portrait,
