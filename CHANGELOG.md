@@ -30,6 +30,9 @@ settled.
 - A supply that was just bought says so for twelve hours. A suggestion on the shopping list shows the
   amount you typed.
 - A flat with one person no longer talks about swapping chores or being even.
+- Switches, checkboxes and folding sections are now ManaWG's own code under the Apache License. They
+  look and work as before. The versions they replace came from animate-ui, whose licence restricts
+  selling the software.
 
 ### Fixed
 
@@ -100,9 +103,6 @@ settled.
 - The app icon has the glass look of iOS 27: the white mark sits in a green glass edge on a lit green
   ground. The mark on the splash screen and in link previews follows. An app that is already on an
   iPhone home screen keeps its old icon until it is removed and added again.
-- Switches, checkboxes and folding sections are now ManaWG's own code under the Apache License. They
-  look and work as before. The versions they replace came from animate-ui, whose licence restricts
-  selling the software.
 
 ### Fixed
 
