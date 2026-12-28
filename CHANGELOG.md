@@ -8,8 +8,41 @@ settled.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+### Added
+
+- The server accepts reports about a flatmate, an expense, a chore, a shopping item or a post and
+  mails them to the support address of the instance. A report is only confirmed when that mail went
+  out.
+- Self-hosting: with your own build of the native apps, `APPLE_APP_ID` and `ANDROID_CERT_SHA256` let
+  invitation links open the app. Without them nothing changes.
+- Self-hosting: with your own build of the native apps, `APNS_*` and `FCM_SERVICE_ACCOUNT` send
+  notifications straight to iPhones and Android phones. See
+  [Native apps](docs/self-hosting.md#native-apps). The database migration only adds to the table of
+  push devices and runs by itself on Docker.
+- Native app: delete your account, with or without a flat, and find the privacy policy, the terms, the
+  legal notice and a contact address. Signing in with a password works as well as with a code.
+- Native app: report a flatmate or what somebody else wrote (a post, a shopping item, an expense, a
+  chore) to the operator, by a long press or on its page. You can also hide the texts of a flatmate on
+  your phone: they read "Hidden", while amounts and due dates stay. Notifications still show them. An
+  insult is refused with the reason.
+- Native app: a version the server no longer supports asks for an update instead of failing.
+- In the native app you can change an expense you paid: description, category and date at any time,
+  amount and split while nobody has settled their share.
+- In the native app a tap on a chore opens it, to change its name, person, rhythm or day, skip a
+  round, remind whoever is late, or remove it as an admin. The ring still completes it.
+- An invitation link opens in the native app when it is installed. It names the flat and who invited
+  you, and after signing up you are back at the invitation, even if you closed the app in between.
+- Native app: a switch under "Flat and account" turns on notifications for this phone in all your
+  flats. A tap opens the chore, the expense or the list in the right flat, and signing out stops
+  them. An app built without push has no switch, and with a server without push it says so.
+- The native app has a page for each person in the flat. On your own you change your name or leave
+  the flat; on someone else's an admin hands over the role or marks them as moved out.
+
 ### Changed
 
+- The native app shows older expenses itself, and opens the rest of ManaWG in the phone's own browser.
 - Pages show what is open or current, and the rest waits behind a row with its name and number: the
   activity on the start page, older expenses by month, chores more than a week ahead, and older weeks
   on the activity page. The tab bar names its five sections.
@@ -27,9 +60,16 @@ settled.
 
 ### Fixed
 
+- Signing out on all devices also stops the notifications on all of them. A browser gets them
+  again once you sign in on it, and the push switch shows whether this browser itself is registered,
+  not only whether any of your devices is.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.
+
+### Self-hosting
+
+- No manual step. The `setup` service applies the database migration on start.
 
 ## [0.5.1] - 2026-12-27
 
@@ -596,6 +636,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.6.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1
 [0.5.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0

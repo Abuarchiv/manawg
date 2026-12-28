@@ -91,7 +91,7 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 		'chat.mention',
 	]),
 	method: new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD']),
-	// HTTP status a push service answered a web-push send with (`WebPushError.statusCode`).
+	// HTTP status a push service answered a send with (`statusCode` of `WebPushError` and `NativePushError`).
 	pushStatus: new Set(Array.from({ length: 500 }, (_, index) => String(100 + index))),
 	// Machine reason in an Apple web-push error body (`{"reason":"BadJwtToken"}`); other bodies are dropped.
 	pushReason: new Set([
@@ -102,6 +102,20 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 		'TooManyRequests',
 		'Unregistered',
 		'VapidPkHashMismatch',
+		// APNs and FCM, for the native apps.
+		'BadDeviceToken',
+		'DeviceTokenNotForTopic',
+		'ExpiredToken',
+		'MissingProviderToken',
+		'TopicDisallowed',
+		'INVALID_ARGUMENT',
+		'PERMISSION_DENIED',
+		'QUOTA_EXCEEDED',
+		'SENDER_ID_MISMATCH',
+		'UNAUTHENTICATED',
+		'UNAVAILABLE',
+		'UNREGISTERED',
+		'invalid_grant',
 	]),
 	// Module whose offline queue failed to replay (`offline.page` of useSyncedCollection).
 	page: new Set(['chores', 'expenses', 'pinboard', 'shopping']),

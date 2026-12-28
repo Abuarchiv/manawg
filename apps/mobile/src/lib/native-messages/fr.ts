@@ -9,7 +9,7 @@ const fr: NativeMessages = {
 	monthDone: '{count, plural, one {# faite} many {# faites} other {# faites}}',
 	switchFlat: 'Changer de coloc',
 	openWeb: 'Plus d’options dans le navigateur',
-	openWebHint: 'Gérer les membres, exporter les données, supprimer le compte',
+	openWebHint: 'Chat, annonces, calendrier et plus',
 	remove: 'Retirer',
 	removeHint: 'Appuie longuement pour retirer',
 	shoppingEmpty: 'Qu’est-ce qui vous manque\u00a0?',
@@ -20,9 +20,11 @@ const fr: NativeMessages = {
 	everyDays: 'tous les {count} jours',
 	done: 'Terminé',
 	newExpense: 'Nouvelle dépense',
-	expenseOlder: 'Ouvrir les anciennes dépenses dans le navigateur',
+	expenseOlder: 'Afficher les anciennes dépenses',
 	expenseIncludeYourself:
 		'Si quelqu’un d’autre a payé, tu dois faire partie de la répartition. Coche-toi.',
+	expenseSplitLocked:
+		'Le montant et la répartition de cette dépense ne se modifient que dans le navigateur.',
 	expenseGone: 'Cette dépense n’existe plus.',
 	settleLine: '{direction, select, incoming {{name} te paie} other {Tu paies {name}}}',
 	settleRecord: '{direction, select, incoming {Marquer comme reçu} other {Marquer comme payé}}',
@@ -45,6 +47,7 @@ const fr: NativeMessages = {
 	choreLess: 'Réduire l’intervalle',
 	choreMore: 'Augmenter l’intervalle',
 	choreTitleMissing: 'Donne un nom à la tâche.',
+	choreEditsLost: 'Tes modifications non enregistrées de cette tâche seront perdues.',
 	choreAdded: '«\u00a0{title}\u00a0» est dans le planning ménage.',
 	choreFailed: 'Impossible de cocher «\u00a0{title}\u00a0»',
 	offline: 'Pas de connexion. Voici le dernier état connu.',
@@ -60,8 +63,15 @@ const fr: NativeMessages = {
 	codeSpam: 'Rien reçu\u00a0? Regarde dans les spams.',
 	codeWrong:
 		'Le code est incorrect ou a expiré. Vérifie-le ou demandes-en un nouveau dans un instant.',
+	passwordWrong:
+		'L’adresse e-mail ou le mot de passe est incorrect. Tu peux aussi te connecter avec un code.',
 	nameInFlat: 'Ton nom dans la coloc',
 	nameMissing: 'Saisis ton nom.',
+	leaveAlone:
+		'Il n’y a que toi dans la coloc. Tu ne pourras partir que lorsqu’une autre personne en fera partie.',
+	leaveAdmin:
+		'Cède d’abord le rôle d’admin\u00a0: sous «\u00a0Coloc et compte\u00a0», touche un coloc.',
+	nameChanged: 'Ton nom a changé entre-temps. Vérifie-le et enregistre à nouveau.',
 	yourFlats: 'Tes colocations',
 	noFlat: 'Pas encore de coloc',
 	lostFlat: 'Tu ne fais plus partie de la coloc «\u00a0{name}\u00a0».',
@@ -69,6 +79,42 @@ const fr: NativeMessages = {
 	linkPlaceholder: 'Lien d’invitation',
 	signOutFailed: 'La déconnexion a échoué. Vérifie ta connexion et réessaie.',
 	tagline: 'Pour les courses, le ménage et les dépenses.',
+	contact: 'Contact',
+	legalAndContact: 'Informations légales et contact',
+	deleteKeepsName:
+		'Ton nom reste sur les dépenses partagées, pour que les comptes des autres restent justes.',
+	report: 'Signaler',
+	reportIntro:
+		'Ton signalement est envoyé par e-mail à l’exploitant de ManaWG. Les autres membres de ta coloc ne sont pas prévenus.',
+	reportReason: 'Qu’est-ce qui ne va pas\u00a0?',
+	reportReasonMissing: 'Explique en quelques mots ce qui ne va pas.',
+	reportSent: 'Signalement envoyé',
+	reportSentHint: 'L’exploitant va l’examiner.',
+	reportFailed: 'Le signalement n’a pas pu être envoyé. Réessaie plus tard.',
+	reportGone: 'Cette entrée n’existe plus.',
+	reportHint: 'Appuie longuement pour signaler',
+	removeOrReportHint: 'Appuie longuement pour retirer ou signaler',
+	hidden: 'Masqué',
+	hideTexts: 'Masquer les textes',
+	hideTextsHint: 'Seulement pour toi dans cette appli, les notifications les affichent toujours',
+	showTexts: 'Afficher à nouveau les textes',
+	textBlocked: 'Le texte contient une insulte. Écris-le autrement.',
+	push: 'Notifications sur ce téléphone',
+	pushHint: 'Sur les tâches, les courses, les dépenses et les nouveaux colocs',
+	pushTwice:
+		'Tu reçois les notifications en double\u00a0? Supprime l’appli web ManaWG de l’écran d’accueil.',
+	pushBlocked: 'Les réglages de ce téléphone n’autorisent pas les notifications de ManaWG.',
+	pushOpenSettings: 'Ouvrir les réglages',
+	pushNotOnServer: 'Le serveur de cette appli n’envoie pas de notifications aux téléphones.',
+	pushNoToken:
+		'Ce téléphone ne peut pas recevoir de notifications pour le moment. Réessaie plus tard.',
+	pushOnFailed: 'Impossible d’activer les notifications. Vérifie ta connexion et réessaie.',
+	pushOffFailed: 'Impossible de désactiver les notifications. Vérifie ta connexion et réessaie.',
+	pushChannel: 'Nouvelles de la coloc',
+	pushChannelQuiet: 'Nouvelles de la coloc, sans son',
+	updateTitle: 'Cette version est trop ancienne',
+	updateHint: 'Mets ManaWG à jour pour continuer. Tes données sont conservées.',
+	update: 'Mettre à jour',
 };
 
 export default fr;

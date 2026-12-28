@@ -14,10 +14,12 @@ import { usePeople } from '~/lib/people';
 import { useChores, useDashboard, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useCompleteChore } from '~/lib/use-complete-chore';
+import { useShownDashboard } from '~/lib/use-shown-dashboard';
 
 export default function Home() {
 	const flat = useFlat();
 	const dashboard = useDashboard();
+	const data = useShownDashboard(dashboard.data);
 	const chores = useChores();
 	const members = useMembers();
 	const { people, find } = usePeople();
@@ -35,7 +37,6 @@ export default function Home() {
 			skeleton={<HomeSkeleton />}
 		>
 			{() => {
-				const data = dashboard.data;
 				if (!data) return null;
 				const plan = chores.data?.chores ?? [];
 				const now = Date.now();
@@ -93,6 +94,11 @@ export default function Home() {
 				const absentees = new Map(
 					(data.absentMembers ?? []).flatMap(({ id, memberId }) => (id ? [[id, memberId]] : [])),
 				);
+				const authors = new Map(
+					data.myOpenAnnouncements.flatMap(({ id, authorMemberId }) =>
+						authorMemberId ? [[id, authorMemberId]] : [],
+					),
+				);
 				const takeable = items.some((item) => isFreeDueChore(item));
 
 				return (
@@ -123,6 +129,7 @@ export default function Home() {
 							items={rows}
 							chores={plan}
 							absentees={absentees}
+							authors={authors}
 							doneIds={doneIds}
 							onComplete={(target) => void complete(target)}
 							nameOf={(id) => find(id)?.name}

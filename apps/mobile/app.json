@@ -2,7 +2,7 @@
 	"expo": {
 		"name": "ManaWG",
 		"slug": "manawg",
-		"version": "0.1.0",
+		"version": "1.0.0",
 		"orientation": "portrait",
 		"icon": "./assets/icon.png",
 		"scheme": "manawg",
@@ -11,7 +11,8 @@
 			"icon": "./assets/AppIcon.icon",
 			"bundleIdentifier": "com.manawg.app",
 			"supportsTablet": false,
-			"config": { "usesNonExemptEncryption": false }
+			"config": { "usesNonExemptEncryption": false },
+			"infoPlist": { "UIViewControllerBasedStatusBarAppearance": false }
 		},
 		"android": {
 			"package": "com.manawg.app",
@@ -19,7 +20,8 @@
 			"blockedPermissions": [
 				"android.permission.SYSTEM_ALERT_WINDOW",
 				"android.permission.READ_EXTERNAL_STORAGE",
-				"android.permission.WRITE_EXTERNAL_STORAGE"
+				"android.permission.WRITE_EXTERNAL_STORAGE",
+				"com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
 			],
 			"adaptiveIcon": {
 				"foregroundImage": "./assets/icon-foreground.png",
@@ -30,7 +32,10 @@
 		"web": { "output": "single" },
 		"plugins": [
 			"expo-router",
-			"expo-localization",
+			[
+				"expo-localization",
+				{ "supportedLocales": ["en", "de", "es", "fr", "it", "nl", "pl", "pt", "tr"] }
+			],
 			[
 				"expo-splash-screen",
 				{

@@ -3,7 +3,7 @@
 // iOS lights that document itself. Everywhere else the glass is part of the picture, so the colours
 // and edges below follow what Icon Composer renders.
 // Run: node scripts/generate-brand-assets.mjs
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
@@ -179,7 +179,10 @@ await writeFile(
 		.toBuffer(),
 );
 // Android masks a notification badge by its alpha channel, so it is the bare white mark on transparency.
-await png(resolve(publicDir, 'badge-96.png'), onClear(96, 96, centre(96, 0.8, plain(22))), 96);
+const badgePath = resolve(publicDir, 'badge-96.png');
+await png(badgePath, onClear(96, 96, centre(96, 0.8, plain(22))), 96);
+// The Android app shows the same badge.
+await copyFile(badgePath, resolve(mobileDir, 'notification-icon.png'));
 process.stdout.write(
 	'Generated the icons, the preview mark, the head of the mails and the notification badge.\n',
 );

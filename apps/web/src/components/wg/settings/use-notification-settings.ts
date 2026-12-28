@@ -14,7 +14,7 @@ import type {
 	ChatNotifyLevel,
 	ChoreReminderLeadDays,
 } from '@/core/notifications/notification-preferences';
-import { isPushOptedOut } from '@/core/notifications/push-priming';
+import { isPushHandoverDue, isPushOptedOut } from '@/core/notifications/push-priming';
 import {
 	currentKeySubscription,
 	type PushDeviceState,
@@ -29,10 +29,12 @@ import {
 } from '@/core/notifications/web-push-errors';
 import { useMessage } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
+import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 import type { Thing } from '@/shared/things';
 
 export interface NotificationStatus {
 	pushOptIn: boolean;
+	deviceRegistered?: boolean;
 	notifyAnnouncements: boolean;
 	notifyChores: boolean;
 	notifyExpenses: boolean;
@@ -128,8 +130,10 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		loadStatusRequestIdRef.current = requestId;
 		setLoadingStatus(true);
 		await saveQueue;
+		const { endpoint } = await readPushDeviceState();
 		const res = await apiFetch<NotificationStatus>(`/api/wg/${encodedCode}/notifications`, {
 			memberId,
+			...(endpoint ? { headers: { [PUSH_ENDPOINT_HEADER]: endpoint } } : {}),
 		});
 		if (requestId !== loadStatusRequestIdRef.current) return;
 
@@ -190,11 +194,12 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		};
 	}, [refreshDevice]);
 
-	// Reconcile server opt-in when the browser still has a live push subscription.
+	// Reconcile the server when the browser still has a live push subscription.
+	const handoverDue = status !== null && isPushHandoverDue(status);
 	useEffect(() => {
 		let cancelled = false;
 		async function syncPushSubscriptionState(): Promise<void> {
-			if (status?.pushOptIn !== false) return;
+			if (!handoverDue) return;
 			// An explicit "off" on this device must not be undone by a subscription another WG keeps.
 			if (isPushOptedOut(memberId)) return;
 			const resyncKey = `${code}:${memberId}`;
@@ -215,9 +220,7 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 			try {
 				await persistExistingWebPushSubscription(code, memberId, subscription);
 				if (cancelled) return;
-				setStatus((prev) =>
-					prev && prev.pushOptIn === false ? { ...prev, pushOptIn: true } : prev,
-				);
+				setStatus((prev) => prev && { ...prev, pushOptIn: true, deviceRegistered: true });
 			} catch (err) {
 				if (!cancelled) toast.error(renderRef.current(formatPushActivationError(err)));
 			}
@@ -226,7 +229,7 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		return () => {
 			cancelled = true;
 		};
-	}, [code, memberId, status?.pushOptIn, toast]);
+	}, [code, memberId, handoverDue, toast]);
 
 	async function activatePush() {
 		if (pendingRef.current) return;
@@ -234,7 +237,7 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		setPending('push');
 		try {
 			await subscribeWebPush(code, memberId);
-			setStatus((prev) => (prev ? { ...prev, pushOptIn: true } : prev));
+			setStatus((prev) => prev && { ...prev, pushOptIn: true, deviceRegistered: true });
 			toast.success(t('pushOn'));
 		} catch (err) {
 			toast.error(m(formatPushActivationError(err)));
@@ -370,7 +373,7 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 	}
 
 	// The server flag belongs to the member; only a live subscription means this device gets pushes.
-	const pushActive = !!status?.pushOptIn && (device === null || device.hasSubscription);
+	const pushActive = status !== null && !handoverDue && (device === null || !!device.endpoint);
 	const pushBlocked = device?.permission === 'denied';
 	const pushUnsupported = device?.supported === false;
 
