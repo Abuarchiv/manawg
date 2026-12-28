@@ -207,6 +207,7 @@ export default {
 		anonymousLine: 'Davet edildin',
 		haveAccount: 'Zaten bir hesabım var',
 		invalidTitle: 'Davet geçersiz',
+		toFlats: 'Evlerine git',
 		heading: 'Davet',
 		checkFailed: 'Davet şu anda kontrol edilemedi.',
 		recheck: 'Yeniden kontrol et',

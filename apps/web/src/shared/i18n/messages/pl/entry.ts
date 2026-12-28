@@ -209,6 +209,7 @@ export default {
 		anonymousLine: 'Masz zaproszenie',
 		haveAccount: 'Mam już konto',
 		invalidTitle: 'Zaproszenie nieważne',
+		toFlats: 'Do twoich mieszkań',
 		heading: 'Zaproszenie',
 		checkFailed: 'Nie udało się teraz sprawdzić zaproszenia.',
 		recheck: 'Sprawdź ponownie',

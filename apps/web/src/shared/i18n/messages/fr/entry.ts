@@ -211,6 +211,7 @@ export default {
 		anonymousLine: 'Tu as une invitation',
 		haveAccount: 'J’ai déjà un compte',
 		invalidTitle: 'Invitation non valide',
+		toFlats: 'Aller à tes colocations',
 		heading: 'Invitation',
 		checkFailed: 'Impossible de vérifier l’invitation pour le moment.',
 		recheck: 'Revérifier',
