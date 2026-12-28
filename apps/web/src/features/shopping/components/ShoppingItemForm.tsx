@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { type ComponentProps, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -14,6 +14,7 @@ import {
 import { MoreIcon, TrashIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { LEAD_BOX } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
@@ -30,27 +31,9 @@ import { NAME_MAX, QUANTITY_MAX } from './constants';
 import { GroceryPhoto } from './GroceryPhoto';
 import type { ShoppingRowProps } from './ShoppingItemTile';
 
-function Field({
-	label,
-	className,
-	...input
-}: { label: string; id: string } & ComponentProps<typeof Input>) {
-	return (
-		<label
-			htmlFor={input.id}
-			className={cn(
-				'flex min-w-0 cursor-text flex-col rounded-lg bg-secondary px-4 pt-2.5 pb-2 focus-within:ring-2 focus-within:ring-ring',
-				className,
-			)}
-		>
-			<span className="text-xs text-muted-foreground">{label}</span>
-			<Input
-				{...input}
-				className="h-8 rounded-none border-0 bg-transparent px-0 font-semibold focus-visible:ring-0"
-			/>
-		</label>
-	);
-}
+const FIELD =
+	'flex min-w-0 cursor-text flex-col rounded-lg bg-secondary px-4 pt-2.5 pb-2 focus-within:ring-2 focus-within:ring-ring';
+const FIELD_INPUT = 'rounded-none border-0 bg-transparent px-0 font-semibold focus-visible:ring-0';
 
 /**
  * Sheet of one item: its photo, name and amount to change right there, who added or bought it.
@@ -163,26 +146,40 @@ export function ShoppingItemForm({
 					<GroceryPhoto name={form.name.trim() || opened.name} box={LEAD_BOX} />
 				</div>
 				<div className="mt-3 flex flex-col gap-2">
-					<Field
-						id={`shopping-${item.id}-name`}
-						label={t('name')}
-						value={form.name}
-						onChange={(event) => form.setName(event.target.value)}
-						maxLength={NAME_MAX}
-						disabled={form.saving}
-						enterKeyHint="next"
-						required
-						className="[&_input]:text-xl!"
-					/>
-					<Field
-						id={`shopping-${item.id}-quantity`}
-						label={t('quantity')}
-						value={form.quantity}
-						onChange={(event) => form.setQuantity(event.target.value)}
-						maxLength={QUANTITY_MAX}
-						disabled={form.saving}
-						enterKeyHint="done"
-					/>
+					<label htmlFor={`shopping-${item.id}-name`} className={FIELD}>
+						<span className="text-xs text-muted-foreground">{t('name')}</span>
+						{/* Grows with a long name, but stays one line of text. */}
+						<Textarea
+							id={`shopping-${item.id}-name`}
+							// The label around it would also read out the text of the field.
+							aria-label={t('name')}
+							rows={1}
+							value={form.name}
+							onChange={(event) => form.setName(event.target.value.replace(/\s*\n\s*/g, ' '))}
+							onKeyDown={(event) => {
+								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+								event.preventDefault();
+								event.currentTarget.form?.requestSubmit();
+							}}
+							maxLength={NAME_MAX}
+							disabled={form.saving}
+							enterKeyHint="done"
+							required
+							className={cn(FIELD_INPUT, 'min-h-8 resize-none py-0.5 text-xl')}
+						/>
+					</label>
+					<label htmlFor={`shopping-${item.id}-quantity`} className={FIELD}>
+						<span className="text-xs text-muted-foreground">{t('quantity')}</span>
+						<Input
+							id={`shopping-${item.id}-quantity`}
+							value={form.quantity}
+							onChange={(event) => form.setQuantity(event.target.value)}
+							maxLength={QUANTITY_MAX}
+							disabled={form.saving}
+							enterKeyHint="done"
+							className={cn(FIELD_INPUT, 'h-8')}
+						/>
+					</label>
 				</div>
 				<div className="mt-2 flex flex-col">
 					<DetailRow label={t('addedBy')}>{person(item.addedByMemberId, adder)}</DetailRow>

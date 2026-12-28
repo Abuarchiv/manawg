@@ -315,6 +315,8 @@ export function useShoppingAdd({
 		const next = value.replace(/^\s+/, '');
 		nameValueRef.current = next;
 		setNewName(next);
+		// The message was about the text before.
+		setAddError(null);
 	});
 	const submit = useStableCallback((): void => void add());
 

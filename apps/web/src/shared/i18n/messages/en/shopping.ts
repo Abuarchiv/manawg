@@ -92,8 +92,8 @@ export default {
 		addAria: 'Add item',
 	},
 	receipt: {
-		inCart: '{count, number} bought',
-		cta: 'Record expense',
+		inCart: '{count, number} in basket',
+		cta: 'Add expense',
 		dismiss: 'Not now',
 		description: 'Shopping: {names}',
 	},

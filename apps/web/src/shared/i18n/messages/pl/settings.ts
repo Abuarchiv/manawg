@@ -110,13 +110,16 @@ export default {
 	signOut: {
 		account: 'Wyloguj się z konta',
 		everywhere: 'Wyloguj się na wszystkich urządzeniach',
+		everywhereTitle: 'Wylogować się na wszystkich urządzeniach?',
+		everywhereText: 'Potem trzeba będzie zalogować się wszędzie na nowo, także na tym urządzeniu.',
+		everywhereConfirm: 'Wyloguj wszędzie',
 		pending: 'Wylogowywanie…',
 		failed: 'Nie udało się wylogować z konta. Spróbuj ponownie.',
 		pushNotice:
 			'Wylogowano, ale nie udało się niezawodnie wyłączyć powiadomień push w tej przeglądarce. Wyłącz powiadomienia tej witryny w ustawieniach przeglądarki.',
 	},
 	accountWgs: {
-		title: 'Twoje mieszkania',
+		title: 'Twoje inne mieszkania',
 		addAnother: 'Utwórz kolejne mieszkanie lub dołącz',
 	},
 	invites: {

@@ -86,7 +86,7 @@ export function LineFace({
 					<span
 						data-slot="item-title"
 						className={cn(
-							'line-clamp-2 text-body font-semibold [overflow-wrap:break-word]',
+							'line-clamp-3 text-body font-semibold [overflow-wrap:break-word]',
 							hyphenated(chore.title),
 						)}
 					>

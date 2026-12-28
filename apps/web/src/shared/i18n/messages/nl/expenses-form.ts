@@ -96,7 +96,7 @@ export default {
 		amount: 'Het bedrag klopt nog niet.',
 		open: 'Nog {amount} te verdelen',
 		tooMuch: '{amount} te veel',
-		ownShare: 'Jouw deel ontbreekt, omdat {payer} heeft betaald.',
+		ownShare: 'Zonder een deel van jou kan alleen {payer} dit invoeren.',
 		uploading: 'De bon wordt nog geladen.',
 	},
 	intervals: {

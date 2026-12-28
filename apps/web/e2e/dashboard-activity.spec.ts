@@ -98,4 +98,30 @@ test.describe('activity feed', () => {
 		await page.getByRole('searchbox').fill('zzz-kein-treffer');
 		await expect(page.getByText('Durchsucht: alles seit dem 20. Oktober')).toBeVisible();
 	});
+
+	test('a filter chosen in the sheet is still there after a visit to another page', async ({
+		page,
+	}) => {
+		const base = `/api/wg/${FIXTURE_WG.shareCode}`;
+		await setupMember(page);
+		await mockUnreadCount(page, base);
+		await page.route(`**${base}/activity?*`, (route) =>
+			route.fulfill({ json: { items: entries(5), reminders: [] } }),
+		);
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/activity`);
+		await page.getByRole('button', { name: 'Filter', exact: true }).click();
+		const sheet = page.getByRole('dialog');
+		await sheet.getByRole('button', { name: FIXTURE_WG.memberName, exact: true }).click();
+		await sheet.getByRole('button', { name: /zeigen$/ }).click();
+		await expect(sheet).toBeHidden();
+		// The sheet had an entry of its own in the history, which is gone now.
+		await expect.poll(() => page.evaluate(() => history.state?.overlayId)).toBeUndefined();
+
+		await page.getByRole('navigation').getByRole('link', { name: 'Geld' }).click();
+		await expect(page).toHaveURL(/\/expenses$/);
+		await page.goBack();
+		await expect(
+			page.getByRole('button', { name: `Filter ${FIXTURE_WG.memberName} entfernen` }),
+		).toBeVisible();
+	});
 });

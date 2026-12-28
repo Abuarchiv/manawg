@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerDescription } from '@/components/ui/drawer';
 import { CloseIcon } from '@/components/ui/icons';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { buildDraftKey, readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
 import type { CreateEventPayload } from '@/features/events/calendar-page-model';
 import { EventForm } from '@/features/events/components/EventForm';
 import { type EventTemplate, EventTemplates } from '@/features/events/components/EventTemplates';
@@ -39,6 +41,8 @@ export function EventCreateModal({
 	const t = useTranslations('events');
 	const render = useMessage();
 	const locale = useLocale() as Locale;
+	const { wg, identity } = useWg();
+	const draftKey = buildDraftKey(wg.shareCode, identity.memberId, 'event');
 	const form = useEventForm('event-create', EMPTY_EVENT);
 	const { values, change } = form;
 	const { title, startsAt, endsAt, allDay } = values;
@@ -95,8 +99,22 @@ export function EventCreateModal({
 		// An untouched draft follows the newly chosen day, a started one is kept.
 		const untouched = { ...values, startsAt: '' };
 		const pristine = Object.values(untouched).every((value) => !value);
-		if (pristine) reset({ ...values, startsAt: suggest(defaultDate) });
+		if (!pristine) return;
+		const draft = readDraft(draftKey) as Partial<typeof values> | null;
+		// A start that has passed in the meantime is of no use.
+		reset(
+			draft?.startsAt && draft.startsAt > toDatetimeLocalValue(new Date())
+				? { ...EMPTY_EVENT, ...draft }
+				: { ...values, ...draft, startsAt: suggest(defaultDate), endsAt: '' },
+		);
 	}, [open, defaultDay]);
+
+	// After the effect above, which has read the draft by then.
+	useEffect(() => {
+		if (!open) return;
+		if (values.title || values.location || values.description) writeDraft(draftKey, { ...values });
+		else removeDraft(draftKey);
+	}, [open, values, draftKey]);
 
 	function startOn(day: string): string {
 		return !fromTitle?.titleTime && startsAt === suggestedRef.current
@@ -123,6 +141,7 @@ export function EventCreateModal({
 				recurrence: freq ? formatRecurrenceRule({ freq, interval: 1 }) : null,
 			});
 			reset(EMPTY_EVENT);
+			removeDraft(draftKey);
 		} catch (error) {
 			setServerError(error instanceof Error ? error.message : t('create.saveFailed'));
 		} finally {

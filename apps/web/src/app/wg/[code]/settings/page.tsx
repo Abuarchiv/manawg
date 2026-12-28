@@ -23,6 +23,7 @@ import { apiFetch } from '@/core/infra/api-client';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
+import { whenOnline } from '@/shared/lib/when-online';
 import { storyThings } from '../_components/story-things';
 import { useMemberFacts } from './use-member-facts';
 
@@ -53,25 +54,34 @@ const loadNotificationSection = () => import('@/components/wg/settings/Notificat
 const loadAccessTab = () => import('@/components/wg/settings/AccessTab');
 const loadDataTab = () => import('@/components/wg/settings/DataTab');
 
-const ProfileTab = dynamic(() => loadProfileTab().then((m) => m.ProfileTab), {
-	ssr: false,
-	loading: tabFallback,
-});
-const NotificationSection = dynamic(
-	() => loadNotificationSection().then((m) => m.NotificationSection),
+const ProfileTab = dynamic(
+	whenOnline(() => loadProfileTab().then((m) => m.ProfileTab)),
 	{
 		ssr: false,
 		loading: tabFallback,
 	},
 );
-const AccessTab = dynamic(() => loadAccessTab().then((m) => m.AccessTab), {
-	ssr: false,
-	loading: tabFallback,
-});
-const DataTab = dynamic(() => loadDataTab().then((m) => m.DataTab), {
-	ssr: false,
-	loading: tabFallback,
-});
+const NotificationSection = dynamic(
+	whenOnline(() => loadNotificationSection().then((m) => m.NotificationSection)),
+	{
+		ssr: false,
+		loading: tabFallback,
+	},
+);
+const AccessTab = dynamic(
+	whenOnline(() => loadAccessTab().then((m) => m.AccessTab)),
+	{
+		ssr: false,
+		loading: tabFallback,
+	},
+);
+const DataTab = dynamic(
+	whenOnline(() => loadDataTab().then((m) => m.DataTab)),
+	{
+		ssr: false,
+		loading: tabFallback,
+	},
+);
 
 export default function SettingsPage() {
 	const locale = useLocale() as Locale;
@@ -163,7 +173,7 @@ export default function SettingsPage() {
 					className="flex min-w-0 flex-col gap-8 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
 				>
 					{activeTab === 'profile' && (
-						<ProfileTab onInvite={inviteLink.start} onOpenMember={setOpenMemberId} />
+						<ProfileTab wg={wg} onInvite={inviteLink.start} onOpenMember={setOpenMemberId} />
 					)}
 
 					{activeTab === 'notifications' && (

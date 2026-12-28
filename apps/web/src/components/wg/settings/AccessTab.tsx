@@ -4,16 +4,16 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useGoogleSignIn } from '@/components/auth/google-sign-in';
 import { SocialLoginButtons, type SocialProvider } from '@/components/auth/SocialLoginButtons';
+import { ThingPhoto } from '@/components/ui/thing';
 import type { OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountSignOutSection } from '@/components/wg/settings/AccountSignOutSection';
-import { AccountWgsSection } from '@/components/wg/settings/AccountWgsSection';
 import { AgentsSection } from '@/components/wg/settings/AgentsSection';
 import { DangerZoneSection } from '@/components/wg/settings/DangerZoneSection';
 import { EmailChangeRow } from '@/components/wg/settings/EmailChangeRow';
 import { InvitesSection } from '@/components/wg/settings/InvitesSection';
 import { MovedOutSection } from '@/components/wg/settings/MovedOutSection';
 import { PasswordChangeRow } from '@/components/wg/settings/PasswordChangeRow';
-import { Group, Row } from '@/components/wg/settings/rows';
+import { Group, Row, RowLink } from '@/components/wg/settings/rows';
 import type { InviteLink } from '@/components/wg/settings/use-invite-link';
 import type { Member, WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
@@ -70,6 +70,7 @@ function usePasswordAccountEmail(): string | null {
 
 export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTabProps) {
 	const t = useTranslations('settings.accessTab');
+	const tWgs = useTranslations('settings.accountWgs');
 	const googleSignIn = useGoogleSignIn();
 	const googleLinked = useGoogleLinked();
 	const accountEmail = usePasswordAccountEmail();
@@ -100,7 +101,17 @@ export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTa
 					<AccountSignOutSection wg={wg} identity={identity} />
 				</div>
 			</Group>
-			<AccountWgsSection wg={wg} />
+			<Group title={tWgs('title')}>
+				<RowLink
+					href="/login"
+					lead={
+						<span className="flex size-10 shrink-0 items-center justify-center">
+							<ThingPhoto thing="box" box={44} />
+						</span>
+					}
+					label={tWgs('addAnother')}
+				/>
+			</Group>
 			<AgentsSection memberId={identity.memberId} />
 			<DangerZoneSection wg={wg} members={members} identity={identity} debts={debts} />
 		</>

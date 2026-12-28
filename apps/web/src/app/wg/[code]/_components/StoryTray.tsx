@@ -13,6 +13,7 @@ import { buildStories, type MemberStories } from '@/composition/stories';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import { thingRatio } from '@/shared/things';
 import type { Replies } from '../_hooks/use-replies';
 import { useSeenStories } from '../_hooks/use-seen-stories';
@@ -21,7 +22,7 @@ import { storyThings } from './story-things';
 
 // Opened by a tap; the start page should not pay for it.
 const loadViewer = () => import('./StoryViewer').then((m) => m.StoryViewer);
-const StoryViewer = dynamic(loadViewer, {
+const StoryViewer = dynamic(whenOnline(loadViewer), {
 	ssr: false,
 });
 
@@ -111,9 +112,7 @@ export function StoryTray({
 													: { box: 50 })}
 											/>
 										) : (
-											<span className="text-xl leading-none font-bold">
-												{story?.postKind === 'question' ? '?' : '…'}
-											</span>
+											<MemberAvatar name={person.name} size={58} />
 										)}
 									</span>
 								</span>

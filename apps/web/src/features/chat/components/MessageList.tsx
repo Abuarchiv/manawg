@@ -27,6 +27,8 @@ import { SystemMessage } from './SystemMessage';
 interface MessageListProps {
 	/** Everything the server has, and after it what is still on its way there. */
 	messages: BubbleMessage[];
+	/** What some of them answer, from pages that are not loaded. */
+	quoted: readonly BubbleMessage[];
 	/** A message keeps its list key when the server gives it an id of its own. */
 	listKey: (messageId: string) => string;
 	members: readonly MemberRef[];
@@ -90,6 +92,7 @@ function continuesRun(
 
 export function MessageList({
 	messages,
+	quoted,
 	listKey,
 	members,
 	currentMemberId,
@@ -249,7 +252,9 @@ export function MessageList({
 					POSTERS_IN_A_ROW;
 			const isOwn = message.senderMemberId === currentMemberId;
 			const replyTo = message.replyToMessageId
-				? (messagesById.get(message.replyToMessageId) ?? null)
+				? (messagesById.get(message.replyToMessageId) ??
+					quoted.find(({ id }) => id === message.replyToMessageId) ??
+					null)
 				: null;
 			return (
 				<MessageScrollerItem

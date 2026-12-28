@@ -26,6 +26,7 @@ const tx = {
 mock.module('@/core/audit', { namedExports: { recordAuditEvent: async () => undefined } });
 mock.module('@/core/db', {
 	namedExports: {
+		announcements: {},
 		CHORE_RECURRENCE_TYPES: ['days', 'months'],
 		choreCompletions: {},
 		chores,

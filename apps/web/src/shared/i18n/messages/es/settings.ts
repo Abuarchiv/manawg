@@ -113,13 +113,16 @@ export default {
 	signOut: {
 		account: 'Cerrar sesión de la cuenta',
 		everywhere: 'Cerrar sesión en todos los dispositivos',
+		everywhereTitle: '¿Cerrar sesión en todos los dispositivos?',
+		everywhereText: 'Tendrás que volver a iniciar sesión en todos, también en este.',
+		everywhereConfirm: 'Cerrar en todos',
 		pending: 'Cerrando sesión…',
 		failed: 'No se ha podido cerrar la sesión de tu cuenta. Inténtalo de nuevo.',
 		pushNotice:
 			'Has cerrado sesión, pero no se han podido desactivar las notificaciones push de forma fiable en este navegador. Desactiva las notificaciones del sitio web en los ajustes del navegador.',
 	},
 	accountWgs: {
-		title: 'Tus pisos',
+		title: 'Tus otros pisos',
 		addAnother: 'Crear otro piso o unirte a uno',
 	},
 	invites: {

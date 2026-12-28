@@ -99,7 +99,8 @@ export default {
 		amount: 'Le montant n’est pas encore correct.',
 		open: 'Il reste {amount}',
 		tooMuch: '{amount} en trop',
-		ownShare: 'Ta part manque, car {payer} a payé.',
+		ownShare:
+			'Sans part à ton nom, seule la personne qui a payé ({payer}) peut saisir cette dépense.',
 		uploading: 'Le justificatif est encore en cours d’envoi.',
 	},
 	intervals: {

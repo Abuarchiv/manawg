@@ -14,6 +14,7 @@ import type { Message } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import type { MemberInfo } from '@/shared/lib/member-types';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import { AnnouncementActions, type PostMain } from './AnnouncementActions';
 import { AnnouncementActionsMenu } from './AnnouncementActionsMenu';
 import { AnnouncementBody } from './AnnouncementBody';
@@ -27,12 +28,12 @@ import { useCommentDraft } from './use-comment-draft';
 import { tapCounts, usePostActions } from './use-post-actions';
 
 const loadThread = () => import('./AnnouncementThread').then((module) => module.AnnouncementThread);
-const AnnouncementThread = dynamic(loadThread, { ssr: false });
+const AnnouncementThread = dynamic(whenOnline(loadThread), { ssr: false });
 const loadEdit = () =>
 	import('./AnnouncementEditDrawer').then((module) => module.AnnouncementEditDrawer);
-const AnnouncementEditDrawer = dynamic(loadEdit, { ssr: false });
+const AnnouncementEditDrawer = dynamic(whenOnline(loadEdit), { ssr: false });
 const loadReuse = () => import('./PostReuseSheet').then((module) => module.PostReuseSheet);
-const PostReuseSheet = dynamic(loadReuse, { ssr: false });
+const PostReuseSheet = dynamic(whenOnline(loadReuse), { ssr: false });
 
 interface AnnouncementCardProps {
 	announcement: Announcement;
@@ -211,12 +212,14 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	return (
 		<m.li
 			id={`announcement-${announcement.id}`}
+			// Takes the focus when the post comes back to the board.
+			tabIndex={-1}
 			aria-busy={busy}
 			initial={{ height: 0, opacity: 0 }}
 			animate={{ height: 'auto', opacity: 1 }}
 			exit={{ height: 0, opacity: 0 }}
 			transition={{ duration: 0.24, ease: [0.3, 0, 0.1, 1] }}
-			className="scroll-mt-24 overflow-hidden"
+			className="scroll-mt-24 overflow-hidden outline-none"
 		>
 			<SwipeRow
 				right={actions.mainSwipe()}

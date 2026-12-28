@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { cn } from '@/shared/lib/cn';
 
-/** The people of the flat side by side; more than fit are swiped along. */
+/** The people of the flat side by side; more than fit stand in a second row. */
 export function PersonStrip({ children, label }: { children: ReactNode; label?: string }) {
 	return (
 		<ul
 			aria-label={label}
-			className="-mx-5 flex gap-1 overflow-x-auto overscroll-x-contain px-5 py-1 [scrollbar-width:none]"
+			className="-mx-2 grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-x-1 gap-y-2 py-1"
 		>
 			{children}
 		</ul>
@@ -26,7 +26,7 @@ export function PersonField({
 }) {
 	const Field = onOpen ? 'button' : 'span';
 	return (
-		<li className="flex min-w-17 flex-1 basis-0">
+		<li className="flex min-w-0">
 			<Field
 				{...(onOpen && {
 					type: 'button' as const,

@@ -57,7 +57,9 @@ export default {
 	debtSettled: {
 		title: 'Ödeşme kaydedildi',
 		received: '{actorName} senden {amount} aldığını onayladı.',
-		paid: '{actorName} sana {amount} ödedi. Bu doğru değilse Giderler bölümünü açıp oradan itiraz et.',
+		paid: '{actorName} sana {amount} ödedi. Bu doğru değilse gideri aç ve payı yeniden açık olarak işaretle.',
+		paidCash:
+			'{actorName} sana {amount} ödedi. Bu doğru değilse ödemeyi Para > Nakit ödemeler altında iptal et.',
 	},
 	paymentVoided: {
 		title: 'Nakit ödeme iptal edildi',

@@ -92,7 +92,7 @@ export function BubbleBody({
 			<div
 				// The transparent border shows up in forced colors, where the fills drop out.
 				className={cn(
-					'relative isolate w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.375rem]',
+					'relative w-fit max-w-full min-w-0 rounded-[1.25rem] border border-transparent text-base leading-[1.375rem]',
 					hasReactions && 'pb-1.5',
 					isEmoji
 						? [styles.quiet, isOwn && '[--edge:80%] [--fill:32%]']
@@ -188,7 +188,7 @@ function BubbleMeta({
 			className={cn(
 				'flex w-fit items-center gap-1 text-xs leading-4 whitespace-nowrap',
 				META[on],
-				on === 'bubble' && (isOwn ? 'text-on-brand/75' : 'text-foreground/75'),
+				on === 'bubble' && (isOwn ? 'text-on-brand/75 dark:text-on-brand' : 'text-foreground/75'),
 			)}
 		>
 			{editedAt && <span>{t('edited')}</span>}

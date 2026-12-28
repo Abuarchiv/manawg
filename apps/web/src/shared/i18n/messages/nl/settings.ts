@@ -111,13 +111,16 @@ export default {
 	signOut: {
 		account: 'Uitloggen bij account',
 		everywhere: 'Uitloggen op alle apparaten',
+		everywhereTitle: 'Uitloggen op alle apparaten?',
+		everywhereText: 'Je moet daarna overal opnieuw inloggen, ook op dit apparaat.',
+		everywhereConfirm: 'Overal uitloggen',
 		pending: 'Uitloggen…',
 		failed: 'Uitloggen bij je account is niet gelukt. Probeer het opnieuw.',
 		pushNotice:
 			'Je bent uitgelogd, maar push kon in deze browser niet betrouwbaar worden uitgezet. Zet websitemeldingen uit in de browserinstellingen.',
 	},
 	accountWgs: {
-		title: 'Je huizen',
+		title: 'Je andere huizen',
 		addAnother: 'Nog een huis aanmaken of eraan deelnemen',
 	},
 	invites: {

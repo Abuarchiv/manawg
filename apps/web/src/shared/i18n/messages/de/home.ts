@@ -17,6 +17,7 @@ export default {
 		noticeboardOpen: 'Pinnwand offen',
 		recurringDue: 'Fixkosten, {due}',
 		recurring: 'Fixkosten',
+		recurringSum: '{self, select, yes {Du zahlst {amount}} other {{name} zahlt {amount}}}, {due}',
 		youOwe: 'Du schuldest',
 		youGet: 'Du bekommst',
 		fromPeople: 'von {names}',

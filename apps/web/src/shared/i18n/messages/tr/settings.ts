@@ -110,13 +110,16 @@ export default {
 	signOut: {
 		account: 'Hesaptan çıkış yap',
 		everywhere: 'Tüm cihazlarda çıkış yap',
+		everywhereTitle: 'Tüm cihazlarda çıkış yapılsın mı?',
+		everywhereText: 'Bu cihaz dahil her yerde yeniden giriş yapman gerekecek.',
+		everywhereConfirm: 'Her yerde çıkış yap',
 		pending: 'Çıkış yapılıyor…',
 		failed: 'Hesaptan çıkış yapılamadı. Tekrar dene.',
 		pushNotice:
 			'Çıkış yaptın ancak bu tarayıcıda anlık bildirimler güvenli biçimde kapatılamadı. Tarayıcı ayarlarından site bildirimlerini kapat.',
 	},
 	accountWgs: {
-		title: 'Evlerin',
+		title: 'Diğer evlerin',
 		addAnother: 'Başka bir ev kur veya eve katıl',
 	},
 	invites: {

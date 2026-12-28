@@ -6,6 +6,7 @@ import type { AbsenceInput } from '@/features/chores/absence';
 import type {
 	AbsenceListResponse,
 	Chore,
+	ChoreCompletion,
 	ChoreListResponse,
 } from '@/features/chores/components/chore-types';
 import { useMessage } from '@/shared/i18n/message';
@@ -18,6 +19,7 @@ interface ChoresDataParams {
 }
 
 const NO_COMPLETIONS: Record<string, number> = {};
+const NOTHING_DONE: ChoreCompletion[] = [];
 
 /**
  * The chore plan and the absences, synced together: one load, poll and offline replay refreshes
@@ -82,6 +84,7 @@ export function useChoresData({
 	return {
 		items: chores.items,
 		monthCompletions: chores.data?.monthCompletions ?? NO_COMPLETIONS,
+		weekCompletions: chores.data?.weekCompletions ?? NOTHING_DONE,
 		absences: absences.items,
 		absencesLoaded: absences.data !== undefined,
 		// Only the chore list decides: an early absences answer must not show the empty state.

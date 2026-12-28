@@ -113,8 +113,9 @@ export function InviteClient({
 					{deadMessage}
 				</p>
 				<AskForNewLink />
-				<Link href="/login" className={cn(buttonVariants({ variant: 'quiet' }), 'mt-auto')}>
-					{t('invite.toFlats')}
+				{/* Most who end up here have no account yet, so no word of "your flats". */}
+				<Link href="/" className={cn(buttonVariants({ variant: 'quiet' }), 'mt-auto')}>
+					{t('offline.home')}
 				</Link>
 			</EntryFrame>
 		);

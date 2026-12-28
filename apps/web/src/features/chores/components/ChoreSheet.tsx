@@ -21,6 +21,7 @@ import {
 } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import { titleFit } from '@/features/chores/components/ChoreFace';
@@ -61,7 +62,6 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	completing: boolean;
 	/** The server confirmed the completion: the check draws itself, then the sheet leaves. */
 	completed: boolean;
-	swapRequested: boolean;
 	nextAssignee: NextAssignee | null;
 	/** Photo of the tapped row; it grows into the hero. */
 	photo: HTMLElement | null;
@@ -146,7 +146,6 @@ function SheetBody({
 	busy,
 	completing,
 	completed,
-	swapRequested,
 	nextAssignee,
 	photo,
 	...actions
@@ -158,6 +157,8 @@ function SheetBody({
 	const locale = useLocale() as Locale;
 	const cadence = capitalised(render(formatChoreCadence(chore.intervalDays, chore.recurrenceType)));
 	const checklist = noteChecklist(chore.notes);
+	// Without flatmates nobody is next and nobody can swap.
+	const alone = useWg().members.filter(({ active }) => active).length < 2;
 	return (
 		<>
 			<SheetBar
@@ -229,16 +230,18 @@ function SheetBody({
 							<NoteChecklist lines={checklist} />
 						</div>
 					)}
-					<DetailRow label={t('after')}>
-						{nextAssignee ? (
-							<>
-								<MemberAvatar name={nextAssignee.name} size={32} />
-								{nextAssignee.isSelf ? tRow('you') : nextAssignee.name}
-							</>
-						) : (
-							t('nobodyAvailable')
-						)}
-					</DetailRow>
+					{!alone && (
+						<DetailRow label={t('after')}>
+							{nextAssignee ? (
+								<>
+									<MemberAvatar name={nextAssignee.name} size={32} />
+									{nextAssignee.isSelf ? tRow('you') : nextAssignee.name}
+								</>
+							) : (
+								t('nobodyAvailable')
+							)}
+						</DetailRow>
+					)}
 					{chore.lastCompletedAt && chore.lastCompletedByName && (
 						<DetailRow label={t('last')}>
 							<MemberAvatar name={chore.lastCompletedByName} size={32} />
@@ -251,16 +254,18 @@ function SheetBody({
 				</div>
 			</div>
 			<DrawerFooter className="@container gap-3 px-[min(1.25rem,5vw)] pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-				<div className="flex flex-wrap gap-3">
+				<div className="flex flex-wrap gap-3 empty:hidden">
 					{isMine ? (
-						<Button
-							variant="secondary"
-							className={HALF}
-							disabled={busy || swapRequested}
-							onClick={() => actions.onSwap(chore)}
-						>
-							{t(swapRequested ? 'swapRequested' : 'swap')}
-						</Button>
+						!alone && (
+							<Button
+								variant="secondary"
+								className={HALF}
+								disabled={busy || chore.swapRequested}
+								onClick={() => actions.onSwap(chore)}
+							>
+								{t(chore.swapRequested ? 'swapRequested' : 'swap')}
+							</Button>
+						)
 					) : (
 						<>
 							<ChoreRemindButton chore={chore} name={assignee} className={HALF} />

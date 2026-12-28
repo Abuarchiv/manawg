@@ -8,6 +8,7 @@ import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { tellActivity } from '@/composition/stories';
 import { calendarDayDistance } from '@/features/chores/chore-status';
+import { whenOnline } from '@/shared/lib/when-online';
 import { useHomeChoreCompletion } from '../_hooks/use-home-chore-completion';
 import { useHomeData } from '../_hooks/use-home-data';
 import { useHomeView } from '../_hooks/use-home-view';
@@ -21,7 +22,7 @@ import { StoryTray } from './StoryTray';
 import { WgFeed } from './WgFeed';
 
 const PushPrimingPrompt = dynamic(
-	() => import('@/components/app/PushPrimingPrompt').then((m) => m.PushPrimingPrompt),
+	whenOnline(() => import('@/components/app/PushPrimingPrompt').then((m) => m.PushPrimingPrompt)),
 	{ ssr: false },
 );
 

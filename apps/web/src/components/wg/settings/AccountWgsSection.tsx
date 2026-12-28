@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { ThingPhoto, ThingTile } from '@/components/ui/thing';
+import { ThingTile } from '@/components/ui/thing';
 import { Group, RowLink } from '@/components/wg/settings/rows';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import { type AccountWg, fetchAccountWgs } from '@/core/infra/account-wgs';
 
-/** The account's other flats, so switching never needs the browser's back button. */
+/** The account's other flats, if there are any, so switching never needs the browser's back button. */
 export function AccountWgsSection({ wg }: { wg: WgSummary }) {
 	const t = useTranslations('settings.accountWgs');
 	const [others, setOthers] = useState<AccountWg[]>([]);
@@ -23,6 +23,7 @@ export function AccountWgsSection({ wg }: { wg: WgSummary }) {
 		};
 	}, [wg.shareCode]);
 
+	if (others.length === 0) return null;
 	return (
 		<Group title={t('title')}>
 			<div>
@@ -34,15 +35,6 @@ export function AccountWgsSection({ wg }: { wg: WgSummary }) {
 						label={other.name}
 					/>
 				))}
-				<RowLink
-					href="/login"
-					lead={
-						<span className="flex size-10 shrink-0 items-center justify-center">
-							<ThingPhoto thing="box" box={44} />
-						</span>
-					}
-					label={t('addAnother')}
-				/>
 			</div>
 		</Group>
 	);

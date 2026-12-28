@@ -15,6 +15,7 @@ export default {
 		nothingOpenTitle: 'Nothing open',
 		nothingOpenHint: 'Anything resolved or ticked off disappears from the noticeboard.',
 		listAria: 'Noticeboard posts',
+		bringBack: 'Put back on the noticeboard',
 		showMore: 'Show more ({count})',
 		continueDraft: 'Continue draft',
 		addPost: 'Add post',

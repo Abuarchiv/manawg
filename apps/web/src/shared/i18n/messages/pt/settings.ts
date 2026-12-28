@@ -111,13 +111,16 @@ export default {
 	signOut: {
 		account: 'Terminar sessão da conta',
 		everywhere: 'Terminar sessão em todos os dispositivos',
+		everywhereTitle: 'Terminar sessão em todos os dispositivos?',
+		everywhereText: 'Terás de voltar a iniciar sessão em todos, também neste.',
+		everywhereConfirm: 'Terminar em todos',
 		pending: 'A terminar sessão…',
 		failed: 'Não foi possível terminar a sessão. Tenta novamente.',
 		pushNotice:
 			'A sessão foi terminada, mas não foi possível desativar o push neste browser de forma segura. Desativa as notificações do site nas definições do browser.',
 	},
 	accountWgs: {
-		title: 'As tuas casas',
+		title: 'As tuas outras casas',
 		addAnother: 'Criar ou entrar noutra casa',
 	},
 	invites: {

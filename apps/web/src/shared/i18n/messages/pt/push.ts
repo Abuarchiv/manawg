@@ -57,7 +57,9 @@ export default {
 	debtSettled: {
 		title: 'Acerto registado',
 		received: '{actorName} confirmou que recebeu {amount} de ti.',
-		paid: '{actorName} pagou-te {amount}. Se não estiver certo, abre Despesas e contesta o pagamento lá.',
+		paid: '{actorName} pagou-te {amount}. Se não estiver certo, abre a despesa e volta a marcar a parte como por pagar.',
+		paidCash:
+			'{actorName} pagou-te {amount}. Se não estiver certo, anula o pagamento em Dinheiro > Pagamentos em dinheiro.',
 	},
 	paymentVoided: {
 		title: 'Pagamento em dinheiro anulado',

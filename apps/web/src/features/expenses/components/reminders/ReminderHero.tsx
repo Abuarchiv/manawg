@@ -11,8 +11,9 @@ import { DebtFaces } from './DebtFaces';
 
 export const REMINDER_HERO_ID = 'reminder-debt';
 
-/** Named in the sentence; the rest is counted. */
+/** So many expenses are named; of more only the largest, and the rest is counted. */
 const NAMED = 2;
+
 interface ReminderHeroProps {
 	face: string;
 	line: string;
@@ -43,7 +44,9 @@ export function ReminderHero({
 	const t = useTranslations('expenses-debts.reason');
 	const format = useFormatter();
 	const { items, kind } = reason;
-	const named = items.slice(0, NAMED).map((item) => t('title', { title: item.description }));
+	const named = items
+		.slice(0, items.length > NAMED ? 1 : NAMED)
+		.map((item) => t('title', { title: item.description }));
 	const rest = items.length - named.length;
 	const names = format.list(rest > 0 ? [...named, t('more', { count: rest })] : named, {
 		type: 'conjunction',

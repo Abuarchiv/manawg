@@ -83,6 +83,7 @@ export const POST = withWgRoute('manual payment POST', async (req, { code }) => 
 			amountCents: outcome.amountCents,
 			currency: input.currency,
 			direction: paid ? 'paid' : 'received',
+			cash: true,
 		}),
 	);
 

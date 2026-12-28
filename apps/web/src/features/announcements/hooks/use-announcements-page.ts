@@ -24,7 +24,7 @@ const CARD_RENDER_PAGE = 30;
 const ARCHIVED_LINK_NOTICE: Message = { key: 'pinboard.notices.archivedLink' };
 
 /** Pinboard page: connects loading, composing and card actions and derives the display. */
-export function useAnnouncementsPage() {
+export function useAnnouncementsPage(firstShown = CARD_RENDER_PAGE) {
 	const { wg, members, identity, isAdmin } = useWg();
 	const toast = useToast();
 	const render = useMessage();
@@ -32,6 +32,8 @@ export function useAnnouncementsPage() {
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const [notice, setNotice] = useState<Message | null>(null);
 	const [highlightedId, setHighlightedId] = useState<string | null>(null);
+	/** The done post a link led to. */
+	const [archivedId, setArchivedId] = useState<string | null>(null);
 	const { isPending, start, end } = usePendingSet();
 
 	const data = useAnnouncementsData({
@@ -97,6 +99,7 @@ export function useAnnouncementsPage() {
 		const target = itemsRef.current.find((item) => item.id === highlightedId);
 		if (target && isAnnouncementArchived(target, Date.now())) {
 			setNotice(ARCHIVED_LINK_NOTICE);
+			setArchivedId(target.id);
 			return;
 		}
 		const timer = window.setTimeout(
@@ -118,13 +121,36 @@ export function useAnnouncementsPage() {
 		const now = Date.now();
 		return sortBoardAnnouncements(items.filter((item) => !isAnnouncementArchived(item, now)));
 	}, [items]);
-	const [openLimit, setOpenLimit] = useState(CARD_RENDER_PAGE);
+	const [openLimit, setOpenLimit] = useState(firstShown);
 	// The linked/highlighted element must always be in the DOM.
-	const visibleOpenCount = Math.max(
-		openLimit,
-		openItems.findIndex((item) => item.id === highlightedId) + 1,
-	);
+	const wanted = Math.max(openLimit, openItems.findIndex((item) => item.id === highlightedId) + 1);
+	// One or two more posts are not worth a button.
+	const visibleOpenCount = openItems.length <= wanted + 2 ? openItems.length : wanted;
 	const myOpenItems = useMemo(() => getMyOpenAnnouncements(openItems), [openItems]);
+
+	const archived =
+		notice === ARCHIVED_LINK_NOTICE ? items.find(({ id }) => id === archivedId) : undefined;
+	// Only what the viewer may take back, and what the board would then really show.
+	const mayBringBack =
+		archived &&
+		(archived.status !== 'resolved' ||
+			isAdmin ||
+			archived.authorMemberId === identity.memberId ||
+			archived.myReactions.includes('take')) &&
+		!isAnnouncementArchived({ ...archived, status: 'open', myReactions: [] }, Date.now());
+	const bringBack = mayBringBack
+		? async () => {
+				if (!(await actions.bringBack(archived))) return;
+				setNotice(null);
+				scrollToAnnouncement(archived.id);
+				// The button that had the focus is gone.
+				window.setTimeout(
+					() =>
+						document.getElementById(`announcement-${archived.id}`)?.focus({ preventScroll: true }),
+					80,
+				);
+			}
+		: undefined;
 
 	const authorByMemberId = useMemo(
 		() => new Map(members.map((m) => [m.id, { name: m.name, color: m.color ?? null }] as const)),
@@ -181,6 +207,7 @@ export function useAnnouncementsPage() {
 		queuedCount: data.queuedCount,
 		notice,
 		setNotice,
+		bringBack,
 		highlightedId,
 		scrollToAnnouncement,
 		authorByMemberId,

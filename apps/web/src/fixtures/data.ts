@@ -125,6 +125,7 @@ export function buildE2EDashboardData(code: string): DashboardData {
 				amountCents: 3290,
 				currency: 'EUR',
 				nextDueAt: new Date(now - day).toISOString(),
+				payer: { name: actor.name, isCurrentMember: true },
 			},
 		],
 		absentMembers: [],

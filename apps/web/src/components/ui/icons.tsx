@@ -154,10 +154,6 @@ export const EyeOffIcon = solid(
 );
 const HEAD = dot(9.5, 7.3, 5);
 const SHOULDERS = 'M9.5 13.8c4.7 0 8 2.4 8 5.5 0 3.6-16 3.6-16 0 0-3.1 3.3-5.5 8-5.5Z';
-export const PeopleIcon = solid(
-	`${HEAD}${SHOULDERS}`,
-	'M17 3.7a4 4 0 0 1 0 7.2M19.5 14.7q2.5 1.3 2.5 4',
-);
 export const InviteIcon = solid(`${HEAD}${SHOULDERS}`, 'M19 5.5v6.5M15.8 8.7h6.5');
 export const PersonIcon = solid(
 	`${dot(12, 7.3, 5)}M12 13.8c4.9 0 8.5 2.4 8.5 5.5 0 3.6-17 3.6-17 0 0-3.1 3.6-5.5 8.5-5.5Z`,

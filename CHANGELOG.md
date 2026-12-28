@@ -8,6 +8,46 @@ settled.
 
 ## [Unreleased]
 
+### Changed
+
+- A due fixed cost on the start page says who pays it and how much, for example "Mina pays €88.00".
+- When a chore reminder cannot reach a flatmate, its button leads to the chat with the chore already
+  in the message. A netted debt can be reminded of from the Money page as well.
+- Tapping the photos in the shopping cart opens the ticked items, where a wrong tick can be undone.
+- The first page of the settings lists the account's other flats, and "Sign out on all devices" asks
+  before it does.
+- Chores repeat every 28 days instead of every 30 or 90, so a round keeps its weekday; months stay
+  available. Existing chores keep their rhythm.
+- Going back leads to where you were: the open week, the search and the filter of the activity page,
+  the open activity on the start page, and the month and day of the calendar. A new visit starts
+  closed, as before.
+- The plan shows your own overdue chores before today's. Long names of chores, people and items take
+  a second line instead of being cut off, also in a flat of seven.
+- "Balances" is a row on the Money page instead of an entry in a menu. An expense says once that a
+  share is settled, not at every person.
+- A flatmate's reminder about a debt opens the Money page, where the debt can be settled.
+- Several answers to an older post are one entry in the activity.
+- A supply that was just bought says so for twelve hours. A suggestion on the shopping list shows the
+  amount you typed.
+- A flat with one person no longer talks about swapping chores or being even.
+
+### Fixed
+
+- Opening the start page, the plan, the shopping list or the Money page for the first time without a
+  connection ended in an error page that stayed after the connection was back.
+- A tap on a quote in the chat opened the menu of the message instead of going to the quoted one, and
+  a quote of a message further back read "Older message" instead of its text.
+- A post marked as done by mistake can be put back from a link to it.
+- An event you were typing survives a reload, like an expense or a chore does.
+- The notification about a settled share says how to open it again. It named a dispute the app does
+  not have.
+- A post started from the plus button of the start page was never sent and its text was lost.
+- The week of the cleaning plan, on the web and in the native app, forgot a chore's earlier rounds as
+  soon as it was done again.
+- A swap request showed as not asked after a reload.
+- In Safari the start page was built twice when it named a day further ahead.
+- On an iPhone SE the main button of the sign-in and sign-up pages was below the screen.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added
