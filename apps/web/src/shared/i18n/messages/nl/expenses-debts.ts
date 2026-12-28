@@ -76,7 +76,7 @@ export default {
 		gets: '{self, select, yes {krijgt} other {krijgt}} {amount}',
 		owes: '{self, select, yes {moet} other {moet}} {amount} betalen',
 		settled: 'vereffend',
-		others: 'Andere betalingen in het huis',
+		others: 'Open tussen anderen',
 		statement: 'Overzicht',
 	},
 	settle: {
@@ -84,14 +84,12 @@ export default {
 		buttonAria: 'Vereffenen: {debtor} aan {creditor}, {amount}',
 		checking: 'Controleren…',
 		checkFailed: 'De betaling kon niet worden gecontroleerd. Probeer het zo nog eens.',
-		noDirectSplits: 'Dit bedrag hoort niet bij één uitgave. Voer het in als contante betaling.',
+		noDirectSplits: 'Dit bedrag hoort niet bij één uitgave. Voer het hele bedrag in.',
 		recorded: '{amount} {fromSelf, select, yes {aan {to}} other {van {from}}} ingevoerd.',
 		recordedWithRemaining:
 			'{amount} {fromSelf, select, yes {aan {to}} other {van {from}}} ingevoerd. {remaining} staat nog open.',
 		nothingOpen: 'Er staat niets meer open tussen jullie.',
 		nothingRecorded: 'Geen betaling ingevoerd. De openstaande uitgaven worden opnieuw geladen.',
-		cashRecorded:
-			'{amount} contant {fromSelf, select, yes {aan {to}} other {van {from}}} ingevoerd.',
 	},
 	review: {
 		title: 'Betaling invoeren',
@@ -107,11 +105,9 @@ export default {
 		recorded: 'Ingevoerd',
 		howMuch:
 			'{fromSelf, select, yes {Hoeveel heb je betaald?} other {Hoeveel heeft {from} betaald?}}',
-		part: 'Een deel',
-		partDetail: 'Losse uitgaven',
+		part: 'Alleen losse uitgaven',
 		all: 'Heel bedrag',
 		shares: '{count, plural, one {# uitgave} other {# uitgaven}}',
-		sharesOfPart: '{count, plural, one {# uitgave} other {# uitgaven}} in het deelbedrag',
 		sharesToggle:
 			'{count, plural, one {# uitgave} other {# uitgaven}} {open, select, yes {verbergen} other {tonen}}',
 		show: 'Tonen',
@@ -125,23 +121,23 @@ export default {
 		recordPaid: '{amount} als betaald markeren',
 	},
 	cash: {
-		listTitle: 'Contante betalingen',
-		title: 'Contante betaling',
+		listTitle: 'Betalingen',
+		title: 'Betaling',
 		paidAt: 'Betaald',
 		line: '{fromSelf, select, yes {Jij} other {{from}}} aan {toSelf, select, yes {jou} other {{to}}}',
 		void: 'Terugdraaien',
 		voidAria: 'Terugdraaien: {amount} van {from} aan {to}',
-		voidTitle: 'Contante betaling terugdraaien?',
+		voidTitle: 'Betaling terugdraaien?',
 		voidBody:
-			'De contante betaling van {amount} van {from} aan {to} wordt teruggedraaid en het bedrag staat weer open. Klopt alleen het bedrag niet, voer de betaling daarna opnieuw in.',
+			'De betaling van {amount} van {from} aan {to} wordt teruggedraaid en het bedrag staat weer open. Klopt alleen het bedrag niet, voer de betaling daarna opnieuw in.',
 		voidKeyUnavailable:
 			'Het terugdraaien kon niet betrouwbaar worden opgeslagen. Probeer het opnieuw.',
-		voided: 'Contante betaling teruggedraaid: {amount} van {from} aan {to}.',
+		voided: 'Betaling teruggedraaid: {amount} van {from} aan {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'De betaling kon niet worden ingevoerd',
-		voidSubject: 'De contante betaling kon niet worden teruggedraaid',
+		voidSubject: 'De betaling kon niet worden teruggedraaid',
 		settlementChanged:
 			'De openstaande bedragen zijn veranderd. Controleer de betaling opnieuw voordat je hem invoert.',
 		reviewRequired: 'Controleer eerst de betrokken uitgaven en het bedrag.',
@@ -150,7 +146,7 @@ export default {
 		notPartyToPayment: 'Je bent niet betrokken bij deze betaling.',
 		invalidRequest: 'Het verzoek was ongeldig.',
 		amountInvalid: 'Het bedrag is ongeldig.',
-		paymentNotFound: 'Deze contante betaling bestaat niet meer.',
-		paymentVoided: 'Deze contante betaling is al teruggedraaid.',
+		paymentNotFound: 'Deze betaling bestaat niet meer.',
+		paymentVoided: 'Deze betaling is al teruggedraaid.',
 	},
 } satisfies Catalog<typeof de>;

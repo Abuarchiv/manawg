@@ -48,10 +48,10 @@ export default {
 		feed: `${v('saldaste', 'saldó')} {count, plural, one {# parte pendiente} other {# partes pendientes}}.`,
 	},
 	expenseDebtSettledManual: {
-		feed: `${v('registraste', 'registró')} un pago en efectivo de {amount}.`,
+		feed: '{self, select, yes {registraste} other {registró}} un pago de {amount}.',
 	},
 	expenseDebtSettledManualVoided: {
-		feed: `${v('anulaste', 'anuló')} un pago en efectivo de {amount}.`,
+		feed: '{self, select, yes {anulaste} other {anuló}} un pago de {amount}.',
 	},
 	expenseReminderSent: {
 		feed: `${v('enviaste', 'envió')} un recordatorio a {debtorName} por los importes pendientes con {creditorName}.`,

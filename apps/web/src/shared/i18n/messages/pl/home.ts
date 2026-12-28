@@ -53,7 +53,7 @@ export default {
 		previous: 'Wstecz',
 		next: 'Dalej',
 		view: 'Zobacz',
-		kind: { chore: 'Zrobione', expense: 'Zapłacone', shopping: 'Kupione' },
+		kind: { chore: 'Zrobione', expense: 'Wydatek', shopping: 'Kupione' },
 		invite: 'Zaproś',
 		reply: 'Odpowiedz',
 		replyLabel: 'Odpowiedz na czacie mieszkania: {name}',

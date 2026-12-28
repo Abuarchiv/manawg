@@ -34,8 +34,8 @@ export default {
 			'The link is valid for {days, plural, one {# day} other {# days}}. {inviter} entered your address. We do not store it beyond this email.',
 	},
 	reminder: {
-		subject: '{amount} to {creditor}, still open',
-		title: 'Still open to {creditor}.',
+		subject: 'You still owe {creditor} {amount}',
+		title: 'You still owe {creditor} something.',
 		amountLabel: 'Open amount',
 		age: '{days, plural, =0 {Open since today.} one {Open for one day.} other {Open for # days.}}',
 		netted:

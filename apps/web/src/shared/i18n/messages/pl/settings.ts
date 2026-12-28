@@ -89,7 +89,6 @@ export default {
 	},
 	passwordChange: {
 		row: 'Hasło',
-		optional: 'Opcjonalne, wystarczy kod z e-maila',
 		explain: 'Wyślemy link na adres {email}. Za jego pomocą ustawisz nowe hasło.',
 		submit: 'Wyślij link',
 		sent: 'Wysłaliśmy na adres {email} link do ustawienia lub zmiany hasła.',
@@ -108,7 +107,7 @@ export default {
 		failed: 'Nie udało się teraz zmienić adresu. Spróbuj później.',
 	},
 	signOut: {
-		account: 'Wyloguj się z konta',
+		account: 'Wyloguj się',
 		everywhere: 'Wyloguj się na wszystkich urządzeniach',
 		everywhereTitle: 'Wylogować się na wszystkich urządzeniach?',
 		everywhereText: 'Potem trzeba będzie zalogować się wszędzie na nowo, także na tym urządzeniu.',
@@ -194,7 +193,7 @@ export default {
 		leaveTitle: 'Opuść mieszkanie',
 		leaveHint: 'Wyprowadzasz się. Wpisy i otwarte kwoty zostają.',
 		leaveLastMember:
-			'Tylko ty jesteś tu aktywnym członkiem. Mieszkanie możesz opuścić dopiero, gdy aktywna będzie jeszcze jedna osoba. Aby wylogować tylko to urządzenie, użyj powyżej „Wyloguj się z konta”.',
+			'Tylko ty jesteś tu aktywnym członkiem. Mieszkanie możesz opuścić dopiero, gdy aktywna będzie jeszcze jedna osoba. Aby wylogować tylko to urządzenie, użyj powyżej „Wyloguj się”.',
 		deleteHintAdmin:
 			'Nieodwracalnie usuwa całe mieszkanie i wszystkie dane (wydatki, listy, tablicę) dla wszystkich członków.',
 		adminOnlyDelete: 'Mieszkanie mogą usunąć tylko admini.',
@@ -347,7 +346,7 @@ export default {
 		sections: {
 			members: 'Członkowie',
 			expenses: 'Wydatki',
-			expensePayments: 'Płatności gotówką',
+			expensePayments: 'Płatności',
 			recurringExpenses: 'Stałe opłaty',
 			shoppingItems: 'Zakupy',
 			chores: 'Grafik sprzątania',
@@ -379,7 +378,7 @@ export default {
 		finalMail:
 			'{mode, select, leave {Na koniec dostaniesz zestawienie e-mailem.} other {{name} dostanie na koniec zestawienie e-mailem.}}',
 		adminRequired:
-			'{mode, select, leave {Najpierw przekaż rolę admina, a potem możesz opuścić mieszkanie. Aby wylogować tylko to urządzenie, użyj powyżej „Wyloguj się z konta”.} other {Może to zrobić tylko admin, a admin przed wyprowadzką musi przekazać rolę.}}',
+			'{mode, select, leave {Najpierw przekaż rolę admina, a potem możesz opuścić mieszkanie. Aby wylogować tylko to urządzenie, użyj powyżej „Wyloguj się”.} other {Może to zrobić tylko admin, a admin przed wyprowadzką musi przekazać rolę.}}',
 		saveFailed:
 			'{mode, select, leave {Nie udało się opuścić mieszkania, nadal w nim jesteś. Spróbuj ponownie.} other {Nie udało się zapisać wyprowadzki. Spróbuj ponownie.}}',
 		cancelLeaveLabel: 'Anuluj opuszczanie mieszkania',

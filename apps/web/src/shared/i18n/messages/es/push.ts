@@ -50,20 +50,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Recordatorio',
-		body: '{amount} para {creditor}, aún pendiente.',
+		body: 'Aún le debes {amount} a {creditor}.',
 		bodyAged:
-			'{amount} para {creditor}, pendiente desde hace {days, plural, one {un día} other {{days, number, ::group-off} días}}.',
+			'Aún le debes {amount} a {creditor}, desde hace {days, plural, one {un día} other {{days, number, ::group-off} días}}.',
 	},
 	debtSettled: {
 		title: 'Saldo registrado',
 		received: '{actorName} confirmó que ha recibido {amount} de ti.',
 		paid: '{actorName} te ha pagado {amount}. Si no es correcto, abre el gasto y vuelve a marcar la parte como pendiente.',
 		paidCash:
-			'{actorName} te ha pagado {amount}. Si no es correcto, anula el pago en Dinero > Pagos en efectivo.',
+			'{actorName} te ha pagado {amount}. Si no es correcto, anula el pago en Dinero > Pagos.',
 	},
 	paymentVoided: {
-		title: 'Pago en efectivo anulado',
-		body: '{actorName} anuló el pago en efectivo de {amount}. El importe vuelve a estar pendiente.',
+		title: 'Pago anulado',
+		body: '{actorName} anuló el pago de {amount}. El importe vuelve a estar pendiente.',
 	},
 	importCompleted: {
 		title: 'Importación terminada',

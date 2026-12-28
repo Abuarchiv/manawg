@@ -4,7 +4,7 @@ const de = {
 	cancel: 'Abbrechen',
 	choreDays: 'Tage',
 	choreMonths: 'Monate',
-	otherPayments: 'Weitere Zahlungen in der WG',
+	otherPayments: 'Offen zwischen anderen',
 	monthDone: '{count} erledigt',
 	switchFlat: 'WG wechseln',
 	openWeb: 'Mehr im Browser',

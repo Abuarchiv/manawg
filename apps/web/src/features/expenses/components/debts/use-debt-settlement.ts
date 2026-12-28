@@ -214,7 +214,7 @@ export function useDebtSettlement({
 			cashRequestRef,
 			{ ...people, expectedNetCents: preview.netCents },
 			({ amountCents }) =>
-				finish(amountCents, t('cashRecorded', { amount: money(amountCents), ...names })),
+				finish(amountCents, t('recorded', { amount: money(amountCents), ...names })),
 		);
 	}
 

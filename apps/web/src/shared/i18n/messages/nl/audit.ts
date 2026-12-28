@@ -48,9 +48,9 @@ export default {
 	expenseDebtSettled: {
 		feed: `${have} {count, plural, one {# openstaand deel} other {# openstaande delen}} vereffend.`,
 	},
-	expenseDebtSettledManual: { feed: `${have} een contante betaling van {amount} ingevoerd.` },
+	expenseDebtSettledManual: { feed: `${have} een betaling van {amount} ingevoerd.` },
 	expenseDebtSettledManualVoided: {
-		feed: `${have} een contante betaling van {amount} teruggedraaid.`,
+		feed: '{self, select, yes {hebt} other {heeft}} een betaling van {amount} teruggedraaid.',
 	},
 	expenseReminderSent: {
 		feed: `${have} {debtorName} herinnerd aan openstaande bedragen bij {creditorName}.`,

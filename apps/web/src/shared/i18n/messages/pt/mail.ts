@@ -34,8 +34,8 @@ export default {
 			'O link é válido durante {days, plural, =0 {# dias} one {# dia} other {# dias}}. {inviter} introduziu o teu endereço. Não o guardamos para além deste e-mail.',
 	},
 	reminder: {
-		subject: '{amount} a {creditor}, ainda por pagar',
-		title: 'Ainda por pagar a {creditor}.',
+		subject: 'Ainda deves {amount} a {creditor}',
+		title: 'Ainda deves algo a {creditor}.',
 		amountLabel: 'Valor por pagar',
 		age: '{days, plural, =0 {Por pagar desde hoje.} one {Por pagar há um dia.} other {Por pagar há # dias.}}',
 		netted:

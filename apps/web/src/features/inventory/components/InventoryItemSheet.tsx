@@ -254,7 +254,7 @@ function SheetBody({
 							className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98]"
 						>
 							<DetailRow label={t('sheet.list')}>
-								<ListedBy memberId={listedBy} />
+								<ListedBy memberId={listedBy} face />
 							</DetailRow>
 						</Link>
 					)}

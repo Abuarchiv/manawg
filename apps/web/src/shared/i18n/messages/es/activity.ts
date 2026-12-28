@@ -76,6 +76,7 @@ export default {
 			chores: '{self, select, yes {añadiste} other {añadió}} {count} tareas al plan de limpieza.',
 		},
 		by: '{self, select, yes {Por ti} other {Por {name}}}',
+		paidBy: '{self, select, yes {Pagas tú} other {Paga {name}}}',
 		answered:
 			'{self, select, yes {respondiste} other {respondió}} a {whose, select, yours {tu publicación} own {su propia publicación} none {una publicación} other {la publicación de {name}}}.',
 		answers: '{count, plural, one {# respuesta} other {# respuestas}}',

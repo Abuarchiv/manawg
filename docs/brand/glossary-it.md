@@ -58,7 +58,7 @@ Terms used in the Italian interface. The tone is informal ("tu"; "voi" only when
 | offene Beträge, offene Salden | importi da saldare | "Pagamenti da saldare" for open payments; never "saldi aperti" |
 | Saldo, Salden | saldo, saldi | |
 | begleichen / quitt | Salda / in pari | "saldato" for settled |
-| Barzahlung | pagamento in contanti | |
+| Zahlung | pagamento | |
 | stornieren | stornare | Button "Storna" |
 | Überweisung | bonifico | |
 | Beleg | ricevuta | Not "scontrino" |

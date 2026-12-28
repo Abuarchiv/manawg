@@ -50,20 +50,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Reminder',
-		body: '{amount} to {creditor}, still open.',
+		body: 'You still owe {creditor} {amount}.',
 		bodyAged:
-			'{amount} to {creditor}, open for {days, plural, one {a day} other {{days, number, ::group-off} days}}.',
+			'You still owe {creditor} {amount}, for {days, plural, one {a day} other {{days, number, ::group-off} days}} now.',
 	},
 	debtSettled: {
 		title: 'Settlement recorded',
 		received: '{actorName} confirmed receiving {amount} from you.',
 		paid: '{actorName} paid you {amount}. If that is not right, mark the share as open again in the expense.',
 		paidCash:
-			'{actorName} paid you {amount}. If that is not right, reverse the payment under Money > Cash payments.',
+			'{actorName} paid you {amount}. If that is not right, reverse the payment under Money > Payments.',
 	},
 	paymentVoided: {
-		title: 'Cash payment reversed',
-		body: '{actorName} reversed the cash payment of {amount}. The amount is open again.',
+		title: 'Payment reversed',
+		body: '{actorName} reversed the payment of {amount}. The amount is open again.',
 	},
 	importCompleted: {
 		title: 'Import finished',

@@ -192,14 +192,14 @@ Keeping the key on 429 is safe because no route stores a 429 as a replayable res
   `validateSplits` rejects duplicates, negative/non-finite cents and sums that differ from the
   total. The payer's own split is stored as already settled (`settledAtForOwnShare`).
 - Balances: `features/expenses/debts.ts` aggregates unsettled splits per debtor/creditor pair;
-  `debt-reduction.ts` computes net balances (including completed cash payments) and
+  `debt-reduction.ts` computes net balances (including recorded payments) and
   `simplifyDebts` for settlement suggestions.
 - Paid-by rule (`features/expenses/paid-by-guard.ts`): whoever records an expense paid by
   someone else must bear a positive share. It applies to manual entry, recurring expenses and CSV/OCR imports;
   only the WG admin may import a shared history with rows they are not part of.
 - Manual settlement sets `expense_splits.settled_at`
   (`/api/wg/<code>/expenses/[id]/splits/[splitId]/settle`, `/expenses/settle-batch`).
-- Cash payments (`/api/wg/<code>/payments/manual`, `features/expenses/server/manual-payment.ts`)
+- Recorded payments, shown as "Payments" (`/api/wg/<code>/payments/manual`, `features/expenses/server/manual-payment.ts`)
   record the whole net debt of a pair as one `expense_payments` row with status `completed`;
   voiding sets it to `voided`. Payment work takes a per-WG advisory lock (`lockExpensePayments`).
 - Recurring expenses (UI label "Fixkosten") are templates in `recurring_expenses`, materialized by the

@@ -81,6 +81,7 @@ export default {
 				'{self, select, yes {hebt} other {heeft}} {count} taken aan het schoonmaakrooster toegevoegd.',
 		},
 		by: '{self, select, yes {Door jou} other {Door {name}}}',
+		paidBy: '{self, select, yes {Jij betaalt} other {{name} betaalt}}',
 		answered:
 			'{self, select, yes {hebt} other {heeft}} op {whose, select, yours {je bericht} own {het eigen bericht} none {een bericht} other {het bericht van {name}}} geantwoord.',
 		answers: '{count, plural, one {# antwoord} other {# antwoorden}}',

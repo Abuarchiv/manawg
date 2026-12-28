@@ -76,6 +76,7 @@ export default {
 			chores: '{self, select, other {added {count} tasks to the cleaning rota.}}',
 		},
 		by: '{self, select, yes {By you} other {By {name}}}',
+		paidBy: '{self, select, yes {You pay} other {{name} pays}}',
 		answered:
 			'{self, select, other {replied to {whose, select, yours {your post} own {their own post} none {a post} other {the post by {name}}}.}}',
 		answers: '{count, plural, one {# reply} other {# replies}}',

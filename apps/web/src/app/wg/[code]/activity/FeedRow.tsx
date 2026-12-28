@@ -83,7 +83,7 @@ export function FeedRow({
 					<h3 className="min-w-0 text-body font-semibold hyphens-auto">{t(`label.${deed}`)}</h3>
 					<span className="text-meta text-muted-foreground">{time}</span>
 				</div>
-				<CostRows bundle={bundle} shared memberId={memberId} />
+				<CostRows bundle={bundle} shared charged={deed === 'charged'} memberId={memberId} />
 			</li>
 		);
 

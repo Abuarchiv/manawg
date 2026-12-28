@@ -50,20 +50,20 @@ export default {
 	},
 	expenseReminder: {
 		title: 'Rappel',
-		body: '{amount} à {creditor}, encore à régler.',
+		body: 'Tu dois encore {amount} à {creditor}.',
 		bodyAged:
-			'{amount} à {creditor}, à régler depuis {days, plural, one {{days, number,\u00a0::group-off} jour} other {{days, number,\u00a0::group-off} jours}}.',
+			'Tu dois encore {amount} à {creditor}, depuis {days, plural, one {{days, number, ::group-off} jour} other {{days, number, ::group-off} jours}}.',
 	},
 	debtSettled: {
 		title: 'Règlement enregistré',
 		received: '{actorName} a confirmé avoir reçu {amount} de ta part.',
 		paid: '{actorName} t’a versé {amount}. Si ce n’est pas exact, ouvre la dépense et remets la part à régler.',
 		paidCash:
-			'{actorName} t’a versé {amount}. Si ce n’est pas exact, annule le paiement sous Argent > Paiements en espèces.',
+			'{actorName} t’a versé {amount}. Si ce n’est pas exact, annule le paiement sous Argent > Paiements.',
 	},
 	paymentVoided: {
-		title: 'Paiement en espèces annulé',
-		body: '{actorName} a annulé le paiement en espèces de {amount}. Le montant est de nouveau à régler.',
+		title: 'Paiement annulé',
+		body: '{actorName} a annulé le paiement de {amount}. Le montant est de nouveau à régler.',
 	},
 	importCompleted: {
 		title: 'Import terminé',

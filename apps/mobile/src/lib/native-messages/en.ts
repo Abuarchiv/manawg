@@ -5,7 +5,7 @@ const en: NativeMessages = {
 	cancel: 'Cancel',
 	choreDays: 'Days',
 	choreMonths: 'Months',
-	otherPayments: 'Other payments in the flat',
+	otherPayments: 'Open between others',
 	monthDone: '{count} done',
 	switchFlat: 'Switch flat',
 	openWeb: 'More in the browser',

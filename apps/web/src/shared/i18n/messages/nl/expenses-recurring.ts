@@ -53,7 +53,7 @@ export default {
 		},
 	},
 	missing: {
-		row: '{names} {count, plural, one {ontbreekt} other {ontbreken}} bij {what}',
+		row: 'Verdeeld zonder {names}: {what}',
 		several: '{count, number} vaste lasten',
 		rowDetail: 'Ieders deel bekijken',
 		title: 'Toevoegen',
@@ -77,7 +77,7 @@ export default {
 	row: {
 		openDetails: 'Details openen:',
 		unknownPayer: 'onbekend',
-		next: '{payer, select, you {{day} door jou} other {{day} door {name}}}',
+		next: '{payer, select, you {{day}, jij betaalt} other {{day}, {name} betaalt}}',
 		status: {
 			pausedMovedOut: 'Gepauzeerd, iemand is verhuisd',
 			paused: 'Gepauzeerd',

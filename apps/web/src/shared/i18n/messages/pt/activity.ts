@@ -80,6 +80,7 @@ export default {
 				'{self, select, yes {adicionaste} other {adicionou}} {count} tarefas à escala de limpezas.',
 		},
 		by: '{self, select, yes {Por ti} other {Por {name}}}',
+		paidBy: '{self, select, yes {Pagas tu} other {Paga {name}}}',
 		answered:
 			'{self, select, yes {respondeste} other {respondeu}} a {whose, select, yours {uma publicação tua} own {uma publicação própria} none {uma publicação} other {uma publicação de {name}}}.',
 		answers: '{count, plural, =0 {# respostas} one {# resposta} other {# respostas}}',

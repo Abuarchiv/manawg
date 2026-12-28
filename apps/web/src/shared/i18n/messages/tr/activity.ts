@@ -81,6 +81,7 @@ export default {
 				'{self, select, yes {temizlik çizelgesine {count} görev ekledin.} other {temizlik çizelgesine {count} görev ekledi.}}',
 		},
 		by: '{self, select, yes {Senin tarafından} other {{name} tarafından}}',
+		paidBy: '{self, select, yes {Sen ödersin} other {Ödeyen: {name}}}',
 		answered:
 			'{self, select, yes {{whose, select, yours {gönderini} own {kendi gönderini} none {bir gönderiyi} other {{name} adlı kişinin gönderisini}} yanıtladın.} other {{whose, select, yours {gönderini} own {kendi gönderisini} none {bir gönderiyi} other {{name} adlı kişinin gönderisini}} yanıtladı.}}',
 		answers: '{count, plural, one {# yanıt} other {# yanıt}}',

@@ -22,7 +22,7 @@ export default {
 		unsure: 'Non è certo che il messaggio sia arrivato.',
 		offline: 'Per questo serve la connessione.',
 		failed: 'Invio non riuscito. Riprova tra un momento.',
-		behind: '{self, select, yes {Toccherebbe a te pagare.} other {Toccherebbe a {name} pagare.}}',
+		behind: '{self, select, yes {Tocca a te pagare.} other {Tocca a {name} pagare.}}',
 	},
 	suggestions: {
 		lowStock: 'In esaurimento',

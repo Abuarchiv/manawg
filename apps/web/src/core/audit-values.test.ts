@@ -74,12 +74,12 @@ const GERMAN_SUMMARIES: Case[] = [
 	[
 		'expense.debt.settled.manual',
 		{ amountCents: 1234, currency: 'EUR' },
-		'Anna hat eine Barzahlung über 12,34 € eingetragen.',
+		'Anna hat eine Zahlung über 12,34 € eingetragen.',
 	],
 	[
 		'expense.debt.settled.manual.voided',
 		{ amountCents: 1234, currency: 'EUR' },
-		'Anna hat eine Barzahlung über 12,34 € storniert.',
+		'Anna hat eine Zahlung über 12,34 € storniert.',
 	],
 	[
 		'expense.reminder.sent',
@@ -248,7 +248,7 @@ test('English renders amounts, counts and units in the reader locale', () => {
 	};
 	assert.equal(
 		say('expense.debt.settled.manual', { amountCents: 1234, currency: 'EUR' }),
-		'recorded a cash payment of €12.34.',
+		'recorded a payment of €12.34.',
 	);
 	assert.equal(say('expense.debt.settled', { count: 1 }), 'settled 1 open share.');
 	assert.equal(

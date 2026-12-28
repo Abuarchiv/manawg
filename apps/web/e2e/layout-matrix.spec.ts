@@ -280,7 +280,7 @@ test.describe('mobile layout matrix', () => {
 		for (const [label, control, minWidth] of [
 			['Name', page.locator('#inventory-name'), 140],
 			['Menge', page.locator('#inventory-qty'), 44],
-			['Nachkaufen ab', page.locator('#inventory-threshold'), 44],
+			['Nachkaufen bei', page.locator('#inventory-threshold'), 44],
 			['Einheit', page.locator('#inventory-unit'), 44],
 			['Kategorie', page.locator('#inventory-category'), 44],
 		] as const) {

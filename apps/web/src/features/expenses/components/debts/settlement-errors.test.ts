@@ -10,15 +10,15 @@ const en = serverRootT('en');
 test('a failed void names the void, not recording a payment', () => {
 	assert.equal(
 		renderMessage(de, cashVoidError('not_party_to_debt')),
-		'Barzahlung konnte nicht storniert werden: Du bist an dieser Zahlung nicht beteiligt.',
+		'Zahlung konnte nicht storniert werden: Du bist an dieser Zahlung nicht beteiligt.',
 	);
 	assert.equal(
 		renderMessage(de, cashVoidError('payment_voided')),
-		'Diese Barzahlung ist schon storniert.',
+		'Diese Zahlung ist schon storniert.',
 	);
 	assert.equal(
 		renderMessage(de, cashVoidError('something_else')),
-		'Barzahlung konnte nicht storniert werden.',
+		'Zahlung konnte nicht storniert werden.',
 	);
 });
 
@@ -40,7 +40,7 @@ test('settlement codes keep their German texts', () => {
 test('the same codes render English', () => {
 	assert.equal(
 		renderMessage(en, cashVoidError('not_party_to_debt')),
-		'The cash payment could not be reversed: You are not involved in this payment.',
+		'The payment could not be reversed: You are not involved in this payment.',
 	);
 	assert.equal(
 		renderMessage(en, settlementError('something_else')),

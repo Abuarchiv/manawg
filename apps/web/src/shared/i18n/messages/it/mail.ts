@@ -35,8 +35,8 @@ export default {
 			'Il link è valido per {days, plural, one {# giorno} other {# giorni}}. {inviter} ha inserito il tuo indirizzo. Non lo conserviamo oltre questa e-mail.',
 	},
 	reminder: {
-		subject: '{amount} a {creditor}, ancora da saldare',
-		title: 'Ancora da saldare con {creditor}.',
+		subject: 'Devi ancora {amount} a {creditor}',
+		title: 'Devi ancora qualcosa a {creditor}.',
 		amountLabel: 'Importo da saldare',
 		age: '{days, plural, =0 {Da saldare da oggi.} one {Da saldare da un giorno.} other {Da saldare da # giorni.}}',
 		netted:

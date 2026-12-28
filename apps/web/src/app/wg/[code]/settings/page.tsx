@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useLocale } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StageSheet } from '@/components/wg/Stage';
@@ -20,12 +19,10 @@ import { wgLoadError } from '@/core/guards/load-errors';
 import { SETTINGS_TABS } from '@/core/guards/settings-tabs';
 import { useSettingsTab } from '@/core/hooks/use-settings-tab';
 import { apiFetch } from '@/core/infra/api-client';
-import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import { useMessage } from '@/shared/i18n/message';
 import { whenOnline } from '@/shared/lib/when-online';
-import { storyThings } from '../_components/story-things';
-import { useMemberFacts } from './use-member-facts';
+import { useFlatDebts } from './use-flat-debts';
 
 // Heading, faces and the theme pictures, the shape of the first tab, so the content barely jumps.
 const tabFallback = () => (
@@ -84,7 +81,6 @@ const DataTab = dynamic(
 );
 
 export default function SettingsPage() {
-	const locale = useLocale() as Locale;
 	const { wg, members, identity, refreshMembers } = useWg();
 	const m = useMessage();
 	const inviteLink = useInviteLink(wg.shareCode, identity.memberId);
@@ -98,16 +94,10 @@ export default function SettingsPage() {
 	const [openMemberId, setOpenMemberId] = useState<string | null>(null);
 	const openMember = members.find((member) => member.id === openMemberId) ?? null;
 	// For a flatmate's sheet and for leaving, which is on the access tab.
-	const facts = useMemberFacts(
+	const debts = useFlatDebts(
 		wg.shareCode,
 		identity.memberId,
 		openMember !== null || activeTab === 'access',
-	);
-	const debts = facts === null ? null : facts?.debts;
-	const latest = new Set(
-		facts?.stories
-			.filter((story) => story.memberId === openMemberId)
-			.flatMap((story) => storyThings(story, locale)),
 	);
 
 	// The layout's roster has no roles; load them so that the admin badge is right from the start.
@@ -202,12 +192,7 @@ export default function SettingsPage() {
 				</div>
 			</StageSheet>
 			<InviteSheet link={inviteLink} />
-			<MemberSheet
-				member={openMember}
-				debts={debts}
-				latest={[...latest]}
-				onClose={() => setOpenMemberId(null)}
-			/>
+			<MemberSheet member={openMember} debts={debts} onClose={() => setOpenMemberId(null)} />
 		</div>
 	);
 }

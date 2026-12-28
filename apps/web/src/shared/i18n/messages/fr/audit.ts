@@ -48,10 +48,10 @@ export default {
 		feed: `${v('as réglé', 'a réglé')} {count, plural, one {# part à régler} other {# parts à régler}}.`,
 	},
 	expenseDebtSettledManual: {
-		feed: `${v('as enregistré', 'a enregistré')} un paiement en espèces de {amount}.`,
+		feed: '{self, select, yes {as enregistré} other {a enregistré}} un paiement de {amount}.',
 	},
 	expenseDebtSettledManualVoided: {
-		feed: `${v('as annulé', 'a annulé')} un paiement en espèces de {amount}.`,
+		feed: '{self, select, yes {as annulé} other {a annulé}} un paiement de {amount}.',
 	},
 	expenseReminderSent: {
 		feed: `${v('as rappelé', 'a rappelé')} à {debtorName} les montants à régler à {creditorName}.`,

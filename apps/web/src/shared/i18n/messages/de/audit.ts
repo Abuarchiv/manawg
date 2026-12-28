@@ -94,10 +94,10 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} {count, plural, one {# offenen Anteil} other {# offene Anteile}} beglichen.',
 	},
 	expenseDebtSettledManual: {
-		feed: '{self, select, yes {hast} other {hat}} eine Barzahlung über {amount} eingetragen.',
+		feed: '{self, select, yes {hast} other {hat}} eine Zahlung über {amount} eingetragen.',
 	},
 	expenseDebtSettledManualVoided: {
-		feed: '{self, select, yes {hast} other {hat}} eine Barzahlung über {amount} storniert.',
+		feed: '{self, select, yes {hast} other {hat}} eine Zahlung über {amount} storniert.',
 	},
 	expenseReminderSent: {
 		feed: '{self, select, yes {hast} other {hat}} {debtorName} an offene Schulden bei {creditorName} erinnert.',

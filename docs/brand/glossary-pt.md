@@ -40,7 +40,7 @@ Terms used in the European Portuguese interface. The tone is informal ("tu"). Ke
 | reaktivieren (Mitglied) | reintegrar | Never "reativar" for members |
 | Admin | admin | Plural "admins"; the role is "função de admin" |
 | Konto | conta | |
-| anmelden, abmelden | iniciar sessão, terminar sessão | Account button: "Terminar sessão da conta" |
+| anmelden, abmelden | iniciar sessão, terminar sessão | Account button: "Terminar sessão" |
 | registrieren | registar | "Criar conta" on buttons |
 | beitreten | entrar, juntar-te a | |
 | Passwort | palavra-passe | |

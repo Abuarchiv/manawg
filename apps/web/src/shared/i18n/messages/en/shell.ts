@@ -199,7 +199,7 @@ export default {
 	},
 	deactivate: {
 		adminRequired:
-			'{mode, select, leave {First hand the admin role to an active member, then you can leave the flat. If you only want to sign this device out, use “Sign out of account” above.} other {Only active admins can deactivate other members. Admin memberships themselves cannot be deactivated. Ask an active admin.}}',
+			'{mode, select, leave {First hand the admin role to an active member, then you can leave the flat. If you only want to sign this device out, use “Sign out” above.} other {Only active admins can deactivate other members. Admin memberships themselves cannot be deactivated. Ask an active admin.}}',
 		saveFailed:
 			'{mode, select, leave {You could not leave the flat. Your membership stays as it is. Try again.} other {The move-out could not be saved. Try again.}}',
 		title: '{mode, select, leave {Leave this flat?} other {Mark {name} as moved out?}}',

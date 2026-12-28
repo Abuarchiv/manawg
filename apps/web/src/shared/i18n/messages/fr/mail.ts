@@ -35,8 +35,8 @@ export default {
 			'Le lien est valable {days, plural, one {# jour} other {# jours}}. {inviter} a saisi ton adresse. Nous ne la conservons pas au-delà de cet e-mail.',
 	},
 	reminder: {
-		subject: '{amount} à {creditor}, encore à régler',
-		title: 'Encore à régler à {creditor}.',
+		subject: 'Tu dois encore {amount} à {creditor}',
+		title: 'Tu dois encore quelque chose à {creditor}.',
 		amountLabel: 'Montant à régler',
 		age: '{days, plural, =0 {À régler depuis aujourd’hui.} one {À régler depuis un jour.} other {À régler depuis # jours.}}',
 		netted:

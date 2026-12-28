@@ -22,7 +22,7 @@ import { AnnouncementDeleteDialog } from './AnnouncementDeleteDialog';
 import { actionLabelSubject } from './action-label-subject';
 import type { Announcement, AnnouncementKind, ReactionKey } from './announcement-types';
 import { LastReply } from './LastReply';
-import { PostMeta } from './PostAuthor';
+import { AuthorName, PostMeta } from './PostAuthor';
 import { PostTakers } from './PostTakers';
 import { useCommentDraft } from './use-comment-draft';
 import { tapCounts, usePostActions } from './use-post-actions';
@@ -88,7 +88,6 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	usePreload(loadEdit);
 	usePreload(loadReuse);
 	const t = useTranslations('pinboard');
-	const tFeed = useTranslations('home.stories');
 	const content = announcement.content.trim();
 	const { text: bodyText, appointment } = splitAppointment(content);
 	const [deleteOpen, setDeleteOpen] = useState(false);
@@ -245,7 +244,7 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 							<div className="flex min-w-0 flex-wrap items-start gap-2">
 								<p className="flex min-w-0 flex-1 basis-20 flex-wrap items-baseline gap-x-2">
 									<span className="min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
-										{actions.isAuthor ? tFeed('you') : author.name}
+										<AuthorName memberId={announcement.authorMemberId} name={author.name} />
 									</span>
 									<PostMeta announcement={announcement} />
 								</p>

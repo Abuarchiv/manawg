@@ -1,10 +1,18 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { formatTimeFull, relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import type { Announcement } from './announcement-types';
+
+/** Who wrote it; for the viewer that is "you". */
+export function AuthorName({ memberId, name }: { memberId: string; name: string }) {
+	const t = useTranslations('home.stories');
+	const { identity } = useWg();
+	return memberId === identity.memberId ? t('you') : name;
+}
 
 /** What the post wants and when it was written. */
 export function PostMeta({
@@ -38,7 +46,7 @@ export function PostAuthor({
 	name,
 	children,
 }: {
-	announcement: Pick<Announcement, 'createdAt' | 'kind'>;
+	announcement: Pick<Announcement, 'authorMemberId' | 'createdAt' | 'kind'>;
 	name: string;
 	/** Controls on the right of the same row. */
 	children?: ReactNode;
@@ -48,7 +56,9 @@ export function PostAuthor({
 		<div className="flex min-w-0 flex-wrap items-center gap-3">
 			<MemberAvatar name={name} size={40} />
 			<div className="flex min-w-0 flex-1 basis-20 flex-col">
-				<span className="text-body font-semibold [overflow-wrap:anywhere]">{name}</span>
+				<span className="text-body font-semibold [overflow-wrap:anywhere]">
+					<AuthorName memberId={announcement.authorMemberId} name={name} />
+				</span>
 				<PostMeta announcement={announcement} />
 			</div>
 			{children}

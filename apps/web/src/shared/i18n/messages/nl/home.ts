@@ -53,7 +53,7 @@ export default {
 		previous: 'Terug',
 		next: 'Volgende',
 		view: 'Bekijken',
-		kind: { chore: 'Klaar', expense: 'Betaald', shopping: 'Gekocht' },
+		kind: { chore: 'Klaar', expense: 'Uitgave', shopping: 'Gekocht' },
 		invite: 'Uitnodigen',
 		reply: 'Antwoorden',
 		replyLabel: '{name} antwoorden in de huischat',

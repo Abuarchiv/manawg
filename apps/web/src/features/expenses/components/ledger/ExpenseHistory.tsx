@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -300,6 +300,18 @@ export function ExpenseHistory({
 									: tStatement('count', { count: month.expenses.length })
 							}
 							folds={month.expenses.length > FEW}
+							action={
+								month.expenses.length > FEW &&
+								month.key !== 'unknown' && (
+									<Link
+										href={`${wgBaseHref}/statement?month=${month.key}`}
+										aria-label={`${t('statement')}, ${message(month.label)}`}
+										className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), '-mr-3.5')}
+									>
+										{t('statement')}
+									</Link>
+								)
+							}
 							wanted={wanted(month)}
 							{...(openMonths.has(month.key) && { open: true })}
 							onOpenChange={(open) =>

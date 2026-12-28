@@ -23,7 +23,7 @@ export default {
 		splid: { title: 'Splid', hint: 'CSV-Datei' },
 		tricount: { title: 'Tricount', hint: 'Tabelle als CSV speichern' },
 		settleup: { title: 'Settle Up', hint: 'CSV-Datei' },
-		screenshot: { title: 'Screenshot', hint: 'Foto oder Bildschirmfoto' },
+		screenshot: { title: 'Foto oder Screenshot', hint: 'Kassenbon oder Liste' },
 	},
 	input: {
 		headingImage: 'Welches Bild?',
@@ -31,7 +31,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Screenshot auswählen',
 			fallback: 'Bild auswählen',
-			hint: 'Foto oder Bildschirmfoto bis 10 MB, nur Beträge in Euro',
+			hint: 'Foto oder Screenshot bis 10 MB, nur Beträge in Euro',
 			change: 'Anderes Bild auswählen',
 			running: 'Bild wird ausgewertet. Das kann 30 Sekunden dauern.',
 			summary: 'Ergebnis prüfen oder korrigieren',

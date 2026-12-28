@@ -75,7 +75,7 @@ export default {
 		gets: '{self, select, yes {recibes} other {recibe}} {amount}',
 		owes: '{self, select, yes {debes} other {debe}} {amount}',
 		settled: 'saldado',
-		others: 'Otros pagos del piso',
+		others: 'Pendiente entre otros',
 		statement: 'Resumen',
 	},
 	settle: {
@@ -84,14 +84,12 @@ export default {
 		checking: 'Comprobando…',
 		checkFailed: 'No se ha podido comprobar el pago. Inténtalo de nuevo en un momento.',
 		noDirectSplits:
-			'Este importe no pertenece a ningún gasto concreto. Regístralo como pago en efectivo.',
+			'Este importe no pertenece a ningún gasto concreto. Registra el importe completo.',
 		recorded: '{amount} {fromSelf, select, yes {a {to}} other {de {from}}} registrados.',
 		recordedWithRemaining:
 			'{amount} {fromSelf, select, yes {a {to}} other {de {from}}} registrados. Aún quedan {remaining} pendientes.',
 		nothingOpen: 'Ya no queda nada pendiente entre vosotros.',
 		nothingRecorded: 'No se ha registrado ningún pago. Se están recargando los gastos pendientes.',
-		cashRecorded:
-			'{amount} en efectivo {fromSelf, select, yes {a {to}} other {de {from}}} registrados.',
 	},
 	review: {
 		title: 'Registrar pago',
@@ -106,11 +104,9 @@ export default {
 		restNone: '{paid, select, yes {Ahora} other {Después}} no queda nada pendiente {where}',
 		recorded: 'Registrado',
 		howMuch: '{fromSelf, select, yes {¿Cuánto has pagado?} other {¿Cuánto ha pagado {from}?}}',
-		part: 'Una parte',
-		partDetail: 'Gastos concretos',
+		part: 'Solo gastos concretos',
 		all: 'Todo',
 		shares: '{count, plural, one {# gasto} other {# gastos}}',
-		sharesOfPart: '{count, plural, one {# gasto} other {# gastos}} en el importe parcial',
 		sharesToggle:
 			'{open, select, yes {Ocultar} other {Ver}} {count, plural, one {# gasto} other {# gastos}}',
 		show: 'Ver',
@@ -124,22 +120,22 @@ export default {
 		recordPaid: 'Marcar {amount} como pagado',
 	},
 	cash: {
-		listTitle: 'Pagos en efectivo',
-		title: 'Pago en efectivo',
+		listTitle: 'Pagos',
+		title: 'Pago',
 		paidAt: 'Pagado',
 		line: '{fromSelf, select, yes {Tú} other {{from}}} a {toSelf, select, yes {ti} other {{to}}}',
 		void: 'Anular',
 		voidAria: 'Anular: {amount} de {from} a {to}',
-		voidTitle: '¿Anular el pago en efectivo?',
+		voidTitle: '¿Anular el pago?',
 		voidBody:
-			'Se anulará el pago en efectivo de {amount} de {from} a {to} y el importe volverá a estar pendiente. Si solo el importe es incorrecto, vuelve a registrar el pago después.',
+			'Se anulará el pago de {amount} de {from} a {to} y el importe volverá a estar pendiente. Si solo el importe es incorrecto, vuelve a registrar el pago después.',
 		voidKeyUnavailable: 'No se ha podido guardar la anulación de forma fiable. Inténtalo de nuevo.',
-		voided: 'Pago en efectivo anulado: {amount} de {from} a {to}.',
+		voided: 'Pago anulado: {amount} de {from} a {to}.',
 	},
 	errors: {
 		sentence: '{subject}.',
 		settleSubject: 'No se ha podido registrar el pago',
-		voidSubject: 'No se ha podido anular el pago en efectivo',
+		voidSubject: 'No se ha podido anular el pago',
 		settlementChanged:
 			'Los importes pendientes han cambiado. Vuelve a comprobar el pago antes de registrarlo.',
 		reviewRequired: 'Revisa primero los gastos afectados y el importe.',
@@ -148,7 +144,7 @@ export default {
 		notPartyToPayment: 'No participas en este pago.',
 		invalidRequest: 'La solicitud no era válida.',
 		amountInvalid: 'El importe no es válido.',
-		paymentNotFound: 'Este pago en efectivo ya no existe.',
-		paymentVoided: 'Este pago en efectivo ya se ha anulado.',
+		paymentNotFound: 'Este pago ya no existe.',
+		paymentVoided: 'Este pago ya se ha anulado.',
 	},
 } satisfies Catalog<typeof de>;

@@ -32,8 +32,8 @@ export default {
 			'Der Link gilt {days} Tage. {inviter} hat deine Adresse eingegeben, wir speichern sie nicht weiter.',
 	},
 	reminder: {
-		subject: 'Noch offen bei {creditor}: {amount}',
-		title: 'Noch offen bei {creditor}.',
+		subject: 'Du schuldest {creditor} noch {amount}',
+		title: 'Du schuldest {creditor} noch etwas.',
 		amountLabel: 'Offener Betrag',
 		age: '{days, plural, =0 {Offen seit heute.} one {Offen seit einem Tag.} other {Offen seit # Tagen.}}',
 		netted:

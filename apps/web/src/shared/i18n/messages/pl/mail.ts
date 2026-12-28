@@ -35,8 +35,8 @@ export default {
 			'Link jest ważny przez {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}. {inviter} – to od tej osoby mamy twój adres. Nie przechowujemy go po wysłaniu tego e-maila.',
 	},
 	reminder: {
-		subject: '{amount} dla: {creditor}, nadal do zapłaty',
-		title: 'Nadal do zapłaty dla: {creditor}.',
+		subject: 'Masz jeszcze do oddania {amount}, dla: {creditor}',
+		title: 'Masz jeszcze coś do oddania, dla: {creditor}.',
 		amountLabel: 'Kwota do zapłaty',
 		age: '{days, plural, =0 {Do zapłaty od dzisiaj.} one {Do zapłaty od jednego dnia.} few {Do zapłaty od # dni.} many {Do zapłaty od # dni.} other {Do zapłaty od # dnia.}}',
 		netted:
