@@ -38,7 +38,7 @@ A successful write SHALL send `feature_used` with a `feature` (`expenses`, `sett
 - **THEN** only the expense is counted
 
 ### Requirement: Error screens, installation and push
-The app SHALL send `error_shown` with the `boundary` name when an error screen appears, `pwa_installed` when the browser reports the installation, and `push_enabled` when a push subscription is stored. The last two have no properties of their own.
+The app SHALL send `error_shown` with the `boundary` name when an error screen appears, `pwa_installed` when the browser reports the installation, and `push_enabled` when somebody turns notifications on; the silent renewal of a subscription does not count. The last two have no properties of their own.
 
 ### Requirement: Activation events
 The app SHALL capture successful WG creation and successful WG joining. Event properties MUST NOT include personal identity, WG identity, invite codes, household content, financial data, or free-form user input.
