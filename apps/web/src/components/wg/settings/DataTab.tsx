@@ -84,6 +84,11 @@ export function DataTab({
 	const toast = useToast();
 	const encodedShareCode = encodeURIComponent(wg.shareCode);
 	const [exportError, setExportError] = useState<string | null>(null);
+	const errorRef = useRef<HTMLDivElement>(null);
+	// The list of areas is longer than a screen, so the message may stand above what is in sight.
+	useEffect(() => {
+		if (exportError) errorRef.current?.scrollIntoView({ block: 'nearest' });
+	}, [exportError]);
 	/** What is being downloaded, and what was downloaded last (its tile shows a check). */
 	const [exportPending, setExportPending] = useState<ExportSectionKey | 'json' | null>(null);
 	const [exported, setExported] = useState<ExportSectionKey | 'json' | null>(null);
@@ -159,7 +164,7 @@ export function DataTab({
 					</Button>
 				</div>
 				{exportError && (
-					<Alert variant="destructive">
+					<Alert ref={errorRef} variant="destructive" className="scroll-my-24">
 						<AlertTitle>{t('failedTitle')}</AlertTitle>
 						<AlertDescription>{exportError}</AlertDescription>
 					</Alert>

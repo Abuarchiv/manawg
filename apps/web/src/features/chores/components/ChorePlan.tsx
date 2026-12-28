@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Fold } from '@/components/wg/Fold';
+import { isQueuedCreateId } from '@/core/offline/offline-queue';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { type ChoreGroupKey, getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
@@ -320,7 +321,10 @@ export function ChorePlan({
 					title={tGroups('later')}
 					aside={tCommon('more', { count: laterCount })}
 					folds={eventsLoading || laterCount > FEW_LATER}
-					wanted={later.some((key) => plannedOn(key).some(({ id }) => id === plan.highlightedId))}
+					// A linked chore and one that is not sent yet stay in sight.
+					wanted={later.some((key) =>
+						plannedOn(key).some(({ id }) => id === plan.highlightedId || isQueuedCreateId(id)),
+					)}
 				>
 					{dayList(later)}
 				</Fold>

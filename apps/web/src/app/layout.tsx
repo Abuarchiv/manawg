@@ -22,12 +22,12 @@ import '@/shared/globals.css';
 
 export const dynamic = 'force-dynamic';
 
+// Both files carry the weights only: the app sets every text at the normal width.
 const mona = localFont({
 	src: '../shared/fonts/mona-sans-latin.woff2',
 	weight: '200 900',
 	variable: '--font-mona',
 	display: 'swap',
-	declarations: [{ prop: 'font-stretch', value: '75% 125%' }],
 });
 
 // Names such as Şeyma or Łukasz: the browser fetches this file only when such a letter appears.
@@ -39,7 +39,6 @@ const monaExt = localFont({
 	preload: false,
 	adjustFontFallback: false,
 	declarations: [
-		{ prop: 'font-stretch', value: '75% 125%' },
 		{
 			prop: 'unicode-range',
 			value:

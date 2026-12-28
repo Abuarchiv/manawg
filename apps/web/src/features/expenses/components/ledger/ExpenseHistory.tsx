@@ -128,6 +128,8 @@ export function ExpenseHistory({
 	const locale = useLocale() as Locale;
 	const { newest, older } = useMemo(() => newestAndOlder(expenses, { locale }), [expenses, locale]);
 	const [allMonths, setAllMonths] = useState(false);
+	// The search takes the months off the page; they come back as they were.
+	const [openMonths, setOpenMonths] = useState<ReadonlySet<string>>(new Set());
 	const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
 	const [question, setQuestion] = useState<ExpenseQuestion | null>(null);
 	const [shareError, setShareError] = useState<{ splitId: string; message: string } | null>(null);
@@ -299,6 +301,15 @@ export function ExpenseHistory({
 							}
 							folds={month.expenses.length > FEW}
 							wanted={wanted(month)}
+							{...(openMonths.has(month.key) && { open: true })}
+							onOpenChange={(open) =>
+								setOpenMonths((keys) => {
+									const next = new Set(keys);
+									if (open) next.add(month.key);
+									else next.delete(month.key);
+									return next;
+								})
+							}
 						>
 							{rows(month.expenses)}
 						</Fold>

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
-import { replaceAll, replacements } from '../scripts/selfhost/public-env.mjs';
+import { brotliDecompressSync } from 'node:zlib';
+import { packAssets, replaceAll, replacements } from '../scripts/selfhost/public-env.mjs';
 
 const built = [
 	'const a="https://app.manawg-selfhost.invalid";',
@@ -64,4 +68,22 @@ test('the asset version follows the instance values, so browsers drop chunks wit
 	assert.match(version(env), /\?dpl=c[0-9a-f]{12}"$/);
 	assert.equal(version(env), version({ ...env }));
 	assert.notEqual(version(env), version({ ...env, NEXT_PUBLIC_SUPPORT_EMAIL: 'help@example.com' }));
+});
+
+test('scripts and styles are packed once, and again after a rewrite', async () => {
+	const dir = await mkdtemp(path.join(tmpdir(), 'manawg-pack-'));
+	const script = path.join(dir, 'chunks', 'a.js');
+	await mkdir(path.dirname(script));
+	await writeFile(script, 'old');
+	await writeFile(path.join(dir, 'chunks', 'b.css'), 'a{}');
+	await writeFile(path.join(dir, 'font.woff2'), '');
+	const unpacked = async () => brotliDecompressSync(await readFile(`${script}.br`)).toString();
+
+	assert.equal(await packAssets(dir), 2);
+	assert.equal(await unpacked(), 'old');
+	assert.equal(await packAssets(dir), 0);
+
+	await writeFile(script, 'new');
+	assert.equal(await packAssets(dir, new Set([script])), 1);
+	assert.equal(await unpacked(), 'new');
 });

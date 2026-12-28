@@ -144,7 +144,11 @@ export default function ShoppingPage() {
 	const offered = offering ? shelf : urgent;
 	const shelfBlock = !loading && !listUnknown && (
 		<>
-			{offered ? <SuggestionShelf {...offered} onAdd={add.add} /> : offering && <ShelfSkeleton />}
+			{offered ? (
+				<SuggestionShelf {...offered} onAdd={add.add} onLeft={() => keepFocus(true)} />
+			) : (
+				offering && <ShelfSkeleton />
+			)}
 			<output className="sr-only">
 				{add.addedSuggestion && tSuggestions('added', { name: add.addedSuggestion })}
 			</output>

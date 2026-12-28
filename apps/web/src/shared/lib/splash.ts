@@ -1,5 +1,3 @@
-export const SPLASH_DURATION_MS = 1400;
-export const SPLASH_FADE_MS = 200;
 const SPLASH_STORAGE_KEY = 'manawg:splash-shown';
 /** Opt-in for screenshot runs: shows the splash even under automation. */
 const SPLASH_DEMO_KEY = 'manawg:splash-demo';

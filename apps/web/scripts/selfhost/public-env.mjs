@@ -2,14 +2,18 @@
 /**
  * Next.js inlines `NEXT_PUBLIC_*` values at build time, so the published Docker image is built
  * with the placeholders below. On container start this replaces them in the build output with the
- * values of this instance; the image itself stays instance-neutral. Runs before `server.js` in the
- * Docker image (Dockerfile CMD).
+ * values of this instance; the image itself stays instance-neutral. Then it packs the scripts and
+ * styles for the browser, which next.config.ts serves in place of the originals. Runs before
+ * `server.js` in the Docker image (Dockerfile CMD).
  */
 
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { brotliCompress, constants } from 'node:zlib';
 
 const MARKER = 'manawg-selfhost';
 
@@ -70,6 +74,28 @@ export function replaceAll(text, pairs) {
 	return result;
 }
 
+const brotli = promisify(brotliCompress);
+
+/**
+ * Writes `<file>.br` next to every script and style in `dir` that has none yet or was just
+ * rewritten. Level 10 is within 2 % of the smallest size in less than half the time.
+ */
+export async function packAssets(dir, rewritten = new Set()) {
+	const assets = (await readdir(dir, { recursive: true }))
+		.filter((name) => /\.(?:js|css)$/.test(name))
+		.map((name) => path.join(dir, name))
+		.filter((file) => rewritten.has(file) || !existsSync(`${file}.br`));
+	await Promise.all(
+		assets.map(async (file) => {
+			const packed = await brotli(await readFile(file), {
+				params: { [constants.BROTLI_PARAM_QUALITY]: 10 },
+			});
+			await writeFile(`${file}.br`, packed);
+		}),
+	);
+	return assets.length;
+}
+
 async function* textFiles(dir) {
 	for (const entry of await readdir(dir, { withFileTypes: true })) {
 		const full = path.join(dir, entry.name);
@@ -84,7 +110,7 @@ async function* textFiles(dir) {
 async function main() {
 	const appDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 	const pairs = replacements(process.env);
-	let changed = 0;
+	const changed = new Set();
 	const leftovers = [];
 	// server.js carries the Next config, deployment id included, inline.
 	const files = [path.join(appDir, 'server.js')];
@@ -95,15 +121,17 @@ async function main() {
 		const next = replaceAll(text, pairs);
 		if (next !== text) {
 			await writeFile(file, next);
-			changed += 1;
+			changed.add(file);
 		}
 		if (next.includes(MARKER)) leftovers.push(path.relative(appDir, file));
 	}
-	process.stdout.write(`[public-env] ${changed} files configured for ${pairs[0][1]}\n`);
+	process.stdout.write(`[public-env] ${changed.size} files configured for ${pairs[0][1]}\n`);
 	if (leftovers.length > 0) {
 		console.error(`[public-env] Unreplaced placeholders in: ${leftovers.slice(0, 5).join(', ')}`);
 		process.exit(1);
 	}
+	const packed = await packAssets(path.join(appDir, '.next', 'static'), changed);
+	process.stdout.write(`[public-env] ${packed} scripts and styles packed\n`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

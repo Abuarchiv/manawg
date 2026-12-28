@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -60,9 +60,12 @@ export function SuggestionShelf({
 	names,
 	low,
 	onAdd,
+	onLeft,
 }: Shelf & {
 	/** Settles once the item is saved, or could not be. */
 	onAdd: (name: string) => Promise<unknown>;
+	/** The last tile is gone and had the focus. */
+	onLeft: () => void;
 }) {
 	const t = useTranslations('shopping.suggestions');
 	const render = useMessage();
@@ -75,6 +78,17 @@ export function SuggestionShelf({
 		waiting: names,
 	});
 	if (tiles.some((name, index) => name !== kept[index])) setKept(tiles);
+
+	const list = useRef<HTMLUListElement>(null);
+	const focused = useRef<number | null>(null);
+	// A tile without a successor takes the focus with it: it moves on instead of falling to the page.
+	useLayoutEffect(() => {
+		if (focused.current === null || tiles[focused.current] !== undefined) return;
+		focused.current = null;
+		const next = list.current?.querySelector('button');
+		if (next) next.focus({ preventScroll: true });
+		else onLeft();
+	});
 
 	function add(name: string): void {
 		haptic('light');
@@ -89,7 +103,7 @@ export function SuggestionShelf({
 	return (
 		<div className={SHELF}>
 			<h2>{render(label)}</h2>
-			<ul aria-label={render(label)} className={TILES}>
+			<ul ref={list} aria-label={render(label)} className={TILES}>
 				{tiles.map((name, index) => {
 					if (name === undefined) return null;
 					const done = added.includes(name);
@@ -106,7 +120,13 @@ export function SuggestionShelf({
 								onClick={() => {
 									if (!done) add(name);
 								}}
-								onFocus={(event) => reveal(event.currentTarget)}
+								onFocus={(event) => {
+									focused.current = index;
+									reveal(event.currentTarget);
+								}}
+								onBlur={() => {
+									focused.current = null;
+								}}
 								aria-label={t('addAria', { name })}
 								className="flex w-full min-w-0 scroll-mx-5 flex-col gap-1.5 rounded-2xl text-center text-sm leading-tight font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.95]"
 							>
