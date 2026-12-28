@@ -16,6 +16,7 @@ import { WeekStrip } from '~/components/week-strip';
 import { api, errorCode } from '~/lib/api';
 import { writeError } from '~/lib/api-errors';
 import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf } from '~/lib/chore-text';
+import { useKeepEntries } from '~/lib/confirm';
 import { successFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
@@ -66,6 +67,7 @@ export default function NewChore() {
 	const [dueDay, setDueDay] = useState(preset);
 	const [busy, setBusy] = useState(false);
 	const problem = useChoreProblem();
+	useKeepEntries(!busy && values.title.trim() !== prefilled.trim());
 
 	async function save() {
 		show(null);

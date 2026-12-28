@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Platform, RefreshControl, ScrollView, View } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { Platform, RefreshControl, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaView } from 'react-native-safe-area-context';
 import { classifyApiError } from '@/core/http/error-codes';
 import type { Message } from '@/shared/i18n/message';
@@ -41,6 +41,7 @@ export function Screen({
 	queries,
 	loadError,
 	skeleton,
+	scroll,
 	children,
 }: {
 	title: string;
@@ -53,6 +54,8 @@ export function Screen({
 	loadError: Message;
 	/** The shape of the content while its first answer is on the way. */
 	skeleton: ReactNode;
+	/** For a page that moves its content itself. */
+	scroll?: Ref<ScrollViewInstance>;
 	children: () => ReactNode;
 }) {
 	const colors = useColors();
@@ -78,6 +81,7 @@ export function Screen({
 				{header}
 			</View>
 			<ScrollView
+				ref={scroll}
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode="on-drag"
 				contentContainerStyle={{

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { type LayoutChangeEvent, ScrollView, View } from 'react-native';
+import { type LayoutChangeEvent, ScrollView, useWindowDimensions, View } from 'react-native';
 import { AccountRows } from '~/components/account-rows';
 import { Glyph } from '~/components/glyph';
 import { PersonPanel } from '~/components/lead';
@@ -22,7 +22,7 @@ import { openLink } from '~/lib/open-link';
 import { PUSH_IN_BUILD } from '~/lib/push';
 import { useMembers } from '~/lib/queries';
 import { useFlat, useSession } from '~/lib/session';
-import { FACE, FONT, GUTTER, useColors } from '~/lib/theme';
+import { FACE, FONT, GUTTER, INK, useColors } from '~/lib/theme';
 import { useInvite } from '~/lib/use-invite';
 
 /** Narrower than 14 rem the face leaves the panel to the words. */
@@ -85,7 +85,6 @@ function OwnPanel() {
 	const members = useMembers().data;
 	const me = members?.members.find((member) => member.id === flat.memberId);
 	const router = useRouter();
-	const colors = useColors();
 	const [wide, setWide] = useState(true);
 	const panel = (
 		<PersonPanel name={me?.name ?? null} figure>
@@ -104,7 +103,7 @@ function OwnPanel() {
 							<Typography variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
 								{me.name}
 							</Typography>
-							<Glyph name="pencil" size={20} color={colors.foreground} />
+							<Glyph name="pencil" size={20} color={INK} />
 						</View>
 					) : null}
 					<Typography variant="strong" style={{ marginTop: 4 }}>
@@ -141,6 +140,7 @@ function Flatmates() {
 	const flat = useFlat();
 	const colors = useColors();
 	const router = useRouter();
+	const { fontScale } = useWindowDimensions();
 	const { invite, inviting, error } = useInvite();
 	const others = (useMembers().data?.members ?? []).filter(
 		(member) => member.active && member.id !== flat.memberId,
@@ -174,13 +174,13 @@ function Flatmates() {
 							key={member.id}
 							accessibilityRole="button"
 							onPress={() => router.push(`/member/${member.id}`)}
-							style={{ flex: 1, minWidth: 68, alignItems: 'center', gap: 6, paddingVertical: 4 }}
+							style={{ flex: 1, minWidth: 68, alignItems: 'center', gap: 6, padding: 4 }}
 						>
 							<MemberAvatar name={member.name} size={FACE.strip} />
 							<Typography
 								variant="meta"
 								numberOfLines={2}
-								style={{ fontFamily: FONT.semibold, textAlign: 'center' }}
+								style={{ fontFamily: FONT.semibold, textAlign: 'center', maxWidth: 88 * fontScale }}
 							>
 								{member.name}
 							</Typography>

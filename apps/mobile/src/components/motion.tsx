@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 const layout = LinearTransition.duration(220);
@@ -11,9 +11,23 @@ const exiting = FadeOut.duration(120);
  * `LayoutAnimationConfig skipEntering`, so nothing fades in when the screen opens. Follows the
  * reduced motion setting of the phone.
  */
-export function Moving({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Moving({
+	children,
+	style,
+	onLayout,
+}: {
+	children: ReactNode;
+	style?: StyleProp<ViewStyle>;
+	onLayout?: ViewProps['onLayout'];
+}) {
 	return (
-		<Animated.View layout={layout} entering={entering} exiting={exiting} style={style}>
+		<Animated.View
+			layout={layout}
+			entering={entering}
+			exiting={exiting}
+			onLayout={onLayout}
+			style={style}
+		>
 			{children}
 		</Animated.View>
 	);

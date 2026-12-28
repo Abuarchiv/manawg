@@ -31,6 +31,7 @@ import { Button, ErrorText, Field, Typography } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
 import { TEXT_BLOCKED_CODE, writeError } from '~/lib/api-errors';
 import { API_URL } from '~/lib/config';
+import { useKeepEntries } from '~/lib/confirm';
 import { dayLabel } from '~/lib/day-label';
 import {
 	editedSplits,
@@ -153,6 +154,11 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const participants = members.filter((member) => !excluded.includes(member.id));
 	const parsed = parseAmount(amount, currency, locale);
 	const amountCents = parsed ?? 0;
+	useKeepEntries(
+		!busy &&
+			(description.trim() !== (start?.description ?? prefill.description ?? '').trim() ||
+				amountCents !== (start?.amountCents ?? 0)),
+	);
 
 	const participantIds = participants.map((member) => member.id);
 	const splits = before

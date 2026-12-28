@@ -27,7 +27,7 @@ import { ThingTile } from '~/components/thing';
 import { Button, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
 import { dayTitle, WeekStrip } from '~/components/week-strip';
 import { cadenceText } from '~/lib/chore-text';
-import { shortDay } from '~/lib/day-label';
+import { opening, shortDay } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useMembers } from '~/lib/queries';
@@ -346,7 +346,11 @@ function PickedDay({
 	const router = useRouter();
 	return (
 		<Moving>
-			<Section title={dayTitle(day.key)} action={t('chores.page.showAll')} onAction={onShowAll}>
+			<Section
+				title={opening(dayTitle(day.key))}
+				action={t('chores.page.showAll')}
+				onAction={onShowAll}
+			>
 				{isFree(day) ? (
 					<>
 						<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>

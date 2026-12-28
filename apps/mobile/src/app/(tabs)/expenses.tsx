@@ -12,6 +12,7 @@ import { Screen, Section } from '~/components/screen';
 import { Fold } from '~/components/section-head';
 import { ExpensesSkeleton } from '~/components/skeleton';
 import { Button } from '~/components/ui';
+import { opening } from '~/lib/day-label';
 import { type Entry, recentHistory } from '~/lib/history';
 import { locale, useT } from '~/lib/i18n';
 import { useExpenses, useMembers } from '~/lib/queries';
@@ -72,7 +73,7 @@ export default function Expenses() {
 							{older.map((month) => (
 								<Fold
 									key={month.key}
-									title={t(month.label)}
+									title={opening(t(month.label))}
 									aside={
 										month === cutMonth
 											? undefined

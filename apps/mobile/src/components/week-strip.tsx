@@ -5,6 +5,7 @@ import type { Chore } from '@/features/chores/components/chore-types';
 import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
 import { MemberAvatar, Tappable, Typography } from '~/components/ui';
+import { opening } from '~/lib/day-label';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
@@ -102,7 +103,7 @@ export function WeekStrip({
 		<View>
 			{onTurn && middle ? (
 				<View style={styles.head}>
-					<Typography style={{ flex: 1 }}>{month.format(noon(middle.key))}</Typography>
+					<Typography style={{ flex: 1 }}>{opening(month.format(noon(middle.key)))}</Typography>
 					<Tappable
 						accessibilityRole="button"
 						accessibilityLabel={t(turned ? 'chores.week.previous' : 'chores.week.next')}

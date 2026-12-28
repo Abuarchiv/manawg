@@ -36,7 +36,8 @@ function DoneButton({ onPress }: { onPress: () => void }) {
 			label={t('home.stage.done')}
 			onPress={onPress}
 			leading={<Glyph name="check" size={18} color={colors.primaryForeground} strokeWidth={2.4} />}
-			style={{ alignSelf: 'flex-start', marginTop: 16 }}
+			// A long word may reach under the photo on a narrow phone, it never breaks.
+			style={{ alignSelf: 'flex-start', marginTop: 16, marginRight: -32 }}
 		/>
 	);
 }

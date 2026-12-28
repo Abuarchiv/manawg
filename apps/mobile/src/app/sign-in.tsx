@@ -178,7 +178,12 @@ export default function SignIn() {
 						textContentType="oneTimeCode"
 						autoComplete="one-time-code"
 						autoFocus
-						style={{ fontSize: 24, lineHeight: 30, letterSpacing: 6 }}
+						style={{
+							fontSize: 24,
+							lineHeight: 30,
+							letterSpacing: 6,
+							fontVariant: ['tabular-nums'],
+						}}
 					/>
 					<PlateButton
 						label={registering ? t('auth.signUp.confirm') : t('auth.code.submit')}

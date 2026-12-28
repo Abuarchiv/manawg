@@ -6,6 +6,7 @@ import { weekdayIndex } from '@/features/chores/chore-week';
 import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
 import { Tappable, Typography } from '~/components/ui';
+import { opening } from '~/lib/day-label';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { TOUCH, useColors } from '~/lib/theme';
@@ -87,7 +88,7 @@ export function MonthPicker({
 		<View style={{ paddingBottom: 12 }}>
 			<View style={styles.head}>
 				<Typography accessibilityLiveRegion="polite" style={{ flex: 1 }}>
-					{monthName.format(noon(`${month}-01`))}
+					{opening(monthName.format(noon(`${month}-01`)))}
 				</Typography>
 				{turn(-1)}
 				{turn(1)}

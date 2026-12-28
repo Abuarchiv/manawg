@@ -16,6 +16,9 @@ const otherYear = dateTimeFormat(locale, {
 	timeZone: 'UTC',
 });
 
+/** A date that opens a line; most languages write months and weekdays small. */
+export const opening = (date: string) => date.slice(0, 1).toLocaleUpperCase(locale) + date.slice(1);
+
 /** Heading for one calendar day (`YYYY-MM-DD`) in a list. */
 export function dayLabel(day: string, t: ReturnType<typeof useT>): string {
 	const now = Date.now();

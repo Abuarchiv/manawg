@@ -39,6 +39,7 @@ supabase/templates/  Auth mail templates (HTML, subjects) used by the Docker sta
                      generated from `source/` and the `auth-mail.ts` catalogs by `pnpm --dir apps/web i18n:generate`
 scripts/          maintenance scripts: `generate-brand-assets.mjs` (icons from the brand mark),
                   `generate-tab-icons.mjs` (tab bar icons of the native app),
+                  `generate-currency-names.mjs` (currency names of the native app),
                   `supabase-auth-templates.mjs` (push the mail templates to a hosted Supabase project),
                   `check-repo-files.mjs` (allowed top-level entries, no local files; part of `pnpm lint`),
                   `release-notes.mjs` (CHANGELOG.md format and version check; part of `pnpm lint`)
@@ -183,6 +184,8 @@ expenses, notifications, account deletion and reports; everything else opens in 
   by `@/shared/things`. Fonts are Mona Sans and Newsreader from `@expo-google-fonts`, imported
   per weight so that only three files ship. The tab bar icons in `assets/tabs` are drawn by
   `node scripts/generate-tab-icons.mjs` (it uses the `sharp` that comes with Next.js in the web package).
+  Hermes has no currency names, so `node scripts/generate-currency-names.mjs` writes them to
+  `src/lib/currency-names.json`; run it again after a change to the currencies or languages.
 - `.github/workflows/mobile.yml` checks it. That workflow is separate from `ci.yml`, so a problem
   in the app does not block a web release. Only the list of routes the app calls is part of `ci.yml`
   (see [API changes and installed apps](#api-changes-and-installed-apps)).

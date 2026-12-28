@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, type ScrollViewInstance, View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { useAisleOrder } from '@/features/shopping/components/use-aisle-order';
@@ -32,6 +32,8 @@ const BOUGHT_STEP = 20;
 const NAMED = 5;
 /** So few bought items are shown right away; more fold away behind their heading. */
 const ALWAYS_SHOWN = 3;
+/** Until a new item has its place in the grid. */
+const SCROLL_DELAY_MS = 80;
 
 export default function Shopping() {
 	const t = useT();
@@ -65,6 +67,28 @@ export default function Shopping() {
 	});
 	const purchases = useFreshPurchases(bought);
 
+	// A new item goes to the end of the grid: while someone types it comes into view above the
+	// field, as on the web.
+	const page = useRef<ScrollViewInstance>(null);
+	const gridEnd = useRef(0);
+	const count = open.length;
+	const lastCount = useRef(count);
+	useEffect(() => {
+		const grew = count > lastCount.current;
+		lastCount.current = count;
+		if (!grew || !Keyboard.isVisible()) return;
+		const timer = setTimeout(
+			() =>
+				page.current?.measure((_x, _y, _width, height) =>
+					page.current?.scrollTo({
+						y: Math.max(0, gridEnd.current + ADD_BAR_ROOM - height),
+					}),
+				),
+			SCROLL_DELAY_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [count]);
+
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
 			{/* The field below lies on the page, and the padding above the keyboard only moves what is in the flow. */}
@@ -74,11 +98,16 @@ export default function Shopping() {
 					queries={[shopping]}
 					loadError={{ key: 'shopping.load.list' }}
 					skeleton={<ShoppingSkeleton />}
+					scroll={page}
 				>
 					{() => (
 						<LayoutAnimationConfig skipEntering>
 							{open.length > 0 ? (
-								<Moving>
+								<Moving
+									onLayout={({ nativeEvent: { layout } }) => {
+										gridEnd.current = layout.y + layout.height;
+									}}
+								>
 									<ShoppingGrid>
 										{open.map((item) => (
 											<Moving key={rowKey(item.id)}>

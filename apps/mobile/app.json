@@ -6,6 +6,7 @@
 		"orientation": "portrait",
 		"icon": "./assets/icon.png",
 		"scheme": "manawg",
+		"primaryColor": "#0a6938",
 		"userInterfaceStyle": "automatic",
 		"ios": {
 			"icon": "./assets/AppIcon.icon",
