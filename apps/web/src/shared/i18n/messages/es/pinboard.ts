@@ -185,6 +185,18 @@ export default {
 		removeDate: 'Quitar fecha',
 		posting: 'Publicando…',
 		post: 'Publicar',
+		pin: 'Fijar',
+		pinned: 'Fijada',
+		pinnedHint: 'Se queda arriba. La notificación no muestra el texto.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Plantillas con información del piso',
+		wifi: { label: 'Wifi', text: 'Wifi\nNombre: \nContraseña: ' },
+		rubbish: { label: 'Basura', text: 'Basura\nResto: \nPapel: \nEnvases: ' },
+		rules: { label: 'Normas', text: 'Normas de la casa\nSilencio desde: \nVisitas: \nFumar: ' },
+		contacts: { label: 'Casero', text: 'Contactos importantes\nCasero: \nPortero: \nUrgencias: ' },
+		meter: { label: 'Contadores', text: 'Lecturas de contadores\nLuz: \nGas: \nAgua: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

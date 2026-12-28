@@ -85,6 +85,7 @@ export default {
 	},
 	firstSteps: {
 		heading: 'Nasıl başlanır',
+		wifi: { title: 'Wi-Fi bilgisini yaz', detail: 'Herkes için ad ve şifre' },
 		chore: { title: 'Çizelge oluştur', detail: 'Kim neyi ne sıklıkla temizler' },
 		shopping: { title: 'Alışverişi listele', detail: 'Herkes için tek liste' },
 		expense: { title: 'Gider ekle', detail: 'Tutarı bölüştür' },

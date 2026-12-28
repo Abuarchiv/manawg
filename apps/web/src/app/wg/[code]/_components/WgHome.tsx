@@ -73,8 +73,9 @@ export function WgHome() {
 		chore: view.hasPlan,
 		shopping: data?.setup.hasShoppingItem,
 		expense: data?.setup.hasExpense,
+		wifi: data?.setup.hasAnnouncement,
 	};
-	const steps = (['chore', 'shopping', 'expense'] satisfies FirstStep[]).filter(
+	const steps = (['wifi', 'chore', 'shopping', 'expense'] satisfies FirstStep[]).filter(
 		(step) => !started[step] && step !== onStage,
 	);
 
@@ -132,7 +133,7 @@ export function WgHome() {
 					/>
 				)}
 				{stillAlone && !showsWelcome && <SoloInviteRow />}
-				{!view.isNewWg && (
+				{(!view.isNewWg || data.setup.hasAnnouncement) && (
 					<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
 				)}
 				{(view.isNewWg || told.length === 0) && steps.length > 0 && (

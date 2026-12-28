@@ -184,6 +184,21 @@ export default {
 		removeDate: 'Remove date',
 		posting: 'Posting…',
 		post: 'Post',
+		pin: 'Pin',
+		pinned: 'Pinned',
+		pinnedHint: 'Stays at the top. The notification leaves out the text.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Templates for flat info',
+		wifi: { label: 'Wi-Fi', text: 'Wi-Fi\nName: \nPassword: ' },
+		rubbish: { label: 'Bins', text: 'Bins\nGeneral waste: \nPaper: \nRecycling: ' },
+		rules: { label: 'House rules', text: 'House rules\nQuiet from: \nGuests: \nSmoking: ' },
+		contacts: {
+			label: 'Landlord',
+			text: 'Important contacts\nLandlord: \nCaretaker: \nEmergency service: ',
+		},
+		meter: { label: 'Meters', text: 'Meter readings\nElectricity: \nGas: \nWater: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

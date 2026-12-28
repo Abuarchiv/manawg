@@ -100,6 +100,7 @@ const STEPS = {
 	chore: { path: 'chores', thing: 'spray' },
 	shopping: { path: 'shopping', thing: 'tote' },
 	expense: { path: 'expenses?new=1', thing: 'receipt' },
+	wifi: { path: 'pinboard?info=wifi', thing: 'router' },
 } as const;
 
 export type FirstStep = keyof typeof STEPS;

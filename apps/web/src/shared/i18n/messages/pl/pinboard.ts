@@ -189,6 +189,21 @@ export default {
 		removeDate: 'Usuń datę',
 		posting: 'Publikowanie…',
 		post: 'Opublikuj',
+		pin: 'Przypnij',
+		pinned: 'Przypięte',
+		pinnedHint: 'Zostaje na górze. Powiadomienie nie pokazuje treści.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Szablony z informacjami o mieszkaniu',
+		wifi: { label: 'Wi-Fi', text: 'Wi-Fi\nNazwa: \nHasło: ' },
+		rubbish: { label: 'Śmieci', text: 'Śmieci\nZmieszane: \nPapier: \nPlastik: ' },
+		rules: { label: 'Zasady', text: 'Zasady domowe\nCisza od: \nGoście: \nPalenie: ' },
+		contacts: {
+			label: 'Właściciel',
+			text: 'Ważne kontakty\nWłaściciel: \nDozorca: \nPogotowie techniczne: ',
+		},
+		meter: { label: 'Liczniki', text: 'Stany liczników\nPrąd: \nGaz: \nWoda: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

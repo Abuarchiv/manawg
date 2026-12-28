@@ -33,6 +33,7 @@ interface QueuedAnnouncementInput extends QueuedIdentityInput {
 	idempotencyKey?: string;
 	content: string;
 	kind: string;
+	pinned?: boolean;
 	imageUrl?: string | null;
 	now?: number;
 }
@@ -187,7 +188,12 @@ export function createQueuedAnnouncement(input: QueuedAnnouncementInput): Offlin
 		input.wgId,
 		input.shareCode,
 		input.memberId,
-		{ content: input.content, kind: input.kind, imageUrl: input.imageUrl ?? null },
+		{
+			content: input.content,
+			kind: input.kind,
+			imageUrl: input.imageUrl ?? null,
+			...(input.pinned ? { pinned: true } : {}),
+		},
 		now,
 		input.idempotencyKey,
 	);

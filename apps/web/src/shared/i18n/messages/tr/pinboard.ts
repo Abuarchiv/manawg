@@ -184,6 +184,21 @@ export default {
 		removeDate: 'Tarihi kaldır',
 		posting: 'Paylaşılıyor…',
 		post: 'Paylaş',
+		pin: 'Sabitle',
+		pinned: 'Sabitlendi',
+		pinnedHint: 'En üstte kalır. Bildirimde metin görünmez.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Ev bilgileri için şablonlar',
+		wifi: { label: 'Wi-Fi', text: 'Wi-Fi\nAd: \nŞifre: ' },
+		rubbish: { label: 'Çöp', text: 'Çöp\nEvsel atık: \nKâğıt: \nGeri dönüşüm: ' },
+		rules: {
+			label: 'Ev kuralları',
+			text: 'Ev kuralları\nSessizlik başlangıcı: \nMisafirler: \nSigara: ',
+		},
+		contacts: { label: 'Ev sahibi', text: 'Önemli kişiler\nEv sahibi: \nKapıcı: \nAcil servis: ' },
+		meter: { label: 'Sayaçlar', text: 'Sayaç değerleri\nElektrik: \nDoğal gaz: \nSu: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

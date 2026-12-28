@@ -28,6 +28,16 @@ mock.module('@/core/rate-limit', {
 	namedExports: { checkRateLimit: async () => ({ success: true }), wgWriteLimiter: {} },
 });
 
+const pushes: { event: string; payload: { title?: unknown } }[] = [];
+mock.module('@/core/notifications/notification-dispatch', {
+	namedExports: {
+		dispatchNotificationSafely: async (input: (typeof pushes)[number]) => {
+			pushes.push(input);
+			return { warning: null };
+		},
+	},
+});
+
 const pool = new pg.Pool({ connectionString: url || undefined, max: 2 });
 const suffix = randomUUID().replaceAll('-', '').slice(0, 10);
 const ids = { wgA: '', wgB: '', me: '', mate: '', admin: '', other: '' };
@@ -287,4 +297,35 @@ test('comment PATCH and DELETE: a moved-out author is refused', { skip }, async 
 	} finally {
 		await pool.query('UPDATE public.wg_members SET deactivated_at = NULL WHERE id = $1', [ids.me]);
 	}
+});
+
+test('a post can start out pinned, and its text never reaches a push', { skip }, async () => {
+	const { POST } = await import('../src/app/api/wg/[code]/announcements/route.ts');
+	const { PATCH } = await import('../src/app/api/wg/[code]/announcements/[id]/route.ts');
+	const create = async (pinned?: boolean) => {
+		const res = await POST(
+			call('POST', 'announcements', { content: 'Wi-Fi\nPassword: chestnut', pinned }),
+			ctx({}),
+		);
+		assert.equal(res.status, 200);
+		return ((await res.json()) as { announcement: { id: string; pinnedAt: string | null } })
+			.announcement;
+	};
+	pushes.length = 0;
+	const pinned = await create(true);
+	assert.ok(pinned.pinnedAt);
+	const resolved = await PATCH(
+		call('PATCH', `announcements/${pinned.id}`, { status: 'resolved' }),
+		ctx({ id: pinned.id }),
+	);
+	assert.equal(resolved.status, 200);
+	assert.equal((await create()).pinnedAt, null);
+	assert.deepEqual(
+		pushes.map(({ event, payload }) => [event, payload.title]),
+		[
+			['announcement.posted', null],
+			['announcement.resolved', null],
+			['announcement.posted', 'Wi-Fi Password: chestnut'],
+		],
+	);
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode, RefObject } from 'react';
+import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { ThingPhoto } from '@/components/ui/thing';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -25,6 +25,7 @@ export function AnnouncementFields({
 	busy,
 	describedBy,
 	hasImage,
+	onKeyDown,
 	children,
 }: {
 	id: string;
@@ -38,6 +39,7 @@ export function AnnouncementFields({
 	describedBy?: string | undefined;
 	/** The post has a picture of its own, so ours stays away. */
 	hasImage: boolean;
+	onKeyDown?: ((event: KeyboardEvent<HTMLTextAreaElement>) => void) | undefined;
 	/** What else belongs to the post itself, between the text and the kind. */
 	children?: ReactNode;
 }) {
@@ -62,6 +64,7 @@ export function AnnouncementFields({
 							aria-label={t('fields.text')}
 							value={content}
 							onChange={(event) => onContentChange(event.target.value)}
+							onKeyDown={onKeyDown}
 							readOnly={busy}
 							aria-busy={busy}
 							maxLength={CONTENT_MAX}

@@ -189,6 +189,24 @@ export default {
 		removeDate: 'Retirer la date',
 		posting: 'Publication…',
 		post: 'Publier',
+		pin: 'Épingler',
+		pinned: 'Épinglée',
+		pinnedHint: 'Reste en haut. La notification n’affiche pas le texte.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Modèles pour les infos de la coloc',
+		wifi: { label: 'Wifi', text: 'Wifi\nNom: \nMot de passe: ' },
+		rubbish: { label: 'Poubelles', text: 'Poubelles\nOrdures ménagères: \nPapier: \nEmballages: ' },
+		rules: {
+			label: 'Règles',
+			text: 'Règles de la maison\nCalme à partir de: \nInvités: \nTabac: ',
+		},
+		contacts: {
+			label: 'Propriétaire',
+			text: 'Contacts importants\nPropriétaire: \nGardien: \nDépannage urgent: ',
+		},
+		meter: { label: 'Compteurs', text: 'Relevés des compteurs\nÉlectricité: \nGaz: \nEau: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

@@ -58,7 +58,7 @@ export function WgFeed({ wgBaseHref, told, lastSeen, replies }: WgFeedProps) {
 					</CreateMenu>
 				)}
 			/>
-			{told.length > 0 && (
+			{deeds.length > 0 && (
 				<Fold
 					title={tNav('activity')}
 					aside={news > 0 && t('news', { count: news })}

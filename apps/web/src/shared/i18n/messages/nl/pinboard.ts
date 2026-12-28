@@ -184,6 +184,21 @@ export default {
 		removeDate: 'Datum verwijderen',
 		posting: 'Plaatsen…',
 		post: 'Plaatsen',
+		pin: 'Vastzetten',
+		pinned: 'Vastgezet',
+		pinnedHint: 'Blijft bovenaan staan. De melding toont de tekst niet.',
+	},
+	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
+	info: {
+		legend: 'Sjablonen voor info over het huis',
+		wifi: { label: 'Wifi', text: 'Wifi\nNaam: \nWachtwoord: ' },
+		rubbish: { label: 'Afval', text: 'Afval\nRestafval: \nPapier: \nPlastic: ' },
+		rules: { label: 'Huisregels', text: 'Huisregels\nStil vanaf: \nGasten: \nRoken: ' },
+		contacts: {
+			label: 'Verhuurder',
+			text: 'Belangrijke contacten\nVerhuurder: \nHuismeester: \nSpoeddienst: ',
+		},
+		meter: { label: 'Meters', text: 'Meterstanden\nStroom: \nGas: \nWater: ' },
 	},
 	/** When something in a post takes place. */
 	appointment: {

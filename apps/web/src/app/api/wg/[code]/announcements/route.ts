@@ -42,7 +42,7 @@ import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { persistWarningOrDrop } from '@/core/replay-warning';
 import { imageUrlSchema, isAllowedImageUrlForWg } from '@/core/validators/image-url';
 import { tapTimeSchema } from '@/core/validators/tap-time';
-import { announcementPushTitle } from '@/features/announcements/announcement-push-title';
+import { postPushTitle } from '@/features/announcements/announcement-push-title';
 import {
 	ANNOUNCEMENT_KINDS,
 	ANNOUNCEMENT_SOURCES,
@@ -72,6 +72,7 @@ const createAnnouncementSchema = z.object({
 	content: z.string().trim().min(CONTENT_MIN).max(CONTENT_MAX),
 	imageUrl: imageUrlSchema,
 	kind: announcementKindSchema.optional().default('info'),
+	pinned: z.boolean().optional().default(false),
 	source: z.enum(ANNOUNCEMENT_SOURCES).optional().default('manual'),
 	// Only a swap request may carry a provenance, and only for a chore the
 	// server verifies. `sourcePath` is accepted for queued clients but only its
@@ -218,6 +219,7 @@ export const POST = withWgRoute('announcements POST', async (req, { code }) => {
 			sourcePath: 'source_path_invalid',
 			imageUrl: 'image_invalid',
 			createdAt: 'created_at_invalid',
+			pinned: 'pinned_invalid',
 		},
 		invalid: 'content_invalid',
 	});
@@ -227,6 +229,7 @@ export const POST = withWgRoute('announcements POST', async (req, { code }) => {
 		content,
 		imageUrl = null,
 		kind,
+		pinned,
 		source,
 		choreId,
 		sourcePath = null,
@@ -315,6 +318,7 @@ export const POST = withWgRoute('announcements POST', async (req, { code }) => {
 						kind,
 						source: safeSource,
 						sourcePath: safeSourcePath,
+						pinnedAt: pinned ? new Date() : null,
 						...(createdAt ? { createdAt: clampTapTime(createdAt, Date.now()) } : {}),
 					})
 					.returning();
@@ -365,7 +369,7 @@ export const POST = withWgRoute('announcements POST', async (req, { code }) => {
 		event: 'announcement.posted',
 		payload: {
 			announcementId: item.id,
-			title: announcementPushTitle(content),
+			title: postPushTitle(item),
 			actorName: auth.member.name,
 		},
 		excludeMemberId: auth.member.memberId,
