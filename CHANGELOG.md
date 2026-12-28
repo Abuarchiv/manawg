@@ -8,6 +8,8 @@ settled.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
 ### Added
 
 - The server accepts reports about a flatmate, an expense, a chore, a shopping item or a post and
@@ -64,6 +66,10 @@ settled.
 - "New expense" opened an edit that had been left open. It now starts an empty expense, and the edit
   waits as a draft.
 - In the native app the empty amount of a new expense was cut off at the top.
+
+### Self-hosting
+
+- No manual step. The `setup` service applies the database migration on start.
 
 ## [0.5.1] - 2026-12-27
 
@@ -630,6 +636,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.6.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1
 [0.5.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.4.0

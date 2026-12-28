@@ -20,7 +20,9 @@ if (url) {
 	);
 }
 
-test('the author of a title is whoever wrote these words first', { skip }, async () => {
+test('the author of a title is whoever wrote these words first, and a booked fixed cost has none', {
+	skip,
+}, async () => {
 	const pool = new pg.Pool({ connectionString: url, max: 1 });
 	const database = drizzle(pool, { schema });
 	const [wg] = await database
@@ -73,6 +75,36 @@ test('the author of a title is whoever wrote these words first', { skip }, async
 		assert.equal(await author(), tom.id);
 		await save(lisa.id, 'updated', 'Kitchen');
 		assert.equal(await author(), lisa.id);
+
+		// A booked fixed cost carries the words of its template; correcting the amount changes no author.
+		const [expense] = await database
+			.insert(schema.expenses)
+			.values({
+				wgId: wg.id,
+				paidByMemberId: tom.id,
+				amountCents: 1000,
+				description: 'Internet',
+				occurredAt: now,
+			})
+			.returning({ id: schema.expenses.id });
+		assert.ok(expense);
+		for (const [index, eventType] of (['recurring.charged', 'expense.updated'] as const).entries())
+			await database.insert(schema.auditEvents).values({
+				...auditValues({
+					wgId: wg.id,
+					memberId: eventType === 'expense.updated' ? lisa.id : null,
+					eventType,
+					entityType: 'expense',
+					entityId: expense.id,
+					metadata: { description: 'Internet' },
+				}),
+				createdAt: new Date(now.getTime() + index * 60_000),
+			});
+		const [booked] = await database
+			.select({ author: textAuthor('expense') })
+			.from(schema.expenses)
+			.where(eq(schema.expenses.wgId, wg.id));
+		assert.equal(booked?.author, null);
 	} finally {
 		await database.delete(schema.wgs).where(eq(schema.wgs.id, wg.id));
 		await pool.end();
