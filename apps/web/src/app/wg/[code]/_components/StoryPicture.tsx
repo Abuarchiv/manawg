@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { BasketIcon, CheckIcon } from '@/components/ui/icons';
 import { ThingPhoto } from '@/components/ui/thing';
 import type { Story } from '@/composition/stories';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { fitThing, type Thing } from '@/shared/things';
@@ -96,7 +96,7 @@ export function StoryPicture({ story }: { story: Story }) {
 	const title = subjects.join(', ');
 	const amount =
 		kind === 'expense' &&
-		formatEuroCents(story.amountCents ?? 0, story.currency ?? 'EUR', { locale });
+		formatMoney(story.amountCents ?? 0, normalizeCurrency(story.currency), { locale });
 
 	const single = things.length === 1;
 	const cover = kind === 'shopping' && single;

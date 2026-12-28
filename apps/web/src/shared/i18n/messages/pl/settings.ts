@@ -58,6 +58,15 @@ export default {
 			subject: 'Nie udało się zmienić nazwy mieszkania',
 		},
 	},
+	currency: {
+		label: 'Waluta',
+		note: 'Wpisane już kwoty zachowują swoją walutę.',
+		saved: 'Zapisano walutę.',
+		adminOnly: 'Walutę może zmienić tylko admin.',
+		errors: {
+			subject: 'Nie udało się zapisać waluty',
+		},
+	},
 	authFailure: {
 		credentials: 'Nieprawidłowy e-mail lub hasło. Sprawdź wpisane dane albo zresetuj hasło.',
 		unconfirmed:

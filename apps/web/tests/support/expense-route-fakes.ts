@@ -142,7 +142,7 @@ export const tables = {
 
 const authorizedMember = async () => ({
 	ok: true,
-	wg: { id: WG_ID, name: 'WG', shareCode: SHARE_CODE },
+	wg: { id: WG_ID, name: 'WG', shareCode: SHARE_CODE, currency: 'EUR' },
 	member: { memberId: CALLER_ID, name: 'Mina' },
 });
 

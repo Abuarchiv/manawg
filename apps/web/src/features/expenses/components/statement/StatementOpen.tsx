@@ -33,7 +33,7 @@ export function StatementOpen({
 	expenses: readonly Expense[];
 	viewerId: string;
 	shareCode: string;
-	money: (cents: number, currency?: string) => string;
+	money: (cents: number, currency: string) => string;
 	onSettled: () => void;
 }) {
 	const t = useTranslations('statement.view');

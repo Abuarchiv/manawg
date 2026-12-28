@@ -145,6 +145,7 @@ export default {
 		titleCreate: 'Utwórz nowe mieszkanie',
 		titleJoin: 'Dołącz z zaproszeniem',
 		titleCreated: 'Mieszkanie utworzone',
+		currency: 'Waluta',
 		signInCreate: 'Zaloguj się, a potem utworzysz nowe mieszkanie.',
 		signInInvite: 'Zaloguj się, aby przyjąć zaproszenie.',
 		descCreate: 'Nadaj mieszkaniu nazwę. Potem zaprosisz współlokatorów.',

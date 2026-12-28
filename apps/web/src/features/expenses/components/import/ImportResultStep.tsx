@@ -7,14 +7,14 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ThingPhoto } from '@/components/ui/thing';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { ThumbAction } from '@/components/wg/ThumbAction';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
-import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import { importActionErrorMessage, type RecoveryAction } from '@/features/expenses/import-errors';
 import type { ParsedExpense } from '@/features/expenses/import-parsers';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { ImportStepHeading } from './ImportStepHeading';
+import { ImportTotals } from './ImportTotals';
 import { ImportUndo, type RemovedCount } from './ImportUndo';
 import { formatImportDate } from './import-date';
 import type { CommitResponse } from './import-wizard-types';
@@ -119,14 +119,7 @@ export function ImportResultStep({
 				>
 					{t('result.heading', { count: result.inserted })}
 				</ImportStepHeading>
-				{known.length > 0 && (
-					<RollingAmount
-						cents={known.reduce((sum, expense) => sum + expense.amountCents, 0)}
-						currency="EUR"
-						rem={2.5}
-						className="justify-center"
-					/>
-				)}
+				<ImportTotals expenses={known} className="justify-center" />
 				{result.warning && (
 					<p className="pt-2 text-sm text-pretty text-muted-foreground">
 						{result.warning === 'notification_delivery_failed'
@@ -152,7 +145,7 @@ export function ImportResultStep({
 										</span>
 										{row && (
 											<span className="ml-auto whitespace-nowrap">
-												{formatEuroCents(row.amountCents, row.currency, { locale })}
+												{formatMoney(row.amountCents, row.currency, { locale })}
 											</span>
 										)}
 									</span>

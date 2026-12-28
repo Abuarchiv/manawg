@@ -33,7 +33,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Ekran görüntüsü seç',
 			fallback: 'Görsel seç',
-			hint: 'En fazla 10 MB fotoğraf veya ekran görüntüsü, yalnızca avro tutarları',
+			hint: 'En fazla 10 MB fotoğraf veya ekran görüntüsü, evin para birimindeki tutarlar',
 			change: 'Başka görsel seç',
 			running: 'Görsel okunuyor. Bu 30 saniye sürebilir.',
 			summary: 'Sonucu kontrol et veya düzelt',
@@ -180,7 +180,7 @@ export default {
 		payerMissing: 'Ödeyen eksik',
 		multiplePayers: 'Birden fazla ödeyen, elle gir',
 		incomeUnsupported: 'Gelir, elle gir',
-		currencyUnsupported: 'Yabancı para birimi, yalnızca EUR aktarılır',
+		currencyUnsupported: 'Bilinmeyen para birimi',
 		fallback: 'Satır içe aktarılamıyor',
 	},
 	warnings: {

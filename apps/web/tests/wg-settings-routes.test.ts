@@ -234,3 +234,26 @@ test('a plain member cannot delete the WG, an admin deletes only this WG', { ski
 		assert.equal(await f.nameOf(f.b.id), f.b.name);
 	});
 });
+
+test('an admin changes the currency alone, and the audit entry names both', { skip }, async () => {
+	await withFixture(async (f) => {
+		const refused = await f.patch(f.a.admin.userId, f.a.code, { currency: 'XXX' });
+		assert.equal(refused.status, 400);
+		assert.equal(((await refused.json()) as { error: string }).error, 'currency_invalid');
+
+		const response = await f.patch(f.a.admin.userId, f.a.code, { currency: 'CHF' });
+		assert.equal(response.status, 200);
+		assert.equal(await f.nameOf(f.a.id), f.a.name);
+		const rows = await f.database
+			.select()
+			.from(schema.auditEvents)
+			.where(eq(schema.auditEvents.wgId, f.a.id));
+		assert.equal(rows.length, 1);
+		assert.deepEqual(JSON.parse(rows[0]?.metadataJson ?? 'null'), {
+			nameBefore: f.a.name,
+			nameAfter: f.a.name,
+			currencyBefore: 'EUR',
+			currencyAfter: 'CHF',
+		});
+	});
+});

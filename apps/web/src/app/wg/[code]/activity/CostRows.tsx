@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { PersonThing } from '@/components/wg/PersonThing';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import type { BundleItem } from './feed-entries';
@@ -26,7 +27,7 @@ export function CostRows({
 	const locale = useLocale() as Locale;
 	return (
 		<ul className="@container">
-			{bundle.map(({ id, name, thing, href, by, amountCents, currency = 'EUR' }) => {
+			{bundle.map(({ id, name, thing, href, by, amountCents, currency = DEFAULT_CURRENCY }) => {
 				const row = (
 					<>
 						<PersonThing things={[thing ?? 'receipt']} name={by.name} size={40} />
@@ -45,7 +46,7 @@ export function CostRows({
 						</span>
 						{amountCents !== undefined && (
 							<span className="ml-auto font-semibold">
-								{formatEuroCents(amountCents, currency, { locale })}
+								{formatMoney(amountCents, currency, { locale })}
 							</span>
 						)}
 					</>

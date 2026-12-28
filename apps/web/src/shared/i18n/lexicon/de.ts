@@ -55,7 +55,7 @@ export default {
 		noContents: ['mit', 'ohne', 'für', 'aus', 'von', 'zum', 'zur', 'und', 'oder'],
 		preserved: /passiert|passata|tomatenmark|dosentomate|geschalte/,
 	},
-	money: { currencyWords: ['euro', 'eur'] },
+	money: { currencyWords: { EUR: ['euro', 'eur'] } },
 	dates: {
 		today: ['heute'],
 		tomorrow: ['morgen'],

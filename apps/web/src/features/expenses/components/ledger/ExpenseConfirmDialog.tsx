@@ -12,7 +12,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 
 export type ExpenseQuestion =
@@ -46,7 +46,7 @@ export function ExpenseConfirmDialog({
 	const shown = last.current;
 	if (!shown) return null;
 	const { expense } = shown;
-	const amount = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
+	const amount = (cents: number) => formatMoney(cents, expense.currency, { locale });
 	const isPayer = expense.paidByMemberId === currentMemberId;
 	const settled = shown.kind === 'settle' && shown.split.settledAt !== null;
 	return (

@@ -58,6 +58,15 @@ export default {
 			subject: 'Não foi possível mudar o nome da casa',
 		},
 	},
+	currency: {
+		label: 'Moeda',
+		note: 'Os valores já registados mantêm a sua moeda.',
+		saved: 'Moeda guardada.',
+		adminOnly: 'Só o admin pode mudar a moeda.',
+		errors: {
+			subject: 'Não foi possível guardar a moeda',
+		},
+	},
 	authFailure: {
 		credentials:
 			'O e-mail ou a palavra-passe estão incorretos. Verifica o que escreveste ou repõe a palavra-passe.',

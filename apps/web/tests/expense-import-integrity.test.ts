@@ -70,7 +70,7 @@ test('import route ignores mapping conflicts on skipped rows', async () => {
 			source: 'splitwise_csv',
 			payload,
 			memberMapping: {},
-			previewPayloadHash: hashPayload(payload),
+			previewPayloadHash: hashPayload(payload, 'EUR'),
 			skipIndexes: [0],
 		}),
 		routeContext(),

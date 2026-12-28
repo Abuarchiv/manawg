@@ -34,7 +34,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Wybierz zrzut ekranu',
 			fallback: 'Wybierz obraz',
-			hint: 'Zdjęcie lub zrzut ekranu do 10 MB, tylko kwoty w euro',
+			hint: 'Zdjęcie lub zrzut ekranu do 10 MB, kwoty w walucie mieszkania',
 			change: 'Wybierz inny obraz',
 			running: 'Trwa odczytywanie obrazu. Może to potrwać do 30 sekund.',
 			summary: 'Sprawdź lub popraw wynik',
@@ -191,7 +191,7 @@ export default {
 		payerMissing: 'Brak osoby płacącej',
 		multiplePayers: 'Kilka osób płacących, dodaj ręcznie',
 		incomeUnsupported: 'Przychód, dodaj ręcznie',
-		currencyUnsupported: 'Obca waluta, importowane są tylko kwoty w EUR',
+		currencyUnsupported: 'Nieznana waluta',
 		fallback: 'Nie można zaimportować wiersza',
 	},
 	warnings: {

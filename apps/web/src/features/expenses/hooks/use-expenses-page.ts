@@ -10,7 +10,7 @@ import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
 import { readOfflineQueue } from '@/core/offline/offline-client';
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { parseAmount } from '@/core/utils/amount';
 import { ledgerMonths } from '@/features/expenses/components/ledger/ledger-days';
 import { matchesLedgerQuery } from '@/features/expenses/components/ledger/ledger-search';
 import { offsetShareIds } from '@/features/expenses/components/ledger/share-offset';
@@ -20,7 +20,7 @@ import {
 	computeNetBalances,
 } from '@/features/expenses/debt-reduction';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
-import { AMOUNT_MAX_EUROS, AMOUNT_MIN_EUROS } from '@/features/expenses/expense-constants';
+import { isValidAmount } from '@/features/expenses/expense-constants';
 import { EDITED_EXPENSE_DELETED } from '@/features/expenses/expense-errors';
 import { type ExpenseScope, filterExpenses } from '@/features/expenses/expense-filter';
 import { expenseFormTitle } from '@/features/expenses/expense-form-mode';
@@ -266,11 +266,9 @@ export function useExpensesPage() {
 		return [selectedRecurringExpense, ...firstItems].slice(0, RECURRING_PREVIEW_LIMIT);
 	}, [recurringExpenses, recurringFilterActive, selectedRecurringExpense]);
 
-	const previewAmount = parseEuroAmount(form.amountStr, locale);
-	const splitPreview =
-		previewAmount !== null && previewAmount >= AMOUNT_MIN_EUROS && previewAmount <= AMOUNT_MAX_EUROS
-			? support.buildSplits(eurosToCents(previewAmount))
-			: null;
+	const formCurrency = form.currency ?? wg.currency;
+	const previewAmount = parseAmount(form.amountStr, formCurrency, locale);
+	const splitPreview = isValidAmount(previewAmount) ? support.buildSplits(previewAmount) : null;
 	const editedExpense = form.editingExpense
 		? expenses.find((expense) => expense.id === form.editingExpense?.id)
 		: undefined;
@@ -282,12 +280,6 @@ export function useExpensesPage() {
 					editedExpense.paidByMemberId,
 				)
 			: [];
-	const formCurrency = form.editingExpense
-		? (expenses.find((expense) => expense.id === form.editingExpense?.id)?.currency ??
-			form.editingExpense.currency ??
-			'EUR')
-		: (form.editingRecurringExpense?.currency ?? 'EUR');
-
 	const isEditingQueuedRecurring = form.queueEditType === 'recurring.create';
 	const isEditingQueuedExpense = form.queueEditType === 'expense.create';
 	const formTitle = expenseFormTitle({

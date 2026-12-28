@@ -136,6 +136,7 @@ export default {
 		titleCreate: 'Create a new flat',
 		titleJoin: 'Join with an invitation',
 		titleCreated: 'Flat created',
+		currency: 'Currency',
 		signInCreate: 'Sign in, then you can create your new flat.',
 		signInInvite: 'Sign in to accept the invitation.',
 		descCreate: 'Give your flat a name. After that, you can invite your flatmates.',

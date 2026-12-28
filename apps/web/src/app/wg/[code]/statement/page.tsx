@@ -21,6 +21,7 @@ import type { Expense } from '@/features/expenses/expense-types';
 import {
 	berlinMonthKey,
 	buildMonthlyStatement,
+	isEmptyMonth,
 	shiftMonthKey,
 } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
@@ -48,9 +49,16 @@ export default function StatementPage() {
 	const statement = useMemo(
 		() =>
 			data
-				? buildMonthlyStatement(data.expenses, members, monthKey, data.payments ?? [], new Date())
+				? buildMonthlyStatement(
+						data.expenses,
+						members,
+						monthKey,
+						wg.currency,
+						data.payments ?? [],
+						new Date(),
+					)
 				: null,
-		[data, members, monthKey],
+		[data, members, monthKey, wg.currency],
 	);
 
 	// Paper is light: print with light tokens even when the app runs dark.
@@ -127,7 +135,7 @@ export default function StatementPage() {
 						onSettled={() => void refresh()}
 						nav={nav}
 					>
-						{statement.items.length > 0 && (
+						{!isEmptyMonth(statement) && (
 							<Button
 								size="lg"
 								variant="secondary"

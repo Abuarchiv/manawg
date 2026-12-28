@@ -12,23 +12,12 @@ const {
 const { todayInputValue } = await import('@/core/utils/local-date');
 
 test('amount errors tell too many decimals, too large and too small apart', () => {
-	const t = serverRootT('de');
-	assert.equal(
-		renderMessage(t, recurringAmountError(null, '12,345')),
-		'Maximal zwei Nachkommastellen.',
-	);
-	assert.equal(
-		renderMessage(t, recurringAmountError(2_000_000, '2000000')),
-		'Der Betrag darf höchstens 1.000.000\u00a0€ betragen.',
-	);
-	assert.equal(
-		renderMessage(t, recurringAmountError(null, 'abc')),
-		'Gib einen Betrag über 0\u00a0€ ein, z.\u00a0B. 12,50.',
-	);
-	assert.equal(
-		renderMessage(serverRootT('en'), recurringAmountError(null, 'abc')),
-		'Enter an amount above €0, for example 12.50.',
-	);
+	const key = (amount: number | null, raw: string, currency = 'EUR') =>
+		recurringAmountError(amount, raw, currency, 'de').key;
+	assert.equal(key(null, '12,345'), 'expenses-recurring.form.error.amountDecimals');
+	assert.equal(key(null, '12,5', 'JPY'), 'expenses-recurring.form.error.amountDecimals');
+	assert.equal(key(2_000_000_000, '20000000'), 'expenses-recurring.form.error.amountMax');
+	assert.equal(key(null, 'abc'), 'expenses-recurring.form.error.amountPositive');
 });
 
 test('split errors render in both locales', () => {
@@ -50,23 +39,25 @@ test('manual shares are read and written in the locale of the form', () => {
 		activeMembers: members,
 		splitCandidates: members,
 		manualSplits: { a: '12.50' },
+		currency: 'EUR',
 	};
 	assert.deepEqual(buildRecurringSplits({ ...input, locale: 'en' }), [
 		{ debtorMemberId: 'a', amountCents: 1250 },
 	]);
-	assert.deepEqual(buildRecurringSplits({ ...input, manualSplits: { a: '12,50' } }), [
+	assert.deepEqual(buildRecurringSplits({ ...input, manualSplits: { a: '12,50' }, locale: 'de' }), [
 		{ debtorMemberId: 'a', amountCents: 1250 },
 	]);
 	const initial = {
 		description: 'x',
 		category: 'other' as const,
 		amountCents: 1250,
+		currency: 'EUR',
 		paidByMemberId: 'a',
 		intervalMonths: 1,
 		nextDueAt: '2026-01-01T00:00:00.000Z',
 		splits: [{ debtorMemberId: 'a', amountCents: 1250 }],
 	};
-	assert.deepEqual(initialManualMap(initial), { a: '12,50' });
+	assert.deepEqual(initialManualMap(initial, 'de'), { a: '12,50' });
 	assert.deepEqual(initialManualMap(initial, 'en'), { a: '12.50' });
 });
 
@@ -113,6 +104,8 @@ test('a template split by shares is built from the weights and reopens as shares
 	const built = buildRecurringSplits({
 		amountCents: 1000,
 		splitMode: 'shares',
+		currency: 'EUR',
+		locale: 'de',
 		activeMembers: members,
 		splitCandidates: members,
 		manualSplits: { a: '2', b: '1' },
@@ -125,6 +118,8 @@ test('a template split by shares is built from the weights and reopens as shares
 		buildRecurringSplits({
 			amountCents: 1000,
 			splitMode: 'shares',
+			currency: 'EUR',
+			locale: 'de',
 			activeMembers: members,
 			splitCandidates: members,
 			manualSplits: { a: '', b: '' },
@@ -135,10 +130,11 @@ test('a template split by shares is built from the weights and reopens as shares
 		description: 'Rent',
 		category: 'housing' as const,
 		amountCents: 1000,
+		currency: 'EUR',
 		paidByMemberId: 'a',
 		intervalMonths: 1,
 		nextDueAt: '2026-01-01T00:00:00.000Z',
 		splits: built as Exclude<typeof built, string>,
 	};
-	assert.deepEqual(initialManualMap(initial), { a: '2', b: '1' });
+	assert.deepEqual(initialManualMap(initial, 'de'), { a: '2', b: '1' });
 });

@@ -20,7 +20,6 @@ export default {
 		description: 'Opis',
 		descriptionPlaceholder: 'np. Zakupy',
 		amount: 'Kwota',
-		amountPlaceholder: '0,00',
 		category: 'Kategoria',
 		date: 'Data',
 		paidBy: 'Płaci',
@@ -111,9 +110,10 @@ export default {
 	validation: {
 		description: 'Wpisz krótki opis.',
 		date: 'Wybierz datę, która nie jest z przyszłości.',
-		amountDecimals: 'Najwyżej dwa miejsca po przecinku.',
-		amountTooLarge: 'Kwota może wynosić najwyżej 1 000 000 €.',
-		amountInvalid: 'Wpisz kwotę większą niż 0 €, np. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Wpisz kwotę bez miejsc po przecinku.} one {Najwyżej # miejsce po przecinku.} few {Najwyżej # miejsca po przecinku.} many {Najwyżej # miejsc po przecinku.} other {Najwyżej # miejsca po przecinku.}}',
+		amountTooLarge: 'Kwota może wynosić najwyżej {max}.',
+		amountInvalid: 'Wpisz kwotę większą niż {zero}, np. {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'Nie udało się przesłać paragonu. Spróbuj ponownie lub go usuń.',
@@ -160,7 +160,7 @@ export default {
 		invalidRequest: 'Żądanie było nieprawidłowe.',
 		splitSumMismatch: 'Kwoty się nie zgadzają. Udziały muszą dokładnie dawać sumę.',
 		paidByMustIncludeCaller:
-			'Gdy dodajesz wydatek za kogoś innego, twój udział musi być większy niż 0 €.',
+			'Gdy dodajesz wydatek za kogoś innego, twój udział musi być większy niż zero.',
 		notTemplateOwner:
 			'Tę stałą opłatę może zmienić lub usunąć tylko osoba, która ją utworzyła, lub admin mieszkania.',
 		recurringNotFound: 'Ta stała opłata już nie istnieje. Wczytaj wydatki ponownie.',

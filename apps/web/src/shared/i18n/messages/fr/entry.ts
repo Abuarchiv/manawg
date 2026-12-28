@@ -147,6 +147,7 @@ export default {
 		titleCreate: 'Créer une nouvelle coloc',
 		titleJoin: 'Rejoindre avec une invitation',
 		titleCreated: 'Coloc créée',
+		currency: 'Devise',
 		signInCreate: 'Connecte-toi, puis tu pourras créer ta nouvelle coloc.',
 		signInInvite: 'Connecte-toi pour accepter l’invitation.',
 		descCreate: 'Donne un nom à ta coloc. Ensuite, tu pourras inviter tes colocataires.',

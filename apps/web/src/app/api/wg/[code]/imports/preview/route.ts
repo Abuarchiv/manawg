@@ -50,6 +50,7 @@ export const POST = withWgRoute('imports/preview', async (req, { code }) => {
 	const { expenses: parsedExpenses, rejected } = parseImportSource(
 		source,
 		payload,
+		wg.currency,
 		requestLocale(req),
 	);
 
@@ -83,7 +84,7 @@ export const POST = withWgRoute('imports/preview', async (req, { code }) => {
 
 	return NextResponse.json({
 		parsed: parsedExpenses,
-		payloadHash: hashPayload(payload),
+		payloadHash: hashPayload(payload, wg.currency),
 		memberMapping: mapping,
 		conflicts,
 		members,

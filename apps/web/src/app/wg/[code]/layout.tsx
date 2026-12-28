@@ -140,6 +140,7 @@ function WgShell({
 		id: string;
 		name: string;
 		shareCode: string;
+		currency: string;
 	};
 	members: Array<{
 		id: string;

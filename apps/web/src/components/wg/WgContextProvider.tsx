@@ -35,6 +35,8 @@ export interface WgSummary {
 	id: string;
 	name: string;
 	shareCode: string;
+	/** What new amounts are in; saved ones carry their own. */
+	currency: string;
 }
 
 export interface Member {

@@ -20,7 +20,6 @@ export default {
 		description: 'Açıklama',
 		descriptionPlaceholder: 'örn. Market alışverişi',
 		amount: 'Tutar',
-		amountPlaceholder: '0,00',
 		category: 'Kategori',
 		date: 'Tarih',
 		paidBy: 'Ödeyen',
@@ -110,9 +109,10 @@ export default {
 	validation: {
 		description: 'Kısa bir açıklama yaz.',
 		date: 'Gelecekte olmayan bir tarih seç.',
-		amountDecimals: 'En fazla iki ondalık basamak.',
-		amountTooLarge: 'Tutar en fazla 1.000.000 € olabilir.',
-		amountInvalid: '0 € üzerinde bir tutar gir, örn. 12,50.',
+		amountDecimals:
+			'{digits, plural, =0 {Tutarı ondalık basamak olmadan gir.} one {En fazla # ondalık basamak.} other {En fazla # ondalık basamak.}}',
+		amountTooLarge: 'Tutar en fazla {max} olabilir.',
+		amountInvalid: '{zero} üzerinde bir tutar gir, örn. {example}.',
 	},
 	notices: {
 		receiptUploadFailed: 'Fiş yüklenemedi. Tekrar dene veya kaldır.',
@@ -156,7 +156,7 @@ export default {
 		withPeriod: '{subject}.',
 		invalidRequest: 'İstek geçersiz.',
 		splitSumMismatch: 'Tutarlar uyuşmuyor. Payların toplamı genel tutara tam olarak eşit olmalı.',
-		paidByMustIncludeCaller: 'Başka biri adına gider eklersen kendi payın 0 € üzerinde olmalı.',
+		paidByMustIncludeCaller: 'Başka biri adına gider eklersen kendi payın sıfırdan büyük olmalı.',
 		notTemplateOwner:
 			'Bu sabit gideri yalnızca oluşturan kişi veya bir ev yöneticisi değiştirebilir ya da silebilir.',
 		recurringNotFound: 'Bu sabit gider artık yok. Giderleri yeniden yükle.',

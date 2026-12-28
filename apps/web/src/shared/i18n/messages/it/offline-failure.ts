@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Controlla la valuta',
-		detail: 'Le spese funzionano solo in euro.',
+		detail: 'Questa valuta non si può usare qui.',
 	},
 	splitsInvalid: {
 		title: 'Controlla la divisione',

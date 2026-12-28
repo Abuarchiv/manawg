@@ -3,9 +3,14 @@ import test from 'node:test';
 import type { Expense } from '@/features/expenses/expense-types';
 import { matchesLedgerQuery } from './ledger-search';
 
-const finds = (query: string, amountCents: number, description = 'Wocheneinkauf') =>
+const finds = (
+	query: string,
+	amountCents: number,
+	description = 'Wocheneinkauf',
+	currency = 'EUR',
+) =>
 	matchesLedgerQuery(
-		{ description, category: 'groceries', paidByMemberId: 'm', amountCents } as Expense,
+		{ description, category: 'groceries', paidByMemberId: 'm', amountCents, currency } as Expense,
 		query,
 		() => 'Mina',
 		() => 'Lebensmittel',
@@ -22,4 +27,11 @@ test('thousands may be grouped, and a number in the text still counts', () => {
 	assert.ok(finds('1.234,50', 123_450));
 	assert.ok(finds('1234', 123_450));
 	assert.ok(finds('24', 500, 'Bahn 24'));
+});
+
+test('an amount is searched with the decimals of its currency', () => {
+	for (const query of ['1280', '1,280', '¥1280']) assert.ok(finds(query, 1280, 'x', 'JPY'), query);
+	assert.ok(!finds('12,80', 1280, 'x', 'JPY'));
+	for (const query of ['1.250', '1,25', '1']) assert.ok(finds(query, 1250, 'x', 'KWD'), query);
+	assert.ok(!finds('12,50', 1250, 'x', 'KWD'));
 });

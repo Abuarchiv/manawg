@@ -1,14 +1,10 @@
 import { useLocale } from 'next-intl';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
-import { eurosToCents, formatCentsInput, parseEuroAmount } from '@/core/utils/amount';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
 import { inputDateOrToday, inputDateToIso, isoToInputDate } from '@/core/utils/local-date';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
-import {
-	AMOUNT_MAX_EUROS,
-	AMOUNT_MIN_EUROS,
-	DESCRIPTION_MAX_LENGTH,
-} from '@/features/expenses/expense-constants';
+import { DESCRIPTION_MAX_LENGTH, isValidAmount } from '@/features/expenses/expense-constants';
 import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
 import {
 	buildSplitsFromForm,
@@ -40,6 +36,8 @@ interface RecurringFormInput {
 	initial: RecurringFormValues | undefined;
 	suggestion: string | RecurringFormValues | undefined;
 	defaultPaidByMemberId: string;
+	/** What a new fixed cost is in; a saved one keeps its own. */
+	flatCurrency: string;
 	onSubmit: (values: RecurringFormValues) => void;
 }
 
@@ -49,6 +47,7 @@ export function useRecurringForm({
 	initial,
 	suggestion,
 	defaultPaidByMemberId,
+	flatCurrency,
 	onSubmit,
 }: RecurringFormInput) {
 	const locale = useLocale() as Locale;
@@ -59,6 +58,8 @@ export function useRecurringForm({
 	// What the fields start with. A suggestion with values still makes a new entry, so everything
 	// about editing reads `initial`.
 	const seed = initial ?? (typeof suggestion === 'object' ? suggestion : undefined);
+
+	const currency = seed?.currency ?? flatCurrency;
 
 	const [description, setDescription] = useState(
 		seed?.description ?? (typeof suggestion === 'string' ? suggestion : ''),
@@ -76,7 +77,7 @@ export function useRecurringForm({
 			ui: locale,
 		});
 	const [amountStr, setAmountStr] = useState(
-		seed ? formatCentsInput(seed.amountCents, locale) : '',
+		seed ? formatAmountInput(seed.amountCents, currency, locale) : '',
 	);
 	const [paidByMemberId, setPaidByMemberId] = useState(
 		seed?.paidByMemberId ?? defaultPaidByMemberId,
@@ -110,11 +111,8 @@ export function useRecurringForm({
 		formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 	}, [validationAttempt]);
 
-	const euros = parseEuroAmount(amountStr, locale);
-	const amountCents =
-		euros === null || euros < AMOUNT_MIN_EUROS || euros > AMOUNT_MAX_EUROS
-			? null
-			: eurosToCents(euros);
+	const typedAmount = parseAmount(amountStr, currency, locale);
+	const amountCents = isValidAmount(typedAmount) ? typedAmount : null;
 	const trimmedDescription = description.trim();
 	const descriptionInvalid =
 		trimmedDescription.length === 0 || trimmedDescription.length > DESCRIPTION_MAX_LENGTH;
@@ -123,7 +121,10 @@ export function useRecurringForm({
 	const dueMissing = nextDueAt.trim().length === 0;
 
 	const descriptionError = error && descriptionInvalid ? DESCRIPTION_ERROR : null;
-	const amountError = error && amountCents === null ? recurringAmountError(euros, amountStr) : null;
+	const amountError =
+		error && amountCents === null
+			? recurringAmountError(typedAmount, amountStr, currency, locale)
+			: null;
 	const nextDueError =
 		error && (dueMissing || dueCheck.outOfRange)
 			? dueMissing
@@ -143,6 +144,8 @@ export function useRecurringForm({
 					members,
 					manualSplits,
 					amountCents,
+					currency,
+					locale,
 					rotationOffset: 0,
 					participantIds,
 					previousSplits: seed?.splits,
@@ -157,11 +160,12 @@ export function useRecurringForm({
 				splitCandidates,
 				manualSplits,
 				participantIds,
+				currency,
 				locale,
 			});
 
 	function changeSplitMode(next: SplitMode): void {
-		// The inputs hold weights in one mode and euro amounts in the other. The amounts start with
+		// The inputs hold weights in one mode and amounts in the other. The amounts start with
 		// what everyone carries right now, so the split adds up from the first moment.
 		if (next === 'shares') setManualSplits(defaultShareWeights(activeMembers, participantIds));
 		else if (next === 'manual') {
@@ -171,7 +175,7 @@ export function useRecurringForm({
 					: Object.fromEntries(
 							splits.map((split) => [
 								split.debtorMemberId,
-								formatCentsInput(split.amountCents, locale),
+								formatAmountInput(split.amountCents, currency, locale),
 							]),
 						),
 			);
@@ -191,7 +195,7 @@ export function useRecurringForm({
 			return;
 		}
 		if (amountCents === null) {
-			setError(recurringAmountError(euros, amountStr));
+			setError(recurringAmountError(typedAmount, amountStr, currency, locale));
 			return;
 		}
 		// An unchanged date keeps the stored timestamp: otherwise every edit would move it to
@@ -209,7 +213,7 @@ export function useRecurringForm({
 			return;
 		}
 		if (typeof splits === 'string') {
-			if (splits === 'amount_invalid') setError(recurringAmountError(null, ''));
+			if (splits === 'amount_invalid') setError(recurringAmountError(null, '', currency, locale));
 			else if (splits === 'no_members') setError(NO_MEMBERS_ERROR);
 			// A new object every time: a second try with the same mistake leads to its field again.
 			else setSplitError({ ...recurringSplitError(splits) });
@@ -219,6 +223,7 @@ export function useRecurringForm({
 			description: trimmedDescription,
 			category,
 			amountCents,
+			currency,
 			paidByMemberId,
 			intervalMonths,
 			nextDueAt: nextDueAtIso,
@@ -235,6 +240,7 @@ export function useRecurringForm({
 		category,
 		setCategory,
 		amountStr,
+		currency,
 		changeAmount(next: string) {
 			setAmountStr(next);
 			setSplitError(null);

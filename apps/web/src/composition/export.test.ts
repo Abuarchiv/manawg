@@ -304,3 +304,16 @@ test('a pinned, resolved announcement keeps both dates and the resolver name', (
 		'a1,Heizung,issue,resolved,Anna,,2026-09-01 10:00,2026-09-02 10:00,Ben,2026-03-30 12:30',
 	);
 });
+
+test("CSV amounts carry the decimals of each row's currency", () => {
+	const headers = ['amountCents', 'currency', 'splits'];
+	const rows = [
+		{ amountCents: 1200, currency: 'JPY', splits: [{ debtor: 'Ben', amountCents: 600 }] },
+		{ amountCents: -5, currency: 'KWD', splits: [] },
+		{ amountCents: 1250, currency: 'CHF', splits: [] },
+	];
+	assert.equal(
+		toCsv(rows, headers, 'en'),
+		'\uFEFFamount,currency,splits\n1200,JPY,Ben: 600\n-0.005,KWD,\n12.50,CHF,',
+	);
+});

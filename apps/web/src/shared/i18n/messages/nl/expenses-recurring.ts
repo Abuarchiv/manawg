@@ -139,9 +139,10 @@ export default {
 			description: 'Vul een korte omschrijving in.',
 			dueMissing: 'De vervaldatum ontbreekt.',
 			dueOutOfRange: 'Kies een datum van maximaal een jaar terug en maximaal tien jaar vooruit.',
-			amountPositive: 'Vul een bedrag boven €\u00a00 in, bijvoorbeeld 12,50.',
-			amountDecimals: 'Maximaal twee decimalen.',
-			amountMax: 'Het bedrag mag maximaal €\u00a01.000.000 zijn.',
+			amountPositive: 'Vul een bedrag boven {zero} in, bijv. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Vul het bedrag in zonder decimalen.} one {Maximaal # decimaal.} other {Maximaal # decimalen.}}',
+			amountMax: 'Het bedrag mag maximaal {max} zijn.',
 			noMembers: 'Er zijn geen leden.',
 			invalidShare:
 				'Minstens één deel is ongeldig. Vul een geldig bedrag in of laat het veld leeg.',
@@ -158,7 +159,6 @@ export default {
 		manual: 'Handmatig',
 		shares: 'Aandelen',
 		weightHint: 'Geef iedereen een gewicht van 1 tot 9. Laat leeg voor geen deel.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'De delen moeten samen het totaalbedrag zijn.',
 		sumHint:
 			'{sum} van {total} verdeeld, {state, select, match {klopt} short {nog {amount} open} other {{amount} te veel}}',
@@ -172,11 +172,12 @@ export default {
 		notOwner:
 			'Alleen wie deze vaste last heeft aangemaakt of een beheerder van het huis kan dat doen.',
 		gone: 'Deze vaste last bestaat niet meer. Laad de lijst opnieuw.',
-		euroOnly: 'Vaste lasten worden voorlopig alleen in euro ondersteund.',
+		currencyFixed:
+			'De valuta van een vaste last kan niet worden gewijzigd. Verwijder hem en maak een nieuwe aan.',
 		invalidRequest: 'Het verzoek was ongeldig.',
 		memberNotInWg: 'Minstens één lid zit niet meer in dit huis.',
 		paidByMustIncludeCaller:
-			'Om bedrag, betaler of delen te wijzigen moet je zelf de betaler zijn of een deel boven € 0 hebben.',
+			'Om bedrag, betaler of delen te wijzigen moet je zelf de betaler zijn of een deel boven nul hebben.',
 		changedSave:
 			'Deze vaste last is intussen als uitgave ingevoerd of gewijzigd. De lijst is opnieuw geladen. Bewerk hem nog eens.',
 		changedAction:

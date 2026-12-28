@@ -41,6 +41,7 @@ const suggest = (
 		templates: over.templates ?? [],
 		members,
 		memberId: 'a',
+		currency: 'EUR',
 		now: new Date(over.now ?? '2027-02-20T12:00:00.000Z'),
 	});
 
@@ -56,6 +57,7 @@ test('two bookings a month apart become the values of a new template', () => {
 		description: 'Internet',
 		category: 'housing',
 		amountCents: 3290,
+		currency: 'EUR',
 		paidByMemberId: 'a',
 		intervalMonths: 1,
 		splits: [
@@ -113,4 +115,8 @@ test('a booking a template made does not count in the chain', () => {
 		{ templates: [{ description: 'Streaming' }] },
 	);
 	assert.equal(found, null);
+});
+
+test('bookings from before a currency switch suggest nothing', () => {
+	assert.equal(suggest(monthly.map((entry) => ({ ...entry, currency: 'CHF' }))), null);
 });

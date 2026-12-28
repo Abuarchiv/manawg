@@ -1,16 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PDFDocument, PDFPage } from 'pdf-lib';
+import { formatMoney } from '@/core/utils/money';
+import { SUPPORTED_CURRENCIES } from '@/core/validators/currencies';
 import { LOCALES } from '@/shared/i18n/locale';
 import type { MonthlyStatement } from '../monthly-statement';
 import { renderStatementPdf, statementPdfFilename } from './statement-pdf';
+import { balance, money } from './statement-pdf-layout';
 import { CONTENT_WIDTH, createSheet, MARGIN, OWES, SETTLED } from './statement-pdf-sheet';
 
-function statement(overrides: Partial<MonthlyStatement> = {}): MonthlyStatement {
-	return {
-		monthKey: '2026-09',
-		totalCents: 12345,
-		items: [
+type Part = MonthlyStatement['parts'][number];
+
+/** A statement with one part in euros; `overrides` may replace fields of the statement or the part. */
+function statement(overrides: Partial<MonthlyStatement> & Partial<Part> = {}): MonthlyStatement {
+	const {
+		currency = 'EUR',
+		totalCents = 12345,
+		items = [
 			{
 				id: 'e1',
 				occurredAt: '2026-09-03T10:00:00Z',
@@ -20,13 +26,20 @@ function statement(overrides: Partial<MonthlyStatement> = {}): MonthlyStatement 
 				amountCents: 12345,
 			},
 		],
-		categories: [{ category: 'housing', cents: 12345, share: 100 }],
-		members: [
+		categories = [{ category: 'housing', cents: 12345, share: 100 }],
+		members = [
 			{ id: 'a', name: 'Jürgen', paidCents: 12345, shareCents: 4115 },
 			{ id: 'b', name: 'Zoë', paidCents: 0, shareCents: 4115 },
 			{ id: 'c', name: 'Łukasz', paidCents: 0, shareCents: 4115 },
 			{ id: 'd', name: '🙂 Mia', paidCents: 0, shareCents: 0 },
 		],
+		...rest
+	} = overrides;
+	return {
+		monthKey: '2026-09',
+		currency,
+		parts: [{ currency, totalCents, items, categories, members }],
+		people: members.map(({ id, name }) => ({ id, name })),
 		open: [
 			{ memberId: 'a', name: 'Jürgen', currency: 'EUR', cents: 8230 },
 			{ memberId: 'b', name: 'Zoë', currency: 'EUR', cents: -4115 },
@@ -37,7 +50,7 @@ function statement(overrides: Partial<MonthlyStatement> = {}): MonthlyStatement 
 		],
 		settled: false,
 		asOf: '2026-10-02T08:00:00Z',
-		...overrides,
+		...rest,
 	};
 }
 
@@ -247,7 +260,7 @@ test('the transfer keeps both parties when a name is only emoji', async () => {
 });
 
 test('an expense without a payer shows the former member label', async () => {
-	const [item] = statement().items;
+	const [item] = statement().parts[0]?.items ?? [];
 	assert.ok(item);
 	const drawn = await drawnTexts(statement({ items: [{ ...item, payerName: null }] }));
 	assert.equal(texts(drawn, 'Ehemaliges Mitglied').length, 1);
@@ -278,4 +291,40 @@ test('every line stays inside the page margins for a 100-character WG name', asy
 		assert.ok(left >= MARGIN - 0.01, `"${value}" starts at ${left}`);
 		assert.ok(right <= MARGIN + CONTENT_WIDTH + 0.01, `"${value}" ends at ${right}`);
 	}
+});
+
+test('a month in two currencies shows each with its own sum', async () => {
+	const base = statement();
+	const [euro] = base.parts;
+	assert.ok(euro);
+	const yen = { ...euro, currency: 'JPY', totalCents: 9000, categories: [], items: [] };
+	const drawn = await drawnTexts({ ...base, parts: [euro, yen] });
+	assert.equal(texts(drawn, 'Euro (EUR)').length, 1);
+	assert.equal(texts(drawn, 'Japanischer Yen (JPY)').length, 1);
+	assert.ok(texts(drawn, '9.000 ¥').length >= 1);
+	assert.equal(texts(drawn, 'Status').length, 1);
+	assert.equal(texts(drawn, 'an').length, 1);
+});
+
+test('the money of every currency can be drawn in every language', async () => {
+	for (const locale of LOCALES) {
+		const sheet = await createSheet(locale);
+		const semibold = new Set(sheet.bold.getCharacterSet());
+		for (const currency of SUPPORTED_CURRENCIES) {
+			for (const value of [money(1234567, sheet, currency), balance(-1234567, currency, sheet)]) {
+				assert.equal(sheet.safe(value), value.replace(/\s+/g, ' '), `${locale} ${currency}`);
+				for (const char of sheet.safe(value)) {
+					const code = char.codePointAt(0) ?? -1;
+					assert.ok(semibold.has(code) || !sheet.known.has(code), `${locale} ${currency} bold`);
+				}
+			}
+		}
+	}
+});
+
+test('a sign the fonts lack is written as the ISO code', async () => {
+	const sheet = await createSheet('en');
+	assert.equal(money(123456, sheet, 'BDT'), 'BDT 1,234.56');
+	assert.equal(balance(-500, 'KHR', sheet), '−KHR 5.00');
+	assert.equal(money(1234, sheet, 'KWD'), formatMoney(1234, 'KWD', { locale: 'en' }));
 });

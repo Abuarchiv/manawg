@@ -12,7 +12,7 @@ const {
 	parseSplidCsv,
 	parseSplitwiseCsv,
 } = await import('./import-parsers');
-const { parseAmountToCents } = await import('./import-csv-helpers');
+const { parseAmountToCents } = await import('./import-amounts');
 
 test('parseSplitwiseCsv recovers the payer share from their net-balance column', () => {
 	// Splitwise CSV convention: each person's column holds their NET balance for the row
@@ -25,7 +25,7 @@ test('parseSplitwiseCsv recovers the payer share from their net-balance column',
 		'2026-01-15,Miete,30.00,EUR,20.00,-20.00',
 	].join('\n');
 
-	const [expense] = parseSplitwiseCsv(csv);
+	const [expense] = parseSplitwiseCsv(csv, 'EUR');
 	assert.ok(expense, 'expected one parsed expense');
 	assert.equal(expense.amountCents, 3000);
 	assert.equal(expense.paidByName, 'Anna');
@@ -53,8 +53,8 @@ test('parseSplitwiseCsv flags settle-up rows with a payment_row warning', () => 
 	].join('\n');
 
 	for (const parsed of [
-		parseSplitwiseCsv(english, [], 'en'),
-		parseSplitwiseCsv(german, [], 'de'),
+		parseSplitwiseCsv(english, 'EUR', [], 'en'),
+		parseSplitwiseCsv(german, 'EUR', [], 'de'),
 	]) {
 		assert.equal(parsed.length, 2);
 		assert.ok(parsed[0]?.warnings.includes('payment_row'));
@@ -73,7 +73,7 @@ test('parseSplitwiseCsv and parseSplidCsv read Spanish column headers', () => {
 		'11/01/2024;Pizza;Comida;20,00;EUR;10,00;-10,00',
 		'12/01/2024;Saldo total;;0,00;EUR;0,00;0,00',
 	].join('\n');
-	const parsed = parseSplitwiseCsv(splitwise, [], 'es');
+	const parsed = parseSplitwiseCsv(splitwise, 'EUR', [], 'es');
 	assert.equal(parsed.length, 2);
 	assert.equal(parsed[1]?.date, '2024-01-11T12:00:00.000Z');
 	assert.equal(parsed[1]?.amountCents, 2000);
@@ -84,7 +84,7 @@ test('parseSplitwiseCsv and parseSplidCsv read Spanish column headers', () => {
 		'Fecha;Descripción;Importe;Pagado por;Participantes;Moneda',
 		'11/01/2024;Pizza;20,00;Ana;Ana, Ben;EUR',
 	].join('\n');
-	const [expense] = parseSplidCsv(splid, [], 'es');
+	const [expense] = parseSplidCsv(splid, 'EUR', [], 'es');
 	assert.equal(expense?.date, '2024-01-11T12:00:00.000Z');
 	assert.equal(expense?.paidByName, 'Ana');
 	assert.equal(expense?.splits.length, 2);
@@ -96,7 +96,7 @@ test('parseSplitwiseCsv still handles an equal split correctly', () => {
 		'2026-01-15,Miete,30.00,EUR,15.00,-15.00',
 	].join('\n');
 
-	const [expense] = parseSplitwiseCsv(csv);
+	const [expense] = parseSplitwiseCsv(csv, 'EUR');
 	assert.ok(expense);
 	const anna = expense.splits.find((s) => s.memberName === 'Anna');
 	const bob = expense.splits.find((s) => s.memberName === 'Bob');
@@ -112,7 +112,7 @@ test('parseSplitwiseCsv reads UK slash dates day first for an English importer',
 	].join('\n');
 	const rejected: RejectedRow[] = [];
 
-	const parsed = parseSplitwiseCsv(csv, rejected, 'en');
+	const parsed = parseSplitwiseCsv(csv, 'EUR', rejected, 'en');
 	assert.deepEqual(
 		parsed.map((expense) => expense.date),
 		['2026-12-25T12:00:00.000Z', '2026-01-03T12:00:00.000Z'],
@@ -137,27 +137,27 @@ test('slash dates follow what the file shows, the UI language only settles an un
 	] as const) {
 		const rejected: RejectedRow[] = [];
 		assert.deepEqual(
-			parse(csv, rejected, 'de').map((expense) => expense.date),
+			parse(csv, 'EUR', rejected, 'de').map((expense) => expense.date),
 			['2026-04-03T12:00:00.000Z', '2026-04-25T12:00:00.000Z'],
 		);
 		assert.deepEqual(rejected, []);
 	}
 	const monthFirst = splitwise.replace('25/04/2026', '04/25/2026');
-	assert.equal(parseSplitwiseCsv(monthFirst, [], 'en')[0]?.date, '2026-03-04T12:00:00.000Z');
+	assert.equal(parseSplitwiseCsv(monthFirst, 'EUR', [], 'en')[0]?.date, '2026-03-04T12:00:00.000Z');
 	const undecided = splitwise.replace('25/04/2026', '05/04/2026');
-	assert.equal(parseSplitwiseCsv(undecided, [], 'de')[0]?.date, '2026-03-04T12:00:00.000Z');
-	assert.equal(parseSplitwiseCsv(undecided, [], 'en')[0]?.date, '2026-04-03T12:00:00.000Z');
+	assert.equal(parseSplitwiseCsv(undecided, 'EUR', [], 'de')[0]?.date, '2026-03-04T12:00:00.000Z');
+	assert.equal(parseSplitwiseCsv(undecided, 'EUR', [], 'en')[0]?.date, '2026-04-03T12:00:00.000Z');
 });
 
 test('parseSplitwiseCsv reads unknown column names from the fixed column layout', () => {
 	const csv = [
 		'Data,Descrizione,Categorie,Costo totale,Valuta,Anna,Bob',
 		'2026-01-15,Affitto,Casa,30.00,EUR,20.00,-20.00',
-		'2026-01-16,Dollari,Casa,5.00,USD,2.50,-2.50',
+		'2026-01-16,Dollari,Casa,5.00,BTC,2.50,-2.50',
 		'2026-01-17,Saldo totale, , ,EUR,5.00,-5.00',
 	].join('\n');
 	const rejected: RejectedRow[] = [];
-	const parsed = parseSplitwiseCsv(csv, rejected, 'en');
+	const parsed = parseSplitwiseCsv(csv, 'EUR', rejected, 'en');
 	assert.deepEqual(
 		parsed.map((e) => [e.date, e.description, e.amountCents, e.paidByName]),
 		[['2026-01-15T12:00:00.000Z', 'Affitto', 3000, 'Anna']],
@@ -167,7 +167,7 @@ test('parseSplitwiseCsv reads unknown column names from the fixed column layout'
 		{ memberName: 'Bob', amountCents: 2000 },
 	]);
 	assert.deepEqual(rejected, [
-		{ line: 3, reason: 'currency_unsupported', description: 'Dollari (USD)' },
+		{ line: 3, reason: 'currency_unsupported', description: 'Dollari (BTC)' },
 	]);
 });
 
@@ -175,6 +175,7 @@ test('parseSplitwiseCsv recognises the layout and reads its dates with one decis
 	const read = (date: string, locale: 'de' | 'en') =>
 		parseSplitwiseCsv(
 			`Data,Opis,Kategoria,Koszt,Waluta,Anna,Bob\n${date},Zakupy,Inne,30.00,EUR,15.00,-15.00`,
+			'EUR',
 			[],
 			locale,
 		)[0]?.date;
@@ -184,14 +185,12 @@ test('parseSplitwiseCsv recognises the layout and reads its dates with one decis
 	assert.equal(read('05-04-2026', 'en'), '2026-04-05T12:00:00.000Z');
 });
 
-test('parseSplitwiseCsv never reads a foreign-currency column it cannot name as euros', () => {
+test('parseSplitwiseCsv never reads a currency column it cannot name as the flat one', () => {
 	const csv = [
 		'Date,Description,Category,Cost,Devise,Anna,Bob',
 		'2026-01-16,Dollar,Food,5.00,USD,2.50,-2.50',
 	].join('\n');
-	const rejected: RejectedRow[] = [];
-	assert.deepEqual(parseSplitwiseCsv(csv, rejected), []);
-	assert.equal(rejected[0]?.reason, 'currency_unsupported');
+	assert.equal(parseSplitwiseCsv(csv, 'EUR')[0]?.currency, 'USD');
 });
 
 test('parseSplitwiseCsv does not guess columns when the layout does not fit', () => {
@@ -201,7 +200,7 @@ test('parseSplitwiseCsv does not guess columns when the layout does not fit', ()
 		'2026-01-15,Pizza,Food,30.00,EUR,15.00,15.00',
 	].join('\n');
 	const reordered = ['Cosa,Quando,Quanto,Valuta,Anna', 'Pizza,2026-01-15,30.00,EUR,0'].join('\n');
-	for (const csv of [shares, reordered]) assert.deepEqual(parseSplitwiseCsv(csv), []);
+	for (const csv of [shares, reordered]) assert.deepEqual(parseSplitwiseCsv(csv, 'EUR'), []);
 });
 
 test('parseSplidCsv finds the header row below a title line', () => {
@@ -213,7 +212,7 @@ test('parseSplidCsv finds the header row below a title line', () => {
 		'kaputt;Strom;12,00;Anna;Anna',
 	].join('\n');
 	const rejected: RejectedRow[] = [];
-	assert.equal(parseSplidCsv(csv, rejected)[0]?.amountCents, 1200);
+	assert.equal(parseSplidCsv(csv, 'EUR', rejected)[0]?.amountCents, 1200);
 	assert.deepEqual(rejected, [{ line: 5, reason: 'date_invalid', description: 'Strom' }]);
 });
 
@@ -299,7 +298,7 @@ test('matchMembers preserves insertions and deletions at the allowed length diff
 test('matchMembers skips edit-distance scans for impossible Splid CSV name lengths', (t) => {
 	const raw = 'a'.repeat(100_000);
 	const csv = `Date,Description,Amount,Payer\n2026-10-30,Shared groceries,12.00,${raw}`;
-	const [expense] = parseSplidCsv(csv);
+	const [expense] = parseSplidCsv(csv, 'EUR');
 	assert.ok(expense);
 	assert.equal(expense.paidByName, raw);
 	const members = Array.from({ length: 20 }, (_, index) => ({
@@ -323,7 +322,7 @@ test('parsers report rows they cannot read instead of dropping them silently', (
 		'2026-01-16,Wasser,abc,EUR,15.00,-15.00',
 	].join('\n');
 	const rejected: RejectedRow[] = [];
-	assert.equal(parseSplitwiseCsv(splitwise, rejected).length, 1);
+	assert.equal(parseSplitwiseCsv(splitwise, 'EUR', rejected).length, 1);
 	assert.deepEqual(rejected, [
 		{ line: 3, reason: 'date_invalid', description: 'Strom' },
 		{ line: 4, reason: 'amount_invalid', description: 'Wasser' },
@@ -334,38 +333,38 @@ test('parsers report rows they cannot read instead of dropping them silently', (
 		'2026-01-15,Pizza,12.00,,Anna',
 	].join('\n');
 	const splidRejected: RejectedRow[] = [];
-	assert.equal(parseSplidCsv(splid, splidRejected).length, 0);
+	assert.equal(parseSplidCsv(splid, 'EUR', splidRejected).length, 0);
 	assert.deepEqual(splidRejected, [{ line: 2, reason: 'payer_missing', description: 'Pizza' }]);
 });
 
-test('a reported foreign-currency row is never imported as euros', () => {
+test('a row in an unknown currency is reported, never imported', () => {
 	const splitwise = [
 		'Date,Description,Cost,Currency,Anna,Bob',
 		'2026-01-15,Miete,30.00,EUR,15.00,-15.00',
-		'2026-01-16,Dollar,5.00,USD,2.50,-2.50',
+		'2026-01-16,Dollar,5.00,BTC,2.50,-2.50',
 	].join('\n');
 	const rejected: RejectedRow[] = [];
-	const parsed = parseSplitwiseCsv(splitwise, rejected);
+	const parsed = parseSplitwiseCsv(splitwise, 'EUR', rejected);
 	assert.deepEqual(
 		parsed.map((row) => row.description),
 		['Miete'],
 	);
 	assert.deepEqual(rejected, [
-		{ line: 3, reason: 'currency_unsupported', description: 'Dollar (USD)' },
+		{ line: 3, reason: 'currency_unsupported', description: 'Dollar (BTC)' },
 	]);
 
 	const splid = [
 		'Datum,Beschreibung,Betrag,Währung,Bezahlt von,Teilnehmer',
 		'2026-01-15,Pizza,12.00,EUR,Anna,Anna;Bob',
-		'2026-01-16,Franken,12.00,CHF,Anna,Anna;Bob',
+		'2026-01-16,Franken,12.00,BTC,Anna,Anna;Bob',
 	].join('\n');
 	const splidRejected: RejectedRow[] = [];
 	assert.deepEqual(
-		parseSplidCsv(splid, splidRejected).map((row) => row.description),
+		parseSplidCsv(splid, 'EUR', splidRejected).map((row) => row.description),
 		['Pizza'],
 	);
 	assert.deepEqual(splidRejected, [
-		{ line: 3, reason: 'currency_unsupported', description: 'Franken (CHF)' },
+		{ line: 3, reason: 'currency_unsupported', description: 'Franken (BTC)' },
 	]);
 });
 
@@ -375,7 +374,7 @@ test('a Splitwise row with several payers is reported, not booked on one of them
 		'2026-01-15,Dinner,100.00,EUR,25.00,25.00,-25.00,-25.00',
 	].join('\n');
 	const rejected: RejectedRow[] = [];
-	assert.equal(parseSplitwiseCsv(csv, rejected).length, 0);
+	assert.equal(parseSplitwiseCsv(csv, 'EUR', rejected).length, 0);
 	assert.deepEqual(rejected, [{ line: 2, reason: 'multiple_payers', description: 'Dinner' }]);
 });
 
@@ -386,7 +385,7 @@ test('parseSplitwiseCsv keeps expenses whose description starts with "Total" and
 		',Total balance, ,EUR,0.00,0.00',
 	].join('\n');
 	const rejected: RejectedRow[] = [];
-	const parsed = parseSplitwiseCsv(csv, rejected);
+	const parsed = parseSplitwiseCsv(csv, 'EUR', rejected);
 	assert.deepEqual(
 		parsed.map((e) => e.description),
 		['TotalEnergies fuel'],
@@ -405,14 +404,14 @@ test('imported descriptions are capped at the description limit without a traili
 		`2026-01-15,${long},12.00,Anna,Anna`,
 	];
 	const expected = 'a'.repeat(DESCRIPTION_MAX_LENGTH - 1);
-	assert.equal(parseSplitwiseCsv(splitwise.join('\n'))[0]?.description, expected);
-	assert.equal(parseSplidCsv(splid.join('\n'))[0]?.description, expected);
+	assert.equal(parseSplitwiseCsv(splitwise.join('\n'), 'EUR')[0]?.description, expected);
+	assert.equal(parseSplidCsv(splid.join('\n'), 'EUR')[0]?.description, expected);
 });
 
 test('parseAmountToCents rejects a thousands group that starts with zero', () => {
-	assert.equal(parseAmountToCents('0,001'), null);
-	assert.equal(parseAmountToCents('0,125'), null);
-	assert.equal(parseAmountToCents('1,234'), 123400);
+	assert.equal(parseAmountToCents('0,001', 'EUR'), null);
+	assert.equal(parseAmountToCents('0,125', 'EUR'), null);
+	assert.equal(parseAmountToCents('1,234', 'EUR'), 123400);
 });
 
 test('parseSplitwiseCsv gives up on a header with more columns than MAX_IMPORT_COLUMNS', () => {
@@ -420,7 +419,7 @@ test('parseSplitwiseCsv gives up on a header with more columns than MAX_IMPORT_C
 	const rows = Array.from({ length: 50_000 }, () => 'bad,x,1.00');
 	const csv = [['Date', 'Description', 'Cost', ...columns].join(','), ...rows].join('\n');
 	const rejected: RejectedRow[] = [];
-	assert.deepEqual(parseSplitwiseCsv(csv, rejected), []);
+	assert.deepEqual(parseSplitwiseCsv(csv, 'EUR', rejected), []);
 	assert.equal(rejected.length, 0);
 });
 
@@ -430,12 +429,15 @@ test('both parsers stop collecting rows once the row limit is exceeded', () => {
 	const splid = ['Datum,Beschreibung,Betrag,Bezahlt von', ...bad].join('\n');
 	for (const parse of [parseSplitwiseCsv, parseSplidCsv]) {
 		const rejected: RejectedRow[] = [];
-		parse(parse === parseSplitwiseCsv ? splitwise : splid, rejected);
+		parse(parse === parseSplitwiseCsv ? splitwise : splid, 'EUR', rejected);
 		assert.ok(rejected.length > MAX_IMPORT_ROWS, 'the overflow stays detectable');
 		assert.ok(rejected.length <= MAX_IMPORT_ROWS + 1);
 	}
 	const good = Array.from({ length: 10_000 }, () => '2026-01-15,x,1.00,Anna');
-	const parsed = parseSplidCsv(['Datum,Beschreibung,Betrag,Bezahlt von', ...good].join('\n'));
+	const parsed = parseSplidCsv(
+		['Datum,Beschreibung,Betrag,Bezahlt von', ...good].join('\n'),
+		'EUR',
+	);
 	assert.equal(parsed.length, MAX_IMPORT_ROWS + 1);
 });
 

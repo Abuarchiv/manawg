@@ -6,12 +6,12 @@ import { PersonThing } from '@/components/wg/PersonThing';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import type { Expense } from '@/features/expenses/expense-types';
-import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
+import type { StatementPart } from '@/features/expenses/monthly-statement';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 
 interface ExpenseLinesProps {
-	items: MonthlyStatement['items'];
+	items: StatementPart['items'];
 	/** The same expenses with who paid and everyone's part. */
 	expenses: readonly Expense[];
 	viewerId: string;

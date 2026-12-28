@@ -138,9 +138,10 @@ export default {
 			description: 'Inserisci una breve descrizione.',
 			dueMissing: 'Manca la scadenza.',
 			dueOutOfRange: 'Scegli una data al massimo un anno indietro e dieci anni avanti.',
-			amountPositive: 'Inserisci un importo maggiore di 0\u00a0€, per esempio 12,50.',
-			amountDecimals: 'Al massimo due decimali.',
-			amountMax: 'L’importo può essere al massimo 1.000.000\u00a0€.',
+			amountPositive: 'Inserisci un importo maggiore di {zero}, es. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Inserisci l’importo senza decimali.} one {Al massimo # decimale.} other {Al massimo # decimali.}}',
+			amountMax: 'L’importo può essere al massimo {max}.',
 			noMembers: 'Non ci sono membri.',
 			invalidShare:
 				'Almeno una quota non è valida. Inserisci un importo valido o lascia vuoto il campo.',
@@ -157,7 +158,6 @@ export default {
 		manual: 'Manuale',
 		shares: 'Quote',
 		weightHint: 'Dai a ogni persona un peso da 1 a 9. Lascia vuoto se non ha una quota.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'La somma delle quote deve corrispondere all’importo totale.',
 		sumHint:
 			'Assegnati {sum} di {total}, {state, select, match {tutto torna} short {mancano {amount}} other {{amount} di troppo}}',
@@ -170,11 +170,12 @@ export default {
 		actionFallback: '{subject}. Riprova tra poco.',
 		notOwner: 'Solo chi ha creato questa spesa fissa o un admin della casa può farlo.',
 		gone: 'Questa spesa fissa non esiste più. Ricarica l’elenco.',
-		euroOnly: 'Al momento le spese fisse sono supportate solo in euro.',
+		currencyFixed:
+			'La valuta di una spesa fissa non si può cambiare. Eliminala e creane una nuova.',
 		invalidRequest: 'La richiesta non era valida.',
 		memberNotInWg: 'Almeno un membro non è più in questa casa.',
 		paidByMustIncludeCaller:
-			'Per cambiare importo, pagante o quote devi essere chi paga o avere una quota maggiore di 0 €.',
+			'Per cambiare importo, pagante o quote devi essere chi paga o avere una quota maggiore di zero.',
 		changedSave:
 			'Nel frattempo questa spesa fissa è stata registrata come spesa o modificata. L’elenco è stato ricaricato. Modificala di nuovo.',
 		changedAction:

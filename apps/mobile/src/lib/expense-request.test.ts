@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
 import type { Expense } from '@/features/expenses/expense-types';
 import { ApiError } from '~/lib/api-errors';
 import {
@@ -14,6 +15,7 @@ import { createIdempotentSender } from '~/lib/idempotent';
 const entered = {
 	description: 'Pizza',
 	amountCents: 1000,
+	currency: 'EUR',
 	chosenCategory: null,
 	suggestedCategory: 'other',
 	paidByMemberId: 'mia',
@@ -159,5 +161,28 @@ test('a share someone else has paid or that belongs to someone who left locks th
 		splitLock(stored(even), (id) => id !== 'aylin'),
 		'elsewhere',
 	);
-	assert.equal(splitLock({ ...stored(even), currency: 'CHF' }, anyone), 'elsewhere');
+	assert.equal(splitLock({ ...stored(even), currency: 'CHF' }, anyone), null);
+});
+
+test('a new expense is sent in the currency it was entered in', () => {
+	const { body } = expenseRequest({ ...entered, currency: 'JPY' });
+	assert.equal(body.currency, 'JPY');
+	assert.equal(body.amountCents, 1000);
+	assert.notEqual(
+		expenseRequest({ ...entered, currency: 'JPY' }).fingerprint,
+		expenseRequest(entered).fingerprint,
+	);
+});
+
+test('typed amounts keep the decimals of their currency through an edit', () => {
+	for (const [currency, amountCents] of [
+		['JPY', 1250],
+		['KWD', 1250],
+		['CHF', 1250],
+	] as const) {
+		for (const language of ['de', 'en'] as const) {
+			const text = formatAmountInput(amountCents, currency, language);
+			assert.equal(parseAmount(text, currency, language), amountCents, `${currency} ${language}`);
+		}
+	}
 });

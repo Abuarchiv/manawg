@@ -3,16 +3,30 @@ import test from 'node:test';
 import type { MonthlyStatement } from './monthly-statement';
 import { renderStatementMail } from './statement-mail';
 
+const part = (
+	members: MonthlyStatement['parts'][number]['members'],
+): MonthlyStatement['parts'][number] => ({
+	currency: 'EUR',
+	totalCents: 12345,
+	items: [{}, {}] as unknown as MonthlyStatement['parts'][number]['items'],
+	categories: [],
+	members,
+});
+
 const statement: MonthlyStatement = {
 	monthKey: '2026-09',
-	totalCents: 12345,
-	items: [{}, {}] as unknown as MonthlyStatement['items'],
-	categories: [],
+	currency: 'EUR',
 	settled: false,
 	asOf: '2026-10-02T08:00:00Z',
-	members: [
-		{ id: 'a', name: 'Lina', paidCents: 10000, shareCents: 4000 },
-		{ id: 'b', name: 'Jonas', paidCents: 2345, shareCents: 8345 },
+	parts: [
+		part([
+			{ id: 'a', name: 'Lina', paidCents: 10000, shareCents: 4000 },
+			{ id: 'b', name: 'Jonas', paidCents: 2345, shareCents: 8345 },
+		]),
+	],
+	people: [
+		{ id: 'a', name: 'Lina' },
+		{ id: 'b', name: 'Jonas' },
 	],
 	open: [
 		{ memberId: 'a', name: 'Lina', currency: 'EUR', cents: 6000 },
@@ -105,9 +119,9 @@ test('a member who owes in one currency and is owed in another gets one line per
 	const mail = renderStatementMail({ ...base, statement: multi, locale: 'en' });
 	const lines = mail.text.split('\n');
 	assert.ok(lines.includes('You owe: €15.00'));
-	assert.ok(lines.includes('You are owed: +US$20.00'));
+	assert.ok(lines.includes('You are owed: +$20.00'));
 	assert.ok(lines.includes('  to Jonas €15.00'));
-	assert.ok(lines.includes('  from Jonas US$20.00'));
+	assert.ok(lines.includes('  from Jonas $20.00'));
 	assert.ok(!mail.text.includes('Mira'));
 	assert.ok(!mail.text.includes('CHF'));
 	assert.equal(mail.preheader, '2 people, 2 expenses, open amounts in several currencies.');
@@ -133,9 +147,11 @@ test('the HTML escapes the WG name and transfer member names while the plain tex
 	const memberName = '<img src=x onerror=alert(1)>Mia';
 	const hostile: MonthlyStatement = {
 		...statement,
-		members: [
-			{ id: 'a', name: 'Lina', paidCents: 10000, shareCents: 4000 },
-			{ id: 'b', name: memberName, paidCents: 2345, shareCents: 8345 },
+		parts: [
+			part([
+				{ id: 'a', name: 'Lina', paidCents: 10000, shareCents: 4000 },
+				{ id: 'b', name: memberName, paidCents: 2345, shareCents: 8345 },
+			]),
 		],
 		open: [
 			{ memberId: 'a', name: 'Lina', currency: 'EUR', cents: 6000 },
@@ -159,4 +175,24 @@ test('the HTML escapes the WG name and transfer member names while the plain tex
 	assert.ok(mail.html.includes('&lt;img src=x onerror=alert(1)&gt;Mia'));
 	assert.ok(mail.text.includes(`  from ${memberName} €60.00`));
 	assert.ok(!mail.text.includes('&lt;'));
+});
+
+test('each currency of the month is named with its own total and decimals', () => {
+	const [euro] = statement.parts;
+	assert.ok(euro);
+	const mail = renderStatementMail({
+		...base,
+		locale: 'en',
+		statement: {
+			...statement,
+			currency: 'JPY',
+			open: [],
+			transfers: [],
+			parts: [{ ...euro, currency: 'JPY', totalCents: 5000 }, euro],
+		},
+	});
+	assert.ok(mail.text.includes('Japanese Yen (JPY)\nTotal: ¥5,000\n'));
+	assert.ok(mail.text.includes('Euro (EUR)\nTotal: €123.45\n'));
+	assert.ok(mail.text.includes('Your share: ¥4,000'));
+	assert.match(mail.text, /: ¥0$/m);
 });

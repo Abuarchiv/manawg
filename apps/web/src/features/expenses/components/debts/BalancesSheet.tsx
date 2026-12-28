@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { listedMemberBalances } from '@/features/expenses/debt-overview';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import { cn } from '@/shared/lib/cn';
@@ -76,7 +76,7 @@ export function BalancesSheet({
 												? t('balances.settled')
 												: t(balanceCents > 0 ? 'balances.gets' : 'balances.owes', {
 														self: isMe(member) ? 'yes' : 'no',
-														amount: formatEuroCents(Math.abs(balanceCents), member.currency, {
+														amount: formatMoney(Math.abs(balanceCents), member.currency, {
 															locale,
 														}),
 													})}
@@ -110,7 +110,7 @@ export function BalancesSheet({
 											})}
 										</span>
 										<span className="ml-auto text-body font-semibold whitespace-nowrap">
-											{formatEuroCents(debt.cents, debt.currency, { locale })}
+											{formatMoney(debt.cents, debt.currency, { locale })}
 										</span>
 									</li>
 								))}

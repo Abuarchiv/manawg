@@ -11,14 +11,18 @@ import { requireWgMembership } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
 import { forbidden, notFound } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
+import { currencySchema } from '@/core/validators/currency';
 import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
 import { WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 
 const WG_NAME_MIN = 1;
 
-const patchWgSchema = z.object({
-	name: z.string().trim().min(WG_NAME_MIN).max(WG_NAME_MAX_LENGTH),
-});
+const patchWgSchema = z
+	.object({
+		name: z.string().trim().min(WG_NAME_MIN).max(WG_NAME_MAX_LENGTH).optional(),
+		currency: currencySchema.optional(),
+	})
+	.refine((body) => body.name !== undefined || body.currency !== undefined);
 
 export const GET = withWgRoute('api/wg/[code] GET', async (req, { code }) => {
 	const auth = await requireWgMembership(req, code, 'api/wg/[code] GET');
@@ -41,9 +45,12 @@ export const GET = withWgRoute('api/wg/[code] GET', async (req, { code }) => {
 });
 
 export const PATCH = withWgRoute('api/wg/[code] PATCH', async (req, { code }) => {
-	const parsed = await parseBody(req, patchWgSchema, { invalid: 'wg_update_invalid' });
+	const parsed = await parseBody(req, patchWgSchema, {
+		fieldErrors: { currency: 'currency_invalid' },
+		invalid: 'wg_update_invalid',
+	});
 	if (!parsed.ok) return parsed.response;
-	const { name } = parsed.data;
+	const { name, currency } = parsed.data;
 	const admin = await requireWgAdmin(req, code, 'wg-settings');
 	if (!admin.ok) return admin.response;
 	const { wg, member } = admin;
@@ -52,11 +59,18 @@ export const PATCH = withWgRoute('api/wg/[code] PATCH', async (req, { code }) =>
 		if (actor?.role !== 'admin') {
 			return { ok: false as const, response: forbidden('not_admin', 'not_admin') };
 		}
-		const [currentWg] = await tx.select({ name: wgs.name }).from(wgs).where(eq(wgs.id, wg.id));
+		const [currentWg] = await tx
+			.select({ name: wgs.name, currency: wgs.currency })
+			.from(wgs)
+			.where(eq(wgs.id, wg.id));
 		if (!currentWg) return { ok: false as const, response: notFound('wg_not_found') };
 		const [updated] = await tx
 			.update(wgs)
-			.set({ name, updatedAt: new Date() })
+			.set({
+				...(name !== undefined && { name }),
+				...(currency !== undefined && { currency }),
+				updatedAt: new Date(),
+			})
 			.where(eq(wgs.id, wg.id))
 			.returning();
 		if (!updated) return { ok: false as const, response: notFound('wg_not_found') };
@@ -70,7 +84,14 @@ export const PATCH = withWgRoute('api/wg/[code] PATCH', async (req, { code }) =>
 		entityType: 'wg',
 		entityId: wg.id,
 		actorName: member.name,
-		metadata: { nameBefore: result.currentWg.name, nameAfter: result.updated.name },
+		metadata: {
+			nameBefore: result.currentWg.name,
+			nameAfter: result.updated.name,
+			...(result.currentWg.currency !== result.updated.currency && {
+				currencyBefore: result.currentWg.currency,
+				currencyAfter: result.updated.currency,
+			}),
+		},
 	});
 	return NextResponse.json({ wg: result.updated });
 });

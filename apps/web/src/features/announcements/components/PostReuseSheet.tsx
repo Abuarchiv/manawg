@@ -87,13 +87,13 @@ export function PostReuseSheet({
 	const { wg, identity } = useWg();
 	const addToCalendar = useCalendarEntry(wg.shareCode, identity.memberId);
 	const [when] = useState<Appointment>(() => appointmentFromText(text, new Date(), locale));
-	const [suggested] = useState(() => guessReuseTarget(text, new Date(), locale));
+	const [suggested] = useState(() => guessReuseTarget(text, new Date(), wg.currency, locale));
 	const hintId = useId();
 	const [appointment, setAppointment] = useState<Appointment | null>(null);
 	const [pending, setPending] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const prefill = {
-		...buildAnnouncementPrefill(text, locale),
+		...buildAnnouncementPrefill(text, wg.currency, locale),
 		list: isList(text, locale) ? text : undefined,
 	};
 	const choices = [...(hasAppointment ? [] : [{ target: 'calendar' } as const]), ...TARGETS].sort(

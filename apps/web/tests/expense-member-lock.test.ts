@@ -63,6 +63,7 @@ function expenseInput(wgId: string, paidByMemberId: string, debtors: string[]) {
 		paidByMemberId,
 		amountCents: 200 * debtors.length,
 		currency: 'EUR',
+		flatCurrency: 'EUR',
 		description: 'Groceries',
 		category: 'groceries',
 		imageUrl: null,

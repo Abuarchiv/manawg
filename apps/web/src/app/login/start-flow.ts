@@ -93,6 +93,8 @@ export async function startSocialLogin(provider: SocialProvider, next: string): 
 export interface StartDraft extends Record<string, unknown> {
 	wgName?: string;
 	creatorName?: string;
+	/** Only a choice of the person; a suggestion is made anew. */
+	currency?: string;
 }
 
 export function createWgErrorMessage(status: number, error: string): Message {

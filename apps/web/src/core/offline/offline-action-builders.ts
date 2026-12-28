@@ -76,6 +76,8 @@ interface QueuedExpenseInput extends QueuedIdentityInput {
 	description: string;
 	category?: string;
 	amountCents: number;
+	/** Required: the flat may switch before the action is sent. */
+	currency: string;
 	paidByMemberId: string;
 	splits: Array<{ debtorMemberId: string; amountCents: number }>;
 	imageUrl?: string | null;
@@ -102,6 +104,7 @@ interface QueuedRecurringInput extends QueuedIdentityInput {
 	description: string;
 	category?: string;
 	amountCents: number;
+	currency: string;
 	paidByMemberId: string;
 	intervalMonths: number;
 	nextDueAt: string;
@@ -273,6 +276,7 @@ export function createQueuedExpense(input: QueuedExpenseInput): OfflineAction {
 			description: input.description,
 			...(input.category ? { category: input.category } : {}),
 			amountCents: input.amountCents,
+			currency: input.currency,
 			paidByMemberId: input.paidByMemberId,
 			splits: input.splits,
 			imageUrl: input.imageUrl ?? null,
@@ -323,6 +327,7 @@ export function createQueuedRecurring(input: QueuedRecurringInput): OfflineActio
 			description: input.description,
 			...(input.category ? { category: input.category } : {}),
 			amountCents: input.amountCents,
+			currency: input.currency,
 			paidByMemberId: input.paidByMemberId,
 			intervalMonths: input.intervalMonths,
 			nextDueAt: input.nextDueAt,

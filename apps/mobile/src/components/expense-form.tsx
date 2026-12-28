@@ -1,6 +1,8 @@
 import type { Ref } from 'react';
 import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatAmountInput } from '@/core/utils/amount';
+import { currencySign, formatMoney } from '@/core/utils/money';
+import { currencyDigits } from '@/core/validators/currencies';
 import { CATEGORY_THINGS } from '@/features/expenses/components/ledger/expense-picture';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Thing as ThingName } from '@/shared/things';
@@ -13,13 +15,12 @@ import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
 import { FACE, FONT, useColors } from '~/lib/theme';
 
-const AMOUNT_MAX_LENGTH = 12;
+/** The largest amount with group separators and three decimals. */
+const AMOUNT_MAX_LENGTH = 16;
 /** The currency sign next to the digits, as in the amount field of the web app. */
 const SIGN_SCALE = 0.66;
 /** Ascent and descent of Mona Sans: at this height the field and the text that sizes it share a baseline. */
 const MONA_HEIGHT = 1.41;
-/** English, Dutch and Turkish write the sign before the digits; Intl decides, as in the web app. */
-const SIGN_FIRST = !/^\d/.test(formatEuroCents(0, 'EUR', { locale }));
 
 /**
  * The amount as the largest thing of the sheet, with a picture of what it was for beside it and
@@ -27,6 +28,7 @@ const SIGN_FIRST = !/^\d/.test(formatEuroCents(0, 'EUR', { locale }));
  */
 export function AmountInput({
 	value,
+	currency,
 	onChangeText,
 	onSubmitEditing,
 	error,
@@ -36,6 +38,7 @@ export function AmountInput({
 	ref,
 }: {
 	value: string;
+	currency: string;
 	onChangeText: (text: string) => void;
 	onSubmitEditing: () => void;
 	error?: string | null;
@@ -49,8 +52,10 @@ export function AmountInput({
 }) {
 	const t = useT();
 	const colors = useColors();
-	const placeholder = t('expenses-form.fields.amountPlaceholder');
-	const size = value.length > 8 ? 36 : 44;
+	const placeholder = formatAmountInput(0, currency, locale);
+	const size = value.length > 11 ? 28 : value.length > 8 ? 36 : 44;
+	// Intl decides the sign and its side, as in the web app.
+	const { sign: signText, first: signFirst } = currencySign(currency, locale);
 	// No line height: iOS would lift the field off the baseline of the sign beside it.
 	const figure = { fontSize: size, lineHeight: undefined, letterSpacing: -size * 0.045 };
 	const box = Math.max(64, 104 - Math.max(0, value.length - 4) * 12);
@@ -60,7 +65,7 @@ export function AmountInput({
 			style={{ fontFamily: FONT.semibold, fontSize: size * SIGN_SCALE, lineHeight: size }}
 			color={value ? 'foreground' : 'input'}
 		>
-			€
+			{signText}
 		</Typography>
 	);
 	return (
@@ -77,7 +82,7 @@ export function AmountInput({
 					</View>
 				)}
 				<View style={styles.amountLine}>
-					{SIGN_FIRST ? sign : null}
+					{signFirst ? sign : null}
 					<View>
 						<Typography
 							accessibilityElementsHidden
@@ -104,7 +109,7 @@ export function AmountInput({
 							onSubmitEditing={onSubmitEditing}
 							submitBehavior="submit"
 							returnKeyType="next"
-							keyboardType="decimal-pad"
+							keyboardType={currencyDigits(currency) === 0 ? 'number-pad' : 'decimal-pad'}
 							// The button above the number pad, which iOS leaves in English.
 							inputAccessoryViewButtonLabel={t('home.stories.next')}
 							maxLength={AMOUNT_MAX_LENGTH}
@@ -118,7 +123,7 @@ export function AmountInput({
 							]}
 						/>
 					</View>
-					{SIGN_FIRST ? null : sign}
+					{signFirst ? null : sign}
 				</View>
 			</View>
 			{error ? (
@@ -311,12 +316,14 @@ export function SplitFaces({
 	meId,
 	included,
 	cents,
+	currency,
 	onToggle,
 }: {
 	people: Person[];
 	meId: string;
 	included: (id: string) => boolean;
 	cents: (id: string) => number;
+	currency: string;
 	onToggle: (id: string) => void;
 }) {
 	const t = useT();
@@ -331,7 +338,7 @@ export function SplitFaces({
 				const name = person.id === meId ? t('expenses-form.fields.you') : person.name;
 				const share =
 					taking && cents(person.id) > 0
-						? formatEuroCents(cents(person.id), 'EUR', { locale })
+						? formatMoney(cents(person.id), currency, { locale })
 						: null;
 				return (
 					<FaceTile

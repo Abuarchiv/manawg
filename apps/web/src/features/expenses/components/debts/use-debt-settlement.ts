@@ -5,7 +5,7 @@ import { type MutableRefObject, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { resolveIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
-import { formatEuroCents, normalizeCurrency } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import { useMessage } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
@@ -67,7 +67,7 @@ export function useDebtSettlement({
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts.settle');
 	const message = useMessage();
-	const money = (cents: number) => formatEuroCents(cents, debt.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, debt.currency, { locale });
 	const names = {
 		fromSelf: debt.fromId === currentMemberId ? 'yes' : 'no',
 		from: debt.fromName,

@@ -1,14 +1,15 @@
+import { isSupportedCurrency } from '@/core/validators/currencies';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { DESCRIPTION_MAX_LENGTH } from './expense-constants';
+import { parseAmountToCents, rowCurrency } from './import-amounts';
 import { MAX_IMPORT_ROWS } from './import-body';
 import {
 	detectDayFirst,
 	distributeRemainder,
 	findColumnIndex,
-	parseAmountToCents,
 	parseExportDate,
 	readCsvTable,
-	rejectForeignCurrencyRow,
+	rejectUnknownCurrencyRow,
 } from './import-csv-helpers';
 import type { ParsedExpense, ParsedSplit, RejectedRow } from './import-types';
 
@@ -42,6 +43,7 @@ function readColumns(header: readonly string[]) {
 
 export function parseSplidCsv(
 	csv: string,
+	flatCurrency: string,
 	rejected?: RejectedRow[],
 	locale: Locale = DEFAULT_LOCALE,
 ): ParsedExpense[] {
@@ -72,7 +74,15 @@ export function parseSplidCsv(
 			rejected?.push({ line, reason: 'date_invalid', description: descRaw });
 			continue;
 		}
-		const totalCents = parseAmountToCents(fields[columns.amount] ?? '');
+		const currency = rowCurrency(
+			columns.currency === -1 ? '' : (fields[columns.currency] ?? ''),
+			flatCurrency,
+		);
+		if (!isSupportedCurrency(currency)) {
+			rejectUnknownCurrencyRow(rejected, line, currency, descRaw);
+			continue;
+		}
+		const totalCents = parseAmountToCents(fields[columns.amount] ?? '', currency);
 		if (totalCents === null || totalCents <= 0) {
 			rejected?.push({ line, reason: 'amount_invalid', description: descRaw });
 			continue;
@@ -81,13 +91,6 @@ export function parseSplidCsv(
 		if (!paidByName) {
 			rejected?.push({ line, reason: 'payer_missing', description: descRaw });
 			continue;
-		}
-		if (columns.currency !== -1) {
-			const currencyRaw = (fields[columns.currency] ?? 'EUR').trim().toUpperCase();
-			if (currencyRaw && currencyRaw !== 'EUR') {
-				rejectForeignCurrencyRow(rejected, line, currencyRaw, descRaw);
-				continue;
-			}
 		}
 		const participantsRaw =
 			columns.participants === -1 ? paidByName : (fields[columns.participants] ?? '').trim();
@@ -108,7 +111,7 @@ export function parseSplidCsv(
 			date,
 			description: descRaw,
 			amountCents: totalCents,
-			currency: 'EUR',
+			currency,
 			paidByName,
 			splits,
 			warnings,

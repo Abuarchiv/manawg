@@ -37,8 +37,8 @@ function noStoreJson<T>(body: T, status = 200): NextResponse<T> {
 	return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-function validateCurrency(currency: string | null | undefined): string | NextResponse {
-	const normalized = currency?.trim().toUpperCase() || 'EUR';
+function validateCurrency(currency: string): string | NextResponse {
+	const normalized = currency.trim().toUpperCase();
 	return /^[A-Z]{3}$/.test(normalized) ? normalized : badRequest('currency_invalid');
 }
 
@@ -57,9 +57,10 @@ function isParty(authMemberId: string, fromMemberId: string, toMemberId: string)
 const getSettlement = withWgRoute('settle-batch GET', async (req, { code }) => {
 	const fromMemberId = req.nextUrl.searchParams.get('fromMemberId');
 	const toMemberId = req.nextUrl.searchParams.get('toMemberId');
-	const currency = validateCurrency(req.nextUrl.searchParams.get('currency'));
+	const requested = req.nextUrl.searchParams.get('currency')?.trim();
+	const named = requested ? validateCurrency(requested) : null;
 	if (!fromMemberId || !toMemberId) return noStore(badRequest('member_ids_invalid'));
-	if (currency instanceof NextResponse) return noStore(currency);
+	if (named instanceof NextResponse) return noStore(named);
 	const invalidPair = validatePair(fromMemberId, toMemberId);
 	if (invalidPair) return noStore(invalidPair);
 
@@ -81,7 +82,7 @@ const getSettlement = withWgRoute('settle-batch GET', async (req, { code }) => {
 			snapshot.payments,
 			fromMemberId,
 			toMemberId,
-			currency,
+			named ?? auth.wg.currency,
 		),
 	);
 });
@@ -107,12 +108,13 @@ export const POST = withWgRoute('settle-batch POST', async (req, { code }) => {
 			parsed.reason === 'required' ? 'settlement_review_required' : 'settlement_review_invalid',
 		);
 	}
-	const confirmation: SettlementConfirmation = parsed.value;
-	const invalidPair = validatePair(confirmation.fromMemberId, confirmation.toMemberId);
+	const review = parsed.value;
+	const invalidPair = validatePair(review.fromMemberId, review.toMemberId);
 	if (invalidPair) return invalidPair;
 
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
+	const confirmation = { ...review, currency: review.currency ?? auth.wg.currency };
 	if (!isParty(auth.member.memberId, confirmation.fromMemberId, confirmation.toMemberId)) {
 		return forbidden('not_party_to_debt', 'not_party_to_debt');
 	}
@@ -174,7 +176,7 @@ export const POST = withWgRoute('settle-batch POST', async (req, { code }) => {
 function settleOnce(
 	req: Request,
 	auth: { wg: { id: string }; member: { memberId: string } },
-	confirmation: SettlementConfirmation,
+	confirmation: SettlementConfirmation & { currency: string },
 ) {
 	return withIdempotentWrite(
 		{

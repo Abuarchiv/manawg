@@ -20,7 +20,7 @@ function commonTexts(prefix: Message): Record<string, Message> {
 	return {
 		not_owner: detail(prefix, 'expenses-recurring.errors.notOwner'),
 		recurring_expense_not_found: { key: 'expenses-recurring.errors.gone' },
-		recurring_currency_unsupported: detail(prefix, 'expenses-recurring.errors.euroOnly'),
+		recurring_currency_fixed: detail(prefix, 'expenses-recurring.errors.currencyFixed'),
 		invalid_body: detail(prefix, 'expenses-recurring.errors.invalidRequest'),
 		invalid_json: detail(prefix, 'expenses-recurring.errors.invalidRequest'),
 	};

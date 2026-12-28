@@ -1,3 +1,5 @@
+import { normalizeCurrency } from '@/core/utils/money';
+import { currencyDigits } from '@/core/validators/currencies';
 import { decimalSeparator } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
@@ -247,27 +249,33 @@ function formatBerlinMinutes(iso: string): string {
 	return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 
-/** Cents become a plain decimal amount ("12,34" or "12.34"), the form Excel reads as a number. */
-function formatCentsAmount(value: unknown, format: CsvFormat): string {
+/**
+ * Smallest units become a plain decimal amount with the currency's decimals ("12,34", "1200" yen,
+ * "1,250" dinar), the form Excel reads as a number.
+ */
+function formatAmount(value: unknown, currency: unknown, format: CsvFormat): string {
 	if (typeof value !== 'number' || !Number.isFinite(value)) return escapeCsv(value, format);
-	const abs = Math.abs(Math.round(value));
-	return `${value < 0 ? '-' : ''}${Math.floor(abs / 100)}${format.decimalMark}${String(abs % 100).padStart(2, '0')}`;
+	const digits = currencyDigits(normalizeCurrency(currency as string | undefined));
+	const units = String(Math.abs(Math.round(value))).padStart(digits + 1, '0');
+	const whole = units.slice(0, units.length - digits);
+	const fraction = digits ? `${format.decimalMark}${units.slice(-digits)}` : '';
+	return `${value < 0 ? '-' : ''}${whole}${fraction}`;
 }
 
 /** Splits as "Name: 12,34; Name2: 5,00" instead of a JSON blob. */
-function formatSplitsCell(splits: unknown[], format: CsvFormat): string {
+function formatSplitsCell(splits: unknown[], currency: unknown, format: CsvFormat): string {
 	return splits
 		.map((split) => {
 			const { debtor, amountCents } = (split ?? {}) as Record<string, unknown>;
-			return `${String(debtor ?? '')}: ${formatCentsAmount(amountCents, format)}`;
+			return `${String(debtor ?? '')}: ${formatAmount(amountCents, currency, format)}`;
 		})
 		.join('; ');
 }
 
 function csvCell(header: string, value: unknown, row: ExportRow, format: CsvFormat): string {
-	if (CENTS_SUFFIX.test(header)) return formatCentsAmount(value, format);
+	if (CENTS_SUFFIX.test(header)) return formatAmount(value, row.currency, format);
 	if (header === 'splits' && Array.isArray(value)) {
-		return escapeCsv(formatSplitsCell(value, format), format);
+		return escapeCsv(formatSplitsCell(value, row.currency, format), format);
 	}
 	if (TIMESTAMP_HEADER.test(header) && typeof value === 'string' && ISO_INSTANT.test(value)) {
 		// All-day events are stored as UTC midnight: show the date only, not a Berlin clock time.

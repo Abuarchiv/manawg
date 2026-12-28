@@ -3,7 +3,7 @@ import type { Ref } from 'react';
 import { FieldError } from '@/components/ui/field';
 import { ThingPhoto } from '@/components/ui/thing';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { AmountInput } from '@/features/expenses/components/AmountInput';
 import type { RecurringFormState } from '@/features/expenses/hooks/use-recurring-form';
 import { useMessage } from '@/shared/i18n/message';
@@ -62,7 +62,7 @@ export function RecurringHead({
 						label={t('form.amount')}
 						value={form.amountStr}
 						onChange={form.changeAmount}
-						currency="EUR"
+						currency={form.currency}
 						rem={compact ? 2.25 : 2.75}
 						emptyTone="text-inherit opacity-55"
 						invalid={form.amountError !== null}
@@ -86,7 +86,9 @@ export function RecurringHead({
 						)}
 					>
 						{own &&
-							t('row.ownShare', { amount: formatEuroCents(own.amountCents, 'EUR', { locale }) })}
+							t('row.ownShare', {
+								amount: formatMoney(own.amountCents, form.currency, { locale }),
+							})}
 					</p>
 				)}
 			</div>

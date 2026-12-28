@@ -26,7 +26,11 @@ const parsers = await import('@/features/expenses/import-parsers');
 mock.module('@/core/db', { namedExports: { db, wgMembers } });
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
-		requireWgMember: async () => ({ ok: true, wg: { id: 'wg' }, member: { memberId: ACTIVE } }),
+		requireWgMember: async () => ({
+			ok: true,
+			wg: { id: 'wg', currency: 'EUR' },
+			member: { memberId: ACTIVE },
+		}),
 	},
 });
 mock.module('@/core/rate-limit', {

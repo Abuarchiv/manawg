@@ -22,6 +22,7 @@ export const loadWgViewer = cache(async (code: string) => {
 			id: wgs.id,
 			name: wgs.name,
 			shareCode: wgs.shareCode,
+			currency: wgs.currency,
 			memberId: wgMembers.id,
 			memberName: wgMembers.name,
 		})

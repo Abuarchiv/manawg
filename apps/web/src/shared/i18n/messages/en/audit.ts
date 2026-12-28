@@ -132,5 +132,6 @@ export default {
 		everyMonths: '{months, plural, =1 {monthly} other {every # months}}',
 		nextDue: 'next due {date}',
 		renamed: '“{before}” is now called “{after}”',
+		currencyChanged: 'currency {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

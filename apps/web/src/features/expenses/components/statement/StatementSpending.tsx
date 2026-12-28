@@ -7,19 +7,19 @@ import { ThingTile } from '@/components/ui/thing';
 import { CATEGORY_THINGS } from '@/features/expenses/components/ledger/expense-picture';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Expense } from '@/features/expenses/expense-types';
-import type { MonthlyStatement } from '@/features/expenses/monthly-statement';
+import type { StatementPart } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
 import { ExpenseLines } from './ExpenseLines';
 
 /** What the month went into: one row per category; a tap shows its expenses below it. */
 export function StatementSpending({
-	statement,
+	part,
 	expenses,
 	viewerId,
 	money,
 	expensesHref,
 }: {
-	statement: MonthlyStatement;
+	part: StatementPart;
 	expenses: readonly Expense[];
 	viewerId: string;
 	money: (cents: number) => string;
@@ -27,7 +27,7 @@ export function StatementSpending({
 }) {
 	const t = useTranslations('statement.view');
 	const tCategories = useTranslations('statement.document.category');
-	const { categories, items } = statement;
+	const { categories, items } = part;
 	const [picked, setPicked] = useState<ExpenseCategory | null>(null);
 
 	return (

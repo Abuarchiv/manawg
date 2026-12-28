@@ -5,7 +5,11 @@ const { parseOcrText } = await import('./ocr');
 const { UNKNOWN_NAME, describeParsedExpenseWarning } = await import('./import-parsers');
 
 test('an OCR line without a payer uses the language-neutral unknown name', () => {
-	const [expense] = parseOcrText('05.03.26 Pizza 12,50', '2026-09-27T00:00:00.000Z').expenses;
+	const [expense] = parseOcrText(
+		'05.03.26 Pizza 12,50',
+		'EUR',
+		'2026-09-27T00:00:00.000Z',
+	).expenses;
 	assert.equal(expense?.paidByName, UNKNOWN_NAME);
 	assert.equal(expense?.splits[0]?.memberName, UNKNOWN_NAME);
 });

@@ -1,5 +1,5 @@
 import type { OfflineActionType } from '@/core/offline/offline-queue';
-import { eurosToCents, formatCentsInput, parseEuroAmount } from '@/core/utils/amount';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
 import { parseTimestamp } from '@/core/utils/time';
 import { isSupportedCurrency } from '@/core/validators/currencies';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
@@ -14,6 +14,7 @@ import type {
 	ExpenseSplitShare,
 	RecurringExpense,
 } from '@/features/expenses/expense-types';
+import type { ExpensePrefillParams } from '@/features/expenses/hooks/use-expense-prefill-handoff';
 import { rotateRemainderCents } from '@/features/expenses/recurring-split-rotation';
 import type { Locale } from '@/shared/i18n/locale';
 
@@ -25,6 +26,8 @@ export type ExpenseSuggestion = Omit<
 > & {
 	splitMode: SplitMode;
 	recurringSourceId: string | null;
+	/** The currency of the fixed cost it was made from; otherwise the flat's. */
+	currency?: string;
 	category?: ExpenseCategory;
 	/** Used when the member has no earlier expense with this description; never forced. */
 	categoryHint?: ExpenseCategory;
@@ -46,6 +49,8 @@ export type ExpenseDraft = {
 	/** The category last saved in this flat; a new expense starts on it. */
 	lastCategory?: string;
 	amountStr?: string;
+	/** Set when the amount belongs to a saved entry; a new expense is in the flat's currency. */
+	currency?: string | null;
 	imageUrl?: string | null;
 	paidByMemberId?: string;
 	splitMode?: SplitMode;
@@ -96,20 +101,24 @@ export function parseDraftEditTarget(target: unknown): DraftEditTarget {
 	return { kind: 'invalid' };
 }
 
-/** Turns stored cent shares into the euro strings the manual inputs display. */
+/** Turns stored cent shares into the texts the manual inputs display. */
 export function splitsToManualInput(
 	splits: ReadonlyArray<ExpenseSplitShare>,
-	locale: Locale = 'de',
+	currency: string,
+	locale: Locale,
 ): Record<string, string> {
 	return Object.fromEntries(
-		splits.map((split) => [split.debtorMemberId, formatCentsInput(split.amountCents, locale)]),
+		splits.map((split) => [
+			split.debtorMemberId,
+			formatAmountInput(split.amountCents, currency, locale),
+		]),
 	);
 }
 
 /** A one-off expense prefilled from a due fixed-cost template. */
 export function recurringTemplateSuggestion(
 	template: RecurringExpense,
-	locale: Locale = 'de',
+	locale: Locale,
 ): ExpenseSuggestion {
 	// A manual booking charges the extra cent to the same person as the automatic one.
 	const splits = rotateRemainderCents(
@@ -121,11 +130,12 @@ export function recurringTemplateSuggestion(
 	return {
 		description: template.description,
 		category: template.category,
-		amountStr: formatCentsInput(template.amountCents, locale),
+		amountStr: formatAmountInput(template.amountCents, template.currency, locale),
+		currency: template.currency,
 		imageUrl: null,
 		paidByMemberId: template.paidByMemberId,
 		splitMode: 'manual',
-		manualSplits: splitsToManualInput(splits, locale),
+		manualSplits: splitsToManualInput(splits, template.currency, locale),
 		recurringSourceId: template.id,
 	};
 }
@@ -134,15 +144,16 @@ export function recurringTemplateSuggestion(
 export function queuedEqualParticipants(
 	draft: ExpenseDraft,
 	members: readonly SplitMemberLike[],
-	locale: Locale = 'de',
+	currency: string,
+	locale: Locale,
 ): string[] | null {
-	const amount = parseEuroAmount(draft.amountStr ?? '', locale);
+	const amount = parseAmount(draft.amountStr ?? '', currency, locale);
 	if (amount === null || !draft.manualSplits) return null;
 	const splits = Object.entries(draft.manualSplits).flatMap(([debtorMemberId, value]) => {
-		const share = parseEuroAmount(value, locale);
-		return share === null ? [] : [{ debtorMemberId, amountCents: eurosToCents(share) }];
+		const share = parseAmount(value, currency, locale);
+		return share === null ? [] : [{ debtorMemberId, amountCents: share }];
 	});
-	return equalSplitParticipants(eurosToCents(amount), splits, members);
+	return equalSplitParticipants(amount, splits, members);
 }
 
 /** `null` stands for "every active member". */
@@ -153,4 +164,47 @@ export function participantsOrAll(
 	return participants.length === members.filter((member) => member.active).length
 		? null
 		: participants;
+}
+
+/** The member fields this hook reads; structural so it needs no WG context provider. */
+interface FormMember {
+	id: string;
+	active: boolean;
+}
+
+export interface UseExpenseFormOptions {
+	shareCode: string;
+	members: readonly FormMember[];
+	identityMemberId: string;
+	// URL handoffs preserve an existing draft until the resident explicitly replaces it.
+	prefill: ExpensePrefillParams;
+	recurringId: string | null;
+	/** The loaded expenses, newest first; the default category is read from them. */
+	expenses: readonly Pick<Expense, 'description' | 'category' | 'paidByMemberId'>[];
+	/** Resolves `recurringId`, whose template may not be loaded yet. */
+	recurringExpenses: readonly RecurringExpense[];
+}
+
+/**
+ * How a saved expense opens in the form. "Equal" only as largest-remainder rounding produces it
+ * among active members (all or a subset); a share that differs by one unit or of someone who
+ * moved out makes it a manual split.
+ */
+export function expenseSplitFields(
+	expense: Expense,
+	members: readonly SplitMemberLike[],
+	locale: Locale,
+): { splitMode: SplitMode; participantIds: string[] | null; manualSplits: Record<string, string> } {
+	const participants = equalSplitParticipants(expense.amountCents, expense.splits, members);
+	return participants
+		? {
+				splitMode: 'equal',
+				participantIds: participantsOrAll(participants, members),
+				manualSplits: {},
+			}
+		: {
+				splitMode: 'manual',
+				participantIds: null,
+				manualSplits: splitsToManualInput(expense.splits, expense.currency, locale),
+			};
 }

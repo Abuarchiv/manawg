@@ -46,12 +46,9 @@ export const POST = withWgRoute('imports/commit', async (req, { code }) => {
 	const payloadSize = Buffer.byteLength(payload, 'utf8');
 	const limit = source === 'ocr_text' ? MAX_OCR_BYTES : MAX_CSV_BYTES;
 	if (payloadSize > limit) return badRequest('payload_too_large');
-	const payloadHash = hashPayload(payload);
+	const payloadHash = hashPayload(payload, wg.currency);
 	if (skipIndexes.length > 0 && previewPayloadHash === undefined) {
 		return badRequest('preview_hash_required');
-	}
-	if (previewPayloadHash !== undefined && previewPayloadHash !== payloadHash) {
-		return badRequest('payload_changed');
 	}
 
 	try {
@@ -61,13 +58,24 @@ export const POST = withWgRoute('imports/commit', async (req, { code }) => {
 		const scope = `import-commit:${wg.id}:${member.memberId}`;
 		const key = readIdempotencyKey(req);
 		const outcome = await commitImport({ scope, key }, async () => {
+			// After the replay lookup: a flat that changed its currency must not turn the retry of a
+			// committed import into an error.
+			if (previewPayloadHash !== undefined && previewPayloadHash !== payloadHash) {
+				return { stop: badRequest('payload_changed') };
+			}
+
 			const limited = rateLimitResponse(
 				await checkRateLimit(importCommitLimiter, `import-commit:${wg.id}:${member.memberId}`),
 			);
 			if (limited) return { stop: limited };
 
 			const ui = requestLocale(req);
-			const { expenses: parsedExpenses, rejected } = parseImportSource(source, payload, ui);
+			const { expenses: parsedExpenses, rejected } = parseImportSource(
+				source,
+				payload,
+				wg.currency,
+				ui,
+			);
 			// A parse that stopped at the row limit must never be committed truncated.
 			if (parsedExpenses.length > MAX_IMPORT_ROWS || rejected.length > MAX_IMPORT_ROWS) {
 				return { stop: badRequest('too_many_rows') };

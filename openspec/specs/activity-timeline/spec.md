@@ -23,7 +23,7 @@ The activity endpoint SHALL accept `limit` (default 80, clamped to 80..320). The
 
 ### Requirement: Export is complete and readable
 
-The export SHALL include chore completions and inventory, member names for references, and extra fields (recurrence, buyer, purchase time, pause time, payment parties). CSV timestamps SHALL be written as `YYYY-MM-DD HH:mm` in Europe/Berlin and splits as `Name: 12,34; Name2: 5,00`. JSON SHALL stay unchanged.
+The export SHALL include chore completions and inventory, member names for references, and extra fields (recurrence, buyer, purchase time, pause time, payment parties). CSV timestamps SHALL be written as `YYYY-MM-DD HH:mm` in Europe/Berlin and splits as `Name: 12,34; Name2: 5,00`, with the decimals of the row's currency. JSON SHALL stay unchanged.
 
 #### Scenario: CSV timestamp
 - **WHEN** a timestamp column is exported as CSV

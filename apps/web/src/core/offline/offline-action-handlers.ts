@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { Message } from '@/shared/i18n/message';
 import type { OfflineAction, OfflineActionType } from './offline-action';
 
@@ -127,9 +128,13 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 			return {
 				path: `/api/wg/${pathSegment(action.shareCode)}/expenses`,
 				method: 'POST',
-				body: Object.fromEntries(
-					Object.entries(action.payload).filter(([, value]) => value !== null),
-				),
+				// Actions queued without a currency are Euro, whatever the flat uses by then.
+				body: {
+					currency: DEFAULT_CURRENCY,
+					...Object.fromEntries(
+						Object.entries(action.payload).filter(([, value]) => value !== null),
+					),
+				},
 			};
 		},
 
@@ -160,7 +165,7 @@ export const offlineActionHandlers: Record<OfflineActionType, OfflineActionHandl
 		buildRequest: (action) => ({
 			path: `/api/wg/${pathSegment(action.shareCode)}/recurring-expenses`,
 			method: 'POST',
-			body: action.payload,
+			body: { currency: DEFAULT_CURRENCY, ...action.payload },
 		}),
 		summary: (action) => ({
 			title: { key: 'offline.summary.recurring.title' },

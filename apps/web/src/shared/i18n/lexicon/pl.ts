@@ -33,13 +33,13 @@ export default {
 			/passata|przecier pomidorowy|koncentrat pomidorowy|pomidory z puszki|pomidory krojone/,
 	},
 	money: {
-		currencyWords: [
-			'zloty',
-			'zlote',
-			'zlotych',
-			...['zł', 'zl', 'pln', 'złoty', 'złote', 'złotych', 'złotego'],
-			...['złotówka', 'złotówki', 'złotówek', 'euro', 'eur'],
-		],
+		currencyWords: {
+			PLN: [
+				...['zloty', 'zlote', 'zlotych', 'zł', 'zl', 'pln', 'złoty'],
+				...['złote', 'złotych', 'złotego', 'złotówka', 'złotówki', 'złotówek'],
+			],
+			EUR: ['euro', 'eur'],
+		},
 	},
 	dates: {
 		today: ['dziś', 'dzisiaj'],

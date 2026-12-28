@@ -11,7 +11,7 @@ import {
 	dispatchNotificationSafely,
 	type NotificationDispatchWarning,
 } from '@/core/notifications/notification-dispatch';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { settledAtForOwnShare } from '@/features/expenses/split-math';
 
 interface ExpenseSplitInput {
@@ -134,7 +134,7 @@ export async function recordExpenseCreatedSideEffects(
 	input: ExpenseCreatedSideEffectsInput,
 ): Promise<NotificationDispatchWarning> {
 	const { wg, actor, expense } = input;
-	const amount = formatEuroCents(expense.amountCents, expense.currency);
+	const amount = formatMoney(expense.amountCents, expense.currency);
 
 	await postChatSystemMessage({
 		wgId: wg.id,

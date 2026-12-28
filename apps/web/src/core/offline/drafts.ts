@@ -1,8 +1,9 @@
-import { formatCentsInput } from '@/core/utils/amount';
+import { formatAmountInput } from '@/core/utils/amount';
 import { toBerlinDayKey } from '@/core/utils/berlin-day';
 import { safeLocalStorage } from '@/core/utils/browser';
 import { isRecord } from '@/core/utils/is-record';
 import { isoToInputDate } from '@/core/utils/local-date';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import type { OfflineAction, OfflineActionType } from './offline-queue';
 
@@ -89,6 +90,7 @@ export function isEmptyModuleDraft(
 			description: '',
 			category: 'other',
 			amountStr: '',
+			currency: null,
 			imageUrl: null,
 			paidByMemberId: memberId,
 			splitMode: 'equal',
@@ -160,6 +162,8 @@ export function buildQueueEditDraft(
 	locale: Locale = DEFAULT_LOCALE,
 ): QueueEditDraft | null {
 	const rawSplits = action.payload.splits;
+	const currency =
+		typeof action.payload.currency === 'string' ? action.payload.currency : DEFAULT_CURRENCY;
 	const manualSplits = Array.isArray(rawSplits)
 		? Object.fromEntries(
 				rawSplits
@@ -168,7 +172,7 @@ export function buildQueueEditDraft(
 						const debtorMemberId = Reflect.get(split, 'debtorMemberId');
 						const amountCents = Reflect.get(split, 'amountCents');
 						if (typeof debtorMemberId !== 'string' || typeof amountCents !== 'number') return null;
-						return [debtorMemberId, formatCentsInput(amountCents, locale)];
+						return [debtorMemberId, formatAmountInput(amountCents, currency, locale)];
 					})
 					.filter((split): split is [string, string] => Boolean(split)),
 			)
@@ -261,8 +265,9 @@ export function buildQueueEditDraft(
 						: {}),
 					amountStr:
 						typeof action.payload.amountCents === 'number'
-							? formatCentsInput(action.payload.amountCents, locale)
+							? formatAmountInput(action.payload.amountCents, currency, locale)
 							: '',
+					currency,
 					imageUrl: typeof action.payload.imageUrl === 'string' ? action.payload.imageUrl : null,
 					paidByMemberId:
 						typeof action.payload.paidByMemberId === 'string' ? action.payload.paidByMemberId : '',

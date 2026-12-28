@@ -13,6 +13,14 @@ The member limit SHALL count only active members, evaluated under the WG row loc
 - **WHEN** a WG is at its limit including moved-out members
 - **THEN** a new member SHALL be able to join if active members are below the limit
 
+### Requirement: A new flat has a currency
+
+Creating a WG SHALL accept a supported currency and default to EUR without one; an unsupported code SHALL be refused with `currency_invalid`. The form SHALL suggest a currency from the language and time zone, keep the choice in the start draft, and let the person change it.
+
+#### Scenario: Unsupported code
+- **WHEN** a create request names a code that is not supported
+- **THEN** the server SHALL answer `currency_invalid` and create nothing
+
 ### Requirement: Sign-in and recovery are consistent
 
 Signed-in users SHALL NOT see the sign-in callback error, and the parameter SHALL be removed from the URL. Signed-in users on an unusable reset link SHALL be offered to sign out and request a new link.

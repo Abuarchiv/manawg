@@ -8,6 +8,7 @@ import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { ThingTile } from '@/components/ui/thing';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { AccountWgsSection } from '@/components/wg/settings/AccountWgsSection';
+import { FlatCurrency } from '@/components/wg/settings/FlatCurrency';
 import { FlatmatesSection } from '@/components/wg/settings/FlatmatesSection';
 import { Group, RowButton, RowLink } from '@/components/wg/settings/rows';
 import { ThemeChoice } from '@/components/wg/settings/ThemeChoice';
@@ -39,6 +40,7 @@ export function ProfileTab({
 	return (
 		<div className="flex flex-col gap-6">
 			<FlatmatesSection onInvite={onInvite} onOpen={onOpenMember} />
+			<FlatCurrency />
 			<nav aria-label={tMore('label')} className="flex flex-col">
 				{SETTINGS_TABS.map(({ id, label, hash }) => {
 					if (id === 'profile') return null;

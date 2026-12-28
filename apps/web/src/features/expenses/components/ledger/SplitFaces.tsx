@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { ExpenseSplitShare } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
 
@@ -61,7 +61,7 @@ export function SplitFaces({
 				const nameStyle = {
 					fontSize: `clamp(0.6875rem, ${(100 / (longest * 0.58)).toFixed(1)}cqi, 0.875rem)`,
 				};
-				const share = splits && taking && formatEuroCents(shareOf(member.id), currency, { locale });
+				const share = splits && taking && formatMoney(shareOf(member.id), currency, { locale });
 				return (
 					<div
 						key={member.id}

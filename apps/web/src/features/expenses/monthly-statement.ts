@@ -53,17 +53,31 @@ interface StatementOpenBalance {
 	cents: number;
 }
 
-export interface MonthlyStatement {
-	monthKey: string;
+/** The month's spending in one currency. */
+export interface StatementPart {
+	currency: string;
 	totalCents: number;
 	items: StatementItem[];
 	/** Spending per category, largest first; the catch-all category always last. */
 	categories: StatementCategory[];
-	/** What each member paid and owed in the month (EUR). */
+	/** What each member paid and owed in the month. */
 	members: StatementMemberRow[];
-	/** Open balances as of `asOf`, EUR first, then by currency code and name. */
+}
+
+export interface MonthlyStatement {
+	monthKey: string;
+	/** The flat's currency; a settled status shows zero in it. */
+	currency: string;
+	/**
+	 * One per currency with expenses in the month, the flat's first, then by code. A month without
+	 * expenses has a single empty part in the flat's currency. Sums are never added across parts.
+	 */
+	parts: StatementPart[];
+	/** Everyone listed in any part, in the order of the roster. */
+	people: Array<{ id: string; name: string }>;
+	/** Open balances as of `asOf`, the flat's currency first, then by currency code and name. */
 	open: StatementOpenBalance[];
-	/** The transfers that settle every open balance, all currencies. */
+	/** The transfers that settle every open balance, all currencies, the flat's first. */
 	transfers: SimplifiedDebt[];
 	/** No member has an open balance in any currency. */
 	settled: boolean;
@@ -111,28 +125,18 @@ function buildCategories(
 		});
 }
 
-/**
- * One month of a WG: totals, items, categories and what each member paid and
- * owed in that month (EUR), plus what each member still owes or gets as of
- * `asOf`. The open part uses the ledger maths of the expenses page over all
- * expenses and completed payments in every currency, so both show the same
- * numbers. Pass all expenses and payments of the WG, not only the month's.
- */
-export function buildMonthlyStatement(
-	expenses: readonly StatementExpense[],
-	members: readonly StatementMemberInput[],
-	monthKey: string,
-	payments: readonly ExpensePaymentInput[],
-	asOf: Date,
-): MonthlyStatement {
-	const inMonth = expenses
-		.filter(
-			(expense) =>
-				normalizeCurrency(expense.currency) === 'EUR' &&
-				berlinMonthKey(new Date(expense.occurredAt)) === monthKey,
-		)
-		.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
+/** Whether nothing was spent in the month, in any currency. */
+export function isEmptyMonth(statement: MonthlyStatement): boolean {
+	return statement.parts.every((part) => part.items.length === 0);
+}
 
+/** The month's expenses in one currency; `holders` are the members with an open balance. */
+function buildPart(
+	currency: string,
+	inMonth: readonly StatementExpense[],
+	members: readonly StatementMemberInput[],
+	holders: ReadonlySet<string>,
+): StatementPart {
 	const paid = new Map<string, number>();
 	const share = new Map<string, number>();
 	for (const expense of inMonth) {
@@ -142,28 +146,7 @@ export function buildMonthlyStatement(
 		}
 	}
 
-	const balances = computeNetBalances(
-		[...expenses],
-		members.map((member) => ({ id: member.id, name: member.name, color: null })),
-		payments,
-	);
-	const open = balances
-		.filter((balance) => balance.cents !== 0)
-		.map((balance) => ({
-			memberId: balance.memberId,
-			name: balance.memberName,
-			currency: balance.currency,
-			cents: balance.cents,
-		}))
-		.sort(
-			(a, b) =>
-				Number(b.currency === 'EUR') - Number(a.currency === 'EUR') ||
-				a.currency.localeCompare(b.currency) ||
-				a.name.localeCompare(b.name),
-		);
-
 	// Active members always appear; former members when they took part this month or still hold a balance.
-	const holders = new Set(open.map((row) => row.memberId));
 	const rows = members
 		.filter(
 			(member) =>
@@ -179,7 +162,7 @@ export function buildMonthlyStatement(
 
 	const totalCents = inMonth.reduce((sum, expense) => sum + expense.amountCents, 0);
 	return {
-		monthKey,
+		currency,
 		totalCents,
 		categories: buildCategories(inMonth, totalCents),
 		items: inMonth.map((expense) => ({
@@ -191,9 +174,89 @@ export function buildMonthlyStatement(
 			amountCents: expense.amountCents,
 		})),
 		members: rows,
+	};
+}
+
+/**
+ * One month of a WG: totals, items, categories and what each member paid and
+ * owed in that month, per currency, plus what each member still owes or gets as
+ * of `asOf`. The open part uses the ledger maths of the expenses page over all
+ * expenses and completed payments in every currency, so both show the same
+ * numbers. Pass all expenses and payments of the WG, not only the month's.
+ * `currency` is the flat's, which goes first.
+ */
+export function buildMonthlyStatement(
+	expenses: readonly StatementExpense[],
+	members: readonly StatementMemberInput[],
+	monthKey: string,
+	currency: string,
+	payments: readonly ExpensePaymentInput[],
+	asOf: Date,
+): MonthlyStatement {
+	const flatFirst = (a: string, b: string) =>
+		Number(b === currency) - Number(a === currency) || a.localeCompare(b);
+	const inMonth = expenses
+		.filter((expense) => berlinMonthKey(new Date(expense.occurredAt)) === monthKey)
+		.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
+
+	const balances = computeNetBalances(
+		[...expenses],
+		members.map((member) => ({ id: member.id, name: member.name, color: null })),
+		payments,
+	);
+	const open = balances
+		.filter((balance) => balance.cents !== 0)
+		.map((balance) => ({
+			memberId: balance.memberId,
+			name: balance.memberName,
+			currency: balance.currency,
+			cents: balance.cents,
+		}))
+		.sort((a, b) => flatFirst(a.currency, b.currency) || a.name.localeCompare(b.name));
+
+	const holders = new Set(open.map((row) => row.memberId));
+	const spent = [...new Set(inMonth.map((expense) => normalizeCurrency(expense.currency)))].sort(
+		flatFirst,
+	);
+	const parts = (spent.length > 0 ? spent : [currency]).map((code) =>
+		buildPart(
+			code,
+			inMonth.filter((expense) => normalizeCurrency(expense.currency) === code),
+			members,
+			holders,
+		),
+	);
+	const listed = new Set(parts.flatMap((part) => part.members.map((row) => row.id)));
+
+	return {
+		monthKey,
+		currency,
+		parts,
+		people: members
+			.filter((member) => listed.has(member.id))
+			.map((member) => ({ id: member.id, name: member.name })),
 		open,
-		transfers: simplifyDebts(balances),
+		transfers: simplifyDebts(balances).sort((a, b) => flatFirst(a.currency, b.currency)),
 		settled: open.length === 0,
 		asOf: asOf.toISOString(),
 	};
+}
+
+/**
+ * The open balances a member's row in `part` shows: all of them when the month has one currency,
+ * else the part's own, and in the first part also those in a currency without a part.
+ */
+export function openRowsOf(
+	statement: MonthlyStatement,
+	part: StatementPart,
+	memberId: string,
+): StatementOpenBalance[] {
+	const rows = statement.open.filter((row) => row.memberId === memberId);
+	if (statement.parts.length === 1) return rows;
+	const first = part.currency === statement.parts[0]?.currency;
+	return rows.filter(
+		(row) =>
+			row.currency === part.currency ||
+			(first && !statement.parts.some((other) => other.currency === row.currency)),
+	);
 }

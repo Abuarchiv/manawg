@@ -55,15 +55,15 @@ test('dot, comma, and correctly grouped decimal amounts become euro cents', () =
 	];
 	assert.deepEqual(
 		amounts.map((text) =>
-			parseOcrText(text, contextDate).expenses.map((expense) => expense.amountCents),
+			parseOcrText(text, 'EUR', contextDate).expenses.map((expense) => expense.amountCents),
 		),
 		[[1234], [1234], [1234], [1_234_567], [1_234_567], [123_456], [123_456]],
 	);
 });
 
 test('dates are not imported as amounts and a real amount after a date remains parseable', () => {
-	assert.deepEqual(parseOcrText('Datum 27.09.2026', contextDate).expenses, []);
-	const [expense] = parseOcrText('Datum 27.09.2026 Brot 12.34 EUR', contextDate).expenses;
+	assert.deepEqual(parseOcrText('Datum 27.09.2026', 'EUR', contextDate).expenses, []);
+	const [expense] = parseOcrText('Datum 27.09.2026 Brot 12.34 EUR', 'EUR', contextDate).expenses;
 	assert.ok(expense);
 	assert.equal(expense.amountCents, 1234);
 	assert.equal(expense.date, '2026-09-27T12:00:00.000Z');
@@ -77,16 +77,16 @@ test('an amount followed by a date, time or count on the same line is still impo
 		'Pizza 24,50 (2 Personen)',
 		'Pizza 24,50 € Tisch 4',
 	]) {
-		const [expense] = parseOcrText(text, contextDate).expenses;
+		const [expense] = parseOcrText(text, 'EUR', contextDate).expenses;
 		assert.equal(expense?.amountCents, 2450, text);
 	}
-	const [dated] = parseOcrText('Pizza 24,50 € 12.05.2026', contextDate).expenses;
+	const [dated] = parseOcrText('Pizza 24,50 € 12.05.2026', 'EUR', contextDate).expenses;
 	assert.equal(dated?.date, '2026-05-12T12:00:00.000Z');
 });
 
 test('a thousands group that starts with zero is rejected', () => {
 	for (const text of ['Brot 0.001,00 EUR', 'Brot 0,001.00 EUR']) {
-		assert.deepEqual(parseOcrText(text, contextDate).expenses, [], text);
+		assert.deepEqual(parseOcrText(text, 'EUR', contextDate).expenses, [], text);
 	}
 });
 
@@ -105,11 +105,11 @@ test('partial, malformed-grouping, over-precision, and over-limit tokens are rej
 		'Brot 1\u00a0\u00a0234,56 EUR',
 		'Brot 12 34,56 EUR',
 		'Brot 1234 567,89 EUR',
-		'Brot 1000000.01 EUR',
+		'Brot 10000000.01 EUR',
 		'Brot123,45 EUR',
 		'Brot 123,45X EUR',
 	]) {
-		assert.deepEqual(parseOcrText(text, contextDate).expenses, [], text);
+		assert.deepEqual(parseOcrText(text, 'EUR', contextDate).expenses, [], text);
 	}
 });
 
@@ -131,17 +131,17 @@ test('signed, foreign-currency, and percentage tokens are not treated as EUR amo
 		'Rabatt 12,34%',
 		'Rabatt 12,34 %',
 	]) {
-		assert.deepEqual(parseOcrText(text, contextDate).expenses, [], text);
+		assert.deepEqual(parseOcrText(text, 'EUR', contextDate).expenses, [], text);
 	}
 });
 
 test('a nonbreaking space between label and amount remains a valid boundary', () => {
-	const [expense] = parseOcrText('Brot\u00a012,34 EUR', contextDate).expenses;
+	const [expense] = parseOcrText('Brot\u00a012,34 EUR', 'EUR', contextDate).expenses;
 	assert.equal(expense?.amountCents, 1234);
 });
 
 test('separate amounts on one line still select the final amount', () => {
-	const [expense] = parseOcrText('Brot 12,34 56,78 EUR', contextDate).expenses;
+	const [expense] = parseOcrText('Brot 12,34 56,78 EUR', 'EUR', contextDate).expenses;
 	assert.equal(expense?.amountCents, 5678);
 });
 
@@ -269,22 +269,22 @@ test('SDK init errors reject promptly and repeated attempts do not spawn another
 
 test('an OCR description is capped at the description limit', () => {
 	const text = `${'a'.repeat(DESCRIPTION_MAX_LENGTH - 1)} ${'b'.repeat(100)} 12,34 EUR`;
-	const [expense] = parseOcrText(text, contextDate).expenses;
+	const [expense] = parseOcrText(text, 'EUR', contextDate).expenses;
 	assert.equal(expense?.description, 'a'.repeat(DESCRIPTION_MAX_LENGTH - 1));
 });
 
 test('a single pathological OCR line yields no expense', () => {
-	assert.deepEqual(parseOcrText(`${'1.'.repeat(50_000)}x 5,00`, contextDate).expenses, []);
+	assert.deepEqual(parseOcrText(`${'1.'.repeat(50_000)}x 5,00`, 'EUR', contextDate).expenses, []);
 });
 
 test('a normal receipt line still parses next to an overlong one', () => {
 	const text = `${'1.'.repeat(50_000)}x 5,00\nRewe 12,34`;
-	const [expense] = parseOcrText(text, contextDate).expenses;
+	const [expense] = parseOcrText(text, 'EUR', contextDate).expenses;
 	assert.equal(expense?.amountCents, 1234);
 });
 
 const receiptNow = new Date('2026-12-29T10:00:00.000Z');
-const receipt = (text: string) => parseReceipt(text, receiptNow, 'de');
+const receipt = (text: string) => parseReceipt(text, receiptNow, 'de', 'EUR');
 const REWE =
 	'REWE\nMilch 1,19 A\nBrot 2,49 A\nSUMME EUR 3,68\nBar 5,00\nRückgeld 1,32\nMwSt 7% 0,24';
 
@@ -367,9 +367,9 @@ test('a payment word read without its accent is not a payer', () => {
 test('reads a space between thousands groups, not between a count and its price', () => {
 	for (const space of [' ', '\u00A0', '\u202F']) {
 		const amount = `1${space}234,50`;
-		for (const text of [`Suma ${amount} zł`, `Total\n${amount} €`]) {
-			assert.equal(receipt(text).amountCents, 123450, JSON.stringify(text));
-		}
+		const zloty = parseReceipt(`Suma ${amount} zł`, receiptNow, 'de', 'PLN');
+		assert.equal(zloty.amountCents, 123450);
+		assert.equal(receipt(`Total\n${amount} €`).amountCents, 123450);
 	}
 	assert.equal(receipt('REWE\n1\u202F234,50 €').amountCents, 123450);
 	// "2 150,00" on an item line may as well be two pieces of 150,00.
@@ -427,4 +427,32 @@ test('a separator line of mask characters does not stall the parser', () => {
 		assert.equal(read.amountCents, 1200, mask);
 		assert.ok(performance.now() - started < 1000, mask);
 	}
+});
+
+test('a yen receipt has no decimals', () => {
+	const inYen = (text: string) => parseReceipt(text, receiptNow, 'en', 'JPY').amountCents;
+	for (const text of ['Total 1,280', 'Total 1.280', 'Total ¥1280', 'Total\n1280', 'Milk ￥1280']) {
+		assert.equal(inYen(text), 1280, text);
+	}
+	// A postcode, a time and an amount of another currency are none.
+	for (const text of ['1500001 Tokyo', 'Open 18:30', 'Total 12,80 €', 'Total USD 12']) {
+		assert.equal(inYen(text), null, text);
+	}
+});
+
+test('a dinar receipt has three decimals', () => {
+	const inDinar = (text: string) => parseReceipt(text, receiptNow, 'en', 'KWD').amountCents;
+	assert.equal(inDinar('Total KWD 3.250'), 3250);
+	assert.equal(inDinar('Total 3,250 KWD'), 3250);
+	assert.equal(inDinar('Total 1,234.500'), 1_234_500);
+	assert.equal(inDinar('Total 3.25'), null);
+});
+
+test('an amount in another currency than the receipt is read in is left out', () => {
+	const inFrancs = (text: string) => parseReceipt(text, receiptNow, 'de', 'CHF');
+	assert.equal(inFrancs('Total CHF 12.50').amountCents, 1250);
+	assert.equal(inFrancs('Total CHF12.50\nEUR 13.40').amountCents, 1250);
+	assert.equal(inFrancs('Total 12,50 €').amountCents, null);
+	assert.equal(inFrancs('Total CHF 12.50').lines[0]?.currency, 'CHF');
+	assert.equal(receipt('Total 12,50 zł').amountCents, null);
 });

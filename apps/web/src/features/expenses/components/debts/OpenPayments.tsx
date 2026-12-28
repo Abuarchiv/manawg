@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SwipeRow } from '@/components/wg/SwipeRow';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import { debtKey } from './money-headline';
 
@@ -32,7 +32,7 @@ export function OpenPayments({
 				{debts.map((debt) => {
 					const iOwe = debt.fromId === currentMemberId;
 					const person = iOwe ? debt.toName : debt.fromName;
-					const amount = formatEuroCents(debt.cents, debt.currency, { locale });
+					const amount = formatMoney(debt.cents, debt.currency, { locale });
 					return (
 						<li key={debtKey(debt)}>
 							<SwipeRow

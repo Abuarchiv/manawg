@@ -12,6 +12,8 @@ test('the cent that cannot be shared stays with the same person while the expens
 			manualSplits: {},
 			amountCents: 1001,
 			rotationOffset: splitRotation(expenses),
+			currency: 'EUR',
+			locale: 'de',
 		});
 	const shown = splits(saved);
 	assert.ok(shown.ok);

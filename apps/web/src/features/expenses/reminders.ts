@@ -1,4 +1,4 @@
-import { formatEuroCents, normalizeCurrency } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 
 export const REMINDER_COOLDOWN_HOURS = 48;
 const HOURS_TO_MS = 3_600_000;
@@ -87,7 +87,7 @@ interface ReminderMessageInput {
 // Persisted German audit text for expense_reminders.message; no UI renders it.
 export function formatReminderMessage(input: ReminderMessageInput): string {
 	// Intl puts a no-break space before the currency sign; the stored text uses a normal space.
-	const amount = formatEuroCents(input.amountCents, input.currency).replace(/\u00a0/g, ' '); // i18n-ignore persisted German DB text
+	const amount = formatMoney(input.amountCents, input.currency).replace(/\u00a0/g, ' '); // i18n-ignore persisted German DB text
 	const ageSuffix =
 		input.oldestDebtAgeDays >= 1
 			? ` seit ${input.oldestDebtAgeDays} ${input.oldestDebtAgeDays === 1 ? 'Tag' : 'Tagen'}` // i18n-ignore persisted German DB text

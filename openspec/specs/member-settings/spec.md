@@ -56,3 +56,15 @@ The profile settings SHALL offer a language choice between every language of the
 #### Scenario: Back to the device language
 - **WHEN** a member who chose "English" on a German device selects "System"
 - **THEN** the stored choice SHALL be cleared and the app SHALL reload in German
+
+### Requirement: The admin chooses the flat's currency
+
+The settings SHALL show the flat's currency and that entered amounts keep theirs. Only an admin SHALL be able to change it, to a supported currency; the change SHALL be audited with the old and new code and SHALL NOT alter any stored amount.
+
+#### Scenario: Member without admin rights
+- **WHEN** a member who is not an admin opens the settings
+- **THEN** the currency SHALL be shown without a way to change it
+
+#### Scenario: Admin changes the currency
+- **WHEN** the admin changes a flat from EUR to CHF
+- **THEN** new entries SHALL default to CHF and existing ones SHALL stay in EUR

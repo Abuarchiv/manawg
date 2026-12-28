@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Verifica a moeda',
-		detail: 'As despesas só funcionam em euros.',
+		detail: 'Esta moeda não pode ser usada aqui.',
 	},
 	splitsInvalid: {
 		title: 'Verifica a divisão',

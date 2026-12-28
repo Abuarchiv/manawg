@@ -1,5 +1,5 @@
 import { Alert, View } from 'react-native';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import { MemberAvatar, Row, Typography } from '~/components/ui';
@@ -37,7 +37,7 @@ export function PaymentRow({ payment }: { payment: ExpensePaymentInput }) {
 	const { id, fromMemberId, toMemberId } = payment;
 	const from = find(fromMemberId)?.name ?? t('common.unknownPerson');
 	const to = find(toMemberId)?.name ?? t('common.unknownPerson');
-	const amount = formatEuroCents(payment.amountCents, payment.currency, { locale });
+	const amount = formatMoney(payment.amountCents, payment.currency, { locale });
 	const line = t('expenses-debts.cash.line', {
 		fromSelf: fromMemberId === flat.memberId ? 'yes' : 'no',
 		from,

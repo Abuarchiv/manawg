@@ -24,6 +24,7 @@ interface Template {
 	paidByMemberId: string;
 	description: string;
 	amountCents: number;
+	currency: string;
 	intervalMonths: number;
 	nextDueAt: Date;
 	anchorAt: Date;
@@ -81,6 +82,7 @@ function freshState(initialDueAt: Date, intervalMonths: number, anchorAt: Date) 
 			paidByMemberId: memberId,
 			description: 'Miete',
 			amountCents: 500,
+			currency: 'CHF',
 			intervalMonths,
 			nextDueAt: initialDueAt,
 			anchorAt,
@@ -714,6 +716,11 @@ test("only the payer's own share is stored as settled", async (t) => {
 			(state.splits as { debtorMemberId: string; settledAt: Date | null }[]).find(
 				(split) => split.debtorMemberId === debtorMemberId,
 			)?.settledAt;
+		assert.equal((state.expenses[0] as { currency?: string }).currency, 'CHF');
+		assert.equal(
+			(state.notifications[0] as { payload: { currency: string } }).payload.currency,
+			'CHF',
+		);
 		assert.ok(settled(memberId) instanceof Date);
 		assert.equal(settled(otherMemberId), null);
 	});

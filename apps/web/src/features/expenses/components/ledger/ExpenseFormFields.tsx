@@ -2,7 +2,7 @@ import { useLocale } from 'next-intl';
 import type { RefObject } from 'react';
 import { type ActionNotice, ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
 import type { Member } from '@/components/wg/WgContextProvider';
-import { formatCentsInput } from '@/core/utils/amount';
+import { formatAmountInput } from '@/core/utils/amount';
 import type { ChangedSettledShare } from '@/features/expenses/expense-split-input';
 import type {
 	ExpenseFormField,
@@ -174,11 +174,11 @@ export function ExpenseFormFields({
 					onPick={onReceiptFileChange}
 					disabled={saving}
 				/>
-				{/* The parser reads euro receipts only. */}
-				{receiptFile && isNewExpense && currency === 'EUR' && (
+				{receiptFile && isNewExpense && (
 					<ReceiptReading
 						key={`${receiptFile.name}-${receiptFile.size}-${receiptFile.lastModified}`}
 						file={receiptFile}
+						currency={currency}
 						current={{
 							amountStr: form.amountStr,
 							description: form.description,
@@ -189,7 +189,7 @@ export function ExpenseFormFields({
 						disabled={saving}
 						onApply={({ amountCents, description, occurredOn }) => {
 							if (amountCents) {
-								form.setAmountStr(formatCentsInput(amountCents, locale));
+								form.setAmountStr(formatAmountInput(amountCents, currency, locale));
 								onClear('amount');
 								onClear('splits');
 							}

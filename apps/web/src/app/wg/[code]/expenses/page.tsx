@@ -12,7 +12,7 @@ import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { PlaceStrip } from '@/components/wg/PlaceStrip';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { MoneyOverview } from '@/features/expenses/components/debts/MoneyOverview';
 import {
 	MoneyStageLoading,
@@ -137,7 +137,7 @@ export default function ExpensesPage() {
 	const empty = expenses.length === 0 && payments.length === 0;
 	const severalMembers = page.memberBalances.filter((member) => member.active).length > 2;
 	const fixedCosts = [...monthlyLoad(recurringExpenses, identity.memberId)].map(
-		([currency, { totalCents }]) => formatEuroCents(Math.round(totalCents), currency, { locale }),
+		([currency, { totalCents }]) => formatMoney(Math.round(totalCents), currency, { locale }),
 	);
 	const fixedThings = [
 		...new Set(

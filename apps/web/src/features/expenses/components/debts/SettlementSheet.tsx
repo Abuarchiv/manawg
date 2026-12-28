@@ -8,7 +8,7 @@ import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
 import { cn } from '@/shared/lib/cn';
@@ -56,7 +56,7 @@ export function SettlementSheet({
 	const reviewRef = useRef(review);
 	useEffect(() => void reviewRef.current(), []);
 
-	const money = (cents: number) => formatEuroCents(cents, debt.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, debt.currency, { locale });
 	const partCents = preview?.settleableCents ?? 0;
 	const allCents = preview?.netCents ?? debt.cents;
 	const hasChoice = partCents > 0 && allCents > partCents;
@@ -106,7 +106,7 @@ export function SettlementSheet({
 									shareCode={shareCode}
 									debtorMemberId={debt.fromId}
 									creditorMemberId={debt.toId}
-									currency={debt.currency ?? 'EUR'}
+									currency={debt.currency}
 									currentMemberId={currentMemberId}
 									debtorName={debt.fromName}
 								/>

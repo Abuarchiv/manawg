@@ -15,7 +15,14 @@ const build = (
 	people: StatementMemberInput[],
 	monthKey: string,
 	payments: ExpensePaymentInput[] = [],
-) => buildMonthlyStatement(expenses, people, monthKey, payments, AS_OF);
+	currency = 'EUR',
+) => {
+	const statement = buildMonthlyStatement(expenses, people, monthKey, currency, payments, AS_OF);
+	// Most months have one currency, whose figures stand beside the open balances.
+	const [first] = statement.parts;
+	assert.ok(first);
+	return { ...statement, ...first, currency };
+};
 
 const members = [
 	{ id: 'L', name: 'Lina', active: true },
@@ -355,5 +362,44 @@ test('category shares round to the nearest whole percent', () => {
 			['household', 67],
 			['groceries', 33],
 		],
+	);
+});
+
+test('a month with several currencies has one part each, the flat currency first, never summed', () => {
+	const inCurrency = (currency: string, id: string, cents: number): StatementExpense => ({
+		...expense(id, 'L', '2026-09-02T10:00:00Z', { J: cents }),
+		currency,
+	});
+	const statement = buildMonthlyStatement(
+		[
+			inCurrency('EUR', 'a', 1000),
+			inCurrency('KWD', 'b', 12345),
+			inCurrency('CHF', 'c', 700),
+			inCurrency('JPY', 'd', 500),
+		],
+		members,
+		'2026-09',
+		'JPY',
+		[],
+		AS_OF,
+	);
+	assert.deepEqual(
+		statement.parts.map((part) => [part.currency, part.totalCents, part.items.length]),
+		[
+			['JPY', 500, 1],
+			['CHF', 700, 1],
+			['EUR', 1000, 1],
+			['KWD', 12345, 1],
+		],
+	);
+	assert.deepEqual(
+		[...new Set(statement.transfers.map((transfer) => transfer.currency))],
+		['JPY', 'CHF', 'EUR', 'KWD'],
+	);
+	// A month without expenses is shown in the flat's currency.
+	const empty = buildMonthlyStatement([], members, '2026-09', 'JPY', [], AS_OF);
+	assert.deepEqual(
+		empty.parts.map((part) => [part.currency, part.totalCents]),
+		[['JPY', 0]],
 	);
 });

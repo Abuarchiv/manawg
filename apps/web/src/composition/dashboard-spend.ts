@@ -5,6 +5,7 @@ import {
 	startOfBerlinDay,
 } from '@/core/utils/berlin-day';
 import { normalizeCurrency } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 
 const SPARKLINE_DAYS = 14;
 const MONTH_DAYS = 30;
@@ -84,7 +85,7 @@ export function summarizeDashboardSpend(
 		const entries = Object.entries(totals).sort(([left], [right]) => left.localeCompare(right));
 		return entries.length > 0
 			? entries.map(([currency, cents]) => ({ date, currency, cents }))
-			: [{ date, currency: 'EUR', cents: 0 }];
+			: [{ date, currency: DEFAULT_CURRENCY, cents: 0 }];
 	});
 	return {
 		spendByDay,

@@ -1,6 +1,7 @@
 import { formatDecimal } from '@/core/utils/amount';
 import { isRecord } from '@/core/utils/is-record';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 
@@ -30,8 +31,8 @@ const UNITS = ['piece', 'litre', 'kilogram', 'roll', 'pack'];
 
 function withAmount(metadata: Record<string, unknown>, locale: Locale): Values | null {
 	if (typeof metadata.amountCents !== 'number') return null;
-	const currency = typeof metadata.currency === 'string' ? metadata.currency : 'EUR';
-	return { amount: formatEuroCents(metadata.amountCents, currency, { locale }) };
+	const currency = typeof metadata.currency === 'string' ? metadata.currency : DEFAULT_CURRENCY;
+	return { amount: formatMoney(metadata.amountCents, currency, { locale }) };
 }
 
 /** An edited expense shows "old → new" when the amount changed; older rows carry no previous amount. */
@@ -44,11 +45,11 @@ function withAmountChange(metadata: Record<string, unknown>, locale: Locale): Va
 	) {
 		return { amountChange: 'no', from: '', to: '' };
 	}
-	const currency = typeof metadata.currency === 'string' ? metadata.currency : 'EUR';
+	const currency = typeof metadata.currency === 'string' ? metadata.currency : DEFAULT_CURRENCY;
 	return {
 		amountChange: 'yes',
-		from: formatEuroCents(previousAmountCents, currency, { locale }),
-		to: formatEuroCents(amountCents, currency, { locale }),
+		from: formatMoney(previousAmountCents, currency, { locale }),
+		to: formatMoney(amountCents, currency, { locale }),
 	};
 }
 

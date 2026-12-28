@@ -7,6 +7,14 @@ import type { Locale } from '../src/shared/i18n/locale';
 import { parseWhen } from '../src/shared/lib/parse-when';
 import { choreThing, eventThing, expenseThing, groceryThing } from '../src/shared/things';
 
+/** The currency of a flat that writes this: złoty, lira or euro. */
+const flatCurrency = (text: string) =>
+	/zł|zlot|\bPLN\b/i.test(text)
+		? 'PLN'
+		: /₺|(?<!\p{L})(?:TL|[lL][iıİI][rR])/u.test(text)
+			? 'TRY'
+			: 'EUR';
+
 /** A Wednesday. */
 const NOW = new Date(2026, 11, 23, 10, 0);
 
@@ -185,7 +193,11 @@ function check(ui: Locale, cases: Partial<Cases>) {
 		assert.equal(when(input, ui), expected, `${ui}: ${input}`);
 	}
 	for (const [input, expected] of cases.amounts ?? []) {
-		assert.equal(buildAnnouncementPrefill(input, ui).amountStr, expected, `${ui}: ${input}`);
+		assert.equal(
+			buildAnnouncementPrefill(input, flatCurrency(input), ui).amountStr,
+			expected,
+			`${ui}: ${input}`,
+		);
 	}
 	for (const [kind, input, expected] of cases.things ?? []) {
 		assert.equal(THINGS[kind](input, ui) ?? null, expected, `${ui}: ${kind} ${input}`);
@@ -456,7 +468,7 @@ test('a bare "Pommes" is an apple for French and fries for German', () => {
 
 /** The total, then the descriptions of the listed lines. */
 function receipt(ui: Locale, text: string) {
-	const { amountCents, merchant, lines } = parseReceipt(text, NOW, ui);
+	const { amountCents, merchant, lines } = parseReceipt(text, NOW, ui, flatCurrency(text));
 	return { amountCents, merchant, lines: lines.map((line) => line.description) };
 }
 
@@ -488,6 +500,7 @@ test('receipts of the new languages', () => {
 			'Biedronka\nChleb 1 x4,99 4,99 C\nMleko 1 x3,49 3,49C\nJajka 1x12,99 12,99 B\nChleb 4,99C',
 			NOW,
 			ui,
+			'EUR',
 		);
 		assert.deepEqual(
 			lines.map((line) => line.amountCents),
@@ -505,6 +518,7 @@ test('receipts of the new languages', () => {
 		'Lezzet Lokantası\nAdana 250,00\nAyran 30,00\nHesap Toplamı: 280,00 ₺',
 		NOW,
 		'tr',
+		'TRY',
 	);
 	assert.equal(turkish.amountCents, 28000);
 	assert.deepEqual(
@@ -534,7 +548,7 @@ test('a date behind an amount is not read as cents', () => {
 		['de', 'Kasse 20 euro 10.', '20'],
 		['fr', 'J’ai payé 5 euro 50, merci', '5,50'],
 	] as const) {
-		assert.equal(buildAnnouncementPrefill(input, ui).amountStr, amount, input);
+		assert.equal(buildAnnouncementPrefill(input, flatCurrency(input), ui).amountStr, amount, input);
 	}
 });
 
@@ -579,7 +593,11 @@ test('"samen" names the total of a post only where it opens the clause', () => {
 			['Blumenerde 12 € und Kresse Samen 3 €', '12'],
 			['Blumenerde 12 €, Samen 3 €', '12'],
 		] as const) {
-			assert.equal(buildAnnouncementPrefill(input, ui).amountStr, amount, `${ui}: ${input}`);
+			assert.equal(
+				buildAnnouncementPrefill(input, flatCurrency(input), ui).amountStr,
+				amount,
+				`${ui}: ${input}`,
+			);
 		}
 	}
 });
@@ -609,25 +627,48 @@ test('a Spanish imperative is no Turkish weekday', () => {
 
 test('cents before a full stop are read where they can be no day of the month', () => {
 	for (const ui of ['fr', 'de'] as const) {
-		assert.deepEqual(buildAnnouncementPrefill('J’ai payé 5 euro 50.', ui), {
-			title: 'J’ai payé',
-			amountStr: '5,50',
-		});
-		assert.equal(buildAnnouncementPrefill('Kasse 20 euro 31.', ui).amountStr, '20');
+		assert.deepEqual(
+			buildAnnouncementPrefill('J’ai payé 5 euro 50.', flatCurrency('J’ai payé 5 euro 50.'), ui),
+			{
+				title: 'J’ai payé',
+				amountStr: '5,50',
+			},
+		);
+		assert.equal(
+			buildAnnouncementPrefill('Kasse 20 euro 31.', flatCurrency('Kasse 20 euro 31.'), ui)
+				.amountStr,
+			'20',
+		);
 	}
 });
 
 test('a plain space groups thousands only where the interface writes it so', () => {
 	for (const ui of ['fr', 'pl', 'pt'] as const) {
-		assert.equal(buildAnnouncementPrefill('Loyer 1 250 €', ui).amountStr, '1250', ui);
+		assert.equal(
+			buildAnnouncementPrefill('Loyer 1 250 €', flatCurrency('Loyer 1 250 €'), ui).amountStr,
+			'1250',
+			ui,
+		);
 	}
 	for (const ui of ['de', 'en'] as const) {
 		for (const input of ['Zimmer 2 150 € Kaution', 'Room 4 200 euros']) {
-			assert.deepEqual(buildAnnouncementPrefill(input, ui), { title: input, amountStr: null });
+			assert.deepEqual(buildAnnouncementPrefill(input, flatCurrency(input), ui), {
+				title: input,
+				amountStr: null,
+			});
 		}
 		// No number starts with a zero, and a no-break space is only ever typed inside one.
-		assert.equal(buildAnnouncementPrefill('Czynsz 2 000 zł', ui).amountStr, '2000', ui);
-		assert.equal(buildAnnouncementPrefill('Miete 1\u00A0250 €', ui).amountStr, '1250', ui);
+		assert.equal(
+			buildAnnouncementPrefill('Czynsz 2 000 zł', flatCurrency('Czynsz 2 000 zł'), ui).amountStr,
+			'2000',
+			ui,
+		);
+		assert.equal(
+			buildAnnouncementPrefill('Miete 1\u00A0250 €', flatCurrency('Miete 1\u00A0250 €'), ui)
+				.amountStr,
+			'1250',
+			ui,
+		);
 	}
 });
 

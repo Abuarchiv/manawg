@@ -5,7 +5,7 @@ import { db, wgChatMessages } from '@/core/db';
 import type { DbTransaction } from '@/core/db/transaction';
 import { type ChatSystemKind, SYSTEM_MESSAGE_KIND } from '@/core/feed-kinds';
 import { logApiError } from '@/core/infra/observability';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 
 export interface ChatSystemMessageInput {
 	wgId: string;
@@ -63,7 +63,7 @@ export async function updateExpenseChatNotice(
 	await tx
 		.update(wgChatMessages)
 		.set({
-			systemPayload: sql`coalesce(${wgChatMessages.systemPayload}, '{}'::jsonb) || jsonb_build_object('description', ${expense.description}::text, 'amountCents', ${expense.amountCents}::int, 'currency', ${expense.currency}::text, 'amount', ${formatEuroCents(expense.amountCents, expense.currency)}::text)`,
+			systemPayload: sql`coalesce(${wgChatMessages.systemPayload}, '{}'::jsonb) || jsonb_build_object('description', ${expense.description}::text, 'amountCents', ${expense.amountCents}::int, 'currency', ${expense.currency}::text, 'amount', ${formatMoney(expense.amountCents, expense.currency)}::text)`,
 		})
 		.where(
 			and(
