@@ -28,6 +28,7 @@ import {
 	formatPushDeactivationError,
 } from '@/core/notifications/web-push-errors';
 import { useMessage } from '@/shared/i18n/message';
+import posthog from '@/shared/lib/analytics';
 import { haptic } from '@/shared/lib/haptics';
 import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 import type { Thing } from '@/shared/things';
@@ -237,6 +238,7 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 		setPending('push');
 		try {
 			await subscribeWebPush(code, memberId);
+			posthog.capture('push_enabled');
 			setStatus((prev) => prev && { ...prev, pushOptIn: true, deviceRegistered: true });
 			toast.success(t('pushOn'));
 		} catch (err) {

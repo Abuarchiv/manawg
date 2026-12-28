@@ -1,3 +1,12 @@
+import {
+	BROWSERS,
+	clientContext,
+	DEVICES,
+	isAutomated,
+	SYSTEMS,
+} from '@/shared/lib/client-context';
+import { DB_CODE, diagnose, SYS_CODE } from './error-reason';
+
 type SentryBreadcrumbShape = {
 	category?: string;
 	type?: string;
@@ -17,9 +26,19 @@ type SentryEventShape = {
 	tags?: Record<string, string>;
 	transaction?: string;
 	culprit?: string;
-	exception?: { values?: Array<{ value?: string; [key: string]: unknown }> };
+	exception?: {
+		values?: Array<{
+			type?: string;
+			value?: string;
+			stacktrace?: { frames?: unknown[] };
+			[key: string]: unknown;
+		}>;
+	};
 	breadcrumbs?: unknown[];
+	fingerprint?: string[];
 };
+
+type SentryHintShape = { originalException?: unknown };
 
 export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 	// One value per `captureException(…, { action })` call site; unlisted values are dropped.
@@ -91,6 +110,31 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 		'chat.mention',
 	]),
 	method: new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD']),
+	// The client, coarse (`clientContext`).
+	browser: new Set(BROWSERS),
+	os: new Set(SYSTEMS),
+	device: new Set(DEVICES),
+	surface: new Set(['browser', 'pwa']),
+	translated: new Set(['yes', 'no']),
+	// What the error was about (`diagnose`); `react-<number>` passes through TAG_PATTERNS.
+	reason: new Set([
+		'network',
+		'timeout',
+		'aborted',
+		'db-auth',
+		'db-connection',
+		'db-timeout',
+		'db-constraint',
+		'db-other',
+		'hydration',
+		'chunk-load',
+		'dom-mutation',
+		'storage-quota',
+		'storage-blocked',
+		'sw-register',
+		'missing-config',
+		'push-send',
+	]),
 	// HTTP status a push service answered a send with (`statusCode` of `WebPushError` and `NativePushError`).
 	pushStatus: new Set(Array.from({ length: 500 }, (_, index) => String(100 + index))),
 	// Machine reason in an Apple web-push error body (`{"reason":"BadJwtToken"}`); other bodies are dropped.
@@ -129,6 +173,21 @@ export const SAFE_TAG_VALUES: Record<string, ReadonlySet<string>> = {
 		'myOpenAnnouncements',
 	]),
 };
+
+/** Tags whose values cannot be listed: they pass by shape. */
+const TAG_PATTERNS: Record<string, RegExp> = {
+	reason: /^react-\d{1,3}$/,
+	dbCode: DB_CODE,
+	sysCode: SYS_CODE,
+	// A Next.js route template such as `/wg/[code]/expenses`. Without digits and capitals outside the
+	// brackets, a real share code, token or id does not pass.
+	routePath: /^(?=.{1,160}$)(\/|(\/(\[{1,2}(\.{3})?[A-Za-z]+\]{1,2}|\([a-z-]+\)|@?[a-z_.-]+))+)$/,
+};
+
+export function isSafeTag(key: string, value: unknown): boolean {
+	if (typeof value !== 'string') return false;
+	return SAFE_TAG_VALUES[key]?.has(value) === true || TAG_PATTERNS[key]?.test(value) === true;
+}
 
 const TRUSTED_ERROR_NAMES = new Set([
 	'Error',
@@ -178,6 +237,28 @@ function sanitizeUrl(value: string): string {
 	return origin ? `${origin}/[redacted]` : '[redacted]';
 }
 
+/** An inline script runs under the address of its page; script files keep the path source maps need. */
+function sanitizeFrame(frame: unknown): void {
+	if (!frame || typeof frame !== 'object') return;
+	const fields = frame as Record<string, unknown>;
+	for (const key of ['filename', 'abs_path']) {
+		const value = fields[key];
+		if (typeof value !== 'string') continue;
+		const [file = ''] = value.split(/[?#]/, 1);
+		fields[key] = /\.[cm]?[jt]sx?$/.test(file) ? file : sanitizeUrl(value);
+	}
+}
+
+function clientTags(): Record<string, string> {
+	try {
+		const { browser, os, device, surface, translated } = clientContext();
+		return { browser, os, device, surface, translated };
+	} catch {
+		// A browser without these APIs still reports the error.
+		return {};
+	}
+}
+
 export function sanitizeSentryBreadcrumb<T>(breadcrumb: T): T | null {
 	// Generic on purpose so the hook needs no Sentry types; only the fields read below are described.
 	const crumb = breadcrumb as unknown as SentryBreadcrumbShape | null;
@@ -198,8 +279,20 @@ export function sanitizeSentryBreadcrumb<T>(breadcrumb: T): T | null {
 	} as unknown as T; // The rebuilt crumb keeps only whitelisted fields, which any Sentry breadcrumb type allows.
 }
 
+/**
+ * The `beforeSend` of every runtime. Automated browsers report nothing: QA runs and crawlers block
+ * service workers and abort requests, which is nobody's bug.
+ */
+export function beforeSendError<T>(event: T, hint?: SentryHintShape): T | null {
+	if (typeof window !== 'undefined' && isAutomated()) return null;
+	const thrown = hint?.originalException;
+	const message = thrown instanceof Error ? thrown.message : String(thrown ?? '');
+	if (message.includes('Service Worker registration blocked')) return null;
+	return sanitizeSentryEvent(event, hint);
+}
+
 /** Strips personal data from `event` in place and returns the same object. */
-export function sanitizeSentryEvent<T>(event: T): T {
+export function sanitizeSentryEvent<T>(event: T, hint?: SentryHintShape): T {
 	// Same reason as above: only the fields written below are described.
 	const safe = event as unknown as SentryEventShape;
 	safe.user = undefined;
@@ -229,16 +322,35 @@ export function sanitizeSentryEvent<T>(event: T): T {
 	if (safe.transaction) safe.transaction = sanitizeUrl(safe.transaction);
 	if (safe.culprit) safe.culprit = sanitizeUrl(safe.culprit);
 
-	for (const value of safe.exception?.values ?? []) {
-		value.value = '[redacted]';
+	const values = safe.exception?.values ?? [];
+	// Sentry lists the thrown error last, its causes before it.
+	const asErrors = values.map((value) => ({ name: value.type, message: value.value }));
+	const thrown = diagnose(hint?.originalException);
+	const diagnosis = thrown.reason
+		? thrown
+		: { ...diagnose({ errors: [...asErrors].reverse() }), ...thrown };
+	if (safe.tags?.action === 'swRegister') diagnosis.reason = 'sw-register';
+	// The reason takes the message's place, so issue titles stay readable.
+	values.forEach((value, index) => {
+		const reason =
+			index === values.length - 1 ? diagnosis.reason : diagnose(asErrors[index]).reason;
+		value.value = reason ?? '[redacted]';
 		value.type = safeErrorName(value.type);
+		value.stacktrace?.frames?.forEach(sanitizeFrame);
+	});
+	// Without a single frame Sentry would group every such error into one issue.
+	if (diagnosis.reason && !values.some((value) => value.stacktrace?.frames?.length)) {
+		safe.fingerprint = ['{{ default }}', diagnosis.reason];
 	}
 
-	if (safe.tags) {
-		safe.tags = Object.fromEntries(
-			Object.entries(safe.tags).filter(([key, value]) => SAFE_TAG_VALUES[key]?.has(value) === true),
-		);
-	}
+	const tags = {
+		...safe.tags,
+		...diagnosis,
+		...(typeof window !== 'undefined' && values.length > 0 ? clientTags() : {}),
+	};
+	safe.tags = Object.fromEntries(
+		Object.entries(tags).filter(([key, value]) => isSafeTag(key, value)),
+	) as Record<string, string>;
 	if (safe.breadcrumbs) {
 		safe.breadcrumbs = safe.breadcrumbs
 			.map((breadcrumb) => sanitizeSentryBreadcrumb(breadcrumb))

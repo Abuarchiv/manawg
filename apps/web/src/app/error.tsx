@@ -7,6 +7,7 @@ import { EntryFrame } from '@/components/entry/EntryFrame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { captureException } from '@/core/infra/capture-client';
 import { isChunkLoadError, reloadOnStaleChunk } from '@/core/infra/stale-chunk';
+import posthog from '@/shared/lib/analytics';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 
 export default function ErrorBoundary({
@@ -21,6 +22,7 @@ export default function ErrorBoundary({
 
 	useEffect(() => {
 		if (reloadOnStaleChunk(error)) return;
+		posthog.capture('error_shown', { boundary: 'root' });
 		captureException(error, { boundary: 'root' });
 	}, [error]);
 

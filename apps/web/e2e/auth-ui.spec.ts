@@ -471,3 +471,39 @@ test.describe('auth code request mail failure', () => {
 		);
 	});
 });
+
+test.describe('translated page', () => {
+	skipUnlessDbDown();
+
+	// Chrome's translator swaps text nodes for <font> wrappers; without the guard, React's next
+	// update throws NotFoundError and the error screen replaces the form.
+	test('the sign-in form survives a submit after its text nodes were replaced', async ({
+		page,
+	}) => {
+		await page.route('**/api/auth/**', (route) =>
+			route.fulfill({ status: 400, json: { error: 'invalid_credentials' } }),
+		);
+		await page.goto('/login');
+		const email = page.getByLabel('E-Mail-Adresse');
+		await email.fill('mina@example.invalid');
+		await page.evaluate(() => {
+			const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+			const texts: Node[] = [];
+			while (walker.nextNode()) texts.push(walker.currentNode);
+			for (const text of texts) {
+				if (!text.textContent?.trim() || text.parentElement?.closest('script, style')) continue;
+				const font = document.createElement('font');
+				font.textContent = text.textContent;
+				text.parentNode?.replaceChild(font, text);
+			}
+		});
+
+		const answered = page.waitForResponse('**/api/auth/code-request');
+		await page.getByRole('button', { name: 'Code per E-Mail senden' }).click();
+		await answered;
+
+		await expect(email).toBeVisible();
+		await expect(page.getByRole('alert').first()).toBeVisible();
+		await expect(page.getByText('Etwas ist schiefgelaufen')).toHaveCount(0);
+	});
+});

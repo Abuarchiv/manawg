@@ -1,13 +1,13 @@
 import * as Sentry from '@sentry/nextjs';
-import { sanitizeSentryBreadcrumb, sanitizeSentryEvent } from './sentry-privacy';
+import { beforeSendError, sanitizeSentryBreadcrumb } from './sentry-privacy';
 
 type Integration = { name: string };
 
 // Release health (sessions) is not collected; the privacy policy promises no session data.
 const SESSION_INTEGRATIONS = new Set(['BrowserSession', 'ProcessSession']);
 
-/** `overrides` replace the default integration with the same name. */
-export function initializeSentry(overrides: Integration[] = []): void {
+/** `overrides` replace the default integration with the same name; `options` are added as they are. */
+export function initializeSentry(overrides: Integration[] = [], options: object = {}): void {
 	const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 	if (!dsn) return;
 
@@ -24,8 +24,9 @@ export function initializeSentry(overrides: Integration[] = []): void {
 							!SESSION_INTEGRATIONS.has(name) && !overrides.some((o) => o.name === name),
 					)
 					.concat(overrides as typeof integrations),
-			beforeSend: sanitizeSentryEvent,
+			beforeSend: beforeSendError,
 			beforeBreadcrumb: sanitizeSentryBreadcrumb,
+			...options,
 		});
 	} catch {
 		// Optional telemetry must never prevent the app from starting.
@@ -40,7 +41,7 @@ export function captureSentryException(error: unknown, tags: Record<string, stri
 	}
 }
 
-/** `attributes` hold only allowlisted tag values (see `SAFE_TAG_VALUES`). */
+/** `attributes` hold only the route label, allowlisted tag values and codes (`diagnose`). */
 export function logSentryApiError(
 	errorTypes: string[],
 	attributes: Record<string, string> = {},

@@ -23,6 +23,7 @@ import {
 import { formatPushActivationError } from '@/core/notifications/web-push-errors';
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
 import { useMessage } from '@/shared/i18n/message';
+import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 
@@ -154,6 +155,7 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 		setActivationError(null);
 		try {
 			await subscribeWebPush(code, memberId);
+			posthog.capture('push_enabled');
 			hideCard();
 			toast.success(t('enabled'));
 		} catch (err) {

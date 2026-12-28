@@ -305,24 +305,36 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 ## Privacy and observability
 
 - **Sentry** (`core/infra/sentry.ts`, only with `NEXT_PUBLIC_SENTRY_DSN`):
-  `sanitizeSentryEvent` (`core/infra/sentry-privacy.ts`) drops user, message, extra and most
-  contexts, replaces exception values with `[redacted]`, normalizes error names, strips query
-  strings, redacts share codes in `/wg/<code>`, calendar tokens and storage object paths, and
-  only keeps allowlisted tags. Console and UI breadcrumbs are dropped. Session tracking is off
+  `beforeSendError` (`core/infra/sentry-privacy.ts`) drops user, message, extra and most
+  contexts, normalizes error names, strips query strings, redacts share codes in `/wg/<code>`,
+  calendar tokens and storage object paths, and only keeps allowlisted or pattern-checked tags.
+  The exception message is replaced by a fixed reason (`core/infra/error-reason.ts`: `network`,
+  `db-auth`, `chunk-load`, `react-418`, ...), read through causes and `AggregateError`, else by
+  `[redacted]`; Postgres and system error codes become the tags `dbCode` and `sysCode`, and
+  browser errors add `browser`, `os`, `device`, `surface` and `translated`. Automated browsers
+  report nothing. Console and UI breadcrumbs are dropped. Session tracking is off
   on client and server (no release health). `monitorCron` reports the money-moving
   `recurring-advance` cron to Sentry Crons, so a run that never starts or hits the function
   timeout alerts too (the free plan has one monitor seat).
+- **Tracing** (`core/infra/sentry-tracing.ts`, server only): one request in five, never
+  `/api/health`. `beforeSendTransaction` rebuilds each transaction from the route template,
+  method, status, durations and parametrised SQL; outgoing requests carry no trace headers.
 - **Server logs**: `logApiError` (`core/infra/observability.ts`) logs the static label and the
-  error name only, never message or stack.
-- **PostHog** (`instrumentation-client.ts`): initialized only when `NEXT_PUBLIC_POSTHOG_HOST` is
-  `https://eu.i.posthog.com`; cookieless, memory persistence, no person profiles, no autocapture
-  or session recording. `before_send` allows only `$pageview` and the activation and funnel steps
+  error name only, never message or stack; its Sentry log entry adds the reason and codes.
+- **PostHog** (`shared/lib/analytics.ts`): a small sender of its own, no SDK. It posts to the
+  capture endpoint with `sendBeacon` only when `NEXT_PUBLIC_POSTHOG_HOST` is
+  `https://eu.i.posthog.com`; cookieless, nothing stored in the browser, no person profiles. Each
+  event is built from fixed values: page path, user agent, browser, system and device class,
+  `surface`, language and app version. The first page view and the funnel steps also name the
+  referring domain and the campaign tags of the entry link. Besides `$pageview`, `$web_vitals`
+  (once per page load), `feature_used` (feature and action of a successful write, derived in
+  `apiFetch` by `shared/lib/feature-used.ts`), `error_shown`, `pwa_installed` and `push_enabled`,
+  the sender allows only the activation and funnel steps
   (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
   `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`, `solo_invite_shared`,
-  `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
-  rebuilds the event without URL or caller
-  properties; only the page path goes along, with WG codes and invite tokens replaced by `[code]` /
-  `[token]`. The extra properties are the API error code of `invite_join_failed` (lowercase snake
+  `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`). No
+  URL or caller property goes along; in the page path, WG codes and invite tokens are replaced by
+  `[code]` / `[token]`. The extra properties of the funnel steps are the API error code of `invite_join_failed` (lowercase snake
   case, otherwise `other`), the `method` of `invite_card_shared` and `invite_step_shared`
   (`share`, `copy` or `whatsapp`) and the `method` of `solo_invite_shared` (`share` or `copy`); any
   other method is sent as `copy`. The invite card on the WG

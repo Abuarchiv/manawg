@@ -7,6 +7,7 @@ import { captureException } from '@/core/infra/capture-client';
 import { isChunkLoadError, reloadOnStaleChunk } from '@/core/infra/stale-chunk';
 import { htmlLang, isLocale, LOCALE_COOKIE, type Locale } from '@/shared/i18n/locale';
 import { STANDALONE } from '@/shared/i18n/standalone';
+import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 import { applyStoredTheme, THEME_BOOTSTRAP_SCRIPT } from '@/shared/lib/theme';
@@ -46,6 +47,7 @@ export default function GlobalError({
 	useLayoutEffect(applyStoredTheme, []);
 	useEffect(() => {
 		if (reloadOnStaleChunk(error)) return;
+		posthog.capture('error_shown', { boundary: 'global' });
 		captureException(error, { boundary: 'global' });
 	}, [error]);
 

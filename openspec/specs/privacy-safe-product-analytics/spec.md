@@ -6,11 +6,39 @@ Measure whether visitors reach ManaWG's collaborative value without creating per
 ## Requirements
 
 ### Requirement: Minimal anonymous analytics
-The app SHALL initialize PostHog only when configured and SHALL use the EU endpoint without cookies, persistent identifiers, person profiles, autocapture, or session replay.
+The app SHALL send analytics only when configured, to the EU capture endpoint of PostHog with its own sender and no analytics SDK, without cookies, browser storage, persistent identifiers, person profiles, autocapture, or session replay. Local builds, preview deployments, automated browsers and known crawlers SHALL send nothing.
 
 #### Scenario: Analytics unavailable
 - **WHEN** the project key is absent, blocked, or the provider is unavailable
 - **THEN** every product flow continues without an error shown to the user
+
+#### Scenario: An event at page load
+- **WHEN** an event happens right after the page loaded
+- **THEN** it is sent at once; there is nothing to wait for
+
+### Requirement: Common properties
+Every event SHALL carry only fixed or checked values: the host, the page path as a route template, the user agent, `$browser`, `$os`, `$device_type`, `surface` (`browser` or `pwa`), `locale` (a language the app ships) and `app_version`. `$referring_domain` (domain only), `utm_source`, `utm_medium` and `ref` go on the first page view and on the activation and funnel events, held in memory only.
+
+### Requirement: Page views and web vitals
+The app SHALL send one `$pageview` for the first load and one for each change of path. It SHALL send one `$web_vitals` event per page load when the page is first hidden, with the rounded LCP, CLS, INP and FCP values it has.
+
+#### Scenario: A sheet adds a history entry
+- **WHEN** the history changes and the path stays the same
+- **THEN** no page view is sent
+
+### Requirement: Feature use
+A successful write SHALL send `feature_used` with a `feature` (`expenses`, `settlement`, `recurring`, `chores`, `shopping`, `supplies`, `pinboard`, `chat`, `calendar` or `import`) and an `action` (`create`, `update`, `delete` or `complete`), and nothing else about it. Reads, read receipts and failed requests send nothing.
+
+#### Scenario: A write waits for the network
+- **WHEN** a queued write is replayed successfully
+- **THEN** it is counted once, at the replay
+
+#### Scenario: A booking moves its fixed cost on
+- **WHEN** an expense is booked from a fixed cost and the app then advances its due date
+- **THEN** only the expense is counted
+
+### Requirement: Error screens, installation and push
+The app SHALL send `error_shown` with the `boundary` name when an error screen appears, `pwa_installed` when the browser reports the installation, and `push_enabled` when a push subscription is stored. The last two have no properties of their own.
 
 ### Requirement: Activation events
 The app SHALL capture successful WG creation and successful WG joining. Event properties MUST NOT include personal identity, WG identity, invite codes, household content, financial data, or free-form user input.
