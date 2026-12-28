@@ -49,7 +49,7 @@ Every page of the flat is built the same way: the title, one large surface in th
 - **Nothing to do** is `QuietCard`: the same content with one photo and at most one button. Suggestions to begin with follow below it.
 - **What looks like a button is one.** A date or a number that can only be read is text, never a grey field.
 - **The grid** (`ShoppingItemTile`) shows the photo with its name centered below; the supplies are rows with a stepper. People stand next to each other as faces without a tile (`PersonStrip`).
-- **Start** answers what is waiting: the stories, your chore, what is open for you, and the posts of the flat with the field to write something at their top. What the flat has done, bought and paid is behind one row, "Activity", that says how much of it is new.
+- **Start** answers what is waiting: the stories, your chore, what is open for you, and the newest four posts of the flat with the field to write something at their top; a button shows the others. What the flat has done, bought and paid is behind one row, "Activity", that says how much of it is new.
 - **Plan** holds chores and events together: a slim week, today, then one list by day with the day on the left for the next seven days. Everything after that is behind "Later", and the month is a page of its own.
 - **Shopping** is a grid of photos, three in a row. The face of whoever put a thing on the list is in the corner, the name below. A ticked tile turns green. A tap on the photo ticks the item, a tap on the name opens it. Next to an open list only supplies that run low are suggested; the field offers the rest.
 - **Money** starts with one large sum in the color of the other person and the button to settle it. Below it are the newest five expenses, and the others month by month behind a row each. Rows show the photo of the expense with the face of the person who paid. No money page has bars or charts: a name, a second line and the amount on the right are enough, also in the statement, the balances and the distribution of chores.
@@ -64,7 +64,7 @@ In the feed a finished chore, a purchase and an expense are rows like everywhere
 The start page shows what people did, not what the app counted.
 
 - **Stories**: a row of members with a ring for what is new. One story is one done chore, purchase, expense or post, full screen, with a real thing as the picture. Tap for the next one, hold to pause, swipe down to close. Each story can be answered in the chat and opens its page.
-- **Feed**: posts stand open, the pinned ones first. Purchases, expenses and chores follow as short rows behind one row. The activity page shows the same for the whole time: the two newest days open, the weeks before them behind a row each. A search opens everything it finds.
+- **Feed**: the newest four posts stand open, the pinned ones first, and a button shows the others. Purchases, expenses and chores follow as short rows behind one row. The activity page shows the same for the whole time: the two newest days open, the weeks before them behind a row each. A search opens everything it finds.
 - **Done moment**: after the server has confirmed a chore, the lead turns green and shows the thing, a check mark and the next person. Nothing below it moves, and undo stays in reach.
 - Every story has the same composition: what happened, its name in large type and one large photo on the color of the member; posts are neutral.
 - A story or a post can be answered in the chat, with words or with one tap on an emoji. The emoji set is the chat's own (`QUICK_REACTIONS`).

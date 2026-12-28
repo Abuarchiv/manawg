@@ -37,6 +37,8 @@ const AnnouncementComposer = dynamic(loadComposer, { ssr: false });
 
 /** A post the viewer took on needs no shortcut while it is among the first ones on the board. */
 const POSTS_IN_VIEW = 3;
+/** So many the start page shows before one asks for more; the noticeboard shows them all. */
+const POSTS_ON_START = 4;
 
 /** The posts of the flat with everything one can do with them: a page of its own, and on the start page. */
 export function Board({
@@ -50,7 +52,8 @@ export function Board({
 	const tCommon = useTranslations('common');
 	const render = useMessage();
 	const toast = useToast();
-	const board = useAnnouncementsPage();
+	const alone = action === undefined;
+	const board = useAnnouncementsPage(alone ? undefined : POSTS_ON_START);
 	const {
 		wg,
 		identity,
@@ -87,7 +90,6 @@ export function Board({
 	const unknownAuthor = { name: tCommon('unknownPerson'), color: null };
 	const authorOf = (a: Announcement) => authorByMemberId.get(a.authorMemberId) ?? unknownAuthor;
 	const isEmpty = openItems.length + queued.length === 0;
-	const alone = action === undefined;
 	const myItemsBelow = myOpenItems.filter((item) => openItems.indexOf(item) >= POSTS_IN_VIEW);
 
 	// The post is on the board already, marked as waiting. Saying so once is enough.

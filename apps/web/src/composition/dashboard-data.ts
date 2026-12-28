@@ -136,7 +136,8 @@ export async function loadDashboardData(
 
 	const openShoppingTop = openShopping
 		.slice(0, 8)
-		.map((s) => (s.quantity ? `${s.name} (${s.quantity})` : s.name));
+		// Several names fill the line; how much of each is on the list itself.
+		.map((s) => (s.quantity && openShopping.length === 1 ? `${s.name} (${s.quantity})` : s.name));
 
 	const dueChores = buildDueChores(choreRows, memberById, now);
 

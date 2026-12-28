@@ -24,7 +24,7 @@ const CARD_RENDER_PAGE = 30;
 const ARCHIVED_LINK_NOTICE: Message = { key: 'pinboard.notices.archivedLink' };
 
 /** Pinboard page: connects loading, composing and card actions and derives the display. */
-export function useAnnouncementsPage() {
+export function useAnnouncementsPage(firstShown = CARD_RENDER_PAGE) {
 	const { wg, members, identity, isAdmin } = useWg();
 	const toast = useToast();
 	const render = useMessage();
@@ -118,12 +118,11 @@ export function useAnnouncementsPage() {
 		const now = Date.now();
 		return sortBoardAnnouncements(items.filter((item) => !isAnnouncementArchived(item, now)));
 	}, [items]);
-	const [openLimit, setOpenLimit] = useState(CARD_RENDER_PAGE);
+	const [openLimit, setOpenLimit] = useState(firstShown);
 	// The linked/highlighted element must always be in the DOM.
-	const visibleOpenCount = Math.max(
-		openLimit,
-		openItems.findIndex((item) => item.id === highlightedId) + 1,
-	);
+	const wanted = Math.max(openLimit, openItems.findIndex((item) => item.id === highlightedId) + 1);
+	// One or two more posts are not worth a button.
+	const visibleOpenCount = openItems.length <= wanted + 2 ? openItems.length : wanted;
 	const myOpenItems = useMemo(() => getMyOpenAnnouncements(openItems), [openItems]);
 
 	const authorByMemberId = useMemo(

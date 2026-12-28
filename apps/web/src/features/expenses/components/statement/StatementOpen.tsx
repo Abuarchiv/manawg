@@ -101,7 +101,7 @@ export function StatementOpen({
 									<MemberAvatar
 										name={transfer.toName}
 										size={40}
-										className="-ml-2 ring-3 ring-background"
+										className="-ml-1 ring-2 ring-background"
 									/>
 								</span>
 								<span className="flex min-w-[min(100%,6.25rem)] flex-1 flex-col">

@@ -27,14 +27,10 @@ export function ListedBy({ memberId }: { memberId: string }) {
 	const { members, identity } = useWg();
 	const member = members.length > 1 ? members.find((other) => other.id === memberId) : undefined;
 	return (
-		<span className="inline-flex min-w-0 items-center gap-1 text-meta font-semibold motion-safe:animate-in motion-safe:fade-in-0">
-			<span className="flex shrink-0 items-center gap-0.5">
-				{/* Very narrow, the words need the room; the name is read out below. */}
-				{member && (
-					<span className="flex max-[350px]:hidden">
-						<MemberAvatar name={member.name} size={20} />
-					</span>
-				)}
+		<span className="inline-flex min-w-0 items-center gap-1 text-meta font-semibold max-[350px]:text-xs motion-safe:animate-in motion-safe:fade-in-0">
+			{/* Very narrow, the words need the room; the name is read out below. */}
+			<span className="flex shrink-0 items-center gap-0.5 max-[350px]:hidden">
+				{member && <MemberAvatar name={member.name} size={20} />}
 				<span className="flex size-[20px] items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50">
 					<CheckIcon
 						aria-hidden

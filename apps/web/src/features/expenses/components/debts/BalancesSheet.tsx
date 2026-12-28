@@ -97,12 +97,12 @@ export function BalancesSheet({
 										key={debtKey(debt)}
 										className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
 									>
-										<span aria-hidden className="flex shrink-0 -space-x-2">
+										<span aria-hidden className="flex shrink-0 -space-x-1">
 											<MemberAvatar name={debt.fromName} size={32} />
 											<MemberAvatar
 												name={debt.toName}
 												size={32}
-												className="ring-[2.5px] ring-popover"
+												className="ring-2 ring-popover"
 											/>
 										</span>
 										<span className="min-w-[min(100%,7rem)] flex-1 text-sm [overflow-wrap:anywhere]">
