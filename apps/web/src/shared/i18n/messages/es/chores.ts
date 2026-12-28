@@ -288,6 +288,8 @@ export default {
 		rateLimited: 'Demasiados recordatorios en poco tiempo. Inténtalo más tarde.',
 		undelivered: 'El aviso no ha llegado a {name}.',
 		failed: 'No se pudo enviar el recordatorio. Inténtalo de nuevo.',
+		ask: 'Preguntar en el chat',
+		askDraft: 'Sobre «{title}»: ',
 	},
 	empty: {
 		title: 'Aún no hay tareas',

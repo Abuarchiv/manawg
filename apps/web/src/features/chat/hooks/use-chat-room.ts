@@ -11,6 +11,7 @@ import {
 	findFirstUnreadId,
 	mergePagedMessagesById,
 	mergePagedReactions,
+	mergeQuotedMessages,
 } from '../chat-pure';
 import { summarizeReactions } from '../chat-reactions';
 import { CHAT_PAGE_SIZE, createChatRefresher } from '../chat-refresh';
@@ -55,6 +56,7 @@ export function useChatRoom({
 	const messagesUrl = `/api/wg/${encodedShareCode}/chat/messages`;
 
 	const [messages, setMessages] = useState<ChatMessageDto[]>(initialMessages);
+	const [quoted, setQuoted] = useState<ChatMessageDto[]>([]);
 	const [reactionRows, setReactionRows] = useState<ChatReactionRow[]>(initialReactions);
 	const [reads, setReads] = useState<ChatReadMarker[]>([]);
 	const [hasMoreOlder, setHasMoreOlder] = useState(initialMessages.length >= CHAT_PAGE_SIZE);
@@ -92,6 +94,7 @@ export function useChatRoom({
 				reactions: reactionTracker,
 				setRefreshError,
 				setMessages,
+				setQuoted,
 				setReactionRows,
 				setHasMoreOlder,
 				setReads,
@@ -158,7 +161,11 @@ export function useChatRoom({
 		setOlderError(false);
 		setLoadingOlder(true);
 		try {
-			const res = await apiFetch<{ messages: ChatMessageDto[]; reactions: ChatReactionRow[] }>(
+			const res = await apiFetch<{
+				messages: ChatMessageDto[];
+				quoted?: ChatMessageDto[];
+				reactions: ChatReactionRow[];
+			}>(
 				`${messagesUrl}?limit=${CHAT_PAGE_SIZE}&before=${encodeURIComponent(oldest.createdAt)}&beforeId=${encodeURIComponent(oldest.id)}`,
 				{ memberId: identity.memberId },
 			);
@@ -171,6 +178,7 @@ export function useChatRoom({
 				return;
 			}
 			setMessages((prev) => mergePagedMessagesById(res.data.messages, prev));
+			setQuoted((prev) => mergeQuotedMessages(prev, res.data.quoted ?? []));
 			setReactionRows((prev) => mergePagedReactions(res.data.reactions, prev));
 			setHasMoreOlder(res.data.messages.length >= CHAT_PAGE_SIZE);
 		} finally {
@@ -258,6 +266,7 @@ export function useChatRoom({
 
 	return {
 		messages,
+		quoted,
 		reads,
 		reactionsByMessage,
 		firstUnreadId,

@@ -96,7 +96,7 @@ export default {
 		amount: 'El importe aún no es correcto.',
 		open: 'Faltan {amount}',
 		tooMuch: 'Sobran {amount}',
-		ownShare: 'Falta tu parte, porque pagó {payer}.',
+		ownShare: 'Sin una parte tuya, solo {payer} puede anotarlo.',
 		uploading: 'El ticket aún se está subiendo.',
 	},
 	intervals: {

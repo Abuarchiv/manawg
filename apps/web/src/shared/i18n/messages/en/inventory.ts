@@ -38,6 +38,7 @@ export default {
 		add: 'Add to list',
 		addAria: 'Add to list: {name}',
 		listed: 'On the list',
+		bought: 'Bought',
 		listedBy: '{who, select, self {added by you} other {added by {name}}}',
 	},
 	empty: {

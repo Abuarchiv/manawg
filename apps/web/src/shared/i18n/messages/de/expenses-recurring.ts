@@ -34,13 +34,13 @@ export default {
 			'Die Fixkosten-Vorlage konnte nicht sicher gespeichert werden. Versuche es erneut.',
 	},
 	list: {
-		next: 'Nächste Buchungen',
+		next: 'Als Nächstes',
 		paused: 'Pausiert',
-		prorated: 'Was seltener gebucht wird, zählt oben mit seinem Monatsanteil.',
+		prorated: 'Was seltener kommt, zählt oben mit seinem Monatsanteil.',
 		monthlyPart:
-			'{name} zählt mit {amount} pro Monat.{involved, select, yes { Davon entfallen {own} auf dich.} other {}}',
+			'{name} zählt mit {amount} pro Monat.{involved, select, yes { Dein Anteil davon: {own}.} other {}}',
 		emptyTitle: 'Noch keine Fixkosten',
-		emptyHint: 'Lege an, was jeden Monat anfällt. ManaWG bucht es zum Termin als Ausgabe.',
+		emptyHint: 'Lege an, was jeden Monat anfällt. ManaWG trägt es zum Termin als Ausgabe ein.',
 		suggestions: 'Vorschläge',
 		suggestion: {
 			rent: 'Miete',
@@ -54,7 +54,7 @@ export default {
 		several: '{count, number} Fixkosten',
 		rowDetail: 'Anteile ansehen',
 		title: 'Dazunehmen',
-		hint: 'Gilt ab der nächsten Buchung. Gebuchte Ausgaben bleiben, wie sie sind.',
+		hint: 'Gilt ab dem nächsten Mal. Eingetragene Ausgaben bleiben, wie sie sind.',
 		each: 'Je Person {after} statt\u00a0{before}',
 		person: '{name}: {after} statt\u00a0{before}',
 		newPerson: '{name}: {after}',
@@ -68,7 +68,7 @@ export default {
 	},
 	found: {
 		row: '„{name}“ als Fixkosten anlegen?',
-		detail: '{amount}, {count, number}-mal im Monatsabstand gebucht',
+		detail: '{amount}, {count, number}-mal im Monatsabstand eingetragen',
 		dismiss: 'Vorschlag für {name} ausblenden',
 	},
 	row: {
@@ -78,7 +78,7 @@ export default {
 		status: {
 			pausedMovedOut: 'Pausiert, jemand ist ausgezogen',
 			paused: 'Pausiert',
-			notBooked: 'Wird nicht gebucht',
+			notBooked: 'Wird nicht eingetragen',
 			overdue: '{payer}, seit {date} fällig',
 		},
 		you: 'Du',
@@ -88,7 +88,7 @@ export default {
 		movedOutPaused:
 			'Pausiert, weil ein beteiligtes Mitglied ausgezogen ist. Passe die Anteile an und setze die Fixkosten dann fort.',
 		movedOutBlocked:
-			'Wird nicht gebucht, weil ein beteiligtes Mitglied ausgezogen ist. Passe die Anteile an oder pausiere die Fixkosten.',
+			'Wird nicht eingetragen, weil ein beteiligtes Mitglied ausgezogen ist. Passe die Anteile an oder pausiere die Fixkosten.',
 		resume: 'Fortsetzen',
 		pause: 'Pausieren',
 		editLabel: '{description} bearbeiten',
@@ -96,7 +96,7 @@ export default {
 			'Nur wer die Fixkosten angelegt hat oder Admin der WG ist, kann sie ändern, pausieren oder löschen.',
 	},
 	detail: {
-		nextBooking: 'Nächste Buchung',
+		nextBooking: 'Nächstes Mal',
 		perMonth: 'Pro Monat',
 		edit: 'Bearbeiten',
 		more: 'Weitere Aktionen: {description}',
@@ -120,7 +120,7 @@ export default {
 			transport: 'z. B. Carsharing',
 			other: 'z. B. Versicherung',
 		},
-		amount: 'Betrag je Buchung',
+		amount: 'Betrag',
 		paidBy: 'Bezahlt von',
 		you: 'Du',
 		interval: 'Rhythmus',
@@ -129,7 +129,7 @@ export default {
 		dueEmpty: 'Tag wählen',
 		nextDue: 'Nächste Fälligkeit',
 		missedBookings:
-			'Der Tag ist schon vorbei. {count, plural, one {# Buchung wird} other {# Buchungen werden}} nachgetragen, die WG bekommt eine Nachricht.',
+			'Der Tag ist schon vorbei. {count, plural, one {# Ausgabe wird} other {# Ausgaben werden}} nachgetragen, die WG bekommt eine Nachricht.',
 		create: 'Fixkosten anlegen',
 		save: 'Speichern',
 		error: {
@@ -175,9 +175,9 @@ export default {
 		paidByMustIncludeCaller:
 			'Um Betrag, Zahler oder Anteile zu ändern, musst du selbst zahlen oder einen Anteil über 0 € haben.',
 		changedSave:
-			'Diese Fixkosten wurden inzwischen gebucht oder geändert. Die Liste ist neu geladen, bearbeite sie noch einmal.',
+			'Diese Fixkosten wurden inzwischen eingetragen oder geändert. Die Liste ist neu geladen, bearbeite sie noch einmal.',
 		changedAction:
-			'Die Fixkosten wurden gerade gebucht oder geändert. Die Liste ist neu geladen, versuche es noch einmal.',
+			'Die Fixkosten wurden gerade eingetragen oder geändert. Die Liste ist neu geladen, versuche es noch einmal.',
 		amountInvalid: 'Prüfe den Betrag.',
 		descriptionInvalid: 'Gib eine Beschreibung ein.',
 		intervalInvalid: 'Wähle ein gültiges Intervall.',

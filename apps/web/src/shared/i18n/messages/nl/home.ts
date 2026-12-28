@@ -19,6 +19,8 @@ export default {
 		noticeboardOpen: 'Prikbordbericht open',
 		recurringDue: 'Vaste last, {due}',
 		recurring: 'Vaste last',
+		recurringSum:
+			'{self, select, yes {Jij betaalt {amount}} other {{name} betaalt {amount}}}, {due}',
 		youOwe: 'Je moet betalen aan',
 		youGet: 'Je krijgt terug',
 		fromPeople: 'van {names}',

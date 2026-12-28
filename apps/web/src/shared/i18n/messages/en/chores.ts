@@ -282,6 +282,8 @@ export default {
 		rateLimited: 'Too many reminders in a short time. Try again later.',
 		undelivered: 'The notification did not reach {name}.',
 		failed: 'Could not send the reminder. Try again.',
+		ask: 'Ask in chat',
+		askDraft: 'About “{title}”: ',
 	},
 	empty: {
 		title: 'No tasks yet',

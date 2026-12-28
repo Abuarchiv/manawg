@@ -97,7 +97,7 @@ export default {
 		amount: 'The amount is not right yet.',
 		open: '{amount} left',
 		tooMuch: '{amount} too much',
-		ownShare: 'Your share is missing because {payer} paid.',
+		ownShare: 'Without a share of yours, only {payer} can enter this.',
 		uploading: 'The receipt is still loading.',
 	},
 	intervals: {

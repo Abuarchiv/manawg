@@ -106,7 +106,7 @@ test('a shopping prefill opens on the amount; Enter saves and the toast names th
 	await page.setViewportSize({ width: 390, height: 780 });
 	await navigateToFeature(page, `/wg/${shareCode}/shopping`);
 	await dismissOnboarding(page);
-	await page.getByRole('link', { name: 'Ausgabe erfassen' }).first().click();
+	await page.getByRole('link', { name: 'Ausgabe eintragen' }).first().click();
 
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.getByLabel('Beschreibung', { exact: true })).toHaveValue(/Hafermilch/);

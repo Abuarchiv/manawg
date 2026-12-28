@@ -8,6 +8,7 @@ import {
 	FIXTURE_WG,
 	inMinimalMatrix,
 	navigateToFeature,
+	openFromCreateMenu,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -722,5 +723,27 @@ test.describe('pinboard refresh', () => {
 		await page.getByLabel('Beitragstext').fill('Hallo');
 		await page.getByRole('button', { name: 'Posten', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Beitrag hinzufügen' })).toBeFocused();
+	});
+
+	// The menu handed its click event to the form as the kind of the post, so sending never ended.
+	test('posts from the create menu of the start page', async ({ page }) => {
+		await setupMember(page);
+		const sent: unknown[] = [];
+		await page.route(`**/api/wg/${SHARE_CODE}/announcements*`, async (route) => {
+			if (route.request().method() !== 'POST')
+				return route.fulfill({ json: { announcements: [] } });
+			sent.push(route.request().postDataJSON());
+			return route.fulfill({
+				status: 201,
+				json: { announcement: announcement('from-start', 'Hallo') },
+			});
+		});
+		await navigateToFeature(page, `/wg/${SHARE_CODE}`);
+		await dismissOnboarding(page);
+		await openFromCreateMenu(page, 'Beitrag');
+		await page.getByLabel('Beitragstext').fill('Hallo');
+		await page.getByRole('button', { name: 'Posten', exact: true }).click();
+		await expect.poll(() => sent).toMatchObject([{ kind: 'info', content: 'Hallo' }]);
+		await expect(page.getByLabel('Beitragstext')).toBeHidden();
 	});
 });

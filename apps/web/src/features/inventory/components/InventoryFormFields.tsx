@@ -23,7 +23,8 @@ import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { ShelfPhotos, ShelfStage } from './Shelf';
 
-const PREVIEW_BOX = 104;
+/** Low enough that the sentence about the minimum stays above the save button. */
+const PREVIEW_BOX = 80;
 
 /** The form as typed; quantities stay text so a field can be empty for a moment. */
 export interface InventoryDraft {

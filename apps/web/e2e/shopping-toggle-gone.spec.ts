@@ -59,6 +59,6 @@ test.describe('shopping toggle on a deleted item', () => {
 		await expect.poll(() => patches).toBe(1);
 		await expect(page.getByText('Dieser Einkaufsartikel existiert nicht mehr')).toBeVisible();
 		await expect(page.getByRole('heading', { name: / gekauft$/ })).toHaveCount(0);
-		await expect(page.getByRole('link', { name: 'Ausgabe erfassen' })).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Ausgabe eintragen' })).toHaveCount(0);
 	});
 });

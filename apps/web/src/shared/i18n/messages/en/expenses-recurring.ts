@@ -55,7 +55,7 @@ export default {
 		several: '{count, number} fixed costs',
 		rowDetail: 'See the shares',
 		title: 'Add to the split',
-		hint: 'Applies from the next booking on. Booked expenses stay as they are.',
+		hint: 'Applies from the next payment on. Expenses already added stay as they are.',
 		each: '{after} each instead\u00a0of\u00a0{before}',
 		person: '{name}: {after} instead\u00a0of\u00a0{before}',
 		newPerson: '{name}: {after}',

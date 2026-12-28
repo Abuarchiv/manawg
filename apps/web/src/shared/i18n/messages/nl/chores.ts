@@ -292,6 +292,8 @@ export default {
 		rateLimited: 'Te veel herinneringen in korte tijd. Probeer het later.',
 		undelivered: 'De melding is niet bij {name} aangekomen.',
 		failed: 'Herinneren is mislukt. Probeer het opnieuw.',
+		ask: 'Vragen in de chat',
+		askDraft: 'Over “{title}”: ',
 	},
 	empty: {
 		title: 'Nog geen taken',

@@ -15,6 +15,7 @@ export default {
 		nothingOpenTitle: 'Niets open',
 		nothingOpenHint: 'Wat is opgelost of afgevinkt, verdwijnt van het prikbord.',
 		listAria: 'Berichten op het prikbord',
+		bringBack: 'Terug op het prikbord',
 		showMore: 'Meer tonen ({count})',
 		continueDraft: 'Concept afmaken',
 		addPost: 'Bericht toevoegen',

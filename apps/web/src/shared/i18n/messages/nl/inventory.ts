@@ -38,6 +38,7 @@ export default {
 		add: 'Op de lijst',
 		addAria: 'Op de lijst: {name}',
 		listed: 'Staat erop',
+		bought: 'Gekocht',
 		listedBy: '{who, select, self {toegevoegd door jou} other {toegevoegd door {name}}}',
 	},
 	empty: {

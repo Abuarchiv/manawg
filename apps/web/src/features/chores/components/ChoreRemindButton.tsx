@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { BellIcon, CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { apiFetch } from '@/core/infra/api-client';
+import { leaveLineForChat } from '@/core/offline/chat-handoff';
 import { isQueuedCreateId } from '@/core/offline/offline-queue';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import type { PlanChore } from '@/features/chores/components/chore-types';
@@ -22,6 +24,12 @@ const REASONS = {
 } as const;
 
 type Note = (typeof REASONS)[keyof typeof REASONS] | 'undelivered' | 'failed';
+
+/** No push reaches this flatmate, now or later: the chat still does. */
+const UNREACHABLE: ReadonlySet<Note | null> = new Set(['optedOut', 'noPush', 'undelivered']);
+
+/** The link takes the place of the pressed button, and its focus. */
+const takeFocus = (link: HTMLElement | null): void => link?.focus({ preventScroll: true });
 
 /** "Erinnern" on a flatmate's overdue chore: one push, once a day for the whole flat. */
 export function ChoreRemindButton({
@@ -75,22 +83,37 @@ export function ChoreRemindButton({
 
 	return (
 		<>
-			<Button
-				type="button"
-				variant="secondary"
-				className={className}
-				disabled={status !== 'idle'}
-				onClick={() => void send()}
-			>
-				{status === 'sending' ? (
-					<Spinner data-icon="inline-start" aria-hidden />
-				) : status === 'sent' ? (
-					<CheckIcon data-icon="inline-start" aria-hidden />
-				) : (
-					<BellIcon data-icon="inline-start" aria-hidden />
-				)}
-				{t(status === 'blocked' ? 'idle' : status)}
-			</Button>
+			{UNREACHABLE.has(note) ? (
+				<Button
+					ref={takeFocus}
+					variant="secondary"
+					className={className}
+					nativeButton={false}
+					render={<Link href={`/wg/${encodeURIComponent(wg.shareCode)}/chat`} />}
+					onClick={() =>
+						leaveLineForChat(wg.shareCode, identity.memberId, t('askDraft', { title: chore.title }))
+					}
+				>
+					{t('ask')}
+				</Button>
+			) : (
+				<Button
+					type="button"
+					variant="secondary"
+					className={className}
+					disabled={status !== 'idle'}
+					onClick={() => void send()}
+				>
+					{status === 'sending' ? (
+						<Spinner data-icon="inline-start" aria-hidden />
+					) : status === 'sent' ? (
+						<CheckIcon data-icon="inline-start" aria-hidden />
+					) : (
+						<BellIcon data-icon="inline-start" aria-hidden />
+					)}
+					{t(status === 'blocked' ? 'idle' : status)}
+				</Button>
+			)}
 			<p
 				role="status"
 				className="order-last w-full text-center text-meta text-muted-foreground empty:hidden"

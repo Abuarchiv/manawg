@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
@@ -14,6 +14,7 @@ import { formatShortDateRange } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+import { usePageMemory } from '@/shared/lib/use-page-memory';
 import { ActivityFilters, FILTER_BUTTON_ID } from './ActivityFilters';
 import { FeedRow } from './FeedRow';
 import { type AreaFilter, areaOf } from './feed-areas';
@@ -59,8 +60,16 @@ export default function ActivityPage() {
 	const locale = useLocale() as Locale;
 	const { wg, identity, members } = useWg();
 	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
+	// Whoever goes to an entry and comes back finds the list as it was.
+	const [area, setArea] = usePageMemory<AreaFilter | null>('activityArea', null);
+	const [query, setQuery] = usePageMemory('activityQuery', '');
+	const [who, setWho] = usePageMemory<string | null>('activityWho', null);
+	const [openWeeks, setOpenWeeks] = usePageMemory<string[]>('activityWeeks', []);
 	// The server returns the newest N entries; "load more" raises N (see the activity route).
-	const [limit, setLimit] = useState(PAGE_SIZE);
+	const [shownLimit, setShownLimit] = usePageMemory('activityLimit', PAGE_SIZE);
+	const hasActiveFilter = area !== null || who !== null || query.trim().length > 0;
+	// Whoever searches wants to see every match at once, also the older ones.
+	const limit = hasActiveFilter ? MAX_ITEMS : shownLimit;
 	const {
 		items,
 		loaded,
@@ -70,20 +79,18 @@ export default function ActivityPage() {
 		error,
 		reload: reloadActivity,
 	} = useActivityFeed({ shareCode: wg.shareCode, memberId: identity.memberId, limit });
-	const [area, setArea] = useState<AreaFilter | null>(null);
-	const [query, setQuery] = useState('');
-	const [who, setWho] = useState<string | null>(null);
 
 	// The settings link here for one person; reading it during render would differ from the server.
-	useEffect(() => setWho(new URLSearchParams(window.location.search).get('who')), []);
+	useEffect(() => {
+		if (window.history.state?.activityWho === undefined)
+			setWho(new URLSearchParams(window.location.search).get('who'));
+	}, [setWho]);
 
 	const chosen = items.filter(
 		(item) => (!who || item.memberId === who) && (!area || (areaOf(item) ?? 'flat') === area),
 	);
 	const days = buildFeed(chosen, items, identity.memberId, { locale, render }, query);
 
-	const hasActiveFilter = area !== null || who !== null || query.trim().length > 0;
-	// Whoever searches wants to see every match at once.
 	const { recent, weeks } = hasActiveFilter ? { recent: days, weeks: [] } : recentAndWeeks(days);
 	const olderCount = countEntries(weeks.flatMap((week) => week.days));
 	const windowState = activityWindowState(items.length, limit, MAX_ITEMS);
@@ -95,9 +102,9 @@ export default function ActivityPage() {
 	// The button goes away once everything is there; the keyboard stays at the end of the list.
 	const endRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
-		if (limit > PAGE_SIZE && !mayHaveMore && document.activeElement === document.body)
+		if (shownLimit > PAGE_SIZE && !mayHaveMore && document.activeElement === document.body)
 			endRef.current?.focus({ preventScroll: true });
-	}, [limit, mayHaveMore]);
+	}, [shownLimit, mayHaveMore]);
 
 	function resetFilters(): void {
 		setArea(null);
@@ -173,6 +180,14 @@ export default function ActivityPage() {
 										t('visibleCount', { count: countEntries(week.days) })
 									}
 									folds={olderCount > ALWAYS_SHOWN}
+									open={openWeeks.includes(week.from) || undefined}
+									onOpenChange={(open) =>
+										setOpenWeeks(
+											open
+												? [...openWeeks, week.from]
+												: openWeeks.filter((from) => from !== week.from),
+										)
+									}
 								>
 									<div className="flex flex-col gap-5 pb-4">
 										{week.days.map((day) => section(day, 'h3'))}
@@ -182,7 +197,7 @@ export default function ActivityPage() {
 						</div>
 					)}
 					{days.length === 0 &&
-						(hasActiveFilter ? (
+						(hasActiveFilter && pending ? null : hasActiveFilter ? (
 							<QuietCard
 								as="p"
 								thing="box"
@@ -220,7 +235,7 @@ export default function ActivityPage() {
 									onClick={() => {
 										if (pending) return;
 										if (failed) reloadActivity();
-										else setLimit((current) => current + PAGE_SIZE);
+										else setShownLimit(shownLimit + PAGE_SIZE);
 									}}
 								>
 									{pending && <Spinner aria-hidden />}

@@ -19,6 +19,7 @@ export default {
 		noticeboardOpen: 'Annonce en attente',
 		recurringDue: 'Frais fixes, {due}',
 		recurring: 'Frais fixes',
+		recurringSum: '{self, select, yes {Tu paies {amount}} other {{name} paie {amount}}}, {due}',
 		youOwe: 'Tu dois à',
 		youGet: 'Tu reçois',
 		fromPeople: 'de la part de {names}',

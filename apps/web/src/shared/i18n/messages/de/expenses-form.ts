@@ -94,7 +94,7 @@ export default {
 		amount: 'Der Betrag stimmt noch nicht.',
 		open: 'Noch {amount} offen',
 		tooMuch: '{amount} zu viel',
-		ownShare: 'Dein Anteil fehlt, weil {payer} bezahlt hat.',
+		ownShare: 'Ohne deinen Anteil kann nur {payer} das eintragen.',
 		uploading: 'Der Beleg lädt noch.',
 	},
 	intervals: {
@@ -184,7 +184,7 @@ export default {
 			recurringAdvanced:
 				'Diese Fixkosten wurden für diese Fälligkeit schon übernommen. Lade die Ausgaben neu und prüfe die Liste.',
 			recurringChanged:
-				'Diese Fixkosten wurden inzwischen geändert. Die Liste ist neu geladen: Prüfe Betrag und Aufteilung und buche dann erneut.',
+				'Diese Fixkosten wurden inzwischen geändert. Die Liste ist neu geladen: Prüfe Betrag und Aufteilung und trage sie dann erneut ein.',
 			memberNotInWg: 'Mindestens ein Mitglied ist nicht mehr in dieser WG.',
 			insertFailed: 'Prüfe die Ausgabenliste und versuche es erneut.',
 			splitInsertFailed:
@@ -203,7 +203,7 @@ export default {
 			intervalInvalid: 'Wähle ein gültiges Intervall.',
 			dueDateInvalid: 'Prüfe das nächste Fälligkeitsdatum.',
 			changed:
-				'Diese Fixkosten wurden gerade gebucht oder geändert. Lade die Ausgaben neu und bearbeite sie erneut.',
+				'Diese Fixkosten wurden gerade eingetragen oder geändert. Lade die Ausgaben neu und bearbeite sie erneut.',
 		},
 		templateDelete: {
 			subject: 'Fixkosten konnten nicht gelöscht werden',

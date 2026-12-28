@@ -111,13 +111,16 @@ export default {
 	signOut: {
 		account: 'Esci dall’account',
 		everywhere: 'Esci da tutti i dispositivi',
+		everywhereTitle: 'Uscire da tutti i dispositivi?',
+		everywhereText: 'Dovrai accedere di nuovo ovunque, anche su questo dispositivo.',
+		everywhereConfirm: 'Esci ovunque',
 		pending: 'Uscita in corso…',
 		failed: 'Impossibile uscire dall’account. Riprova.',
 		pushNotice:
 			'Hai effettuato l’uscita, ma non è stato possibile disattivare in modo affidabile le notifiche push in questo browser. Disattiva le notifiche del sito nelle impostazioni del browser.',
 	},
 	accountWgs: {
-		title: 'Le tue case',
+		title: 'Le tue altre case',
 		addAnother: 'Crea un’altra casa o entra in una',
 	},
 	invites: {
