@@ -30,6 +30,17 @@ const { version: APP_VERSION } = JSON.parse(
 	readFileSync(path.join(process.cwd(), '..', '..', 'package.json'), 'utf8'),
 ) as { version: string };
 
+// The Docker image packs its scripts and styles with Brotli on start (scripts/selfhost/public-env.mjs)
+// and answers every browser that takes Brotli with those files; Next itself only knows gzip.
+const standalone = process.env.NEXT_OUTPUT_STANDALONE === 'true';
+const packed = (extension: string) => ({
+	source: `/_next/static/:file(.*\\.${extension})`,
+	has: [
+		{ type: 'header' as const, key: 'accept-encoding', value: '(?:.*[\\s,])?br(?:[\\s,;].*)?' },
+	],
+});
+const PACKED_TYPES = { js: 'application/javascript', css: 'text/css' };
+
 const nextConfig: NextConfig = {
 	env: {
 		NEXT_PUBLIC_APP_VERSION: APP_VERSION,
@@ -43,7 +54,7 @@ const nextConfig: NextConfig = {
 	// Responses do not advertise the framework.
 	poweredByHeader: false,
 	// The Docker image (Dockerfile) runs the self-contained server; Vercel builds without it.
-	...(process.env.NEXT_OUTPUT_STANDALONE === 'true'
+	...(standalone
 		? { output: 'standalone' as const, outputFileTracingRoot: path.join(process.cwd(), '..', '..') }
 		: {}),
 	typescript: {
@@ -51,7 +62,16 @@ const nextConfig: NextConfig = {
 	},
 	// Browsers and bookmark importers still ask for /favicon.ico; the metadata icons are PNG/SVG.
 	async rewrites() {
-		return [{ source: '/favicon.ico', destination: '/favicon-32.png' }];
+		return {
+			beforeFiles: standalone
+				? Object.keys(PACKED_TYPES).map((extension) => ({
+						...packed(extension),
+						destination: '/_next/static/:file.br',
+					}))
+				: [],
+			afterFiles: [{ source: '/favicon.ico', destination: '/favicon-32.png' }],
+			fallback: [],
+		};
 	},
 	// German route names redirect to their English equivalents so old mails, bookmarks and installed PWAs keep working.
 	async redirects() {
@@ -107,6 +127,16 @@ const nextConfig: NextConfig = {
 	async headers() {
 		return [
 			{ source: '/:path*', headers: securityHeaders },
+			...(standalone
+				? Object.entries(PACKED_TYPES).map(([extension, type]) => ({
+						...packed(extension),
+						headers: [
+							{ key: 'Content-Encoding', value: 'br' },
+							{ key: 'Content-Type', value: `${type}; charset=UTF-8` },
+							{ key: 'Vary', value: 'Accept-Encoding' },
+						],
+					}))
+				: []),
 			// Vercel otherwise labels header-less API responses "public, max-age=0, must-revalidate".
 			// This rule overrides a route's own Cache-Control, so /api/health (which a CDN may cache
 			// while healthy) is left out and sets its own.

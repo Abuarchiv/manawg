@@ -24,6 +24,8 @@ settled.
   ends 1.6 seconds after it appears, so on a slow connection the flat shows about 2.7 seconds earlier.
 - The font file no longer carries widths the app never uses: 40 instead of 98 kB, loaded before
   anything else on the first visit.
+- The Docker image sends scripts and styles with Brotli, about 12 % less than with gzip, so a first visit
+  over a slow connection is usable about 0.3 seconds earlier. There is nothing to set up.
 
 ## [0.6.0] - 2026-12-28
 

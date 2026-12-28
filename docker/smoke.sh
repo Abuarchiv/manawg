@@ -67,6 +67,15 @@ if [ "$mode" = password-contract ]; then
 	exit
 fi
 
+step "packed scripts"
+script=$(curl -sS "$app/login" | grep -o '/_next/static/chunks/[^"?\\]*\.js' | head -n 1)
+[ -n "$script" ] || fail "no script on the sign-in page"
+curl -sS -o "$work/plain.js" "$app$script"
+curl -sS -D "$work/packed.txt" -o /dev/null -H 'Accept-Encoding: gzip, deflate, br, zstd' "$app$script"
+grep -qi '^content-encoding: br' "$work/packed.txt" || fail "scripts are not sent with Brotli"
+grep -qi '^content-type: application/javascript' "$work/packed.txt" || fail "packed scripts have the wrong type"
+[ -s "$work/plain.js" ] || fail "no script without Brotli"
+
 step "sign-up and confirmation mail"
 email="smoke-$(openssl rand -hex 4)@example.test"
 password="Smoke-$(openssl rand -hex 12)!"
