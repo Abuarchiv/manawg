@@ -14,7 +14,7 @@ Terms used in the Italian interface. The tone is informal ("tu"; "voi" only when
 | Putzplan | piano pulizie | Not "piano delle pulizie" |
 | Aufgabe | compito | |
 | erledigt / Erledigt | fatto / Fatto | Sentences with an object use "completare": "ha completato «…»" |
-| Einkäufe (Navigation, Reiter) | Spesa | "Spesa" is also one expense; in the create menu a shopping entry is "Acquisto" |
+| Einkäufe (Navigation, Reiter) | Spesa | "Spesa" is also one expense |
 | Einkaufsliste | lista della spesa | |
 | gekauft | comprato | |
 | Vorräte | Scorte | A single supply item is "articolo" |

@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { type ReactNode, type Ref, useState } from 'react';
-import { Switch } from '@/components/animate-ui/components/base/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DrawerFooter } from '@/components/ui/drawer';
+import { Switch } from '@/components/ui/switch';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { SubmitButton } from '@/components/wg/SubmitButton';

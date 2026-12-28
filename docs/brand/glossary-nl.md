@@ -16,7 +16,7 @@ Terms used in the Dutch interface. The tone is informal ("je/jij"). Keep new str
 | Müll rausbringen | afval buitenzetten | "buitenzetten" is one word; not "vuilnis" ("Vuilniszakken" stays) |
 | Aufgabe | taak | "schoonmaaktaak" where the context needs it |
 | erledigt / Erledigt | gedaan / Klaar | "Klaar" for states and buttons ("Als klaar markeren"), "gedaan" for who did it |
-| Einkäufe (Navigation, Reiter) | Boodschappen | Create button: "Boodschap" |
+| Einkäufe (Navigation, Reiter) | Boodschappen | The tab bar says "Lijst", which fits its fifth of the bar |
 | Einkaufsliste | boodschappenlijst | |
 | gekauft | gekocht | |
 | Vorräte | Voorraad | Singular in Dutch |

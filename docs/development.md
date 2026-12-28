@@ -17,8 +17,9 @@ apps/web/
   src/features/   vertical slices (chat, chores, events, expenses, inventory, announcements, shopping)
                   a feature may import components/, core/, shared/ and itself, never another feature
                   features/<x>/server/ holds database and server-only code (import 'server-only')
-  src/components/ reusable UI: ui/ (shadcn), animate-ui/ (motion variants), app/ (shell, PWA, theme), wg/ (WG-wide),
+  src/components/ reusable UI: ui/ (shadcn), app/ (shell, PWA, theme), wg/ (WG-wide),
                   auth/ (sign-in, sign-up, password-reset forms), brand/ (splash screen), entry/ (signed-out entry app, WG welcome)
+  src/i18n/       next-intl request configuration and message types
   src/fixtures/   in-memory fixture build for e2e (see Fixture mode); only src/app/ imports it
   src/shared/     framework-light utilities (lib/, i18n/, fonts, css): theme, brand, analytics
   public/         static files: service worker, icons, mail images (the PWA manifest is `src/app/manifest.ts`)
@@ -37,8 +38,10 @@ docker/           self-hosting stack: setup, gateway, backup, restore and smoke 
 supabase/templates/  Auth mail templates (HTML, subjects) used by the Docker stack and hosted Supabase;
                      generated from `source/` and the `auth-mail.ts` catalogs by `pnpm --dir apps/web i18n:generate`
 scripts/          maintenance scripts: `generate-brand-assets.mjs` (icons from the brand mark),
+                  `generate-tab-icons.mjs` (tab bar icons of the native app),
                   `supabase-auth-templates.mjs` (push the mail templates to a hosted Supabase project),
-                  `check-repo-files.mjs` (allowed top-level entries, no local files; part of `pnpm lint`)
+                  `check-repo-files.mjs` (allowed top-level entries, no local files; part of `pnpm lint`),
+                  `release-notes.mjs` (CHANGELOG.md format and version check; part of `pnpm lint`)
 .github/          CI workflows, issue and PR templates
 openspec/         behaviour specs per capability
 ```
@@ -116,7 +119,7 @@ The Docker stack migrates itself on every start (`scripts/selfhost/setup.mjs` wi
 `MANAWG_SELF_HOSTED=true`, which only skips the Supabase URL check; the server still needs the `anon` and `authenticated` roles, which the stack's `supabase/postgres` image provides).
 
 New migrations: edit the table definition in `src/core/db/schema/` (`schema.ts` re-exports those files) or in one of the
-`src/core/db/schema-*.ts` files (inventory, invites, mail log, statement emails), then run `pnpm --filter @manawg/web db:generate`
+`src/core/db/schema-*.ts` files (inventory, invites, mail log, statement emails, change versions), then run `pnpm --filter @manawg/web db:generate`
 (drizzle-kit; `drizzle.config.ts` lists every schema file and loads `.env` via `dotenv/config`).
 
 ### Fixture mode (no database)
@@ -226,8 +229,8 @@ Add packages with `npx expo install <name>`, which picks the version for the SDK
 ```sh
 pnpm install
 pnpm dev                          # http://localhost:3000
-pnpm lint                         # biome (whole repo) + repo-files, architecture and wg-auth-invariant checks
-pnpm --filter @manawg/web lint   # the same two checks, with biome limited to the web package
+pnpm lint                         # biome (whole repo) + repo-files, release-notes, architecture and wg-auth-invariant checks
+pnpm --filter @manawg/web lint   # only the architecture and wg-auth-invariant checks, with biome limited to the web package
 pnpm typecheck                    # runs next typegen first
 pnpm --filter @manawg/web test:unit
 pnpm build
@@ -328,15 +331,18 @@ Workflow `commit-policy.yml` runs the same script on `pull_request_target`, from
 
 `validate` runs on every PR (drafts and docs-only PRs included) and every push to `main`. Job
 `e2e-fixtures` (`test:e2e:fixtures`, Chromium) runs on every non-draft PR and every push to
-`main`. Dependabot (`.github/dependabot.yml`) opens one grouped minor/patch PR per week and
-ecosystem (npm, GitHub Actions, Docker) and a separate PR per major update; third-party actions
+`main`. Dependabot (`.github/dependabot.yml`) opens one grouped minor/patch PR per week
+for npm and one for GitHub Actions, and a separate PR per major update. Docker base images and
+Compose images get one PR per image, `apps/mobile` gets security updates only. Third-party actions
 are pinned by commit SHA. Every job sets up Node, pnpm and the locked dependencies (and a
 Playwright browser where needed) through the local action `.github/actions/setup`. Workflow `database.yml` runs the database suites from the table above
 against a PostgreSQL service on every PR and every push to `main`. Workflow `webkit.yml` runs
 `test:e2e:webkit` weekly and on demand.
 
 Workflow `security.yml` runs Trivy over the lockfile, the Dockerfile and the tree (known
-vulnerabilities, misconfigurations, secrets) on every PR, on `main` and weekly. Workflow
+vulnerabilities, misconfigurations, secrets) on every PR, on `main` and weekly. On pull requests it
+also runs a dependency review, which fails on a new or changed dependency with a high-severity
+advisory or a licence outside the allow list. Workflow
 `docker.yml` builds the self-hosting image and scans it with Trivy when a PR touches the image
 inputs, and the release scan blocks the push of a vulnerable image. It also runs
 `docker/portainer/check.sh`, which keeps the Portainer stack file in step with `compose.yaml`.
@@ -475,7 +481,7 @@ answers `503 cron_secret_missing`, with a wrong header `401`.
 
 | Path | Schedule | Does |
 | --- | --- | --- |
-| `/api/cron/maintenance` | `45 4 * * *` | Purges expired `idempotency_responses`, retries pending account deletions, deletes tombstoned private images from Supabase Storage. |
+| `/api/cron/maintenance` | `45 4 * * *` | Purges expired `idempotency_responses`, finished image tombstones and old mail log rows, retries pending account deletions, deletes tombstoned private images from Supabase Storage, queues orphaned uploads for removal and mails the invitation reminder to WGs that are still alone. |
 | `/api/cron/recurring-advance` | `10 6 * * *` | Turns due, unpaused recurring-expense templates into expenses (max 500 per run, batches of 10) and advances them. |
 | `/api/cron/chore-reminders` | `0 8 * * *` | Push reminders for assigned chores due today or yesterday, and once more a week after the due day (Berlin days), 18 h throttle per chore, max 500. |
 | `/api/cron/event-reminders` | `0 9 * * *` | Push reminders for calendar events (including recurring occurrences) starting tomorrow (Berlin day). |

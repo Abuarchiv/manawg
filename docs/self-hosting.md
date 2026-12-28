@@ -331,17 +331,19 @@ say when a self-hosted instance needs a manual step. Versions follow
 [Semantic Versioning](https://semver.org). Until 1.0.0, a release such as 0.1.1 only fixes bugs,
 and a release such as 0.2.0 adds features and may need a manual step, which its notes explain. Watch the repository with *Custom → Releases* to get a mail for each one.
 
-Take a backup first (`./docker/backup.sh`). Then, with the published image, set `MANAWG_VERSION`
-in `.env` to the new version, or to a minor tag such as `0.3` to follow that minor's bug-fix releases, and run:
+Take a backup first (`./docker/backup.sh`). Then, with the published image, check out the release tag, so
+that `compose.yaml` and `docker/Caddyfile` match the release, set `MANAWG_VERSION` in `.env` to the
+new version, or to a minor tag such as `0.5` to follow that minor's bug-fix releases, and run:
 
 ```sh
+git fetch --tags && git checkout v<version>   # for example v0.5.1
 docker compose pull && docker compose up -d
 ```
 
 If Compose builds the image from your checkout, check out the release tag and rebuild:
 
 ```sh
-git fetch --tags && git checkout v<version>   # for example v0.3.1
+git fetch --tags && git checkout v<version>   # for example v0.5.1
 docker compose up -d --build
 ```
 
@@ -426,7 +428,8 @@ file into *Web editor*. Add the environment variables below.
 | `APP_URL`, `SITE_ADDRESS` | yes | As in [Configuration](#configuration): the address people open, and `:80` or the bare domain |
 | `POSTGRES_PASSWORD` | yes | Letters and digits, 16 or more, e.g. from `openssl rand -hex 24`. Fixed when the database is first created |
 | `JWT_SECRET` | yes | 32 or more characters, e.g. from `openssl rand -hex 32`. The API keys are signed with it |
-| `SMTP_HOST`, `SMTP_ADMIN_EMAIL`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | yes | As in [Public instance with a domain](#public-instance-with-a-domain), step 3 |
+| `SMTP_HOST`, `SMTP_ADMIN_EMAIL` | yes | As in [Public instance with a domain](#public-instance-with-a-domain), step 3 |
+| `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | no | Port, default 587, and the account, if your SMTP server needs one |
 | `HTTP_PORT`, `HTTPS_PORT` | no | Host ports, default 80 and 443; change them when Portainer or another service uses them |
 | `COMPOSE_PROFILES` | no | `mailpit` starts the local mail catch-all; then set `SMTP_HOST=mailpit` and `SMTP_PORT=1025` |
 | everything else in [Configuration](#configuration) | no | `LEGAL_URL`, `SUPPORT_EMAIL`, `MANAWG_VERSION`, `GOOGLE_*` and so on, with the same meaning |
@@ -641,9 +644,8 @@ Every variable is described in [`apps/web/.env.example`](../apps/web/.env.exampl
 ### 7. Check the deployment
 
 - `https://wg.example.com/api/health` answers `200` with `"status":"ok"`.
-- The function log contains `[env] all variables present`. A line starting with
-  `[env] MISSING REQUIRED` names what is missing; `[env] DEGRADED` names optional features that
-  are off.
+- The function log has no line starting with `[env] MISSING REQUIRED`. Such a line names what is
+  missing; `[env] DEGRADED` names optional features that are off.
 - Create an account with your e-mail address, enter the 8-digit code, create a WG and invite a
   second address.
 
@@ -678,7 +680,8 @@ To offer it on a Vercel deployment:
 
 1. In the Supabase dashboard, open Authentication → OAuth Server, enable it, set the
    authorization path to `/oauth/consent` and allow dynamic client registration.
-2. Deploy the MCP server in OAuth mode (its README, "Hosted with OAuth").
+2. Deploy the MCP server in OAuth mode, see
+   [Hosted with OAuth](https://github.com/Abuarchiv/manawg-mcp/blob/main/docs/self-hosting.md#hosted-with-oauth).
 3. Set `NEXT_PUBLIC_MCP_URL` to its endpoint, for example `https://mcp.example.com/mcp`, and
    redeploy. Settings → Access then shows the address and the connected agents, who can be
    disconnected there.
@@ -748,7 +751,7 @@ For the Docker setup. On Vercel, start with [Check the deployment](#7-check-the-
 | The build stops with exit code 137 | The machine ran out of memory. Add swap, or build on a larger machine |
 | No certificate for the domain | Check that the DNS record points at the server and TCP ports 80 and 443 are reachable, then read `docker compose logs gateway` |
 | No sign-in code arrives | `docker compose logs auth` shows the SMTP error. Check the `SMTP_*` settings and the sender in `SMTP_ADMIN_EMAIL`; locally, look in Mailpit |
-| The invite step offers no email invitation, and `/api/health` lists `email` under `degradedFeatures` | The app has no usable mail setup. Set `SMTP_*` (Docker: also `SMTP_ADMIN_EMAIL`) or `RESEND_API_KEY` with `STATEMENT_EMAIL_FROM`, then restart. Invitation links can still be shared meanwhile |
+| The invite step offers no email invitation, and `/api/health` lists `email` under `degradedFeatures` | The app has no usable mail setup. Docker: set `SMTP_*` and the sender `SMTP_ADMIN_EMAIL` in `.env`, then run `docker compose up -d`. Elsewhere: set `SMTP_*` or `RESEND_API_KEY` with `STATEMENT_EMAIL_FROM`, then redeploy. Invitation links can still be shared meanwhile |
 | Reminders or welcome mails never arrive | `docker compose logs app` shows `[mail] ... reason:` lines with the failure (for example `smtp_EAUTH`). The rows in `mail_log` with status `failed` carry the same text in `error` |
 | Push notifications are not delivered | Look for `web push failed status:403` or `status:401` in `docker compose logs app`, then check the VAPID keys and `VAPID_SUBJECT`. `apns push failed` and `fcm push failed` concern the [native apps](#native-apps) |
 | A port is already in use | Set `HTTP_PORT` (see [Quick start](#quick-start)), `MAILPIT_PORT` for Mailpit, or `HTTPS_PORT` (see [Public instance with a domain](#public-instance-with-a-domain)) |

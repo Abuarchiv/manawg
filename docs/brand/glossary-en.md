@@ -11,9 +11,10 @@ Terms used in the English interface (British English). Keep new strings consiste
 | WG-Code | flat code | The identifier `shareCode` is not shown |
 | Einladung, Einladungslink | invitation, invite link | |
 | Tab: Start | Home | |
-| Nav section: Haushalt | Household | Not "Home", which is taken by the Start tab. Matches the expense category. |
-| Nav section: Finanzen | Money | |
-| Nav section: Austausch | Together | |
+| Tab: Plan | Plan | |
+| Tab: Einkauf | Shopping | |
+| Tab: Geld | Money | |
+| Tab: Chat | Chat | |
 | Putzplan | Cleaning rota | |
 | Aufgabe | task | |
 | erledigt / Erledigt | done / Done | |

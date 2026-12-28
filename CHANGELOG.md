@@ -35,6 +35,9 @@ settled.
 - A supply that was just bought says so for twelve hours. A suggestion on the shopping list shows the
   amount you typed.
 - A flat with one person no longer talks about swapping chores or being even.
+- Switches, checkboxes and folding sections are now ManaWG's own code under the Apache License. They
+  look and work as before. The versions they replace came from animate-ui, whose licence restricts
+  selling the software.
 
 ### Fixed
 
@@ -99,6 +102,9 @@ settled.
   running off the screen, and editing a supply moved into its menu. Several hints are shorter.
 - The native app follows: a new expense and a new chore show category, payer, split, rhythm and day
   as rows with their answer, and deleting an expense is a quiet button that only shows when it works.
+- The create menu on the start page no longer lists shopping, and the activity page no longer repeats
+  what has been open for days. The list of flats in the settings shows only your other flats, without
+  flat codes or a button to copy one.
 - The app icon has the glass look of iOS 27: the white mark sits in a green glass edge on a lit green
   ground. The mark on the splash screen and in link previews follows. An app that is already on an
   iPhone home screen keeps its old icon until it is removed and added again.

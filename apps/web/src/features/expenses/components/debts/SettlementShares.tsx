@@ -1,12 +1,8 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import {
-	Collapsible,
-	CollapsiblePanel,
-	CollapsibleTrigger,
-} from '@/components/animate-ui/primitives/base/collapsible';
 import { Button } from '@/components/ui/button';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ThingTile } from '@/components/ui/thing';
 import { formatEuroCents } from '@/core/utils/money';
 import { formatShortDate } from '@/core/utils/time';
@@ -48,7 +44,7 @@ export function SettlementShares({
 					{t(open ? 'hide' : 'show')}
 				</CollapsibleTrigger>
 			</div>
-			<CollapsiblePanel transition={{ duration: 0.25, ease: 'easeOut' }}>
+			<CollapsiblePanel>
 				<ul aria-label={t('sharesLabel')} className="flex flex-col py-1">
 					{splits.map((split) => {
 						const expense = expenses.find((item) => item.id === split.expenseId);

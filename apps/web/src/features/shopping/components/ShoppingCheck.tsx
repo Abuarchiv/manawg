@@ -1,5 +1,5 @@
+import { Checkbox } from '@base-ui/react/checkbox';
 import { useTranslations } from 'next-intl';
-import { Checkbox } from '@/components/animate-ui/primitives/base/checkbox';
 import { CheckIcon } from '@/components/ui/icons';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { cn } from '@/shared/lib/cn';
@@ -20,7 +20,10 @@ export function ShoppingCheck({
 	const t = useTranslations('shopping.row');
 	const bought = item.boughtAt !== null;
 	return (
-		<Checkbox
+		<Checkbox.Root
+			nativeButton
+			render={<button type="button" />}
+			data-slot="checkbox"
 			checked={bought}
 			onCheckedChange={onToggle}
 			disabled={disabled}
@@ -36,6 +39,6 @@ export function ShoppingCheck({
 				strokeWidth={3.2}
 				className="size-[60%] scale-0 transition-transform duration-200 ease-[cubic-bezier(0.3,1.7,0.5,1)] group-data-checked/check:scale-100"
 			/>
-		</Checkbox>
+		</Checkbox.Root>
 	);
 }

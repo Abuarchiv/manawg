@@ -1,9 +1,8 @@
 'use client';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, domAnimation, LazyMotion } from 'motion/react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect } from 'react';
-import { MotionFeatures } from '@/components/animate-ui/primitives/base/motion-features';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/components/ui/icons';
@@ -253,7 +252,7 @@ export function Board({
 			) : (
 				<>
 					<ul className="-mx-5 -mt-1 flex flex-col" aria-label={t('listAria')}>
-						<MotionFeatures>
+						<LazyMotion features={domAnimation}>
 							{/* Done posts collapse, so the eye can follow the rest moving up. */}
 							<AnimatePresence initial={false}>
 								{shown.slice(0, pinnedCount).map(renderCard)}
@@ -262,7 +261,7 @@ export function Board({
 								))}
 								{shown.slice(pinnedCount).map(renderCard)}
 							</AnimatePresence>
-						</MotionFeatures>
+						</LazyMotion>
 					</ul>
 					{visibleOpenCount < openItems.length && (
 						<Button variant="secondary" onClick={showMoreOpen}>

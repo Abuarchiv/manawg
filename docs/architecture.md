@@ -65,7 +65,7 @@ under `app/wg/**`; WG APIs belong under `app/api/wg/**`.
 | `features/<x>/` | Vertical slices: `chat`, `chores`, `events`, `expenses`, `inventory`, `announcements`, `shopping` (logic, hooks, components, and a `server/` folder) | `components/`, `core/`, `shared/`, own files |
 | `composition/` | Cross-feature reads: dashboard data and insights, activity, export | `features/`, `components/`, `core/`, `shared/` |
 | `core/` | Domain-neutral blocks: `db`, `auth`, `guards`, `http`, `hooks`, `offline`, `sync`, `notifications`, `infra`, `utils`, `validators`, `i18n` (server-side locale translation helpers), `mail` (SMTP and Resend transport, templates) | `core/`, `shared/` |
-| `components/` | Shared UI: `ui/` shadcn primitives (plus `LogoMark`, `Toast`, `ConfirmDialog`), `animate-ui/`, `app/` app-wide composites (shell, PWA install/push prompts, theme), `wg/` WG-wide composites, `auth/` (sign-in, sign-up and password-reset forms), `brand/` (splash screen), `entry/` (public signed-out entry app, WG welcome) | `components/`, `core/`, `shared/` |
+| `components/` | Shared UI: `ui/` shadcn primitives (plus `LogoMark`, `Toast`, `ConfirmDialog`), `app/` app-wide composites (shell, PWA install/push prompts, theme), `wg/` WG-wide composites, `auth/` (sign-in, sign-up and password-reset forms), `brand/` (splash screen), `entry/` (public signed-out entry app, WG welcome) | `components/`, `core/`, `shared/` |
 | `shared/` | Framework-light utilities (`lib/`, `i18n/` message catalogs, fonts, css): theme, analytics, header names | `shared/` |
 
 Rules:
@@ -318,13 +318,14 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `https://eu.i.posthog.com`; cookieless, memory persistence, no person profiles, no autocapture
   or session recording. `before_send` allows only `$pageview` and the activation and funnel steps
   (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
-  `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`,
+  `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`, `solo_invite_shared`,
   `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
   rebuilds the event without URL or caller
   properties; only the page path goes along, with WG codes and invite tokens replaced by `[code]` /
   `[token]`. The extra properties are the API error code of `invite_join_failed` (lowercase snake
-  case, otherwise `other`) and the `method` of `invite_card_shared` and `invite_step_shared`
-  (`share`, `copy` or `whatsapp`); any other method is sent as `copy`. The invite card on the WG
+  case, otherwise `other`), the `method` of `invite_card_shared` and `invite_step_shared`
+  (`share`, `copy` or `whatsapp`) and the `method` of `solo_invite_shared` (`share` or `copy`); any
+  other method is sent as `copy`. The invite card on the WG
   home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy or a
   WhatsApp tap, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
   once its link is ready, `invite_step_shared` for each completed share sheet, copy (also the share
@@ -344,14 +345,14 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 ## Database
 
 - Schema: `core/db/schema/` (Drizzle, one file per area; `core/db/schema.ts` re-exports them) plus the
-  tables of the newer areas in `core/db/schema-*.ts` (inventory, invites, mail log, statement emails). Migrations: `apps/web/drizzle/` with
+  tables of the newer areas in `core/db/schema-*.ts` (inventory, invites, mail log, statement emails, change versions). Migrations: `apps/web/drizzle/` with
   `meta/_journal.json`; `0000_baseline.sql` creates the full schema and later files are
   incremental. `scripts/db-migrate.mjs` applies them under an advisory lock, checks the ledger
   against the journal (fail-closed) and verifies the result (`--check`). One reviewed historical
   ledger hash (`HISTORICAL_LEDGER_ROWS` in `scripts/db-migrate/ledger.mjs`) is tolerated at its
   exact position; a database with the schema but an empty ledger is refused.
 - Security: RLS is enabled on the application tables (`0010_enable_public_rls.sql`; later tables
-  in `0015`, `0017`) without policies, as defense in depth. Privileges for `anon`,
+  in `0015`, `0017`, `0020`, `0024`, `0026`, `0046`) without policies, as defense in depth. Privileges for `anon`,
   `authenticated` and `PUBLIC` are revoked (`0007`, `0016`). The app reads and writes tables
   through its own server connection, not the Supabase Data API. Triggers
   (`0013_member_wg_invariants.sql`) enforce that member references belong to the same WG.
