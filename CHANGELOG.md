@@ -8,6 +8,12 @@ settled.
 
 ## [Unreleased]
 
+### Changed
+
+- The mark in the app icon is larger, and every drop has its own light, with green shining through
+  its lower half. The splash screen, the pages before the sign-in, mails and link previews follow. An
+  app that is already on an iPhone home screen keeps its old icon until it is removed and added again.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added
@@ -54,10 +60,9 @@ settled.
   running off the screen, and editing a supply moved into its menu. Several hints are shorter.
 - The native app follows: a new expense and a new chore show category, payer, split, rhythm and day
   as rows with their answer, and deleting an expense is a quiet button that only shows when it works.
-- The app icon has the glass look of iOS 27: the white mark fills more of the lit green ground, and
-  every drop has its own light, with green shining through its lower half. The mark on the splash
-  screen, on the pages before the sign-in, in mails and in link previews follows. An app that is
-  already on an iPhone home screen keeps its old icon until it is removed and added again.
+- The app icon has the glass look of iOS 27: the white mark sits in a green glass edge on a lit green
+  ground. The mark on the splash screen and in link previews follows. An app that is already on an
+  iPhone home screen keeps its old icon until it is removed and added again.
 
 ### Fixed
 
