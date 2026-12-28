@@ -26,6 +26,7 @@ import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { choreRefusal, useChoreActions } from '~/lib/use-chore-actions';
 import { useCompleteChore } from '~/lib/use-complete-chore';
+import { useToday } from '~/lib/use-today';
 
 /** The server says that the round on the sheet is over, or that the chore is gone. */
 const ROUND_OVER = new Set([
@@ -83,7 +84,8 @@ function EditChore({ stored }: { stored: Chore }) {
 		...entered,
 	};
 	const assignee = find(chore.assignedMemberId);
-	const late = getChoreStatus(chore.nextDueAt).state === 'overdue';
+	const today = useToday();
+	const late = getChoreStatus(chore.nextDueAt, today).state === 'overdue';
 	const changed = Object.keys(changesOf()).length > 0 || !values.title.trim();
 	useKeepEntries(changed && !busy);
 
@@ -198,7 +200,7 @@ function EditChore({ stored }: { stored: Chore }) {
 					dayPicker={
 						<MonthPicker
 							value={values.dueDay}
-							min={berlinDayKey(new Date())}
+							min={berlinDayKey(new Date(today))}
 							onChange={(dueDay) => enter({ dueDay })}
 						/>
 					}

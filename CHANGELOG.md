@@ -34,9 +34,9 @@ settled.
     other expenses, and payments stay in sight when all expenses are deleted.
   - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the
     next person's turn.
-  - "Today", "tomorrow" and the week move on at midnight while the app stays open.
-  - Undo brings a removed shopping item back exactly as it was. When a flatmate changes an item you
-    are editing, the form takes over what you have not touched.
+  - "Today", "tomorrow" and the week move on at midnight while the app stays open, in open forms too.
+  - Undo brings a removed shopping item back with the same name and amount. When a flatmate changes
+    an item you are editing, the form takes over what you have not touched.
   - When a new flat was created but could not be opened, the app offers to load it again, so nobody
     creates it twice.
   - "Switch flat" has a way back to the flat you came from.

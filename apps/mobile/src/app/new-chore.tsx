@@ -23,13 +23,14 @@ import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useToday } from '~/lib/use-today';
 
 const WEEKLY: Cadence = { count: 1, unit: 'weeks' };
 
 /** Seven days from today on, for the first due date; with a later day the last week that has it. */
-function firstDays(today: string, preset: string) {
-	const first = weekdayIndex(today);
-	const days = planWeeks<Chore>([]).flat();
+function firstDays(now: number, preset: string) {
+	const first = weekdayIndex(berlinDayKey(new Date(now)));
+	const days = planWeeks<Chore>([], undefined, now).flat();
 	const from = days.findIndex(({ key }) => key === preset) - 6;
 	return days.slice(Math.max(first, from)).slice(0, 7);
 }
@@ -64,9 +65,11 @@ export default function NewChore() {
 		memberId: flat.memberId,
 		cadence: rhythm,
 	});
-	const today = berlinDayKey(new Date());
+	const now = useToday();
+	const today = berlinDayKey(new Date(now));
 	const preset = params.dueDay && params.dueDay > today ? params.dueDay : today;
-	const [dueDay, setDueDay] = useState(preset);
+	const [picked, setPicked] = useState<string | null>(null);
+	const dueDay = picked ?? preset;
 	const [busy, setBusy] = useState(false);
 	const problem = useChoreProblem();
 	useKeepEntries(
@@ -143,10 +146,10 @@ export default function NewChore() {
 					dayPicker={
 						<WeekStrip
 							plain
-							days={firstDays(today, preset)}
+							days={firstDays(now, preset)}
 							selected={dueDay}
 							onSelect={(day) => {
-								setDueDay(day);
+								setPicked(day);
 								problem.clearFor({ dueDay: day });
 							}}
 						/>

@@ -50,6 +50,7 @@ import { flatKey, flatPath, useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { GUTTER } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useToday } from '~/lib/use-today';
 
 /** Each message stands at the part of the form it is about; `form` is the server's answer. */
 type Errors = { amount?: string; description?: string; split?: string; form?: string };
@@ -129,7 +130,8 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 		: [];
 	const excluded = (lock ? undefined : entered.excluded) ?? startExcluded;
 	const chosenCategory = entered.category ?? start?.category ?? null;
-	const today = berlinDayKey(new Date());
+	const now = useToday();
+	const today = berlinDayKey(new Date(now));
 	const day = entered.day ?? start?.day ?? today;
 	const [errors, setErrors] = useState<Errors>({});
 	// Fixed while the form is open, so a reload does not move the leftover cent under the reader.
@@ -403,10 +405,10 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 						<CategoryPicker value={category} onChange={(next) => enter({ category: next })} />
 					</Fold>
 					{before ? (
-						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t)}>
+						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t, now)}>
 							<MonthPicker
 								value={day}
-								min={berlinDayKey(new Date(Date.now() - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY))}
+								min={berlinDayKey(new Date(now - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY))}
 								max={today}
 								onChange={(next) => enter({ day: next })}
 							/>

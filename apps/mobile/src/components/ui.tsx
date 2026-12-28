@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useState } from 'react';
+import { type ComponentProps, type ReactNode, type Ref, useState } from 'react';
 import {
 	ActivityIndicator,
 	type ColorValue,
@@ -506,14 +506,25 @@ export function Labelled({ label, children }: { label: string; children: ReactNo
 	);
 }
 
-export function ErrorText({ children }: { children: string | null }) {
+/** A text that appears on its own, so the screen reader says it. */
+export function Spoken({
+	children,
+	...props
+}: Omit<ComponentProps<typeof Typography>, 'children'> & { children: string }) {
 	useAnnounce(children, true);
-	if (!children) return null;
 	return (
-		<Typography accessibilityRole="alert" variant="meta" color="destructiveText">
+		<Typography accessibilityRole="alert" {...props}>
 			{children}
 		</Typography>
 	);
+}
+
+export function ErrorText({ children }: { children: string | null }) {
+	return children ? (
+		<Spoken variant="meta" color="destructiveText">
+			{children}
+		</Spoken>
+	) : null;
 }
 
 const styles = StyleSheet.create({

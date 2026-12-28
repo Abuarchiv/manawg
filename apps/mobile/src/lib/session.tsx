@@ -73,6 +73,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 	const open = useRef<Flat | null>(null);
 	const signedIn = useRef(false);
+	const leaving = useRef(false);
 
 	useEffect(() => {
 		open.current = state.status === 'signedIn' ? state.flat : null;
@@ -96,11 +97,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			generation.current += 1;
 			const current = generation.current;
 			const stays = signedIn.current && !openCode;
-			const before = open.current;
 			try {
 				const flats = await readFlats();
 				const code = openCode ?? (await AsyncStorage.getItem(LAST_FLAT_KEY));
 				if (current !== generation.current) return;
+				// Read only now: the person may have opened another flat while the answer was on its way.
+				const before = open.current;
 				const flat = stays
 					? flats.find((item) => item.id === before?.id)
 					: (flats.find((item) => item.code === code) ??
@@ -138,6 +140,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	);
 
 	const openFlat = useCallback((flat: Flat | null) => {
+		open.current = flat;
 		if (flat) void AsyncStorage.setItem(LAST_FLAT_KEY, flat.code);
 		else void AsyncStorage.removeItem(LAST_FLAT_KEY);
 		setState((previous) =>
@@ -156,18 +159,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const leaveFlat = useCallback(
 		async (memberId: string) => {
 			const lost = open.current;
-			if (lost?.memberId !== memberId) return;
 			// Every open request of the flat fails the same way; the first one is enough.
-			open.current = null;
+			if (lost?.memberId !== memberId || leaving.current) return;
+			leaving.current = true;
 			generation.current += 1;
 			const current = generation.current;
 			const flats = await readFlats().catch(() => null);
-			if (current !== generation.current) return;
+			leaving.current = false;
+			// A newer answer has settled it, or the person has gone to another flat.
+			if (current !== generation.current || open.current?.id !== lost.id) return;
 			const next = flats?.find((flat) => flat.id === lost.id) ?? null;
-			if (next?.code === lost.code && next.memberId === lost.memberId) {
-				open.current = lost;
-				return;
-			}
+			if (next?.code === lost.code && next.memberId === lost.memberId) return;
 			if (next) void AsyncStorage.setItem(LAST_FLAT_KEY, next.code);
 			else void AsyncStorage.removeItem(LAST_FLAT_KEY);
 			setState((previous) =>

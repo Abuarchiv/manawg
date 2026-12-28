@@ -19,9 +19,8 @@ const otherYear = dateTimeFormat(locale, {
 /** A date that opens a line; most languages write months and weekdays small. */
 export const opening = (date: string) => date.slice(0, 1).toLocaleUpperCase(locale) + date.slice(1);
 
-/** Heading for one calendar day (`YYYY-MM-DD`) in a list. */
-export function dayLabel(day: string, t: ReturnType<typeof useT>): string {
-	const now = Date.now();
+/** One calendar day (`YYYY-MM-DD`) in words; `now` is a moment of today, see `useToday`. */
+export function dayLabel(day: string, t: ReturnType<typeof useT>, now: number): string {
 	const today = berlinDayKey(new Date(now));
 	if (day === today) return t('activity.page.today');
 	if (day === berlinDayKey(new Date(now - MS_PER_DAY))) return t('activity.page.yesterday');

@@ -6,7 +6,7 @@ import type { Message, MessageKey } from '@/shared/i18n/message';
 import { LoadError } from '~/components/screen';
 import { SHEET_BODY, SHEET_HEADER_TOP, SheetHeader } from '~/components/sheet';
 import { SheetSnackbar } from '~/components/snackbar';
-import { Button, Typography } from '~/components/ui';
+import { Button, Spoken } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
 
@@ -94,9 +94,7 @@ export function SheetFallback({
 	}
 	return (
 		<>
-			<Typography accessibilityRole="alert" variant="heading">
-				{t(gone)}
-			</Typography>
+			<Spoken variant="heading">{t(gone)}</Spoken>
 			<Button variant="secondary" label={t('native.done')} onPress={close} />
 		</>
 	);

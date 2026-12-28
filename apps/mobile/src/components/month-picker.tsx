@@ -11,6 +11,7 @@ import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { TOUCH, useColors } from '~/lib/theme';
 import { useAnnounce } from '~/lib/use-announce';
+import { useToday } from '~/lib/use-today';
 
 const DAYS = 7;
 const DATE = 36;
@@ -61,7 +62,7 @@ export function MonthPicker({
 }) {
 	const t = useT();
 	const colors = useColors();
-	const today = berlinDayKey(new Date());
+	const today = berlinDayKey(new Date(useToday()));
 	const [month, setMonth] = useState((value || today).slice(0, 7));
 	const turn = (by: -1 | 1) => {
 		const target = shiftMonth(month, by);
