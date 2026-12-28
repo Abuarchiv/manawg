@@ -43,7 +43,10 @@ function DayMark({
 	const [done] = day.done;
 	const Mark = done?.unsent ? ClockIcon : CheckIcon;
 	return (
-		<span aria-hidden className="flex h-6 items-center justify-center -space-x-1.5">
+		<span
+			aria-hidden
+			className="flex h-6 items-center justify-center -space-x-0.5 max-[350px]:-space-x-1.5"
+		>
 			{people.length > 0 && people.length === names.length && names.length <= FACES ? (
 				people.map((name) => (
 					<MemberAvatar
@@ -78,7 +81,7 @@ function DayMark({
 				<span
 					className={cn(
 						'size-1.5 rounded-full bg-foreground',
-						names.length + day.done.length > 0 && 'ml-2.5',
+						names.length + day.done.length > 0 && 'ml-1.5 max-[350px]:ml-2.5',
 					)}
 				/>
 			)}

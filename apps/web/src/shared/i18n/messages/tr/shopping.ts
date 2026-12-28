@@ -91,8 +91,8 @@ export default {
 		addAria: 'Ürün ekle',
 	},
 	receipt: {
-		inCart: '{count, number} alındı',
-		cta: 'Gider gir',
+		inCart: 'Sepette {count, number}',
+		cta: 'Gider ekle',
 		dismiss: 'Şimdi değil',
 		description: 'Alışveriş: {names}',
 	},

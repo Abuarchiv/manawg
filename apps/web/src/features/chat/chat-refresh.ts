@@ -3,6 +3,7 @@ import {
 	CHAT_REFRESH_BATCH_SIZE,
 	type ChatReadMarker,
 	isLatestChatRefreshResponse,
+	mergeQuotedMessages,
 	nextChatRefreshBatch,
 	type OwnReadMarker,
 	reactionKeysToPreserve,
@@ -19,6 +20,8 @@ type Update<T> = (current: T) => T;
 interface ChatRefreshResponse {
 	messages: ChatMessageDto[];
 	refreshedMessages?: ChatMessageDto[];
+	/** What the replies among them quote from older pages. */
+	quoted?: ChatMessageDto[];
 	/** Only present when requested with `includeReadMarker`; null when never read. */
 	readMarker?: OwnReadMarker | null;
 	reactions: ChatReactionRow[];
@@ -40,6 +43,7 @@ export interface ChatRefreshDeps {
 	reactions: ReactionMutationTracker;
 	setRefreshError: (update: Update<boolean>) => void;
 	setMessages: (update: Update<ChatMessageDto[]>) => void;
+	setQuoted?: (update: Update<ChatMessageDto[]>) => void;
 	setReactionRows: (update: Update<ChatReactionRow[]>) => void;
 	setHasMoreOlder: (update: Update<boolean>) => void;
 	setReads?: (update: Update<ChatReadMarker[]>) => void;
@@ -129,7 +133,8 @@ export function createChatRefresher(deps: ChatRefreshDeps): ChatRefresher {
 				preservedLocalKeys,
 			);
 		});
-		const reads = res.data.reads;
+		const { reads, quoted } = res.data;
+		if (quoted) deps.setQuoted?.((prev) => (isLatest() ? mergeQuotedMessages(prev, quoted) : prev));
 		if (reads) deps.setReads?.((prev) => (isLatest() ? reads : prev));
 		// Only ever grow: the latest page's length says nothing about whether older pages were
 		// already loaded. Loading older pages clears the flag when the history is exhausted.

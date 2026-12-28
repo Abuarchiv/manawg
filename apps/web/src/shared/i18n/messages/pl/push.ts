@@ -57,7 +57,9 @@ export default {
 	debtSettled: {
 		title: 'Zapisano rozliczenie',
 		received: '{actorName} potwierdza otrzymanie {amount} od ciebie.',
-		paid: '{actorName} oddaje ci {amount}. Jeśli to się nie zgadza, otwórz Wydatki i tam zgłoś sprzeciw.',
+		paid: '{actorName} oddaje ci {amount}. Jeśli to się nie zgadza, otwórz wydatek i oznacz udział ponownie jako otwarty.',
+		paidCash:
+			'{actorName} oddaje ci {amount}. Jeśli to się nie zgadza, cofnij płatność w sekcji Finanse > Płatności gotówką.',
 	},
 	paymentVoided: {
 		title: 'Cofnięta płatność gotówką',

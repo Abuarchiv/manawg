@@ -16,6 +16,7 @@ export default {
 		nothingOpenTitle: 'Nada pendente',
 		nothingOpenHint: 'O que for resolvido ou concluído desaparece do quadro.',
 		listAria: 'Publicações do quadro',
+		bringBack: 'Voltar a pôr no quadro',
 		showMore: 'Ver mais ({count})',
 		continueDraft: 'Continuar rascunho',
 		addPost: 'Adicionar publicação',

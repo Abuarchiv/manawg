@@ -4,13 +4,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { InstallButton } from '@/components/app/InstallButton';
 import { LanguageSwitch } from '@/components/app/LanguageSwitch';
-import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { ThingTile } from '@/components/ui/thing';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { AccountWgsSection } from '@/components/wg/settings/AccountWgsSection';
 import { FlatmatesSection } from '@/components/wg/settings/FlatmatesSection';
-import { Group, RowLink } from '@/components/wg/settings/rows';
+import { Group, RowButton, RowLink } from '@/components/wg/settings/rows';
 import { ThemeChoice } from '@/components/wg/settings/ThemeChoice';
+import type { WgSummary } from '@/components/wg/WgContextProvider';
 import { SETTINGS_TABS } from '@/core/guards/settings-tabs';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
@@ -21,9 +22,11 @@ const THINGS = { notifications: 'mailbox', access: 'keys', data: 'box' } as cons
 
 /** First page of the settings: who lives here, the way to the other pages, and how the app looks. */
 export function ProfileTab({
+	wg,
 	onInvite,
 	onOpenMember,
 }: {
+	wg: WgSummary;
 	onInvite: () => void;
 	onOpenMember: (memberId: string) => void;
 }) {
@@ -50,24 +53,18 @@ export function ProfileTab({
 					);
 				})}
 			</nav>
+			<AccountWgsSection wg={wg} />
 			<Group title={t('appearance')}>
 				<ThemeChoice />
 			</Group>
 			<LanguageSwitch variant="row" />
-			<div className="flex flex-wrap items-center justify-between gap-3">
+			<div>
 				{/* The app icon stands in for the generic download sign. */}
 				<InstallButton
 					label={t('install')}
 					className="min-h-12 justify-start gap-3 border-0 bg-transparent px-0 text-left text-body before:size-11 before:shrink-0 before:bg-[url(/icon-192.png?v=5)] before:bg-cover before:content-[''] hover:bg-transparent active:bg-transparent [&>svg]:hidden"
 				/>
-				<Button
-					type="button"
-					variant="secondary"
-					className="ml-auto px-5"
-					onClick={() => setHelpOpen(true)}
-				>
-					{t('help')}
-				</Button>
+				<RowButton label={t('help')} onClick={() => setHelpOpen(true)} />
 			</div>
 			<Drawer open={helpOpen} onOpenChange={setHelpOpen}>
 				<DrawerContent>

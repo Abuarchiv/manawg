@@ -286,6 +286,8 @@ export default {
 		rateLimited: 'Zu viele Erinnerungen in kurzer Zeit. Versuche es später.',
 		undelivered: 'Die Mitteilung ist nicht bei {name} angekommen.',
 		failed: 'Erinnern fehlgeschlagen. Versuche es erneut.',
+		ask: 'Im Chat fragen',
+		askDraft: 'Zu „{title}“: ',
 	},
 	empty: {
 		title: 'Noch keine Aufgaben',

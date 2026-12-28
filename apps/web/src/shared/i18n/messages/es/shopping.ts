@@ -91,8 +91,8 @@ export default {
 		addAria: 'Añadir artículo',
 	},
 	receipt: {
-		inCart: '{count, plural, one {# comprado} other {# comprados}}',
-		cta: 'Registrar gasto',
+		inCart: '{count, number} en la cesta',
+		cta: 'Añadir gasto',
 		dismiss: 'Ahora no',
 		description: 'Compra: {names}',
 	},

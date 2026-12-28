@@ -608,12 +608,17 @@ describe('currency-scoped accounting', () => {
 				openShoppingTop: [],
 				dueChores: [],
 				myOpenAnnouncements: [],
-				dueRecurringExpenses: due,
+				dueRecurringExpenses: due.map((item) => ({
+					...item,
+					payer: { name: 'Ben', isCurrentMember: false },
+				})),
 				absentMembers: [],
 				now: new Date('2026-01-15T12:00:00.000Z').getTime(),
 			});
-			const detail = today[0]?.detail;
-			assert.ok(typeof detail === 'object' && String(detail.values?.amount).includes('CHF'));
+			assert.equal(today[0]?.currency, 'CHF');
+			const values = today[0]?.sum?.values;
+			assert.partialDeepStrictEqual(values, { self: 'no', name: 'Ben' });
+			assert.match(String(values?.amount), /CHF/);
 		});
 	});
 });

@@ -24,14 +24,12 @@ export function AwayRow({ absences }: { absences: ChoresPageState['absences'] })
 			aside={
 				first && (
 					<>
-						<b className="font-semibold text-foreground">
-							{first.memberName}
-							{rest.length > 0 && t('more', { count: rest.length })}
-						</b>
+						<b className="font-semibold text-foreground">{first.memberName}</b>
 						<br />
 						{toBerlinDayKey(first.startDate) === toBerlinDayKey(first.endDate)
 							? day(first.startDate)
 							: tEvents('time.range', { from: day(first.startDate), to: day(first.endDate) })}
+						{rest.length > 0 && <span className="block">{t('more', { count: rest.length })}</span>}
 					</>
 				)
 			}

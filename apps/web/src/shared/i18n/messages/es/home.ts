@@ -19,6 +19,7 @@ export default {
 		noticeboardOpen: 'Publicación del tablón pendiente',
 		recurringDue: 'Gasto fijo, {due}',
 		recurring: 'Gasto fijo',
+		recurringSum: '{self, select, yes {Pagas {amount}} other {{name} paga {amount}}}, {due}',
 		youOwe: 'Debes a',
 		youGet: 'Recibes',
 		fromPeople: 'de {names}',

@@ -179,16 +179,14 @@ test.describe('open payments and balances', () => {
 		);
 
 		// With three or more members everybody's balance is one tap away, in words instead of a sign.
-		const openMore = page.getByRole('button', { name: 'Mehr zu Ausgaben' });
+		const openBalances = page.getByRole('button', { name: 'Salden der WG' });
 		const balances = page.getByRole('dialog', { name: 'Salden der WG' });
 		const balanceList = balances.getByRole('list', { name: 'Saldo pro Mitglied' });
 		const chfBalance = balanceList
 			.getByRole('listitem')
 			.filter({ hasText: longMemberName })
 			.filter({ hasText: 'CHF' });
-		await openMore.focus();
-		await page.keyboard.press('Enter');
-		await page.getByRole('menuitem', { name: 'Salden der WG' }).focus();
+		await openBalances.focus();
 		await page.keyboard.press('Enter');
 		await expect(balanceList).toBeVisible();
 		await expect(balanceList.getByRole('listitem').filter({ hasText: 'Kai' })).toContainText(
@@ -366,7 +364,7 @@ test.describe('debt settle error notice', () => {
 		await expect(settle).toBeVisible();
 		await page.getByRole('button', { name: 'Mehr zu Ausgaben' }).click();
 		await expect(page.getByRole('menuitem', { name: 'Abrechnung' })).toBeVisible();
-		await expect(page.getByRole('menuitem', { name: 'Salden der WG' })).toHaveCount(0);
+		await expect(page.getByText('Salden der WG')).toHaveCount(0);
 		await page.keyboard.press('Escape');
 
 		// The sheet opens at once; its confirm button stays disabled until the preview arrived.

@@ -286,6 +286,8 @@ export default {
 		rateLimited: 'Zbyt wiele przypomnień w krótkim czasie. Spróbuj później.',
 		undelivered: 'Powiadomienie nie dotarło do tej osoby: {name}.',
 		failed: 'Nie udało się przypomnieć. Spróbuj ponownie.',
+		ask: 'Zapytaj na czacie',
+		askDraft: 'W sprawie „{title}”: ',
 	},
 	empty: {
 		title: 'Nie ma jeszcze zadań',

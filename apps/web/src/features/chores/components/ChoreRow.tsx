@@ -76,7 +76,8 @@ function OpenRow({
 	const when =
 		since ||
 		(state === 'due' || dated
-			? render(formatChoreCadence(chore.intervalDays, chore.recurrenceType))
+			? // Beside a button there is only room for who; the rhythm is in the sheet.
+				!open && render(formatChoreCadence(chore.intervalDays, chore.recurrenceType))
 			: label.key === 'chores.status.inDays'
 				? rowDay(chore.nextDueAt, locale)
 				: render(label));
@@ -157,13 +158,12 @@ function OpenRow({
 			{chore.assignedMemberId ? (
 				<>
 					<span className="sr-only">{t('assignedSr')} </span>
-					{/* Whoever is away is the news of the row; its rhythm is in the sheet. */}
-					{chore.assigneeAbsent && !isMine && dated && !since ? who : `${who}, ${when}`}
+					{when ? `${who}, ${when}` : who}
 				</>
 			) : since ? (
 				t('freeSince', due)
 			) : (
-				`${t('free')}, ${when}`
+				[t('free'), when].filter(Boolean).join(', ')
 			)}
 		</LineFace>
 	);

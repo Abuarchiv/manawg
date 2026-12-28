@@ -52,7 +52,8 @@ export function CreateMenu({
 						<DropdownMenuItem
 							key={choice}
 							className="min-h-13! gap-4 rounded-2xl px-3 text-body font-semibold"
-							onClick={onSelect}
+							// Without the click event: a form would take it for its first argument.
+							onClick={onSelect && (() => onSelect())}
 							{...(href ? { render: <Link href={href} /> } : {})}
 						>
 							<span aria-hidden className="flex size-11 items-center justify-center">

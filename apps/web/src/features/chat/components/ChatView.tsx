@@ -164,6 +164,7 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 							>
 								<MessageList
 									messages={shown}
+									quoted={chat.quoted}
 									listKey={outbox.bubbleKey}
 									members={members}
 									currentMemberId={identity.memberId}

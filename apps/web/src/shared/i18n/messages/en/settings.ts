@@ -111,13 +111,16 @@ export default {
 	signOut: {
 		account: 'Sign out of account',
 		everywhere: 'Sign out on all devices',
+		everywhereTitle: 'Sign out on all devices?',
+		everywhereText: 'You will have to sign in again everywhere, on this device too.',
+		everywhereConfirm: 'Sign out everywhere',
 		pending: 'Signing out…',
 		failed: 'Your account could not be signed out. Try again.',
 		pushNotice:
 			'You are signed out, but push could not be reliably turned off in this browser. Turn off website notifications in the browser settings.',
 	},
 	accountWgs: {
-		title: 'Your flats',
+		title: 'Your other flats',
 		addAnother: 'Create or join another flat',
 	},
 	invites: {

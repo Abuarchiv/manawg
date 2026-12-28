@@ -16,7 +16,6 @@ import {
 	CashIcon,
 	ImportIcon,
 	MoreIcon,
-	PeopleIcon,
 	ReceiptIcon,
 	SearchIcon,
 } from '@/components/ui/icons';
@@ -30,6 +29,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
+import { whenOnline } from '@/shared/lib/when-online';
 import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDialog';
 import { ExpenseRow } from './ExpenseRow';
 import { LedgerSearch } from './LedgerSearch';
@@ -37,7 +37,7 @@ import { type LedgerMonth, newestAndOlder } from './ledger-days';
 import { hideBrokenPhoto } from './photo-place';
 
 const loadDetail = () => import('./ExpenseDetailSheet').then((module) => module.ExpenseDetailSheet);
-const ExpenseDetailSheet = dynamic(loadDetail, { ssr: false });
+const ExpenseDetailSheet = dynamic(whenOnline(loadDetail), { ssr: false });
 
 /** Heading above the ledger; it receives focus once a deleted row is gone. */
 const EXPENSE_HISTORY_HEADING_ID = 'expense-history-heading';
@@ -86,8 +86,6 @@ interface ExpenseHistoryProps {
 	) => void;
 	/** Missing while no cash payment is recorded. */
 	onOpenPayments: (() => void) | undefined;
-	/** Missing in a flat of two, where the stage already says it all. */
-	onOpenBalances: (() => void) | undefined;
 }
 
 /**
@@ -121,7 +119,6 @@ export function ExpenseHistory({
 	onEdit,
 	onToggleSettle,
 	onOpenPayments,
-	onOpenBalances,
 }: ExpenseHistoryProps): React.ReactElement {
 	usePreload(loadDetail);
 	const t = useTranslations('expenses.history');
@@ -180,12 +177,6 @@ export function ExpenseHistory({
 					<MoreIcon aria-hidden />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-60 max-w-[calc(100vw-1rem)]">
-					{onOpenBalances && (
-						<DropdownMenuItem onClick={onOpenBalances}>
-							<PeopleIcon aria-hidden />
-							{t('balances')}
-						</DropdownMenuItem>
-					)}
 					<DropdownMenuItem render={<Link href={`${wgBaseHref}/statement`} />}>
 						<ReceiptIcon aria-hidden />
 						{t('statement')}

@@ -34,8 +34,7 @@ export const matchesFloor = (file) =>
 /** @typedef {{ lines: number, branches: number }} Floor */
 /** @type {Floor} */
 const DEFAULT_FLOOR = { lines: 80, branches: 80 };
-// Measured on the combined run on 2026-11-22, rounded down. settle-notify.ts only forwards to the
-// notification dispatcher, which the route tests fake; the fixture and share-sheet files are UI
+// Measured on the combined run on 2026-11-22, rounded down. The fixture and share-sheet files are UI
 // helpers that match the invite pattern, and use-invite-join.ts is a client hook no unit test
 // imports (the fixture e2e suite drives it). Raise a floor when tests improve; never lower one
 // to get a change through.
@@ -53,7 +52,7 @@ const FLOORS = {
 	'src/features/expenses/server/expense-ledger.ts': { lines: 100, branches: 100 },
 	'src/features/expenses/server/expense-payments.ts': { lines: 100, branches: 83 },
 	'src/features/expenses/server/settle-debt.ts': { lines: 100, branches: 100 },
-	'src/features/expenses/server/settle-notify.ts': { lines: 19, branches: 100 },
+	'src/features/expenses/server/settle-notify.ts': { lines: 100, branches: 100 },
 	'src/features/expenses/server/statement-ledger.ts': { lines: 98, branches: 94 },
 	'src/features/expenses/settlement-scope.ts': { lines: 99, branches: 97 },
 	'src/fixtures/invites.ts': { lines: 68, branches: 50 },

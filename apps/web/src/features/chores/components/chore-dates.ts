@@ -3,10 +3,18 @@ import { calendarDayDistance } from '@/features/chores/chore-status';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
-/** A Berlin day in the wanted format; empty for an unreadable date. */
+/**
+ * A Berlin day in the wanted format; empty for an unreadable date. Safari writes "Do. 31. Dez." and
+ * "15 Sep" where the server has "Do., 31. Dez." and "15 Sept", and React then throws the server's
+ * page away, so both get the same marks here.
+ */
 export function formatDay(iso: string, locale: Locale, options: Intl.DateTimeFormatOptions) {
 	const date = parseValidDate(iso);
-	return date ? dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(date) : '';
+	if (!date) return '';
+	return dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' })
+		.format(date)
+		.replace(/^([A-Z][a-z]\.) /, '$1, ')
+		.replace(/\bSept\b(?!\.)/, 'Sep');
 }
 
 export const longDay = (iso: string, locale: Locale): string =>

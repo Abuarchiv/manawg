@@ -288,6 +288,8 @@ export default {
 		rateLimited: 'Troppi promemoria in poco tempo. Riprova più tardi.',
 		undelivered: 'La notifica non è arrivata a {name}.',
 		failed: 'Promemoria non inviato. Riprova.',
+		ask: 'Chiedi in chat',
+		askDraft: 'Su «{title}»: ',
 	},
 	empty: {
 		title: 'Ancora nessun compito',

@@ -33,12 +33,16 @@ import { useFreshPurchases } from '@/features/shopping/components/use-fresh-purc
 import { useTickedRows } from '@/features/shopping/components/use-ticked-rows';
 import { useShoppingPage } from '@/features/shopping/hooks/use-shopping-page';
 import { hasSavedItem, splitShoppingItems } from '@/features/shopping/shopping-view';
+import { whenOnline } from '@/shared/lib/when-online';
 import { buildShelf } from './shopping-suggestions';
 
 /** Reads the expenses, so it stays out of the first load. */
-const NextPayer = dynamic(() => import('./NextPayer').then((module) => module.NextPayer), {
-	ssr: false,
-});
+const NextPayer = dynamic(
+	whenOnline(() => import('./NextPayer').then((module) => module.NextPayer)),
+	{
+		ssr: false,
+	},
+);
 
 const NO_INVENTORY: InventoryItemDto[] = [];
 const NO_NAMES: string[] = [];
@@ -91,6 +95,16 @@ export default function ShoppingPage() {
 			purchases.dismiss();
 			keepFocus(true);
 		},
+	};
+	/** Opens the ticked items at the newest one of this visit. */
+	const showCart = (): void => {
+		const newest = cart.items[0]?.id;
+		shopping.setDoneOpen(true);
+		requestAnimationFrame(() => {
+			const row = document.getElementById(`shopping-${newest}`);
+			row?.scrollIntoView({ block: 'center' });
+			row?.querySelector('button')?.focus({ preventScroll: true });
+		});
 	};
 	/** The cart stands at the input while shopping; later the same offer is a quiet row. */
 	const shoppingNow = cart.items.some((item) => rows.thisVisit.has(item.id));
@@ -261,6 +275,7 @@ export default function ShoppingPage() {
 			</StageSheet>
 			<ShoppingDock
 				cart={shoppingNow ? cart : null}
+				onShowCart={showCart}
 				items={items}
 				suggestions={shelf?.names ?? NO_NAMES}
 				onSuggestion={add.add}

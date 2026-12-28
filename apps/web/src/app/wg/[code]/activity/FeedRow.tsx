@@ -31,7 +31,8 @@ export function FeedRow({
 	const byApp = item.memberId === null;
 	// One kind of change reads as a sentence like any other row; several stand below as a trail.
 	const trail = steps !== undefined && steps.length > 1;
-	const small = kind === 'audit' && !thing && !byApp && !trail;
+	const words = kind === 'announcement' ? item.text : entry.answers && entry.detail;
+	const small = kind === 'audit' && !thing && !byApp && !trail && !words;
 	const bundle = (entry.bundle ?? []).map((thing) => ({
 		...thing,
 		href: thing.href && `${baseHref}${thing.href}`,
@@ -125,15 +126,14 @@ export function FeedRow({
 	const layout = cn('min-w-0 flex-1', small ? 'py-1.5' : 'py-2');
 
 	let body: ReactNode;
-	if (kind === 'announcement') {
-		const post = { text: item.text, answers: entry.answers, href };
+	if (words) {
 		body = (
 			<div className={cn(layout, 'flex flex-col gap-0.5')}>
 				<div className="flex flex-wrap items-baseline justify-between gap-x-3">
 					{sentence}
 					{facts}
 				</div>
-				<Post {...post} />
+				<Post text={words} answers={entry.answers} href={href} />
 			</div>
 		);
 	} else if (costs)
@@ -186,7 +186,7 @@ export function FeedRow({
 		<li className="group/row @container">
 			<div className="flex gap-3">
 				<span aria-hidden className="flex w-10 shrink-0 flex-col items-center">
-					{pictures.length > 0 && !costs && kind !== 'announcement' ? (
+					{pictures.length > 0 && !costs && !words ? (
 						<PersonThing
 							things={pictures}
 							name={byApp || shared ? undefined : item.memberName}

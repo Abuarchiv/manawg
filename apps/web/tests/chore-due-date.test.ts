@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { mock } from 'node:test';
 
 const { dueAtForDay, dueDayKey, formDueAt } = await import(
 	'../src/features/chores/chore-due-date.ts'
 );
+const { formatDay } = await import('../src/features/chores/components/chore-dates.ts');
 
 test('a new chore due on a picked day is due at noon Berlin time', () => {
 	assert.equal(dueAtForDay('2026-10-12'), '2026-10-12T10:00:00.000Z');
@@ -122,4 +123,16 @@ test('a form without a day falls due one interval from now', () => {
 		dueDayKey(formDueAt({ ...form, dueDay: '2027-01-04' }, now).toISOString()),
 		'2027-01-04',
 	);
+});
+
+test('a day reads the same from the server and from Safari', () => {
+	const day = (iso: string, locale: 'de' | 'en' | 'fr') =>
+		formatDay(iso, locale, { weekday: 'short', day: 'numeric', month: 'short' });
+	assert.equal(day('2026-09-15T12:00:00Z', 'en'), 'Tue 15 Sep');
+	// What Safari's data gives for the same options.
+	const safari = mock.getter(Intl.DateTimeFormat.prototype, 'format', () => () => 'Do. 31. Dez.');
+	assert.equal(day('2026-12-31T12:00:00Z', 'de'), 'Do., 31. Dez.');
+	safari.mock.restore();
+	assert.equal(day('2026-12-31T12:00:00Z', 'de'), 'Do., 31. Dez.');
+	assert.equal(day('2026-12-31T12:00:00Z', 'fr'), 'jeu. 31 déc.');
 });

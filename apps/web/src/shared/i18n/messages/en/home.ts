@@ -19,6 +19,7 @@ export default {
 		noticeboardOpen: 'Noticeboard post open',
 		recurringDue: 'Fixed cost, {due}',
 		recurring: 'Fixed cost',
+		recurringSum: '{self, select, yes {You pay {amount}} other {{name} pays {amount}}}, {due}',
 		youOwe: 'You owe',
 		youGet: 'You get back',
 		fromPeople: 'from {names}',

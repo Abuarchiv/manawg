@@ -128,6 +128,10 @@ export function ChorePlan({
 		chores.find(isMine) ?? chores.find((chore) => needsSomeone(chore, memberId));
 	const lead = pickLead(listed);
 	const [firstLeadId] = useState(lead?.id);
+	// The own late chore is what the page opens with. Checking it off must not move the rest around.
+	const [lateFirst] = useState(
+		Boolean(lead && isMine(lead)) && getChoreStatus(lead?.nextDueAt ?? '').state === 'overdue',
+	);
 
 	const row = (chore: PlanChore, dated = false) => {
 		const entry = finished.get(chore.id);
@@ -177,7 +181,8 @@ export function ChorePlan({
 		const due = listed
 			.filter((chore) => dueDayKey(chore.nextDueAt) === day.key)
 			.sort((a, b) => Number(isMine(b)) - Number(isMine(a)));
-		const done = day.done.filter(settled);
+		// Only today's round can still be on its row; earlier days keep theirs.
+		const done = day.key === berlinDayKey(new Date()) ? day.done.filter(settled) : day.done;
 		const expected = day.expected.filter(settled);
 		return (
 			<PlanSection
@@ -238,7 +243,9 @@ export function ChorePlan({
 	const dueToday = group('today');
 	const eventsToday = events.get(today) ?? [];
 	const quiet = dueToday.length + doneToday.length + eventsToday.length === 0;
-	const nothingForMe = (!lead || !isMine(lead) || next) && !doneToday.some(byMe);
+	// A plan that did not load says nothing about today.
+	const unknown = Boolean(plan.loadError) && plan.chores.length === 0;
+	const nothingForMe = !unknown && (!lead || !isMine(lead) || next) && !doneToday.some(byMe);
 	const nextRow = next && <ul className="flex flex-col">{row(next)}</ul>;
 	const showToday = !quiet || nothingForMe;
 	const overdue = group('overdue');
@@ -273,8 +280,14 @@ export function ChorePlan({
 			))}
 		</ol>
 	);
+	const late = overdue.length > 0 && (
+		<PlanSection key="overdue" id="chore-group-overdue" title={tGroups('overdue')}>
+			<ul className="flex flex-col">{overdue.map((chore) => row(chore))}</ul>
+		</PlanSection>
+	);
 	return (
 		<>
+			{lateFirst && late}
 			{showToday && (
 				<PlanSection
 					id="chore-group-today"
@@ -297,11 +310,7 @@ export function ChorePlan({
 					{nextRow}
 				</PlanSection>
 			)}
-			{overdue.length > 0 && (
-				<PlanSection id="chore-group-overdue" title={tGroups('overdue')}>
-					<ul className="flex flex-col">{overdue.map((chore) => row(chore))}</ul>
-				</PlanSection>
-			)}
+			{!lateFirst && late}
 			{near.length > 0 && (
 				<PlanSection id="chore-group-next" title={tGroups('next')}>
 					{dayList(near)}

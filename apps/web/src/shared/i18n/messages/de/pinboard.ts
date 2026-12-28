@@ -12,6 +12,7 @@ export default {
 		nothingOpenTitle: 'Nichts Offenes',
 		nothingOpenHint: 'Geklärtes und Abgehaktes verschwindet von der Pinnwand.',
 		listAria: 'Pinnwand-Beiträge',
+		bringBack: 'Wieder auf die Pinnwand',
 		showMore: 'Mehr anzeigen ({count})',
 		continueDraft: 'Entwurf fortsetzen',
 		addPost: 'Beitrag hinzufügen',

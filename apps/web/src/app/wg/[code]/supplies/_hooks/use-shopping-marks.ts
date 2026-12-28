@@ -23,6 +23,9 @@ interface ShoppingEntry {
 	/** For an entry the server added itself: whoever took the last ones. */
 	addedByMemberId: string;
 }
+/** So long after the purchase nobody has to put it on the list again. */
+const BOUGHT_MS = 12 * 60 * 60 * 1000;
+
 interface ShoppingResponse {
 	items: ShoppingEntry[];
 }
@@ -71,6 +74,15 @@ export function useShoppingMarks(shareCode: string, memberId: string, items: Inv
 		const open = (data?.items ?? []).filter((entry) => entry.boughtAt === null);
 		return new Map(open.map((entry) => [normalizeForMatch(entry.name), entry.addedByMemberId]));
 	}, [data, error]);
+
+	const bought = useMemo(() => {
+		const since = Date.now() - BOUGHT_MS;
+		return new Set(
+			(data?.items ?? [])
+				.filter((entry) => entry.boughtAt !== null && Date.parse(entry.boughtAt) > since)
+				.map((entry) => normalizeForMatch(entry.name)),
+		);
+	}, [data]);
 
 	async function addToList(item: InventoryItemDto): Promise<void> {
 		const name = normalizeForMatch(item.name);
@@ -122,5 +134,5 @@ export function useShoppingMarks(shareCode: string, memberId: string, items: Inv
 		setOnItsWay([name], false);
 	}
 
-	return { listed, adding, addToList };
+	return { listed, bought, adding, addToList };
 }

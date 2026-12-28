@@ -15,6 +15,7 @@ export default {
 		nothingOpenTitle: 'Niente in sospeso',
 		nothingOpenHint: 'Ciò che è risolto o spuntato sparisce dalla bacheca.',
 		listAria: 'Post in bacheca',
+		bringBack: 'Rimetti in bacheca',
 		showMore: 'Mostra altro ({count})',
 		continueDraft: 'Riprendi la bozza',
 		addPost: 'Aggiungi un post',

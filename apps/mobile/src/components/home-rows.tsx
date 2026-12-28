@@ -99,14 +99,14 @@ function TodayRow({
 			)}
 			<View style={{ flex: 1, minWidth: 0 }}>
 				<Typography variant="strong" numberOfLines={2}>
-					{sum ? `${title} ${detail}` : title}
+					{sum && !item.sum ? `${title} ${detail}` : title}
 				</Typography>
 				<Typography
 					variant="meta"
 					color={item.tone === 'danger' && !sum ? 'destructiveText' : 'mutedForeground'}
 					numberOfLines={2}
 				>
-					{sum ?? detail}
+					{item.sum ? t(item.sum) : (sum ?? detail)}
 				</Typography>
 			</View>
 		</>

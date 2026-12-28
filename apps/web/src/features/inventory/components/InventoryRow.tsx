@@ -107,7 +107,7 @@ export function InventoryRow({
 						quantity={quantity}
 						unit={item.unit}
 						onStep={tap}
-						className="w-35 max-w-full"
+						className="w-35 max-w-full max-[350px]:w-32"
 					/>
 				</div>
 			</SwipeRow>
