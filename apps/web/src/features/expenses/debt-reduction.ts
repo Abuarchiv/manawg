@@ -1,4 +1,5 @@
 import { normalizeCurrency } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { aggregatePairTotals, type PairExpenseInput } from './debts';
 import type { ExpensePaymentInput } from './expense-payment-input';
 
@@ -8,7 +9,7 @@ export interface SimplifiedDebt {
 	toId: string;
 	toName: string;
 	cents: number;
-	currency?: string;
+	currency: string;
 }
 
 export interface SettlementSummary {
@@ -50,7 +51,7 @@ function currenciesFor(
 	const currencies = new Set<string>();
 	for (const expense of expenses) currencies.add(normalizeCurrency(expense.currency));
 	for (const payment of payments) currencies.add(normalizeCurrency(payment.currency));
-	if (currencies.size === 0) currencies.add('EUR');
+	if (currencies.size === 0) currencies.add(DEFAULT_CURRENCY);
 	return [...currencies].sort();
 }
 

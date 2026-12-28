@@ -40,6 +40,9 @@ const MEMBER_ROWS_BEFORE_0045 = `select to_jsonb(m)
 	- 'notify_onboarding_email' - 'notify_chat_mentions_only' - 'chore_reminder_lead_days' as row
 	from public.wg_members as m order by id`;
 
+// Later migrations add the currency to wgs; flats that existed before keep their books in euros.
+const WG_ROWS_BEFORE_0045 = `select to_jsonb(w) - 'currency' as row from public.wgs as w order by id`;
+
 async function snapshot() {
 	return {
 		wgs: (await client.query(WG_ROWS)).rows,
@@ -190,7 +193,12 @@ test(`upgrading a populated database through ${TARGET} keeps every membership`, 
 
 	assert.match(await migrateEntryPoint(), /\[migrate\] Up to date\./);
 
-	assert.deepEqual((await client.query(WG_ROWS)).rows, wgsBefore);
+	assert.deepEqual((await client.query(WG_ROWS_BEFORE_0045)).rows, wgsBefore);
+	const { rows: currencies } = await client.query('select currency from public.wgs');
+	assert.deepEqual(
+		currencies.map((row) => row.currency),
+		['EUR', 'EUR'],
+	);
 	assert.deepEqual((await client.query(MEMBER_ROWS_BEFORE_0045)).rows, membersBefore);
 
 	const { rows: definition } = await client.query(

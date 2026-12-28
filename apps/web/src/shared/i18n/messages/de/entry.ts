@@ -143,6 +143,7 @@ export default {
 		titleCreate: 'Neue WG erstellen',
 		titleJoin: 'Mit Einladung beitreten',
 		titleCreated: 'WG erstellt',
+		currency: 'Währung',
 		signInCreate: 'Melde dich an, danach erstellst du deine neue WG.',
 		signInInvite: 'Melde dich an, um die Einladung anzunehmen.',
 		descCreate: 'Gib eurer WG einen Namen. Danach lädst du deine Mitbewohner ein.',

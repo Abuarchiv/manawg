@@ -222,5 +222,6 @@ export default {
 		everyMonths: '{months, plural, =1 {monatlich} other {alle # Monate}}',
 		nextDue: 'nächste Fälligkeit {date}',
 		renamed: '„{before}“ heißt jetzt „{after}“',
+		currencyChanged: 'Währung {before} → {after}',
 	},
 } as const;

@@ -1,6 +1,7 @@
 import { KEY_RENDER_CONTEXT, type RenderContext } from '@/core/audit-messages';
 import { berlinDayKey, prevBerlinDayStart, startOfBerlinDay } from '@/core/utils/berlin-day';
 import { formatShortDateRange } from '@/core/utils/time';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { MessageKey } from '@/shared/i18n/message';
 import {
 	ACTIVITY_HIDDEN_AUDIT_EVENT_TYPES,
@@ -117,7 +118,7 @@ export function buildActivityTimeline(
 			subject: item.description,
 			change: 'paid',
 			amountCents: item.amountCents,
-			currency: item.currency ?? 'EUR',
+			currency: item.currency ?? DEFAULT_CURRENCY,
 			href: `/expenses?highlight=${encodeURIComponent(item.id)}`,
 		});
 	}
@@ -190,7 +191,7 @@ export function buildActivityTimeline(
 			subject: item.description,
 			change: item.lastCreatedAt ? 'charged' : 'created',
 			amountCents: item.amountCents,
-			currency: item.currency ?? 'EUR',
+			currency: item.currency ?? DEFAULT_CURRENCY,
 			href: recurringExpenseHref(item.id),
 		});
 	}

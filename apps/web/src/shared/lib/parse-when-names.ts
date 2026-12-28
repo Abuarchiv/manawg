@@ -1,6 +1,7 @@
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
 import { intlTag, type Locale } from '@/shared/i18n/locale';
+import { allCurrencyWords } from './currency-words';
 
 /** Folded word to value; the first entry of a word wins, so give the interface language first. */
 export function vocabulary<T>(entries: Iterable<readonly [string, T]>): Map<string, T> {
@@ -69,10 +70,12 @@ export function countedPattern(
 	measured: readonly Lexicon[] = lexicons,
 ): string {
 	return alternation([
-		...lexicons.flatMap(({ dates, money }, index) => [
-			...dates.countedNouns.filter((word) => index === 0 || !dates.ownCountedNouns?.includes(word)),
-			...money.currencyWords,
-		]),
+		...lexicons.flatMap(({ dates }, index) =>
+			dates.countedNouns.filter((word) => index === 0 || !dates.ownCountedNouns?.includes(word)),
+		),
+		...allCurrencyWords(lexicons),
+		// Codes that are no word of a language, so that "um 10 CHF" names no hour.
+		...['chf', 'usd', 'gbp', 'jpy', 'pln', 'sek', 'nok', 'dkk', 'czk', 'huf'],
 		...measured.flatMap(({ shopping }) =>
 			[...shopping.units, ...shopping.packaging].filter(
 				(word) => !shopping.uncounted?.includes(word),

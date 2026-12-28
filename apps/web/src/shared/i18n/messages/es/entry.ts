@@ -146,6 +146,7 @@ export default {
 		titleCreate: 'Crear un piso nuevo',
 		titleJoin: 'Unirte con una invitación',
 		titleCreated: 'Piso creado',
+		currency: 'Moneda',
 		signInCreate: 'Inicia sesión y después podrás crear tu piso nuevo.',
 		signInInvite: 'Inicia sesión para aceptar la invitación.',
 		descCreate: 'Ponle un nombre a tu piso. Después podrás invitar a tus compañeros.',

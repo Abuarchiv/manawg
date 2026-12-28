@@ -55,6 +55,15 @@ export default {
 			subject: 'WG konnte nicht umbenannt werden',
 		},
 	},
+	currency: {
+		label: 'Währung',
+		note: 'Bereits eingetragene Beträge behalten ihre Währung.',
+		saved: 'Währung gespeichert.',
+		adminOnly: 'Nur der Admin kann die Währung ändern.',
+		errors: {
+			subject: 'Währung nicht gespeichert',
+		},
+	},
 	authFailure: {
 		credentials:
 			'E-Mail oder Passwort stimmt nicht. Prüfe deine Eingabe oder setze dein Passwort zurück.',

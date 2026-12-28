@@ -27,6 +27,8 @@ test('an equal split saved with a rotation offset reopens as equal', () => {
 			manualSplits: {},
 			amountCents: 1001,
 			rotationOffset,
+			currency: 'EUR',
+			locale: 'de' as const,
 		});
 		assert.ok(result.ok);
 		assert.notEqual(
@@ -65,7 +67,7 @@ test('"Rest aufteilen" never assigns cents to a moved-out member when creating',
 		targets.map((m) => m.id),
 		['a', 'b', 'c'],
 	);
-	const next = distributeRemainderCents({}, targets, 3000);
+	const next = distributeRemainderCents({}, targets, 3000, 'EUR', 'de');
 	assert.equal(next.gone, undefined);
 	const result = buildSplitsFromForm({
 		splitMode: 'manual',
@@ -73,6 +75,8 @@ test('"Rest aufteilen" never assigns cents to a moved-out member when creating',
 		manualSplits: next,
 		amountCents: 3000,
 		rotationOffset: 0,
+		currency: 'EUR',
+		locale: 'de' as const,
 	});
 	assert.ok(result.ok);
 	assert.deepEqual(
@@ -91,6 +95,8 @@ test('editing an equal split keeps each member share when amount and debtors are
 		manualSplits: {},
 		amountCents: 1001,
 		rotationOffset: 1,
+		currency: 'EUR',
+		locale: 'de' as const,
 	});
 	assert.ok(saved.ok);
 	const savedByMember = Object.fromEntries(
@@ -103,6 +109,8 @@ test('editing an equal split keeps each member share when amount and debtors are
 			manualSplits: {},
 			amountCents: 1001,
 			rotationOffset,
+			currency: 'EUR',
+			locale: 'de' as const,
 			previousSplits: saved.splits,
 		});
 		assert.ok(result.ok);
@@ -125,6 +133,8 @@ test('editing an equal split re-splits when the amount or the debtors change', (
 		manualSplits: {},
 		amountCents: 1002,
 		rotationOffset: 0,
+		currency: 'EUR',
+		locale: 'de' as const,
 		previousSplits,
 	});
 	assert.ok(changedAmount.ok);
@@ -138,6 +148,8 @@ test('editing an equal split re-splits when the amount or the debtors change', (
 		manualSplits: {},
 		amountCents: 1001,
 		rotationOffset: 0,
+		currency: 'EUR',
+		locale: 'de' as const,
 		previousSplits,
 	});
 	assert.ok(changedMembers.ok);
@@ -159,6 +171,8 @@ test('an equal split can be limited to chosen participants', () => {
 		manualSplits: {},
 		amountCents: 1001,
 		rotationOffset: 0,
+		currency: 'EUR',
+		locale: 'de' as const,
 		participantIds: ['b', 'c'],
 	});
 	assert.ok(result.ok);
@@ -177,6 +191,8 @@ test('an equal split without any usable participant is refused', () => {
 			manualSplits: {},
 			amountCents: 1000,
 			rotationOffset: 0,
+			currency: 'EUR',
+			locale: 'de' as const,
 			participantIds,
 		});
 		assert.deepEqual(result, { ok: false, reason: 'no_members' });
@@ -274,13 +290,13 @@ test('the shares reported as changed are exactly the ones the server refuses to 
 });
 
 test('isUnreadableShare flags only filled shares that cannot be read', () => {
-	assert.equal(isUnreadableShare('', 'de'), false);
-	assert.equal(isUnreadableShare('  ', 'de'), false);
-	assert.equal(isUnreadableShare(undefined, 'de'), false);
-	assert.equal(isUnreadableShare('5', 'de'), false);
-	assert.equal(isUnreadableShare('5,00', 'de'), false);
-	assert.equal(isUnreadableShare('abc', 'de'), true);
-	assert.equal(isUnreadableShare('-1', 'de'), true);
+	assert.equal(isUnreadableShare('', 'EUR', 'de'), false);
+	assert.equal(isUnreadableShare('  ', 'EUR', 'de'), false);
+	assert.equal(isUnreadableShare(undefined, 'EUR', 'de'), false);
+	assert.equal(isUnreadableShare('5', 'EUR', 'de'), false);
+	assert.equal(isUnreadableShare('5,00', 'EUR', 'de'), false);
+	assert.equal(isUnreadableShare('abc', 'EUR', 'de'), true);
+	assert.equal(isUnreadableShare('-1', 'EUR', 'de'), true);
 });
 
 test('a split by shares allocates by weight, skips empty members and rotates ties', () => {
@@ -290,6 +306,8 @@ test('a split by shares allocates by weight, skips empty members and rotates tie
 		manualSplits: { a: '2', b: '1', c: '' },
 		amountCents: 1000,
 		rotationOffset: 0,
+		currency: 'EUR',
+		locale: 'de' as const,
 	};
 	assert.deepEqual(buildSplitsFromForm(input), {
 		ok: true,
@@ -313,7 +331,14 @@ test('a split by shares allocates by weight, skips empty members and rotates tie
 });
 
 test('a split by shares refuses unreadable or missing weights and ignores moved-out members', () => {
-	const base = { splitMode: 'shares' as const, members, amountCents: 1000, rotationOffset: 0 };
+	const base = {
+		splitMode: 'shares' as const,
+		members,
+		amountCents: 1000,
+		rotationOffset: 0,
+		currency: 'EUR',
+		locale: 'de' as const,
+	};
 	for (const bad of ['x', '10', '1.5', '-1']) {
 		assert.deepEqual(buildSplitsFromForm({ ...base, manualSplits: { a: bad, b: '1' } }), {
 			ok: false,
@@ -368,6 +393,8 @@ test('a queued recurring template keeps its shares when its draft is edited and 
 			manualSplits: draft?.manualSplits as Record<string, string>,
 			amountCents,
 			rotationOffset: 0,
+			currency: 'EUR',
+			locale: 'de' as const,
 		});
 		assert.ok(result.ok);
 		assert.deepEqual(

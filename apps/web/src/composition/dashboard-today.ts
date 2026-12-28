@@ -1,4 +1,4 @@
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { formatShortDate, parseTimestamp } from '@/core/utils/time';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import { simplifyDebts } from '@/features/expenses/debt-reduction';
@@ -225,13 +225,15 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 				isPersonal: false,
 				entityId: recurring.id,
 				amountCents: recurring.amountCents,
-				currency: recurring.currency ?? 'EUR',
+				currency: normalizeCurrency(recurring.currency),
 				...(recurring.payer &&
 					recurring.nextDueAt && {
 						sum: {
 							key: 'home.today.recurringSum',
 							values: {
-								amount: formatEuroCents(recurring.amountCents, recurring.currency, { locale }),
+								amount: formatMoney(recurring.amountCents, normalizeCurrency(recurring.currency), {
+									locale,
+								}),
 								self: recurring.payer.isCurrentMember ? 'yes' : 'no',
 								name: recurring.payer.name,
 								due: dueLabel(recurring.nextDueAt, now),
@@ -261,7 +263,7 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 	for (const debt of simplifyDebts(balances)) {
 		const outgoing = debt.fromId === input.currentMemberId;
 		if (!outgoing && debt.toId !== input.currentMemberId) continue;
-		const currency = debt.currency ?? 'EUR';
+		const currency = normalizeCurrency(debt.currency);
 		const key = `settlement:${outgoing}:${currency}`;
 		const sum = debts.get(key) ?? { outgoing, currency, cents: 0, people: [] };
 		sum.cents += debt.cents;

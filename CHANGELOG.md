@@ -10,6 +10,13 @@ settled.
 
 ### Added
 
+- A flat can keep its books in its own currency, one of about 150. It is chosen when the flat is
+  created, and the admin can change it in the settings. Nothing is converted: amounts that are
+  already there stay in the currency they were entered in (euros for every existing flat), and after
+  a change old and new balances stand side by side and are settled separately. Imports keep the
+  currency named in the file. Native apps from earlier releases record in euros and show wrong
+  amounts in currencies without cents, such as the yen, so update them before a flat switches. The
+  same goes for the MCP server, which used to record in euros by default.
 - Native app 1.1.0: the Android app from manawg.com can get notifications. Turn them on under "Flat and
   account".
 - A new post offers templates for what everyone in the flat needs: Wi-Fi, bins, house rules, landlord
@@ -81,6 +88,11 @@ settled.
   anything else on the first visit.
 - The Docker image sends scripts and styles with Brotli, about 12 % less than with gzip, so a first visit
   over a slow connection is usable about 0.3 seconds earlier. There is nothing to set up.
+
+### Self-hosting
+
+Migration `0052` adds a currency to flats and fixed costs, both set to EUR. Apply it before starting
+the new version.
 
 ## [0.6.0] - 2026-12-28
 

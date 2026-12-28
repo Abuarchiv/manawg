@@ -137,9 +137,10 @@ export default {
 			description: 'Kısa bir açıklama yaz.',
 			dueMissing: 'Vade tarihi eksik.',
 			dueOutOfRange: 'En fazla bir yıl geride ve en fazla on yıl ileride bir tarih seç.',
-			amountPositive: '0 € üzerinde bir tutar gir, örneğin 12,50.',
-			amountDecimals: 'En fazla iki ondalık basamak.',
-			amountMax: 'Tutar en fazla 1.000.000 € olabilir.',
+			amountPositive: '{zero} üzerinde bir tutar gir, örn. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Tutarı ondalık basamak olmadan gir.} one {En fazla # ondalık basamak.} other {En fazla # ondalık basamak.}}',
+			amountMax: 'Tutar en fazla {max} olabilir.',
 			noMembers: 'Üye yok.',
 			invalidShare: 'En az bir pay geçersiz. Geçerli bir tutar gir veya alanı boş bırak.',
 			invalidWeight: 'En az bir kişi için 1 ile 9 arasında bir tam sayı gir.',
@@ -155,7 +156,6 @@ export default {
 		manual: 'Elle',
 		shares: 'Paylar',
 		weightHint: 'Her kişiye 1 ile 9 arasında bir ağırlık ver. Payı yoksa boş bırak.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'Payların toplamı genel tutara eşit olmalı.',
 		sumHint:
 			'Dağıtılan: {sum} / {total}, {state, select, match {tam uyuyor} short {{amount} eksik} other {{amount} fazla}}',
@@ -168,11 +168,11 @@ export default {
 		actionFallback: '{subject}. Birazdan tekrar dene.',
 		notOwner: 'Bunu yalnızca sabit gideri oluşturan kişi veya bir ev yöneticisi yapabilir.',
 		gone: 'Bu sabit gider artık yok. Listeyi yeniden yükle.',
-		euroOnly: 'Sabit giderler şu an yalnızca avro olarak destekleniyor.',
+		currencyFixed: 'Sabit giderin para birimi değiştirilemez. Onu sil ve yenisini oluştur.',
 		invalidRequest: 'İstek geçersiz.',
 		memberNotInWg: 'En az bir üye artık bu evde değil.',
 		paidByMustIncludeCaller:
-			'Tutarı, ödeyeni veya payları değiştirmek için ödeyen sen olmalısın ya da 0 € üzerinde bir payın olmalı.',
+			'Tutarı, ödeyeni veya payları değiştirmek için ödeyen sen olmalısın ya da sıfırdan büyük bir payın olmalı.',
 		changedSave:
 			'Bu sabit gider bu arada gider olarak eklendi veya değiştirildi. Liste yeniden yüklendi. Tekrar düzenle.',
 		changedAction:

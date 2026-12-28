@@ -143,6 +143,7 @@ export default {
 		titleCreate: 'Yeni ortak ev oluştur',
 		titleJoin: 'Davetle ortak eve katıl',
 		titleCreated: 'Ev oluşturuldu',
+		currency: 'Para birimi',
 		signInCreate: 'Giriş yap, ardından yeni evini oluşturabilirsin.',
 		signInInvite: 'Daveti kabul etmek için giriş yap.',
 		descCreate: 'Evine bir ad ver. Sonra ev arkadaşlarını davet edebilirsin.',

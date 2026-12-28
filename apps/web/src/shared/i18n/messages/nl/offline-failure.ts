@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Controleer de valuta',
-		detail: 'Uitgaven kunnen alleen in euro’s.',
+		detail: 'Deze valuta kan hier niet worden gebruikt.',
 	},
 	splitsInvalid: {
 		title: 'Controleer de verdeling',

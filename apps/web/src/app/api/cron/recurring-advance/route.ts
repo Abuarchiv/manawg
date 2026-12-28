@@ -32,6 +32,7 @@ interface DueRecurring {
 	description: string;
 	category: string;
 	amountCents: number;
+	currency: string;
 	intervalMonths: number;
 	nextDueAt: Date;
 	anchorAt: Date;
@@ -135,7 +136,7 @@ async function createExpenseForDueAt(
 					wgId: template.wgId,
 					paidByMemberId: template.paidByMemberId,
 					amountCents: template.amountCents,
-					currency: 'EUR',
+					currency: template.currency,
 					description: template.description,
 					category: template.category,
 					recurringExpenseId: template.id,
@@ -299,6 +300,7 @@ async function advanceDueTemplates(): Promise<NextResponse> {
 			description: recurringExpenses.description,
 			category: recurringExpenses.category,
 			amountCents: recurringExpenses.amountCents,
+			currency: recurringExpenses.currency,
 			intervalMonths: recurringExpenses.intervalMonths,
 			nextDueAt: recurringExpenses.nextDueAt,
 			anchorAt: recurringExpenses.anchorAt,
@@ -342,7 +344,7 @@ async function advanceDueTemplates(): Promise<NextResponse> {
 			metadata: {
 				recurringExpenseId: template.id,
 				amountCents: template.amountCents,
-				currency: 'EUR',
+				currency: template.currency,
 				description: template.description,
 			},
 		});
@@ -352,7 +354,7 @@ async function advanceDueTemplates(): Promise<NextResponse> {
 			payload: {
 				description: template.description,
 				amountCents: template.amountCents,
-				currency: 'EUR',
+				currency: template.currency,
 				expenseId,
 			},
 		});

@@ -165,7 +165,7 @@ export async function settleDebtPair(
 	tx: DbTransaction,
 	wgId: string,
 	callerId: string,
-	confirmation: SettlementConfirmation,
+	confirmation: SettlementConfirmation & { currency: string },
 ): Promise<WriteOutcome<unknown, SettlementOutcome>> {
 	const [activeCaller] = await tx
 		.select({ id: wgMembers.id })

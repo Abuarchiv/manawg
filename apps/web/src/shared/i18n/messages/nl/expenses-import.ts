@@ -33,7 +33,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Screenshot kiezen',
 			fallback: 'Afbeelding kiezen',
-			hint: 'Foto of schermafbeelding tot 10 MB, alleen bedragen in euro',
+			hint: 'Foto of schermafbeelding tot 10 MB, bedragen in de valuta van jullie huis',
 			change: 'Andere afbeelding kiezen',
 			running: 'De afbeelding wordt gelezen. Dit kan tot 30 seconden duren.',
 			summary: 'Resultaat controleren of verbeteren',
@@ -190,7 +190,7 @@ export default {
 		payerMissing: 'Betaler ontbreekt',
 		multiplePayers: 'Meerdere betalers, voer het handmatig in',
 		incomeUnsupported: 'Inkomsten, voer het handmatig in',
-		currencyUnsupported: 'Vreemde valuta, alleen EUR wordt geïmporteerd',
+		currencyUnsupported: 'Onbekende valuta',
 		fallback: 'Rij kan niet worden geïmporteerd',
 	},
 	warnings: {

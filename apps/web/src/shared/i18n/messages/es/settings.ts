@@ -9,9 +9,7 @@ export default {
 		access: 'Invitaciones, inicio de sesión y cuenta',
 		data: 'Exportar, importar y avisos legales',
 	},
-	error: {
-		title: 'Los ajustes no cargan ahora mismo',
-	},
+	error: { title: 'Los ajustes no cargan ahora mismo' },
 	actions: {
 		save: 'Guardar',
 		cancel: 'Cancelar',
@@ -57,6 +55,13 @@ export default {
 			adminOnly: 'Solo los admins pueden cambiar el nombre del piso.',
 			subject: 'No se ha podido cambiar el nombre del piso',
 		},
+	},
+	currency: {
+		label: 'Moneda',
+		note: 'Los importes ya apuntados conservan su moneda.',
+		saved: 'Moneda guardada.',
+		adminOnly: 'Solo el admin puede cambiar la moneda.',
+		errors: { subject: 'No se ha podido guardar la moneda' },
 	},
 	authFailure: {
 		credentials:

@@ -5,8 +5,10 @@ import { oldestExpenseDay, validateExpenseFields } from './expense-submit-valida
 const now = new Date(2026, 9, 30, 12);
 const fields = (occurredOn: string) => ({
 	description: 'Brot',
-	amountEuros: 5,
+	amountCents: 500,
 	amountText: '5',
+	currency: 'EUR',
+	locale: 'de' as const,
 	occurredOn,
 });
 

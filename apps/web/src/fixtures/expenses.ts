@@ -25,7 +25,7 @@ export function buildE2EExpenses(fixture: E2EWgFixture) {
 			wgId: fixture.id,
 			paidByMemberId: payer,
 			amountCents: entry.amountCents,
-			currency: 'EUR',
+			currency: fixture.currency,
 			description: entry.description,
 			category: entry.category,
 			imageUrl: null,

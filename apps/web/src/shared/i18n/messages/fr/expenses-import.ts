@@ -33,7 +33,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Choisir une capture d’écran',
 			fallback: 'Choisir une image',
-			hint: 'Photo ou capture d’écran jusqu’à 10\u00a0Mo, montants en euros uniquement',
+			hint: 'Photo ou capture d’écran jusqu’à 10\u00a0Mo, montants dans la devise de la coloc',
 			change: 'Choisir une autre image',
 			running: 'Lecture de l’image. Cela peut prendre jusqu’à 30 secondes.',
 			summary: 'Vérifie ou corrige le résultat',
@@ -190,7 +190,7 @@ export default {
 		payerMissing: 'Payeur manquant',
 		multiplePayers: 'Plusieurs payeurs, à saisir à la main',
 		incomeUnsupported: 'Revenu, à saisir à la main',
-		currencyUnsupported: 'Devise étrangère, seul l’EUR est importé',
+		currencyUnsupported: 'Devise inconnue',
 		fallback: 'Ligne impossible à importer',
 	},
 	warnings: {

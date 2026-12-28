@@ -1,6 +1,6 @@
 import { serverT } from '@/core/i18n/server-t';
 import { INVITE_VALID_DAYS, invitePath } from '@/core/utils/invite-token';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { listFormat } from '@/shared/i18n/intl';
 import { DEFAULT_LOCALE, type Locale } from '@/shared/i18n/locale';
 import { APP_ORIGIN, type MailBlock, type RenderedMail, renderBrandMail } from './brand-mail';
@@ -89,7 +89,7 @@ export function renderReminderMail(input: {
 	shareCode: string;
 	creditorName: string;
 	amountCents: number;
-	currency?: string;
+	currency: string;
 	oldestDebtAgeDays: number;
 	items: ReadonlyArray<{ description: string; date: string; cents: number }>;
 	unsubscribeUrl: string;
@@ -97,7 +97,7 @@ export function renderReminderMail(input: {
 }): RenderedMail {
 	const locale = input.locale ?? DEFAULT_LOCALE;
 	const t = serverT(locale, 'mail');
-	const money = (cents: number) => formatEuroCents(cents, input.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, input.currency, { locale });
 	const amount = money(input.amountCents);
 	const creditor = { creditor: input.creditorName };
 	const blocks: MailBlock[] = [
@@ -274,7 +274,7 @@ export function renderMoveOutMail(input: {
 		blocks.push({
 			kind: 'rows',
 			rows: input.balances.map((balance) => {
-				const money = formatEuroCents(balance.amount_cents, balance.currency, { locale });
+				const money = formatMoney(balance.amount_cents, balance.currency, { locale });
 				const owes = balance.direction === 'owes';
 				return {
 					label: t('moveOut.row', { direction: balance.direction, name: balance.name ?? unknown }),

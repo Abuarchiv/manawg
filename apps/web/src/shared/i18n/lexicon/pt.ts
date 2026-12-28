@@ -31,7 +31,7 @@ export default {
 		compounds: ['bolsa de água quente', 'bolsa térmica', 'bolsas térmicas'],
 		preserved: /passata|polpa de tomate|concentrado de tomate|tomate pelado|tomate em lata/,
 	},
-	money: { currencyWords: ['euro', 'euros', 'eur'] },
+	money: { currencyWords: { EUR: ['euro', 'euros', 'eur'] } },
 	dates: {
 		today: ['hoje'],
 		tomorrow: ['amanhã'],

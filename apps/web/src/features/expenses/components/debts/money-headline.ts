@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 
 export interface MoneyHeadline {
@@ -10,7 +11,7 @@ export interface MoneyHeadline {
 }
 
 export const debtKey = (debt: SimplifiedDebt): string =>
-	`${debt.currency ?? 'EUR'}-${debt.fromId}-${debt.toId}`;
+	`${debt.currency ?? DEFAULT_CURRENCY}-${debt.fromId}-${debt.toId}`;
 
 /**
  * The one sum on the stage. A member's simplified debts all point the same way within a currency,
@@ -23,7 +24,7 @@ export function moneyHeadline(
 ): MoneyHeadline | null {
 	const groups = new Map<string, MoneyHeadline>();
 	for (const debt of personal) {
-		const currency = debt.currency ?? 'EUR';
+		const currency = debt.currency ?? DEFAULT_CURRENCY;
 		const iOwe = debt.fromId === currentMemberId;
 		const key = `${currency}-${iOwe}`;
 		const group = groups.get(key) ?? { iOwe, cents: 0, currency, debts: [] };

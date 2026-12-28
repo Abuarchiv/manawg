@@ -44,7 +44,7 @@ const mutual = [
 ];
 
 test('mutual expenses settle as one pair when no single split fits the net amount', () => {
-	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA);
+	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA, 'EUR');
 	assert.equal(scope.netCents, 443);
 	assert.equal(scope.settleableCents, 443);
 	assert.equal(scope.remainingCents, 0);
@@ -68,7 +68,7 @@ test('pair settlement never touches splits that involve a third member', () => {
 		expense('e5', CEM, ANNA, [1000], '2026-09-05T10:00:00.000Z'),
 		expense('e6', BEN, CEM, [1000], '2026-09-06T10:00:00.000Z'),
 	];
-	const scope = selectSettlementScope(expenses, threeMembers, [], BEN, ANNA);
+	const scope = selectSettlementScope(expenses, threeMembers, [], BEN, ANNA, 'EUR');
 	assert.equal(scope.netCents, 443);
 	assert.deepEqual(
 		scope.splits.map((s) => s.id),
@@ -77,7 +77,7 @@ test('pair settlement never touches splits that involve a third member', () => {
 });
 
 test('settling both directions brings the pair balance to zero', () => {
-	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA);
+	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA, 'EUR');
 	const ids = new Set(scope.splits.map((s) => s.id));
 	const after = mutual.map((e) => ({
 		paidByMemberId: e.paidByMemberId,
@@ -96,7 +96,7 @@ test('pair settlement wins over a small greedy match', () => {
 		expense('e1', ANNA, BEN, [100, 4295], '2026-09-01T10:00:00.000Z'),
 		expense('e2', BEN, ANNA, [3852], '2026-09-02T10:00:00.000Z'),
 	];
-	const scope = selectSettlementScope(expenses, members, [], BEN, ANNA);
+	const scope = selectSettlementScope(expenses, members, [], BEN, ANNA, 'EUR');
 	assert.equal(scope.netCents, 543);
 	assert.equal(scope.settleableCents, 543);
 	assert.equal(scope.splits.length, 3);
@@ -104,14 +104,14 @@ test('pair settlement wins over a small greedy match', () => {
 
 test('a recorded payment keeps the pair settlement out', () => {
 	const payments = [{ fromMemberId: BEN, toMemberId: ANNA, amountCents: 100, currency: 'EUR' }];
-	const scope = selectSettlementScope(mutual, members, payments, BEN, ANNA);
+	const scope = selectSettlementScope(mutual, members, payments, BEN, ANNA, 'EUR');
 	assert.equal(scope.netCents, 343);
 	assert.equal(scope.settleableCents, 0);
 	assert.equal(scope.reason, 'no_direct_splits');
 });
 
 test('the offset flag is part of the confirmation contract', () => {
-	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA);
+	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA, 'EUR');
 	const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 	const review = {
 		fromMemberId: BEN,
@@ -146,8 +146,8 @@ test('splits of the same moment keep one order, whatever order the database retu
 	const at = '2026-09-01T10:00:00.000Z';
 	const a = expense('a', ANNA, BEN, [300], at);
 	const b = expense('b', ANNA, BEN, [200], at);
-	const forward = selectSettlementScope([a, b], members, [], BEN, ANNA);
-	const backward = selectSettlementScope([b, a], members, [], BEN, ANNA);
+	const forward = selectSettlementScope([a, b], members, [], BEN, ANNA, 'EUR');
+	const backward = selectSettlementScope([b, a], members, [], BEN, ANNA, 'EUR');
 	assert.deepEqual(
 		backward.splits.map((s) => s.id),
 		['a-0', 'b-0'],
@@ -162,6 +162,7 @@ test('a share of zero is never part of a settlement', () => {
 		[],
 		BEN,
 		ANNA,
+		'EUR',
 	);
 	assert.deepEqual(
 		scope.splits.map((s) => s.id),
@@ -179,6 +180,7 @@ test('a settled-up pair has an empty scope without a reason', () => {
 		[],
 		BEN,
 		ANNA,
+		'EUR',
 	);
 	assert.deepEqual(scope, {
 		currency: 'EUR',
@@ -194,7 +196,7 @@ test('direct splits win when they settle as much as the pair would', () => {
 		expense('e1', ANNA, BEN, [1000, 500], '2026-09-01T10:00:00.000Z'),
 		expense('e2', BEN, ANNA, [500], '2026-09-02T10:00:00.000Z'),
 	];
-	const scope = selectSettlementScope(expenses, members, [], BEN, ANNA);
+	const scope = selectSettlementScope(expenses, members, [], BEN, ANNA, 'EUR');
 	assert.equal(scope.settleableCents, 1000);
 	assert.deepEqual(
 		scope.splits.map((s) => [s.id, s.offset ?? false]),
@@ -203,7 +205,7 @@ test('direct splits win when they settle as much as the pair would', () => {
 });
 
 test('a review in another currency does not confirm the scope', () => {
-	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA);
+	const scope = selectSettlementScope(mutual, members, [], BEN, ANNA, 'EUR');
 	assert.ok(settlementScopeMatches({ ...scope, currency: 'EUR' }, scope));
 	assert.equal(settlementScopeMatches({ ...scope, currency: 'CHF' }, scope), false);
 });

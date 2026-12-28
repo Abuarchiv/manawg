@@ -119,7 +119,7 @@ function explicitDate(
 	// "mar. 19 h" is Tuesday at 19, not 19 March.
 	const anHour = ` ?${hourWordPattern(lexicons)}(?![\\p{L}\\p{N}])`;
 	// "Jan 2 Kisten", "Jan 5 Euro" count something.
-	const aCount = ` ?(?:[%€$]|${countedPattern(lexicons)})`;
+	const aCount = ` ?(?:[%€$£¥₺₩₹]|${countedPattern(lexicons)})`;
 	const year = '(?:,? ?(?<year>20\\d{2})(?![\\d:]))?';
 	const capitalized = lexicons.flatMap(({ dates }) => dates.capitalizedMonths);
 	const dayFirst = lexicons

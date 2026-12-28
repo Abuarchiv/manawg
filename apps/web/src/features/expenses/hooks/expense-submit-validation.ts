@@ -1,13 +1,14 @@
 import type { Missing } from '@/components/wg/SubmitButton';
-import { parseEuroAmount } from '@/core/utils/amount';
+import { parseAmount } from '@/core/utils/amount';
 import { todayInputValue } from '@/core/utils/local-date';
 import { MS_PER_DAY } from '@/core/utils/time';
 import {
-	AMOUNT_MAX_EUROS,
-	AMOUNT_MIN_EUROS,
+	AMOUNT_MAX_CENTS,
+	AMOUNT_MIN_CENTS,
 	amountError,
 	DESCRIPTION_MAX_LENGTH,
 	EXPENSE_MAX_AGE_DAYS,
+	isValidAmount,
 } from '@/features/expenses/expense-constants';
 import type { ExpenseFormFieldErrors } from '@/features/expenses/expense-types';
 import type { Locale } from '@/shared/i18n/locale';
@@ -16,28 +17,31 @@ import type { Locale } from '@/shared/i18n/locale';
 export function missingFields(
 	{ amountText, description }: { amountText: string; description: string },
 	splits: object | null,
+	currency: string,
 	locale: Locale,
 ): Missing | null {
-	const euros = parseEuroAmount(amountText, locale);
-	const noAmount = euros === null || euros < AMOUNT_MIN_EUROS;
+	const amount = parseAmount(amountText, currency, locale);
+	const noAmount = amount === null || amount < AMOUNT_MIN_CENTS;
 	if (!description.trim()) return noAmount ? 'amountDescription' : 'description';
 	if (noAmount) return 'amount';
-	return splits || euros > AMOUNT_MAX_EUROS ? null : 'split';
+	return splits || amount > AMOUNT_MAX_CENTS ? null : 'split';
 }
 
 /** Field errors of description and amount, shared by the expense form and the fixed-cost template form. */
 export function validateDescriptionAndAmount(input: {
 	description: string;
-	amountEuros: number | null;
+	amountCents: number | null;
 	amountText: string;
+	currency: string;
+	locale: Locale;
 }): ExpenseFormFieldErrors {
-	const { description, amountEuros, amountText } = input;
+	const { description, amountCents, amountText, currency, locale } = input;
 	const errors: ExpenseFormFieldErrors = {};
 	if (description.length === 0 || description.length > DESCRIPTION_MAX_LENGTH) {
 		errors.description = { key: 'expenses-form.validation.description' };
 	}
-	if (amountEuros === null || amountEuros < AMOUNT_MIN_EUROS || amountEuros > AMOUNT_MAX_EUROS) {
-		errors.amount = amountError(amountEuros, amountText);
+	if (!isValidAmount(amountCents)) {
+		errors.amount = amountError(amountCents, amountText, currency, locale);
 	}
 	return errors;
 }
@@ -58,8 +62,10 @@ export function oldestExpenseDay(now = new Date()): string {
 export function validateExpenseFields(
 	input: {
 		description: string;
-		amountEuros: number | null;
+		amountCents: number | null;
 		amountText: string;
+		currency: string;
+		locale: Locale;
 		occurredOn: string;
 	},
 	keptDay: string | null = null,

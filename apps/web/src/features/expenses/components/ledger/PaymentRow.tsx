@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { parseValidDate } from '@/core/utils/time';
 import { useMessage } from '@/shared/i18n/message';
 import { LEDGER_ROW } from './ExpenseRow';
@@ -58,7 +58,7 @@ export function PaymentRow({
 						)}
 					</span>
 					<span className="ml-auto text-body font-semibold whitespace-nowrap">
-						{formatEuroCents(payment.amountCents, payment.currency, { locale })}
+						{formatMoney(payment.amountCents, payment.currency, { locale })}
 					</span>
 				</span>
 			</button>

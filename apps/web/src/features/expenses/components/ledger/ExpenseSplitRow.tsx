@@ -8,8 +8,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import type { Member } from '@/components/wg/WgContextProvider';
-import { formatEuroInput, parseEuroAmount } from '@/core/utils/amount';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
+import { currencySign, formatMoney } from '@/core/utils/money';
+import { shareFieldStyle } from '@/features/expenses/components/AmountInput';
 import type { SplitMode } from '@/features/expenses/expense-form-draft';
 import {
 	defaultShareWeights,
@@ -97,7 +98,7 @@ export function ExpenseSplitRow({
 		.filter((member) =>
 			byWeight
 				? isUnreadableWeight(manualSplits[member.id])
-				: isUnreadableShare(manualSplits[member.id], locale),
+				: isUnreadableShare(manualSplits[member.id], currency, locale),
 		)
 		.map((member) => member.id);
 	// Without an unreadable field nothing is entered: the first field stands for it.
@@ -191,7 +192,7 @@ export function ExpenseSplitRow({
 											)}
 											{byWeight && share && (
 												<span className="block text-meta font-normal text-muted-foreground">
-													{formatEuroCents(share.amountCents, currency, { locale })}
+													{formatMoney(share.amountCents, currency, { locale })}
 												</span>
 											)}
 										</label>
@@ -209,17 +210,17 @@ export function ExpenseSplitRow({
 														member.id,
 														byWeight
 															? value.replace(/\D/g, '')
-															: typedAmount(value, previous, locale),
+															: typedAmount(value, previous, currency, locale),
 													);
 												}}
 												onBlur={(event) => {
 													if (byWeight) return;
-													const euros = parseEuroAmount(event.target.value, locale);
-													if (euros === null) return;
-													const formatted = formatEuroInput(euros, locale);
+													const amount = parseAmount(event.target.value, currency, locale);
+													if (amount === null) return;
+													const formatted = formatAmountInput(amount, currency, locale);
 													setManualSplits((previous) => ({ ...previous, [member.id]: formatted }));
 												}}
-												placeholder={byWeight ? '0' : tFields('amountPlaceholder')}
+												placeholder={byWeight ? '0' : formatAmountInput(0, currency, locale)}
 												disabled={disabled || movedOut}
 												enterKeyHint={index === splitCandidates.length - 1 ? 'done' : 'next'}
 												aria-label={
@@ -235,16 +236,20 @@ export function ExpenseSplitRow({
 												aria-describedby={invalid ? ERROR_ID : undefined}
 												className={cn(
 													'h-12 max-w-full text-lg font-semibold focus-visible:ring-inset aria-invalid:ring-inset',
-													byWeight ? 'w-16 px-2 text-center' : 'w-34 text-right',
-													!byWeight && (currency === 'EUR' ? 'pr-9' : 'pr-14'),
+													byWeight ? 'w-16 px-2 text-center' : 'text-right',
 												)}
+												style={
+													byWeight
+														? undefined
+														: shareFieldStyle(currencySign(currency, locale).sign, 9)
+												}
 											/>
 											{!byWeight && (
 												<span
 													aria-hidden
 													className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-medium text-muted-foreground"
 												>
-													{currency === 'EUR' ? '€' : currency}
+													{currencySign(currency, locale).sign}
 												</span>
 											)}
 										</span>
@@ -255,7 +260,7 @@ export function ExpenseSplitRow({
 								<FieldDescription className="pt-2">
 									{byWeight
 										? t('weightHint')
-										: t('zeroHint', { zero: formatEuroCents(0, currency, { locale }) })}
+										: t('zeroHint', { zero: formatMoney(0, currency, { locale }) })}
 								</FieldDescription>
 							)}
 						</div>

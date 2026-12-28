@@ -1,7 +1,8 @@
 import { serverT } from '@/core/i18n/server-t';
 import { formatDecimal } from '@/core/utils/amount';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { formatShortDate } from '@/core/utils/time';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import { choreDueBody, choreReminderText } from './chore-due-message';
@@ -55,9 +56,10 @@ export type PushT = ReturnType<typeof serverT<'push'>>;
 
 function money(amountCents: unknown, currency: unknown, locale: Locale): string {
 	const cents = typeof amountCents === 'number' ? amountCents : 0;
-	const code = typeof currency === 'string' && currency.trim().length > 0 ? currency : 'EUR';
+	const code =
+		typeof currency === 'string' && currency.trim().length > 0 ? currency : DEFAULT_CURRENCY;
 	// Replace non-breaking spaces (Intl uses U+00A0) with regular spaces for plain-text channels (push, SMS).
-	return formatEuroCents(cents, code, { locale }).replace(/\u00a0/g, ' ');
+	return formatMoney(cents, code, { locale }).replace(/\u00a0/g, ' ');
 }
 
 function text(value: unknown, fallback: string): string {

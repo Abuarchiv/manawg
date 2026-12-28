@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { CheckIcon } from '@/components/ui/icons';
 import { PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 
@@ -15,7 +16,7 @@ export function ExpensesPreview() {
 	const t = useTranslations('entry.preview.expenses');
 	const locale = useLocale() as Locale;
 	const [sharing, setSharing] = useState<readonly string[]>(PEOPLE);
-	const money = (cents: number) => formatEuroCents(cents, 'EUR', { locale });
+	const money = (cents: number) => formatMoney(cents, DEFAULT_CURRENCY, { locale });
 	const shareOf = (index: number) =>
 		Math.floor(PIZZA_CENTS / sharing.length) + (index < PIZZA_CENTS % sharing.length ? 1 : 0);
 	const toggle = (name: string) =>

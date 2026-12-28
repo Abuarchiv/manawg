@@ -139,9 +139,10 @@ export default {
 			description: 'Saisis une courte description.',
 			dueMissing: 'L’échéance est manquante.',
 			dueOutOfRange: 'Choisis une date au plus un an en arrière et au plus dix ans en avant.',
-			amountPositive: 'Saisis un montant supérieur à 0\u00a0€, par exemple 12,50.',
-			amountDecimals: 'Deux décimales au maximum.',
-			amountMax: 'Le montant ne peut pas dépasser 1\u00a0000\u00a0000\u00a0€.',
+			amountPositive: 'Saisis un montant supérieur à {zero}, p. ex. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Saisis le montant sans décimales.} one {# décimale au maximum.} other {# décimales au maximum.}}',
+			amountMax: 'Le montant ne peut pas dépasser {max}.',
 			noMembers: 'Il n’y a aucun membre.',
 			invalidShare:
 				'Au moins une part n’est pas valide. Saisis un montant valide ou laisse le champ vide.',
@@ -158,7 +159,6 @@ export default {
 		manual: 'Manuelle',
 		shares: 'Parts',
 		weightHint: 'Donne à chaque personne un poids de 1 à 9. Laisse vide si elle n’a aucune part.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'La somme des parts doit être égale au montant total.',
 		sumHint:
 			'{sum} répartis sur {total}, {state, select, match {le compte est bon} short {il reste {amount}} other {{amount} en trop}}',
@@ -172,11 +172,12 @@ export default {
 		notOwner:
 			'Seuls la personne qui a créé ces frais fixes ou un admin de la coloc peuvent le faire.',
 		gone: 'Ces frais fixes n’existent plus. Recharge la liste.',
-		euroOnly: 'Pour l’instant, les frais fixes ne sont pris en charge qu’en euros.',
+		currencyFixed:
+			'La devise de frais fixes ne peut pas être changée. Supprime-les et crée-les à nouveau.',
 		invalidRequest: 'La demande n’était pas valide.',
 		memberNotInWg: 'Au moins un membre ne fait plus partie de cette coloc.',
 		paidByMustIncludeCaller:
-			'Pour modifier le montant, le payeur ou les parts, tu dois payer toi-même ou avoir une part supérieure à 0\u00a0€.',
+			'Pour modifier le montant, le payeur ou les parts, tu dois payer toi-même ou avoir une part supérieure à zéro.',
 		changedSave:
 			'Ces frais fixes ont été enregistrés comme dépense ou modifiés entre-temps. La liste a été rechargée. Modifie-les de nouveau.',
 		changedAction:

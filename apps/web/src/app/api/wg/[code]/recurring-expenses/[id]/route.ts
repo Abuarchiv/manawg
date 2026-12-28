@@ -78,9 +78,6 @@ export const PATCH = withWgRoute<{ id: string }>(
 		});
 		if (!parsed.ok) return parsed.response;
 
-		if (parsed.data.currency !== undefined && parsed.data.currency !== 'EUR') {
-			return badRequest('recurring_currency_unsupported');
-		}
 		const hasAnyField = hasEditFields(parsed.data) || parsed.data.paused !== undefined;
 		if (!hasAnyField) return badRequest('invalid_body');
 		const auth = await requireWgMember(req, code);

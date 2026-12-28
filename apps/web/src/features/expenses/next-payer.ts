@@ -2,16 +2,17 @@ import { computeNetBalances } from './debt-reduction';
 import type { ExpensePaymentInput } from './expense-payment-input';
 
 const MIN_EXPENSES = 3;
-/** Below this difference to the next person nobody is clearly behind. */
+/** Nobody is clearly behind below this difference to the next person: 10 euros, but little in dong. */
 const CLEAR_GAP_CENTS = 1000;
 
 /**
- * The flatmate whose euro balance is clearly the lowest, or null. The balance is what they paid
- * minus their shares, after recorded payments.
+ * The flatmate whose balance in the flat's currency is clearly the lowest, or null. The balance is
+ * what they paid minus their shares, after recorded payments.
  */
 export function furthestBehind(
 	expenses: Parameters<typeof computeNetBalances>[0],
 	members: ReadonlyArray<{ id: string; name: string; active: boolean }>,
+	currency: string,
 	payments: readonly ExpensePaymentInput[] = [],
 ): { memberId: string; name: string } | null {
 	if (expenses.length < MIN_EXPENSES) return null;
@@ -21,7 +22,7 @@ export function furthestBehind(
 		members.map(({ id, name }) => ({ id, name, color: null })),
 		payments,
 	)
-		.filter((balance) => balance.currency === 'EUR' && living.has(balance.memberId))
+		.filter((balance) => balance.currency === currency && living.has(balance.memberId))
 		.sort((a, b) => a.cents - b.cents);
 	if (!lowest || !next || lowest.cents >= 0 || next.cents - lowest.cents < CLEAR_GAP_CENTS) {
 		return null;

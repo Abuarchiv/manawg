@@ -138,9 +138,10 @@ export default {
 			description: 'Escribe una descripción breve.',
 			dueMissing: 'Falta la fecha de vencimiento.',
 			dueOutOfRange: 'Elige una fecha como mucho un año atrás y como mucho diez años adelante.',
-			amountPositive: 'Introduce un importe superior a 0\u00a0€, por ejemplo 12,50.',
-			amountDecimals: 'Como máximo dos decimales.',
-			amountMax: 'El importe no puede superar 1.000.000\u00a0€.',
+			amountPositive: 'Introduce un importe superior a {zero}, p. ej. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Introduce el importe sin decimales.} one {Como máximo # decimal.} other {Como máximo # decimales.}}',
+			amountMax: 'El importe puede ser como máximo {max}.',
 			noMembers: 'No hay miembros.',
 			invalidShare:
 				'Al menos una parte no es válida. Introduce un importe válido o deja el campo vacío.',
@@ -157,7 +158,6 @@ export default {
 		manual: 'Manual',
 		shares: 'Partes',
 		weightHint: 'Da a cada persona un peso de 1 a 9. Déjalo vacío si no participa.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'Las partes deben sumar el importe total.',
 		sumHint:
 			'Asignado {sum} de {total}, {state, select, match {coincide} short {{amount} sin asignar} other {{amount} de más}}',
@@ -170,11 +170,11 @@ export default {
 		actionFallback: '{subject}. Inténtalo de nuevo en un momento.',
 		notOwner: 'Solo quien creó este gasto fijo o un administrador del piso puede hacerlo.',
 		gone: 'Este gasto fijo ya no existe. Recarga la lista.',
-		euroOnly: 'Por ahora los gastos fijos solo se admiten en euros.',
+		currencyFixed: 'La moneda de un gasto fijo no se puede cambiar. Elimínalo y crea uno nuevo.',
 		invalidRequest: 'La solicitud no era válida.',
 		memberNotInWg: 'Al menos un miembro ya no está en este piso.',
 		paidByMustIncludeCaller:
-			'Para cambiar el importe, quien paga o las partes, tienes que ser quien paga o tener una parte superior a 0 €.',
+			'Para cambiar el importe, quien paga o las partes, tienes que ser quien paga o tener una parte superior a cero.',
 		changedSave:
 			'Este gasto fijo se ha registrado como gasto o se ha modificado entretanto. Se ha recargado la lista. Vuelve a editarlo.',
 		changedAction:

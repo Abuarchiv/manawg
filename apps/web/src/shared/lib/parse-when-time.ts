@@ -64,7 +64,9 @@ export function timeOfDay(
 	// Another language's containers are ordinary words: "um 19 net", "a las 9 barra libre".
 	const notAnHour = countedPattern(lexicons, lexicons.slice(0, 1));
 	// Behind a number that is an hour: no other word, no further digits, nothing counted.
-	const ends = (counted: string) => `(?![\\p{L}\\p{N}%€$]|[.,:/]\\d| ?(?:[%€$]|${counted}))`;
+	// Named one by one: "¤" masks words and is a currency symbol too.
+	const ends = (counted: string) =>
+		`(?![\\p{L}\\p{N}%€$£¥₺₩₹]|[.,:/]\\d| ?(?:[%€$£¥₺₩₹]|${counted}))`;
 	const hourEnds = ends(notAnHour);
 	const hour = '(?<![\\d.,:/])(?<hour>\\d{1,2})';
 	// "19-21 Uhr" and "19 bis 21 Uhr" start at 19. "und" needs "zwischen" right before the hour.
@@ -83,7 +85,7 @@ export function timeOfDay(
 	const joiner = `(?<!${dayMarkers} \\d{1,2})(?: ?[-–] ?| ${joiners} |(?<=${between} \\d{1,2}) ${and} |(?<=(?:${rangeFrom} \\d{1,2}|[:.h]\\d{2})) ${weakJoiners} )`;
 	const until = `(?:${joiner}(?<until>\\d{1,2})(?:[:.]\\d{2})?)?`;
 	// "19 Uhr 30" and "19 h 30", but not "2h 30" or "19 Uhr 30 Euro".
-	const spoken = `(?:(?:(?<=\\p{L}{3})|(?<=\\d h)) (?<spoken>[0-5]\\d)(?![\\p{L}\\p{N}]|[.,:]\\d| ?(?:[%€$]|${notAnHour})))?`;
+	const spoken = `(?:(?:(?<=\\p{L}{3})|(?<=\\d h)) (?<spoken>[0-5]\\d)(?![\\p{L}\\p{N}]|[.,:]\\d| ?(?:[%€$£¥₺₩₹]|${notAnHour})))?`;
 	// "abend um 8", "Samstagabend Kino um 8", "7 tonight": the words stand right by the hour.
 	// Behind it, only a day may stand in between: "6:30 tomorrow evening".
 	const days = alternation([

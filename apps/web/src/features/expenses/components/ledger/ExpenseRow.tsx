@@ -5,7 +5,7 @@ import { memo, useState } from 'react';
 import { CheckIcon, ClockIcon, PencilIcon, ReceiptIcon, TrashIcon } from '@/components/ui/icons';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { parseValidDate } from '@/core/utils/time';
 import { hasSettledShares } from '@/features/expenses/expense-delete-guard';
 import { getExpenseImpact } from '@/features/expenses/expense-impact';
@@ -73,7 +73,7 @@ export const ExpenseRow = memo(function ExpenseRow({
 	const locale = useLocale();
 	const t = useTranslations('expenses.row');
 	const message = useMessage();
-	const money = (cents: number) => formatEuroCents(cents, expense.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, expense.currency, { locale });
 	const [fresh] = useState(() => Date.now() - Date.parse(expense.createdAt) < FRESH_MS);
 	const locked = isLocked(expense, pendingIds);
 	const isPayer = expense.paidByMemberId === currentMemberId;

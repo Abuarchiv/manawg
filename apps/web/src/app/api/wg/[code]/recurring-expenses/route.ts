@@ -59,7 +59,7 @@ const createRecurringSchema = z.object({
 	description: expenseDescriptionSchema,
 	category: expenseCategorySchema,
 	amountCents: expenseAmountSchema,
-	currency: currencySchema.optional().default('EUR'),
+	currency: currencySchema.optional(),
 	paidByMemberId: z.string().uuid(),
 	intervalMonths: z.number().int().min(1).max(RECURRING_INTERVAL_MAX_MONTHS).default(1),
 	nextDueAt: recurringDueAtSchema,
@@ -114,7 +114,6 @@ export const POST = withWgRoute('recurring-expenses POST', async (req, { code })
 	if (input.anchorAt !== undefined && !isRecurringAnchorAllowed(input.anchorAt, input.nextDueAt)) {
 		return badRequest('due_date_invalid');
 	}
-	if (input.currency !== 'EUR') return badRequest('recurring_currency_unsupported');
 	const splitCheck = validateSplits(input.amountCents, input.splits);
 	if (!splitCheck.ok) {
 		return badRequest(splitValidationErrorCode(splitCheck.reason));
@@ -176,6 +175,7 @@ export const POST = withWgRoute('recurring-expenses POST', async (req, { code })
 						description: input.description,
 						category: input.category,
 						amountCents: input.amountCents,
+						currency: input.currency ?? wg.currency,
 						intervalMonths: input.intervalMonths,
 						nextDueAt: berlinNoonOf(input.nextDueAt),
 						anchorAt: berlinNoonOf(input.anchorAt ?? input.nextDueAt),
@@ -202,7 +202,7 @@ export const POST = withWgRoute('recurring-expenses POST', async (req, { code })
 				metadata: {
 					description: template.description,
 					amountCents: template.amountCents,
-					currency: 'EUR',
+					currency: template.currency,
 					intervalMonths: template.intervalMonths,
 					nextDueAt: template.nextDueAt.toISOString(),
 					splitCount: input.splits.length,
@@ -231,9 +231,6 @@ export const PATCH = withWgRoute('recurring-expenses PATCH', async (req, { code 
 	});
 	if (!parsed.ok) return parsed.response;
 	const edit = parsed.data;
-	if (edit.currency !== undefined && edit.currency !== 'EUR') {
-		return badRequest('recurring_currency_unsupported');
-	}
 	const isTemplateUpdate = hasEditFields(edit) || edit.paused !== undefined;
 	if (isTemplateUpdate && edit.splits) {
 		// amountCents may be omitted on a partial update (kept from the template); the splits'

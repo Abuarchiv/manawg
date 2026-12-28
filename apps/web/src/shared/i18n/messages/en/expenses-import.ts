@@ -33,7 +33,7 @@ export default {
 		screenshot: {
 			ariaLabel: 'Choose screenshot',
 			fallback: 'Choose image',
-			hint: 'Photo or screenshot up to 10 MB, euro amounts only',
+			hint: 'Photo or screenshot up to 10 MB, amounts in your flat’s currency',
 			change: 'Choose another image',
 			running: 'Reading the image. This can take up to 30 seconds.',
 			summary: 'Check or correct the result',
@@ -185,7 +185,7 @@ export default {
 		payerMissing: 'Payer missing',
 		multiplePayers: 'Several payers, enter it by hand',
 		incomeUnsupported: 'Income, enter it by hand',
-		currencyUnsupported: 'Foreign currency, only EUR is imported',
+		currencyUnsupported: 'Unknown currency',
 		fallback: 'Row cannot be imported',
 	},
 	warnings: {

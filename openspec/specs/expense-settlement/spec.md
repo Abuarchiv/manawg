@@ -25,6 +25,12 @@ The system SHALL send the notification event `expense.debt_settled` to the count
 
 Balance lists SHALL omit zero rows, showing one "ausgeglichen" entry per active member without balance and moved-out members only with a balance. Reminder messages SHALL always carry the debt currency.
 
+Balances, settlement suggestions, cash payments and reminders SHALL be kept per currency. Amounts of different currencies SHALL NOT be added, netted or converted.
+
 #### Scenario: Moved-out member without balance
 - **WHEN** a moved-out member has no open balance
 - **THEN** the member SHALL NOT appear in the balance list
+
+#### Scenario: Open debts when the flat switches currency
+- **WHEN** a flat with open EUR debts changes to CHF and records a CHF expense
+- **THEN** the EUR and CHF balances SHALL be shown and settled separately

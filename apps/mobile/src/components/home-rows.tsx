@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import type { TodayImportantItem } from '@/composition/dashboard-today';
 import type { Story } from '@/composition/stories';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { relativeTimeMessage } from '@/core/utils/time';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
@@ -81,7 +81,7 @@ function TodayRow({
 	const sum =
 		item.amountCents === undefined
 			? undefined
-			: formatEuroCents(Math.abs(item.amountCents), item.currency, { locale });
+			: formatMoney(Math.abs(item.amountCents), normalizeCurrency(item.currency), { locale });
 	const go =
 		item.kind === 'chore'
 			? () => router.navigate('/chores')
@@ -276,7 +276,7 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 							/>
 							{story.amountCents === undefined ? null : (
 								<Typography variant="amount">
-									{formatEuroCents(story.amountCents, story.currency ?? 'EUR', { locale })}
+									{formatMoney(story.amountCents, normalizeCurrency(story.currency), { locale })}
 								</Typography>
 							)}
 						</Row>

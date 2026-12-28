@@ -66,6 +66,9 @@ export function LoginClient({
 		setCreatorName,
 		inviteLink,
 		setInviteLink,
+		currency,
+		pickedCurrency,
+		setPickedCurrency,
 		interactive,
 		resetDraft,
 	} = useStartDraft();
@@ -91,7 +94,7 @@ export function LoginClient({
 	useEffect(() => {
 		if (invalidField === 'creatorName' && creatorName.trim()) clearError();
 	}, [creatorName, invalidField, clearError]);
-	useSaveStartDraft({ interactive, step, wgName, creatorName });
+	useSaveStartDraft({ interactive, step, wgName, creatorName, pickedCurrency });
 	const { goTo, goBack } = useStepHistory({
 		interactive,
 		step,
@@ -132,6 +135,7 @@ export function LoginClient({
 	const { createdWg, setCreatedWg, createWg } = useCreateWg({
 		wgName,
 		creatorName,
+		currency,
 		setStep: goTo,
 		busyRef,
 		setBusy,
@@ -313,6 +317,8 @@ export function LoginClient({
 				<CreateStep
 					wgName={wgName}
 					onWgNameChange={setWgName}
+					currency={currency}
+					onCurrencyChange={setPickedCurrency}
 					creatorName={creatorName}
 					nameSettled={nameSettled}
 					onCreatorNameChange={setCreatorName}

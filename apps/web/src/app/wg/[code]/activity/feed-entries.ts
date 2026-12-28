@@ -5,7 +5,7 @@ import {
 } from '@/composition/activity';
 import type { RenderContext } from '@/core/audit-messages';
 import { formatDecimal } from '@/core/utils/amount';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import type { Thing } from '@/shared/things';
 import { type Area, areaOf, type Bundled, type Deed, deedOf, thingOf } from './feed-areas';
@@ -157,7 +157,8 @@ export function buildFeed(
 	);
 	const query = search.trim().toLocaleLowerCase(locale);
 	const selfOf = (item: ActivityItem) => (item.memberId === currentMemberId ? 'yes' : 'no');
-	const money = (cents: number, currency?: string) => formatEuroCents(cents, currency, { locale });
+	const money = (cents: number, currency?: string) =>
+		formatMoney(cents, normalizeCurrency(currency), { locale });
 
 	/** What was taken out in all these rows together, if each of them knows it. */
 	function takenOut(rows: readonly ActivityItem[]) {

@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { ChangedSettledShare } from '@/features/expenses/expense-split-input';
 import type { MemberRef } from '@/shared/lib/member-types';
 import { SETTLED_ALERT_ID } from './save-blocker';
@@ -33,12 +33,10 @@ export function SettledShareAlert({
 							name:
 								members.find((member) => member.id === share.debtorMemberId)?.name ??
 								tCommon('unknownPerson'),
-							previous: formatEuroCents(share.previousCents, currency, { locale }),
+							previous: formatMoney(share.previousCents, currency, { locale }),
 							removed: share.nextCents === null ? 'yes' : 'other',
 							next:
-								share.nextCents === null
-									? ''
-									: formatEuroCents(share.nextCents, currency, { locale }),
+								share.nextCents === null ? '' : formatMoney(share.nextCents, currency, { locale }),
 						})}
 					</span>
 				))}

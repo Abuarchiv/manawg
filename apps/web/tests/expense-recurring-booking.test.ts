@@ -17,6 +17,7 @@ const template = {
 	description: 'Miete',
 	category: 'housing' as const,
 	amountCents: 100,
+	currency: 'EUR',
 	intervalMonths: 1,
 	nextDueAt: DUE,
 	anchorAt: DUE,
@@ -83,7 +84,7 @@ const input = {
 	wgId: WG,
 	paidByMemberId: 'member-1',
 	amountCents: 100,
-	currency: 'EUR',
+	flatCurrency: 'EUR',
 	description: 'Miete',
 	category: 'housing' as const,
 	imageUrl: null,
@@ -157,4 +158,27 @@ test('a booking built from the current template version goes through', async () 
 	});
 	assert.ok(outcome.context && 'created' in outcome.context);
 	assert.equal(state.updates.length, 1);
+});
+
+test("a booking stays in the template's currency after the flat switched", async () => {
+	state.updates = [];
+	state.casMatches = true;
+	const booking = { id: template.id, expectedDueAt: DUE };
+	const outcome = await writeExpense(fakeTx(), {
+		...input,
+		flatCurrency: 'CHF',
+		recurring: booking,
+	});
+	assert.ok(outcome.context && 'created' in outcome.context);
+	assert.equal(outcome.context.created.currency, 'EUR');
+	await assert.rejects(
+		writeExpense(fakeTx(), { ...input, currency: 'CHF', recurring: booking }),
+		(err: unknown) => err instanceof TransactionAbort && err.code === 'currency_invalid',
+	);
+});
+
+test("an expense without a currency is in the flat's", async () => {
+	const outcome = await writeExpense(fakeTx(), { ...input, flatCurrency: 'JPY' });
+	assert.ok(outcome.context && 'created' in outcome.context);
+	assert.equal(outcome.context.created.currency, 'JPY');
 });

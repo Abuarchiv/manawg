@@ -1,6 +1,8 @@
 // In-memory WGs, dashboard and chat for the database-free Playwright build.
+
 import type { DashboardData } from '@/composition/dashboard-data';
 import type { wgChatMessages } from '@/core/db';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 
 export const E2E_EXISTING_WG = {
 	id: '989ac820-58b7-431f-9c65-28721264f333',
@@ -25,6 +27,16 @@ export const E2E_CREATED_WG = {
 	},
 } as const;
 
+/** A flat in a currency without decimals. */
+export const E2E_YEN_WG = {
+	id: '6a1f4c52-9b0e-4f57-8c3d-2e7a5d90b1c4',
+	shareCode: 'YENYEN22',
+	member: {
+		id: '41d9c7a8-5e26-4b0f-a3c1-7f8e2d6b9a05',
+		color: '#0ea5e9',
+	},
+} as const;
+
 export const E2E_CHORE_ID = 'dc02a93f-59f6-4cf9-80a7-53d4a407cb49';
 export const E2E_RECURRING_EXPENSE_ID = 'a1ef32d5-d40a-4df2-9977-7684dce7df3f';
 
@@ -36,6 +48,7 @@ export interface E2EWgFixture {
 	id: string;
 	name: string;
 	shareCode: string;
+	currency: string;
 	members: Array<{ id: string; name: string; color: string | null }>;
 }
 
@@ -45,6 +58,7 @@ export function getE2EWgFixture(code: string): E2EWgFixture | null {
 			id: E2E_EXISTING_WG.id,
 			name: E2E_EXISTING_WG.name,
 			shareCode: E2E_EXISTING_WG.shareCode,
+			currency: DEFAULT_CURRENCY,
 			members: [
 				E2E_EXISTING_WG.member,
 				{ id: '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55', name: 'Mina', color: '#0f766e' },
@@ -57,7 +71,21 @@ export function getE2EWgFixture(code: string): E2EWgFixture | null {
 			id: E2E_CREATED_WG.id,
 			name: 'Smoke Test WG',
 			shareCode: E2E_CREATED_WG.shareCode,
+			currency: DEFAULT_CURRENCY,
 			members: [{ ...E2E_CREATED_WG.member, name: 'Smoke Tester' }],
+		};
+	}
+
+	if (code === E2E_YEN_WG.shareCode) {
+		return {
+			id: E2E_YEN_WG.id,
+			name: 'Yen WG',
+			shareCode: E2E_YEN_WG.shareCode,
+			currency: 'JPY',
+			members: [
+				{ ...E2E_YEN_WG.member, name: 'Yuki' },
+				{ id: '9c3e5b17-0d4a-4c86-b2f9-18a6e4d7c350', name: 'Ren', color: '#0f766e' },
+			],
 		};
 	}
 
@@ -79,7 +107,7 @@ export function buildE2EDashboardData(code: string): DashboardData {
 				memberId: actor.id,
 				memberName: actor.name,
 				color: actor.color,
-				currency: 'EUR',
+				currency: DEFAULT_CURRENCY,
 				paidCents: 3290,
 				owedCents: 0,
 				balanceCents: 3290,
@@ -87,7 +115,7 @@ export function buildE2EDashboardData(code: string): DashboardData {
 		],
 		spendByDay: Array.from({ length: 14 }, (_, idx) => ({
 			date: new Date(now - (13 - idx) * day).toISOString().slice(0, 10),
-			currency: 'EUR',
+			currency: DEFAULT_CURRENCY,
 			cents: idx === 13 ? 3290 : 0,
 		})),
 		totalSpendByCurrency: { EUR: 3290 },
@@ -123,7 +151,7 @@ export function buildE2EDashboardData(code: string): DashboardData {
 				description: 'Internet',
 				authorMemberId: actor.id,
 				amountCents: 3290,
-				currency: 'EUR',
+				currency: DEFAULT_CURRENCY,
 				nextDueAt: new Date(now - day).toISOString(),
 				payer: { name: actor.name, isCurrentMember: true },
 			},

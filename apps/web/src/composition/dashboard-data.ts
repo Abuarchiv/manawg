@@ -165,7 +165,7 @@ export async function loadDashboardData(
 					description: item.description,
 					authorMemberId: item.createdByMemberId,
 					amountCents: item.amountCents,
-					currency: 'EUR',
+					currency: item.currency,
 					nextDueAt: item.nextDueAt.toISOString(),
 					...(payer && {
 						payer: { name: payer.name, isCurrentMember: payer.id === currentMemberId },

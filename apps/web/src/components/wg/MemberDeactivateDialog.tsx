@@ -17,7 +17,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { isRateLimited } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 
@@ -37,7 +37,7 @@ export interface OpenDebt {
 	toId: string;
 	toName: string;
 	cents: number;
-	currency?: string;
+	currency: string;
 }
 
 /** From whose view the sentence about a debt is told: yours, or that of someone looking on. */
@@ -221,7 +221,7 @@ export function MemberDeactivateDialog({
 											})}
 										</span>
 										<span className="ml-auto shrink-0 text-body font-semibold">
-											{formatEuroCents(cents, currency, { locale })}
+											{formatMoney(cents, currency, { locale })}
 										</span>
 									</li>
 								))}

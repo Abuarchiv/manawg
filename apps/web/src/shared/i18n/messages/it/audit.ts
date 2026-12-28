@@ -138,5 +138,6 @@ export default {
 		everyMonths: '{months, plural, =1 {ogni mese} other {ogni # mesi}}',
 		nextDue: 'prossima scadenza {date}',
 		renamed: '«{before}» ora si chiama «{after}»',
+		currencyChanged: 'valuta {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

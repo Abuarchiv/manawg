@@ -9,11 +9,14 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { CurrencyRow } from '@/components/wg/CurrencyRow';
 import { NAME_MAX, type StartField, WG_NAME_MAX } from './start-flow';
 
 interface CreateStepProps {
 	wgName: string;
 	onWgNameChange: (value: string) => void;
+	currency: string;
+	onCurrencyChange: (currency: string) => void;
 	creatorName: string;
 	/** True once the account-name lookup has answered; the name row waits for it so it does not jump. */
 	nameSettled: boolean;
@@ -28,6 +31,8 @@ interface CreateStepProps {
 export function CreateStep({
 	wgName,
 	onWgNameChange,
+	currency,
+	onCurrencyChange,
 	creatorName,
 	nameSettled,
 	onCreatorNameChange,
@@ -95,6 +100,13 @@ export function CreateStep({
 				) : (
 					<Skeleton className="h-12 w-full rounded-full" />
 				)}
+				<CurrencyRow
+					id="wg-currency"
+					label={t('currency')}
+					value={currency}
+					onChange={onCurrencyChange}
+					disabled={busy}
+				/>
 			</FieldGroup>
 			{error && !invalidField && <ErrorBox id="create-wg-form-error">{error}</ErrorBox>}
 			<Button type="submit" variant="plate" size="lg" disabled={busy}>

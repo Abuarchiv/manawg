@@ -7,7 +7,7 @@ import { ThingTile } from '@/components/ui/thing';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SectionHead } from '@/components/wg/SectionHead';
 import { RowButton } from '@/components/wg/settings/rows';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { RecurringRow } from '@/features/expenses/components/recurring/RecurringRow';
 import type { MemberOption, RecurringExpense } from '@/features/expenses/expense-types';
@@ -111,7 +111,7 @@ function MonthlyPart({ items, memberId }: { items: RecurringExpense[]; memberId:
 	const locale = useLocale();
 	if (items.length === 0) return null;
 	const perMonth = (cents: number, item: RecurringExpense) =>
-		formatEuroCents(Math.round(cents / item.intervalMonths), item.currency, { locale });
+		formatMoney(Math.round(cents / item.intervalMonths), item.currency, { locale });
 	return (
 		<div className="flex flex-col gap-1.5 text-meta text-pretty text-muted-foreground">
 			{items.length > CALCULATIONS_SHOWN ? (

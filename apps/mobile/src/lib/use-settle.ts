@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { mutationError } from '@/core/http/error-codes';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { settlementError } from '@/features/expenses/components/debts/settlement-errors';
 import type { ReminderHistoryItem } from '@/features/expenses/expense-types';
 import { canSendReminder, REMINDER_COOLDOWN_HOURS } from '@/features/expenses/reminders';
@@ -121,7 +121,7 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 				show({
 					text: t('native.settleRecorded', {
 						direction: debt.owed ? 'incoming' : 'outgoing',
-						amount: formatEuroCents(payment.amountCents, debt.currency, { locale }),
+						amount: formatMoney(payment.amountCents, debt.currency, { locale }),
 						name: debt.name,
 					}),
 					action: { label: t('shell.ui.undo'), onPress: () => void undo(payment.paymentId) },

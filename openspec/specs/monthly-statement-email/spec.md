@@ -33,7 +33,7 @@ On Berlin day 1 of a month the system SHALL send each eligible member one statem
 The system SHALL skip a member when the mail would carry no actionable information.
 
 #### Scenario: Quiet month
-- **WHEN** the WG has no EUR expenses in the month
+- **WHEN** the WG has no expenses in the month, in any currency
 - **THEN** no member of that WG receives a mail
 
 #### Scenario: Member did not take part
@@ -78,7 +78,7 @@ The figures in the mail SHALL be computed by `buildMonthlyStatement` at send tim
 
 #### Scenario: Settled month
 - **WHEN** the member has no open balance in any month or currency as of send time
-- **THEN** the status reads "Alles ausgeglichen 0,00 €" in green
+- **THEN** the status reads "Alles ausgeglichen" with zero in the flat's currency, in green
 
 #### Scenario: Open balance
 - **WHEN** the member has an open balance as of send time in any month or currency
@@ -94,6 +94,14 @@ The figures in the mail SHALL be computed by `buildMonthlyStatement` at send tim
 #### Scenario: Expense added after sending
 - **WHEN** an expense for the month is added after the mail went out
 - **THEN** no new mail is sent; the linked in-app statement shows the updated figures
+
+### Requirement: Statements keep currencies apart
+
+The in-app statement, print view, PDF and mail SHALL report totals, shares and balances per currency, the flat's currency first and the others by code, and SHALL NOT add or convert them. A month with several currencies SHALL repeat the money sections under each currency's name; a month without expenses SHALL show zero in the flat's currency.
+
+#### Scenario: Month of the currency change
+- **WHEN** a month holds EUR and CHF expenses
+- **THEN** the statement SHALL show each currency with its own total and shares
 
 ### Requirement: Mail transport and dry-run boundaries are explicit
 

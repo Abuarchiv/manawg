@@ -151,6 +151,7 @@ export default {
 		titleCreate: 'Nieuw huis aanmaken',
 		titleJoin: 'Deelnemen met een uitnodiging',
 		titleCreated: 'Huis aangemaakt',
+		currency: 'Valuta',
 		signInCreate: 'Log in, daarna maak je je nieuwe huis aan.',
 		signInInvite: 'Log in om de uitnodiging te accepteren.',
 		descCreate: 'Geef jullie huis een naam. Daarna kun je je huisgenoten uitnodigen.',

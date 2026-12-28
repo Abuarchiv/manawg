@@ -58,6 +58,15 @@ export default {
 			subject: 'The flat could not be renamed',
 		},
 	},
+	currency: {
+		label: 'Currency',
+		note: 'Amounts already entered keep their currency.',
+		saved: 'Currency saved.',
+		adminOnly: 'Only the admin can change the currency.',
+		errors: {
+			subject: 'Currency could not be saved',
+		},
+	},
 	authFailure: {
 		credentials:
 			'The email address or password is incorrect. Check what you entered or reset your password.',

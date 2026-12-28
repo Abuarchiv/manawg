@@ -35,7 +35,7 @@ import {
 import { RemoveMenu, RowButton, RowLink } from '@/components/wg/settings/rows';
 import { type Member, useWg } from '@/components/wg/WgContextProvider';
 import { isRateLimited } from '@/core/http/error-codes';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import type { Thing } from '@/shared/things';
@@ -89,7 +89,7 @@ function Between({
 				</p>
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<p className="text-[clamp(1.125rem,10cqw,2rem)] leading-none font-cut">
-						{formatEuroCents(cents, currency, { locale })}
+						{formatMoney(cents, currency, { locale })}
 					</p>
 					<Link
 						href={moneyHref}

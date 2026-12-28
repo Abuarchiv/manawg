@@ -58,6 +58,15 @@ export default {
 			subject: 'Het huis kon niet worden hernoemd',
 		},
 	},
+	currency: {
+		label: 'Valuta',
+		note: 'Bedragen die al zijn ingevoerd houden hun valuta.',
+		saved: 'Valuta opgeslagen.',
+		adminOnly: 'Alleen de beheerder kan de valuta wijzigen.',
+		errors: {
+			subject: 'Valuta niet opgeslagen',
+		},
+	},
 	authFailure: {
 		credentials:
 			'Het e-mailadres of wachtwoord klopt niet. Controleer je invoer of stel je wachtwoord opnieuw in.',

@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { isRateLimited, mutationError } from '@/core/http/error-codes';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { ActionRow } from '~/components/action-row';
@@ -320,7 +320,7 @@ function useMoveOut(member: Member, mode: 'leave' | 'moveOut') {
 		const [fromId, toId] = owes ? [member.id, balance.member_id] : [balance.member_id, member.id];
 		const side =
 			fromId === flat.memberId ? 'youOwe' : toId === flat.memberId ? 'owesYou' : 'others';
-		const amount = formatEuroCents(balance.amount_cents, balance.currency, { locale });
+		const amount = formatMoney(balance.amount_cents, balance.currency, { locale });
 		return `${t('settings.debt', { side, from, to })}: ${amount}`;
 	}
 

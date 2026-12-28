@@ -1,7 +1,12 @@
+import { formatAmountInput, parseAmount } from '@/core/utils/amount';
+import { currencyMarks } from '@/core/utils/currency-marks';
+import { currencySign } from '@/core/utils/money';
+import { currencyDigits } from '@/core/validators/currencies';
 import { decimalSeparator, groupsBySpace } from '@/shared/i18n/intl';
 import { lexiconOrder } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Locale } from '@/shared/i18n/locale';
+import { markPattern } from '@/shared/lib/currency-words';
 import { HANDED_PARAM, type HandedPrefill } from '@/shared/lib/handed-prefill';
 
 // French and Polish group thousands with a space; only well-formed groups count.
@@ -10,26 +15,38 @@ const SPACED = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+(?:[,.]\d{2})?`;
 // point. The way of the other languages counts too, but only with exactly two decimals.
 const DECIMAL_COMMA = String.raw`[1-9]\d{0,2}(?:,\d{3})+\.\d{2}|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[,.]\d{1,2})?`;
 const DECIMAL_POINT = String.raw`[1-9]\d{0,2}(?:\.\d{3})+,\d{2}|\d{1,5},\d{2}|[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:\.\d{1,2})?`;
+// Without decimals either mark groups thousands, and "12,50" is no amount of 12.
+const WHOLE = String.raw`(?:[1-9]\d{0,2}(?:(?:,\d{3})+|(?:\.\d{3})+|(?:[ \u00A0\u202F]\d{3})+)|\d{1,7})(?:[,.]00)?(?![.,]?\d)`;
+// With three decimals; which mark is meant is read like the amount field does.
+const THOUSANDTHS = String.raw`[1-9]\d{0,2}(?:,\d{3})+\.\d{1,3}|[1-9]\d{0,2}(?:\.\d{3})+,\d{1,3}|\d{1,7}(?:[,.]\d{1,3})?`;
 
 // A plain space, no decimals and no group with a leading zero: "Room 2 150 €" may also be room 2.
 const AMBIGUOUS_GROUPS = /^\d{1,3}(?: [1-9]\d{2})+$/;
 
-// Currency either before ("€ 35,50") or after ("35 Euro", "12,5 EUR", "35€") the number, between
-// euros and cents ("12€50"), or left out as in the Dutch "45,-".
-function amountPattern(locale: Locale): RegExp {
-	const marked = decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA;
-	const number = `${SPACED}|${marked}`;
-	const words = lexiconOrder(locale)
-		.flatMap((lexicon) => lexicon.money.currencyWords)
-		.join('|')
-		// The regex flag matches neither "İ" to "i" nor "I" to "ı", as in "TÜRK LİRASI".
-		.replace(/[iı]/g, '[iıİ]');
+function numberPattern(currency: string, locale: Locale): string {
+	const digits = currencyDigits(currency);
+	if (digits === 0) return WHOLE;
+	if (digits === 3) return THOUSANDTHS;
+	return `${SPACED}|${decimalSeparator(locale) === '.' ? DECIMAL_POINT : DECIMAL_COMMA}`;
+}
+
+// The sign, code or word of the flat's currency either before ("€ 35,50") or after ("35 Euro",
+// "12,5 EUR", "35€") the number, between euros and cents ("12€50"), or left out as in the Dutch
+// "45,-". An amount in another currency is none.
+function amountPattern(currency: string, locale: Locale): RegExp {
+	const number = numberPattern(currency, locale);
+	const words = markPattern(currencyMarks(currency, locale));
+	const sign = markPattern([currencySign(currency, locale).sign]);
 	const amounts = [
-		String.raw`(?:€|₺)\s*(?<prefixed>${number})`,
+		String.raw`${words}(?:(?<!\p{L})|\s)\s*(?<prefixed>${number})`,
 		// Behind a spaced word the cents must end the clause: "10 € 12 Leute" is no 10,12. A full
 		// stop may belong to a date ("10 € 24.12."), so it ends only cents above 31.
-		String.raw`(?<euros>\d{1,5})(?:€(?=\d)| ?(?:€|${words}) (?=\d{2}(?:$|[,;!?)](?!\d))|(?:3[2-9]|[4-9]\d)\.(?!\s?\d)))(?<cents>\d{2})`,
-		String.raw`(?<suffixed>${number})\s*(?:€|${words})`,
+		...(currencyDigits(currency) === 2
+			? [
+					String.raw`(?<euros>\d{1,5})(?:${sign}(?=\d)| ?${words} (?=\d{2}(?:$|[,;!?)](?!\d))|(?:3[2-9]|[4-9]\d)\.(?!\s?\d)))(?<cents>\d{2})`,
+				]
+			: []),
+		String.raw`(?<suffixed>${number})\s*${words}`,
 		`(?<dashed>${number}),[-–]`,
 	];
 	// A slash bounds an amount ("12€/Person"), but not behind a digit: "1/2 €" is a fraction.
@@ -47,8 +64,8 @@ function readAmount(match: RegExpMatchArray): string | undefined {
 }
 
 /** The first amount called the total ("insgesamt 60€", "60€ total"), otherwise the first one. */
-function pickAmount(text: string, locale: Locale): RegExpMatchArray | undefined {
-	const matches = [...text.matchAll(amountPattern(locale))];
+function pickAmount(text: string, currency: string, locale: Locale): RegExpMatchArray | undefined {
+	const matches = [...text.matchAll(amountPattern(currency, locale))];
 	const total = wordPattern(
 		lexiconOrder(locale).flatMap((lexicon) => lexicon.receipts.total.map((word) => foldText(word))),
 	);
@@ -77,8 +94,14 @@ function pickAmount(text: string, locale: Locale): RegExpMatchArray | undefined 
 	);
 }
 
-/** Without grouping, and with the decimal mark of the interface, as its amount field reads it. */
-function normalizeAmountStr(raw: string, locale: Locale): string {
+/** As the amount field of the interface reads it: without grouping and with its decimal mark. */
+function normalizeAmountStr(raw: string, currency: string, locale: Locale): string | null {
+	const digits = currencyDigits(currency);
+	if (digits === 0) return raw.replace(/[.,]00$/, '').replace(/[.,\s]/g, '');
+	if (digits === 3) {
+		const amount = parseAmount(raw, currency, locale);
+		return amount === null ? null : formatAmountInput(amount, currency, locale);
+	}
 	const decimals = /[.,](\d{1,2})$/.exec(raw);
 	const whole = raw.slice(0, decimals?.index).replace(/[.,\s]/g, '');
 	return decimals ? `${whole}${decimalSeparator(locale)}${decimals[1]}` : whole;
@@ -107,21 +130,25 @@ interface AnnouncementPrefill {
 	list?: string | undefined;
 }
 
-export function buildAnnouncementPrefill(content: string, locale: Locale): AnnouncementPrefill {
+export function buildAnnouncementPrefill(
+	content: string,
+	currency: string,
+	locale: Locale,
+): AnnouncementPrefill {
 	const compact = content
 		.split('\n')
 		.map((line) => line.trim())
 		.filter(Boolean)
 		.join(' ')
 		.slice(0, 120);
-	const picked = pickAmount(compact, locale);
+	const picked = pickAmount(compact, currency, locale);
 	// Better no amount than a wrong one: such a number stays in the title as written.
 	const unclear =
 		!groupsBySpace(locale) && AMBIGUOUS_GROUPS.test((picked && readAmount(picked)) ?? '');
 	const match = unclear ? undefined : picked;
 	const amount = match && readAmount(match);
-	const amountStr = amount ? normalizeAmountStr(amount, locale) : null;
-	const title = (match ? withoutAmount(compact, match) : compact)
+	const amountStr = amount ? normalizeAmountStr(amount, currency, locale) : null;
+	const title = (amountStr && match ? withoutAmount(compact, match) : compact)
 		.replace(/\s+/g, ' ')
 		.trim()
 		.slice(0, 80);

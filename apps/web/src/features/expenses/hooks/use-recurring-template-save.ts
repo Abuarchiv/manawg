@@ -10,7 +10,7 @@ import {
 import { apiFetch } from '@/core/infra/api-client';
 import { enqueueOfflineAction } from '@/core/offline/offline-client';
 import { createQueuedRecurring } from '@/core/offline/offline-queue';
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { parseAmount } from '@/core/utils/amount';
 import { todayAsPickedDate } from '@/core/utils/local-date';
 import { parseTimestamp } from '@/core/utils/time';
 import { recurringTemplateSaveError, splitInputError } from '@/features/expenses/expense-errors';
@@ -28,6 +28,7 @@ type TemplateValues = Pick<
 	| 'description'
 	| 'category'
 	| 'amountCents'
+	| 'currency'
 	| 'paidByMemberId'
 	| 'intervalMonths'
 	| 'nextDueAt'
@@ -79,7 +80,7 @@ export function useRecurringTemplateSave(
 			if ((await enqueueOfflineAction(queued)) === 0) return res;
 			refreshQueuedCount();
 			const { anchorAt: _anchorAt, ...shown } = values;
-			created = { ...shown, id: queued.id, currency: 'EUR', lastCreatedAt: null, pausedAt: null };
+			created = { ...shown, id: queued.id, lastCreatedAt: null, pausedAt: null };
 		}
 		updateRecurringExpenses((current) =>
 			current.some((item) => item.id === created.id) ? current : [...current, created],
@@ -102,6 +103,7 @@ export function useRecurringTemplateSave(
 				description: form.description.trim(),
 				category: form.category,
 				amountCents,
+				currency: form.currency ?? wg.currency,
 				paidByMemberId: form.paidByMemberId,
 				intervalMonths: repeatMonths,
 				...nextRepeat(day, repeatMonths),
@@ -120,17 +122,19 @@ export function useRecurringTemplateSave(
 		form.setFormError(null);
 		if (support.discardSentQueueEdit('recurring.create')) return;
 		const description = form.description.trim();
-		const amountEuros = parseEuroAmount(form.amountStr, locale);
+		const currency = form.currency ?? wg.currency;
+		const amountCents = parseAmount(form.amountStr, currency, locale);
 		const validationErrors = validateDescriptionAndAmount({
 			description,
-			amountEuros,
+			amountCents,
 			amountText: form.amountStr,
+			currency,
+			locale,
 		});
-		if (Object.keys(validationErrors).length > 0 || amountEuros === null) {
+		if (Object.keys(validationErrors).length > 0 || amountCents === null) {
 			support.setValidationErrors(validationErrors);
 			return;
 		}
-		const amountCents = eurosToCents(amountEuros);
 		const splitResult = support.buildSplits(amountCents);
 		if (!splitResult.ok) {
 			support.setValidationErrors({ splits: splitInputError(splitResult.reason) });
@@ -146,6 +150,7 @@ export function useRecurringTemplateSave(
 			description,
 			category: form.category,
 			amountCents,
+			currency,
 			paidByMemberId,
 			intervalMonths: recurringIntervalMonths,
 			nextDueAt: nextDueAt.toISOString(),

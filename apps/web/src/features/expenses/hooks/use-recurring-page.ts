@@ -116,7 +116,7 @@ export function useRecurringPage() {
 			description: values.description,
 			category: values.category,
 			amountCents: values.amountCents,
-			currency: 'EUR',
+			currency: values.currency,
 			paidByMemberId: values.paidByMemberId,
 			intervalMonths: values.intervalMonths,
 			nextDueAt: values.nextDueAt,
@@ -163,6 +163,8 @@ export function useRecurringPage() {
 		if (!editing) return;
 		setSubmitting(true);
 		const previousRecurring = editing;
+		// The currency of a template is fixed, so an edit does not send one.
+		const { currency: _currency, ...edit } = values;
 		updateRecurring((current) =>
 			upsertRecurring(current, {
 				...previousRecurring,
@@ -175,7 +177,7 @@ export function useRecurringPage() {
 				method: 'PATCH',
 				memberId: identity.memberId,
 				body: JSON.stringify({
-					...values,
+					...edit,
 					expectedNextDueAt: previousRecurring.nextDueAt,
 					...(previousRecurring.updatedAt
 						? { expectedUpdatedAt: previousRecurring.updatedAt }

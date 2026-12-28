@@ -58,7 +58,6 @@ export interface RecurringSplit {
 export function serializeRecurringExpense(row: typeof recurringExpenses.$inferSelect) {
 	return {
 		...row,
-		currency: 'EUR',
 		nextDueAt: row.nextDueAt.toISOString(),
 		lastCreatedAt: row.lastCreatedAt?.toISOString() ?? null,
 		pausedAt: row.pausedAt?.toISOString() ?? null,
@@ -216,4 +215,24 @@ export function countMissedOccurrences(
 		due = addMonthsFromAnchor(due, anchorDay, months);
 	}
 	return missed;
+}
+
+export interface RecurringTemplateEdit {
+	id: string;
+	description?: string | undefined;
+	category?: string | undefined;
+	amountCents?: number | undefined;
+	/** Fixed at creation; only the template's own code is accepted. */
+	currency?: string | undefined;
+	paidByMemberId?: string | undefined;
+	intervalMonths?: number | undefined;
+	nextDueAt?: string | undefined;
+	/** The due date the editor loaded; a booking since then makes the edit stale. */
+	expectedNextDueAt?: string | undefined;
+	/** The version the editor loaded; any save since then makes the edit stale. */
+	expectedUpdatedAt?: string | undefined;
+	splits?:
+		| Array<{ debtorMemberId: string; amountCents: number; shares?: number | undefined }>
+		| undefined;
+	paused?: boolean | undefined;
 }

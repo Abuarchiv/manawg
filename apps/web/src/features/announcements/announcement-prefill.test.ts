@@ -14,22 +14,22 @@ test('recognises the amount with € / EUR / Euro after or € before the number
 		['Bier 35€', '35', 'Bier'],
 	];
 	for (const [input, amountStr, title] of cases) {
-		assert.deepEqual(buildAnnouncementPrefill(input, 'de'), { title, amountStr }, input);
+		assert.deepEqual(buildAnnouncementPrefill(input, 'EUR', 'de'), { title, amountStr }, input);
 	}
 });
 
 test('currency words of every language count, whatever the interface says', () => {
-	assert.equal(buildAnnouncementPrefill('Pay 35 euros', 'de').amountStr, '35');
+	assert.equal(buildAnnouncementPrefill('Pay 35 euros', 'EUR', 'de').amountStr, '35');
 });
 
 test('does not mistake other words or numbers for an amount', () => {
-	assert.equal(buildAnnouncementPrefill('Das ist 5 europäisch', 'de').amountStr, null);
-	assert.equal(buildAnnouncementPrefill('Zimmer 12 Uhr', 'de').amountStr, null);
+	assert.equal(buildAnnouncementPrefill('Das ist 5 europäisch', 'EUR', 'de').amountStr, null);
+	assert.equal(buildAnnouncementPrefill('Zimmer 12 Uhr', 'EUR', 'de').amountStr, null);
 });
 
 test('a grouping that starts with zero is not an amount', () => {
-	assert.equal(buildAnnouncementPrefill('Fee 0,001 EUR', 'en').amountStr, null);
-	assert.equal(buildAnnouncementPrefill('Fee 0.500 EUR', 'de').amountStr, null);
+	assert.equal(buildAnnouncementPrefill('Fee 0,001 EUR', 'EUR', 'en').amountStr, null);
+	assert.equal(buildAnnouncementPrefill('Fee 0.500 EUR', 'EUR', 'de').amountStr, null);
 });
 
 test('reads English amounts with comma grouping and a decimal point', () => {
@@ -43,7 +43,7 @@ test('reads English amounts with comma grouping and a decimal point', () => {
 		['Pizza 35 EUR.', '35', 'Pizza'],
 	];
 	for (const [input, amountStr, title] of cases) {
-		assert.deepEqual(buildAnnouncementPrefill(input, 'en'), { title, amountStr }, input);
+		assert.deepEqual(buildAnnouncementPrefill(input, 'EUR', 'en'), { title, amountStr }, input);
 	}
 });
 
@@ -56,9 +56,9 @@ test('reads both decimal marks when two digits follow and writes the one of the 
 		['es', 'Pizza 12.50 €', '12,50'],
 	];
 	for (const [locale, input, amountStr] of cases) {
-		assert.equal(buildAnnouncementPrefill(input, locale).amountStr, amountStr, input);
+		assert.equal(buildAnnouncementPrefill(input, 'EUR', locale).amountStr, amountStr, input);
 	}
-	assert.equal(buildAnnouncementPrefill('Lamp 12,5 EUR', 'en').amountStr, null);
+	assert.equal(buildAnnouncementPrefill('Lamp 12,5 EUR', 'EUR', 'en').amountStr, null);
 });
 
 test('brackets and slashes bound an amount and leave no remnants in the title', () => {
@@ -71,9 +71,9 @@ test('brackets and slashes bound an amount and leave no remnants in the title', 
 		['Pizza (Salami, 25€)', '25', 'Pizza (Salami)'],
 	];
 	for (const [input, amountStr, title] of cases) {
-		assert.deepEqual(buildAnnouncementPrefill(input, 'de'), { title, amountStr }, input);
+		assert.deepEqual(buildAnnouncementPrefill(input, 'EUR', 'de'), { title, amountStr }, input);
 	}
-	assert.equal(buildAnnouncementPrefill('Nimm 1/2 € Münze', 'de').amountStr, null);
+	assert.equal(buildAnnouncementPrefill('Nimm 1/2 € Münze', 'EUR', 'de').amountStr, null);
 });
 
 test('takes the amount that is called the total, in any language', () => {
@@ -85,7 +85,7 @@ test('takes the amount that is called the total, in any language', () => {
 		['20€ Pizza, 8€ Bier', '20'],
 	];
 	for (const [input, amountStr] of cases) {
-		assert.equal(buildAnnouncementPrefill(input, 'de').amountStr, amountStr, input);
+		assert.equal(buildAnnouncementPrefill(input, 'EUR', 'de').amountStr, amountStr, input);
 	}
 });
 
@@ -101,7 +101,7 @@ test('a total word behind an amount does not label the next one', () => {
 		['en', '20€ each, 60€ in total', '60'],
 	];
 	for (const [locale, input, amountStr] of cases) {
-		assert.equal(buildAnnouncementPrefill(input, locale).amountStr, amountStr, input);
+		assert.equal(buildAnnouncementPrefill(input, 'EUR', locale).amountStr, amountStr, input);
 	}
 });
 
@@ -115,7 +115,7 @@ test('leaves smileys alone and removes a spaced per-unit suffix with the price',
 		['Essen (20€ p.P.)', 'Essen (p.P.)'],
 	];
 	for (const [input, title] of cases) {
-		assert.equal(buildAnnouncementPrefill(input, 'de').title, title, input);
+		assert.equal(buildAnnouncementPrefill(input, 'EUR', 'de').title, title, input);
 	}
 });
 
@@ -123,15 +123,34 @@ test('reads a space between well-formed thousands groups', () => {
 	for (const space of [' ', '\u00A0', '\u202F']) {
 		const text = `Strom 1${space}234,50 €`;
 		assert.deepEqual(
-			buildAnnouncementPrefill(text, 'de'),
+			buildAnnouncementPrefill(text, 'EUR', 'de'),
 			{ title: 'Strom', amountStr: '1234,50' },
 			JSON.stringify(text),
 		);
 	}
-	assert.equal(buildAnnouncementPrefill('Prąd 1 234,50 zł', 'pl').amountStr, '1234,50');
-	assert.equal(buildAnnouncementPrefill('Loyer € 1 234,50', 'fr').amountStr, '1234,50');
-	assert.equal(buildAnnouncementPrefill('Zimmer 2 3,50 €', 'de').amountStr, '3,50');
+	assert.equal(buildAnnouncementPrefill('Prąd 1 234,50 zł', 'PLN', 'pl').amountStr, '1234,50');
+	assert.equal(buildAnnouncementPrefill('Loyer € 1 234,50', 'EUR', 'fr').amountStr, '1234,50');
+	assert.equal(buildAnnouncementPrefill('Zimmer 2 3,50 €', 'EUR', 'de').amountStr, '3,50');
 	// A well-formed group is one number, even where a count may have been meant.
-	assert.equal(buildAnnouncementPrefill('Zimmer 2 150,00 €', 'de').amountStr, '2150,00');
-	assert.equal(buildAnnouncementPrefill('Nr 12345 678,00 €', 'de').amountStr, '678,00');
+	assert.equal(buildAnnouncementPrefill('Zimmer 2 150,00 €', 'EUR', 'de').amountStr, '2150,00');
+	assert.equal(buildAnnouncementPrefill('Nr 12345 678,00 €', 'EUR', 'de').amountStr, '678,00');
+});
+
+test('reads the currency of the flat: no decimals, three decimals and no other sign', () => {
+	const cases: [string, string, 'de' | 'en', string | null][] = [
+		['Pizza ¥1,280', 'JPY', 'en', '1280'],
+		['Pizza 1.280 JPY', 'JPY', 'de', '1280'],
+		['Pizza 1280¥', 'JPY', 'de', '1280'],
+		['Pizza ¥12,50', 'JPY', 'de', null],
+		['Pizza 12 €', 'JPY', 'de', null],
+		['Pizza 3.250 KWD', 'KWD', 'en', '3.250'],
+		['Pizza 3,250 KWD', 'KWD', 'de', '3,250'],
+		['Miete CHF 1200.50', 'CHF', 'de', '1200,50'],
+		['Miete 1200 €', 'CHF', 'de', null],
+		['Pizza US$ 12', 'EUR', 'en', null],
+		['Pizza 240 TL', 'EUR', 'de', null],
+	];
+	for (const [input, currency, locale, amountStr] of cases) {
+		assert.equal(buildAnnouncementPrefill(input, currency, locale).amountStr, amountStr, input);
+	}
 });

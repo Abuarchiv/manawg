@@ -136,9 +136,10 @@ export default {
 			description: 'Enter a short description.',
 			dueMissing: 'The due date is missing.',
 			dueOutOfRange: 'Pick a date at most one year back and at most ten years ahead.',
-			amountPositive: 'Enter an amount above €0, for example 12.50.',
-			amountDecimals: 'At most two decimal places.',
-			amountMax: 'The amount can be at most €1,000,000.',
+			amountPositive: 'Enter an amount above {zero}, for example {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Enter the amount without decimal places.} one {At most # decimal place.} other {At most # decimal places.}}',
+			amountMax: 'The amount can be at most {max}.',
 			noMembers: 'There are no members.',
 			invalidShare:
 				'At least one share is not valid. Enter a valid amount or leave the field empty.',
@@ -155,7 +156,6 @@ export default {
 		manual: 'Manually',
 		shares: 'Shares',
 		weightHint: 'Give each person a weight from 1 to 9. Leave empty for no share.',
-		sharePlaceholder: '0.00',
 		sumHintNoTotal: 'The shares must add up to the total amount.',
 		sumHint:
 			'Allocated {sum} of {total}, {state, select, match {matches} short {{amount} still open} other {{amount} over}}',
@@ -168,11 +168,12 @@ export default {
 		actionFallback: '{subject}. Try again in a moment.',
 		notOwner: 'Only the person who created this fixed cost or a flat admin can do that.',
 		gone: 'This fixed cost no longer exists. Reload the list.',
-		euroOnly: 'Fixed costs are currently supported in euros only.',
+		currencyFixed:
+			'The currency of a fixed cost cannot be changed. Delete it and create a new one.',
 		invalidRequest: 'The request was not valid.',
 		memberNotInWg: 'At least one member is no longer in this flat.',
 		paidByMustIncludeCaller:
-			'To change the amount, payer or shares you must be the payer or have a share above €0 yourself.',
+			'To change the amount, payer or shares you must be the payer or have a share above zero yourself.',
 		changedSave:
 			'This fixed cost has been added as an expense or changed in the meantime. The list has been reloaded. Edit it again.',
 		changedAction:

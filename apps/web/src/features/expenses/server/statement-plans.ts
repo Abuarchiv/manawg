@@ -111,7 +111,7 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 		const chunk = wgIds.slice(start, start + WG_CHUNK);
 		const [wgRows, memberRows, expensesByWg, paymentsByWg] = await Promise.all([
 			db
-				.select({ id: wgs.id, name: wgs.name, shareCode: wgs.shareCode })
+				.select({ id: wgs.id, name: wgs.name, shareCode: wgs.shareCode, currency: wgs.currency })
 				.from(wgs)
 				.where(inArray(wgs.id, chunk)),
 			db.select().from(wgMembers).where(inArray(wgMembers.wgId, chunk)),
@@ -147,6 +147,7 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 					members,
 					expensesByWg.get(wg.id) ?? [],
 					monthKey,
+					wg.currency,
 					paymentsByWg.get(wg.id) ?? [],
 				),
 			});

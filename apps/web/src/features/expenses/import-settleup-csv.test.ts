@@ -18,7 +18,7 @@ const EXPORT = [
 
 test('Settle Up: expenses use the listed amounts, sub-cent halves still add up to the total', () => {
 	const rejected: RejectedRow[] = [];
-	const rows = parseSettleUpCsv(EXPORT, rejected);
+	const rows = parseSettleUpCsv(EXPORT, 'EUR', rejected);
 	assert.deepEqual(rejected, []);
 	assert.equal(rows.length, 4);
 	assert.deepEqual(rows[0]?.splits, [
@@ -45,7 +45,7 @@ test('Settle Up: expenses use the listed amounts, sub-cent halves still add up t
 });
 
 test('Settle Up: a transfer is a repayment row and a blank purpose falls back to the people', () => {
-	const [, , , transfer] = parseSettleUpCsv(EXPORT);
+	const [, , , transfer] = parseSettleUpCsv(EXPORT, 'EUR');
 	assert.equal(transfer?.description, 'Ben → Anna');
 	assert.equal(transfer?.paidByName, 'Ben');
 	assert.deepEqual(transfer?.splits, [{ memberName: 'Anna', amountCents: 2000 }]);
@@ -58,7 +58,7 @@ test('Settle Up: without usable split amounts everyone takes an equal share', ()
 		'Anna,10,EUR,Anna;Ben;Cem,,Pizza,,2026-06-01 10:00:00,,,,expense,',
 		'Anna,10,EUR,Anna;Ben,5,Mismatch,,2026-06-01 10:00:00,,,,expense,',
 	].join('\n');
-	const [equal, mismatch] = parseSettleUpCsv(csv);
+	const [equal, mismatch] = parseSettleUpCsv(csv, 'EUR');
 	assert.deepEqual(
 		equal?.splits.map((s) => s.amountCents),
 		[334, 333, 333],
@@ -73,7 +73,7 @@ test('Settle Up: without usable split amounts everyone takes an equal share', ()
 
 test('Settle Up: split values that miss the amount are scaled to it and flagged for a check', () => {
 	const csv = `${HEADER}\nBen,6.6,EUR,Anna;Ben,3;1,Drinks,,2026-06-01 10:00:00,,,,expense,`;
-	const [row] = parseSettleUpCsv(csv);
+	const [row] = parseSettleUpCsv(csv, 'EUR');
 	assert.deepEqual(row?.splits, [
 		{ memberName: 'Anna', amountCents: 495 },
 		{ memberName: 'Ben', amountCents: 165 },
@@ -87,16 +87,16 @@ test('Settle Up: older exports without timezone and receipt columns, with a sep 
 		'Who paid,Amount,Currency,For whom,Split amounts,Purpose,Date & time,Exchange rate,Type',
 		'Anna,"12,50",EUR,Anna;Ben,6.25;6.25,Lunch,2017-10-14 12:35:58,,expense',
 	].join('\r\n');
-	const [row] = parseSettleUpCsv(csv);
+	const [row] = parseSettleUpCsv(csv, 'EUR');
 	assert.equal(row?.amountCents, 1250);
 	assert.equal(row?.description, 'Lunch');
 });
 
-test('Settle Up: foreign currency, several payers and unreadable rows are reported', () => {
+test('Settle Up: unknown currency, several payers and unreadable rows are reported', () => {
 	const rejected: RejectedRow[] = [];
 	const csv = [
 		HEADER,
-		'Anna,50,GBP,Anna;Ben,,Pub,,2026-06-03 21:00:00,,1.17,58.5,expense,',
+		'Anna,50,BTC,Anna;Ben,,Pub,,2026-06-03 21:00:00,,1.17,58.5,expense,',
 		'Anna;Ben,10;20,EUR,Cem,,Taxi,,2026-06-05 09:00:00,,,,expense,',
 		'Anna,0,EUR,Ben,0,Zero,,2026-06-05 09:00:00,,,,expense,',
 		'Anna,5,EUR,Ben,5,Bad date,,tomorrow,,,,expense,',
@@ -104,7 +104,7 @@ test('Settle Up: foreign currency, several payers and unreadable rows are report
 		'Anna,5,EUR,,,Nobody,,2026-06-05 09:00:00,,,,expense,',
 		'Anna,5,EUR,Ben,5,Fine,,2026-06-05 09:00:00,,,,expense,',
 	].join('\n');
-	const rows = parseSettleUpCsv(csv, rejected);
+	const rows = parseSettleUpCsv(csv, 'EUR', rejected);
 	assert.deepEqual(
 		rows.map((r) => r.description),
 		['Fine'],
@@ -124,9 +124,9 @@ test('Settle Up: foreign currency, several payers and unreadable rows are report
 
 test('Settle Up: a file of another app or without rows yields nothing', () => {
 	assert.deepEqual(
-		parseSettleUpCsv('Date,Description,Cost,Currency,Anna\n2026-01-01,A,5,EUR,5'),
+		parseSettleUpCsv('Date,Description,Cost,Currency,Anna\n2026-01-01,A,5,EUR,5', 'EUR'),
 		[],
 	);
-	assert.deepEqual(parseSettleUpCsv(HEADER), []);
-	assert.deepEqual(parseSettleUpCsv(''), []);
+	assert.deepEqual(parseSettleUpCsv(HEADER, 'EUR'), []);
+	assert.deepEqual(parseSettleUpCsv('', 'EUR'), []);
 });

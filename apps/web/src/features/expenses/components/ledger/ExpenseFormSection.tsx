@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import type { ActionNotice } from '@/components/wg/ActionNoticeBanner';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { eurosToCents, parseEuroAmount } from '@/core/utils/amount';
+import { parseAmount } from '@/core/utils/amount';
 import { parseValidDate } from '@/core/utils/time';
 import { findDuplicateExpense } from '@/features/expenses/duplicate-expense';
 import { expenseFormModeKey, expenseSubmitLabel } from '@/features/expenses/expense-form-mode';
@@ -164,7 +164,12 @@ function ExpenseForm({
 	if (fieldErrors.splits && !splitOpen) setSplitOpen(true);
 
 	const nameOf = (id: string) => members.find((member) => member.id === id)?.name ?? '?';
-	const missing = missingFields({ amountText: amountStr, description }, previewSplits, locale);
+	const missing = missingFields(
+		{ amountText: amountStr, description },
+		previewSplits,
+		currency,
+		locale,
+	);
 	const wrong = saveBlocker({
 		amountText: amountStr,
 		splitMode,
@@ -186,7 +191,7 @@ function ExpenseForm({
 		: wrong;
 
 	// Only for a new expense. While saving, the list already holds the entry itself.
-	const cents = parseEuroAmount(amountStr, locale);
+	const cents = parseAmount(amountStr, currency, locale);
 	const duplicate =
 		!saving &&
 		!isEditingExpense &&
@@ -196,7 +201,7 @@ function ExpenseForm({
 		cents !== null
 			? findDuplicateExpense(
 					{
-						amountCents: eurosToCents(cents),
+						amountCents: cents,
 						currency,
 						description,
 						occurredOn: form.extras.occurredOn,
@@ -327,6 +332,7 @@ function ExpenseForm({
 										manualSplits,
 										remainderCandidates(members),
 										openCents,
+										currency,
 										locale,
 									),
 								)

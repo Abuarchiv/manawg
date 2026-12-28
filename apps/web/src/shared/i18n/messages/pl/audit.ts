@@ -143,5 +143,6 @@ export default {
 			'{months, plural, =1 {co miesiąc} one {co # miesiąc} few {co # miesiące} many {co # miesięcy} other {co # miesiąca}}',
 		nextDue: 'następny termin {date}',
 		renamed: '„{before}” to teraz „{after}”',
+		currencyChanged: 'waluta {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

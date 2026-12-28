@@ -136,9 +136,10 @@ export default {
 			description: 'Gib eine kurze Beschreibung ein.',
 			dueMissing: 'Fälligkeit fehlt.',
 			dueOutOfRange: 'Wähle ein Datum höchstens ein Jahr zurück und höchstens zehn Jahre voraus.',
-			amountPositive: 'Gib einen Betrag über 0\u00a0€ ein, z.\u00a0B. 12,50.',
-			amountDecimals: 'Maximal zwei Nachkommastellen.',
-			amountMax: 'Der Betrag darf höchstens 1.000.000\u00a0€ betragen.',
+			amountPositive: 'Gib einen Betrag über {zero} ein, z.\u00a0B. {example}.',
+			amountDecimals:
+				'{digits, plural, =0 {Gib den Betrag ohne Nachkommastellen ein.} one {Höchstens # Nachkommastelle.} other {Höchstens # Nachkommastellen.}}',
+			amountMax: 'Der Betrag darf höchstens {max} betragen.',
 			noMembers: 'Keine Mitglieder vorhanden.',
 			invalidShare:
 				'Mindestens ein Anteil ist ungültig. Gib einen gültigen Betrag ein oder lasse das Feld leer.',
@@ -156,7 +157,6 @@ export default {
 		manual: 'Manuell',
 		shares: 'Anteile',
 		weightHint: 'Gib jeder Person ein Gewicht von 1 bis 9. Leer lassen für keinen Anteil.',
-		sharePlaceholder: '0,00',
 		sumHintNoTotal: 'Die Anteile müssen zusammen den Gesamtbetrag ergeben.',
 		sumHint:
 			'Verteilt {sum} von {total}, {state, select, match {passt} short {noch {amount} offen} other {{amount} zu viel}}',
@@ -169,11 +169,12 @@ export default {
 		actionFallback: '{subject}. Versuche es gleich erneut.',
 		notOwner: 'Nur wer die Fixkosten angelegt hat oder Admin der WG ist, darf das.',
 		gone: 'Diese Fixkosten existieren nicht mehr. Lade die Liste neu.',
-		euroOnly: 'Fixkosten werden derzeit nur in Euro unterstützt.',
+		currencyFixed:
+			'Die Währung von Fixkosten lässt sich nicht ändern. Lösche sie und lege sie neu an.',
 		invalidRequest: 'Die Anfrage war ungültig.',
 		memberNotInWg: 'Mindestens ein Mitglied ist nicht mehr in dieser WG.',
 		paidByMustIncludeCaller:
-			'Um Betrag, Zahler oder Anteile zu ändern, musst du selbst zahlen oder einen Anteil über 0 € haben.',
+			'Um Betrag, Zahler oder Anteile zu ändern, musst du selbst zahlen oder einen Anteil über null haben.',
 		changedSave:
 			'Diese Fixkosten wurden inzwischen eingetragen oder geändert. Die Liste ist neu geladen, bearbeite sie noch einmal.',
 		changedAction:

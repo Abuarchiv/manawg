@@ -9,9 +9,7 @@ export default {
 		access: 'Invitations, connexion et compte',
 		data: 'Export, import et mentions légales',
 	},
-	error: {
-		title: 'Les réglages ne se chargent pas pour le moment',
-	},
+	error: { title: 'Les réglages ne se chargent pas pour le moment' },
 	actions: {
 		save: 'Enregistrer',
 		cancel: 'Annuler',
@@ -57,6 +55,13 @@ export default {
 			adminOnly: 'Seuls les admins peuvent renommer la coloc.',
 			subject: 'Impossible de renommer la coloc',
 		},
+	},
+	currency: {
+		label: 'Devise',
+		note: 'Les montants déjà saisis gardent leur devise.',
+		saved: 'Devise enregistrée.',
+		adminOnly: 'Seul l’admin peut changer la devise.',
+		errors: { subject: 'Impossible d’enregistrer la devise' },
 	},
 	authFailure: {
 		credentials:

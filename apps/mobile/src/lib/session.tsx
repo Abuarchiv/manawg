@@ -10,11 +10,20 @@ import {
 	useRef,
 	useState,
 } from 'react';
+import { AppState } from 'react-native';
+import { normalizeCurrency } from '@/core/utils/money';
 import { ApiError, api, setAccessHandlers } from '~/lib/api';
 import { forgetLocale } from '~/lib/locale-sync';
 import { forgetPush, pushToken } from '~/lib/push';
 
-export type Flat = { id: string; memberId: string; name: string; code: string };
+export type Flat = {
+	id: string;
+	memberId: string;
+	name: string;
+	code: string;
+	/** What new entries of this flat are in. */
+	currency: string;
+};
 
 type SessionState =
 	| { status: 'loading' }
@@ -42,6 +51,14 @@ type Session = {
 const LAST_FLAT_KEY = 'manawg:last-flat';
 
 const SessionContext = createContext<Session | null>(null);
+
+/** A server without a currency per flat leaves it out; its flats are in euro. */
+async function readFlats(): Promise<Flat[]> {
+	const { wgs } = await api<{ wgs: (Omit<Flat, 'currency'> & { currency?: string })[] }>(
+		'/api/wg/mine',
+	);
+	return wgs.map((flat) => ({ ...flat, currency: normalizeCurrency(flat.currency) }));
+}
 
 export function SessionProvider({ children }: { children: ReactNode }) {
 	const queryClient = useQueryClient();
@@ -72,7 +89,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			generation.current += 1;
 			const current = generation.current;
 			try {
-				const { wgs: flats } = await api<{ wgs: Flat[] }>('/api/wg/mine');
+				const flats = await readFlats();
 				const code = openCode ?? (await AsyncStorage.getItem(LAST_FLAT_KEY));
 				if (current !== generation.current) return;
 				const flat =
@@ -110,10 +127,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			open.current = null;
 			generation.current += 1;
 			const current = generation.current;
-			const flats = await api<{ wgs: Flat[] }>('/api/wg/mine').then(
-				(answer) => answer.wgs,
-				() => null,
-			);
+			const flats = await readFlats().catch(() => null);
 			if (current !== generation.current) return;
 			const next = flats?.find((flat) => flat.id === lost.id) ?? null;
 			if (next?.code === lost.code && next.memberId === lost.memberId) {
@@ -164,6 +178,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		});
 		void refresh();
 	}, [endSession, leaveFlat, refresh]);
+
+	// The admin may change the flat's currency on another device, and new entries are sent with it.
+	useEffect(() => {
+		const subscription = AppState.addEventListener('change', (status) => {
+			if (status === 'active' && open.current) void refresh();
+		});
+		return () => subscription.remove();
+	}, [refresh]);
 
 	const session = useMemo(
 		() => ({ state, refresh, openFlat, signOut, deleteAccount }),

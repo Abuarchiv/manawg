@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { formatEuroCents, normalizeCurrency } from '@/core/utils/money';
+import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { ExpenseSheet, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
 import { PersonPanel } from '~/components/lead';
 import { Money } from '~/components/money';
@@ -16,7 +16,7 @@ import { useOwnBalances } from '~/lib/use-own-balances';
 import { type OwnDebt, useReminderCooldown, useSettle } from '~/lib/use-settle';
 
 export default function Settle() {
-	const { memberId, currency = 'EUR' } = useLocalSearchParams<{
+	const { memberId, currency } = useLocalSearchParams<{
 		memberId: string;
 		currency?: string;
 	}>();
@@ -84,7 +84,7 @@ function Debt({
 			<PersonPanel name={debt.name} figure>
 				<View
 					accessible
-					accessibilityLabel={`${line}, ${formatEuroCents(debt.cents, debt.currency, { locale })}`}
+					accessibilityLabel={`${line}, ${formatMoney(debt.cents, debt.currency, { locale })}`}
 					style={{ gap: 6 }}
 				>
 					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

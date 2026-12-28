@@ -1,12 +1,13 @@
+import { currencyDigits, isSupportedCurrency } from '@/core/validators/currencies';
 import { DESCRIPTION_MAX_LENGTH } from './expense-constants';
+import { parseAmountToCents, parseShareUnits, rowCurrency } from './import-amounts';
 import { MAX_IMPORT_COLUMNS, MAX_IMPORT_ROWS } from './import-body';
 import {
 	detectDayFirst,
 	findColumnIndex,
-	parseAmountToCents,
 	parseExportDate,
 	readCsvTable,
-	rejectForeignCurrencyRow,
+	rejectUnknownCurrencyRow,
 	splitProportionally,
 } from './import-csv-helpers';
 import type { ParsedExpense, RejectedRow } from './import-types';
@@ -35,7 +36,7 @@ interface TricountColumns {
 	date: number;
 	paidBy: number;
 	type: number;
-	/** Currency named in the amount header, "Amount (EUR)", for files without a currency column. */
+	/** Currency named in the amount header, "Amount (CHF)", for files without a currency column. */
 	headerCurrency: string;
 	shares: { index: number; name: string }[];
 }
@@ -64,16 +65,18 @@ function readColumns(header: readonly string[]): TricountColumns | null {
 		if (name) shares.push({ index: i, name });
 	}
 	if (shares.length === 0) return null;
-	const headerCurrency = (header[columns.amount] ?? '').match(/\(\s*([A-Za-z]{3})\s*\)\s*$/)?.[1];
-	return { ...columns, headerCurrency: headerCurrency?.toUpperCase() ?? '', shares };
+	const unit = (header[columns.amount] ?? '').match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
+	// Only a code or a known symbol names a currency; "Amount (total)" does not.
+	const named = rowCurrency(unit, '');
+	const headerCurrency = /^[A-Z]{3}$/.test(named) ? named : '';
+	return { ...columns, headerCurrency, shares };
 }
 
-function currencyOf(raw: string): string {
-	const value = raw.trim().toUpperCase();
-	return value === '€' ? 'EUR' : value;
-}
-
-export function parseTricountCsv(csv: string, rejected?: RejectedRow[]): ParsedExpense[] {
+export function parseTricountCsv(
+	csv: string,
+	flatCurrency: string,
+	rejected?: RejectedRow[],
+): ParsedExpense[] {
 	const table = readCsvTable(csv, (fields) => readColumns(fields) !== null);
 	if (!table || table.header.length > MAX_IMPORT_COLUMNS) return [];
 	const columns = readColumns(table.header);
@@ -94,12 +97,18 @@ export function parseTricountCsv(csv: string, rejected?: RejectedRow[]): ParsedE
 		const titleRaw = cell(fields, columns.title);
 		if (!titleRaw && !paidByName && !amountRaw) continue;
 
+		const currency = rowCurrency(
+			cell(fields, columns.currency),
+			columns.headerCurrency || flatCurrency,
+		);
 		const sharing = columns.shares
 			.map(({ index, name }) => ({
 				memberName: name,
-				// Euros, as splitProportionally compares them with the total. Some exports sign
+				// Major units, as splitProportionally compares them with the total. Some exports sign
 				// allocations negatively; the sign carries no meaning for a share.
-				weight: Math.abs(parseAmountToCents(cell(fields, index)) ?? 0) / 100,
+				weight:
+					Math.abs(parseShareUnits(cell(fields, index), currency) ?? 0) /
+					10 ** currencyDigits(currency),
 			}))
 			.filter((entry) => entry.weight > 0);
 		const label = () =>
@@ -112,7 +121,11 @@ export function parseTricountCsv(csv: string, rejected?: RejectedRow[]): ParsedE
 			rejected?.push({ line, reason: 'date_invalid', description: label() });
 			continue;
 		}
-		const totalCents = parseAmountToCents(amountRaw);
+		if (!isSupportedCurrency(currency)) {
+			rejectUnknownCurrencyRow(rejected, line, currency, label());
+			continue;
+		}
+		const totalCents = parseAmountToCents(amountRaw, currency);
 		if (totalCents === null || totalCents === 0) {
 			rejected?.push({ line, reason: 'amount_invalid', description: label() });
 			continue;
@@ -130,12 +143,7 @@ export function parseTricountCsv(csv: string, rejected?: RejectedRow[]): ParsedE
 			rejected?.push({ line, reason: 'multiple_payers', description: label() });
 			continue;
 		}
-		const currency = currencyOf(cell(fields, columns.currency)) || columns.headerCurrency || 'EUR';
-		if (currency !== 'EUR') {
-			rejectForeignCurrencyRow(rejected, line, currency, label());
-			continue;
-		}
-		const { splits, drifted } = splitProportionally(totalCents, sharing);
+		const { splits, drifted } = splitProportionally(totalCents, sharing, currency);
 		if (splits.length === 0) {
 			rejected?.push({ line, reason: 'no_participants', description: label() });
 			continue;
@@ -146,7 +154,7 @@ export function parseTricountCsv(csv: string, rejected?: RejectedRow[]): ParsedE
 			date,
 			description: label(),
 			amountCents: totalCents,
-			currency: 'EUR',
+			currency,
 			paidByName,
 			splits,
 			warnings,

@@ -116,7 +116,7 @@ export default {
 	},
 	currencyInvalid: {
 		title: 'Revisa la moneda',
-		detail: 'Los gastos solo funcionan en euros.',
+		detail: 'Esta moneda no se puede usar aquí.',
 	},
 	splitsInvalid: {
 		title: 'Revisa el reparto',

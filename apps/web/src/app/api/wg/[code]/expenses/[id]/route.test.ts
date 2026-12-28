@@ -15,7 +15,7 @@ const { PATCH } = await import('./route');
 
 const EXPENSE_ID = '33333333-3333-4333-8333-333333333333';
 const MEMBER_ID = '44444444-4444-4444-8444-444444444444';
-const OVER_CAP_CENTS = 100_000_001;
+const OVER_CAP_CENTS = 1_000_000_001;
 
 async function patch(body: unknown): Promise<string> {
 	const res = await PATCH(

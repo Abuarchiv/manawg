@@ -8,6 +8,14 @@ import { parseWhen } from '../src/shared/lib/parse-when';
 import { choreThing, eventThing, expenseThing, groceryThing } from '../src/shared/things/index';
 import { postThing } from '../src/shared/things/post-thing';
 
+/** The currency of a flat that writes this: złoty, lira or euro. */
+const flatCurrency = (text: string) =>
+	/zł|zlot|\bPLN\b/i.test(text)
+		? 'PLN'
+		: /₺|(?<!\p{L})(?:TL|[lL][iıİI][rR])/u.test(text)
+			? 'TRY'
+			: 'EUR';
+
 // A word one lexicon adds must not fire on text written in another language.
 
 const NOW = {
@@ -510,7 +518,7 @@ const RECEIPTS: readonly (readonly [string, string, number, string | null, numbe
 for (const [text, uis, cents, shop, count, payer] of RECEIPTS) {
 	for (const ui of uis.split(' ') as Locale[]) {
 		test(`parseReceipt(${JSON.stringify(text)}) in ${ui}`, () => {
-			const found = parseReceipt(text, NOW.fri, ui);
+			const found = parseReceipt(text, NOW.fri, ui, flatCurrency(text));
 			assert.equal(found.amountCents, cents);
 			if (shop) assert.equal(found.merchant, shop);
 			if (count) assert.equal(found.lines.length, count);
@@ -545,7 +553,7 @@ for (const [uis, labels] of Object.entries(LABELS)) {
 	for (const ui of uis.split(' ') as Locale[]) {
 		for (const label of labels) {
 			test(`parseReceipt ignores ${label} in ${ui}`, () => {
-				const found = parseReceipt(`Brood 12,00\nMelk 2,00\n${label} 20,00`, NOW.fri, ui);
+				const found = parseReceipt(`Brood 12,00\nMelk 2,00\n${label} 20,00`, NOW.fri, ui, 'EUR');
 				assert.equal(found.amountCents, 1200);
 				assert.equal(found.lines.length, 2);
 			});
@@ -562,7 +570,7 @@ const AMOUNTS: readonly (readonly [string, Locale, string])[] = [
 
 for (const [text, ui, amount] of AMOUNTS) {
 	test(`buildAnnouncementPrefill(${text}) in ${ui}`, () => {
-		assert.equal(buildAnnouncementPrefill(text, ui).amountStr, amount);
+		assert.equal(buildAnnouncementPrefill(text, flatCurrency(text), ui).amountStr, amount);
 	});
 }
 

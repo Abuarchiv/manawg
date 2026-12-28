@@ -15,10 +15,17 @@ function recipient(memberId: string, email: string): StatementRecipient {
 		email,
 		statement: {
 			monthKey: '2026-09',
-			totalCents: 1000,
-			items: [],
-			categories: [],
-			members: [{ id: memberId, name: memberId, paidCents: 1000, shareCents: 500 }],
+			currency: 'EUR',
+			parts: [
+				{
+					currency: 'EUR',
+					totalCents: 1000,
+					items: [],
+					categories: [],
+					members: [{ id: memberId, name: memberId, paidCents: 1000, shareCents: 500 }],
+				},
+			],
+			people: [{ id: memberId, name: memberId }],
 			open: [],
 			transfers: [],
 			settled: true,
@@ -106,7 +113,9 @@ test('every mail carries the PDF made for its recipient, in their language', asy
 test('a statement that cannot be rendered as PDF is still mailed, without the attachment line, and logs the cause', async () => {
 	const { transport, sent } = fakeTransport(() => ({ kind: 'sent', providerId: 'x' }));
 	const broken = recipient(ID(1), 'a@example.org');
-	broken.statement.items = [
+	const [part] = broken.statement.parts;
+	assert.ok(part);
+	part.items = [
 		{
 			id: 'e',
 			occurredAt: 'not a date',

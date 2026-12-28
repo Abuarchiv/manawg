@@ -14,7 +14,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { RowButton } from '@/components/wg/settings/rows';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { apiFetch } from '@/core/infra/api-client';
-import { formatEuroCents } from '@/core/utils/money';
+import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { useLeftAsIs } from '@/features/expenses/components/recurring/use-left-as-is';
 import type { RecurringExpense, RecurringSplit } from '@/features/expenses/expense-types';
@@ -203,7 +203,7 @@ function TemplateLine({
 	const t = useTranslations('expenses-recurring.missing');
 	const tRecurring = useTranslations('expenses-recurring');
 	const locale = useLocale() as Locale;
-	const money = (cents: number) => formatEuroCents(cents, template.currency, { locale });
+	const money = (cents: number) => formatMoney(cents, template.currency, { locale });
 	const boxId = `missing-${template.id}`;
 	const lead = (
 		<ThingTile thing={expensePicture(template.description, template.category, locale)} size={40} />
