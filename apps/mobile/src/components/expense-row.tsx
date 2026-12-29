@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		columnGap: 12,
 	},
-	stacked: { flexDirection: 'column' },
+	// A column that may wrap lets a long line run out of the screen.
+	stacked: { flexDirection: 'column', flexWrap: 'nowrap' },
 	note: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

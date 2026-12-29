@@ -77,6 +77,7 @@ settled.
   - Only the page in view asks the server for news, instead of all four every 30 seconds.
   - Screen readers say that a reminder went out and why an invitation failed. They read the amount
     and the time in the activity, and the date of a payment.
+  - With large text, who paid an expense wraps instead of running out of the screen.
   - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
     marks the name, not the amount.
 
