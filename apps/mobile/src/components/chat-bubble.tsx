@@ -544,7 +544,8 @@ const styles = StyleSheet.create({
 	words: { paddingHorizontal: 13, paddingVertical: 8 },
 	text: { lineHeight: 22, letterSpacing: 0 },
 	emoji: { fontFamily: undefined, fontSize: 35, lineHeight: 42, letterSpacing: 0 },
-	room: { fontFamily: FONT.regular, fontSize: 12, color: 'transparent' },
+	// Not 'transparent': React Native on Android takes that for no colour at all and shows the text.
+	room: { fontFamily: FONT.regular, fontSize: 12, color: '#00000001' },
 	meta: {
 		position: 'absolute',
 		right: 12,
