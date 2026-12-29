@@ -2,6 +2,8 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 TZ = 'Europe/Berlin'; TAB = {'home': '^Home$', 'plan': '^Plan$', 'shop': '^Shopping$', 'money': '^Money$'}
 sh('settings', 'put', 'global', 'auto_time_zone', '0'); sh('cmd', 'alarm', 'set-timezone', TZ)
+sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); time.sleep(20)
+if has('Wait'): tap('^Wait$')
 sh('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1'); online()
 anna, ben = Mate('Anna'), Mate('Ben'); flat = {}
 def tab(n): tap(TAB[n], last=True); time.sleep(1)
