@@ -426,6 +426,7 @@ function Room({ flat }: { flat: Flat }) {
 				)}
 				<ChatComposer
 					ref={composer}
+					viewerId={viewerId}
 					others={others}
 					names={names}
 					subject={composerSubject}

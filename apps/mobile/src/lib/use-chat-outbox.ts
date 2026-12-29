@@ -1,5 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	type Dispatch,
+	type SetStateAction,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
 import {
 	type OutboxItem,
@@ -45,6 +53,29 @@ export async function forgetOutbox(memberId = ''): Promise<void> {
 			.filter((key) => key.startsWith(PREFIX + memberId))
 			.map((key) => AsyncStorage.removeItem(key)),
 	);
+}
+
+/** What is typed but not sent outlasts the app, as on the web. `paused` while the field holds an edit. */
+export function useChatDraft(
+	memberId: string,
+	text: string,
+	setText: Dispatch<SetStateAction<string>>,
+	paused: boolean,
+) {
+	const key = `${PREFIX}${memberId}:draft`;
+	const loaded = useRef(false);
+	useEffect(() => {
+		void AsyncStorage.getItem(key)
+			.catch(() => null)
+			.then((saved) => {
+				loaded.current = true;
+				if (saved) setText((typed) => typed || saved);
+			});
+	}, [key, setText]);
+	useEffect(() => {
+		if (!loaded.current || paused) return;
+		void (text ? AsyncStorage.setItem(key, text) : AsyncStorage.removeItem(key)).catch(() => {});
+	}, [key, text, paused]);
 }
 
 /**
