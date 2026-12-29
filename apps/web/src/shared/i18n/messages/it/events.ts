@@ -14,7 +14,7 @@ export default {
 		loading: 'Caricamento eventi',
 		add: 'Aggiungi evento',
 		timeZoneNotice:
-			'Questo dispositivo usa il fuso orario {zone}. Gli orari sono mostrati in quel fuso, mentre eventi ricorrenti e promemoria seguono l’ora della casa ({flat}).',
+			'Orari secondo questo dispositivo ({zone}), ripetizioni e promemoria secondo la casa ({flat}).',
 	},
 	load: {
 		events: 'Impossibile caricare gli eventi.',

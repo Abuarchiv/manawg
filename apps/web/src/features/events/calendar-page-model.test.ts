@@ -8,21 +8,31 @@ const chore = (id: string, nextDueAt: string): ChoreSummary => ({
 	nextDueAt,
 });
 
-test('chore occurrences keep both range ends and are sorted by due time', () => {
-	const from = new Date('2026-10-01T00:00:00.000Z');
-	const to = new Date('2026-10-31T00:00:00.000Z');
+test('chore occurrences keep both days of the range and are sorted by due time', () => {
 	const occurrences = buildChoreOccurrences(
 		[
-			chore('after', '2026-10-31T00:00:00.001Z'),
-			chore('to', '2026-10-31T00:00:00.000Z'),
-			chore('before', '2026-09-30T23:59:59.999Z'),
-			chore('from', '2026-10-01T00:00:00.000Z'),
+			chore('after', '2026-11-01T11:00:00.000Z'),
+			chore('to', '2026-10-31T11:00:00.000Z'),
+			chore('before', '2026-09-30T10:00:00.000Z'),
+			chore('from', '2026-10-01T10:00:00.000Z'),
 		],
-		from,
-		to,
+		new Date(2026, 9, 1),
+		new Date(2026, 9, 31, 23, 59),
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		occurrences.map((occurrence) => occurrence.choreId),
 		['from', 'to'],
 	);
+});
+
+test('a chore keeps the date of the flat on a device in any zone', () => {
+	// 31 December in Kiritimati (UTC+14), still the 30th in the Americas and in UTC.
+	const [occurrence] = buildChoreOccurrences(
+		[chore('c', '2026-12-30T12:00:00.000Z')],
+		new Date(2026, 11, 1),
+		new Date(2026, 11, 31, 23, 59),
+		'Pacific/Kiritimati',
+	);
+	assert.deepEqual(occurrence?.day, new Date(2026, 11, 31));
 });

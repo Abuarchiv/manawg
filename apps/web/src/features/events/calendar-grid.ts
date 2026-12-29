@@ -5,6 +5,8 @@ export interface ChoreOccurrence {
 	choreId: string;
 	title: string;
 	startsAt: string;
+	/** The due day of the flat, as local midnight: devices in every zone show it on the same date. */
+	day: Date;
 	/** Whose turn it is; colours the dot and names the person in the row. */
 	assignedMemberId?: string | null;
 }
@@ -88,13 +90,13 @@ export function pickInitialFocusIndex(
 	return Math.max(firstOfMonth, 0);
 }
 
-/** Chore due dates keyed by local calendar day. */
+/** Chores keyed by their due day. */
 export function groupChoresByDay(
 	chores: readonly ChoreOccurrence[],
 ): Map<string, ChoreOccurrence[]> {
 	const choresByDay = new Map<string, ChoreOccurrence[]>();
 	for (const chore of chores) {
-		const key = dayKey(new Date(chore.startsAt));
+		const key = dayKey(chore.day);
 		choresByDay.set(key, [...(choresByDay.get(key) ?? []), chore]);
 	}
 	return choresByDay;

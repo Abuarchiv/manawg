@@ -40,9 +40,24 @@ test('the month grid starts on Monday and fills whole weeks only', () => {
 
 test('events and chores land on their own day cells', () => {
 	const chores = groupChoresByDay([
-		{ choreId: 'c1', title: 'Bad', startsAt: new Date(2026, 10, 3, 9).toISOString() },
-		{ choreId: 'c2', title: 'Küche', startsAt: new Date(2026, 10, 3, 18).toISOString() },
-		{ choreId: 'c3', title: 'Flur', startsAt: new Date(2026, 11, 3, 9).toISOString() },
+		{
+			choreId: 'c1',
+			title: 'Bad',
+			startsAt: new Date(2026, 10, 3, 9).toISOString(),
+			day: new Date(2026, 10, 3),
+		},
+		{
+			choreId: 'c2',
+			title: 'Küche',
+			startsAt: new Date(2026, 10, 3, 18).toISOString(),
+			day: new Date(2026, 10, 3),
+		},
+		{
+			choreId: 'c3',
+			title: 'Flur',
+			startsAt: new Date(2026, 11, 3, 9).toISOString(),
+			day: new Date(2026, 11, 3),
+		},
 	]);
 	const event = occurrence(
 		new Date(2026, 10, 4, 19).toISOString(),

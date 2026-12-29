@@ -14,7 +14,7 @@ export default {
 		loading: 'Afspraken laden',
 		add: 'Afspraak toevoegen',
 		timeZoneNotice:
-			'Dit apparaat gebruikt de tijdzone {zone}. Tijden worden in die zone getoond, terwijl terugkerende afspraken en herinneringen de tijd van het huis volgen ({flat}).',
+			'Tijden volgens dit apparaat ({zone}), herhalingen en herinneringen volgens het huis ({flat}).',
 	},
 	load: {
 		events: 'De afspraken konden niet worden geladen.',
