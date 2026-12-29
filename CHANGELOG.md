@@ -15,7 +15,7 @@ settled.
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
-- Native app, with its next version:
+- Native app 1.3.0:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
   - A chore nobody is on has "Take over" on the start page and in the plan, with a way to undo it.
