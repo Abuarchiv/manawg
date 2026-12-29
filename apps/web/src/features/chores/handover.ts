@@ -1,4 +1,4 @@
-import { toBerlinDayKey } from '@/core/utils/berlin-day';
+import { toDayKey } from '@/core/utils/flat-day';
 import { parseTimestamp } from '@/core/utils/time';
 import { type AbsenceInput, getAbsentMemberIds } from '@/features/chores/absence';
 import { chooseNextAvailableMember } from '@/features/chores/chore-fairness';
@@ -6,11 +6,11 @@ import type { Chore } from '@/features/chores/components/chore-types';
 
 type Period = Pick<AbsenceInput, 'startDate' | 'endDate'>;
 
-/** Whether the chore falls due on one of the Berlin days of the absence. */
-export function isDueWithin(nextDueAt: string, period: Period): boolean {
-	const day = toBerlinDayKey(nextDueAt);
+/** Whether the chore falls due on one of the days of the absence. */
+export function isDueWithin(nextDueAt: string, period: Period, zone: string): boolean {
+	const day = toDayKey(nextDueAt, zone);
 	return (
-		day !== '' && toBerlinDayKey(period.startDate) <= day && day <= toBerlinDayKey(period.endDate)
+		day !== '' && toDayKey(period.startDate, zone) <= day && day <= toDayKey(period.endDate, zone)
 	);
 }
 
@@ -35,12 +35,14 @@ export function planHandover<
 	period,
 	members,
 	absences,
+	zone,
 }: {
 	chores: T[];
 	memberId: string;
 	period: Period;
 	members: Array<{ id: string; name: string }>;
 	absences: Array<Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate'>>;
+	zone: string;
 }): Handover<T>[] {
 	const dueAt = (chore: T) => parseTimestamp(chore.nextDueAt) ?? 0;
 	const due = chores
@@ -48,16 +50,17 @@ export function planHandover<
 			(chore) =>
 				chore.assignedMemberId === memberId &&
 				!chore.unsent &&
-				isDueWithin(chore.nextDueAt, period),
+				isDueWithin(chore.nextDueAt, period, zone),
 		)
 		.sort((a, b) => dueAt(a) - dueAt(b));
 	let snapshot = chores;
 	const plan: Handover<T>[] = [];
 	for (const chore of due) {
 		const toMemberId = chooseNextAvailableMember({
+			timeZone: zone,
 			members,
 			currentMemberId: memberId,
-			absentMemberIds: [memberId, ...getAbsentMemberIds(absences, dueAt(chore))],
+			absentMemberIds: [memberId, ...getAbsentMemberIds(absences, zone, dueAt(chore))],
 			chores: snapshot,
 		});
 		if (!toMemberId || toMemberId === memberId) continue;

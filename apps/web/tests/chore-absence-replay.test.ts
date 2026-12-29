@@ -195,7 +195,7 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId, shareCode: 'MTE8PZAT' },
+			wg: { id: wgId, shareCode: 'MTE8PZAT', timeZone: 'Europe/Berlin' },
 			member: { memberId, name: 'Mina' },
 		}),
 	},
@@ -234,13 +234,6 @@ mock.module('@/core/notifications/notification-dispatch', {
 });
 mock.module('@/core/rate-limit', {
 	namedExports: { checkRateLimit: async () => ({ success: true }), wgWriteLimiter: {} },
-});
-mock.module('@/core/utils/berlin-day', {
-	namedExports: {
-		berlinDayKey: (date: Date) => date.toISOString().slice(0, 10),
-		startOfBerlinDay: (date: Date) => date,
-		endOfBerlinDay: (date: Date) => date,
-	},
 });
 mock.module('@/features/chores/chore-fairness', {
 	namedExports: { computeOpenGapsByMember: () => new Map() },

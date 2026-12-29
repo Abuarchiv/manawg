@@ -135,7 +135,7 @@ const tx = {
 				assert.equal(table, wgs);
 				assert.equal(lock, 'share');
 				current.steps.push('wg-lock');
-				return current.wgExists ? [{ id: wgId, name: 'Sonnenhof' }] : [];
+				return current.wgExists ? [{ id: wgId, name: 'Sonnenhof', timeZone: 'Europe/Berlin' }] : [];
 			},
 			orderBy() {
 				assert.equal(table, wgEvents);
@@ -181,7 +181,7 @@ mock.module('@/features/events/events', {
 		expandRecurrence: (event: { id: string }, from: Date, to: Date) => {
 			current.expansionWindows.push({ from: from.toISOString(), to: to.toISOString() });
 			current.expandedEventIds.push(event.id);
-			return eventRecurrence.expandRecurrence(event as never, from, to);
+			return eventRecurrence.expandRecurrence(event as never, from, to, 'Europe/Berlin');
 		},
 	},
 });

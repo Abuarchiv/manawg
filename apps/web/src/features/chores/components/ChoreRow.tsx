@@ -7,6 +7,7 @@ import { CheckIcon, HandIcon, SkipIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { PersonPanel } from '@/components/wg/lead-card';
 import { SwipeRow } from '@/components/wg/SwipeRow';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { completeTriggerLabel, getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
 import { LineFace, type OpenChore } from '@/features/chores/components/ChoreFace';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
@@ -65,13 +66,17 @@ function OpenRow({
 	onTakeOver,
 	onSkip,
 }: ChoreRowProps) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.row');
 	const render = useMessage();
 	const locale = useLocale() as Locale;
-	const { state, action, label } = getChoreStatus(chore.nextDueAt);
+	const { state, action, label } = getChoreStatus(chore.nextDueAt, wg.timeZone);
 	const isMine = chore.assignedMemberId === memberId;
-	const open = needsSomeone(chore, memberId);
-	const due = { day: rowDay(chore.nextDueAt, locale), kind: rowDayKind(chore.nextDueAt) };
+	const open = needsSomeone(chore, memberId, wg.timeZone);
+	const due = {
+		day: rowDay(chore.nextDueAt, locale, wg.timeZone),
+		kind: rowDayKind(chore.nextDueAt, wg.timeZone),
+	};
 	const since = state === 'overdue' && t('since', due);
 	const when =
 		since ||
@@ -79,7 +84,7 @@ function OpenRow({
 			? // Beside a button there is only room for who; the rhythm is in the sheet.
 				!open && render(formatChoreCadence(chore.intervalDays, chore.recurrenceType))
 			: label.key === 'chores.status.inDays'
-				? rowDay(chore.nextDueAt, locale)
+				? rowDay(chore.nextDueAt, locale, wg.timeZone)
 				: render(label));
 	const who = isMine
 		? t('you')

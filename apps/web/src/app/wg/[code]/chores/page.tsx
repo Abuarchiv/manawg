@@ -10,7 +10,7 @@ import { CreateMenu } from '@/components/wg/CreateMenu';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { AwayRow } from '@/features/chores/components/AwayRow';
 import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
 import {
@@ -158,7 +158,7 @@ export default function ChoresPage() {
 								{tEvents('month')}
 							</Link>
 						}
-						todayKey={berlinDayKey(new Date())}
+						todayKey={dayKeyOf(new Date(), wg.timeZone)}
 						selected={day}
 						onSelect={setDay}
 						nameOf={(chore) =>

@@ -18,6 +18,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 				name: wgs.name,
 				code: wgs.shareCode,
 				currency: wgs.currency,
+				timeZone: wgs.timeZone,
 			})
 			.from(wgMembers)
 			.innerJoin(wgs, eq(wgMembers.wgId, wgs.id))

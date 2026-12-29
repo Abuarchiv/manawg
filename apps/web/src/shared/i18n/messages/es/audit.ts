@@ -141,5 +141,6 @@ export default {
 		nextDue: 'próximo vencimiento {date}',
 		renamed: '“{before}” ahora se llama “{after}”',
 		currencyChanged: 'moneda {before} → {after}',
+		timeZoneChanged: 'zona horaria {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

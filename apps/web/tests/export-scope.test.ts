@@ -126,7 +126,7 @@ test('the export of one flat holds only its own rows, newest first and paged', {
 				[mine.b, 'B0'],
 			]);
 		const load = (page = { limit: Number.MAX_SAFE_INTEGER, offset: 0 }) =>
-			buildSectionLoaders(mine.wgId, page, names, 'de');
+			buildSectionLoaders(mine.wgId, page, names, 'de', 'Europe/Berlin');
 
 		const expenses = await load().expenses();
 		assert.deepEqual(

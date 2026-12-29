@@ -12,11 +12,16 @@ mock.module('@/core/db', {
 	namedExports: {
 		pushSubscriptions,
 		wgMembers,
+		wgs: { __table: 'wgs' },
 		db: {
 			select: () => ({
-				from: (table: unknown) => ({
-					where: async () => (table === wgMembers ? memberRows : subscriptionRows),
-				}),
+				from: (table: unknown) => {
+					const query = {
+						innerJoin: () => query,
+						where: async () => (table === wgMembers ? memberRows : subscriptionRows),
+					};
+					return query;
+				},
 			}),
 			delete: () => ({
 				where: async () => {

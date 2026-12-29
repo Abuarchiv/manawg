@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, type TextInputInstance, View } from 'react-native';
 import { formatAmountInput, parseAmount } from '@/core/utils/amount';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
@@ -116,7 +116,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	// can tell that someone else saved meanwhile; then it follows, and what was entered stays.
 	const [before, setBefore] = useState(stored);
 	const [entered, setEntered] = useState(prefill);
-	const start = before && expenseValues(before);
+	const start = before && expenseValues(before, flat.timeZone);
 	// A stored expense keeps its currency. A new one takes the flat's as the form opens, so that a
 	// repeat after a lost answer stays the same request.
 	const [currency] = useState(() => normalizeCurrency(before?.currency ?? flat.currency));
@@ -133,7 +133,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const excluded = (lock ? undefined : entered.excluded) ?? startExcluded;
 	const chosenCategory = entered.category ?? start?.category ?? null;
 	const now = useToday();
-	const today = berlinDayKey(new Date(now));
+	const today = dayKeyOf(new Date(now), flat.timeZone);
 	const day = entered.day ?? start?.day ?? today;
 	const [errors, setErrors] = useState<Errors>({});
 	// Fixed while the form is open, so a reload does not move the leftover cent under the reader.
@@ -221,13 +221,14 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	}
 
 	async function update(expense: Expense) {
-		const changes = expenseChanges(expense, {
+		const values = {
 			description: description.trim(),
 			category,
 			amountCents: lock ? expense.amountCents : amountCents,
 			day,
-			participantIds: lock ? expenseValues(expense).participantIds : participantIds,
-		});
+			participantIds: lock ? expenseValues(expense, flat.timeZone).participantIds : participantIds,
+		};
+		const changes = expenseChanges(expense, values, flat.timeZone);
 		if (Object.keys(changes).length === 0) return router.back();
 		const key = flatKey(flat, 'expenses');
 		setBusy(true);
@@ -408,10 +409,13 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 						<CategoryPicker value={category} onChange={(next) => enter({ category: next })} />
 					</Fold>
 					{before ? (
-						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t, now)}>
+						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t, today)}>
 							<MonthPicker
 								value={day}
-								min={berlinDayKey(new Date(now - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY))}
+								min={dayKeyOf(
+									new Date(now - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY),
+									flat.timeZone,
+								)}
 								max={today}
 								onChange={(next) => enter({ day: next })}
 							/>

@@ -16,15 +16,20 @@ let subscriptionRows: unknown[] = [];
 mock.module('@/core/db', {
 	namedExports: {
 		wgMembers,
+		wgs: { __table: 'wgs' },
 		pushSubscriptions: { __table: 'push_subscriptions' },
 		db: {
 			select: () => ({
-				from: (table: unknown) => ({
-					where: async () =>
-						table === wgMembers
-							? [{ id: 'member-1', pushOptIn: true, quietStartHour: null, quietEndHour: null }]
-							: subscriptionRows,
-				}),
+				from: (table: unknown) => {
+					const query = {
+						innerJoin: () => query,
+						where: async () =>
+							table === wgMembers
+								? [{ id: 'member-1', pushOptIn: true, quietStartHour: null, quietEndHour: null }]
+								: subscriptionRows,
+					};
+					return query;
+				},
 			}),
 		},
 	},

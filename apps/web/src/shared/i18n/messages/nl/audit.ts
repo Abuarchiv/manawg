@@ -128,5 +128,6 @@ export default {
 		nextDue: 'volgende vervaldatum {date}',
 		renamed: '“{before}” heet nu “{after}”',
 		currencyChanged: 'valuta {before} → {after}',
+		timeZoneChanged: 'tijdzone {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

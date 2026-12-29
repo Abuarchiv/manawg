@@ -372,6 +372,13 @@
       "when": 1798450125835,
       "tag": "0052_wg_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798544487495,
+      "tag": "0053_wg_time_zone",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { weekdayIndex } from '@/features/chores/chore-week';
 import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
@@ -9,6 +9,7 @@ import { Tappable, Typography } from '~/components/ui';
 import { opening } from '~/lib/day-label';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
+import { useFlat } from '~/lib/session';
 import { TOUCH, useColors } from '~/lib/theme';
 import { useAnnounce } from '~/lib/use-announce';
 import { useToday } from '~/lib/use-today';
@@ -62,7 +63,7 @@ export function MonthPicker({
 }) {
 	const t = useT();
 	const colors = useColors();
-	const today = berlinDayKey(new Date(useToday()));
+	const today = dayKeyOf(new Date(useToday()), useFlat().timeZone);
 	const [month, setMonth] = useState((value || today).slice(0, 7));
 	const turn = (by: -1 | 1) => {
 		const target = shiftMonth(month, by);

@@ -272,7 +272,8 @@ Small helpers that several features use, with the layer they live in:
 | --- | --- | --- |
 | `core/utils/amount.ts` | core | Typed text to the smallest unit of a currency and back: `parseAmount`, `formatAmountInput` |
 | `core/utils/money.ts` | core | Amounts as displayed: `formatMoney`, `currencySign`, `normalizeCurrency` |
-| `core/utils/time.ts` `formatDayMonthYear` | core | Berlin day with year (`06.10.2026`) from an ISO timestamp; the parse counterpart is `parseDayMonthYear` in `features/expenses/import-csv-helpers.ts` |
+| `core/utils/time.ts` `formatDayMonthYear` | core | Day of the flat with year (`06.10.2026`) from an ISO timestamp; the parse counterpart is `parseDayMonthYear` in `features/expenses/import-csv-helpers.ts` |
+| `core/utils/flat-day.ts` | core | Days, midnights and wall-clock times in the zone of a flat: `dayKeyOf`, `startOfDay`, `instantAtWallTime` |
 | `shared/lib/support-mailto.ts` `SUPPORT_MAILTO` | shared | The support `mailto:` link used by error screens |
 | `core/db/pg-errors.ts` | core | Pure Postgres error inspection (`isUniqueViolation`, `findUniqueViolation`); no server imports, so client-safe feature files may use it |
 | `core/infra/api-client.ts` `readApiErrorCode` | core | Reads the `error` code of a failed API response |
@@ -301,7 +302,7 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `x-manawg-push-endpoint` when it reads the settings, and hands its subscription over again when
   the answer says `deviceRegistered: false`.
 - `core/notifications/notification-dispatch.ts` `dispatchNotification` resolves active members,
-  applies per-category preferences (`notify_*` columns), quiet hours (Berlin time, skipped for
+  applies per-category preferences (`notify_*` columns), quiet hours (the flat's time, skipped for
   `urgent`) and `push_opt_in`, and sends in batches of 10. `dispatchNotificationSafely` adds a
   5 s timeout so a push failure never fails the triggering request.
 - A browser endpoint is stored once per member (`(member_id, endpoint)` unique), so one device
@@ -393,7 +394,9 @@ Five cron jobs, scheduled by `apps/web/vercel.json` on Vercel and by the `cron` 
 (`scripts/selfhost/cron.mjs`) in Docker; see the table in [development](development.md#cron-jobs). All open with
 `requireCronSecret` (constant-time bearer compare, `core/infra/cron-auth.ts`) and fail closed
 without `CRON_SECRET`, cap
-work per run (batches, limits) and leave the rest to the next run. Reminder crons deduplicate
+work per run (batches, limits) and leave the rest to the next run. Reminder crons run
+three times a day and serve the flats where it is between 8:00 and 16:00
+(`core/db/flat-time-zones.ts`), so nobody is woken up. They deduplicate
 with claim rows/throttle timestamps so a re-run does not notify twice.
 
 ## Key decisions
@@ -486,10 +489,15 @@ These behaviors are deliberate.
   the creation-time share code) are removed before the response (`core/audit-visibility.ts`).
 - **Member names** are unique ignoring case among active members. A moved-out member who holds a name
   a current member wants is renamed to "Name (2)", numbered, with no language in the stored name. The cap of 20 counts active members only.
-- **Time zones.** Event times are entered and shown in the device's zone; repeats, reminders and the
-  calendar feed follow Berlin wall time. A device elsewhere gets a notice on the calendar page
-  (`TimeZoneNotice`). Pinning every display to Berlin would change the month grid, the plan and
-  all-day handling together and is not planned.
+- **Time zones.** A flat has one zone (`wgs.time_zone`), taken from the device that creates it; the
+  admin can change it. It decides what is due today, when a month ends, when repeats and reminders
+  fall, and what the calendar feed says. Flats from before the setting stay on Europe/Berlin. When
+  the zone changes, chores, absences and recurring expenses keep their day and time, while timed
+  events start at the moment they did, because they were entered in the device's zone. A series
+  repeats from there by the new clock, and its removed dates stay removed
+  (`composition/move-time-zone.ts`). Event times are
+  entered and shown in the device's zone; a device whose clock differs from the flat's gets a notice
+  on the calendar page (`TimeZoneNotice`).
 - **One date of a series.** A repeating event keeps its removed dates as `EXDATE=` in the rule
   (`features/events/event-recurrence-rule.ts`, capped by `MAX_EXDATES`); changing one date removes it
   and creates a single event in one transaction (`POST /events/[id]/occurrence`). Removed dates still

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { dueAtForDay } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
@@ -28,9 +28,9 @@ import { useToday } from '~/lib/use-today';
 const WEEKLY: Cadence = { count: 1, unit: 'weeks' };
 
 /** Seven days from today on, for the first due date; with a later day the last week that has it. */
-function firstDays(now: number, preset: string) {
-	const first = weekdayIndex(berlinDayKey(new Date(now)));
-	const days = planWeeks<Chore>([], undefined, now).flat();
+function firstDays(zone: string, now: number, preset: string) {
+	const first = weekdayIndex(dayKeyOf(new Date(now), zone));
+	const days = planWeeks<Chore>([], undefined, zone, now).flat();
 	const from = days.findIndex(({ key }) => key === preset) - 6;
 	return days.slice(Math.max(first, from)).slice(0, 7);
 }
@@ -67,7 +67,7 @@ export default function NewChore() {
 		cadence: rhythm,
 	});
 	const now = useToday();
-	const today = berlinDayKey(new Date(now));
+	const today = dayKeyOf(new Date(now), flat.timeZone);
 	const preset = params.dueDay && params.dueDay > today ? params.dueDay : today;
 	const [picked, setPicked] = useState<string | null>(null);
 	const dueDay = picked ?? preset;
@@ -89,7 +89,7 @@ export default function NewChore() {
 			title: values.title.trim(),
 			...cadenceFields(values.cadence),
 			assignedMemberId: values.memberId,
-			nextDueAt: dueAtForDay(dueDay),
+			nextDueAt: dueAtForDay(dueDay, flat.timeZone),
 		};
 		setBusy(true);
 		problem.clear();
@@ -149,7 +149,7 @@ export default function NewChore() {
 					dayPicker={
 						<WeekStrip
 							plain
-							days={firstDays(now, preset)}
+							days={firstDays(flat.timeZone, now, preset)}
 							selected={dueDay}
 							onSelect={(day) => {
 								setPicked(day);

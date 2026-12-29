@@ -134,6 +134,9 @@ const db = {
 	},
 };
 
+mock.module('@/core/db/flat-time-zones', {
+	namedExports: { flatTimeZones: async () => ['Europe/Berlin'], isReminderTime: () => true },
+});
 mock.module('@/core/db', {
 	namedExports: {
 		choreCompletions,

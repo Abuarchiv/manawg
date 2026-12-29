@@ -1,5 +1,5 @@
 import { KEY_RENDER_CONTEXT, type RenderContext } from '@/core/audit-messages';
-import { berlinDayKey, prevBerlinDayStart, startOfBerlinDay } from '@/core/utils/berlin-day';
+import { dayKeyOf, prevDayStart, startOfDay } from '@/core/utils/flat-day';
 import { formatShortDateRange } from '@/core/utils/time';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import type { MessageKey } from '@/shared/i18n/message';
@@ -101,7 +101,7 @@ export function buildActivityTimeline(
 	input: ActivityTimelineInput,
 	ctx?: RenderContext,
 ): ActivityItem[] {
-	const { locale, render } = ctx ?? KEY_RENDER_CONTEXT;
+	const { locale, render, timeZone } = ctx ?? KEY_RENDER_CONTEXT;
 	const say = (key: MessageKey, values?: Record<string, string>) =>
 		render(values ? { key, values } : { key });
 	const members = new Map(input.members.map((member) => [member.id, member]));
@@ -200,9 +200,10 @@ export function buildActivityTimeline(
 		const away = (self: string) =>
 			say('audit.timeline.absenceAway', {
 				self,
-				range: formatShortDateRange(item.startDate, item.endDate, locale),
+				range: formatShortDateRange(item.startDate, item.endDate, timeZone, locale),
 				length:
-					berlinDayKey(new Date(item.startDate)) === berlinDayKey(new Date(item.endDate))
+					dayKeyOf(new Date(item.startDate), timeZone) ===
+					dayKeyOf(new Date(item.endDate), timeZone)
 						? 'day'
 						: 'range',
 			});
@@ -247,12 +248,14 @@ export function buildActivityTimeline(
 	return items.sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, input.limit ?? 50);
 }
 
-/** Groups items by Berlin calendar day, newest day first; the page labels the days in the reader's language. */
-export function groupActivityItemsByDay(items: ActivityItem[]): ActivityChronicleGroup[] {
-	// Berlin day, so entries around midnight land under the day the reader sees.
+/** Groups items by calendar day of the flat, newest day first; the page labels the days in the reader's language. */
+export function groupActivityItemsByDay(
+	items: ActivityItem[],
+	timeZone: string,
+): ActivityChronicleGroup[] {
 	const groups = new Map<string, ActivityItem[]>();
 	for (const item of items) {
-		const key = berlinDayKey(new Date(item.timestamp));
+		const key = dayKeyOf(new Date(item.timestamp), timeZone);
 		groups.set(key, [...(groups.get(key) ?? []), item]);
 	}
 	return Array.from(groups.entries())
@@ -260,12 +263,16 @@ export function groupActivityItemsByDay(items: ActivityItem[]): ActivityChronicl
 		.map(([date, groupItems]) => ({ date, items: groupItems }));
 }
 
-/** Whether a Berlin day key is today or yesterday. */
-export function activityDayRelation(date: string, now = Date.now()): 'today' | 'yesterday' | null {
-	if (date === berlinDayKey(new Date(now))) return 'today';
+/** Whether a day key of the flat is today or yesterday. */
+export function activityDayRelation(
+	date: string,
+	timeZone: string,
+	now = Date.now(),
+): 'today' | 'yesterday' | null {
+	if (date === dayKeyOf(new Date(now), timeZone)) return 'today';
 	// Not `now - 24h`: on the day after spring-forward (23h) that lands two days back.
-	if (date === berlinDayKey(prevBerlinDayStart(startOfBerlinDay(new Date(now)))))
-		return 'yesterday';
+	const yesterday = prevDayStart(startOfDay(new Date(now), timeZone), timeZone);
+	if (date === dayKeyOf(yesterday, timeZone)) return 'yesterday';
 	return null;
 }
 

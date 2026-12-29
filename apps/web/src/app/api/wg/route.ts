@@ -23,6 +23,8 @@ import { checkRateLimit, clientIpKey, rateLimitFailMode, registerLimiter } from 
 import { generateShareCode, isValidShareCode } from '@/core/utils/share-code';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { currencySchema } from '@/core/validators/currency';
+import { DEFAULT_TIME_ZONE } from '@/core/validators/time-zone';
+import { timeZoneSchema } from '@/core/validators/time-zone-schema';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 
 const WG_NAME_MIN = 1;
@@ -34,6 +36,8 @@ const createWgSchema = z.object({
 	name: z.string().trim().min(WG_NAME_MIN).max(WG_NAME_MAX_LENGTH),
 	creatorName: z.string().trim().min(WG_NAME_MIN).max(MEMBER_NAME_MAX_LENGTH),
 	currency: currencySchema.default(DEFAULT_CURRENCY),
+	// Sent by the device without asking, so one that this server does not know is no reason to refuse.
+	timeZone: timeZoneSchema.catch(DEFAULT_TIME_ZONE),
 });
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -45,7 +49,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 		},
 	});
 	if (!parsed.ok) return parsed.response;
-	const { name, creatorName, currency } = parsed.data;
+	const { name, creatorName, currency, timeZone } = parsed.data;
 
 	const account = await requireAccount(req, 'api/wg POST');
 	if (!account.ok) return account.response;
@@ -83,7 +87,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 	const createWg: WriteFn<WriteOutcome<unknown, Created>, undefined> = async (tx) => {
 		// The WG and its creator are one write: a WG without its creator has a valid share code
 		// but nobody who can administer it.
-		const [createdWg] = await tx.insert(wgs).values({ name, shareCode, currency }).returning();
+		const [createdWg] = await tx
+			.insert(wgs)
+			.values({ name, shareCode, currency, timeZone })
+			.returning();
 		if (!createdWg) throw new TransactionAbort('insert_failed');
 		const [createdMember] = await tx
 			.insert(wgMembers)
@@ -100,7 +107,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 		return {
 			status: 200,
 			body: {
-				wg: { id: createdWg.id, shareCode: createdWg.shareCode, name: createdWg.name, currency },
+				wg: {
+					id: createdWg.id,
+					shareCode: createdWg.shareCode,
+					name: createdWg.name,
+					currency,
+					timeZone,
+				},
 				creator: { id: createdMember.id, name: createdMember.name },
 			},
 			context: {

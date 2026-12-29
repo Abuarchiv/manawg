@@ -63,10 +63,10 @@ export function MonthlyStatementDocument({
 	const several = parts.length > 1;
 	const dayMonth = dateTimeFormat(locale, {
 		...dayMonthOptions(locale),
-		timeZone: 'Europe/Berlin',
+		timeZone: statement.timeZone,
 	});
 	const number = `MWG-${monthKey.slice(2, 4)}${monthKey.slice(5, 7)}-${shareCode.slice(0, 3).toUpperCase()}`;
-	const asOf = formatDayMonthYear(statement.asOf, locale);
+	const asOf = formatDayMonthYear(statement.asOf, statement.timeZone, locale);
 	const empty = isEmptyMonth(statement);
 
 	const settlement = transfers.length > 0 && (

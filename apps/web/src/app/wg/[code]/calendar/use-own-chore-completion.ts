@@ -72,6 +72,7 @@ export function useOwnChoreCompletion(reload: () => void) {
 				const name = members.find((member) => member.id === id)?.name;
 				return name === undefined ? undefined : { name, isSelf: id === identity.memberId };
 			},
+			wg.timeZone,
 			locale,
 		);
 		const message = render(feedback.message);
@@ -97,7 +98,7 @@ export function useOwnChoreCompletion(reload: () => void) {
 		isDone: (chore: CalendarChore) => done.has(completionRequestKey(toOccurrence(chore))),
 		checkOff(calendarChore: CalendarChore): CheckOff | null {
 			const chore = toOccurrence(calendarChore);
-			const { state, action } = getChoreStatus(chore.nextDueAt);
+			const { state, action } = getChoreStatus(chore.nextDueAt, wg.timeZone);
 			if (chore.assignedMemberId !== identity.memberId) return null;
 			if (state !== 'due' && state !== 'overdue') return null;
 			return {

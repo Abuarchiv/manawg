@@ -12,7 +12,7 @@ import { badRequest, conflict, rateLimitResponse, serverError } from '@/core/htt
 import { parseBody } from '@/core/http/parse-body';
 import { readIdempotencyKey } from '@/core/idempotency-store';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
-import { berlinDayKey, endOfBerlinDay, startOfBerlinDay } from '@/core/utils/berlin-day';
+import { dayKeyOf, endOfDay, startOfDay } from '@/core/utils/flat-day';
 import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
 import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
 import { isYearInRange } from '@/shared/lib/limits';
@@ -33,7 +33,7 @@ const absenceCreateCodec = bodyCodec(
 		body !== null && typeof body === 'object' && 'absence' in body,
 );
 
-// Years outside the supported range would make the Berlin-day math throw.
+// Years outside the supported range would make the day math throw.
 const absenceDateSchema = z
 	.string()
 	.datetime({ offset: true })
@@ -64,7 +64,7 @@ export const GET = withWgRoute('absences GET', async (req, { code }) => {
 		.where(
 			and(
 				eq(memberAbsences.wgId, wg.id),
-				gte(memberAbsences.endDate, startOfBerlinDay(new Date())),
+				gte(memberAbsences.endDate, startOfDay(new Date(), wg.timeZone)),
 			),
 		)
 		.orderBy(asc(memberAbsences.startDate));
@@ -91,10 +91,12 @@ export const POST = withWgRoute('absences POST', async (req, { code }) => {
 	const startDate = new Date(parsed.data.startDate);
 	const endDate = new Date(parsed.data.endDate);
 	if (endDate.getTime() < startDate.getTime()) return badRequest('date_range_invalid');
-	if (berlinDayKey(endDate) < berlinDayKey(startDate)) return badRequest('date_range_invalid');
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
 	const wg = auth.wg;
+	if (dayKeyOf(endDate, wg.timeZone) < dayKeyOf(startDate, wg.timeZone)) {
+		return badRequest('date_range_invalid');
+	}
 	const absentMemberId = parsed.data.memberId;
 
 	const createAbsence = () =>
@@ -151,8 +153,8 @@ export const POST = withWgRoute('absences POST', async (req, { code }) => {
 						and(
 							eq(memberAbsences.wgId, wg.id),
 							eq(memberAbsences.memberId, absentMemberId),
-							lte(memberAbsences.startDate, endOfBerlinDay(endDate)),
-							gte(memberAbsences.endDate, startOfBerlinDay(startDate)),
+							lte(memberAbsences.startDate, endOfDay(endDate, wg.timeZone)),
+							gte(memberAbsences.endDate, startOfDay(startDate, wg.timeZone)),
 						),
 					)
 					.limit(1);

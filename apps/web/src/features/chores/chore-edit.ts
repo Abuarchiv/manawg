@@ -34,15 +34,15 @@ export const choreScheduleMode = (chore: Chore): ScheduleMode => chore.scheduleM
 export const choreEffort = (chore: Chore): number => chore.effort ?? 1;
 
 /** Compares the form with the stored chore; an empty result means nothing to save. */
-export function diffChoreEdit(chore: Chore, form: ChoreEditForm): ChoreEditChanges {
+export function diffChoreEdit(chore: Chore, form: ChoreEditForm, zone: string): ChoreEditChanges {
 	const changes: ChoreEditChanges = {};
 	const title = form.title.trim();
 	if (title && title !== chore.title) changes.title = title;
 	if (form.assigned !== (chore.assignedMemberId ?? '')) {
 		changes.assignedMemberId = form.assigned || null;
 	}
-	if (form.dueDay && form.dueDay !== dueDayKey(chore.nextDueAt)) {
-		const dueAt = dueAtForDay(form.dueDay, chore.nextDueAt);
+	if (form.dueDay && form.dueDay !== dueDayKey(chore.nextDueAt, zone)) {
+		const dueAt = dueAtForDay(form.dueDay, zone, chore.nextDueAt);
 		if (dueAt) changes.nextDueAt = dueAt;
 	}
 	if (form.interval !== chore.intervalDays || form.recurrenceType !== chore.recurrenceType) {
@@ -57,7 +57,12 @@ export function diffChoreEdit(chore: Chore, form: ChoreEditForm): ChoreEditChang
 }
 
 /** After a version conflict: untouched fields follow `latest`, touched fields keep what was typed. */
-export function rebaseChoreEdit(base: Chore, latest: Chore, form: ChoreEditForm): ChoreEditForm {
+export function rebaseChoreEdit(
+	base: Chore,
+	latest: Chore,
+	form: ChoreEditForm,
+	zone: string,
+): ChoreEditForm {
 	const rhythmTouched =
 		form.interval !== base.intervalDays || form.recurrenceType !== base.recurrenceType;
 	return {
@@ -66,7 +71,10 @@ export function rebaseChoreEdit(base: Chore, latest: Chore, form: ChoreEditForm)
 			form.assigned === (base.assignedMemberId ?? '')
 				? (latest.assignedMemberId ?? '')
 				: form.assigned,
-		dueDay: form.dueDay === dueDayKey(base.nextDueAt) ? dueDayKey(latest.nextDueAt) : form.dueDay,
+		dueDay:
+			form.dueDay === dueDayKey(base.nextDueAt, zone)
+				? dueDayKey(latest.nextDueAt, zone)
+				: form.dueDay,
 		interval: rhythmTouched ? form.interval : latest.intervalDays,
 		recurrenceType: rhythmTouched ? form.recurrenceType : latest.recurrenceType,
 		scheduleMode:

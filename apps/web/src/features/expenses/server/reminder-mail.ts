@@ -13,7 +13,7 @@ const ITEM_LIMIT = 5;
 
 export interface ReminderMailInput {
 	reminderId: string;
-	wg: { id: string; name: string; shareCode: string };
+	wg: { id: string; name: string; shareCode: string; timeZone: string };
 	debtor: { id: string; authUserId: string };
 	creditor: { id: string; name: string };
 	amountCents: number;
@@ -66,7 +66,7 @@ export async function sendReminderMail(input: ReminderMailInput): Promise<void> 
 				oldestDebtAgeDays: input.oldestDebtAgeDays,
 				items: rows.map((row) => ({
 					description: row.description,
-					date: formatShortDate(row.occurredAt.toISOString(), 'Europe/Berlin', locale),
+					date: formatShortDate(row.occurredAt.toISOString(), input.wg.timeZone, locale),
 					cents: row.cents,
 				})),
 				unsubscribeUrl: unsubscribeUrl(input.debtor.id, 'reminders'),

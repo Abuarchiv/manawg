@@ -80,6 +80,7 @@ function TodayRow({
 	const t = useT();
 	const router = useRouter();
 	const besideTakeOver = useBesideTakeOver();
+	const flat = useFlat();
 	const today = useToday();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
 	const detail = typeof item.detail === 'string' ? item.detail : t(item.detail);
@@ -135,7 +136,7 @@ function TodayRow({
 			</Row>
 		);
 	}
-	const free = isFreeDueChore(item);
+	const free = isFreeDueChore(item, flat.timeZone, today);
 	return (
 		<Row style={free && { flexWrap: 'wrap' }}>
 			<Tappable
@@ -155,7 +156,7 @@ function TodayRow({
 				<Tappable
 					accessibilityRole="button"
 					accessibilityLabel={t(
-						`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt, today).action}`,
+						`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt, flat.timeZone, today).action}`,
 						{ title: chore.title },
 					)}
 					accessibilityState={{ busy: done, disabled: done }}

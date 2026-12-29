@@ -20,6 +20,11 @@ export const wgs = pgTable(
 		name: text('name').notNull(),
 		/** What new amounts are in; every saved amount keeps the currency it was entered in. */
 		currency: text('currency').notNull().default('EUR'),
+		/**
+		 * IANA zone that days, repeats and reminders follow. Calculated with in JavaScript only: the
+		 * database may not know a name that a newer device sends.
+		 */
+		timeZone: text('time_zone').notNull().default('Europe/Berlin'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 	},

@@ -60,7 +60,7 @@ export function StatementOpen({
 						date: dateTimeFormat(locale, {
 							day: 'numeric',
 							month: 'short',
-							timeZone: 'Europe/Berlin',
+							timeZone: statement.timeZone,
 						}).format(new Date(statement.asOf)),
 					})}
 				</p>

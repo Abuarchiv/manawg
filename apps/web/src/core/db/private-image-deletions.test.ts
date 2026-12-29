@@ -80,7 +80,12 @@ mock.module('@/core/guards/require-wg-member', {
 		requireWgMember: async () => ({
 			ok: true,
 			authUserId: routeContext.authUserId,
-			wg: { id: routeContext.wgId, name: 'Test WG', shareCode: 'MTE8PZAT' },
+			wg: {
+				id: routeContext.wgId,
+				name: 'Test WG',
+				shareCode: 'MTE8PZAT',
+				timeZone: 'Europe/Berlin',
+			},
 			member: { memberId: routeContext.memberId, name: 'Member' },
 		}),
 	},

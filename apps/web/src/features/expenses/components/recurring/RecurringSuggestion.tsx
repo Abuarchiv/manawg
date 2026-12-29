@@ -46,6 +46,7 @@ export function RecurringSuggestion({
 					members,
 					memberId: identity.memberId,
 					currency: wg.currency,
+					timeZone: wg.timeZone,
 					dismissed: left,
 				})
 			: null;

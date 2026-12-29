@@ -73,6 +73,7 @@ export const GET = withWgRoute('events GET', async (req, { code }) => {
 	const windowFilter = buildEventsWindowFilter(from, to);
 	return withEventWindowCandidates(
 		from,
+		wg.timeZone,
 		async (cursor, pageLimit) => {
 			const cursorFilter = cursor
 				? or(
@@ -109,17 +110,17 @@ export const POST = withWgRoute('events POST', async (req, { code }) => {
 		},
 	});
 	if (!parsed.ok) return parsed.response;
+	const auth = await requireWgMember(req, code);
+	if (!auth.ok) return auth.response;
+	const wg = auth.wg;
 	const { allDay } = parsed.data;
-	const startsAt = eventInstant(parsed.data.startsAt, allDay);
-	const endsAt = parsed.data.endsAt ? eventInstant(parsed.data.endsAt, allDay) : null;
+	const startsAt = eventInstant(parsed.data.startsAt, allDay, wg.timeZone);
+	const endsAt = parsed.data.endsAt ? eventInstant(parsed.data.endsAt, allDay, wg.timeZone) : null;
 	if (endsAt && endsAt.getTime() < startsAt.getTime()) {
 		return badRequest('ends_before_start');
 	}
 	const recurrence = canonicalRecurrenceRule(parsed.data.recurrence);
 	if (!recurrence.ok) return badRequest('recurrence_invalid');
-	const auth = await requireWgMember(req, code);
-	if (!auth.ok) return auth.response;
-	const wg = auth.wg;
 
 	const key = readIdempotencyKey(req);
 	const scope = `event-create:${wg.id}:${auth.member.memberId}`;

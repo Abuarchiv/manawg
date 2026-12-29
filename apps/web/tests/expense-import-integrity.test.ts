@@ -106,7 +106,7 @@ test('import helper does not validate member mappings for skipped rows', async (
 	const foreignMemberId = '24ba761e-a429-45c3-a311-18e9a44b9be8';
 	const outcome = await commitImport({ scope: 'import', key: null }, async () => ({
 		input: {
-			wg: { id: WG_ID, name: 'WG', shareCode: 'MTE8PZAT' },
+			wg: { id: WG_ID, name: 'WG', shareCode: 'MTE8PZAT', timeZone: 'Europe/Berlin' },
 			source: 'splitwise_csv',
 			importedByMemberId: CALLER_ID,
 			importedByName: 'Mina',

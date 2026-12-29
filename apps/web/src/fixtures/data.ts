@@ -3,6 +3,7 @@
 import type { DashboardData } from '@/composition/dashboard-data';
 import type { wgChatMessages } from '@/core/db';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
+import { DEFAULT_TIME_ZONE } from '@/core/validators/time-zone';
 
 export const E2E_EXISTING_WG = {
 	id: '989ac820-58b7-431f-9c65-28721264f333',
@@ -49,6 +50,7 @@ export interface E2EWgFixture {
 	name: string;
 	shareCode: string;
 	currency: string;
+	timeZone: string;
 	members: Array<{ id: string; name: string; color: string | null }>;
 }
 
@@ -59,6 +61,7 @@ export function getE2EWgFixture(code: string): E2EWgFixture | null {
 			name: E2E_EXISTING_WG.name,
 			shareCode: E2E_EXISTING_WG.shareCode,
 			currency: DEFAULT_CURRENCY,
+			timeZone: DEFAULT_TIME_ZONE,
 			members: [
 				E2E_EXISTING_WG.member,
 				{ id: '0ab8c8f2-5d03-4a84-aadc-4c5d7e8abf55', name: 'Mina', color: '#0f766e' },
@@ -72,6 +75,7 @@ export function getE2EWgFixture(code: string): E2EWgFixture | null {
 			name: 'Smoke Test WG',
 			shareCode: E2E_CREATED_WG.shareCode,
 			currency: DEFAULT_CURRENCY,
+			timeZone: DEFAULT_TIME_ZONE,
 			members: [{ ...E2E_CREATED_WG.member, name: 'Smoke Tester' }],
 		};
 	}
@@ -82,6 +86,7 @@ export function getE2EWgFixture(code: string): E2EWgFixture | null {
 			name: 'Yen WG',
 			shareCode: E2E_YEN_WG.shareCode,
 			currency: 'JPY',
+			timeZone: DEFAULT_TIME_ZONE,
 			members: [
 				{ ...E2E_YEN_WG.member, name: 'Yuki' },
 				{ id: '9c3e5b17-0d4a-4c86-b2f9-18a6e4d7c350', name: 'Ren', color: '#0f766e' },
@@ -116,6 +121,7 @@ export function buildE2EDashboardData(code: string): DashboardData {
 		spendByDay: Array.from({ length: 14 }, (_, idx) => ({
 			date: new Date(now - (13 - idx) * day).toISOString().slice(0, 10),
 			currency: DEFAULT_CURRENCY,
+			timeZone: DEFAULT_TIME_ZONE,
 			cents: idx === 13 ? 3290 : 0,
 		})),
 		totalSpendByCurrency: { EUR: 3290 },

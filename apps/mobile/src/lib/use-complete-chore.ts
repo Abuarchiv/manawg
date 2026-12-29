@@ -58,7 +58,7 @@ export function useCompleteChore() {
 		]);
 
 	function doneText(title: string, next: CompleteResponse['chore']): string {
-		const date = shortDay(next.nextDueAt);
+		const date = shortDay(next.nextDueAt, flat.timeZone);
 		const assignee = find(next.assignedMemberId);
 		if (!assignee) return t('chores.completion.doneUnassigned', { title, date });
 		return t('chores.completion.doneNext', {

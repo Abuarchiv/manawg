@@ -26,7 +26,6 @@ function grantedDate(grantedAt: string, locale: Locale): string {
 		day: 'numeric',
 		month: 'short',
 		year: 'numeric',
-		timeZone: 'Europe/Berlin',
 	}).format(new Date(grantedAt));
 }
 

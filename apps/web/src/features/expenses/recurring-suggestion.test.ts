@@ -37,6 +37,7 @@ const suggest = (
 	over: { templates?: { description: string }[]; now?: string } = {},
 ) =>
 	suggestRecurringExpense({
+		timeZone: 'Europe/Berlin',
 		expenses,
 		templates: over.templates ?? [],
 		members,

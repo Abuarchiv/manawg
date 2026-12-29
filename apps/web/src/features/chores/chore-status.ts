@@ -1,4 +1,4 @@
-import { berlinCalendarDayDistance } from '@/core/utils/berlin-day';
+import { calendarDayDistance as dayDistance } from '@/core/utils/flat-day';
 import { parseTimestamp } from '@/core/utils/time';
 import type { Message } from '@/shared/i18n/message';
 
@@ -24,13 +24,13 @@ interface ChorePlanHealth {
 	dueToday: number;
 }
 
-export function calendarDayDistance(iso: string, now: number): number | null {
+export function calendarDayDistance(iso: string, now: number, zone: string): number | null {
 	const dueAt = parseTimestamp(iso);
-	return dueAt === null ? null : berlinCalendarDayDistance(new Date(now), new Date(dueAt));
+	return dueAt === null ? null : dayDistance(new Date(now), new Date(dueAt), zone);
 }
 
-export function getChoreStatus(iso: string, now = Date.now()): ChoreStatus {
-	const diffDays = calendarDayDistance(iso, now);
+export function getChoreStatus(iso: string, zone: string, now = Date.now()): ChoreStatus {
+	const diffDays = calendarDayDistance(iso, now, zone);
 	if (diffDays === null) {
 		return {
 			state: 'unknown',
@@ -75,8 +75,12 @@ export function getChoreStatus(iso: string, now = Date.now()): ChoreStatus {
 	};
 }
 
-export function getChorePlanHealth(items: ChoreHealthInput[], now = Date.now()): ChorePlanHealth {
-	const statuses = items.map((item) => getChoreStatus(item.nextDueAt, now));
+export function getChorePlanHealth(
+	items: ChoreHealthInput[],
+	zone: string,
+	now = Date.now(),
+): ChorePlanHealth {
+	const statuses = items.map((item) => getChoreStatus(item.nextDueAt, zone, now));
 	return {
 		gaps: statuses.filter((status) => status.state === 'overdue').length,
 		dueToday: statuses.filter((status) => status.state === 'due').length,
@@ -87,13 +91,14 @@ export function getChorePlanHealth(items: ChoreHealthInput[], now = Date.now()):
 export function needsSomeone(
 	chore: { assignedMemberId: string | null; nextDueAt: string; assigneeAbsent?: boolean },
 	currentMemberId: string,
+	zone: string,
 	now = Date.now(),
 ): boolean {
 	return (
 		chore.assignedMemberId !== currentMemberId &&
 		(!chore.assignedMemberId ||
 			Boolean(chore.assigneeAbsent) ||
-			getChoreStatus(chore.nextDueAt, now).state === 'overdue')
+			getChoreStatus(chore.nextDueAt, zone, now).state === 'overdue')
 	);
 }
 
@@ -101,8 +106,8 @@ export type ChoreGroupKey = 'today' | 'overdue' | 'next';
 
 const GROUP_KEYS: ChoreGroupKey[] = ['today', 'overdue', 'next'];
 
-function getChoreGroup(nextDueAt: string, now: number): ChoreGroupKey {
-	const days = calendarDayDistance(nextDueAt, now);
+function getChoreGroup(nextDueAt: string, now: number, zone: string): ChoreGroupKey {
+	const days = calendarDayDistance(nextDueAt, now, zone);
 	if (days === 0) return 'today';
 	return days !== null && days < 0 ? 'overdue' : 'next';
 }
@@ -110,12 +115,17 @@ function getChoreGroup(nextDueAt: string, now: number): ChoreGroupKey {
 /** Sorted by due date, what is due now with the own chores first; empty groups are dropped. */
 export function groupChoresForPlan<
 	T extends { assignedMemberId: string | null; nextDueAt: string },
->(chores: T[], currentMemberId: string, now = Date.now()): { key: ChoreGroupKey; chores: T[] }[] {
+>(
+	chores: T[],
+	currentMemberId: string,
+	zone: string,
+	now = Date.now(),
+): { key: ChoreGroupKey; chores: T[] }[] {
 	const dueAt = (chore: T) => parseTimestamp(chore.nextDueAt) ?? Number.POSITIVE_INFINITY;
 	const others = (chore: T) => (chore.assignedMemberId === currentMemberId ? 0 : 1);
 	const sorted = [...chores].sort((a, b) => dueAt(a) - dueAt(b));
 	return GROUP_KEYS.map((key) => {
-		const group = sorted.filter((chore) => getChoreGroup(chore.nextDueAt, now) === key);
+		const group = sorted.filter((chore) => getChoreGroup(chore.nextDueAt, now, zone) === key);
 		return {
 			key,
 			chores:

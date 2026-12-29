@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Ayarlar',
@@ -58,15 +59,7 @@ export default {
 			subject: 'Evin adı değiştirilemedi',
 		},
 	},
-	currency: {
-		label: 'Para birimi',
-		note: 'Daha önce girilen tutarlar ve sabit giderler kendi para biriminde kalır.',
-		saved: 'Para birimi kaydedildi.',
-		adminOnly: 'Para birimini yalnızca yönetici değiştirebilir.',
-		errors: {
-			subject: 'Para birimi kaydedilemedi',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials: 'E-posta veya şifre yanlış. Yazdıklarını kontrol et ya da şifreni sıfırla.',
 		unconfirmed:

@@ -38,7 +38,7 @@ test('a picked date is the same calendar day on the device, in Berlin and in UTC
 		]) {
 			process.env.TZ = tz;
 			for (const day of ['2026-07-01', '2026-10-29', '2026-11-01', '2027-01-31']) {
-				const stored = new Date(inputDateToIso(day) ?? '');
+				const stored = new Date(inputDateToIso(day, 'Europe/Berlin') ?? '');
 				assert.equal(stored.toISOString().slice(0, 10), day, `${tz} ${day} in UTC`);
 				assert.equal(berlinDayKey(stored), day, `${tz} ${day} in Berlin`);
 				assert.equal(todayInputValue(stored), day, `${tz} ${day} on the device`);
@@ -55,7 +55,10 @@ test('zones that already agree with Berlin keep local noon', () => {
 	try {
 		for (const tz of ['Europe/Berlin', 'America/Los_Angeles']) {
 			process.env.TZ = tz;
-			assert.equal(inputDateToIso('2026-10-29'), new Date(2026, 9, 29, 12).toISOString());
+			assert.equal(
+				inputDateToIso('2026-10-29', 'Europe/Berlin'),
+				new Date(2026, 9, 29, 12).toISOString(),
+			);
 		}
 	} finally {
 		if (originalTz === undefined) delete process.env.TZ;
@@ -69,7 +72,7 @@ test('today is stored like a picked day, also in UTC+14', () => {
 		for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'Europe/Berlin']) {
 			process.env.TZ = tz;
 			const morning = new Date(2026, 10, 1, 8, 0);
-			const today = todayAsPickedDate(morning);
+			const today = todayAsPickedDate('Europe/Berlin', morning);
 			assert.equal(berlinDayKey(today), '2026-11-01', `${tz} in Berlin`);
 			assert.equal(today.getUTCDate(), 1, `${tz} UTC day for the anchor`);
 		}
@@ -85,7 +88,11 @@ test('a monthly series keeps its day of month in UTC+13', () => {
 		process.env.TZ = 'Pacific/Auckland';
 		const days = ['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30'];
 		for (const day of days) {
-			assert.equal(new Date(inputDateToIso(day) ?? '').getUTCDate(), Number(day.slice(8)), day);
+			assert.equal(
+				new Date(inputDateToIso(day, 'Europe/Berlin') ?? '').getUTCDate(),
+				Number(day.slice(8)),
+				day,
+			);
 		}
 	} finally {
 		if (originalTz === undefined) delete process.env.TZ;

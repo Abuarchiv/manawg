@@ -1,4 +1,4 @@
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { MS_PER_DAY } from '@/core/utils/time';
 import { DEFAULT_DURATION_MS, type EventOccurrence } from '@/features/events/events';
 
 const UTF8_ENCODER = new TextEncoder();
@@ -60,20 +60,12 @@ function toIcsUtc(iso: string): string {
 		.replace(/\.\d{3}Z$/, 'Z');
 }
 
-function berlinDayToIcsDate(day: string): string {
-	return day.replace(/-/g, '');
-}
-
-function toIcsDate(iso: string): string {
-	return berlinDayToIcsDate(berlinDayKey(new Date(iso)));
-}
-
-function toIcsExclusiveDate(iso: string): string {
-	const day = berlinDayKey(new Date(iso));
-	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-	if (!match) return toIcsDate(iso);
-	const next = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1));
-	return next.toISOString().slice(0, 10).replace(/-/g, '');
+/** All-day events are stored as UTC days, so stepping whole days never meets a clock change. */
+function toIcsDate(iso: string, addDays = 0): string {
+	return new Date(Date.parse(iso) + addDays * MS_PER_DAY)
+		.toISOString()
+		.slice(0, 10)
+		.replace(/-/g, '');
 }
 
 // The suffix is an opaque namespace, not a real domain. Changing it would re-issue every UID and
@@ -106,10 +98,8 @@ function eventLines(
 	}
 	if (occ.allDay) {
 		lines.push(`DTSTART;VALUE=DATE:${toIcsDate(occ.startsAt)}`);
-		// ICS all-day DTEND is exclusive; the app's end date is an inclusive
-		// Berlin calendar date. Add a calendar day, not 24 elapsed hours, so
-		// DST boundaries cannot shift the exported date.
-		lines.push(`DTEND;VALUE=DATE:${toIcsExclusiveDate(occ.endsAt ?? occ.startsAt)}`);
+		// ICS all-day DTEND is exclusive; the app's end date is inclusive.
+		lines.push(`DTEND;VALUE=DATE:${toIcsDate(occ.endsAt ?? occ.startsAt, 1)}`);
 	} else {
 		lines.push(`DTSTART:${toIcsUtc(occ.startsAt)}`);
 		// Without DTEND calendar apps show an instant; the app itself shows such events as one hour.

@@ -98,16 +98,17 @@ const stored = (shares: Record<string, number>, settled: readonly string[] = ['m
 		settledAt: settled.includes(debtorMemberId) ? '2026-12-21T08:00:00.000Z' : null,
 	})),
 });
+const ZONE = 'Europe/Berlin';
 const anyone = () => true;
 
 test('an edit sends only what changed, and nothing for an untouched form', () => {
 	const before = stored({ mia: 333, jonas: 334, aylin: 333 });
-	const values = expenseValues(before);
-	assert.deepEqual(expenseChanges(before, values), {});
-	assert.deepEqual(expenseChanges(before, { ...values, category: 'household' }), {
+	const values = expenseValues(before, ZONE);
+	assert.deepEqual(expenseChanges(before, values, ZONE), {});
+	assert.deepEqual(expenseChanges(before, { ...values, category: 'household' }, ZONE), {
 		category: 'household',
 	});
-	const { occurredAt, ...others } = expenseChanges(before, { ...values, day: '2026-12-18' });
+	const { occurredAt, ...others } = expenseChanges(before, { ...values, day: '2026-12-18' }, ZONE);
 	assert.equal(occurredAt?.slice(0, 10), '2026-12-18');
 	assert.deepEqual(others, {});
 });
@@ -115,10 +116,14 @@ test('an edit sends only what changed, and nothing for an untouched form', () =>
 test('a new amount always brings shares that add up to it', () => {
 	const before = stored({ mia: 333, jonas: 334, aylin: 333 });
 	for (const amountCents of [1, 999, 1001, 100_000_000]) {
-		const { splits = [], ...changes } = expenseChanges(before, {
-			...expenseValues(before),
-			amountCents,
-		});
+		const { splits = [], ...changes } = expenseChanges(
+			before,
+			{
+				...expenseValues(before, ZONE),
+				amountCents,
+			},
+			ZONE,
+		);
 		assert.deepEqual(changes, { amountCents });
 		assert.equal(splits.length, 3);
 		assert.equal(
@@ -130,17 +135,25 @@ test('a new amount always brings shares that add up to it', () => {
 
 test('taking someone out or in splits the same amount anew', () => {
 	const before = stored({ mia: 500, jonas: 500 });
-	const { splits, ...changes } = expenseChanges(before, {
-		...expenseValues(before),
-		participantIds: ['jonas', 'mia', 'aylin'],
-	});
+	const { splits, ...changes } = expenseChanges(
+		before,
+		{
+			...expenseValues(before, ZONE),
+			participantIds: ['jonas', 'mia', 'aylin'],
+		},
+		ZONE,
+	);
 	assert.deepEqual(changes, {});
 	assert.deepEqual(
 		splits?.map((split) => split.amountCents),
 		[334, 333, 333],
 	);
 	assert.deepEqual(
-		expenseChanges(before, { ...expenseValues(before), participantIds: ['jonas', 'mia'] }),
+		expenseChanges(
+			before,
+			{ ...expenseValues(before, ZONE), participantIds: ['jonas', 'mia'] },
+			ZONE,
+		),
 		{},
 	);
 });
@@ -148,9 +161,12 @@ test('taking someone out or in splits the same amount anew', () => {
 test('uneven shares are locked and stay as they are when only the title changes', () => {
 	const before = stored({ mia: 200, jonas: 800 });
 	assert.equal(splitLock(before, anyone), 'elsewhere');
-	assert.deepEqual(expenseChanges(before, { ...expenseValues(before), description: 'Pasta' }), {
-		description: 'Pasta',
-	});
+	assert.deepEqual(
+		expenseChanges(before, { ...expenseValues(before, ZONE), description: 'Pasta' }, ZONE),
+		{
+			description: 'Pasta',
+		},
+	);
 });
 
 test('a share someone else has paid or that belongs to someone who left locks the amount', () => {
