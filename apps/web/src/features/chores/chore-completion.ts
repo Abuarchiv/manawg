@@ -59,12 +59,6 @@ export function completionRequestKey(chore: Pick<ChoreOccurrence, 'id' | 'nextDu
 	return `${chore.id}:${chore.nextDueAt}`;
 }
 
-/** Noon of `day`, which is that day in every time zone, but never before the round before. */
-export function doneAtOn(day: string, chore: Pick<Chore, 'lastCompletedAt'>): number {
-	const last = Date.parse(chore.lastCompletedAt ?? '') || 0;
-	return Math.max(Date.parse(`${day}T12:00:00Z`), last + 1);
-}
-
 /**
  * Completes one chore occurrence. Network failures queue the completion offline with the
  * same idempotency key, so the later replay deduplicates against an attempt that did reach

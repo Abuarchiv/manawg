@@ -30,9 +30,7 @@ import {
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { berlinDayKey, toBerlinDayKey } from '@/core/utils/berlin-day';
-import { MS_PER_DAY } from '@/core/utils/time';
-import { doneAtOn, type NextAssignee } from '@/features/chores/chore-completion';
+import type { NextAssignee } from '@/features/chores/chore-completion';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import { keptReceipt } from '@/features/chores/chore-undo-receipt';
 import { titleFit } from '@/features/chores/components/ChoreFace';
@@ -43,6 +41,7 @@ import { capitalised, formatChoreCadence } from '@/features/chores/components/ch
 import { formatDay, shortDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { NoteChecklist } from '@/features/chores/components/NoteChecklist';
+import { doneAtOn, doneDays } from '@/features/chores/done-day';
 import { undoButtonId } from '@/features/chores/hooks/use-finished-chores';
 import { noteChecklist } from '@/features/chores/note-checklist';
 import type { Locale } from '@/shared/i18n/locale';
@@ -177,11 +176,7 @@ function SheetBody({
 	const undoable = keptReceipt({ shareCode: wg.shareCode, memberId: identity.memberId }, chore);
 	/** The earlier day it was done on; null while it is done now. */
 	const [doneDay, setDoneDay] = useState<string | null>(null);
-	const today = berlinDayKey(new Date());
-	const daysAgo = (days: number) =>
-		berlinDayKey(new Date(Date.parse(`${today}T12:00:00Z`) - days * MS_PER_DAY));
-	// The server takes back a week at most, and one round is not done before the last.
-	const firstDay = [daysAgo(6), toBerlinDayKey(chore.lastCompletedAt ?? '')].sort().at(-1);
+	const { first, yesterday, today } = doneDays(chore);
 	return (
 		<>
 			<SheetBar
@@ -209,8 +204,8 @@ function SheetBody({
 								<ForwardIcon aria-hidden />
 								{tRow('skip')}
 							</DropdownMenuItem>
-							{firstDay && firstDay < today && (
-								<DropdownMenuItem disabled={busy} onClick={() => setDoneDay(daysAgo(1))}>
+							{first < today && (
+								<DropdownMenuItem disabled={busy} onClick={() => setDoneDay(yesterday)}>
 									<CalendarIcon aria-hidden />
 									{t('doneEarlier')}
 								</DropdownMenuItem>
@@ -321,11 +316,11 @@ function SheetBody({
 						label={t('doneOn')}
 						value={doneDay}
 						empty={t('today', { date: shortDay(new Date().toISOString(), locale) })}
-						min={firstDay}
+						min={first}
 						max={today}
 						disabled={busy}
 						// iOS offers days outside of min and max.
-						onChange={(day) => setDoneDay(day && ([firstDay, day, today].sort()[1] ?? day))}
+						onChange={(day) => setDoneDay(day && ([first, day, today].sort()[1] ?? day))}
 					/>
 				)}
 				<Button
