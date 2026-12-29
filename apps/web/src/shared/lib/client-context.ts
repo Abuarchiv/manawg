@@ -90,13 +90,18 @@ export function clientContext(): ClientContext {
 	const installed =
 		window.matchMedia?.('(display-mode: standalone)').matches === true ||
 		(navigator as { standalone?: boolean }).standalone === true;
+	const client = parseUserAgent(navigator.userAgent ?? '', navigator.maxTouchPoints);
 	const root = typeof document === 'undefined' ? undefined : document.documentElement;
 	const language = root?.lang?.split('-')[0];
 	const translated =
 		/\btranslated-(ltr|rtl)\b/.test(root?.className ?? '') ||
 		Boolean(document?.querySelector?.('[_msttexthash]'));
 	return {
-		...parseUserAgent(navigator.userAgent ?? '', navigator.maxTouchPoints),
+		...client,
+		// On the home screen of an iPhone or iPad the user agent leaves out "Safari".
+		...(installed && client.os === 'iOS' && client.browser === 'Other'
+			? { browser: 'Safari' }
+			: {}),
 		surface: installed ? 'pwa' : 'browser',
 		...(isLocale(language) ? { locale: language } : {}),
 		translated: translated ? 'yes' : 'no',

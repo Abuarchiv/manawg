@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isAutomated, parseUserAgent } from './client-context';
+import { clientContext, isAutomated, parseUserAgent } from './client-context';
 
 const cases: Array<[string, number, string, string, string]> = [
 	[
@@ -72,5 +72,27 @@ test('crawlers are automated, a phone made by Cubot is not', (t) => {
 	] as const) {
 		userAgent = agent;
 		assert.equal(isAutomated(), automated, agent);
+	}
+});
+
+test('an iPhone app on the home screen is Safari, an in-app browser is not', (t) => {
+	t.mock.getter(
+		navigator,
+		'userAgent',
+		() =>
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+	);
+	const page = globalThis as { window?: unknown; document?: unknown };
+	page.document = undefined;
+	t.after(() => {
+		delete page.window;
+		delete page.document;
+	});
+	for (const [matches, browser] of [
+		[true, 'Safari'],
+		[false, 'Other'],
+	] as const) {
+		page.window = { matchMedia: () => ({ matches }) };
+		assert.equal(clientContext().browser, browser);
 	}
 });
