@@ -1,3 +1,4 @@
+import { berlinDayKey } from '@/core/utils/berlin-day';
 import { todayInputValue } from '@/core/utils/local-date';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { type CalendarEvent, eventToInput } from '@/features/events/calendar-page-model';
@@ -58,9 +59,11 @@ export function dateAt(event: CalendarEvent, start: string): EventOccurrence | u
 		new Date(at - MS_PER_DAY),
 		new Date(at + MS_PER_DAY),
 	);
+	// A series has one date on each day in Berlin; on a day of the device there can be two.
+	const day = berlinDayKey(new Date(at));
 	return (
 		near.find((date) => date.startsAt === start) ??
-		near.find((date) => dayOf(date) === dayOf({ ...date, startsAt: start }))
+		near.find((date) => berlinDayKey(new Date(date.startsAt)) === day)
 	);
 }
 

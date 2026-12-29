@@ -188,11 +188,12 @@ function Form({
 	}
 
 	/** The end keeps its distance to the start. */
-	const moveStart = (next: string) =>
-		change({
-			startsAt: next,
-			...(endsAt ? { endsAt: fromWall(wall(endsAt) + wall(next) - wall(startsAt)) } : {}),
-		});
+	function moveStart(next: string) {
+		if (!endsAt) return change({ startsAt: next });
+		const moved = { startsAt: next, endsAt: fromWall(wall(endsAt) + wall(next) - wall(startsAt)) };
+		if (endDay === startDay) setOvernight(isOvernight({ ...values, ...moved }));
+		change(moved);
+	}
 
 	function pickDay(next: string) {
 		// Until a time is chosen, another day brings the one that is usual there.
@@ -224,7 +225,7 @@ function Form({
 	}
 
 	function pickScope(next: boolean) {
-		if (!base.event || next === alone) return;
+		if (busy || !base.event || next === alone) return;
 		const fresh = eventEditValues(base.event, next ? date : null);
 		setAlone(next);
 		setBase({ event: base.event, values: fresh });
@@ -292,7 +293,9 @@ function Form({
 			const current = date && (dateAt(latest, date.startsAt) ?? date);
 			const fresh = eventEditValues(latest, only && current);
 			setDate(current);
-			setValues(rebaseEventForm(base.values, fresh, values));
+			// What was typed while it was saving counts as well.
+			setValues((entered) => rebaseEventForm(base.values, fresh, entered));
+			setOvernight(isOvernight(rebaseEventForm(base.values, fresh, values)));
 			setBase({ event: latest, values: fresh });
 		}
 		setProblem({ field: 'form', text: t(refusal.text) });
