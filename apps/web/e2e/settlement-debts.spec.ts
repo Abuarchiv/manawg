@@ -430,7 +430,7 @@ test.describe('debt settle error notice', () => {
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();
-		await expect(dialog.getByText(/^Danach sind bei Mina noch 5,00\s€ offen$/)).toBeVisible();
+		await expect(dialog.getByText(/^Danach sind zwischen euch noch 5,00\s€ offen$/)).toBeVisible();
 		await expect(dialog.getByRole('button', { name: '1 Ausgabe anzeigen' })).toBeVisible();
 	});
 
