@@ -86,10 +86,10 @@ export function funnelStep(
 	const step = SIGN_IN_STEPS[path];
 	// Only a registration sends a name along.
 	if (step === 'code_request') return name === undefined ? null : 'signup_submitted';
+	const { sessionEstablished, passwordPending } = (answer ?? {}) as Record<string, unknown>;
+	if (!step || sessionEstablished === false) return null;
 	if (step === 'password') return 'login_completed';
-	if (step !== 'code_verify') return null;
-	const pending = (answer as { passwordPending?: unknown } | undefined)?.passwordPending === true;
-	return name !== undefined || pending ? 'signup_confirmed' : 'login_completed';
+	return name !== undefined || passwordPending === true ? 'signup_confirmed' : 'login_completed';
 }
 
 /** `['(tabs)', 'chores']` is `/chores`, `['chore', '[id]']` is `/chore/[id]`: file names, never values. */
@@ -179,7 +179,7 @@ let device: Device | null = null;
 let posthogKey: string | undefined;
 let sentryUrl: string | null = null;
 let screen = '/';
-let signupSubmitted = false;
+let submittedFor: unknown;
 const reported = new Set<string>();
 let sending: Promise<unknown> | undefined;
 
@@ -243,9 +243,11 @@ export function trackWrite(method: string, path: string, body?: unknown, answer?
 	const use = featureUse(method, path, body);
 	if (use) capture('feature_used', use);
 	const step = funnelStep(method, path, body, answer);
-	// A code that is requested again belongs to the same registration.
-	if (!step || (step === 'signup_submitted' && signupSubmitted)) return;
-	signupSubmitted = step === 'signup_submitted';
+	if (!step) return;
+	// Another code for the same address belongs to the same registration. The address stays here.
+	const address = step === 'signup_submitted' ? (body as { email?: unknown }).email : undefined;
+	if (address !== undefined && address === submittedFor) return;
+	submittedFor = address;
 	capture(step);
 }
 

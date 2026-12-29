@@ -52,7 +52,8 @@ export function useJoin() {
 			if (own) {
 				await openFlat(own);
 			} else {
-				trackJoinFailed(errorCode(cause));
+				// Without a session the person signs in first and joins after.
+				if (errorCode(cause) !== 'auth_required') trackJoinFailed(errorCode(cause));
 				const status = cause instanceof ApiError ? cause.status : 500;
 				setError(writeError(errorCode(cause), joinErrorMessage(status, errorCode(cause))));
 			}

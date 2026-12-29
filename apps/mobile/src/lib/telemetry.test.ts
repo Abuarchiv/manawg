@@ -122,6 +122,7 @@ test('the steps to an account and a flat are named as in the web app', () => {
 	);
 	assert.equal(step('/api/auth/code-verify', { email }, {}), 'login_completed');
 	assert.equal(step('/api/auth/sign-in', { email }), 'login_completed');
+	assert.equal(step('/api/auth/sign-in', { email }, { sessionEstablished: false }), null);
 	assert.equal(step('/api/auth/sign-out'), null);
 	assert.equal(step('/api/wg', { name: 'Flat' }), 'wg_created');
 	assert.equal(step('/api/wg/ABC123/members', { name: 'Mina', inviteToken: 't' }), 'wg_joined');

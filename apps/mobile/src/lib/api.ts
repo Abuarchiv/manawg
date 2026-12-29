@@ -95,7 +95,10 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 		try {
 			data = text ? JSON.parse(text) : undefined;
 		} catch {
-			if (response.ok) throw new ApiError(0, INVALID_RESPONSE_CODE);
+			if (response.ok) {
+				trackFailure(path, NETWORK_ERROR_CODE);
+				throw new ApiError(0, INVALID_RESPONSE_CODE);
+			}
 		}
 		if (response.ok) {
 			if (method !== 'GET') trackWrite(method, path, body, data);
