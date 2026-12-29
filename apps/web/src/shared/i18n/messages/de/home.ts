@@ -13,8 +13,6 @@ export default {
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} fehlt noch',
 		shoppingDetail: '{count, plural, one {# offener Artikel} other {# offene Artikel}}',
-		takeoverOpen: 'Übernahme offen',
-		noticeboardOpen: 'Pinnwand offen',
 		recurringDue: 'Fixkosten, {due}',
 		recurring: 'Fixkosten',
 		recurringSum: '{self, select, yes {Du zahlst {amount}} other {{name} zahlt {amount}}}, {due}',

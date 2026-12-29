@@ -15,8 +15,6 @@ export default {
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} ontbreekt nog',
 		shoppingDetail: '{count, plural, one {# open artikel} other {# open artikelen}}',
-		takeoverOpen: 'Over te nemen',
-		noticeboardOpen: 'Prikbordbericht open',
 		recurringDue: 'Vaste last, {due}',
 		recurring: 'Vaste last',
 		recurringSum:

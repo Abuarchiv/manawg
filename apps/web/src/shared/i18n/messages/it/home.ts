@@ -15,8 +15,6 @@ export default {
 		choreDetail: '{owner}, {due}',
 		itemMissing: 'Manca: {name}',
 		shoppingDetail: '{count, plural, one {# articolo da comprare} other {# articoli da comprare}}',
-		takeoverOpen: 'Si può prendere in carico',
-		noticeboardOpen: 'Post aperto in bacheca',
 		recurringDue: 'Spesa fissa, {due}',
 		recurring: 'Spesa fissa',
 		recurringSum: '{self, select, yes {Paghi {amount}} other {{name} paga {amount}}}, {due}',

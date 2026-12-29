@@ -119,7 +119,8 @@ function Post({ post }: { post: Announcement }) {
 				onPress: () => void togglePinned(post),
 			});
 		// Whoever wrote a topic or took it on has a button for this.
-		const hasButton = isTopic(post) && (isOwn || post.myReactions.includes('take'));
+		const hasButton =
+			isTopic(post) && (isOwn || (post.source === 'manual' && post.myReactions.includes('take')));
 		if (canModerate && post.status === 'open' && !hasButton)
 			actions.push({
 				icon: 'check',
@@ -325,7 +326,7 @@ function Asks({
 	const isTaker = post.myReactions.includes('take');
 	const options = pickReactionOptions(post, []);
 	const offersTake = !source && !isOwn && !isTaker && options.includes('take');
-	const canResolve = topic && (isOwn || isTaker);
+	const canResolve = topic && (isOwn || (isTaker && !source));
 	const ack = ackOf(post);
 	const count = post.reactionCounts[ack] ?? 0;
 	const acknowledged = post.myReactions.includes(ack);

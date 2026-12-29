@@ -189,12 +189,8 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 				kind: 'announcement',
 				// The first line is the heading of a post; run together, two lines read as one sentence.
 				title: announcement.content.trim().split('\n', 1)[0] ?? '',
-				detail: {
-					key:
-						announcement.kind === 'request'
-							? 'home.today.takeoverOpen'
-							: 'home.today.noticeboardOpen',
-				},
+				// Only posts the member took on are in the list.
+				detail: { key: 'pinboard.card.takersWithYou', values: { count: 1, names: '' } },
 				href: `${base}/pinboard#announcement-${encodeURIComponent(announcement.id)}`,
 				tone: 'accent',
 				isPersonal: true,

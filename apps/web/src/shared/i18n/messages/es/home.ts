@@ -15,8 +15,6 @@ export default {
 		choreDetail: '{owner}, {due}',
 		itemMissing: 'Falta {name}',
 		shoppingDetail: '{count, plural, one {# artículo pendiente} other {# artículos pendientes}}',
-		takeoverOpen: 'Se puede asumir',
-		noticeboardOpen: 'Publicación del tablón pendiente',
 		recurringDue: 'Gasto fijo, {due}',
 		recurring: 'Gasto fijo',
 		recurringSum: '{self, select, yes {Pagas {amount}} other {{name} paga {amount}}}, {due}',

@@ -15,8 +15,6 @@ export default {
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} hâlâ eksik',
 		shoppingDetail: '{count, plural, one {# açık ürün} other {# açık ürün}}',
-		takeoverOpen: 'Devralınabilir',
-		noticeboardOpen: 'Panoda açık gönderi',
 		recurringDue: 'Sabit gider, {due}',
 		recurring: 'Sabit gider',
 		recurringSum: '{self, select, yes {{amount} ödüyorsun} other {{amount}, ödeyen {name}}}, {due}',
