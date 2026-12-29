@@ -100,14 +100,14 @@ function ItemForm({ item }: { item: ShoppingItem }) {
 			return close();
 		}
 		errorFeedback();
-		const { text, latest } = refused;
+		const { field, text, latest } = refused;
 		if (!isOpen()) return show({ text });
 		if (latest) {
 			if (name === base.name) setName(latest.name);
 			if (quantity === (base.quantity ?? '')) setQuantity(latest.quantity ?? '');
 			setBase(latest);
 		}
-		setError({ field: 'form', text });
+		setError({ field, text });
 		setBusy(false);
 	}
 

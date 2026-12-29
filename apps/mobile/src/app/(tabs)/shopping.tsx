@@ -35,7 +35,12 @@ const ALWAYS_SHOWN = 3;
 /** Until a new item has its place in the grid. */
 const SCROLL_DELAY_MS = 80;
 
+/** As on the start page: what the page remembers belongs to one flat. */
 export default function Shopping() {
+	return <ShoppingPage key={useFlat().code} />;
+}
+
+function ShoppingPage() {
 	const t = useT();
 	const flat = useFlat();
 	const shopping = useShopping();
@@ -202,7 +207,7 @@ function ReceiptRow({
 							? t('shopping.receipt.description', { names: words.slice(0, NAMED).join(', ') })
 							: t('expenses.categories.groceries');
 					onOpen(description);
-					router.push({
+					router.navigate({
 						pathname: '/new-expense',
 						params: { category: 'groceries', description },
 					});

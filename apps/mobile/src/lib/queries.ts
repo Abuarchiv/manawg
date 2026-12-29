@@ -1,4 +1,6 @@
-import { focusManager, QueryClient, useQuery } from '@tanstack/react-query';
+import { focusManager, QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsFocused } from 'expo-router';
+import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
@@ -45,7 +47,7 @@ if (Platform.OS !== 'web') {
 	AppState.addEventListener('change', (status) => focusManager.setFocused(status === 'active'));
 }
 
-export function flatKey(flat: Flat, resource: string) {
+export function flatKey(flat: Pick<Flat, 'code'>, resource: string) {
 	return ['flat', flat.code, resource] as const;
 }
 
@@ -58,10 +60,21 @@ function useFlatQuery<T>(
 	{ enabled = true, select }: { enabled?: boolean; select?: (data: T) => T } = {},
 ) {
 	const flat = useFlat();
+	const client = useQueryClient();
+	// All tabs are built at the start, and the expenses are the whole history of the flat.
+	const focused = useIsFocused();
+	const { code } = flat;
+	useEffect(() => {
+		if (!focused || !enabled) return;
+		const queryKey = flatKey({ code }, resource);
+		const loadedAt = client.getQueryState(queryKey)?.dataUpdatedAt ?? 0;
+		if (Date.now() - loadedAt < REFRESH_INTERVAL_MS) return;
+		void client.refetchQueries({ queryKey, exact: true }, { cancelRefetch: false });
+	}, [focused, enabled, client, code, resource]);
 	return useQuery({
 		queryKey: flatKey(flat, resource),
 		queryFn: () => api<T>(flatPath(flat, resource), { memberId: flat.memberId }),
-		refetchInterval: REFRESH_INTERVAL_MS,
+		refetchInterval: focused ? REFRESH_INTERVAL_MS : false,
 		enabled,
 		...(select ? { select } : {}),
 	});

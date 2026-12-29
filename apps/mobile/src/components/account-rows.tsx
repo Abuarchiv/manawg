@@ -20,7 +20,7 @@ export function AccountRows() {
 	});
 	return (
 		<View style={{ gap: 8 }}>
-			<Row onPress={() => router.push('/delete-account')}>
+			<Row onPress={() => router.navigate('/delete-account')}>
 				<RowWords title={t('settings.accountDelete.confirm')} />
 				<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 			</Row>
