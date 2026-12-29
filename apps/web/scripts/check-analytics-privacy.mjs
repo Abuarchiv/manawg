@@ -97,6 +97,10 @@ assert.deepEqual(app.sent[0], {
 });
 assert.ok(Number.isFinite(Date.parse(app.sent[0].timestamp)));
 
+// The way back from the Google sign-in is not where a visitor came from.
+const signedIn = run(env, { referrer: 'https://accounts.google.com/' });
+assert.equal(signedIn.sent[0].properties.$referring_domain, undefined);
+
 // Every funnel event carries only the fixed properties and where the visit came from.
 for (const event of PRODUCT_EVENTS) {
 	app.sent.length = 0;

@@ -131,7 +131,9 @@ function readSource(): CaptureProperties {
 	const source: CaptureProperties = {};
 	try {
 		const host = new URL(document.referrer).hostname;
-		if (host && host !== window.location.hostname) source.$referring_domain = host;
+		// Coming back from the Google sign-in is no visit from Google.
+		if (host && host !== window.location.hostname && !host.startsWith('accounts.google.'))
+			source.$referring_domain = host;
 	} catch {
 		// No referrer.
 	}
