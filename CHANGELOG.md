@@ -8,6 +8,13 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- A payment can cover any part of a debt. "Other amount" in the sheet takes what was handed over
+  and says what stays open.
+- A chore can be entered for an earlier day, up to six days back: "Done on an earlier day" in the
+  menu of its sheet.
+
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
@@ -24,6 +31,13 @@ settled.
   - The currency stands next to appearance and language in the settings.
   - "Use elsewhere" on a message or post is now "Add elsewhere", because it makes an event, a
     shopping item, a chore or an expense out of it.
+  - Open chores on the start page have an empty ring, as in the plan. The tick in it looked done.
+  - An item that is already on the list is a note now instead of an error, and the field is empty
+    again.
+  - Closing an expense the app filled in asks nothing while you have not changed anything.
+  - Fixed costs you may not change say who can.
+  - The invitation shows everybody who lives in the flat, not only the first five.
+  - The notification settings say when the push for an event comes.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -59,6 +73,14 @@ settled.
 
 ### Fixed
 
+- After a reload in the shop, what you ticked off still waits at the input to become an expense. An
+  expense entered on the Money page puts it away as well, so nobody pays twice.
+- Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
+  moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
+- The first visit to the chat starts at the first message since you moved in, with the line above
+  it. The badge counted those messages, but the chat opened at the end.
+- "Saved" no longer covers the amount of the next expense.
+- The plan keeps your late chore on top after a reload.
 - The activity names the author of the post somebody answered. For older posts the words below could
   be mistaken for the answer.
 - German: after a payment the sheet says that nothing is open "zwischen euch" (between the two of

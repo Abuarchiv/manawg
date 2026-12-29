@@ -211,7 +211,8 @@ Keeping the key on 429 is safe because no route stores a 429 as a replayable res
 - Manual settlement sets `expense_splits.settled_at`
   (`/api/wg/<code>/expenses/[id]/splits/[splitId]/settle`, `/expenses/settle-batch`).
 - Recorded payments, shown as "Payments" (`/api/wg/<code>/payments/manual`, `features/expenses/server/manual-payment.ts`)
-  record the whole net debt of a pair as one `expense_payments` row with status `completed`;
+  record the net debt of a pair, or with `amountCents` a part of it, as one `expense_payments` row
+  with status `completed`;
   voiding sets it to `voided`. Payment work takes a per-WG advisory lock (`lockExpensePayments`).
 - Recurring expenses (UI label "Fixkosten") are templates in `recurring_expenses`, materialized by the
   `recurring-advance` cron. `anchor_at` keeps the day-of-month (31.01 → 28.02 → 31.03); edits are

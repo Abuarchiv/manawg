@@ -176,7 +176,7 @@ export function SettlementSheet({
 							className={cn(
 								'text-body font-medium text-balance [overflow-wrap:anywhere] max-[350px]:min-h-[2lh]',
 								// One line or two: typing moves nothing.
-								typed !== null && 'min-h-[2lh]',
+								typed !== null && 'max-[420px]:min-h-[2lh]',
 								tooMuch && 'text-destructive-text',
 							)}
 						>
