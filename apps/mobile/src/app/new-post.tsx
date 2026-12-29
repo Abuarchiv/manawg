@@ -28,6 +28,7 @@ import { type Board, flatKey, flatPath, useBoard } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE, useColors } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useIsOpen } from '~/lib/use-is-open';
 
 /** A new post, or with an `id` the change of one. */
 export default function PostForm() {
@@ -44,6 +45,7 @@ function Form({ post }: { post?: Announcement }) {
 	const client = useQueryClient();
 	const idempotent = useIdempotent();
 	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	// The version the form was opened on, so the server can tell that someone else changed the post
 	// meanwhile; after that refusal it is the current one, and what was entered stays.
 	const [base, setBase] = useState(post);
@@ -106,11 +108,15 @@ function Form({ post }: { post?: Announcement }) {
 			await send();
 			successFeedback();
 			await client.invalidateQueries({ queryKey: key });
-			router.back();
+			if (isOpen()) router.back();
 			if (!base) show({ text: t('pinboard.notices.published') });
 		} catch (cause) {
 			const code = errorCode(cause);
 			errorFeedback();
+			const refusal = t(
+				writeError(code, base ? announcementEditError(code) : announcementCreateError(code)),
+			);
+			if (!isOpen()) return show({ text: refusal });
 			if (base && code === 'announcement_changed') {
 				await client.invalidateQueries({ queryKey: key });
 				const latest = client
@@ -123,9 +129,7 @@ function Form({ post }: { post?: Announcement }) {
 					setBase(latest);
 				}
 			}
-			setError(
-				t(writeError(code, base ? announcementEditError(code) : announcementCreateError(code))),
-			);
+			setError(refusal);
 			setBusy(false);
 		}
 	}
