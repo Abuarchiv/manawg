@@ -135,7 +135,7 @@ const tx = {
 				assert.equal(table, wgs);
 				assert.equal(lock, 'share');
 				current.steps.push('wg-lock');
-				return current.wgExists ? [{ id: wgId, name: 'Sonnenhof' }] : [];
+				return current.wgExists ? [{ id: wgId, name: 'Sonnenhof', timeZone: 'Europe/Berlin' }] : [];
 			},
 			orderBy() {
 				assert.equal(table, wgEvents);

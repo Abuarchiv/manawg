@@ -1,7 +1,7 @@
 import 'server-only';
-import { and, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
-import { chores, memberAbsences, recurringExpenses, wgEvents } from '@/core/db/schema';
+import { chores, expenses, memberAbsences, recurringExpenses, wgEvents } from '@/core/db/schema';
 import type { DbTransaction } from '@/core/db/transaction';
 import { dayKeyOf, instantOfDay, moveWallTime } from '@/core/utils/flat-day';
 import { ruleInZone } from '@/features/events/recurrence-shift';
@@ -91,5 +91,20 @@ export async function moveWgToTimeZone(
 				updatedAt: bumped(recurringExpenses.updatedAt),
 			})
 			.where(eq(recurringExpenses.id, row.id));
+		// The booking run books a charge before it moves the due date on. If the change falls in
+		// between, the booked charge has to be found under the new instant, or it is booked twice.
+		const booked = await tx
+			.select({ id: expenses.id, dueAt: expenses.recurringDueAt })
+			.from(expenses)
+			.where(
+				and(eq(expenses.recurringExpenseId, row.id), gte(expenses.recurringDueAt, row.nextDueAt)),
+			);
+		for (const { id, dueAt } of booked) {
+			if (!dueAt) continue;
+			await tx
+				.update(expenses)
+				.set({ recurringDueAt: sameDay(dueAt) })
+				.where(eq(expenses.id, id));
+		}
 	}
 }

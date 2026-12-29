@@ -52,8 +52,10 @@ export async function lockActiveAccountMember(
 	wgId: string,
 	memberId: string,
 	authUserId: string,
+	/** `no key update` lets others insert rows of the flat meanwhile, for work that waits on those. */
+	strength: 'update' | 'no key update' = 'update',
 ): Promise<ActiveAccountMember | null> {
-	const [wg] = await tx.select({ id: wgs.id }).from(wgs).where(eq(wgs.id, wgId)).for('update');
+	const [wg] = await tx.select({ id: wgs.id }).from(wgs).where(eq(wgs.id, wgId)).for(strength);
 	if (!wg) return null;
 	const [member] = await tx
 		.select({
@@ -65,7 +67,7 @@ export async function lockActiveAccountMember(
 		})
 		.from(wgMembers)
 		.where(and(eq(wgMembers.id, memberId), eq(wgMembers.wgId, wgId)))
-		.for('update');
+		.for(strength);
 	if (!member || member.authUserId !== authUserId || member.deactivatedAt) return null;
 	return member;
 }

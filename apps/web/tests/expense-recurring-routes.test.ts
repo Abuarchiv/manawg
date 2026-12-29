@@ -282,7 +282,7 @@ test('recurring expense PATCH rejects an inactive payer', async () => {
 	// The caller bears the template's only share, so the payer guard passes and the member check decides.
 	env.requireWgMember = async () => ({
 		ok: true,
-		wg: { id: WG_ID },
+		wg: { id: WG_ID, timeZone: 'Europe/Berlin' },
 		member: { memberId: activeDebtorId, name: 'Mina' },
 	});
 
@@ -322,7 +322,13 @@ test('recurring expense creation requires the caller to bear a positive share', 
 	env.db = { select: () => ({ from: () => ({ where: async () => members }) }) } as never;
 	env.requireWgMember = async () => ({
 		ok: true,
-		wg: { id: WG_ID, name: 'WG', shareCode: 'MTE8PZAT', currency: 'JPY' },
+		wg: {
+			id: WG_ID,
+			name: 'WG',
+			shareCode: 'MTE8PZAT',
+			currency: 'JPY',
+			timeZone: 'Europe/Berlin',
+		},
 		member: { memberId: CALLER_ID, name: 'Mina' },
 	});
 	env.payments = {
@@ -435,7 +441,7 @@ async function patchWithDepartedMember(body: Record<string, unknown>, paused = f
 	} as never;
 	env.requireWgMember = async () => ({
 		ok: true,
-		wg: { id: WG_ID },
+		wg: { id: WG_ID, timeZone: 'Europe/Berlin' },
 		member: { memberId: MEMBER_ID, name: 'Anna' },
 	});
 	const response = await item.PATCH(jsonRequest('PATCH', body), routeContext({ id: TEMPLATE_ID }));

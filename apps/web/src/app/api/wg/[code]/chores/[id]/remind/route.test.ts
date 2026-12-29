@@ -66,7 +66,7 @@ mock.module('@/core/guards/require-wg-member', {
 			isMember
 				? {
 						ok: true,
-						wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT' },
+						wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT', timeZone: 'Europe/Berlin' },
 						member: { memberId: actorId, name: 'Mina' },
 					}
 				: {

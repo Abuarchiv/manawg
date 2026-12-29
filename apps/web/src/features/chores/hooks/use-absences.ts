@@ -9,7 +9,7 @@ import {
 import { apiFetch } from '@/core/infra/api-client';
 import { discardQueuedEntry, enqueueOfflineAction } from '@/core/offline/offline-client';
 import { createQueuedAbsence, isQueuedCreateId } from '@/core/offline/offline-queue';
-import { endOfDay, instantAtWallTime } from '@/core/utils/flat-day';
+import { endOfDay, instantAtWallTimeOrAfterGap } from '@/core/utils/flat-day';
 import { type AbsenceInput, isAbsencePeriodValid } from '@/features/chores/absence';
 import { absenceSaveErrorMessage } from '@/features/chores/chore-errors';
 import { pendingKeys } from '@/features/chores/pending-keys';
@@ -70,10 +70,10 @@ export function useAbsences(
 	async function addAbsence(): Promise<void> {
 		if (!absenceStart || !absenceEnd) return;
 		const startDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceStart)
-			? instantAtWallTime(absenceStart, 0, wg.timeZone)
+			? instantAtWallTimeOrAfterGap(absenceStart, 0, wg.timeZone)
 			: null;
 		const endDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceEnd)
-			? instantAtWallTime(absenceEnd, 0, wg.timeZone)
+			? instantAtWallTimeOrAfterGap(absenceEnd, 0, wg.timeZone)
 			: null;
 		if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay, wg.timeZone)) {
 			setAbsenceError(t('absence.invalidRange'));

@@ -94,7 +94,8 @@ export function shiftedSeriesRule(
  * The rule of a timed series whose flat moves to another time zone. The start stays the instant it
  * is and from now on repeats by the new clock, so its dates can differ from the old ones by an hour
  * or fall on the neighbouring weekday. What the rule says about single dates follows: the third
- * occurrence stays removed, and the last one stays the last.
+ * occurrence stays removed, and the last one stays the last. One case is not exact: with BYDAY and an
+ * interval of several weeks, a day that crosses from Saturday to Sunday or back lands in another week.
  */
 export function ruleInZone(recurrence: string, start: Date, from: string, to: string): string {
 	const rule = parseRecurrenceRule(recurrence);

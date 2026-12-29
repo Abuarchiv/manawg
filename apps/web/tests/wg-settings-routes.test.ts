@@ -280,15 +280,28 @@ test('a new time zone keeps the day and hour of what the flat has planned', { sk
 			startDate: new Date('2027-06-30T22:00:00.000Z'),
 			endDate: new Date('2027-07-03T21:59:59.999Z'),
 		});
-		await f.database.insert(schema.recurringExpenses).values({
+		const [rent] = await f.database
+			.insert(schema.recurringExpenses)
+			.values({
+				wgId: f.a.id,
+				createdByMemberId: memberId,
+				paidByMemberId: memberId,
+				description: 'Rent',
+				amountCents: 100,
+				nextDueAt: summerNoon,
+				anchorAt: winterNoon,
+				splitsJson: '[]',
+			})
+			.returning();
+		// Booked already, while the due date has not moved on yet.
+		await f.database.insert(schema.expenses).values({
 			wgId: f.a.id,
-			createdByMemberId: memberId,
 			paidByMemberId: memberId,
 			description: 'Rent',
 			amountCents: 100,
-			nextDueAt: summerNoon,
-			anchorAt: winterNoon,
-			splitsJson: '[]',
+			occurredAt: summerNoon,
+			recurringExpenseId: rent?.id,
+			recurringDueAt: summerNoon,
 		});
 
 		// Weekly at 19:00 in Berlin; the removed date lies where only New York has changed its clocks.
@@ -309,6 +322,11 @@ test('a new time zone keeps the day and hour of what the flat has planned', { sk
 			.select()
 			.from(schema.memberAbsences)
 			.where(eq(schema.memberAbsences.wgId, f.a.id));
+		const [booked] = await f.database
+			.delete(schema.expenses)
+			.where(eq(schema.expenses.wgId, f.a.id))
+			.returning();
+		assert.equal(booked?.recurringDueAt?.toISOString(), '2027-07-01T16:00:00.000Z');
 		const [series] = await f.database
 			.select()
 			.from(schema.wgEvents)

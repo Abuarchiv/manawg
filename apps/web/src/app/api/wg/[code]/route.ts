@@ -58,7 +58,14 @@ export const PATCH = withWgRoute('api/wg/[code] PATCH', async (req, { code }) =>
 	if (!admin.ok) return admin.response;
 	const { wg, member } = admin;
 	const result = await withTransaction(async (tx) => {
-		const actor = await lockActiveAccountMember(tx, wg.id, member.memberId, admin.authUserId);
+		// A new time zone waits for chores and events, whose own writes add rows to the flat.
+		const actor = await lockActiveAccountMember(
+			tx,
+			wg.id,
+			member.memberId,
+			admin.authUserId,
+			'no key update',
+		);
 		if (actor?.role !== 'admin') {
 			return { ok: false as const, response: forbidden('not_admin', 'not_admin') };
 		}
@@ -66,7 +73,7 @@ export const PATCH = withWgRoute('api/wg/[code] PATCH', async (req, { code }) =>
 			.select({ name: wgs.name, currency: wgs.currency, timeZone: wgs.timeZone })
 			.from(wgs)
 			.where(eq(wgs.id, wg.id))
-			.for('update');
+			.for('no key update');
 		if (!currentWg) return { ok: false as const, response: notFound('wg_not_found') };
 		const [updated] = await tx
 			.update(wgs)

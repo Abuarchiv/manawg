@@ -251,7 +251,7 @@ export function ChorePlan({
 			<PlanSection
 				key={first.key}
 				id="chore-week"
-				title={formatShortDateRange(first.key, last.key, wg.timeZone, locale)}
+				title={formatShortDateRange(first.key, last.key, 'UTC', locale)}
 				action={{ label: t('showAll'), onClick: onShowAll }}
 			>
 				{filled.length === 0 && !eventsLoading && (

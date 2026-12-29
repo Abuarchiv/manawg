@@ -18,7 +18,7 @@ if (url) {
 
 // The reaction route locks the caller's account row, so the caller carries a real auth user id.
 const caller = { memberId: '', name: 'Caller', authUserId: '' };
-const wg = { id: '', name: 'Writes A', shareCode: 'WRT8PZAT' };
+const wg = { id: '', name: 'Writes A', shareCode: 'WRT8PZAT', timeZone: 'Europe/Berlin' };
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({ ok: true, wg, member: caller, authUserId: caller.authUserId }),
