@@ -15,7 +15,7 @@ jobs:
         with: { persist-credentials: false }
       - name: Fetch the builds
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh run download "$(cat .github/android-check/run)" -D "$RUNNER_TEMP/b" && ls -lR "$RUNNER_TEMP/b"
+        run: gh run download "$(cat .github/android-check/run)" -R "$GITHUB_REPOSITORY" -n apk-old -n apk-new -n server -D "$RUNNER_TEMP/b" && ls -lR "$RUNNER_TEMP/b"
       - name: Start the server
         env: { MANAWG_IMAGE: manawg-app, MANAWG_VERSION: ci }
         run: |
