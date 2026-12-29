@@ -8,6 +8,13 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- A flat has its own time zone. It is taken from the device that creates the flat, and the admin can
+  change it in the settings. What is due today, when a month ends, quiet hours and reminders follow
+  it; reminders go out between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin. On a
+  self-hosted instance the update migrates the database by itself.
+
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
@@ -16,6 +23,7 @@ settled.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
 - Native app, with its next version:
+  - Days follow the time zone of the flat.
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
   - A chore nobody is on has "Take over" on the start page and in the plan, with a way to undo it.

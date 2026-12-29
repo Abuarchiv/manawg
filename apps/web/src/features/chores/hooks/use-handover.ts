@@ -22,7 +22,7 @@ interface Offer {
 
 /** The question after saving an absence: who takes the chores that fall into it. */
 export function useHandover(ctx: ChorePageContext) {
-	const { identity, activeMembers, items, absences, encodedShareCode, load } = ctx;
+	const { wg, identity, activeMembers, items, absences, encodedShareCode, load } = ctx;
 	const toast = useToast();
 	const t = useTranslations('chores.handover');
 	const render = useMessage();
@@ -40,6 +40,7 @@ export function useHandover(ctx: ChorePageContext) {
 			period: absence,
 			members: activeMembers.map(({ id, name }) => ({ id, name })),
 			absences: [...absences, absence],
+			zone: wg.timeZone,
 		});
 		if (plan.length === 0) return false;
 		setError(null);

@@ -246,28 +246,31 @@ export const GET = withWgRoute('activity GET', async (req, { code }) => {
 				})),
 				limit,
 			},
-			serverRenderContext(requestLocale(req)),
+			serverRenderContext(requestLocale(req), auth.wg.timeZone),
 		),
-		reminders: getActivityReminders({
-			openShoppingItems: openShoppingRows.map((item) => ({
-				id: item.id,
-				name: item.name,
-				createdAt: item.createdAt.toISOString(),
-			})),
-			dueChores: choreRows.map((item) => ({
-				id: item.id,
-				title: item.title,
-				nextDueAt: item.nextDueAt.toISOString(),
-				assignedName: item.assignedMemberId
-					? (memberById.get(item.assignedMemberId)?.name ?? null)
-					: null,
-			})),
-			openAnnouncements: openAnnouncementRows.map((item) => ({
-				id: item.id,
-				content: item.content,
-				kind: item.kind,
-				createdAt: item.createdAt.toISOString(),
-			})),
-		}),
+		reminders: getActivityReminders(
+			{
+				openShoppingItems: openShoppingRows.map((item) => ({
+					id: item.id,
+					name: item.name,
+					createdAt: item.createdAt.toISOString(),
+				})),
+				dueChores: choreRows.map((item) => ({
+					id: item.id,
+					title: item.title,
+					nextDueAt: item.nextDueAt.toISOString(),
+					assignedName: item.assignedMemberId
+						? (memberById.get(item.assignedMemberId)?.name ?? null)
+						: null,
+				})),
+				openAnnouncements: openAnnouncementRows.map((item) => ({
+					id: item.id,
+					content: item.content,
+					kind: item.kind,
+					createdAt: item.createdAt.toISOString(),
+				})),
+			},
+			wg.timeZone,
+		),
 	});
 });

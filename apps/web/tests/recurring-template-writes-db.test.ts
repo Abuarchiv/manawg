@@ -45,7 +45,7 @@ async function setup() {
 		[wgId, memberId, due, JSON.stringify([{ debtorMemberId: memberId, amountCents: 500 }])],
 	);
 	const id = row?.id ?? '';
-	const caller = { wgId, member: { memberId, name: 'Anna' } };
+	const caller = { wgId, timeZone: 'Europe/Berlin', member: { memberId, name: 'Anna' } };
 	return { wgId, id, caller };
 }
 
@@ -129,10 +129,10 @@ test('resuming a template the cron auto-paused before its noon due time keeps th
 	skip,
 }, async () => {
 	const { editRecurringTemplate } = await writes();
-	const { berlinNoonOf } = await import('../src/features/expenses/recurring-expenses.ts');
+	const { noonOf } = await import('../src/features/expenses/recurring-expenses.ts');
 	const { id, caller } = await setup();
 	// Due yesterday at Berlin noon; the 06:10 UTC run that day auto-paused it before noon.
-	const due = berlinNoonOf(new Date(Date.now() - 86_400_000));
+	const due = noonOf(new Date(Date.now() - 86_400_000), 'Europe/Berlin');
 	const pausedAt = new Date(due.getTime() - 4 * 3_600_000);
 	await q(
 		`UPDATE public.recurring_expenses

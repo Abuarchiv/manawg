@@ -6,26 +6,32 @@ import { canRemoveAbsence, getAbsentMemberIds, isAbsencePeriodValid } from './ab
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 test('an ordered period inside the accepted years is valid', () => {
-	assert.equal(isAbsencePeriodValid(day('2026-11-05'), day('2026-12-01')), true);
+	assert.equal(isAbsencePeriodValid(day('2026-11-05'), day('2026-12-01'), 'Europe/Berlin'), true);
 });
 
 test('a reversed period is invalid', () => {
-	assert.equal(isAbsencePeriodValid(day('2026-12-01'), day('2026-11-05')), false);
+	assert.equal(isAbsencePeriodValid(day('2026-12-01'), day('2026-11-05'), 'Europe/Berlin'), false);
 });
 
 test('a start or end year outside the server range is invalid', () => {
-	assert.equal(isAbsencePeriodValid(day('1850-11-05'), day('2026-12-01')), false);
-	assert.equal(isAbsencePeriodValid(day('2026-11-05'), day('2300-01-01')), false);
+	assert.equal(isAbsencePeriodValid(day('1850-11-05'), day('2026-12-01'), 'Europe/Berlin'), false);
+	assert.equal(isAbsencePeriodValid(day('2026-11-05'), day('2300-01-01'), 'Europe/Berlin'), false);
 });
 
 test('missing dates are invalid', () => {
-	assert.equal(isAbsencePeriodValid(null, day('2026-12-01')), false);
+	assert.equal(isAbsencePeriodValid(null, day('2026-12-01'), 'Europe/Berlin'), false);
 });
 
 test('the end day is judged by the end of its Berlin day, which the server checks', () => {
 	const start = instantAtBerlinWallTime('2026-11-05', 0);
-	assert.equal(isAbsencePeriodValid(start, instantAtBerlinWallTime('2200-12-31', 0)), true);
-	assert.equal(isAbsencePeriodValid(start, instantAtBerlinWallTime('2201-01-01', 0)), false);
+	assert.equal(
+		isAbsencePeriodValid(start, instantAtBerlinWallTime('2200-12-31', 0), 'Europe/Berlin'),
+		true,
+	);
+	assert.equal(
+		isAbsencePeriodValid(start, instantAtBerlinWallTime('2201-01-01', 0), 'Europe/Berlin'),
+		false,
+	);
 });
 
 test('an absence covers whole Berlin days, including the first and the last', () => {
@@ -37,7 +43,7 @@ test('an absence covers whole Berlin days, including the first and the last', ()
 			endDate: '2026-10-13T22:00:00.000Z',
 		},
 	];
-	const at = (iso: string) => getAbsentMemberIds(absences, Date.parse(iso));
+	const at = (iso: string) => getAbsentMemberIds(absences, 'Europe/Berlin', Date.parse(iso));
 	assert.deepEqual(at('2026-10-11T12:00:00.000Z'), []);
 	assert.deepEqual(at('2026-10-11T21:59:00.000Z'), []);
 	assert.deepEqual(at('2026-10-11T22:00:00.000Z'), ['a']);
@@ -55,5 +61,5 @@ test('only the member themselves or a flat admin can remove an absence', () => {
 });
 
 test('an absence of a single day is valid', () => {
-	assert.equal(isAbsencePeriodValid(day('2026-11-05'), day('2026-11-05')), true);
+	assert.equal(isAbsencePeriodValid(day('2026-11-05'), day('2026-11-05'), 'Europe/Berlin'), true);
 });

@@ -170,7 +170,7 @@ function runCommit(
 		state,
 		commit: async () => {
 			const input = {
-				wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT' },
+				wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT', timeZone: 'Europe/Berlin' },
 				source: 'manual' as const,
 				importedByMemberId: memberId,
 				importedByName: 'Alice',

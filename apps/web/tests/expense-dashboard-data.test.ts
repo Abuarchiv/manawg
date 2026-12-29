@@ -57,7 +57,10 @@ for (const table of [
 			}),
 			query: { wgMembers: { findFirst: async () => null } },
 		};
-		await assert.rejects(loadDashboardData('wg'), (error) => error === failure);
+		await assert.rejects(
+			loadDashboardData({ id: 'wg', timeZone: 'Europe/Berlin' }),
+			(error) => error === failure,
+		);
 	});
 }
 
@@ -95,7 +98,7 @@ test('dashboard due recurring count matches active Abos and leaves paused ones o
 		}),
 		query: { wgMembers: { findFirst: async () => null } },
 	};
-	const dashboard = await loadDashboardData('wg');
+	const dashboard = await loadDashboardData({ id: 'wg', timeZone: 'Europe/Berlin' });
 	const recurringDue = getDueRecurringExpenses(
 		recurringRows
 			.filter((recurringExpense) => recurringExpense.pausedAt === null)

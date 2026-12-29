@@ -30,7 +30,7 @@ describe('calendar all-day events and recurrence', () => {
 	};
 
 	function expandAgenda(event: EventInput, from: string | Date, to: string | Date) {
-		return expandAgendaRecurrence(event, new Date(from), new Date(to));
+		return expandAgendaRecurrence(event, new Date(from), new Date(to), 'Europe/Berlin');
 	}
 
 	test('keeps inclusive multi-day all-day overlap across the Berlin fall DST date', () => {
@@ -130,9 +130,12 @@ describe('calendar all-day events and recurrence', () => {
 	});
 
 	test('cron Berlin window excludes a finished all-day event on a UTC host', () => {
-		const window = computeTomorrowUtcWindow(new Date('2026-09-29T09:00:00.000Z'));
+		const window = computeTomorrowUtcWindow(new Date('2026-09-29T09:00:00.000Z'), 'Europe/Berlin');
 		assert.equal(window.start.toISOString(), '2026-09-29T22:00:00.000Z');
-		assert.equal(expandRecurrence(ALL_DAY_EVENT, window.start, window.end).length, 0);
+		assert.equal(
+			expandRecurrence(ALL_DAY_EVENT, window.start, window.end, 'Europe/Berlin').length,
+			0,
+		);
 	});
 
 	// Regression: an API client stored an all-day end as 2026-10-17T23:00Z, a clock time that each
@@ -144,14 +147,18 @@ describe('calendar all-day events and recurrence', () => {
 			'2026-10-17T00:00:00+02:00',
 			'2026-10-17T14:37:00-07:00',
 		]) {
-			assert.equal(eventInstant(value, true).toISOString(), '2026-10-17T00:00:00.000Z', value);
+			assert.equal(
+				eventInstant(value, true, 'Europe/Berlin').toISOString(),
+				'2026-10-17T00:00:00.000Z',
+				value,
+			);
 		}
 		assert.equal(
-			eventInstant('2026-10-17T23:00:00Z', true).toISOString(),
+			eventInstant('2026-10-17T23:00:00Z', true, 'Europe/Berlin').toISOString(),
 			'2026-10-18T00:00:00.000Z',
 		);
 		assert.equal(
-			eventInstant('2026-10-17T23:00:00Z', false).toISOString(),
+			eventInstant('2026-10-17T23:00:00Z', false, 'Europe/Berlin').toISOString(),
 			'2026-10-17T23:00:00.000Z',
 		);
 	});

@@ -118,18 +118,25 @@ function Hero({
 }
 
 function DueValue({ iso }: { iso: string }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.sheet');
 	const render = useMessage();
 	const locale = useLocale() as Locale;
-	const { state, label } = getChoreStatus(iso);
+	const { state, label } = getChoreStatus(iso, wg.timeZone);
 	if (state === 'unknown') return render(label);
-	const date = shortDay(iso, locale);
+	const date = shortDay(iso, locale, wg.timeZone);
 	const day =
 		state === 'due'
 			? t('today', { date })
 			: label.key === 'chores.status.tomorrow'
 				? t('tomorrow', { date })
-				: capitalised(formatDay(iso, locale, { weekday: 'long', day: 'numeric', month: 'short' }));
+				: capitalised(
+						formatDay(iso, locale, wg.timeZone, {
+							weekday: 'long',
+							day: 'numeric',
+							month: 'short',
+						}),
+					);
 	if (state !== 'overdue') return day;
 	return (
 		<>
@@ -158,7 +165,8 @@ function SheetBody({
 	const cadence = capitalised(render(formatChoreCadence(chore.intervalDays, chore.recurrenceType)));
 	const checklist = noteChecklist(chore.notes);
 	// Without flatmates nobody is next and nobody can swap.
-	const alone = useWg().members.filter(({ active }) => active).length < 2;
+	const { wg, members: housemates } = useWg();
+	const alone = housemates.filter(({ active }) => active).length < 2;
 	return (
 		<>
 			<SheetBar
@@ -247,7 +255,7 @@ function SheetBody({
 							<MemberAvatar name={chore.lastCompletedByName} size={32} />
 							{t('lastValue', {
 								name: chore.lastCompletedByName,
-								date: shortDay(chore.lastCompletedAt, locale),
+								date: shortDay(chore.lastCompletedAt, locale, wg.timeZone),
 							})}
 						</DetailRow>
 					)}

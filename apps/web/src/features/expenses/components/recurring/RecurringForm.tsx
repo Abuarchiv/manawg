@@ -60,6 +60,7 @@ export function RecurringForm({
 		suggestion,
 		defaultPaidByMemberId,
 		flatCurrency: wg.currency,
+		zone: wg.timeZone,
 		onSubmit,
 	});
 	const { split, intervalMonths } = form;

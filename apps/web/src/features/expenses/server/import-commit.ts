@@ -22,7 +22,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import type { ImportSource, ParsedExpense } from '../import-parsers';
 
 export interface CommitInput {
-	wg: { id: string; name: string; shareCode: string };
+	wg: { id: string; name: string; shareCode: string; timeZone: string };
 	source: ImportSource;
 	importedByMemberId: string;
 	importedByName: string;
@@ -132,6 +132,7 @@ function prepareRow(input: CommitInput, parsed: ParsedExpense): PreparedRow {
 			parsed.amountCents,
 			paidByMemberId,
 			parsed.currency,
+			input.wg.timeZone,
 		),
 	};
 }
@@ -198,7 +199,7 @@ export async function writeImport(tx: DbTransaction, input: CommitInput) {
 	const totals: Record<string, number> = {};
 
 	const existing = input.skipDuplicates
-		? await loadDuplicateState(tx, input.wg.id)
+		? await loadDuplicateState(tx, input.wg.id, input.wg.timeZone)
 		: { counts: new Map<string, number>(), usedKeys: new Set<string>() };
 	const seenInFile = new Map<string, number>();
 

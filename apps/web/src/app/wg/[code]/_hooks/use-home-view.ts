@@ -13,6 +13,7 @@ interface HomeViewInput {
 	eventOccurrences: EventOccurrence[];
 	agendaNow: number;
 	shareCode: string;
+	timeZone: string;
 	memberId: string;
 	/** Chore occurrences completed here, offline or just now; they stay hidden until the server has them. */
 	hiddenOccurrences: ReadonlySet<string>;
@@ -26,6 +27,7 @@ export function useHomeView({
 	eventOccurrences,
 	agendaNow,
 	shareCode,
+	timeZone,
 	memberId,
 	hiddenOccurrences,
 	queuedOccurrences,
@@ -51,14 +53,15 @@ export function useHomeView({
 						dueRecurringExpenses: data.dueRecurringExpenses,
 						absentMembers: data.absentMembers,
 						balances: data.balances,
+						timeZone,
 						locale,
 					})
 				: [],
-		[data, dueChores, locale, memberId, shareCode],
+		[data, dueChores, locale, memberId, shareCode, timeZone],
 	);
 	const nextEvents = useMemo(
-		() => getNextEvents({ shareCode, events: eventOccurrences, now: agendaNow, locale }),
-		[eventOccurrences, agendaNow, locale, shareCode],
+		() => getNextEvents({ shareCode, events: eventOccurrences, now: agendaNow, locale, timeZone }),
+		[eventOccurrences, agendaNow, locale, shareCode, timeZone],
 	);
 	/** The member's own next chore, also when it is days away; the read delivers them by date. */
 	const nextOwnChore = dueChores.find((chore) => chore.assignedMemberId === memberId);

@@ -6,6 +6,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { shortDay } from '@/features/chores/components/chore-dates';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
 import type { Locale } from '@/shared/i18n/locale';
@@ -13,6 +14,7 @@ import { choreThing } from '@/shared/things';
 
 /** Which chores fall into the own absence and who would take them; nothing moves without a tap. */
 export function HandoverStep({ handover }: { handover: ChoresPageState['absences']['handover'] }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.handover');
 	const locale = useLocale() as Locale;
 	const { offer, busy, error } = handover;
@@ -33,7 +35,7 @@ export function HandoverStep({ handover }: { handover: ChoresPageState['absences
 									{row.title}
 								</span>
 								<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
-									{t('row', { name: row.name, day: shortDay(row.nextDueAt, locale) })}
+									{t('row', { name: row.name, day: shortDay(row.nextDueAt, locale, wg.timeZone) })}
 								</span>
 							</span>
 							<MemberAvatar name={row.name} size={32} />

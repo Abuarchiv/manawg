@@ -157,15 +157,17 @@ export function useCalendarPage(month: Date) {
 	const monthOccurrences = useMemo<EventOccurrence[]>(() => {
 		const bounds = getMonthBounds(month);
 		return events.flatMap((event) =>
-			expandRecurrence(eventToInput(event), bounds.start, bounds.end),
+			expandRecurrence(eventToInput(event), bounds.start, bounds.end, wg.timeZone),
 		);
-	}, [events, month]);
+	}, [events, month, wg.timeZone]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: today only invalidates the window
 	const upcomingOccurrences = useMemo<EventOccurrence[]>(() => {
 		const from = new Date();
 		const to = new Date(from.getTime() + UPCOMING_DAYS * MS_PER_DAY);
-		const all = events.flatMap((event) => expandAgendaRecurrence(eventToInput(event), from, to));
+		const all = events.flatMap((event) =>
+			expandAgendaRecurrence(eventToInput(event), from, to, wg.timeZone),
+		);
 		return all.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 	}, [events, today]);
 

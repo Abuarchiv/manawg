@@ -1,4 +1,4 @@
-import { berlinDayKey, toBerlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf, toDayKey } from '@/core/utils/flat-day';
 import { MS_PER_DAY, parseTimestamp } from '@/core/utils/time';
 import { type AbsenceInput, getAbsentMemberIds } from '@/features/chores/absence';
 import { dueAtForDay } from '@/features/chores/chore-due-date';
@@ -8,10 +8,10 @@ type Absences = Array<Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate'>>;
 /** Chores created or planned together start today and are spread over this many days. */
 export const SPREAD_DAYS = 7;
 
-/** The Berlin day `offset` days from today. */
-export function dayFromToday(offset: number, now: Date): string {
-	// Noon UTC of the Berlin day: whole days can be added without hitting a clock change.
-	const today = Date.parse(`${berlinDayKey(now)}T12:00:00Z`);
+/** The day `offset` days from today. */
+export function dayFromToday(offset: number, now: Date, zone: string): string {
+	// Noon UTC of that day: whole days can be added without hitting a clock change.
+	const today = Date.parse(`${dayKeyOf(now, zone)}T12:00:00Z`);
 	return new Date(today + offset * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
@@ -19,8 +19,14 @@ export function dayFromToday(offset: number, now: Date): string {
  * Whose turn the chore is that stands at `turn` of the ring: the next member from there who is
  * around at `at`. Null when everybody is away.
  */
-function memberAtTurn(memberIds: string[], turn: number, absences: Absences, at: number) {
-	const away = new Set(getAbsentMemberIds(absences, at));
+function memberAtTurn(
+	memberIds: string[],
+	turn: number,
+	absences: Absences,
+	zone: string,
+	at: number,
+) {
+	const away = new Set(getAbsentMemberIds(absences, zone, at));
 	for (let offset = 0; offset < memberIds.length; offset += 1) {
 		const index = (turn + offset) % memberIds.length;
 		const id = memberIds[index];
@@ -38,19 +44,21 @@ export function planStarterChores({
 	created = 0,
 	memberIds,
 	absences,
+	zone,
 	now = new Date(),
 }: {
 	count: number;
 	created?: number;
 	memberIds: string[];
 	absences: Absences;
+	zone: string;
 	now?: Date;
 }): { nextDueAt: string; assignedMemberId: string | null }[] {
 	let turn = created;
 	return Array.from({ length: count }, (_, index) => {
-		const day = dayFromToday((created + index) % SPREAD_DAYS, now);
-		const nextDueAt = dueAtForDay(day) ?? now.toISOString();
-		const picked = memberAtTurn(memberIds, turn, absences, Date.parse(nextDueAt));
+		const day = dayFromToday((created + index) % SPREAD_DAYS, now, zone);
+		const nextDueAt = dueAtForDay(day, zone) ?? now.toISOString();
+		const picked = memberAtTurn(memberIds, turn, absences, zone, Date.parse(nextDueAt));
 		turn = picked?.next ?? turn + 1;
 		return { nextDueAt, assignedMemberId: picked?.id ?? null };
 	});
@@ -72,6 +80,7 @@ export function planDivide<T extends DividableChore>(
 	chores: T[],
 	memberIds: string[],
 	absences: Absences,
+	zone: string,
 	now = Date.now(),
 ): { holderId: string; changes: { chore: T; assignedMemberId: string }[] } | null {
 	const holderId = chores[0]?.assignedMemberId;
@@ -83,8 +92,8 @@ export function planDivide<T extends DividableChore>(
 	const changes: { chore: T; assignedMemberId: string }[] = [];
 	for (const chore of [...chores].sort((a, b) => dueAt(a) - dueAt(b))) {
 		// An overdue chore is judged on today, as the plan does.
-		const at = toBerlinDayKey(chore.nextDueAt) ? Math.max(dueAt(chore), now) : now;
-		const picked = memberAtTurn(memberIds, turn, absences, at);
+		const at = toDayKey(chore.nextDueAt, zone) ? Math.max(dueAt(chore), now) : now;
+		const picked = memberAtTurn(memberIds, turn, absences, zone, at);
 		if (!picked) continue;
 		turn = picked.next;
 		if (picked.id !== holderId) changes.push({ chore, assignedMemberId: picked.id });

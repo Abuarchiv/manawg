@@ -303,6 +303,9 @@ const db = {
 mock.module('@/core/audit', {
 	namedExports: { recordAuditEvent: async (event: unknown) => state.events.push(event) },
 });
+mock.module('@/core/db/flat-time-zones', {
+	namedExports: { flatTimeZones: async () => ['Europe/Berlin'], isReminderTime: () => true },
+});
 mock.module('@/core/db', {
 	namedExports: { db, expenseSplits, expenses, recurringExpenses, wgMembers, wgs },
 });

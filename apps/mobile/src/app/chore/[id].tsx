@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { choreEffort, choreScheduleMode, diffChoreEdit } from '@/features/chores/chore-edit';
 import { choreEditErrorMessage } from '@/features/chores/chore-errors';
@@ -80,12 +80,12 @@ function EditChore({ stored }: { stored: Chore }) {
 		title: chore.title,
 		memberId: chore.assignedMemberId,
 		cadence: cadenceOf(chore),
-		dueDay: dueDayKey(chore.nextDueAt),
+		dueDay: dueDayKey(chore.nextDueAt, flat.timeZone),
 		...entered,
 	};
 	const assignee = find(chore.assignedMemberId);
 	const today = useToday();
-	const late = getChoreStatus(chore.nextDueAt, today).state === 'overdue';
+	const late = getChoreStatus(chore.nextDueAt, flat.timeZone, today).state === 'overdue';
 	const changed = Object.keys(changesOf()).length > 0 || !values.title.trim();
 	useKeepEntries(changed && !busy);
 
@@ -107,7 +107,7 @@ function EditChore({ stored }: { stored: Chore }) {
 
 	function changesOf() {
 		const { intervalDays: interval, recurrenceType } = cadenceFields(values.cadence);
-		return diffChoreEdit(chore, {
+		const form = {
 			title: values.title,
 			assigned: values.memberId ?? '',
 			dueDay: values.dueDay,
@@ -116,7 +116,8 @@ function EditChore({ stored }: { stored: Chore }) {
 			scheduleMode: choreScheduleMode(chore),
 			notes: chore.notes ?? '',
 			effort: choreEffort(chore),
-		});
+		};
+		return diffChoreEdit(chore, form, flat.timeZone);
 	}
 
 	async function submit() {
@@ -200,7 +201,7 @@ function EditChore({ stored }: { stored: Chore }) {
 					dayPicker={
 						<MonthPicker
 							value={values.dueDay}
-							min={berlinDayKey(new Date(today))}
+							min={dayKeyOf(new Date(today), flat.timeZone)}
 							onChange={(dueDay) => enter({ dueDay })}
 						/>
 					}

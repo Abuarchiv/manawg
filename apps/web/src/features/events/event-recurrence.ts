@@ -1,8 +1,4 @@
-import {
-	berlinDayKey,
-	berlinWallMinutes,
-	instantAtBerlinWallTimeOrAfterGap,
-} from '@/core/utils/berlin-day';
+import { dayKeyOf, instantAtWallTimeOrAfterGap, wallMinutes } from '@/core/utils/flat-day';
 import { addMonths, addMonthsFromAnchor, MS_PER_DAY, parseTimestamp } from '@/core/utils/time';
 import {
 	BYDAY_TO_INDEX,
@@ -42,15 +38,15 @@ export interface EventOccurrence {
 const MAX_EXPAND_ITERATIONS = 366;
 export const DEFAULT_DURATION_MS = 60 * 60 * 1000;
 
-/** UTC-midnight date whose UTC fields represent the instant's Berlin calendar date. */
-export function berlinCalendarDate(date: Date): Date {
-	return new Date(`${berlinDayKey(date)}T00:00:00.000Z`);
+/** UTC-midnight date whose UTC fields represent the instant's calendar date in the zone. */
+export function calendarDateIn(date: Date, zone: string): Date {
+	return new Date(`${dayKeyOf(date, zone)}T00:00:00.000Z`);
 }
 
 /** Preserve exact starts for exclusions, including the anchor's choice of the repeated DST hour. */
-export function timedRecurrenceStart(anchor: Date, dayKey: string): Date | null {
-	if (berlinDayKey(anchor) === dayKey) return new Date(anchor);
-	const instant = instantAtBerlinWallTimeOrAfterGap(dayKey, berlinWallMinutes(anchor));
+export function timedRecurrenceStart(anchor: Date, dayKey: string, zone: string): Date | null {
+	if (dayKeyOf(anchor, zone) === dayKey) return new Date(anchor);
+	const instant = instantAtWallTimeOrAfterGap(dayKey, wallMinutes(anchor, zone), zone);
 	return instant
 		? new Date(instant.getTime() + anchor.getUTCSeconds() * 1_000 + anchor.getUTCMilliseconds())
 		: null;
@@ -230,6 +226,8 @@ export function expandRecurrence(
 	event: EventInput,
 	from: Date | string,
 	to: Date | string,
+	/** Time zone of the flat: a timed series keeps its wall-clock time there. */
+	zone: string,
 	/** Bounds iterations and returned occurrences; wide windows (the calendar feed) raise it. */
 	maxExpand = MAX_EXPAND_ITERATIONS,
 ): EventOccurrence[] {
@@ -251,7 +249,7 @@ export function expandRecurrence(
 		rule.until !== undefined ? (parseTimestamp(rule.until) ?? Number.POSITIVE_INFINITY) : null;
 	const occurrences: EventOccurrence[] = [];
 	const anchor = new Date(startMs);
-	const recurrenceAnchor = event.allDay ? anchor : berlinCalendarDate(anchor);
+	const recurrenceAnchor = event.allDay ? anchor : calendarDateIn(anchor, zone);
 	const recurrenceStartMs = recurrenceAnchor.getTime();
 	const weeklyByDay = rule.freq === 'WEEKLY' && !!rule.byDay && rule.byDay.length > 0;
 	const weeklyAllowedDays = weeklyByDay ? new Set(rule.byDay?.map((d) => BYDAY_TO_INDEX[d])) : null;
@@ -259,7 +257,7 @@ export function expandRecurrence(
 	const skipFromMs = window.from - baseDuration;
 	const recurrenceSkipFromMs = event.allDay
 		? skipFromMs
-		: berlinCalendarDate(new Date(skipFromMs)).getTime();
+		: calendarDateIn(new Date(skipFromMs), zone).getTime();
 	const skip = computeForwardSkip(
 		rule,
 		recurrenceStartMs,
@@ -279,11 +277,12 @@ export function expandRecurrence(
 	while (iterations < maxExpand) {
 		iterations += 1;
 		const occurrenceDayMs = current.getTime();
-		// Resolve the anchor's Berlin wall time on each recurrence date. If that
+		const occurrenceDay = current.toISOString().slice(0, 10);
+		// Resolve the anchor's wall time on each recurrence date. If that
 		// time falls in the spring gap, it moves to the hour after the gap.
 		const occurrenceMs = event.allDay
 			? occurrenceDayMs
-			: (timedRecurrenceStart(anchor, berlinDayKey(current))?.getTime() ??
+			: (timedRecurrenceStart(anchor, occurrenceDay, zone)?.getTime() ??
 				startMs + occurrenceDayMs - recurrenceStartMs);
 		if (occurrenceMs > window.to) break;
 		if (untilMs !== null && occurrenceMs > untilMs) break;
@@ -299,7 +298,7 @@ export function expandRecurrence(
 			// Minute-rounded exclusions remain valid for existing series, including the repeated hour.
 			const legacyStart =
 				!event.allDay && rule.exdates?.length
-					? instantAtBerlinWallTimeOrAfterGap(berlinDayKey(current), berlinWallMinutes(anchor))
+					? instantAtWallTimeOrAfterGap(occurrenceDay, wallMinutes(anchor, zone), zone)
 					: null;
 			const excluded =
 				isExcludedOccurrence(rule, occurrenceMs) ||

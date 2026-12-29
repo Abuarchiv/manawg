@@ -15,7 +15,7 @@ export default {
 		loading: 'A carregar eventos',
 		add: 'Adicionar evento',
 		timeZoneNotice:
-			'Este dispositivo usa o fuso horário {zone}. As horas aparecem nesse fuso, mas os eventos repetidos e os lembretes seguem a hora de Berlim.',
+			'Este dispositivo usa o fuso horário {zone}. As horas aparecem nesse fuso, mas os eventos repetidos e os lembretes seguem a hora da casa ({flat}).',
 	},
 	load: {
 		events: 'Não foi possível carregar os eventos.',

@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
-import { berlinDayKey } from '@/core/utils/berlin-day';
-import { dueDayKey } from '@/features/chores/chore-due-date';
+import { dayKeyOf } from '@/core/utils/flat-day';
+import { dueAtForDay, dueDayKey } from '@/features/chores/chore-due-date';
 import {
 	calendarDayDistance,
 	getChoreStatus,
@@ -43,15 +43,16 @@ const FEW_LATER = 2;
 /** The most usual chores of an empty plan; the others are one tap away. */
 const FIRST_ROWS = 5;
 
-const monthName = dateTimeFormat(locale, { month: 'long', timeZone: 'Europe/Berlin' });
+const monthName = dateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
 const weekday = dateTimeFormat(locale, {
 	weekday: 'short',
-	timeZone: 'Europe/Berlin',
+	timeZone: 'UTC',
 });
 
 export default function Chores() {
 	const t = useT();
 	const router = useRouter();
+	const flat = useFlat();
 	const chores = useChores();
 	const members = useMembers();
 	const completion = useCompleteChore();
@@ -60,7 +61,12 @@ export default function Chores() {
 	const [turned, setTurned] = useState(false);
 	const today = useToday();
 	const all = chores.data?.chores ?? [];
-	const [thisWeek = [], nextWeek = []] = planWeeks(all, chores.data?.weekCompletions, today);
+	const [thisWeek = [], nextWeek = []] = planWeeks(
+		all,
+		chores.data?.weekCompletions,
+		flat.timeZone,
+		today,
+	);
 	const week = turned ? nextWeek : thisWeek;
 	const picked = week.find(({ key }) => key === day);
 
@@ -100,7 +106,8 @@ export default function Chores() {
 								<Plan
 									chores={all}
 									done={
-										thisWeek.find(({ key }) => key === berlinDayKey(new Date(today)))?.done ?? []
+										thisWeek.find(({ key }) => key === dayKeyOf(new Date(today), flat.timeZone))
+											?.done ?? []
 									}
 									today={today}
 									completion={completion}
@@ -238,13 +245,14 @@ function Plan({
 	const t = useT();
 	const flat = useFlat();
 	const doneByMe = useDoneByMe();
-	const groups = groupChoresForPlan(chores, flat.memberId, today);
+	const groups = groupChoresForPlan(chores, flat.memberId, flat.timeZone, today);
 	const group = (key: 'today' | 'overdue' | 'next') =>
 		groups.find((entry) => entry.key === key)?.chores ?? [];
 	const mine = (chore: Chore) => chore.assignedMemberId === flat.memberId;
 	const first = groups.flatMap((entry) => entry.chores).find(mine);
 	const live =
-		first && !['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt, today).state);
+		first &&
+		!['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt, flat.timeZone, today).state);
 	const lead = live ? first : undefined;
 	// The own chore of another day leaves its group and stands right below today.
 	const next = first && !live ? first : undefined;
@@ -253,15 +261,17 @@ function Plan({
 	const planned = group('next').filter((chore) => chore !== next);
 	const quiet = dueToday.length + done.length === 0;
 	const nothingForMe = (!first || next) && !done.some(doneByMe);
-	const days = [...new Set(planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)))].sort((a, b) =>
-		(a || 'z').localeCompare(b || 'z'),
-	);
+	const days = [
+		...new Set(planned.map(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone))),
+	].sort((a, b) => (a || 'z').localeCompare(b || 'z'));
 	const isLater = (key: string) =>
-		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, today) ?? 0) > NEAR_DAYS;
+		key !== '' &&
+		(calendarDayDistance(dueAtForDay(key, flat.timeZone) ?? '', today, flat.timeZone) ?? 0) >
+			NEAR_DAYS;
 	const near = days.filter((key) => !isLater(key));
 	const later = days.filter(isLater);
 	const plannedOn = (key: string) =>
-		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key);
+		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone) === key);
 	const laterCount = later.reduce((sum, key) => sum + plannedOn(key).length, 0);
 	const dayList = (keys: string[]) => (
 		<DayList
@@ -331,7 +341,7 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 			style={{ minWidth: 28, paddingTop: 10, alignItems: 'center' }}
 		>
 			<Typography variant="meta" color="mutedForeground" style={{ fontSize: 12, lineHeight: 16 }}>
-				{shortWeekday(date, locale, 'Europe/Berlin')}
+				{shortWeekday(date, locale, 'UTC')}
 			</Typography>
 			<Typography variant="strong">{Number(dayKey.slice(8))}</Typography>
 		</View>
@@ -353,6 +363,7 @@ function PickedDay({
 }) {
 	const t = useT();
 	const router = useRouter();
+	const flat = useFlat();
 	const today = useToday();
 	return (
 		<Moving>
@@ -364,7 +375,7 @@ function PickedDay({
 				{isFree(day) ? (
 					<>
 						<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
-						{day.key >= berlinDayKey(new Date(today)) ? (
+						{day.key >= dayKeyOf(new Date(today), flat.timeZone) ? (
 							<Button
 								variant="secondary"
 								label={t('chores.page.addForDay')}
@@ -393,7 +404,7 @@ function PickedWeek({
 }) {
 	const t = useT();
 	const [from = '', to = ''] = [week[0]?.key, week.at(-1)?.key].map(
-		(key) => key && shortDay(`${key}T12:00:00Z`),
+		(key) => key && shortDay(`${key}T12:00:00Z`, 'UTC'),
 	);
 	const filled = week.filter((day) => !isFree(day));
 	return (
@@ -470,14 +481,14 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 	const t = useT();
 	const flat = useFlat();
 	const { people } = usePeople();
-	const today = useToday();
+	const month = dayKeyOf(new Date(useToday()), flat.timeZone);
 	const active = people.filter((person) => person.active);
 	const done = active.reduce((sum, person) => sum + (counts[person.id] ?? 0), 0);
 	if (done === 0) return null;
 	return (
 		<Fold
 			title={t('chores.fairness.title')}
-			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(today)) })} ${done}`}
+			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(`${month}T12:00:00Z`)) })} ${done}`}
 		>
 			<View>
 				{active.map((person) => {

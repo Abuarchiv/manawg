@@ -9,7 +9,7 @@ import { withWgRoute } from '@/core/guards/with-wg-route';
 import { badRequest, rateLimitResponse } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { buildChorePatchUpdate } from '@/features/chores/chore-patch';
 import { choreDueAtSchema } from '@/features/chores/server/chore-due-at-schema';
 import { dayFromToday, SPREAD_DAYS } from '@/features/chores/starter-plan';
@@ -40,14 +40,14 @@ export const POST = withWgRoute('chores restart POST', async (req, { code }) => 
 	if (!parsed.ok) return parsed.response;
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
-	const wgId = auth.wg.id;
+	const { id: wgId, timeZone } = auth.wg;
 
 	const now = new Date();
-	const today = berlinDayKey(now);
-	const lastDay = dayFromToday(SPREAD_DAYS - 1, now);
+	const today = dayKeyOf(now, timeZone);
+	const lastDay = dayFromToday(SPREAD_DAYS - 1, now, timeZone);
 	const requested = new Map(parsed.data.chores.map((item) => [item.id, item]));
 	for (const { nextDueAt } of requested.values()) {
-		const day = berlinDayKey(new Date(nextDueAt));
+		const day = dayKeyOf(new Date(nextDueAt), timeZone);
 		if (day < today || day > lastDay) return badRequest('due_date_invalid');
 	}
 	const limited = rateLimitResponse(
@@ -72,7 +72,10 @@ export const POST = withWgRoute('chores restart POST', async (req, { code }) => 
 				moved.push(row.id);
 				continue;
 			}
-			if (stored !== Date.parse(item.expectedNextDueAt) || berlinDayKey(row.nextDueAt) >= today) {
+			if (
+				stored !== Date.parse(item.expectedNextDueAt) ||
+				dayKeyOf(row.nextDueAt, timeZone) >= today
+			) {
 				continue;
 			}
 			const [updated] = await tx

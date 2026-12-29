@@ -505,6 +505,7 @@ describe('currency-scoped accounting', () => {
 						occurredAt: '2026-01-15T13:00:00.000Z',
 					},
 				],
+				'Europe/Berlin',
 				new Date('2026-01-15T14:00:00.000Z'),
 			);
 
@@ -609,6 +610,7 @@ describe('currency-scoped accounting', () => {
 			const today = getTodayImportantItems({
 				shareCode: 'WGCODE01',
 				currentMemberId: alice,
+				timeZone: 'Europe/Berlin',
 				openShoppingCount: 0,
 				openShoppingTop: [],
 				dueChores: [],

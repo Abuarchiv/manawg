@@ -2,6 +2,7 @@ import { formatDecimal } from '@/core/utils/amount';
 import { isRecord } from '@/core/utils/is-record';
 import { formatMoney } from '@/core/utils/money';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
+import { DEFAULT_TIME_ZONE } from '@/core/validators/time-zone';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 
@@ -9,10 +10,16 @@ import type { Message, MessageKey } from '@/shared/i18n/message';
 export interface RenderContext {
 	locale: Locale;
 	render: (message: Message) => string;
+	/** The flat's; dates in a sentence are its calendar days. */
+	timeZone: string;
 }
 
 /** Echoes message keys; for pure callers that have no translator and only read legacy rows. */
-export const KEY_RENDER_CONTEXT: RenderContext = { locale: 'de', render: (message) => message.key };
+export const KEY_RENDER_CONTEXT: RenderContext = {
+	locale: 'de',
+	render: (message) => message.key,
+	timeZone: DEFAULT_TIME_ZONE,
+};
 
 type Values = Record<string, string | number | Message>;
 

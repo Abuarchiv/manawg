@@ -116,7 +116,7 @@ export function auditDetail(
 	if (!metadata) return undefined;
 	const say = (key: MessageKey, values?: Message['values']) =>
 		ctx.render(values ? { key, values } : { key });
-	const { locale } = ctx;
+	const { locale, timeZone } = ctx;
 	try {
 		const parts: string[] = [];
 		if (typeof metadata.description === 'string' && metadata.description.length > 0) {
@@ -155,6 +155,12 @@ export function auditDetail(
 				say('audit.detail.currencyChanged', { before: currencyBefore, after: currencyAfter }),
 			);
 		}
+		const { timeZoneBefore, timeZoneAfter } = metadata;
+		if (typeof timeZoneBefore === 'string' && typeof timeZoneAfter === 'string') {
+			parts.push(
+				say('audit.detail.timeZoneChanged', { before: timeZoneBefore, after: timeZoneAfter }),
+			);
+		}
 		if (typeof metadata.intervalDays === 'number') {
 			parts.push(say('audit.detail.everyDays', { days: metadata.intervalDays }));
 		}
@@ -162,12 +168,14 @@ export function auditDetail(
 			parts.push(say('audit.detail.everyMonths', { months: metadata.intervalMonths }));
 		}
 		if (typeof metadata.startDate === 'string' && typeof metadata.endDate === 'string') {
-			parts.push(formatShortDateRange(metadata.startDate, metadata.endDate, locale));
+			parts.push(formatShortDateRange(metadata.startDate, metadata.endDate, timeZone, locale));
 		}
 		if (typeof metadata.nextDueAt === 'string') {
 			const { nextDueAt } = metadata;
 			parts.push(
-				say('audit.detail.nextDue', { date: formatShortDateRange(nextDueAt, nextDueAt, locale) }),
+				say('audit.detail.nextDue', {
+					date: formatShortDateRange(nextDueAt, nextDueAt, timeZone, locale),
+				}),
 			);
 		}
 		return parts.length > 0 ? parts.join(' · ') : undefined;

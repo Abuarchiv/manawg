@@ -98,6 +98,7 @@ export function buildSectionLoaders(
 	page: ExportPage,
 	memberDirectory: MemberDirectory,
 	locale: Locale,
+	timeZone: string,
 ): Record<ExportSectionKey, () => Promise<ExportRow[]>> {
 	function withNames<R>(
 		fetchRows: () => Promise<R>,
@@ -140,11 +141,11 @@ export function buildSectionLoaders(
 		events: withNames(() => fetchEventRows(wgId, page), mapEventRows),
 		chatMessages: withNames(
 			() => fetchChatMessageRows(wgId, page),
-			(rows, names) => mapChatMessageRows(rows, names, locale),
+			(rows, names) => mapChatMessageRows(rows, names, locale, timeZone),
 		),
 		auditEvents: withNames(
 			() => fetchAuditRows(wgId, page),
-			(rows, names) => mapAuditRows(rows, names, locale),
+			(rows, names) => mapAuditRows(rows, names, locale, timeZone),
 		),
 	};
 }

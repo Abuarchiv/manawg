@@ -92,9 +92,11 @@ export const POST = withWgRoute<{ id: string }>(
 				const dueAt = row.nextDueAt.toISOString();
 				if (
 					row.assignedMemberId !== callerId ||
-					!isDueWithin(dueAt, period) ||
+					!isDueWithin(dueAt, period, auth.wg.timeZone) ||
 					!active.has(toMemberId) ||
-					getAbsentMemberIds(periods, row.nextDueAt.getTime()).includes(toMemberId)
+					getAbsentMemberIds(periods, auth.wg.timeZone, row.nextDueAt.getTime()).includes(
+						toMemberId,
+					)
 				) {
 					continue;
 				}

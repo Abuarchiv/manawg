@@ -598,7 +598,8 @@ Then:
 2. Add the environment variables below for **Production**.
 3. Deploy.
 
-The cron jobs in `vercel.json` run at most once a day, which the Hobby plan allows.
+Every entry under `crons` in `vercel.json` runs at most once a day, which the Hobby plan allows. The
+reminders are listed three times, so that they reach every time zone by day.
 
 #### Environment variables
 
@@ -719,8 +720,10 @@ up as `native-push` under `degradedFeatures` in `/api/health`.
 
 ## Time zone
 
-Day and month boundaries, chore due dates, recurring entries, reminders and quiet hours follow
-Europe/Berlin wall time, whatever time zone the server runs in. This is not configurable. See the
+Day and month boundaries, chore due dates, recurring entries, reminders and quiet hours follow the
+time zone of the flat, whatever zone the server runs in. It is taken from the device that creates the
+flat, and the admin can change it in the settings. Flats from before this setting stay on
+Europe/Berlin. See the
 [architecture notes](architecture.md#decisions-on-trust-retention-and-exposure).
 
 ## Legal pages and support

@@ -67,18 +67,24 @@ function inputDateOffset(days: number): string {
 
 test('a first due date outside the server bounds is out of range and promises no back-bookings', () => {
 	const today = todayInputValue();
-	assert.deepEqual(recurringDueCheck(inputDateOffset(-400), undefined, today, 1), {
+	assert.deepEqual(recurringDueCheck(inputDateOffset(-400), undefined, today, 1, 'Europe/Berlin'), {
 		outOfRange: true,
 		missedBookings: 0,
 	});
-	assert.deepEqual(recurringDueCheck(inputDateOffset(3651), undefined, today, 1), {
+	assert.deepEqual(recurringDueCheck(inputDateOffset(3651), undefined, today, 1, 'Europe/Berlin'), {
 		outOfRange: true,
 		missedBookings: 0,
 	});
 });
 
 test('a first due date in the past but within range announces its back-bookings', () => {
-	const check = recurringDueCheck(inputDateOffset(-30), undefined, todayInputValue(), 1);
+	const check = recurringDueCheck(
+		inputDateOffset(-30),
+		undefined,
+		todayInputValue(),
+		1,
+		'Europe/Berlin',
+	);
 	assert.equal(check.outOfRange, false);
 	assert.ok(check.missedBookings > 0);
 });
@@ -86,12 +92,16 @@ test('a first due date in the past but within range announces its back-bookings'
 test('an unchanged long-overdue date stays valid in edit mode', () => {
 	const initialIso = new Date(Date.now() - 400 * 86_400_000).toISOString();
 	const unchanged = todayInputValue(new Date(initialIso));
-	assert.deepEqual(recurringDueCheck(unchanged, initialIso, todayInputValue(), 1), {
-		outOfRange: false,
-		missedBookings: 0,
-	});
+	assert.deepEqual(
+		recurringDueCheck(unchanged, initialIso, todayInputValue(), 1, 'Europe/Berlin'),
+		{
+			outOfRange: false,
+			missedBookings: 0,
+		},
+	);
 	assert.equal(
-		recurringDueCheck(inputDateOffset(-500), initialIso, todayInputValue(), 1).outOfRange,
+		recurringDueCheck(inputDateOffset(-500), initialIso, todayInputValue(), 1, 'Europe/Berlin')
+			.outOfRange,
 		true,
 	);
 });

@@ -293,7 +293,7 @@ export const POST = withWgRoute('reminders POST', async (req, { code }) => {
 		afterResponse(() =>
 			sendReminderMail({
 				reminderId: inserted.id,
-				wg: { id: wg.id, name: wg.name, shareCode: wg.shareCode },
+				wg: { id: wg.id, name: wg.name, shareCode: wg.shareCode, timeZone: wg.timeZone },
 				debtor: { id: debtor.id, authUserId: debtorAuthUserId },
 				creditor: { id: creditor.id, name: creditor.name },
 				amountCents: pair.amountCents,

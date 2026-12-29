@@ -1,8 +1,9 @@
-import { getLocales } from 'expo-localization';
+import { getCalendars, getLocales } from 'expo-localization';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { extractInviteToken } from '@/core/utils/invite-token';
 import { DEFAULT_CURRENCY, isSupportedCurrency } from '@/core/validators/currencies';
+import { isTimeZone } from '@/core/validators/time-zone';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { AccountRows } from '~/components/account-rows';
@@ -109,6 +110,12 @@ function deviceCurrency(): string {
 	return isSupportedCurrency(code) ? code : DEFAULT_CURRENCY;
 }
 
+/** The zone the device is in; without one the server falls back to its own. */
+function deviceTimeZone(): string | undefined {
+	const zone = getCalendars()[0]?.timeZone;
+	return isTimeZone(zone) ? zone : undefined;
+}
+
 function CreateFlat({ onBack }: { onBack: () => void }) {
 	const t = useT();
 	const { refresh } = useSession();
@@ -119,6 +126,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 	const [entered, setCreatorName] = useState<string | null>(null);
 	const creatorName = entered ?? accountName;
 	const [currency, setCurrency] = useState(deviceCurrency);
+	const [timeZone] = useState(deviceTimeZone);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
 	/** The new flat; while this page is still here, the list of flats did not load. */
@@ -130,7 +138,7 @@ function CreateFlat({ onBack }: { onBack: () => void }) {
 			await refresh(created);
 			return setBusy(false);
 		}
-		const body = { name: name.trim(), creatorName: creatorName.trim(), currency };
+		const body = { name: name.trim(), creatorName: creatorName.trim(), currency, timeZone };
 		if (!body.name) return setError(t('entry.errors.wgNameMissing'));
 		if (!body.creatorName) return setError(t('native.nameMissing'));
 		setBusy(true);

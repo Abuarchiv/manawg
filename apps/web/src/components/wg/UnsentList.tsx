@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { discardEntry, dropEntryPhoto, entryThing } from '@/components/wg/unsent-entry';
 import type { useUnsent } from '@/components/wg/use-unsent';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import {
 	buildDraftKey,
@@ -64,6 +65,7 @@ export function UnsentList({
 }) {
 	const t = useTranslations('offline.queue');
 	const locale = useLocale() as Locale;
+	const { timeZone } = useWg().wg;
 	const message = useMessage();
 	const online = useOnlineStatus();
 	const [discarding, setDiscarding] = useState<OfflineAction | null>(null);
@@ -92,7 +94,7 @@ export function UnsentList({
 	}
 
 	function edit(entry: OfflineAction): void {
-		const draft = buildQueueEditDraft(entry, locale);
+		const draft = buildQueueEditDraft(entry, timeZone, locale);
 		if (!draft) return;
 		const key = buildDraftKey(shareCode, memberId, draft.module);
 		// Something unfinished in that form must not be lost to this entry.
@@ -134,7 +136,7 @@ export function UnsentList({
 		}
 		if (!online) return null;
 		const held = needsManualOfflineResolution(entry);
-		if ((!held || wasRefused(entry)) && buildQueueEditDraft(entry, locale)) {
+		if ((!held || wasRefused(entry)) && buildQueueEditDraft(entry, timeZone, locale)) {
 			return (
 				<Button
 					type="button"

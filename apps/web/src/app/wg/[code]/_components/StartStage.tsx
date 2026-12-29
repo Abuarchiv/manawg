@@ -8,6 +8,7 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { PlaceStrip } from '@/components/wg/PlaceStrip';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { useText } from '@/components/wg/use-text';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
@@ -31,8 +32,12 @@ import { StartCard } from './StartCard';
 const words = 'min-w-0 max-w-full';
 const headline = 'leading-[1.1] font-cut text-balance break-words';
 
-function whenTurn(t: ReturnType<typeof useTranslations<'home.stage'>>, dueAt: string | undefined) {
-	const days = calendarDayDistance(dueAt ?? '', Date.now());
+function whenTurn(
+	t: ReturnType<typeof useTranslations<'home.stage'>>,
+	dueAt: string | undefined,
+	zone: string,
+) {
+	const days = calendarDayDistance(dueAt ?? '', Date.now(), zone);
 	if (days === null) return t('yourTurn');
 	if (days < 0) return t('overdue', { count: -days });
 	if (days === 0) return t('today');
@@ -63,6 +68,7 @@ export function StartStage({
 	choresHref: string;
 	completion: HomeChoreCompletion;
 }) {
+	const { wg } = useWg();
 	const t = useTranslations('home.stage');
 	const text = useText();
 	const locale = useLocale() as Locale;
@@ -106,7 +112,10 @@ export function StartStage({
 				title={t(doneToday ? 'doneToday' : 'noChore')}
 				detail={
 					nextOwn
-						? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
+						? t('nextTurn', {
+								day: dayLabel(nextOwn.nextDueAt, locale, wg.timeZone),
+								title: nextOwn.title,
+							})
 						: doneToday
 				}
 			>
@@ -116,7 +125,7 @@ export function StartStage({
 	}
 
 	const title = text(chore.title);
-	const action = getChoreStatus(chore.expectedNextDueAt ?? '').action;
+	const action = getChoreStatus(chore.expectedNextDueAt ?? '', wg.timeZone).action;
 	const pending = completion.pendingChoreId === chore.entityId;
 	return (
 		<StartCard
@@ -125,7 +134,7 @@ export function StartStage({
 		>
 			<div className={words}>
 				<p className="text-meta text-pretty text-muted-foreground">
-					{whenTurn(t, chore.expectedNextDueAt)}
+					{whenTurn(t, chore.expectedNextDueAt, wg.timeZone)}
 				</p>
 				{/* A chore named in a whole sentence steps back a size, and the longest word always fits the line. */}
 				<p

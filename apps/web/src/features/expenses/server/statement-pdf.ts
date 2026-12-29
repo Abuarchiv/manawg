@@ -217,7 +217,7 @@ export async function renderStatementPdf(input: StatementPdfInput): Promise<Uint
 		drawMembers(sheet, statement, part, input.viewerId, t);
 		if (!several) drawTransfers(sheet, statement, t);
 		drawCategories(sheet, part, t);
-		drawItems(sheet, part, t);
+		drawItems(sheet, part, statement.timeZone, t);
 	});
 	if (several) drawTransfers(sheet, statement, t);
 	drawFooter(sheet, t);

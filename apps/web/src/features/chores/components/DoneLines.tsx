@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { CheckIcon, ClockIcon } from '@/components/ui/icons';
 import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { LineFace, type OpenChore, PRESS } from '@/features/chores/components/ChoreFace';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { rowDay } from '@/features/chores/components/chore-dates';
@@ -32,11 +33,12 @@ export function JustDone({
 	memberId: string;
 	onOpen: OpenChore;
 }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.finished');
 	const tShell = useTranslations('shell.ui');
 	const locale = useLocale() as Locale;
 	const Mark = after?.unsent ? ClockIcon : CheckIcon;
-	const day = after ? rowDay(after.nextDueAt, locale) : '';
+	const day = after ? rowDay(after.nextDueAt, locale, wg.timeZone) : '';
 	return (
 		<div className="h-full px-5 py-1">
 			{/* As high as the strip it replaces. */}

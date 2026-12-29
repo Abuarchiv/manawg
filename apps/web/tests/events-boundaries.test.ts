@@ -84,7 +84,7 @@ test('an unbounded 2020 daily series contributes to a 2026 query window', () => 
 	};
 	const from = new Date('2026-09-22T00:00:00.000Z');
 	const to = new Date('2026-09-22T23:59:59.999Z');
-	const occurrences = expandRecurrence(event, from, to);
+	const occurrences = expandRecurrence(event, from, to, 'Europe/Berlin');
 
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -108,7 +108,7 @@ test('daily timed recurrence advances Berlin dates across the autumn DST change'
 		location: null,
 		recurrence: 'FREQ=DAILY',
 	};
-	const occurrences = expandRecurrence(event, '2026-10-23', '2026-10-28');
+	const occurrences = expandRecurrence(event, '2026-10-23', '2026-10-28', 'Europe/Berlin');
 
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -133,7 +133,7 @@ test('weekly timed recurrence keeps its Berlin weekday across the autumn DST cha
 		location: null,
 		recurrence: 'FREQ=WEEKLY',
 	};
-	const occurrences = expandRecurrence(event, '2026-10-23', '2026-11-10');
+	const occurrences = expandRecurrence(event, '2026-10-23', '2026-11-10', 'Europe/Berlin');
 
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -152,7 +152,7 @@ test('weekly timed recurrence applies UNTIL to the Berlin wall-time instant', ()
 		location: null,
 		recurrence: 'FREQ=WEEKLY;UNTIL=2026-11-06T23:00:00.000Z',
 	};
-	const occurrences = expandRecurrence(event, '2026-10-23', '2026-11-10');
+	const occurrences = expandRecurrence(event, '2026-10-23', '2026-11-10', 'Europe/Berlin');
 
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -171,7 +171,7 @@ test('monthly timed recurrence clamps the Berlin day of month at 00:30 and 20:00
 		location: null,
 		recurrence: 'FREQ=MONTHLY;COUNT=3',
 	};
-	const occurrences = expandRecurrence(event, '2026-01-30', '2026-04-01');
+	const occurrences = expandRecurrence(event, '2026-01-30', '2026-04-01', 'Europe/Berlin');
 
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -181,6 +181,7 @@ test('monthly timed recurrence clamps the Berlin day of month at 00:30 and 20:00
 		{ ...event, startsAt: '2026-01-31T19:00:00.000Z' },
 		'2026-01-31',
 		'2026-03-01',
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		eveningOccurrences.map(({ startsAt }) => startsAt),
@@ -199,7 +200,7 @@ test('all-day recurrence keeps advancing by UTC calendar dates across DST', () =
 		location: null,
 		recurrence: 'FREQ=WEEKLY;COUNT=3',
 	};
-	const occurrences = expandRecurrence(event, '2026-10-23', '2026-11-10');
+	const occurrences = expandRecurrence(event, '2026-10-23', '2026-11-10', 'Europe/Berlin');
 
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -222,6 +223,7 @@ test('finite multi-day recurrence keeps an older occurrence overlapping the quer
 		event,
 		new Date('2026-09-23T12:00:00.000Z'),
 		new Date('2026-09-23T23:59:59.999Z'),
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -244,6 +246,7 @@ test('timed recurrence ending exactly at window start is not due again', () => {
 		event,
 		new Date('2026-09-22T22:00:00.000Z'),
 		new Date('2026-09-23T21:59:59.999Z'),
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -266,7 +269,9 @@ test('reminders include only occurrences that start tomorrow', () => {
 	};
 	const tomorrow = { ...ongoing, id: 'tomorrow', startsAt: '2026-09-23T00:00:00.000Z' };
 	const due = [ongoing, tomorrow].flatMap((event) =>
-		expandRecurrence(event, from, to).filter((occ) => startsInReminderWindow(occ, from, to)),
+		expandRecurrence(event, from, to, 'Europe/Berlin').filter((occ) =>
+			startsInReminderWindow(occ, from, to),
+		),
 	);
 	assert.deepEqual(
 		due.map(({ eventId }) => eventId),
@@ -289,6 +294,7 @@ test('spring DST wall time is included when its raw UTC recurrence is beyond win
 		event,
 		new Date('2026-03-29T01:00:00.000Z'),
 		new Date('2026-03-29T02:00:00.000Z'),
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		occurrences.map(({ startsAt }) => startsAt),
@@ -311,6 +317,7 @@ test('winter-anchored spring-gap recurrence lands on the hour after the gap', ()
 		event,
 		new Date('2026-03-29T00:00:00.000Z'),
 		new Date('2026-03-29T02:00:00.000Z'),
+		'Europe/Berlin',
 	);
 
 	assert.deepEqual(
@@ -332,6 +339,7 @@ test('a summer-anchored 02:30 series lands on 03:30 Berlin in the spring-forward
 		{ ...base, id: 'gap-daily', recurrence: 'FREQ=DAILY' },
 		new Date('2026-03-27T00:00:00.000Z'),
 		new Date('2026-03-31T23:00:00.000Z'),
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		daily.map(({ startsAt }) => startsAt),
@@ -347,6 +355,7 @@ test('a summer-anchored 02:30 series lands on 03:30 Berlin in the spring-forward
 		{ ...base, id: 'gap-weekly', startsAt: '2025-06-01T00:30:00.000Z', recurrence: 'FREQ=WEEKLY' },
 		new Date('2026-03-22T00:00:00.000Z'),
 		new Date('2026-03-31T23:00:00.000Z'),
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		weekly.map(({ startsAt }) => startsAt),
@@ -367,6 +376,6 @@ test('a wide window can raise the expansion cap past one year of daily occurrenc
 	};
 	const from = '2026-01-01T00:00:00.000Z';
 	const to = '2027-04-01T00:00:00.000Z';
-	assert.equal(expandRecurrence(event, from, to).length, 366);
-	assert.ok(expandRecurrence(event, from, to, 500).length > 366);
+	assert.equal(expandRecurrence(event, from, to, 'Europe/Berlin').length, 366);
+	assert.ok(expandRecurrence(event, from, to, 'Europe/Berlin', 500).length > 366);
 });

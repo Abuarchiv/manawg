@@ -181,7 +181,7 @@ mock.module('@/features/events/events', {
 		expandRecurrence: (event: { id: string }, from: Date, to: Date) => {
 			current.expansionWindows.push({ from: from.toISOString(), to: to.toISOString() });
 			current.expandedEventIds.push(event.id);
-			return eventRecurrence.expandRecurrence(event as never, from, to);
+			return eventRecurrence.expandRecurrence(event as never, from, to, 'Europe/Berlin');
 		},
 	},
 });

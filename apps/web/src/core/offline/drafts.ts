@@ -1,6 +1,6 @@
 import { formatAmountInput } from '@/core/utils/amount';
-import { toBerlinDayKey } from '@/core/utils/berlin-day';
 import { safeLocalStorage } from '@/core/utils/browser';
+import { toDayKey } from '@/core/utils/flat-day';
 import { isRecord } from '@/core/utils/is-record';
 import { isoToInputDate } from '@/core/utils/local-date';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
@@ -159,6 +159,7 @@ function queuedShareWeights(rawSplits: unknown): Record<string, string> | null {
 
 export function buildQueueEditDraft(
 	action: OfflineAction,
+	timeZone: string,
 	locale: Locale = DEFAULT_LOCALE,
 ): QueueEditDraft | null {
 	const rawSplits = action.payload.splits;
@@ -248,7 +249,7 @@ export function buildQueueEditDraft(
 					// A missing anchorAt marks a first due day the member picked.
 					firstDueDay:
 						typeof action.payload.nextDueAt === 'string' && !action.payload.anchorAt
-							? toBerlinDayKey(action.payload.nextDueAt)
+							? toDayKey(action.payload.nextDueAt, timeZone)
 							: '',
 				},
 			};

@@ -7,6 +7,7 @@ import { CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { DetailRow } from '@/components/wg/DetailRow';
 import { ImageUploader } from '@/components/wg/ImageUploader';
 import { SelectRow } from '@/components/wg/SelectRow';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { RECURRING_INTERVAL_OPTIONS } from '@/features/expenses/expense-constants';
 import { nextRepeat } from '@/features/expenses/hooks/next-repeat';
 import { dateTimeFormat } from '@/shared/i18n/intl';
@@ -103,7 +104,8 @@ export function RepeatRow({
 	const t = useTranslations('expenses-form.extras');
 	const tRecurring = useTranslations('expenses-recurring.form');
 	const rowRef = useRef<HTMLDivElement>(null);
-	const next = day && months ? new Date(nextRepeat(day, months).nextDueAt) : null;
+	const { wg } = useWg();
+	const next = day && months ? new Date(nextRepeat(day, months, wg.timeZone).nextDueAt) : null;
 	return (
 		<div ref={rowRef} className="scroll-mb-7">
 			<SelectRow

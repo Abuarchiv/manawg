@@ -102,6 +102,7 @@ test('overdue follows the Berlin calendar day, not the instant', () => {
 		[row('earlier-today', '2026-09-02T06:00:00Z'), row('yesterday', '2026-09-01T06:00:00Z')],
 		new Map(),
 		now,
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		due.map((c) => [c.id, c.overdue]),

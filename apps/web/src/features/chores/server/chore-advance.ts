@@ -8,7 +8,7 @@ import { UUID_PATTERN } from '@/core/guards/api-auth';
 import { badRequest, conflict, unreadableJsonBody } from '@/core/http/api-errors';
 import { readJsonLimited } from '@/core/http/read-json';
 import { clampTapTime } from '@/core/offline/replay-retention';
-import { startOfBerlinDay } from '@/core/utils/berlin-day';
+import { startOfDay } from '@/core/utils/flat-day';
 import { getAbsentMemberIds } from '@/features/chores/absence';
 import {
 	chooseNextAvailableMember,
@@ -101,17 +101,22 @@ export async function readExpectedOccurrence(
  * active members join the rotation, and the score-aware ranker sees the same chore snapshot as
  * the UI's "Nächste:r" hint.
  */
-export async function planAdvance(c: ChoreSnapshot, tapAt: Date | null): Promise<AdvancePlan> {
+export async function planAdvance(
+	c: ChoreSnapshot,
+	tapAt: Date | null,
+	zone: string,
+): Promise<AdvancePlan> {
 	const at = tapAt ?? new Date();
 	const nextDueAt = computeNextDueAt(
 		c.nextDueAt,
 		c.intervalDays,
 		at,
+		zone,
 		c.recurrenceType,
 		c.anchorAt,
 		c.scheduleMode,
 	);
-	const late = c.scheduleMode === 'floating' && isLateCompletion(c.nextDueAt, at);
+	const late = c.scheduleMode === 'floating' && isLateCompletion(c.nextDueAt, at, zone);
 	const effectiveAnchor = late ? at : c.anchorAt;
 	const [members, absenceRows, wgChoresSnapshot] = await Promise.all([
 		db
@@ -129,7 +134,7 @@ export async function planAdvance(c: ChoreSnapshot, tapAt: Date | null): Promise
 			.where(
 				and(
 					eq(memberAbsences.wgId, c.wgId),
-					gte(memberAbsences.endDate, startOfBerlinDay(nextDueAt)),
+					gte(memberAbsences.endDate, startOfDay(nextDueAt, zone)),
 				),
 			),
 		db
@@ -151,6 +156,7 @@ export async function planAdvance(c: ChoreSnapshot, tapAt: Date | null): Promise
 		})),
 		// The next assignee has to be available on the next due day, not today: someone back
 		// tomorrow can take a chore due next week.
+		zone,
 		nextDueAt.getTime(),
 	);
 	const openGapsByMember = computeOpenGapsByMember(
@@ -158,9 +164,11 @@ export async function planAdvance(c: ChoreSnapshot, tapAt: Date | null): Promise
 			assignedMemberId: row.assignedMemberId,
 			nextDueAt: row.nextDueAt.toISOString(),
 		})),
+		zone,
 		at.getTime(),
 	);
 	const nextAssigned = chooseNextAvailableMember({
+		timeZone: zone,
 		members,
 		currentMemberId: c.assignedMemberId,
 		absentMemberIds,

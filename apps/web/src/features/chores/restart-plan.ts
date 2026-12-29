@@ -23,9 +23,10 @@ const cycleDays = (chore: RestartableChore) =>
  */
 export function planRestart<T extends RestartableChore>(
 	chores: T[],
+	zone: string,
 	now = new Date(),
 ): { chore: T; nextDueAt: string }[] | null {
-	const late = (chore: T) => -(calendarDayDistance(chore.nextDueAt, now.getTime()) ?? 0);
+	const late = (chore: T) => -(calendarDayDistance(chore.nextDueAt, now.getTime(), zone) ?? 0);
 	const overdue = chores.filter((chore) => !chore.unsent && late(chore) > 0);
 	if (overdue.filter((chore) => late(chore) >= STALE_DAYS).length < STALE_CHORES) return null;
 	return overdue
@@ -33,6 +34,7 @@ export function planRestart<T extends RestartableChore>(
 		.map((chore, index) => ({
 			chore,
 			nextDueAt:
-				dueAtForDay(dayFromToday(index % SPREAD_DAYS, now), chore.nextDueAt) ?? now.toISOString(),
+				dueAtForDay(dayFromToday(index % SPREAD_DAYS, now, zone), zone, chore.nextDueAt) ??
+				now.toISOString(),
 		}));
 }

@@ -1,4 +1,4 @@
-import { berlinMonthKey, shiftMonthKey } from '@/features/expenses/monthly-statement';
+import { monthKeyOf, shiftMonthKey } from '@/features/expenses/monthly-statement';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { intlTag, type Locale } from '@/shared/i18n/locale';
 
@@ -28,9 +28,10 @@ export function currencyTitle(currency: string, locale: Locale): string {
 export function statementMonths(
 	expenses: readonly { occurredAt: string }[],
 	currentMonth: string,
+	zone: string,
 ): { first: string; initial: string } {
 	const [first = currentMonth] = expenses
-		.map((expense) => berlinMonthKey(new Date(expense.occurredAt)))
+		.map((expense) => monthKeyOf(new Date(expense.occurredAt), zone))
 		.concat(currentMonth)
 		.sort();
 	return { first, initial: first < currentMonth ? shiftMonthKey(currentMonth, -1) : currentMonth };

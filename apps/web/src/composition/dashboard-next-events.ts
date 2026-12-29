@@ -1,6 +1,6 @@
-import { berlinDayKey, endOfBerlinDay, startOfBerlinDay } from '@/core/utils/berlin-day';
+import { endOfDay, nextDayStart, startOfDay } from '@/core/utils/flat-day';
 import { todayInputValue } from '@/core/utils/local-date';
-import { MS_PER_DAY, parseTimestamp } from '@/core/utils/time';
+import { parseTimestamp } from '@/core/utils/time';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -9,25 +9,22 @@ import type { TodayImportantItem } from './dashboard-today';
 
 const MAX_EVENTS = 2;
 
-/** Today and tomorrow on Berlin days. */
-export function nextEventsWindow(now = Date.now()) {
-	const todayKey = berlinDayKey(new Date(now));
-	const noon = Date.parse(`${todayKey}T12:00:00.000Z`);
-	return {
-		from: startOfBerlinDay(new Date(noon)),
-		to: endOfBerlinDay(new Date(noon + MS_PER_DAY)),
-	};
+/** Today and tomorrow of the flat. */
+export function nextEventsWindow(zone: string, now = Date.now()) {
+	const from = startOfDay(new Date(now), zone);
+	return { from, to: endOfDay(nextDayStart(from, zone), zone) };
 }
 
 /** The next events up to tomorrow evening as rows of the start page; one that is over is left out. */
 export function getNextEvents(input: {
 	shareCode: string;
 	events: readonly EventOccurrence[];
+	timeZone: string;
 	now?: number;
 	locale?: Locale;
 }): TodayImportantItem[] {
 	const now = input.now ?? Date.now();
-	const { to } = nextEventsWindow(now);
+	const { to } = nextEventsWindow(input.timeZone, now);
 	const base = `/wg/${encodeURIComponent(input.shareCode)}/chores`;
 	const clock = dateTimeFormat(input.locale ?? 'de', {
 		hour: '2-digit',

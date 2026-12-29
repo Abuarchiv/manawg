@@ -12,8 +12,9 @@ import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { formatShortDateRange } from '@/core/utils/time';
 import { type AbsenceInput, canRemoveAbsence } from '@/features/chores/absence';
 import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
@@ -46,12 +47,13 @@ function AbsenceRow({
 	removable: boolean;
 	absences: Absences;
 }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.absence');
 	const locale = useLocale() as Locale;
 	const { confirmId, request, cancel } = useConfirmDelete();
 	const armed = confirmId === absence.id;
 	const removing = absences.removing(absence.id);
-	const range = formatShortDateRange(absence.startDate, absence.endDate, locale);
+	const range = formatShortDateRange(absence.startDate, absence.endDate, wg.timeZone, locale);
 	return (
 		<li
 			id={`absence-${absence.id}`}
@@ -107,16 +109,17 @@ function AbsenceRow({
 }
 
 function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' | 'members'>) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.absence');
 	const tErrors = useTranslations('chores.errors');
 	const { absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd, ...form } = absences.form;
 	// An empty form starts with today, so the button works without touching a date.
 	useEffect(() => {
 		if (absenceStart || absenceEnd) return;
-		const today = berlinDayKey(new Date());
+		const today = dayKeyOf(new Date(), wg.timeZone);
 		setAbsenceStart(today);
 		setAbsenceEnd(today);
-	}, [absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd]);
+	}, [absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd, wg.timeZone]);
 	// Said, not corrected: a day typed on a keyboard passes through earlier ones.
 	const endsBeforeStart = absenceEnd !== '' && absenceEnd < absenceStart;
 	return (
@@ -204,12 +207,13 @@ function AbsenceBody({
 	currentMemberId,
 	isAdmin,
 }: AbsenceSheetProps) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.absence');
 	const { absenceStart, absenceEnd, absenceReason, setAbsenceStart, setAbsenceEnd } = absences.form;
 	const missing = absences.items.length === 0 ? loadError : null;
 	const error = absences.listError ?? missing;
 	// The form fills in today by itself: only anything else is a draft to keep.
-	const today = berlinDayKey(new Date());
+	const today = dayKeyOf(new Date(), wg.timeZone);
 	const started = Boolean(
 		absenceReason || [absenceStart, absenceEnd].some((day) => day && day !== today),
 	);

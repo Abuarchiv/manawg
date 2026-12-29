@@ -141,5 +141,6 @@ export default {
 		nextDue: 'sonraki vade {date}',
 		renamed: '“{before}” artık “{after}” adını taşıyor',
 		currencyChanged: 'para birimi {before} → {after}',
+		timeZoneChanged: 'saat dilimi {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

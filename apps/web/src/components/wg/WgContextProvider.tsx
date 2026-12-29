@@ -37,6 +37,8 @@ export interface WgSummary {
 	shareCode: string;
 	/** What new amounts are in; saved ones carry their own. */
 	currency: string;
+	/** Days, repeats and reminders of the flat follow it, wherever the device is. */
+	timeZone: string;
 }
 
 export interface Member {

@@ -55,7 +55,7 @@ export function ImportHistory() {
 					const author = members.find((member) => member.id === item.importedByMemberId)?.name;
 					const kind = IMPORT_SOURCES.find((known) => known === item.source);
 					const source = t(kind ? SOURCE_KEYS[kind] : 'other');
-					const date = formatImportDate(item.startedAt, locale, 'Europe/Berlin');
+					const date = formatImportDate(item.startedAt, locale, wg.timeZone);
 					return (
 						<li
 							key={item.id}

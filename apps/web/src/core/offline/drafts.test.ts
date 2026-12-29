@@ -13,6 +13,7 @@ test('a queued absence opens in the Putzplan chore draft that the page reads', (
 			endDate: '2026-10-03',
 			reason: 'Urlaub',
 		}),
+		'Europe/Berlin',
 	);
 	assert.equal(draft?.module, 'chore');
 	assert.equal(draft?.draft.queueEditId, 'queued-absence.create');
@@ -24,20 +25,29 @@ test('a queued absence opens in the Putzplan chore draft that the page reads', (
 });
 
 test('queued updates offer no edit draft because no form can apply them', () => {
-	assert.equal(buildQueueEditDraft(action('shopping.update', { name: 'Milch' })), null);
 	assert.equal(
-		buildQueueEditDraft(action('expense.update', { description: 'Einkauf', amountCents: 100 })),
+		buildQueueEditDraft(action('shopping.update', { name: 'Milch' }), 'Europe/Berlin'),
+		null,
+	);
+	assert.equal(
+		buildQueueEditDraft(
+			action('expense.update', { description: 'Einkauf', amountCents: 100 }),
+			'Europe/Berlin',
+		),
 		null,
 	);
 });
 
 test('create drafts still route to their owning page', () => {
 	assert.equal(
-		buildQueueEditDraft(action('shopping.create', { name: 'Milch' }))?.module,
+		buildQueueEditDraft(action('shopping.create', { name: 'Milch' }), 'Europe/Berlin')?.module,
 		'shopping',
 	);
 	assert.equal(
-		buildQueueEditDraft(action('expense.create', { description: 'x', amountCents: 100 }))?.module,
+		buildQueueEditDraft(
+			action('expense.create', { description: 'x', amountCents: 100 }),
+			'Europe/Berlin',
+		)?.module,
 		'expense',
 	);
 	assert.equal(buildQueueEditHref('MTE8PZAT', 'shopping'), '/wg/MTE8PZAT/shopping');
@@ -52,6 +62,7 @@ test('a queued recurring booking keeps its template link and expected due date',
 			recurringExpenseId: 'rec-1',
 			expectedRecurringNextDueAt: '2026-10-01T00:00:00.000Z',
 		}),
+		'Europe/Berlin',
 	);
 	assert.equal(draft?.module, 'expense');
 	assert.equal(draft?.draft.recurringSourceId, 'rec-1');
@@ -61,6 +72,7 @@ test('a queued recurring booking keeps its template link and expected due date',
 test('a plain queued expense carries no template link', () => {
 	const draft = buildQueueEditDraft(
 		action('expense.create', { description: 'Einkauf', amountCents: 100 }),
+		'Europe/Berlin',
 	);
 	assert.equal(draft?.draft.recurringSourceId, undefined);
 	assert.equal(draft?.draft.recurringNextDueAt, undefined);
@@ -72,10 +84,10 @@ test('a queued expense formats its amount and splits in the reader locale', () =
 		amountCents: 1250,
 		splits: [{ debtorMemberId: 'm1', amountCents: 1250 }],
 	});
-	const german = buildQueueEditDraft(queued);
+	const german = buildQueueEditDraft(queued, 'Europe/Berlin');
 	assert.equal(german?.draft.amountStr, '12,50');
 	assert.deepEqual(german?.draft.manualSplits, { m1: '12,50' });
-	const english = buildQueueEditDraft(queued, 'en');
+	const english = buildQueueEditDraft(queued, 'Europe/Berlin', 'en');
 	assert.equal(english?.draft.amountStr, '12.50');
 	assert.deepEqual(english?.draft.manualSplits, { m1: '12.50' });
 });
@@ -104,6 +116,7 @@ test('a queued chore keeps the first due day the member picked', () => {
 			recurrenceType: 'months',
 			nextDueAt: '2026-12-01T11:00:00.000Z',
 		}),
+		'Europe/Berlin',
 	);
 	assert.equal(draft?.draft.firstDueDay, '2026-12-01');
 	const automatic = buildQueueEditDraft(
@@ -112,6 +125,7 @@ test('a queued chore keeps the first due day the member picked', () => {
 			nextDueAt: '2026-12-01T11:00:00.000Z',
 			anchorAt: '2026-11-01T11:00:00.000Z',
 		}),
+		'Europe/Berlin',
 	);
 	assert.equal(automatic?.draft.firstDueDay, '');
 	assert.equal(

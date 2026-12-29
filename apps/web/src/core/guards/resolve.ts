@@ -7,6 +7,7 @@ export interface ResolvedWg {
 	name: string;
 	shareCode: string;
 	currency: string;
+	timeZone: string;
 	createdAt: Date;
 }
 
@@ -30,6 +31,7 @@ export async function resolveWg(
 			name: wgs.name,
 			shareCode: wgs.shareCode,
 			currency: wgs.currency,
+			timeZone: wgs.timeZone,
 			createdAt: wgs.createdAt,
 			memberId: wgMembers.id,
 			memberName: wgMembers.name,

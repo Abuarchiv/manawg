@@ -49,7 +49,7 @@ export default function TabsLayout() {
 	const colors = useColors();
 	const flat = useFlat();
 	const chores = useChores();
-	const due = countOwnDueChores(chores.data?.chores ?? [], flat.memberId);
+	const due = countOwnDueChores(chores.data?.chores ?? [], flat.memberId, flat.timeZone);
 	return (
 		<NativeTabs
 			tintColor={colors.foreground}

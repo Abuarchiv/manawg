@@ -14,7 +14,7 @@ export default {
 		loading: 'Loading events',
 		add: 'Add event',
 		timeZoneNotice:
-			'This device uses the time zone {zone}. Times appear in that zone, while repeating events and reminders follow Berlin time.',
+			'This device uses the time zone {zone}. Times appear in that zone, while repeating events and reminders follow the time of the flat ({flat}).',
 	},
 	load: {
 		events: 'Events could not be loaded.',

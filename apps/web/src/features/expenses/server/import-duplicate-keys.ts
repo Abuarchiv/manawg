@@ -2,7 +2,7 @@ import 'server-only';
 import { eq } from 'drizzle-orm';
 import { expenses } from '@/core/db';
 import type { DbTransaction } from '@/core/db/transaction';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { toDayKey } from '@/core/utils/flat-day';
 
 export function buildDuplicateKey(
 	date: string,
@@ -10,14 +10,10 @@ export function buildDuplicateKey(
 	amountCents: number,
 	paidByMemberId: string,
 	currency: string,
+	zone: string,
 ): string {
-	// Both sides name the Berlin day the expense list shows; an undated OCR row carries an instant.
-	const key = [
-		berlinDayKey(new Date(date)),
-		description.trim().toLowerCase(),
-		amountCents,
-		paidByMemberId,
-	];
+	// Both sides name the day the expense list shows; an undated OCR row carries an instant.
+	const key = [toDayKey(date, zone), description.trim().toLowerCase(), amountCents, paidByMemberId];
 	// EUR import keys already persisted in this four-part format; keep them stable.
 	return (currency === 'EUR' ? key : [...key, currency]).join('|');
 }
@@ -32,7 +28,11 @@ export interface DuplicateState {
 // Reads inside the same transaction as the writes: the duplicate state is the
 // yardstick for every row of this import, so it must not be a snapshot taken
 // before a concurrent import added rows.
-export async function loadDuplicateState(tx: DbTransaction, wgId: string): Promise<DuplicateState> {
+export async function loadDuplicateState(
+	tx: DbTransaction,
+	wgId: string,
+	zone: string,
+): Promise<DuplicateState> {
 	const rows = await tx
 		.select({
 			occurredAt: expenses.occurredAt,
@@ -47,9 +47,14 @@ export async function loadDuplicateState(tx: DbTransaction, wgId: string): Promi
 	const counts = new Map<string, number>();
 	const usedKeys = new Set<string>();
 	for (const r of rows) {
-		// The day the expense list shows (Berlin), which is also the day an imported row names.
-		const day = berlinDayKey(new Date(r.occurredAt));
-		const key = buildDuplicateKey(day, r.description, r.amountCents, r.paidByMemberId, r.currency);
+		const key = buildDuplicateKey(
+			new Date(r.occurredAt).toISOString(),
+			r.description,
+			r.amountCents,
+			r.paidByMemberId,
+			r.currency,
+			zone,
+		);
 		counts.set(key, (counts.get(key) ?? 0) + 1);
 		if (r.importDuplicateKey) usedKeys.add(r.importDuplicateKey);
 	}

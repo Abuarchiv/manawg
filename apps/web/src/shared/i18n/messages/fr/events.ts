@@ -14,7 +14,7 @@ export default {
 		loading: 'Chargement des événements',
 		add: 'Ajouter un événement',
 		timeZoneNotice:
-			'Cet appareil utilise le fuseau horaire {zone}. Les heures s’affichent dans ce fuseau, tandis que les événements récurrents et les rappels suivent l’heure de Berlin.',
+			'Cet appareil utilise le fuseau horaire {zone}. Les heures s’affichent dans ce fuseau, tandis que les événements récurrents et les rappels suivent l’heure de la coloc ({flat}).',
 	},
 	load: {
 		events: 'Impossible de charger les événements.',

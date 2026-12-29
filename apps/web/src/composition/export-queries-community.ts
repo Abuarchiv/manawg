@@ -147,8 +147,9 @@ export function mapChatMessageRows(
 	messageRows: Awaited<ReturnType<typeof fetchChatMessageRows>>,
 	memberById: Map<string, string>,
 	locale: Locale,
+	timeZone: string,
 ) {
-	const system = serverRenderContext(locale).render({ key: 'audit.timeline.system' });
+	const system = serverRenderContext(locale, timeZone).render({ key: 'audit.timeline.system' });
 	return messageRows.map((message) => {
 		// Same rule as the chat read path (sanitizeChatMessageForRead): a
 		// deleted message keeps its row but must never hand out its text or image.
@@ -189,8 +190,9 @@ export function mapAuditRows(
 	auditRows: Awaited<ReturnType<typeof fetchAuditRows>>,
 	memberById: Map<string, string>,
 	locale: Locale,
+	timeZone: string,
 ) {
-	const ctx = serverRenderContext(locale);
+	const ctx = serverRenderContext(locale, timeZone);
 	const system = ctx.render({ key: 'audit.timeline.system' });
 	return auditRows.map((item) => {
 		const memberName = item.memberId ? (memberById.get(item.memberId) ?? '') : system;

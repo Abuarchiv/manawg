@@ -95,10 +95,14 @@ export const PATCH = withWgRoute<{ id: string }>(
 			.limit(1);
 		const template = rows[0];
 		if (!template) return notFound('recurring_expense_not_found');
-		return editRecurringTemplate({ wgId, member: auth.member }, template, {
-			...parsed.data,
-			id,
-		});
+		return editRecurringTemplate(
+			{ wgId, timeZone: auth.wg.timeZone, member: auth.member },
+			template,
+			{
+				...parsed.data,
+				id,
+			},
+		);
 	},
 );
 
@@ -114,6 +118,6 @@ export const DELETE = withWgRoute<{ id: string }>(
 		);
 		if (limited) return limited;
 
-		return deleteRecurringTemplate({ wgId, member: auth.member }, id);
+		return deleteRecurringTemplate({ wgId, timeZone: auth.wg.timeZone, member: auth.member }, id);
 	},
 );
