@@ -66,6 +66,8 @@ settled.
 
 - Chat: writing the same text twice without a connection sends it twice. Before, the second one could
   be taken for the first and disappear.
+- A visit from the meter reader has its picture in French, Italian, Dutch and Polish too. Before, it
+  had none or a wrong one.
 
 ## [0.7.0] - 2026-12-28
 
