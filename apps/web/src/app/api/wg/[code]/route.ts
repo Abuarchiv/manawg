@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { moveWgToTimeZone } from '@/composition/move-time-zone';
 import { recordAuditEvent } from '@/core/audit';
 import { db, wgMembers, wgs } from '@/core/db';
 import { lockActiveAccountMember } from '@/core/db/account-deletion';
 import { deleteWgCascade } from '@/core/db/delete-wg';
-import { moveWgToTimeZone } from '@/core/db/move-time-zone';
 import { withTransaction } from '@/core/db/transaction';
 import { requireWgAdmin } from '@/core/guards/require-wg-admin';
 import { requireWgMembership } from '@/core/guards/require-wg-member';

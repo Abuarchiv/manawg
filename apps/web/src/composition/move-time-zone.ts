@@ -1,13 +1,16 @@
 import 'server-only';
-import { eq, sql } from 'drizzle-orm';
-import { chores, memberAbsences, recurringExpenses } from '@/core/db/schema';
+import { and, eq, isNotNull, sql } from 'drizzle-orm';
+import type { PgColumn } from 'drizzle-orm/pg-core';
+import { chores, memberAbsences, recurringExpenses, wgEvents } from '@/core/db/schema';
 import type { DbTransaction } from '@/core/db/transaction';
 import { dayKeyOf, instantOfDay, moveWallTime } from '@/core/utils/flat-day';
+import { ruleInZone } from '@/features/events/recurrence-shift';
 
 /**
  * Keeps every stored day of the flat when its time zone changes: due dates and absences move to
- * the same day and clock time in the new zone. Timed events stay the instants they are, all-day
- * events are UTC days already.
+ * the same day and clock time in the new zone. Timed events start at the instants they did, because
+ * they are entered in the device's zone; a series repeats from there by the new clock, and
+ * `ruleInZone` keeps its removed and last dates. All-day events are UTC days already.
  */
 export async function moveWgToTimeZone(
 	tx: DbTransaction,
@@ -16,7 +19,7 @@ export async function moveWgToTimeZone(
 	to: string,
 ): Promise<void> {
 	// An edit form opened before the change must run into a version conflict.
-	const bumped = (column: typeof chores.updatedAt | typeof recurringExpenses.updatedAt) =>
+	const bumped = (column: PgColumn) =>
 		sql`greatest(clock_timestamp(), ${column} + interval '1 millisecond')`;
 	const choreRows = await tx
 		.select({ id: chores.id, nextDueAt: chores.nextDueAt, anchorAt: chores.anchorAt })
@@ -33,6 +36,21 @@ export async function moveWgToTimeZone(
 				updatedAt: bumped(chores.updatedAt),
 			})
 			.where(eq(chores.id, row.id));
+	}
+	const seriesRows = await tx
+		.select({ id: wgEvents.id, startsAt: wgEvents.startsAt, recurrence: wgEvents.recurrence })
+		.from(wgEvents)
+		.where(and(eq(wgEvents.wgId, wgId), eq(wgEvents.allDay, false), isNotNull(wgEvents.recurrence)))
+		.orderBy(wgEvents.id)
+		.for('update');
+	for (const row of seriesRows) {
+		await tx
+			.update(wgEvents)
+			.set({
+				recurrence: row.recurrence && ruleInZone(row.recurrence, row.startsAt, from, to),
+				updatedAt: bumped(wgEvents.updatedAt),
+			})
+			.where(eq(wgEvents.id, row.id));
 	}
 	const absenceRows = await tx
 		.select({

@@ -291,6 +291,14 @@ test('a new time zone keeps the day and hour of what the flat has planned', { sk
 			splitsJson: '[]',
 		});
 
+		// Weekly at 19:00 in Berlin; the removed date lies where only New York has changed its clocks.
+		await f.database.insert(schema.wgEvents).values({
+			wgId: f.a.id,
+			title: 'Plenum',
+			startsAt: new Date('2027-03-01T18:00:00.000Z'),
+			recurrence: 'FREQ=WEEKLY;EXDATE=2027-03-15T18:00:00.000Z',
+		});
+
 		const response = await f.patch(f.a.admin.userId, f.a.code, { timeZone: 'America/New_York' });
 		assert.equal(response.status, 200);
 		const [chore] = await f.database
@@ -301,6 +309,12 @@ test('a new time zone keeps the day and hour of what the flat has planned', { sk
 			.select()
 			.from(schema.memberAbsences)
 			.where(eq(schema.memberAbsences.wgId, f.a.id));
+		const [series] = await f.database
+			.select()
+			.from(schema.wgEvents)
+			.where(eq(schema.wgEvents.wgId, f.a.id));
+		assert.equal(series?.startsAt.toISOString(), '2027-03-01T18:00:00.000Z');
+		assert.equal(series?.recurrence, 'FREQ=WEEKLY;EXDATE=2027-03-15T17:00:00.000Z');
 		const [recurring] = await f.database
 			.delete(schema.recurringExpenses)
 			.where(eq(schema.recurringExpenses.wgId, f.a.id))

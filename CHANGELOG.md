@@ -12,7 +12,8 @@ settled.
 
 - A flat has its own time zone. It is taken from the device that creates the flat, and the admin can
   change it in the settings. What is due today, when a month ends, quiet hours and reminders follow
-  it; reminders go out between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin. On a
+  it; reminders go out between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin.
+  Native apps up to 1.2.0 still count days in Berlin time, so update them in other zones. On a
   self-hosted instance the update migrates the database by itself.
 
 ### Fixed

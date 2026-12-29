@@ -1,7 +1,17 @@
 import { dayKeyOf } from '@/core/utils/flat-day';
 import { addMonthsFromAnchor, MS_PER_DAY, parseTimestamp } from '@/core/utils/time';
 import { timedRecurrenceStart } from './event-recurrence';
-import { formatRecurrenceRule, parseRecurrenceRule } from './event-recurrence-rule';
+import {
+	BYDAY_TO_INDEX,
+	formatRecurrenceRule,
+	parseRecurrenceRule,
+	type RecurrenceByDay,
+} from './event-recurrence-rule';
+
+const WEEKDAYS = Object.keys(BYDAY_TO_INDEX) as RecurrenceByDay[];
+
+const shiftedWeekday = (day: RecurrenceByDay, days: number): RecurrenceByDay =>
+	WEEKDAYS[(BYDAY_TO_INDEX[day] + days + 7) % 7] ?? day;
 
 /** The calendar day a series start or exception falls on: UTC for all-day series, else the zone's. */
 function seriesDayKey(instant: Date, allDay: boolean, zone: string): string {
@@ -78,4 +88,50 @@ export function shiftedSeriesRule(
 		zone,
 		previousAllDay,
 	);
+}
+
+/**
+ * The rule of a timed series whose flat moves to another time zone. The start stays the instant it
+ * is and from now on repeats by the new clock, so its dates can differ from the old ones by an hour
+ * or fall on the neighbouring weekday. What the rule says about single dates follows: the third
+ * occurrence stays removed, and the last one stays the last.
+ */
+export function ruleInZone(recurrence: string, start: Date, from: string, to: string): string {
+	const rule = parseRecurrenceRule(recurrence);
+	if (!rule) return recurrence;
+	const midnight = (key: string) => new Date(`${key}T00:00:00Z`);
+	const previous = midnight(dayKeyOf(start, from));
+	const next = midnight(dayKeyOf(start, to));
+	const dayShift = Math.round((next.getTime() - previous.getTime()) / MS_PER_DAY);
+	const monthly = rule.freq === 'MONTHLY' || rule.freq === 'YEARLY';
+	/** Months or days between the start and the date an instant belongs to, by the old clock. */
+	const stepOf = (instant: Date): number => {
+		const day = midnight(dayKeyOf(instant, from));
+		return monthly
+			? (day.getUTCFullYear() - previous.getUTCFullYear()) * 12 +
+					(day.getUTCMonth() - previous.getUTCMonth())
+			: Math.round((day.getTime() - previous.getTime()) / MS_PER_DAY);
+	};
+	const startAt = (step: number, anchor: Date, zone: string): Date | null => {
+		const day = monthly
+			? addMonthsFromAnchor(anchor, anchor.getUTCDate(), step)
+			: new Date(anchor.getTime() + step * MS_PER_DAY);
+		return timedRecurrenceStart(start, day.toISOString().slice(0, 10), zone);
+	};
+	const moved = (iso: string): string => {
+		const step = stepOf(new Date(iso));
+		return startAt(step, next, to)?.toISOString() ?? iso;
+	};
+	const movedUntil = (iso: string): string => {
+		const step = stepOf(new Date(iso));
+		const sameStep = startAt(step, previous, from);
+		const isReached = sameStep === null || sameStep.getTime() <= Date.parse(iso);
+		return startAt(isReached ? step : step - 1, next, to)?.toISOString() ?? iso;
+	};
+	return formatRecurrenceRule({
+		...rule,
+		...(rule.byDay && { byDay: rule.byDay.map((day) => shiftedWeekday(day, dayShift)) }),
+		...(rule.until !== undefined && { until: movedUntil(rule.until) }),
+		...(rule.exdates && { exdates: rule.exdates.map(moved).sort() }),
+	});
 }

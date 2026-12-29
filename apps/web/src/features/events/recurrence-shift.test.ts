@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { expandRecurrence } from './event-recurrence';
 import { parseRecurrenceRule } from './event-recurrence-rule';
-import { withShiftedExclusions } from './recurrence-shift';
+import { ruleInZone, withShiftedExclusions } from './recurrence-shift';
 
 test('moving a series start moves its removed occurrences by the same wall-time change', () => {
 	// Weekly 10:00 Berlin, excluded April 10 (CEST); the series moves from March 27 to April 3.
@@ -118,4 +119,65 @@ test('monthly and yearly exceptions follow their occurrence when the start moves
 		),
 		['2026-05-15T00:00:00.000Z'],
 	);
+});
+
+/** Starts of a series between two days in the zone. */
+function starts(startsAt: string, recurrence: string, zone: string): string[] {
+	const event = {
+		id: 'series',
+		title: 'Plenum',
+		description: null,
+		startsAt,
+		endsAt: null,
+		allDay: false,
+		location: null,
+		recurrence,
+	};
+	return expandRecurrence(event, '2026-01-01T00:00:00Z', '2028-01-01T00:00:00Z', zone).map(
+		(occurrence) => occurrence.startsAt,
+	);
+}
+
+test('a series keeps its removed and last dates when the flat changes its time zone', () => {
+	// 19:00 and 01:30 in Berlin, a month end, and starts that are another day in the other zone.
+	const anchors = [
+		'2026-02-02T18:00:00.000Z',
+		'2026-06-30T23:30:00.000Z',
+		'2026-01-31T04:30:00.000Z',
+		'2026-02-28T23:15:30.000Z',
+	];
+	const zones = ['Asia/Kolkata', 'America/New_York', 'Asia/Tokyo', 'Pacific/Kiritimati'];
+	for (const startsAt of anchors) {
+		for (const freq of ['DAILY', 'WEEKLY', 'WEEKLY;INTERVAL=2', 'MONTHLY']) {
+			const all = starts(startsAt, `FREQ=${freq}`, 'Europe/Berlin');
+			const until = new Date(Date.parse(all[11] ?? '') + 60_000).toISOString();
+			const rule = `FREQ=${freq};UNTIL=${until};EXDATE=${all[2]},${all[9]}`;
+			assert.equal(starts(startsAt, rule, 'Europe/Berlin').length, 10);
+			for (const zone of zones) {
+				const plain = starts(startsAt, `FREQ=${freq}`, zone);
+				const moved = ruleInZone(rule, new Date(startsAt), 'Europe/Berlin', zone);
+				assert.deepEqual(
+					starts(startsAt, moved, zone),
+					plain.filter((_, index) => index < 12 && index !== 2 && index !== 9),
+					`${startsAt} ${freq} ${zone}`,
+				);
+			}
+		}
+	}
+});
+
+test('the weekdays of a series follow its start into another time zone', () => {
+	// Monday and Thursday 19:00 in Berlin are the next days at 03:00 in Tokyo.
+	const moved = ruleInZone(
+		'FREQ=WEEKLY;BYDAY=MO,TH',
+		new Date('2026-02-02T18:00:00.000Z'),
+		'Europe/Berlin',
+		'Asia/Tokyo',
+	);
+	assert.equal(moved, 'FREQ=WEEKLY;BYDAY=TU,FR');
+	assert.deepEqual(starts('2026-02-02T18:00:00.000Z', moved, 'Asia/Tokyo').slice(0, 3), [
+		'2026-02-02T18:00:00.000Z',
+		'2026-02-05T18:00:00.000Z',
+		'2026-02-09T18:00:00.000Z',
+	]);
 });

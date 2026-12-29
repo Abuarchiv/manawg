@@ -169,7 +169,7 @@ export function useCalendarPage(month: Date) {
 			expandAgendaRecurrence(eventToInput(event), from, to, wg.timeZone),
 		);
 		return all.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-	}, [events, today]);
+	}, [events, today, wg.timeZone]);
 
 	// The agenda names the interval of a series and who entered an event; the occurrence knows neither.
 	const eventsById = useMemo(() => new Map(events.map((event) => [event.id, event])), [events]);
