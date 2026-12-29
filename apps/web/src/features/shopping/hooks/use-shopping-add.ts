@@ -261,6 +261,11 @@ export function useShoppingAdd({
 				);
 				// The message shows at once; the refresh behind it can be slow.
 				if (duplicate) {
+					// Nothing was lost: the item is on the list, and only an amount is left to enter there.
+					if (fromInput && !quantity) {
+						saved = true;
+						if (nameValueRef.current === '') removeDraft(draftKey);
+					}
 					await load(true);
 					onDuplicate(name);
 				}
@@ -319,6 +324,22 @@ export function useShoppingAdd({
 		setAddError(null);
 	});
 	const submit = useStableCallback((): void => void add());
+	/** The item the message pointed to is ticked off or gone, or has got the amount asked for. */
+	const clearDuplicate = useStableCallback((changed: boolean): void => {
+		if (!addError?.key.startsWith('shopping.errors.duplicate')) return;
+		if (changed) changeName('');
+		else setAddError(null);
+	});
 
-	return { newName, changeName, prefill, submit, adding, addError, add, addedSuggestion };
+	return {
+		newName,
+		changeName,
+		prefill,
+		submit,
+		adding,
+		addError,
+		clearDuplicate,
+		add,
+		addedSuggestion,
+	};
 }

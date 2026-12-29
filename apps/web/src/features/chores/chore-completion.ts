@@ -64,10 +64,13 @@ export function completionRequestKey(chore: Pick<ChoreOccurrence, 'id' | 'nextDu
  * same idempotency key, so the later replay deduplicates against an attempt that did reach
  * the server. The key survives 5xx, 429 and in-flight (`idempotency_response_pending`) answers
  * for the same reason.
+ *
+ * `doneAt` is given when the chore was done on an earlier day than it is entered.
  */
 export async function submitChoreCompletion(
 	ctx: ChoreCompletionContext,
 	chore: ChoreOccurrence,
+	doneAt?: number,
 ): Promise<ChoreCompletionOutcome> {
 	const requestKey = completionRequestKey(chore);
 	const idempotencyKey = ctx.keys.get(requestKey) ?? createIdempotencyKey();
@@ -89,7 +92,7 @@ export async function submitChoreCompletion(
 			body: JSON.stringify({
 				expectedNextDueAt: chore.nextDueAt,
 				expectedAssignedMemberId: chore.assignedMemberId,
-				completedAt: new Date(tappedAt).toISOString(),
+				completedAt: new Date(doneAt ?? tappedAt).toISOString(),
 			}),
 		},
 	);
@@ -129,6 +132,7 @@ export async function submitChoreCompletion(
 			choreId: chore.id,
 			expectedNextDueAt: chore.nextDueAt,
 			expectedAssignedMemberId: chore.assignedMemberId,
+			completedAt: doneAt ?? tappedAt,
 			now: tappedAt,
 		});
 		if ((await enqueueOfflineAction(queuedAction)) === 0) return { kind: 'queue_blocked' };

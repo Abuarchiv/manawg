@@ -10,7 +10,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ForwardIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
+import { CalendarIcon, ForwardIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
+import { DayRow } from '@/components/wg/DayRow';
 import { DetailRow } from '@/components/wg/DetailRow';
 import {
 	LEAD_CARD,
@@ -22,6 +23,8 @@ import {
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { berlinDayKey, toBerlinDayKey } from '@/core/utils/berlin-day';
+import { MS_PER_DAY } from '@/core/utils/time';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import { titleFit } from '@/features/chores/components/ChoreFace';
@@ -45,7 +48,8 @@ import { choreThing } from '@/shared/things';
 const HALF = 'min-h-11 flex-1 px-[min(1.25rem,2vw)] @max-[18rem]:flex-auto';
 
 interface ChoreSheetActions {
-	onComplete: (chore: PlanChore) => void;
+	/** `doneAt` is given when it was done on an earlier day. */
+	onComplete: (chore: PlanChore, doneAt?: number) => void;
 	onTakeOver: (chore: PlanChore) => void;
 	onSwap: (chore: PlanChore) => void;
 	onSkip: (chore: PlanChore) => void;
@@ -159,6 +163,13 @@ function SheetBody({
 	const checklist = noteChecklist(chore.notes);
 	// Without flatmates nobody is next and nobody can swap.
 	const alone = useWg().members.filter(({ active }) => active).length < 2;
+	/** The earlier day it was done on; null while it is done now. */
+	const [doneDay, setDoneDay] = useState<string | null>(null);
+	const today = berlinDayKey(new Date());
+	const daysAgo = (days: number) =>
+		berlinDayKey(new Date(Date.parse(`${today}T12:00:00Z`) - days * MS_PER_DAY));
+	// The server takes back a week at most, and one round is not done before the last.
+	const firstDay = [daysAgo(6), toBerlinDayKey(chore.lastCompletedAt ?? '')].sort().at(-1);
 	return (
 		<>
 			<SheetBar
@@ -186,6 +197,12 @@ function SheetBody({
 								<ForwardIcon aria-hidden />
 								{tRow('skip')}
 							</DropdownMenuItem>
+							{firstDay && firstDay < today && (
+								<DropdownMenuItem disabled={busy} onClick={() => setDoneDay(daysAgo(1))}>
+									<CalendarIcon aria-hidden />
+									{t('doneEarlier')}
+								</DropdownMenuItem>
+							)}
 							{isAdmin && (
 								<DropdownMenuItem
 									variant="destructive"
@@ -280,6 +297,18 @@ function SheetBody({
 						</>
 					)}
 				</div>
+				{doneDay !== null && (
+					<DayRow
+						id="chore-done-day"
+						label={t('doneOn')}
+						value={doneDay}
+						empty={t('today', { date: shortDay(new Date().toISOString(), locale) })}
+						min={firstDay}
+						max={today}
+						disabled={busy}
+						onChange={setDoneDay}
+					/>
+				)}
 				<Button
 					size="lg"
 					// aria-disabled instead of disabled: the button keeps focus while the request runs.
@@ -293,7 +322,9 @@ function SheetBody({
 					onClick={() => {
 						if (busy) return;
 						haptic('light');
-						actions.onComplete(chore);
+						// Noon falls on the picked day in every time zone the flat may be in.
+						const earlier = doneDay && doneDay < today && Date.parse(`${doneDay}T12:00:00Z`);
+						actions.onComplete(chore, earlier || undefined);
 					}}
 				>
 					<CompletionMark

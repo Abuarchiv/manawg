@@ -105,6 +105,8 @@ export default {
 		howMuch: '{fromSelf, select, yes {How much did you pay?} other {How much did {from} pay?}}',
 		part: 'Only single expenses',
 		all: 'Full amount',
+		other: 'Other amount',
+		tooMuch: 'Only {amount} is open.',
 		shares: '{count, plural, one {# expense} other {# expenses}}',
 		sharesToggle:
 			'{open, select, yes {Hide} other {Show}} {count, plural, one {# expense} other {# expenses}}',

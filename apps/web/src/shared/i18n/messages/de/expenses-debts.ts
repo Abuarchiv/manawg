@@ -104,6 +104,8 @@ export default {
 			'{fromSelf, select, yes {Wie viel hast du bezahlt?} other {Wie viel hat {from} bezahlt?}}',
 		part: 'Nur einzelne Ausgaben',
 		all: 'Ganzer Betrag',
+		other: 'Anderer Betrag',
+		tooMuch: 'Offen sind nur {amount}.',
 		shares: '{count, plural, one {# Ausgabe} other {# Ausgaben}}',
 		sharesToggle:
 			'{count, plural, one {# Ausgabe} other {# Ausgaben}} {open, select, yes {ausblenden} other {anzeigen}}',

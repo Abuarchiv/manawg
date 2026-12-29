@@ -107,6 +107,8 @@ export default {
 		howMuch: '{fromSelf, select, yes {Quanto hai pagato?} other {Quanto ha pagato {from}?}}',
 		part: 'Solo singole spese',
 		all: 'Tutto',
+		other: 'Altro importo',
+		tooMuch: 'Restano da saldare solo {amount}.',
 		shares: '{count, plural, one {# spesa} other {# spese}}',
 		sharesToggle:
 			'{open, select, yes {Nascondi} other {Mostra}} {count, plural, one {# spesa} other {# spese}}',

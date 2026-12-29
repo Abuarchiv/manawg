@@ -107,6 +107,8 @@ export default {
 			'{fromSelf, select, yes {Hoeveel heb je betaald?} other {Hoeveel heeft {from} betaald?}}',
 		part: 'Alleen losse uitgaven',
 		all: 'Heel bedrag',
+		other: 'Ander bedrag',
+		tooMuch: 'Er staat maar {amount} open.',
 		shares: '{count, plural, one {# uitgave} other {# uitgaven}}',
 		sharesToggle:
 			'{count, plural, one {# uitgave} other {# uitgaven}} {open, select, yes {verbergen} other {tonen}}',

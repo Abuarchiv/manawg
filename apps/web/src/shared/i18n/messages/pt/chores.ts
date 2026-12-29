@@ -173,6 +173,8 @@ export default {
 		swapRequested: 'Troca pedida',
 		complete: 'Marcar como feita',
 		completeForOther: 'Fui eu que fiz',
+		doneEarlier: 'Feita noutro dia',
+		doneOn: 'Feita em',
 		actionsAria: 'Mais ações: {title}',
 		edit: 'Editar',
 		remove: 'Remover tarefa',

@@ -172,6 +172,8 @@ export default {
 		swapRequested: 'Takas istendi',
 		complete: 'Tamamlandı olarak işaretle',
 		completeForOther: 'Ben yaptım',
+		doneEarlier: 'Daha önce yapıldı',
+		doneOn: 'Yapıldığı gün',
 		actionsAria: 'Diğer işlemler: {title}',
 		edit: 'Düzenle',
 		remove: 'Görevi kaldır',

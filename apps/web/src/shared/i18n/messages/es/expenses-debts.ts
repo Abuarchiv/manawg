@@ -106,6 +106,8 @@ export default {
 		howMuch: '{fromSelf, select, yes {¿Cuánto has pagado?} other {¿Cuánto ha pagado {from}?}}',
 		part: 'Solo gastos concretos',
 		all: 'Todo',
+		other: 'Otro importe',
+		tooMuch: 'Solo quedan {amount} pendientes.',
 		shares: '{count, plural, one {# gasto} other {# gastos}}',
 		sharesToggle:
 			'{open, select, yes {Ocultar} other {Ver}} {count, plural, one {# gasto} other {# gastos}}',

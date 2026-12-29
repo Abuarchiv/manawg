@@ -253,14 +253,18 @@ export default function ChoresPage() {
 				completing={sheetChore ? plan.isPending(sheetChore.id) : false}
 				completed={sheetChore ? plan.isPending(pendingKeys.completed(sheetChore.id)) : false}
 				nextAssignee={(sheetChore && plan.nextAssigneeByChoreId.get(sheetChore.id)) ?? null}
-				onComplete={(chore) =>
-					void actions.handleComplete(chore, (completed) => {
-						if (completed) completedRef.current = chore.id;
-						// While the request ran, the sheet may have moved on to another chore.
-						setSheet((current) =>
-							current?.id === chore.id ? { ...current, open: false } : current,
-						);
-					})
+				onComplete={(chore, doneAt) =>
+					void actions.handleComplete(
+						chore,
+						(completed) => {
+							if (completed) completedRef.current = chore.id;
+							// While the request ran, the sheet may have moved on to another chore.
+							setSheet((current) =>
+								current?.id === chore.id ? { ...current, open: false } : current,
+							);
+						},
+						doneAt,
+					)
 				}
 				onTakeOver={(chore) => {
 					closeSheet();

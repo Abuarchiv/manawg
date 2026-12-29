@@ -206,15 +206,27 @@ export function useDebtSettlement({
 		);
 	}
 
-	/** Enter the whole net debt as a cash payment, for debts no single share can express. */
-	async function settleCash(): Promise<void> {
+	/** Enter the net debt, or the part of it that was paid, as a cash payment. */
+	async function settleCash(cents: number): Promise<void> {
 		if (!preview || preview.netCents <= 0) return;
 		await record<{ amountCents: number }>(
 			cashEndpoint,
 			cashRequestRef,
-			{ ...people, expectedNetCents: preview.netCents },
-			({ amountCents }) =>
-				finish(amountCents, t('recorded', { amount: money(amountCents), ...names })),
+			{
+				...people,
+				expectedNetCents: preview.netCents,
+				...(cents < preview.netCents && { amountCents: cents }),
+			},
+			({ amountCents }) => {
+				const paid = { amount: money(amountCents), ...names };
+				const remaining = preview.netCents - amountCents;
+				finish(
+					amountCents,
+					remaining > 0
+						? t('recordedWithRemaining', { ...paid, remaining: money(remaining) })
+						: t('recorded', paid),
+				);
+			},
 		);
 	}
 

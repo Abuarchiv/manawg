@@ -170,6 +170,8 @@ export default {
 		swapRequested: 'Swap requested',
 		complete: 'Mark as done',
 		completeForOther: 'I did it',
+		doneEarlier: 'Done on an earlier day',
+		doneOn: 'Done on',
 		actionsAria: 'More actions: {title}',
 		edit: 'Edit',
 		remove: 'Remove task',

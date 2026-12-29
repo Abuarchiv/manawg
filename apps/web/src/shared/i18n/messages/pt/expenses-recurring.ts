@@ -88,6 +88,7 @@ export default {
 		interval: '{months, plural, =1 {todos os meses} =12 {todos os anos} other {a cada # meses}}',
 		ownShare: 'A tua parte {amount}',
 		withoutYou: 'Sem ti',
+		moveOutPauses: 'Estas despesas fixas ficam em pausa até ajustarem as partes: {names}.',
 		movedOutPaused:
 			'Em pausa porque saiu de casa um membro que partilha estes custos. Ajusta as partes e depois retoma a despesa.',
 		movedOutBlocked:
@@ -95,8 +96,7 @@ export default {
 		resume: 'Retomar',
 		pause: 'Pausar',
 		editLabel: 'Editar {description}',
-		notAllowed:
-			'Só quem criou esta despesa fixa ou um admin da casa a pode alterar, pausar ou eliminar.',
+		notAllowed: 'Quem pode alterar, pausar ou eliminar: {names}.',
 	},
 	detail: {
 		nextBooking: 'Próximo pagamento',

@@ -171,6 +171,8 @@ export default {
 		swapRequested: 'Tausch angefragt',
 		complete: 'Als erledigt markieren',
 		completeForOther: 'Ich habe es erledigt',
+		doneEarlier: 'Schon früher erledigt',
+		doneOn: 'Erledigt am',
 		actionsAria: 'Weitere Aktionen: {title}',
 		edit: 'Bearbeiten',
 		remove: 'Aufgabe entfernen',

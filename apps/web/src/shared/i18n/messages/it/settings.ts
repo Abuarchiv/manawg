@@ -289,6 +289,7 @@ export default {
 			reminders: 'Sugli importi da saldare',
 			inventory: 'Quando qualcosa sta per finire',
 			statementEmail: 'Una volta al mese, il giorno 1',
+			events: 'Di solito il giorno prima',
 		},
 		quiet: {
 			title: 'Ore di silenzio',

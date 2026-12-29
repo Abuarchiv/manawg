@@ -176,6 +176,8 @@ export default {
 		swapRequested: 'Ruil gevraagd',
 		complete: 'Als klaar markeren',
 		completeForOther: 'Ik heb het gedaan',
+		doneEarlier: 'Al eerder gedaan',
+		doneOn: 'Gedaan op',
 		actionsAria: 'Meer acties: {title}',
 		edit: 'Bewerken',
 		remove: 'Taak verwijderen',

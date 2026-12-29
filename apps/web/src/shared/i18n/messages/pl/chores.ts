@@ -173,6 +173,8 @@ export default {
 		swapRequested: 'Wysłano prośbę o zamianę',
 		complete: 'Oznacz jako zrobione',
 		completeForOther: 'Zrobione przeze mnie',
+		doneEarlier: 'Zrobione wcześniej',
+		doneOn: 'Zrobione dnia',
 		actionsAria: 'Więcej działań: {title}',
 		edit: 'Edytuj',
 		remove: 'Usuń zadanie',

@@ -11,7 +11,7 @@ type RecurringStatus = 'paused' | 'pausedMovedOut' | 'notBooked' | 'overdue' | '
  */
 export function recurringStatus(
 	item: RecurringExpense,
-	members: readonly MemberOption[],
+	members: readonly Pick<MemberOption, 'id' | 'active'>[],
 	now = new Date(),
 ): RecurringStatus {
 	const involvesMovedOut = [

@@ -24,7 +24,7 @@ export function useChoreCompletion(
 	wg: { id: string; shareCode: string },
 	identity: ChoreCompletionIdentity,
 ): {
-	complete: (chore: ChoreOccurrence) => Promise<ChoreCompletionOutcome>;
+	complete: (chore: ChoreOccurrence, doneAt?: number) => Promise<ChoreCompletionOutcome>;
 	undoAction: (
 		outcome: ChoreCompletionOutcome,
 		chore: ChoreOccurrence,
@@ -38,8 +38,8 @@ export function useChoreCompletion(
 	const { id: wgId, shareCode } = wg;
 	const { memberId } = identity;
 	const complete = useCallback(
-		(chore: ChoreOccurrence) =>
-			submitChoreCompletion({ wgId, shareCode, memberId, keys: keysRef.current }, chore),
+		(chore: ChoreOccurrence, doneAt?: number) =>
+			submitChoreCompletion({ wgId, shareCode, memberId, keys: keysRef.current }, chore, doneAt),
 		[wgId, shareCode, memberId],
 	);
 	const undoAction = useCallback(

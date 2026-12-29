@@ -175,6 +175,8 @@ export default {
 		swapRequested: 'Cambio richiesto',
 		complete: 'Segna come fatto',
 		completeForOther: 'L’ho fatto io',
+		doneEarlier: 'Fatto un altro giorno',
+		doneOn: 'Fatto il',
 		actionsAria: 'Altre azioni: {title}',
 		edit: 'Modifica',
 		remove: 'Rimuovi compito',

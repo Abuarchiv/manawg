@@ -184,7 +184,7 @@ export default {
 		post: 'Posten',
 		pin: 'Fixieren',
 		pinned: 'Fixiert',
-		pinnedHint: 'Bleibt oben stehen. Die Mitteilung nennt den Text nicht.',
+		pinnedHint: 'Bleibt oben stehen. Der Push an die anderen zeigt den Text nicht.',
 	},
 	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
 	info: {

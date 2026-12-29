@@ -9,23 +9,27 @@ export type PayState = 'checking' | 'ready' | 'saving' | 'done';
 /** Main button of the payment sheet: turns green once the payment is recorded. */
 export function PayButton({
 	state,
+	disabled = false,
 	onPay,
 	children,
 }: {
 	state: PayState;
+	/** The amount cannot be recorded. */
+	disabled?: boolean;
 	onPay: () => void;
 	children: ReactNode;
 }) {
 	return (
 		<Button
 			size="lg"
-			disabled={state !== 'ready'}
+			disabled={disabled || state !== 'ready'}
 			focusableWhenDisabled
 			aria-busy={state === 'checking' || state === 'saving'}
 			onClick={onPay}
 			className={cn(
 				'w-full text-balance transition-colors duration-240 aria-disabled:pointer-events-none',
-				state === 'checking' && 'bg-muted text-muted-foreground dark:bg-accent',
+				(state === 'checking' || (disabled && state === 'ready')) &&
+					'bg-muted text-muted-foreground dark:bg-accent',
 				state === 'done' && 'bg-brand text-on-brand',
 			)}
 		>

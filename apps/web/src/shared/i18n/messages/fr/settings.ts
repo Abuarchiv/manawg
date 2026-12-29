@@ -286,6 +286,7 @@ export default {
 			reminders: 'Pour les montants à régler',
 			inventory: 'Quand une réserve baisse',
 			statementEmail: 'Une fois par mois, le 1er',
+			events: 'En général la veille',
 		},
 		quiet: {
 			title: 'Heures calmes',
