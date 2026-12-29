@@ -1,14 +1,15 @@
-import { focusManager, QueryClient, useQuery } from '@tanstack/react-query';
+import { focusManager, QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
 import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
 import type { Announcement } from '@/features/announcements/components/announcement-types';
 import type { ChatUnreadCountResponse } from '@/features/chat/chat-unread-count';
 import type { ChoreListResponse } from '@/features/chores/components/chore-types';
+import type { CalendarEvent } from '@/features/events/calendar-page-model';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
-import { ApiError, api } from '~/lib/api';
-import { useShownChore, useShownExpense, useShownPost } from '~/lib/hidden-members';
+import { ApiError, api, errorCode } from '~/lib/api';
+import { useShownChore, useShownEvent, useShownExpense, useShownPost } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
 
 export type Member = {
@@ -97,6 +98,56 @@ export function useBoard() {
 	const shown = useShownPost();
 	return useFlatQuery<Board>('announcements', {
 		select: (data) => ({ ...data, announcements: data.announcements.map(shown) }),
+	});
+}
+
+export type Events = { events: CalendarEvent[] };
+
+/** The events of a stretch of time, a series once with its rule, like `useChores`. */
+export function useEvents(from: string, to: string) {
+	const flat = useFlat();
+	const shown = useShownEvent();
+	return useQuery({
+		queryKey: [...flatKey(flat, 'events'), from, to],
+		queryFn: () =>
+			api<Events>(
+				flatPath(flat, `events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+				{ memberId: flat.memberId },
+			),
+		refetchInterval: REFRESH_INTERVAL_MS,
+		select: (data: Events) => ({ ...data, events: data.events.map(shown) }),
+		// The month turned to shows what is known of it, such as a series, until its answer is there.
+		placeholderData: (previous, query) => (query?.queryKey[1] === flat.code ? previous : undefined),
+	});
+}
+
+/** One event, null once it is gone; what a list knows of it shows until the answer is there. */
+export function useEvent(id: string) {
+	const flat = useFlat();
+	const shown = useShownEvent();
+	const client = useQueryClient();
+	const key = flatKey(flat, 'events');
+	return useQuery({
+		queryKey: [...key, id],
+		queryFn: async (): Promise<{ event: CalendarEvent | null }> => {
+			try {
+				return await api<{ event: CalendarEvent }>(flatPath(flat, `events/${id}`), {
+					memberId: flat.memberId,
+				});
+			} catch (error) {
+				if (errorCode(error) === 'event_not_found') return { event: null };
+				throw error;
+			}
+		},
+		refetchInterval: REFRESH_INTERVAL_MS,
+		select: ({ event }) => ({ event: event && shown(event) }),
+		placeholderData: () => {
+			const event = client
+				.getQueriesData<Partial<Events>>({ queryKey: key })
+				.flatMap(([, data]) => data?.events ?? [])
+				.find((item) => item.id === id);
+			return event && { event };
+		},
 	});
 }
 

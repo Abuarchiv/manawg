@@ -10,10 +10,11 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { buildDraftKey, readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
 import type { CreateEventPayload } from '@/features/events/calendar-page-model';
 import { EventForm } from '@/features/events/components/EventForm';
-import { type EventTemplate, EventTemplates } from '@/features/events/components/EventTemplates';
+import { EventTemplates } from '@/features/events/components/EventTemplates';
 import { RecurrenceRow } from '@/features/events/components/RecurrenceRow';
 import { EVENING, timePart } from '@/features/events/components/TimeFields';
 import { EMPTY_EVENT, useEventForm } from '@/features/events/components/use-event-form';
+import type { EventTemplate } from '@/features/events/event-templates';
 import {
 	formatRecurrenceRule,
 	type RecurrenceFreq,

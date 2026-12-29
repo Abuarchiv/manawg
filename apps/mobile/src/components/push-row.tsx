@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Alert, Linking, Platform, Switch, View } from 'react-native';
+import { Alert, Linking, Platform, View } from 'react-native';
 import {
 	CHAT_NOTIFY_LEVELS,
 	type ChatNotifyLevel,
 } from '@/core/notifications/notification-preferences';
 import { Glyph } from '~/components/glyph';
+import { RowSwitch } from '~/components/row-switch';
 import { Button, ErrorText, Row, RowWords, Spoken, Typography } from '~/components/ui';
 import { api } from '~/lib/api';
 import { type NativeKey, useT } from '~/lib/i18n';
@@ -19,7 +20,6 @@ import { useIdempotent } from '~/lib/use-idempotent';
 /** The switch for notifications on this phone, in all flats of the account. */
 export function PushRow() {
 	const t = useT();
-	const colors = useColors();
 	const flat = useFlat();
 	const { state } = useSession();
 	const flats = state.status === 'signedIn' ? state.flats : [];
@@ -70,19 +70,7 @@ export function PushRow() {
 				onPress={() => void toggle()}
 			>
 				<RowWords title={t('native.push')} detail={detail} />
-				<View
-					pointerEvents="none"
-					accessibilityElementsHidden
-					importantForAccessibility="no-hide-descendants"
-				>
-					<Switch
-						value={checked}
-						disabled={missing !== null && !on}
-						trackColor={{ false: colors.input, true: colors.brand }}
-						ios_backgroundColor={colors.input}
-						thumbColor="#ffffff"
-					/>
-				</View>
+				<RowSwitch value={checked} disabled={missing !== null && !on} />
 			</Row>
 			{blocked ? (
 				<View style={{ gap: 8, paddingBottom: 12, alignItems: 'flex-start' }}>

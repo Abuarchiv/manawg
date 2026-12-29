@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import type { Announcement } from '@/features/announcements/components/announcement-types';
 import type { Chore } from '@/features/chores/components/chore-types';
+import type { CalendarEvent } from '@/features/events/calendar-page-model';
 import type { Expense } from '@/features/expenses/expense-types';
 import { useT } from '~/lib/i18n';
 import { useFlat } from '~/lib/session';
@@ -96,6 +97,16 @@ export function useShownPost(): (post: Announcement) => Announcement {
 export function useShownChore(): (chore: Chore) => Chore {
 	const shown = useShownText();
 	return (chore) => ({ ...chore, title: shown(chore.authorMemberId, chore.title) });
+}
+
+/** The same for an event: its day and time stay, its title, place and note do not. */
+export function useShownEvent(): (event: CalendarEvent) => CalendarEvent {
+	const t = useT();
+	const { hidden } = useHiddenMembers();
+	return (event) =>
+		event.createdByMemberId && hidden.has(event.createdByMemberId)
+			? { ...event, title: t('native.hidden'), location: null, description: null }
+			: event;
 }
 
 /** The same for an expense; where nobody knows who entered it, it counts as the payer's. */

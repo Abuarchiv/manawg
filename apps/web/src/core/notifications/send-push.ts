@@ -38,11 +38,12 @@ const NEW_SUBSCRIPTION_GONE_DELAYS_MS = [1_000, 2_000, 4_000] as const;
 const NEW_SUBSCRIPTION_GRACE_MS = 2 * 60_000;
 
 /** The native apps have no screen for these yet, so a tap would lead nowhere. */
-const WEB_ONLY_EVENTS = /^(event|inventory)\./;
-/** Screens older apps lack. An app names the ones it has in its user agent: "ManaWG (chat board)". */
+const WEB_ONLY_EVENTS = /^inventory\./;
+/** Screens older apps lack. An app names the ones it has in its user agent: "ManaWG (chat board calendar)". */
 const NEWER_SCREENS: Readonly<Record<string, RegExp>> = {
 	chat: /\(.*\bchat\b.*\)/,
 	announcement: /\(.*\bboard\b.*\)/,
+	event: /\(.*\bcalendar\b.*\)/,
 };
 
 /** The contact the push services reach for abuse; null in development and tests, where push is skipped. */

@@ -1,6 +1,6 @@
 import { Image, type StyleProp, View, type ViewStyle } from 'react-native';
 import { fitThing, type Thing as ThingName } from '@/shared/things';
-import { Glyph } from '~/components/glyph';
+import { Glyph, type GlyphName } from '~/components/glyph';
 import { useColors, useScheme } from '~/lib/theme';
 
 // Every small photo of `apps/web/public/things/`, found by name. The large avif versions stay out.
@@ -50,10 +50,13 @@ const SHADOW = {
 export function ThingTile({
 	thing,
 	size,
+	glyph = 'basket',
 	style,
 }: {
 	thing: ThingName | undefined;
 	size: number;
+	/** What stands there without a photo. */
+	glyph?: GlyphName;
 	style?: StyleProp<ViewStyle>;
 }) {
 	const colors = useColors();
@@ -66,7 +69,7 @@ export function ThingTile({
 			{thing ? (
 				<Thing thing={thing} box={size} />
 			) : (
-				<Glyph name="basket" size={Math.round(size * 0.45)} color={colors.mutedForeground} />
+				<Glyph name={glyph} size={Math.round(size * 0.45)} color={colors.mutedForeground} />
 			)}
 		</View>
 	);

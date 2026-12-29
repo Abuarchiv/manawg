@@ -1,0 +1,71 @@
+import { todayInputValue } from '@/core/utils/local-date';
+import { MS_PER_DAY } from '@/core/utils/time';
+import { type CalendarEvent, eventToInput } from '@/features/events/calendar-page-model';
+import { sortByDisplayDate } from '@/features/events/event-display';
+import {
+	type EventOccurrence,
+	eventDateForDisplay,
+	eventOverlapsCalendarDay,
+	expandAgendaRecurrence,
+	expandRecurrence,
+} from '@/features/events/events';
+
+/** Far enough for the next date of a yearly series. */
+const YEAR_MS = 367 * MS_PER_DAY;
+
+/** One date of an event; `rule` says how the event repeats. */
+export type EventDate = EventOccurrence & { rule: string | null };
+
+/** The dates the events have in a stretch of time. */
+export const datesBetween = (events: readonly CalendarEvent[], from: Date, to: Date): EventDate[] =>
+	events.flatMap((event) =>
+		expandAgendaRecurrence(eventToInput(event), from, to).map((date) => ({
+			...date,
+			rule: event.recurrence,
+		})),
+	);
+
+/** The day an event starts on, as the device sees it (`YYYY-MM-DD`). */
+export const dayOf = ({ startsAt, allDay }: Pick<EventOccurrence, 'startsAt' | 'allDay'>) =>
+	todayInputValue(eventDateForDisplay(startsAt, allDay));
+
+/** What is on a day, also what began before it and still lasts. */
+export const datesOn = (dates: readonly EventDate[], day: string): EventDate[] =>
+	sortByDisplayDate(
+		dates.filter((date) => eventOverlapsCalendarDay(date, new Date(`${day}T00:00`))),
+	);
+
+/** Every date once, on the day it begins; on the first day also what began earlier and still lasts. */
+export function datesByDay(
+	dates: readonly EventDate[],
+	from: string,
+): ReadonlyMap<string, EventDate[]> {
+	const days = new Map([[from, datesOn(dates, from)]]);
+	for (const date of sortByDisplayDate([...dates])) {
+		const day = dayOf(date);
+		if (day > from) days.set(day, [...(days.get(day) ?? []), date]);
+	}
+	if (days.get(from)?.length === 0) days.delete(from);
+	return days;
+}
+
+/**
+ * The date of an event a sheet is about: the one that starts at `start`, otherwise the next one.
+ * An event that is over shows when it began; that one is no date of the series to change alone.
+ */
+export function dateOf(
+	event: CalendarEvent,
+	start: string | undefined,
+	now: number,
+): EventOccurrence {
+	const input = eventToInput(event);
+	return (
+		(start && expandRecurrence(input, start, start).find((date) => date.startsAt === start)) ||
+		expandAgendaRecurrence(input, new Date(now), new Date(now + YEAR_MS))[0] || {
+			...input,
+			eventId: event.id,
+			recurring: false,
+			occurrenceIndex: 0,
+		}
+	);
+}

@@ -9,7 +9,7 @@ const tr: NativeMessages = {
 	monthDone: '{count} tamamlandı',
 	switchFlat: 'Ev değiştir',
 	openWeb: 'Tarayıcıda daha fazlası',
-	openWebHint: 'Takvim, stoklar ve daha fazlası',
+	openWebHint: 'Stoklar, sabit giderler ve daha fazlası',
 	remove: 'Kaldır',
 	shoppingEmpty: 'Evde ne eksik?',
 	shoppingEmptyHint: 'Bir şeye dokun ya da aşağıdaki alana yaz. Evdeki herkes hemen görür.',

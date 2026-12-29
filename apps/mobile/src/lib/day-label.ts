@@ -16,6 +16,21 @@ const otherYear = dateTimeFormat(locale, {
 	timeZone: 'UTC',
 });
 
+const farAway = dateTimeFormat(locale, {
+	weekday: 'short',
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+const NEAR_MS = 300 * MS_PER_DAY;
+
+/** The day of an event (`YYYY-MM-DD`): with its weekday, and the year only where it could be another. */
+export function plannedDay(day: string, now: number): string {
+	const date = new Date(`${day}T12:00:00Z`);
+	return (Math.abs(date.getTime() - now) < NEAR_MS ? sameYear : farAway).format(date);
+}
+
 /** A date that opens a line; most languages write months and weekdays small. */
 export const opening = (date: string) => date.slice(0, 1).toLocaleUpperCase(locale) + date.slice(1);
 

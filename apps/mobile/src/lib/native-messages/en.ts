@@ -9,7 +9,7 @@ const en: NativeMessages = {
 	monthDone: '{count} done',
 	switchFlat: 'Switch flat',
 	openWeb: 'More in the browser',
-	openWebHint: 'Calendar, supplies and more',
+	openWebHint: 'Supplies, fixed costs and more',
 	remove: 'Remove',
 	shoppingEmpty: 'What are you out of?',
 	shoppingEmptyHint: 'Tap something or type it in the field below. Everyone in the flat sees it.',

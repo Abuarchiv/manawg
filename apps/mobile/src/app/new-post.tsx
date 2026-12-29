@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Switch, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { rebaseAnnouncementEdit } from '@/features/announcements/announcement-edits';
 import {
 	announcementCreateError,
@@ -14,6 +14,7 @@ import type {
 } from '@/features/announcements/components/announcement-types';
 import { CONTENT_MAX } from '@/features/announcements/constants';
 import { FLAT_INFO, withoutEmptyFields } from '@/features/announcements/flat-info';
+import { RowSwitch } from '~/components/row-switch';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
 import { ThingTile } from '~/components/thing';
@@ -26,7 +27,7 @@ import { useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { type Board, flatKey, flatPath, useBoard } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { FACE, useColors } from '~/lib/theme';
+import { FACE } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
 import { useIsOpen } from '~/lib/use-is-open';
 
@@ -40,7 +41,6 @@ export default function PostForm() {
 function Form({ post }: { post?: Announcement }) {
 	const t = useT();
 	const router = useRouter();
-	const colors = useColors();
 	const flat = useFlat();
 	const client = useQueryClient();
 	const idempotent = useIdempotent();
@@ -215,18 +215,7 @@ function Form({ post }: { post?: Announcement }) {
 							title={t('pinboard.composer.pin')}
 							detail={t('pinboard.composer.pinnedHint')}
 						/>
-						<View
-							pointerEvents="none"
-							accessibilityElementsHidden
-							importantForAccessibility="no-hide-descendants"
-						>
-							<Switch
-								value={pinned}
-								trackColor={{ false: colors.input, true: colors.brand }}
-								ios_backgroundColor={colors.input}
-								thumbColor="#ffffff"
-							/>
-						</View>
+						<RowSwitch value={pinned} />
 					</Row>
 				)}
 			</ScrollView>

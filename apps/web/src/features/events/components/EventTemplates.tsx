@@ -1,39 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { EventPicture } from '@/features/events/components/EntryPicture';
-import type { RecurrenceFreq } from '@/features/events/events';
-import { type Message, useMessage } from '@/shared/i18n/message';
-
-export interface EventTemplate {
-	id: string;
-	label: Message;
-	title: Message;
-	freq: RecurrenceFreq | '';
-	allDay: boolean;
-}
-
-const template = (
-	id: 'birthday' | 'dinner' | 'visit' | 'party' | 'meeting' | 'rubbish' | 'meter' | 'heating',
-	freq: RecurrenceFreq | '' = '',
-	allDay = false,
-): EventTemplate => ({
-	id,
-	label: { key: `events.create.template.${id}.label` },
-	title: { key: `events.create.template.${id}.title` },
-	freq,
-	allDay,
-});
-
-// The form only knows the frequency; a BYDAY would have been silently dropped.
-const EVENT_TEMPLATES = [
-	template('birthday', 'YEARLY', true),
-	template('dinner'),
-	template('visit'),
-	template('party'),
-	template('meeting', 'WEEKLY'),
-	template('rubbish', 'WEEKLY'),
-	template('meter'),
-	template('heating', 'YEARLY', true),
-];
+import { EVENT_TEMPLATES, type EventTemplate } from '@/features/events/event-templates';
+import { useMessage } from '@/shared/i18n/message';
 
 /** Frequent events to pick from; a tap fills in title and repetition. */
 export function EventTemplates({

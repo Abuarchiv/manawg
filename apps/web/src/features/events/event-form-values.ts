@@ -42,6 +42,15 @@ export function eventFormValues(
 	};
 }
 
+/** What a change starts from: the series, or one date of it with whatever the series says now. */
+export const eventEditValues = (
+	event: EventFormSource & { recurrence: string | null },
+	occurrence: Pick<EventOccurrence, 'startsAt' | 'endsAt'> | null,
+): EventFormValues =>
+	occurrence
+		? eventFormValues({ ...event, startsAt: occurrence.startsAt, endsAt: occurrence.endsAt }, null)
+		: eventFormValues(event, event.recurrence);
+
 /**
  * Moves an open form onto a newer version of the event: a field the user left as it was takes
  * the latest value, a field the user changed keeps the typed value.

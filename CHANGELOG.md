@@ -25,6 +25,10 @@ settled.
     it, take on what somebody asks for, answer, and tick off what you have read. A request to
     swap a chore hands the chore over right there. Its notifications reach the phone as well and
     open the post.
+  - The calendar is part of the plan: events stand between the chores of their day, and "Calendar"
+    opens the month. Add, change and remove an event, a series as a whole or only one of its dates;
+    a day or time in the title is taken over. The next events are on the start page, and their
+    notifications and reminders reach the phone.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.

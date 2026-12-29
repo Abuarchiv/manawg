@@ -9,7 +9,7 @@ const nl: NativeMessages = {
 	monthDone: '{count} gedaan',
 	switchFlat: 'Huis wisselen',
 	openWeb: 'Meer in de browser',
-	openWebHint: 'Agenda, voorraad en meer',
+	openWebHint: 'Voorraad, vaste lasten en meer',
 	remove: 'Verwijderen',
 	shoppingEmpty: 'Wat ontbreekt er bij jullie?',
 	shoppingEmptyHint:

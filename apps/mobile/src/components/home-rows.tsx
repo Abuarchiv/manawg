@@ -11,7 +11,7 @@ import type { Chore } from '@/features/chores/components/chore-types';
 import { listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { MessageKey } from '@/shared/i18n/message';
-import { choreThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
+import { choreThing, eventThing, expenseThing, groceryThing, type Thing } from '@/shared/things';
 import { postThing } from '@/shared/things/post-thing';
 import { CheckCircle } from '~/components/check-circle';
 import { Moving } from '~/components/motion';
@@ -19,12 +19,14 @@ import { FacePair } from '~/components/payment-row';
 import { PersonThing } from '~/components/person-thing';
 import { Fold } from '~/components/section-head';
 import { TakeOverButton, useBesideTakeOver } from '~/components/take-over';
+import { ThingTile } from '~/components/thing';
 import { Button, nameLines, Row, RowWords, Tappable, Typography } from '~/components/ui';
+import type { EventDate } from '~/lib/event-dates';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { pushTarget } from '~/lib/push-target';
 import { useFlat } from '~/lib/session';
-import { TOUCH } from '~/lib/theme';
+import { FACE, TOUCH } from '~/lib/theme';
 import { useNow, useToday } from '~/lib/use-today';
 
 /** Rows shown before "show more"; what the member owes is never folded away. */
@@ -36,7 +38,7 @@ const FEW_ROWS = 3;
 
 const isDebt = (item: TodayImportantItem) => (item.amountCents ?? 0) < 0;
 
-function thingOf(item: TodayImportantItem, title: string): Thing {
+function thingOf(item: TodayImportantItem, title: string): Thing | undefined {
 	switch (item.kind) {
 		case 'chore':
 			return choreThing(title, locale);
@@ -48,6 +50,8 @@ function thingOf(item: TodayImportantItem, title: string): Thing {
 			return expenseThing(title, locale);
 		case 'absence':
 			return 'suitcase';
+		case 'event':
+			return eventThing(title, locale);
 		default:
 			return 'receipt';
 	}
@@ -55,13 +59,14 @@ function thingOf(item: TodayImportantItem, title: string): Thing {
 
 /**
  * One thing that is open for the member: a chore, what they owe, the shopping list, a post, an
- * absence or a bill. Only what has a place here leads anywhere; the member's own chores carry the
+ * absence, a bill or the next event. Only what has a place here leads anywhere; the member's own chores carry the
  * ring that completes them, one nobody is on the button that takes it over, and a long press on
  * somebody's post reports it.
  */
 function TodayRow({
 	item,
 	name,
+	date,
 	chore,
 	done,
 	onComplete,
@@ -70,6 +75,8 @@ function TodayRow({
 	item: TodayImportantItem;
 	/** Whom an absence is about, for the face on its picture. */
 	name: string | undefined;
+	/** Which date of an event this is. */
+	date: EventDate | undefined;
 	/** The chore in this row. */
 	chore: Chore | undefined;
 	done: boolean;
@@ -100,13 +107,22 @@ function TodayRow({
 					? () => router.navigate('/expenses')
 					: item.kind === 'announcement' && item.entityId
 						? () => router.push(`/post/${item.entityId}`)
-						: undefined;
+						: date
+							? () =>
+									router.push({
+										pathname: '/event/[id]',
+										params: { id: date.eventId, start: date.startsAt },
+									})
+							: undefined;
+	const thing = thingOf(item, title);
 	const words = (
 		<>
 			{item.people ? (
 				<FacePair from={item.people[0] ?? ''} {...(item.people[1] ? { to: item.people[1] } : {})} />
+			) : thing ? (
+				<PersonThing things={[thing]} name={name} />
 			) : (
-				<PersonThing things={[thingOf(item, title)]} name={name} />
+				<ThingTile thing={undefined} size={FACE.row} glyph="calendar" />
 			)}
 			<View style={{ flex: 1, minWidth: 0 }}>
 				<Typography variant="strong" numberOfLines={nameLines()}>
@@ -178,6 +194,7 @@ export function TodayRows({
 	chores,
 	absentees,
 	authors,
+	dates,
 	doneIds,
 	onComplete,
 	nameOf,
@@ -188,6 +205,8 @@ export function TodayRows({
 	absentees: ReadonlyMap<string, string>;
 	/** Who wrote each post, by its id. */
 	authors: ReadonlyMap<string, string>;
+	/** The dates the events among the items come from. */
+	dates: readonly EventDate[];
 	doneIds: ReadonlySet<string>;
 	onComplete: (chore: Chore) => void;
 	nameOf: (memberId: string | undefined) => string | undefined;
@@ -211,6 +230,14 @@ export function TodayRows({
 							<TodayRow
 								item={item}
 								name={nameOf(item.entityId ? absentees.get(item.entityId) : undefined)}
+								date={
+									item.kind === 'event'
+										? dates.find(
+												({ eventId, occurrenceIndex }) =>
+													item.entityId === `${eventId}:${occurrenceIndex}`,
+											)
+										: undefined
+								}
 								chore={chore}
 								done={chore ? doneIds.has(chore.id) : false}
 								onComplete={onComplete}

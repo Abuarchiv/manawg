@@ -41,9 +41,18 @@ export function useCloseSheet(home: Href = '/expenses') {
  * middle, then the content. It scrolls only when the content is taller than the screen, so the
  * height is capped here instead of filled.
  */
-export function ExpenseSheet({ title, children }: { title: string; children: ReactNode }) {
+export function ExpenseSheet({
+	title,
+	home,
+	children,
+}: {
+	title: string;
+	/** The page behind a sheet that was opened by a link. */
+	home?: Href;
+	children: ReactNode;
+}) {
 	const t = useT();
-	const close = useCloseSheet();
+	const close = useCloseSheet(home);
 	const { height } = useWindowDimensions();
 	const insets = useSafeAreaInsets();
 	return (

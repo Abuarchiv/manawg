@@ -8,7 +8,7 @@ const de = {
 	monthDone: '{count} erledigt',
 	switchFlat: 'WG wechseln',
 	openWeb: 'Mehr im Browser',
-	openWebHint: 'Kalender, Vorräte und mehr',
+	openWebHint: 'Vorräte, Fixkosten und mehr',
 	remove: 'Entfernen',
 	shoppingEmpty: 'Was fehlt bei euch?',
 	shoppingEmptyHint:

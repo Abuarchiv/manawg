@@ -9,7 +9,7 @@ const it: NativeMessages = {
 	monthDone: '{count, plural, one {# fatto} other {# fatti}}',
 	switchFlat: 'Cambia casa',
 	openWeb: 'Altro nel browser',
-	openWebHint: 'Calendario, scorte e altro',
+	openWebHint: 'Scorte, spese fisse e altro',
 	remove: 'Rimuovi',
 	shoppingEmpty: 'Cosa vi manca?',
 	shoppingEmptyHint: 'Tocca qualcosa o scrivilo nel campo qui sotto. Lo vede subito tutta la casa.',

@@ -309,10 +309,15 @@ test('pinboard, calendar and supplies are not sent to native devices', async () 
 	assert.equal((await sendPush('member-1', 'member.joined', message, 'normal')).sent, 2);
 });
 
-test('chat and noticeboard reach only the apps that have a screen for them', async () => {
+test('chat, noticeboard and calendar reach only the apps that have a screen for them', async () => {
 	const reached = async (userAgent: string | null) => {
 		rows = [{ ...device('fcm'), userAgent }];
-		const events = ['chat.message', 'announcement.posted', 'expense.created'] as const;
+		const events = [
+			'chat.message',
+			'announcement.posted',
+			'event.upcoming',
+			'expense.created',
+		] as const;
 		const sent: string[] = [];
 		for (const event of events)
 			if ((await sendPush('member-1', event, message, 'normal')).sent) sent.push(event);
@@ -324,6 +329,12 @@ test('chat and noticeboard reach only the apps that have a screen for them', asy
 	assert.deepEqual(await reached('ManaWG (chat board)'), [
 		'chat.message',
 		'announcement.posted',
+		'expense.created',
+	]);
+	assert.deepEqual(await reached('ManaWG (chat board calendar)'), [
+		'chat.message',
+		'announcement.posted',
+		'event.upcoming',
 		'expense.created',
 	]);
 });

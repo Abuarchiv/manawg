@@ -14,8 +14,8 @@ import { hasBlockedText } from '~/lib/text-filter';
 
 export { ApiError };
 
-/** Names what this app can show; the server sends no notification about the chat to one without it. */
-const USER_AGENT = 'ManaWG (chat board)';
+/** Names what this app can show; the server sends no notification about a page an app does not name. */
+const USER_AGENT = 'ManaWG (chat board calendar)';
 const REQUEST_TIMEOUT_MS = 15_000;
 /** For a request the server answers only after its own call to a mail provider, which takes up to 15 s. */
 export const MAIL_TIMEOUT_MS = 40_000;

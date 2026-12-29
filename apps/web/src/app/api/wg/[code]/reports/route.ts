@@ -9,6 +9,7 @@ import {
 	expenses,
 	shoppingItems,
 	wgChatMessages,
+	wgEvents,
 	wgMembers,
 } from '@/core/db';
 import { UUID_PATTERN } from '@/core/guards/api-auth';
@@ -25,7 +26,7 @@ import { SUPPORT_EMAIL } from '@/shared/lib/support-mailto';
 const REASON_MAX = 500;
 
 const postSchema = z.object({
-	kind: z.enum(['member', 'expense', 'chore', 'shopping', 'announcement', 'message']),
+	kind: z.enum(['member', 'expense', 'chore', 'shopping', 'announcement', 'message', 'event']),
 	id: z.string().regex(UUID_PATTERN),
 	reason: z.string().trim().min(1).max(REASON_MAX),
 });
@@ -44,6 +45,10 @@ const REPORTED = {
 		table: wgChatMessages,
 		// Deleted in the meantime, the row still says who wrote it and when.
 		text: sql<string>`coalesce(${wgChatMessages.body}, ${wgChatMessages.imageUrl}, '[deleted]')`,
+	},
+	event: {
+		table: wgEvents,
+		text: sql<string>`concat_ws(' / ', ${wgEvents.title}, ${wgEvents.location}, ${wgEvents.description})`,
 	},
 };
 

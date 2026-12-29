@@ -9,7 +9,7 @@ const fr: NativeMessages = {
 	monthDone: '{count, plural, one {# faite} many {# faites} other {# faites}}',
 	switchFlat: 'Changer de coloc',
 	openWeb: 'Plus d’options dans le navigateur',
-	openWebHint: 'Calendrier, réserves et plus',
+	openWebHint: 'Réserves, frais fixes et plus',
 	remove: 'Retirer',
 	shoppingEmpty: 'Qu’est-ce qui vous manque\u00a0?',
 	shoppingEmptyHint:

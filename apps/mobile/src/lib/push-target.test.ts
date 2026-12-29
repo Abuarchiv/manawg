@@ -31,6 +31,14 @@ test('a notification about the noticeboard leads to its post', () => {
 	assert.deepEqual(pushTarget('/wg/ABC/pinboard'), { code: 'ABC', route: '/' });
 });
 
+test('a notification about an event opens it, and the plan when it is gone', () => {
+	assert.deepEqual(pushTarget('/wg/ABC/calendar?highlight=e-1'), {
+		code: 'ABC',
+		route: '/event/e-1',
+	});
+	assert.deepEqual(pushTarget('/wg/ABC/calendar'), { code: 'ABC', route: '/chores' });
+});
+
 test('without an entry it leads to the tab, and to the start for a page the app lacks', () => {
 	const route = (url: string) => pushTarget(url)?.route;
 	assert.equal(route('/wg/ABC/shopping?highlight=s-1'), '/shopping');

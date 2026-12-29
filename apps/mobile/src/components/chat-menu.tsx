@@ -25,7 +25,7 @@ export type MenuAction = {
 
 export type ChatMenuContent = {
 	title: string;
-	text: string;
+	text?: string;
 	actions: readonly MenuAction[];
 	/** Only a chat message has them. */
 	reactions?: readonly ReactionSummary[];
@@ -37,7 +37,7 @@ export type ChatMenuContent = {
 
 const NO_REACTIONS: readonly ReactionSummary[] = [];
 
-/** Everything one can do with a message or a post, in a sheet from below: the emojis, then the actions. */
+/** What one can do with a message, a post or on a page, in a sheet from below: the emojis, then the actions. */
 export function ChatMenu({
 	content,
 	people,
@@ -101,9 +101,11 @@ export function ChatMenu({
 								<Typography variant="strong" accessibilityRole="header">
 									{shown.title}
 								</Typography>
-								<Typography variant="meta" color="mutedForeground" numberOfLines={2}>
-									{shown.text}
-								</Typography>
+								{shown.text ? (
+									<Typography variant="meta" color="mutedForeground" numberOfLines={2}>
+										{shown.text}
+									</Typography>
+								) : null}
 							</View>
 							{onReact ? (
 								<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

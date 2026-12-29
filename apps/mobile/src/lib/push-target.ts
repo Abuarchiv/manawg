@@ -8,18 +8,20 @@ export type PushTarget = {
 		| '/chat'
 		| `/chore/${string}`
 		| `/expense/${string}`
-		| `/post/${string}`;
+		| `/post/${string}`
+		| `/event/${string}`;
 	/** The chat message it is about. */
 	message?: string;
 };
 
-/** Pages of the web app that have a tab here; reminders are about money. */
+/** Pages of the web app that have a tab here; reminders are about money, events are on the plan. */
 const TABS = new Map<string, PushTarget['route']>([
 	['chores', '/chores'],
 	['shopping', '/shopping'],
 	['expenses', '/expenses'],
 	['reminders', '/expenses'],
 	['chat', '/chat'],
+	['calendar', '/chores'],
 ]);
 
 /** Where a tap on a notification leads: the flat and the page; null for anything but a flat's page. */
@@ -31,6 +33,7 @@ export function pushTarget(url: string): PushTarget | null {
 	if (/^[\w-]+$/.test(id)) {
 		if (page === 'expenses') return { code, route: `/expense/${id}` };
 		if (page === 'chores') return { code, route: `/chore/${id}` };
+		if (page === 'calendar') return { code, route: `/event/${id}` };
 	}
 	const post = page === 'pinboard' && /^announcement-([\w-]+)$/.exec(fragment)?.[1];
 	if (post) return { code, route: `/post/${post}` };

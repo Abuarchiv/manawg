@@ -53,12 +53,18 @@ export function MonthPicker({
 	onChange,
 	min,
 	max,
+	markOf,
+	onMonth,
 }: {
 	/** The chosen day as `YYYY-MM-DD`; it may lie outside the days on offer. */
 	value: string;
 	onChange: (day: string) => void;
 	min?: string;
 	max?: string;
+	/** What is on a day, for a dot below its number. */
+	markOf?: (day: string) => { events: number; chores: number };
+	/** The month turned to, as `YYYY-MM`. */
+	onMonth?: (month: string) => void;
 }) {
 	const t = useT();
 	const colors = useColors();
@@ -78,6 +84,7 @@ export function MonthPicker({
 				onPress={() => {
 					tapFeedback();
 					setMonth(target);
+					onMonth?.(target);
 				}}
 				style={[styles.turn, beyond ? { opacity: 0.3 } : null]}
 			>
@@ -121,11 +128,21 @@ export function MonthPicker({
 						if (!day) return <View key={index} style={styles.day} />;
 						const off = (min !== undefined && day < min) || (max !== undefined && day > max);
 						const selected = day === value;
+						const mark = markOf?.(day);
+						const date = longDay.format(noon(day));
 						return (
 							<Tappable
 								key={day}
 								accessibilityRole="button"
-								accessibilityLabel={longDay.format(noon(day))}
+								accessibilityLabel={
+									mark
+										? t('events.month.dayLabel', {
+												date,
+												events: mark.events,
+												hasChores: mark.chores > 0 ? 'yes' : 'no',
+											})
+										: date
+								}
 								accessibilityState={{ selected, disabled: off }}
 								disabled={off}
 								onPress={() => {
@@ -152,6 +169,20 @@ export function MonthPicker({
 									>
 										{Number(day.slice(8))}
 									</Typography>
+									{mark && mark.events + mark.chores > 0 ? (
+										<View
+											style={[
+												styles.mark,
+												{
+													backgroundColor: selected
+														? colors.onBrand
+														: mark.events > 0
+															? colors.foreground
+															: colors.mutedForeground,
+												},
+											]}
+										/>
+									) : null}
 								</View>
 							</Tappable>
 						);
@@ -175,4 +206,5 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
+	mark: { position: 'absolute', bottom: 3, width: 4, height: 4, borderRadius: 2 },
 });

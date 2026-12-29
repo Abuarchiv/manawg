@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { berlinDayKey } from '@/core/utils/berlin-day';
@@ -13,10 +13,13 @@ import { type PlanDay, planWeeks } from '@/features/chores/chore-week';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { STARTER_CHORES } from '@/features/chores/components/constants';
-import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import { STANDALONE } from '@/shared/i18n/standalone';
 import { choreThing } from '@/shared/things';
+import { ChatMenu, type ChatMenuContent } from '~/components/chat-menu';
 import { ChoreRow, QuietChoreRow } from '~/components/chore-row';
+import { DayList } from '~/components/day-list';
+import { EventRow } from '~/components/event-row';
 import { Glyph } from '~/components/glyph';
 import { QuietCard } from '~/components/lead';
 import { Moving } from '~/components/motion';
@@ -28,6 +31,7 @@ import { Button, MemberAvatar, Row, RowWords, Typography } from '~/components/ui
 import { dayTitle, WeekStrip } from '~/components/week-strip';
 import { cadenceText } from '~/lib/chore-text';
 import { opening, shortDay } from '~/lib/day-label';
+import { datesByDay, datesOn, type EventDate } from '~/lib/event-dates';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useChores, useMembers } from '~/lib/queries';
@@ -35,6 +39,7 @@ import { useFlat } from '~/lib/session';
 import { FACE, useColors } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
 import { useToday } from '~/lib/use-today';
+import { useUpcomingEvents } from '~/lib/use-upcoming-events';
 
 /** "Next" covers this many days; what is planned for later is one tap away. */
 const NEAR_DAYS = 7;
@@ -44,10 +49,6 @@ const FEW_LATER = 2;
 const FIRST_ROWS = 5;
 
 const monthName = dateTimeFormat(locale, { month: 'long', timeZone: 'Europe/Berlin' });
-const weekday = dateTimeFormat(locale, {
-	weekday: 'short',
-	timeZone: 'Europe/Berlin',
-});
 
 export default function Chores() {
 	const t = useT();
@@ -55,6 +56,8 @@ export default function Chores() {
 	const chores = useChores();
 	const members = useMembers();
 	const completion = useCompleteChore();
+	const { query: events, dates } = useUpcomingEvents();
+	const [adding, setAdding] = useState(false);
 	const [day, setDay] = useState<string | null>(null);
 	/** The week strip shows the next week. */
 	const [turned, setTurned] = useState(false);
@@ -63,59 +66,110 @@ export default function Chores() {
 	const [thisWeek = [], nextWeek = []] = planWeeks(all, chores.data?.weekCompletions, today);
 	const week = turned ? nextWeek : thisWeek;
 	const picked = week.find(({ key }) => key === day);
+	const todayKey = berlinDayKey(new Date(today));
+	const byDay = datesByDay(dates, todayKey);
+	/** The days on the strip with all that is on them: a visit is on every day it lasts. */
+	const onDay = new Map(
+		week.flatMap(({ key }) => {
+			const here = datesOn(dates, key);
+			return here.length > 0 ? [[key, here] as const] : [];
+		}),
+	);
+	const forDay = picked && picked.key >= todayKey ? picked.key : undefined;
+	const add: ChatMenuContent = {
+		title: t('shell.create.label'),
+		actions: [
+			{
+				icon: 'check',
+				label: t('shell.create.chore'),
+				onPress: () =>
+					router.push({ pathname: '/new-chore', params: forDay ? { dueDay: forDay } : {} }),
+			},
+			{
+				icon: 'calendar',
+				label: t('shell.create.event'),
+				onPress: () =>
+					router.push({ pathname: '/new-event', params: forDay ? { day: forDay } : {} }),
+			},
+		],
+	};
 
 	return (
 		<Screen
 			title={t('shell.nav.plan')}
-			main={{ label: t('chores.page.add'), onPress: () => router.push('/new-chore') }}
-			queries={[chores, members]}
+			main={{ label: t('shell.create.label'), onPress: () => setAdding(true) }}
+			queries={[chores, members, events]}
 			loadError={{ key: 'chores.load.plan' }}
 			skeleton={<ChoresSkeleton />}
 		>
-			{() =>
-				all.length === 0 ? (
-					<EmptyPlan />
-				) : (
-					<>
-						<WeekStrip
-							days={week}
-							selected={day}
-							onSelect={(key) => setDay(key === day ? null : key)}
-							turned={turned}
-							onTurn={(next) => {
-								setDay(null);
-								setTurned(next);
-							}}
-						/>
-						<LayoutAnimationConfig skipEntering>
-							{picked ? (
-								<PickedDay day={picked} completion={completion} onShowAll={() => setDay(null)} />
-							) : turned ? (
-								<PickedWeek
-									week={week}
-									completion={completion}
-									onShowAll={() => setTurned(false)}
-								/>
-							) : (
-								<Plan
-									chores={all}
-									done={
-										thisWeek.find(({ key }) => key === berlinDayKey(new Date(today)))?.done ?? []
-									}
-									today={today}
-									completion={completion}
-								/>
-							)}
-						</LayoutAnimationConfig>
-						<MonthDone counts={chores.data?.monthCompletions ?? {}} />
-					</>
-				)
-			}
+			{() => (
+				<>
+					{all.length + byDay.size === 0 ? (
+						<EmptyPlan />
+					) : (
+						<>
+							<WeekStrip
+								days={week}
+								selected={day}
+								onSelect={(key) => setDay(key === day ? null : key)}
+								turned={turned}
+								onTurn={(next) => {
+									setDay(null);
+									setTurned(next);
+								}}
+								onMonth={() => router.push('/calendar')}
+								eventDays={new Set(onDay.keys())}
+							/>
+							<LayoutAnimationConfig skipEntering>
+								{picked ? (
+									<PickedDay
+										day={picked}
+										events={onDay}
+										completion={completion}
+										onShowAll={() => setDay(null)}
+									/>
+								) : turned ? (
+									<PickedWeek
+										week={week}
+										events={onDay}
+										completion={completion}
+										onShowAll={() => setTurned(false)}
+									/>
+								) : (
+									<Plan
+										chores={all}
+										events={byDay}
+										done={thisWeek.find(({ key }) => key === todayKey)?.done ?? []}
+										today={today}
+										completion={completion}
+									/>
+								)}
+							</LayoutAnimationConfig>
+							<MonthDone counts={chores.data?.monthCompletions ?? {}} />
+						</>
+					)}
+					<ChatMenu
+						content={adding ? add : null}
+						people={[]}
+						viewerId=""
+						onClose={() => setAdding(false)}
+					/>
+				</>
+			)}
 		</Screen>
 	);
 }
 
 type Completion = ReturnType<typeof useCompleteChore>;
+type Events = ReadonlyMap<string, EventDate[]>;
+
+function EventRows({ events, day }: { events: Events; day: string }) {
+	return events.get(day)?.map((date) => (
+		<Moving key={`${date.eventId}-${date.startsAt}`}>
+			<EventRow date={date} day={day} />
+		</Moving>
+	));
+}
 
 /** The rows of a list of chores; `lead` is the one that stands out as a strip. */
 function Rows({
@@ -182,11 +236,13 @@ function useDoneByMe() {
 
 /** Everything on one day of the week: what is due, what was done and what the rhythm will bring. */
 function DayRows({
-	day: { due, done, expected },
+	day: { key, due, done, expected },
+	events,
 	completion,
 	dated = false,
 }: {
 	day: PlanDay<Chore>;
+	events: Events;
 	completion: Completion;
 	dated?: boolean;
 }) {
@@ -194,6 +250,7 @@ function DayRows({
 	return (
 		<View>
 			<Rows completion={completion} chores={due} dated={dated} />
+			<EventRows events={events} day={key} />
 			<DoneRows completion={completion} chores={done} />
 			{expected.map((chore) => (
 				<Moving key={`expected-${chore.id}`}>
@@ -207,28 +264,17 @@ function DayRows({
 	);
 }
 
-/** The days below each other, each with its date on the left of what is on it. */
-function DayList({ days }: { days: { key: string; rows: ReactNode }[] }) {
-	return (
-		<View style={{ gap: 8 }}>
-			{days.map(({ key, rows }) => (
-				<View key={key} style={{ flexDirection: 'row', gap: 14 }}>
-					{key ? <DayLeaf dayKey={key} /> : null}
-					<View style={{ flex: 1, minWidth: 0 }}>{rows}</View>
-				</View>
-			))}
-		</View>
-	);
-}
-
 /** Today, what is still open and what comes next, the days of the coming ones on the left. */
 function Plan({
 	chores,
+	events,
 	done,
 	today,
 	completion,
 }: {
 	chores: Chore[];
+	/** Every event once, on the day it begins. */
+	events: Events;
 	/** What was done today. */
 	done: Chore[];
 	/** A moment of today, see `useToday`. */
@@ -251,23 +297,36 @@ function Plan({
 	const dueToday = group('today');
 	const overdue = group('overdue');
 	const planned = group('next').filter((chore) => chore !== next);
-	const quiet = dueToday.length + done.length === 0;
+	const todayKey = berlinDayKey(new Date(today));
+	const eventsToday = events.get(todayKey)?.length ?? 0;
+	const quiet = dueToday.length + done.length + eventsToday === 0;
 	const nothingForMe = (!first || next) && !done.some(doneByMe);
-	const days = [...new Set(planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)))].sort((a, b) =>
-		(a || 'z').localeCompare(b || 'z'),
-	);
+	const days = [
+		...new Set([
+			...planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)),
+			...[...events.keys()].filter((key) => key !== todayKey),
+		]),
+	].sort((a, b) => (a || 'z').localeCompare(b || 'z'));
 	const isLater = (key: string) =>
 		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, today) ?? 0) > NEAR_DAYS;
 	const near = days.filter((key) => !isLater(key));
 	const later = days.filter(isLater);
 	const plannedOn = (key: string) =>
 		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key);
-	const laterCount = later.reduce((sum, key) => sum + plannedOn(key).length, 0);
+	const laterCount = later.reduce(
+		(sum, key) => sum + plannedOn(key).length + (events.get(key)?.length ?? 0),
+		0,
+	);
 	const dayList = (keys: string[]) => (
 		<DayList
 			days={keys.map((key) => ({
 				key,
-				rows: <Rows completion={completion} chores={plannedOn(key)} dated={key !== ''} />,
+				rows: (
+					<>
+						<Rows completion={completion} chores={plannedOn(key)} dated={key !== ''} />
+						<EventRows events={events} day={key} />
+					</>
+				),
 			}))}
 		/>
 	);
@@ -281,6 +340,7 @@ function Plan({
 						) : (
 							<View>
 								<Rows completion={completion} chores={dueToday} lead={lead} />
+								<EventRows events={events} day={todayKey} />
 								<DoneRows completion={completion} chores={done} />
 							</View>
 						)}
@@ -321,33 +381,18 @@ function Plan({
 	);
 }
 
-/** The day once, on the left of everything that falls due on it. */
-function DayLeaf({ dayKey }: { dayKey: string }) {
-	const date = new Date(`${dayKey}T12:00:00Z`);
-	return (
-		<View
-			accessible
-			accessibilityLabel={`${weekday.format(date)} ${Number(dayKey.slice(8))}`}
-			style={{ minWidth: 28, paddingTop: 10, alignItems: 'center' }}
-		>
-			<Typography variant="meta" color="mutedForeground" style={{ fontSize: 12, lineHeight: 16 }}>
-				{shortWeekday(date, locale, 'Europe/Berlin')}
-			</Typography>
-			<Typography variant="strong">{Number(dayKey.slice(8))}</Typography>
-		</View>
-	);
-}
-
-const isFree = ({ due, done, expected }: PlanDay<Chore>) =>
-	due.length + done.length + expected.length === 0;
+const isFree = ({ key, due, done, expected }: PlanDay<Chore>, events: Events) =>
+	due.length + done.length + expected.length === 0 && !events.has(key);
 
 /** Only what is on the day picked in the week. */
 function PickedDay({
 	day,
+	events,
 	completion,
 	onShowAll,
 }: {
 	day: PlanDay<Chore>;
+	events: Events;
 	completion: Completion;
 	onShowAll: () => void;
 }) {
@@ -361,7 +406,7 @@ function PickedDay({
 				action={t('chores.page.showAll')}
 				onAction={onShowAll}
 			>
-				{isFree(day) ? (
+				{isFree(day, events) ? (
 					<>
 						<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
 						{day.key >= berlinDayKey(new Date(today)) ? (
@@ -374,7 +419,7 @@ function PickedDay({
 						) : null}
 					</>
 				) : (
-					<DayRows day={day} completion={completion} />
+					<DayRows day={day} events={events} completion={completion} />
 				)}
 			</Section>
 		</Moving>
@@ -384,10 +429,12 @@ function PickedDay({
 /** Only what is on the days of the next week, once the strip was turned to it. */
 function PickedWeek({
 	week,
+	events,
 	completion,
 	onShowAll,
 }: {
 	week: PlanDay<Chore>[];
+	events: Events;
 	completion: Completion;
 	onShowAll: () => void;
 }) {
@@ -395,7 +442,7 @@ function PickedWeek({
 	const [from = '', to = ''] = [week[0]?.key, week.at(-1)?.key].map(
 		(key) => key && shortDay(`${key}T12:00:00Z`),
 	);
-	const filled = week.filter((day) => !isFree(day));
+	const filled = week.filter((day) => !isFree(day, events));
 	return (
 		<Moving>
 			<Section
@@ -410,7 +457,7 @@ function PickedWeek({
 					<DayList
 						days={filled.map((day) => ({
 							key: day.key,
-							rows: <DayRows dated day={day} completion={completion} />,
+							rows: <DayRows dated day={day} events={events} completion={completion} />,
 						}))}
 					/>
 				)}
