@@ -200,7 +200,7 @@ function ReceiptRow({
 					const description =
 						words.length > 0
 							? t('shopping.receipt.description', { names: words.slice(0, NAMED).join(', ') })
-							: '';
+							: t('expenses.categories.groceries');
 					onOpen(description);
 					router.push({
 						pathname: '/new-expense',

@@ -9,6 +9,7 @@ import { errorFeedback } from '~/lib/haptics';
 import { forgetHiddenMembers } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
 import { useSession } from '~/lib/session';
+import { useIsOpen } from '~/lib/use-is-open';
 
 /** Small letters and an "i" without its Turkish dot count as well. */
 const folded = (word: string) => word.trim().toUpperCase().replaceAll('İ', 'I');
@@ -29,6 +30,7 @@ function deleteError(error: unknown): MessageKey {
 export default function DeleteAccount() {
 	const t = useT();
 	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	const { state, deleteAccount, refresh } = useSession();
 	const [typed, setTyped] = useState('');
 	const [error, setError] = useState<MessageKey | null>(null);
@@ -53,7 +55,9 @@ export default function DeleteAccount() {
 			});
 		} catch (cause) {
 			errorFeedback();
-			setError(deleteError(cause));
+			const problem = deleteError(cause);
+			if (!isOpen()) return show({ text: t(problem) });
+			setError(problem);
 			setBusy(false);
 		}
 	}
