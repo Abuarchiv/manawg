@@ -106,10 +106,10 @@ function TodayRow({
 				: item.kind === 'debt'
 					? () => router.navigate('/expenses')
 					: item.kind === 'announcement' && item.entityId
-						? () => router.push(`/post/${item.entityId}`)
+						? () => router.navigate(`/post/${item.entityId}`)
 						: date
 							? () =>
-									router.push({
+									router.navigate({
 										pathname: '/event/[id]',
 										params: { id: date.eventId, start: date.startsAt },
 									})
