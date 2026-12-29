@@ -11,6 +11,9 @@ import posthog from '@/shared/lib/analytics';
  */
 export function FunnelBeacon() {
 	useEffect(() => {
+		// Google was cancelled or a mailed link no longer works; the page says so.
+		if (new URLSearchParams(window.location.search).get('error') === 'auth_callback')
+			posthog.capture('auth_failed', { step: 'callback', code: 'auth_callback' });
 		const marker = readFunnelMarker(document.cookie);
 		if (!marker) return;
 		// biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is missing in Firefox; the helper builds the fixed value.

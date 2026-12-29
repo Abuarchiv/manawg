@@ -12,6 +12,9 @@ const CONVERSION_EVENTS = [
 	'wg_created',
 	'wg_joined',
 	'signup_started',
+	'signup_form_used',
+	'google_started',
+	'auth_failed',
 	'signup_submitted',
 	'signup_confirmed',
 	'login_completed',
@@ -28,6 +31,8 @@ const CONVERSION_EVENTS = [
 	'invite_step_shown',
 	'invite_step_shared',
 	'invite_step_skipped',
+	'invite_sheet_shared',
+	'invite_share_cancelled',
 ];
 /** Everything that may leave the browser. */
 const EVENTS = new Set([
@@ -38,6 +43,7 @@ const EVENTS = new Set([
 	'error_shown',
 	'pwa_installed',
 	'push_enabled',
+	'prompt_step',
 ]);
 
 type CaptureProperties = Record<string, unknown>;
@@ -53,7 +59,13 @@ function eventProperties(event: string, given: CaptureProperties): CaptureProper
 		case 'invite_join_failed':
 			// An API error code (`invite_expired`, `name_taken`, ...) is lowercase snake case.
 			return { code: checked(given.code, /^[a-z0-9_]{1,40}$/, 'other') };
+		case 'auth_failed':
+			return {
+				step: checked(given.step, /^(google|callback|code_request|code_verify|password)$/),
+				code: checked(given.code, /^[a-z0-9_]{1,40}$/, 'other'),
+			};
 		case 'solo_invite_shared':
+		case 'invite_sheet_shared':
 			return { method: checked(given.method, /^(share|copy)$/, 'copy') };
 		case 'invite_card_shared':
 		case 'invite_step_shared':
@@ -65,6 +77,11 @@ function eventProperties(event: string, given: CaptureProperties): CaptureProper
 					/^(expenses|settlement|recurring|chores|shopping|supplies|pinboard|chat|calendar|import)$/,
 				),
 				action: checked(given.action, /^(create|update|delete|complete)$/),
+			};
+		case 'prompt_step':
+			return {
+				prompt: checked(given.prompt, /^(push|install)$/),
+				step: checked(given.step, /^(shown|opened|accepted|dismissed|blocked)$/),
 			};
 		case 'error_shown':
 			return { boundary: checked(given.boundary, /^(global|root|wg-[a-z]{1,16})$/) };

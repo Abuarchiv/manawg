@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { CloseIcon } from '@/components/ui/icons';
 import { useHasToasts } from '@/components/ui/Toast';
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
+import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import {
 	type BeforeInstallEvent,
@@ -129,14 +130,20 @@ export function InstallPrompt() {
 	// shown (invisible, not unmounted: it keeps its reserved room, so the page does not jump).
 	const toastOpen = useHasToasts();
 	const promptRef = useRef<HTMLDivElement>(null);
+	const countedRef = useRef(false);
 	// The prompt is fixed and covers the page end (legal links, last cards). While it is
 	// shown, publish its height so the app frame reserves that room (see globals.css 1c).
 	useLayoutEffect(() => {
 		const el = promptRef.current;
 		if (!visible || !el) return;
 		const root = document.documentElement;
-		const publish = () =>
+		const publish = () => {
 			root.style.setProperty('--install-prompt-space', `${el.offsetHeight + PROMPT_GAP_PX}px`);
+			// Without a height it still waits for the invitation card.
+			if (countedRef.current || el.offsetHeight === 0) return;
+			countedRef.current = true;
+			posthog.capture('prompt_step', { prompt: 'install', step: 'shown' });
+		};
 		publish();
 		const observer = new ResizeObserver(publish);
 		observer.observe(el);
@@ -160,7 +167,9 @@ export function InstallPrompt() {
 
 	const install = async () => {
 		const result = await triggerInstall();
-		if (result !== 'unavailable') dismiss();
+		if (result === 'unavailable') return;
+		posthog.capture('prompt_step', { prompt: 'install', step: result });
+		dismiss();
 	};
 
 	if (!visible) return null;
@@ -233,7 +242,10 @@ export function InstallPrompt() {
 					</div>
 					<Button
 						type="button"
-						onClick={dismiss}
+						onClick={() => {
+							posthog.capture('prompt_step', { prompt: 'install', step: 'dismissed' });
+							dismiss();
+						}}
 						variant="ghost"
 						size="icon-sm"
 						aria-label={t('dismiss')}

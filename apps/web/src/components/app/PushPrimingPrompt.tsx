@@ -163,11 +163,16 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 				// The pressed button goes away; focus moves on to the one that stays.
 				cardRef.current?.querySelector<HTMLElement>('button:last-child')?.focus();
 				setBlocked(true);
+				posthog.capture('prompt_step', { prompt: 'push', step: 'blocked' });
 			} else setActivationError(message(formatPushActivationError(err)));
 		} finally {
 			setBusy(false);
 		}
 	}
+
+	useEffect(() => {
+		if (visible) posthog.capture('prompt_step', { prompt: 'push', step: 'shown' });
+	}, [visible]);
 
 	if (!visible) return null;
 
@@ -212,7 +217,10 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 					variant="ghost"
 					size="lg"
 					type="button"
-					onClick={hideCard}
+					onClick={() => {
+						if (!blocked) posthog.capture('prompt_step', { prompt: 'push', step: 'dismissed' });
+						hideCard();
+					}}
 					className="flex-auto px-[16px] text-[min(1rem,7vw)] whitespace-nowrap"
 				>
 					{t('dismiss')}

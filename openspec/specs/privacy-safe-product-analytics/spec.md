@@ -70,6 +70,24 @@ The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `si
 - **WHEN** `/auth/callback` establishes a session
 - **THEN** the page it redirects to sends `signup_confirmed` or `login_completed` exactly once and the one-shot marker cookie is deleted. The cookie `manawg_funnel` lives two minutes, holds only the step name and carries no identifier
 
+### Requirement: Where people stop
+The app SHALL capture `signup_form_used` for the first input on the sign-up form, once per page session, and `google_started` when somebody taps the Google button to sign in or up. It SHALL capture `auth_failed` when a sign-in or sign-up request fails, with a `step` (`google`, `code_request`, `code_verify`, `password`, or `callback` for the page an external sign-in or a mailed link fails back to) and the API error `code` under the rules of `invite_join_failed`. It SHALL capture `prompt_step` with a `prompt` (`push` or `install`) and a `step` (`shown`, `opened`, `accepted`, `dismissed` or `blocked`). The address, the name, the mailed code and the password never go along.
+
+#### Scenario: A mailed code is wrong
+- **WHEN** the server rejects the typed code
+- **THEN** `auth_failed` is captured with `step` `code_verify` and the error code, without the typed code or the address
+
+#### Scenario: A field is left empty
+- **WHEN** the form refuses the input before a request is made
+- **THEN** no `auth_failed` event is captured
+
+#### Scenario: The install card waits
+- **WHEN** the install card is held back behind the invitation card
+- **THEN** `prompt_step` `shown` is captured only once the card is visible
+
+### Requirement: Sharing from the settings and cancelled shares
+The invite sheet in the settings SHALL capture `invite_sheet_shared` with the `method` `share` or `copy` for every successful hand-on of the link. Closing a share sheet without sharing SHALL capture `invite_share_cancelled` without properties, wherever it was opened.
+
 ### Requirement: Invite step events
 The invite step shown right after creating a WG SHALL capture `invite_step_shown` once its invite link is ready, `invite_step_shared` for every successful hand-on of the link, and `invite_step_skipped` when the creator goes to the flat without one. The only property is the `method` of `invite_step_shared`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard) or `whatsapp` (WhatsApp link tapped); any other value is sent as `copy`.
 

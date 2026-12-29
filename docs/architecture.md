@@ -340,15 +340,16 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `surface`, language and app version. The first page view and the funnel steps also name the
   referring domain and the campaign tags of the entry link. Besides `$pageview`, `$web_vitals`
   (once per page load), `feature_used` (feature and action of a successful write, derived in
-  `apiFetch` by `shared/lib/feature-used.ts`), `error_shown`, `pwa_installed` and `push_enabled`,
+  `apiFetch` by `shared/lib/feature-used.ts`), `error_shown`, `pwa_installed`, `push_enabled` and
+  `prompt_step` (what became of the push offer and the install card),
   the sender allows only the activation and funnel steps
-  (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
+  (`signup_started`, `signup_form_used`, `google_started`, `auth_failed`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
   `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`, `solo_invite_shared`,
-  `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`). No
+  `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`, `invite_sheet_shared`, `invite_share_cancelled`). No
   URL or caller property goes along; in the page path, WG codes and invite tokens are replaced by
-  `[code]` / `[token]`. The extra properties of the funnel steps are the API error code of `invite_join_failed` (lowercase snake
-  case, otherwise `other`), the `method` of `invite_card_shared` and `invite_step_shared`
-  (`share`, `copy` or `whatsapp`) and the `method` of `solo_invite_shared` (`share` or `copy`); any
+  `[code]` / `[token]`. The extra properties of the funnel steps are the API error code of `invite_join_failed` and `auth_failed` (lowercase snake
+  case, otherwise `other`), the `step` of `auth_failed`, the `method` of `invite_card_shared` and `invite_step_shared`
+  (`share`, `copy` or `whatsapp`) and the `method` of `solo_invite_shared` and `invite_sheet_shared` (`share` or `copy`); any
   other method is sent as `copy`. The invite card on the WG
   home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy or a
   WhatsApp tap, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
@@ -357,7 +358,7 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   the flat without one; a cancelled share sheet or failed copy sends nothing. Showing the QR code
   sends nothing either, but the step then no longer counts as skipped. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
   cookie that holds only the step name; `FunnelBeacon` reads it once, deletes it and sends the
-  event. Events wait for the SDK's idle-time init instead of being dropped, so the path of an event sent early can be the page the visitor has moved on to (fine for step counts, not for per-path breakdowns). `first_expense_created` means the first expense this device sees (empty list), `first_shopping_item_added` the first item on a loaded, empty shopping list and `first_chore_completed` the first completion on a plan where no chore shows a last completion yet; all three can repeat per device and miss entries queued offline. `signup_started` fires once per page session when the sign-up form is first shown. Preview deployments,
+  event. Events are sent at once. `first_expense_created` means the first expense this device sees (empty list), `first_shopping_item_added` the first item on a loaded, empty shopping list and `first_chore_completed` the first completion on a plan where no chore shows a last completion yet; all three can repeat per device and miss entries queued offline. `signup_started` fires once per page session when the sign-up form is first shown. Preview deployments,
   loopback hosts and automated browsers (`navigator.webdriver`) send nothing.
   `scripts/check-analytics-privacy.mjs` enforces this in CI.
 - **Boot report**: `instrumentation.ts` runs `checkEnv` and logs `[env] MISSING REQUIRED` /

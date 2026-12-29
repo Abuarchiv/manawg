@@ -49,7 +49,8 @@ settled.
   - Screen readers say errors and results out loud.
 - With analytics or error reporting turned on, both now tell more and send less code: the
   analytics SDK is gone, and the events add browser, system, device class, language, used features,
-  loading times and error screens. Error reports name a fixed reason instead of a blank message,
+  loading times, error screens and where people give up on signing in, inviting, notifications and
+  installing. Error reports name a fixed reason instead of a blank message,
   and the server measures how long requests and queries take. Still no cookies, no identifiers and
   no content.
 

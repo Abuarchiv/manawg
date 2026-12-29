@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Drawer, DrawerClose, DrawerContent } from '@/components/ui/drawer';
 import { DownloadIcon, MoreVerticalIcon, ShareIcon } from '@/components/ui/icons';
 import { SheetBar } from '@/components/wg/SheetBar';
+import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import {
 	type BeforeInstallEvent,
@@ -71,7 +72,10 @@ export function InstallButton({ variant = 'outline', className, label }: Props) 
 		// iOS has no install API and other browsers may not offer one now: show the steps instead.
 		const result = event && platform !== 'ios' ? await triggerInstall() : 'unavailable';
 		if (result === 'accepted') setInstalled(true);
-		else if (result === 'unavailable') setStepsOpen(true);
+		else if (result === 'unavailable') {
+			posthog.capture('prompt_step', { prompt: 'install', step: 'opened' });
+			setStepsOpen(true);
+		}
 	};
 
 	return (

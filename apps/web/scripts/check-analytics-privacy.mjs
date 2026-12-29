@@ -14,11 +14,14 @@ const [createFlow, joinFlow, invitePage, pwa] = await Promise.all([
 const onboarding = createFlow + joinFlow;
 
 // Activation and funnel steps beyond $pageview. Only invite_join_failed (a code),
-// invite_card_shared and invite_step_shared (a share method) carry a property.
+// auth_failed (a step and a code), invite_card_shared and invite_step_shared (a share method) carry a property.
 const PRODUCT_EVENTS = [
 	'wg_created',
 	'wg_joined',
 	'signup_started',
+	'signup_form_used',
+	'google_started',
+	'auth_failed',
 	'signup_submitted',
 	'signup_confirmed',
 	'login_completed',
@@ -35,11 +38,14 @@ const PRODUCT_EVENTS = [
 	'invite_step_shown',
 	'invite_step_shared',
 	'invite_step_skipped',
+	'invite_sheet_shared',
+	'invite_share_cancelled',
 ];
 // The share methods each share event may report.
 const SHARE_METHODS = {
 	invite_card_shared: ['share', 'copy', 'whatsapp'],
 	solo_invite_shared: ['share', 'copy'],
+	invite_sheet_shared: ['share', 'copy'],
 	invite_step_shared: ['share', 'copy', 'whatsapp'],
 };
 const env = {
@@ -103,7 +109,7 @@ for (const event of PRODUCT_EVENTS) {
 				{
 					...common,
 					...campaign,
-					...(event === 'invite_join_failed' ? { code: 'other' } : {}),
+					...(['invite_join_failed', 'auth_failed'].includes(event) ? { code: 'other' } : {}),
 					...(event in SHARE_METHODS ? { method: 'copy' } : {}),
 				},
 			],
@@ -154,6 +160,16 @@ assert.deepEqual(own('error_shown', { boundary: 'wg-chat', message: secret }), {
 	boundary: 'wg-chat',
 });
 assert.deepEqual(own('error_shown', { boundary: secret }), {});
+assert.deepEqual(own('auth_failed', { step: 'code_verify', code: 'otp_expired', email: secret }), {
+	step: 'code_verify',
+	code: 'otp_expired',
+});
+assert.deepEqual(own('auth_failed', { step: secret, code: secret }), { code: 'other' });
+assert.deepEqual(own('prompt_step', { prompt: 'push', step: 'blocked', ...hostile }), {
+	prompt: 'push',
+	step: 'blocked',
+});
+assert.deepEqual(own('prompt_step', { prompt: secret, step: secret }), {});
 assert.deepEqual(own('pwa_installed', hostile), {});
 assert.deepEqual(own('push_enabled', hostile), {});
 
@@ -300,6 +316,10 @@ ALLOWED_CAPTURE_EVENTS.set('feature_used', 1);
 // Settings and the prompt on the home page; the silent renewal of a subscription does not count.
 ALLOWED_CAPTURE_EVENTS.set('push_enabled', 2);
 ALLOWED_CAPTURE_EVENTS.set('error_shown', 3);
+// Every failed request in core/auth/client.ts, and the page an external sign-in fails back to.
+ALLOWED_CAPTURE_EVENTS.set('auth_failed', 2);
+// Three steps of the push offer, three of the install card and the opened manual steps.
+ALLOWED_CAPTURE_EVENTS.set('prompt_step', 7);
 const srcDir = fileURLToPath(root);
 async function collectSourceFiles(dir) {
 	const entries = await readdir(dir, { withFileTypes: true });

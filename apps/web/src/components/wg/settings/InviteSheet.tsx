@@ -24,6 +24,7 @@ import { copyText } from '@/core/utils/clipboard';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
+import posthog from '@/shared/lib/analytics';
 
 const QR_SIZE = 156;
 const MAX_FACES = 5;
@@ -66,15 +67,23 @@ function InviteTicket({ link }: { link: InviteLink }) {
 	const copied = copiedId !== null && copiedId === invite?.id;
 	const flatmates = members.filter((member) => member.active);
 
+	const reportShared = (method: 'share' | 'copy') =>
+		posthog.capture('invite_sheet_shared', { method });
+
 	async function share({ url, expiresAt }: CreatedInvite): Promise<void> {
 		const outcome = await shareInvite(render(inviteShareMessage(wg.name, url, expiresAt)));
-		if (outcome === 'copied') toast.success(t('shared'));
+		if (outcome === 'shared') reportShared('share');
+		if (outcome === 'copied') {
+			reportShared('copy');
+			toast.success(t('shared'));
+		}
 		if (outcome === 'failed') toast.error(t('shareFailed'));
 	}
 
 	async function copy({ id, url }: CreatedInvite): Promise<void> {
 		if (await copyText(url)) {
 			setCopiedId(id);
+			reportShared('copy');
 			toast.success(t('copied'));
 		} else toast.error(t('copyFailed'));
 	}
