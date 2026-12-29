@@ -97,7 +97,7 @@ export default function Calendar() {
 					label={t('events.page.add')}
 					onPress={() => {
 						const day = picked ?? from;
-						router.push({ pathname: '/new-event', params: day > today ? { day } : {} });
+						router.navigate({ pathname: '/new-event', params: day > today ? { day } : {} });
 					}}
 				/>
 			}

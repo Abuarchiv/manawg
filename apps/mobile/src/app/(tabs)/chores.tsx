@@ -83,13 +83,13 @@ export default function Chores() {
 				icon: 'check',
 				label: t('shell.create.chore'),
 				onPress: () =>
-					router.push({ pathname: '/new-chore', params: forDay ? { dueDay: forDay } : {} }),
+					router.navigate({ pathname: '/new-chore', params: forDay ? { dueDay: forDay } : {} }),
 			},
 			{
 				icon: 'calendar',
 				label: t('shell.create.event'),
 				onPress: () =>
-					router.push({ pathname: '/new-event', params: forDay ? { day: forDay } : {} }),
+					router.navigate({ pathname: '/new-event', params: forDay ? { day: forDay } : {} }),
 			},
 		],
 	};
@@ -117,7 +117,7 @@ export default function Chores() {
 									setDay(null);
 									setTurned(next);
 								}}
-								onMonth={() => router.push('/calendar')}
+								onMonth={() => router.navigate('/calendar')}
 								eventDays={new Set(onDay.keys())}
 							/>
 							<LayoutAnimationConfig skipEntering>
@@ -511,7 +511,7 @@ function EmptyPlan() {
 			<Button
 				variant="plain"
 				label={t('events.page.month')}
-				onPress={() => router.push('/calendar')}
+				onPress={() => router.navigate('/calendar')}
 				leading={<Glyph name="calendar" size={18} color={colors.foreground} />}
 			/>
 		</>

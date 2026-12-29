@@ -31,7 +31,7 @@ export function EventRow({
 	return (
 		<Row
 			onPress={() =>
-				router.push({ pathname: '/event/[id]', params: { id: date.eventId, start: startsAt } })
+				router.navigate({ pathname: '/event/[id]', params: { id: date.eventId, start: startsAt } })
 			}
 		>
 			<ThingTile thing={eventThing(title, locale)} size={FACE.row} glyph="calendar" />

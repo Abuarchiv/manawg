@@ -172,7 +172,7 @@ function Details({
 							label={t('events.edit.edit')}
 							disabled={busy}
 							onPress={() =>
-								router.push({
+								router.navigate({
 									pathname: '/new-event',
 									params: { id: event.id, ...(date.recurring ? { start: date.startsAt } : {}) },
 								})
