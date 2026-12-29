@@ -47,7 +47,11 @@ function parseItem(value: unknown): OutboxItem | null {
 	};
 }
 
-/** The items as they were stored, without what does not look like one. */
+/**
+ * The items as they were stored, without what does not look like one.
+ *
+ * @public The native app keeps its outbox in a storage of its own.
+ */
 export function parseOutbox(items: unknown): OutboxItem[] {
 	return Array.isArray(items) ? items.map(parseItem).filter((item) => item !== null) : [];
 }
