@@ -114,6 +114,15 @@ test('Sentry strips personal data and WG codes from error events', async () => {
 	assert.equal(navigationBreadcrumb?.data?.body, undefined);
 	assert.equal(navigationBreadcrumb?.message, undefined);
 
+	for (const endpoint of [
+		'https://fcm.googleapis.com/fcm/send/dA1:APA91bDevice',
+		'https://web.push.apple.com/QOyl-Device',
+		'https://updates.push.services.mozilla.com/wpush/v2/Device',
+	]) {
+		const request = sanitizeSentryBreadcrumb({ category: 'http', data: { url: endpoint } });
+		assert.equal(request?.data?.url, new URL(endpoint).origin);
+	}
+
 	const calendarUrl =
 		'https://manawg.com/api/calendar/calendar-id/calendar-token?download=private#fragment';
 	assert.equal(

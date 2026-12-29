@@ -11,8 +11,13 @@ import posthog from '@/shared/lib/analytics';
  */
 export function FunnelBeacon() {
 	useEffect(() => {
-		// Google was cancelled or a mailed link no longer works; the page says so.
-		if (new URLSearchParams(window.location.search).get('error') === 'auth_callback')
+		// Google was cancelled or a mailed link no longer works; the page says so. The address keeps
+		// the error, so only the arrival counts and no reload or way back.
+		const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+		if (
+			new URLSearchParams(window.location.search).get('error') === 'auth_callback' &&
+			(!entry || entry.type === 'navigate')
+		)
 			posthog.capture('auth_failed', { step: 'callback', code: 'auth_callback' });
 		const marker = readFunnelMarker(document.cookie);
 		if (!marker) return;

@@ -267,7 +267,10 @@ export function sanitizeSentryBreadcrumb<T>(breadcrumb: T): T | null {
 	const data: Record<string, string> = {};
 	for (const key of ['url', 'from', 'to']) {
 		const value = crumb.data?.[key];
-		if (typeof value === 'string') data[key] = sanitizeUrl(value);
+		if (typeof value !== 'string') continue;
+		// `http` marks a request the server made; at a push service the path is the device's address.
+		data[key] =
+			crumb.category === 'http' && URL.canParse(value) ? new URL(value).origin : sanitizeUrl(value);
 	}
 
 	return {

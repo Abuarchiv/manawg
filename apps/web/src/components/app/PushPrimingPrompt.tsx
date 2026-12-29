@@ -27,6 +27,9 @@ import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
 
+/** The offer moves on the start page and mounts again; it counts once per page session. */
+let shownSent = false;
+
 function rememberDismissed(): void {
 	try {
 		safeLocalStorage()?.setItem(PUSH_PRIMING_DISMISS_KEY, String(Date.now()));
@@ -171,7 +174,9 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 	}
 
 	useEffect(() => {
-		if (visible) posthog.capture('prompt_step', { prompt: 'push', step: 'shown' });
+		if (!visible || shownSent) return;
+		shownSent = true;
+		posthog.capture('prompt_step', { prompt: 'push', step: 'shown' });
 	}, [visible]);
 
 	if (!visible) return null;

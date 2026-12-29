@@ -56,6 +56,7 @@ settled.
 
 ### Fixed
 
+- With error reporting turned on, a server report no longer carries the push address of a device.
 - A page translated by the browser no longer turns into the error screen when you sign in or sign
   up.
 
