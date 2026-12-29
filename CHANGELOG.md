@@ -11,8 +11,7 @@ settled.
 ### Added
 
 - The calendar shows who is away on the chosen day. A tap leads to the absences.
-- Before someone moves out, the app names the chores nobody is on afterwards and the fixed costs
-  that pause.
+- Before someone moves out, the app names the chores nobody is on afterwards.
 - A post with a line like "Password: …" offers to copy only the password.
 
 ### Changed

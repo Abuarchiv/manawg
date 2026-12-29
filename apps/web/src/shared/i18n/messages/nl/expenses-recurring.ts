@@ -88,7 +88,6 @@ export default {
 		interval: '{months, plural, =1 {elke maand} =12 {elk jaar} other {elke # maanden}}',
 		ownShare: 'Jouw deel {amount}',
 		withoutYou: 'Zonder jou',
-		movedOutWillPause: 'Vaste lasten die dan pauzeren: {titles}',
 		movedOutPaused:
 			'Gepauzeerd omdat een lid dat meedeelt in deze kosten is verhuisd. Pas de delen aan en hervat daarna.',
 		movedOutBlocked:

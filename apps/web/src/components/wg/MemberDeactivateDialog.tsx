@@ -18,7 +18,6 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { isRateLimited } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatMoney } from '@/core/utils/money';
-import { listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 
@@ -53,10 +52,6 @@ interface MemberDeactivateResponse {
 interface OpenBalancesResponse {
 	member: { id: string; name: string; active: boolean };
 	openBalances: OpenBalanceDto[];
-	/** Titles of the chores nobody is on afterwards. */
-	freedChores: string[];
-	/** Titles of the fixed costs that pause until their shares are changed. */
-	pausedCosts: string[];
 	/** The member gets a final overview by mail after moving out. */
 	finalMail: boolean;
 }
@@ -95,8 +90,6 @@ export function MemberDeactivateDialog({
 	const tSettings = useTranslations('settings');
 	const tCommon = useTranslations('common.errors');
 	const tPerson = useTranslations('common');
-	const tChores = useTranslations('chores.row');
-	const tCosts = useTranslations('expenses-recurring.row');
 	const mode = selfLeave ? 'leave' : 'moveOut';
 	const message = useMessage();
 	const locale = useLocale() as Locale;
@@ -106,8 +99,6 @@ export function MemberDeactivateDialog({
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadError] = useState(false);
 	const [openBalances, setOpenBalances] = useState<OpenBalanceDto[]>([]);
-	const [freedChores, setFreedChores] = useState<string[]>([]);
-	const [pausedCosts, setPausedCosts] = useState<string[]>([]);
 	const [finalMail, setFinalMail] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
@@ -126,8 +117,6 @@ export function MemberDeactivateDialog({
 			if (cancelled) return;
 			if (res.ok) {
 				setOpenBalances(res.data.openBalances);
-				setFreedChores(res.data.freedChores);
-				setPausedCosts(res.data.pausedCosts);
 				setFinalMail(res.data.finalMail);
 			} else {
 				setLoadError(true);
@@ -240,16 +229,6 @@ export function MemberDeactivateDialog({
 						</>
 					)}
 
-					{freedChores.length > 0 && (
-						<p className="text-muted-foreground text-meta [overflow-wrap:anywhere]">
-							{tChores('freed', { titles: listFormat(locale).format(freedChores) })}
-						</p>
-					)}
-					{pausedCosts.length > 0 && (
-						<p className="text-muted-foreground text-meta [overflow-wrap:anywhere]">
-							{tCosts('movedOutWillPause', { titles: listFormat(locale).format(pausedCosts) })}
-						</p>
-					)}
 					{!loading && !loadError && finalMail && (
 						<p className="text-muted-foreground text-meta">
 							{t('finalMail', { mode, name: member.name })}

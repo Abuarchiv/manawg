@@ -24,15 +24,14 @@ import { mailAvailable } from '@/core/mail/availability';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
 import { loadMemberOpenBalances } from '@/features/expenses/server/member-open-balances';
-import { loadMoveOutEffects } from '@/features/expenses/server/move-out-effects';
 import { sendMoveOutMail } from '@/features/expenses/server/move-out-mail';
 import { resolveMoveOutRecipient } from '@/features/expenses/server/move-out-recipient';
 import { MAX_MEMBERS_PER_WG, MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { isUniqueMemberNameViolation } from '../unique-name-violation';
 
 /**
- * GET returns the member plus their open balances, chores and fixed costs, so the
- * "Auszug" (move-out) confirmation can say what would be left hanging. This does not
+ * GET returns the member plus their open balances, so the "Auszug" (move-out)
+ * confirmation can warn about money that would be left hanging. This does not
  * block anything; the decision is to allow the move-out and merely surface it.
  */
 export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, { code, id }) => {
@@ -54,10 +53,7 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 		.limit(1);
 	if (!target) return notFound('member_not_found');
 
-	const [openBalances, effects] = await Promise.all([
-		loadMemberOpenBalances(wgId, id),
-		loadMoveOutEffects(wgId, id),
-	]);
+	const openBalances = await loadMemberOpenBalances(wgId, id);
 
 	return NextResponse.json({
 		member: {
@@ -66,7 +62,6 @@ export const GET = withWgRoute<{ id: string }>('members/[id] GET', async (req, {
 			active: target.deactivatedAt === null,
 		},
 		openBalances,
-		...effects,
 		finalMail: await willSendMoveOutMail(wgId, auth.member.memberId, target),
 	});
 });
