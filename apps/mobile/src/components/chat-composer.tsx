@@ -21,6 +21,7 @@ import { useT } from '~/lib/i18n';
 import { useNameInk } from '~/lib/people';
 import { hasBlockedWord } from '~/lib/text-filter';
 import { FACE, FIELD, FONT, TOUCH, useColors } from '~/lib/theme';
+import { useChatDraft } from '~/lib/use-chat-outbox';
 import { useKeyboardUp } from '~/lib/use-keyboard-up';
 
 const STARTERS = ['starterShopping', 'starterCooking', 'starterHome'] as const;
@@ -48,6 +49,7 @@ export type ComposerHandle = {
 /** The field to write in, above the tab bar, with what it answers and whom one can mention. */
 export function ChatComposer({
 	ref,
+	viewerId,
 	others,
 	names,
 	subject,
@@ -57,6 +59,7 @@ export function ChatComposer({
 	onSubmit,
 }: {
 	ref: Ref<ComposerHandle>;
+	viewerId: string;
 	/** Whom one can mention. */
 	others: readonly BubblePerson[];
 	/** Everybody's names, so that "@Anna Lena" never counts as "@Anna". */
@@ -78,6 +81,10 @@ export function ChatComposer({
 	const [text, setText] = useState('');
 	const [cursor, setCursor] = useState(0);
 	const [height, setHeight] = useState(FIELD + 16);
+	/** The field while it is empty; the round buttons stand level with its one line. */
+	const emptyHeight = Math.max(TOUCH, 22 + 22 * fontScale);
+	const level = { marginVertical: (emptyHeight - TOUCH) / 2 };
+	useChatDraft(viewerId, text, setText, subject?.kind === 'edit');
 	useSnackbarLift(height);
 
 	useImperativeHandle(
@@ -203,7 +210,7 @@ export function ChatComposer({
 								setCursor(next.length);
 								input.current?.focus();
 							}}
-							style={styles.round}
+							style={[styles.round, level]}
 						>
 							<Glyph name="at" size={22} color={colors.mutedForeground} />
 						</Tappable>
@@ -226,7 +233,7 @@ export function ChatComposer({
 							styles.input,
 							{ color: colors.foreground, paddingLeft: others.length > 0 ? 4 : 16 },
 							// iOS keeps the height of the words just sent until something is typed.
-							text === '' && { height: Math.max(TOUCH, 22 + 22 * fontScale) },
+							text === '' && { height: emptyHeight },
 						]}
 					/>
 					{hasText ? (
@@ -236,7 +243,7 @@ export function ChatComposer({
 								subject?.kind === 'edit' ? 'chat.bubble.save' : 'chat.composer.sendAria',
 							)}
 							onPress={submit}
-							style={[styles.round, { backgroundColor: colors.brand }]}
+							style={[styles.round, level, { backgroundColor: colors.brand }]}
 						>
 							<Glyph
 								name={subject?.kind === 'edit' ? 'check' : 'send'}
