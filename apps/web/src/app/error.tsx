@@ -49,7 +49,7 @@ export default function ErrorBoundary({
 					{error.message}
 				</pre>
 			)}
-			<div className="flex flex-col gap-2.5">
+			<div data-install-waits className="flex flex-col gap-2.5">
 				<Button
 					type="button"
 					variant="plate"

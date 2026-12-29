@@ -20,7 +20,9 @@ export default {
 		offline: 'Dafür brauchst du eine Verbindung.',
 		failed: 'Konnte nicht gesendet werden. Versuche es gleich erneut.',
 		behind:
-			'{self, select, yes {Du bist mit Bezahlen dran.} other {{name} ist mit Bezahlen dran.}}',
+			'{self, select, yes {Du schuldest am meisten und bist mit Bezahlen dran.} other {{name} schuldet am meisten und ist mit Bezahlen dran.}}',
+		ask: 'Im Chat fragen',
+		askDraft: 'Ich gehe einkaufen. Braucht ihr noch etwas?',
 	},
 	suggestions: {
 		lowStock: 'Bald leer',

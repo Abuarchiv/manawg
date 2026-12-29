@@ -85,6 +85,7 @@ export default {
 		interval: '{months, plural, =1 {monatlich} =12 {jährlich} other {alle # Monate}}',
 		ownShare: 'Dein Anteil {amount}',
 		withoutYou: 'Ohne dich',
+		moveOutPauses: 'Diese Fixkosten pausieren dann, bis ihr die Anteile anpasst: {names}.',
 		movedOutPaused:
 			'Pausiert, weil ein beteiligtes Mitglied ausgezogen ist. Passe die Anteile an und setze die Fixkosten dann fort.',
 		movedOutBlocked:
@@ -92,8 +93,7 @@ export default {
 		resume: 'Fortsetzen',
 		pause: 'Pausieren',
 		editLabel: '{description} bearbeiten',
-		notAllowed:
-			'Nur wer die Fixkosten angelegt hat oder Admin der WG ist, kann sie ändern, pausieren oder löschen.',
+		notAllowed: 'Ändern, pausieren oder löschen kann das {names}.',
 	},
 	detail: {
 		nextBooking: 'Nächstes Mal',

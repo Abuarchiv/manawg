@@ -140,8 +140,10 @@ function ExpenseForm({
 			editingRecurringExpense,
 			isEditingExpense,
 			editingExpenseId: form.editingExpense?.id ?? null,
+			prefills: form.extras.prefills,
 		}),
-		startsFromCurrentValues: isEditingExpense || editingRecurringExpense !== null,
+		startsFromCurrentValues:
+			isEditingExpense || editingRecurringExpense !== null || form.extras.prefills > 0,
 	});
 
 	useEffect(() => {

@@ -286,6 +286,7 @@ export default {
 			reminders: 'About open amounts',
 			inventory: 'When something is running low',
 			statementEmail: 'Once a month, on the 1st',
+			events: 'Usually the day before',
 		},
 		quiet: {
 			title: 'Quiet hours',

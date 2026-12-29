@@ -27,6 +27,7 @@ import type { FreshPurchases } from './use-fresh-purchases';
 
 /** The photos of all suggestions are loaded once the page is quiet, so they are there offline. */
 const PRELOAD_MS = 2000;
+const ON_LIST = 'shopping.errors.duplicate';
 
 const loadPasteSheet = () =>
 	import('./ShoppingPasteSheet').then((module) => module.ShoppingPasteSheet);
@@ -84,7 +85,10 @@ export function ShoppingDock({
 	);
 	// Text already typed stays; the new text goes behind it.
 	const intoField = (text: string): void =>
-		addBar.onChange(pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')));
+		addBar.onChange(
+			pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')),
+			true,
+		);
 	// A text from elsewhere waits: a list is asked about, anything else replaces the field, so it
 	// does not run together with a leftover draft into one name.
 	useNewParam(
@@ -138,7 +142,11 @@ export function ShoppingDock({
 						(error) =>
 							error && (
 								<div key={error.key} className="rounded-xl bg-background shadow-float">
-									<Alert variant="destructive" id={error === addError ? ADD_ERROR_ID : undefined}>
+									<Alert
+										// Already on the list is good news, unless an amount is left to enter.
+										variant={error.key === ON_LIST ? 'default' : 'destructive'}
+										id={error === addError ? ADD_ERROR_ID : undefined}
+									>
 										<AlertDescription>{render(error)}</AlertDescription>
 									</Alert>
 								</div>
@@ -167,7 +175,7 @@ export function ShoppingDock({
 							{...addBar}
 							onPasteList={pasteList}
 							inUse={inUse}
-							invalid={addError !== null}
+							invalid={addError !== null && addError.key !== ON_LIST}
 						/>
 					</div>
 				</div>

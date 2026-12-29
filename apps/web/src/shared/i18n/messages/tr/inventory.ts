@@ -23,6 +23,7 @@ export default {
 	unit: '{unit, select, piece {{count, plural, =1 {adet} other {adet}}} litre {L} kilogram {kg} roll {{count, plural, =1 {rulo} other {rulo}}} pack {{count, plural, =1 {paket} other {paket}}} other {{unit}}}',
 	list: {
 		low: 'Azalıyor',
+		allListed: 'Hepsi listede',
 		movedToShelf:
 			'{count, plural, one {{name} azalıyor, artık en üstte.} other {# ürün azalıyor, artık en üstte.}}',
 		movedToRows:
@@ -42,8 +43,9 @@ export default {
 		listedBy: '{who, select, self {sen ekledin} other {{name} ekledi}}',
 	},
 	empty: {
-		title: 'Evde hep ne olmalı?',
-		description: 'Evde olanlara dokun. Bir şey bitince alışveriş listesine kendiliğinden eklenir.',
+		title: 'Evde hep ne bulunur?',
+		description:
+			'Evde bulunanlara dokun. Bir şey bitince alışveriş listesine kendiliğinden eklenir.',
 		addAria: 'Ekle: {name}',
 		addedAria: '{name} rafta',
 		starters: {

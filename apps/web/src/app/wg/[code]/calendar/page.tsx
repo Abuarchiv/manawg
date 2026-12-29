@@ -9,9 +9,13 @@ import { PlusIcon } from '@/components/ui/icons';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
 import { apiFetch } from '@/core/infra/api-client';
+import { todayInputValue } from '@/core/utils/local-date';
+import { expectedDays } from '@/features/chores/chore-week';
 import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
+import type { Chore } from '@/features/chores/components/chore-types';
 import type { ChoreOccurrence } from '@/features/events/calendar-grid';
 import type { CreateEventPayload } from '@/features/events/calendar-page-model';
 import { CalendarDay } from '@/features/events/components/CalendarDay';
@@ -112,6 +116,18 @@ export default function CalendarPage() {
 
 	const isThisMonth = month.getTime() === firstOfMonth(today).getTime();
 	const shownDay = pickedDay ?? (isThisMonth ? today : null);
+	// The list the calendar has already loaded, with the rhythm of each chore.
+	const { data: plan } = useCachedFetch<{ chores: Chore[] }>(`/api/wg/${encodedShareCode}/chores`, {
+		memberId: identity.memberId,
+	});
+	const shownKey = shownDay && todayInputValue(shownDay);
+	const expected = useMemo(
+		() =>
+			(shownKey ? (plan?.chores ?? []) : [])
+				.filter((chore) => shownKey && expectedDays(chore, shownKey).has(shownKey))
+				.map((chore) => chore.title),
+		[plan, shownKey],
+	);
 	const isMine = (chore: ChoreOccurrence) => chore.assignedMemberId === identity.memberId;
 	/** The own chores first. */
 	const open = (occurrences: readonly ChoreOccurrence[]) =>
@@ -195,6 +211,7 @@ export default function CalendarPage() {
 					<CalendarDay
 						day={shownDay}
 						entries={entriesOfDay(monthEntries, shownDay)}
+						expected={expected}
 						failed={Boolean(loadError)}
 						highlightEventId={highlightEventId}
 						action={backToToday}

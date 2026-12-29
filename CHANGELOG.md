@@ -10,6 +10,16 @@ settled.
 
 ### Added
 
+- A payment can cover any part of a debt. "Other amount" in the sheet takes what was handed over
+  and says what stays open.
+- A chore can be entered for an earlier day, up to six days back: "Done on an earlier day" in the
+  menu of its sheet.
+- Undo lasts longer. The notice after a payment has "Undo", and the sheet of a chore takes "done"
+  back for a day, on the device where it was ticked off.
+- Several shopping items can be typed at once: "eggs, butter, 2 bread" becomes three. "Milk,
+  lactose-free" stays one.
+- "I am going shopping" can ask the others in the chat what they still need. The words are already
+  written, you only send them.
 - The calendar shows who is away on the chosen day. A tap leads to the absences.
 - Before someone moves out, the app names the chores nobody is on afterwards.
 - A post with a line like "Password: …" offers to copy only the password.
@@ -21,6 +31,29 @@ settled.
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
+- The web app says less at once:
+  - Supplies that run low say "All on the list" once instead of in every row, and a plain number
+    counts pieces.
+  - The hint to install the app waits until the welcome of a new flat is closed, and it no longer
+    covers "Try again" on an error page.
+  - Suggested chores end in a plus instead of an empty ring, which looked like ticking them off.
+  - The currency stands next to appearance and language in the settings.
+  - "Use elsewhere" on a message or post is now "Add elsewhere", because it makes an event, a
+    shopping item, a chore or an expense out of it.
+  - Open chores on the start page have an empty ring, as in the plan. The tick in it looked done.
+  - An item that is already on the list is a note now instead of an error, and the field is empty
+    again.
+  - Closing an expense the app filled in asks nothing while you have not changed anything.
+  - Fixed costs you may not change say who can.
+  - The invitation shows everybody who lives in the flat, not only the first five.
+  - The notification settings say when the push for an event comes.
+  - Bought items show the day when it was not today.
+  - "I am going shopping" says why somebody should pay: they owe the most.
+  - A free day in the calendar names the chores that are expected then, as the plan does.
+  - The sheet of an expense says who can change it, and a share that was never paid in cash is
+    "balanced by other expenses" instead of settled.
+  - A new amount for a fixed cost says from when it counts.
+  - Flatmates who join one after the other are one line in the chat.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -56,6 +89,21 @@ settled.
 
 ### Fixed
 
+- After a reload in the shop, what you ticked off still waits at the input to become an expense. An
+  expense entered on the Money page puts it away as well, so nobody pays twice.
+- Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
+  moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
+- The first visit to the chat starts at the first message since you moved in, with the line above
+  it. The badge counted those messages, but the chat opened at the end.
+- "Saved" no longer covers the amount of the next expense.
+- The time of a new event stays as it was when you pick another day.
+- Photos at the top of a sheet are not cut off, and on a narrow phone the shares of an expense stay
+  readable while you type them in.
+- The plan keeps your late chore on top after a reload.
+- The activity names the author of the post somebody answered. For older posts the words below could
+  be mistaken for the answer.
+- German: after a payment the sheet says that nothing is open "zwischen euch" (between the two of
+  you). It used to sound as if the other person had no debts left at all.
 - A notification about a reply to a pinned post no longer shows its text on the lock screen. The
   reply may hold the new Wi-Fi password.
 

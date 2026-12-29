@@ -133,9 +133,15 @@ export function ChorePlan({
 	const lead = pickLead(listed);
 	const [firstLeadId] = useState(lead?.id);
 	// The own late chore is what the page opens with. Checking it off must not move the rest around.
-	const [lateFirst] = useState(
-		Boolean(lead && isMine(lead)) && getChoreStatus(lead?.nextDueAt ?? '').state === 'overdue',
-	);
+	const ownLate =
+		Boolean(lead && isMine(lead)) && getChoreStatus(lead?.nextDueAt ?? '').state === 'overdue';
+	const [lateFirst, setLateFirst] = useState(ownLate);
+	// The first look may show what this device remembers; the plan of the server decides.
+	const [loaded, setLoaded] = useState(!plan.initialLoading);
+	if (!loaded && !plan.initialLoading) {
+		setLoaded(true);
+		setLateFirst(ownLate);
+	}
 
 	const row = (chore: PlanChore, dated = false) => {
 		const entry = finished.get(chore.id);

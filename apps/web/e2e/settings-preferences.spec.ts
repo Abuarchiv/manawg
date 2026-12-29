@@ -595,6 +595,16 @@ test.describe('invitations', () => {
 			},
 		);
 
+		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/chores`, (route) =>
+			route.fulfill({
+				json: {
+					chores: [
+						{ id: 'bath', title: 'Bad putzen', assignedMemberId: otherMember.id },
+						{ id: 'bins', title: 'Müll rausbringen', assignedMemberId: FIXTURE_WG.memberId },
+					],
+				},
+			}),
+		);
 		await page.route(`**/api/wg/${FIXTURE_WG.shareCode}/dashboard`, async (route) => {
 			const response = await route.fetch();
 			const balance = (memberId: string, memberName: string, balanceCents: number) => ({
@@ -633,6 +643,7 @@ test.describe('invitations', () => {
 		// The same amount as on the money page, said to the person reading it.
 		await expect(dialog.getByText(`Du schuldest ${otherMember.name}`)).toBeVisible();
 		await expect(dialog.getByText(/^12,50\s€$/)).toBeVisible();
+		await expect(dialog.getByText('Aufgaben, die dann frei werden: Bad putzen.')).toBeVisible();
 
 		const confirmButton = dialog.getByRole('button', { name: 'Ja, ausgezogen', exact: true });
 		await expect(confirmButton).toBeEnabled();

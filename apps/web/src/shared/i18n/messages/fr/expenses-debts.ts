@@ -110,7 +110,10 @@ export default {
 		howMuch:
 			'{fromSelf, select, yes {Combien as-tu payé\u00a0?} other {Montant payé par {from}\u00a0?}}',
 		part: 'Seulement certaines dépenses',
+		partRest: 'Les {amount} restants viennent de la compensation au sein de la coloc.',
 		all: 'Tout',
+		other: 'Autre montant',
+		tooMuch: 'Il ne reste que {amount} à régler.',
 		shares: '{count, plural, one {# dépense} other {# dépenses}}',
 		sharesToggle:
 			'{open, select, yes {Masquer} other {Voir}} {count, plural, one {# dépense} other {# dépenses}}',

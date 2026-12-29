@@ -88,6 +88,7 @@ export default {
 			'{months, plural, =1 {co miesiąc} =12 {co rok} one {co # miesiąc} few {co # miesiące} many {co # miesięcy} other {co # miesiąca}}',
 		ownShare: 'Twój udział {amount}',
 		withoutYou: 'Bez ciebie',
+		moveOutPauses: 'Te stałe opłaty zostaną wstrzymane, dopóki nie poprawicie udziałów: {names}.',
 		movedOutPaused:
 			'Wstrzymane, bo wyprowadziła się osoba, która ma w tym udział. Popraw udziały i wznów opłatę.',
 		movedOutBlocked:
@@ -95,8 +96,7 @@ export default {
 		resume: 'Wznów',
 		pause: 'Wstrzymaj',
 		editLabel: 'Edytuj: {description}',
-		notAllowed:
-			'Tę stałą opłatę może zmienić, wstrzymać lub usunąć tylko osoba, która ją utworzyła, lub admin mieszkania.',
+		notAllowed: 'Zmienić, wstrzymać lub usunąć może: {names}.',
 	},
 	detail: {
 		nextBooking: 'Następna płatność',

@@ -133,7 +133,7 @@ export default {
 		assigneeAwayShort: '{name} fuori',
 		away: 'Non ci sarà',
 		free: 'Non assegnato',
-		freed: 'Compiti che restano non assegnati: {titles}',
+		freed: 'Compiti che restano non assegnati: {names}.',
 		freeSince:
 			'{kind, select, weekday {Non assegnato da\u00a0{day}} other {Non assegnato dal giorno\u00a0{day}}}',
 		since: '{kind, select, weekday {da {day}} other {dal giorno {day}}}',
@@ -176,6 +176,9 @@ export default {
 		swapRequested: 'Cambio richiesto',
 		complete: 'Segna come fatto',
 		completeForOther: 'L’ho fatto io',
+		doneEarlier: 'Fatto un altro giorno',
+		undoDone: 'Annulla «fatto»',
+		doneOn: 'Fatto il',
 		actionsAria: 'Altre azioni: {title}',
 		edit: 'Modifica',
 		remove: 'Rimuovi compito',

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import type { ActionNotice } from '@/components/wg/ActionNoticeBanner';
 import { useWg } from '@/components/wg/WgContextProvider';
@@ -62,6 +62,7 @@ export function useExpensesPage() {
 	const recurringFilterActive = searchParams.get('filter') === 'recurring';
 
 	const [actionNotice, setActionNotice] = useState<ActionNotice | null>(null);
+	const closeSuccessRef = useRef<() => void>(undefined);
 	const notify: ActionNotifier = {
 		error: (message) => {
 			// The banner sits above the list, out of view for a row action further down: only the
@@ -71,7 +72,9 @@ export function useExpensesPage() {
 		},
 		warning: (message) => setActionNotice({ message, tone: 'warning' }),
 		// Success as a floating toast: an in-flow banner would stay, reappear in the next form and push the page.
-		success: (message) => toast.success(message),
+		success: (message) => {
+			closeSuccessRef.current = toast.success(message);
+		},
 	};
 	const rowPending = usePendingSet();
 
@@ -149,6 +152,11 @@ export function useExpensesPage() {
 	useEffect(() => {
 		if (openNewExpense && draftHydrated) startNew();
 	}, [openNewExpense, draftHydrated, startNew]);
+
+	// It would lie over the amount of the next expense.
+	useEffect(() => {
+		if (form.showForm) closeSuccessRef.current?.();
+	}, [form.showForm]);
 
 	useClearDeepLinkOnClose(form.showForm);
 

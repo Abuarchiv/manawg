@@ -104,7 +104,10 @@ export default {
 		recorded: 'Registado',
 		howMuch: '{fromSelf, select, yes {Quanto pagaste?} other {Quanto pagou {from}?}}',
 		part: 'Só despesas específicas',
+		partRest: 'Os restantes {amount} vêm da compensação dentro da casa.',
 		all: 'Valor total',
+		other: 'Outro valor',
+		tooMuch: 'Só há {amount} por pagar.',
 		shares: '{count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',
 		sharesToggle:
 			'{open, select, yes {Ocultar} other {Ver}} {count, plural, =0 {# despesas} one {# despesa} other {# despesas}}',

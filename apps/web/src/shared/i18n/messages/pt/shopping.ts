@@ -23,7 +23,10 @@ export default {
 		unsure: 'Não é certo que a mensagem tenha chegado.',
 		offline: 'Precisas de ligação para isto.',
 		failed: 'Não foi possível enviar. Tenta novamente daqui a pouco.',
-		behind: '{self, select, yes {É a tua vez de pagar.} other {É a vez de {name} pagar.}}',
+		behind:
+			'{self, select, yes {És quem mais deve: é a tua vez de pagar.} other {{name} é quem mais deve: é a sua vez de pagar.}}',
+		ask: 'Perguntar no chat',
+		askDraft: 'Vou às compras. Precisam de alguma coisa?',
 	},
 	suggestions: {
 		lowStock: 'A acabar',

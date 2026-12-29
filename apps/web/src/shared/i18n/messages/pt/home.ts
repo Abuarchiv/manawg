@@ -104,7 +104,7 @@ export default {
 		later: 'Mais tarde',
 		share: 'Partilhar link',
 		shareLabel: 'Partilhar link: convite para {wgName}',
-		validUntil: 'Válido até {date}',
+		validUntil: 'O link é válido até {date}',
 		sharedOn: 'Partilhado a {date}. Ainda não entrou ninguém.',
 		shared: 'Convite partilhado',
 		copied: 'Link de convite copiado',

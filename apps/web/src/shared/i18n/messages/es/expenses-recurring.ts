@@ -87,6 +87,7 @@ export default {
 		interval: '{months, plural, =1 {cada mes} =12 {cada año} other {cada # meses}}',
 		ownShare: 'Tu parte {amount}',
 		withoutYou: 'Sin ti',
+		moveOutPauses: 'Estos gastos fijos se pausan hasta que ajustéis las partes: {names}.',
 		movedOutPaused:
 			'Pausado porque se ha mudado un miembro que comparte estos gastos. Ajusta las partes y reanúdalo.',
 		movedOutBlocked:
@@ -94,8 +95,7 @@ export default {
 		resume: 'Reanudar',
 		pause: 'Pausar',
 		editLabel: 'Editar {description}',
-		notAllowed:
-			'Solo quien creó este gasto fijo o un administrador del piso puede modificarlo, pausarlo o eliminarlo.',
+		notAllowed: '{names} puede modificarlo, pausarlo o eliminarlo.',
 	},
 	detail: {
 		nextBooking: 'Próximo pago',

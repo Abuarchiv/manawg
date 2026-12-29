@@ -86,6 +86,7 @@ export default {
 		interval: '{months, plural, =1 {her ay} =12 {her yıl} other {# ayda bir}}',
 		ownShare: 'Senin payın {amount}',
 		withoutYou: 'Sen dahil değilsin',
+		moveOutPauses: 'Bu sabit giderler, paylar ayarlanana kadar duraklatılır: {names}.',
 		movedOutPaused:
 			'Bu gideri paylaşan bir üye evden ayrıldığı için duraklatıldı. Payları ayarla, sonra devam ettir.',
 		movedOutBlocked:
@@ -93,8 +94,7 @@ export default {
 		resume: 'Devam ettir',
 		pause: 'Duraklat',
 		editLabel: 'Düzenle: {description}',
-		notAllowed:
-			'Bu sabit gideri yalnızca oluşturan kişi veya bir ev yöneticisi değiştirebilir, duraklatabilir ya da silebilir.',
+		notAllowed: 'Değiştirebilecek, duraklatabilecek veya silebilecek kişiler: {names}.',
 	},
 	detail: {
 		nextBooking: 'Sıradaki ödeme',

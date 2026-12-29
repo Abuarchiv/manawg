@@ -134,7 +134,7 @@ export default {
 		assigneeAwayShort: '{name}, pas là',
 		away: 'Pas là ce jour-là',
 		free: 'Non attribuée',
-		freed: 'Tâches qui ne seront plus attribuées\u00a0: {titles}',
+		freed: 'Tâches qui ne seront plus attribuées\u00a0: {names}.',
 		freeSince:
 			'{kind, select, weekday {Non attribuée depuis\u00a0{day}} other {Non attribuée depuis le\u00a0{day}}}',
 		since: '{kind, select, weekday {depuis {day}} other {depuis le {day}}}',
@@ -177,6 +177,9 @@ export default {
 		swapRequested: 'Échange demandé',
 		complete: 'Marquer comme faite',
 		completeForOther: 'C’est moi qui l’ai fait',
+		doneEarlier: 'Déjà faite un autre jour',
+		undoDone: 'Annuler « faite »',
+		doneOn: 'Faite le',
 		actionsAria: 'Plus d’actions\u00a0: {title}',
 		edit: 'Modifier',
 		remove: 'Supprimer la tâche',

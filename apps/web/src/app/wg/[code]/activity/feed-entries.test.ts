@@ -153,6 +153,7 @@ test('answers go below the post of their day and count only while they exist', (
 			kind: 'audit',
 			change: 'answered',
 			subject: 'Wer hat Zeit?',
+			postAuthor: { id: 'jonas', name: 'Jonas' },
 			href: heating,
 			...mina,
 			...fields,
@@ -172,8 +173,11 @@ test('answers go below the post of their day and count only while they exist', (
 	assert.deepEqual(entries.at(-1)?.answers, { count: 2, people: [{ id: 'mina', name: 'Mina' }] });
 	assert.equal(entries[0]?.text, 'hat auf deinen Beitrag geantwortet.');
 	assert.equal(entries[0]?.detail, 'Wer hat Zeit?');
-	// A post older than the loaded rows still has its words, but not its author.
-	assert.equal(feed([answer('later', 11)])[0]?.text, 'hat auf einen Beitrag geantwortet.');
+	// The words of a post are never without their author, also when its own row is not loaded.
+	assert.equal(
+		feed([answer('later', 11, { postAuthor: { id: 'leo', name: 'Leo' } })])[0]?.text,
+		'hat auf den Beitrag von Leo geantwortet.',
+	);
 });
 
 test('fixed costs in a row are collected with their own amounts and links', () => {

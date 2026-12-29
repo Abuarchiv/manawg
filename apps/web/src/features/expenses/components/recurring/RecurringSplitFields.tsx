@@ -232,7 +232,7 @@ export function RecurringSplitFields({
 												style={
 													mode === 'shares'
 														? undefined
-														: shareFieldStyle(currencySign(currency, locale).sign, 8.5)
+														: shareFieldStyle(currencySign(currency, locale).sign, 8)
 												}
 											/>
 											{mode === 'manual' && (

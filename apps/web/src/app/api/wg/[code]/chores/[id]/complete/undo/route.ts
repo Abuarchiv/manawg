@@ -65,7 +65,7 @@ function parseUndoBody(raw: unknown): (UndoCompletionInput & { ok: true }) | { o
 	};
 }
 
-/** Takes back the caller's own completion shortly after it was made. */
+/** Takes back the caller's own completion within a day. */
 export const POST = withWgRoute<{ id: string }>(
 	'chore complete undo POST',
 	async (req, { code, id }) => {

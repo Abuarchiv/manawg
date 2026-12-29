@@ -51,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # etkinlik} other {, # etkinlik}}{hasChores, select, yes {, temizlik çizelgesi} other {}}',
 		dayListLabel: 'Seçili günün etkinlikleri',
 		noEvents: 'Planlanan bir şey yok.',
+		expected: 'Beklenen: {chores}',
 	},
 	time: {
 		allDay: 'tüm gün',

@@ -24,7 +24,9 @@ export default {
 		offline: 'Il te faut une connexion pour ça.',
 		failed: 'Envoi impossible. Réessaie dans un instant.',
 		behind:
-			'{self, select, yes {C’est ton tour de payer.} other {C’est au tour de {name} de payer.}}',
+			'{self, select, yes {C’est toi qui dois le plus : à ton tour de payer.} other {{name} doit le plus : à son tour de payer.}}',
+		ask: 'Demander dans le chat',
+		askDraft: 'Je vais faire les courses. Il vous faut quelque chose ?',
 	},
 	suggestions: {
 		lowStock: 'Bientôt à court',

@@ -45,7 +45,7 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 	const invite = state.status === 'ready' ? state.invite : null;
 	const ready = invite !== null && !sharing;
 	return (
-		<div data-invite-card className="flex flex-col gap-2" aria-busy={!invite}>
+		<div className="flex flex-col gap-2" aria-busy={!invite}>
 			{canShareNatively() ? (
 				<Button
 					type="button"
@@ -117,7 +117,7 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 					{shared ? t(shared) : ''}
 				</output>
 				{!shared && invite && (
-					<p>
+					<p className="font-normal text-muted-foreground">
 						{sharedAt
 							? t('sharedOn', { date: dayLabel(sharedAt, locale) })
 							: t('validUntil', { date: dayLabel(invite.expiresAt, locale) })}

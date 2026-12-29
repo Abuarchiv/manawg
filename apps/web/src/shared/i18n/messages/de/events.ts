@@ -48,6 +48,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # Termin} other {, # Termine}}{hasChores, select, yes {, Putzplan} other {}}',
 		dayListLabel: 'Termine am ausgewählten Tag',
 		noEvents: 'Nichts geplant.',
+		expected: 'Voraussichtlich: {chores}',
 	},
 	time: {
 		allDay: 'ganztägig',

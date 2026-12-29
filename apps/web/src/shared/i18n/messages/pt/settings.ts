@@ -286,6 +286,7 @@ export default {
 			reminders: 'De valores por pagar',
 			inventory: 'Quando algo está a acabar',
 			statementEmail: 'Uma vez por mês, no dia 1',
+			events: 'Normalmente, no dia anterior',
 		},
 		quiet: {
 			title: 'Horas de silêncio',

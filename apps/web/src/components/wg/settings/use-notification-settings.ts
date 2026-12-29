@@ -73,7 +73,7 @@ export interface NotificationPreference {
 		| 'chat'
 		| 'events'
 		| 'statementEmail';
-	hint?: 'reminders' | 'inventory' | 'statementEmail';
+	hint?: 'reminders' | 'inventory' | 'statementEmail' | 'events';
 	/** Its photo; the pinboard has none and shows a note instead. */
 	thing: Thing | null;
 }
@@ -85,7 +85,7 @@ export const NOTIFICATION_PREFERENCES: readonly NotificationPreference[] = [
 	{ key: 'notifyExpenses', name: 'expenses', thing: 'receipt' },
 	{ key: 'notifyReminders', name: 'reminders', hint: 'reminders', thing: 'coins' },
 	{ key: 'notifyStatementEmail', name: 'statementEmail', hint: 'statementEmail', thing: 'piggy' },
-	{ key: 'notifyEvents', name: 'events', thing: 'disco' },
+	{ key: 'notifyEvents', name: 'events', hint: 'events', thing: 'disco' },
 	{ key: 'notifyAnnouncements', name: 'announcements', thing: null },
 	{ key: 'chatLevel', name: 'chat', thing: 'coffee' },
 ];

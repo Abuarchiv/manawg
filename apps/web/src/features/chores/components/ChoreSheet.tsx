@@ -10,7 +10,15 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ForwardIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
+import {
+	CalendarIcon,
+	ForwardIcon,
+	MoreIcon,
+	PencilIcon,
+	TrashIcon,
+	UndoIcon,
+} from '@/components/ui/icons';
+import { DayRow } from '@/components/wg/DayRow';
 import { DetailRow } from '@/components/wg/DetailRow';
 import {
 	LEAD_CARD,
@@ -24,6 +32,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { getChoreStatus } from '@/features/chores/chore-status';
+import { keptReceipt } from '@/features/chores/chore-undo-receipt';
 import { titleFit } from '@/features/chores/components/ChoreFace';
 import { ChoreRemindButton } from '@/features/chores/components/ChoreRemindButton';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
@@ -32,6 +41,7 @@ import { capitalised, formatChoreCadence } from '@/features/chores/components/ch
 import { formatDay, shortDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { NoteChecklist } from '@/features/chores/components/NoteChecklist';
+import { doneAtOn, doneDays } from '@/features/chores/done-day';
 import { undoButtonId } from '@/features/chores/hooks/use-finished-chores';
 import { noteChecklist } from '@/features/chores/note-checklist';
 import type { Locale } from '@/shared/i18n/locale';
@@ -45,7 +55,10 @@ import { choreThing } from '@/shared/things';
 const HALF = 'min-h-11 flex-1 px-[min(1.25rem,2vw)] @max-[18rem]:flex-auto';
 
 interface ChoreSheetActions {
-	onComplete: (chore: PlanChore) => void;
+	/** `doneAt` is given when it was done on an earlier day. */
+	onComplete: (chore: PlanChore, doneAt?: number) => void;
+	/** Takes back the last completion. */
+	onUndo: (chore: PlanChore) => void;
 	onTakeOver: (chore: PlanChore) => void;
 	onSwap: (chore: PlanChore) => void;
 	onSkip: (chore: PlanChore) => void;
@@ -158,7 +171,12 @@ function SheetBody({
 	const cadence = capitalised(render(formatChoreCadence(chore.intervalDays, chore.recurrenceType)));
 	const checklist = noteChecklist(chore.notes);
 	// Without flatmates nobody is next and nobody can swap.
-	const alone = useWg().members.filter(({ active }) => active).length < 2;
+	const { wg, identity, members } = useWg();
+	const alone = members.filter(({ active }) => active).length < 2;
+	const undoable = keptReceipt({ shareCode: wg.shareCode, memberId: identity.memberId }, chore);
+	/** The earlier day it was done on; null while it is done now. */
+	const [doneDay, setDoneDay] = useState<string | null>(null);
+	const { first, yesterday, today } = doneDays(chore);
 	return (
 		<>
 			<SheetBar
@@ -186,6 +204,18 @@ function SheetBody({
 								<ForwardIcon aria-hidden />
 								{tRow('skip')}
 							</DropdownMenuItem>
+							{first < today && (
+								<DropdownMenuItem disabled={busy} onClick={() => setDoneDay(yesterday)}>
+									<CalendarIcon aria-hidden />
+									{t('doneEarlier')}
+								</DropdownMenuItem>
+							)}
+							{undoable && (
+								<DropdownMenuItem disabled={busy} onClick={() => actions.onUndo(chore)}>
+									<UndoIcon aria-hidden />
+									{t('undoDone')}
+								</DropdownMenuItem>
+							)}
 							{isAdmin && (
 								<DropdownMenuItem
 									variant="destructive"
@@ -280,6 +310,19 @@ function SheetBody({
 						</>
 					)}
 				</div>
+				{doneDay !== null && (
+					<DayRow
+						id="chore-done-day"
+						label={t('doneOn')}
+						value={doneDay}
+						empty={t('today', { date: shortDay(new Date().toISOString(), locale) })}
+						min={first}
+						max={today}
+						disabled={busy}
+						// iOS offers days outside of min and max.
+						onChange={(day) => setDoneDay(day && ([first, day, today].sort()[1] ?? day))}
+					/>
+				)}
 				<Button
 					size="lg"
 					// aria-disabled instead of disabled: the button keeps focus while the request runs.
@@ -293,7 +336,8 @@ function SheetBody({
 					onClick={() => {
 						if (busy) return;
 						haptic('light');
-						actions.onComplete(chore);
+						const earlier = doneDay && doneDay < today;
+						actions.onComplete(chore, earlier ? doneAtOn(doneDay, chore) : undefined);
 					}}
 				>
 					<CompletionMark

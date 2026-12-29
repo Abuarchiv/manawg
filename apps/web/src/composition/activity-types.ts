@@ -59,6 +59,8 @@ export interface ActivityItem {
 	/** Bare name of the entry: what was done, bought, paid or posted; absent for settings. */
 	subject?: string;
 	change?: ActivityChange;
+	/** Who wrote the post an edit or an answer belongs to; `subject` holds their words. */
+	postAuthor?: { id: string; name: string };
 	/** Answers below a post. */
 	comments?: number;
 	/** The newest of those answers. */

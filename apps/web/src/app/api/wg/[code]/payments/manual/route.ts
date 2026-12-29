@@ -22,8 +22,8 @@ import {
 import { notifySettlement } from '@/features/expenses/server/settle-notify';
 
 /**
- * Enter a cash payment that settles the whole current net debt between two members. Either member
- * of the pair may enter it, as with settling single shares; nothing is transferred by ManaWG.
+ * Enter a cash payment towards the current net debt between two members. Either member of the pair
+ * may enter it, as with settling single shares; nothing is transferred by ManaWG.
  */
 export const POST = withWgRoute('manual payment POST', async (req, { code }) => {
 	const parsed = await parseBody(req, manualPaymentSchema, {
@@ -32,6 +32,7 @@ export const POST = withWgRoute('manual payment POST', async (req, { code }) => 
 			toMemberId: 'member_ids_invalid',
 			currency: 'currency_invalid',
 			expectedNetCents: 'amount_invalid',
+			amountCents: 'amount_invalid',
 		},
 	});
 	if (!parsed.ok) return parsed.response;

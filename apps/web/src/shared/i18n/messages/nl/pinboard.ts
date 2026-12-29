@@ -61,7 +61,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Antwoord', seen: 'Gezien', take: 'Doe ik', join: 'Help mee', ok: 'Oké' },
 	reuse: {
-		title: 'Elders gebruiken',
+		title: 'Elders toevoegen',
 		calendar: 'Aan agenda toevoegen',
 		shopping: 'Op boodschappenlijst zetten',
 		chore: 'Aan schoonmaakrooster toevoegen',
@@ -88,8 +88,8 @@ export default {
 		copy: 'Tekst kopiëren',
 		copyAria: 'Tekst kopiëren: {subject}',
 		copyPassword: 'Wachtwoord kopiëren',
-		reuse: 'Elders gebruiken',
-		reuseAria: 'Bericht elders gebruiken: {subject}',
+		reuse: 'Elders toevoegen',
+		reuseAria: 'Bericht elders toevoegen: {subject}',
 		copied: 'Tekst gekopieerd.',
 		copyFailed: 'Kopiëren is niet gelukt. Selecteer de tekst zelf bij de antwoorden.',
 		pin: 'Vastzetten',

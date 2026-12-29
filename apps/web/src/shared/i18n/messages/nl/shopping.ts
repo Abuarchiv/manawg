@@ -23,7 +23,9 @@ export default {
 		offline: 'Hiervoor heb je verbinding nodig.',
 		failed: 'Kon niet worden verzonden. Probeer het zo nog eens.',
 		behind:
-			'{self, select, yes {Jij bent aan de beurt om te betalen.} other {{name} is aan de beurt om te betalen.}}',
+			'{self, select, yes {Jij staat het meest in het rood en bent aan de beurt om te betalen.} other {{name} staat het meest in het rood en is aan de beurt om te betalen.}}',
+		ask: 'Vragen in de chat',
+		askDraft: 'Ik ga boodschappen doen. Hebben jullie nog iets nodig?',
 	},
 	suggestions: {
 		lowStock: 'Bijna op',

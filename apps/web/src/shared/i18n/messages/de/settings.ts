@@ -287,6 +287,7 @@ export default {
 			reminders: 'An offene Beträge',
 			inventory: 'Wenn etwas bald leer ist',
 			statementEmail: 'Einmal im Monat, am Ersten',
+			events: 'Meist am Tag vorher',
 		},
 		quiet: {
 			title: 'Ruhezeit',

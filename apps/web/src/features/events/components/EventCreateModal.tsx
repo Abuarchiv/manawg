@@ -12,7 +12,6 @@ import type { CreateEventPayload } from '@/features/events/calendar-page-model';
 import { EventForm } from '@/features/events/components/EventForm';
 import { type EventTemplate, EventTemplates } from '@/features/events/components/EventTemplates';
 import { RecurrenceRow } from '@/features/events/components/RecurrenceRow';
-import { EVENING, timePart } from '@/features/events/components/TimeFields';
 import { EMPTY_EVENT, useEventForm } from '@/features/events/components/use-event-form';
 import {
 	formatRecurrenceRule,
@@ -62,13 +61,6 @@ export function EventCreateModal({
 	const [submitting, setSubmitting] = useState(false);
 	const [serverError, setServerError] = useState<string | null>(null);
 	const stageRef = useRef<HTMLDivElement>(null);
-	// The start the form came up with; as long as it stands, another day may bring another time.
-	const suggestedRef = useRef('');
-
-	const suggest = (day: Date) => {
-		suggestedRef.current = toDatetimeLocalValue(suggestedStart(day));
-		return suggestedRef.current;
-	};
 
 	function reset(next: typeof values): void {
 		form.reset(next);
@@ -105,7 +97,12 @@ export function EventCreateModal({
 		reset(
 			draft?.startsAt && draft.startsAt > toDatetimeLocalValue(new Date())
 				? { ...EMPTY_EVENT, ...draft }
-				: { ...values, ...draft, startsAt: suggest(defaultDate), endsAt: '' },
+				: {
+						...values,
+						...draft,
+						startsAt: toDatetimeLocalValue(suggestedStart(defaultDate)),
+						endsAt: '',
+					},
 		);
 	}, [open, defaultDay]);
 
@@ -115,12 +112,6 @@ export function EventCreateModal({
 		if (values.title || values.location || values.description) writeDraft(draftKey, { ...values });
 		else removeDraft(draftKey);
 	}, [open, values, draftKey]);
-
-	function startOn(day: string): string {
-		return !fromTitle?.titleTime && startsAt === suggestedRef.current
-			? suggest(new Date(`${day}T00:00`))
-			: `${day}T${timePart(shown.startsAt) || EVENING}`;
-	}
 
 	function applyTemplate(template: EventTemplate): void {
 		change({ title: render(template.title), allDay: template.allDay, recurrence: template.freq });
@@ -163,7 +154,6 @@ export function EventCreateModal({
 					idPrefix="event-create"
 					values={shown}
 					onChange={changeShown}
-					startOn={startOn}
 					error={form.error}
 					serverError={serverError}
 					busy={submitting}

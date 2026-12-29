@@ -49,6 +49,7 @@ const NO_NAMES: string[] = [];
 const NONE_LOW: ReadonlySet<string> = new Set();
 /** Only the buyer's own purchases of the last hours trigger the restock prompt. */
 const RESTOCK_WINDOW_MS = MS_PER_DAY / 2;
+const SAME_SHOPPING_MS = 30 * 60_000;
 
 export default function ShoppingPage() {
 	const t = useTranslations('shopping.page');
@@ -107,7 +108,12 @@ export default function ShoppingPage() {
 		});
 	};
 	/** The cart stands at the input while shopping; later the same offer is a quiet row. */
-	const shoppingNow = cart.items.some((item) => rows.thisVisit.has(item.id));
+	const shoppingNow = cart.items.some(
+		(item) =>
+			rows.thisVisit.has(item.id) ||
+			// A reload at the till is still the same shopping.
+			Date.parse(item.boughtAt ?? '') > Date.now() - SAME_SHOPPING_MS,
+	);
 	const actionError =
 		shopping.toggleError ?? (shopping.removeErrorId ? null : shopping.removeError);
 

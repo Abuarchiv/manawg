@@ -130,7 +130,7 @@ export default {
 		assigneeAwayShort: '{name} yok',
 		away: 'O gün yok',
 		free: 'Atanmamış',
-		freed: 'Kimseye atanmamış kalacak görevler: {titles}',
+		freed: 'Kimseye atanmamış kalacak görevler: {names}.',
 		freeSince:
 			'{kind, select, weekday {{day}\u00a0gününden beri atanmamış} other {{day}\u00a0tarihinden beri atanmamış}}',
 		since: '{kind, select, weekday {{day} gününden beri} other {{day} tarihinden beri}}',
@@ -173,6 +173,9 @@ export default {
 		swapRequested: 'Takas istendi',
 		complete: 'Tamamlandı olarak işaretle',
 		completeForOther: 'Ben yaptım',
+		doneEarlier: 'Daha önce yapıldı',
+		undoDone: 'Yapıldı işaretini geri al',
+		doneOn: 'Yapıldığı gün',
 		actionsAria: 'Diğer işlemler: {title}',
 		edit: 'Düzenle',
 		remove: 'Görevi kaldır',

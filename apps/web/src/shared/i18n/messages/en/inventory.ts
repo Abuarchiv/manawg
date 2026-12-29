@@ -23,6 +23,7 @@ export default {
 	unit: '{unit, select, piece {{count, plural, =1 {pc} other {pcs}}} litre {L} kilogram {kg} roll {{count, plural, =1 {roll} other {rolls}}} pack {{count, plural, =1 {pack} other {packs}}} other {{unit}}}',
 	list: {
 		low: 'Running low',
+		allListed: 'All on the list',
 		movedToShelf:
 			'{count, plural, one {{name} is running low and now stands at the top.} other {# items are running low and now stand at the top.}}',
 		movedToRows:
@@ -42,9 +43,9 @@ export default {
 		listedBy: '{who, select, self {added by you} other {added by {name}}}',
 	},
 	empty: {
-		title: 'What should always be at home?',
+		title: 'What do you always have at home?',
 		description:
-			'Tap what you have at home. When something runs out, it goes onto the shopping list by itself.',
+			'Tap whatever applies. When something runs out, it goes onto the shopping list by itself.',
 		addAria: 'Add {name}',
 		addedAria: '{name} is on the shelf',
 		starters: {

@@ -285,6 +285,7 @@ export default {
 			reminders: 'Açık tutarlar için',
 			inventory: 'Bir şey bitmek üzereyken',
 			statementEmail: 'Ayda bir, ayın 1’inde',
+			events: 'Genellikle bir gün önce',
 		},
 		quiet: {
 			title: 'Sessiz saatler',

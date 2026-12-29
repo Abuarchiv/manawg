@@ -21,7 +21,7 @@ export function parseValidDate(value: string | Date): Date | null {
  * Whole calendar days (device zone) from `from` to `to`. A 24h-bucket
  * is wrong near midnight: 47h ahead from 08:00 is the day after tomorrow, not "morgen".
  */
-function calendarDaysBetween(from: Date, to: Date): number {
+export function calendarDaysBetween(from: Date, to: Date): number {
 	const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 	return Math.round((day(to) - day(from)) / MS_PER_DAY);
 }

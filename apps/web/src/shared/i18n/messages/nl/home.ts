@@ -104,7 +104,7 @@ export default {
 		later: 'Later',
 		share: 'Link delen',
 		shareLabel: 'Link delen: uitnodiging voor {wgName}',
-		validUntil: 'Geldig tot {date}',
+		validUntil: 'De link is geldig tot {date}',
 		sharedOn: 'Gedeeld op {date}. Er doet nog niemand mee.',
 		shared: 'Uitnodiging gedeeld',
 		copied: 'Uitnodigingslink gekopieerd',

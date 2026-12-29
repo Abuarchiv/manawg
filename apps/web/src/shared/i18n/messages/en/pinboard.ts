@@ -61,7 +61,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Reply', seen: 'Seen', take: 'Take it', join: 'Help', ok: 'OK' },
 	reuse: {
-		title: 'Use elsewhere',
+		title: 'Add elsewhere',
 		calendar: 'Add to calendar',
 		shopping: 'Add to shopping list',
 		chore: 'Add to cleaning rota',
@@ -88,8 +88,8 @@ export default {
 		copy: 'Copy text',
 		copyAria: 'Copy text: {subject}',
 		copyPassword: 'Copy password',
-		reuse: 'Use elsewhere',
-		reuseAria: 'Use post elsewhere: {subject}',
+		reuse: 'Add elsewhere',
+		reuseAria: 'Add post elsewhere: {subject}',
 		copied: 'Text copied.',
 		copyFailed: 'Could not copy. Select the text by hand in the replies.',
 		pin: 'Pin',

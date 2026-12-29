@@ -64,7 +64,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Répondre', seen: 'Vu', take: 'Je gère', join: 'J’aide', ok: 'OK' },
 	reuse: {
-		title: 'Réutiliser',
+		title: 'Ajouter ailleurs',
 		calendar: 'Ajouter au calendrier',
 		shopping: 'Ajouter à la liste de courses',
 		chore: 'Ajouter au planning ménage',
@@ -91,8 +91,8 @@ export default {
 		copy: 'Copier le texte',
 		copyAria: 'Copier le texte\u00a0: {subject}',
 		copyPassword: 'Copier le mot de passe',
-		reuse: 'Réutiliser',
-		reuseAria: 'Réutiliser l’annonce\u00a0: {subject}',
+		reuse: 'Ajouter ailleurs',
+		reuseAria: 'Ajouter l’annonce ailleurs\u00a0: {subject}',
 		copied: 'Texte copié.',
 		copyFailed: 'Copie impossible. Sélectionne le texte à la main dans les réponses.',
 		pin: 'Épingler',

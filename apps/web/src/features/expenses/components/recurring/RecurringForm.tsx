@@ -51,6 +51,7 @@ export function RecurringForm({
 }: RecurringFormProps) {
 	const t = useTranslations('expenses-recurring.form');
 	const tModal = useTranslations('expenses-recurring.modal');
+	const tMissing = useTranslations('expenses-recurring.missing');
 	const message = useMessage();
 	const locale = useLocale();
 	const { wg, identity } = useWg();
@@ -64,6 +65,9 @@ export function RecurringForm({
 	});
 	const { split, intervalMonths } = form;
 	const payer = members.find((member) => member.id === form.paidByMemberId);
+	const newAmount = Boolean(
+		initial && form.amountCents && form.amountCents !== initial.amountCents,
+	);
 	// A failed attempt is history once the next one runs.
 	const footerError = form.formError ? message(form.formError) : !submitting && saveError;
 	const keyboardOpen = useKeyboardOpen();
@@ -142,8 +146,9 @@ export function RecurringForm({
 							required
 							errorId={form.nextDueError ? 'recurring-next-due-error' : undefined}
 						/>
-						{(form.missedBookings > 0 || form.nextDueError) && (
+						{(newAmount || form.missedBookings > 0 || form.nextDueError) && (
 							<div className="pb-2">
+								{newAmount && <FieldDescription>{tMissing('hint')}</FieldDescription>}
 								{form.missedBookings > 0 && (
 									<FieldDescription>
 										{t('missedBookings', { count: form.missedBookings })}

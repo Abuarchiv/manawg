@@ -88,6 +88,7 @@ export default {
 		interval: '{months, plural, =1 {elke maand} =12 {elk jaar} other {elke # maanden}}',
 		ownShare: 'Jouw deel {amount}',
 		withoutYou: 'Zonder jou',
+		moveOutPauses: 'Deze vaste lasten worden gepauzeerd tot jullie de delen aanpassen: {names}.',
 		movedOutPaused:
 			'Gepauzeerd omdat een lid dat meedeelt in deze kosten is verhuisd. Pas de delen aan en hervat daarna.',
 		movedOutBlocked:
@@ -95,8 +96,7 @@ export default {
 		resume: 'Hervatten',
 		pause: 'Pauzeren',
 		editLabel: '{description} bewerken',
-		notAllowed:
-			'Alleen wie deze vaste last heeft aangemaakt of een beheerder van het huis kan hem wijzigen, pauzeren of verwijderen.',
+		notAllowed: 'Wijzigen, pauzeren of verwijderen kan door {names}.',
 	},
 	detail: {
 		nextBooking: 'Volgende betaling',

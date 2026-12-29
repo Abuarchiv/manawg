@@ -287,6 +287,7 @@ export default {
 			reminders: 'O kwotach do zapłaty',
 			inventory: 'Gdy coś się kończy',
 			statementEmail: 'Raz w miesiącu, pierwszego dnia',
+			events: 'Zwykle dzień wcześniej',
 		},
 		quiet: {
 			title: 'Godziny ciszy',

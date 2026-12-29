@@ -287,6 +287,7 @@ export default {
 			reminders: 'Aan openstaande bedragen',
 			inventory: 'Als iets bijna op is',
 			statementEmail: 'Eén keer per maand, op de 1e',
+			events: 'Meestal de dag ervoor',
 		},
 		quiet: {
 			title: 'Stille uren',
