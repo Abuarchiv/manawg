@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import type { MessageKey } from '@/shared/i18n/message';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
+import { useSnackbar } from '~/components/snackbar';
 import { Button, Field, Spoken, Typography } from '~/components/ui';
 import { ApiError, api, MAIL_TIMEOUT_MS } from '~/lib/api';
 import { useKeepEntries } from '~/lib/confirm';
@@ -11,6 +12,7 @@ import { type NativeKey, useT } from '~/lib/i18n';
 import type { ReportKind } from '~/lib/open-report';
 import { flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { useIsOpen } from '~/lib/use-is-open';
 
 const REASON_MAX = 500;
 
@@ -27,6 +29,8 @@ export default function Report() {
 	const t = useT();
 	const flat = useFlat();
 	const router = useRouter();
+	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	const { kind, id } = useLocalSearchParams<{ kind: ReportKind; id: string }>();
 	const [reason, setReason] = useState('');
 	const [error, setError] = useState<MessageKey | NativeKey | null>(null);
@@ -49,7 +53,9 @@ export default function Report() {
 			setSent(true);
 		} catch (cause) {
 			errorFeedback();
-			setError(reportError(cause));
+			const problem = reportError(cause);
+			if (!isOpen()) return show({ text: t(problem) });
+			setError(problem);
 			setBusy(false);
 		}
 	}
