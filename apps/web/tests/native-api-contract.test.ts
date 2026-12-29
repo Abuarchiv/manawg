@@ -45,6 +45,13 @@ const NATIVE_ROUTES: [method: string, path: string][] = [
 	['DELETE', '/api/wg/:id/expenses/:id'],
 	['POST', '/api/wg/:id/payments/manual'],
 	['DELETE', '/api/wg/:id/payments/manual/:id'],
+	['GET', '/api/wg/:id/announcements'],
+	['POST', '/api/wg/:id/announcements'],
+	['PATCH', '/api/wg/:id/announcements/:id'],
+	['DELETE', '/api/wg/:id/announcements/:id'],
+	['POST', '/api/wg/:id/announcements/:id/reactions'],
+	['POST', '/api/wg/:id/announcements/:id/comments'],
+	['DELETE', '/api/wg/:id/announcements/:id/comments/:id'],
 	// The chat calls these through the logic it shares with the web app.
 	['GET', '/api/wg/:id/chat/messages'],
 	['POST', '/api/wg/:id/chat/messages'],

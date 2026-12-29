@@ -10,7 +10,7 @@ const REGISTRATION_KEY = 'manawg:push-registration';
 type PushFlat = Pick<Flat, 'code' | 'memberId'>;
 type Registration = { token: string; members: string[]; app?: string };
 /** Another value registers every phone once more, so the server learns what its app can show. */
-const APP = 'chat';
+const APP = 'chat board';
 
 type Dependencies = {
 	/** The flats of the account as the server has them now. */

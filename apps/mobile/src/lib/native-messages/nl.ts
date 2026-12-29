@@ -9,7 +9,7 @@ const nl: NativeMessages = {
 	monthDone: '{count} gedaan',
 	switchFlat: 'Huis wisselen',
 	openWeb: 'Meer in de browser',
-	openWebHint: 'Prikbord, agenda en meer',
+	openWebHint: 'Agenda, voorraad en meer',
 	remove: 'Verwijderen',
 	shoppingEmpty: 'Wat ontbreekt er bij jullie?',
 	shoppingEmptyHint:
@@ -94,7 +94,7 @@ const nl: NativeMessages = {
 	showTexts: 'Teksten weer tonen',
 	textBlocked: 'De tekst bevat een belediging. Schrijf het anders.',
 	push: 'Meldingen op deze telefoon',
-	pushHint: 'Over chat, taken, boodschappen, uitgaven en nieuwe huisgenoten',
+	pushHint: 'Over chat, prikbord, taken, boodschappen, uitgaven en nieuwe huisgenoten',
 	pushTwice: 'Krijg je meldingen dubbel? Verwijder de web-app van ManaWG van je beginscherm.',
 	pushBlocked: 'De instellingen van deze telefoon staan geen meldingen van ManaWG toe.',
 	pushOpenSettings: 'Instellingen openen',

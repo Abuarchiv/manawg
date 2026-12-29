@@ -8,7 +8,7 @@ const de = {
 	monthDone: '{count} erledigt',
 	switchFlat: 'WG wechseln',
 	openWeb: 'Mehr im Browser',
-	openWebHint: 'Pinnwand, Kalender und mehr',
+	openWebHint: 'Kalender, Vorräte und mehr',
 	remove: 'Entfernen',
 	shoppingEmpty: 'Was fehlt bei euch?',
 	shoppingEmptyHint:
@@ -92,7 +92,7 @@ const de = {
 	showTexts: 'Texte wieder zeigen',
 	textBlocked: 'Der Text enthält eine Beleidigung. Schreib ihn bitte anders.',
 	push: 'Mitteilungen auf diesem Handy',
-	pushHint: 'Zu Chat, Aufgaben, Einkauf, Ausgaben und neuen Leuten in der WG',
+	pushHint: 'Zu Chat, Pinnwand, Aufgaben, Einkauf, Ausgaben und neuen Leuten in der WG',
 	pushTwice: 'Kommen Mitteilungen doppelt? Lösche die Web-App von ManaWG vom Home-Bildschirm.',
 	pushBlocked: 'Die Einstellungen dieses Handys lassen keine Mitteilungen von ManaWG zu.',
 	pushOpenSettings: 'Einstellungen öffnen',

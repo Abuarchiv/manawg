@@ -40,7 +40,7 @@ export function usePushTap(): void {
 		// The lists on the phone are older than the notification.
 		void queryClient.invalidateQueries({ queryKey: ['flat', target.code] });
 		const { route, message } = target;
-		const entry = route.startsWith('/chore/') || route.startsWith('/expense/');
+		const entry = /^\/(chore|expense|post)\//.test(route);
 		if (route === '/chat') {
 			router.dismissTo({ pathname: '/chat', params: message ? { message } : {} });
 		} else if (!entry || changedFlat.current) router.dismissTo(entry ? '/' : route);

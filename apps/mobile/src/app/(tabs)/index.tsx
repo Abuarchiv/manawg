@@ -4,6 +4,7 @@ import { getForYouItems, isFreeDueChore } from '@/composition/dashboard-today';
 import { tellActivity } from '@/composition/stories';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
+import { Board } from '~/components/board';
 import { type FirstStep, FirstSteps } from '~/components/first-steps';
 import { FeedRows, TodayRows } from '~/components/home-rows';
 import { ChoreStage, DoneStage, FreeStage, WelcomeStage } from '~/components/home-stage';
@@ -14,7 +15,7 @@ import { UpdateRow } from '~/components/update-row';
 import { locale } from '~/lib/i18n';
 import { openRounds } from '~/lib/open-rounds';
 import { usePeople } from '~/lib/people';
-import { useChores, useDashboard, useMembers } from '~/lib/queries';
+import { useBoard, useChores, useDashboard, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useCompleteChore } from '~/lib/use-complete-chore';
 import { useShownDashboard } from '~/lib/use-shown-dashboard';
@@ -26,6 +27,7 @@ export default function Home() {
 	const data = useShownDashboard(dashboard.data);
 	const chores = useChores();
 	const members = useMembers();
+	const board = useBoard();
 	const { people, find } = usePeople();
 	const { complete, doneIds } = useCompleteChore();
 	const now = useToday();
@@ -38,7 +40,7 @@ export default function Home() {
 	return (
 		<Screen
 			title={flat.name}
-			queries={[dashboard, chores, members]}
+			queries={[dashboard, chores, members, board]}
 			loadError={{ key: 'home.loadError.lead' }}
 			skeleton={<HomeSkeleton />}
 		>
@@ -145,6 +147,7 @@ export default function Home() {
 						/>
 						<UpdateRow />
 						{alone && !welcome ? <InviteRow /> : null}
+						<Board quiet={alone} />
 						{told.length > 0 ? <FeedRows stories={told} /> : null}
 						{(!hasPlan || told.length === 0) && steps.length > 0 ? (
 							<FirstSteps steps={steps} />

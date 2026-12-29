@@ -9,7 +9,7 @@ const fr: NativeMessages = {
 	monthDone: '{count, plural, one {# faite} many {# faites} other {# faites}}',
 	switchFlat: 'Changer de coloc',
 	openWeb: 'Plus d’options dans le navigateur',
-	openWebHint: 'Annonces, calendrier et plus',
+	openWebHint: 'Calendrier, réserves et plus',
 	remove: 'Retirer',
 	shoppingEmpty: 'Qu’est-ce qui vous manque\u00a0?',
 	shoppingEmptyHint:
@@ -97,7 +97,8 @@ const fr: NativeMessages = {
 	showTexts: 'Afficher à nouveau les textes',
 	textBlocked: 'Le texte contient une insulte. Écris-le autrement.',
 	push: 'Notifications sur ce téléphone',
-	pushHint: 'Sur le chat, les tâches, les courses, les dépenses et les nouveaux colocs',
+	pushHint:
+		'Sur le chat, les annonces, les tâches, les courses, les dépenses et les nouveaux colocs',
 	pushTwice:
 		'Tu reçois les notifications en double\u00a0? Supprime l’appli web ManaWG de l’écran d’accueil.',
 	pushBlocked: 'Les réglages de ce téléphone n’autorisent pas les notifications de ManaWG.',

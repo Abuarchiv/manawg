@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
+import type { Announcement } from '@/features/announcements/components/announcement-types';
 import type { Chore } from '@/features/chores/components/chore-types';
 import type { Expense } from '@/features/expenses/expense-types';
 import { useT } from '~/lib/i18n';
@@ -74,6 +75,21 @@ export function useShownText(): (memberId: string | null | undefined, text: stri
 	const t = useT();
 	const { hidden } = useHiddenMembers();
 	return (memberId, text) => (memberId && hidden.has(memberId) ? t('native.hidden') : text);
+}
+
+/** A post as it is to be shown: of a hidden member neither words nor picture, in the replies too. */
+export function useShownPost(): (post: Announcement) => Announcement {
+	const shown = useShownText();
+	const { hidden } = useHiddenMembers();
+	return (post) => ({
+		...post,
+		content: shown(post.authorMemberId, post.content),
+		imageUrl: hidden.has(post.authorMemberId) ? null : post.imageUrl,
+		comments: post.comments.map((reply) => ({
+			...reply,
+			content: shown(reply.memberId, reply.content),
+		})),
+	});
 }
 
 /** A chore as it is to be shown: one of a hidden member keeps its day and person, but not its title. */

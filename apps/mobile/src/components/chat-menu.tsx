@@ -26,14 +26,18 @@ export type MenuAction = {
 export type ChatMenuContent = {
 	title: string;
 	text: string;
-	reactions: readonly ReactionSummary[];
-	/** Own messages: how far this one got. */
-	read: string | null;
 	actions: readonly MenuAction[];
-	onReact: (emoji: string) => void;
+	/** Only a chat message has them. */
+	reactions?: readonly ReactionSummary[];
+	/** Own messages: how far this one got. */
+	read?: string | null;
+	/** Offers the emojis above the actions. */
+	onReact?: (emoji: string) => void;
 };
 
-/** Everything one can do with a message, in a sheet from below: the reactions, then the actions. */
+const NO_REACTIONS: readonly ReactionSummary[] = [];
+
+/** Everything one can do with a message or a post, in a sheet from below: the emojis, then the actions. */
 export function ChatMenu({
 	content,
 	people,
@@ -54,6 +58,7 @@ export function ChatMenu({
 	if (content && content !== last) setLast(content);
 	const shown = content ?? last;
 	if (!shown) return null;
+	const { reactions = NO_REACTIONS, read, onReact } = shown;
 	const words = { you: t('chat.bubble.you'), former: t('chat.bubble.formerMember') };
 	return (
 		<Modal
@@ -100,40 +105,42 @@ export function ChatMenu({
 									{shown.text}
 								</Typography>
 							</View>
-							<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-								{QUICK_REACTIONS.map((emoji) => {
-									const mine = shown.reactions.some(
-										(reaction) => reaction.emoji === emoji && reaction.mine,
-									);
-									return (
-										<Tappable
-											key={emoji}
-											accessibilityRole="button"
-											accessibilityState={{ selected: mine }}
-											accessibilityLabel={t(
-												mine ? 'chat.menu.reactionRemove' : 'chat.menu.reactWith',
-												{ emoji },
-											)}
-											onPress={() => {
-												onClose();
-												shown.onReact(emoji);
-											}}
-											style={{
-												width: TOUCH,
-												height: TOUCH,
-												borderRadius: TOUCH / 2,
-												alignItems: 'center',
-												justifyContent: 'center',
-												backgroundColor: mine ? colors.brand : colors.secondary,
-											}}
-										>
-											<Text allowFontScaling={false} style={{ fontSize: 26, lineHeight: 34 }}>
-												{emoji}
-											</Text>
-										</Tappable>
-									);
-								})}
-							</View>
+							{onReact ? (
+								<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+									{QUICK_REACTIONS.map((emoji) => {
+										const mine = reactions.some(
+											(reaction) => reaction.emoji === emoji && reaction.mine,
+										);
+										return (
+											<Tappable
+												key={emoji}
+												accessibilityRole="button"
+												accessibilityState={{ selected: mine }}
+												accessibilityLabel={t(
+													mine ? 'chat.menu.reactionRemove' : 'chat.menu.reactWith',
+													{ emoji },
+												)}
+												onPress={() => {
+													onClose();
+													onReact(emoji);
+												}}
+												style={{
+													width: TOUCH,
+													height: TOUCH,
+													borderRadius: TOUCH / 2,
+													alignItems: 'center',
+													justifyContent: 'center',
+													backgroundColor: mine ? colors.brand : colors.secondary,
+												}}
+											>
+												<Text allowFontScaling={false} style={{ fontSize: 26, lineHeight: 34 }}>
+													{emoji}
+												</Text>
+											</Tappable>
+										);
+									})}
+								</View>
+							) : null}
 							<View>
 								{shown.actions.map((action) => (
 									<Action
@@ -146,16 +153,16 @@ export function ChatMenu({
 									/>
 								))}
 							</View>
-							{shown.reactions.length > 0 || shown.read ? (
+							{reactions.length > 0 || read ? (
 								<View style={{ gap: 4 }}>
-									{shown.reactions.map(({ emoji, memberIds }) => (
+									{reactions.map(({ emoji, memberIds }) => (
 										<Typography key={emoji} variant="meta" color="mutedForeground">
 											{`${emoji} ${reactorNames(memberIds, people, viewerId, words)}`}
 										</Typography>
 									))}
-									{shown.read ? (
+									{read ? (
 										<Typography variant="meta" color="mutedForeground">
-											{shown.read}
+											{read}
 										</Typography>
 									) : null}
 								</View>

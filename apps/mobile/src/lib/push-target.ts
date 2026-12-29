@@ -7,7 +7,8 @@ export type PushTarget = {
 		| '/expenses'
 		| '/chat'
 		| `/chore/${string}`
-		| `/expense/${string}`;
+		| `/expense/${string}`
+		| `/post/${string}`;
 	/** The chat message it is about. */
 	message?: string;
 };
@@ -31,6 +32,8 @@ export function pushTarget(url: string): PushTarget | null {
 		if (page === 'expenses') return { code, route: `/expense/${id}` };
 		if (page === 'chores') return { code, route: `/chore/${id}` };
 	}
+	const post = page === 'pinboard' && /^announcement-([\w-]+)$/.exec(fragment)?.[1];
+	if (post) return { code, route: `/post/${post}` };
 	const message = page === 'chat' && /^message-([\w-]+)$/.exec(fragment)?.[1];
 	return { code, route: TABS.get(page) ?? '/', ...(message ? { message } : {}) };
 }

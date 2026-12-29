@@ -309,10 +309,23 @@ test('pinboard, calendar and supplies are not sent to native devices', async () 
 	assert.equal((await sendPush('member-1', 'member.joined', message, 'normal')).sent, 2);
 });
 
-test('chat reaches only the apps that have one', async () => {
-	rows = [device('apns'), { ...device('fcm'), userAgent: 'ManaWG (chat)' }];
-	assert.equal((await sendPush('member-1', 'chat.message', message, 'normal')).sent, 1);
-	assert.equal(google.sent.length, 1);
+test('chat and noticeboard reach only the apps that have a screen for them', async () => {
+	const reached = async (userAgent: string | null) => {
+		rows = [{ ...device('fcm'), userAgent }];
+		const events = ['chat.message', 'announcement.posted', 'expense.created'] as const;
+		const sent: string[] = [];
+		for (const event of events)
+			if ((await sendPush('member-1', event, message, 'normal')).sent) sent.push(event);
+		return sent;
+	};
+	assert.deepEqual(await reached(null), ['expense.created']);
+	assert.deepEqual(await reached('ManaWG/1 CFNetwork'), ['expense.created']);
+	assert.deepEqual(await reached('ManaWG (chat)'), ['chat.message', 'expense.created']);
+	assert.deepEqual(await reached('ManaWG (chat board)'), [
+		'chat.message',
+		'announcement.posted',
+		'expense.created',
+	]);
 });
 
 test('without its keys a transport is skipped and its devices stay', async () => {

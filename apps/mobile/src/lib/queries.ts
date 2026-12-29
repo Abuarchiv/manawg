@@ -2,12 +2,13 @@ import { focusManager, QueryClient, useQuery } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
 import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
+import type { Announcement } from '@/features/announcements/components/announcement-types';
 import type { ChatUnreadCountResponse } from '@/features/chat/chat-unread-count';
 import type { ChoreListResponse } from '@/features/chores/components/chore-types';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { ApiError, api } from '~/lib/api';
-import { useShownChore, useShownExpense } from '~/lib/hidden-members';
+import { useShownChore, useShownExpense, useShownPost } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
 
 export type Member = {
@@ -86,6 +87,16 @@ export function useExpenses(enabled = true) {
 	return useFlatQuery<ExpensesResponse>('expenses', {
 		enabled,
 		select: (data) => ({ ...data, expenses: data.expenses.map(shown) }),
+	});
+}
+
+export type Board = { announcements: Announcement[] };
+
+/** The noticeboard, like `useChores`: pinned posts first, then the newest. */
+export function useBoard() {
+	const shown = useShownPost();
+	return useFlatQuery<Board>('announcements', {
+		select: (data) => ({ ...data, announcements: data.announcements.map(shown) }),
 	});
 }
 

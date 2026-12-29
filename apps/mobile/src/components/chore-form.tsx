@@ -6,46 +6,13 @@ import { choreThing } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph, type GlyphName } from '~/components/glyph';
 import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
-import { HOOK_ROOM, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
+import { Chip, HOOK_ROOM, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
 import { CADENCE_MAX, type Cadence, everyText } from '~/lib/chore-text';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
-import { BUTTON, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
+import { FACE, FONT, TOUCH, useColors } from '~/lib/theme';
 import { useAnnounce } from '~/lib/use-announce';
-
-function Chip({
-	label,
-	selected,
-	onPress,
-}: {
-	label: string;
-	selected: boolean;
-	onPress: () => void;
-}) {
-	const colors = useColors();
-	return (
-		<Tappable
-			accessibilityRole="radio"
-			accessibilityLabel={label}
-			accessibilityState={{ checked: selected }}
-			hitSlop={{ top: 2, bottom: 2 }}
-			onPress={() => {
-				tapFeedback();
-				onPress();
-			}}
-			style={[styles.chip, { backgroundColor: selected ? colors.brand : colors.secondary }]}
-		>
-			<Typography
-				variant="meta"
-				color={selected ? 'onBrand' : 'foreground'}
-				style={{ fontFamily: FONT.semibold }}
-			>
-				{label}
-			</Typography>
-		</Tappable>
-	);
-}
 
 /** The title of the chore typed on the colour of whoever has the first turn; the photo follows the words. */
 export function ChoreTitle({
@@ -409,12 +376,6 @@ function StepButton({
 
 const styles = StyleSheet.create({
 	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-	chip: {
-		justifyContent: 'center',
-		minHeight: BUTTON,
-		paddingHorizontal: 16,
-		borderRadius: BUTTON / 2,
-	},
 	starter: { width: 68, alignItems: 'center', gap: 4, paddingVertical: 4 },
 	starterRing: { padding: 3, borderWidth: 2, borderColor: 'transparent', borderRadius: 40 },
 	picked: {

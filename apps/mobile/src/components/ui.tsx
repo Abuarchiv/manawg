@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { Glyph } from '~/components/glyph';
+import { tapFeedback } from '~/lib/haptics';
 import { initials, useGround } from '~/lib/people';
 import {
 	BUTTON,
@@ -383,6 +384,40 @@ export function Button({
 	);
 }
 
+/** One of a few answers of a form, the chosen one in green. */
+export function Chip({
+	label,
+	selected,
+	onPress,
+}: {
+	label: string;
+	selected: boolean;
+	onPress: () => void;
+}) {
+	const colors = useColors();
+	return (
+		<Tappable
+			accessibilityRole="radio"
+			accessibilityLabel={label}
+			accessibilityState={{ checked: selected }}
+			hitSlop={{ top: 2, bottom: 2 }}
+			onPress={() => {
+				tapFeedback();
+				onPress();
+			}}
+			style={[styles.chip, { backgroundColor: selected ? colors.brand : colors.secondary }]}
+		>
+			<Typography
+				variant="meta"
+				color={selected ? 'onBrand' : 'foreground'}
+				style={{ fontFamily: FONT.semibold }}
+			>
+				{label}
+			</Typography>
+		</Tappable>
+	);
+}
+
 /** The round main action of a page, bottom right above the tab bar. */
 export function AddButton({
 	label,
@@ -536,6 +571,12 @@ const styles = StyleSheet.create({
 		gap: 12,
 		minHeight: 52,
 		paddingVertical: 6,
+	},
+	chip: {
+		justifyContent: 'center',
+		minHeight: BUTTON,
+		paddingHorizontal: 16,
+		borderRadius: BUTTON / 2,
 	},
 	button: {
 		minHeight: BUTTON,
