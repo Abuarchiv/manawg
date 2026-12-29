@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -16,9 +17,9 @@ import { safeNextPath, withHash } from '@/core/auth/next-path';
 import { extractInviteToken, invitePath } from '@/core/utils/invite-token';
 import { normalizeShareCode } from '@/core/utils/share-code';
 import { useMessage } from '@/shared/i18n/message';
+import { whenOnline } from '@/shared/lib/when-online';
 import { ChooseStep } from './ChooseStep';
 import { CreateStep } from './CreateStep';
-import { InviteStep } from './InviteStep';
 import { JoinInviteStep } from './JoinInviteStep';
 import { SignInView } from './SignInView';
 import { StartNotices } from './StartNotices';
@@ -37,6 +38,12 @@ import { useDocumentTitle } from './use-document-title';
 import { useSaveStartDraft, useStartDraft } from './use-start-draft';
 import { useStartError } from './use-start-error';
 import { useStepHistory } from './use-step-history';
+
+/** Follows only a created flat; its QR sheet stays out of the first load of the sign-in page. */
+const InviteStep = dynamic(
+	whenOnline(() => import('./InviteStep').then((mod) => mod.InviteStep)),
+	{ ssr: false },
+);
 
 export function LoginClient({
 	appOrigin,
