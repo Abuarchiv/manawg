@@ -1,4 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform, useWindowDimensions } from 'react-native';
 import { countOwnDueChores } from '@/components/wg/own-due-chores';
 import { useT } from '~/lib/i18n';
 import { useChatUnread, useChores } from '~/lib/queries';
@@ -32,6 +33,9 @@ const ICONS = {
 	},
 };
 
+/** Android scales the labels with the text; from here on five of them no longer fit side by side. */
+const LABEL_SCALE_MAX = 1.3;
+
 /** Called, not rendered as a component: `NativeTabs` only finds its triggers among its own children. */
 function tab(
 	name: string,
@@ -55,6 +59,9 @@ export default function TabsLayout() {
 	const chores = useChores();
 	const due = countOwnDueChores(chores.data?.chores ?? [], flat.memberId);
 	const unread = useChatUnread().data;
+	const { fontScale } = useWindowDimensions();
+	const labelSize =
+		Platform.OS === 'android' ? { fontSize: 12 * Math.min(1, LABEL_SCALE_MAX / fontScale) } : {};
 	return (
 		<NativeTabs
 			tintColor={colors.foreground}
@@ -63,8 +70,8 @@ export default function TabsLayout() {
 			rippleColor={`${colors.foreground}1a`}
 			iconColor={{ default: `${colors.foreground}b3`, selected: colors.foreground }}
 			labelStyle={{
-				default: { fontFamily: FONT.regular },
-				selected: { fontFamily: FONT.semibold },
+				default: { fontFamily: FONT.regular, ...labelSize },
+				selected: { fontFamily: FONT.semibold, ...labelSize },
 			}}
 			badgeBackgroundColor={colors.brand}
 			badgeTextColor={colors.onBrand}
