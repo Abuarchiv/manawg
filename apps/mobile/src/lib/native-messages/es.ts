@@ -9,7 +9,7 @@ const es: NativeMessages = {
 	monthDone: '{count, plural, one {# hecha} other {# hechas}}',
 	switchFlat: 'Cambiar de piso',
 	openWeb: 'Más en el navegador',
-	openWebHint: 'Chat, tablón, calendario y más',
+	openWebHint: 'Tablón, calendario y más',
 	remove: 'Eliminar',
 	shoppingEmpty: '¿Qué os falta?',
 	shoppingEmptyHint: 'Toca algo o escríbelo abajo. Lo ve todo el piso.',
@@ -91,7 +91,7 @@ const es: NativeMessages = {
 	showTexts: 'Volver a mostrar los textos',
 	textBlocked: 'El texto contiene un insulto. Escríbelo de otra forma.',
 	push: 'Notificaciones en este móvil',
-	pushHint: 'Sobre tareas, compra, gastos y nuevos compañeros de piso',
+	pushHint: 'Sobre chat, tareas, compra, gastos y nuevos compañeros de piso',
 	pushTwice:
 		'¿Te llegan las notificaciones dos veces? Elimina la app web de ManaWG de la pantalla de inicio.',
 	pushBlocked: 'Los ajustes de este móvil no permiten notificaciones de ManaWG.',

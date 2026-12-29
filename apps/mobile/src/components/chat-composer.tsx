@@ -5,6 +5,7 @@ import {
 	StyleSheet,
 	TextInput,
 	type TextInputInstance,
+	useWindowDimensions,
 	View,
 } from 'react-native';
 import { CHAT_BODY_MAX } from '@/features/chat/chat-pure';
@@ -72,6 +73,7 @@ export function ChatComposer({
 	const look = useChatColors();
 	const show = useSnackbar();
 	const keyboardUp = useKeyboardUp();
+	const { fontScale } = useWindowDimensions();
 	const input = useRef<TextInputInstance>(null);
 	const [text, setText] = useState('');
 	const [cursor, setCursor] = useState(0);
@@ -223,6 +225,8 @@ export function ChatComposer({
 						style={[
 							styles.input,
 							{ color: colors.foreground, paddingLeft: others.length > 0 ? 4 : 16 },
+							// iOS keeps the height of the words just sent until something is typed.
+							text === '' && { height: Math.max(TOUCH, 22 + 22 * fontScale) },
 						]}
 					/>
 					{hasText ? (

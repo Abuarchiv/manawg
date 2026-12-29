@@ -229,6 +229,12 @@ function Bubble({
 		}, DOUBLE_TAP_MS);
 	}
 
+	function hold() {
+		if (message.outgoing) return;
+		tapFeedback();
+		onMenu();
+	}
+
 	return (
 		<View style={{ maxWidth: '100%', alignItems: isOwn ? 'flex-end' : 'flex-start' }}>
 			{story ? <Story story={story} isOwn={isOwn} toViewer={story.name === ownName} /> : null}
@@ -258,11 +264,7 @@ function Bubble({
 					typing.current = Keyboard.isVisible();
 				}}
 				onPress={press}
-				onLongPress={() => {
-					if (message.outgoing) return;
-					tapFeedback();
-					onMenu();
-				}}
+				onLongPress={hold}
 				delayLongPress={LONG_PRESS_MS}
 				style={[
 					styles.bubble,
@@ -286,7 +288,7 @@ function Bubble({
 				) : null}
 				<View style={styles.words}>
 					<Text style={[emoji ? styles.emoji : styles.text, { color: words }]}>
-						<MessageWords body={text} names={names} ownName={ownName} onOwn={green} />
+						<MessageWords body={text} names={names} ownName={ownName} onOwn={green} onHold={hold} />
 						{/* Keeps the room of the time below free: behind the last words, or on a line of its own. */}
 						<Text
 							style={styles.room}

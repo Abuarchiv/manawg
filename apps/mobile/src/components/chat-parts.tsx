@@ -6,14 +6,28 @@ import { Typography } from '~/components/ui';
 import { locale } from '~/lib/i18n';
 import { openLink } from '~/lib/open-link';
 import { useNameInk } from '~/lib/people';
-import { FONT, useColors, useScheme } from '~/lib/theme';
+import { FONT, useScheme } from '~/lib/theme';
 
 /** Colours only the chat has; `chat.module.css` in the web app. */
 export function useChatColors() {
 	const dark = useScheme() === 'dark';
 	return dark
-		? { ground: '#0d1210', bubble: '#2b2b2d', pill: '#0f0f1099', quote: '#ffffff17' }
-		: { ground: '#eef3ee', bubble: '#ffffff', pill: '#ffffffbf', quote: '#0000000d' };
+		? {
+				ground: '#0d1210',
+				bubble: '#2b2b2d',
+				pill: '#0f0f1099',
+				quote: '#ffffff17',
+				link: '#63d29a',
+				mark: '#63d29a2e',
+			}
+		: {
+				ground: '#eef3ee',
+				bubble: '#ffffff',
+				pill: '#ffffffbf',
+				quote: '#0000000d',
+				link: '#0a6938',
+				mark: '#0a69381f',
+			};
 }
 
 const clock = dateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
@@ -36,15 +50,13 @@ export function Pill({ children, strong = false }: { children: string; strong?: 
 }
 
 function Mention({ name, ownName, children }: { name: string; ownName: string; children: string }) {
-	const colors = useColors();
+	const { link, mark } = useChatColors();
 	const ink = useNameInk(name);
 	return (
 		<Text
 			style={[
 				{ fontFamily: FONT.semibold },
-				name === ownName
-					? { color: colors.onBrand, backgroundColor: colors.brand }
-					: { color: ink },
+				name === ownName ? { color: link, backgroundColor: mark } : { color: ink },
 			]}
 		>
 			{children}
@@ -58,13 +70,17 @@ export function MessageWords({
 	names,
 	ownName,
 	onOwn,
+	onHold,
 }: {
 	body: string;
 	names: readonly string[];
 	ownName: string;
 	/** On the green of an own message, where every word is white. */
 	onOwn: boolean;
+	/** A long press on a link belongs to the message, or letting go would open the link. */
+	onHold: () => void;
 }): ReactNode {
+	const { link } = useChatColors();
 	return splitBody(body, names).map((part, index) => {
 		const { href, mention, text } = part;
 		// The parts of a body are static, so their place is their key.
@@ -74,8 +90,10 @@ export function MessageWords({
 				<Text
 					key={key}
 					onPress={() => openLink(href)}
+					onLongPress={onHold}
 					suppressHighlighting
-					style={{ textDecorationLine: 'underline' }}
+					// No underline: iOS draws it as thick as this font asks for and breaks it at every letter.
+					style={[{ fontFamily: FONT.semibold }, !onOwn && { color: link }]}
 				>
 					{text}
 				</Text>

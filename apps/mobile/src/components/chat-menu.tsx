@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { QUICK_REACTIONS } from '@/features/chat/chat-pure';
 import { reactorNames } from '@/features/chat/chat-reactions';
 import type { ReactionSummary } from '@/features/chat/chat-types';
@@ -13,6 +13,8 @@ import { GUTTER, TOUCH, useColors } from '~/lib/theme';
 
 /** iOS shows no dialog, page or keyboard for the screen below while the sheet is still leaving. */
 const AFTER_CLOSE_MS = 320;
+/** Of the window, which this covers; inside the tabs the inset counts the tab bar as well. */
+const WINDOW_BOTTOM = initialWindowMetrics?.insets.bottom ?? 0;
 
 export type MenuAction = {
 	icon: GlyphName;
@@ -46,7 +48,6 @@ export function ChatMenu({
 }) {
 	const t = useT();
 	const colors = useColors();
-	const insets = useSafeAreaInsets();
 	const { height } = useWindowDimensions();
 	// Stays while the sheet fades away after its message is gone.
 	const [last, setLast] = useState(content);
@@ -87,7 +88,7 @@ export function ChatMenu({
 							contentContainerStyle={{
 								paddingHorizontal: GUTTER,
 								paddingTop: 20,
-								paddingBottom: Math.max(insets.bottom, 16) + 4,
+								paddingBottom: Math.max(WINDOW_BOTTOM, 16) + 4,
 								gap: 12,
 							}}
 						>

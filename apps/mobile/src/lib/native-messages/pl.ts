@@ -9,7 +9,7 @@ const pl: NativeMessages = {
 	monthDone: 'Zrobione: {count}',
 	switchFlat: 'Zmień mieszkanie',
 	openWeb: 'Więcej w przeglądarce',
-	openWebHint: 'Czat, tablica, kalendarz i więcej',
+	openWebHint: 'Tablica, kalendarz i więcej',
 	remove: 'Usuń',
 	shoppingEmpty: 'Czego wam brakuje?',
 	shoppingEmptyHint:
@@ -93,7 +93,7 @@ const pl: NativeMessages = {
 	showTexts: 'Pokaż teksty ponownie',
 	textBlocked: 'Tekst zawiera obelgę. Napisz to inaczej.',
 	push: 'Powiadomienia na tym telefonie',
-	pushHint: 'O zadaniach, zakupach, wydatkach i nowych współlokatorach',
+	pushHint: 'O czacie, zadaniach, zakupach, wydatkach i nowych współlokatorach',
 	pushTwice:
 		'Powiadomienia przychodzą podwójnie? Usuń aplikację internetową ManaWG z ekranu głównego.',
 	pushBlocked: 'Ustawienia tego telefonu nie pozwalają na powiadomienia z ManaWG.',

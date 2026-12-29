@@ -102,7 +102,7 @@ function Room({ flat }: { flat: Flat }) {
 	}, [onScreen, atEnd, messages, answers, markRead]);
 
 	// Any answer of the server says that there is a connection again, also while another tab is open.
-	const { dataUpdatedAt } = useChatUnread();
+	const { dataUpdatedAt, refetch: recount } = useChatUnread();
 	const { retryOffline } = outbox;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: see above
 	useEffect(() => retryOffline(), [answers, dataUpdatedAt, retryOffline]);
@@ -116,6 +116,11 @@ function Room({ flat }: { flat: Flat }) {
 		shownText(message.senderMemberId, storyOf(message)?.reply ?? message.body ?? '');
 
 	const newest = messages.at(-1);
+	// Further up in the history, what comes in stays unread: the number on the tab follows at once.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once per message that comes in
+	useEffect(() => {
+		if (onScreen && !atEnd) void recount();
+	}, [newest?.id]);
 	useAnnounce(
 		onScreen && newest?.senderMemberId && newest.senderMemberId !== viewerId
 			? `${nameOf(newest.senderMemberId)}: ${wordsOf(newest)}`

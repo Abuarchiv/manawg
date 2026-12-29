@@ -50,6 +50,7 @@ export function ChatList({
 	children: (row: ChatRow) => ReactNode;
 }) {
 	const t = useT();
+	const { ground } = useChatColors();
 	const today = useToday();
 	const list = useRef<FlatListInstance>(null);
 	const [atEnd, setAtEnd] = useState(true);
@@ -165,6 +166,21 @@ export function ChatList({
 					older === 'idle' ? undefined : <Older failed={older === 'failed'} onRetry={onLoadOlder} />
 				}
 			/>
+			{/* Messages fade out at both ends instead of being cut off. */}
+			<View
+				pointerEvents="none"
+				style={[
+					styles.fade,
+					{ top: 0, experimental_backgroundImage: `linear-gradient(${ground}, ${ground}00)` },
+				]}
+			/>
+			<View
+				pointerEvents="none"
+				style={[
+					styles.fade,
+					{ bottom: 0, experimental_backgroundImage: `linear-gradient(${ground}00, ${ground})` },
+				]}
+			/>
 			{atEnd ? null : <JumpButton missed={missed} onPress={toNewest} />}
 		</View>
 	);
@@ -261,6 +277,7 @@ function JumpButton({ missed, onPress }: { missed: number; onPress: () => void }
 }
 
 const styles = StyleSheet.create({
+	fade: { position: 'absolute', left: 0, right: 0, height: 10 },
 	unread: {
 		flexDirection: 'row',
 		alignItems: 'center',
