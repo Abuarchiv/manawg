@@ -177,9 +177,9 @@ account deletion and reports; everything else opens in the browser.
 - `@/` points to `apps/web/src`: the app reuses pure logic and the message catalogs from there.
   A module it imports must not pull in the database, Next.js or the DOM. `~/` is the app's own `src`.
   The app runs in Hermes, not in Node like the tests. It lacks `Intl.RelativeTimeFormat`,
-  `Intl.Segmenter`, `Intl.DisplayNames`, `formatRange`, `toSorted` and `crypto.randomUUID`; what is
-  replaced stands in `src/lib/polyfills.ts`. Open a screen once in the app when it uses a module for
-  the first time.
+  `Intl.Segmenter`, `Intl.DisplayNames`, `formatRange`, `toSorted` and `crypto.randomUUID`;
+  `src/lib/polyfills.ts` fills the gaps the app runs into. When a screen uses a module for the first
+  time, open it once in the app.
   Texts only the app needs are in `src/lib/native-messages/`, one file per language of the register;
   `tests/i18n-catalog.test.ts` in `apps/web` checks them with the web catalogs.
 - The look is the web app's ([Native app](brand/design-language.md#native-app) in the design language).
