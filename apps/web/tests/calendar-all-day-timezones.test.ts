@@ -51,6 +51,25 @@ describe('calendar all-day events and recurrence', () => {
 		assert.equal(occurrences[0]?.endsAt, '2026-10-25T00:00:00.000Z');
 	});
 
+	test('a weekly evening keeps its hour in a western flat when the clocks change there', () => {
+		// 19:00 in New York is the next day already in Berlin and, from November on, in UTC.
+		const occurrences = expandAgendaRecurrence(
+			{
+				...ALL_DAY_EVENT,
+				allDay: false,
+				startsAt: '2026-10-28T23:00:00.000Z',
+				recurrence: 'FREQ=WEEKLY;INTERVAL=1',
+			},
+			new Date('2026-10-28T00:00:00.000Z'),
+			new Date('2026-11-13T00:00:00.000Z'),
+			'America/New_York',
+		);
+		assert.deepEqual(
+			occurrences.map(({ startsAt }) => startsAt),
+			['2026-10-28T23:00:00.000Z', '2026-11-05T00:00:00.000Z', '2026-11-12T00:00:00.000Z'],
+		);
+	});
+
 	test('matches event display dates and query windows using inclusive overlap', () => {
 		const event = {
 			startsAt: '2026-09-22T00:00:00.000Z',
