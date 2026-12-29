@@ -45,7 +45,6 @@ export default {
 		today: ['dziś', 'dzisiaj'],
 		tomorrow: ['jutro'],
 		dayAfterTomorrow: ['pojutrze'],
-		countedDays: ['za 1 dzień', 'za # dni'],
 		next: [
 			...['następny', 'następna', 'następną', 'następne', 'następnego', 'następnej', 'następnym'],
 			...['przyszły', 'przyszła', 'przyszłą', 'przyszłe', 'przyszłego', 'przyszłej', 'przyszłym'],

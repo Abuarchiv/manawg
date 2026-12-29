@@ -47,7 +47,6 @@ export default {
 		today: ['bugün', 'bugüne', 'bugünkü', 'bu sabah', 'bu akşam', 'bu gece'],
 		tomorrow: ['yarın', 'yarına', 'yarınki'],
 		dayAfterTomorrow: ['öbür gün', 'öbürgün', 'öbür güne', 'yarından sonra'],
-		countedDays: ['1 gün sonra', '# gün sonra'],
 		next: ['gelecek', 'önümüzdeki', 'haftaya', 'sonraki', 'bir sonraki'],
 		weekdayExtra: [
 			// Never a bare case form of "pazar": "pazara", "pazarda" and "pazardan" are the market.

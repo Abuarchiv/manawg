@@ -60,7 +60,6 @@ export default {
 		today: ['heute'],
 		tomorrow: ['morgen'],
 		dayAfterTomorrow: ['übermorgen'],
-		countedDays: ['in 1 Tag', 'in # Tagen'],
 		next: ['nächste', 'nächsten', 'nächster', 'nächstes'],
 		weekdayExtra: [
 			['so.', 'sonntags', ...compounds('sonntag')],
