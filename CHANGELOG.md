@@ -15,6 +15,12 @@ settled.
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
+- Native app, with the version after next:
+  - The chat is the fifth tab: write, answer, mention, react, edit, delete and report, with the
+    number of unread messages on the tab. What you write without a connection waits and goes out by
+    itself, also after a restart. Photos are shown but still sent from the web app.
+  - Chat notifications reach the phone, for every message, only for mentions or not at all, chosen
+    under "Flat and account". Earlier versions of the app are not notified about the chat.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -47,6 +53,11 @@ settled.
   - Android: the app follows when the language of the phone changes. A day picked in the calendar and
     a ticked shopping item are round again instead of square.
   - Screen readers say errors and results out loud.
+
+### Fixed
+
+- Chat: writing the same text twice without a connection sends it twice. Before, the second one could
+  be taken for the first and disappear.
 
 ## [0.7.0] - 2026-12-28
 

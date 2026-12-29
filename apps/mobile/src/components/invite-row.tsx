@@ -8,7 +8,7 @@ export function InviteRow({ text, centered = false }: { text?: string; centered?
 	const t = useT();
 	const { invite, inviting, error } = useInvite();
 	return (
-		<View style={{ alignItems: centered ? 'center' : 'flex-start', gap: 8 }}>
+		<View style={{ alignItems: centered ? 'center' : 'flex-start', gap: centered ? 16 : 8 }}>
 			<Typography
 				variant="meta"
 				color="mutedForeground"
@@ -17,7 +17,8 @@ export function InviteRow({ text, centered = false }: { text?: string; centered?
 				{text ?? t('home.soloInvite.text')}
 			</Typography>
 			<Button
-				variant="secondary"
+				// Alone on the chat's green ground it is the one thing to do, and the grey would vanish.
+				variant={centered ? 'primary' : 'secondary'}
 				label={t('home.invite.invite')}
 				busy={inviting}
 				onPress={() => void invite()}

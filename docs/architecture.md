@@ -291,7 +291,8 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `native-push.ts` talks to APNs (HTTP/2) and FCM v1 directly. A device reported as unregistered or
   expired loses its row. A token refused as invalid loses it only once the service has accepted
   another push of the same process: before that the refusal can be a wrong setting of ours, like any
-  other one. Chat, pinboard, calendar and supplies are not sent to phones. A device token moves to
+  other one. Pinboard, calendar and supplies are not sent to phones, and chat only to an app that
+  has one: it registers with `(chat)` in its user agent. A device token moves to
   the account that signs in on it, `POST /api/auth/sign-out` with `pushEndpoint` removes it, and
   with `everywhere` every device of the account, browsers included. Both happen after the session
   has ended; the answer carries `pushRemoved: false` when the database failed then or the session
