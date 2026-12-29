@@ -52,7 +52,7 @@ export function ChatSystemMessage({
 			const amount = systemAmountText(data, locale);
 			// Older messages carry no id and lead nowhere.
 			const id = asString(data.expenseId, '');
-			const onPress = id ? () => router.push(`/expense/${id}`) : undefined;
+			const onPress = id ? () => router.navigate(`/expense/${id}`) : undefined;
 			const thing = expenseThing(title, locale);
 			if (compact || !title || !amount) {
 				const description = title || t('chat.system.anExpense');
