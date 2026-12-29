@@ -115,6 +115,7 @@ export function MonthPicker({
 							color="mutedForeground"
 							maxFontSizeMultiplier={1.3}
 							numberOfLines={1}
+							adjustsFontSizeToFit
 						>
 							{shortWeekday(date, locale, 'UTC')}
 						</Typography>

@@ -125,7 +125,7 @@ function Details({
 
 	const words = (
 		<>
-			<Typography variant="card" accessibilityRole="header">
+			<Typography variant="card" accessibilityRole="header" android_hyphenationFrequency="normal">
 				{title}
 			</Typography>
 			<Typography style={{ marginTop: 6 }}>{day}</Typography>
