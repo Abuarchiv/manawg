@@ -28,7 +28,7 @@ export interface ChoreCompletionReceipt {
 	completionId: string;
 	previous: { nextDueAt: string; assignedMemberId: string | null; anchorAt: string };
 	/** The chore as the completion left it. */
-	after: { nextDueAt: string; assignedMemberId: string | null };
+	after: { nextDueAt: string; assignedMemberId: string | null; anchorAt?: string | undefined };
 }
 
 export type ChoreCompletionOutcome =
@@ -57,6 +57,12 @@ export interface ChoreCompletionContext {
 
 export function completionRequestKey(chore: Pick<ChoreOccurrence, 'id' | 'nextDueAt'>): string {
 	return `${chore.id}:${chore.nextDueAt}`;
+}
+
+/** Noon of `day`, which is that day in every time zone, but never before the round before. */
+export function doneAtOn(day: string, chore: Pick<Chore, 'lastCompletedAt'>): number {
+	const last = Date.parse(chore.lastCompletedAt ?? '') || 0;
+	return Math.max(Date.parse(`${day}T12:00:00Z`), last + 1);
 }
 
 /**
@@ -117,7 +123,11 @@ export async function submitChoreCompletion(
 							assignedMemberId: previous.assignedMemberId,
 							anchorAt: previous.anchorAt,
 						},
-						after: { nextDueAt: next.nextDueAt, assignedMemberId: next.assignedMemberId },
+						after: {
+							nextDueAt: next.nextDueAt,
+							assignedMemberId: next.assignedMemberId,
+							anchorAt: next.anchorAt,
+						},
 					}
 				: null;
 		return { kind: 'completed', next: confirmed && next ? next : null, receipt };

@@ -51,7 +51,7 @@ export function SystemMessage({
 			return (
 				<SystemPill
 					picture={
-						<span className="flex shrink-0 -space-x-2">
+						<span className="flex shrink-0 -space-x-1">
 							{names.slice(0, FACES).map((member, index) => (
 								// biome-ignore lint/suspicious/noArrayIndexKey: two people may share a name
 								<MemberAvatar key={index} name={member} size={20} />

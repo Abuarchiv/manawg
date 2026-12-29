@@ -322,33 +322,48 @@ export function useShoppingAdd({
 	// browser writing typed text and React's input listener would reset the controlled value.
 	const changeName = useStableCallback((value: string, asOne?: boolean): void => {
 		const next = value.replace(/^\s+/, '');
-		asOneRef.current = next !== '' && (asOne === true || asOneRef.current);
+		// An empty field starts over: what is typed next did not come as one piece.
+		asOneRef.current = asOne === true || (nameValueRef.current !== '' && asOneRef.current);
 		nameValueRef.current = next;
 		setNewName(next);
 		// The message was about the text before.
 		setAddError(null);
 	});
-	/** Several items typed in one go; from the first one that fails on they return to the field. */
+	/**
+	 * Several items typed in one go. From the first one that fails on they return to the field, in
+	 * front of what was typed meanwhile, and so do amounts for items that are already on the list.
+	 */
 	async function addEach(items: string[]): Promise<void> {
 		changeName('');
+		const left: string[] = [];
+		let duplicate: string | null = null;
 		for (const [index, item] of items.entries()) {
 			const { name, quantity } = parseShoppingInput(item, locale);
-			if ((await add(name, quantity)) !== 'failed') continue;
-			if (nameValueRef.current !== '') return;
-			nameValueRef.current = items.slice(index).join(', ');
-			setNewName(nameValueRef.current);
-			return;
+			const outcome = await add(name, quantity);
+			if (outcome === 'failed') {
+				left.push(...items.slice(index));
+				duplicate = null;
+				break;
+			}
+			if (outcome !== 'duplicate' || !quantity) continue;
+			left.push(item);
+			duplicate ??= name;
 		}
+		if (left.length === 0) return;
+		// The items behind it took the message away.
+		if (duplicate) setAddError(shoppingDuplicateError(duplicate, true));
+		nameValueRef.current = [...left, nameValueRef.current].filter(Boolean).join('; ');
+		setNewName(nameValueRef.current);
 	}
 	const submit = useStableCallback((): void => {
 		// A queued entry that is being edited stays one entry.
-		const items = queueEditId || asOneRef.current ? [] : typedItems(newName);
+		const items = queueEditId || asOneRef.current ? [] : typedItems(newName, locale);
 		void (items.length > 1 ? addEach(items) : add());
 	});
 	/** The item the message pointed to is ticked off or gone, or has got the amount asked for. */
 	const clearDuplicate = useStableCallback((changed: boolean): void => {
 		if (!addError?.key.startsWith('shopping.errors.duplicate')) return;
-		if (changed) changeName('');
+		if (changed) changeName(typedItems(newName, locale).slice(1).join('; '));
 		else setAddError(null);
 	});
 

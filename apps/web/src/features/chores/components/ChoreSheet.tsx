@@ -32,7 +32,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { berlinDayKey, toBerlinDayKey } from '@/core/utils/berlin-day';
 import { MS_PER_DAY } from '@/core/utils/time';
-import type { NextAssignee } from '@/features/chores/chore-completion';
+import { doneAtOn, type NextAssignee } from '@/features/chores/chore-completion';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import { keptReceipt } from '@/features/chores/chore-undo-receipt';
 import { titleFit } from '@/features/chores/components/ChoreFace';
@@ -324,7 +324,8 @@ function SheetBody({
 						min={firstDay}
 						max={today}
 						disabled={busy}
-						onChange={setDoneDay}
+						// iOS offers days outside of min and max.
+						onChange={(day) => setDoneDay(day && ([firstDay, day, today].sort()[1] ?? day))}
 					/>
 				)}
 				<Button
@@ -340,9 +341,8 @@ function SheetBody({
 					onClick={() => {
 						if (busy) return;
 						haptic('light');
-						// Noon falls on the picked day in every time zone the flat may be in.
-						const earlier = doneDay && doneDay < today && Date.parse(`${doneDay}T12:00:00Z`);
-						actions.onComplete(chore, earlier || undefined);
+						const earlier = doneDay && doneDay < today;
+						actions.onComplete(chore, earlier ? doneAtOn(doneDay, chore) : undefined);
 					}}
 				>
 					<CompletionMark

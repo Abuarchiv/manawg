@@ -180,20 +180,23 @@ export function chooseNextAvailableMember(input: {
 }
 
 /** The next due date the complete route will set; null when the stored date is unreadable. */
-export function predictNextDueAt(chore: {
-	nextDueAt: string;
-	anchorAt?: string;
-	intervalDays: number;
-	recurrenceType: RecurrenceType;
-	scheduleMode?: ScheduleMode;
-}): Date | null {
+export function predictNextDueAt(
+	chore: {
+		nextDueAt: string;
+		anchorAt?: string;
+		intervalDays: number;
+		recurrenceType: RecurrenceType;
+		scheduleMode?: ScheduleMode;
+	},
+	doneAt = new Date(),
+): Date | null {
 	const dueAt = chore.nextDueAt ? parseValidDate(chore.nextDueAt) : null;
 	if (!dueAt) return null;
 	const anchor = chore.anchorAt ? parseValidDate(chore.anchorAt) : null;
 	return computeNextDueAt(
 		dueAt,
 		chore.intervalDays,
-		new Date(),
+		doneAt,
 		chore.recurrenceType,
 		anchor ?? undefined,
 		chore.scheduleMode,

@@ -247,8 +247,15 @@ test('a typed line with commas names several items, a description stays with its
 		'eggs, butter': ['eggs', 'butter'],
 		'1,5 l Milch': ['1,5 l Milch'],
 		'Milch, laktosefrei': ['Milch, laktosefrei'],
+		'Brot; laktosefreie Milch': ['Brot', 'laktosefreie Milch'],
 		'Eier, 10 Stück': ['Eier, 10 Stück'],
+		'Brot, 2 Milch': ['Brot', '2 Milch'],
 	};
 	for (const [text, expected] of Object.entries(items))
-		assert.deepEqual(typedItems(text), expected);
+		assert.deepEqual(typedItems(text, 'de'), expected);
+	assert.deepEqual(typedItems('Eggs, butter', 'en'), ['Eggs', 'butter']);
+	assert.deepEqual(parseShoppingInput('Eier, 10 Stück', 'de'), {
+		name: 'Eier',
+		quantity: '10 Stück',
+	});
 });

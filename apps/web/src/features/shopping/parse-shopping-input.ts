@@ -8,7 +8,7 @@ import { QUANTITY_MAX } from './components/constants';
 // then amount with unit ("Mehl 500g", "Milch 2x"). Unit words of every language count, since flats
 // are mixed. Names that merely start with a digit ("7Up") stay whole because a space must follow.
 const LEADING = /^(\d+(?:[.,]\d+)?)(\s*)(\S.*)$/;
-const TRAILING = /^(.*\S)\s+(\d+(?:[.,]\d+)?)\s*(\S+)$/;
+const TRAILING = /^(.*[^\s,]),?\s+(\d+(?:[.,]\d+)?)\s*(\S+)$/;
 const TWO_PARTS = /^(\S+)\s+(\S.*)$/;
 const TIMES = /^[x×]$/i;
 // A number or "x" before a trailing amount makes it part of a bigger expression ("6 x 0,5 l").

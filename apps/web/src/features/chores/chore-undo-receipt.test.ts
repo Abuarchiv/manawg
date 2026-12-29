@@ -22,7 +22,11 @@ const receipt = {
 		assignedMemberId: 'anna',
 		anchorAt: '2026-12-01T12:00:00.000Z',
 	},
-	after: { nextDueAt: '2027-01-05T12:00:00.000Z', assignedMemberId: 'ben' },
+	after: {
+		nextDueAt: '2027-01-05T12:00:00.000Z',
+		assignedMemberId: 'ben',
+		anchorAt: '2026-12-01T12:00:00.000Z',
+	},
 };
 const chore = { id: 'bath', ...receipt.after };
 const hour = 60 * 60_000;
@@ -33,5 +37,6 @@ test('a completion can be taken back on this device while nothing changed since'
 	assert.equal(keptReceipt(owner, chore, 25 * hour), null);
 	assert.equal(keptReceipt(owner, { ...chore, assignedMemberId: 'cem' }, hour), null);
 	assert.equal(keptReceipt(owner, { ...chore, nextDueAt: '2027-01-12T12:00:00.000Z' }, hour), null);
+	assert.equal(keptReceipt(owner, { ...chore, anchorAt: chore.nextDueAt }, hour), null);
 	assert.equal(keptReceipt({ ...owner, memberId: 'ben' }, chore, hour), null);
 });

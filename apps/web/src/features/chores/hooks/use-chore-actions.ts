@@ -87,7 +87,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 
 	/** The chore stays in the plan offline: move it to its next date and assignee locally. */
 	function advanceLocally(previousChore: Chore, doneAt = Date.now()): void {
-		const localNextDueAt = predictNextDueAt(previousChore);
+		const localNextDueAt = predictNextDueAt(previousChore, new Date(doneAt));
 		// Without a valid date there is nothing to move; the row stays as it was.
 		if (!localNextDueAt) return;
 		const localNextAssignee = chooseNextAvailableMember({
