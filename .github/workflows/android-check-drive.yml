@@ -5,11 +5,18 @@ on:
     branches: [android-check]
     paths: ['.github/android-check/**', '.github/workflows/android-check-drive.yml']
 permissions: { contents: read, actions: read }
-concurrency: { group: android-check-drive, cancel-in-progress: true }
+concurrency: { group: 'android-check-drive', cancel-in-progress: true }
 jobs:
   drive:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: audit-1, script: audit.py, langs: 'de-DE en-US fr-FR' }
+          - { name: audit-2, script: audit.py, langs: 'es-ES it-IT nl-NL' }
+          - { name: audit-3, script: audit.py, langs: 'pl-PL pt-PT tr-TR' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -30,6 +37,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        env: { LANGS: '${{ matrix.langs }}' }
         with:
           api-level: 35
           target: google_apis
@@ -38,9 +46,9 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 -u .github/android-check/drive.py "$RUNNER_TEMP/b" "$RUNNER_TEMP/out"
+          script: python3 -u .github/android-check/${{ matrix.script }} "$RUNNER_TEMP/b" "$RUNNER_TEMP/out"
       - if: always()
         run: docker compose logs --no-color --tail 300 app > "$RUNNER_TEMP/out/server.log" || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: out, path: '${{ runner.temp }}/out', retention-days: 3 }
+        with: { name: 'out-${{ matrix.name }}', path: '${{ runner.temp }}/out', retention-days: 3 }
