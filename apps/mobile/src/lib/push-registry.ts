@@ -8,7 +8,9 @@ const CHOICE_KEY = 'manawg:push';
 const REGISTRATION_KEY = 'manawg:push-registration';
 
 type PushFlat = Pick<Flat, 'code' | 'memberId'>;
-type Registration = { token: string; members: string[] };
+type Registration = { token: string; members: string[]; app?: string };
+/** Another value registers every phone once more, so the server learns what its app can show. */
+const APP = 'chat';
 
 type Dependencies = {
 	/** The flats of the account as the server has them now. */
@@ -47,10 +49,13 @@ export function createPushRegistry({ readFlats, storage, subscribe, unsubscribe 
 		const known = await registration();
 		let members = flats
 			.map((flat) => flat.memberId)
-			.filter((id) => known?.token === token && known.members.includes(id) && id !== lost);
+			.filter(
+				(id) =>
+					known?.app === APP && known.token === token && known.members.includes(id) && id !== lost,
+			);
 		const save = async () => {
 			if (session !== started) return;
-			await storage.setItem(REGISTRATION_KEY, JSON.stringify({ token, members }));
+			await storage.setItem(REGISTRATION_KEY, JSON.stringify({ token, members, app: APP }));
 		};
 		// Before the first request: a sign-out in between has to know the token.
 		await save();

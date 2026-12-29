@@ -88,6 +88,8 @@ export function useChatRoom(flat: Flat) {
 	const [reads, setReads] = useState<ChatReadMarker[]>([]);
 	const [hasMoreOlder, setHasMoreOlder] = useState(false);
 	const [loaded, setLoaded] = useState(false);
+	/** The history is from this visit and not from the one before. */
+	const [fresh, setFresh] = useState(false);
 	const [refreshError, setRefreshError] = useState(false);
 	const [older, setOlder] = useState<'idle' | 'loading' | 'failed'>('idle');
 	const [firstUnreadId, setFirstUnreadId] = useState<string | null>(null);
@@ -98,6 +100,8 @@ export function useChatRoom(flat: Flat) {
 	const refresher = useRef<ChatRefresher | null>(null);
 	const livelyAt = useRef(0);
 	const loadingOlder = useRef(false);
+	/** Sent from here and not in an answer yet. */
+	const appended = useRef<ReadonlySet<string>>(new Set());
 	const newestId = messages.at(-1)?.id;
 	useEffect(() => {
 		latest.current = messages;
@@ -116,10 +120,7 @@ export function useChatRoom(flat: Flat) {
 
 	const refresh = useCallback(async () => {
 		const ok = (await refresher.current?.refresh()) ?? false;
-		if (ok) {
-			setLoaded(true);
-			setAnswers((count) => count + 1);
-		}
+		if (ok) setAnswers((count) => count + 1);
 		return ok;
 	}, []);
 
@@ -132,7 +133,19 @@ export function useChatRoom(flat: Flat) {
 			getMessages: () => latest.current,
 			reactions: tracker,
 			setRefreshError,
-			setMessages: settle(setMessages),
+			// Called only with an answer that counts; one that came too late does not get here.
+			setMessages: (update) => {
+				// Behind an old history, an own message would pass for the point up to which it is complete.
+				const own = appended.current;
+				appended.current = new Set();
+				settle(setMessages)((current) => {
+					const before = current.filter(({ id }) => !own.has(id));
+					const next = update(before);
+					return next === before ? current : next;
+				});
+				setLoaded(true);
+				setFresh(true);
+			},
 			setQuoted,
 			setReactionRows: settle(setReactionRows),
 			setHasMoreOlder,
@@ -156,6 +169,7 @@ export function useChatRoom(flat: Flat) {
 			visit.invalidate();
 			refresher.current = null;
 			setFirstUnreadId(null);
+			setFresh(false);
 		};
 	}, [onScreen, messagesUrl, memberId, tracker, refresh]);
 
@@ -170,7 +184,10 @@ export function useChatRoom(flat: Flat) {
 				quoted?: ChatMessageDto[];
 				reactions: ChatReactionRow[];
 			}>(
-				`${messagesUrl}?limit=${CHAT_PAGE_SIZE}&before=${encodeURIComponent(oldest.createdAt)}&beforeId=${encodeURIComponent(oldest.id)}`,
+				flatPath(
+					flat,
+					`chat/messages?limit=${CHAT_PAGE_SIZE}&before=${encodeURIComponent(oldest.createdAt)}&beforeId=${encodeURIComponent(oldest.id)}`,
+				),
 				{ memberId },
 			);
 			setMessages((prev) => mergePagedMessagesById(page.messages, prev));
@@ -183,7 +200,7 @@ export function useChatRoom(flat: Flat) {
 		} finally {
 			loadingOlder.current = false;
 		}
-	}, [messagesUrl, memberId]);
+	}, [flat, memberId]);
 
 	const deliver = useCallback(
 		async (
@@ -210,6 +227,7 @@ export function useChatRoom(flat: Flat) {
 			}
 			const sent = result.message;
 			refresher.current?.invalidate();
+			appended.current = new Set([...appended.current, sent.id]);
 			setMessages((prev) =>
 				prev.some((message) => message.id === sent.id)
 					? prev.map((message) => (message.id === sent.id ? sent : message))
@@ -229,11 +247,10 @@ export function useChatRoom(flat: Flat) {
 			body?: string,
 		): Promise<Message | null> => {
 			try {
-				await api(`${messagesUrl}/${messageId}`, {
-					method: action === 'edit' ? 'PATCH' : 'DELETE',
-					memberId,
-					...(action === 'edit' ? { body: { body } } : {}),
-				});
+				const url = flatPath(flat, `chat/messages/${messageId}`);
+				await (action === 'edit'
+					? api(url, { method: 'PATCH', memberId, body: { body } })
+					: api(url, { method: 'DELETE', memberId }));
 			} catch (error) {
 				return explainChatError(action, errorCode(error));
 			}
@@ -249,7 +266,7 @@ export function useChatRoom(flat: Flat) {
 			);
 			return null;
 		},
-		[messagesUrl, memberId],
+		[flat, memberId],
 	);
 
 	const readId = useRef<string | null>(null);
@@ -284,6 +301,7 @@ export function useChatRoom(flat: Flat) {
 		hasMoreOlder,
 		older,
 		loaded,
+		fresh,
 		refreshError,
 		answers,
 		refresh,

@@ -66,16 +66,18 @@ export function writeOutbox(key: string, items: readonly OutboxItem[]): boolean 
 }
 
 /**
- * The items the server does not have yet. A send whose answer got lost shows up in the history on
- * the next refresh; each such copy settles exactly one item, so the same text sent twice stays twice.
+ * The items the server has after all, each with the id of its message. A send whose answer got lost
+ * shows up in the history on the next refresh; each such copy settles exactly one item, so the same
+ * text sent twice stays twice.
  */
-export function unsentItems(
+export function sentCopies(
 	items: readonly OutboxItem[],
 	messages: readonly BubbleMessage[],
 	memberId: string,
-): OutboxItem[] {
+): Map<string, string> {
 	const settled = new Set<string>();
-	return items.filter((item) => {
+	const copies = new Map<string, string>();
+	for (const item of items) {
 		const after = messages.findIndex((message) => message.id === item.afterId);
 		const copy = messages.find(
 			(message, index) =>
@@ -84,8 +86,30 @@ export function unsentItems(
 				!settled.has(message.id) &&
 				(after >= 0 ? index > after : message.createdAt > item.createdAt),
 		);
-		if (copy) settled.add(copy.id);
-		return !copy;
+		if (!copy) continue;
+		settled.add(copy.id);
+		copies.set(item.id, copy.id);
+	}
+	return copies;
+}
+
+/**
+ * Takes the items off the list that the server has. A later one with the same words looks for its
+ * own copy behind theirs; otherwise theirs would settle it as well, and a send that failed was lost.
+ */
+export function withoutSent<Item extends OutboxItem>(
+	items: readonly Item[],
+	copies: ReadonlyMap<string, string>,
+): Item[] {
+	const lastCopy = new Map<string, string>();
+	return items.flatMap((item) => {
+		const { body } = item.input;
+		const copy = copies.get(item.id);
+		if (copy) {
+			lastCopy.set(body, copy);
+			return [];
+		}
+		return [{ ...item, afterId: lastCopy.get(body) ?? item.afterId }];
 	});
 }
 

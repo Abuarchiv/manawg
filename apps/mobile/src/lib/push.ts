@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import type { ChatNotifyLevel } from '@/core/notifications/notification-preferences';
 import { api } from '~/lib/api';
 import { locale } from '~/lib/i18n';
 import nativeMessages from '~/lib/native-messages';
@@ -105,16 +106,20 @@ export async function syncPush(flats: readonly Flat[], lost?: string): Promise<v
 }
 
 /** Whether the server sends push to phones of this kind. A phone it has lost is registered again. */
-export async function readPushServer(flat: Flat, flats: readonly Flat[]): Promise<boolean> {
-	const { nativePush, deviceRegistered } = await api<{
+export async function readPushServer(
+	flat: Flat,
+	flats: readonly Flat[],
+): Promise<{ sends: boolean; chatLevel: ChatNotifyLevel }> {
+	const { nativePush, deviceRegistered, notifyChatLevel } = await api<{
 		nativePush?: { apns: boolean; fcm: boolean };
 		deviceRegistered?: boolean;
+		notifyChatLevel: ChatNotifyLevel;
 	}>(`/api/wg/${encodeURIComponent(flat.code)}/notifications`, {
 		memberId: flat.memberId,
 		pushEndpoint: await registry.token(),
 	});
 	if (deviceRegistered === false) await syncPush(flats, flat.memberId);
-	return nativePush?.[PUSH_TRANSPORT] === true;
+	return { sends: nativePush?.[PUSH_TRANSPORT] === true, chatLevel: notifyChatLevel };
 }
 
 export const pushToken = registry.token;

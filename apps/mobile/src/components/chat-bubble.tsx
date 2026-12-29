@@ -32,6 +32,8 @@ export const HEART = '❤️';
 /** The finger has to pull a message this far before it lets go for a reply. */
 const REPLY_AT = 44;
 const REPLY_MAX = 64;
+/** The time has one line, and a narrow phone no more room for it. */
+const TIME_SCALE = 1.6;
 /** A message younger than this when it first shows was just sent or received and comes in. */
 const FRESH_MS = 10_000;
 
@@ -175,6 +177,7 @@ function Bubble({
 	reactions,
 	pendingEmoji,
 	readByAll,
+	waits,
 	onMenu,
 	onReact,
 	onReply,
@@ -200,7 +203,7 @@ function Bubble({
 	const showsName = !isOwn && startsRun;
 	const time = clockTime(message.createdAt);
 	const [icon, status]: [GlyphName, string] =
-		message.outgoing?.status === 'failed'
+		message.outgoing?.status === 'failed' && !waits
 			? ['alert', t('chat.bubble.failed')]
 			: message.outgoing
 				? ['clock', t('chat.bubble.sending')]
@@ -243,6 +246,7 @@ function Bubble({
 				accessibilityLabel={[
 					isOwn ? t('chat.bubble.you') : senderName,
 					quote && `${t('chat.composer.replyTo', { name: quote.senderName })}: ${quote.text}`,
+					message.imageUrl && t('chat.view.imagePreview'),
 					text,
 					meta,
 					isOwn && status,
@@ -254,12 +258,15 @@ function Bubble({
 						? []
 						: [
 								{ name: 'reply', label: t('chat.menu.reply') },
+								...(quote ? [{ name: 'jump', label: t('chat.menu.jumpToQuote') }] : []),
 								...links.map((link) => ({ name: link, label: link })),
 							]
 				}
-				onAccessibilityAction={({ nativeEvent: { actionName } }) =>
-					actionName === 'reply' ? onReply() : openLink(actionName)
-				}
+				onAccessibilityAction={({ nativeEvent: { actionName } }) => {
+					if (actionName === 'reply') onReply();
+					else if (actionName === 'jump') onJump();
+					else openLink(actionName);
+				}}
 				onPressIn={() => {
 					typing.current = Keyboard.isVisible();
 				}}
@@ -291,11 +298,14 @@ function Bubble({
 						<MessageWords body={text} names={names} ownName={ownName} onOwn={green} onHold={hold} />
 						{/* Keeps the room of the time below free: behind the last words, or on a line of its own. */}
 						<Text
+							maxFontSizeMultiplier={TIME_SCALE}
 							style={styles.room}
 						>{` \u00a0${meta.replace(/ /g, '\u00a0')}${isOwn ? 'MM' : ''}`}</Text>
 					</Text>
 					<View style={styles.meta}>
-						<Text style={[styles.time, { color: quiet }]}>{meta}</Text>
+						<Text maxFontSizeMultiplier={TIME_SCALE} style={[styles.time, { color: quiet }]}>
+							{meta}
+						</Text>
 						{isOwn ? <Glyph name={icon} size={15} color={quiet} /> : null}
 					</View>
 				</View>
@@ -433,7 +443,7 @@ function Reactions({
 						},
 					)}
 					disabled={pendingEmoji !== undefined}
-					hitSlop={{ top: 4, bottom: 14, left: 3, right: 3 }}
+					hitSlop={{ top: 6, bottom: 14, left: 5, right: 5 }}
 					onPress={() => onReact(emoji)}
 					style={pendingEmoji === emoji && { opacity: 0.6 }}
 				>
@@ -459,6 +469,7 @@ function Reactions({
 /** Below an own message the server does not have: why, and what one can do about it. */
 function Unsent({ message, waits, onRetry, onTakeBack }: ChatBubbleProps) {
 	const t = useT();
+	const { bubble } = useChatColors();
 	const { error } = message.outgoing ?? {};
 	return (
 		<View style={{ alignItems: 'flex-end', gap: 6, paddingTop: 6 }}>
@@ -471,7 +482,12 @@ function Unsent({ message, waits, onRetry, onTakeBack }: ChatBubbleProps) {
 				{waits ? t('chat.bubble.waiting') : error ? t(error) : t('chat.bubble.failed')}
 			</Typography>
 			<View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 }}>
-				<Button variant="secondary" label={t('chat.bubble.change')} onPress={onTakeBack} />
+				<Button
+					variant="secondary"
+					label={t('chat.bubble.change')}
+					onPress={onTakeBack}
+					style={{ backgroundColor: bubble }}
+				/>
 				{waits ? null : <Button label={t('chat.bubble.retry')} onPress={onRetry} />}
 			</View>
 		</View>
@@ -573,9 +589,9 @@ const styles = StyleSheet.create({
 		minHeight: 28,
 		borderRadius: 14,
 		borderWidth: 2,
-		paddingHorizontal: 6,
+		paddingHorizontal: 2,
 	},
-	reaction: { fontSize: 16, lineHeight: 24, minWidth: 24, textAlign: 'center' },
-	count: { fontFamily: FONT.semibold, fontSize: 14, paddingHorizontal: 4 },
+	reaction: { fontSize: 16, lineHeight: 24, minWidth: 34, textAlign: 'center' },
+	count: { fontFamily: FONT.semibold, fontSize: 14, paddingRight: 9 },
 	heart: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

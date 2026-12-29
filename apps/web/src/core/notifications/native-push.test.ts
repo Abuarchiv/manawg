@@ -306,7 +306,13 @@ test('pinboard, calendar and supplies are not sent to native devices', async () 
 		});
 	}
 	assert.equal(received.length + google.sent.length, 0);
-	assert.equal((await sendPush('member-1', 'chat.message', message, 'normal')).sent, 2);
+	assert.equal((await sendPush('member-1', 'member.joined', message, 'normal')).sent, 2);
+});
+
+test('chat reaches only the apps that have one', async () => {
+	rows = [device('apns'), { ...device('fcm'), userAgent: 'ManaWG (chat)' }];
+	assert.equal((await sendPush('member-1', 'chat.message', message, 'normal')).sent, 1);
+	assert.equal(google.sent.length, 1);
 });
 
 test('without its keys a transport is skipped and its devices stay', async () => {

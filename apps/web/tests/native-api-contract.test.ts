@@ -45,11 +45,21 @@ const NATIVE_ROUTES: [method: string, path: string][] = [
 	['DELETE', '/api/wg/:id/expenses/:id'],
 	['POST', '/api/wg/:id/payments/manual'],
 	['DELETE', '/api/wg/:id/payments/manual/:id'],
+	// The chat calls these through the logic it shares with the web app.
+	['GET', '/api/wg/:id/chat/messages'],
+	['POST', '/api/wg/:id/chat/messages'],
+	['POST', '/api/wg/:id/chat/messages/:id/reactions'],
+	['DELETE', '/api/wg/:id/chat/messages/:id/reactions'],
+	['PATCH', '/api/wg/:id/chat/messages/:id'],
+	['DELETE', '/api/wg/:id/chat/messages/:id'],
+	['POST', '/api/wg/:id/chat/read'],
+	['GET', '/api/wg/:id/chat/unread-count'],
 	['GET', '/api/wg/:id/reminders'],
 	['POST', '/api/wg/:id/reminders'],
 	['POST', '/api/wg/:id/reports'],
 	['GET', '/api/wg/:id/notifications'],
 	['POST', '/api/wg/:id/notifications'],
+	['PATCH', '/api/wg/:id/notifications'],
 ];
 
 const APP_DIR = fileURLToPath(new URL('../src/app', import.meta.url));
@@ -105,13 +115,12 @@ function nativeCalls(): string[] {
 			/(?<!function )\b(api|useFlatQuery|fetch)(?:<[^(]*>)?\(/g,
 		)) {
 			const args = argumentsAt(source, match.index + match[0].length);
-			// The two shared helpers pass on what their callers name.
-			if (args.startsWith('flatPath(flat, resource)') || /^`\$\{API_URL\}\$\{path\}`/.test(args)) {
+			// The shared helpers pass on what their callers name.
+			if (/^(flatPath\(flat, resource\)|`\$\{API_URL\}\$\{path\}`|path, \{)/.test(args)) {
 				continue;
 			}
-			const literal = LITERAL.exec(args)?.[2];
-			const route =
-				match[1] === 'useFlatQuery' ? literal && `/api/wg/:id/${literal}` : pathOf(args, source);
+			const named = pathOf(args, source)?.replace(/\?.*/, '');
+			const route = match[1] === 'useFlatQuery' ? named && `/api/wg/:id/${named}` : named;
 			assert.ok(route, `${file}: cannot read the path of ${match[1]}(${args.slice(0, 60)}`);
 			calls.push(`${/\bmethod: '(\w+)'/.exec(args)?.[1] ?? 'GET'} ${route}`);
 		}

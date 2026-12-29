@@ -40,7 +40,11 @@ const REPORTED = {
 		text: sql<string>`concat_ws(' / ', ${shoppingItems.name}, ${shoppingItems.quantity})`,
 	},
 	announcement: { table: announcements, text: sql<string>`${announcements.content}` },
-	message: { table: wgChatMessages, text: sql<string>`coalesce(${wgChatMessages.body}, '')` },
+	message: {
+		table: wgChatMessages,
+		// Deleted in the meantime, the row still says who wrote it and when.
+		text: sql<string>`coalesce(${wgChatMessages.body}, ${wgChatMessages.imageUrl}, '[deleted]')`,
+	},
 };
 
 /**

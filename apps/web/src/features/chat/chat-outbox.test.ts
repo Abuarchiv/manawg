@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type OutboxItem, unsentItems } from './chat-outbox';
+import { type OutboxItem, sentCopies, withoutSent } from './chat-outbox';
 import type { BubbleMessage } from './chat-types';
 
 const item = (id: string, body: string, afterId: string | null = 'm1'): OutboxItem => ({
@@ -28,6 +28,11 @@ const message = (
 	replyToMessageId: null,
 });
 const ids = (items: readonly OutboxItem[]) => items.map((entry) => entry.id);
+const unsentItems = (
+	items: readonly OutboxItem[],
+	history: readonly BubbleMessage[],
+	memberId: string,
+) => withoutSent(items, sentCopies(items, history, memberId));
 
 test('a send that reached the server although its answer got lost leaves the outbox', () => {
 	const history = [message('m1', 'ok'), message('m2', 'ok')];
@@ -44,4 +49,11 @@ test('the same text from earlier or from someone else settles nothing', () => {
 test('one copy settles one of two equal messages', () => {
 	const history = [message('m1', 'Hallo'), message('m2', 'ok')];
 	assert.deepEqual(ids(unsentItems([item('a', 'ok'), item('b', 'ok')], history, 'me')), ['b']);
+});
+
+test('the copy of a delivered message does not settle a later one with the same words', () => {
+	const history = [message('m1', 'Hallo'), message('m2', 'ok')];
+	const left = withoutSent([item('a', 'ok'), item('b', 'ok')], new Map([['a', 'm2']]));
+	assert.deepEqual(ids(unsentItems(left, history, 'me')), ['b']);
+	assert.deepEqual(ids(unsentItems(left, [...history, message('m3', 'ok')], 'me')), []);
 });

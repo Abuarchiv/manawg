@@ -15,6 +15,7 @@ import { normalizeCurrency } from '@/core/utils/money';
 import { ApiError, api, setAccessHandlers } from '~/lib/api';
 import { forgetLocale } from '~/lib/locale-sync';
 import { forgetPush, pushToken } from '~/lib/push';
+import { forgetOutbox } from '~/lib/use-chat-outbox';
 
 export type Flat = {
 	id: string;
@@ -90,6 +91,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			queryClient.clear();
 			void forgetPush(silence);
 			void forgetLocale();
+			void forgetOutbox().catch(() => {});
 			setState({ status: 'signedOut' });
 		},
 		[queryClient],
@@ -194,6 +196,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 					: previous,
 			);
 			queryClient.removeQueries({ queryKey: ['flat', lost.code] });
+			if (!found) void forgetOutbox(lost.memberId).catch(() => {});
 		},
 		[queryClient],
 	);

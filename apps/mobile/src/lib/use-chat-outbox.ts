@@ -6,7 +6,8 @@ import {
 	outboxKey,
 	outgoingMessage,
 	parseOutbox,
-	unsentItems,
+	sentCopies,
+	withoutSent,
 } from '@/features/chat/chat-outbox';
 import type {
 	ChatMessageInput,
@@ -22,6 +23,29 @@ type Delivered = { id: string } | { code: string; error: Message };
 
 /** `offline` marks what failed only for want of a connection; it goes out once there is one. */
 type Item = OutboxItem & { offline?: boolean };
+
+/** What the phone kept. Whatever was still on its way when the app was closed goes out again as well. */
+function restore(stored: string | null): Item[] {
+	const raw: unknown = JSON.parse(stored ?? '[]');
+	const waits = new Set(
+		(Array.isArray(raw) ? raw : [])
+			.filter((entry) => entry?.offline === true || entry?.status === 'sending')
+			.map((entry) => entry.id),
+	);
+	return parseOutbox(raw).map((item) => (waits.has(item.id) ? { ...item, offline: true } : item));
+}
+
+const PREFIX = 'manawg:chat:';
+
+/** Nothing of a flat that was left, or of a session that is over, stays on the phone. */
+export async function forgetOutbox(memberId = ''): Promise<void> {
+	const keys = await AsyncStorage.getAllKeys();
+	await Promise.all(
+		keys
+			.filter((key) => key.startsWith(PREFIX + memberId))
+			.map((key) => AsyncStorage.removeItem(key)),
+	);
+}
 
 /**
  * Own messages between the tap on "send" and the answer of the server, as `useChatOutbox` of the web
@@ -42,16 +66,25 @@ export function useChatOutbox({
 		persistPending: PersistPendingChatSend,
 	) => Promise<Delivered>;
 }) {
-	const key = outboxKey(`manawg:chat:${flat.code}:${flat.memberId}`);
+	const key = outboxKey(PREFIX + flat.memberId);
 	const [items, setItems] = useState<readonly Item[]>([]);
 	const latest = useRef(items);
 	const loaded = useRef(false);
 	const sending = useRef(false);
+	/** False once another flat is open or nobody is signed in: the list belongs to the next room. */
+	const alive = useRef(true);
+	useEffect(() => {
+		alive.current = true;
+		return () => {
+			alive.current = false;
+		};
+	}, []);
 	// A confirmed message keeps the list key of its bubble, so it does not come in a second time.
 	const [firstIds, setFirstIds] = useState<ReadonlyMap<string, string>>(new Map());
 
 	const store = useCallback(
 		(next: readonly Item[]) => {
+			if (!alive.current) return;
 			latest.current = next;
 			setItems(next);
 			if (!loaded.current) return;
@@ -73,7 +106,7 @@ export function useChatOutbox({
 	useEffect(() => {
 		let active = true;
 		void AsyncStorage.getItem(key)
-			.then((stored) => parseOutbox(JSON.parse(stored ?? '[]')))
+			.then(restore)
 			.catch(() => [])
 			.then((saved) => {
 				if (!active) return;
@@ -90,7 +123,7 @@ export function useChatOutbox({
 		if (sending.current) return;
 		sending.current = true;
 		try {
-			for (;;) {
+			while (alive.current) {
 				const item = latest.current.find((entry) => entry.status === 'sending');
 				if (!item) return;
 				const result = await deliver(item.input, { current: item.pending }, (pending) => {
@@ -105,7 +138,7 @@ export function useChatOutbox({
 					});
 				} else {
 					setFirstIds((ids) => new Map(ids).set(result.id, item.id));
-					store(latest.current.filter((entry) => entry.id !== item.id));
+					store(withoutSent(latest.current, new Map([[item.id, result.id]])));
 				}
 			}
 		} finally {
@@ -127,15 +160,17 @@ export function useChatOutbox({
 		[store, drain],
 	);
 
-	const waiting = useMemo(
-		() => unsentItems(items, messages, flat.memberId),
+	const copies = useMemo(
+		() => sentCopies(items, messages, flat.memberId),
 		[items, messages, flat.memberId],
 	);
+	const waiting = useMemo(() => items.filter((item) => !copies.has(item.id)), [items, copies]);
 	// Settled by a copy in the history: the send had arrived although its answer did not.
 	useEffect(() => {
-		const settled = items.filter((item) => item.status === 'failed' && !waiting.includes(item));
-		if (settled.length > 0) store(items.filter((item) => !settled.includes(item)));
-	}, [items, waiting, store]);
+		const settled = items.filter((item) => item.status === 'failed' && copies.has(item.id));
+		if (settled.length === 0) return;
+		store(withoutSent(items, new Map(settled.map(({ id }) => [id, copies.get(id) ?? id]))));
+	}, [items, copies, store]);
 
 	return {
 		outgoing: useMemo(

@@ -26,6 +26,7 @@ export function ChatList({
 	rowKey,
 	viewerId,
 	firstUnreadId,
+	fresh,
 	hasMoreOlder,
 	older,
 	target,
@@ -40,6 +41,8 @@ export function ChatList({
 	rowKey: (messageId: string) => string;
 	viewerId: string;
 	firstUnreadId: string | null;
+	/** The rows are up to date; before that, a message that is missing may still come. */
+	fresh: boolean;
 	hasMoreOlder: boolean;
 	older: 'idle' | 'loading' | 'failed';
 	/** The message to bring into view, from a notification or a tapped quote. */
@@ -64,8 +67,11 @@ export function ChatList({
 			},
 	);
 
-	const toNewest = () => list.current?.scrollToOffset({ offset: 0, animated: true });
-	useImperativeHandle(ref, () => ({ toNewest }));
+	const toNewest = (animated: boolean) => list.current?.scrollToOffset({ offset: 0, animated });
+	useImperativeHandle(ref, () => ({
+		// Without a movement: the row that comes in would stop it halfway.
+		toNewest: () => toNewest(false),
+	}));
 
 	// With more news than fit on the screen, the history starts where they begin.
 	const unreadIndex = rows.findIndex((row) => row.unread);
@@ -75,7 +81,9 @@ export function ChatList({
 			openedAt.current = null;
 			return;
 		}
-		if (openedAt.current || target || unreadIndex < 0) return;
+		// A tapped notification leads to its message and stays there.
+		if (target) openedAt.current = firstUnreadId;
+		if (openedAt.current || unreadIndex < 0) return;
 		openedAt.current = firstUnreadId;
 		const timer = setTimeout(() => {
 			if (unreadIndex > topVisible.current)
@@ -92,12 +100,15 @@ export function ChatList({
 				list.current?.scrollToIndex({ index: targetIndex, viewPosition: 0.5, animated: true });
 				setHighlight(target);
 				onTargetShown();
-			} else if (hasMoreOlder && older === 'idle') onLoadOlder();
+			} else if (!fresh) return;
+			else if (hasMoreOlder) {
+				if (older === 'idle') onLoadOlder();
+			}
 			// Withdrawn, or older than the history goes.
-			else if (!hasMoreOlder && rows.length > 0) onTargetShown();
+			else onTargetShown();
 		}, JUMP_DELAY_MS);
 		return () => clearTimeout(timer);
-	}, [target, targetIndex, hasMoreOlder, older, rows.length, onLoadOlder, onTargetShown]);
+	}, [target, targetIndex, fresh, hasMoreOlder, older, onLoadOlder, onTargetShown]);
 	useEffect(() => {
 		if (!highlight) return;
 		const timer = setTimeout(() => setHighlight(null), HIGHLIGHT_MS);
@@ -181,7 +192,7 @@ export function ChatList({
 					{ bottom: 0, experimental_backgroundImage: `linear-gradient(${ground}00, ${ground})` },
 				]}
 			/>
-			{atEnd ? null : <JumpButton missed={missed} onPress={toNewest} />}
+			{atEnd ? null : <JumpButton missed={missed} onPress={() => toNewest(true)} />}
 		</View>
 	);
 }
@@ -218,6 +229,7 @@ function Highlight() {
 function Older({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
 	const t = useT();
 	const colors = useColors();
+	const { bubble } = useChatColors();
 	return (
 		<View style={{ alignItems: 'center', gap: 8, padding: 16 }}>
 			{failed ? (
@@ -225,7 +237,12 @@ function Older({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
 					<Typography variant="meta" color="mutedForeground" accessibilityRole="alert">
 						{t('chat.list.olderError')}
 					</Typography>
-					<Button variant="secondary" label={t('chat.list.retry')} onPress={onRetry} />
+					<Button
+						variant="secondary"
+						label={t('chat.list.retry')}
+						onPress={onRetry}
+						style={{ backgroundColor: bubble }}
+					/>
 				</>
 			) : (
 				<ActivityIndicator

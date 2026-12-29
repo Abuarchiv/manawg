@@ -8,7 +8,8 @@ import {
 	outboxKey,
 	outgoingMessage,
 	readOutbox,
-	unsentItems,
+	sentCopies,
+	withoutSent,
 	writeOutbox,
 } from '../chat-outbox';
 import type {
@@ -77,7 +78,7 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 				else {
 					haptic('medium');
 					bubbleKeys.current.set(result.id, item.id);
-					store(itemsRef.current.filter((entry) => entry.id !== item.id));
+					store(withoutSent(itemsRef.current, new Map([[item.id, result.id]])));
 				}
 			}
 		} finally {
@@ -85,15 +86,14 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 		}
 	});
 
-	const waiting = useMemo(
-		() => unsentItems(items, messages, memberId),
-		[items, messages, memberId],
-	);
+	const copies = useMemo(() => sentCopies(items, messages, memberId), [items, messages, memberId]);
+	const waiting = useMemo(() => items.filter((item) => !copies.has(item.id)), [items, copies]);
 	// Settled by a copy in the history: the send had arrived although its answer did not.
 	useEffect(() => {
-		const settled = items.filter((item) => item.status === 'failed' && !waiting.includes(item));
-		if (settled.length > 0) store(items.filter((item) => !settled.includes(item)));
-	}, [items, waiting, store]);
+		const settled = items.filter((item) => item.status === 'failed' && copies.has(item.id));
+		if (settled.length === 0) return;
+		store(withoutSent(items, new Map(settled.map(({ id }) => [id, copies.get(id) ?? id]))));
+	}, [items, copies, store]);
 
 	const retry = useCallback(
 		(id: string) => {

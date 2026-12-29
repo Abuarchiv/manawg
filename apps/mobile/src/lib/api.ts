@@ -14,6 +14,8 @@ import { hasBlockedText } from '~/lib/text-filter';
 
 export { ApiError };
 
+/** Names what this app can show; the server sends no notification about the chat to one without it. */
+const USER_AGENT = 'ManaWG (chat)';
 const REQUEST_TIMEOUT_MS = 15_000;
 /** For a request the server answers only after its own call to a mail provider, which takes up to 15 s. */
 export const MAIL_TIMEOUT_MS = 40_000;
@@ -65,7 +67,11 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 	if (writesText && !path.endsWith('/reports') && hasBlockedText(body)) {
 		throw new ApiError(400, TEXT_BLOCKED_CODE);
 	}
-	const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': locale };
+	const headers: Record<string, string> = {
+		Accept: 'application/json',
+		'Accept-Language': locale,
+		'User-Agent': USER_AGENT,
+	};
 	if (method !== 'GET') headers.Origin = API_URL;
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
 	if (memberId) headers[EXPECTED_MEMBER_ID_HEADER] = memberId;

@@ -37,6 +37,8 @@ const NEW_SUBSCRIPTION_GONE_DELAYS_MS = [1_000, 2_000, 4_000] as const;
 /** A subscription this young is never removed as gone, only reported as a failed delivery. */
 const NEW_SUBSCRIPTION_GRACE_MS = 2 * 60_000;
 
+/** Part of the user agent a native app registers with once it has a chat. */
+const APP_WITH_CHAT = '(chat)';
 /** The native apps have no screen for these yet, so a tap would lead nowhere. */
 const WEB_ONLY_EVENTS = /^(announcement|event|inventory)\./;
 
@@ -190,6 +192,7 @@ export async function sendPush(
 		const isNew = Date.now() - sub.createdAt.getTime() < NEW_SUBSCRIPTION_GRACE_MS;
 		if (sub.transport === 'apns' || sub.transport === 'fcm') {
 			if (!native[sub.transport] || WEB_ONLY_EVENTS.test(event)) return 'skipped';
+			if (event.startsWith('chat.') && !sub.userAgent?.includes(APP_WITH_CHAT)) return 'skipped';
 			return sendToApp(sub.transport, sub, message, priority, isNew);
 		}
 		return webPush ? sendToBrowser(webPush, sub, message, priority, isNew) : 'skipped';

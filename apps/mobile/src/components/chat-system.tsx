@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewStyle } from 'react-native';
 import { systemAmountText } from '@/features/chat/chat-system';
 import type { BubbleMessage } from '@/features/chat/chat-types';
 import { choreThing, expenseThing, type Thing as ThingName } from '@/shared/things';
@@ -111,6 +111,34 @@ export function ChatSystemMessage({
 	}
 }
 
+/** A button where it leads somewhere; elsewhere plain words, which nothing announces as disabled. */
+function Surface({
+	onPress,
+	style,
+	children,
+	...rest
+}: {
+	onPress: (() => void) | undefined;
+	style: ViewStyle;
+	children: ReactNode;
+	accessibilityLabel?: string;
+	hitSlop?: number;
+	scale?: number;
+}) {
+	if (onPress) {
+		return (
+			<Tappable accessibilityRole="button" onPress={onPress} style={style} {...rest}>
+				{children}
+			</Tappable>
+		);
+	}
+	return (
+		<View accessible accessibilityLabel={rest.accessibilityLabel} style={style}>
+			{children}
+		</View>
+	);
+}
+
 /** One line in the middle of the history. */
 function Line({
 	picture,
@@ -123,9 +151,7 @@ function Line({
 }) {
 	const { pill } = useChatColors();
 	return (
-		<Tappable
-			accessibilityRole={onPress ? 'button' : 'text'}
-			disabled={!onPress}
+		<Surface
 			hitSlop={6}
 			onPress={onPress}
 			style={{
@@ -146,7 +172,7 @@ function Line({
 			<Typography variant="meta" style={{ flexShrink: 1 }}>
 				{children}
 			</Typography>
-		</Tappable>
+		</Surface>
 	);
 }
 
@@ -171,10 +197,8 @@ function Poster({
 	const { bubble } = useChatColors();
 	const time = clockTime(at);
 	return (
-		<Tappable
-			accessibilityRole={onPress ? 'button' : 'text'}
+		<Surface
 			accessibilityLabel={`${label} ${time}`}
-			disabled={!onPress}
 			onPress={onPress}
 			scale={0.98}
 			style={{
@@ -205,6 +229,6 @@ function Poster({
 			<View style={{ flex: 2, alignItems: 'center' }}>
 				<Thing thing={thing} box={104} shadow />
 			</View>
-		</Tappable>
+		</Surface>
 	);
 }

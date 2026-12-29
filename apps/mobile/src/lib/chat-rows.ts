@@ -68,7 +68,10 @@ export function chatRows(
 		const opensDay = !previous || dayOf(previous) !== dayOf(message);
 		const posters = shown
 			.slice(Math.max(0, index - POSTERS_IN_A_ROW), index)
-			.filter((earlier) => POSTER_KINDS.has(earlier.systemKind ?? ''));
+			.filter(
+				(earlier) =>
+					POSTER_KINDS.has(earlier.systemKind ?? '') && dayOf(earlier) === dayOf(message),
+			);
 		return {
 			message,
 			day: opensDay ? new Date(message.createdAt) : null,

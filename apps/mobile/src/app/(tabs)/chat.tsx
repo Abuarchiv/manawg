@@ -108,10 +108,13 @@ function Room({ flat }: { flat: Flat }) {
 	useEffect(() => retryOffline(), [answers, dataUpdatedAt, retryOffline]);
 
 	/** What a message says here: its own words, without the story it answers. */
-	const storyOf = (message: BubbleMessage) =>
-		message.replyToMessageId || hidden.has(message.senderMemberId ?? '')
-			? null
-			: parseStoryReply(message.body, names);
+	const storyOf = (message: BubbleMessage) => {
+		if (message.replyToMessageId || hidden.has(message.senderMemberId ?? '')) return null;
+		const story = parseStoryReply(message.body, names);
+		// The subject may be words of the person it answers.
+		const about = people.find((person) => person.name === story?.name);
+		return story && { ...story, subject: shownText(about?.id ?? null, story.subject) };
+	};
 	const wordsOf = (message: BubbleMessage) =>
 		shownText(message.senderMemberId, storyOf(message)?.reply ?? message.body ?? '');
 
@@ -343,6 +346,7 @@ function Room({ flat }: { flat: Flat }) {
 						rowKey={outbox.rowKey}
 						viewerId={viewerId}
 						firstUnreadId={room.firstUnreadId}
+						fresh={room.fresh}
 						hasMoreOlder={room.hasMoreOlder}
 						older={room.older}
 						target={target}
